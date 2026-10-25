@@ -23,6 +23,8 @@
 #define FNFL_END 0xB9
 #endif
 
+#include "effect/lib/flare/fx_flare_step.inc"
+
 /*
  * The effect function of the funnel-and-flare modules (b149, b157, b130): the controller with the two end points, the
  * funnel part (fx_fnfl_update, work area at +0x30C) and the flare part behind it (+0x1114, FxFlareWork). The start
@@ -44,11 +46,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec dir;
     s32 a;
     s32 b;
-    s32 a0;
-    s32 b0;
     s32 ret;
-    s32 k;
-    s32 p;
 
     if (cmd >= 0) {
         ctl->done = 0;
@@ -60,14 +58,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        a0 = effect_get_arg_c();
-        b0 = effect_get_arg_b();
-        fn_800ACEB0(a0, 0, FNFL_A0_0);
-        fn_800ACEB0(a0, 1, FNFL_A0_1);
 #if FNFL_A0_2 >= 0
-        fn_800ACEB0(a0, 2, FNFL_A0_2);
+        fx_set_target_joints3(FNFL_A0_0, FNFL_A0_1, FNFL_A0_2, FNFL_B0_0);
+#else
+        fx_set_target_joints2(FNFL_A0_0, FNFL_A0_1, FNFL_B0_0);
 #endif
-        fn_800ACEB0(b0, 0, FNFL_B0_0);
         ret = FNFL_FLINIT(ctl, cmd, fl);
         if (ret == 0) {
             return FNFL_INIT(ctl, cmd, w);
@@ -93,55 +88,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     fn_800ACE40(a, 0, &ctl->src);
     if (ctl->frame >= 10 && fl->stage < 0x10000) {
-        fl->mask = a;
-        fn_800A1998();
-        sc.pos = ctl->src;
-        p = fl->fade;
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
-        }
-        fl->alpha = (fl->alpha_max * p) / 16384;
-        for (k = 0; k < 5; k++) {
-            p = fl->prog[k * 2];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[k * 2] = fl->alpha;
-            } else {
-                sc.alpha[k * 2] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-            p = fl->prog[k * 2 + 1];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[k * 2 + 1] = fl->alpha;
-            } else {
-                sc.alpha[k * 2 + 1] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-        }
-        fx_flare_draw((FxWaveHost230*)ctl, fl, &sc);
-        fl->phase = fl->phase + fl->phase_rate;
-        if (fl->stage < 0xFFFF) {
-            fl->fade = fl->fade + fl->fade_rate;
-            if (fl->fade >= 0x4000) {
-                fl->fade = 0x4000;
-            }
-        } else {
-            fl->fade = fl->fade - fl->fade_rate;
-            if (fl->fade <= 0) {
-                fl->fade = 0;
-                fl->stage = 0x10000;
-            }
-        }
-        fl->frame = fl->frame + 1;
+        fx_flare_step(ctl, fl, &sc, a);
     }
     if (ctl->frame >= 10) {
         fn_800ACE40(a, 1, &w->path[0]);

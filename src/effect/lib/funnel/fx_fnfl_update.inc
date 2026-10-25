@@ -10,15 +10,15 @@ static void fx_fnfl_update(FxWaveCtl* ctl, s32 unused, FxFnFlWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxFnFlScratch sc;
-    Vec pa;
+    HSD_LightPointDesc desc;
     Vec pb;
+    Vec pa;
     Vec d;
     Vec rot;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
     GXColor col;
     f32 len;
     f32 f1;

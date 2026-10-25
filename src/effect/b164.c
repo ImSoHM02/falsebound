@@ -32,6 +32,8 @@
 static s32 fx_vortex_init_p2(FxWaveCtl* ctl, s32 unused, FxVortexWork* w);
 static s32 fx_flare_init_p8(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 
+#include "effect/lib/flare/fx_flare_step.inc"
+
 /*
  * The effect function of b164 (the vortex with ten flares on the first target, see fxvortex.h and fxflare.h): the
  * controller with the two end points, the flare work area at +0x30C (FxFlareWork) and the vortex behind it (+0x3C0).
@@ -52,10 +54,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 b;
     Vec dir;
     s32 a;
-    s32 p;
     s32 ret;
     FxFlareScratch sc;
-    s32 k;
 
     if (cmd >= 0) {
         if (fx_flare_init_p8(ctl, cmd, fl) == 0) {
@@ -92,44 +92,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0x1E && fl->stage < 0x10000) {
-        fl->mask = a;
-        fn_800A1998();
-        sc.pos = ctl->src;
-        k = fl->fade;
-        if (k < 0) {
-            k = 0;
-        } else if (k > 0x4000) {
-            k = 0x4000;
-        }
-        fl->alpha = (fl->alpha_max * k) / 16384;
-        for (k = 0; k < 10; k++) {
-            p = fl->prog[k];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[k] = fl->alpha;
-            } else {
-                sc.alpha[k] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-        }
-        fx_flare_draw((FxWaveHost230*)ctl, fl, &sc);
-        fl->phase = fl->phase + fl->phase_rate;
-        if (fl->stage < 0xFFFF) {
-            fl->fade = fl->fade + fl->fade_rate;
-            if (fl->fade >= 0x4000) {
-                fl->fade = 0x4000;
-            }
-        } else {
-            fl->fade = fl->fade - fl->fade_rate;
-            if (fl->fade <= 0) {
-                fl->fade = 0;
-                fl->stage = 0x10000;
-            }
-        }
-        fl->frame = fl->frame + 1;
+        fx_flare_step(ctl, fl, &sc, a);
     }
     if (ctl->frame >= 0x23 && w->stage < 0x10000) {
         fx_vortex_update(ctl, cmd, w);
