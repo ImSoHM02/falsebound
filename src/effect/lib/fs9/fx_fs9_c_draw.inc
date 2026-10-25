@@ -7,12 +7,14 @@
  */
 static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
 {
+    u8 cg;
+    u8 cb;
+    u8 ca;
     FxQuad1C q;
     FxQuad1C q2;
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec vp;
     f32 depth;
-    GfxOT* ot;
     s32 i;
     s32 j;
     s32 a;
@@ -24,6 +26,7 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     s16 ch;
     s16 rem;
     s16 cell;
+    GfxOT* ot;
     f32 sz;
     f32 su;
     f32 sv;
@@ -37,7 +40,7 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas[0]);
     ot = fn_800A1998();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -90,8 +93,8 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
             if (w->c_prog[i][j] > 0 && w->c_prog[i][j] < 0x4000) {
                 cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
-                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
+                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv1 = (f32)(v0 + ch) / (f32)th;
                 q.v[0].uv.u = fu0;
                 q.v[0].uv.v = fv0;
@@ -101,10 +104,13 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.v[2].uv.u = fu1;
                 q.v[2].uv.v = fv1;
                 q.v[3].uv.v = fv1;
+                cg = w->c_col[1];
+                cb = w->c_col[2];
+                ca = s->c_alpha[i][j];
                 q.color.r = w->c_col[0];
-                q.color.g = w->c_col[1];
-                q.color.b = w->c_col[2];
-                q.color.a = s->c_alpha[i][j];
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&s->c_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c_size[i][j];
@@ -127,13 +133,16 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
         }
     }
     for (i = 0; i < 16; i++) {
-        a = i * 0x6580 + (i % 5) * 0x6983;
         for (j = 0; j < 10; j++) {
             if (w->c_prog[i][j] > 0 && w->c_prog[i][j] < 0x4000) {
+                a = i * 0x6580 + (i % 5) * 0x6983;
+                cg = w->c2_col[1];
+                cb = w->c2_col[2];
+                ca = s->c2_alpha[i][j];
                 q2.color.r = w->c2_col[0];
-                q2.color.g = w->c2_col[1];
-                q2.color.b = w->c2_col[2];
-                q2.color.a = s->c2_alpha[i][j];
+                q2.color.g = cg;
+                q2.color.b = cb;
+                q2.color.a = ca;
                 math_world_to_view(&s->c2_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c2_size[i][j];
