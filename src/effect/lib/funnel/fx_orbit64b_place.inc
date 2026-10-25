@@ -36,31 +36,26 @@ typedef struct FxOrbit64bScratch {
 static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch* s)
 {
     f32 sc = (w->k2454 * (f32)w->k2218) / (f32)w->k2224;
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
     s32 i;
     s32 k;
-    s32 n;
-    s32 q;
-    s32 t22;
-    s32 t23;
     s32 t24;
-    s32 t27;
-    s32 t28;
-    s32 b1;
-    s32 b2;
+    s32 t23;
+    s32 t22;
     s32 v1;
     s32 v2;
     s32 v3;
+    s32 b1;
+    s32 b2;
     s32 v4;
+    s32 q;
+    s32 n;
     s32 ang;
     s32 a;
+    Vec pt;
+    Vec off;
+    Vec cam;
     f32 f;
     f32 g;
-    Vec pt;
-    Vec cam;
-    Vec off;
 
     cam_get_eye_angles(&cam);
     off.x = (w->k30 * (f32)w->kfc) / 16384.0f;
@@ -69,21 +64,19 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
     for (i = 0; i < 64; i++) {
         n = w->laps[i];
         q = w->prog[i];
-        t23 = c2 + n * 0x7956;
-        t24 = c3 + n * 0x7863;
-        t22 = c1 + n * 0x7623;
-        t27 = t24 + t23 % 0x3000;
-        t28 = t24 % 0x10000;
+        t24 = i * 0x5863 + n * 0x7863;
+        t23 = i * 0x2356 + n * 0x7956;
+        t22 = i * 0x5423 + n * 0x7623;
         for (k = 0; k <= 6; k++) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            b1 = t22 + q * 6;
-            b2 = t22 + (q << 5);
             f = (sc * (f32)q) / 16384.0f;
+            b1 = t22 + q * 6;
             v1 = (s32)(1792.0f * fn_800A99F4(b1));
+            b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * fn_800A99F4(b2));
             v3 = (s32)(1536.0f * fn_800A99F4(b1 + 0x4000));
             v4 = (s32)(336.0f * fn_800A99F4(b2 + 0x4000));
@@ -93,17 +86,17 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
                 v3 = -v3;
                 v4 = -v4;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if ((t24 % 0x10000) <= 0x1000) {
+                ang = (t24 + t23 % 0x3000);
+            } else if ((t24 % 0x10000) > 0x7000 && (t24 % 0x10000) < 0x9000) {
+                ang = (t24 + t23 % 0x3000);
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * fn_800A99F4(a + 0x4000);
             f = f * fn_800A99F4(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * fn_800A99F4(a);
             pt.y = g;
             pt.z = f * fn_800A99F4(a + 0x4000);
@@ -117,8 +110,5 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
         } else {
             s->alpha[i] = (w->amax * (0x4000 - w->prog[i])) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
