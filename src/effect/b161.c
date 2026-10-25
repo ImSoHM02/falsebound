@@ -17,8 +17,17 @@
 #include "effect/lib/rkt/fx_rkt_beams_step.inc" /* @text 0x2BB4 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x3110 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3730 */
+#include "effect/lib/ring/fx_rings_step.inc" /* uncalled library body: its uv templates sit here in the pool */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x3BD8 */
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0x4234 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0xFFC) */
@@ -91,43 +100,55 @@ static inline s16 fx_find_free_rkt_beam(FxRktBeam* p, s32 n)
     return -1;
 }
 
-/* The work area of the last start (written, never read). */
+/* The work area of the last start (written, never read; in .bss, so it is defined before the pragma below). */
 static B161Work* fx_b161_last;
 
-s32 _unresolved(B161Work* w, s32 cmd)
+/*
+ * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
+ * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
+ * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). The pragma also sends
+ * uninitialised statics to .rodata, which is why it comes after fx_b161_last. MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_disc1_a = { 0x00, 0x00, 0xC0, 0x80 };
-    static const GXColor c_disc1_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_kite_a = { 0xA0, 0xA0, 0xC0, 0xC0 };
-    static const GXColor c_kite_b = { 0x00, 0x00, 0xC0, 0x20 };
-    static const GXColor c_disc0_a = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_disc0_b = { 0xC0, 0xC0, 0xC0, 0x60 };
-    static const GXColor c_loop_b = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_loop_a = { 0x00, 0x00, 0xC0, 0x00 };
-    static const GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_blur = { 0x00, 0x00, 0x00, 0x80 };
-    static const GXColor c_prism1 = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_prism_b = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_prism_r = { 0x80, 0x00, 0x00, 0x00 };
-    static const GXColor c_prism_g = { 0x00, 0x80, 0x00, 0x00 };
-    static const GXColor c_ring_a = { 0x20, 0x20, 0xC0, 0x00 };
-    static const GXColor c_ring_b = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam1 = { 0x60, 0x60, 0x80, 0x30 };
-    static const GXColor c_beam2_0 = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_beam2_1 = { 0x00, 0x00, 0x00, 0x80 };
+    static GXColor c_disc1_a = { 0x00, 0x00, 0xC0, 0x80 };
+    static GXColor c_disc1_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_kite_a = { 0xA0, 0xA0, 0xC0, 0xC0 };
+    static GXColor c_kite_b = { 0x00, 0x00, 0xC0, 0x20 };
+    static GXColor c_disc0_a = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_disc0_b = { 0xC0, 0xC0, 0xC0, 0x60 };
+    static GXColor c_loop_b = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_loop_a = { 0x00, 0x00, 0xC0, 0x00 };
+    static GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
+    static GXColor c_blur = { 0x00, 0x00, 0x00, 0x80 };
+    static GXColor c_prism1 = { 0x80, 0x80, 0x80, 0x40 };
+    static GXColor c_prism_b = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_prism_r = { 0x80, 0x00, 0x00, 0x00 };
+    static GXColor c_prism_g = { 0x00, 0x80, 0x00, 0x00 };
+    static GXColor c_ring_a = { 0x20, 0x20, 0xC0, 0x00 };
+    static GXColor c_ring_b = { 0x80, 0x80, 0x80, 0x40 };
+    static GXColor c_beam0 = { 0x00, 0x00, 0x80, 0x00 };
+    static GXColor c_beam1 = { 0x60, 0x60, 0x80, 0x30 };
+    static GXColor c_beam2_0 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_beam2_1 = { 0x00, 0x00, 0x00, 0x80 };
+    B161Work* w = arg;
     GfxOT* ot;
     Vec p2;
     Vec p0;
     Vec p1;
     Vec tv;
+    Vec gp;
     Vec aim;
     Vec sv;
     Vec d;
     f32 h;
     f32 amp;
-    s32 i;
+    int i;
     s32 k;
     s32 tick;
     s32 slot;
@@ -138,7 +159,7 @@ s32 _unresolved(B161Work* w, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B161Work));
+        memset(arg, 0, sizeof(B161Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -173,7 +194,7 @@ s32 _unresolved(B161Work* w, s32 cmd)
         p1.z = 0.0f;
         w->ang1 = p1.y;
         if (w->ang1 < -1.57079637f) {
-            w->ang1 = w->ang1 + 6.28318548f;
+            w->ang1 += 6.28318548f;
         }
         w->dang = (w->ang1 - w->ang0) / 40.0f;
         fx_b161_last = w;
@@ -256,7 +277,7 @@ s32 _unresolved(B161Work* w, s32 cmd)
         w->loops[0].pos = p0;
         break;
     case 0x68:
-        fn_800AD120(w->source, &tv);
+        fn_800AD120(w->source, &gp);
         w->glow.life_max = 0x3C;
         w->glow.life = 0x3C;
         w->glow.delay = 0;
@@ -265,7 +286,7 @@ s32 _unresolved(B161Work* w, s32 cmd)
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.00999999978f;
         w->glow.blend = 1;
-        w->glow.pos = tv;
+        w->glow.pos = gp;
         w->blur.life_max = 0x40;
         w->blur.life = 0x40;
         w->blur.delay = 0;
@@ -304,7 +325,9 @@ s32 _unresolved(B161Work* w, s32 cmd)
         for (k = 0; k < 10; k++) {
             slot = fx_find_free_rkt_prism(w->prisms, 100);
             if (slot >= 0) {
-                w->prisms[slot].life = w->prisms[slot].life_max = ((rand() >> 4) & 3) + 5;
+                s32 lf = ((rand() >> 4) & 3) + 5;
+
+                w->prisms[slot].life = w->prisms[slot].life_max = lf;
                 w->prisms[slot].delay = 0;
                 w->prisms[slot].flags = 0x41;
                 w->prisms[slot].target = w->target;

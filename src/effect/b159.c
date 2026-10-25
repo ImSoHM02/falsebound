@@ -24,7 +24,15 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/shake_step.inc"
+
+
+static inline void fx_b159_dir(Vec* r, f32 d, f32 dx, f32 dz)
+{
+    r->x = fx_atan2(fx_sqrtf(d), 0.0f);
+    r->y = fx_atan2(dx, dz);
+    r->z = 0.0f;
+}
 
 /* @text 0x30 _unresolved (size 0x13C4) */
 /*
@@ -35,8 +43,9 @@
  * loops along it, 20 strips, six beams, two discs, a camera shake and a light. From frame 0x2B to 0x3D ten debris rise
  * from every other point of the line each frame. Frame 0x5F ends the effect.
  */
-s32 _unresolved(B159Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
     static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
     static const GXColor c_rb_b = { 0x40, 0x10, 0x80, 0x40 };
     static const GXColor c_lp_b = { 0xC0, 0x50, 0x00, 0x00 };
@@ -58,6 +67,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
     static const GXColor c_dc2_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
     static const GXColor c_light = { 0xFF, 0xC0, 0x70, 0xFF };
     static const GXColor c_db = { 0x80, 0x80, 0x80, 0x80 };
+    B159Work* w;
     GfxOT* ot;
     Mtx m;
     Vec tv;
@@ -65,6 +75,8 @@ s32 _unresolved(B159Work* w, s32 cmd)
     Vec b;
     Vec v;
     Vec rv;
+    Vec rot;
+    GXColor col;
     Vec sv;
     f32 dx;
     f32 dz;
@@ -76,12 +88,13 @@ s32 _unresolved(B159Work* w, s32 cmd)
     s32 tick;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B159Work));
+        memset(arg, 0, sizeof(B159Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -132,24 +145,22 @@ s32 _unresolved(B159Work* w, s32 cmd)
         w->rb[0].width = 1.0f;
         w->rb[0].color_a = c_rb_a;
         w->rb[0].color_b = c_rb_b;
-        for (i = 0; i < w->rb[0].n + 1; i++) {
-            w->rb[0].ring[1][i] = -1;
-            w->rb[0].ring[0][i] = -1;
+        for (t = 0; t < w->rb[0].n + 1; t++) {
+            w->rb[0].ring[1][t] = -1;
+            w->rb[0].ring[0][t] = -1;
         }
         break;
     case 0x26:
         fn_800AD180(w->source, &a);
         fn_800AD120(w->source, &b);
         dx = b.x - a.x;
-        dz = b.z - a.z;
         a.y = 0.1f;
-        rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
+        dz = b.z - a.z;
+        d = dx * dx + dz * dz;
+        fx_b159_dir(&rv, d, dx, dz);
         math_mtx_euler(m, &rv);
-        v.z = 0.0f;
         v.y = 7.0f;
-        v.x = 0.0f;
+        v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
         for (i = 0; i < 20; i++) {
             w->pts[i] = a;
@@ -175,8 +186,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
         for (i = 0; i < 3; i++) {
             slot = fx_find_free_ring(w->rings, 4);
             if (slot >= 0) {
-                w->rings[slot].pad2 = 0x18;
-                w->rings[slot].life = 0x18;
+                w->rings[slot].life = w->rings[slot].pad2 = 0x18;
                 w->rings[slot].delay = i * 3;
                 w->rings[slot].flags = 0;
                 if (w->burst.mode == 2) {
@@ -210,8 +220,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
             if (slot >= 0) {
                 t = i >> 1;
                 k = i + 0x20 - t;
-                w->bridges[slot].life_max = k;
-                w->bridges[slot].life = k;
+                w->bridges[slot].life = w->bridges[slot].life_max = k;
                 w->bridges[slot].delay = t;
                 w->bridges[slot].k4 = 1.0f;
                 w->bridges[slot].flags = 1;
@@ -224,8 +233,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
             slot = fx_find_free_loop(w->loops, 23);
             if (slot >= 0) {
                 k = i + 0x20;
-                w->loops[slot].life_max = k;
-                w->loops[slot].life = k;
+                w->loops[slot].life = w->loops[slot].life_max = k;
                 w->loops[slot].delay = 0;
                 w->loops[slot].flags = 0;
                 w->loops[slot].nseg = 4;
@@ -245,7 +253,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
                 w->strips[slot].flags = 0;
                 w->strips[slot].variant = 0xA;
                 w->strips[slot].nseg = 0x19;
-                w->strips[slot].seed = rand() >> 4;
+                w->strips[slot].seed = (rand() >> 4) & 0xFF;
                 w->strips[slot].table = w->noise;
                 w->strips[slot].color = c_st;
                 w->strips[slot].scale_b = 4.5f;
@@ -253,7 +261,7 @@ s32 _unresolved(B159Work* w, s32 cmd)
                 w->strips[slot].scale_a = 12.0f;
                 w->strips[slot].pos = w->pts[i];
                 w->strips[slot].rot.x = 0.575958669f;
-                v.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
+                v.x = fx_atan2(fx_sqrtf(d), 0.0f);
                 v.y = fx_atan2(dx, dz);
                 v.z = 0.0f;
                 w->strips[slot].rot.y = v.y;
@@ -262,14 +270,13 @@ s32 _unresolved(B159Work* w, s32 cmd)
         for (i = 0; i < 6; i++) {
             slot = fx_find_free_beam(w->beams, 8);
             if (slot >= 0) {
-                w->beams[slot].life_max = 0x13;
-                w->beams[slot].life = 0x13;
+                w->beams[slot].life = w->beams[slot].life_max = 0x13;
                 w->beams[slot].delay = i * 2;
                 w->beams[slot].flags = 1;
                 w->beams[slot].c0 = c_bm_0;
                 w->beams[slot].c1 = c_bm_1;
                 w->beams[slot].nseg = 0x23;
-                w->beams[slot].seed = rand() >> 4;
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 6.0f;
                 w->beams[slot].half = 1.5f;
@@ -327,13 +334,10 @@ s32 _unresolved(B159Work* w, s32 cmd)
         dx = b.x - a.x;
         dz = b.z - a.z;
         a.y = 0.1f;
-        rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
-        v.z = 0.0f;
+        fx_b159_dir(&rot, dx * dx + dz * dz, dx, dz);
+        math_mtx_euler(m, &rot);
         v.y = 1.0f;
-        v.x = 0.0f;
+        v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
         for (i = 0; i < 20; i += 2) {
             slot = fx_find_free_debris(w->debris, 100);
@@ -360,37 +364,43 @@ s32 _unresolved(B159Work* w, s32 cmd)
             }
         }
     }
-    fx_light_step(&w->light);
-    if (w->shake.life == 0) {
+    if (w->light.life == 0) {
         tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
+    } else if (w->light.delay != 0) {
+        w->light.delay--;
         tick = 0;
     } else {
-        w->shake.life--;
+        w->light.life--;
         tick = 1;
     }
     if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
+        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
+            fn_800A4B94(3);
+            light_end(3);
         } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
+            if (w->light.flags & 2) {
+                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
             }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            if (w->light.life < 8) {
+                col.r = (w->light.color.r >> 3) * w->light.life;
+                col.g = (w->light.color.g >> 3) * w->light.life;
+                col.b = (w->light.color.b >> 3) * w->light.life;
+            } else {
+                col = w->light.color;
+            }
+            {
+                HSD_LightPointDesc desc = desc_tpl;
+                HSD_LightPointDesc desc2;
+
+                desc.ref_br = w->light.ref_br;
+                desc.ref_dist = w->light.ref_dist;
+                desc2 = desc;
+                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+            }
+            light_begin(3);
         }
     }
+    fx_cam_shake_step(&w->shake);
     fx_burst_step(&w->burst, ot, w->frame);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);
