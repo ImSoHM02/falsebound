@@ -8,8 +8,9 @@ int _unresolved(FxTr48Work* w, int cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxTr48Fx* fx = &w->fx;
     s32 h0;
-    s32 h1;
     int i;
+    s32 h1;
+    int ret;
     Vec t;
 
     if (cmd >= 0) {
@@ -24,17 +25,8 @@ int _unresolved(FxTr48Work* w, int cmd)
         w->unk224[0] = 0;
         w->unk224[1] = 0;
         w->unk224[2] = 0;
-        h0 = effect_get_arg_c();
-        h1 = effect_get_arg_b();
-        fn_800ACEB0(h0, 0, TR48_JOINT0);
-        fn_800ACEB0(h0, 1, TR48_JOINT1);
-        fn_800ACEB0(h0, 2, TR48_JOINT2);
-        fn_800ACEB0(h0, 3, TR48_JOINT3);
-        fn_800ACEB0(h0, 4, TR48_JOINT4);
-        fn_800ACEB0(h0, 5, TR48_JOINT5);
-        fn_800ACEB0(h0, 6, TR48_JOINT6);
-        fn_800ACEB0(h0, 7, TR48_JOINT7);
-        fn_800ACEB0(h1, 0, 1);
+        fx_tr48_set_joints(TR48_JOINT0, TR48_JOINT1, TR48_JOINT2, TR48_JOINT3, TR48_JOINT4, TR48_JOINT5, TR48_JOINT6,
+                           TR48_JOINT7, 1);
         return 0;
     }
     w->running = 0;
@@ -74,8 +66,9 @@ int _unresolved(FxTr48Work* w, int cmd)
     if (w->running != 0) {
         return 3;
     }
-    if (w->finished == 0x10000) {
-        return 5;
+    ret = 5;
+    if (w->finished != 0x10000) {
+        ret = 0;
     }
-    return 0;
+    return ret;
 }
