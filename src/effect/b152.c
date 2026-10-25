@@ -9,24 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3EC fn_148_3EC (size 0x1F8) */
-
-#define FXTI_NAME fn_148_3EC
-#define FXTI_SPREAD 0x5800
-#define FXTI_BASE 0x200
-#define FXTI_SPEED 0x50
-#define FXTI_RADIUS 16.0f
-#define FXTI_WIDTH 0.4f
-#define FXTI_K32C 0.2f
-#define FXTI_STEP 0x600
-#define FXTI_COL_A0 0x40
-#define FXTI_COL_A1 0x40
-#define FXTI_COL_A2 0x80
-#define FXTI_COL_B0 0x40
-#define FXTI_COL_B1 0x40
-#define FXTI_COL_B2 0x80
-#include "effect/lib/trail/fx_trail_init.inc"
-
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5E4 */
 
 /*
@@ -151,7 +133,7 @@ typedef struct B152Scratch {
     /* 0x594C */ f32 sin_h[5][2][25];
     /* 0x5D34 */ f32 cos_h[5][2][25];
     /* 0x611C */ u8 alpha_h[5];
-    /* 0x6121 */ u8 pad6121[0x6140 - 0x6121];
+    /* 0x6121 */ u8 pad6121[0x6124 - 0x6121];
 } B152Scratch;
 
 /* The hue of colour slot i: red, yellow, lime, green, cyan, violet, blue, magenta (one switch per table). */
@@ -377,8 +359,8 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 {
     B152Scratch sc;
     B152Scratch* sp = &sc;
-    Vec a;
     Vec b;
+    Vec a;
     s32 t;
     s32 t2;
     s32 i;
@@ -398,21 +380,21 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     fx_beam_mtx(ctl);
     PSVECSubtract(&w->dst, &w->src, &sp->dir);
     sp->len = PSVECMag(&sp->dir);
-    fn_148_1BCC(ctl, w, sp);
-    fn_148_22E8(ctl, w, sp);
-    fn_148_240C(ctl, w, sp);
-    fx_rite_v_place_r1(ctl, (struct FxRiteWork_fxritevplacer1*)w, (struct FxRiteScratch_fxritevplacer1*)sp);
-    fn_148_30AC(ctl, w, sp);
-    fx_funnel_lattice_r3(ctl, (struct FxFnLatticeWork_fxfunnellatticer3*)w, (struct FxFnLatticeScratch_fxfunnellatticer3*)sp);
-    if (w->rmax_u > 0.0f && w->prog_u > 0 && w->prog_u < 0x8000) {
-        fn_148_1D20(ctl, w, sp);
+    fn_148_1BCC(ctl, w, &sc);
+    fn_148_22E8(ctl, w, &sc);
+    fn_148_240C(ctl, w, &sc);
+    fx_rite_v_place_r1(ctl, (struct FxRiteWork_fxritevplacer1*)w, (struct FxRiteScratch_fxritevplacer1*)&sc);
+    fn_148_30AC(ctl, w, &sc);
+    fx_funnel_lattice_r3(ctl, (struct FxFnLatticeWork_fxfunnellatticer3*)w, (struct FxFnLatticeScratch_fxfunnellatticer3*)&sc);
+    if (0.0f < w->rmax_u && w->prog_u > 0 && w->prog_u < 0x8000) {
+        fn_148_1D20(ctl, w, &sc);
     }
-    fn_148_2618(ctl, w, sp);
-    if (w->dvmax1 > 0.0f) {
-        fn_148_2CFC(ctl, w, sp);
+    fn_148_2618(ctl, w, &sc);
+    if (0.0f < w->dvmax1) {
+        fn_148_2CFC(ctl, w, &sc);
     }
-    fn_148_3284(ctl, w, sp);
-    fn_148_3808(ctl, w, sp);
+    fn_148_3284(ctl, w, &sc);
+    fn_148_3808(ctl, w, &sc);
     if (w->stage >= 0) {
         if (w->stage < 0xFFFF) {
             w->ra[0] = (w->ra_max * (f32)w->prog_b) / 16384.0f;
@@ -461,7 +443,7 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
             }
         } else {
             w->prog_u += w->rate_v;
-            if (w->prog_u >= 0x8000) {
+            if (0x8000 <= w->prog_u) {
                 w->prog_u = 0x8000;
             }
         }
@@ -469,7 +451,7 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     if (w->stage >= 4) {
         for (i = 0; i < 16; i++) {
             w->prog_v[i] += w->rate_v;
-            if (w->prog_v[i] >= 0x8000) {
+            if (0x8000 <= w->prog_v[i]) {
                 if (w->stage < 0xFFFE) {
                     w->prog_v[i] -= 0x8000;
                 } else {
@@ -986,10 +968,11 @@ static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s)
     f32 r;
     f32 y;
     f32 c;
+    f32 f;
 
-    a1 = w->spin_w * w->frame;
-    a2 = a1 + 0x2356;
-    a1 = a1 + 0x5863;
+    t = w->spin_w * w->frame;
+    a1 = t + 0x5863;
+    a2 = t + 0x2356;
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             s->org_w[i] = w->src;
@@ -1005,16 +988,16 @@ static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s)
         if (t < 0) {
             t = 0;
         }
-        r = (r * (f32)t) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            y = r * fn_800A99F4(a1);
-            c = r * fn_800A99F4(a1 + 0x4000);
+            f = (r * (f32)t) / 16384.0f;
+            y = f * fn_800A99F4(a1);
+            c = f * fn_800A99F4(a1 + 0x4000);
             s->helix_w[i][k].x = c * fn_800A99F4(a2);
             s->helix_w[i][k].y = y;
             s->helix_w[i][k].z = c * fn_800A99F4(a2 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            a2 += 0x5358;
             a1 += 0x2358;
+            a2 += 0x5358;
         }
     }
 }
@@ -1218,8 +1201,21 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3B58 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x3CF0 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x3EAC */
+/* The trail start as an uncalled library copy (its literals 0.8 and 0.3 sit here in the pool); the module's own
+ * trail start is defined after _unresolved. */
+#include "effect/lib/trail/fx_trail_init_lib.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* The trail start is defined after _unresolved. */
+static s32 fn_148_3EC(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x3BC) */
 
 /* The controller of b152: the wave controller, the rainbow rite at +0x30C and the trail work area after it. */
@@ -1321,3 +1317,21 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     }
     return ret;
 }
+
+/* @text 0x3EC fn_148_3EC (size 0x1F8) */
+
+#define FXTI_NAME fn_148_3EC
+#define FXTI_SPREAD 0x5800
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x50
+#define FXTI_RADIUS 16.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.2f
+#define FXTI_STEP 0x600
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x40
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init.inc"

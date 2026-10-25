@@ -28,8 +28,8 @@ static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
     u8 ca;
 
     ot = fn_800A1998();
-    spin = w->VG_TD_SPIN * w->frame;
     n = w->count;
+    spin = w->VG_TD_SPIN * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -57,7 +57,6 @@ static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < n; i++) {
         if (w->hit[i] > 0) {
-            a = i * 0x1850 + ((i % 3) * 0x850 + spin);
             for (j = 0; j < VG_TD_N; j++) {
                 if (w->VG_TD_PROG[i][j] > 0 && w->VG_TD_PROG[i][j] < 0x4000) {
                     zb = sc->VG_TD_SIZE[i][j];
@@ -69,6 +68,7 @@ static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = ca;
+                    a = i * 0x1850 + (i % 3) * 0x850 + spin;
                     math_world_to_view(&sc->VG_TD_POS[i][j], w->mtx[i], &p2.pos, &depth);
                     vp = p2.pos;
                     sz = sc->VG_TD_SIZE[i][j];
