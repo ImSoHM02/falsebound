@@ -536,7 +536,7 @@ static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s)
 
     r = w->radius_u;
     base = -w->frame * 0x992;
-    for (j = 0; j <= 8; j++) {
+    for (j = 0; j <= 8; j++, base += 0x2883) {
         t = w->prog_u - (j * 0x4000) / 8;
         if (t < 0) {
             t = 0;
@@ -550,7 +550,6 @@ static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s)
             s->ring_u[j][k].y = h;
             s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
         }
-        base += 0x2883;
     }
 }
 /* @text 0x1D20 fn_148_1D20 (size 0x5C8) */
