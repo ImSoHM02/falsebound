@@ -2,14 +2,14 @@
 static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
 {
     FxTr48Scratch s;
-    int result = 0;
-    int done;
     int i;
+    int done;
     int j;
-    int n;
+    int result;
 
     fn_800A1998();
     fx->end = w->b0;
+    result = 0;
     fx_tr48_trail_place(w, fx, &s);
     fx_tr48_rings_place(w, fx, &s);
     fx_tr48_sparks_place(w, fx, &s);
@@ -43,14 +43,14 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
             }
         }
         if (fx->state[i] == 1 || fx->state[i] == 0xA) {
-            fx->state[i] = fx->state[i] + 1;
+            fx->state[i]++;
             fx->origin[i] = s.trail[i][0];
         }
     }
     if (done >= FX_TR48_N) {
         result = 1;
     }
-    n = 0;
+    done = 0;
     for (i = 0; i < FX_TR48_N; i++) {
         if (fx->ring_state[i] == 1) {
             w->running = 1;
@@ -58,7 +58,7 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
                 if (0xFFFF <= fx->progress && fx->ring_prog[i][j] < 0) {
                     fx->ring_prog[i][j] = 0x4000;
                 } else {
-                    fx->ring_prog[i][j] = fx->ring_speed + (fx->ring_accel * fx->time + fx->ring_prog[i][j]);
+                    fx->ring_prog[i][j] += fx->ring_accel * fx->time + fx->ring_speed;
                 }
                 if (fx->ring_prog[i][j] >= 0x4000) {
                     fx->ring_prog[i][j] = 0x4000;
@@ -78,21 +78,21 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
             }
         }
         if (fx->ring_state[i] == 2) {
-            n++;
+            done++;
         }
     }
-    if (n >= FX_TR48_N) {
+    if (done >= FX_TR48_N) {
         result++;
         w->running = 0;
     }
-    n = 0;
+    done = 0;
     for (i = 0; i < FX_TR48_N; i++) {
         if (fx->spark_state[i] == 1) {
             for (j = 0; j < 16; j++) {
                 if (0xFFFF <= fx->progress && fx->spark_prog[i][j] < 0) {
                     fx->spark_prog[i][j] = 0x4000;
                 } else {
-                    fx->spark_prog[i][j] = fx->spark_speed + (fx->spark_accel * fx->time + fx->spark_prog[i][j]);
+                    fx->spark_prog[i][j] += fx->spark_accel * fx->time + fx->spark_speed;
                 }
                 if (fx->spark_prog[i][j] >= 0x4000) {
                     fx->spark_prog[i][j] = 0x4000;
@@ -112,10 +112,10 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
             }
         }
         if (fx->spark_state[i] == 2) {
-            n++;
+            done++;
         }
     }
-    if (n >= FX_TR48_N) {
+    if (done >= FX_TR48_N) {
         result++;
     }
     fx->time = fx->time + 1;
