@@ -7,6 +7,7 @@
  */
 static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s)
 {
+    s32 n;
     FxQuad1C q;
     f32 sn;
     FxQuad1C q2;
@@ -42,6 +43,7 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
+    n = w->npts;
     rem = FX_MOD(cw * w->frame, tw);
     cell = w->atlas[2] + rem;
     ot = fn_800A1998();
@@ -92,7 +94,7 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    for (l = 0; l < w->npts; l++) {
+    for (l = 0; l < n; l++) {
         for (i = 0; i < 192; i++) {
             if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
                 cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
