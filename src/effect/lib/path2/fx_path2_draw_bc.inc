@@ -123,10 +123,10 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
         }
     }
     for (j = 0; j < ctl->nb; j++) {
-        for (i = 0; i < 18; i++) {
-            for (k = 0; k < 6; k++) {
-                if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
-                    cell = w->atlas_c[2] + FX_MOD(rem + i * cw, tw);
+        for (k = 0; k < 18; k++) {
+            for (i = 0; i < 6; i++) {
+                if (w->prog_c[j][k][i] > 0 && w->prog_c[j][k][i] < 0x4000) {
+                    cell = w->atlas_c[2] + FX_MOD(rem + k * cw, tw);
                     fu0 = (f32)cell / (f32)tw;
                     fv0 = (f32)v0 / (f32)th;
                     fu1 = (f32)(cell + cw) / (f32)tw;
@@ -141,14 +141,14 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
                     q.v[3].uv.v = fv1;
                     cg = w->col_c[1];
                     cb = w->col_c[2];
-                    ca = sc->alpha_c[j][i][k];
+                    ca = sc->alpha_c[j][k][i];
                     q.color.r = w->col_c[0];
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = ca;
-                    math_world_to_view(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_c[j][k][i], ctl->view, &vpx.pos, &depth);
                     vp3 = vpx.pos;
-                    sz = sc->size_c[j][i][k];
+                    sz = sc->size_c[j][k][i];
                     su = sz * fn_800A99F4(-0x2000);
                     sv = sz * fn_800A99F4(0x2000);
                     q.v[0].pos = vp3;
@@ -169,20 +169,20 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
         }
     }
     for (j = 0; j < ctl->nb; j++) {
-        for (i = 0; i < 18; i++) {
-            for (k = 0; k < 6; k++) {
-                if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
-                    a = i * 0x6580 + (i % 5) * 0x6983;
+        for (k = 0; k < 18; k++) {
+            for (i = 0; i < 6; i++) {
+                if (w->prog_c[j][k][i] > 0 && w->prog_c[j][k][i] < 0x4000) {
+                    a = k * 0x6580 + (k % 5) * 0x6983;
                     cg = w->col_d[1];
                     cb = w->col_d[2];
-                    ca = sc->alpha_d[j][i][k];
+                    ca = sc->alpha_d[j][k][i];
                     q3.color.r = w->col_d[0];
                     q3.color.g = cg;
                     q3.color.b = cb;
                     q3.color.a = ca;
-                    math_world_to_view(&sc->pos_d[j][i][k], ctl->view, &vpx.pos, &depth);
+                    math_world_to_view(&sc->pos_d[j][k][i], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
-                    sz = sc->size_d[j][i][k];
+                    sz = sc->size_d[j][k][i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
                     q3.v[0].pos = vp2;
