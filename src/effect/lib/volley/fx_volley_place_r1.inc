@@ -27,18 +27,18 @@ static void fx_volley_place_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleyplacer1* w, 
 {
     Vec off;
     s32 n;
-    s32 i;
     s32 k;
     s32 p;
     s32 q;
     s32 a;
+    s32 i;
     f32 r;
     f32 h;
 
     n = w->count;
-    for (i = 0, a = 0; i < n; i++, a += 0x3832) {
+    for (i = 0; i < n; i++) {
         p = w->hit[i];
-        q = p - 0x4000;
+        q = w->hit[i] - 0x4000;
         if (p > 0x4000) {
             p = 0x4000;
         } else if (p <= 0) {
@@ -54,6 +54,7 @@ static void fx_volley_place_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleyplacer1* w, 
         sc->pos[i].z = 0.0f;
         r = w->arc_r * fn_800A99F4(p * 2);
         h = w->arc_h * fn_800A99F4(p * 2);
+        a = i * 0x3832;
         off.x = r * fn_800A99F4(a);
         off.y = 0.0f;
         off.z = r * fn_800A99F4(a + 0x4000) - h;
