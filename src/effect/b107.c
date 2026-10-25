@@ -11,6 +11,12 @@
 
 #include "effect/lib/pool_prefix.inc"
 
+/* The vgrid start as an uncalled library copy: its literals open the pool (the module's own start, compiled into .init
+ * after _unresolved, reuses them). */
+#define fx_vgrid_init_b107 fx_vgrid_init_lib
+#include "effect/lib/vgrid/fx_vgrid_init_b107.inc"
+#undef fx_vgrid_init_b107
+
 #include "effect/lib/vgrid/fx_vgrid_step_b107.inc" /* @text 0xD7C */
 #include "effect/lib/grid/fx_grid24_place_n2.inc" /* @text 0x17E4 */
 #include "effect/lib/vgrid/fx_vgrid_grid_draw_b107.inc" /* @text 0x1C80 */
@@ -20,6 +26,14 @@
 #include "effect/lib/vgrid/fx_vgrid_trail2_draw_b107.inc" /* @text 0x2A7C */
 #include "effect/lib/vgrid/fx_vgrid_sparks_place_b107.inc" /* @text 0x2DF4 */
 #include "effect/lib/sprite/fx_sparks128_draw_r3.inc" /* @text 0x2F74 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x620) */
