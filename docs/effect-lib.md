@@ -4712,3 +4712,26 @@ pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%; exact: z18
   (source line of each frontend temp in a dump), `t4one.sh` (the T4 batch for one function of this worktree, ports 9171+),
   variant files `vst*.py` (streaks), `vu54*.py` (b054), `vu49a.py` (b049), `vz*.py` (z180 streaks), `vs*.py` (sparks),
   `vb*.py` (bolts).
+
+## Lane B1 (2026-10-25): bolts proposed for retirement; rocket sparks analysed
+
+No module linked (b049, b155 wait for `fx_bolts_step`, b120 for `fx_rkt_sparks_step`); no source change.
+
+* **`fx_bolts_step`: PROPOSED RETIRED** (row in `docs/hard-functions.md`). The T4 diagnosis and a fresh dump of E17's
+  draw-loop helper agree: the target needs the draw value of `k` created as a frontend temp before the draw loop's
+  induction pointer (an inline-helper local, a promoted struct field or an inner-loop temp) while `j` stays a caller
+  variable or split web. Frontend temps are numbered in reverse creation order (inlined locals, promoted fields, loop
+  IVs innermost first, outer hoists, range-split webs last and lowest), so no caller variable reaches it, and putting
+  the draw loop in a helper makes `j` an inline-time temp too. Ternary starts and a struct-field counter did not help.
+* **`fx_rkt_sparks_step`** (13 stack words): the slot order is a size-class sort across all scopes, so the target's
+  never-read head/tail/tail run at sp+8..16 is three 4-byte objects, not `GXColor c[3]`. Those are frontend struct CSE
+  temps (`dst = (@tmp = template)`) as small files reproduce outside loops; inside the spark loop the frontend drops
+  them for template colours in every form tried. Construct not found.
+* Tools (`build/cw/worker_tools/lane_b1/`, run from the repo root next to copies of `link_16` (as `build/e16`),
+  `link_17` (`build/e17`), `link_6/dep_r` (`build/r`), `link_7`): `v.py` (variant runner, tmp in `build/b1/tmp`), `tc.py`
+  (compile a small test file with an effect module's flags and print the listing), `mkjob.py` (a t4-style job dir and
+  dump script for any variant source; then `t4.py analyse <job> --out build/b1/diag`), `mwdl.py` (dump with the shared
+  lock and `/tmp/mwdump_b1.o`), test files `t1.c`-`t3.c`, variant files `vs1.py`-`vs8.py` (sparks), `vb1.py`-`vb3.py`
+  (bolts).
+* WSL refused to start for about half an hour ("Insufficient system resources", HCS 0x800705aa) while only about 5 GB of
+  host memory was free; `.wslconfig` asks for `memory=16GB`. It started again once about 8 GB were free.
