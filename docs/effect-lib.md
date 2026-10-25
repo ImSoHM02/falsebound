@@ -5023,3 +5023,23 @@ Exact now: `fx_cyls16_draw` (b078, b106, b164), the mb `_unresolved` (b035, b096
 * Tools: `build/cw/worker_tools/s1/` (variant files `v*.py` for `build/e16/v.py`, `mwdl.py` with `/tmp/mwdump_s1.o`, small appliers);
   `lane_d2/dperm.py` must be run as `build/d2/dperm.py` (its `v.py` writes includes to `../build/d2/tmp`) and only covers the first
   3000 permutations, i.e. orders with the first declaration fixed.
+
+## Lane V1 (2026-10-26): the vortex trio b078, b106, b164 linked
+
+All three modules are linked (`effect_matching` 122 -> 125). Exact now: `fx_orbs100_draw` (b078, b106, b164; 79.8% before) and
+`fx_orbrings16_draw` (97.4%); the same levers took `fx_orbs100_draw_r1` (z069), `_r2` (z121), `fx_vz069_rings_draw` and
+`fx_vz121_rings_draw` from 79.5-79.8% to pool-displacement-only (99.995%: z069/z121 `.rodata` still lacks the stripped ten-part
+literals), and `fx_cyls16_place_r1/_r2` and `fx_pairs160_place_r2/_r3` (z069, z121) were rebuilt from lane S1's exact bases (exact).
+
+* **The angle index is `i * 3 + j`, not a counter.** `a = (j % 3) * 0x850 + (i * 3 + j) * 0x1850 + base;` with no `idx`/`row`
+  variables. The target's live `idx` stepped at the inner latch (`mr r26,r22` from an outer `+3` register, `mulli` of it for the
+  angle IV) is the compiler's: the outer IV of `i * 3` copied into the inner IV of `i * 3 + j`, which MWCC keeps alive although only
+  the derived `* 0x1850` IV is used. A source `idx` counter (`idx = row; ... idx++`) is always eliminated or stepped at its use.
+* **`fx_orbs100_draw` frame:** the anonymous padded prim plus `FxProjSlot` was one `FxPrim1` (the projected point is its vertex,
+  `&p2.pos`; frame 0x140 -> 0x130, which also brings the pool base spill of the target).
+* **Colour bytes as `u8` locals** (`cr = w->col[0]; ... ca = s->alpha[i];` then the four stores), as in `fx_orbrings16_draw`.
+* **`a` declared right before `base`** (`fx_orbs100_draw`: function-scope `base`; in `fx_orbrings16_draw` the block-scope `base`
+  stays).
+* **The four vertex copies first** (`q.v[0..3].pos = vp2;`, then the eight `x`/`y` adjustments): with each copy next to its two
+  adjustments the scheduler interleaves the `z` stores with the float stores.
+* Tools: `build/cw/worker_tools/v1/` (variant files for `link_16/v.py`).
