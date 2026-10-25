@@ -14,7 +14,6 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
     FxProjSlot tmpx;
     FxQuad1C q;
     FxQuad1C q2;
-    s32 k;
     f32 fv0;
     f32 fv1;
     s32 i;
@@ -94,9 +93,9 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
     for (l = 0; l < 2; l++) {
-        for (i = 0, k = 0; i < 128; i++, k += cw) {
+        for (i = 0; i < 128; i++) {
             if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-                cell = w->atlas[2] + FX_MOD(rem + k, tw);
+                cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
                 fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;

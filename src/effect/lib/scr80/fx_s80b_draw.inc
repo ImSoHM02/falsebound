@@ -14,7 +14,6 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     GfxOT* ot;
     s32 i;
     s32 k;
-    s32 ik;
     s32 blend;
     s32 a;
     s16 cw;
@@ -85,10 +84,10 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     prim_set_blend_mode(&q3.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
-    for (i = 0, ik = 0; i < 16; i++, ik += cw) {
+    for (i = 0; i < 16; i++) {
         for (k = 0; k < 10; k++) {
             if (w->prog_c[i][k] > 0 && w->prog_c[i][k] < 0x4000) {
-                cell = w->atlas_c[2] + FX_MOD(rem + ik, tw);
+                cell = w->atlas_c[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
                 fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;

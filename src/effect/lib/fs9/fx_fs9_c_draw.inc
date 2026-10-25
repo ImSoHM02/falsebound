@@ -15,7 +15,6 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     GfxOT* ot;
     s32 i;
     s32 j;
-    s32 k;
     s32 a;
     s32 blend;
     s16 cw;
@@ -86,10 +85,10 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     prim_set_blend_mode(&q2.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    for (i = 0, k = 0; i < 16; i++, k += cw) {
+    for (i = 0; i < 16; i++) {
         for (j = 0; j < 10; j++) {
             if (w->c_prog[i][j] > 0 && w->c_prog[i][j] < 0x4000) {
-                cell = w->atlas[2] + FX_MOD(rem + k, tw);
+                cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
                 fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
