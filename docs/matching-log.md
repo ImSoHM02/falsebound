@@ -928,3 +928,14 @@ random term before the `(s32)` conversion, so the conversion's stack load is cre
 later) had natural readings that MWCC folds away (rows in `hard-functions.md`). The HUD twins' single edit renumbers a
 frontend loop counter into the backend range, which is unreachable, so they stay retired. Variant runner `v.py` (any game
 unit through `UNIT=`), `genmove.py` (every one-statement move of a run of lines), `fzcmp.py`.
+
+
+### Lane L4 (2026-10-25): effect modules five to eight functions out, layout first; b130, b149, b157 linked
+
+`.rodata` made identical in b130, b149, b157, z037, z048, z071, z047 and b031 (stand-ins and uncalled library bodies at their pool
+places, own starts after `_unresolved`): 19 functions went exact by layout alone, all `no register words` rows of the batch index. Body
+work then closed the funnel-and-flare trio: `fx_flare_draw` (shared by eight modules; induction phases, a declaration swap, statement
+order of the temporaries, a named factor), `fx_flare_step` (an inline helper: the dump showed the alpha loop counter numbered below the
+loop's pointer IVs as a split frontend temp, above them as an inlined local), `fx_fnfl_update` (stack order), `fx_fnfl_init` (two
+loops sharing one `int` counter). b164's `_unresolved` and z008's strips step went exact too. Details and the layout recipes:
+`effect-lib.md` "Link lane L4".

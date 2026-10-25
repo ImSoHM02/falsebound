@@ -4890,3 +4890,64 @@ from exact (`build/cw/worker_tools/l3/b159_best_writable.c`, row in `docs/hard-f
   (`build/nl`), `lane_a1`, `run9`): `soffs.py MOD FN` (stack offsets used by ours and the target), `suse.py MOD FN LO HI [--ours]`
   (instructions touching a stack range, with the next call), `rowords.py MOD LO HI` (`.rodata` words side by side), `mwdl.py` (mwdump
   with `/tmp/mwdump_l3.o`), variant files `vr*.py` (rings), `vu*.py` (b161), `vs*.py` (strips), `vb1.py` (bridges), `vv*.py` (b159).
+
+
+## Link lane L4 (2026-10-25): layout first; b130, b149, b157 linked
+
+Modules five to eight functions from linking, `.rodata` first, then the bodies with the dumps. **b130, b149, b157 linked (119 -> 122 with
+L2/L3 merged)**; z008's `fx_strips_step_z008` exact from L3's b159 form.
+
+**Layout-only yield (the question for a sweep).** Functions that went exact by `.rodata` alone (no body edit): b130 3 of 7
+(`fx_flare_init_p6`, `fx_fnhelix_draw_n4`, `fx_funnel_lattice_r2`), b149 4 of 8 and b157 4 of 8 (the same plus `fx_fnband_draw_n1`),
+z037/z048/z071/z047 2 each (`fx_dual128_init_p*`, `fx_orbs_draw_a`), b031 3 of 7 (`fx_dual128_init_p2`, `fx_pb31_init`,
+`fx_orbs_draw_a`): **19 functions in 8 modules**, every one of them a `no register words` row of the batch index (99.95%+ fuzzy). The
+rest needed body work: `fx_flare_draw` (8 includers), `fx_fnfl_update`, `fx_fnfl_init`/`_b`, the `_unresolved` of b130/b149/b157 and
+b164, `fx_strips_step_z008`. So a layout sweep finishes the `no register words` rows and little else; it links a module only where the
+other bodies are already exact or one family lever away. Candidates checked and left: b084/b119 (b119's `.rodata` is a draft: 0x3C bytes
+against 0x9C; b084's own start opens the pool, so L2's uncalled-start lever applies, but five bodies are 84-96%), b177 (a block of 0x7C
+zero bytes plus screen constants missing: a stripped template), b178/b179 (stripped bodies plus 6-7 `none found` bodies each).
+
+**Layout recipes used:**
+* **Funnel-and-flare (b130, b149, b157):** the flare start (`fx_flare_init_p4`-`p6`) after `_unresolved` (its 25, 35, 0.05, -20 end the
+  pool); the funnel start (`fx_fnfl_init`/`_b`) as an uncalled library copy at its pool place (`#define fx_fnfl_init fx_fnfl_init_lib`)
+  plus the called copy after the flare start in `.init`; before `fx_flare_draw` the uncalled real `fx_funnel_orbs` (1.2, 0.7, the 0x4330
+  pair) and `fx_flare_init_dead` (14, -10). The flare start prototypes `p4`-`p6` left `fxflare.h` (a static function stays in the section of
+  its first declaration).
+* **Path streams (z037, z048, z071, z047) and b031:** `path2_unresolved.inc` gained the three unused initialised locals (the 00FF00FF block
+  was missing); the orb ring start as the uncalled library copy `fx_dual128_init_p1` (z071's values 24, 0.8, 128, 64, 12, 3) before
+  `fx_orbs_step` in all five, each module's own `fx_dual128_init_pN` after `_unresolved`. The path start: z071/z047 keep theirs in place
+  (their pool is right already; they need the `.init` split when they link), z037/z048 take the stand-in `fx_path2_init_dead` (32, 4, 8,
+  16, 2, 2.5, 20) at the head and their own `fx_path2_init`/`_p1` after the dual start, b031 takes the real `fx_path3_init` uncalled at
+  the head (its literals are exactly b031's head) and `fx_pb31_init` after the dual start.
+
+**Body levers:**
+* **`fx_flare_draw`** (b035, b048, b096, b130, b149, b151, b157, b164: exact in all; `fx_flare_draw_n1` (z257, z269) took the same form
+  and differs only in pool displacements): the two wobble phases are `w->phase + i * 0x3583` / `+ i * 0x5583` written in the `sin` calls
+  (induction values; the old `a = i; b = i; ... a += K;` user counters took registers below the `cv` address hoists); `ey` and `wy`
+  swapped in the declarations (FPR order); the wobble and half-size products before `ex`/`ey`, `e.z = -633.0f` after them (the order in
+  which the target creates the temporaries; a permutation of the six statements, five orders exact); the parallax factor through a
+  named temp (`t = -(w->grow_x * (f32)p / 16384.0f); off.x = (t * ex) / 320.0f;`: the frontend puts the negated product right of `* ex`).
+* **`fx_flare_step`** (new inline helper, `src/effect/lib/flare/fx_flare_step.inc`, hard-functions row): the per-frame flare block of the
+  effect functions. The dump showed the alpha loop's counter `k` (a split frontend temp `@1803`) numbered below the loop's pointer IVs
+  (`@1800`, `@1801`) while the target colours it first; as the inlined helper's local it is numbered above them. It made the `_unresolved`
+  of b130, b149, b157 and b164 exact (with one loop of ten instead of five pairs, and the fade clamp in `k` as in b164). The mb template
+  (b035, b096, b151) took it too (raw 136 -> 12 words together with `fx_set_target_joints3`, `Vec vb[2]` / `&vb[1]` and `/ 2.0f`; left:
+  one stack word, `vb`'s element at 44 against 32). The osb template (z257, z269) uses `FxFlareWorkC` and was not changed.
+* **`fnfl_unresolved.inc`:** the raw `effect_get_arg_c/_b` + `fn_800ACEB0` start is `fx_set_target_joints2`/`_3` (the `mr r0,r3; mr rX,r0`
+  pair went away).
+* **`fx_fnfl_update`:** stack order only: `desc` declared before the Vecs, then `pb, pa, d, rot`, matrices `m4, m3, m1, m2`.
+* **`fx_fnfl_init`/`_b`:** the two-helix loop and the 40-stream loop count with one `int u` (the 40-loop's zero is then a temp that the
+  constant CSE shares with the stores' zero, and its IV start copies it: `mr r4,r6`); `s32 u` does not give it and `u32 u` makes the
+  `u == 0` test unsigned.
+
+**Left:** `fx_cyls16_draw` (b078, b106, b164) 1 word, the `fadds` operand order of the CSE'd `u + 0.125f` (constant-left, `1.0f / 8.0f`, a
+named temp, `j * 0.125f` tried); the path family's `draw_a` (91.7%: frame 16 bytes short, one more saved register), `draw_bc`,
+`place_bc`, `update`, `init` in all five modules (only looked at); z008 `_unresolved`, `fx_bgd_*`; the mb modules' other bodies.
+
+Tools (`build/cw/worker_tools/l4/` if the copy worked, else the lane worktree's `build/l4/`): `rank.py [report] [mod...]` (non-exact
+functions per unlinked module joined with `build/diag/index.tsv`), `rod.py MOD` (`.rodata` side by side with floats), `mods.py MOD...`
+(one compile, every differing function), `sbs.py MOD FN [lo hi]`, `vtry.py MOD FN FILE VARIANTS.py [--keep NAME] [--also m,m]` (text
+variants of one file scored in several modules), `perm.py` (all orders of a line range; slow), `fz.py OLD NEW` (fuzzy rose/dropped),
+`fnfl_layout.py`, `dual_split.py`, `path2_split.py`, `b031_layout.py`, `applyhelper.py` (flare block -> `fx_flare_step`), `mkhelper.py`;
+`lane_a1/mwdump.py` patched to `/tmp/mwdump_l4.o` under the shared `flock`. `link1/fsc.py` now deletes its temporary folder after each
+compile (the old copy leaks one `fsc*` folder per compile: about 230,000 of them sit in `%TEMP%`).

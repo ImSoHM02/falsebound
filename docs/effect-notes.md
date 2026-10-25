@@ -49,7 +49,7 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146; link lane 15 (2026-10-24): z154, b053, b094, b097, b166.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146; link lane 15 (2026-10-24): z154, b053, b094, b097, b166; lane L4 (2026-10-25): b130, b149, b157.
 
 ## 2. Workflow and gates
 
@@ -376,3 +376,13 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **`s32` loop counter keeps a zero-trip guard** (`li r0,0; cmpwi r0,24; bge`) before an unrolled CTR loop; `int i` removes it (b161 beam position loop, like `fx_spline3`).
 - **End-square prims of a bridge/bolt draw** are `FxQuadPos qp[2]` with the headers through an inline setter (`fx_b159_prim_hdr`, the shape of `fx_bolts_step`'s `fx_prim_hdr`): `&qp[1]` is then hoisted into a callee-saved register (`fx_b159_bridges_step` exact, its accepted WARN gone).
 - **Nested inline expansion order shows in the stack** (L3): the volatile temps of three `fx_sqrtf` calls sat in the order 2, 1, 3 because calls 1 and 3 were inside another inline helper (expanded later); a helper `fx_b159_dir()` reproduced it.
+- **A loop counter coloured above the loop's own pointer IVs is an inlined helper's local** (lane L4): the frontend numbers a split
+  counter web below the IV temps it made first, so no variable of the effect function gets the target's register; the flare block of
+  the funnel/vortex/mb `_unresolved` bodies is `fx_flare_step(ctl, fl, &sc, a)` (`flare/fx_flare_step.inc`, scratch by pointer),
+  exact in b130, b149, b157, b164 at once.
+- **Phases stepped by constants per quad are `phase + i * K` in the call** (`fx_flare_draw`, 8 modules), not `a = phase; ... a += K`:
+  user counters take the registers below the hoisted addresses, induction values take them above.
+- **Two loops that share one counter variable**: the second loop's zero becomes a temp the constant CSE shares with earlier zero stores
+  and its IV start a `mr` copy; `int` here, `s32` (long) does not do it (`fx_fnfl_init`, lane L4).
+- **Layout first pays only for `no register words` rows** (lane L4: 19 functions in 8 modules exact by `.rodata` alone, every one a
+  `no register words` row of the batch index; the modules then still needed their real body puzzles solved to link).
