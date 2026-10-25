@@ -96,8 +96,8 @@ static void fx_band32_draw(FxOrbView* view3d, FxBand32DrawWork* w, FxBand32Scrat
         q.q.v[3].color.b = w->c2[2];
         q.q.v[3].color.a = s->alpha[i][1];
         for (j = 0; j < 16; j++) {
-            a = tsa + j * w->du;
             b = tsb + i * w->dv;
+            a = tsa + j * w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)b / (f32)w->th;
             q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
@@ -112,8 +112,8 @@ static void fx_band32_draw(FxOrbView* view3d, FxBand32DrawWork* w, FxBand32Scrat
             pts[3] = s->pts[i][j][1];
             math_prim_to_view(pts, view3d->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
-            a = tsd + j * w->du;
             b = tsc + (i + 1) * w->dv;
+            a = tsd + j * w->du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)b / (f32)w->th;
             q.q.v[1].uv.u = (f32)(a + du) / (f32)w->tw;
