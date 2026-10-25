@@ -10,13 +10,21 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/init/fx_dual128_init_p2.inc" /* @text 0x3CC */
-#include "effect/lib/pb31/fx_pb31_init.inc" /* @text 0x74C */
+/* The stripped library start of the path stream family at its pool place: fx_path3_init (z071) carries exactly
+ * its literals; nothing calls it here (the linker strips it). The module's own start is defined after _unresolved. */
+#include <effect/lib/fxpath2.h>
+#define fx_path3_init fx_path3_init_lib
+#include "effect/lib/path3/fx_path3_init.inc"
+#undef fx_path3_init
 #include "effect/lib/pb31/fx_pb31_update.inc" /* @text 0xC94 */
 #include "effect/lib/ring/fx_motes128f_place.inc" /* @text 0x10DC */
 #include "effect/lib/pb31/fx_pb31_draw_a.inc" /* @text 0x1410 */
 #include "effect/lib/pb31/fx_pb31_place_bc.inc" /* @text 0x18C4 */
 #include "effect/lib/pb31/fx_pb31_draw_bc.inc" /* @text 0x1D08 */
+/* The library copy of the orb ring start (z071's values) at its pool place (nothing calls it; the linker strips it). */
+#define fx_dual128_init_p1 fx_dual128_init_p1_lib
+#include "effect/lib/init/fx_dual128_init_p1.inc"
+#undef fx_dual128_init_p1
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2570 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x27A0 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2948 */
@@ -31,6 +39,10 @@ typedef struct FxB031Work {
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxPb31Work s;
 } FxB031Work;
+
+/* The module's own starts are defined after _unresolved (their new literals end the pool). */
+static s32 fx_pb31_init(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w);
+static s32 fx_dual128_init_p2(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 
 /*
  * The effect function of b031: the start sets attachment points 0x33 and 0x7B of the first target and 1 of the second,
@@ -122,3 +134,5 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/init/fx_dual128_init_p2.inc" /* @text 0x3CC */
+#include "effect/lib/pb31/fx_pb31_init.inc" /* @text 0x74C */
