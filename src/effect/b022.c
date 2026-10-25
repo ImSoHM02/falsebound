@@ -428,8 +428,8 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 {
     B022Scratch sc;
     B022Scratch* sp = &sc;
-    Vec a;
     Vec b;
+    Vec a;
     s32 done;
     s32 i;
     s32 j;
@@ -448,19 +448,19 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     b = sp->dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    fn_72_1D60(ctl, w, sp);
-    fn_72_24A4(ctl, w, sp);
-    fn_72_2CA8(ctl, w, sp);
-    fn_72_3E68(ctl, w, sp);
-    fn_72_3374(ctl, w, sp);
-    fn_72_3908(ctl, w, sp);
-    fx_rite_u_draw_r1((FxWaveHost*)ctl, (struct FxRiteWork_fxriteudrawr1*)w, (struct FxRiteScratch_fxriteudrawr1*)sp);
-    fn_72_2720(ctl, w, sp);
-    fn_72_2F18(ctl, w, sp);
+    fn_72_1D60(ctl, w, &sc);
+    fn_72_24A4(ctl, w, &sc);
+    fn_72_2CA8(ctl, w, &sc);
+    fn_72_3E68(ctl, w, &sc);
+    fn_72_3374(ctl, w, &sc);
+    fn_72_3908(ctl, w, &sc);
+    fx_rite_u_draw_r1((FxWaveHost*)ctl, (struct FxRiteWork_fxriteudrawr1*)w, (struct FxRiteScratch_fxriteudrawr1*)&sc);
+    fn_72_2720(ctl, w, &sc);
+    fn_72_2F18(ctl, w, &sc);
     fx_lattice5_draw_r2((struct FxWaveHost230_fxlattice5drawr2*)ctl, (struct FxLat5DrawWork_fxlattice5drawr2*)w,
-                        (struct FxFnLatticeScratch_fxlattice5drawr2*)sp);
-    fn_72_35D8(ctl, w, sp);
-    fn_72_3ACC(ctl, w, sp);
+                        (struct FxFnLatticeScratch_fxlattice5drawr2*)&sc);
+    fn_72_35D8(ctl, w, &sc);
+    fn_72_3ACC(ctl, w, &sc);
     if (w->stage >= 0) {
         if (w->stage < 4) {
             w->prog_d += w->rate_d;
@@ -478,9 +478,11 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
                 }
             }
             for (i = 0; i < 6; i++) {
-                for (j = 0; j < 2; j++) {
-                    sp->rad_d[i][j][0] = w->ra_d;
-                    sp->rad_d[i][j][1] = w->rb_d;
+                /* the row's four radii as one run (the target's loop steps by 2 and unrolls by 2) */
+                f32* r = sp->rad_d[i][0];
+                for (j = 0; j < 4; j += 2) {
+                    r[j] = w->ra_d;
+                    r[j + 1] = w->rb_d;
                 }
             }
         }
@@ -525,7 +527,7 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
         for (i = 0; i < 6; i++) {
             w->prog_r[i] += w->rate_r;
             if (w->prog_r[i] >= 0x6000) {
-                if (w->stage >= 0xFFFF) {
+                if (0xFFFF <= w->stage) {
                     w->prog_r[i] = 0x6000;
                     n++;
                 } else {
@@ -549,7 +551,7 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
             w->fade_b = 0;
             w->stage++;
         }
-    } else if (w->stage >= 0xFFFF) {
+    } else if (0xFFFF <= w->stage) {
         w->fade_c -= w->rate_c;
         if (w->fade_c <= 0) {
             w->fade_c = 0;
