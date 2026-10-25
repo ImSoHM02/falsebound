@@ -49,9 +49,9 @@ static void VG_PLACE(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
             } else {
                 sc->alpha1[i][j] = (u8)((w->col1[3] * (0x4000 - p)) / 8192);
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }
