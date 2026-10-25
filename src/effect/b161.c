@@ -17,6 +17,7 @@
 #include "effect/lib/rkt/fx_rkt_beams_step.inc" /* @text 0x2BB4 */
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x3110 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3730 */
+#include "effect/lib/ring/fx_rings_step.inc" /* uncalled library body: its uv templates sit here in the pool */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x3BD8 */
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0x4234 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
