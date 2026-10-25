@@ -110,18 +110,9 @@ class Side:
             w = r["w"]
             op = w >> 26
             sig = r["sig"]
-            m = 0xFFFFFFFF
-            if op == 16:
-                m = ~0xFFFC & 0xFFFFFFFF
-            elif op == 18 and r["rel"] is None:
-                m = ~0x03FFFFFC & 0xFFFFFFFF
-            if sig == ("mr",):
-                tok = ("mr" if r["ins"].ops[0][3] == "r" else "fmr",)
-            else:
-                tok = (r["ins"].name, sig[0] & m, sig[1], sig[2])
-            r["tok"] = tok
             r["off"] = r["pc"] - self.start
-            # base kind of a displacement
+            # base kind of a displacement: stack (r1 or an address formed from r1), pool (read-only anchor),
+            # data (writable data/bss anchor), field (anything else)
             bk = None
             if r["disp"] is not None:
                 ra = (w >> 16) & 31
@@ -129,7 +120,27 @@ class Side:
                     bk = "stack"
                 else:
                     bk = base_kind.get(ra, "field")
+                    if bk == "stackaddr":
+                        bk = "stack"
             r["base"] = bk
+            m = 0xFFFFFFFF
+            if op == 16:
+                m = ~0xFFFC & 0xFFFFFFFF
+            elif op == 18 and r["rel"] is None:
+                m = ~0x03FFFFFC & 0xFFFFFFFF
+            if op in (56, 57, 60, 61) and ((w >> 16) & 31) == 1:
+                r["base"] = bk = "stack"     # paired-single save/restore: the offset is frame layout
+                m = ~0xFFF & 0xFFFFFFFF
+            if sig == ("mr",):
+                tok = ("mr" if r["ins"].ops[0][3] == "r" else "fmr",)
+            else:
+                dk = None
+                if r["disp"] is not None and bk == "field":
+                    # field displacements and addi steps belong to the instruction; stack, pool and data
+                    # displacements are layout and stay masked
+                    dk = r["disp"]
+                tok = (r["ins"].name, sig[0] & m, sig[1], sig[2], dk)
+            r["tok"] = tok
             pr = {}
             for sl, rn in r["uses"]:
                 pr[sl] = lastdef.get(rn, "E")
@@ -141,8 +152,12 @@ class Side:
                     q = int(rn[1:])
                     if r["ins"].name in ("addis", "addi") and ro_target(e, r["rel"]):
                         base_kind[q] = "pool"
-                    elif r["ins"].name == "addi" and base_kind.get((w >> 16) & 31) == "pool" and (w >> 16) & 31:
-                        base_kind[q] = "pool"
+                    elif r["ins"].name in ("addis", "addi") and r["rel"] is not None \
+                            and e.syms[r["rel"][1]].shndx != e.text:
+                        base_kind[q] = "data"
+                    elif r["ins"].name == "addi" and base_kind.get((w >> 16) & 31) in ("pool", "data") \
+                            and (w >> 16) & 31:
+                        base_kind[q] = base_kind.get((w >> 16) & 31)
                     elif r["ins"].name == "addi" and (w >> 16) & 31 == 1:
                         base_kind[q] = "stackaddr"
                     elif r["tok"] == ("mr",) and r["uses"]:
@@ -198,10 +213,26 @@ def fmt_row(S, i):
     if r["tok"][0] in ("mr", "fmr"):
         nm = r["tok"][0]
     regs = []
-    for sh, wd, role, cls in r["ins"].ops:
+    ops = sorted(r["ins"].ops, key=lambda o: "d" not in o[2])   # destination first
+    for sh, wd, role, cls in ops:
         v = (w >> sh) & ((1 << wd) - 1)
         regs.append(dc.reg_name(cls, v) if cls != "c" else "cr%d" % v)
     op = w >> 26
+    if nm in ("mr", "fmr"):
+        regs = [regs[0], regs[1]]
+    if op == 16:
+        bo, bi = (w >> 21) & 31, (w >> 16) & 31
+        if not bo & 4:
+            nm = "bdnz" if bo & 2 == 0 else "bdz"
+        elif bo & 0x10:
+            nm = "b"
+        else:
+            nm = "b" + (("lt", "gt", "eq", "so") if bo & 8 else ("ge", "le", "ne", "ns"))[bi & 3]
+        regs = ["cr%d" % (bi >> 2)] if not bo & 0x10 else []
+    if nm == "addi" and not (w >> 16) & 31 and r["rel"] is None:
+        nm = "li"
+    elif nm == "addis" and not (w >> 16) & 31 and r["rel"] is None:
+        nm = "lis"
     extra = ""
     if r["callee"]:
         extra = " " + r["callee"]
@@ -229,6 +260,8 @@ def fmt_row(S, i):
             if op == 18 and li & 0x02000000:
                 li -= 0x04000000
             extra = " ->+%#x" % (r["off"] + li)
+    if regs and extra.startswith(" ") and not r["callee"] and not extra.startswith(" ->"):
+        extra = "," + extra[1:]
     return "%s %s%s" % (nm, ",".join(regs), extra)
 
 
@@ -384,22 +417,41 @@ class Diff:
                     self.c_only += range(ca + j1, ca + j2)
         # second chance: an orig-only and an ours-only row with the same token in different blocks (an
         # instruction moved across a block boundary) are paired as "moved"
+        # (inside a paired block first: an instruction issued at another place in the same block is order, not
+        # structure)
+        bpair = {tb: cb for tb, cb in self.pairs if tb is not None and cb is not None}
+        self.inblock = []
         self.cross = []
+        usedc = set()
+        keep_t = []
+        byb = collections.defaultdict(list)
+        for k in self.c_only:
+            byb[(C.block_of[k], C.ptok(k))].append(k)
+        for k in self.t_only:
+            cb = bpair.get(T.block_of[k])
+            lst = byb.get((cb, T.ptok(k))) if cb is not None else None
+            if lst:
+                c = lst.pop(0)
+                usedc.add(c)
+                self.inblock.append((k, c))
+            else:
+                keep_t.append(k)
         byt = collections.defaultdict(list)
         for k in self.c_only:
-            byt[C.ptok(k)].append(k)
-        keep_t = []
-        usedc = set()
-        for k in self.t_only:
+            if k not in usedc:
+                byt[C.ptok(k)].append(k)
+        keep2 = []
+        for k in keep_t:
             lst = byt.get(T.ptok(k))
             if lst:
                 c = lst.pop(0)
                 usedc.add(c)
                 self.cross.append((k, c))
             else:
-                keep_t.append(k)
-        self.t_left = keep_t
+                keep2.append(k)
+        self.t_left = keep2
         self.c_left = [k for k in self.c_only if k not in usedc]
+        self.left_t, self.left_c = set(self.t_left), set(self.c_left)
         self.t_only_set, self.c_only_set = set(self.t_only), set(self.c_only)
 
 
@@ -411,10 +463,11 @@ class Finding:
         self.kind, self.sub, self.text, self.words = kind, sub, text, words
         self.evid = evid or []
         self.hints = hints if hints is not None else []
+        self.order = 0
 
     def as_json(self):
-        return dict(kind=self.kind, sub=self.sub, text=self.text, words=self.words, evidence=self.evid,
-                    hints=self.hints)
+        return dict(kind=self.kind, sub=self.sub, text=self.text, words=self.words, order=self.order,
+                    evidence=self.evid, hints=self.hints)
 
 
 def is_load(r):
@@ -513,14 +566,35 @@ def frame_info(S):
                 acc[d]["rows"].append(k)
     saved_area = saved_g * 4 + saved_f * 8
     top = size - saved_area
-    offs = sorted(acc)
+    # objects: an address-taken start owns every direct access up to the next address-taken start (its members);
+    # direct accesses below the first address-taken object are scalars (spills, conversion slots, locals)
+    starts = sorted(d for d in acc if acc[d]["addr"])
+    loads = [(d, acc[d]["width"]) for d in acc if acc[d]["ld"]]
     objs = []
+    import bisect
+    owner = {}
+    for d in sorted(acc):
+        i = bisect.bisect_right(starts, d) - 1
+        if i >= 0 and not acc[d]["addr"]:
+            owner[d] = starts[i]
+    offs = sorted(d for d in acc if d not in owner)
     for idx, d in enumerate(offs):
         nxt = offs[idx + 1] if idx + 1 < len(offs) else top
         a = acc[d]
-        ext = max(a["width"], 1) if not a["addr"] else max(nxt - d, 1)
-        objs.append(dict(off=d, size=ext, gap=max(0, nxt - d - ext), **{k: a[k] for k in ("ld", "st", "addr")},
-                         rows=a["rows"]))
+        ld, st, rows_ = a["ld"], a["st"], list(a["rows"])
+        if a["addr"]:
+            for m, o in owner.items():
+                if o == d:
+                    ld += acc[m]["ld"]
+                    st += acc[m]["st"]
+                    rows_ += acc[m]["rows"]
+            ext = max(nxt - d, 1)
+        else:
+            ext = max(a["width"], 1)
+            # a load anywhere inside the stored range reads it (fctiwz: stfd at d, lwz at d + 4)
+            if not ld and any(d <= x < d + ext or x <= d < x + wx for x, wx in loads):
+                ld = 1
+        objs.append(dict(off=d, size=ext, gap=max(0, nxt - d - ext), ld=ld, st=st, addr=a["addr"], rows=rows_))
     return dict(size=size, saved_g=saved_g, saved_f=saved_f, top=top, objs=objs)
 
 
@@ -560,14 +634,20 @@ def loops_of(S):
                 incs.append(eq.s16(xw & 0xFFFF))
         # entry guard: a conditional branch in the block before the header that skips past the latch
         guard = False
-        for q in range(max(0, h - 4), h):
+        grows = []
+        for q in range(max(0, h - 6), h):
             x = S.rows[q]
             xw = x["w"]
             if (xw >> 26) == 16:
                 t = q + eq.s16(xw & 0xFFFC) // 4
                 if t > k:
                     guard = True
-        out.append(dict(h=h, latch=k, ctr=ctr, incs=incs, size=k - h + 1, guard=guard))
+                    grows.append(q)
+                    if q > 0 and S.rows[q - 1]["ins"].name in ("cmpi", "cmpli", "cmp", "cmpl"):
+                        grows.append(q - 1)
+        incrows = [q for q in range(h, k + 1) if S.rows[q]["ins"].name == "addi"
+                   and ((S.rows[q]["w"] >> 16) & 31) == ((S.rows[q]["w"] >> 21) & 31) and (S.rows[q]["w"] >> 16) & 31]
+        out.append(dict(h=h, latch=k, ctr=ctr, incs=incs, size=k - h + 1, guard=guard, grows=grows, incrows=incrows))
     return out
 
 
@@ -666,6 +746,11 @@ HINTS = {
                      ("prim headers: tag before count_m1", "`tag` before `count_m1`"),
                      ("a value computed before a call but stored after the next one",
                       "A value computed before a call but stored after the next one")],
+    "memory/indexed": [("an index written at every use keeps lone `lhax` loads apart; a local index merges them",
+                        "Expression versus local, three more cases"),
+                       ("pool entry addressed from the work base: index the field, no block pointer",
+                        "Pool entry addressed from the work base"),
+                       ("walking pointer vs indexed array", "Walking pointer vs indexed array")],
     "memory/field": [("a field accessed on one side only (wrong or extra member access); check behav_check",
                       "**`python tools/behav_check.py`**")],
     "constants/placement": [("a constant created in another block: statement order / named local vs expression",
@@ -790,11 +875,19 @@ def diagnose(T, C, objs=None, effect=False):
     finds = []
     claimed_t, claimed_c = set(), set()
 
+    crossT = {a: b for a, b in D.cross}
+    crossC = {b: a for a, b in D.cross}
+
     def add(kind, sub, text, trows=(), crows=(), extra_ev=None, hkey=None, words=None):
         trows = [k for k in trows]
         crows = [k for k in crows]
-        nw = words if words is not None else (len([k for k in trows if k not in claimed_t])
-                                              + len([k for k in crows if k not in claimed_c]))
+        # words: unmatched instructions this finding explains (left over, or moved across blocks: a move counts once)
+        if words is None:
+            nw = len([k for k in trows if k not in claimed_t and (k in D.left_t or k in crossT)]) + \
+                len([k for k in crows if k not in claimed_c and k in D.left_c])
+            nw += len([k for k in crows if k not in claimed_c and k in crossC and crossC[k] not in trows])
+        else:
+            nw = words
         claimed_t.update(trows)
         claimed_c.update(crows)
         e = ev(T, trows, "orig") + ev(C, crows, "ours") + (extra_ev or [])
@@ -975,10 +1068,12 @@ def diagnose(T, C, objs=None, effect=False):
                 [a["latch"]], [b["latch"]], hkey="loops/ctr")
         if a["guard"] != b["guard"]:
             add("loops", "guard", "%s: entry guard in %s only (u32 vs signed counter, or trip count known)" % (
-                tag, "orig" if a["guard"] else "ours"), words=1, hkey="loops/guard")
+                tag, "orig" if a["guard"] else "ours"),
+                [q for q in a["grows"] if q in D.left_t], [q for q in b["grows"] if q in D.left_c], hkey="loops/guard")
         if len(a["incs"]) != len(b["incs"]) or sorted(a["incs"]) != sorted(b["incs"]):
             add("loops", "iv", "%s: induction steps orig %s, ours %s (pointer IV vs index/counter)" % (
-                tag, sorted(a["incs"]), sorted(b["incs"])), words=abs(len(a["incs"]) - len(b["incs"])) or 1,
+                tag, sorted(a["incs"]), sorted(b["incs"])),
+                [q for q in a["incrows"] if q in D.left_t], [q for q in b["incrows"] if q in D.left_c],
                 hkey="loops/iv")
 
     # ---- copies
@@ -1114,6 +1209,26 @@ def diagnose(T, C, objs=None, effect=False):
         add("memory", "oneload", "ours loads %d field(s) again where the original keeps one load (%s)" % (
             len(more_c), ", ".join(sorted(set("%s %#x" % (fieldkey(C, k)[0], fieldkey(C, k)[2] or 0) for k in more_c))[:4])),
             (), more_c, hkey="memory/oneload")
+    # the same access at another displacement in a paired block: a field offset that differs
+    bpair = {tb: cb for tb, cb in D.pairs if tb is not None and cb is not None}
+    cand = collections.defaultdict(list)
+    for k in D.t_left:
+        r = T.rows[k]
+        if (is_load(r) or is_store(r)) and r["base"] == "field" and k not in claimed_t:
+            cand[(bpair.get(T.block_of[k]), r["ins"].name)].append(k)
+    fd = []
+    for k in D.c_left:
+        r = C.rows[k]
+        if (is_load(r) or is_store(r)) and r["base"] == "field" and k not in claimed_c:
+            lst = cand.get((C.block_of[k], r["ins"].name))
+            if lst:
+                fd.append((lst.pop(0), k))
+    if fd:
+        add("displacement", "field", "%d load/store(s) at another field displacement in paired blocks (orig %s / ours "
+            "%s): another member, struct layout or a pointer to a sub-struct" % (
+                len(fd), ",".join("%#x" % T.rows[a]["disp"] for a, b in fd[:4]),
+                ",".join("%#x" % C.rows[b]["disp"] for a, b in fd[:4])),
+            [a for a, b in fd], [b for a, b in fd], hkey="displacement/field")
     only_t = [k for k in D.t_left if (is_load(T.rows[k]) or is_store(T.rows[k])) and T.rows[k]["base"] == "field"
               and k not in claimed_t]
     only_c = [k for k in D.c_left if (is_load(C.rows[k]) or is_store(C.rows[k])) and C.rows[k]["base"] == "field"
@@ -1133,23 +1248,31 @@ def diagnose(T, C, objs=None, effect=False):
                 or C.rows[k]["ins"].kind in ("call", "icall")]
         moved_t = [k for k in range(ta, tz) if D.match.get(k) is not None and D.match[k] - ca != k - ta]
         (mo if memt != memc else so).append((tb, cb, moved_t))
+    # instructions issued at another place inside a paired block that also differs otherwise
+    ib_mem = [(a, b) for a, b in D.inblock if is_load(T.rows[a]) or is_store(T.rows[a])
+              or T.rows[a]["ins"].kind in ("call", "icall")]
+    ib_oth = [(a, b) for a, b in D.inblock if (a, b) not in set(ib_mem)]
     lbz_order = False
     for tb, cb, mv in mo:
         ta, tz = T.blocks[tb]
         if sum(1 for k in range(ta, tz) if T.rows[k]["ins"].name in ("lbz", "stb")) >= 4:
             lbz_order = True
-    if mo:
-        rows_t = [k for x in mo for k in x[2]]
-        rows_c = [D.match[k] for k in rows_t]
-        add("memory", "order", "load/store order differs in %d block(s) with the same instructions" % len(mo),
-            rows_t, rows_c, words=len(rows_t), hkey="memory/order")
+    if mo or ib_mem:
+        rows_t = [k for x in mo for k in x[2]] + [a for a, b in ib_mem]
+        rows_c = [D.match[k] for k in rows_t if k in D.match] + [b for a, b in ib_mem]
+        add("memory", "order", "load/store order differs: %d block(s) with the same instructions in another order, "
+            "%d load/store/call issued at another place in a block that also differs" % (len(mo), len(ib_mem)),
+            rows_t, rows_c, words=0, hkey="memory/order")
+        finds[-1].order = len(rows_t)
         if lbz_order and effect:
             finds[-1].hints = finds[-1].hints + hints_for("scheduling/u8") + hints_for("scheduling/colour")
-    if so:
-        rows_t = [k for x in so for k in x[2]]
-        rows_c = [D.match[k] for k in rows_t]
-        add("scheduling", "only", "%d block(s) with the same instructions in another order (no load/store moved)" %
-            len(so), rows_t, rows_c, words=len(rows_t), hkey="scheduling/only")
+    if so or ib_oth:
+        rows_t = [k for x in so for k in x[2]] + [a for a, b in ib_oth]
+        rows_c = [D.match[k] for k in rows_t if k in D.match] + [b for a, b in ib_oth]
+        add("scheduling", "only", "%d block(s) with the same instructions in another order (no load/store moved), "
+            "%d other instruction(s) issued at another place in a block" % (len(so), len(ib_oth)),
+            rows_t, rows_c, words=0, hkey="scheduling/only")
+        finds[-1].order = len(rows_t)
 
     # ---- displacements of paired rows
     pool_d, field_d, stack_d = [], [], []
@@ -1158,10 +1281,7 @@ def diagnose(T, C, objs=None, effect=False):
         if a["disp"] is None or b["disp"] is None or a["disp"] == b["disp"]:
             continue
         bk = a["base"]
-        (pool_d if bk == "pool" else stack_d if bk in ("stack",) else field_d).append((kt, kc))
-    if field_d:
-        add("displacement", "field", "%d field displacement(s) differ in paired instructions" % len(field_d),
-            [x[0] for x in field_d], [x[1] for x in field_d], words=len(field_d))
+        (pool_d if bk in ("pool", "data") else stack_d if bk in ("stack",) else field_d).append((kt, kc))
     if stack_d:
         add("displacement", "stack", "%d stack offset(s) differ in paired instructions (frame layout)" % len(stack_d),
             [x[0] for x in stack_d], [x[1] for x in stack_d], words=0)
@@ -1177,6 +1297,90 @@ def diagnose(T, C, objs=None, effect=False):
             "statement placement" % (len(crossx), loads), [a for a, b in crossx], [b for a, b in crossx],
             hkey="memory/order" if loads else "constants/placement")
 
+    # ---- pool and data addressing: an anchor (lis/addi of the section's first object plus displacements) on one
+    # side, per-symbol addressing on the other, or pool loads through another base
+    def anchorish(S, k):
+        r = S.rows[k]
+        nm = r["ins"].name
+        if nm in ("addi", "addis") and r["rel"] is not None and S.e.syms[r["rel"][1]].shndx != S.e.text:
+            return True
+        if (is_load(r) or is_store(r)) and (r["base"] in ("pool", "data") or
+                                            (r["rel"] is not None and S.e.syms[r["rel"][1]].shndx != S.e.text)):
+            return True
+        return False
+    anT = [k for k in D.t_left if k not in claimed_t and anchorish(T, k)]
+    anC = [k for k in D.c_left if k not in claimed_c and anchorish(C, k)]
+    if anT or anC:
+        aT = sum(1 for k in anT if T.rows[k]["ins"].name in ("addi", "addis"))
+        aC = sum(1 for k in anC if C.rows[k]["ins"].name in ("addi", "addis"))
+        add("displacement", "anchor", "pool/data addressing differs: %d/%d anchor formations, %d/%d loads or stores "
+            "(orig/ours): one anchor plus displacements vs one symbol per object (definition order, extern vs defined, "
+            "how many objects of the section the function uses)" % (aT, aC, len(anT) - aT, len(anC) - aC), anT, anC,
+            hkey="displacement/pool")
+    # ---- stack traffic: callee-saved saves/restores and spills
+    def stackish(S, k):
+        r = S.rows[k]
+        return r["base"] == "stack" and (is_load(r) or is_store(r) or (r["w"] >> 26) in (56, 57, 60, 61))
+    def saveish(S, k):
+        r = S.rows[k]
+        w = r["w"]
+        op = w >> 26
+        if op in (56, 57, 60, 61):
+            return True
+        rs = (w >> 21) & 31
+        return op in (36, 32, 54, 50) and rs >= 14 and (S.block_of[k] == 0 or S.block_of[k] == len(S.blocks) - 1)
+    svT = [k for k in D.t_left if k not in claimed_t and stackish(T, k) and saveish(T, k)]
+    svC = [k for k in D.c_left if k not in claimed_c and stackish(C, k) and saveish(C, k)]
+    if svT or svC:
+        add("frame", "saved", "callee-saved register saves/restores: %d orig-only, %d ours-only (another number of "
+            "values kept across calls)" % (len(svT), len(svC)), svT, svC, hkey="frame/saved")
+    spT = [k for k in D.t_left if k not in claimed_t and stackish(T, k)]
+    spC = [k for k in D.c_left if k not in claimed_c and stackish(C, k)]
+    if spT or spC:
+        add("frame", "spill", "stack loads/stores (spills, stack copies, conversion slots): %d orig-only, %d ours-only "
+            "(%s has more values live than registers, or keeps a copy in the frame)" % (
+                len(spT), len(spC), "ours" if len(spC) > len(spT) else "orig"), spT, spC, hkey="frame/write-only")
+    # ---- conditional branches with another condition in paired blocks: inverted test / swapped arms
+    brT = [k for k in D.t_left if k not in claimed_t and (T.rows[k]["w"] >> 26) == 16]
+    brC = [k for k in D.c_left if k not in claimed_c and (C.rows[k]["w"] >> 26) == 16]
+    bpT = collections.defaultdict(list)
+    for k in brT:
+        bpT[bpair.get(T.block_of[k])].append(k)
+    inv = []
+    for k in brC:
+        lst = bpT.get(C.block_of[k])
+        if lst:
+            inv.append((lst.pop(0), k))
+    if inv:
+        add("control", "condition", "%d conditional branch(es) test another condition in paired blocks (inverted test: "
+            "`==` vs `!=`, `||` vs `&&` chain, arms swapped, signedness)" % len(inv),
+            [a for a, b in inv], [b for a, b in inv], hkey="control/block-order")
+    # ---- indexed addressing: x-form loads/stores and the addi/add that build their index on one side
+    XN = set(dc.X_LOAD.values()) | set(dc.X_STORE.values())
+
+    def xrows(S, left, claimed):
+        out = [k for k in left if k not in claimed and S.rows[k]["ins"].name in XN]
+        feed = set()
+        for k in out:
+            for sl, p in S.prod[k].items():
+                if isinstance(p, int) and p in left and S.rows[p]["ins"].name in ("addi", "add", "mulli", "rlwinm"):
+                    feed.add(p)
+        return out + sorted(feed - set(out) - claimed)
+    xT, xC = xrows(T, D.left_t, claimed_t), xrows(C, D.left_c, claimed_c)
+    if xT or xC:
+        add("memory", "indexed", "indexed (x-form) addressing differs: %d orig-only, %d ours-only rows (an index or "
+            "offset folded into a base register vs added at each access)" % (len(xT), len(xC)), xT, xC,
+            hkey="memory/indexed")
+    # ---- compare idioms: a compare and branch on one side, branch-free arithmetic on the other
+    cfT = [k for k in D.t_left if k not in claimed_t and T.rows[k]["ins"].name in ("cmp", "cmpl", "cmpi", "cmpli")]
+    cfC = [k for k in D.c_left if k not in claimed_c and C.rows[k]["ins"].name in ("cmp", "cmpl", "cmpi", "cmpli")]
+    bfx = BRANCHFREE | {"nor", "and", "subf", "or", "addis"}
+    bT = [k for k in D.t_left if k not in claimed_t and T.rows[k]["ins"].name in bfx]
+    bC = [k for k in D.c_left if k not in claimed_c and C.rows[k]["ins"].name in bfx]
+    if (cfT and bC and len(cfC) < len(cfT)) or (cfC and bT and len(cfT) < len(cfC)):
+        add("control", "branchfree", "compare idiom differs: compares orig %d / ours %d, branch-free arithmetic orig "
+            "%d / ours %d (`== K` as addis+cmplwi, a ternary vs if/else, `!x` vs `x == 0`)" % (
+                len(cfT), len(cfC), len(bT), len(bC)), cfT + bT, cfC + bC, hkey="control/branchfree")
     # ---- remainder
     rt = [k for k in D.t_left if k not in claimed_t]
     rcs = [k for k in D.c_left if k not in claimed_c]
@@ -1186,18 +1390,26 @@ def diagnose(T, C, objs=None, effect=False):
         add("other", "unexplained", "%d orig-only and %d ours-only instructions not classified (orig %s; ours %s)" % (
             len(rt), len(rcs), dict(nmT.most_common(5)), dict(nmC.most_common(5))), rt, rcs, hkey="none")
 
-    struct_words = len(D.t_only) + len(D.c_only) - len(D.cross)  # a cross-block move counts once
-    sched_words = sum(len(x[2]) for x in mo + so)
+    struct_words = len(D.t_left) + len(D.c_left) + len(D.cross)  # a cross-block move counts once
+    sched_words = sum(len(x[2]) for x in mo + so) + len(D.inblock)
     res = dict(orig_insns=nT, ours_insns=nC, blocks=[len(T.blocks), len(C.blocks)],
                struct_words=struct_words, order_words=sched_words,
                frame=[fT["size"], fC["size"]],
                equal_blocks=D.equal_blocks, paired_blocks=sum(1 for p in D.pairs if None not in p),
                findings=finds)
     kinds = collections.Counter()
+    orders = collections.Counter()
     for f in finds:
         kinds["%s/%s" % (f.kind, f.sub)] += max(f.words, 0)
-    # primary kind: most words; zero-word findings (frame, calls/args, block order) only when nothing else
+        orders["%s/%s" % (f.kind, f.sub)] += f.order
+    # primary kind: most structural words; then most order words; zero-word notes (frame, call arguments, block
+    # order, pool) only when nothing else
     prim = [k for k, v in kinds.most_common() if v > 0 and not k.startswith("other/")]
+    if not prim:
+        prim = [k for k, v in orders.most_common() if v > 0]
+    if not prim:
+        prim = [("%s/%s" % (f.kind, f.sub)) for f in finds if f.kind != "other" and
+                (f.kind, f.sub) not in (("displacement", "pool"), ("displacement", "stack"))]
     if not prim:
         prim = [("%s/%s" % (f.kind, f.sub)) for f in finds if not f.kind == "other"]
     if not prim and finds:
