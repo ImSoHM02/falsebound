@@ -16,7 +16,9 @@
 #include "effect/lib/spline/fx_splines_step.inc" /* @text 0x3394 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x3A80 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x42AC */
+#include "effect/lib/debris/fx_debris_step.inc" /* uncalled */
 #include "effect/lib/debris/fx_spinquads_step.inc" /* @text 0x4824 */
+#include "effect/lib/debris/fx_motes_step.inc" /* uncalled */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x4DD4 */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x580C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
@@ -50,7 +52,7 @@ typedef struct B049Work {
     /* 0x3424 */ u8 noise[256];
 } B049Work;
 
-s32 _unresolved(B049Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
     static const GXColor c_light = { 0x80, 0x50, 0xFF, 0xFF };
@@ -64,7 +66,6 @@ s32 _unresolved(B049Work* w, s32 cmd)
     static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
     static const GXColor c_bolt_b = { 0x40, 0x40, 0x90, 0x38 };
     static const GXColor c_bolt_a = { 0x00, 0x00, 0x80, 0x00 };
-    GfxOT* ot;
     Vec b;
     Vec a;
     Vec rv;
@@ -75,15 +76,18 @@ s32 _unresolved(B049Work* w, s32 cmd)
     s32 g;
     s32 k;
     s32 tick;
-    s16 slot;
+    s32 slot;
     u8* np;
+    B049Work* w;
+    GfxOT* ot;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B049Work));
+        memset(arg, 0, sizeof(B049Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &rv);
@@ -129,25 +133,23 @@ s32 _unresolved(B049Work* w, s32 cmd)
         w->light.handle = w->target;
         break;
     case 0x11: {
-        FxRibbon2* rb = &w->ribbon[0];
-
-        rb->life_max = 0x36;
-        rb->life = 0x36;
-        rb->delay = 0;
-        rb->flags = 0;
-        rb->tex = w->tex[0];
-        rb->hist = w->hist;
-        rb->hist_count = 0x14;
-        rb->n = 8;
-        rb->attach[0] = 1;
-        rb->attach[1] = 0;
-        rb->handle = w->target;
-        rb->width = 1.0f;
-        rb->color_a = c_rb_a;
-        rb->color_b = c_rb_b;
-        for (i = 0; i < rb->n + 1; i++) {
-            rb->ring[1][i] = -1;
-            rb->ring[0][i] = -1;
+        w->ribbon[0].life_max = 0x36;
+        w->ribbon[0].life = 0x36;
+        w->ribbon[0].delay = 0;
+        w->ribbon[0].flags = 0;
+        w->ribbon[0].tex = w->tex[0];
+        w->ribbon[0].hist = w->hist;
+        w->ribbon[0].hist_count = 0x14;
+        w->ribbon[0].n = 8;
+        w->ribbon[0].attach[0] = 1;
+        w->ribbon[0].attach[1] = 0;
+        w->ribbon[0].handle = w->target;
+        w->ribbon[0].width = 1.0f;
+        w->ribbon[0].color_a = c_rb_a;
+        w->ribbon[0].color_b = c_rb_b;
+        for (k = 0; k < w->ribbon[0].n + 1; k++) {
+            w->ribbon[0].ring[1][k] = -1;
+            w->ribbon[0].ring[0][k] = -1;
         }
         break;
     }
@@ -237,30 +239,31 @@ s32 _unresolved(B049Work* w, s32 cmd)
         for (g = 0; g < 8; g++) {
             slot = fx_find_free_spinquad(&w->quads[g * 8], 8);
             if (slot >= 0) {
-                q = &w->quads[slot + g * 8];
-                q->life_max = 0x10;
-                q->life = 0x10;
-                q->delay = (rand() >> 4) & 3;
-                q->flags = rand() & 0x30;
-                q->tex = w->tex[5];
-                q->color.r = 0x40;
-                q->color.g = 0x10;
-                q->color.b = ((rand() >> 4) & 0x3F) + 0x70;
-                q->color.a = ((rand() >> 4) & 0x3F) + 0x40;
-                q->r = 1.5f + 0.3f * (f32)g;
-                q->dr = 0.015f + (f32)((rand() >> 4) % 50 - 25) / 100.0f;
-                w->jitter[slot + g * 8].x = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
-                w->jitter[slot + g * 8].y = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
-                w->jitter[slot + g * 8].z = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
-                q->dang = (f32)((rand() >> 4) % 300 - 150) / 100.0f;
+                s32 dl;
+
+                k = slot + g * 8;
+                dl = (rand() >> 4) & 3;
+                w->quads[k].life = w->quads[k].life_max = 0x10;
+                w->quads[k].delay = dl;
+                w->quads[k].flags = rand() & 0x30;
+                w->quads[k].tex = w->tex[5];
+                w->quads[k].color.r = 0x40;
+                w->quads[k].color.g = 0x10;
+                w->quads[k].color.b = ((rand() >> 4) & 0x3F) + 0x70;
+                w->quads[k].color.a = ((rand() >> 4) & 0x3F) + 0x40;
+                w->quads[k].r = 1.5f + 0.3f * (f32)g;
+                w->quads[k].dr = 0.015f + (f32)((rand() >> 4) % 50 - 25) / 100.0f;
+                w->jitter[k].x = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
+                w->jitter[k].y = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
+                w->jitter[k].z = (f32)((rand() >> 4) % 50 - 25) / 100.0f;
+                w->quads[k].dang = (f32)((rand() >> 4) % 300 - 150) / 100.0f;
             }
         }
         for (i = 0; i < 64; i++) {
-            q = &w->quads[i];
             k = i / 8 + 1;
-            q->pos.x = w->jitter[i].x + (a.x + sx * (f32)k);
-            q->pos.y = w->jitter[i].y + (a.y + sy * (f32)k);
-            q->pos.z = w->jitter[i].z + (a.z + sz * (f32)k);
+            w->quads[i].pos.x = w->jitter[i].x + (a.x + sx * (f32)k);
+            w->quads[i].pos.y = w->jitter[i].y + (a.y + sy * (f32)k);
+            w->quads[i].pos.z = w->jitter[i].z + (a.z + sz * (f32)k);
         }
     }
     if (w->frame >= 0x20 && w->frame < 0x3A) {
@@ -269,22 +272,20 @@ s32 _unresolved(B049Work* w, s32 cmd)
         for (g = 0; g < 3; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x1E);
             if (slot >= 0) {
-                FxBolt* bt = &w->bolts[slot];
-
-                bt->life_max = 0xC;
-                bt->life = 0xC;
-                bt->delay = 0;
-                bt->flags = 6;
-                bt->npts = 6;
-                bt->mode = 2;
-                bt->width = 1.8f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
-                bt->color_b = c_bolt_b;
-                bt->color_a = c_bolt_a;
-                bt->end = v;
-                bt->start = bt->end;
-                bt->end.x = bt->end.x + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                bt->end.y = bt->end.y + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                bt->end.z = bt->end.z + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->bolts[slot].life_max = 0xC;
+                w->bolts[slot].life = 0xC;
+                w->bolts[slot].delay = 0;
+                w->bolts[slot].flags = 6;
+                w->bolts[slot].npts = 6;
+                w->bolts[slot].mode = 2;
+                w->bolts[slot].width = 1.8f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
+                w->bolts[slot].color_b = c_bolt_b;
+                w->bolts[slot].color_a = c_bolt_a;
+                w->bolts[slot].end = v;
+                w->bolts[slot].start = w->bolts[slot].end;
+                w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->bolts[slot].end.z = w->bolts[slot].end.z + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
             }
         }
     }
