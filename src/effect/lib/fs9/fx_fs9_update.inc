@@ -21,6 +21,7 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     s32 over;
     s32 n;
     s32 i;
+    s32 k;
     s32 j;
 
     fn_800A1998();
@@ -85,19 +86,19 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
         }
-        for (i = 0; i < ctl->nb; i++) {
+        for (k = 0; k < ctl->nb; k++) {
             for (j = 0; j < 80; j++) {
-                if (0xFFFF <= w->stage && w->b_prog[i][j] < 0) {
-                    w->b_prog[i][j] = 0x4000;
+                if (0xFFFF <= w->stage && w->b_prog[k][j] < 0) {
+                    w->b_prog[k][j] = 0x4000;
                 } else {
-                    w->b_prog[i][j] += w->b_accel * w->frame + w->b_rate;
+                    w->b_prog[k][j] += w->b_accel * w->frame + w->b_rate;
                 }
-                if (w->b_prog[i][j] >= 0x4000) {
+                if (w->b_prog[k][j] >= 0x4000) {
                     if (w->stage < 0xFFFF) {
-                        w->b_prog[i][j] -= 0x4000;
+                        w->b_prog[k][j] -= 0x4000;
                     } else {
                         n++;
-                        w->b_prog[i][j] = 0x4000;
+                        w->b_prog[k][j] = 0x4000;
                     }
                 }
             }
@@ -108,19 +109,19 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     }
     n = 0;
     if (w->stage >= 3) {
-        for (i = 0; i < ctl->nb; i++) {
+        for (k = 0; k < ctl->nb; k++) {
             for (j = 0; j < 80; j++) {
-                if (0xFFFF <= w->stage && w->d_prog[i][j] < 0) {
-                    w->d_prog[i][j] = 0x4000;
+                if (0xFFFF <= w->stage && w->d_prog[k][j] < 0) {
+                    w->d_prog[k][j] = 0x4000;
                 } else {
-                    w->d_prog[i][j] += w->d_accel * w->frame + w->d_rate;
+                    w->d_prog[k][j] += w->d_accel * w->frame + w->d_rate;
                 }
-                if (w->d_prog[i][j] > 0x4000) {
+                if (w->d_prog[k][j] > 0x4000) {
                     if (w->stage < 0xFFFF) {
-                        w->d_prog[i][j] -= 0x4000;
+                        w->d_prog[k][j] -= 0x4000;
                     } else {
                         n++;
-                        w->d_prog[i][j] = 0x4000;
+                        w->d_prog[k][j] = 0x4000;
                     }
                 }
             }
