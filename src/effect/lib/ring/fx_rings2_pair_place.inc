@@ -29,19 +29,20 @@ typedef struct FxRings2PairScratch {
 
 static void fx_rings2_pair_place(void* unused, FxRings2PairWork* w, FxRings2PairScratch* s)
 {
+    s32 idx = w->idx;
     s32 base = 0;
-    f32 mul = 1.0f;
+    f32 r;
     s32 j;
     s32 k;
     s32 t;
-    f32 r;
+    f32 mul = 1.0f;
 
     if (w->frame % 2 != 0) {
         base = w->odd_base;
         mul = w->odd_mul;
     }
     w->org = s->end;
-    r = (w->kA * (f32)w->tab[w->idx]) / 16384.0f;
+    r = (w->kA * (f32)w->tab[idx]) / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {
             r = r * w->k20C;
