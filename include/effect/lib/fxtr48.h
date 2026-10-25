@@ -105,11 +105,10 @@ typedef struct FxTr48Scratch {
     /* 0x7230 */ u8 spark_alpha[FX_TR48_N][16];
 } FxTr48Scratch; /* size 0x7530 */
 
-/* The prims the draw functions build on the stack. */
-typedef struct FxTr48Point { /* a point prim that is set up and never submitted (tag 0x28) */
-    GfxPrim hdr;
-    GXColor c0;
-} FxTr48Point;
+/*
+ * The prims the draw functions build on the stack. The point prim (tag 0x28) the ring and spark draws set up and never
+ * submit is an FxPrim1 (fxlib.h): its vertex position is where math_world_to_view puts the projected point.
+ */
 
 typedef struct FxTr48Line { /* two coloured vertices */
     GfxPrim hdr;
@@ -132,7 +131,7 @@ typedef struct FxTr48Quad { /* a textured quad */
     GfxUV uv3;
     Vec p3;
     u8 tail[0xC];
-} FxTr48Quad;
+} FxTr48Quad; /* tag 0x70: 112 bytes */
 
 static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx);
 static void fx_tr48_trail_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s);

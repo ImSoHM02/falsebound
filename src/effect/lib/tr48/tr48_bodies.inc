@@ -394,10 +394,10 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
     FxTr48Line ln;
     Vec v;
     f32 depth;
-    f32 u0;
+    f32 v1;
     f32 u1;
     f32 v0;
-    f32 v1;
+    f32 u0;
     int i;
     int j;
     int spin = fx->spark_spin * fx->time;
@@ -444,7 +444,6 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
         for (j = 0; j < 16; j++) {
             if (fx->spark_prog[i][j] > 0 && fx->spark_prog[i][j] < 0x4000) {
                 int ang;
-                f32 sc;
                 f32 d;
                 f32 c;
                 u8 cr;
@@ -463,9 +462,10 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 q.color.a = ca;
                 math_world_to_view(&s->spark_pos[i][j][0], w->view, &pt.pos, &depth);
                 v = pt.pos;
-                sc = s->spark_scale[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
+                /* u0 is reused for the spark size: as a second job of a variable it is a compiler temp (register colouring) */
+                u0 = s->spark_scale[i][j];
+                c = u0 * fn_800A99F4(ang - 0x2000);
+                d = u0 * fn_800A99F4(ang + 0x2000);
                 q.p0 = v;
                 q.p1 = v;
                 q.p2 = v;
