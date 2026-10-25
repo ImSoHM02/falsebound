@@ -566,23 +566,25 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     f32 depth[2];
     s32 j;
     s32 k;
-    s32 tsu;
-    s32 tsv;
-    s32 fr;
-    s32 a;
+    GfxOT* ot;
+    s16 tsu;
+    s16 tsv;
+    s16 dv;
+    s16 a;
     s32 b;
-    s32 c;
     s32 d;
-    s32 e;
+    s16 c;
     s32 g;
+    s16 e;
+    s16 du;
     s32 k0;
     s32 k1;
-    GfxOT* ot;
 
-    fr = w->frame;
     ot = fn_800A1998();
-    tsu = w->su * fr;
-    tsv = w->sv * fr;
+    tsu = w->su * w->frame;
+    tsv = w->sv * w->frame;
+    du = w->du;
+    dv = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -603,9 +605,9 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (j = 0; j < 8; j++) {
         c = j * w->dv - tsv;
-        d = c + w->dv;
+        d = c + dv;
         e = (j + 1) * w->dv - tsv;
-        g = e + w->dv;
+        g = e + dv;
         for (k = 0; k < 8; k++) {
             k0 = k % 8;
             k1 = (k + 1) % 8;
@@ -617,10 +619,16 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
             q.q.v[1].color.g = w->cu[1][k1];
             q.q.v[1].color.b = w->cu[2][k1];
             q.q.v[1].color.a = w->cu[3][k1];
-            q.q.v[2].color = q.q.v[1].color;
-            q.q.v[3].color = q.q.v[0].color;
+            q.q.v[2].color.r = q.q.v[1].color.r;
+            q.q.v[2].color.g = q.q.v[1].color.g;
+            q.q.v[2].color.b = q.q.v[1].color.b;
+            q.q.v[2].color.a = q.q.v[1].color.a;
+            q.q.v[3].color.r = q.q.v[0].color.r;
+            q.q.v[3].color.g = q.q.v[0].color.g;
+            q.q.v[3].color.b = q.q.v[0].color.b;
+            q.q.v[3].color.a = q.q.v[0].color.a;
             a = tsu + k * w->du;
-            b = a + w->du;
+            b = a + du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)c / (f32)w->th;
             q.q.v[1].uv.u = (f32)b / (f32)w->tw;
@@ -636,7 +644,7 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
             math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
-            b = a + w->du;
+            b = a + du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)e / (f32)w->th;
             q.q.v[1].uv.u = (f32)b / (f32)w->tw;
