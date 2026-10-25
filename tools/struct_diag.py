@@ -80,6 +80,14 @@ def _safe_decode(w, _orig=dc.decode):
 
 dc.decode = _safe_decode  # an unmodelled word becomes an opaque token instead of stopping the decode
 
+
+def _ro_section(e, shndx, _orig=dc.ro_section):
+    # linked effect modules make .rodata writable (the data_type pragma for colour statics): still the pool
+    return _orig(e, shndx) or (0 < shndx < 0xFF00 and e.secs[shndx]["name"] == ".rodata")
+
+
+dc.ro_section = _ro_section
+
 LOAD_OPS = set(dc.D_LOAD)
 STORE_OPS = set(dc.D_STORE)
 BRANCHFREE = {"cntlzw", "subfc", "subfe", "adde", "addze", "subfze", "neg", "srawi"}
@@ -183,6 +191,19 @@ class Side:
     def ptok(self, i):
         """Token used for pairing: the masked token."""
         return self.rows[i]["tok"]
+
+    def src_tok(self, i, sl, depth=0):
+        """Token of the instruction that produced the value read in slot sl of row i (through copies)."""
+        p = self.prod[i].get(sl, "E")
+        if p == "E":
+            rn = dict(self.rows[i]["uses"]).get(sl, "?")
+            return ("E", rn if rn in dc.FIXED_ENTRY else rn[:1])
+        r = self.rows[p]
+        if r["tok"][0] in ("mr", "fmr") and r["uses"] and depth < 6:
+            return self.src_tok(p, r["uses"][0][0], depth + 1)
+        if r["ins"].kind in ("call", "icall"):
+            return ("call", r["callee"])
+        return r["tok"]
 
     def pkind(self, i, sl):
         """What produced the value read in slot sl of row i: 'param', 'call', 'load:pool', 'const', ..."""
@@ -719,7 +740,8 @@ def doc_quote(phrase, repo=REPO):
 
 # kind/sub -> [(lever, doc phrase)]; a phrase that is missing from the docs drops the quote, not the lever
 HINTS = {
-    "frame/size": [("map each original stack offset to an object by size class; a hole is the unused end of a real "
+    "frame/size": [('scratch struct sized from the original frame', 'Scratch struct size'),
+                ("map each original stack offset to an object by size class; a hole is the unused end of a real "
                     "object (longer array, FxProjSlot, FxPrim1)", "Stack slot order (GC/1.3.2)"),
                    ("effect bodies: table of hole -> construct", "Every \"hole\" is the unused part of a")],
     "frame/object": [("an object in another size class: the original's array or record is longer/shorter",
@@ -730,35 +752,45 @@ HINTS = {
     "frame/write-only": [("a write-only copy survives as an array element", "Write-only copy dropped"),
                          ("element address of a local held / copy stored but never read",
                           "Element address of a local held in a register")],
-    "frame/saved": [("one more/less value kept in a callee-saved register: named temp versus direct expression",
+    "frame/saved": [('a local that becomes a backend temp (read through an int macro into a narrower local)', '`u8 x = (int)expr` makes `x` a backend temp'),
+                ('one variable reused for a second job instead of a new local', 'Reuse the parameter as the working variable'),
+                ("one more/less value kept in a callee-saved register: named temp versus direct expression",
                      "Named temp versus direct expression"),
                     ("a local initialised before a call lands callee-saved, assigned after it volatile",
                      "a local initialised before a call lands callee-saved")],
-    "memory/reread": [("the original reads the field again at each use", "A struct field read again after every store"),
+    "memory/reread": [('a value the target colours before the backend temps is the field read back', 'is an expression, not a named local:'),
+                ("the original reads the field again at each use", "A struct field read again after every store"),
                       ("test the field, then read it again into the local", "Test the field, then read it again"),
                       ("a bit-field tested twice is read twice", "A bit-field tested twice")],
     "memory/oneload": [("the original loads once into a named temp", "Named temp versus direct expression"),
                        ("read the field where it is used, name it afterwards", "Read the field where it is used")],
-    "memory/order": [("statement order of the stores decides registers and schedule",
+    "memory/order": [('an explicit narrowing cast in a call argument gives a load an in-block successor', 'An explicit narrowing or same-width cast'),
+                ('how the scheduler picks the next instruction', "How MWCC's scheduler picks the next instruction"),
+                ('a value computed in one expression instead of two statements', 'computed in one expression'),
+                ("statement order of the stores decides registers and schedule",
                       "The order of the stores in a run decides"),
                      ("constants in a run of stores are loaded once, in first-use order",
                       "Constants in a run of stores are loaded once"),
                      ("prim headers: tag before count_m1", "`tag` before `count_m1`"),
                      ("a value computed before a call but stored after the next one",
                       "A value computed before a call but stored after the next one")],
-    "memory/indexed": [("an index written at every use keeps lone `lhax` loads apart; a local index merges them",
+    "memory/indexed": [('test the element through the array, then take the pointer: `(base + i*K) + off`', '`g_sd->arr[i].field` tested first'),
+                ("an index written at every use keeps lone `lhax` loads apart; a local index merges them",
                         "Expression versus local, three more cases"),
                        ("pool entry addressed from the work base: index the field, no block pointer",
                         "Pool entry addressed from the work base"),
                        ("walking pointer vs indexed array", "Walking pointer vs indexed array")],
     "memory/field": [("a field accessed on one side only (wrong or extra member access); check behav_check",
                       "**`python tools/behav_check.py`**")],
-    "constants/placement": [("a constant created in another block: statement order / named local vs expression",
+    "constants/placement": [('a loop-invariant value feeding an int argument is a block local inside the loop', 'A loop-invariant value that also feeds an `int` argument is a block local'),
+                ("a constant created in another block: statement order / named local vs expression",
                              "Constants in a run of stores are loaded once"),
                             ("loop bound in its own variable", "Loop bound shares"),
                             ("ternary in the last argument evaluates the others before the branch",
                              "A ternary in the last argument")],
-    "constants/remat": [("a constant held vs re-materialised: expression versus local",
+    "constants/remat": [('loop bound in its own variable or written `n * 4 + 1`', 'Loop bound shares'),
+                ('prim headers: tag before count_m1', '`tag` before `count_m1`'),
+                ("a constant held vs re-materialised: expression versus local",
                          "Expression versus local, three more cases"),
                         ("s32 vs int index: i + K not CSE'd across calls", "is an `s32` (long)")],
     "constants/magic": [("counter divided by a constant: write the index product", "Counter divided by a constant")],
@@ -770,7 +802,8 @@ HINTS = {
     "arithmetic/operand-order": [("heavier operand goes right (multiply, call, ?: outweigh a variable)",
                                   "Operand order of commutative operators is a frontend weight rule"),
                                  ("`+` operand order in effect bodies", "`+`/sum operand order")],
-    "arithmetic/reassoc": [("sums regrouped against the source: write the chain in the original's order",
+    "arithmetic/reassoc": [('test the element through the array, then take the pointer: `(base + i*K) + off`', '`g_sd->arr[i].field` tested first'),
+                ("sums regrouped against the source: write the chain in the original's order",
                             "Reassociation and chain order"),
                            ("a second definition stops substitution", "A second definition stops the frontend")],
     "arithmetic/mul-shift": [("index product vs walking pointer", "Derived induction variables"),
@@ -781,19 +814,26 @@ HINTS = {
     "arithmetic/sign": [("signed vs unsigned: `u32` counter or field type, `s32` vs `int`",
                          "Counter divided by a constant"),
                         ("local types are a climb dimension", "Local types are a climb dimension too")],
-    "arithmetic/extension": [("narrow types: `u8` locals, callee's parameter type", "Callee bodies prove argument types"),
+    "arithmetic/extension": [('reading through an int macro into a narrower local', '`u8 x = (int)expr` makes `x` a backend temp'),
+                ("narrow types: `u8` locals, callee's parameter type", "Callee bodies prove argument types"),
                              ("`lo = v & 0xFF` vs `(u8) v`", "`lo = v & 0xFF;` instead of `lo = (u8) v;`"),
                              ("a `u32` temp for a compared byte removes a clrlwi", "`u32` instead of `u8` for a compared"),
                              ("explicit narrowing cast in a call argument", "An explicit narrowing or same-width cast")],
     "arithmetic/compare-sign": [("a byte field compared twice wants a named `u32` temp",
                                  "A byte field compared twice wants a named `u32` temp"),
                                 ("constant-first compare", "Compare against a constant")],
+    "arithmetic/compare-order": [("a loaded byte kept in a u8 local before the compare", "A loaded byte kept in a `u8` local before the compare"),
+                                 ("constant-first compare", "Compare against a constant"),
+                                 ("`if (f)` vs `f != 0.0f` fcmpu operand order", "`if (f)` and `f != 0.0f` differ in `fcmpu` operand order")],
     "arithmetic/fma": [("products in named temporaries stay unfused", "products computed into named temporaries stay unfused")],
     "copies/extra-ours": [("a copy that won't coalesce: one variable for both values", "A copy that won't coalesce"),
                           ("`mask |= 1 << hi` vs `mask = 1 << hi`", "`mask |= 1 << hi;` on a mask"),
                           ("result variable with the callee's return type", "`extern const` lets loads move"),
                           ("result through a local of another type", "`mr r0,r3; mr rX,r0` after one call only")],
-    "copies/missing-ours": [("call result kept in a local before use", "A call result used as an argument straight away"),
+    "copies/missing-ours": [('`li rA,0; mr rB,rA`: both values are temps (induction products, split variables)', 'Constant CSE only targets temporaries'),
+                ("a row offset counted beside i is the compiler's induction variable: write `i * K`", "is the compiler's own induction variable"),
+                ('counters as products of the loop counter', 'has its counters written as products of the loop counter'),
+                ("call result kept in a local before use", "A call result used as an argument straight away"),
                             ("reuse the parameter as the working variable", "Reuse the parameter as the working variable"),
                             ("an inlined helper's own pointer (`mr r3,rC; mr r5,r3`)", "is an inlined helper's own pointer")],
     "loops/unroll": [("identical statements as a loop MWCC unrolls / a loop the original unrolled",
@@ -802,7 +842,8 @@ HINTS = {
                      ("loop of identical statements", "Loop of identical statements")],
     "loops/count": [("a loop the compiler unrolled fully or a block that is really a loop", "Unrolled loops and counter roles"),
                     ("one-pass loops around a block", "for (m = 0; m < 1; m++)")],
-    "loops/iv": [("counter vs induction variable", "Counter or induction variable"),
+    "loops/iv": [('two pointers walking one table are two loop counters', 'Two pointers walking one table in the target'),
+                ("counter vs induction variable", "Counter or induction variable"),
                  ("index the array; let MWCC make the pointer", "Index the array; let MWCC make the pointer"),
                  ("derived induction variables: `y + i * K`", "Derived induction variables"),
                  ("one walking pointer per case", "One walking pointer per `switch` case")],
@@ -819,7 +860,8 @@ HINTS = {
     "control/returns": [("shared epilogue: wrap the body in an `if` instead of returning early",
                          "branches to a shared `li r3,0` epilogue"),
                         ("leftover branches mean a removed test", "Leftover branches mean a removed test")],
-    "control/blocks": [("branch shapes: `||` chain, `goto` tails, rotated loops", "**Branch shapes.**"),
+    "control/blocks": [("ternary vs if/else (the frontend's ECOND), branch shape follows the arms", 'a ternary assignment (`n = n > 9 ? 9 : n;`'),
+                ("branch shapes: `||` chain, `goto` tails, rotated loops", "**Branch shapes.**"),
                        ("leftover branches mean a removed test", "Leftover branches mean a removed test")],
     "calls/args": [("mixed int/float prototypes: the callers show the order (console-only float-first view)",
                     "Mixed int/float prototypes: the callers show the order"),
@@ -835,11 +877,19 @@ HINTS = {
                         ("sound-driver loops are static inline helpers", "Sound-driver loops are `static inline` helpers")],
     "inlining/run": [("an inlined static helper (fresh `&g_map` mid-function)", "marks an inlined `static` helper"),
                      ("stand-in / dead copy of a stripped function", "**Stand-ins (fakematch policy).**")],
-    "scheduling/only": [("scheduling-only: permuter on small blocks, or a loop-carried tail as an inline helper",
+    "scheduling/only": [("type of a conditional expression's arms next to a call", "Try the type of each conditional expression's arms"),
+                ("scheduling-only: permuter on small blocks, or a loop-carried tail as an inline helper",
                          "Scheduling-only diff, identical instructions"),
                         ("how the scheduler picks: an extra successor (narrowing cast in an argument)",
                          "How MWCC's scheduler picks the next instruction"),
                         ("explicit narrowing cast in a call argument", "An explicit narrowing or same-width cast")],
+    "scheduling/constants": [("constants in a run of stores count down in creation order: move the statement", "In a run of stores, the constants' registers count down"),
+                             ("constants of a store run are loaded once in first-use order", "Constants in a run of stores are loaded once"),
+                             ("prim headers: tag before count_m1", "`tag` before `count_m1`"),
+                             ("a loop-invariant value feeding an int argument is a block local inside the loop", "A loop-invariant value that also feeds an `int` argument is a block local")],
+    "scheduling/conversion": [("fctiwz slots swapped: conversions written in the other order", "Two float-to-int conversions whose `fctiwz` temporaries"),
+                              ("a conversion whose stack load should come later: its float operand as a named f32", "gets its float operand as a named `f32` first"),
+                              ("int-to-float conversion slots are handed out in creation order", "int-to-float conversion slots are handed out in creation order")],
     "scheduling/u8": [("colour bytes: load into u8 locals first, store after", "Colour byte loads in the wrong order")],
     "scheduling/colour": [("writable colour statics (data_type pragma, only with the link)",
                            "Colour load kept behind an earlier field store")],
@@ -847,9 +897,19 @@ HINTS = {
                            "**Pool anchor.**"),
                           ("a unit whose .rodata is shorter shifts every later pool displacement",
                            "A unit whose `.rodata` is shorter than the original's")],
-    "displacement/field": [("field displacement differs: struct layout or wrong member (behav_check ACC)",
+    "displacement/field": [('test the element through the array, then take the pointer', '`g_sd->arr[i].field` tested first'),
+                ('pointer to a sub-struct at a non-zero offset', 'Pointer to a sub-struct at a non-zero offset'),
+                ("field displacement differs: struct layout or wrong member (behav_check ACC)",
                             "**`python tools/behav_check.py`**")],
-    "displacement/stack": [("stack offsets differ: object sizes or declaration order", "Stack slot order (GC/1.3.2)")],
+    "displacement/rebased": [("test the element through the array, then take the pointer: `(base + i*K) + off`", "`g_sd->arr[i].field` tested first"),
+                             ("pointer to a sub-struct at a non-zero offset (codegen temp)", "Pointer to a sub-struct at a non-zero offset"),
+                             ("index the field, no block pointer", "Pool entry addressed from the work base"),
+                             ("a struct-pointer local the original did not have: `a->monster[mon].field` at each use", "A struct-pointer local `v = &a->monster[i]` that the original did not have"),
+                             ("pointer to the global, declared first", "Local pointer to the global, declared first")],
+    "displacement/stack": [('two equal-size locals declared in the other order', 'Two equal-size locals declared in the other order'),
+                ('fctiwz slots swapped: conversions written in the other order', 'Two float-to-int conversions whose `fctiwz` temporaries'),
+                ('a conversion whose stack load should come later: its float operand as a named f32', 'gets its float operand as a named `f32` first'),
+                ("stack offsets differ: object sizes or declaration order", "Stack slot order (GC/1.3.2)")],
 }
 
 _HINT_CACHE = {}
@@ -1178,6 +1238,48 @@ def diagnose(T, C, objs=None, effect=False):
             else:
                 sub = "operand-order"
             oo[sub].append((kt, kc, nm, pt))
+    # compares with their operands the other way round (the branch condition is then inverted)
+    co = []
+    for kt, kc in D.match.items():
+        nm = T.rows[kt]["ins"].name
+        if nm not in ("cmp", "cmpl", "fcmp0", "fcmp32"):
+            continue
+        ints = [sl for sl, rn in T.rows[kt]["uses"] if isinstance(sl, int)]
+        if len(ints) != 2:
+            continue
+        pt = [T.pkind(kt, sl) for sl in ints]
+        pc = [C.pkind(kc, sl) for sl in ints]
+        if pt != pc and pt == pc[::-1]:
+            co.append((kt, kc, nm, pt))
+    if co:
+        add("arithmetic", "compare-order", "%d compare(s) with the operands swapped (orig %s)" % (
+            len(co), "; ".join("%s(%s)" % (x[2], ", ".join(x[3])) for x in co[:3])),
+            [x[0] for x in co], [x[1] for x in co], words=len(co))
+    # dataflow of paired arithmetic: the same instruction computing from other producers (association, an offset
+    # added at another step, a base folded in another order)
+    swapped = set(x[0] for lst in oo.values() for x in lst) | set(x[0] for x in co)
+    dfl = []
+    for kt, kc in D.match.items():
+        if kt in swapped:
+            continue
+        nm = T.rows[kt]["ins"].name
+        if nm not in ("add", "addi", "addis", "subf", "fadds", "fsubs", "mullw", "fmuls", "fmadds", "or"):
+            continue
+        sl_t = [sl for sl, rn in T.rows[kt]["uses"] if isinstance(sl, int)]
+        sl_c = [sl for sl, rn in C.rows[kc]["uses"] if isinstance(sl, int)]
+        if sl_t != sl_c:
+            continue
+        a = sorted(map(repr, (T.src_tok(kt, sl) for sl in sl_t)))
+        b = sorted(map(repr, (C.src_tok(kc, sl) for sl in sl_c)))
+        if a != b:
+            dfl.append((kt, kc))
+    if dfl:
+        add("arithmetic", "reassoc", "%d paired add/multiply instruction(s) compute from other producers (sums or "
+            "products associated differently, an offset or base added at another step)" % len(dfl),
+            [a for a, b in dfl], [b for a, b in dfl], words=len(dfl))
+        df_words = len(dfl) + len(swapped)
+    else:
+        df_words = len(swapped)
     for sub, lst in oo.items():
         add("arithmetic", sub, "%d %s operand(s) swapped (orig reads %s)" % (
             len(lst), "/".join(sorted(set(x[2] for x in lst))),
@@ -1223,6 +1325,15 @@ def diagnose(T, C, objs=None, effect=False):
             lst = cand.get((C.block_of[k], r["ins"].name))
             if lst:
                 fd.append((lst.pop(0), k))
+    deltas = collections.Counter(T.rows[a]["disp"] - C.rows[b]["disp"] for a, b in fd)
+    reb = [(a, b) for a, b in fd if deltas[T.rows[a]["disp"] - C.rows[b]["disp"]] >= 2]
+    if reb:
+        dd = collections.Counter(T.rows[a]["disp"] - C.rows[b]["disp"] for a, b in reb)
+        add("displacement", "rebased", "%d field access(es) whose displacement differs by a constant (%s): one side folds "
+            "a member offset into a pointer (a pointer to a sub-struct or element), the other adds it per access" % (
+                len(reb), ", ".join("%+#x x%d" % kv for kv in dd.most_common(3))),
+            [a for a, b in reb], [b for a, b in reb], hkey="displacement/rebased")
+        fd = [x for x in fd if x not in set(reb)]
     if fd:
         add("displacement", "field", "%d load/store(s) at another field displacement in paired blocks (orig %s / ours "
             "%s): another member, struct layout or a pointer to a sub-struct" % (
@@ -1267,12 +1378,28 @@ def diagnose(T, C, objs=None, effect=False):
         if lbz_order and effect:
             finds[-1].hints = finds[-1].hints + hints_for("scheduling/u8") + hints_for("scheduling/colour")
     if so or ib_oth:
-        rows_t = [k for x in so for k in x[2]] + [a for a, b in ib_oth]
-        rows_c = [D.match[k] for k in rows_t if k in D.match] + [b for a, b in ib_oth]
-        add("scheduling", "only", "%d block(s) with the same instructions in another order (no load/store moved), "
-            "%d other instruction(s) issued at another place in a block" % (len(so), len(ib_oth)),
-            rows_t, rows_c, words=0, hkey="scheduling/only")
-        finds[-1].order = len(rows_t)
+        pairs_ = [(k, D.match[k]) for x in so for k in x[2] if k in D.match] + list(ib_oth)
+        constish = lambda r: (is_const(r) or (r["ins"].name == "rlwinm" and len(r["uses"]) == 1)  # noqa: E731
+                              or (r["ins"].name in ("addi", "addis") and r["base"] is None and r["rel"] is not None))
+        conv = [p for p in pairs_ if T.rows[p[0]]["ins"].name in ("fctiwz", "fctiw", "frsp")
+                or (T.rows[p[0]]["base"] == "stack" and (is_load(T.rows[p[0]]) or is_store(T.rows[p[0]])))]
+        cst = [p for p in pairs_ if constish(T.rows[p[0]]) and p not in conv]
+        rest = [p for p in pairs_ if p not in conv and p not in cst]
+        if cst:
+            add("scheduling", "constants", "%d constant/mask instruction(s) issued at another point of a block "
+                "(creation order of constants and loop invariants)" % len(cst),
+                [a for a, b in cst], [b for a, b in cst], words=0, hkey="scheduling/constants")
+            finds[-1].order = len(cst)
+        if conv:
+            add("scheduling", "conversion", "%d int/float conversion or stack-slot instruction(s) issued in another "
+                "order" % len(conv), [a for a, b in conv], [b for a, b in conv], words=0,
+                hkey="scheduling/conversion")
+            finds[-1].order = len(conv)
+        if rest:
+            add("scheduling", "only", "%d instruction(s) issued in another order inside a block (%d permuted block(s); "
+                "no load/store moved)" % (len(rest), len(so)),
+                [a for a, b in rest], [b for a, b in rest], words=0, hkey="scheduling/only")
+            finds[-1].order = len(rest)
 
     # ---- displacements of paired rows
     pool_d, field_d, stack_d = [], [], []
@@ -1320,12 +1447,15 @@ def diagnose(T, C, objs=None, effect=False):
     # ---- stack traffic: callee-saved saves/restores and spills
     def stackish(S, k):
         r = S.rows[k]
+        if (r["w"] >> 26) in (46, 47) and ((r["w"] >> 16) & 31) == 1:
+            return True
         return r["base"] == "stack" and (is_load(r) or is_store(r) or (r["w"] >> 26) in (56, 57, 60, 61))
+
     def saveish(S, k):
         r = S.rows[k]
         w = r["w"]
         op = w >> 26
-        if op in (56, 57, 60, 61):
+        if op in (56, 57, 60, 61, 46, 47):
             return True
         rs = (w >> 21) & 31
         return op in (36, 32, 54, 50) and rs >= 14 and (S.block_of[k] == 0 or S.block_of[k] == len(S.blocks) - 1)
@@ -1390,7 +1520,23 @@ def diagnose(T, C, objs=None, effect=False):
         add("other", "unexplained", "%d orig-only and %d ours-only instructions not classified (orig %s; ours %s)" % (
             len(rt), len(rcs), dict(nmT.most_common(5)), dict(nmC.most_common(5))), rt, rcs, hkey="none")
 
-    struct_words = len(D.t_left) + len(D.c_left) + len(D.cross)  # a cross-block move counts once
+    # a cross-block move counts once; paired instructions that compute from other producers count too
+    struct_words = len(D.t_left) + len(D.c_left) + len(D.cross) + df_words
+    # one finding per kind/sub
+    merged = collections.OrderedDict()
+    for f in finds:
+        k = (f.kind, f.sub)
+        if k not in merged:
+            merged[k] = f
+            continue
+        g = merged[k]
+        g.text += "; " + f.text
+        g.words += f.words
+        g.order += f.order
+        g.evid = (g.evid + f.evid)[:16]
+        if not g.hints:
+            g.hints = f.hints
+    finds = list(merged.values())
     sched_words = sum(len(x[2]) for x in mo + so) + len(D.inblock)
     res = dict(orig_insns=nT, ours_insns=nC, blocks=[len(T.blocks), len(C.blocks)],
                struct_words=struct_words, order_words=sched_words,
@@ -1582,6 +1728,8 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--keep", action="store_true")
     ap.add_argument("--no-index", action="store_true")
+    ap.add_argument("-v", "--verbose", action="store_true", help="selftest: print each fixture's diagnosis")
+    ap.add_argument("--fixture", help="selftest: only fixtures whose function matches this regex")
     args = ap.parse_args()
     if args.selftest:
         sys.exit(selftest(args))
@@ -1872,9 +2020,11 @@ def selftest(args):
     fixtures = json.load(open(fx_path))
     tmp = os.path.relpath(tempfile.mkdtemp(prefix="sdiag_", dir=build))
     amap = bc.global_arity(build)
-    hits = kind_hits = lever_hits = 0
+    stat = collections.Counter()
     n = 0
     lines = []
+    if args.fixture:
+        fixtures = [f for f in fixtures if re.search(args.fixture, f["function"])]
     for fx in fixtures:
         n += 1
         fn = fx["function"]
@@ -1891,7 +2041,7 @@ def selftest(args):
             obj = bc.build_fixture(spec, build, tmp)
         except (RuntimeError, OSError) as ex:
             lines.append("SKIP %s %s: %s" % (fx["unit"], fn, ex))
-            n -= 1
+            stat["skip"] += 1
             continue
         tp, cp, ismod = bc.unit_paths(build, fx["unit"])
         T, C = eq.Elf(tp), eq.Elf(obj)
@@ -1903,39 +2053,59 @@ def selftest(args):
         tf, cf = bc.find_cf(T, C, fn)
         if tf is None or cf is None:
             lines.append("SKIP %s %s: missing in the fixture object" % (fx["unit"], fn))
-            n -= 1
+            stat["skip"] += 1
             continue
         same = T.sec_bytes(T.text)[tf.value:tf.value + tf.size] == C.sec_bytes(C.text)[cf.value:cf.value + cf.size]
         at, ac = eq.Analyzer(T, C, T), eq.Analyzer(C, T, T)
         res = diagnose(Side(T, tf, at, amap), Side(C, cf, ac, amap), [(C, ac, amap), (T, at, amap)], effect=ismod)
         kinds = set("%s/%s" % (f.kind, f.sub) for f in res["findings"])
-        want = fx["kind"] if isinstance(fx["kind"], list) else [fx["kind"]]
-        kok = any(any(k == w or k.startswith(w + "/") or (w.endswith("/") and k.startswith(w)) for k in kinds)
-                  for w in want)
-        pok = res["primary"] in want or any(res["primary"].startswith(w) for w in want)
-        lok = False
-        if fx.get("lever"):
+        def score(want, levers):
+            kok = any(any(k == w or (w.endswith("/") and k.startswith(w)) or k.startswith(w + "/") for k in kinds)
+                      for w in want)
+            pok = any(res["primary"] == w or (w.endswith("/") and res["primary"].startswith(w)) for w in want)
+            lok = False
             for f in res["findings"]:
-                if not any(("%s/%s" % (f.kind, f.sub)).startswith(w) for w in want):
+                fk = "%s/%s" % (f.kind, f.sub)
+                if not any(fk == w or (w.endswith("/") and fk.startswith(w)) for w in want):
                     continue
                 for h in f.hints:
-                    if fx["lever"].lower() in ((h["quote"] or "") + " " + h["lever"]).lower():
+                    txt = ((h["quote"] or "") + " " + h["lever"]).lower()
+                    if any(lv.lower() in txt for lv in levers):
                         lok = True
-        else:
-            lok = kok
-        kind_hits += kok
-        hits += pok
-        lever_hits += lok
-        lines.append("%s %s %s: want %s (lever %r); got primary %s, kinds %s%s%s" % (
-            "PASS" if kok and lok else ("KIND" if kok else "FAIL"), fx["unit"], fn, "|".join(want), fx.get("lever"),
-            res["primary"], ",".join(sorted(kinds)), " [lever ok]" if lok else " [lever missed]",
-            " (fixture identical to the original!)" if same else ""))
+            return kok, pok, lok
+        want = fx["kind"] if isinstance(fx["kind"], list) else [fx["kind"]]
+        lev = [fx["lever"]] if fx.get("lever") else []
+        if not [k for k in kinds if k != "displacement/pool"]:
+            stat["nostruct"] += 1
+            lines.append("NOSTRUCT %s %s: the old body differs from the original in registers only%s; not counted" % (
+                fx["unit"], fn, " (identical!)" if same else ""))
+            continue
+        k1, p1, l1 = score(want, lev)
+        want2 = want + fx.get("kind_alt", [])
+        lev2 = lev + (fx.get("lever_alt") or [])
+        k2, p2, l2 = score(want2, lev2)
+        stat["n"] += 1
+        stat["k1"] += k1; stat["p1"] += p1; stat["l1"] += l1
+        stat["k2"] += k2; stat["p2"] += p2; stat["l2"] += l2
+        lines.append("%s %s %s: want %s (lever %s); got primary %s, kinds %s [%s]%s" % (
+            "PASS" if k2 and l2 else ("KIND" if k2 else "FAIL"), fx["unit"], fn, "|".join(want2),
+            "|".join(repr(x) for x in lev2), res["primary"], ",".join(sorted(kinds)),
+            "blind: kind %s lever %s; widened: kind %s lever %s" % ("ok" if k1 else "-", "ok" if l1 else "-",
+                                                                    "ok" if k2 else "-", "ok" if l2 else "-"),
+            (" (widened: %s)" % fx["why_alt"]) if fx.get("why_alt") else ""))
+        if args.verbose:
+            lines.append(md_of(dict(unit=fx["unit"], func=fn, fuzzy=0), res, None))
     if not args.keep:
         for x in os.listdir(tmp):
             os.remove(os.path.join(tmp, x))
         os.rmdir(tmp)
     print("\n".join(lines))
-    print("selftest: %d fixtures; kind named %d, primary kind %d, lever named %d" % (n, kind_hits, hits, lever_hits))
+    print("selftest: %d structural fixtures (%d more were register-only before their commit, %d skipped)" % (
+        stat["n"], stat["nostruct"], stat["skip"]))
+    print("  expectations as first written (from the commit message): kind named %d, primary kind %d, lever named %d"
+          % (stat["k1"], stat["p1"], stat["l1"]))
+    print("  with the widened expectations (kind_alt/lever_alt, reasons in the fixtures file): kind named %d, "
+          "primary kind %d, lever named %d" % (stat["k2"], stat["p2"], stat["l2"]))
     return 0
 
 
