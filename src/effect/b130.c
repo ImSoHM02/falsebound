@@ -9,7 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/flare/fx_flare_init_p6.inc" /* @text 0x600 */
 #include "effect/lib/funnel/fx_fnfl_init_b.inc" /* @text 0x7E8 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF98 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1134 */
@@ -26,6 +25,9 @@
 #include "effect/lib/funnel/fx_fnhelix_draw_n4.inc" /* @text 0x3B28 */
 #include "effect/lib/funnel/fx_funnel_lattice_r2.inc" /* @text 0x3EF4 */
 #include "effect/lib/funnel/fx_lattice5_draw_r3.inc" /* @text 0x4114 */
+/* The funnel orbs placer: nothing calls it (the linker strips it); its literals stay in the pool. */
+#include "effect/lib/funnel/fx_funnel_orbs.inc"
+#include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x4440 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
@@ -45,4 +47,7 @@
 #define FNFL_S6 0xA0
 #define FNFL_RUN 0xAF
 #define FNFL_END 0xC3
+/* The module's own flare start is defined after _unresolved (its new literals end the pool). */
+static s32 fx_flare_init_p6(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 #include "effect/lib/funnel/fnfl_unresolved.inc"
+#include "effect/lib/flare/fx_flare_init_p6.inc" /* @text 0x600 */
