@@ -15,7 +15,9 @@ static void fx_path3_draw_a(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc)
     GfxOT* ot;
     s32 i;
     s32 blend;
-    s32 k;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     s16 cw;
     s16 tw;
     s16 th;
@@ -87,12 +89,12 @@ static void fx_path3_draw_a(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc)
     }
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    for (i = 0, k = 0; i < 128; i++, k += cw) {
+    for (i = 0; i < 128; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
-            cell = w->atlas_a[2] + FX_MOD(rem + k, tw);
+            cell = w->atlas_a[2] + FX_MOD(rem + i * cw, tw);
             fu0 = (f32)cell / (f32)tw;
-            fu1 = (f32)(cell + cw) / (f32)tw;
             fv0 = (f32)v0 / (f32)th;
+            fu1 = (f32)(cell + cw) / (f32)tw;
             fv1 = (f32)(v0 + ch) / (f32)th;
             q.v[0].uv.u = fu0;
             q.v[0].uv.v = fv0;
@@ -102,10 +104,13 @@ static void fx_path3_draw_a(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc)
             q.v[2].uv.u = fu1;
             q.v[2].uv.v = fv1;
             q.v[3].uv.v = fv1;
+            cg = w->col_a[1];
+            cb = w->col_a[2];
+            ca = sc->alpha_a[i];
             q.color.r = w->col_a[0];
-            q.color.g = w->col_a[1];
-            q.color.b = w->col_a[2];
-            q.color.a = sc->alpha_a[i];
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             math_world_to_view(&sc->pts_a[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size_a[i];

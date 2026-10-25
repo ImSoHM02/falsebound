@@ -51,39 +51,39 @@ static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* s
         for (i = 0; i < 18; i++) {
             al = w->col_c[3];
             for (k = 0; k < 6; k++) {
-                p = w->prog_c[j][i][k];
-                if (p <= 0) {
-                    p = 0;
+                q = w->prog_c[j][i][k];
+                if (q <= 0) {
+                    q = 0;
                     w->live_c[j][i][k] = 0;
-                } else if (p > 0x4000) {
-                    p = 0x4000;
+                } else if (q > 0x4000) {
+                    q = 0x4000;
                 }
                 if (w->live_c[j][i][k] == 0) {
                     w->org_c[j][i][k] = sc->pos_b[j][i];
                     w->live_c[j][i][k] = 1;
                 }
-                r = w->c0 + (w->c1 * (f32)p) / 16384.0f;
+                r = w->c0 + (w->c1 * (f32)q) / 16384.0f;
                 x = r * fn_800A99F4(a + 0x4000);
                 r = r * fn_800A99F4(a);
                 pt.x = r * fn_800A99F4(b);
                 pt.y = x;
                 pt.z = r * fn_800A99F4(b + 0x4000);
                 PSVECAdd(&pt, &w->org_c[j][i][k], &sc->pos_c[j][i][k]);
-                sc->size_c[j][i][k] = w->c2 + (w->c3 * (f32)p) / 16384.0f;
-                if (p < 0x2000) {
+                sc->size_c[j][i][k] = w->c2 + (w->c3 * (f32)q) / 16384.0f;
+                if (q < 0x2000) {
                     sc->alpha_c[j][i][k] = al;
                 } else {
-                    sc->alpha_c[j][i][k] = al * (0x4000 - p) / 8192;
+                    sc->alpha_c[j][i][k] = al * (0x4000 - q) / 8192;
                 }
                 a += 0x2358;
                 b += 0x5358;
                 sc->pos_d[j][i][k] = sc->pos_c[j][i][k];
-                sc->pos_d[j][i][k].y = sc->pos_d[j][i][k].y + 15.0f * fn_800A99F4(p);
-                sc->size_d[j][i][k] = w->d0 + (w->d1 * (f32)p) / 16384.0f;
-                if (p < 0x2000) {
+                sc->pos_d[j][i][k].y = sc->pos_d[j][i][k].y + 15.0f * fn_800A99F4(q);
+                sc->size_d[j][i][k] = w->d0 + (w->d1 * (f32)q) / 16384.0f;
+                if (q < 0x2000) {
                     sc->alpha_d[j][i][k] = w->col_d[3];
                 } else {
-                    sc->alpha_d[j][i][k] = w->col_d[3] * (0x4000 - p) / 8192;
+                    sc->alpha_d[j][i][k] = w->col_d[3] * (0x4000 - q) / 8192;
                 }
             }
         }
