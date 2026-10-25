@@ -4731,7 +4731,7 @@ No module linked (b049, b155 wait for `fx_bolts_step`, b120 for `fx_rkt_sparks_s
   `link_17` (`build/e17`), `link_6/dep_r` (`build/r`), `link_7`): `v.py` (variant runner, tmp in `build/b1/tmp`), `tc.py`
   (compile a small test file with an effect module's flags and print the listing), `mkjob.py` (a t4-style job dir and
   dump script for any variant source; then `t4.py analyse <job> --out build/b1/diag`), `mwdl.py` (dump with the shared
-  lock and `/tmp/mwdump_b1.o`), test files `t1.c`-`t3.c`, variant files `vs1.py`-`vs8.py` (sparks), `vb1.py`-`vb3.py`
+  lock and `/tmp/mwdump_b1.o`), test files `t1.c`-`t3.c`, `stk.py` (frame and low stack accesses per variant), variant files `vs1.py`-`vs9.py` (sparks), `vb1.py`-`vb3.py`
   (bolts).
 * WSL refused to start for about half an hour ("Insufficient system resources", HCS 0x800705aa) while only about 5 GB of
   host memory was free; `.wslconfig` asks for `memory=16GB`. It started again once about 8 GB were free.
