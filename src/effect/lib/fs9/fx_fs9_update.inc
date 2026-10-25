@@ -23,8 +23,8 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     s32 i;
     s32 j;
 
-    over = 0;
     fn_800A1998();
+    over = 0;
     w->centre = ctl->p20;
     fx_fs9_c_place(ctl, w, &sc);
     fx_fs9_a_place(ctl, w, &sc);
@@ -87,10 +87,10 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
         }
         for (i = 0; i < ctl->nb; i++) {
             for (j = 0; j < 80; j++) {
-                if (w->stage >= 0xFFFF && w->b_prog[i][j] < 0) {
+                if (0xFFFF <= w->stage && w->b_prog[i][j] < 0) {
                     w->b_prog[i][j] = 0x4000;
                 } else {
-                    w->b_prog[i][j] = w->b_rate + (w->b_accel * w->frame + w->b_prog[i][j]);
+                    w->b_prog[i][j] += w->b_accel * w->frame + w->b_rate;
                 }
                 if (w->b_prog[i][j] >= 0x4000) {
                     if (w->stage < 0xFFFF) {
@@ -110,10 +110,10 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     if (w->stage >= 3) {
         for (i = 0; i < ctl->nb; i++) {
             for (j = 0; j < 80; j++) {
-                if (w->stage >= 0xFFFF && w->d_prog[i][j] < 0) {
+                if (0xFFFF <= w->stage && w->d_prog[i][j] < 0) {
                     w->d_prog[i][j] = 0x4000;
                 } else {
-                    w->d_prog[i][j] = w->d_rate + (w->d_accel * w->frame + w->d_prog[i][j]);
+                    w->d_prog[i][j] += w->d_accel * w->frame + w->d_rate;
                 }
                 if (w->d_prog[i][j] > 0x4000) {
                     if (w->stage < 0xFFFF) {
