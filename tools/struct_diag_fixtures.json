@@ -549,5 +549,154 @@
   "lever": "ternary",
   "note": "lane CU3: g pointer, next local, pc[0] ? 1 : 0",
   "old_file": null
+ },
+ {
+  "commit": "e07a339a^",
+  "unit": "b073/effect/b073",
+  "file": "src/effect/lib/rib/fx_rib_place.inc",
+  "function": "fx_rib_place",
+  "kind": [
+   "loops/iv",
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "`for` header",
+  "note": "b073/b146: p26 stepped in the for header, statement order of the other steps",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "51bd0a43^",
+  "unit": "z097/effect/z097",
+  "file": "src/effect/lib/path/fx_path_init.inc",
+  "function": "fx_path_init",
+  "kind": [
+   "loops/guard",
+   "arithmetic/compare-sign",
+   "arithmetic/sign"
+  ],
+  "lever": "u32",
+  "note": "link lane 10: signed column/row counters, k declared first",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "6c8639cc^",
+  "unit": "b108/effect/b108",
+  "file": "src/effect/b108.c",
+  "function": "_unresolved",
+  "kind": [
+   "loops/iv",
+   "frame/",
+   "arithmetic/extension",
+   "copies/"
+  ],
+  "lever": "k * 2",
+  "note": "b108 linked: pt[2], k * 2 delays, u8 debris delay, declaration order",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "f1e78dd4^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_8001CFEC",
+  "kind": [
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "order",
+  "note": "lane CU11: statement orders of the info/stat flag runs, compound -= and += forms, pad clear before the phase store",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "7f524a62^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_800170C0",
+  "kind": [
+   "arithmetic/reassoc",
+   "displacement/rebased"
+  ],
+  "lever": "struct copy",
+  "note": "lane CU11: .pos struct copy, ang before i",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "368384c7^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80016B04",
+  "kind": [
+   "constants/remat",
+   "memory/",
+   "arithmetic/reassoc"
+  ],
+  "lever": "at each use",
+  "note": "lane CU6: base node read into nn, 1 - owner at each use, indexed unit pointer, flags cleared before the state step",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "8007b4ae^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80018318",
+  "kind": [
+   "control/",
+   "inlining/",
+   "calls/"
+  ],
+  "lever": "break",
+  "note": "lane CU8: break out of the unit loop after a success (behaviour fix), inlined helpers",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "6a131923^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80015E98",
+  "kind": [
+   "scheduling/across",
+   "constants/placement",
+   "displacement/"
+  ],
+  "lever": "before the template",
+  "note": "lane CU6: MapCursor pointer before the template",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "99d4911c^",
+  "unit": "b120/effect/b120",
+  "file": "src/effect/lib/rkt/fx_rkt_tubes_step.inc",
+  "function": "fx_rkt_tubes_step",
+  "kind": [
+   "control/",
+   "constants/remat",
+   "scheduling/",
+   "memory/order"
+  ],
+  "lever": "ternary",
+  "note": "lane E16: clamp as ternary, bound written n * 4 + 1, angle after the copies, vt for 1 + vs, rx before rz",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "c6ebbfce^",
+  "unit": "b015/effect/b015",
+  "file": "src/effect/lib/gi24/fx_gi24_place.inc",
+  "function": "fx_gi24_place",
+  "kind": [
+   "displacement/stack",
+   "frame/"
+  ],
+  "lever": "Stack",
+  "note": "b015: stack order of the Vec locals; end.y = e.y behaviour fix",
+  "old_file": null,
+  "holdout": true
  }
 ]

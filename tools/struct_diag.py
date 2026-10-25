@@ -119,6 +119,16 @@ class Side:
             op = w >> 26
             sig = r["sig"]
             r["off"] = r["pc"] - self.start
+            if r["ins"].kind in ("call", "tail") and r["rel"] is not None and not r["callee"]:
+                # a call through a section symbol plus addend (our objects call a static function in another code
+                # section, .init -> .text, that way): name it by the function at that address
+                s = e.syms[r["rel"][1]]
+                tgt = s.value + r["rel"][2]
+                fn = next((x for x in e.syms if x.type == eq.STT_FUNC and x.shndx == s.shndx and x.value == tgt
+                           and x.name), None)
+                if fn is not None:
+                    r["callee"] = fn.name
+                    r["sig"] = sig = (sig[0], (sig[1][0], ("fn", fn.name)) if sig[1] else sig[1], sig[2])
             # base kind of a displacement: stack (r1 or an address formed from r1), pool (read-only anchor),
             # data (writable data/bss anchor), field (anything else)
             bk = None
@@ -2087,6 +2097,9 @@ def selftest(args):
         stat["n"] += 1
         stat["k1"] += k1; stat["p1"] += p1; stat["l1"] += l1
         stat["k2"] += k2; stat["p2"] += p2; stat["l2"] += l2
+        if fx.get("holdout"):
+            stat["hn"] += 1
+            stat["hk"] += k1; stat["hp"] += p1; stat["hl"] += l1
         lines.append("%s %s %s: want %s (lever %s); got primary %s, kinds %s [%s]%s" % (
             "PASS" if k2 and l2 else ("KIND" if k2 else "FAIL"), fx["unit"], fn, "|".join(want2),
             "|".join(repr(x) for x in lev2), res["primary"], ",".join(sorted(kinds)),
@@ -2106,6 +2119,8 @@ def selftest(args):
           % (stat["k1"], stat["p1"], stat["l1"]))
     print("  with the widened expectations (kind_alt/lever_alt, reasons in the fixtures file): kind named %d, "
           "primary kind %d, lever named %d" % (stat["k2"], stat["p2"], stat["l2"]))
+    print("  hold-out fixtures (added after the classifier was tuned, expectations never widened): %d structural; kind "
+          "named %d, primary kind %d, lever named %d" % (stat["hn"], stat["hk"], stat["hp"], stat["hl"]))
     return 0
 
 
