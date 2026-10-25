@@ -12,6 +12,7 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
 {
     Vec off;
     s32 q;
+    s32 nq;
     s32 i;
     s32 q2;
     s32 j;
@@ -20,8 +21,8 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
     s32 seed = base;
     s32 al = (w->band_c2[3] * w->level) / 16384;
     f32 r;
-    f32 d = (w->kB4 * (f32)w->kB8) / 16384.0f;
     f32 y;
+    f32 d = (w->kB4 * (f32)w->kB8) / 16384.0f;
     f32 f;
 
     for (i = 0; i < 16; i++) {
@@ -62,21 +63,21 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
     for (i = 0; i < 16; i++) {
         t = w->band[i];
         if (i + 1 == 16) {
-            q = w->band[0];
+            nq = w->band[0];
         } else {
-            q = w->band[i + 1];
+            nq = w->band[i + 1];
         }
-        if (t < q) {
-            q -= 0x4000;
+        if (t < nq) {
+            nq -= 0x4000;
         }
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        if (nq < 0) {
+            nq = 0;
+        } else if (nq > 0x4000) {
+            nq = 0x4000;
         }
-        y = (w->rise * (f32)q) / 16384.0f;
+        y = (w->rise * (f32)nq) / 16384.0f;
         for (j = 0; j <= 12; j++) {
-            if (q <= 0) {
+            if (nq <= 0) {
                 s->band[i][j][1] = s->band[i][j][0];
                 s->band[i][j][1].y = y;
             } else if (i + 1 == 16) {
@@ -91,10 +92,10 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
             s->band2[i][j][1].x = s->band[i][j][1].x * f;
             s->band2[i][j][1].z = s->band[i][j][1].z * f;
         }
-        if (q < 0x3000) {
+        if (nq < 0x3000) {
             s->band_alpha[i][1] = al;
         } else {
-            s->band_alpha[i][1] = (al * (0x4000 - q)) / 16384;
+            s->band_alpha[i][1] = (al * (0x4000 - nq)) / 16384;
         }
         seed += 0x1557;
     }
