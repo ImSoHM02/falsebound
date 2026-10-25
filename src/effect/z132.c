@@ -240,8 +240,7 @@ static void fx_disc_tables_place_r2(void* unused, struct FxDiscTabWork_fxdisctab
 static void fx_band2b_place_r1(void* unused, struct FxBand2bWork_fxband2bplacer1* w,
                                struct FxBand2bScratch_fxband2bplacer1* s);
 static void fx_model8_mtx_r6(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr6* w, struct FxModel8Scratch_fxmodel8mtxr6* s);
-static void fx_disc_draw_r2(FxOrbView* view3d, struct FxDiscDrawWork_fxdiscdrawr2* w,
-                            struct FxDiscDrawScratch_fxdiscdrawr2* s);
+static void fx_disc_draw_r2(FxOrbView* view3d, struct FxDiscDrawWork_fxdiscdrawr2* w, void* sv);
 static void fx_fnscreen_draw_r3(void* unused, struct FxFnScreenDrawWork_fxfnscreendrawr3* w,
                                 struct FxFnScreenScratch_fxfnscreendrawr3* s);
 static void fx_mb_draw_r3(void* unused, struct FxMbWork_fxmbdrawr3* w, struct FxMbScratch_fxmbdrawr3* s);

@@ -22,14 +22,15 @@ typedef struct FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1 {
     /* 0x07C */ f32 ty[2][13];
 } FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1;
 
-static void fx_disc_draw_n1(void* unused, FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1* s)
+static void fx_disc_draw_n1(void* unused, FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, void* sv)
 {
-    GfxOT* ot;
+    FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1* s = sv;
     FxQuadCP q;
     FxPrim1 p2;
     f32 depth;
     s32 k;
     s32 m;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     p2.hdr.flags = 0;

@@ -19,14 +19,15 @@ typedef struct FxDiscDrawScratch_fxdiscdrawr2 {
     /* 0x12BC */ f32 ty[2][17];
 } FxDiscDrawScratch_fxdiscdrawr2;
 
-static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, FxDiscDrawScratch_fxdiscdrawr2* s)
+static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, void* sv)
 {
-    GfxOT* ot;
+    FxDiscDrawScratch_fxdiscdrawr2* s = sv;
     FxQuadCP q;
     FxPrim1 p2;
     f32 depth;
     s32 k;
     s32 m;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     p2.hdr.flags = 0;
