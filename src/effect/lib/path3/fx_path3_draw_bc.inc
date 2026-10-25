@@ -17,7 +17,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
     u8 cb;
     u8 ca;
     s16 tw;
-    s32 cw;
+    s16 cw;
     s32 i;
     s32 j;
     s32 k;
@@ -42,7 +42,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
     th = w->atlas_c[1];
     ch = w->atlas_c[5];
     v0 = w->atlas_c[3];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas_c[0]);
     ot = fn_800A1998();
     p2.flags = 0;
     p2.tag = 0x28;
@@ -93,6 +93,7 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
     for (j = 0; j < ctl->nb; j++) {
         for (k = 0; k < 18; k++) {
             if (w->prog_b[j][k] > 0 && w->prog_b[j][k] < 0x4000) {
+                a = k * 0x6580 + (k % 5) * 0x6983;
                 cg = w->col_b[1];
                 cb = w->col_b[2];
                 ca = sc->alpha_b[j][k];
@@ -100,7 +101,6 @@ static void fx_path3_draw_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc
                 q3.color.g = cg;
                 q3.color.b = cb;
                 q3.color.a = ca;
-                a = k * 0x6580 + (k % 5) * 0x6983;
                 math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->size_b[j][k];

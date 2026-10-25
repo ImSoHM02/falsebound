@@ -14,13 +14,13 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     Vec vc;
     Vec vd;
     f32 depth;
+    s32 k;
     u8 cg;
     u8 cb;
     u8 ca;
     s16 tw;
-    s32 cw;
+    s16 cw;
     s32 i;
-    s32 k;
     s32 blend;
     s32 a;
     s16 rem;
@@ -42,7 +42,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     th = w->atlas_c[1];
     v0 = w->atlas_c[3];
     ch = w->atlas_c[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas_c[0]);
     ot = fn_800A1998();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
@@ -92,6 +92,7 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     prim_set_flag_bits(&q3.hdr, 0x40000);
     for (k = 0; k < 20; k++) {
         if (w->prog_b[k] > 0 && w->prog_b[k] < 0x4000) {
+            a = k * 0x6580 + (k % 5) * 0x6983;
             cg = w->col_b[1];
             cb = w->col_b[2];
             ca = sc->alpha_b[k];
@@ -99,7 +100,6 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
             q3.color.g = cg;
             q3.color.b = cb;
             q3.color.a = ca;
-            a = k * 0x6580 + (k % 5) * 0x6983;
             math_world_to_view(&sc->pos_b[k], ctl->view, &p2.pos, &depth);
             vb = p2.pos;
             sz = sc->size_b[k];
