@@ -130,7 +130,7 @@ struct FxSwarm128fScratch_fxswarm128fdrawr4;
 static void fx_band2b_place_r2(void* unused, struct FxBand2bWork_fxband2bplacer2* w, struct FxBand2bScratch_fxband2bplacer2* s);
 static void fx_orbit64b_place_r5(void* unused, struct FxOrbit64bWork_fxorbit64bplacer5* w, struct FxOrbit64bScratch_fxorbit64bplacer5* s);
 static void fx_motes128e_place_r1(void* unused, struct FxMotes128eWork_fxmotes128eplacer1* w, struct FxMotes128eScratch_fxmotes128eplacer1* s);
-static void fx_disc_draw_n1(void* unused, struct FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, struct FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1* s);
+static void fx_disc_draw_n1(void* unused, struct FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1* w, void* sv);
 static void fx_orbit64_draw_r5(FxWaveHost230* host, struct FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5* w, struct FxOrbit64Scratch_fxorbit64drawr2_fxorbit64drawr5* s);
 static void fx_swarm128f_draw_r4(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128fdrawr4* w, struct FxSwarm128fScratch_fxswarm128fdrawr4* s);
 static void fx_mz_place(FxWaveCtl* ctl, FxMzWork* w, FxMzScratch* s);
