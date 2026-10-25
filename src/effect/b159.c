@@ -30,6 +30,14 @@
 
 #include "effect/lib/common/shake_step.inc"
 
+
+static inline void fx_b159_dir(Vec* r, f32 d, f32 dx, f32 dz)
+{
+    r->x = fx_atan2(fx_sqrtf(d), 0.0f);
+    r->y = fx_atan2(dx, dz);
+    r->z = 0.0f;
+}
+
 /* @text 0x30 _unresolved (size 0x13C4) */
 /*
  * The effect function of b159: the start clears the work area, takes both targets, picks the side, fills the noise
@@ -153,9 +161,7 @@ s32 _unresolved(void* arg, s32 cmd)
         a.y = 0.1f;
         dz = b.z - a.z;
         d = dx * dx + dz * dz;
-        rv.x = fx_atan2(fx_sqrtf(d), 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
+        fx_b159_dir(&rv, d, dx, dz);
         math_mtx_euler(m, &rv);
         v.y = 7.0f;
         v.x = v.z = 0.0f;
@@ -332,9 +338,7 @@ s32 _unresolved(void* arg, s32 cmd)
         dx = b.x - a.x;
         dz = b.z - a.z;
         a.y = 0.1f;
-        rot.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
-        rot.y = fx_atan2(dx, dz);
-        rot.z = 0.0f;
+        fx_b159_dir(&rot, dx * dx + dz * dz, dx, dz);
         math_mtx_euler(m, &rot);
         v.y = 1.0f;
         v.x = v.z = 0.0f;
