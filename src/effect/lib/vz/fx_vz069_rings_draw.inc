@@ -7,19 +7,17 @@
  */
 static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch* s)
 {
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     GfxOT* ot;
     FxQuad1C q;
-    struct {
-        GfxPrim hdr;
-        u8 pad[0x18];
-    } p2;
-    FxProjSlot vpx;
+    FxPrim1 p2;
     Vec vp2;
     f32 depth;
     s32 i;
     s32 j;
-    s32 idx;
-    s32 row;
     s32 a;
     f32 sz;
     f32 su;
@@ -55,40 +53,41 @@ static void fx_vz069_rings_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratc
         prim_set_blend_mode(&q.hdr, blend);
     }
     prim_set_flag_bits(&q.hdr, 0x40000);
-    row = 0;
     for (i = 0; i < 16; i++) {
         if (w->rings16[i] > 0 && w->rings16[i] < 0x4000) {
-            idx = row;
-            q.color.r = w->col16[0];
-            q.color.g = w->col16[1];
-            q.color.b = w->col16[2];
-            q.color.a = s->r16alpha[i];
+            cr = w->col16[0];
+            cg = w->col16[1];
+            cb = w->col16[2];
+            ca = s->r16alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             for (j = 0; j < 12; j++) {
                 s32 base; /* never set (see above) */
 #ifdef TARGET_PC
                 base = 0;
 #endif
-                a = (j % 3) * 0x850 + (idx++ * 0x1850 + base);
-                math_world_to_view(&s->r16pos[i][j], view3d->view, &vpx.pos, &depth);
-                vp2 = vpx.pos;
+                a = (j % 3) * 0x850 + (i * 3 + j) * 0x1850 + base;
+                math_world_to_view(&s->r16pos[i][j], view3d->view, &p2.pos, &depth);
+                vp2 = p2.pos;
                 sz = s->r16size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
+                q.v[1].pos = vp2;
+                q.v[2].pos = vp2;
+                q.v[3].pos = vp2;
                 q.v[0].pos.x = q.v[0].pos.x + su;
                 q.v[0].pos.y = q.v[0].pos.y + sv;
-                q.v[1].pos = vp2;
                 q.v[1].pos.x = q.v[1].pos.x - sv;
                 q.v[1].pos.y = q.v[1].pos.y + su;
-                q.v[2].pos = vp2;
                 q.v[2].pos.x = q.v[2].pos.x - su;
                 q.v[2].pos.y = q.v[2].pos.y - sv;
-                q.v[3].pos = vp2;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        row += 3;
     }
 }
