@@ -10,7 +10,6 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     s32 i;
     s32 j;
     s32 n;
-    s32 m;
     s32 fin;
 
     fn_800A1998();
@@ -44,7 +43,7 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     if (n >= 0xA0) {
         fin = 1;
     }
-    m = 0;
+    n = 0;
     if (w->stage >= 1) {
         for (i = 0; i < 12; i++) {
             for (j = 0; j < 20; j++) {
@@ -55,13 +54,13 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
                         w->live_b[i][j] = 0;
                     } else {
                         w->prog_b[i][j] = 0x4000;
-                        m++;
+                        n++;
                     }
                 }
             }
         }
     }
-    if (m >= 0xF0) {
+    if (n >= 0xF0) {
         fin++;
     }
     w->frame++;

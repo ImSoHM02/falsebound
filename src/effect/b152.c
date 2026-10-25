@@ -194,6 +194,7 @@ static s32 fn_148_844(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 {
     s32 ret;
     s32 i;
+    int j;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -280,9 +281,9 @@ static s32 fn_148_844(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     w->dvmax1 = 2.0f;
     w->dv0 = w->dvmax0;
     w->dv1 = w->dvmax1;
-    for (i = 0; i < 16; i++) {
-        w->prog_v[i] = (i * -0x8000) / 16;
-        w->rad_v[i] = w->rad_v0;
+    for (j = 0; j < 16; j++) {
+        w->prog_v[j] = (j * -0x8000) / 16;
+        w->rad_v[j] = w->rad_v0;
     }
     w->rate_v = 0x600;
     w->w230 = 0x500;

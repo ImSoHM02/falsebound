@@ -510,8 +510,8 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     HSD_RectS16 vp;
     GXColor col;
     f32 frame;
-    s32 set;
     s32 i;
+    s32 set;
 
 #ifdef TARGET_PC
     /* The original leaves these undefined for a model id outside the three cases. */
@@ -523,32 +523,27 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     frame = 21.0f;
 #endif
     for (i = 0; i < 2; i++) {
-        switch (w->id[i]) {
-        case 0x306:
+        if (w->id[i] == 0x306) {
             set = 0;
             eye = eye_a;
             frame = 21.0f;
             interest = int_a;
             sc = sc_a;
             vp = vp_a;
-            break;
-        case 0x22:
-        case 0x371:
+        } else if (w->id[i] == 0x22 || w->id[i] == 0x371) {
             set = 0;
             eye = eye_b;
             frame = 28.0f;
             interest = int_b;
             sc = sc_b;
             vp = vp_b;
-            break;
-        case 0x2D1:
+        } else if (w->id[i] == 0x2D1) {
             set = 0;
             eye = eye_c;
             frame = 76.0f;
             interest = int_c;
             sc = sc_c;
             vp = vp_c;
-            break;
         }
         if (cam_push(&eye, &interest, &sc, &vp) != 0) {
             light_end(-1);
