@@ -4832,3 +4832,32 @@ Five modules linked (b046 b087 b089 b121 b175; 109 -> 114 of 233). The three blo
   listing), `dis.py MOD FN [lo hi] [--ours]`, `ro.py MOD [start]` (.rodata words side by side), `riteorder.py MOD...` (the
   rite link reorder), `scan_step.py` (finds loops that add a hoisted register step), `dump.sh SRC FN NAME` (debugger dump with
   the lock and `/tmp/mwdump_r2.o`), variant files `vti*.py`, `vru*.py`, `vwp*.py`.
+
+## Lane L2 (2026-10-25): b152, b107, b102 linked
+
+Three modules linked (115 -> 118 of 233 on this branch).
+
+* b152 `fn_148_11C8` (its own rite update, not the library one): scratch `B152Scratch` 0x6124 (the lattice callee's view
+  ends there; the frame was 0x20 too big with 0x6140), the draws and placers get `&sc` while `sp = &sc` stays for the
+  scratch's own fields (`dir`, `len`, `alpha_w`), `Vec b; Vec a;` (stack order), constant-first `0.0f < w->rmax_u`,
+  `0.0f < w->dvmax1`, `0x8000 <= w->prog_u`, `0x8000 <= w->prog_v[i]`. `fn_148_30AC` (its rite_w_place): R2's lever
+  (`f = (r * (f32)t) / 16384.0f;` inside the point loop) plus `t = spin * frame; a1 = t + 0x5863; a2 = t + 0x2356;` (the
+  prog variable reused) and the two angle steps in the order a1, a2. `.rodata` identical with the trail start after
+  `_unresolved` (prototype after the `.init` pragma) and `trail/fx_trail_init_lib.inc` (uncalled) after the last `.text`
+  body: its 0.8 and 0.3 sit after 16384 and before the template block. No stand-in needed.
+* vgrid trail draws (`vg_trail_draw.inc`, b102 + b107, both trails): the angle base written inside the sprite loop,
+  `a = i * 0x1850 + (i % 3) * 0x850 + spin;` right before `math_world_to_view`. The outer loop's induction variables are
+  created in the order their expressions appear; the target's `i * 0x1850` IV is stepped after the scratch position-row
+  pointer and before the matrix pointer, i.e. its expression comes after `sc->pos[i][j]` was first used. Written there
+  (and hoisted back out by the compiler) the IV, the add order (`(i % 3) * 0x850 + spin`, then the IV) and every register
+  of the loop match. Then `n = w->count;` before `spin = ...` fixed the prologue (n is spilled to the frame; its load
+  first). The batch diagnosis (`a` must be a temp numbered among the IV temps) pointed at this: the "temp" was the IV.
+* b102/b107 `.rodata`: the module start's literals open the pool (before every body's), yet the start is in `.init` after
+  `_unresolved`: an uncalled copy of the start right after `pool_prefix.inc` (`#define fx_vgrid_init_b107
+  fx_vgrid_init_lib` around the include; the linker strips it), the real start after `_unresolved` reuses the literals.
+  Same class as the grid inits of lane E9 (library start included under another name).
+* Tools: `build/cw/worker_tools/l2/` (`try.py MOD FN VARFILE [FILE]` variant runner that also rewrites nested wrapper
+  includes, `showv.py` diff of one variant, `st.py`, `fz.py` (fuzzy rises/drops between two reports), `t4one.sh` (lane-local
+  t4 dump + diagnosis of one function, own ports 9341+ and snapshot), variant files `vwp.py`, `vtd*.py`). They need the
+  lane R2 set next to them (`build/r`, `build/r2`, `build/link_7`).
+
