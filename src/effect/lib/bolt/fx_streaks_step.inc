@@ -19,17 +19,17 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
     Mtx view;
     Mtx m;
     Vec c[4];
-    f32 depth2;
+    f32 depth2[4];
     f32 depth;
     s32 i;
-    s32 k;
     s32 tick;
     s32 age;
     u8 idx;
-    u8* e;
+    s32 k;
     f32 dx;
     f32 dy;
     f32 dz;
+    f32 scale;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -60,10 +60,10 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         qb.hdr.flags = 0x886;
         qa.q.hdr.flags = 0x886;
         qb.hdr.count_m1 = 3;
-        qa.q.hdr.count_m1 = 3;
         qb.hdr.tag = 0x78;
         qb.hdr.tex_layers = 0;
         qb.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        qa.q.hdr.count_m1 = 3;
         qb.hdr.next = NULL;
         qa.q.hdr.tag = 0x78;
         qa.q.hdr.tex_layers = 0;
@@ -79,11 +79,11 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         qa.q.v[2].color = st->c1;
         qa.q.v[3].color = st->c1;
         if (st->life < 0x10 && !(st->flags & 0x40)) {
-            qa.q.v[1].color.a = qa.q.v[0].color.a = (st->c0.a >> 4) * st->life;
-            qa.q.v[3].color.a = qa.q.v[2].color.a = (st->c1.a >> 4) * st->life;
+            qa.q.v[0].color.a = qa.q.v[1].color.a = (st->c0.a >> 4) * st->life;
+            qa.q.v[2].color.a = qa.q.v[3].color.a = (st->c1.a >> 4) * st->life;
         } else {
-            qa.q.v[1].color.a = qa.q.v[0].color.a = st->c0.a;
-            qa.q.v[3].color.a = qa.q.v[2].color.a = st->c1.a;
+            qa.q.v[0].color.a = qa.q.v[1].color.a = st->c0.a;
+            qa.q.v[2].color.a = qa.q.v[3].color.a = st->c1.a;
         }
         prim_set_tex(&qa.q.hdr, st->tex, 0, 0, 0, 1, 1);
         qa.q.v[0].uv = uv0;
@@ -98,36 +98,27 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &st->pos);
         PSMTXConcat(view, m, mm);
-        c[0].x = 0.0f;
-        c[0].y = 0.0f;
-        c[0].z = 0.0f;
+        c[0].x = c[0].y = c[0].z = 0.0f;
         if (math_world_to_view(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
             qa.q.v[3].pos = qa.q.v[2].pos;
             for (k = 0; k < st->nseg; k++) {
-                e = st->table + idx;
+                scale = st->scale;
+                dx = scale * (f32)(st->table[idx] - st->table[idx + 1]) / 255.0f;
+                dy = scale * (f32)(st->table[idx + 2] - st->table[idx + 3]) / 255.0f;
+                dz = scale * (f32)(st->table[idx + 4] - st->table[idx + 5]) / 255.0f;
                 idx += 6;
-                dx = st->scale * (f32)(e[0] - e[1]) / 255.0f;
-                dy = st->scale * (f32)(e[2] - e[3]) / 255.0f;
-                dz = st->scale * (f32)(e[4] - e[5]) / 255.0f;
                 c[0].x = st->pos.x + dx * (f32)age;
                 c[0].y = st->pos.y + dy * (f32)age;
                 c[0].z = st->pos.z + dz * (f32)age;
                 cam_get_billboard_mtx(m);
                 math_mtx_translate_apply(m, &c[0]);
                 PSMTXConcat(view, m, mm);
-                c[0].x = -st->half;
-                c[0].y = st->half;
-                c[0].z = 0.0f;
-                c[1].x = st->half;
-                c[1].y = st->half;
-                c[1].z = 0.0f;
-                c[2].x = st->half;
-                c[2].y = -st->half;
-                c[2].z = 0.0f;
-                c[3].x = -st->half;
-                c[3].y = -st->half;
-                c[3].z = 0.0f;
-                if (math_prim_to_view(c, mm, &qb.hdr, &depth2) != 0) {
+                c[1].x = c[2].x = st->half;
+                c[0].x = c[3].x = -st->half;
+                c[0].y = c[1].y = st->half;
+                c[2].y = c[3].y = -st->half;
+                c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+                if (math_prim_to_view(c, mm, &qb.hdr, depth2) != 0) {
                     qa.q.v[0].pos = qb.v[0].pos;
                     qa.q.v[1].pos = qb.v[2].pos;
                     gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
