@@ -11,10 +11,12 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec vp;
     f32 depth;
-    GfxOT* ot;
     s32 i;
     s32 j;
     s32 blend;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     s16 cw;
     s16 tw;
     s16 th;
@@ -22,8 +24,9 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     s16 ch;
     s16 rem;
     s16 cell;
-    f32 sz;
+    GfxOT* ot;
     f32 su;
+    f32 sz;
     f32 sv;
     f32 fu0;
     f32 fu1;
@@ -35,7 +38,7 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas[0]);
     ot = fn_800A1998();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -88,8 +91,8 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
             if (w->a_prog[i][j] > 0 && w->a_prog[i][j] <= 0x4000) {
                 cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
-                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
+                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv1 = (f32)(v0 + ch) / (f32)th;
                 q.v[0].uv.u = fu0;
                 q.v[0].uv.v = fv0;
@@ -99,10 +102,13 @@ static void fx_fs9_a_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.v[2].uv.u = fu1;
                 q.v[2].uv.v = fv1;
                 q.v[3].uv.v = fv1;
+                cg = w->a_col[1];
+                cb = w->a_col[2];
+                ca = s->a_alpha[i][j];
                 q.color.r = w->a_col[0];
-                q.color.g = w->a_col[1];
-                q.color.b = w->a_col[2];
-                q.color.a = s->a_alpha[i][j];
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&s->a_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->a_size[i][j];
