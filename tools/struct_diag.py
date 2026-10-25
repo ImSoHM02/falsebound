@@ -2055,7 +2055,7 @@ def add_struct_column(idx, rows, out):
 
 # Historical structural near-misses: a function's old body (from git) replaces today's, the unit is compiled with
 # its own build.ninja line, and the classifier must name the kind (any finding with that kind/sub) and, when
-# given, a lever whose quote contains the phrase. Filled in validation_fixtures() below.
+# given, a lever whose quote contains the phrase. Fixtures: tools/struct_diag_fixtures.json (kind, lever as first written; kind_alt, lever_alt, why_alt widened after inspection; holdout never widened).
 
 def func_span(text, name):
     """(start, end) of the definition of function name in C text: from the line holding `name(` with a body
@@ -2088,7 +2088,6 @@ def func_span(text, name):
     return None
 
 
-VALIDATION = []   # filled from tools/struct_diag_fixtures.json if present
 
 
 def selftest(args):
