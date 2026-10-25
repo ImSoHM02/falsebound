@@ -6,11 +6,10 @@
 static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
 {
     FxQuadCP q;
-    GfxPrim dead;
     FxLineOut out;
     f32 depth[9];
+    FxPrim1 dead;
     f32 dp[2];
-    FxProjSlot vpx;
     Vec pa;
     Vec pb;
     f32 wl;
@@ -20,13 +19,13 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
 
     wl = w->wl;
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
@@ -36,7 +35,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 8; i++) {
-        math_world_to_view(&s->line_l[i], host->view, &vpx.pos, &depth[i]);
+        math_world_to_view(&s->line_l[i], host->view, &dead.pos, &depth[i]);
     }
     if (w->frame % 2 != 0) {
         wl *= 1.05f;
@@ -48,26 +47,28 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
         pa = s->line_l[i];
         fx_ribbon_quads(out.v, &pa, &pb, dp, wl, wl, w->kl);
         for (m = 0; m < 4; m++) {
-            if (m < 2) {
-                if (m >= 0) {
-                    q.v[0].color.r = w->cl2[0];
-                    q.v[0].color.g = w->cl2[1];
-                    q.v[0].color.b = w->cl2[2];
-                    q.v[0].color.a = w->cl2[3];
-                    q.v[1].color.r = w->cl1[0];
-                    q.v[1].color.g = w->cl1[1];
-                    q.v[1].color.b = w->cl1[2];
-                    q.v[1].color.a = w->cl1[3];
-                    q.v[2].color.r = w->cl1[0];
-                    q.v[2].color.g = w->cl1[1];
-                    q.v[2].color.b = w->cl1[2];
-                    q.v[2].color.a = w->cl1[3];
-                    q.v[3].color.r = w->cl2[0];
-                    q.v[3].color.g = w->cl2[1];
-                    q.v[3].color.b = w->cl2[2];
-                    q.v[3].color.a = w->cl2[3];
-                }
-            } else if (m < 4) {
+            switch (m) {
+            case 0:
+            case 1:
+                q.v[0].color.r = w->cl2[0];
+                q.v[0].color.g = w->cl2[1];
+                q.v[0].color.b = w->cl2[2];
+                q.v[0].color.a = w->cl2[3];
+                q.v[1].color.r = w->cl1[0];
+                q.v[1].color.g = w->cl1[1];
+                q.v[1].color.b = w->cl1[2];
+                q.v[1].color.a = w->cl1[3];
+                q.v[2].color.r = w->cl1[0];
+                q.v[2].color.g = w->cl1[1];
+                q.v[2].color.b = w->cl1[2];
+                q.v[2].color.a = w->cl1[3];
+                q.v[3].color.r = w->cl2[0];
+                q.v[3].color.g = w->cl2[1];
+                q.v[3].color.b = w->cl2[2];
+                q.v[3].color.a = w->cl2[3];
+                break;
+            case 2:
+            case 3:
                 q.v[0].color.r = 0;
                 q.v[0].color.g = 0;
                 q.v[0].color.b = 0;
@@ -84,6 +85,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
                 q.v[3].color.g = 0;
                 q.v[3].color.b = 0;
                 q.v[3].color.a = 0;
+                break;
             }
             q.v[0].pos = out.v[m * 4];
             q.v[1].pos = out.v[m * 4 + 1];

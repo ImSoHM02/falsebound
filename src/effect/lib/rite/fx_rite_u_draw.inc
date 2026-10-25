@@ -10,21 +10,23 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     f32 depth[2];
     s32 j;
     s32 k;
-    s32 tsu;
-    s32 tsv;
-    s32 fr;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 e;
-    s32 g;
     GfxOT* ot;
+    s16 tsu;
+    s16 tsv;
+    s16 dv;
+    s16 a;
+    s32 b;
+    s32 d;
+    s16 c;
+    s32 g;
+    s16 e;
+    s16 du;
 
-    fr = w->frame;
     ot = fn_800A1998();
-    tsu = w->su * fr;
-    tsv = w->sv * fr;
+    tsu = w->su * w->frame;
+    tsv = w->sv * w->frame;
+    du = w->du;
+    dv = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -61,12 +63,12 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     q.q.v[3].color.a = w->cu2[3];
     for (j = 0; j < 8; j++) {
         c = j * w->dv - tsv;
-        d = c + w->dv;
+        d = c + dv;
         e = (j + 1) * w->dv - tsv;
-        g = e + w->dv;
+        g = e + dv;
         for (k = 0; k < 16; k++) {
             a = tsu + k * w->du;
-            b = a + w->du;
+            b = a + du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)c / (f32)w->th;
             q.q.v[1].uv.u = (f32)b / (f32)w->tw;
@@ -82,7 +84,7 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
             math_prim_to_view(pts, host->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a = k * w->du - tsu;
-            b = a + w->du;
+            b = a + du;
             q.q.v[0].uv.u = (f32)a / (f32)w->tw;
             q.q.v[0].uv.v = (f32)e / (f32)w->th;
             q.q.v[1].uv.u = (f32)b / (f32)w->tw;

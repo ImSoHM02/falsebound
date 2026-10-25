@@ -12,14 +12,16 @@ static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
     s32 i;
     s32 k;
     s32 p;
+    s32 n;
     f32 rr;
-    f32 f;
-    f32 x;
     f32 y;
+    f32 x;
+    f32 f;
 
     tt = w->spin_w * w->frame;
     a1 = tt + 0x2B8A3;
     a2 = tt + 0x407BC;
+    n = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
             rr = w->rad_w[i];
@@ -40,14 +42,13 @@ static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
         }
         f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            y = f * fn_800A99F4(a1);
-            x = f * fn_800A99F4(a1 + 0x4000);
-            s->helix_w[i][k].x = x * fn_800A99F4(a2);
+            y = f * fn_800A99F4(a1 + n * 0x6385);
+            x = f * fn_800A99F4(a1 + n * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = x * fn_800A99F4(a2 + n * 0x9364);
             s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * fn_800A99F4(a2 + 0x4000);
+            s->helix_w[i][k].z = x * fn_800A99F4(a2 + n * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            a1 += 0x6385;
-            a2 += 0x9364;
+            n++;
         }
         s->alpha_w[i] = w->amax_w;
     }
