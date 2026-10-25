@@ -959,3 +959,11 @@ the inner latch" of the hard-functions row is the compiler's induction variable 
 `FxPrim1` for the frame, `u8` colour locals, `a` declared before `base`, and the vertex copies grouped first. z069/z121's
 `_r` copies and vz rings draws took the same text (pool-only left), and their stale cyls16/pairs160 retargets were rebuilt from
 the exact bases. Details: `effect-lib.md` "Lane V1".
+
+### Lane P2 (2026-10-26): the path family linked
+
+`fx_path2_draw_bc`, `fx_path3_draw_bc` and `fx_pb31_draw_bc` exact, so b031, z037, z048, z071 and z047 link (z037 and b031 after
+their start prototypes left `fxlib.h` / `fxpb31.h`). Levers: ring B's angle first in the test body (IV creation order), `s16 cw`
+(frontend substitution into one CSE temp), the `rem` divisor read from the field again (its divisor temp becomes `tw`'s register),
+pb31's `k` declared first. The same atlas levers made `fx_fs9_a_draw`, `fx_fs9_c_draw` and `fx_s80b_draw` exact and took the spray
+and burst draws to about 99.5%. Details: `effect-lib.md` "Link lane P2".

@@ -209,6 +209,12 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
     The reverse holds for counters: a loop whose IV start is a `mr` copy of the counter's zero reuses a counter (ring C/D `k`).
     A cell index `rem + k` with `k += cw` is fused into one IV starting at `rem` (one saved GPR fewer); the target's separate
     `add` is `rem + i * cw`. A dead stack gap after a two-element point pair can be a longer array (`Vec ps[4]`, z047).
+  - **Lane P2 (2026-10-26): a short local used only through `(int)` conversions is substituted.** The frontend replaces a
+    single-definition `s16 x = p->f;` by the load in its uses when every use converts it to `int`; the conversion then becomes one
+    CSE temp (numbered among the frontend temps, not with the named locals). A `(f32)x` use stops it. To make such a value a temp
+    while it keeps float uses, read the field again in one of its int uses (`FX_MOD(cw * w->frame, w->atlas[0])`): the divisor
+    temp of that statement carries the value. An induction value like `k * 0x6580` is created where it first appears, so its
+    latch step moves when the statement moves above the colour reads (`fx_path2_draw_bc`).
   - **Lane S1 (2026-10-25): `x += K` keeps the variable left in `fadds`; a branch in a preheader flips `li i,0` / IV start.**
     `x = x + K` and `u + K` compile to `fadds d, K, x`; `x += K` (or `u1 = u; u1 += K;`) gives `fadds d, x, K` (mb `_unresolved`,
     `fx_cyls16_draw`). A loop preheader holding only `li i,0` and the IV start `mr` keeps that list order; the scheduler emits the
