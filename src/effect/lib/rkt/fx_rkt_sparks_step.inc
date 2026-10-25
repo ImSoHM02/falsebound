@@ -17,11 +17,11 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
 {
     FxTri60 q;
     Mtx view;
-    Vec p[3];
-    f32 depth[3];
+    Vec p[4];
+    f32 depth[4];
+    s32 i;
     u8* cursor;
     GameTexBuf* tex;
-    s32 i;
     s32 tick;
 
     cursor = fn_800A0A24();
@@ -56,9 +56,9 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
             }
         }
         q.hdr.flags = 0x882;
+        q.hdr.tag = 0x60;
         q.hdr.count_m1 = 2;
         q.hdr.tex_layers = 0;
-        q.hdr.tag = 0x60;
         q.hdr.vtx_prog = 0x9DB9DB9DBull;
         q.hdr.next = NULL;
         prim_set_blend_mode(&q.hdr, 1);
@@ -66,10 +66,14 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         {
             GXColor c_head = { 0xA0, 0xA0, 0x40, 0x80 };
             GXColor c_tail = { 0x60, 0x20, 0x00, 0x40 };
+            GXColor c[3];
 
-            fx_rkt_mix(&q.v[1].color, c_head, c_tail);
-            q.v[0].color = c_head;
-            q.v[2].color = c_tail;
+            c[0] = c_head;
+            c[1] = c_tail;
+            c[2] = c_tail;
+            q.v[0].color = c[0];
+            q.v[2].color = c[2];
+            fx_rkt_mix(&q.v[1].color, c[0], c[2]);
         }
         prim_set_tex(&q.hdr, tex, 0, 2, 0, 0, 0);
         {
