@@ -4951,3 +4951,39 @@ variants of one file scored in several modules), `perm.py` (all orders of a line
 `fnfl_layout.py`, `dual_split.py`, `path2_split.py`, `b031_layout.py`, `applyhelper.py` (flare block -> `fx_flare_step`), `mkhelper.py`;
 `lane_a1/mwdump.py` patched to `/tmp/mwdump_l4.o` under the shared `flock`. `link1/fsc.py` now deletes its temporary folder after each
 compile (the old copy leaks one `fsc*` folder per compile: about 230,000 of them sit in `%TEMP%`).
+
+## Link lane P1 (2026-10-25): the path family, one function short in all five modules
+
+z037, z048 (path2), z071, z047 (path3) and b031 (pb31): every shared path body went exact except the ring B/C/D draw, which blocks
+all five (`hard-functions.md`, path row). Fuzzy: 25 functions rose (20 to 100%), 0 dropped; no module linked.
+
+**Exact, with the lever:**
+* `fx_path2_init`, `_init_p1`, `fx_path3_init`, `_init_p1`: the 18-sprite loop of rings B/C counts with its own `u32 m` (the
+  original's `i * -0x4000` IV starts with its own `li 0` after the pointer copies).
+* `fx_path2_update`, `fx_path3_update`, `fx_pb31_update`: the segment start is written twice (`&w->bpos[seg]`, no `p` local:
+  the original computes `seg + 1` first), the innermost ring C loop counts with a fresh `q` (its zero is its own `li`, the
+  store's zero another), ring C's count reuses `done`, `q` declared after `k`.
+* `fx_path2_draw_a`, `fx_path3_draw_a`, `fx_pb31_draw_a`: the atlas cell is `rem + i * cw` (with `k += cw` MWCC fused `rem + k`
+  into one IV starting at `rem`: one saved GPR fewer and the frame 16 bytes short, which was the whole "frame hole" L4 saw), the
+  colour through `u8 cg, cb, ca` (the original loads g, b, a, then r, and stores r first), the window as `fu0, fv0, fu1, fv1`
+  (the order of the conversion slots), declarations `u8 cg, cb, ca; s16 tw; s32 cw; s32 i, blend; s16 rem, th, v0; GfxOT* ot;
+  s16 ch, cell; f32 su, sz, sv` (`s32 cw` right after `tw` is the only slot that works: as `s16` its int conversion is a temp).
+* `fx_path2_place_bc`, `fx_path3_place_bc`, `fx_pb31_place_bc`: ring C's progress is its own `q` (with `p` the store reused `p`'s
+  zero); ring B's `r * sin(a)` goes to `x`; ring C has its own `cr` (radius, then `cr * sin(a)`) and `cy` (lift) declared after
+  `r` (sharing `r`/`x` made them later webs, i.e. frontend temps that colour before ring B's named `hy`/`r`; the dump showed `hy`
+  had to colour before them); `i` declared before `a`/`b`; ring C counted `k` then `i`. Found by a 310-variant role search
+  (`vroles2.py`) after the dump ruled out declaration orders.
+* z047 `_unresolved` (`PTH_SRC_MEAN`): the two attachment points are `ps[0]`, `ps[1]` of `Vec ps[4]` (the element address is
+  held across the call as array addresses are, and the frame keeps room for four: the conversion temps start at 72).
+
+**Left:** the ring B/C/D draw. path2/3: 41 register words plus the ring B latch order (2 structural); pb31: 62 words. The batch
+simulator reaches the original only with `cw` (and `tw`) numbered as frontend temps just above the hoisted `&vpx.pos` temp; no C
+form found yet (tries in the hard-functions row). Linking each module is then `linkmod.py MOD --pragma --config --matching`; z071
+and z047 still need the `.init` split of their path start (L4's note).
+
+Tools (lane worktree `build/p1/`, copied to `build/cw/worker_tools/p1/` if the copy worked): `vi1.py`..`vbc18.py` (variant files
+for `l4/vtry.py` and `d2/v.py`), `sync.py PART path3 pb31` (copies a path2 body into its siblings), `fz.py` (fuzzy rose/dropped
+against the lane-start report), `t4run.sh` (the batch dump for this worktree on ports 9311-9313, own snapshot), `simsearch.py
+JOBDIR gpr|fpr` (hill climb over renumberings to the original's colouring), `simrange.py` (two named nodes over every slot),
+`simhy.py` (one node over every slot). `d2/v.py` is `lane_d2/v.py` placed at `build/d2` (it includes variants from
+`../build/d2/tmp`) and patched to delete fsc's temporary folders.
