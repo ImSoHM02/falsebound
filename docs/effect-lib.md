@@ -4768,3 +4768,28 @@ trail init `fn_*_910`), but the shared bodies moved a long way. Fuzzy 76 rose (4
   `pool.py OBJ` (pool displacements per function through the anchor register), `stk.py MOD FN` (stack offsets used, ours
   and original), `fzcmp.py BASE NEW` (fuzzy rose/dropped), `wdraw_port.py` (ports the `fx_rite_w_draw` levers onto a
   retargeted copy), `dump.sh` (mwcc-debugger dump with the shared lock and `/tmp/mwdump_r1.o`), the variant files `v*.py`.
+
+## Lane R2 (2026-10-25): rite modules linked, trail start solved
+
+Five modules linked (b046 b087 b089 b121 b175; 109 -> 114 of 233). The three blockers lane R1 left:
+
+* `fx_trail_init` (18 includers, b018's local copy now included from the template too): `s32 spread = FXTI_SPREAD;
+  s32 step = -spread;` and `w->prog[u] = (s32)(u * step) / 128;`. Unrolled by 8 (frontend), the first copy's `u * step`
+  becomes an induction variable whose step `8 * step` is a hoisted temp; the backend later propagates the constant (copies
+  `mulli`, step `lis/addi` in the preheader, `add` in the loop). With a literal or a one-level local the frontend folds the
+  step to `-0x2c000` and the backend emits `addis/addi` inside the loop. Pool-only in all 18 (each module's pool still differs).
+* `fx_rite_update`: `sc.k24 = PSVECMag(&sc.src + 2);` (same address as `&sc.dir`, other expression tree: no frontend CSE,
+  `addi r3,r1,0x130` at both calls). Other spellings that work: `&(&sc.src)[2]`, `(Vec*)&sc + 2`; ones that do not:
+  `(Vec*)&sc.dir.x`, `&sc.dst + 1` (`&sc.dst` is itself CSE'd), the same odd form in both calls.
+* `fx_rite_w_place`: `f = (rr * (f32)p) / 16384.0f;` inside the point loop (exact; the hoisted copy now follows the
+  point loop's other invariants, so 16384.0 is created before the 0x4330 conversion constant as in the target).
+* `.rodata` (identical in all five): `rite/fx_rite_init_dead.inc` (stand-in, fakematch class: 2.5, 6, 4, 10, 24, 1.05, 12, 2,
+  40, 5, 64 of a stripped library rite start) at the old start place, `trail/fx_trail_init_lib.inc` (the template as an
+  uncalled library copy with 32, 0.8, 0.3) right after `fx_rite_u_place` (its 0.125 comes first), and the module's own rite
+  start and trail start after `_unresolved` with prototypes after the `.init` pragma.
+* No other trail-start includer is near a link (each still has 10-20 non-exact wave/draw bodies).
+* Tools (`build/cw/worker_tools/lane_r2/`, run from the repo root next to the lane R1 copies `build/r`, `build/link_7`,
+  `build/e16`, `build/r1`): `vrun.py MOD FN INC VARFILE [--grep RE]` (variant runner that also counts a pattern in our
+  listing), `dis.py MOD FN [lo hi] [--ours]`, `ro.py MOD [start]` (.rodata words side by side), `riteorder.py MOD...` (the
+  rite link reorder), `scan_step.py` (finds loops that add a hoisted register step), `dump.sh SRC FN NAME` (debugger dump with
+  the lock and `/tmp/mwdump_r2.o`), variant files `vti*.py`, `vru*.py`, `vwp*.py`.
