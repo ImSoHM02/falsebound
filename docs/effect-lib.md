@@ -5085,3 +5085,40 @@ Both modules exact and linked (132 of 233 linked with lane P2's five). Fuzzy: 14
 * **Levers per body:** `_unresolved`: `fx_tr48_set_joints(8 joints, 1)` inline helper in `fxtr48.h` (the getter results in fresh registers, as `fx_set_target_joints4`), the `ret = 5; if (finished != 0x10000) ret = 0;` tail (b085's), `int i` before `s32 h1`. Trail place: angle seeds `s32` (with `int` the `(long)(a + 0x4000)` call argument is hoisted out of the two-point loop; the target recomputes it), all locals at function scope (`p, i, a, b, q, k, v, d`). Ring draw: `FxPrim1 pt` as the dead point prim and projection slot, the angle `j * 0x1850 + (j % 3) * 0x850 + spin` before the colour, `u8` colour locals, `spin` declared last, `sc, d, c`. Spark place: `s32` seeds again, function-scope `i, j, k, p, q, a, b, c`, latch order `c, a, b`, the size as `fn(q) * (r2 + r1 * fn(c))` (no `t`). Spark draw: as the ring draw, plus `tex_v0 + tex_v1 - 1` (no parentheses: the target subtracts first), uv locals declared `v1, u1, v0, u0`, and the spark size kept in `u0` (a dead uv variable reused: its second web is a temp numbered above the named locals, which `rasim.py --what renum` showed was needed). Step: `fx->state[i]++` (keeps the target's reload after the `== 1 || == 0xA` test), `prog += accel * time + speed`, one variable `done` for all three counts (the ring and spark counts are then temps: `li; mr` zero copies), `result = 0;` after the `end` copy, declarations `i, done, j, result`.
 * **For b085** (not touched, not owned): its bodies are relatives (fn_100_D98 96.5%, fn_100_1658 92.8%, fn_100_198C 84.2%, fn_100_1BF4 93.5%); the same levers (`s32` seeds, `FxPrim1`, `u8` colours, reused count) probably apply.
 * Tools (`build/t1/`): `vt.py VARFILE` (apply a dict of text variants to a file, score each with `link1/fsc.py`, restore), `decl.py FILE MOD FN 'l1|l2|..'` (all permutations of contiguous lines), `sbs.py MOD FN` (side-by-side listing), `renum174.py` (rasim renumbering search for one dump), `fz.py` (fuzzy lookup in a report).
+
+## Lane M2 (2026-10-26): the mb trio b035, b096, b151; three bodies from linking
+
+No module linked: each of b035, b096, b151 is down to `fx_mb_place` (6 words), `fx_mb_draw` (15 register words) and `fx_mb_update`
+(2 structural words); their `.rodata` was already identical. Fuzzy: 40 functions rose (14 to 100%), 0 dropped (lane start report against the
+final one, T1's b084/b119 changes left out).
+
+**Exact, with the lever:**
+* **`fx_disc_draw_r1`** (b035, b096, b151): the anonymous padded prim plus `FxProjSlot` is one `FxPrim1 p2` (`&p2.pos` is the
+  projected centre; stack offsets right); then the scratch parameter as `void* sv` copied into a typed local declared first
+  (`FxDiscDrawScratch_fxdiscdrawr1* s = sv;`) and `GfxOT* ot` declared last. The dump showed `ot` coloured before the parameter
+  `s` (both in the top sweep, `ot` numbered higher); as the first-declared local the copy is numbered above `ot`. Prototype in
+  `fxmb.h` changed to `void* sv`. The FxPrim1 step was also applied to `fx_disc_draw` (b027, b028), `_r2` (z132) and `_n1` (z270,
+  z299): they are at the same 6 register words and take the `void*` copy too, which needs their prototypes changed in
+  `scr80/fx_scr80_step.inc`, `z132.c` and `fxmz.h` (not done: outside this lane).
+* **`fx_motes128e_place`** (b035, b096, b151) and `_r1` (z270, z299, rebuilt from the base): the frame was 16 bytes too large
+  because of one more saved FPR (`f26`), not a stack object. The glow factor is one sum `m = w->k2744 + w->k2748 * fn(c3) +
+  w->k2754 * fn(w->k274C + c3);` (no `n` local: MWCC evaluates the right call first, as the target does), `sin(r)` through the dead
+  `f` (`f = fn_800A99F4(r); f = f * m;`, call-first `fmuls`), and the odd-frame scaling as `s->size[i] *= 1.2f;` and
+  `s->alpha[i] *= 0.7f;` (variable-first operand order).
+* **`fx_orbit64b_place` family**: rebuilt on `fx_orbit64_place`'s exact form (the angle seeds as induction products
+  `i * 0x5863 + n * 0x7863`, `f` before `b1`, sums left to right, its declaration order; `Vec off` declared before `cam`), and
+  `t28`/`t27` written out at each use (`(t24 % 0x10000)`, `(t24 + t23 % 0x3000)`: the dump wanted the `w` walker copy numbered
+  between `t27` and `i`, i.e. `t27`/`t28` as frontend temps above it). Exact: `_r3` (b035, b096, b151), `_r4` (z132), `_r5` (z270,
+  z299; with `s->pts[i][k] = pt;` before the size store); `fx_orbit64b_place` (b032, b034, b092, b170, b171), `_r1` (b023) and `_r2`
+  (b027, b028) differ only in three to five pool displacements (those modules' pools are not identical yet; the old bodies had
+  the same `data_check` result).
+
+**Closer:** `fx_mb_draw` 138 -> 15 words (also rebuilt into `_r2`/`_r3`), `fx_mb_update` 47 -> 3, `fx_mb_place` 8 -> 6; levers and
+what is left in each `hard-functions.md` row. The strongest lead is `fx_mb_draw`: with the colour bytes in a `GXColor c` the
+volatile half matches exactly (the target's colour values are early frontend temps), but the callee-saved half rotates.
+
+Tools (`build/cw/worker_tools/m2/` if the copy worked, else the worktree's `build/m2/`): `ana.py MOD FUNC` (runs lane T4's
+`t4.py analyse` on a lane dump in `build/m2/dumps/`, objdumps ours and the target itself), `mwdump.py` (lane A1's with
+`/tmp/mwdump_m2.o`), `vperm.py` (generic declaration permutations: env `VP_DECL` file, `VP_FIX`), `regen_sib.py BASE OLD SIB...`
+(rebuild sibling `_rN` copies whose body equals the old base), `regen_orb.py`, `regen_orb5.py`, `regen_m128.py`, the variant files
+`v*.py` for `link_16/v.py` (`build/e16/`).

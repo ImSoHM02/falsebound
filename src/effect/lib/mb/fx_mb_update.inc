@@ -9,13 +9,12 @@
 static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
 {
     FxMbScratch sc;
-    Vec a;
     Vec b;
+    Vec a;
     GfxOT* ot;
     s32 i;
     s32 l;
     f32 fa;
-    f32 fb;
 
     ot = fn_800A1998();
     w->src = ctl->src;
@@ -36,8 +35,7 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
     PSMTXCopy(ctl->full, w->view);
     fa = (w->dir.x * (f32)w->tc0) / 16384.0f;
     sc.pos.x = w->a.x + fa;
-    fb = w->f273c * fn_800A99F4(w->tc0 * 4);
-    sc.pos.y = w->a.y + ((w->dir.y * (f32)w->tc0) / 16384.0f) + fb;
+    sc.pos.y = w->a.y + ((w->dir.y * (f32)w->tc0) / 16384.0f) + w->f273c * fn_800A99F4(w->tc0 * 4);
     sc.pos.z = w->a.z + ((w->dir.z * (f32)w->tc0) / 16384.0f);
     fx_band2b_place(ctl, (struct FxBand2bWork*)w, (struct FxBand2bScratch*)&sc);
     fx_orbit64b_place_r3(ctl, (struct FxOrbit64bWork_fxorbit64bplacer3*)w, (struct FxOrbit64bScratch_fxorbit64bplacer3*)&sc);
@@ -132,7 +130,7 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
         }
     }
     if (w->stage >= 5) {
-        for (i = 0; i < 64; i += 2) {
+        for (i = 0; i < 64; i++) {
             w->p64[i] += w->r2408;
             if (w->p64[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -140,15 +138,6 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
                     w->l64[i]++;
                 } else {
                     w->p64[i] = 0x4000;
-                }
-            }
-            w->p64[i + 1] += w->r2408;
-            if (w->p64[i + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->p64[i + 1] -= 0x4000;
-                    w->l64[i + 1]++;
-                } else {
-                    w->p64[i + 1] = 0x4000;
                 }
             }
         }

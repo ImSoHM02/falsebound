@@ -163,7 +163,7 @@ struct FxSwarm128fScratch_fxswarm128gdraw;
 static void fx_band2b_place(void* unused, struct FxBand2bWork* w, struct FxBand2bScratch* s);
 static void fx_orbit64b_place_r3(void* unused, struct FxOrbit64bWork_fxorbit64bplacer3* w, struct FxOrbit64bScratch_fxorbit64bplacer3* s);
 static void fx_motes128e_place(void* unused, struct FxMotes128eWork* w, struct FxMotes128eScratch* s);
-static void fx_disc_draw_r1(struct FxOrbView* view3d, struct FxDiscDrawWork_fxdiscdrawr1* w, struct FxDiscDrawScratch_fxdiscdrawr1* s);
+static void fx_disc_draw_r1(struct FxOrbView* view3d, struct FxDiscDrawWork_fxdiscdrawr1* w, void* sv);
 static void fx_orbit64_draw_r2(FxWaveHost230* host, struct FxOrbit64DrawWork_fxorbit64drawr2* w, struct FxOrbit64Scratch_fxorbit64drawr2* s);
 static void fx_swarm128g_draw(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128gdraw* w, struct FxSwarm128fScratch_fxswarm128gdraw* s);
 static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s);
