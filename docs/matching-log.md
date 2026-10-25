@@ -939,3 +939,14 @@ order of the temporaries, a named factor), `fx_flare_step` (an inline helper: th
 loop's pointer IVs as a split frontend temp, above them as an inlined local), `fx_fnfl_update` (stack order), `fx_fnfl_init` (two
 loops sharing one `int` counter). b164's `_unresolved` and z008's strips step went exact too. Details and the layout recipes:
 `effect-lib.md` "Link lane L4".
+
+### Lane P1 (2026-10-25): the path family; every body but `draw_bc` exact, no module linked
+
+z037, z048, z071, z047 and b031 are each one function from linking: `fx_path2_draw_bc` / `fx_path3_draw_bc` (43 words) and
+`fx_pb31_draw_bc` (62). Exact now: `fx_path2/3_init` (+`_p1`; the 18-sprite loop counts with its own counter `m`),
+`fx_path2/3_update` and `fx_pb31_update` (no `p` local for the segment start, a fresh counter for the innermost ring C loop,
+`done` reused for ring C's count, declaration order), `fx_path2/3_draw_a` and `fx_pb31_draw_a` (cell index `rem + i * cw` instead
+of a `k += cw` counter, `u8` colour locals, `fu0, fv0, fu1, fv1`, declaration order `tw, s32 cw, i, blend, rem, th, v0, ot, ch`),
+`fx_path2/3_place_bc` and `fx_pb31_place_bc` (ring C's progress in `q`, its own radius/lift `cr`/`cy`, ring B's `r * sin` in
+`x`, `i` declared first, ring C counted `k` then `i`), z047's `_unresolved` (`Vec ps[4]`). Details: `effect-lib.md` "Link lane P1";
+what is left: `hard-functions.md` (path row).

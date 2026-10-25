@@ -8,9 +8,9 @@
 static void fx_pb31_update(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w)
 {
     FxPb31Scratch sc;
-    s32 a;
     s32 i;
     s32 k;
+    s32 q;
     s32 fin;
     s32 done;
 
@@ -63,25 +63,25 @@ static void fx_pb31_update(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w)
             fin++;
             w->sub = 3;
         }
-        a = 0;
+        done = 0;
         if (w->sub < 3) {
             ctl->running = 1;
         }
         for (i = 0; i < 20; i++) {
-            for (k = 0; k < 8; k++) {
-                w->prog_c[i][k] += w->rate_c;
-                if (w->prog_c[i][k] >= 0x4000) {
+            for (q = 0; q < 8; q++) {
+                w->prog_c[i][q] += w->rate_c;
+                if (w->prog_c[i][q] >= 0x4000) {
                     if (fin < 2) {
-                        w->prog_c[i][k] -= 0x4000;
-                        w->live_c[i][k] = 0;
+                        w->prog_c[i][q] -= 0x4000;
+                        w->live_c[i][q] = 0;
                     } else {
-                        w->prog_c[i][k] = 0x4000;
-                        a++;
+                        w->prog_c[i][q] = 0x4000;
+                        done++;
                     }
                 }
             }
         }
-        if (a >= 0xA0) {
+        if (done >= 0xA0) {
             fin++;
         }
     }
