@@ -4951,3 +4951,40 @@ variants of one file scored in several modules), `perm.py` (all orders of a line
 `fnfl_layout.py`, `dual_split.py`, `path2_split.py`, `b031_layout.py`, `applyhelper.py` (flare block -> `fx_flare_step`), `mkhelper.py`;
 `lane_a1/mwdump.py` patched to `/tmp/mwdump_l4.o` under the shared `flock`. `link1/fsc.py` now deletes its temporary folder after each
 compile (the old copy leaks one `fsc*` folder per compile: about 230,000 of them sit in `%TEMP%`).
+
+
+## Lane S1 (2026-10-25): small gaps; vortex family three bodies from linking
+
+No module linked (b159 is still two scheduling words away; the vortex, mb and volley modules each still have 3-7 non-exact bodies).
+Exact now: `fx_cyls16_draw` (b078, b106, b164), the mb `_unresolved` (b035, b096, b151), `fx_vortex_init`/`_p1`/`_p2`,
+`fx_band32_draw`, `fx_cyls16_place`, `fx_pairs160_place`, `fx_pairs160_draw` (each in b078, b106, b164), `fx_mb_init`/`_p1`,
+`fx_volley_sparks_place` (b123, b128), `fx_volley_place` (b128; b123 differs only in two pool displacements). Fuzzy: 32 rose (27 to
+100%), 0 dropped; `fx_cyls16_draw_r1` (z269) 99.924 -> 99.983 and `fx_mb_place` 96.96 -> 97.79 on the way.
+
+* **Compound assignment for the operand order of `x + K`.** MWCC compiles `x = x + K` and `u + K` to `fadds d, K, x`; the target's
+  `fadds d, x, K` comes from `x += K`. The mb `_unresolved` takes `ctl->src.y += 5.0f;`; `fx_cyls16_draw` takes a second local
+  (`f32 u1;` declared before `u`, then `u1 = u; u1 += 0.125f;`), which also gives the target's register for it.
+* **mb `_unresolved`:** the two attachment points are one `Vec pt[3]` (`&pt[0]`, `&pt[1]`; the unused third element is the 16-byte
+  hole above them in the target's frame). With `Vec va` plus `Vec vb[2]` the second point sat at 44 instead of 32.
+* **Fresh counters** (`lane_d3/vfresh.py`): the vortex inits' cylinder loop and the mb inits' 128-mote loop each want their own `int`
+  counter (two separate `li 0`); with `int` the old `(s32)` cast in `(j * -16384) / 128` is a same-type cast and was dropped.
+* **`fx_band32_draw`:** `b = ...` before `a = ...` in both scroll pairs (this also fixes which product goes into which `s16`).
+* **`fx_cyls16_place`:** declarations `ka, r, i, m, j, t, q, c = ..., base = ..., kb, top = ..., al = ...` (the initialisers run in
+  that order, so `top`'s pool address is created after `base`'s load) and `t = c + ((j * 0x4000) / 8) + base;` (left-associated).
+* **`fx_pairs160_place`:** `t = c + base;` after the first `fn_800A99F4` call, declarations `d, t, i, r, c = ..., base = ..., q, al = ...`,
+  and `d` set in the for header (`for (i = 0, d = 0; ...)`), which makes its zero a copy of `i`'s.
+* **`fx_pairs160_draw`:** `a = (i % 3) * 0x850 + i * 0x48F0 + base;` (left-associated: the induction value `i * 0x48F0` stays apart from
+  the uninitialised `base`, which then needs its own register as in the target) and `s32 a;` declared first.
+* **`fx_volley_sparks_place`:** the size factor through `r` (`r = fn_800A99F4(p); r = r * f;`, call-first `fmuls`), the `q -= 0xD00`
+  step in the inner for header and the angle steps in the order `c, a, b`.
+* **`fx_volley_place`:** `q = w->hit[i] - 0x4000;` re-reads the field (target: the load in a temp, `p` a copy), the orbit angle as
+  `a = i * 0x3832;` at its use (an induction value stepped first in the latch), declarations `off, n, k, p, q, a, i`.
+* **b159** (hard-functions row): the `li`/`mr` order in the strips preheader depends on whether the preheader still ends in a branch at
+  scheduling; see the row for the probes.
+* **Left in the vortex family (b078, b106, b164):** `fx_orbrings16_draw` (30 words, a spill puzzle, row added) and `fx_orbs100_draw`
+  (79.8%, not tried). In the mb family: `fx_mb_place` 8 words (row), `fx_mb_update` (version mismatch), `fx_mb_draw`, `fx_motes128e_place`,
+  `fx_orbit64b_place_r3`, `fx_disc_draw_r1`. In the volley pair: `_unresolved`, `fx_volley_step`(`_r1`), `fx_volley_trail_draw`,
+  `fx_pairs128_draw_r5/_r8`, `fx_orbs3_draw_r3`, and in b123 the pool-only inits.
+* Tools: `build/cw/worker_tools/s1/` (variant files `v*.py` for `build/e16/v.py`, `mwdl.py` with `/tmp/mwdump_s1.o`, small appliers);
+  `lane_d2/dperm.py` must be run as `build/d2/dperm.py` (its `v.py` writes includes to `../build/d2/tmp`) and only covers the first
+  3000 permutations, i.e. orders with the first declaration fixed.
