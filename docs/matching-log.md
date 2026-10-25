@@ -979,3 +979,12 @@ Exact: `fx_disc_draw_r1` (`FxPrim1`, scratch passed as `void*` and copied into a
 (+`_r1`; one-expression glow factor, call-first product through a dead local, compound `*=`), the `fx_orbit64b_place` family's
 `_r3`, `_r4`, `_r5` (fx_orbit64_place's form, `t27`/`t28` written at each use); the base, `_r1`, `_r2` pool-only. Details:
 `effect-lib.md` "Lane M2".
+
+### Lane M3 (2026-10-26): mb trio last bodies and the disc-draw copies
+
+`fx_mb_place` exact in b035, b096, b151 (dump: `ang` had to be a temp numbered above the split zero of `j`): the ramp loop's
+counter `k` is reused for the point's angle and the ramp's alpha local is `j`, which then counts the rings (`ph = j * 0x1435;` at the
+top of the ring body). Both split webs are temps, so the backend CSE turns the `ph` induction start into `mr` from `j`'s zero, and the
+angle's split web is created before `j`'s. `fx_disc_draw` (b027, b028), `_r2` (z132), `_n1` (z270, z299) exact with M2's `void* sv`
+lever. `fx_mb_draw` and `fx_mb_update` not closed (rows in `hard-functions.md`), so the trio is still unlinked (two bodies short).
+Details: `effect-lib.md` "Lane M3".

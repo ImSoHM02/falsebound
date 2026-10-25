@@ -5122,3 +5122,26 @@ Tools (`build/cw/worker_tools/m2/` if the copy worked, else the worktree's `buil
 `/tmp/mwdump_m2.o`), `vperm.py` (generic declaration permutations: env `VP_DECL` file, `VP_FIX`), `regen_sib.py BASE OLD SIB...`
 (rebuild sibling `_rN` copies whose body equals the old base), `regen_orb.py`, `regen_orb5.py`, `regen_m128.py`, the variant files
 `v*.py` for `link_16/v.py` (`build/e16/`).
+
+## Lane M3 (2026-10-26): mb trio, two bodies from linking
+
+**Exact, with the lever:**
+* **`fx_mb_place`** (b035, b096, b151): two reused variables. The ramp loop counts with `k`, which later holds the point's angle
+  (`k = (i << 16) / 32;`); the ramp's alpha byte goes through `j` (`j = w->shell_col[3];`), which then counts the 16 rings; `ph` is the
+  ring's product `ph = j * 0x1435;` at the top of the ring body. Found from the dump: with `j` reused, its loop zero became a split-web
+  temp and the backend CSE turned the `ph` induction start into `mr r25,r22` (G3's rule: both values must be temps), leaving only `ang`
+  and the zero swapped; `ang` must be a temp created before the zero's split web, which the reuse of the ramp counter gives (the
+  colour local `c` as the angle gave the wrong creation order). 25 minutes with `build/m3/vp1.py`-`vp5.py` (role search over ramp
+  counter, ramp colour and angle variables).
+* **`fx_disc_draw`** (b027, b028), **`_r2`** (z132), **`_n1`** (z270, z299): M2's `fx_disc_draw_r1` lever (scratch parameter as
+  `void* sv` copied into a typed local declared first, `GfxOT* ot` declared last); prototypes changed in `scr80/fx_scr80_step.inc`,
+  `z132.c` and `fxmz.h`. 5 minutes.
+
+**Not closed:** `fx_mb_draw` (15 register words) and `fx_mb_update` (2 structural words); what the dump and the probes showed is in their
+`hard-functions.md` rows. In short: `fx_mb_draw` needs the three colour values to be frontend CSE temps created at the top of the ring
+body (numbered between the `w + r` temps and the second inner loop's walker), which no natural spelling tried gives; `fx_mb_update`
+needs a frontend temp holding 0 at the top of the `stage < 0xFFFF` test (a one-pass loop hoists it only while the loop has about five
+blocks, and this then-branch has three conditional blocks). `fx_mb_draw_r2`/`_r3` (b027, b028, z132) are unchanged (same body).
+
+Fuzzy: 8 functions rose to 100%, 0 dropped. Scripts: `build/cw/worker_tools/m3/` (variant files `vp*.py` (place), `vd*.py` (draw),
+`vu*.py` (update) for `link_16/v.py`; `vshow.py` prints one variant's disassembly; `chk.py MOD:FUNC...`; `disc_apply.py`).
