@@ -10,16 +10,16 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxRiteScratch sc;
-    Vec a;
-    Vec b;
-    Vec d;
     Vec delta;
+    HSD_LightPointDesc desc;
+    Vec b;
+    Vec a;
+    Vec d;
     Vec rot;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
     GXColor col;
     s32 t;
     s32 t2;
@@ -30,7 +30,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     ctl->pos = ctl->src;
     sc.dst = ctl->dst;
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         t = w->fade;
         if (t > 0x4000) {
             t = 0x4000;
@@ -75,12 +75,12 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     fx_rite_v_place(ctl, w, &sc);
     fx_rite_w_place(ctl, w, &sc);
     fx_rite_h_place(ctl, w, &sc);
-    if (w->rmax_u > 0.0f) {
+    if (0.0f < w->rmax_u) {
         fx_rite_u_draw((FxWaveHost*)ctl, w, &sc);
     }
     fx_rite_l_draw((FxWaveHost230*)ctl, w, &sc);
     fx_rite_b_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->dvmax1 > 0.0f) {
+    if (0.0f < w->dvmax1) {
         fx_rite_v_draw((FxWaveHost*)ctl, w, &sc);
     }
     fx_rite_w_draw((FxWaveHost230*)ctl, w, &sc);
@@ -120,8 +120,8 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -172,7 +172,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     if (w->stage >= 4) {
         for (i = 0; i < 8; i++) {
             w->prog_v[i] += w->rate_v;
-            if (w->prog_v[i] > 0x8000) {
+            if (0x8000 < w->prog_v[i]) {
                 w->prog_v[i] -= 0x8000;
             }
         }
@@ -187,9 +187,9 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
             w->stage++;
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         t = w->fade;
-        t2 = t;
+        t2 = w->fade;
         if (0x4000 <= t) {
             t = 0x4000;
         }
