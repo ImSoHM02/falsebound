@@ -5,13 +5,15 @@
  */
 static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
 {
+    u8 cg;
+    u8 cb;
+    u8 ca;
     FxQuad1C q;
     FxQuad1C q3;
     FxPrim1 p2;
     Vec vc;
     Vec vd;
     f32 depth;
-    GfxOT* ot;
     s32 i;
     s32 k;
     s32 blend;
@@ -23,6 +25,7 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     s16 ch;
     s16 rem;
     s16 cell;
+    GfxOT* ot;
     f32 sz;
     f32 su;
     f32 sv;
@@ -34,9 +37,9 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     cw = w->atlas_c[4];
     tw = w->atlas_c[0];
     th = w->atlas_c[1];
-    ch = w->atlas_c[5];
     v0 = w->atlas_c[3];
-    rem = FX_MOD(cw * w->frame, tw);
+    ch = w->atlas_c[5];
+    rem = FX_MOD(cw * w->frame, w->atlas_c[0]);
     ot = fn_800A1998();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
@@ -89,8 +92,8 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
             if (w->prog_c[i][k] > 0 && w->prog_c[i][k] < 0x4000) {
                 cell = w->atlas_c[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
-                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
+                fu1 = (f32)(cell + cw) / (f32)tw;
                 fv1 = (f32)(v0 + ch) / (f32)th;
                 q.v[0].uv.u = fu0;
                 q.v[0].uv.v = fv0;
@@ -100,10 +103,13 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 q.v[2].uv.u = fu1;
                 q.v[2].uv.v = fv1;
                 q.v[3].uv.v = fv1;
+                cg = w->col_c[1];
+                cb = w->col_c[2];
+                ca = sc->alpha_c[i][k];
                 q.color.r = w->col_c[0];
-                q.color.g = w->col_c[1];
-                q.color.b = w->col_c[2];
-                q.color.a = sc->alpha_c[i][k];
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
                 vc = p2.pos;
                 sz = sc->size_c[i][k];
@@ -126,13 +132,16 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
         }
     }
     for (i = 0; i < 16; i++) {
-        a = i * 0x6580 + (i % 5) * 0x6983;
         for (k = 0; k < 10; k++) {
             if (w->prog_c[i][k] > 0 && w->prog_c[i][k] < 0x4000) {
+                a = i * 0x6580 + (i % 5) * 0x6983;
+                cg = w->col_d[1];
+                cb = w->col_d[2];
+                ca = sc->alpha_d[i][k];
                 q3.color.r = w->col_d[0];
-                q3.color.g = w->col_d[1];
-                q3.color.b = w->col_d[2];
-                q3.color.a = sc->alpha_d[i][k];
+                q3.color.g = cg;
+                q3.color.b = cb;
+                q3.color.a = ca;
                 math_world_to_view(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
                 vd = p2.pos;
                 sz = sc->size_d[i][k];
