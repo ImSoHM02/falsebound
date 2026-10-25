@@ -57,9 +57,9 @@
 #define RU_SRC fn_800ACE40(t0, 0, &p0); \
     fn_800ACE40(t0, 1, &p1); \
     PSVECAdd(&p0, &p1, &w->ctl.src); \
-    w->ctl.src.x = w->ctl.src.x * 0.5f; \
-    w->ctl.src.y = w->ctl.src.y * 0.5f; \
-    w->ctl.src.z = w->ctl.src.z * 0.5f;
+    w->ctl.src.x = w->ctl.src.x / 2.0f; \
+    w->ctl.src.y = w->ctl.src.y / 2.0f; \
+    w->ctl.src.z = w->ctl.src.z / 2.0f;
 #define RU_TR_GATE w->ctl.frame >= 0xA &&
 #define RU_TR_LT 0xFFFF
 #define RU_RT_COND w->ctl.frame >= 0x19 && rt->stage < 0x10000
