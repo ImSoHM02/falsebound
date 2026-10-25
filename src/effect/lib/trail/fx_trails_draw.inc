@@ -17,10 +17,8 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     } q;
     FxVec4 c;
     FxVec4 prev;
-    Vec vp;
-    GfxPrim p0;
-    Vec bcopy;
-    Vec acopy;
+    FxPrim1 p0;
+    Vec cp[2];
     Vec pa;
     Vec pb;
     Vec ab;
@@ -34,25 +32,19 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     f32 zd[2];
     s32 e;
     s32 k;
-    s32* lv0;
-    u8* al0;
-    Vec* ps0;
-    s32* lvp;
-    u8* alp;
-    Vec* psp;
     f32 ta;
     f32 tb;
     f32 width;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
     ot = fn_800A1998();
-    p0.flags = 0;
-    p0.tag = 0x28;
-    p0.count_m1 = 0;
-    p0.tex_layers = 0;
-    p0.vtx_prog = 0x9B;
-    p0.next = NULL;
-    prim_set_mtx(&p0, 1);
+    p0.hdr.flags = 0;
+    p0.hdr.tag = 0x28;
+    p0.hdr.count_m1 = 0;
+    p0.hdr.tex_layers = 0;
+    p0.hdr.vtx_prog = 0x9B;
+    p0.hdr.next = NULL;
+    prim_set_mtx(&p0.hdr, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
@@ -70,19 +62,14 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    lv0 = &sc->live[0][0];
-    al0 = &sc->alpha[0][0];
-    ps0 = &sc->pos[0][0];
-    for (e = 0; e < 128; e++, lv0 += 5, al0 += 5, ps0 += 5) {
-        lvp = lv0;
-        alp = al0;
-        psp = ps0;
-        for (k = 0; k < 4; k++, lvp++, alp++, psp++) {
-            if (lvp[1] == 0) {
+    for (e = 0; e < 128; e++) {
+        for (k = 0; k < 4; k++) {
+            if (sc->live[e][k + 1] == 0) {
                 continue;
             }
             ta = 0.25f * (f32)k;
-            tb = ta + 0.25f;
+            tb = ta;
+            tb += 0.25f;
             q.v[0].uv.u = 0.0f;
             q.v[0].uv.v = ta;
             q.v[1].uv.u = 1.0f;
@@ -94,11 +81,11 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             r0 = w->col_a[0];
             g0 = w->col_a[1];
             b0 = w->col_a[2];
-            a0 = alp[0];
+            a0 = sc->alpha[e][k];
             r1 = w->col_b[0];
             g1 = w->col_b[1];
             b1 = w->col_b[2];
-            a1 = alp[1];
+            a1 = sc->alpha[e][k + 1];
             q.v[0].color.r = r0;
             q.v[0].color.g = g0;
             q.v[0].color.b = b0;
@@ -115,14 +102,14 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            math_world_to_view(psp, host->view, &vp, &zd[0]);
-            acopy = psp[0];
-            math_world_to_view(&psp[1], host->view, &vp, &zd[1]);
-            bcopy = psp[1];
+            math_world_to_view(&sc->pos[e][k], host->view, &p0.pos, &zd[0]);
+            cp[0] = sc->pos[e][k];
+            math_world_to_view(&sc->pos[e][k + 1], host->view, &p0.pos, &zd[1]);
+            cp[1] = sc->pos[e][k + 1];
             width = w->width;
             prev = c;
-            pb = bcopy;
-            pa = acopy;
+            pb = cp[1];
+            pa = cp[0];
             cam_get_eye(-1, &eye);
             PSVECSubtract(&pa, &eye, &da);
             PSVECSubtract(&pb, &eye, &db);
@@ -145,7 +132,7 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
                 q.v[1].pos = c.v[1];
                 q.v[2].pos = c.v[2];
                 q.v[3].pos = c.v[3];
-            } else if (lvp[-1] == 0) {
+            } else if (sc->live[e][k - 1] == 0) {
                 q.v[0].pos = c.v[0];
                 q.v[1].pos = c.v[1];
                 q.v[2].pos = c.v[2];
