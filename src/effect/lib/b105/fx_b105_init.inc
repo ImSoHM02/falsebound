@@ -17,8 +17,6 @@ static s32 fx_b105_init(FxWaveCtl* ctl, s32 cmd, B105Work* w)
     s32 ret;
     int i;
     int j;
-    int k;
-    int base;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 8);
@@ -42,9 +40,9 @@ static s32 fx_b105_init(FxWaveCtl* ctl, s32 cmd, B105Work* w)
     w->k12c = 12.0f;
     w->lag = 0x400;
     w->rate = 0x400;
-    for (j = 0, base = 0; j < B105_SPROG_INIT_ROWS; j++, base -= 0x280) {
-        for (k = 0; k < 16; k++) {
-            w->sprog[j][k] = base + (k * -0x4000) / 16;
+    for (i = 0; i < B105_SPROG_INIT_ROWS; i++) {
+        for (j = 0; j < 16; j++) {
+            w->sprog[i][j] = i * -0x280 + (j * -0x4000) / 16;
         }
     }
     w->scol[0] = 0x70;

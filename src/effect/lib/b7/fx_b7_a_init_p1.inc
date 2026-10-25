@@ -9,7 +9,6 @@ static s32 fx_b7_a_init_p1(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
 {
     s32 ret;
     int i;
-    int e;
     int j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
@@ -52,10 +51,10 @@ static s32 fx_b7_a_init_p1(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     w->dspin = 0x800;
     w->dwob = 1.2f;
     w->k1d8 = 0x200;
-    for (e = 0; e < 10; e++) {
+    for (i = 0; i < 10; i++) {
         for (j = 0; j < 24; j++) {
-            w->prog2[e][j] = (j * -0x4000) / 24;
-            w->phase2[e][j] = 0;
+            w->prog2[i][j] = (j * -0x4000) / 24;
+            w->phase2[i][j] = 0;
         }
     }
     w->ring[0].rate = w->rate * 4;

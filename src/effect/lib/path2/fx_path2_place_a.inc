@@ -9,11 +9,10 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
     Vec d;
     Vec off;
     f32 ra;
-    f32 rb;
     f64 fa;
+    f32 rb;
     f32 a;
     f32 b;
-    f32 g;
     s32 i;
     s32 p;
     s32 c3 = 0x5863;
@@ -43,9 +42,9 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
             off.y = a;
             off.z = b * fn_800A99F4(c2 + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
-            g = w->r2 + (f32)fa;
-            b = w->r1 + g;
-            a = (w->r0 + g) * fn_800A99F4(c3 + 0x4000);
+            a = w->r0 + (w->r2 + (f32)fa);
+            b = w->r1 + (w->r2 + (f32)fa);
+            a = a * fn_800A99F4(c3 + 0x4000);
             b = b * fn_800A99F4(c3);
             off.x = b * fn_800A99F4(c2);
             off.y = a;
@@ -65,8 +64,8 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
         } else {
             s->alpha_a[i] = (w->col_a[3] * (0x4000 - p)) / 4096;
         }
+        c1 += 0x5853;
         c3 += 0x2358;
         c2 += 0x5358;
-        c1 += 0x5853;
     }
 }

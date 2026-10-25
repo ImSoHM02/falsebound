@@ -26,7 +26,7 @@ static s32 fx_vk_init(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
     /* The stagger of _unresolved with the shot count as the target count (every hit is 0 here; _unresolved sets them
      * again on the first frame). */
     for (i = 0; i < w->count; i++) {
-        if (w->count != 0) {
+        if (w->count) {
             w->hit[i] = FX_DIV(FX_DIV(i, w->count) * -0x6000, FX_DIV(w->count, w->count));
         } else {
             w->hit[i] = FX_DIV(i * -0x6000, w->count);

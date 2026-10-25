@@ -9,7 +9,6 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
 {
     u32 u;
     s32 i;
-    s32 g;
     s32 j;
     s32 ret;
     f32 r;
@@ -113,21 +112,21 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
     w->c245c[1] = 0x60;
     w->c245c[2] = 0x40;
     w->c245c[3] = 0x60;
-    for (g = 0; g < 2; g++) {
-        r = 64.0f + 20.0f * (f32)g;
+    for (i = 0; i < 2; i++) {
+        r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * fn_800A99F4(ang);
-            w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * fn_800A99F4(ang + 0x4000);
-            if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * fn_800A99F4(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * fn_800A99F4(ang + 0x4000));
+            w->tb1[i][j].x = r * fn_800A99F4(ang);
+            w->tb1[i][j].y = zero;
+            w->tb1[i][j].z = r * fn_800A99F4(ang + 0x4000);
+            if (i == 0) {
+                w->tb2[i][j].x = 1.3f * (r * fn_800A99F4(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 1.3f * (r * fn_800A99F4(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * fn_800A99F4(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * fn_800A99F4(ang + 0x4000));
+                w->tb2[i][j].x = 0.7f * (r * fn_800A99F4(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 0.7f * (r * fn_800A99F4(ang + 0x4000));
             }
         }
     }

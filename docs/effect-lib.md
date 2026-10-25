@@ -4645,3 +4645,37 @@ C shape that realised it (all checked with `link_16/v.py` and the gates):
   `link_6/dep_r` (`build/r`), `link_7`, `near_links` (`build/nl`), `lane_a1`): `sm.py MOD FN` (short summary of a
   diagnosis), `dperm.py MODS FN SRC "FIRSTDECL"` (declaration permutations per register class), `sweep_tag.py
   [--apply]`, `modcmp.py MOD [SRC]` (every function of a module against the original), the variant files `v*.py`.
+
+## Lane D3: structural diagnosis jobs (2026-10-25)
+
+Worked from `build/diag/` (batch diagnoses) on the "one change" / "two-three changes" effect jobs of the structural class
+plus the register-only ones lane D2 left. 36 instances now exact or pool-only (no module linked: every touched
+module still has several far functions; the rite family is the nearest group, see `docs/hard-functions.md`).
+
+* Exact or pool-only (lever): duet start `fx_duet_init`/`_p1`/`_p2` (b124 b115 b126: hit loop counted by `int u`);
+  `fx_b7_a_init` (b007 b011) and `_p1` (b010: outer loop reuses `i`, `e` dropped); `fx_scr80_init` (b028, exact) and
+  `_p1` (b027: the ring-set loop reuses `i`, `g` dropped); `fx_vz069_band_place`, `fx_vz121_band_place` (z069 z121: a
+  second-loop variable `nq` and `y` declared before `d`); `fx_b105_init` (`i * -0x280` induction product, `i`/`j`
+  counters); `fx_vk_init` (z094, exact: `if (w->count)`); `fx_path3_place_a` (z047 z071, exact: `ra` reused for the outer
+  radius, seeds incremented `c1, c3, c2`), `fx_path2_place_a` (z048 z037, exact: sums written at each use, `fa` before
+  `rb`, same seed order); `fx_rite_v_draw` (b087 b046 b089 b121 b175, exact: if/else chain on `r`, `FxPrim1 dead`
+  declared after `pts`, `ot` last) and `fx_rite_h_place` (same five, pool-only: off by if/else, declarations
+  `i, k, off, p, a`, `r1` before `r0`); `fx_s80b_step` (b027, exact: the second count reuses `n`); z020 `fn_10_1D5C`
+  (exact: if/else chain on the model id, `i` before `set`); b179 `fn_162_BC8` (exact: loop counters `i, k, i, m, i`);
+  b152 `fn_148_844` (pool-only: `int j` for the 16-loop); `fx_vz069_init`, `fx_vz121_init` (pool-only: a fresh `j`
+  for the cylinder loop); `fx_vz069_water_draw` (z069) and `_z042` (pool-only: `f32 d1; f32 d0;` instead of
+  `depth[2]`, `f32 z = 0.0f;` for `u0 = z + scroll`, declarations `u0, scroll, u1, z`); b022 `fn_72_2720` (exact:
+  scratch rows indexed `s->col[i][k]` instead of a `pts` pointer, `switch (m)` with `case 0: case 1:` / `case 2: case 3:`,
+  `GfxPrim dead` declared before `pa`).
+* Improved: `fx_b19_step` (b019 z010) 15 -> 4 words (`w->sprog[i] += w->sacc * w->frame + w->srate;`).
+* Not reached (rows in `docs/hard-functions.md`): `fx_band2b_place_r2`/`_r3`, `fx_rings12_place`, z163/z181 and b164
+  `_unresolved` (D2's register jobs, further forms tried), the prologue of `fx_b19_step`. Not started (budget): b022
+  `fn_72_13B0`, z168 `fx_hrp_split_draw`/`fx_hrp_glows_step`, z042/b107/z171/z257/z269 `_unresolved`, z009
+  `fx_fs9_update`, z020 `fx_rings2_pair_place`, b152 `fn_148_2CFC`, z175 `fx_rkt_flakes_step`. b152 `fn_148_2CFC` has
+  the same "ot below k" diagnosis as `fx_rite_v_draw` and probably the same switch/if-chain and dead-prim levers.
+* Fuzzy: 37 rose (15 to 100%), 0 dropped. WARN 112, behav 0 HIT / 38 SOFT, defuse 0 HIT.
+* Tools (`build/cw/worker_tools/lane_d3/`, same layout as lane D2's: copy next to `link_16` content, `build/r`,
+  `build/link_7`, `build/nl`, `build/lane_a1`): `vfresh.py` (env `FRESH_FN`, `FRESH_VAR`, `FRESH_TYPE`, `FRESH_MAX`:
+  variants giving subsets of a function's `for (i = 0;` loops their own counters), `mswitch.py` (`if (m < 2) { if
+  (m >= 0)` chains to `switch (m)` ranges), `nest.py` (variants of a nested include such as `duet_init.inc`), the
+  variant files `v*.py`.

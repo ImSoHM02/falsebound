@@ -45,9 +45,9 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
             off.y = a;
             off.z = b * fn_800A99F4(c2 + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
-            rb = w->r0 + (w->r1 + (f32)fa);
-            a = rb * fn_800A99F4(c3 + 0x4000);
-            b = rb * fn_800A99F4(c3);
+            ra = w->r0 + (w->r1 + (f32)fa);
+            a = ra * fn_800A99F4(c3 + 0x4000);
+            b = ra * fn_800A99F4(c3);
             off.x = b * fn_800A99F4(c2);
             off.y = a;
             off.z = b * fn_800A99F4(c2 + 0x4000);
@@ -66,8 +66,8 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
         } else {
             s->alpha_a[i] = (w->col_a[3] * (0x4000 - p)) / 4096;
         }
+        c1 += 0x5853;
         c3 += 0x2358;
         c2 += 0x5358;
-        c1 += 0x5853;
     }
 }

@@ -9,7 +9,7 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
 {
     s32 ret;
     int i;
-    u32 u;
+    int u;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -25,8 +25,8 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     w->frame = 0;
     w->stage = 0;
     w->count = DUET_I_COUNT;
-    for (i = 0; i < w->count; i++) {
-        w->hit[i] = 0;
+    for (u = 0; u < w->count; u++) {
+        w->hit[u] = 0;
     }
     w->rate_fly = DUET_I_RATE_FLY;
     w->rate_hit = 0x800;

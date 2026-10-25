@@ -104,7 +104,7 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
             if (w->stop != 0 && w->sprog[i] < 0) {
                 w->sprog[i] = 0x4000;
             } else {
-                w->sprog[i] = w->srate + (w->sacc * w->frame + w->sprog[i]);
+                w->sprog[i] += w->sacc * w->frame + w->srate;
             }
             if (w->sprog[i] >= 0x4000) {
                 if (w->stop == 0) {
