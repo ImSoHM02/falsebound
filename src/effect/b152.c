@@ -852,26 +852,26 @@ static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadCP q;
-    GfxPrim dead;
-    GfxOT* ot;
     Vec pts[4];
+    FxPrim1 dead;
     f32 depth;
     s32 e;
     s32 r;
     s32 k;
     s32 h;
+    GfxOT* ot;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x86;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9B9B9B9Bull;
     q.hdr.next = NULL;
@@ -882,8 +882,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
         h = e % 8;
         for (r = 0; r < 5; r++) {
             if (w->prog_v[e] > 0 && w->prog_v[e] < 0x4000) {
-                switch (r) {
-                case 0:
+                if (r == 0) {
                     q.v[0].color.r = 0;
                     q.v[0].color.g = 0;
                     q.v[0].color.b = 0;
@@ -900,8 +899,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     q.v[3].color.g = w->cv2[1][h];
                     q.v[3].color.b = w->cv2[2][h];
                     q.v[3].color.a = w->cv2a;
-                    break;
-                case 1:
+                } else if (r == 1) {
                     q.v[0].color.r = w->cv2[0][h];
                     q.v[0].color.g = w->cv2[1][h];
                     q.v[0].color.b = w->cv2[2][h];
@@ -918,8 +916,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     q.v[3].color.g = w->cv1[1][h];
                     q.v[3].color.b = w->cv1[2][h];
                     q.v[3].color.a = w->cv1a;
-                    break;
-                case 2:
+                } else if (r == 2) {
                     q.v[0].color.r = w->cv1[0][h];
                     q.v[0].color.g = w->cv1[1][h];
                     q.v[0].color.b = w->cv1[2][h];
@@ -936,8 +933,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     q.v[3].color.g = w->cv2[1][h];
                     q.v[3].color.b = w->cv2[2][h];
                     q.v[3].color.a = w->cv2a;
-                    break;
-                default:
+                } else {
                     q.v[0].color.r = w->cv2[0][h];
                     q.v[0].color.g = w->cv2[1][h];
                     q.v[0].color.b = w->cv2[2][h];
@@ -954,7 +950,6 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     q.v[3].color.g = 0;
                     q.v[3].color.b = 0;
                     q.v[3].color.a = 0;
-                    break;
                 }
                 for (k = 0; k < 16; k++) {
                     pts[0] = s->ring_v[e][r][k];
