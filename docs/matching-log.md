@@ -971,3 +971,11 @@ and burst draws to about 99.5%. Details: `effect-lib.md` "Link lane P2".
 ### Lane T1 (2026-10-26): the twin trail modules b084 and b119 linked
 
 b084 and b119 share one body set (`src/effect/lib/tr48/`, types in `include/effect/lib/fxtr48.h`, names `#define`d to each module's own symbols); both are exact and linked (132 of 233). `.rodata` came first: pool prefix, a stand-in for a stripped start (16, 12, 8, 3, 24, 128, 64), bodies, entry points with the three unused template locals, the module start after `_unresolved` (start exact by layout alone). Body levers: `s32` angle seeds (stop loop code motion of `seed + 0x4000`), `FxPrim1` as the dead point prim and projection slot, `u8` colour locals with the angle first, `a + b - 1` without parentheses, a dead uv variable reused for the spark size, `fx_tr48_set_joints` (eight joints, like `fx_set_target_joints4`), the `ret = 5; if (...) ret = 0;` tail, `state[i]++`, `+=` accumulation, one count variable for the step's three counts. Details: `effect-lib.md` "Lane T1".
+
+### Lane M2 (2026-10-26): the mb trio (b035, b096, b151), not linked
+
+Each module is three bodies from linking (`fx_mb_place` 6 words, `fx_mb_draw` 15 register words, `fx_mb_update` 2 structural).
+Exact: `fx_disc_draw_r1` (`FxPrim1`, scratch passed as `void*` and copied into a typed local declared first), `fx_motes128e_place`
+(+`_r1`; one-expression glow factor, call-first product through a dead local, compound `*=`), the `fx_orbit64b_place` family's
+`_r3`, `_r4`, `_r5` (fx_orbit64_place's form, `t27`/`t28` written at each use); the base, `_r1`, `_r2` pool-only. Details:
+`effect-lib.md` "Lane M2".

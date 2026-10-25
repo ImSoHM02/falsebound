@@ -395,3 +395,10 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
   and its IV start a `mr` copy; `int` here, `s32` (long) does not do it (`fx_fnfl_init`, lane L4).
 - **Layout first pays only for `no register words` rows** (lane L4: 19 functions in 8 modules exact by `.rodata` alone, every one a
   `no register words` row of the batch index; the modules then still needed their real body puzzles solved to link).
+
+- **A parameter copied into a typed local can outrank `ot`** (lane M2, `fx_disc_draw_r1`): when the dump wants a pointer
+  parameter coloured before a local that is numbered above it, pass it as `void*` and copy it into a typed local declared first
+  (`T* s = sv;`): the copy is the highest-numbered local.
+- **Colour bytes as early temps** (lane M2, `fx_mb_draw`): a `GXColor c` (or `u8 c[3]`) whose fields are read from the work area
+  puts the three bytes above the CSE address temps in the volatile order (promoted fields are numbered like early temps, as G2's
+  `Vec d`); `u8` locals are numbered below every temp.
