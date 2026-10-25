@@ -1,0 +1,702 @@
+[
+ {
+  "commit": "7f6a8425^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800B8B0C",
+  "kind": [
+   "frame/",
+   "displacement/stack",
+   "scheduling/"
+  ],
+  "lever": "named `f32` first",
+  "note": "lane D1: the scaled random term in a named f32 before the int conversion"
+ },
+ {
+  "commit": "5468823f^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800B2CEC",
+  "kind": [
+   "arithmetic/operand-order"
+  ],
+  "lever": "frontend weight rule",
+  "note": "lane G10: walking pointer in the last menu loop (or operand order)"
+ },
+ {
+  "commit": "5468823f^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800B5EF8",
+  "kind": [
+   "arithmetic/operand-order",
+   "arithmetic/reassoc"
+  ],
+  "lever": "frontend weight rule",
+  "note": "lane G10: random part in the reused power (add operand order)"
+ },
+ {
+  "commit": "b7d0aa21^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800BB934",
+  "kind": [
+   "memory/reread"
+  ],
+  "lever": "read back",
+  "note": "lane G9: latch mask reads the stored unk3D8 back"
+ },
+ {
+  "commit": "dc4018b9^",
+  "unit": "main/game/unit_800CFFBC",
+  "file": "src/game/unit_800CFFBC.c",
+  "old_file": null,
+  "function": "fn_800D215C",
+  "kind": [
+   "scheduling/",
+   "memory/order"
+  ],
+  "lever": "narrowing",
+  "note": "lane G5: flags as a ternary argument, volume narrowed in the call"
+ },
+ {
+  "commit": "7efe5005^",
+  "unit": "main/game/unit_800CFFBC",
+  "file": "src/game/unit_800CFFBC.c",
+  "old_file": null,
+  "function": "fn_800D0F5C",
+  "kind": [
+   "control/branchfree",
+   "control/"
+  ],
+  "lever": "ternary",
+  "note": "lane G5: face height as a ternary assignment, icon id in one expression",
+  "kind_alt": [
+   "memory/order"
+  ],
+  "lever_alt": [
+   "one expression"
+  ],
+  "why_alt": "the remaining difference before the commit was register words plus one load order word; the commit's second lever (icon id in one expression) fixed that word"
+ },
+ {
+  "commit": "50a9a6dc^",
+  "unit": "main/sound/unit_800DDB3C",
+  "file": "src/sound/unit_800DDB3C.cpp",
+  "old_file": null,
+  "function": "fn_800DE6C8",
+  "kind": [
+   "constants/placement",
+   "scheduling/across"
+  ],
+  "lever": "block local inside the loop body",
+  "note": "lane G6: c = cmd & 0xF000 as a block local after the fade pointer",
+  "kind_alt": [
+   "scheduling/constants"
+  ],
+  "lever_alt": null,
+  "why_alt": "the mask is a loop invariant created at another point: reported as constant order"
+ },
+ {
+  "commit": "823eb270^",
+  "unit": "main/sound/unit_800DDB3C",
+  "file": "src/sound/unit_800DDB3C.cpp",
+  "old_file": null,
+  "function": "fn_800DFD28",
+  "kind": [
+   "arithmetic/reassoc",
+   "memory/indexed",
+   "memory/"
+  ],
+  "lever": "tested first",
+  "note": "lane G4: flags tested through g_sd->...[i] before the pointers are taken"
+ },
+ {
+  "commit": "2ef4e7c1^",
+  "unit": "main/sound/unit_800DAF34",
+  "file": "src/sound/unit_800DAF34.cpp",
+  "old_file": null,
+  "function": "fn_800DC5FC",
+  "kind": [
+   "arithmetic/reassoc",
+   "memory/indexed",
+   "memory/"
+  ],
+  "lever": "tested first",
+  "note": "lane G4: flags tested through g_sd->voice[i], then the voice pointer: the (g_sd + i * 64) + 0x30000 base"
+ },
+ {
+  "commit": "6cd4e59e^",
+  "unit": "main/sound/unit_800DDB3C",
+  "file": "src/sound/unit_800DDB3C.cpp",
+  "old_file": null,
+  "function": "fn_800DDEF0",
+  "kind": [
+   "inlining/",
+   "loops/",
+   "copies/"
+  ],
+  "lever": "helper",
+  "note": "lane G4: one restart helper sharing the stream pointer between its two loops"
+ },
+ {
+  "commit": "e9bb7d3a^",
+  "unit": "main/game/unit_800CFFBC",
+  "file": "src/game/unit_800CFFBC.c",
+  "old_file": null,
+  "function": "fn_800D22DC",
+  "kind": [
+   "arithmetic/extension",
+   "copies/"
+  ],
+  "lever": "u8",
+  "note": "lane G3: byte fields read through the int macro into u8 locals",
+  "kind_alt": [
+   "frame/saved"
+  ],
+  "lever_alt": [
+   "backend temp"
+  ],
+  "why_alt": "ours keeps one more value callee-saved; the u8 locals become backend temps"
+ },
+ {
+  "commit": "32d1a004^",
+  "unit": "z030/effect/z030",
+  "file": "src/effect/lib/z30/fx_band3_draw.inc",
+  "old_file": null,
+  "function": "fx_band3_draw",
+  "kind": [
+   "loops/iv",
+   "loops/"
+  ],
+  "lever": "Two pointers walking one table",
+  "note": "lane G2: second counter k for the outer rows"
+ },
+ {
+  "commit": "c89f09fd^",
+  "unit": "b069/effect/b069",
+  "file": "src/effect/lib/ring/fx_tubes_step.inc",
+  "old_file": null,
+  "function": "fx_tubes_step",
+  "kind": [
+   "memory/order",
+   "control/branchfree",
+   "loops/"
+  ],
+  "lever": "tag",
+  "note": "lane G1: n clamped as a ternary, bound n * 4 + 1 without n4, tag before count_m1",
+  "kind_alt": [
+   "scheduling/constants"
+  ],
+  "lever_alt": null,
+  "why_alt": "tag before count_m1 shows as the order of the li constants"
+ },
+ {
+  "commit": "83f1aabb^",
+  "unit": "z030/effect/z030",
+  "file": "src/effect/lib/z30/fx_rings3_place.inc",
+  "old_file": null,
+  "function": "fx_rings3_place",
+  "kind": [
+   "loops/iv",
+   "loops/",
+   "memory/order"
+  ],
+  "lever": "induction",
+  "note": "lane E14: j counted in the for header, products ph * K in the target's statement order"
+ },
+ {
+  "commit": "0038ee06^",
+  "unit": "z030/effect/z030",
+  "file": "src/effect/lib/z30/fx_rings3_draw.inc",
+  "old_file": null,
+  "function": "fx_rings3_draw",
+  "kind": [
+   "memory/reread",
+   "loops/iv"
+  ],
+  "lever": "again",
+  "note": "lane E14: angle base j * 0x9580; the third ring reads its alpha again in the divisions"
+ },
+ {
+  "commit": "78af6f62^",
+  "unit": "z064/effect/z064",
+  "file": "src/effect/lib/ring/fx_lattice5_place.inc",
+  "old_file": null,
+  "function": "fx_lattice5_place",
+  "kind": [
+   "control/branchfree",
+   "control/"
+  ],
+  "lever": "ternary",
+  "note": "lane E14: offset by if/else, k declared first"
+ },
+ {
+  "commit": "31d0f239^",
+  "unit": "b074/effect/b074",
+  "file": "src/effect/lib/tail/fx_tailgen_step.inc",
+  "old_file": null,
+  "function": "fx_tailgen_step",
+  "kind": [
+   "inlining/",
+   "memory/indexed",
+   "loops/iv"
+  ],
+  "lever": "Index the array",
+  "note": "lane E13: indexed free-tail search helper, tail pointer t, declaration order"
+ },
+ {
+  "commit": "a26acb50^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "old_file": null,
+  "function": "fn_80010B28",
+  "kind": [
+   "loops/iv",
+   "loops/"
+  ],
+  "lever": "induction variable",
+  "note": "lane CU9: row offsets as i * 0x1C, no k/j counters",
+  "kind_alt": [
+   "copies/missing-ours"
+  ],
+  "lever_alt": null,
+  "why_alt": "the induction variable shows as the target's zero copy (li rA,0; mr rB,rA)"
+ },
+ {
+  "commit": "93664e39^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800C068C",
+  "kind": [
+   "arithmetic/extension"
+  ],
+  "lever": "lo = v & 0xFF",
+  "note": "lane CU7: lo = v & 0xFF instead of (u8) v"
+ },
+ {
+  "commit": "8167228e^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "old_file": null,
+  "function": "fn_800C13C4",
+  "kind": [
+   "control/branchfree",
+   "control/"
+  ],
+  "lever": "cond ? &x : 0",
+  "note": "lane CU7: per-iteration side pointer, ternary with int 0"
+ },
+ {
+  "commit": "e096f589^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "old_file": null,
+  "function": "fn_8000F808",
+  "kind": [
+   "arithmetic/reassoc",
+   "arithmetic/operand-order"
+  ],
+  "lever": "chain",
+  "note": "lane CU6: offsets added as -164 + x/10.7, y offset at the chained store"
+ },
+ {
+  "commit": "3e83a908^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "old_file": null,
+  "function": "fn_80019638",
+  "kind": [
+   "arithmetic/compare-order"
+  ],
+  "lever": "u8",
+  "note": "lane CU9: garrison byte read into a u8 local before the compare"
+ },
+ {
+  "commit": "8d65e78c^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "old_file": null,
+  "function": "fn_8000EEA4",
+  "kind": [
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "order of the stores",
+  "note": "lane CU9: info cursor stores in jx, jy, jw, jh order"
+ },
+ {
+  "commit": "454a382c^",
+  "unit": "main/sound/unit_800DDB3C",
+  "file": "src/sound/unit_800DDB3C.cpp",
+  "old_file": null,
+  "function": "fn_800DF6F8",
+  "kind": [
+   "scheduling/",
+   "memory/order"
+  ],
+  "lever": "type",
+  "note": "lane CU4: loop flag ternary typed u16"
+ },
+ {
+  "commit": "871b82ae^",
+  "unit": "z171/effect/z171",
+  "file": "src/effect/z171.c",
+  "old_file": null,
+  "function": "fn_37_1DD8",
+  "kind": [
+   "displacement/stack",
+   "frame/"
+  ],
+  "lever": "declared in the other order",
+  "note": "lane B2: interest declared before eye (stack order of two camera vectors)"
+ },
+ {
+  "commit": "0fbc7723^",
+  "unit": "b069/effect/b069",
+  "file": "src/effect/lib/ring/fx_tubes_step.inc",
+  "old_file": null,
+  "function": "fx_tubes_step",
+  "kind": [
+   "frame/object",
+   "frame/size",
+   "frame/"
+  ],
+  "lever": "Stack slot order",
+  "note": "lane 8: previous/first corner copies are Vec[8] arrays, depth[4] (frame now exact)"
+ },
+ {
+  "commit": "9c73d5a0^",
+  "unit": "b073/effect/b073",
+  "file": "src/effect/lib/rib/fx_rib_step.inc",
+  "old_file": null,
+  "function": "fx_rib_step",
+  "kind": [
+   "frame/size",
+   "frame/"
+  ],
+  "lever": "Scratch struct size",
+  "note": "lane E11: scratch sized like the original frame, one 32-ring loop, constant-first tests",
+  "kind_alt": [
+   "arithmetic/compare-order",
+   "control/condition"
+  ],
+  "lever_alt": [
+   "Compare against a constant"
+  ],
+  "why_alt": "the commit's other lever (constant-first tests); the scratch type is in a header, so a body swap keeps today's frame"
+ },
+ {
+  "commit": "1da0cebb^",
+  "unit": "b179/effect/b179",
+  "file": "src/effect/b179.c",
+  "old_file": null,
+  "function": "fn_162_1774",
+  "kind": [
+   "memory/order"
+  ],
+  "lever": "tag",
+  "note": "lane D2: tag before count_m1"
+ },
+ {
+  "commit": "411b7e5e^",
+  "unit": "b023/effect/b023",
+  "file": "src/effect/lib/scr23/fx_scr23_sparks_draw.inc",
+  "old_file": null,
+  "function": "fx_scr23_sparks_draw",
+  "kind": [
+   "memory/order"
+  ],
+  "lever": "tag",
+  "note": "lane D2: dead prim tag before count_m1",
+  "kind_alt": [
+   "scheduling/constants"
+  ],
+  "lever_alt": null,
+  "why_alt": "tag before count_m1 shows as the order of the li constants"
+ },
+ {
+  "commit": "85290f3d^",
+  "unit": "b015/effect/b015",
+  "file": "src/effect/lib/gi24/fx_gi24_init.inc",
+  "function": "fx_gi24_init",
+  "kind": [
+   "loops/guard",
+   "loops/"
+  ],
+  "lever": "u32",
+  "note": "b015: u32 counters for the spark loop and the grid point loop",
+  "old_file": null
+ },
+ {
+  "commit": "bc0fe337^",
+  "unit": "b045/effect/b045",
+  "file": "src/effect/lib/gr45/fx_gr45_init.inc",
+  "function": "fx_gr45_init",
+  "kind": [
+   "loops/guard",
+   "loops/"
+  ],
+  "lever": "u32",
+  "note": "b045: u32 counters for the spark loop and the grid point loop",
+  "old_file": null
+ },
+ {
+  "commit": "47c810e2^",
+  "unit": "main/game/unit_800A9AB8",
+  "file": "src/game/unit_800A9AB8.c",
+  "function": "fn_800AA4FC",
+  "kind": [
+   "calls/args",
+   "calls/"
+  ],
+  "lever": "float",
+  "note": "lane G1: console-only colour-last view FRAME_BOX of fn_800ACAE4, big as a ternary, indent[k], block counter",
+  "old_file": null
+ },
+ {
+  "commit": "f3b2d98c^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "function": "fn_800B2520",
+  "kind": [
+   "memory/reread",
+   "memory/"
+  ],
+  "lever": "read it again",
+  "note": "lane G10: slot tested in place and read again later; initialisers in creation order",
+  "old_file": null
+ },
+ {
+  "commit": "749c1e56^",
+  "unit": "main/sound/unit_800E2CC0",
+  "file": "src/sound/unit_800E2CC0.cpp",
+  "function": "fn_800E2F58",
+  "kind": [
+   "inlining/",
+   "loops/"
+  ],
+  "lever": "helper",
+  "note": "lane G4: kill loop inline sharing i with the fade loop, volume as one expression",
+  "old_file": null
+ },
+ {
+  "commit": "642f03fe^",
+  "unit": "main/sound/unit_800DAF34",
+  "file": "src/sound/unit_800DAF34.cpp",
+  "function": "fn_800DB8A0",
+  "kind": [
+   "memory/oneload",
+   "memory/"
+  ],
+  "lever": "named",
+  "note": "lane G4: first fade level loaded into a named v",
+  "old_file": null
+ },
+ {
+  "commit": "46f7b20e^",
+  "unit": "main/game/effect",
+  "file": "src/game/effect.c",
+  "function": "fn_800B4A40",
+  "kind": [
+   "arithmetic/extension"
+  ],
+  "lever": "lo = v & 0xFF",
+  "note": "lane CU7: MonsterStats* ts local, lo = v & 0xFF, declaration order",
+  "old_file": null
+ },
+ {
+  "commit": "7cfc0087^",
+  "unit": "main/game/unit_800CFFBC",
+  "file": "src/game/unit_800CFFBC.c",
+  "function": "fn_800D2FA0",
+  "kind": [
+   "constants/remat",
+   "copies/",
+   "arithmetic/"
+  ],
+  "lever": "reassigned parameter",
+  "note": "lane CU3: kind -= 7, n at function scope, size before start",
+  "old_file": null
+ },
+ {
+  "commit": "01aa5a36^",
+  "unit": "b073/effect/b073",
+  "file": "src/effect/lib/rib/fx_rib_draw.inc",
+  "function": "fx_rib_draw",
+  "kind": [
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "tag",
+  "note": "b073/b146: declaration order, q2 header order",
+  "old_file": null
+ },
+ {
+  "commit": "9ba52f2c^",
+  "unit": "main/game/unit_800CFFBC",
+  "file": "src/game/unit_800CFFBC.c",
+  "function": "fn_800D2044",
+  "kind": [
+   "control/branchfree",
+   "control/"
+  ],
+  "lever": "ternary",
+  "note": "lane CU3: g pointer, next local, pc[0] ? 1 : 0",
+  "old_file": null
+ },
+ {
+  "commit": "e07a339a^",
+  "unit": "b073/effect/b073",
+  "file": "src/effect/lib/rib/fx_rib_place.inc",
+  "function": "fx_rib_place",
+  "kind": [
+   "loops/iv",
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "`for` header",
+  "note": "b073/b146: p26 stepped in the for header, statement order of the other steps",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "51bd0a43^",
+  "unit": "z097/effect/z097",
+  "file": "src/effect/lib/path/fx_path_init.inc",
+  "function": "fx_path_init",
+  "kind": [
+   "loops/guard",
+   "arithmetic/compare-sign",
+   "arithmetic/sign"
+  ],
+  "lever": "u32",
+  "note": "link lane 10: signed column/row counters, k declared first",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "6c8639cc^",
+  "unit": "b108/effect/b108",
+  "file": "src/effect/b108.c",
+  "function": "_unresolved",
+  "kind": [
+   "loops/iv",
+   "frame/",
+   "arithmetic/extension",
+   "copies/"
+  ],
+  "lever": "k * 2",
+  "note": "b108 linked: pt[2], k * 2 delays, u8 debris delay, declaration order",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "f1e78dd4^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_8001CFEC",
+  "kind": [
+   "memory/order",
+   "scheduling/"
+  ],
+  "lever": "order",
+  "note": "lane CU11: statement orders of the info/stat flag runs, compound -= and += forms, pad clear before the phase store",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "7f524a62^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_800170C0",
+  "kind": [
+   "arithmetic/reassoc",
+   "displacement/rebased"
+  ],
+  "lever": "struct copy",
+  "note": "lane CU11: .pos struct copy, ang before i",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "368384c7^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80016B04",
+  "kind": [
+   "constants/remat",
+   "memory/",
+   "arithmetic/reassoc"
+  ],
+  "lever": "at each use",
+  "note": "lane CU6: base node read into nn, 1 - owner at each use, indexed unit pointer, flags cleared before the state step",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "8007b4ae^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80018318",
+  "kind": [
+   "control/",
+   "inlining/",
+   "calls/"
+  ],
+  "lever": "break",
+  "note": "lane CU8: break out of the unit loop after a success (behaviour fix), inlined helpers",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "6a131923^",
+  "unit": "main/game/unit_800060C8",
+  "file": "src/game/unit_800060C8.c",
+  "function": "fn_80015E98",
+  "kind": [
+   "scheduling/across",
+   "constants/placement",
+   "displacement/"
+  ],
+  "lever": "before the template",
+  "note": "lane CU6: MapCursor pointer before the template",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "99d4911c^",
+  "unit": "b120/effect/b120",
+  "file": "src/effect/lib/rkt/fx_rkt_tubes_step.inc",
+  "function": "fx_rkt_tubes_step",
+  "kind": [
+   "control/",
+   "constants/remat",
+   "scheduling/",
+   "memory/order"
+  ],
+  "lever": "ternary",
+  "note": "lane E16: clamp as ternary, bound written n * 4 + 1, angle after the copies, vt for 1 + vs, rx before rz",
+  "old_file": null,
+  "holdout": true
+ },
+ {
+  "commit": "c6ebbfce^",
+  "unit": "b015/effect/b015",
+  "file": "src/effect/lib/gi24/fx_gi24_place.inc",
+  "function": "fx_gi24_place",
+  "kind": [
+   "displacement/stack",
+   "frame/"
+  ],
+  "lever": "Stack",
+  "note": "b015: stack order of the Vec locals; end.y = e.y behaviour fix",
+  "old_file": null,
+  "holdout": true
+ }
+]
