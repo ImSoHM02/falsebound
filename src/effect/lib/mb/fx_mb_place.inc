@@ -10,9 +10,8 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
     f32 r1;
     f32 ra;
     f32 rb;
-    f32 wob;
     s32 k;
-    s32 ph;
+    u32 ph;
     s32 ang;
     s32 j;
     s32 i;
@@ -35,8 +34,7 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
         rb = r1 * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
-            wob = (f32)w->s21d0 * fn_800A99F4(ph);
-            ang2 = (s32)((f32)ang + wob);
+            ang2 = (s32)((f32)ang + (f32)w->s21d0 * fn_800A99F4(ph));
             w->ta[j][i] = ra * fn_800A99F4(ang + 0x4000);
             w->tb[j][i] = ra * fn_800A99F4(ang);
             w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
