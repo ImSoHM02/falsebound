@@ -11,12 +11,11 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
     f32 ra;
     f32 rb;
     f32 wob;
-    f32 sc;
-    s32 i;
-    s32 j;
     s32 k;
     s32 ph;
     s32 ang;
+    s32 j;
+    s32 i;
     s32 ang2;
     u8 c;
 
@@ -30,11 +29,10 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
             w->ramp[k] = (w->tc8 * (c - (c * (k - 8)) / 8)) / 16384;
         }
     }
-    sc = 0.0625f;
     ph = 0;
     for (j = 0; j < 16; j++) {
-        ra = r0 * (f32)(j + 1) * sc;
-        rb = r1 * (f32)(j + 1) * sc;
+        ra = r0 * (f32)(j + 1) / 16.0f;
+        rb = r1 * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             wob = (f32)w->s21d0 * fn_800A99F4(ph);

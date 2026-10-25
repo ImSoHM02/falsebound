@@ -6,6 +6,7 @@
 static s32 fx_vortex_init_p1(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
 {
     int i;
+    int j;
     s32 ret;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2A);
@@ -99,8 +100,8 @@ static s32 fx_vortex_init_p1(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
     w->col10[1] = 0x80;
     w->col10[2] = 0x60;
     w->col10[3] = 0x18;
-    for (i = 0; i < 16; i++) {
-        w->cyls[i] = (i * -0x4000) / 16;
+    for (j = 0; j < 16; j++) {
+        w->cyls[j] = (j * -0x4000) / 16;
     }
     w->cyls_rate = 0x300;
     w->cyl_spin = 0x600;
