@@ -47,12 +47,12 @@ s32 _unresolved(B107Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
-    Vec ja;
-    Vec jb;
+    Vec j[3]; /* j[2] unused: the retail frame has the third element (conversion slots from 0x38) */
     FxVgWork107* v = &w->v;
     s32 t0;
     s32 t1;
-    s32 i;
+    u32 u;
+    u32 i;
     s32 ret;
 
     if (cmd >= 0) {
@@ -87,18 +87,18 @@ s32 _unresolved(B107Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 0, &ja);
-    fn_800ACE40(t0, 1, &jb);
-    PSVECAdd(&ja, &jb, &w->ctl.src);
-    w->ctl.src.x = w->ctl.src.x * 0.5f;
-    w->ctl.src.y = w->ctl.src.y * 0.5f;
-    w->ctl.src.z = w->ctl.src.z * 0.5f;
+    fn_800ACE40(t0, 0, &j[0]);
+    fn_800ACE40(t0, 1, &j[1]);
+    PSVECAdd(&j[0], &j[1], &w->ctl.src);
+    w->ctl.src.x = w->ctl.src.x / 2.0f;
+    w->ctl.src.y = w->ctl.src.y / 2.0f;
+    w->ctl.src.z = w->ctl.src.z / 2.0f;
     if (w->ctl.frame == 0 && v->sp_mode == 0) {
         v->sp_mode = 1;
         v->sp_frame = 0;
-        for (i = 0; i < 128; i++) {
-            v->sp_prog[i] = (i * -0x4000) / 128;
-            v->sp_lap[i] = 0;
+        for (u = 0; u < 128; u++) {
+            v->sp_prog[u] = ((s32)(u * -0x4000)) / 128;
+            v->sp_lap[u] = 0;
         }
     }
     if (w->ctl.frame == 0xF && v->sp_mode == 1) {
@@ -108,7 +108,7 @@ s32 _unresolved(B107Work* w, s32 cmd)
         v->sp_mode = 1;
         v->sp_frame = 0;
         for (i = 0; i < 128; i++) {
-            v->sp_prog[i] = (i * -0x4000) / 128;
+            v->sp_prog[i] = ((s32)(i * -0x4000)) / 128;
             v->sp_lap[i] = 0;
         }
     }
