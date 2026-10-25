@@ -4645,3 +4645,36 @@ C shape that realised it (all checked with `link_16/v.py` and the gates):
   `link_6/dep_r` (`build/r`), `link_7`, `near_links` (`build/nl`), `lane_a1`): `sm.py MOD FN` (short summary of a
   diagnosis), `dperm.py MODS FN SRC "FIRSTDECL"` (declaration permutations per register class), `sweep_tag.py
   [--apply]`, `modcmp.py MOD [SRC]` (every function of a module against the original), the variant files `v*.py`.
+
+## Link lane L1 (2026-10-25): b054 linked; b049 one body away; sparks and z180 streaks close
+
+Effect modules linked +1 (**b054**, writable-colour form). Exact: b054 `_unresolved`, `fx_streaks_step`; b049 `_unresolved`
+(writable form, committed const; `build/cw/worker_tools/link_l1/b049_w2.c`), b049 `fx_spinquads_step`/`fx_halos_step` (were
+pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%, z180 `fx_streaks_step_n1` 32.9 -> 99.87%. Rows in
+`docs/hard-functions.md`.
+
+* **A depth "scalar" can be an array.** `fx_streaks_step` passed `&depth2` to `math_prim_to_view` (one float written); the
+  original's object is `f32 depth2[4]` (only `[0]` used, as `f32 depth[4]` in the draws), which explained the frame (0x250
+  against 0x260, a 12-byte hole before `Vec c[4]`). Same in z180's `fx_streaks_step_n1`.
+* **Bytes read as `table[idx]`, not through a pointer.** An `lbzx` for the first byte next to `add rE, table, idx` for the
+  others is `st->table[idx]`, `st->table[idx + 1]`, ... with `idx += 6` after the reads (no `u8* e = table + idx`).
+* **Array element stores survive, plain struct copies do not.** `fx_rkt_sparks_step`'s three never-read stack copies (head,
+  tail, tail at sp+8..16) are a `GXColor c[3]` filled and read only through `c[0]`/`c[2]`; `GXColor t = c_tail;` copies vanish
+  entirely (no slot, no store) in every form tried.
+* **Uncalled bodies place both literals and statics.** b049's three ORIG-ONLY `.rodata` blocks were an uncalled
+  `fx_debris_step` (0.7 and its block-scope uv statics) before the spin quads and an uncalled `fx_motes_step` after them; `.rodata`
+  and the spin quads' pool offsets then come out exact. `data_check.py` pairs equal bytes by content, so check the per-function
+  pool offsets (`link_l1/prefs.py OBJ lo hi`) as well.
+* **Index forms with a reused counter.** b049's spin quads are `w->quads[k].x` with `k = slot + g * 8;` (the slot stays the finder's
+  temp, the sum gets the named counter), b054's loops and motes `w->loops[slot].x`; the rand() delay is drawn into a block-scope
+  temp before chained lives in both (`life = life_max = K`).
+* **Uv templates after `prim_set_tex`.** z180's two per-frame uv templates are block locals of a block that starts after the
+  `prim_set_tex` call (the target loads their pool words there, not at the loop top), with `Mtx rm` declared after `Vec c[4]`.
+* `fx_bolts_step` (blocks b049 and b155): no natural form found for `k`'s creation inside the inner loop's optimisation
+  (row in `hard-functions.md`).
+* Tools (`build/cw/worker_tools/link_l1/`, run from the repo root next to copies of `link_16` (as `build/e16`), `link_6/dep_r`
+  (`build/r`), `link_7`, `near_links` (`build/nl`), `link_6` (`build/link6`), `lane_d2` (`build/d2`)): `v.py` (the link_16 variant
+  runner with `--modsrc` used as the base for a whole-module variant), `prefs.py` (pool offsets per function), `tmpsrc.py`
+  (source line of each frontend temp in a dump), `t4one.sh` (the T4 batch for one function of this worktree, ports 9171+),
+  variant files `vst*.py` (streaks), `vu54*.py` (b054), `vu49a.py` (b049), `vz*.py` (z180 streaks), `vs*.py` (sparks),
+  `vb*.py` (bolts).

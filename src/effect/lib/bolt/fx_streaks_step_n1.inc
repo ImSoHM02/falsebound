@@ -79,13 +79,16 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         qa.q.v[1].uv = uv1;
         {
             GfxUV t2 = { 1.0f, 0.0f };
-            GfxUV t3 = { 0.0f, 0.0f };
 
             vm = st->vmax;
             t2.v = vm;
-            t3.v = vm;
             qa.q.v[2].uv = t2;
-            qa.q.v[3].uv = t3;
+            {
+                GfxUV t3 = { 0.0f, 0.0f };
+
+                t3.v = vm;
+                qa.q.v[3].uv = t3;
+            }
         }
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &st->pos);
