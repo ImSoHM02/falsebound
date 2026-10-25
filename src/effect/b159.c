@@ -141,24 +141,24 @@ s32 _unresolved(void* arg, s32 cmd)
         w->rb[0].width = 1.0f;
         w->rb[0].color_a = c_rb_a;
         w->rb[0].color_b = c_rb_b;
-        for (i = 0; i < w->rb[0].n + 1; i++) {
-            w->rb[0].ring[1][i] = -1;
-            w->rb[0].ring[0][i] = -1;
+        for (t = 0; t < w->rb[0].n + 1; t++) {
+            w->rb[0].ring[1][t] = -1;
+            w->rb[0].ring[0][t] = -1;
         }
         break;
     case 0x26:
         fn_800AD180(w->source, &a);
         fn_800AD120(w->source, &b);
         dx = b.x - a.x;
-        dz = b.z - a.z;
         a.y = 0.1f;
-        rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
+        dz = b.z - a.z;
+        d = dx * dx + dz * dz;
+        rv.x = fx_atan2(fx_sqrtf(d), 0.0f);
         rv.y = fx_atan2(dx, dz);
         rv.z = 0.0f;
         math_mtx_euler(m, &rv);
-        v.z = 0.0f;
         v.y = 7.0f;
-        v.x = 0.0f;
+        v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
         for (i = 0; i < 20; i++) {
             w->pts[i] = a;
@@ -184,8 +184,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             slot = fx_find_free_ring(w->rings, 4);
             if (slot >= 0) {
-                w->rings[slot].pad2 = 0x18;
-                w->rings[slot].life = 0x18;
+                w->rings[slot].life = w->rings[slot].pad2 = 0x18;
                 w->rings[slot].delay = i * 3;
                 w->rings[slot].flags = 0;
                 if (w->burst.mode == 2) {
@@ -219,8 +218,7 @@ s32 _unresolved(void* arg, s32 cmd)
             if (slot >= 0) {
                 t = i >> 1;
                 k = i + 0x20 - t;
-                w->bridges[slot].life_max = k;
-                w->bridges[slot].life = k;
+                w->bridges[slot].life = w->bridges[slot].life_max = k;
                 w->bridges[slot].delay = t;
                 w->bridges[slot].k4 = 1.0f;
                 w->bridges[slot].flags = 1;
@@ -233,8 +231,7 @@ s32 _unresolved(void* arg, s32 cmd)
             slot = fx_find_free_loop(w->loops, 23);
             if (slot >= 0) {
                 k = i + 0x20;
-                w->loops[slot].life_max = k;
-                w->loops[slot].life = k;
+                w->loops[slot].life = w->loops[slot].life_max = k;
                 w->loops[slot].delay = 0;
                 w->loops[slot].flags = 0;
                 w->loops[slot].nseg = 4;
@@ -254,7 +251,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].flags = 0;
                 w->strips[slot].variant = 0xA;
                 w->strips[slot].nseg = 0x19;
-                w->strips[slot].seed = rand() >> 4;
+                w->strips[slot].seed = (rand() >> 4) & 0xFF;
                 w->strips[slot].table = w->noise;
                 w->strips[slot].color = c_st;
                 w->strips[slot].scale_b = 4.5f;
@@ -262,7 +259,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].scale_a = 12.0f;
                 w->strips[slot].pos = w->pts[i];
                 w->strips[slot].rot.x = 0.575958669f;
-                v.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
+                v.x = fx_atan2(fx_sqrtf(d), 0.0f);
                 v.y = fx_atan2(dx, dz);
                 v.z = 0.0f;
                 w->strips[slot].rot.y = v.y;
@@ -271,14 +268,13 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 6; i++) {
             slot = fx_find_free_beam(w->beams, 8);
             if (slot >= 0) {
-                w->beams[slot].life_max = 0x13;
-                w->beams[slot].life = 0x13;
+                w->beams[slot].life = w->beams[slot].life_max = 0x13;
                 w->beams[slot].delay = i * 2;
                 w->beams[slot].flags = 1;
                 w->beams[slot].c0 = c_bm_0;
                 w->beams[slot].c1 = c_bm_1;
                 w->beams[slot].nseg = 0x23;
-                w->beams[slot].seed = rand() >> 4;
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 6.0f;
                 w->beams[slot].half = 1.5f;
@@ -340,9 +336,8 @@ s32 _unresolved(void* arg, s32 cmd)
         rot.y = fx_atan2(dx, dz);
         rot.z = 0.0f;
         math_mtx_euler(m, &rot);
-        v.z = 0.0f;
         v.y = 1.0f;
-        v.x = 0.0f;
+        v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);
         for (i = 0; i < 20; i += 2) {
             slot = fx_find_free_debris(w->debris, 100);
