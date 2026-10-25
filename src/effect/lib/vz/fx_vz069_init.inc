@@ -6,6 +6,7 @@
 static s32 fx_vz069_init(FxWaveCtl* ctl, s32 unused, FxVz069Work* w)
 {
     int i;
+    int j;
     s32 ret;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x15);
@@ -121,8 +122,8 @@ static s32 fx_vz069_init(FxWaveCtl* ctl, s32 unused, FxVz069Work* w)
     w->col8[1] = 0x70;
     w->col8[2] = 0x80;
     w->col8[3] = 0x20;
-    for (i = 0; i < 16; i++) {
-        w->cyls[i] = (i * -0x4000) / 16;
+    for (j = 0; j < 16; j++) {
+        w->cyls[j] = (j * -0x4000) / 16;
     }
     w->cyls_rate = 0x300;
     w->cyl_spin = 0x600;

@@ -227,6 +227,8 @@ static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     s32 ret;
     int i;
     int j;
+    int m;
+    int k;
     f32 r;
     s32 a;
 
@@ -271,9 +273,9 @@ static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     w->gcol[2] = 0x60;
     w->gamax = 0x18;
     w->gcol[3] = 0;
-    for (i = 0; i < 192; i++) {
-        w->sprog[i] = (i * -0x4000) / 192;
-        w->sflag[i] = 0;
+    for (k = 0; k < 192; k++) {
+        w->sprog[k] = (k * -0x4000) / 192;
+        w->sflag[k] = 0;
     }
     w->k3230 = 1.0f;
     w->k3234 = 0;
@@ -399,9 +401,9 @@ static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     w->k3c7c = 0x800;
     w->k3c80 = 1.05f;
     w->olag = 0x300;
-    for (i = 0; i < 64; i++) {
-        w->oprog[i] = (i * -0x4000) / 64;
-        w->olaps[i] = 0;
+    for (m = 0; m < 64; m++) {
+        w->oprog[m] = (m * -0x4000) / 64;
+        w->olaps[m] = 0;
     }
     w->orate = 0x480;
     w->orad = 60.0f;
