@@ -40,8 +40,8 @@ static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
         } else {
             s->org_w[i] = s->dst;
         }
-        f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 64; k++) {
+            f = (rr * (f32)p) / 16384.0f;
             y = f * fn_800A99F4(a1 + n * 0x6385);
             x = f * fn_800A99F4(a1 + n * 0x6385 + 0x4000);
             s->helix_w[i][k].x = x * fn_800A99F4(a2 + n * 0x9364);

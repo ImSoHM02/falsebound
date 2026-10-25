@@ -41,7 +41,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     }
     PSVECSubtract(&ctl->dst, &ctl->pos, &sc.dir);
     w->center = ctl->pos;
-    sc.k24 = PSVECMag(&sc.dir);
+    sc.k24 = PSVECMag(&sc.src + 2);
     a = sc.src;
     b = sc.dst;
     PSVECSubtract(&b, &a, &d);
