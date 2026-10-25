@@ -1338,8 +1338,8 @@ s32 _unresolved(void* arg, s32 cmd)
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxZ042Work* w = (FxZ042Work*)(ctl + 1);
     Vec dir;
-    s32 i;
     s32 ret;
+    s32 i;
 
     if (cmd >= 0) {
         ret = fx_collect_targets(ctl);
