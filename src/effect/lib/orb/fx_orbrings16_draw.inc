@@ -34,8 +34,6 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec vp2;
     f32 depth;
-    s32 idx;
-    s32 row;
     GfxOT* ot;
     s32 i;
     s32 j;
@@ -83,10 +81,8 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
         prim_set_blend_mode(&q.hdr, 1);
     }
     prim_set_flag_bits(&q.hdr, 0x40000);
-    row = 0;
     for (i = 0; i < 16; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            idx = row;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -100,8 +96,7 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
 #ifdef TARGET_PC
                 base = 0;
 #endif
-                a = idx++ * 0x1850 + base;
-                a = (j % 3) * 0x850 + a;
+                a = (j % 3) * 0x850 + (i * 3 + j) * 0x1850 + base;
                 math_world_to_view(&s->pos[i][j], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = s->size[i][j];
@@ -122,6 +117,5 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        row += 3;
     }
 }
