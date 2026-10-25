@@ -12,43 +12,21 @@
 #include "effect/lib/wave/fx_wave_init.inc" /* @text 0x458 */
 /* @text 0xBD4 fn_68_BD4 (size 0x1F8) */
 
-/* Start state of the trail work area of effect b018: 128 trails spread round the ring, with the ring constants. */
-static s32 fn_68_BD4(void* unused0, s32 unused1, FxTrailWork* w)
-{
-    s32 i;
-
-    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x26);
-    w->tick = 0;
-    w->flag18 = 1;
-    w->mode = 0;
-    for (i = 0; i < 128; i++) {
-        w->prog[i] = (i * -0x5800) / 128;
-        w->laps[i] = 0;
-    }
-    w->base = 0x300;
-    w->speed = 0x3C;
-    w->radius = 24.0f;
-    w->width = 0.4f;
-    w->k32c = 0.1f;
-    w->step = 0x600;
-    w->height = 0.0f;
-    w->height = 0.0f;
-    w->h338[0] = 0x20;
-    w->h338[1] = 0x20;
-    w->h338[2] = 0;
-    w->h338[3] = 0;
-    w->h338[4] = 0x20;
-    w->h338[5] = 0x20;
-    w->col_a[0] = 0x40;
-    w->col_a[1] = 0x40;
-    w->col_a[2] = 0x80;
-    w->alpha = 0xFF;
-    w->col_b[0] = 0x40;
-    w->col_b[1] = 0x40;
-    w->col_b[2] = 0x80;
-    w->alpha_b = 0xFF;
-    return w->tex ? 0 : 5;
-}
+#define FXTI_NAME fn_68_BD4
+#define FXTI_SPREAD 0x5800
+#define FXTI_BASE 0x300
+#define FXTI_SPEED 0x3C
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.1f
+#define FXTI_STEP 0x600
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x40
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init.inc"
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xDCC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11D0 */

@@ -9,6 +9,53 @@
 
 #include "effect/lib/pool_prefix.inc"
 
+/* A stripped library start of the rite effect (literals only; the module start is defined after _unresolved). */
+#include "effect/lib/rite/fx_rite_init_dead.inc"
+
+#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xAC0 */
+#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD54 */
+#include "effect/lib/rite/fx_rite_update.inc" /* @text 0xFB4 */
+#include "effect/lib/rite/fx_rite_u_place.inc" /* @text 0x1CAC */
+#include "effect/lib/trail/fx_trail_init_lib.inc"
+#include "effect/lib/rite/fx_rite_u_draw.inc" /* @text 0x1E0C */
+#include "effect/lib/rite/fx_rite_l_place.inc" /* @text 0x23A0 */
+#include "effect/lib/rite/fx_rite_l_draw.inc" /* @text 0x2548 */
+#include "effect/lib/rite/fx_rite_b_place.inc" /* @text 0x28AC */
+#include "effect/lib/rite/fx_rite_b_draw.inc" /* @text 0x2AB0 */
+#include "effect/lib/rite/fx_rite_v_place.inc" /* @text 0x2EB8 */
+#include "effect/lib/rite/fx_rite_v_draw.inc" /* @text 0x3090 */
+#include "effect/lib/rite/fx_rite_w_place.inc" /* @text 0x3428 */
+#include "effect/lib/rite/fx_rite_w_draw.inc" /* @text 0x3650 */
+#include "effect/lib/rite/fx_rite_h_place.inc" /* @text 0x39B4 */
+#include "effect/lib/rite/fx_rite_h_draw.inc" /* @text 0x3C00 */
+#include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3F40 */
+#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x40D8 */
+#include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4294 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* The two starts are defined after _unresolved. */
+static s32 fx_rite_init_p3(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
+static s32 fn_160_8C4(void* unused0, s32 unused1, FxTrailWork* w);
+/* @text 0x30 _unresolved (size 0x38C) */
+
+#define RU_RITE_INIT fx_rite_init_p3
+#define RU_TRAIL_INIT fn_160_8C4
+#define RU_TEX 0x59
+#define RU_TR_GATE w->ctl.frame >= 0x14 &&
+#define RU_RT_COND w->ctl.frame >= 0x23 && rt->stage < 0x10000
+#define RU_TR_END 0x32
+#define RU_S4 0x3C
+#define RU_S5 0x58
+#include "effect/lib/rite/rite_unresolved.inc"
+
 #include "effect/lib/rite/fx_rite_init_p3.inc" /* @text 0x3BC */
 /* @text 0x8C4 fn_160_8C4 (size 0x1FC) */
 
@@ -27,35 +74,3 @@
 #define FXTI_COL_B1 0x40
 #define FXTI_COL_B2 0x80
 #include "effect/lib/trail/fx_trail_init.inc"
-
-#include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0xAC0 */
-#include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD54 */
-#include "effect/lib/rite/fx_rite_update.inc" /* @text 0xFB4 */
-#include "effect/lib/rite/fx_rite_u_place.inc" /* @text 0x1CAC */
-#include "effect/lib/rite/fx_rite_u_draw.inc" /* @text 0x1E0C */
-#include "effect/lib/rite/fx_rite_l_place.inc" /* @text 0x23A0 */
-#include "effect/lib/rite/fx_rite_l_draw.inc" /* @text 0x2548 */
-#include "effect/lib/rite/fx_rite_b_place.inc" /* @text 0x28AC */
-#include "effect/lib/rite/fx_rite_b_draw.inc" /* @text 0x2AB0 */
-#include "effect/lib/rite/fx_rite_v_place.inc" /* @text 0x2EB8 */
-#include "effect/lib/rite/fx_rite_v_draw.inc" /* @text 0x3090 */
-#include "effect/lib/rite/fx_rite_w_place.inc" /* @text 0x3428 */
-#include "effect/lib/rite/fx_rite_w_draw.inc" /* @text 0x3650 */
-#include "effect/lib/rite/fx_rite_h_place.inc" /* @text 0x39B4 */
-#include "effect/lib/rite/fx_rite_h_draw.inc" /* @text 0x3C00 */
-#include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3F40 */
-#include "effect/lib/trail/fx_trails_place.inc" /* @text 0x40D8 */
-#include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4294 */
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-/* @text 0x30 _unresolved (size 0x38C) */
-
-#define RU_RITE_INIT fx_rite_init_p3
-#define RU_TRAIL_INIT fn_160_8C4
-#define RU_TEX 0x59
-#define RU_TR_GATE w->ctl.frame >= 0x14 &&
-#define RU_RT_COND w->ctl.frame >= 0x23 && rt->stage < 0x10000
-#define RU_TR_END 0x32
-#define RU_S4 0x3C
-#define RU_S5 0x58
-#include "effect/lib/rite/rite_unresolved.inc"
