@@ -4861,3 +4861,32 @@ Three modules linked (115 -> 118 of 233 on this branch).
   t4 dump + diagnosis of one function, own ports 9341+ and snapshot), variant files `vwp.py`, `vtd*.py`). They need the
   lane R2 set next to them (`build/r`, `build/r2`, `build/link_7`).
 
+
+## Link lane L3 (2026-10-25): b161 linked; b159 two scheduling words away
+
+Effect modules linked +1 (**b161**, writable-colour form). Exact: b161 `_unresolved`, `fx_rkt_rings_step`, `fx_blur_step`,
+`fx_screenglow_step` (the last two were pool-only); b159 `fx_strips_step_b159`, `fx_b159_bridges_step` (its accepted `equiv_check`
+WARN is gone: WARN 66 -> 65). b159 `_unresolved` 93.05 -> 94.0% committed (const form); the writable form is 2 scheduling words
+from exact (`build/cw/worker_tools/l3/b159_best_writable.c`, row in `docs/hard-functions.md`), so b159 links when they go.
+
+* **b161 `.rodata`**: the missing 0x20 bytes after `fx_loops_step`'s literals were `fx_rings_step`'s uv templates: the uncalled
+  library body is included after `fx_loops_step`.
+* **b161 `_unresolved`**: `void* arg` with `B161Work* w = arg;` as the first declaration and `memset(arg, ...)`; the noise fill on
+  `i`; a separate `Vec gp` for the glow position in case 0x68 (the target's frame has a 12-byte object below `tv`); the prism life
+  drawn into a block local `s32 lf` first; `int i` (an `s32` counter kept a constant zero-trip guard before the unrolled beam loop);
+  `w->ang1 += 6.28318548f` (operand order). The data pragma follows the `.bss` pointer `fx_b161_last` (the pragma would move it to
+  `.rodata`).
+* **`fx_rkt_rings_step`**: the `fx_rkt_tubes_step` levers (per-corner uv blocks, clamp ternary) plus declaration order.
+* **`fx_strips_step_b159`**: rewritten on the exact `fx_strips_step`'s shape: `fx_cell_uv1c`, the `t0..t3` block, `f32 depth[4]`,
+  `table[idx]` indexed inside each x branch, the second quad's per-vertex `z, y, x` store order, declarations `i, age, m, grow, idx`,
+  `tag` before `count_m1`. z008's `fx_strips_step_z008.inc` is the same body (not touched: z008 is not this lane's; copying the new
+  body there should make it exact too).
+* **`fx_b159_bridges_step`**: `FxQuadPos qp[2]` (the end squares) with an inline header setter like `fx_bolts_step`, the corners as
+  chained stores (`c[1].x = c[2].x = s; c[0].x = c[3].x = -s; c[0].y = c[1].y = -s; c[2].y = c[3].y = s; c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;`),
+  `pq[1].z` instead of `qp[1].pos[0].z` in the cases.
+* **b159 `_unresolved`** (writable form): see the hard-functions row (inline direction helper, light written out, `Vec rot`, named
+  sum `d`, chained lives, masked seeds, ring clear on `t`, `v.y` before `v.x = v.z`, `a.y` between `dx` and `dz` in case 0x26).
+* Tools (`build/cw/worker_tools/l3/`, next to copies of `link_16` (as `build/e16`), `link_6/dep_r` (`build/r`), `link_7`, `near_links`
+  (`build/nl`), `lane_a1`, `run9`): `soffs.py MOD FN` (stack offsets used by ours and the target), `suse.py MOD FN LO HI [--ours]`
+  (instructions touching a stack range, with the next call), `rowords.py MOD LO HI` (`.rodata` words side by side), `mwdl.py` (mwdump
+  with `/tmp/mwdump_l3.o`), variant files `vr*.py` (rings), `vu*.py` (b161), `vs*.py` (strips), `vb1.py` (bridges), `vv*.py` (b159).
