@@ -7,6 +7,10 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb159.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+#define FX_BURST_COLOR_QUAL
 
 #include "effect/lib/pool_head_a.inc"
 
@@ -24,7 +28,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
-#include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/shake_step.inc"
 
 /* @text 0x30 _unresolved (size 0x13C4) */
 /*
@@ -35,29 +39,31 @@
  * loops along it, 20 strips, six beams, two discs, a camera shake and a light. From frame 0x2B to 0x3D ten debris rise
  * from every other point of the line each frame. Frame 0x5F ends the effect.
  */
-s32 _unresolved(B159Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x40, 0x10, 0x80, 0x40 };
-    static const GXColor c_lp_b = { 0xC0, 0x50, 0x00, 0x00 };
-    static const GXColor c_lp_a = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_rg2_a = { 0x60, 0x60, 0x60, 0x40 };
-    static const GXColor c_rg2_b = { 0x20, 0x20, 0x20, 0x00 };
-    static const GXColor c_rg_a = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_rg_b = { 0x30, 0x30, 0x30, 0x00 };
-    static const GXColor c_br_a = { 0xC0, 0x80, 0x80, 0x50 };
-    static const GXColor c_br_b = { 0x80, 0x40, 0x10, 0x00 };
-    static const GXColor c_lp2_b = { 0xC0, 0x60, 0x30, 0x00 };
-    static const GXColor c_lp2_a = { 0xC0, 0x60, 0x30, 0x48 };
-    static const GXColor c_st = { 0x80, 0x60, 0x30, 0x20 };
-    static const GXColor c_bm_0 = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_bm_1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_dc_1 = { 0x40, 0x00, 0x80, 0x40 };
-    static const GXColor c_dc_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_dc2_1 = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_dc2_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_light = { 0xFF, 0xC0, 0x70, 0xFF };
-    static const GXColor c_db = { 0x80, 0x80, 0x80, 0x80 };
+    static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
+    static GXColor c_rb_a = { 0x50, 0x50, 0x80, 0x60 };
+    static GXColor c_rb_b = { 0x40, 0x10, 0x80, 0x40 };
+    static GXColor c_lp_b = { 0xC0, 0x50, 0x00, 0x00 };
+    static GXColor c_lp_a = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_rg2_a = { 0x60, 0x60, 0x60, 0x40 };
+    static GXColor c_rg2_b = { 0x20, 0x20, 0x20, 0x00 };
+    static GXColor c_rg_a = { 0x80, 0x80, 0x80, 0x50 };
+    static GXColor c_rg_b = { 0x30, 0x30, 0x30, 0x00 };
+    static GXColor c_br_a = { 0xC0, 0x80, 0x80, 0x50 };
+    static GXColor c_br_b = { 0x80, 0x40, 0x10, 0x00 };
+    static GXColor c_lp2_b = { 0xC0, 0x60, 0x30, 0x00 };
+    static GXColor c_lp2_a = { 0xC0, 0x60, 0x30, 0x48 };
+    static GXColor c_st = { 0x80, 0x60, 0x30, 0x20 };
+    static GXColor c_bm_0 = { 0x40, 0x00, 0x80, 0x00 };
+    static GXColor c_bm_1 = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_dc_1 = { 0x40, 0x00, 0x80, 0x40 };
+    static GXColor c_dc_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_dc2_1 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_dc2_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
+    static GXColor c_light = { 0xFF, 0xC0, 0x70, 0xFF };
+    static GXColor c_db = { 0x80, 0x80, 0x80, 0x80 };
+    B159Work* w;
     GfxOT* ot;
     Mtx m;
     Vec tv;
@@ -65,6 +71,8 @@ s32 _unresolved(B159Work* w, s32 cmd)
     Vec b;
     Vec v;
     Vec rv;
+    Vec rot;
+    GXColor col;
     Vec sv;
     f32 dx;
     f32 dz;
@@ -76,12 +84,13 @@ s32 _unresolved(B159Work* w, s32 cmd)
     s32 tick;
     u8* np;
 
+    w = arg;
     ot = fn_800A1998();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B159Work));
+        memset(arg, 0, sizeof(B159Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         fn_800AD120(w->target, &tv);
@@ -327,10 +336,10 @@ s32 _unresolved(B159Work* w, s32 cmd)
         dx = b.x - a.x;
         dz = b.z - a.z;
         a.y = 0.1f;
-        rv.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        rot.x = fx_atan2(fx_sqrtf(dx * dx + dz * dz), 0.0f);
+        rot.y = fx_atan2(dx, dz);
+        rot.z = 0.0f;
+        math_mtx_euler(m, &rot);
         v.z = 0.0f;
         v.y = 1.0f;
         v.x = 0.0f;
@@ -360,37 +369,43 @@ s32 _unresolved(B159Work* w, s32 cmd)
             }
         }
     }
-    fx_light_step(&w->light);
-    if (w->shake.life == 0) {
+    if (w->light.life == 0) {
         tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
+    } else if (w->light.delay != 0) {
+        w->light.delay--;
         tick = 0;
     } else {
-        w->shake.life--;
+        w->light.life--;
         tick = 1;
     }
     if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
+        if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
+            fn_800A4B94(3);
+            light_end(3);
         } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
+            if (w->light.flags & 2) {
+                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
             }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            if (w->light.life < 8) {
+                col.r = (w->light.color.r >> 3) * w->light.life;
+                col.g = (w->light.color.g >> 3) * w->light.life;
+                col.b = (w->light.color.b >> 3) * w->light.life;
+            } else {
+                col = w->light.color;
+            }
+            {
+                HSD_LightPointDesc desc = desc_tpl;
+                HSD_LightPointDesc desc2;
+
+                desc.ref_br = w->light.ref_br;
+                desc.ref_dist = w->light.ref_dist;
+                desc2 = desc;
+                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+            }
+            light_begin(3);
         }
     }
+    fx_cam_shake_step(&w->shake);
     fx_burst_step(&w->burst, ot, w->frame);
     fx_debris_step(w->debris, ot, 100);
     fx_discs_step(w->discs, ot, 3);
