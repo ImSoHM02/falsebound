@@ -4712,3 +4712,37 @@ pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%; exact: z18
   (source line of each frontend temp in a dump), `t4one.sh` (the T4 batch for one function of this worktree, ports 9171+),
   variant files `vst*.py` (streaks), `vu54*.py` (b054), `vu49a.py` (b049), `vz*.py` (z180 streaks), `vs*.py` (sparks),
   `vb*.py` (bolts).
+
+## Lane R1 (2026-10-25): rite family and the trails pair
+
+No module linked (the five rite modules b046 b087 b089 b121 b175 still need `fx_rite_update`, `fx_rite_w_place` and the
+trail init `fn_*_910`), but the shared bodies moved a long way. Fuzzy 76 rose (44 to 100%), 0 dropped; WARN 112 -> 88
+(the 18 `fx_trails_draw` WARNs went with the `mulli 12`), behav 0 HIT / 40 SOFT, defuse 0 HIT.
+
+* Exact in all five (or pool-only): `fx_rite_l_draw` (`switch (m)` ranges plus one `FxPrim1 dead` as the projection slot,
+  which also fixed the 16-byte frame hole), `fx_rite_w_draw` (`Vec pp[2]` for the origin and the stored point, `FxPrim1
+  dead`, the colours read into seven `u8` locals at the loop top, `ot` declared before `k` and `i`), `fx_rite_u_draw` (`s16`
+  scroll and step locals, `w->du`/`w->dv` read once into `s16 du, dv`, declarations searched with `build/r1/vud*.py`),
+  `fx_rite_v_place` (if/else chain on the ring index instead of the `switch`), `fx_rite_h_draw` (`k` after `vpx`, `ot`
+  last), b087 `_unresolved` (`/ 2.0f` for the source midpoint). Bonus copies: b152 `fx_rite_v_place_r1`, b017
+  `fx_rite_w_draw_r1`, b137 `fx_rite_w_draw_b137`, b022 `fx_rite_u_draw_r1` (pool offsets only).
+* `fx_trails_draw` (18 includers): plain `sc->live[e][k + 1]` / `sc->alpha[e][k]` / `&sc->pos[e][k + 1]` indexing (the
+  walking `lvp`/`alp`/`psp` pointers were the cause of the register and spill differences), `FxPrim1 p0` as the projection
+  slot, `Vec cp[2]` for the two end-point copies (the original stores the second copy and never reads it), and
+  `tb = ta; tb += 0.25f;` for the operand order of the `fadds`. Exact wherever the module `.rodata` already matches.
+* `fx_trails_place` (18 includers): the two angles are `a = e * 0x6385; b = e * 0x9364;` at the top of the trail loop
+  (two induction temps from one zero: the original's `li r27,0; mr r26,r27`), declarations `a, b, e, k, base, t, lag` and
+  `radius, py, r, hgt, px`. Exact in all 18.
+* Left (rows in `docs/hard-functions.md`): `fx_rite_update` (one frontend-CSE'd stack address `&sc.dir` kept in r28 that
+  the original recomputes; everything else is exact after constant-first tests, two declaration orders, `t2 = w->fade`
+  and `col.b` before `col.a`), `fx_rite_w_place` (13 prologue-scheduling words), `fx_trail_init` (the hoisted step
+  constant; the frontend folds the strength-reduced step).
+* Linking later: each rite module's `.rodata` needs its inits compiled after `_unresolved` and an uncalled library body
+  for the early literals (b087: `40.0, 5.0, 64.0` before the update's light template; the trail init's `32, 0.8, 0.3`
+  come right after the update's `16384.0, 0.125`).
+* Tools (`build/cw/worker_tools/lane_r1/`, run from the repo root next to copies of `link_16` (as `build/e16`),
+  `link_6/dep_r` (`build/r`), `link_7`, `lane_d2` (`build/d2`), `lane_d3` (`build/d3`)): `clib.py` (levers as replacement
+  lists, combinations), `declperm.py` (declaration blocks), `applyv.py VARFILE NAME INC` (apply one variant in place),
+  `pool.py OBJ` (pool displacements per function through the anchor register), `stk.py MOD FN` (stack offsets used, ours
+  and original), `fzcmp.py BASE NEW` (fuzzy rose/dropped), `wdraw_port.py` (ports the `fx_rite_w_draw` levers onto a
+  retargeted copy), `dump.sh` (mwcc-debugger dump with the shared lock and `/tmp/mwdump_r1.o`), the variant files `v*.py`.
