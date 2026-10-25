@@ -21,6 +21,14 @@
 #include "effect/lib/ring/fx_pairs128_draw_r8.inc" /* @text 0x277C */
 #include "effect/lib/ring/fx_motes96_place_r1.inc" /* @text 0x2B44 */
 #include "effect/lib/orb/fx_orbs3_draw_r3.inc" /* @text 0x2D64 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 
@@ -30,6 +38,34 @@ typedef struct FxVolleyTop {
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxVolleyWork v;
 } FxVolleyTop;
+
+/*
+ * The start's attachment points: shots 0..11 start at points 0x3B, 0x44, 0x3C, 0x45, 0x3D, 0x46, 0x3F, 0x47, 0x40,
+ * 0x39, 0x41, 0x3A of the first target, the impact at point 1 of the second. An inline helper in the original: its two
+ * values are frontend temporaries (the arg_b result copy is coalesced into its variable, which MWCC only does for
+ * temporaries), while the frame part's t0/t1 are the function's named locals (no coalescing there).
+ */
+static inline void fx_b128_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x3B);
+    fn_800ACEB0(t0, 1, 0x44);
+    fn_800ACEB0(t0, 2, 0x3C);
+    fn_800ACEB0(t0, 3, 0x45);
+    fn_800ACEB0(t0, 4, 0x3D);
+    fn_800ACEB0(t0, 5, 0x46);
+    fn_800ACEB0(t0, 6, 0x3F);
+    fn_800ACEB0(t0, 7, 0x47);
+    fn_800ACEB0(t0, 8, 0x40);
+    fn_800ACEB0(t0, 9, 0x39);
+    fn_800ACEB0(t0, 10, 0x41);
+    fn_800ACEB0(t0, 11, 0x3A);
+    fn_800ACEB0(t1, 0, 1);
+}
 
 /*
  * The effect function of b128: the start saves the camera's eye and interest, runs the volley init and sets
@@ -48,9 +84,9 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxVolleyWork* v = &w->v;
     Vec dir;
+    s32 i;
     s32 t0;
     s32 t1;
-    s32 i;
     s32 f;
     s32 ret;
 
@@ -67,21 +103,7 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x3B);
-        fn_800ACEB0(t0, 1, 0x44);
-        fn_800ACEB0(t0, 2, 0x3C);
-        fn_800ACEB0(t0, 3, 0x45);
-        fn_800ACEB0(t0, 4, 0x3D);
-        fn_800ACEB0(t0, 5, 0x46);
-        fn_800ACEB0(t0, 6, 0x3F);
-        fn_800ACEB0(t0, 7, 0x47);
-        fn_800ACEB0(t0, 8, 0x40);
-        fn_800ACEB0(t0, 9, 0x39);
-        fn_800ACEB0(t0, 10, 0x41);
-        fn_800ACEB0(t0, 11, 0x3A);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b128_attach_points();
         return 0;
     }
     w->ctl.running = 0;
