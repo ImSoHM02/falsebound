@@ -7,9 +7,9 @@
  */
 static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc)
 {
+    s32 i;
     s32 a = 0x5863;
     s32 b = 0x2356;
-    s32 i;
     s32 j;
     s32 k;
     s32 p;
