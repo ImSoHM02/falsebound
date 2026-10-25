@@ -21,7 +21,6 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     f32 cs;
     s32 t;
     s32 seed;
-    s32 k;
     s16 cw;
     s16 tw;
     s16 th;
@@ -93,9 +92,9 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     prim_set_blend_mode(&q2.hdr, 0);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    for (i = 0, k = 0; i < 128; i++, k += cw) {
+    for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            cell = w->atlas[2] + FX_MOD(rem + k, tw);
+            cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
             fu0 = (f32)cell / (f32)tw;
             fu1 = (f32)(cell + cw) / (f32)tw;
             fv0 = (f32)v0 / (f32)th;
