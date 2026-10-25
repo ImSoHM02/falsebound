@@ -31,18 +31,18 @@ typedef struct FxCyls16Scratch_fxcyls16placer2 {
 
 static void fx_cyls16_place_r2(void* unused, FxCyls16Work_fxcyls16placer2* w, FxCyls16Scratch_fxcyls16placer2* s)
 {
-    f32 top = 0.3f * w->k278;
-    s32 base = w->k274 * w->k60;
-    s32 al = (w->amax * w->k98) / 16384;
-    s32 c = 0x8533;
-    s32 i;
-    s32 j;
-    s32 m;
-    s32 q;
-    s32 r;
-    s32 t;
     f32 ka;
+    s32 r;
+    s32 i;
+    s32 m;
+    s32 j;
+    s32 t;
+    s32 q;
+    s32 c = 0x8533;
+    s32 base = w->k274 * w->k60;
     f32 kb;
+    f32 top = 0.3f * w->k278;
+    s32 al = (w->amax * w->k98) / 16384;
 
     for (i = 0; i < 16; i++) {
         q = w->prog[i];
@@ -55,7 +55,7 @@ static void fx_cyls16_place_r2(void* unused, FxCyls16Work_fxcyls16placer2* w, Fx
         ka = (w->k278 * (f32)r) / 16384.0f;
         kb = ((f32)r * (w->k278 + top)) / 16384.0f;
         for (j = 0; j <= 8; j++) {
-            t = c + ((j * 0x4000) / 8 + base);
+            t = c + ((j * 0x4000) / 8) + base;
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
                     s->pts[i][j][m].x = ka * fn_800A99F4(t);

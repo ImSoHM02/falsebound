@@ -24,21 +24,19 @@ typedef struct FxOrbs100Scratch_fxorbs100drawr2 {
 
 static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2* w, FxOrbs100Scratch_fxorbs100drawr2* s)
 {
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     GfxOT* ot;
     FxQuad1C q;
-    struct {
-        GfxPrim hdr;
-        u8 pad[0x18];
-    } p2;
-    FxProjSlot vpx;
+    FxPrim1 p2;
     Vec vp2;
     f32 depth;
     s32 i;
     s32 j;
-    s32 base;
-    s32 idx;
-    s32 row;
     s32 a;
+    s32 base;
     f32 sz;
     f32 su;
     f32 sv;
@@ -72,37 +70,37 @@ static void fx_orbs100_draw_r2(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr2*
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    row = 0;
     for (i = 0; i < 10; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            idx = row;
-            q.color.r = w->col[0];
-            q.color.g = w->col[1];
-            q.color.b = w->col[2];
-            q.color.a = s->alpha[i];
+            cr = w->col[0];
+            cg = w->col[1];
+            cb = w->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             for (j = 0; j < 8; j++) {
-                a = (j % 3) * 0x850 + (idx * 0x1850 + base);
-                math_world_to_view(&s->pos[i][j], view3d->view, &vpx.pos, &depth);
-                vp2 = vpx.pos;
+                a = (j % 3) * 0x850 + (i * 3 + j) * 0x1850 + base;
+                math_world_to_view(&s->pos[i][j], view3d->view, &p2.pos, &depth);
+                vp2 = p2.pos;
                 sz = s->size[i][j];
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
+                q.v[1].pos = vp2;
+                q.v[2].pos = vp2;
+                q.v[3].pos = vp2;
                 q.v[0].pos.x = q.v[0].pos.x + su;
                 q.v[0].pos.y = q.v[0].pos.y + sv;
-                q.v[1].pos = vp2;
                 q.v[1].pos.x = q.v[1].pos.x - sv;
                 q.v[1].pos.y = q.v[1].pos.y + su;
-                q.v[2].pos = vp2;
                 q.v[2].pos.x = q.v[2].pos.x - su;
                 q.v[2].pos.y = q.v[2].pos.y - sv;
-                q.v[3].pos = vp2;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
-                idx++;
             }
         }
-        row += 3;
     }
 }

@@ -950,3 +950,12 @@ of a `k += cw` counter, `u8` colour locals, `fu0, fv0, fu1, fv1`, declaration or
 `fx_path2/3_place_bc` and `fx_pb31_place_bc` (ring C's progress in `q`, its own radius/lift `cr`/`cy`, ring B's `r * sin` in
 `x`, `i` declared first, ring C counted `k` then `i`), z047's `_unresolved` (`Vec ps[4]`). Details: `effect-lib.md` "Link lane P1";
 what is left: `hard-functions.md` (path row).
+
+### Lane V1 (2026-10-26): the vortex trio linked
+
+b078, b106 and b164 linked after `fx_orbs100_draw` and `fx_orbrings16_draw` went exact (four variant rounds, about 40 minutes).
+The decisive change in both was the angle index `i * 3 + j` instead of `idx = row; ... idx++` with `row += 3`: the "live idx at
+the inner latch" of the hard-functions row is the compiler's induction variable copied from the outer `i * 3` IV. Then
+`FxPrim1` for the frame, `u8` colour locals, `a` declared before `base`, and the vertex copies grouped first. z069/z121's
+`_r` copies and vz rings draws took the same text (pool-only left), and their stale cyls16/pairs160 retargets were rebuilt from
+the exact bases. Details: `effect-lib.md` "Lane V1".
