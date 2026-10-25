@@ -27,22 +27,16 @@ static void fx_rite_v_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
         }
         h = (s->k24 * (f32)t) / 16384.0f;
         for (c = 0; c <= 5; c++) {
-            switch (c) {
-            case 0:
+            if (c == 0) {
                 r = w->rad_v[e] - w->dv1;
-                break;
-            case 1:
+            } else if (c == 1) {
                 r = w->rad_v[e] - w->dv0;
-                break;
-            case 2:
+            } else if (c == 2) {
                 r = w->rad_v[e];
-                break;
-            case 3:
+            } else if (c == 3) {
                 r = w->rad_v[e] + w->dv0;
-                break;
-            case 4:
+            } else if (c == 4) {
                 r = w->rad_v[e] + w->dv1;
-                break;
             }
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
