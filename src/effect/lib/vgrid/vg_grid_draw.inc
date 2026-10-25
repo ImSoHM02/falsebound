@@ -9,8 +9,8 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
 {
     s32 acc;
     GfxOT* ot;
-    FxQuad1C q2;
     FxQuad1C q;
+    FxQuad1C q2;
     FxProjSlot vpx;
     GfxPrim p2;
     Vec vp2;
