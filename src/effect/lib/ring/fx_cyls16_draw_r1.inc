@@ -25,6 +25,7 @@ static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawWork_fxcyls16drawr1
     s32 i;
     s32 j;
     GfxOT* ot;
+    f32 u1;
     f32 u;
 
     ot = fn_800A1998();
@@ -65,11 +66,13 @@ static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawWork_fxcyls16drawr1
         q.q.v[3].color.a = s->alpha[i];
         for (j = 0; j < 8; j++) {
             u = (f32)j / 8.0f;
+            u1 = u;
+            u1 += 0.125f;
             q.q.v[0].uv.u = u;
             q.q.v[0].uv.v = 0.0f;
-            q.q.v[1].uv.u = u + 0.125f;
+            q.q.v[1].uv.u = u1;
             q.q.v[1].uv.v = 0.0f;
-            q.q.v[2].uv.u = u + 0.125f;
+            q.q.v[2].uv.u = u1;
             q.q.v[2].uv.v = 0.95f;
             q.q.v[3].uv.u = u;
             q.q.v[3].uv.v = 0.95f;

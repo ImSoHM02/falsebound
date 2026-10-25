@@ -24,9 +24,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0x27AC);
     FxMcWork* mc = (FxMcWork*)((u8*)fl + 0xB4);
     FxFlareScratch sc;
-    Vec va;
     Vec dir;
-    Vec vb[2];
+    Vec pt[3];
     s32 a;
     s32 b;
     s32 ret;
@@ -79,13 +78,13 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         fx_flare_step(ctl, fl, &sc, a);
     }
     if (ctl->frame >= MB_T_RUN && w->stage < 0x10000) {
-        fn_800ACE40(a, 1, &va);
-        fn_800ACE40(a, 2, &vb[1]);
-        PSVECAdd(&va, &vb[1], &ctl->src);
+        fn_800ACE40(a, 1, &pt[0]);
+        fn_800ACE40(a, 2, &pt[1]);
+        PSVECAdd(&pt[0], &pt[1], &ctl->src);
         ctl->src.x = ctl->src.x / 2.0f;
         ctl->src.y = ctl->src.y / 2.0f;
         ctl->src.z = ctl->src.z / 2.0f;
-        ctl->src.y = ctl->src.y + 5.0f;
+        ctl->src.y += 5.0f;
         fx_mb_update(ctl, cmd, w);
     }
     if (ctl->frame >= MB_T_MC && mc->stage < 0xFFFF) {
