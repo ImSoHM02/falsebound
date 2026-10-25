@@ -1851,7 +1851,7 @@ static void fx_grid2_place(void* unused, FxGrid2Work* w, FxGrid2Scratch* s);
 static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* sc);
 
 /* path2 */
-static s32 fx_path2_init(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
+/* fx_path2_init: declared in z037.c (the module's own start is compiled after _unresolved, in .init). */
 static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w);
 static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s);
 static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc);
