@@ -674,13 +674,12 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     f32 depth[33];
     FxLineOut cur;
     FxLineOut prev;
+    GfxPrim dead;
     Vec pa;
     Vec pb;
     f32 dp[2];
     FxProjSlot tmpx;
     FxQuadCP q;
-    GfxPrim dead;
-    Vec* pts;
     s32 i;
     s32 m;
     s32 k;
@@ -705,10 +704,9 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
-        pts = s->col[i];
         for (k = 0; k <= 32; k++) {
-            math_world_to_view(&pts[k], ctl->full, &tmpx.pos, &depth[k]);
-            pts[k] = tmpx.pos;
+            math_world_to_view(&s->col[i][k], ctl->full, &tmpx.pos, &depth[k]);
+            s->col[i][k] = tmpx.pos;
         }
         r0 = w->cc[0][i];
         g0 = w->cc[1][i];
@@ -721,26 +719,28 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
         for (m = 0; m < 4; m++) {
             for (k = 0; k < 32; k++) {
                 if (k == 0) {
-                    if (m < 2) {
-                        if (m >= 0) {
-                            q.v[0].color.r = r1;
-                            q.v[0].color.g = g1;
-                            q.v[0].color.b = b1;
-                            q.v[0].color.a = 0;
-                            q.v[1].color.r = r0;
-                            q.v[1].color.g = g0;
-                            q.v[1].color.b = b0;
-                            q.v[1].color.a = 0;
-                            q.v[2].color.r = r0;
-                            q.v[2].color.g = g0;
-                            q.v[2].color.b = b0;
-                            q.v[2].color.a = a0;
-                            q.v[3].color.r = r1;
-                            q.v[3].color.g = g1;
-                            q.v[3].color.b = b1;
-                            q.v[3].color.a = a1;
-                        }
-                    } else if (m < 4) {
+                    switch (m) {
+                    case 0:
+                    case 1:
+                        q.v[0].color.r = r1;
+                        q.v[0].color.g = g1;
+                        q.v[0].color.b = b1;
+                        q.v[0].color.a = 0;
+                        q.v[1].color.r = r0;
+                        q.v[1].color.g = g0;
+                        q.v[1].color.b = b0;
+                        q.v[1].color.a = 0;
+                        q.v[2].color.r = r0;
+                        q.v[2].color.g = g0;
+                        q.v[2].color.b = b0;
+                        q.v[2].color.a = a0;
+                        q.v[3].color.r = r1;
+                        q.v[3].color.g = g1;
+                        q.v[3].color.b = b1;
+                        q.v[3].color.a = a1;
+                        break;
+                    case 2:
+                    case 3:
                         q.v[0].color.r = 0;
                         q.v[0].color.g = 0;
                         q.v[0].color.b = 0;
@@ -757,28 +757,31 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                         q.v[3].color.g = 0;
                         q.v[3].color.b = 0;
                         q.v[3].color.a = 0;
+                        break;
                     }
                 } else if (k + 1 == 32) {
-                    if (m < 2) {
-                        if (m >= 0) {
-                            q.v[0].color.r = r1;
-                            q.v[0].color.g = g1;
-                            q.v[0].color.b = b1;
-                            q.v[0].color.a = a1;
-                            q.v[1].color.r = r0;
-                            q.v[1].color.g = g0;
-                            q.v[1].color.b = b0;
-                            q.v[1].color.a = a0;
-                            q.v[2].color.r = r0;
-                            q.v[2].color.g = g0;
-                            q.v[2].color.b = b0;
-                            q.v[2].color.a = 0;
-                            q.v[3].color.r = r1;
-                            q.v[3].color.g = g1;
-                            q.v[3].color.b = b1;
-                            q.v[3].color.a = 0;
-                        }
-                    } else if (m < 4) {
+                    switch (m) {
+                    case 0:
+                    case 1:
+                        q.v[0].color.r = r1;
+                        q.v[0].color.g = g1;
+                        q.v[0].color.b = b1;
+                        q.v[0].color.a = a1;
+                        q.v[1].color.r = r0;
+                        q.v[1].color.g = g0;
+                        q.v[1].color.b = b0;
+                        q.v[1].color.a = a0;
+                        q.v[2].color.r = r0;
+                        q.v[2].color.g = g0;
+                        q.v[2].color.b = b0;
+                        q.v[2].color.a = 0;
+                        q.v[3].color.r = r1;
+                        q.v[3].color.g = g1;
+                        q.v[3].color.b = b1;
+                        q.v[3].color.a = 0;
+                        break;
+                    case 2:
+                    case 3:
                         q.v[0].color.r = 0;
                         q.v[0].color.g = 0;
                         q.v[0].color.b = 0;
@@ -795,9 +798,12 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                         q.v[3].color.g = 0;
                         q.v[3].color.b = 0;
                         q.v[3].color.a = 0;
+                        break;
                     }
-                } else if (m < 2) {
-                    if (m >= 0) {
+                } else {
+                    switch (m) {
+                    case 0:
+                    case 1:
                         q.v[0].color.r = r1;
                         q.v[0].color.g = g1;
                         q.v[0].color.b = b1;
@@ -814,29 +820,32 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                         q.v[3].color.g = g1;
                         q.v[3].color.b = b1;
                         q.v[3].color.a = a1;
+                        break;
+                    case 2:
+                    case 3:
+                        q.v[0].color.r = 0;
+                        q.v[0].color.g = 0;
+                        q.v[0].color.b = 0;
+                        q.v[0].color.a = 0;
+                        q.v[1].color.r = r1;
+                        q.v[1].color.g = g1;
+                        q.v[1].color.b = b1;
+                        q.v[1].color.a = a1;
+                        q.v[2].color.r = r1;
+                        q.v[2].color.g = g1;
+                        q.v[2].color.b = b1;
+                        q.v[2].color.a = a1;
+                        q.v[3].color.r = 0;
+                        q.v[3].color.g = 0;
+                        q.v[3].color.b = 0;
+                        q.v[3].color.a = 0;
+                        break;
                     }
-                } else if (m < 4) {
-                    q.v[0].color.r = 0;
-                    q.v[0].color.g = 0;
-                    q.v[0].color.b = 0;
-                    q.v[0].color.a = 0;
-                    q.v[1].color.r = r1;
-                    q.v[1].color.g = g1;
-                    q.v[1].color.b = b1;
-                    q.v[1].color.a = a1;
-                    q.v[2].color.r = r1;
-                    q.v[2].color.g = g1;
-                    q.v[2].color.b = b1;
-                    q.v[2].color.a = a1;
-                    q.v[3].color.r = 0;
-                    q.v[3].color.g = 0;
-                    q.v[3].color.b = 0;
-                    q.v[3].color.a = 0;
                 }
                 dp[0] = depth[k];
                 dp[1] = depth[k + 1];
-                pb = pts[k + 1];
-                pa = pts[k];
+                pb = s->col[i][k + 1];
+                pa = s->col[i][k];
                 fx_line_quads(cur.v, &pa, &pb, dp, w->wl, w->wl, w->kl);
                 if (k == 0) {
                     q.v[0].pos = cur.v[m * 4];
