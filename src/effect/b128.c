@@ -84,10 +84,10 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxVolleyWork* v = &w->v;
     Vec dir;
+    s32 f;
     s32 i;
     s32 t0;
     s32 t1;
-    s32 f;
     s32 ret;
 
     if (cmd >= 0) {
