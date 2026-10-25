@@ -46,7 +46,6 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
     s32 c3 = 0x5423;
     f32 f;
     f32 g;
-    f32 n;
     f32 h;
     f32 m;
 
@@ -62,10 +61,10 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
         f = w->k2738 * f;
         g = f * fn_800A99F4(c1 + 0x4000);
         h = f * fn_800A99F4(c1);
-        n = w->k2754 * fn_800A99F4(w->k274C + c3);
-        m = w->k2748 * fn_800A99F4(c3);
-        m = w->k2744 + m + n;
-        s->size[i] = w->k2740 + fn_800A99F4(r) * m;
+        m = w->k2744 + w->k2748 * fn_800A99F4(c3) + w->k2754 * fn_800A99F4(w->k274C + c3);
+        f = fn_800A99F4(r);
+        f = f * m;
+        s->size[i] = w->k2740 + f;
         s->pts[i].x = h * fn_800A99F4(c2);
         s->pts[i].y = g;
         s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
@@ -77,8 +76,8 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
         }
         if (w->k2720 != zero) {
             if (w->frame % 2 != 0) {
-                s->size[i] = s->size[i] * 1.2f;
-                s->alpha[i] = (f32)s->alpha[i] * 0.7f;
+                s->size[i] *= 1.2f;
+                s->alpha[i] *= 0.7f;
             }
         }
         c3 += 0x5853;
