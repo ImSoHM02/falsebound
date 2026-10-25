@@ -5122,3 +5122,46 @@ Tools (`build/cw/worker_tools/m2/` if the copy worked, else the worktree's `buil
 `/tmp/mwdump_m2.o`), `vperm.py` (generic declaration permutations: env `VP_DECL` file, `VP_FIX`), `regen_sib.py BASE OLD SIB...`
 (rebuild sibling `_rN` copies whose body equals the old base), `regen_orb.py`, `regen_orb5.py`, `regen_m128.py`, the variant files
 `v*.py` for `link_16/v.py` (`build/e16/`).
+
+## Lane V2 (2026-10-26): the volley pair linked
+
+**Linked: b128 and b123** (134 of 233). Everything was exact by the end of the lane; order of work and levers:
+
+* **`fx_volley_trail_draw`** (b123, b128, and z094's `_r1`): `vg_trail_draw`'s shape (lane L2): `u8 cr, cg, cb, ca` loaded then
+  stored, the angle `a = i * 0x1850 + (i % 3) * 0x850 + spin;` inside the sprite loop after the colour, `n = w->count;` before
+  `spin`, `sz` declared before `zb`. 85.30 -> 100 in one round.
+* **`fx_orbs3_draw` / `_r1` / `_r2` / `_r3`** (b001, b003, b006, b013, b115, b123, b124, b125, b126, b127, b128): `FxPrim1 p2` as the
+  dead prim and the projection slot (`&p2.pos`; the padded prim plus `Vec vp` had `vp` below the prim: the target's hole is the
+  prim's colour word), the angle as one sum with no `acc` counter, and in the glow layer the three `FX_DIV` colours computed into
+  `cr, cg, cb` first, then the r, g, b stores, alpha, `vc = p2.pos;`, the size (`build/v2/v_orbs3a.py`: 6 of 60 orders exact).
+  Exact in b125 and b128, pool-only elsewhere.
+* **`fx_pairs128_draw` / `_r1`.. `_r8`** (the same eleven modules): `FxPrim1 dead` projected into, `Vec pp[2]` for the two ends
+  (the original stores the second end's copy at its own slot and never reads it: a plain `Vec cur` is dropped), `Vec out[4]`
+  declared before `dead` (both 64-class: reverse declaration order), and the uv floats declared `v1, u1, v0, u0` (statements stay
+  `v1, u0, u1, v0`). Exact in all eleven modules.
+* **`volley_step.inc`** (`fx_volley_step`, `fx_volley_step_r1`): GC/2.6 and GC/1.1 give other code than GC/1.3.2 for it, so no
+  dump. `FxVolleyScratch* sp = &sc;` declared after `sc` and used for `sp->len[i]` and `sp->pos[i]` only (the calls keep `&sc`):
+  the target computes `addi r24,r1,268` before the first call and copies it into the third loop's IV (`mr r10,r24`). The spark and
+  orb counts are one variable `n` (`n = 0` at the top, `if (n == 0x80) fin = 1; n = 0;` before the orbs): the second web is a
+  temporary (the fx_s80b_step lever); declarations `i, j, fin, n`; the in-fx_volley_aim `Vec`s declared `d, a, b`
+  (stack offsets); `w->prog_m[i] += w->acc_m * w->frame + w->rate_m;` (and `_o`).
+* **`_unresolved`** (both): the start's twelve (b128) / six (b123) `fn_800ACEB0` calls and their two `effect_get_arg_*` values are a
+  `static inline` helper (`fx_b128_attach_points`, `fx_b123_attach_points`). Evidence: the dump shows MWCC coalescing the arg_b
+  result copy into the variable only in the frame part (where the variable is the split second web, a temporary), and the target
+  does the opposite, so the start's values are temporaries: an inline helper's locals. b123's camera shake: the x and z offsets
+  are `0.0f * fn_800A99F4(f << 13)` and `0.0f * fn_800A99F4(frame * 0x3000 + 0x4000)` (MWCC folds the product to 0, keeps the call:
+  the target loads 0.0 right after the first call and copies it after the third). Declarations `f, i, t0, t1, ret` in both.
+* **b123 `.rodata`**: `surge/fx_surge_init_dead.inc` after the pool prefix (b129/b132's stand-in), the uncalled library start
+  `volley/fx_volley_init.inc` (b128's start) right before `fx_volley_step_r1`, and the module's own starts `fx_surge_init_p2`,
+  `fx_volley_init_p1` after `_unresolved` (prototypes after the `.init` pragma). Then the pool is identical; all functions were
+  exact without further edits. b128's `.rodata` was already identical.
+* **z094 `fx_volley_place_r1`**: S1's `fx_volley_place` body (exact).
+
+Leads (other lanes' files): z094's `fx_vk_orbs_draw` (91.6) and `fx_vk_pairs_draw` look like the orbs3/pairs128 draws (try
+`FxPrim1`, `Vec pp[2]`); the chain modules (b001, b003, b006, b013, b127) and the duet trio (b115, b124, b126) are now down to their
+own bodies (chain draw/init, grid4x96 draw, duet place/draws).
+
+Tools (`build/cw/worker_tools/v2/`): `vr.py VARFILE [--apply NAME]` (variant runner over an edited file, scores with link1's
+`fsc.py`), `tdis.py MOD FUNC [ours] [--stack]` (listing or stack-offset census), `rodump.py MOD [ours]` (pool words with floats),
+`bodycmp.py`, `rebody.py SRC DST [old=new]` (copy one body over another keeping the header), `fz.py OLD NEW` (fuzzy drops and
+rises), the `v_*.py` variant files.
