@@ -684,7 +684,10 @@ def loops_of(S):
 
 def call_list(S):
     return [(k, r["callee"] or ("<indirect>" if r["ins"].kind == "icall" else "?")) for k, r in enumerate(S.rows)
-            if r["ins"].kind in ("call", "icall")]
+            if r["ins"].kind in ("call", "icall") and not SAVEREST.match(r["callee"] or "")]
+
+
+SAVEREST = re.compile(r"_(save|rest)[gf]pr_\d+$")
 
 
 ARG_R = {"r%d" % i for i in range(3, 11)}
@@ -961,7 +964,7 @@ def diagnose(T, C, objs=None, effect=False):
         claimed_t.update(trows)
         claimed_c.update(crows)
         e = ev(T, trows, "orig") + ev(C, crows, "ours") + (extra_ev or [])
-        finds.append(Finding(kind, sub, text, nw, e, hints_for(hkey or "%s/%s" % (kind, sub), effect)))
+        finds.append(Finding(kind, sub, text, nw, e, hints_for(hkey or "%s/%s" % (kind, sub), effect)[:5]))
 
     nT, nC = len(T.rows), len(C.rows)
 
@@ -1268,25 +1271,52 @@ def diagnose(T, C, objs=None, effect=False):
     # dataflow of paired arithmetic: the same instruction computing from other producers (association, an offset
     # added at another step, a base folded in another order)
     swapped = set(x[0] for lst in oo.values() for x in lst) | set(x[0] for x in co)
+    # compared per paired block as a multiset of (instruction, producers), so two like instructions issued in the
+    # other order (two pointer increments) do not count
+    ARN = ("add", "addi", "addis", "subf", "fadds", "fsubs", "mullw", "fmuls", "fmadds", "or")
+
+    def dsig(S, k):
+        sl = [x for x, rn in S.rows[k]["uses"] if isinstance(x, int)]
+        return (S.rows[k]["tok"], tuple(sorted(map(repr, (S.src_tok(k, x) for x in sl)))))
     dfl = []
+    byblk = collections.defaultdict(lambda: ([], []))
     for kt, kc in D.match.items():
-        if kt in swapped:
+        if kt in swapped or T.rows[kt]["ins"].name not in ARN:
             continue
-        nm = T.rows[kt]["ins"].name
-        if nm not in ("add", "addi", "addis", "subf", "fadds", "fsubs", "mullw", "fmuls", "fmadds", "or"):
+        byblk[T.block_of[kt]][0].append(kt)
+        byblk[T.block_of[kt]][1].append(kc)
+    for tb, (ts, cs) in byblk.items():
+        st = collections.Counter(dsig(T, k) for k in ts)
+        sc = collections.Counter(dsig(C, k) for k in cs)
+        if st == sc:
             continue
-        sl_t = [sl for sl, rn in T.rows[kt]["uses"] if isinstance(sl, int)]
-        sl_c = [sl for sl, rn in C.rows[kc]["uses"] if isinstance(sl, int)]
-        if sl_t != sl_c:
-            continue
-        a = sorted(map(repr, (T.src_tok(kt, sl) for sl in sl_t)))
-        b = sorted(map(repr, (C.src_tok(kc, sl) for sl in sl_c)))
-        if a != b:
-            dfl.append((kt, kc))
+        extra_t = st - sc
+        extra_c = sc - st
+        for kt, kc in zip(ts, cs):
+            a, b = dsig(T, kt), dsig(C, kc)
+            if extra_t.get(a, 0) > 0 and extra_c.get(b, 0) > 0:
+                extra_t[a] -= 1
+                extra_c[b] -= 1
+                dfl.append((kt, kc))
     if dfl:
+        def pn(S, k):
+            out = []
+            for sl, rn in S.rows[k]["uses"]:
+                if not isinstance(sl, int):
+                    continue
+                t = S.src_tok(k, sl)
+                if t[0] == "E":
+                    out.append("entry " + t[1])
+                elif t[0] == "call":
+                    out.append("call " + str(t[1]))
+                else:
+                    out.append(t[0] + ("" if len(t) < 5 or t[4] is None else " %#x" % t[4]))
+            return "(" + ", ".join(out) + ")"
         add("arithmetic", "reassoc", "%d paired add/multiply instruction(s) compute from other producers (sums or "
             "products associated differently, an offset or base added at another step)" % len(dfl),
-            [a for a, b in dfl], [b for a, b in dfl], words=len(dfl))
+            [a for a, b in dfl], [b for a, b in dfl], words=len(dfl),
+            extra_ev=["+%#x %s: orig reads %s, ours %s" % (T.rows[a]["off"], T.rows[a]["ins"].name, pn(T, a), pn(C, b))
+                      for a, b in dfl[:4]])
         df_words = len(dfl) + len(swapped)
     else:
         df_words = len(swapped)
@@ -1469,8 +1499,10 @@ def diagnose(T, C, objs=None, effect=False):
             return True
         rs = (w >> 21) & 31
         return op in (36, 32, 54, 50) and rs >= 14 and (S.block_of[k] == 0 or S.block_of[k] == len(S.blocks) - 1)
-    svT = [k for k in D.t_left if k not in claimed_t and stackish(T, k) and saveish(T, k)]
-    svC = [k for k in D.c_left if k not in claimed_c and stackish(C, k) and saveish(C, k)]
+    svT = [k for k in D.t_left if k not in claimed_t and ((stackish(T, k) and saveish(T, k))
+                                                            or SAVEREST.match(T.rows[k]["callee"] or ""))]
+    svC = [k for k in D.c_left if k not in claimed_c and ((stackish(C, k) and saveish(C, k))
+                                                            or SAVEREST.match(C.rows[k]["callee"] or ""))]
     if svT or svC:
         add("frame", "saved", "callee-saved register saves/restores: %d orig-only, %d ours-only (another number of "
             "values kept across calls)" % (len(svT), len(svC)), svT, svC, hkey="frame/saved")
@@ -1876,14 +1908,32 @@ def write_index(out, rows, rep):
             kind_jobs[k] += 1
             kind_inst[k] += len(r["instances"])
     kind_units = collections.Counter()
-    kind_only = collections.Counter()
     for un, kc in unit_kinds.items():
-        ks = [k for k in kc if k not in ("register-only", "displacement/pool", "displacement/stack", "frame/size")]
         for k in set(kc):
             kind_units[k] += 1
-        top = set(k.split("/")[0] for k in ks)
-        if len(top) == 1:
-            kind_only[list(top)[0]] += 1
+    structset = set(id(r) for r in struct)
+    unit_prim = collections.defaultdict(collections.Counter)
+    for r in rows:
+        p = r["primary"] if id(r) in structset else "register-only"
+        for a, b in r["instances"]:
+            unit_prim[a][p] += 1
+    plan_with = collections.Counter()
+    plan_only = collections.Counter()
+    plan_top_with = collections.Counter()
+    plan_top_only = collections.Counter()
+    plan_inst = collections.Counter()
+    for un, pc in unit_prim.items():
+        ks = [k for k in pc if k != "register-only"]
+        for k in ks:
+            plan_with[k] += 1
+            plan_inst[k] += pc[k]
+        if len(ks) == 1:
+            plan_only[ks[0]] += 1
+        tops = set(k.split("/")[0] for k in ks)
+        for t in tops:
+            plan_top_with[t] += 1
+        if len(tops) == 1:
+            plan_top_only[list(tops)[0]] += 1
     tsv = open(os.path.join(out, "structural_index.tsv"), "w", newline="")
     tsv.write("rank\tunit\tfunction\tfuzzy\tstruct_words\torder_words\tinsns_orig\tinsns_ours\tprimary\tkinds\t"
               "instances\tdefuse\n")
@@ -1893,36 +1943,53 @@ def write_index(out, rows, rep):
             r["ours_insns"], r["primary"], ",".join(r["kinds"]), len(r["instances"]), r.get("defuse", "?")))
     tsv.close()
     L = ["# Structural diagnoses (tools/struct_diag.py)", ""]
-    L.append("Generated %s. %d jobs (%d instances); %d with a structural or order difference. Ranked by structural "
-             "words (instructions with no counterpart in the alignment), then order words (instructions of permuted "
-             "blocks). Each job's `structural.md` lists the findings with evidence and the levers the docs give for "
-             "that kind." % (time.strftime("%Y-%m-%d %H:%M"), len(rows), sum(len(r["instances"]) for r in rows),
-                             len(struct)))
+    L.append("Generated %s. %d jobs (%d instances); %d with a structural or order difference (the rest differ in "
+             "registers or pool offsets only). Ranked by structural words (instructions with no counterpart in the "
+             "alignment, a move across blocks once, plus paired instructions that read other producers), then order "
+             "words (instructions issued in another order inside a block). Each job's `structural.md` lists the "
+             "findings with evidence (offsets from the function start) and the levers the docs give for that kind; "
+             "the primary kind is the finding with the most structural words, else the most order words." % (
+                 time.strftime("%Y-%m-%d %H:%M"), len(rows), sum(len(r["instances"]) for r in rows), len(struct)))
     L.append("")
-    L.append("## Kinds overall")
+    L.append("## Planning view")
     L.append("")
-    L.append("| kind | jobs | instances | words claimed | units/modules with it | primary in jobs |")
+    L.append("Per primary kind: how many units/modules have at least one non-exact function whose primary kind it is "
+             "(a lever for it brings them closer), and in how many it is the primary kind of *every* structural "
+             "function left (a lever for it leaves only register work there).")
+    L.append("")
+    L.append("| primary kind | jobs | instances | units/modules with it | units/modules where it is the only one |")
+    L.append("|---|---|---|---|---|")
+    for k, n in plan_with.most_common():
+        L.append("| %s | %d | %d | %d | %d |" % (k, prim_jobs[k], plan_inst[k], n, plan_only[k]))
+    L.append("")
+    L.append("By top-level kind:")
+    L.append("")
+    L.append("| kind | units/modules with it as a primary | where it is every primary |")
+    L.append("|---|---|---|")
+    for k, n in plan_top_with.most_common():
+        L.append("| %s | %d | %d |" % (k, n, plan_top_only[k]))
+    L.append("")
+    L.append("## All findings by kind")
+    L.append("")
+    L.append("A function usually has several findings; `words` are the structural words a kind explains (frame, "
+             "pool, call-argument and order findings explain none by definition).")
+    L.append("")
+    L.append("| kind | jobs | instances | words | units/modules with it | primary in jobs |")
     L.append("|---|---|---|---|---|---|")
     for k, n in sorted(kind_jobs.items(), key=lambda kv: -kv[1]):
         L.append("| %s | %d | %d | %d | %d | %d |" % (k, n, kind_inst[k], kind_words[k], kind_units[k], prim_jobs[k]))
     L.append("")
-    L.append("## Planning view")
+    L.append("## Units and modules: what blocks them")
     L.append("")
-    L.append("Units/modules whose remaining structural findings all fall in one top-level kind (a lever for that kind "
-             "would leave only register work), ignoring pool/stack displacements and frame size notes:")
+    L.append("Primary kind of each non-exact function (instances counted in their own unit), units with the fewest "
+             "non-exact functions first.")
     L.append("")
-    L.append("| kind | units/modules where it is the only kind left |")
-    L.append("|---|---|")
-    for k, n in kind_only.most_common():
-        L.append("| %s | %d |" % (k, n))
-    L.append("")
-    L.append("## Units and modules: which kinds block them")
-    L.append("")
-    L.append("| unit | non-exact | kinds (jobs) |")
-    L.append("|---|---|---|")
+    L.append("| unit | non-exact | register-only | primary kinds of the rest |")
+    L.append("|---|---|---|---|")
     for un in sorted(unit_n, key=lambda x: (unit_n[x], x)):
-        kc = unit_kinds[un]
-        L.append("| %s | %d | %s |" % (un, unit_n[un], ", ".join("%s %d" % kv for kv in kc.most_common(6))))
+        pc = unit_prim[un]
+        rest = [(k, v) for k, v in pc.most_common() if k != "register-only"]
+        L.append("| %s | %d | %d | %s |" % (un, unit_n[un], pc["register-only"], ", ".join("%s %d" % kv for kv in rest)))
     L.append("")
     L.append("## Functions (fewest structural words first)")
     L.append("")
@@ -1956,29 +2023,30 @@ def add_struct_column(idx, rows, out):
             by[(a, b)] = r
     text = open(idx, encoding="utf-8").read().split("\n")
     outl = []
-    in_tab = False
+    cols = None
     for l in text:
-        if l.startswith("| rank |") and "| structural |" not in l:
-            in_tab = True
+        if l.startswith("| ") and " function " in l and " unit " in l and "| structural |" not in l and cols is None:
+            hdr = [c.strip() for c in l.strip().strip("|").split("|")]
+            cols = (hdr.index("function"), hdr.index("unit"))
             outl.append(l + " structural |")
             continue
-        if in_tab and l.startswith("|---"):
+        if cols is not None and l.startswith("|---"):
             outl.append(l + "---|")
             continue
-        if in_tab and l.startswith("| ") and not l.startswith("| rank"):
-            cells = [c.strip() for c in l.strip("|").split("|")]
+        if cols is not None and l.startswith("| "):
+            cells = [c.strip() for c in l.strip().strip("|").split("|")]
             r = None
-            if len(cells) > 4:
-                fn = re.sub(r"^\[([^\]]+)\].*$", r"\1", cells[4]) if cells[4].startswith("[") else cells[4]
-                r = by.get((cells[3], fn)) or by.get((cells[2], cells[3]))
+            if len(cells) > max(cols):
+                fn = re.sub(r"^\[([^\]]+)\].*$", r"\1", cells[cols[0]])
+                r = by.get((cells[cols[1]], fn))
             if r is not None:
                 outl.append(l + " [%s %d](%s/%s/structural.md) |" % (r["primary"], r["struct_words"], r["unit"],
                                                                      r["func"]))
             else:
                 outl.append(l + "  |")
             continue
-        if in_tab and not l.startswith("|"):
-            in_tab = False
+        if cols is not None and not l.startswith("|"):
+            cols = None
         outl.append(l)
     open(idx, "w", encoding="utf-8").write("\n".join(outl))
 
