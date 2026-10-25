@@ -8,8 +8,7 @@
  */
 static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
 {
-    u32 u;
-    s32 i;
+    int u;
     s32 k;
     s32 ret;
 
@@ -90,24 +89,24 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->k138 = 40.0f;
     w->k13c = 1.0f;
     w->k140 = 2.0f;
-    for (i = 0; i < 2; i++) {
-        w->fade[i] = 0x4000;
-        w->n[i] = 0;
-        if (i == 0) {
-            w->kx[i] = w->k138;
-            w->ky[i] = w->k13c;
-            w->kz[i] = w->k140;
+    for (u = 0; u < 2; u++) {
+        w->fade[u] = 0x4000;
+        w->n[u] = 0;
+        if (u == 0) {
+            w->kx[u] = w->k138;
+            w->ky[u] = w->k13c;
+            w->kz[u] = w->k140;
         } else {
-            w->kx[i] = w->k138 * w->k98;
-            w->ky[i] = w->k13c * w->k98;
-            w->kz[i] = w->k140 * w->k98;
+            w->kx[u] = w->k138 * w->k98;
+            w->ky[u] = w->k13c * w->k98;
+            w->kz[u] = w->k140 * w->k98;
         }
-        w->cw[0][i] = 0x80;
-        w->cw[1][i] = 0x70;
-        w->cw[2][i] = 0x60;
-        w->cw[3][i] = 0x80;
-        w->cw[4][i] = 0x20;
-        w->cw[5][i] = 0;
+        w->cw[0][u] = 0x80;
+        w->cw[1][u] = 0x70;
+        w->cw[2][u] = 0x60;
+        w->cw[3][u] = 0x80;
+        w->cw[4][u] = 0x20;
+        w->cw[5][u] = 0;
     }
     w->k169 = 0x80;
     w->k168 = w->k169;

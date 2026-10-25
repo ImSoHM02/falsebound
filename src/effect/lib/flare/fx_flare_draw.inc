@@ -14,7 +14,7 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
     f32 ex;
     Vec pts[4];
     f32 hx;
-    f32 wy;
+    f32 ey;
     s32 i;
     FxQuadT q;
     s32 a;
@@ -23,15 +23,15 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
     FxQuadCP p3;
     s32 p;
     f32 wx;
-    s32 b;
     FxProjSlot24 vp;
     Vec cv[4];
     Vec off;
-    f32 ey;
+    f32 wy;
     GfxOT* ot;
     Vec wob;
+    f32 t;
 
-    i = w->phase;
+    a = w->phase;
     ot = fn_800A1998();
     dead.flags = 0;
     dead.tag = 0x28;
@@ -82,15 +82,15 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
     math_world_to_view(&s->pos, host->view, &vp.pos, &depth);
     c = vp.pos;
     su = 633.0f / -c.z;
+    wx = w->wob_x * su;
+    wy = w->wob_y * su;
+    hx = w->half_w * su;
+    hy = w->half_h * su;
     ex = c.x * su;
     ey = c.y * su;
     e.x = ex;
     e.y = ey;
     e.z = -633.0f;
-    hx = w->half_w * su;
-    hy = w->half_h * su;
-    wx = w->wob_x * su;
-    wy = w->wob_y * su;
     pts[0] = e;
     pts[1] = e;
     pts[2] = e;
@@ -103,8 +103,6 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
     pts[2].y -= hy;
     pts[3].x -= hx;
     pts[3].y -= hy;
-    a = i;
-    b = i;
     for (i = 0; i < 10; i++) {
         q.q.v[0].color.r = w->col[0];
         q.q.v[0].color.g = w->col[1];
@@ -149,15 +147,17 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
         } else if (p > 0x4000) {
             p = 0x4000;
         }
-        off.x = (-(w->grow_x * (f32)p / 16384.0f) * ex) / 320.0f;
-        off.y = (-(w->grow_y * (f32)p / 16384.0f) * ey) / 240.0f;
+        t = -(w->grow_x * (f32)p / 16384.0f);
+        off.x = (t * ex) / 320.0f;
+        t = -(w->grow_y * (f32)p / 16384.0f);
+        off.y = (t * ey) / 240.0f;
         off.z = 0.0f;
         PSVECAdd(&off, &cv[0], &cv[0]);
         PSVECAdd(&off, &cv[1], &cv[1]);
         PSVECAdd(&off, &cv[2], &cv[2]);
         PSVECAdd(&off, &cv[3], &cv[3]);
-        wob.x = wx * fn_800A99F4(a);
-        wob.y = wy * fn_800A99F4(b);
+        wob.x = wx * fn_800A99F4(a + i * 0x3583);
+        wob.y = wy * fn_800A99F4(a + i * 0x5583);
         wob.z = 0.0f;
         PSVECAdd(&wob, &cv[0], &cv[0]);
         PSVECAdd(&wob, &cv[1], &cv[1]);
@@ -189,7 +189,5 @@ static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s
         q.q.v[3].pos.x += cv[3].x;
         q.q.v[3].pos.y += cv[3].y;
         gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (depth + w->bias[i])));
-        a += 0x3583;
-        b += 0x5583;
     }
 }

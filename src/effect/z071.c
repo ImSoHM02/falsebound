@@ -10,13 +10,17 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x160 _unresolved */
-#include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x4D0 */
 #include "effect/lib/path3/fx_path3_init.inc" /* @text 0x850 */
 #include "effect/lib/path3/fx_path3_update.inc" /* @text 0xE40 */
 #include "effect/lib/path3/fx_path3_place_a.inc" /* @text 0x148C */
 #include "effect/lib/path3/fx_path3_draw_a.inc" /* @text 0x17C0 */
 #include "effect/lib/path3/fx_path3_place_bc.inc" /* @text 0x1C74 */
 #include "effect/lib/path3/fx_path3_draw_bc.inc" /* @text 0x21B0 */
+/* The library copy of the orb ring start at its pool place (nothing calls it; the linker strips it); the module's own
+ * copy is defined after _unresolved. */
+#define fx_dual128_init_p1 fx_dual128_init_p1_lib
+#include "effect/lib/init/fx_dual128_init_p1.inc"
+#undef fx_dual128_init_p1
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2B58 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x2D88 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x2F30 */
@@ -39,4 +43,6 @@
 #define PTH_T_MOVE2 0x6E
 #define PTH_T_S1 0xAA
 #define PTH_T_S2 0xBE
+static s32 fx_dual128_init_p1(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 #include "effect/lib/path2/path2_unresolved.inc"
+#include "effect/lib/init/fx_dual128_init_p1.inc" /* @text 0x4D0 */
