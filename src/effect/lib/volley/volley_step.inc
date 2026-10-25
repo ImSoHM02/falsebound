@@ -11,9 +11,9 @@
  */
 static inline void fx_volley_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec b;
-    Vec a;
     Vec d;
+    Vec a;
+    Vec b;
     f32 len;
 
     a = *pa;
@@ -29,19 +29,19 @@ static inline void fx_volley_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
 {
     FxVolleyScratch sc;
+    FxVolleyScratch* sp = &sc;
     s32 i;
     s32 j;
     s32 fin;
-    s32 done;
     s32 n;
 
     fn_800A1998();
-    done = 0;
+    n = 0;
     fin = 0;
     for (i = 0; i < w->count; i++) {
         w->dst = ctl->dst;
         PSVECSubtract(&w->dst, &w->pos[i], &w->dir);
-        sc.len[i] = PSVECMag(&w->dir);
+        sp->len[i] = PSVECMag(&w->dir);
         fx_volley_aim(ctl, &w->pos[i], &w->dst);
         ctl->pos = w->pos[i];
         ctl->scale.x = 1.0f;
@@ -111,7 +111,7 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
                 } else {
                     w->prog_t[i][j] -= 0x4000;
                 }
-                w->org[i][j] = sc.pos[i];
+                w->org[i][j] = sp->pos[i];
             }
         }
     }
@@ -129,7 +129,7 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
             if (0xFFFF <= w->stage && w->prog_m[i] < 0) {
                 w->prog_m[i] = 0x4000;
             } else {
-                w->prog_m[i] = w->rate_m + (w->acc_m * w->frame + w->prog_m[i]);
+                w->prog_m[i] += w->acc_m * w->frame + w->rate_m;
             }
             if (w->prog_m[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -137,12 +137,12 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
                     w->start_m[i] = w->dst;
                     w->lap_m[i]++;
                 } else {
-                    done++;
+                    n++;
                     w->prog_m[i] = 0x4000;
                 }
             }
         }
-        if (done == 0x80) {
+        if (n == 0x80) {
             fin = 1;
         }
         n = 0;
@@ -150,7 +150,7 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
             if (0xFFFF <= w->stage && w->prog_o[i] < 0) {
                 w->prog_o[i] = 0x4000;
             } else {
-                w->prog_o[i] = w->rate_o + (w->acc_o * w->frame + w->prog_o[i]);
+                w->prog_o[i] += w->acc_o * w->frame + w->rate_o;
             }
             if (w->prog_o[i] > 0x4000) {
                 if (w->stage < 0xFFFF) {
