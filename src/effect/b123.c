@@ -10,8 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/surge/fx_surge_init_p2.inc" /* @text 0x62C */
-#include "effect/lib/volley/fx_volley_init_p1.inc" /* @text 0xC30 */
+#include "effect/lib/surge/fx_surge_init_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x12A0 */
 #include "effect/lib/surge/fx_surge_step.inc" /* @text 0x1500 */
 #include "effect/lib/surge/fx_surge_sparks_place.inc" /* @text 0x1F1C */
@@ -22,6 +21,7 @@
 #include "effect/lib/surge/fx_surge_bursts_draw.inc" /* @text 0x2F04 */
 #include "effect/lib/prim/fx_pulses4_step.inc" /* @text 0x36E4 */
 #include "effect/lib/surge/fx_surge_pulses_draw.inc" /* @text 0x388C */
+#include "effect/lib/volley/fx_volley_init.inc"
 #include "effect/lib/volley/fx_volley_step_r1.inc" /* @text 0x3EDC */
 #include "effect/lib/volley/fx_volley_place.inc" /* @text 0x484C */
 #include "effect/lib/volley/fx_volley_disc_draw.inc" /* @text 0x4B1C */
@@ -31,8 +31,19 @@
 #include "effect/lib/ring/fx_pairs128_draw_r5.inc" /* @text 0x584C */
 #include "effect/lib/ring/fx_motes96_place_r1.inc" /* @text 0x5C14 */
 #include "effect/lib/orb/fx_orbs3_draw_r3.inc" /* @text 0x5E34 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
+static s32 fx_surge_init_p2(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w);
+static s32 fx_volley_init_p1(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w);
+
 /* The controller, the surge's work area (+0x30C) and the volley's (after it). */
 typedef struct FxB123Top {
     /* 0x0000 */ FxWaveCtl ctl;
@@ -46,6 +57,23 @@ typedef struct FxB123Cam {
     /* 0x00 */ u8 pad0[0x30];
     /* 0x30 */ Vec cam[4];
 } FxB123Cam;
+
+/* The start's attachment points (an inline helper in the original, as in b128: its values are temporaries). */
+static inline void fx_b123_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x16);
+    fn_800ACEB0(t0, 1, 0x15);
+    fn_800ACEB0(t0, 2, 0x23);
+    fn_800ACEB0(t0, 3, 0x24);
+    fn_800ACEB0(t0, 4, 0x25);
+    fn_800ACEB0(t0, 5, 0x26);
+    fn_800ACEB0(t1, 0, 1);
+}
 
 /*
  * The effect function of b123: the surge of b132 (red light) followed by a volley of four shots. The start saves the
@@ -66,10 +94,10 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     FxVolleyWork* v = (FxVolleyWork*)(s + 1);
     FxB123Cam* c = (FxB123Cam*)s;
     Vec dir;
+    s32 f;
+    s32 i;
     s32 t0;
     s32 t1;
-    s32 i;
-    s32 f;
     s32 ret;
 
     if (cmd >= 0) {
@@ -87,15 +115,7 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x16);
-        fn_800ACEB0(t0, 1, 0x15);
-        fn_800ACEB0(t0, 2, 0x23);
-        fn_800ACEB0(t0, 3, 0x24);
-        fn_800ACEB0(t0, 4, 0x25);
-        fn_800ACEB0(t0, 5, 0x26);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b123_attach_points();
         return 0;
     }
     w->ctl.running = 0;
@@ -147,29 +167,28 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
         if (f >= 0x7D && f < 0xAF) {
             f32 amp;
             f32 t;
-            f32 zero;
+            f32 dz;
+            f32 dx;
 
             /* The first test is never true inside this window (a leftover of another timing). */
             if (f >= 0x1F && f < 0x48) {
-                fn_800A99F4(f << 13);
-                zero = 0.0f;
+                dx = 0.0f * fn_800A99F4(f << 13);
                 amp = 3.0f * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-                fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+                dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
             } else {
-                fn_800A99F4(f << 13);
-                zero = 0.0f;
+                dx = 0.0f * fn_800A99F4(f << 13);
                 t = 8.0f * (f32)(f - 0x7D);
                 amp = (8.0f - t / 50.0f) * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-                fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+                dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
             }
             c->cam[2] = c->cam[0];
             c->cam[3] = c->cam[1];
             c->cam[2].y = c->cam[2].y + amp;
             c->cam[3].y = c->cam[3].y + amp;
-            c->cam[2].x = c->cam[2].x + zero;
-            c->cam[3].x = c->cam[3].x + zero;
-            c->cam[2].z = c->cam[2].z + zero;
-            c->cam[3].z = c->cam[3].z + zero;
+            c->cam[2].x = c->cam[2].x + dx;
+            c->cam[3].x = c->cam[3].x + dx;
+            c->cam[2].z = c->cam[2].z + dz;
+            c->cam[3].z = c->cam[3].z + dz;
             cam_set_eye(0, &c->cam[2]);
             cam_set_interest(0, &c->cam[3]);
         } else {
@@ -191,3 +210,6 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/surge/fx_surge_init_p2.inc" /* @text 0x62C */
+#include "effect/lib/volley/fx_volley_init_p1.inc" /* @text 0xC30 */

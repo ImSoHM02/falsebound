@@ -49,7 +49,7 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,
 b065, b066, b067, b068, b070, b071, b072, b075, b076, b079, b080, b081, b083, b090, b103, b111, b113, b114, b116, b117, b118, b129,
 b131, b132, b136, b138, b140, b141, b142, b145, b148, b150, b154, b162, b163, b165, b167, b168, b169, b172, b173, b174, b180,
-b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146; link lane 15 (2026-10-24): z154, b053, b094, b097, b166; lane L4 (2026-10-25): b130, b149, b157.
+b181, b182, z267, z276, z278; link lane 9: b012, b033, b036, b038, b042, b095, b108, b109, b112, b139, b144; link lane 10: z097, z111, z149; link lane 11: b015, b045, b073, b146; link lane 15 (2026-10-24): z154, b053, b094, b097, b166; lane L4 (2026-10-25): b130, b149, b157. Lane V2 (2026-10-26): b123, b128.
 
 ## 2. Workflow and gates
 
@@ -201,6 +201,9 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **`addi rX,seed,0x4000` computed in an inner loop in the target, hoisted to the preheader in ours** | Type the angle seeds `s32`, not `int`: the `int` to `long` conversion of the call argument is what gets hoisted (`fx_tr48_trail_place`, `fx_tr48_sparks_place`; lane T1). |
 | **A per-iteration float coloured above every named local** | Reuse an earlier dead variable for it (`u0 = s->spark_scale[i][j];` after the uv stores): a variable's second job is a temp (`fx_tr48_sparks_draw`; lane T1). |
 | **`v0 + v1 - 1` computes `v1 - 1` first in the target** | Write it without parentheses, `fx->tex_v0 + fx->tex_v1 - 1`; `v0 + (v1 - 1)` gets reassociated to `(v1 + v0) - 1` (`fx_tr48_sparks_draw`; lane T1). |
+| **A call result's copy coalesced in one branch, `mr r0,r3; mr r3,rX; mr rT,r0` in the other** | Only temporaries coalesce: the coalescing branch's values are an inline helper's locals (`fx_b128_attach_points`, b123/b128 `_unresolved`; lane V2). |
+| **A zero offset loaded right after a discarded call, copied after another** | `0.0f * call(...)`: MWCC folds it to 0 and keeps the call (b123's camera shake; lane V2). |
+| **Never-read copy of a projected end kept at its own slot** | `Vec pp[2]` for both ends with `FxPrim1 dead` as the projection slot (`fx_pairs128_draw*`; lane V2). |
 
 ### 4a. Stack layout (GC/1.3.2)
 

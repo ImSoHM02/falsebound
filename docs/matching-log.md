@@ -988,3 +988,18 @@ top of the ring body). Both split webs are temps, so the backend CSE turns the `
 angle's split web is created before `j`'s. `fx_disc_draw` (b027, b028), `_r2` (z132), `_n1` (z270, z299) exact with M2's `void* sv`
 lever. `fx_mb_draw` and `fx_mb_update` not closed (rows in `hard-functions.md`), so the trio is still unlinked (two bodies short).
 Details: `effect-lib.md` "Lane M3".
+
+### Lane V2 (2026-10-26): the volley pair b128 and b123 linked
+
+Both modules are exact and linked (134 of 233). The shared bodies came first: `fx_volley_trail_draw` (+ z094's `_r1`) through
+`vg_trail_draw`'s shape (`u8` colour locals, the angle written inside the sprite loop, `n` read before `spin`; one variant
+round), `fx_orbs3_draw*` through `FxPrim1` as the projection slot plus the angle as one sum (`i * 0x1850 + (i % 3) * 0x850 +
+base`) and the glow colours computed before the stores (a 60-order statement search), `fx_pairs128_draw*` through `FxPrim1 dead`,
+`Vec pp[2]` for the two projected ends (the original keeps the never-read copy of the second end), `out` declared before `dead`
+and the uv declarations `v1, u1, v0, u0`; `volley_step` (GC/2.6 differs from GC/1.3.2 here, no dumps) through `FxVolleyScratch*
+sp = &sc;` for the two loops, one count variable for the spark and orb counts and `prog += acc * frame + rate`. The
+`_unresolved` of both: the start's attachment points are an inline helper (only temporaries coalesce a call result's copy),
+b123's camera-shake x/z offsets are `0.0f * fn_800A99F4(...)`, declarations `f, i, t0, t1, ret`. b123's `.rodata` needed the
+surge start stand-in (as b129/b132), the uncalled library start `fx_volley_init` before the step and its two starts after
+`_unresolved`. The `fx_orbs3_draw` and `fx_pairs128_draw` copies of ten other modules took the same text (pairs128 exact
+everywhere, orbs3 pool-only), and z094's `fx_volley_place_r1` took S1's body. Details: `effect-lib.md` "Lane V2".

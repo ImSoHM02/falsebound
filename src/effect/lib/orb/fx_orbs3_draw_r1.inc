@@ -38,11 +38,7 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
     FxQuad1C q;
     FxQuad1C q2;
     FxQuad1C q3;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
-    Vec vp;
+    FxPrim1 p2;
     Vec va;
     Vec vb;
     Vec vc;
@@ -50,7 +46,6 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
     s32 i;
     s32 base;
     s32 a;
-    s32 acc;
     f32 sz;
     f32 su;
     f32 sv;
@@ -121,11 +116,10 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
-    acc = 0;
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = acc + ((i % 3) * 0x850 + base);
-            math_world_to_view(&s->pos[i], view3d->view, &vp, &depth);
+            a = i * 0x1850 + (i % 3) * 0x850 + base;
+            math_world_to_view(&s->pos[i], view3d->view, &p2.pos, &depth);
             if (s->alpha1[i] != 0) {
                 cr = w->col1[0];
                 cg = w->col1[1];
@@ -135,7 +129,7 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = s->alpha1[i];
-                    va = vp;
+                    va = p2.pos;
                     sz = s->size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -157,7 +151,7 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
                     q2.color.g = cg;
                     q2.color.b = cb;
                     q2.color.a = s->alpha1[i];
-                    vb = vp;
+                    vb = p2.pos;
                     sz = s->size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -178,11 +172,14 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
             }
             if (s->alpha2[i] != 0) {
                 if (i % 2 != 0) {
-                    vc = vp;
+                    cr = FX_DIV(w->col2[0] * s->alpha2[i], w->col2_max);
+                    cg = FX_DIV(w->col2[1] * s->alpha2[i], w->col2_max);
+                    cb = FX_DIV(w->col2[2] * s->alpha2[i], w->col2_max);
+                    q3.color.r = cr;
+                    q3.color.g = cg;
+                    q3.color.b = cb;
                     q3.color.a = s->alpha2[i];
-                    q3.color.r = FX_DIV(w->col2[0] * s->alpha2[i], w->col2_max);
-                    q3.color.g = FX_DIV(w->col2[1] * s->alpha2[i], w->col2_max);
-                    q3.color.b = FX_DIV(w->col2[2] * s->alpha2[i], w->col2_max);
+                    vc = p2.pos;
                     sz = 1.5f * s->size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -202,6 +199,5 @@ static void fx_orbs3_draw_r1(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr1* w, Fx
                 }
             }
         }
-        acc += 0x1850;
     }
 }

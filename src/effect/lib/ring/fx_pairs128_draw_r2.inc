@@ -31,17 +31,15 @@ typedef struct FxPairs128DrawScratch_fxpairs128drawr2 {
 static void fx_pairs128_draw_r2(FxWaveHost230* host, FxPairs128DrawWork_fxpairs128drawr2* w, FxPairs128DrawScratch_fxpairs128drawr2* s)
 {
     FxQuadT q;
-    GfxPrim dead;
+    Vec out[4];
+    FxPrim1 dead;
     GfxOT* ot;
     f32 zr[2];
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
-    Vec out[4];
-    f32 u0;
+    Vec pp[2];
+    f32 v1;
     f32 u1;
     f32 v0;
-    f32 v1;
+    f32 u0;
     s32 i;
     u8 cr;
     u8 cg;
@@ -49,13 +47,13 @@ static void fx_pairs128_draw_r2(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
     u8 ca;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -112,11 +110,11 @@ static void fx_pairs128_draw_r2(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            math_world_to_view(&s->pts[i][0], host->view, &tmpx.pos, &zr[0]);
-            pc = tmpx.pos;
-            math_world_to_view(&s->pts[i][1], host->view, &tmpx.pos, &zr[1]);
-            cur = tmpx.pos;
-            fx_strip_quad(out, pc, cur, zr, s->size[i], 0.7f * s->size[i]);
+            math_world_to_view(&s->pts[i][0], host->view, &dead.pos, &zr[0]);
+            pp[0] = dead.pos;
+            math_world_to_view(&s->pts[i][1], host->view, &dead.pos, &zr[1]);
+            pp[1] = dead.pos;
+            fx_strip_quad(out, pp[0], pp[1], zr, s->size[i], 0.7f * s->size[i]);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];

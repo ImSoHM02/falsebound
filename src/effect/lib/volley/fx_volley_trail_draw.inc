@@ -16,14 +16,18 @@ static void fx_volley_trail_draw(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratc
     s32 j;
     s32 a;
     s32 spin;
-    f32 zb;
     f32 sz;
+    f32 zb;
     f32 su;
     f32 sv;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = fn_800A1998();
-    spin = w->spin_t * w->frame;
     n = w->count;
+    spin = w->spin_t * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -50,14 +54,18 @@ static void fx_volley_trail_draw(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratc
     p2.hdr.next = NULL;
     prim_set_mtx(&p2.hdr, 1);
     for (i = 0; i < n; i++) {
-        a = i * 0x1850 + ((i % 3) * 0x850 + spin);
         for (j = 0; j < 32; j++) {
             if (w->prog_t[i][j] > 0 && w->prog_t[i][j] < 0x4000) {
                 zb = sc->size_t[i][j];
-                q.color.r = w->col_t[0];
-                q.color.g = w->col_t[1];
-                q.color.b = w->col_t[2];
-                q.color.a = sc->alpha_t[i][j];
+                cr = w->col_t[0];
+                cg = w->col_t[1];
+                cb = w->col_t[2];
+                ca = sc->alpha_t[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                a = i * 0x1850 + (i % 3) * 0x850 + spin;
                 math_world_to_view(&sc->pos_t[i][j], w->mtx[i], &p2.pos, &depth);
                 vp = p2.pos;
                 sz = sc->size_t[i][j];
