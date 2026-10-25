@@ -5043,3 +5043,35 @@ literals), and `fx_cyls16_place_r1/_r2` and `fx_pairs160_place_r2/_r3` (z069, z1
 * **The four vertex copies first** (`q.v[0..3].pos = vp2;`, then the eight `x`/`y` adjustments): with each copy next to its two
   adjustments the scheduler interleaves the `z` stores with the float stores.
 * Tools: `build/cw/worker_tools/v1/` (variant files for `link_16/v.py`).
+
+## Link lane P2 (2026-10-26): the path family linked (b031, z037, z048, z071, z047); atlas draws
+
+The last path body went exact and all five modules link (130 of 233 linked together with lane V1's trio). Fuzzy: 31 functions rose
+(18 to 100%), 0 dropped; WARN 60, behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT.
+
+* **`fx_path2_draw_bc`, `fx_path3_draw_bc`** (41 register + 2 structural words to exact, three changes):
+  * ring B's angle `a = k * 0x6580 + (k % 5) * 0x6983;` is the first statement of the test body (before the colour reads): the
+    frontend creates the `k * 0x6580` induction variable where the expression first appears, so the target steps it before the
+    `alpha_b` pointer (the "latch order" of P1's row);
+  * `s16 cw` (not `s32`): a short local whose every use is an `(int)` conversion is substituted by the frontend into its first use
+    and the conversion becomes one CSE temp, numbered among the frontend temps (the batch's "`cw` must be a temp" edit);
+  * `rem = FX_MOD(cw * w->frame, w->atlas_c[0]);`: the divisor read from the field again. `tw` keeps its `(f32)tw` uses, which stop
+    the substitution (a probe without them substituted `tw` too); with the field re-read, the `(long)(int)` divisor temp of the
+    `rem` statement holds the value in ring C, numbered where the simulator wanted `tw` (above `cw`'s temp, below the ring C
+    loop-motion temps).
+* **`fx_pb31_draw_bc`**: the same three plus `s32 k;` declared before the colour locals (the batch's one-change edit: `k` numbered
+  above `ca`).
+* **Linking:** z048, z071 and z047 linked with `linkmod.py` as they were. z037 and b031 also needed their module start out of the
+  shared headers: `fx_path2_init` (fxlib.h) and `fx_pb31_init` (fxpb31.h) were declared there, before the `.init` pragma, so the
+  starts stayed in `.text` (a `static` function keeps the section of its first declaration); both prototypes are now only in the
+  module files (comment lines left in the headers).
+* **Other atlas draws (optional part)**, same levers: `rem + i * cw` took `fx_fs9_a_draw`, `fx_fs9_c_draw`, `fx_s80b_draw`,
+  `fx_spray_a_draw`, `fx_burst_p_draw` and `fx_burst_p2_draw` from about 300 structural words each to register-only or near.
+  Exact: `fx_fs9_a_draw`, `fx_fs9_c_draw` (z009) and `fx_s80b_draw` (b027) with `u8 cg, cb, ca` colour locals, uv order
+  `fu0, fv0, fu1, fv1`, the `rem` divisor re-read, `ot` declared last, `su` before `sz` (fs9_a), the glint angle inside the progress
+  test (fs9_c, s80b) and `v0` read before `ch` (s80b). Not exact (row in `hard-functions.md`): spray (28 words), burst_p (36;
+  the line count read once into `n`, which the target spills), burst_p2 (35); all three take the angle after the colour stores.
+* Tools (`build/p2/`, copied to `build/cw/worker_tools/p2/` if the copy worked): `t4run.sh`/`t4run2.sh` (batch dump of this
+  worktree on ports 9361-9362), `sim.py`/`sim1.py` (score renumberings; one node over every slot), `dsearch.py JOBDIR gpr|fpr`
+  (simulated declaration-order search: permutes the named locals' vreg slots), `pdump.py` (a locked single dump of a variant through
+  `lane_a1/mwdump.py`), `vc3.py` (every combination of the atlas levers for a given `.inc`, through `l4/vtry.py` with `VXF=`).

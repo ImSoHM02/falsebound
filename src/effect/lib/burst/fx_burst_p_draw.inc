@@ -7,6 +7,7 @@
  */
 static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s)
 {
+    s32 n;
     FxQuad1C q;
     f32 sn;
     FxQuad1C q2;
@@ -20,8 +21,6 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
     f32 sz;
     f32 cs;
     s32 t;
-    s32 seed;
-    s32 k;
     s16 cw;
     s16 tw;
     s16 th;
@@ -43,7 +42,8 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    n = w->npts;
+    rem = FX_MOD(cw * w->frame, w->atlas[0]);
     cell = w->atlas[2] + rem;
     ot = fn_800A1998();
     q.hdr.flags = 0x806;
@@ -93,10 +93,10 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    for (l = 0; l < w->npts; l++) {
-        for (i = 0, k = 0; i < 192; i++, k += cw) {
+    for (l = 0; l < n; l++) {
+        for (i = 0; i < 192; i++) {
             if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-                cell = w->atlas[2] + FX_MOD(rem + k, tw);
+                cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
                 fu0 = (f32)cell / (f32)tw;
                 fu1 = (f32)(cell + cw) / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
@@ -109,8 +109,6 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
                 q.v[2].uv.u = fu1;
                 q.v[2].uv.v = fv1;
                 q.v[3].uv.v = fv1;
-                seed = i * 0x6580;
-                t = seed + (i % 5) * 0x6983;
                 cr = w->col[0];
                 cg = w->col[1];
                 cb = w->col[2];
@@ -119,6 +117,7 @@ static void fx_burst_p_draw(FxWaveHost230* host, FxBurstP* w, FxBurstPScratch* s
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
+                t = i * 0x6580 + (i % 5) * 0x6983;
                 math_world_to_view(&s->pts[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size[i];

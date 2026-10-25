@@ -84,7 +84,7 @@ typedef struct FxPb31Scratch {
 struct FxMotes128fWork;
 struct FxMotes128fScratch;
 
-static s32 fx_pb31_init(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w);
+/* fx_pb31_init: declared in b031.c (the module's start is compiled after _unresolved, in .init). */
 static void fx_pb31_update(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w);
 static void fx_motes128f_place(void* unused, struct FxMotes128fWork* w, struct FxMotes128fScratch* s);
 static void fx_pb31_draw_a(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc);
