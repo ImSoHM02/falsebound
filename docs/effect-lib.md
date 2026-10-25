@@ -4771,7 +4771,7 @@ trail init `fn_*_910`), but the shared bodies moved a long way. Fuzzy 76 rose (4
 
 ## Lane M1 (2026-10-25): diagnosis-index mop-up
 
-**z088 linked (109 -> 110 of 233).** Its `.init` holds prolog, epilog, `fx_collect_targets_z088`, `_unresolved` and `fx_fn_init2_z088`
+**z088 linked (115 of 233 linked after the merge with lane R2).** Its `.init` holds prolog, epilog, `fx_collect_targets_z088`, `_unresolved` and `fx_fn_init2_z088`
 (0x6D0, right after `_unresolved`); `fx_fnp_init_z088` stays in `.text` at 0x1D30. `_unresolved` in the writable form (`static Vec zero`
 non-const, data pragma). The pool also needed `funnel/fx_fn_init2_z088_dead.inc` after `fx_fn_update2_r1` (24, 16, 60, 1.3, 0.7, 32, 8,
 48: the second part's start literals without the 30 that the module's own init adds at the end; stand-in class).
