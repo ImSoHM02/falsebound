@@ -9,24 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* @text 0x3EC fn_148_3EC (size 0x1F8) */
-
-#define FXTI_NAME fn_148_3EC
-#define FXTI_SPREAD 0x5800
-#define FXTI_BASE 0x200
-#define FXTI_SPEED 0x50
-#define FXTI_RADIUS 16.0f
-#define FXTI_WIDTH 0.4f
-#define FXTI_K32C 0.2f
-#define FXTI_STEP 0x600
-#define FXTI_COL_A0 0x40
-#define FXTI_COL_A1 0x40
-#define FXTI_COL_A2 0x80
-#define FXTI_COL_B0 0x40
-#define FXTI_COL_B1 0x40
-#define FXTI_COL_B2 0x80
-#include "effect/lib/trail/fx_trail_init.inc"
-
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5E4 */
 
 /*
@@ -1219,8 +1201,21 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x3B58 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x3CF0 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x3EAC */
+/* The trail start as an uncalled library copy (its literals 0.8 and 0.3 sit here in the pool); the module's own
+ * trail start is defined after _unresolved. */
+#include "effect/lib/trail/fx_trail_init_lib.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* The trail start is defined after _unresolved. */
+static s32 fn_148_3EC(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x3BC) */
 
 /* The controller of b152: the wave controller, the rainbow rite at +0x30C and the trail work area after it. */
@@ -1322,3 +1317,21 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     }
     return ret;
 }
+
+/* @text 0x3EC fn_148_3EC (size 0x1F8) */
+
+#define FXTI_NAME fn_148_3EC
+#define FXTI_SPREAD 0x5800
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x50
+#define FXTI_RADIUS 16.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.2f
+#define FXTI_STEP 0x600
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x40
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init.inc"
