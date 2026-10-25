@@ -9,7 +9,11 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fnfl_init_b.inc" /* @text 0x7E8 */
+/* The library copy of the funnel start at its pool place (nothing calls it; the linker strips it); the module's own
+ * copy is defined after _unresolved, in .init. */
+#define fx_fnfl_init_b fx_fnfl_init_b_lib
+#include "effect/lib/funnel/fx_fnfl_init_b.inc"
+#undef fx_fnfl_init_b
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF98 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1134 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x13C8 */
@@ -29,6 +33,14 @@
 #include "effect/lib/funnel/fx_funnel_orbs.inc"
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x4440 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x5D0) */
@@ -48,6 +60,8 @@
 #define FNFL_RUN 0xAF
 #define FNFL_END 0xC3
 /* The module's own flare start is defined after _unresolved (its new literals end the pool). */
+static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w);
 static s32 fx_flare_init_p6(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 #include "effect/lib/funnel/fnfl_unresolved.inc"
 #include "effect/lib/flare/fx_flare_init_p6.inc" /* @text 0x600 */
+#include "effect/lib/funnel/fx_fnfl_init_b.inc" /* @text 0x7E8 */
