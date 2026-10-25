@@ -17,6 +17,8 @@ static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* s
     s32 al;
     f32 hy;
     f32 r;
+    f32 cr;
+    f32 cy;
     f32 x;
     f64 h;
     Vec pt;
@@ -62,12 +64,12 @@ static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* s
                     w->org_c[j][k][i] = sc->pos_b[j][k];
                     w->live_c[j][k][i] = 1;
                 }
-                r = w->c0 + (w->c1 * (f32)q) / 16384.0f;
-                x = r * fn_800A99F4(a + 0x4000);
-                r = r * fn_800A99F4(a);
-                pt.x = r * fn_800A99F4(b);
-                pt.y = x;
-                pt.z = r * fn_800A99F4(b + 0x4000);
+                cr = w->c0 + (w->c1 * (f32)q) / 16384.0f;
+                cy = cr * fn_800A99F4(a + 0x4000);
+                cr = cr * fn_800A99F4(a);
+                pt.x = cr * fn_800A99F4(b);
+                pt.y = cy;
+                pt.z = cr * fn_800A99F4(b + 0x4000);
                 PSVECAdd(&pt, &w->org_c[j][k][i], &sc->pos_c[j][k][i]);
                 sc->size_c[j][k][i] = w->c2 + (w->c3 * (f32)q) / 16384.0f;
                 if (q < 0x2000) {
