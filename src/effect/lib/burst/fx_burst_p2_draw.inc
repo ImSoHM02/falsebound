@@ -29,7 +29,6 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
     f32 fu0;
     s16 cell;
     s16 v0;
-    s32 seed;
     s32 l;
     f32 sz;
     s16 rem;
@@ -108,8 +107,6 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
                 q.v[2].uv.u = fu1;
                 q.v[2].uv.v = fv1;
                 q.v[3].uv.v = fv1;
-                seed = i * 0x6580;
-                t = seed + (i % 5) * 0x6983;
                 cr = w->col[0];
                 cg = w->col[1];
                 cb = w->col[2];
@@ -118,6 +115,7 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
+                t = i * 0x6580 + (i % 5) * 0x6983;
                 math_world_to_view(&s->pts[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size[i];

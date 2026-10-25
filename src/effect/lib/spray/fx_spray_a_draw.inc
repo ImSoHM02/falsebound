@@ -16,11 +16,9 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     s32 i;
     Vec c;
     f32 zr;
-    GfxOT* ot;
     f32 sz;
     f32 cs;
     s32 t;
-    s32 seed;
     s16 cw;
     s16 tw;
     s16 th;
@@ -36,13 +34,14 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     u8 cg;
     u8 cb;
     u8 ca;
+    GfxOT* ot;
 
     cw = w->atlas[4];
     tw = w->atlas[0];
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas[0]);
     cell = w->atlas[2] + rem;
     ot = fn_800A1998();
     q.hdr.flags = 0x806;
@@ -107,8 +106,6 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
             q.v[2].uv.u = fu1;
             q.v[2].uv.v = fv1;
             q.v[3].uv.v = fv1;
-            seed = i * 0x6580;
-            t = seed + (i % 5) * 0x6983;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -117,6 +114,7 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
+            t = i * 0x6580 + (i % 5) * 0x6983;
             math_world_to_view(&s->pts[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size[i];
