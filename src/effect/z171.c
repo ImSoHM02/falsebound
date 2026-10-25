@@ -2116,9 +2116,9 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fn_37_1068(ctl, cmd, w);
+        ret = fn_37_1068(arg, cmd, w);
         if (ret == 0) {
-            return fn_37_48(ctl, cmd);
+            return fn_37_48(arg, cmd);
         }
         return ret;
     }
@@ -2152,7 +2152,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame == 0) {
-        fn_37_1DD8(ctl, cmd, w);
+        fn_37_1DD8(arg, cmd, w);
     }
     if (ctl->frame >= 0x1E && ctl->frame <= 0x1E) {
         for (i = 0; i < 3; i++) {
@@ -2201,7 +2201,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->mid[1].x = w->mid[1].x / 2.0f;
         w->mid[1].y = w->mid[1].y / 2.0f;
         w->mid[1].z = w->mid[1].z / 2.0f;
-        fn_37_2068(ctl, cmd, w);
+        fn_37_2068(arg, cmd, w);
     }
     if (ctl->frame >= 0x4B && w->tstage[1] < 1) {
         w->tstage[1] = 1;
