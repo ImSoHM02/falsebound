@@ -16,10 +16,10 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
     Mtx m;
     Vec c[4];
     f32 depth[4];
-    GameTexBuf* tex;
     s32 i;
-    s32 tick;
     s32 age;
+    s32 tick;
+    GameTexBuf* tex;
     f32 r;
     f32 s;
 
@@ -64,23 +64,16 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         q.v[3].uv = uv3;
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
-        q.color = col;
         q.hdr.flags |= 0x40000;
+        q.color = col;
         if (!(e->flags & 0x40) && e->life < 0x10) {
             q.color.a = e->life * 8;
         }
-        c[0].x = -r;
-        c[0].y = r;
-        c[0].z = 0.0f;
-        c[1].x = r;
-        c[1].y = r;
-        c[1].z = 0.0f;
-        c[2].x = r;
-        c[2].y = -r;
-        c[2].z = 0.0f;
-        c[3].x = -r;
-        c[3].y = -r;
-        c[3].z = 0.0f;
+        c[0].x = c[3].x = -r;
+        c[1].x = c[2].x = r;
+        c[0].y = c[1].y = r;
+        c[2].y = c[3].y = -r;
+        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
         if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
                 gfx_submit(&q.hdr, ot, 0);

@@ -1318,7 +1318,7 @@ static void fn_15_3C54(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 #include "effect/lib/vz/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-#include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
+#include "effect/lib/init/fx_collect_targets_c.inc" /* @text 0x30 */
 
 /*
  * The effect function of z042. The start collects the targets and runs the start state, then keeps the camera's eye
@@ -1338,13 +1338,13 @@ s32 _unresolved(void* arg, s32 cmd)
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxZ042Work* w = (FxZ042Work*)(ctl + 1);
     Vec dir;
-    s32 i;
     s32 ret;
+    s32 i;
 
     if (cmd >= 0) {
-        ret = fx_collect_targets(ctl);
+        ret = fx_collect_targets(arg, cmd);
         if (ret == 0) {
-            ret = fn_15_E74(ctl, cmd, w);
+            ret = fn_15_E74(arg, cmd, w);
         }
         cam_get_eye(0, &w->eye0);
         cam_get_interest(0, &w->int0);
@@ -1400,7 +1400,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && w->stage < 0x10000) {
-        fn_15_1434(ctl, cmd, w);
+        fn_15_1434(arg, cmd, w);
     }
     if (ctl->frame >= 0x1E && w->stage < 1) {
         w->stage = 1;

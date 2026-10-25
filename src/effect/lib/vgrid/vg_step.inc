@@ -10,9 +10,9 @@
  */
 static inline void fx_vgrid_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec b;
-    Vec a;
     Vec d;
+    Vec a;
+    Vec b;
     f32 len;
 
     a = *pa;
@@ -29,6 +29,8 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
 {
     VG_SCRATCH sc;
     s32 i;
+    s32 k;
+    s32 m;
     s32 j;
     s32 fin;
     s32 rows;
@@ -37,20 +39,20 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
     fn_800A1998();
     fin = 0;
     rows = 0;
-    for (i = 0; i < w->count; i++) {
+    for (k = 0; k < w->count; k++) {
         w->dst = ctl->dst;
-        if (w->hit[i] <= 0) {
-            w->pos[i] = ctl->src;
+        if (w->hit[k] <= 0) {
+            w->pos[k] = ctl->src;
         }
-        PSVECSubtract(&w->dst, &w->pos[i], &w->dir);
-        sc.len[i] = PSVECMag(&w->dir);
-        fx_vgrid_aim(ctl, &w->pos[i], &w->dst);
-        ctl->pos = w->pos[i];
+        PSVECSubtract(&w->dst, &w->pos[k], &w->dir);
+        sc.len[k] = PSVECMag(&w->dir);
+        fx_vgrid_aim(ctl, &w->pos[k], &w->dst);
+        ctl->pos = w->pos[k];
         ctl->scale.x = 1.0f;
         ctl->scale.y = 1.0f;
         ctl->scale.z = 1.0f;
         fx_beam_mtx(ctl);
-        PSMTXCopy(ctl->full, w->mtx[i]);
+        PSMTXCopy(ctl->full, w->mtx[k]);
     }
     VG_PLACE(ctl, w, &sc);
     VG_TRAIL2_PLACE(ctl, (void*)w, (void*)&sc);
@@ -64,15 +66,15 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
 #ifdef VG_SPARKS
     VG_SPARKS_DRAW((FxWaveHost230*)ctl, (void*)w, (void*)&sc);
 #endif
-    for (i = 0; i < w->count; i++) {
-        if (w->go[i] != 0) {
-            if (w->hit[i] < 0x4000) {
-                w->hit[i] += w->rate_fly;
+    for (m = 0; m < w->count; m++) {
+        if (w->go[m] != 0) {
+            if (w->hit[m] < 0x4000) {
+                w->hit[m] += w->rate_fly;
             } else {
-                w->hit[i] += w->rate_hit;
+                w->hit[m] += w->rate_hit;
             }
-            if (w->hit[i] >= 0x8000) {
-                w->hit[i] = 0x8000;
+            if (0x8000 <= w->hit[m]) {
+                w->hit[m] = 0x8000;
             }
         }
     }
@@ -83,7 +85,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
                 w->prog1[i][j] += w->rate1;
             }
             if (w->prog1[i][j] >= 0x4000) {
-                if (w->hit[i] >= 0x8000) {
+                if (0x8000 <= w->hit[i]) {
                     w->prog1[i][j] = 0x4000;
                     done++;
                 } else {
@@ -102,7 +104,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
                 w->prog2[i][j] += w->rate2;
             }
             if (w->prog2[i][j] >= 0x4000) {
-                if (w->hit[i] >= 0x8000) {
+                if (0x8000 <= w->hit[i]) {
                     done++;
                     w->prog2[i][j] = 0x4000;
                 } else {
@@ -118,7 +120,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
     done = 0;
     if (w->stage >= 1) {
         ctl->running = 1;
-        if (w->stage >= 0xFFFF) {
+        if (0xFFFF <= w->stage) {
             ctl->running = 0;
         }
         for (i = 0; i < 24; i++) {
@@ -162,7 +164,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
             if (w->sp_mode == 2 && w->sp_prog[i] < 0) {
                 w->sp_prog[i] = 0x4000;
             } else {
-                w->sp_prog[i] = w->sp_rate + (w->sp_acc * w->sp_frame + w->sp_prog[i]);
+                w->sp_prog[i] += w->sp_acc * w->sp_frame + w->sp_rate;
             }
             if (w->sp_prog[i] >= 0x4000) {
                 if (w->sp_mode == 1) {

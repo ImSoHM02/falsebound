@@ -7,10 +7,17 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxfnp88.h>
+/*
+ * Initialised statics go to .rodata, as writable objects: _unresolved's zero template is not const (a const static's
+ * copy is loaded in another order), yet it sits in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init2_z088.inc" /* @text 0x6D0 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1324 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x14C0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1754 */
@@ -28,6 +35,7 @@
 #include "effect/lib/funnel/fx_funnel_lattice_r4.inc" /* @text 0x466C */
 #include "effect/lib/funnel/fx_lattice5_draw_r4.inc" /* @text 0x488C */
 #include "effect/lib/funnel/fx_fn_update2_r1.inc" /* @text 0x4BB8 */
+#include "effect/lib/funnel/fx_fn_init2_z088_dead.inc"
 #include "effect/lib/orb/fx_model8_mtx_r1.inc" /* @text 0x52C4 */
 #include "effect/lib/funnel/fx_fnscreen_draw_r1.inc" /* @text 0x55EC */
 #include "effect/lib/funnel/fx_funnel_orbs40_r1.inc" /* @text 0x5954 */
@@ -36,8 +44,17 @@
 #include "effect/lib/funnel/fx_orbit64_draw_r1.inc" /* @text 0x64B4 */
 #include "effect/lib/funnel/fx_funnel_orbs_r1.inc" /* @text 0x6870 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r1.inc" /* @text 0x6AD4 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+#include "effect/lib/init/fx_collect_targets_z088.inc" /* @text 0x30 */
 /*
  * The effect function of z088 (Blue-Eyes Ultimate Dragon's special attack): the path funnel (FxFnPWork_z088, +0x30C)
  * runs three funnels, one from each of the first target's attachment points 0-2 (the three heads), to a walker on the
@@ -63,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    static const Vec zero = { 0.0f, 0.0f, 0.0f };
+    static Vec zero = { 0.0f, 0.0f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxFnPWork_z088* fw = (FxFnPWork_z088*)((u8*)ctl + 0x30C);
     FxFnUpd2bWork* bw = (FxFnUpd2bWork*)((u8*)fw + 0x254);
@@ -171,4 +188,4 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     return ret;
 }
-#include "effect/lib/init/fx_collect_targets_z088.inc" /* @text 0x30 */
+#include "effect/lib/funnel/fx_fn_init2_z088.inc" /* @text 0x6D0 */

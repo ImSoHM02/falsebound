@@ -288,7 +288,7 @@ Each is a property of the shared body, so it shows in every module that includes
 - **`fx_bgd_cracks_step`** (z008, run 35; `H store widths: target 2x stw, ours 0x stw`): the same class as `fx_b159_bridges_step`: the original
   holds `&qb` (r1+0x1C0) in r24 and writes the prim header through `0(r24)`; MWCC folds every pointer form back to r1 (ten shapes tried,
   listed in run 35's section). Same stores, same values. Accepted by the orchestrator (WARN total 115 -> 116).
-- **b022 `fn_72_13B0`** (the update, run 39; `field offset missing 0x4010, 0x4028`): the original resets the scratch's disc radii with dead
+- **b022 `fn_72_13B0`** (SOLVED 2026-10-25, lane M1: pool-only, the WARN is gone; kept for the record) (the update, run 39; `field offset missing 0x4010, 0x4028`): the original resets the scratch's disc radii with dead
   stores in a loop unrolled by two through a scratch-pointer register; MWCC unrolls every form fully into stack-relative stores (about eight
   shapes tried). Equivalent. Accepted by the orchestrator (WARN total 116 -> 117).
 - Retargeted bodies (`*_rN`, `*_nN`, `*_pN` from `retarget.py` / `patch_init.py`) carry the WARN of the body they come from; any other WARN of a
@@ -4768,6 +4768,45 @@ trail init `fn_*_910`), but the shared bodies moved a long way. Fuzzy 76 rose (4
   `pool.py OBJ` (pool displacements per function through the anchor register), `stk.py MOD FN` (stack offsets used, ours
   and original), `fzcmp.py BASE NEW` (fuzzy rose/dropped), `wdraw_port.py` (ports the `fx_rite_w_draw` levers onto a
   retargeted copy), `dump.sh` (mwcc-debugger dump with the shared lock and `/tmp/mwdump_r1.o`), the variant files `v*.py`.
+
+## Lane M1 (2026-10-25): diagnosis-index mop-up
+
+**z088 linked (115 of 233 linked after the merge with lane R2).** Its `.init` holds prolog, epilog, `fx_collect_targets_z088`, `_unresolved` and `fx_fn_init2_z088`
+(0x6D0, right after `_unresolved`); `fx_fnp_init_z088` stays in `.text` at 0x1D30. `_unresolved` in the writable form (`static Vec zero`
+non-const, data pragma). The pool also needed `funnel/fx_fn_init2_z088_dead.inc` after `fx_fn_update2_r1` (24, 16, 60, 1.3, 0.7, 32, 8,
+48: the second part's start literals without the 30 that the module's own init adds at the end; stand-in class).
+
+Exact or pool-only (lever in brackets):
+* z020 `fx_rings2_pair_place` + z171 `_r1` (`s32 idx = w->idx;` first, `r` declared before the loop counters, `mul` last).
+* z168 `fx_hrp_glows_step` (corners as chained pair stores `c[0].x = c[3].x = -r;` order XB, XA, YA, YB, Z; `i, age, tick` before `tex`;
+  `q.hdr.flags |= 0x40000` before `q.color = col`); z168 `fx_hrp_split_draw` (each fade block's `GXColor cN;` copied from its template
+  after the cos term: `k = ...; t = ...; cN = c_x_in;`).
+* z009 `fx_fs9_update` (constant-first `0xFFFF <= w->stage`, `prog += accel * frame + rate`, `over = 0` after `fn_800A1998()`, the two
+  per-target loops count with their own `k`).
+* b152 `fn_148_2CFC` (fx_rite_v_draw's levers: `FxPrim1 dead`, tag before count_m1, if/else chain, `ot` last), `fn_148_3284`
+  (fx_rite_w_draw's shape: `FxPrim1 dead` set up first, `pp[2]`, `wa`/`wb`, seven `u8` colour locals per hue), `fn_148_1D20`
+  (fx_rite_u_draw's `s16` locals with `du`/`dv` read once, and the back vertices' colours copied byte by byte
+  `q.q.v[2].color.r = q.q.v[1].color.r;` instead of a struct copy), `fn_148_1BCC` (`base += 0x2883` in the `for` header).
+* b022 `fn_72_13B0` (the draws get `&sc`, `sp` only for the set-up and the radius reset; the radius rows as four-float runs
+  `f32* r = sp->rad_d[i][0]; for (j = 0; j < 4; j += 2) { r[j] = ra; r[j + 1] = rb; }` give the target's partial unroll and dead counter
+  stepping by 2; constant-first stage tests; `b` before `a`). Its accepted WARN is gone (88 -> 87).
+* b107 `_unresolved` (`Vec j[3]` for the joint points: the frame holds a third element; `/ 2.0f`; `u32` counters for the two spark-table
+  loops, the second its own); z171 `_unresolved` (`Vec p[4]` for the slot points, `side, mon, m`, `/ 2.0f`, callees get `arg`); z042
+  `_unresolved` (callees get `arg`; `init/fx_collect_targets_c.inc` = fx_collect_targets with the command as an unused second
+  parameter, which keeps r4 live so the pool anchor takes r5).
+* vgrid family (b102 + b107): `vg_place` (angle advances in the order c, a, b), `vg_grid_draw` (`q` declared before `q2`), `vg_step`
+  (aim helper locals `d, a, b`; constant-first hit/stage tests; the first two loops count with `k` and `m`; sparks `+=`).
+  b107 now needs only the two trail draws (its `.rodata` is identical); b102 the trail draws plus its `.rodata` order.
+* Closer: z257/z269 `_unresolved` (callees get `arg`; 131 -> 18 words), vg_trail_draw (`sz` before `zb`).
+
+Not reached or left: b019 `fx_b19_step` (D3's 4 prologue words), the vgrid trail draws and the osb flare loop (rows in
+`docs/hard-functions.md`). b152's `fn_148_3EC`, `fn_148_11C8`, `fn_148_30AC` are its copies of the trail init, `fx_rite_update` and
+`fx_rite_w_place` (lane R2's levers should port).
+
+Note: a variant with fewer differing words can still lower objdiff's fuzzy (vg_trail_draw: 47 -> 37 words, 93.8 -> 89.8%); check the
+build's report before committing. Tools: `build/cw/worker_tools/lane_m1/` (the lane D3 set plus `pool.py`/`poolu.py` (pool order per
+function), `nonexact.py`, `fresh_apply.py` (apply a vfresh subset in place), `docs_m1.py` and the variant files `v*.py`; `nest.py`
+variants for templates included through a wrapper `.inc`).
 
 ## Lane R2 (2026-10-25): rite modules linked, trail start solved
 

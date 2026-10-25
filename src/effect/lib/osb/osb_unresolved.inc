@@ -33,12 +33,12 @@ s32 _unresolved(void* arg, s32 cmd)
     ow = (FxOsbWork*)(ctl + 1);
     fl = (FxFlareWorkC*)((u8*)ow + 0x25C);
     if (cmd >= 0) {
-        ret = fx_collect_targets((FxTargets*)ctl);
+        ret = fx_collect_targets(arg);
         if (ret == 0) {
-            ret = OSB_FLINIT(ctl, cmd, (FxTenWork*)fl);
+            ret = OSB_FLINIT(arg, cmd, (FxTenWork*)fl);
         }
         if (ret == 0) {
-            ret = fx_osb_init(ctl, cmd, ow);
+            ret = fx_osb_init(arg, cmd, ow);
         }
         return ret;
     }
@@ -62,7 +62,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && ow->stage < 0x10000) {
-        fx_osb_update(ctl, cmd, ow);
+        fx_osb_update(arg, cmd, ow);
     }
     if (ctl->frame >= 0x19 && fl->stage < 0x10000) {
         fl->mask = a;
@@ -99,7 +99,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 sc.alpha[i * 2 + 1] = (fl->alpha * (0x4000 - p)) / 4096;
             }
         }
-        fx_flare_draw_n1((FxWaveHost230*)ctl, fl, &sc);
+        fx_flare_draw_n1(arg, fl, &sc);
         fl->phase = fl->phase + fl->phase_rate;
         if (fl->stage < 0xFFFF) {
             fl->fade = fl->fade + fl->fade_rate;

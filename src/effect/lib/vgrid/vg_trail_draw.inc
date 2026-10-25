@@ -18,8 +18,8 @@ static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
     s32 j;
     s32 a;
     s32 spin;
-    f32 zb;
     f32 sz;
+    f32 zb;
     f32 su;
     f32 sv;
     u8 cr;

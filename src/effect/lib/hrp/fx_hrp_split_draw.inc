@@ -97,10 +97,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
         r.v[1].pos.y = 240.0f;
         r.color = c_a;
         if (frame < 0xC) {
-            GXColor c1 = c_a_in;
+            GXColor c1;
 
             k = frame - 4;
             t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            c1 = c_a_in;
             c1.a = k * 16;
             r.color = c1;
             x = -(213.0f * t) - 320.0f;
@@ -108,10 +109,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
             r.v[1].pos.x = 213.0f + x;
         }
         if (frame >= 0x20) {
-            GXColor c2 = c_a_out;
+            GXColor c2;
 
             k = frame - 0x20;
             t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            c2 = c_a_out;
             c2.a = (0x10 - k) * 8;
             r.color = c2;
             x = -(480.0f * t) - 240.0f;
@@ -129,10 +131,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
         r.v[1].pos.y = 240.0f;
         r.color = c_b;
         if (frame < 0x14) {
-            GXColor c3 = c_b_in;
+            GXColor c3;
 
             k = frame - 0xC;
             t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            c3 = c_b_in;
             c3.a = k * 16;
             r.color = c3;
             x = (213.0f - 213.0f * t) - 320.0f;
@@ -140,10 +143,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
             r.v[1].pos.x = 213.0f + x;
         }
         if (frame >= 0x20) {
-            GXColor c4 = c_b_out;
+            GXColor c4;
 
             k = frame - 0x20;
             t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            c4 = c_b_out;
             c4.a = (0x10 - k) * 8;
             x = 480.0f * t - 240.0f;
             r.color = c4;
@@ -160,10 +164,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
         r.v[0].pos.y = -240.0f;
         r.v[1].pos.y = 240.0f;
         if (frame < 0x1C) {
-            GXColor c5 = c_c_in;
+            GXColor c5;
 
             k = frame - 0x14;
             t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            c5 = c_c_in;
             c5.a = k * 16;
             r.color = c5;
             x = (416.0f - 213.0f * t) - 320.0f;
@@ -171,10 +176,11 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
             r.v[1].pos.x = 213.0f + x;
         }
         if (frame >= 0x20) {
-            GXColor c6 = c_c_out;
+            GXColor c6;
 
             k = frame - 0x20;
             t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            c6 = c_c_out;
             c6.a = (0x10 - k) * 8;
             r.color = c6;
             x = -(480.0f * t) - 240.0f;
