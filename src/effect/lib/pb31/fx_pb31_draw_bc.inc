@@ -40,8 +40,8 @@ static void fx_pb31_draw_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
     cw = w->atlas_c[4];
     tw = w->atlas_c[0];
     th = w->atlas_c[1];
-    ch = w->atlas_c[5];
     v0 = w->atlas_c[3];
+    ch = w->atlas_c[5];
     rem = FX_MOD(cw * w->frame, tw);
     ot = fn_800A1998();
     p2.hdr.flags = 0;
