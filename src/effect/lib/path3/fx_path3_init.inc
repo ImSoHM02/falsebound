@@ -10,6 +10,7 @@ static s32 fx_path3_init(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     u32 i;
     s32 j;
     u32 k;
+    u32 m;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
@@ -63,11 +64,11 @@ static s32 fx_path3_init(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     w->col_a[2] = 0x80;
     w->col_a[3] = 0x50;
     for (j = 0; j < 3; j++) {
-        for (i = 0; i < 18; i++) {
-            w->prog_b[j][i] = ((s32)(i * -16384)) / 18;
+        for (m = 0; m < 18; m++) {
+            w->prog_b[j][m] = ((s32)(m * -16384)) / 18;
             for (k = 0; k < 6; k++) {
-                w->live_c[j][i][k] = 0;
-                w->prog_c[j][i][k] = ((s32)(k * -16384)) / 6;
+                w->live_c[j][m][k] = 0;
+                w->prog_c[j][m][k] = ((s32)(k * -16384)) / 6;
             }
         }
     }
