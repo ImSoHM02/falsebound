@@ -42,7 +42,7 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
     th = w->atlas[1];
     v0 = w->atlas[3];
     ch = w->atlas[5];
-    rem = FX_MOD(cw * w->frame, tw);
+    rem = FX_MOD(cw * w->frame, w->atlas[0]);
     cell = w->atlas[2] + rem;
     ot = fn_800A1998();
     q.hdr.flags = 0x806;
