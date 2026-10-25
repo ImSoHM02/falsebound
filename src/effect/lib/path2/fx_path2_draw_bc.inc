@@ -11,20 +11,23 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
     FxProjSlot vpx;
     GfxPrim p2;
     Vec vp2;
+    Vec vp3;
     f32 depth;
     GfxOT* ot;
     s32 i;
     s32 j;
     s32 k;
-    s32 ik;
     s32 blend;
     s32 a;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     s16 cw;
     s16 tw;
     s16 th;
     s16 v0;
-    s16 ch;
     s16 rem;
+    s16 ch;
     s16 cell;
     f32 sz;
     f32 su;
@@ -90,10 +93,13 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
     for (j = 0; j < ctl->nb; j++) {
         for (k = 0; k < 18; k++) {
             if (w->prog_b[j][k] > 0 && w->prog_b[j][k] < 0x4000) {
+                cg = w->col_b[1];
+                cb = w->col_b[2];
+                ca = sc->alpha_b[j][k];
                 q3.color.r = w->col_b[0];
-                q3.color.g = w->col_b[1];
-                q3.color.b = w->col_b[2];
-                q3.color.a = sc->alpha_b[j][k];
+                q3.color.g = cg;
+                q3.color.b = cb;
+                q3.color.a = ca;
                 a = k * 0x6580 + (k % 5) * 0x6983;
                 math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
@@ -117,13 +123,13 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
         }
     }
     for (j = 0; j < ctl->nb; j++) {
-        for (i = 0, ik = 0; i < 18; i++, ik += cw) {
+        for (i = 0; i < 18; i++) {
             for (k = 0; k < 6; k++) {
                 if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
-                    cell = w->atlas_c[2] + FX_MOD(rem + ik, tw);
+                    cell = w->atlas_c[2] + FX_MOD(rem + i * cw, tw);
                     fu0 = (f32)cell / (f32)tw;
-                    fu1 = (f32)(cell + cw) / (f32)tw;
                     fv0 = (f32)v0 / (f32)th;
+                    fu1 = (f32)(cell + cw) / (f32)tw;
                     fv1 = (f32)(v0 + ch) / (f32)th;
                     q.v[0].uv.u = fu0;
                     q.v[0].uv.v = fv0;
@@ -133,19 +139,22 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
                     q.v[2].uv.u = fu1;
                     q.v[2].uv.v = fv1;
                     q.v[3].uv.v = fv1;
+                    cg = w->col_c[1];
+                    cb = w->col_c[2];
+                    ca = sc->alpha_c[j][i][k];
                     q.color.r = w->col_c[0];
-                    q.color.g = w->col_c[1];
-                    q.color.b = w->col_c[2];
-                    q.color.a = sc->alpha_c[j][i][k];
+                    q.color.g = cg;
+                    q.color.b = cb;
+                    q.color.a = ca;
                     math_world_to_view(&sc->pos_c[j][i][k], ctl->view, &vpx.pos, &depth);
-                    vp2 = vpx.pos;
+                    vp3 = vpx.pos;
                     sz = sc->size_c[j][i][k];
                     su = sz * fn_800A99F4(-0x2000);
                     sv = sz * fn_800A99F4(0x2000);
-                    q.v[0].pos = vp2;
-                    q.v[1].pos = vp2;
-                    q.v[2].pos = vp2;
-                    q.v[3].pos = vp2;
+                    q.v[0].pos = vp3;
+                    q.v[1].pos = vp3;
+                    q.v[2].pos = vp3;
+                    q.v[3].pos = vp3;
                     q.v[0].pos.x = q.v[0].pos.x + su;
                     q.v[0].pos.y = q.v[0].pos.y + sv;
                     q.v[1].pos.x = q.v[1].pos.x - sv;
@@ -161,13 +170,16 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
     }
     for (j = 0; j < ctl->nb; j++) {
         for (i = 0; i < 18; i++) {
-            a = i * 0x6580 + (i % 5) * 0x6983;
             for (k = 0; k < 6; k++) {
                 if (w->prog_c[j][i][k] > 0 && w->prog_c[j][i][k] < 0x4000) {
+                    a = i * 0x6580 + (i % 5) * 0x6983;
+                    cg = w->col_d[1];
+                    cb = w->col_d[2];
+                    ca = sc->alpha_d[j][i][k];
                     q3.color.r = w->col_d[0];
-                    q3.color.g = w->col_d[1];
-                    q3.color.b = w->col_d[2];
-                    q3.color.a = sc->alpha_d[j][i][k];
+                    q3.color.g = cg;
+                    q3.color.b = cb;
+                    q3.color.a = ca;
                     math_world_to_view(&sc->pos_d[j][i][k], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_d[j][i][k];
