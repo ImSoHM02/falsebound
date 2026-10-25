@@ -117,8 +117,8 @@ typedef struct FxTr48Line { /* two coloured vertices */
     Vec p0;
     GXColor c1;
     Vec p1;
-    u8 tail[0x10];
-} FxTr48Line;
+    u8 tail[0x8];
+} FxTr48Line; /* tag 0x38: 56 bytes */
 
 typedef struct FxTr48Quad { /* a textured quad */
     GfxPrim hdr;
@@ -141,5 +141,25 @@ static void fx_tr48_rings_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s);
 static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s);
 static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s);
 static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s);
+
+/*
+ * fx_set_target_joints (fxlib.h) with eight attachment points of the first target: the trail's particles head for
+ * joints 0..7 of the source model.
+ */
+static inline void fx_tr48_set_joints(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 vb)
+{
+    s32 a = effect_get_arg_c();
+    s32 b = effect_get_arg_b();
+
+    fn_800ACEB0(a, 0, a0);
+    fn_800ACEB0(a, 1, a1);
+    fn_800ACEB0(a, 2, a2);
+    fn_800ACEB0(a, 3, a3);
+    fn_800ACEB0(a, 4, a4);
+    fn_800ACEB0(a, 5, a5);
+    fn_800ACEB0(a, 6, a6);
+    fn_800ACEB0(a, 7, a7);
+    fn_800ACEB0(b, 0, vb);
+}
 
 #endif

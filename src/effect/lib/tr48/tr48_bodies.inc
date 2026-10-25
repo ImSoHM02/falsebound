@@ -127,16 +127,17 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
 
 static void fx_tr48_trail_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
-    int a = 0x5863;
-    int b = 0x2356;
+    int p;
     int i;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    int q;
+    int k;
+    Vec v;
+    Vec d;
 
     for (i = 0; i < FX_TR48_N; i++) {
-        int p = fx->prog[i];
-        int q;
-        int k;
-        Vec d;
-        Vec v;
+        p = fx->prog[i];
 
         if (p >= 0x4000) {
             p = 0x4000;
@@ -222,9 +223,9 @@ static void fx_tr48_rings_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
     int i;
     int j;
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    s32 c = 0x5423;
 
     for (i = 0; i < FX_TR48_N; i++) {
         for (j = 0; j < 8; j++) {
@@ -262,13 +263,12 @@ static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
     FxTr48Quad q;
-    Vec view;
-    FxTr48Point pt;
+    FxPrim1 pt;
     Vec v;
     f32 depth;
-    int spin = fx->ring_spin * fx->time;
     int i;
     int j;
+    int spin = fx->ring_spin * fx->time;
 
     pt.hdr.flags = 0;
     pt.hdr.tag = 0x28;
@@ -300,16 +300,24 @@ static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
             if (fx->ring_prog[i][j] > 0 && fx->ring_prog[i][j] < 0x4000) {
                 int ang;
                 f32 sc;
-                f32 c;
                 f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
 
-                q.color.r = fx->ring_color[0];
-                q.color.g = fx->ring_color[1];
-                q.color.b = fx->ring_color[2];
-                q.color.a = s->ring_alpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->ring_pos[i][j], w->view, &view, &depth);
-                v = view;
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->ring_color[0];
+                cg = fx->ring_color[1];
+                cb = fx->ring_color[2];
+                ca = s->ring_alpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->ring_pos[i][j], w->view, &pt.pos, &depth);
+                v = pt.pos;
                 sc = s->ring_scale[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
                 d = sc * fn_800A99F4(ang + 0x2000);
@@ -333,18 +341,18 @@ static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 
 static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
     int i;
     int j;
+    int k;
+    int p;
+    int q;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    s32 c = 0x5423;
 
     for (i = 0; i < FX_TR48_N; i++) {
         for (j = 0; j < 16; j++) {
-            int p = fx->spark_prog[i][j];
-            int q;
-            int k;
-
+            p = fx->spark_prog[i][j];
             if (p > 0x4000) {
                 p = 0x4000;
             } else if (p <= 0) {
@@ -355,13 +363,11 @@ static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 f32 r;
                 f32 y;
                 f32 x;
-                f32 t;
 
                 r = fx->spark_r0 * fn_800A99F4(q);
                 y = r * fn_800A99F4(a + 0x4000);
                 x = r * fn_800A99F4(a);
-                t = fx->spark_r2 + fx->spark_r1 * fn_800A99F4(c);
-                s->spark_scale[i][j] = fn_800A99F4(q) * t;
+                s->spark_scale[i][j] = fn_800A99F4(q) * (fx->spark_r2 + fx->spark_r1 * fn_800A99F4(c));
                 s->spark_pos[i][j][k].x = x * fn_800A99F4(b);
                 s->spark_pos[i][j][k].y = y;
                 s->spark_pos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
@@ -373,9 +379,9 @@ static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 }
                 q -= fx->spark_step;
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }
@@ -383,19 +389,18 @@ static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
-    FxTr48Point pt;
+    FxPrim1 pt;
     FxTr48Quad q;
     FxTr48Line ln;
     Vec v;
-    Vec view;
     f32 depth;
-    int spin = fx->spark_spin * fx->time;
     f32 u0;
     f32 u1;
     f32 v0;
     f32 v1;
     int i;
     int j;
+    int spin = fx->spark_spin * fx->time;
 
     pt.hdr.flags = 0;
     pt.hdr.tag = 0x28;
@@ -418,9 +423,9 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
     ln.hdr.vtx_prog = 0x9B9B;
     ln.hdr.next = NULL;
     prim_set_mtx(&ln.hdr, 1);
-    v1 = (f32)(fx->tex_v0 + (fx->tex_v1 - 1)) / fx->tex_h;
+    v1 = (f32)(fx->tex_v0 + fx->tex_v1 - 1) / fx->tex_h;
     u0 = (f32)(fx->tex_u0 + 1) / fx->tex_w;
-    u1 = (f32)(fx->tex_u0 + (fx->tex_u1 - 1)) / fx->tex_w;
+    u1 = (f32)(fx->tex_u0 + fx->tex_u1 - 1) / fx->tex_w;
     v0 = (f32)(fx->tex_v0 + 1) / fx->tex_h;
     prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
     q.uv0.u = u0;
@@ -440,16 +445,24 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
             if (fx->spark_prog[i][j] > 0 && fx->spark_prog[i][j] < 0x4000) {
                 int ang;
                 f32 sc;
-                f32 c;
                 f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
 
-                q.color.r = fx->spark_color[0];
-                q.color.g = fx->spark_color[1];
-                q.color.b = fx->spark_color[2];
-                q.color.a = s->spark_alpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->spark_pos[i][j][0], w->view, &view, &depth);
-                v = view;
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->spark_color[0];
+                cg = fx->spark_color[1];
+                cb = fx->spark_color[2];
+                ca = s->spark_alpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->spark_pos[i][j][0], w->view, &pt.pos, &depth);
+                v = pt.pos;
                 sc = s->spark_scale[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
                 d = sc * fn_800A99F4(ang + 0x2000);
@@ -466,13 +479,17 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 q.p3.x += d;
                 q.p3.y -= c;
                 gfx_submit(&q.hdr, ot, 4.0f * depth);
-                ln.c0.r = fx->spark_color[0];
-                ln.c0.g = fx->spark_color[1];
-                ln.c0.b = fx->spark_color[2];
-                ln.c0.a = s->spark_alpha[i][j];
-                ln.c1.r = fx->spark_color[0];
-                ln.c1.g = fx->spark_color[1];
-                ln.c1.b = fx->spark_color[2];
+                cr = fx->spark_color[0];
+                cg = fx->spark_color[1];
+                cb = fx->spark_color[2];
+                ca = s->spark_alpha[i][j];
+                ln.c0.r = cr;
+                ln.c0.g = cg;
+                ln.c0.b = cb;
+                ln.c0.a = ca;
+                ln.c1.r = cr;
+                ln.c1.g = cg;
+                ln.c1.b = cb;
                 ln.c1.a = 0;
                 math_prim_to_view(s->spark_pos[i][j], w->view, &ln.hdr, &depth);
                 gfx_submit(&ln.hdr, ot, 4.0f * depth);
