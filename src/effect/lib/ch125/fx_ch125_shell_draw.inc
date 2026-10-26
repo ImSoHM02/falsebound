@@ -6,30 +6,25 @@
  */
 static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s)
 {
+    s32 i;
+    s32 j;
     FxQuadT q;
-    GfxPrim dead;
     GfxOT* ot;
-    FxProjSlot vpx;
     Vec p[4];
+    FxPrim1 dead; /* the projected centre goes into its vertex */
     f32 depth;
-    f32* gb;
-    f32* rp;
-    f32* cp;
     u8 cr;
     u8 cg;
     u8 cb;
-    s32 i;
-    s32 j;
 
-    gb = &w->ta[0][0] - 67;
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -39,11 +34,10 @@ static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* 
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    math_world_to_view(&s->mb_org, ctl->view, &vpx.pos, &depth);
+    math_world_to_view(&s->mb_org, ctl->view, &dead.pos, &depth);
     cr = (w->shell_col[0] * w->shell_lv) / 16384;
     cg = (w->shell_col[1] * w->shell_lv) / 16384;
     cb = (w->shell_col[2] * w->shell_lv) / 16384;
-    rp = gb;
     for (i = 0; i < 16; i++) {
         if (i == 0) {
             q.q.v[0].color.r = cr;
@@ -62,31 +56,29 @@ static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* 
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->ramp[i + 1];
-            cp = rp;
             for (j = 0; j < 32; j += 2) {
-                p[1] = vpx.pos;
-                p[2] = vpx.pos;
-                p[3] = vpx.pos;
-                p[0] = vpx.pos;
-                p[1].x += cp[1123];
-                p[1].y += cp[1651];
-                p[2].x += cp[1124];
-                p[2].y += cp[1652];
-                p[3].x += cp[1125];
-                p[3].y += cp[1653];
+                p[0] = dead.pos;
+                p[1] = dead.pos;
+                p[2] = dead.pos;
+                p[3] = dead.pos;
+                p[1].x += w->tc[i][j];
+                p[1].y += w->td[i][j];
+                p[2].x += w->tc[i][j + 1];
+                p[2].y += w->td[i][j + 1];
+                p[3].x += w->tc[i][j + 2];
+                p[3].y += w->td[i][j + 2];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
-                q.q.v[1].pos = vpx.pos;
-                q.q.v[2].pos = vpx.pos;
-                q.q.v[3].pos = vpx.pos;
-                q.q.v[0].pos = vpx.pos;
-                q.q.v[1].pos.x += cp[67];
-                q.q.v[1].pos.y += cp[595];
-                q.q.v[2].pos.x += cp[68];
-                q.q.v[2].pos.y += cp[596];
-                q.q.v[3].pos.x += cp[69];
-                q.q.v[3].pos.y += cp[597];
+                q.q.v[0].pos = dead.pos;
+                q.q.v[1].pos = dead.pos;
+                q.q.v[2].pos = dead.pos;
+                q.q.v[3].pos = dead.pos;
+                q.q.v[1].pos.x += w->ta[i][j];
+                q.q.v[1].pos.y += w->tb[i][j];
+                q.q.v[2].pos.x += w->ta[i][j + 1];
+                q.q.v[2].pos.y += w->tb[i][j + 1];
+                q.q.v[3].pos.x += w->ta[i][j + 2];
+                q.q.v[3].pos.y += w->tb[i][j + 2];
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->depth));
-                cp += 2;
             }
         } else {
             q.q.v[0].color.r = cr;
@@ -105,37 +97,34 @@ static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* 
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->ramp[i + 1];
-            cp = rp;
             for (j = 0; j < 32; j++) {
-                p[0] = vpx.pos;
-                p[1] = vpx.pos;
-                p[2] = vpx.pos;
-                p[3] = vpx.pos;
-                p[0].x += cp[1090];
-                p[0].y += cp[1618];
-                p[1].x += cp[1091];
-                p[1].y += cp[1619];
-                p[2].x += cp[1124];
-                p[2].y += cp[1652];
-                p[3].x += cp[1123];
-                p[3].y += cp[1651];
+                p[0] = dead.pos;
+                p[1] = dead.pos;
+                p[2] = dead.pos;
+                p[3] = dead.pos;
+                p[0].x += w->tc[i - 1][j];
+                p[0].y += w->td[i - 1][j];
+                p[1].x += w->tc[i - 1][j + 1];
+                p[1].y += w->td[i - 1][j + 1];
+                p[2].x += w->tc[i][j + 1];
+                p[2].y += w->td[i][j + 1];
+                p[3].x += w->tc[i][j];
+                p[3].y += w->td[i][j];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
-                q.q.v[0].pos = vpx.pos;
-                q.q.v[1].pos = vpx.pos;
-                q.q.v[2].pos = vpx.pos;
-                q.q.v[3].pos = vpx.pos;
-                q.q.v[0].pos.x += cp[34];
-                q.q.v[0].pos.y += cp[562];
-                q.q.v[1].pos.x += cp[35];
-                q.q.v[1].pos.y += cp[563];
-                q.q.v[2].pos.x += cp[68];
-                q.q.v[2].pos.y += cp[596];
-                q.q.v[3].pos.x += cp[67];
-                q.q.v[3].pos.y += cp[595];
+                q.q.v[0].pos = dead.pos;
+                q.q.v[1].pos = dead.pos;
+                q.q.v[2].pos = dead.pos;
+                q.q.v[3].pos = dead.pos;
+                q.q.v[0].pos.x += w->ta[i - 1][j];
+                q.q.v[0].pos.y += w->tb[i - 1][j];
+                q.q.v[1].pos.x += w->ta[i - 1][j + 1];
+                q.q.v[1].pos.y += w->tb[i - 1][j + 1];
+                q.q.v[2].pos.x += w->ta[i][j + 1];
+                q.q.v[2].pos.y += w->tb[i][j + 1];
+                q.q.v[3].pos.x += w->ta[i][j];
+                q.q.v[3].pos.y += w->tb[i][j];
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->depth));
-                cp += 1;
             }
         }
-        rp += 33;
     }
 }
