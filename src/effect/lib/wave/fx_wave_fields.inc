@@ -6,6 +6,9 @@
  * sine / cosine tables of 33 points for both radii (angle step 0x800,
  * shifted by phase588 on odd frames). The alpha ramps down once t reaches
  * 0x2000.
+ * The two radii come from a two-pass loop (ra + i * rb, i = 0, 1) inside the
+ * point loop: MWCC unrolls it, which leaves the float constants 0.0 and 1.0
+ * in the pool and the row base apart from the point offset.
  */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
@@ -17,12 +20,9 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
     s32 t;
     f32 sn;
     f32 cs;
-    f32 ra;
     f32 rb;
-    f32 r_out;
-    f32 r_in;
-    f32 fz = 0.0f;
-    f32 fo = 1.0f;
+    f32 ra;
+    f32 r;
 
     if (w->frame % 2 != 0) {
         base = w->phase588;
@@ -44,16 +44,15 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
         } else {
             s->shape_alpha16[e] = w->al578[e] * (0x2000 - (t - 0x2000)) / 8192;
         }
-        r_out = ra + fz * rb;
-        r_in = ra + fo * rb;
         for (k = 0; k <= 32; k++) {
             a = base + (k << 16) / 32;
             sn = math_sin(a);
             cs = math_sin(a + 0x4000);
-            s->shape_sin[e][0][k] = sn * r_out;
-            s->shape_cos[e][0][k] = cs * r_out;
-            s->shape_sin[e][1][k] = sn * r_in;
-            s->shape_cos[e][1][k] = cs * r_in;
+            for (i = 0; i < 2; i++) {
+                r = ra + (f32)i * rb;
+                s->shape_sin[e][i][k] = sn * r;
+                s->shape_cos[e][i][k] = cs * r;
+            }
         }
     }
 }
