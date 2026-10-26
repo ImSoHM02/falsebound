@@ -42,7 +42,7 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     v0 = w->atlas[3];
     ch = w->atlas[5];
     base = w->b_spin * frame;
-    rem = FX_MOD(cw * frame, tw);
+    rem = FX_MOD(cw * frame, w->atlas[0]);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
