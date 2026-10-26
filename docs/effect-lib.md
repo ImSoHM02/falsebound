@@ -5257,3 +5257,9 @@ The chain family (b001, b003, b006, b013, b127, and the shared bodies in b125/z0
 layer 1 alphas `k`/`k + 1`; `fx_chain_draw_r1`/`_r2` 16-step fans and rings (were 8). Details in `docs/matching-log.md` "Lane C1".
 To link once the inits match: `.init` pragma before the prolog include, the module's own orb start (and in b006/b013 the chain start)
 declared after the pragma, writable colours if any (none seen), then `linkmod.py`.
+
+## Lane C2 (2026-10-26): chain starts, b001 b003 b006 b013 b127 linked
+
+`fx_chain_init` (+`_p1`, `_p2`; also b125) and `fx_chain8_init` (+`_p1`) exact through split webs (which variable
+holds a start or colour value decides which loop counters are temps and their numbering; `docs/matching-notes.md`
+section 4, "Split webs"). The five chain modules are linked (143 of 233). Details in `docs/matching-log.md` "Lane C2".
