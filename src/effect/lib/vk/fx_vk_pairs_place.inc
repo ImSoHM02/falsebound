@@ -25,7 +25,9 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
             p = 0;
         }
         f = w->k1fc8 + w->k1fcc * fn_800A99F4(c);
-        sc->pair_size[i] = w->size2 + fn_800A99F4(p) * f;
+        r = fn_800A99F4(p);
+        r = r * f;
+        sc->pair_size[i] = w->size2 + r;
         q = p;
         for (k = 0; k < 2; k++) {
             r = (w->r2 * (f32)q) / 16384.0f;
@@ -46,8 +48,8 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
         } else {
             sc->pair_alpha[i] = (w->col2[3] * (0x4000 - p)) / 8192;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }
