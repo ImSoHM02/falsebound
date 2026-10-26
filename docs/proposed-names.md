@@ -23,9 +23,9 @@ Names for what was still unnamed after the 2026-10-18 rename, by scope. Every ro
 
 | Scope | Proposed | Sure | `?` | Left |
 |---|---|---|---|---|
-| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 503 | 465 | 38 | 254 |
+| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 676 | 626 | 50 | 81 |
 | 2. placeholder struct fields | 0 | 0 | 0 | see section |
-| 3. data labels `lbl_8XXXXXXX` | 19 | 16 | 3 | see section |
+| 3. data labels `lbl_8XXXXXXX` | 20 | 17 | 3 | see section |
 | 4. effect-module-local functions | 0 | 0 | 0 | see section |
 
 ## 1. Functions
@@ -633,4 +633,185 @@ Prefix `hud_` for the drawing helpers; the arena-buffer getters get `map_` names
 | `fn_8002D210` | `hud_xform_build` | sure | view matrix times the `HudXform` SRT |
 | `fn_8002D260` | `hud_xform_reset` | sure | unit scale, zero rotation and position |
 | `fn_8002D298` | `dbg_format_flags` | sure | formats 32 flag bits as four `O`/`X` groups into a local buffer that nothing prints (debug leftover, the map passes `game_get_flags()`) |
+
+### `effect.c` (the battle, scene 3)
+
+Prefix `battle_`; the AI choosers `battle_ai_*`; the per-target skill effects `battle_fx_*` and their mask runners `battle_run_*` (each runner waits for the effect module, applies the per-target function to every monster of the mask and shows popups). Most reasons quote the prototype comments in `include/game/effect.h`. Unit name: the file is the battle, not the effect modules; proposed `game/battle.c` (owner decision; the port's `gen_pc_sources.py` patches this file by name).
+
+| old | proposed | confidence | reason |
+|---|---|---|---|
+| `fn_800ACDB8` | `battle_model_afterimage` | sure | mask wrapper of `model_spawn_afterimage` (effect modules import these) |
+| `fn_800ACE40` | `battle_model_attach_pos` | sure | wrapper of `model_get_attach_pos` |
+| `fn_800ACEB0` | `battle_model_set_attach_joint` | sure | wrapper of `model_set_attach_joint` |
+| `fn_800ACF20` | `battle_model_set_rot` | sure | wrapper of `model_set_rot` |
+| `fn_800ACF80` | `battle_model_get_rot` | sure | wrapper of `model_get_rot` |
+| `fn_800ACFE0` | `battle_mask_center` | sure | mean bounds centre over all monsters of a mask |
+| `fn_800AD120` | `battle_model_center` | sure | wrapper of `model_get_center` |
+| `fn_800AD180` | `battle_model_front_point` | ? | `fn_800AD20C` with the battle camera's facing |
+| `fn_800AD20C` | `battle_mon_edge_point` | ? | arena position plus half the model size rotated by `rot` |
+| `fn_800AD378` | `battle_mon_place` | sure | the monster's place in the formation |
+| `fn_800AD684` | `battle_mon_put_in_place` | sure | `model_set_pos` to that place |
+| `fn_800AD6E4` | `battle_popup_draw` | sure | one number/text popup at a world position |
+| `fn_800ADE38` | `battle_popups_draw` | sure | all popups, farthest first (a scene 3 HUD hook) |
+| `fn_800AE080` | `battle_popups_update` | sure | advances every popup |
+| `fn_800AE140` | `battle_popup_rows` | sure | rows in use by a model slot |
+| `fn_800AE1F0` | `battle_popup_spawn` | sure | spawns a popup |
+| `fn_800AE304` | `battle_mask_filter` | sure | the monsters of a mask passing the filter flags |
+| `fn_800AE398` | `battle_mon_filter` | sure | 1 if one monster passes |
+| `fn_800AE47C` | `battle_mask_pop` | sure | pops the lowest monster of a handle mask |
+| `fn_800AE52C` | `battle_mon_model_slot` | sure | `BattleSide.model_slot` |
+| `fn_800AE578` | `battle_assign_model_slots` | sure | model slots of the six monsters |
+| `fn_800AE5FC` | `battle_side_is_cpu` | sure | `BattleSide.flag_b0`, set for computer control (debug menu, attract demo) |
+| `fn_800AE63C` | `battle_side_set_cpu` | sure | sets it |
+| `fn_800AE69C` | `battle_get_winner` | sure | `BattleState.unk415`: 0/1 the winning side, 2 none (set at the result; the map reads it after the battle) |
+| `fn_800AE6AC` | `battle_side_score` | sure | `BattleSide.unk104`, the score |
+| `fn_800AE6DC` | `battle_side_army_slot` | sure | `BattleSide.army_slot` |
+| `fn_800AE710` | `battle_side_set_army_slot` | sure | sets it |
+| `fn_800AE768` | `battle_draw_team_plate` | sure | marshal frame, name and three monster icons |
+| `fn_800AEA74` | `battle_draw_intro` | sure | intro transition frame 0..50 |
+| `fn_800AED60` | `battle_intro_draw` | sure | draws the intro transition while it runs |
+| `fn_800AEDA0` | `battle_intro_update` | sure | advances it |
+| `fn_800AEE20` | `battle_intro_reset` | sure | loads the formations' assets, resets the intro |
+| `fn_800AEEF0` | `battle_draw_command_banner` | sure | banner with the selected monster's name, class, skill |
+| `fn_800AF4E0` | `battle_draw_action_hud` | sure | acting side's formation window and selection frame |
+| `fn_800AF7EC` | `battle_draw_image_ex` | sure | image with source offset and scale |
+| `fn_800B00D8` | `battle_draw_image` | sure | `fn_800AF7EC` with no offset |
+| `fn_800B0110` | `battle_draw_image_ex_u8` | ? | twin of `fn_800AF7EC` with a `u8` alpha (texture-keep path) |
+| `fn_800B03E8` | `battle_draw_image_u8` | sure | `fn_800B0110` with the whole image |
+| `fn_800B0420` | `battle_draw_line` | sure | line of a width |
+| `fn_800B05FC` | `battle_fill_rect` | sure | rectangle, RGB scaled by `hud_dim` |
+| `fn_800B07F0` | `battle_draw_highlight_bar` | sure | two gradient quads |
+| `fn_800B0B18` | `battle_draw_mon_portrait` | sure | monster portrait in a window |
+| `fn_800B0C74` | `battle_draw_mon_portrait_alpha` | sure | neutral window |
+| `fn_800B0DC4` | `battle_draw_marshal_portrait` | sure | the side's marshal portrait |
+| `fn_800B0F58` | `battle_draw_summary` | sure | two-sided summary panel |
+| `fn_800B1200` | `battle_draw_mon_result` | sure | result window for one monster |
+| `fn_800B1C28` | `battle_draw_marshal_result` | sure | result window for the marshal |
+| `fn_800B2520` | `battle_draw_status_plate` | sure | hp, status icons, energy pips |
+| `fn_800B2ACC` | `battle_draw_portrait_cell` | sure | cell 0..2 of the 64x64 sheet |
+| `fn_800B2CEC` | `battle_menu_row_build` | sure | fills one row of the command menu |
+| `fn_800B3080` | `battle_draw_hud` | sure | battle HUD hook |
+| `fn_800B3494` | `battle_mon_fade` | sure | model fade and status tint |
+| `fn_800B36EC` | `battle_mons_fade` | sure | the same for all six |
+| `fn_800B3760` | `battle_draw_3d` | sure | scene 3 3D hook (start-up and fades) |
+| `fn_800B3808` | `battle_mon_move_toward` | sure | moves monster a towards b by t |
+| `fn_800B3958` | `battle_mon_lunge` | sure | moves a along the line to b following its attack animation |
+| `fn_800B3AB0` | `battle_mon_turn` | sure | turns between the side's facing and the camera |
+| `fn_800B3C00` | `battle_mon_anim` | sure | the model animation for the action mode |
+| `fn_800B3DB8` | `battle_fx_summon` | sure | replaces the monster with a newly built one |
+| `fn_800B3FF8` | `battle_run_summon` | sure | effect module step then the summon |
+| `fn_800B40A8` | `battle_fx_summon_targets` | sure | summon variant for `unk3F4` targets |
+| `fn_800B4264` | `battle_run_summon_targets` | sure | its runner |
+| `fn_800B4308` | `battle_fx_debuff` | sure | lowers attack and energy |
+| `fn_800B43F0` | `battle_run_debuff` | sure | runner |
+| `fn_800B44E4` | `battle_fx_buff` | sure | attack up, energy, drain |
+| `fn_800B4760` | `battle_run_buff` | sure | runner |
+| `fn_800B4854` | `battle_fx_skill_status` | sure | skill card's status (`fn_800B81C0` with the card's values, score 0xFA, status popups) |
+| `fn_800B494C` | `battle_run_skill_status` | sure | its runner |
+| `fn_800B4A40` | `battle_fx_damage` | sure | damage skill |
+| `fn_800B4E44` | `battle_run_damage` | sure | runner |
+| `fn_800B4F7C` | `battle_fx_revive` | sure | revive skill |
+| `fn_800B50CC` | `battle_run_revive` | sure | runner |
+| `fn_800B51C0` | `battle_fx_heal` | sure | heal skill |
+| `fn_800B52E4` | `battle_run_heal` | sure | runner |
+| `fn_800B53D8` | `battle_fx_energy` | sure | special effect on energy |
+| `fn_800B5458` | `battle_run_energy` | sure | runner |
+| `fn_800B5544` | `battle_fx_speed` | ? | special effect on `MonsterStats.unk4` (the turn-order stat, handbook 3.6) |
+| `fn_800B55C4` | `battle_run_speed` | ? | runner |
+| `fn_800B56B0` | `battle_fx_attack` | sure | special effect on attack |
+| `fn_800B5730` | `battle_run_attack` | sure | runner |
+| `fn_800B581C` | `battle_fx_revive_plain` | sure | revive without the skill power |
+| `fn_800B5918` | `battle_run_revive_plain` | sure | runner |
+| `fn_800B5A04` | `battle_fx_special_status` | sure | the monster's own status effect (`fx.eff_val`) |
+| `fn_800B5AE4` | `battle_run_special_status` | sure | runner (score 500 and exp for the rest) |
+| `fn_800B5C1C` | `battle_special_lands` | sure | random check on `unk3` |
+| `fn_800B5D38` | `battle_fx_heal_percent` | sure | heal by a level-scaled percentage |
+| `fn_800B5E0C` | `battle_run_heal_percent` | sure | runner |
+| `fn_800B5EF8` | `battle_fx_special_attack` | sure | special attack damage |
+| `fn_800B62F8` | `battle_run_special_attack` | sure | runner |
+| `fn_800B6414` | `battle_fx_special_attack_weaken` | ? | `ATK +- fx.eff_val` and status reductions; the handbook calls it the special attack, the header a variant of `fn_800B5EF8`: which one the player's special uses needs a check |
+| `fn_800B68A0` | `battle_run_special_attack_weaken` | sure | runner |
+| `fn_800B6A4C` | `battle_special_attack_lands` | sure | random check |
+| `fn_800B6B3C` | `battle_fx_counter` | sure | counter damage |
+| `fn_800B6E00` | `battle_fx_attack_basic` | sure | the basic attack (handbook 3.6 Damage): power from ATK, passive and card bonuses, critical hit |
+| `fn_800B7578` | `battle_run_attack_basic` | sure | moves to the target, then `battle_fx_attack_basic` |
+| `fn_800B76F0` | `battle_attack_crits` | ? | the critical-hit roll: `unk3 * 10 / 2` per mille (x2 against a guard), certain with passive kind 10 or a stat card of sub effect 3; status 7 adds misses (handbook 3.6) |
+| `fn_800B786C` | `battle_mon_has_night_trait` | ? | an active trait of kind 0xE ("Night Adept" in the research labels) |
+| `fn_800B791C` | `battle_mon_is_class` | sure | `MonsterDef.unk0_hi == cls` |
+| `fn_800B7960` | `battle_mon_is_down` | sure | hp 0 |
+| `fn_800B799C` | `battle_mon_is_alive` | sure | hp not 0 |
+| `fn_800B79D8` | `battle_mon_present` | sure | the slot has a monster |
+| `fn_800B7A00` | `battle_skill_targets` | sure | target mask of a skill card |
+| `fn_800B7BFC` | `battle_usable_skills` | sure | mask of the equipped skills with uses and targets |
+| `fn_800B7CFC` | `battle_special_targets` | sure | target mask of the special attack |
+| `fn_800B7ED4` | `battle_special_ready` | sure | special attack available: 2+ energy, no status 6, linked partners alive and ready (handbook 3.6) |
+| `fn_800B804C` | `battle_mon_can_act` | sure | alive with 1+ energy |
+| `fn_800B80CC` | `battle_mon_status_mask` | sure | active status effects |
+| `fn_800B81C0` | `battle_apply_status` | sure | applies status bits to a battle monster, returns how many landed |
+| `fn_800B83E4` | `battle_status_tick` | sure | one frame of a status |
+| `fn_800B8758` | `battle_statuses_tick` | sure | every active status |
+| `fn_800B88A0` | `battle_mon_clear_guard` | sure | clears the guard flag |
+| `fn_800B88D8` | `battle_queue_reset` | sure | turn queue starts with the monster |
+| `fn_800B8918` | `battle_queue_advance` | sure | next position |
+| `fn_800B8938` | `battle_queue_remove` | sure | removes a monster |
+| `fn_800B899C` | `battle_queue_next` | sure | next monster to act |
+| `fn_800B8B0C` | `battle_queue_build` | sure | turn order by `unk4` with +-25 % spread |
+| `fn_800B8D20` | `battle_can_continue` | sure | both formations can fight |
+| `fn_800B8DD8` | `battle_cam_push_out` | sure | moves a camera position out of the scenery |
+| `fn_800B8FF4` | `battle_cam_push_out_cur` | sure | for the current cursor |
+| `fn_800B9024` | `battle_cam_cursor_step` | sure | steps a camera cursor |
+| `fn_800B91B4` | `battle_cam_frame` | sure | frames the monsters of a mask |
+| `fn_800B9698` | `battle_cam_place` | sure | places the camera for a cursor mode |
+| `fn_800B99B0` | `battle_skill_cues` | sure | sound cues of a skill card |
+| `fn_800B9A90` | `battle_mon_cues` | sure | sound cues of a monster |
+| `fn_800B9BBC` | `battle_mon_load_sounds` | sure | sound bank and cue file of a monster |
+| `fn_800B9C60` | `battle_side_combo` | sure | combination of the side's three monsters |
+| `fn_800B9D88` | `battle_pair_combo` | sure | combination of two monsters |
+| `fn_800B9EBC` | `battle_flee_roll` | sure | flee chance (handbook 3.6) |
+| `fn_800BA01C` | `battle_result` | sure | who won |
+| `fn_800BA11C` | `battle_count_toward` | sure | moves a counter towards a target |
+| `fn_800BA1D8` | `battle_hp_display_update` | sure | shown hp of every monster |
+| `fn_800BA268` | `battle_score_display_update` | sure | shown score |
+| `fn_800BA328` | `battle_add_score` | sure | saturating add to `BattleSide.unk104` (not for the gods in challenge mode) |
+| `fn_800BA40C` | `battle_exp_display_step` | sure | monster experience counter |
+| `fn_800BA474` | `battle_add_exp` | sure | monster experience plus an affinity bonus |
+| `fn_800BA594` | `battle_mon_regrow` | sure | roster record at the displayed experience |
+| `fn_800BA5F4` | `battle_marshal_exp_display_step` | sure | marshal experience counter |
+| `fn_800BA658` | `battle_add_marshal_exp` | sure | marshal experience, capped |
+| `fn_800BA6C4` | `battle_marshal_regrow` | sure | marshal record at the displayed experience |
+| `fn_800BA728` | `battle_affinity_drift` | sure | moves the monster's and marshal's affinities towards each other (`BOND_MOVE`) |
+| `fn_800BAA78` | `battle_exp_catch_up` | sure | experience catch-up |
+| `fn_800BABB8` | `battle_pick_target` | sure | picks one target of a mask by mode |
+| `fn_800BAD14` | `battle_compare` | sure | comparison by op 0..6 |
+| `fn_800BADC0` | `battle_mask_filter_stat` | sure | monsters whose stat compares with a reference |
+| `fn_800BB224` | `battle_ai_maybe_wait` | ? | 1 in 10: phase 0xC |
+| `fn_800BB2BC` | `battle_ai_maybe_guard` | ? | 1 in 6: phase 0xB |
+| `fn_800BB354` | `battle_ai_skill_card` | sure | chooses a skill card |
+| `fn_800BB4EC` | `battle_ai_special` | sure | special attack |
+| `fn_800BB64C` | `battle_ai_attack` | sure | attack target choice |
+| `fn_800BB780` | `battle_ai_cure` | sure | status cure |
+| `fn_800BB934` | `battle_ai_combo` | sure | combination |
+| `fn_800BBBB4` | `battle_ai_heal` | sure | heal |
+| `fn_800BBDB4` | `battle_ai_revive` | sure | revive |
+| `fn_800BBF48` | `battle_ai_choose` | sure | action in priority order |
+| `fn_800BC070` | `battle_turn_step` | sure | one frame of the acting monster's turn (phase machine) |
+| `fn_800BF650` | `battle_update` | sure | scene 3 update hook |
+| `fn_800C0590` | `battle_exit` | sure | scene 3 exit hook |
+| `fn_800C0604` | `battle_has_stat_card_2` | ? | an equipped permanent stat card of sub effect 2 |
+| `fn_800C068C` | `battle_apply_traits` | sure | passive traits at battle start |
+| `fn_800C096C` | `battle_marshal_ability` | sure | `BattleSide.marshal_active` |
+| `fn_800C0A0C` | `battle_mon_reset` | sure | per-battle state of a battle monster |
+| `fn_800C0B00` | `battle_mon_init` | sure | (re)initialise from an army slot monster |
+| `fn_800C0B8C` | `battle_load_mon_assets` | sure | sound banks and effect modules of a mask |
+| `fn_800C0CF4` | `battle_attach_mask` | sure | re-attaches the army monsters of a mask, optionally traits |
+| `fn_800C0DE8` | `battle_attach_all` | sure | attaches the army monsters to both sides |
+| `fn_800C0F48` | `battle_note_event` | ? | empty in the retail build; called with event codes 0, 5, 6, 0xA at results (a stripped log or statistics hook) |
+| `fn_800C0F4C` | `battle_start_music` | sure | picks and plays the battle music |
+| `fn_800C10B4` | `battle_cam_fit_positions` | sure | pushes the arena's 30 camera positions out of the scenery |
+| `fn_800C1178` | `battle_cam_setup` | sure | arena camera set-up |
+| `fn_800C13C4` | `battle_setup_models` | sure | loads the monster models, visible, random start frame |
+| `fn_800C159C` | `battle_build_arena` | sure | lights, fog, scenery |
+| `fn_800C1BC0` | `battle_load_assets` | sure | portraits, pictures, ranking pictures |
+| `fn_800C1D08` | `battle_enter` | sure | scene 3 enter hook |
+| `lbl_801BF7E0` | `g_battle` | sure | `BattleState` |
 
