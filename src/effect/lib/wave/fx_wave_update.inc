@@ -19,8 +19,6 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     Mtx m2;
     Mtx m3;
     Mtx m4;
-    HSD_LightPointDesc desc;
-    GXColor col;
     s32 step16;
     s32 fin;
     s32 e;
@@ -83,9 +81,9 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     fx_wave_ring_draw((FxWaveHost230*)ctl, w, &sc);
     fx_wave_shape_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage < 0x10000) {
-        desc.ref_br = 0.99000001f;
-        desc.ref_dist = 3.5f;
-        desc.dist_func = 2;
+        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
+        GXColor col;
+
         w->light_pos = ctl->src;
         st = w->stage;
         if (st < 1) {

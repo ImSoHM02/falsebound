@@ -9,24 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/wave/fx_wave_init_b_p8.inc" /* @text 0x464 */
-/* @text 0xBF4 fn_152_BF4 (size 0x1FC) */
-
-#define FXTI_NAME fn_152_BF4
-#define FXTI_SPREAD 0x5000
-#define FXTI_BASE 0x300
-#define FXTI_SPEED 0x32
-#define FXTI_RADIUS 24.0f
-#define FXTI_WIDTH 0.4f
-#define FXTI_K32C 0.1f
-#define FXTI_STEP 0x400
-#define FXTI_COL_A0 0x60
-#define FXTI_COL_A1 0x40
-#define FXTI_COL_A2 0x80
-#define FXTI_COL_B0 0x60
-#define FXTI_COL_B1 0x20
-#define FXTI_COL_B2 0x80
-#include "effect/lib/trail/fx_trail_init.inc"
+/* The library wave start, uncalled: its literals open the pool (this module's own start follows _unresolved). */
+#include "effect/lib/wave/fx_wave_init_lib.inc"
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xDF0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11F4 */
@@ -45,12 +29,32 @@
 #include "effect/lib/wave/fx_wave_ring_draw.inc" /* @text 0x410C */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x4420 */
 #include "effect/lib/wave/fx_wave_shape_draw.inc" /* @text 0x45E4 */
+#include "effect/lib/trail/fx_trail_init_lib.inc"
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x48F0 */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A88 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4C44 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x434) */
+
+/* The module's own starts (fx_wave_init_b_p8 at @text 0x464, fn_152_BF4 at @text 0xBF4) are compiled after _unresolved:
+ * their new literals end the pool. */
+#define FXTI_NAME fn_152_BF4
+#define FXTI_SPREAD 0x5000
+#define FXTI_BASE 0x300
+#define FXTI_SPEED 0x32
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.1f
+#define FXTI_STEP 0x400
+#define FXTI_COL_A0 0x60
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x60
+#define FXTI_COL_B1 0x20
+#define FXTI_COL_B2 0x80
+static s32 fx_wave_init_b_p8(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
 
 #define WRU_INIT fx_wave_init_b_p8
 #define WRU_TEX0 0x36
@@ -66,3 +70,6 @@
 #define WRU_S3_LT 0x4
 #define WRU_END 0x62
 #include "effect/lib/wave/wr_unresolved_q.inc"
+
+#include "effect/lib/wave/fx_wave_init_b_p8.inc"
+#include "effect/lib/trail/fx_trail_init.inc"
