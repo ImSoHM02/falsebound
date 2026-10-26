@@ -130,11 +130,14 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 2) {
+        /* a one-pass loop (the SL19 clamp pattern): the target hoists its zero above the stage test; the `break`
+           takes the 0x4000 clamp out of the loop body so it is not hoisted with it (lane SL81) */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFE) {
                 w->w63c += w->rate_w;
                 if (0x4000 <= w->w63c) {
                     w->w63c = 0x4000;
+                    break;
                 }
             } else {
                 w->w63c -= w->rate_end;
