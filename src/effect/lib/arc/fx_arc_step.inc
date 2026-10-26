@@ -14,11 +14,12 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     Vec b;
     Vec a;
     GXColor col;
-    s32 h;
     s32 j;
-    s32 k;
     s32 slot;
-    s32* id;
+    s32 h;
+    s32 k;
+    s32 n;
+    s32 m;
 
     sc.src = ctl->src;
     ctl->pos = ctl->src;
@@ -32,20 +33,19 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
     h = effect_get_arg_c();
-    for (j = 0; j < 6; j++) {
-        battle_model_attach_pos(h, j * 2 + 1, &w->a[j]);
-        battle_model_attach_pos(h, j * 2 + 2, &w->b[j]);
+    for (j = 0, n = 1; j < 6; j++, n += 2) {
+        battle_model_attach_pos(h, n, &w->a[j]);
+        battle_model_attach_pos(h, n + 1, &w->b[j]);
     }
     fx_arc_place(ctl, w, &sc);
     slot = 1;
     for (j = 0; j < w->nids; j++) {
-        id = &w->ids[FX_MOD(w->frame + (j + 7) * 0x11, w->nids)][0];
-        for (k = 0; k < 2; k++) {
-            battle_model_set_attach_joint(h, slot, id[k]);
+        m = FX_MOD(w->frame + (j + 7) * 0x11, w->nids);
+        for (k = 0; k < 2; k++, slot++) {
+            battle_model_set_attach_joint(h, slot, w->ids[m][k]);
             if (slot == 0xC) {
                 break;
             }
-            slot++;
         }
         if (slot == 0xC) {
             break;

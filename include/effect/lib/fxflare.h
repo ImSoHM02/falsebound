@@ -93,7 +93,6 @@ typedef struct FxFlareScratch {
     /* 0x16 */ u8 pad16[0x90 - 0x16]; /* the effect function's local is 0x90 bytes (its frame says so); only the first 0x16 are used */
 } FxFlareScratch;
 
-static s32 fx_flare_init(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p1(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
