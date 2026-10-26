@@ -2251,7 +2251,9 @@ corners and does not join (lane SL33, 2026-10-27; earlier C never joined the str
 (`fx_wave_helices`, b018 group) share one point counter that starts at 7 and steps once per point across all helices, so
 helix e starts at point 7 + 32e; earlier C restarted the angles per helix (lane SL73, 2026-10-27). The z061 and b137 copies
 (`fx_wave_helices_r1`, `fx_wave_helices_b137`, twelve helices in b137) do the same; their earlier C shifted each helix's
-start by a single point step (lane SL90).
+start by a single point step (lane SL90). z269's cylinders (`fx_cyls16_place_n1`, ten cylinders of 9 columns) space their columns 0x1000 apart
+(0x8000 over the 8 steps, half a turn), where the other cylinder effects (b078, b106, b164, z069, z121) use 0x800
+(a quarter turn); earlier C used 0x800 for z269 too (lane SL95).
 
 ### 7.3 Dead and stripped code
 

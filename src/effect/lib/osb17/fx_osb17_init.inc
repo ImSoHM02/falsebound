@@ -7,7 +7,7 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
 {
     s32 ret;
     u32 u;
-    s32 i;
+    int i;
     s32 lim;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);

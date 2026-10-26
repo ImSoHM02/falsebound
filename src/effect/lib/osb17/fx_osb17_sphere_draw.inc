@@ -8,41 +8,31 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     FxQuadT q;
     Vec pts[4];
     f32 depth;
-    GfxOT* ot;
-    s32 frame;
-    s32 tw;
-    s32 th;
-    s16 u0;
-    s16 v0;
-    s16 du;
-    s16 dv;
-    s32 fu;
-    s32 fv;
-    s32 blend;
+    GfxOT* ot = gfx_get_ot();
+    s32 j;
     s32 i;
     s32 c;
-    s32 j;
+    s32 frame = w->frame;
+    s32 tw = w->sph_tw;
+    s32 th = w->sph_th;
+    s32 fu = FX_MOD(frame * 4, tw);
+    s32 fv = FX_MOD(frame * 4, th);
+    s16 du = FX_DIV(tw, w->sph_nu);
+    s16 dv = FX_DIV(th, w->sph_nv);
+    const s16 u0 = w->sph_u0;
+    const s16 v0 = w->sph_v0;
+    s32 blend;
     s16 vr;
     s16 ur;
     s16 a;
     s16 b;
 
-    ot = gfx_get_ot();
-    frame = w->frame;
-    tw = w->sph_tw;
-    th = w->sph_th;
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fu = FX_MOD(frame * 4, tw);
-    du = FX_DIV(tw, w->sph_nu);
-    u0 = w->sph_u0;
-    fv = FX_MOD(frame * 4, th);
-    v0 = w->sph_v0;
-    dv = FX_DIV(th, w->sph_nv);
     prim_set_mtx(&q.q.hdr, 1);
     blend = w->sph_blend;
     prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
@@ -67,12 +57,14 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
             pts[3] = s->sph[i + 1][c];
             math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
+                a = ur;
+                b = vr;
                 if (j == 0) {
-                    a = ur + fu;
-                    b = vr + fv;
+                    a += fu;
+                    b += fv;
                 } else {
-                    a = ur - fu;
-                    b = vr - fv;
+                    a -= fu;
+                    b -= fv;
                 }
                 q.q.v[0].uv.u = (f32)a / (f32)w->sph_tw;
                 q.q.v[0].uv.v = (f32)b / (f32)w->sph_th;
