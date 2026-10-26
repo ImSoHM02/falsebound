@@ -59,8 +59,7 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
                 s16 cu = (c * 0x40) / 10;
-                al = s->doa[j];
-                cr = FX_DIV(w->cr[j] * al, w->ca[j]);
+                cr = FX_DIV(w->cr[j] * (al = s->doa[j]), w->ca[j]);
                 cg = FX_DIV(w->cg[j] * al, w->ca[j]);
                 cb = FX_DIV(w->cb[j] * al, w->ca[j]);
                 if (i + 1 == 8) {
