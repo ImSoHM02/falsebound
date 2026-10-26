@@ -10,8 +10,6 @@
 static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
 {
     GfxPrim dead;
-    Vec pa;
-    Vec pb;
     f32 dp[2];
     FxProjSlot tmp;
     FxQuadCP p3;
@@ -84,9 +82,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
             dp[0] = depth[j][i];
             dp[1] = depth[j][i + 1];
             vv = ((f32)i * dv + (f32)j * dv) - base;
-            pb = s->pts[j][i + 1];
-            pa = s->pts[j][i];
-            fx_line_quads3(cur.v, &pa, &pb, dp, w->width, w->width, w->outer_k);
+            fx_line_quads3(cur.v, s->pts[j][i], s->pts[j][i + 1], dp, w->width, w->width, w->outer_k);
             for (m = 0; m < 1; m++) {
                 if (i + 1 == 24) {
                     switch (m) {

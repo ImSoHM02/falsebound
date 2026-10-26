@@ -11,8 +11,6 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     FxLineOut cur;
     FxLineOut prev;
     GfxPrim dead;
-    Vec pa;
-    Vec pb;
     f32 dp[2];
     FxProjSlot tmpx;
     FxQuadCP q;
@@ -105,9 +103,7 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                 }
                 dp[0] = depth[e][k];
                 dp[1] = depth[e][k + 1];
-                pb = (&s->rec[e].v34)[k + 1];
-                pa = (&s->rec[e].v34)[k];
-                fx_line_quads(cur.v, &pa, &pb, dp, w->line_w, w->line_w, w->line_k);
+                fx_line_quads(cur.v, (&s->rec[e].v34)[k], (&s->rec[e].v34)[k + 1], dp, w->line_w, w->line_w, w->line_k);
                 if (k == 0) {
                     q.v[0].pos = cur.v[m * 4];
                     q.v[1].pos = cur.v[m * 4 + 1];

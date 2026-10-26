@@ -3,7 +3,7 @@
  * the two outer edges (k times wider) as separate quads; the quads are drawn by the flat lightning effect (b082, b137).
  * Same projection, angle and depth rule as fx_line_quads.
  */
-static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k)
+static f32 fx_line_quads3(Vec* out, Vec a, Vec b, f32* depth, f32 w0, f32 w1, f32 k)
 {
     Vec d;
     Vec pa;
@@ -12,10 +12,6 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     f32 kb;
     f32 wk0;
     f32 ang;
-    f32 t0;
-    f32 t1;
-    f32 t2;
-    f32 t3;
     s32 idx;
     f32 c;
     f32 s;
@@ -29,18 +25,14 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     f32 dx3;
     f32 dy3;
 
-    ka = 633.0f / -a->z;
-    t0 = (a->x * ka) / 640.0f;
-    t1 = (a->y * ka) / 480.0f;
-    kb = 633.0f / -b->z;
-    t2 = (b->x * kb) / 640.0f;
-    t3 = (b->y * kb) / 480.0f;
-    pa.z = a->z;
-    pb.z = b->z;
-    pa.x = t0;
-    pa.y = t1;
-    pb.x = t2;
-    pb.y = t3;
+    ka = 633.0f / -a.z;
+    kb = 633.0f / -b.z;
+    pa.x = a.x * ka / 640.0f;
+    pa.y = a.y * ka / 480.0f;
+    pa.z = a.z;
+    pb.x = b.x * kb / 640.0f;
+    pb.y = b.y * kb / 480.0f;
+    pb.z = b.z;
     wk0 = w0 * k;
     wk1 = w1 * k;
     PSVECSubtract(&pa, &pb, &d);
@@ -56,34 +48,34 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     dy2 = s * wk0;
     dx3 = c * wk1;
     dy3 = s * wk1;
-    out[0] = *a;
-    out[0].x = a->x + dx0;
-    out[0].y = a->y + dy0;
-    out[1] = *a;
-    out[1].x = a->x - dx0;
-    out[1].y = a->y - dy0;
-    out[2] = *b;
-    out[2].x = b->x - dx1;
-    out[2].y = b->y - dy1;
-    out[3] = *b;
-    out[3].x = b->x + dx1;
-    out[3].y = b->y + dy1;
-    out[4] = *a;
-    out[4].x = a->x + dx2;
-    out[4].y = a->y + dy2;
-    out[5] = *a;
-    out[6] = *b;
-    out[7] = *b;
-    out[7].x = b->x + dx3;
-    out[7].y = b->y + dy3;
-    out[8] = *a;
-    out[8].x = a->x - dx2;
-    out[8].y = a->y - dy2;
-    out[9] = *a;
-    out[10] = *b;
-    out[11] = *b;
-    out[11].x = b->x - dx3;
-    out[11].y = b->y - dy3;
+    out[0] = a;
+    out[0].x = a.x + dx0;
+    out[0].y = a.y + dy0;
+    out[1] = a;
+    out[1].x = a.x - dx0;
+    out[1].y = a.y - dy0;
+    out[2] = b;
+    out[2].x = b.x - dx1;
+    out[2].y = b.y - dy1;
+    out[3] = b;
+    out[3].x = b.x + dx1;
+    out[3].y = b.y + dy1;
+    out[4] = a;
+    out[4].x = a.x + dx2;
+    out[4].y = a.y + dy2;
+    out[5] = a;
+    out[6] = b;
+    out[7] = b;
+    out[7].x = b.x + dx3;
+    out[7].y = b.y + dy3;
+    out[8] = a;
+    out[8].x = a.x - dx2;
+    out[8].y = a.y - dy2;
+    out[9] = a;
+    out[10] = b;
+    out[11] = b;
+    out[11].x = b.x - dx3;
+    out[11].y = b.y - dy3;
     if (depth[1] > depth[0]) {
         depth[0] = depth[1];
     }
