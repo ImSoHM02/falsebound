@@ -17,7 +17,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     f32 depth;
     s32 e;
     s32 i;
-    s32 j = 7;
+    s32 j;
     s32 a;
     s32 ang;
     u8 al;
@@ -90,8 +90,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
-    for (e = 0; e < 10; e++) {
-    for (i = 0; i < 24; i++) {
+    for (e = 0, j = 7; e < 10; e++, j++) {
+        for (i = 0; i < 24; i++, j++) {
         if (w->prog2[e][i] > 0 && w->prog2[e][i] < 0x4000) {
             a = j * 0x9580 + j % 5 * 0x1383;
             cr = w->ring[0].col[0];
@@ -179,8 +179,6 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        j++;
-    }
-    j++;
+        }
     }
 }

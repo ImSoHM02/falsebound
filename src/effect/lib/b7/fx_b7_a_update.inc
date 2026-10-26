@@ -13,7 +13,8 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     FxB7AScratch sc;
     HSD_LightPointDesc desc;
     GXColor col;
-    s32 fin = 0;
+    Vec* pos = sc.pos;
+    s32 fin;
     s32 i;
     s32 j;
     s32 n;
@@ -21,6 +22,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
 
     gfx_get_ot();
     w->src = ctl->src;
+    fin = 0;
     fx_b7_disc_place(ctl, w, &sc);
     fx_b7_rings_place(ctl, w, &sc);
     fx_b7_band_place(ctl, w, &sc);
@@ -66,7 +68,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
                 } else {
                     w->prog2[i][j] -= 0x4000;
                 }
-                w->org2[i][j] = sc.pos[i];
+                w->org2[i][j] = pos[i];
                 w->phase2[i][j]++;
             }
         }
