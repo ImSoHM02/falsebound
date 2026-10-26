@@ -23,20 +23,21 @@ static void fx_strands40_place_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfSt
     s32 q;
     s32 p0;
     s32 p;
+    s32 m;
     f32 f;
     f32 g;
     f32 z;
-    f32* mag;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 40; i++) {
-        p0 = w->prog_i[i];
+        q = w->prog_i[i];
         n = w->laps_i[i];
-        q = p0;
-        if (p0 < 0) {
+        m = n % 2;
+        p0 = q;
+        if (q < 0) {
             p0 = 0;
-        } else if (p0 > 0x4000) {
+        } else if (q > 0x4000) {
             p0 = 0x4000;
         }
         t24 = i * 0x5863 + n * 0x863;
@@ -44,7 +45,6 @@ static void fx_strands40_place_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfSt
         t22 = i * 0x5423 + n * 0x623;
         t28 = t24 % 0x10000;
         t27 = t24 + t23 % 0x3000;
-        mag = s->mag[n % 2];
         for (k = 0; k <= 15; k++) {
             p = q;
             if (q <= 0) {
@@ -78,7 +78,7 @@ static void fx_strands40_place_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfSt
             f = g * math_sin(v2 + a);
             z = g * math_sin(v3 + a + 0x4000);
             s->pts_i[i][k].x = f;
-            s->pts_i[i][k].y = (1.2f * mag[FX_MOD(i, ctl->nb)] * (f32)p) / 16384.0f;
+            s->pts_i[i][k].y = (1.2f * s->mag[m][FX_MOD(i, ctl->nb)] * (f32)p) / 16384.0f;
             s->pts_i[i][k].z = z;
             s->size_i[i][k] = 4.0f;
             q -= w->rate_i;
