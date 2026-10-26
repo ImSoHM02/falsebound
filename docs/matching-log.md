@@ -1140,8 +1140,9 @@ the `v_*.py` variant files for build/v2/vr.py.
 ## Lane G1x (2026-10-26): God-summon effects b177-b179, b178 linked
 
 - **b178 linked** (all ten functions exact, `.rodata` identical through two stand-ins). b179: `_unresolved`, `fn_162_2CF0`,
-  `fn_162_2F08` exact; `fn_162_1E90` 92.6 -> 99.8, `fx_sphere32_place_r1` 84.2 -> 96.3; `fn_162_2968`, `fn_162_32FC` and the
-  `.rodata` stand-ins not reached. b177 untouched.
+  `fn_162_2F08` exact; `fn_162_1E90` 92.6 -> 99.8, `fx_sphere32_place_r1` 84.2 -> 96.3; `fn_162_2968`, `fn_162_32FC` not reached; the
+  last two `.rodata` gaps closed (stand-ins plus the uncalled orbit64 place/draw library bodies; `_unresolved` exact with it).
+  b177 untouched.
 - **Spark place** (`fx_b178_sparks_place`, `fn_162_2CF0`; 10 min): the batch's declaration-order edits held (`i` first, the
   three angle seeds, then `spin`, `boost`, `p`, `bb`, `q`; floats `r, y, t, h`), the latch steps as `c, a, b`, and the size
   factor written inside the product (`fn(q) * (w->ssize1 + w->ssize2 * fn(c))`: with a `t` local the frontend puts `t`

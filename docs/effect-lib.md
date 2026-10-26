@@ -5283,7 +5283,7 @@ and the two new b178 stand-ins).
 * `fx_b178_attach_points` / `fx_b179_attach_points`: inline helpers for the start's attachment points (V2 precedent).
 * Shared files changed: `ring/fx_sphere32_place_r1.inc` and `funnel/fx_orbit64_draw_n1.inc` (only includer b179 / b178; the
   latter unchanged, exact by layout).
-* b179 `.rodata` before linking: after 1.2 (0xC0) a zero pad, `0x43300000 00000000` (unsigned int-to-float), -320, 0.03125,
-  1792, 336, 1536, 0.3, 0.0078125 (the stripped orbit place/draw of the 64 streams its start fills), a zero `Vec` template,
-  then `fn_162_32FC`'s 320. Try the uncalled library `funnel/fx_orbit64_place.inc` / `fx_orbit64_draw.inc` at that place
-  before writing a stand-in.
+* b179 `.rodata` identical: stand-ins `fn_162_orbit_dead_a`/`_b` (unsigned conversion constant, -320, 0.03125), the uncalled
+  library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
+  1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
+  `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
