@@ -13,21 +13,21 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec vp;
     f32 depth;
+    s16 tw;
+    f32 su;
     GfxOT* ot;
     s32 frame;
     s32 base;
     s32 i;
     s32 j;
     s16 cw;
-    s16 tw;
     s32 a;
+    s16 rem;
     s16 th;
     s16 v0;
     s16 ch;
-    s16 rem;
     s16 cell;
     f32 sz;
-    f32 su;
     f32 sv;
     f32 fu0;
     f32 fu1;
