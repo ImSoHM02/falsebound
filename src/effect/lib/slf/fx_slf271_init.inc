@@ -9,6 +9,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
 {
     s32 ret;
     u32 i;
+    u32 j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -69,10 +70,10 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->col_rb[3] = 0x80;
     w->w510 = 0xAAA;
     w->w514 = 1.05f;
-    for (i = 0; i < 12; i++) {
-        w->prog_d[i] = ((s32)(i * -0x4000)) / 12;
-        w->r_d[i] = 10.0f;
-        w->laps_d[i] = 0;
+    for (j = 0; j < 12; j++) {
+        w->prog_d[j] = ((s32)(j * -0x4000)) / 12;
+        w->r_d[j] = 10.0f;
+        w->laps_d[j] = 0;
     }
     w->rate_d = 0x600;
     w->k_d = 2.0f;

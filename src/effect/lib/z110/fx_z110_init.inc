@@ -8,6 +8,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
 {
     s32 ret;
     u32 i;
+    u32 j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -68,10 +69,10 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->col_rb[3] = 0x80;
     w->w470 = 0x800;
     w->w474 = 1.05f;
-    for (i = 0; i < 10; i++) {
-        w->prog_d[i] = ((s32)(i * -0x4000)) / 10;
-        w->r_d[i] = 10.0f;
-        w->laps_d[i] = 0;
+    for (j = 0; j < 10; j++) {
+        w->prog_d[j] = ((s32)(j * -0x4000)) / 10;
+        w->r_d[j] = 10.0f;
+        w->laps_d[j] = 0;
     }
     w->rate_d = 0x600;
     w->k_d = 2.0f;
