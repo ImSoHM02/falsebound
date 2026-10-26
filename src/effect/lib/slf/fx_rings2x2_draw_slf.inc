@@ -7,25 +7,24 @@
 static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRingsScratch* s)
 {
     FxQuadCP q;
-    GfxPrim dead;
-    FxProjSlot vpx;
-    f32 depth;
+    FxPrim1 dead;
+    f32 depth[2];
     f32 bias;
+    s32 n;
     s32 j;
     s32 m;
     s32 i;
     s32 t;
-    s32 n;
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
@@ -45,7 +44,7 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
             if (j != 0) {
                 w->ctr[j] = w->path[t];
             }
-            math_world_to_view(&w->ctr[j], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->ctr[j], host->view, &dead.pos, depth);
             bias = 2.0f * s->zr[j];
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
@@ -66,17 +65,17 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
                     q.v[3].color.b = w->col_b[2];
                     q.v[3].color.a = w->col_b[3];
                     for (i = 0; i < 16; i += 2) {
-                        q.v[0].pos = vpx.pos;
-                        q.v[1].pos = vpx.pos;
-                        q.v[2].pos = vpx.pos;
-                        q.v[3].pos = vpx.pos;
+                        q.v[0].pos = dead.pos;
+                        q.v[1].pos = dead.pos;
+                        q.v[2].pos = dead.pos;
+                        q.v[3].pos = dead.pos;
                         q.v[1].pos.x += s->sin_t[j][0][i];
                         q.v[1].pos.y += s->cos_t[j][0][i];
                         q.v[2].pos.x += s->sin_t[j][0][i + 1];
                         q.v[2].pos.y += s->cos_t[j][0][i + 1];
                         q.v[3].pos.x += s->sin_t[j][0][i + 2];
                         q.v[3].pos.y += s->cos_t[j][0][i + 2];
-                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth[0] - bias)));
                     }
                 } else {
                     q.v[0].color.r = w->col_b[0];
@@ -96,10 +95,10 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
                     q.v[3].color.b = w->col_b[2];
                     q.v[3].color.a = 0;
                     for (i = 0; i < 16; i++) {
-                        q.v[0].pos = vpx.pos;
-                        q.v[1].pos = vpx.pos;
-                        q.v[2].pos = vpx.pos;
-                        q.v[3].pos = vpx.pos;
+                        q.v[0].pos = dead.pos;
+                        q.v[1].pos = dead.pos;
+                        q.v[2].pos = dead.pos;
+                        q.v[3].pos = dead.pos;
                         q.v[0].pos.x += s->sin_t[j][0][i];
                         q.v[0].pos.y += s->cos_t[j][0][i];
                         q.v[1].pos.x += s->sin_t[j][0][i + 1];
@@ -108,7 +107,7 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
                         q.v[2].pos.y += s->cos_t[j][1][i + 1];
                         q.v[3].pos.x += s->sin_t[j][1][i];
                         q.v[3].pos.y += s->cos_t[j][1][i];
-                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                        gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth[0] - bias)));
                     }
                 }
             }
