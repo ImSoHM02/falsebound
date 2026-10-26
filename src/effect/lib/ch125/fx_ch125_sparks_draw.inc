@@ -114,7 +114,6 @@ static void fx_ch125_sparks_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch
                 cr = 0xFF;
                 cg = 0x40;
                 cb = 0x20;
-                ca = s->salpha[i];
                 q2.color.r = cr;
                 q2.color.g = cg;
                 q2.color.b = cb;
