@@ -80,7 +80,7 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             math_sin(a + 0x4000);
             g = f * math_sin(a);
             a = t23 + v1;
