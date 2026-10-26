@@ -32,10 +32,10 @@ static void fx_strands40_place_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfSt
         q = w->prog_i[i];
         n = w->laps_i[i];
         m = n % 2;
-        p0 = q;
-        if (q < 0) {
+        p0 = w->prog_i[i];
+        if (p0 < 0) {
             p0 = 0;
-        } else if (q > 0x4000) {
+        } else if (p0 > 0x4000) {
             p0 = 0x4000;
         }
         t24 = i * 0x5863 + n * 0x863;

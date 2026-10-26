@@ -6,8 +6,6 @@
 static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, FxSlf271StrandsScratch* s)
 {
     s32 n;
-    s32 t28;
-    s32 t27;
     s32 a;
     s32 i;
     s32 k;
@@ -34,17 +32,15 @@ static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, F
         q = w->prog_i[i];
         n = w->laps_i[i];
         m = n % 2;
-        p0 = q;
-        if (q < 0) {
+        p0 = w->prog_i[i];
+        if (p0 < 0) {
             p0 = 0;
-        } else if (q > 0x4000) {
+        } else if (p0 > 0x4000) {
             p0 = 0x4000;
         }
         t24 = i * 0x5863 + n * 0x863;
         t23 = i * 0x2356 + n * 0x956;
         t22 = i * 0x5423 + n * 0x623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 10; k++) {
             p = q;
             if (q <= 0) {
@@ -64,10 +60,10 @@ static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, F
                 v2 = -v2;
                 v3 = -v3;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (t24 % 0x10000 <= 0x1000) {
+                ang = t24 + t23 % 0x3000;
+            } else if (t24 % 0x10000 > 0x7000 && t24 % 0x10000 < 0x9000) {
+                ang = t24 + t23 % 0x3000;
             } else {
                 ang = t24;
             }
