@@ -9,7 +9,6 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/init/fx_dual128_init_p11.inc" /* @text 0x4B0 */
 #include "effect/lib/ring/fx_chain_init_p1.inc" /* @text 0x824 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
 #include "effect/lib/ring/fx_chain_step_p1.inc" /* @text 0x14DC */
@@ -21,6 +20,10 @@
 #include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x2D6C */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x3450 */
 #include "effect/lib/ring/fx_grid4x96_draw.inc" /* @text 0x365C */
+/* The orb library's start state: not called (stripped), its literals stay. */
+#define fx_dual128_init_p1 fx_dual128_init_lib
+#include "effect/lib/init/fx_dual128_init_p1.inc"
+#undef fx_dual128_init_p1
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x3AC4 */
 #include "effect/lib/orb/fx_orbs_place_b.inc" /* @text 0x3CF4 */
 #include "effect/lib/orb/fx_orbs_draw.inc" /* @text 0x3E9C */
@@ -29,6 +32,9 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x480) */
+
+/* The module's own orb start is defined after _unresolved. */
+static s32 fx_dual128_init_p11(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 
 #define CH_INIT fx_chain_init_p1
 #define CH_ORB_INIT fx_dual128_init_p11
@@ -61,3 +67,5 @@
 #define CH_SB 0xC8
 #define CH_END 0x12C
 #include "effect/lib/ring/chain_unresolved.inc"
+
+#include "effect/lib/init/fx_dual128_init_p11.inc" /* @text 0x4B0 */
