@@ -210,6 +210,12 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **A call result's copy coalesced in one branch, `mr r0,r3; mr r3,rX; mr rT,r0` in the other** | Only temporaries coalesce: the coalescing branch's values are an inline helper's locals (`fx_b128_attach_points`, b123/b128 `_unresolved`; lane V2). |
 | **A zero offset loaded right after a discarded call, copied after another** | `0.0f * call(...)`: MWCC folds it to 0 and keeps the call (b123's camera shake; lane V2). |
 | **Never-read copy of a projected end kept at its own slot** | `Vec pp[2]` for both ends with `FxPrim1 dead` as the projection slot (`fx_pairs128_draw*`; lane V2). |
+| **Angle seeds whose start constant is a multiple of their step** (`0x12145` = 7 * `0x2953`, `0x2AF5E` = 7 * `0x6232`), increments placed after the address IVs in the latch | Products of the counter that starts there: `t1 = n * 0x2953 + (n % 3) * 0x2556;` with `n` = 7 stepped in the `for` header (`fx_pairs192_place`; lane B2). `i * K + base` gives the registers but the frontend's own IV order in the latch. |
+| **Seeds stored per element that start as `li rA,0; mr rB,rA`** | `s->seed1[i] = i * 0x4820;` products, no running `c1`/`c2` locals (`fx_rings12_place`; lane B2). |
+| **A loop-invariant value recomputed inside a loop coloured above a named local (FPR)** | Compute it once before the loop: the recomputed variable becomes a frontend CSE temp numbered above every named local (`fv0` of `fx_burst_p2_draw`; lane B2). |
+| **Chained assignment `a[i] = b[i] = x` stores in the wrong order** | The target stores the left member last: swap to `b[i] = a[i] = x` (b085 start). |
+| **Loop counters of a step or start: zero copies, `li` vs `mr`, counter/IV registers swapped** | Role search over the counters of every loop (which variable counts which loop, the reset loop reusing the first loop's counter): b085 step and start, `fx_burst_q_init` exact by role alone (`build/cw/worker_tools/b2/rs.py`; lane B2). |
+| **Frame 32 bytes off in a ring draw with `GfxPrim dead`, `Vec pts[4]`, four `Mtx`** | `FxPrim1 dead` (64-byte class), `f32 depth[2]` (8-byte class) and `pts` declared before `dead` (`fx_burst_q_rings_draw`; lane B2). |
 
 ### 4a. Stack layout (GC/1.3.2)
 
