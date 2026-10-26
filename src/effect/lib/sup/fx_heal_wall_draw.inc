@@ -9,16 +9,16 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     FxQuadT q;
     Vec pts[4];
     f32 depth;
-    s32 j;
     s32 i;
     GfxOT* ot = gfx_get_ot();
+    s32 j;
+    s32 c;
     s16 v0 = w->v0;
     s32 fw = FX_MOD(w->frame, w->tw);
     s32 fm = FX_MOD(w->frame, w->th);
     s16 vv = v0 - fm;
     const s16 du = w->du;
     const s16 dv = w->dv;
-    s32 c;
     s32 a;
     s16 b;
     s16 uu;
@@ -55,6 +55,7 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             pts[3].y += s->h[i + 1];
             math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
+                s16 cu = (c * 0x40) / 16;
                 if (i + 1 == 2) {
                     q.q.v[0].color.r = w->cr[j];
                     q.q.v[0].color.g = w->cg[j];
@@ -97,7 +98,7 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
                     b = vv + 4;
                     uu = w->u0 - fw;
                 }
-                a = (s16)((c * 0x40) / 16) + uu;
+                a = cu + uu;
                 e = du + a;
                 g = b + dv;
                 q.q.v[0].uv.u = (f32)a / (f32)w->tw;
