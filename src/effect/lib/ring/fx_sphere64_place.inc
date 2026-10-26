@@ -25,8 +25,8 @@ typedef struct FxSphere64Scratch {
     /* 0x0000 */ u8 pad0[0xC];
     /* 0x000C */ Vec alt;
     /* 0x0018 */ u8 pad18[0x79D0 - 0x18];
-    /* 0x79D0 */ Vec org;
-    /* 0x79DC */ Vec pts[64];
+    /* 0x79D0 */ Vec org[1];
+    /* 0x79DC */ Vec pts[1][64];
     /* 0x7CDC */ s32 running;
     /* 0x7CE0 */ u8 alpha;
     /* 0x7CE1 */ u8 pad7ce1[3];
@@ -36,47 +36,54 @@ typedef struct FxSphere64Scratch {
 
 static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch* s)
 {
-    s32 seed = w->seed;
-    s32 frame = w->frame;
-    f32 k = 16384.0f;
     f32 kr;
-    s32 q;
-    s32 c1;
-    s32 c2;
-    s32 i;
-    f32 rad;
     f32 f;
     f32 g;
-    Vec pt;
+    f32 rad;
+    s32 c1;
+    s32 c2;
+    s32 b1;
+    s32 b2;
+    s32 i;
+    s32 n;
+    s32 sel;
+    s32 q;
 
-    if (frame % 2 != 0) {
-        kr = w->k9CC;
-    } else {
-        kr = 1.05f * w->k9CC;
+    c2 = w->seed / 4 * w->frame;
+    c1 = w->seed * w->frame;
+    n = 7;
+    for (sel = 0; sel < 1; sel++) {
+        if (w->frame % 2 != 0) {
+            kr = w->k9CC;
+        } else {
+            kr = 1.05f * w->k9CC;
+        }
+        q = w->prog;
+        if (q < 0) {
+            q = 0;
+            s->running = 0;
+        } else {
+            s->running = 1;
+        }
+        if (sel == 0) {
+            s->org[sel] = w->start;
+        } else {
+            s->org[sel] = s->alt;
+        }
+        rad = (kr * (f32)q) / 16384.0f;
+        for (i = 0; i < 64; i++) {
+            b1 = c1 + n * 0x6385;
+            b2 = c2 + n * 0x9364;
+            f = rad * math_sin(b1);
+            g = rad * math_sin(b1 + 0x4000);
+            s->pts[sel][i].x = g * math_sin(b2);
+            s->pts[sel][i].y = f;
+            s->pts[sel][i].z = g * math_sin(b2 + 0x4000);
+            PSVECAdd(&s->org[sel], &s->pts[sel][i], &s->pts[sel][i]);
+            n++;
+        }
+        s->alpha = w->alpha;
+        s->size_a = (w->k9C4 * (f32)(0x4000 - w->left)) / 16384.0f;
+        s->size_b = (w->k9C8 * (f32)(0x4000 - w->left)) / 16384.0f;
     }
-    q = w->prog;
-    if (q < 0) {
-        q = 0;
-        s->running = 0;
-    } else {
-        s->running = 1;
-    }
-    /* The original also had a never taken alternative (the scratch's own end point at +0xC) that costs 9 words. */
-    s->org = w->start;
-    c1 = seed * frame + 0x2B8A3;
-    c2 = (seed / 4) * frame + 0x407BC;
-    rad = (kr * (f32)q) / k;
-    for (i = 0; i < 64; i++) {
-        f = rad * math_sin(c1);
-        g = rad * math_sin(c1 + 0x4000);
-        s->pts[i].x = g * math_sin(c2);
-        s->pts[i].y = f;
-        s->pts[i].z = g * math_sin(c2 + 0x4000);
-        PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
-        c1 += 0x6385;
-        c2 += 0x9364;
-    }
-    s->alpha = w->alpha;
-    s->size_a = (w->k9C4 * (f32)(0x4000 - w->left)) / k;
-    s->size_b = (w->k9C8 * (f32)(0x4000 - w->left)) / k;
 }

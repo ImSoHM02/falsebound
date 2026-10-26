@@ -26,8 +26,8 @@ typedef struct FxHelix64bScratch_fxhelix64bplacen2 {
     /* 0x000 */ Vec src;
     /* 0x00C */ Vec dst;
     /* 0x018 */ u8 pad18[0x4460];
-    /* 0x4478 */ Vec org;
-    /* 0x4484 */ Vec pts[48];
+    /* 0x4478 */ Vec org[1];
+    /* 0x4484 */ Vec pts[1][48];
     /* 0x46C4 */ s32 live;
     /* 0x46C8 */ u8 alpha;
     /* 0x46C9 */ u8 pad46C9[0x3];
@@ -38,47 +38,53 @@ typedef struct FxHelix64bScratch_fxhelix64bplacen2 {
 static void fx_helix64b_place_n2(void* unused, FxHelix64bWork_fxhelix64bplacen2* w, FxHelix64bScratch_fxhelix64bplacen2* s)
 {
     f32 amp;
-    f32 f;
-    f32 sa;
     f32 sb;
+    f32 sa;
+    f32 f;
     s32 a1;
     s32 a2;
+    s32 b1;
+    s32 b2;
     s32 k;
-    s32 p;
+    s32 n;
     s32 sel;
+    s32 p;
 
-    if (w->frame % 2 != 0) {
-        amp = w->amp;
-    } else {
-        amp = 1.05f * w->amp;
+    a2 = w->spin / 4 * w->frame;
+    a1 = w->spin * w->frame;
+    n = 7;
+    for (sel = 0; sel < 1; sel++) {
+        if (w->frame % 2 != 0) {
+            amp = w->amp;
+        } else {
+            amp = 1.05f * w->amp;
+        }
+        p = w->prog;
+        if (p < 0) {
+            p = 0;
+            s->live = 0;
+        } else {
+            s->live = 1;
+        }
+        if (sel == 0) {
+            s->org[sel] = s->src;
+        } else {
+            s->org[sel] = s->dst;
+        }
+        f = (amp * (f32)p) / 16384.0f;
+        for (k = 0; k < 48; k++) {
+            b1 = a1 + n * 0x6385;
+            b2 = a2 + n * 0x9364;
+            sb = f * math_sin(b1);
+            sa = f * math_sin(b1 + 0x4000);
+            s->pts[sel][k].x = sa * math_sin(b2);
+            s->pts[sel][k].y = sb;
+            s->pts[sel][k].z = sa * math_sin(b2 + 0x4000);
+            PSVECAdd(&s->org[sel], &s->pts[sel][k], &s->pts[sel][k]);
+            n++;
+        }
+        s->alpha = w->alpha;
+        s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
     }
-    p = w->prog;
-    if (p < 0) {
-        p = 0;
-        s->live = 0;
-    } else {
-        s->live = 1;
-    }
-    sel = 0;
-    if (sel == 0) {
-        s->org = s->src;
-    } else {
-        s->org = s->dst;
-    }
-    a1 = w->spin * w->frame + 0x2B8A3;
-    a2 = w->spin / 4 * w->frame + 0x407BC;
-    f = (amp * (f32)p) / 16384.0f;
-    for (k = 0; k < 48; k++) {
-        sb = f * math_sin(a1);
-        sa = f * math_sin(a1 + 0x4000);
-        s->pts[k].x = sa * math_sin(a2);
-        s->pts[k].y = sb;
-        s->pts[k].z = sa * math_sin(a2 + 0x4000);
-        PSVECAdd(&s->org, &s->pts[k], &s->pts[k]);
-        a1 += 0x6385;
-        a2 += 0x9364;
-    }
-    s->alpha = w->alpha;
-    s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
-    s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
 }
