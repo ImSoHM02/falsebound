@@ -135,7 +135,7 @@ static void fx_orbit64_draw_r5(FxWaveHost230* host, struct FxOrbit64DrawWork_fxo
 static void fx_swarm128f_draw_r4(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128fdrawr4* w, struct FxSwarm128fScratch_fxswarm128fdrawr4* s);
 static void fx_mz_place(FxWaveCtl* ctl, FxMzWork* w, FxMzScratch* s);
 static void fx_mz_draw(void* unused, FxMzWork* w, FxMzScratch* s);
-static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w);
+static void fx_mz_update(void* arg, s32 unused, FxMzWork* w);
 static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w);
 
 #endif /* EFFECT_LIB_FXMZ_H */

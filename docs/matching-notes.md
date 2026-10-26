@@ -245,6 +245,10 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   the 128-mote counter (`u = (i * -0x8000) / 8;`). A counter that is a temp also gets its zero copied (`mr`) into the
   induction variable started from it, where a named counter gets two `li`. Declaration order plays no part.
   `fx_chain_init` and `fx_chain8_init` (C1's open question) are exact this way.
+- **Lane X3 (2026-10-26):** a value the dump wants numbered "as a temp above a split-web counter" can be the later web of a
+  variable used once before the loops (`ang = w->s21e4;` for the radii, then `ang` is the point angle: `fx_mz_place`);
+  "a named local instead of the split web" means the later loop gets its own counter (`fx_mz_init`). A float argument the
+  target loads before the integer arguments of a call is a value assigned to a variable first (`wd = s->size[i][k];`).
 - **`int`, not `s32`, for some loop counters (lane K1, 2026-10-26).** `s32` is `long`; a counter loop whose body
   computes `(i * K) / N` got an entry test (`cmpwi; bge`) with `long` and none with `int` (b125 `_unresolved`,
   `fx_ch125_init`). A `long` local assigned to an `int` (`int cb; cb = ca;`) is not copy-propagated (a conversion

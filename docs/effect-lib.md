@@ -5321,3 +5321,11 @@ All three fully exact and linked (149 of 233 linked). Shapes: `fx_sphere32_place
 draw = b125's `fx_ch125_rays_draw` body; b179's glow draw on `fx_flare_draw`'s levers plus corners copied from the stack copy `c`.
 Header change: `fx_kuri_init`'s prototype left `fxkuri.h` (declared in z034.c after the `.init` pragma). Log: `matching-log.md`
 "Lane X1".
+
+## Lane X3 (2026-10-26): mz family and orbit-and-sphere bodies
+
+Seven bodies exact (`fx_mz_place`, `fx_mz_init`, `fx_osb_update`, `fx_osb_init`, `fx_orbit24_place`, `fx_orbit16_place`,
+`fx_orbit16_draw`), no module linked (details and levers in `docs/matching-log.md`, "Lane X3"). Prototype changes in
+`include/effect/lib/fxmz.h`: `fx_mz_update(void* arg, s32 unused, FxMzWork* w)`. z270 `.rodata` stays identical; z257's
+copies of the osb/orbit bodies differ only in pool displacements (its `.rodata` is 89%). Leads: `fx_orbit24_place_r1`
+(z269) should take `fx_orbit24_place`'s form; `fx_osb17_init` (z269) probably wants `int i` like `fx_osb_init`.

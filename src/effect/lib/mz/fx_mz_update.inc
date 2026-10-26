@@ -6,8 +6,9 @@
  * 0x8000, 0xFFFF pulls it back), the shell grows from stage 5, the streams orbit from stage 5 and count laps, the
  * 48 motes follow their rate until stage 2.
  */
-static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
+static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
 {
+    FxWaveCtl* ctl = arg;
     FxMzScratch sc;
     Vec sz;
     GfxOT* ot;
@@ -23,10 +24,10 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
     fx_orbit64b_place_r5(ctl, (struct FxOrbit64bWork_fxorbit64bplacer5*)w, (struct FxOrbit64bScratch_fxorbit64bplacer5*)&sc);
     fx_mz_place(ctl, w, &sc);
     fx_motes128e_place_r1(ctl, (struct FxMotes128eWork_fxmotes128eplacer1*)w, (struct FxMotes128eScratch_fxmotes128eplacer1*)&sc);
-    for (i = 0; i < ((FxTargets*)ctl)->nb; i++) {
+    for (i = 0; i < ((FxTargets*)arg)->nb; i++) {
         w->idx = i;
         w->cur = w->tgt[i];
-        fn_800A5828(model_get_index(((FxTargets*)ctl)->b[i]), (f32*)&sz);
+        fn_800A5828(model_get_index(((FxTargets*)arg)->b[i]), (f32*)&sz);
         if (sz.x < sz.z) {
             f = sz.z / 40.0f;
         } else {
@@ -131,7 +132,7 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
         }
     }
     if (w->stage >= 5) {
-        for (i = 0; i < 40; i += 2) {
+        for (i = 0; i < 40; i++) {
             w->p40[i] += w->r2408;
             if (w->p40[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -139,15 +140,6 @@ static void fx_mz_update(FxWaveCtl* ctl, s32 unused, FxMzWork* w)
                     w->l40[i]++;
                 } else {
                     w->p40[i] = 0x4000;
-                }
-            }
-            w->p40[i + 1] += w->r2408;
-            if (w->p40[i + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->p40[i + 1] -= 0x4000;
-                    w->l40[i + 1]++;
-                } else {
-                    w->p40[i + 1] = 0x4000;
                 }
             }
         }

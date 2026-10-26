@@ -6,8 +6,8 @@
  * (until stage 0xFFFF) and the band. When the stage reaches 0xFFFF the fade runs down and ends the effect.
  */
 typedef struct FxOsbScratch {
-    /* 0x0000 */ u8 pad[0x2560];
-} FxOsbScratch;
+    /* 0x0000 */ u8 pad[0x2558];
+} FxOsbScratch; /* the original frame (the largest callee view ends at 0x2550) */
 
 static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
 {
@@ -79,7 +79,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
             }
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->fade = w->fade - w->fade_rate;
         if (w->fade <= 0) {
             done = 10;

@@ -1296,3 +1296,32 @@ try (about 5 minutes each), as the batch said (one renumber edit, or layout only
   dump told more (`fn_162_32FC`: "none found", its real cause structural). Scripts `build/cw/worker_tools/x1/`
   (`show.py` variant listing, `mdiff.py` register-masked diff, `drops.py`, `gates.sh`, `mwdump.py`/`ana.py` on
   `/tmp/mwdump_x1.o`, `v_*.py` variant files for `build/v2/vr.py`).
+
+## Lane X3 (2026-10-26): the mz family (z270, z299) and the orbit-and-sphere bodies (z257, z299)
+
+No module linked: z270 is three functions short (`fx_mz_update` 4 words, `fx_mz_draw` 15 register words, `fx_band2b_place_r2`
+7 scheduling words), z299 seven (those three, `fx_band2b_place_r3`, `fx_scrband2_draw`, `fx_sphere13_draw`), z257 is not
+mine. Exact now: `fx_mz_place`, `fx_mz_init` (z270, z299), `fx_osb_update`, `fx_osb_init`, `fx_orbit24_place`,
+`fx_orbit16_place`, `fx_orbit16_draw` (z299; in z257 they differ only by pool displacements, its `.rodata` is not identical).
+- `fx_mz_place` (~25 min): the dump said `ph`'s start must be a copy of the outer counter's zero and `ang` a temp numbered
+  above it. The outer loop counts with `k` (its first web is the ramp loop, so the ring loop's `k` is a split-web temp:
+  the zero is copied, C2's rule) and `ang` first holds the growth (`ang = w->s21e4;` before the two radii, then the point
+  angle: `ang`'s later web is created before `k`'s). `ph = k * 0x1435` at the top of the ring loop, radii `/ 8.0f`.
+- `fx_mz_init` (~10 min): the 48-mote loop has its own counter `j` (the analysis asked for "a named local instead of a
+  split web"; any declaration order works).
+- `fx_osb_update` (5 min): scratch sized from the frame (0x2558; the largest callee view ends at 0x2550) and the
+  constant-first `0xFFFF <= w->stage`.
+- `fx_osb_init` (2 min): `int i` (the `s32` counter kept entry guards before the unrolled loops).
+- `fx_orbit24_place` (5 min): written in `fx_orbit64b_place_r5`'s exact form (G1x: spilled zero seeds are `i * K`
+  products, sums left to right, `f` before `b1`).
+- `fx_orbit16_place` (~20 min): the same form; `b2 = c4 + fr` after `v1`; `c4` declared after `t22`, `fr` after `v3`;
+  statements `n, t24, t23, q, t22` (two small searches with `build/x3/tv.py`).
+- `fx_orbit16_draw` (~25 min, 77.8 -> 100): the alpha bytes read once into `u8 a0, a1` at the end of each colour
+  branch (`structural.md`'s one-load hint), `Vec b; Vec a;`, `FxPrim1 dead` declared after the other stack objects
+  as the projection slot, and `wd = s->size[i][k];` before the second strip call (the target evaluates the float
+  argument first).
+- `fx_mz_update` 94.1 -> 99.4, `fx_mz_draw` 98.5 -> 99.8: see `hard-functions.md`.
+- Diagnoses: every allocator edit acted on held (renumber/coalesce, ~5-25 min each); `structural.md` was right for
+  `fx_orbit16_draw` (one-load, `FxPrim1`, float-first argument) and `fx_osb_update` (frame, compare order).
+- Scripts `build/cw/worker_tools/x3/` (`tv.py` variant runner over several files, `dperm.py`, `all.py`, `side.py`,
+  `mwdump.py`/`ana.py` on `/tmp/mwdump_x3.o`, `gen_o16.py`).
