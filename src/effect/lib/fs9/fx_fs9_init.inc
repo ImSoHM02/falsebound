@@ -6,8 +6,9 @@
  */
 static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
 {
-    int i;
     int j;
+    int i;
+    int k;
     s32 t;
     s32 p;
     s32 ret;
@@ -33,7 +34,7 @@ static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
         t = ((w->a_ang / 20) * i) / 12;
         p = (i * -0x1800) / 12;
         for (j = 0; j < 20; j++) {
-            w->a_angle[i][j] = w->a_ang0 + (t + (w->a_ang * j) / 20);
+            w->a_angle[i][j] = w->a_ang0 + t + (w->a_ang * j) / 20;
             w->a_prog[i][j] = p - (j * (w->a_rate * w->a_mul)) / 20;
             w->a_live[i][j] = 0;
             w->a_k[i][j] = 0;
@@ -81,9 +82,9 @@ static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
     w->c2_col[1] = 0x40;
     w->c2_col[2] = 0x20;
     w->c2_col[3] = 0xFF;
-    for (i = 0; i < 3; i++) {
+    for (k = 0; k < 3; k++) {
         for (j = 0; j < 80; j++) {
-            w->b_prog[i][j] = (j * -0x4000) / 80;
+            w->b_prog[k][j] = (j * -0x4000) / 80;
         }
     }
     w->b_flash = 0.0f;
@@ -104,9 +105,9 @@ static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
     w->b_atlas[1] = 0;
     w->b_atlas[2] = 0x40;
     w->b_atlas[3] = 0x40;
-    for (i = 0; i < 3; i++) {
+    for (k = 0; k < 3; k++) {
         for (j = 0; j < 80; j++) {
-            w->d_prog[i][j] = (j * -0x4000) / 80;
+            w->d_prog[k][j] = (j * -0x4000) / 80;
         }
     }
     w->d_col[0] = 0xFF;
