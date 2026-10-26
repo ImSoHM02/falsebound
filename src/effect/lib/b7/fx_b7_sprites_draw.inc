@@ -104,7 +104,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q2.color.r = r2;
             for (j = 0; j < 10; j++, n++, ta += 0x6856) {
                 t = ta + n * 0x5368;
-                for (k = 0; k < 5; k++) {
+                for (k = 0; k < 5; k++, t += 0x6856) {
                     ang = tc + t;
                     in = s->pts[i][j][k];
                     math_world_to_view(&in, ctl->view, &tmpx.pos, &zr[0]);
@@ -143,7 +143,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                         q2.v[3].pos.y -= sn;
                         gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr[0]));
                     }
-                    t += 0x6856;
                 }
             }
         }
