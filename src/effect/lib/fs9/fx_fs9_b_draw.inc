@@ -18,9 +18,9 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     s32 base;
     s32 i;
     s32 j;
-    s32 a;
     s16 cw;
     s16 tw;
+    s32 a;
     s16 th;
     s16 v0;
     s16 ch;
@@ -42,13 +42,13 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     v0 = w->atlas[3];
     ch = w->atlas[5];
     base = w->b_spin * frame;
+    rem = FX_MOD(cw * frame, tw);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    rem = FX_MOD(cw * frame, tw);
     prim_set_mtx(&q.hdr, 1);
     fv1 = (f32)(w->b_atlas[1] + w->b_atlas[3]) / w->b_th;
     fu0 = (f32)w->b_atlas[0] / w->b_tw;
