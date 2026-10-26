@@ -48,6 +48,22 @@
 /* @text 0x40 _unresolved (size 0x5F8) */
 
 /*
+ * The start's attachment points: point 0x66 of the first target and point 1 of the second. An inline helper in the
+ * original, as in b128: its two values are frontend temporaries (the arg_b result copy is coalesced into its variable),
+ * while the frame part's t0/t1 are the function's named locals.
+ */
+static inline void fx_b125_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x66);
+    fn_800ACEB0(t1, 0, 1);
+}
+
+/*
  * The effect function of b125: the controller, the chain part (FxChainTop, +0x30C) and the second part (FxCh125Work,
  * +0x2D5C; its start only runs when the chain's start worked). The start resets the controller and sets one
  * attachment point of the first target (0x66) and one of the second. Each frame: the end points, the second part from
@@ -68,7 +84,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec dir;
     s32 t0;
     s32 t1;
-    s32 i;
+    int i;
     s32 ret;
 
     if (cmd >= 0) {
@@ -85,10 +101,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x66);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b125_attach_points();
         return 0;
     }
     ctl->running = 0;
