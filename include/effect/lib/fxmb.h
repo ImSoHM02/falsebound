@@ -135,7 +135,8 @@ typedef struct FxMcWork {
     /* 0x12C8 */ s16 cw[8];
 } FxMcWork; /* size 0x12D8 */
 
-static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w);
+/* fx_mc_init (lib/mb/fx_mc_init.inc) has no prototype here: the modules declare it after their .init pragma, since it
+ * is compiled after _unresolved in .init (MWCC binds a function's section at its first declaration). */
 
 /* The per-frame scratch of the update: the beam length, the position of the first band, the origin of the shell (+0x124),
  * then whatever the swarm and band bodies put in it (the callees see it through their own types). */

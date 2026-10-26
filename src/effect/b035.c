@@ -13,7 +13,6 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC40 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xEA0 */
 #include "effect/lib/mb/fx_mb_init_p1.inc" /* @text 0x121C */
-#include "effect/lib/mb/fx_mc_init.inc" /* @text 0x834 */
 #include "effect/lib/mb/fx_mb_update.inc" /* @text 0x1770 */
 #include "effect/lib/mb/fx_mb_place.inc" /* @text 0x1FFC */
 #include "effect/lib/mb/fx_mb_draw.inc" /* @text 0x2274 */
@@ -26,6 +25,14 @@
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x3B5C */
 #include "effect/lib/mb/fx_mb_dead.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -80,4 +87,7 @@ static inline s32 fx_flare_init_p3(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
 #define MB_T6 0xC8
 #define MB_TB 0xFA
 #define MB_TEND 0x12C
+/* The mote start (at 0x834, in .init) is compiled after _unresolved; its literals all occur earlier in the pool. */
+static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w);
 #include "effect/lib/mb/mb_unresolved.inc"
+#include "effect/lib/mb/fx_mc_init.inc" /* @text 0x834 */
