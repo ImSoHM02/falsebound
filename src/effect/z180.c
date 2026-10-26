@@ -19,6 +19,14 @@
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
 #include "effect/lib/bolt/fx_streaks_step_n1.inc" /* @text 0x21F4 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x2780 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 
@@ -66,6 +74,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_streak0 = { 0x60, 0x60, 0x60, 0x60 };
     static GXColor c_streak1 = { 0x00, 0x00, 0x00, 0x00 };
     static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
+    Z180Work* w;
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -75,14 +84,13 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec i1;
     Vec sv;
     f32 d;
-    s32 i;
     s32 j;
     s32 tick;
     s32 slot;
     s32 dl;
+    s32 i;
     s32 lm;
     u8* np;
-    Z180Work* w;
 
     w = arg;
     ot = gfx_get_ot();
@@ -100,7 +108,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (cmd = 0; cmd < 256; cmd++) {
+        for (i = 0; i < 256; i++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
