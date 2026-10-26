@@ -8,13 +8,11 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 i;
     s32 j;
     s32 k;
+    s32 n = 7;
     s32 q;
     s32 p;
-    s32 n = 7;
-    s32 c1 = 0x43845;
-    s32 c2 = 0x1CF5E;
-    s32 a;
     s32 b;
+    s32 a;
     f32 r;
     f32 f;
     f32 y;
@@ -30,8 +28,8 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
         }
         for (j = 0; j < 40; j++) {
             p = q;
-            a = c1 + (n % 3) * 0x4356;
-            b = c2 + (n % 5) * 0x7235;
+            a = n * 0x9A53 + (n % 3) * 0x4356;
+            b = n * 0x4232 + (n % 5) * 0x7235;
             for (k = 0; k < 2; k++) {
                 if (p < 0) {
                     p = 0;
@@ -39,7 +37,8 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 if (p > 0x4000) {
                     p = 0x4000;
                 }
-                r = w->k19c + (f32)__fabs(w->k198 * math_sin(a));
+                r = math_sin(a);
+                r = w->k19c + (f32)__fabs(w->k198 * r);
                 f = r * math_sin(p);
                 y = 0.8f * (f * math_sin(a));
                 f = f * math_sin(a + 0x4000);
@@ -50,8 +49,6 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 PSVECAdd(&w->center, &s->pairs[i][j][k], &s->pairs[i][j][k]);
                 p = (s32)((f32)p - w->lag_c);
             }
-            c1 += 0x9A53;
-            c2 += 0x4232;
             n++;
         }
         s->one[i] = 1.0f;
