@@ -15,8 +15,9 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 k;
     s32 n;
     s32 q;
-    s32 t;
     s32 m;
+    s32 b2;
+    s32 a2;
     s32 a;
     s32 b;
     f32 sz;
@@ -31,6 +32,7 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     f32 k30;
     f32 oy;
     f32 ox;
+    s32 t;
 
     gfx_get_ot();
     t = w->frame * w->spin_a;
@@ -61,15 +63,15 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             r2 = w->k80 + (f32)fx_fabs(kk * math_sin(q));
             sz = k8c + (k88 * (f32)q) / 16384.0f;
             for (k = 0; k < 5; k++, m++) {
-                a = t + n * (m * 0x9253);
-                b = t + n * (m * 0x6432);
-                ox = r2 * math_sin(a);
-                oy = r2 * math_sin(a + 0x4000);
-                off.x = oy * math_sin(b);
+                a2 = t + n * (m * 0x9253);
+                b2 = t + n * (m * 0x6432);
+                ox = r2 * math_sin(a2);
+                oy = r2 * math_sin(a2 + 0x4000);
+                off.x = oy * math_sin(b2);
                 off.y = ox;
-                off.z = oy * math_sin(b + 0x4000);
+                off.z = oy * math_sin(b2 + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
-                s->size[i][j][k] = sz + (f32)__fabs(k30 * math_sin(a));
+                s->size[i][j][k] = sz + (f32)__fabs(k30 * math_sin(a2));
             }
         }
         if (q < 0x2000) {
