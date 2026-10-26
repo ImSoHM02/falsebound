@@ -29,6 +29,7 @@ static void fx_scrband2_draw(FxWaveHost230* host, FxScrBand2Work* w, FxScrBand2S
     f32 zb;
     s32 pass;
     s32 k;
+    s32 i;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -47,8 +48,10 @@ static void fx_scrband2_draw(FxWaveHost230* host, FxScrBand2Work* w, FxScrBand2S
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    math_world_to_view(&w->pt, host->view, &vpx.pos, &depth);
-    zb = 8.0f * s->zr;
+    for (i = 0; i < 1; i++) {
+        math_world_to_view(&w->pt, host->view, &vpx.pos, &depth);
+        zb = 8.0f * s->zr;
+    }
     for (pass = 0; pass < 2; pass++) {
         if (pass == 0) {
             q.v[0].color.r = w->ca[0];
