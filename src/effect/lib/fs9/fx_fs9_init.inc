@@ -8,6 +8,7 @@ static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
 {
     int i;
     int j;
+    int k;
     s32 t;
     s32 p;
     s32 ret;
@@ -81,9 +82,9 @@ static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)
     w->c2_col[1] = 0x40;
     w->c2_col[2] = 0x20;
     w->c2_col[3] = 0xFF;
-    for (i = 0; i < 3; i++) {
+    for (k = 0; k < 3; k++) {
         for (j = 0; j < 80; j++) {
-            w->b_prog[i][j] = (j * -0x4000) / 80;
+            w->b_prog[k][j] = (j * -0x4000) / 80;
         }
     }
     w->b_flash = 0.0f;
