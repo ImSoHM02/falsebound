@@ -14,6 +14,11 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
     GfxOT* ot;
     f32 sx;
     f32 sy;
+    Vec* vp;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -51,16 +56,21 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
     prim_set_blend_mode(&q2.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
+    vp = &tmpx.pos;
     if (s->tipa != 0) {
         if (w->stage >= 3) {
-            q2.color.r = w->col_b2[0];
-            q2.color.g = w->col_b2[1];
-            q2.color.b = w->col_b2[2];
-            q2.color.a = s->tipa;
-            math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
-            c = tmpx.pos;
-            sx = s->tipw;
+            r = w->col_b2[0];
+            g = w->col_b2[1];
+            b = w->col_b2[2];
+            a = s->tipa;
+            q2.color.r = r;
+            q2.color.g = g;
+            q2.color.b = b;
+            q2.color.a = a;
+            math_world_to_view(&s->tip, host->view, vp, &depth);
+            c = *vp;
             sy = s->tiph;
+            sx = s->tipw;
             q2.v[0].pos = c;
             q2.v[1].pos = c;
             q2.v[0].pos.x -= sx;
@@ -69,14 +79,18 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
             q2.v[1].pos.y -= sy;
             gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
         }
-        q.color.r = w->col_b1[0];
-        q.color.g = w->col_b1[1];
-        q.color.b = w->col_b1[2];
-        q.color.a = s->tipa;
-        math_world_to_view(&s->tip, host->view, &tmpx.pos, &depth);
-        c = tmpx.pos;
-        sx = s->tipw;
+        r = w->col_b1[0];
+        g = w->col_b1[1];
+        b = w->col_b1[2];
+        a = s->tipa;
+        q.color.r = r;
+        q.color.g = g;
+        q.color.b = b;
+        q.color.a = a;
+        math_world_to_view(&s->tip, host->view, vp, &depth);
+        c = *vp;
         sy = s->tiph;
+        sx = s->tipw;
         q.v[0].pos = c;
         q.v[1].pos = c;
         q.v[0].pos.x -= sx;
