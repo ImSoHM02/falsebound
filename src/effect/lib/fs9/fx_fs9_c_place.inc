@@ -7,16 +7,18 @@
  */
 static void fx_fs9_c_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
 {
-    Vec base;
-    Vec off;
     Vec d;
+    Vec off;
+    Vec base;
+    s32 j;
+    s32 i;
     s32 c1 = 0x5863;
     s32 c2 = 0x2356;
-    s32 i;
-    s32 j;
-    s32 g;
     s32 q;
+    s32 g;
     f32 r;
+    f32 y;
+    f32 h;
 
     PSVECSubtract(&w->p1, &w->p0, &d);
     for (i = 0; i < 16; i++) {
@@ -43,10 +45,11 @@ static void fx_fs9_c_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
                 w->c_live[i][j] = 1;
             }
             r = w->c_wob0 + (w->c_wob1 * (f32)q) / 16384.0f;
-            off.y = r * math_sin(c1 + 0x4000);
-            r = r * math_sin(c1);
-            off.x = r * math_sin(c2);
-            off.z = r * math_sin(c2 + 0x4000);
+            y = r * math_sin(c1 + 0x4000);
+            h = r * math_sin(c1);
+            off.x = h * math_sin(c2);
+            off.y = y;
+            off.z = h * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &w->c_start[i][j], &s->c_pos[i][j]);
             s->c_pos[i][j].y = s->c_pos[i][j].y + 4.0f * math_sin(q);
             s->c_size[i][j] = w->c_size0 + (w->c_size1 * (f32)q) / 16384.0f;
