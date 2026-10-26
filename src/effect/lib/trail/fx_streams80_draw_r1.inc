@@ -25,34 +25,33 @@ typedef struct FxStreams80Scratch_fxstreams80drawr1 {
 static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80Work_fxstreams80drawr1* w, FxStreams80Scratch_fxstreams80drawr1* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
-    GfxOT* ot;
+    Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
+    Vec pe[2]; /* view-space ends of the segment */
     Vec a;
     Vec b;
-    Vec out[4];
     f32 u0;
     f32 u1;
+    Vec* vp; /* out-parameter of the projections */
+    f32* zp; /* depth out of the second projection */
+    GfxOT* ot;
     s32 i;
-    s16 off;
     s32 k;
+    s16 v;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -81,31 +80,32 @@ static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80Work_fxstreams8
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            off = 0;
             for (k = 0; k < 6; k++) {
+                vp = &dead.pos;
+                zp = &zr[1];
                 q.v[0].uv.u = 0.0f;
-                q.v[1].uv.u = 1.0f;
-                q.v[2].uv.u = 1.0f;
-                q.v[3].uv.u = 0.0f;
-                u0 = (f32)off * 0.0078125f;
-                u1 = (f32)(off + 0x20) * 0.0078125f;
+                v = k * 0x20;
+                u0 = (f32)v / 128.0f;
+                u1 = (f32)(v + 0x20) / 128.0f;
                 q.v[0].uv.v = u0;
+                q.v[1].uv.u = 1.0f;
                 q.v[1].uv.v = u0;
+                q.v[2].uv.u = 1.0f;
                 q.v[2].uv.v = u1;
+                q.v[3].uv.u = 0.0f;
                 q.v[3].uv.v = u1;
-                math_world_to_view(&s->pts[i][k], host->view, &tmpx.pos, &zr[0]);
-                pc = tmpx.pos;
-                a = tmpx.pos;
-                math_world_to_view(&s->pts[i][k + 1], host->view, &tmpx.pos, &zr[1]);
-                cur = tmpx.pos;
-                b = tmpx.pos;
+                math_world_to_view(&s->pts[i][k], host->view, vp, &zr[0]);
+                pe[0] = *vp;
+                math_world_to_view(&s->pts[i][k + 1], host->view, vp, zp);
+                pe[1] = *vp;
+                b = pe[1];
+                a = pe[0];
                 fx_strip_quad(out, a, b, zr, w->width, w->width);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
-                off += 0x20;
             }
         }
     }
