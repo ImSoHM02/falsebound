@@ -33,15 +33,15 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
     FxProjSlot24 vpx;
     Vec p[4];
     f32 depth;
     u8 cr;
     u8 cg;
     u8 cb;
-    s32 i;
     s32 j;
+    s32 i;
+    GfxOT* ot;
 
     ot = gfx_get_ot();
     dead.flags = 0;
