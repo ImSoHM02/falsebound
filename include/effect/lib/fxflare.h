@@ -94,8 +94,8 @@ typedef struct FxFlareScratch {
 } FxFlareScratch;
 
 static s32 fx_flare_init(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
-static s32 fx_flare_init_p1(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
-static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
+/* fx_flare_init_p1 (b096) and fx_flare_init_p2 (b151) are declared by their modules after the .init pragma: MWCC
+ * binds a function's section at its first declaration, and they follow _unresolved in .init. */
 static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s);

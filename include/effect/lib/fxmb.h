@@ -171,7 +171,7 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s);
 static void fx_mb_draw(void* unused, FxMbWork* w, FxMbScratch* s);
 static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w);
 
-static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w);
+/* fx_mb_init (b096, b151) is declared by its modules after the .init pragma (it follows _unresolved in .init). */
 static s32 fx_mb_init_p1(FxWaveCtl* ctl, s32 cmd, FxMbWork* w);
 
 #endif /* EFFECT_LIB_FXMB_H */
