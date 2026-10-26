@@ -283,6 +283,8 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 ### 4b. Pool and `.rodata`
 
 - Literals are pooled when a function is compiled; local aggregate templates when the declaration is parsed (even unused).
+- A run `0.99 3.5 0x00000002` that no `lfs` loads (the target copies it with three `lwz`) is a block-scope
+  `HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };`; three field stores leave the `2` out of the pool (`fx_wave_update`, lane SL63).
 - The pool-prefix family's 0x1C block `00FF00FF 0 0 0 0 0.1 0` = three unused initialised locals at the top of `_unresolved`
   (`GXColor col`, `Vec pos`, `Vec up`); in all 157 pool-prefix modules, in none of the `pool_head_a` ones. The templates carry them.
   A family `_unresolved` include that lacks them leaves the whole family's pool 0x1C short (`spire_unresolved.inc`, lane SL37).
