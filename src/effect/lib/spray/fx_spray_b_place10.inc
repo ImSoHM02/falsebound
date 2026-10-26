@@ -63,10 +63,8 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         r2 = w->k94 + (f32)fx_fabs(kk * math_sin(q));
         sz = kA0 + (k9C * (f32)q) / 16384.0f;
         for (j = 0; j < 10; j++, k++) {
-            a2 = n * (k * 0x6253) + t;
-            b2 = n * (k * 0x4932) + t;
-            a2 += w->lap10[i] * 0x3583;
-            b2 += w->lap10[i] * 0x6837;
+            a2 = w->lap10[i] * 0x3583 + n * (k * 0x6253) + t;
+            b2 = w->lap10[i] * 0x6837 + n * (k * 0x4932) + t;
             ox = r2 * math_sin(a2);
             oy = r2 * math_sin(a2 + 0x4000);
             off.x = oy * math_sin(b2);
