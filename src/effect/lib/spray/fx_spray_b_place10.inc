@@ -24,12 +24,14 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     f32 k9C;
     f32 kk;
     f32 kA0;
-    f32 fx;
     f32 fy;
+    f32 fx;
     f32 r1;
     f32 r2;
     f32 sz;
     f32 k30;
+    f32 oy;
+    f32 ox;
     s32 t;
 
     gfx_get_ot();
@@ -65,11 +67,11 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
             b2 = n * (k * 0x4932) + t;
             a2 += w->lap10[i] * 0x3583;
             b2 += w->lap10[i] * 0x6837;
-            fx = r2 * math_sin(a2);
-            fy = r2 * math_sin(a2 + 0x4000);
-            off.x = fy * math_sin(b2);
-            off.y = fx;
-            off.z = fy * math_sin(b2 + 0x4000);
+            ox = r2 * math_sin(a2);
+            oy = r2 * math_sin(a2 + 0x4000);
+            off.x = oy * math_sin(b2);
+            off.y = ox;
+            off.z = oy * math_sin(b2 + 0x4000);
             PSVECAdd(&cen, &off, &s->pts[i][j]);
             s->size[i][j] = sz + (f32)__fabs(k30 * math_sin(a2));
         }
