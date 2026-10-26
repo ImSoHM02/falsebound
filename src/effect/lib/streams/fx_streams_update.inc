@@ -41,10 +41,10 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         if (k == 0) {
             w->a[k] = sp->src;
             w->b[k] = sp->src;
-            w->b[k].y = w->b[k].y + 100.0f;
+            w->b[k].y += 100.0f;
         } else {
             w->a[k] = sp->dst;
-            w->a[k].y = w->a[k].y + 150.0f;
+            w->a[k].y += 150.0f;
             w->b[k] = sp->dst;
         }
         ctl->pos = w->a[k];
@@ -111,8 +111,8 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
         col.r = w->light_rgb[0] * w->light_level / 16384;
         col.g = w->light_rgb[1] * w->light_level / 16384;
-        col.a = 0xFF;
         col.b = w->light_rgb[2] * w->light_level / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -220,7 +220,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
             w->w9f8 = 0x4000;
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->fade += w->rate_end;
         if (0x4000 <= w->fade) {
             w->fade = 0x4000;
