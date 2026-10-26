@@ -92,11 +92,10 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
 {
     s32 ret;
     s32 i;
-    s32 g;
     s32 k;
     s32 ch;
-    s32 base;
     u32 u;
+    u32 v;
     u8 r;
     u8 gg;
     u8 b;
@@ -128,10 +127,10 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
     w->f270 = 8.0f;
     w->ring_step = 0x400;
     for (i = 0; i < 8; i++) {
-        base = (i * -0x8000) / 8;
-        w->prog_c[i][0] = base;
+        u = (i * -0x8000) / 8;
+        w->prog_c[i][0] = u;
         for (k = 1; k < 8; k++) {
-            w->prog_c[i][k] = base + (k * -w->ring_step) / 8;
+            w->prog_c[i][k] = u + (k * -w->ring_step) / 8;
         }
     }
     for (u = 0; u < 8; u++) {
@@ -163,13 +162,14 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
         w->col[2][ch] = b;
         w->col[3][ch] = al;
         for (u = 1; u < 8; u++) {
-            w->col[3 + u][ch] = al - ((s32)(al * u)) / 8;
+            v = al - ((s32)(al * u)) / 8;
+            w->col[3 + u][ch] = v;
         }
     }
-    for (g = 0; g < 8; g++) {
-        for (u = 0; u < 32; u++) {
-            w->prog[g][u] = ((s32)(u * -0x4000)) / 32;
-            w->lap[g][u] = 0;
+    for (ch = 0; ch < 8; ch++) {
+        for (v = 0; v < 32; v++) {
+            w->prog[ch][v] = ((s32)(v * -0x4000)) / 32;
+            w->lap[ch][v] = 0;
         }
     }
     w->col_g[0] = 0xFF;
