@@ -5271,3 +5271,12 @@ created after every loop and CSE temp, so they cannot lift a counter or colour a
 locals of an inline helper (a probe gave `fx_bolts_step`'s target registers), but the draw helper has no natural int
 value before its inner loop, and the inline size limit keeps the helper from starting earlier. `fx_bolts_step` proposed
 retired again.
+
+## Lane K1 (2026-10-26): b125 and z034
+
+`.rodata` identical in both through uncalled library bodies at their pool places (z034: `fx_chain8_init_p1` as
+`fx_chain8_init_lib` at the pool head; b125: `fx_dual128_init_p1` as `fx_dual128_init_lib` plus `fx_orbs_place_b` after
+`fx_grid4x96_draw`, and `fx_orbit64_place` + `fx_orbit64_draw` after `fx_ch125_init`). 18 functions exact (log:
+`matching-log.md` "Lane K1"); each module one function short: `fx_sphere32_place` (3 scheduling words) and
+`fx_kuri_fade_place` (4 structural words, the shared `fx_slf_halo_place` shape). Prototype change: `fx_kuri_step` takes
+`struct FxWaveCtl*` (`fxkuri.h`). New inline helper `fx_b125_attach_points` (b125.c, as b128's).

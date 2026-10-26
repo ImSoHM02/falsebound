@@ -210,6 +210,9 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **A call result's copy coalesced in one branch, `mr r0,r3; mr r3,rX; mr rT,r0` in the other** | Only temporaries coalesce: the coalescing branch's values are an inline helper's locals (`fx_b128_attach_points`, b123/b128 `_unresolved`; lane V2). |
 | **A zero offset loaded right after a discarded call, copied after another** | `0.0f * call(...)`: MWCC folds it to 0 and keeps the call (b123's camera shake; lane V2). |
 | **Never-read copy of a projected end kept at its own slot** | `Vec pp[2]` for both ends with `FxPrim1 dead` as the projection slot (`fx_pairs128_draw*`; lane V2). |
+| **An entry test (`li rX,0; cmpwi rX,N; bge`) before a counted loop the target enters directly** | Declare the counter `int`, not `s32` (`long`): b125 `_unresolved`, `fx_ch125_init` (lane K1; lane L's `fx_spline3`). |
+| **A one-ring copy of a ring-loop body (halo, fade)** | Keep the loop as `for (i = 0; i < 1; i++)`: its loop code motion is what puts pool addresses and negations where the target has them (`fx_kuri_fade_draw`; lane K1). |
+| **A body that reads a table through a pointer at a byte offset (`cp[1123]`)** | Index the tables (`w->tc[i - 1][j + 1]`): the compiler's own row pointer starts at the work area itself (`fx_ch125_shell_draw`; lane K1). |
 
 ### 4a. Stack layout (GC/1.3.2)
 

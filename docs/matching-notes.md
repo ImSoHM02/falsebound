@@ -244,6 +244,13 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   the 128-mote counter (`u = (i * -0x8000) / 8;`). A counter that is a temp also gets its zero copied (`mr`) into the
   induction variable started from it, where a named counter gets two `li`. Declaration order plays no part.
   `fx_chain_init` and `fx_chain8_init` (C1's open question) are exact this way.
+- **`int`, not `s32`, for some loop counters (lane K1, 2026-10-26).** `s32` is `long`; a counter loop whose body
+  computes `(i * K) / N` got an entry test (`cmpwi; bge`) with `long` and none with `int` (b125 `_unresolved`,
+  `fx_ch125_init`). A `long` local assigned to an `int` (`int cb; cb = ca;`) is not copy-propagated (a conversion
+  node sits between them), which reproduced a target's `mr r6,r31` ... `mr r27,r6` chain (`fx_sphere32_place`).
+- **One-ring copies of the four-ring halo bodies keep their loop (lane K1).** `fx_kuri_fade_draw` is
+  `fx_slf_halo_draw` with `for (i = 0; i < 1; i++)`: loop code motion keeps the 1.0f pool address in a saved
+  register across the calls, which no straight-line form gives.
 - **Role search with variable reuse beats constraints read off the base graph (lane H2, 2026-10-26).** In a function
   without loops a reused variable stays one node for all its webs, so reuse changes the graph, not only the numbering:
   constraints derived from our dump (for `fn_8002D0E4`: "dz numbered above the dx*dx product", impossible for any
