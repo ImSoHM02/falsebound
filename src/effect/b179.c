@@ -680,30 +680,25 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
  */
 static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
-    f32 r0;
-    f32 r1;
     f32 ra;
     f32 rb;
-    f32 sc;
-    s32 k;
-    s32 ph;
-    s32 wob;
+    f32 r0;
+    f32 r1;
     s32 ang;
-    s32 ang2;
-    s32 j;
+    int j;
     s32 i;
+    s32 ang2;
+    s32 wob;
 
     r0 = (w->mb_r0 * (f32)w->grow) / 16384.0f;
     r1 = (w->mb_r1 * (f32)w->grow) / 16384.0f;
-    for (k = 0; k < 17; k++) {
-        w->ramp[k] = (w->shell_col[3] * w->shell_on) / 16384;
+    for (j = 0; j <= 16; j++) {
+        w->ramp[j] = (w->shell_col[3] * w->shell_on) / 16384;
     }
-    sc = 0.0625f;
-    ph = 0;
     for (j = 0; j < 16; j++) {
-        ra = r0 * (f32)(j + 1) * sc;
-        rb = r1 * (f32)(j + 1) * sc;
-        wob = (s32)((f32)ph * (1.0f - fn_800A99F4(w->k144 + 0x4000)));
+        ra = r0 * (f32)(j + 1) / 16.0f;
+        rb = r1 * (f32)(j + 1) / 16.0f;
+        wob = (s32)((f32)(j * 0x1853) * (1.0f - fn_800A99F4(w->k144 + 0x4000)));
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(wob));
@@ -712,7 +707,6 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
             w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
             w->td[j][i] = rb * fn_800A99F4(ang2);
         }
-        ph += 0x1853;
     }
     s->mb_org = w->center;
 }
@@ -959,21 +953,40 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
  * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
+/*
+ * Stand-in (fakematch class, docs/hard-functions.md) for the literals of a stripped body ahead of the orbit streams'
+ * place and draw: the unsigned int-to-float constant (0x43300000 00000000), -320.0f and 0.03125f at .rodata 0xC8..0xD4.
+ * Two functions: the conversion constant is pooled after the literals of its own function. Nothing calls them; the
+ * linker drops them, only the pool entries stay.
+ */
+static void fn_162_orbit_dead_a(f32* k, u32 u)
+{
+    k[0] = (f32)u;
+}
+
+static void fn_162_orbit_dead_b(f32* k)
+{
+    k[0] = -320.0f;
+    k[1] = 0.03125f;
+}
+
+/* The orbit streams' place and draw (library bodies nothing in b179 calls; the linker strips them, their literals stay). */
+#include "effect/lib/funnel/fx_orbit64_place.inc"
+#include "effect/lib/funnel/fx_orbit64_draw.inc"
 static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
-    s32 spin;
-    s32 boost;
+    int i;
     s32 a = 0x5863;
     s32 b = 0x2356;
     s32 c = 0x5423;
+    s32 spin;
+    s32 boost;
     s32 p;
-    s32 q;
     s32 bb;
-    int i;
+    s32 q;
     f32 r;
     f32 y;
     f32 h;
-    f32 t;
 
     spin = w->sturn * w->frame;
     boost = ((0x80 - w->scol[3]) * w->sfade) / 16384;
@@ -993,8 +1006,7 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
         }
         y = r * fn_800A99F4(a + 0x4000);
         h = r * fn_800A99F4(a);
-        t = w->ssize1 + w->ssize2 * fn_800A99F4(c);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * t;
+        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * (w->ssize1 + w->ssize2 * fn_800A99F4(c));
         bb = b + spin;
         s->spos[i].x = h * fn_800A99F4(bb);
         s->spos[i].y = h * fn_800A99F4(bb + 0x4000);
@@ -1005,9 +1017,9 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
         } else {
             s->salpha[i] = ((0x4000 - q) * (w->scol[3] + boost)) / 8192;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }
 /* @text 0x2F08 */
@@ -1022,11 +1034,15 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     Vec vp;
     f32 depth;
     GfxOT* ot;
+    int i;
     s32 spin;
     s32 a;
-    int i;
-    f32 sz;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     f32 su;
+    f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
@@ -1058,11 +1074,15 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 192; i++) {
         if (w->sprog[i] > 0 && w->sprog[i] < 0x4000) {
-            q.color.r = w->scol[0];
-            q.color.g = w->scol[1];
-            q.color.b = w->scol[2];
-            q.color.a = s->salpha[i];
-            a = i * 0x1850 + ((i % 3) * 0x850 + spin);
+            a = i * 0x1850 + (i % 3) * 0x850 + spin;
+            cr = w->scol[0];
+            cg = w->scol[1];
+            cb = w->scol[2];
+            ca = s->salpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
@@ -1124,6 +1144,18 @@ static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */
+/*
+ * Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool
+ * has at .rodata 0xEC, after the orbit draw's literals and before fn_162_32FC's 320.0f; which function declared it is
+ * unknown. Nothing calls this; the linker drops it, only the template stays.
+ */
+static void fn_162_glow_dead(Vec* out)
+{
+    Vec zero = { 0.0f, 0.0f, 0.0f };
+
+    *out = zero;
+}
+
 static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 {
     GfxPrim dead;
@@ -1334,6 +1366,18 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 }
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
+/* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */
+static inline void fx_b179_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_80095844(t0, 0, 1);
+    fn_80095844(t1, 0, 1);
+}
+
 /* @text 0x28 _unresolved (size 0x388) */
 /*
  * The effect function of b179: the start sets debug level 4, clears the controller, sets attachment point 0 of both
@@ -1367,10 +1411,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = effect_get_arg_c();
-        hb = effect_get_arg_b();
-        fn_80095844(ha, 0, 1);
-        fn_80095844(hb, 0, 1);
+        fx_b179_attach_points();
         ret = fx_fade_init(ctl, cmd, fd);
         if (ret == 0) {
             return fn_162_BC8(ctl, cmd, w);

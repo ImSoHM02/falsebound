@@ -1240,7 +1240,10 @@ two prim-buffer cursor marks (`fn_800A0A24` / `fn_800A0958`), so the screen dark
 to 0x10 and the fade work is told to start). Nothing in the module sets stage 0xFFFF, so the step's glow fade-out and its done state are
 never reached and the effect ends by its frame limit (`_unresolved` returns 5 after frame 0x7D0). The start also fills orbit streams
 (64), a second spark pool (128), two point rings and a light that no function of the module reads, stores the float at +0x3C78 twice
-(3.0, then 2.0), and the glow draw clamps the texture rectangle's corners to the screen and then overwrites them.
+(3.0, then 2.0), and the glow draw clamps the texture rectangle's corners to the screen and then overwrites them. The module's literal pool also
+holds the constants of the orbit-stream place and draw (1792, 336, 1536, 0.3, 1/128) although no function of it draws the streams:
+the bodies were compiled and stripped by the linker. b178 likewise carries the literals of a stripped shell place (16384, 1/16) and of a
+stripped full-screen pass (1.2, 320, 240, 2, -320, -240) (lane G1x, 2026-10-26).
 
 **Per-module details that shared bodies hide (found by `tools/behav_check.py`, 2026-10-21).** Modules that copy a library body
 often change only data, and those copies were first written with the library's values: the helix colours of the wave family's

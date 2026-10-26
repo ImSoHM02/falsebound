@@ -219,6 +219,10 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **An entry test (`li rX,0; cmpwi rX,N; bge`) before a counted loop the target enters directly** | Declare the counter `int`, not `s32` (`long`): b125 `_unresolved`, `fx_ch125_init` (lane K1; lane L's `fx_spline3`). |
 | **A one-ring copy of a ring-loop body (halo, fade)** | Keep the loop as `for (i = 0; i < 1; i++)`: its loop code motion is what puts pool addresses and negations where the target has them (`fx_kuri_fade_draw`; lane K1). |
 | **A body that reads a table through a pointer at a byte offset (`cp[1123]`)** | Index the tables (`w->tc[i - 1][j + 1]`): the compiler's own row pointer starts at the work area itself (`fx_ch125_shell_draw`; lane K1). |
+| **Angle seeds spilled at the loop end with one `li r0,0` for all their starts (or extra `li 0` stores)** | They are IVs of `i * K` products, not user counters (`fx_b178_orbit_place`: `fn(i * 0x3368)`, `t24 = i * 0x5863 + n * 0x7863`; lane G1x). |
+| **All colour bytes loaded before the first colour store; the divisor loaded once** | Compute the colours into `u8` locals first, then store; if the alpha scales them, read the alpha at each use instead of a `ca` local and permute the computation/store orders (`fx_b178_sparks_draw`: g, b, r then a, r, g, b; lane G1x). |
+| **`cmpwi i,N; bge` entry guard before an unrolled constant-count loop** | Make the counter `int` (`s32` = `long` keeps the guard; b179 `fn_162_1E90`). |
+| **A loop whose counter has its own `li 0` while other zeros are shared** | Give that loop its own counter variable (first web = named); b178's init uses `i, j, k, l, m` (lane G1x). |
 
 ### 4a. Stack layout (GC/1.3.2)
 
@@ -252,6 +256,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
 - A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
 - Do not include `<libc/math.h>` in a module; use `fx_sqrtf`.
+- A stand-in that must put a literal before a template needs two functions: templates are pooled at parse, literals at compile (`b178/fx_b178_field_dead.inc`).
 - A product with a reciprocal constant in a loop puts its literal where the hoisted invariant lands; the division form keeps
   source order.
 

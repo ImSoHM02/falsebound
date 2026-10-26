@@ -261,6 +261,7 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   sy = d * d; d = b->z - a->z; sz = d * d; d = sx + sy; d = sz + d;`). Named locals are numbered in reverse
   declaration order.
 - Lane S2 (2026-10-26): split webs are created after every loop IV/hoist and every CSE temp (frontend listing order: helper locals, promoted float fields, IVs and hoists, CSE temps in program order, split webs), so they number lowest; the split rule also covers inline-helper locals (a helper local with an earlier surviving web gets a low split temp for its later webs), while a copy or constant assigned first is propagated and leaves no web. Int fields of a local struct are never promoted. An inline helper is refused once its own body passes a size limit, independent of the caller's other inlines (`fx_bolts_step`).
+- Lane G1x (2026-10-26): user angle seeds spilled with one shared `li r0,0` in the target are compiler IVs of `i * K`, not counters (`fx_b178_orbit_place`, 3 instructions); an `s32` loop counter compared against a constant can keep an entry guard before an unrolled loop where `int` has none (`fn_162_1E90`); a value with two disjoint jobs in the target (outer radius, then shell radius) is one variable: run a role search over the float locals (216 variants closed `fx_b178_orbit_place`).
 
 ## 5. Structure and inlining patterns
 

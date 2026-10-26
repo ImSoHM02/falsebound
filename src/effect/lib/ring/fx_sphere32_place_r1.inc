@@ -43,7 +43,6 @@ static void fx_sphere32_place_r1(void* unused, FxSphere32Work_fxsphere32placer1*
     s32 a1;
     s32 a2;
     s32 i;
-    s32 ia;
     f32 rad;
     f32 f;
     f32 g;
@@ -55,13 +54,12 @@ static void fx_sphere32_place_r1(void* unused, FxSphere32Work_fxsphere32placer1*
         kr = 1.2f * w->k2BAC;
     }
     cb = ca;
-    ia = 0;
-    s->org = w->start;
     rad = (kr * (f32)w->prog) / 16384.0f;
+    s->org = w->start;
     for (i = 0; i < 32; i++) {
         if (w->mode < 10) {
             a2 = 0;
-            a1 = ia / 32;
+            a1 = (i * 0x10000) / 32;
         } else {
             a1 = ca;
             a2 = cb;
@@ -72,7 +70,6 @@ static void fx_sphere32_place_r1(void* unused, FxSphere32Work_fxsphere32placer1*
         s->pts[i].y = f;
         s->pts[i].z = g * fn_800A99F4(a2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
-        ia += 0x10000;
         ca += 0x7682;
         cb += 0x3585;
     }

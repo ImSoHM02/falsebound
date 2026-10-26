@@ -8,6 +8,9 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     s32 ret;
     int i;
     int j;
+    int k;
+    int l;
+    int m;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
@@ -52,11 +55,11 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k100 = 0.5f;
     w->k104 = 0;
     w->k98 = 0x382;
-    for (i = 0; i < 8; i++) {
-        w->kDC[i] = ((i + 1) * 0x3800) / 8;
-        w->kA8[i] = 10.0f;
-        if (i < 0) {
-            w->kA8[i] = -10.0f;
+    for (k = 0; k < 8; k++) {
+        w->kDC[k] = ((k + 1) * 0x3800) / 8;
+        w->kA8[k] = 10.0f;
+        if (k < 0) {
+            w->kA8[k] = -10.0f;
         }
     }
     w->kD4 = 1.0f;
@@ -67,9 +70,9 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k108[2] = 0x60;
     w->k10c = 0x20;
     w->k108[3] = 0;
-    for (i = 0; i < 192; i++) {
-        w->sprog[i] = (i * -0x4000) / 192;
-        w->sflag[i] = 0;
+    for (l = 0; l < 192; l++) {
+        w->sprog[l] = (l * -0x4000) / 192;
+        w->sflag[l] = 0;
     }
     w->k77d0 = 1.0f;
     w->k77d4 = 0;
@@ -160,9 +163,9 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k785c[4] = 0x20;
     w->k785c[5] = 0x20;
     w->olag = 0x300;
-    for (i = 0; i < 40; i++) {
-        w->oprog[i] = (i * -0x4000) / 40;
-        w->olaps[i] = 0;
+    for (m = 0; m < 40; m++) {
+        w->oprog[m] = (m * -0x4000) / 40;
+        w->olaps[m] = 0;
     }
     w->orate = 0x480;
     w->orad = 2800.0f;

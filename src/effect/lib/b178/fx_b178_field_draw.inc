@@ -10,13 +10,16 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     Vec pt;
     Vec vp;
     f32 depth;
-    GfxOT* ot;
-    s32 a;
-    s32 ai;
+    u8 cr;
+    u8 cb;
+    u8 cg;
+    u8 ca;
     int i;
     int j;
-    f32 sz;
+    s32 a;
+    GfxOT* ot;
     f32 su;
+    f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
@@ -44,15 +47,18 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     q.v[3].uv.u = 0.0f;
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 0);
-    q.color.r = w->fcol[0];
-    q.color.g = w->fcol[1];
-    q.color.b = w->fcol[2];
-    q.color.a = s->falpha;
+    cr = w->fcol[0];
+    cg = w->fcol[1];
+    cb = w->fcol[2];
+    ca = s->falpha;
+    q.color.r = cr;
+    q.color.g = cg;
+    q.color.b = cb;
+    q.color.a = ca;
     for (i = 0; i < 30; i++) {
-        ai = (i % 5) * 0x6983;
         for (j = 0; j < 30; j++) {
             PSVECAdd(&ctl->dst, &w->field[i][j], &pt);
-            a = ai + ((i + j) * 0x4580 + (j % 7) * 0x2569);
+            a = (i % 5) * 0x6983 + (i + j) * 0x4580 + (j % 7) * 0x2569;
             math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = w->fsize[i][j];

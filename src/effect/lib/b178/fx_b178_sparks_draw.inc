@@ -10,12 +10,14 @@ static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     Vec vp;
     f32 depth;
     GfxOT* ot;
+    int i;
     s32 spin;
     s32 a;
-    int i;
-    u8 ca;
-    f32 sz;
+    u8 cr;
+    u8 cg;
+    u8 cb;
     f32 su;
+    f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
@@ -47,12 +49,14 @@ static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 192; i++) {
         if (w->sprog[i] > 0 && w->sprog[i] < 0x4000) {
-            ca = s->salpha[i];
-            q.color.a = ca;
-            q.color.b = FX_DIV(w->scol[2] * ca, w->scol[3]);
-            q.color.r = FX_DIV(w->scol[0] * ca, w->scol[3]);
-            q.color.g = FX_DIV(w->scol[1] * ca, w->scol[3]);
-            a = i * 0x1850 + ((i % 3) * 0x850 + spin);
+            a = i * 0x1850 + (i % 3) * 0x850 + spin;
+            cg = FX_DIV(w->scol[1] * s->salpha[i], w->scol[3]);
+            cb = FX_DIV(w->scol[2] * s->salpha[i], w->scol[3]);
+            cr = FX_DIV(w->scol[0] * s->salpha[i], w->scol[3]);
+            q.color.a = s->salpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
             math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];

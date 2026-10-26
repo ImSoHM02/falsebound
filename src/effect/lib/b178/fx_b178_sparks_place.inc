@@ -6,19 +6,18 @@
  */
 static void fx_b178_sparks_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {
-    s32 spin;
-    s32 boost;
+    int i;
     s32 a = 0x5863;
     s32 b = 0x2356;
     s32 c = 0x5423;
+    s32 spin;
+    s32 boost;
     s32 p;
-    s32 q;
     s32 bb;
-    int i;
+    s32 q;
     f32 r;
     f32 y;
     f32 h;
-    f32 t;
 
     spin = w->sturn * w->frame;
     boost = ((0x80 - w->scol[3]) * w->sfade) / 16384;
@@ -38,8 +37,7 @@ static void fx_b178_sparks_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         }
         y = r * fn_800A99F4(a + 0x4000);
         h = r * fn_800A99F4(a);
-        t = w->ssize1 + w->ssize2 * fn_800A99F4(c);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * t;
+        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * (w->ssize1 + w->ssize2 * fn_800A99F4(c));
         bb = b + spin;
         s->spos[i].x = h * fn_800A99F4(bb);
         s->spos[i].y = h * fn_800A99F4(bb + 0x4000);
@@ -50,8 +48,8 @@ static void fx_b178_sparks_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         } else {
             s->salpha[i] = ((0x4000 - q) * (w->scol[3] + boost)) / 8192;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }

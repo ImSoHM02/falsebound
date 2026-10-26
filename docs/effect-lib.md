@@ -5288,3 +5288,19 @@ left with `fx_burst_p_update`, `fx_burst_p_place`, `fx_burst_p_draw` and `fx_dua
 `matching-log.md` "Lane K1"); each module one function short: `fx_sphere32_place` (3 scheduling words) and
 `fx_kuri_fade_place` (4 structural words, the shared `fx_slf_halo_place` shape). Prototype change: `fx_kuri_step` takes
 `struct FxWaveCtl*` (`fxkuri.h`). New inline helper `fx_b125_attach_points` (b125.c, as b128's).
+
+## Lane G1x (2026-10-26): the God-summon effects b177-b179
+
+**b178 linked** (144 of 233 linked in this lane's report; all ten functions exact). b179 has three more exact
+functions and two much closer; b177 was not touched. Details and levers: `matching-log.md` "Lane G1x"; rows in
+`hard-functions.md` (b179 `fn_162_1E90`, `fx_sphere32_place_r1`, `fn_162_2968`/`fn_162_32FC` with the b179 `.rodata` plan, b177,
+and the two new b178 stand-ins).
+
+* New files: `src/effect/lib/b178/fx_b178_orbit_dead.inc`, `fx_b178_field_dead.inc` (stand-ins, fakematch class).
+* `fx_b178_attach_points` / `fx_b179_attach_points`: inline helpers for the start's attachment points (V2 precedent).
+* Shared files changed: `ring/fx_sphere32_place_r1.inc` and `funnel/fx_orbit64_draw_n1.inc` (only includer b179 / b178; the
+  latter unchanged, exact by layout).
+* b179 `.rodata` identical: stand-ins `fn_162_orbit_dead_a`/`_b` (unsigned conversion constant, -320, 0.03125), the uncalled
+  library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
+  1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
+  `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
