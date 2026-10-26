@@ -30,7 +30,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->src = ctl->src;
     sc.src = ctl->src;
     sc.dst = ctl->dst;
-    ctl->pos = ctl->src;
+    ctl->pos = sc.src;
     PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
     sc.len = PSVECMag(&sc.dir);
     a = sc.src;

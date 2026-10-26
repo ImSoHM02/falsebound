@@ -57,6 +57,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     HSD_LightPointDesc desc;
     FxBeamScratch sc;
+    FxBeamScratch* sp = &sc;
     Vec b;
     Vec a;
     Vec b2;
@@ -70,13 +71,13 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     sc.src = ctl->src;
     sc.dst = ctl->dst;
     ctl->pos = sc.src;
-    PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
-    sc.len = PSVECMag(&sc.dir);
+    PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
+    sc.len = PSVECMag(&sp->dir);
     a = sc.src;
     b = sc.dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    w->p674 = sc.src;
+    w->p674 = sp->src;
     ctl->pos = w->p674;
     PSVECSubtract(&ctl->dst, &w->p674, &w->d680);
     w->len68c = PSVECMag(&w->d680);
