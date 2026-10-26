@@ -24,8 +24,8 @@ static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch
     s32 a2 = 0x5863;
     s32 a3 = 0x9863;
     s32 p3;
-    s32 q3;
     s32 p2;
+    s32 q3;
     s32 q2;
 
     for (e = 0; e < 12; e++) {
@@ -51,7 +51,7 @@ static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch
                 y = r * -math_sin(t3);
                 break;
             case 2:
-                if (e % 2 == 0) {
+                if (!(e % 2)) {
                     y = s->rec[0].k24 * (f32)tt / 16384.0f;
                     y = y * -math_sin(t3);
                 } else {
