@@ -1932,7 +1932,7 @@ static s32 fx_motes_step(FxMote* m, GfxOT* ot, s32 count);
 
 /* misc */
 static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s);
-static void fx_copy_params(s32 unused, FxCopyWork* w, FxCopyScratch* s);
+static void fx_copy_params(FxWaveCtl* ctl, FxCopyWork* w, FxCopyScratch* s);
 /* fx_init_tex23 is declared by its callers (z276/z278 declare it after their .init pragma). */
 
 /* spline */
