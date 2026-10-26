@@ -6,14 +6,14 @@
 static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* s)
 {
     FxQuadT q;
-    GfxPrim dead;
     Vec pts[4];
+    FxPrim1 dead;
     Mtx m4;
     Mtx m3;
     Mtx m1;
     Mtx m2;
     Vec rot;
-    f32 depth;
+    f32 depth[2];
     s32 r;
     s32 j;
     s32 k;
@@ -27,13 +27,13 @@ static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* 
     u8 al;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -142,8 +142,8 @@ static void fx_burst_q_rings_draw(FxWaveCtl* ctl, FxBurstQ* w, FxBurstQScratch* 
                     pts[1] = s->ring[r][j][k + 1];
                     pts[2] = s->ring[r][j + 1][k + 1];
                     pts[3] = s->ring[r][j + 1][k];
-                    math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
-                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth) - 1);
+                    math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth[0]);
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]) - 1);
                 }
             }
         }
