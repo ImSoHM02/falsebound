@@ -48,7 +48,7 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            f = (orad * (f32)q) / 16384.0f;
+            r = (orad * (f32)q) / 16384.0f;
             b1 = t22 + q * 6;
             v1 = (s32)(1792.0f * fn_800A99F4(b1));
             b2 = t22 + (q << 5);
@@ -67,8 +67,8 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
                 ang = t24;
             }
             a = ang + v1 + v2;
-            g = f * fn_800A99F4(a);
-            f = f * fn_800A99F4(a + 0x4000);
+            g = r * fn_800A99F4(a);
+            f = r * fn_800A99F4(a + 0x4000);
             a = t23 + v3 + v4;
             pt.x = f * fn_800A99F4(a);
             pt.y = g;
