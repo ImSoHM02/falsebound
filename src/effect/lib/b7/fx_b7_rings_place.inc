@@ -14,8 +14,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     f64 cs;
     f32 base;
     s32 ph;
-    f32 amp2;
     f32 amp;
+    f32 amp2;
     f32 base2;
     s32 e;
     s32 j;
@@ -36,6 +36,11 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 w->org2[e][j] = s->pos[e];
             }
             {
+                f32 amp;
+                f32 base;
+                f32 amp2;
+                f32 base2;
+
                 amp = w->ring[0].amp;
                 base = w->ring[0].base;
                 amp2 = w->ring[0].amp2;
