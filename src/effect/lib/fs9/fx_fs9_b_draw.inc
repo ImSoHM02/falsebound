@@ -29,10 +29,10 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     s16 cell;
     f32 sz;
     f32 sv;
-    f32 fu0;
+    f32 fv1;
     f32 fu1;
     f32 fv0;
-    f32 fv1;
+    f32 fu0;
 
     ot = gfx_get_ot();
     frame = w->frame;
