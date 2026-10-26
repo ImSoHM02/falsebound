@@ -1,7 +1,7 @@
 /* fx_b7_part_init of b105: base 0x150, rate 0x10, alpha 0x20, wave height k1258 10. */
 static s32 fx_b7_part_init_b105(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
 {
-    u32 i;
+    int i;
 
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0);
     ctl->scale.x = 1.0f;
@@ -14,9 +14,9 @@ static s32 fx_b7_part_init_b105(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w)
     w->base = 0x150;
     w->rate = 0x10;
     for (i = 0; i < 256; i++) {
-        w->prog[i] = ((s32)(i * -0x4000)) / 256;
+        w->prog[i] = (i * -0x4000) / 256;
         w->laps[i] = 0;
-        ((u8*)w)[0x1260 + i] = 0; /* w->alpha[i]; the pointer form keeps the original schedule */
+        w->alpha[i] = 0;
     }
     w->col[0] = 0x80;
     w->col[1] = 0x80;
