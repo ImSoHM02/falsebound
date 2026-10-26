@@ -15,15 +15,14 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     f64 cs;
     f32 base;
     s32 ph;
-    s32 a = 0;
     f32 amp2;
     f32 amp;
     f32 base2;
     s32 e;
-    s32 j;
     s32 kj;
+    s32 j;
 
-    for (e = 0; e < 10; e++, a += 0x3268, ke++) {
+    for (e = 0; e < 10; e++, ke++) {
         for (j = 0, kj = 7; j < 24; j++, kj++) {
             t = w->prog2[e][j];
             ph = w->phase2[e][j];
@@ -49,7 +48,7 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 s->out[0].pos[e][j].x = base * math_sin(ang);
                 s->out[0].pos[e][j].y = y;
                 s->out[0].pos[e][j].z = base * math_sin(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * math_sin(a));
+                cs = __fabs(0.4f * amp2 * math_sin(e * 0x3268));
                 s->out[0].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[0].pos[e][j], &s->out[0].pos[e][j]);
                 if (t < 0x2000) {
@@ -71,7 +70,7 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 s->out[1].pos[e][j].x = base * math_sin(ang);
                 s->out[1].pos[e][j].y = y;
                 s->out[1].pos[e][j].z = base * math_sin(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * math_sin(a));
+                cs = __fabs(0.4f * amp2 * math_sin(e * 0x3268));
                 s->out[1].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[1].pos[e][j], &s->out[1].pos[e][j]);
                 if (t < 0x2000) {
@@ -93,7 +92,7 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 s->out[2].pos[e][j].x = base * math_sin(ang);
                 s->out[2].pos[e][j].y = y;
                 s->out[2].pos[e][j].z = base * math_sin(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * math_sin(a));
+                cs = __fabs(0.4f * amp2 * math_sin(e * 0x3268));
                 s->out[2].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[2].pos[e][j], &s->out[2].pos[e][j]);
                 if (t < 0x1000) {
