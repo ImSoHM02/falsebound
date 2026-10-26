@@ -13,28 +13,29 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 i;
     s32 j;
     s32 k;
+    s32 n;
     s32 q;
     s32 t;
-    s32 n;
     s32 m;
     s32 a;
     s32 b;
-    f32 k88;
+    f32 sz;
     f32 k7c;
-    f32 k30;
+    f32 k88;
     f32 kk;
     f32 k8c;
-    f32 r1;
-    f32 r2;
     f32 fx;
     f32 fy;
+    f32 r1;
+    f32 r2;
+    f32 k30;
 
     gfx_get_ot();
     t = w->frame * w->spin_a;
-    k88 = w->k88;
     k7c = w->k7c;
-    k30 = 0.3f * k88;
     kk = k7c * w->k84;
+    k88 = w->k88;
+    k30 = 0.3f * k88;
     k8c = w->k8c;
     n = 7;
     m = 7;
@@ -48,24 +49,25 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
         for (j = 0; j < 10; j++, n++) {
             a = n * 0x4953;
             b = n * 0x9932;
-            r1 = w->k80 + (f32)__fabs(k7c * math_sin(q));
+            r1 = w->k80 + (f32)fx_fabs(k7c * math_sin(q));
             fx = r1 * math_sin(a);
             fy = r1 * math_sin(a + 0x4000);
-            cen.y = fx;
             cen.x = fy * math_sin(b);
+            cen.y = fx;
             cen.z = fy * math_sin(b + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
-            r2 = w->k80 + (f32)__fabs(kk * math_sin(q));
+            r2 = w->k80 + (f32)fx_fabs(kk * math_sin(q));
+            sz = k8c + (k88 * (f32)q) / 16384.0f;
             for (k = 0; k < 5; k++, m++) {
                 a = t + n * (m * 0x9253);
                 b = t + n * (m * 0x6432);
-                fx = r2 * math_sin(a);
-                fy = r2 * math_sin(a + 0x4000);
-                off.y = fx;
-                off.x = fy * math_sin(b);
-                off.z = fy * math_sin(b + 0x4000);
+                fy = r2 * math_sin(a);
+                fx = r2 * math_sin(a + 0x4000);
+                off.x = fx * math_sin(b);
+                off.y = fy;
+                off.z = fx * math_sin(b + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
-                s->size[i][j][k] = k8c + (k88 * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a));
+                s->size[i][j][k] = sz + (f32)__fabs(k30 * math_sin(a));
             }
         }
         if (q < 0x2000) {
