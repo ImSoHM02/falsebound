@@ -23,7 +23,17 @@
 #include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x3098 */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x377C */
 #include "effect/lib/ring/fx_grid4x96_draw.inc" /* @text 0x3988 */
+/* The orb library's start, uncalled (the linker drops it): with the orbs' placement, also uncalled: their literals
+ * 0.8 and 1.4 sit in the pool before this module's own start's, as in b001. */
+#define fx_dual128_init_p1 fx_dual128_init_lib
+#include "effect/lib/init/fx_dual128_init_p1.inc"
+#undef fx_dual128_init_p1
+#include "effect/lib/orb/fx_orbs_place_b.inc"
 #include "effect/lib/ch125/fx_ch125_init.inc" /* @text 0x3DF0 */
+/* Uncalled funnel library bodies (the linker drops them): their literals 1792, 336, 1536 and 1/128 follow the
+ * start's in the pool, as in b078/b106. */
+#include "effect/lib/funnel/fx_orbit64_place.inc"
+#include "effect/lib/funnel/fx_orbit64_draw.inc"
 #include "effect/lib/ch125/fx_ch125_step.inc" /* @text 0x4494 */
 #include "effect/lib/ch125/fx_ch125_mb_place.inc" /* @text 0x4A18 */
 #include "effect/lib/ch125/fx_ch125_shell_draw.inc" /* @text 0x4CB0 */
