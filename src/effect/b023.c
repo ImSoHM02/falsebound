@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr23/fx_scr23_init.inc" /* @text 0x400 */
+#include "effect/lib/scr23/fx_scr23_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD2C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEC8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1128 */
@@ -36,6 +36,9 @@ typedef struct FxB023Work {
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxScr23Top b;
 } FxB023Work;
+
+/* The module's own start (at 0x400) is compiled after _unresolved: its 32.0f ends the pool. */
+static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w);
 
 /*
  * The effect function of b023: the b032 family's (funnel/beam_unresolved.inc) with b023's work area and timing. The
@@ -136,3 +139,5 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/scr23/fx_scr23_init.inc" /* @text 0x400 */
