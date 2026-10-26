@@ -43,20 +43,21 @@
 #define BM_INIT fx_scr80_init
 #define BM_STEP fx_scr80_step
 #define BM_START 0xA
-#define BM_LOCALS Vec vb; Vec va;
+/* Three points, two used: the frame keeps all 36 bytes (temps at 0x38, not 0x30). */
+#define BM_LOCALS Vec pt[3];
 #define BM_JOINTS fx_set_target_joints2(0x50, 0x32, 1);
 #define BM_SRCSUB battle_model_attach_pos(t1, 0, &w->ctl.p2); \
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #define BM_POS battle_model_attach_pos(t0, 0, &b->sel[0]); \
     battle_model_attach_pos(t0, 1, &b->sel[1]); \
     if (w->ctl.frame < 0x38) { \
-        battle_model_attach_pos(t0, 0, &va); \
-        battle_model_attach_pos(t0, 1, &vb); \
-        PSVECAdd(&va, &vb, &w->ctl.src); \
+        battle_model_attach_pos(t0, 0, &pt[0]); \
+        battle_model_attach_pos(t0, 1, &pt[1]); \
+        PSVECAdd(&pt[0], &pt[1], &w->ctl.src); \
         w->ctl.src.x = w->ctl.src.x / 2.0f; \
         w->ctl.src.y = w->ctl.src.y / 2.0f; \
         w->ctl.src.z = w->ctl.src.z / 2.0f; \
-        w->ctl.src.y = w->ctl.src.y + 12.0f; \
+        w->ctl.src.y += 12.0f; \
     }
 #define BM_STAGES \
     if (w->ctl.frame >= 0x28 && b->stage < 1) { b->stage = 1; } \
