@@ -26,10 +26,6 @@ typedef struct FxOrbit64cScratch {
 
 static void fx_orbit64c_place(void* unused, FxOrbit64cWork* w, FxOrbit64cScratch* s)
 {
-    f32 k240 = w->k240;
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
     s32 i;
     s32 k;
     s32 n;
@@ -56,11 +52,11 @@ static void fx_orbit64c_place(void* unused, FxOrbit64cWork* w, FxOrbit64cScratch
     for (i = 0; i < 64; i++) {
         n = w->laps[i];
         q = w->prog[i];
-        t23 = c2 + n * 0x7956;
-        t24 = c3 + n * 0x7863;
-        t22 = c1 + n * 0x7623;
-        t27 = t24 + t23 % 0x3000;
+        t24 = i * 0x5863 + n * 0x7863;
+        t23 = i * 0x2356 + n * 0x7956;
+        t22 = i * 0x5423 + n * 0x7623;
         t28 = t24 % 0x10000;
+        t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 6; k++) {
             if (q <= 0) {
                 q = 0;
@@ -68,9 +64,9 @@ static void fx_orbit64c_place(void* unused, FxOrbit64cWork* w, FxOrbit64cScratch
                 q = 0x4000;
             }
             b1 = t22 + q * 6;
-            b2 = t22 + (q << 5);
-            f = (k240 * (f32)q) / 16384.0f;
+            f = (w->k240 * (f32)q) / 16384.0f;
             v1 = (s32)(1792.0f * math_sin(b1));
+            b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * math_sin(b2));
             v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
             v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
@@ -106,8 +102,5 @@ static void fx_orbit64c_place(void* unused, FxOrbit64cWork* w, FxOrbit64cScratch
         } else {
             s->alpha[i] = (w->amax * (0x4000 - w->prog[i])) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
