@@ -57,9 +57,11 @@ static void fx_scr80_swarm_place(void* unused, FxScr80SwarmWork* w, FxScr80Swarm
             w->org[i] = s->start;
         }
         if (w->flag[i] != 0) {
-            r = w->k3dc0 + (w->k3dc4 * w->k3dc8 * math_sin(p));
+            f1 = w->k3dc4 * w->k3dc8 * math_sin(p);
+            r = w->k3dc0 + f1;
         } else {
-            r = w->k3dc0 + (w->k3dc4 * math_sin(p));
+            f1 = w->k3dc4 * math_sin(p);
+            r = w->k3dc0 + f1;
         }
         y = r * math_sin(a1 + 0x4000);
         x = r * math_sin(a1);
