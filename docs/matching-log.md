@@ -1170,6 +1170,26 @@ declaration climbs); one dump (`fx_burst_p2_draw`) gave both remaining edits, as
   `fx_burst_p_draw` (b091 b093 b147; burst_p_draw should take p2_draw's three levers) and the `fx_dual256_init_p*` starts;
   b147 needs only those.
 
+## Lane X2 (2026-10-26): the burst modules b091, b093, b147 linked
+
+All three exact and linked (146 -> 149 of 233). Fuzzy 22 rose (22 to 100%), 0 dropped; equiv_check WARN 57,
+behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT. No dump was needed: every function went exact on the first or second
+try (about 5 minutes each), as the batch said (one renumber edit, or layout only).
+
+- `fx_burst_p_draw`: B2's three `fx_burst_p2_draw` levers, unchanged (p2_draw's declaration block with `s32 n` after
+  `zr`; `t = i * 0x6580 + (i % 5) * 0x6983;` right after the `cell` line; `fv0` not recomputed in the loop).
+- `fx_burst_p_place`: the third angle seed `a3` (reset to 0 per line, `+= 0x3268` per mote) is the induction product
+  `i * 0x3268` written in the sine call (as a named counter it was numbered among the line pointers); the other two
+  seeds run across lines and stay variables, stepped `a1, a2` in the latch; `fx_fabs` instead of `__fabs` (one FPR swap).
+- `fx_burst_p_update`: the same for the rate wobble angle (`i * 0x3565`, no `ang`), and the light colour stored
+  `r, g, b, a` (B2's `fx_burst_q_update` order).
+- Layout: the three retail pools are byte-identical up to the `_unresolved` template block. Stand-in `fx_burst_dead`
+  (0.3, 1.5 before the dual256 start's 12.0/8.0); `_unresolved` (`burst/burst_unresolved.inc`) declares b110's three
+  unused template locals (`col`, `pos`, `up`: the 00FF00FF block). b091/b093 compile their part starts in `.init` after
+  `_unresolved` (prototypes after the `.init` pragma), with the library starts they replace included uncalled at b147's
+  positions: `fx_burst_p_init_p2` after `fx_strip_quad`, `fx_dual256_init_p1`/`_p2` after `fx_burst_dead`, and in b093
+  `fx_burst_q_init` after `fx_burst_p_draw`. b147's starts stay in `.text` (its retail order has them there).
+
 ## Lane K1 (2026-10-26): b125 and z034, one function short each
 
 - **Neither module linked**; 18 of their 20 non-exact functions exact, `.rodata` identical in both. Left:
