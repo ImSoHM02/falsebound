@@ -12,6 +12,7 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     Vec off;
     s32 i;
     s32 j;
+    s32 n;
     s32 q;
     s32 lap;
     s32 a1;
@@ -19,9 +20,8 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     s32 a2;
     s32 b2;
     s32 k;
-    s32 n;
-    f32 k9C;
     f32 k90;
+    f32 k9C;
     f32 kA0;
     f32 kk;
     f32 k30;
