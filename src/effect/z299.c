@@ -35,6 +35,14 @@
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* dead in this module (z270's flares): only its literals are in the pool */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
