@@ -21,6 +21,7 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
     s32 ang;
     s32 q;
     s32 p0;
+    s32 p;
     f32 f;
     f32 g;
     f32 z;
@@ -42,15 +43,16 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
         t28 = t24 % 0x10000;
         t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 10; k++) {
+            p = q;
             if (q <= 0) {
-                q = 0;
+                p = 0;
             } else if (q > 0x4000) {
-                q = 0x4000;
+                p = 0x4000;
             }
-            f = w->k74c * math_sin((s32)(1.8f * (f32)q));
-            b1 = q * 8;
+            f = w->k74c * math_sin((s32)(1.8f * (f32)p));
+            b1 = p * 8;
             v1 = (s32)(2816.0f * math_sin(t22 + b1));
-            b2 = q * 0x17;
+            b2 = p * 0x17;
             v2 = (s32)(768.0f * math_sin(t22 + b2));
             math_sin(t23 + b1 + 0x4000);
             v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
@@ -73,7 +75,7 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
             f = g * math_sin(v2 + a);
             z = g * math_sin(v3 + a + 0x4000);
             s->pts_i[i][k].x = f;
-            s->pts_i[i][k].y = (1.2f * s->mag[FX_MOD(i, ctl->nb)] * (f32)q) / 16384.0f;
+            s->pts_i[i][k].y = (1.2f * s->mag[FX_MOD(i, ctl->nb)] * (f32)p) / 16384.0f;
             s->pts_i[i][k].z = z;
             s->size_i[i][k] = 4.0f;
             q -= w->rate_i;
