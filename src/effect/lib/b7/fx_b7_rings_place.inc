@@ -18,8 +18,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     f32 amp;
     f32 base2;
     s32 e;
-    s32 kj;
     s32 j;
+    s32 kj;
     s32 t;
 
     for (e = 0; e < 10; e++, ke++) {
