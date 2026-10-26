@@ -11,7 +11,6 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     f32 ka;
     f32 kb;
     f32 wk0;
-    f32 wk1;
     f32 ang;
     f32 t0;
     f32 t1;
@@ -20,12 +19,20 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     s32 idx;
     f32 c;
     f32 s;
-    f32 dx0, dy0, dx1, dy1, dx2, dy2, dx3, dy3;
+    f32 dx0;
+    f32 dy0;
+    f32 dx1;
+    f32 wk1;
+    f32 dy1;
+    f32 dx2;
+    f32 dy2;
+    f32 dx3;
+    f32 dy3;
 
     ka = 633.0f / -a->z;
-    kb = 633.0f / -b->z;
     t0 = (a->x * ka) / 640.0f;
     t1 = (a->y * ka) / 480.0f;
+    kb = 633.0f / -b->z;
     t2 = (b->x * kb) / 640.0f;
     t3 = (b->y * kb) / 480.0f;
     pa.z = a->z;
