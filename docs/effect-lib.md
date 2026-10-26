@@ -5304,3 +5304,11 @@ and the two new b178 stand-ins).
   library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
   1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
   `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
+
+## Lane X3 (2026-10-26): mz family and orbit-and-sphere bodies
+
+Seven bodies exact (`fx_mz_place`, `fx_mz_init`, `fx_osb_update`, `fx_osb_init`, `fx_orbit24_place`, `fx_orbit16_place`,
+`fx_orbit16_draw`), no module linked (details and levers in `docs/matching-log.md`, "Lane X3"). Prototype changes in
+`include/effect/lib/fxmz.h`: `fx_mz_update(void* arg, s32 unused, FxMzWork* w)`. z270 `.rodata` stays identical; z257's
+copies of the osb/orbit bodies differ only in pool displacements (its `.rodata` is 89%). Leads: `fx_orbit24_place_r1`
+(z269) should take `fx_orbit24_place`'s form; `fx_osb17_init` (z269) probably wants `int i` like `fx_osb_init`.
