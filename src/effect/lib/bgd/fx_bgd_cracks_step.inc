@@ -23,7 +23,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     Vec pt;
     f32 depth[4];
     GameTexBuf* tex;
-    FxQuadPos* pb2 = qp + 1;
+    FxQuadPos* pb2;
     s32 i;
     s32 k;
     s32 j;
@@ -35,6 +35,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     cam_copy_view_mtx(view);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0xB);
     for (i = 0; i < count; i++) {
+        pb2 = qp + 1;
         if (i != 0) {
             e++;
         }
