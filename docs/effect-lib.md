@@ -5271,3 +5271,19 @@ created after every loop and CSE temp, so they cannot lift a counter or colour a
 locals of an inline helper (a probe gave `fx_bolts_step`'s target registers), but the draw helper has no natural int
 value before its inner loop, and the inline size limit keeps the helper from starting earlier. `fx_bolts_step` proposed
 retired again.
+
+## Lane G1x (2026-10-26): the God-summon effects b177-b179
+
+**b178 linked** (144 of 233 linked in this lane's report; all ten functions exact). b179 has three more exact
+functions and two much closer; b177 was not touched. Details and levers: `matching-log.md` "Lane G1x"; rows in
+`hard-functions.md` (b179 `fn_162_1E90`, `fx_sphere32_place_r1`, `fn_162_2968`/`fn_162_32FC` with the b179 `.rodata` plan, b177,
+and the two new b178 stand-ins).
+
+* New files: `src/effect/lib/b178/fx_b178_orbit_dead.inc`, `fx_b178_field_dead.inc` (stand-ins, fakematch class).
+* `fx_b178_attach_points` / `fx_b179_attach_points`: inline helpers for the start's attachment points (V2 precedent).
+* Shared files changed: `ring/fx_sphere32_place_r1.inc` and `funnel/fx_orbit64_draw_n1.inc` (only includer b179 / b178; the
+  latter unchanged, exact by layout).
+* b179 `.rodata` before linking: after 1.2 (0xC0) a zero pad, `0x43300000 00000000` (unsigned int-to-float), -320, 0.03125,
+  1792, 336, 1536, 0.3, 0.0078125 (the stripped orbit place/draw of the 64 streams its start fills), a zero `Vec` template,
+  then `fn_162_32FC`'s 320. Try the uncalled library `funnel/fx_orbit64_place.inc` / `fx_orbit64_draw.inc` at that place
+  before writing a stand-in.

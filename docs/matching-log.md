@@ -1136,3 +1136,37 @@ the `v_*.py` variant files for build/v2/vr.py.
 - **Tool note:** `link_16/v.py`, `sbs.py` (and `m3/vshow.py`) did not delete their `fsc` temp folders; the copies in
   `build/cw/worker_tools/s2/` do. `%TEMP%` held about 44,600 `fsc*` folders on 2026-10-26 (other lanes' copies too).
 - Tools: `build/cw/worker_tools/s2/` (README).
+
+## Lane G1x (2026-10-26): God-summon effects b177-b179, b178 linked
+
+- **b178 linked** (all ten functions exact, `.rodata` identical through two stand-ins). b179: `_unresolved`, `fn_162_2CF0`,
+  `fn_162_2F08` exact; `fn_162_1E90` 92.6 -> 99.8, `fx_sphere32_place_r1` 84.2 -> 96.3; `fn_162_2968`, `fn_162_32FC` and the
+  `.rodata` stand-ins not reached. b177 untouched.
+- **Spark place** (`fx_b178_sparks_place`, `fn_162_2CF0`; 10 min): the batch's declaration-order edits held (`i` first, the
+  three angle seeds, then `spin`, `boost`, `p`, `bb`, `q`; floats `r, y, t, h`), the latch steps as `c, a, b`, and the size
+  factor written inside the product (`fn(q) * (w->ssize1 + w->ssize2 * fn(c))`: with a `t` local the frontend puts `t`
+  first in the `fmuls`).
+- **Spark draws** (`fx_b178_sparks_draw`, `fn_162_2F08`, `fx_b178_field_draw`; 15-30 min each): the target loads every
+  colour byte before the first store, so the colours go into `u8` locals first; the angle statement moves above the colour
+  block; in the alpha-scaled draw the alpha is read at each use (`FX_DIV(w->scol[1] * s->salpha[i], w->scol[3])`) with the
+  computations in the order g, b, r and the stores a, r, g, b (a grid of 144 orders found it; with a `ca` local every order gave
+  the same code); the field angle is one sum `(i % 5) * 0x6983 + (i + j) * 0x4580 + (j % 7) * 0x2569` (no `ai` row local) and
+  `GfxOT* ot` is declared last; colour locals declared r, b, g, a / r, g, b, a by the volatile registers.
+- **Orbit place** (`fx_b178_orbit_place`, ~45 min): the four angle seeds were user counters `c1..c4` initialised to 0; the
+  target spills four induction variables with one shared `li r0,0`, so they are compiler IVs of `i * K` (the donor
+  `fx_orbit64_place` form): 3 instructions and 100 words gone at once. Then the donor's declaration order, `Vec pt, c, cam`
+  (stack offsets), the `t24 % 0x8000` and `t24 + t23 % 0x3000` tests written inside the inner loop (hoisted temps, coloured
+  above the walker), and a role search over `f, g, r` for the four float values (216 variants): the outer radius variable
+  `r` is reused for the shell radius, the products go to `g` and `f` (`f`, `g`, `r` declared in that order).
+- **Init** (`fx_b178_init`; 10 min): the target starts the kDC, spark and orbit loops with their own `li 0` while other zeros
+  are shared: each of those loops has its own counter whose first web it is (`k`, `l`, `m`; the ramp loop reuses `i`).
+- **`_unresolved`** (b178 exact, b179 pool-only; 5 min once seen): the V2 pattern in reverse (the start branch coalesces the
+  two attachment handles, the frame part keeps `mr r0,r3; mr r3,rX; mr rT,r0`): the start's calls are an inline helper
+  `fx_b17x_attach_points`, as in b115/b123/b128.
+- **`.rodata`**: b178 has two stripped bodies' literals (16384, 0.0625 before the orbit place; 1.2, a zero `Vec` template,
+  320, 240, 2, -320, -240 before the field step). A template is pooled when its function is parsed and a literal when the
+  function is compiled, so the second stand-in needs two functions to put 1.2 ahead of the template.
+- Diagnoses: the register-order edits of the batch (declare earlier/later) held every time; the structural ones pointed at the
+  right place (loop counters, colour loads) but the C shape came from the listing (IV products, `int` counters, alpha reads).
+  Scripts `build/cw/worker_tools/g1x/` (`try.py` variant runner on any file, `ofz.py` objdiff fuzzy per variant, `rodiff.py`,
+  `rod.py`, `ana.py`/`mwdump.py` pointed at `/tmp/mwdump_g1x.o`).
