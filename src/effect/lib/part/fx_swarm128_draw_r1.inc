@@ -37,6 +37,7 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     GfxPrim dead;
     GfxOT* ot;
     FxProjSlot vpx;
+    Vec p;
     f32 depth;
     f32 dx;
     f32 dy;
@@ -80,7 +81,7 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             c = FX_MOD(i, w->ncell);
-            a = i * 0x1850 + ((i % 3) * 0x850 + tk);
+            a = i * 0x1850 + (i % 3) * 0x850 + tk;
             q.v[0].uv.u = (f32)w->cx[c] / w->tw;
             q.v[0].uv.v = (f32)w->cx[c + 4] / w->th;
             q.v[1].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
@@ -98,13 +99,14 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm1
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->pts[i], host->view, &vpx.pos, &depth);
+            p = vpx.pos;
             sz = s->size[i];
             dx = sz * math_sin(a - 0x2000);
             dy = sz * math_sin(a + 0x2000);
-            q.v[0].pos = vpx.pos;
-            q.v[1].pos = vpx.pos;
-            q.v[2].pos = vpx.pos;
-            q.v[3].pos = vpx.pos;
+            q.v[0].pos = p;
+            q.v[1].pos = p;
+            q.v[2].pos = p;
+            q.v[3].pos = p;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;
