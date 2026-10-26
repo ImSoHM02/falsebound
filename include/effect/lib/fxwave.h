@@ -201,8 +201,8 @@ typedef struct FxWaveScratch {
     /* 0x5764 */ u8 helix_alpha[16];
     /* 0x5774 */ f32 sin_tab[2][17];
     /* 0x57FC */ f32 cos_tab[2][17];
-    /* 0x5884 */ Vec origin;
-    /* 0x5890 */ Vec ring[64];
+    /* 0x5884 */ Vec origin[1]; /* one ring: the library body loops over N = 1 */
+    /* 0x5890 */ Vec ring[1][64];
     /* 0x5B90 */ s32 live;
     /* 0x5B94 */ u8 flag;
     /* 0x5B95 */ u8 pad5b95[3];
