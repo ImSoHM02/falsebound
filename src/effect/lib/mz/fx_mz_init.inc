@@ -7,6 +7,7 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
 {
     s32 ret;
     u32 i;
+    u32 j;
     s32 k;
     u8 c;
 
@@ -79,9 +80,9 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     w->c2418[1] = 0x80;
     w->c2418[2] = 0x80;
     w->c2418[3] = 0x60;
-    for (i = 0; i < 48; i++) {
-        w->p48[i] = ((s32)(i * -16384)) / 48;
-        w->l48[i] = 0;
+    for (j = 0; j < 48; j++) {
+        w->p48[j] = ((s32)(j * -16384)) / 48;
+        w->l48[j] = 0;
     }
     w->w241c = 1;
     w->f2720 = 0.0f;
