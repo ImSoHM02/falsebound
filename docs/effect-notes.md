@@ -289,6 +289,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   source: a `static inline` helper's static, or a file-scope `static const` (z008's screen-fade colour `c_fade`: lane SL3
   used a helper, lane SL7 found the stack wants the fade code in place with a file-scope colour).
 - A stripped library body can also be restored by including a real body nothing calls (`fx_tails_step` in b059/b167-b169).
+  It may belong to another family: b009's `fx_scr9_place` is the 10, -320, 240, 0.03125 run of the scrmesh modules (lane SL50).
 - A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
 - A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
 - Do not include `<libc/math.h>` in a module; use `fx_sqrtf`.

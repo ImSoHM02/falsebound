@@ -4,6 +4,9 @@
  * eight discs (radius 96 and 128, the second ring at 1.3 and 0.7 of it), the discs' progress spread over a lap, the
  * three-ring part of fx_scr9_place_r1 and 128 motes.
  */
+#ifndef FX_SCR23_RSTEP
+#define FX_SCR23_RSTEP 32.0f
+#endif
 static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
 {
     u32 u;
@@ -106,7 +109,7 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->cellb[2] = 0x20;
     w->cellb[3] = 0x20;
     for (g = 0; g < 2; g++) {
-        r = 96.0f + 32.0f * (f32)g;
+        r = 96.0f + FX_SCR23_RSTEP * (f32)g;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
             w->tb1[g][j].x = r * math_sin(ang);

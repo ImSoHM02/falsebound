@@ -5,6 +5,10 @@
  * the bands, the 128 + 128 trail points (point k of a group of n starts at -k * 0x4000 / n), the two rings of 25
  * points (radius 64 and 84, the second pair of tables 1.3 and 0.7 times larger) and the finale's timers.
  */
+#ifndef FX_SCRMESH_K2454
+#define FX_SCRMESH_K2454 35.0f
+#define FX_SCRMESH_K2458 0.4f
+#endif
 static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w)
 {
     u32 u;
@@ -105,9 +109,9 @@ static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w)
         w->lapb[u] = 0;
     }
     w->rate_b = 0x400;
-    w->k2454 = 35.0f;
+    w->k2454 = FX_SCRMESH_K2454;
     zero = 0.0f;
-    w->k2458 = 0.4f;
+    w->k2458 = FX_SCRMESH_K2458;
     w->c245c[0] = 0x80;
     w->c245c[1] = 0x80;
     w->c245c[2] = 0;
