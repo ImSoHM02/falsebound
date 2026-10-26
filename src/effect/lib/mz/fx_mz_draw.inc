@@ -11,12 +11,13 @@ static void fx_mz_draw(void* unused, FxMzWork* w, FxMzScratch* s)
     Vec pts[4];
     FxPrim1 dead;
     FxQuadT q;
-    GfxOT* ot;
-    s32 r;
-    s32 i;
-    u8 cr;
     u8 cg;
     u8 cb;
+    s32 i;
+    s32 j;
+    u8 cr;
+    s32 r;
+    GfxOT* ot;
 
     ot = fn_800A1998();
     dead.hdr.flags = 0;
@@ -61,28 +62,28 @@ static void fx_mz_draw(void* unused, FxMzWork* w, FxMzScratch* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->ramp[r + 1];
-            for (i = 0; i < 16; i += 2) {
+            for (j = 0; j < 16; j += 2) {
+                pts[0] = dead.pos;
                 pts[1] = dead.pos;
                 pts[2] = dead.pos;
                 pts[3] = dead.pos;
-                pts[0] = dead.pos;
-                pts[1].x += w->tc[r][i];
-                pts[1].y += w->td[r][i];
-                pts[2].x += w->tc[r][i + 1];
-                pts[2].y += w->td[r][i + 1];
-                pts[3].x += w->tc[r][i + 2];
-                pts[3].y += w->td[r][i + 2];
+                pts[1].x += w->tc[r][j];
+                pts[1].y += w->td[r][j];
+                pts[2].x += w->tc[r][j + 1];
+                pts[2].y += w->td[r][j + 1];
+                pts[3].x += w->tc[r][j + 2];
+                pts[3].y += w->td[r][j + 2];
                 fx_quad_screen_uv(&q.q, pts, 1.0f);
                 q.q.v[0].pos = dead.pos;
                 q.q.v[1].pos = dead.pos;
                 q.q.v[2].pos = dead.pos;
                 q.q.v[3].pos = dead.pos;
-                q.q.v[1].pos.x += w->ta[r][i];
-                q.q.v[1].pos.y += w->tb[r][i];
-                q.q.v[2].pos.x += w->ta[r][i + 1];
-                q.q.v[2].pos.y += w->tb[r][i + 1];
-                q.q.v[3].pos.x += w->ta[r][i + 2];
-                q.q.v[3].pos.y += w->tb[r][i + 2];
+                q.q.v[1].pos.x += w->ta[r][j];
+                q.q.v[1].pos.y += w->tb[r][j];
+                q.q.v[2].pos.x += w->ta[r][j + 1];
+                q.q.v[2].pos.y += w->tb[r][j + 1];
+                q.q.v[3].pos.x += w->ta[r][j + 2];
+                q.q.v[3].pos.y += w->tb[r][j + 2];
                 gfx_submit(&q.q.hdr, ot, 0);
             }
         } else {
