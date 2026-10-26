@@ -6,7 +6,8 @@
 static s32 fx_burst_q_init(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
 {
     s32 ret;
-    u32 u;
+    int i;
+    int j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -22,9 +23,9 @@ static s32 fx_burst_q_init(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     w->frame = 0;
     w->stage = 0;
     w->pad28 = 0;
-    for (u = 0; u < 32; u++) {
-        w->prog32[u] = ((s32)(u * -0x4000)) / 32;
-        w->lap32[u] = 0;
+    for (i = 0; i < 32; i++) {
+        w->prog32[i] = (i * -0x4000) / 32;
+        w->lap32[i] = 0;
     }
     w->rate32 = 0x200;
     w->spin_a = 0x50;
@@ -42,9 +43,9 @@ static s32 fx_burst_q_init(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     w->col32b[1] = 0x18;
     w->col32b[2] = 0x18;
     w->amax32b = 0x80;
-    for (u = 0; u < 12; u++) {
-        w->prog12[u] = ((s32)(u * -0x4000)) / 12;
-        w->lap12[u] = 0;
+    for (j = 0; j < 12; j++) {
+        w->prog12[j] = (j * -0x4000) / 12;
+        w->lap12[j] = 0;
     }
     w->rate12 = 0x300;
     w->kD8 = 50.0f;
@@ -56,9 +57,9 @@ static s32 fx_burst_q_init(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     w->col12b[1] = 0x50;
     w->col12b[2] = 0x40;
     w->amax12 = 0x80;
-    for (u = 0; u < 192; u++) {
-        w->prog192[u] = ((s32)(u * -0x4000)) / 192;
-        w->lap192[u] = 0;
+    for (i = 0; i < 192; i++) {
+        w->prog192[i] = (i * -0x4000) / 192;
+        w->lap192[i] = 0;
     }
     w->rate192 = 0x300;
     w->k7CC = 64.0f;

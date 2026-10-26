@@ -1136,3 +1136,36 @@ the `v_*.py` variant files for build/v2/vr.py.
 - **Tool note:** `link_16/v.py`, `sbs.py` (and `m3/vshow.py`) did not delete their `fsc` temp folders; the copies in
   `build/cw/worker_tools/s2/` do. `%TEMP%` held about 44,600 `fsc*` folders on 2026-10-26 (other lanes' copies too).
 - Tools: `build/cw/worker_tools/s2/` (README).
+
+## Lane B2 (2026-10-26): b085 and b110 linked
+
+Both modules exact and linked (145 of 233 linked). Fuzzy: 32 functions rose (26 to 100%), 0 dropped; equiv_check WARN 60,
+behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT. The levers were found with the variant runners in
+`build/cw/worker_tools/b2/` (`vt.py`-style variant files, `rs.py` template role searches, `climb.py`/`minmove.py`
+declaration climbs); one dump (`fx_burst_p2_draw`) gave both remaining edits, as the batch diagnosis had said.
+
+- **b085 (local bodies, the b084/b119 relative).** Draws `fn_100_10F4`, `fn_100_1658`, `fn_100_1BF4`: T1's ring-draw
+  levers (`FxPrim1 pt` as dead point prim and projection slot, the angle `j * 0x1850 + (j % 3) * 0x850 + spin` before the
+  colour, `u8` colour locals, `spin` declared last, `sc, d, c`); the line prim is 56 bytes (`B085Line` tail 0x8; with 0x10
+  the frame was 16 bytes long). Spark place `fn_100_198C`: tr48 shape (function-scope `i, j, k, p, q`, `s32` seeds, latch
+  `c, a, b`). Particle place `fn_100_D98`: `Vec o, l, d` and `int q, p` declaration order, latch `c, a, b`, and the
+  `fx_fabs` calls written inside the radius sums (no `ga`/`gb` locals: the sum holding a call is the heavier operand, so
+  the sine call goes first in the `fmuls`, and the conversion slots come in the target's order). Step `fn_100_8BC`:
+  constant-first stage tests (`0xFFFF <= fx->stage`), then a counter-role search: loop 1 `i`; burst A counted by `k`
+  (inner `j`, reset loop `i`, count `n`); burst B by `j` (inner `k`, reset `i`, count `n`). Start `fn_100_3C4`:
+  `prog_b[i] = prog_a[i] = ...` (the target stores `prog_a` first) and counters `i`, then `j` with inner `i`, twice.
+  `.rodata` identical once `_unresolved` (with the prolog/epilog includes) went after the bodies; no stand-in.
+- **b110 (burst family).** `fx_burst_q_pairs_draw`: `FxPrim1 dead` as the projection slot (declared after `Vec out[4]`),
+  `Vec pp[2]` for the two ends, `u8` colour locals for both colours loaded before the stores. `fx_burst_q_rings_draw`:
+  stack objects only (`FxPrim1 dead`, `f32 depth[2]`, `pts` declared before `dead`). `fx_rings12_place`: seeds as
+  `i * 0x4820` / `i * 0x1320`. `fx_burst_q_update`: light colour stores in `r, g, b, a` order. `fx_burst_q_init` (and
+  `_p1` of b093): `int i, j`, the loops counted `i`, `j`, `i`. `fx_burst_p2_draw`: the angle `t` at the top of the mote
+  block (the `% 5` magic is created before the colour addresses), `fv0` not recomputed in the loop and declared after
+  `sn`, `cell` declared first. `fx_pairs192_place`: the seeds are products of the spark number,
+  `t1 = n * 0x2953 + (n % 3) * 0x2556; t2 = n * 0x6232 + (n % 5) * 0x1235;` with `n` (= i + 7) stepped in the `for`
+  header and `qq -= 0x1000` in the inner loop's header (the old start constants 0x12145 and 0x2AF5E are 7 times the steps).
+- Shared bodies changed: `burst/fx_burst_q_*` (b091 b093 b147 b110), `ring/fx_rings12_place.inc`,
+  `ring/fx_pairs192_place.inc` (the same four); every includer rose (b091/b093 now differ only in pool displacements in
+  these bodies). Left in the family for a later lane (files not owned by B2): `fx_burst_p_update`, `fx_burst_p_place`,
+  `fx_burst_p_draw` (b091 b093 b147; burst_p_draw should take p2_draw's three levers) and the `fx_dual256_init_p*` starts;
+  b147 needs only those.

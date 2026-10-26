@@ -108,19 +108,14 @@ typedef struct B085Scratch {
 } B085Scratch; /* size 0x7840 */
 
 /* The prims the draw functions build on the stack. */
-typedef struct B085Point { /* a point prim that is set up and never submitted (tag 0x28) */
-    GfxPrim hdr;
-    GXColor c0;
-} B085Point;
-
 typedef struct B085Line { /* two coloured vertices (set up and never submitted here) */
     GfxPrim hdr;
     GXColor c0;
     Vec p0;
     GXColor c1;
     Vec p1;
-    u8 tail[0x10];
-} B085Line;
+    u8 tail[0x8];
+} B085Line; /* tag 0x38: 56 bytes */
 
 typedef struct B085Quad { /* a textured quad */
     GfxPrim hdr;
@@ -145,6 +140,698 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s);
 static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s);
 static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s);
 
+/* Start state: the three textures (5 when one is missing), the particles staggered over half a flight. */
+static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
+{
+    int ret;
+    int i;
+    int j;
+
+    fx->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    fx->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
+    fx->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
+    if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    w->unk218[0] = 1.0f;
+    w->unk218[1] = 1.0f;
+    w->unk218[2] = 1.0f;
+    fx->stage = 0;
+    fx->w10 = 0;
+    fx->frame = 0;
+    for (i = 0; i < 64; i++) {
+        fx->prog_b[i] = fx->prog_a[i] = (i * -0x8000) / 64;
+        fx->state[i] = 0;
+    }
+    fx->f5a4 = 0.0f;
+    fx->col[0] = 0x80;
+    fx->col[1] = 0x80;
+    fx->col[2] = 0x80;
+    fx->col[3] = 0x80;
+    fx->rate_a = 0x380;
+    fx->rate_b = 0x330;
+    fx->k5b0 = 0x152;
+    fx->spin = 0x200;
+    fx->r_a = 20.0f;
+    fx->w_a = 8.0f;
+    fx->r_b = 10.0f;
+    fx->w_b = 10.0f;
+    fx->k5c8 = 0.0f;
+    fx->size = 5.0f;
+    fx->size_w = 2.0f;
+    fx->tex_w = 128.0f;
+    fx->tex_h = 64.0f;
+    fx->cell[0] = 0x20;
+    fx->cell[1] = 0x20;
+    fx->cell[2] = 0x20;
+    fx->cell[3] = 0x20;
+    for (j = 0; j < 64; j++) {
+        fx->astate[j] = 0;
+        for (i = 0; i < 10; i++) {
+            fx->aprog[j][i] = 0;
+        }
+    }
+    fx->acol[0] = 0x80;
+    fx->acol[1] = 0x80;
+    fx->acol[2] = 0x40;
+    fx->acol[3] = 0x18;
+    fx->arate = 0x400;
+    fx->a136c = 0x152;
+    fx->aspin = 0;
+    fx->ar0 = 12.0f;
+    fx->ar1 = 4.0f;
+    fx->ar2 = 8.0f;
+    fx->ar3 = 3.0f;
+    for (j = 0; j < 64; j++) {
+        fx->bstate[j] = 0;
+        for (i = 0; i < 10; i++) {
+            fx->bprog[j][i] = 0;
+        }
+    }
+    fx->bstep = 0x800;
+    fx->bcol[0] = 0x80;
+    fx->bcol[1] = 0x80;
+    fx->bcol[2] = 0x80;
+    fx->bcol[3] = 0x80;
+    fx->brate = 0x400;
+    fx->b2110 = 0x152;
+    fx->bspin = 0;
+    fx->br0 = 24.0f;
+    fx->br1 = 4.0f;
+    fx->br2 = 1.0f;
+    fx->br3 = 1.0f;
+    fx->br4 = 1.0f;
+    fx->btex_w = 128.0f;
+    fx->btex_h = 64.0f;
+    fx->bcell[0] = 0x60;
+    fx->bcell[1] = 0;
+    fx->bcell[2] = 0x20;
+    fx->bcell[3] = 0x20;
+    return ret;
+}
+
+/*
+ * One frame: place and draw everything, then run the particles (a let-go particle that finishes its second counter
+ * restarts at the source and, the first time, starts its two bursts at its position) and the bursts (a burst runs
+ * until its last ring is over, then becomes ready again, or over for good once its particle is). When every burst of
+ * both kinds is over the stage becomes 0x10000.
+ */
+static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
+{
+    B085Scratch s;
+    int i;
+    int j;
+    int k;
+    int n;
+    int fin;
+    fin = 0;
+    fx->src = w->a;
+    fn_100_D98(w, fx, &s);
+    fn_100_149C(w, fx, &s);
+    fn_100_198C(w, fx, &s);
+    fn_100_10F4(w, fx, &s);
+    fn_100_1658(w, fx, &s);
+    fn_100_1BF4(w, fx, &s);
+    for (i = 0; i < 64; i++) {
+        if (fx->state[i] == 0) {
+            if (0xFFFF <= fx->stage && fx->prog_a[i] < 0) {
+                fx->prog_a[i] = 0x4000;
+            } else {
+                fx->prog_a[i] += fx->rate_a;
+            }
+            if (fx->prog_a[i] >= 0x4000) {
+                fx->state[i] = 1;
+                fx->prog_a[i] = 0x4000;
+            }
+        } else if (fx->state[i] == 2) {
+            if (0xFFFF <= fx->stage && fx->prog_b[i] < 0) {
+                fx->prog_b[i] = 0x4000;
+            } else {
+                fx->prog_b[i] += fx->rate_b;
+            }
+            if (fx->prog_b[i] >= 0x4000) {
+                if (fx->stage < 0xFFFF) {
+                    fx->prog_b[i] -= 0x4000;
+                    fx->prog_a[i] -= 0x4000;
+                    fx->state[i] = 0;
+                    fx->start[i] = fx->src;
+                } else {
+                    fx->prog_b[i] = 0x4000;
+                    fx->state[i] = 3;
+                    fx->astate[i] = 1;
+                    fx->bstate[i] = 1;
+                }
+                if (fx->astate[i] == 0) {
+                    fx->aorg[i] = s.pos[i];
+                    fx->astate[i] = 1;
+                }
+                if (fx->bstate[i] == 0) {
+                    fx->borg[i] = s.pos[i];
+                    fx->bstate[i] = 1;
+                }
+            }
+        }
+    }
+    n = 0;
+    for (k = 0; k < 64; k++) {
+        if (fx->astate[k] == 1) {
+            w->running = 1;
+            for (j = 0; j < 10; j++) {
+                if (0xFFFF <= fx->stage && fx->aprog[k][j] < 0) {
+                    fx->aprog[k][j] = 0x4000;
+                } else {
+                    fx->aprog[k][j] += fx->arate;
+                }
+                if (fx->aprog[k][j] >= 0x4000) {
+                    fx->aprog[k][j] = 0x4000;
+                    if (j + 1 == 10) {
+                        if (fx->state[k] == 3) {
+                            fx->astate[k] = 2;
+                        } else {
+                            fx->astate[k] = 0;
+                        }
+                        for (i = 0; i < 10; i++) {
+                            fx->aprog[k][i] = 0;
+                        }
+                    }
+                }
+            }
+        }
+        if (fx->astate[k] == 2) {
+            n++;
+        }
+    }
+    if (n >= 0x40) {
+        fin = 1;
+    }
+    n = 0;
+    for (j = 0; j < 64; j++) {
+        if (fx->bstate[j] == 1) {
+            for (k = 0; k < 10; k++) {
+                if (0xFFFF <= fx->stage && fx->bprog[j][k] < 0) {
+                    fx->bprog[j][k] = 0x4000;
+                } else {
+                    fx->bprog[j][k] += fx->brate;
+                }
+                if (fx->bprog[j][k] >= 0x4000) {
+                    fx->bprog[j][k] = 0x4000;
+                    if (k + 1 == 10) {
+                        if (fx->state[j] == 3) {
+                            fx->bstate[j] = 2;
+                        } else {
+                            fx->bstate[j] = 0;
+                        }
+                        for (i = 0; i < 10; i++) {
+                            fx->bprog[j][i] = 0;
+                        }
+                    }
+                }
+            }
+        }
+        if (fx->bstate[j] == 2) {
+            n++;
+        }
+    }
+    if (n == 0x40) {
+        fin++;
+    }
+    fx->frame++;
+    if (fin == 2) {
+        fx->stage = 0x10000;
+        w->running = 0;
+    }
+}
+
+/*
+ * Places the particles: particle i sits on the line from its start to the target (at its second counter's fraction)
+ * plus a point on a sphere whose radius is the flight's sine times a wobbling radius, plus the second counter's sine
+ * times another (after the flight: a linear blend of the two radii). Its alpha is the full colour alpha (a fade-out
+ * value is computed and then overwritten, as in the original).
+ */
+static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    Vec o;
+    Vec l;
+    Vec d;
+    int i;
+    int q;
+    int p;
+    int a = 0x5863;
+    int b = 0x2356;
+    int c = 0x5423;
+    f32 r;
+    f32 y;
+    f32 x;
+
+    for (i = 0; i < 64; i++) {
+        p = fx->prog_a[i];
+        q = fx->prog_b[i];
+        if (p <= 0) {
+            p = 0x4000;
+            fx->start[i] = fx->src;
+        } else if (p > 0x4000) {
+            p = 0x4000;
+        }
+        if (q <= 0) {
+            q = 0;
+        } else if (q > 0x4000) {
+            q = 0x4000;
+        }
+        PSVECSubtract(&w->b0, &fx->start[i], &d);
+        l.x = (d.x * (f32)q) / 16384.0f;
+        l.y = (d.y * (f32)q) / 16384.0f;
+        l.z = (d.z * (f32)q) / 16384.0f;
+        if (p < 0x4000) {
+            r = fn_800A99F4(p) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c))) + fn_800A99F4(q) * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)));
+        } else {
+            r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c)))) / 16384.0f
+                + ((f32)q * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)))) / 16384.0f;
+        }
+        y = r * fn_800A99F4(a + 0x4000);
+        x = r * fn_800A99F4(a);
+        o.x = x * fn_800A99F4(b);
+        o.y = y;
+        o.z = x * fn_800A99F4(b + 0x4000);
+        PSVECAdd(&l, &o, &s->pos[i]);
+        PSVECAdd(&fx->start[i], &s->pos[i], &s->pos[i]);
+        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * fn_800A99F4(c));
+        if (q < 0x2000) {
+            s->alpha[i] = fx->col[3];
+        } else {
+            s->alpha[i] = (fx->col[3] * (0x4000 - q)) / 8192;
+        }
+        s->alpha[i] = fx->col[3];
+        c += 0x5853;
+        a += 0x2358;
+        b += 0x5358;
+    }
+}
+
+/*
+ * Draws the particles that are still on their way (flight started, second counter below 0x4000) as turned squares,
+ * alternating tex[0] (odd) and tex[1] (even), sorted by depth.
+ */
+static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    GfxOT* ot = fn_800A1998();
+    B085Quad q;
+    FxPrim1 pt;
+    Vec v;
+    f32 depth;
+    int i;
+    int spin = fx->spin * fx->frame;
+
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
+    q.hdr.next = NULL;
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
+    q.uv0.u = 0.0f;
+    q.uv0.v = 0.0f;
+    q.uv1.u = 1.0f;
+    q.uv1.v = 0.0f;
+    q.uv2.u = 1.0f;
+    q.uv2.v = 1.0f;
+    q.uv3.u = 0.0f;
+    q.uv3.v = 1.0f;
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    pt.hdr.flags = 0;
+    pt.hdr.tag = 0x28;
+    pt.hdr.count_m1 = 0;
+    pt.hdr.tex_layers = 0;
+    pt.hdr.vtx_prog = 0x9B;
+    pt.hdr.next = NULL;
+    prim_set_mtx(&pt.hdr, 1);
+    for (i = 0; i < 64; i++) {
+        if (fx->prog_a[i] > 0 && fx->prog_b[i] < 0x4000) {
+            int ang;
+            f32 sc;
+            f32 d;
+            f32 c;
+            u8 cr;
+            u8 cg;
+            u8 cb;
+            u8 ca;
+
+            if (i % 2 != 0) {
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
+                q.uv0.u = 0.0f;
+                q.uv0.v = 0.0f;
+                q.uv1.u = 1.0f;
+                q.uv1.v = 0.0f;
+                q.uv2.u = 1.0f;
+                q.uv2.v = 1.0f;
+                q.uv3.u = 0.0f;
+                q.uv3.v = 1.0f;
+                prim_set_blend_mode(&q.hdr, 0);
+            } else {
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
+                q.uv0.u = 0.0f;
+                q.uv0.v = 0.0f;
+                q.uv1.u = 1.0f;
+                q.uv1.v = 0.0f;
+                q.uv2.u = 1.0f;
+                q.uv2.v = 1.0f;
+                q.uv3.u = 0.0f;
+                q.uv3.v = 1.0f;
+                prim_set_blend_mode(&q.hdr, 0);
+            }
+            ang = i * 0x1850 + (i % 3) * 0x850 + spin;
+            cr = fx->col[0];
+            cg = fx->col[1];
+            cb = fx->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            math_world_to_view(&s->pos[i], w->view, &pt.pos, &depth);
+            v = pt.pos;
+            sc = s->size[i];
+            c = sc * fn_800A99F4(ang - 0x2000);
+            d = sc * fn_800A99F4(ang + 0x2000);
+            q.p0 = v;
+            q.p1 = v;
+            q.p2 = v;
+            q.p3 = v;
+            q.p0.x += c;
+            q.p0.y += d;
+            q.p1.x -= d;
+            q.p1.y += c;
+            q.p2.x -= c;
+            q.p2.y -= d;
+            q.p3.x += d;
+            q.p3.y -= c;
+            gfx_submit(&q.hdr, ot, 4.0f * depth);
+        }
+    }
+}
+
+/* Places burst A: 10 rings per particle on spheres round the burst's origin (b084's fn_99_1080). */
+static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    int i;
+    int j;
+    int a = 0x5863;
+    int b = 0x2356;
+    int c = 0x5423;
+
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 10; j++) {
+            int p = fx->aprog[i][j];
+            f32 r;
+            f32 y;
+            f32 x;
+
+            if (p > 0x4000) {
+                p = 0x4000;
+            } else if (p <= 0) {
+                p = 0;
+            }
+            r = fx->ar0 * fn_800A99F4(p);
+            y = r * fn_800A99F4(a + 0x4000);
+            x = r * fn_800A99F4(a);
+            s->asize[i][j] = fn_800A99F4(p) * (fx->ar2 + (fx->ar1 + fx->ar3 * fn_800A99F4(c)));
+            s->apos[i][j].x = x * fn_800A99F4(b);
+            s->apos[i][j].y = y;
+            s->apos[i][j].z = x * fn_800A99F4(b + 0x4000);
+            PSVECAdd(&fx->aorg[i], &s->apos[i][j], &s->apos[i][j]);
+            if (p < 0x2000) {
+                s->aalpha[i][j] = fx->acol[3];
+            } else {
+                s->aalpha[i][j] = fx->acol[3] * (0x4000 - p) / 0x2000;
+            }
+            c += 0x5853;
+            a += 0x2358;
+            b += 0x5358;
+        }
+    }
+}
+
+/* Draws burst A as turned squares of tex[2] (b084's fn_99_1234). */
+static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    GfxOT* ot = fn_800A1998();
+    B085Quad q;
+    FxPrim1 pt;
+    Vec v;
+    f32 depth;
+    int i;
+    int j;
+    int spin = fx->aspin * fx->frame;
+
+    pt.hdr.flags = 0;
+    pt.hdr.tag = 0x28;
+    pt.hdr.count_m1 = 0;
+    pt.hdr.tex_layers = 0;
+    pt.hdr.vtx_prog = 0x9B;
+    pt.hdr.next = NULL;
+    prim_set_mtx(&pt.hdr, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
+    q.hdr.next = NULL;
+    prim_set_mtx(&q.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[2], 0);
+    q.uv0.u = 0.0f;
+    q.uv0.v = 0.0f;
+    q.uv1.u = 1.0f;
+    q.uv1.v = 0.0f;
+    q.uv2.u = 1.0f;
+    q.uv2.v = 1.0f;
+    q.uv3.u = 0.0f;
+    q.uv3.v = 1.0f;
+    prim_set_blend_mode(&q.hdr, 1);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 10; j++) {
+            if (fx->aprog[i][j] > 0 && fx->aprog[i][j] < 0x4000) {
+                int ang;
+                f32 sc;
+                f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
+
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->acol[0];
+                cg = fx->acol[1];
+                cb = fx->acol[2];
+                ca = s->aalpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->apos[i][j], w->view, &pt.pos, &depth);
+                v = pt.pos;
+                sc = s->asize[i][j];
+                c = sc * fn_800A99F4(ang - 0x2000);
+                d = sc * fn_800A99F4(ang + 0x2000);
+                q.p0 = v;
+                q.p1 = v;
+                q.p2 = v;
+                q.p3 = v;
+                q.p0.x += c;
+                q.p0.y += d;
+                q.p1.x -= d;
+                q.p1.y += c;
+                q.p2.x -= c;
+                q.p2.y -= d;
+                q.p3.x += d;
+                q.p3.y -= c;
+                gfx_submit(&q.hdr, ot, 4.0f * depth);
+            }
+        }
+    }
+}
+
+/*
+ * Places burst B: 10 two-point sparks per particle on spheres round the burst's origin, rising by br1 times the sine
+ * of 1.5 times the progress; the second point bstep behind. The alpha is full up to 0x3000 and fades over the last
+ * quarter (b084's fn_99_1568 with the rise).
+ */
+static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    int i;
+    int j;
+    int k;
+    int p;
+    int q;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    s32 c = 0x5423;
+
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 10; j++) {
+            p = fx->bprog[i][j];
+            if (p > 0x4000) {
+                p = 0x4000;
+            } else if (p <= 0) {
+                p = 0;
+            }
+            q = p;
+            for (k = 0; k < 2; k++) {
+                f32 r;
+                f32 y;
+                f32 x;
+
+                r = fx->br0 * fn_800A99F4(q);
+                y = r * fn_800A99F4(a + 0x4000);
+                x = r * fn_800A99F4(a);
+                s->bsize[i][j] = fn_800A99F4(q) * (fx->br3 + (fx->br2 + fx->br4 * fn_800A99F4(c)));
+                s->bpos[i][j][k].x = x * fn_800A99F4(b);
+                s->bpos[i][j][k].y = y + fx->br1 * fn_800A99F4((s32)(1.5f * (f32)q));
+                s->bpos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
+                PSVECAdd(&fx->borg[i], &s->bpos[i][j][k], &s->bpos[i][j][k]);
+                if (p < 0x3000) {
+                    s->balpha[i][j] = fx->bcol[3];
+                } else {
+                    s->balpha[i][j] = fx->bcol[3] * (0x4000 - p) / 0x1000;
+                }
+                q -= fx->bstep;
+            }
+            c += 0x5853;
+            a += 0x2358;
+            b += 0x5358;
+        }
+    }
+}
+
+/*
+ * Draws burst B as turned squares at each spark's first point, alternating tex[0] (odd) and tex[1] (even) per spark;
+ * a line prim is set up but never submitted (b084 draws the spark segments with it).
+ */
+static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
+{
+    GfxOT* ot = fn_800A1998();
+    FxPrim1 pt;
+    B085Quad q;
+    B085Line ln;
+    Vec v;
+    f32 depth;
+    int i;
+    int j;
+    int spin = fx->bspin * fx->frame;
+
+    pt.hdr.flags = 0;
+    pt.hdr.tag = 0x28;
+    pt.hdr.count_m1 = 0;
+    pt.hdr.tex_layers = 0;
+    pt.hdr.vtx_prog = 0x9B;
+    pt.hdr.next = NULL;
+    prim_set_mtx(&pt.hdr, 1);
+    q.hdr.flags = 0x806;
+    q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
+    q.hdr.tex_layers = 0;
+    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
+    q.hdr.next = NULL;
+    prim_set_mtx(&q.hdr, 1);
+    ln.hdr.flags = 0x82;
+    ln.hdr.tag = 0x38;
+    ln.hdr.count_m1 = 1;
+    ln.hdr.tex_layers = 0;
+    ln.hdr.vtx_prog = 0x9B9B;
+    ln.hdr.next = NULL;
+    prim_set_mtx(&ln.hdr, 1);
+    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
+    q.uv0.u = 0.0f;
+    q.uv0.v = 0.0f;
+    q.uv1.u = 1.0f;
+    q.uv1.v = 0.0f;
+    q.uv2.u = 1.0f;
+    q.uv2.v = 1.0f;
+    q.uv3.u = 0.0f;
+    q.uv3.v = 1.0f;
+    prim_set_blend_mode(&q.hdr, 0);
+    prim_set_blend_mode(&ln.hdr, 0);
+    prim_set_flag_bits(&q.hdr, 0x40000);
+    prim_set_blend_mode(&ln.hdr, 0);
+    for (i = 0; i < 64; i++) {
+        for (j = 0; j < 10; j++) {
+            if (j % 2 != 0) {
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
+                q.uv0.u = 0.0f;
+                q.uv0.v = 0.0f;
+                q.uv1.u = 1.0f;
+                q.uv1.v = 0.0f;
+                q.uv2.u = 1.0f;
+                q.uv2.v = 1.0f;
+                q.uv3.u = 0.0f;
+                q.uv3.v = 1.0f;
+                prim_set_blend_mode(&q.hdr, 0);
+            } else {
+                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
+                q.uv0.u = 0.0f;
+                q.uv0.v = 0.0f;
+                q.uv1.u = 1.0f;
+                q.uv1.v = 0.0f;
+                q.uv2.u = 1.0f;
+                q.uv2.v = 1.0f;
+                q.uv3.u = 0.0f;
+                q.uv3.v = 1.0f;
+                prim_set_blend_mode(&q.hdr, 0);
+            }
+            if (fx->bprog[i][j] > 0 && fx->bprog[i][j] < 0x4000) {
+                int ang;
+                f32 sc;
+                f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
+
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->bcol[0];
+                cg = fx->bcol[1];
+                cb = fx->bcol[2];
+                ca = s->balpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->bpos[i][j][0], w->view, &pt.pos, &depth);
+                v = pt.pos;
+                sc = s->bsize[i][j];
+                c = sc * fn_800A99F4(ang - 0x2000);
+                d = sc * fn_800A99F4(ang + 0x2000);
+                q.p0 = v;
+                q.p1 = v;
+                q.p2 = v;
+                q.p3 = v;
+                q.p0.x += c;
+                q.p0.y += d;
+                q.p1.x -= d;
+                q.p1.y += c;
+                q.p2.x -= c;
+                q.p2.y -= d;
+                q.p3.x += d;
+                q.p3.y -= c;
+                gfx_submit(&q.hdr, ot, 4.0f * depth);
+            }
+        }
+    }
+}
+
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -226,675 +913,4 @@ int _unresolved(B085Work* w, int cmd)
         ret = 0;
     }
     return ret;
-}
-
-/* Start state: the three textures (5 when one is missing), the particles staggered over half a flight. */
-static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
-{
-    int ret;
-    int i;
-    int j;
-
-    fx->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
-    fx->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
-    fx->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
-    if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
-        ret = 0;
-    } else {
-        ret = 5;
-    }
-    w->unk218[0] = 1.0f;
-    w->unk218[1] = 1.0f;
-    w->unk218[2] = 1.0f;
-    fx->stage = 0;
-    fx->w10 = 0;
-    fx->frame = 0;
-    for (i = 0; i < 64; i++) {
-        fx->prog_a[i] = fx->prog_b[i] = (i * -0x8000) / 64;
-        fx->state[i] = 0;
-    }
-    fx->f5a4 = 0.0f;
-    fx->col[0] = 0x80;
-    fx->col[1] = 0x80;
-    fx->col[2] = 0x80;
-    fx->col[3] = 0x80;
-    fx->rate_a = 0x380;
-    fx->rate_b = 0x330;
-    fx->k5b0 = 0x152;
-    fx->spin = 0x200;
-    fx->r_a = 20.0f;
-    fx->w_a = 8.0f;
-    fx->r_b = 10.0f;
-    fx->w_b = 10.0f;
-    fx->k5c8 = 0.0f;
-    fx->size = 5.0f;
-    fx->size_w = 2.0f;
-    fx->tex_w = 128.0f;
-    fx->tex_h = 64.0f;
-    fx->cell[0] = 0x20;
-    fx->cell[1] = 0x20;
-    fx->cell[2] = 0x20;
-    fx->cell[3] = 0x20;
-    for (i = 0; i < 64; i++) {
-        fx->astate[i] = 0;
-        for (j = 0; j < 10; j++) {
-            fx->aprog[i][j] = 0;
-        }
-    }
-    fx->acol[0] = 0x80;
-    fx->acol[1] = 0x80;
-    fx->acol[2] = 0x40;
-    fx->acol[3] = 0x18;
-    fx->arate = 0x400;
-    fx->a136c = 0x152;
-    fx->aspin = 0;
-    fx->ar0 = 12.0f;
-    fx->ar1 = 4.0f;
-    fx->ar2 = 8.0f;
-    fx->ar3 = 3.0f;
-    for (i = 0; i < 64; i++) {
-        fx->bstate[i] = 0;
-        for (j = 0; j < 10; j++) {
-            fx->bprog[i][j] = 0;
-        }
-    }
-    fx->bstep = 0x800;
-    fx->bcol[0] = 0x80;
-    fx->bcol[1] = 0x80;
-    fx->bcol[2] = 0x80;
-    fx->bcol[3] = 0x80;
-    fx->brate = 0x400;
-    fx->b2110 = 0x152;
-    fx->bspin = 0;
-    fx->br0 = 24.0f;
-    fx->br1 = 4.0f;
-    fx->br2 = 1.0f;
-    fx->br3 = 1.0f;
-    fx->br4 = 1.0f;
-    fx->btex_w = 128.0f;
-    fx->btex_h = 64.0f;
-    fx->bcell[0] = 0x60;
-    fx->bcell[1] = 0;
-    fx->bcell[2] = 0x20;
-    fx->bcell[3] = 0x20;
-    return ret;
-}
-
-/*
- * One frame: place and draw everything, then run the particles (a let-go particle that finishes its second counter
- * restarts at the source and, the first time, starts its two bursts at its position) and the bursts (a burst runs
- * until its last ring is over, then becomes ready again, or over for good once its particle is). When every burst of
- * both kinds is over the stage becomes 0x10000.
- */
-static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
-{
-    B085Scratch s;
-    int i;
-    int j;
-    int k;
-    int n;
-    int fin;
-
-    fin = 0;
-    fx->src = w->a;
-    fn_100_D98(w, fx, &s);
-    fn_100_149C(w, fx, &s);
-    fn_100_198C(w, fx, &s);
-    fn_100_10F4(w, fx, &s);
-    fn_100_1658(w, fx, &s);
-    fn_100_1BF4(w, fx, &s);
-    for (i = 0; i < 64; i++) {
-        if (fx->state[i] == 0) {
-            if (fx->stage >= 0xFFFF && fx->prog_a[i] < 0) {
-                fx->prog_a[i] = 0x4000;
-            } else {
-                fx->prog_a[i] += fx->rate_a;
-            }
-            if (fx->prog_a[i] >= 0x4000) {
-                fx->state[i] = 1;
-                fx->prog_a[i] = 0x4000;
-            }
-        } else if (fx->state[i] == 2) {
-            if (fx->stage >= 0xFFFF && fx->prog_b[i] < 0) {
-                fx->prog_b[i] = 0x4000;
-            } else {
-                fx->prog_b[i] += fx->rate_b;
-            }
-            if (fx->prog_b[i] >= 0x4000) {
-                if (fx->stage < 0xFFFF) {
-                    fx->prog_b[i] -= 0x4000;
-                    fx->prog_a[i] -= 0x4000;
-                    fx->state[i] = 0;
-                    fx->start[i] = fx->src;
-                } else {
-                    fx->prog_b[i] = 0x4000;
-                    fx->state[i] = 3;
-                    fx->astate[i] = 1;
-                    fx->bstate[i] = 1;
-                }
-                if (fx->astate[i] == 0) {
-                    fx->aorg[i] = s.pos[i];
-                    fx->astate[i] = 1;
-                }
-                if (fx->bstate[i] == 0) {
-                    fx->borg[i] = s.pos[i];
-                    fx->bstate[i] = 1;
-                }
-            }
-        }
-    }
-    n = 0;
-    for (i = 0; i < 64; i++) {
-        if (fx->astate[i] == 1) {
-            w->running = 1;
-            for (j = 0; j < 10; j++) {
-                if (fx->stage >= 0xFFFF && fx->aprog[i][j] < 0) {
-                    fx->aprog[i][j] = 0x4000;
-                } else {
-                    fx->aprog[i][j] += fx->arate;
-                }
-                if (fx->aprog[i][j] >= 0x4000) {
-                    fx->aprog[i][j] = 0x4000;
-                    if (j + 1 == 10) {
-                        if (fx->state[i] == 3) {
-                            fx->astate[i] = 2;
-                        } else {
-                            fx->astate[i] = 0;
-                        }
-                        for (k = 0; k < 10; k++) {
-                            fx->aprog[i][k] = 0;
-                        }
-                    }
-                }
-            }
-        }
-        if (fx->astate[i] == 2) {
-            n++;
-        }
-    }
-    if (n >= 0x40) {
-        fin = 1;
-    }
-    n = 0;
-    for (i = 0; i < 64; i++) {
-        if (fx->bstate[i] == 1) {
-            for (j = 0; j < 10; j++) {
-                if (fx->stage >= 0xFFFF && fx->bprog[i][j] < 0) {
-                    fx->bprog[i][j] = 0x4000;
-                } else {
-                    fx->bprog[i][j] += fx->brate;
-                }
-                if (fx->bprog[i][j] >= 0x4000) {
-                    fx->bprog[i][j] = 0x4000;
-                    if (j + 1 == 10) {
-                        if (fx->state[i] == 3) {
-                            fx->bstate[i] = 2;
-                        } else {
-                            fx->bstate[i] = 0;
-                        }
-                        for (k = 0; k < 10; k++) {
-                            fx->bprog[i][k] = 0;
-                        }
-                    }
-                }
-            }
-        }
-        if (fx->bstate[i] == 2) {
-            n++;
-        }
-    }
-    if (n == 0x40) {
-        fin++;
-    }
-    fx->frame++;
-    if (fin == 2) {
-        fx->stage = 0x10000;
-        w->running = 0;
-    }
-}
-
-/*
- * Places the particles: particle i sits on the line from its start to the target (at its second counter's fraction)
- * plus a point on a sphere whose radius is the flight's sine times a wobbling radius, plus the second counter's sine
- * times another (after the flight: a linear blend of the two radii). Its alpha is the full colour alpha (a fade-out
- * value is computed and then overwritten, as in the original).
- */
-static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    Vec d;
-    Vec l;
-    Vec o;
-    int i;
-    int p;
-    int q;
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
-    f32 r;
-    f32 y;
-    f32 x;
-    f64 ga;
-    f64 gb;
-
-    for (i = 0; i < 64; i++) {
-        p = fx->prog_a[i];
-        q = fx->prog_b[i];
-        if (p <= 0) {
-            p = 0x4000;
-            fx->start[i] = fx->src;
-        } else if (p > 0x4000) {
-            p = 0x4000;
-        }
-        if (q <= 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
-        }
-        PSVECSubtract(&w->b0, &fx->start[i], &d);
-        l.x = (d.x * (f32)q) / 16384.0f;
-        l.y = (d.y * (f32)q) / 16384.0f;
-        l.z = (d.z * (f32)q) / 16384.0f;
-        if (p < 0x4000) {
-            ga = fx_fabs(fx->w_b * fn_800A99F4(c));
-            gb = fx_fabs(fx->w_a * fn_800A99F4(c));
-            r = fn_800A99F4(p) * (fx->r_a + (f32)gb) + fn_800A99F4(q) * (fx->r_b + (f32)ga);
-        } else {
-            ga = fx_fabs(fx->w_b * fn_800A99F4(c));
-            r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c)))) / 16384.0f
-                + ((f32)q * (fx->r_b + (f32)ga)) / 16384.0f;
-        }
-        y = r * fn_800A99F4(a + 0x4000);
-        x = r * fn_800A99F4(a);
-        o.x = x * fn_800A99F4(b);
-        o.y = y;
-        o.z = x * fn_800A99F4(b + 0x4000);
-        PSVECAdd(&l, &o, &s->pos[i]);
-        PSVECAdd(&fx->start[i], &s->pos[i], &s->pos[i]);
-        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * fn_800A99F4(c));
-        if (q < 0x2000) {
-            s->alpha[i] = fx->col[3];
-        } else {
-            s->alpha[i] = (fx->col[3] * (0x4000 - q)) / 8192;
-        }
-        s->alpha[i] = fx->col[3];
-        b += 0x5358;
-        c += 0x5853;
-        a += 0x2358;
-    }
-}
-
-/*
- * Draws the particles that are still on their way (flight started, second counter below 0x4000) as turned squares,
- * alternating tex[0] (odd) and tex[1] (even), sorted by depth.
- */
-static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    GfxOT* ot = fn_800A1998();
-    B085Quad q;
-    B085Point pt;
-    Vec view;
-    Vec v;
-    f32 depth;
-    int spin = fx->spin * fx->frame;
-    int i;
-
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
-    q.uv0.u = 0.0f;
-    q.uv0.v = 0.0f;
-    q.uv1.u = 1.0f;
-    q.uv1.v = 0.0f;
-    q.uv2.u = 1.0f;
-    q.uv2.v = 1.0f;
-    q.uv3.u = 0.0f;
-    q.uv3.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 0);
-    prim_set_flag_bits(&q.hdr, 0x40000);
-    pt.hdr.flags = 0;
-    pt.hdr.tag = 0x28;
-    pt.hdr.count_m1 = 0;
-    pt.hdr.tex_layers = 0;
-    pt.hdr.vtx_prog = 0x9B;
-    pt.hdr.next = NULL;
-    prim_set_mtx(&pt.hdr, 1);
-    for (i = 0; i < 64; i++) {
-        if (fx->prog_a[i] > 0 && fx->prog_b[i] < 0x4000) {
-            int ang;
-            f32 sc;
-            f32 c;
-            f32 d;
-
-            if (i % 2 != 0) {
-                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
-                q.uv0.u = 0.0f;
-                q.uv0.v = 0.0f;
-                q.uv1.u = 1.0f;
-                q.uv1.v = 0.0f;
-                q.uv2.u = 1.0f;
-                q.uv2.v = 1.0f;
-                q.uv3.u = 0.0f;
-                q.uv3.v = 1.0f;
-                prim_set_blend_mode(&q.hdr, 0);
-            } else {
-                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
-                q.uv0.u = 0.0f;
-                q.uv0.v = 0.0f;
-                q.uv1.u = 1.0f;
-                q.uv1.v = 0.0f;
-                q.uv2.u = 1.0f;
-                q.uv2.v = 1.0f;
-                q.uv3.u = 0.0f;
-                q.uv3.v = 1.0f;
-                prim_set_blend_mode(&q.hdr, 0);
-            }
-            q.color.r = fx->col[0];
-            q.color.g = fx->col[1];
-            q.color.b = fx->col[2];
-            q.color.a = s->alpha[i];
-            ang = (i % 3) * 0x850 + spin + i * 0x1850;
-            math_world_to_view(&s->pos[i], w->view, &view, &depth);
-            v = view;
-            sc = s->size[i];
-            c = sc * fn_800A99F4(ang - 0x2000);
-            d = sc * fn_800A99F4(ang + 0x2000);
-            q.p0 = v;
-            q.p1 = v;
-            q.p2 = v;
-            q.p3 = v;
-            q.p0.x += c;
-            q.p0.y += d;
-            q.p1.x -= d;
-            q.p1.y += c;
-            q.p2.x -= c;
-            q.p2.y -= d;
-            q.p3.x += d;
-            q.p3.y -= c;
-            gfx_submit(&q.hdr, ot, 4.0f * depth);
-        }
-    }
-}
-
-/* Places burst A: 10 rings per particle on spheres round the burst's origin (b084's fn_99_1080). */
-static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    int i;
-    int j;
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
-
-    for (i = 0; i < 64; i++) {
-        for (j = 0; j < 10; j++) {
-            int p = fx->aprog[i][j];
-            f32 r;
-            f32 y;
-            f32 x;
-
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
-            }
-            r = fx->ar0 * fn_800A99F4(p);
-            y = r * fn_800A99F4(a + 0x4000);
-            x = r * fn_800A99F4(a);
-            s->asize[i][j] = fn_800A99F4(p) * (fx->ar2 + (fx->ar1 + fx->ar3 * fn_800A99F4(c)));
-            s->apos[i][j].x = x * fn_800A99F4(b);
-            s->apos[i][j].y = y;
-            s->apos[i][j].z = x * fn_800A99F4(b + 0x4000);
-            PSVECAdd(&fx->aorg[i], &s->apos[i][j], &s->apos[i][j]);
-            if (p < 0x2000) {
-                s->aalpha[i][j] = fx->acol[3];
-            } else {
-                s->aalpha[i][j] = fx->acol[3] * (0x4000 - p) / 0x2000;
-            }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
-        }
-    }
-}
-
-/* Draws burst A as turned squares of tex[2] (b084's fn_99_1234). */
-static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    GfxOT* ot = fn_800A1998();
-    B085Quad q;
-    Vec view;
-    B085Point pt;
-    Vec v;
-    f32 depth;
-    int spin = fx->aspin * fx->frame;
-    int i;
-    int j;
-
-    pt.hdr.flags = 0;
-    pt.hdr.tag = 0x28;
-    pt.hdr.count_m1 = 0;
-    pt.hdr.tex_layers = 0;
-    pt.hdr.vtx_prog = 0x9B;
-    pt.hdr.next = NULL;
-    prim_set_mtx(&pt.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_tex_keep_mode(&q.hdr, fx->tex[2], 0);
-    q.uv0.u = 0.0f;
-    q.uv0.v = 0.0f;
-    q.uv1.u = 1.0f;
-    q.uv1.v = 0.0f;
-    q.uv2.u = 1.0f;
-    q.uv2.v = 1.0f;
-    q.uv3.u = 0.0f;
-    q.uv3.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
-    for (i = 0; i < 64; i++) {
-        for (j = 0; j < 10; j++) {
-            if (fx->aprog[i][j] > 0 && fx->aprog[i][j] < 0x4000) {
-                int ang;
-                f32 sc;
-                f32 c;
-                f32 d;
-
-                q.color.r = fx->acol[0];
-                q.color.g = fx->acol[1];
-                q.color.b = fx->acol[2];
-                q.color.a = s->aalpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->apos[i][j], w->view, &view, &depth);
-                v = view;
-                sc = s->asize[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
-                q.p0 = v;
-                q.p1 = v;
-                q.p2 = v;
-                q.p3 = v;
-                q.p0.x += c;
-                q.p0.y += d;
-                q.p1.x -= d;
-                q.p1.y += c;
-                q.p2.x -= c;
-                q.p2.y -= d;
-                q.p3.x += d;
-                q.p3.y -= c;
-                gfx_submit(&q.hdr, ot, 4.0f * depth);
-            }
-        }
-    }
-}
-
-/*
- * Places burst B: 10 two-point sparks per particle on spheres round the burst's origin, rising by br1 times the sine
- * of 1.5 times the progress; the second point bstep behind. The alpha is full up to 0x3000 and fades over the last
- * quarter (b084's fn_99_1568 with the rise).
- */
-static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
-    int i;
-    int j;
-
-    for (i = 0; i < 64; i++) {
-        for (j = 0; j < 10; j++) {
-            int p = fx->bprog[i][j];
-            int q;
-            int k;
-
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
-            }
-            q = p;
-            for (k = 0; k < 2; k++) {
-                f32 r;
-                f32 y;
-                f32 x;
-                f32 t;
-
-                r = fx->br0 * fn_800A99F4(q);
-                y = r * fn_800A99F4(a + 0x4000);
-                x = r * fn_800A99F4(a);
-                t = fx->br3 + (fx->br2 + fx->br4 * fn_800A99F4(c));
-                s->bsize[i][j] = fn_800A99F4(q) * t;
-                s->bpos[i][j][k].x = x * fn_800A99F4(b);
-                s->bpos[i][j][k].y = y + fx->br1 * fn_800A99F4((s32)(1.5f * (f32)q));
-                s->bpos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
-                PSVECAdd(&fx->borg[i], &s->bpos[i][j][k], &s->bpos[i][j][k]);
-                if (p < 0x3000) {
-                    s->balpha[i][j] = fx->bcol[3];
-                } else {
-                    s->balpha[i][j] = fx->bcol[3] * (0x4000 - p) / 0x1000;
-                }
-                q -= fx->bstep;
-            }
-            a += 0x2358;
-            b += 0x5358;
-            c += 0x5853;
-        }
-    }
-}
-
-/*
- * Draws burst B as turned squares at each spark's first point, alternating tex[0] (odd) and tex[1] (even) per spark;
- * a line prim is set up but never submitted (b084 draws the spark segments with it).
- */
-static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
-{
-    GfxOT* ot = fn_800A1998();
-    B085Point pt;
-    B085Quad q;
-    B085Line ln;
-    Vec v;
-    Vec view;
-    f32 depth;
-    int spin = fx->bspin * fx->frame;
-    int i;
-    int j;
-
-    pt.hdr.flags = 0;
-    pt.hdr.tag = 0x28;
-    pt.hdr.count_m1 = 0;
-    pt.hdr.tex_layers = 0;
-    pt.hdr.vtx_prog = 0x9B;
-    pt.hdr.next = NULL;
-    prim_set_mtx(&pt.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBULL;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    ln.hdr.flags = 0x82;
-    ln.hdr.tag = 0x38;
-    ln.hdr.count_m1 = 1;
-    ln.hdr.tex_layers = 0;
-    ln.hdr.vtx_prog = 0x9B9B;
-    ln.hdr.next = NULL;
-    prim_set_mtx(&ln.hdr, 1);
-    prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
-    q.uv0.u = 0.0f;
-    q.uv0.v = 0.0f;
-    q.uv1.u = 1.0f;
-    q.uv1.v = 0.0f;
-    q.uv2.u = 1.0f;
-    q.uv2.v = 1.0f;
-    q.uv3.u = 0.0f;
-    q.uv3.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 0);
-    prim_set_blend_mode(&ln.hdr, 0);
-    prim_set_flag_bits(&q.hdr, 0x40000);
-    prim_set_blend_mode(&ln.hdr, 0);
-    for (i = 0; i < 64; i++) {
-        for (j = 0; j < 10; j++) {
-            if (j % 2 != 0) {
-                prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
-                q.uv0.u = 0.0f;
-                q.uv0.v = 0.0f;
-                q.uv1.u = 1.0f;
-                q.uv1.v = 0.0f;
-                q.uv2.u = 1.0f;
-                q.uv2.v = 1.0f;
-                q.uv3.u = 0.0f;
-                q.uv3.v = 1.0f;
-                prim_set_blend_mode(&q.hdr, 0);
-            } else {
-                prim_set_tex_keep_mode(&q.hdr, fx->tex[1], 0);
-                q.uv0.u = 0.0f;
-                q.uv0.v = 0.0f;
-                q.uv1.u = 1.0f;
-                q.uv1.v = 0.0f;
-                q.uv2.u = 1.0f;
-                q.uv2.v = 1.0f;
-                q.uv3.u = 0.0f;
-                q.uv3.v = 1.0f;
-                prim_set_blend_mode(&q.hdr, 0);
-            }
-            if (fx->bprog[i][j] > 0 && fx->bprog[i][j] < 0x4000) {
-                int ang;
-                f32 sc;
-                f32 c;
-                f32 d;
-
-                q.color.r = fx->bcol[0];
-                q.color.g = fx->bcol[1];
-                q.color.b = fx->bcol[2];
-                q.color.a = s->balpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->bpos[i][j][0], w->view, &view, &depth);
-                v = view;
-                sc = s->bsize[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
-                q.p0 = v;
-                q.p1 = v;
-                q.p2 = v;
-                q.p3 = v;
-                q.p0.x += c;
-                q.p0.y += d;
-                q.p1.x -= d;
-                q.p1.y += c;
-                q.p2.x -= c;
-                q.p2.y -= d;
-                q.p3.x += d;
-                q.p3.y -= c;
-                gfx_submit(&q.hdr, ot, 4.0f * depth);
-            }
-        }
-    }
 }

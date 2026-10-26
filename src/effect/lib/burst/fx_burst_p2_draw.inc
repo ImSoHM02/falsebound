@@ -7,34 +7,34 @@
  */
 static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch* s)
 {
-    s16 cw;
-    s16 tw;
-    u8 cr;
-    f32 fu1;
-    FxProjSlot tmpx;
+    s16 cell;
     FxQuad1C q;
     FxQuad1C q2;
-    f32 fv0;
-    f32 fv1;
-    s32 i;
-    s32 t;
-    s16 ch;
-    GfxOT* ot;
-    f32 cs;
-    s16 th;
-    u8 cg;
-    u8 cb;
-    f32 sn;
     GfxPrim dead;
-    f32 fu0;
-    s16 cell;
-    s16 v0;
-    s32 l;
-    f32 sz;
-    s16 rem;
+    FxProjSlot tmpx;
     Vec c;
     f32 zr;
+    s32 l;
+    s32 i;
+    s32 t;
+    u8 cr;
+    u8 cg;
+    u8 cb;
     u8 ca;
+    s16 cw;
+    s16 tw;
+    s16 v0;
+    s16 ch;
+    s16 rem;
+    s16 th;
+    GfxOT* ot;
+    f32 sz;
+    f32 sn;
+    f32 cs;
+    f32 fu0;
+    f32 fu1;
+    f32 fv0;
+    f32 fv1;
 
     cw = w->atlas[4];
     tw = w->atlas[0];
@@ -95,9 +95,9 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
         for (i = 0; i < 128; i++) {
             if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
                 cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
+                t = i * 0x6580 + (i % 5) * 0x6983;
                 fu0 = (f32)cell / (f32)tw;
                 fu1 = (f32)(cell + cw) / (f32)tw;
-                fv0 = (f32)v0 / (f32)th;
                 fv1 = (f32)(v0 + ch) / (f32)th;
                 q.v[0].uv.u = fu0;
                 q.v[0].uv.v = fv0;
@@ -115,7 +115,6 @@ static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                t = i * 0x6580 + (i % 5) * 0x6983;
                 math_world_to_view(&s->pts[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size[i];
