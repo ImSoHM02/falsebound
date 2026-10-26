@@ -89,8 +89,8 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fx_wave_init_b137((FxWaveCtl*)ctl, cmd, wv);
-        fx_arc_init_b137((FxWaveCtl*)ctl, cmd, ar);
+        fx_wave_init_b137(arg, cmd, wv);
+        fx_arc_init_b137(arg, cmd, ar);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;
@@ -121,10 +121,10 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && ar->stage < 0x10000) {
-        fx_arc_step((FxWaveCtl*)ctl, cmd, ar);
+        fx_arc_step(arg, cmd, ar);
     }
     if (ctl->frame >= 0x19 && wv->stage < 0x10000) {
-        fx_wave_update_b137((FxWaveCtl*)ctl, cmd, wv);
+        fx_wave_update_b137(arg, cmd, wv);
     }
     if (ctl->frame >= 0x78 && ar->stage < 0xFFFF) {
         ar->stage = 0xFFFF;

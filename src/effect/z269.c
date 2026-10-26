@@ -41,6 +41,8 @@ static s32 fx_ten_init(void* unused0, s32 unused1, FxTenWork* w);
  * flares behind it at +0x614 started by fx_ten_init, and later stage frames for the burst: stage 1 at frame 0x46,
  * 0xFFFE at 0x8C, 0xFFFF at 0x96 (the flares keep z257's frames 0x19 and 0x64).
  */
+#include "effect/lib/flare/fx_flare_step_n1.inc"
+
 s32 _unresolved(void* arg, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
@@ -55,7 +57,6 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec dir;
     s32 a;
     s32 i;
-    s32 p;
     s32 ret;
 
     ow = (FxOsb17Work*)(ctl + 1);
@@ -93,55 +94,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_osb17_update(arg, cmd, ow);
     }
     if (ctl->frame >= 0x19 && fl->stage < 0x10000) {
-        fl->mask = a;
-        gfx_get_ot();
-        sc.pos = ctl->src;
-        p = fl->fade;
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
-        }
-        fl->alpha = (fl->alpha_max * p) / 16384;
-        for (i = 0; i < 5; i++) {
-            p = fl->prog[i * 2];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[i * 2] = fl->alpha;
-            } else {
-                sc.alpha[i * 2] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-            p = fl->prog[i * 2 + 1];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[i * 2 + 1] = fl->alpha;
-            } else {
-                sc.alpha[i * 2 + 1] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-        }
-        fx_flare_draw_n1(arg, fl, &sc);
-        fl->phase = fl->phase + fl->phase_rate;
-        if (fl->stage < 0xFFFF) {
-            fl->fade = fl->fade + fl->fade_rate;
-            if (fl->fade >= 0x4000) {
-                fl->fade = 0x4000;
-            }
-        } else {
-            fl->fade = fl->fade - fl->fade_rate;
-            if (fl->fade <= 0) {
-                fl->fade = 0;
-                fl->stage = 0x10000;
-            }
-        }
-        fl->frame = fl->frame + 1;
+        fx_flare_step_n1(arg, fl, &sc, a);
     }
     if (ctl->frame >= 0x64 && fl->stage < 0xFFFF) {
         fl->stage = 0xFFFF;
