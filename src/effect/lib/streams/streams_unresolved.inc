@@ -36,7 +36,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        if (STR_INIT(ctl, cmd, w) == 0) {
+        ret = STR_INIT(ctl, cmd, w);
+        if (ret == 0) {
             ctl->done = 0;
             ctl->running = 0;
             ctl->frame = 0;
@@ -48,8 +49,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->ry = 0;
             ctl->rz = 0;
             fx_set_target_joints3(STR_TEX, STR_TEX, 1, 1);
+            /* a literal 0 on this path (the target loads 0, not the saved result), while a failed init returns
+               its own value through the shared epilogue */
+            ret = 0;
         }
-        return 0;
+        return ret;
     }
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
