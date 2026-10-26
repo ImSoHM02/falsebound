@@ -160,3 +160,26 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     w->lcol[2] = 0x80;
     return ret;
 }
+#undef DUET_INIT
+#undef DUET_I_ARC_H
+#undef DUET_I_COL_MID0
+#undef DUET_I_COL_MID1
+#undef DUET_I_COL_O10
+#undef DUET_I_COL_O11
+#undef DUET_I_COL_O20
+#undef DUET_I_COL_O21
+#undef DUET_I_COL_OUT0
+#undef DUET_I_COL_P0
+#undef DUET_I_COL_P1
+#undef DUET_I_COL_S0
+#undef DUET_I_COL_S1
+#undef DUET_I_COUNT
+#undef DUET_I_GLOW_W
+#undef DUET_I_GROW
+#undef DUET_I_LCOL0
+#undef DUET_I_LCOL1
+#undef DUET_I_LEN_K
+#undef DUET_I_RATE_FLY
+#undef DUET_I_SIZE0
+#undef DUET_I_SIZE1
+#undef DUET_I_STRIP_W

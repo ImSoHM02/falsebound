@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/duet/fx_duet_init.inc" /* @text 0x574 */
+#include "effect/lib/duet/fx_duet_init_lib.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD38 */
 #include "effect/lib/duet/fx_duet_step.inc" /* @text 0xF98 */
 #include "effect/lib/duet/fx_duet_place.inc" /* @text 0x1ABC */
@@ -26,6 +26,7 @@
 #include "effect/lib/duet/fx_duet_streaks_draw.inc" /* @text 0x3BB0 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+static s32 fx_duet_init(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w);
 /*
  * The effect function of b124: two shots from attachment points 0x1B and 0x16 of the first target (the streaks
  * follow the lines 0x1A-0x1B and 0x15-0x16) at attachment point 1 of the second. The start saves the camera's eye and
@@ -153,3 +154,4 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/duet/fx_duet_init.inc" /* @text 0x574 */
