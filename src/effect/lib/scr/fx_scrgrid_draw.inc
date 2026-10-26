@@ -69,21 +69,21 @@ static void fx_scrgrid_draw(void* unused, FxScrGridWork* w, FxScrGridScratch* s)
         cg = w->rgb[1];
         cb = w->rgb[2];
         if (i == 0) {
-            q.q.v[0].color.r = cr;
-            q.q.v[0].color.g = cg;
-            q.q.v[0].color.b = cb;
+            q.q.v[0].color.r = w->rgb[0];
+            q.q.v[0].color.g = w->rgb[1];
+            q.q.v[0].color.b = w->rgb[2];
             q.q.v[0].color.a = w->alpha[i];
-            q.q.v[1].color.r = cr;
-            q.q.v[1].color.g = cg;
-            q.q.v[1].color.b = cb;
+            q.q.v[1].color.r = w->rgb[0];
+            q.q.v[1].color.g = w->rgb[1];
+            q.q.v[1].color.b = w->rgb[2];
             q.q.v[1].color.a = w->alpha[i + 1];
-            q.q.v[2].color.r = cr;
-            q.q.v[2].color.g = cg;
-            q.q.v[2].color.b = cb;
+            q.q.v[2].color.r = w->rgb[0];
+            q.q.v[2].color.g = w->rgb[1];
+            q.q.v[2].color.b = w->rgb[2];
             q.q.v[2].color.a = w->alpha[i + 1];
-            q.q.v[3].color.r = cr;
-            q.q.v[3].color.g = cg;
-            q.q.v[3].color.b = cb;
+            q.q.v[3].color.r = w->rgb[0];
+            q.q.v[3].color.g = w->rgb[1];
+            q.q.v[3].color.b = w->rgb[2];
             q.q.v[3].color.a = w->alpha[i + 1];
             for (j = 0; j < 32; j += 2) {
                 p[0] = vpx.pos;
