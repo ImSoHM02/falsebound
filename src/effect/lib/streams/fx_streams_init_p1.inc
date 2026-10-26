@@ -27,8 +27,8 @@ static inline void fx_streams_burst_reset_p1(FxStreamsWork* w)
 static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
 {
     s32 ret;
-    u32 i;
-    u32 j;
+    int i;
+    int j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -51,7 +51,7 @@ static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->rate_end = 0x400;
     w->lag_g = 0x300;
     for (i = 0; i < 100; i++) {
-        w->prog_g[i] = ((s32)(i * -16384)) / 100;
+        w->prog_g[i] = (i * -16384) / 100;
         w->laps_g[i] = 0;
     }
     w->rate_g = 0x480;
@@ -63,7 +63,7 @@ static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->col_g[3] = 0x60;
     w->lag_s = 0x350;
     for (i = 0; i < 80; i++) {
-        w->prog_s[i] = ((s32)(i * -16384)) / 80;
+        w->prog_s[i] = (i * -16384) / 80;
         w->laps_s[i] = 0;
     }
     w->rate_s = 0x480;
@@ -90,7 +90,7 @@ static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w634 = 0x800;
     w->w638 = 1.05f;
     for (j = 0; j < 16; j++) {
-        w->prog_h[j] = ((s32)(j * -16384)) / 16;
+        w->prog_h[j] = (j * -16384) / 16;
         w->w710[j] = 10.0f;
         w->laps_h[j] = 0;
     }
@@ -108,7 +108,7 @@ static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w758 = 1.05f;
     w->lag_i = 0x380;
     for (i = 0; i < 32; i++) {
-        w->prog_i[i] = ((s32)(i * -32768)) / 32;
+        w->prog_i[i] = (i * -32768) / 32;
         w->laps_i[i] = 0;
     }
     w->rate_i = 0x450;

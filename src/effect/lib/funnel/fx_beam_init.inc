@@ -1,3 +1,5 @@
+#include "effect/lib/funnel/fx_beam_burst_reset.inc"
+
 /*
  * Start state of the b008 family's beam effect: loads four textures (the result is 5 when one is missing, else 0),
  * resets the controller's scale and fills the work area: every part's progress follows the part before it (part
@@ -100,16 +102,7 @@ static s32 fx_beam_init(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->f7b8 = 30.0f;
     w->f7bc = 0.5f;
     w->f7c0 = 1.0f;
-    w->k7a4 = 0;
-    w->k7ac = 0;
-    w->k7b0 = 0;
-    for (u = 0; u < 1; u++) {
-        if (u == 0) {
-            w->f7c4 = w->f7b8;
-        } else {
-            w->f7c4 = w->f7b8 * w->size;
-        }
-    }
+    fx_beam_burst_reset(w);
     w->c7d4[0] = 0x70;
     w->c7d4[1] = 0x78;
     w->c7d4[2] = 0x80;
