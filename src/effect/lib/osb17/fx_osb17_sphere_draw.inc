@@ -9,6 +9,9 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     Vec pts[4];
     f32 depth;
     GfxOT* ot = gfx_get_ot();
+    s32 j;
+    s32 i;
+    s32 c;
     s32 frame = w->frame;
     s32 tw = w->sph_tw;
     s32 th = w->sph_th;
@@ -19,9 +22,6 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     const s16 u0 = w->sph_u0;
     const s16 v0 = w->sph_v0;
     s32 blend;
-    s32 i;
-    s32 c;
-    s32 j;
     s16 vr;
     s16 ur;
     s16 a;
