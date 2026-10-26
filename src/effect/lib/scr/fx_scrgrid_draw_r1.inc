@@ -70,6 +70,10 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
         cg = w->rgb[1];
         cb = w->rgb[2];
         if (i == 0) {
+            /* The fan row reloads the colour (the frontend then shares all three loads with the loop top). */
+            cr = w->rgb[0];
+            cg = w->rgb[1];
+            cb = w->rgb[2];
             q.q.v[0].color.r = cr;
             q.q.v[0].color.g = cg;
             q.q.v[0].color.b = cb;
