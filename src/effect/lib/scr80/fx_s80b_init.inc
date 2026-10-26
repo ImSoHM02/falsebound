@@ -31,7 +31,7 @@ static s32 fx_s80b_init(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     for (i = 0; i < 12; i++) {
         ph = ((w->span_b / 20) * i) / 12;
         for (j = 0; j < 20; j++) {
-            w->ang_b[i][j] = w->base_b + (ph + (w->span_b * j) / 20);
+            w->ang_b[i][j] = w->base_b + ph + (w->span_b * j) / 20;
             w->prog_b[i][j] = (i * -0x1800) / 12 - (j * (w->rate_b * w->n_b)) / 20;
             w->live_b[i][j] = 0;
             w->b1c7c[i][j] = 0;
