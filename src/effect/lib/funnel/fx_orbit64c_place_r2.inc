@@ -28,14 +28,13 @@ typedef struct FxOrbit64cScratch_fxorbit64cplacer2 {
 static void fx_orbit64c_place_r2(void* unused, FxOrbit64cWork_fxorbit64cplacer2* w, FxOrbit64cScratch_fxorbit64cplacer2* s)
 {
     s32 i;
-    s32 k;
     s32 n;
-    s32 q;
-    s32 t22;
-    s32 t23;
-    s32 t24;
-    s32 t27;
     s32 t28;
+    s32 t27;
+    s32 k;
+    s32 t24;
+    s32 t23;
+    s32 t22;
     s32 b1;
     s32 b2;
     s32 v1;
@@ -44,6 +43,7 @@ static void fx_orbit64c_place_r2(void* unused, FxOrbit64cWork_fxorbit64cplacer2*
     s32 v4;
     s32 ang;
     s32 a;
+    s32 q;
     f32 f;
     f32 g;
     Vec pt;
@@ -64,8 +64,8 @@ static void fx_orbit64c_place_r2(void* unused, FxOrbit64cWork_fxorbit64cplacer2*
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            b1 = t22 + q * 6;
             f = (w->k240 * (f32)q) / 16384.0f;
+            b1 = t22 + q * 6;
             v1 = (s32)(1792.0f * math_sin(b1));
             b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * math_sin(b2));
