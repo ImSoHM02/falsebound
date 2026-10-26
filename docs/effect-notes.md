@@ -272,6 +272,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - Literals are pooled when a function is compiled; local aggregate templates when the declaration is parsed (even unused).
 - The pool-prefix family's 0x1C block `00FF00FF 0 0 0 0 0.1 0` = three unused initialised locals at the top of `_unresolved`
   (`GXColor col`, `Vec pos`, `Vec up`); in all 157 pool-prefix modules, in none of the `pool_head_a` ones. The templates carry them.
+  A family `_unresolved` include that lacks them leaves the whole family's pool 0x1C short (`spire_unresolved.inc`, lane SL37).
 - An unowned run of literals right after the pool prefix is a stripped library start state: a `*_dead.inc` stand-in, or the
   real library init included uncalled (section 5). A slot whose only users are inits, between two library bodies, is one.
 - A literal block shared word for word by sibling modules whose starts use other values is an uncalled library start: include it at the block's place and move each module's own start after `_unresolved` (duet trio; lane D1).
