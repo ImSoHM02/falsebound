@@ -14,7 +14,6 @@ static void fx_burst_p_update(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
     FxBurstPScratch sc;
     s32 i;
     s32 k;
-    s32 ang;
     s32 q;
     s32 fin;
     s32 done;
@@ -55,13 +54,12 @@ static void fx_burst_p_update(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
         }
         col.r = (w->lcol[0] * w->light_lv) / 16384;
         col.g = (w->lcol[1] * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
+        col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage >= 2) {
-        ang = 0;
         for (i = 0; i < 192; i++) {
             q = w->prog[i];
             if (q >= 0x3000 && q < 0x4000) {
@@ -73,7 +71,7 @@ static void fx_burst_p_update(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
             if (w->stage >= 5 && w->prog[i] < 0) {
                 w->prog[i] = 0x4000;
             } else {
-                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * fn_800A99F4(ang));
+                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * fn_800A99F4(i * 0x3565));
             }
             if (w->prog[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -86,7 +84,6 @@ static void fx_burst_p_update(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
                     w->prog[i] = 0x4000;
                 }
             }
-            ang += 0x3565;
         }
     }
     if (fin == 0xC0) {

@@ -12,7 +12,6 @@ static void fx_burst_p_place(FxWaveCtl* ctl, FxBurstP* w, FxBurstPScratch* s)
     s32 q;
     s32 a1;
     s32 a2;
-    s32 a3;
     s32 n;
     f32 k1E7C;
     f32 k1E78;
@@ -39,7 +38,6 @@ static void fx_burst_p_place(FxWaveCtl* ctl, FxBurstP* w, FxBurstPScratch* s)
     c0 = 0.0f;
     c12288 = 12288.0f;
     for (l = 0; l < n; l++) {
-        a3 = 0;
         for (i = 0; i < 192; i++) {
             q = w->prog[i];
             if (q <= 0) {
@@ -57,7 +55,7 @@ static void fx_burst_p_place(FxWaveCtl* ctl, FxBurstP* w, FxBurstPScratch* s)
             s->pts[l][i].x = (d.x * (f32)q) / c12288;
             s->pts[l][i].y = (d.y * (f32)q) / c12288 - h;
             s->pts[l][i].z = (d.z * (f32)q) / c12288;
-            s->size[i] = k1E7C + ((f32)q * (k1E78 + (f32)__fabs(k1E80 * fn_800A99F4(a3)))) / c16384;
+            s->size[i] = k1E7C + ((f32)q * (k1E78 + (f32)fx_fabs(k1E80 * fn_800A99F4(i * 0x3268)))) / c16384;
             PSVECAdd(&w->start[l][i], &s->pts[l][i], &s->pts[l][i]);
             PSVECAdd(&off, &s->pts[l][i], &s->pts[l][i]);
             if (q < 0x3000) {
@@ -72,9 +70,8 @@ static void fx_burst_p_place(FxWaveCtl* ctl, FxBurstP* w, FxBurstPScratch* s)
             } else {
                 s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
             }
-            a2 += 0x5358;
-            a3 += 0x3268;
             a1 += 0x2358;
+            a2 += 0x5358;
         }
     }
 }
