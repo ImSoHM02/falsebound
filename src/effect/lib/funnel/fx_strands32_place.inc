@@ -67,8 +67,8 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             v1 = (s32)(2816.0f * math_sin(t22 + b1));
             b2 = q * 0x17;
             v2 = (s32)(768.0f * math_sin(t22 + b2));
-            math_sin(t23 + (b1 + 0x4000));
-            v3 = (s32)(768.0f * math_sin(t23 + (b2 + 0x4000)));
+            math_sin(t23 + b1 + 0x4000);
+            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -86,7 +86,7 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             g = f * math_sin(a);
             a = t23 + v1;
             x = g * math_sin(v2 + a);
-            z = g * math_sin(v3 + (a + 0x4000));
+            z = g * math_sin(v3 + a + 0x4000);
             s->pts[i][k].x = x;
             s->pts[i][k].y = (1.2f * w->k68C * (f32)q) / 16384.0f;
             s->pts[i][k].z = z;
