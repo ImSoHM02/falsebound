@@ -131,7 +131,7 @@ static s32 fx_chain8_init(void* unused0, s32 unused1, FxChain8Top* w)
         }
     }
     for (u = 0; u < 8; u++) {
-        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u * 0.125f;
+        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u / 8.0f;
     }
     for (ch = 0; ch <= 2; ch++) {
         switch (ch) {
