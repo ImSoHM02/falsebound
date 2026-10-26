@@ -8,6 +8,7 @@ static s32 fx_beam_init(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
 {
     u32 u;
     s32 ret;
+    u32 v;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -67,10 +68,10 @@ static s32 fx_beam_init(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->c4a4[7] = 0x80;
     w->w490 = 0x800;
     w->f494 = 1.05f;
-    for (u = 0; u < 16; u++) {
-        w->prog4[u] = ((s32)(u * -0x4000)) / 16;
-        w->f56c[u] = 10.0f;
-        w->lap4[u] = 0;
+    for (v = 0; v < 16; v++) {
+        w->prog4[v] = ((s32)(v * -0x4000)) / 16;
+        w->f56c[v] = 10.0f;
+        w->lap4[v] = 0;
     }
     w->rate4 = 0x500;
     w->f5ac = 2.0f;
@@ -102,7 +103,13 @@ static s32 fx_beam_init(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->k7a4 = 0;
     w->k7ac = 0;
     w->k7b0 = 0;
-    w->f7c4 = w->f7b8;
+    for (u = 0; u < 1; u++) {
+        if (u == 0) {
+            w->f7c4 = w->f7b8;
+        } else {
+            w->f7c4 = w->f7b8 * w->size;
+        }
+    }
     w->c7d4[0] = 0x70;
     w->c7d4[1] = 0x78;
     w->c7d4[2] = 0x80;
