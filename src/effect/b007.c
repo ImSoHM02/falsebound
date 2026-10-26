@@ -10,9 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/b7/fx_b7_part_init.inc" /* @text 0x450 */
-#include "effect/lib/b7/fx_b7_b_init.inc" /* @text 0x670 */
-#include "effect/lib/b7/fx_b7_a_init.inc" /* @text 0x998 */
+#include "effect/lib/b7/fx_b7_a_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE98 */
 #include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x10F8 */
 #include "effect/lib/b7/fx_b7_disc_place.inc" /* @text 0x1638 */
@@ -21,6 +19,10 @@
 #include "effect/lib/b7/fx_b7_rings_draw.inc" /* @text 0x2170 */
 #include "effect/lib/b7/fx_b7_band_place.inc" /* @text 0x28E4 */
 #include "effect/lib/b7/fx_b7_band_draw.inc" /* @text 0x2B38 */
+/* Uncalled library copy of the part B start (its literals 20, 0.8, 80, 2560 sit here in b007, b010 and b011). */
+#define fx_b7_b_init fx_b7_b_init_lib
+#include "effect/lib/b7/fx_b7_b_init.inc"
+#undef fx_b7_b_init
 #include "effect/lib/b7/fx_b7_b_step.inc" /* @text 0x2F68 */
 #include "effect/lib/b7/fx_b7_sprites_place.inc" /* @text 0x3350 */
 #include "effect/lib/b7/fx_b7_sprites_draw.inc" /* @text 0x37B4 */
@@ -34,6 +36,10 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/b7/epilog_light34_dbg.inc" /* @text 0x4 */
 /* @text 0x48 _unresolved (size 0x408) */
+/* The module's starts are compiled after _unresolved (their literals end the pool). */
+static s32 fx_b7_part_init(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w);
+static s32 fx_b7_b_init(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w);
+static s32 fx_b7_a_init(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w);
 #define B7U_AINIT fx_b7_a_init
 #define B7U_BINIT fx_b7_b_init
 #define B7U_CINIT fx_b7_part_init
@@ -49,3 +55,6 @@
     if (ctl->frame == 0x43 && a->state[2] == 0) { a->state[2] = 1; } \
     if (ctl->frame == 0x4D && a->state[3] == 0) { a->state[3] = 1; }
 #include "effect/lib/b7/b7_unresolved.inc"
+#include "effect/lib/b7/fx_b7_part_init.inc" /* @text 0x450 */
+#include "effect/lib/b7/fx_b7_b_init.inc" /* @text 0x670 */
+#include "effect/lib/b7/fx_b7_a_init.inc" /* @text 0x998 */

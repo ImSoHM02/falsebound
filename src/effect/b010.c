@@ -10,9 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/b7/fx_b7_part_init_p1.inc" /* @text 0x3E8 */
-#include "effect/lib/b7/fx_b7_b_init_p1.inc" /* @text 0x604 */
-#include "effect/lib/b7/fx_b7_a_init_p1.inc" /* @text 0x918 */
+#include "effect/lib/b7/fx_b7_a_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xE18 */
 #include "effect/lib/b7/fx_b7_a_update.inc" /* @text 0x1078 */
 #include "effect/lib/b7/fx_b7_disc_place.inc" /* @text 0x15B8 */
@@ -21,6 +19,10 @@
 #include "effect/lib/b7/fx_b7_rings_draw.inc" /* @text 0x20F0 */
 #include "effect/lib/b7/fx_b7_band_place.inc" /* @text 0x2864 */
 #include "effect/lib/b7/fx_b7_band_draw.inc" /* @text 0x2AB8 */
+/* Uncalled library copy of the part B start (b007's values: its literals 20, 0.8, 80, 2560 sit here). */
+#define fx_b7_b_init fx_b7_b_init_lib
+#include "effect/lib/b7/fx_b7_b_init.inc"
+#undef fx_b7_b_init
 #include "effect/lib/b7/fx_b7_b_step.inc" /* @text 0x2EE8 */
 #include "effect/lib/b7/fx_b7_sprites_place.inc" /* @text 0x32D0 */
 #include "effect/lib/b7/fx_b7_sprites_draw.inc" /* @text 0x3734 */
@@ -34,6 +36,10 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x3A8) */
+/* The module's starts are compiled after _unresolved (their literals end the pool). */
+static s32 fx_b7_part_init_p1(FxWaveCtl* ctl, s32 unused, FxB7PartInitWork* w);
+static s32 fx_b7_b_init_p1(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w);
+static s32 fx_b7_a_init_p1(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w);
 #define B7U_AINIT fx_b7_a_init_p1
 #define B7U_BINIT fx_b7_b_init_p1
 #define B7U_CINIT fx_b7_part_init_p1
@@ -46,3 +52,6 @@
 #define B7U_BEAMS \
     if (ctl->frame == 0x32 && a->state[0] == 0) { a->state[0] = 1; }
 #include "effect/lib/b7/b7_unresolved.inc"
+#include "effect/lib/b7/fx_b7_part_init_p1.inc" /* @text 0x3E8 */
+#include "effect/lib/b7/fx_b7_b_init_p1.inc" /* @text 0x604 */
+#include "effect/lib/b7/fx_b7_a_init_p1.inc" /* @text 0x918 */
