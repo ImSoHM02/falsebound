@@ -34,8 +34,8 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     u8 ca;
 
     ot = gfx_get_ot();
-    tc = w->frame * w->spin_b;
     seed[0] = 0x2DA5A;
+    tc = w->frame * w->spin_b;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
