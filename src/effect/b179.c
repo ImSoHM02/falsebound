@@ -1156,27 +1156,28 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     Vec c;
     Vec e;
     f32 depth;
-    f32 ex;
+    f32 zz;
+    f32 t;
     Vec pts[4];
     f32 hx;
-    f32 wy;
+    f32 ex;
     s32 i;
     FxQuadT q;
     s32 a;
-    f32 su;
+    f32 ey;
     f32 hy;
     FxQuadCP p3;
     s32 p;
-    f32 wx;
+    f32 gx2;
     FxProjSlot24 vp;
     Vec cv[4];
     Vec off;
-    f32 ey;
+    f32 gy2;
     GfxOT* ot;
     Vec wob;
-    f32 gx2;
-    f32 gy2;
-    f32 zz;
+    f32 su;
+    f32 wx;
+    f32 wy;
 
     gx2 = 2.0f * w->gw;
     i = w->phase;
@@ -1299,8 +1300,10 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         } else if (p > 0x4000) {
             p = 0x4000;
         }
-        off.x = (-(w->ggx * (f32)p / 16384.0f) * ex) / 320.0f;
-        off.y = (-(w->ggy * (f32)p / 16384.0f) * ey) / 240.0f;
+        t = -(w->ggx * (f32)p / 16384.0f);
+        off.x = (t * ex) / 320.0f;
+        t = -(w->ggy * (f32)p / 16384.0f);
+        off.y = (t * ey) / 240.0f;
         off.z = 0.0f;
         PSVECAdd(&off, &cv[0], &cv[0]);
         PSVECAdd(&off, &cv[1], &cv[1]);
