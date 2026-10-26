@@ -334,9 +334,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->gz[i][0] = ln[0].z;
             w->gx[i][7] = ln[1].x;
             w->gz[i][7] = ln[1].z;
+            dx = (ln[1].x - ln[0].x) / 7.0f;
+            dz = (ln[1].z - ln[0].z) / 7.0f;
             for (k = 1; k < 7; k++) {
-                w->gx[i][k] = ln[0].x + (ln[1].x - ln[0].x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                w->gz[i][k] = ln[0].z + (ln[1].z - ln[0].z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -362,9 +364,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->gz[i][0] = ln[0].z;
             w->gx[i][7] = ln[1].x;
             w->gz[i][7] = ln[1].z;
+            dx = (ln[1].x - ln[0].x) / 7.0f;
+            dz = (ln[1].z - ln[0].z) / 7.0f;
             for (k = 1; k < 7; k++) {
-                w->gx[i][k] = ln[0].x + (ln[1].x - ln[0].x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-                w->gz[i][k] = ln[0].z + (ln[1].z - ln[0].z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
