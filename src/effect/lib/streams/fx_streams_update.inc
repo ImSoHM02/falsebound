@@ -30,7 +30,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->src = ctl->src;
     sc.src = ctl->src;
     sc.dst = ctl->dst;
-    ctl->pos = ctl->src;
+    ctl->pos = sc.src;
     PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
     sc.len = PSVECMag(&sc.dir);
     a = sc.src;
@@ -130,22 +130,24 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFE) {
-            w->w63c += w->rate_w;
-            if (0x4000 <= w->w63c) {
-                w->w63c = 0x4000;
-            }
-        } else {
-            w->w63c -= w->rate_end;
-            if (w->w63c < 0) {
-                w->w63c = 0;
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFE) {
+                w->w63c += w->rate_w;
+                if (0x4000 <= w->w63c) {
+                    w->w63c = 0x4000;
+                }
+            } else {
+                w->w63c -= w->rate_end;
+                if (w->w63c < 0) {
+                    w->w63c = 0;
+                }
             }
         }
     }
     if (w->stage >= 4) {
         for (i = 0; i < 32; i++) {
             w->prog_i[i] += w->rate_i;
-            if (w->prog_i[i] >= 0x8000) {
+            if (0x8000 <= w->prog_i[i]) {
                 if (w->stage < 0xFFFE) {
                     w->prog_i[i] -= 0x8000;
                     w->laps_i[i] += 1;

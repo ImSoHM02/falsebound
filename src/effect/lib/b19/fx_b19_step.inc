@@ -51,6 +51,7 @@ static void fx_swarm128_draw_r1(FxWaveHost230* host, struct FxSwarm128DrawWork_f
 static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
 {
     FxB19Scratch sc;
+    FxB19Scratch* sp = &sc;
     Vec b;
     Vec a;
     Vec b2;
@@ -62,15 +63,15 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     sc.src = ctl->src;
     sc.dst = ctl->dst;
     ctl->pos = sc.src;
-    PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
-    sc.len = PSVECMag(&sc.dir);
+    PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
+    sc.len = PSVECMag(&sp->dir);
     a = sc.src;
     b = sc.dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    w->org.x = sc.dst.x;
-    w->org.y = sc.dst.y;
-    w->org.z = sc.dst.z;
+    w->org.x = sp->dst.x;
+    w->org.y = sp->dst.y;
+    w->org.z = sp->dst.z;
     w->p.x = sc.src.x;
     w->p.y = sc.src.y;
     w->p.z = sc.src.z;
