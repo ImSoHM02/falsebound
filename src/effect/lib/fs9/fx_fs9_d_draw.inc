@@ -10,13 +10,16 @@ static void fx_fs9_d_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     Vec vp;
     f32 depth;
     GfxOT* ot;
-    s32 base;
-    s32 i;
     s32 j;
+    s32 base;
     s32 a;
+    s32 i;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     f32 sz;
-    f32 su;
     f32 sv;
+    f32 su;
 
     ot = gfx_get_ot();
     base = w->d_spin * w->frame;
@@ -48,11 +51,14 @@ static void fx_fs9_d_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     for (i = 0; i < ctl->nb; i++) {
         for (j = 0; j < 80; j++) {
             if (w->d_prog[i][j] > 0 && w->d_prog[i][j] < 0x4000) {
+                a = j * 0x1850 + (j % 3) * 0x850 + base;
+                cg = w->d_col[1];
+                cb = w->d_col[2];
+                ca = s->d_alpha[i][j];
                 q.color.r = w->d_col[0];
-                q.color.g = w->d_col[1];
-                q.color.b = w->d_col[2];
-                q.color.a = s->d_alpha[i][j];
-                a = j * 0x1850 + ((j % 3) * 0x850 + base);
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&s->d_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->d_size[i][j];
