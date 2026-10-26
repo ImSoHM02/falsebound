@@ -1108,6 +1108,7 @@ modules:
   hash: 51093e39fffbdbc3eab60fd0db3d7c761e4ac38e
   symbols: config/GYFEA4/z271/symbols.txt
   splits: config/GYFEA4/z271/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/z273.rel
   hash: 9d1744dd983d5f0709dd35f94358b12d11395009
   symbols: config/GYFEA4/z273/symbols.txt
