@@ -65,8 +65,8 @@ typedef struct MonsterStats {
     /* 0x01 */ u8 energy_max : 4; /* 1..12; BattleMonster energy starts here */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MapUnit.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* speed class 0..4 (MapUnit.speed_class) */
-    /* 0x03 */ u8 unk3;           /* 0..99 */
-    /* 0x04 */ u8 unk4;           /* 1..255, lowered by matching terrain traits */
+    /* 0x03 */ u8 luck;           /* 0..99 */
+    /* 0x04 */ u8 initiative;           /* 1..255, lowered by matching terrain traits */
     /* 0x05 */ u8 aff[3];         /* from MonsterRoster.aff */
     /* 0x08 */ u16 hp_max;
     /* 0x0A */ u16 atk;           /* raised/lowered by buff/debuff skills in battle */
@@ -141,9 +141,9 @@ GAME_STATIC_ASSERT(assert_sizeof_UnitSetup, sizeof(UnitSetup) == 0x11);
  */
 typedef struct MissionDef {
     /* 0x00 */ u8 stage;         /* map stage number: map%03d_map_%03d.dat, y/s/j%02d.lsc */
-    /* 0x01 */ u8 unk1;          /* mission_get_deploy_max */
-    /* 0x02 */ u16 unk2;         /* mission_get_allowed_mask, 0xFFFF when out of range */
-    /* 0x04 */ u16 unk4;         /* mission_get_required_mask */
+    /* 0x01 */ u8 deploy_max;          /* mission_get_deploy_max */
+    /* 0x02 */ u16 allowed;         /* mission_get_allowed_mask, 0xFFFF when out of range */
+    /* 0x04 */ u16 required;         /* mission_get_required_mask */
     /* 0x06 */ UnitSetup enemy[ARMY_SLOTS];
 } MissionDef;                    /* size 0x8E */
 GAME_STATIC_ASSERT(assert_sizeof_MissionDef, sizeof(MissionDef) == 0x8E);

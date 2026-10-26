@@ -97,10 +97,10 @@ s32 battle_draw_image(u8 kind, u8 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, 
 s32 battle_mask_pop(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */
 s32 battle_mon_model_slot(s32 side, s32 mon);              /* ModelSlot of the monster (BattleSide.model_slot), -1 when out of range */
 void battle_assign_model_slots(s32 flags);                     /* assign the model slots of the six monsters (flags & 0x10: slots 0..5, else the arena layout) */
-s32 battle_side_is_cpu(s32 side);                       /* BattleSide.flag_b0, -1 for a bad side */
+s32 battle_side_is_cpu(s32 side);                       /* BattleSide.cpu, -1 for a bad side */
 s32 battle_side_set_cpu(s32 side, s32 value);            /* flag_b0 = (value == 1) */
-s32 battle_get_winner(void);                          /* BattleState.unk415 */
-s32 battle_side_score(s32 side);                       /* BattleSide.unk104 */
+s32 battle_get_winner(void);                          /* BattleState.winner */
+s32 battle_side_score(s32 side);                       /* BattleSide.score */
 s32 battle_side_army_slot(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */
 s32 battle_side_set_army_slot(s32 side, s32 slot);             /* BattleSide.army_slot = slot (0..7) */
 
@@ -170,7 +170,7 @@ void battle_affinity_drift(s32 side, s32 mon, s32 a, s32 b);
 void fn_800C0F48(s32 side, s32 mon, s32 v);
 void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: add to or remove from the target's energy */
 s32 battle_run_energy(s32 side, s32 mon, s32 mask);
-void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's MonsterStats.unk4 */
+void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's MonsterStats.initiative */
 s32 battle_run_initiative(s32 side, s32 mon, s32 mask);
 void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's attack */
 s32 battle_run_attack(s32 side, s32 mon, s32 mask);
@@ -179,10 +179,10 @@ void battle_fx_revive_plain(s32 side, s32 mon, int tside, s32 tmon); /* revive e
 s32 battle_run_revive_plain(s32 side, s32 mon, s32 mask);
 void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon);
 s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b);
-s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.unk3, always for the own side) */
+s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.luck, always for the own side) */
 void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
 s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask);
-void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.unk3, defeat rewards */
+void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.luck, defeat rewards */
 s32 battle_run_special_attack(s32 side, s32 mon, s32 mask); /* fn_800B5EF8 for each target of mask; 0 while its effect module or the model plays, 1 when done */
 void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack variant that also lowers the target's attack, with status reductions */
 s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask); /* fn_800B6414 over mask, popups for the extra targets */
@@ -200,7 +200,7 @@ void battle_queue_reset(s32 side, s32 mon); /* reset the turn queue: the monster
 void battle_queue_advance(void); /* advance the turn queue position (at most 6) */
 s32 battle_queue_remove(s32 side, s32 mon); /* remove the monster from the remaining turn queue, 1 if it was in it */
 s32 battle_queue_next(void); /* next monster to act as a handle mask, 0 when the battle has to end or the queue is empty */
-s32 battle_queue_build(void); /* build a new turn queue: living monsters ordered by MonsterStats.unk4 with a random spread of +-25 percent; 0 if there is none */
+s32 battle_queue_build(void); /* build a new turn queue: living monsters ordered by MonsterStats.initiative with a random spread of +-25 percent; 0 if there is none */
 s32 battle_can_continue(void); /* 1 while both formations can keep fighting and some monster has energy left */
 void battle_cam_push_out(s32 a, s32 c, f32 depth); /* move component c of BattleState.cam vector a by depth plus the largest distance of a monster model behind the camera view plane, clamped to the arena limits */
 void battle_cam_push_out_cur(f32 depth); /* battle_cam_push_out for the current camera cursor */
@@ -212,11 +212,11 @@ s32 battle_pair_combo(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b); /* combinat
 s32 battle_mon_status_mask(s32 side, s32 mon); /* bit mask of the status effects active on the monster */
 
 /* Batch 4 (battle_flee_roll onwards). */
-s32 battle_flee_roll(s32 side); /* 1 with a chance of (sum of the side's (255 - MonsterStats.unk4) minus the other side's), 0..100 percent */
+s32 battle_flee_roll(s32 side); /* 1 with a chance of (sum of the side's (255 - MonsterStats.initiative) minus the other side's), 0..100 percent */
 s32 battle_result(s32* out); /* who won: 0/1 = that side, 2 = draw; *out = 1 both sides alive, -1 none, 0 otherwise; a side with BattleSide.unk_b2 set has given up */
 s32 battle_count_toward(s32 step, u16* target, u16* cur); /* move *cur towards *target by at most step; 1 if it changed */
 void battle_hp_display_update(void); /* battle_count_toward for the shown hp of every monster (step = hp_max / 32) */
-void battle_score_display_update(void); /* move BattleSide.unk108 towards unk104 by at most 10, both sides */
+void battle_score_display_update(void); /* move BattleSide.score_shown towards score by at most 10, both sides */
 s32 battle_exp_display_step(s32 side, s32 mon); /* battle_count_toward on the monster's experience (result window counter) */
 s32 battle_mon_regrow(s32 side, s32 mon); /* recompute the monster's roster record at its displayed experience (roster_grow) */
 s32 battle_marshal_exp_display_step(s32 side); /* battle_count_toward on the marshal's experience */

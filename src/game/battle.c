@@ -206,8 +206,8 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     for (i = 0, bs = b->side; i < 2; i++, bs++) {
         bs->unkD5 = 0;
         bs->unkD6 = 0;
-        bs->unk104 = 0;
-        bs->unk108 = 0;
+        bs->score = 0;
+        bs->score_shown = 0;
         bs->unk10C = 0;
         bs->unk_b2 = 0;
         battle_marshal_ability(i);
@@ -261,12 +261,12 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->hud_40D = 0;
     b->hud_40E = 0;
     b->hud_40F = 0;
-    b->unk410 = 0;
+    b->marker_fade = 0;
     b->banner = 4;
     b->unk412 = 0;
     b->hud_dim = 0x80;
     b->icon_style = 4;
-    b->unk415 = 2;
+    b->winner = 2;
     b->unk41B = dbg_overlay_get();
     dbg_overlay_set(0);
     b->fl.slow = 0;
@@ -1277,7 +1277,7 @@ void battle_update(void)
             return;
         }
         res = battle_result(&out);
-        b->unk415 = res;
+        b->winner = res;
         if (res == 0) {
             s32 score[2] = { 0, 0 };
 
@@ -1308,7 +1308,7 @@ void battle_update(void)
             if (full >= count) {
                 battle_add_marshal_exp(0, 0x14);
             }
-            if (out != 0 && b->side[0].unk104 >= (b->side[1].unk104 >> 1)) {
+            if (out != 0 && b->side[0].score >= (b->side[1].score >> 1)) {
                 battle_add_marshal_exp(0, 0x14);
             }
             if (energy != 0) {
@@ -1387,9 +1387,9 @@ void battle_update(void)
             return;
         }
         for (i = 0; i < 2; i++) {
-            if (b->unk415 != 2) {
+            if (b->winner != 2) {
                 t = 0xC;
-                if (b->unk415 == i) {
+                if (b->winner == i) {
                     t = 0xB;
                 }
                 delay = t;
@@ -1436,7 +1436,7 @@ void battle_update(void)
                 snd_play(0x8700);
                 snd_play(0x8701);
                 snd_play(0x103A);
-            } else if (b->unk415 == 0) {
+            } else if (b->winner == 0) {
                 snd_play(0x8704);
                 snd_play(0x8705);
                 snd_play(0x1041);
@@ -2860,7 +2860,7 @@ void battle_turn_step(s32 side, s32 mon)
                             switch (e->unk0) {
                             case 0x100:
                                 b->phase = 0x7E;
-                                b->unk410 = 0;
+                                b->marker_fade = 0;
                                 snd_play(0x9002);
                                 break;
                             case 0x800:
@@ -3817,17 +3817,17 @@ void battle_add_score(s32 side, s32 v)
     }
     if (v > 0) {
         amount = v;
-        room = 0xFFFFFFFF - bs->unk104;
+        room = 0xFFFFFFFF - bs->score;
         if (room < amount) {
             amount = room;
         }
-        bs->unk104 += amount;
+        bs->score += amount;
     } else if (v < 0) {
         amount = -v;
-        if (bs->unk104 < amount) {
-            amount = bs->unk104;
+        if (bs->score < amount) {
+            amount = bs->score;
         }
-        bs->unk104 -= amount;
+        bs->score -= amount;
     }
 }
 
@@ -3839,13 +3839,13 @@ void battle_score_display_update(void)
     s32 i;
 
     for (i = 0; i < 2; i++, s++) {
-        if (s->unk104 != s->unk108) {
-            if (s->unk104 > s->unk108) {
-                d = s->unk104 - s->unk108;
-                s->unk108 += d < 10 ? d : 10;
+        if (s->score != s->score_shown) {
+            if (s->score > s->score_shown) {
+                d = s->score - s->score_shown;
+                s->score_shown += d < 10 ? d : 10;
             } else {
-                d = s->unk108 - s->unk104;
-                s->unk108 -= d < 10 ? d : 10;
+                d = s->score_shown - s->score;
+                s->score_shown -= d < 10 ? d : 10;
             }
         }
     }
@@ -3917,10 +3917,10 @@ s32 battle_result(s32* out)
         if (out != NULL) {
             *out = alive == 3 ? 1 : -1;
         }
-        if (b->side[0].unk104 > b->side[1].unk104) {
+        if (b->side[0].score > b->side[1].score) {
             return 0;
         }
-        return b->side[0].unk104 < b->side[1].unk104 ? 1 : 2;
+        return b->side[0].score < b->side[1].score ? 1 : 2;
     }
     return !(alive & 1);
 }
@@ -3938,12 +3938,12 @@ s32 battle_flee_roll(s32 side)
     m = b->side[side].monster;
     for (i = 0; i < 3; i++, m++) {
         if (battle_mon_is_alive(side, i) != 0) {
-            b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.unk4);
+            b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.initiative);
         }
     }
     for (i = 0, m = mb; i < 3; i++, m++) {
         if (battle_mon_is_alive(other, i) != 0) {
-            b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.unk4);
+            b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.initiative);
         }
     }
     t = b->unk3F4;
@@ -4471,7 +4471,7 @@ s32 battle_queue_build(void)
                 sm = &b->side[side].monster[mon].slot->stats;
                 f = 51.0f * ((f32) HSD_Rand() / 65536.0f);
                 r = (s32) f - 25;
-                key[side * 3 + mon] = sm->unk4 + (sm->unk4 * r) / 100;
+                key[side * 3 + mon] = sm->initiative + (sm->initiative * r) / 100;
                 count++;
             }
         }
@@ -4636,7 +4636,7 @@ void battle_statuses_tick(s32 side, s32 mon)
 /* @fn battle_status_tick */
 s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
 {
-    /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.unk3). */
+    /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.luck). */
     static const u8 chance_tbl[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
     MonsterStats* as = &m->slot->stats;
     s32 recovered = 0;
@@ -4646,7 +4646,7 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
     if (which < 4) {
         chance += chance_tbl[which];
     } else {
-        chance += chance_tbl[which] * as->unk3;
+        chance += chance_tbl[which] * as->luck;
     }
     if (chance > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         recovered = 1;
@@ -5138,7 +5138,7 @@ s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
 
-    if (as != NULL && as->def->unk0_hi == cls) {
+    if (as != NULL && as->def->class_id == cls) {
         return 1;
     }
     return 0;
@@ -5188,9 +5188,9 @@ s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
     st = &as->stats;
 
     if (tm->f29.guard) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     sure = 0;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
@@ -5302,7 +5302,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     power = st->atk;
     pas = &as->def->pas;
     fx_mask = 0;
-    cls = ts->def->unk0_hi;
+    cls = ts->def->class_id;
     if (pas->req_level != 0 && pas->req_level <= st->level) {
         switch (pas->kind) {
         case 0:
@@ -5357,7 +5357,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if (class_match != 0 || (st->unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+    if (class_match != 0 || (st->luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
         battle_add_score(side, 0x1F4);
         kind = 5;
@@ -5406,10 +5406,10 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     if (boost_unk4 != 0) {
-        r = ts->stats.unk4 + pas->value;
-        ts->stats.unk4 = EFFECT_MIN(r, 0xFF);
+        r = ts->stats.initiative + pas->value;
+        ts->stats.initiative = EFFECT_MIN(r, 0xFF);
     }
-    if (drain != 0 && st->unk3 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
+    if (drain != 0 && st->luck > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
         r = tm->energy - 1;
         tm->energy = EFFECT_MAX0(r);
     }
@@ -5551,9 +5551,9 @@ s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     if (am->sb.s7) {
         chance += 0x2EE;
@@ -5639,7 +5639,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if ((as->stats.unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+    if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
         battle_add_score(side, 0x1F4);
         dmg *= 2;
@@ -5788,7 +5788,7 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if ((as->stats.unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+    if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         battle_add_exp(side, mon, 2);
         battle_add_score(side, 0x1F4);
         dmg *= 2;
@@ -5899,9 +5899,9 @@ s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     if (side == tside) {
         return 1;
@@ -6118,10 +6118,10 @@ void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
     ts = &b->side[tside].monster[tmon].slot->stats;
 
     if (fx->eff_up != 0) {
-        ts->unk4 = EFFECT_MAX(ts->unk4 - fx->eff_val, 1);
+        ts->initiative = EFFECT_MAX(ts->initiative - fx->eff_val, 1);
         return;
     }
-    ts->unk4 = EFFECT_MIN(ts->unk4 + fx->eff_val, 0xFF);
+    ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
 }
 
 /* @fn battle_fx_energy */
@@ -7473,7 +7473,7 @@ void battle_draw_summary(s32 x, s32 y, u8 alpha)
                 }
             }
         }
-        n = text_format_codes(0x100, codes, 1, "%6d", side->unk108);
+        n = text_format_codes(0x100, codes, 1, "%6d", side->score_shown);
         text_measure(n, codes, &w, NULL, sx, -1.0f, spacing);
         if (w > 124.0f) {
             f32 k = 124.0f / w;
@@ -7996,16 +7996,16 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
     fn_800C21E0(&tmp.monster[row], b->unk3FC, b->unk3FD, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_MENU) {
-        s32 v = b->unk410 + 0x10;
+        s32 v = b->marker_fade + 0x10;
 
-        b->unk410 = v < 0x80 ? v : 0x80;
+        b->marker_fade = v < 0x80 ? v : 0x80;
     } else {
-        s32 v = b->unk410 - 0x10;
+        s32 v = b->marker_fade - 0x10;
 
-        b->unk410 = v > 0 ? v : 0;
+        b->marker_fade = v > 0 ? v : 0;
     }
-    fade_alpha = (b->unk410 * fade_alpha) / 128;
-    if (b->unk410 != 0) {
+    fade_alpha = (b->marker_fade * fade_alpha) / 128;
+    if (b->marker_fade != 0) {
         fn_800C204C(b->unk3FC, b->unk3FD, px, py, fade_alpha);
     }
     if (b->phase == BATTLE_PHASE_MENU) {
@@ -8361,13 +8361,13 @@ s32 battle_side_score(s32 side)
     if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
     }
-    return b->side[side].unk104;
+    return b->side[side].score;
 }
 
 /* @fn battle_get_winner */
 s32 battle_get_winner(void)
 {
-    return g_battle.unk415;
+    return g_battle.winner;
 }
 
 /* @fn battle_side_set_cpu */
@@ -8381,7 +8381,7 @@ s32 battle_side_set_cpu(s32 side, s32 value)
     if (value < 0 || value >= 2) {
         return 0;
     }
-    b->side[side].flag_b0 = value == 1;
+    b->side[side].cpu = value == 1;
     return 1;
 }
 
@@ -8393,7 +8393,7 @@ s32 battle_side_is_cpu(s32 side)
     if (side < 0 || side >= BATTLE_SIDES) {
         return -1;
     }
-    return b->side[side].flag_b0 != 0;
+    return b->side[side].cpu != 0;
 }
 
 /* @fn battle_assign_model_slots */

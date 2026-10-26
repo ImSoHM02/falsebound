@@ -210,7 +210,7 @@ typedef struct MapUnit {
     /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: enemy side,
                                     * bit 4: defeated, bit 10 (0x400): cursor highlight */
     /* 0x004 */ u32 flags2;
-    /* 0x008 */ u32 unk8;          /* 0x2328 is stored when the unit is eliminated */
+    /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
     /* 0x00C */ void* data;        /* ArmySlot* for units, MapNode* for bases */
     /* 0x010 */ u8 id;             /* units: marshal type; bases: owner side */
     /* 0x011 */ u8 unk11;
@@ -222,7 +222,7 @@ typedef struct MapUnit {
     /* 0x017 */ u8 ai_kind;       /* enemy behaviour 0..2 (map_enemy_ai) */
     /* 0x018 */ u8 ai_state;      /* 0 = walking to its chosen base, else chasing a unit */
     /* 0x019 */ u8 ai_target;     /* index of the base or unit chosen */
-    /* 0x01A */ u8 unk1A;          /* result of map_terrain_at(&x), a position derived value */
+    /* 0x01A */ u8 terrain;          /* result of map_terrain_at(&x), a position derived value */
     /* 0x01B */ u8 move_kind;      /* high nibble of the first monster's MonsterStats.move */
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
     /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by map_hover_update */
@@ -411,7 +411,7 @@ typedef struct MapScene {
     /* 0x018 */ s32 phase;
     /* 0x01C */ s32 story;         /* GameData.story at mission start */
     /* 0x020 */ s32 mission;       /* GameData.mission */
-    /* 0x024 */ u16 unk24;         /* mission_get_stage result */
+    /* 0x024 */ u16 stage_id;         /* mission_get_stage result */
     /* 0x026 */ u8 stage;          /* stage number from the debug variable of SCENE_MAP */
     /* 0x027 */ u8 player_units;   /* number of live slots in group 0 */
     /* 0x028 */ u8 enemy_units;    /* group 1 */
@@ -426,7 +426,7 @@ typedef struct MapScene {
     /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (map_draw_gauges) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by map_draw_gauges */
     /* 0x035 */ u8 unk35;
-    /* 0x036 */ u16 unk36[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (map_facility_affordable) */
+    /* 0x036 */ u16 facility_price[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (map_facility_affordable) */
     /* 0x044 */ u8 unk44;
     /* 0x045 */ u8 unk45[3];
     /* 0x048 */ f32 unk48[3];
@@ -479,7 +479,7 @@ typedef struct MapScene {
     /* 0x2A9 */ u8 unk2A9[0x300 - 0x2A9];
     /* 0x300 */ MapCursor pointer;     /* the world-space pointer the player moves with the stick (map_pointer_update) */
     /* 0x5B0 */ MapPopup popup[2];   /* message windows: [0] mission objectives / rewards, [1] unit and base messages */
-    /* 0x5F0 */ u32 unk5F0;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
+    /* 0x5F0 */ u32 radar_flags;       /* flags word of the radar widget: bit 0 active, bit 10/11 slide the window out/in, 12/13 grow/shrink the dots, 14/15 fade in/out */
     /* 0x5F4 */ u32 radar_draw_count;
     /* 0x5F8 */ u8 radar_alpha;
     /* 0x5F9 */ u8 pad5F9[3];
@@ -653,7 +653,7 @@ typedef struct ScriptHeader {
     /* 0x06 */ u8 end_hour;
     /* 0x07 */ u8 end_minute;
     /* 0x08 */ u8 unk8;
-    /* 0x09 */ u8 value10[7];       /* multiplied by 10 into MapScene.unk36[7] */
+    /* 0x09 */ u8 value10[7];       /* multiplied by 10 into MapScene.facility_price[7] */
     /* 0x10 */ u8 unk10;
 } ScriptHeader;                     /* size 0x11 */
 

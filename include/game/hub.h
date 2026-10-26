@@ -206,7 +206,7 @@ typedef struct HubIcon {
 #define HUB_ICON_COUNT 20
 
 extern HubScene g_hub;
-extern HubScript lbl_80195F7C;
+extern HubScript g_hub_script;
 
 /* Prototypes of this unit. */
 void hub_draw_intro_text(void);  /* the intro text with a drop shadow */

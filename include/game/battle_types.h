@@ -134,14 +134,14 @@ typedef struct BattleSide {
     /* 0x0D7 */ u8 unkD7;
     /* 0x0D8 */ ArmySlotMonster summon;  /* the monster battle_fx_summon builds for a summon/transform: definition, roster record and stats (stats_compute output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by battle_draw_marshal_result */
-    /* 0x104 */ u32 unk104; /* the side's score, saturating counter (battle_add_score) */
-    /* 0x108 */ u32 unk108; /* the score as shown, counts up to unk104 by at most 10 per frame (battle_score_display_update) */
+    /* 0x104 */ u32 score; /* the side's score, saturating counter (battle_add_score) */
+    /* 0x108 */ u32 score_shown; /* the score as shown, counts up to score by at most 10 per frame (battle_score_display_update) */
     /* 0x10C */ u16 unk10C;
     /* 0x10E */ u16 exp_step_marshal; /* the same for the marshal (battle_marshal_exp_display_step) */
     /* 0x110 */ u8 army_slot : 5;      /* bits 7..3: GameData army slot index (battle_side_army_slot, battle_side_set_army_slot) */
     /* 0x110 */ u8 unk_b2 : 1;
     /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (battle_marshal_ability) */
-    /* 0x110 */ u8 flag_b0 : 1;        /* bit 0: battle_side_is_cpu reads it, battle_side_set_cpu sets it (arg == 1) */
+    /* 0x110 */ u8 cpu : 1;        /* bit 0: battle_side_is_cpu reads it, battle_side_set_cpu sets it (arg == 1) */
     /* 0x111 */ u8 unk111[3];
 } BattleSide;                          /* size 0x114 */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSide, sizeof(BattleSide) == 0x114);
@@ -224,12 +224,12 @@ typedef struct BattleState {
     /* 0x40D */ u8 hud_40D;           /* fade level of command menu row 1 (skills) */
     /* 0x40E */ u8 hud_40E;           /* fade level of the action HUD (battle_draw_action_hud alpha) and of command menu row 2 when 0x40F is 0 */
     /* 0x40F */ u8 hud_40F;           /* second fade level of the action HUD; while non-zero row 3 is shown and row 2 fades out */
-    /* 0x410 */ u8 unk410;            /* marker fade level 0..0x80 (battle_draw_action_hud) */
+    /* 0x410 */ u8 marker_fade;            /* marker fade level 0..0x80 (battle_draw_action_hud) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (battle_draw_command_banner) */
     /* 0x412 */ u8 unk412;
     /* 0x413 */ u8 hud_dim;           /* 0..0x80: brightness the battle HUD draws with (battle_fill_rect / battle_draw_highlight_bar scale their colours by it when asked) */
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (battle_popup_draw) */
-    /* 0x415 */ u8 unk415;            /* returned by battle_get_winner (region A scene code compares it with 0 and 1) */
+    /* 0x415 */ u8 winner;            /* returned by battle_get_winner (region A scene code compares it with 0 and 1) */
     /* 0x416 */ u8 unk416[4];
     /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (battle_intro_update advances it, battle_draw_intro draws it) */
     /* 0x41B */ u8 unk41B;

@@ -1836,7 +1836,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
         HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0x9C), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.def);
         HUD_TEXT(0, (f32) (x + 0x30), (f32) (y + 0xBC), 24.0f, 24.0f, 6.0f, alpha, "%2d", a->monster[mon].stats.energy_max);
         HUD_TEXT(0, (f32) (x + 0xB8), (f32) (y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", a->monster[mon].stats.rating);
-        ui_draw_icon_alpha(a->monster[mon].def->unk0_hi + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
+        ui_draw_icon_alpha(a->monster[mon].def->class_id + 0xB, (f32) (x + 0xAC), (f32) (y + 0xC0), 32.0f, 32.0f, alpha);
         spr->image = asset_get_image(0, 0, 9);
         spr->color[0] = a->monster[mon].stats.aff[0];
         spr->color[1] = a->monster[mon].stats.aff[1];

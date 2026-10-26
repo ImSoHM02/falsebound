@@ -83,9 +83,9 @@ GameData* game_get_save_payload(u32* size);
 
 /* 0x800A523C..0x800A53D0: fields of the current mission's MissionDef (story game_get_story, mission game_get_mission); 0 or 0xFFFF out of range. */
 int mission_get_stage(void);  /* MissionDef.stage (0..255; declared int, not u8: the original callers do not re-extend the result) */
-u16 mission_get_deploy_max(void); /* MissionDef.unk1 (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
-u16 mission_get_required_mask(void); /* MissionDef.unk4 */
-u16 mission_get_allowed_mask(void); /* MissionDef.unk2, 0xFFFF out of range */
+u16 mission_get_deploy_max(void); /* MissionDef.deploy_max (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
+u16 mission_get_required_mask(void); /* MissionDef.required */
+u16 mission_get_allowed_mask(void); /* MissionDef.allowed, 0xFFFF out of range */
 
 /* 0x800A5460: experience needed for a level (1..99). */
 u16 level_to_exp(int level);

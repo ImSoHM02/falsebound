@@ -59,7 +59,7 @@ typedef struct CardMenu {
     /* 0x11FA */ u8 pad_11FA[2];
     /* 0x11FC */ TextBlock text;         /* four pages of message slots (cmenu_draw_text) */
     /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (ui_box_queue_now) is now */
-    /* 0x134C */ s32 unk134C[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
+    /* 0x134C */ s32 round_points[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
 #ifdef TARGET_PC
     u8 list[0x100];                      /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
 #else
@@ -67,32 +67,32 @@ typedef struct CardMenu {
 #endif
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
-    /* 0x1432 */ u16 unk1432;            /* formation bit sets (bit n = formation n): the formations that exist (cmenu_preselect_units) */
-    /* 0x1434 */ u16 unk1434;            /* ... the ones the mission has already fielded */
-    /* 0x1436 */ u16 unk1436;            /* ... the ones picked for the battle (cmenu_deploy_selected deploys them) */
+    /* 0x1432 */ u16 formations_present;            /* formation bit sets (bit n = formation n): the formations that exist (cmenu_preselect_units) */
+    /* 0x1434 */ u16 formations_fielded;            /* ... the ones the mission has already fielded */
+    /* 0x1436 */ u16 formations_picked;            /* ... the ones picked for the battle (cmenu_deploy_selected deploys them) */
     /* 0x1438 */ s32 unk1438;           /* camera yaw / pitch (16-bit angles, 0x8000 = pi), cmenu_update_camera */
     /* 0x143C */ s32 unk143C;
     /* 0x1440 */ u8 mode[2];             /* menu page (row table index) shown on text block page 0 / 1 */
     /* 0x1442 */ u8 side;                /* SIDE_PLAYER */
-    /* 0x1443 */ u8 unk1443;            /* detail window page 0..2 (shoulder buttons) */
+    /* 0x1443 */ u8 detail_page;            /* detail window page 0..2 (shoulder buttons) */
     /* 0x1444 */ u8 sel;                 /* index into lbl_8017AA38 */
     /* 0x1445 */ u8 cur;                 /* selected formation */
-    /* 0x1446 */ u8 unk1446[3];            /* stat shown in each of the three detail slots (cmenu_draw_monster_card switch) */
-    /* 0x1449 */ u8 unk1449;            /* first visible row of the monster grid (0..0x37) */
-    /* 0x144A */ u8 unk144A;            /* grid cursor column 0..2 */
-    /* 0x144B */ u8 unk144B;            /* grid cursor row 0..3 */
-    /* 0x144C */ u8 unk144C;            /* selected skill card slot 0..2 of the monster */
-    /* 0x144D */ u8 unk144D;            /* fade 0..0x80 of the marker window (fn_800C204C) */
-    /* 0x144E */ u16 unk144E;           /* first visible entry of the skill card list */
-    /* 0x1450 */ u8 unk1450;            /* skill list cursor row 0..14 */
-    /* 0x1451 */ u8 unk1451;             /* page transition 0..0x80 (cmenu_draw_text) */
-    /* 0x1452 */ u8 unk1452;            /* fade 0..0x80 of the formation summary (cmenu_draw_hud) */
-    /* 0x1453 */ u8 unk1453;            /* 0..0x80 glow phase of the selected monster ... */
-    /* 0x1454 */ u8 unk1454;            /* ... and its step (signed, flips at the ends), cmenu_update */
+    /* 0x1446 */ u8 sort_key[3];            /* stat shown in each of the three detail slots (cmenu_draw_monster_card switch) */
+    /* 0x1449 */ u8 grid_top;            /* first visible row of the monster grid (0..0x37) */
+    /* 0x144A */ u8 grid_col;            /* grid cursor column 0..2 */
+    /* 0x144B */ u8 grid_row;            /* grid cursor row 0..3 */
+    /* 0x144C */ u8 skill_slot;            /* selected skill card slot 0..2 of the monster */
+    /* 0x144D */ u8 info_fade;            /* fade 0..0x80 of the marker window (fn_800C204C) */
+    /* 0x144E */ u16 skill_top;           /* first visible entry of the skill card list */
+    /* 0x1450 */ u8 skill_row;            /* skill list cursor row 0..14 */
+    /* 0x1451 */ u8 page_fade;             /* page transition 0..0x80 (cmenu_draw_text) */
+    /* 0x1452 */ u8 summary_fade;            /* fade 0..0x80 of the formation summary (cmenu_draw_hud) */
+    /* 0x1453 */ u8 glow;            /* 0..0x80 glow phase of the selected monster ... */
+    /* 0x1454 */ u8 glow_step;            /* ... and its step (signed, flips at the ends), cmenu_update */
     /* 0x1455 */ u8 unk1455;
-    /* 0x1456 */ u8 unk1456;            /* number of formations the mission fields (cmenu_preselect_units) */
-    /* 0x1457 */ u8 unk1457;            /* ranking mode: battles played so far */
-    /* 0x1458 */ u8 unk1458;            /* ranking mode: the place won, 0xFF = none */
+    /* 0x1456 */ u8 deploy_max;            /* number of formations the mission fields (cmenu_preselect_units) */
+    /* 0x1457 */ u8 rounds_played;            /* ranking mode: battles played so far */
+    /* 0x1458 */ u8 rank_place;            /* ranking mode: the place won, 0xFF = none */
     /* 0x1459 */ u8 unit_view : 1;      /* bit 7: show the unit (ArmySlot) detail view */
     u8 unk1459_b6 : 1;     /* bit 6: ranking (challenge) mode */
     u8 unk1459_b5 : 1;     /* bit 5: entered with a negative argument (no state set up) */
@@ -108,13 +108,13 @@ GAME_STATIC_ASSERT(assert_sizeof_CardMenu, sizeof(CardMenu) == 0x1460);
 GAME_STATIC_ASSERT(assert_CardMenu_pad_11FA, GAME_OFFSETOF(CardMenu, pad_11FA) == 0x11FA);
 GAME_STATIC_ASSERT(assert_CardMenu_text, GAME_OFFSETOF(CardMenu, text) == 0x11FC);
 GAME_STATIC_ASSERT(assert_CardMenu_rect, GAME_OFFSETOF(CardMenu, rect) == 0x12FC);
-GAME_STATIC_ASSERT(assert_CardMenu_unk134C, GAME_OFFSETOF(CardMenu, unk134C) == 0x134C);
+GAME_STATIC_ASSERT(assert_CardMenu_round_points, GAME_OFFSETOF(CardMenu, round_points) == 0x134C);
 GAME_STATIC_ASSERT(assert_CardMenu_list, GAME_OFFSETOF(CardMenu, list) == 0x1378);
 GAME_STATIC_ASSERT(assert_CardMenu_skill_seen, GAME_OFFSETOF(CardMenu, skill_seen) == 0x1429);
-GAME_STATIC_ASSERT(assert_CardMenu_unk1432, GAME_OFFSETOF(CardMenu, unk1432) == 0x1432);
+GAME_STATIC_ASSERT(assert_CardMenu_formations_present, GAME_OFFSETOF(CardMenu, formations_present) == 0x1432);
 GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 0x143C);
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
-GAME_STATIC_ASSERT(assert_CardMenu_unk1456, GAME_OFFSETOF(CardMenu, unk1456) == 0x1456);
+GAME_STATIC_ASSERT(assert_CardMenu_deploy_max, GAME_OFFSETOF(CardMenu, deploy_max) == 0x1456);
 
 /* Constants the code reads out of .rodata: the fusion rule table (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
 extern int (*cmenu_comparators[9])(const void*, const void*);

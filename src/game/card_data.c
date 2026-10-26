@@ -128,7 +128,7 @@ u16 mission_get_deploy_max(void)
     if (mission < 0 || mission >= mission_counts[story]) {
         return 0;
     }
-    return mission_defs[story][mission].unk1;
+    return mission_defs[story][mission].deploy_max;
 }
 
 u16 mission_get_required_mask(void)
@@ -142,7 +142,7 @@ u16 mission_get_required_mask(void)
     if (mission < 0 || mission >= mission_counts[story]) {
         return 0;
     }
-    return mission_defs[story][mission].unk4;
+    return mission_defs[story][mission].required;
 }
 
 u16 mission_get_allowed_mask(void)
@@ -156,7 +156,7 @@ u16 mission_get_allowed_mask(void)
     if (mission < 0 || mission >= mission_counts[story]) {
         return 0xFFFF;
     }
-    return mission_defs[story][mission].unk2;
+    return mission_defs[story][mission].allowed;
 }
 
 u16 level_to_exp(int level)
@@ -422,9 +422,9 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     }
     level = exp_to_level(roster->exp);
     t = def;
-    unk4 = def->unk4;
+    unk4 = def->luck;
     energy = roster->energy;
-    unk2 = roster->unk2;
+    unk2 = roster->initiative;
     move_kind = def->move_kind;
     hp = roster->hp;
     speed = def->speed;
@@ -589,8 +589,8 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     out->energy_max = MIN(MAX(energy, 1), 12);
     out->move_kind = move_kind;
     out->speed = MIN(MAX(speed, 0), 4);
-    out->unk3 = MIN(MAX(unk4, 0), 99);
-    out->unk4 = MIN(MAX(unk2, 1), 255);
+    out->luck = MIN(MAX(unk4, 0), 99);
+    out->initiative = MIN(MAX(unk2, 1), 255);
     out->aff[0] = roster->aff[0];
     out->aff[1] = roster->aff[1];
     out->aff[2] = roster->aff[2];
@@ -659,7 +659,7 @@ int fn_800A6648(int level, const MonsterDef* def, MonsterRoster* roster)
         return 0;
     }
     roster->energy = def->energy;
-    roster->unk2 = def->unk5;
+    roster->initiative = def->initiative;
     roster->aff[0] = def->aff[0];
     roster->aff[1] = def->aff[1];
     roster->aff[2] = def->aff[2];
@@ -676,11 +676,11 @@ int roster_init_from_def(int level, const MonsterDef* def, MonsterRoster* roster
     if (def == NULL || roster == NULL) {
         return 0;
     }
-    roster->flag7 = 0;
-    roster->flag6 = 0;
+    roster->owned = 0;
+    roster->seen = 0;
     roster->formation = ROSTER_UNASSIGNED;
     roster->energy = def->energy;
-    roster->unk2 = def->unk5;
+    roster->initiative = def->initiative;
     roster->aff[0] = def->aff[0];
     roster->aff[1] = def->aff[1];
     roster->aff[2] = def->aff[2];
@@ -1229,7 +1229,7 @@ int monster_set_seen(int side, int id, int on)
     } else {
         r = &g->opponent.roster[id];
     }
-    r->flag6 = on ? 1 : 0;
+    r->seen = on ? 1 : 0;
     return 1;
 }
 
@@ -1250,7 +1250,7 @@ int monster_is_seen(int side, int id)
     } else {
         r = &g->opponent.roster[id];
     }
-    return r->flag6 != 0;
+    return r->seen != 0;
 }
 
 int marshal_set_unlocked(int side, int slot, int on)
@@ -1314,9 +1314,9 @@ int monster_set_owned(int side, int id, int on)
     } else {
         r = &g->opponent.roster[id];
     }
-    r->flag7 = on != 0;
+    r->owned = on != 0;
     if (on) {
-        r->flag6 = 1;
+        r->seen = 1;
     }
     return 1;
 }
@@ -1338,7 +1338,7 @@ int monster_is_owned(int side, int id)
     } else {
         r = &g->opponent.roster[id];
     }
-    return r->flag7 != 0;
+    return r->owned != 0;
 }
 
 int debug_duel_setup(int set, int index)

@@ -47,7 +47,7 @@ void title_enter(int arg)
 
     if (arg >= 0) {
         game_memset(s, 0, sizeof(TitleState));
-        s->unk14 = 0;
+        s->pad14 = 0;
         if (arg % 2 != 0) {
             s->state = 0;
         } else {

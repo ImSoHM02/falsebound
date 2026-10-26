@@ -8,38 +8,41 @@
 <text x="21" y="76" font-size="13" font-weight="600" fill="#e6edf3">main.dol  89.0% matched / 69.9% linked</text>
 <rect x="21.5" y="85.5" width="569" height="307.6" rx="3" fill="#1c2128"/>
 <text x="26.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Game code  78.5% matched / 41.0% linked</text>
-<g><title>main/game/unit_800060C8: 62/81 functions, 53.0% matched code, 98.46% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
-<text x="27" y="115.5" font-size="10" fill="#0d1117">unit_800060C8</text>
+<g><title>main/game/map: 62/81 functions, 53.0% matched code, 98.46% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
+<text x="27" y="115.5" font-size="10" fill="#0d1117">map</text>
 </g>
-<g><title>main/game/effect: 156/173 functions, 63.9% matched code, 99.22% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#a9d2f5"/>
-<text x="186.5" y="115.5" font-size="10" fill="#0d1117">effect</text>
+<g><title>main/game/battle: 156/173 functions, 63.9% matched code, 99.22% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#a9d2f5"/>
+<text x="186.5" y="115.5" font-size="10" fill="#0d1117">battle</text>
 </g>
-<g><title>main/game/unit_800C204C: 62/62 functions, 100.0% matched code, 100.00% fuzzy, 33656 bytes, linked</title><rect x="183.5" y="311.1" width="143.6" height="79.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
-<text x="186.5" y="322.6" font-size="10" fill="#ffffff">unit_800C204C</text>
+<g><title>main/game/card_menu: 62/62 functions, 100.0% matched code, 100.00% fuzzy, 33656 bytes, linked</title><rect x="183.5" y="311.1" width="143.6" height="79.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="186.5" y="322.6" font-size="10" fill="#ffffff">card_menu</text>
 <path d="M318.1 384.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>main/game/model: 125/125 functions, 100.0% matched code, 100.00% fuzzy, 29096 bytes, linked</title><rect x="328.1" y="104" width="100.2" height="98.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="331.1" y="115.5" font-size="10" fill="#ffffff">model</text>
 <path d="M419.3 196.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_80026718: 54/56 functions, 92.5% matched code, 99.67% fuzzy, 28508 bytes, in progress</title><rect x="429.3" y="104" width="98.2" height="98.4" fill="#a9d2f5"/>
-<text x="432.3" y="115.5" font-size="10" fill="#0d1117">unit_80026718</text>
+<g><title>main/game/hud: 54/56 functions, 92.5% matched code, 99.67% fuzzy, 28508 bytes, in progress</title><rect x="429.3" y="104" width="98.2" height="98.4" fill="#a9d2f5"/>
+<text x="432.3" y="115.5" font-size="10" fill="#0d1117">hud</text>
 </g>
 <g><title>main/game/save: 20/20 functions, 100.0% matched code, 100.00% fuzzy, 17412 bytes, linked</title><rect x="528.4" y="104" width="59.6" height="98.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="531.4" y="115.5" font-size="10" fill="#ffffff">save</text>
 <path d="M579 196.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_800CFFBC: 40/40 functions, 100.0% matched code, 100.00% fuzzy, 14416 bytes, linked</title><rect x="328.1" y="203.4" width="75.3" height="64.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/game/event: 40/40 functions, 100.0% matched code, 100.00% fuzzy, 14416 bytes, linked</title><rect x="328.1" y="203.4" width="75.3" height="64.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="331.1" y="214.9" font-size="10" fill="#ffffff">event</text>
 <path d="M394.4 261.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>main/game/card_data: 81/81 functions, 100.0% matched code, 100.00% fuzzy, 14096 bytes, linked</title><rect x="328.1" y="268.6" width="75.3" height="62.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="331.1" y="280.1" font-size="10" fill="#ffffff">card_data</text>
 <path d="M394.4 325.5l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_800A9AB8: 31/31 functions, 100.0% matched code, 100.00% fuzzy, 13056 bytes, linked</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/game/ui: 31/31 functions, 100.0% matched code, 100.00% fuzzy, 13056 bytes, linked</title><rect x="328.1" y="332.5" width="75.3" height="58.1" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="331.1" y="344" font-size="10" fill="#ffffff">ui</text>
 <path d="M394.4 384.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_800CCF1C: 13/14 functions, 71.4% matched code, 99.76% fuzzy, 12448 bytes, in progress</title><rect x="404.4" y="203.4" width="61.6" height="67.7" fill="#a9d2f5"/>
+<g><title>main/game/title: 13/14 functions, 71.4% matched code, 99.76% fuzzy, 12448 bytes, in progress</title><rect x="404.4" y="203.4" width="61.6" height="67.7" fill="#a9d2f5"/>
+<text x="407.4" y="214.9" font-size="10" fill="#0d1117">title</text>
 </g>
 <g><title>main/game/unit_8009C110: 54/54 functions, 100.0% matched code, 100.00% fuzzy, 12284 bytes, linked</title><rect x="467" y="203.4" width="60.8" height="67.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M518.9 265l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -47,7 +50,8 @@
 <g><title>main/game/gxstate: 83/84 functions, 98.9% matched code, 99.99% fuzzy, 11948 bytes, in progress</title><rect x="528.9" y="203.4" width="59.1" height="67.7" fill="#a9d2f5"/>
 <text x="531.9" y="214.9" font-size="10" fill="#0d1117">gxstate</text>
 </g>
-<g><title>main/game/unit_8002D674: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 11068 bytes, linked</title><rect x="404.4" y="272" width="55.1" height="67.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/game/hub: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 11068 bytes, linked</title><rect x="404.4" y="272" width="55.1" height="67.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="407.4" y="283.5" font-size="10" fill="#ffffff">hub</text>
 <path d="M450.5 333.2l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>main/game/light: 29/29 functions, 100.0% matched code, 100.00% fuzzy, 8332 bytes, linked</title><rect x="404.4" y="340.2" width="55.1" height="50.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
@@ -88,14 +92,14 @@
 <g><title>main/game/main: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 1320 bytes, linked</title><rect x="537" y="373.8" width="24.7" height="16.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M552.8 384.6l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/game/unit_80094AD8: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 1168 bytes, linked</title><rect x="562.8" y="352" width="25.2" height="14.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/game/fade: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 1168 bytes, linked</title><rect x="562.8" y="352" width="25.2" height="14.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M579 360.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>main/game/sys_init: 9/9 functions, 100.0% matched code, 100.00% fuzzy, 812 bytes, linked</title><rect x="562.8" y="367.3" width="20.7" height="11.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
 <g><title>main/game/fog: 6/6 functions, 100.0% matched code, 100.00% fuzzy, 708 bytes, linked</title><rect x="562.8" y="380.3" width="20.7" height="10.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
-<g><title>main/game/unit_800A99F4: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 196 bytes, linked</title><rect x="584.4" y="367.3" width="3.6" height="13.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/game/sin: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 196 bytes, linked</title><rect x="584.4" y="367.3" width="3.6" height="13.8" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
 <g><title>main/game/unit_800A2BA8: 1/1 functions, 100.0% matched code, 100.00% fuzzy, 124 bytes, linked</title><rect x="584.4" y="382.2" width="3.6" height="8.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
@@ -663,24 +667,26 @@
 </g>
 <rect x="459.5" y="616.8" width="131" height="91.7" rx="3" fill="#1c2128"/>
 <text x="464.5" y="630.8" font-size="11" font-weight="600" fill="#e6edf3">Sound driver</text>
-<g><title>main/sound/unit_800DAF34: 25/25 functions, 100.0% matched code, 100.00% fuzzy, 11272 bytes, linked</title><rect x="462" y="635.3" width="41.6" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_master: 25/25 functions, 100.0% matched code, 100.00% fuzzy, 11272 bytes, linked</title><rect x="462" y="635.3" width="41.6" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(473.5 638.3) rotate(90)" font-size="10" fill="#ffffff">sd_master</text>
 <path d="M494.7 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800DDB3C: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 9584 bytes, linked</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_stream: 15/15 functions, 100.0% matched code, 100.00% fuzzy, 9584 bytes, linked</title><rect x="504.7" y="635.3" width="35.2" height="70.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text transform="translate(516.2 638.3) rotate(90)" font-size="10" fill="#ffffff">sd_stream</text>
 <path d="M530.9 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E00AC: 11/16 functions, 58.3% matched code, 93.81% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
+<g><title>main/sound/sd_group: 11/16 functions, 58.3% matched code, 93.81% fuzzy, 5652 bytes, in progress</title><rect x="540.9" y="635.3" width="47.1" height="30.9" fill="#74b0ea"/>
 </g>
-<g><title>main/sound/unit_800E16C0: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3540 bytes, linked</title><rect x="540.9" y="667.1" width="23.1" height="38.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_loader: 11/11 functions, 100.0% matched code, 100.00% fuzzy, 3540 bytes, linked</title><rect x="540.9" y="667.1" width="23.1" height="38.9" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M555 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E25F4: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1740 bytes, linked</title><rect x="565" y="667.1" width="23" height="18.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_init: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1740 bytes, linked</title><rect x="565" y="667.1" width="23" height="18.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M579 679.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E2CC0: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1444 bytes, linked</title><rect x="565" y="686.7" width="18.3" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_seq: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 1444 bytes, linked</title><rect x="565" y="686.7" width="18.3" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <path d="M574.3 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>main/sound/unit_800E2494: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 352 bytes, linked</title><rect x="584.3" y="686.7" width="3.7" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<g><title>main/sound/sd_util: 3/3 functions, 100.0% matched code, 100.00% fuzzy, 352 bytes, linked</title><rect x="584.3" y="686.7" width="3.7" height="19.3" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>

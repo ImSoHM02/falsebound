@@ -76,7 +76,7 @@ typedef struct TitleKey {
 typedef struct TitleState {
     /* 0x00 */ u8 alpha[TITLE_ALPHA_COUNT];
     /* 0x11 */ u8 pad11[3];
-    /* 0x14 */ s32 unk14;     /* cleared on entering, never read */
+    /* 0x14 */ s32 pad14;     /* cleared on entering, never read */
     /* 0x18 */ u16 timer;     /* frames of the logo animation */
     /* 0x1A */ u8 pad1A[2];
     /* 0x1C */ f32 scroll_a;  /* texture scroll offsets of the two animated layers, wrap at 1.0 */

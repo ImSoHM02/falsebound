@@ -159,7 +159,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`fn_800CA068(var)`) |
 | 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`lbl_8017AAAC`) and, at 5, the bosses' music |
 | 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`fn_800AE710(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
-| 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `fn_800A71EC(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.unk4`; all ten with R held or when the mask is 0) gets its start units and an army slot (`fn_800A7DD8`, `fn_800A7228`, `fn_800A69F4`), the rest empty, `fn_800A7B1C` |
+| 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `fn_800A71EC(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`fn_800A7DD8`, `fn_800A7228`, `fn_800A69F4`), the rest empty, `fn_800A7B1C` |
 | 5 WORLD-MAP | mission | 0..22 | `fn_800A715C(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
 | 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `fn_800A6DAC`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `fn_8001AE84` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
 | 7 TIME | time of day | 0..3 | `fn_800A7050(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
@@ -508,7 +508,7 @@ entries). Each story has one more script than `MissionDef` entries, probably the
 
 | Offset | Content |
 |---|---|
-| `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `fn_800240F4` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
+| `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `fn_800240F4` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.facility_price`), byte 0x10 unknown |
 | `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `fn_800A6EBC` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
@@ -833,7 +833,7 @@ tiles, 4 by 2; A 0xB chooses the destination with the pointer), 1 (the build win
 facilities, left and right pick one of the base's two facility slots, A asks in 0x16, A builds in 0x1D), 2 (0x1E the garrison, 0x1F
 the unit's monsters, 0x20 three rows, 0x21 the question, 0x27 done), 3 (the trader, 0x28: three shop rows, A asks in 0x29, A buys in
 0x31, X marks rows to buy together) and 4 (0x32 the garrison, 0x33 the monsters, 0x34 the question, 0x3B done). The prices: a
-facility costs `MapScene.unk36[slot]` (set from the mission header's facility prices), three quarters of it when a marshal with ability 1
+facility costs `MapScene.facility_price[slot]` (set from the mission header's facility prices), three quarters of it when a marshal with ability 1
 is in the garrison (`fn_8000932C` is "this facility is not built yet and the gold covers it"); a REPLENISH row costs the skill's
 `refill_price` times the uses missing (`fn_80008E58` adds "and the gold covers it"), and done (0x27) sets each marked card back
 to its `max_uses`; HEALING costs one gold per missing HP of each marked monster (`fn_80008C50` is "missing and affordable"), and
@@ -854,7 +854,7 @@ the title demo and 0x11 from the debug scene.
 #### Turns and commands
 
 A round starts with `fn_800B8B0C` building a turn queue (`order[6]`, entries `side * 3 + monster`, bit 7 = acted). The queue is
-sorted by an initiative value (`MonsterStats.unk4`, lower first; derived from the roster's `unk2`, lowered by terrain traits)
+sorted by an initiative value (`MonsterStats.initiative`, lower first; derived from the roster's `unk2`, lowered by terrain traits)
 jittered by +-25 percent. `fn_800B899C` hands out the next monster after ticking its status effects and clearing its guard. The
 master state machine is `fn_800BF650`, driven by `BattleState.phase`: 0 init, 1 enter, 2-5 acting, 6-0xC command execution,
 0x10-0x12 computer player, 0x13-0x16 target choice, 0x17+ attack, 0x7E list open, 0x7F results, 0x80-0x83 result windows.
@@ -894,7 +894,7 @@ energy.
 Nine monster pairs and three trios (`battle_combo_pair/trio`) combine into a result monster built from the average experience of
 the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`fn_800B3DB8`). After a skill card's effect module, battle phase `0x6D` calls `fn_800B3FF8(side, mon, 0)`: the acting monster's index goes to the animation-cue step `fn_800B99B0`, and the summon step `fn_800B3DB8` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
 (`0x11` for the player, `0x0E` for the enemy, `0x12` if the enemy has a god too) and turns an enemy god into its alternate form
-(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `fn_800B9EBC` adds `255 - MonsterStats.unk4` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.)
+(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `fn_800B9EBC` adds `255 - MonsterStats.initiative` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.)
 
 #### How a battle ends
 
@@ -1399,9 +1399,9 @@ roughly this order:
   the start of challenge mode (`fn_800A7F74`). (Until 2026-10-22 this file read bits 0 and 1 as "usable in unit slot n".)
 - the move kind (0 flying, 1 walking, 2 swimming; trait 4 "Aerial" sets 0, marshal ability 0 tests 2) and speed class (0 fastest
   to 4 slowest), the size class (high nibble: unit radius) and the start affinities `aff[3]`;
-- `unk4`, copied to `MonsterStats.unk3` (0..99): the luck stat. It is the critical-hit chance of the attacker (3.6) and the chance that
+- `unk4`, copied to `MonsterStats.luck` (0..99): the luck stat. It is the critical-hit chance of the attacker (3.6) and the chance that
   the target avoids a hit or a status (`fn_800B76F0`: `unk3 * 5` in 1,000, `unk3 * 20` while guarding, +750 when the attacker has
-  status 7); trait 15 adds 10. `unk5` is the roster's initiative base (`MonsterRoster.unk2`, lower acts first);
+  status 7); trait 15 adds 10. `unk5` is the roster's initiative base (`MonsterRoster.initiative`, lower acts first);
 - `unkA` and `unkB`: the monster's position in the card menu's book order and alphabetical order (sort keys of the
   `lbl_8018CAD0` comparators, also printed as numbers there);
 - the effect module of the special attack (12 bits plus a 4-bit argument; which monster uses which module: 4.4);
@@ -1790,7 +1790,7 @@ The three `MissionDef` fields after `stage` drive the unit screen before a missi
 
 | Field | Getter | Meaning |
 |---|---|---|
-| `unk1` (u8) | `fn_800A52C0` | how many of the player's units may go (the "n/max" counter, `CardMenu.unk1456`, when the menu is the player's own pre-mission screen) |
+| `unk1` (u8) | `fn_800A52C0` | how many of the player's units may go (the "n/max" counter, `CardMenu.deploy_max`, when the menu is the player's own pre-mission screen) |
 | `unk2` (u16) | `fn_800A53D0` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
 | `unk4` (u16) | `fn_800A5348` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
 

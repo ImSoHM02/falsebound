@@ -107,19 +107,19 @@ static inline int mon_flag(int id, int flag)
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
+    /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
     /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (challenge_roster_init) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* map speed class 0..4 (MonsterStats.speed) */
     /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (map_spawn_units) */
-    /* 0x04 */ u8 unk4;           /* -> MonsterStats.unk3 (clamped 0..99) */
-    /* 0x05 */ u8 unk5;           /* -> MonsterRoster.unk2 */
+    /* 0x04 */ u8 luck;           /* -> MonsterStats.luck (clamped 0..99) */
+    /* 0x05 */ u8 initiative;           /* -> MonsterRoster.initiative */
     /* 0x06 */ u8 aff[3];         /* initial MonsterRoster.aff[] (three u8 affinity values, compared with the marshal's) */
     /* 0x09 */ u8 unk9;
-    /* 0x0A */ u8 unkA;           /* used by the card UI */
-    /* 0x0B */ u8 unkB;           /* used by the card UI */
+    /* 0x0A */ u8 book_order;           /* used by the card UI */
+    /* 0x0B */ u8 alpha_order;           /* used by the card UI */
     /* 0x0C */ union {
         struct {
             u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (battle_load_mon_assets) */
@@ -144,7 +144,7 @@ typedef struct MonsterDef {
     /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
     /* 0x22 */ struct MonsterDefPas { /* tagged: battle.c reads it through a `const struct MonsterDefPas*` */
         u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none (battle_fx_attack_basic) */
-        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
+        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.initiative, 9 = may drain energy */
         u16 value;                /* 0x24 */
     } pas;
     /* 0x26 */ struct MonsterDefFx { /* tagged: battle.c reads it through a `const struct MonsterDefFx*` */
@@ -236,12 +236,12 @@ GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
  * offsets/widths, medium for meanings.
  */
 typedef struct MonsterRoster {
-    /* 0x00 */ u8 flag7 : 1;
-    /* 0x00 */ u8 flag6 : 1;       /* "seen/owned" flag read by monster_is_seen, set by monster_set_owned */
+    /* 0x00 */ u8 owned : 1;
+    /* 0x00 */ u8 seen : 1;       /* "seen/owned" flag read by monster_is_seen, set by monster_set_owned */
     /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by roster_set_formation */
     /* 0x01 */ u8 unk1_hi : 4;     /* never written */
     /* 0x01 */ u8 energy : 4;      /* 0..12, +table value every 5th level; MonsterStats.energy_max */
-    /* 0x02 */ u8 unk2;
+    /* 0x02 */ u8 initiative;
     /* 0x03 */ u8 aff[3];          /* three affinity values (0x03..0x05) */
     /* 0x06 */ u16 hp;             /* grows with level, clamp 9999 */
     /* 0x08 */ u16 atk;

@@ -527,7 +527,7 @@ void map_enter(int resume)
     Vec scale_b = { 2.0f, 3.0f, 2.0f };
     g->story = game_get_story();
     g->mission = game_get_mission();
-    g->unk24 = mission_get_stage();
+    g->stage_id = mission_get_stage();
     g->stage = dbg_var_get(6);
     asset_release(2, 0);
     asset_load(2, 0, g->stage);
@@ -611,13 +611,13 @@ void map_enter(int resume)
                 g->flags |= 0x100000;
             }
             g->gold = game_get_gold();
-            g->unk36[0] = script->header.value10[0] * 10;
-            g->unk36[1] = script->header.value10[1] * 10;
-            g->unk36[2] = script->header.value10[2] * 10;
-            g->unk36[3] = script->header.value10[3] * 10;
-            g->unk36[4] = script->header.value10[4] * 10;
-            g->unk36[5] = script->header.value10[5] * 10;
-            g->unk36[6] = script->header.value10[6] * 10;
+            g->facility_price[0] = script->header.value10[0] * 10;
+            g->facility_price[1] = script->header.value10[1] * 10;
+            g->facility_price[2] = script->header.value10[2] * 10;
+            g->facility_price[3] = script->header.value10[3] * 10;
+            g->facility_price[4] = script->header.value10[4] * 10;
+            g->facility_price[5] = script->header.value10[5] * 10;
+            g->facility_price[6] = script->header.value10[6] * 10;
             map_build_bases();
             map_spawn_units();
             place_models();
@@ -675,7 +675,7 @@ void map_enter(int resume)
         map_menu_panels[0].flags |= 1;
         popup_reset();
         map_radar_init();
-        g->unk5F0 |= 1;
+        g->radar_flags |= 1;
         map_status_init();
         map_unit_info_init();
         map_sel_panel_init();
@@ -689,7 +689,7 @@ void map_enter(int resume)
     }
     if (resume != 0) {
         g->flags &= ~0x400;
-        g->unk5F0 |= 1;
+        g->radar_flags |= 1;
         g->unk78 = battle_get_winner();
         if (g->unk78 == 0) {
             g_map_units[1][g->sel_enemy].flags &= ~2;
@@ -953,13 +953,13 @@ void map_draw_hud(void)
             }
         }
     }
-    if (TestBit(g->unk5F0, 0)) {
+    if (TestBit(g->radar_flags, 0)) {
         if ((g->mode == 0 && g->phase >= 10) || (g->mode == 2 && g->phase != 0xB) || g->mode == 9 || g->mode == 3 || g->mode == 4) {
-            g->unk5F0 |= 0x8000;
-            g->unk5F0 &= ~0x4000;
+            g->radar_flags |= 0x8000;
+            g->radar_flags &= ~0x4000;
         } else {
-            g->unk5F0 |= 0x4000;
-            g->unk5F0 &= ~0x8000;
+            g->radar_flags |= 0x4000;
+            g->radar_flags &= ~0x8000;
         }
         map_radar_update();
     }
@@ -1941,7 +1941,7 @@ void map_script_step(void)
         } else {
             map_radar_init();
             g->radar_alpha = 0;
-            g->unk5F0 |= 1;
+            g->radar_flags |= 1;
             if (TestBit(g->flags, 0xB) == 0) {
                 g->mode = 0;
                 map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
@@ -2157,7 +2157,7 @@ void map_script_step(void)
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
                 CU_066c.flags |= 4;
-                CU_066c.unk1A = map_terrain_at((Vec*) &CU_066c.x);
+                CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
                 CU_066c.y = CU_066c.y + CU_066c.unk20;
                 model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
@@ -2188,7 +2188,7 @@ void map_script_step(void)
                 CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
                 CU_066c.flags |= 4;
-                CU_066c.unk1A = map_terrain_at((Vec*) &CU_066c.x);
+                CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
                 CU_066c.y = CU_066c.y + CU_066c.unk20;
                 model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
@@ -2892,8 +2892,8 @@ void map_input(void)
                         g->menu_state |= 1;
                         g->menu_state |= 0x400;
                         g->unk8++;
-                        if (TestBit(g->unk5F0, 0)) {
-                            g->unk5F0 |= 0x8000;
+                        if (TestBit(g->radar_flags, 0)) {
+                            g->radar_flags |= 0x8000;
                         }
                         g->menu_base = g->hover_unit;
                         g->unk30 = g->hover_side;
@@ -2971,8 +2971,8 @@ void map_input(void)
                     g->menu_state |= 1;
                     g->menu_state |= 0x400;
                     g->unk8++;
-                    if (TestBit(g->unk5F0, 0)) {
-                        g->unk5F0 |= 0x8000;
+                    if (TestBit(g->radar_flags, 0)) {
+                        g->radar_flags |= 0x8000;
                     }
                     g->menu_base = g->hover_unit;
                     g->unk30 = g->hover_side;
@@ -3180,8 +3180,8 @@ void map_input(void)
                     g->phase = 0;
                     g->stat_flags |= 0x2000;
                     g->unk8++;
-                    g->unk5F0 |= 0x400;
-                    g->unk5F0 |= 1;
+                    g->radar_flags |= 0x400;
+                    g->radar_flags |= 1;
                     g->unk8++;
                 }
                 if (g->phase == 0xB) {
@@ -3197,12 +3197,12 @@ void map_input(void)
                     g->phase = 0xB;
                     goto done_cfec;
                 }
-                if (((u32) ph <= 1 || ph == 2) && TestBit(g->unk5F0, 0)) {
+                if (((u32) ph <= 1 || ph == 2) && TestBit(g->radar_flags, 0)) {
                     snd_play(0x9002);
                     g->phase = 0xA;
                     g->stat_flags |= 0x1000;
                     g->unk8++;
-                    g->unk5F0 |= 0x800;
+                    g->radar_flags |= 0x800;
                     g->unk8++;
                     goto done_cfec;
                 }
@@ -3758,8 +3758,8 @@ done_cfec:
                     g->stat_flags |= 1;
                     g->stat_flags |= 0x400;
                     g->unk8++;
-                    if (TestBit(g->unk5F0, 0)) {
-                        g->unk5F0 |= 0x1000;
+                    if (TestBit(g->radar_flags, 0)) {
+                        g->radar_flags |= 0x1000;
                         g->unk8++;
                     }
                     g->sel_state |= 1;
@@ -3770,8 +3770,8 @@ done_cfec:
                     g->unk8++;
                 }
             } else if (g->mode == 1) {
-                if (TestBit(g->unk5F0, 0)) {
-                    g->unk5F0 |= 0x2000;
+                if (TestBit(g->radar_flags, 0)) {
+                    g->radar_flags |= 0x2000;
                     g->unk8++;
                     g->stat_flags |= 0x800;
                     g->unk8++;
@@ -4378,13 +4378,13 @@ void map_on_script_loaded(void)
     g->end_day = script->header.end_day;
     g->end_hour = script->header.end_hour;
     g->end_minute = script->header.end_minute;
-    g->unk36[0] = script->header.value10[0] * 10;
-    g->unk36[1] = script->header.value10[1] * 10;
-    g->unk36[2] = script->header.value10[2] * 10;
-    g->unk36[3] = script->header.value10[3] * 10;
-    g->unk36[4] = script->header.value10[4] * 10;
-    g->unk36[5] = script->header.value10[5] * 10;
-    g->unk36[6] = script->header.value10[6] * 10;
+    g->facility_price[0] = script->header.value10[0] * 10;
+    g->facility_price[1] = script->header.value10[1] * 10;
+    g->facility_price[2] = script->header.value10[2] * 10;
+    g->facility_price[3] = script->header.value10[3] * 10;
+    g->facility_price[4] = script->header.value10[4] * 10;
+    g->facility_price[5] = script->header.value10[5] * 10;
+    g->facility_price[6] = script->header.value10[6] * 10;
     map_build_bases();
     map_spawn_units();
     place_models();
@@ -4504,7 +4504,7 @@ void map_spawn_units(void)
         for (j = 0; j < 8; j++) {
             g_map_units[k][j].flags = 0;
             g_map_units[k][j].flags2 = 0;
-            g_map_units[k][j].unk8 = 0;
+            g_map_units[k][j].respawn_timer = 0;
             g_map_units[k][j].base = 0xFF;
             g_map_units[k][j].timer = 0;
             if (k != 2) {
@@ -4639,7 +4639,7 @@ void map_spawn_units(void)
                             if (side == 0) {
                                 g_map_units[side][unit].flags &= ~2;
                                 model_set_default_set(side * 8 + unit, 0);
-                                g_map_units[side][unit].unk1A = map_terrain_at((Vec*) &g_map_units[side][unit].x);
+                                g_map_units[side][unit].terrain = map_terrain_at((Vec*) &g_map_units[side][unit].x);
                             } else {
                                 g_map_units[side][unit].flags |= 2;
                                 model_set_default_set(side * 8 + unit, 4);
@@ -4677,8 +4677,8 @@ void map_units_upkeep(void)
         for (i = 0; i < n; i++) {
             slot = s * 8 + i;
             if (TestBit(g_map_units[s][i].flags, 4)) {
-                if (g_map_units[s][i].unk8 != 0) {
-                    g_map_units[s][i].unk8--;
+                if (g_map_units[s][i].respawn_timer != 0) {
+                    g_map_units[s][i].respawn_timer--;
                 } else if (s == 0 && g->hq_player != 0xFF) {
                     if (node_of(&g_map_units[2][g->hq_player])->owner == 0) {
                         g_map_units[s][i].base = g->hq_player;
@@ -4845,7 +4845,7 @@ int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx)
                 u->unk28 = 0.0f;
             }
         }
-        u->unk1A = map_terrain_at((Vec*) &u->x);
+        u->terrain = map_terrain_at((Vec*) &u->x);
         u->y = u->y + u->unk20;
         model_set_pos(slot, (Vec*) &u->x);
         model_set_visible(slot, 1);
@@ -5135,16 +5135,16 @@ void map_units_move(void)
                     enter_node(&g_map_units[s][i], s * 8 + i);
                     bounds_fail(s, i);
                 }
-                g_map_units[s][i].unk1A = map_terrain_at((Vec*) &g_map_units[s][i].x);
+                g_map_units[s][i].terrain = map_terrain_at((Vec*) &g_map_units[s][i].x);
                 g_map_units[s][i].y += g_map_units[s][i].unk20;
-                if (g_map_units[s][i].unk1A == 0x63) {
+                if (g_map_units[s][i].terrain == 0x63) {
                     g_map_units[s][i].z -= g_map_units[s][i].vel_z;
-                    g_map_units[s][i].unk1A = map_terrain_at((Vec*) &g_map_units[s][i].x);
-                    if (g_map_units[s][i].unk1A == 0x63) {
+                    g_map_units[s][i].terrain = map_terrain_at((Vec*) &g_map_units[s][i].x);
+                    if (g_map_units[s][i].terrain == 0x63) {
                         g_map_units[s][i].z += g_map_units[s][i].vel_z;
                         g_map_units[s][i].x -= g_map_units[s][i].vel_x;
-                        g_map_units[s][i].unk1A = map_terrain_at((Vec*) &g_map_units[s][i].x);
-                        if (g_map_units[s][i].unk1A == 0x63) {
+                        g_map_units[s][i].terrain = map_terrain_at((Vec*) &g_map_units[s][i].x);
+                        if (g_map_units[s][i].terrain == 0x63) {
                             g_map_units[s][i].z -= g_map_units[s][i].vel_z;
                             g_map_units[s][i].flags &= ~2;
                             model_play_set(s * 8 + i, 0);
@@ -5692,7 +5692,7 @@ done:
                     g_map_units[g->engage_side][g->engage_target].flags &= ~1;
                     g_map_units[g->engage_side][g->engage_target].flags &= ~2;
                     g_map_units[g->engage_side][g->engage_target].flags |= 0x10;
-                    g_map_units[g->engage_side][g->engage_target].unk8 = 0x2328;
+                    g_map_units[g->engage_side][g->engage_target].respawn_timer = 0x2328;
                     model_set_visible(g->engage_target + g->engage_side * 8, 0);
                 }
             }
@@ -6343,7 +6343,7 @@ void map_radar_init(void)
     f32 ub;
     f32 vb;
 
-    g_map.unk5F0 = 0;
+    g_map.radar_flags = 0;
     g_map.radar_draw_count = 0;
     g_map.radar_alpha = 0x80;
     g_map.radar_x = 0x10;
@@ -6495,22 +6495,22 @@ void map_radar_update(void)
     f32 hp;
     int i;
 
-    if (TestBit(g->unk5F0, 0xB)) {
+    if (TestBit(g->radar_flags, 0xB)) {
         if (step_down_f32(&g->radar_sprite[0].s.y, -520.0f, 30.1f) == 0) {
-            g->unk5F0 &= ~0x800;
+            g->radar_flags &= ~0x800;
             g->unk8--;
-            g->unk5F0 &= ~1;
+            g->radar_flags &= ~1;
         }
         g->radar_y = (int) (235.0f + g->radar_sprite[0].s.y);
     }
-    if (TestBit(g->unk5F0, 0xA)) {
+    if (TestBit(g->radar_flags, 0xA)) {
         if (step_up_f32(&g->radar_sprite[0].s.y, -219.0f, 30.1f) == 0) {
-            g->unk5F0 &= ~0x400;
+            g->radar_flags &= ~0x400;
             g->unk8--;
         }
         g->radar_y = (int) (235.0f + g->radar_sprite[0].s.y);
     }
-    if (TestBit(g->unk5F0, 0xC)) {
+    if (TestBit(g->radar_flags, 0xC)) {
         step_up_f32(&g->radar_sprite[0].s.w, 270.0f, 18.0f);
         if (step_up_f32(&g->radar_sprite[0].s.h, 270.0f, 18.0f) == 0) {
             g->radar_sprite[1].s.w = 16.0f;
@@ -6521,11 +6521,11 @@ void map_radar_update(void)
             g->radar_sprite[3].s.h = 16.0f;
             g->radar_sprite[4].s.w = 32.0f;
             g->radar_sprite[4].s.h = 32.0f;
-            g->unk5F0 &= ~0x1000;
+            g->radar_flags &= ~0x1000;
             g->unk8--;
         }
     }
-    if (TestBit(g->unk5F0, 0xD)) {
+    if (TestBit(g->radar_flags, 0xD)) {
         g->radar_sprite[1].s.w = 8.0f;
         g->radar_sprite[1].s.h = 8.0f;
         g->radar_sprite[2].s.w = 8.0f;
@@ -6536,20 +6536,20 @@ void map_radar_update(void)
         g->radar_sprite[4].s.h = 16.0f;
         step_down_f32(&g->radar_sprite[0].s.w, 90.0f, 18.0f);
         if (step_down_f32(&g->radar_sprite[0].s.h, 90.0f, 18.0f) == 0) {
-            g->unk5F0 &= ~0x2000;
+            g->radar_flags &= ~0x2000;
             g->unk8--;
         }
     }
-    if (TestBit(g->unk5F0, 0xE)) {
+    if (TestBit(g->radar_flags, 0xE)) {
         if (step_up_u8(&g->radar_alpha, 0x80, 0x20) == 0) {
-            g->unk5F0 &= ~0x4000;
+            g->radar_flags &= ~0x4000;
         }
         g->radar_sprite[0].s.color[3] = g->radar_sprite[1].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[3].s.color[3] =
             g->radar_sprite[4].s.color[3] = (g->radar_alpha / 4) * 3;
     }
-    if (TestBit(g->unk5F0, 0xF)) {
+    if (TestBit(g->radar_flags, 0xF)) {
         if (step_down_u8(&g->radar_alpha, 0, 0x20) == 0) {
-            g->unk5F0 &= ~0x8000;
+            g->radar_flags &= ~0x8000;
         }
         g->radar_sprite[0].s.color[3] = g->radar_sprite[1].s.color[3] = g->radar_sprite[2].s.color[3] = g->radar_sprite[3].s.color[3] =
             g->radar_sprite[4].s.color[3] = (g->radar_alpha / 4) * 3;
@@ -6785,7 +6785,7 @@ void map_status_update(void)
         if (f != NULL) {
             g_map_units[g->sel_side][g->sel_unit].id = f->marshal;
         }
-        game_set_terrain(g_map_units[g->sel_side][g->sel_unit].unk1A);
+        game_set_terrain(g_map_units[g->sel_side][g->sel_unit].terrain);
         if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) && !TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 0)) {
             MapNode* n = (MapNode*) g_map_units[2][g_map_units[g->sel_side][g->sel_unit].base].data;
             if (n->facility_a == 3 || n->facility_b == 3) {
@@ -6807,8 +6807,8 @@ void map_status_update(void)
             g->stat_anim[3] = 162.0f;
             g->stat_side = 0;
             g->stat_mon = 1;
-            g->unk5F0 |= 1;
-            g->unk5F0 |= 0x4000;
+            g->radar_flags |= 1;
+            g->radar_flags |= 0x4000;
             g->radar_x = 0x10;
             g->radar_y = 0x10;
             g->radar_w = 0x6A;
@@ -7394,7 +7394,7 @@ void map_draw_monster_status(u8 alpha)
         MAP_NUM_A(0, (f32) (g->stat_x + 0xB8), (f32) (g->stat_y + 0x84), 24.0f, 24.0f, 6.0f, alpha, "%4d", m->stats.rating);
     }
     if (m->id != MONSTER_NONE) {
-        ui_draw_icon_alpha(m->def->unk0_hi + 0xB, (f32) (g->stat_x + 0xAC), (f32) (g->stat_y + 0xC0), 32.0f, 32.0f, alpha);
+        ui_draw_icon_alpha(m->def->class_id + 0xB, (f32) (g->stat_x + 0xAC), (f32) (g->stat_y + 0xC0), 32.0f, 32.0f, alpha);
         g->stat_icon.color[0] = m->stats.aff[0];
         g->stat_icon.color[1] = m->stats.aff[1];
         g->stat_icon.color[2] = m->stats.aff[2];
@@ -7673,7 +7673,7 @@ void map_draw_sel_panel(void)
         g->sel_side_icon.image = asset_get_image(5, g_map_units[g->sel_side][g->sel_unit].id, 0);
     }
     hud_draw_sprite(&g->sel_side_icon);
-    if (TestBit(g->unk5F0, 0)) {
+    if (TestBit(g->radar_flags, 0)) {
         g->outline.color.a = g->sel_alpha;
         if (g->phase != 0xA) {
             sel_outline_update();
@@ -7833,7 +7833,7 @@ void map_draw_unit_info(void)
         g->info_cursor.trail.color.a = 0;
         g->info_state &= ~0x80000;
     }
-    game_set_terrain(g_map_units[g->unk30][g->unk31].unk1A);
+    game_set_terrain(g_map_units[g->unk30][g->unk31].terrain);
     a = army_slot_refresh(g->unk30, g->unk31, -1, 0);
     if (g->phase == 0xE) {
         if (g->info_timer != 0) {
@@ -8334,14 +8334,14 @@ void map_draw_base_list(void)
     if (TestBit(g->menu_state, 11)) {
         if (step_down_f32(&g->list_anim, -280.0f, 26.4f) == 0) {
             g->menu_state &= ~0x800;
-            g->unk5F0 |= 1;
+            g->radar_flags |= 1;
             g->unk8--;
             g->menu_state &= ~1;
             g->phase = 0;
             g->menu_slot = 0;
             g->unkC47 = 0;
             g->menu_mon = 1;
-            g->unk5F0 |= 0x4000;
+            g->radar_flags |= 0x4000;
         }
         f = g->win_anim_x * 0.5f + (-1.0f * g->list_anim + 640.0f - 280.0f);
         g->list_x = (s32) g->list_anim;
@@ -9663,7 +9663,7 @@ static void push_step(void)
                 vec_step_toward((Vec*) &p->x, (Vec*) &p->push_x, (s32*) &p->push_timer);
                 t = map_terrain_at((Vec*) &p->x);
                 if (t != 0x63) {
-                    p->unk1A = t;
+                    p->terrain = t;
                     p->y = p->y + p->unk20;
                     model_set_pos(grp * 8 + i, (Vec*) &p->x);
                     p->flags |= 4;
@@ -9727,7 +9727,7 @@ int map_engage_step(void)
                 a->flags &= ~1;
                 a->flags &= ~2;
                 a->flags |= 0x10;
-                a->unk8 = 0x2328;
+                a->respawn_timer = 0x2328;
                 model_set_visible(g->sel_player, 0);
                 g->retreat_a_timer = 0;
             }
@@ -9748,7 +9748,7 @@ int map_engage_step(void)
                     b->flags &= ~1;
                     b->flags &= ~2;
                     b->flags |= 0x10;
-                    b->unk8 = 0x2328;
+                    b->respawn_timer = 0x2328;
                     model_set_visible(g->sel_enemy + 8, 0);
                     g->retreat_b_timer = 0;
                 }
@@ -9819,7 +9819,7 @@ int map_engage_step(void)
                         g->retreat_a_timer = 0;
                     } else {
                         *(Vec*) &a->x = tmp;
-                        a->unk1A = map_terrain_at((Vec*) &a->x);
+                        a->terrain = map_terrain_at((Vec*) &a->x);
                         a->y = a->y + a->unk20;
                         model_set_pos(g->sel_player, (Vec*) &a->x);
                         a->flags |= 4;
@@ -9850,7 +9850,7 @@ int map_engage_step(void)
                         g->retreat_b_timer = 0;
                     } else {
                         *(Vec*) &b->x = tmp;
-                        b->unk1A = map_terrain_at((Vec*) &b->x);
+                        b->terrain = map_terrain_at((Vec*) &b->x);
                         b->y = b->y + b->unk20;
                         model_set_pos(g->sel_enemy + 8, (Vec*) &b->x);
                         b->flags |= 4;
@@ -10305,15 +10305,15 @@ void map_fx_update(void)
                 u->dust_alpha = 0x30;
             }
             if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
-                if (u->unk1A == 5) {
+                if (u->terrain == 5) {
                     step_up_u8(&u->spark_alpha, 0x20, 2);
                     g->fx.spark_a.color.a = u->spark_alpha;
                     hud_draw_sparks(&g->fx.spark_a, u->spark_view);
-                } else if (u->unk1A == 2 || u->unk1A == 3) {
+                } else if (u->terrain == 2 || u->terrain == 3) {
                     step_up_u8(&u->spark_alpha, 0x80, 8);
                     g->fx.spark_b.color.a = u->spark_alpha;
                     hud_draw_sparks(&g->fx.spark_b, u->spark_view);
-                } else if (u->unk1A == 1) {
+                } else if (u->terrain == 1) {
                     step_up_u8(&u->spark_alpha, 0x80, 8);
                     g->fx.spark_c.color.a = u->spark_alpha;
                     hud_draw_sparks(&g->fx.spark_c, u->spark_view);
@@ -10637,9 +10637,9 @@ static u16 facility_price(MapNode* node)
         }
     }
     if (cheap) {
-        return g->unk36[g->menu_slot] * 3 / 4;
+        return g->facility_price[g->menu_slot] * 3 / 4;
     }
-    return g->unk36[g->menu_slot];
+    return g->facility_price[g->menu_slot];
 }
 
 static u16 shop_price(MapNode* node, u8 slot)
