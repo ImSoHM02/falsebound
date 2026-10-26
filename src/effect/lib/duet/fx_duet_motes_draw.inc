@@ -13,15 +13,19 @@ static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
     s32 n;
     s32 i;
     s32 j;
-    s32 spin;
     s32 ang;
-    f32 sz;
+    s32 spin;
     f32 sn;
+    f32 sz;
     f32 cs;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
-    spin = w->spin_m * w->frame;
     ot = fn_800A1998();
     n = w->count;
+    spin = w->spin_m * w->frame;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -50,11 +54,15 @@ static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
     for (i = 0; i < n; i++) {
         for (j = 0; j < 64; j++) {
             if (w->prog_m[i][j] > 0 && w->prog_m[i][j] < 0x4000) {
-                q.color.r = w->col_m[0];
-                q.color.g = w->col_m[1];
-                q.color.b = w->col_m[2];
-                q.color.a = sc->alpha_m[i][j];
-                ang = j * 0x1850 + ((j % 3) * 0x850 + spin);
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = w->col_m[0];
+                cg = w->col_m[1];
+                cb = w->col_m[2];
+                ca = sc->alpha_m[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
                 math_world_to_view(&sc->pos_m[i][j], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
                 sz = sc->size_m[i][j];

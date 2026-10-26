@@ -1017,3 +1017,12 @@ b`) plus an `FxWaveCtl* ctl` parameter (the cast copy of an `FxSlfCtl*` paramete
 `fin`; `_unresolved` from a dump: the third loop's temps were one neighbour short of the second sweep, and passing `arg`
 itself to the three callees keeps the parameter live as a coalesced copy that supplies it; the first loop counts with its own
 `j`. `.rodata` was already identical. Details: `effect-lib.md` "Lane Z1".
+
+### Lane D1 (2026-10-26): the duet trio b115, b124, b126 linked
+
+`.rodata` first: the block that follows the pool prefix is the same in all three modules although their starts differ, so it is an
+uncalled library start (`duet/fx_duet_init_lib.inc`) with each module's own start after `_unresolved`; that alone made every
+pool-only function exact. Then the shared bodies (`fx_duet_place`, `fx_duet_motes_draw`, `fx_duet_streaks_draw`, `duet_step.inc`)
+and the three `_unresolved` (the start returns 0 through an attach-point helper: a behaviour fix). Details: `effect-lib.md` "Lane D1
+(2026-10-26)".
+

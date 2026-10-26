@@ -13,9 +13,9 @@
 /* The volley step's aim (fx_volley_aim): the controller's two angles of the line from pa to pb. */
 static inline void fx_duet_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec b;
-    Vec a;
     Vec d;
+    Vec a;
+    Vec b;
     f32 len;
 
     a = *pa;
@@ -32,12 +32,11 @@ static inline void fx_duet_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
 {
     FxDuetScratch sc;
+    FxDuetScratch* sp = &sc;
     s32 i;
     s32 j;
     s32 done;
     s32 fin;
-    s32 n;
-    s32 m;
 
     fn_800A1998();
     done = 0;
@@ -45,7 +44,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     for (i = 0; i < w->count; i++) {
         w->dst = ctl->dst;
         PSVECSubtract(&w->dst, &w->pos[i], &w->dir);
-        sc.len[i] = PSVECMag(&w->dir);
+        sp->len[i] = PSVECMag(&w->dir);
         fx_duet_aim(ctl, &w->pos[i], &w->dst);
         ctl->pos = w->pos[i];
         ctl->scale.x = 1.0f;
@@ -107,7 +106,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
                 if (0xFFFF <= w->stage && w->prog_m[i][j] < 0) {
                     w->prog_m[i][j] = 0x4000;
                 } else if (w->kind_m[i][j] == 0) {
-                    w->prog_m[i][j] = w->rate_m + (w->acc_m * w->frame + w->prog_m[i][j]);
+                    w->prog_m[i][j] += w->acc_m * w->frame + w->rate_m;
                 } else {
                     w->prog_m[i][j] += w->rate_m;
                 }
@@ -130,7 +129,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     if (done == 0x40) {
         fin = 1;
     }
-    n = 0;
+    done = 0;
     for (i = 0; i < w->count; i++) {
         if (w->on[i] != 0) {
             if (w->hit[i] < 0x4000) {
@@ -154,7 +153,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
                 } else {
                     w->prog_r[i][j] -= 0x4000;
                 }
-                w->org_r[i][j] = sc.pos[i];
+                w->org_r[i][j] = sp->pos[i];
             }
         }
     }
@@ -172,7 +171,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
             if (0xFFFF <= w->stage && w->prog_p[i] < 0) {
                 w->prog_p[i] = 0x4000;
             } else {
-                w->prog_p[i] = w->rate_p + (w->acc_p * w->frame + w->prog_p[i]);
+                w->prog_p[i] += w->acc_p * w->frame + w->rate_p;
             }
             if (w->prog_p[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -180,20 +179,20 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
                     w->start_p[i] = w->dst;
                     w->lap_p[i]++;
                 } else {
-                    n++;
+                    done++;
                     w->prog_p[i] = 0x4000;
                 }
             }
         }
-        if (n == 0x80) {
+        if (done == 0x80) {
             fin++;
         }
-        m = 0;
+        done = 0;
         for (i = 0; i < 96; i++) {
             if (0xFFFF <= w->stage && w->prog_o[i] < 0) {
                 w->prog_o[i] = 0x4000;
             } else {
-                w->prog_o[i] = w->rate_o + (w->acc_o * w->frame + w->prog_o[i]);
+                w->prog_o[i] += w->acc_o * w->frame + w->rate_o;
             }
             if (w->prog_o[i] > 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -201,12 +200,12 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
                     w->start_o[i] = w->dst;
                     w->lap_o[i]++;
                 } else {
-                    m++;
+                    done++;
                     w->prog_o[i] = 0x4000;
                 }
             }
         }
-        if (m == 0x60) {
+        if (done == 0x60) {
             fin++;
         }
     }

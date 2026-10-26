@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/duet/fx_duet_init.inc" /* @text 0x574 */
+#include "effect/lib/duet/fx_duet_init_lib.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD38 */
 #include "effect/lib/duet/fx_duet_step.inc" /* @text 0xF98 */
 #include "effect/lib/duet/fx_duet_place.inc" /* @text 0x1ABC */
@@ -24,14 +24,39 @@
 #include "effect/lib/duet/fx_duet_motes_draw.inc" /* @text 0x372C */
 #include "effect/lib/misc/fx_streaks_place.inc" /* @text 0x3A7C */
 #include "effect/lib/duet/fx_duet_streaks_draw.inc" /* @text 0x3BB0 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
+static s32 fx_duet_init(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w);
+/* The start's attachment points (an inline helper in the original, as in b123 and b128: its values are temporaries). */
+static inline void fx_b124_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x1B);
+    fn_800ACEB0(t0, 1, 0x1A);
+    fn_800ACEB0(t0, 2, 0x16);
+    fn_800ACEB0(t0, 3, 0x15);
+    fn_800ACEB0(t1, 0, 1);
+}
+
 /*
- * The effect function of b124: two shots from attachment points 0x1B and 0x16 of the first target (the streaks
- * follow the lines 0x1A-0x1B and 0x15-0x16) at attachment point 1 of the second. The start saves the camera's eye and
- * interest. The second streak starts growing at frame 0x3E, the first at 0x43; the duet runs from frame 0x32, its impact
- * from 0x47, the streaks end at 0x5F and the fade-out starts at 0x64. From frame 0x46 to 0x77 the camera bobs by
- * (8 - 8 (f - 0x46) / 50) sin(f * 0x4000) and is put back otherwise until the effect is over; it ends at frame 0x12C.
+ * The effect function of b124: two shots from attachment points 0x1B and 0x16 of the first target (the streaks follow
+ * the lines 0x1A-0x1B and 0x15-0x16) at attachment point 1 of the second. The start saves the camera's eye and
+ * interest. The start call returns 0 at once (no frame runs on it). The second streak starts growing at frame 0x3E,
+ * the first at 0x43; the duet runs from frame 0x32, its impact from 0x47, the streaks end at 0x5F and the fade-out
+ * starts at 0x64. From frame 0x46 to 0x77 the camera bobs by (8 - 8 (f - 0x46) / 50) sin(f * 0x4000) and is put back
+ * otherwise until the effect is over; it ends at frame 0x12C.
  */
 s32 _unresolved(FxDuetTop* w, s32 cmd)
 {
@@ -42,9 +67,9 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxDuetWork* d = &w->d;
     Vec dir;
+    s32 f;
     s32 t0;
     s32 t1;
-    s32 f;
     s32 ret;
 
     if (cmd >= 0) {
@@ -61,13 +86,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x1B);
-        fn_800ACEB0(t0, 1, 0x1A);
-        fn_800ACEB0(t0, 2, 0x16);
-        fn_800ACEB0(t0, 3, 0x15);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b124_attach_points();
+        return 0;
     }
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
@@ -117,21 +137,21 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         if (f >= 0x46 && f < 0x78) {
             f32 amp;
             f32 t;
-            f32 zero;
+            f32 dz;
+            f32 dx;
 
-            fn_800A99F4(f << 13);
-            zero = 0.0f;
+            dx = 0.0f * fn_800A99F4(f << 13);
             t = 8.0f * (f32)(f - 0x46);
             amp = (8.0f - t / 50.0f) * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-            fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+            dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
             d->cam[2] = d->cam[0];
             d->cam[3] = d->cam[1];
             d->cam[2].y = d->cam[2].y + amp;
             d->cam[3].y = d->cam[3].y + amp;
-            d->cam[2].x = d->cam[2].x + zero;
-            d->cam[3].x = d->cam[3].x + zero;
-            d->cam[2].z = d->cam[2].z + zero;
-            d->cam[3].z = d->cam[3].z + zero;
+            d->cam[2].x = d->cam[2].x + dx;
+            d->cam[3].x = d->cam[3].x + dx;
+            d->cam[2].z = d->cam[2].z + dz;
+            d->cam[3].z = d->cam[3].z + dz;
             cam_set_eye(0, &d->cam[2]);
             cam_set_interest(0, &d->cam[3]);
         } else {
@@ -153,3 +173,4 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/duet/fx_duet_init.inc" /* @text 0x574 */

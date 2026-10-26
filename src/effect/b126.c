@@ -10,7 +10,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/duet/fx_duet_init_p2.inc" /* @text 0x48C */
+#include "effect/lib/duet/fx_duet_init_lib.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC4C */
 #include "effect/lib/duet/fx_duet_step_r1.inc" /* @text 0xEAC */
 #include "effect/lib/duet/fx_duet_place.inc" /* @text 0x19D0 */
@@ -24,14 +24,40 @@
 #include "effect/lib/duet/fx_duet_motes_draw.inc" /* @text 0x3640 */
 #include "effect/lib/misc/fx_streaks_place.inc" /* @text 0x3990 */
 #include "effect/lib/duet/fx_duet_streaks_draw.inc" /* @text 0x3AC4 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+static s32 fx_duet_init_p2(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w);
+/* The start's attachment points (an inline helper in the original, as in b123 and b128: its values are temporaries). */
+static inline void fx_b126_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x28);
+    fn_800ACEB0(t0, 1, 0x29);
+    fn_800ACEB0(t0, 2, 0x2D);
+    fn_800ACEB0(t0, 3, 0x2E);
+    fn_800ACEB0(t0, 4, 0x22);
+    fn_800ACEB0(t0, 5, 0x23);
+    fn_800ACEB0(t1, 0, 1);
+}
+
 /*
- * The effect function of b126: three shots from attachment points 0x28, 0x2D and 0x22 of the first target (the
- * streaks follow the lines 0x29-0x28, 0x2E-0x2D and 0x23-0x22) at attachment point 1 of the second, without a camera
- * shake. The third
- * streak grows from frame 0x4D, the first from 0x55, the second from 0x68; the duet runs from frame 0x32, its impact
- * from 0x52, the streaks end and the fade-out starts at 0x78; the effect ends at frame 0x12C.
+ * The effect function of b126: three shots from attachment points 0x28, 0x2D and 0x22 of the first target (the streaks
+ * follow the lines 0x29-0x28, 0x2E-0x2D and 0x23-0x22) at attachment point 1 of the second, without a camera shake.
+ * The start call returns 0 at once (no frame runs on it). The third streak grows from frame 0x4D, the first from 0x55,
+ * the second from 0x68; the duet runs from frame 0x32, its impact from 0x52, the streaks end and the fade-out starts
+ * at 0x78; the effect ends at frame 0x12C.
  */
 s32 _unresolved(FxDuetTop* w, s32 cmd)
 {
@@ -59,15 +85,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         w->ctl.rx = 0;
         w->ctl.ry = 0;
         w->ctl.rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x28);
-        fn_800ACEB0(t0, 1, 0x29);
-        fn_800ACEB0(t0, 2, 0x2D);
-        fn_800ACEB0(t0, 3, 0x2E);
-        fn_800ACEB0(t0, 4, 0x22);
-        fn_800ACEB0(t0, 5, 0x23);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b126_attach_points();
+        return 0;
     }
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
@@ -133,3 +152,4 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/duet/fx_duet_init_p2.inc" /* @text 0x48C */
