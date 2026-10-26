@@ -1,3 +1,22 @@
+/*
+ * Resets the effect's burst phase (level, flag and fade-out counter 0) and sets its size: the base size, or the
+ * base size times the controller-wide factor at 0x2C when the phase is on. Inlined: the zero is a frontend temp, so
+ * the compare reuses the zero register of the store loop before it.
+ */
+static inline void fx_streams_burst_reset_p2(FxStreamsWork* w)
+{
+    s32 zero = 0;
+
+    w->w9ac = zero;
+    w->w9b4 = zero;
+    w->w9b8 = zero;
+    if (zero == 0) {
+        w->w9cc = w->w9c0;
+    } else {
+        w->w9cc = w->w9c0 * w->w2c;
+    }
+}
+
 /* Patched from fx_streams_init: same layout, other start values. */
 /*
  * Start state of a stream burst: loads four textures (the result is 5 when one is missing, else 0), sets the scale of
@@ -9,6 +28,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
 {
     s32 ret;
     u32 i;
+    u32 j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -69,10 +89,10 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w648[7] = 0x80;
     w->w634 = 0x800;
     w->w638 = 1.05f;
-    for (i = 0; i < 16; i++) {
-        w->prog_h[i] = ((s32)(i * -16384)) / 16;
-        w->w710[i] = 16.0f;
-        w->laps_h[i] = 0;
+    for (j = 0; j < 16; j++) {
+        w->prog_h[j] = ((s32)(j * -16384)) / 16;
+        w->w710[j] = 16.0f;
+        w->laps_h[j] = 0;
     }
     w->rate_h = 0x600;
     w->w750 = 2.0f;
@@ -101,18 +121,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w9c0 = 48.0f;
     w->w9c4 = 1.0f;
     w->w9c8 = 4.0f;
-    {
-        s32 zero = 0;
-
-        w->w9ac = zero;
-        w->w9b4 = zero;
-        w->w9b8 = zero;
-        if (zero == 0) {
-            w->w9cc = w->w9c0;
-        } else {
-            w->w9cc = w->w9c0 * w->w2c;
-        }
-    }
+    fx_streams_burst_reset_p2(w);
     w->w9dc[0] = 0x70;
     w->w9dc[1] = 0x78;
     w->w9dc[2] = 0x80;

@@ -25,10 +25,30 @@
 #define SLF_H_W 10.0f /* z181: 20 */
 #endif
 
+/*
+ * Resets the effect's burst phase (level, flag and fade-out counter 0) and sets its size: the base size, or the
+ * base size times the controller-wide factor at 0x2C when the phase is on. Inlined: the zero is a frontend temp, so
+ * the compare reuses the zero register of the store loop before it.
+ */
+static inline void fx_slf_burst_reset(FxSlfWork* w)
+{
+    s32 zero = 0;
+
+    w->w9b8 = zero;
+    w->w9c0 = zero;
+    w->w9c4 = zero;
+    if (zero == 0) {
+        w->w9d8 = w->w9cc;
+    } else {
+        w->w9d8 = w->w9cc * w->w2c;
+    }
+}
+
 static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
 {
     s32 ret;
     u32 i;
+    u32 j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -89,10 +109,10 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->col_rb[3] = 0x80;
     w->w690 = 0x800;
     w->w694 = 1.05f;
-    for (i = 0; i < 10; i++) {
-        w->prog_d[i] = ((s32)(i * -0x4000)) / 10;
-        w->r_d[i] = SLF_D_R;
-        w->laps_d[i] = 0;
+    for (j = 0; j < 10; j++) {
+        w->prog_d[j] = ((s32)(j * -0x4000)) / 10;
+        w->r_d[j] = SLF_D_R;
+        w->laps_d[j] = 0;
     }
     w->rate_d = 0x600;
     w->k_d = 2.0f;
@@ -121,18 +141,7 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->w9cc = SLF_H_R;
     w->w9d0 = SLF_H_W;
     w->w9d4 = 20.0f;
-    {
-        s32 zero = 0;
-
-        w->w9b8 = zero;
-        w->w9c0 = zero;
-        w->w9c4 = zero;
-        if (zero == 0) {
-            w->w9d8 = w->w9cc;
-        } else {
-            w->w9d8 = w->w9cc * w->w2c;
-        }
-    }
+    fx_slf_burst_reset(w);
     w->w9e8[0] = 0x80;
     w->w9e8[1] = 0x78;
     w->w9e8[2] = 0x70;

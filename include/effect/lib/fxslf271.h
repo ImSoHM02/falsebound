@@ -199,7 +199,6 @@ typedef struct FxSlf271Scratch {
     /* 0x00D8 */ u8 padd8[FX_SLF271_SCRATCH - 0xD8];
 } FxSlf271Scratch;
 
-static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w);
 static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w);
 static void fx_orbit32_place_slf271(void* unused, FxSlf271OrbitWork* w, FxSlf271OrbitScratch* s);
 static void fx_orbit32_draw_slf271(FxOrb64Ctl* host, FxSlf271OrbitWork* w, FxSlf271OrbitScratch* s);
