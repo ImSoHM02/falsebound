@@ -5188,3 +5188,35 @@ Tools (`build/cw/worker_tools/v2/`): `vr.py VARFILE [--apply NAME]` (variant run
 `fsc.py`), `tdis.py MOD FUNC [ours] [--stack]` (listing or stack-offset census), `rodump.py MOD [ours]` (pool words with floats),
 `bodycmp.py`, `rebody.py SRC DST [old=new]` (copy one body over another keeping the header), `fz.py OLD NEW` (fuzzy drops and
 rises), the `v_*.py` variant files.
+
+## Lane D1 (2026-10-26): the duet trio linked (b115, b124, b126)
+
+All three modules are exact and linked (.init pragma only; they have no `.data`).
+
+* **`.rodata` (all three, one fix):** the block `8, 24, 2, 15, 2.5, 0.2, 12, 3, 1.5, 10, 6, 1.15, 4, 48, 128, 64, 32, 20` that
+  follows the pool prefix is identical in the three modules although their starts use other values (b126's start has no 8.0,
+  b115's needs 5.0): it is the literal sequence of an uncalled library start. `duet/fx_duet_init_lib.inc` (duet_init.inc with
+  strip width 12.0 and length factor 3.0, the two literals no surviving function reads; the rest b124's) sits where each module's
+  own start was, and the own start (`fx_duet_init`, `_p1`, `_p2`) moves after `_unresolved` (prototype after the `.init` pragma);
+  its new literals (5.0 in b115/b126) land at the pool's end as in the target. `duet_init.inc` now `#undef`s its macros. Every
+  `no register words` function of the three (inits, `fx_pairs128_place_r2`, `fx_orbs3_draw_r2`, `fx_strip_quad`) went exact with it.
+* **`fx_duet_place`:** `i` declared last (the diagnosis: numbered below `q`), the progress read twice (`q = w->hit[i] - 0x4000;
+  p = w->hit[i];`, the target clamps the loaded copy), and the dip in a local computed before the position stores and negated at
+  the store (`z = w->arc_h * fn_800A99F4(p * 2); x = 0; y = ...; sc->pos[i].z = -z;`: the target calls sin before the x/y stores
+  and negates in place).
+* **`fx_duet_motes_draw` / `fx_duet_streaks_draw`:** `ot = fn_800A1998();` and `n = w->count;` before the spin product, `sn`
+  declared before `sz` (both diagnoses: numbered earlier); in the motes draw the angle `j * 0x1850 + (j % 3) * 0x850 + spin`
+  (the frontend turns `(IV + X) + spin` into the target's `IV + (X + spin)`; the other orders reassociate differently and
+  `(j % 3) * 0x850` written first swaps the counter and IV registers) and `u8 cr, cg, cb, ca` loaded first, stored after.
+* **`duet_step.inc`:** V2's volley levers (`FxDuetScratch* sp = &sc;` for `sp->len[i]`/`sp->pos[i]`, aim `Vec d, a, b`, `+=`
+  progress updates) and one count `done` for the motes, sparks and orbs (`li r6,0; mr r7,r6`: the later counts are temps).
+  GC/2.6 gives other code than GC/1.3.2 here (no dump), not needed.
+* **`_unresolved` (each module):** the start ends with `return 0;` (behaviour fix: the coverage C ran a first frame on the start
+  call, advancing the frame counter), its attachment points are a `static inline fx_bNNN_attach_points()` helper (b123/b128
+  pattern), the camera's x/z offsets are `dx = 0.0f * fn_800A99F4(f << 13)` / `dz = 0.0f * fn_800A99F4(frame * 0x3000 + 0x4000)`
+  as in b123, and `f` is declared before `t0, t1, ret`.
+
+Diagnoses: all held (the `i` / `sn` renumbering edits were cheap, about 5 min each); place about 10 min, motes draw about 35 min
+(angle association), streaks 5 min, step 10 min, `_unresolved` 10 min, `.rodata` 20 min. Tools in `build/cw/worker_tools/d1x/`
+(`sc.py` objdiff with `functionRelocDiffs=none` = report values, `vr.py` variant runner that follows one wrapper include,
+`pown.py` pool owners with anchor tracking, `dd.py` listing diff, `fz.py`, the `v_*.py` variant files).

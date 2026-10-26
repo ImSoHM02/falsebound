@@ -1101,7 +1101,8 @@ strip) along one of the first target's limbs; the impact adds the shared 128 spa
 (`on[i]`) counts up to 13 once its frame is reached; from 10 on the shot's motes restart as "kind 1" motes (another path that rises by
 `mb_rise`) until the fade-out, and a shot only flies while its streak runs. b124 and b115 save the camera and bob it (b124 frames 0x46-0x77 by
 `8 - 8 (f - 0x46) / 50`, b115 frames 0x64-0x86 with `/ 35`); b126 has no camera shake. The effect ends when the motes and one of the two impact
-groups are over. Original slip: b115's first streak tests the second streak's stage before counting (`on[1] < 13` then `on[0]++`); both start on
+groups are over. The start call only sets up (camera copies, start state, attachment points) and returns 0; the first
+frame runs on the next call. Original slip: b115's first streak tests the second streak's stage before counting (`on[1] < 13` then `on[0]++`); both start on
 the same frame, so nothing changes.
 
 **The scr80 beam (b028, b027; `include/effect/lib/fxscr80.h`).** The b032 family's screen-space beam (`FxScrMeshTop`) with 80 bands instead of

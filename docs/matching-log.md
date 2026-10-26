@@ -1003,3 +1003,12 @@ b123's camera-shake x/z offsets are `0.0f * fn_800A99F4(...)`, declarations `f, 
 surge start stand-in (as b129/b132), the uncalled library start `fx_volley_init` before the step and its two starts after
 `_unresolved`. The `fx_orbs3_draw` and `fx_pairs128_draw` copies of ten other modules took the same text (pairs128 exact
 everywhere, orbs3 pool-only), and z094's `fx_volley_place_r1` took S1's body. Details: `effect-lib.md` "Lane V2".
+
+### Lane D1 (2026-10-26): the duet trio b115, b124, b126 linked
+
+`.rodata` first: the block that follows the pool prefix is the same in all three modules although their starts differ, so it is an
+uncalled library start (`duet/fx_duet_init_lib.inc`) with each module's own start after `_unresolved`; that alone made every
+pool-only function exact. Then the shared bodies (`fx_duet_place`, `fx_duet_motes_draw`, `fx_duet_streaks_draw`, `duet_step.inc`)
+and the three `_unresolved` (the start returns 0 through an attach-point helper: a behaviour fix). Details: `effect-lib.md` "Lane D1
+(2026-10-26)".
+
