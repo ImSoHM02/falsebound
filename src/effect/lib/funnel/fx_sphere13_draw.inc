@@ -34,34 +34,30 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     FxQuadT q;
     Vec pts[4];
     f32 depth;
-    GfxOT* ot;
-    s16 v0 = w->v0;
-    s16 du = w->du;
-    s16 dv = w->dv;
-    s32 fm;
-    s32 fw;
-    s32 blend;
     s32 i;
-    s32 c;
+    GfxOT* ot = gfx_get_ot();
     s32 j;
-    s16 vv;
-    s16 a;
+    s32 c;
+    s16 v0 = w->v0;
+    s32 fm = FX_MOD(w->frame, w->th);
+    s32 fw = FX_MOD(w->frame, w->tw);
+    s16 vv = v0 - fm;
+    const s16 du = w->du;
+    const s16 dv = w->dv;
+    s32 blend;
+    s32 a;
     s16 b;
     s16 uu;
     s32 e;
     s32 g;
 
-    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    fm = FX_MOD(w->frame, w->th);
-    vv = v0 - fm;
     prim_set_mtx(&q.q.hdr, 1);
-    fw = FX_MOD(w->frame, w->tw);
     blend = w->blend;
     prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
@@ -84,6 +80,7 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
             pts[3] = s->pts[i + 1][c];
             math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
+                s16 cu = (c * 0x40) / 12;
                 q.q.v[0].color.r = w->cr[j];
                 q.q.v[0].color.g = w->cg[j];
                 q.q.v[0].color.b = w->cb[j];
@@ -107,10 +104,9 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
                     b = vv + 4;
                     uu = w->u0 - fw;
                 }
-                a = (s16)((c * 0x40) / 12) + uu;
+                q.q.v[0].uv.u = (f32)(a = cu + uu) / (f32)w->tw;
                 e = du + a;
                 g = b + dv;
-                q.q.v[0].uv.u = (f32)a / (f32)w->tw;
                 q.q.v[0].uv.v = (f32)b / (f32)w->th;
                 q.q.v[1].uv.u = (f32)e / (f32)w->tw;
                 q.q.v[1].uv.v = (f32)b / (f32)w->th;
@@ -121,6 +117,6 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        vv += dv;
+        vv += w->dv;
     }
 }
