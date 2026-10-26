@@ -72,10 +72,10 @@ static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch
         } else {
             s->org[sel] = s->alt;
         }
-        rad = (kr * (f32)q) / 16384.0f;
         for (i = 0; i < 64; i++) {
             b1 = c1 + n * 0x6385;
             b2 = c2 + n * 0x9364;
+            rad = (kr * (f32)q) / 16384.0f;
             f = rad * math_sin(b1);
             g = rad * math_sin(b1 + 0x4000);
             s->pts[sel][i].x = g * math_sin(b2);

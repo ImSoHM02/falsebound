@@ -71,10 +71,10 @@ static void fx_helix64b_place_n2(void* unused, FxHelix64bWork_fxhelix64bplacen2*
         } else {
             s->org[sel] = s->dst;
         }
-        f = (amp * (f32)p) / 16384.0f;
         for (k = 0; k < 48; k++) {
             b1 = a1 + n * 0x6385;
             b2 = a2 + n * 0x9364;
+            f = (amp * (f32)p) / 16384.0f;
             sb = f * math_sin(b1);
             sa = f * math_sin(b1 + 0x4000);
             s->pts[sel][k].x = sa * math_sin(b2);
