@@ -54,8 +54,8 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
         }
         col.r = (w->lcol[0] * w->light_lv) / 16384;
         col.g = (w->lcol[1] * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
+        col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }

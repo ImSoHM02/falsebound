@@ -5329,3 +5329,12 @@ Seven bodies exact (`fx_mz_place`, `fx_mz_init`, `fx_osb_update`, `fx_osb_init`,
 `include/effect/lib/fxmz.h`: `fx_mz_update(void* arg, s32 unused, FxMzWork* w)`. z270 `.rodata` stays identical; z257's
 copies of the osb/orbit bodies differ only in pool displacements (its `.rodata` is 89%). Leads: `fx_orbit24_place_r1`
 (z269) should take `fx_orbit24_place`'s form; `fx_osb17_init` (z269) probably wants `int i` like `fx_osb_init`.
+
+## Lane S3 (2026-10-26): the spray family (b004, b005, b016, b088, b122)
+
+Not linked: each module still needs `fx_spray_b_place10` and `fx_spray_b_draw10` (`hard-functions.md` "spray"); every
+other body is exact or pool-only and `.rodata` is identical in all five (log: `matching-log.md` "Lane S3"). New
+stand-ins `spray/fx_spray_dead_a.inc`, `fx_spray_dead_b.inc` (literals of two stripped starts); `spray_unresolved.inc`
+declares the module starts and the unused template locals, and the modules include their starts after it. To link a
+module once the two bodies are exact: `linkmod.py MOD --pragma --config --matching` (the starts go into `.init` with
+`_unresolved`; no writable colours in this family).

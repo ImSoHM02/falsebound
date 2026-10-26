@@ -7,18 +7,18 @@
 static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s)
 {
     FxQuad1C q;
-    f32 sn;
     FxQuad1C q2;
     FxProjSlot tmpx;
     GfxPrim dead;
     s32 i;
     Vec c;
     f32 zr;
-    GfxOT* ot;
     f32 sz;
+    f32 sn;
     f32 cs;
     s32 t;
     s32 seed;
+    GfxOT* ot;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -70,8 +70,6 @@ static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA*
     prim_set_flag_bits(&q2.hdr, 0x40000);
     for (i = 0; i < 48; i++) {
         if (w->prog48[i] > 0 && w->prog48[i] < 0x4000) {
-            seed = i * 0x9580;
-            t = seed + (i % 5) * 0x1383;
             if (w->kind[i] == 0) {
                 cr = w->col48a[0];
                 cg = w->col48a[1];
@@ -87,6 +85,8 @@ static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA*
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
+            seed = i * 0x9580;
+            t = seed + (i % 5) * 0x1383;
             math_world_to_view(&s->pts48[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size48[i];

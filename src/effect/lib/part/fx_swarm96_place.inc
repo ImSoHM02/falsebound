@@ -23,22 +23,18 @@ typedef struct FxSwarm96Scratch {
 
 static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s)
 {
-    f32 one = 1.0f;
     s32 i;
     s32 j;
+    s32 n = 7;
     s32 p;
     s32 q;
-    s32 a1;
-    s32 a2;
-    s32 b1;
     s32 b2;
+    s32 b1;
     f32 f;
     f32 y;
     f32 x;
 
-    a1 = 0x12845;
-    a2 = 0x2AF5E;
-    for (i = 0; i < 96; i++) {
+    for (i = 0; i < 96; i++, n++) {
         p = w->prog[i];
         if (p < 0) {
             p = 0;
@@ -47,9 +43,9 @@ static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s
             p = 0x4000;
         }
         q = p;
-        b1 = a1 + ((7 + i) % 3) * 0x2356;
-        b2 = a2 + ((7 + i) % 5) * 0x1235;
-        for (j = 0; j < 2; j++) {
+        b1 = n * 0x2A53 + (n % 3) * 0x2356;
+        b2 = n * 0x6232 + (n % 5) * 0x1235;
+        for (j = 0; j < 2; j++, q -= 0xA00) {
             if (q < 0) {
                 q = 0;
             }
@@ -63,15 +59,12 @@ static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s
             s->pts[i][j].y = y;
             s->pts[i][j].z = x * fn_800A99F4(b2 + 0x4000);
             PSVECAdd(&w->center, &s->pts[i][j], &s->pts[i][j]);
-            q -= 0xA00;
         }
-        s->size[i] = one;
+        s->size[i] = 1.0f;
         if (p < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
             s->alpha[i] = (w->amax * (0x4000 - p)) / 16384;
         }
-        a1 += 0x2A53;
-        a2 += 0x6232;
     }
 }

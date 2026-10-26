@@ -9,14 +9,14 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/spray/fx_spray_b_init.inc" /* @text 0x4A4 */
-#include "effect/lib/spray/fx_spray_a_init_p4.inc" /* @text 0x8D0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEA8 */
+#include "effect/lib/spray/fx_spray_dead_a.inc"
 #include "effect/lib/spray/fx_spray_a_update.inc" /* @text 0x1108 */
 #include "effect/lib/ring/fx_motes128_place.inc" /* @text 0x15AC */
 #include "effect/lib/spray/fx_spray_a_draw.inc" /* @text 0x1918 */
 #include "effect/lib/ring/fx_motes48_place.inc" /* @text 0x1E90 */
 #include "effect/lib/spray/fx_spray_a_draw48.inc" /* @text 0x210C */
+#include "effect/lib/spray/fx_spray_dead_b.inc"
 #include "effect/lib/spray/fx_spray_b_update.inc" /* @text 0x2618 */
 #include "effect/lib/spray/fx_spray_b_place10.inc" /* @text 0x2AB0 */
 #include "effect/lib/spray/fx_spray_b_draw10.inc" /* @text 0x2E98 */
@@ -42,3 +42,5 @@
 #define SPR_T_BEND 0xB9
 #define SPR_T_END 0x12C
 #include "effect/lib/spray/spray_unresolved.inc"
+#include "effect/lib/spray/fx_spray_b_init.inc" /* @text 0x4A4 */
+#include "effect/lib/spray/fx_spray_a_init_p4.inc" /* @text 0x8D0 */

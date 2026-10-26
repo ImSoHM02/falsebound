@@ -1325,3 +1325,42 @@ mine. Exact now: `fx_mz_place`, `fx_mz_init` (z270, z299), `fx_osb_update`, `fx_
   `fx_orbit16_draw` (one-load, `FxPrim1`, float-first argument) and `fx_osb_update` (frame, compare order).
 - Scripts `build/cw/worker_tools/x3/` (`tv.py` variant runner over several files, `dperm.py`, `all.py`, `side.py`,
   `mwdump.py`/`ana.py` on `/tmp/mwdump_x3.o`, `gen_o16.py`).
+
+## Lane S3 (2026-10-26): the spray family, every body but two exact
+
+No module linked (b004 b005 b016 b088 b122 each still need `fx_spray_b_place10` and `fx_spray_b_draw10`); every other
+function of the five is exact or pool-only and their `.rodata` is identical. Fuzzy: rose in all five, 0 dropped;
+equiv_check WARN 57, behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT. Times are per fix.
+
+- `fx_spray_a_draw` (~5 min): B2's three p2_draw levers (`t = ...` right after the `cell` line, `fv0` not recomputed)
+  plus p2_draw's declaration block (`cell` first, `sn` before `sz`). The batch's renumber verdict held.
+- `fx_spray_a_draw48` (~5 min): the angle after the colour stores (the target builds the colour first), `sz` before
+  `sn`, `ot` after `seed`.
+- `fx_spray_b_draw6` (~10 min, structural row named frame objects correctly): `FxPrim1 dead` (the 32 frame bytes),
+  `f32 depth[2]` (4-byte hole at 12), `pts` before `dead` in declaration order.
+- `fx_spray_a_update`, `fx_spray_b_update` (~5 min each): light colour stored `r, g, b, a` (X2), constant-first stage
+  tests (`0xFFFE < w->stage`), the rate wobble angle as `i * 0x3565` in the sine call (X2), and ONE counter `fin` for the
+  48 and 128 ends (the second web is a split temp: the target's `li; mr` zero copy into the next loop counter).
+- `fx_motes128_place` (~3 min): the three wobble angles as induction products (`i * 0x2387`, `i * 0x6893 + 0x4000`,
+  `i * 0x3268`; the target's `li 0; mr` pair is two IV starts), `fx_fabs`.
+- `fx_motes48_place` (~20 min, one dump): `c1` as `i * 0x3268`, `i, q` declared before `c2/c3`, the c3/c2 latch in
+  the target's order, the ring size through a temp (`g = w->k11EC; rad = g; wob = 0.2f * g;`, `h` in the other branch:
+  the target's `fmr` copy of the load), and the second branch's amplitude in its own named local `amp` declared between
+  `wob` and `g` (the dump said the split-web temp had to be numbered below `rad`).
+- `fx_rings6_place` (~2 min): the ring seeds as products `i * 0x5620` / `i * 0x4B20` stored straight into the scratch.
+- `fx_swarm96_place` (~3 min): `fx_pairs192_place`'s shape word for word (`n = 7` stepped in the `for` header, seeds
+  as products of `n`, `q -= 0xA00` in the inner header; its start constants were 7 times the steps).
+- `fx_strips96_draw` (~10 min): u8 colour locals loaded `ca` then `cb` then alpha, `Vec pp[2]` for the two projected
+  ends (the second is stored but read from registers), `FxPrim1 dead` as the projection slot, declared after `out`.
+- Starts `fx_spray_b_init*` (~5 min): fresh `int i, j` for the two progress loops; p1/p2 store `k9C` before `kA0`.
+- Layout (~15 min): retail pools of all five are identical up to 0xD0: two stripped bodies' literals (stand-ins
+  `spray/fx_spray_dead_a.inc` 8, 20, 10, 16, 3, 2 after `fx_strip_quad`; `fx_spray_dead_b.inc` 30, 0.8, 12, 64, 80 after
+  the draw48), the unused template locals of `_unresolved` (00FF00FF block, as in the burst family) and the module
+  starts after `_unresolved` (prototypes now in `spray_unresolved.inc`; still in `.text`: the `.init` pragma comes with
+  the link). `fx_spray_a_init*` became exact from this alone.
+- `_unresolved` (~15 min): b004's chained start (`SPR_CHAIN`) compiles to the target's single `bne` only as
+  `if (ret == 0) { ...; return 0; }` with the frame code in an `else` and one final `return ret;` (other forms gave
+  `beq; b`); `src.y += 4.0f`; b088's three attachment points as `Vec v[3]` (element addresses kept in r24/r25).
+- Left: `fx_spray_b_draw10` 98.36 (register colouring only) and `fx_spray_b_place10` 81.27 (structural: the target
+  does not strength-reduce `n * u`); `hard-functions.md` "spray". Diagnoses: every one-change and `no register words`
+  verdict acted on held; the `none found` rows were all closed by known levers except these two.

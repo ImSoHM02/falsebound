@@ -37,14 +37,14 @@ typedef struct FxMotes48Scratch {
 static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scratch* s)
 {
     f32 ksize = w->k11F4;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0;
     s32 i;
     s32 q;
+    s32 c3 = 0x5863;
+    s32 c2 = 0x2356;
     s32 r;
     f32 rad;
     f32 wob;
+    f32 amp;
     f32 g;
     f32 h;
 
@@ -61,19 +61,21 @@ static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scr
             s->pts[i].x = 0.0f;
             s->pts[i].y = s->k * fn_800A99F4(q);
             s->pts[i].z = 0.0f;
-            rad = w->k11EC;
-            wob = 0.2f * w->k11EC;
+            g = w->k11EC;
+            rad = g;
+            wob = 0.2f * g;
         } else {
-            g = w->k11F0 * fn_800A99F4(q);
-            rad = g * fn_800A99F4(c3 + 0x4000);
-            h = g * fn_800A99F4(c3);
-            s->pts[i].x = h * fn_800A99F4(c2);
+            amp = w->k11F0 * fn_800A99F4(q);
+            rad = amp * fn_800A99F4(c3 + 0x4000);
+            amp = amp * fn_800A99F4(c3);
+            s->pts[i].x = amp * fn_800A99F4(c2);
             s->pts[i].y = rad;
-            s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
-            rad = w->k11F0;
-            wob = 0.2f * w->k11F0;
+            s->pts[i].z = amp * fn_800A99F4(c2 + 0x4000);
+            h = w->k11F0;
+            rad = h;
+            wob = 0.2f * h;
         }
-        s->size[i] = ksize + ((f32)q * (rad + (f32)__fabs(wob * fn_800A99F4(c1)))) / 16384.0f;
+        s->size[i] = ksize + ((f32)q * (rad + (f32)fx_fabs(wob * fn_800A99F4(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x2000) {
             s->alpha1[i] = w->amax1;
@@ -83,8 +85,7 @@ static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scr
             s->alpha1[i] = (w->amax1 * r) / 8192;
             s->alpha2[i] = (w->amax2 * r) / 8192;
         }
-        c2 += 0x5358;
-        c1 += 0x3268;
         c3 += 0x2358;
+        c2 += 0x5358;
     }
 }
