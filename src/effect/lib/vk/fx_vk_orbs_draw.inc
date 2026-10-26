@@ -5,16 +5,12 @@
  */
 static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
 {
-    MtxPtr mtx;
+    s32 cur;
     GfxOT* ot;
     FxQuad1C q;
     FxQuad1C q2;
     FxQuad1C q3;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
-    Vec vp;
+    FxPrim1 p2;
     Vec va;
     Vec vb;
     Vec vc;
@@ -22,7 +18,6 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     s32 i;
     s32 base;
     s32 a;
-    s32 acc;
     f32 sz;
     f32 su;
     f32 sv;
@@ -31,7 +26,7 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     u8 cb;
 
     ot = fn_800A1998();
-    mtx = w->mtx[w->cur];
+    cur = w->cur;
     base = w->spin3 * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -94,11 +89,10 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     prim_set_flag_bits(&q3.hdr, 0x40000);
-    acc = 0;
     for (i = 0; i < 64; i++) {
         if (w->prog3[i] > 0 && w->prog3[i] < 0x4000) {
-            a = acc + ((i % 3) * 0x850 + base);
-            math_world_to_view(&s->mote[i], mtx, &vp, &depth);
+            a = i * 0x1850 + (i % 3) * 0x850 + base;
+            math_world_to_view(&s->mote[i], w->mtx[cur], &p2.pos, &depth);
             if (s->mote_a1[i] != 0) {
                 cr = w->col3[0];
                 cg = w->col3[1];
@@ -108,7 +102,7 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
                     q.color.g = cg;
                     q.color.b = cb;
                     q.color.a = s->mote_a1[i];
-                    va = vp;
+                    va = p2.pos;
                     sz = s->mote_size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -130,7 +124,7 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
                     q2.color.g = cg;
                     q2.color.b = cb;
                     q2.color.a = s->mote_a1[i];
-                    vb = vp;
+                    vb = p2.pos;
                     sz = s->mote_size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -151,12 +145,15 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
             }
             if (s->mote_a2[i] != 0) {
                 if (i % 2 != 0) {
-                    math_world_to_view(&s->mote2[i], mtx, &vp, &depth);
-                    vc = vp;
+                    math_world_to_view(&s->mote2[i], w->mtx[cur], &p2.pos, &depth);
+                    cr = FX_DIV(w->col3[4] * s->mote_a2[i], w->col3[7]);
+                    cg = FX_DIV(w->col3[5] * s->mote_a2[i], w->col3[7]);
+                    cb = FX_DIV(w->col3[6] * s->mote_a2[i], w->col3[7]);
                     q3.color.a = s->mote_a2[i];
-                    q3.color.r = FX_DIV(w->col3[4] * s->mote_a2[i], w->col3[7]);
-                    q3.color.g = FX_DIV(w->col3[5] * s->mote_a2[i], w->col3[7]);
-                    q3.color.b = FX_DIV(w->col3[6] * s->mote_a2[i], w->col3[7]);
+                    q3.color.r = cr;
+                    q3.color.g = cg;
+                    q3.color.b = cb;
+                    vc = p2.pos;
                     sz = 1.5f * s->mote_size[i];
                     su = sz * fn_800A99F4(a - 0x2000);
                     sv = sz * fn_800A99F4(a + 0x2000);
@@ -176,6 +173,5 @@ static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
                 }
             }
         }
-        acc += 0x1850;
     }
 }
