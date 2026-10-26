@@ -27,6 +27,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     FxRect1C r;
     FxQuadC fq;
     FxQuadT q;
+    GXColor c0;
     GXColor c1;
     GXColor c2;
     GameTexBuf* tex;
@@ -67,8 +68,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
         return;
     }
     if (frame >= 0x10 && frame < 0x20) {
-        GXColor c0 = c_black;
-
+        c0 = c_black;
         c0.a = (0x20 - frame) * 8;
         fq.color = c0;
         gfx_submit(&fq.hdr, ot, 0);
@@ -87,7 +87,8 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     if (frame >= 0x14) {
         k = frame - 4;
     }
-    w = 640.0f * (1.0f + (f32)cos(3.1415927f * (90.0f + 5.625f * (f32)k) / 180.0f));
+    w = (f32)cos(3.1415927f * (90.0f + 5.625f * (f32)k) / 180.0f);
+    w = 640.0f * (1.0f + w);
     r.v[0].uv = uv_t0;
     r.v[1].uv = uv_t1;
     r.v[0].pos.y = -240.0f;

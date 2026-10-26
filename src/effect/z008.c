@@ -19,6 +19,48 @@
 #include "effect/lib/bgd/fx_bgd_chips_step.inc" /* @text 0x3814 */
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x3CD0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
+
+/*
+ * The screen fade at the end of the effect: after `delay` frames a black screen quad fades out over `life_max` frames.
+ * Inlined into _unresolved; its colour sits in the pool between the bodies (it is defined here, before fx_discs_step).
+ */
+static inline void fx_bgd_fade_step(FxBgdFade* f, GfxOT* ot)
+{
+    static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
+    FxQuadC fq;
+    GXColor col;
+    s32 tick;
+
+    if (f->life == 0) {
+        tick = 0;
+    } else if (f->delay != 0) {
+        f->delay--;
+        tick = 0;
+    } else {
+        f->life--;
+        tick = 1;
+    }
+    if (tick != 0) {
+        fq.hdr.flags = 6;
+        fq.hdr.tag = 0x48;
+        fq.hdr.count_m1 = 3;
+        fq.hdr.tex_layers = 0;
+        fq.hdr.vtx_prog = 0x9999Bull;
+        fq.hdr.next = NULL;
+        prim_set_blend_mode(&fq.hdr, 1);
+        prim_set_mtx(&fq.hdr, 2);
+        fq.hdr.flags |= 0x40000;
+        fq.pos[0].x = fq.pos[3].x = -320.0f;
+        fq.pos[1].x = fq.pos[2].x = 320.0f;
+        fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
+        fq.pos[0].y = fq.pos[1].y = -240.0f;
+        fq.pos[2].y = fq.pos[3].y = 240.0f;
+        col = c_fade;
+        col.a = FX_DIV(0x80, f->life_max) * f->life;
+        fq.color = col;
+        gfx_submit(&fq.hdr, ot, 0);
+    }
+}
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
@@ -42,10 +84,7 @@ typedef struct Z008Work {
     /* 0x0CC4 */ FxStripB strips[40];
     /* 0x14E4 */ FxBgdChip chips[120];
     /* 0x27A4 */ FxFlash flash;
-    /* 0x27B4 */ u8 fade_life;          /* screen fade back at the end */
-    /* 0x27B5 */ u8 fade_delay;
-    /* 0x27B6 */ u8 fade_max;
-    /* 0x27B7 */ u8 pad27B7;
+    /* 0x27B4 */ FxBgdFade fade;        /* screen fade back at the end */
     /* 0x27B8 */ FxBeam beams[12];
     /* 0x2AE8 */ FxDisc discs[2];
     /* 0x2B68 */ f32 cx[9][12];         /* the nine cracks from the impact (12 points each) */
@@ -63,7 +102,6 @@ typedef struct Z008Work {
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
     static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
     static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xFF };
     static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
@@ -84,7 +122,6 @@ s32 _unresolved(void* arg, s32 cmd)
     static const GXColor c_flash = { 0x80, 0x78, 0x78, 0x00 };
     Z008Work* w = arg;
     GfxOT* ot;
-    FxQuadC fq;
     Vec b;
     Vec a;
     Mtx m;
@@ -92,7 +129,6 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec p;
     s32 seen[3];
     Vec ang;
-    GXColor col;
     s32 side;
     s32 mon;
     s32 mask;
@@ -104,7 +140,6 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 i;
     s32 k;
     s32 n;
-    s32 tick;
     s32 slot;
     s32 id;
     u8* np;
@@ -416,8 +451,8 @@ s32 _unresolved(void* arg, s32 cmd)
             model_set_pos(w->slot[i], &w->mpos[i]);
         }
         cam_stop_model_cam();
-        w->fade_life = w->fade_max = 0x10;
-        w->fade_delay = 0;
+        w->fade.life = w->fade.life_max = 0x10;
+        w->fade.delay = 0;
         break;
     case 0xC2:
         return 5;
@@ -468,35 +503,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     fx_bgd_split_draw(ot, w->frame - 1);
-    if (w->fade_life == 0) {
-        tick = 0;
-    } else if (w->fade_delay != 0) {
-        w->fade_delay--;
-        tick = 0;
-    } else {
-        w->fade_life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        fq.hdr.flags = 6;
-        fq.hdr.tag = 0x48;
-        fq.hdr.count_m1 = 3;
-        fq.hdr.tex_layers = 0;
-        fq.hdr.vtx_prog = 0x9999Bull;
-        fq.hdr.next = NULL;
-        prim_set_blend_mode(&fq.hdr, 1);
-        prim_set_mtx(&fq.hdr, 2);
-        fq.hdr.flags |= 0x40000;
-        fq.pos[0].x = fq.pos[3].x = -320.0f;
-        fq.pos[1].x = fq.pos[2].x = 320.0f;
-        fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
-        fq.pos[0].y = fq.pos[1].y = -240.0f;
-        fq.pos[2].y = fq.pos[3].y = 240.0f;
-        col = c_fade;
-        col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
-        fq.color = col;
-        gfx_submit(&fq.hdr, ot, 0);
-    }
+    fx_bgd_fade_step(&w->fade, ot);
     fx_flash_step(&w->flash, ot, 1);
     fx_bgd_cracks_step(w->cracks, ot, 0x28);
     fx_strips_step_z008(w->strips, ot, 0x28);
