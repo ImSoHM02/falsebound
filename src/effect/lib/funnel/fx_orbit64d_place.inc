@@ -33,6 +33,7 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
     s32 t27;
     s32 k;
     s32 t24;
+    s32 ang;
     s32 t23;
     s32 t22;
     s32 b1;
@@ -41,9 +42,8 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
     s32 v2;
     s32 v3;
     s32 v4;
-    s32 ang;
-    s32 r;
     s32 q;
+    s32 r;
     f32 f;
     f32 g;
     Vec pt;
@@ -86,8 +86,8 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
                 ang = t24;
             }
             g = f * math_sin(ang + v1 + v2 + 0x4000);
-            f = f * math_sin(ang + (v3 + v4));
-            pt.x = f * math_sin(t23 + (v1 + v2));
+            f = f * math_sin(ang + v3 + v4);
+            pt.x = f * math_sin(t23 + v1 + v2);
             pt.y = g;
             pt.z = f * math_sin(t23 + v3 + v4 + 0x4000);
             s->pts[i][k].x = (s->dir.x * (f32)r) / 16384.0f;
