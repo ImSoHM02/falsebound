@@ -48,14 +48,14 @@ static void fx_sphere32_place_r1(void* unused, FxSphere32Work_fxsphere32placer1*
     f32 g;
     Vec pt;
 
-    cb = ca;
     if (w->frame % 2 != 0) {
         kr = w->k2BAC;
     } else {
         kr = 1.2f * w->k2BAC;
     }
-    s->org = w->start;
+    cb = ca;
     rad = (kr * (f32)w->prog) / 16384.0f;
+    s->org = w->start;
     for (i = 0; i < 32; i++) {
         if (w->mode < 10) {
             a2 = 0;
