@@ -278,7 +278,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   `Vec`s; two equal colours used in two cases are two statics there).
 - The data pragma can go **right before `_unresolved`** instead of after `fxlib.h`: the library bodies above it keep their
   jump tables (and other writable statics) in `.data` while `_unresolved`'s writable colours go to `.rodata` (z008: `.data`
-  0x20-byte table kept, `data_check` clean in the writable form; lane SL7). Worth trying for the b176/z098 decision.
+  0x20-byte table kept, `data_check` clean in the writable form; lane SL7). It does not help b176/z098: their table belongs to `_unresolved` itself (ruled 2026-10-27, hard-functions.md).
 
 ### 4c. Inline mode
 
