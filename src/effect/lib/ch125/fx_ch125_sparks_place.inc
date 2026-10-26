@@ -8,8 +8,8 @@
  */
 static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s)
 {
-    s32 e;
     s32 t;
+    s32 e;
     s32 r;
     s32 a = 0x5863;
     s32 b = 0x2356;
@@ -22,8 +22,8 @@ static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch
     f32 sx;
     f32 sx2;
 
-    boost = ((0x80 - w->scol[3]) * w->boost) / 16384;
     tk = w->place_spin * w->frame;
+    boost = ((0x80 - w->scol[3]) * w->boost) / 16384;
     for (e = 0; e < 100; e++) {
         t = w->sprog[e];
         if (t <= 0) {
