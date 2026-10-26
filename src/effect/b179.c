@@ -680,30 +680,25 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
  */
 static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
-    f32 r0;
-    f32 r1;
     f32 ra;
     f32 rb;
-    f32 sc;
-    s32 k;
-    s32 ph;
-    s32 wob;
+    f32 r0;
+    f32 r1;
     s32 ang;
-    s32 ang2;
-    s32 j;
+    int j;
     s32 i;
+    s32 ang2;
+    s32 wob;
 
     r0 = (w->mb_r0 * (f32)w->grow) / 16384.0f;
     r1 = (w->mb_r1 * (f32)w->grow) / 16384.0f;
-    for (k = 0; k < 17; k++) {
-        w->ramp[k] = (w->shell_col[3] * w->shell_on) / 16384;
+    for (j = 0; j <= 16; j++) {
+        w->ramp[j] = (w->shell_col[3] * w->shell_on) / 16384;
     }
-    sc = 0.0625f;
-    ph = 0;
     for (j = 0; j < 16; j++) {
-        ra = r0 * (f32)(j + 1) * sc;
-        rb = r1 * (f32)(j + 1) * sc;
-        wob = (s32)((f32)ph * (1.0f - fn_800A99F4(w->k144 + 0x4000)));
+        ra = r0 * (f32)(j + 1) / 16.0f;
+        rb = r1 * (f32)(j + 1) / 16.0f;
+        wob = (s32)((f32)(j * 0x1853) * (1.0f - fn_800A99F4(w->k144 + 0x4000)));
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(wob));
@@ -712,7 +707,6 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
             w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
             w->td[j][i] = rb * fn_800A99F4(ang2);
         }
-        ph += 0x1853;
     }
     s->mb_org = w->center;
 }
