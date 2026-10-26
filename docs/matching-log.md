@@ -1064,3 +1064,32 @@ Tools (`build/cw/worker_tools/c1/`): `restr.py` (orb-start layout move), `c8_res
 copies from the base body), `roles.py` (rename one loop's counter), `v_decl.py`/`v_fresh.py` (generic declaration mover and
 lane D3's vfresh through env), `mwdump.py`/`ana.py` (lane M3's dump and analysis pointed at build/c1 and /tmp/mwdump_c1.o),
 the `v_*.py` variant files for build/v2/vr.py.
+
+## Lane C2 (2026-10-26): the chain starts, five modules linked
+
+- **Linked: b001, b003, b006, b013, b127** (138 -> 143 of 233 linked). `fx_chain_init` (+`_p1`, `_p2`, and in b125)
+  and `fx_chain8_init` (+`_p1`) exact; nothing else in the modules changed. About 25 minutes for `fx_chain_init` and
+  45 for `fx_chain8_init`, dump included.
+- **The mechanism.** The frontend dump of `fx_chain_init` shows where the target's temps come from: after unrolling,
+  every web of a local except the first surviving one is renamed to a new temp (`@748` = `i`'s second web in the
+  `prog_c` nest, `@749`..`@753` = the later webs of `u`). The variables are taken in order of their first surviving
+  use (two declaration orders gave the same result) and a variable's webs in reverse source order; later temps get
+  lower numbers. The dump wanted the 4 x 96 nest's outer counter numbered between the inner counter's temp and the
+  first 128-loop's temp of `u`: a web of a third variable whose first use lies between `u`'s first web (the `prog_c`
+  inner loop) and the inner counter's variable's first web. `fx_chain_init`: the `prog_c` start value through
+  `a` (`a = (s32)(u * -0x1000) / 16; w->prog_c[i][u] = a;`), the fade ramp on a new `u32 v` (its first web; a
+  fully unrolled-by-8 fade loop survives), then `for (a = 0; a < 4; a++) for (v = 0; v < 96; v++)`. A test with the
+  outer as a web of `u` and `(s32)u < 4` also matched, which confirmed the numbering, but it needed a signed cast.
+- **`fx_chain8_init`.** Its fade and colour loops are fully unrolled and leave no web, so `u`'s first surviving web
+  was the 32-ring inner loop (named: `li r11,0` + `li r4,0` where the target copies `mr r4,r11`). An assignment inside
+  a fully unrolled loop does survive. Exact: the ring base through `u` (`u = (i * -0x8000) / 8;`, so `u`'s first web
+  comes before everything else), `ch` (first web: the colour loop) as the 8-ring counter, and the colour ramp value
+  through `v` (`v = al - ((s32)(al * u)) / 8; w->col[3 + u][ch] = v;`) with `v` as the 32-ring counter. The unused
+  `base` and `g` went. The intermediate `v`-in-the-k-loop form (`v = base + ...`) made the inner counter a temp but
+  left the C1-style counter swap (13 words), the same constraint as in `fx_chain_init`.
+- **Searches that failed** (`build/cw/worker_tools/c2/v8.py` history): 256 role assignments of loops 2, 4, 6-10 over
+  `i`/`g`/`u`/`v`/`base`/`ch` (best = base 5 words; the role of a fully unrolled loop does not matter), `u` signed (adds
+  an entry guard before every unrolled loop: 588 words).
+- Tools: `build/cw/worker_tools/c2/` (`lst.py MOD FN A B` side-by-side listing, `v1.py`/`v8.py` variant files for
+  `build/v2/vr.py`, `apply_ci.py`/`apply_c8.py` (the levers as text edits), `mwdump.py`/`ana.py` pointed at build/c2 and
+  /tmp/mwdump_c2.o, `linkmod.py` copy).
