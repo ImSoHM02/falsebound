@@ -22,7 +22,9 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     s32 n;
     GfxOT* ot;
     u8 r0, g0, b0, r1, g1, b1;
-    u8 x4, x3, x2, x1;
+    s32 n1;
+    s32 a0;
+    u8 x1, x2, x3, x4;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -55,10 +57,12 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
         for (m = 0; m < 4; m++) {
             for (k = 0; k < 16; k++) {
                 n = 16 - k;
+                a0 = w->col0.a;
+                n1 = n + 1;
                 x1 = (w->col1.a * n) / 16;
-                x2 = (w->col0.a * n) / 16;
-                x3 = (w->col1.a * (n + 1)) / 16;
-                x4 = (w->col0.a * (n + 1)) / 16;
+                x2 = (a0 * n) / 16;
+                x3 = (w->col1.a * n1) / 16;
+                x4 = (a0 * n1) / 16;
                 switch (m) {
                 case 0:
                 case 1:
