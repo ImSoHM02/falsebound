@@ -2245,7 +2245,9 @@ with the foe alive when nobody has energy left (3.6). The effect work areas over
 every battle (1.6). Random numbers follow retraces, not ticks (1.4). The map scene's button code (3.5) gives 573 gold every time it is entered, with
 no limit. The player's `GameData` doubles as the script interpreter's
 state (flags `0x80`, `0x400` yield, bit 1 replay). The fixed-size limits in 4.8 are of the same kind: adding content means changing
-the code or data that holds the count.
+the code or data that holds the count. The strand effect (`fx_strands32_draw`, b008, b133-b135, b156) draws each strand as a chain
+of strips whose middle strips start at the previous strip's far corners, so the strand is seamless; the last strip uses its own
+corners and does not join (lane SL33, 2026-10-27; earlier C never joined the strips).
 
 ### 7.3 Dead and stripped code
 
