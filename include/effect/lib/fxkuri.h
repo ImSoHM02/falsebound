@@ -147,7 +147,6 @@ static void fx_grid4x96_place_r2(void* unused, struct FxGrid4Work_fxgrid4x96plac
 static void fx_grid4x96_draw_r2(FxOrbView* view3d, struct FxGrid4Work_fxgrid4x96drawr2* w,
                                 struct FxGrid4Scratch_fxgrid4x96drawr2* s);
 
-static s32 fx_kuri_init(struct FxSlfCtl* ctl, s32 cmd, FxKuriWork* w);
 static void fx_kuri_step(struct FxWaveCtl* ctl, s32 cmd, FxKuriWork* w);
 static void fx_kuri_chain_place(struct FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s);
 static void fx_kuri_pairs_place(struct FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s);

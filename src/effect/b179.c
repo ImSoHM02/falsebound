@@ -690,8 +690,9 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     s32 ang2;
     s32 wob;
 
-    r0 = (w->mb_r0 * (f32)w->grow) / 16384.0f;
-    r1 = (w->mb_r1 * (f32)w->grow) / 16384.0f;
+    ang = w->grow;
+    r0 = (w->mb_r0 * (f32)ang) / 16384.0f;
+    r1 = (w->mb_r1 * (f32)ang) / 16384.0f;
     for (j = 0; j <= 16; j++) {
         w->ramp[j] = (w->shell_col[3] * w->shell_on) / 16384;
     }
@@ -852,18 +853,14 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 {
     FxQuadT q;
     FxQuadCP p3;
+    Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    Vec cur;
-    Vec a;
-    Vec b;
-    Vec out[4];
+    Vec pp[2];
     f32 wa;
     f32 wb;
-    s32 k;
     GfxOT* ot;
+    s32 k;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -910,8 +907,7 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
             wb *= 1.2f;
         }
         math_world_to_view(&s->sph_org, host->view, &dead.pos, &zr[0]);
-        vp = dead.pos;
-        pc = vp;
+        pp[0] = dead.pos;
         for (k = 0; k < 32; k++) {
             cr = w->ray_col[0];
             cg = w->ray_col[1];
@@ -934,10 +930,8 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
             math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
-            cur = dead.pos;
-            b = dead.pos;
-            a = vp;
-            fx_strip_quad(out, a, b, zr, wa, wb);
+            pp[1] = dead.pos;
+            fx_strip_quad(out, pp[0], pp[1], zr, wa, wb);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
@@ -1162,28 +1156,28 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     Vec c;
     Vec e;
     f32 depth;
-    f32 ex;
+    f32 zz;
+    f32 t;
     Vec pts[4];
     f32 hx;
-    f32 wy;
+    f32 ex;
     s32 i;
     FxQuadT q;
     s32 a;
-    f32 su;
+    f32 ey;
     f32 hy;
     FxQuadCP p3;
     s32 p;
-    f32 wx;
-    s32 b;
+    f32 gx2;
     FxProjSlot24 vp;
     Vec cv[4];
     Vec off;
-    f32 ey;
+    f32 gy2;
     GfxOT* ot;
     Vec wob;
-    f32 gx2;
-    f32 gy2;
-    f32 zz;
+    f32 su;
+    f32 wx;
+    f32 wy;
 
     gx2 = 2.0f * w->gw;
     i = w->phase;
@@ -1239,16 +1233,16 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     math_world_to_view(&w->start, host->view, &vp.pos, &depth);
     c = vp.pos;
     su = 633.0f / -c.z;
+    wx = w->wob_x * su;
+    wy = w->wob_y * su;
+    hx = w->gw * su;
+    hy = w->gh * su;
     ex = c.x * su;
     ey = c.y * su;
+    zz = 2.0f * c.z;
     e.x = ex;
     e.y = ey;
     e.z = -633.0f;
-    hx = w->gw * su;
-    hy = w->gh * su;
-    wx = w->wob_x * su;
-    wy = w->wob_y * su;
-    zz = 2.0f * c.z;
     pts[0] = e;
     pts[1] = e;
     pts[2] = e;
@@ -1262,7 +1256,6 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     pts[3].x -= hx;
     pts[3].y -= hy;
     a = i;
-    b = i;
     for (i = 0; i < 8; i++) {
         q.q.v[0].color.r = w->gcol[0];
         q.q.v[0].color.g = w->gcol[1];
@@ -1307,15 +1300,17 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         } else if (p > 0x4000) {
             p = 0x4000;
         }
-        off.x = (-(w->ggx * (f32)p / 16384.0f) * ex) / 320.0f;
-        off.y = (-(w->ggy * (f32)p / 16384.0f) * ey) / 240.0f;
+        t = -(w->ggx * (f32)p / 16384.0f);
+        off.x = (t * ex) / 320.0f;
+        t = -(w->ggy * (f32)p / 16384.0f);
+        off.y = (t * ey) / 240.0f;
         off.z = 0.0f;
         PSVECAdd(&off, &cv[0], &cv[0]);
         PSVECAdd(&off, &cv[1], &cv[1]);
         PSVECAdd(&off, &cv[2], &cv[2]);
         PSVECAdd(&off, &cv[3], &cv[3]);
-        wob.x = wx * fn_800A99F4(a);
-        wob.y = wy * fn_800A99F4(b);
+        wob.x = wx * fn_800A99F4(a + i * 0x3583);
+        wob.y = wy * fn_800A99F4(a + i * 0x5583);
         wob.z = 0.0f;
         PSVECAdd(&wob, &cv[0], &cv[0]);
         PSVECAdd(&wob, &cv[1], &cv[1]);
@@ -1338,10 +1333,10 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         if (240.0f < q.q.v[1].pos.y) { q.q.v[1].pos.y = 240.0f; }
         if (240.0f < q.q.v[2].pos.y) { q.q.v[2].pos.y = 240.0f; }
         if (240.0f < q.q.v[3].pos.y) { q.q.v[3].pos.y = 240.0f; }
-        q.q.v[0].pos = vp.pos;
-        q.q.v[1].pos = vp.pos;
-        q.q.v[2].pos = vp.pos;
-        q.q.v[3].pos = vp.pos;
+        q.q.v[0].pos = c;
+        q.q.v[1].pos = c;
+        q.q.v[2].pos = c;
+        q.q.v[3].pos = c;
         q.q.v[0].pos.x -= gx2;
         q.q.v[0].pos.y += gy2;
         q.q.v[1].pos.x += gx2;
@@ -1360,10 +1355,16 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         q.q.v[3].pos.x += cv[3].x;
         q.q.v[3].pos.y += cv[3].y;
         gfx_submit(&q.q.hdr, ot, (u32)depth);
-        a += 0x3583;
-        b += 0x5583;
     }
 }
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
 /* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */

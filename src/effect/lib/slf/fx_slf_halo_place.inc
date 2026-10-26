@@ -19,21 +19,23 @@ static void fx_slf_halo_place(void* unused, FxSlfHalo* w, FxSlfHaloScratch* s)
         if (p < 0) {
             p = 0;
         }
+        x = hw;
+        y = hh;
         s->screen[i][0].x = -hw;
-        s->screen[i][0].y = hh;
+        s->screen[i][0].y = y;
         s->screen[i][0].z = -633.0f;
-        s->screen[i][1].x = hw;
-        s->screen[i][1].y = hh;
+        s->screen[i][1].x = x;
+        s->screen[i][1].y = y;
         s->screen[i][1].z = -633.0f;
-        s->screen[i][2].x = hw;
+        s->screen[i][2].x = x;
         s->screen[i][2].y = -hh;
         s->screen[i][2].z = -633.0f;
         s->screen[i][3].x = -hw;
         s->screen[i][3].y = -hh;
         s->screen[i][3].z = -633.0f;
         f = (w->grow * (f32)p) / 16384.0f;
-        y = hh + f;
-        x = hw + f;
+        y += f;
+        x += f;
         s->grown[i][0].x = -x;
         s->grown[i][0].y = y;
         s->grown[i][0].z = -633.0f;

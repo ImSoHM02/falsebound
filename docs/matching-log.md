@@ -1261,3 +1261,38 @@ try (about 5 minutes each), as the batch said (one renumber edit, or layout only
   right place (loop counters, colour loads) but the C shape came from the listing (IV products, `int` counters, alpha reads).
   Scripts `build/cw/worker_tools/g1x/` (`try.py` variant runner on any file, `ofz.py` objdiff fuzzy per variant, `rodiff.py`,
   `rod.py`, `ana.py`/`mwdump.py` pointed at `/tmp/mwdump_g1x.o`).
+
+## Lane X1 (2026-10-26): b125, z034 and b179 linked
+
+- **Linked: b125, z034, b179** (146 -> 149 of 233 linked). Every function of the three is exact; gates clean (WARN 57,
+  behav 0 HIT / 39 SOFT, defuse 0 HIT, 8 fuzzy rose, 0 dropped).
+- **`fx_sphere32_place` (b125) and `_r1` (b179), ~35 min.** K1's form stepped `ca += 0x7682` in the loop; the backend's
+  peephole-forward pass sinks a user `addi rX,rX,K` to the end of the latch block past every compiler IV step, so the target's
+  latch order (user `ca` between the `i * 0x10000` IV and the `cb` IV) cannot come from a user step. It is an IV: `a1 = ca +
+  i * 0x7682` (IVs are created in order of first appearance: `i * 0x10000`, then `ca + ...`, `cb + ...`, `&pts[i]`). That
+  alone gave 47 words: the IV start copy and `ca` were two nodes (ca short-lived, coloured r6). The target's mullw writes the
+  IV register directly, i.e. the value holder is a temporary that coalesces with the IV start. `ca = w->frame; ca = w->seed *
+  ca; cb = ca;` makes the product `ca`'s second web (a split temp; the frontend keeps the name only for the first web): exact.
+  `_r1` is the same body with `w->mode < 10`.
+- **`fx_kuri_fade_place` (z034), ~20 min; `fx_slf_halo_place` (z163, z181) 92.5 -> 99.9.** The target reloads 320/240 inside
+  the loop and adds `f` in place (`fadds f6,f6,f0`): the loaded value's register is redefined in the loop, so loop code motion
+  cannot hoist the load. `hw += f` does not do it (the frontend propagates the constant into the first web and renames the
+  second). What does: `x = hw; y = hh;` after the clamp, the screen corners' positive values from `x`/`y` (negatives stay
+  `-hw`/`-hh`, hoisted), then `y += f; x += f;`. In the four-ring halo the remaining words are pool offsets only.
+- **z034 link:** `fx_kuri_init`'s prototype moved from `fxkuri.h` into z034.c after the `.init` pragma (a static function stays
+  in the section current at its first declaration; the link failed with it in the header).
+- **b179 `fn_162_1E90`, ~10 min.** The batch's one-change verdict ("`ang` must be a temp numbered above the outer counter's
+  split web") met by `ang = w->grow;` read first and converted for both radii: the angle web becomes a split temp, and split
+  temps are created walking variables in order of first use, so `ang`'s comes before `j`'s.
+- **b179 `fn_162_2968`, ~5 min.** b125's exact `fx_ch125_rays_draw` body (without its flag-bits call): `Vec pp[2]` for the ray
+  ends keeps the never-read store of the second end, and `out[4]` declared before the `FxPrim1` gives the stack order.
+- **b179 `fn_162_32FC`, ~30 min.** (1) The corners copied from `c` (the stack copy of the projected point, not address-taken)
+  instead of `vp.pos` (passed to `math_world_to_view`): loop code motion then keeps its three words in saved GPRs, which made the
+  frame (+16) and the saved-GPR count (r17) right: 589/586 -> 586/586 instructions. (2) Wobble angles as `a + i * 0x3583` /
+  `a + i * 0x5583` in the calls (the `fx_flare_draw` lever; one base, no `b`). (3) `wx`/`wy` before `hx`/`hy` (the target loads
+  the wobble fields first). (4) Float declarations `zz, ex, ey, gx2, gy2, su, wx, wy` read off the target's f24..f17 (one try).
+  (5) The push-out through a `t` temp declared last (`t = -(...); off.x = (t * ex) / 320.0f;`, as `fx_flare_draw`).
+- **Diagnoses:** the batch's verdict for `fn_162_1E90` was right and pointed at the shape; for the others the listing and the
+  dump told more (`fn_162_32FC`: "none found", its real cause structural). Scripts `build/cw/worker_tools/x1/`
+  (`show.py` variant listing, `mdiff.py` register-masked diff, `drops.py`, `gates.sh`, `mwdump.py`/`ana.py` on
+  `/tmp/mwdump_x1.o`, `v_*.py` variant files for `build/v2/vr.py`).

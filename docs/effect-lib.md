@@ -5312,3 +5312,12 @@ All three exact and linked (149 of 233). `fx_burst_p_update`, `fx_burst_p_place`
 counter, not named counters. New stand-in `burst/fx_burst_dead.inc` (0.3, 1.5); `burst_unresolved.inc` declares the
 unused template locals; b091/b093 include the library starts uncalled at b147's positions and compile their own starts
 in `.init` after `_unresolved`.
+
+## Lane X1 (2026-10-26): b125, z034, b179 linked
+
+All three fully exact and linked (149 of 233 linked). Shapes: `fx_sphere32_place`/`_r1` with the first seed as the IV of
+`ca + i * 0x7682` (`ca` loaded with the frame first, so the product is a second web); `fx_kuri_fade_place` and
+`fx_slf_halo_place` with `x = hw; y = hh;` after the clamp and `y += f; x += f;` (z163/z181 halo now pool-only); b179's rays
+draw = b125's `fx_ch125_rays_draw` body; b179's glow draw on `fx_flare_draw`'s levers plus corners copied from the stack copy `c`.
+Header change: `fx_kuri_init`'s prototype left `fxkuri.h` (declared in z034.c after the `.init` pragma). Log: `matching-log.md`
+"Lane X1".
