@@ -5271,3 +5271,11 @@ created after every loop and CSE temp, so they cannot lift a counter or colour a
 locals of an inline helper (a probe gave `fx_bolts_step`'s target registers), but the draw helper has no natural int
 value before its inner loop, and the inline size limit keeps the helper from starting earlier. `fx_bolts_step` proposed
 retired again.
+
+## Lane B2 (2026-10-26): b085 and b110 linked
+
+b085 (the local-body relative of b084/b119) and b110 (burst family P2 + Q) are exact and linked (145 of 233). Levers per
+function in `docs/matching-log.md` "Lane B2". In the family the Q bodies (`fx_burst_q_init`, `_update`, `_rings_draw`,
+`_pairs_draw`), `fx_rings12_place` and `fx_pairs192_place` are exact in b110 and b147 and pool-only in b091/b093; b147 is
+left with `fx_burst_p_update`, `fx_burst_p_place`, `fx_burst_p_draw` and `fx_dual256_init_p3`. b085 needed no stand-in
+(`_unresolved` after the bodies made its `.rodata` identical).
