@@ -1357,6 +1357,14 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         gfx_submit(&q.q.hdr, ot, (u32)depth);
     }
 }
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
 /* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */
