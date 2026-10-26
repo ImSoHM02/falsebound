@@ -4,7 +4,12 @@
  * texture slots asked for), WRU_SRC_END (frames in which the source follows the mean), WRU_CALLS_IN_IF when the
  * two attachment lookups happen only in those frames, WRU_TR_START/WRU_WV_START, WRU_TR_END, WRU_S1, WRU_S2,
  * WRU_S3 (+ WRU_S3_LT) and WRU_END as in wave/wr_unresolved.inc; FXTI_NAME names its trail init.
+ * WRU_PT_COUNT sizes the attachment-point array (b158's has a third, unused point: the frame's int-to-float
+ * temps sit 8 bytes higher, lane SL77).
  */
+#ifndef WRU_PT_COUNT
+#define WRU_PT_COUNT 2
+#endif
 typedef struct FxWrWork {
     /* 0x000 */ FxWaveCtl ctl;
     /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
@@ -18,7 +23,7 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    Vec pt[2];
+    Vec pt[WRU_PT_COUNT];
     Vec dir;
     FxWaveWork* wv = &w->wave;
     FxTrailWork* tr = (FxTrailWork*)(wv + 1);

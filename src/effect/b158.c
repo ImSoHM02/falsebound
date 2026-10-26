@@ -69,6 +69,7 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
 #define WRU_S3 0x30
 #define WRU_S3_LT 0x4
 #define WRU_END 0x62
+#define WRU_PT_COUNT 3
 #include "effect/lib/wave/wr_unresolved_q.inc"
 
 #include "effect/lib/wave/fx_wave_init_b_p8.inc"

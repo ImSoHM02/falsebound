@@ -74,13 +74,14 @@ s32 _unresolved(B018Work* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    Vec p1;
-    Vec p0;
     Vec dir;
+    Vec p0;
+    Vec p1;
     FxWaveWork* wv = &w->wave;
     FxTrailWork* tr = (FxTrailWork*)(wv + 1);
     s32 t0;
     s32 t1;
+    s32 ret;
 
     if (cmd >= 0) {
         fx_wave_init(&w->ctl, cmd, wv);
@@ -160,10 +161,11 @@ s32 _unresolved(B018Work* w, s32 cmd)
     if (w->ctl.running != 0) {
         return 3;
     }
-    if (w->ctl.done == 0x10000) {
-        return 5;
+    ret = 5;
+    if (w->ctl.done != 0x10000) {
+        ret = 0;
     }
-    return 0;
+    return ret;
 }
 
 #include "effect/lib/wave/fx_wave_init.inc"
