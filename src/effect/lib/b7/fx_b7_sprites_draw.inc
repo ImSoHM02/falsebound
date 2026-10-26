@@ -24,6 +24,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 ta;
     s32 tb;
     s32 tc;
+    s32 n;
     f32 sz;
     f32 sn;
     f32 cs;
@@ -76,7 +77,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     ta = 0x2DA5A;
-    tb = 0x247D8;
+    n = 7;
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
             q.color.r = w->col_a[0];
@@ -88,8 +89,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q2.color.g = FX_DIV(w->col_b[1] * a2, w->col_b[3]);
             q2.color.b = FX_DIV(w->col_b[2] * a2, w->col_b[3]);
             q2.color.r = FX_DIV(w->col_b[0] * a2, w->col_b[3]);
-            for (j = 0; j < 10; j++) {
-                t = ta + tb;
+            for (j = 0; j < 10; j++, n++, ta += 0x6856) {
+                t = ta + n * 0x5368;
                 for (k = 0; k < 5; k++) {
                     ang = tc + t;
                     in = s->pts[i][j][k];
@@ -132,8 +133,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     }
                     t += 0x6856;
                 }
-                tb += 0x5368;
-                ta += 0x6856;
             }
         }
     }
