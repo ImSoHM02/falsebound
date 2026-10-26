@@ -53,8 +53,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec dir;
     s32 a;
     s32 b;
-    s32 a0;
-    s32 b0;
     s32 ret;
 
     if (cmd >= 0) {
@@ -73,11 +71,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->rx = 0;
             ctl->ry = 0;
             ctl->rz = 0;
-            a0 = effect_get_arg_c();
-            b0 = effect_get_arg_b();
-            battle_model_set_attach_joint(a0, 0, 1);
-            battle_model_set_attach_joint(b0, 0, 1);
-            return 0;
+            fx_set_target_joints(1, 1);
+            ret = 0;
         }
         return ret;
     }
