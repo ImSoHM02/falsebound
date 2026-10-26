@@ -29,6 +29,13 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     f32 cs;
     f32 gs;
     u8 a2;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    u8 r2;
+    u8 g2;
+    u8 b2;
 
     ot = gfx_get_ot();
     tc = w->frame * w->spin_b;
@@ -79,15 +86,22 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     n = 7;
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
-            q.color.r = w->col_a[0];
-            q.color.g = w->col_a[1];
-            q.color.b = w->col_a[2];
-            q.color.a = s->alpha1[i];
+            cr = w->col_a[0];
+            cg = w->col_a[1];
+            cb = w->col_a[2];
+            ca = s->alpha1[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             a2 = s->alpha2[i];
+            g2 = FX_DIV(w->col_b[1] * a2, w->col_b[3]);
+            b2 = FX_DIV(w->col_b[2] * a2, w->col_b[3]);
+            r2 = FX_DIV(w->col_b[0] * a2, w->col_b[3]);
             q2.color.a = a2;
-            q2.color.g = FX_DIV(w->col_b[1] * a2, w->col_b[3]);
-            q2.color.b = FX_DIV(w->col_b[2] * a2, w->col_b[3]);
-            q2.color.r = FX_DIV(w->col_b[0] * a2, w->col_b[3]);
+            q2.color.g = g2;
+            q2.color.b = b2;
+            q2.color.r = r2;
             for (j = 0; j < 10; j++, n++, ta += 0x6856) {
                 t = ta + n * 0x5368;
                 for (k = 0; k < 5; k++) {
