@@ -272,6 +272,11 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - A stand-in that must put a literal before a template needs two functions: templates are pooled at parse, literals at compile (`b178/fx_b178_field_dead.inc`).
 - A product with a reciprocal constant in a loop puts its literal where the hoisted invariant lands; the division form keeps
   source order.
+- A single-use literal loaded as `lis; addi rX; lfs 0(rX)` (rX not the `lis` register) is not a CSE: every literal starts as
+  `lis/addi/lfs 0` and the final peephole folds the `addi` only when the allocator gives it the `lis` register. The target's
+  first scheduler put other `lis` (hoisted loop literals) between the `addi` and the load: move the multiplied local's read
+  next to the literal's use (`k9C = w->k9C;` right before `k30 = 0.3f * k9C;`), and give a loop invariant with a literal its
+  own variable before the inner loop (`fx_spray_b_place10`, lane SL17; `mwdump` `backend-14` shows the pre-RA order).
 - In the writable-colour form non-const statics land in `.rodata` in declaration order, after the const ones only if declared
   later. Loads from a writable static stay below earlier stores through `w` while pool literals hoist past them: if the
   target loads a static `Vec`/colour template late but its literals early, the template is non-const too (z180's four pose
