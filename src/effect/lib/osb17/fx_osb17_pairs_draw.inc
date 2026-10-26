@@ -85,7 +85,7 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
             q.color.b = cb;
             q.color.a = ca;
             m = i % 3;
-            a = m * 0x850 + (i * 0x48F0 + base);
+            a = m * 0x850 + i * 0x48F0 + base;
             math_world_to_view(&s->pts1[i], view3d->view, &dead.pos, &depth);
             vp = dead.pos;
             sz = s->size[i];
