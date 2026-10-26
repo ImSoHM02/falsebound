@@ -35,10 +35,10 @@ static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s)
         f = fn_800A99F4(q);
         f = f * k;
         s->mote_size[i] = w->size3 + f;
+        h2 = k2 * h;
         s->mote[i].x = h * fn_800A99F4(c2);
         s->mote[i].y = g;
         s->mote[i].z = h * fn_800A99F4(c2 + 0x4000);
-        h2 = k2 * h;
         s->mote2[i].x = h2 * fn_800A99F4(c2 + 0x4358);
         s->mote2[i].y = k2 * g;
         s->mote2[i].z = h2 * fn_800A99F4(c2 - 0x358);
