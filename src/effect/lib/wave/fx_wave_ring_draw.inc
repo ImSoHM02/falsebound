@@ -58,7 +58,7 @@ static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch*
     if (s->live != 0) {
         wa = w->swa;
         wb = w->swb;
-        math_world_to_view(&s->origin, host->view, vp, &zr[0]);
+        math_world_to_view(&s->origin[0], host->view, vp, &zr[0]);
         pe[0] = *vp;
         for (k = 0; k < 64; k++) {
             vp = &dead.pos;
@@ -85,7 +85,7 @@ static void fx_wave_ring_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch*
             q.q.v[3].color.g = cg2;
             q.q.v[3].color.b = cb2;
             q.q.v[3].color.a = 0;
-            math_world_to_view(&s->ring[k], host->view, vp, zp);
+            math_world_to_view(&s->ring[0][k], host->view, vp, zp);
             pe[1] = *vp;
             b = pe[1];
             a = pe[0];
