@@ -12,6 +12,7 @@
 
 /* @text 0x168 _unresolved (size 0x5A0): after fx_collect_targets_v below */
 /* @text 0x708 fn_35_708: fx_slf_init, after _unresolved below */
+#include "effect/lib/slf/fx_slf_init_dead.inc"
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x102C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1280 */
@@ -31,6 +32,7 @@
 #include "effect/lib/trail/fx_streams80_draw_r2.inc" /* @text 0x4C64 */
 #include "effect/lib/slf/fx_discs10_place_slf.inc" /* @text 0x5004 */
 #include "effect/lib/slf/fx_discs10_draw_slf.inc" /* @text 0x5284 */
+#include "effect/lib/slf/fx_slf_disc_dead.inc"
 #include "effect/lib/slf/fx_slf_halo_place.inc" /* @text 0x573C */
 #include "effect/lib/slf/fx_slf_halo_draw.inc" /* @text 0x5858 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */

@@ -13,6 +13,7 @@
 
 /* @text 0x168 _unresolved (size 0x410): after fx_collect_targets_v below */
 /* @text 0x578 fn_45_578: fx_slf271_init, after _unresolved below */
+#include "effect/lib/slf/fx_slf_init_dead.inc"
 #include "effect/lib/misc/fx_init_tex23_p1.inc" /* @text 0xE38 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEF4 */
 #include "effect/lib/slf/fx_slf271_update.inc" /* @text 0x1154 */
@@ -22,6 +23,9 @@
 #include "effect/lib/slf/fx_streams64_draw_slf271.inc" /* @text 0x2A08 */
 #include "effect/lib/slf/fx_discs12_place_slf271.inc" /* @text 0x2F9C */
 #include "effect/lib/slf/fx_discs12_draw_slf271.inc" /* @text 0x322C */
+/* The halo place of the Slifer library, uncalled in z271 (stripped): its 320/240 sit at this pool place. */
+#include "effect/lib/slf/fx_slf_disc_dead.inc"
+#include "effect/lib/slf/fx_slf_halo_place.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
