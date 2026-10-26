@@ -34,8 +34,8 @@ static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     Mtx m2;
     GXColor col;
     f32 len;
-    s32 i;
     s32 k;
+    s32 i;
     s32 t;
     s32 st;
     s32 lim;
@@ -51,10 +51,10 @@ static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
                 w->a[k] = sp->src;
                 w->b[k] = sp->src;
                 w->b[k].z = 0.0f;
-                w->b[k].y = w->b[k].y + SLF_BEAM_A_UP;
+                w->b[k].y += SLF_BEAM_A_UP;
             } else {
                 w->a[k] = w->path[i];
-                w->a[k].y = w->a[k].y + SLF_BEAM_B_UP;
+                w->a[k].y += SLF_BEAM_B_UP;
                 w->b[k] = w->path[i];
             }
             PSVECSubtract(&w->b[k], &w->a[k], &sp->dir[k][i]);
@@ -150,8 +150,8 @@ static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
         }
         col.r = w->light_rgb[0] * w->light_level / 16384;
         col.g = w->light_rgb[1] * w->light_level / 16384;
-        col.a = 0xFF;
         col.b = w->light_rgb[2] * w->light_level / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -259,7 +259,7 @@ static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
             w->wa04 = 0x4000;
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->fade += w->rate_end;
         if (0x4000 <= w->fade) {
             w->fade = 0x4000;

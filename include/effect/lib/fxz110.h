@@ -13,7 +13,7 @@
 #include <dolphin/types.h>
 
 /* The update's scratch size (the original frame's scratch area; every callee view fits). */
-#define FX_Z110_SCRATCH 0x47F0
+#define FX_Z110_SCRATCH 0x47F8
 
 /* The strands' view of the work area (z110's FxSlfStrandsWork): one beam matrix per target. */
 typedef struct FxZ110StrandsWork {

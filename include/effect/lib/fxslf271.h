@@ -15,8 +15,8 @@
 #include <dolphin/types.h>
 #include <effect/lib/fxslf.h>
 
-/* The update's scratch area on the stack (0x5988 bytes: the frame's scratch; the strands views reach 0x5514). */
-#define FX_SLF271_SCRATCH 0x5988
+/* The update's scratch area on the stack (0x5990 bytes: the frame's scratch; the strands views reach 0x5514). */
+#define FX_SLF271_SCRATCH 0x5990
 
 /* Views of the main part and of the update's scratch, as the placing and drawing bodies use them. */
 typedef struct FxSlf271OrbitWork {
