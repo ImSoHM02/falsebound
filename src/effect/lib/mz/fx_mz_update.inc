@@ -93,18 +93,21 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
-            w->tF8 += w->rFC;
-            if (w->tF8 >= 0x4000) {
-                w->tF8 = 0x4000;
-            }
-            if (w->stage >= 5) {
-                w->tF8 = 0x8000;
-            }
-        } else {
-            w->tF8 -= w->rFC * 2;
-            if (w->tF8 < 0) {
-                w->tF8 = 0;
+        /* a one-pass loop whose counter is the floor of the clamp (as in fx_mb_update, lane SL19) */
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFF) {
+                w->tF8 += w->rFC;
+                if (w->tF8 >= 0x4000) {
+                    w->tF8 = 0x4000;
+                }
+                if (w->stage >= 5) {
+                    w->tF8 = 0x8000;
+                }
+            } else {
+                w->tF8 -= w->rFC * 2;
+                if (w->tF8 < 0) {
+                    w->tF8 = i;
+                }
             }
         }
     }
