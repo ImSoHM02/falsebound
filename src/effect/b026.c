@@ -9,7 +9,11 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/spire/fx_spire_init_p1.inc" /* @text 0x3F8 */
+/* The spire start as an uncalled library copy (b040's start): its literals open the pool; the module's own start
+ * (compiled into .init after _unresolved) reuses them and adds its own at the pool's end. */
+#define fx_spire_init_p2 fx_spire_init_lib
+#include "effect/lib/spire/fx_spire_init_p2.inc"
+#undef fx_spire_init_p2
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x9B4 */
 #include "effect/lib/spire/fx_spire_update.inc" /* @text 0xC14 */
 #include "effect/lib/ring/fx_motes128c_place.inc" /* @text 0x1B50 */
@@ -37,4 +41,7 @@
 #define SPIRE_T_FADE 0x96
 #define SPIRE_T_OVER 0xB4
 #define SPIRE_T_END 0x12C
+/* The module's own start (at 0x3F8, in .init) is compiled after _unresolved: its literals end the pool. */
+static s32 fx_spire_init_p1(FxWaveCtl* ctl, s32 unused, FxSpire* w);
 #include "effect/lib/spire/spire_unresolved.inc"
+#include "effect/lib/spire/fx_spire_init_p1.inc" /* @text 0x3F8 */
