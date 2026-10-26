@@ -2,6 +2,8 @@
  * Places the 64 points of a shell round the start point (radius k9CC * progress / 16384, 1.05 times larger on
  * even frames) on two angle seeds that advance by fixed steps per point, and copies the shell's alpha and its two
  * sizes (scaled by the time left) for the draw. The flag says whether the progress is still running.
+ * Same library body as fx_helix64b_place at other offsets: written for N shells with N = 1 (shell 0 starts at
+ * the start point, the others at the scratch's own end point), seeds driven by a running point counter from 7.
  */
 typedef struct FxSphere64Work {
     /* 0x000 */ u8 pad0[0x20];
