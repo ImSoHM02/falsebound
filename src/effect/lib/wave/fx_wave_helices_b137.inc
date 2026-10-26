@@ -1,6 +1,7 @@
 /*
  * b137's copy of fx_wave_helices: twelve helices at b137's offsets; a source position is copied only once (while its
- * mark is still 0), and each helix records in the scratch whether it is live (progress not negative).
+ * mark is still 0), and each helix records in the scratch whether it is live (progress not negative). One point counter from 7 runs
+ * on across the helices, as in fx_wave_helices.
  */
 typedef struct FxWaveWork_b137h {
     /* 0x000 */ u8 pad0[0x20];
@@ -34,7 +35,6 @@ typedef struct FxWaveScratch_b137h {
 static void fx_wave_helices_b137(void* unused, FxWaveWork_b137h* w, FxWaveScratch_b137h* s)
 {
     s32 spin;
-    s32 i;
     s32 e;
     s32 k;
     s32 a1;
@@ -42,28 +42,22 @@ static void fx_wave_helices_b137(void* unused, FxWaveWork_b137h* w, FxWaveScratc
     s32 b1;
     s32 b2;
     s32 n;
+    s32 c;
     f32 amp;
-    f32 rad;
-    f32 sa;
     f32 sb;
+    f32 sa;
+    f32 rad;
 
     spin = w->spin16;
-    b1 = spin * w->frame + 0x2B8A3;
-    b2 = spin / 4 * w->frame + 0x407BC;
-    for (i = 0; i < 4; i++) {
-        if (w->active[i * 3] == 1 && w->mark[i * 3] == 0) {
-            w->pos5d0[i * 3] = s->rec[i * 3].v34;
-            w->mark[i * 3] = 1;
-        }
-        if (w->active[i * 3 + 1] == 1 && w->mark[i * 3 + 1] == 0) {
-            w->pos5d0[i * 3 + 1] = s->rec[i * 3 + 1].v34;
-            w->mark[i * 3 + 1] = 1;
-        }
-        if (w->active[i * 3 + 2] == 1 && w->mark[i * 3 + 2] == 0) {
-            w->pos5d0[i * 3 + 2] = s->rec[i * 3 + 2].v34;
-            w->mark[i * 3 + 2] = 1;
+    a2 = spin / 4 * w->frame;
+    a1 = spin * w->frame;
+    for (e = 0; e < 12; e++) {
+        if (w->active[e] == 1 && w->mark[e] == 0) {
+            w->pos5d0[e] = s->rec[e].v34;
+            w->mark[e] = 1;
         }
     }
+    c = 7;
     for (e = 0; e < 12; e++) {
         if (w->frame % 2 != 0) {
             amp = w->amp16[e];
@@ -77,25 +71,22 @@ static void fx_wave_helices_b137(void* unused, FxWaveWork_b137h* w, FxWaveScratc
         } else {
             s->live[e] = 1;
         }
-        rad = amp * (f32)n / 16384.0f;
-        a1 = b1;
-        a2 = b2;
         for (k = 0; k < 32; k++) {
-            sb = rad * math_sin(a1);
-            sa = rad * math_sin(a1 + 0x4000);
-            s->helix[e][k].x = sa * math_sin(a2);
+            rad = amp * (f32)n / 16384.0f;
+            b1 = a1 + c * 0x6385;
+            b2 = a2 + c * 0x9364;
+            sb = rad * math_sin(b1);
+            sa = rad * math_sin(b1 + 0x4000);
+            s->helix[e][k].x = sa * math_sin(b2);
             s->helix[e][k].y = sb;
-            s->helix[e][k].z = sa * math_sin(a2 + 0x4000);
+            s->helix[e][k].z = sa * math_sin(b2 + 0x4000);
             PSVECAdd(&w->pos5d0[e], &s->helix[e][k], &s->helix[e][k]);
-            a1 += 0x6385;
-            a2 += 0x9364;
+            c++;
         }
         if (n < 0x3000) {
             s->helix_alpha[e] = w->alpha31;
         } else {
             s->helix_alpha[e] = w->alpha31 * (0x4000 - n) / 4096;
         }
-        b1 += 0x6385;
-        b2 += 0x9364;
     }
 }
