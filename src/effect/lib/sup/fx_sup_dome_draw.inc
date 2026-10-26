@@ -30,8 +30,8 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     u8 cb;
 
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
