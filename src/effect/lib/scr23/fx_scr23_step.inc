@@ -11,12 +11,10 @@
 static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
 {
     FxScr23Scratch sc;
-    Vec a;
     Vec b;
-    GfxPrim dead;
-    Vec vp;
-    f32 d1;
-    f32 d2;
+    Vec a;
+    FxPrim1 dead;
+    f32 d[2];
     GfxOT* ot;
     s32 i;
     s32 lim;
@@ -43,17 +41,17 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
-    math_world_to_view(&w->src, ctl->view, &vp, &d1);
-    math_world_to_view(&w->dst, ctl->view, &vp, &d2);
-    if (d1 < d2) {
-        w->prio = d1;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
+    math_world_to_view(&w->src, ctl->view, &dead.pos, &d[0]);
+    math_world_to_view(&w->dst, ctl->view, &dead.pos, &d[1]);
+    if (d[0] < d[1]) {
+        w->prio = d[0];
     } else {
         w->prio = 0.0f;
     }
@@ -187,25 +185,15 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->disc_org[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->disc_org[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->disc_org[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }

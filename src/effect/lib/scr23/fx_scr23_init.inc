@@ -10,8 +10,8 @@
 static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
 {
     u32 u;
+    u32 k;
     s32 i;
-    s32 g;
     s32 j;
     s32 ret;
     f32 r;
@@ -75,9 +75,9 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->col_b[1] = 0x80;
     w->col_b[2] = 0x80;
     w->col_b[3] = 0x60;
-    for (u = 0; u < 96; u++) {
-        w->pa[u] = ((s32)(u * -0x4000)) / 96;
-        w->lapa[u] = 0;
+    for (k = 0; k < 96; k++) {
+        w->pa[k] = ((s32)(k * -0x4000)) / 96;
+        w->lapa[k] = 0;
     }
     w->col_a[0] = 0x80;
     w->col_a[1] = 0x80;
@@ -108,21 +108,21 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->cellb[1] = 0x20;
     w->cellb[2] = 0x20;
     w->cellb[3] = 0x20;
-    for (g = 0; g < 2; g++) {
-        r = 96.0f + FX_SCR23_RSTEP * (f32)g;
+    for (i = 0; i < 2; i++) {
+        r = 96.0f + FX_SCR23_RSTEP * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * math_sin(ang);
-            w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * math_sin(ang + 0x4000);
-            if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].y = zero;
+            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            if (i == 0) {
+                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }
