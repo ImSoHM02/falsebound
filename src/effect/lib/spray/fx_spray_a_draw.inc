@@ -8,33 +8,33 @@
  */
 static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s)
 {
+    s16 cell;
     FxQuad1C q;
-    f32 sn;
     FxQuad1C q2;
-    FxProjSlot tmpx;
     GfxPrim dead;
-    s32 i;
+    FxProjSlot tmpx;
     Vec c;
     f32 zr;
-    f32 sz;
-    f32 cs;
+    s32 i;
     s32 t;
-    s16 cw;
-    s16 tw;
-    s16 th;
-    s16 v0;
-    s16 ch;
-    s16 rem;
-    s16 cell;
-    f32 fu0;
-    f32 fu1;
-    f32 fv0;
-    f32 fv1;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
+    s16 cw;
+    s16 tw;
+    s16 v0;
+    s16 ch;
+    s16 rem;
+    s16 th;
     GfxOT* ot;
+    f32 sn;
+    f32 sz;
+    f32 cs;
+    f32 fu0;
+    f32 fu1;
+    f32 fv0;
+    f32 fv1;
 
     cw = w->atlas[4];
     tw = w->atlas[0];
@@ -94,9 +94,9 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             cell = w->atlas[2] + FX_MOD(rem + i * cw, tw);
+            t = i * 0x6580 + (i % 5) * 0x6983;
             fu0 = (f32)cell / (f32)tw;
             fu1 = (f32)(cell + cw) / (f32)tw;
-            fv0 = (f32)v0 / (f32)th;
             fv1 = (f32)(v0 + ch) / (f32)th;
             q.v[0].uv.u = fu0;
             q.v[0].uv.v = fv0;
@@ -114,7 +114,6 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            t = i * 0x6580 + (i % 5) * 0x6983;
             math_world_to_view(&s->pts[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size[i];

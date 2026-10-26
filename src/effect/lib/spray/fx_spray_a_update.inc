@@ -21,15 +21,13 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
 {
     FxSprayScratchA sc;
     s32 i;
-    s32 ang;
     s32 q;
-    s32 fin48;
-    s32 fin128;
+    s32 fin;
     s32 done;
     s32 glow;
 
     fn_800A1998();
-    fin48 = 0;
+    fin = 0;
     done = 0;
     glow = 0;
     if (w->stage <= 2 && w->k48 < 0.0f) {
@@ -72,8 +70,8 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         }
         col.r = (w->lcol[0] * w->light_lv) / 16384;
         col.g = (w->lcol[1] * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
+        col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -81,7 +79,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         if (w->stage >= 2 && w->prog48[i] < 0) {
             w->kind[i] = 1;
         }
-        if (w->stage > 0xFFFE && w->prog48[i] < 0) {
+        if (0xFFFE < w->stage && w->prog48[i] < 0) {
             w->prog48[i] = 0x4000;
         }
         w->prog48[i] += w->rate48;
@@ -93,17 +91,16 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
                     w->kind[i] = 1;
                 }
             } else {
-                fin48++;
+                fin++;
                 w->prog48[i] = 0x4000;
             }
         }
     }
-    if (fin48 == 0x30) {
+    if (fin == 0x30) {
         done = 1;
     }
-    fin128 = 0;
+    fin = 0;
     if (w->stage >= 2) {
-        ang = 0;
         for (i = 0; i < 128; i++) {
             q = w->prog[i];
             if (q >= 0x3000 && q < 0x4000) {
@@ -112,10 +109,10 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
                     w->stage = 4;
                 }
             }
-            if (w->stage >= 0xFFFF && w->prog[i] < 0) {
+            if (0xFFFF <= w->stage && w->prog[i] < 0) {
                 w->prog[i] = 0x4000;
             } else {
-                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * fn_800A99F4(ang));
+                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * fn_800A99F4(i * 0x3565));
             }
             if (w->prog[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -123,14 +120,13 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
                     w->start[i] = ctl->src;
                     w->end[i] = ctl->dst;
                 } else {
-                    fin128++;
+                    fin++;
                     w->prog[i] = 0x4000;
                 }
             }
-            ang += 0x3565;
         }
     }
-    if (fin128 == 0x80) {
+    if (fin == 0x80) {
         done++;
     }
     w->frame++;
