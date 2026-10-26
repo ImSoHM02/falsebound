@@ -6,26 +6,25 @@
  */
 static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 {
-    s32 spin = 0;
     s32 i;
     s32 m;
-    s32 r;
     s32 k;
+    s32 r;
     s32 q;
     s32 u;
-    s32 ax = 0x1E3E0;
-    s32 ay = 0x16CE0;
+    s32 spin = 0;
+    s32 n = 7;
+    f32 fi;
+    f32 fo;
     f32 f;
     f32 f0;
     f32 fw;
-    f32 fi;
-    f32 fo;
 
     if (w->frame % 2 != 0) {
         spin = 0xAAA;
     }
     for (i = 0; i < 5; i++) {
-        for (m = 0; m < 5; m++) {
+        for (m = 0; m < 5; m++, n++) {
             q = w->prog_b[i][m];
             if (q < 0) {
                 q = 0;
@@ -33,10 +32,10 @@ static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             if (q > 0x4000) {
                 q = 0x4000;
             }
-            s->rx[i][m] = i * 0x4536 + ax;
             fw = (w->wid_b * (f32)q) / 16384.0f;
-            s->ry[i][m] = i * 0x9795 + ay;
             f0 = (w->rad_b * (f32)q) / 16384.0f;
+            s->rx[i][m] = i * 0x4536 + n * 0x4520;
+            s->ry[i][m] = i * 0x9795 + n * 0x3420;
             fi = f0 - fw;
             fo = f0 + fw;
             for (r = 0; r <= 2; r++) {
@@ -59,8 +58,6 @@ static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             } else {
                 s->ralpha[i][m] = (w->amax_r * (0x4000 - q)) / 8192;
             }
-            ax += 0x4520;
-            ay += 0x3420;
         }
     }
 }
