@@ -36,7 +36,7 @@ typedef struct FxSphere32Scratch {
 
 static void fx_sphere32_place(void* unused, FxSphere32Work* w, FxSphere32Scratch* s)
 {
-    s32 ca = w->seed * w->frame;
+    s32 ca;
     f32 kr;
     int cb;
     s32 i;
@@ -47,6 +47,8 @@ static void fx_sphere32_place(void* unused, FxSphere32Work* w, FxSphere32Scratch
     f32 rad;
     Vec pt;
 
+    ca = w->frame;
+    ca = w->seed * ca;
     cb = ca;
     if (w->frame % 2 != 0) {
         kr = w->k2BAC;
@@ -60,7 +62,7 @@ static void fx_sphere32_place(void* unused, FxSphere32Work* w, FxSphere32Scratch
             a2 = 0;
             a1 = (i * 0x10000) / 32;
         } else {
-            a1 = ca;
+            a1 = ca + i * 0x7682;
             a2 = cb + i * 0x3585;
         }
         f = rad * fn_800A99F4(a1);
@@ -69,7 +71,6 @@ static void fx_sphere32_place(void* unused, FxSphere32Work* w, FxSphere32Scratch
         s->pts[i].y = f;
         s->pts[i].z = g * fn_800A99F4(a2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
-        ca += 0x7682;
     }
     s->alpha = w->alpha;
     s->size_a = (w->k2BA4 * (f32)w->left) / 16384.0f;
