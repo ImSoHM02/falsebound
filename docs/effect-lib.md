@@ -5304,3 +5304,12 @@ and the two new b178 stand-ins).
   library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
   1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
   `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
+
+## Lane X1 (2026-10-26): b125, z034, b179 linked
+
+All three fully exact and linked (149 of 233 linked). Shapes: `fx_sphere32_place`/`_r1` with the first seed as the IV of
+`ca + i * 0x7682` (`ca` loaded with the frame first, so the product is a second web); `fx_kuri_fade_place` and
+`fx_slf_halo_place` with `x = hw; y = hh;` after the clamp and `y += f; x += f;` (z163/z181 halo now pool-only); b179's rays
+draw = b125's `fx_ch125_rays_draw` body; b179's glow draw on `fx_flare_draw`'s levers plus corners copied from the stack copy `c`.
+Header change: `fx_kuri_init`'s prototype left `fxkuri.h` (declared in z034.c after the `.init` pragma). Log: `matching-log.md`
+"Lane X1".

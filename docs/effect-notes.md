@@ -267,6 +267,14 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 limit, so bodies that look like an inlined constant-argument helper (`fx_scrband_draw`, `fx_wave_table_draw`,
 `fx_halo33_draw`: `li r0,0; cmpwi r0,0` and a copy of `s`) cannot be written that way: open question, no change without evidence.
 
+- **A user step lands last in the latch** (lane X1): the backend sinks `x += K` to the end of the latch block past every compiler
+  IV step; a seed the target steps between IVs is an IV (`ca + i * K` at its use). If the product that starts it is written
+  straight into the IV register, make the base a second web (`ca = w->frame; ca = w->seed * ca;`, `fx_sphere32_place`).
+- **A screen constant reloaded inside the loop** (lane X1): `x = hw; y = hh;` inside the loop, the plain corner stores from
+  `x`/`y`, then `y += f; x += f;` (`fx_kuri_fade_place`, `fx_slf_halo_place`); `hw += f` gets renamed and propagated away.
+- **Copy loop-invariant points from a non-address-taken copy** (lane X1, b179 glow): `q.v[k].pos = c;` keeps the words in saved
+  registers (frame and saved-GPR count of the target), `= vp.pos` reloads them after every call.
+
 ## 5. Accepted and not accepted
 
 Accepted (rows in `docs/hard-functions.md` "Fakematches" where they are stand-ins):
