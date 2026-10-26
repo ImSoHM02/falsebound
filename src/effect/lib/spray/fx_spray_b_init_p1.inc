@@ -8,7 +8,8 @@
 static s32 fx_spray_b_init_p1(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
 {
     s32 ret;
-    u32 u;
+    int i;
+    int j;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -24,9 +25,9 @@ static s32 fx_spray_b_init_p1(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     w->frame = 0;
     w->stage = 0;
     w->pad28 = 0;
-    for (u = 0; u < 10; u++) {
-        w->prog10[u] = ((s32)(u * -0x4000)) / 10;
-        w->lap10[u] = 0;
+    for (i = 0; i < 10; i++) {
+        w->prog10[i] = (i * -0x4000) / 10;
+        w->lap10[i] = 0;
     }
     w->rate10 = 0x200;
     w->spin_a = 0x50;
@@ -66,9 +67,9 @@ static s32 fx_spray_b_init_p1(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     w->col6b[1] = 0x50;
     w->col6b[2] = 0x40;
     w->amax6 = 0x40;
-    for (u = 0; u < 96; u++) {
-        w->prog96[u] = ((s32)(u * -0x4000)) / 96;
-        w->lap96[u] = 0;
+    for (j = 0; j < 96; j++) {
+        w->prog96[j] = (j * -0x4000) / 96;
+        w->lap96[j] = 0;
     }
     w->rate96 = 0x300;
     w->k3EC = 64.0f;

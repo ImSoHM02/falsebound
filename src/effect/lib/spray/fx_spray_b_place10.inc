@@ -20,8 +20,8 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     s32 b2;
     s32 sa;
     s32 sb;
-    s32 u;
-    s32 v;
+    u32 u;
+    u32 v;
     s32 n;
     f32 k9C;
     f32 k90;
