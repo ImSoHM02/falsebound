@@ -40,7 +40,7 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     kA0 = w->kA0;
     k = 7;
     n = 7;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < 10; i++, n++) {
         q = w->prog10[i];
         if (q > 0x4000) {
             q = 0x4000;
@@ -85,6 +85,5 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         } else {
             s->alpha2[i] = (w->amax10b * (0x4000 - q)) / 8192;
         }
-        n++;
     }
 }
