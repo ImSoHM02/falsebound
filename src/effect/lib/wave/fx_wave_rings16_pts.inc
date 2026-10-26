@@ -28,6 +28,7 @@ static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s)
         if (t < 0) {
             t = 0;
         }
+        a0 = e * 0x9235;
         for (k = 0; k <= 16; k++) {
             tt = t;
             if (t > 0x4000) {
@@ -56,7 +57,6 @@ static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s)
                 y = s->rec[0].k24 * (1.0f - math_sin(tt + 0x4000));
                 break;
             }
-            a0 = e * 0x9235;
             r = w->amp_r * math_sin(tt * 2);
             x = r * math_sin(a0);
             z = r * math_sin(a0 + 0x4000);
