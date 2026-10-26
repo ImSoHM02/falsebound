@@ -8,30 +8,30 @@
  */
 static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
 {
+    f32 scale = w->scale;
     f32 radius = w->radius;
     f32 hgt = w->hgt;
-    f32 scale = w->scale;
     f32 k = 0.2f * scale;
-    s32 tk = w->spin2 * w->tick;
+    s32 t;
     s32 i;
+    s32 tk = w->spin2 * w->tick;
+    s32 done = 0;
     s32 a0;
     s32 a1;
-    s32 t;
     s32 p;
     s32 q;
     s32 ang;
-    s32 done = 0;
     f32 r;
-    f32 x;
     f32 y;
+    f32 x;
     f32 z;
     f32 sz;
     Vec d;
 
     for (i = 0; i < 256; i++) {
-        t = w->prog[i];
-        a0 = i * 0x3850 + (w->laps[i] * 0x3586 + tk);
+        a0 = i * 0x3850 + w->laps[i] * 0x3586 + tk;
         a1 = i * 0xA235 + w->laps[i] * 0x1503;
+        t = w->prog[i];
         if (t <= 0 || t > 0x4000) {
             if (t > 0x4000) {
                 if (w->mode < 0xFFFF) {
@@ -65,7 +65,7 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
             x = r * math_sin(a1);
             z = w->k1254 * math_sin(q + 0x4000);
             sz = w->k1258 * math_sin(ang);
-            s->size[i] = w->hgt + scale * math_sin(q) + k * math_sin(a0);
+            s->size[i] = hgt + scale * math_sin(q) + k * math_sin(a0);
             w->out[i].x = x * math_sin(a0);
             w->out[i].y = y + sz;
             w->out[i].z = z + x * math_sin(a0 + 0x4000);
@@ -83,7 +83,7 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
             d.y = d.y * (f32)t / 16384.0f;
             d.z = d.z * (f32)t / 16384.0f;
             PSVECAdd(&d, &w->out[i], &s->pos[i]);
-            s->size[i] = w->hgt + scale * math_sin(0x4000 - t) + k * math_sin(a0);
+            s->size[i] = hgt + scale * math_sin(0x4000 - t) + k * math_sin(a0);
         }
     }
     if (done == 256) {
