@@ -406,3 +406,8 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
 - **Colour bytes as early temps** (lane M2, `fx_mb_draw`): a `GXColor c` (or `u8 c[3]`) whose fields are read from the work area
   puts the three bytes above the CSE address temps in the volatile order (promoted fields are numbered like early temps, as G2's
   `Vec d`); `u8` locals are numbered below every temp.
+- **Colour stores that read the tables again** (lane C1, `fx_chain_draw`): where the target's shared colour loads sit in r5, r4, r3, r0
+  (r, g, b, a), write each vertex's colour store with its own table read; the frontend CSE makes them temps. `u8` locals took the other order.
+- **Module starts in `.init` show in the text addresses** (lane C1): a start whose `@text` address follows `_unresolved` directly
+  (orb start at 0x3B8 = 0x30 + size) is compiled after `_unresolved`; check every start that sits contiguously after it (b006/b013 had
+  two: orb start, then chain start) and include the library's copy uncalled at its pool place.

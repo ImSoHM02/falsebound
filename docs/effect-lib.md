@@ -5188,3 +5188,11 @@ Tools (`build/cw/worker_tools/v2/`): `vr.py VARFILE [--apply NAME]` (variant run
 `fsc.py`), `tdis.py MOD FUNC [ours] [--stack]` (listing or stack-offset census), `rodump.py MOD [ours]` (pool words with floats),
 `bodycmp.py`, `rebody.py SRC DST [old=new]` (copy one body over another keeping the header), `fz.py OLD NEW` (fuzzy drops and
 rises), the `v_*.py` variant files.
+
+## Lane C1 (2026-10-26): chain modules
+
+The chain family (b001, b003, b006, b013, b127, and the shared bodies in b125/z034) is down to one function per module
+(`fx_chain_init*` 13 register words, `fx_chain8_init*` 5 words); `.rodata` identical in all five. Behaviour fixes: `fx_chain_draw`
+layer 1 alphas `k`/`k + 1`; `fx_chain_draw_r1`/`_r2` 16-step fans and rings (were 8). Details in `docs/matching-log.md` "Lane C1".
+To link once the inits match: `.init` pragma before the prolog include, the module's own orb start (and in b006/b013 the chain start)
+declared after the pragma, writable colours if any (none seen), then `linkmod.py`.

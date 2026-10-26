@@ -1003,3 +1003,42 @@ b123's camera-shake x/z offsets are `0.0f * fn_800A99F4(...)`, declarations `f, 
 surge start stand-in (as b129/b132), the uncalled library start `fx_volley_init` before the step and its two starts after
 `_unresolved`. The `fx_orbs3_draw` and `fx_pairs128_draw` copies of ten other modules took the same text (pairs128 exact
 everywhere, orbs3 pool-only), and z094's `fx_volley_place_r1` took S1's body. Details: `effect-lib.md` "Lane V2".
+
+## Lane C1 (2026-10-26): the chain modules, one function from linking each
+
+Modules b001, b003, b006, b013, b127 (eight-chain effect family). Start: 46 non-exact functions over the five; end: one each
+(`fx_chain_init`/`_p1`/`_p2` in b001/b003/b127, `fx_chain8_init`/`_p1` in b006/b013). No module linked.
+
+* **`.rodata` (all five identical now).** The orb library's start `fx_dual128_init_p1` is included uncalled (as
+  `fx_dual128_init_lib`) right before `fx_orbs_step`, and each module's own orb start (`fx_dual128_init_p12`/`p11`/`p1`/`p9`/`p7`)
+  is defined after `_unresolved` (prototype after `_unresolved`; it belongs in `.init` when the module links). In b006/b013 the
+  chain start is also in `.init` (text right after the orb start): the chain library's start `fx_chain8_init_p1` is included
+  uncalled at the pool head (`fx_chain8_init_lib`) and the module's own `fx_chain8_init`/`_p1` follows the orb start after
+  `_unresolved`. `FxChain8Top` got an include guard. This alone made the `no register words` rows exact (dual128 inits,
+  `fx_chain_place`/`_r4`, `fx_pairs128_place`/`_r1`, `fx_orbs3_draw`/`_r1`, `fx_orbs_draw_a`, the three `_unresolved`).
+* **`fx_grid4x96_draw`** (+`_r1`, `_r2`; 7 instances incl. b125, z034; 85.4 -> 100, pool-only in b006/z034): `FxPrim1 p2` as the
+  projection slot (the padded prim + `Vec vp` left the frame object 4 bytes short), the cell index written at every use
+  (`w->tx[FX_MOD(g, w->cells)]`, no `c`/`x0`/`y0` locals: the target's first two cell loads are `addi; lhax`, the later sums `add;
+  lha`), `base = w->spin * w->step;` right after `ot`, `q.hdr.tag` before `count_m1`, and the angle
+  `a = (g * 0x1850 + (g % 3) * 0x850) + base;` written inside the inner loop after `sz = s->size[g][j];` (no running `acc`);
+  declarations `g, j, base, a` and `su, sv, sz`. ~25 min.
+* **`fx_chain_draw`** (+`_r1`, `_r2`; 7 instances; 95.4 -> 100): `FxPrim1 p2` as the projection slot (frame objects 8 bytes off);
+  **behaviour fix:** layer 1 reads the alphas `s->col[i][j][k]` and `[k + 1]` (the point's second and third alpha), not `[0]`/`[1]`
+  (the colour fix of the audit and lane B2 had left the alphas); the colour stores read the tables again per vertex (no `u8`
+  locals); `ot` declared after `ang`, `ang` before `ang0`. **Behaviour fix in `_r1`/`_r2`** (b006, b013, z034): the fan and ring
+  loops run 16 steps like the base (`m < 16`); the retarget had 8 (half a fan, half a ring). ~30 min.
+* **`fx_chain_step`** (+`_p1`, `_b125`; 4 instances; 99.43 -> 100): the light colour stored r, g, b, then `a = 0xFF`; the
+  progress updates as `w->prog2[i] += w->step2 * w->tick + w->rate2;` (and `prog3`). ~5 min.
+* **`fx_chain_init`** (+`_p1`, `_p2`; 99.07 -> 99.89): fade ramp in division form (`1.0f - 0.3f * (f32)(s32)u / 16.0f`; fixed the
+  0.3/0.0625 pool order), the first 4 x 16 progress loop counted by `i`. Left 13 register words (see `docs/hard-functions.md`).
+* **`fx_chain8_init`** (+`_p1`; 98.3/97.98 -> 99.26): same fade division (`/ 8.0f`), rings loop counted by `i`. Left 5 words
+  (4 structural): the 8 x 32 nest's inner counter is a named local, the target's a temp (`mr r4,r11`).
+* Diagnoses: the batch `structural.md` named the right kinds for grid4x96 (frame object, memory/indexed, copies) and chain_draw
+  (frame shift via scheduling/across); the debugger dumps pointed at the colour temps (`fx_chain_draw`) and at the counter webs
+  (`fx_chain_init`, `fx_chain8_init`), whose wanted numbering no natural shape tried reaches.
+
+Tools (`build/cw/worker_tools/c1/`): `restr.py` (orb-start layout move), `c8_restr.py`, `ro.py MOD...` (rebuild + `.rodata` diff),
+`fz.py [--drops]` (fuzzy against the lane start), `sc.py MOD:FN...`, `rebuild_r.py`/`g4_spread.py`/`cd_spread.py` (rebuild `_rN`
+copies from the base body), `roles.py` (rename one loop's counter), `v_decl.py`/`v_fresh.py` (generic declaration mover and
+lane D3's vfresh through env), `mwdump.py`/`ana.py` (lane M3's dump and analysis pointed at build/c1 and /tmp/mwdump_c1.o),
+the `v_*.py` variant files for build/v2/vr.py.
