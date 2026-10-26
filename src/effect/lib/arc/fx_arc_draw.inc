@@ -3,8 +3,9 @@
  * segments is a textured quad (fx_line_quads3 builds the band of width w->width; the quad joins the end of the
  * previous segment to the end of this one) with colour 0 and the texture window scrolling along the ribbon (a
  * cell of 1 / (tex_w / tex_cells) per segment, ribbon j starts j cells further, minus the scroll). The last
- * segment fades to alpha 0. A second, untextured prim with colour 1 is set up and never drawn (the `m` of
- * the original is always 0).
+ * segment fades to alpha 0. The band loop is the library body (b137's instance draws three bands, the funnel
+ * draws four) instantiated for one band here, so the untextured prim with colour 1 (bands 1 and 2) is set up
+ * and never drawn.
  */
 static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
 {
@@ -21,7 +22,6 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     GfxOT* ot;
     f32 dv;
     f32 base;
-    f32 rowv;
     f32 vv;
     s32 i;
     s32 j;
@@ -80,122 +80,130 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
             math_world_to_view(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
             s->pts[j][i] = tmp.pos;
         }
-        rowv = (f32)j * dv;
         for (i = 0; i < 24; i++) {
             dp[0] = depth[j][i];
             dp[1] = depth[j][i + 1];
+            vv = ((f32)i * dv + (f32)j * dv) - base;
             pb = s->pts[j][i + 1];
             pa = s->pts[j][i];
-            vv = ((f32)i * dv + rowv) - base;
             fx_line_quads3(cur.v, &pa, &pb, dp, w->width, w->width, w->outer_k);
-            m = 0;
-            if (i + 1 == 24) {
-                if (m == 0) {
-                    q.q.v[0].color.r = r0;
-                    q.q.v[0].color.g = g0;
-                    q.q.v[0].color.b = b0;
-                    q.q.v[0].color.a = a0;
-                    q.q.v[1].color.r = r0;
-                    q.q.v[1].color.g = g0;
-                    q.q.v[1].color.b = b0;
-                    q.q.v[1].color.a = a0;
-                    q.q.v[2].color.r = r0;
-                    q.q.v[2].color.g = g0;
-                    q.q.v[2].color.b = b0;
-                    q.q.v[2].color.a = 0;
-                    q.q.v[3].color.r = r0;
-                    q.q.v[3].color.g = g0;
-                    q.q.v[3].color.b = b0;
-                    q.q.v[3].color.a = 0;
-                } else if (m >= 0 && m < 3) {
-                    p3.v[0].color.r = r1;
-                    p3.v[0].color.g = g1;
-                    p3.v[0].color.b = b1;
-                    p3.v[0].color.a = 0;
-                    p3.v[1].color.r = r1;
-                    p3.v[1].color.g = g1;
-                    p3.v[1].color.b = b1;
-                    p3.v[1].color.a = a1;
-                    p3.v[2].color.r = r1;
-                    p3.v[2].color.g = g1;
-                    p3.v[2].color.b = b1;
-                    p3.v[2].color.a = 0;
-                    p3.v[3].color.r = r1;
-                    p3.v[3].color.g = g1;
-                    p3.v[3].color.b = b1;
-                    p3.v[3].color.a = 0;
-                }
-            } else {
-                if (m == 0) {
-                    q.q.v[0].color.r = r0;
-                    q.q.v[0].color.g = g0;
-                    q.q.v[0].color.b = b0;
-                    q.q.v[0].color.a = a0;
-                    q.q.v[1].color.r = r0;
-                    q.q.v[1].color.g = g0;
-                    q.q.v[1].color.b = b0;
-                    q.q.v[1].color.a = a0;
-                    q.q.v[2].color.r = r0;
-                    q.q.v[2].color.g = g0;
-                    q.q.v[2].color.b = b0;
-                    q.q.v[2].color.a = a0;
-                    q.q.v[3].color.r = r0;
-                    q.q.v[3].color.g = g0;
-                    q.q.v[3].color.b = b0;
-                    q.q.v[3].color.a = a0;
-                } else if (m >= 0 && m < 3) {
-                    p3.v[0].color.r = r1;
-                    p3.v[0].color.g = g1;
-                    p3.v[0].color.b = b1;
-                    p3.v[0].color.a = 0;
-                    p3.v[1].color.r = r1;
-                    p3.v[1].color.g = g1;
-                    p3.v[1].color.b = b1;
-                    p3.v[1].color.a = a1;
-                    p3.v[2].color.r = r1;
-                    p3.v[2].color.g = g1;
-                    p3.v[2].color.b = b1;
-                    p3.v[2].color.a = a1;
-                    p3.v[3].color.r = r1;
-                    p3.v[3].color.g = g1;
-                    p3.v[3].color.b = b1;
-                    p3.v[3].color.a = 0;
-                }
-            }
-            if (m == 0) {
-                if (i == 0) {
-                    q.q.v[0].pos = cur.v[m * 4];
-                    q.q.v[1].pos = cur.v[m * 4 + 1];
-                    q.q.v[2].pos = cur.v[m * 4 + 2];
-                    q.q.v[3].pos = cur.v[m * 4 + 3];
+            for (m = 0; m < 1; m++) {
+                if (i + 1 == 24) {
+                    switch (m) {
+                    case 0:
+                        q.q.v[0].color.r = r0;
+                        q.q.v[0].color.g = g0;
+                        q.q.v[0].color.b = b0;
+                        q.q.v[0].color.a = a0;
+                        q.q.v[1].color.r = r0;
+                        q.q.v[1].color.g = g0;
+                        q.q.v[1].color.b = b0;
+                        q.q.v[1].color.a = a0;
+                        q.q.v[2].color.r = r0;
+                        q.q.v[2].color.g = g0;
+                        q.q.v[2].color.b = b0;
+                        q.q.v[2].color.a = 0;
+                        q.q.v[3].color.r = r0;
+                        q.q.v[3].color.g = g0;
+                        q.q.v[3].color.b = b0;
+                        q.q.v[3].color.a = 0;
+                        break;
+                    case 1:
+                    case 2:
+                        p3.v[0].color.r = r1;
+                        p3.v[0].color.g = g1;
+                        p3.v[0].color.b = b1;
+                        p3.v[0].color.a = 0;
+                        p3.v[1].color.r = r1;
+                        p3.v[1].color.g = g1;
+                        p3.v[1].color.b = b1;
+                        p3.v[1].color.a = a1;
+                        p3.v[2].color.r = r1;
+                        p3.v[2].color.g = g1;
+                        p3.v[2].color.b = b1;
+                        p3.v[2].color.a = 0;
+                        p3.v[3].color.r = r1;
+                        p3.v[3].color.g = g1;
+                        p3.v[3].color.b = b1;
+                        p3.v[3].color.a = 0;
+                        break;
+                    }
                 } else {
-                    q.q.v[0].pos = prev.v[m * 4 + 3];
-                    q.q.v[1].pos = prev.v[m * 4 + 2];
-                    q.q.v[2].pos = cur.v[m * 4 + 2];
-                    q.q.v[3].pos = cur.v[m * 4 + 3];
+                    switch (m) {
+                    case 0:
+                        q.q.v[0].color.r = r0;
+                        q.q.v[0].color.g = g0;
+                        q.q.v[0].color.b = b0;
+                        q.q.v[0].color.a = a0;
+                        q.q.v[1].color.r = r0;
+                        q.q.v[1].color.g = g0;
+                        q.q.v[1].color.b = b0;
+                        q.q.v[1].color.a = a0;
+                        q.q.v[2].color.r = r0;
+                        q.q.v[2].color.g = g0;
+                        q.q.v[2].color.b = b0;
+                        q.q.v[2].color.a = a0;
+                        q.q.v[3].color.r = r0;
+                        q.q.v[3].color.g = g0;
+                        q.q.v[3].color.b = b0;
+                        q.q.v[3].color.a = a0;
+                        break;
+                    case 1:
+                    case 2:
+                        p3.v[0].color.r = r1;
+                        p3.v[0].color.g = g1;
+                        p3.v[0].color.b = b1;
+                        p3.v[0].color.a = 0;
+                        p3.v[1].color.r = r1;
+                        p3.v[1].color.g = g1;
+                        p3.v[1].color.b = b1;
+                        p3.v[1].color.a = a1;
+                        p3.v[2].color.r = r1;
+                        p3.v[2].color.g = g1;
+                        p3.v[2].color.b = b1;
+                        p3.v[2].color.a = a1;
+                        p3.v[3].color.r = r1;
+                        p3.v[3].color.g = g1;
+                        p3.v[3].color.b = b1;
+                        p3.v[3].color.a = 0;
+                        break;
+                    }
                 }
-                q.q.v[0].uv.u = 0.0f;
-                q.q.v[0].uv.v = vv;
-                q.q.v[1].uv.u = 1.0f;
-                q.q.v[1].uv.v = vv;
-                q.q.v[2].uv.u = 1.0f;
-                q.q.v[2].uv.v = vv + dv;
-                q.q.v[3].uv.u = 0.0f;
-                q.q.v[3].uv.v = vv + dv;
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
-            } else {
-                if (i == 0) {
-                    p3.v[0].pos = cur.v[m * 4];
-                    p3.v[1].pos = cur.v[m * 4 + 1];
-                    p3.v[2].pos = cur.v[m * 4 + 2];
-                    p3.v[3].pos = cur.v[m * 4 + 3];
+                if (m == 0) {
+                    if (i == 0) {
+                        q.q.v[0].pos = cur.v[m * 4];
+                        q.q.v[1].pos = cur.v[m * 4 + 1];
+                        q.q.v[2].pos = cur.v[m * 4 + 2];
+                        q.q.v[3].pos = cur.v[m * 4 + 3];
+                    } else {
+                        q.q.v[0].pos = prev.v[m * 4 + 3];
+                        q.q.v[1].pos = prev.v[m * 4 + 2];
+                        q.q.v[2].pos = cur.v[m * 4 + 2];
+                        q.q.v[3].pos = cur.v[m * 4 + 3];
+                    }
+                    q.q.v[0].uv.u = 0.0f;
+                    q.q.v[0].uv.v = vv;
+                    q.q.v[1].uv.u = 1.0f;
+                    q.q.v[1].uv.v = vv;
+                    q.q.v[2].uv.u = 1.0f;
+                    q.q.v[2].uv.v = vv + dv;
+                    q.q.v[3].uv.u = 0.0f;
+                    q.q.v[3].uv.v = vv + dv;
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
                 } else {
-                    p3.v[0].pos = prev.v[m * 4 + 3];
-                    p3.v[1].pos = prev.v[m * 4 + 2];
-                    p3.v[2].pos = cur.v[m * 4 + 2];
-                    p3.v[3].pos = cur.v[m * 4 + 3];
+                    if (i == 0) {
+                        p3.v[0].pos = cur.v[m * 4];
+                        p3.v[1].pos = cur.v[m * 4 + 1];
+                        p3.v[2].pos = cur.v[m * 4 + 2];
+                        p3.v[3].pos = cur.v[m * 4 + 3];
+                    } else {
+                        p3.v[0].pos = prev.v[m * 4 + 3];
+                        p3.v[1].pos = prev.v[m * 4 + 2];
+                        p3.v[2].pos = cur.v[m * 4 + 2];
+                        p3.v[3].pos = cur.v[m * 4 + 3];
+                    }
+                    gfx_submit(&p3.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
                 }
-                gfx_submit(&p3.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
             }
             prev = cur;
         }
