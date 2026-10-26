@@ -1,8 +1,8 @@
 /*
  * Places the 192 spark pairs of the b091 family: spark i has the progress prog[i] (clamped to 0..0x4000); its
- * two points are on a sphere around the work-area position (radius k7CC * sin(progress), two angle seeds that
- * advance by fixed steps per spark, the second point 0x1000 of progress behind the first), the glow size is 1
- * and the alpha is full until the progress reaches 0x2000, then fades over the rest.
+ * two points are on a sphere around the work-area position (radius k7CC * sin(progress), angles n * 0x2953 and
+ * n * 0x6232 plus (n % 3) * 0x2556 and (n % 5) * 0x1235 with n = i + 7, the second point 0x1000 of progress behind
+ * the first), the glow size is 1 and the alpha is full until the progress reaches 0x2000, then fades over the rest.
  */
 typedef struct FxPairs192Work {
     /* 0x000 */ u8 pad0[0x14];
@@ -44,8 +44,8 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
             q = 0x4000;
         }
         qq = q;
-        t1 = (i * 0x2953 + 0x12145) + (n % 3) * 0x2556;
-        t2 = (i * 0x6232 + 0x2AF5E) + (n % 5) * 0x1235;
+        t1 = n * 0x2953 + (n % 3) * 0x2556;
+        t2 = n * 0x6232 + (n % 5) * 0x1235;
         for (k = 0; k < 2; k++, qq -= 0x1000) {
             if (qq < 0) {
                 qq = 0;
