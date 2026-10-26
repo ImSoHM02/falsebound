@@ -1372,9 +1372,11 @@ static void fn_37_4BCC(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             w->trail[cur][i] = w->mid[cur];
         }
         if (w->laptr[cur][i] != 0) {
-            r = w->tr_r0 + (w->tr_r1 * w->tr_r2 * math_sin(p));
+            f1 = w->tr_r1 * w->tr_r2 * math_sin(p);
+            r = w->tr_r0 + f1;
         } else {
-            r = w->tr_r0 + (w->tr_r1 * math_sin(p));
+            f1 = w->tr_r1 * math_sin(p);
+            r = w->tr_r0 + f1;
         }
         y = r * math_sin(a1 + 0x4000);
         x = r * math_sin(a1);
@@ -1756,9 +1758,11 @@ static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             w->pose[i] = w->ldst;
         }
         if (w->lape[i] != 0) {
-            r = w->e_r0 + (w->e_r1 * w->e_r2 * math_sin(p));
+            f1 = w->e_r1 * w->e_r2 * math_sin(p);
+            r = w->e_r0 + f1;
         } else {
-            r = w->e_r0 + (w->e_r1 * math_sin(p));
+            f1 = w->e_r1 * math_sin(p);
+            r = w->e_r0 + f1;
         }
         y = r * math_sin(a1 + 0x4000);
         x = r * math_sin(a1);

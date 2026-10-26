@@ -1364,9 +1364,11 @@ static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             w->orga[b][i] = *start;
         }
         if (w->flaga[b][i] != 0) {
-            r = w->ka[0] + (w->ka[1] * w->ka[2] * math_sin(p));
+            f1 = w->ka[1] * w->ka[2] * math_sin(p);
+            r = w->ka[0] + f1;
         } else {
-            r = w->ka[0] + (w->ka[1] * math_sin(p));
+            f1 = w->ka[1] * math_sin(p);
+            r = w->ka[0] + f1;
         }
         y = r * math_sin(a1 + 0x4000);
         x = r * math_sin(a1);
