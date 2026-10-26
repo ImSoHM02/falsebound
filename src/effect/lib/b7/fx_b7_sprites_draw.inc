@@ -22,7 +22,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 t;
     s32 ang;
     s32 ta;
-    s32 tb;
     s32 tc;
     s32 n;
     f32 sn;
