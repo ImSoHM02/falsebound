@@ -89,11 +89,11 @@ static s32 fx_chain_init_p2(void* unused0, s32 unused1, FxChainTop* w)
 {
     s32 ret;
     s32 i;
-    s32 g;
     s32 k;
     s32 ch;
     s32 a;
     u32 u;
+    u32 v;
     u8 r;
     u8 gg;
     u8 b;
@@ -125,11 +125,12 @@ static s32 fx_chain_init_p2(void* unused0, s32 unused1, FxChainTop* w)
     w->f23c = 8.0f;
     for (i = 0; i < 4; i++) {
         for (u = 0; u < 16; u++) {
-            w->prog_c[i][u] = ((s32)(u * -0x1000)) / 16;
+            a = (s32)(u * -0x1000) / 16;
+            w->prog_c[i][u] = a;
         }
     }
-    for (u = 0; u < 16; u++) {
-        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u / 16.0f;
+    for (v = 0; v < 16; v++) {
+        w->fade[v] = 1.0f - 0.3f * (f32)(s32)v / 16.0f;
     }
     for (ch = 0; ch <= 2; ch++) {
         switch (ch) {
@@ -159,10 +160,10 @@ static s32 fx_chain_init_p2(void* unused0, s32 unused1, FxChainTop* w)
             w->col[3 + u][ch] = al - ((s32)(al * u)) / 16;
         }
     }
-    for (g = 0; g < 4; g++) {
-        for (u = 0; u < 96; u++) {
-            w->prog[g][u] = ((s32)(u * -0x4000)) / 96;
-            w->lap[g][u] = 0;
+    for (a = 0; a < 4; a++) {
+        for (v = 0; v < 96; v++) {
+            w->prog[a][v] = ((s32)(v * -0x4000)) / 96;
+            w->lap[a][v] = 0;
         }
     }
     w->col_g[0] = 0xFF;
