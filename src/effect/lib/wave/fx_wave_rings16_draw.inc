@@ -10,20 +10,19 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     f32 depth[16][17];
     FxLineOut cur;
     FxLineOut prev;
+    GfxPrim dead;
     Vec pa;
     Vec pb;
     f32 dp[2];
     FxProjSlot tmpx;
     FxQuadCP q;
-    GfxPrim dead;
-    Vec* pts;
     s32 e;
     s32 m;
     s32 k;
     s32 n;
     GfxOT* ot;
     u8 r0, g0, b0, r1, g1, b1;
-    u8 x1, x2, x3, x4;
+    u8 x4, x3, x2, x1;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -49,10 +48,9 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
         r1 = w->col1.r;
         g1 = w->col1.g;
         b1 = w->col1.b;
-        pts = &s->rec[e].v34;
         for (k = 0; k <= 16; k++) {
-            math_world_to_view(&pts[k], host->view, &tmpx.pos, &depth[e][k]);
-            pts[k] = tmpx.pos;
+            math_world_to_view(&(&s->rec[e].v34)[k], host->view, &tmpx.pos, &depth[e][k]);
+            (&s->rec[e].v34)[k] = tmpx.pos;
         }
         for (m = 0; m < 4; m++) {
             for (k = 0; k < 16; k++) {
@@ -61,26 +59,28 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                 x2 = (w->col0.a * n) / 16;
                 x3 = (w->col1.a * (n + 1)) / 16;
                 x4 = (w->col0.a * (n + 1)) / 16;
-                if (m < 2) {
-                    if (m >= 0) {
-                        q.v[0].color.r = r1;
-                        q.v[0].color.g = g1;
-                        q.v[0].color.b = b1;
-                        q.v[0].color.a = x3;
-                        q.v[1].color.r = r0;
-                        q.v[1].color.g = g0;
-                        q.v[1].color.b = b0;
-                        q.v[1].color.a = x4;
-                        q.v[2].color.r = r0;
-                        q.v[2].color.g = g0;
-                        q.v[2].color.b = b0;
-                        q.v[2].color.a = x2;
-                        q.v[3].color.r = r1;
-                        q.v[3].color.g = g1;
-                        q.v[3].color.b = b1;
-                        q.v[3].color.a = x1;
-                    }
-                } else if (m < 4) {
+                switch (m) {
+                case 0:
+                case 1:
+                    q.v[0].color.r = r1;
+                    q.v[0].color.g = g1;
+                    q.v[0].color.b = b1;
+                    q.v[0].color.a = x3;
+                    q.v[1].color.r = r0;
+                    q.v[1].color.g = g0;
+                    q.v[1].color.b = b0;
+                    q.v[1].color.a = x4;
+                    q.v[2].color.r = r0;
+                    q.v[2].color.g = g0;
+                    q.v[2].color.b = b0;
+                    q.v[2].color.a = x2;
+                    q.v[3].color.r = r1;
+                    q.v[3].color.g = g1;
+                    q.v[3].color.b = b1;
+                    q.v[3].color.a = x1;
+                    break;
+                case 2:
+                case 3:
                     q.v[0].color.r = 0;
                     q.v[0].color.g = 0;
                     q.v[0].color.b = 0;
@@ -97,11 +97,12 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
                     q.v[3].color.g = 0;
                     q.v[3].color.b = 0;
                     q.v[3].color.a = 0;
+                    break;
                 }
                 dp[0] = depth[e][k];
                 dp[1] = depth[e][k + 1];
-                pb = pts[k + 1];
-                pa = pts[k];
+                pb = (&s->rec[e].v34)[k + 1];
+                pa = (&s->rec[e].v34)[k];
                 fx_line_quads(cur.v, &pa, &pb, dp, w->line_w, w->line_w, w->line_k);
                 if (k == 0) {
                     q.v[0].pos = cur.v[m * 4];
