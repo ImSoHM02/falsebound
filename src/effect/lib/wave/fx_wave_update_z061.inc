@@ -8,6 +8,7 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxWaveScratch_z061 sc;
+    FxWaveScratch_z061* s;
     Vec delta;
     HSD_LightPointDesc desc;
     Mtx m4;
@@ -19,9 +20,9 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
     Vec d;
     Vec rot;
     s32 step16;
+    s32 i;
     s32 fin;
     s32 e;
-    s32 i;
     s32 cnt;
     s32 st;
     s32 f;
@@ -29,16 +30,17 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
     s32 h;
     f32 len;
 
+    s = &sc;
     step16 = w->step * 16 + 0x4000;
-    sc.u.hdr.src = ctl->src;
+    s->u.hdr.src = ctl->src;
     fin = 0;
     ctl->pos = ctl->src;
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
     w->center = ctl->pos;
     for (i = 0; i < w->ntarg; i++) {
-        PSVECSubtract(&w->pts30[i], &sc.u.hdr.src, &sc.u.hdr.dir[i]);
-        sc.u.hdr.mag[i] = PSVECMag(&sc.u.hdr.dir[i]);
-        a = sc.u.hdr.src;
+        PSVECSubtract(&w->pts30[i], &s->u.hdr.src, &s->u.hdr.dir[i]);
+        s->u.hdr.mag[i] = PSVECMag(&s->u.hdr.dir[i]);
+        a = s->u.hdr.src;
         b = w->pts30[i];
         PSVECSubtract(&b, &a, &d);
         len = fx_sqrtf(d.x * d.x + d.z * d.z);
@@ -194,33 +196,19 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
             fin = 1;
         }
         cnt = 0;
-        for (i = 0; i < 8; i++) {
-            if (w->valid[i * 2] == 1) {
-                w->prog58c[i * 2] += w->rate_val;
-                if (w->prog58c[i * 2] >= 0x4000) {
-                    w->prog58c[i * 2] = 0;
+        for (e = 0; e < 16; e++) {
+            if (w->valid[e] == 1) {
+                w->prog58c[e] += w->rate_val;
+                if (w->prog58c[e] >= 0x4000) {
+                    w->prog58c[e] = 0;
                     if (0xFFFF <= w->stage) {
-                        w->valid[i * 2] = 2;
+                        w->valid[e] = 2;
                     } else {
-                        w->valid[i * 2] = 0;
+                        w->valid[e] = 0;
                     }
                 }
             }
-            if (w->valid[i * 2] == 2) {
-                cnt++;
-            }
-            if (w->valid[i * 2 + 1] == 1) {
-                w->prog58c[i * 2 + 1] += w->rate_val;
-                if (w->prog58c[i * 2 + 1] >= 0x4000) {
-                    w->prog58c[i * 2 + 1] = 0;
-                    if (0xFFFF <= w->stage) {
-                        w->valid[i * 2 + 1] = 2;
-                    } else {
-                        w->valid[i * 2 + 1] = 0;
-                    }
-                }
-            }
-            if (w->valid[i * 2 + 1] == 2) {
+            if (w->valid[e] == 2) {
                 cnt++;
             }
         }

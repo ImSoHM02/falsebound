@@ -16,7 +16,7 @@
 #include <effect/lib/fxwave.h>
 
 /* Size of the update's scratch (the original frame's scratch area). */
-#define FX_WZ061_SCRATCH 0x5E10
+#define FX_WZ061_SCRATCH 0x5E00
 
 typedef struct FxWaveWork_z061 {
     /* 0x000 */ GameTexBuf* tex_a;
