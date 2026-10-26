@@ -8,21 +8,19 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxWaveScratch_b137 sc;
-    Vec a;
-    Vec b;
-    Vec d;
-    Vec rot;
     Vec delta;
+    HSD_LightPointDesc desc;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
-    GXColor col;
+    Vec b;
+    Vec a;
+    Vec d;
+    Vec rot;
     s32 step16;
     s32 fin;
     s32 e;
-    s32 i;
     s32 cnt;
     s32 st;
     s32 f;
@@ -85,6 +83,8 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
     fx_halo33_draw_r4((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr4*)w,
                       (struct FxHalo33Scratch_fxhalo33drawr4*)&sc);
     if (w->stage < 0x10000) {
+        GXColor col;
+
         desc = desc_tpl;
         w->light_pos = ctl->src;
         st = w->stage;
@@ -103,18 +103,14 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
                 }
             }
         } else if (st < 0xFFFF) {
-            w->light_pos.x = w->radius0;
-            w->light_pos.y = w->radius1;
-            w->light_pos.z = w->rbase0;
+            w->light_pos = *(Vec*)&w->radius0;
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
             } else {
                 w->light_lv = 0x4000;
             }
         } else {
-            w->light_pos.x = w->radius0;
-            w->light_pos.y = w->radius1;
-            w->light_pos.z = w->rbase0;
+            w->light_pos = *(Vec*)&w->radius0;
             if (w->light_lv > 0) {
                 w->light_lv -= 0x200;
                 if (w->light_lv < 0) {
@@ -124,8 +120,8 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -153,7 +149,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
     if (w->stage >= 4) {
         cnt = 0;
         for (e = 0; e < 12; e++) {
-            if (w->stage >= 0xFFFF && w->life16[e] < 0) {
+            if (0xFFFF <= w->stage && w->life16[e] < 0) {
                 w->life16[e] = step16;
             } else {
                 w->life16[e] += w->rate_life;
@@ -175,7 +171,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
                 }
             }
             if (step16 <= w->life16[e]) {
-                if (w->stage >= 0xFFFF) {
+                if (0xFFFF <= w->stage) {
                     w->life16[e] = step16;
                     cnt++;
                     w->prog16[e] = 0x4000;
@@ -190,35 +186,15 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
             fin = 1;
         }
         cnt = 0;
-        for (i = 0; i < 4; i++) {
-            if (w->valid[i * 3] == 1) {
-                w->prog58c[i * 3] += w->rate_val;
-                if (w->prog58c[i * 3] >= 0x4000) {
-                    w->prog58c[i * 3] = 0;
-                    w->valid[i * 3] = 2;
+        for (e = 0; e < 12; e++) {
+            if (w->valid[e] == 1) {
+                w->prog58c[e] += w->rate_val;
+                if (w->prog58c[e] >= 0x4000) {
+                    w->prog58c[e] = 0;
+                    w->valid[e] = 2;
                 }
             }
-            if (w->stage >= 0xFFFF && w->valid[i * 3] == 2) {
-                cnt++;
-            }
-            if (w->valid[i * 3 + 1] == 1) {
-                w->prog58c[i * 3 + 1] += w->rate_val;
-                if (w->prog58c[i * 3 + 1] >= 0x4000) {
-                    w->prog58c[i * 3 + 1] = 0;
-                    w->valid[i * 3 + 1] = 2;
-                }
-            }
-            if (w->stage >= 0xFFFF && w->valid[i * 3 + 1] == 2) {
-                cnt++;
-            }
-            if (w->valid[i * 3 + 2] == 1) {
-                w->prog58c[i * 3 + 2] += w->rate_val;
-                if (w->prog58c[i * 3 + 2] >= 0x4000) {
-                    w->prog58c[i * 3 + 2] = 0;
-                    w->valid[i * 3 + 2] = 2;
-                }
-            }
-            if (w->stage >= 0xFFFF && w->valid[i * 3 + 2] == 2) {
+            if (0xFFFF <= w->stage && w->valid[e] == 2) {
                 cnt++;
             }
         }
@@ -230,7 +206,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
                 w->n16[e] += w->rate_n16;
                 if (w->n16[e] > 0x4000) {
                     w->n16[e] = 0;
-                    if (w->stage >= 0xFFFF) {
+                    if (0xFFFF <= w->stage) {
                         w->mark[e] = 2;
                     } else {
                         w->mark[e] = 0;
@@ -239,7 +215,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
             }
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         f = w->fade;
         if (f >= 0x4000) {
             f = 0x4000;
@@ -276,7 +252,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
             w->fade += 0x400;
         }
     }
-    if (w->fade >= 0x8000 && fin == 2) {
+    if (0x8000 <= w->fade && fin == 2) {
         w->fade = 0x8000;
         w->stage = 0x10000;
         ctl->running = 0;
