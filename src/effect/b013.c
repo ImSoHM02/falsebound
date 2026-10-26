@@ -9,7 +9,10 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/ring/fx_chain8_init_p1.inc" /* @text 0x7C4 */
+/* The chain library's start state: not called (stripped), its literals stay. */
+#define fx_chain8_init_p1 fx_chain8_init_lib
+#include "effect/lib/ring/fx_chain8_init_p1.inc"
+#undef fx_chain8_init_p1
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x105C */
 #include "effect/lib/ring/fx_chain8_step_p1.inc" /* @text 0x12BC */
 #include "effect/lib/ring/fx_chain_place_r4.inc" /* @text 0x1BE8 */
@@ -33,7 +36,8 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x420) */
 
-/* The module's own orb start is defined after _unresolved. */
+/* The module's own starts are defined after _unresolved. */
+static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w);
 static s32 fx_dual128_init_p9(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 
 #define CH_TOP FxChain8Top
@@ -55,3 +59,4 @@ static s32 fx_dual128_init_p9(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 #include "effect/lib/ring/chain_unresolved.inc"
 
 #include "effect/lib/init/fx_dual128_init_p9.inc" /* @text 0x450 */
+#include "effect/lib/ring/fx_chain8_init_p1.inc" /* @text 0x7C4 */
