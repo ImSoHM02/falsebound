@@ -13,7 +13,7 @@ typedef struct FxBeamScratch {
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
     /* 0x0024 */ f32 len;
-    /* 0x0028 */ u8 rest[0x63B0 - 0x28]; /* the original frame has 0x63B0 bytes from the scratch (r1 + 0x200) to the saved registers (0x65B0); the halo view is 0x6398 */
+    /* 0x0028 */ u8 rest[0x6398 - 0x28]; /* the original frame has 0x6398 bytes from the scratch (r1 + 0x200) to the conversion temps (0x6598), the size of the halo view */
 } FxBeamScratch;
 
 struct FxOrbit64cWork;
@@ -54,11 +54,13 @@ static void fx_helix64b_draw(FxWaveHost230* host, struct FxHelix64bDrawWork* w, 
 
 static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
+    HSD_LightPointDesc desc;
     FxBeamScratch sc;
-    Vec a;
     Vec b;
-    Vec a2;
+    Vec a;
     Vec b2;
+    Vec a2;
     GXColor col;
     s32 i;
     s32 t;
@@ -67,7 +69,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->center = ctl->src;
     sc.src = ctl->src;
     sc.dst = ctl->dst;
-    ctl->pos = ctl->src;
+    ctl->pos = sc.src;
     PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
     sc.len = PSVECMag(&sc.dir);
     a = sc.src;
@@ -98,8 +100,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     fx_discs16_draw((FxWaveHost230*)ctl, (struct FxDiscs16DrawWork*)w, (struct FxDiscs16Scratch*)&sc);
     fx_helix64b_draw((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork*)w, (struct FxHelix64bScratch*)&sc);
     if (w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
-
+        desc = desc_tpl;
         w->light_pos = sc.src;
         st = w->stage;
         if (st < 3) {
@@ -138,8 +139,8 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -157,15 +158,17 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFE) {
-            w->k498 += w->k4a0;
-            if (w->k498 >= 0x4000) {
-                w->k498 = 0x4000;
-            }
-        } else {
-            w->k498 -= 0x800;
-            if (w->k498 < 0) {
-                w->k498 = 0;
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFE) {
+                w->k498 += w->k4a0;
+                if (w->k498 >= 0x4000) {
+                    w->k498 = 0x4000;
+                }
+            } else {
+                w->k498 -= 0x800;
+                if (w->k498 < 0) {
+                    w->k498 = 0;
+                }
             }
         }
     }
@@ -199,15 +202,17 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
-            w->k49c += w->k4a0;
-            if (w->k49c >= 0x4000) {
-                w->k49c = 0x4000;
-            }
-        } else {
-            w->k49c -= 0x800;
-            if (w->k49c < 0) {
-                w->k49c = 0;
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFF) {
+                w->k49c += w->k4a0;
+                if (w->k49c >= 0x4000) {
+                    w->k49c = 0x4000;
+                }
+            } else {
+                w->k49c -= 0x800;
+                if (w->k49c < 0) {
+                    w->k49c = 0;
+                }
             }
         }
     }
