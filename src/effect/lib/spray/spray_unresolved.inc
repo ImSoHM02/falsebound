@@ -67,8 +67,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         cam_get_billboard_mtx(ctl->base);
         ha = effect_get_arg_c();
         hb = effect_get_arg_b();
-        fn_800ACE40(ha, 0, &ctl->src);
-        fn_800ACE40(hb, 0, &ctl->p2);
+        battle_model_attach_pos(ha, 0, &ctl->src);
+        battle_model_attach_pos(hb, 0, &ctl->p2);
 #ifdef SPR_SRC_UP
         ctl->src.y += 4.0f;
 #endif
@@ -83,9 +83,9 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
         ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
 #ifdef SPR_ATT3
-        fn_800ACE40(ha, 0, &v[0]);
-        fn_800ACE40(ha, 1, &v[1]);
-        fn_800ACE40(ha, 2, &v[2]);
+        battle_model_attach_pos(ha, 0, &v[0]);
+        battle_model_attach_pos(ha, 1, &v[1]);
+        battle_model_attach_pos(ha, 2, &v[2]);
         PSVECAdd(&v[0], &v[1], &ctl->src);
         PSVECAdd(&v[2], &ctl->src, &ctl->src);
         ctl->src.x = ctl->src.x / 3.0f;

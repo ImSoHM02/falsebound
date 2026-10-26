@@ -35,12 +35,12 @@ static void fx_discs12_place_slf271(void* unused, FxSlf271DiscsWork* w, FxSlf271
         if (i == 0) {
             fb = fa = 0.0f;
         } else {
-            fa = 16.0f * fn_800A99F4(a + 0x4000);
-            fb = 16.0f * fn_800A99F4(a);
+            fa = 16.0f * math_sin(a + 0x4000);
+            fb = 16.0f * math_sin(a);
         }
-        w->org[i].x = fb * fn_800A99F4(b);
+        w->org[i].x = fb * math_sin(b);
         w->org[i].y = fa;
-        w->org[i].z = fb * fn_800A99F4(b + 0x4000);
+        w->org[i].z = fb * math_sin(b + 0x4000);
         f = (w->r[i] * (f32)p) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
@@ -50,8 +50,8 @@ static void fx_discs12_place_slf271(void* unused, FxSlf271DiscsWork* w, FxSlf271
             f *= amp;
             for (k = 0; k <= 12; k++) {
                 a = off + (k * 0x10000) / 12;
-                s->sin_t[i][j][k] = f * fn_800A99F4(a);
-                s->cos_t[i][j][k] = f * fn_800A99F4(a + 0x4000);
+                s->sin_t[i][j][k] = f * math_sin(a);
+                s->cos_t[i][j][k] = f * math_sin(a + 0x4000);
             }
         }
         if (p < 0x3000) {

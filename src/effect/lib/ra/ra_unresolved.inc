@@ -37,13 +37,13 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
-    fn_8009575C(ctl->a[0], 1, &bw->src2);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 1, &bw->src2);
     for (i = 0; i < 5; i++) {
-        fn_8009575C(ctl->a[0], i + 1, &cw->pts5[i]);
+        model_get_attach_pos(ctl->a[0], i + 1, &cw->pts5[i]);
     }
     for (j = 0; j < ctl->nb; j++) {
-        fn_8009575C(ctl->b[j], 0, &fw->path[j]);
+        model_get_attach_pos(ctl->b[j], 0, &fw->path[j]);
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {

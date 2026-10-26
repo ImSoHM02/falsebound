@@ -28,7 +28,7 @@ static void fx_swirl_a_draw_n1(FxWaveHost* host, FxSwirl4Work* w, FxSwirl4Scratc
     s32 jj;
     s32 kk;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     n = 2;
     dead.flags = 0;
     dead.tag = 0x28;
@@ -84,8 +84,8 @@ static void fx_swirl_a_draw_n1(FxWaveHost* host, FxSwirl4Work* w, FxSwirl4Scratc
                 math_world_to_view(&s->ringA[j][k], host->view, &vp.pos, &depth);
                 tmp = vp.pos;
                 sz = s->sizeA[j][k];
-                dx = sz * fn_800A99F4(a - 0x2000);
-                dy = sz * fn_800A99F4(a + 0x2000);
+                dx = sz * math_sin(a - 0x2000);
+                dy = sz * math_sin(a + 0x2000);
                 q.v[0].pos = tmp;
                 q.v[1].pos = tmp;
                 q.v[2].pos = tmp;

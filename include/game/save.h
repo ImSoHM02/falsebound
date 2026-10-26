@@ -23,8 +23,8 @@
 
 /*
  * Best-team record (ranking), 16 bytes, GameData.ranking[5] sorted by score
- * (descending, insertion by fn_800A4FA0, empty records have 0xFF ids).
- * Filled from the marshal slot at the end of a mission (fn_800C8664).
+ * (descending, insertion by rank_insert, empty records have 0xFF ids).
+ * Filled from the marshal slot at the end of a mission (cmenu_update).
  */
 typedef struct RankMonster {
     u8 level;
@@ -42,7 +42,7 @@ GAME_STATIC_ASSERT(assert_sizeof_RankEntry, sizeof(RankEntry) == 0x10);
 
 /*
  * The player's side (GameData.player, 0x12EC bytes at GameData+0x260).
- * marshals[] is indexed [story][formation] (fn_800A6BF0: 0x1034 + story*0x50 + i*8).
+ * marshals[] is indexed [story][formation] (marshal_rec_get: 0x1034 + story*0x50 + i*8).
  */
 typedef struct PlayerData {
     /* 0x000 */ MonsterRoster roster[ROSTER_CAP];
@@ -71,27 +71,27 @@ typedef struct OpponentData {
 
 /*
  * Global progress / save state, one instance at 0x801BCA80 (.bss, 0x27A0).
- * Persistent part: bytes [0, GAMEDATA_SAVE_SIZE). Initialised by fn_800A8428.
+ * Persistent part: bytes [0, GAMEDATA_SAVE_SIZE). Initialised by game_data_init.
  * Confidence: high for the layout and sizes (every region is addressed by
- * range-checked accessors in fn_800A4F74..fn_800A8280), medium for names.
+ * range-checked accessors in rank_get..game_next_hero_setup), medium for names.
  */
 typedef struct GameData {
     /* 0x000 */ RankEntry ranking[RANK_ENTRIES];
-    /* 0x050 */ u8 skill_cards[SKILL_CARD_SLOTS]; /* SkillDef ids, 0xFF = empty; sorted by fn_800A6E80 */
+    /* 0x050 */ u8 skill_cards[SKILL_CARD_SLOTS]; /* SkillDef ids, 0xFF = empty; sorted by skill_cards_sort */
     /* 0x250 */ u32 gold;            /* money; the map scene mirrors it in MapScene.gold */
     /* 0x254 */ u32 flags;           /* runtime flags (bit 1 replay mode, 0x80 loading, 0x400 script yielded, ...) */
     /* 0x258 */ u8 unk258;
-    /* 0x259 */ u8 sound_a;          /* stored from sound driver getters fn_800DB028/fn_800DB040 at init */
+    /* 0x259 */ u8 sound_a;          /* stored from sound driver getters sd_get_volume_a/sd_get_volume_b at init */
     /* 0x25A */ u8 sound_b;
     /* 0x25B */ u8 unk25B;           /* fn_800A6D2C / fn_800A6D40 */
     /* 0x25C */ u8 story_clear;      /* STORY_CLEAR_* bits (hub scene tests bits 0..2) */
-    /* 0x25D */ u8 story;            /* 0 Yugi, 1 Seto, 2 Joey (fn_800A71EC / fn_800A7218) */
-    /* 0x25E */ u8 mission;          /* mission index inside the story (fn_800A715C / fn_800A71DC) */
+    /* 0x25D */ u8 story;            /* 0 Yugi, 1 Seto, 2 Joey (game_set_story / game_get_story) */
+    /* 0x25E */ u8 mission;          /* mission index inside the story (game_set_mission / game_get_mission) */
     /* 0x25F */ u8 unk25F;
     /* 0x260 */ PlayerData player;
     /* 0x154C */ OpponentData opponent;
-    /* 0x2798 */ u8 terrain;         /* 0..7, set by the battle enter from the arena (fn_800A7124) */
-    /* 0x2799 */ u8 terrain_bonus;   /* bit 4 side, low nibble tier, bit 5 extra (fn_800A70B8), read by fn_800A5CFC */
+    /* 0x2798 */ u8 terrain;         /* 0..7, set by the battle enter from the arena (game_set_terrain) */
+    /* 0x2799 */ u8 terrain_bonus;   /* bit 4 side, low nibble tier, bit 5 extra (game_set_terrain_bonus), read by stats_compute */
     /* 0x279A */ u8 unk279A[6];
 } GameData;                          /* size 0x27A0 */
 GAME_STATIC_ASSERT(assert_PlayerData_marshals, GAME_OFFSETOF(PlayerData, marshals) == 0xDD4);
@@ -111,12 +111,12 @@ GAME_STATIC_ASSERT(assert_sizeof_GameData, sizeof(GameData) == 0x27A0);
 #define GAMEDATA_SAVE_FILE_SIZE ((GAMEDATA_SAVE_SIZE + 0x1F) & ~0x1F)
 #else
 #define GAMEDATA_SAVE_SIZE 0x114C
-/* fn_800A520C rounds it up to 32 bytes for the card file, so 0x14 bytes of slot[0] are written too. */
+/* game_get_save_payload rounds it up to 32 bytes for the card file, so 0x14 bytes of slot[0] are written too. */
 #define GAMEDATA_SAVE_FILE_SIZE 0x1160
 #endif
 
 /*
- * Memory card file image (fn_800D41C4 write, fn_800D4FE4 read, fn_800D797C
+ * Memory card file image (save_write write, save_read read, save_ctx_init
  * setup). One file, three 8 KiB blocks (0x6000 bytes):
  *
  *   0x0000  comment line 1, 0x20 bytes (a 32-byte string)
@@ -130,7 +130,7 @@ GAME_STATIC_ASSERT(assert_sizeof_GameData, sizeof(GameData) == 0x27A0);
  * File name, game name, comments are fixed strings in .rodata at 0x80181338
  * and 0x80181358. The checksum is the XOR of every big-endian halfword of the
  * data area, XOR 0x4C6B, computed with the checksum field set to 0
- * (fn_800D40E4).
+ * (save_checksum).
  */
 typedef struct SaveFileHeader {
     /* 0x00 */ u16 checksum;
@@ -151,13 +151,13 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_SIZE 0x6000
 
 /*
- * Save/load work context (fn_8002B7EC returns its address inside the arena),
- * driven as a state machine by fn_800D5B54 (save), fn_800D68E8 (load) and
- * fn_800D6FD8 (card check). The file image buffer follows the structure (32-byte
+ * Save/load work context (save_get_ctx returns its address inside the arena),
+ * driven as a state machine by save_flow_save (save), save_flow_load (load) and
+ * save_flow_check (card check). The file image buffer follows the structure (32-byte
  * aligned after offset 0xA148). Offsets are from the start of the context.
  *
- * The async CARD calls report through callbacks (fn_800D7B68, fn_800D7BBC) that
- * set the *_fired flags; the helpers (fn_800D48BC ... fn_800D5764) return 0
+ * The async CARD calls report through callbacks (save_card_cb, save_card_detach_cb) that
+ * set the *_fired flags; the helpers (save_card_close ... fn_800D5764) return 0
  * while pending, 1 when done and 2 on an error, with the error's text id in
  * message.
  */
@@ -173,13 +173,13 @@ typedef struct SaveCtx {
     /* 0xA0E8 */ u32 sector_size;           /* CARDProbeEx; only 0x2000 is accepted */
     /* 0xA0EC */ void* data;                /* payload source/destination (&GameData) */
     /* 0xA0F0 */ s32 data_size_aligned;     /* data_size rounded up to 0x200 (0x1200) */
-    /* 0xA0F4 */ u32 data_size;             /* 0x1160 (fn_800A520C) */
+    /* 0xA0F4 */ u32 data_size;             /* 0x1160 (game_get_save_payload) */
     /* 0xA0F8 */ s32 icon_area_size;        /* banner and icon area, 0x4040 rounded up to 0x200 = 0x4200 */
     /* 0xA0FC */ s32 file_size;             /* icon_area_size + 0x200 + data_size_aligned = 0x5600, rounded up to sector_size at create time */
     /* 0xA100 */ s32 free_bytes;            /* CARDFreeBlocks */
     /* 0xA104 */ s32 free_files;
     /* 0xA108 */ s32 async_result;          /* return value of the last async call */
-    /* 0xA10C */ s32 detach_result;         /* result delivered to fn_800D7BBC (the detach callback of CARDMountAsync) */
+    /* 0xA10C */ s32 detach_result;         /* result delivered to save_card_detach_cb (the detach callback of CARDMountAsync) */
     /* 0xA110 */ s32 card_result;           /* last CARD_RESULT_* */
     /* 0xA114 */ s32 state;                 /* menu state (SaveState) */
     /* 0xA118 */ s32 sub;                   /* sub state inside a dialog state */
@@ -187,9 +187,9 @@ typedef struct SaveCtx {
     /* 0xA120 */ s32 substep;               /* 0 = call not yet issued, 1 = issued, wait for the callback */
     /* 0xA124 */ s32 file_open;
     /* 0xA128 */ s32 message;               /* text id the last helper wants shown */
-    /* 0xA12C */ s32 detach_fired;          /* fn_800D7BBC (detach callback) has run */
-    /* 0xA130 */ s32 callback_fired;        /* the async call finished (fn_800D7B68 or an immediate error) */
-    /* 0xA134 */ s32 shown_message;         /* text id on screen (drawn by fn_800D3834) */
+    /* 0xA12C */ s32 detach_fired;          /* save_card_detach_cb (detach callback) has run */
+    /* 0xA130 */ s32 callback_fired;        /* the async call finished (save_card_cb or an immediate error) */
+    /* 0xA134 */ s32 shown_message;         /* text id on screen (drawn by save_msg_draw) */
     /* 0xA138 */ s32 choice;                /* highlighted button: 1 left, -1 right, 0 none */
     /* 0xA13C */ s32 writing;               /* set while the card is being created/written: blocks the soft reset */
     /* 0xA140 */ s32 retry;                 /* 1 after a card error was shown, 2 after the card was swapped */
@@ -221,24 +221,24 @@ GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
 
 /*
  * 0x800D380C: reads the word at +0xA13C (SaveCtx.writing) of the save context
- * that fn_8002B7EC returns. main asks it while GameSysState.save_busy is set;
+ * that save_get_ctx returns. main asks it while GameSysState.save_busy is set;
  * a non-zero answer, together with save_busy, blocks the soft reset.
  */
 int save_is_busy(void);
 
 /* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a save, load or card check. Always returns 0. */
-int fn_800D797C(void);
+int save_ctx_init(void);
 
 /* 0x800D3834: draws the memory card message window and prompts of the screen that is running (GameSysState.save_busy != 0). */
-void fn_800D3834(void);
+void save_msg_draw(void);
 
 /*
  * The three memory card state machines that card_screen_step steps once per frame while GameSysState.save_busy is set (1 card check, 2 load,
  * 3..5 save with mode = save_busy - 3). The result is 0x100 when the screen finished, 0x200 when it was cancelled or failed and
  * (load only) 0x300; any other value means it is still running. `unused` is not read.
  */
-int fn_800D5B54(int mode);
-int fn_800D68E8(int unused);
-int fn_800D6FD8(int unused);
+int save_flow_save(int mode);
+int save_flow_load(int unused);
+int save_flow_check(int unused);
 
 #endif /* GAME_SAVE_H */

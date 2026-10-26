@@ -62,10 +62,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+            model_get_attach_pos(ctl->b[i], 0, &w->bpos[i]);
         }
     }
     ctl->p2.x = 0.0f;

@@ -41,7 +41,7 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     v0 = w->atlas[3];
     ch = w->atlas[5];
     rem = FX_MOD(cw * w->frame, w->atlas[0]);
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -114,8 +114,8 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 math_world_to_view(&s->c_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c_size[i][j];
-                su = sz * fn_800A99F4(-0x2000);
-                sv = sz * fn_800A99F4(0x2000);
+                su = sz * math_sin(-0x2000);
+                sv = sz * math_sin(0x2000);
                 q.v[0].pos = vp;
                 q.v[1].pos = vp;
                 q.v[2].pos = vp;
@@ -146,8 +146,8 @@ static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 math_world_to_view(&s->c2_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->c2_size[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q2.v[0].pos = vp;
                 q2.v[1].pos = vp;
                 q2.v[2].pos = vp;

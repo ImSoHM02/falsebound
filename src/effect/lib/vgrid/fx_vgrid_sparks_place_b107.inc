@@ -24,13 +24,13 @@ static void fx_vgrid_sparks_place_b107(FxWaveCtl* ctl, FxVgWork107* w, FxVgScrat
             t = 0;
         }
         r = 0x4000 - t;
-        k = w->sp_r * fn_800A99F4(r);
-        ky = k * fn_800A99F4(a + 0x4000);
-        kx = k * fn_800A99F4(a);
-        s->sp_size[i] = fn_800A99F4(r) * (w->sp_s0 + w->sp_s1 * fn_800A99F4(c));
-        s->sp_pts[i].x = kx * fn_800A99F4(b);
+        k = w->sp_r * math_sin(r);
+        ky = k * math_sin(a + 0x4000);
+        kx = k * math_sin(a);
+        s->sp_size[i] = math_sin(r) * (w->sp_s0 + w->sp_s1 * math_sin(c));
+        s->sp_pts[i].x = kx * math_sin(b);
         s->sp_pts[i].y = ky;
-        s->sp_pts[i].z = kx * fn_800A99F4(b + 0x4000);
+        s->sp_pts[i].z = kx * math_sin(b + 0x4000);
         PSVECAdd(&ctl->src, &s->sp_pts[i], &s->sp_pts[i]);
         if (t < 0x2000) {
             s->sp_alpha[i] = w->sp_col[3] * t / 8192;

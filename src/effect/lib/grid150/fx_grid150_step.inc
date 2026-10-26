@@ -33,7 +33,7 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
     s32 j;
     u32 u;
 
-    fn_800A1998();
+    gfx_get_ot();
     flag = phase = 0;
     PSVECSubtract(&w->bpos[1], &w->bpos[0], &sc.d);
     sc.flight = PSVECMag(&sc.d);
@@ -72,8 +72,8 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
             w->b[i] = top->p2;
             PSVECSubtract(&w->b[i], &w->a[i], &d2);
             flight = PSVECMag(&d2);
-            w->b[i].x = w->a[i].x + flight * fn_800A99F4(sc.rot[1]);
-            w->b[i].z = w->a[i].z + flight * fn_800A99F4(sc.rot[1] + 0x4000);
+            w->b[i].x = w->a[i].x + flight * math_sin(sc.rot[1]);
+            w->b[i].z = w->a[i].z + flight * math_sin(sc.rot[1] + 0x4000);
         }
     }
     if (done >= 0x40) {

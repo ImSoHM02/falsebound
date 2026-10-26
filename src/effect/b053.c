@@ -90,7 +90,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -98,7 +98,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
         memset(w, 0, sizeof(B053Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -113,10 +113,10 @@ s32 _unresolved(B053Work* w, s32 cmd)
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x36);
-        fn_800ACEB0(w->target, 0, 0x1E);
-        fn_800ACEB0(w->target, 1, 0x1D);
-        fn_800ACEB0(w->target, 2, 0x2A);
-        fn_800ACEB0(w->target, 3, 0x29);
+        battle_model_set_attach_joint(w->target, 0, 0x1E);
+        battle_model_set_attach_joint(w->target, 1, 0x1D);
+        battle_model_set_attach_joint(w->target, 2, 0x2A);
+        battle_model_set_attach_joint(w->target, 3, 0x29);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         w->burst.mode = dbg_var_get(3);
@@ -160,11 +160,11 @@ s32 _unresolved(B053Work* w, s32 cmd)
             }
         }
         if (w->frame == 0x28) {
-            fn_800ACE40(w->target, 2, &a);
-            fn_800ACE40(w->target, 3, &b);
+            battle_model_attach_pos(w->target, 2, &a);
+            battle_model_attach_pos(w->target, 3, &b);
         } else {
-            fn_800ACE40(w->target, 0, &a);
-            fn_800ACE40(w->target, 1, &b);
+            battle_model_attach_pos(w->target, 0, &a);
+            battle_model_attach_pos(w->target, 1, &b);
         }
         d.x = 0.5f * (b.x - a.x);
         d.y = 0.5f * (b.y - a.y);

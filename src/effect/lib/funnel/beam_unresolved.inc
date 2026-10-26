@@ -23,7 +23,7 @@ typedef struct FxBmWork {
 #define BM_START 0
 #endif
 #ifndef BM_SRCSUB
-#define BM_SRCSUB     fn_800ACE40(t0, 0, &w->ctl.src);     fn_800ACE40(t1, 0, &w->ctl.p2);     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+#define BM_SRCSUB     battle_model_attach_pos(t0, 0, &w->ctl.src);     battle_model_attach_pos(t1, 0, &w->ctl.p2);     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #endif
 
 s32 _unresolved(FxBmWork* w, s32 cmd)

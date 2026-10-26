@@ -17,7 +17,7 @@ static void fx_z298_sparks_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     spin = w->sspin * w->frame;
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
@@ -62,8 +62,8 @@ static void fx_z298_sparks_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
             q.color.a = s->salpha[i];
             vp = s->spos[i];
             sz = s->ssize[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp;
             q.v[1].pos = vp;
             q.v[2].pos = vp;

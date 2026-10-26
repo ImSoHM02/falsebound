@@ -53,12 +53,12 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
             if (qq > 0x4000) {
                 qq = 0x4000;
             }
-            f = w->k7CC * fn_800A99F4(qq);
-            g = f * fn_800A99F4(t1);
-            h = f * fn_800A99F4(t1 + 0x4000);
-            s->pts[i][k].x = h * fn_800A99F4(t2);
+            f = w->k7CC * math_sin(qq);
+            g = f * math_sin(t1);
+            h = f * math_sin(t1 + 0x4000);
+            s->pts[i][k].x = h * math_sin(t2);
             s->pts[i][k].y = g;
-            s->pts[i][k].z = h * fn_800A99F4(t2 + 0x4000);
+            s->pts[i][k].z = h * math_sin(t2 + 0x4000);
             PSVECAdd(&w->pos, &s->pts[i][k], &s->pts[i][k]);
         }
         s->size[i] = 1.0f;

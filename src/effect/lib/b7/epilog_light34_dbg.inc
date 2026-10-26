@@ -2,8 +2,8 @@
 void _epilog(void)
 {
     light_end(3);
-    fn_800A4B94(3);
+    light_remove(3);
     light_end(4);
-    fn_800A4B94(4);
+    light_remove(4);
     dbg_overlay_set(0);
 }

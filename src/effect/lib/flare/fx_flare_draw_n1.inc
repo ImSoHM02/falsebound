@@ -33,7 +33,7 @@ static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratc
     f32 t;
 
     a = w->phase;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -58,10 +58,10 @@ static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratc
     prim_set_blend_mode(&p3.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     prim_set_flag_bits(&p3.hdr, 0x40000);
-    fn_800AE5FC(w->side);
-    fn_800AE47C(&w->mask, &w->side, &w->mon);
-    w->slot = fn_800AE52C(w->side, w->mon);
-    w->tex = (GameTexBuf*)fn_80097990(w->slot, 0);
+    battle_side_is_cpu(w->side);
+    battle_mask_pop(&w->mask, &w->side, &w->mon);
+    w->slot = battle_mon_model_slot(w->side, w->mon);
+    w->tex = (GameTexBuf*)model_capture_simple(w->slot, 0);
     fn_8009784C();
     fx_quad_texture(&q.q, w->tex, 4, 0, w->blend, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     p3.v[0].color.r = w->col[0];
@@ -157,8 +157,8 @@ static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratc
         PSVECAdd(&off, &cv[1], &cv[1]);
         PSVECAdd(&off, &cv[2], &cv[2]);
         PSVECAdd(&off, &cv[3], &cv[3]);
-        wob.x = wx * fn_800A99F4(a + i * 0x3583);
-        wob.y = wy * fn_800A99F4(a + i * 0x5583);
+        wob.x = wx * math_sin(a + i * 0x3583);
+        wob.y = wy * math_sin(a + i * 0x5583);
         wob.z = 0.0f;
         PSVECAdd(&wob, &cv[0], &cv[0]);
         PSVECAdd(&wob, &cv[1], &cv[1]);

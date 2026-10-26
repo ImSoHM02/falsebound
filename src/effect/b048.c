@@ -80,10 +80,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->rz = 0;
             a0 = effect_get_arg_c();
             b0 = effect_get_arg_b();
-            fn_800ACEB0(a0, 0, 1);
-            fn_800ACEB0(a0, 1, 0x38);
-            fn_800ACEB0(a0, 2, 0x3F);
-            fn_800ACEB0(b0, 0, 1);
+            battle_model_set_attach_joint(a0, 0, 1);
+            battle_model_set_attach_joint(a0, 1, 0x38);
+            battle_model_set_attach_joint(a0, 2, 0x3F);
+            battle_model_set_attach_joint(b0, 0, 1);
             return 0;
         }
         return ret;
@@ -93,8 +93,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     b = effect_get_arg_b();
-    fn_800ACE40(a, 0, &ctl->src);
-    fn_800ACE40(b, 0, &ctl->p2);
+    battle_model_attach_pos(a, 0, &ctl->src);
+    battle_model_attach_pos(b, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -105,10 +105,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_800ACE40(a, 0, &ctl->src);
+    battle_model_attach_pos(a, 0, &ctl->src);
     if (ctl->frame >= 10 && fl->stage < 0x10000) {
         fl->mask = a;
-        fn_800A1998();
+        gfx_get_ot();
         sc.pos = ctl->src;
         p = fl->fade;
         if (p < 0) {
@@ -157,8 +157,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         }
         fl->frame = fl->frame + 1;
     }
-    fn_800ACE40(a, 1, &va);
-    fn_800ACE40(a, 2, &vb[0]);
+    battle_model_attach_pos(a, 1, &va);
+    battle_model_attach_pos(a, 2, &vb[0]);
     PSVECAdd(&va, &vb[0], &ctl->src);
     ctl->src.x = ctl->src.x * 0.5f;
     ctl->src.y = ctl->src.y * 0.5f;

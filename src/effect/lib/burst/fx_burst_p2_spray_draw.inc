@@ -25,7 +25,7 @@ static void fx_burst_p2_spray_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2S
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -106,8 +106,8 @@ static void fx_burst_p2_spray_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2S
                 math_world_to_view(&s->pts64[l][i], host->view, &tmpx.pos, &zr);
                 c = tmpx.pos;
                 sz = s->size64[i];
-                sn = sz * fn_800A99F4(t - 0x2000);
-                cs = sz * fn_800A99F4(t + 0x2000);
+                sn = sz * math_sin(t - 0x2000);
+                cs = sz * math_sin(t + 0x2000);
                 q.v[0].pos = c;
                 q.v[1].pos = c;
                 q.v[2].pos = c;
@@ -132,8 +132,8 @@ static void fx_burst_p2_spray_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2S
                     q2.color.a = ca;
                     c = tmpx.pos;
                     sz = 1.5f * s->size64[i];
-                    sn = sz * fn_800A99F4(t - 0x2000);
-                    cs = sz * fn_800A99F4(t + 0x2000);
+                    sn = sz * math_sin(t - 0x2000);
+                    cs = sz * math_sin(t + 0x2000);
                     q2.v[0].pos = c;
                     q2.v[1].pos = c;
                     q2.v[2].pos = c;

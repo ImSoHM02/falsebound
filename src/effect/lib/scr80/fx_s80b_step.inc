@@ -12,7 +12,7 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     s32 n;
     s32 fin;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     w->dst = ctl->dst;
     fx_s80b_place(ctl, w, &sc);

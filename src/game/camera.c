@@ -15,9 +15,9 @@ HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
 void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
 s32 light_end(s32 light);
 s32 light_begin(s32 light);
-s32 fn_800A3BB0(s32 light, CamLightSave* saved);
-void* fn_800A3E1C(s32 light);
-f32 fn_800A99F4(s32 angle);
+s32 light_restore(s32 light, CamLightSave* saved);
+void* light_get(s32 light);
+f32 math_sin(s32 angle);
 void game_memset(void* ptr, u8 value, u32 size);
 
 /* Default descriptors; the camera slots are built from copies of these (cam_init and the two slot builders). */
@@ -341,7 +341,7 @@ int cam_fx_update(s32 slot, s32 tag)
                     value = next;
                 }
                 e->elapsed = value;
-                t = fn_800A99F4((s32) (16384.0f * ((f32) e->elapsed / (f32) e->duration)));
+                t = math_sin((s32) (16384.0f * ((f32) e->elapsed / (f32) e->duration)));
                 switch (e->mode) {
                 case CAM_FX_EYE:
                 case CAM_FX_INTEREST: {
@@ -488,7 +488,7 @@ int cam_pop(void)
     HSD_CObjSetViewportf(cobj, &save->viewport);
     light_end(-1);
     for (i = 0; i < CAM_LIGHT_COUNT; i++) {
-        fn_800A3BB0(i, &save->lights[i]);
+        light_restore(i, &save->lights[i]);
     }
     light_begin(-1);
     ok = 0;
@@ -517,7 +517,7 @@ int cam_push(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport)
     save->scissor = cobj->scissor;
     save->viewport = cobj->viewport;
     for (i = 0; i < CAM_LIGHT_COUNT; i++) {
-        void* light = fn_800A3E1C(i);
+        void* light = light_get(i);
 
         if (light != NULL) {
             save->lights[i] = *(CamLightSave*) light;

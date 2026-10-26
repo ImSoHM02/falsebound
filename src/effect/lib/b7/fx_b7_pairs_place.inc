@@ -39,14 +39,14 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 if (p > 0x4000) {
                     p = 0x4000;
                 }
-                r = w->k19c + (f32)__fabs(w->k198 * fn_800A99F4(a));
-                f = r * fn_800A99F4(p);
-                y = 0.8f * (f * fn_800A99F4(a));
-                f = f * fn_800A99F4(a + 0x4000);
-                h = ((w->k1a8 * r) / (w->k19c + w->k198)) * fn_800A99F4(p * 2);
-                s->pairs[i][j][k].x = f * fn_800A99F4(b);
+                r = w->k19c + (f32)__fabs(w->k198 * math_sin(a));
+                f = r * math_sin(p);
+                y = 0.8f * (f * math_sin(a));
+                f = f * math_sin(a + 0x4000);
+                h = ((w->k1a8 * r) / (w->k19c + w->k198)) * math_sin(p * 2);
+                s->pairs[i][j][k].x = f * math_sin(b);
                 s->pairs[i][j][k].y = y + h;
-                s->pairs[i][j][k].z = f * fn_800A99F4(b + 0x4000);
+                s->pairs[i][j][k].z = f * math_sin(b + 0x4000);
                 PSVECAdd(&w->center, &s->pairs[i][j][k], &s->pairs[i][j][k]);
                 p = (s32)((f32)p - w->lag_c);
             }

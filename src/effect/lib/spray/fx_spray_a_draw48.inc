@@ -24,7 +24,7 @@ static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA*
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -90,8 +90,8 @@ static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA*
             math_world_to_view(&s->pts48[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size48[i];
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
@@ -116,8 +116,8 @@ static void fx_spray_a_draw48(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA*
                 q2.color.a = ca;
                 c = tmpx.pos;
                 sz = 1.2f * s->size48[i];
-                sn = sz * fn_800A99F4(t - 0x2000);
-                cs = sz * fn_800A99F4(t + 0x2000);
+                sn = sz * math_sin(t - 0x2000);
+                cs = sz * math_sin(t + 0x2000);
                 q2.v[0].pos = c;
                 q2.v[1].pos = c;
                 q2.v[2].pos = c;

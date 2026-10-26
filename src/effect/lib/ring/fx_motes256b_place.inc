@@ -50,14 +50,14 @@ static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMote
             w->alpha[i] = w->amax;
         }
         r = 0x4000 - q;
-        a = k30 * fn_800A99F4(r);
-        b = a * fn_800A99F4(t2 + 0x4000);
-        c = a * fn_800A99F4(t2);
-        d = w->k123C * fn_800A99F4(r + 0x4000);
-        e = w->k1240 * fn_800A99F4(t3);
-        s->size[i] = k34 + k38 * fn_800A99F4(r) + m * fn_800A99F4(t1);
-        s->pts[i].x = c * fn_800A99F4(t1);
+        a = k30 * math_sin(r);
+        b = a * math_sin(t2 + 0x4000);
+        c = a * math_sin(t2);
+        d = w->k123C * math_sin(r + 0x4000);
+        e = w->k1240 * math_sin(t3);
+        s->size[i] = k34 + k38 * math_sin(r) + m * math_sin(t1);
+        s->pts[i].x = c * math_sin(t1);
         s->pts[i].y = b + e;
-        s->pts[i].z = d + c * fn_800A99F4(t1 + 0x4000);
+        s->pts[i].z = d + c * math_sin(t1 + 0x4000);
     }
 }

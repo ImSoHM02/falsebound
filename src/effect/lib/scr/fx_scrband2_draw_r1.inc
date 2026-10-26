@@ -32,7 +32,7 @@ static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrBand2Work_fxscrband2dr
     s32 pass;
     s32 k;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

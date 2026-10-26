@@ -4,7 +4,7 @@
  * source order. Layouts: MissionDef (marshal.h), UnitSetup, BattleSetup (card_data.h).
  */
 
-/* 22 missions of one story (counts in lbl_8015AFFC) */
+/* 22 missions of one story (counts in mission_counts) */
 const MissionDef lbl_80159118[22] = {
     { 0, 3, 0xFFFF, 0x201, {
         { 2, 0xA, { { 2, 4, { 0xFF, 0xFF, 0xFF } }, { 1, 0x67, { 0xFF, 0xFF, 0xFF } }, { 1, 0x3D, { 0xFF, 0xFF, 0xFF } } } },
@@ -228,7 +228,7 @@ const MissionDef lbl_80159118[22] = {
     } },
 };
 
-/* 21 missions of one story (counts in lbl_8015AFFC) */
+/* 21 missions of one story (counts in mission_counts) */
 const MissionDef lbl_80159D4C[21] = {
     { 9, 3, 0xFFFF, 0x101, {
         { 2, 0x27, { { 2, 0x5B, { 0xFF, 0xFF, 0xFF } }, { 1, 0x8A, { 0xFF, 0xFF, 0xFF } }, { 1, 0x7C, { 0xFF, 0xFF, 0xFF } } } },
@@ -442,7 +442,7 @@ const MissionDef lbl_80159D4C[21] = {
     } },
 };
 
-/* 10 missions of one story (counts in lbl_8015AFFC) */
+/* 10 missions of one story (counts in mission_counts) */
 const MissionDef lbl_8015A8F4[10] = {
     { 0xB, 3, 0xFFFF, 7, {
         { 6, 0x28, { { 6, 0x5F, { 0xFF, 0xFF, 0xFF } }, { 5, 0xD, { 0xFF, 0xFF, 0xFF } }, { 5, 0x3A, { 0x11, 0x11, 0xFF } } } },
@@ -554,7 +554,7 @@ const MissionDef lbl_8015A8F4[10] = {
 #endif
 
 /* Debug-menu duels, side 0 uses 7 entries, side 1 uses 10 */
-CARD_DATA_RW BattleSetup lbl_8015AE80[2][10] = {
+CARD_DATA_RW BattleSetup debug_duels[2][10] = {
     {
         { 1, 0, { 0x28, 0x23, { { 0x28, 0x3C, { 0, 0xFF, 0xFF } }, { 0x28, 0x6B, { 2, 0xFF, 0xFF } }, { 0x28, 0x6B, { 2, 0xFF, 0xFF } } } } },
         { 6, 2, { 0x2D, 0x31, { { 0x2D, 0xA6, { 0xFF, 0xFF, 0xFF } }, { 0x2D, 0x31, { 0, 0xFF, 0xFF } }, { 0x2D, 0xA4, { 0xFF, 0xFF, 0xFF } } } } },
@@ -582,10 +582,10 @@ CARD_DATA_RW BattleSetup lbl_8015AE80[2][10] = {
 };
 
 /* missions per story */
-const u8 lbl_8015AFFC[3] = { 22, 21, 10 };
+const u8 mission_counts[3] = { 22, 21, 10 };
 
 /* the player's starting units, per story and slot */
-CARD_DATA_RW UnitSetup lbl_8015B000[3][10] = {
+CARD_DATA_RW UnitSetup start_units[3][10] = {
     {
         { 1, 0x37, { { 1, 0x36, { 0xFF, 0xFF, 0xFF } }, { 1, 0x51, { 0xFF, 0xFF, 0xFF } }, { 1, 0x54, { 0xFF, 0xFF, 0xFF } } } },
         { 0xC, 1, { { 0xC, 0x32, { 0xFF, 0xFF, 0xFF } }, { 0xB, 0x2E, { 0xFF, 0xFF, 0xFF } }, { 0xB, 0x81, { 0x11, 0xFF, 0xFF } } } },
@@ -625,4 +625,4 @@ CARD_DATA_RW UnitSetup lbl_8015B000[3][10] = {
 };
 
 /* the mission tables by story (.data) */
-const MissionDef* lbl_8018C380[3] = { lbl_80159118, lbl_80159D4C, lbl_8015A8F4 };
+const MissionDef* mission_defs[3] = { lbl_80159118, lbl_80159D4C, lbl_8015A8F4 };

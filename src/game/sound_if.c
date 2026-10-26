@@ -11,8 +11,8 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 /* From game/card_data.c (not matched yet): store the volume options in the save state. */
-int fn_800A6D50(u8 volume);
-int fn_800A6D74(u8 volume);
+int game_set_sound_a(u8 volume);
+int game_set_sound_b(u8 volume);
 
 /* Cue file name stems by kind (snd_load_cues builds "sd_intr/<stem>%03d.bin"). */
 char* snd_cue_stems[4] = { "m", "item", "etc", NULL };
@@ -29,7 +29,7 @@ int snd_resume(void)
     if (!s->paused) {
         return 1;
     }
-    fn_800DAF34();
+    sd_resume_all();
     s->paused = 0;
     return 1;
 }
@@ -44,7 +44,7 @@ int snd_pause(void)
     if (s->paused) {
         return 1;
     }
-    fn_800DAFB0();
+    sd_pause_all();
     s->paused = 1;
     return 1;
 }
@@ -52,7 +52,7 @@ int snd_pause(void)
 int snd_get_vol_a(void)
 {
     if (snd_if.active) {
-        return fn_800DB028();
+        return sd_get_volume_a();
     }
     return -1;
 }
@@ -65,15 +65,15 @@ int snd_set_vol_a(int volume)
         return 0;
     }
     volume = MIN(MAX(volume, 0), 0x7F);
-    fn_800DB23C(volume);
-    fn_800A6D50((u8)volume);
+    sd_set_volume_a(volume);
+    game_set_sound_a((u8)volume);
     return 1;
 }
 
 int snd_get_vol_b(void)
 {
     if (snd_if.active) {
-        return fn_800DB040();
+        return sd_get_volume_b();
     }
     return -1;
 }
@@ -86,15 +86,15 @@ int snd_set_vol_b(int volume)
         return 0;
     }
     volume = MIN(MAX(volume, 0), 0x7F);
-    fn_800DB420(volume);
-    fn_800A6D74((u8)volume);
+    sd_set_volume_b(volume);
+    game_set_sound_b((u8)volume);
     return 1;
 }
 
 int snd_get_stereo(void)
 {
     if (snd_if.active) {
-        return fn_800DB99C();
+        return sd_get_output_mode();
     }
     return 0;
 }
@@ -104,7 +104,7 @@ int snd_set_stereo(int stereo)
     if (!snd_if.active) {
         return 0;
     }
-    fn_800DB9B4(stereo != 0);
+    sd_set_output_mode(stereo != 0);
     return 1;
 }
 
@@ -115,7 +115,7 @@ int snd_fade(int id, int time, int volume, int flags)
     if (!(s->active && s->loaded)) {
         return 0;
     }
-    fn_800E0A5C(id, time, volume, flags);
+    sd_sound_fade(id, time, volume, flags);
     return 1;
 }
 
@@ -126,7 +126,7 @@ int snd_play(int id)
     if (!(s->active && s->loaded)) {
         return 0;
     }
-    fn_800E25F4(id);
+    sd_command(id);
     return 1;
 }
 
@@ -137,7 +137,7 @@ int snd_is_done(int id)
     if (!(s->active && s->loaded)) {
         return 1;
     }
-    return fn_800DDD20(id) != 0;
+    return sd_sound_ready(id) != 0;
 }
 
 int snd_play_in_group(int group, int sound)
@@ -145,7 +145,7 @@ int snd_play_in_group(int group, int sound)
     if (!snd_group_loaded(group)) {
         return 0;
     }
-    fn_800E0F68(group, sound);
+    sd_play_a(group, sound);
     return 1;
 }
 
@@ -160,7 +160,7 @@ int snd_group_loaded(int group)
     if (snd_if.group_bank[group] >= 0xFFFF) {
         return 0;
     }
-    return fn_800E0224(group);
+    return sd_group_has_bank(group);
 }
 
 SndCue* snd_get_cues(int kind, int index)
@@ -246,7 +246,7 @@ int snd_load_cues(int kind, int index, int unused)
 
 int snd_load_bank(int group, int bank)
 {
-    return fn_800E00AC(group, bank);
+    return sd_group_load_bank(group, bank);
 }
 
 int snd_set_group_bank(int group, int bank, int force)
@@ -264,7 +264,7 @@ int snd_set_group_bank(int group, int bank, int force)
         if (force == 0) {
             return 1;
         }
-        fn_800E0248(group);
+        sd_group_reset(group);
     } else {
         snd_if.group_bank[group] = bank;
     }
@@ -280,7 +280,7 @@ void snd_shutdown(void)
 {
     SndIfState* s = &snd_if;
     if (s->active) {
-        fn_800DD3A0();
+        sd_shutdown();
         s->active = 0;
         s->loaded = 0;
         s->ready = 0;
@@ -303,7 +303,7 @@ int snd_poll(void)
         if (snd_group_loaded(0)) {
             s->ready = 1;
         }
-    } else if (fn_800E2758()) {
+    } else if (sd_headers_ready()) {
         s->loaded = 1;
         snd_set_group_bank(0, 0xBC, 0);
         snd_set_group_bank(7, 0, 0);
@@ -322,7 +322,7 @@ void snd_init(void)
 {
     SndIfState* s = &snd_if;
     if (!s->active) {
-        fn_800E2790();
+        sd_init();
         s->active = 1;
         s->loaded = 0;
         s->ready = 0;

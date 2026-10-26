@@ -22,7 +22,7 @@ static void fx_heal_streaks_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tx = w->stx;
     ty = w->sty;
     tw = w->stxw;

@@ -44,13 +44,13 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base2 = w->ring[0].base2;
                 a1 = ph * 0x7358 + (ke + kj) * 0x5865;
                 ang = ph * 0x4358 + (ke + kj) * 0x6635;
-                base = base + (f32)__fabs(amp * fn_800A99F4(a1));
-                fn_800A99F4(ang);
-                y = base * fn_800A99F4(ang + 0x4000);
-                s->out[0].pos[e][j].x = base * fn_800A99F4(ang);
+                base = base + (f32)__fabs(amp * math_sin(a1));
+                math_sin(ang);
+                y = base * math_sin(ang + 0x4000);
+                s->out[0].pos[e][j].x = base * math_sin(ang);
                 s->out[0].pos[e][j].y = y;
-                s->out[0].pos[e][j].z = base * fn_800A99F4(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+                s->out[0].pos[e][j].z = base * math_sin(ang + 0x4000);
+                cs = __fabs(0.4f * amp2 * math_sin(a));
                 s->out[0].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[0].pos[e][j], &s->out[0].pos[e][j]);
                 if (t < 0x2000) {
@@ -66,13 +66,13 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base2 = w->ring[1].base2;
                 a1 = ph * 0x9358 + (ke + kj) * 0x6865;
                 ang = ph * 0x6358 + (ke + kj) * 0x4635;
-                base = base + (f32)__fabs(amp * fn_800A99F4(a1));
-                fn_800A99F4(ang);
-                y = base * fn_800A99F4(ang + 0x4000);
-                s->out[1].pos[e][j].x = base * fn_800A99F4(ang);
+                base = base + (f32)__fabs(amp * math_sin(a1));
+                math_sin(ang);
+                y = base * math_sin(ang + 0x4000);
+                s->out[1].pos[e][j].x = base * math_sin(ang);
                 s->out[1].pos[e][j].y = y;
-                s->out[1].pos[e][j].z = base * fn_800A99F4(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+                s->out[1].pos[e][j].z = base * math_sin(ang + 0x4000);
+                cs = __fabs(0.4f * amp2 * math_sin(a));
                 s->out[1].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[1].pos[e][j], &s->out[1].pos[e][j]);
                 if (t < 0x2000) {
@@ -88,13 +88,13 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base2 = w->ring[2].base2;
                 a1 = ph * 0x7358 + (ke + kj) * 0x6865;
                 ang = ph * 0x9358 + (ke + kj) * 0x4635;
-                base = base + (f32)__fabs(amp * fn_800A99F4(a1));
-                fn_800A99F4(ang);
-                y = base * fn_800A99F4(ang + 0x4000);
-                s->out[2].pos[e][j].x = base * fn_800A99F4(ang);
+                base = base + (f32)__fabs(amp * math_sin(a1));
+                math_sin(ang);
+                y = base * math_sin(ang + 0x4000);
+                s->out[2].pos[e][j].x = base * math_sin(ang);
                 s->out[2].pos[e][j].y = y;
-                s->out[2].pos[e][j].z = base * fn_800A99F4(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * fn_800A99F4(a));
+                s->out[2].pos[e][j].z = base * math_sin(ang + 0x4000);
+                cs = __fabs(0.4f * amp2 * math_sin(a));
                 s->out[2].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[2].pos[e][j], &s->out[2].pos[e][j]);
                 if (t < 0x1000) {

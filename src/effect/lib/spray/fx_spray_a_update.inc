@@ -26,7 +26,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     s32 done;
     s32 glow;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     done = 0;
     glow = 0;
@@ -72,7 +72,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         col.g = (w->lcol[1] * w->light_lv) / 16384;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     for (i = 0; i < 48; i++) {
@@ -112,7 +112,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
             if (0xFFFF <= w->stage && w->prog[i] < 0) {
                 w->prog[i] = 0x4000;
             } else {
-                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * fn_800A99F4(i * 0x3565));
+                w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * math_sin(i * 0x3565));
             }
             if (w->prog[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {

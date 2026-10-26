@@ -67,8 +67,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     ha = effect_get_arg_c();
     hb = effect_get_arg_b();
-    fn_800ACE40(ha, 0, &ctl->src);
-    fn_800ACE40(hb, 0, &ctl->p2);
+    battle_model_attach_pos(ha, 0, &ctl->src);
+    battle_model_attach_pos(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -80,8 +80,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     c->center = ctl->src;
-    fn_800ACE40(ha, 0, &c->pb);
-    fn_800ACE40(ha, 1, &c->pa);
+    battle_model_attach_pos(ha, 0, &c->pb);
+    battle_model_attach_pos(ha, 1, &c->pa);
     if (ctl->done == 0) {
         fx_part_step((FxWaveHost230*)ctl, cmd, (FxPartWork*)c);
     }

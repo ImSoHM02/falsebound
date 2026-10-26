@@ -34,8 +34,8 @@ int _unresolved(FxTr48Work* w, int cmd)
     cam_get_billboard_mtx(w->facing);
     h0 = effect_get_arg_c();
     h1 = effect_get_arg_b();
-    fn_800ACE40(h0, 0, &w->a);
-    fn_800ACE40(h1, 0, &w->b);
+    battle_model_attach_pos(h0, 0, &w->a);
+    battle_model_attach_pos(h1, 0, &w->b);
     PSVECSubtract(&w->b, &w->a, &w->d);
     if (w->frame == 0) {
         w->a0 = w->a;
@@ -47,7 +47,7 @@ int _unresolved(FxTr48Work* w, int cmd)
     w->e.y = t.y * w->spread / 65536.0f;
     w->e.z = t.z * w->spread / 65536.0f;
     for (i = 0; i < 8; i++) {
-        fn_800ACE40(h0, i, &fx->joint[i]);
+        battle_model_attach_pos(h0, i, &fx->joint[i]);
     }
     if (w->frame >= TR48_FRAME_RUN && fx->progress < 0x10000) {
         fx_tr48_step(w, cmd, fx);

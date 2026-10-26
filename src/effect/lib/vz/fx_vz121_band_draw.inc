@@ -25,7 +25,7 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
     u8 a0;
     u8 a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

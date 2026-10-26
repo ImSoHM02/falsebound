@@ -94,7 +94,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
     u8 dly;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -102,7 +102,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
         memset(w, 0, sizeof(B109Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -153,8 +153,8 @@ s32 _unresolved(B109Work* w, s32 cmd)
                         w->tails[slot].color_a = c_tail_a;
                         w->tails[slot].color_b = c_tail_b;
                         w->tails[slot].pos = v;
-                        fn_800AD120(w->target, &pt[0]);
-                        fn_800AD120(w->source, &pt[1]);
+                        battle_model_center(w->target, &pt[0]);
+                        battle_model_center(w->source, &pt[1]);
                         dx = pt[0].x - pt[1].x;
                         dz = pt[0].z - pt[1].z;
                         len = fx_sqrtf(dx * dx + dz * dz);

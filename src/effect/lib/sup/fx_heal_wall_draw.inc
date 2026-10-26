@@ -25,7 +25,7 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     s32 e;
     s32 g;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     v0 = w->v0;
     du = w->du;
     dv = w->dv;

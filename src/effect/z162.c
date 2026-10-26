@@ -86,7 +86,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -94,7 +94,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         memset(w, 0, sizeof(Z162Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -139,7 +139,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->glow.inset = 0.01f;
         w->glow.blend = 1;
         w->glow.pos = v;
-        fn_80096B14(0x16, 1);
+        model_play_set(0x16, 1);
         for (i = 0; i < 200; i++) {
             slot = fx_find_free_shard(w->shards, 200);
             if (slot >= 0) {

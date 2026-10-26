@@ -82,7 +82,7 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
     s32 done;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     fin = 0;
     if (w->stage < 2) {
         for (w->j = 0; w->j < 3; w->j++) {

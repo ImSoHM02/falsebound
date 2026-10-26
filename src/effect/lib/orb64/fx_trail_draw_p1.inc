@@ -30,7 +30,7 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
     s32 i;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;

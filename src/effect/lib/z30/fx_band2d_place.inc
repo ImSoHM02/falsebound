@@ -73,8 +73,8 @@ static void fx_band2d_place(FxWaveCtl* ctl, FxBand2dWork* w, FxBand2dScratch* s)
         }
         for (k = 0; k <= 16; k++) {
             v = off + (k * 0x10000) / 16;
-            s->sin_t[j][k] = f * fn_800A99F4(v);
-            s->cos_t[j][k] = f * fn_800A99F4(v + 0x4000);
+            s->sin_t[j][k] = f * math_sin(v);
+            s->cos_t[j][k] = f * math_sin(v + 0x4000);
         }
     }
 }

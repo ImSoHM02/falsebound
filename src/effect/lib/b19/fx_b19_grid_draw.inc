@@ -30,7 +30,7 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     s32 a3;
     Vec* row;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     spin = w->spin2;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -130,21 +130,21 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
                 }
                 if (w->mode > 1) {
                     a0 = spin * (seed % 6) + seed;
-                    off[0].x = hx * fn_800A99F4(a0);
-                    off[0].y = hy * fn_800A99F4(a0);
-                    off[0].z = hx * fn_800A99F4(a0 + 0x4000);
+                    off[0].x = hx * math_sin(a0);
+                    off[0].y = hy * math_sin(a0);
+                    off[0].z = hx * math_sin(a0 + 0x4000);
                     a1 = spin * (seed % 5) + 0x4358 + seed;
-                    off[1].x = hx * fn_800A99F4(a1);
-                    off[1].y = hy * fn_800A99F4(a1);
-                    off[1].z = hx * fn_800A99F4(a1 + 0x4000);
+                    off[1].x = hx * math_sin(a1);
+                    off[1].y = hy * math_sin(a1);
+                    off[1].z = hx * math_sin(a1 + 0x4000);
                     a2 = spin * (seed % 7) + 0x3314 + seed;
-                    off[2].x = hx * fn_800A99F4(a2);
-                    off[2].y = hy * fn_800A99F4(a2);
-                    off[2].z = hx * fn_800A99F4(a2 + 0x4000);
+                    off[2].x = hx * math_sin(a2);
+                    off[2].y = hy * math_sin(a2);
+                    off[2].z = hx * math_sin(a2 + 0x4000);
                     a3 = spin * (seed % 4) + 0x7872 + seed;
-                    off[3].x = hx * fn_800A99F4(a3);
-                    off[3].y = hy * fn_800A99F4(a3);
-                    off[3].z = hx * fn_800A99F4(a3 + 0x4000);
+                    off[3].x = hx * math_sin(a3);
+                    off[3].y = hy * math_sin(a3);
+                    off[3].z = hx * math_sin(a3 + 0x4000);
                     PSVECAdd(&off[0], &p[0], &p[0]);
                     PSVECAdd(&off[1], &p[1], &p[1]);
                     PSVECAdd(&off[2], &p[2], &p[2]);

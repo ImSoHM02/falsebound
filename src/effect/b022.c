@@ -595,9 +595,9 @@ static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s)
         y = h0 + h * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {
             a = (k * 0x10000) / 16;
-            s->ring_u[j][k].x = r * fn_800A99F4(a);
+            s->ring_u[j][k].x = r * math_sin(a);
             s->ring_u[j][k].y = y;
-            s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->ring_u[j][k].z = r * math_sin(a + 0x4000);
         }
     }
 }
@@ -655,9 +655,9 @@ static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
                 s->col[i][k].y = h0 + y;
                 s->col[i][k].z = 0.0f;
             } else {
-                s->col[i][k].x = w->rad_c * fn_800A99F4(a);
+                s->col[i][k].x = w->rad_c * math_sin(a);
                 s->col[i][k].y = h0 + y;
-                s->col[i][k].z = w->rad_c * fn_800A99F4(a + 0x4000);
+                s->col[i][k].z = w->rad_c * math_sin(a + 0x4000);
             }
             acc += step;
         }
@@ -688,7 +688,7 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     GfxOT* ot;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -911,8 +911,8 @@ static void fn_72_2CA8(void* unused, B022Fx* w, B022Scratch* s)
                 r = s->rad_d[i][j][m] * amp;
                 for (k = 0; k <= 24; k++) {
                     a = off + (k * 0x10000) / 24;
-                    s->sin_d[i][j][m][k] = r * fn_800A99F4(a);
-                    s->cos_d[i][j][m][k] = r * fn_800A99F4(a + 0x4000);
+                    s->sin_d[i][j][m][k] = r * math_sin(a);
+                    s->cos_d[i][j][m][k] = r * math_sin(a + 0x4000);
                 }
             }
         }
@@ -938,7 +938,7 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     s32 bias;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -1046,13 +1046,13 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
             t = 0x6000;
         }
         aw = 0;
-        r = w->r0_r + w->r1_r * fn_800A99F4(t);
+        r = w->r0_r + w->r1_r * math_sin(t);
         for (k = 0; k < 24; k++) {
-            rr = r + 0.3f * w->r1_r * fn_800A99F4(aw);
+            rr = r + 0.3f * w->r1_r * math_sin(aw);
             a = a0 + (k * 0x10000) / 24;
-            s->ring_r[i][k].x = rr * fn_800A99F4(a);
+            s->ring_r[i][k].x = rr * math_sin(a);
             s->ring_r[i][k].y = s->len + (lo + (rise * (f32)t) / 16384.0f);
-            s->ring_r[i][k].z = rr * fn_800A99F4(a + 0x4000);
+            s->ring_r[i][k].z = rr * math_sin(a + 0x4000);
             aw += 0x6356;
         }
         s->w_r[i] = w->w0_r + (w->w1_r * (f32)t) / 24576.0f;
@@ -1086,7 +1086,7 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     f32 sz;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -1124,8 +1124,8 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 math_world_to_view(&s->ring_r[i][k], ctl->full, &tmpx.pos, &depth);
                 vp = tmpx.pos;
                 sz = s->w_r[i];
-                sx = sz * fn_800A99F4(a - 0x2000);
-                sy = sz * fn_800A99F4(a + 0x2000);
+                sx = sz * math_sin(a - 0x2000);
+                sy = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp;
                 q.v[1].pos = vp;
                 q.v[2].pos = vp;
@@ -1178,10 +1178,10 @@ static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
         s->org_h[i] = s->ends[i][0];
         r = (w->rad_h * (f32)t) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            y = r * fn_800A99F4(a1);
-            c = r * fn_800A99F4(a1 + 0x4000);
-            s->helix[i][k].x = c * fn_800A99F4(a2);
-            s->helix[i][k].z = c * fn_800A99F4(a2 + 0x4000);
+            y = r * math_sin(a1);
+            c = r * math_sin(a1 + 0x4000);
+            s->helix[i][k].x = c * math_sin(a2);
+            s->helix[i][k].z = c * math_sin(a2 + 0x4000);
             s->helix[i][k].y = y;
             PSVECAdd(&s->org_h[i], &s->helix[i][k], &s->helix[i][k]);
             a2 += 0x9364;
@@ -1215,7 +1215,7 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     f32 wb;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     wa = (w->wa_h * (f32)w->fade_a) / 16384.0f;
     wb = (w->wb_h * (f32)w->fade_a) / 16384.0f;
     dead.flags = 0;
@@ -1304,14 +1304,14 @@ static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s)
     }
     for (i = 0; i < 6; i++) {
         a = (i * 0x10000) / 6;
-        s->org_l[i].x = w->rad_c * fn_800A99F4(a);
+        s->org_l[i].x = w->rad_c * math_sin(a);
         s->org_l[i].y = 0.0f;
-        s->org_l[i].z = w->rad_c * fn_800A99F4(a + 0x4000);
+        s->org_l[i].z = w->rad_c * math_sin(a + 0x4000);
     }
     for (c = 0; c <= 24; c++) {
         a = base + (c << 16) / 24;
-        sn = fn_800A99F4(a);
-        cs = fn_800A99F4(a + 0x4000);
+        sn = math_sin(a);
+        cs = math_sin(a + 0x4000);
         for (r = 0; r < 6; r++) {
             t = w->prog_l[r];
             rb = w->k1_l * (f32)t / 16384.0f;
@@ -1385,8 +1385,8 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

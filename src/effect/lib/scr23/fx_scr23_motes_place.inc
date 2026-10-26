@@ -24,17 +24,17 @@ static void fx_scr23_motes_place(void* unused, FxScr23Top* w, FxScr23Scratch* s)
             q = 0;
             w->posm[i] = w->sel[i % 2];
         }
-        f = w->rad_m * fn_800A99F4(q);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        m = w->wob_m * fn_800A99F4(c1);
+        f = w->rad_m * math_sin(q);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        m = w->wob_m * math_sin(c1);
         m = w->size_m1 + m;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * m;
         s->size_m[i] = w->size_m0 + f;
-        s->pts_m[i].x = h * fn_800A99F4(c2);
+        s->pts_m[i].x = h * math_sin(c2);
         s->pts_m[i].y = g;
-        s->pts_m[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts_m[i].z = h * math_sin(c2 + 0x4000);
         PSVECAdd(&w->posm[i], &s->pts_m[i], &s->pts_m[i]);
         if (q < 0x2000) {
             s->alpha_m[i] = w->col_m[3];

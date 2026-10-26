@@ -42,7 +42,7 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -100,8 +100,8 @@ static void fx_orbrings16_draw(FxOrbView* view3d, FxOrbRings16DWork* w, FxOrbRin
                 math_world_to_view(&s->pos[i][j], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = s->size[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp2;
                 q.v[1].pos = vp2;
                 q.v[2].pos = vp2;

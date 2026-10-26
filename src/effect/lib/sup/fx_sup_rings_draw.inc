@@ -18,7 +18,7 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     u8 g1;
     u8 b1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x86;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;

@@ -45,7 +45,7 @@ static s32 fx_flash_step(FxFlash* b, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        tex = (s32)fn_8009786C(0);
+        tex = (s32)fx_tex_slot_get(0);
         q.q.hdr.flags = 0x886;
         q.q.hdr.count_m1 = 3;
         q.q.hdr.tag = 0x78;

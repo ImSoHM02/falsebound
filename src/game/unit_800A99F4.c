@@ -2,10 +2,10 @@
  * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
  *
  * game/unit_800A99F4.c (0x800A99F4-0x800A9AB8): the game's fast sine,
- * fn_800A99F4. The 4 KB table it reads is defined in game/sin_table.c.
+ * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
  * Why two files: the function reaches the table through its own symbol
- * (lis/addi lbl_80179280), not through the unit's pool anchor, and the table
+ * (lis/addi math_sin_table), not through the unit's pool anchor, and the table
  * sits behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
  * signed int-to-float double, then a double 0.0). With the table defined in
  * the same file, either the table comes first in .rodata (defined before the
@@ -14,7 +14,7 @@
  */
 #include <game/unit_800A99F4.h>
 
-f32 fn_800A99F4(s32 angle)
+f32 math_sin(s32 angle)
 {
     s16 x = angle;
     f32 sign = 1.0f;
@@ -37,8 +37,8 @@ f32 fn_800A99F4(s32 angle)
     }
     idx = a >> 4;
     frac = a & 0xF;
-    t0 = lbl_80179280[idx];
-    t1 = lbl_80179280[idx + 1];
+    t0 = math_sin_table[idx];
+    t1 = math_sin_table[idx + 1];
     r = t0 * (f32) (16 - frac) + t1 * (f32) frac;
     return sign * r / 16.0f;
 }

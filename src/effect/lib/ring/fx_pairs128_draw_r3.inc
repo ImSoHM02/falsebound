@@ -46,7 +46,7 @@ static void fx_pairs128_draw_r3(FxWaveHost230* host, FxPairs128DrawWork_fxpairs1
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

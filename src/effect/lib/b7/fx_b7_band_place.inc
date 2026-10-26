@@ -48,8 +48,8 @@ static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             }
             for (k = 0; k <= 32; k++) {
                 u = off + (k * 0x10000) / 32;
-                s->bsn[e][j][k] = f * fn_800A99F4(u);
-                s->bcs[e][j][k] = f * fn_800A99F4(u + 0x4000);
+                s->bsn[e][j][k] = f * math_sin(u);
+                s->bcs[e][j][k] = f * math_sin(u + 0x4000);
             }
         }
         if (t < 0x2000) {

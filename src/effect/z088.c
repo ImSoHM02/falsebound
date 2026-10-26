@@ -106,7 +106,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame == 0) {
         ctl->p2 = zero;
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &fw->path[i]);
+            model_get_attach_pos(ctl->b[i], 0, &fw->path[i]);
             PSVECAdd(&fw->path[i], &ctl->p2, &ctl->p2);
         }
         ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
@@ -125,18 +125,18 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && fw->stage < 0x10000) {
         if (fw->stage < 0xFFFE) {
-            fn_8009575C(ctl->a[0], 0, &fw->att[0]);
-            fn_8009575C(ctl->a[0], 1, &fw->att[1]);
-            fn_8009575C(ctl->a[0], 2, &fw->att[2]);
+            model_get_attach_pos(ctl->a[0], 0, &fw->att[0]);
+            model_get_attach_pos(ctl->a[0], 1, &fw->att[1]);
+            model_get_attach_pos(ctl->a[0], 2, &fw->att[2]);
         }
         fx_fnp_update_z088(ctl, cmd, fw);
     }
     ctl->p20 = fw->b;
     if (ctl->frame >= 0 && bw->stage < 0x10000) {
         if (fw->stage < 0xFFFE) {
-            fn_8009575C(ctl->a[0], 0, &bw->pt[0]);
-            fn_8009575C(ctl->a[0], 1, &bw->pt[1]);
-            fn_8009575C(ctl->a[0], 2, &bw->pt[2]);
+            model_get_attach_pos(ctl->a[0], 0, &bw->pt[0]);
+            model_get_attach_pos(ctl->a[0], 1, &bw->pt[1]);
+            model_get_attach_pos(ctl->a[0], 2, &bw->pt[2]);
         }
         fx_fn_update2_r1((FxWaveCtl*)ctl, cmd, bw);
     }

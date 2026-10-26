@@ -23,119 +23,108 @@
 #include <game/unit_800A9AB8.h>
 
 /*
- * Objects of the unit's .bss (symbols.txt names; the proposed names are g_map,
- * g_map_units, g_map_nodes and g_map_camera). They are separate objects in the
- * compiled unit, although together they make up one region.
+ * Objects of the unit's .bss. They are separate objects in the compiled unit,
+ * although together they make up one region.
  */
-extern MapScene lbl_8018E280;
-extern MapUnit lbl_80190DA8[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
-extern MapStageNode lbl_80181540[25][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
-extern u8 lbl_801821C0; /* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
-extern MapNodes lbl_801958A8;
-extern MapFogState lbl_80195A48;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map.h) */
-extern MapFogKey lbl_80195A80[3];
-extern MapLightState lbl_80195AE0[3];
-extern MapLightDesc lbl_80195BE8[3];
-extern MapLightKey lbl_80195C0C[3][3];
-extern MapCamera lbl_80195D2C;
-extern MapPadSnap lbl_80195DB0;
-#define g_map lbl_8018E280
-#define g_map_units lbl_80190DA8
-#define g_map_nodes lbl_801958A8
-#define g_map_fog lbl_80195A48
-#define g_map_fog_keys lbl_80195A80
-#define g_map_lights lbl_80195AE0
-#define g_map_light_descs lbl_80195BE8
-#define g_map_light_keys lbl_80195C0C
-#define g_map_camera lbl_80195D2C
-#define g_map_pad lbl_80195DB0
+extern MapScene g_map;
+extern MapUnit g_map_units[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
+extern MapStageNode map_stage_nodes[25][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
+extern u8 map_radar_blink; /* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
+extern MapNodes g_map_nodes;
+extern MapFogState g_map_fog;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map.h) */
+extern MapFogKey g_map_fog_keys[3];
+extern MapLightState g_map_lights[3];
+extern MapLightDesc g_map_light_descs[3];
+extern MapLightKey g_map_light_keys[3][3];
+extern MapCamera g_map_camera;
+extern MapPadSnap g_map_pad;
 
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
 #define MAPUNIT_ENEMY 1        /* bit 1: enemy side */
 #define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
 
-/* One entry of the work stack of the collision push-out (fn_800060C8): which unit (side, index) is being pushed. 0xFF = empty. */
+/* One entry of the work stack of the collision push-out (map_push_units_apart): which unit (side, index) is being pushed. 0xFF = empty. */
 typedef struct PushEntry {
     u8 side;
     u8 idx;
 } PushEntry;
 
 /* Prototypes of this unit (names are the symbols.txt names). */
-int fn_800060C8(void);
-void fn_80006C80(void);
-void fn_80006F20(void);
-void fn_80007108(void);
-void fn_800072EC(void);
-void fn_80007480(void);
-void fn_80007618(void);
-int fn_800079D4(void);
-void fn_80009414(void);
+int map_push_units_apart(void);
+void map_fx_update(void);
+void map_dust_init(void);
+void map_spark_c_init(void);
+void map_spark_b_init(void);
+void map_spark_a_init(void);
+void map_draw_gauges(void);
+int map_engage_step(void);
+void map_draw_base_menu(void);
 void fn_80008668(void);
-int fn_800088DC(HudFrame* f);
-int fn_80008C50(u8 mon);
-int fn_80008D10(u8 slot);
-int fn_80008E58(u8 slot);
-int fn_80008F64(u8 unit, u8 mon, u8 slot, u8 target);
-int fn_800091B0(u8 unit, u8 mon, u8 slot);
-int fn_80009274(u8 unit, u8 mon, u8 slot);
-int fn_8000932C(void);
-void fn_8000BBA8(void);
-void fn_8000E210(void);
-void fn_8000E5C8(void);
-void fn_8000E704(void);
-void fn_8000EEA4(void);
-void fn_8000F748(void);
-void fn_8000F808(void);
-void fn_8001068C(void);
-void fn_80010B28(u8 alpha);
-void fn_80011988(u8 alpha);
-void fn_8001236C(u8 alpha);
-void fn_80012AF4(u8 alpha);
+int map_frame_step(HudFrame* f);
+int map_heal_affordable(u8 mon);
+int map_shop_affordable(u8 slot);
+int map_refill_affordable(u8 slot);
+int map_item_apply(u8 unit, u8 mon, u8 slot, u8 target);
+int map_item_use(u8 unit, u8 mon, u8 slot);
+int map_item_usable(u8 unit, u8 mon, u8 slot);
+int map_facility_affordable(void);
+void map_draw_base_list(void);
+void map_base_menu_init(void);
+void map_menu_outline_init(void);
+void map_draw_info_box(void);
+void map_draw_unit_info(void);
+void map_unit_info_init(void);
+void map_draw_sel_panel(void);
+void map_sel_panel_init(void);
+void map_draw_monster_status(u8 alpha);
+void map_draw_marshal_status(u8 alpha);
+void map_draw_base_status(u8 alpha);
+void map_draw_status_portraits(u8 alpha);
 
 /* Functions of this unit, batch 3. */
-void fn_80013614(void);
-void fn_80013C84(void);
-void fn_800140D0(void);
-void fn_80014D94(void);
-void fn_80015464(void);
-void fn_80015A24(void);
-void fn_80015C20(void);
-void fn_80015E98(HudXform* t);
-void fn_80016058(void);
-void fn_800164C0(void);
-void fn_800166B8(void);
-int fn_800168E0(int side, int unit, int amount);
-u16 fn_80016A48(void);
-void fn_80016B04(void);
-void fn_80014950(void);
-void fn_8001C74C(void);
-void fn_80017780(int mode, u8 side, u8 unit, const char* text);
-int fn_800178B8(int kind, int base);
-int fn_80017A6C(int side, int unit);
-int fn_80017B94(int side, int unit);
-int fn_80018070(int unit);
-void fn_80018318(void);
-void fn_80018F50(void);
-void fn_80019AAC(void);
-void fn_8001A27C(void);
-void fn_8001AAF0(void);
-void fn_8001AE84(void);
-void fn_80019CE0(void);
-void fn_80019C14(u8 unit);
-int fn_80019638(u8 side, u8 unit, u8 tkind, u8 tidx);
-void fn_800174AC(u8 hi, u8 lo, u8 out_step, u8 step);
-void fn_800170C0(void);
+void map_status_update(void);
+void map_status_init(void);
+void map_radar_update(void);
+void map_draw_briefing(void);
+void map_draw_event_popup(void);
+void map_draw_clock(void);
+void map_clock_init(void);
+void map_draw_pointer_arrow(HudXform* t);
+void map_pointer_update(void);
+void map_rings_init(void);
+void map_pointer_init(void);
+int map_affinity_drift(int side, int unit, int amount);
+u16 map_army_rating(void);
+void map_cannon_update(void);
+void map_radar_init(void);
+void map_cam_update(void);
+void map_draw_marker(int mode, u8 side, u8 unit, const char* text);
+int map_base_event(int kind, int base);
+int map_unit_enter_base(int side, int unit);
+int map_unit_arrive(int side, int unit);
+int map_unit_check_contact(int unit);
+void map_units_move(void);
+void map_enemy_ai(void);
+void map_send_queue(void);
+void map_spawn_units(void);
+void map_build_bases(void);
+void map_on_script_loaded(void);
+void map_units_upkeep(void);
+void map_send_unit(u8 unit);
+int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx);
+void map_hover_update(u8 hi, u8 lo, u8 out_step, u8 step);
+void map_draw_range_ring(void);
 
 /* Functions of other units. */
-int fn_800D02FC(void);
-int fn_800D3480(void);
-int fn_800D34AC(int index);
-u8 fn_8001B768(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
-s32 fn_800AE710(s32 side, s32 slot); /* defined in effect.c: 1 if set, 0 if out of range */
-s32 fn_800AEE20(s32 load);
-s32 fn_800AEDA0(void);
-s32 fn_800AE69C(void);
+int evt_is_running(void);
+int evt_stop(void);
+int evt_start(int index);
+u8 map_terrain_at(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
+s32 battle_side_set_army_slot(s32 side, s32 slot); /* defined in effect.c: 1 if set, 0 if out of range */
+s32 battle_intro_reset(s32 load);
+s32 battle_intro_update(void);
+s32 battle_get_winner(void);
 u32 sys_frame_count_get(void);   /* GameSysState.frame_count (unit_8009C110.h) */
 
 #endif /* GAME_UNIT_800060C8_H */

@@ -32,7 +32,7 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     f32 fv1;
 
     frame = w->frame;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     cw = w->atlas[4];
     tw = w->atlas[0];
     th = w->atlas[1];
@@ -92,8 +92,8 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 q.color.a = s->b_alpha[i][j];
                 math_world_to_view(&s->b_pos[i][j], ctl->view, &dead.pos, &depth);
                 sz = s->b_size[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = dead.pos;
                 q.v[1].pos = dead.pos;
                 q.v[2].pos = dead.pos;

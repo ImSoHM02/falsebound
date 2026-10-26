@@ -41,7 +41,7 @@ static void fx_mb_draw_r3(void* unused, FxMbWork_fxmbdrawr3* w, FxMbScratch_fxmb
     s32 r;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

@@ -50,22 +50,22 @@ static void fx_sphere13_place(void* unused, FxSphere13Work* w, FxSphere13Scratch
         p = 0x4000;
     }
     if (w->frame % 2 != 0) {
-        t = w->kr * fn_800A99F4(p);
+        t = w->kr * math_sin(p);
         fa = w->kf * t;
-        fb = w->kf * (w->kh * fn_800A99F4(p));
+        fb = w->kf * (w->kh * math_sin(p));
     } else {
-        fa = w->kr * fn_800A99F4(p);
-        fb = w->kh * fn_800A99F4(p);
+        fa = w->kr * math_sin(p);
+        fb = w->kh * math_sin(p);
     }
     for (i = 0; i <= 12; i++) {
         a1 = (i * 0x8000) / 12;
-        h = fb * fn_800A99F4(a1 + 0x4000);
-        r = fa * fn_800A99F4(a1);
+        h = fb * math_sin(a1 + 0x4000);
+        r = fa * math_sin(a1);
         for (j = 0; j <= 12; j++) {
             a2 = (j * 0x10000) / 12;
-            s->pts[i][j].x = r * fn_800A99F4(a2);
+            s->pts[i][j].x = r * math_sin(a2);
             s->pts[i][j].y = h;
-            s->pts[i][j].z = r * fn_800A99F4(a2 + 0x4000);
+            s->pts[i][j].z = r * math_sin(a2 + 0x4000);
             PSVECAdd(&w->center, &s->pts[i][j], &s->pts[i][j]);
         }
     }

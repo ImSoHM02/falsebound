@@ -49,15 +49,15 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
         if (a < 0x4000) {
             s->pts[i].x = 0.0f;
             s->pts[i].y = (s->len * (f32)a) / 16384.0f;
-            s->pts[i].z = -w->kd8 * fn_800A99F4(a * 4);
+            s->pts[i].z = -w->kd8 * math_sin(a * 4);
         } else {
-            fa = (w->kf4 * (f32)b / 16384.0f) * fn_800A99F4(p21 + 0x4000);
-            fb = (w->kf4 * (f32)b / 16384.0f) * fn_800A99F4(p21);
-            s->pts[i].x = fb * fn_800A99F4(p20);
+            fa = (w->kf4 * (f32)b / 16384.0f) * math_sin(p21 + 0x4000);
+            fb = (w->kf4 * (f32)b / 16384.0f) * math_sin(p21);
+            s->pts[i].x = fb * math_sin(p20);
             s->pts[i].y = s->len + fa;
-            s->pts[i].z = fb * fn_800A99F4(p20 + 0x4000);
+            s->pts[i].z = fb * math_sin(p20 + 0x4000);
         }
-        k = ((f32)a * (w->kdc * fn_800A99F4(p22))) / 16384.0f;
+        k = ((f32)a * (w->kdc * math_sin(p22))) / 16384.0f;
         if (a < 0x4000) {
             s->rad[i][0] = k + (w->ke0 + ((w->ke8 * (f32)a) / 16384.0f));
             s->rad[i][1] = k + (w->ke4 + ((w->kec * (f32)a) / 16384.0f));
@@ -65,8 +65,8 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
             s->rad[i][0] = k + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
             s->rad[i][1] = k + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
         }
-        fn_800A99F4(p26);
-        fn_800A99F4(p26 + 0x4000);
+        math_sin(p26);
+        math_sin(p26 + 0x4000);
         if (b < 0x2000) {
             s->ca[i] = w->col[3];
             s->cb[i] = w->col[7];

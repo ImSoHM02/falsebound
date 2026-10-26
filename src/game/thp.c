@@ -20,37 +20,37 @@
 
 int tex_slot_capture(s32 slot, u8 clear, u8 sync);
 void gfx_set_z_mode(s32 mode);
-void fn_800A0300(uintptr_t alpha);
-void fn_800A0480(uintptr_t color);
-void fn_800A1A78(void);
+void gfx_cmd_alpha_update(uintptr_t alpha);
+void gfx_cmd_color_update(uintptr_t color);
+void gfx_invalidate_hsd_state(void);
 void gfx_set_2d_state(void);
-u8* fn_800A1D40(u8* dst, u8* src, u32 words);
+u8* mem_copy_words(u8* dst, u8* src, u32 words);
 int snd_get_stereo(void);
 void game_memset(void* dst, u8 value, u32 size);
-void fn_80091A84(u32* dst, u32 value, u32 count);
-void fn_80095500(void* dst, void* src, u32 size);
-void fn_800CBE04(DvdRequest* req, int ok);
+void game_fill_words(u32* dst, u32 value, u32 count);
+void mem_copy_bytes(void* dst, void* src, u32 size);
+void movie_on_frame_read(DvdRequest* req, int ok);
 void fn_800CC020(DvdRequest* req, int ok);
-int fn_800CBF2C(int n);
-int fn_800CC0B4(void);
-void* fn_800CC614(void* arg);
-void fn_800CCBB8(void);
-void fn_800CCEC4(s16* dst, s16 value, u32 count);
-void fn_800CC82C(s16* dst, s16* src, u32 n);
-int fn_800CB77C(u8* frame);
-int fn_800CB830(void* data);
+int movie_queue_reads(int n);
+int movie_player_step(void);
+void* movie_thread_main(void* arg);
+void movie_ai_dma_cb(void);
+void movie_fill_s16(s16* dst, s16 value, u32 count);
+void movie_mix_audio(s16* dst, s16* src, u32 n);
+int movie_decode_audio(u8* frame);
+int movie_decode_video(void* data);
 #ifdef TARGET_PC
 uintptr_t port_AIGetDMAStartPtr(void); /* port/src/snd_ai.cpp */
 #endif
 
-/* [0]: the player is up (fn_800CCD4C set it, fn_800CC794 clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
+/* [0]: the player is up (movie_init set it, movie_shutdown clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
 s32 lbl_801D1078[2];
 
-extern u16 lbl_8018CBB0[128];
-extern char* lbl_8018CCB0[1];
+extern u16 movie_volume_table[128];
+extern char* movie_names[1];
 
 /* Volume curve of the mixer: index 0..127 gives the Q15 gain (0 to 0x8000). */
-u16 lbl_8018CBB0[128] = {
+u16 movie_volume_table[128] = {
     0x0000, 0x0002, 0x0008, 0x0012, 0x0020, 0x0032, 0x0049, 0x0063, 0x0082, 0x00A4, 0x00CB, 0x00F5, 0x0124, 0x0157, 0x018E,
     0x01C9, 0x0208, 0x024B, 0x0292, 0x02DD, 0x032C, 0x037F, 0x03D7, 0x0432, 0x0492, 0x04F5, 0x055D, 0x05C9, 0x0638,
     0x06AC, 0x0724, 0x07A0, 0x0820, 0x08A4, 0x092C, 0x09B8, 0x0A48, 0x0ADD, 0x0B75, 0x0C12, 0x0CB2, 0x0D57, 0x0DFF,
@@ -62,17 +62,17 @@ u16 lbl_8018CBB0[128] = {
     0x6555, 0x6722, 0x68F4, 0x6AC9, 0x6CA2, 0x6E80, 0x7061, 0x7247, 0x7430, 0x761E, 0x7810, 0x7A06, 0x7C00, 0x7DFE,
     0x8000
 };
-/* Movie files by index (fn_800CC74C); there is only the opening movie. */
-char* lbl_8018CCB0[1] = { "Movie/fka_opmv.thp" };
+/* Movie files by index (movie_open); there is only the opening movie. */
+char* movie_names[1] = { "Movie/fka_opmv.thp" };
 
-void fn_800CCEC4(s16* dst, s16 value, u32 count)
+void movie_fill_s16(s16* dst, s16 value, u32 count)
 {
     while (count--) {
         *dst++ = value;
     }
 }
 
-int fn_800CCD4C(int mode)
+int movie_init(int mode)
 {
     MoviePlayer* p = MOVIE();
     int intr;
@@ -89,7 +89,7 @@ int fn_800CCD4C(int mode)
     p->buf_idx = 0;
     p->prev_buf = 0;
     p->cur_src = 0;
-    p->old_cb = AIRegisterDMACallback(fn_800CCBB8);
+    p->old_cb = AIRegisterDMACallback(movie_ai_dma_cb);
     if (p->old_cb == NULL && mode != 0) {
         AIRegisterDMACallback(NULL);
         OSRestoreInterrupts(intr);
@@ -97,13 +97,13 @@ int fn_800CCD4C(int mode)
     }
     OSRestoreInterrupts(intr);
     if (mode == 0) {
-        fn_800CCEC4(p->dma[0], 0, 0x140);
+        movie_fill_s16(p->dma[0], 0, 0x140);
         DCFlushRange(p->dma[0], 0x280);
         AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
         AIStartDMA();
     }
-    if (!OSCreateThread(&p->thread, fn_800CC614, 0, p->stack + sizeof(p->stack), 0x2000, 9, 1)) {
-        fn_800CC794();
+    if (!OSCreateThread(&p->thread, movie_thread_main, 0, p->stack + sizeof(p->stack), 0x2000, 9, 1)) {
+        movie_shutdown();
         return 0;
     }
     LCEnable();
@@ -111,7 +111,7 @@ int fn_800CCD4C(int mode)
     return 1;
 }
 
-void fn_800CCBB8(void)
+void movie_ai_dma_cb(void)
 {
     MoviePlayer* p = MOVIE();
     int intr;
@@ -120,7 +120,7 @@ void fn_800CCBB8(void)
         p->buf_idx ^= 1;
         AIInitDMA((uintptr_t) p->dma[p->buf_idx], 0x280);
         intr = OSEnableInterrupts();
-        fn_800CC82C(p->dma[p->buf_idx], NULL, 0xA0);
+        movie_mix_audio(p->dma[p->buf_idx], NULL, 0xA0);
         DCFlushRange(p->dma[p->buf_idx], 0x280);
         OSRestoreInterrupts(intr);
     } else {
@@ -156,13 +156,13 @@ void fn_800CCBB8(void)
         if (p->cur_src != 0) {
             DCInvalidateRange((void*) p->cur_src, 0x280);
         }
-        fn_800CC82C(p->dma[p->buf_idx], (s16*) p->cur_src, 0xA0);
+        movie_mix_audio(p->dma[p->buf_idx], (s16*) p->cur_src, 0xA0);
         DCFlushRange(p->dma[p->buf_idx], 0x280);
         OSRestoreInterrupts(intr);
     }
 }
 
-void fn_800CC82C(s16* dst, s16* src, u32 n)
+void movie_mix_audio(s16* dst, s16* src, u32 n)
 {
     MovieState* s = &MOVIE()->st;
     MovieAudioBuf* ab;
@@ -188,7 +188,7 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
                     } else {
                         s->vol_cur = s->vol_target;
                     }
-                    vol = lbl_8018CBB0[(int) s->vol_cur];
+                    vol = movie_volume_table[(int) s->vol_cur];
                     if (stereo) {
                         l = (vol * cur[0]) >> 15;
                         if (src != NULL) {
@@ -226,23 +226,23 @@ void fn_800CC82C(s16* dst, s16* src, u32 n)
                 }
             } else {
                 if (src != NULL) {
-                    fn_800A1D40((u8*) dst, (u8*) src, n);
+                    mem_copy_words((u8*) dst, (u8*) src, n);
                 } else {
-                    fn_80091A84((u32*) dst, 0, n);
+                    game_fill_words((u32*) dst, 0, n);
                 }
                 return;
             }
         }
     } else {
         if (src != NULL) {
-            fn_800A1D40((u8*) dst, (u8*) src, n);
+            mem_copy_words((u8*) dst, (u8*) src, n);
         } else {
-            fn_80091A84((u32*) dst, 0, n);
+            game_fill_words((u32*) dst, 0, n);
         }
     }
 }
 
-int fn_800CC794(void)
+int movie_shutdown(void)
 {
     MoviePlayer* p = MOVIE();
     int intr;
@@ -261,15 +261,15 @@ int fn_800CC794(void)
     return 1;
 }
 
-int fn_800CC74C(int index, int loop)
+int movie_open(int index, int loop)
 {
     if (index < 0 || index >= 1) {
         return 0;
     }
-    return fn_800CC64C(lbl_8018CCB0[index], loop);
+    return movie_open_path(movie_names[index], loop);
 }
 
-int fn_800CC64C(char* path, int loop)
+int movie_open_path(char* path, int loop)
 {
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
@@ -292,22 +292,22 @@ int fn_800CC64C(char* path, int loop)
     s->vol_step = 0.0f;
     s->loop = loop != 0;
     s->stage = MOVIE_STAGE_OPEN;
-    fn_800CC590();
+    movie_wake_thread();
     return 1;
 }
 
-void* fn_800CC614(void* arg)
+void* movie_thread_main(void* arg)
 {
     MoviePlayer* p = MOVIE();
 
     for (;;) {
-        while (fn_800CC0B4() == 0) {
+        while (movie_player_step() == 0) {
         }
         OSSuspendThread(&p->thread);
     }
 }
 
-int fn_800CC590(void)
+int movie_wake_thread(void)
 {
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
@@ -325,7 +325,7 @@ int fn_800CC590(void)
     return 1;
 }
 
-int fn_800CC0B4(void)
+int movie_player_step(void)
 {
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
@@ -442,7 +442,7 @@ int fn_800CC0B4(void)
         s->read_frame = 0;
         s->next_off = s->hdr.first_frame_offset;
         s->next_size = s->hdr.first_frame_size;
-        fn_800CBF2C(0x14);
+        movie_queue_reads(0x14);
         s->stage++;
         break;
     }
@@ -468,18 +468,18 @@ void fn_800CC020(DvdRequest* req, int ok)
     if (!ok) {
         s->error = 1;
     } else {
-        fn_80095500(req->user, req->dest, req->size);
+        mem_copy_bytes(req->user, req->dest, req->size);
         if (s->pending != 0) {
             s->pending--;
         }
         if (s->pending == 0) {
             s->stage++;
-            fn_800CC590();
+            movie_wake_thread();
         }
     }
 }
 
-int fn_800CBF2C(int n)
+int movie_queue_reads(int n)
 {
     MoviePlayer* p = MOVIE();
     int intr;
@@ -500,7 +500,7 @@ int fn_800CBF2C(int n)
     if (rb->filled == 0) {
         id = s->read_frame | 0x50000000;
         if (dvd_request_find_id(id) == NULL) {
-            if (dvd_request_queue(id, 0, s->path, rb->data, s->next_size, s->next_off, fn_800CBE04, (void*) (uintptr_t) n) == NULL) {
+            if (dvd_request_queue(id, 0, s->path, rb->data, s->next_size, s->next_off, movie_on_frame_read, (void*) (uintptr_t) n) == NULL) {
                 OSRestoreInterrupts(intr);
                 return 0;
             }
@@ -510,7 +510,7 @@ int fn_800CBF2C(int n)
     return 1;
 }
 
-void fn_800CBE04(DvdRequest* req, int ok)
+void movie_on_frame_read(DvdRequest* req, int ok)
 {
     int n = (int) (uintptr_t) req->user;
     MovieState* s = &MOVIE()->st;
@@ -538,13 +538,13 @@ void fn_800CBE04(DvdRequest* req, int ok)
     }
     if (n != 0 && --n <= 0) {
         s->stage++;
-        fn_800CC590();
+        movie_wake_thread();
     } else {
-        fn_800CBF2C(n);
+        movie_queue_reads(n);
     }
 }
 
-int fn_800CBD9C(void)
+int movie_stop(void)
 {
     MovieState* s = &MOVIE()->st;
 
@@ -562,7 +562,7 @@ int fn_800CBD9C(void)
     return 1;
 }
 
-int fn_800CBD28(void)
+int movie_restart(void)
 {
     MovieState* s = &MOVIE()->st;
 
@@ -574,11 +574,11 @@ int fn_800CBD28(void)
     } else {
         s->stage = 2;
     }
-    fn_800CC590();
+    movie_wake_thread();
     return 1;
 }
 
-int fn_800CBC88(int pause)
+int movie_set_paused(int pause)
 {
     MovieState* s = &MOVIE()->st;
     int intr;
@@ -598,7 +598,7 @@ int fn_800CBC88(int pause)
     return 1;
 }
 
-int fn_800CBBD8(int on)
+int movie_set_audio_on(int on)
 {
     MovieState* s = &MOVIE()->st;
     int intr;
@@ -621,7 +621,7 @@ int fn_800CBBD8(int on)
     return 1;
 }
 
-int fn_800CBA78(int fade, f32 volume)
+int movie_set_volume(int fade, f32 volume)
 {
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
@@ -649,7 +649,7 @@ int fn_800CBA78(int fade, f32 volume)
     return 1;
 }
 
-int fn_800CB8A4(void)
+int movie_update(void)
 {
     MovieState* s = &MOVIE()->st;
     MovieAudioBuf* wa;
@@ -683,14 +683,14 @@ int fn_800CB8A4(void)
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
             case 0:
-                if (!fn_800CB830(data)) {
+                if (!movie_decode_video(data)) {
                     s->error = 1;
                     return 0;
                 }
                 break;
             case 1:
                 if (s->has_audio) {
-                    if (!fn_800CB77C(data)) {
+                    if (!movie_decode_audio(data)) {
                         s->error = 1;
                         return 0;
                     }
@@ -702,15 +702,15 @@ int fn_800CB8A4(void)
         }
         rb->filled = 0;
         s->disp_idx = (s->disp_idx + 1) % MOVIE_READ_BUFS;
-        fn_800CBF2C(0);
+        movie_queue_reads(0);
         return 1;
     } else {
-        fn_800CC590();
+        movie_wake_thread();
         return 0;
     }
 }
 
-int fn_800CB830(void* data)
+int movie_decode_video(void* data)
 {
     MovieState* s = &MOVIE()->st;
 
@@ -721,7 +721,7 @@ int fn_800CB830(void* data)
     return 1;
 }
 
-int fn_800CB77C(u8* frame)
+int movie_decode_audio(u8* frame)
 {
     MoviePlayer* p = MOVIE();
     int intr;
@@ -738,7 +738,7 @@ int fn_800CB77C(u8* frame)
     return 1;
 }
 
-int fn_800CB738(void)
+int movie_get_cur_frame(void)
 {
     MoviePlayer* p = MOVIE();
     MoviePlanes* pl = &p->st.planes;
@@ -752,7 +752,7 @@ int fn_800CB738(void)
     return pl->cur_frame;
 }
 
-int fn_800CB6F4(void)
+int movie_get_frame_count(void)
 {
     MoviePlayer* p = MOVIE();
 
@@ -765,7 +765,7 @@ int fn_800CB6F4(void)
     return p->st.hdr.num_frames;
 }
 
-int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
+int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 {
     MovieState* s = &MOVIE()->st;
     Mtx m;
@@ -790,7 +790,7 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     }
     tw = s->video.width;
     th = s->video.height;
-    fn_800A1A78();
+    gfx_invalidate_hsd_state();
     GXSetDither(GX_FALSE);
     PSMTXIdentity(m);
     m[1][1] *= -1.0f;
@@ -894,21 +894,21 @@ int fn_800CB014(f32 x, f32 y, f32 z, f32 w, f32 h)
     return 1;
 }
 
-int fn_800CAF74(s32 slot)
+int movie_draw(s32 slot)
 {
     /* v[] is a permuter finding: it keeps the three -1 restore arguments from being one shared constant,
        which made the compiler copy the call result through r0 (fakematch class, see docs/matching-notes.md). */
     int v[2];
-    if (!fn_800CB014(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
+    if (!movie_draw_frame(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
     }
-    fn_800A0480(1);
-    fn_800A0300(1);
+    gfx_cmd_color_update(1);
+    gfx_cmd_alpha_update(1);
     gfx_set_z_mode(3);
     v[0] = tex_slot_capture(slot, 1, 1);
     v[1] = -1;
     gfx_set_z_mode(v[1]);
-    fn_800A0300(v[1]);
-    fn_800A0480(v[1]);
+    gfx_cmd_alpha_update(v[1]);
+    gfx_cmd_color_update(v[1]);
     return v[0];
 }

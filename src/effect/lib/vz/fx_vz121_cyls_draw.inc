@@ -13,7 +13,7 @@ static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
     GfxOT* ot;
     f32 u;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

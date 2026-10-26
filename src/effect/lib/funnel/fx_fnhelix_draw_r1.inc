@@ -38,7 +38,7 @@ static void fx_fnhelix_draw_r1(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     s32 k;
     s32 j;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

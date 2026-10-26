@@ -52,12 +52,12 @@ static void fx_volley_trail_place_r3(FxWaveCtl* ctl, FxVolleyWork_fxvolleytrailp
                 w->org[i][j] = w->disc[i];
             }
             r = w->t0 + (w->t1 * (f32)p) / 16384.0f;
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            sc->size_t[i][j] = w->t2 + ((f32)p * (w->t3 + w->t4 * fn_800A99F4(c))) / 16384.0f;
-            sc->pos_t[i][j].x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            sc->size_t[i][j] = w->t2 + ((f32)p * (w->t3 + w->t4 * math_sin(c))) / 16384.0f;
+            sc->pos_t[i][j].x = r * math_sin(b);
             sc->pos_t[i][j].y = y;
-            sc->pos_t[i][j].z = r * fn_800A99F4(b + 0x4000);
+            sc->pos_t[i][j].z = r * math_sin(b + 0x4000);
             PSVECAdd(&w->org[i][j], &sc->pos_t[i][j], &sc->pos_t[i][j]);
             if (p < 0x2000) {
                 sc->alpha_t[i][j] = w->col_t[3];

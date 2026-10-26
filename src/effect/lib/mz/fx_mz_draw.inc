@@ -19,7 +19,7 @@ static void fx_mz_draw(void* unused, FxMzWork* w, FxMzScratch* s)
     s32 r;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

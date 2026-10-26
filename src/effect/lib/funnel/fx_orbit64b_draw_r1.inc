@@ -41,7 +41,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawWork_fxorbit6
     s32 k;
 
     wd = w->k2458;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

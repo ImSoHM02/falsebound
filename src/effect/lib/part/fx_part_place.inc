@@ -60,15 +60,15 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
                 w->alpha[i] = w->amax;
             }
             q = 0x4000 - p;
-            r = radius * fn_800A99F4(q);
-            y = r * fn_800A99F4(a1 + 0x4000);
-            x = r * fn_800A99F4(a1);
-            z = w->k1254 * fn_800A99F4(q + 0x4000);
-            sz = w->k1258 * fn_800A99F4(ang);
-            s->size[i] = w->hgt + scale * fn_800A99F4(q) + k * fn_800A99F4(a0);
-            w->out[i].x = x * fn_800A99F4(a0);
+            r = radius * math_sin(q);
+            y = r * math_sin(a1 + 0x4000);
+            x = r * math_sin(a1);
+            z = w->k1254 * math_sin(q + 0x4000);
+            sz = w->k1258 * math_sin(ang);
+            s->size[i] = w->hgt + scale * math_sin(q) + k * math_sin(a0);
+            w->out[i].x = x * math_sin(a0);
             w->out[i].y = y + sz;
-            w->out[i].z = z + x * fn_800A99F4(a0 + 0x4000);
+            w->out[i].z = z + x * math_sin(a0 + 0x4000);
             PSVECAdd(&w->center, &w->out[i], &w->out[i]);
             s->pos[i] = w->out[i];
         } else {
@@ -83,7 +83,7 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
             d.y = d.y * (f32)t / 16384.0f;
             d.z = d.z * (f32)t / 16384.0f;
             PSVECAdd(&d, &w->out[i], &s->pos[i]);
-            s->size[i] = w->hgt + scale * fn_800A99F4(0x4000 - t) + k * fn_800A99F4(a0);
+            s->size[i] = w->hgt + scale * math_sin(0x4000 - t) + k * math_sin(a0);
         }
     }
     if (done == 256) {

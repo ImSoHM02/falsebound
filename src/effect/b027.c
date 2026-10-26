@@ -82,7 +82,7 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -94,16 +94,16 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     dbg_overlay_set(2);
-    fn_800ACE40(t0, 0, &b->sel[0]);
-    fn_800ACE40(t0, 1, &b->sel[1]);
+    battle_model_attach_pos(t0, 0, &b->sel[0]);
+    battle_model_attach_pos(t0, 1, &b->sel[1]);
     if (w->ctl.frame < 0x40) {
-        fn_800ACE40(t0, 0, &w->ctl.src);
+        battle_model_attach_pos(t0, 0, &w->ctl.src);
     }
     if (w->ctl.frame >= 0 && b->stage < 0x10000) {
         fx_scr80_step(&w->ctl, cmd, b);
     }
-    fn_800ACE40(t0, 0, &c->p38);
-    fn_800ACE40(t0, 1, &c->p2C);
+    battle_model_attach_pos(t0, 0, &c->p38);
+    battle_model_attach_pos(t0, 1, &c->p2C);
     if (w->ctl.frame >= 0 && c->stage < 0x10000) {
         fx_s80b_step(&w->ctl, cmd, c);
     }

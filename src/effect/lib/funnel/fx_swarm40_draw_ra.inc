@@ -22,7 +22,7 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tk = w->frame * 0x50;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -81,8 +81,8 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
             math_world_to_view(&s->pos2[i], host->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->scale[i];
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q1.v[0].pos = c1;
             q1.v[1].pos = c1;
             q1.v[2].pos = c1;
@@ -108,8 +108,8 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
                 math_world_to_view(&s->pos3[i], host->view, &dead.pos, &depth);
                 c2 = dead.pos;
                 sz = s->scale[i];
-                dx = sz * fn_800A99F4(a - 0x2000);
-                dy = sz * fn_800A99F4(a + 0x2000);
+                dx = sz * math_sin(a - 0x2000);
+                dy = sz * math_sin(a + 0x2000);
                 q2.v[0].pos = c2;
                 q2.v[1].pos = c2;
                 q2.v[2].pos = c2;

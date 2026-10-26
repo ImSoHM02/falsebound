@@ -17,7 +17,7 @@ static void fx_spire_rings_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch*
     s32 k;
     s32 n;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

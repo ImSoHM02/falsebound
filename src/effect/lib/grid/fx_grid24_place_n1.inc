@@ -4,7 +4,7 @@
  * ring position (an ellipse of semi-axes `k` and `m`, scaled by the sine of the
  * row's progress) and each of its 16 points a position on a sphere shell round
  * the centre, scaled by the point's progress. Progress counters that are
- * negative restart from the row's counter. The sine table is fn_800A99F4 (the
+ * negative restart from the row's counter. The sine table is math_sin (the
  * angle runs 0x10000 to a turn; + 0x4000 gives the cosine).
  */
 #define FX_ABS(x) ((x) >= 0.0f ? (x) : -(x))
@@ -67,10 +67,10 @@ static void fx_grid24_place_n1(FxGridTop* top, FxGridWork_fxgrid24placen1* w, Fx
     for (i = 0; i < 24; i++) {
         a = i * 0x14E13;
         b = i * 0x7865;
-        sa = fn_800A99F4(a);
-        ca = fn_800A99F4(a + 0x4000);
-        kx = k + FX_ABS(k * fn_800A99F4(b));
-        my = FX_ABS(m * fn_800A99F4(b + 0x4000));
+        sa = math_sin(a);
+        ca = math_sin(a + 0x4000);
+        kx = k + FX_ABS(k * math_sin(b));
+        my = FX_ABS(m * math_sin(b + 0x4000));
         t = w->row_prog[i];
         if (t < 0) {
             t = 0;
@@ -78,8 +78,8 @@ static void fx_grid24_place_n1(FxGridTop* top, FxGridWork_fxgrid24placen1* w, Fx
         if (t > 0x4000) {
             t = 0x4000;
         }
-        rr = kx * fn_800A99F4(t);
-        v = my * fn_800A99F4(t * 0x5000 / 0x4000);
+        rr = kx * math_sin(t);
+        v = my * math_sin(t * 0x5000 / 0x4000);
         s->row_pos[i].x = sa * rr;
         s->row_pos[i].y = v;
         s->row_pos[i].z = ca * rr;
@@ -106,18 +106,18 @@ static void fx_grid24_place_n1(FxGridTop* top, FxGridWork_fxgrid24placen1* w, Fx
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            rr = kx * fn_800A99F4(p);
-            v = my * fn_800A99F4(p * 0x5000 / 0x4000);
+            rr = kx * math_sin(p);
+            v = my * math_sin(p * 0x5000 / 0x4000);
             s->pos[i][j].x = sa * rr;
             s->pos[i][j].y = v;
             s->pos[i][j].z = ca * rr;
             g = j * 0x14E13;
             rr = (w->g_r * (f32)q) / 16384.0f;
-            u = rr * fn_800A99F4(g);
-            v = rr * fn_800A99F4(g + 0x4000);
-            off.x = u * fn_800A99F4(g);
+            u = rr * math_sin(g);
+            v = rr * math_sin(g + 0x4000);
+            off.x = u * math_sin(g);
             off.y = v;
-            off.z = u * fn_800A99F4(g + 0x4000);
+            off.z = u * math_sin(g + 0x4000);
             s->y[i][j] = w->g_y + (w->g_r * (f32)q) / 16384.0f;
             PSVECAdd(&c, &s->pos[i][j], &s->pos[i][j]);
             PSVECAdd(&off, &s->pos[i][j], &s->pos[i][j]);

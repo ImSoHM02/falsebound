@@ -59,23 +59,23 @@ static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scr
         }
         if (w->kind[i] == 0) {
             s->pts[i].x = 0.0f;
-            s->pts[i].y = s->k * fn_800A99F4(q);
+            s->pts[i].y = s->k * math_sin(q);
             s->pts[i].z = 0.0f;
             g = w->k11EC;
             rad = g;
             wob = 0.2f * g;
         } else {
-            amp = w->k11F0 * fn_800A99F4(q);
-            rad = amp * fn_800A99F4(c3 + 0x4000);
-            amp = amp * fn_800A99F4(c3);
-            s->pts[i].x = amp * fn_800A99F4(c2);
+            amp = w->k11F0 * math_sin(q);
+            rad = amp * math_sin(c3 + 0x4000);
+            amp = amp * math_sin(c3);
+            s->pts[i].x = amp * math_sin(c2);
             s->pts[i].y = rad;
-            s->pts[i].z = amp * fn_800A99F4(c2 + 0x4000);
+            s->pts[i].z = amp * math_sin(c2 + 0x4000);
             h = w->k11F0;
             rad = h;
             wob = 0.2f * h;
         }
-        s->size[i] = ksize + ((f32)q * (rad + (f32)fx_fabs(wob * fn_800A99F4(i * 0x3268)))) / 16384.0f;
+        s->size[i] = ksize + ((f32)q * (rad + (f32)fx_fabs(wob * math_sin(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x2000) {
             s->alpha1[i] = w->amax1;

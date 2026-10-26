@@ -27,8 +27,8 @@ static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb)
     PSVECSubtract(&pa, &pb, &d);
     ang = fx_atan2(d.x, d.y);
     t = (s32)(32768.0f * ang / 3.1415927f) + 0x4000;
-    s = fn_800A99F4(t);
-    c = fn_800A99F4(t + 0x4000);
+    s = math_sin(t);
+    c = math_sin(t + 0x4000);
     out[0] = a;
     out[0].x = a.x + s * wa / 2.0f;
     out[0].y = a.y + c * wa / 2.0f;

@@ -47,7 +47,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     s32 i;
     s32 fin;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     w->src = ctl->src;
     w->b = ctl->dst;
@@ -120,7 +120,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         col.g = (w->lg * w->light_lv) / 16384;
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage == 0) {

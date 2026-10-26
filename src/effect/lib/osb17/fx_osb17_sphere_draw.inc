@@ -27,7 +27,7 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     s16 a;
     s16 b;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     frame = w->frame;
     tw = w->sph_tw;
     th = w->sph_th;

@@ -22,7 +22,7 @@ static void fx_rite_u_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     s16 e;
     s16 du;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tsu = w->su * w->frame;
     tsv = w->sv * w->frame;
     du = w->du;

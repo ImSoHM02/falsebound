@@ -20,7 +20,7 @@ static void fx_streams64_draw_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, Fx
     s32 k;
     s16 off;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

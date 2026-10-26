@@ -107,7 +107,7 @@ s32 _unresolved(void* arg, s32 cmd)
     u8* np;
 
     w = arg;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -115,7 +115,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B148Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &rv2);
+        battle_model_center(w->target, &rv2);
         if (rv2.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -131,10 +131,10 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex3 = (GameTexBuf*)asset_get_image(4, 0, 1);
         w->tex4 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
-        fn_800ACEB0(w->target, 0, 0x28);
-        fn_800ACEB0(w->target, 1, 0x29);
-        fn_800ACEB0(w->target, 2, 0x3E);
-        fn_800ACEB0(w->target, 3, 0x3F);
+        battle_model_set_attach_joint(w->target, 0, 0x28);
+        battle_model_set_attach_joint(w->target, 1, 0x29);
+        battle_model_set_attach_joint(w->target, 2, 0x3E);
+        battle_model_set_attach_joint(w->target, 3, 0x3F);
         w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
@@ -172,7 +172,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x24:
         fn_800AD180(w->source, &v);
-        fn_800AD120(w->target, &va);
+        battle_model_center(w->target, &va);
         dx = v.x - va.x;
         dz = v.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);

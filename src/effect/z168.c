@@ -128,7 +128,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -136,7 +136,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(w, 0, sizeof(Z168Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &v);
+        battle_model_center(w->target, &v);
         if (v.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -148,8 +148,8 @@ s32 _unresolved(void* arg, s32 cmd)
             np++;
         }
         mask = w->target;
-        while (fn_800AE47C(&mask, &side, &mon) != 0) {
-            slot = fn_800AE52C(side, mon);
+        while (battle_mask_pop(&mask, &side, &mon) != 0) {
+            slot = battle_mon_model_slot(side, mon);
             i = model_get_id(slot) - 0x367;
 #ifdef TARGET_PC
             if (i >= 0 && i < 3) {
@@ -158,8 +158,8 @@ s32 _unresolved(void* arg, s32 cmd)
 #endif
                 w->slot[i] = slot;
                 model_get_pos(slot, &w->mpos[i]);
-                fn_80095844(slot, 0, 0x3D);
-                fn_80095844(slot, 1, 0x57);
+                model_set_attach_joint(slot, 0, 0x3D);
+                model_set_attach_joint(slot, 1, 0x57);
             }
         }
         return 0;
@@ -186,17 +186,17 @@ s32 _unresolved(void* arg, s32 cmd)
             v.y = 0.0f;
             v.z = -50.0f * w->scale;
             model_set_pos(w->slot[i], &v);
-            fn_80096B14(w->slot[i], 3);
+            model_play_set(w->slot[i], 3);
         }
         mask = w->target >> 16;
-        if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+        if (battle_mask_pop(&mask, &side, &mon) != 0) {
+            cam_start_model_cam(battle_mon_model_slot(side, mon), 3, 0.0f, 1.0f);
         }
         break;
     case 0x78:
         for (i = 0; i < 3; i++) {
-            fn_8009575C(w->slot[i], 0, &p0);
-            fn_8009575C(w->slot[i], 1, &p1);
+            model_get_attach_pos(w->slot[i], 0, &p0);
+            model_get_attach_pos(w->slot[i], 1, &p1);
             w->mid[i].x = p0.x + 0.5f * (p1.x - p0.x);
             w->mid[i].y = p0.y + 0.5f * (p1.y - p0.y);
             w->mid[i].z = p0.z + 0.5f * (p1.z - p0.z);
@@ -376,7 +376,7 @@ s32 _unresolved(void* arg, s32 cmd)
             model_set_pos(w->slot[i], &w->mpos[i]);
             model_play_anim(w->slot[i], 0);
             n = (rand() >> 4) % 32 * 200;
-            fn_80096418(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
+            model_set_frame0(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
         }
         cam_stop_model_cam();
         break;
@@ -409,7 +409,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->glows[slot].delay = 0;
                     w->glows[slot].flags = 0x40;
                     w->glows[slot].size = 3.0f;
-                    fn_8009575C(w->slot[i], j, &w->glows[slot].pos);
+                    model_get_attach_pos(w->slot[i], j, &w->glows[slot].pos);
                     w->glows[slot].pos.x = w->glows[slot].pos.x + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
                     w->glows[slot].pos.y = w->glows[slot].pos.y + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
                     w->glows[slot].pos.z = w->glows[slot].pos.z + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;

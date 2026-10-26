@@ -26,7 +26,7 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
     u8 r0, g0, b0, a0;
     u8 r1, g1, b1, a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dv = 0.25f;
     base = (f32)w->h1ec / (f32)w->h1e8;
     dead.flags = 0;

@@ -31,7 +31,7 @@ static void fx_surge_streak_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgestre
     f32 cs;
     s32 a;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     sz = w->k90;
     wd = w->k98;
     a = w->spinA0 * w->frame;
@@ -72,8 +72,8 @@ static void fx_surge_streak_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgestre
     q.color.g = w->colA4[1];
     q.color.b = w->colA4[2];
     q.color.a = w->colA4[3];
-    sn = wd * fn_800A99F4(a - 0x2000);
-    cs = wd * fn_800A99F4(a + 0x2000);
+    sn = wd * math_sin(a - 0x2000);
+    cs = wd * math_sin(a + 0x2000);
     q.v[0].pos = p[0];
     q.v[1].pos = p[0];
     q.v[2].pos = p[0];

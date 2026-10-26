@@ -30,17 +30,17 @@ static void fx_scr23_sparks_place(void* unused, FxScr23Top* w, FxScr23Scratch* s
             q = 0;
         }
         qq = 0x4000 - q;
-        f = w->rad_a * fn_800A99F4(qq);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        m = w->wob_a * fn_800A99F4(c1);
+        f = w->rad_a * math_sin(qq);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        m = w->wob_a * math_sin(c1);
         m = w->size_a1 + m;
-        f = fn_800A99F4(qq);
+        f = math_sin(qq);
         f = f * m;
         s->size_a[i] = w->size_a0 + f;
-        s->pts_a[i].x = h * fn_800A99F4(c2);
+        s->pts_a[i].x = h * math_sin(c2);
         s->pts_a[i].y = g;
-        s->pts_a[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts_a[i].z = h * math_sin(c2 + 0x4000);
         PSVECAdd(&c, &s->pts_a[i], &s->pts_a[i]);
         if (q < 0x800) {
             s->alpha_a[i] = (w->col_a[3] * q) / 2048;

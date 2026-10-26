@@ -53,11 +53,11 @@ static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s
     s->org = w->org;
     f = (amp * (f32)w->prog) / 16384.0f;
     for (k = 0; k < 64; k++) {
-        sb = f * fn_800A99F4(a1);
-        sa = f * fn_800A99F4(a1 + 0x4000);
-        s->pts[k].x = sa * fn_800A99F4(a2);
+        sb = f * math_sin(a1);
+        sa = f * math_sin(a1 + 0x4000);
+        s->pts[k].x = sa * math_sin(a2);
         s->pts[k].y = sb;
-        s->pts[k].z = sa * fn_800A99F4(a2 + 0x4000);
+        s->pts[k].z = sa * math_sin(a2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[k], &s->pts[k]);
         a1 += 0x6385;
         a2 += 0x9364;

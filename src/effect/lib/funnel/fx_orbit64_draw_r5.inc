@@ -41,7 +41,7 @@ static void fx_orbit64_draw_r5(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64d
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     wd = w->kd0;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;

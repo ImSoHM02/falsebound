@@ -67,11 +67,11 @@ static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch
     c2 = (seed / 4) * frame + 0x407BC;
     rad = (kr * (f32)q) / k;
     for (i = 0; i < 64; i++) {
-        f = rad * fn_800A99F4(c1);
-        g = rad * fn_800A99F4(c1 + 0x4000);
-        s->pts[i].x = g * fn_800A99F4(c2);
+        f = rad * math_sin(c1);
+        g = rad * math_sin(c1 + 0x4000);
+        s->pts[i].x = g * math_sin(c2);
         s->pts[i].y = f;
-        s->pts[i].z = g * fn_800A99F4(c2 + 0x4000);
+        s->pts[i].z = g * math_sin(c2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
         c1 += 0x6385;
         c2 += 0x9364;

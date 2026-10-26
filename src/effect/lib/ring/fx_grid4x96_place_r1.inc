@@ -50,19 +50,19 @@ static void fx_grid4x96_place_r1(void* unused, FxGrid4Work_fxgrid4x96placer1* w,
                 q = 0;
                 w->start[g][j] = *(Vec*)((u8*)s + g * 0x60 + 0x20);
             }
-            fa = __fabs(w->k1D90 * fn_800A99F4(c1));
-            k = fn_800A99F4(q);
+            fa = __fabs(w->k1D90 * math_sin(c1));
+            k = math_sin(q);
             k = k * (w->k1D8C + (f32)fa);
             k = w->k1D88 + k;
-            a = k * fn_800A99F4(c3 + 0x4000);
-            b = k * fn_800A99F4(c3);
-            fa = __fabs(w->k1D9C * fn_800A99F4(c1));
-            m = fn_800A99F4(q);
+            a = k * math_sin(c3 + 0x4000);
+            b = k * math_sin(c3);
+            fa = __fabs(w->k1D9C * math_sin(c1));
+            m = math_sin(q);
             m = m * (w->k1D98 + (f32)fa);
             s->size[g][j] = w->k1D94 + m;
-            s->pts[g][j].x = b * fn_800A99F4(c2);
+            s->pts[g][j].x = b * math_sin(c2);
             s->pts[g][j].y = a;
-            s->pts[g][j].z = b * fn_800A99F4(c2 + 0x4000);
+            s->pts[g][j].z = b * math_sin(c2 + 0x4000);
             PSVECAdd(&w->start[g][j], &s->pts[g][j], &s->pts[g][j]);
             if (q < 0x2000) {
                 s->alpha[g][j] = w->amax;

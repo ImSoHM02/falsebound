@@ -41,8 +41,8 @@ static inline void fx_b178_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_80095844(t0, 0, 1);
-    fn_80095844(t1, 0, 1);
+    model_set_attach_joint(t0, 0, 1);
+    model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -86,8 +86,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     ha = effect_get_arg_c();
     hb = effect_get_arg_b();
-    fn_8009575C(ha, 0, &ctl->src);
-    fn_8009575C(hb, 0, &ctl->p2);
+    model_get_attach_pos(ha, 0, &ctl->src);
+    model_get_attach_pos(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;

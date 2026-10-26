@@ -43,7 +43,7 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
         if (b->trigger[i] != frame) {
             continue;
         }
-        fn_800AD120(b->target, &pos);
+        battle_model_center(b->target, &pos);
         pos.x = pos.x + b->off_x;
         pos.z = pos.z + b->off_z;
         pos.y = 0.0f;

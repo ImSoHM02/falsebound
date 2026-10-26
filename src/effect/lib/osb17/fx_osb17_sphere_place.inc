@@ -24,22 +24,22 @@ static void fx_osb17_sphere_place(void* unused, FxOsb17Work* w, FxOsb17Scratch* 
         p = 0x4000;
     }
     if (w->frame % 2 != 0) {
-        t = w->sph_kr * fn_800A99F4(p);
+        t = w->sph_kr * math_sin(p);
         fa = w->sph_kf * t;
-        fb = w->sph_kf * (w->sph_kh * fn_800A99F4(p));
+        fb = w->sph_kf * (w->sph_kh * math_sin(p));
     } else {
-        fa = w->sph_kr * fn_800A99F4(p);
-        fb = w->sph_kh * fn_800A99F4(p);
+        fa = w->sph_kr * math_sin(p);
+        fb = w->sph_kh * math_sin(p);
     }
     for (i = 0; i <= 16; i++) {
         a1 = (i * 0x8000) / 16;
-        h = fb * fn_800A99F4(a1 + 0x4000);
-        r = fa * fn_800A99F4(a1);
+        h = fb * math_sin(a1 + 0x4000);
+        r = fa * math_sin(a1);
         for (j = 0; j <= 16; j++) {
             a2 = (j * 0x10000) / 16;
-            s->sph[i][j].x = r * fn_800A99F4(a2);
+            s->sph[i][j].x = r * math_sin(a2);
             s->sph[i][j].y = h;
-            s->sph[i][j].z = r * fn_800A99F4(a2 + 0x4000);
+            s->sph[i][j].z = r * math_sin(a2 + 0x4000);
             PSVECAdd(&w->center, &s->sph[i][j], &s->sph[i][j]);
         }
     }

@@ -67,8 +67,8 @@ static inline void fx_b125_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACEB0(t0, 0, 0x66);
-    fn_800ACEB0(t1, 0, 1);
+    battle_model_set_attach_joint(t0, 0, 0x66);
+    battle_model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -117,8 +117,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &ctl->src);
-    fn_800ACE40(t1, 0, &ctl->p2);
+    battle_model_attach_pos(t0, 0, &ctl->src);
+    battle_model_attach_pos(t1, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;

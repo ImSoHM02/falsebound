@@ -22,7 +22,7 @@ static void fx_sup_dome_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
         g = 0x4000;
     }
     r0 = w->dome_r;
-    hh = w->dome_h * fn_800A99F4(g);
+    hh = w->dome_h * math_sin(g);
     for (i = 0; i <= 8; i++) {
         j = g - (i * 0x4000) / 8;
         if (j < 0) {
@@ -30,13 +30,13 @@ static void fx_sup_dome_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
         } else if (j > 0x4000) {
             j = 0x4000;
         }
-        y = hh * fn_800A99F4(j);
-        rr = r0 * fn_800A99F4(j + 0x4000);
+        y = hh * math_sin(j);
+        rr = r0 * math_sin(j + 0x4000);
         for (k = 0; k <= 10; k++) {
             a = (k * 0x10000) / 10;
-            s->dome[i][k].x = rr * fn_800A99F4(a);
+            s->dome[i][k].x = rr * math_sin(a);
             s->dome[i][k].y = y;
-            s->dome[i][k].z = rr * fn_800A99F4(a + 0x4000);
+            s->dome[i][k].z = rr * math_sin(a + 0x4000);
         }
     }
     s->doa[0] = w->ca[0] * w->level / 16384;

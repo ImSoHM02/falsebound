@@ -24,17 +24,17 @@ static void fx_dp1b_place(void* unused, FxDP1bWork* w, FxDP1bScratch* s)
             q = 0;
             w->org[i] = w->src;
         }
-        f = w->kA * fn_800A99F4(q);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        m = w->kB * fn_800A99F4(c1);
+        f = w->kA * math_sin(q);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        m = w->kB * math_sin(c1);
         m = w->kC + m;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * m;
         s->size[i] = f;
-        s->pts[i].x = h * fn_800A99F4(c2);
+        s->pts[i].x = h * math_sin(c2);
         s->pts[i].y = g;
-        s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts[i].z = h * math_sin(c2 + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
         if (q < 0x2000) {
             s->alpha[i] = w->col[3];

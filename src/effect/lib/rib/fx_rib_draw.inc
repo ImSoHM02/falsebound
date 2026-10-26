@@ -23,7 +23,7 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
     GfxOT* ot;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -49,9 +49,9 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
             for (k = 0; k < 2; k++) {
                 for (j = 0; j <= 32; j++) {
                     ang = ang0 + (j << 16) / 32;
-                    ra[k][j].x = s->rad[m][k] * fn_800A99F4(ang);
+                    ra[k][j].x = s->rad[m][k] * math_sin(ang);
                     ra[k][j].y = zero;
-                    ra[k][j].z = s->rad[m][k] * fn_800A99F4(ang + 0x4000);
+                    ra[k][j].z = s->rad[m][k] * math_sin(ang + 0x4000);
                     if (k == 0) {
                         rb[k][j].x = 0.7f * ra[k][j].x;
                         rb[k][j].y = 0.0f;

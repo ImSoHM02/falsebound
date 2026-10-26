@@ -22,7 +22,7 @@ static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* 
     s16 du;
     s16 dv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tsu = (s16)(w->su * w->k20);
     tsv = (s16)(w->sv * w->k20);
     du = w->du;

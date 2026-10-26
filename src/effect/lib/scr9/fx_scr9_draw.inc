@@ -20,7 +20,7 @@ static void fx_scr9_draw(void* unused, FxScr9Work* w, FxScr9Scratch* s)
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

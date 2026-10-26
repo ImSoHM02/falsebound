@@ -116,17 +116,17 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
         r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[i][j].x = r * fn_800A99F4(ang);
+            w->tb1[i][j].x = r * math_sin(ang);
             w->tb1[i][j].y = zero;
-            w->tb1[i][j].z = r * fn_800A99F4(ang + 0x4000);
+            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->tb2[i][j].x = 1.3f * (r * fn_800A99F4(ang));
+                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 1.3f * (r * fn_800A99F4(ang + 0x4000));
+                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[i][j].x = 0.7f * (r * fn_800A99F4(ang));
+                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 0.7f * (r * fn_800A99F4(ang + 0x4000));
+                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }

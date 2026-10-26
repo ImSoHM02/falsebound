@@ -25,16 +25,16 @@ static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s)
             p = 0;
             w->org_c[i] = w->end;
         }
-        r = w->c0 * fn_800A99F4(p);
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
-        r = w->c2 + w->c3 * fn_800A99F4(a3);
-        f1 = fn_800A99F4(p);
+        r = w->c0 * math_sin(p);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
+        r = w->c2 + w->c3 * math_sin(a3);
+        f1 = math_sin(p);
         f1 = f1 * r;
         s->size2[i] = w->c1 + f1;
-        s->pts2[i].x = x * fn_800A99F4(a2);
+        s->pts2[i].x = x * math_sin(a2);
         s->pts2[i].y = y;
-        s->pts2[i].z = x * fn_800A99F4(a2 + 0x4000);
+        s->pts2[i].z = x * math_sin(a2 + 0x4000);
         PSVECAdd(&w->org_c[i], &s->pts2[i], &s->pts2[i]);
         if (p < 0x2000) {
             s->alpha2[i] = w->col_c[3];

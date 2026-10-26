@@ -38,12 +38,12 @@
 #define BM_LOCALS
 #define BM_START 0
 #define BM_JOINTS fx_set_target_joints3(0x64, 0x64, 0x64, 1);
-#define BM_SRCSUB fn_800ACE40(t1, 0, &w->ctl.p2); \
+#define BM_SRCSUB battle_model_attach_pos(t1, 0, &w->ctl.p2); \
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
-#define BM_POS fn_800ACE40(t0, 0, &b->sel[0]); \
-    fn_800ACE40(t0, 1, &b->sel[1]); \
+#define BM_POS battle_model_attach_pos(t0, 0, &b->sel[0]); \
+    battle_model_attach_pos(t0, 1, &b->sel[1]); \
     if (w->ctl.frame < 0x26) { \
-        fn_800ACE40(t0, 2, &w->ctl.src); \
+        battle_model_attach_pos(t0, 2, &w->ctl.src); \
     }
 #define BM_STAGES \
     if (w->ctl.frame >= 0x14 && b->stage < 1) { b->stage = 1; } \

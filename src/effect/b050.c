@@ -102,7 +102,7 @@ s32 _unresolved(void* arg, s32 cmd)
     u8* np;
 
     w = arg;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -110,7 +110,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B050Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -128,8 +128,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0);
         w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
         w->tex[6] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
-        fn_800ACEB0(w->target, 0, 0x42);
-        fn_800ACEB0(w->target, 1, 0x44);
+        battle_model_set_attach_joint(w->target, 0, 0x42);
+        battle_model_set_attach_joint(w->target, 1, 0x44);
         w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
@@ -272,8 +272,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame < 0x3C) {
-        fn_800ACE40(w->target, 0, &p0);
-        fn_800ACE40(w->target, 1, &p1);
+        battle_model_attach_pos(w->target, 0, &p0);
+        battle_model_attach_pos(w->target, 1, &p1);
         dv.x = (p1.x - p0.x) / 9.0f;
         dv.y = (p1.y - p0.y) / 9.0f;
         dv.z = (p1.z - p0.z) / 9.0f;
@@ -318,11 +318,11 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (tick != 0) {
         if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
+            light_remove(3);
             light_end(3);
         } else {
             if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
+                battle_model_attach_pos(w->light.handle, w->light.attach, &w->light.pos);
             }
             if (w->light.life < 8) {
                 col.r = (w->light.color.r >> 3) * w->light.life;
@@ -338,7 +338,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 desc.ref_br = w->light.ref_br;
                 desc.ref_dist = w->light.ref_dist;
                 desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+                light_set_point(3, 4, &col, &w->light.pos, &desc2);
             }
             light_begin(3);
         }

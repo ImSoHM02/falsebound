@@ -25,9 +25,9 @@ typedef enum GameScene {
     SCENE_NONE = -3,        /* initial value, no scene active */
     SCENE_TRANSITION = -2,  /* fade/loading hand-over, update is scene_neg_update */
     SCENE_DEBUG_MENU = -1,  /* editable table of GameSysState.debug_var[], same update as -2 */
-    SCENE_BATTLE_DEBUG = 0, /* arena battle started from the debug menu (enter fn_800C1D08, flags 0x11) */
+    SCENE_BATTLE_DEBUG = 0, /* arena battle started from the debug menu (enter battle_enter, flags 0x11) */
     SCENE_CARD_MENU_A = 1,  /* monster/card list menu, entered from the mission hub */
-    SCENE_CARD_MENU_B = 2,  /* same update (fn_800C8664) as 1, entered from the title menu */
+    SCENE_CARD_MENU_B = 2,  /* same update (cmenu_update) as 1, entered from the title menu */
     SCENE_BATTLE = 3,       /* real-time arena battle, pushed by the map scene (801BF7E0 state) */
     SCENE_HUB = 5,          /* mission/stage select hub (state at 0x80195DC8) */
     SCENE_MAP = 6,          /* real-time map ("RTS layer"): marshals, units, game clock */
@@ -46,7 +46,7 @@ typedef enum SceneOp {
 } SceneOp;
 
 /* Bits of GameSysState.flags (+0xC5). */
-#define SYSFLAG_FADE_COLOR_BIT0 0x01 /* set by the scene switcher from fn_800ACD48() */
+#define SYSFLAG_FADE_COLOR_BIT0 0x01 /* set by the scene switcher from ui_images_loaded() */
 #define SYSFLAG_FADE_ENABLED 0x02    /* fade in/out used for this transition (not for scenes 6/8) */
 #define SYSFLAG_FATAL_ERROR 0x04     /* set on entering scene -1 */
 #define SYSFLAG_PAUSED 0x08          /* game paused: main loop skips update and only draws the pause overlay */
@@ -90,7 +90,7 @@ typedef struct GameSysState {
     /* 0xC0 */ u8 frame_retraces;  /* retraces taken by the previous frame, >= min_retraces */
     /* 0xC1 */ u8 fade_state;      /* 0 idle, 2 fading out for a switch, 1 fading in */
     /* 0xC2 */ u8 debug_page;      /* debug menu page (selects 16 rows out of a 0x14 stride table) */
-    /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (fn_800D3834) is active; blocks soft reset */
+    /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (save_msg_draw) is active; blocks soft reset */
     /* 0xC4 */ u8 fade_level;      /* 0..0x80, stepped by 8 per frame */
     /*
      * 0xC5: one byte of flags (SYSFLAG_* are the masks). Accessed as bit fields
@@ -116,8 +116,7 @@ GAME_STATIC_ASSERT(assert_GameSysState_min_retraces, GAME_OFFSETOF(GameSysState,
 GAME_STATIC_ASSERT(assert_GameSysState_fade_level, GAME_OFFSETOF(GameSysState, fade_level) == 0xC4);
 
 /*
- * The system state (0x801BBC70). Still named g_sys in symbols.txt; g_sys is
- * the proposed name. Defined in game/unit_8009C110.c.
+ * The system state (0x801BBC70). Defined in game/unit_8009C110.c.
  */
 extern GameSysState g_sys;
 

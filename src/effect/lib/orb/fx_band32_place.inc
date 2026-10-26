@@ -60,14 +60,14 @@ static void fx_band32_place(void* unused, FxBand32Work* w, FxBand32Scratch* s)
         r = w->kC8 + (w->kCC * (f32)q) / 16384.0f;
         t = w->kAC + (w->kA0 * q) / 16384;
         y = (w->k154 * (f32)q) / 16384.0f;
-        off.x = d * fn_800A99F4(t);
+        off.x = d * math_sin(t);
         off.y = 0.0f;
-        off.z = d * fn_800A99F4(t + 0x4000);
+        off.z = d * math_sin(t + 0x4000);
         for (j = 0; j <= 16; j++) {
             q2 = (j * 0x10000) / 16;
-            s->pts[i][j][0].x = r * fn_800A99F4(q2);
+            s->pts[i][j][0].x = r * math_sin(q2);
             s->pts[i][j][0].y = y;
-            s->pts[i][j][0].z = r * fn_800A99F4(q2 + 0x4000);
+            s->pts[i][j][0].z = r * math_sin(q2 + 0x4000);
             PSVECAdd(&off, &s->pts[i][j][0], &s->pts[i][j][0]);
             PSVECAdd(&w->pos, &s->pts[i][j][0], &s->pts[i][j][0]);
         }

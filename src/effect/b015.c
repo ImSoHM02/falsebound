@@ -85,8 +85,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     b = effect_get_arg_b();
-    fn_800ACE40(a, 0, &ctl->src);
-    fn_800ACE40(b, 0, &ctl->p2);
+    battle_model_attach_pos(a, 0, &ctl->src);
+    battle_model_attach_pos(b, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -97,20 +97,20 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_800ACE40(a, 2, &ctl->v8c);
-    fn_800ACE40(a, 3, &ctl->v14c);
+    battle_model_attach_pos(a, 2, &ctl->v8c);
+    battle_model_attach_pos(a, 3, &ctl->v14c);
     if (ctl->frame >= 0x12 && m->mode < 0x10000) {
-        fn_800ACE40(a, 3, &v[0]);
-        fn_800ACE40(a, 1, &v[1]);
+        battle_model_attach_pos(a, 3, &v[0]);
+        battle_model_attach_pos(a, 1, &v[1]);
         PSVECAdd(&v[0], &v[1], &ctl->src);
         ctl->src.x = ctl->src.x / 2.0f;
         ctl->src.y = ctl->src.y / 2.0f;
         ctl->src.z = ctl->src.z / 2.0f;
         fx_motes256_step(ctl, cmd, m);
     }
-    fn_800ACE40(a, 2, &w->path[2]);
-    fn_800ACE40(a, 0, &w->path[0]);
-    fn_800ACE40(a, 1, &w->path[1]);
+    battle_model_attach_pos(a, 2, &w->path[2]);
+    battle_model_attach_pos(a, 0, &w->path[0]);
+    battle_model_attach_pos(a, 1, &w->path[1]);
     if (ctl->frame >= 0x5A) {
         fx_gi24_update(ctl, cmd, w);
     }

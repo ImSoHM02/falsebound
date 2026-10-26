@@ -75,7 +75,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
     u8* np;
     FxTumble* t;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -83,7 +83,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         memset(w, 0, sizeof(Z180Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -98,7 +98,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x36);
-        fn_800ACEB0(w->target, 0, 0x16);
+        battle_model_set_attach_joint(w->target, 0, 0x16);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         s = w->scale;
@@ -138,7 +138,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->flash.color = c_flash;
         break;
     case 0x28:
-        fn_800AD120(w->target, &v);
+        battle_model_center(w->target, &v);
         w->blur[1].life_max = 0x4B;
         w->blur[1].life = 0x4B;
         w->blur[1].delay = 0;
@@ -151,7 +151,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->blur[1].pos = v;
         break;
     case 0x63:
-        fn_800ACE40(w->target, 0, &v);
+        battle_model_attach_pos(w->target, 0, &v);
         v.x = 0.0f;
         v.z = 150.0f * w->scale;
         w->glow.life_max = 0x24;

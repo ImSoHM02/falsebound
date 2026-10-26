@@ -25,13 +25,13 @@ static void fx_swirl_b_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch* 
         q = (p << 14) / 16384;
         for (k = 0; k < 16; k++) {
             a = (k * 0x10000) / 16 + j * 0x7538;
-            f = fx_fabs(w->kb[2] * fn_800A99F4(a));
+            f = fx_fabs(w->kb[2] * math_sin(a));
             s->sizeB[j][k] = w->kb[3] + (f32)f;
-            f = fx_fabs(w->kb[0] * fn_800A99F4(a2));
-            r = w->kb[1] + (f32)f + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
-            s->ringB[j][k].x = r * fn_800A99F4(a);
+            f = fx_fabs(w->kb[0] * math_sin(a2));
+            r = w->kb[1] + (f32)f + w->kx * (1.0f - math_sin(q + 0x4000));
+            s->ringB[j][k].x = r * math_sin(a);
             s->ringB[j][k].y = y;
-            s->ringB[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->ringB[j][k].z = r * math_sin(a + 0x4000);
             a2 += 0x453;
         }
     }

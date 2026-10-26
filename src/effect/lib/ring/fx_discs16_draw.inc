@@ -25,7 +25,7 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
     s32 i;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

@@ -53,24 +53,24 @@ static void fx_orbs64_place_c(void* unused, FxOrbs64WorkC* w, FxOrbs64ScratchC* 
         } else if (t > 0x4000) {
             t = 0x4000;
         }
-        r = w->ra + w->rb * fn_800A99F4(a);
-        k = fn_800A99F4(t);
+        r = w->ra + w->rb * math_sin(a);
+        k = math_sin(t);
         cs = __fabs(k * r);
         h = (f32)cs;
-        r = w->rb * fn_800A99F4(t);
-        cx = fn_800A99F4(a);
+        r = w->rb * math_sin(t);
+        cx = math_sin(a);
         cx = cx * r;
-        cs = __fabs(w->rf * fn_800A99F4(c));
-        r = fn_800A99F4(t);
+        cs = __fabs(w->rf * math_sin(c));
+        r = math_sin(t);
         r = r * (w->re + (f32)cs);
         s->scale[i] = w->rd + r;
-        s->pos[i].x = cx * fn_800A99F4(b);
+        s->pos[i].x = cx * math_sin(b);
         s->pos[i].y = h;
-        s->pos[i].z = cx * fn_800A99F4(b + 0x4000);
+        s->pos[i].z = cx * math_sin(b + 0x4000);
         PSVECAdd(&w->org[sec][i], &s->pos[i], &s->pos[i]);
-        s->trail[i].x = 1.2f * (cx * fn_800A99F4(b + 0x4853));
+        s->trail[i].x = 1.2f * (cx * math_sin(b + 0x4853));
         s->trail[i].y = 1.2f * h;
-        s->trail[i].z = 1.2f * (cx * fn_800A99F4(b + 0x8853));
+        s->trail[i].z = 1.2f * (cx * math_sin(b + 0x8853));
         PSVECAdd(&w->org[sec][i], &s->trail[i], &s->trail[i]);
         if (t < 0x2000) {
             s->alpha[i] = w->col[3];

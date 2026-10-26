@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * The 2D (HUD) drawing layer. Every screen builds its HUD from sprites that
- * are drawn by fn_8002B1D4 and gfx_draw_prim. This is the place to hook for
+ * are drawn by hud_draw_sprite and gfx_draw_prim. This is the place to hook for
  * widescreen anchoring: all HUD placement goes through these coordinates.
  */
 #ifndef GAME_HUD_H
@@ -28,7 +28,7 @@
 
 /*
  * Textured quad of the HUD (the "sprite" the game builds on the stack or keeps
- * inside widgets), read by fn_8002B1D4 which sets up the GX state and then
+ * inside widgets), read by hud_draw_sprite which sets up the GX state and then
  * calls the draw primitive gfx_draw_prim. Only the fields read by the draw
  * function are listed. Widgets embed it at the start (their first word, bit 0,
  * is tested as "active" everywhere) and add their own state after +0x3C.

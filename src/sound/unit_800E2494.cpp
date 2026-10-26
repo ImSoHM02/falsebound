@@ -4,21 +4,21 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 extern "C" {
-void fn_800E2570(u8* d, u8* s, int n)
+void sd_memcpy(u8* d, u8* s, int n)
 {
     while (n--) {
         *d++ = *s++;
     }
 }
 
-void fn_800E24EC(u16* d, u16* s, int n)
+void sd_copy_halfwords(u16* d, u16* s, int n)
 {
     while (n--) {
         *d++ = *s++;
     }
 }
 
-void fn_800E2494(u8* p, int v, int n)
+void sd_memset(u8* p, int v, int n)
 {
     while (n--) {
         *p++ = v;

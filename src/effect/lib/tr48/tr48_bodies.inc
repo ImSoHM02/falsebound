@@ -7,7 +7,7 @@ static void fx_tr48_step(FxTr48Work* w, int cmd, FxTr48Fx* fx)
     int j;
     int result;
 
-    fn_800A1998();
+    gfx_get_ot();
     fx->end = w->b0;
     result = 0;
     fx_tr48_trail_place(w, fx, &s);
@@ -155,11 +155,11 @@ static void fx_tr48_trail_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
             } else if (q <= 0) {
                 q = 0;
             }
-            y = fx->radius * fn_800A99F4(a + 0x4000);
-            r = fx->radius * fn_800A99F4(a);
-            v.x = r * fn_800A99F4(b);
+            y = fx->radius * math_sin(a + 0x4000);
+            r = fx->radius * math_sin(a);
+            v.x = r * math_sin(b);
             v.y = y;
-            v.z = r * fn_800A99F4(b + 0x4000);
+            v.z = r * math_sin(b + 0x4000);
             PSVECAdd(&fx->end, &v, &v);
             PSVECSubtract(&v, &fx->target[i], &d);
             s->trail[i][k].x = d.x * q / 16384.0f;
@@ -188,7 +188,7 @@ static void fx_tr48_trail_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
     u8 g;
     u8 b;
     u8 a;
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
 
     q.hdr.flags = 0x82;
     q.hdr.tag = 0x38;
@@ -239,13 +239,13 @@ static void fx_tr48_rings_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
             } else if (p <= 0) {
                 p = 0;
             }
-            r = fx->ring_r0 * fn_800A99F4(p);
-            y = r * fn_800A99F4(a + 0x4000);
-            x = r * fn_800A99F4(a);
-            s->ring_scale[i][j] = fn_800A99F4(p) * (fx->ring_r2 + fx->ring_r1 * fn_800A99F4(c));
-            s->ring_pos[i][j].x = x * fn_800A99F4(b);
+            r = fx->ring_r0 * math_sin(p);
+            y = r * math_sin(a + 0x4000);
+            x = r * math_sin(a);
+            s->ring_scale[i][j] = math_sin(p) * (fx->ring_r2 + fx->ring_r1 * math_sin(c));
+            s->ring_pos[i][j].x = x * math_sin(b);
             s->ring_pos[i][j].y = y;
-            s->ring_pos[i][j].z = x * fn_800A99F4(b + 0x4000);
+            s->ring_pos[i][j].z = x * math_sin(b + 0x4000);
             PSVECAdd(&fx->origin[i], &s->ring_pos[i][j], &s->ring_pos[i][j]);
             if (p < 0x2000) {
                 s->ring_alpha[i][j] = fx->ring_color[3];
@@ -261,7 +261,7 @@ static void fx_tr48_rings_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 
 static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     FxTr48Quad q;
     FxPrim1 pt;
     Vec v;
@@ -319,8 +319,8 @@ static void fx_tr48_rings_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 math_world_to_view(&s->ring_pos[i][j], w->view, &pt.pos, &depth);
                 v = pt.pos;
                 sc = s->ring_scale[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
+                c = sc * math_sin(ang - 0x2000);
+                d = sc * math_sin(ang + 0x2000);
                 q.p0 = v;
                 q.p1 = v;
                 q.p2 = v;
@@ -364,13 +364,13 @@ static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 f32 y;
                 f32 x;
 
-                r = fx->spark_r0 * fn_800A99F4(q);
-                y = r * fn_800A99F4(a + 0x4000);
-                x = r * fn_800A99F4(a);
-                s->spark_scale[i][j] = fn_800A99F4(q) * (fx->spark_r2 + fx->spark_r1 * fn_800A99F4(c));
-                s->spark_pos[i][j][k].x = x * fn_800A99F4(b);
+                r = fx->spark_r0 * math_sin(q);
+                y = r * math_sin(a + 0x4000);
+                x = r * math_sin(a);
+                s->spark_scale[i][j] = math_sin(q) * (fx->spark_r2 + fx->spark_r1 * math_sin(c));
+                s->spark_pos[i][j][k].x = x * math_sin(b);
                 s->spark_pos[i][j][k].y = y;
-                s->spark_pos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
+                s->spark_pos[i][j][k].z = x * math_sin(b + 0x4000);
                 PSVECAdd(&fx->origin[i], &s->spark_pos[i][j][k], &s->spark_pos[i][j][k]);
                 if (p < 0x2000) {
                     s->spark_alpha[i][j] = fx->spark_color[3];
@@ -388,7 +388,7 @@ static void fx_tr48_sparks_place(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 
 static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     FxPrim1 pt;
     FxTr48Quad q;
     FxTr48Line ln;
@@ -464,8 +464,8 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 v = pt.pos;
                 /* u0 is reused for the spark size: as a second job of a variable it is a compiler temp (register colouring) */
                 u0 = s->spark_scale[i][j];
-                c = u0 * fn_800A99F4(ang - 0x2000);
-                d = u0 * fn_800A99F4(ang + 0x2000);
+                c = u0 * math_sin(ang - 0x2000);
+                d = u0 * math_sin(ang + 0x2000);
                 q.p0 = v;
                 q.p1 = v;
                 q.p2 = v;

@@ -406,8 +406,8 @@ static inline void fx_set_target_joints(s32 va, s32 vb)
     s32 a = effect_get_arg_c();
     s32 b = effect_get_arg_b();
 
-    fn_800ACEB0(a, 0, va);
-    fn_800ACEB0(b, 0, vb);
+    battle_model_set_attach_joint(a, 0, va);
+    battle_model_set_attach_joint(b, 0, vb);
 }
 
 /* The same with two attachment points of the first target (0 and 1 set to `a0` and `a1`). */
@@ -416,9 +416,9 @@ static inline void fx_set_target_joints2(s32 a0, s32 a1, s32 vb)
     s32 a = effect_get_arg_c();
     s32 b = effect_get_arg_b();
 
-    fn_800ACEB0(a, 0, a0);
-    fn_800ACEB0(a, 1, a1);
-    fn_800ACEB0(b, 0, vb);
+    battle_model_set_attach_joint(a, 0, a0);
+    battle_model_set_attach_joint(a, 1, a1);
+    battle_model_set_attach_joint(b, 0, vb);
 }
 
 /*
@@ -430,10 +430,10 @@ static inline void fx_set_target_joints3(s32 a0, s32 a1, s32 a2, s32 vb)
     s32 a = effect_get_arg_c();
     s32 b = effect_get_arg_b();
 
-    fn_800ACEB0(a, 0, a0);
-    fn_800ACEB0(a, 1, a1);
-    fn_800ACEB0(a, 2, a2);
-    fn_800ACEB0(b, 0, vb);
+    battle_model_set_attach_joint(a, 0, a0);
+    battle_model_set_attach_joint(a, 1, a1);
+    battle_model_set_attach_joint(a, 2, a2);
+    battle_model_set_attach_joint(b, 0, vb);
 }
 
 /* The same with four attachment points of the first target (0 to 3): the start of b015. */
@@ -442,11 +442,11 @@ static inline void fx_set_target_joints4(s32 a0, s32 a1, s32 a2, s32 a3, s32 vb)
     s32 a = effect_get_arg_c();
     s32 b = effect_get_arg_b();
 
-    fn_800ACEB0(a, 0, a0);
-    fn_800ACEB0(a, 1, a1);
-    fn_800ACEB0(a, 2, a2);
-    fn_800ACEB0(a, 3, a3);
-    fn_800ACEB0(b, 0, vb);
+    battle_model_set_attach_joint(a, 0, a0);
+    battle_model_set_attach_joint(a, 1, a1);
+    battle_model_set_attach_joint(a, 2, a2);
+    battle_model_set_attach_joint(a, 3, a3);
+    battle_model_set_attach_joint(b, 0, vb);
 }
 
 /* Effect variants 14 and above 16 draw nothing. */
@@ -1499,7 +1499,7 @@ typedef struct FxLight {
 
 /*
  * A timed afterimage the effect starts every frame in [start, end] whose number has none of the bits of
- * `mask` set (0x20 bytes): handed to fn_800ACDB8 together with the two colours.
+ * `mask` set (0x20 bytes): handed to battle_model_afterimage together with the two colours.
  */
 typedef struct FxAfterimage {
     /* 0x00 */ s32 start;

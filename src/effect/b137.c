@@ -100,8 +100,8 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &ctl->src);
-    fn_800ACE40(t1, 0, &ctl->p2);
+    battle_model_attach_pos(t0, 0, &ctl->src);
+    battle_model_attach_pos(t1, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->src0 = ctl->src;

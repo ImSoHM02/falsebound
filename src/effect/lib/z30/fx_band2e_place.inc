@@ -72,8 +72,8 @@ static void fx_band2e_place(void* unused, FxBand2eWork* w, FxBand2eScratch* s)
         }
         for (k = 0; k <= 16; k++) {
             u = off + (k * 0x10000) / 16;
-            s->sin_t[j][k] = f * fn_800A99F4(u);
-            s->cos_t[j][k] = f * fn_800A99F4(u + 0x4000);
+            s->sin_t[j][k] = f * math_sin(u);
+            s->cos_t[j][k] = f * math_sin(u + 0x4000);
         }
     }
     if (t < 0x2000) {

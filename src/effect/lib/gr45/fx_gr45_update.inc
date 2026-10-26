@@ -14,7 +14,7 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
     s32 n;
     s32 done;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     if (w->npts == 0) {
         w->npts = 1;

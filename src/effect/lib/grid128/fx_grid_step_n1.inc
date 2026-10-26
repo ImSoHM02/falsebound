@@ -20,7 +20,7 @@ static void fx_grid_step_n1(FxGridTop* top, s32 unused, FxGrid128Work* w)
     s32 j;
     u32 u;
 
-    fn_800A1998();
+    gfx_get_ot();
     flag = phase = 0;
     if (w->frame == 0) {
         for (u = 0; u < 128; u++) {

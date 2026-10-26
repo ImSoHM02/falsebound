@@ -26,7 +26,7 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
     for (i = 0; i < ctl->nb; i++) {
         w->pos = w->bpos[i];
         w->pos.y = 0.0f;
-        fn_800A5828(model_get_index(ctl->b[i]), sz);
+        monster_get_size(model_get_index(ctl->b[i]), sz);
         if (sz[0] < sz[2]) {
             w->size = sz[2] / 20.0f;
         } else {

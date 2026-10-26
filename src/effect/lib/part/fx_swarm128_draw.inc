@@ -42,7 +42,7 @@ static void fx_swarm128_draw(FxWaveHost230* host, FxSwarm128DrawWork* w, FxSwarm
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tk = w->spin * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -91,8 +91,8 @@ static void fx_swarm128_draw(FxWaveHost230* host, FxSwarm128DrawWork* w, FxSwarm
             q.color.a = ca;
             math_world_to_view(&s->pts[i], host->view, &vpx.pos, &depth);
             sz = s->size[i];
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q.v[0].pos = vpx.pos;
             q.v[1].pos = vpx.pos;
             q.v[2].pos = vpx.pos;

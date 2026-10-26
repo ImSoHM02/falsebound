@@ -52,16 +52,16 @@ static void fx_motes256_place(void* unused, FxMotes256Work* w, FxMotes256Scratch
             q = 0;
             w->start[i] = w->src[FX_MOD(i, w->nsrc)];
         }
-        f = w->k129C * fn_800A99F4(q);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        k = w->k12A0 * fn_800A99F4(c1);
+        f = w->k129C * math_sin(q);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        k = w->k12A0 * math_sin(c1);
         m = w->k12A4 + k;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         s->size[i] = f * m;
-        s->pts[i].x = h * fn_800A99F4(c2);
+        s->pts[i].x = h * math_sin(c2);
         s->pts[i].y = g;
-        s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts[i].z = h * math_sin(c2 + 0x4000);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x2000) {
             s->alpha[i] = w->amax;

@@ -59,14 +59,14 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
                 q = 0x4000;
             }
             if (p1 < 0x4000) {
-                f = w->k_i * fn_800A99F4((s32)(1.8f * (f32)q));
+                f = w->k_i * math_sin((s32)(1.8f * (f32)q));
             } else {
                 f = w->k_i;
             }
-            v1 = (s32)(2816.0f * fn_800A99F4(t22 + q * 8));
-            v2 = (s32)(768.0f * fn_800A99F4(t22 + q * 0x17));
-            fn_800A99F4(t23 + (q * 8 + 0x4000));
-            v3 = (s32)(768.0f * fn_800A99F4(t23 + (q * 0x17 + 0x4000)));
+            v1 = (s32)(2816.0f * math_sin(t22 + q * 8));
+            v2 = (s32)(768.0f * math_sin(t22 + q * 0x17));
+            math_sin(t23 + (q * 8 + 0x4000));
+            v3 = (s32)(768.0f * math_sin(t23 + (q * 0x17 + 0x4000)));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -80,13 +80,13 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
                 ang = t24;
             }
             a = ang + (v1 + v2);
-            fn_800A99F4(a + 0x4000);
-            g = f * fn_800A99F4(a);
+            math_sin(a + 0x4000);
+            g = f * math_sin(a);
             a = t23 + v1;
-            h = g * fn_800A99F4(v2 + a);
+            h = g * math_sin(v2 + a);
             s->pts_i[i][j].x = h;
             s->pts_i[i][j].y = (1.2f * w->len[seg] * (f32)q) / 16384.0f;
-            s->pts_i[i][j].z = g * fn_800A99F4(v3 + (a + 0x4000));
+            s->pts_i[i][j].z = g * math_sin(v3 + (a + 0x4000));
             s->size_i[i][j] = 4.0f;
             q -= w->lag_i;
         }

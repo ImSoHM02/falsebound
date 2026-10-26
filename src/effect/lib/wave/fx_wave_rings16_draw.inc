@@ -25,7 +25,7 @@ static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     u8 r0, g0, b0, r1, g1, b1;
     u8 x1, x2, x3, x4;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

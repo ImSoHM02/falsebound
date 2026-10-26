@@ -61,20 +61,20 @@ static void fx_motes128f_place(void* unused, FxMotes128fWork* w, FxMotes128fScra
             p = 0;
             w->start[i] = w->src;
             w->end[i] = w->dst;
-            fa = __fabs(w->r2 * fn_800A99F4(-c1));
+            fa = __fabs(w->r2 * math_sin(-c1));
             ra = w->r0;
-            a = ra * fn_800A99F4(c3 + 0x4000);
-            b = ra * fn_800A99F4(c3);
-            off.x = b * fn_800A99F4(c2);
+            a = ra * math_sin(c3 + 0x4000);
+            b = ra * math_sin(c3);
+            off.x = b * math_sin(c2);
             off.y = a;
-            off.z = b * fn_800A99F4(c2 + 0x4000);
+            off.z = b * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
             ra = w->r0 + (w->r1 + (f32)fa);
-            a = ra * fn_800A99F4(c3 + 0x4000);
-            b = ra * fn_800A99F4(c3);
-            off.x = b * fn_800A99F4(c2);
+            a = ra * math_sin(c3 + 0x4000);
+            b = ra * math_sin(c3);
+            off.x = b * math_sin(c2);
             off.y = a;
-            off.z = b * fn_800A99F4(c2 + 0x4000);
+            off.z = b * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &w->end[i], &w->end[i]);
             w->live[i] = 1;
         }
@@ -83,7 +83,7 @@ static void fx_motes128f_place(void* unused, FxMotes128fWork* w, FxMotes128fScra
         s->pts[i].y = (d.y * (f32)p) / k_pts;
         s->pts[i].z = (d.z * (f32)p) / k_pts;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        fa = __fabs(w->s2 * fn_800A99F4(c1));
+        fa = __fabs(w->s2 * math_sin(c1));
         s->size[i] = w->s0 + (((f32)p * (w->s1 + (f32)fa)) / k_size);
         if (p < 0x3000) {
             s->alpha[i] = w->amax;

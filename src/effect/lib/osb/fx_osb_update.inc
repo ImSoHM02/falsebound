@@ -17,7 +17,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     s32 i;
     s32 lim;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     w->c44 = ctl->src;
     w->c20 = ctl->p20;

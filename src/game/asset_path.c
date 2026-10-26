@@ -15,7 +15,7 @@
 #include <string.h>
 
 /* From game/card_data.c (not matched yet): picture id to archive member index (0xBB when unknown). */
-int fn_800A55C0(int id);
+int monster_from_card_number(int id);
 
 /*
  * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the
@@ -362,7 +362,7 @@ s32 asset_load(u8 kind, u8 sub, int id)
             break;
         }
         if (asset_load_mode.mode != 0) {
-            int index = fn_800A55C0(id);
+            int index = monster_from_card_number(id);
 
 #ifdef TARGET_PC
             /* PC: the record of the picture archive: MONSTER_NONE (0xFF on PC) is the blank picture 0xBB, and the pictures of

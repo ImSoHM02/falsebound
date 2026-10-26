@@ -81,11 +81,11 @@ static void fx_wave_helices_b137(void* unused, FxWaveWork_b137h* w, FxWaveScratc
         a1 = b1;
         a2 = b2;
         for (k = 0; k < 32; k++) {
-            sb = rad * fn_800A99F4(a1);
-            sa = rad * fn_800A99F4(a1 + 0x4000);
-            s->helix[e][k].x = sa * fn_800A99F4(a2);
+            sb = rad * math_sin(a1);
+            sa = rad * math_sin(a1 + 0x4000);
+            s->helix[e][k].x = sa * math_sin(a2);
             s->helix[e][k].y = sb;
-            s->helix[e][k].z = sa * fn_800A99F4(a2 + 0x4000);
+            s->helix[e][k].z = sa * math_sin(a2 + 0x4000);
             PSVECAdd(&w->pos5d0[e], &s->helix[e][k], &s->helix[e][k]);
             a1 += 0x6385;
             a2 += 0x9364;

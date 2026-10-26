@@ -65,31 +65,31 @@ static void fx_scr80_swarm_place_z020a(void* unused, FxScr80SwarmWork_fxscr80swa
             w->org[i] = w->dst;
         }
         if (w->flag[i] != 0) {
-            r = w->k3dc0 + (w->k3dc4 * w->k3dc8 * fn_800A99F4(p));
+            r = w->k3dc0 + (w->k3dc4 * w->k3dc8 * math_sin(p));
         } else {
-            r = w->k3dc0 + (w->k3dc4 * fn_800A99F4(p));
+            r = w->k3dc0 + (w->k3dc4 * math_sin(p));
         }
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
         if (w->flag[i] != 0) {
-            f2 = w->k3dd4 * fn_800A99F4(a3);
+            f2 = w->k3dd4 * math_sin(a3);
             f2 = 2.0f * w->k3dd0 + f2;
-            f1 = fn_800A99F4(p);
+            f1 = math_sin(p);
             f1 = f1 * f2;
             s->size[i] = w->k3dcc + f1;
         } else {
-            f2 = w->k3dd4 * fn_800A99F4(a3);
+            f2 = w->k3dd4 * math_sin(a3);
             f2 = w->k3dd0 + f2;
-            f1 = fn_800A99F4(p);
+            f1 = math_sin(p);
             f1 = f1 * f2;
             s->size[i] = w->k3dcc + f1;
         }
-        s->pts[i].x = x * fn_800A99F4(a2);
+        s->pts[i].x = x * math_sin(a2);
         s->pts[i].y = y;
-        s->pts[i].z = x * fn_800A99F4(a2 + 0x4000);
-        s->pts2[i].x = x * fn_800A99F4(a2 + 0x3587);
+        s->pts[i].z = x * math_sin(a2 + 0x4000);
+        s->pts2[i].x = x * math_sin(a2 + 0x3587);
         s->pts2[i].y = y;
-        s->pts2[i].z = x * fn_800A99F4(a2 + 0xA575);
+        s->pts2[i].z = x * math_sin(a2 + 0xA575);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts2[i]);
         if (p < 0x2000) {

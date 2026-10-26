@@ -43,14 +43,14 @@ void gxcache_dither(s32 dither);
 void gxcache_line_width(s32 width, s32 offs);
 void gxcache_alpha_update(s32 alpha);
 void gxcache_color_update(s32 color);
-void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
+void gfx_set_tex_coord_gen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
 u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* mem_copy_halfwords(u8* dst, u8* src, u32 halfwords);
-void fn_800A1A78(void);
+void gfx_invalidate_hsd_state(void);
 void gfx_set_2d_state(void);
-f32 (*fn_800A1C78(s32 i))[4];
-u8* fn_800A1D40(u8* dst, u8* src, u32 words);
-f32 (*fn_800A1DC4(s32 i))[4];
+f32 (*gfx_get_tex_mtx(s32 i))[4];
+u8* mem_copy_words(u8* dst, u8* src, u32 words);
+f32 (*gfx_get_pos_mtx(s32 i))[4];
 #ifdef TARGET_PC
 static void gfx_tex_missing(int layer); /* PC: 32-bit handle, see port/docs/prim-handles.md */
 #endif
@@ -226,12 +226,12 @@ GameTexBuf* tex_buf_alloc_screen(u32 format)
     return tex_buf_alloc(format, 640, 480, 0, 0, 0, 0);
 }
 
-s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d)
+s32 prim_set_slot_tex(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
     return prim_set_tex(prim, tex_slot_get(slot), mode, a, b, c, d);
 }
 
-s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg)
+s32 prim_set_slot_tex_keep_mode(GfxPrim* prim, s32 slot, u32 arg)
 {
     return prim_set_tex_keep_mode(prim, tex_slot_get(slot), arg);
 }
@@ -493,7 +493,7 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
 #endif
     w.q.hdr.flags |= 0x4000;
     prim_set_blend_mode(&w.q.hdr, 0);
-    fn_8009F4A0(&w.q.hdr, 3, 0);
+    prim_set_slot_tex_keep_mode(&w.q.hdr, 3, 0);
     prim_set_mtx(&w.q.hdr, 2);
     {
         f32 z = cam_hud_depth(0);
@@ -626,7 +626,7 @@ void gxcache_dst_alpha(s32 enable, s32 alpha)
     }
 }
 
-void fn_800A0000(s32 dither)
+void gfx_set_dither(s32 dither)
 {
     gxcache_dither(dither);
 }
@@ -657,7 +657,7 @@ void gxcache_point_size(s32 size, s32 offs)
     }
 }
 
-void fn_800A00FC(s32 width, s32 offs)
+void gfx_set_line_width(s32 width, s32 offs)
 {
     gxcache_line_width(width, offs);
 }
@@ -677,7 +677,7 @@ void gxcache_line_width(s32 width, s32 offs)
     }
 }
 
-void fn_800A01A4(uintptr_t packed)
+void gfx_cmd_line_width(uintptr_t packed)
 {
     gxcache_line_width((s16)(packed & 0xFFFF), (s16)(packed >> 16));
 }
@@ -699,7 +699,7 @@ u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 pr
 #else
     cmd.hdr.next = NULL;
 #endif
-    cmd.fn = fn_800A01A4;
+    cmd.fn = gfx_cmd_line_width;
     cmd.arg = (offs << 16) | width;
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
@@ -709,7 +709,7 @@ void gfx_queue_line_width(s16 width, s16 offs, GfxOT* ot, u32 prio)
     game_cmdbuf_set_cursor(gfx_cmd_line_width_record(game_cmdbuf_get_cursor(), width, offs, ot, prio));
 }
 
-void fn_800A0300(uintptr_t alpha)
+void gfx_cmd_alpha_update(uintptr_t alpha)
 {
     gxcache_alpha_update(alpha);
 }
@@ -742,7 +742,7 @@ u8* gfx_cmd_alpha_update_record(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
 #else
     cmd.hdr.next = NULL;
 #endif
-    cmd.fn = fn_800A0300;
+    cmd.fn = gfx_cmd_alpha_update;
     cmd.arg = alpha;
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
@@ -752,7 +752,7 @@ void gfx_queue_alpha_update(u32 alpha, GfxOT* ot, u32 prio)
     game_cmdbuf_set_cursor(gfx_cmd_alpha_update_record(game_cmdbuf_get_cursor(), alpha, ot, prio));
 }
 
-void fn_800A0480(uintptr_t color)
+void gfx_cmd_color_update(uintptr_t color)
 {
     gxcache_color_update(color);
 }
@@ -785,7 +785,7 @@ u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio)
 #else
     cmd.hdr.next = NULL;
 #endif
-    cmd.fn = fn_800A0480;
+    cmd.fn = gfx_cmd_color_update;
     cmd.arg = color;
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
@@ -828,7 +828,7 @@ void gxcache_tev_swap_table(s32 table, GameSwap* sel)
     GXSetTevSwapModeTable(table, cache->r, cache->g, cache->b, cache->a);
 }
 
-void fn_800A0754(uintptr_t slot)
+void gfx_cmd_tex_capture(uintptr_t slot)
 {
     tex_slot_capture(slot, 0, 1);
 }
@@ -853,7 +853,7 @@ u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
 #else
     cmd.hdr.next = NULL;
 #endif
-    cmd.fn = fn_800A0754;
+    cmd.fn = gfx_cmd_tex_capture;
     cmd.arg = slot;
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
@@ -863,7 +863,7 @@ void gfx_queue_tex_capture(s32 slot, GfxOT* ot, u32 prio)
     game_cmdbuf_set_cursor(gfx_cmd_tex_capture_record(game_cmdbuf_get_cursor(), slot, ot, prio));
 }
 
-u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
+u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     GfxPrim* empty = (GfxPrim*)cursor;
 
@@ -902,12 +902,12 @@ u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     return GFX_PRIM_DATA(empty);
 }
 
-void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio)
+void gfx_group_end(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
-    game_cmdbuf_set_cursor(fn_800A08A0(game_cmdbuf_get_cursor(), prim, ot, prio));
+    game_cmdbuf_set_cursor(gfx_group_end_at(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
-u8* fn_800A09B0(u8* cursor)
+u8* gfx_group_begin_at(u8* cursor)
 {
     GfxPrim* p = (GfxPrim*)cursor;
 
@@ -928,11 +928,11 @@ u8* fn_800A09B0(u8* cursor)
     return GFX_PRIM_DATA(p);
 }
 
-u8* fn_800A0A24(void)
+u8* gfx_group_begin(void)
 {
     u8* cursor = game_cmdbuf_get_cursor();
 
-    game_cmdbuf_set_cursor(fn_800A09B0(cursor));
+    game_cmdbuf_set_cursor(gfx_group_begin_at(cursor));
     return cursor;
 }
 
@@ -1279,7 +1279,7 @@ void gxcache_tev_order(s32 stage, s32 coord, s32 map)
             map = 0xFF;
         }
         if (coord < 0xFF && map < 0xFF) {
-            fn_800A147C(stage, GX_TG_MTX2x4, GX_TG_TEX0 + stage, s_gx_tex_mtx_ids[coord]);
+            gfx_set_tex_coord_gen(stage, GX_TG_MTX2x4, GX_TG_TEX0 + stage, s_gx_tex_mtx_ids[coord]);
             GXSetTevOrder(stage, stage, map, GX_COLOR0A0);
         } else {
             GXSetTevOrder(stage, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
@@ -1289,7 +1289,7 @@ void gxcache_tev_order(s32 stage, s32 coord, s32 map)
     }
 }
 
-void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx)
+void gfx_set_tex_coord_gen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx)
 {
     GXSetTexCoordGen2(coord, type, src, mtx, 0, 0x7D);
 }
@@ -1392,7 +1392,7 @@ void gfx_replay_node(GfxPrim* node)
         cmd = (GfxCmd*)node;
         if (cmd->fn != NULL) {
             if (st->in_3d == 0) {
-                fn_800A1A78();
+                gfx_invalidate_hsd_state();
                 st->in_3d = 1;
             }
             cmd->fn(cmd->arg);
@@ -1443,7 +1443,7 @@ void gfx_replay_ot(GfxOT* ot)
 #endif
 }
 
-GfxOT* fn_800A1998(void)
+GfxOT* gfx_get_ot(void)
 {
     return &g_gfx_ot;
 }
@@ -1488,10 +1488,10 @@ void gfx_end_frame(s32 flush)
     if (flush != 0) {
         gfx_replay_ot(&g_gfx_ot);
     }
-    fn_800A1A78();
+    gfx_invalidate_hsd_state();
 }
 
-void fn_800A1A78(void)
+void gfx_invalidate_hsd_state(void)
 {
     HSD_StateInvalidate(-1);
 }
@@ -1512,10 +1512,10 @@ void gfx_set_2d_state(void)
     gxcache_vtx_color(-1);
     gxcache_chan_mat_color(NULL);
     for (i = 0; i < 8; i++) {
-        GXLoadPosMtxImm(fn_800A1DC4(i), s_gx_pos_mtx_ids[i]);
+        GXLoadPosMtxImm(gfx_get_pos_mtx(i), s_gx_pos_mtx_ids[i]);
     }
     for (i = 0; i < 8; i++) {
-        GXLoadTexMtxImm(fn_800A1C78(i), s_gx_tex_mtx_ids[i], GX_MTX2x4);
+        GXLoadTexMtxImm(gfx_get_tex_mtx(i), s_gx_tex_mtx_ids[i], GX_MTX2x4);
     }
     gxcache_current_mtx(-1);
     gxcache_tex_count(-1);
@@ -1539,7 +1539,7 @@ void gfx_set_2d_state(void)
     gxcache_point_size(-1, -1);
 }
 
-f32 (*fn_800A1C78(s32 i))[4]
+f32 (*gfx_get_tex_mtx(s32 i))[4]
 {
     GfxState* st = &g_gfx_state;
 
@@ -1549,7 +1549,7 @@ f32 (*fn_800A1C78(s32 i))[4]
     return st->tex[i];
 }
 
-s32 fn_800A1CA8(s32 i, Mtx m, s32 load)
+s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load)
 {
     GfxState* st = &g_gfx_state;
 
@@ -1559,11 +1559,11 @@ s32 fn_800A1CA8(s32 i, Mtx m, s32 load)
     if (load != 0) {
         GXLoadTexMtxImm(m, s_gx_tex_mtx_ids[i], GX_MTX2x4);
     }
-    fn_800A1D40((u8*)st->tex[i], (u8*)m, 0xC);
+    mem_copy_words((u8*)st->tex[i], (u8*)m, 0xC);
     return 1;
 }
 
-u8* fn_800A1D40(u8* dst, u8* src, u32 words)
+u8* mem_copy_words(u8* dst, u8* src, u32 words)
 {
     u32* d = (u32*)dst;
     u32* s = (u32*)src;
@@ -1574,7 +1574,7 @@ u8* fn_800A1D40(u8* dst, u8* src, u32 words)
     return (u8*)d;
 }
 
-f32 (*fn_800A1DC4(s32 i))[4]
+f32 (*gfx_get_pos_mtx(s32 i))[4]
 {
     GfxState* st = &g_gfx_state;
 
@@ -1584,7 +1584,7 @@ f32 (*fn_800A1DC4(s32 i))[4]
     return st->pos[i];
 }
 
-s32 fn_800A1DF0(s32 i, Mtx m, s32 load)
+s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load)
 {
     GfxState* st = &g_gfx_state;
 
@@ -1594,7 +1594,7 @@ s32 fn_800A1DF0(s32 i, Mtx m, s32 load)
     if (load != 0) {
         GXLoadPosMtxImm(m, s_gx_pos_mtx_ids[i]);
     }
-    fn_800A1D40((u8*)st->pos[i], (u8*)m, 0xC);
+    mem_copy_words((u8*)st->pos[i], (u8*)m, 0xC);
     return 1;
 }
 
@@ -1620,15 +1620,15 @@ void gfx_begin_frame(s32 init)
     PSMTXIdentity(flip);
     flip[1][1] *= -1.0f;
     flip[2][2] *= -1.0f;
-    fn_800A1DF0(0, cam, 0);
-    fn_800A1DF0(1, ident, 0);
-    fn_800A1DF0(2, flip, 0);
+    gfx_load_pos_mtx(0, cam, 0);
+    gfx_load_pos_mtx(1, ident, 0);
+    gfx_load_pos_mtx(2, flip, 0);
     for (; i < 8; i++) {
-        fn_800A1DF0(i, ident, 0);
+        gfx_load_pos_mtx(i, ident, 0);
     }
     st->pos_mode = 3;
     for (i = 0; i < 8; i++) {
-        fn_800A1CA8(i, ident, 0);
+        gfx_load_tex_mtx(i, ident, 0);
     }
     st->tex_mode = 1;
     gfx_set_2d_state();

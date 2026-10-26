@@ -43,13 +43,13 @@ static void fx_trails_place(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* s
             } else {
                 s->alpha[e][k] = w->alpha;
             }
-            r = radius * fn_800A99F4(t + 0x4000);
-            hgt = w->height * fn_800A99F4(t * 2);
-            py = r * fn_800A99F4(a);
-            px = r * fn_800A99F4(a + 0x4000);
-            s->pos[e][k].x = px * fn_800A99F4(b);
+            r = radius * math_sin(t + 0x4000);
+            hgt = w->height * math_sin(t * 2);
+            py = r * math_sin(a);
+            px = r * math_sin(a + 0x4000);
+            s->pos[e][k].x = px * math_sin(b);
             s->pos[e][k].y = py;
-            s->pos[e][k].z = hgt + px * fn_800A99F4(b + 0x4000);
+            s->pos[e][k].z = hgt + px * math_sin(b + 0x4000);
             PSVECAdd(&w->center, &s->pos[e][k], &s->pos[e][k]);
             lag += w->step;
         }

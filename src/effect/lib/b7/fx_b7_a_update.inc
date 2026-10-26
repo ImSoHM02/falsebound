@@ -19,7 +19,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     s32 n;
     s32 done;
 
-    fn_800A1998();
+    gfx_get_ot();
     w->src = ctl->src;
     fx_b7_disc_place(ctl, w, &sc);
     fx_b7_rings_place(ctl, w, &sc);
@@ -110,7 +110,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
         col.g = (w->light_rgb[1] * w->light_lv) / 16384;
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     w->frame++;

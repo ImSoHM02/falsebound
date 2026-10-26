@@ -49,7 +49,7 @@ static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
     fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
     fq.pos[0].y = fq.pos[1].y = -240.0f;
     fq.pos[2].y = fq.pos[3].y = 240.0f;
-    tex = (GameTexBuf*)fn_8009786C(3);
+    tex = (GameTexBuf*)fx_tex_slot_get(3);
     r.hdr.flags = 0x807;
     r.hdr.tag = 0x48;
     r.hdr.count_m1 = 1;

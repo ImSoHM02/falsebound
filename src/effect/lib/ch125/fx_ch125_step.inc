@@ -17,7 +17,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     s32 n;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     fin = 0;
     w->center = ctl->dst;
     w->start = ctl->dst;

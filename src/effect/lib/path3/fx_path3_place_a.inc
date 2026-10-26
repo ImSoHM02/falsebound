@@ -37,20 +37,20 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
             p = 0;
             w->start[i] = w->v7c;
             w->end[i] = w->cur;
-            fa = __fabs(w->r2 * fn_800A99F4(-c1));
+            fa = __fabs(w->r2 * math_sin(-c1));
             ra = w->r0;
-            a = ra * fn_800A99F4(c3 + 0x4000);
-            b = ra * fn_800A99F4(c3);
-            off.x = b * fn_800A99F4(c2);
+            a = ra * math_sin(c3 + 0x4000);
+            b = ra * math_sin(c3);
+            off.x = b * math_sin(c2);
             off.y = a;
-            off.z = b * fn_800A99F4(c2 + 0x4000);
+            off.z = b * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
             ra = w->r0 + (w->r1 + (f32)fa);
-            a = ra * fn_800A99F4(c3 + 0x4000);
-            b = ra * fn_800A99F4(c3);
-            off.x = b * fn_800A99F4(c2);
+            a = ra * math_sin(c3 + 0x4000);
+            b = ra * math_sin(c3);
+            off.x = b * math_sin(c2);
             off.y = a;
-            off.z = b * fn_800A99F4(c2 + 0x4000);
+            off.z = b * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &w->end[i], &w->end[i]);
             w->live_a[i] = 1;
         }
@@ -59,7 +59,7 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
         s->pts_a[i].y = (d.y * (f32)p) / k_pts;
         s->pts_a[i].z = (d.z * (f32)p) / k_pts;
         PSVECAdd(&w->start[i], &s->pts_a[i], &s->pts_a[i]);
-        fa = __fabs(w->s2 * fn_800A99F4(c1));
+        fa = __fabs(w->s2 * math_sin(c1));
         s->size_a[i] = w->s0 + (((f32)p * (w->s1 + (f32)fa)) / k_size);
         if (p < 0x3000) {
             s->alpha_a[i] = w->col_a[3];

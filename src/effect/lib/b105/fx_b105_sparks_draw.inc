@@ -20,7 +20,7 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     f32 sv;
 
     spin = w->frame * w->sspin;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -54,8 +54,8 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
                 math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
                 vp = p2.pos;
                 sz = s->ssize[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp;
                 q.v[1].pos = vp;
                 q.v[2].pos = vp;

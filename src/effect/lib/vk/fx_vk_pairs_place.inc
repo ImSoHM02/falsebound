@@ -24,8 +24,8 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
         } else if (p <= 0) {
             p = 0;
         }
-        f = w->k1fc8 + w->k1fcc * fn_800A99F4(c);
-        r = fn_800A99F4(p);
+        f = w->k1fc8 + w->k1fcc * math_sin(c);
+        r = math_sin(p);
         r = r * f;
         sc->pair_size[i] = w->size2 + r;
         q = p;
@@ -36,11 +36,11 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            sc->pair[i][k].x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            sc->pair[i][k].x = r * math_sin(b);
             sc->pair[i][k].y = y;
-            sc->pair[i][k].z = r * fn_800A99F4(b + 0x4000);
+            sc->pair[i][k].z = r * math_sin(b + 0x4000);
             q -= 0xD00;
         }
         if (p < 0x2000) {

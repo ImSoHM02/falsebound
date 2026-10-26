@@ -24,7 +24,7 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     s32 k;
     s32 j;
 
-    fn_800A1998();
+    gfx_get_ot();
     over = 0;
     w->centre = ctl->p20;
     fx_fs9_c_place(ctl, w, &sc);

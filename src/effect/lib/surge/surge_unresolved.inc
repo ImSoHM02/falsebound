@@ -48,8 +48,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     ha = effect_get_arg_c();
     hb = effect_get_arg_b();
-    fn_800ACE40(ha, 0, &ctl->src);
-    fn_800ACE40(hb, 0, &ctl->p2);
+    battle_model_attach_pos(ha, 0, &ctl->src);
+    battle_model_attach_pos(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -60,8 +60,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_800ACE40(ha, 0, &w->sb);
-    fn_800ACE40(ha, 1, &w->sa);
+    battle_model_attach_pos(ha, 0, &w->sb);
+    battle_model_attach_pos(ha, 1, &w->sa);
     if (ctl->frame >= SRG_T_RUN && w->stage < 0x10000) {
         fx_surge_step(ctl, cmd, w);
     }

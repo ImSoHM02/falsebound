@@ -65,11 +65,11 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
             q = 0x4000;
         }
         w->org[i] = s->alt;
-        a = 24.0f * fn_800A99F4(ta + 0x4000);
-        b = 24.0f * fn_800A99F4(ta);
-        w->org[i].x = w->org[i].x + b * fn_800A99F4(tb);
+        a = 24.0f * math_sin(ta + 0x4000);
+        b = 24.0f * math_sin(ta);
+        w->org[i].x = w->org[i].x + b * math_sin(tb);
         w->org[i].y = w->org[i].y + a;
-        w->org[i].z = w->org[i].z + b * fn_800A99F4(tb + 0x4000);
+        w->org[i].z = w->org[i].z + b * math_sin(tb + 0x4000);
         r = (w->ka[i] * (f32)q) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
@@ -79,8 +79,8 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
             r = r * mul;
             for (k = 0; k <= 16; k++) {
                 t = base + (k * 0x10000) / 16;
-                s->x[i][j][k] = r * fn_800A99F4(t);
-                s->z[i][j][k] = r * fn_800A99F4(t + 0x4000);
+                s->x[i][j][k] = r * math_sin(t);
+                s->z[i][j][k] = r * math_sin(t + 0x4000);
             }
         }
         if (q < 0x3000) {

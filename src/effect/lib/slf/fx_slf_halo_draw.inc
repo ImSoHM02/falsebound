@@ -17,7 +17,7 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
     s32 i;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -33,10 +33,10 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    fn_800AE5FC(w->side);
-    fn_800AE47C(&w->mask, &w->side, &w->mon);
-    w->model = fn_800AE52C(w->side, w->mon);
-    w->tex = (GameTexBuf*)fn_80097990(w->model, 0);
+    battle_side_is_cpu(w->side);
+    battle_mask_pop(&w->mask, &w->side, &w->mon);
+    w->model = battle_mon_model_slot(w->side, w->mon);
+    w->tex = (GameTexBuf*)model_capture_simple(w->model, 0);
     fn_8009784C();
     fx_quad_texture(&q.q, w->tex, 4, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     for (i = 0; i < 4; i++) {

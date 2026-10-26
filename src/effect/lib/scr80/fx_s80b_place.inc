@@ -43,13 +43,13 @@ static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 w->live_c[i][j] = 1;
             }
             r = w->c0 + (w->c1 * (f32)q) / 16384.0f;
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            v.x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            v.x = r * math_sin(b);
             v.y = y;
-            v.z = r * fn_800A99F4(b + 0x4000);
+            v.z = r * math_sin(b + 0x4000);
             PSVECAdd(&v, &w->org_c[i][j], &sc->pos_c[i][j]);
-            sc->pos_c[i][j].y = sc->pos_c[i][j].y + 4.0f * fn_800A99F4(q);
+            sc->pos_c[i][j].y = sc->pos_c[i][j].y + 4.0f * math_sin(q);
             sc->size_c[i][j] = w->c2 + (w->c3 * (f32)q) / 16384.0f;
             if (q < 0x2000) {
                 sc->alpha_c[i][j] = w->col_c[3];
@@ -59,7 +59,7 @@ static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
             a += 0x2358;
             b += 0x5358;
             sc->pos_d[i][j] = sc->pos_c[i][j];
-            sc->pos_d[i][j].y = sc->pos_d[i][j].y + 8.0f * fn_800A99F4(q);
+            sc->pos_d[i][j].y = sc->pos_d[i][j].y + 8.0f * math_sin(q);
             sc->size_d[i][j] = w->d0 + (w->d1 * (f32)q) / 16384.0f;
             if (q < 0x2000) {
                 sc->alpha_d[i][j] = w->col_d[3];

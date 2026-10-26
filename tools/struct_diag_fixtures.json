@@ -4,7 +4,7 @@
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
   "old_file": null,
-  "function": "fn_800B8B0C",
+  "function": "battle_queue_build",
   "kind": [
    "frame/",
    "displacement/stack",
@@ -18,7 +18,7 @@
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
   "old_file": null,
-  "function": "fn_800B2CEC",
+  "function": "battle_menu_row_build",
   "kind": [
    "arithmetic/operand-order"
   ],
@@ -43,7 +43,7 @@
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
   "old_file": null,
-  "function": "fn_800BB934",
+  "function": "battle_ai_combo",
   "kind": [
    "memory/reread"
   ],
@@ -55,7 +55,7 @@
   "unit": "main/game/unit_800CFFBC",
   "file": "src/game/unit_800CFFBC.c",
   "old_file": null,
-  "function": "fn_800D215C",
+  "function": "evt_cmd_sound_fade",
   "kind": [
    "scheduling/",
    "memory/order"
@@ -68,7 +68,7 @@
   "unit": "main/game/unit_800CFFBC",
   "file": "src/game/unit_800CFFBC.c",
   "old_file": null,
-  "function": "fn_800D0F5C",
+  "function": "evt_draw_2d",
   "kind": [
    "control/branchfree",
    "control/"
@@ -88,7 +88,7 @@
   "unit": "main/sound/unit_800DDB3C",
   "file": "src/sound/unit_800DDB3C.cpp",
   "old_file": null,
-  "function": "fn_800DE6C8",
+  "function": "sd_streams_fade",
   "kind": [
    "constants/placement",
    "scheduling/across"
@@ -106,7 +106,7 @@
   "unit": "main/sound/unit_800DDB3C",
   "file": "src/sound/unit_800DDB3C.cpp",
   "old_file": null,
-  "function": "fn_800DFD28",
+  "function": "sd_stream_requests_run",
   "kind": [
    "arithmetic/reassoc",
    "memory/indexed",
@@ -120,7 +120,7 @@
   "unit": "main/sound/unit_800DAF34",
   "file": "src/sound/unit_800DAF34.cpp",
   "old_file": null,
-  "function": "fn_800DC5FC",
+  "function": "sd_update_voices",
   "kind": [
    "arithmetic/reassoc",
    "memory/indexed",
@@ -134,7 +134,7 @@
   "unit": "main/sound/unit_800DDB3C",
   "file": "src/sound/unit_800DDB3C.cpp",
   "old_file": null,
-  "function": "fn_800DDEF0",
+  "function": "sd_streams_resume",
   "kind": [
    "inlining/",
    "loops/",
@@ -148,7 +148,7 @@
   "unit": "main/game/unit_800CFFBC",
   "file": "src/game/unit_800CFFBC.c",
   "old_file": null,
-  "function": "fn_800D22DC",
+  "function": "evt_cmd_window",
   "kind": [
    "arithmetic/extension",
    "copies/"
@@ -254,7 +254,7 @@
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
   "old_file": null,
-  "function": "fn_80010B28",
+  "function": "map_draw_monster_status",
   "kind": [
    "loops/iv",
    "loops/"
@@ -272,7 +272,7 @@
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
   "old_file": null,
-  "function": "fn_800C068C",
+  "function": "battle_apply_traits",
   "kind": [
    "arithmetic/extension"
   ],
@@ -284,7 +284,7 @@
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
   "old_file": null,
-  "function": "fn_800C13C4",
+  "function": "battle_setup_models",
   "kind": [
    "control/branchfree",
    "control/"
@@ -297,7 +297,7 @@
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
   "old_file": null,
-  "function": "fn_8000F808",
+  "function": "map_draw_sel_panel",
   "kind": [
    "arithmetic/reassoc",
    "arithmetic/operand-order"
@@ -310,7 +310,7 @@
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
   "old_file": null,
-  "function": "fn_80019638",
+  "function": "map_unit_leave_base",
   "kind": [
    "arithmetic/compare-order"
   ],
@@ -322,7 +322,7 @@
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
   "old_file": null,
-  "function": "fn_8000EEA4",
+  "function": "map_draw_unit_info",
   "kind": [
    "memory/order",
    "scheduling/"
@@ -335,7 +335,7 @@
   "unit": "main/sound/unit_800DDB3C",
   "file": "src/sound/unit_800DDB3C.cpp",
   "old_file": null,
-  "function": "fn_800DF6F8",
+  "function": "sd_stream_start",
   "kind": [
    "scheduling/",
    "memory/order"
@@ -450,20 +450,20 @@
   "commit": "47c810e2^",
   "unit": "main/game/unit_800A9AB8",
   "file": "src/game/unit_800A9AB8.c",
-  "function": "fn_800AA4FC",
+  "function": "ui_text_block_draw",
   "kind": [
    "calls/args",
    "calls/"
   ],
   "lever": "float",
-  "note": "lane G1: console-only colour-last view FRAME_BOX of fn_800ACAE4, big as a ternary, indent[k], block counter",
+  "note": "lane G1: console-only colour-last view FRAME_BOX of ui_draw_frame, big as a ternary, indent[k], block counter",
   "old_file": null
  },
  {
   "commit": "f3b2d98c^",
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
-  "function": "fn_800B2520",
+  "function": "battle_draw_status_plate",
   "kind": [
    "memory/reread",
    "memory/"
@@ -476,7 +476,7 @@
   "commit": "749c1e56^",
   "unit": "main/sound/unit_800E2CC0",
   "file": "src/sound/unit_800E2CC0.cpp",
-  "function": "fn_800E2F58",
+  "function": "sd_seq_start",
   "kind": [
    "inlining/",
    "loops/"
@@ -489,7 +489,7 @@
   "commit": "642f03fe^",
   "unit": "main/sound/unit_800DAF34",
   "file": "src/sound/unit_800DAF34.cpp",
-  "function": "fn_800DB8A0",
+  "function": "sd_owner_volume",
   "kind": [
    "memory/oneload",
    "memory/"
@@ -502,7 +502,7 @@
   "commit": "46f7b20e^",
   "unit": "main/game/effect",
   "file": "src/game/effect.c",
-  "function": "fn_800B4A40",
+  "function": "battle_fx_damage",
   "kind": [
    "arithmetic/extension"
   ],
@@ -514,7 +514,7 @@
   "commit": "7cfc0087^",
   "unit": "main/game/unit_800CFFBC",
   "file": "src/game/unit_800CFFBC.c",
-  "function": "fn_800D2FA0",
+  "function": "evt_cmd_load",
   "kind": [
    "constants/remat",
    "copies/",
@@ -541,7 +541,7 @@
   "commit": "9ba52f2c^",
   "unit": "main/game/unit_800CFFBC",
   "file": "src/game/unit_800CFFBC.c",
-  "function": "fn_800D2044",
+  "function": "evt_cmd_no_shadow",
   "kind": [
    "control/branchfree",
    "control/"
@@ -600,7 +600,7 @@
   "commit": "f1e78dd4^",
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
-  "function": "fn_8001CFEC",
+  "function": "map_input",
   "kind": [
    "memory/order",
    "scheduling/"
@@ -614,7 +614,7 @@
   "commit": "7f524a62^",
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
-  "function": "fn_800170C0",
+  "function": "map_draw_range_ring",
   "kind": [
    "arithmetic/reassoc",
    "displacement/rebased"
@@ -628,7 +628,7 @@
   "commit": "368384c7^",
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
-  "function": "fn_80016B04",
+  "function": "map_cannon_update",
   "kind": [
    "constants/remat",
    "memory/",
@@ -643,7 +643,7 @@
   "commit": "8007b4ae^",
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
-  "function": "fn_80018318",
+  "function": "map_units_move",
   "kind": [
    "control/",
    "inlining/",
@@ -658,7 +658,7 @@
   "commit": "6a131923^",
   "unit": "main/game/unit_800060C8",
   "file": "src/game/unit_800060C8.c",
-  "function": "fn_80015E98",
+  "function": "map_draw_pointer_arrow",
   "kind": [
    "scheduling/across",
    "constants/placement",

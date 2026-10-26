@@ -43,7 +43,7 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
     ch = w->atlas_c[5];
     v0 = w->atlas_c[3];
     rem = FX_MOD(cw * w->frame, w->atlas_c[0]);
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.flags = 0;
     p2.tag = 0x28;
     p2.count_m1 = 0;
@@ -104,8 +104,8 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
                 math_world_to_view(&sc->pos_b[j][k], ctl->view, &vpx.pos, &depth);
                 vp2 = vpx.pos;
                 sz = sc->size_b[j][k];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q3.v[0].pos = vp2;
                 q3.v[1].pos = vp2;
                 q3.v[2].pos = vp2;
@@ -149,8 +149,8 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
                     math_world_to_view(&sc->pos_c[j][k][i], ctl->view, &vpx.pos, &depth);
                     vp3 = vpx.pos;
                     sz = sc->size_c[j][k][i];
-                    su = sz * fn_800A99F4(-0x2000);
-                    sv = sz * fn_800A99F4(0x2000);
+                    su = sz * math_sin(-0x2000);
+                    sv = sz * math_sin(0x2000);
                     q.v[0].pos = vp3;
                     q.v[1].pos = vp3;
                     q.v[2].pos = vp3;
@@ -183,8 +183,8 @@ static void fx_path2_draw_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc
                     math_world_to_view(&sc->pos_d[j][k][i], ctl->view, &vpx.pos, &depth);
                     vp2 = vpx.pos;
                     sz = sc->size_d[j][k][i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q3.v[0].pos = vp2;
                     q3.v[1].pos = vp2;
                     q3.v[2].pos = vp2;

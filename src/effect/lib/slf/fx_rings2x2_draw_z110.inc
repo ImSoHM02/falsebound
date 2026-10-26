@@ -36,7 +36,7 @@ static void fx_rings2x2_draw_z110(FxOrb64Ctl* host, FxSlfRingsWork_fxrings2x2dra
     s32 n;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

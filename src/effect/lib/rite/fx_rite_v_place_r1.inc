@@ -62,9 +62,9 @@ static void fx_rite_v_place_r1(void* unused, FxRiteWork_fxritevplacer1* w, FxRit
             }
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
-                s->ring_v[e][c][k].x = r * fn_800A99F4(a);
+                s->ring_v[e][c][k].x = r * math_sin(a);
                 s->ring_v[e][c][k].y = h;
-                s->ring_v[e][c][k].z = r * fn_800A99F4(a + 0x4000);
+                s->ring_v[e][c][k].z = r * math_sin(a + 0x4000);
             }
         }
     }

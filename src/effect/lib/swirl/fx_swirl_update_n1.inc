@@ -44,7 +44,7 @@ static void fx_swirl_update_n1(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w)
     s32 t;
 
     s = &sc;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (w->stage < 0xFFFF) {
         w->center = ctl->src;
     }
@@ -108,7 +108,7 @@ static void fx_swirl_update_n1(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w)
         col.g = (w->lg * w->light_lv) / 16384;
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage >= 4) {

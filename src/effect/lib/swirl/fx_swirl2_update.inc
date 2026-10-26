@@ -11,7 +11,7 @@ static void fx_swirl2_update(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     s32 fin;
     s32 i;
 
-    fn_800A1998();
+    gfx_get_ot();
     cnt = 0;
     fin = 0;
     if (w->stage <= 2) {

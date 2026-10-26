@@ -87,18 +87,18 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_c();
     effect_get_arg_b();
 #ifdef FNP_MEAN
-    fn_8009575C(ctl->a[0], 0, &pt[0]);
-    fn_8009575C(ctl->a[0], 1, &pt[1]);
+    model_get_attach_pos(ctl->a[0], 0, &pt[0]);
+    model_get_attach_pos(ctl->a[0], 1, &pt[1]);
     PSVECAdd(&pt[0], &pt[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
 #else
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
 #endif
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &fw->path[i]);
+            model_get_attach_pos(ctl->b[i], 0, &fw->path[i]);
             fw->path[i].y = 0.0f;
         }
     }

@@ -66,9 +66,9 @@ static void fx_rings12_place(void* unused, FxRings12Work* w, FxRings12Scratch* s
             }
             for (k = 0; k <= 16; k++) {
                 t = base + (k * 0x10000) / 16;
-                s->pts[i][j][k].x = r * fn_800A99F4(t);
+                s->pts[i][j][k].x = r * math_sin(t);
                 s->pts[i][j][k].y = 0.0f;
-                s->pts[i][j][k].z = r * fn_800A99F4(t + 0x4000);
+                s->pts[i][j][k].z = r * math_sin(t + 0x4000);
             }
         }
         if (q < 0x3000) {

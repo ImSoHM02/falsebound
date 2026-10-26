@@ -34,7 +34,7 @@
 #include <game/text.h>
 #include <game/unit_8002D674.h>
 
-/* A record whose only used field is a message id (u16 at +8): the caption box of fn_800269FC. */
+/* A record whose only used field is a message id (u16 at +8): the caption box of hud_draw_msg_window. */
 typedef struct HudMsgRef {
     /* 0x00 */ u32 unk0;
     /* 0x04 */ u32 unk4;
@@ -72,7 +72,7 @@ typedef struct HudQuad4 {
 } ATTRIBUTE_ALIGN(8) HudQuad4; /* size 0x70 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuad4, sizeof(HudQuad4) == 0x70);
 
-/* Textured quad of two vertices (flags low nibble 7, vtx_prog 0x9D9DB), the sprite prim of fn_8002B1D4; size 0x48 like DrawQuad. */
+/* Textured quad of two vertices (flags low nibble 7, vtx_prog 0x9D9DB), the sprite prim of hud_draw_sprite; size 0x48 like DrawQuad. */
 typedef struct HudQuad2 {
     /* 0x00 */ u32 tag : 8;     /* 0x48 */
     /* 0x00 */ u32 layers : 2;  /* 1 */
@@ -192,13 +192,13 @@ typedef struct HudMonView {
     /* 0x10 */ ArmySlotMonster m;
 } HudMonView;
 
-/* One wrapped line of a text box: start index and glyph count (fn_8002C2B0). */
+/* One wrapped line of a text box: start index and glyph count (hud_draw_msg_wrapped). */
 typedef struct HudLine {
     /* 0x00 */ int start;
     /* 0x04 */ int count;
 } HudLine; /* size 8 */
 
-/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (fn_8002D210 / fn_8002D260). */
+/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (hud_xform_build / hud_xform_reset). */
 typedef struct HudXform {
     /* 0x00 */ Mtx m;
     /* 0x30 */ Vec scale;
@@ -208,61 +208,61 @@ typedef struct HudXform {
 GAME_STATIC_ASSERT(assert_sizeof_HudXform, sizeof(HudXform) == 0x54);
 
 /* Prototypes of this unit (names are the symbols.txt names). */
-int fn_80026718(u8* state);
-void fn_800269FC(HudMsgRef* w);
+int hud_konami_step(u8* state);
+void hud_draw_msg_window(HudMsgRef* w);
 void fn_80026A70(int x, int y, u8 alpha);
 void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color);
-void fn_8002B1D4(Sprite2D* s);
-void fn_80026D88(int mode, int x, int y, int w, int h, u8 alpha);
-int fn_8002B6D0(u8 id);
-int fn_8002B758(MapScriptCtx* s);
-int fn_8002B7C8(u16 offset);
-u16 fn_8002B7DC(int index);
-void* fn_8002B7EC(void);
-ScriptCmd* fn_8002B818(int index);
-MissionScript* fn_8002B848(void);
-void* fn_8002B86C(void);
-void* fn_8002B888(void);
-void fn_80029EA4(HudBillboards* w, MtxPtr view);
-void fn_8002A7B0(HudSparks* w, MtxPtr view);
-void fn_8002AE84(HudRotSprite* r);
-int fn_800293D0(ArmySlot* a, int x, int y, int mode, int page, u8 alpha);
-int fn_80027218(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr);
-int fn_80028848(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr);
-void fn_80029C1C(HudFrame* f);
-void fn_80029CB4(HudFrame* f, int x, int y, int w, int h);
-void fn_8002A048(HudTrail* t);
-void fn_8002A350(HudTrail* t, MtxPtr view);
-void fn_8002A63C(HudPolyline* pl);
+void hud_draw_sprite(Sprite2D* s);
+void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha);
+int skill_icon(u8 id);
+int map_script_fetch(MapScriptCtx* s);
+int map_script_offset_to_index(u16 offset);
+u16 map_script_index_to_offset(int index);
+void* save_get_ctx(void);
+ScriptCmd* map_script_cmd(int index);
+MissionScript* map_get_script(void);
+void* map_get_world_file(void);
+void* map_get_terrain_file(void);
+void hud_draw_billboards(HudBillboards* w, MtxPtr view);
+void hud_draw_sparks(HudSparks* w, MtxPtr view);
+void hud_draw_rot_sprite(HudRotSprite* r);
+int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha);
+int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr);
+int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr);
+void hud_frame_draw(HudFrame* f);
+void hud_frame_init(HudFrame* f, int x, int y, int w, int h);
+void hud_draw_trail(HudTrail* t);
+void hud_draw_trail_3d(HudTrail* t, MtxPtr view);
+void hud_draw_polyline(HudPolyline* pl);
 void fn_8002AB14(GXColor* color);
-void fn_8002ACF0(HubFade* fade);
-void fn_8002B388(HubBar* bar, MtxPtr view);
-void fn_8002B59C(HudLineStrip* ls, MtxPtr view);
-void fn_8002B8A0(HudPanel* p);
-void fn_8002BBE4(HudPanel* panel, int row, int icon, u16 msg);
-void fn_8002BC50(HudPanel* panel, int x, int y, int alpha);
-void fn_8002BE78(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2);
-void fn_8002C2B0(int x, int y, int maxlines, int w, int h, GXColor* color, int msg);
-void fn_8002BCCC(int x, int y, int size, GXColor* color, int msg1, int value, int msg2);
+void hud_draw_fade(HubFade* fade);
+void hud_draw_bar(HubBar* bar, MtxPtr view);
+void hud_draw_line_strip(HudLineStrip* ls, MtxPtr view);
+void hud_panel_draw(HudPanel* p);
+void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg);
+void hud_panel_init(HudPanel* panel, int x, int y, int alpha);
+void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2);
+void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* color, int msg);
+void hud_draw_msg_value(int x, int y, int size, GXColor* color, int msg1, int value, int msg2);
 f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg);
 void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg);
-int fn_8002CB6C(f32* p, f32 limit, f32 step);
-int fn_8002CB9C(s32* p, s32 limit, s32 step);
-int fn_8002CBC8(u8* p, u8 limit, u8 step);
-int fn_8002CBFC(f32* p, f32 limit, f32 step);
-int fn_8002CC2C(s32* p, s32 limit, s32 step);
-int fn_8002CC58(u8* p, u8 limit, u8 step);
-int fn_8002CC8C(Vec* a, Vec* b, s32* n);
-int fn_8002CD64(int x);
-int fn_8002CD8C(Vec* center, f32 radius);
-void fn_8002CF28(Vec* a, Vec* b, Vec* out, f32 dist);
-int fn_8002CFE0(Vec* a, Vec* b, f32 r1, f32 r2);
-void fn_8002D088(Vec* a, Vec* b, Vec* out);
-f32 fn_8002D0E4(Vec* a, Vec* b);
-f32 fn_8002D188(Vec* world, Vec* out);
-void fn_8002D210(HudXform* t);
-void fn_8002D260(HudXform* t);
-void fn_8002D298(int a, int b, u32 flags);
+int step_down_f32(f32* p, f32 limit, f32 step);
+int step_down_s32(s32* p, s32 limit, s32 step);
+int step_down_u8(u8* p, u8 limit, u8 step);
+int step_up_f32(f32* p, f32 limit, f32 step);
+int step_up_s32(s32* p, s32 limit, s32 step);
+int step_up_u8(u8* p, u8 limit, u8 step);
+int vec_step_toward(Vec* a, Vec* b, s32* n);
+int hud_mon_order(int x);
+int map_sphere_visible(Vec* center, f32 radius);
+void vec_place_at_dist(Vec* a, Vec* b, Vec* out, f32 dist);
+int vec_circles_touch(Vec* a, Vec* b, f32 r1, f32 r2);
+void vec_midpoint(Vec* a, Vec* b, Vec* out);
+f32 vec_distance(Vec* a, Vec* b);
+f32 map_world_to_screen(Vec* world, Vec* out);
+void hud_xform_build(HudXform* t);
+void hud_xform_reset(HudXform* t);
+void dbg_format_flags(int a, int b, u32 flags);
 int TestBit(u32 flags, int bit);
 
 #endif /* GAME_UNIT_80026718_H */

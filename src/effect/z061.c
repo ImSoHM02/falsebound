@@ -112,9 +112,9 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_c();
     effect_get_arg_b();
     if (ctl->frame == 0) {
-        fn_8009575C(ctl->a[0], 0, &ctl->src);
+        model_get_attach_pos(ctl->a[0], 0, &ctl->src);
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &wv->pts30[i]);
+            model_get_attach_pos(ctl->b[i], 0, &wv->pts30[i]);
         }
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);

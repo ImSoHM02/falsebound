@@ -57,17 +57,17 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
             q = 0;
         }
         r = 0x4000 - q;
-        f = one - fn_800A99F4(r + 0x4000);
+        f = one - math_sin(r + 0x4000);
         f = w->k2738 * f;
-        g = f * fn_800A99F4(c1 + 0x4000);
-        h = f * fn_800A99F4(c1);
-        m = w->k2744 + w->k2748 * fn_800A99F4(c3) + w->k2754 * fn_800A99F4(w->k274C + c3);
-        f = fn_800A99F4(r);
+        g = f * math_sin(c1 + 0x4000);
+        h = f * math_sin(c1);
+        m = w->k2744 + w->k2748 * math_sin(c3) + w->k2754 * math_sin(w->k274C + c3);
+        f = math_sin(r);
         f = f * m;
         s->size[i] = w->k2740 + f;
-        s->pts[i].x = h * fn_800A99F4(c2);
+        s->pts[i].x = h * math_sin(c2);
         s->pts[i].y = g;
-        s->pts[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts[i].z = h * math_sin(c2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
         if (r < 0x2000) {
             s->alpha[i] = w->amax;

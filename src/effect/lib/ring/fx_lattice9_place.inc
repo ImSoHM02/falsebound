@@ -50,9 +50,9 @@ static void fx_lattice9_place(void* unused, FxLattice9Work* w, FxLattice9Scratch
         y = ka + (kb * (f32)row) / 8.0f;
         for (k = 0; k <= 8; k++) {
             t = (k * 0x10000) / 8;
-            s->pts[row][k].x = rad * fn_800A99F4(t);
+            s->pts[row][k].x = rad * math_sin(t);
             s->pts[row][k].y = y;
-            s->pts[row][k].z = rad * fn_800A99F4(t + 0x4000);
+            s->pts[row][k].z = rad * math_sin(t + 0x4000);
         }
     }
 }

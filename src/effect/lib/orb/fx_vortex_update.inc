@@ -101,8 +101,8 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
     }
     ctl->flags = 0;
     PSMTXCopy(ctl->full, w->view);
-    wob = w->wobble * fn_800A99F4(w->phase * 2);
-    t = (s32)(16384.0f * (1.0f - fn_800A99F4(w->phase + 0x4000)));
+    wob = w->wobble * math_sin(w->phase * 2);
+    t = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
     w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)t) / 32768.0f);
     w->centre.y = 0.0f;
     w->centre.z = w->a.z + (sp->dir.z * (f32)t) / 32768.0f;

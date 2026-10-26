@@ -34,7 +34,7 @@ static void fx_b7_disc_draw_b137(FxWaveHost* host, FxB137DiscWork* w, FxB137Disc
     GfxOT* ot;
     s32 bias;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

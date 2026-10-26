@@ -13,7 +13,7 @@ mw_comment_version: 10
 # list below), so dtk emits every function they import into FORCEACTIVE by itself:
 # functions that only the RELs call need no entry here.
 force_active:
-  - lbl_80178C14 # card_tables.c, skill-name pointer table with no reference in main.dol
+  - skill_dev_names # card_tables.c, skill-name pointer table with no reference in main.dol
 # Words that look like addresses but are packed data or colours (dtk would make relocations and
 # artifact symbols for them). The source address is the data word or instruction.
 block_relocations:

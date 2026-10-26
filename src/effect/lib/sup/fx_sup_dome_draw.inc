@@ -29,7 +29,7 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     u8 cg;
     u8 cb;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     v0 = w->v0;
     du = w->du;
     dv = w->dv;

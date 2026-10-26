@@ -96,7 +96,7 @@ s32 _unresolved(void* arg, s32 cmd)
     GfxOT* ot;
 
     w = arg;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -104,7 +104,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B014Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -120,12 +120,12 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x3B);
         w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
-        fn_800ACEB0(w->target, 0, 0x1D);
-        fn_800ACEB0(w->target, 1, 0x20);
-        fn_800ACEB0(w->target, 2, 0x22);
-        fn_800ACEB0(w->target, 3, 0x34);
-        fn_800ACEB0(w->target, 4, 0x3A);
-        fn_800ACEB0(w->target, 5, 0x3C);
+        battle_model_set_attach_joint(w->target, 0, 0x1D);
+        battle_model_set_attach_joint(w->target, 1, 0x20);
+        battle_model_set_attach_joint(w->target, 2, 0x22);
+        battle_model_set_attach_joint(w->target, 3, 0x34);
+        battle_model_set_attach_joint(w->target, 4, 0x3A);
+        battle_model_set_attach_joint(w->target, 5, 0x3C);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
         return 0;
@@ -149,9 +149,9 @@ s32 _unresolved(void* arg, s32 cmd)
             a1 = k * 3 + 1;
             a2 = k * 3 + 2;
             idx = k * 2;
-            fn_800ACE40(w->target, a0, &pt[0]);
-            fn_800ACE40(w->target, a1, &pt[1]);
-            fn_800ACE40(w->target, a2, &pt[2]);
+            battle_model_attach_pos(w->target, a0, &pt[0]);
+            battle_model_attach_pos(w->target, a1, &pt[1]);
+            battle_model_attach_pos(w->target, a2, &pt[2]);
             w->ribbon[idx].life = w->ribbon[idx].life_max = 0x28;
             w->ribbon[idx].delay = 0;
             w->ribbon[idx].flags = 0;

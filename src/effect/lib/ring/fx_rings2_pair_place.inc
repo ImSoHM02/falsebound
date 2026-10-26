@@ -51,8 +51,8 @@ static void fx_rings2_pair_place(void* unused, FxRings2PairWork* w, FxRings2Pair
         r = r * mul;
         for (k = 0; k <= 16; k++) {
             t = base + (k * 0x10000) / 16;
-            s->x[j][k] = r * fn_800A99F4(t);
-            s->z[j][k] = r * fn_800A99F4(t + 0x4000);
+            s->x[j][k] = r * math_sin(t);
+            s->z[j][k] = r * math_sin(t + 0x4000);
         }
     }
 }

@@ -36,7 +36,7 @@
 #define BM_START 0xA
 #define BM_JOINTS fx_set_target_joints3(1, 1, 1, 1);
 #define BM_LOCALS
-#define BM_POS fn_800ACE40(t0, 2, &b->p24c);
+#define BM_POS battle_model_attach_pos(t0, 2, &b->p24c);
 #define BM_STAGES \
     if (w->ctl.frame >= 0xA && b->stage < 1) { b->stage = 1; } \
     if (w->ctl.frame >= 0x2E && b->stage < 3) { b->stage = 3; } \

@@ -80,7 +80,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     s32 fr;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -88,7 +88,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         memset(w, 0, sizeof(B120Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -104,14 +104,14 @@ s32 _unresolved(B120Work* w, s32 cmd)
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x34);
         w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 7);
-        fn_800ACEB0(w->target, 0, 9);
-        fn_800ACEB0(w->target, 1, 0xA);
-        fn_800ACEB0(w->target, 2, 5);
-        fn_800ACEB0(w->target, 3, 7);
-        fn_800ACEB0(w->target, 4, 0x1B);
-        fn_800ACEB0(w->target, 5, 0x1D);
-        fn_800ACEB0(w->target, 6, 0x15);
-        fn_800ACEB0(w->target, 7, 0x16);
+        battle_model_set_attach_joint(w->target, 0, 9);
+        battle_model_set_attach_joint(w->target, 1, 0xA);
+        battle_model_set_attach_joint(w->target, 2, 5);
+        battle_model_set_attach_joint(w->target, 3, 7);
+        battle_model_set_attach_joint(w->target, 4, 0x1B);
+        battle_model_set_attach_joint(w->target, 5, 0x1D);
+        battle_model_set_attach_joint(w->target, 6, 0x15);
+        battle_model_set_attach_joint(w->target, 7, 0x16);
         w->mode = dbg_var_get(3);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
@@ -120,8 +120,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x16:
-        fn_800ACE40(w->target, 0, &ab[0]);
-        fn_800ACE40(w->target, 1, &ab[1]);
+        battle_model_attach_pos(w->target, 0, &ab[0]);
+        battle_model_attach_pos(w->target, 1, &ab[1]);
         d.x = ab[0].x - ab[1].x;
         d.y = ab[0].y - ab[1].y;
         d.z = ab[0].z - ab[1].z;
@@ -170,7 +170,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         }
         break;
     case 0x23:
-        fn_800ACE40(w->target, 1, &w->src);
+        battle_model_attach_pos(w->target, 1, &w->src);
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 0x2F;
@@ -268,12 +268,12 @@ s32 _unresolved(B120Work* w, s32 cmd)
         side = 2;
     }
     if (side != 0) {
-        fn_800ACE40(w->target, side + 1, &pts[0]);
-        fn_800ACE40(w->target, side + 3, &pts[1]);
+        battle_model_attach_pos(w->target, side + 1, &pts[0]);
+        battle_model_attach_pos(w->target, side + 3, &pts[1]);
         pts[1].y = 0.0f;
         pts[0].y = 0.0f;
-        fn_800ACE40(w->target, 0, &ab[0]);
-        fn_800ACE40(w->target, 1, &ab[1]);
+        battle_model_attach_pos(w->target, 0, &ab[0]);
+        battle_model_attach_pos(w->target, 1, &ab[1]);
         d.x = ab[1].x - ab[0].x;
         d.z = ab[1].z - ab[0].z;
         d.y = 0.0f;

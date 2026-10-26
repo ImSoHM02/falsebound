@@ -24,7 +24,7 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
     GameTexBuf* tex;
     s32 tick;
 
-    cursor = fn_800A0A24();
+    cursor = gfx_group_begin();
     gfx_queue_line_width(s->width, 5, NULL, 0);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
     cam_copy_view_mtx(view);
@@ -94,6 +94,6 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         }
     }
     gfx_queue_line_width(-1, -1, NULL, 0);
-    fn_800A0958((GfxPrim*)cursor, ot, 0);
+    gfx_group_end((GfxPrim*)cursor, ot, 0);
     return 1;
 }

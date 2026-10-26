@@ -192,7 +192,7 @@ int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offse
  * for what sub and id mean per kind) and calls asset_load_file with dest = NULL. With
  * asset_load_mode.mode set the file is the kind's .MRG archive and the range is the member's offset
  * and size (system, event and effect members come from the offset tables, the numbered kinds
- * from id * 0x1240 / 0x1840, picture ids go through fn_800A55C0); with mode clear it is a loose
+ * from id * 0x1240 / 0x1840, picture ids go through monster_from_card_number); with mode clear it is a loose
  * file built with snprintf. Returns 0 for an unknown kind, sub or id, else asset_load_file's result.
  */
 s32 asset_load(u8 kind, u8 sub, int id);

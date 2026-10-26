@@ -36,7 +36,7 @@ static void fx_fnline_draw_n1(FxWaveHost230* host, FxFnLineDrawWork_fxfnlinedraw
     s32 m;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

@@ -42,7 +42,7 @@
 #define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
 #define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
 
-/* Full-screen fade overlay drawn by fn_8002ACF0. */
+/* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
     /* 0x00 */ u32 flags; /* bit 0 active, bit 14 fading in (alpha counts down), bit 15 fading out (counts up) */
     /* 0x04 */ u32 unk4;
@@ -91,7 +91,7 @@ typedef struct HubBar {
 
 /*
  * Menu panel with up to six rows (an icon, a message and its glyph count),
- * drawn by fn_8002B8A0, built by fn_8002BC50 / fn_8002BBE4. The hub keeps two
+ * drawn by hud_panel_draw, built by hud_panel_init / hud_panel_set_row. The hub keeps two
  * and flips between them (HubScene hub_panel_cur) so the old one can slide out.
  */
 typedef struct HudPanel {
@@ -146,7 +146,7 @@ typedef struct HubScene {
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */
-    /* 0x020 */ u16 stage;      /* stage number of the current mission (fn_800A523C) */
+    /* 0x020 */ u16 stage;      /* stage number of the current mission (mission_get_stage) */
     /* 0x022 */ u8 ui_alpha;    /* fade level of the screen frame and labels */
     /* 0x023 */ u8 text_alpha;  /* fade level of the intro text */
     /* 0x024 */ HubFade fade;

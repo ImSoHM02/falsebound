@@ -31,7 +31,7 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     f32 fx;
     f32 fy;
 
-    fn_800A1998();
+    gfx_get_ot();
     t = w->frame * w->spin_a;
     k88 = w->k88;
     k7c = w->k7c;
@@ -49,26 +49,26 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q = 0;
         }
         for (j = 0; j < 10; j++) {
-            r1 = w->k80 + (f32)__fabs(k7c * fn_800A99F4(q));
-            fx = r1 * fn_800A99F4(ca);
-            fy = r1 * fn_800A99F4(ca + 0x4000);
+            r1 = w->k80 + (f32)__fabs(k7c * math_sin(q));
+            fx = r1 * math_sin(ca);
+            fy = r1 * math_sin(ca + 0x4000);
             cen.y = fx;
-            cen.x = fy * fn_800A99F4(cb);
-            cen.z = fy * fn_800A99F4(cb + 0x4000);
+            cen.x = fy * math_sin(cb);
+            cen.z = fy * math_sin(cb + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
-            r2 = w->k80 + (f32)__fabs(kk * fn_800A99F4(q));
+            r2 = w->k80 + (f32)__fabs(kk * math_sin(q));
             for (k = 0; k < 5; k++) {
                 a = t + n * c1;
                 b = t + n * c2;
-                fx = r2 * fn_800A99F4(a);
-                fy = r2 * fn_800A99F4(a + 0x4000);
+                fx = r2 * math_sin(a);
+                fy = r2 * math_sin(a + 0x4000);
                 off.y = fx;
-                off.x = fy * fn_800A99F4(b);
-                off.z = fy * fn_800A99F4(b + 0x4000);
+                off.x = fy * math_sin(b);
+                off.z = fy * math_sin(b + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
                 c1 += 0x9253;
                 c2 += 0x6432;
-                s->size[i][j][k] = k8c + (k88 * (f32)q) / 16384.0f + (f32)__fabs(k30 * fn_800A99F4(a));
+                s->size[i][j][k] = k8c + (k88 * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a));
             }
             n++;
             ca += 0x4953;

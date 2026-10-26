@@ -28,7 +28,7 @@ static void VG_PLACE(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
         }
         w->disc[i].x = 0.0f;
         w->disc[i].y = ((f32)q * sc->len[i]) / 16384.0f;
-        w->disc[i].z = -w->arc_h * fn_800A99F4(q * 2);
+        w->disc[i].z = -w->arc_h * math_sin(q * 2);
         for (j = 0; j < 32; j++) {
             p = w->prog1[i][j];
             if (p > 0x4000) {
@@ -37,12 +37,12 @@ static void VG_PLACE(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
                 p = 0;
             }
             r = w->u0 + (w->u1 * (f32)p) / 16384.0f;
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            sc->size1[i][j] = w->u2 + ((f32)p * (w->u3 + w->u4 * fn_800A99F4(c))) / 16384.0f;
-            sc->pos1[i][j].x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            sc->size1[i][j] = w->u2 + ((f32)p * (w->u3 + w->u4 * math_sin(c))) / 16384.0f;
+            sc->pos1[i][j].x = r * math_sin(b);
             sc->pos1[i][j].y = y;
-            sc->pos1[i][j].z = r * fn_800A99F4(b + 0x4000);
+            sc->pos1[i][j].z = r * math_sin(b + 0x4000);
             PSVECAdd(&w->disc[i], &sc->pos1[i][j], &sc->pos1[i][j]);
             if (p < 0x2000) {
                 sc->alpha1[i][j] = w->col1[3];

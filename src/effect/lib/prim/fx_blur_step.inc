@@ -1,6 +1,6 @@
 /*
  * Draws a pool of screen-space zoom blurs (FxBlur, 0x14 bytes each) around the screen position of a battle model.
- * The screen copy is taken (fn_8009784C when the model slot is drawn, fn_8009786C(3) is its texture) and drawn
+ * The screen copy is taken (fn_8009784C when the model slot is drawn, fx_tex_slot_get(3) is its texture) and drawn
  * back as `count` layers; layer l covers the screen as four quads that meet in the projected model position
  * (fx, fy), their texture coordinates pulled toward (fx, fy) by step * l. The priority of the quads follows the
  * model's depth (flag 0x01: behind it, otherwise in front), flag 0x80 puts them first and flag 0x02 at 2.
@@ -46,21 +46,21 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
             continue;
         }
         mask = b->handle;
-        if (fn_800AE47C(&mask, &side, &mon) == 0) {
+        if (battle_mask_pop(&mask, &side, &mon) == 0) {
             continue;
         }
-        if (fn_80097990(fn_800AE52C(side, mon), 0) != NULL) { /* the original passes the model slot that fn_800AE52C leaves in r3 */
+        if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) { /* the original passes the model slot that battle_mon_model_slot leaves in r3 */
             fn_8009784C();
         }
-        efb_tex_capture(fn_8009786C(3), 0, 1); /* the original calls efb_tex_capture with the texture of slot 3 that fn_8009786C leaves in r3 (it was written as a call with NULL, which crashes the host) */
-        fn_800A0480(1);
-        fn_800A0300(1);
+        efb_tex_capture(fx_tex_slot_get(3), 0, 1); /* the original calls efb_tex_capture with the texture of slot 3 that fx_tex_slot_get leaves in r3 (it was written as a call with NULL, which crashes the host) */
+        gfx_cmd_color_update(1);
+        gfx_cmd_alpha_update(1);
         gfx_set_z_mode(3);
         gfx_fill_backdrop();
         gfx_set_z_mode(-1);
-        fn_800A0300(-1);
-        fn_800A0480(-1);
-        fn_800AD120(b->handle, &pv[0]);
+        gfx_cmd_alpha_update(-1);
+        gfx_cmd_color_update(-1);
+        battle_model_center(b->handle, &pv[0]);
         math_world_to_view(&pv[0], view, &pv[1], &depth);
         fl = b->flags;
         fx = pv[1].x * (633.0f / depth);
@@ -76,7 +76,7 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         if (fl & 2) {
             prio = 2;
         }
-        tex = (s32)fn_8009786C(3);
+        tex = (s32)fx_tex_slot_get(3);
         q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
         q.q.hdr.count_m1 = 3;

@@ -30,11 +30,11 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     c2 = 0x1856;
     for (i = 0; i < 12; i++) {
         r = w->rrad;
-        y = r * fn_800A99F4(c1 + w->seed[i] + 0x4000);
-        h = r * fn_800A99F4(c1 + w->seed[i]);
-        off.x = h * fn_800A99F4(c2 + w->seed[i]);
+        y = r * math_sin(c1 + w->seed[i] + 0x4000);
+        h = r * math_sin(c1 + w->seed[i]);
+        off.x = h * math_sin(c2 + w->seed[i]);
         off.y = y;
-        off.z = h * fn_800A99F4(c2 + w->seed[i] + 0x4000);
+        off.z = h * math_sin(c2 + w->seed[i] + 0x4000);
         for (j = 0; j < 16; j++) {
             q = w->rprog[i][j];
             if (q > 0x4000) {
@@ -45,13 +45,13 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
                     w->ctr[i] = w->dst;
                 }
             }
-            r = w->rrad2 * fn_800A99F4(q);
-            y = r * fn_800A99F4(a1 + 0x4000);
-            h = r * fn_800A99F4(a1);
-            s->rsize[i][j] = fn_800A99F4(q) * (w->rsize + w->rwob * fn_800A99F4(a3));
-            s->rpts[i][j].x = h * fn_800A99F4(a2);
+            r = w->rrad2 * math_sin(q);
+            y = r * math_sin(a1 + 0x4000);
+            h = r * math_sin(a1);
+            s->rsize[i][j] = math_sin(q) * (w->rsize + w->rwob * math_sin(a3));
+            s->rpts[i][j].x = h * math_sin(a2);
             s->rpts[i][j].y = y;
-            s->rpts[i][j].z = h * fn_800A99F4(a2 + 0x4000);
+            s->rpts[i][j].z = h * math_sin(a2 + 0x4000);
             PSVECAdd(&off, &s->rpts[i][j], &s->rpts[i][j]);
             PSVECAdd(&w->ctr[i], &s->rpts[i][j], &s->rpts[i][j]);
             if (q < 0x2000) {
@@ -80,11 +80,11 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     c2 = 0x1856;
     for (i = 0; i < 12; i++) {
         r = w->rrad;
-        y = r * fn_800A99F4(c1 + w->seed[i] + 0x4000);
-        h = r * fn_800A99F4(c1 + w->seed[i]);
-        off.x = h * fn_800A99F4(c2 + w->seed[i]);
+        y = r * math_sin(c1 + w->seed[i] + 0x4000);
+        h = r * math_sin(c1 + w->seed[i]);
+        off.x = h * math_sin(c2 + w->seed[i]);
         off.y = y;
-        off.z = h * fn_800A99F4(c2 + w->seed[i] + 0x4000);
+        off.z = h * math_sin(c2 + w->seed[i] + 0x4000);
         for (j = 0; j < 96; j++) {
             q = w->gprog[i][j];
             if (q > 0x4000) {
@@ -95,7 +95,7 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
                     w->ctr[i] = w->dst;
                 }
             }
-            s->gsize[i][j] = fn_800A99F4(q) * (w->gsize + w->gwob * fn_800A99F4(a3));
+            s->gsize[i][j] = math_sin(q) * (w->gsize + w->gwob * math_sin(a3));
             qq = q;
             for (k = 0; k < 2; k++) {
                 if (qq > 0x4000) {
@@ -104,11 +104,11 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
                     qq = 0;
                 }
                 r = (w->grad * (f32)qq) / 16384.0f;
-                y = r * fn_800A99F4(a1 + 0x4000);
-                h = r * fn_800A99F4(a1);
-                s->gpts[i][j][k].x = h * fn_800A99F4(a2);
+                y = r * math_sin(a1 + 0x4000);
+                h = r * math_sin(a1);
+                s->gpts[i][j][k].x = h * math_sin(a2);
                 s->gpts[i][j][k].y = y;
-                s->gpts[i][j][k].z = h * fn_800A99F4(a2 + 0x4000);
+                s->gpts[i][j][k].z = h * math_sin(a2 + 0x4000);
                 PSVECAdd(&off, &s->gpts[i][j][k], &s->gpts[i][j][k]);
                 PSVECAdd(&w->ctr[i], &s->gpts[i][j][k], &s->gpts[i][j][k]);
                 qq -= w->glag;

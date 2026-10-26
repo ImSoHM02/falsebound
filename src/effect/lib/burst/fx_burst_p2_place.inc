@@ -44,14 +44,14 @@ static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
             }
             PSVECSubtract(&ctl->dst, &w->start[l][i], &d);
             r = kE64 + (kE60 * (f32)q) / c16384;
-            h = w->lift * fn_800A99F4(q * 2);
-            off.x = r * fn_800A99F4(i * 0x9265);
-            off.y = r * fn_800A99F4(i * 0x7863 + 0x4000);
+            h = w->lift * math_sin(q * 2);
+            off.x = r * math_sin(i * 0x9265);
+            off.y = r * math_sin(i * 0x7863 + 0x4000);
             off.z = c0;
             s->pts[l][i].x = (d.x * (f32)q) / c12288;
             s->pts[l][i].y = (d.y * (f32)q) / c12288 - h;
             s->pts[l][i].z = (d.z * (f32)q) / c12288;
-            h = (f32)fx_fabs(kw * fn_800A99F4(i * 0x3268));
+            h = (f32)fx_fabs(kw * math_sin(i * 0x3268));
             s->size[i] = kE6C + ((f32)q * (kE68 + h)) / c16384;
             PSVECAdd(&w->start[l][i], &s->pts[l][i], &s->pts[l][i]);
             PSVECAdd(&off, &s->pts[l][i], &s->pts[l][i]);

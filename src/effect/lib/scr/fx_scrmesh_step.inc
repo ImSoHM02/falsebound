@@ -69,7 +69,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     s32 fin;
     s32 done;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;

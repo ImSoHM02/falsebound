@@ -9,9 +9,9 @@ int asset_register(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.
 f32 cam_hud_depth(int slot);                                      /* camera.c: depth of the slot's camera */
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */
-extern const u32 lbl_800ECAA0[];
-extern u16 lbl_800F157C[];
-extern u8 lbl_80148EBC[];
+extern const u32 text_msg_index[];
+extern u16 text_bank[];
+extern u8 font_image[];
 
 TextState text_state;
 
@@ -33,67 +33,67 @@ static const u8 sjis_ascii[] =
 static const GXColor col_c0 = { 0x80, 0x80, 0x80, 0x80 };
 static const u8 zeros_c4[0x80] = { 0 };
 
-int fn_80091B80(void)
+int text_init(void)
 {
-    fn_80091B00(0);
-    fn_80091ADC(640, 480);
-    text_state.newline_code = lbl_800F157C[lbl_800ECAA0[0]] & 0x1FFF;
-    text_state.space_code = lbl_800F157C[lbl_800ECAA0[1]] & 0x1FFF;
+    text_set_depth(0);
+    text_set_screen_size(640, 480);
+    text_state.newline_code = text_bank[text_msg_index[0]] & 0x1FFF;
+    text_state.space_code = text_bank[text_msg_index[1]] & 0x1FFF;
     return 0;
 }
 
-u16 fn_80091B70(void)
+u16 text_newline_code(void)
 {
     return text_state.newline_code;
 }
 
-u16 fn_80091B60(void)
+u16 text_space_code(void)
 {
     return text_state.space_code;
 }
 
-void fn_80091B2C(void)
+void text_register_font(void)
 {
-    asset_register(8, 0, 0, lbl_80148EBC);
+    asset_register(8, 0, 0, font_image);
 }
 
-void fn_80091B00(int arg)
+void text_set_depth(int arg)
 {
     text_state.depth = cam_hud_depth(arg);
 }
 
-void fn_80091ADC(int w, int h)
+void text_set_screen_size(int w, int h)
 {
     text_state.screen_w = (w + 0x1F) & ~0x1F;
     text_state.screen_h = (h + 0x1F) & ~0x1F;
 }
 
-void fn_80091A84(u32* dst, u32 value, u32 count)
+void game_fill_words(u32* dst, u32 value, u32 count)
 {
     while (count--) {
         *dst++ = value;
     }
 }
 
-int fn_80091A30(u8 alpha, int msg, f32 x, f32 y)
+int text_draw_msg_alpha_at(u8 alpha, int msg, f32 x, f32 y)
 {
     GXColor color;
     GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
 
     tmp.a = alpha;
     color = tmp;
-    return fn_80091938(0, &color, msg, x, y, -1.0f, -1.0f, 0.0f);
+    return text_draw_msg_layer(0, &color, msg, x, y, -1.0f, -1.0f, 0.0f);
 }
 
-int fn_800919F0(GXColor* color, int msg, f32 x, f32 y)
+int text_draw_msg_at(GXColor* color, int msg, f32 x, f32 y)
 {
-    return fn_80091938(0, color, msg, x, y, -1.0f, -1.0f, 0.0f);
+    return text_draw_msg_layer(0, color, msg, x, y, -1.0f, -1.0f, 0.0f);
 }
 
 /*
- * Not in the DOL: the alpha variant of fn_800919C4, stripped by the linker as
+ * Not in the DOL: the alpha variant of text_draw_msg, stripped by the linker as
  * nothing calls it. Its colour template is the unused one in .rodata between
- * those of fn_80091A30 and fn_800918E0, so it is kept here (stand-in).
+ * those of text_draw_msg_alpha_at and text_draw_codes_alpha_at, so it is kept here (stand-in).
  */
 int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
@@ -102,53 +102,53 @@ int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spa
 
     tmp.a = alpha;
     color = tmp;
-    return fn_80091938(0, &color, msg, x, y, sx, sy, spacing);
+    return text_draw_msg_layer(0, &color, msg, x, y, sx, sy, spacing);
 }
 
-int fn_800919C4(GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int text_draw_msg(GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
-    return fn_80091938(0, color, msg, x, y, sx, sy, spacing);
+    return text_draw_msg_layer(0, color, msg, x, y, sx, sy, spacing);
 }
 
-int fn_80091938(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     u16 codes[0x100];
-    int count = fn_800911B8(0x100, codes, msg);
+    int count = text_get_message(0x100, codes, msg);
 
-    return fn_800913E0(layer, color, count, codes, x, y, sx, sy, spacing);
+    return text_draw_codes_layer(layer, color, count, codes, x, y, sx, sy, spacing);
 }
 
-int fn_800918E0(u8 alpha, int count, u16* codes, f32 x, f32 y)
+int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y)
 {
     GXColor color;
     GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
 
     tmp.a = alpha;
     color = tmp;
-    return fn_800913E0(0, &color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
+    return text_draw_codes_layer(0, &color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
-int fn_80091894(GXColor* color, int count, u16* codes, f32 x, f32 y)
+int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y)
 {
-    return fn_800913E0(0, color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
+    return text_draw_codes_layer(0, color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
-int fn_80091848(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
     GXColor tmp = { 0x80, 0x80, 0x80, 0x00 };
 
     tmp.a = alpha;
     color = tmp;
-    return fn_800913E0(0, &color, count, codes, x, y, sx, sy, spacing);
+    return text_draw_codes_layer(0, &color, count, codes, x, y, sx, sy, spacing);
 }
 
-int fn_80091810(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int text_draw_codes(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
-    return fn_800913E0(0, color, count, codes, x, y, sx, sy, spacing);
+    return text_draw_codes_layer(0, color, count, codes, x, y, sx, sy, spacing);
 }
 
-int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     TextState* ts = &text_state;
     f32 cell;
@@ -235,7 +235,7 @@ int fn_800913E0(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, 
     return 1;
 }
 
-int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
+int text_measure(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
 {
     int gw;
     u32 code;
@@ -303,14 +303,14 @@ int fn_80091250(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spaci
     return 1;
 }
 
-int fn_800911B8(int max, u16* out, int index)
+int text_get_message(int max, u16* out, int index)
 {
-    u32 off = lbl_800ECAA0[index];
-    u16* p = lbl_800F157C + off;
+    u32 off = text_msg_index[index];
+    u16* p = text_bank + off;
     int count = 0;
 
     for (;;) {
-        int n = fn_800910E0(p, max, &count, out);
+        int n = text_expand_node(p, max, &count, out);
         if (p[n - 1] & 0x8000) {
             break;
         }
@@ -319,7 +319,7 @@ int fn_800911B8(int max, u16* out, int index)
     return count;
 }
 
-int fn_800910E0(u16* node, int max, int* count, u16* out)
+int text_expand_node(u16* node, int max, int* count, u16* out)
 {
     int c;
     int used = 1;
@@ -327,11 +327,11 @@ int fn_800910E0(u16* node, int max, int* count, u16* out)
 
     if (head & 0x4000) {
         int left = head & 0x3F;
-        u16* sub = lbl_800F157C + lbl_800ECAA0[node[1] & 0x3FFF];
+        u16* sub = text_bank + text_msg_index[node[1] & 0x3FFF];
 
         sub += (head >> 6) & 0x7F;
         while (left != 0) {
-            int n = fn_800910E0(sub, max, count, out);
+            int n = text_expand_node(sub, max, count, out);
             if (sub[n - 1] & 0x8000) {
                 break;
             }
@@ -349,7 +349,7 @@ int fn_800910E0(u16* node, int max, int* count, u16* out)
     return used;
 }
 
-int fn_80090FE8(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
+int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
 {
     char buf[0x100];
     u16 codes[0x100];
@@ -360,13 +360,13 @@ int fn_80090FE8(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
     }
     va_start(args, y);
     vsnprintf(buf, 0x100, fmt, args);
-    return fn_800918E0(alpha, fn_80090D1C(0x100, codes, style, buf), codes, x, y);
+    return text_draw_codes_alpha_at(alpha, text_format_codes(0x100, codes, style, buf), codes, x, y);
 }
 
-int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...)
+int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
 {
-    int base_a = (lbl_800F157C[lbl_800ECAA0[2]] & 0x1FFF) | 0x2000;
-    int base_b = lbl_800F157C[lbl_800ECAA0[3]] & 0x1FFF;
+    int base_a = (text_bank[text_msg_index[2]] & 0x1FFF) | 0x2000;
+    int base_b = text_bank[text_msg_index[3]] & 0x1FFF;
     char buf[0x100];
     va_list args;
     int n = 0;
@@ -425,7 +425,7 @@ int fn_80090D1C(int max, u16* out, int style, const char* fmt, ...)
     return n;
 }
 
-int fn_80090BC4(int x, int y, int w, int h, GXColor* color)
+int text_draw_box(int x, int y, int w, int h, GXColor* color)
 {
     static const GXColor col_default = { 0x40, 0x20, 0x20, 0x80 };
     TextState* ts = &text_state;

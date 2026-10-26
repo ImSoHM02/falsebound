@@ -48,16 +48,16 @@ static void fx_swirl_c_place_r1(void* unused, FxSwirlWork_fxswirlcplacer1* w, Fx
         q = (s32)(k17 * (f32)p);
         for (k = 0; k < 16; k++) {
             a = (k * 0x10000) / 16 + j * 0x7538;
-            f = __fabs(w->kc[2] * fn_800A99F4(a));
+            f = __fabs(w->kc[2] * math_sin(a));
             s->sizeC[j][k] = w->kc[3] + (f32)f;
-            f = __fabs(w->kc[0] * fn_800A99F4(a2));
-            r = fn_800A99F4(p);
+            f = __fabs(w->kc[0] * math_sin(a2));
+            r = math_sin(p);
             r = r * (w->kc[1] + (f32)f);
-            h = w->kc[0] * fn_800A99F4(p);
-            s->ringC[j][k].x = r * fn_800A99F4(a);
-            s->ringC[j][k].y = s->k24 + (s->k28 + (h * fn_800A99F4(a2) + w->kc[4] * fn_800A99F4(p)));
-            zz = w->kc[5] * fn_800A99F4(q);
-            s->ringC[j][k].z = r * fn_800A99F4(a + 0x4000) - zz;
+            h = w->kc[0] * math_sin(p);
+            s->ringC[j][k].x = r * math_sin(a);
+            s->ringC[j][k].y = s->k24 + (s->k28 + (h * math_sin(a2) + w->kc[4] * math_sin(p)));
+            zz = w->kc[5] * math_sin(q);
+            s->ringC[j][k].z = r * math_sin(a + 0x4000) - zz;
             a2 += 0x1853;
         }
         if (p < 0x3000) {

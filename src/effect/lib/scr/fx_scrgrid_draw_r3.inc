@@ -49,7 +49,7 @@ static void fx_scrgrid_draw_r3(void* unused, FxScrGridWork_fxscrgriddrawr3* w, F
     s32 j;
 
     gb = &w->g[0] - 34;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

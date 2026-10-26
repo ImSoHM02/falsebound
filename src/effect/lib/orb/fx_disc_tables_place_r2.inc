@@ -77,12 +77,12 @@ static void fx_disc_tables_place_r2(void* unused, FxDiscTabWork_fxdisctablesplac
         fy = rb * (f32)(j + 1) * 0.0625f;
         for (k = 0; k <= 32; k++) {
             a = (k * 0x10000) / 32;
-            f1 = 16384.0f * fn_800A99F4(a3);
+            f1 = 16384.0f * math_sin(a3);
             b = (s32)((f32)a + f1);
-            w->ta[j][k] = fz * fn_800A99F4(a + 0x4000);
-            w->tb[j][k] = fz * fn_800A99F4(a);
-            w->tc[j][k] = fy * fn_800A99F4(b + 0x4000);
-            w->td[j][k] = fy * fn_800A99F4(b);
+            w->ta[j][k] = fz * math_sin(a + 0x4000);
+            w->tb[j][k] = fz * math_sin(a);
+            w->tc[j][k] = fy * math_sin(b + 0x4000);
+            w->td[j][k] = fy * math_sin(b);
         }
         a3 += 0x2453;
     }

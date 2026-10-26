@@ -28,9 +28,9 @@ static void fx_swirl2_place(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
             w->pos[i] = ctl->src;
         }
         s->pos[i].x = 0.0f;
-        s->pos[i].y = -s->k * fn_800A99F4(t);
+        s->pos[i].y = -s->k * math_sin(t);
         s->pos[i].z = 0.0f;
-        fa = __fabs(c * fn_800A99F4(i * 0x3268));
+        fa = __fabs(c * math_sin(i * 0x3268));
         k = (a * (f32)t) / 16384.0f;
         s->scale[i] = k + (b + (f32)fa);
         PSVECAdd(&w->pos[i], &s->pos[i], &s->pos[i]);

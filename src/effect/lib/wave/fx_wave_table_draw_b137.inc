@@ -40,7 +40,7 @@ static void fx_wave_table_draw_b137(FxWaveHost230* host, FxWaveWork_fxwavetabled
     s32 i;
     s32 bias;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

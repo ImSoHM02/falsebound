@@ -39,7 +39,7 @@ static void fx_model8_draw_z020(void* unused, FxModel8DrawWork_fxmodel8drawr3_fx
     s32 k;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

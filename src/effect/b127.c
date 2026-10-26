@@ -72,11 +72,11 @@ static s32 fx_dual128_init_p7(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
         f32 zero = 0.0f; \
         f = w->ctl.frame; \
         if (f >= 0x76 && f < 0x9B) { \
-            fn_800A99F4(f << 13); \
-            s2 = fn_800A99F4((w->ctl.frame << 14) + 0x4000); \
+            math_sin(f << 13); \
+            s2 = math_sin((w->ctl.frame << 14) + 0x4000); \
             t = 5.0f * (f32)(f - 0x76); \
             amp = (5.0f - t / 37.0f) * s2; \
-            fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000); \
+            math_sin(w->ctl.frame * 0x3000 + 0x4000); \
             c->cam[2] = c->cam[0]; \
             c->cam[3] = c->cam[1]; \
             c->cam[2].y = c->cam[2].y + amp; \

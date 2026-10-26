@@ -22,7 +22,7 @@ static void fx_spire_bolts_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     f32 v0;
     f32 v1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

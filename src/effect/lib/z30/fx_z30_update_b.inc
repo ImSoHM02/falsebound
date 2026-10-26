@@ -29,7 +29,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
     s32 m;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     w->dst = ctl->p20;
     w->dst.y = zero;
     for (m = 0; m < 2; m++) {
@@ -90,7 +90,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
         col.g = (w->light_rgb[1] * w->light_lv) / 16384;
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     ctl->running = 1;

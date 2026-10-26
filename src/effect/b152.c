@@ -528,9 +528,9 @@ static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s)
         h = (s->len * (f32)t) / 16384.0f;
         for (k = 0; k <= 8; k++) {
             a = base + (k * 0x10000) / 8;
-            s->ring_u[j][k].x = r * fn_800A99F4(a);
+            s->ring_u[j][k].x = r * math_sin(a);
             s->ring_u[j][k].y = h;
-            s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->ring_u[j][k].z = r * math_sin(a + 0x4000);
         }
     }
 }
@@ -561,7 +561,7 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     s32 k0;
     s32 k1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tsu = w->su * w->frame;
     tsv = w->sv * w->frame;
     du = w->du;
@@ -707,8 +707,8 @@ static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s)
             }
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
-                s->sin_b[i][j][k] = r * fn_800A99F4(a);
-                s->cos_b[i][j][k] = r * fn_800A99F4(a + 0x4000);
+                s->sin_b[i][j][k] = r * math_sin(a);
+                s->cos_b[i][j][k] = r * math_sin(a + 0x4000);
             }
         }
     }
@@ -735,7 +735,7 @@ static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     GfxOT* ot;
     s32 bias;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -850,7 +850,7 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     s32 h;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -990,11 +990,11 @@ static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s)
         }
         for (k = 0; k < 64; k++) {
             f = (r * (f32)t) / 16384.0f;
-            y = f * fn_800A99F4(a1);
-            c = f * fn_800A99F4(a1 + 0x4000);
-            s->helix_w[i][k].x = c * fn_800A99F4(a2);
+            y = f * math_sin(a1);
+            c = f * math_sin(a1 + 0x4000);
+            s->helix_w[i][k].x = c * math_sin(a2);
             s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = c * fn_800A99F4(a2 + 0x4000);
+            s->helix_w[i][k].z = c * math_sin(a2 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
             a1 += 0x2358;
             a2 += 0x5358;
@@ -1030,7 +1030,7 @@ static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     u8 cg2;
     u8 cb2;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -1123,7 +1123,7 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     GfxOT* ot;
 
     h = w->frame % 8;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -1264,8 +1264,8 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

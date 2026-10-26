@@ -52,8 +52,8 @@ static void fx_halo33_place_r3(void* unused, FxHalo33Work_fxhalo33placer3* w, Fx
     PSVECAdd(&w->center, &s->cen, &s->cen);
     for (k = 0; k <= 32; k++) {
         a = off + (k * 0x10000) / 32;
-        sn = fn_800A99F4(a);
-        cs = fn_800A99F4(a + 0x4000);
+        sn = math_sin(a);
+        cs = math_sin(a + 0x4000);
         p = w->prog;
         f3 = (w->kb * (f32)p) / 16384.0f;
         f4 = (w->ka * (f32)p) / 16384.0f;

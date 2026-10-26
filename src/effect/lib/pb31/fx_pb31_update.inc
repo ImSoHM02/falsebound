@@ -14,7 +14,7 @@ static void fx_pb31_update(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w)
     s32 fin;
     s32 done;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     w->src = ctl->src;
     w->dst = ctl->p20;

@@ -14,7 +14,7 @@ static inline void fx_flare_step(FxWaveCtl* ctl, FxFlareWork* fl, FxFlareScratch
     s32 p;
 
     fl->mask = a;
-    fn_800A1998();
+    gfx_get_ot();
     sc->pos = ctl->src;
     k = fl->fade;
     if (k < 0) {

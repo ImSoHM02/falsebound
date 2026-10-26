@@ -25,7 +25,7 @@ static void fx_heal_streaks_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s
         } else if (p > 0x4000) {
             p = 0x4000;
         }
-        r = w->srad + (f32)fx_fabs(w->swob * fn_800A99F4(tb));
+        r = w->srad + (f32)fx_fabs(w->swob * math_sin(tb));
         pp = p;
         for (j = 0; j < 2; j++) {
             if (pp < 0) {
@@ -34,17 +34,17 @@ static void fx_heal_streaks_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s
                 pp = 0x4000;
             }
             if (j == 0) {
-                s->spos[i][j].x = r * fn_800A99F4(ta);
-                s->spos[i][j].y = w->sheight * fn_800A99F4(pp);
-                s->spos[i][j].z = r * fn_800A99F4(ta + 0x4000);
+                s->spos[i][j].x = r * math_sin(ta);
+                s->spos[i][j].y = w->sheight * math_sin(pp);
+                s->spos[i][j].z = r * math_sin(ta + 0x4000);
             } else {
-                s->spos[i][j].x = r * fn_800A99F4(ta);
-                s->spos[i][j].y = w->sheight * fn_800A99F4(pp);
-                s->spos[i][j].z = r * fn_800A99F4(ta + 0x4000);
+                s->spos[i][j].x = r * math_sin(ta);
+                s->spos[i][j].y = w->sheight * math_sin(pp);
+                s->spos[i][j].z = r * math_sin(ta + 0x4000);
             }
             pp -= w->slen;
         }
-        s->ssz[i] = w->ssize + (f32)fx_fabs(w->swsize * fn_800A99F4(tb));
+        s->ssz[i] = w->ssize + (f32)fx_fabs(w->swsize * math_sin(tb));
         if (p < 0x2000) {
             s->sa[i] = a0;
         } else {

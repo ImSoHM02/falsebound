@@ -253,21 +253,21 @@ typedef struct GfxState {
 void gfx_set_z_mode(s32 mode);               /* gxcache_z_mode */
 void gxcache_z_mode(s32 mode);               /* depth mode: bit 0 update, bit 1 no test */
 void gxcache_dst_alpha(s32 enable, s32 alpha);  /* GXSetDstAlpha */
-void fn_800A0000(s32 dither);             /* gxcache_dither */
+void gfx_set_dither(s32 dither);             /* gxcache_dither */
 void gxcache_dither(s32 dither);
 void gxcache_point_size(s32 size, s32 offs);     /* GXSetPointSize */
-void fn_800A00FC(s32 width, s32 offs);    /* gxcache_line_width */
+void gfx_set_line_width(s32 width, s32 offs);    /* gxcache_line_width */
 void gxcache_line_width(s32 width, s32 offs);    /* GXSetLineWidth */
-void fn_800A0300(uintptr_t alpha);        /* gxcache_alpha_update */
+void gfx_cmd_alpha_update(uintptr_t alpha);        /* gxcache_alpha_update */
 void gxcache_alpha_update(s32 alpha);              /* GXSetAlphaUpdate */
-void fn_800A0480(uintptr_t color);        /* gxcache_color_update */
+void gfx_cmd_color_update(uintptr_t color);        /* gxcache_color_update */
 void gxcache_color_update(s32 color);              /* GXSetColorUpdate */
 void gxcache_tev_swap_mode(s32 stage, s32 ras, s32 tex); /* GXSetTevSwapMode */
 void gxcache_tev_swap_table(s32 table, GameSwap* sel);    /* GXSetTevSwapModeTable, NULL = identity */
 void gxcache_blend_mode(GameBlend* blend);       /* GXSetBlendMode, NULL = entry 1 of the blend table */
 void gxcache_alpha_compare(s32 mode);               /* bit 0 alpha test (> 0), bit 1 early z off */
 void gxcache_tev_order(s32 stage, s32 coord, s32 map); /* TEV order + tex coord gen, -1 = none */
-void fn_800A147C(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
+void gfx_set_tex_coord_gen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx);
 void gxcache_tev_stage(s32 stage, GameTevIn* in);      /* TEV stage inputs, NULL = vertex colour only */
 void gxcache_tex_count(s32 count);              /* number of textures: tex coord vtx descs, TEV stages, tex gens */
 void gxcache_current_mtx(s32 mtx);                /* GXSetCurrentMtx via the pos matrix id table */
@@ -283,23 +283,23 @@ u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio);
 void gfx_queue_color_update(u32 color, GfxOT* ot, u32 prio);
 u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio);
 void gfx_queue_tex_capture(s32 slot, GfxOT* ot, u32 prio);
-u8* fn_800A08A0(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
-void fn_800A0958(GfxPrim* prim, GfxOT* ot, u32 prio);
-u8* fn_800A09B0(u8* cursor);
-u8* fn_800A0A24(void);
+u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
+void gfx_group_end(GfxPrim* prim, GfxOT* ot, u32 prio);
+u8* gfx_group_begin_at(u8* cursor);
+u8* gfx_group_begin(void);
 u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio); /* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
 void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio);            /* the usual submit call */
 void gfx_draw_prim(GfxPrim* prim);                                  /* draw one prim */
 void gfx_replay_node(GfxPrim* node);                                  /* replay one list node */
 void gfx_replay_ot(GfxOT* ot);
-GfxOT* fn_800A1998(void);                                         /* &g_gfx_ot */
+GfxOT* gfx_get_ot(void);                                         /* &g_gfx_ot */
 void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift);
 void gfx_end_frame(s32 flush);
-void fn_800A1A78(void);                                           /* HSD_StateInvalidate(-1) */
+void gfx_invalidate_hsd_state(void);                                           /* HSD_StateInvalidate(-1) */
 void gfx_set_2d_state(void);                                           /* put the 2D GX state in place */
 void gfx_begin_frame(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
-s32 fn_800A1CA8(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
-s32 fn_800A1DF0(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
+s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
+s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
 
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b);
 GameBlend game_blend_get(s32 mode);
@@ -307,8 +307,8 @@ void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync);
 void tex_buf_free(GameTexBuf* buf);
 GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d);
 GameTexBuf* tex_buf_alloc_screen(u32 format);
-s32 fn_8009F43C(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
-s32 fn_8009F4A0(GfxPrim* prim, s32 slot, u32 arg);
+s32 prim_set_slot_tex(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d);
+s32 prim_set_slot_tex_keep_mode(GfxPrim* prim, s32 slot, u32 arg);
 GameTexBuf* tex_slot_get(s32 slot);
 s32 tex_slot_capture(s32 slot, u8 clear, u8 sync);
 void tex_slots_free_scratch(void);

@@ -56,8 +56,8 @@ static void fx_wave_shape_n1(void* unused, FxWaveWork_fxwaveshapen1* w, FxWaveSc
     PSVECAdd(&s->org, &s->point0, &s->point0);
     for (k = 0; k <= 32; k++) {
         a = base + (k << 16) / 32;
-        sn = fn_800A99F4(a);
-        cs = fn_800A99F4(a + 0x4000);
+        sn = math_sin(a);
+        cs = math_sin(a + 0x4000);
         rb = w->kb * (f32)w->t / 16384.0f;
         ra = w->ka * (f32)w->t / 16384.0f;
         if (w->t < 0x2000) {

@@ -21,7 +21,7 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     s32 done;
     s32 fin;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     if (w->npts == 0) {
         w->npts = 1;

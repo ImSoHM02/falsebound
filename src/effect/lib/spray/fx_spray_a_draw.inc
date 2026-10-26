@@ -43,7 +43,7 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
     ch = w->atlas[5];
     rem = FX_MOD(cw * w->frame, w->atlas[0]);
     cell = w->atlas[2] + rem;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -117,8 +117,8 @@ static void fx_spray_a_draw(FxWaveHost230* host, FxSprayA* w, FxSprayScratchA* s
             math_world_to_view(&s->pts[i], host->view, &tmpx.pos, &zr);
             c = tmpx.pos;
             sz = s->size[i];
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;

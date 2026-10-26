@@ -27,7 +27,7 @@ static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s)
     u8 cg;
     u8 cb;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->step;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -105,8 +105,8 @@ static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s)
                     q.color.a = s->alpha1[i];
                     va = p2.pos;
                     sz = s->size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q.v[0].pos = va;
                     q.v[1].pos = va;
                     q.v[2].pos = va;
@@ -127,8 +127,8 @@ static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s)
                     q2.color.a = s->alpha1[i];
                     vb = p2.pos;
                     sz = s->size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q2.v[0].pos = vb;
                     q2.v[1].pos = vb;
                     q2.v[2].pos = vb;
@@ -155,8 +155,8 @@ static void fx_orbs3_draw(FxOrbView* view3d, FxOrbs3Work* w, FxOrbs3Scratch* s)
                     q3.color.a = s->alpha2[i];
                     vc = p2.pos;
                     sz = 1.5f * s->size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q3.v[0].pos = vc;
                     q3.v[1].pos = vc;
                     q3.v[2].pos = vc;

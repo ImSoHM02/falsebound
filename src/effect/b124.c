@@ -43,11 +43,11 @@ static inline void fx_b124_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACEB0(t0, 0, 0x1B);
-    fn_800ACEB0(t0, 1, 0x1A);
-    fn_800ACEB0(t0, 2, 0x16);
-    fn_800ACEB0(t0, 3, 0x15);
-    fn_800ACEB0(t1, 0, 1);
+    battle_model_set_attach_joint(t0, 0, 0x1B);
+    battle_model_set_attach_joint(t0, 1, 0x1A);
+    battle_model_set_attach_joint(t0, 2, 0x16);
+    battle_model_set_attach_joint(t0, 3, 0x15);
+    battle_model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -94,8 +94,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -106,12 +106,12 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 0, &d->b[0]);
-    fn_800ACE40(t0, 1, &d->a[0]);
-    fn_800ACE40(t0, 2, &d->b[1]);
-    fn_800ACE40(t0, 3, &d->a[1]);
-    fn_800ACE40(t0, 0, &d->pos[0]);
-    fn_800ACE40(t0, 2, &d->pos[1]);
+    battle_model_attach_pos(t0, 0, &d->b[0]);
+    battle_model_attach_pos(t0, 1, &d->a[0]);
+    battle_model_attach_pos(t0, 2, &d->b[1]);
+    battle_model_attach_pos(t0, 3, &d->a[1]);
+    battle_model_attach_pos(t0, 0, &d->pos[0]);
+    battle_model_attach_pos(t0, 2, &d->pos[1]);
     if (w->ctl.frame >= 0x3E && d->on[1] < 13) {
         d->on[1]++;
     }
@@ -140,10 +140,10 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
             f32 dz;
             f32 dx;
 
-            dx = 0.0f * fn_800A99F4(f << 13);
+            dx = 0.0f * math_sin(f << 13);
             t = 8.0f * (f32)(f - 0x46);
-            amp = (8.0f - t / 50.0f) * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-            dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+            amp = (8.0f - t / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
+            dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
             d->cam[2] = d->cam[0];
             d->cam[3] = d->cam[1];
             d->cam[2].y = d->cam[2].y + amp;

@@ -16,7 +16,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     s32 l;
     f32 f;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     sc.pos.x = 0.0f;
     sc.pos.y = 0.0f;
     sc.pos.z = 0.0f;
@@ -27,7 +27,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     for (i = 0; i < ((FxTargets*)arg)->nb; i++) {
         w->idx = i;
         w->cur = w->tgt[i];
-        fn_800A5828(model_get_index(((FxTargets*)arg)->b[i]), (f32*)&sz);
+        monster_get_size(model_get_index(((FxTargets*)arg)->b[i]), (f32*)&sz);
         if (sz.x < sz.z) {
             f = sz.z / 40.0f;
         } else {

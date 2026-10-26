@@ -40,7 +40,7 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     v0 = w->atlas_c[3];
     ch = w->atlas_c[5];
     rem = FX_MOD(cw * w->frame, w->atlas_c[0]);
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;
@@ -113,8 +113,8 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 math_world_to_view(&sc->pos_c[i][k], ctl->view, &p2.pos, &depth);
                 vc = p2.pos;
                 sz = sc->size_c[i][k];
-                su = sz * fn_800A99F4(-0x2000);
-                sv = sz * fn_800A99F4(0x2000);
+                su = sz * math_sin(-0x2000);
+                sv = sz * math_sin(0x2000);
                 q.v[0].pos = vc;
                 q.v[1].pos = vc;
                 q.v[2].pos = vc;
@@ -145,8 +145,8 @@ static void fx_s80b_draw(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
                 math_world_to_view(&sc->pos_d[i][k], ctl->view, &p2.pos, &depth);
                 vd = p2.pos;
                 sz = sc->size_d[i][k];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q3.v[0].pos = vd;
                 q3.v[1].pos = vd;
                 q3.v[2].pos = vd;

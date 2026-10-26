@@ -55,17 +55,17 @@ static void fx_swarm128_place(void* unused, FxSwarm128Work* w, FxSwarm128Scratch
             p = 0;
             w->org[i] = w->start[i % 2];
         }
-        r = w->k3468 * fn_800A99F4(p);
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
-        f2 = w->k3474 * fn_800A99F4(a3);
+        r = w->k3468 * math_sin(p);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
+        f2 = w->k3474 * math_sin(a3);
         f2 = w->k3470 + f2;
-        f1 = fn_800A99F4(p);
+        f1 = math_sin(p);
         f1 = f1 * f2;
         s->size[i] = w->k346c + f1;
-        s->pts[i].x = x * fn_800A99F4(a2);
+        s->pts[i].x = x * math_sin(a2);
         s->pts[i].y = y;
-        s->pts[i].z = x * fn_800A99F4(a2 + 0x4000);
+        s->pts[i].z = x * math_sin(a2 + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
         if (p < 0x2000) {
             s->alpha[i] = w->amax;

@@ -12,7 +12,7 @@
 
 /*
  * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load with no
- * clrlwi of their own and use the returns of fn_80091B70 / fn_80091B60 without one, so this unit saw an int first
+ * clrlwi of their own and use the returns of text_newline_code / text_space_code without one, so this unit saw an int first
  * parameter and int returns (the definitions take a u8 and return a u16; both narrow or zero-extend inside the callee:
  * asset_path.c clrlwi's its kind on entry, text.c returns an lhz). The values are the same: the kinds passed are
  * 0..5 and the text codes are zero-extended halfwords. The header declarations are renamed while they are read so
@@ -39,48 +39,48 @@ s32 asset_load(int kind, u8 sub, int id);
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #ifndef TARGET_PC
-#define fn_80091B60 fn_80091B60_hdr
-#define fn_80091B70 fn_80091B70_hdr
+#define text_space_code text_space_code_hdr
+#define text_newline_code text_newline_code_hdr
 #endif
 #include <game/text.h>
 #ifndef TARGET_PC
-#undef fn_80091B60
-#undef fn_80091B70
-int fn_80091B60(void); /* TextState.space_code */
-int fn_80091B70(void); /* TextState.newline_code */
+#undef text_space_code
+#undef text_newline_code
+int text_space_code(void); /* TextState.space_code */
+int text_newline_code(void); /* TextState.newline_code */
 #endif
 #include <game/unit_8009C110.h>
 #include <game/unit_800A9AB8.h>
 
 /* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */
-extern u8 lbl_8017AFE8[];
-extern u16 lbl_8017AF80[];
+extern u8 evt_commands[];
+extern u16 evt_offsets[];
 
 /* From other game units (not matched yet); move to their headers later. */
 int sys_scene_get(int which); /* unit_8009C110.c: scene getter (1: current scene) */
 
-/* The script commands (the handler table lbl_8018CD40 is indexed by the first byte of a command). */
-u8* fn_800D2044(u8* pc, int* wait);
-u8* fn_800D2070(u8* pc, int* wait);
-u8* fn_800D20A8(u8* pc, int* wait);
-u8* fn_800D20B4(u8* pc, int* wait);
-u8* fn_800D20E4(u8* pc, int* wait);
-u8* fn_800D2134(u8* pc, int* wait);
-u8* fn_800D215C(u8* pc, int* wait);
-u8* fn_800D21D0(u8* pc, int* wait);
-u8* fn_800D2218(u8* pc, int* wait);
-u8* fn_800D2258(u8* pc, int* wait);
-u8* fn_800D22A0(u8* pc, int* wait);
-u8* fn_800D22DC(u8* pc, int* wait);
-u8* fn_800D24BC(u8* pc, int* wait);
-u8* fn_800D2684(u8* pc, int* wait);
-u8* fn_800D2814(u8* pc, int* wait);
-u8* fn_800D286C(u8* pc, int* wait);
-u8* fn_800D2960(u8* pc, int* wait);
-u8* fn_800D2A48(u8* pc, int* wait);
-u8* fn_800D2AD4(u8* pc, int* wait);
-u8* fn_800D2F30(u8* pc, int* wait);
-u8* fn_800D2FA0(u8* pc, int* wait);
+/* The script commands (the handler table evt_cmd_table is indexed by the first byte of a command). */
+u8* evt_cmd_no_shadow(u8* pc, int* wait);
+u8* evt_cmd_mark(u8* pc, int* wait);
+u8* evt_cmd_end(u8* pc, int* wait);
+u8* evt_cmd_return(u8* pc, int* wait);
+u8* evt_cmd_call(u8* pc, int* wait);
+u8* evt_cmd_jump(u8* pc, int* wait);
+u8* evt_cmd_sound_fade(u8* pc, int* wait);
+u8* evt_cmd_sound(u8* pc, int* wait);
+u8* evt_cmd_picture_alpha(u8* pc, int* wait);
+u8* evt_cmd_curtain_color(u8* pc, int* wait);
+u8* evt_cmd_curtain_alpha(u8* pc, int* wait);
+u8* evt_cmd_window(u8* pc, int* wait);
+u8* evt_cmd_talk(u8* pc, int* wait);
+u8* evt_cmd_effect(u8* pc, int* wait);
+u8* evt_cmd_camera(u8* pc, int* wait);
+u8* evt_cmd_joint_mask(u8* pc, int* wait);
+u8* evt_cmd_anim(u8* pc, int* wait);
+u8* evt_cmd_picture(u8* pc, int* wait);
+u8* evt_cmd_wait(u8* pc, int* wait);
+u8* evt_cmd_unload(u8* pc, int* wait);
+u8* evt_cmd_load(u8* pc, int* wait);
 
 /* 16-bit big-endian value at p[i], p[i + 1]. */
 #define EVT_U16(p, i) ((u16)(((p)[i] << 8) | (p)[(i) + 1]))
@@ -133,17 +133,17 @@ static const u16 evt_model_ids[24] = {
     0x0C80, 0x0C81, 0x0CE4, 0x0E74, 0x0E75, 0x0ED8, 0x0F3C, 0x125C,
 };
 
-EvtState lbl_801D10B8;
+EvtState evt_state;
 
 /* The script commands, indexed by the first byte of a command. */
-EvtCmdFn lbl_8018CD40[21] = {
-    fn_800D2FA0, fn_800D2F30, fn_800D2AD4, fn_800D2A48, fn_800D2960, fn_800D286C, fn_800D2814,
-    fn_800D2684, fn_800D24BC, fn_800D22DC, fn_800D22A0, fn_800D2258, fn_800D2218, fn_800D21D0,
-    fn_800D215C, fn_800D2134, fn_800D20E4, fn_800D20B4, fn_800D20A8, fn_800D2070, fn_800D2044,
+EvtCmdFn evt_cmd_table[21] = {
+    evt_cmd_load, evt_cmd_unload, evt_cmd_wait, evt_cmd_picture, evt_cmd_anim, evt_cmd_joint_mask, evt_cmd_camera,
+    evt_cmd_effect, evt_cmd_talk, evt_cmd_window, evt_cmd_curtain_alpha, evt_cmd_curtain_color, evt_cmd_picture_alpha, evt_cmd_sound,
+    evt_cmd_sound_fade, evt_cmd_jump, evt_cmd_call, evt_cmd_return, evt_cmd_end, evt_cmd_mark, evt_cmd_no_shadow,
 };
 
 /* Archive member offsets (word i is the start of member i, the next word its end). */
-u32 lbl_8018CD94[25] = {
+u32 evt_scene_mrg_offsets[25] = {
     0x00000000, 0x00001BC0, 0x00027D60, 0x000714E0,
     0x00129000, 0x00131960, 0x0017D240, 0x001B6620,
     0x001DC6E0, 0x00208B80, 0x00241F60, 0x0024BF00,
@@ -152,13 +152,14 @@ u32 lbl_8018CD94[25] = {
     0x0035B5C0, 0x0037B340, 0x003AF940, 0x003ECB20,
     0x0040A3C0,
 };
+/* Member offsets of Texture/EVENT.MRG for the load command (word i is the start of member i, the next word its end). */
 u32 lbl_8018CDF8[10] = {
     0x00000000, 0x00025840, 0x0004B080, 0x000708C0,
     0x00096100, 0x000BB940, 0x000E1180, 0x001069C0,
     0x0012C200, 0x001D5140,
 };
 
-int fn_800D378C(u32 id)
+int evt_start_id(u32 id)
 {
     int i;
 
@@ -170,12 +171,12 @@ int fn_800D378C(u32 id)
     if (i >= EVT_ID_COUNT) {
         return 0;
     }
-    return fn_800D34AC(i);
+    return evt_start(i);
 }
 
-int fn_800D34AC(int index)
+int evt_start(int index)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     EvtWindow* w = g->win;
     EvtModel* m;
     u32 u;
@@ -187,7 +188,7 @@ int fn_800D34AC(int index)
     /* up to the trailing padding (0x1D4 on the GameCube); the pointer members make the struct larger on x64 */
     game_memset(g, 0, GAME_OFFSETOF(EvtState, pad1D4));
     g->script = index;
-    g->pc = lbl_8017AFE8 + lbl_8017AF80[index >= 0 ? index + 1 : 0];
+    g->pc = evt_commands + evt_offsets[index >= 0 ? index + 1 : 0];
     for (i = 0; i < EVT_WINDOW_COUNT; i++, w++) {
         if (i < 3) {
             w->x = evt_win_pos[i][0];
@@ -224,23 +225,23 @@ int fn_800D34AC(int index)
     }
     g->arena = (uintptr_t) game_arena_base + 0xD38000;
     g->sel = 0xFF;
-    fn_800ACC30(1, -1, -1, -1, -1);
-    fn_800ACC30(2, -1, -1, -1, -1);
-    return fn_800D33C8();
+    ui_frame_set_palette(1, -1, -1, -1, -1);
+    ui_frame_set_palette(2, -1, -1, -1, -1);
+    return evt_run();
 }
 
-int fn_800D3480(void)
+int evt_stop(void)
 {
-    if (lbl_801D10B8.pc == NULL) {
+    if (evt_state.pc == NULL) {
         return 0;
     }
-    lbl_801D10B8.pc = NULL;
+    evt_state.pc = NULL;
     return 1;
 }
 
-int fn_800D33C8(void)
+int evt_run(void)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8* next;
     int wait;
 
@@ -248,7 +249,7 @@ int fn_800D33C8(void)
         return 0;
     }
     for (;;) {
-        next = lbl_8018CD40[*g->pc](g->pc + 1, &wait);
+        next = evt_cmd_table[*g->pc](g->pc + 1, &wait);
         switch (wait) {
         case 0:
             g->pc = next;
@@ -264,9 +265,9 @@ int fn_800D33C8(void)
     }
 }
 
-u8* fn_800D2FA0(u8* pc, int* wait)
+u8* evt_cmd_load(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 kind = EVT_U8(pc, 0);
     u8 sub = EVT_U8(pc, 1);
     u16 id = EVT_U16(pc, 2);
@@ -280,9 +281,9 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     case 0: {
         u8 slot = sub;
 
-        fn_80096F14(slot, 1);
-        fn_80096D20(slot, 0);
-        fn_80096CCC(slot, 0);
+        model_set_track_bounds(slot, 1);
+        model_set_fog(slot, 0);
+        model_set_paused(slot, 0);
         model_set_pobj_mask(slot, NULL);
         model_set_pos(slot, NULL);
         model_set_rot(slot, NULL);
@@ -293,14 +294,14 @@ u8* fn_800D2FA0(u8* pc, int* wait)
         model_set_default_set(slot, 0);
         model_play_anim(slot, 0);
         model_set_dir(slot, 1);
-        fn_8009660C(slot, -1.0f);
+        model_set_speed0(slot, -1.0f);
         if (slot >= 0x14) {
             if (asset_load_mode.mode != 0) {
                 if (id >= 0x18) {
                     return NULL;
                 }
-                start = lbl_8018CD94[id];
-                size = lbl_8018CD94[id + 1] - start;
+                start = evt_scene_mrg_offsets[id];
+                size = evt_scene_mrg_offsets[id + 1] - start;
                 model_empty(slot, 0x270F);
                 g->arena -= size;
                 if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
@@ -399,7 +400,7 @@ u8* fn_800D2FA0(u8* pc, int* wait)
     return pc + 4;
 }
 
-u8* fn_800D2F30(u8* pc, int* wait)
+u8* evt_cmd_unload(u8* pc, int* wait)
 {
     u8 a = EVT_U8(pc, 0);
     u8 b = EVT_U8(pc, 1);
@@ -422,10 +423,10 @@ u8* fn_800D2F30(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D2AD4(u8* pc, int* wait)
+u8* evt_cmd_wait(u8* pc, int* wait)
 {
     int i;
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     int cmd = EVT_NEXT8(pc);
     u8 arg = EVT_NEXT8(pc);
 
@@ -515,7 +516,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     }
     case 4:
-        if (fn_800CFFE8(arg) != 0) {
+        if (evt_window_busy(arg) != 0) {
             *wait = 2;
         } else {
             *wait = 0;
@@ -535,7 +536,7 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         int slot = arg;
         int a = model_get_set(slot, 0);
         int b = model_get_set(slot, 2);
-        int frame = (int) fn_800964C4(slot);
+        int frame = (int) model_get_frame0(slot);
         int last = model_get_anim_length(slot, -1) - 1;
 
         if (b >= 0 && b != a) {
@@ -561,10 +562,10 @@ u8* fn_800D2AD4(u8* pc, int* wait)
         break;
     case 8:
         *wait = 2;
-        if (g->sel < 3 && fn_800CFFE8(g->sel) == 0 && game_pad_query(0, 1, 0x100) != 0) {
+        if (g->sel < 3 && evt_window_busy(g->sel) == 0 && game_pad_query(0, 1, 0x100) != 0) {
             EvtWindow* w = &g->win[g->sel];
 
-            fn_800D00D8(g->sel, 0xFFFF, w->kind, w->face, w->wide);
+            evt_talk(g->sel, 0xFFFF, w->kind, w->face, w->wide);
             g->sel = 0xFF;
             snd_play(0x9003);
         }
@@ -573,9 +574,9 @@ u8* fn_800D2AD4(u8* pc, int* wait)
     return pc;
 }
 
-u8* fn_800D2A48(u8* pc, int* wait)
+u8* evt_cmd_picture(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 kind = EVT_U8(pc, 1);
     u8 i = EVT_U8(pc, 0);
     u8 a = EVT_U8(pc, 2);
@@ -609,7 +610,7 @@ u8* fn_800D2A48(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D2960(u8* pc, int* wait)
+u8* evt_cmd_anim(u8* pc, int* wait)
 {
     int slot = EVT_NEXT8(pc);
     u8 mode = EVT_NEXT8(pc);
@@ -629,7 +630,7 @@ u8* fn_800D2960(u8* pc, int* wait)
         model_set_default_set(slot, set);
         break;
     case 2:
-        fn_80096B14(slot, set);
+        model_play_set(slot, set);
         break;
     case 3:
         model_play_anim(slot, set);
@@ -638,7 +639,7 @@ u8* fn_800D2960(u8* pc, int* wait)
     return pc;
 }
 
-u8* fn_800D286C(u8* pc, int* wait)
+u8* evt_cmd_joint_mask(u8* pc, int* wait)
 {
     int idx;
     int sh;
@@ -670,7 +671,7 @@ u8* fn_800D286C(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D2814(u8* pc, int* wait)
+u8* evt_cmd_camera(u8* pc, int* wait)
 {
     u8 a = *pc++;
     u8 b = *pc++;
@@ -680,9 +681,9 @@ u8* fn_800D2814(u8* pc, int* wait)
     return pc;
 }
 
-u8* fn_800D2684(u8* pc, int* wait)
+u8* evt_cmd_effect(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
     u8 kind = EVT_U8(pc, 1);
     u8 id = EVT_U8(pc, 2);
@@ -722,9 +723,9 @@ u8* fn_800D2684(u8* pc, int* wait)
     return pc + 8;
 }
 
-u8* fn_800D24BC(u8* pc, int* wait)
+u8* evt_cmd_talk(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     EvtWindow* w;
     u8 i = EVT_U8(pc, 0);
     u8 face = EVT_U8(pc, 1);
@@ -770,7 +771,7 @@ u8* fn_800D24BC(u8* pc, int* wait)
     return pc + 4;
 }
 
-u8* fn_800D22DC(u8* pc, int* wait)
+u8* evt_cmd_window(u8* pc, int* wait)
 {
     u8 cg;
     u8 cr;
@@ -783,7 +784,7 @@ u8* fn_800D22DC(u8* pc, int* wait)
     EvtState* g;
     s16 x;
 
-    g = &lbl_801D10B8;
+    g = &evt_state;
     i = EVT_U8(pc, 0);
     flags = EVT_U8(pc, 1);
     cr = EVT_U8(pc, 2);
@@ -846,9 +847,9 @@ u8* fn_800D22DC(u8* pc, int* wait)
     return pc + 9;
 }
 
-u8* fn_800D22A0(u8* pc, int* wait)
+u8* evt_cmd_curtain_alpha(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
     u8 a = EVT_U8(pc, 1);
     u8 b = EVT_U8(pc, 2);
@@ -862,9 +863,9 @@ u8* fn_800D22A0(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D2258(u8* pc, int* wait)
+u8* evt_cmd_curtain_color(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
     u8 r = EVT_U8(pc, 1);
     u8 gg = EVT_U8(pc, 2);
@@ -878,9 +879,9 @@ u8* fn_800D2258(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D2218(u8* pc, int* wait)
+u8* evt_cmd_picture_alpha(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8 i = EVT_U8(pc, 0);
     u8 a = EVT_U8(pc, 1);
     u8 b = EVT_U8(pc, 2);
@@ -894,7 +895,7 @@ u8* fn_800D2218(u8* pc, int* wait)
     return next;
 }
 
-u8* fn_800D21D0(u8* pc, int* wait)
+u8* evt_cmd_sound(u8* pc, int* wait)
 {
     u16 id = EVT_U16(pc, 0);
 
@@ -903,7 +904,7 @@ u8* fn_800D21D0(u8* pc, int* wait)
     return pc + 2;
 }
 
-u8* fn_800D215C(u8* pc, int* wait)
+u8* evt_cmd_sound_fade(u8* pc, int* wait)
 {
     int vol = EVT_U8(pc, 0);
     u8 mode = pc[1];
@@ -915,17 +916,17 @@ u8* fn_800D215C(u8* pc, int* wait)
     return pc + 6;
 }
 
-u8* fn_800D2134(u8* pc, int* wait)
+u8* evt_cmd_jump(u8* pc, int* wait)
 {
-    u8* next = lbl_8017AFE8 + EVT_U16(pc, 0);
+    u8* next = evt_commands + EVT_U16(pc, 0);
 
     *wait = 0;
     return next;
 }
 
-u8* fn_800D20E4(u8* pc, int* wait)
+u8* evt_cmd_call(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u16 off = EVT_U16(pc, 0);
     u8* next = pc + 2;
     u8 d = g->depth;
@@ -933,15 +934,15 @@ u8* fn_800D20E4(u8* pc, int* wait)
     if (d < EVT_STACK_DEPTH) {
         g->depth = d + 1;
         g->ret[d] = next;
-        next = lbl_8017AFE8 + off;
+        next = evt_commands + off;
     }
     *wait = 0;
     return next;
 }
 
-u8* fn_800D20B4(u8* pc, int* wait)
+u8* evt_cmd_return(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
 
     if (g->depth != 0) {
         g->depth--;
@@ -951,22 +952,22 @@ u8* fn_800D20B4(u8* pc, int* wait)
     return pc;
 }
 
-u8* fn_800D20A8(u8* pc, int* wait)
+u8* evt_cmd_end(u8* pc, int* wait)
 {
     *wait = 3;
     return pc;
 }
 
-u8* fn_800D2070(u8* pc, int* wait)
+u8* evt_cmd_mark(u8* pc, int* wait)
 {
-    lbl_801D10B8.mark = lbl_8017AFE8 + EVT_U16(pc, 0);
+    evt_state.mark = evt_commands + EVT_U16(pc, 0);
     *wait = 0;
     return pc + 2;
 }
 
-u8* fn_800D2044(u8* pc, int* wait)
+u8* evt_cmd_no_shadow(u8* pc, int* wait)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     u8* next = pc + 1;
 
     g->no_shadow = pc[0] ? 1 : 0;
@@ -974,9 +975,9 @@ u8* fn_800D2044(u8* pc, int* wait)
     return next;
 }
 
-int fn_800D1CEC(void)
+int evt_update(void)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     EvtWindow* w = g->win;
     EvtScreen* s = g->screen;
     int i;
@@ -1059,14 +1060,14 @@ int fn_800D1CEC(void)
         }
     }
     for (i = 0; i < EVT_MODEL_COUNT; i++) {
-        fn_800D1BE4(i);
+        evt_run_cues(i);
     }
     return 0;
 }
 
-int fn_800D1BE4(int i)
+int evt_run_cues(int i)
 {
-    EvtModel* m = &lbl_801D10B8.model[i];
+    EvtModel* m = &evt_state.model[i];
 
     if (m->handle < 0xFF && m->kind == 0 && effect_slot_status(m->handle) != 0) {
         int group = m->arg + 1;
@@ -1094,9 +1095,9 @@ int fn_800D1BE4(int i)
     return 0;
 }
 
-int fn_800D176C(void)
+int evt_draw_3d(void)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     int i;
 
     if (g->pc == NULL) {
@@ -1108,47 +1109,47 @@ int fn_800D176C(void)
         case 0x55D4A83:
         case 0x55D4A80: {
             GXColor c0 = { 0x4E, 0x48, 0x1E, 0xFF };
-            fn_800A4A68(3, 4, &c0);
+            light_set_ambient(3, 4, &c0);
             light_begin(3);
         }
             {
                 Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
                 GXColor c1 = { 0xFF, 0xE1, 0xFF, 0xFF };
-                fn_800A48BC(4, 0xC, &c1, &p1);
+                light_set_infinite(4, 0xC, &c1, &p1);
                 light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0x9B, 0xFF, 0xFF };
                 Vec3 p2 = { 0.0f, -100.0f, -100.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                light_set_point(5, 0xC, &c2, &p2, &d2);
                 light_begin(5);
             }
             break;
         case 0x55D4A84:
         case 0x55D4A81: {
             GXColor c0 = { 0x12, 0x20, 0x0A, 0xFF };
-            fn_800A4A68(3, 4, &c0);
+            light_set_ambient(3, 4, &c0);
             light_begin(3);
         }
             {
                 Vec3 p1 = { 2000.0f, 900.0f, 2000.0f };
                 GXColor c1 = { 0x00, 0xFF, 0x9B, 0xFF };
-                fn_800A48BC(4, 0xC, &c1, &p1);
+                light_set_infinite(4, 0xC, &c1, &p1);
                 light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0x9B, 0x00, 0xFF };
                 Vec3 p2 = { 0.0f, -100.0f, -100.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                light_set_point(5, 0xC, &c2, &p2, &d2);
                 light_begin(5);
             }
             {
                 GXColor c3 = { 0x9B, 0x9B, 0xFF, 0xFF };
                 Vec3 p3 = { -100.0f, 200.0f, -100.0f };
                 HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(6, 0xC, &c3, &p3, &d3);
+                light_set_point(6, 0xC, &c3, &p3, &d3);
                 light_begin(6);
             }
             break;
@@ -1156,39 +1157,39 @@ int fn_800D176C(void)
         case 0x55D4A82: {
             Vec3 p0 = { 2000.0f, 900.0f, 2000.0f };
             GXColor c0 = { 0xFF, 0xFF, 0x00, 0xFF };
-            fn_800A48BC(3, 0xC, &c0, &p0);
+            light_set_infinite(3, 0xC, &c0, &p0);
             light_begin(3);
         }
             {
                 GXColor c1 = { 0xFF, 0xFF, 0xFF, 0xFF };
                 Vec3 p1 = { 0.0f, -100.0f, 0.0f };
                 HSD_LightPointDesc d1 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(4, 0xC, &c1, &p1, &d1);
+                light_set_point(4, 0xC, &c1, &p1, &d1);
                 light_begin(4);
             }
             {
                 GXColor c2 = { 0xFF, 0xFF, 0x00, 0xFF };
                 Vec3 p2 = { -400.0f, 200.0f, -400.0f };
                 HSD_LightPointDesc d2 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(5, 0xC, &c2, &p2, &d2);
+                light_set_point(5, 0xC, &c2, &p2, &d2);
                 light_begin(5);
             }
             {
                 GXColor c3 = { 0xFF, 0xFF, 0xFF, 0xFF };
                 Vec3 p3 = { -5000.0f, 1000.0f, 4000.0f };
                 HSD_LightPointDesc d3 = { 0.99f, 1.0f, 0 };
-                fn_800A46E4(6, 0xC, &c3, &p3, &d3);
+                light_set_point(6, 0xC, &c3, &p3, &d3);
                 light_begin(6);
             }
             break;
         default: {
             GXColor c0 = { 0xFF, 0xFF, 0xFF, 0xFF };
-            fn_800A4A68(3, 4, &c0);
+            light_set_ambient(3, 4, &c0);
             light_begin(3);
         } break;
         }
         for (i = 0; i < EVT_MODEL_COUNT; i++) {
-            if (g->anim[i] < 0x28 && fn_80097990(g->anim[i], 0) != NULL) {
+            if (g->anim[i] < 0x28 && model_capture_simple(g->anim[i], 0) != NULL) {
                 fn_8009784C();
             }
         }
@@ -1203,7 +1204,7 @@ int fn_800D176C(void)
     return 1;
 }
 
-int fn_800D0F5C(void)
+int evt_draw_2d(void)
 {
     EvtState* g;
     EvtScreen* s;
@@ -1215,7 +1216,7 @@ int fn_800D0F5C(void)
     GXColor fc2;
     GXColor tc2;
 
-    g = &lbl_801D10B8;
+    g = &evt_state;
     w = g->win;
     s = g->screen;
 
@@ -1224,10 +1225,10 @@ int fn_800D0F5C(void)
     }
     for (i = 0; i < EVT_SCREEN_COUNT; i++, s++) {
         if (s->kind < 9 && s->sub < 0xFF) {
-            fn_800D0464(s->kind, s->sub, s->index, 320, 240, -1, -1, 0, 0, -1, -1, s->alpha | 0x80808000);
+            evt_draw_image(s->kind, s->sub, s->index, 320, 240, -1, -1, 0, 0, -1, -1, s->alpha | 0x80808000);
         }
     }
-    fn_800D0318(g->curtain_color[0] | g->curtain[0].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
+    evt_fill_screen(g->curtain_color[0] | g->curtain[0].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
     for (j = 0; j < EVT_WINDOW_COUNT; j++, w++) {
         shown = 0;
         if (w->face < 0xFF || w->old_face < 0xFF) {
@@ -1239,22 +1240,22 @@ int fn_800D0F5C(void)
                 fc2 = fc;
             }
             if (w->wide) {
-                fn_800ACB0C(1, (f32) w->x, (f32) w->y, 608.0f, 96.0f, w->face_alpha);
+                ui_draw_frame_alpha(1, (f32) w->x, (f32) w->y, 608.0f, 96.0f, w->face_alpha);
             } else {
-                fn_800ACB0C(1, (f32) w->x, (f32) w->y, 128.0f, 96.0f, w->face_alpha);
+                ui_draw_frame_alpha(1, (f32) w->x, (f32) w->y, 128.0f, 96.0f, w->face_alpha);
             }
             if (w->face < 0xFF && w->old_face < 0xFF && w->face != w->old_face) {
-                fn_800D0464(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_xfade | 0x80808000);
-                fn_800D0464(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, (0x80 - w->face_xfade) | 0x80808000);
+                evt_draw_image(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_xfade | 0x80808000);
+                evt_draw_image(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, (0x80 - w->face_xfade) | 0x80808000);
             } else if (w->face < 0xFF) {
-                fn_800D0464(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
+                evt_draw_image(w->kind, w->face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
             } else if (w->old_face < 0xFF) {
-                fn_800D0464(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
+                evt_draw_image(w->kind, w->old_face, 0, w->x + 0x40, w->y + 0x30, fh - 8, 0x58, 0, 0, -1, -1, w->face_alpha | 0x80808000);
             }
             if (w->kind == 1) {
-                fn_800ACAE4(2, &fc2, (f32) (w->x + 0x10), (f32) w->y, 96.0f, 96.0f);
+                ui_draw_frame(2, &fc2, (f32) (w->x + 0x10), (f32) w->y, 96.0f, 96.0f);
             }
-            fn_800ACAE4(2, &fc2, (f32) w->x, (f32) w->y, 128.0f, 96.0f);
+            ui_draw_frame(2, &fc2, (f32) w->x, (f32) w->y, 128.0f, 96.0f);
             shown = 1;
         }
         if (w->text < 0xFFFF || w->old_text < 0xFFFF) {
@@ -1268,44 +1269,44 @@ int fn_800D0F5C(void)
             if (w->text < 0xFFFF && w->old_text < 0xFFFF && w->text != w->old_text) {
                 tc2.a = w->text_xfade;
                 if (w->wrap) {
-                    fn_800D0B58(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_wrapped(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 } else {
-                    fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_line(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
                 tc2.a = 0x80 - w->text_xfade;
                 if (w->wrap) {
-                    fn_800D0B58(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_wrapped(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 } else {
-                    fn_800D0A88(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_line(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
             } else if (w->text < 0xFFFF) {
                 if (w->wrap) {
-                    fn_800D0B58(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_wrapped(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 } else {
-                    fn_800D0A88(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_line(shown, w->text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
             } else if (w->old_text < 0xFFFF) {
                 if (w->wrap) {
-                    fn_800D0B58(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_wrapped(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 } else {
-                    fn_800D0A88(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
+                    evt_draw_msg_line(shown, w->old_text, &tc2, (f32) (w->x + 0x80), (f32) w->y);
                 }
             }
             if (g->sel == j && w->face < 0xFF) {
                 u32 icon = sys_frame_count_get() / 10 % 3 + 0x4A;
 
-                fn_800ABB84(icon, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
+                ui_draw_icon_alpha(icon, (f32) (w->x + 0x250), (f32) (w->y + 0x50), 16.0f, 16.0f, 0x80);
             }
         }
     }
-    fn_800D0318(g->curtain_color[1] | g->curtain[1].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
+    evt_fill_screen(g->curtain_color[1] | g->curtain[1].alpha, 0.0f, 0.0f, 640.0f, 480.0f);
     if (sys_step_get() == 0) {
         tex_slot_main_capture(0, 1);
     }
     return 1;
 }
 
-void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
+void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
 {
     u16 punct[0x100];
     u16 text[0x100];
@@ -1323,13 +1324,13 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
     int k;
     int n; /* the punctuation count first, then the line's y offset (the original reuses one variable: its second live range becomes a compiler temp, which lets MWCC copy the zero from i) */
 
-    nl = fn_80091B70();
-    sp = fn_80091B60();
-    n = fn_800911B8(0x100, punct, 4);
-    nt = fn_800911B8(0x100, text, msg);
+    nl = text_newline_code();
+    sp = text_space_code();
+    n = text_get_message(0x100, punct, 4);
+    nt = text_get_message(0x100, text, msg);
     len = 0;
     lines = 0;
-    cnt = n + fn_80090D1C(0x100 - n, &punct[n], 0, "!?");
+    cnt = n + text_format_codes(0x100 - n, &punct[n], 0, "!?");
     for (i = 0; i < cnt; i++) {
         punct[i] |= 0x2000;
     }
@@ -1363,9 +1364,9 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
         }
         if (flush) {
             if (framed) {
-                fn_800D0900(len, line, color, x, y + (f32) n, 24.0f, 24.0f, 1.0f);
+                evt_draw_codes_left(len, line, color, x, y + (f32) n, 24.0f, 24.0f, 1.0f);
             } else {
-                fn_800D0784(len, line, color, 320.0f, y + (f32) n, 24.0f, 24.0f, 1.0f);
+                evt_draw_codes_centred(len, line, color, 320.0f, y + (f32) n, 24.0f, 24.0f, 1.0f);
             }
             len = 0;
             n += 0x19;
@@ -1381,25 +1382,25 @@ void fn_800D0B58(int framed, int msg, GXColor* color, f32 x, f32 y)
         }
     }
     if (framed) {
-        fn_800D0900(len, line, color, x, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
+        evt_draw_codes_left(len, line, color, x, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
     } else {
-        fn_800D0784(len, line, color, 320.0f, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
+        evt_draw_codes_centred(len, line, color, 320.0f, y + (f32) (lines * 0x19), 24.0f, 24.0f, 1.0f);
     }
 }
 
-void fn_800D0A88(int framed, int msg, GXColor* color, f32 x, f32 y)
+void evt_draw_msg_line(int framed, int msg, GXColor* color, f32 x, f32 y)
 {
     u16 buf[0x100];
-    int count = fn_800911B8(0x100, buf, msg);
+    int count = text_get_message(0x100, buf, msg);
 
     if (framed) {
-        fn_800D0900(count, buf, color, 10.0f + x, 10.0f + y, 24.0f, 24.0f, 1.0f);
+        evt_draw_codes_left(count, buf, color, 10.0f + x, 10.0f + y, 24.0f, 24.0f, 1.0f);
     } else {
-        fn_800D0784(count, buf, color, 320.0f, 10.0f + y, 24.0f, 24.0f, 1.0f);
+        evt_draw_codes_centred(count, buf, color, 320.0f, 10.0f + y, 24.0f, 24.0f, 1.0f);
     }
 }
 
-int fn_800D0900(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
     f32 w;
@@ -1414,16 +1415,16 @@ int fn_800D0900(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32
     if (count == 0 || codes == NULL) {
         return 0;
     }
-    fn_80091250(count, codes, &w, NULL, sx, sy, spacing);
+    text_measure(count, codes, &w, NULL, sx, sy, spacing);
     if (w > 440.0f) {
         sx *= 440.0f / w;
     }
-    fn_80091810(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
-    fn_80091810(color, count, codes, x, y, sx, sy, spacing);
+    text_draw_codes(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
+    text_draw_codes(color, count, codes, x, y, sx, sy, spacing);
     return 1;
 }
 
-int fn_800D0784(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
+int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
     f32 w;
@@ -1438,14 +1439,14 @@ int fn_800D0784(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32
     if (count == 0 || codes == NULL) {
         return 0;
     }
-    fn_80091250(count, codes, &w, NULL, sx, sy, spacing);
+    text_measure(count, codes, &w, NULL, sx, sy, spacing);
     x = x - w / 2.0f;
-    fn_80091810(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
-    fn_80091810(color, count, codes, x, y, sx, sy, spacing);
+    text_draw_codes(&shadow2, count, codes, x + 2.0f, y + 2.0f, sx, sy, spacing);
+    text_draw_codes(color, count, codes, x, y, sx, sy, spacing);
     return 1;
 }
 
-int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
+int evt_draw_image(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
 {
     TplDescriptor* tex = asset_get_image(kind, sub, index);
     TplImage* img;
@@ -1504,7 +1505,7 @@ int fn_800D0464(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0,
     return 1;
 }
 
-void fn_800D0318(u32 color, f32 x, f32 y, f32 w, f32 h)
+void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
 {
     DrawRect r;
 
@@ -1533,22 +1534,22 @@ void fn_800D0318(u32 color, f32 x, f32 y, f32 w, f32 h)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
-int fn_800D02FC(void)
+int evt_is_running(void)
 {
-    return lbl_801D10B8.pc != NULL;
+    return evt_state.pc != NULL;
 }
 
-int fn_800D02CC(void)
+int evt_no_shadow(void)
 {
-    if (lbl_801D10B8.pc == NULL) {
+    if (evt_state.pc == NULL) {
         return 0;
     }
-    return lbl_801D10B8.no_shadow != 0;
+    return evt_state.no_shadow != 0;
 }
 
-int fn_800D00D8(int slot, int text, int kind, int face, int wide)
+int evt_talk(int slot, int text, int kind, int face, int wide)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     EvtWindow* w;
     int i;
 
@@ -1594,9 +1595,9 @@ int fn_800D00D8(int slot, int text, int kind, int face, int wide)
     return 1;
 }
 
-int fn_800CFFE8(int sel)
+int evt_window_busy(int sel)
 {
-    EvtState* g = &lbl_801D10B8;
+    EvtState* g = &evt_state;
     EvtWindow* w = g->win;
     int busy = 0;
     int i;
@@ -1626,10 +1627,10 @@ int fn_800CFFE8(int sel)
     return busy;
 }
 
-int fn_800CFFBC(void)
+int evt_portrait_selected(void)
 {
-    if (lbl_801D10B8.pc == NULL) {
+    if (evt_state.pc == NULL) {
         return 0;
     }
-    return lbl_801D10B8.sel < 3;
+    return evt_state.sel < 3;
 }

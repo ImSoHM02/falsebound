@@ -50,9 +50,9 @@ static void fx_grid9_place(void* unused, FxGrid9Work* w, FxGrid9Scratch* s)
         y = y0 + dy * (f32)j / 8.0f;
         for (k = 0; k <= 8; k++) {
             a = (k * 0x10000) / 8;
-            s->grid[j][k].x = r * fn_800A99F4(a);
+            s->grid[j][k].x = r * math_sin(a);
             s->grid[j][k].y = y;
-            s->grid[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->grid[j][k].z = r * math_sin(a + 0x4000);
         }
     }
 }

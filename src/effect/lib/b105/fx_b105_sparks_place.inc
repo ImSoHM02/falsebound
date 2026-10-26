@@ -39,21 +39,21 @@ static void fx_b105_sparks_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             if (p < 0) {
                 p = 0;
             }
-            r2 = swob * fn_800A99F4(p);
-            r = srad + half * fn_800A99F4(ia);
+            r2 = swob * math_sin(p);
+            r = srad + half * math_sin(ia);
             r = r + r2;
             r2 = 0.6f * r;
             h = (shgt * (f32)p) / 16384.0f;
-            s->spos[i][j].x = r * fn_800A99F4(ia);
+            s->spos[i][j].x = r * math_sin(ia);
             s->spos[i][j].y = h;
-            s->spos[i][j].z = r * fn_800A99F4(ic);
+            s->spos[i][j].z = r * math_sin(ic);
             ib = (s32)rb;
-            s->spos[i][j].x += r2 * fn_800A99F4(ib);
-            s->spos[i][j].y += 0.3f * h * fn_800A99F4((s32)(8192.0f + rb));
-            s->spos[i][j].z += r2 * fn_800A99F4((s32)(16384.0f + rb));
+            s->spos[i][j].x += r2 * math_sin(ib);
+            s->spos[i][j].y += 0.3f * h * math_sin((s32)(8192.0f + rb));
+            s->spos[i][j].z += r2 * math_sin((s32)(16384.0f + rb));
             PSVECAdd(&w->target, &s->spos[i][j], &s->spos[i][j]);
             sz = w->ssize;
-            s->ssize[i][j] = (w->sgrow * (f32)p) / 16384.0f + (sz + (sz + sz * fn_800A99F4(ib)));
+            s->ssize[i][j] = (w->sgrow * (f32)p) / 16384.0f + (sz + (sz + sz * math_sin(ib)));
             if (p < 0x800) {
                 s->salpha[i][j] = (w->scol[3] * p) / 2048;
             } else if (p < 0x2000) {

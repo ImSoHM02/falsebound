@@ -59,11 +59,11 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             dst = ctl->dst;
             PSVECSubtract(&dst, &org, &d);
             if (p < 0x4000) {
-                r = 8.0f + 3.0f * fn_800A99F4(ia);
-                r = fn_800A99F4(p) * r;
-                y = 16.0f * fn_800A99F4(p2);
-                off.x = r * fn_800A99F4(c);
-                off.y = y + r * fn_800A99F4(c + 0x4000);
+                r = 8.0f + 3.0f * math_sin(ia);
+                r = math_sin(p) * r;
+                y = 16.0f * math_sin(p2);
+                off.x = r * math_sin(c);
+                off.y = y + r * math_sin(c + 0x4000);
                 off.z = 0.0f;
                 pt->x = d.x * (f32)p / 16384.0f;
                 pt->y = d.y * (f32)p / 16384.0f;
@@ -81,17 +81,17 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
                 }
                 fa = (f32)a + (f32)q * ka;
                 fb = (f32)b + (f32)q * kb;
-                rb = rb * fn_800A99F4((s32)fa);
-                t = ra * fn_800A99F4((s32)(16384.0f + fa));
-                pt->x = t * fn_800A99F4((s32)fb);
+                rb = rb * math_sin((s32)fa);
+                t = ra * math_sin((s32)(16384.0f + fa));
+                pt->x = t * math_sin((s32)fb);
                 pt->y = rb;
-                pt->z = t * fn_800A99F4((s32)(16384.0f + fb));
+                pt->z = t * math_sin((s32)(16384.0f + fb));
                 PSVECAdd(&dst, pt, pt);
                 if (p < 0x8000) {
-                    r = 8.0f + 3.0f * fn_800A99F4(ia);
-                    r = fn_800A99F4(p) * r;
-                    off.x = r * fn_800A99F4(c);
-                    off.y = r * fn_800A99F4(c + 0x4000);
+                    r = 8.0f + 3.0f * math_sin(ia);
+                    r = math_sin(p) * r;
+                    off.x = r * math_sin(c);
+                    off.y = r * math_sin(c + 0x4000);
                     off.z = 0.0f;
                     PSVECAdd(&off, pt, pt);
                 }
@@ -105,8 +105,8 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
         }
         a += 0x4654;
         b += 0xA876;
-        ka = 0.5f + (1.5f + 1.5f * fn_800A99F4(a));
-        kb = 1.0f + (3.0f + 3.0f * fn_800A99F4(b));
+        ka = 0.5f + (1.5f + 1.5f * math_sin(a));
+        kb = 1.0f + (3.0f + 3.0f * math_sin(b));
         c += 0x7635;
     }
 }

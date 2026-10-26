@@ -54,18 +54,18 @@ static void fx_pairs160_place(void* unused, FxPairs160Work* w, FxPairs160Scratch
             q = 0x4000;
         }
         r = 0x4000 - q;
-        f = w->k510 * fn_800A99F4(r);
+        f = w->k510 * math_sin(r);
         t = c + base;
         g = w->k50C + f;
-        s->pts1[i].x = g * fn_800A99F4(t);
+        s->pts1[i].x = g * math_sin(t);
         s->pts1[i].y = 4.0f;
-        s->pts1[i].z = g * fn_800A99F4(t + 0x4000);
+        s->pts1[i].z = g * math_sin(t + 0x4000);
         PSVECAdd(&w->pos, &s->pts1[i], &s->pts1[i]);
-        s->pts2[i].x = g * fn_800A99F4(t + 0x4358);
+        s->pts2[i].x = g * math_sin(t + 0x4358);
         s->pts2[i].y = 4.0f;
-        s->pts2[i].z = g * fn_800A99F4(t + 0x8358);
+        s->pts2[i].z = g * math_sin(t + 0x8358);
         PSVECAdd(&w->pos, &s->pts2[i], &s->pts2[i]);
-        s->size[i] = w->k518 + w->k51C * fn_800A99F4(r);
+        s->size[i] = w->k518 + w->k51C * math_sin(r);
         if (r < 0x2000) {
             s->alpha[i] = al;
         } else {

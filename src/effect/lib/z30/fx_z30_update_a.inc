@@ -19,7 +19,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
     GXColor col;
     s32 i;
 
-    fn_800A1998();
+    gfx_get_ot();
     w->src = ctl->src;
     sb.start = ctl->src;
     fx_band2d_place(ctl, (struct FxBand2dWork*)w, (struct FxBand2dScratch*)&sb);
@@ -123,7 +123,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
         col.g = (w->light_rgb[1] * w->light_lv) / 16384;
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     w->frame++;

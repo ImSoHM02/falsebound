@@ -7,7 +7,7 @@
  * switcher and its per-scene dispatchers, the system flag accessors, the debug
  * menu, the pause and disc error screens and the frame present/wait functions
  * that main() calls every frame. GameSysState (the state these functions read
- * and write, at 0x801BBC70, proposed name g_sys) is in game.h.
+ * and write, at 0x801BBC70, g_sys) is in game.h.
  *
  * Timing summary (see docs/game-structs.md section 2): one pass of main()'s
  * loop is one frame. scene_update is the logic tick, scene_draw_3d / scene_draw_3d_hudcam
@@ -94,7 +94,7 @@ u32 vi_wait_frame(u32 start);
 
 void frame_end_xfb(void); /* end of frame: invalidates the HSD GX state, starts and finishes the XFB copy */
 void frame_end_hsd(void); /* end of frame: HSD_Init_803755A8 */
-void frame_begin(void); /* begins a frame: render-to-texture pre-pass (fn_800A2C40) when allowed, then HSD_StartRender */
+void frame_begin(void); /* begins a frame: render-to-texture pre-pass (light_shadow_prepass) when allowed, then HSD_StartRender */
 
 /* Debug option values (GameSysState.debug_var). */
 int dbg_rect_enabled(void);                 /* debug_var[12] != 0 (debug option: main draws an extra rectangle) */

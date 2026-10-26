@@ -49,7 +49,7 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
         ring->inner = ring->inner + ring->d_inner;
         ring->outer = ring->outer + ring->d_outer;
         if (ring->flags & 2) {
-            fn_800ACE40(ring->target, ring->joint, &ring->pos);
+            battle_model_attach_pos(ring->target, ring->joint, &ring->pos);
         }
         n = ring->segs;
         n = n > 9 ? 9 : n;

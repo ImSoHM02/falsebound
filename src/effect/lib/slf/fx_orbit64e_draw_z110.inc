@@ -32,7 +32,7 @@ static void fx_orbit64e_draw_z110(FxOrb64Ctl* host, FxOrbitWork_z110* w, FxOrbit
     s16 off;
     Vec pv[2];
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

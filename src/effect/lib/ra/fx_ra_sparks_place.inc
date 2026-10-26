@@ -26,16 +26,16 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
             p = 0;
             w->org[i] = w->pts5[i % 5];
         }
-        r = w->c0 * fn_800A99F4(p);
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
+        r = w->c0 * math_sin(p);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
         f2 = w->c3;
-        f1 = f2 * fn_800A99F4(a3);
+        f1 = f2 * math_sin(a3);
         r = w->c2 + f1;
-        s->size[i] = w->c1 + fn_800A99F4(p) * r;
-        s->pts[i].x = x * fn_800A99F4(a2);
+        s->size[i] = w->c1 + math_sin(p) * r;
+        s->pts[i].x = x * math_sin(a2);
         s->pts[i].y = y;
-        s->pts[i].z = x * fn_800A99F4(a2 + 0x4000);
+        s->pts[i].z = x * math_sin(a2 + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
         if (p < 0x2000) {
             s->alpha[i] = w->col[3];

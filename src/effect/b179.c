@@ -18,7 +18,7 @@
  */
 typedef struct B179Fx {
     /* 0x0000 */ GameTexBuf* tex[5];          /* bank 4: 0x25 (rays), 0x12 (shell), 0x3A (sparks), 0x2D, 0x24 */
-    /* 0x0014 */ GameTexBuf* cap;             /* the screen copy of the glow (fn_8009786C(3)) */
+    /* 0x0014 */ GameTexBuf* cap;             /* the screen copy of the glow (fx_tex_slot_get(3)) */
     /* 0x0018 */ Vec center;                  /* the target (the source from stage 10), every frame */
     /* 0x0024 */ Vec p24;                     /* the same */
     /* 0x0030 */ Vec start;                   /* the same (the sphere's and the glow's origin) */
@@ -416,17 +416,17 @@ static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
         r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             a = (j * 0x10000) / 24;
-            w->ring_a[i][j].x = r * fn_800A99F4(a);
+            w->ring_a[i][j].x = r * math_sin(a);
             w->ring_a[i][j].y = 0.0f;
-            w->ring_a[i][j].z = r * fn_800A99F4(a + 0x4000);
+            w->ring_a[i][j].z = r * math_sin(a + 0x4000);
             if (i == 0) {
-                w->ring_b[i][j].x = 1.3f * (r * fn_800A99F4(a));
+                w->ring_b[i][j].x = 1.3f * (r * math_sin(a));
                 w->ring_b[i][j].y = 0.0f;
-                w->ring_b[i][j].z = 1.3f * (r * fn_800A99F4(a + 0x4000));
+                w->ring_b[i][j].z = 1.3f * (r * math_sin(a + 0x4000));
             } else {
-                w->ring_b[i][j].x = 0.7f * (r * fn_800A99F4(a));
+                w->ring_b[i][j].x = 0.7f * (r * math_sin(a));
                 w->ring_b[i][j].y = 0.0f;
-                w->ring_b[i][j].z = 0.7f * (r * fn_800A99F4(a + 0x4000));
+                w->ring_b[i][j].z = 0.7f * (r * math_sin(a + 0x4000));
             }
         }
     }
@@ -528,7 +528,7 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     f32 aspect;
     int i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (w->stage < 10) {
         w->center = ctl->p2;
         w->start = ctl->p2;
@@ -554,7 +554,7 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     }
     focal = cam_get_focal_length(-1);
     aspect = cam_get_aspect(-1);
-    cursor = fn_800A0A24();
+    cursor = gfx_group_begin();
     bg.hdr.flags = 7;
     bg.hdr.tag = 0x30;
     bg.hdr.count_m1 = 1;
@@ -578,7 +578,7 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     gfx_submit(&bg.hdr, NULL, 0);
     gfx_queue_alpha_update(-1, NULL, 0);
     gfx_queue_color_update(-1, NULL, 0);
-    fn_800A0958((GfxPrim*)cursor, ot, -1);
+    gfx_group_end((GfxPrim*)cursor, ot, -1);
     if (w->stage >= 5) {
         fn_162_2968(ctl, w, &sc);
     }
@@ -699,14 +699,14 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     for (j = 0; j < 16; j++) {
         ra = r0 * (f32)(j + 1) / 16.0f;
         rb = r1 * (f32)(j + 1) / 16.0f;
-        wob = (s32)((f32)(j * 0x1853) * (1.0f - fn_800A99F4(w->k144 + 0x4000)));
+        wob = (s32)((f32)(j * 0x1853) * (1.0f - math_sin(w->k144 + 0x4000)));
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
-            ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(wob));
-            w->ta[j][i] = ra * fn_800A99F4(ang + 0x4000);
-            w->tb[j][i] = ra * fn_800A99F4(ang);
-            w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
-            w->td[j][i] = rb * fn_800A99F4(ang2);
+            ang2 = (s32)((f32)ang + 16384.0f * math_sin(wob));
+            w->ta[j][i] = ra * math_sin(ang + 0x4000);
+            w->tb[j][i] = ra * math_sin(ang);
+            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
+            w->td[j][i] = rb * math_sin(ang2);
         }
     }
     s->mb_org = w->center;
@@ -731,7 +731,7 @@ static void fn_162_21F8(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     u8 cg;
     u8 cb;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -866,7 +866,7 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -994,16 +994,16 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
         }
         q = 0x4000 - p;
         if (w->sflag[i] != 0) {
-            r = w->srad0 + w->srad1 * w->srad3 * fn_800A99F4(q);
+            r = w->srad0 + w->srad1 * w->srad3 * math_sin(q);
         } else {
-            r = w->srad0 + w->srad1 * fn_800A99F4(q);
+            r = w->srad0 + w->srad1 * math_sin(q);
         }
-        y = r * fn_800A99F4(a + 0x4000);
-        h = r * fn_800A99F4(a);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * (w->ssize1 + w->ssize2 * fn_800A99F4(c));
+        y = r * math_sin(a + 0x4000);
+        h = r * math_sin(a);
+        s->ssize[i] = w->ssize0 + math_sin(q) * (w->ssize1 + w->ssize2 * math_sin(c));
         bb = b + spin;
-        s->spos[i].x = h * fn_800A99F4(bb);
-        s->spos[i].y = h * fn_800A99F4(bb + 0x4000);
+        s->spos[i].x = h * math_sin(bb);
+        s->spos[i].y = h * math_sin(bb + 0x4000);
         s->spos[i].z = y;
         PSVECAdd(&w->spos[i], &s->spos[i], &s->spos[i]);
         if (q < 0x2000) {
@@ -1039,7 +1039,7 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     f32 sz;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     spin = w->sspin * w->frame;
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
@@ -1080,8 +1080,8 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
             math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp;
             q.v[1].pos = vp;
             q.v[2].pos = vp;
@@ -1182,7 +1182,7 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     gx2 = 2.0f * w->gw;
     i = w->phase;
     gy2 = 2.0f * w->gh;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -1206,13 +1206,13 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     prim_set_mtx(&p3.hdr, 1);
     prim_set_blend_mode(&p3.hdr, 1);
     prim_set_flag_bits(&p3.hdr, 0x40000);
-    w->cap = (GameTexBuf*)fn_80097990(w->target, 0);
+    w->cap = (GameTexBuf*)model_capture_simple(w->target, 0);
     if (w->cap != NULL) {
         fn_8009784C();
     }
-    w->cap = (GameTexBuf*)fn_8009786C(3);
+    w->cap = (GameTexBuf*)fx_tex_slot_get(3);
     efb_tex_capture(w->cap, 0, 1);
-    w->cap = (GameTexBuf*)fn_8009786C(3);
+    w->cap = (GameTexBuf*)fx_tex_slot_get(3);
     fx_quad_texture(&q.q, w->cap, 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     p3.v[0].color.r = w->gcol[0];
     p3.v[0].color.g = w->gcol[1];
@@ -1309,8 +1309,8 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         PSVECAdd(&off, &cv[1], &cv[1]);
         PSVECAdd(&off, &cv[2], &cv[2]);
         PSVECAdd(&off, &cv[3], &cv[3]);
-        wob.x = wx * fn_800A99F4(a + i * 0x3583);
-        wob.y = wy * fn_800A99F4(a + i * 0x5583);
+        wob.x = wx * math_sin(a + i * 0x3583);
+        wob.y = wy * math_sin(a + i * 0x5583);
         wob.z = 0.0f;
         PSVECAdd(&wob, &cv[0], &cv[0]);
         PSVECAdd(&wob, &cv[1], &cv[1]);
@@ -1375,8 +1375,8 @@ static inline void fx_b179_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_80095844(t0, 0, 1);
-    fn_80095844(t1, 0, 1);
+    model_set_attach_joint(t0, 0, 1);
+    model_set_attach_joint(t1, 0, 1);
 }
 
 /* @text 0x28 _unresolved (size 0x388) */
@@ -1424,8 +1424,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     ha = effect_get_arg_c();
     hb = effect_get_arg_b();
-    fn_8009575C(ha, 0, &ctl->src);
-    fn_8009575C(hb, 0, &ctl->p2);
+    model_get_attach_pos(ha, 0, &ctl->src);
+    model_get_attach_pos(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;

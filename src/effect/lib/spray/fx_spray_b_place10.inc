@@ -34,7 +34,7 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     f32 fy;
     s32 t;
 
-    fn_800A1998();
+    gfx_get_ot();
     k9C = w->k9C;
     t = w->frame * w->spin_a;
     k90 = w->k90;
@@ -56,26 +56,26 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         lap = w->lap10[i];
         a1 = sa + lap * 0x6862;
         b1 = sb + lap * 0x4225;
-        r1 = w->k94 + (f32)__fabs(k90 * fn_800A99F4(q));
-        fx = r1 * fn_800A99F4(a1);
-        fy = r1 * fn_800A99F4(a1 + 0x4000);
+        r1 = w->k94 + (f32)__fabs(k90 * math_sin(q));
+        fx = r1 * math_sin(a1);
+        fy = r1 * math_sin(a1 + 0x4000);
         cen.y = fx;
-        cen.x = fy * fn_800A99F4(b1);
-        cen.z = fy * fn_800A99F4(b1 + 0x4000);
+        cen.x = fy * math_sin(b1);
+        cen.z = fy * math_sin(b1 + 0x4000);
         PSVECAdd(&w->center, &cen, &cen);
-        r2 = w->k94 + (f32)__fabs(kk * fn_800A99F4(q));
+        r2 = w->k94 + (f32)__fabs(kk * math_sin(q));
         for (j = 0; j < 10; j++) {
             a2 = w->lap10[i] * 0x3583 + (n * u + t);
             b2 = w->lap10[i] * 0x6837 + (n * v + t);
-            fx = r2 * fn_800A99F4(a2);
-            fy = r2 * fn_800A99F4(a2 + 0x4000);
+            fx = r2 * math_sin(a2);
+            fy = r2 * math_sin(a2 + 0x4000);
             off.y = fx;
-            off.x = fy * fn_800A99F4(b2);
-            off.z = fy * fn_800A99F4(b2 + 0x4000);
+            off.x = fy * math_sin(b2);
+            off.z = fy * math_sin(b2 + 0x4000);
             PSVECAdd(&cen, &off, &s->pts[i][j]);
             u += 0x6253;
             v += 0x4932;
-            s->size[i][j] = kA0 + (k9C * (f32)q) / 16384.0f + (f32)__fabs(k30 * fn_800A99F4(a2));
+            s->size[i][j] = kA0 + (k9C * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a2));
         }
         if (q < 0x800) {
             s->alpha1[i] = (w->amax10a * q) / 2048;

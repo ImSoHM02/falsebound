@@ -26,8 +26,8 @@ static void fx_z298_disc_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
         r *= sc;
         for (j = 0; j <= 0x10; j++) {
             a = ofs + (j * 0x10000) / 16;
-            s->dsn[k][j] = r * fn_800A99F4(a);
-            s->dcs[k][j] = r * fn_800A99F4(a + 0x4000);
+            s->dsn[k][j] = r * math_sin(a);
+            s->dcs[k][j] = r * math_sin(a + 0x4000);
         }
     }
 }

@@ -66,10 +66,10 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_c();
     effect_get_arg_b();
 #ifdef Z30_NOMEAN
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
 #else
-    fn_8009575C(ctl->a[0], 0, &pt[0]);
-    fn_8009575C(ctl->a[0], 1, &pt[1]);
+    model_get_attach_pos(ctl->a[0], 0, &pt[0]);
+    model_get_attach_pos(ctl->a[0], 1, &pt[1]);
     PSVECAdd(&pt[0], &pt[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
@@ -80,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
         pt[0].y = 0.0f;
         pt[0].z = 0.0f;
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w2->bpos[i]);
+            model_get_attach_pos(ctl->b[i], 0, &w2->bpos[i]);
             PSVECAdd(&pt[0], &w2->bpos[i], &pt[0]);
         }
         ctl->p2 = pt[0];

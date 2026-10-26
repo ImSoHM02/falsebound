@@ -166,17 +166,17 @@ static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2br
         r = 64.0f + 20.0f * (f32)g;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * fn_800A99F4(ang);
+            w->tb1[g][j].x = r * math_sin(ang);
             w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * fn_800A99F4(ang + 0x4000);
+            w->tb1[g][j].z = r * math_sin(ang + 0x4000);
             if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * fn_800A99F4(ang));
+                w->tb2[g][j].x = 1.3f * (r * math_sin(ang));
                 w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * fn_800A99F4(ang + 0x4000));
+                w->tb2[g][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * fn_800A99F4(ang));
+                w->tb2[g][j].x = 0.7f * (r * math_sin(ang));
                 w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * fn_800A99F4(ang + 0x4000));
+                w->tb2[g][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }

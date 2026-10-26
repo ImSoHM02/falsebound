@@ -29,8 +29,8 @@ static void fx_pulses4_step(void* unused, FxPulses4Work* w, void* scratch)
     Vec off;
 
     for (i = 0; i < 4; i++) {
-        off.x = w->k * fn_800A99F4(i * 0x5357);
-        off.y = w->k * fn_800A99F4(i * 0x3862 + 0x4000);
+        off.x = w->k * math_sin(i * 0x5357);
+        off.y = w->k * math_sin(i * 0x3862 + 0x4000);
         off.z = zero;
         if (w->prog[i] <= 0) {
             w->start[i] = w->src;

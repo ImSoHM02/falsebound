@@ -38,7 +38,7 @@ typedef struct FxRktTube {
     /* 0x09 */ u8 joint_a;  /* attachment point of the tube's foot */
     /* 0x0A */ u8 joint_b;  /* attachment point the tube points at */
     /* 0x0B */ u8 pad0b;
-    /* 0x0C */ s32 target;  /* target mask of fn_800ACE40 */
+    /* 0x0C */ s32 target;  /* target mask of battle_model_attach_pos */
     /* 0x10 */ f32 rad_x;
     /* 0x14 */ f32 rad_z;
     /* 0x18 */ f32 len;
@@ -73,7 +73,7 @@ typedef struct FxRktPrism {
     /* 0x01 */ u8 delay;
     /* 0x02 */ u8 life_max;
     /* 0x03 */ u8 flags; /* 0x02: starts twice the step behind the head, 0x40: no fade-out */
-    /* 0x04 */ s32 target; /* target mask of fn_800ACE40 */
+    /* 0x04 */ s32 target; /* target mask of battle_model_attach_pos */
     /* 0x08 */ s32 joint;
     /* 0x0C */ f32 half;   /* half width of the cross */
     /* 0x10 */ GXColor c2; /* head end */
@@ -125,7 +125,7 @@ typedef struct FxRktRing {
     /* 0x08 */ GXColor color_b; /* outer rim */
     /* 0x0C */ GXColor color_a; /* inner rim */
     /* 0x10 */ s32 segs;    /* quarter-circle segments, clamped to 9 */
-    /* 0x14 */ s32 target;  /* target mask of fn_800ACE40 */
+    /* 0x14 */ s32 target;  /* target mask of battle_model_attach_pos */
     /* 0x18 */ s32 joint;
     /* 0x1C */ f32 inner;
     /* 0x20 */ f32 outer;

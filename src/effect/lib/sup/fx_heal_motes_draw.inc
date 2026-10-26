@@ -26,7 +26,7 @@ static void fx_heal_motes_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     f32 sz;
     f32 v1, u1, v0, u0;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->mturn * w->frame;
     tx = w->tx;
     ty = w->ty;
@@ -75,8 +75,8 @@ static void fx_heal_motes_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             a = i * 0x4850 + (i % 3) * 0x850 + base;
             vp2 = dead.pos;
             sz = s->msz[i] * w->size;
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;

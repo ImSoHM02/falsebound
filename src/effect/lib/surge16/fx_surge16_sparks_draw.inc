@@ -21,7 +21,7 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
     f32 cs;
     f32 sz;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->frame;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -62,8 +62,8 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
             math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
             sz = s->size[i];
             c = dead.pos;
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;

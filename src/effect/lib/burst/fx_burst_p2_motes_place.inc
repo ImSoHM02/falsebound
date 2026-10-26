@@ -31,7 +31,7 @@ static void fx_burst_p2_motes_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scrat
                 w->start64[l][i] = w->path[l];
             }
             s->pts64[l][i].x = c0;
-            s->pts64[l][i].y = s->bob * fn_800A99F4(q);
+            s->pts64[l][i].y = s->bob * math_sin(q);
             s->pts64[l][i].z = c0;
             if (w->kind[i] == 0) {
                 k = w->k1614;
@@ -40,7 +40,7 @@ static void fx_burst_p2_motes_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scrat
                 k = w->k1618;
                 kw = 0.2f * w->k1618;
             }
-            s->size64[i] = k161C + ((f32)q * (k + (f32)fx_fabs(kw * fn_800A99F4(i * 0x3268)))) / c16384;
+            s->size64[i] = k161C + ((f32)q * (k + (f32)fx_fabs(kw * math_sin(i * 0x3268)))) / c16384;
             PSVECAdd(&w->start64[l][i], &s->pts64[l][i], &s->pts64[l][i]);
             if (q < 0x2000) {
                 s->alpha64[i] = w->amax64;

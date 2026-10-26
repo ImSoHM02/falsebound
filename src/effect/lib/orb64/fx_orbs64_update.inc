@@ -14,7 +14,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
     GXColor col;
     s32 i;
 
-    fn_800A1998();
+    gfx_get_ot();
     w->c98 = ctl->src;
     w->c14 = ctl->src;
     w->c2c = ctl->p20;
@@ -58,7 +58,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         col.g = w->light_rgb[1] * w->light_level / 16384;
         col.b = w->light_rgb[2] * w->light_level / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage < 0xFFFF) {

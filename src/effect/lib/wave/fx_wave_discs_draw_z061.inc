@@ -48,7 +48,7 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveWork_fxwavediscsdraw
     GfxOT* ot;
     s32 bias;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

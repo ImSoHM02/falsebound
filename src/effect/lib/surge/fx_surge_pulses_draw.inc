@@ -19,7 +19,7 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     s32 lim;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     lim = w->plap + 0x4000;
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;

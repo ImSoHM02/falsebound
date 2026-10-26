@@ -39,7 +39,7 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069Work_fxvz069water
     f32 z = 0.0f;
 
     scroll = 0.01f * (f32)w->frame;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

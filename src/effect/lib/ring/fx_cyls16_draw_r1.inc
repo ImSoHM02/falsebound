@@ -28,7 +28,7 @@ static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawWork_fxcyls16drawr1
     f32 u1;
     f32 u;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

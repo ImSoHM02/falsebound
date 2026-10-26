@@ -66,13 +66,13 @@ static inline void fx_b123_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACEB0(t0, 0, 0x16);
-    fn_800ACEB0(t0, 1, 0x15);
-    fn_800ACEB0(t0, 2, 0x23);
-    fn_800ACEB0(t0, 3, 0x24);
-    fn_800ACEB0(t0, 4, 0x25);
-    fn_800ACEB0(t0, 5, 0x26);
-    fn_800ACEB0(t1, 0, 1);
+    battle_model_set_attach_joint(t0, 0, 0x16);
+    battle_model_set_attach_joint(t0, 1, 0x15);
+    battle_model_set_attach_joint(t0, 2, 0x23);
+    battle_model_set_attach_joint(t0, 3, 0x24);
+    battle_model_set_attach_joint(t0, 4, 0x25);
+    battle_model_set_attach_joint(t0, 5, 0x26);
+    battle_model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -123,8 +123,8 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -135,14 +135,14 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 0, &s->sb);
-    fn_800ACE40(t0, 1, &s->sa);
+    battle_model_attach_pos(t0, 0, &s->sb);
+    battle_model_attach_pos(t0, 1, &s->sa);
     if (w->ctl.frame >= 0x1E && s->stage < 0x10000) {
         fx_surge_step(&w->ctl, cmd, s);
     }
     for (i = 0; i < v->count; i++) {
         if (v->hit[i] <= 0) {
-            fn_800ACE40(t0, i + 2, &v->pos[i]);
+            battle_model_attach_pos(t0, i + 2, &v->pos[i]);
         }
     }
     if (w->ctl.frame >= 0x49 && v->stage < 0x10000) {
@@ -172,14 +172,14 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
 
             /* The first test is never true inside this window (a leftover of another timing). */
             if (f >= 0x1F && f < 0x48) {
-                dx = 0.0f * fn_800A99F4(f << 13);
-                amp = 3.0f * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-                dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+                dx = 0.0f * math_sin(f << 13);
+                amp = 3.0f * math_sin((w->ctl.frame << 14) + 0x4000);
+                dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
             } else {
-                dx = 0.0f * fn_800A99F4(f << 13);
+                dx = 0.0f * math_sin(f << 13);
                 t = 8.0f * (f32)(f - 0x7D);
-                amp = (8.0f - t / 50.0f) * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-                dz = 0.0f * fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+                amp = (8.0f - t / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
+                dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
             }
             c->cam[2] = c->cam[0];
             c->cam[3] = c->cam[1];

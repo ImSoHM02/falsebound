@@ -42,8 +42,8 @@ static void fx_bgd_portrait_draw(void)
     s32 set;
 
     mask = effect_get_arg_c();
-    while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        slot = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask, &side, &mon) != 0) {
+        slot = battle_mon_model_slot(side, mon);
         id = model_get_id(slot);
         hit = 0;
         if (id == ids[1][0]) {
@@ -82,23 +82,23 @@ static void fx_bgd_portrait_draw(void)
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
-            fn_800A46E4(3, 4, &col, &eye, &desc);
+            light_set_point(3, 4, &col, &eye, &desc);
             light_begin(3);
             model_anim_init(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
-            if (fn_8009788C(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+            if (model_capture(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
                 fn_8009784C();
             }
             cam_pop();
         }
     }
-    efb_tex_capture((GameTexBuf*)fn_8009786C(3), 0, 1);
-    fn_800A0480(1);
-    fn_800A0300(1);
+    efb_tex_capture((GameTexBuf*)fx_tex_slot_get(3), 0, 1);
+    gfx_cmd_color_update(1);
+    gfx_cmd_alpha_update(1);
     gfx_set_z_mode(3);
     gfx_fill_backdrop();
     gfx_set_z_mode(-1);
-    fn_800A0300(-1);
-    fn_800A0480(-1);
+    gfx_cmd_alpha_update(-1);
+    gfx_cmd_color_update(-1);
 }

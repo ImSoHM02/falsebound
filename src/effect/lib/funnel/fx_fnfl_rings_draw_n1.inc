@@ -41,7 +41,7 @@ static void fx_fnfl_rings_draw_n1(void* unused, FxFnFlWork_fxfnflringsdrawn1* w,
     s32 bias;
 
     cnt = 2;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

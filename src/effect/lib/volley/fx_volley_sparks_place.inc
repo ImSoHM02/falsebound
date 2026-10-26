@@ -25,8 +25,8 @@ static void fx_volley_sparks_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScra
             p = 0;
             w->start_m[i] = w->dst;
         }
-        f = w->m2568 + w->m256c * fn_800A99F4(c);
-        r = fn_800A99F4(p);
+        f = w->m2568 + w->m256c * math_sin(c);
+        r = math_sin(p);
         r = r * f;
         sc->size_m[i] = w->m2564 + r;
         q = p;
@@ -37,11 +37,11 @@ static void fx_volley_sparks_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScra
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            sc->pts_m[i][k].x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            sc->pts_m[i][k].x = r * math_sin(b);
             sc->pts_m[i][k].y = y;
-            sc->pts_m[i][k].z = r * fn_800A99F4(b + 0x4000);
+            sc->pts_m[i][k].z = r * math_sin(b + 0x4000);
             PSVECAdd(&w->start_m[i], &sc->pts_m[i][k], &sc->pts_m[i][k]);
         }
         if (p < 0x2000) {

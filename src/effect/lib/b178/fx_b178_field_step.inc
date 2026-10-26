@@ -14,7 +14,7 @@ static void fx_b178_field_step(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     for (i = 0; i < 30; i++) {
         for (j = 0; j < 30; j++) {
             w->fphase[i][j] += 0x125;
-            w->fsize[i][j] = 600.0f + 200.0f * fn_800A99F4(w->fphase[i][j]);
+            w->fsize[i][j] = 600.0f + 200.0f * math_sin(w->fphase[i][j]);
         }
     }
     s->falpha = (u8)((w->famax * w->fprog) / 16384);

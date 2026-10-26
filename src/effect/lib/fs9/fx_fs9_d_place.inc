@@ -22,14 +22,14 @@ static void fx_fs9_d_place(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
             } else if (q <= 0) {
                 q = 0;
             }
-            r = w->d_rad * fn_800A99F4(q);
-            y = r * fn_800A99F4(c1 + 0x4000);
-            r = r * fn_800A99F4(c1);
-            sz = w->d_size0 + w->d_size1 * fn_800A99F4(c3);
-            s->d_size[i][j] = fn_800A99F4(q) * sz;
-            s->d_pos[i][j].x = r * fn_800A99F4(c2);
+            r = w->d_rad * math_sin(q);
+            y = r * math_sin(c1 + 0x4000);
+            r = r * math_sin(c1);
+            sz = w->d_size0 + w->d_size1 * math_sin(c3);
+            s->d_size[i][j] = math_sin(q) * sz;
+            s->d_pos[i][j].x = r * math_sin(c2);
             s->d_pos[i][j].y = y;
-            s->d_pos[i][j].z = r * fn_800A99F4(c2 + 0x4000);
+            s->d_pos[i][j].z = r * math_sin(c2 + 0x4000);
             PSVECAdd(&w->tgt[i], &s->d_pos[i][j], &s->d_pos[i][j]);
             if (q < 0x3000) {
                 s->d_alpha[i][j] = w->d_col[3];

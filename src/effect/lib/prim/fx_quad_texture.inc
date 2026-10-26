@@ -11,22 +11,22 @@ static void fx_quad_texture(FxQuad* q, GameTexBuf* tex, int mode, u32 texmode, i
 {
     if (mode & 1) {
         q->hdr.flags |= 0x40000 | 0x4000;
-        fn_8009F4A0(&q->hdr, 3, 0);
+        prim_set_slot_tex_keep_mode(&q->hdr, 3, 0);
     } else if (mode & 2) {
         q->hdr.flags &= ~0x4000;
-        fn_8009F4A0(&q->hdr, 3, 0);
+        prim_set_slot_tex_keep_mode(&q->hdr, 3, 0);
     } else if (mode & 4) {
-        efb_tex_capture(fn_8009786C(3), 0, 1);
-        fn_800A0480(1);
-        fn_800A0300(1);
+        efb_tex_capture(fx_tex_slot_get(3), 0, 1);
+        gfx_cmd_color_update(1);
+        gfx_cmd_alpha_update(1);
         gfx_set_z_mode(3);
         gfx_fill_backdrop();
         gfx_set_z_mode(-1);
-        fn_800A0300(-1);
-        fn_800A0480(-1);
-        prim_set_tex_keep_mode(&q->hdr, fn_8009786C(3), texmode);
+        gfx_cmd_alpha_update(-1);
+        gfx_cmd_color_update(-1);
+        prim_set_tex_keep_mode(&q->hdr, fx_tex_slot_get(3), texmode);
     } else if (mode & 8) {
-        tex = fn_8009786C(3);
+        tex = fx_tex_slot_get(3);
         prim_set_tex_keep_mode(&q->hdr, tex, texmode);
     } else {
         prim_set_tex_keep_mode(&q->hdr, tex, texmode);

@@ -33,7 +33,7 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tc = w->frame * w->spin_b;
     seed[0] = 0x2DA5A;
     dead.flags = 0;
@@ -92,8 +92,8 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                 c = tmpx.pos;
                 gs = s->size[i][j];
                 sz = gs;
-                sn = sz * fn_800A99F4(ang - 0x2000);
-                cs = sz * fn_800A99F4(ang + 0x2000);
+                sn = sz * math_sin(ang - 0x2000);
+                cs = sz * math_sin(ang + 0x2000);
                 q.v[0].pos = c;
                 q.v[1].pos = c;
                 q.v[2].pos = c;
@@ -119,8 +119,8 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                 }
                 if (s->alpha2[i] != 0 && j % 3 == 0) {
                     c = tmpx.pos;
-                    sn = 1.5f * gs * fn_800A99F4(ang - 0x2000);
-                    cs = 1.5f * gs * fn_800A99F4(ang + 0x2000);
+                    sn = 1.5f * gs * math_sin(ang - 0x2000);
+                    cs = 1.5f * gs * math_sin(ang + 0x2000);
                     q2.v[0].pos = c;
                     q2.v[1].pos = c;
                     q2.v[2].pos = c;

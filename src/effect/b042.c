@@ -53,7 +53,7 @@ static s32 fx_dual128_init_p5(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 #define GRU_END 0x118
 #define GRU_JOINTS fx_set_target_joints2(0x40, 0x41, 1);
 #define GRU_LOCALS Vec pt[3];
-#define GRU_POS fn_800ACE40(t0, 0, &pt[0]);     fn_800ACE40(t0, 1, &pt[1]);     PSVECAdd(&pt[0], &pt[1], &w->ctl.src);     w->ctl.src.x *= 0.5f;     w->ctl.src.y *= 0.5f;     w->ctl.src.z *= 0.5f;     w->ctl.src.y += 2.0f;
+#define GRU_POS battle_model_attach_pos(t0, 0, &pt[0]);     battle_model_attach_pos(t0, 1, &pt[1]);     PSVECAdd(&pt[0], &pt[1], &w->ctl.src);     w->ctl.src.x *= 0.5f;     w->ctl.src.y *= 0.5f;     w->ctl.src.z *= 0.5f;     w->ctl.src.y += 2.0f;
 #include "effect/lib/grid/gr_unresolved.inc"
 
 #include "effect/lib/init/fx_grid_init_p2.inc" /* @text 0x3E0 */

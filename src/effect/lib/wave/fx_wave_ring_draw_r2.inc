@@ -49,7 +49,7 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveWork_fxwaveringdrawr
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

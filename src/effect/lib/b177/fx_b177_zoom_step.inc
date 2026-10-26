@@ -45,15 +45,15 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
             slot = e->target;
         } else {
             mask = e->target;
-            if (fn_800AE47C(&mask, &side, &mon) == 0) {
+            if (battle_mask_pop(&mask, &side, &mon) == 0) {
                 continue;
             }
-            slot = fn_800AE52C(side, mon);
+            slot = battle_mon_model_slot(side, mon);
         }
-        if (fn_80097990(slot, 0) != NULL) {
+        if (model_capture_simple(slot, 0) != NULL) {
             fn_8009784C();
         }
-        tex = (GameTexBuf*)fn_8009786C(3);
+        tex = (GameTexBuf*)fx_tex_slot_get(3);
         efb_tex_capture(tex, 0, 1);
         prio = 1;
         if (e->flags & 4) {

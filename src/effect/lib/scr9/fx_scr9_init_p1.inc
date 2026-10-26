@@ -57,9 +57,9 @@ static s32 fx_scr9_init_p1(void* unused0, s32 unused1, FxScr9Work* w)
         r = 128.0f + 32.0f * (f32)k;
         for (j = 0; j <= 24; j++) {
             s32 a = (j << 16) / 24;
-            w->outer[k][j].x = r * fn_800A99F4(a);
+            w->outer[k][j].x = r * math_sin(a);
             w->outer[k][j].y = 0.0f;
-            w->outer[k][j].z = r * fn_800A99F4(a + 0x4000);
+            w->outer[k][j].z = r * math_sin(a + 0x4000);
         }
     }
     w->prog8[0] = 0;

@@ -34,13 +34,13 @@
 #define BM_STEP fx_beam_step
 #define BM_LOCALS Vec pt[2];
 #define BM_JOINTS fx_set_target_joints3(0x5F, 0x5F, 1, 1);
-#define BM_POS fn_800ACE40(t0, 0, &pt[0]); \
-    fn_800ACE40(t0, 1, &pt[1]); \
+#define BM_POS battle_model_attach_pos(t0, 0, &pt[0]); \
+    battle_model_attach_pos(t0, 1, &pt[1]); \
     PSVECAdd(&pt[0], &pt[1], &w->ctl.src); \
     w->ctl.src.x = w->ctl.src.x / 2.0f; \
     w->ctl.src.y = w->ctl.src.y / 2.0f; \
     w->ctl.src.z = w->ctl.src.z / 2.0f; \
-    fn_800ACE40(t0, 2, &b->p24c);
+    battle_model_attach_pos(t0, 2, &b->p24c);
 #define BM_STAGES \
     if (w->ctl.frame >= 0 && b->stage < 1) { b->stage = 1; } \
     if (w->ctl.frame >= 0x41 && b->stage < 3) { b->stage = 3; } \

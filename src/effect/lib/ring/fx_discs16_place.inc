@@ -63,11 +63,11 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
             p = 0x4000;
         }
         w->org[i] = s->dst;
-        fa = 24.0f * fn_800A99F4(a + 0x4000);
-        fb = 24.0f * fn_800A99F4(a);
-        w->org[i].x = w->org[i].x + fb * fn_800A99F4(b);
+        fa = 24.0f * math_sin(a + 0x4000);
+        fb = 24.0f * math_sin(a);
+        w->org[i].x = w->org[i].x + fb * math_sin(b);
         w->org[i].y = w->org[i].y + fa;
-        w->org[i].z = w->org[i].z + fb * fn_800A99F4(b + 0x4000);
+        w->org[i].z = w->org[i].z + fb * math_sin(b + 0x4000);
         f = (w->r[i] * (f32)p) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
@@ -77,8 +77,8 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
             f *= amp;
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
-                s->sin_t[i][j][k] = f * fn_800A99F4(a);
-                s->cos_t[i][j][k] = f * fn_800A99F4(a + 0x4000);
+                s->sin_t[i][j][k] = f * math_sin(a);
+                s->cos_t[i][j][k] = f * math_sin(a + 0x4000);
             }
         }
         if (p < 0x3000) {

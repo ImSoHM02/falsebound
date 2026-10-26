@@ -20,7 +20,7 @@ static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     f32 sz;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     spin = w->sspin * w->frame;
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
@@ -60,8 +60,8 @@ static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp;
             q.v[1].pos = vp;
             q.v[2].pos = vp;

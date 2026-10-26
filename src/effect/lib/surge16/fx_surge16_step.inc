@@ -102,7 +102,7 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
         col.g = (w->lcol[1] * w->light_lv) / 16384;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     for (i = 0; i < 128; i++) {

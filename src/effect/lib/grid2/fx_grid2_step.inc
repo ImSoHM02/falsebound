@@ -20,7 +20,7 @@ static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     s32 done;
     s32 fin;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     if (w->nbpos == 0) {
         w->nbpos = 1;

@@ -28,7 +28,7 @@ static void fx_disc_draw(FxOrbView* view3d, FxDiscDrawWork* w, void* sv)
     s32 m;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;

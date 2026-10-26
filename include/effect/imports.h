@@ -20,11 +20,11 @@
  * The first argument of every wrapper is a battle target handle (the two an
  * effect was started with are returned by effect_get_arg_c and effect_get_arg_b,
  * game/effect_module.h); each resolves the handle to a model slot with
- * fn_800AE47C / fn_800AE52C, and returns 0 when there is none.
+ * battle_mask_pop / battle_mon_model_slot, and returns 0 when there is none.
  */
-/* 0x800ACE40: position of attachment point `index` of the handle's model (fn_8009575C). */
-s32 fn_800ACE40(s32 handle, s32 index, Vec* out);
-/* 0x800ACEB0: sets the joint of attachment point `index` of the handle's model (fn_80095844). */
-s32 fn_800ACEB0(s32 handle, s32 index, s32 value);
+/* 0x800ACE40: position of attachment point `index` of the handle's model (model_get_attach_pos). */
+s32 battle_model_attach_pos(s32 handle, s32 index, Vec* out);
+/* 0x800ACEB0: sets the joint of attachment point `index` of the handle's model (model_set_attach_joint). */
+s32 battle_model_set_attach_joint(s32 handle, s32 index, s32 value);
 
 #endif /* EFFECT_IMPORTS_H */

@@ -64,7 +64,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     s32 fin;
     s32 done;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;
@@ -127,7 +127,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         col.g = (w->lcol[1] * w->light_lv) / 16384;
         col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage >= 4 && w->light_ph == 0) {

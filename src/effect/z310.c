@@ -23,7 +23,7 @@ void _epilog(void)
 
 int _unresolved(Z310Work* work, int cmd)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     int result = 0;
 
     if (cmd >= 0) {

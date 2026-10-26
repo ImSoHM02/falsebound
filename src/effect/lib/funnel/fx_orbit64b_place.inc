@@ -75,11 +75,11 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
             }
             f = (sc * (f32)q) / 16384.0f;
             b1 = t22 + q * 6;
-            v1 = (s32)(1792.0f * fn_800A99F4(b1));
+            v1 = (s32)(1792.0f * math_sin(b1));
             b2 = t22 + (q << 5);
-            v2 = (s32)(336.0f * fn_800A99F4(b2));
-            v3 = (s32)(1536.0f * fn_800A99F4(b1 + 0x4000));
-            v4 = (s32)(336.0f * fn_800A99F4(b2 + 0x4000));
+            v2 = (s32)(336.0f * math_sin(b2));
+            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
+            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -94,12 +94,12 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
                 ang = t24;
             }
             a = ang + v1 + v2;
-            g = f * fn_800A99F4(a + 0x4000);
-            f = f * fn_800A99F4(a);
+            g = f * math_sin(a + 0x4000);
+            f = f * math_sin(a);
             a = t23 + v3 + v4;
-            pt.x = f * fn_800A99F4(a);
+            pt.x = f * math_sin(a);
             pt.y = g;
-            pt.z = f * fn_800A99F4(a + 0x4000);
+            pt.z = f * math_sin(a + 0x4000);
             PSVECAdd(&pt, &off, &pt);
             s->size[i][k] = 4.0f;
             PSVECAdd(&w->center, &pt, &s->pts[i][k]);

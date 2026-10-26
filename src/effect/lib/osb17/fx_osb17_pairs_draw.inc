@@ -26,7 +26,7 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -89,8 +89,8 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
             math_world_to_view(&s->pts1[i], view3d->view, &dead.pos, &depth);
             vp = dead.pos;
             sz = s->size[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp;
             q.v[1].pos = vp;
             q.v[2].pos = vp;
@@ -116,8 +116,8 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
                 math_world_to_view(&s->pts2[i], view3d->view, &dead.pos, &depth);
                 vp2 = dead.pos;
                 sz = 1.5f * s->size[i];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q2.v[0].pos = vp2;
                 q2.v[1].pos = vp2;
                 q2.v[2].pos = vp2;

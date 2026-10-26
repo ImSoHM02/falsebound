@@ -27,7 +27,7 @@
  * (checked against all 1025 entries). The word after the last entry is zero
  * padding, kept so the object has the size of the original data range.
  */
-extern const f32 lbl_80179280[1026];
+extern const f32 math_sin_table[1026];
 
 /*
  * 0x800A99F4: sin(angle) for a binary angle, result in [-1, 1]. The argument
@@ -36,6 +36,6 @@ extern const f32 lbl_80179280[1026];
  * entries on either side of angle / 16; the multiples of 0x4000 return exactly
  * 0 or +-1.
  */
-f32 fn_800A99F4(s32 angle);
+f32 math_sin(s32 angle);
 
 #endif /* GAME_UNIT_800A99F4_H */

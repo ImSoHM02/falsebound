@@ -36,7 +36,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     s32 fin2;
     s32 cnt;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     flag = 0;
     w->dst = ctl->dst;

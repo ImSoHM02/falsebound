@@ -52,8 +52,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     ha = effect_get_arg_c();
     hb = effect_get_arg_b();
-    fn_800ACE40(ha, 0, &ctl->src);
-    fn_800ACE40(hb, 0, &ctl->p2);
+    battle_model_attach_pos(ha, 0, &ctl->src);
+    battle_model_attach_pos(hb, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -65,18 +65,18 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && r->stage < 0x10000) {
-        fn_800ACE40(ha, 0, &r->src[0]);
+        battle_model_attach_pos(ha, 0, &r->src[0]);
 #ifdef BST_ATT3
-        fn_800ACE40(ha, 1, &r->src[1]);
-        fn_800ACE40(ha, 2, &r->src[2]);
+        battle_model_attach_pos(ha, 1, &r->src[1]);
+        battle_model_attach_pos(ha, 2, &r->src[2]);
 #endif
         fx_dual256_step((FxOrb64Ctl*)ctl, cmd, r);
     }
     if (ctl->frame >= 0 && p->stage < 0x10000) {
-        fn_800ACE40(ha, 0, &p->path[0]);
+        battle_model_attach_pos(ha, 0, &p->path[0]);
 #ifdef BST_ATT3
-        fn_800ACE40(ha, 1, &p->path[1]);
-        fn_800ACE40(ha, 2, &p->path[2]);
+        battle_model_attach_pos(ha, 1, &p->path[1]);
+        battle_model_attach_pos(ha, 2, &p->path[2]);
 #endif
         BST_UPD_P(ctl, cmd, p);
     }

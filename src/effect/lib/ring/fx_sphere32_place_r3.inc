@@ -66,11 +66,11 @@ static void fx_sphere32_place_r3(void* unused, FxSphere32Work_fxsphere32placer3*
             a1 = ca;
             a2 = cb;
         }
-        f = rad * fn_800A99F4(a1);
-        g = rad * fn_800A99F4(a1 + 0x4000);
-        s->pts[i].x = g * fn_800A99F4(a2);
+        f = rad * math_sin(a1);
+        g = rad * math_sin(a1 + 0x4000);
+        s->pts[i].x = g * math_sin(a2);
         s->pts[i].y = f;
-        s->pts[i].z = g * fn_800A99F4(a2 + 0x4000);
+        s->pts[i].z = g * math_sin(a2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
         ia += 0x10000;
         ca += 0x7682;

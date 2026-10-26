@@ -52,12 +52,12 @@ static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s
             if (q > 0x4000) {
                 q = 0x4000;
             }
-            f = w->k3ec * fn_800A99F4(q);
-            y = f * fn_800A99F4(b1);
-            x = f * fn_800A99F4(b1 + 0x4000);
-            s->pts[i][j].x = x * fn_800A99F4(b2);
+            f = w->k3ec * math_sin(q);
+            y = f * math_sin(b1);
+            x = f * math_sin(b1 + 0x4000);
+            s->pts[i][j].x = x * math_sin(b2);
             s->pts[i][j].y = y;
-            s->pts[i][j].z = x * fn_800A99F4(b2 + 0x4000);
+            s->pts[i][j].z = x * math_sin(b2 + 0x4000);
             PSVECAdd(&w->center, &s->pts[i][j], &s->pts[i][j]);
         }
         s->size[i] = 1.0f;

@@ -49,9 +49,9 @@ static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 }
                 for (k = 0; k <= 12; k++) {
                     u = spin + (k * 0x10000) / 12;
-                    s->ring[i][m][r][k].x = f * fn_800A99F4(u);
+                    s->ring[i][m][r][k].x = f * math_sin(u);
                     s->ring[i][m][r][k].y = 0.0f;
-                    s->ring[i][m][r][k].z = f * fn_800A99F4(u + 0x4000);
+                    s->ring[i][m][r][k].z = f * math_sin(u + 0x4000);
                 }
             }
             if (q < 0x2000) {
