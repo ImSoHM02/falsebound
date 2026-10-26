@@ -1,4 +1,23 @@
 /*
+ * Resets the effect's burst phase (level, flag and fade-out counter 0) and sets its size: the base size, or the
+ * base size times the controller-wide factor at 0x2C when the phase is on. Inlined: the zero is a frontend temp, so
+ * the compare reuses the zero register of the store loop before it.
+ */
+static inline void fx_slf271_burst_reset(FxSlf271Work* w)
+{
+    s32 zero = 0;
+
+    w->w928 = zero;
+    w->w930 = zero;
+    w->w934 = zero;
+    if (zero == 0) {
+        w->w948 = w->w93c;
+    } else {
+        w->w948 = w->w93c * w->w2c;
+    }
+}
+
+/*
  * Start state of effect z271 (fn_45_578; fx_slf_init with z271's sets and constants): loads four textures (1, 0x25,
  * 0x24, 0x17 of kind 4; the result is 5 when one is missing, else 0), sets the scale of the controller and fills the
  * sets: the progress of item i of a set of n is i * -(lag * k + 0x4000) / n (k = 32 for the orbiting streams, 6 for
@@ -102,18 +121,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->w93c = 400.0f;
     w->w940 = 10.0f;
     w->w944 = 20.0f;
-    {
-        s32 zero = 0;
-
-        w->w928 = zero;
-        w->w930 = zero;
-        w->w934 = zero;
-        if (zero == 0) {
-            w->w948 = w->w93c;
-        } else {
-            w->w948 = w->w93c * w->w2c;
-        }
-    }
+    fx_slf271_burst_reset(w);
     w->w958[0] = 0x70;
     w->w958[1] = 0x78;
     w->w958[2] = 0x80;

@@ -1,4 +1,23 @@
 /*
+ * Resets the effect's burst phase (level, flag and fade-out counter 0) and sets its size: the base size, or the
+ * base size times the controller-wide factor at 0x2C when the phase is on. Inlined: the zero is a frontend temp, so
+ * the compare reuses the zero register of the store loop before it.
+ */
+static inline void fx_z110_burst_reset(FxZ110Work* w)
+{
+    s32 zero = 0;
+
+    w->w758 = zero;
+    w->w760 = zero;
+    w->w764 = zero;
+    if (zero == 0) {
+        w->w778 = w->w76c;
+    } else {
+        w->w778 = w->w76c * w->w2c;
+    }
+}
+
+/*
  * Start state of z110 (fn_27_7C4): fx_slf_init (fxslf.h) for z110's sets: textures 1, 0x25, 0x24, 0x17 (the result is 5
  * when one is missing, else 0); progress i * -(lag * 0x4000 / 32 + 0x4000) / 32 for the 32 orbiting sprites and the
  * 32 strands, -i * 0x4000 / 48 for the streams and / 10 for the discs; blue ring and disc colours, the light off in
@@ -101,18 +120,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->w76c = 30.0f;
     w->w770 = 0.5f;
     w->w774 = 1.0f;
-    {
-        s32 zero = 0;
-
-        w->w758 = zero;
-        w->w760 = zero;
-        w->w764 = zero;
-        if (zero == 0) {
-            w->w778 = w->w76c;
-        } else {
-            w->w778 = w->w76c * w->w2c;
-        }
-    }
+    fx_z110_burst_reset(w);
     w->w788[0] = 0x70;
     w->w788[1] = 0x78;
     w->w788[2] = 0x80;
