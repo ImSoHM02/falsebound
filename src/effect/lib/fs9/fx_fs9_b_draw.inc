@@ -75,8 +75,8 @@ static void fx_fs9_b_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     for (i = 0; i < ctl->nb; i++) {
         for (j = 0; j < 80; j++) {
             if (w->b_prog[i][j] > 0 && w->b_prog[i][j] < 0x4000) {
+                a = j * 0x1850 + (j % 3) * 0x850 + base;
                 cell = w->atlas[2] + FX_MOD(rem + j * cw, tw);
-                a = j * 0x1850 + ((j % 3) * 0x850 + base);
                 fu0 = (f32)cell / (f32)tw;
                 fv0 = (f32)v0 / (f32)th;
                 q.v[0].uv.u = fu0;
