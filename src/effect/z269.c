@@ -11,7 +11,6 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x160 _unresolved (below) */
-#include "effect/lib/init/fx_ten_init.inc" /* @text 0x680 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x878 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xA14 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xC74 */
@@ -27,10 +26,15 @@
 #include "effect/lib/ring/fx_cyls16_draw_r1.inc" /* @text 0x33C0 */
 #include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
 #include "effect/lib/osb17/fx_osb17_pairs_draw.inc" /* @text 0x3820 */
+#include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw_n1.inc" /* @text 0x3CF8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
+
+/* The module's own start (at 0x680) is compiled after _unresolved: its literal 0.05 ends the pool. */
+#include <effect/lib/fxten.h>
+static s32 fx_ten_init(void* unused0, s32 unused1, FxTenWork* w);
 
 /*
  * The effect function of z269: z257's (osb/osb_unresolved.inc) with this module's burst (+0x30C, fx_osb17_*), the
@@ -169,3 +173,5 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/init/fx_ten_init.inc" /* @text 0x680 */
