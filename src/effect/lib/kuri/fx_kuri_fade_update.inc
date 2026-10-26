@@ -21,7 +21,7 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
         if (w->w30 > 0x4000) {
             w->w30 = 0x4000;
         }
-    } else if (w->w1c >= 0xFFFF) {
+    } else if (0xFFFF <= w->w1c) {
         w->w30 -= w->rate;
         if (w->w30 < 0) {
             w->w30 = 0;
@@ -33,7 +33,7 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
         if (w->w38 > 0x4000) {
             w->w38 = 0x4000;
         }
-    } else if (w->w1c >= 0xFFFF) {
+    } else if (0xFFFF <= w->w1c) {
         w->w38 -= w->w3c;
         if (w->w38 < 0) {
             w->w38 = 0;
