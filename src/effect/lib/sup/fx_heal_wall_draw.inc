@@ -98,10 +98,9 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
                     b = vv + 4;
                     uu = w->u0 - fw;
                 }
-                a = cu + uu;
+                q.q.v[0].uv.u = (f32)(a = cu + uu) / (f32)w->tw;
                 e = du + a;
                 g = b + dv;
-                q.q.v[0].uv.u = (f32)a / (f32)w->tw;
                 q.q.v[0].uv.v = (f32)b / (f32)w->th;
                 q.q.v[1].uv.u = (f32)e / (f32)w->tw;
                 q.q.v[1].uv.v = (f32)b / (f32)w->th;
