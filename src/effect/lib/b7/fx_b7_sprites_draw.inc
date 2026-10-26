@@ -25,7 +25,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 tb;
     s32 tc;
     s32 n;
-    f32 sz;
     f32 sn;
     f32 cs;
     f32 gs;
@@ -114,9 +113,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
                     if (s->alpha2[i] != 0 && k % 3 == 0) {
                         c2 = tmpx.pos;
-                        sz = 1.2f * gs;
-                        sn = sz * math_sin(ang - 0x2000);
-                        cs = sz * math_sin(ang + 0x2000);
+                        sn = 1.2f * gs * math_sin(ang - 0x2000);
+                        cs = 1.2f * gs * math_sin(ang + 0x2000);
                         q2.v[0].pos = c2;
                         q2.v[1].pos = c2;
                         q2.v[2].pos = c2;
