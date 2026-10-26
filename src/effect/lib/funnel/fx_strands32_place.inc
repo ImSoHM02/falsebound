@@ -25,10 +25,11 @@ typedef struct FxStrands32Scratch {
 
 static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scratch* s)
 {
-    s32 i;
     s32 n;
     s32 t28;
     s32 t27;
+    s32 a;
+    s32 i;
     s32 k;
     s32 t24;
     s32 t23;
@@ -39,7 +40,6 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
     s32 v2;
     s32 v3;
     s32 ang;
-    s32 a;
     s32 q;
     f32 f;
     f32 g;
