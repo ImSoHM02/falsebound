@@ -23,7 +23,7 @@ Names for what was still unnamed after the 2026-10-18 rename, by scope. Every ro
 
 | Scope | Proposed | Sure | `?` | Left |
 |---|---|---|---|---|
-| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 676 | 626 | 50 | 81 |
+| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 757 | 706 | 51 | 0 |
 | 2. placeholder struct fields | 0 | 0 | 0 | see section |
 | 3. data labels `lbl_8XXXXXXX` | 20 | 17 | 3 | see section |
 | 4. effect-module-local functions | 0 | 0 | 0 | see section |
@@ -814,4 +814,92 @@ Prefix `battle_`; the AI choosers `battle_ai_*`; the per-target skill effects `b
 | `fn_800C1BC0` | `battle_load_assets` | sure | portraits, pictures, ranking pictures |
 | `fn_800C1D08` | `battle_enter` | sure | scene 3 enter hook |
 | `lbl_801BF7E0` | `g_battle` | sure | `BattleState` |
+
+### `unit_800060C8.c` (region A: the map scene, scene 6)
+
+Prefix `map_`. Most reasons quote the function comments in the source; the scene hooks follow the scene table (handbook 1.5), and the CamelCase names of `docs/game-structs.md` (`Map_Enter`, `Map_Update`, ...) and lane CU's proposals (`facility_affordable`, `refill_affordable`, `heal_affordable`, `base_list_draw`) are folded in. Possible unit name `game/map.c` (owner decision; `include/game/map.h` already holds its types). The source-only helpers with `_b0b4`/`_cfec`/`_066c`/`_4008` suffixes (block markers of the coverage phase) are not symbols and are left to the rename pass.
+
+| old | proposed | confidence | reason |
+|---|---|---|---|
+| `fn_800060C8` | `map_push_units_apart` | sure | after a battle, pushes overlapping units apart (handbook 3.5; three development `printf`s left) |
+| `fn_80006C80` | `map_fx_update` | sure | advances and draws the spark emitters and the dust billboards (`map.h` `MapEffects`) |
+| `fn_80006F20` | `map_dust_init` | sure | initialises `fx.dust` |
+| `fn_80007108` | `map_spark_c_init` | sure | initialises `fx.spark_c` |
+| `fn_800072EC` | `map_spark_b_init` | sure | initialises `fx.spark_b` |
+| `fn_80007480` | `map_spark_a_init` | sure | initialises `fx.spark_a` |
+| `fn_80007618` | `map_draw_gauges` | sure | the three bottom HUD icons and windows (messages 0xA6-0xA8), faded by `gauge[]` |
+| `fn_800079D4` | `map_engage_step` | sure | the engagement and post-battle step (handbook 3.5) |
+| `fn_80008668` | `map_engage_init` | ? | resets the engagement frame and sets up its sprites |
+| `fn_800088DC` | `map_frame_step` | sure | steps a `HudFrame` toward its target rectangle |
+| `fn_80008C50` | `map_heal_affordable` | sure | HEALING row: missing HP costs 1 gold each and the gold covers it (lane CU proposal) |
+| `fn_80008D10` | `map_shop_affordable` | sure | shop row: the price (`shop_price`) is within the menu gold and the 512-card list keeps room for the marked items |
+| `fn_80008E58` | `map_refill_affordable` | sure | REPLENISH row (lane CU proposal) |
+| `fn_80008F64` | `map_item_apply` | sure | the map effect step of a used card (handbook 4.4 cards 58/59) |
+| `fn_800091B0` | `map_item_use` | sure | uses a card on the map (returns 2 for card 58) |
+| `fn_80009274` | `map_item_usable` | sure | USE menu: categories 1 and 3 |
+| `fn_8000932C` | `map_facility_affordable` | sure | "this facility is not built yet and the gold covers it" (lane CU proposal) |
+| `fn_80009414` | `map_draw_base_menu` | sure | base menu window (facilities, shop, REPLENISH, HEALING rows) |
+| `fn_8000BBA8` | `map_draw_base_list` | sure | the garrison list screen of a base (source comment; lane CU's `base_list_draw`) |
+| `fn_8000E210` | `map_base_menu_init` | sure | source comment |
+| `fn_8000E5C8` | `map_menu_outline_init` | sure | source comment |
+| `fn_8000E704` | `map_draw_info_box` | sure | info box of the hovered unit |
+| `fn_8000EEA4` | `map_draw_unit_info` | sure | the unit info window |
+| `fn_8000F748` | `map_unit_info_init` | sure | source comment |
+| `fn_8000F808` | `map_draw_sel_panel` | sure | unit selection panel |
+| `fn_8001068C` | `map_sel_panel_init` | sure | source comment |
+| `fn_80010B28` | `map_draw_monster_status` | sure | monster status window |
+| `fn_80011988` | `map_draw_marshal_status` | sure | marshal status window |
+| `fn_8001236C` | `map_draw_base_status` | sure | base status window |
+| `fn_80012AF4` | `map_draw_status_portraits` | sure | portraits of the status window |
+| `fn_80013614` | `map_status_update` | sure | per-frame update of the status window |
+| `fn_80013C84` | `map_status_init` | sure | source comment |
+| `fn_800140D0` | `map_radar_update` | sure | the radar |
+| `fn_80014950` | `map_radar_init` | sure | source comment |
+| `fn_80014D94` | `map_draw_briefing` | sure | popup 0: conditions or rewards |
+| `fn_80015464` | `map_draw_event_popup` | sure | popup 1: unit or base event |
+| `fn_80015A24` | `map_draw_clock` | sure | dial, hands and time gauge |
+| `fn_80015C20` | `map_clock_init` | sure | source comment |
+| `fn_80015E98` | `map_draw_pointer_arrow` | sure | arrow marker of the pointer |
+| `fn_80016058` | `map_pointer_update` | sure | moves the map pointer (port hooks it for the mouse) |
+| `fn_800164C0` | `map_rings_init` | sure | ground ring of every unit and base |
+| `fn_800166B8` | `map_pointer_init` | sure | source comment |
+| `fn_800168E0` | `map_affinity_drift` | sure | moves the affinities of a unit's marshal and monsters toward each other |
+| `fn_80016A48` | `map_army_rating` | sure | total rating / 10 of the player's living monsters |
+| `fn_80016B04` | `map_cannon_update` | sure | cannons (facilities) firing at units in range (handbook 3.5 Cannons) |
+| `fn_800170C0` | `map_draw_range_ring` | sure | range circle of a base |
+| `fn_800174AC` | `map_hover_update` | sure | units and bases under the pointer |
+| `fn_80017780` | `map_draw_marker` | sure | marker and text over a unit |
+| `fn_800178B8` | `map_base_event` | sure | event at a base, prize payout |
+| `fn_80017A6C` | `map_unit_enter_base` | sure | garrisons a unit |
+| `fn_80017B94` | `map_unit_arrive` | sure | arrival at the target base (game-structs `Map_UnitArrive`) |
+| `fn_80018070` | `map_unit_check_contact` | sure | player unit touching an enemy stages an engagement |
+| `fn_80018318` | `map_units_move` | sure | per-frame movement of every unit |
+| `fn_80018F50` | `map_enemy_ai` | sure | the AI of the enemy units |
+| `fn_80019638` | `map_unit_leave_base` | sure | sends a unit out of its base |
+| `fn_80019AAC` | `map_send_queue` | sure | sends the queued units |
+| `fn_80019C14` | `map_send_unit` | sure | sends a unit to the pointer |
+| `fn_80019CE0` | `map_units_upkeep` | sure | respawn, healing in bases, move-wait |
+| `fn_8001A27C` | `map_spawn_units` | sure | builds units and bases (game-structs `Map_SpawnUnits`) |
+| `fn_8001AAF0` | `map_build_bases` | sure | the eight base records (game-structs `Map_BuildNodes`) |
+| `fn_8001AE84` | `map_on_script_loaded` | sure | start callback of the mission script read |
+| `fn_8001B0B4` | `map_draw_menu_panels` | sure | the two menu panels of the unit info window |
+| `fn_8001B638` | `map_menu_panel_set_row` | sure | source comment |
+| `fn_8001B6FC` | `map_menu_panel_clear` | sure | source comment |
+| `fn_8001B768` | `map_terrain_at` | sure | terrain id and ground height at a position |
+| `fn_8001B8FC` | `map_terrain_spark_kind` | sure | terrain id to spark/effect kind |
+| `fn_8001B968` | `map_env_unpack` | sure | unpacks the stage environment keys |
+| `fn_8001BB30` | `map_fog_update` | sure | fog with the clock |
+| `fn_8001BE54` | `map_lights_update` | sure | lights with the clock |
+| `fn_8001C464` | `map_lights_init` | sure | picks each light's key by the hour and sets it at once (enter) |
+| `fn_8001C74C` | `map_cam_update` | sure | map camera (game-structs `Map_UpdateCamera`) |
+| `fn_8001C97C` | `map_cam_cycle` | sure | camera cycles through the units (next/previous, 30-frame timer) and follows |
+| `fn_8001CFEC` | `map_input` | sure | the map input and menu machine (Konami code included) |
+| `fn_800205C4` | `map_script_call` | sure | call/return of the interpreter |
+| `fn_8002066C` | `map_script_step` | sure | the mission script interpreter (handbook 3.3) |
+| `fn_80024008` | `map_clock_tick` | sure | adds 2 seconds per tick (game-structs `Map_AdvanceClock`) |
+| `fn_800240F0` | `map_exit` | sure | scene 6 exit hook (empty) |
+| `fn_800240F4` | `map_update` | sure | scene 6 update hook |
+| `fn_8002478C` | `map_draw_hud` | sure | scene 6 HUD hook |
+| `fn_80025174` | `map_draw_3d` | sure | scene 6 3D hook |
+| `fn_80025724` | `map_enter` | sure | scene 6 enter hook |
 
