@@ -31,11 +31,11 @@ typedef struct FxMotes128cScratch {
 
 static void fx_motes128c_place(void* unused, FxMotes128cWork* w, FxMotes128cScratch* s)
 {
-    s32 c3 = 0x5863;
-    s32 c4 = w->seed * w->frame;
-    s32 c1 = 0x5423;
-    s32 c2 = 0x2356;
     s32 i;
+    s32 c4 = w->seed * w->frame;
+    s32 c3 = 0x5863;
+    s32 c2 = 0x2356;
+    s32 c1 = 0x5423;
     s32 ang;
     f32 f;
     f32 g;
@@ -50,20 +50,21 @@ static void fx_motes128c_place(void* unused, FxMotes128cWork* w, FxMotes128cScra
         math_sin(c3 + 0x4000);
         f = f * math_sin(c3);
         v.x = f * math_sin(c2);
-        v.y = w->k68 * (f32)i * 0.0078125f;
+        v.y = w->k68 * (f32)i / 128.0f;
         v.z = f * math_sin(c2 + 0x4000);
         g = w->k7C * math_sin(c4);
         u.x = g * math_sin(ang + 0x4000);
         u.y = g * math_sin(ang);
         u.z = 0.0f;
         PSVECAdd(&v, &u, &s->pts[i]);
-        s->size1[i] = w->k80 + (f32)__fabs(w->k84 * math_sin(c3));
-        c1 += 0x5853;
+        g = w->k84 * math_sin(c3);
+        s->size1[i] = w->k80 + (f32)__fabs(g);
         g = w->k8C * math_sin(c2);
+        s->size2[i] = w->k88 + (f32)__fabs(g);
+        s->alpha[i] = (w->amax * w->k70) / 16384;
+        c1 += 0x5853;
         c4 -= c1;
         c3 += 0x2358;
         c2 += 0x5358;
-        s->size2[i] = w->k88 + (f32)__fabs(g);
-        s->alpha[i] = (w->amax * w->k70) / 16384;
     }
 }

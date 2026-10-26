@@ -33,7 +33,7 @@ static void fx_helix64b_place_r2(void* unused, struct FxHelix64bWork_fxhelix64bp
 static void fx_helix64b_draw_r2(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr2* w, struct FxHelix64bScratch_fxhelix64bdrawr2* s);
 static void fx_disc33_place(void* unused, struct FxDisc33Work* w, struct FxDisc33Scratch* s);
 static void fx_halo33_draw_r2(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr2* w, struct FxHalo33Scratch_fxhalo33drawr2* s);
-static void fx_copy_params(s32 unused, struct FxCopyWork* w, struct FxCopyScratch* s);
+static void fx_copy_params(FxWaveCtl* ctl, struct FxCopyWork* w, struct FxCopyScratch* s);
 static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s);
 static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s);
 static void fx_spire_bolts_draw(void* unused, FxSpire* w, FxSpireScratch* s);
@@ -43,13 +43,14 @@ static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s
 static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
 {
     FxSpireScratch sc;
+    FxSpireScratch* sp = &sc;
     Vec d;
-    Vec a;
     Vec b;
-    Vec a2;
+    Vec a;
     Vec b2;
-    Vec a3;
+    Vec a2;
     Vec b3;
+    Vec a3;
     s32 i;
 
     ctl->pos = ctl->mid0;
@@ -63,20 +64,20 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->center = ctl->src;
     sc.src = ctl->mid0;
     sc.dst = ctl->dst;
-    ctl->pos = ctl->mid0;
-    PSVECSubtract(&sc.dst, &ctl->pos, &sc.dir);
-    sc.len = PSVECMag(&sc.dir);
-    a2 = ctl->mid0;
+    ctl->pos = sc.src;
+    PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
+    sc.len = PSVECMag(&sp->dir);
+    a2 = sc.src;
     b2 = sc.dst;
     fx_beam_aim(ctl, &a2, &b2);
     fx_beam_mtx(ctl);
-    w->p94.x = ctl->mid0.x + 0.4f * sc.dir.x;
-    w->p94.y = ctl->mid0.y + 0.4f * sc.dir.y;
-    w->p94.z = ctl->mid0.z + 0.4f * sc.dir.z;
+    w->p94.x = sc.src.x + 0.4f * sc.dir.x;
+    w->p94.y = sc.src.y + 0.4f * sc.dir.y;
+    w->p94.z = sc.src.z + 0.4f * sc.dir.z;
     w->p94.z = w->p94.z - w->kB4;
-    w->p444.x = ctl->mid0.x + 0.4f * sc.dir.x;
-    w->p444.y = ctl->mid0.y + 0.4f * sc.dir.y;
-    w->p444.z = ctl->mid0.z + 0.4f * sc.dir.z;
+    w->p444.x = sc.src.x + 0.4f * sc.dir.x;
+    w->p444.y = sc.src.y + 0.4f * sc.dir.y;
+    w->p444.z = sc.src.z + 0.4f * sc.dir.z;
     w->p444.z = w->p444.z - w->kB4;
     ctl->pos = w->p444;
     PSVECSubtract(&ctl->dst, &w->p444, &w->d450);
@@ -92,7 +93,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     fx_spire_bolts_place(ctl, w, &sc);
     fx_helix64b_place_r2(ctl, (struct FxHelix64bWork_fxhelix64bplacer2*)w, (struct FxHelix64bScratch_fxhelix64bplacer2*)&sc);
     fx_disc33_place(ctl, (struct FxDisc33Work*)w, (struct FxDisc33Scratch*)&sc);
-    fx_copy_params(0, (struct FxCopyWork*)w, (struct FxCopyScratch*)&sc);
+    fx_copy_params(ctl, (struct FxCopyWork*)w, (struct FxCopyScratch*)&sc);
     fx_spire_sprites_draw(ctl, w, &sc);
     fx_orbit64c_draw_r2((FxWaveHost230*)ctl, (struct FxOrbit64cDrawWork_fxorbit64cdrawr2*)w, (struct FxOrbit64cScratch_fxorbit64cdrawr2*)&sc);
     fx_spire_bolts_draw(ctl, w, &sc);

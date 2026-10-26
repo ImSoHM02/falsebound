@@ -39,64 +39,64 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             fx_set_target_joints2(1, 1, 1);
             return 0;
         }
-        return ret;
-    }
-    ctl->running = 0;
-    cam_copy_view_mtx(ctl->view);
-    cam_get_billboard_mtx(ctl->base);
-    ha = effect_get_arg_c();
-    hb = effect_get_arg_b();
-    battle_model_attach_pos(ha, 0, &ctl->src);
-    battle_model_attach_pos(hb, 0, &ctl->p2);
-    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
-    if (ctl->frame == 0) {
-        ctl->mid0 = ctl->src;
-        ctl->dst = ctl->p2;
-        ctl->dir0 = ctl->dir;
-    }
-    dir = ctl->dir;
-    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
-    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
-    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0xA && w->stage < 0x10000) {
-        SPIRE_UPD(ctl, cmd, w);
-    }
-    if (ctl->frame >= 0xA && w->stage < 1) {
-        w->stage = 1;
-    }
-    if (ctl->frame >= SPIRE_T_S2 && w->stage < 2) {
-        w->stage = 2;
-    }
-    if (ctl->frame >= SPIRE_T_S3 && w->stage < 3) {
-        w->stage = 3;
-    }
-    if (ctl->frame >= SPIRE_T_S4 && w->stage < 4) {
-        w->stage = 4;
-    }
-    if (ctl->frame >= SPIRE_T_S5 && w->stage < 5) {
-        w->stage = 5;
-    }
-    if (ctl->frame >= SPIRE_T_FADE && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
-    }
-    if (ctl->frame >= SPIRE_T_OVER && w->stage < 0x10000) {
-        w->stage = 0x10000;
+    } else {
         ctl->running = 0;
-    }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
-    }
-    ctl->frame++;
-    ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame >= SPIRE_T_END) {
-        return 5;
-    }
-    if (ctl->running != 0) {
-        return 3;
-    }
-    ret = 5;
-    if (ctl->done != 0x10000) {
-        ret = 0;
+        cam_copy_view_mtx(ctl->view);
+        cam_get_billboard_mtx(ctl->base);
+        ha = effect_get_arg_c();
+        hb = effect_get_arg_b();
+        battle_model_attach_pos(ha, 0, &ctl->src);
+        battle_model_attach_pos(hb, 0, &ctl->p2);
+        PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+        if (ctl->frame == 0) {
+            ctl->mid0 = ctl->src;
+            ctl->dst = ctl->p2;
+            ctl->dir0 = ctl->dir;
+        }
+        dir = ctl->dir;
+        ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+        ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+        ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+        if (ctl->frame >= 0xA && w->stage < 0x10000) {
+            SPIRE_UPD(ctl, cmd, w);
+        }
+        if (ctl->frame >= 0xA && w->stage < 1) {
+            w->stage = 1;
+        }
+        if (ctl->frame >= SPIRE_T_S2 && w->stage < 2) {
+            w->stage = 2;
+        }
+        if (ctl->frame >= SPIRE_T_S3 && w->stage < 3) {
+            w->stage = 3;
+        }
+        if (ctl->frame >= SPIRE_T_S4 && w->stage < 4) {
+            w->stage = 4;
+        }
+        if (ctl->frame >= SPIRE_T_S5 && w->stage < 5) {
+            w->stage = 5;
+        }
+        if (ctl->frame >= SPIRE_T_FADE && w->stage < 0xFFFF) {
+            w->stage = 0xFFFF;
+        }
+        if (ctl->frame >= SPIRE_T_OVER && w->stage < 0x10000) {
+            w->stage = 0x10000;
+            ctl->running = 0;
+        }
+        if (w->stage == 0x10000) {
+            ctl->done = 0x10000;
+        }
+        ctl->frame++;
+        ctl->frame = ctl->frame % 0x1000000;
+        if (ctl->frame >= SPIRE_T_END) {
+            return 5;
+        }
+        if (ctl->running != 0) {
+            return 3;
+        }
+        ret = 5;
+        if (ctl->done != 0x10000) {
+            ret = 0;
+        }
     }
     return ret;
 }
