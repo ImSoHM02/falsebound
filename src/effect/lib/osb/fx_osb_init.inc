@@ -77,7 +77,7 @@ typedef struct FxOsbWork {
 static s32 fx_osb_init(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
 {
     s32 ret;
-    s32 i;
+    int i;
     s32 lim;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
