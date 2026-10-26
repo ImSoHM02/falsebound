@@ -27,8 +27,6 @@ typedef struct FxRings12Scratch {
 
 static void fx_rings12_place(void* unused, FxRings12Work* w, FxRings12Scratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = c1;
     s32 i;
     s32 k;
     s32 j;
@@ -52,8 +50,8 @@ static void fx_rings12_place(void* unused, FxRings12Work* w, FxRings12Scratch* s
         if (q > 0x4000) {
             q = 0x4000;
         }
-        s->seed1[i] = c1;
-        s->seed2[i] = c2;
+        s->seed1[i] = i * 0x4820;
+        s->seed2[i] = i * 0x1320;
         d = (w->kDC * (f32)q) / 16384.0f;
         r1 = (w->kD8 * (f32)q) / 16384.0f;
         r0 = r1 - d;
@@ -78,7 +76,5 @@ static void fx_rings12_place(void* unused, FxRings12Work* w, FxRings12Scratch* s
         } else {
             s->alpha[i] = (w->amax * (0x4000 - q)) / 4096;
         }
-        c1 += 0x4820;
-        c2 += 0x1320;
     }
 }
