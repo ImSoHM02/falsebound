@@ -8,7 +8,7 @@
 static s32 fx_ch125_init(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
 {
     s32 ret;
-    s32 i;
+    int i;
     s32 k;
     s32 j;
     s32 ang;
