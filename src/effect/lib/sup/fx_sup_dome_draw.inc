@@ -9,16 +9,16 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     Vec pts[4];
     f32 depth;
     GfxOT* ot = gfx_get_ot();
+    s32 j;
+    s32 blend;
+    s32 i;
+    s32 c;
     s16 v0 = w->v0;
     s32 fw = FX_MOD(w->frame, w->tw);
     s32 fm = FX_MOD(w->frame, w->th);
     s16 vv = v0 - fm;
     const s16 du = w->du;
     const s16 dv = w->dv;
-    s32 j;
-    s32 blend;
-    s32 i;
-    s32 c;
     s32 a;
     s16 b;
     s16 uu;
@@ -30,8 +30,8 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     u8 cb;
 
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
@@ -58,8 +58,8 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             pts[3] = s->dome[i + 1][c];
             math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
-                al = s->doa[j];
-                cr = FX_DIV(w->cr[j] * al, w->ca[j]);
+                s16 cu = (c * 0x40) / 10;
+                cr = FX_DIV(w->cr[j] * (al = s->doa[j]), w->ca[j]);
                 cg = FX_DIV(w->cg[j] * al, w->ca[j]);
                 cb = FX_DIV(w->cb[j] * al, w->ca[j]);
                 if (i + 1 == 8) {
@@ -104,10 +104,9 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
                     b = vv + 4;
                     uu = w->u0 - fw;
                 }
-                a = (s16)((c * 0x40) / 10) + uu;
+                q.q.v[0].uv.u = (f32)(a = cu + uu) / (f32)w->tw;
                 e = du + a;
                 g = b + dv;
-                q.q.v[0].uv.u = (f32)a / (f32)w->tw;
                 q.q.v[0].uv.v = (f32)b / (f32)w->th;
                 q.q.v[1].uv.u = (f32)e / (f32)w->tw;
                 q.q.v[1].uv.v = (f32)b / (f32)w->th;
