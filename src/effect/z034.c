@@ -11,6 +11,11 @@
 
 #include "effect/lib/pool_prefix.inc"
 
+/* The chain library's start, uncalled (the linker drops it): its literals open the pool, as in b006/b013. */
+#define fx_chain8_init_p1 fx_chain8_init_lib
+#include "effect/lib/ring/fx_chain8_init_p1.inc"
+#undef fx_chain8_init_p1
+
 /* @text 0x170 _unresolved (size 0x3DC): after fx_collect_targets_2_r1 below */
 /* @text 0x54C fn_12_54C: fx_kuri_init, after _unresolved below */
 #include "effect/lib/init/fx_fade_init_p1.inc" /* @text 0xE98 */

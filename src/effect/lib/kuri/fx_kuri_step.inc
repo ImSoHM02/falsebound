@@ -6,15 +6,10 @@
  * growth, the mote grid, the chains (a chain that finishes restarts at the source until stage 0xFFFE) and the
  * finale's two groups of 80; with both groups done the stage is 0x10000.
  */
-static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
+static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
 {
     FxKuriScratch sc;
     FxKuriScratch* scp = &sc;
-    Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
     GfxOT* ot;
     s32 i;
     s32 g;
@@ -27,17 +22,17 @@ static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
     ot = fn_800A1998();
     fin = 0;
     done = 0;
-    w->dst = ctl->p20;
-    fx_kuri_chain_place(ctl, w, scp);
+    w->dst = ctl->dst;
+    fx_kuri_chain_place((FxSlfCtl*)ctl, w, scp);
     fx_grid4x96_place_r2(ctl, (struct FxGrid4Work_fxgrid4x96placer2*)w, (struct FxGrid4Scratch_fxgrid4x96placer2*)scp);
     if (w->stage >= 5) {
-        fx_kuri_pairs_place(ctl, w, scp);
-        fx_kuri_motes_place(ctl, w, scp);
+        fx_kuri_pairs_place((FxSlfCtl*)ctl, w, scp);
+        fx_kuri_motes_place((FxSlfCtl*)ctl, w, scp);
     }
     fx_chain_draw_r2((FxOrbView*)ctl, (struct FxChainWork_fxchaindrawr2*)w, (struct FxChainScratch_fxchaindrawr2*)&sc);
     fx_grid4x96_draw_r2((FxOrbView*)ctl, (struct FxGrid4Work_fxgrid4x96drawr2*)w, (struct FxGrid4Scratch_fxgrid4x96drawr2*)&sc);
     if (w->stage >= 5) {
-        for (i = 0; i < ctl->nb; i++) {
+        for (i = 0; i < ((FxSlfCtl*)ctl)->nb; i++) {
             w->cur = i;
             ctl->rx = 0;
             ctl->ry = 0;
@@ -46,29 +41,10 @@ static void fx_kuri_step(FxSlfCtl* ctl, s32 unused, FxKuriWork* w)
             ctl->scale.x = 1.0f;
             ctl->scale.y = 1.0f;
             ctl->scale.z = 1.0f;
-            if (ctl->flags & 1) {
-                PSMTXCopy(ctl->base, m1);
-                if (ctl->flags & 2) {
-                    math_mtx_scale_apply(m1, &ctl->scale);
-                }
-                math_mtx_translate_apply(m1, &ctl->pos);
-                PSMTXConcat(ctl->view, m1, ctl->full);
-                if (ctl->flags & 4) {
-                    MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                    PSMTXConcat(ctl->full, m2, ctl->full);
-                }
-            } else {
-                PSMTXCopy(ctl->view, m3);
-                rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
-                rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
-                rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-                math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-                PSMTXConcat(m3, m4, ctl->full);
-            }
-            ctl->flags = 0;
+            fx_beam_mtx(ctl);
             PSMTXCopy(ctl->full, w->mtx[i]);
-            fx_kuri_pairs_draw(ctl, w, &sc);
-            fx_kuri_orbs_draw(ctl, w, &sc);
+            fx_kuri_pairs_draw((FxSlfCtl*)ctl, w, &sc);
+            fx_kuri_orbs_draw((FxSlfCtl*)ctl, w, &sc);
         }
     }
     if (w->stage < 0x10000) {

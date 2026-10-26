@@ -1169,3 +1169,40 @@ declaration climbs); one dump (`fx_burst_p2_draw`) gave both remaining edits, as
   these bodies). Left in the family for a later lane (files not owned by B2): `fx_burst_p_update`, `fx_burst_p_place`,
   `fx_burst_p_draw` (b091 b093 b147; burst_p_draw should take p2_draw's three levers) and the `fx_dual256_init_p*` starts;
   b147 needs only those.
+
+## Lane K1 (2026-10-26): b125 and z034, one function short each
+
+- **Neither module linked**; 18 of their 20 non-exact functions exact, `.rodata` identical in both. Left:
+  `fx_sphere32_place` (b125, 3 scheduling words) and `fx_kuri_fade_place` (z034, 4 structural words): rows in
+  `hard-functions.md` "b125 and z034".
+- **`.rodata` first (~15 min).** z034: the chain library's start `fx_chain8_init_p1` included uncalled at the pool head as
+  `fx_chain8_init_lib` (as b006/b013); its own `fx_kuri_init` already sits after `_unresolved`. b125: the orb library's
+  start `fx_dual128_init_p1` (as `fx_dual128_init_lib`) and `fx_orbs_place_b` uncalled after `fx_grid4x96_draw` (0.8, 1.4,
+  as in b001), and the funnel's `fx_orbit64_place` + `fx_orbit64_draw` uncalled after `fx_ch125_init` (1792, 336, 1536,
+  1/128, as b078/b106). All real library bodies, no stand-in. That alone made `fx_kuri_chain_place`,
+  `fx_kuri_pairs_place` and `fx_grid4x96_draw_r2` exact (the three `no register words` rows).
+- **z034** (Kuriboh): `fx_kuri_step` through `fx_vk_step`'s shape: an `FxWaveCtl* ctl` parameter (prototype in
+  `fxkuri.h`; `_unresolved` passes `arg`) and `fx_beam_mtx(ctl)` for the per-target matrix (the matrix code written out
+  put `rot` at the wrong stack slot: an inlined helper's locals go after block-scope ones) (~15 min); `_unresolved`
+  through `Vec pt[3]` (the 12 bytes the frame needs; b116/b142 precedent) (~5 min); `fx_kuri_init` through
+  `fx_chain8_init`'s split-web levers word for word (ring base through `u`, colour ramp through `v`, 32-ring loop on
+  `ch`/`v`, fade `/ 8.0f`) (~5 min); `fx_kuri_orbs_draw` and `fx_kuri_pairs_draw` as copies of z094's exact
+  `fx_vk_orbs_draw`/`fx_vk_pairs_draw` (80 motes, `tick`, 1.2) with the index local declared where a declaration
+  permutation puts it (`i, a, cur, base`; `tc` after `i`) (~30 min, the dump showed `cur` had to be selected after `a`);
+  `fx_kuri_fade_update` constant-first stage tests (~2 min); `fx_kuri_fade_draw` as `fx_slf_halo_draw` with one ring
+  (one-pass loop: LICM keeps the 1.0f pool address in r27 across the calls) and colours read per vertex (~15 min).
+- **b125**: `fx_ch125_step` (`f32 d[2]` for the two depths, `n = 0;` before the stage test) (~10 min);
+  `fx_ch125_sparks_place` (`tk` before `boost`, `t` declared before `e`) (~5 min); `_unresolved` (attachment points as
+  an inline helper `fx_b125_attach_points`, as b128; `int i` for the restart loop) (~10 min); `fx_ch125_init`
+  (`int i`) (~3 min); `fx_ch125_sparks_draw` (the second quad keeps the first quad's alpha local, no second read)
+  (~5 min); `fx_ch125_rays_draw` (`Vec pp[2]` for the ray ends, `out` before `dead`, `ot` before `k`) (~10 min);
+  `fx_ch125_shell_draw` (the shell tables indexed `w->ta[i][j]` / `w->tc[i - 1][j + 1]` instead of a byte-offset
+  pointer, `FxPrim1 dead` after `Vec p[4]` as the projection slot, copies in vertex order, `i`, `j` declared first)
+  (~20 min); `fx_sphere32_place` 84.2 -> 99.7 (~45 min, row in `hard-functions.md`).
+- **Lever: `int` against `s32` loop counters.** `s32` is `long` under CodeWarrior. A `for (i = 0; i < 100; i++)` whose
+  body computes `(i * -0x4000) / 100` got an entry test (`li r7,0; cmpwi r7,100; bge`) with an `s32` counter and none
+  with `int` (b125 `_unresolved`, `fx_ch125_init`; lane L's `fx_spline3` was the same class).
+- **Diagnoses:** the batch verdicts were mostly `none found` for these bodies; the structural rows named frame objects
+  and copies correctly. The per-lane dumps (`build/k1/mwdump.py` + `ana.py`) pointed straight at `cur` in
+  `fx_kuri_orbs_draw` and at `i`/`rad` in `fx_sphere32_place`; `rasim.py` confirmed the select order for `cur`.
+- Tools: `build/cw/worker_tools/k1/` (README).

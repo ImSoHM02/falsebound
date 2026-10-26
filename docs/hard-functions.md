@@ -188,3 +188,12 @@ All five chain modules (b001, b003, b006, b013, b127) are exact and linked. Lane
 (13 register words) and `fx_chain8_init`/`_p1` (5 words, 4 structural); lane C2 matched both through which variable
 each loop and value holds (frontend web renaming: `docs/matching-notes.md` section 4, "Split webs"; details in
 `docs/matching-log.md` "Lane C2"). `fx_chain_init` is exact in b125 too.
+
+## b125 and z034 (lane K1, 2026-10-26)
+
+Both modules have identical `.rodata` and every function exact but one each:
+
+| Unit | Function | Left | What was tried |
+|---|---|---|---|
+| `effect/lib` | `fx_sphere32_place` (b125; `_r1`-`_r3` in b179, z020, z171 not touched) | 3 scheduling words (99.736, was 84.23) | The latch puts the user's `ca += 0x7682` after the compiler's induction steps (`cb`'s and the point pointer's); the target steps `ca` first. Everything else is exact: `cb = ca;` before the `if`, `cb` declared `int` (the `long` to `int` conversion keeps the frontend from propagating the copy, which gives the target's `mr r6,r31` / `mr r27,r6` chain), `a2 = cb + i * 0x3585` (cb not stepped: the compiler makes the induction variable), `a1 = (i * 0x10000) / 32` (no `ia` counter), `i` declared first, `f, g, rad`. Tried for the latch: `ca +=` at four places in the body or in the `for` header, the sum's operands swapped, the branch arms swapped, `int`/`u32` for each variable, forms with the other variable stepped (all worse). |
+| `effect/lib/kuri` | `fx_kuri_fade_place` (z034) | 4 structural words (95.61, was 49.67) | It is `fx_slf_halo_place` (z163, z181) with one ring: the one-pass loop `for (i = 0; i < 1; i++)` (as in the exact `fx_kuri_fade_draw`) hoists the negated half sizes and the alpha's first product like the target. Left: the target loads 320 and 240 again inside the loop for the positive stores and the grown rectangle, where ours keeps the preheader loads (MWCC's loop code motion hoists every constant load of our body; in the target only the negations, -633, 16384 and the conversion constant moved). The same two reloads separate `fx_slf_halo_place` (z163, z181, four rings) from its target, so the shape is shared. Tried: `hw`/`hh` assigned before the loop, at its top, after the clamp, as declaration initialisers, as `const`/`static const`, block-scope; `hw += f; hh += f;` instead of `x`/`y`; the alpha product before or inside the loop, `u8`/`s32`. |

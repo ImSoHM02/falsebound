@@ -23,7 +23,17 @@
 #include "effect/lib/orb/fx_orbs3_draw.inc" /* @text 0x3098 */
 #include "effect/lib/ring/fx_grid4x96_place.inc" /* @text 0x377C */
 #include "effect/lib/ring/fx_grid4x96_draw.inc" /* @text 0x3988 */
+/* The orb library's start, uncalled (the linker drops it): with the orbs' placement, also uncalled: their literals
+ * 0.8 and 1.4 sit in the pool before this module's own start's, as in b001. */
+#define fx_dual128_init_p1 fx_dual128_init_lib
+#include "effect/lib/init/fx_dual128_init_p1.inc"
+#undef fx_dual128_init_p1
+#include "effect/lib/orb/fx_orbs_place_b.inc"
 #include "effect/lib/ch125/fx_ch125_init.inc" /* @text 0x3DF0 */
+/* Uncalled funnel library bodies (the linker drops them): their literals 1792, 336, 1536 and 1/128 follow the
+ * start's in the pool, as in b078/b106. */
+#include "effect/lib/funnel/fx_orbit64_place.inc"
+#include "effect/lib/funnel/fx_orbit64_draw.inc"
 #include "effect/lib/ch125/fx_ch125_step.inc" /* @text 0x4494 */
 #include "effect/lib/ch125/fx_ch125_mb_place.inc" /* @text 0x4A18 */
 #include "effect/lib/ch125/fx_ch125_shell_draw.inc" /* @text 0x4CB0 */
@@ -36,6 +46,22 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x5F8) */
+
+/*
+ * The start's attachment points: point 0x66 of the first target and point 1 of the second. An inline helper in the
+ * original, as in b128: its two values are frontend temporaries (the arg_b result copy is coalesced into its variable),
+ * while the frame part's t0/t1 are the function's named locals.
+ */
+static inline void fx_b125_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_800ACEB0(t0, 0, 0x66);
+    fn_800ACEB0(t1, 0, 1);
+}
 
 /*
  * The effect function of b125: the controller, the chain part (FxChainTop, +0x30C) and the second part (FxCh125Work,
@@ -58,7 +84,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec dir;
     s32 t0;
     s32 t1;
-    s32 i;
+    int i;
     s32 ret;
 
     if (cmd >= 0) {
@@ -75,10 +101,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        t0 = effect_get_arg_c();
-        t1 = effect_get_arg_b();
-        fn_800ACEB0(t0, 0, 0x66);
-        fn_800ACEB0(t1, 0, 1);
+        fx_b125_attach_points();
         return 0;
     }
     ctl->running = 0;
