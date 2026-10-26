@@ -4,6 +4,8 @@
  * group number and the sprite number, in the first colour with the group's first alpha; every third sprite whose
  * second alpha is not zero also gets a larger square (1.5 times the size) in the second colour, scaled by that
  * alpha, drawn with the second blend mode. A sprite nearer than 20 units is not drawn.
+ * Not exact (docs/hard-functions.md, "spray family"): the three angle seeds as one array put the group seed in the
+ * target's register (98.36%); the first seed must still be coloured first and the group pointer last.
  */
 static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB* s)
 {
@@ -14,12 +16,11 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     Vec in;
     Vec c;
     f32 depth[2];
-    s32 i;
-    s32 t;
-    s32 ta;
     GfxOT* ot;
-    s32 tb;
+    s32 i;
+    s32 seed[3];
     s32 j;
+    s32 ang;
     s32 tc;
     f32 sz;
     f32 sn;
@@ -34,7 +35,7 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
 
     ot = fn_800A1998();
     tc = w->frame * w->spin_b;
-    ta = 0x2DA5A;
+    seed[0] = 0x2DA5A;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -78,13 +79,13 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     prim_set_blend_mode(&q2.hdr, 2);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    tb = 0x247D8;
+    seed[1] = 0x247D8;
     for (i = 0; i < 10; i++) {
         if (w->prog10[i] > 0 && w->prog10[i] < 0x4000) {
             near_z = 20.0f;
-            t = ta + tb;
+            seed[2] = seed[0] + seed[1];
             for (j = 0; j < 10; j++) {
-                s32 ang = tc + t;
+                ang = tc + seed[2];
 
                 in = s->pts[i][j];
                 math_world_to_view(&in, host->view, &tmpx.pos, &depth[0]);
@@ -144,10 +145,10 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                         gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth[0]));
                     }
                 }
-                t += 0x6856;
+                seed[2] += 0x6856;
             }
         }
-        ta += 0x6856;
-        tb += 0x5368;
+        seed[0] += 0x6856;
+        seed[1] += 0x5368;
     }
 }

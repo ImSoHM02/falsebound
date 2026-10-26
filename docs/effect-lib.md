@@ -5312,3 +5312,12 @@ All three exact and linked (149 of 233). `fx_burst_p_update`, `fx_burst_p_place`
 counter, not named counters. New stand-in `burst/fx_burst_dead.inc` (0.3, 1.5); `burst_unresolved.inc` declares the
 unused template locals; b091/b093 include the library starts uncalled at b147's positions and compile their own starts
 in `.init` after `_unresolved`.
+
+## Lane S3 (2026-10-26): the spray family (b004, b005, b016, b088, b122)
+
+Not linked: each module still needs `fx_spray_b_place10` and `fx_spray_b_draw10` (`hard-functions.md` "spray"); every
+other body is exact or pool-only and `.rodata` is identical in all five (log: `matching-log.md` "Lane S3"). New
+stand-ins `spray/fx_spray_dead_a.inc`, `fx_spray_dead_b.inc` (literals of two stripped starts); `spray_unresolved.inc`
+declares the module starts and the unused template locals, and the modules include their starts after it. To link a
+module once the two bodies are exact: `linkmod.py MOD --pragma --config --matching` (the starts go into `.init` with
+`_unresolved`; no writable colours in this family).
