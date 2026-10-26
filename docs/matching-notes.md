@@ -244,6 +244,7 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   the 128-mote counter (`u = (i * -0x8000) / 8;`). A counter that is a temp also gets its zero copied (`mr`) into the
   induction variable started from it, where a named counter gets two `li`. Declaration order plays no part.
   `fx_chain_init` and `fx_chain8_init` (C1's open question) are exact this way.
+- Lane S2 (2026-10-26): split webs are created after every loop IV/hoist and every CSE temp (frontend listing order: helper locals, promoted float fields, IVs and hoists, CSE temps in program order, split webs), so they number lowest; the split rule also covers inline-helper locals (a helper local with an earlier surviving web gets a low split temp for its later webs), while a copy or constant assigned first is propagated and leaves no web. Int fields of a local struct are never promoted. An inline helper is refused once its own body passes a size limit, independent of the caller's other inlines (`fx_bolts_step`).
 
 ## 5. Structure and inlining patterns
 

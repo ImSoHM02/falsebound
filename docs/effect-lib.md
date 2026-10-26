@@ -5263,3 +5263,11 @@ declared after the pragma, writable colours if any (none seen), then `linkmod.py
 `fx_chain_init` (+`_p1`, `_p2`; also b125) and `fx_chain8_init` (+`_p1`) exact through split webs (which variable
 holds a start or colour value decides which loop counters are temps and their numbering; `docs/matching-notes.md`
 section 4, "Split webs"). The five chain modules are linked (143 of 233). Details in `docs/matching-log.md` "Lane C2".
+
+## Lane S2 (2026-10-26): fx_bolts_step, fx_mb_draw, fx_mb_update under the split-web rule (not closed)
+
+No change to the sources. Findings in `hard-functions.md` (the three rows) and `matching-log.md` "Lane S2": split webs are
+created after every loop and CSE temp, so they cannot lift a counter or colour above those; the rule does apply to the
+locals of an inline helper (a probe gave `fx_bolts_step`'s target registers), but the draw helper has no natural int
+value before its inner loop, and the inline size limit keeps the helper from starting earlier. `fx_bolts_step` proposed
+retired again.
