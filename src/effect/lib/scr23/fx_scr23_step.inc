@@ -16,14 +16,14 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     FxPrim1 dead;
     f32 d[2];
     GfxOT* ot;
-    s32 i;
-    s32 lim;
+    int i;
+    int lim;
     s32 thr;
-    u32 u;
     s32 fin;
     s32 done;
 
     ot = gfx_get_ot();
+    fin = 0;
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;
@@ -105,14 +105,15 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
                         w->pa[i] -= 0x4000;
                         w->lapa[i] += 1;
                     } else {
+                        fin++;
                         w->pa[i] = 0x4000;
                     }
                 }
             }
         } else {
-            for (u = 0; u < 96; u++) {
-                w->pa[u] = ((s32)(u * -0x4000)) / 96;
-                w->lapa[u] = 0;
+            for (i = 0; i < 96; i++) {
+                w->pa[i] = (i * -0x4000) / 96;
+                w->lapa[i] = 0;
             }
             w->col_a[0] = 0x80;
             w->col_a[1] = 0x80;

@@ -77,9 +77,9 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
             (&s->rec[j].v34)[i] = tmp.pos;
         }
         for (i = 0; i < 16; i++) {
+            vv = ((f32)i * dv + (f32)j * dv) - base;
             dp[0] = depth[j][i];
             dp[1] = depth[j][i + 1];
-            vv = ((f32)i * dv + (f32)j * dv) - base;
             pb = (&s->rec[j].v34)[i + 1];
             pa = (&s->rec[j].v34)[i];
             fx_line_quads3(cur.v, &pa, &pb, dp, w->line_w, w->line_w, w->line_k);
