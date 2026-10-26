@@ -42,35 +42,25 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
     u8 cg;
     u8 cb;
     u8 ca;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
-    Vec vp;
+    FxPrim1 p2;
     Vec vp2;
     f32 depth;
     s32 g;
     s32 j;
     s32 base;
     s32 a;
-    s32 acc;
-    s32 c;
-    s32 x0;
-    s32 y0;
-    s32 x1;
-    s32 y1;
-    f32 sz;
     f32 su;
     f32 sv;
+    f32 sz;
 
     ot = fn_800A1998();
+    base = w->spin * w->step;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
-    base = w->spin * w->step;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
     q.v[0].uv.u = 0.0f;
@@ -90,24 +80,17 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
     p2.hdr.vtx_prog = 0x9B;
     p2.hdr.next = NULL;
     prim_set_mtx(&p2.hdr, 1);
-    acc = 0;
     for (g = 0; g < 8; g++) {
-        a = acc + ((g % 3) * 0x850 + base);
         for (j = 0; j < 32; j++) {
             if (w->prog[g][j] > 0 && w->prog[g][j] < 0x4000) {
-                c = FX_MOD(g, w->cells);
-                x0 = w->tx[c];
-                q.v[0].uv.u = (f32)x0 / w->tex_w;
-                y0 = w->ty[c];
-                q.v[0].uv.v = (f32)y0 / w->tex_h;
-                q.v[1].uv.v = (f32)y0 / w->tex_h;
-                x1 = x0 + w->tw[c];
-                q.v[1].uv.u = (f32)x1 / w->tex_w;
-                q.v[2].uv.u = (f32)x1 / w->tex_w;
-                y1 = y0 + w->th[c];
-                q.v[3].uv.u = (f32)x0 / w->tex_w;
-                q.v[2].uv.v = (f32)y1 / w->tex_h;
-                q.v[3].uv.v = (f32)y1 / w->tex_h;
+                q.v[0].uv.u = (f32)w->tx[FX_MOD(g, w->cells)] / w->tex_w;
+                q.v[0].uv.v = (f32)w->ty[FX_MOD(g, w->cells)] / w->tex_h;
+                q.v[1].uv.u = (f32)(w->tx[FX_MOD(g, w->cells)] + w->tw[FX_MOD(g, w->cells)]) / w->tex_w;
+                q.v[1].uv.v = (f32)w->ty[FX_MOD(g, w->cells)] / w->tex_h;
+                q.v[2].uv.u = (f32)(w->tx[FX_MOD(g, w->cells)] + w->tw[FX_MOD(g, w->cells)]) / w->tex_w;
+                q.v[2].uv.v = (f32)(w->ty[FX_MOD(g, w->cells)] + w->th[FX_MOD(g, w->cells)]) / w->tex_h;
+                q.v[3].uv.u = (f32)w->tx[FX_MOD(g, w->cells)] / w->tex_w;
+                q.v[3].uv.v = (f32)(w->ty[FX_MOD(g, w->cells)] + w->th[FX_MOD(g, w->cells)]) / w->tex_h;
                 cr = w->col[0];
                 cg = w->col[1];
                 cb = w->col[2];
@@ -116,9 +99,10 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                math_world_to_view(&s->pts[g][j], view3d->view, &vp, &depth);
-                vp2 = vp;
+                math_world_to_view(&s->pts[g][j], view3d->view, &p2.pos, &depth);
+                vp2 = p2.pos;
                 sz = s->size[g][j];
+                a = (g * 0x1850 + (g % 3) * 0x850) + base;
                 su = sz * fn_800A99F4(a - 0x2000);
                 sv = sz * fn_800A99F4(a + 0x2000);
                 q.v[0].pos = vp2;
@@ -136,6 +120,5 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->size[g][j])));
             }
         }
-        acc += 0x1850;
     }
 }

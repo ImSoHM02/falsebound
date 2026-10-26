@@ -181,3 +181,13 @@ Units that match byte for byte, but where the source contains an artifact that t
 | `fx_grid24_draw` (+`_r1`/`_r2`) | 9 | 54 words | registers (`acc`/`i`/`j` numbering), original has one more instruction (`mr r20,r18`) |
 | `fx_swarm40_draw` (+4 copies) | 12 | 200 words | frame 368 against 400 bytes: a stack object missing |
 | `fx_fnband_draw` (+6 copies), `fx_rite_u_draw`, `fx_rib_draw` | 20 | 109-234 words | structural (frame 544 against 560 for `fx_fnband_draw`) |
+
+## Chain modules (lane C1, 2026-10-26)
+
+Each of b001, b003, b127 is one function short of linking (`fx_chain_init`/`_p1`/`_p2`), each of b006, b013 likewise
+(`fx_chain8_init`/`_p1`). Everything else in the five modules is exact and their `.rodata` is identical.
+
+| Body | Instances | State | Note |
+|---|---|---|---|
+| `fx_chain_init` (+`_p1`, `_p2`) | 4 (b001, b003, b127, b125) | 13 register words (99.887%) | Only the 4 x 96 progress nest: the outer counter (`g`, r10) and the inner one (`u`, r11) have swapped registers. The dump says the outer counter must be a frontend temp numbered between two webs of `u` (the inner 96-loop's and the first 128-loop's). Role searches over loops 1-3 and 7-10 (`i`, `g`, `k`, `ch`, `u`, an extra `u32 v`; `build/cw/worker_tools/c1/v_ci2.py`-`v_ci6.py`): the outer as a web of `u` with the inner on a new `u32 v` gives the right numbering but an unsigned outer compare (`cmplwi`) and a named inner counter (`li` instead of the target's `mr r4,r11` induction start): 5 words with 4 structural; an outer `k`/`ch`/`i` with the inner on `v` reaches the same 5. Declaration order moves nothing. Not reached: a signed outer counter that is a temp created between two `u` webs; under a per-variable web creation order this looks unreachable. |
+| `fx_chain8_init` (+`_p1`) | 2 (b006, b013) | 5 words, 4 structural (99.26%) | The 8 x 32 progress nest's inner counter `u` is the named first surviving web (the fade and colour loops are fully unrolled), so its zero is `li r11,0` + `li r4,0` where the target copies (`li r11,0; mr r4,r11`). Using `u` for the 8-ring loop (`((s32)(u * -0x8000)) / 8`) makes the inner web a temp (the `mr` appears) but swaps the ring loop's base and pointer IVs and the nest's two counters (26 words). Same open question as `fx_chain_init`. |

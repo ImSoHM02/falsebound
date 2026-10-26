@@ -77,8 +77,8 @@ static void fx_chain_step(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -133,7 +133,7 @@ static void fx_chain_step(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
             if (0xFFFF <= w->stage && w->prog2[i] < 0) {
                 w->prog2[i] = 0x4000;
             } else {
-                w->prog2[i] = (w->prog2[i] + w->step2 * w->tick) + w->rate2;
+                w->prog2[i] += w->step2 * w->tick + w->rate2;
             }
             if (w->prog2[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
@@ -154,7 +154,7 @@ static void fx_chain_step(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
             if (0xFFFF <= w->stage && w->prog3[i] < 0) {
                 w->prog3[i] = 0x4000;
             } else {
-                w->prog3[i] = (w->prog3[i] + w->step3 * w->tick) + w->rate3;
+                w->prog3[i] += w->step3 * w->tick + w->rate3;
             }
             if (w->prog3[i] > 0x4000) {
                 if (w->stage < 0xFFFF) {

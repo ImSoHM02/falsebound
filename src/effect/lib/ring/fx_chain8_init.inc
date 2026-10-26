@@ -5,6 +5,8 @@
  * a further -j * 0x800 / 8 behind), the fade and colour ramps, then the constants of each part (rates, sizes,
  * colours, texture cells) for the grid, the 128 + 128 motes of the finale and the light.
  */
+#ifndef FX_CHAIN8_TOP_DEFINED
+#define FX_CHAIN8_TOP_DEFINED
 typedef struct FxChain8Top {
     /* 0x0000 */ GameTexBuf* tex[6];
     /* 0x0018 */ s32 w18;
@@ -83,6 +85,7 @@ typedef struct FxChain8Top {
     /* 0x215F */ u8 pad215f;
     /* 0x2160 */ Vec light_pos;
 } FxChain8Top;
+#endif
 
 static s32 fx_chain8_init(void* unused0, s32 unused1, FxChain8Top* w)
 {
@@ -123,15 +126,15 @@ static s32 fx_chain8_init(void* unused0, s32 unused1, FxChain8Top* w)
     w->f24c = 4.0f;
     w->f270 = 4.0f;
     w->ring_step = 0x800;
-    for (g = 0; g < 8; g++) {
-        base = (g * -0x8000) / 8;
-        w->prog_c[g][0] = base;
+    for (i = 0; i < 8; i++) {
+        base = (i * -0x8000) / 8;
+        w->prog_c[i][0] = base;
         for (k = 1; k < 8; k++) {
-            w->prog_c[g][k] = base + (k * -w->ring_step) / 8;
+            w->prog_c[i][k] = base + (k * -w->ring_step) / 8;
         }
     }
     for (u = 0; u < 8; u++) {
-        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u * 0.125f;
+        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u / 8.0f;
     }
     for (ch = 0; ch <= 2; ch++) {
         switch (ch) {

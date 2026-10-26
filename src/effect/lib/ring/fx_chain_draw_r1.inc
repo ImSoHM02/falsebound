@@ -30,15 +30,10 @@ typedef struct FxChainScratch_fxchaindrawr1 {
 
 static void fx_chain_draw_r1(FxOrbView* view3d, FxChainWork_fxchaindrawr1* w, FxChainScratch_fxchaindrawr1* s)
 {
-    GfxOT* ot;
     f32 tx[2][17];
     f32 ty[2][17];
     FxQuadCP q;
-    FxProjSlot vpx;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
+    FxPrim1 p2;
     f32 depth;
     s32 n;
     s32 i;
@@ -46,14 +41,11 @@ static void fx_chain_draw_r1(FxOrbView* view3d, FxChainWork_fxchaindrawr1* w, Fx
     s32 k;
     s32 m;
     s32 lim;
-    s32 ang0;
     s32 ang;
+    s32 ang0;
+    GfxOT* ot;
     f32 wd;
     f32 dk;
-    u8 cr;
-    u8 cg;
-    u8 cb;
-    u8 ca;
 
     n = w->count;
     ot = fn_800A1998();
@@ -89,35 +81,31 @@ static void fx_chain_draw_r1(FxOrbView* view3d, FxChainWork_fxchaindrawr1* w, Fx
                         ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
                     }
                 }
-                math_world_to_view(&s->pts[i][j], view3d->view, &vpx.pos, &depth);
+                math_world_to_view(&s->pts[i][j], view3d->view, &p2.pos, &depth);
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
                         wd = 4.0f;
                         q.v[0].color.r = w->rgb[0][k];
                         q.v[0].color.g = w->rgb[1][k];
                         q.v[0].color.b = w->rgb[2][k];
-                        q.v[0].color.a = s->col[i][j][0];
-                        cr = w->rgb[0][k + 1];
-                        q.v[1].color.r = cr;
-                        cg = w->rgb[1][k + 1];
-                        q.v[1].color.g = cg;
-                        cb = w->rgb[2][k + 1];
-                        q.v[1].color.b = cb;
-                        ca = s->col[i][j][1];
-                        q.v[1].color.a = ca;
-                        q.v[2].color.r = cr;
-                        q.v[2].color.g = cg;
-                        q.v[2].color.b = cb;
-                        q.v[2].color.a = ca;
-                        q.v[3].color.r = cr;
-                        q.v[3].color.g = cg;
-                        q.v[3].color.b = cb;
-                        q.v[3].color.a = ca;
-                        for (m = 0; m < 8; m += 2) {
-                            q.v[0].pos = vpx.pos;
-                            q.v[1].pos = vpx.pos;
-                            q.v[2].pos = vpx.pos;
-                            q.v[3].pos = vpx.pos;
+                        q.v[0].color.a = s->col[i][j][k];
+                        q.v[1].color.r = w->rgb[0][k + 1];
+                        q.v[1].color.g = w->rgb[1][k + 1];
+                        q.v[1].color.b = w->rgb[2][k + 1];
+                        q.v[1].color.a = s->col[i][j][k + 1];
+                        q.v[2].color.r = w->rgb[0][k + 1];
+                        q.v[2].color.g = w->rgb[1][k + 1];
+                        q.v[2].color.b = w->rgb[2][k + 1];
+                        q.v[2].color.a = s->col[i][j][k + 1];
+                        q.v[3].color.r = w->rgb[0][k + 1];
+                        q.v[3].color.g = w->rgb[1][k + 1];
+                        q.v[3].color.b = w->rgb[2][k + 1];
+                        q.v[3].color.a = s->col[i][j][k + 1];
+                        for (m = 0; m < 16; m += 2) {
+                            q.v[0].pos = p2.pos;
+                            q.v[1].pos = p2.pos;
+                            q.v[2].pos = p2.pos;
+                            q.v[3].pos = p2.pos;
                             q.v[1].pos.x = q.v[1].pos.x + tx[0][m];
                             q.v[1].pos.y = q.v[1].pos.y + ty[0][m];
                             q.v[2].pos.x = q.v[2].pos.x + tx[0][m + 1];
@@ -128,36 +116,28 @@ static void fx_chain_draw_r1(FxOrbView* view3d, FxChainWork_fxchaindrawr1* w, Fx
                         }
                     } else {
                         wd = 4.0f;
-                        /* layer k reads colours k and k + 1: the ring uses the middle colour inside and the rim colour outside */
-                        cr = w->rgb[0][k];
-                        q.v[0].color.r = cr;
-                        cg = w->rgb[1][k];
-                        q.v[0].color.g = cg;
-                        cb = w->rgb[2][k];
-                        q.v[0].color.b = cb;
-                        ca = s->col[i][j][0];
-                        q.v[0].color.a = ca;
-                        q.v[1].color.r = cr;
-                        q.v[1].color.g = cg;
-                        q.v[1].color.b = cb;
-                        q.v[1].color.a = ca;
-                        cr = w->rgb[0][k + 1];
-                        q.v[2].color.r = cr;
-                        cg = w->rgb[1][k + 1];
-                        q.v[2].color.g = cg;
-                        cb = w->rgb[2][k + 1];
-                        q.v[2].color.b = cb;
-                        ca = s->col[i][j][1];
-                        q.v[2].color.a = ca;
-                        q.v[3].color.r = cr;
-                        q.v[3].color.g = cg;
-                        q.v[3].color.b = cb;
-                        q.v[3].color.a = ca;
-                        for (m = 0; m < 8; m++) {
-                            q.v[0].pos = vpx.pos;
-                            q.v[1].pos = vpx.pos;
-                            q.v[2].pos = vpx.pos;
-                            q.v[3].pos = vpx.pos;
+                        /* layer k reads colours and alphas k and k + 1: the ring uses the middle colour inside and the rim colour outside */
+                        q.v[0].color.r = w->rgb[0][k];
+                        q.v[0].color.g = w->rgb[1][k];
+                        q.v[0].color.b = w->rgb[2][k];
+                        q.v[0].color.a = s->col[i][j][k];
+                        q.v[1].color.r = w->rgb[0][k];
+                        q.v[1].color.g = w->rgb[1][k];
+                        q.v[1].color.b = w->rgb[2][k];
+                        q.v[1].color.a = s->col[i][j][k];
+                        q.v[2].color.r = w->rgb[0][k + 1];
+                        q.v[2].color.g = w->rgb[1][k + 1];
+                        q.v[2].color.b = w->rgb[2][k + 1];
+                        q.v[2].color.a = s->col[i][j][k + 1];
+                        q.v[3].color.r = w->rgb[0][k + 1];
+                        q.v[3].color.g = w->rgb[1][k + 1];
+                        q.v[3].color.b = w->rgb[2][k + 1];
+                        q.v[3].color.a = s->col[i][j][k + 1];
+                        for (m = 0; m < 16; m++) {
+                            q.v[0].pos = p2.pos;
+                            q.v[1].pos = p2.pos;
+                            q.v[2].pos = p2.pos;
+                            q.v[3].pos = p2.pos;
                             q.v[0].pos.x = q.v[0].pos.x + tx[0][m];
                             q.v[0].pos.y = q.v[0].pos.y + ty[0][m];
                             q.v[1].pos.x = q.v[1].pos.x + tx[0][m + 1];

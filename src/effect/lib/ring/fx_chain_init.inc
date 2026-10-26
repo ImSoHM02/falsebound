@@ -122,13 +122,13 @@ static s32 fx_chain_init(void* unused0, s32 unused1, FxChainTop* w)
     w->f1f4 = 1.5f;
     w->f1f8 = 3.0f;
     w->f23c = 8.0f;
-    for (g = 0; g < 4; g++) {
+    for (i = 0; i < 4; i++) {
         for (u = 0; u < 16; u++) {
-            w->prog_c[g][u] = ((s32)(u * -0x1000)) / 16;
+            w->prog_c[i][u] = ((s32)(u * -0x1000)) / 16;
         }
     }
     for (u = 0; u < 16; u++) {
-        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u * 0.0625f;
+        w->fade[u] = 1.0f - 0.3f * (f32)(s32)u / 16.0f;
     }
     for (ch = 0; ch <= 2; ch++) {
         switch (ch) {
