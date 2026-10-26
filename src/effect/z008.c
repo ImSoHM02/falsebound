@@ -149,7 +149,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(Z008Work));
+        memset(arg, 0, sizeof(Z008Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &v);
@@ -160,7 +160,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         np = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = rand() >> 4;
+            *np = (rand() >> 4) & 0xFF;
             np++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
@@ -253,7 +253,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->beams[slot].c0 = c_beam0;
                 w->beams[slot].c1 = c_beam1;
                 w->beams[slot].nseg = 0x1E;
-                w->beams[slot].seed = rand() >> 4;
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 18.0f;
                 w->beams[slot].half = 1.6f;
@@ -425,7 +425,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].flags = 2;
                     w->strips[slot].variant = 0xA;
                     w->strips[slot].nseg = 0x12;
-                    w->strips[slot].seed = rand() >> 4;
+                    w->strips[slot].seed = (rand() >> 4) & 0xFF;
                     w->strips[slot].table = w->noise;
                     w->strips[slot].color = c_strip;
                     w->strips[slot].scale_b = 3.5f;
