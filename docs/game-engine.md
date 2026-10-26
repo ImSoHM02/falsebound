@@ -2269,6 +2269,10 @@ mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
 Kaflar (4.3), skill cards 58 and 59 and the map effects 8-10 (4.4), the cannon's "Lock-on!" label (3.5), the unused `SYSTEM.MRG`
 pictures (5.2) and the debug strings in the effect module slots' leftover bytes (3.7). The Japanese row names of the battle command and
 card menu tables (3.6, 3.8) are kept but only tested or not read.
+Hollowed-out debug code still called in retail (found while naming, 2026-10-26): the map's update formats `GameData.flags` as four
+groups of `O`/`X` into a stack buffer that nothing prints (`fn_8002D298`, called with `(0x19, 0xC, flags)`, probably screen
+coordinates of a removed debug print); the battle calls an empty `fn_800C0F48(side, mon, code)` with codes 0, 5, 6 and 0xA around
+the results (a stripped log or statistics hook); the map's post-battle push-out (`fn_800060C8`) keeps three `printf`s.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
 ---

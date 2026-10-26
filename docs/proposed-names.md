@@ -23,10 +23,20 @@ Names for what was still unnamed after the 2026-10-18 rename, by scope. Every ro
 
 | Scope | Proposed | Sure | `?` | Left |
 |---|---|---|---|---|
-| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 757 | 706 | 51 | 0 |
-| 2. placeholder struct fields | 0 | 0 | 0 | see section |
-| 3. data labels `lbl_8XXXXXXX` | 20 | 17 | 3 | see section |
-| 4. effect-module-local functions | 0 | 0 | 0 | see section |
+| 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 757 | 711 | 46 | 0 |
+| 2. placeholder struct fields | 49 | 44 | 5 | about 230 `unk*` without evidence, all `pad*` |
+| 3. data labels `lbl_8XXXXXXX` used by game code | 137 | 126 | 11 | about 120 (the 50 scene offset tables, 60 skill-name strings, gxstate templates) |
+| 4. effect-module-local functions | 0 | 0 | 0 | all (not reached) |
+
+### For the owner and the rename pass
+
+- **Unit renames suggested by these names** (each needs `splits.txt`, `configure.py`, the source and header file names and the port's references, in particular `port/tools/gen_pc_sources.py` for `effect.c` and `unit_800060C8.c`): `effect.c` -> `battle.c` (it is the battle scene, not the effect modules), `unit_800060C8.c` -> `map.c`, `unit_80026718.c` -> `hud.c`, `unit_800A9AB8.c` -> `ui.c`, `unit_800C204C.c` -> `card_menu.c`, `unit_800CCF1C.c` -> `title.c`, `unit_800CFFBC.c` -> `event.c`, `unit_800A99F4.c` -> part of `math`/`sin_table.c` or `sin.c`; the sound units could be named by role (`sd_master.cpp` for `unit_800DAF34`, `sd_stream.cpp` for `unit_800DDB3C`, `sd_group.cpp` for `unit_800E00AC`, `sd_loader.cpp` for `unit_800E16C0`, `sd_util.cpp` for `unit_800E2494`, `sd_init.cpp` for `unit_800E25F4`, `sd_seq.cpp` for `unit_800E2CC0`), together with the two older ones (`fade.c`, `hub.c`).
+- **Prefixes chosen:** `sd_` for the sound driver (so the game's `snd_*` interface stays separate), `cmenu_` for the card menu (not `card_`, which reads as the memory card of `card_screen_*`), `ui_` for the widget library, `evt_` for the event-script player with `evt_cmd_*` handlers in opcode order, `battle_fx_*`/`battle_run_*` for the per-target skill effects and their mask runners, `game_get_*`/`game_set_*` for single `GameData` fields. Change a prefix in one place if the owner prefers another.
+- **Ambiguous, check before applying:** `battle_fx_special_attack_weaken` vs `battle_fx_special_attack` (the handbook and the header comment disagree on which is the player's special attack), the two card-mount helpers of `save.c` (`save_card_mount` / `save_card_mount_quiet`), `marshal_init_level_keep`, `roster_set_level`, `game_get_backup_block`, and every `?` row. `GameData.unk25B` and `BattleState.unk3F4` are deliberately left unnamed (unknown meaning, and a word with several jobs).
+- **Names already in the source** that the rename makes real symbols: the region A and sound-driver `#define`s (`g_map`, `g_map_units`, ..., `g_sd`) and `g_sd_stream_buf` (section 3); drop the `#define`s in the same commit. The "word used in src/include" warnings of the uniqueness check are only those.
+- **Source comment to fix with the rename:** in `unit_800CFFBC.c` the comment "The script commands, indexed by the first byte of a command" sits above `lbl_8018CDF8` (the `EVENT.MRG` texture offsets), not above the handler table.
+- **Symbol size:** `lbl_80148EBC` (the font) is 0x10 bytes in `symbols.txt`; the font is 0x10084 bytes (the DOL extractor already knows).
+- Scope 4 (effect-module-local `fn_NNN_XXXX`) was not reached in this lane.
 
 ## 1. Functions
 
@@ -545,8 +555,8 @@ Prefix `cmenu_` (not `card_`, which would read as the memory card, `card_screen_
 | `fn_800C7218` | `cmenu_cmp_hp` | sure | sort key 4: `hp_max` |
 | `fn_800C72D4` | `cmenu_cmp_level` | sure | sort key 3 |
 | `fn_800C7390` | `cmenu_cmp_class` | sure | sort key 2: icon class (`unk0_hi`) |
-| `fn_800C7484` | `cmenu_cmp_def_b` | ? | sort key 1: `MonsterDef.unkB` (meaning of the byte not known) |
-| `fn_800C7570` | `cmenu_cmp_def_a` | ? | sort key 0: `MonsterDef.unkA` |
+| `fn_800C7484` | `cmenu_cmp_alpha` | sure | sort key 1: `MonsterDef.unkB`, the alphabetical position (handbook 4.2) |
+| `fn_800C7570` | `cmenu_cmp_book` | sure | sort key 0: `MonsterDef.unkA`, the book order (handbook 4.2) |
 | `fn_800C7604` | `cmenu_cmp_keys` | sure | applies the two selected keys `unk1446[0..1]` through `lbl_8018CAD0` |
 | `fn_800C76D0` | `cmenu_sort_list` | sure | `qsort` of the monster list |
 | `fn_800C770C` | `cmenu_load_preview` | sure | loads a formation monster's model as a preview, scaled by its radius |
@@ -716,8 +726,8 @@ Prefix `battle_`; the AI choosers `battle_ai_*`; the per-target skill effects `b
 | `fn_800B52E4` | `battle_run_heal` | sure | runner |
 | `fn_800B53D8` | `battle_fx_energy` | sure | special effect on energy |
 | `fn_800B5458` | `battle_run_energy` | sure | runner |
-| `fn_800B5544` | `battle_fx_speed` | ? | special effect on `MonsterStats.unk4` (the turn-order stat, handbook 3.6) |
-| `fn_800B55C4` | `battle_run_speed` | ? | runner |
+| `fn_800B5544` | `battle_fx_initiative` | sure | special effect on `MonsterStats.unk4`, the initiative value (turn order, handbook 4.2) |
+| `fn_800B55C4` | `battle_run_initiative` | sure | runner |
 | `fn_800B56B0` | `battle_fx_attack` | sure | special effect on attack |
 | `fn_800B5730` | `battle_run_attack` | sure | runner |
 | `fn_800B581C` | `battle_fx_revive_plain` | sure | revive without the skill power |
@@ -735,7 +745,7 @@ Prefix `battle_`; the AI choosers `battle_ai_*`; the per-target skill effects `b
 | `fn_800B6B3C` | `battle_fx_counter` | sure | counter damage |
 | `fn_800B6E00` | `battle_fx_attack_basic` | sure | the basic attack (handbook 3.6 Damage): power from ATK, passive and card bonuses, critical hit |
 | `fn_800B7578` | `battle_run_attack_basic` | sure | moves to the target, then `battle_fx_attack_basic` |
-| `fn_800B76F0` | `battle_attack_crits` | ? | the critical-hit roll: `unk3 * 10 / 2` per mille (x2 against a guard), certain with passive kind 10 or a stat card of sub effect 3; status 7 adds misses (handbook 3.6) |
+| `fn_800B76F0` | `battle_target_dodges` | sure | the target avoids the hit: `unk3 * 5` per mille (x4 while guarding), +750 when the attacker has status 7, never against passive kind 10 or a stat card of sub effect 3 (handbook 4.2) |
 | `fn_800B786C` | `battle_mon_has_night_trait` | ? | an active trait of kind 0xE ("Night Adept" in the research labels) |
 | `fn_800B791C` | `battle_mon_is_class` | sure | `MonsterDef.unk0_hi == cls` |
 | `fn_800B7960` | `battle_mon_is_down` | sure | hp 0 |
@@ -902,4 +912,184 @@ Prefix `map_`. Most reasons quote the function comments in the source; the scene
 | `fn_8002478C` | `map_draw_hud` | sure | scene 6 HUD hook |
 | `fn_80025174` | `map_draw_3d` | sure | scene 6 3D hook |
 | `fn_80025724` | `map_enter` | sure | scene 6 enter hook |
+
+## 2. Struct fields
+
+Only fields whose use is shown by the code (their header comments, the handbook or the functions above); the other placeholder fields (about 220 `unk*` without a comment, and every `pad*`) stay as they are. Renaming a field touches the decomp sources, the port and possibly the toolkit's descriptors (`dat_macros.h` users); `MonsterDef`/`MonsterRoster`/`GameData` fields are also data-mod member names of the PC port (`port/docs/mods.md`), so keep the old names as aliases there or rename both sides together.
+
+| struct | offset | old | proposed | confidence | reason |
+|---|---|---|---|---|---|
+| `MonsterDef` (`card.h`) | 0x00 | `unk0_hi` | `class_id` | sure | the monster class tested by killer abilities and class-bound cards (handbook 4.2) |
+| `MonsterDef` | 0x04 | `unk4` | `luck` | sure | copied to `MonsterStats.unk3`; critical-hit and dodge chance (handbook 4.2) |
+| `MonsterDef` | 0x05 | `unk5` | `initiative` | sure | the roster's initiative base (`MonsterRoster.unk2`, lower acts first) |
+| `MonsterDef` | 0x0A | `unkA` | `book_order` | sure | card-menu book order (sort key 0, `cmenu_cmp_book`) |
+| `MonsterDef` | 0x0B | `unkB` | `alpha_order` | sure | alphabetical order (sort key 1, `cmenu_cmp_alpha`) |
+| `MonsterRoster` | 0x00 | `flag7` | `owned` | sure | set by `monster_set_owned`, read by `monster_is_owned` |
+| `MonsterRoster` | 0x00 | `flag6` | `seen` | sure | set by `monster_set_seen` and with owned, read by `monster_is_seen` |
+| `MonsterRoster` | 0x02 | `unk2` | `initiative` | sure | from `MonsterDef.unk5`, the turn-order base |
+| `MonsterStats` (`marshal.h`) | 0x03 | `unk3` | `luck` | sure | 0..99, critical-hit and dodge chance (handbook 3.6, 4.2) |
+| `MonsterStats` | 0x04 | `unk4` | `initiative` | sure | 1..255, the turn-order value (`battle_queue_build`), lowered by matching-terrain traits, flee chance |
+| `MissionDef` (`marshal.h`) | 0x01 | `unk1` | `deploy_max` | sure | `mission_get_deploy_max` (handbook 4.5) |
+| `MissionDef` | 0x02 | `unk2` | `allowed` | sure | `mission_get_allowed_mask` (handbook 4.5) |
+| `MissionDef` | 0x04 | `unk4` | `required` | sure | `mission_get_required_mask` (handbook 4.5) |
+| `BattleSide` (`battle.h`) | 0x104 | `unk104` | `score` | sure | saturating score (`battle_add_score`) |
+| `BattleSide` | 0x108 | `unk108` | `score_shown` | sure | counts up to `score` (`battle_score_display_update`) |
+| `BattleSide` | 0x110 | `flag_b0` | `cpu` | sure | computer control (`battle_side_set_cpu`, the debug menu and the attract demo set it) |
+| `BattleState` | 0x3F4 | `unk3F4` | `unk3F4` | ? | keep: one word with several jobs (the open command window's side, a target mask in `battle_turn_step`, the flee chance accumulator of handbook 3.6); split or name after the uses are separated |
+| `BattleState` | 0x410 | `unk410` | `marker_fade` | sure | marker fade level 0..0x80 |
+| `BattleState` | 0x415 | `unk415` | `winner` | sure | 0/1 winning side, 2 none (`battle_get_winner`) |
+| `GameData` (`save.h`) | 0x25B | `unk25B` | `unk25B` | ? | keep: only `game_set_unk25B`/`game_get_unk25B` and region A's `mode_type` read it; meaning not proven |
+| `MapScene` (`map.h`) | 0x024 | `unk24` | `stage_id` | sure | `mission_get_stage()` at enter (`map_enter`) |
+| `MapScene` | 0x036 | `unk36[7]` | `facility_price` | sure | the seven facility prices from the script header, x10 (`map_facility_affordable`) |
+| `MapScene` | 0x5F0 | `unk5F0` | `radar_flags` | sure | flags of the radar widget |
+| `MapScene` | 0x1088 | `unk1088` | `script_flags` | ? | bit 0 cleared at every interpreter step |
+| `MapUnit` (`map.h`) | 0x008 | `unk8` | `respawn_timer` | sure | 0x2328 stored at elimination, counted down by `map_units_upkeep` before the unit reappears (handbook 3.5 Garrison upkeep) |
+| `MapUnit` | 0x01A | `unk1A` | `terrain` | sure | `map_terrain_at` result at the unit's position |
+| `CardMenu` (`unit_800C204C.h`) | 0x134C | `unk134C[11]` | `round_points` | sure | ranking: points per round and the total |
+| `CardMenu` | 0x1432 | `unk1432` | `formations_present` | sure | bit set of formations that exist |
+| `CardMenu` | 0x1434 | `unk1434` | `formations_fielded` | sure | the ones already fielded |
+| `CardMenu` | 0x1436 | `unk1436` | `formations_picked` | sure | the ones picked (`cmenu_deploy_selected`) |
+| `CardMenu` | 0x1438 | `unk1438` | `cam_pitch` | ? | handbook 3.8 says pitch (up to 0x3900); the header comment says "yaw / pitch" for the pair: check `cmenu_update_camera` |
+| `CardMenu` | 0x143C | `unk143C` | `cam_yaw` | ? | handbook 3.8 (turned by the C stick) |
+| `CardMenu` | 0x1443 | `unk1443` | `detail_page` | sure | detail window page 0..2 |
+| `CardMenu` | 0x1446 | `unk1446[3]` | `sort_key` | sure | the selected sort keys (handbook 3.8) |
+| `CardMenu` | 0x1449 | `unk1449` | `grid_top` | sure | first visible grid row |
+| `CardMenu` | 0x144A | `unk144A` | `grid_col` | sure | grid cursor column |
+| `CardMenu` | 0x144B | `unk144B` | `grid_row` | sure | grid cursor row |
+| `CardMenu` | 0x144C | `unk144C` | `skill_slot` | sure | selected skill slot of the monster |
+| `CardMenu` | 0x144D | `unk144D` | `info_fade` | sure | fade of the marker window |
+| `CardMenu` | 0x144E | `unk144E` | `skill_top` | sure | first visible skill card |
+| `CardMenu` | 0x1450 | `unk1450` | `skill_row` | sure | skill list cursor row |
+| `CardMenu` | 0x1451 | `unk1451` | `page_fade` | sure | page transition 0..0x80 |
+| `CardMenu` | 0x1452 | `unk1452` | `summary_fade` | sure | formation summary fade |
+| `CardMenu` | 0x1453 | `unk1453` | `glow` | sure | glow phase of the selected monster |
+| `CardMenu` | 0x1454 | `unk1454` | `glow_step` | sure | its signed step |
+| `CardMenu` | 0x1456 | `unk1456` | `deploy_max` | sure | how many formations the mission fields |
+| `CardMenu` | 0x1457 | `unk1457` | `rounds_played` | sure | ranking mode battles played |
+| `CardMenu` | 0x1458 | `unk1458` | `rank_place` | sure | ranking place won, 0xFF none |
+| `TitleState` (`unit_800CCF1C.h`) | 0x14 | `unk14` | `pad14` | sure | cleared on entering, never read: a dead store, name it as padding-like |
+
+## 3. Data labels
+
+Data labels that game and sound-driver code uses, with a clear meaning. The labels of the title, event-script, movie and card-menu units are in their function tables above. Region A's and the sound driver's main state objects already have source names through `#define`s in their headers (`g_map` = `lbl_8018E280`, `g_map_units` = `lbl_80190DA8`, ..., `g_sd` = `lbl_801D1704`): applying them in `symbols.txt` lets the `#define`s go. The 50 per-scene offset tables of `model.c` (`lbl_8018B00C`..`lbl_8018C070`, members of `g_arena_scene_offsets`/`g_stage_scene_offsets`) and the 60 skill-name strings of `card_tables.c` (`lbl_80178D08`..`lbl_8017907D`) are left unnamed: they are only reached through their pointer tables, and per-entry names would add nothing.
+
+| old | proposed | confidence | reason |
+|---|---|---|---|
+| `lbl_801BCA80` | `g_game` | sure | `GameData` (every `card_data.c` accessor) |
+| `lbl_80175540` | `monster_defs` | sure | `MonsterDef[0xBB]` (handbook 4.2) |
+| `lbl_80177F9E` | `marshal_defs` | sure | `MarshalDef[0x39]` |
+| `lbl_801788BE` | `skill_defs` | sure | `SkillDef[0x3D]` |
+| `lbl_801781D8` | `exp_table` | sure | 100 exp thresholds per level |
+| `lbl_801782A0` | `monster_growth` | sure | 12 x 20 x 5 growth table |
+| `lbl_80178750` | `marshal_growth` | sure | 10 x 3 marshal growth periods |
+| `lbl_8017876E` | `affinity_bonus` | sure | 3 x 11 x 5 affinity bonus tables (`stats_compute`) |
+| `lbl_801788B8` | `affinity_thresholds` | sure | the six distance thresholds `stats_compute` compares against (the port's data-mod table of the same name) |
+| `lbl_80179092` | `monster_card_numbers` | sure | card number per monster (`monster_card_number`) |
+| `lbl_8015B230` | `arena_defs` | sure | `ArenaDef[0x14]` |
+| `lbl_80167170` | `stage_table` | sure | `StageTable` |
+| `lbl_8015AFFC` | `mission_counts` | sure | missions per story |
+| `lbl_8018C380` | `mission_defs` | sure | `MissionDef` pointer table per story |
+| `lbl_8015B000` | `start_units` | sure | each story's ten start units |
+| `lbl_8015AE80` | `debug_duels` | sure | `BattleSetup[2][10]` of the debug menu |
+| `lbl_80178C14` | `skill_dev_names` | sure | 61 internal skill names nothing reads (handbook 4.4) |
+| `lbl_800ECAA0` | `text_msg_index` | sure | start index of every message (handbook 2.6) |
+| `lbl_800F157C` | `text_bank` | sure | the `u16` message blob |
+| `lbl_80148EBC` | `font_image` | sure | the font registered by `text_register_font` (the symbol's 0x10 size is too small: the font is 0x10084 bytes) |
+| `lbl_80179280` | `math_sin_table` | sure | 1,026 floats of the table sine (`math_sin`) |
+| `lbl_8018C340` | `light_shadow_blur_passes` | sure | `light_set_shadow_blur_passes` |
+| `lbl_8018C344` | `light_shadow_blur` | sure | `light_set_shadow_blur` |
+| `lbl_801BC6B8` | `light_shadow_cull_dist` | sure | `light_set_shadow_cull_dist` |
+| `lbl_801BC6BC` | `light_shadow_result` | sure | what the pre-pass drew (`light_shadow_drawn`) |
+| `lbl_8018C338` | `gxcache_line_offs` | ? | last line-width offset of `gxcache_line_width` |
+| `lbl_8018C339` | `gxcache_point_offs` | ? | last point-size offset of `gxcache_point_size` |
+| `lbl_801BF3E8` | `ui_boxes` | sure | `SelRectState` of the dashed-box queue |
+| `lbl_801BF6F0` | `battle_menu_codes` | ? | glyph buffers of the command menu's skill rows (`battle_menu_row_build`) |
+| `lbl_8018E280` | `g_map` | sure | `MapScene` (`#define` in `unit_800060C8.h`) |
+| `lbl_80190DA8` | `g_map_units` | sure | `#define` |
+| `lbl_801958A8` | `g_map_nodes` | sure | `#define` |
+| `lbl_80195A48` | `g_map_fog` | sure | `#define` |
+| `lbl_80195A80` | `g_map_fog_keys` | sure | `#define` |
+| `lbl_80195AE0` | `g_map_lights` | sure | `#define` |
+| `lbl_80195BE8` | `g_map_light_descs` | sure | `#define` |
+| `lbl_80195C0C` | `g_map_light_keys` | sure | `#define` |
+| `lbl_80195D2C` | `g_map_camera` | sure | `#define` |
+| `lbl_80195DB0` | `g_map_pad` | sure | `#define` |
+| `lbl_80190CF4` | `map_menu_panels` | sure | the two `HudPanel`s the unit info window flips between |
+| `lbl_80190DA4` | `map_menu_panel_cur` | sure | index of the shown panel |
+| `lbl_80181540` | `map_stage_nodes` | sure | `MapStageNode[25][8]` stage geometry (`map_build_bases`) |
+| `lbl_801821C0` | `map_radar_blink` | sure | alpha of the blinking radar dot, stepped 0x20..0x80 |
+| `lbl_80182328` | `hud_marshal_blink` | ? | blink alpha of a marker in `hud_draw_unit_marshal`, timed by `lbl_80195DC0` |
+| `lbl_80182329` | `hud_monster_blink` | ? | the same in `hud_draw_unit_monster`, timed by `lbl_80195DC4` |
+| `lbl_80195DC0` | `hud_marshal_blink_timer` | ? | frame counter of the blink |
+| `lbl_80195DC4` | `hud_monster_blink_timer` | ? | frame counter of the blink |
+| `lbl_801D1704` | `g_sd` | sure | pointer to the driver state (`#define` in `driver_state.h`) |
+| `lbl_80251760` | `sd_state` | sure | the 0x32A28-byte `SndState` |
+| `lbl_801D1700` | `g_sd_stream_buf` | sure | pointer into the DVD read buffer (proposed in the source comment) |
+| `lbl_801D1720` | `sd_dvd_buf` | sure | the 0x80040-byte DVD read buffer |
+| `lbl_801D15A0` | `sd_str_header` | sure | the `str.pac` header (0x160 bytes) |
+| `lbl_802841A0` | `sd_grp_header` | sure | the `grp.pac` header (offset table) |
+| `lbl_801D1550` | `sd_load_state` | sure | `SndLoadState snd_load` (source name) |
+| `lbl_8018D040` | `sd_volume_table` | sure | the 128-entry volume curve (`sd_volume_curve`) |
+| `lbl_8018E118` | `sd_event_scripts` | sure | sound-event script per id (handbook 6.3) |
+| `lbl_8018E230` | `sd_reverb_presets` | sure | `SndReverbPreset[2]` |
+| `lbl_8018E260` | `sd_seq_0` | sure | the one timed sequence's data |
+| `lbl_8018E268` | `sd_seq_empty` | ? | an empty sequence list |
+| `lbl_8018E26C` | `sd_seq_by_cmd` | sure | sequence table by command (source comment) |
+| `lbl_8018E270` | `sd_seq_by_id` | sure | sequence table by sequence id |
+| `lbl_8018D168` | `sd_evt_empty` | sure | the empty sound-event script (just -1), used by the unused ids |
+| `lbl_8018D16C` | `sd_evt_1000` | sure | sound-event script of id 0x1000 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D188` | `sd_evt_1036` | sure | sound-event script of id 0x1036 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D1A4` | `sd_evt_1037` | sure | sound-event script of id 0x1037 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D1C0` | `sd_evt_1044` | sure | sound-event script of id 0x1044 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D1F4` | `sd_evt_1038` | sure | sound-event script of id 0x1038 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D210` | `sd_evt_1039` | sure | sound-event script of id 0x1039 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D22C` | `sd_evt_103B` | sure | sound-event script of id 0x103B (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D248` | `sd_evt_103C` | sure | sound-event script of id 0x103C (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D264` | `sd_evt_1009` | sure | sound-event script of id 0x1009 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D280` | `sd_evt_100A` | sure | sound-event script of id 0x100A (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D29C` | `sd_evt_103A` | sure | sound-event script of id 0x103A (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D2B8` | `sd_evt_1041` | sure | sound-event script of id 0x1041 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D2D4` | `sd_evt_100C` | sure | sound-event script of id 0x100C (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D308` | `sd_evt_100D` | sure | sound-event script of id 0x100D (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D33C` | `sd_evt_103D` | sure | sound-event script of id 0x103D (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D380` | `sd_evt_1001` | sure | sound-event script of id 0x1001 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D3C4` | `sd_evt_103E` | sure | sound-event script of id 0x103E (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D3E0` | `sd_evt_1002` | sure | sound-event script of id 0x1002 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D424` | `sd_evt_1003` | sure | sound-event script of id 0x1003 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D468` | `sd_evt_1004` | sure | sound-event script of id 0x1004 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D4AC` | `sd_evt_1005` | sure | sound-event script of id 0x1005 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D4F0` | `sd_evt_1006` | sure | sound-event script of id 0x1006 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D534` | `sd_evt_1007` | sure | sound-event script of id 0x1007 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D578` | `sd_evt_1008` | sure | sound-event script of id 0x1008 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D5BC` | `sd_evt_1034` | sure | sound-event script of id 0x1034 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D600` | `sd_evt_1035` | sure | sound-event script of id 0x1035 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D644` | `sd_evt_1040` | sure | sound-event script of id 0x1040 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D688` | `sd_evt_1042` | sure | sound-event script of id 0x1042 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D6CC` | `sd_evt_1043` | sure | sound-event script of id 0x1043 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D710` | `sd_evt_100E` | sure | sound-event script of id 0x100E (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D79C` | `sd_evt_100F` | sure | sound-event script of id 0x100F (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D828` | `sd_evt_1010` | sure | sound-event script of id 0x1010 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D8B4` | `sd_evt_1011` | sure | sound-event script of id 0x1011 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D940` | `sd_evt_1012` | sure | sound-event script of id 0x1012 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018D9BC` | `sd_evt_1013` | sure | sound-event script of id 0x1013 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DA38` | `sd_evt_1014` | sure | sound-event script of id 0x1014 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DAB4` | `sd_evt_1015` | sure | sound-event script of id 0x1015 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DB30` | `sd_evt_1016` | sure | sound-event script of id 0x1016 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DB74` | `sd_evt_1018` | sure | sound-event script of id 0x1018 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DBB8` | `sd_evt_1019` | sure | sound-event script of id 0x1019 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DBFC` | `sd_evt_101A` | sure | sound-event script of id 0x101A (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DC88` | `sd_evt_101B` | sure | sound-event script of id 0x101B (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DD14` | `sd_evt_1020` | sure | sound-event script of id 0x1020 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DD58` | `sd_evt_1022` | sure | sound-event script of id 0x1022 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DD9C` | `sd_evt_1023` | sure | sound-event script of id 0x1023 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DE28` | `sd_evt_1024` | sure | sound-event script of id 0x1024 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DEB4` | `sd_evt_1029` | sure | sound-event script of id 0x1029 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DEF8` | `sd_evt_102B` | sure | sound-event script of id 0x102B (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DF3C` | `sd_evt_102E` | sure | sound-event script of id 0x102E (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DF80` | `sd_evt_102F` | sure | sound-event script of id 0x102F (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018DFC4` | `sd_evt_1030` | sure | sound-event script of id 0x1030 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018E008` | `sd_evt_1031` | sure | sound-event script of id 0x1031 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018E04C` | `sd_evt_1032` | sure | sound-event script of id 0x1032 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018E090` | `sd_evt_1033` | sure | sound-event script of id 0x1033 (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
+| `lbl_8018E0D4` | `sd_evt_103F` | sure | sound-event script of id 0x103F (`lbl_8018E118[id & 0xFFF]`, labels.toml `sound_event`) |
 
