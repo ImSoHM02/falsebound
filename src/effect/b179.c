@@ -953,6 +953,26 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
  * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
+/*
+ * Stand-in (fakematch class, docs/hard-functions.md) for the literals of a stripped body ahead of the orbit streams'
+ * place and draw: the unsigned int-to-float constant (0x43300000 00000000), -320.0f and 0.03125f at .rodata 0xC8..0xD4.
+ * Two functions: the conversion constant is pooled after the literals of its own function. Nothing calls them; the
+ * linker drops them, only the pool entries stay.
+ */
+static void fn_162_orbit_dead_a(f32* k, u32 u)
+{
+    k[0] = (f32)u;
+}
+
+static void fn_162_orbit_dead_b(f32* k)
+{
+    k[0] = -320.0f;
+    k[1] = 0.03125f;
+}
+
+/* The orbit streams' place and draw (library bodies nothing in b179 calls; the linker strips them, their literals stay). */
+#include "effect/lib/funnel/fx_orbit64_place.inc"
+#include "effect/lib/funnel/fx_orbit64_draw.inc"
 static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     int i;
@@ -1124,6 +1144,18 @@ static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */
+/*
+ * Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool
+ * has at .rodata 0xEC, after the orbit draw's literals and before fn_162_32FC's 320.0f; which function declared it is
+ * unknown. Nothing calls this; the linker drops it, only the template stays.
+ */
+static void fn_162_glow_dead(Vec* out)
+{
+    Vec zero = { 0.0f, 0.0f, 0.0f };
+
+    *out = zero;
+}
+
 static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 {
     GfxPrim dead;
