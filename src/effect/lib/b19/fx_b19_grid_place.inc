@@ -39,17 +39,18 @@ static void fx_b19_grid_place(void* unused, FxB19GridWork* w, FxB19GridScratch* 
 {
     f32 hx = w->hx;
     f32 hy = w->hy;
+    f32 x0 = -hx;
     f32 sx = 2.0f * hx;
     f32 sy = 2.0f * hy;
+    f32 a = w->amp * math_sin(w->k_fc);
+    s32 i;
     s32 c1 = 0x5863;
     s32 c2 = 0x2356;
-    f32 a = w->amp * math_sin(w->k_fc);
     f32 b;
-    f32 f;
     f32 y;
-    s32 c3;
-    s32 i;
+    f32 f;
     s32 j;
+    s32 c3;
     Vec d;
     Vec e;
 
@@ -60,15 +61,15 @@ static void fx_b19_grid_place(void* unused, FxB19GridWork* w, FxB19GridScratch* 
     s->alpha = (w->amax * w->prog) / 16384;
     for (i = 0; i <= 12; i++) {
         c3 = w->seed + 0x5358;
-        for (j = 0; j <= 12; j++) {
-            s->pts[i][j].x = -hx + (sx * (f32)i) / 12.0f;
+        for (j = 0; j <= 12; j++, c3 += 0x3869) {
+            s->pts[i][j].x = x0 + (sx * (f32)i) / 12.0f;
             s->pts[i][j].y = hy - (sy * (f32)j) / 12.0f;
             s->pts[i][j].z = 0.0f;
             if (w->mode > 1) {
                 y = a * math_sin(c1 + 0x4000);
                 f = a * math_sin(c1);
-                d.y = y;
                 d.x = f * math_sin(c2);
+                d.y = y;
                 d.z = f * math_sin(c2 + 0x4000);
                 PSVECAdd(&d, &s->pts[i][j], &s->pts[i][j]);
             }
@@ -78,9 +79,8 @@ static void fx_b19_grid_place(void* unused, FxB19GridWork* w, FxB19GridScratch* 
                 e.z = 0.0f;
                 PSVECAdd(&e, &s->pts[i][j], &s->pts[i][j]);
             }
-            c2 += 0x5358;
-            c3 += 0x3869;
             c1 += 0x2358;
+            c2 += 0x5358;
         }
     }
     w->cell.x = sx / 12.0f;
