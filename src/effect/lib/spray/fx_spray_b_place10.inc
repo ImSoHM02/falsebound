@@ -59,8 +59,10 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         PSVECAdd(&w->center, &cen, &cen);
         r2 = w->k94 + (f32)__fabs(kk * math_sin(q));
         for (j = 0; j < 10; j++, k++) {
-            a2 = n * (k * 0x6253) + t + w->lap10[i] * 0x3583;
-            b2 = n * (k * 0x4932) + t + w->lap10[i] * 0x6837;
+            a2 = n * (k * 0x6253) + t;
+            b2 = n * (k * 0x4932) + t;
+            a2 += w->lap10[i] * 0x3583;
+            b2 += w->lap10[i] * 0x6837;
             fx = r2 * math_sin(a2);
             fy = r2 * math_sin(a2 + 0x4000);
             off.x = fy * math_sin(b2);
