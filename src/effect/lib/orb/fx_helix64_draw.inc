@@ -71,7 +71,7 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
     if (w->k90 > 0) {
         wa = s->ka;
         wb = s->kb;
-        math_world_to_view(&s->org, host->view, vp, &zr[0]);
+        math_world_to_view(&s->org[0], host->view, vp, &zr[0]);
         pe[0] = dead.pos;
         for (k = 0; k < 64; k++) {
             cr = w->ca[0];
@@ -98,7 +98,7 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
             q.q.v[3].color.g = cg2;
             q.q.v[3].color.b = cb2;
             q.q.v[3].color.a = ca2;
-            math_world_to_view(&s->pts[k], host->view, &dead.pos, zp);
+            math_world_to_view(&s->pts[0][k], host->view, &dead.pos, zp);
             pe[1] = dead.pos;
             b = pe[1];
             a = pe[0];
