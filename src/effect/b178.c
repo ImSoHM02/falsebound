@@ -21,6 +21,14 @@
 #include "effect/lib/b178/fx_b178_field_dead.inc"
 #include "effect/lib/b178/fx_b178_field_step.inc" /* @text 0x2138 */
 #include "effect/lib/b178/fx_b178_field_draw.inc" /* @text 0x2230 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
 /* @text 0x28 _unresolved */
