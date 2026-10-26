@@ -21,7 +21,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 k;
     s32 t;
     s32 ang;
-    s32 ta;
     s32 tc;
     s32 n;
     f32 sn;
@@ -38,7 +37,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 
     ot = gfx_get_ot();
     tc = w->frame * w->spin_b;
-    ta = 0x2DA5A;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -101,10 +99,9 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q2.color.g = g2;
             q2.color.b = b2;
             q2.color.r = r2;
-            for (j = 0; j < 10; j++, n++, ta += 0x6856) {
-                t = ta + n * 0x5368;
-                for (k = 0; k < 5; k++, t += 0x6856) {
-                    ang = tc + t;
+            for (j = 0; j < 10; j++, n++) {
+                for (k = 0, t = n; k < 5; k++, t++) {
+                    ang = tc + (t * 0x6856 + n * 0x5368);
                     in = s->pts[i][j][k];
                     math_world_to_view(&in, ctl->view, &tmpx.pos, &zr[0]);
                     c = tmpx.pos;
