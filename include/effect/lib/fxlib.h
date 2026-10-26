@@ -135,6 +135,17 @@ typedef struct FxProjSlot {
     f32 post;
 } FxProjSlot;
 
+/* FxProjSlot with 8 bytes behind the point (the original's frame has 4 more bytes there than the 0x14-byte slot:
+ * the flare draws, fx_scrgrid_draw). Also defined in fxflare.h under the same guard. */
+#ifndef FX_PROJ_SLOT24_DEFINED
+#define FX_PROJ_SLOT24_DEFINED
+typedef struct FxProjSlot24 {
+    f32 pre;
+    Vec pos;
+    f32 post[2];
+} FxProjSlot24;
+#endif
+
 /*
  * The one-vertex "dead" prim of the draw bodies (tag 0x28: header, colour, position, uv; vertex program 0x9B). The body
  * sets up its header, hands it to prim_set_mtx and never draws it; the funnel draws project their points into its vertex

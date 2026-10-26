@@ -78,11 +78,14 @@ typedef struct FxFlareWorkC {
 } FxFlareWorkC; /* size 0xBC */
 
 /* FxProjSlot with 8 bytes behind the point (the original's frame has 4 more bytes there than the 0x14-byte slot). */
+#ifndef FX_PROJ_SLOT24_DEFINED
+#define FX_PROJ_SLOT24_DEFINED
 typedef struct FxProjSlot24 {
     f32 pre;
     Vec pos;
     f32 post[2];
 } FxProjSlot24;
+#endif
 
 typedef struct FxFlareScratch {
     /* 0x00 */ Vec pos;       /* world position of the flares */

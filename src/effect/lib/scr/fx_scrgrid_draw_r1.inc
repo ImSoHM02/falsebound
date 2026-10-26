@@ -1,27 +1,26 @@
 /* Retargeted from fx_scrgrid_draw (same code at other offsets and constants). */
 /*
  * Screen-space grid of the b032 family (fn_82_23C8, 5 modules): a 16 x 32 mesh of textured quads round the
- * projected anchor point (s->pt). The offsets are four tables of 16 rows x 33 columns that follow each other
- * (x and y of the vertices at +0x88 and +0x8C8, then x and y of the screen-copy lookup points at +0x1108 and
- * +0x1948); the code walks them with a pointer per column, and the last row reads one row past the end of
- * each table, into the next one, as the original does. Row 0 of the first table overlaps the object's matrix
- * (+0xCC) and is never read (the matrix is addressed inside `g`). The first row is a fan of 16 quads
- * over column pairs, the other rows draw one quad per cell. Each quad takes its lookup coordinates from
- * fx_quad_screen_uv; the colour is w->rgb with the alpha of w->alpha[row] (top edge) and w->alpha[row + 1]
- * (bottom edge). `gb` is the start of the object seen as floats (the tables sit at fixed offsets from it).
+ * projected anchor point (s->pt). The offsets are four tables of 16 rows x 33 columns (g[0]/g[1]: x and y of
+ * the vertices, g[2]/g[3]: x and y of the screen-copy lookup points). Row 0 is a fan of 16 quads over column
+ * pairs round the anchor; row i > 0 draws one quad per cell between rows i - 1 and i. Each quad takes its
+ * lookup coordinates from fx_quad_screen_uv; the colour is w->rgb with the alpha of w->alpha[i] (inner edge)
+ * and w->alpha[i + 1] (outer edge).
  */
 typedef struct FxScrGridWork_fxscrgriddrawr1 {
-    /* 0x000 */ u8 pad0[0x4];
-    /* 0x004 */ GameTexBuf* tex;
-    /* 0x008 */ u8 pad8[0xC];
-    /* 0x014 */ f32 prio;
-    /* 0x018 */ u8 pad18[0xC];
-    /* 0x024 */ f32 g[2146];
-    /* 0x21AC */ u8 pad21AC[0x24];
+    /* 0x0000 */ u8 pad0[4];
+    /* 0x0004 */ GameTexBuf* tex;
+    /* 0x0008 */ u8 pad8[0x14 - 0x8];
+    /* 0x0014 */ f32 prio;
+    /* 0x0018 */ u8 pad18[0x68 - 0x18];
+    /* 0x0068 */ Mtx mtx;
+    /* 0x0098 */ u8 pad98[0xA8 - 0x98];
+    /* 0x00A8 */ f32 g[4][16][33];
+    /* 0x21A8 */ u8 pad21A8[0x21D0 - 0x21A8];
     /* 0x21D0 */ u8 rgb[3];
     /* 0x21D3 */ u8 pad21D3;
     /* 0x21D4 */ u8 alpha[17];
-    /* 0x21E5 */ u8 pad21E5[0x42B];
+    /* 0x21E5 */ u8 pad21E5[0x2610 - 0x21E5];
     /* 0x2610 */ s32 flag;
 } FxScrGridWork_fxscrgriddrawr1;
 
@@ -34,20 +33,16 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
 {
     FxQuadT q;
     GfxPrim dead;
-    GfxOT* ot;
-    FxProjSlot vpx;
+    FxProjSlot24 vpx;
     Vec p[4];
     f32 depth;
-    f32* gb;
-    f32* rp;
-    f32* cp;
     u8 cr;
     u8 cg;
     u8 cb;
-    s32 i;
     s32 j;
+    s32 i;
+    GfxOT* ot;
 
-    gb = &w->g[0] - 34;
     ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
@@ -69,8 +64,7 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
         fx_quad_texture(&q.q, w->tex, 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    math_world_to_view(&s->pt, (f32(*)[4])&w->g[17], &vpx.pos, &depth);
-    rp = gb;
+    math_world_to_view(&s->pt, w->mtx, &vpx.pos, &depth);
     for (i = 0; i < 16; i++) {
         cr = w->rgb[0];
         cg = w->rgb[1];
@@ -92,31 +86,29 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->alpha[i + 1];
-            cp = rp;
             for (j = 0; j < 32; j += 2) {
+                p[0] = vpx.pos;
                 p[1] = vpx.pos;
                 p[2] = vpx.pos;
                 p[3] = vpx.pos;
-                p[0] = vpx.pos;
-                p[1].x += cp[1123];
-                p[1].y += cp[1651];
-                p[2].x += cp[1124];
-                p[2].y += cp[1652];
-                p[3].x += cp[1125];
-                p[3].y += cp[1653];
+                p[1].x += w->g[2][i][j];
+                p[1].y += w->g[3][i][j];
+                p[2].x += w->g[2][i][j + 1];
+                p[2].y += w->g[3][i][j + 1];
+                p[3].x += w->g[2][i][j + 2];
+                p[3].y += w->g[3][i][j + 2];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
+                q.q.v[0].pos = vpx.pos;
                 q.q.v[1].pos = vpx.pos;
                 q.q.v[2].pos = vpx.pos;
                 q.q.v[3].pos = vpx.pos;
-                q.q.v[0].pos = vpx.pos;
-                q.q.v[1].pos.x += cp[67];
-                q.q.v[1].pos.y += cp[595];
-                q.q.v[2].pos.x += cp[68];
-                q.q.v[2].pos.y += cp[596];
-                q.q.v[3].pos.x += cp[69];
-                q.q.v[3].pos.y += cp[597];
+                q.q.v[1].pos.x += w->g[0][i][j];
+                q.q.v[1].pos.y += w->g[1][i][j];
+                q.q.v[2].pos.x += w->g[0][i][j + 1];
+                q.q.v[2].pos.y += w->g[1][i][j + 1];
+                q.q.v[3].pos.x += w->g[0][i][j + 2];
+                q.q.v[3].pos.y += w->g[1][i][j + 2];
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->prio));
-                cp += 2;
             }
         } else {
             q.q.v[0].color.r = cr;
@@ -135,37 +127,34 @@ static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, F
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->alpha[i + 1];
-            cp = rp;
             for (j = 0; j < 32; j++) {
                 p[0] = vpx.pos;
                 p[1] = vpx.pos;
                 p[2] = vpx.pos;
                 p[3] = vpx.pos;
-                p[0].x += cp[1090];
-                p[0].y += cp[1618];
-                p[1].x += cp[1091];
-                p[1].y += cp[1619];
-                p[2].x += cp[1124];
-                p[2].y += cp[1652];
-                p[3].x += cp[1123];
-                p[3].y += cp[1651];
+                p[0].x += w->g[2][i - 1][j];
+                p[0].y += w->g[3][i - 1][j];
+                p[1].x += w->g[2][i - 1][j + 1];
+                p[1].y += w->g[3][i - 1][j + 1];
+                p[2].x += w->g[2][i][j + 1];
+                p[2].y += w->g[3][i][j + 1];
+                p[3].x += w->g[2][i][j];
+                p[3].y += w->g[3][i][j];
                 fx_quad_screen_uv(&q.q, p, 1.0f);
                 q.q.v[0].pos = vpx.pos;
                 q.q.v[1].pos = vpx.pos;
                 q.q.v[2].pos = vpx.pos;
                 q.q.v[3].pos = vpx.pos;
-                q.q.v[0].pos.x += cp[34];
-                q.q.v[0].pos.y += cp[562];
-                q.q.v[1].pos.x += cp[35];
-                q.q.v[1].pos.y += cp[563];
-                q.q.v[2].pos.x += cp[68];
-                q.q.v[2].pos.y += cp[596];
-                q.q.v[3].pos.x += cp[67];
-                q.q.v[3].pos.y += cp[595];
+                q.q.v[0].pos.x += w->g[0][i - 1][j];
+                q.q.v[0].pos.y += w->g[1][i - 1][j];
+                q.q.v[1].pos.x += w->g[0][i - 1][j + 1];
+                q.q.v[1].pos.y += w->g[1][i - 1][j + 1];
+                q.q.v[2].pos.x += w->g[0][i][j + 1];
+                q.q.v[2].pos.y += w->g[1][i][j + 1];
+                q.q.v[3].pos.x += w->g[0][i][j];
+                q.q.v[3].pos.y += w->g[1][i][j];
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->prio));
-                cp += 1;
             }
         }
-        rp += 33;
     }
 }
