@@ -67,7 +67,7 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     if (w->k90 > 0) {
         wa = s->ka;
         wb = s->kb;
-        math_world_to_view(&s->org, host->view, &tmp, &zr[0]);
+        math_world_to_view(&s->org[0], host->view, &tmp, &zr[0]);
         vp = tmp;
         pc = vp;
         for (k = 0; k < 64; k++) {
@@ -103,7 +103,7 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            math_world_to_view(&s->pts[k], host->view, &tmp, &zr[1]);
+            math_world_to_view(&s->pts[0][k], host->view, &tmp, &zr[1]);
             cur = tmp;
             b = tmp;
             a = vp;
