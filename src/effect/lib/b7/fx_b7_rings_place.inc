@@ -40,8 +40,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base = w->ring[0].base;
                 amp2 = w->ring[0].amp2;
                 base2 = w->ring[0].base2;
-                a1 = ph * 0x7358 + (ke + kj) * 0x5865;
                 ang = ph * 0x4358 + (ke + kj) * 0x6635;
+                a1 = ph * 0x7358 + (ke + kj) * 0x5865;
                 base = base + (f32)__fabs(amp * math_sin(a1));
                 math_sin(ang);
                 y = base * math_sin(ang + 0x4000);
@@ -62,8 +62,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base = w->ring[1].base;
                 amp2 = w->ring[1].amp2;
                 base2 = w->ring[1].base2;
-                a1 = ph * 0x9358 + (ke + kj) * 0x6865;
                 ang = ph * 0x6358 + (ke + kj) * 0x4635;
+                a1 = ph * 0x9358 + (ke + kj) * 0x6865;
                 base = base + (f32)__fabs(amp * math_sin(a1));
                 math_sin(ang);
                 y = base * math_sin(ang + 0x4000);
@@ -84,8 +84,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 base = w->ring[2].base;
                 amp2 = w->ring[2].amp2;
                 base2 = w->ring[2].base2;
-                a1 = ph * 0x7358 + (ke + kj) * 0x6865;
                 ang = ph * 0x9358 + (ke + kj) * 0x4635;
+                a1 = ph * 0x7358 + (ke + kj) * 0x6865;
                 base = base + (f32)__fabs(amp * math_sin(a1));
                 math_sin(ang);
                 y = base * math_sin(ang + 0x4000);
