@@ -1,8 +1,9 @@
 /*
  * Places the sprite clusters of part B of the b007 family (fx_spray_b_place10 for five groups of ten clusters of five
- * sprites): cluster j of group i sits on a sphere round the centre (radius k80 + |k7c sin(progress)|, angles from two
- * running seeds), its five sprites on a second sphere round it (radius k80 + |k7c k84 sin(progress)|, angles from two
- * more running seeds times the cluster number plus the frame's spin). The glow size is k8c + k88 progress / 16384 +
+ * sprites): cluster j of group i sits on a sphere round the centre (radius k80 + |k7c sin(progress)|, angles the
+ * running cluster counter n (from 7) times two constants), its five sprites on a second sphere round it (radius
+ * k80 + |k7c k84 sin(progress)|, angles n times the running sprite counter m (from 7) times two more constants, plus
+ * the frame's spin). The glow size is k8c + k88 progress / 16384 +
  * |0.3 k88 sin(angle)|; the first alpha fades over the second half, the second fades in from 0x1000 and out again.
  */
 static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
@@ -15,10 +16,7 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 q;
     s32 t;
     s32 n;
-    s32 ca;
-    s32 cb = 0x4305E;
-    s32 c1 = 0x40045;
-    s32 c2;
+    s32 m;
     s32 a;
     s32 b;
     f32 k88;
@@ -38,9 +36,8 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     k30 = 0.3f * k88;
     kk = k7c * w->k84;
     k8c = w->k8c;
-    ca = 0x20145;
-    c2 = 0x2BD5E;
     n = 7;
+    m = 7;
     for (i = 0; i < 5; i++) {
         q = w->prog_a[i];
         if (q > 0x4000) {
@@ -48,31 +45,28 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
         } else if (q < 0) {
             q = 0;
         }
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < 10; j++, n++) {
+            a = n * 0x4953;
+            b = n * 0x9932;
             r1 = w->k80 + (f32)__fabs(k7c * math_sin(q));
-            fx = r1 * math_sin(ca);
-            fy = r1 * math_sin(ca + 0x4000);
+            fx = r1 * math_sin(a);
+            fy = r1 * math_sin(a + 0x4000);
             cen.y = fx;
-            cen.x = fy * math_sin(cb);
-            cen.z = fy * math_sin(cb + 0x4000);
+            cen.x = fy * math_sin(b);
+            cen.z = fy * math_sin(b + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
             r2 = w->k80 + (f32)__fabs(kk * math_sin(q));
-            for (k = 0; k < 5; k++) {
-                a = t + n * c1;
-                b = t + n * c2;
+            for (k = 0; k < 5; k++, m++) {
+                a = t + n * (m * 0x9253);
+                b = t + n * (m * 0x6432);
                 fx = r2 * math_sin(a);
                 fy = r2 * math_sin(a + 0x4000);
                 off.y = fx;
                 off.x = fy * math_sin(b);
                 off.z = fy * math_sin(b + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
-                c1 += 0x9253;
-                c2 += 0x6432;
                 s->size[i][j][k] = k8c + (k88 * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a));
             }
-            n++;
-            ca += 0x4953;
-            cb += 0x9932;
         }
         if (q < 0x2000) {
             s->alpha1[i] = w->col_a[3];

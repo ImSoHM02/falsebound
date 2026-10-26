@@ -14,24 +14,29 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     Vec in;
     Vec c;
     Vec c2;
-    f32 zr;
+    f32 zr[2];
     GfxOT* ot;
     s32 i;
     s32 j;
     s32 k;
     s32 t;
     s32 ang;
-    s32 ta;
-    s32 tb;
     s32 tc;
-    f32 sz;
+    s32 n;
     f32 sn;
     f32 cs;
     f32 gs;
-    u8 a2;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    u8 r2;
+    u8 g2;
+    u8 b2;
 
-    tc = w->frame * w->spin_b;
     ot = gfx_get_ot();
+    tc = w->frame * w->spin_b;
+    n = 7;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -75,25 +80,28 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     prim_set_blend_mode(&q2.hdr, 2);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    ta = 0x2DA5A;
-    tb = 0x247D8;
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
-            q.color.r = w->col_a[0];
-            q.color.g = w->col_a[1];
-            q.color.b = w->col_a[2];
-            q.color.a = s->alpha1[i];
-            a2 = s->alpha2[i];
-            q2.color.a = a2;
-            q2.color.g = FX_DIV(w->col_b[1] * a2, w->col_b[3]);
-            q2.color.b = FX_DIV(w->col_b[2] * a2, w->col_b[3]);
-            q2.color.r = FX_DIV(w->col_b[0] * a2, w->col_b[3]);
-            for (j = 0; j < 10; j++) {
-                t = ta + tb;
-                for (k = 0; k < 5; k++) {
-                    ang = tc + t;
+            cr = w->col_a[0];
+            cg = w->col_a[1];
+            cb = w->col_a[2];
+            ca = s->alpha1[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            g2 = FX_DIV(w->col_b[1] * s->alpha2[i], w->col_b[3]);
+            b2 = FX_DIV(w->col_b[2] * s->alpha2[i], w->col_b[3]);
+            r2 = FX_DIV(w->col_b[0] * s->alpha2[i], w->col_b[3]);
+            q2.color.a = s->alpha2[i];
+            q2.color.g = g2;
+            q2.color.b = b2;
+            q2.color.r = r2;
+            for (j = 0; j < 10; j++, n++) {
+                for (k = 0, t = n; k < 5; k++, t++) {
+                    ang = tc + (t * 0x6856 + n * 0x5368);
                     in = s->pts[i][j][k];
-                    math_world_to_view(&in, ctl->view, &tmpx.pos, &zr);
+                    math_world_to_view(&in, ctl->view, &tmpx.pos, &zr[0]);
                     c = tmpx.pos;
                     gs = s->size[i][j][k];
                     sn = gs * math_sin(ang - 0x2000);
@@ -110,12 +118,11 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     q.v[2].pos.y -= cs;
                     q.v[3].pos.x += cs;
                     q.v[3].pos.y -= sn;
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
                     if (s->alpha2[i] != 0 && k % 3 == 0) {
                         c2 = tmpx.pos;
-                        sz = 1.2f * gs;
-                        sn = sz * math_sin(ang - 0x2000);
-                        cs = sz * math_sin(ang + 0x2000);
+                        sn = 1.2f * gs * math_sin(ang - 0x2000);
+                        cs = 1.2f * gs * math_sin(ang + 0x2000);
                         q2.v[0].pos = c2;
                         q2.v[1].pos = c2;
                         q2.v[2].pos = c2;
@@ -128,12 +135,9 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                         q2.v[2].pos.y -= cs;
                         q2.v[3].pos.x += cs;
                         q2.v[3].pos.y -= sn;
-                        gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr));
+                        gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr[0]));
                     }
-                    t += 0x6856;
                 }
-                tb += 0x5368;
-                ta += 0x6856;
             }
         }
     }
