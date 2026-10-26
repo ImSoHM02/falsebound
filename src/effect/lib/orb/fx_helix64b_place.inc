@@ -6,7 +6,9 @@
  * helices (`sel`; helix 0 starts at the effect position, the others at the scratch end point) and a running
  * point counter `n` from 7 that drives both angle seeds (0x2B8A3 = 7 * 0x6385, 0x407BC = 7 * 0x9364). The
  * frontend strength-reduces the seeds against that loop: the target's `mr` copies of both seeds at the inner
- * loop entry and its unfolded `cmpwi sel,0` come from it.
+ * loop entry and its unfolded `cmpwi sel,0` come from it. The radius `f` is computed inside the point loop,
+ * as in fx_funnel_helix2: loop code motion hoists the whole invariant expression, which puts 16384.0f in front
+ * of the conversion double at the entry.
  */
 typedef struct FxHelix64bWork {
     /* 0x000 */ u8 pad0[0x20];
@@ -75,10 +77,10 @@ static void fx_helix64b_place(void* unused, FxHelix64bWork* w, FxHelix64bScratch
         } else {
             s->org[sel] = s->dst;
         }
-        f = (amp * (f32)p) / 16384.0f;
         for (k = 0; k < 64; k++) {
             b1 = a1 + n * 0x6385;
             b2 = a2 + n * 0x9364;
+            f = (amp * (f32)p) / 16384.0f;
             sb = f * math_sin(b1);
             sa = f * math_sin(b1 + 0x4000);
             s->pts[sel][k].x = sa * math_sin(b2);
