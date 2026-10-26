@@ -12,7 +12,7 @@
 typedef struct FxScrMeshScratch {
     /* 0x0000 */ f32 len;
     /* 0x0004 */ Vec head;
-    /* 0x0010 */ u8 rest[0x3FB0 - 0x10];
+    /* 0x0010 */ u8 rest[0x3FA0 - 0x10];
 } FxScrMeshScratch;
 
 struct FxOrbit64bWork;
@@ -58,12 +58,10 @@ static void fx_scrgrid_draw(void* unused, struct FxScrGridWork* w, struct FxScrG
 static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
 {
     FxScrMeshScratch sc;
-    Vec a;
     Vec b;
-    GfxPrim dead;
-    Vec vp;
-    f32 d1;
-    f32 d2;
+    Vec a;
+    FxPrim1 dead;
+    f32 d[2];
     GfxOT* ot;
     s32 i;
     s32 fin;
@@ -90,17 +88,17 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
-    math_world_to_view(&w->src, ctl->view, &vp, &d1);
-    math_world_to_view(&w->dst, ctl->view, &vp, &d2);
-    if (d1 < d2) {
-        w->prio = d1;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
+    math_world_to_view(&w->src, ctl->view, &dead.pos, &d[0]);
+    math_world_to_view(&w->dst, ctl->view, &dead.pos, &d[1]);
+    if (d[0] < d[1]) {
+        w->prio = d[0];
     } else {
         w->prio = 0.0f;
     }
@@ -186,23 +184,14 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
         }
     }
     if (w->stage >= 1) {
-        for (i = 0; i < 32; i++) {
-            w->pb[i * 2] += w->rate_b;
-            if (w->pb[i * 2] >= 0x4000) {
+        for (i = 0; i < 64; i++) {
+            w->pb[i] += w->rate_b;
+            if (w->pb[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pb[i * 2] -= 0x4000;
-                    w->lapb[i * 2] += 1;
+                    w->pb[i] -= 0x4000;
+                    w->lapb[i] += 1;
                 } else {
-                    w->pb[i * 2] = 0x4000;
-                }
-            }
-            w->pb[i * 2 + 1] += w->rate_b;
-            if (w->pb[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pb[i * 2 + 1] -= 0x4000;
-                    w->lapb[i * 2 + 1] += 1;
-                } else {
-                    w->pb[i * 2 + 1] = 0x4000;
+                    w->pb[i] = 0x4000;
                 }
             }
         }
@@ -247,25 +236,15 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->posd[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->posd[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->posd[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }
