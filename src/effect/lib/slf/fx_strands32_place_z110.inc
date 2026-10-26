@@ -29,12 +29,12 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        q = w->prog_i[i];
+        p0 = w->prog_i[i];
         n = w->laps_i[i];
-        p0 = q;
-        if (q < 0) {
+        q = p0;
+        if (p0 < 0) {
             p0 = 0;
-        } else if (q > 0x4000) {
+        } else if (p0 > 0x4000) {
             p0 = 0x4000;
         }
         t24 = i * 0x5863 + n * 0x863;
