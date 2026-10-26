@@ -19,8 +19,7 @@ typedef struct FxSwarm128DrawWork {
     /* 0x347C */ s32 ncell;
     /* 0x3480 */ f32 tw;
     /* 0x3484 */ f32 th;
-    /* 0x3488 */ s16 cx[8];
-    /* 0x3498 */ s16 cw[8];
+    /* 0x3488 */ struct { s16 u[4]; s16 v[4]; s16 du[4]; s16 dv[4]; } cells; /* texture cells in texels */
 } FxSwarm128DrawWork;
 
 static void fx_swarm128_draw(FxWaveHost230* host, FxSwarm128DrawWork* w, FxSwarm128Scratch* s)
@@ -35,7 +34,6 @@ static void fx_swarm128_draw(FxWaveHost230* host, FxSwarm128DrawWork* w, FxSwarm
     f32 dy;
     f32 sz;
     s32 i;
-    s32 c;
     s32 a;
     s32 tk;
     u8 cr;
@@ -72,16 +70,15 @@ static void fx_swarm128_draw(FxWaveHost230* host, FxSwarm128DrawWork* w, FxSwarm
     prim_set_mtx(&dead, 1);
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            c = FX_MOD(i, w->ncell);
             a = i * 0x1850 + (i % 3) * 0x850 + tk;
-            q.v[0].uv.u = (f32)w->cx[c] / w->tw;
-            q.v[0].uv.v = (f32)w->cx[c + 4] / w->th;
-            q.v[1].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
-            q.v[1].uv.v = (f32)w->cx[c + 4] / w->th;
-            q.v[2].uv.u = (f32)(w->cx[c] + w->cw[c]) / w->tw;
-            q.v[2].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
-            q.v[3].uv.u = (f32)w->cx[c] / w->tw;
-            q.v[3].uv.v = (f32)(w->cx[c + 4] + w->cw[c + 4]) / w->th;
+            q.v[0].uv.u = (f32)w->cells.u[FX_MOD(i, w->ncell)] / w->tw;
+            q.v[0].uv.v = (f32)w->cells.v[FX_MOD(i, w->ncell)] / w->th;
+            q.v[1].uv.u = (f32)(w->cells.u[FX_MOD(i, w->ncell)] + w->cells.du[FX_MOD(i, w->ncell)]) / w->tw;
+            q.v[1].uv.v = (f32)w->cells.v[FX_MOD(i, w->ncell)] / w->th;
+            q.v[2].uv.u = (f32)(w->cells.u[FX_MOD(i, w->ncell)] + w->cells.du[FX_MOD(i, w->ncell)]) / w->tw;
+            q.v[2].uv.v = (f32)(w->cells.v[FX_MOD(i, w->ncell)] + w->cells.dv[FX_MOD(i, w->ncell)]) / w->th;
+            q.v[3].uv.u = (f32)w->cells.u[FX_MOD(i, w->ncell)] / w->tw;
+            q.v[3].uv.v = (f32)(w->cells.v[FX_MOD(i, w->ncell)] + w->cells.dv[FX_MOD(i, w->ncell)]) / w->th;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
