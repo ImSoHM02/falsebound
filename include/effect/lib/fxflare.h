@@ -93,9 +93,8 @@ typedef struct FxFlareScratch {
     /* 0x16 */ u8 pad16[0x90 - 0x16]; /* the effect function's local is 0x90 bytes (its frame says so); only the first 0x16 are used */
 } FxFlareScratch;
 
-/* fx_flare_init (b048), fx_flare_init_p1 (b096) and fx_flare_init_p2 (b151) are declared by their modules after the
+/* fx_flare_init (b048), fx_flare_init_p1 (b096), fx_flare_init_p2 (b151) and fx_flare_init_p7 (z270) are declared by their modules after the
  * .init pragma: MWCC binds a function's section at its first declaration, and they follow _unresolved in .init. */
-static s32 fx_flare_init_p7(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s);
 
