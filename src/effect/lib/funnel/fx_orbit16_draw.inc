@@ -48,7 +48,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
     u8 a0;
     u8 a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

@@ -32,9 +32,9 @@ static void fx_sup_rings_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             r = w->rradius + (f32)n * w->rstep;
             for (k = 0; k <= 16; k++) {
                 a = (k * 0x10000) / 16;
-                v.x = r * fn_800A99F4(a);
+                v.x = r * math_sin(a);
                 v.y = h;
-                v.z = r * fn_800A99F4(a + 0x4000);
+                v.z = r * math_sin(a + 0x4000);
                 s->rings[i][j][k] = v;
             }
         }

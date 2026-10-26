@@ -109,7 +109,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 id;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -117,7 +117,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(w, 0, sizeof(Z008Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &v);
+        battle_model_center(w->target, &v);
         if (v.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -137,8 +137,8 @@ s32 _unresolved(void* arg, s32 cmd)
         mask = w->target;
         seen[1] = 0;
         seen[0] = 0;
-        while (fn_800AE47C(&mask, &side, &mon) != 0) {
-            slot = fn_800AE52C(side, mon);
+        while (battle_mask_pop(&mask, &side, &mon) != 0) {
+            slot = battle_mon_model_slot(side, mon);
             id = model_get_id(slot);
             seen[mon] = 1;
             switch (id) {
@@ -154,7 +154,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         for (i = 0; i < 3; i++) {
             if (seen[i] == 0) {
-                slot = fn_800AE52C(side, i);
+                slot = battle_mon_model_slot(side, i);
                 w->slot[2] = slot;
                 model_get_pos(slot, &w->mpos[2]);
             }
@@ -188,12 +188,12 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             model_set_pos(w->slot[i], &v);
             if (i < 2) {
-                fn_80096B14(w->slot[i], 3);
+                model_play_set(w->slot[i], 3);
             }
         }
         mask = w->target >> 16;
-        if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+        if (battle_mask_pop(&mask, &side, &mon) != 0) {
+            cam_start_model_cam(battle_mon_model_slot(side, mon), 3, 0.0f, 1.0f);
         }
         break;
     case 0x76:

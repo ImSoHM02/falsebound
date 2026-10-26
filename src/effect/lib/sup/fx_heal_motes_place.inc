@@ -29,15 +29,15 @@ static void fx_heal_motes_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
         } else if (p > 0x4000) {
             p = 0x4000;
         }
-        sp = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * fn_800A99F4(t3)));
+        sp = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * math_sin(t3)));
         y = (w->mheight * (f32)p) / 16384.0f;
-        r = w->mrad + (f32)fx_fabs(w->mrad2 * fn_800A99F4(t1));
+        r = w->mrad + (f32)fx_fabs(w->mrad2 * math_sin(t1));
         sp = t2 + sp;
-        s->mpos[i].x = r * fn_800A99F4(sp);
+        s->mpos[i].x = r * math_sin(sp);
         s->mpos[i].y = y;
-        s->mpos[i].z = r * fn_800A99F4(sp + 0x4000);
-        aw = fx_fabs(w->mwsize * fn_800A99F4(t3));
-        r = fn_800A99F4(p);
+        s->mpos[i].z = r * math_sin(sp + 0x4000);
+        aw = fx_fabs(w->mwsize * math_sin(t3));
+        r = math_sin(p);
         r = r * (w->mgrow + (f32)aw);
         s->msz[i] = w->msize + r;
         if (p < 0x2000) {

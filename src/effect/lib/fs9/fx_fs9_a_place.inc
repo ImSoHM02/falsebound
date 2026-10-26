@@ -44,9 +44,9 @@ static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
                 if (0.0f <= w->p0.z) {
                     a += 0x8000;
                 }
-                w->a_dir[i][j].x = len * fn_800A99F4(a + 0x4000);
+                w->a_dir[i][j].x = len * math_sin(a + 0x4000);
                 w->a_dir[i][j].y = e.y;
-                w->a_dir[i][j].z = len * fn_800A99F4(a);
+                w->a_dir[i][j].z = len * math_sin(a);
                 w->a_live[i][j] = 1;
             }
             e = w->a_dir[i][j];
@@ -55,10 +55,10 @@ static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
             off.z = (e.z * (f32)q) / 16384.0f;
             PSVECAdd(&off, &w->a_start[i][j], &s->a_pos[i][j]);
             r = w->a_wob0 + (w->a_wob1 * (f32)q) / 16384.0f;
-            off.y = r * fn_800A99F4(c1 + 0x4000);
-            r = r * fn_800A99F4(c1);
-            off.x = r * fn_800A99F4(c2);
-            off.z = r * fn_800A99F4(c2 + 0x4000);
+            off.y = r * math_sin(c1 + 0x4000);
+            r = r * math_sin(c1);
+            off.x = r * math_sin(c2);
+            off.z = r * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &s->a_pos[i][j], &s->a_pos[i][j]);
             s->a_size[i][j] = w->a_size0 + (w->a_size1 * (f32)q) / 16384.0f;
             if (q < 0x2000) {

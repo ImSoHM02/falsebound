@@ -36,7 +36,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
     s32 rows;
     s32 done;
 
-    fn_800A1998();
+    gfx_get_ot();
     fin = 0;
     rows = 0;
     for (k = 0; k < w->count; k++) {

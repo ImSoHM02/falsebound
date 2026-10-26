@@ -72,8 +72,8 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     a = effect_get_arg_c();
     b = effect_get_arg_b();
-    fn_800ACE40(a, 0, &w->ctl.src);
-    fn_800ACE40(b, 0, &w->ctl.p2);
+    battle_model_attach_pos(a, 0, &w->ctl.src);
+    battle_model_attach_pos(b, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

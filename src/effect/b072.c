@@ -78,7 +78,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -86,7 +86,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
         memset(w, 0, sizeof(B072Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &rv);
+        battle_model_center(w->target, &rv);
         if (rv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -105,7 +105,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
         w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
         w->tex[6] = (GameTexBuf*)asset_get_image(4, 0, 0x18);
         w->tex[7] = w->tex[6];
-        fn_800ACEB0(w->target, 0, 0x2F);
+        battle_model_set_attach_joint(w->target, 0, 0x2F);
         w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
@@ -230,11 +230,11 @@ s32 _unresolved(B072Work* w, s32 cmd)
     }
     if (tick != 0) {
         if (((w->light.flags & 1) && (w->light.life & 1)) || w->light.life == 1) {
-            fn_800A4B94(3);
+            light_remove(3);
             light_end(3);
         } else {
             if (w->light.flags & 2) {
-                fn_800ACE40(w->light.handle, w->light.attach, &w->light.pos);
+                battle_model_attach_pos(w->light.handle, w->light.attach, &w->light.pos);
             }
             if (w->light.life < 8) {
                 col.r = (w->light.color.r >> 3) * w->light.life;
@@ -250,7 +250,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
                 desc.ref_br = w->light.ref_br;
                 desc.ref_dist = w->light.ref_dist;
                 desc2 = desc;
-                fn_800A46E4(3, 4, &col, &w->light.pos, &desc2);
+                light_set_point(3, 4, &col, &w->light.pos, &desc2);
             }
             light_begin(3);
         }

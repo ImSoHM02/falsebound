@@ -54,8 +54,8 @@ static void fx_disc33_place(void* unused, FxDisc33Work* w, FxDisc33Scratch* s)
     PSVECAdd(&w->start, &s->centre, &s->centre);
     for (k = 0; k <= 32; k++) {
         t = base + (k * 0x10000) / 32;
-        sn = fn_800A99F4(t);
-        cs = fn_800A99F4(t + 0x4000);
+        sn = math_sin(t);
+        cs = math_sin(t + 0x4000);
         ko = (w->kB * (f32)w->prog) / 16384.0f;
         ki = (w->kA * (f32)w->prog) / 16384.0f;
         if (w->prog < 0x2000) {

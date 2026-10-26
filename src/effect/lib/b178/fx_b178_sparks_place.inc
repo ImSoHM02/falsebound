@@ -31,16 +31,16 @@ static void fx_b178_sparks_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         }
         q = 0x4000 - p;
         if (w->sflag[i] != 0) {
-            r = w->srad0 + w->srad1 * w->srad3 * fn_800A99F4(q);
+            r = w->srad0 + w->srad1 * w->srad3 * math_sin(q);
         } else {
-            r = w->srad0 + w->srad1 * fn_800A99F4(q);
+            r = w->srad0 + w->srad1 * math_sin(q);
         }
-        y = r * fn_800A99F4(a + 0x4000);
-        h = r * fn_800A99F4(a);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * (w->ssize1 + w->ssize2 * fn_800A99F4(c));
+        y = r * math_sin(a + 0x4000);
+        h = r * math_sin(a);
+        s->ssize[i] = w->ssize0 + math_sin(q) * (w->ssize1 + w->ssize2 * math_sin(c));
         bb = b + spin;
-        s->spos[i].x = h * fn_800A99F4(bb);
-        s->spos[i].y = h * fn_800A99F4(bb + 0x4000);
+        s->spos[i].x = h * math_sin(bb);
+        s->spos[i].y = h * math_sin(bb + 0x4000);
         s->spos[i].z = y;
         PSVECAdd(&w->spos[i], &s->spos[i], &s->spos[i]);
         if (q < 0x2000) {

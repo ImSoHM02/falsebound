@@ -70,8 +70,8 @@ static void fx_funnel_rings2_r3(void* unused, FxFnRingsWork_fxfunnelrings2r3* w,
             }
             for (k = 0; k <= 16; k++) {
                 a = base + (k << 16) / 16;
-                s->sin_tab[j][i][k] = r * fn_800A99F4(a);
-                s->cos_tab[j][i][k] = r * fn_800A99F4(a + 0x4000);
+                s->sin_tab[j][i][k] = r * math_sin(a);
+                s->cos_tab[j][i][k] = r * math_sin(a + 0x4000);
             }
         }
         s->alpha[0][j] = w->alpha_a * w->fade / 16384;

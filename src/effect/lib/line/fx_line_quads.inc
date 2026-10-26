@@ -4,7 +4,7 @@
  * to the screen (633 / -z scale, 640 x 480 window) only to find the direction of the
  * line; the band offsets (width w0 at a, w1 at b; k times wider for the outer band)
  * are applied in view space along the perpendicular, using the sine table
- * (fn_800A99F4, 0x8000 per half turn). depth[0] is raised to depth[1] when
+ * (math_sin, 0x8000 per half turn). depth[0] is raised to depth[1] when
  * depth[1] is larger. Returns depth[0].
  */
 static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f32 k)
@@ -50,8 +50,8 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
     PSVECSubtract(&pa, &pb, &d);
     ang = fx_atan2(d.x, d.y);
     idx = (s32)(32768.0f * ang / 3.1415927f) + 0x4000;
-    c = fn_800A99F4(idx);
-    s = fn_800A99F4(idx + 0x4000);
+    c = math_sin(idx);
+    s = math_sin(idx + 0x4000);
     dx0 = c * w0;
     dy0 = s * w0;
     dx1 = c * w1;

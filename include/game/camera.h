@@ -40,7 +40,7 @@ typedef enum CamEffectMode {
  * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
  * (g_cam_effects). cam_fx_start starts one, cam_fx_update advances all of them
  * once per frame by the number of retraces the previous frame took
- * (sys_frame_retraces_get), eased with the sine table of fn_800A99F4 (sine ease-out from
+ * (sys_frame_retraces_get), eased with the sine table of math_sin (sine ease-out from
  * start to end).
  */
 typedef struct CamEffect {
@@ -58,11 +58,11 @@ typedef struct CamEffect {
 GAME_STATIC_ASSERT(assert_sizeof_CamEffect, sizeof(CamEffect) == 0x20);
 GAME_STATIC_ASSERT(assert_CamEffect_start, GAME_OFFSETOF(CamEffect, start) == 0x08);
 
-/* Saved copy of one light (fn_800A3E1C returns the live one, 0x68 bytes; only the first 0x60 are kept). */
+/* Saved copy of one light (light_get returns the live one, 0x68 bytes; only the first 0x60 are kept). */
 #ifdef TARGET_PC
 /*
  * PC: cam_push copies a GameLight (game/light.h) into this record and cam_pop hands the record
- * back to fn_800A3BB0 as a GameLight*, so it must have GameLight's host layout up to `type`. GameLight
+ * back to light_restore as a GameLight*, so it must have GameLight's host layout up to `type`. GameLight
  * holds pointers (HSD_LightDesc, HSD_WObjDesc) and is 0xA0 bytes on 64-bit, `type` at 0x88: a 0x5C byte
  * blob read back through GameLight's offsets took `type` from the next record (the low byte of a pointer
  * into the light table, so its value depended on the link layout) and dropped or rebuilt the map's lights.

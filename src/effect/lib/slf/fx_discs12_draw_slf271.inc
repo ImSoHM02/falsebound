@@ -16,7 +16,7 @@ static void fx_discs12_draw_slf271(FxOrb64Ctl* host, FxSlf271DiscsWork* w, FxSlf
     Vec c;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

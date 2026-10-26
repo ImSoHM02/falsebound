@@ -56,8 +56,8 @@ static void fx_band2c_place(void* unused, FxBand2cWork* w, FxBand2cScratch* s)
             f *= amp;
             for (k = 0; k <= 16; k++) {
                 t = off + (k * 0x10000) / 16;
-                s->sin_t[j][rr][k] = f * fn_800A99F4(t);
-                s->cos_t[j][rr][k] = f * fn_800A99F4(t + 0x4000);
+                s->sin_t[j][rr][k] = f * math_sin(t);
+                s->cos_t[j][rr][k] = f * math_sin(t + 0x4000);
             }
         }
     }

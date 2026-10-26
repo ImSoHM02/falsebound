@@ -30,7 +30,7 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
 
     ku = (f32)w->tw / w->tex_w;
     kv = (f32)w->th / w->tex_h;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -83,8 +83,8 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
             math_world_to_view(&s->pos[i], ctl->view, &vp.pos, &depth);
             tmp = vp.pos;
             sz = s->scale[i];
-            dx = sz * fn_800A99F4(b - 0x2000);
-            dy = sz * fn_800A99F4(b + 0x2000);
+            dx = sz * math_sin(b - 0x2000);
+            dy = sz * math_sin(b + 0x2000);
             q.v[0].pos = tmp;
             q.v[1].pos = tmp;
             q.v[2].pos = tmp;

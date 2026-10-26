@@ -36,7 +36,7 @@ static void fx_fnband_draw_r1(void* unused, FxFnBandDrawWork_fxfnbanddrawr1* w, 
     s16 c;
     s16 e;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tsu = w->su * w->frame;
     tsv = w->sv * w->frame;
     du = w->du;

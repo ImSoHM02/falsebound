@@ -33,15 +33,15 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     fx_beam_mtx(ctl);
     h = effect_get_arg_c();
     for (j = 0; j < 6; j++) {
-        fn_800ACE40(h, j * 2 + 1, &w->a[j]);
-        fn_800ACE40(h, j * 2 + 2, &w->b[j]);
+        battle_model_attach_pos(h, j * 2 + 1, &w->a[j]);
+        battle_model_attach_pos(h, j * 2 + 2, &w->b[j]);
     }
     fx_arc_place(ctl, w, &sc);
     slot = 1;
     for (j = 0; j < w->nids; j++) {
         id = &w->ids[FX_MOD(w->frame + (j + 7) * 0x11, w->nids)][0];
         for (k = 0; k < 2; k++) {
-            fn_800ACEB0(h, slot, id[k]);
+            battle_model_set_attach_joint(h, slot, id[k]);
             if (slot == 0xC) {
                 break;
             }
@@ -72,7 +72,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
         col.g = (w->light_rgb[1] * w->light_lv) / 16384;
         col.b = (w->light_rgb[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (0xFFFF <= w->stage) {

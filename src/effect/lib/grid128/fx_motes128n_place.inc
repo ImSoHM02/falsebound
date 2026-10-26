@@ -18,17 +18,17 @@ static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scrat
         half = 0.4f * w->kB;
         q = w->mote_prog[i];
         if (w->pmode == 0) {
-            rb = w->kB * (1.0f - fn_800A99F4(q + 0x4000));
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * (1.0f - fn_800A99F4(q + 0x4000)));
+            rb = w->kB * (1.0f - math_sin(q + 0x4000));
+            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
         } else if (w->pmode == 1) {
-            rb = w->kB * fn_800A99F4(q);
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * fn_800A99F4(q));
+            rb = w->kB * math_sin(q);
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
         } else {
             rb = (w->kB * (f32)q) / 16384.0f;
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * fn_800A99F4(q));
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
         }
-        off.x = rad * fn_800A99F4(i * 0x865);
-        off.y = rad * fn_800A99F4(i * 0x865 + 0x4000);
+        off.x = rad * math_sin(i * 0x865);
+        off.y = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
         if (q <= 0) {
             w->start[i] = host->src;
@@ -39,7 +39,7 @@ static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scrat
         s->pts[i].x = (d.x * (f32)q) / 12288.0f;
         s->pts[i].y = (d.y * (f32)q) / 12288.0f;
         s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = w->kC + (((f32)q * (rb + (f32)fx_fabs(half * fn_800A99F4(i * 0x7500)))) / 12288.0f);
+        s->size[i] = w->kC + (((f32)q * (rb + (f32)fx_fabs(half * math_sin(i * 0x7500)))) / 12288.0f);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {
             s->alpha1[i] = w->amax1;

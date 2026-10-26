@@ -19,7 +19,7 @@ static void fx_orbit32_draw_slf271(FxOrb64Ctl* host, FxSlf271OrbitWork* w, FxSlf
     s16 off;
     Vec pv[2];
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

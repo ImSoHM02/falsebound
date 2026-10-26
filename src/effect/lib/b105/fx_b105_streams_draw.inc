@@ -12,7 +12,7 @@ static void fx_b105_streams_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     u8 cg;
     u8 cb;
     u8 ca;
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
 
     q.hdr.flags = 0x82;
     q.hdr.tag = 0x58;

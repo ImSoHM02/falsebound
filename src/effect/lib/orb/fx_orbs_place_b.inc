@@ -24,13 +24,13 @@ static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s)
             t = 0;
         }
         r = 0x4000 - t;
-        k = w->radius * fn_800A99F4(r);
-        ky = k * fn_800A99F4(a + 0x4000);
-        kx = k * fn_800A99F4(a);
-        s->scale[i] = fn_800A99F4(r) * (w->height + w->wobble * fn_800A99F4(c));
-        s->pos[i].x = kx * fn_800A99F4(b);
+        k = w->radius * math_sin(r);
+        ky = k * math_sin(a + 0x4000);
+        kx = k * math_sin(a);
+        s->scale[i] = math_sin(r) * (w->height + w->wobble * math_sin(c));
+        s->pos[i].x = kx * math_sin(b);
         s->pos[i].y = ky;
-        s->pos[i].z = kx * fn_800A99F4(b + 0x4000);
+        s->pos[i].z = kx * math_sin(b + 0x4000);
         PSVECAdd(&w->center, &s->pos[i], &s->pos[i]);
         if (t < 0x2000) {
             s->alpha[i] = w->alpha * t / 8192;

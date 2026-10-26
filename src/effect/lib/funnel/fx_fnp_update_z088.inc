@@ -162,7 +162,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
         col.g = (w->lcol[1] * w->n20C) / 16384;
         col.b = (w->lcol[2] * w->n20C) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->n210, w->n214, &col, &w->light_pos, &desc);
+        light_set_point(w->n210, w->n214, &col, &w->light_pos, &desc);
         light_begin(w->n210);
     }
     if (w->stage >= 4) {

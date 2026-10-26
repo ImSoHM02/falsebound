@@ -39,7 +39,7 @@ static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc)
     v0 = w->atlas_a[3];
     ch = w->atlas_a[5];
     rem = FX_MOD(cw * w->frame, tw);
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.flags = 0;
     p2.tag = 0x28;
     p2.count_m1 = 0;
@@ -114,8 +114,8 @@ static void fx_path2_draw_a(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc)
             math_world_to_view(&sc->pts_a[i], ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size_a[i];
-            su = sz * fn_800A99F4(-0x2000);
-            sv = sz * fn_800A99F4(0x2000);
+            su = sz * math_sin(-0x2000);
+            sv = sz * math_sin(0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;

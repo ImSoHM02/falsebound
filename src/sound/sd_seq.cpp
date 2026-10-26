@@ -2,7 +2,7 @@
 // Reverb set-up and the timed sound sequences ("jingles": lists of one-shot sounds that start with a probability and a
 // random volume / pan). Written in descending address order (-inline deferred,auto emits functions in reverse source
 // order).
-/* The original unit saw fn_800E0C4C with an int slot (it passes a voice's slot untruncated). */
+/* The original unit saw sd_group_sound_fade with an int slot (it passes a voice's slot untruncated). */
 #define SND_FADE_INT_SLOT
 #include <sound/driver_internal.h>
 
@@ -16,7 +16,7 @@ typedef struct SndReverbPreset {
     f32 mix;
 } SndReverbPreset;
 
-SndReverbPreset lbl_8018E230[2] = {
+SndReverbPreset sd_reverb_presets[2] = {
     { 0, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f },
     { 0, 3.0f, 0.1f, 0.5f, 0.5f, 0.5f },
 };
@@ -24,26 +24,26 @@ SndReverbPreset lbl_8018E230[2] = {
 /*
  * Sequence data: u16 header (key), u16 probability of the first entry, then per entry five u16 (sound id 0x9nbb,
  * volume min, volume max, pan min, pan max) followed by the probability of the next entry; 0xFFFF ends the list.
- * lbl_8018E26C is indexed by the low 12 bits of the command for fn_800E2F58 and lbl_8018E270 by the sequence id
+ * sd_seq_by_cmd is indexed by the low 12 bits of the command for sd_seq_start and sd_seq_by_id by the sequence id
  * stored in the slot (each table has a single entry in this game).
  */
-u16 lbl_8018E260[4] = { 0x0000, 0x0064, 0xFFFF, 0x0000 };
+u16 sd_seq_0[4] = { 0x0000, 0x0064, 0xFFFF, 0x0000 };
 u16 lbl_8018E268[2] = { 0x0000, 0xFFFF };
-u16* lbl_8018E26C[1] = { lbl_8018E260 };
-u16* lbl_8018E270[1] = { lbl_8018E268 };
+u16* sd_seq_by_cmd[1] = { sd_seq_0 };
+u16* sd_seq_by_id[1] = { lbl_8018E268 };
 
 extern "C" {
 
-/* Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like fn_800E0F68). */
+/* Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like sd_play_a). */
 static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u16 pan)
 {
     int v;
 
     /* one expression: the class volume (master, then curve 0) is held across the second curve call and multiplied as
        the right operand (mullw rD,r3,a) */
-    v = fn_800E16C0(g_sd->group[group].fade[1].cur) *
-        ((g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(g_sd->group[group].fade[0].cur) / 1024) / 1024;
-    return fn_800E10BC(group, slot, 0x10220000, key, id, v, vol, pan);
+    v = sd_volume_curve(g_sd->group[group].fade[1].cur) *
+        ((g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(g_sd->group[group].fade[0].cur) / 1024) / 1024;
+    return sd_play_check(group, slot, 0x10220000, key, id, v, vol, pan);
 }
 
 /*
@@ -62,7 +62,7 @@ static inline int snd_seq_run(u16* p, int key)
     prob = *p;
     p += 1;
     while (prob != 0xFFFF) {
-        if (fn_800DC190() < prob) {
+        if (sd_rand() < prob) {
             w0 = p[0];
             a = p[1];
             b = p[2];
@@ -71,7 +71,7 @@ static inline int snd_seq_run(u16* p, int key)
             p += 5;
             switch (w0 & 0xF000) {
             case 0x9000:
-                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(a, b), sd_rand_range(c, d)) == 0) {
                     return 0;
                 }
                 break;
@@ -109,7 +109,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
     u16 c;
     u16 d;
 
-    p = lbl_8018E26C[cmd & 0xFFF];
+    p = sd_seq_by_cmd[cmd & 0xFFF];
     key = p[0];
     if (key != 0) {
         time = p[1];
@@ -126,7 +126,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
         if (hit != 0) {
             for (i = 0; i < 64; i++) {
                 if (g_sd->voice[i].f3C == key) {
-                    fn_800E0C4C(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
+                    sd_group_sound_fade(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
                 }
             }
         }
@@ -138,7 +138,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
     prob = *p;
     p += 1;
     while (prob != 0xFFFF) {
-        if (fn_800DC190() < prob) {
+        if (sd_rand() < prob) {
             w0 = p[0];
             a = p[1];
             b = p[2];
@@ -147,7 +147,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
             p += 5;
             switch (w0 & 0xF000) {
             case 0x9000:
-                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, fn_800DC138(a, b), fn_800DC138(c, d)) == 0) {
+                if (snd_seq_play((w0 >> 8) & 0xF, w0 & 0xFF, key, w0, sd_rand_range(a, b), sd_rand_range(c, d)) == 0) {
                     return 0;
                 }
                 break;
@@ -164,7 +164,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 }
 
 // 0x800E2F58: start timed sequence `cmd` (0xFnnn) in a free slot
-int fn_800E2F58(int cmd)
+int sd_seq_start(int cmd)
 {
     int i;
     SndSlot08* slot;
@@ -192,7 +192,7 @@ int fn_800E2F58(int cmd)
 }
 
 // 0x800E2DA4: every 16th frame step the running sequences: start the entries whose probability hits
-int fn_800E2DA4(void)
+int sd_seq_step(void)
 {
     int i;
     u16* p;
@@ -204,7 +204,7 @@ int fn_800E2DA4(void)
         /* the slot's first halfword (its sequence id) read through the slot address: the original forms
            (g_sd + i * 8) + 0x32A08 here, where `.a` gives g_sd + (i * 8 + 0x32A08) */
         if (*(u16*)&g_sd->f32A08[i] != 0) {
-            p = lbl_8018E270[g_sd->f32A08[i].a & 0xFFF];
+            p = sd_seq_by_id[g_sd->f32A08[i].a & 0xFFF];
             snd_seq_run(p + 1, p[0]);
         }
     }
@@ -212,13 +212,13 @@ int fn_800E2DA4(void)
 }
 
 // 0x800E2CC0: set up the reverb (command 0x2nnn selects preset nnn) and register it as the AUX A callback
-int fn_800E2CC0(int cmd)
+int sd_reverb_setup(int cmd)
 {
     SndReverbPreset* r;
 
     switch (cmd & 0xF000) {
     case 0x2000:
-        r = &lbl_8018E230[cmd & 0xFFF];
+        r = &sd_reverb_presets[cmd & 0xFFF];
         g_sd->reverb.tempDisableFX = r->disable;
         g_sd->reverb.time = r->time;
         g_sd->reverb.preDelay = r->pre_delay;

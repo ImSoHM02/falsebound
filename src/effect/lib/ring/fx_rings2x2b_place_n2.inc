@@ -53,8 +53,8 @@ static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bWork_fxrings2x2bplace
             r = r * mul;
             for (k = 0; k <= 16; k++) {
                 t = base + (k * 0x10000) / 16;
-                s->x[i][j][k] = r * fn_800A99F4(t);
-                s->z[i][j][k] = r * fn_800A99F4(t + 0x4000);
+                s->x[i][j][k] = r * math_sin(t);
+                s->z[i][j][k] = r * math_sin(t + 0x4000);
             }
         }
     }

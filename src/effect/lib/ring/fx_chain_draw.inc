@@ -29,7 +29,7 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
     f32 dk;
 
     n = w->count;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;
@@ -58,8 +58,8 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                 for (k = 0; k < 2; k++) {
                     for (m = 0; m <= 16; m++) {
                         ang = ang0 + (m << 16) / 16;
-                        tx[k][m] = s->size[i][j][k] * fn_800A99F4(ang);
-                        ty[k][m] = s->size[i][j][k] * fn_800A99F4(ang + 0x4000);
+                        tx[k][m] = s->size[i][j][k] * math_sin(ang);
+                        ty[k][m] = s->size[i][j][k] * math_sin(ang + 0x4000);
                     }
                 }
                 math_world_to_view(&s->pts[i][j], view3d->view, &p2.pos, &depth);

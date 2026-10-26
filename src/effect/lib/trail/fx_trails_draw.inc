@@ -37,7 +37,7 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
     f32 width;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p0.hdr.flags = 0;
     p0.hdr.tag = 0x28;
     p0.hdr.count_m1 = 0;

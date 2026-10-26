@@ -2,16 +2,16 @@
  * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
  *
  * game/sin_table.c (.rodata 0x80179280-0x8017A288): the sine table of
- * fn_800A99F4 (game/unit_800A99F4.c). No code. 1025 entries, sin(i * pi / 2048)
+ * math_sin (game/sin.c). No code. 1025 entries, sin(i * pi / 2048)
  * for i = 0..1024 as correctly rounded floats, plus one zero word that pads
  * the object to the 0x1008 bytes the original data range has.
  *
  * The table was written out from the retail data with a script (decimal
  * literals with the shortest digit count that round-trips to the same float).
  */
-#include <game/unit_800A99F4.h>
+#include <game/sin.h>
 
-const f32 lbl_80179280[1026] = {
+const f32 math_sin_table[1026] = {
     0.0f, 0.0015339801f, 0.0030679568f, 0.004601926f, 0.0061358847f, 0.007669829f,
     0.009203754f, 0.010737659f, 0.012271538f, 0.0138053885f, 0.015339206f, 0.016872987f,
     0.01840673f, 0.019940428f, 0.02147408f, 0.023007682f, 0.024541229f, 0.026074719f,

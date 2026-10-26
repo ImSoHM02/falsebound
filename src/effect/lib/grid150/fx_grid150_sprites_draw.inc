@@ -25,7 +25,7 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
     f32 sn2;
     f32 cs2;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -84,8 +84,8 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
             math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->size[i];
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
@@ -110,8 +110,8 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
                 q2.color.a = ca;
                 c = dead.pos;
                 sz = s->size[i];
-                sn2 = sz * fn_800A99F4(t - 0x2000);
-                cs2 = sz * fn_800A99F4(t + 0x2000);
+                sn2 = sz * math_sin(t - 0x2000);
+                cs2 = sz * math_sin(t + 0x2000);
                 q2.v[0].pos = c;
                 q2.v[1].pos = c;
                 q2.v[2].pos = c;

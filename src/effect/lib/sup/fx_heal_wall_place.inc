@@ -21,12 +21,12 @@ static void fx_heal_wall_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     }
     r0 = w->wall_r;
     y = 0.0f;
-    hh = w->wall_h * fn_800A99F4(g);
+    hh = w->wall_h * math_sin(g);
     for (k = 0; k <= 16; k++) {
         a = (k * 0x10000) / 16;
-        s->ring[k].x = r0 * fn_800A99F4(a);
+        s->ring[k].x = r0 * math_sin(a);
         s->ring[k].y = y;
-        s->ring[k].z = r0 * fn_800A99F4(a + 0x4000);
+        s->ring[k].z = r0 * math_sin(a + 0x4000);
     }
     s->wa[0] = w->ca[0] * w->level / 16384;
     s->wa[1] = w->ca[1] * w->level / 16384;

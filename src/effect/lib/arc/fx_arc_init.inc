@@ -114,7 +114,7 @@ static s32 fx_arc_init(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
     for (j = 0; j < w->nids; j++) {
         id = &w->ids[FX_MOD((j + 7) * 13, w->nids)][0];
         for (k = 0; k < 2; k++) {
-            fn_800ACEB0(h, slot, id[k]);
+            battle_model_set_attach_joint(h, slot, id[k]);
             if (slot == 0xC) {
                 break;
             }

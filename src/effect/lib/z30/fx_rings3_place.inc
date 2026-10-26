@@ -71,13 +71,13 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fd = w->cfg[0].base2;
             ang = ph * 0x4358 + (j + 7) * 0x6635;
             a1 = ph * 0x7358 + (j + 7) * 0x5865;
-            fb = fb + (f32)__fabs(fa * fn_800A99F4(a1));
-            fn_800A99F4(ang);
-            y = fb * fn_800A99F4(ang + 0x4000);
-            s->out[0].pos[i].x = fb * fn_800A99F4(ang);
+            fb = fb + (f32)__fabs(fa * math_sin(a1));
+            math_sin(ang);
+            y = fb * math_sin(ang + 0x4000);
+            s->out[0].pos[i].x = fb * math_sin(ang);
             s->out[0].pos[i].y = y;
-            s->out[0].pos[i].z = fb * fn_800A99F4(ang + 0x4000);
-            cs = __fabs(0.4f * fc * fn_800A99F4(i * 0x3268));
+            s->out[0].pos[i].z = fb * math_sin(ang + 0x4000);
+            cs = __fabs(0.4f * fc * math_sin(i * 0x3268));
             s->out[0].scale[i] = fd + ((f32)t * (fc + (f32)cs)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[0].pos[i], &s->out[0].pos[i]);
             if (t < 0x2000) {
@@ -93,13 +93,13 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fd = w->cfg[1].base2;
             ang = ph * 0x6358 + (j + 7) * 0x4635;
             a1 = ph * 0x9358 + (j + 7) * 0x6865;
-            fc = fc + (f32)__fabs(fb * fn_800A99F4(a1));
-            fn_800A99F4(ang);
-            y = fc * fn_800A99F4(ang + 0x4000);
-            s->out[1].pos[i].x = fc * fn_800A99F4(ang);
+            fc = fc + (f32)__fabs(fb * math_sin(a1));
+            math_sin(ang);
+            y = fc * math_sin(ang + 0x4000);
+            s->out[1].pos[i].x = fc * math_sin(ang);
             s->out[1].pos[i].y = y;
-            s->out[1].pos[i].z = fc * fn_800A99F4(ang + 0x4000);
-            cs = __fabs(0.4f * fa * fn_800A99F4(i * 0x3268));
+            s->out[1].pos[i].z = fc * math_sin(ang + 0x4000);
+            cs = __fabs(0.4f * fa * math_sin(i * 0x3268));
             s->out[1].scale[i] = fd + ((f32)t * (fa + (f32)cs)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[1].pos[i], &s->out[1].pos[i]);
             if (t < 0x2000) {
@@ -115,13 +115,13 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fd = w->cfg[2].base2;
             ang = ph * 0x9358 + (j + 7) * 0x4635;
             a1 = ph * 0x7358 + (j + 7) * 0x6865;
-            fc = fc + (f32)__fabs(fb * fn_800A99F4(a1));
-            fn_800A99F4(ang);
-            y = fc * fn_800A99F4(ang + 0x4000);
-            s->out[2].pos[i].x = fc * fn_800A99F4(ang);
+            fc = fc + (f32)__fabs(fb * math_sin(a1));
+            math_sin(ang);
+            y = fc * math_sin(ang + 0x4000);
+            s->out[2].pos[i].x = fc * math_sin(ang);
             s->out[2].pos[i].y = y;
-            s->out[2].pos[i].z = fc * fn_800A99F4(ang + 0x4000);
-            cs = __fabs(0.4f * fa * fn_800A99F4(i * 0x3268));
+            s->out[2].pos[i].z = fc * math_sin(ang + 0x4000);
+            cs = __fabs(0.4f * fa * math_sin(i * 0x3268));
             s->out[2].scale[i] = fd + ((f32)t * (fa + (f32)cs)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[2].pos[i], &s->out[2].pos[i]);
             if (t < 0x1000) {

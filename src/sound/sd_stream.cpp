@@ -1,14 +1,14 @@
 // Konami sound driver, unit 2: 0x800DDB3C-0x800E00AC (docs/sound-splits.md).
 // Stream control: pause/resume/stop masks, fades, the sound-effect script interpreter and the stream start requests.
 // Written in descending address order (-inline deferred,auto emits functions in reverse source order).
-/* fn_800DEC70 / fn_800DEC44 take the sound id as a u16 in this unit (driver_internal.h) */
+/* sd_script_run / sd_script_run_ok take the sound id as a u16 in this unit (driver_internal.h) */
 #define SND_SCRIPT_U16_ARG
 #include <sound/driver_internal.h>
 
 extern "C" {
 
 // 0x800DFEC8: queue a stream start request, or retarget the stream when it already plays the same sound
-void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int a18, int a1C,
+void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int a18, int a1C,
                  int vol1, int vol2, u32 kind)
 {
     SndStreamReq* rq = &g_sd->req[stream];
@@ -20,7 +20,7 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
         if (kind & 0x40000000) {
             for (j = 0; j < 3; j++) {
                 if (st->fade[j].cmd & 0x2000) {
-                    fn_800DE6C8(mask, j, a18, a1C, 0x1000, 1);
+                    sd_streams_fade(mask, j, a18, a1C, 0x1000, 1);
                     found = 1;
                 }
             }
@@ -28,7 +28,7 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
                 if (delay != 0) {
                     st->timer = delay;
                 } else {
-                    fn_800DE348(mask);
+                    sd_streams_stop(mask);
                 }
             }
             st->f14 = id;
@@ -41,7 +41,7 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
     if (rq->pending == 0 && st->key == key && (kind & 0x40000000)) {
         if (st->state & 0x80000020) {
             if (delay == 0) {
-                fn_800DE348(1 << stream);
+                sd_streams_stop(1 << stream);
             } else {
                 st->timer = delay;
             }
@@ -53,7 +53,7 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
         kind = 0x80000000;
     }
     if (fade != -1) {
-        fn_800DE6C8(1 << stream, 0, fade, 0, 0x2000, 1);
+        sd_streams_fade(1 << stream, 0, fade, 0, 0x2000, 1);
     }
     rq->id = id;
     rq->path = path;
@@ -70,7 +70,7 @@ void fn_800DFEC8(u16 id, int path, int key, int offset, int stream, u32 mask, u3
 }
 
 // 0x800DFD28: start the streams whose requests are pending and whose stream is free
-void fn_800DFD28(void)
+void sd_stream_requests_run(void)
 {
     int i;
 
@@ -80,7 +80,7 @@ void fn_800DFD28(void)
             if (g_sd->stream[i].flags == 0) {
                 SndStream* s = &g_sd->stream[i];
                 u32 m;
-                fn_800DFC90(i, rq->path, 0xA, rq->flags);
+                sd_event_post(i, rq->path, 0xA, rq->flags);
                 s->flags = rq->flags;
                 m = 1 << i;
                 s->state = rq->pending | 0x40;
@@ -94,9 +94,9 @@ void fn_800DFD28(void)
                 s->fade[1].cur = 0x7F;
                 s->fade[2].cur = 0x7F;
                 s->fade[0].cur = 0;
-                fn_800DE6C8(m, 0, rq->arg18, rq->arg1C, 0x1000, 1);
-                fn_800DE948(m, 1, rq->arg20);
-                fn_800DE948(m, 2, rq->arg24);
+                sd_streams_fade(m, 0, rq->arg18, rq->arg1C, 0x1000, 1);
+                sd_streams_set_volume(m, 1, rq->arg20);
+                sd_streams_set_volume(m, 2, rq->arg24);
                 rq->pending = 0;
             }
         }
@@ -104,7 +104,7 @@ void fn_800DFD28(void)
 }
 
 // 0x800DFC90: queue an event for the host; returns 0 when the queue is full
-int fn_800DFC90(int stream, int id, int code, u32 flags)
+int sd_event_post(int stream, int id, int code, u32 flags)
 {
     u32 tail = g_sd->ev_tail;
     u32 next = (tail + 1) & 0x1F;
@@ -156,7 +156,7 @@ static inline void snd_stream_room(void)
         }
     }
     if (count >= 0x40) {
-        fn_800DBDB0(&g_sd->voice[best]);
+        sd_voice_free(&g_sd->voice[best]);
     }
 }
 
@@ -182,7 +182,7 @@ static inline void snd_stream_mark(u32 mask)
 }
 
 // 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
-int fn_800DF6F8(int bank, int sound)
+int sd_stream_start(int bank, int sound)
 {
     AXVPB* vp;
     AXPBADPCM* ad;
@@ -198,7 +198,7 @@ int fn_800DF6F8(int bank, int sound)
     en = OSDisableInterrupts();
     snd_stream_room();
     snd = &g_sd->stream_bank[bank].sound[sound];
-    vi = fn_800DBE44(snd->priority);
+    vi = sd_voice_alloc(snd->priority);
     if (vi == -1) {
         OSRestoreInterrupts(en);
         return 0;
@@ -238,7 +238,7 @@ int fn_800DF6F8(int bank, int sound)
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = s->mono != 0;
-    fn_800E24EC(ad->a, snd->coef, 0x10);
+    sd_copy_halfwords(ad->a, snd->coef, 0x10);
     ad->gain = snd->gain;
     ad->pred_scale = snd->pred_scale;
     ad->yn1 = snd->yn1;
@@ -278,7 +278,7 @@ int fn_800DF6F8(int bank, int sound)
     }
     switch ((s32)prev) {
     case 0x40000000:
-        fn_800DE348(s->mask);
+        sd_streams_stop(s->mask);
         break;
     case (s32)0x80000000:
         snd_stream_mark(1 << bank);
@@ -292,12 +292,12 @@ int fn_800DF6F8(int bank, int sound)
 }
 
 // 0x800DF684: start the sound of stream bank `bank` unless its format cannot be streamed
-int fn_800DF684(int bank, int sound)
+int sd_stream_start_checked(int bank, int sound)
 {
     u16 format = g_sd->stream_bank[bank].sound[sound].format;
 
     if (format == 0) {
-        if (fn_800DF6F8(bank, sound) == 0) {
+        if (sd_stream_start(bank, sound) == 0) {
             return 0;
         }
     } else if (format == 25 || format == 10) {
@@ -373,7 +373,7 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
                 t->pitch_fixed = t->pitch << 8;
                 t->pitch_delta = ((p - t->pitch) << 8) / steps;
                 if (t->pitch_delta == 0) {
-                    fn_800DB604(SND_VF_STREAM_MASK, i, 0, b);
+                    sd_fade_finish(SND_VF_STREAM_MASK, i, 0, b);
                 }
             }
         }
@@ -415,10 +415,10 @@ static inline void resumePaused(u32 mask)
     OSRestoreInterrupts(en);
 }
 
-extern u32 lbl_801D15A0[];
-extern u32* lbl_8018E118[];
+extern u32 sd_str_header[];
+extern u32* sd_event_scripts[];
 
-int fn_800DEC70(u16 arg, int id)
+int sd_script_run(u16 arg, int id)
 {
     int vol1[6];
     int vol2[6];
@@ -440,7 +440,7 @@ int fn_800DEC70(u16 arg, int id)
         vol1[i] = 0x7F;
         vol2[i] = 0x7F;
     }
-    p = lbl_8018E118[id & 0xFFFF];
+    p = sd_event_scripts[id & 0xFFFF];
     flags = (id & 0x70000) | 0x80000;
     mask = 0;
     ok = 1;
@@ -461,7 +461,7 @@ int fn_800DEC70(u16 arg, int id)
             if (mask == 0) {
                 mask = 1 << slot;
             }
-            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
+            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, a18,
                         a1C, vol1[slot], vol2[slot], 0x40000000);
             break;
         }
@@ -476,7 +476,7 @@ int fn_800DEC70(u16 arg, int id)
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
-                    fn_800DE6C8(m, slot, t, vol, 0x4000, 2);
+                    sd_streams_fade(m, slot, t, vol, 0x4000, 2);
                 }
                 break;
             case 17:
@@ -503,7 +503,7 @@ int fn_800DEC70(u16 arg, int id)
                     int t = p[1];
                     int vol = p[2];
                     p += 3;
-                    fn_800DE6C8(m, slot, t, vol, 0x1000, 1);
+                    sd_streams_fade(m, slot, t, vol, 0x1000, 1);
                 }
                 break;
             case 17:
@@ -529,13 +529,13 @@ int fn_800DEC70(u16 arg, int id)
             if (mask == 0) {
                 mask = 1 << slot;
             }
-            fn_800DFEC8(arg, fn_800DC054("/sd_strm/", "str.pac"), key, lbl_801D15A0[key], slot, mask, flags, fade, delay, a18,
+            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, a18,
                         a1C, vol1[slot], vol2[slot], 0x80000000);
             break;
         }
         case 7: {
             m = *p++;
-            fn_800DE348(m);
+            sd_streams_stop(m);
             break;
         }
         case 16: {
@@ -562,7 +562,7 @@ int fn_800DEC70(u16 arg, int id)
                 ok = 0;
                 break;
             }
-            fn_800DE6C8(a, b, c, d, cmd, 2);
+            sd_streams_fade(a, b, c, d, cmd, 2);
             break;
         }
         case 17: {
@@ -616,7 +616,7 @@ int fn_800DEC70(u16 arg, int id)
             int slot = p[1];
             int vol = p[2];
             p += 3;
-            fn_800DE948(m, slot, vol);
+            sd_streams_set_volume(m, slot, vol);
             break;
         }
         case -1:
@@ -629,13 +629,13 @@ int fn_800DEC70(u16 arg, int id)
 }
 
 // 0x800DEC44: run a sound script and report whether it ran
-int fn_800DEC44(u16 arg, int id)
+int sd_script_run_ok(u16 arg, int id)
 {
-    return fn_800DEC70(arg, id) != 0;
+    return sd_script_run(arg, id) != 0;
 }
 
 // 0x800DEBDC: place stream `stream` in ARAM at `offset` (relative to the AR base address)
-int fn_800DEBDC(int stream, int offset, int size)
+int sd_stream_place(int stream, int offset, int size)
 {
     SndStream* s = &g_sd->stream[stream];
 
@@ -645,7 +645,7 @@ int fn_800DEBDC(int stream, int offset, int size)
 }
 
 // 0x800DE948: set the volume of fade `slot` of the selected streams and push it to their voices
-int fn_800DE948(u32 mask, int slot, int volume)
+int sd_streams_set_volume(u32 mask, int slot, int volume)
 {
     SndStream* s;
     SndVoice* v;
@@ -692,8 +692,8 @@ int fn_800DE948(u32 mask, int slot, int volume)
                         v = &g_sd->voice[s->voice[j]];
                         if (v->vpb != 0) {
                             AXPBVE ve;
-                            ve.currentVolume = (master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(s->flags, i)) / 1024 *
-                                               fn_800E16C0(v->vol) / 1024;
+                            ve.currentVolume = (master * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(s->flags, i)) / 1024 *
+                                               sd_volume_curve(v->vol) / 1024;
                             ve.currentDelta = 0;
                             AXSetVoiceVe(v->vpb, &ve);
                         }
@@ -708,7 +708,7 @@ int fn_800DE948(u32 mask, int slot, int volume)
 }
 
 // 0x800DE6C8: start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
-int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
+int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 {
     int ok;
     int i;
@@ -749,13 +749,13 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
                     switch (mode) {
                     case 1:
                         f->timer = 0;
-                        if (f->delta == 0 && fn_800DB604(SND_VF_STREAM_MASK, i, slot, c) == 0) {
+                        if (f->delta == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, c) == 0) {
                             ok = 0;
                         }
                         break;
                     case 2:
                         f->timer = steps;
-                        if (f->timer == 0 && fn_800DB604(SND_VF_STREAM_MASK, i, slot, c) == 0) {
+                        if (f->timer == 0 && sd_fade_finish(SND_VF_STREAM_MASK, i, slot, c) == 0) {
                             ok = 0;
                         }
                         break;
@@ -773,7 +773,7 @@ int fn_800DE6C8(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 }
 
 // 0x800DE348: stop the selected streams (fade out is the caller's business)
-int fn_800DE348(u32 mask)
+int sd_streams_stop(u32 mask)
 {
     int ok = 1;
     int en = OSDisableInterrupts();
@@ -820,7 +820,7 @@ int fn_800DE348(u32 mask)
 }
 
 // 0x800DE190: pause the selected streams (flag 0x200, the driver's own pause)
-int fn_800DE190(u32 mask)
+int sd_streams_pause(u32 mask)
 {
     int ok = 1;
     int i;
@@ -860,8 +860,8 @@ int fn_800DE190(u32 mask)
     return ok;
 }
 
-// 0x800DDEF0: resume the streams paused by fn_800DE190
-int fn_800DDEF0(u32 mask)
+// 0x800DDEF0: resume the streams paused by sd_streams_pause
+int sd_streams_resume(u32 mask)
 {
     int ok = 1;
     int i;
@@ -897,7 +897,7 @@ int fn_800DDEF0(u32 mask)
 }
 
 // 0x800DDD20: is sound `id` loaded far enough to play (all its streams buffered)?
-int fn_800DDD20(u16 id)
+int sd_sound_ready(u16 id)
 {
     int i;
     u32 m;
@@ -933,7 +933,7 @@ int fn_800DDD20(u16 id)
 }
 
 // 0x800DDB3C: pause the selected streams (flag 0x10, a pause the script can undo)
-int fn_800DDB3C(u32 mask)
+int sd_streams_pause_script(u32 mask)
 {
     int ok = 1;
     int en = OSDisableInterrupts();

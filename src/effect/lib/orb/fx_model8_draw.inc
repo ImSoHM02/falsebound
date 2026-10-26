@@ -30,7 +30,7 @@ static void fx_model8_draw(void* unused, FxModel8DrawWork* w, FxModel8Scratch* s
     s32 k;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

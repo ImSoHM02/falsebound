@@ -155,7 +155,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
         col.g = (w->lg * w->light_lv) / 16384;
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     if (w->stage >= 4) {

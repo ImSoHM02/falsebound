@@ -1,9 +1,9 @@
 /*
  * Screen fade overlay: two layers of a full-screen translucent rectangle that
  * the scene switcher arms (fade_start) and the HUD pass draws and advances
- * once per frame (fade_draw). See unit_80094AD8.h.
+ * once per frame (fade_draw). See fade.h.
  */
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 
 #include <game/camera.h>
 #include <game/gdiv.h>

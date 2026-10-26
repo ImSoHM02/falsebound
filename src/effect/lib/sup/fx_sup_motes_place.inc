@@ -36,16 +36,16 @@ static void fx_sup_motes_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
             p = 0x4000;
         }
         q = 0x4000 - p;
-        sp = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * fn_800A99F4(t3)));
-        r = 10.0f + w->mrad * fn_800A99F4(q);
-        ay = fx_fabs(r * fn_800A99F4(t1));
-        r = (r + w->mrad2) * fn_800A99F4(t1 + 0x4000);
+        sp = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * math_sin(t3)));
+        r = 10.0f + w->mrad * math_sin(q);
+        ay = fx_fabs(r * math_sin(t1));
+        r = (r + w->mrad2) * math_sin(t1 + 0x4000);
         sp = t2 + sp;
-        s->mpos[i].x = r * fn_800A99F4(sp);
+        s->mpos[i].x = r * math_sin(sp);
         s->mpos[i].y = ay;
-        s->mpos[i].z = r * fn_800A99F4(sp + 0x4000);
-        aw = fx_fabs(w->mwsize * fn_800A99F4(t3));
-        r = fn_800A99F4(q);
+        s->mpos[i].z = r * math_sin(sp + 0x4000);
+        aw = fx_fabs(w->mwsize * math_sin(t3));
+        r = math_sin(q);
         r = r * (w->mgrow + (f32)aw);
         s->msz[i] = w->msize + r;
         s->msz[i] = s->msz[i] * w->size;

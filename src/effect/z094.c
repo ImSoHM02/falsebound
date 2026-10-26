@@ -76,10 +76,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (j = 0; j < ctl->nb; j++) {
-            fn_8009575C(ctl->b[j], 0, &w->bpos[j]);
+            model_get_attach_pos(ctl->b[j], 0, &w->bpos[j]);
         }
         for (i = 0; i < w->count; i++) {
             if (ctl->nb != 0) {
@@ -101,7 +101,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     for (i = 0; i < w->count; i++) {
         if (w->hit[i] <= 0) {
-            fn_8009575C(ctl->a[0], i, &w->pos[i]);
+            model_get_attach_pos(ctl->a[0], i, &w->pos[i]);
         }
     }
     if (ctl->frame >= 0x28 && w->stage < 0x10000) {
@@ -123,9 +123,9 @@ s32 _unresolved(void* arg, s32 cmd)
             } else {
                 k = 3.0f;
             }
-            fn_800A99F4(f << 13);
-            amp = k * fn_800A99F4((ctl->frame << 14) + 0x4000);
-            fn_800A99F4(ctl->frame * 0x3000 + 0x4000);
+            math_sin(f << 13);
+            amp = k * math_sin((ctl->frame << 14) + 0x4000);
+            math_sin(ctl->frame * 0x3000 + 0x4000);
             zero = 0.0f;
             w->cam[2] = w->cam[0];
             w->cam[3] = w->cam[1];

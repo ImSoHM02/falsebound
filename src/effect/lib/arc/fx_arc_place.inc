@@ -35,19 +35,19 @@ static void fx_arc_place(FxWaveCtl* ctl, FxArcWork* w, FxArcScratch* s)
             pt->z = d.z * (f32)i / 24.0f;
             PSVECAdd(&w->a[j], pt, pt);
             if (j % 2 != 0) {
-                v1.x = 1.5f * fn_800A99F4(-p0);
-                v1.y = 1.5f * fn_800A99F4(-p1);
-                v1.z = 1.5f * fn_800A99F4(-p2);
-                v2.x = 0.6f * fn_800A99F4(-p3);
-                v2.y = 0.6f * fn_800A99F4(-p4);
-                v2.z = 0.6f * fn_800A99F4(-p5);
+                v1.x = 1.5f * math_sin(-p0);
+                v1.y = 1.5f * math_sin(-p1);
+                v1.z = 1.5f * math_sin(-p2);
+                v2.x = 0.6f * math_sin(-p3);
+                v2.y = 0.6f * math_sin(-p4);
+                v2.z = 0.6f * math_sin(-p5);
             } else {
-                v1.x = 1.5f * fn_800A99F4(p0);
-                v1.y = 1.5f * fn_800A99F4(p1);
-                v1.z = 1.5f * fn_800A99F4(p2);
-                v2.x = 0.6f * fn_800A99F4(p3);
-                v2.y = 0.6f * fn_800A99F4(p3);
-                v2.z = 0.6f * fn_800A99F4(p5);
+                v1.x = 1.5f * math_sin(p0);
+                v1.y = 1.5f * math_sin(p1);
+                v1.z = 1.5f * math_sin(p2);
+                v2.x = 0.6f * math_sin(p3);
+                v2.y = 0.6f * math_sin(p3);
+                v2.z = 0.6f * math_sin(p5);
             }
             PSVECAdd(&v1, pt, pt);
             PSVECAdd(&v2, pt, pt);

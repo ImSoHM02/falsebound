@@ -48,7 +48,7 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdraw
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

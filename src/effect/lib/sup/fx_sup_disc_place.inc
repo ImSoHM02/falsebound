@@ -26,12 +26,12 @@ static void fx_sup_disc_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     }
     y = 0.0f;
     for (j = 0, n = -2; j <= 4; j++, n++) {
-        r = (w->radius + (f32)n * w->step) * fn_800A99F4(g);
+        r = (w->radius + (f32)n * w->step) * math_sin(g);
         for (k = 0; k <= 16; k++) {
             a = (k * 0x10000) / 16;
-            v.x = r * fn_800A99F4(a);
+            v.x = r * math_sin(a);
             v.y = y;
-            v.z = r * fn_800A99F4(a + 0x4000);
+            v.z = r * math_sin(a + 0x4000);
             s->disc[j][k] = v;
         }
     }

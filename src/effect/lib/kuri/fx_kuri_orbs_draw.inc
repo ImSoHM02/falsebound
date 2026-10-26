@@ -25,7 +25,7 @@ static void fx_kuri_orbs_draw(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
     u8 cg;
     u8 cb;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin3 * w->tick;
     cur = w->cur;
     q.hdr.flags = 0x806;
@@ -104,8 +104,8 @@ static void fx_kuri_orbs_draw(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
                     q.color.a = s->mote_a1[i];
                     va = p2.pos;
                     sz = s->mote_size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q.v[0].pos = va;
                     q.v[1].pos = va;
                     q.v[2].pos = va;
@@ -126,8 +126,8 @@ static void fx_kuri_orbs_draw(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
                     q2.color.a = s->mote_a1[i];
                     vb = p2.pos;
                     sz = s->mote_size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q2.v[0].pos = vb;
                     q2.v[1].pos = vb;
                     q2.v[2].pos = vb;
@@ -155,8 +155,8 @@ static void fx_kuri_orbs_draw(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
                     q3.color.b = cb;
                     vc = p2.pos;
                     sz = 1.2f * s->mote_size[i];
-                    su = sz * fn_800A99F4(a - 0x2000);
-                    sv = sz * fn_800A99F4(a + 0x2000);
+                    su = sz * math_sin(a - 0x2000);
+                    sv = sz * math_sin(a + 0x2000);
                     q3.v[0].pos = vc;
                     q3.v[1].pos = vc;
                     q3.v[2].pos = vc;

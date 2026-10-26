@@ -7,7 +7,7 @@
  *
  * Monster ("card"), marshal and skill static tables plus the per-player
  * roster entry. The tables themselves live in .rodata and are accessed through
- * range-checked getters (fn_800A58D4, fn_800A568C, fn_800A5660, ...).
+ * range-checked getters (monster_def_get, marshal_def_get, skill_def_get, ...).
  *
  * Bitfields follow MWCC rules: the first declared member takes the most
  * significant bits.
@@ -26,7 +26,7 @@
 /* Number of monsters in the static table (ids 0..0xBA); MONSTER_NONE marks an empty slot. */
 #define MONSTER_COUNT 0xBB
 /* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. ROSTER_COUNT is also the asset
- * registry's sub of the blank card picture (unit_800C204C.c, asset_path.c). */
+ * registry's sub of the blank card picture (card_menu.c, asset_path.c). */
 #define ROSTER_COUNT 0xB1
 
 /*
@@ -75,7 +75,7 @@ int port_mon_art(int id);
 /* The basic-attack effect module of monster `id` (retail ids: the id itself unless a mod chose another; new monsters: their donor's). */
 int port_mon_fx_b(int id);
 /* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number gave the table
- * index `index` of fn_800A55C0: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
+ * index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
  * record after the blank one; -1 for none. */
 int port_mon_picture(int sub, int index);
 static inline int mon_flag(int id, int flag)
@@ -101,28 +101,28 @@ static inline int mon_flag(int id, int flag)
 
 /*
  * One entry of the static monster table, 0xBB entries at 0x80175540
- * (.rodata, 0x2A5E bytes). Read with fn_800A58D4(id) (returns NULL when id is
+ * (.rodata, 0x2A5E bytes). Read with monster_def_get(id) (returns NULL when id is
  * out of range). Confidence: sizes and the offsets listed are high, meanings
  * are medium; everything not listed is unknown (the first entries show the
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (unit_80026718.c) */
-    /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (fn_800A63AC) */
-    /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (fn_800A7F74) */
+    /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
+    /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
+    /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (challenge_roster_init) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* map speed class 0..4 (MonsterStats.speed) */
-    /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (fn_8001A27C) */
-    /* 0x04 */ u8 unk4;           /* -> MonsterStats.unk3 (clamped 0..99) */
-    /* 0x05 */ u8 unk5;           /* -> MonsterRoster.unk2 */
+    /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (map_spawn_units) */
+    /* 0x04 */ u8 luck;           /* -> MonsterStats.luck (clamped 0..99) */
+    /* 0x05 */ u8 initiative;           /* -> MonsterRoster.initiative */
     /* 0x06 */ u8 aff[3];         /* initial MonsterRoster.aff[] (three u8 affinity values, compared with the marshal's) */
     /* 0x09 */ u8 unk9;
-    /* 0x0A */ u8 unkA;           /* used by the card UI */
-    /* 0x0B */ u8 unkB;           /* used by the card UI */
+    /* 0x0A */ u8 book_order;           /* used by the card UI */
+    /* 0x0B */ u8 alpha_order;           /* used by the card UI */
     /* 0x0C */ union {
         struct {
-            u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (fn_800C0B8C) */
+            u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (battle_load_mon_assets) */
             u16 unkC_lo : 4;      /* = b.fx_arg */
         } w;
         struct {
@@ -138,27 +138,27 @@ typedef struct MonsterDef {
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
-    /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (fn_800A5828 divides by 10): width */
+    /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (monster_get_size divides by 10): width */
     /* 0x16 */ u16 size_y;        /* height */
     /* 0x18 */ u16 size_z;        /* depth */
-    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (fn_800B3958 turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
-    /* 0x22 */ struct MonsterDefPas { /* tagged: effect.c reads it through a `const struct MonsterDefPas*` */
-        u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none (fn_800B6E00) */
-        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
+    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
+    /* 0x22 */ struct MonsterDefPas { /* tagged: battle.c reads it through a `const struct MonsterDefPas*` */
+        u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none (battle_fx_attack_basic) */
+        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.initiative, 9 = may drain energy */
         u16 value;                /* 0x24 */
     } pas;
-    /* 0x26 */ struct MonsterDefFx { /* tagged: effect.c reads it through a `const struct MonsterDefFx*` */
-        u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (fn_800C068C) */
-        u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (fn_800B7CFC), 8 reads as 0 */
-        u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (fn_800B7CFC) */
-        u8 eff_up;                /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (fn_800B53D8, fn_800B5544, fn_800B56B0) */
+    /* 0x26 */ struct MonsterDefFx { /* tagged: battle.c reads it through a `const struct MonsterDefFx*` */
+        u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (battle_apply_traits) */
+        u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (battle_special_targets), 8 reads as 0 */
+        u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (battle_special_targets) */
+        u8 eff_up;                /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (battle_fx_energy, battle_fx_initiative, battle_fx_attack) */
         u16 eff_val;              /* 0x2A */
-        u16 eff_val2;             /* 0x2C (fn_800B5A04: with eff_val the two arguments of fn_800B81C0) */
+        u16 eff_val2;             /* 0x2C (battle_fx_special_status: with eff_val the two arguments of battle_apply_status) */
     } fx;
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
-        u8 kind;                  /* trait kind 0..15, see fn_800A5CFC */
-        u16 value;                /* argument of the trait: fn_800C068C adds it to the attack (kind 3), or passes it to fn_800B81C0 (kind 1) */
+        u8 kind;                  /* trait kind 0..15, see stats_compute */
+        u16 value;                /* argument of the trait: battle_apply_traits adds it to the attack (kind 3), or passes it to battle_apply_status (kind 1) */
     } trait[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */
 GAME_STATIC_ASSERT(assert_sizeof_MonsterDef, sizeof(MonsterDef) == 0x3A);
@@ -167,7 +167,7 @@ GAME_STATIC_ASSERT(assert_MonsterDef_trait, GAME_OFFSETOF(MonsterDef, trait) == 
 /*
  * One entry of the monster level-up table (12 growth classes x 20 level groups of 5 levels, 0x801782A0, 0x4B0
  * bytes): per level reached in the group, atk and def grow by a random value in [min, max], hp by hp + a random
- * value in [min, max], and every 5th level energy by energy (fn_800A63AC). Confidence: high.
+ * value in [min, max], and every 5th level energy by energy (roster_grow). Confidence: high.
  */
 typedef struct GrowthRec {
     /* 0x00 */ u8 min;
@@ -179,7 +179,7 @@ typedef struct GrowthRec {
 
 /*
  * Marshal ("leader") static table, 0x39 entries at 0x80177F9E (0x23A bytes).
- * Read with fn_800A568C(id). Confidence: medium.
+ * Read with marshal_def_get(id). Confidence: medium.
  */
 typedef struct MarshalDef {
     /* 0x00 */ u8 growth_class : 4; /* high nibble: row of the level-up table at 0x80178750 (3 bytes per row) */
@@ -188,8 +188,8 @@ typedef struct MarshalDef {
     /* 0x01 */ u8 stat_c : 4;       /* low nibble: initial stat c */
     /* 0x02 */ u8 aff[3];           /* three u8 affinity values compared with the monsters' */
     /* 0x05 */ u8 unk5;
-    /* 0x06 */ u8 ability_level;    /* level at which the marshal ability becomes active (0 = none), fn_800A5CFC/fn_800C096C */
-    /* 0x07 */ u8 ability;          /* ability kind (4 = special case in fn_800C096C) */
+    /* 0x06 */ u8 ability_level;    /* level at which the marshal ability becomes active (0 = none), stats_compute/battle_marshal_ability */
+    /* 0x07 */ u8 ability;          /* ability kind (4 = special case in battle_marshal_ability) */
     /* 0x08 */ u8 unk8[2];
 } MarshalDef;                       /* size 0xA */
 GAME_STATIC_ASSERT(assert_sizeof_MarshalDef, sizeof(MarshalDef) == 0xA);
@@ -197,23 +197,23 @@ GAME_STATIC_ASSERT(assert_sizeof_MarshalDef, sizeof(MarshalDef) == 0xA);
 /*
  * Skill / magic card static table, 0x3D entries at 0x801788BE (0x3D * 0xE =
  * 0x356 bytes; dtk's symbol is larger because other tables follow). Read with
- * fn_800A5660(id).
+ * skill_def_get(id).
  * Players carry up to 0x200 skill cards (GameData.skill_cards) and equip up
  * to three per monster (MonsterRoster.skill[]). Confidence: field offsets
- * high, meanings medium (derived from fn_80008F64 healing items and the stat
- * code in fn_800A5CFC).
+ * high, meanings medium (derived from map_item_apply healing items and the stat
+ * code in stats_compute).
  */
 typedef struct SkillDef {
     /* 0x00 */ u8 unk0;
     /* 0x01 */ u8 category : 4;    /* high nibble: 0 = permanent stat card (adds to the monster), non-zero = usable item/spell */
     /* 0x01 */ u8 target_mode : 4; /* low nibble: 0 = one monster, 1 = all three, 2 = (revive) */
-    /* 0x02 */ u8 effect;          /* 0 heal %, 1 revive, 8..10 other; see fn_80008F64 */
-    /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 energy and +10 luck (unk3) in fn_800A5CFC */
+    /* 0x02 */ u8 effect;          /* 0 heal %, 1 revive, 8..10 other; see map_item_apply */
+    /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 energy and +10 luck (unk3) in stats_compute */
     /* 0x04 */ u16 value;          /* percentage / stat amount */
     /* 0x06 */ u16 value2;
-    /* 0x08 */ u16 start_stock : 1; /* bit 15: set for the cards of the new-game stock (fn_800A7F74 adds three of each to the skill_cards array) */
-    /* 0x08 */ u16 price : 15;     /* shop price (base nodes copy it, fn_8001AAF0) */
-    /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (fn_80008E58) */
+    /* 0x08 */ u16 start_stock : 1; /* bit 15: set for the cards of the new-game stock (challenge_roster_init adds three of each to the skill_cards array) */
+    /* 0x08 */ u16 price : 15;     /* shop price (base nodes copy it, map_build_bases) */
+    /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (map_refill_affordable) */
     /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
     /* 0x0C */ union {            /* same two views as MonsterDef.fxm; the table is written through w */
         struct {
@@ -231,22 +231,22 @@ GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
 
 /*
  * One monster of one player, GameData.army[side].roster[id]. 0x14 bytes.
- * Created from the static MonsterDef by fn_800A66F4 and levelled by
- * fn_800A63AC (random growth per level, HSD_Rand). Confidence: high for
+ * Created from the static MonsterDef by roster_init_from_def and levelled by
+ * roster_grow (random growth per level, HSD_Rand). Confidence: high for
  * offsets/widths, medium for meanings.
  */
 typedef struct MonsterRoster {
-    /* 0x00 */ u8 flag7 : 1;
-    /* 0x00 */ u8 flag6 : 1;       /* "seen/owned" flag read by fn_800A7550, set by fn_800A7770 */
-    /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by fn_800A73AC */
+    /* 0x00 */ u8 owned : 1;
+    /* 0x00 */ u8 seen : 1;       /* "seen/owned" flag read by monster_is_seen, set by monster_set_owned */
+    /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by roster_set_formation */
     /* 0x01 */ u8 unk1_hi : 4;     /* never written */
     /* 0x01 */ u8 energy : 4;      /* 0..12, +table value every 5th level; MonsterStats.energy_max */
-    /* 0x02 */ u8 unk2;
+    /* 0x02 */ u8 initiative;
     /* 0x03 */ u8 aff[3];          /* three affinity values (0x03..0x05) */
     /* 0x06 */ u16 hp;             /* grows with level, clamp 9999 */
     /* 0x08 */ u16 atk;
     /* 0x0A */ u16 def;
-    /* 0x0C */ u16 exp;            /* level = fn_800A54A8(exp), table of u16 thresholds at 0x801781D8 */
+    /* 0x0C */ u16 exp;            /* level = exp_to_level(exp), table of u16 thresholds at 0x801781D8 */
     /* 0x0E */ struct {
         u8 id;                     /* SkillDef index, SKILL_NONE (0xFF) = empty */
         u8 uses;

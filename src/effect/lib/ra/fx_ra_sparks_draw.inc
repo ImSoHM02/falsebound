@@ -22,7 +22,7 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
     f32 sz;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->frame;
     p2.flags = 0;
     p2.tag = 0x28;
@@ -63,8 +63,8 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
             math_world_to_view(&sc->pts[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->size[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;

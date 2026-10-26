@@ -5,7 +5,7 @@ formats, the sound driver and the quirks of the original code. It is written for
 (contributors, modders), not our process: matching tips are in [matching-notes.md](matching-notes.md), per-unit history in
 [matching-log.md](matching-log.md).
 
-Addresses are USA addresses. Names like `fn_800A58D4` are the project's address-based placeholders (proposed real names:
+Addresses are USA addresses. Names like `monster_def_get` are the project's address-based placeholders (proposed real names:
 [proposed-names.md](proposed-names.md)), and the types are in [include/game/](../include/game/). Most sections end with a
 "Details:" line that points at the deeper documents, headers or sources. Statements come from the code or the disc unless the
 text calls them inferred (read off the code, not confirmed elsewhere) or unconfirmed (seen once, or only in a test run).
@@ -54,7 +54,7 @@ Details: [game-splits-d.md](game-splits-d.md), [game-splits-a.md](game-splits-a.
 ### 1.3 Boot
 
 `game_init` ([sys_init.c](../src/game/sys_init.c)) runs these steps in order. It reserves the arena (1.6) and sets up the text layer,
-HSD, `CARDInit` and `GXSetMisc`. It resets the sound interface and writes the new-game defaults into `GameData` (`fn_800A8428`).
+HSD, `CARDInit` and `GXSetMisc`. It resets the sound interface and writes the new-game defaults into `GameData` (`game_data_init`).
 It initialises pad, camera slots, lights, fog, fade, model slots, particles, HUD and system state, registers the font and creates
 the four EFB copy textures. Then it starts the sound driver, loads the system textures, sets the pixel format and a black clear
 colour, and switches to scene 8. The last step arms a fade-in with a 90-retrace pause, so the screen stays black until the first
@@ -84,15 +84,15 @@ effectively constant at 2. Lock-step is on from the second frame, so a slow fram
 Camera moves, model animation and the fade advance by it, so they count in 60 Hz units but step at 30 Hz.
 
 Second, logic counts frames (`u8`/`u16` timers). The map clock advances 2 game seconds per tick, so 30 ticks make one game minute,
-a game hour lasts 60 real seconds and a day 24 minutes. The mission's time budget (`MapScene.time_total`, counted down in `time_left`, both unsigned) is drawn as the clock bar: 162 units long at full time, its end colour going from green (red 0x20, green 0x80) to red (0x80, 0x20) as it shrinks (`fn_80015A24`).
+a game hour lasts 60 real seconds and a day 24 minutes. The mission's time budget (`MapScene.time_total`, counted down in `time_left`, both unsigned) is drawn as the clock bar: 162 units long at full time, its end colour going from green (red 0x20, green 0x80) to red (0x80, 0x20) as it shrinks (`map_draw_clock`).
 
-The clock tick `fn_80024008` adds 2 seconds and lowers `time_left` by one unless bit 0 of `MapScene.flags` is set (the map's message and
+The clock tick `map_clock_tick` adds 2 seconds and lowers `time_left` by one unless bit 0 of `MapScene.flags` is set (the map's message and
 gift popups set it, so the clock stands still while one is open), and only in map modes other than 3, 4, 9 and `0x3E7`. The script's clock
 conditions compare whole minutes: opcode 57 tests day (0xF = any), hour and minute, opcode 49 the end day, hour and minute, so each is true
 for the 30 ticks of its minute and the scripts guard the blocks they call with a flag (`if_flag ... taken=return` then `set_flag`) or make
 them harmless to repeat; only opcode 48 (midnight) also tests the seconds and is true for one tick.
 
-Third, the draw passes are not pure drawing. The map's HUD pass (`fn_8002478C`) advances the map clock (`fn_80024008`) and HUD state
+Third, the draw passes are not pure drawing. The map's HUD pass (`map_draw_hud`) advances the map clock (`map_clock_tick`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
 (`model_tick_anim`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
 `0x2710`. Drawing a frame twice would change game state.
@@ -116,10 +116,10 @@ through scene -2, which switches once outstanding file loads finish.
 | -1 | `SCENE_DEBUG_MENU` | the developers' debug menu (1.5.1): 16 rows, each an editable `debug_var` value that doubles as a scene argument. Not reachable in retail |
 | 0 | `SCENE_BATTLE_DEBUG` | the menu's PREVIEW: an arena with the two armies' monsters standing in it, no update handler (nothing but the models' own animation runs, nothing leaves it). Reachable only from the debug menu |
 | 1, 2 | `SCENE_CARD_MENU_A/B` | "Team Make Up": monster list, formation editor, skill cards, unit view. 1 = from the hub, 2 = from the title (challenge mode) |
-| 3 | `SCENE_BATTLE` | the real-time arena battle (`fn_800BF650`) |
+| 3 | `SCENE_BATTLE` | the real-time arena battle (`battle_update`) |
 | 5 | `SCENE_HUB` | the story map between missions (`hub_update`) |
-| 6 | `SCENE_MAP` | the real-time map (`fn_800240F4`) |
-| 8 | `SCENE_TITLE` | title, main menu, hero select, attract-mode battle and movie (`fn_800CE854`) |
+| 6 | `SCENE_MAP` | the real-time map (`map_update`) |
+| 8 | `SCENE_TITLE` | title, main menu, hero select, attract-mode battle and movie (`title_update`) |
 | 10 | `SCENE_MOVIE` | THP movie viewer |
 
 Ids 4, 7 and 9 have no handlers. The game starts in scene 8. From there, story mode replaces the scene with the hub (5) and
@@ -155,17 +155,17 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 
 | Row | `debug_var` | Range | A (and other buttons) |
 |---|---|---|---|
-| 0 PREVIEW | arena | 0..19 | pushes scene 0: `fn_800C1D08(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here |
-| 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`fn_800CA068(var)`) |
+| 0 PREVIEW | arena | 0..19 | pushes scene 0: `battle_enter(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here |
+| 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`cmenu_enter(var)`) |
 | 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`lbl_8017AAAC`) and, at 5, the bosses' music |
-| 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`fn_800AE710(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
-| 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `fn_800A71EC(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.unk4`; all ten with R held or when the mask is 0) gets its start units and an army slot (`fn_800A7DD8`, `fn_800A7228`, `fn_800A69F4`), the rest empty, `fn_800A7B1C` |
-| 5 WORLD-MAP | mission | 0..22 | `fn_800A715C(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
-| 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `fn_800A6DAC`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `fn_8001AE84` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
-| 7 TIME | time of day | 0..3 | `fn_800A7050(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
-| 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `fn_800CFD84`) |
-| 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`fn_800D34AC`, when none is running) |
-| 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `fn_800CC74C(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
+| 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`battle_side_set_army_slot(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
+| 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `game_set_story(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`start_unit_give`, `marshal_set_army_slot`, `army_slot_refresh`), the rest empty, `mission_setup_enemy` |
+| 5 WORLD-MAP | mission | 0..22 | `game_set_mission(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
+| 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `game_get_flags`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `map_on_script_loaded` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
+| 7 TIME | time of day | 0..3 | `game_set_time_of_day(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
+| 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `title_enter`) |
+| 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`evt_start`, when none is running) |
+| 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `movie_open(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
 | 11 AUTOBLUR | blur level | 0..6 | the trail overlay of scenes 0 and 3 (the previous frame drawn over at alpha `level * 8 + 0x30`); battles save it, set it to 0 and raise it themselves during slowed camera effects |
 | 12 SOFTFOCUS | on/off | 0..1 | every frame's HUD pass ends with a half-strength copy of the screen (`gfx_draw_screen_copy(0, 0.0, 0.5)` in `main`) |
 | 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (the cue a switch to scene -1 or -2 plays; `0x1003` and `0x1036` go with scenes 2 and 6, so these look like music cues), Y loads sound group bank `0xBC` into group 0 |
@@ -351,13 +351,13 @@ four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB)
 origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen quads are hard-coded to those bounds, and the text and
 window code subtracts (320, 240) from top-left pixel coordinates.
 
-The selection cursor of the lists and tile grids (`fn_80026D88(mode, x, y, w, h, alpha)`) is two square pieces cut from the HUD sheet
+The selection cursor of the lists and tile grids (`hud_draw_tile_cursor(mode, x, y, w, h, alpha)`) is two square pieces cut from the HUD sheet
 (`asset_get_image(0, 0, 7)`), drawn just outside the selected rectangle: one at each end (mode 1: left of `x` and right of `x + w`) or
 above and below it (mode 0). The pieces are 16 units square and 18 on the frames where the global frame counter (`sys_frame_count_get`)
 modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
 from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
 
-Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [unit_800A9AB8.h](../include/game/unit_800A9AB8.h).
+Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
 
@@ -370,12 +370,12 @@ Lights ([light.h](../include/game/light.h)) have 8 slots over `HSD_LObj`. The ty
 4 point+attenuation, 5 spot and 6 spot+attenuation, and the creator flag `0x8000` adds a shadow map. Presets are data (4.6).
 
 Shadows use `HSD_Shadow` render-to-texture, 512x512 by default. Spot and point lights use a frustum camera, infinite lights an
-orthographic one. The pre-pass `fn_800A2C40` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
+orthographic one. The pre-pass `light_shadow_prepass` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
 (passes <= 10; off in normal play). Casters are culled by distance from camera 0.
 
 Fog stage types 0..5 are none, linear, exp, exp^2, reverse exp and reverse exp^2. The range adjustment is never enabled.
 
-The fade ([unit_80094AD8.h](../include/game/unit_80094AD8.h)) has two slots at `0x801BA990`, scene-out and scene-in, of 60 retraces
+The fade ([fade.h](../include/game/fade.h)) has two slots at `0x801BA990`, scene-out and scene-in, of 60 retraces
 each. Alpha is `a * (mode == 0 ? max - cur : cur) / max`, and update and draw are one function per HUD pass.
 
 Details: [game-structs.md](game-structs.md) 4.8, 4.11, 4.12.
@@ -383,13 +383,13 @@ Details: [game-structs.md](game-structs.md) 4.8, 4.11, 4.12.
 ### 2.6 Text
 
 Text is an array of `u16` glyph codes. The low 13 bits pick a 24x24 cell (10 x 10 per page, page = code / 100), and bit `0x2000`
-marks a half-width glyph (12 px). Printf text is formatted into 256 bytes and converted from ASCII/Shift-JIS (`fn_80090D1C`).
+marks a half-width glyph (12 px). Printf text is formatted into 256 bytes and converted from ASCII/Shift-JIS (`text_format_codes`).
 
-Messages number 4,791. `lbl_800ECAA0` is a table of `u32` indices (in `u16` units) into the `u16` blob `lbl_800F157C`. A message
+Messages number 4,791. `text_msg_index` is a table of `u32` indices (in `u16` units) into the `u16` blob `text_bank`. A message
 is a run of 16-bit nodes: bit 15 marks the last node, bit 14 marks a reference (copy N `u16` from offset O of another message,
 recursively), and anything else is a glyph code. Messages 0-3 are special: the newline code (100), the space (`0x2000`), the 95
-half-width ASCII glyphs and the 95 full-width ones; `fn_80090D1C` takes its character bases from message 2 (style 0) and message 3
-(style 1; Shift-JIS full-width ASCII maps to the same cells). `fn_800911B8(max, out, id)` expands one message, clamped to `max`.
+half-width ASCII glyphs and the 95 full-width ones; `text_format_codes` takes its character bases from message 2 (style 0) and message 3
+(style 1; Shift-JIS full-width ASCII maps to the same cells). `text_get_message(max, out, id)` expands one message, clamped to `max`.
 
 The retail bank (checked over all 4,791 messages):
 
@@ -401,14 +401,14 @@ The retail bank (checked over all 4,791 messages):
   sets, and no glyph outside these appears (the font has 200 cells: two pages of 10 x 10).
 - The longest message has 193 codes.
 
-The game reads a message only through the start table and `fn_800911B8` (`text.c` also reads the first code of messages 0-3 for
+The game reads a message only through the start table and `text_get_message` (`text.c` also reads the first code of messages 0-3 for
 its bases); nothing measures a message by the distance to the next start. So a rewritten bank may give two entries the same codes,
 or point an entry into the middle of another message at a run that ends with bit 15: a bank rewritten that way (identical messages
 and message endings stored once, about 44,900 bytes freed) ran in Dolphin with the edited title and battle words shown. The callers'
 `max` values are 0x100 codes in most places, 0x12C in `save.c`, and 0x64, 0x28 or 0x14 in some HUD panels, the battle command menu's
 skill names and the hub's mission titles: a longer message is cut there, not overrun.
 
-So a reader of a rewritten bank needs no knowledge of the layout: walking every start-table entry the way `fn_800911B8`/`fn_800910E0` do
+So a reader of a rewritten bank needs no knowledge of the layout: walking every start-table entry the way `text_get_message`/`text_expand_node` do
 (nodes up to the one with bit 15, a reference node's target id taken from its second code) finds every message whether the bank is in
 place, repacked in order, shared, or packed below another table placed at the end of the region (the toolkit's cut-scene code patch puts
 its tables there). The region itself is fixed: the blob starts at `0x800F157C` and the font follows it directly at `0x80148EBC`. A walk
@@ -426,7 +426,7 @@ Details: [text.h](../include/game/text.h), [text.c](../src/game/text.c).
 stick-as-digital bits (`0x10000-0x80000` main stick up/down/left/right, `0x100000-0x800000` C-stick). Almost all code reads pad
 port 0 only ([pad.h](../include/game/pad.h)).
 
-`fn_800A99F4` is a table sine (16-bit angle, `0x4000` = 90 degrees, 1,024 floats; cosine = sine + `0x4000`). Effect modules call it
+`math_sin` is a table sine (16-bit angle, `0x4000` = 90 degrees, 1,024 floats; cosine = sine + `0x4000`). Effect modules call it
 about 6,600 times.
 
 ---
@@ -435,7 +435,7 @@ about 6,600 times.
 
 ### 3.1 Title, the main menu and the attract demo
 
-The title ([unit_800CCF1C.c](../src/game/unit_800CCF1C.c), `TitleState` at `0x801D108C`, `fn_800CE854`) is a state machine. It plays
+The title ([title.c](../src/game/title.c), `TitleState` at `0x801D108C`, `title_update`) is a state machine. It plays
 the intro sound `0x103D`; the opening movie runs with it when the movie file is available, and START skips the movie from movie
 frame 240. Then it fades the three title models in and runs the logo animation (15 fade keyframes over 0x15E frames, looping from
 frame 0x122). START during the logo starts the title jingle `0x1001` and, after frame 0x104, opens the main menu.
@@ -446,23 +446,23 @@ replaces the scene with the hub (5), CHALLENGE pushes the card menu (2) and LOAD
 The third hero needs the other two story-clear bits set (`STORY_CLEAR_*` in `GameData`; the select screen has two or three entries).
 Starting a further story gives the start monsters, and the enemy armies get +30 levels per story already cleared (4.5).
 
-**Which stories are offered, exactly** (checked 2026-10-21 in `fn_800CE854` and the HUD pass `fn_800CD904`). The hero select (title
+**Which stories are offered, exactly** (checked 2026-10-21 in `title_update` and the HUD pass `title_draw_hud`). The hero select (title
 state 14, `sel[2]` = 0 Yugi, 1 Seto, 2 Joey) lists three entries when `(GameData.story_clear & 3) == 3` and two otherwise; both the input
 (the wrap of `sel[2]`) and the draw test exactly that expression, and nothing else gates a hero. Seto (story 1) therefore needs nothing:
 he is always the second entry. Joey (story 2) needs bits 1 (Yugi) and 2 (Seto); his own bit 4 is not looked at here.
 
-- **NEW GAME** never shows Joey: A on NEW GAME (state 4) calls `fn_800A8428`, which clears `story_clear` with the rest of `GameData`, before
-  the hero select is reached (states 5, 9 and 10: STORY, the card check, then 14), and the pick (state 18, `sel[0]` 0) calls `fn_800A8428`
-  again before `fn_800A71EC(pick)` and start unit 0 (`fn_800A7DD8(0)`).
+- **NEW GAME** never shows Joey: A on NEW GAME (state 4) calls `game_data_init`, which clears `story_clear` with the rest of `GameData`, before
+  the hero select is reached (states 5, 9 and 10: STORY, the card check, then 14), and the pick (state 18, `sel[0]` 0) calls `game_data_init`
+  again before `game_set_story(pick)` and start unit 0 (`start_unit_give(0)`).
 - **LOAD GAME** (state 7, the card screen's result 2): with bit 4 (Joey's story cleared) set it shows a STORY / CHALLENGE menu (state 8;
   the only way to challenge mode from a save), otherwise it goes straight to state 19. STORY (state 19) continues the saved story at its
-  hub when `mission` is below the story's count (`fn_800A7EB8` builds the army slots from the deployed marshals), and when the saved story
+  hub when `mission` is below the story's count (`mission_setup_player` builds the army slots from the deployed marshals), and when the saved story
   is finished (`mission` = count, what the ending leaves) it opens the hero select instead. The pick there (state 18, `sel[0]` 1) keeps
-  `story_clear`: `fn_800A71EC(pick)`, then the further-hero set-up `fn_800A8280` (keeps roster, skill cards and gold; resets mission, flags
+  `story_clear`: `game_set_story(pick)`, then the further-hero set-up `game_next_hero_setup` (keeps roster, skill cards and gold; resets mission, flags
   and deployments; the new hero's start monsters at +30 levels per cleared story) and start unit 0.
-- The only writer of the bits is the end of a story: the hub's skip record after the last mission (`hub_script_step`, `unit_8002D674.c`:
+- The only writer of the bits is the end of a story: the hub's skip record after the last mission (`hub_script_step`, `hub.c`:
   story 0 at mission 22, 1 at 21, 2 at 10, in hub mode 2) sets `story_clear |= 1 << story` before the clear-data save and the ending.
-  The readers are the title (above), opcode 63 (any bit, 3.3) and the level bonus of `fn_800A7B1C`/`fn_800A8280` (30 per set bit 0..2).
+  The readers are the title (above), opcode 63 (any bit, 3.3) and the level bonus of `mission_setup_enemy`/`game_next_hero_setup` (30 per set bit 0..2).
 
 So the earliest Joey is a save in which Yugi's and Seto's stories were both finished, loaded and continued past its ending. Setting
 bits 1 and 2 of `story_clear` in a save (or in memory while the hero select is up) is enough to offer him; setting them in a save also
@@ -474,21 +474,21 @@ draws random values from `HSD_Rand`, which is advanced per retrace, so every dem
 
 | Step | Call | Effect |
 |---|---|---|
-| player's units | `fn_800A8428`, then for i in 0..9 `fn_800A7DD8(i)`, `fn_800A7228(0, i, i)`, `fn_800A69F4(0, i, i, 1)` | formation *i* = the story's start unit *i* (its monsters become owned), turned into army slots |
-| mission | `fn_800A715C(rand 0..4)` | decides the enemy army (`fn_800A7B1C` builds it from `MissionDef`) |
-| computer control | `fn_800AE63C(0, 1)`, `fn_800AE63C(1, 1)` | both sides AI (the side's `flag_b0`) |
-| army slots | `fn_800AE710(0, rand 0..4)`, `fn_800AE710(1, 0)` | which `ArmySlot` fights |
+| player's units | `game_data_init`, then for i in 0..9 `start_unit_give(i)`, `marshal_set_army_slot(0, i, i)`, `army_slot_refresh(0, i, i, 1)` | formation *i* = the story's start unit *i* (its monsters become owned), turned into army slots |
+| mission | `game_set_mission(rand 0..4)` | decides the enemy army (`mission_setup_enemy` builds it from `MissionDef`) |
+| computer control | `battle_side_set_cpu(0, 1)`, `battle_side_set_cpu(1, 1)` | both sides AI (the side's `cpu`) |
+| army slots | `battle_side_set_army_slot(0, rand 0..4)`, `battle_side_set_army_slot(1, 0)` | which `ArmySlot` fights |
 | arena | `dbg_var_set(3, rand 0..9)` | `debug_var[3]` |
-| time of day | `fn_800A7050(rand 0..2)` | `debug_var[7]`: lighting preset and the night trait (4.2) |
+| time of day | `game_set_time_of_day(rand 0..2)` | `debug_var[7]`: lighting preset and the night trait (4.2) |
 | go | `scene_request_push(3, 0)` | push the battle |
 
-In that battle `fn_800BF650` pops back to the title on START or after the first round (`order_head > 2`) and skips the results.
+In that battle `battle_update` pops back to the title on START or after the first round (`order_head > 2`) and skips the results.
 
-Details: [unit_800CCF1C.h](../include/game/unit_800CCF1C.h) (states), [unit_800CCF1C.c](../src/game/unit_800CCF1C.c).
+Details: [title.h](../include/game/title.h) (states), [title.c](../src/game/title.c).
 
 ### 3.2 The mission hub (scene 5)
 
-The hub ([unit_8002D674.c](../src/game/unit_8002D674.c), `HubScene` at `0x80195DC8`) is the story map between missions. It shows a
+The hub ([hub.c](../src/game/hub.c), `HubScene` at `0x80195DC8`) is the story map between missions. It shows a
 640x480 picture with up to 20 location icons (`g_hub_icons`) switched by the story script, the intro text, and a menu: A opens the
 card menu (push 1), Y the sound options, Z saves, and START begins the mission (push 6), which is refused if a deployed marshal has
 no monsters.
@@ -498,24 +498,24 @@ dialogue windows, movies, fades, army changes and icons. After a story's last mi
 movie, then returns to the title. Timers count ticks (intro text 60/90/120, window alpha +8 or +0x10 per tick, icon blink
 `frame_count % 30`), and input is pad 0 only.
 
-Details: [unit_8002D674.h](../include/game/unit_8002D674.h), [game-structs.md](game-structs.md) 4.15.
+Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15.
 
 ### 3.3 Missions: the script file and its interpreter
 
 A mission is one `.lsc` file: `y01`-`y23` for Yugi, `s01`-`s22` for Seto and `j01`-`j11` for Joey. Each is 0x4130 bytes
-(`MissionScript` in [map.h](../include/game/map.h)). `GameData.story` and `mission` index three `MissionDef` arrays (22, 21 and 10
+(`MissionScript` in [map_types.h](../include/game/map_types.h)). `GameData.story` and `mission` index three `MissionDef` arrays (22, 21 and 10
 entries). Each story has one more script than `MissionDef` entries, probably the ending (inferred).
 
 | Offset | Content |
 |---|---|
-| `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `fn_800240F4` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.unk36`), byte 0x10 unknown |
-| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `fn_800A6EBC` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
+| `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `map_update` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.facility_price`), byte 0x10 unknown |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `skill_card_add` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
 | `0x130` | 0x400 commands of 16 bytes: `u8 kind` (0 command, 0x4C marker whose u16 at +2 is the map mode, 0xFF skipped), `u8 op`, 14 argument bytes |
 
-16-bit fields are big-endian. The map interpreter is `fn_8002066C` ([unit_800060C8.c](../src/game/unit_800060C8.c)); the hub has a
+16-bit fields are big-endian. The map interpreter is `map_script_step` ([map.c](../src/game/map.c)); the hub has a
 subset. The context (`MapScriptCtx`/`HubScript`, `0x80195F7C`) holds the pc, the current command, 16 flag bytes, a return stack and a
 wait counter. Jumps are file offsets. Sixteen condition opcodes carry a "taken" and a "not taken" offset: 0 falls through, 0xFFFF
 returns, and anything else is a call. The opcodes 12-65 are:
@@ -533,40 +533,40 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 25, 26, 27 | wait `w2` frames (0 = until loaded) / popup / goto |
 | 29 | the two facility slots of a base (value + 1; above 6 none; kinds 1, 2 get a random build timer) |
 | 30, 31 | return from a call / to the base level; in an engagement (mode 9) only in its first 90 frames, else yield |
-| 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / a player unit comes within `w6` of a point (enemy `b10`, arena `b11`, 0xFF = from the terrain) / at a base. The command starts the battle, runs again when the map scene comes back, and then calls its first target when the player won (`fn_800AE69C() == 0`; 0 = carry on, 0xFFFF = return) and its second otherwise (lost or drawn) |
-| 35, 36 | give: `b4` 0 = monster `w2` at level `b5` (marked owned and seen; `b6` nonzero shows the "has joined your army" popup), 1 = skill card `w2` (`fn_800A6EBC`), 2 = the story's start unit number `w2` (`fn_800A7DD8`: its marshal and monsters) / remove: `b2` 0 = marshal `b3` (taken out of the army and locked), else monster `b3` (out of every formation, owned flag cleared) |
+| 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / a player unit comes within `w6` of a point (enemy `b10`, arena `b11`, 0xFF = from the terrain) / at a base. The command starts the battle, runs again when the map scene comes back, and then calls its first target when the player won (`battle_get_winner() == 0`; 0 = carry on, 0xFFFF = return) and its second otherwise (lost or drawn) |
+| 35, 36 | give: `b4` 0 = monster `w2` at level `b5` (marked owned and seen; `b6` nonzero shows the "has joined your army" popup), 1 = skill card `w2` (`skill_card_add`), 2 = the story's start unit number `w2` (`start_unit_give`: its marshal and monsters) / remove: `b2` 0 = marshal `b3` (taken out of the army and locked), else monster `b3` (out of every formation, owned flag cleared) |
 | 37, 38 | show / hide location icon (hub only) |
-| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus the army's rating / 10 (`fn_80016A48`), up to three skill cards (bytes `0x99`-`0x9B`, "Mission rewards" below), sound `0x1037`, pop to the hub |
+| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus the army's rating / 10 (`map_army_rating`), up to three skill cards (bytes `0x99`-`0x9B`, "Mission rewards" below), sound `0x1037`, pop to the hub |
 | 40 | `b2` on: close the map windows; off: open them |
 | 41 | enemy squad appears as unit `b3` (marshal `b5`; monsters `b7`, `b12`, `b17` with levels and skills); spans two records, the second is data |
-| 42, 44, 45, 46 | a player unit appears from a formation (42 first sets the formation `b4` up from the story's start unit and unlocks its marshal, `fn_800A7DD8`: Seto's S04 brings Pegasus (slot 2) and the Labyrinth Ruler (slot 3) in this way, a marshal gift like opcode 35 mode 2) / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
+| 42, 44, 45, 46 | a player unit appears from a formation (42 first sets the formation `b4` up from the story's start unit and unlocks its marshal, `start_unit_give`: Seto's S04 brings Pegasus (slot 2) and the Labyrinth Ruler (slot 3) in this way, a marshal gift like opcode 35 mode 2) / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
 | 43 | load the model and portrait of a marshal (`b4` 0) or monster (`w2`); a dialogue shows a face only for a marshal or monster loaded this way (then wait with opcode 25, `w2` = 0) |
 | 47 | AI of an enemy unit (kind, state, target) |
-| 48-63 | conditions: clock at 00:00:00; clock equals the end time; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains unit; count of bases owned; clock equals; marshal unlocked (58, `fn_800A76B8`); monster owned (59, `fn_800A7814`); unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `fn_800A6D1C`; its first target is the "no" one, at `w2`, the second the "yes" one at `w4`, the reverse of the others) |
+| 48-63 | conditions: clock at 00:00:00; clock equals the end time; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains unit; count of bases owned; clock equals; marshal unlocked (58, `marshal_is_unlocked`); monster owned (59, `monster_is_owned`); unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `game_get_story_clear`; its first target is the "no" one, at `w2`, the second the "yes" one at `w4`, the reverse of the others) |
 | 64, 65 | play sound `w2` / copy HP between two units |
 
-Details: [map.h](../include/game/map.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`unit_800060C8.c`).
+Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`map.c`).
 
 **How a script runs.** The file is read by two interpreters that share one context (`HubScript`/`MapScriptCtx` at `0x80195F7C`: command index `pc`,
 script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`hub_script_step`) runs it first and knows only 12, 13, 14, 22, 25,
 27, 28, 30, 31, 35, 36, 37, 38, 40, 43, 64 and the end-of-section record; any other opcode makes it yield forever. On the hub's first entry
 for a mission it starts at command 0 in mode 0; later entries (flag 2 of `GameData.flags`) resume at the hub entry point in mode 2. The map
-scene (`fn_8002066C`) carries on from where the hub stopped, with all the opcodes. Each frame the map update calls it in a loop until a command
-yields (sets bit 0x400 of the state word, `fn_800A6D98`): the waiting commands (12-14, 22-26, 30-35, 39-42, 45, the end-of-section record and
+scene (`map_script_step`) carries on from where the hub stopped, with all the opcodes. Each frame the map update calls it in a loop until a command
+yields (sets bit 0x400 of the state word, `game_set_flags`): the waiting commands (12-14, 22-26, 30-35, 39-42, 45, the end-of-section record and
 any unknown opcode) can yield; markers, 15-21, 27-29, 36, 43, 44, 46, 47, the conditions 48-63 (and the calls they make), 64 and 65 never do.
 So a jump or call to its own command, or any loop without a yielding command, freezes the game inside one frame (seen in a test: a raw
 16-byte insert in `y01` shifted the set-up part's closing `goto` so that it pointed at itself, and the game stopped at the end of the briefing).
 
 A command is 16 bytes: `kind`, `op`, 14 argument bytes. Kind 0 is a command, kind 0x4C a **marker** (a block header: the halfword at +2 becomes the
 script mode while the mode is below 4; the map's main loop sits behind the marker of mode 4, the blocks it calls carry markers of mode 5 and up),
-kind 0xFF a **skip** record that ends a section (`fn_8002B758` returns -1: in the hub at mode 2 it waits there until the player presses START and
+kind 0xFF a **skip** record that ends a section (`map_script_fetch` returns -1: in the hub at mode 2 it waits there until the player presses START and
 opens the card menu once; in the map at mode 4 it jumps back to the map entry point (so the commands in front of it are the polling loop), in any other
 mode it moves on). A mission file has this shape: markers of mode 0 and 1 with empty sections, mode 2 holding the hub intro (dialogues, models,
 icons) that ends in a skip, mode 3 the map set-up (enemy AI, camera, fade, briefing popup) that ends with a `goto` to the mode 4 marker, the polling
 loop of conditions that each call a block, and the blocks (each ends with a return). Opcode 27 jumps (no stack); a condition target is 0 = fall
 through, 0xFFFF = return, anything else a **call**: the address after the condition is pushed on a four-entry stack (`HubScript.stack`; a fifth call
 writes into flag bytes 0 and 1) and the target runs until opcode 30 pops it (31 drops the whole stack and returns to the first call site). Targets are
-byte offsets in the file (`fn_8002B7C8`: `(offset - 0x130) / 16`). Unused records are all zero and make the interpreter yield forever (it does nothing
+byte offsets in the file (`map_script_offset_to_index`: `(offset - 0x130) / 16`). Unused records are all zero and make the interpreter yield forever (it does nothing
 for opcode 0), so every block must end in a return, a jump or a skip. Because a marker sets the mode only while it is below 4, a block
 headed by a marker of mode 5 or more that the set-up part (mode 3) calls leaves the mode at that value for the rest of the mission: the
 mode 4 marker no longer resets it, and the main loop's skip (a jump back only in mode 4) runs on into the command after it (seen in a test).
@@ -587,9 +587,9 @@ the +30 per cleared story of 4.5: in `y01.lsc` the squad of monster 0x49 (Silver
 The final missions add a super boss: in `Y22.lsc` (Yugi's last mission) command 219 ends the mission with the ending movie on a first
 playthrough, and on a later one has Nitemare (marshal 0x1D) appear with Obelisk the Tormentor (0xA1) at level 99, then a cut-scene,
 and the mission continues until that unit is beaten; `S21.lsc` (Seto's last) does the same with Slifer the Sky Dragon (0xA2).
-A script can use the same test to make anything depend on a finished playthrough, for example a recruitment through opcode 35. No opcode tests a single story's bit: only the title code does (Joey is offered when bits 0 and 1 are both set, `unit_800CCF1C.c`).
-NEW GAME clears `story_clear` with the rest of `GameData` (`fn_800A8428`); a further story is started from a loaded save
-(`fn_800A8280`), which keeps the roster, the skill cards and the gold, resets the mission, the flags and the army assignments, and
+A script can use the same test to make anything depend on a finished playthrough, for example a recruitment through opcode 35. No opcode tests a single story's bit: only the title code does (Joey is offered when bits 0 and 1 are both set, `title.c`).
+NEW GAME clears `story_clear` with the rest of `GameData` (`game_data_init`); a further story is started from a loaded save
+(`game_next_hero_setup`), which keeps the roster, the skill cards and the gold, resets the mission, the flags and the army assignments, and
 adds the new hero's start monsters (those not owned yet, +30 levels per cleared story). Any hero can be picked again there, so inside
 Seto's scripts "a story is cleared" may mean Yugi's or an earlier Seto run. Something the player keeps (a monster only one final mission
 gives, tested with opcode 59) can stand for one specific story. Every mission script is 0x4130 bytes with 0x400 command slots and
@@ -598,17 +598,17 @@ command blocks fit after the last used command without moving any jump target.
 The 56 scripts give monsters through opcode 35 at 110 places. The idiom for "run this block now" is an opcode 63 whose two targets are the same offset (a call either way), used by no original script; `Y23`, `S22` and `J11` (no map entry, hub entry 0xFFF0) are the story ending scenes. Facility kind bytes in the node records are stored as they are, those set by opcode 29 are value + 1 (0..6).
 
 **Mission rewards (header `0x98`-`0x9B`, opcode 39).** A won mission pays gold and up to three skill cards, all fixed by the file: no
-rank, turn count, choice or random roll. The map interpreter `fn_8002066C` ([unit_800060C8.c](../src/game/unit_800060C8.c), case 39) does it
-on the first frame of `end_mission` with `b2` nonzero: gold = node record 7's last byte (file `0x98`) x 10 minus `fn_80016A48()` (the summed
+rank, turn count, choice or random roll. The map interpreter `map_script_step` ([map.c](../src/game/map.c), case 39) does it
+on the first frame of `end_mission` with `b2` nonzero: gold = node record 7's last byte (file `0x98`) x 10 minus `map_army_rating()` (the summed
 `stats.rating` of the player's living monsters on the map, / 10; floored at 0), added to `MapScene.gold` (written to `GameData.gold` through
-`fn_800A702C` when the scene ends); then for each of the three bytes at `0x99` (`MissionScript.pad99`) that is not 0xFF it calls
-`fn_800A6EBC(id)`, which puts the card into the first empty slot (0xFF) of `GameData.skill_cards[0x200]`. A listed id is one card: the
-same id twice is two copies (`y01`: Monster Reborn 0x1B, Blue Medicine 0x11 twice). `fn_800A6EBC` ignores ids outside 0..0x3C and
-drops the card when the 512 slots are full. The same three bytes are copied to `popup[0].id[]` for the results window (`fn_80014D94`,
-mode 1: gold, then per card the icon `fn_8002B6D0(id)` and text `0x552 + id`, the skill's name), so an out-of-range id gives nothing but
+`game_set_gold` when the scene ends); then for each of the three bytes at `0x99` (`MissionScript.pad99`) that is not 0xFF it calls
+`skill_card_add(id)`, which puts the card into the first empty slot (0xFF) of `GameData.skill_cards[0x200]`. A listed id is one card: the
+same id twice is two copies (`y01`: Monster Reborn 0x1B, Blue Medicine 0x11 twice). `skill_card_add` ignores ids outside 0..0x3C and
+drops the card when the 512 slots are full. The same three bytes are copied to `popup[0].id[]` for the results window (`map_draw_briefing`,
+mode 1: gold, then per card the icon `skill_icon(id)` and text `0x552 + id`, the skill's name), so an out-of-range id gives nothing but
 shows an unrelated text-bank line. The bytes are only ever skill ids: there is no type byte, and a monster id there would be read as the
-skill of that number (or ignored above 0x3C). Monsters are given by opcode 35 (`b4` = 0): `fn_800A66F4(level, MonsterDef, roster)`
-then `fn_800A7770(0, id, 1)` (owned and seen), popup when `b6` is nonzero. The roster has one record per monster id (0..0xB0; 0xB4-0xB6
+skill of that number (or ignored above 0x3C). Monsters are given by opcode 35 (`b4` = 0): `roster_init_from_def(level, MonsterDef, roster)`
+then `monster_set_owned(0, id, 1)` (owned and seen), popup when `b6` is nonzero. The roster has one record per monster id (0..0xB0; 0xB4-0xB6
 alias 0xA1-0xA3), so a second gift of an owned monster rebuilds its record: level reset to the given one, exp 0, formation field
 "unassigned" and its three equipped skill cards cleared (not returned to the inventory); ids 0xB1-0xB3 and 0xB7-0xBA have no roster
 record and give nothing. The original scripts guard every such gift with opcode 59 (`y01` commands 276-284: Blackland Fire Dragon 0x04
@@ -618,7 +618,7 @@ Raigeki 0x10, Riryoku 0x2B, Silver Bow and Arrow 0x04); the rest list none.
 
 **Won-mission jingle.** On the same first frame opcode 39 plays `0x1037` (fades the map music over 2 s) and then the mission-won fanfare,
 the two group-7 layers `0x8704` and `0x8705`, except for nine missions that it picks by story and 0-based mission index (`MapScene.story`
-and `.mission`, from `fn_800A7218`/`fn_800A71DC`; asm 0x80021CFC-0x80021D64): story 0 missions 6, 9, 21 (`y07`, `y10`, `Y22`), story 1
+and `.mission`, from `game_get_story`/`game_get_mission`; asm 0x80021CFC-0x80021D64): story 0 missions 6, 9, 21 (`y07`, `y10`, `Y22`), story 1
 missions 2, 8, 9, 15, 20 (`S03`, `S09`, `S10`, `S16`, `S21`) and story 2 mission 9 (`J10`). Those wins are silent apart from the fade.
 
 **Where the win is.** In all 53 mission scripts with a map part, some condition of the main loop calls a block that reaches
@@ -639,21 +639,21 @@ the marshal id `MapUnit.id`), except `J10` and the ending scripts; `y08` and `J0
 ### 3.4 Event scripts (cut-scenes)
 
 Story dialogue scenes, and every "movie" a mission script starts, are event scripts
-([unit_800CFFBC.c](../src/game/unit_800CFFBC.c), `EvtState` at `0x801D10B8`). They are byte code in the DOL's `.rodata`
+([event.c](../src/game/event.c), `EvtState` at `0x801D10B8`). They are byte code in the DOL's `.rodata`
 (`0x8017AFE8`, 0x60D0 bytes; 51 scripts, offset table `0x8017AF80`). A script id is `category * 10000 + number`, and one script
-runs at a time. The first byte of a command indexes the 21-entry handler table `lbl_8018CD40`, and 16-bit operands are big-endian
+runs at a time. The first byte of a command indexes the 21-entry handler table `evt_cmd_table`, and 16-bit operands are big-endian
 byte pairs.
 
 The player has 16 dialogue windows (3 portrait windows plus 13 free ones, each cross-fading portrait and text), 10 full-screen
 pictures, 10 started models/effects (`effect_start_simple`), up to 10 animated model slots drawn in the 3D pass, 2 colour curtains, loading
 of members of `Model/SCENE.MRG` (24, allocated downward from the scenery area) and texture groups, camera animations, sound cues, a
-call stack of 4, a wait command and an end command. `fn_800D1CEC` updates, `fn_800D0F5C` draws 2D, and `fn_800D176C` draws 3D using
+call stack of 4, a wait command and an end command. `evt_update` updates, `evt_draw_2d` draws 2D, and `evt_draw_3d` draws 3D using
 the camera stack (2.5). A script flag skips the shadow pre-pass.
 
-Details: [unit_800CFFBC.h](../include/game/unit_800CFFBC.h).
+Details: [event.h](../include/game/event.h).
 
 **The block.** Three tables, back to back in `.rodata`: the offset table `0x8017AF80` (52 big-endian u16; entry 0 starts the script
-played by number -1, entry *n* + 1 script *n*; `fn_800D34AC` takes entry 0 for any negative number), the commands `0x8017AFE8` (0x60D0
+played by number -1, entry *n* + 1 script *n*; `evt_start` takes entry 0 for any negative number), the commands `0x8017AFE8` (0x60D0
 bytes; table offsets and `jump`/`call`/`mark` targets count from here, unsigned 16 bits) and the id table `0x801810B8` (51 u32, the
 start of the unit's own `.rodata`). Retail uses 24,780 of the 24,784 command bytes (5,909 commands, then 4 zero bytes of padding); the
 scripts lie in number order with no gap, every script has exactly one `end`, and scripts 35-37 share one subroutine at offset 0x5947
@@ -688,18 +688,18 @@ exhausted: loads go downward from base + 0xD38000 and refuse below base + 0xB680
 0, so the loop reads its next opcode at address 0: a crash on the console. `wait` mode 7 with 0 frames never ends. Opcodes 21 and up index
 past the handler table. Script -1 makes the 3D pass read `evt_ids[255]`, past the id table (harmless: it is no god id).
 
-**Ids and who starts what.** `fn_800D378C` searches the 51 ids (loop unrolled 17 x 3), first match wins, and returns 0 for an unknown id,
+**Ids and who starts what.** `evt_start_id` searches the 51 ids (loop unrolled 17 x 3), first match wins, and returns 0 for an unknown id,
 so a mission's `event` with an id that is not there plays nothing and the mission goes on. Started by number: -1 (hub opcode 40 and the
-map: close the portrait window after A), 0 and 1 (the map: a base facility of kind 1 / 2 engages a unit, `fn_800D34AC(facility - 1)`).
+map: close the portrait window after A), 0 and 1 (the map: a base facility of kind 1 / 2 engages a unit, `evt_start(facility - 1)`).
 By id from code: 35-37 (8010/0, 8010/10, 8010/20: the story hub's three endings), 45-50 (9000/0..5: a battle's god card, `value - 0xA1 +
 side * 3`, Obelisk, Slifer, Ra for the player then the enemy; 48-50 also from the last missions). The hub's mode 7 asks for 0x04A19BA0
 (7770/0), which is not in the table: a leftover that plays nothing. All other ids come from mission scripts (opcode 12). The 3D pass
 lights the six god scenes with their own light sets, chosen by `evt_ids[script]`.
 
 **Where the code reads the tables** (what moving the block or adding scripts would have to change): the offset table only in
-`fn_800D34AC` (`lis`/`addi` at 0x800D34F8/0x800D3508); the commands in `fn_800D34AC` (0x800D3510/0x800D3518), `call` (0x800D2110/
-0x800D211C), `jump` (0x800D2138/0x800D2148) and `mark` (0x800D2074/0x800D2084); the ids in `fn_800D378C` (0x800D3794/0x800D37A4) and
-`fn_800D176C` (through the unit's `.rodata` base); the count 51 in `cmpwi` at 0x800D34D0 and 0x800D37E4 and the search count `li r0,17`
+`evt_start` (`lis`/`addi` at 0x800D34F8/0x800D3508); the commands in `evt_start` (0x800D3510/0x800D3518), `call` (0x800D2110/
+0x800D211C), `jump` (0x800D2138/0x800D2148) and `mark` (0x800D2074/0x800D2084); the ids in `evt_start_id` (0x800D3794/0x800D37A4) and
+`evt_draw_3d` (through the unit's `.rodata` base); the count 51 in `cmpwi` at 0x800D34D0 and 0x800D37E4 and the search count `li r0,17`
 at 0x800D37A0. Those 15 instructions are all D-form (the table addresses, counts and rounds sit in their 16-bit immediates); nothing else
 in the code reads the three tables or addresses inside them (every `lis`/`addi` pair and data word of the DOL checked).
 
@@ -721,7 +721,7 @@ in the code reads the three tables or addresses inside them (every `lis`/`addi` 
 
 ### 3.5 The map scene (scene 6)
 
-`MapScene` ([map.h](../include/game/map.h), `0x8018E280`, 0x7B48 bytes) is the strategy layer. The player moves a pointer over the
+`MapScene` ([map_types.h](../include/game/map_types.h), `0x8018E280`, 0x7B48 bytes) is the strategy layer. The player moves a pointer over the
 ground with the stick (clamped to a screen box of +-230 x (-150..50); the camera scrolls at its edge), selects a unit or a base and
 orders a unit to a point.
 
@@ -731,18 +731,18 @@ speed table) come from its first real monster, the first of the three with an id
 and a state (0 = walking to a base, else chasing a unit) and a target. Units garrison in bases or walk straight to a target with
 push-out collision.
 
-There are eight bases (`MapNode` x 8, 0x34 bytes each). A base has a position from the stage geometry table (`lbl_80181540`,
+There are eight bases (`MapNode` x 8, 0x34 bytes each). A base has a position from the stage geometry table (`map_stage_nodes`,
 25 x 8 x 0x10), an owner, a kind (1 = headquarters), a garrison list, two facility slots with build timers, a value, an event
 chance and three shop entries (skill id plus price). Facilities and shops are used through the base menu, and an order to send a
 team out is only carried out after that menu is closed.
 
-**Cannons** (`fn_80016B04`, a four-state sequence in the cannon state at +0x98; checked 2026-10-23). A base of either owner fires at units
+**Cannons** (`map_cannon_update`, a four-state sequence in the cannon state at +0x98; checked 2026-10-23). A base of either owner fires at units
 of the other side. An Anti-Air Cannon (facility kind 1) hits flying units (move kind 0), an Anti-Ground Cannon (kind 2) walking units
 (move kind 1); swimming units are never hit. The range is 250, or 500 when the base's other facility slot is a Watch Tower, plus the
 target's radius. A cannon fires only while that slot's build timer is 0, and firing sets the timer back to `0xE10` frames. State 1 plays
-the cannon cut-scene (`fn_800D34AC(facility - 1)`), state 2 waits 30 frames, and the hit takes 70% of each of the unit's monsters'
-**maximum** HP (the double 0.7 at `0x800EB358`, floored at 0); a unit whose three monsters reach 0 is removed. The HUD (`fn_8002478C`)
-labels the target through `fn_80017780` (drawn only while the target unit's flags bit 0 is set) when map flag bit 13 (`MapScene`
+the cannon cut-scene (`evt_start(facility - 1)`), state 2 waits 30 frames, and the hit takes 70% of each of the unit's monsters'
+**maximum** HP (the double 0.7 at `0x800EB358`, floored at 0); a unit whose three monsters reach 0 is removed. The HUD (`map_draw_hud`)
+labels the target through `map_draw_marker` (drawn only while the target unit's flags bit 0 is set) when map flag bit 13 (`MapScene`
 +0, `0x2000`) is set: "ロックオン！" (Lock-on!, `0x800EB398`) in cannon state 0 and "ダメージ！" (Damage!, `0x800EB3A8`) in state 2, both
 drawn with the kana icon font (`SYSTEM.MRG` icon.tpl image 6). Bit 13 is set only at `0x80016E54`, together with state 0 -> 1 (the end of
 state 0), and cleared only at `0x80017094` (the end of state 3, with bit 0); state 0 is entered only at the start. So **Lock-on! can never
@@ -751,18 +751,18 @@ show**, and Damage! shows for about one second (the 30-frame wait of state 2 plu
 The clock runs from the script's start time to its end time, which is the TIME LIMIT gauge. For debug and challenge starts,
 `debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. A map started without story flag 2 (the debug
 menu's LOCAL-MAP) also gets 5,730 gold (`0x1662`) and a time limit of 1,000 ticks (`time_total` and `time_left` `0x3E8`; asm
-`0x80025A34`-`0x80025AB0` in `fn_80025724`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `fn_800079D4` (the engagement
+`0x80025A34`-`0x80025AB0` in `map_enter`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `map_engage_step` (the engagement
 and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
 
-**The button code (the Konami code).** In map mode 0 and phase 0 the map update `fn_8001CFEC` feeds controller 1 to `fn_80026718`
+**The button code (the Konami code).** In map mode 0 and phase 0 the map update `map_input` feeds controller 1 to `hud_konami_step`
 (`MapScene.unk44` holds the step), a ten-step detector of newly pressed buttons: Up, Up, Down, Down, Left, Right, Left, Right, B, A
 (any other press starts over). When the tenth matches it plays a voice clip by story (`0x9021` = clip 33 in Yugi's, `0x902B` = 43 in
 Seto's, `0x903A` = 58 in Joey's), adds 573 (`0x23D`, Ko-na-mi) gold and resets the step, so it can be entered again and again on any
 map. It is the only use of those three clips (6.6).
 
 An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection, map mode 9 and flag `0x400`, and
-`fn_800240F4` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
-and `0x3E7` skip the interactive updates. After a battle, `fn_800079D4` calls `fn_800060C8` at engage frame `0x6E` when `mode_type` is 0:
+`map_update` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
+and `0x3E7` skip the interactive updates. After a battle, `map_engage_step` calls `map_push_units_apart` at engage frame `0x6E` when `mode_type` is 0:
 the step that pushes the units apart. It still has three development `printf` calls (`0x800064C8`, `0x80006A80`, `0x80006A94`; formats
 `"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
 
@@ -771,15 +771,15 @@ terrain ids pick the spark and dust effects under units.
 
 **Moving teams.** Units find no paths: a unit walks a straight line at its target (speed per frame from its speed class: 0.75, 0.6,
 0.5, 0.4, 0.25), and a step whose cell is terrain 0x63 is undone on one axis, then the other, then the unit stops. A team ordered out
-of a base waits in the garrison (flag 0x20) until `fn_80019638` can place it: the point at the base's edge toward the target must not be
+of a base waits in the garrison (flag 0x20) until `map_unit_leave_base` can place it: the point at the base's edge toward the target must not be
 terrain 0x63 and no unit may stand within 20 + 2 radii of it; teams of one base leave one at a time. So on a map of corridors (Y21's
 bus terminal: 1,503 free cells of 8,100, three-cell corridors) a straight order toward a far base leaves nobody or stops at the first
 wall, and the player goes corridor by corridor; two teams meeting head on in a corridor block each other. The terrain grid is 90 x 90
-cells of 32 units from x = z = -1440 (`fn_8001B768`). Y21's clock does not run on: its main loop calls `clock_back` 1 minute at 12:01,
+cells of 32 units from x = z = -1440 (`map_terrain_at`). Y21's clock does not run on: its main loop calls `clock_back` 1 minute at 12:01,
 so 12:00 repeats until the terminal falls (a mission with no time limit in practice). S20 and S21 (Seto, the same terminal) do the same
 at 17:31.
 
-The step in detail (`fn_80018318`, `move_blocked`; checked 2026-10-22). Units move only while the map is in play (not modes 3, 4, 9) and
+The step in detail (`map_units_move`, `move_blocked`; checked 2026-10-22). Units move only while the map is in play (not modes 3, 4, 9) and
 the mission script stands at its main loop's entry. While a unit has a target (flag 2) its velocity points at the target and is
 recomputed after every frame in which it moved (flag 4). `move_blocked` is terrain 0x63 under the unit's **centre** (the radius plays
 no part against terrain), the map's border (1408 minus the radius), or a live unit of the same side out on the map (flag 1 set, flag
@@ -790,19 +790,19 @@ blocked (it overlaps a unit) moves without the test. After the step, terrain 0x6
 and the unit stops (flag 2 cleared). So a unit flush against a corridor wall (its x on the cell border) whose target lies diagonally into
 the wall never moves, although the corridor is free straight ahead; and a second unit behind it is held by the 1.2 x radius test. A
 player avoids it by giving the order straight along the corridor.
-After the step, a unit that has reached its base (`fn_80017B94`: garrison, capture or an engagement) or a player unit that touches an
-enemy unit (`fn_80018070` stages an engagement) ends that side's pass of the frame: the original `break`s out of the unit loop there
-(found 2026-10-23 when `fn_80018318` matched; the earlier C kept going), so the remaining units of that side skip their step and their
+After the step, a unit that has reached its base (`map_unit_arrive`: garrison, capture or an engagement) or a player unit that touches an
+enemy unit (`map_unit_check_contact` stages an engagement) ends that side's pass of the frame: the original `break`s out of the unit loop there
+(found 2026-10-23 when `map_units_move` matched; the earlier C kept going), so the remaining units of that side skip their step and their
 base and engagement checks until the next frame.
 
-**Garrison upkeep** (`fn_80019CE0`, once a frame). A beaten unit (flag 0x10) counts down `unk8` and then reappears in its side's
+**Garrison upkeep** (`map_units_upkeep`, once a frame). A beaten unit (flag 0x10) counts down `unk8` and then reappears in its side's
 headquarters (`MapScene.hq_player` / `hq_enemy`, while that base is still the side's) with every monster at half its maximum hit points
 (a monster at 0 comes back too). A unit resting in a base gets 1 hit point per living monster (0 stays 0), +2 per healing facility
 (kind 4) of the base, +1 when its marshal has ability 3, on these game seconds (the clock adds 2 seconds a frame, 3.5): for the player,
 second 0 of every minute, and also second 16 in a base whose node byte `unk11` is 0, but only every second minute in a base whose
 `unk11` is 5; for the enemy the other way round (`unk11` 5 twice a minute, 0 every second minute). `unk11` is the node record's
 second byte (`unk1` in the toolkit's script text; y03's castles have 3 and 1). One heal a game minute is 1 hit point every 30 frames.
-HEALING in the base menu (facility 4, 1 gold a missing hit point, `fn_80008C50`) also heals a monster at 0 (its whole maximum is
+HEALING in the base menu (facility 4, 1 gold a missing hit point, `map_heal_affordable`) also heals a monster at 0 (its whole maximum is
 missing).
 
 **Mission timings seen in play (Y15).** In Yugi's mission 15 the whole army starts in base 0 at (1024, 128); at 08:30 the script turns
@@ -815,7 +815,7 @@ A mission ends through opcode 39, which sets mode 4. On a win, gold and skill ca
 `0x20000000`) and the scene pops to the hub.
 
 The HUD (minimap, gauge, status pages, base panels, popups) uses the shared library
-[unit_80026718.c](../src/game/unit_80026718.c) and [unit_800A9AB8.c](../src/game/unit_800A9AB8.c): a selection-rectangle animator
+[hud.c](../src/game/hud.c) and [ui.c](../src/game/ui.c): a selection-rectangle animator
 with 32 gliding rectangles, four-page dialog text blocks, an analog clock, an icon font and a nine-patch window frame.
 
 The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
@@ -833,10 +833,10 @@ tiles, 4 by 2; A 0xB chooses the destination with the pointer), 1 (the build win
 facilities, left and right pick one of the base's two facility slots, A asks in 0x16, A builds in 0x1D), 2 (0x1E the garrison, 0x1F
 the unit's monsters, 0x20 three rows, 0x21 the question, 0x27 done), 3 (the trader, 0x28: three shop rows, A asks in 0x29, A buys in
 0x31, X marks rows to buy together) and 4 (0x32 the garrison, 0x33 the monsters, 0x34 the question, 0x3B done). The prices: a
-facility costs `MapScene.unk36[slot]` (set from the mission header's facility prices), three quarters of it when a marshal with ability 1
-is in the garrison (`fn_8000932C` is "this facility is not built yet and the gold covers it"); a REPLENISH row costs the skill's
-`refill_price` times the uses missing (`fn_80008E58` adds "and the gold covers it"), and done (0x27) sets each marked card back
-to its `max_uses`; HEALING costs one gold per missing HP of each marked monster (`fn_80008C50` is "missing and affordable"), and
+facility costs `MapScene.facility_price[slot]` (set from the mission header's facility prices), three quarters of it when a marshal with ability 1
+is in the garrison (`map_facility_affordable` is "this facility is not built yet and the gold covers it"); a REPLENISH row costs the skill's
+`refill_price` times the uses missing (`map_refill_affordable` adds "and the gold covers it"), and done (0x27) sets each marked card back
+to its `max_uses`; HEALING costs one gold per missing HP of each marked monster (`map_heal_affordable` is "missing and affordable"), and
 done (0x3B) sets their HP to `hp_max`; a shop item costs its price, three quarters with an ability-2 marshal. `MapScene.unk8`
 counts HUD animations that are running (cursor frames moving, windows sliding): the input handler does nothing while it is not 0.
 The button plates at the right (A COMMAND, Z ICON MODE ...) are two `HudPanel`s that swap when the hovered thing changes; a row both
@@ -846,72 +846,72 @@ Details: [game-structs.md](game-structs.md) 4.5, [game-splits-a.md](game-splits-
 
 ### 3.6 The battle (scene 3)
 
-A battle ([effect.c](../src/game/effect.c), 173 functions; `BattleState` at `0x801BF7E0`, [battle.h](../include/game/battle.h)) is a
+A battle ([battle.c](../src/game/battle.c), 173 functions; `BattleState` at `0x801BF7E0`, [battle_types.h](../include/game/battle_types.h)) is a
 3D arena fight of up to three monsters per side. The sides are `GameData` army slots, and battle monsters point into `GameData`, so
-HP and buffs persist. Entry is `fn_800C1D08(kind, arena, time_of_day)`, with kind 0xC from the map or from challenge mode, 0xD from
+HP and buffs persist. Entry is `battle_enter(kind, arena, time_of_day)`, with kind 0xC from the map or from challenge mode, 0xD from
 the title demo and 0x11 from the debug scene.
 
 #### Turns and commands
 
-A round starts with `fn_800B8B0C` building a turn queue (`order[6]`, entries `side * 3 + monster`, bit 7 = acted). The queue is
-sorted by an initiative value (`MonsterStats.unk4`, lower first; derived from the roster's `unk2`, lowered by terrain traits)
-jittered by +-25 percent. `fn_800B899C` hands out the next monster after ticking its status effects and clearing its guard. The
-master state machine is `fn_800BF650`, driven by `BattleState.phase`: 0 init, 1 enter, 2-5 acting, 6-0xC command execution,
+A round starts with `battle_queue_build` building a turn queue (`order[6]`, entries `side * 3 + monster`, bit 7 = acted). The queue is
+sorted by an initiative value (`MonsterStats.initiative`, lower first; derived from the roster's `unk2`, lowered by terrain traits)
+jittered by +-25 percent. `battle_queue_next` hands out the next monster after ticking its status effects and clearing its guard. The
+master state machine is `battle_update`, driven by `BattleState.phase`: 0 init, 1 enter, 2-5 acting, 6-0xC command execution,
 0x10-0x12 computer player, 0x13-0x16 target choice, 0x17+ attack, 0x7E list open, 0x7F results, 0x80-0x83 result windows.
 
 The commands are in the table `battle_menu` (`0x8018C3E8`): A attack (costs 1 energy), Z special attack (2), X item (an equipped skill
 card, up to three), Y information, L flee, R guard and B wait. Each entry holds a Japanese name (strings from `0x8017A6EC`: こうげき,
 スペシャル, アイテム, じょうほう, にげる, ぼうぎょ, ウェイト, もどる, みる, へんこう; `0x8017A6E8` before them holds the combination-trio bytes
-9A 9B 9C A0) and a text word. The draw (`fn_800B2CEC`) tests the Japanese name only for non-NULL. With `text & 0x4000` it draws the
+9A 9B 9C A0) and a text word. The draw (`battle_menu_row_build`) tests the Japanese name only for non-NULL. With `text & 0x4000` it draws the
 name as glyph codes; only rows 7-9 have that bit, and their name points to `.bss` buffers at `0x801BF6F0` that the battle fills with the
 equipped cards' skill names. Otherwise it draws message `text & 0x1FFF` (the English messages `0x35`-`0x40`). Energy runs 0-12
 and starts at the monster's cap. A monster acts only with at least 1, and a special attack needs 2, also for any linked ally.
 
 #### Damage
 
-A basic attack (`fn_800B6E00`) starts from `power = ATK` plus passive and permanent-card bonuses, capped at 12,000. A critical hit
-doubles it. Its probability is `unk3 * 10 / 2` in 1,000 (`unk3` is a 0..99 stat), or it is certain when an equipped card matches
+A basic attack (`battle_fx_attack_basic`) starts from `power = ATK` plus passive and permanent-card bonuses, capped at 12,000. A critical hit
+doubles it. Its probability is `luck * 10 / 2` in 1,000 (`MonsterStats.luck`, 0..99), or it is certain when an equipped card matches
 the target's class. Then `dmg = power * r / 10000 + (power - guardDEF) / 10`, with `r` uniform in [-100, +100]. DEF counts only
 while the target is guarding (otherwise it is 0), so damage is about 10 percent of ATK +-10 percent. A guard halves it and is
 cleared by a damaging hit. The "reduced damage" trait takes 80 percent, and status bits on the target alter it: status 1 lowers
 the attacker's ATK by 100, 2 triggers a counter and 3 halves the damage. A kill gives experience (4, or 8 if the victim out-levels
 the killer, plus a rating share to each living winner) and score.
 
-The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. Skill cards use `fn_800B4A40` (damage), `fn_800B4308` (debuff) and
-`fn_800B44E4` (buff/heal). Their `value` (plus `BattleMonster.power` for categories 5-9), capped at 12,000, becomes
+The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. Skill cards use `battle_fx_damage` (damage), `battle_fx_debuff` (debuff) and
+`battle_fx_buff` (buff/heal). Their `value` (plus `BattleMonster.power` for categories 5-9), capped at 12,000, becomes
 `dmg = base / 10 +- 1 percent of base`. `sub_effect` 0 applies a status (`value2` high byte = id, low byte = duration/chance),
 5 sacrifices ally HP into the attack and 6 changes energy.
 
-There are eight status effects with timers (`BattleMonster.status_word[8]`, set by `fn_800B81C0`, ticked by `fn_800B8758`);
-statuses 4-7 can be blocked by the `immune` trait. Status 6 forbids the special attack (`fn_800B7ED4`, for the user and its
-combination partners), status 7 adds 750 in 1,000 to the chance that the monster's attacks and statuses miss (`fn_800B76F0`,
-`fn_800B5C1C`), the effects that match the game's own descriptions of Confusion ("rob the enemy of its special powers") and Blind. Special attacks need `req_level` and may need specific allies beside the
+There are eight status effects with timers (`BattleMonster.status_word[8]`, set by `battle_apply_status`, ticked by `battle_statuses_tick`);
+statuses 4-7 can be blocked by the `immune` trait. Status 6 forbids the special attack (`battle_special_ready`, for the user and its
+combination partners), status 7 adds 750 in 1,000 to the chance that the monster's attacks and statuses miss (`battle_target_dodges`,
+`battle_special_lands`), the effects that match the game's own descriptions of Confusion ("rob the enemy of its special powers") and Blind. Special attacks need `req_level` and may need specific allies beside the
 monster (`link_a/link_b`). Passive abilities and up to three traits (`MonsterDef`) add class bonuses, statuses on hit or drain
 energy.
 
 #### Combinations, summons, fleeing
 
 Nine monster pairs and three trios (`battle_combo_pair/trio`) combine into a result monster built from the average experience of
-the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`fn_800B3DB8`). After a skill card's effect module, battle phase `0x6D` calls `fn_800B3FF8(side, mon, 0)`: the acting monster's index goes to the animation-cue step `fn_800B99B0`, and the summon step `fn_800B3DB8` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
+the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`battle_fx_summon`). After a skill card's effect module, battle phase `0x6D` calls `battle_run_summon(side, mon, 0)`: the acting monster's index goes to the animation-cue step `battle_skill_cues`, and the summon step `battle_fx_summon` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
 (`0x11` for the player, `0x0E` for the enemy, `0x12` if the enemy has a god too) and turns an enemy god into its alternate form
-(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `fn_800B9EBC` adds `255 - MonsterStats.unk4` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.)
+(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `battle_flee_roll` adds `255 - MonsterStats.initiative` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.)
 
 #### How a battle ends
 
-A battle ends (`fn_800BA01C`, `fn_800B8D20`) when one side has no living monster, when a side fled, or when no monster of either
+A battle ends (`battle_result`, `battle_can_continue`) when one side has no living monster, when a side fled, or when no monster of either
 side can act because all are out of energy. With monsters alive on both sides, the higher battle score wins and equal scores draw,
 so a battle can end with the foe still alive. Score and experience are collected during the fight and applied in the result windows
 (90-step counters). A monster's rating, `((roster ATK + DEF) / 50) * (level * 8 + 100) / 100`, feeds both.
 
 #### The computer player
 
-The computer player (`fn_800BBF48`; every enemy and both demo sides) works through a priority list, and the first match wins.
+The computer player (`battle_ai_choose`; every enemy and both demo sides) works through a priority list, and the first match wins.
 
-1. Revive a fallen ally (`fn_800BBDB4`).
-2. Heal allies at or below about half HP (`fn_800BBBB4`, threshold 0x32, inferred).
-3. Use a combination/summon skill when a pair or trio exists (`fn_800BB934`).
-4. Apply the other skill rules (`fn_800BB780` status cure, `fn_800BB4EC`, `fn_800BB354`, `fn_800BB2BC`, `fn_800BB224`); their conditions are not documented.
-5. Attack (`fn_800BB64C`): the enemy under 30 percent HP, else sometimes (1 in 3) a particular target, else a weighted pick.
+1. Revive a fallen ally (`battle_ai_revive`).
+2. Heal allies at or below about half HP (`battle_ai_heal`, threshold 0x32, inferred).
+3. Use a combination/summon skill when a pair or trio exists (`battle_ai_combo`).
+4. Apply the other skill rules (`battle_ai_cure` status cure, `battle_ai_special`, `battle_ai_skill_card`, `fn_800BB2BC`, `fn_800BB224`); their conditions are not documented.
+5. Attack (`battle_ai_attack`): the enemy under 30 percent HP, else sometimes (1 in 3) a particular target, else a weighted pick.
 6. Wait.
 
 #### Presentation
@@ -919,16 +919,16 @@ The computer player (`fn_800BBF48`; every enemy and both demo sides) works throu
 Each arena has camera positions (`ArenaDef.cam_pos_*`, masks, a maximum offset). In the command menu and the skill list (phases 5
 and 8) the player moves the camera: the D-pad steps a viewpoint through a grid of 10 columns by 3 rows (`unk416[0]`, `unk416[1]`,
 the allowed cells are `ArenaDef.cursor_mask`; each step re-enters phase 4) and the main stick's Y changes the camera's depth at that
-viewpoint by `4 * stick / 72` units a tick (`fn_800B8FF4`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
-and 240 in the arena where it was measured) and never so close that a monster leaves the view (`fn_800B8DD8`). While a target is chosen (phases 0x15 and
+viewpoint by `4 * stick / 72` units a tick (`battle_cam_push_out_cur`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
+and 240 in the arena where it was measured) and never so close that a monster leaves the view (`battle_cam_push_out`). While a target is chosen (phases 0x15 and
 0x16) left and right step the camera through the groups of pickable monsters (`unk416[2]`, `unk416[3]`). Y in the command menu opens
 the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
 bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
 the page's rows (up and down pick one, `unk3FD`), B goes back. A lunge follows the monster's animation window
-(`MonsterDef.anim_win`, `fn_800B3958`). Damage numbers (18 `BattlePopup`s) count up and fade. Sound cue slots and banks (id + 1)
+(`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. Sound cue slots and banks (id + 1)
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
 
-Details: [battle.h](../include/game/battle.h), [game-structs.md](game-structs.md) 4.6.
+Details: [battle_types.h](../include/game/battle_types.h), [game-structs.md](game-structs.md) 4.6.
 
 ### 3.7 Effect modules (attacks, spells, hit flashes)
 
@@ -950,17 +950,17 @@ Two module families (b149/b157/b130 and b015/z039) follow a list of path points 
 | Item | Detail |
 |---|---|
 | Archives | `effect/B_MODULE.MRG` (183 slots, kind 0: monster *n*'s basic-attack effect is slot *n*) and `Z_MODULE.MRG` (311 slots, 50 valid; slots 165 and 176 hold 46 and 129 stray non-zero bytes, no module, kind 1: special attacks and skills via `fxm.fx_module`, 12 bits, 0xFFF none). Module `(kind, id)` is at offset `id << 15` (0x8000-byte slots, no table of contents); names `b002`, `z310`. Kind 2 has no file. Skill card 50 (Electro-Whip, category 0) names `z306`, a slot that is all zeros on the disc; no other monster or card names an empty slot. |
-| Who an attack effect is for | The battle starts a monster's basic attack with `effect_start_simple(0, id, 0, targets, acting_latch)` (phase 0x19 of `fn_800BF650`) and its special attack with `effect_start_simple(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `effect_get_arg_c`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
-| Support and healing auras (z261, z273) | Drawn round every target of the second mask in turn (`ctl->nb` targets), each time moved onto that target's attachment point on the ground and scaled by its model size (`fn_800A5828`: the larger of width and depth, / 30 for z261 with three times that upwards, / 20 for z273). z261 is a ground disc of four coloured bands, eight rings that sink from 50 units down to the ground one after the other, a textured dome of 8 x 10 quads and 60 sparkles spiralling up; z273 a disc, a textured wall rising out of a ring, 48 sparkles and 32 two-point streaks. The start argument only picks colours (4.4). Both modules also start a double 256-mote cloud (`fx_dual256_init_z261`) that no function runs or draws (only its source point is kept on the first target), and their sparkles twinkle by drawing 1.5 times larger at half alpha on odd frames. Timeline (frames of the entry function): aura from frame 10, stage 1 at 0x3C, closing at 0x78 (z261: rings stop at 0xFFFE, then 0xFFFF at 0x96; z273: 0xFFFF at 0x78), fade-out by 0x300 per frame, end at 0x12C at the latest. |
-| Textures | The modules take textures only from the battle effect set, `asset_get_image(4, 0, n)`: `Texture/EFFECT.MRG`, one TPL of 66 images (mostly CMPR, three IA8 and two IA4; 16 to 128 texels a side, two of them not powers of two: 48 x 128 and 57 x 220, both clamped). Most modules look them up once when they start and keep the descriptor; Blue-Eyes White Dragon's funnel (b000, b172, b173) uses images 1, 2, 36, 37, 40, 45 and 49. Besides those, modules draw with render textures (`fn_8009786C` screen copies, `fn_80097990` model captures). |
+| Who an attack effect is for | The battle starts a monster's basic attack with `effect_start_simple(0, id, 0, targets, acting_latch)` (phase 0x19 of `battle_update`) and its special attack with `effect_start_simple(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `effect_get_arg_c`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
+| Support and healing auras (z261, z273) | Drawn round every target of the second mask in turn (`ctl->nb` targets), each time moved onto that target's attachment point on the ground and scaled by its model size (`monster_get_size`: the larger of width and depth, / 30 for z261 with three times that upwards, / 20 for z273). z261 is a ground disc of four coloured bands, eight rings that sink from 50 units down to the ground one after the other, a textured dome of 8 x 10 quads and 60 sparkles spiralling up; z273 a disc, a textured wall rising out of a ring, 48 sparkles and 32 two-point streaks. The start argument only picks colours (4.4). Both modules also start a double 256-mote cloud (`fx_dual256_init_z261`) that no function runs or draws (only its source point is kept on the first target), and their sparkles twinkle by drawing 1.5 times larger at half alpha on odd frames. Timeline (frames of the entry function): aura from frame 10, stage 1 at 0x3C, closing at 0x78 (z261: rings stop at 0xFFFE, then 0xFFFF at 0x96; z273: 0xFFFF at 0x78), fade-out by 0x300 per frame, end at 0x12C at the latest. |
+| Textures | The modules take textures only from the battle effect set, `asset_get_image(4, 0, n)`: `Texture/EFFECT.MRG`, one TPL of 66 images (mostly CMPR, three IA8 and two IA4; 16 to 128 texels a side, two of them not powers of two: 48 x 128 and 57 x 220, both clamped). Most modules look them up once when they start and keep the descriptor; Blue-Eyes White Dragon's funnel (b000, b172, b173) uses images 1, 2, 36, 37, 40, 45 and 49. Besides those, modules draw with render textures (`fx_tex_slot_get` screen copies, `model_capture_simple` model captures). |
 | Slot leftovers | The loader reads the whole 0x8000-byte slot at `id << 15` but links only the REL; the rest of the slot is old data (2,487,150 bytes over the 233 slots after trimming). 1,468 of 7,741 non-empty 32-byte windows equal bytes of some module's live REL, but 1,128 of those also occur in the module's own code (shared library bodies); only 340 match other modules alone, 327 of them in b178 (funnel code of b000/b162/b163/b172/b173/b181/b182). Sibling modules have near-identical leftovers (b000/b172 99%, b008/b135, b025/b040, b016/b122, b029/b098 96-99%; 34 modules match another's at over 90%), so they look like leftovers of common earlier builds (inference). The leftovers hold debug strings that exist nowhere in a live REL or in `main.dol`: "LOCAL FRM:%04d" and "USE WORK:%04XH" in 42 modules (37 b, 5 z), "USING%3d/%3d" in b050, b120, b159, z008, z175, "IN_RING2" / "ACT_RING2" in b053, "Time > %d", "EffeData Flg > %d", "Beam10 Flg > %d" in b178, and "Size = 0x%x", "Time > %d", "EffeData Flg > %d", "Noroi4Z Flg > %d", "Target > %d" in z270: 44 modules in all. |
 | REL ids | The REL header id is not the slot: 7 is z310, 8-50 the other z modules in ascending slot order, 51-164 b modules ascending; then 165-170 (z008, z098, z162, z168, z175, z180) and 171-239 (69 b modules) start the order again, a later batch (inference); ids 1-6 are not used. The 42 modules with the LOCAL FRM / USE WORK strings are all in ids 165-239, but b178 (id 161) and z270 (id 44) carry debug strings of their own. |
 | Format | REL v2, 14 sections, `prolog`/`epilog` stubs at offsets 0 and 4, `unresolved` = the effect entry. Imports 120 `main.dol` functions (45,175 `R_PPC_REL24` calls), no data, no cross-module imports. Presentation only: they draw, move the camera, animate models, and do not change game state. |
 | Loader | [effect_module.c](../src/game/effect_module.c) (`0x801BF220`): 16 module entries (FREE, LOADING, LINKED, IDLE; the lowest-priority idle one is evicted); a 0x8000-byte read into `0xC8000 + idx * 0x8000`, then `ICInvalidateRange`, `.bss` allocation, `OSLink`. |
 | Slots | 4 effect slots (0x20 bytes), each with a 0x8000-byte work area. `effect_start` runs `prolog()` if the module is unused, then `entry(work, args)`; each frame `effect_update` calls `entry(work, -1)`; -2 pause, -3 stop; result 5 = finished; `epilog()` runs for the last user. |
 | Handshake with battle code | Battle reads an effect's state as its hit trigger (`effect_slot_status` "is running", `effect_slot_result` state); damage functions apply the hit when it says so. There is an apply-at-once path when no effect runs, so a battle works with every module "finished" at once: hits land immediately and the visuals, hit animations and hit sounds guarded by `effect_slot_status` are lost. |
-| Wrappers | `fn_800ACDB8`-`fn_800AD180` resolve a battle handle (`fn_800AE47C`, `fn_800AE52C`) and pose or animate that monster's model for the module. |
-| Target lists | The model-animating effects start with `fx_collect_targets*` (36 z-modules): `effect_get_arg_c`/`effect_get_arg_b` return the effect's two target masks, `fn_800AE47C` takes the next (side, monster) pair out of a mask and `fn_800AE52C` turns it into a model slot; the first mask's slots go to `work+4` (count not kept, at most 6 by layout), the second's to `work+0x1C` with the count at `+0x34`. The first model then gets `fn_80095844(slot, set, value)` calls with module-specific values (one to four joint sets), every model of the second mask `(slot, 0, 1)`. An attachment point's position exists only after the model's update has run with its joint (`model_update` sets bit 0x8000 of `attach_joint`), so a module that reads a point right after setting it can get nothing: b172 does at its first tick (seen in a PC trace) and keeps the position it had. On a model without the joint, `model_get_joint` refuses it (joint index past `joint_count`) and the point stays missing. |
+| Wrappers | `battle_model_afterimage`-`fn_800AD180` resolve a battle handle (`battle_mask_pop`, `battle_mon_model_slot`) and pose or animate that monster's model for the module. |
+| Target lists | The model-animating effects start with `fx_collect_targets*` (36 z-modules): `effect_get_arg_c`/`effect_get_arg_b` return the effect's two target masks, `battle_mask_pop` takes the next (side, monster) pair out of a mask and `battle_mon_model_slot` turns it into a model slot; the first mask's slots go to `work+4` (count not kept, at most 6 by layout), the second's to `work+0x1C` with the count at `+0x34`. The first model then gets `model_set_attach_joint(slot, set, value)` calls with module-specific values (one to four joint sets), every model of the second mask `(slot, 0, 1)`. An attachment point's position exists only after the model's update has run with its joint (`model_update` sets bit 0x8000 of `attach_joint`), so a module that reads a point right after setting it can get nothing: b172 does at its first tick (seen in a PC trace) and keeps the position it had. On a model without the joint, `model_get_joint` refuses it (joint index past `joint_count`) and the point stays missing. |
 
 Inside a module, `work` is a 0x8000-byte area that the module lays out itself (frame counter at +0, then a state struct; per-frame
 scratch is a big stack struct, up to 0x7550 bytes). Effects are built from a common effect library (`fx_*`: sprites, strips and
@@ -993,7 +993,7 @@ and grid motes blend with mode 2 (`prim_set_blend_mode(prim, 2)`, the others wit
 scale (`amax` of the shell layer) is a byte.
 
 **Aim.** An effect that goes from one monster to another (the funnel of b000, b172 and b173 (Blue-Eyes White Dragon's basic attack), b162, b163, b181, b182; the beam, wave, swirl, scrmesh, streams, rib and rite families; the tails and the beam steps of about 60 other modules)
-takes the two attachment points `src` and `dst` (`fn_800ACE40` for joint 0 of each target) and aims with two angles in units of 32768 = pi: the pitch `rx = atan2(sqrt(dx*dx + dz*dz), dy)` (from +Y down to the line) and the heading `ry = atan2(dx, dz)`,
+takes the two attachment points `src` and `dst` (`battle_model_attach_pos` for joint 0 of each target) and aims with two angles in units of 32768 = pi: the pitch `rx = atan2(sqrt(dx*dx + dz*dz), dy)` (from +Y down to the line) and the heading `ry = atan2(dx, dz)`,
 where `atan2(y, 0)` is answered as +-pi/2 (`math_atan2`, the helper `fx_atan2`). `math_build_srt` turns them into the matrix `T * Ry * Rx * S` (the effect's local +Y axis lies along the line), which is concatenated behind the camera's view matrix. What
 the effect draws through that matrix (in the funnel: the mesh band and the two ring fans) follows the line; what it places in world space (the funnel's guide line, the helices at the end points, the orbs and
 streams, which move relative to a point) is projected by the camera's view directly. The square root is the refined `frsqrte` (`fx_sqrtf`, the code of `sqrtf` in `math.h`); `__frsqrte` is a compiler intrinsic, and `fxlib.h` declares it
@@ -1186,12 +1186,12 @@ not advance z298's frame.
 Details: [rel-modules.md](rel-modules.md), [rel-module-table.md](rel-module-table.md), [effect-lib.md](effect-lib.md), [effect_module.h](../include/game/effect_module.h), [include/effect/](../include/effect/).
 
 Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161): the attacker turns over 40 ticks to face the target
-(`fn_800ACF80`/`fn_800ACF20`, the turn kept in the work area and undone at tick 0x78), fires spark bursts from four of its attachment points
+(`battle_model_get_rot`/`battle_model_set_rot`, the turn kept in the work area and undone at tick 0x78), fires spark bursts from four of its attachment points
 (ticks 0x28, 0x2E, 0x38, 0x42), lights four exhaust tubes from attachment point 1 towards point 0 (tick 0x37), pulls homing prisms into point 0
 (ticks 0x46 to 0x5B), then explodes at the target at tick 0x6A (the hit tick: `_unresolved` returns 1 there): eight debris, forty tumbling
 flakes, six rising columns of diamonds, a turning beam, discs, an elliptic loop and a camera shake, ending at tick 0x99. The shared steps
 (`src/effect/lib/rkt/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
-with their own line width (`fx_rkt_sparks_step`, between two prim-buffer cursor marks, `fn_800A0A24`/`fn_800A0958`), homing prisms whose head
+with their own line width (`fx_rkt_sparks_step`, between two prim-buffer cursor marks, `gfx_group_begin`/`gfx_group_end`), homing prisms whose head
 covers 1/life of the remaining way each tick (`fx_rkt_hprisms_step`), still beams (`fx_rkt_beams_step`), camera-facing rings that may ride on an
 attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_rkt_flakes_step`). b120 is the rocket launch (exhaust tubes from
 the arm points 6 and 7 at tick 0x16, sprites from the arm points, sparks and debris from attachment point 1 from tick 0x23); b161 is a charge
@@ -1235,7 +1235,7 @@ b179 (decompiled 2026-10-17, run 41) is laid out like b178 and b125's second par
 screen-copy shell of 16 x 33 points round the target that grows from stage 2 and fades when a counter started at stage 4 runs out, a sphere
 of 32 rays from stage 5 (frame 0x1D6), and once the shell is gone eight quads of a screen copy (the target's model texture slot is released
 first) that grow round the target. Every frame it also draws a black full-screen layer at alpha 0x80 at the camera's focal plane, between
-two prim-buffer cursor marks (`fn_800A0A24` / `fn_800A0958`), so the screen darkens for the whole effect. Stages by frame: 2 at 0x1E, 4 at
+two prim-buffer cursor marks (`gfx_group_begin` / `gfx_group_end`), so the screen darkens for the whole effect. Stages by frame: 2 at 0x1E, 4 at
 0x31, 5 at 0x1D6, 10 at 0x2E4 (the centre points switch from the target to the source, the glow quads grow to 300, the spark alpha drops
 to 0x10 and the fade work is told to start). Nothing in the module sets stage 0xFFFF, so the step's glow fade-out and its done state are
 never reached and the effect ends by its frame limit (`_unresolved` returns 5 after frame 0x7D0). The start also fills orbit streams
@@ -1278,29 +1278,29 @@ own offset from the path point (`end.y = e.y`), in both the per-frame update and
 
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
-The card menu ([unit_800C204C.c](../src/game/unit_800C204C.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
+The card menu ([card_menu.c](../src/game/card_menu.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
 (3 columns, up to 55 scroll rows, nine sort comparators: level, HP, ATK, DEF, energy, affinity, class, ...; unowned monsters last),
 the formation editor (10 formations of a marshal and three monsters), the skill-card list (512 cards, three equipped per monster with
 uses left), detail windows and a unit view. There are eight menu pages of four rows, one per face button. Besides the face buttons,
-the shoulder buttons L and R step the grid's sort key (`unk1446[0]`, nine keys shown as icons in the header row between an L and an
-R icon; with X held they step the second key, `unk1446[1]`, which breaks ties) and, in the unit and formation views, turn the detail
-window's page (`unk1443`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
+the shoulder buttons L and R step the grid's sort key (`sort_key[0]`, nine keys shown as icons in the header row between an L and an
+R icon; with X held they step the second key, `sort_key[1]`, which breaks ties) and, in the unit and formation views, turn the detail
+window's page (`detail_page`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
 the 3D preview of the selected monster in modes 3 to 7 (`unk143C` yaw, `unk1438` pitch up to `0x3900`).
 
-The menu's row table (`lbl_8018C950`) keeps Japanese row names too (strings from `0x8017AA3C`: へんせい, しゅつげき, じょうほう, もどる,
+The menu's row table (`cmenu_rows`) keeps Japanese row names too (strings from `0x8017AA3C`: へんせい, しゅつげき, じょうほう, もどる,
 みる, いれかえ, はずす, アイテム, けってい, そうび, つかう), but the draw uses only each row's message id (`row->msg`), so the screen shows
 English. チャレンジ (`0x8017AAB4`) is not in the table: it is in one of two row templates the code copies into page 0 row 1 (チャレンジ in
 ranking mode, しゅつげき otherwise).
 
-Fusion has 7 rules (`lbl_8017A9E8`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
+Fusion has 7 rules (`cmenu_fusion_rules`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
 only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x54`).
 
-Challenge mode is scene 2 with the ranking bit (`CardMenu.unk1459_b6`). `fn_800A7F74` grants a start roster: every monster whose
+Challenge mode is scene 2 with the ranking bit (`CardMenu.unk1459_b6`). `challenge_roster_init` grants a start roster: every monster whose
 `slot_mask` bit 2 is set, the story's start marshals and three of each start-stock card. The player builds a team and then fights up
-to 10 battles (the menu pushes scene 3 and resumes with argument -1). Each is scored (`unk134C[0..9]` and a total), and the finished
+to 10 battles (the menu pushes scene 3 and resumes with argument -1). Each is scored (`round_points[0..9]` and a total), and the finished
 team enters `GameData.ranking[5]` (descending score, `RankEntry` 16 bytes).
 
-Details: [unit_800C204C.h](../include/game/unit_800C204C.h), [save.h](../include/game/save.h).
+Details: [card_menu.h](../include/game/card_menu.h), [save.h](../include/game/save.h).
 
 ### 3.9 Movie playback
 
@@ -1334,7 +1334,7 @@ are the payload.
 the next is in the fields above, namely the roster (owned and seen bits, levels, experience, equipped skills, formation), the ten
 marshal records of the story (unlocked and seen bits, levels, deployment), the ten formations, the skill cards, the gold, `story`,
 `mission` and `story_clear`. The mission script's 16 flag bytes (`HubScript.flag`) are cleared when a map part ends and when a won
-mission advances (`fn_800240F4`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
+mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
 every mission: bit 2 is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), bit 8 when
 it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
 missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
@@ -1348,9 +1348,9 @@ bytes in total. Other sector sizes are refused with message 0x63F, and saving ne
 | `0x00`, `0x20` | comments |
 | `0x40` | banner and five icons (0x4000 bytes from `icon/card_{y,s,j}.bin` by story, RGB5A3) |
 | `0x4200` | header: u16 checksum, u16 version 1 |
-| `0x4400` | payload, 0x1160 bytes (the first `0x114C` bytes of `GameData` rounded up to 32, `fn_800A520C`); the last 0x14 bytes are the start of the player's runtime `ArmySlot[0]` (pointers): they are inside the checksum and a load copies them back (`save.c`, the memcpy of `data_size`), and the game rebuilds that structure before using it |
+| `0x4400` | payload, 0x1160 bytes (the first `0x114C` bytes of `GameData` rounded up to 32, `game_get_save_payload`); the last 0x14 bytes are the start of the player's runtime `ArmySlot[0]` (pointers): they are inside the checksum and a load copies them back (`save.c`, the memcpy of `data_size`), and the game rebuilds that structure before using it |
 
-The checksum (`fn_800D40E4`) is the XOR of every big-endian halfword of the 0x1160 payload bytes, XOR `0x4C6B`; the header (checksum and
+The checksum (`save_checksum`) is the XOR of every big-endian halfword of the 0x1160 payload bytes, XOR `0x4C6B`; the header (checksum and
 version halfwords) is not covered. The version halfword is written after the checksum. (The PC build's saves are PC-native: its `GameData` has a roster of
 `ROSTER_CAP` records and a key table of new monsters before `player.slot`, and it writes version 2; [save.h](../include/game/save.h) under
 `TARGET_PC`.) The UI
@@ -1378,7 +1378,7 @@ header describes the schema. 834 entries (2026-10-22): 241 `code`, 456 `game-tex
 | Thing | Type and range | Empty / invalid |
 |---|---|---|
 | monster id | `u8` in `Formation`, `ArmySlotMonster`, `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset-registry key and script opcodes 36, 41 (opcodes 35, 43 use `u16`); table `0..0xBA` (187), roster `0..0xB0` | `MONSTER_NONE` = `0xBB` in formations and army slots; `0xFF` in rankings and script data (opcode 41 turns a script `0xFF` into `0xBB`); `0` is a valid id. The PC build moves `MONSTER_NONE` to `0xFF` and lets ids `0xBB..0xFE` hold new monsters ([card.h](../include/game/card.h) `MON_*`, [new-monsters.md](new-monsters.md) 11) |
-| card number | `u16`, table `lbl_80179092[0xBC]` | `9999`; entry `0xBB` is the blank card `0x378`. `fn_800A5580` never returns it (its bound is `0xBB`); only `fn_800A55C0(0x378)` reaches it, from the card menu's loose-file picture loop (`unit_800C204C.c`), and the index it gives, `0xBB` = `MONSTER_NONE`, is what `asset_path.c` reads as the blank picture, as it does for any unknown card |
+| card number | `u16`, table `monster_card_numbers[0xBC]` | `9999`; entry `0xBB` is the blank card `0x378`. `monster_card_number` never returns it (its bound is `0xBB`); only `monster_from_card_number(0x378)` reaches it, from the card menu's loose-file picture loop (`card_menu.c`), and the index it gives, `0xBB` = `MONSTER_NONE`, is what `asset_path.c` reads as the blank picture, as it does for any unknown card |
 | marshal | `u8` index of `MarshalDef`, `0..0x38` | `>= 0x39` or `0xFF` |
 | skill card | `u8` index of `SkillDef`, `0..0x3C` | `SKILL_NONE` = `0xFF` |
 | model id | `s16` | `0x270F` |
@@ -1387,30 +1387,30 @@ header describes the schema. 834 entries (2026-10-22): 241 `code`, 456 `game-tex
 
 ### 4.2 Monsters
 
-`MonsterDef` ([card.h](../include/game/card.h), 0x3A bytes x 0xBB at `0x80175540`, getter `fn_800A58D4`) holds the following, in
+`MonsterDef` ([card.h](../include/game/card.h), 0x3A bytes x 0xBB at `0x80175540`, getter `monster_def_get`) holds the following, in
 roughly this order:
 
-- the icon class and the growth class (4 bits, the row of the level table). The class (`unk0_hi`) is the monster type the
+- the icon class and the growth class (4 bits, the row of the level table). The class (`class_id`) is the monster type the
   killer abilities, the class-bound equipment and the class target modes test: 0 Dragon, 1 Spirit, 2 Beast, 3 Warrior, 4 Fiend
   (the game's texts say "Dark Monsters"), 5 Spellcaster, 6 Machine (the passive and equipment descriptions of the text bank name
   them; every playable monster's class matches its type);
 - `slot_mask` and the start energy. `slot_mask` bit 0 = the model has a walk animation (set 4), bit 1 = it has a special-attack
   animation (set 3): without the bit, `model_resolve_set` plays set 0 (idle) for 4 and set 1 (basic attack) for 3; bit 2 = owned at
-  the start of challenge mode (`fn_800A7F74`). (Until 2026-10-22 this file read bits 0 and 1 as "usable in unit slot n".)
+  the start of challenge mode (`challenge_roster_init`). (Until 2026-10-22 this file read bits 0 and 1 as "usable in unit slot n".)
 - the move kind (0 flying, 1 walking, 2 swimming; trait 4 "Aerial" sets 0, marshal ability 0 tests 2) and speed class (0 fastest
   to 4 slowest), the size class (high nibble: unit radius) and the start affinities `aff[3]`;
-- `unk4`, copied to `MonsterStats.unk3` (0..99): the luck stat. It is the critical-hit chance of the attacker (3.6) and the chance that
-  the target avoids a hit or a status (`fn_800B76F0`: `unk3 * 5` in 1,000, `unk3 * 20` while guarding, +750 when the attacker has
-  status 7); trait 15 adds 10. `unk5` is the roster's initiative base (`MonsterRoster.unk2`, lower acts first);
-- `unkA` and `unkB`: the monster's position in the card menu's book order and alphabetical order (sort keys of the
-  `lbl_8018CAD0` comparators, also printed as numbers there);
+- `luck`, copied to `MonsterStats.luck` (0..99): the luck stat. It is the critical-hit chance of the attacker (3.6) and the chance that
+  the target avoids a hit or a status (`battle_target_dodges`: `luck * 5` in 1,000, `luck * 20` while guarding, +750 when the attacker has
+  status 7); trait 15 adds 10. `initiative` is the roster's initiative base (`MonsterRoster.initiative`, lower acts first);
+- `book_order` and `alpha_order`: the monster's position in the card menu's book order and alphabetical order (sort keys of the
+  `cmenu_comparators` comparators, also printed as numbers there);
 - the effect module of the special attack (12 bits plus a 4-bit argument; which monster uses which module: 4.4);
 - base HP/ATK/DEF and the model size x/y/z (tenths of a unit; half extents of the model's bounds, so they set the spacing of
   monsters in battle and the zoom of menu previews);
 - two animation-frame windows (`anim_win`);
 - the passive ability `pas` (the game's "Battle Art"): required level, kind, value. Kind 0 is a status on hit (value high byte =
   status, low byte = chance/duration), 1-7 a bonus of `value` to the attack against class kind-1 (the "-Killer" arts), 8 raises
-  the target's initiative value, 9 may drain energy and 10 makes the attack impossible to dodge (`fn_800B76F0`);
+  the target's initiative value, 9 may drain energy and 10 makes the attack impossible to dodge (`battle_target_dodges`);
 - the special attack `fx`: required level, effect kind, target mode, a mode byte, values (below);
 - three traits: required level, kind, value.
 
@@ -1421,7 +1421,7 @@ beside the user, `link_a`/`link_b`), 2 heal (`eff_val * 100 + level * 50` hundre
 4 revive (the target filter takes the fallen), 5 ATK, 6 initiative and 7 energy up (`eff_up` nonzero) or down by `eff_val`, and 8 a
 damage special usable only while a permanent card with `sub_effect` 2 is equipped (`fn_800C0604`; Basic Insect's Laser Cannon Armor,
 Kuriboh's Multiply), otherwise like 0. `fx.target_mode`: 0 one own monster, 1 all own, 2 the user, 3 one enemy, 4 all enemies, 5 everyone,
-6-12 everyone of class mode-6, 13 everyone with the night trait (`fn_800B7BFC`, `fn_800AE304` filter `1 << (mode - 3)` and `0x400`).
+6-12 everyone of class mode-6, 13 everyone with the night trait (`battle_usable_skills`, `battle_mask_filter` filter `1 << (mode - 3)` and `0x400`).
 
 Byte layout (all multi-byte values big-endian, bit-fields from the top): the 20 bytes at `+0x1A..+0x2D` are one flat run, not three
 overlapping views: `anim_win[2][2]` (4 `u16`, `+0x1A..+0x21`), `pas` (`req_level`, `kind`, `u16 value`, `+0x22..+0x25`) and `fx`
@@ -1450,7 +1450,7 @@ but no army, roster, shop or code constant uses those ids; cut-scenes 45-50 load
 `model_load` turns into records `0xB1`..`0xB3` and `0xB7`; 4.4, "The God summon modules"): `0xB1`, `0xB2` and `0xB3` hold the same meshes and textures as `0xA1..0xA3` (and the title models `0xB8..0xBA`) with a single long animation each (Obelisk 330 frames, Slifer 200, Ra 120) and the archive's own camera and lights (the title models: 124, 90 and 155 frames, five lights; the battle models carry four to five animation sets): the God appears off-screen, rises or unfolds and settles into its standing pose. `0xB7` is Ra's golden sphere (28 DObjs, 54 textures, one 740-frame animation): the sphere rotates and its shell splits open to show feathered wings inside. `0xB1..0xBA` all use the pictures of `0xA1..0xA3`: card numbers `0x372..0x37C` are remapped to
 `0x360..0x362` in the picture lookup.
 
-The card number is the key to the assets. `fn_800A5580(id)` gives the card number, and `fn_800A55C0(card)` returns the first table
+The card number is the key to the assets. `monster_card_number(id)` gives the card number, and `monster_from_card_number(card)` returns the first table
 index with that number, which is the record in `MONSTER.MRG` / `PICTURE.MRG`. Two entries with the same card number therefore share
 model and picture.
 
@@ -1463,9 +1463,9 @@ mode=monster`, 80 ids) or as one of the 7 transformation results (3.8); combinat
 the playable ids can never be owned: the 12 combination results (Cosmo Queen, from Mystical Elf and Dark Elf, is one of them) and
 Obelisk, Slifer and Ra.
 
-`exp` is a `u16`. `fn_800A54A8` returns the level (1..99) as the highest whose threshold in the 100-entry `u16` table at
-`0x801781D8` is reached, and `fn_800A5460` is the inverse. A monster of level L (`fn_800A66F4`) copies base HP/ATK/DEF, energy and
-affinities and then replays the level-ups (`fn_800A63AC`). Per level it takes row `(level - 1) / 5 + growth_class * 20` of the
+`exp` is a `u16`. `exp_to_level` returns the level (1..99) as the highest whose threshold in the 100-entry `u16` table at
+`0x801781D8` is reached, and `level_to_exp` is the inverse. A monster of level L (`roster_init_from_def`) copies base HP/ATK/DEF, energy and
+affinities and then replays the level-ups (`roster_grow`). Per level it takes row `(level - 1) / 5 + growth_class * 20` of the
 growth table (`0x801782A0`, 12 classes x 20 groups x `GrowthRec` {min, max, hp, ?, energy}). It adds a random value in [min, max)
 to ATK and, separately, to DEF, and adds `hp + random` to HP when `max > min` (all capped at 9999, rolls from `HSD_Rand`). Every
 fifth level it adds `energy` (cap 12). The HP roll uses the ATK/DEF range's width: `hp + [0, max - min)`. The record's fourth byte
@@ -1473,7 +1473,7 @@ looks like the top of an HP range (`hp..byte3`, the reading a table editor would
 records `byte3` is not `hp + (max - min) - 1`, so the HP a monster gains per level is not the range the table seems to give (class 11
 group 10: the table says 9..20, the code gives 9..22).
 
-Computed stats (`fn_800A5CFC` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
+Computed stats (`stats_compute` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
 matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
 Next come the arena's terrain bonus (terrain 6) and the marshal affinity. For the affinity, each of the three affinity bytes of
 monster and marshal is compared, and the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`. Three
@@ -1482,7 +1482,7 @@ equipped permanent cards come last, and the results are clamped: HP/ATK/DEF to 0
 
 ### 4.3 Marshals, formations, army slots
 
-`MarshalDef` (0x39 x 10 bytes at `0x80177F9E`, `fn_800A568C`) holds the growth class (a row of the 10 x 3 table at `0x80178750`), the
+`MarshalDef` (0x39 x 10 bytes at `0x80177F9E`, `marshal_def_get`) holds the growth class (a row of the 10 x 3 table at `0x80178750`), the
 initial stats A/B/C, the affinities, and the ability level and kind. `MarshalRec` is 8 bytes per story and slot, and it is saved: it
 holds unlocked/seen bits, the deployed army slot (8 = none), stats 0..10 that grow with level through the same exp table,
 affinities and exp.
@@ -1492,14 +1492,14 @@ affinities and exp.
 `ArmySlotMonster` is 0x24 bytes: `MonsterDef*`, a roster pointer, stats (0x1A) and the id. The map's units and the battle's monsters
 point into this array.
 
-**Unlocking a marshal.** The game has one unlock, `fn_800A7DD8(slot)`: the formation of team slot `slot` becomes the current story's
-start unit (`lbl_8015B000[story][slot]`: marshal and three monsters), the marshal is unlocked and seen (`fn_800A75D8`), and each start
-monster is flagged owned and seen and assigned to the slot (`fn_800A7770`, `fn_800A73AC`). Its callers are the scripts (opcode 35 mode
-2), NEW GAME and the story start from a save (slot 0, `unit_800CCF1C.c`), the title's demo setup and the debug menu (all ten). It does
+**Unlocking a marshal.** The game has one unlock, `start_unit_give(slot)`: the formation of team slot `slot` becomes the current story's
+start unit (`start_units[story][slot]`: marshal and three monsters), the marshal is unlocked and seen (`marshal_set_unlocked`), and each start
+monster is flagged owned and seen and assigned to the slot (`monster_set_owned`, `roster_set_formation`). Its callers are the scripts (opcode 35 mode
+2), NEW GAME and the story start from a save (slot 0, `title.c`), the title's demo setup and the debug menu (all ten). It does
 not look at the player's other teams: a start monster that the player already has in another team (possible in a later story, whose
 start loads the roster of the save) ends up in two formations. It never deploys the marshal (`MarshalRec.army_slot` stays 8). The
 formations of the slots that are still locked are what NEW GAME's clear left, all zero bytes (marshal 0, monsters 0, both valid ids),
-so code that walks the formations must test `fn_800A76B8` (unlocked) first; the game's own users do. The marshal names are text
+so code that walks the formations must test `marshal_is_unlocked` (unlocked) first; the game's own users do. The marshal names are text
 messages `0x172 + MarshalDef index`.
 
 **Marshal 15, Kaflar, is the only one of the 57 marshal ids with no use** (checked 2026-10-23). His name (message 385, `0x172 + 15`)
@@ -1508,58 +1508,58 @@ appears in no other message, his `GENERAL.MRG` record 15 is a portrait of its ow
 table references), no marshal argument in the 56 mission scripts does (enemy squads, battle and meeting conditions, ownership tests,
 removals, `load_model kind=marshal`, dialogue faces), no cut-scene loads him (`load kind=general` uses 0-3, 7-9, `0x11`, `0x14`,
 `0x1B`-`0x1F`, `0x24`-`0x27`, `0x30`, `0x36`-`0x38`), and every kind-5 `asset_load`/`asset_get_image` takes its id from a formation, a
-ranking or a script; a marshal is only ever unlocked through `fn_800A7DD8` (start-unit slots). Isono (56, `0x38`) is not only a cut-scene
+ranking or a script; a marshal is only ever unlocked through `start_unit_give` (start-unit slots). Isono (56, `0x38`) is not only a cut-scene
 face: y03 slot 98 is `enemy_squad marshal=0x38` with one level-1 Winged Dragon #1 (monster 13). Marshal 54 (Mokuba with blank eyes) is a
 cut-scene face only.
 
 **Marshal abilities.** `MarshalDef.ability` is active from `ability_level` (0 = none); its name is message `0x29 + ability`, its
-description `0x814 + ability`. 0 Navy: monsters of move kind 2 (swimming) get a speed class 2 faster (`fn_800A5CFC`); 1 Constructor:
+description `0x814 + ability`. 0 Navy: monsters of move kind 2 (swimming) get a speed class 2 faster (`stats_compute`); 1 Constructor:
 facilities cost three quarters while such a marshal is in the base's garrison; 2 Discount: shop items cost three quarters; 3 Healing:
-+1 hit point per rest tick in a base (3.5); 4 Master of the Egyptian Gods: sets the side's `marshal_active` in battle (`effect.c`),
++1 hit point per rest tick in a base (3.5); 4 Master of the Egyptian Gods: sets the side's `marshal_active` in battle (`battle.c`),
 which the God summon needs. The three marshal stats map to the growth table's columns as A = ATK/DEF, B = HP, C = energy (the
 period in levels after which each stat grows by one, up to 10).
 
 ### 4.4 Skill cards
 
-`SkillDef` (0x3D x 0xE at `0x801788BE`, `fn_800A5660`) has a `category`: 0 is a permanent stat card adding `value` to ATK, and 5-9
+`SkillDef` (0x3D x 0xE at `0x801788BE`, `skill_def_get`) has a `category`: 0 is a permanent stat card adding `value` to ATK, and 5-9
 are usable attack cards that add the user's power. `target_mode` (0-13) is shared with the special-attack target modes. `effect`
-picks the battle phase `0x45 + effect`: 0 heal (`fn_800B51C0`), 1 revive (`fn_800B4F7C`), 2 damage (`fn_800B4A40`), 3 status
-(`fn_800B4854`), 4 buff (`fn_800B44E4`), 5 debuff (`fn_800B4308`), 6 combination, 7 summon (the God cards). The rest of the record is
+picks the battle phase `0x45 + effect`: 0 heal (`battle_fx_heal`), 1 revive (`battle_fx_revive`), 2 damage (`battle_fx_damage`), 3 status
+(`battle_fx_skill_status`), 4 buff (`battle_fx_buff`), 5 debuff (`battle_fx_debuff`), 6 combination, 7 summon (the God cards). The rest of the record is
 `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id.
 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
 The category says who may carry a card (`fn_800C7C78`, the card menu's list for one monster): 1-3 anyone (1 the healing and
-revival cards, 2 the other battle items, 3 the map-use cards, of which only the two `--DUMMY--` entries 0x3A and 0x3B exist, see below), 4 a transformation item for the monsters of the 7-rule table `lbl_8017A9E8` (monster,
+revival cards, 2 the other battle items, 3 the map-use cards, of which only the two `--DUMMY--` entries 0x3A and 0x3B exist, see below), 4 a transformation item for the monsters of the 7-rule table `cmenu_fusion_rules` (monster,
 equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching magic trait, 4.2). For a permanent card (category 0)
 `target_mode` is the equipment restriction: 0 any monster, 1-7 class `target_mode - 1`, 8 Spirit or Warrior, 9 the three Harpie Ladies
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
 1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
-cannot be dodged, 4 +1 energy and +10 luck (`fn_800A5CFC`). The first byte
+cannot be dodged, 4 +1 energy and +10 luck (`stats_compute`). The first byte
 of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
 
 **Cards 58 and 59, the map-use category.** Category 3 is the category of cards used on the map: the map's USE menu
-(`fn_80009274`) accepts categories 1 and 3, and the map effect step (`fn_80008F64`) has cases for effects 8, 9 and 10 that are empty
+(`map_item_usable`) accepts categories 1 and 3, and the map effect step (`map_item_apply`) has cases for effects 8, 9 and 10 that are empty
 and return 0, so nothing happens and no use is spent. The only category-3 cards are 58 (`0x3A`) and 59 (`0x3B`), shown as message
-`0x58C` / `0x58D` "--DUMMY--". Their internal names are the only non-ASCII entries of the name table `lbl_80178C14`, which nothing reads
+`0x58C` / `0x58D` "--DUMMY--". Their internal names are the only non-ASCII entries of the name table `skill_dev_names`, which nothing reads
 (no `main.dol` code, and no relocation of the 233 effect modules points into `0x80175540`-`0x80179200`): ワームホール (Wormhole,
 `0x80179063`) and こだいのつぼ (Ancient Jar, `0x80179070`). Card 58: `target_mode` 1, effect 10; card 59: `target_mode` 2, effect 8; both
-price 400, refill 200, 2 uses, no effect module. Used on the map, card 58 (`fn_800091B0` returns 2) still plays the "used" sound `0x900B`
+price 400, refill 200, 2 uses, no effect module. Used on the map, card 58 (`map_item_use` returns 2) still plays the "used" sound `0x900B`
 and enters the used-item phase, because the caller ignores the empty case's result (asm `0x8001E388`-`0x8001E3C4`); card 59 (returns 3)
-does nothing, not even a sound. Effect 9 is stubbed the same way and no card uses it. In battle `fn_800B7A00` offers no targets for
+does nothing, not even a sound. Effect 9 is stubbed the same way and no card uses it. In battle `battle_skill_targets` offers no targets for
 categories 0, 3 and 4, so neither card is ever offered to the player or the computer (their battle phases, `0x45 + effect` at
 `0x800BDC48`, would be `0x4D`, the combination step, and `0x4F`, in the heal chain). No source gives either card: no shop, base prize,
 mission reward, give line (the scripts give only monsters and start units) or skill slot of an enemy or start unit, and opcode 35
 mode 1 (give a skill card) is never used. Inference: they are cut map items.
 
 **The God summon modules b177-b179.** A basic attack plays `b<n>` for monster *n*, and monsters `0xB1-0xB3` never fight, but
-the three modules are used: they are the summon animations. When a God card summons (skill effect 7, `fn_800B3DB8`), battle phase
-`0x6F` starts cut-scene `9000/n` (`fn_800D378C(0x055D4A80 + n)`, n = god - 0xA1 + side * 3: scripts 45-47 for the player's Obelisk,
+the three modules are used: they are the summon animations. When a God card summons (skill effect 7, `battle_fx_summon`), battle phase
+`0x6F` starts cut-scene `9000/n` (`evt_start_id(0x055D4A80 + n)`, n = god - 0xA1 + side * 3: scripts 45-47 for the player's Obelisk,
 Slifer, Ra, 48-50 for the enemy's). Each cut-scene loads module `b177`, `b178` or `b179` with `load kind=module_b` (which also puts sound
 bank `0xB2`-`0xB4` into group 2 or 5), loads the appearance model (card `0x372`-`0x374` = monster `0xB1`-`0xB3`; Ra's also `0x379` =
 `0xB7`, the golden sphere) into model slot 0x10 (and 0x11 or 0x13), starts the module with `effect slot=0 kind=0 id=177..179`
 (argument 1 for the player, 4 for the enemy; masks b = 0x10 or 0x12, c = 0, Ra 0x11 or 0x13) and plays the module's cue slot
-(`0xB1`-`0xB3`) through `fn_800D1BE4` while it runs. In the PC gallery (outside their cut-scene) b177 flashes white and then shows
+(`0xB1`-`0xB3`) through `evt_run_cues` while it runs. In the PC gallery (outside their cut-scene) b177 flashes white and then shows
 light rays and floating orbs (ends after 330 ticks), b178 rolls pale pink smoke over the arena, b179 blacks the screen, then grey smoke
 and a swirling zoom blur (both run past 400 ticks).
 
@@ -1568,7 +1568,7 @@ and a swirling zoom blur (both run past 400 ticks).
 the module as its start argument (the third argument of `effect_start_simple`). A basic attack has no entry: monster *n* always plays `b<n>`
 (3.7). 67 of the 187 monster entries and 42 of the 61 skill cards name a module. Every one of the 50 modules on the disc is used, and
 one entry names a slot that holds no module: skill card 50 (Electro-Whip) names `z306`, whose 0x8000 bytes are all zero on the disc
-(it is never started: the card is category 0, a permanent stat card, with no uses, and `fn_800B7A00` accepts only categories 1, 2 and 5-9 from the battle item command). Only `z261` and `z273` are started with an argument other than 0
+(it is never started: the card is category 0, a permanent stat card, with no uses, and `battle_skill_targets` accepts only categories 1, 2 and 5-9 from the battle item command). Only `z261` and `z273` are started with an argument other than 0
 (`z261` 0-3, `z273` 0-2). In both the argument is a colour choice: the module's entry function passes it (its `cmd`, the start argument) to the
 aura's start body, which picks the colours of the parts and the sparkle's cell in the texture atlas from it and changes nothing else (sizes,
 timing and shape are the same for every argument). `z261` (support aura, `fx_sup_init`): 0 orange-red, 1 yellow (Moisture Creature, Bless of
@@ -1640,7 +1640,7 @@ near end follows the source's attachment point 0, a second funnel part whose orb
 (restarted with fresh textures at frame 0x94), and 256 sparks spiralling out of the source's attachment points 1..5 (spark *i* from point
 *i* mod 5). It ends at frame 0x118 at the latest. Slifer the Sky Dragon (`z163` for 162, `z181` for 181; `z181`'s disc offsets are ten times
 larger) draws, besides streams, strands and discs around every target point, a screen halo: four rectangles at the screen plane textured
-with the screen copy of the source monster's model (`fn_80097990` of the first monster of the first target mask, taken every frame),
+with the screen copy of the source monster's model (`model_capture_simple` of the first monster of the first target mask, taken every frame),
 grown by the halo's progress, so the monster's picture seems to swell out of itself. Its timeline (effect function, 0x12C frames at most):
 the halo is on from frame 0 and fades from 0xC8 (its four levels move by 0x100 a frame); the main part starts its streams at frame 0x28
 (stage 1), its rings at 0x32, its helix and wave block at 0x78 together with the strands (stages 3 and 4, both at 0x78), its orbiting
@@ -1783,22 +1783,22 @@ off. The game itself only reaches them through the pointer table. `UnitSetup` (0
 marshal byte and type and three monsters (a byte, id, three skill ids). The header calls the per-monster byte `exp`, but it is
 passed to the roster builder as a level. The player's start units are `UnitSetup[3][10]` at `0x8015B000`.
 
-When armies are built (`fn_800A7B1C` for the enemy, `fn_800A8280` for a further hero), 30 levels are added per story already
+When armies are built (`mission_setup_enemy` for the enemy, `game_next_hero_setup` for a further hero), 30 levels are added per story already
 cleared. That is how later playthroughs get harder.
 
-The three `MissionDef` fields after `stage` drive the unit screen before a mission (`fn_800C9DB0` in the card menu):
+The three `MissionDef` fields after `stage` drive the unit screen before a mission (`cmenu_preselect_units` in the card menu):
 
 | Field | Getter | Meaning |
 |---|---|---|
-| `unk1` (u8) | `fn_800A52C0` | how many of the player's units may go (the "n/max" counter, `CardMenu.unk1456`, when the menu is the player's own pre-mission screen) |
-| `unk2` (u16) | `fn_800A53D0` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
-| `unk4` (u16) | `fn_800A5348` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
+| `unk1` (u8) | `mission_get_deploy_max` | how many of the player's units may go (the "n/max" counter, `CardMenu.deploy_max`, when the menu is the player's own pre-mission screen) |
+| `unk2` (u16) | `mission_get_allowed_mask` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
+| `required` (u16) | `mission_get_required_mask` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
 
 Unit records (`UnitSetup`, also the debug duels' `BattleSetup.foe`) use these values: a marshal byte of `0x39` or more leaves the slot
 empty (the retail tables use 99 in the start units and 255 in the enemy armies; the readers only test `marshal < MARSHAL_COUNT`), and a
-monster id of `0xFF` in an enemy unit is an empty place (`fn_800A58D4` and `fn_800A6C94` return NULL for it, so no stats are built).
-Both "exp" bytes are levels: the marshal's goes to `fn_800A5C28` (or `fn_800A5B7C`), each monster's to `fn_800A66F4`; the retail
-levels are 1 to 99. The debug duels (`BattleSetup[2][10]` at `0x8015AE80`) are offered by `fn_800A789C` for set 0 entries 0 to 6 and
+monster id of `0xFF` in an enemy unit is an empty place (`monster_def_get` and `roster_get` return NULL for it, so no stats are built).
+Both "exp" bytes are levels: the marshal's goes to `marshal_init_level` (or `fn_800A5B7C`), each monster's to `roster_init_from_def`; the retail
+levels are 1 to 99. The debug duels (`BattleSetup[2][10]` at `0x8015AE80`) are offered by `debug_duel_setup` for set 0 entries 0 to 6 and
 set 1 entries 0 to 9; set 0's entries 7 to 9 are never reached.
 
 ### 4.6 Arenas, stages, time of day
@@ -1813,38 +1813,38 @@ The three environments are the times of day: morning, day and night (`debug_var[
 "stories", an old name. Arena i loads `Model/BATTLEii.MRG` (`BATTLE19` is empty), and stage i loads `Model/LOCALii.MRG` (`LOCAL27-29`
 are empty), with model ids `5000 + 100 * stage + n`.
 
-`fn_800C1D08` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
+`battle_enter` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
 
-**How the readers use the records.** The battle (`effect.c`, the arena set-up before `fn_800C13C4`) and the map (`map_stage_setup`,
-`fn_8001B968`, `fn_8001C464`) read the same layout differently:
+**How the readers use the records.** The battle (`battle.c`, the arena set-up before `battle_setup_models`) and the map (`map_stage_setup`,
+`map_env_unpack`, `map_lights_init`) read the same layout differently:
 
 - Placement flags in a battle, for time of day t (0 to 2): `flags_e` bit `2t + 1` shows the object, bit `2t + 2` shows it in one
-  battle of ten (`HSD_Rand`); the fog flag (`fn_80096D20`) of time t is bit `6 + t` of the halfword `flags_e << 8 | flags_f` (so
-  `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`fn_80096D74`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
-  battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`fn_80096E18`) to whether
+  battle of ten (`HSD_Rand`); the fog flag (`model_set_fog`) of time t is bit `6 + t` of the halfword `flags_e << 8 | flags_f` (so
+  `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`model_set_shadow_pass`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
+  battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`model_set_user_flag`) to whether
   any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`model_set_pobj_mask`), 0 = no mask. The map reads only
   the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
   The original source declared the two flag bytes as one `u16` of bit-fields (MSB first: 7 visibility bits, 3 fog bits, 3 shadow bits,
-  3 unused) and the light `flags` byte as a 4-bit type above 4 option bits: `fn_800C159C` reads the fog bits with one `lhz` and
+  3 unused) and the light `flags` byte as a 4-bit type above 4 option bits: `battle_build_arena` reads the fog bits with one `lhz` and
   reloads the light byte for the type (console-only views in `scene_def.h`, lane C1 2026-10-21).
 - Lights in a battle: all eight, the type from the high nibble of `flags` (light.h types 0 to 6), creator flags from the low bits
   (bit 0 -> `LOBJ_DIFFUSE`, 1 -> `LOBJ_SPECULAR`, 2 -> `LOBJ_ALPHA`, 3 -> the shadow map `0x8000`). `desc` is read as the record of that
   type: 3 `HSD_LightPointDesc` {ref_br, ref_dist, dist_func}, 5 `HSD_LightSpotDesc` {cutoff, spot_func, ref_br, ref_dist, dist_func},
   4 and 6 `HSD_LightAttn` {a0, a1, a2, k0, k1, k2}. The retail arenas' 480 lights are 303 empty, 57 ambient, 55 infinite, 59 point,
   2 point with attenuation and 4 spot lights (all `0x51`, cutoff 90); no type 6.
-- Lights on the map: only lights 0, 1 and 2 of each environment, always created as ambient, infinite and point (`fn_800A4A68`,
-  `fn_800A48BC`, `fn_800A46E4`; the type nibble and the shadow bit are not read), light 2's `desc` as an `HSD_LightPointDesc`;
+- Lights on the map: only lights 0, 1 and 2 of each environment, always created as ambient, infinite and point (`light_set_ambient`,
+  `light_set_infinite`, `light_set_point`; the type nibble and the shadow bit are not read), light 2's `desc` as an `HSD_LightPointDesc`;
   slots 4 to 7 are removed (slot 3 is left as it was). The three environments become clock keys that start at 07:00, 17:00 and
   19:00 and blend into the next one during the last 1, 1 and 2 hours (the time triples `{7, 1, 17}`, `{17, 1, 19}`, `{19, 2, 7}` in
-  `fn_8001B968`): light colour and position and the point light's `ref_br` and `ref_dist` step linearly; of the fog, `fn_8001BB30`
+  `map_env_unpack`): light colour and position and the point light's `ref_br` and `ref_dist` step linearly; of the fog, `map_fog_update`
   sets and steps only the colour (RGB, the alpha is not used) and the end distance, not the type and the start.
 - Fog types (`fog_set`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
   refused and leaves the previous fog in place.
 - Joint masks (`joint_mask[t]`, the PObjs hidden at time of day t): only one placement of all 20 arenas and 27 stages has one, arena 2's
   piece 1 (model 201): `0xB` in the morning and at night (PObjs 0, 1 and 3 hidden) and `0x4` by day (PObj 2 hidden): the sunset strip on
   the sea is shown only by day. `model_draw` sets both cull flags (`0xC000`) on the masked PObjs for the draw and copies the file's flags
-  back afterwards (`model_set_cull_flags(slot, NULL, 0)`, from the copy `fn_80095318` made at load); the PObjs are counted by
+  back afterwards (`model_set_cull_flags(slot, NULL, 0)`, from the copy `model_pobj_restore_cull` made at load); the PObjs are counted by
   `model_for_each_pobj` from the first model set's root joint, DObjs and their PObjs in order, children depth first, not below an
   instance joint, at most 256.
 - Every arena has scenery at all three times of day (the placements of arenas 4, 5 and 7 to 10 show their ground and buildings in the
@@ -1885,7 +1885,7 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | facility descriptions | `0x9C6 + slot` |
 
 (The map's unit info and its tool tips show `0x1AB` with icon `0x36` while `pas.req_level` is reached and `0x266` with icon `0x35`
-while `fx.req_level` is reached, `unit_800060C8.c`; until 2026-10-22 this table called both pairs special-attack texts.)
+while `fx.req_level` is reached, `map.c`; until 2026-10-22 this table called both pairs special-attack texts.)
 
 There is no per-monster flavour text. The blocks are laid out for ids `0..0xB6`, so ids `0xB7..0xBA` would read the next block.
 For ids `0xBB..0xFE` the six formulas land in six ranges that do not overlap (names `0x172..0x1B5`, special 1 `0x266..0x2A9`, special 2
@@ -1943,9 +1943,9 @@ The disc image is 1,459,978,240 bytes. It has 179 files under `files/` plus the 
 |---|---|---|
 | `y01..y11.lsc`, `Y12..Y23.lsc`, `S01..S22.lsc`, `J01..J11.lsc` | 56 | mission scripts (3.3); the game asks for lowercase names (`y%02d.lsc`, `s%02d.lsc`, `j%02d.lsc`) |
 | `map000_map_000.dat`..`map025_...` | 26 | terrain: 91 x 91 `f32` heights (row stride 0x16C), 90 x 90 `u8` terrain ids at `+0x8164`, 24 zero bytes; 0xA120 bytes |
-| `MAP000W.DAT`..`MAP025W.DAT` | 26 | 103 `Vec` (1,236 bytes), identical in all files; loaded with every mission (`hub_enter`, and `fn_80025724` on the debug path and when the map reloads after a battle) into the buffer `fn_8002B86C` (0x600 bytes before the mission script), which no code reads |
+| `MAP000W.DAT`..`MAP025W.DAT` | 26 | 103 `Vec` (1,236 bytes), identical in all files; loaded with every mission (`hub_enter`, and `map_enter` on the debug path and when the map reloads after a battle) into the buffer `map_get_world_file` (0x600 bytes before the mission script), which no code reads |
 | `Model/MONSTER.MRG` | 1 | 187 HSD archives of `0x80000` bytes (98,041,856), record = card-number table index |
-| `Model/SCENE.MRG` | 1 | 24 event-script models, cut by the offset table `lbl_8018CD94` |
+| `Model/SCENE.MRG` | 1 | 24 event-script models, cut by the offset table `evt_scene_mrg_offsets` |
 | `Model/BATTLE00..19.MRG`, `LOCAL00..29.MRG` | 50 | 1 to 16 scenery archives per file (390 in all), cut by 21-word offset tables in the DOL (room for 20); `BATTLE19`, `LOCAL27-29` are 0 bytes |
 | `texture/*.MRG` | 7 | TPL archives (5.2) |
 | `effect/B_MODULE.MRG`, `Z_MODULE.MRG` | 2 | REL modules (3.7) |
@@ -1976,11 +1976,11 @@ read the same UV array). Display lists use quads (`0x80`) and triangle strips (`
 their DObjs on the skeleton root (`JOBJ_SKELETON_ROOT`; Blue-Eyes' joint 2, flags `0x00050186`, its ancestors `JOBJ_ROOT_OPA` only) as
 envelope PObjs of up to ten envelopes; a vertex's `TEX0MTXIDX` is `30 + PNMTXIDX` (`GX_TEXMTX0 + 3 * slot`, the matrix
 `SetupEnvelopeModelMtx` loads for normal-projection texture layers). PObj flags are `0xA002` for envelope PObjs culled at the back: bits
-0 and 1 copy the cull bits 14 and 15 (`fn_80095318` restores the cull flags from them after a PObj mask was applied). Rigid monsters
+0 and 1 copy the cull bits 14 and 15 (`model_pobj_restore_cull` restores the cull flags from them after a PObj mask was applied). Rigid monsters
 (Robotic Knight: 46 joints, 55 DObjs) have no skeleton root and hang each piece on its joint. Textures can share texel data between
 image descriptors (the title Obelisk, 0xB8: one 768x384 texel block behind seven descriptors), and non-power-of-two sizes occur on
 clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`model_set_cull_flags`, masks from
-battle placements in `effect.c`, event scripts and `unit_8009C110.c`), so PObj order is part of a model's contract with the game.
+battle placements in `battle.c`, event scripts and `unit_8009C110.c`), so PObj order is part of a model's contract with the game.
 
 ### 5.2 HSD archives and TPL textures
 
@@ -1994,7 +1994,7 @@ The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build
 and `EFFECT.MRG` (1).
 
 Three `SYSTEM.MRG` pictures are never drawn (checked 2026-10-23). `title.tpl` (member 5) has 19 images, and the title code
-(`fn_800CD2D4`, `fn_800CCF1C`) draws 0-12, 13-15, 16 and 17; image 18, a 150 x 76 CMPR logo of the Japanese edition (遊戯王デュエルモンスターズ8
+(`title_draw_image`, `title_draw_blend_image`) draws 0-12, 13-15, 16 and 17; image 18, a 150 x 76 CMPR logo of the Japanese edition (遊戯王デュエルモンスターズ8
 破滅の大邪神, "Yu-Gi-Oh! Duel Monsters 8: Reshef of Destruction"), is used by nothing (the other system lookups in the battle, the card
 menu and the cut-scenes use subs 0, 1, 2, 3 and 6). `loading.tpl` (member 4: a 240 x 64 purple speech bubble, a 640 x 298 round mascot with
 a red rim, top hat and white gloves, a 64 x 128 green arrow) is never loaded at all: `asset_load(0, sub)` is called for subs 0, 1, 2, 3, 5
@@ -2028,7 +2028,7 @@ The Konami driver ([src/sound/](../src/sound/), [include/sound/](../include/soun
 - 8 group records, 6 pending stream requests and a 32-entry event queue;
 - two volumes, the output mode and the reverb (`AXFXReverbStd`).
 
-The driver runs from the AX frame callback (every 5 ms = 160 samples at 32 kHz; `fn_800DC1E8` -> `fn_800DC5FC`) and from the game's
+The driver runs from the AX frame callback (every 5 ms = 160 samples at 32 kHz; `sd_ax_callback` -> `sd_update_voices`) and from the game's
 per-frame poll. Samples live in ARAM and move by ARQ requests, and DVD reads land in main memory first. The driver never frees a
 voice to the SDK. Finished voices are parked at priority 1 and stolen first, so the pool fills to 64 and stays there.
 
@@ -2052,20 +2052,20 @@ quieter masters of bank `0xBC`'s voice block (33-62, 6.6): they line up one to o
 
 | Ids | Meaning |
 |---|---|
-| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `fn_800E25F4`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
+| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `sd_command`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
 | `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored |
 
 `snd_fade(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
-group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `fn_800B9BBC`). Two master volumes plus a
+group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `battle_mon_load_sounds`). Two master volumes plus a
 mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated record lists (35 command kinds, a jump
-table; pointer table of 69 entries at `0x8018E118`). The runner (`fn_800DEC70`, through `fn_800DEC44`) receives the sound id as a
-`u16` and stores it as the id of every stream request it queues (`fn_800DFEC8`, `SndStreamReq.id`); the dispatcher passes the whole
+table; pointer table of 69 entries at `0x8018E118`). The runner (`sd_script_run`, through `sd_script_run_ok`) receives the sound id as a
+`u16` and stores it as the id of every stream request it queues (`sd_stream_request`, `SndStreamReq.id`); the dispatcher passes the whole
 command word, so only its low 16 bits survive.
 
-What the scripts of `0x10nn` do (`lbl_8018E118`, [unit_800E25F4.cpp](../src/sound/unit_800E25F4.cpp); commands: 1 voice mask, 2 and 6
+What the scripts of `0x10nn` do (`sd_event_scripts`, [sd_init.cpp](../src/sound/sd_init.cpp); commands: 1 voice mask, 2 and 6
 start the `str.pac` stream of header entry `key` on stream voice `slot` with fade, delay and volumes, 4 and 5 volume/pitch ramps,
 16 fade a mask, `type` 3 = then stop, 32 and 33 set voice volumes). Single tracks are a stereo pair of header entries (2n, 2n + 1) on
 voices 4 and 5: `0x1001`-`0x1008` entries 2-17, `0x1034`/`0x1035` 18-21, `0x1040`, `0x1042`, `0x1043` 22-27, `0x1016`, `0x1018`,
@@ -2085,11 +2085,11 @@ pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or 
 `0xFF`: cards 0, 2, 3, 4, 6, 8, 9, 25, 26, 31, 34, 35, 44, 48, 50 and 53-60), and neither do monster slots `0xB7-0xBA`. Each slot has 64 four-byte
 `SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
 flag), `anim` (10 bits, a tick of the attack effect, below) and `sound` (`0x9000 | index in the actor's bank`). While an attack
-effect runs, battle and cut-scene code walk the actor's slot and play the cues for that tick (`fn_800B99B0`, `fn_800B9A90`,
-`fn_800D1BE4`). The value compared with `anim` is the running effect slot's tick count (`effect_slot_age`), so a cue is a sound at a given tick of the
-attack effect. The battle (`fn_800B9A90`) plays a monster's slot with triggers 1 (basic attack) and 3 (special attack) into its group
-(1-6, bank `MON_ART(id) + 1`), and a skill card's slot (`0xBB + card`, `fn_800B99B0`) with any type into group 0 (bank `0xBC`). The
-cut-scene player (`fn_800D1BE4`) plays the slot of a running kind-0 module (`m->id`) with any type, into group `arg + 1`: the God
+effect runs, battle and cut-scene code walk the actor's slot and play the cues for that tick (`battle_skill_cues`, `battle_mon_cues`,
+`evt_run_cues`). The value compared with `anim` is the running effect slot's tick count (`effect_slot_age`), so a cue is a sound at a given tick of the
+attack effect. The battle (`battle_mon_cues`) plays a monster's slot with triggers 1 (basic attack) and 3 (special attack) into its group
+(1-6, bank `MON_ART(id) + 1`), and a skill card's slot (`0xBB + card`, `battle_skill_cues`) with any type into group 0 (bank `0xBC`). The
+cut-scene player (`evt_run_cues`) plays the slot of a running kind-0 module (`m->id`) with any type, into group `arg + 1`: the God
 summon cut-scenes use slots `0xB1-0xB3` this way (4.4). Item cue sounds are `0x903F-0x904E`.
 
 ### 6.5 Samples and streams
@@ -2107,12 +2107,12 @@ Details: [sound-splits.md](sound-splits.md), [driver_state.h](../include/sound/d
 ### 6.6 What the game plays, and unused sounds
 
 Every way to a sound (2026-10-22): `snd_play`/`snd_fade` constants in the game code (no effect module calls the sound interface),
-the battle music choice (`fn_800C0F4C`: `battle_bgm[story][enemy is army slot 0]` = `0x1016`/`0x1019`, `0x1020`/`0x1022`,
+the battle music choice (`battle_start_music`: `battle_bgm[story][enemy is army slot 0]` = `0x1016`/`0x1019`, `0x1020`/`0x1022`,
 `0x1029`/`0x102B`; boss marshals `0x1031`-`0x1033`; `0x1018` for units without a marshal; `0x103F` in challenge mode), mission
 scripts (opcode 64), cut-scenes (opcodes 13, 14), the cue slots of the monsters that can fight (start units, mission enemy armies,
 script squads and gifts, the combination and fusion results and the Gods' second forms: all of `0..0xB0` and `0xB4-0xB6`), the skill
 cards' cue slots and the God summon cut-scenes' slots, and the sound event scripts (`0x10nn`, only streams). The timed sequences
-(`0xFnnn`) hold no entries and nothing plays one. `snd_play(0x44)` in `scene_exit` for scene 6 (the map scene's exit, 0x8009C1D8, after `fn_800240F0`) has kind 0 and
+(`0xFnnn`) hold no entries and nothing plays one. `snd_play(0x44)` in `scene_exit` for scene 6 (the map scene's exit, 0x8009C1D8, after `map_exit`) has kind 0 and
 plays nothing (probably meant `0x1044`, which nothing else plays: in one call it resumes voices 0-3, starts a 14 s ramp to 127 on fade
 slot 1 and a 50 ms fade-to-stop on fade slot 0, so it would cut the map music). The debug menu's SE&BGM row can play any id.
 
@@ -2152,11 +2152,11 @@ The last column says whether a player can see the effect.
 |---|---|---|
 | effect module b166 `_unresolved` (frame 0x1E spawn) | each of the five debris pieces per ring is spawned after `if (i >= 0)` on the ring loop index instead of the slot returned by the free-slot search, so with all 80 debris busy it would write `debris[-1]` (inside the work area, before the array). Only 50 are spawned, so it never happens in play (link lane 15, 2026-10-24) | no |
 | `pad.c` `game_pad_adjust_sticks` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
-| sound driver `fn_800DFC90` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
-| sound driver, streams (`fn_800E1B44`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. Only two of those three bytes are sample history (`loop_yn2`, `loop_yn1`); the third is the predictor/scale byte. Streams run at 44.1 kHz; in a simulation the decoder recovers within about 50-400 samples, with errors of about 2,700-17,000 LSB (open: whether AX reloads `yn1`/`yn2` for stream voices at a loop at all). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
-| map script interpreter `fn_8002066C` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 writes 0xBB back into the loaded script where a monster byte was 0xFF (a second run of the same command in one mission would then take the "monster present" path for an empty slot and write its three skill slots through the slot's NULL roster pointer; no retail script is known to run one command twice); opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); (opcode 41's double `pc` step on its finish path is not a slip: the command spans two 16-byte slots, its argument bytes run up to 0x14); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `fn_80025724` indexes the unit groups with the scale loop's leftover counter (0x27, out of range) in its mode-9 branch (row below). | not known to be hit |
-| map HUD (`fn_8000EEA4`, `fn_80010B28`, `fn_8001236C`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
-| map scene enter `fn_80025724` | on a return from a battle (`MapScene.mode` 9) it refreshes the player units' `move_kind` and `speed_class` through `g_map_units[n][k]`, where `n` is the counter of the model-scale loop just before (`li r20,0x14` ... `cmpwi r20,0x27` at 0x80026288-0x800262A0, calling `model_set_scale`), left at 39 (the asm: `mulli r0, r20, 0x1900` at 0x8002641C). So the two byte stores per player unit land at `0x801CDCA8 + 0x1B/0x1C + k * 0x320`, inside `snd_if`'s cue table (`snd_if` at `0x801C1060`, `SndIfState.cues`, 0x100 bytes per slot), and the player units keep the speed classes they had. Units 1-5 and 7-8 hit unused cue words (0xFFFFFFFF in the slots of skill cards 17, 20, 23, 26, 29, 36 and 39); the sixth player unit (`k` = 5) hits slot 0xDC, skill card 33 (Dian Keto the Cure Master): the low byte of its cue 0 sound `0x903F` becomes `move_kind` (sound `0x9000 + move_kind`) and the first byte of cue 1 (type, mode and the top of the animation id) becomes the speed class. The cue table is loaded once at boot, so the change lasts until a reset. The PC build skips the stores. | yes: with six or more player units on a map, a battle return changes the sound (and cue 1's animation match) of Dian Keto's card until reset |
+| sound driver `sd_event_post` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
+| sound driver, streams (`sd_stream_loader_step`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. Only two of those three bytes are sample history (`loop_yn2`, `loop_yn1`); the third is the predictor/scale byte. Streams run at 44.1 kHz; in a simulation the decoder recovers within about 50-400 samples, with errors of about 2,700-17,000 LSB (open: whether AX reloads `yn1`/`yn2` for stream voices at a loop at all). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
+| map script interpreter `map_script_step` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 writes 0xBB back into the loaded script where a monster byte was 0xFF (a second run of the same command in one mission would then take the "monster present" path for an empty slot and write its three skill slots through the slot's NULL roster pointer; no retail script is known to run one command twice); opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); (opcode 41's double `pc` step on its finish path is not a slip: the command spans two 16-byte slots, its argument bytes run up to 0x14); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `map_enter` indexes the unit groups with the scale loop's leftover counter (0x27, out of range) in its mode-9 branch (row below). | not known to be hit |
+| map HUD (`map_draw_unit_info`, `map_draw_monster_status`, `map_draw_base_status`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
+| map scene enter `map_enter` | on a return from a battle (`MapScene.mode` 9) it refreshes the player units' `move_kind` and `speed_class` through `g_map_units[n][k]`, where `n` is the counter of the model-scale loop just before (`li r20,0x14` ... `cmpwi r20,0x27` at 0x80026288-0x800262A0, calling `model_set_scale`), left at 39 (the asm: `mulli r0, r20, 0x1900` at 0x8002641C). So the two byte stores per player unit land at `0x801CDCA8 + 0x1B/0x1C + k * 0x320`, inside `snd_if`'s cue table (`snd_if` at `0x801C1060`, `SndIfState.cues`, 0x100 bytes per slot), and the player units keep the speed classes they had. Units 1-5 and 7-8 hit unused cue words (0xFFFFFFFF in the slots of skill cards 17, 20, 23, 26, 29, 36 and 39); the sixth player unit (`k` = 5) hits slot 0xDC, skill card 33 (Dian Keto the Cure Master): the low byte of its cue 0 sound `0x903F` becomes `move_kind` (sound `0x9000 + move_kind`) and the first byte of cue 1 (type, mode and the top of the animation id) becomes the speed class. The cue table is loaded once at boot, so the change lasts until a reset. The PC build skips the stores. | yes: with six or more player units on a map, a battle return changes the sound (and cue 1's animation match) of Dian Keto's card until reset |
 | `texp.c` `HSD_TExpSetReg` | assembles TEV constants in an uninitialised local array `GXColor reg[8]`, so some constant-colour calls carry stack garbage in channels the TEV does not use. | no |
 | `model.c` `model_load` | in a load mode other than 0, 1 or 2 (retail uses 2) the file-name buffer is left uninitialised. | not reachable in retail |
 | effect library: `fx_orbs100_draw` | adds an angle base that nothing sets (a caller register); `fx_bolts_step` mode 0 reads an uninitialised count (unreachable from the known spawns); b070 finds free sprite slots over 90 entries while its pool holds 60, b069 free tube slots over 4 of 6; the chain modules (b001, b003, b127) leave the orb area unset if their effect texture is missing; b053 searches free tails over 16 entries with a pool of 10, b160 free discs over 4 with a pool of 3; z098 spawns its big kite without checking the slot (a slot of -1 cannot happen in practice); the path stream (z097, z149) builds its direction vector from a point nothing sets and sets up a second quad prim that it never draws; b099/b100's 32-stream placer discards two sine results. The streams modules' `_unresolved` (b099, b100) returns 0 from the start call even when the init failed to load its textures (the caller cannot tell a failed start from a good one). The funnel (b000, b162, b163, b172, b173, b181, b182): the second part's restart init (`fx_fn_init2b` and its copies, frame 0x37) is the first init with its texture loads cut out and returns an unset variable (the caller ignores it); the guide-line draw (`fx_fnline_draw`) projects 8 of its 9 points and sorts the last segment by an unset depth. | effect timing/looks only; not in normal play |
@@ -2166,7 +2166,7 @@ The last column says whether a player can see the effect.
 | effect `z168` start (`_unresolved`) | the Harpie Lady slot index is `model id - 0x367` tested only against 3 (signed), so a monster of the first target mask with a smaller model id would write its slot and position before `slot[0]` in the work area (the PC build also tests >= 0); the attacker mask holds only the Harpies in normal play. `z008`/`z168` crack and chip steps: the crack step tests `(flags | 1) != 0` for the screen-copy flag (always set, as in b159's bridges); a chip shape above 7 would draw with an unset texture (the start draws 0-7). `z008`'s ring pool (four `FxRing`) is stepped every frame but never started. | no |
 | effect `b047` hit (`_unresolved`) | the six big debris pieces get a random offset of -8 to +6 units per axis, but the offset is added to `debris[j]` (j = 0..5, the loop counter), not to the slot just filled, so the first six pool entries are moved instead (the new pieces stay at the hit point unless they happened to land in slots 0-5). | harmless, visual only |
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
-| `card_data.c`, sound driver | `fn_800A7F74` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `lbl_802841A0[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `fn_800A63AC` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
+| `card_data.c`, sound driver | `challenge_roster_init` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `sd_grp_header[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `roster_grow` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
 
 #### Division sites in the game code, the sound driver and HSD
 
@@ -2179,31 +2179,31 @@ the verdicts per source site (the "console" column says what the original does w
 
 | Where | Divisor | Verdict |
 |---|---|---|
-| `effect.c` `fn_800AD6E4` (popup alpha) | `age_max`, `hold_initial` (u8, stored by `fn_800AE1F0` as at least 1) | guarded by `GAME_DIV`: a value of 256 or more wraps the byte to 0; console alpha 0 |
-| `effect.c` `fn_800AD6E4` | `p->target` | already guarded (`target != 0`) |
-| `effect.c` `fn_800AE1F0` | `d`, set to 1 or the duration | proven: clamped to at least 1 |
-| `effect.c` `fn_800B3DB8`, `fn_800B40A8` | `n`, count of the summoned monsters | already guarded (`n != 0`) |
-| `effect.c` `fn_800B4A40`, `fn_800B5EF8`, `fn_800B6414`, `fn_800B6B3C`, `fn_800B6E00` | `alive`, the monsters of the attacking side with hit points left (`fn_800B799C`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
-| `effect.c` `fn_800BAA78` | `count` | already guarded (`count != 0`) |
-| `effect.c` `fn_800BADC0` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
+| `battle.c` `battle_popup_draw` (popup alpha) | `age_max`, `hold_initial` (u8, stored by `battle_popup_spawn` as at least 1) | guarded by `GAME_DIV`: a value of 256 or more wraps the byte to 0; console alpha 0 |
+| `battle.c` `battle_popup_draw` | `p->target` | already guarded (`target != 0`) |
+| `battle.c` `battle_popup_spawn` | `d`, set to 1 or the duration | proven: clamped to at least 1 |
+| `battle.c` `battle_fx_summon`, `battle_fx_summon_targets` | `n`, count of the summoned monsters | already guarded (`n != 0`) |
+| `battle.c` `battle_fx_damage`, `fn_800B5EF8`, `fn_800B6414`, `battle_fx_counter`, `battle_fx_attack_basic` | `alive`, the monsters of the attacking side with hit points left (`battle_mon_is_alive`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
+| `battle.c` `battle_exp_catch_up` | `count` | already guarded (`count != 0`) |
+| `battle.c` `battle_mask_filter_stat` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
 | `model.c` `model_draw_afterimages` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
-| `unit_800060C8.c` `fn_8002066C` opcodes 13 and 14 | script byte `0x80 / b[1]` | `GAME_DIV`: step 0 on the console (fade of length 0 never advances) |
-| `unit_800060C8.c` `fn_8002066C` opcode 18 | `% (byte + 1)` | proven: a byte plus one |
-| `unit_800060C8.c` `fn_80009414` | `(k * 6 + 0x60) / (k + 1)`, `k` counts digits from 0 | proven: at least 1 |
-| `unit_8002D674.c` `hub_script_step` opcodes 13 and 14 | `0x80 / b[1]` (hub script) | `GAME_DIV`: same as the map script fade |
-| `unit_8002D674.c` `hub_draw_intro_text` | `0x288 / n` | proven: only under `n > 0x12` |
-| `unit_80026718.c` `fn_8002BE78`, `fn_8002C2B0` | `n + 1`, `n` the line count from 0 | proven: at least 1 |
-| `unit_80094AD8.c` `fade_update_slot` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
+| `map.c` `map_script_step` opcodes 13 and 14 | script byte `0x80 / b[1]` | `GAME_DIV`: step 0 on the console (fade of length 0 never advances) |
+| `map.c` `map_script_step` opcode 18 | `% (byte + 1)` | proven: a byte plus one |
+| `map.c` `map_draw_base_menu` | `(k * 6 + 0x60) / (k + 1)`, `k` counts digits from 0 | proven: at least 1 |
+| `hub.c` `hub_script_step` opcodes 13 and 14 | `0x80 / b[1]` (hub script) | `GAME_DIV`: same as the map script fade |
+| `hub.c` `hub_draw_intro_text` | `0x288 / n` | proven: only under `n > 0x12` |
+| `hud.c` `hud_draw_msg2_wrapped`, `hud_draw_msg_wrapped` | `n + 1`, `n` the line count from 0 | proven: at least 1 |
+| `fade.c` `fade_update_slot` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
 | `unit_8009C110.c` `vi_wait_frame` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
 | `unit_8009C110.c` `scene_neg_update` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
-| `unit_800A9AB8.c` `fn_800AB06C` (clock) | `mb[]`, `ma[]` local arrays of 60, 3600, 43200, 12 | proven: constants kept in arrays |
-| `unit_800CCF1C.c` `fn_800CE854` | `% n`, `n` is 2 or 3 | proven |
-| `card_data.c` `fn_800A5A08` | `grow[k]` | already guarded (`!= 0`) |
-| sound `fn_800DC138` (random in `[lo, hi]`) | `hi - lo + 1` | `GAME_MOD`: 0 for `hi = lo - 1`; console result `lo + raw random number` |
-| sound `fn_800DFC90` (also inlined in `fn_800DFD28`) | `% f30`, the number of 256 KB ARAM stream chunks | `GAME_MODU`: the quirk in the first table (`f30` is 0 until the stream header is parsed) |
-| sound `fn_800DC1E8` | `/ f34` (`aram_size / f30`) | `GAME_DIVU` |
-| sound `fn_800E1B44` | `aram_size / f30`, `fCC % (aram_size * 2)` | `GAME_DIV` / `GAME_MODU` (a stream area smaller than 256 KB gives `f30 = 0`) |
-| sound `fn_800DE6C8`, `fadePitch` (in `fn_800DEC70`), `snd_voice_fade` (in `fn_800E0A5C`, `fn_800E0C4C`) | `time / 5` after `time = max(time, 5)` | proven: at least 1 |
+| `ui.c` `ui_draw_clock` (clock) | `mb[]`, `ma[]` local arrays of 60, 3600, 43200, 12 | proven: constants kept in arrays |
+| `title.c` `title_update` | `% n`, `n` is 2 or 3 | proven |
+| `card_data.c` `marshal_grow` | `grow[k]` | already guarded (`!= 0`) |
+| sound `sd_rand_range` (random in `[lo, hi]`) | `hi - lo + 1` | `GAME_MOD`: 0 for `hi = lo - 1`; console result `lo + raw random number` |
+| sound `sd_event_post` (also inlined in `sd_stream_requests_run`) | `% f30`, the number of 256 KB ARAM stream chunks | `GAME_MODU`: the quirk in the first table (`f30` is 0 until the stream header is parsed) |
+| sound `sd_ax_callback` | `/ f34` (`aram_size / f30`) | `GAME_DIVU` |
+| sound `sd_stream_loader_step` | `aram_size / f30`, `fCC % (aram_size * 2)` | `GAME_DIV` / `GAME_MODU` (a stream area smaller than 256 KB gives `f30 = 0`) |
+| sound `sd_streams_fade`, `fadePitch` (in `sd_script_run`), `snd_voice_fade` (in `sd_sound_fade`, `sd_group_sound_fade`) | `time / 5` after `time = max(time, 5)` | proven: at least 1 |
 | HSD `bytecode.c` `HSD_ByteCodeEval` opcodes 0x1F, 0x20 | operands from the script stack (data in model archives) | `GAME_DIV`/`GAME_MOD` |
 | HSD `controller.c` `HSD_PadRawQueueShift` (four inlined uses) | `% qnum` | proven for the game: `pad.c` is the only caller of `HSD_PadInit` and passes 5 (left plain) |
 | HSD `objalloc.c` `HSD_ObjAllocAddFree` | `% size`, `/ size` (`uintptr_t`, 64-bit on PC) | proven: `size` is a class size rounded up; left plain (an uninitialised `HSD_ObjAllocData` would be the only way to a zero) |
@@ -2212,7 +2212,7 @@ The SDK and MSL objects (`dolphin/`, `MSL/`) have 48 more `divw`/`divwu` (VI tim
 divide by values that come from the hardware setup or from constant tables and are not part of this list.
 
 Effect quirks found by the seventeenth C run (all reproduced in C): b117's `_unresolved` computes the mean of attachment points 0 to 2 of the first
-target as the start point and then overwrites it with attachment point 1 (`fn_800ACE40(t0, 1, &ctl.src)`), so the mean is dead; the second state's
+target as the start point and then overwrites it with attachment point 1 (`battle_model_attach_pos(t0, 1, &ctl.src)`), so the mean is dead; the second state's
 start function of b141 and b150 (`fx_dp1b_init*`) tests a third texture slot that nothing loads (the work area is cleared, so the start reports 5
 unless the slot is filled elsewhere); b150's grid step aims along the line between the first target's attachment points 1 and 2 and sends every
 restarting mote along that yaw.
@@ -2249,11 +2249,11 @@ the code or data that holds the count.
 
 ### 7.3 Dead and stripped code
 
-Functions that only the effect modules call (`fn_800ACDB8`..`fn_800AD180`, the gxstate calls `prim_set_flag_bits`, `gfx_fill_backdrop`,
+Functions that only the effect modules call (`battle_model_afterimage`..`fn_800AD180`, the gxstate calls `prim_set_flag_bits`, `gfx_fill_backdrop`,
 `gfx_queue_color_update`, `gfx_queue_tex_capture`, and some camera and math helpers) have no caller in `main.dol`.
 
 The literal pools of several units contain constants that no remaining function loads (`math.c`, `camera.c`, `gxstate.c`,
-`model.c`, `text.c`, `unit_800A99F4.c`, `unit_800A9AB8.c`, and the first 0x50 bytes of 157 effect modules). The linker
+`model.c`, `text.c`, `sin.c`, `ui.c`, and the first 0x50 bytes of 157 effect modules). The linker
 dead-stripped the functions that used them, so the original source had more code than the binary shows. `effect_module.c` still
 holds the loose-file name `"%sduel2.str"`, a development leftover.
 
@@ -2270,9 +2270,9 @@ Kaflar (4.3), skill cards 58 and 59 and the map effects 8-10 (4.4), the cannon's
 pictures (5.2) and the debug strings in the effect module slots' leftover bytes (3.7). The Japanese row names of the battle command and
 card menu tables (3.6, 3.8) are kept but only tested or not read.
 Hollowed-out debug code still called in retail (found while naming, 2026-10-26): the map's update formats `GameData.flags` as four
-groups of `O`/`X` into a stack buffer that nothing prints (`fn_8002D298`, called with `(0x19, 0xC, flags)`, probably screen
+groups of `O`/`X` into a stack buffer that nothing prints (`dbg_format_flags`, called with `(0x19, 0xC, flags)`, probably screen
 coordinates of a removed debug print); the battle calls an empty `fn_800C0F48(side, mon, code)` with codes 0, 5, 6 and 0xA around
-the results (a stripped log or statistics hook); the map's post-battle push-out (`fn_800060C8`) keeps three `printf`s.
+the results (a stripped log or statistics hook); the map's post-battle push-out (`map_push_units_apart`) keeps three `printf`s.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
 ---
@@ -2295,7 +2295,7 @@ Each part was built with Metrowerks CodeWarrior, a different version per library
 ### 8.2 What shapes the source
 
 Inline modes differ per file. Region D is mostly `-inline off`. `light.c` and `unit_8009C110.c` use `deferred`. `model.c`, `thp.c`,
-`unit_800A9AB8.c`, `effect.c`, `unit_800C204C.c` and `unit_800CFFBC.c` use `off,deferred`, which emits functions in reverse source
+`ui.c`, `battle.c`, `card_menu.c` and `event.c` use `off,deferred`, which emits functions in reverse source
 order, so those files list their functions from the highest address down. All of region A uses `deferred,auto`, and the effect
 modules use `noauto` (only functions declared `inline` are inlined). The mode explains where a helper was inlined and in which
 order literals appear.
@@ -2314,7 +2314,7 @@ assigns them after the declarations).
 
 MWCC evaluates call arguments that need code (a ternary, a long expression, int-to-float conversions) left to right, so the
 parameter order of a callee's prototype shows in its callers even where the registers are the same. The card menu's icon wrapper
-`fn_800C3204` takes `(kind, sub, idx, x, y, w, h, color)`: the colour is the fourth integer (r6) either way, but only with it last do
+`cmenu_draw_image` takes `(kind, sub, idx, x, y, w, h, color)`: the colour is the fourth integer (r6) either way, but only with it last do
 its callers convert the float arguments before the colour's branch or its many temporaries, as the original does. The text HUD
 wrappers' float-first console prototypes (`HUD_TEXT`, `BATTLE_NUM_C`) are the same effect on the literal pool.
 
@@ -2339,18 +2339,18 @@ function stays in the section that was current at its first declaration: a modul
 below a size limit (a toy inlined 8 loop bodies but not 16): the draw bodies whose original shows an inlined helper with a constant argument
 (`fx_wave_table_draw`, `fx_scrband_draw`, `fx_halo33_draw`) are above it, so those helpers cannot be written as such with the module flags.
 
-Two facts from the card-menu polishing (2026-10-15): the window and icon helpers `fn_800ACB0C` and `fn_800ABB84` take their alpha as a
+Two facts from the card-menu polishing (2026-10-15): the window and icon helpers `ui_draw_frame_alpha` and `ui_draw_icon_alpha` take their alpha as a
 `u8` (their bodies match only so), and the HUD panels that pass an alpha through (card menu, battle results, map status panels) take
 `u8 alpha` as well. And an all-zero local array initialiser is still a `.rodata` template: `s32 score[2] = { 0, 0 };` in a block of the
-battle loop `fn_800BF650` is an 8-byte object of zeros copied with two `lwz`/`stw` pairs where the block starts, not two `li`/`stw` stores
+battle loop `battle_update` is an 8-byte object of zeros copied with two `lwz`/`stw` pairs where the block starts, not two `li`/`stw` stores
 (writing the stores leaves the unit's `.rodata` 8 bytes short and shifts every later literal).
 
 Division by a power of two: `x / 2.0f` and `x / 4.0f` compile to a multiply by the reciprocal with the operands in (x, k) order (as
 `x *= k`), while `x * 0.5f` puts the constant first. The effect library's `fx_strip_quad` and `fx_quad_screen_uv` families only
 match with the division form. A named temporary for one factor of a product swaps the operand order. In particular a product of a
 call result and a variable compiles with the variable first (`mullw rD,x,r3`) whichever way it is written, under every GC version;
-the original's call-first form (`mullw rD,r3,x`, all the sound driver's volume products `fn_800E16C0(vol) * a / 1024`) means the
-source kept the call result in its own variable first (`v = fn_800E16C0(...); v = v * a / 1024;`). The effect library's place
+the original's call-first form (`mullw rD,r3,x`, all the sound driver's volume products `sd_volume_curve(vol) * a / 1024`) means the
+source kept the call result in its own variable first (`v = sd_volume_curve(...); v = v * a / 1024;`). The effect library's place
 bodies follow the same rule for `fmuls` (`f = sin(q); f = f * k;`), and their companions: `x *= k` (not `x = x * k`) for the
 (x, k) order, `zero` as a local in float tests against 0, an addition whose quotient comes first only through `ang = j * K;
 ang = ang / 32 + off;`, and a counter that steps with a loop written in the loop header (`for (k = 0; k < 48; k++, a2 += K)`),
@@ -2359,9 +2359,9 @@ which decides the order of the induction updates at the loop end.
 The two forms also place literals differently: inside a loop, `240.0f - (480.0f * (f32)i) * 0.03125f` puts the new constants 240 and
 1/32 of that row expression ahead of earlier literals of the loop body (where the hoisted loop-invariant row expression lands), while `/ 32.0f` keeps them in
 source order, as the original's pool has them (`fx_scr9_place`, b009/b079). Argument order shows in the pool too: the battle unit's
-number helpers `fn_800AC2F0`/`fn_800AC410` take colour or alpha and the format before the floats, but the original's calls created
+number helpers `ui_num_printf`/`ui_num_printf_alpha` take colour or alpha and the format before the floats, but the original's calls created
 the float literals first (4.0 before `"%2d"`, 6.0 before `"/%4d"`), so the callers saw a float-first prototype, like the HUD panels of
-region A (`effect.c` `BATTLE_NUM_C/_A`, `unit_80026718.c` `HUD_TEXT`). Effect modules: every complete module checked so far (b002, b009,
+region A (`battle.c` `BATTLE_NUM_C/_A`, `hud.c` `HUD_TEXT`). Effect modules: every complete module checked so far (b002, b009,
 b079, b117, b136, b141, b150) compiles its own init bodies after `_unresolved`, and the run of literals right after the pool prefix
 belongs to a library start state with the family's default values, compiled first and stripped by the linker when the module's
 own init has other values.
@@ -2373,14 +2373,14 @@ variables, so the effect start code that sets the target joints (`fx_set_target_
 getter results in fresh registers; the same statements written in `_unresolved` itself route the second result through r0.
 
 The sound driver's volume products also come out call-first when the whole product is one expression whose left factor is itself
-an expression: `(master * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(...)) / 1024 * fn_800E16C0(v->vol) / 1024` (the volume setters
-`fn_800DB058`/`23C`/`420`, `fn_800DC5FC`, `fn_800DE948`; `fn_800E0F68`/`fn_800E0E14` even pass it straight as the argument of the
-inlined `fn_800E10BC`). Many driver functions declare every local at the top in C89 style, block-scope pointers included, with the
-interrupt state assigned after the declarations (`fn_800DE948` declares `s, v, f, master, i, j, ok, en` and only matches that way),
-and `fn_800DB604` keeps one function-scope `SndFade* f` for both the stream and the group branch. A sample-rate ratio is written
-`((u32)pitch << 16) / 32000` with the cast on the signed field (`fn_800DD1F0`). The driver addresses voice/stream records through
-a pointer to the record and re-reads `v->vpb` after each store through it (`fn_800DDEF0`, `fn_800DE348`), and tests
-`g_sd->stream[i].flags` before taking `&g_sd->stream[i]` (`fn_800DE948`).
+an expression: `(master * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(...)) / 1024 * sd_volume_curve(v->vol) / 1024` (the volume setters
+`sd_set_volume_c`/`23C`/`420`, `sd_update_voices`, `sd_streams_set_volume`; `sd_play_a`/`sd_play_b` even pass it straight as the argument of the
+inlined `sd_play_check`). Many driver functions declare every local at the top in C89 style, block-scope pointers included, with the
+interrupt state assigned after the declarations (`sd_streams_set_volume` declares `s, v, f, master, i, j, ok, en` and only matches that way),
+and `sd_fade_finish` keeps one function-scope `SndFade* f` for both the stream and the group branch. A sample-rate ratio is written
+`((u32)pitch << 16) / 32000` with the cast on the signed field (`sd_update_pitch`). The driver addresses voice/stream records through
+a pointer to the record and re-reads `v->vpb` after each store through it (`sd_streams_resume`, `sd_streams_stop`), and tests
+`g_sd->stream[i].flags` before taking `&g_sd->stream[i]` (`sd_streams_set_volume`).
 
 Prototype types of callees matter: `model_get_id` takes an `int` slot, and with the `s32` (`long`) prototype the scene loader
 `map_stage_setup` coloured its slot temporary ahead of every local (43 words); `int` and `u32` give the original. In a straight run of
@@ -2389,7 +2389,7 @@ flag stores in `sys_core_init` (the scene-state reset) decided 59 words: the ori
 `flag_fade_color`. Four flag setters (`sys_paused_set` and its siblings, `g_sys.flag = on != 0;`) fold the `srwi` of the `!= 0` test into
 the bit insert (`rlwimi r0,r3,4,28,28`); GC/1.3.2 only does that under `-proc 601` or in GC/3.0a3 and later, never at `-proc gekko`
 with any source form tried, so they stay unmatched. A `u8` parameter that the original extends in place (`clrlwi r30,r30,24` on the
-parameter's own register: `fn_800E0F68`, `fn_800E0E14`, `fn_800E0C4C`) comes only from the no-op `slot = (u8)slot;` among the forms
+parameter's own register: `sd_play_a`, `sd_play_b`, `sd_group_sound_fade`) comes only from the no-op `slot = (u8)slot;` among the forms
 tried, which is not accepted as source; how the original got it is open.
 
 Loops over a table inside a struct are written as explicit pointer walks in the original (`ap = adef->place; for (i = 0; i < 0x14;
@@ -2454,15 +2454,15 @@ These are things the code and the disc do not tell us yet.
 
 1. (Answered 2026-10-15 and 2026-10-22, see 4.2 and 4.4.) The display models `0xB1-0xB3` and `0xB7` are the God summon cut-scene
    models (three God appearance animations and Ra's golden sphere), loaded by cut-scenes 45-50 together with modules b177-b179.
-2. The meaning of `MonsterDef` bytes `+0x0A` and `+0x0B`, the `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
-3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `fn_8001AAF0` copies (`MissionDef` `unk1/unk2/unk4` are answered in 4.5).
+2. The `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
+3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `map_build_bases` copies (`MissionDef` `deploy_max/allowed/required` are answered in 4.5).
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
-5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `fn_8002B86C`'s
+5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
    buffer, and no code reads that buffer (5.1).
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
-9. The exact conditions of the computer player's rules 4 (`fn_800BB4EC`, `fn_800BB354`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
+9. The exact conditions of the computer player's rules 4 (`battle_ai_special`, `battle_ai_skill_card`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
 ### Effects (pending a console comparison)

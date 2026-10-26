@@ -38,7 +38,7 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

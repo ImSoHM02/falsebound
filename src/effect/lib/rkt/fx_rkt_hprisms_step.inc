@@ -52,7 +52,7 @@ static s32 fx_rkt_hprisms_step(FxRktPrism* e, GfxOT* ot, s32 count)
         }
         head = e->head;
         start = e->head;
-        fn_800ACE40(e->target, e->joint, &c[0]);
+        battle_model_attach_pos(e->target, e->joint, &c[0]);
         head.x += (c[0].x - start.x) / (f32)e->life;
         head.y += (c[0].y - start.y) / (f32)e->life;
         head.z += (c[0].z - start.z) / (f32)e->life;

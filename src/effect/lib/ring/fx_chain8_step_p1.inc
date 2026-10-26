@@ -51,7 +51,7 @@ static void fx_chain8_step_p1(FxWaveCtl* ctl, s32 unused, FxChain8Top* w)
     s32 fin3;
     u32 u;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     fin = 0;
     done = 0;
     w->dst = ctl->dst;
@@ -98,7 +98,7 @@ static void fx_chain8_step_p1(FxWaveCtl* ctl, s32 unused, FxChain8Top* w)
         col.g = (w->lg * w->light_lv) / 16384;
         col.b = (w->lb * w->light_lv) / 16384;
         col.a = 0xFF;
-        fn_800A46E4(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     for (i = 0; i < w->count; i++) {

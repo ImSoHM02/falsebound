@@ -173,7 +173,7 @@ s32 _unresolved(void* arg, s32 cmd)
     u8* np;
 
     w = arg;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     counts = counts_tpl;
     ret = 0;
     if (cmd == -2 || cmd == -3) {
@@ -183,7 +183,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B104Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -203,7 +203,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x24:
-        fn_800AD120(w->target, &p);
+        battle_model_center(w->target, &p);
         slot = fx_find_free_beam(w->beams, 2);
         if (slot >= 0) {
             w->beams[slot].life_max = 0x22;
@@ -222,7 +222,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x28:
-        fn_800AD120(w->target, &p);
+        battle_model_center(w->target, &p);
         slot = fx_find_free_disc(w->discs, 9);
         if (slot >= 0) {
             w->discs[slot].life_max = 0x1C;
@@ -253,8 +253,8 @@ s32 _unresolved(void* arg, s32 cmd)
             hx.a0 = 150.0f + 40.0f * (f32)j;
             hx.da = 0.0f;
             hx.pp = w->path[j];
-            fn_800AD120(w->target, &hx.a);
-            fn_800AD120(w->source, &hx.b);
+            battle_model_center(w->target, &hx.a);
+            battle_model_center(w->source, &hx.b);
             fx_b104_arch(&hx);
         }
         slot = fx_find_free_tail(w->tails, 8);
@@ -274,7 +274,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->tails[slot].fade = 3;
             w->tails[slot].color_a = c_tail_a;
             w->tails[slot].color_b = c_tail_b;
-            fn_800AD120(w->target, &w->tails[slot].pos);
+            battle_model_center(w->target, &w->tails[slot].pos);
         }
         break;
     case 0x56:
@@ -335,7 +335,7 @@ s32 _unresolved(void* arg, s32 cmd)
     for (i = 0; i < 7; i++) {
         if (w->frame == counts.n[i] + 0x44) {
             ret = 1;
-            fn_800AD120(w->source, &p);
+            battle_model_center(w->source, &p);
             p.x += (f32)((rand() >> 4) % 2000 - 1000) / 100.0f;
             p.y += (f32)((rand() >> 4) % 1800 - 900) / 100.0f;
             p.z += (f32)((rand() >> 4) % 900 - 450) / 100.0f;

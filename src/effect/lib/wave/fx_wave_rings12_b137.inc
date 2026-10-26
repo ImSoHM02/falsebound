@@ -58,8 +58,8 @@ static void fx_wave_rings12_b137(void* unused, FxWaveWork_b137r* w, FxWaveScratc
             }
             for (k = 0; k <= 16; k++) {
                 a = base + (k << 16) / 16;
-                s->sin16[e][m][k] = r * fn_800A99F4(a);
-                s->cos16[e][m][k] = r * fn_800A99F4(a + 0x4000);
+                s->sin16[e][m][k] = r * math_sin(a);
+                s->cos16[e][m][k] = r * math_sin(a + 0x4000);
             }
         }
     }

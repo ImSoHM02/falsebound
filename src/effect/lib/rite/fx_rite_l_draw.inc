@@ -18,7 +18,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     GfxOT* ot;
 
     wl = w->wl;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

@@ -8,7 +8,7 @@
 static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
 {
     B178Scratch sc;
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     int i;
 
     w->src = ctl->p2;

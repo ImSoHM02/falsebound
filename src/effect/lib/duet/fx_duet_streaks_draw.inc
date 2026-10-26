@@ -20,7 +20,7 @@ static void fx_duet_streaks_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* s
     s32 i;
     s32 a;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     n = w->count;
     a = w->spin_s * w->frame;
     dead.hdr.flags = 0;
@@ -65,8 +65,8 @@ static void fx_duet_streaks_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* s
             q.color.g = w->col_s[1];
             q.color.b = w->col_s[2];
             q.color.a = sc->alpha_s[i];
-            sn = wd * fn_800A99F4(a - 0x2000);
-            cs = wd * fn_800A99F4(a + 0x2000);
+            sn = wd * math_sin(a - 0x2000);
+            cs = wd * math_sin(a + 0x2000);
             q.v[0].pos = p[0];
             q.v[1].pos = p[0];
             q.v[2].pos = p[0];

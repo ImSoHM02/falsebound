@@ -4,12 +4,12 @@
 // reverse source order, callbacks therefore come before the functions that register them).
 #include <sound/driver_internal.h>
 
-extern u8* lbl_801D1700;   /* proposed name g_sd_stream_buf: the 0x80040 byte DVD read buffer (data starts at +0x20 / +0x40040) */
-extern u8 lbl_801D15A0[];  /* the str.pac header (0x160 bytes), defined by the init unit */
-extern u32 lbl_802841A0[]; /* the grp.pac header (0x300 bytes), defined by the init unit */
+extern u8* g_sd_stream_buf;   /* the 0x80040 byte DVD read buffer (data starts at +0x20 / +0x40040) */
+extern u8 sd_str_header[];  /* the str.pac header (0x160 bytes), defined by the init unit */
+extern u32 sd_grp_header[]; /* the grp.pac header (0x300 bytes), defined by the init unit */
 
 /* Volume curve: 128 entries, 0 to 0x400 (about 0.5 dB steps near the top). */
-u16 lbl_8018D040[128] = {
+u16 sd_volume_table[128] = {
     0x0000, 0x0001, 0x0001, 0x0001, 0x0002, 0x0002, 0x0003, 0x0004,
     0x0005, 0x0006, 0x0008, 0x0009, 0x000B, 0x000C, 0x000E, 0x0010,
     0x0012, 0x0014, 0x0017, 0x0019, 0x001C, 0x001E, 0x0021, 0x0024,
@@ -28,7 +28,7 @@ u16 lbl_8018D040[128] = {
     0x0393, 0x03A2, 0x03B2, 0x03C1, 0x03D1, 0x03E0, 0x03F0, 0x0400,
 };
 
-/* State of the bank load machine (fn_800E1714), 0x50 bytes of .bss (only this unit touches it). */
+/* State of the bank load machine (sd_bank_loader_step), 0x50 bytes of .bss (only this unit touches it). */
 typedef struct SndLoadState {
     u8 pad00[0x2C];
     s32 chunk;          /* 0x2C: bytes of the read in flight */
@@ -41,12 +41,12 @@ typedef struct SndLoadState {
     u8 pad48[8];
 } SndLoadState;         /* size 0x50 */
 
-static SndLoadState snd_load; /* lbl_801D1550 */
+static SndLoadState snd_load; /* sd_load_state */
 
 extern "C" {
 
-void fn_800E2494(u8* p, int v, int n);
-void fn_800E2570(u8* d, u8* s, int n);
+void sd_memset(u8* p, int v, int n);
+void sd_memcpy(u8* d, u8* s, int n);
 
 /* The DVD states that stop the state machines (fatal error, no disc, cover open, wrong disc, retry). */
 static int snd_dvd_ready(DVDCommandBlock* cb)
@@ -64,28 +64,28 @@ static int snd_dvd_ready(DVDCommandBlock* cb)
 }
 
 // 0x800E2478: DVD callback, the grp.pac header has been read
-void fn_800E2478(s32 result, DVDFileInfo* fi)
+void sd_grp_header_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->grp_header_ready = 1;
 }
 
 // 0x800E245C: DVD callback, the str.pac header has been read
-void fn_800E245C(s32 result, DVDFileInfo* fi)
+void sd_str_header_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->str_header_ready = 1;
 }
 
 // 0x800E2380: read the headers of grp.pac (0x300 bytes) and str.pac (0x160 bytes)
-void fn_800E2380(void)
+void sd_read_pack_headers(void)
 {
-    DVDFastOpen(fn_800DC054("/sd_intr/", "grp.pac"), &g_sd->grp_pack_file);
-    DVDReadAsyncPrio(&g_sd->grp_pack_file, lbl_802841A0, 0x300, 0, fn_800E2478, 0);
-    DVDFastOpen(fn_800DC054("/sd_strm/", "str.pac"), &g_sd->str_pack_file);
-    DVDReadAsyncPrio(&g_sd->str_pack_file, lbl_801D15A0, 0x160, 0, fn_800E245C, 0);
+    DVDFastOpen(sd_path_entry("/sd_intr/", "grp.pac"), &g_sd->grp_pack_file);
+    DVDReadAsyncPrio(&g_sd->grp_pack_file, sd_grp_header, 0x300, 0, sd_grp_header_cb, 0);
+    DVDFastOpen(sd_path_entry("/sd_strm/", "str.pac"), &g_sd->str_pack_file);
+    DVDReadAsyncPrio(&g_sd->str_pack_file, sd_str_header, 0x160, 0, sd_str_header_cb, 0);
 }
 
 // 0x800E22EC: DVD callback of the stream reads: the read is done, advance the phase of the current stream
-void fn_800E22EC(s32 result, DVDFileInfo* fi)
+void sd_stream_dvd_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->busy_flags &= ~2;
     switch (g_sd->stream[g_sd->ev_stream].f10) {
@@ -105,7 +105,7 @@ void fn_800E22EC(s32 result, DVDFileInfo* fi)
 }
 
 // 0x800E22B8: ARQ callback of the stream data: the transfer to ARAM is done
-void fn_800E22B8(ARQRequest* req)
+void sd_stream_arq_cb(ARQRequest* req)
 {
     if (g_sd->stream[g_sd->ev_stream].f10 == 0x136) {
         g_sd->stream[g_sd->ev_stream].f10 = 0x190;
@@ -114,7 +114,7 @@ void fn_800E22B8(ARQRequest* req)
 
 // 0x800E1B44: the stream machine: advance the phase of the stream of the current event (open str.pac, read the
 // 0xE0 byte header, work out the ARAM layout, read the data in pieces and send it to ARAM with ARQ)
-void fn_800E1B44(void)
+void sd_stream_loader_step(void)
 {
     SndStream* st;
     SndEvent* ev;
@@ -137,7 +137,7 @@ void fn_800E1B44(void)
     case 0xA:
         g_sd->busy_flags |= 2;
         DVDFastOpen(st->id, &g_sd->stream_file);
-        DVDReadAsyncPrio(&g_sd->stream_file, lbl_801D1700 + 0x20, 0xE0, st->fB8, fn_800E22EC, 1);
+        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, 0xE0, st->fB8, sd_stream_dvd_cb, 1);
         st->f10 = 0x14;
         break;
     case 0x14:
@@ -148,7 +148,7 @@ void fn_800E1B44(void)
         break;
     case 0x1E: {
         SndStreamBank* bank = &g_sd->stream_bank[idx];
-        fn_800E2570((u8*)bank, lbl_801D1700 + 0x20, 0xE0);
+        sd_memcpy((u8*)bank, g_sd_stream_buf + 0x20, 0xE0);
         st->flags = *(u32*)&bank->header[8] | st->flags;
         st->f38 = 0;
         st->f3C = 1;
@@ -209,11 +209,11 @@ void fn_800E1B44(void)
         t = ((st->fCC + 0x3F) & ~0x3F) / 2 - st->fB4;
         if (t < st->f34) {
             g_sd->xfer = t;
-            DVDReadAsyncPrio(&g_sd->stream_file, lbl_801D1700 + 0x20, g_sd->xfer, st->fB4 + 0xE0 + st->fB8, fn_800E22EC, 1);
+            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer, st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
             st->f10 = 0xD2;
         } else {
             g_sd->xfer = st->f34;
-            DVDReadAsyncPrio(&g_sd->stream_file, lbl_801D1700 + 0x20, g_sd->xfer + 0x20, st->fB4 + 0xE0 + st->fB8, fn_800E22EC, 1);
+            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer + 0x20, st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
             st->f10 = 0x104;
         }
         break;
@@ -225,29 +225,29 @@ void fn_800E1B44(void)
         }
         g_sd->busy_flags |= 2;
         st->fB4 = (u32)(st->fC8 - 2) >> 1;
-        DVDReadAsyncPrio(&g_sd->stream_file, lbl_801D1700 + g_sd->xfer + 0x20, st->f34 - g_sd->xfer + 0x20,
-                         st->fB4 + 0xE0 + st->fB8, fn_800E22EC, 1);
+        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + g_sd->xfer + 0x20, st->f34 - g_sd->xfer + 0x20,
+                         st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
         st->fB4 -= g_sd->xfer;
         g_sd->xfer = st->f34;
         st->f10 = 0xE6;
         break;
     case 0x118:
         st->fC0 = 0;
-        fn_800E2494(lbl_801D1700 + g_sd->xfer + 0x20, 0, st->f34 - g_sd->xfer);
+        sd_memset(g_sd_stream_buf + g_sd->xfer + 0x20, 0, st->f34 - g_sd->xfer);
         g_sd->xfer = st->f34;
         st->f10 = 0x12C;
     case 0x12C:
-        ARQPostRequest(&g_sd->arq_stream, 0x3100002, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (uintptr_t)(lbl_801D1700 + 0x20),
-                       st->aram_addr + st->f34 * ev->serial, g_sd->xfer, fn_800E22B8);
+        ARQPostRequest(&g_sd->arq_stream, 0x3100002, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (uintptr_t)(g_sd_stream_buf + 0x20),
+                       st->aram_addr + st->f34 * ev->serial, g_sd->xfer, sd_stream_arq_cb);
         st->f10 = 0x136;
         break;
     case 0x190:
         st->fB4 += g_sd->xfer;
         if (st->state & 0xC0000000) {
-            fn_800DF684(idx, 0);
+            sd_stream_start_checked(idx, 0);
         }
         if (ev->serial == st->f30 - 1) {
-            u8* tail = lbl_801D1700 + 0x40000;
+            u8* tail = g_sd_stream_buf + 0x40000;
             st->adpcm_loop.loop_yn2 = tail[0x1E];
             st->adpcm_loop.loop_yn1 = tail[0x1F];
             st->adpcm_loop.loop_pred_scale = tail[0x20];
@@ -262,21 +262,21 @@ void fn_800E1B44(void)
 }
 
 // 0x800E1B10: DVD callback of the bank reads
-void fn_800E1B10(s32 result, DVDFileInfo* fi)
+void sd_bank_dvd_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->busy_flags &= ~4;
     g_sd->f32448++;
 }
 
 // 0x800E1AF0: ARQ callback of the bank transfer
-void fn_800E1AF0(ARQRequest* req)
+void sd_bank_arq_cb(ARQRequest* req)
 {
     g_sd->f32448++;
 }
 
 // 0x800E1714: the bank load machine (state at +0x32448): open grp.pac, read the 0x6020 byte bank header, then the
 // samples in pieces of at most 0x40000 bytes, each sent to the group's ARAM region with ARQ
-void fn_800E1714(void)
+void sd_bank_loader_step(void)
 {
     SndLoadState* L = &snd_load;
 
@@ -293,12 +293,12 @@ void fn_800E1714(void)
         g_sd->busy_flags |= 4;
         L->req = &g_sd->greq[g_sd->f32440];
         DVDFastOpen(L->req->entry, &g_sd->group_file);
-        DVDReadAsyncPrio(&g_sd->group_file, lbl_801D1700 + 0x40040, 0x6020, L->req->offset, fn_800E1B10, 2);
+        DVDReadAsyncPrio(&g_sd->group_file, g_sd_stream_buf + 0x40040, 0x6020, L->req->offset, sd_bank_dvd_cb, 2);
         g_sd->f32448++;
         break;
     case 3:
         L->bank = &g_sd->group_bank[L->req->group];
-        fn_800E2570((u8*)L->bank, lbl_801D1700 + 0x40040, 0x6020);
+        sd_memcpy((u8*)L->bank, g_sd_stream_buf + 0x40040, 0x6020);
         L->saved_count = L->bank->count;
         L->bank->count = 0;
         L->total = *(s32*)L->bank;
@@ -311,13 +311,13 @@ void fn_800E1714(void)
         pos = L->pos;
         n = (L->total - pos > 0x40000) ? 0x40000 : L->total - pos;
         L->chunk = n;
-        DVDReadAsyncPrio(&g_sd->group_file, lbl_801D1700 + 0x40040, n, pos + 0x6020 + L->req->offset, fn_800E1B10, 2);
+        DVDReadAsyncPrio(&g_sd->group_file, g_sd_stream_buf + 0x40040, n, pos + 0x6020 + L->req->offset, sd_bank_dvd_cb, 2);
         g_sd->f32448++;
         break;
     }
     case 6:
-        ARQPostRequest(&g_sd->arq_group, 0x3100003, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (uintptr_t)(lbl_801D1700 + 0x40040),
-                       g_sd->group[L->req->group].aram_base + L->pos, L->chunk, fn_800E1AF0);
+        ARQPostRequest(&g_sd->arq_group, 0x3100003, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_LOW, (uintptr_t)(g_sd_stream_buf + 0x40040),
+                       g_sd->group[L->req->group].aram_base + L->pos, L->chunk, sd_bank_arq_cb);
         g_sd->f32448++;
         break;
     case 8:
@@ -329,7 +329,7 @@ void fn_800E1714(void)
             pos = L->pos;
             n = (L->total - pos > 0x40000) ? 0x40000 : L->total - pos;
             L->chunk = n;
-            DVDReadAsyncPrio(&g_sd->group_file, lbl_801D1700 + 0x40040, n, pos + 0x6020 + L->req->offset, fn_800E1B10,
+            DVDReadAsyncPrio(&g_sd->group_file, g_sd_stream_buf + 0x40040, n, pos + 0x6020 + L->req->offset, sd_bank_dvd_cb,
                              2);
             g_sd->f32448 = 5;
             break;
@@ -343,20 +343,20 @@ void fn_800E1714(void)
 }
 
 // 0x800E16F0: run both state machines
-void fn_800E16F0(void)
+void sd_poll(void)
 {
-    fn_800E1B44();
-    fn_800E1714();
+    sd_stream_loader_step();
+    sd_bank_loader_step();
 }
 
 // 0x800E16C0: volume curve (0 to 0x7F -> 0 to 0x400)
-int fn_800E16C0(int volume)
+int sd_volume_curve(int volume)
 {
     if (volume < 0) {
         volume = 0;
     } else if (volume > 0x7F) {
         volume = 0x7F;
     }
-    return lbl_8018D040[volume];
+    return sd_volume_table[volume];
 }
 }

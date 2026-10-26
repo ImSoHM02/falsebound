@@ -35,11 +35,11 @@ static void fx_discs10_place_slf(void* unused, FxSlfDiscsWork* w, FxSlfDiscsScra
         } else if (p >= 0x4000) {
             p = 0x4000;
         }
-        fa = SLF_DISC_R * fn_800A99F4(a + 0x4000);
-        fb = SLF_DISC_R * fn_800A99F4(a);
-        w->org[i].x = fb * fn_800A99F4(b);
+        fa = SLF_DISC_R * math_sin(a + 0x4000);
+        fb = SLF_DISC_R * math_sin(a);
+        w->org[i].x = fb * math_sin(b);
         w->org[i].y = fa;
-        w->org[i].z = fb * fn_800A99F4(b + 0x4000);
+        w->org[i].z = fb * math_sin(b + 0x4000);
         f = (w->r[i] * (f32)p) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
@@ -49,8 +49,8 @@ static void fx_discs10_place_slf(void* unused, FxSlfDiscsWork* w, FxSlfDiscsScra
             f *= amp;
             for (k = 0; k <= 12; k++) {
                 a = off + (k * 0x10000) / 12;
-                s->sin_t[i][j][k] = f * fn_800A99F4(a);
-                s->cos_t[i][j][k] = f * fn_800A99F4(a + 0x4000);
+                s->sin_t[i][j][k] = f * math_sin(a);
+                s->cos_t[i][j][k] = f * math_sin(a + 0x4000);
             }
         }
         if (p < 0x3000) {

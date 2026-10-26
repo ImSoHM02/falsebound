@@ -28,7 +28,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.flags = 0;
     p2.tag = 0x28;
     p2.count_m1 = 0;
@@ -106,8 +106,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             va = vpx.pos;
             ang = (s32)((f32)a + w->ring[0].spin);
             sz = s->out[0].scale[e][i];
-            su = sz * fn_800A99F4(ang - 0x2000);
-            sv = sz * fn_800A99F4(ang + 0x2000);
+            su = sz * math_sin(ang - 0x2000);
+            sv = sz * math_sin(ang + 0x2000);
             q.v[0].pos = va;
             q.v[1].pos = va;
             q.v[2].pos = va;
@@ -134,8 +134,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             vb = vpx.pos;
             ang = (s32)((f32)a + w->ring[1].spin);
             sz = s->out[1].scale[e][i];
-            su = sz * fn_800A99F4(ang - 0x2000);
-            sv = sz * fn_800A99F4(ang + 0x2000);
+            su = sz * math_sin(ang - 0x2000);
+            sv = sz * math_sin(ang + 0x2000);
             q2.v[0].pos = vb;
             q2.v[1].pos = vb;
             q2.v[2].pos = vb;
@@ -162,8 +162,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 math_world_to_view(&s->out[2].pos[e][i], ctl->view, &vpx.pos, &depth);
                 vc = vpx.pos;
                 sz = s->out[2].scale[e][i];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q3.v[0].pos = vc;
                 q3.v[1].pos = vc;
                 q3.v[2].pos = vc;

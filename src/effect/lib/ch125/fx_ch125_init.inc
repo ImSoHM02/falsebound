@@ -113,17 +113,17 @@ static s32 fx_ch125_init(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->inner[i][j].x = r * fn_800A99F4(ang);
+            w->inner[i][j].x = r * math_sin(ang);
             w->inner[i][j].y = 0.0f;
-            w->inner[i][j].z = r * fn_800A99F4(ang + 0x4000);
+            w->inner[i][j].z = r * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->outer[i][j].x = 1.3f * (r * fn_800A99F4(ang));
+                w->outer[i][j].x = 1.3f * (r * math_sin(ang));
                 w->outer[i][j].y = 0.0f;
-                w->outer[i][j].z = 1.3f * (r * fn_800A99F4(ang + 0x4000));
+                w->outer[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->outer[i][j].x = 0.7f * (r * fn_800A99F4(ang));
+                w->outer[i][j].x = 0.7f * (r * math_sin(ang));
                 w->outer[i][j].y = 0.0f;
-                w->outer[i][j].z = 0.7f * (r * fn_800A99F4(ang + 0x4000));
+                w->outer[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }

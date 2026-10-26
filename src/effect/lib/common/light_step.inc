@@ -20,11 +20,11 @@ static inline void fx_light_step(FxLight* l)
     }
     if (tick != 0) {
         if (((l->flags & 1) && (l->life & 1)) || l->life == 1) {
-            fn_800A4B94(3);
+            light_remove(3);
             light_end(3);
         } else {
             if (l->flags & 2) {
-                fn_800ACE40(l->handle, l->attach, &l->pos);
+                battle_model_attach_pos(l->handle, l->attach, &l->pos);
             }
             if (l->life < 8) {
                 col.r = (l->color.r >> 3) * l->life;
@@ -40,7 +40,7 @@ static inline void fx_light_step(FxLight* l)
                 desc.ref_br = l->ref_br;
                 desc.ref_dist = l->ref_dist;
                 desc2 = desc;
-                fn_800A46E4(3, 4, &col, &l->pos, &desc2);
+                light_set_point(3, 4, &col, &l->pos, &desc2);
             }
             light_begin(3);
         }

@@ -34,7 +34,7 @@ static void fx_band2f_draw(FxWaveHost230* host, FxBand2fDrawWork* w, FxBand2fDra
     s32 bias;
     s32 prog;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

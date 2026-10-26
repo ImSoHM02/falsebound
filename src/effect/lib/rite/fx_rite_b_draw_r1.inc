@@ -34,7 +34,7 @@ static void fx_rite_b_draw_r1(FxWaveHost230* host, FxRiteWork_fxritebdrawr1* w, 
     GfxOT* ot;
     s32 bias;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

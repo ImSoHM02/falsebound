@@ -84,8 +84,8 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -96,8 +96,8 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 1, &g->bpos[0]);
-    fn_800ACE40(t0, 2, &g->bpos[1]);
+    battle_model_attach_pos(t0, 1, &g->bpos[0]);
+    battle_model_attach_pos(t0, 2, &g->bpos[1]);
     if (w->ctl.frame >= 0 && m->stage < 0x10000) {
         fx_dp1b_step((FxGridTop*)w, cmd, m);
     }

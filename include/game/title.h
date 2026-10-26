@@ -5,13 +5,13 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Title menu (scene 8, src/game/unit_800CCF1C.c, 0x800CCF1C-0x800CFFBC): the
+ * Title menu (scene 8, src/game/title.c, 0x800CCF1C-0x800CFFBC): the
  * opening screen with the game logo, the three 3D title models (model slots
  * 0x11..0x13), the "press start" intro, the main menu (new game / continue),
  * the sub menus and the attract mode that plays the opening movie when the
- * title is left alone. The scene dispatch calls fn_800CFD84 as the enter
- * handler, fn_800CE854 as the update, fn_800CD904 as the HUD pass, fn_800CE6E8
- * as the (empty) 3D pass and fn_800CFBC0 as the exit handler.
+ * title is left alone. The scene dispatch calls title_enter as the enter
+ * handler, title_update as the update, title_draw_hud as the HUD pass, title_draw_3d
+ * as the (empty) 3D pass and title_exit as the exit handler.
  *
  * The unit owns three words of state and the TitleState record behind them
  * (0x801D1080). Everything is drawn from fade levels: every image of the
@@ -19,8 +19,8 @@
  * moves towards 0 or 0x80 by 8 or 16 per frame (30 Hz), and the draw pass
  * shows the image while its alpha is nonzero.
  */
-#ifndef GAME_UNIT_800CCF1C_H
-#define GAME_UNIT_800CCF1C_H
+#ifndef GAME_TITLE_H
+#define GAME_TITLE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -76,7 +76,7 @@ typedef struct TitleKey {
 typedef struct TitleState {
     /* 0x00 */ u8 alpha[TITLE_ALPHA_COUNT];
     /* 0x11 */ u8 pad11[3];
-    /* 0x14 */ s32 unk14;     /* cleared on entering, never read */
+    /* 0x14 */ s32 pad14;     /* cleared on entering, never read */
     /* 0x18 */ u16 timer;     /* frames of the logo animation */
     /* 0x1A */ u8 pad1A[2];
     /* 0x1C */ f32 scroll_a;  /* texture scroll offsets of the two animated layers, wrap at 1.0 */
@@ -84,8 +84,8 @@ typedef struct TitleState {
     /* 0x24 */ u8 loops;      /* how often the logo animation looped (the attract mode starts at 0xF) */
     /* 0x25 */ u8 state;      /* TitleStep */
     /* 0x26 */ u8 sel[4];     /* selections: [0] first menu, [1] second menu, [2] model, [3] list */
-    /* 0x2A */ u8 models_on : 1;  /* the three title models are visible (fn_800CE758) */
-    u8 camera_on : 1;         /* the model camera of the picked model runs (fn_800CE6EC) */
+    /* 0x2A */ u8 models_on : 1;  /* the three title models are visible (title_show_models) */
+    u8 camera_on : 1;         /* the model camera of the picked model runs (title_start_model_cam) */
     u8 movie_playing : 1;     /* 0x20: the opening movie is shown */
     u8 movie_fullscreen : 1;  /* 0x10: ... and not yet interrupted */
     u8 movie_stopping : 1;    /* 0x08: the movie is fading out */
@@ -96,15 +96,15 @@ GAME_STATIC_ASSERT(assert_sizeof_TitleState, sizeof(TitleState) == 0x2C);
 GAME_STATIC_ASSERT(assert_TitleState_state, GAME_OFFSETOF(TitleState, state) == 0x25);
 
 /*
- * The unit's other state is three words in .bss (statics in the unit): lbl_801D1080 is the copy of the saved skill
- * cards made when a sub menu is opened (u8*, NULL = none), lbl_801D1084 is non-zero when the movie player is set up
- * (the opening movie exists) and lbl_801D1088 is set once the demo battle was started from the attract mode.
- * lbl_801D108C is the TitleState.
+ * The unit's other state is three words in .bss (statics in the unit): title_game_backup is the copy of the saved skill
+ * cards made when a sub menu is opened (u8*, NULL = none), title_movie_ready is non-zero when the movie player is set up
+ * (the opening movie exists) and title_demo_running is set once the demo battle was started from the attract mode.
+ * title_state is the TitleState.
  */
 
 /*
  * A textured rectangle prim with a second texture layer (GfxRectLayer after the
- * first texture block), as fn_800CCF1C builds it: same record as DrawQuad up to
+ * first texture block), as title_draw_blend_image builds it: same record as DrawQuad up to
  * +0x3C, then the blend / texture block and the layer. The record is 0x90 bytes (tag 0x90) of which 0x5C are used.
  */
 typedef struct DrawQuadLayered {
@@ -143,33 +143,33 @@ typedef struct DrawQuadLayered {
  * by (ox, oy). Position and size are screen pixels; a negative w / h / sx0 / sy0 / sx1 / sy1 selects the natural
  * values (the image size). Does nothing when an image is missing.
  */
-void fn_800CCF1C(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1,
+void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1,
                  f32 sy1, f32 ox, f32 oy);
 /* 0x800CD2D4: draws image `index` (kind 0, sub 5) at (x, y), size (w, h) from the source rectangle (sx0, sy0)-(sx1, sy1); returns 0 when the image is missing. */
-int fn_800CD2D4(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1, f32 sy1);
+int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1, f32 sy1);
 /* 0x800CD5C8: fills the rectangle (x, y, w, h) with an RGBA colour. Returns 1. */
-int fn_800CD5C8(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h);
+int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h);
 /* 0x800CD720: draws count glyphs centred at (x, y) with a dark shadow, squeezed to fit 180 pixels. */
-void fn_800CD720(int count, u16* codes, u32 color, f32 x, f32 y);
+void title_draw_codes_shadow(int count, u16* codes, u32 color, f32 x, f32 y);
 /* 0x800CD8A0: the same for message msg. */
-void fn_800CD8A0(int msg, u32 color, f32 x, f32 y);
+void title_draw_msg_shadow(int msg, u32 color, f32 x, f32 y);
 /* 0x800CD904: the HUD pass (scene 8): fades, movie overlay, logo and menus. */
-void fn_800CD904(void);
+void title_draw_hud(void);
 /* 0x800CE6E8: the (empty) 3D pass. */
-void fn_800CE6E8(void);
+void title_draw_3d(void);
 /* 0x800CE6EC: starts the model camera of the selected model once. */
-void fn_800CE6EC(void);
+void title_start_model_cam(void);
 /* 0x800CE758: shows or hides the three title models. */
-void fn_800CE758(s32 on);
+void title_show_models(s32 on);
 /* 0x800CE7F0: 1 when the ranking holds an entry (a game was cleared). */
-int fn_800CE7F0(void);
+int title_has_ranking(void);
 /* 0x800CE854: the update pass (scene 8): the menu state machine. */
-void fn_800CE854(void);
+void title_update(void);
 /* 0x800CFBC0: the exit handler (scene 8). */
-void fn_800CFBC0(void);
+void title_exit(void);
 /* 0x800CFC70: sets the two lights of the title scene. */
-void fn_800CFC70(void);
+void title_setup_lights(void);
 /* 0x800CFD84: the enter handler (scene 8); arg < 0 comes back from a sub menu, odd arg skips the jingle. */
-void fn_800CFD84(int arg);
+void title_enter(int arg);
 
-#endif /* GAME_UNIT_800CCF1C_H */
+#endif /* GAME_TITLE_H */

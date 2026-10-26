@@ -27,8 +27,8 @@ static void fx_wave_table_v(s32 unused, FxWaveTblWork* w, FxWaveTblScratch* s)
         }
         for (k = 0; k <= 16; k++) {
             a = base + (k << 16) / 16;
-            s->sin_tab[j][k] = rad * fn_800A99F4(a);
-            s->cos_tab[j][k] = rad * fn_800A99F4(a + 0x4000);
+            s->sin_tab[j][k] = rad * math_sin(a);
+            s->cos_tab[j][k] = rad * math_sin(a + 0x4000);
         }
     }
 }

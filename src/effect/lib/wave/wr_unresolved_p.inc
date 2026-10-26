@@ -46,15 +46,15 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &p0);
-    fn_800ACE40(t0, 1, &p1);
+    battle_model_attach_pos(t0, 0, &p0);
+    battle_model_attach_pos(t0, 1, &p1);
     if (w->ctl.frame < WRU_SRC_END) {
         PSVECAdd(&p0, &p1, &w->ctl.src);
         w->ctl.src.x = w->ctl.src.x / 2.0f;
         w->ctl.src.y = w->ctl.src.y / 2.0f;
         w->ctl.src.z = w->ctl.src.z / 2.0f;
     }
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

@@ -35,18 +35,18 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
         r = w->kC8 + (w->kCC * (f32)q) / 16384.0f;
         t = w->kAC + (w->kA0 * q) / 16384;
         y = (w->rise * (f32)q) / 16384.0f;
-        off.x = d * fn_800A99F4(t);
+        off.x = d * math_sin(t);
         off.y = 0.0f;
-        off.z = d * fn_800A99F4(t + 0x4000);
+        off.z = d * math_sin(t + 0x4000);
         for (j = 0; j <= 12; j++) {
             q2 = (j * 0x10000) / 12;
-            s->band[i][j][0].x = r * fn_800A99F4(q2);
+            s->band[i][j][0].x = r * math_sin(q2);
             s->band[i][j][0].y = y;
-            s->band[i][j][0].z = r * fn_800A99F4(q2 + 0x4000);
+            s->band[i][j][0].z = r * math_sin(q2 + 0x4000);
             PSVECAdd(&off, &s->band[i][j][0], &s->band[i][j][0]);
             PSVECAdd(&w->centre, &s->band[i][j][0], &s->band[i][j][0]);
             s->band2[i][j][0] = s->band[i][j][0];
-            f = 0.9f + 0.1f * fn_800A99F4(seed);
+            f = 0.9f + 0.1f * math_sin(seed);
             s->band2[i][j][0].x = s->band[i][j][0].x * f;
             s->band2[i][j][0].z = s->band[i][j][0].z * f;
         }
@@ -88,7 +88,7 @@ static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
                 s->band[i][j][1].y = y;
             }
             s->band2[i][j][1] = s->band[i][j][1];
-            f = 0.9f + 0.1f * fn_800A99F4(seed);
+            f = 0.9f + 0.1f * math_sin(seed);
             s->band2[i][j][1].x = s->band[i][j][1].x * f;
             s->band2[i][j][1].z = s->band[i][j][1].z * f;
         }

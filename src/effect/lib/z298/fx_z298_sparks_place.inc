@@ -25,14 +25,14 @@ static void fx_z298_sparks_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s
             p = 0x4000;
         }
         q = 0x4000 - p;
-        r = w->srad0 + w->srad1 * fn_800A99F4(q);
-        y = r * fn_800A99F4(a + 0x4000);
-        h = r * fn_800A99F4(a);
-        t = w->ssize1 + w->ssize2 * fn_800A99F4(c);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * t;
-        s->spos[i].x = h * fn_800A99F4(b);
+        r = w->srad0 + w->srad1 * math_sin(q);
+        y = r * math_sin(a + 0x4000);
+        h = r * math_sin(a);
+        t = w->ssize1 + w->ssize2 * math_sin(c);
+        s->ssize[i] = w->ssize0 + math_sin(q) * t;
+        s->spos[i].x = h * math_sin(b);
         s->spos[i].y = y;
-        s->spos[i].z = h * fn_800A99F4(b + 0x4000);
+        s->spos[i].z = h * math_sin(b + 0x4000);
         PSVECAdd(&w->spos[i], &s->spos[i], &s->spos[i]);
         if (q < 0x2000) {
             s->salpha[i] = w->scol[3];

@@ -40,7 +40,7 @@ static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5Draw
     s32 k;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

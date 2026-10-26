@@ -1,6 +1,6 @@
 # Renamed symbols
 
-The batch rename of 2026-10-18 applied the names collected in `docs/proposed-names.md` to `config/GYFEA4/symbols.txt`, the decomp sources, the PC port, the toolkit and the living docs. Older notes (`docs/matching-log.md`, the run findings in `docs/effect-lib.md`, commit messages) still quote the old `fn_`/`lbl_` names: look them up here. Names nobody has proposed yet keep their `fn_`/`lbl_` form. Effect-module-local names (`fn_NN_xxxx`) were not part of this rename.
+The batch rename of 2026-10-18 applied the names collected in `docs/proposed-names.md` to `config/GYFEA4/symbols.txt`, the decomp sources, the PC port, the toolkit and the living docs. Older notes (`docs/matching-log.md`, the run findings in `docs/effect-lib.md`, commit messages) still quote the old `fn_`/`lbl_` names: look them up here. Names nobody has proposed yet keep their `fn_`/`lbl_` form. Effect-module-local names (`fn_NN_xxxx`) were not part of this rename. A second batch on 2026-10-26 (section "Batch rename of 2026-10-26" at the end) named 835 more symbols and 44 struct fields and renamed the anonymous units (`effect.c` -> `battle.c`, `unit_800060C8.c` -> `map.c`, ...).
 
 ## How the proposals were turned into names
 
@@ -15,7 +15,7 @@ The batch rename of 2026-10-18 applied the names collected in `docs/proposed-nam
   - `fn_8009EEB4` (`sys_init`): `sys_core_init`, so it does not read as the unit `sys_init.c`. `Debug_Nop1`-`3`: `dbg_nop1`-`3`, `CamFx_*`: `cam_fx_*`.
 - Source-side names that went with them: `model.c`'s `g_model_aux` is now `g_model_afterimages`, the hub's `g_script` is `g_hub_script`, and the `#define` aliases (`g_sys`, `g_model_slots`, `g_hub`) are gone. `lbl_800EC950` (`s_gx_prim_types`) exists only in the source (`symbols.txt` covers it with `lbl_800EC934`). dtk's 0x104-byte `lbl_80195F7C` was split into the hub's four objects (`g_hub_script`, `hub_panel`, `hub_panel_cur`, `hub_icon_state`).
 - Split as well as renamed: dtk's 0x118-byte `lbl_800EBFE0` is the int-to-float constant `float_magic_2p52` (0x4330000000000000, 8 bytes, local) followed by `asset_path.c`'s nine anonymous path literals `Texture/0_system/icon.tpl` .. `Texture/6_base/s%03d.tpl` (now `lbl_800EBFE8` .. `lbl_800EC0DC`, `data:string`, named like the unit's other literals); dtk's 8-byte `lbl_801BBC68` is the scene core's statics `dbg_x` (0x801BBC68) and `dbg_y` (0x801BBC6C), and `lbl_8018C140`/`lbl_8018C144` are `dbg_vx`/`dbg_vy` (all local; read from the debug-overlay bounce in `fade_screen_text`: x is offset by 320 and bounded at 240, y by 240 and 160).
-- Not applied: the unit renames (`fade.c`, `hub.c`), still in `docs/proposed-names.md`.
+- Not applied then: the unit renames (`fade.c`, `hub.c`); they came with the second batch ("Batch rename of 2026-10-26" below).
 
 ## Table
 
@@ -506,3 +506,925 @@ The batch rename of 2026-10-18 applied the names collected in `docs/proposed-nam
 | `lbl_801BBC68` | `dbg_x` (0x801BBC68) + `dbg_y` (0x801BBC6C) | `unit_8009C110.c` |
 | `lbl_8018C140` | `dbg_vx` | `unit_8009C110.c` |
 | `lbl_8018C144` | `dbg_vy` | `unit_8009C110.c` |
+
+## Batch rename of 2026-10-26
+
+The second batch applied the `sure` rows of lane N1's proposals (`docs/proposed-names.md`, 2026-10-26): 709 functions, 126 data labels and 44 struct fields, plus the unit renames below, across `symbols.txt`, the decomp sources, the PC port, the toolkit and the living docs. The `?` rows and the pairs N1 listed as ambiguous (`battle_fx_special_attack_weaken` / `battle_fx_special_attack`, `save_card_mount` / `save_card_mount_quiet`, `marshal_init_level_keep`, `roster_set_level`, `game_get_backup_block`) keep their `fn_`/`lbl_` names and stay in `proposed-names.md`. Effect-module-local names (`fn_NNN_XXXX`) were not part of it. Older notes (`matching-log.md`, `effect-lib.md` run logs, commit messages) keep the old names and the old unit file names: look them up here.
+
+- The source aliases the new names replace are gone: region A's `#define g_map lbl_8018E280` .. `g_map_pad`, the sound driver's `#define g_sd lbl_801D1704`, and the hub's leftover `#define g_hub_script lbl_80195F7C` (its header now declares `g_hub_script`).
+- `symbols.txt` gained two objects dtk had folded into their neighbours: `skill_dev_names` (0x80178C14, the 61 internal skill names, 0xF4 bytes; `skill_defs` is 0x356 = 61 x 0xE bytes, not 0x44A) and `cmenu_preview_offsets` (0x8017AA14, `Vec[3]`, 0x24 bytes; `cmenu_fusion_rules` before it is 0x2A bytes, not 0x50). `font_image` (0x80148EBC) is now 0x10084 bytes, the whole font up to `light.c`'s `.rodata`; the six labels dtk had inside it were unused and are gone.
+- The type headers whose names the new unit headers needed moved: `include/game/battle.h` -> `battle_types.h`, `map.h` -> `map_types.h`, `hud.h` -> `hud_types.h` (contents unchanged; the unit headers include them).
+- `struct_diag.py --selftest` translates fixture bodies taken from commits before a rename through this file's tables, and the fixtures' `old_file` names the file as it was then.
+
+### Units
+
+| Old | New | What it is |
+|---|---|---|
+| `game/effect.c`, `include/game/effect.h` | `game/battle.c`, `include/game/battle.h` | the battle scene (scene 3) |
+| `game/unit_800060C8.c`, `include/game/unit_800060C8.h` | `game/map.c`, `include/game/map.h` | the map scene (scene 6, region A) |
+| `game/unit_80026718.c`, `include/game/unit_80026718.h` | `game/hud.c`, `include/game/hud.h` | the map HUD helper library |
+| `game/unit_800A9AB8.c`, `include/game/unit_800A9AB8.h` | `game/ui.c`, `include/game/ui.h` | the 2D widget library |
+| `game/unit_800C204C.c`, `include/game/unit_800C204C.h` | `game/card_menu.c`, `include/game/card_menu.h` | the card menu (Team Make Up) |
+| `game/unit_800CCF1C.c`, `include/game/unit_800CCF1C.h` | `game/title.c`, `include/game/title.h` | the title (scene 8) |
+| `game/unit_800CFFBC.c`, `include/game/unit_800CFFBC.h` | `game/event.c`, `include/game/event.h` | the event-script player |
+| `game/unit_80094AD8.c`, `include/game/unit_80094AD8.h` | `game/fade.c`, `include/game/fade.h` | the screen fade |
+| `game/unit_8002D674.c`, `include/game/unit_8002D674.h` | `game/hub.c`, `include/game/hub.h` | the mission hub scene |
+| `game/unit_800A99F4.c`, `include/game/unit_800A99F4.h` | `game/sin.c`, `include/game/sin.h` | the table sine |
+| `sound/unit_800DAF34.cpp` | `sound/sd_master.cpp` | master volumes, pause and resume |
+| `sound/unit_800DDB3C.cpp` | `sound/sd_stream.cpp` | streams |
+| `sound/unit_800E00AC.cpp` | `sound/sd_group.cpp` | voice groups |
+| `sound/unit_800E16C0.cpp` | `sound/sd_loader.cpp` | DVD and ARAM loading |
+| `sound/unit_800E2494.cpp` | `sound/sd_util.cpp` | memory helpers |
+| `sound/unit_800E25F4.cpp` | `sound/sd_init.cpp` | driver set-up and state |
+| `sound/unit_800E2CC0.cpp` | `sound/sd_seq.cpp` | sequences |
+
+### Struct fields
+
+The five `MonsterDef` members are also data-mod keys of the PC port and member names of the toolkit's Text & Data tab: `unk0_hi` -> `class_id`, `unk4` -> `luck`, `unk5` -> `initiative`, `unkA` -> `book_order`, `unkB` -> `alpha_order` (old keys are refused; `port/docs/mods.md` "Renamed keys"). `MissionDef`'s mod keys were already `deploy_max`, `allowed`, `required`.
+
+| Struct | Offset | Old | New |
+|---|---|---|---|
+| `MonsterDef` | 0x00 | `unk0_hi` | `class_id` |
+| `MonsterDef` | 0x04 | `unk4` | `luck` |
+| `MonsterDef` | 0x05 | `unk5` | `initiative` |
+| `MonsterDef` | 0x0A | `unkA` | `book_order` |
+| `MonsterDef` | 0x0B | `unkB` | `alpha_order` |
+| `MonsterRoster` | 0x00 | `flag7` | `owned` |
+| `MonsterRoster` | 0x00 | `flag6` | `seen` |
+| `MonsterRoster` | 0x02 | `unk2` | `initiative` |
+| `MonsterStats` | 0x03 | `unk3` | `luck` |
+| `MonsterStats` | 0x04 | `unk4` | `initiative` |
+| `MissionDef` | 0x01 | `unk1` | `deploy_max` |
+| `MissionDef` | 0x02 | `unk2` | `allowed` |
+| `MissionDef` | 0x04 | `unk4` | `required` |
+| `BattleSide` | 0x104 | `unk104` | `score` |
+| `BattleSide` | 0x108 | `unk108` | `score_shown` |
+| `BattleSide` | 0x110 | `flag_b0` | `cpu` |
+| `BattleState` | 0x410 | `unk410` | `marker_fade` |
+| `BattleState` | 0x415 | `unk415` | `winner` |
+| `MapScene` | 0x024 | `unk24` | `stage_id` |
+| `MapScene` | 0x036 | `unk36[7]` | `facility_price` |
+| `MapScene` | 0x5F0 | `unk5F0` | `radar_flags` |
+| `MapUnit` | 0x008 | `unk8` | `respawn_timer` |
+| `MapUnit` | 0x01A | `unk1A` | `terrain` |
+| `CardMenu` | 0x134C | `unk134C[11]` | `round_points` |
+| `CardMenu` | 0x1432 | `unk1432` | `formations_present` |
+| `CardMenu` | 0x1434 | `unk1434` | `formations_fielded` |
+| `CardMenu` | 0x1436 | `unk1436` | `formations_picked` |
+| `CardMenu` | 0x1443 | `unk1443` | `detail_page` |
+| `CardMenu` | 0x1446 | `unk1446[3]` | `sort_key` |
+| `CardMenu` | 0x1449 | `unk1449` | `grid_top` |
+| `CardMenu` | 0x144A | `unk144A` | `grid_col` |
+| `CardMenu` | 0x144B | `unk144B` | `grid_row` |
+| `CardMenu` | 0x144C | `unk144C` | `skill_slot` |
+| `CardMenu` | 0x144D | `unk144D` | `info_fade` |
+| `CardMenu` | 0x144E | `unk144E` | `skill_top` |
+| `CardMenu` | 0x1450 | `unk1450` | `skill_row` |
+| `CardMenu` | 0x1451 | `unk1451` | `page_fade` |
+| `CardMenu` | 0x1452 | `unk1452` | `summary_fade` |
+| `CardMenu` | 0x1453 | `unk1453` | `glow` |
+| `CardMenu` | 0x1454 | `unk1454` | `glow_step` |
+| `CardMenu` | 0x1456 | `unk1456` | `deploy_max` |
+| `CardMenu` | 0x1457 | `unk1457` | `rounds_played` |
+| `CardMenu` | 0x1458 | `unk1458` | `rank_place` |
+| `TitleState` | 0x14 | `unk14` | `pad14` |
+
+### Symbols
+
+| Old | New | Unit |
+|---|---|---|
+| `fn_800060C8` | `map_push_units_apart` | `map.c` |
+| `fn_80006C80` | `map_fx_update` | `map.c` |
+| `fn_80006F20` | `map_dust_init` | `map.c` |
+| `fn_80007108` | `map_spark_c_init` | `map.c` |
+| `fn_800072EC` | `map_spark_b_init` | `map.c` |
+| `fn_80007480` | `map_spark_a_init` | `map.c` |
+| `fn_80007618` | `map_draw_gauges` | `map.c` |
+| `fn_800079D4` | `map_engage_step` | `map.c` |
+| `fn_800088DC` | `map_frame_step` | `map.c` |
+| `fn_80008C50` | `map_heal_affordable` | `map.c` |
+| `fn_80008D10` | `map_shop_affordable` | `map.c` |
+| `fn_80008E58` | `map_refill_affordable` | `map.c` |
+| `fn_80008F64` | `map_item_apply` | `map.c` |
+| `fn_800091B0` | `map_item_use` | `map.c` |
+| `fn_80009274` | `map_item_usable` | `map.c` |
+| `fn_8000932C` | `map_facility_affordable` | `map.c` |
+| `fn_80009414` | `map_draw_base_menu` | `map.c` |
+| `fn_8000BBA8` | `map_draw_base_list` | `map.c` |
+| `fn_8000E210` | `map_base_menu_init` | `map.c` |
+| `fn_8000E5C8` | `map_menu_outline_init` | `map.c` |
+| `fn_8000E704` | `map_draw_info_box` | `map.c` |
+| `fn_8000EEA4` | `map_draw_unit_info` | `map.c` |
+| `fn_8000F748` | `map_unit_info_init` | `map.c` |
+| `fn_8000F808` | `map_draw_sel_panel` | `map.c` |
+| `fn_8001068C` | `map_sel_panel_init` | `map.c` |
+| `fn_80010B28` | `map_draw_monster_status` | `map.c` |
+| `fn_80011988` | `map_draw_marshal_status` | `map.c` |
+| `fn_8001236C` | `map_draw_base_status` | `map.c` |
+| `fn_80012AF4` | `map_draw_status_portraits` | `map.c` |
+| `fn_80013614` | `map_status_update` | `map.c` |
+| `fn_80013C84` | `map_status_init` | `map.c` |
+| `fn_800140D0` | `map_radar_update` | `map.c` |
+| `fn_80014950` | `map_radar_init` | `map.c` |
+| `fn_80014D94` | `map_draw_briefing` | `map.c` |
+| `fn_80015464` | `map_draw_event_popup` | `map.c` |
+| `fn_80015A24` | `map_draw_clock` | `map.c` |
+| `fn_80015C20` | `map_clock_init` | `map.c` |
+| `fn_80015E98` | `map_draw_pointer_arrow` | `map.c` |
+| `fn_80016058` | `map_pointer_update` | `map.c` |
+| `fn_800164C0` | `map_rings_init` | `map.c` |
+| `fn_800166B8` | `map_pointer_init` | `map.c` |
+| `fn_800168E0` | `map_affinity_drift` | `map.c` |
+| `fn_80016A48` | `map_army_rating` | `map.c` |
+| `fn_80016B04` | `map_cannon_update` | `map.c` |
+| `fn_800170C0` | `map_draw_range_ring` | `map.c` |
+| `fn_800174AC` | `map_hover_update` | `map.c` |
+| `fn_80017780` | `map_draw_marker` | `map.c` |
+| `fn_800178B8` | `map_base_event` | `map.c` |
+| `fn_80017A6C` | `map_unit_enter_base` | `map.c` |
+| `fn_80017B94` | `map_unit_arrive` | `map.c` |
+| `fn_80018070` | `map_unit_check_contact` | `map.c` |
+| `fn_80018318` | `map_units_move` | `map.c` |
+| `fn_80018F50` | `map_enemy_ai` | `map.c` |
+| `fn_80019638` | `map_unit_leave_base` | `map.c` |
+| `fn_80019AAC` | `map_send_queue` | `map.c` |
+| `fn_80019C14` | `map_send_unit` | `map.c` |
+| `fn_80019CE0` | `map_units_upkeep` | `map.c` |
+| `fn_8001A27C` | `map_spawn_units` | `map.c` |
+| `fn_8001AAF0` | `map_build_bases` | `map.c` |
+| `fn_8001AE84` | `map_on_script_loaded` | `map.c` |
+| `fn_8001B0B4` | `map_draw_menu_panels` | `map.c` |
+| `fn_8001B638` | `map_menu_panel_set_row` | `map.c` |
+| `fn_8001B6FC` | `map_menu_panel_clear` | `map.c` |
+| `fn_8001B768` | `map_terrain_at` | `map.c` |
+| `fn_8001B8FC` | `map_terrain_spark_kind` | `map.c` |
+| `fn_8001B968` | `map_env_unpack` | `map.c` |
+| `fn_8001BB30` | `map_fog_update` | `map.c` |
+| `fn_8001BE54` | `map_lights_update` | `map.c` |
+| `fn_8001C464` | `map_lights_init` | `map.c` |
+| `fn_8001C74C` | `map_cam_update` | `map.c` |
+| `fn_8001C97C` | `map_cam_cycle` | `map.c` |
+| `fn_8001CFEC` | `map_input` | `map.c` |
+| `fn_800205C4` | `map_script_call` | `map.c` |
+| `fn_8002066C` | `map_script_step` | `map.c` |
+| `fn_80024008` | `map_clock_tick` | `map.c` |
+| `fn_800240F0` | `map_exit` | `map.c` |
+| `fn_800240F4` | `map_update` | `map.c` |
+| `fn_8002478C` | `map_draw_hud` | `map.c` |
+| `fn_80025174` | `map_draw_3d` | `map.c` |
+| `fn_80025724` | `map_enter` | `map.c` |
+| `fn_80026718` | `hud_konami_step` | `hud.c` |
+| `fn_800269FC` | `hud_draw_msg_window` | `hud.c` |
+| `fn_80026D88` | `hud_draw_tile_cursor` | `hud.c` |
+| `fn_80027218` | `hud_draw_unit_monster` | `hud.c` |
+| `fn_80028848` | `hud_draw_unit_marshal` | `hud.c` |
+| `fn_800293D0` | `hud_draw_unit_panel` | `hud.c` |
+| `fn_80029C1C` | `hud_frame_draw` | `hud.c` |
+| `fn_80029CB4` | `hud_frame_init` | `hud.c` |
+| `fn_80029EA4` | `hud_draw_billboards` | `hud.c` |
+| `fn_8002A048` | `hud_draw_trail` | `hud.c` |
+| `fn_8002A350` | `hud_draw_trail_3d` | `hud.c` |
+| `fn_8002A63C` | `hud_draw_polyline` | `hud.c` |
+| `fn_8002A7B0` | `hud_draw_sparks` | `hud.c` |
+| `fn_8002ACF0` | `hud_draw_fade` | `hud.c` |
+| `fn_8002AE84` | `hud_draw_rot_sprite` | `hud.c` |
+| `fn_8002B1D4` | `hud_draw_sprite` | `hud.c` |
+| `fn_8002B388` | `hud_draw_bar` | `hud.c` |
+| `fn_8002B59C` | `hud_draw_line_strip` | `hud.c` |
+| `fn_8002B6D0` | `skill_icon` | `hud.c` |
+| `fn_8002B758` | `map_script_fetch` | `hud.c` |
+| `fn_8002B7C8` | `map_script_offset_to_index` | `hud.c` |
+| `fn_8002B7DC` | `map_script_index_to_offset` | `hud.c` |
+| `fn_8002B7EC` | `save_get_ctx` | `hud.c` |
+| `fn_8002B818` | `map_script_cmd` | `hud.c` |
+| `fn_8002B848` | `map_get_script` | `hud.c` |
+| `fn_8002B86C` | `map_get_world_file` | `hud.c` |
+| `fn_8002B888` | `map_get_terrain_file` | `hud.c` |
+| `fn_8002B8A0` | `hud_panel_draw` | `hud.c` |
+| `fn_8002BBE4` | `hud_panel_set_row` | `hud.c` |
+| `fn_8002BC50` | `hud_panel_init` | `hud.c` |
+| `fn_8002BCCC` | `hud_draw_msg_value` | `hud.c` |
+| `fn_8002BE78` | `hud_draw_msg2_wrapped` | `hud.c` |
+| `fn_8002C2B0` | `hud_draw_msg_wrapped` | `hud.c` |
+| `fn_8002CB6C` | `step_down_f32` | `hud.c` |
+| `fn_8002CB9C` | `step_down_s32` | `hud.c` |
+| `fn_8002CBC8` | `step_down_u8` | `hud.c` |
+| `fn_8002CBFC` | `step_up_f32` | `hud.c` |
+| `fn_8002CC2C` | `step_up_s32` | `hud.c` |
+| `fn_8002CC58` | `step_up_u8` | `hud.c` |
+| `fn_8002CC8C` | `vec_step_toward` | `hud.c` |
+| `fn_8002CD64` | `hud_mon_order` | `hud.c` |
+| `fn_8002CD8C` | `map_sphere_visible` | `hud.c` |
+| `fn_8002CF28` | `vec_place_at_dist` | `hud.c` |
+| `fn_8002CFE0` | `vec_circles_touch` | `hud.c` |
+| `fn_8002D088` | `vec_midpoint` | `hud.c` |
+| `fn_8002D0E4` | `vec_distance` | `hud.c` |
+| `fn_8002D188` | `map_world_to_screen` | `hud.c` |
+| `fn_8002D210` | `hud_xform_build` | `hud.c` |
+| `fn_8002D260` | `hud_xform_reset` | `hud.c` |
+| `fn_8002D298` | `dbg_format_flags` | `hud.c` |
+| `fn_80090BC4` | `text_draw_box` | `text.c` |
+| `fn_80090D1C` | `text_format_codes` | `text.c` |
+| `fn_80090FE8` | `text_printf` | `text.c` |
+| `fn_800910E0` | `text_expand_node` | `text.c` |
+| `fn_800911B8` | `text_get_message` | `text.c` |
+| `fn_80091250` | `text_measure` | `text.c` |
+| `fn_800913E0` | `text_draw_codes_layer` | `text.c` |
+| `fn_80091810` | `text_draw_codes` | `text.c` |
+| `fn_80091848` | `text_draw_codes_alpha` | `text.c` |
+| `fn_80091894` | `text_draw_codes_at` | `text.c` |
+| `fn_800918E0` | `text_draw_codes_alpha_at` | `text.c` |
+| `fn_80091938` | `text_draw_msg_layer` | `text.c` |
+| `fn_800919C4` | `text_draw_msg` | `text.c` |
+| `fn_800919F0` | `text_draw_msg_at` | `text.c` |
+| `fn_80091A30` | `text_draw_msg_alpha_at` | `text.c` |
+| `fn_80091A84` | `game_fill_words` | `text.c` |
+| `fn_80091ADC` | `text_set_screen_size` | `text.c` |
+| `fn_80091B00` | `text_set_depth` | `text.c` |
+| `fn_80091B2C` | `text_register_font` | `text.c` |
+| `fn_80091B60` | `text_space_code` | `text.c` |
+| `fn_80091B70` | `text_newline_code` | `text.c` |
+| `fn_80091B80` | `text_init` | `text.c` |
+| `fn_800952CC` | `model_pobj_save_cull` | `model.c` |
+| `fn_80095318` | `model_pobj_restore_cull` | `model.c` |
+| `fn_80095500` | `mem_copy_bytes` | `model.c` |
+| `fn_8009575C` | `model_get_attach_pos` | `model.c` |
+| `fn_80095844` | `model_set_attach_joint` | `model.c` |
+| `fn_80096418` | `model_set_frame0` | `model.c` |
+| `fn_800964C4` | `model_get_frame0` | `model.c` |
+| `fn_8009660C` | `model_set_speed0` | `model.c` |
+| `fn_80096978` | `model_swap_anim_default` | `model.c` |
+| `fn_80096B14` | `model_play_set` | `model.c` |
+| `fn_80096C38` | `model_get_set0` | `model.c` |
+| `fn_80096CCC` | `model_set_paused` | `model.c` |
+| `fn_80096D20` | `model_set_fog` | `model.c` |
+| `fn_80096D74` | `model_set_shadow_pass` | `model.c` |
+| `fn_80096DC8` | `model_get_user_flag` | `model.c` |
+| `fn_80096E18` | `model_set_user_flag` | `model.c` |
+| `fn_80096E6C` | `model_set_blob_shadow` | `model.c` |
+| `fn_80096EC0` | `model_set_cull` | `model.c` |
+| `fn_80096F14` | `model_set_track_bounds` | `model.c` |
+| `fn_80096F68` | `model_get_visible_flag` | `model.c` |
+| `fn_80096FB8` | `model_set_visible` | `model.c` |
+| `fn_8009786C` | `fx_tex_slot_get` | `model.c` |
+| `fn_8009788C` | `model_capture` | `model.c` |
+| `fn_80097990` | `model_capture_simple` | `model.c` |
+| `fn_80098130` | `model_jobj_anim_all` | `model.c` |
+| `fn_800981B0` | `model_set_anim_frames` | `model.c` |
+| `fn_800981DC` | `model_aobj_set_frames_cb` | `model.c` |
+| `fn_800982DC` | `model_set_anim_rate` | `model.c` |
+| `fn_8009F43C` | `prim_set_slot_tex` | `gxstate.c` |
+| `fn_8009F4A0` | `prim_set_slot_tex_keep_mode` | `gxstate.c` |
+| `fn_800A0000` | `gfx_set_dither` | `gxstate.c` |
+| `fn_800A00FC` | `gfx_set_line_width` | `gxstate.c` |
+| `fn_800A01A4` | `gfx_cmd_line_width` | `gxstate.c` |
+| `fn_800A0300` | `gfx_cmd_alpha_update` | `gxstate.c` |
+| `fn_800A0480` | `gfx_cmd_color_update` | `gxstate.c` |
+| `fn_800A0754` | `gfx_cmd_tex_capture` | `gxstate.c` |
+| `fn_800A08A0` | `gfx_group_end_at` | `gxstate.c` |
+| `fn_800A0958` | `gfx_group_end` | `gxstate.c` |
+| `fn_800A09B0` | `gfx_group_begin_at` | `gxstate.c` |
+| `fn_800A0A24` | `gfx_group_begin` | `gxstate.c` |
+| `fn_800A147C` | `gfx_set_tex_coord_gen` | `gxstate.c` |
+| `fn_800A1998` | `gfx_get_ot` | `gxstate.c` |
+| `fn_800A1A78` | `gfx_invalidate_hsd_state` | `gxstate.c` |
+| `fn_800A1C78` | `gfx_get_tex_mtx` | `gxstate.c` |
+| `fn_800A1CA8` | `gfx_load_tex_mtx` | `gxstate.c` |
+| `fn_800A1D40` | `mem_copy_words` | `gxstate.c` |
+| `fn_800A1DC4` | `gfx_get_pos_mtx` | `gxstate.c` |
+| `fn_800A1DF0` | `gfx_load_pos_mtx` | `gxstate.c` |
+| `fn_800A2C24` | `light_shadow_drawn` | `light.c` |
+| `fn_800A2C40` | `light_shadow_prepass` | `light.c` |
+| `fn_800A35EC` | `light_set_shadow_blur` | `light.c` |
+| `fn_800A363C` | `light_set_shadow_blur_passes` | `light.c` |
+| `fn_800A3670` | `light_set_shadow_cull_dist` | `light.c` |
+| `fn_800A367C` | `light_lobj_remove_current` | `light.c` |
+| `fn_800A370C` | `light_lobj_add_current` | `light.c` |
+| `fn_800A37EC` | `light_set_attn` | `light.c` |
+| `fn_800A3880` | `light_set_spot_desc` | `light.c` |
+| `fn_800A3924` | `light_set_point_desc` | `light.c` |
+| `fn_800A39A4` | `light_set_interest` | `light.c` |
+| `fn_800A3A20` | `light_set_position` | `light.c` |
+| `fn_800A3A9C` | `light_set_color` | `light.c` |
+| `fn_800A3B1C` | `light_set_flags` | `light.c` |
+| `fn_800A3BB0` | `light_restore` | `light.c` |
+| `fn_800A3E1C` | `light_get` | `light.c` |
+| `fn_800A3E58` | `light_shadow_create` | `light.c` |
+| `fn_800A3FB0` | `light_shadow_set_intensity` | `light.c` |
+| `fn_800A4004` | `light_shadow_create_default` | `light.c` |
+| `fn_800A402C` | `light_set_spot_attn` | `light.c` |
+| `fn_800A4294` | `light_set_spot` | `light.c` |
+| `fn_800A44F4` | `light_set_point_attn` | `light.c` |
+| `fn_800A46E4` | `light_set_point` | `light.c` |
+| `fn_800A48BC` | `light_set_infinite` | `light.c` |
+| `fn_800A4A68` | `light_set_ambient` | `light.c` |
+| `fn_800A4B94` | `light_remove` | `light.c` |
+| `fn_800A4C1C` | `light_init` | `light.c` |
+| `fn_800A4F74` | `rank_get` | `card_data.c` |
+| `fn_800A4FA0` | `rank_insert` | `card_data.c` |
+| `fn_800A517C` | `rank_clear` | `card_data.c` |
+| `fn_800A520C` | `game_get_save_payload` | `card_data.c` |
+| `fn_800A523C` | `mission_get_stage` | `card_data.c` |
+| `fn_800A52C0` | `mission_get_deploy_max` | `card_data.c` |
+| `fn_800A5348` | `mission_get_required_mask` | `card_data.c` |
+| `fn_800A53D0` | `mission_get_allowed_mask` | `card_data.c` |
+| `fn_800A5460` | `level_to_exp` | `card_data.c` |
+| `fn_800A54A8` | `exp_to_level` | `card_data.c` |
+| `fn_800A5580` | `monster_card_number` | `card_data.c` |
+| `fn_800A55C0` | `monster_from_card_number` | `card_data.c` |
+| `fn_800A5660` | `skill_def_get` | `card_data.c` |
+| `fn_800A568C` | `marshal_def_get` | `card_data.c` |
+| `fn_800A56B8` | `monster_slot_mask_bit` | `card_data.c` |
+| `fn_800A571C` | `monster_get_radius` | `card_data.c` |
+| `fn_800A5828` | `monster_get_size` | `card_data.c` |
+| `fn_800A58D4` | `monster_def_get` | `card_data.c` |
+| `fn_800A5900` | `stage_def_get` | `card_data.c` |
+| `fn_800A592C` | `arena_def_get` | `card_data.c` |
+| `fn_800A5958` | `marshal_stats_build` | `card_data.c` |
+| `fn_800A5A08` | `marshal_grow` | `card_data.c` |
+| `fn_800A5C28` | `marshal_init_level` | `card_data.c` |
+| `fn_800A5CFC` | `stats_compute` | `card_data.c` |
+| `fn_800A63AC` | `roster_grow` | `card_data.c` |
+| `fn_800A66F4` | `roster_init_from_def` | `card_data.c` |
+| `fn_800A67E8` | `army_slot_get` | `card_data.c` |
+| `fn_800A6848` | `army_slot_build` | `card_data.c` |
+| `fn_800A69F4` | `army_slot_refresh` | `card_data.c` |
+| `fn_800A6A88` | `formation_get` | `card_data.c` |
+| `fn_800A6AE8` | `formation_set` | `card_data.c` |
+| `fn_800A6BF0` | `marshal_rec_get` | `card_data.c` |
+| `fn_800A6C94` | `roster_get` | `card_data.c` |
+| `fn_800A6D08` | `game_set_story_clear` | `card_data.c` |
+| `fn_800A6D1C` | `game_get_story_clear` | `card_data.c` |
+| `fn_800A6D50` | `game_set_sound_a` | `card_data.c` |
+| `fn_800A6D64` | `game_get_sound_a` | `card_data.c` |
+| `fn_800A6D74` | `game_set_sound_b` | `card_data.c` |
+| `fn_800A6D88` | `game_get_sound_b` | `card_data.c` |
+| `fn_800A6D98` | `game_set_flags` | `card_data.c` |
+| `fn_800A6DAC` | `game_get_flags` | `card_data.c` |
+| `fn_800A6DBC` | `skill_card_compare` | `card_data.c` |
+| `fn_800A6E80` | `skill_cards_sort` | `card_data.c` |
+| `fn_800A6EBC` | `skill_card_add` | `card_data.c` |
+| `fn_800A6F10` | `skill_card_set` | `card_data.c` |
+| `fn_800A6F54` | `skill_card_count` | `card_data.c` |
+| `fn_800A7000` | `skill_card_get` | `card_data.c` |
+| `fn_800A702C` | `game_set_gold` | `card_data.c` |
+| `fn_800A7040` | `game_get_gold` | `card_data.c` |
+| `fn_800A7050` | `game_set_time_of_day` | `card_data.c` |
+| `fn_800A7094` | `game_get_time_of_day` | `card_data.c` |
+| `fn_800A70B8` | `game_set_terrain_bonus` | `card_data.c` |
+| `fn_800A7114` | `game_get_terrain_bonus` | `card_data.c` |
+| `fn_800A7124` | `game_set_terrain` | `card_data.c` |
+| `fn_800A714C` | `game_get_terrain` | `card_data.c` |
+| `fn_800A715C` | `game_set_mission` | `card_data.c` |
+| `fn_800A71DC` | `game_get_mission` | `card_data.c` |
+| `fn_800A71EC` | `game_set_story` | `card_data.c` |
+| `fn_800A7218` | `game_get_story` | `card_data.c` |
+| `fn_800A7228` | `marshal_set_army_slot` | `card_data.c` |
+| `fn_800A7300` | `marshal_get_army_slot` | `card_data.c` |
+| `fn_800A73AC` | `roster_set_formation` | `card_data.c` |
+| `fn_800A7448` | `roster_get_formation` | `card_data.c` |
+| `fn_800A74C4` | `monster_set_seen` | `card_data.c` |
+| `fn_800A7550` | `monster_is_seen` | `card_data.c` |
+| `fn_800A75D8` | `marshal_set_unlocked` | `card_data.c` |
+| `fn_800A76B8` | `marshal_is_unlocked` | `card_data.c` |
+| `fn_800A7770` | `monster_set_owned` | `card_data.c` |
+| `fn_800A7814` | `monster_is_owned` | `card_data.c` |
+| `fn_800A789C` | `debug_duel_setup` | `card_data.c` |
+| `fn_800A7B1C` | `mission_setup_enemy` | `card_data.c` |
+| `fn_800A7DD8` | `start_unit_give` | `card_data.c` |
+| `fn_800A7EB8` | `mission_setup_player` | `card_data.c` |
+| `fn_800A7F74` | `challenge_roster_init` | `card_data.c` |
+| `fn_800A8280` | `game_next_hero_setup` | `card_data.c` |
+| `fn_800A8428` | `game_data_init` | `card_data.c` |
+| `fn_800A99F4` | `math_sin` | `sin.c` |
+| `fn_800A9AB8` | `ui_draw_dashed_rect` | `ui.c` |
+| `fn_800A9F10` | `ui_box_moving` | `ui.c` |
+| `fn_800AA010` | `ui_boxes_draw` | `ui.c` |
+| `fn_800AA320` | `ui_box_queue` | `ui.c` |
+| `fn_800AA404` | `ui_box_queue_now` | `ui.c` |
+| `fn_800AA484` | `ui_dash_step` | `ui.c` |
+| `fn_800AA4B0` | `ui_boxes_reset` | `ui.c` |
+| `fn_800AA4FC` | `ui_text_block_draw` | `ui.c` |
+| `fn_800AADB0` | `ui_text_block_set_msg` | `ui.c` |
+| `fn_800AAE38` | `ui_text_block_set_text` | `ui.c` |
+| `fn_800AAED8` | `ui_text_block_clear` | `ui.c` |
+| `fn_800AB06C` | `ui_draw_clock` | `ui.c` |
+| `fn_800AB618` | `ui_draw_clock_alpha` | `ui.c` |
+| `fn_800AB654` | `ui_draw_icon_rot` | `ui.c` |
+| `fn_800ABB34` | `ui_draw_icon_layer` | `ui.c` |
+| `fn_800ABB5C` | `ui_draw_icon` | `ui.c` |
+| `fn_800ABB84` | `ui_draw_icon_alpha` | `ui.c` |
+| `fn_800ABBC4` | `ui_cells_format` | `ui.c` |
+| `fn_800ABF40` | `ui_cells_draw_layer` | `ui.c` |
+| `fn_800AC26C` | `ui_cells_draw` | `ui.c` |
+| `fn_800AC2A4` | `ui_cells_draw_alpha` | `ui.c` |
+| `fn_800AC2F0` | `ui_num_printf` | `ui.c` |
+| `fn_800AC410` | `ui_num_printf_alpha` | `ui.c` |
+| `fn_800AC534` | `ui_font_get_palette` | `ui.c` |
+| `fn_800AC5FC` | `ui_font_set_palette` | `ui.c` |
+| `fn_800AC6F8` | `ui_draw_frame_layer` | `ui.c` |
+| `fn_800ACAE4` | `ui_draw_frame` | `ui.c` |
+| `fn_800ACB0C` | `ui_draw_frame_alpha` | `ui.c` |
+| `fn_800ACB4C` | `ui_frame_get_palette` | `ui.c` |
+| `fn_800ACC30` | `ui_frame_set_palette` | `ui.c` |
+| `fn_800ACD48` | `ui_images_loaded` | `ui.c` |
+| `fn_800ACDB8` | `battle_model_afterimage` | `battle.c` |
+| `fn_800ACE40` | `battle_model_attach_pos` | `battle.c` |
+| `fn_800ACEB0` | `battle_model_set_attach_joint` | `battle.c` |
+| `fn_800ACF20` | `battle_model_set_rot` | `battle.c` |
+| `fn_800ACF80` | `battle_model_get_rot` | `battle.c` |
+| `fn_800ACFE0` | `battle_mask_center` | `battle.c` |
+| `fn_800AD120` | `battle_model_center` | `battle.c` |
+| `fn_800AD378` | `battle_mon_place` | `battle.c` |
+| `fn_800AD684` | `battle_mon_put_in_place` | `battle.c` |
+| `fn_800AD6E4` | `battle_popup_draw` | `battle.c` |
+| `fn_800ADE38` | `battle_popups_draw` | `battle.c` |
+| `fn_800AE080` | `battle_popups_update` | `battle.c` |
+| `fn_800AE140` | `battle_popup_rows` | `battle.c` |
+| `fn_800AE1F0` | `battle_popup_spawn` | `battle.c` |
+| `fn_800AE304` | `battle_mask_filter` | `battle.c` |
+| `fn_800AE398` | `battle_mon_filter` | `battle.c` |
+| `fn_800AE47C` | `battle_mask_pop` | `battle.c` |
+| `fn_800AE52C` | `battle_mon_model_slot` | `battle.c` |
+| `fn_800AE578` | `battle_assign_model_slots` | `battle.c` |
+| `fn_800AE5FC` | `battle_side_is_cpu` | `battle.c` |
+| `fn_800AE63C` | `battle_side_set_cpu` | `battle.c` |
+| `fn_800AE69C` | `battle_get_winner` | `battle.c` |
+| `fn_800AE6AC` | `battle_side_score` | `battle.c` |
+| `fn_800AE6DC` | `battle_side_army_slot` | `battle.c` |
+| `fn_800AE710` | `battle_side_set_army_slot` | `battle.c` |
+| `fn_800AE768` | `battle_draw_team_plate` | `battle.c` |
+| `fn_800AEA74` | `battle_draw_intro` | `battle.c` |
+| `fn_800AED60` | `battle_intro_draw` | `battle.c` |
+| `fn_800AEDA0` | `battle_intro_update` | `battle.c` |
+| `fn_800AEE20` | `battle_intro_reset` | `battle.c` |
+| `fn_800AEEF0` | `battle_draw_command_banner` | `battle.c` |
+| `fn_800AF4E0` | `battle_draw_action_hud` | `battle.c` |
+| `fn_800AF7EC` | `battle_draw_image_ex` | `battle.c` |
+| `fn_800B00D8` | `battle_draw_image` | `battle.c` |
+| `fn_800B03E8` | `battle_draw_image_u8` | `battle.c` |
+| `fn_800B0420` | `battle_draw_line` | `battle.c` |
+| `fn_800B05FC` | `battle_fill_rect` | `battle.c` |
+| `fn_800B07F0` | `battle_draw_highlight_bar` | `battle.c` |
+| `fn_800B0B18` | `battle_draw_mon_portrait` | `battle.c` |
+| `fn_800B0C74` | `battle_draw_mon_portrait_alpha` | `battle.c` |
+| `fn_800B0DC4` | `battle_draw_marshal_portrait` | `battle.c` |
+| `fn_800B0F58` | `battle_draw_summary` | `battle.c` |
+| `fn_800B1200` | `battle_draw_mon_result` | `battle.c` |
+| `fn_800B1C28` | `battle_draw_marshal_result` | `battle.c` |
+| `fn_800B2520` | `battle_draw_status_plate` | `battle.c` |
+| `fn_800B2ACC` | `battle_draw_portrait_cell` | `battle.c` |
+| `fn_800B2CEC` | `battle_menu_row_build` | `battle.c` |
+| `fn_800B3080` | `battle_draw_hud` | `battle.c` |
+| `fn_800B3494` | `battle_mon_fade` | `battle.c` |
+| `fn_800B36EC` | `battle_mons_fade` | `battle.c` |
+| `fn_800B3760` | `battle_draw_3d` | `battle.c` |
+| `fn_800B3808` | `battle_mon_move_toward` | `battle.c` |
+| `fn_800B3958` | `battle_mon_lunge` | `battle.c` |
+| `fn_800B3AB0` | `battle_mon_turn` | `battle.c` |
+| `fn_800B3C00` | `battle_mon_anim` | `battle.c` |
+| `fn_800B3DB8` | `battle_fx_summon` | `battle.c` |
+| `fn_800B3FF8` | `battle_run_summon` | `battle.c` |
+| `fn_800B40A8` | `battle_fx_summon_targets` | `battle.c` |
+| `fn_800B4264` | `battle_run_summon_targets` | `battle.c` |
+| `fn_800B4308` | `battle_fx_debuff` | `battle.c` |
+| `fn_800B43F0` | `battle_run_debuff` | `battle.c` |
+| `fn_800B44E4` | `battle_fx_buff` | `battle.c` |
+| `fn_800B4760` | `battle_run_buff` | `battle.c` |
+| `fn_800B4854` | `battle_fx_skill_status` | `battle.c` |
+| `fn_800B494C` | `battle_run_skill_status` | `battle.c` |
+| `fn_800B4A40` | `battle_fx_damage` | `battle.c` |
+| `fn_800B4E44` | `battle_run_damage` | `battle.c` |
+| `fn_800B4F7C` | `battle_fx_revive` | `battle.c` |
+| `fn_800B50CC` | `battle_run_revive` | `battle.c` |
+| `fn_800B51C0` | `battle_fx_heal` | `battle.c` |
+| `fn_800B52E4` | `battle_run_heal` | `battle.c` |
+| `fn_800B53D8` | `battle_fx_energy` | `battle.c` |
+| `fn_800B5458` | `battle_run_energy` | `battle.c` |
+| `fn_800B5544` | `battle_fx_initiative` | `battle.c` |
+| `fn_800B55C4` | `battle_run_initiative` | `battle.c` |
+| `fn_800B56B0` | `battle_fx_attack` | `battle.c` |
+| `fn_800B5730` | `battle_run_attack` | `battle.c` |
+| `fn_800B581C` | `battle_fx_revive_plain` | `battle.c` |
+| `fn_800B5918` | `battle_run_revive_plain` | `battle.c` |
+| `fn_800B5A04` | `battle_fx_special_status` | `battle.c` |
+| `fn_800B5AE4` | `battle_run_special_status` | `battle.c` |
+| `fn_800B5C1C` | `battle_special_lands` | `battle.c` |
+| `fn_800B5D38` | `battle_fx_heal_percent` | `battle.c` |
+| `fn_800B5E0C` | `battle_run_heal_percent` | `battle.c` |
+| `fn_800B62F8` | `battle_run_special_attack` | `battle.c` |
+| `fn_800B68A0` | `battle_run_special_attack_weaken` | `battle.c` |
+| `fn_800B6A4C` | `battle_special_attack_lands` | `battle.c` |
+| `fn_800B6B3C` | `battle_fx_counter` | `battle.c` |
+| `fn_800B6E00` | `battle_fx_attack_basic` | `battle.c` |
+| `fn_800B7578` | `battle_run_attack_basic` | `battle.c` |
+| `fn_800B76F0` | `battle_target_dodges` | `battle.c` |
+| `fn_800B791C` | `battle_mon_is_class` | `battle.c` |
+| `fn_800B7960` | `battle_mon_is_down` | `battle.c` |
+| `fn_800B799C` | `battle_mon_is_alive` | `battle.c` |
+| `fn_800B79D8` | `battle_mon_present` | `battle.c` |
+| `fn_800B7A00` | `battle_skill_targets` | `battle.c` |
+| `fn_800B7BFC` | `battle_usable_skills` | `battle.c` |
+| `fn_800B7CFC` | `battle_special_targets` | `battle.c` |
+| `fn_800B7ED4` | `battle_special_ready` | `battle.c` |
+| `fn_800B804C` | `battle_mon_can_act` | `battle.c` |
+| `fn_800B80CC` | `battle_mon_status_mask` | `battle.c` |
+| `fn_800B81C0` | `battle_apply_status` | `battle.c` |
+| `fn_800B83E4` | `battle_status_tick` | `battle.c` |
+| `fn_800B8758` | `battle_statuses_tick` | `battle.c` |
+| `fn_800B88A0` | `battle_mon_clear_guard` | `battle.c` |
+| `fn_800B88D8` | `battle_queue_reset` | `battle.c` |
+| `fn_800B8918` | `battle_queue_advance` | `battle.c` |
+| `fn_800B8938` | `battle_queue_remove` | `battle.c` |
+| `fn_800B899C` | `battle_queue_next` | `battle.c` |
+| `fn_800B8B0C` | `battle_queue_build` | `battle.c` |
+| `fn_800B8D20` | `battle_can_continue` | `battle.c` |
+| `fn_800B8DD8` | `battle_cam_push_out` | `battle.c` |
+| `fn_800B8FF4` | `battle_cam_push_out_cur` | `battle.c` |
+| `fn_800B9024` | `battle_cam_cursor_step` | `battle.c` |
+| `fn_800B91B4` | `battle_cam_frame` | `battle.c` |
+| `fn_800B9698` | `battle_cam_place` | `battle.c` |
+| `fn_800B99B0` | `battle_skill_cues` | `battle.c` |
+| `fn_800B9A90` | `battle_mon_cues` | `battle.c` |
+| `fn_800B9BBC` | `battle_mon_load_sounds` | `battle.c` |
+| `fn_800B9C60` | `battle_side_combo` | `battle.c` |
+| `fn_800B9D88` | `battle_pair_combo` | `battle.c` |
+| `fn_800B9EBC` | `battle_flee_roll` | `battle.c` |
+| `fn_800BA01C` | `battle_result` | `battle.c` |
+| `fn_800BA11C` | `battle_count_toward` | `battle.c` |
+| `fn_800BA1D8` | `battle_hp_display_update` | `battle.c` |
+| `fn_800BA268` | `battle_score_display_update` | `battle.c` |
+| `fn_800BA328` | `battle_add_score` | `battle.c` |
+| `fn_800BA40C` | `battle_exp_display_step` | `battle.c` |
+| `fn_800BA474` | `battle_add_exp` | `battle.c` |
+| `fn_800BA594` | `battle_mon_regrow` | `battle.c` |
+| `fn_800BA5F4` | `battle_marshal_exp_display_step` | `battle.c` |
+| `fn_800BA658` | `battle_add_marshal_exp` | `battle.c` |
+| `fn_800BA6C4` | `battle_marshal_regrow` | `battle.c` |
+| `fn_800BA728` | `battle_affinity_drift` | `battle.c` |
+| `fn_800BAA78` | `battle_exp_catch_up` | `battle.c` |
+| `fn_800BABB8` | `battle_pick_target` | `battle.c` |
+| `fn_800BAD14` | `battle_compare` | `battle.c` |
+| `fn_800BADC0` | `battle_mask_filter_stat` | `battle.c` |
+| `fn_800BB354` | `battle_ai_skill_card` | `battle.c` |
+| `fn_800BB4EC` | `battle_ai_special` | `battle.c` |
+| `fn_800BB64C` | `battle_ai_attack` | `battle.c` |
+| `fn_800BB780` | `battle_ai_cure` | `battle.c` |
+| `fn_800BB934` | `battle_ai_combo` | `battle.c` |
+| `fn_800BBBB4` | `battle_ai_heal` | `battle.c` |
+| `fn_800BBDB4` | `battle_ai_revive` | `battle.c` |
+| `fn_800BBF48` | `battle_ai_choose` | `battle.c` |
+| `fn_800BC070` | `battle_turn_step` | `battle.c` |
+| `fn_800BF650` | `battle_update` | `battle.c` |
+| `fn_800C0590` | `battle_exit` | `battle.c` |
+| `fn_800C068C` | `battle_apply_traits` | `battle.c` |
+| `fn_800C096C` | `battle_marshal_ability` | `battle.c` |
+| `fn_800C0A0C` | `battle_mon_reset` | `battle.c` |
+| `fn_800C0B00` | `battle_mon_init` | `battle.c` |
+| `fn_800C0B8C` | `battle_load_mon_assets` | `battle.c` |
+| `fn_800C0CF4` | `battle_attach_mask` | `battle.c` |
+| `fn_800C0DE8` | `battle_attach_all` | `battle.c` |
+| `fn_800C0F4C` | `battle_start_music` | `battle.c` |
+| `fn_800C10B4` | `battle_cam_fit_positions` | `battle.c` |
+| `fn_800C1178` | `battle_cam_setup` | `battle.c` |
+| `fn_800C13C4` | `battle_setup_models` | `battle.c` |
+| `fn_800C159C` | `battle_build_arena` | `battle.c` |
+| `fn_800C1BC0` | `battle_load_assets` | `battle.c` |
+| `fn_800C1D08` | `battle_enter` | `battle.c` |
+| `fn_800C2330` | `cmenu_draw_ranking_if_any` | `card_menu.c` |
+| `fn_800C23A4` | `cmenu_load_ranking_pictures` | `card_menu.c` |
+| `fn_800C2944` | `cmenu_draw_text` | `card_menu.c` |
+| `fn_800C29E0` | `cmenu_draw_line` | `card_menu.c` |
+| `fn_800C2BBC` | `cmenu_fill_rect` | `card_menu.c` |
+| `fn_800C2F24` | `cmenu_draw_image_uv` | `card_menu.c` |
+| `fn_800C3204` | `cmenu_draw_image` | `card_menu.c` |
+| `fn_800C33F8` | `cmenu_draw_roster_tile` | `card_menu.c` |
+| `fn_800C36D8` | `cmenu_draw_formation_marshal` | `card_menu.c` |
+| `fn_800C3770` | `cmenu_draw_monster_card` | `card_menu.c` |
+| `fn_800C3AC8` | `cmenu_draw_monster_card_known` | `card_menu.c` |
+| `fn_800C3EFC` | `cmenu_draw_skill` | `card_menu.c` |
+| `fn_800C4364` | `cmenu_draw_codes_fit` | `card_menu.c` |
+| `fn_800C4530` | `cmenu_draw_msg_wrapped` | `card_menu.c` |
+| `fn_800C4E98` | `cmenu_draw_monster_grid` | `card_menu.c` |
+| `fn_800C551C` | `cmenu_draw_formations` | `card_menu.c` |
+| `fn_800C5910` | `cmenu_draw_ranking` | `card_menu.c` |
+| `fn_800C62EC` | `cmenu_draw_views` | `card_menu.c` |
+| `fn_800C6714` | `cmenu_draw_hud` | `card_menu.c` |
+| `fn_800C6D3C` | `cmenu_draw_3d` | `card_menu.c` |
+| `fn_800C6E80` | `cmenu_cmp_affinity` | `card_menu.c` |
+| `fn_800C6FDC` | `cmenu_cmp_energy` | `card_menu.c` |
+| `fn_800C70A0` | `cmenu_cmp_def` | `card_menu.c` |
+| `fn_800C715C` | `cmenu_cmp_atk` | `card_menu.c` |
+| `fn_800C7218` | `cmenu_cmp_hp` | `card_menu.c` |
+| `fn_800C72D4` | `cmenu_cmp_level` | `card_menu.c` |
+| `fn_800C7390` | `cmenu_cmp_class` | `card_menu.c` |
+| `fn_800C7484` | `cmenu_cmp_alpha` | `card_menu.c` |
+| `fn_800C7570` | `cmenu_cmp_book` | `card_menu.c` |
+| `fn_800C7604` | `cmenu_cmp_keys` | `card_menu.c` |
+| `fn_800C76D0` | `cmenu_sort_list` | `card_menu.c` |
+| `fn_800C770C` | `cmenu_load_preview` | `card_menu.c` |
+| `fn_800C7BE4` | `cmenu_formation_has_monster` | `card_menu.c` |
+| `fn_800C8134` | `cmenu_skill_slot_used` | `card_menu.c` |
+| `fn_800C8448` | `cmenu_update_camera` | `card_menu.c` |
+| `fn_800C85A4` | `cmenu_setup_lights` | `card_menu.c` |
+| `fn_800C8664` | `cmenu_update` | `card_menu.c` |
+| `fn_800C9AA4` | `cmenu_exit` | `card_menu.c` |
+| `fn_800C9CF8` | `cmenu_deploy_selected` | `card_menu.c` |
+| `fn_800C9DB0` | `cmenu_preselect_units` | `card_menu.c` |
+| `fn_800CA068` | `cmenu_enter` | `card_menu.c` |
+| `fn_800CAF74` | `movie_draw` | `thp.c` |
+| `fn_800CB014` | `movie_draw_frame` | `thp.c` |
+| `fn_800CB6F4` | `movie_get_frame_count` | `thp.c` |
+| `fn_800CB738` | `movie_get_cur_frame` | `thp.c` |
+| `fn_800CB77C` | `movie_decode_audio` | `thp.c` |
+| `fn_800CB830` | `movie_decode_video` | `thp.c` |
+| `fn_800CB8A4` | `movie_update` | `thp.c` |
+| `fn_800CBA78` | `movie_set_volume` | `thp.c` |
+| `fn_800CBBD8` | `movie_set_audio_on` | `thp.c` |
+| `fn_800CBC88` | `movie_set_paused` | `thp.c` |
+| `fn_800CBD28` | `movie_restart` | `thp.c` |
+| `fn_800CBD9C` | `movie_stop` | `thp.c` |
+| `fn_800CBE04` | `movie_on_frame_read` | `thp.c` |
+| `fn_800CBF2C` | `movie_queue_reads` | `thp.c` |
+| `fn_800CC0B4` | `movie_player_step` | `thp.c` |
+| `fn_800CC590` | `movie_wake_thread` | `thp.c` |
+| `fn_800CC614` | `movie_thread_main` | `thp.c` |
+| `fn_800CC64C` | `movie_open_path` | `thp.c` |
+| `fn_800CC74C` | `movie_open` | `thp.c` |
+| `fn_800CC794` | `movie_shutdown` | `thp.c` |
+| `fn_800CC82C` | `movie_mix_audio` | `thp.c` |
+| `fn_800CCBB8` | `movie_ai_dma_cb` | `thp.c` |
+| `fn_800CCD4C` | `movie_init` | `thp.c` |
+| `fn_800CCEC4` | `movie_fill_s16` | `thp.c` |
+| `fn_800CCF1C` | `title_draw_blend_image` | `title.c` |
+| `fn_800CD2D4` | `title_draw_image` | `title.c` |
+| `fn_800CD5C8` | `title_fill_rect` | `title.c` |
+| `fn_800CD720` | `title_draw_codes_shadow` | `title.c` |
+| `fn_800CD8A0` | `title_draw_msg_shadow` | `title.c` |
+| `fn_800CD904` | `title_draw_hud` | `title.c` |
+| `fn_800CE6E8` | `title_draw_3d` | `title.c` |
+| `fn_800CE6EC` | `title_start_model_cam` | `title.c` |
+| `fn_800CE758` | `title_show_models` | `title.c` |
+| `fn_800CE7F0` | `title_has_ranking` | `title.c` |
+| `fn_800CE854` | `title_update` | `title.c` |
+| `fn_800CFBC0` | `title_exit` | `title.c` |
+| `fn_800CFC70` | `title_setup_lights` | `title.c` |
+| `fn_800CFD84` | `title_enter` | `title.c` |
+| `fn_800CFFBC` | `evt_portrait_selected` | `event.c` |
+| `fn_800CFFE8` | `evt_window_busy` | `event.c` |
+| `fn_800D00D8` | `evt_talk` | `event.c` |
+| `fn_800D02CC` | `evt_no_shadow` | `event.c` |
+| `fn_800D02FC` | `evt_is_running` | `event.c` |
+| `fn_800D0318` | `evt_fill_screen` | `event.c` |
+| `fn_800D0464` | `evt_draw_image` | `event.c` |
+| `fn_800D0784` | `evt_draw_codes_centred` | `event.c` |
+| `fn_800D0900` | `evt_draw_codes_left` | `event.c` |
+| `fn_800D0A88` | `evt_draw_msg_line` | `event.c` |
+| `fn_800D0B58` | `evt_draw_msg_wrapped` | `event.c` |
+| `fn_800D0F5C` | `evt_draw_2d` | `event.c` |
+| `fn_800D176C` | `evt_draw_3d` | `event.c` |
+| `fn_800D1BE4` | `evt_run_cues` | `event.c` |
+| `fn_800D1CEC` | `evt_update` | `event.c` |
+| `fn_800D2044` | `evt_cmd_no_shadow` | `event.c` |
+| `fn_800D2070` | `evt_cmd_mark` | `event.c` |
+| `fn_800D20A8` | `evt_cmd_end` | `event.c` |
+| `fn_800D20B4` | `evt_cmd_return` | `event.c` |
+| `fn_800D20E4` | `evt_cmd_call` | `event.c` |
+| `fn_800D2134` | `evt_cmd_jump` | `event.c` |
+| `fn_800D215C` | `evt_cmd_sound_fade` | `event.c` |
+| `fn_800D21D0` | `evt_cmd_sound` | `event.c` |
+| `fn_800D2218` | `evt_cmd_picture_alpha` | `event.c` |
+| `fn_800D2258` | `evt_cmd_curtain_color` | `event.c` |
+| `fn_800D22A0` | `evt_cmd_curtain_alpha` | `event.c` |
+| `fn_800D22DC` | `evt_cmd_window` | `event.c` |
+| `fn_800D24BC` | `evt_cmd_talk` | `event.c` |
+| `fn_800D2684` | `evt_cmd_effect` | `event.c` |
+| `fn_800D2814` | `evt_cmd_camera` | `event.c` |
+| `fn_800D286C` | `evt_cmd_joint_mask` | `event.c` |
+| `fn_800D2960` | `evt_cmd_anim` | `event.c` |
+| `fn_800D2A48` | `evt_cmd_picture` | `event.c` |
+| `fn_800D2AD4` | `evt_cmd_wait` | `event.c` |
+| `fn_800D2F30` | `evt_cmd_unload` | `event.c` |
+| `fn_800D2FA0` | `evt_cmd_load` | `event.c` |
+| `fn_800D33C8` | `evt_run` | `event.c` |
+| `fn_800D3480` | `evt_stop` | `event.c` |
+| `fn_800D34AC` | `evt_start` | `event.c` |
+| `fn_800D378C` | `evt_start_id` | `event.c` |
+| `fn_800D3834` | `save_msg_draw` | `save.c` |
+| `fn_800D40E4` | `save_checksum` | `save.c` |
+| `fn_800D41C4` | `save_write` | `save.c` |
+| `fn_800D4860` | `save_on_icon_loaded` | `save.c` |
+| `fn_800D48BC` | `save_card_close` | `save.c` |
+| `fn_800D4A08` | `save_card_delete` | `save.c` |
+| `fn_800D4B50` | `save_card_create` | `save.c` |
+| `fn_800D4DA8` | `save_card_format` | `save.c` |
+| `fn_800D4EEC` | `save_card_check_space` | `save.c` |
+| `fn_800D4FE4` | `save_read` | `save.c` |
+| `fn_800D5218` | `save_card_open` | `save.c` |
+| `fn_800D5B54` | `save_flow_save` | `save.c` |
+| `fn_800D68E8` | `save_flow_load` | `save.c` |
+| `fn_800D6FD8` | `save_flow_check` | `save.c` |
+| `fn_800D797C` | `save_ctx_init` | `save.c` |
+| `fn_800D7B68` | `save_card_cb` | `save.c` |
+| `fn_800D7BBC` | `save_card_detach_cb` | `save.c` |
+| `fn_800DAF34` | `sd_resume_all` | `sd_master.cpp` |
+| `fn_800DAFB0` | `sd_pause_all` | `sd_master.cpp` |
+| `fn_800DB028` | `sd_get_volume_a` | `sd_master.cpp` |
+| `fn_800DB040` | `sd_get_volume_b` | `sd_master.cpp` |
+| `fn_800DB058` | `sd_set_volume_c` | `sd_master.cpp` |
+| `fn_800DB23C` | `sd_set_volume_a` | `sd_master.cpp` |
+| `fn_800DB420` | `sd_set_volume_b` | `sd_master.cpp` |
+| `fn_800DB604` | `sd_fade_finish` | `sd_master.cpp` |
+| `fn_800DB8A0` | `sd_owner_volume` | `sd_master.cpp` |
+| `fn_800DB99C` | `sd_get_output_mode` | `sd_master.cpp` |
+| `fn_800DB9B4` | `sd_set_output_mode` | `sd_master.cpp` |
+| `fn_800DBBA4` | `sd_voice_stop` | `sd_master.cpp` |
+| `fn_800DBDB0` | `sd_voice_free` | `sd_master.cpp` |
+| `fn_800DBE44` | `sd_voice_alloc` | `sd_master.cpp` |
+| `fn_800DC054` | `sd_path_entry` | `sd_master.cpp` |
+| `fn_800DC094` | `sd_aram_used` | `sd_master.cpp` |
+| `fn_800DC138` | `sd_rand_range` | `sd_master.cpp` |
+| `fn_800DC190` | `sd_rand` | `sd_master.cpp` |
+| `fn_800DC1D0` | `sd_srand` | `sd_master.cpp` |
+| `fn_800DC1E8` | `sd_ax_callback` | `sd_master.cpp` |
+| `fn_800DC5FC` | `sd_update_voices` | `sd_master.cpp` |
+| `fn_800DD1F0` | `sd_update_pitch` | `sd_master.cpp` |
+| `fn_800DD3A0` | `sd_shutdown` | `sd_master.cpp` |
+| `fn_800DD9F4` | `sd_stream_reset` | `sd_master.cpp` |
+| `fn_800DDB3C` | `sd_streams_pause_script` | `sd_stream.cpp` |
+| `fn_800DDD20` | `sd_sound_ready` | `sd_stream.cpp` |
+| `fn_800DDEF0` | `sd_streams_resume` | `sd_stream.cpp` |
+| `fn_800DE190` | `sd_streams_pause` | `sd_stream.cpp` |
+| `fn_800DE348` | `sd_streams_stop` | `sd_stream.cpp` |
+| `fn_800DE6C8` | `sd_streams_fade` | `sd_stream.cpp` |
+| `fn_800DE948` | `sd_streams_set_volume` | `sd_stream.cpp` |
+| `fn_800DEBDC` | `sd_stream_place` | `sd_stream.cpp` |
+| `fn_800DEC44` | `sd_script_run_ok` | `sd_stream.cpp` |
+| `fn_800DEC70` | `sd_script_run` | `sd_stream.cpp` |
+| `fn_800DF684` | `sd_stream_start_checked` | `sd_stream.cpp` |
+| `fn_800DF6F8` | `sd_stream_start` | `sd_stream.cpp` |
+| `fn_800DFC90` | `sd_event_post` | `sd_stream.cpp` |
+| `fn_800DFD28` | `sd_stream_requests_run` | `sd_stream.cpp` |
+| `fn_800DFEC8` | `sd_stream_request` | `sd_stream.cpp` |
+| `fn_800E00AC` | `sd_group_load_bank` | `sd_group.cpp` |
+| `fn_800E0224` | `sd_group_has_bank` | `sd_group.cpp` |
+| `fn_800E0248` | `sd_group_reset` | `sd_group.cpp` |
+| `fn_800E0360` | `sd_group_place` | `sd_group.cpp` |
+| `fn_800E03C8` | `sd_groups_resume` | `sd_group.cpp` |
+| `fn_800E059C` | `sd_groups_pause` | `sd_group.cpp` |
+| `fn_800E07A8` | `sd_groups_pause_script` | `sd_group.cpp` |
+| `fn_800E09D8` | `sd_group_stop_voices` | `sd_group.cpp` |
+| `fn_800E0A5C` | `sd_sound_fade` | `sd_group.cpp` |
+| `fn_800E0C4C` | `sd_group_sound_fade` | `sd_group.cpp` |
+| `fn_800E0E14` | `sd_play_b` | `sd_group.cpp` |
+| `fn_800E0F68` | `sd_play_a` | `sd_group.cpp` |
+| `fn_800E10BC` | `sd_play_check` | `sd_group.cpp` |
+| `fn_800E115C` | `sd_play_voice` | `sd_group.cpp` |
+| `fn_800E1430` | `sd_make_room` | `sd_group.cpp` |
+| `fn_800E164C` | `sd_voice_fade_finish` | `sd_group.cpp` |
+| `fn_800E16C0` | `sd_volume_curve` | `sd_loader.cpp` |
+| `fn_800E16F0` | `sd_poll` | `sd_loader.cpp` |
+| `fn_800E1714` | `sd_bank_loader_step` | `sd_loader.cpp` |
+| `fn_800E1AF0` | `sd_bank_arq_cb` | `sd_loader.cpp` |
+| `fn_800E1B10` | `sd_bank_dvd_cb` | `sd_loader.cpp` |
+| `fn_800E1B44` | `sd_stream_loader_step` | `sd_loader.cpp` |
+| `fn_800E22B8` | `sd_stream_arq_cb` | `sd_loader.cpp` |
+| `fn_800E22EC` | `sd_stream_dvd_cb` | `sd_loader.cpp` |
+| `fn_800E2380` | `sd_read_pack_headers` | `sd_loader.cpp` |
+| `fn_800E245C` | `sd_str_header_cb` | `sd_loader.cpp` |
+| `fn_800E2478` | `sd_grp_header_cb` | `sd_loader.cpp` |
+| `fn_800E2494` | `sd_memset` | `sd_util.cpp` |
+| `fn_800E24EC` | `sd_copy_halfwords` | `sd_util.cpp` |
+| `fn_800E2570` | `sd_memcpy` | `sd_util.cpp` |
+| `fn_800E25F4` | `sd_command` | `sd_init.cpp` |
+| `fn_800E2758` | `sd_headers_ready` | `sd_init.cpp` |
+| `fn_800E2790` | `sd_init` | `sd_init.cpp` |
+| `fn_800E2CC0` | `sd_reverb_setup` | `sd_seq.cpp` |
+| `fn_800E2DA4` | `sd_seq_step` | `sd_seq.cpp` |
+| `fn_800E2F58` | `sd_seq_start` | `sd_seq.cpp` |
+| `lbl_800ECAA0` | `text_msg_index` | DOL data (no unit) |
+| `lbl_800F157C` | `text_bank` | DOL data (no unit) |
+| `lbl_80148EBC` | `font_image` | DOL data (no unit) |
+| `lbl_8015AE80` | `debug_duels` | `card_data.c` |
+| `lbl_8015AFFC` | `mission_counts` | `card_data.c` |
+| `lbl_8015B000` | `start_units` | `card_data.c` |
+| `lbl_8015B230` | `arena_defs` | `card_tables.c` |
+| `lbl_80167170` | `stage_table` | `card_tables.c` |
+| `lbl_80175540` | `monster_defs` | `card_tables.c` |
+| `lbl_80177F9E` | `marshal_defs` | `card_tables.c` |
+| `lbl_801781D8` | `exp_table` | `card_tables.c` |
+| `lbl_801782A0` | `monster_growth` | `card_tables.c` |
+| `lbl_80178750` | `marshal_growth` | `card_tables.c` |
+| `lbl_8017876E` | `affinity_bonus` | `card_tables.c` |
+| `lbl_801788B8` | `affinity_thresholds` | `card_tables.c` |
+| `lbl_801788BE` | `skill_defs` | `card_tables.c` |
+| `lbl_80178C14` | `skill_dev_names` | `card_tables.c` |
+| `lbl_80179092` | `monster_card_numbers` | `card_tables.c` |
+| `lbl_80179280` | `math_sin_table` | `sin_table.c` |
+| `lbl_8017A9E8` | `cmenu_fusion_rules` | `card_menu.c` |
+| `lbl_8017AA14` | `cmenu_preview_offsets` | `card_menu.c` |
+| `lbl_8017AF80` | `evt_offsets` | `title.c` |
+| `lbl_8017AFE8` | `evt_commands` | `title.c` |
+| `lbl_80181540` | `map_stage_nodes` | `map.c` |
+| `lbl_801821C0` | `map_radar_blink` | `map.c` |
+| `lbl_8018C340` | `light_shadow_blur_passes` | `light.c` |
+| `lbl_8018C344` | `light_shadow_blur` | `light.c` |
+| `lbl_8018C380` | `mission_defs` | `card_data.c` |
+| `lbl_8018C950` | `cmenu_rows` | `card_menu.c` |
+| `lbl_8018CAD0` | `cmenu_comparators` | `card_menu.c` |
+| `lbl_8018CBB0` | `movie_volume_table` | `thp.c` |
+| `lbl_8018CCB0` | `movie_names` | `thp.c` |
+| `lbl_8018CD40` | `evt_cmd_table` | `event.c` |
+| `lbl_8018CD94` | `evt_scene_mrg_offsets` | `event.c` |
+| `lbl_8018D040` | `sd_volume_table` | `sd_loader.cpp` |
+| `lbl_8018D168` | `sd_evt_empty` | `sd_init.cpp` |
+| `lbl_8018D16C` | `sd_evt_1000` | `sd_init.cpp` |
+| `lbl_8018D188` | `sd_evt_1036` | `sd_init.cpp` |
+| `lbl_8018D1A4` | `sd_evt_1037` | `sd_init.cpp` |
+| `lbl_8018D1C0` | `sd_evt_1044` | `sd_init.cpp` |
+| `lbl_8018D1F4` | `sd_evt_1038` | `sd_init.cpp` |
+| `lbl_8018D210` | `sd_evt_1039` | `sd_init.cpp` |
+| `lbl_8018D22C` | `sd_evt_103B` | `sd_init.cpp` |
+| `lbl_8018D248` | `sd_evt_103C` | `sd_init.cpp` |
+| `lbl_8018D264` | `sd_evt_1009` | `sd_init.cpp` |
+| `lbl_8018D280` | `sd_evt_100A` | `sd_init.cpp` |
+| `lbl_8018D29C` | `sd_evt_103A` | `sd_init.cpp` |
+| `lbl_8018D2B8` | `sd_evt_1041` | `sd_init.cpp` |
+| `lbl_8018D2D4` | `sd_evt_100C` | `sd_init.cpp` |
+| `lbl_8018D308` | `sd_evt_100D` | `sd_init.cpp` |
+| `lbl_8018D33C` | `sd_evt_103D` | `sd_init.cpp` |
+| `lbl_8018D380` | `sd_evt_1001` | `sd_init.cpp` |
+| `lbl_8018D3C4` | `sd_evt_103E` | `sd_init.cpp` |
+| `lbl_8018D3E0` | `sd_evt_1002` | `sd_init.cpp` |
+| `lbl_8018D424` | `sd_evt_1003` | `sd_init.cpp` |
+| `lbl_8018D468` | `sd_evt_1004` | `sd_init.cpp` |
+| `lbl_8018D4AC` | `sd_evt_1005` | `sd_init.cpp` |
+| `lbl_8018D4F0` | `sd_evt_1006` | `sd_init.cpp` |
+| `lbl_8018D534` | `sd_evt_1007` | `sd_init.cpp` |
+| `lbl_8018D578` | `sd_evt_1008` | `sd_init.cpp` |
+| `lbl_8018D5BC` | `sd_evt_1034` | `sd_init.cpp` |
+| `lbl_8018D600` | `sd_evt_1035` | `sd_init.cpp` |
+| `lbl_8018D644` | `sd_evt_1040` | `sd_init.cpp` |
+| `lbl_8018D688` | `sd_evt_1042` | `sd_init.cpp` |
+| `lbl_8018D6CC` | `sd_evt_1043` | `sd_init.cpp` |
+| `lbl_8018D710` | `sd_evt_100E` | `sd_init.cpp` |
+| `lbl_8018D79C` | `sd_evt_100F` | `sd_init.cpp` |
+| `lbl_8018D828` | `sd_evt_1010` | `sd_init.cpp` |
+| `lbl_8018D8B4` | `sd_evt_1011` | `sd_init.cpp` |
+| `lbl_8018D940` | `sd_evt_1012` | `sd_init.cpp` |
+| `lbl_8018D9BC` | `sd_evt_1013` | `sd_init.cpp` |
+| `lbl_8018DA38` | `sd_evt_1014` | `sd_init.cpp` |
+| `lbl_8018DAB4` | `sd_evt_1015` | `sd_init.cpp` |
+| `lbl_8018DB30` | `sd_evt_1016` | `sd_init.cpp` |
+| `lbl_8018DB74` | `sd_evt_1018` | `sd_init.cpp` |
+| `lbl_8018DBB8` | `sd_evt_1019` | `sd_init.cpp` |
+| `lbl_8018DBFC` | `sd_evt_101A` | `sd_init.cpp` |
+| `lbl_8018DC88` | `sd_evt_101B` | `sd_init.cpp` |
+| `lbl_8018DD14` | `sd_evt_1020` | `sd_init.cpp` |
+| `lbl_8018DD58` | `sd_evt_1022` | `sd_init.cpp` |
+| `lbl_8018DD9C` | `sd_evt_1023` | `sd_init.cpp` |
+| `lbl_8018DE28` | `sd_evt_1024` | `sd_init.cpp` |
+| `lbl_8018DEB4` | `sd_evt_1029` | `sd_init.cpp` |
+| `lbl_8018DEF8` | `sd_evt_102B` | `sd_init.cpp` |
+| `lbl_8018DF3C` | `sd_evt_102E` | `sd_init.cpp` |
+| `lbl_8018DF80` | `sd_evt_102F` | `sd_init.cpp` |
+| `lbl_8018DFC4` | `sd_evt_1030` | `sd_init.cpp` |
+| `lbl_8018E008` | `sd_evt_1031` | `sd_init.cpp` |
+| `lbl_8018E04C` | `sd_evt_1032` | `sd_init.cpp` |
+| `lbl_8018E090` | `sd_evt_1033` | `sd_init.cpp` |
+| `lbl_8018E0D4` | `sd_evt_103F` | `sd_init.cpp` |
+| `lbl_8018E118` | `sd_event_scripts` | `sd_init.cpp` |
+| `lbl_8018E230` | `sd_reverb_presets` | `sd_seq.cpp` |
+| `lbl_8018E260` | `sd_seq_0` | `sd_seq.cpp` |
+| `lbl_8018E26C` | `sd_seq_by_cmd` | `sd_seq.cpp` |
+| `lbl_8018E270` | `sd_seq_by_id` | `sd_seq.cpp` |
+| `lbl_8018E280` | `g_map` | `map.c` |
+| `lbl_80190CF4` | `map_menu_panels` | `map.c` |
+| `lbl_80190DA4` | `map_menu_panel_cur` | `map.c` |
+| `lbl_80190DA8` | `g_map_units` | `map.c` |
+| `lbl_801958A8` | `g_map_nodes` | `map.c` |
+| `lbl_80195A48` | `g_map_fog` | `map.c` |
+| `lbl_80195A80` | `g_map_fog_keys` | `map.c` |
+| `lbl_80195AE0` | `g_map_lights` | `map.c` |
+| `lbl_80195BE8` | `g_map_light_descs` | `map.c` |
+| `lbl_80195C0C` | `g_map_light_keys` | `map.c` |
+| `lbl_80195D2C` | `g_map_camera` | `map.c` |
+| `lbl_80195DB0` | `g_map_pad` | `map.c` |
+| `lbl_801BC6B8` | `light_shadow_cull_dist` | `light.c` |
+| `lbl_801BC6BC` | `light_shadow_result` | `light.c` |
+| `lbl_801BCA80` | `g_game` | `card_data.c` |
+| `lbl_801BF3E8` | `ui_boxes` | `ui.c` |
+| `lbl_801BF7E0` | `g_battle` | `battle.c` |
+| `lbl_801BFC00` | `g_cmenu` | `card_menu.c` |
+| `lbl_801D1080` | `title_game_backup` | `title.c` |
+| `lbl_801D1084` | `title_movie_ready` | `title.c` |
+| `lbl_801D1088` | `title_demo_running` | `title.c` |
+| `lbl_801D108C` | `title_state` | `title.c` |
+| `lbl_801D10B8` | `evt_state` | `event.c` |
+| `lbl_801D1550` | `sd_load_state` | `sd_loader.cpp` |
+| `lbl_801D15A0` | `sd_str_header` | `sd_init.cpp` |
+| `lbl_801D1700` | `g_sd_stream_buf` | `sd_init.cpp` |
+| `lbl_801D1704` | `g_sd` | `sd_init.cpp` |
+| `lbl_801D1720` | `sd_dvd_buf` | `sd_init.cpp` |
+| `lbl_80251760` | `sd_state` | `sd_init.cpp` |
+| `lbl_802841A0` | `sd_grp_header` | `sd_init.cpp` |

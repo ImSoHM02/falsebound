@@ -1,7 +1,7 @@
 /*
- * Memory card save and load: the message window (fn_800D3834), the file image
+ * Memory card save and load: the message window (save_msg_draw), the file image
  * (checksum, write, read), one helper per CARD API call that the three menu
- * flows (save fn_800D5B54, load fn_800D68E8, card check fn_800D6FD8) drive, and
+ * flows (save save_flow_save, load save_flow_load, card check save_flow_check) drive, and
  * the work context set-up. Types and the file layout are in game/save.h.
  */
 #include <dolphin/card.h>
@@ -14,31 +14,31 @@
 #include <string.h>
 
 /* From game/text.c (matched by another worker); move to text.h when that header lands. */
-s32 fn_800911B8(s32 max_chars, u16* buf, s32 msg);
-s32 fn_80091250(s32 count, u16* buf, f32* width, f32* height, f32 scale_x, f32 scale_y, f32 spacing);
-void fn_80091894(GXColor* color, s32 count, u16* buf, f32 x, f32 y);
-void fn_800918E0(u8 alpha, s32 count, u16* buf, f32 x, f32 y);
-void fn_800919F0(GXColor* color, s32 msg, f32 x, f32 y);
-void fn_80091A30(u8 alpha, s32 msg, f32 x, f32 y);
+s32 text_get_message(s32 max_chars, u16* buf, s32 msg);
+s32 text_measure(s32 count, u16* buf, f32* width, f32* height, f32 scale_x, f32 scale_y, f32 spacing);
+void text_draw_codes_at(GXColor* color, s32 count, u16* buf, f32 x, f32 y);
+void text_draw_codes_alpha_at(u8 alpha, s32 count, u16* buf, f32 x, f32 y);
+void text_draw_msg_at(GXColor* color, s32 msg, f32 x, f32 y);
+void text_draw_msg_alpha_at(u8 alpha, s32 msg, f32 x, f32 y);
 
 /* Other callees (units not matched yet). */
 u32 sys_frame_count_get(void);                                                 /* GameSysState.frame_count */
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
-void fn_800A9AB8(int x, int y, int w, int h, u32 color);              /* filled rectangle */
-void* fn_8002B7EC(void);                                              /* SaveCtx of the arena */
-void* fn_800A520C(u32* size);                                         /* GameData* and the size to save */
-int fn_800A7218(void);                                                 /* GameData.story */
+void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
+void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
+void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color);              /* filled rectangle */
+void* save_get_ctx(void);                                              /* SaveCtx of the arena */
+void* game_get_save_payload(u32* size);                                         /* GameData* and the size to save */
+int game_get_story(void);                                                 /* GameData.story */
 
-void fn_800D4860(DvdRequest* req, int ok);
+void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
 /* PC-native saves (port/src/port_monsters.c): the key table of new monsters goes into the image before the checksum; a load checks
- * the image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what fn_800D40E4 would. */
+ * the image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what save_checksum would. */
 void port_save_image_out(u8* data, u32 size);
 int port_save_image_in(SaveCtx* ctx, u8* header, u8* data);
 #endif
-void fn_800D7B68(s32 chan, s32 result);
-void fn_800D7BBC(s32 chan, s32 result);
+void save_card_cb(s32 chan, s32 result);
+void save_card_detach_cb(s32 chan, s32 result);
 
 #define SE_CANCEL 0x9001
 #define SE_DECIDE 0x9002
@@ -60,13 +60,13 @@ static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingd
 
 int save_is_busy(void)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     return ctx->writing;
 }
 
-void fn_800D3834(void)
+void save_msg_draw(void)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     int msg = ctx->shown_message;
     u32 anim = (sys_frame_count_get() / 10) % 3;
     s32 count;
@@ -86,8 +86,8 @@ void fn_800D3834(void)
     f32 lx;
     f32 lx2;
 
-    count = fn_800911B8(0x12C, buf, msg);
-    fn_80091250(count, buf, &text_w, &text_h, 24.0f, 24.0f, 0.0f);
+    count = text_get_message(0x12C, buf, msg);
+    text_measure(count, buf, &text_w, &text_h, 24.0f, 24.0f, 0.0f);
     if (ctx->choice == -1 || ctx->choice == 1) {
         min_h = 96.0f;
     } else {
@@ -101,84 +101,84 @@ void fn_800D3834(void)
         extra_w = text_w - 504.0f;
         half_w = extra_w / 2.0f;
     }
-    fn_800ACB0C(1, 64.0f - half_w, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h, 0x80);
-    fn_80091894(&shadow, count, buf, 2.0f + (80.0f - half_w), 2.0f + (144.0f - half_h));
-    fn_800918E0(0x80, count, buf, 80.0f - half_w, 144.0f - half_h);
+    ui_draw_frame_alpha(1, 64.0f - half_w, 128.0f - half_h, 536.0f + extra_w, 200.0f + extra_h, 0x80);
+    text_draw_codes_at(&shadow, count, buf, 2.0f + (80.0f - half_w), 2.0f + (144.0f - half_h));
+    text_draw_codes_alpha_at(0x80, count, buf, 80.0f - half_w, 144.0f - half_h);
 
     if (ctx->choice == -1 || ctx->choice == 1) {
         right = 536.0f + (64.0f - half_w) + extra_w;
         if (ctx->state == 0x14) {
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5A8), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_measure(text_get_message(0x12C, buf, 0x5A8), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 198.0f - label1_w / 2.0f;
             if (lx < 24.0f + (64.0f - half_w)) {
                 lx = 24.0f + (64.0f - half_w);
             }
-            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5A8, (lx - half_w), (256.0f + half_h));
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_draw_msg_at(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5A8, (lx - half_w), (256.0f + half_h));
+            text_measure(text_get_message(0x12C, buf, 0x5A9), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5A9, (lx2 + half_w), (256.0f + half_h));
+            text_draw_msg_at(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5A9, (lx2 + half_w), (256.0f + half_h));
         } else if (ctx->state == 0x28) {
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5AA), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_measure(text_get_message(0x12C, buf, 0x5AA), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 198.0f - label1_w / 2.0f;
             if (lx < 24.0f + (64.0f - half_w)) {
                 lx = 24.0f + (64.0f - half_w);
             }
-            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5AA, (lx - half_w), (256.0f + half_h));
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_draw_msg_at(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5AA, (lx - half_w), (256.0f + half_h));
+            text_measure(text_get_message(0x12C, buf, 0x5AB), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5AB, (lx2 + half_w), (256.0f + half_h));
+            text_draw_msg_at(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5AB, (lx2 + half_w), (256.0f + half_h));
         } else {
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5A2), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_measure(text_get_message(0x12C, buf, 0x5A2), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 198.0f - label1_w / 2.0f;
             if (lx < 24.0f + (64.0f - half_w)) {
                 lx = 24.0f + (64.0f - half_w);
             }
-            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5A2, (lx - half_w), (256.0f + half_h));
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5A3), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_draw_msg_at(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5A2, (lx - half_w), (256.0f + half_h));
+            text_measure(text_get_message(0x12C, buf, 0x5A3), buf, &label2_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx2 = 466.0f - label2_w / 2.0f;
             if (right - 24.0f < lx2 + label2_w) {
                 lx2 = (right - 24.0f) - label2_w;
             }
-            fn_800919F0(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5A3, (lx2 + half_w), (256.0f + half_h));
+            text_draw_msg_at(&shadow, 0x5A3, 2.0f + (lx2 + half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5A3, (lx2 + half_w), (256.0f + half_h));
         }
     }
     if (ctx->state == 0x17) {
         if (ctx->mode == 2) {
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5AB), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_measure(text_get_message(0x12C, buf, 0x5AB), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 332.0f - label1_w / 2.0f;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5AB, (lx - half_w), (256.0f + half_h));
+            text_draw_msg_at(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5AB, (lx - half_w), (256.0f + half_h));
         } else {
-            fn_80091250(fn_800911B8(0x12C, buf, 0x5A9), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
+            text_measure(text_get_message(0x12C, buf, 0x5A9), buf, &label1_w, &text_h, 24.0f, 24.0f, 0.0f);
             lx = 332.0f - label1_w / 2.0f;
-            fn_800919F0(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
-            fn_80091A30(0x80, 0x5A9, (lx - half_w), (256.0f + half_h));
+            text_draw_msg_at(&shadow, 0x5A2, 2.0f + (lx - half_w), 2.0f + (256.0f + half_h));
+            text_draw_msg_alpha_at(0x80, 0x5A9, (lx - half_w), (256.0f + half_h));
         }
-        fn_800A9AB8((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
+        ui_draw_dashed_rect((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
     }
     if (ctx->choice == 1) {
-        fn_800A9AB8((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
+        ui_draw_dashed_rect((int)((lx - 8.0f) - half_w), (int)(252.0f + half_h), (int)(16.0f + label1_w), 0x20, 0x80800080);
     }
     if (ctx->choice == -1) {
-        fn_800A9AB8((int)((lx2 - 8.0f) + half_w), (int)(252.0f + half_h), (int)(16.0f + label2_w), 0x20, 0x80800080);
+        ui_draw_dashed_rect((int)((lx2 - 8.0f) + half_w), (int)(252.0f + half_h), (int)(16.0f + label2_w), 0x20, 0x80800080);
     }
     switch (ctx->shown_message) {
     case 0x63D:
     case 0x645:
     case 0x654:
-        fn_800ABB84(0, 6.0f + (108.0f + (12.0f + (80.0f - half_w))), 12.0f + (144.0f - half_h), -1.0f, -1.0f, 0x80);
+        ui_draw_icon_alpha(0, 6.0f + (108.0f + (12.0f + (80.0f - half_w))), 12.0f + (144.0f - half_h), -1.0f, -1.0f, 0x80);
         break;
     }
     switch (ctx->state) {
@@ -206,11 +206,11 @@ void fn_800D3834(void)
         break;
     }
     if (arrow) {
-        fn_800ABB84(anim + 0x4A, (600.0f + half_w) - 32.0f, (328.0f + half_h) - 24.0f, -1.0f, -1.0f, 0x80);
+        ui_draw_icon_alpha(anim + 0x4A, (600.0f + half_w) - 32.0f, (328.0f + half_h) - 24.0f, -1.0f, -1.0f, 0x80);
     }
 }
 
-int fn_800D40E4(SaveCtx* ctx)
+int save_checksum(SaveCtx* ctx)
 {
     u8* image;
     u8* area;
@@ -236,7 +236,7 @@ int fn_800D40E4(SaveCtx* ctx)
     return (u16)(sum ^ SAVEFILE_CHECKSUM_KEY) == old;
 }
 
-int fn_800D41C4(SaveCtx* ctx)
+int save_write(SaveCtx* ctx)
 {
     int ret = 0;
     u8* image;
@@ -259,13 +259,13 @@ int fn_800D41C4(SaveCtx* ctx)
     ctx->message = 0x646;
     if (ctx->step == 0 && ctx->substep == 0) {
         prev = dvd_loader_pause(1);
-        story = fn_800A7218();
+        story = game_get_story();
         if (story == 0) {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_y.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_y.bin", banner, -1, save_on_icon_loaded, NULL);
         } else if (story == 1) {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_s.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_s.bin", banner, -1, save_on_icon_loaded, NULL);
         } else {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_j.bin", banner, -1, fn_800D4860, NULL);
+            req = dvd_request_queue_simple(0x40000000, "icon/card_j.bin", banner, -1, save_on_icon_loaded, NULL);
         }
         if (req != NULL) {
             ctx->substep = 1;
@@ -344,12 +344,12 @@ int fn_800D41C4(SaveCtx* ctx)
 #ifdef TARGET_PC
             port_save_image_out(data, ctx->data_size);
 #endif
-            fn_800D40E4(ctx);
+            save_checksum(ctx);
             ((SaveFileHeader*)header)->version = SAVEFILE_VERSION;
             size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDWriteAsync(&ctx->file, image, size, 0, fn_800D7B68);
+            ctx->async_result = CARDWriteAsync(&ctx->file, image, size, 0, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -401,7 +401,7 @@ int fn_800D41C4(SaveCtx* ctx)
         if (ctx->substep == 0) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDSetStatusAsync(ctx->chan, ctx->file.fileNo, &ctx->stat, fn_800D7B68);
+            ctx->async_result = CARDSetStatusAsync(ctx->chan, ctx->file.fileNo, &ctx->stat, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -446,9 +446,9 @@ int fn_800D41C4(SaveCtx* ctx)
     return ret;
 }
 
-void fn_800D4860(DvdRequest* req, int ok)
+void save_on_icon_loaded(DvdRequest* req, int ok)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     if (ok) {
         ctx->step = 1;
         ctx->substep = 0;
@@ -458,7 +458,7 @@ void fn_800D4860(DvdRequest* req, int ok)
     }
 }
 
-int fn_800D48BC(SaveCtx* ctx)
+int save_card_close(SaveCtx* ctx)
 {
     int ret = 0;
     if (ctx->step == 0) {
@@ -505,14 +505,14 @@ int fn_800D48BC(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D4A08(SaveCtx* ctx)
+int save_card_delete(SaveCtx* ctx)
 {
     int ret = 0;
     ctx->message = 0x655;
     if (ctx->substep == 0) {
         ctx->detach_fired = 0;
         ctx->callback_fired = 0;
-        ctx->async_result = CARDDeleteAsync(ctx->chan, ctx->file_name, fn_800D7B68);
+        ctx->async_result = CARDDeleteAsync(ctx->chan, ctx->file_name, save_card_cb);
         if (ctx->async_result == 0) {
             ctx->substep = 1;
         } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -548,7 +548,7 @@ int fn_800D4A08(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D4B50(SaveCtx* ctx)
+int save_card_create(SaveCtx* ctx)
 {
     int ret = 0;
     u32 size;
@@ -576,7 +576,7 @@ int fn_800D4B50(SaveCtx* ctx)
             size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDCreateAsync(ctx->chan, ctx->file_name, size, &ctx->file, fn_800D7B68);
+            ctx->async_result = CARDCreateAsync(ctx->chan, ctx->file_name, size, &ctx->file, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -630,14 +630,14 @@ int fn_800D4B50(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D4DA8(SaveCtx* ctx)
+int save_card_format(SaveCtx* ctx)
 {
     int ret = 0;
     ctx->message = 0x63E;
     if (ctx->substep == 0) {
         ctx->detach_fired = 0;
         ctx->callback_fired = 0;
-        ctx->async_result = CARDFormatAsync(ctx->chan, fn_800D7B68);
+        ctx->async_result = CARDFormatAsync(ctx->chan, save_card_cb);
         if (ctx->async_result == 0) {
             ctx->substep = 1;
         } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -673,7 +673,7 @@ int fn_800D4DA8(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D4EEC(SaveCtx* ctx)
+int save_card_check_space(SaveCtx* ctx)
 {
     int ret = 0;
     ctx->message = 0x64A;
@@ -705,7 +705,7 @@ int fn_800D4EEC(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D4FE4(SaveCtx* ctx)
+int save_read(SaveCtx* ctx)
 {
     int ret = 0;
     u8* image;
@@ -723,7 +723,7 @@ int fn_800D4FE4(SaveCtx* ctx)
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDReadAsync(&ctx->file, header, ctx->data_size_aligned + 0x200,
-                                              ctx->icon_area_size, fn_800D7B68);
+                                              ctx->icon_area_size, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -765,7 +765,7 @@ int fn_800D4FE4(SaveCtx* ctx)
 #ifdef TARGET_PC
                 if (port_save_image_in(ctx, header, data)) {
 #else
-                if (fn_800D40E4(ctx)) {
+                if (save_checksum(ctx)) {
 #endif
                     if (((SaveFileHeader*)header)->version == SAVEFILE_VERSION) {
                         memcpy(ctx->data, data, ctx->data_size);
@@ -786,7 +786,7 @@ int fn_800D4FE4(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D5218(SaveCtx* ctx)
+int save_card_open(SaveCtx* ctx)
 {
     int ret = 0;
     ctx->message = 0x64A;
@@ -865,7 +865,7 @@ int fn_800D5330(SaveCtx* ctx)
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->detach_result = 0;
-            ctx->async_result = CARDMountAsync(ctx->chan, ctx, fn_800D7BBC, fn_800D7B68);
+            ctx->async_result = CARDMountAsync(ctx->chan, ctx, save_card_detach_cb, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -922,7 +922,7 @@ int fn_800D5330(SaveCtx* ctx)
         if (ctx->substep == 0) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDCheckAsync(ctx->chan, fn_800D7B68);
+            ctx->async_result = CARDCheckAsync(ctx->chan, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -1003,7 +1003,7 @@ int fn_800D5764(SaveCtx* ctx)
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->detach_result = 0;
-            ctx->async_result = CARDMountAsync(ctx->chan, ctx, fn_800D7BBC, fn_800D7B68);
+            ctx->async_result = CARDMountAsync(ctx->chan, ctx, save_card_detach_cb, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -1059,7 +1059,7 @@ int fn_800D5764(SaveCtx* ctx)
         if (ctx->substep == 0) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDCheckAsync(ctx->chan, fn_800D7B68);
+            ctx->async_result = CARDCheckAsync(ctx->chan, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
@@ -1103,16 +1103,16 @@ int fn_800D5764(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D5B54(int mode)
+int save_flow_save(int mode)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     int ret = 0;
     int msg;
     int r;
 
     msg = ctx->shown_message;
     if (ctx->state == 0) {
-        fn_800D797C();
+        save_ctx_init();
         ctx->mode = 1;
         ctx->state = 1;
     }
@@ -1139,7 +1139,7 @@ int fn_800D5B54(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
-        r = fn_800D5218(ctx);
+        r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0x15;
@@ -1165,7 +1165,7 @@ int fn_800D5B54(int mode)
             ctx->substep = 0;
         }
     } else if (ctx->state == 4) {
-        r = fn_800D4EEC(ctx);
+        r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 6;
@@ -1215,7 +1215,7 @@ int fn_800D5B54(int mode)
             }
         } else {
             ctx->writing = 1;
-            r = fn_800D4B50(ctx);
+            r = save_card_create(ctx);
             msg = ctx->message;
             if (r == 1) {
                 ctx->state = 8;
@@ -1232,7 +1232,7 @@ int fn_800D5B54(int mode)
         }
     } else if (ctx->state == 8) {
         ctx->writing = 1;
-        r = fn_800D41C4(ctx);
+        r = save_write(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0x19;
@@ -1249,7 +1249,7 @@ int fn_800D5B54(int mode)
         }
     } else if (ctx->state == 5) {
         if (ctx->sub == 0) {
-            r = fn_800D4DA8(ctx);
+            r = save_card_format(ctx);
             msg = ctx->message;
             if (r == 1) {
                 ctx->step = 0;
@@ -1479,7 +1479,7 @@ int fn_800D5B54(int mode)
         }
     }
     if (ctx->state == 0xA || ctx->state == 0xB) {
-        r = fn_800D48BC(ctx);
+        r = save_card_close(ctx);
         if (r == 1) {
             if (ctx->state == 0xA) {
                 ctx->sub = 0;
@@ -1520,16 +1520,16 @@ int fn_800D5B54(int mode)
     return ret;
 }
 
-int fn_800D68E8(int unused)
+int save_flow_load(int unused)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     int ret = 0;
     int msg;
     int r;
 
     msg = ctx->shown_message;
     if (ctx->state == 0) {
-        fn_800D797C();
+        save_ctx_init();
         ctx->mode = 2;
         ctx->state = 1;
     }
@@ -1547,7 +1547,7 @@ int fn_800D68E8(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
-        r = fn_800D5218(ctx);
+        r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 3;
@@ -1560,7 +1560,7 @@ int fn_800D68E8(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 3) {
-        r = fn_800D4FE4(ctx);
+        r = save_read(ctx);
         if (r == 1) {
             ctx->state = 0x19;
             ctx->step = 0;
@@ -1655,7 +1655,7 @@ int fn_800D68E8(int unused)
             }
         }
     } else if (ctx->state == 0x29) {
-        r = fn_800D4A08(ctx);
+        r = save_card_delete(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0x17;
@@ -1700,7 +1700,7 @@ int fn_800D68E8(int unused)
         }
     }
     if (ctx->state == 0xA || ctx->state == 0xB || ctx->state == 0xC) {
-        r = fn_800D48BC(ctx);
+        r = save_card_close(ctx);
         if (r == 1) {
             if (ctx->state == 0xA) {
                 ret = 0x100;
@@ -1733,16 +1733,16 @@ int fn_800D68E8(int unused)
     return ret;
 }
 
-int fn_800D6FD8(int unused)
+int save_flow_check(int unused)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     int ret = 0;
     int msg;
     int r;
 
     msg = ctx->shown_message;
     if (ctx->state == 0) {
-        fn_800D797C();
+        save_ctx_init();
         ctx->mode = 0;
         ctx->state = 1;
     }
@@ -1768,7 +1768,7 @@ int fn_800D6FD8(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 2) {
-        r = fn_800D5218(ctx);
+        r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0x18;
@@ -1794,7 +1794,7 @@ int fn_800D6FD8(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 4) {
-        r = fn_800D4EEC(ctx);
+        r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0xA;
@@ -1819,7 +1819,7 @@ int fn_800D6FD8(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 5) {
-        r = fn_800D4DA8(ctx);
+        r = save_card_format(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 0x19;
@@ -1994,7 +1994,7 @@ int fn_800D6FD8(int unused)
         }
     }
     if (ctx->state == 0xA || ctx->state == 0xB) {
-        r = fn_800D48BC(ctx);
+        r = save_card_close(ctx);
         if (r == 1) {
             ret = ctx->state == 0xA ? 0x100 : 0x200;
             ctx->sub = 0;
@@ -2012,9 +2012,9 @@ int fn_800D6FD8(int unused)
     return ret;
 }
 
-int fn_800D797C(void)
+int save_ctx_init(void)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     SaveName name = save_name;
     SaveComments comments = save_comments;
 
@@ -2023,7 +2023,7 @@ int fn_800D797C(void)
     ctx->sector_size = 0;
     ctx->icon_area_size = 0x4040;
     ctx->icon_area_size = (ctx->icon_area_size + 0x1FF) & ~0x1FF;
-    ctx->data = fn_800A520C(&ctx->data_size);
+    ctx->data = game_get_save_payload(&ctx->data_size);
     ctx->data_size_aligned = (ctx->data_size + 0x1FF) & ~0x1FF;
     ctx->file_size = ctx->icon_area_size + ctx->data_size_aligned + 0x200;
     ctx->free_bytes = 0;
@@ -2050,18 +2050,18 @@ int fn_800D797C(void)
     return 0;
 }
 
-void fn_800D7B68(s32 chan, s32 result)
+void save_card_cb(s32 chan, s32 result)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     ctx->callback_fired = 1;
     if (chan == ctx->chan) {
         ctx->card_result = result;
     }
 }
 
-void fn_800D7BBC(s32 chan, s32 result)
+void save_card_detach_cb(s32 chan, s32 result)
 {
-    SaveCtx* ctx = fn_8002B7EC();
+    SaveCtx* ctx = save_get_ctx();
     ctx->detach_fired = 1;
     if (chan == ctx->chan) {
         ctx->detach_result = result;

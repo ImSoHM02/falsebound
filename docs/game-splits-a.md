@@ -5,9 +5,9 @@ Region A is `.text` `0x80005BA0`-`0x800301B0` (150 functions, 0x2A610 bytes) plu
 | # | Unit | `.text` | Fns | `.text` bytes | `.rodata` | `.data` | `.bss` | Confidence |
 |---|---|---|---|---|---|---|---|---|
 | 1 | `game/main.c` | `0x80005BA0`-`0x800060C8` | 1 | 0x528 | `0x800EAD20`-`0x800EAD58` | none | none | high |
-| 2 | `game/unit_800060C8.c` | `0x800060C8`-`0x80026718` | 81 | 0x20650 | `0x800EAD58`-`0x800EB418` | `0x80181540`-`0x80182328` | `0x8018E280`-`0x80195DC0` | high (start, interior); medium-low (end) |
-| 3 | `game/unit_80026718.c` | `0x80026718`-`0x8002D674` | 56 | 0x6F5C | `0x800EB418`-`0x800EB668` | `0x80182328`-`0x80182330` | `0x80195DC0`-`0x80195DC8` | high (interior); medium-low (start), medium (end) |
-| 4 | `game/unit_8002D674.c` | `0x8002D674`-`0x800301B0` | 12 | 0x2B3C | `0x800EB668`-`0x800EB740` | `0x80182330`-`0x801823A8` | `0x80195DC8`-`0x80196080` | high (end, first pool user); medium (start) |
+| 2 | `game/map.c` | `0x800060C8`-`0x80026718` | 81 | 0x20650 | `0x800EAD58`-`0x800EB418` | `0x80181540`-`0x80182328` | `0x8018E280`-`0x80195DC0` | high (start, interior); medium-low (end) |
+| 3 | `game/hud.c` | `0x80026718`-`0x8002D674` | 56 | 0x6F5C | `0x800EB418`-`0x800EB668` | `0x80182328`-`0x80182330` | `0x80195DC0`-`0x80195DC8` | high (interior); medium-low (start), medium (end) |
+| 4 | `game/hub.c` | `0x8002D674`-`0x800301B0` | 12 | 0x2B3C | `0x800EB668`-`0x800EB740` | `0x80182330`-`0x801823A8` | `0x80195DC8`-`0x80196080` | high (end, first pool user); medium (start) |
 
 Nothing is left in auto splits: the four units cover all of region A's text (173,584 bytes) and its data (`.rodata` 0xA20, `.data` 0xE68, `.bss` 0x7E00, 38,536 bytes together). Region A has no `.sdata`, `.sbss`, `.sdata2` or `.sbss2` (no small data).
 

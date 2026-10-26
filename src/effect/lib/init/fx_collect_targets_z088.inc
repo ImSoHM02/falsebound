@@ -24,21 +24,21 @@ static s32 fx_collect_targets_z088(void* arg, s32 cmd)
     mask_a = effect_get_arg_c();
     mask_b = effect_get_arg_b();
     i = 0;
-    while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
-        w->a[i] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_a, &side, &mon) != 0) {
+        w->a[i] = battle_mon_model_slot(side, mon);
         i++;
     }
     j = 0;
-    while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
-        w->b[j] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_b, &side, &mon) != 0) {
+        w->b[j] = battle_mon_model_slot(side, mon);
         j++;
     }
     w->nb = j;
-    fn_80095844(w->a[0], 0, 0x30);
-    fn_80095844(w->a[0], 1, 0x38);
-    fn_80095844(w->a[0], 2, 0x42);
+    model_set_attach_joint(w->a[0], 0, 0x30);
+    model_set_attach_joint(w->a[0], 1, 0x38);
+    model_set_attach_joint(w->a[0], 2, 0x42);
     for (j = 0; j < w->nb; j++) {
-        fn_80095844(w->b[j], 0, 1);
+        model_set_attach_joint(w->b[j], 0, 1);
     }
     return 0;
 }

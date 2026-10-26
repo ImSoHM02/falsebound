@@ -99,9 +99,9 @@ static s32 fx_z267_init(void* unused0, s32 unused1, FxZ267Work* w)
         r = 150.0f + 32.0f * (f32)k;
         for (j = 0; j <= 24; j++) {
             s32 a = (j << 16) / 24;
-            w->outer[k][j].x = r * fn_800A99F4(a);
+            w->outer[k][j].x = r * math_sin(a);
             w->outer[k][j].y = 0.0f;
-            w->outer[k][j].z = r * fn_800A99F4(a + 0x4000);
+            w->outer[k][j].z = r * math_sin(a + 0x4000);
         }
     }
     for (i = 0; i < 12; i++) {

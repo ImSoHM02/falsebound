@@ -27,7 +27,7 @@ static void fx_duet_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
         } else if (q <= 0) {
             q = 0;
         }
-        z = w->arc_h * fn_800A99F4(p * 2);
+        z = w->arc_h * math_sin(p * 2);
         sc->pos[i].x = 0.0f;
         sc->pos[i].y = ((f32)p * sc->len[i]) / 16384.0f;
         sc->pos[i].z = -z;

@@ -58,13 +58,13 @@ static void fx_cyls16_place_n1(void* unused, FxCyls16Work_fxcyls16placen1* w, Fx
             t = c + ((j * 0x4000) / 8 + base);
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
-                    s->pts[i][j][m].x = ka * fn_800A99F4(t);
+                    s->pts[i][j][m].x = ka * math_sin(t);
                     s->pts[i][j][m].y = (f32)m * w->k27C;
-                    s->pts[i][j][m].z = ka * fn_800A99F4(t + 0x4000);
+                    s->pts[i][j][m].z = ka * math_sin(t + 0x4000);
                 } else {
-                    s->pts[i][j][m].x = kb * fn_800A99F4(t);
+                    s->pts[i][j][m].x = kb * math_sin(t);
                     s->pts[i][j][m].y = (f32)m * w->k27C;
-                    s->pts[i][j][m].z = kb * fn_800A99F4(t + 0x4000);
+                    s->pts[i][j][m].z = kb * math_sin(t + 0x4000);
                 }
                 PSVECAdd(&w->pos, &s->pts[i][j][m], &s->pts[i][j][m]);
             }

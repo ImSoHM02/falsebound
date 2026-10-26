@@ -23,7 +23,7 @@ static void fx_rings2_draw_z164(void* unused, FxRings2DrawWork_z164* w, FxFnRing
     s32 i;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

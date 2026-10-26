@@ -63,7 +63,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
     s32 done;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     fin = 0;
     w->p44 = ctl->src;
     w->center = ctl->src;

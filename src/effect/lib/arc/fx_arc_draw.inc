@@ -29,7 +29,7 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     u8 r0, g0, b0, a0;
     u8 r1, g1, b1, a1;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dv = 1.0f / (f32)FX_DIV(w->tex_w, w->tex_cells);
     base = (f32)w->scroll / (f32)w->tex_w;
     dead.flags = 0;

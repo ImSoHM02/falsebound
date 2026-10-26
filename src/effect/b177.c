@@ -25,7 +25,7 @@
 /*
  * The state of effect b177, in the slot's work area. It is an image of nothing on disc: the module lays it out
  * itself (0x3810 bytes, cleared when the effect starts). The source model's attachment points 0..9 are set to the
- * joints the effect follows (fn_80095844); its bounds centre (model_get_center) is the centre of the discs and shells.
+ * joints the effect follows (model_set_attach_joint); its bounds centre (model_get_center) is the centre of the discs and shells.
  */
 typedef struct B177Work {
     /* 0x0000 */ s32 frame;
@@ -92,7 +92,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 i;
 #endif
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -108,16 +108,16 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x36);
-        fn_80095844(w->slot, 0, 0x6A);
-        fn_80095844(w->slot, 1, 0x53);
-        fn_80095844(w->slot, 2, 0x54);
-        fn_80095844(w->slot, 3, 0x27);
-        fn_80095844(w->slot, 4, 0x32);
-        fn_80095844(w->slot, 5, 0x35);
-        fn_80095844(w->slot, 6, 0xC);
-        fn_80095844(w->slot, 7, 0xE);
-        fn_80095844(w->slot, 8, 0x52);
-        fn_80095844(w->slot, 9, 0x55);
+        model_set_attach_joint(w->slot, 0, 0x6A);
+        model_set_attach_joint(w->slot, 1, 0x53);
+        model_set_attach_joint(w->slot, 2, 0x54);
+        model_set_attach_joint(w->slot, 3, 0x27);
+        model_set_attach_joint(w->slot, 4, 0x32);
+        model_set_attach_joint(w->slot, 5, 0x35);
+        model_set_attach_joint(w->slot, 6, 0xC);
+        model_set_attach_joint(w->slot, 7, 0xE);
+        model_set_attach_joint(w->slot, 8, 0x52);
+        model_set_attach_joint(w->slot, 9, 0x55);
         return 0;
     }
     w->frame++;
@@ -213,7 +213,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x34:
         model_get_center(w->slot, &w->center);
-        fn_8009575C(w->slot, 0, &pos);
+        model_get_attach_pos(w->slot, 0, &pos);
         w->center.y = pos.y;
         for (i = 0, a = -90; i < 20; i++, a += 9) {
             n = fx_find_free_b177_tile(w->tiles, 30);
@@ -266,7 +266,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     k->ang = 29.0f;
                 }
                 k->dang = 0.0f;
-                fn_8009575C(w->slot, i + 1, &k->pos);
+                model_get_attach_pos(w->slot, i + 1, &k->pos);
             }
         }
         break;
@@ -450,8 +450,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->zoom.color.a += 1;
     }
     if (w->frame >= 0x64 && w->frame < 0x14A) {
-        fn_8009575C(w->slot, 1, &w->kites[0].pos);
-        fn_8009575C(w->slot, 2, &w->kites[1].pos);
+        model_get_attach_pos(w->slot, 1, &w->kites[0].pos);
+        model_get_attach_pos(w->slot, 2, &w->kites[1].pos);
     }
     model_get_center(w->slot, &pos);
     for (i = 0; i < 36; i++) {
@@ -479,7 +479,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0x36 && w->frame < 0x42) {
-        fn_8009575C(w->slot, 0, &v);
+        model_get_attach_pos(w->slot, 0, &v);
         for (i = 0; i < 18; i++) {
             n = fx_find_free_tumble(w->tumbles, 200);
             if (n >= 0) {
@@ -504,8 +504,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0xD7 && w->frame < 0xE9) {
-        fn_8009575C(w->slot, 4, &pts[0]);
-        fn_8009575C(w->slot, 8, &pts[1]);
+        model_get_attach_pos(w->slot, 4, &pts[0]);
+        model_get_attach_pos(w->slot, 8, &pts[1]);
         pts[2].x = pts[1].x + 0.5f * (pts[0].x - pts[1].x);
         pts[2].y = pts[1].y + 0.5f * (pts[0].y - pts[1].y);
         pts[2].z = pts[1].z + 0.5f * (pts[0].z - pts[1].z);
@@ -531,8 +531,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0xD8 && w->frame < 0xE8) {
-        fn_8009575C(w->slot, 7, &pts[0]);
-        fn_8009575C(w->slot, 8, &pts[1]);
+        model_get_attach_pos(w->slot, 7, &pts[0]);
+        model_get_attach_pos(w->slot, 8, &pts[1]);
         pts[1].y -= 30.0f;
         pts[2].x = pts[1].x + 0.5f * (pts[0].x - pts[1].x);
         pts[2].y = pts[1].y + 0.5f * (pts[0].y - pts[1].y);
@@ -562,16 +562,16 @@ s32 _unresolved(void* arg, s32 cmd)
         b = w->frame & 3;
         switch (b) {
         case 0:
-            fn_8009575C(w->slot, 3, &pts[b]);
+            model_get_attach_pos(w->slot, 3, &pts[b]);
             break;
         case 1:
-            fn_8009575C(w->slot, 4, &pts[b]);
+            model_get_attach_pos(w->slot, 4, &pts[b]);
             break;
         case 2:
-            fn_8009575C(w->slot, 5, &pts[b]);
+            model_get_attach_pos(w->slot, 5, &pts[b]);
             break;
         case 3:
-            fn_8009575C(w->slot, 7, &pts[b]);
+            model_get_attach_pos(w->slot, 7, &pts[b]);
             break;
         }
         n = fx_find_free_tumble(w->tumbles, 200);

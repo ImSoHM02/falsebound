@@ -50,14 +50,14 @@ static void fx_volley_place_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleyplacer1* w, 
             q = 0;
         }
         sc->pos[i].x = 0.0f;
-        sc->pos[i].y = sc->len[i] * (1.0f - fn_800A99F4(p + 0x4000));
+        sc->pos[i].y = sc->len[i] * (1.0f - math_sin(p + 0x4000));
         sc->pos[i].z = 0.0f;
-        r = w->arc_r * fn_800A99F4(p * 2);
-        h = w->arc_h * fn_800A99F4(p * 2);
+        r = w->arc_r * math_sin(p * 2);
+        h = w->arc_h * math_sin(p * 2);
         a = i * 0x3832;
-        off.x = r * fn_800A99F4(a);
+        off.x = r * math_sin(a);
         off.y = 0.0f;
-        off.z = r * fn_800A99F4(a + 0x4000) - h;
+        off.z = r * math_sin(a + 0x4000) - h;
         PSVECAdd(&off, &sc->pos[i], &sc->pos[i]);
         for (k = 0; k < 2; k++) {
             if (p < 0x4000) {

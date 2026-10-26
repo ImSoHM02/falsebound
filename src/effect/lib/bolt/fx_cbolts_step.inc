@@ -56,8 +56,8 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
         if ((s32)(u8)((u32)rand() >> 4) < (s32)b->chance) {
             continue;
         }
-        fn_800ACE40(b->handle, b->attach_a, &p0);
-        fn_800ACE40(b->handle, b->attach_b, &p1);
+        battle_model_attach_pos(b->handle, b->attach_a, &p0);
+        battle_model_attach_pos(b->handle, b->attach_b, &p1);
         t = b->t;
         p1.x = p0.x + t * (p1.x - p0.x);
         p1.y = p0.y + t * (p1.y - p0.y);

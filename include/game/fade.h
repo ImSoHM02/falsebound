@@ -3,14 +3,14 @@
  *
  * Original work for this project (docs/game-structs.md).
  *
- * Screen fade overlay (src/game/unit_80094AD8.c, 0x80094AD8-0x80094F68): two
+ * Screen fade overlay (src/game/fade.c, 0x80094AD8-0x80094F68): two
  * independent fade layers (slot 0 and slot 1) that tint the whole HUD screen
  * with a colour whose alpha ramps up or down over a number of frames. The
  * 2D pass draws them last (fade_draw, from main()); the scene switcher
  * arms them (fade_start) and polls them (fade_is_active, fade_frames_left).
  */
-#ifndef GAME_UNIT_80094AD8_H
-#define GAME_UNIT_80094AD8_H
+#ifndef GAME_FADE_H
+#define GAME_FADE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -82,4 +82,4 @@ int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color);
 /* 0x80094F40: makes both slots idle (called once from game_init). */
 void fade_init(void);
 
-#endif /* GAME_UNIT_80094AD8_H */
+#endif /* GAME_FADE_H */

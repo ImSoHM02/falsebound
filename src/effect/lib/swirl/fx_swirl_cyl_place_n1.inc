@@ -32,16 +32,16 @@ static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch
         y = s->k24 + span * (f32)j / 16.0f;
         q = (j * p) / 16;
         ang = j * 0x18000;
-        ra = w->cr + w->wob * fn_800A99F4(ang / 16 + off) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
-        rb = w->cr + 0.7f * w->wob * fn_800A99F4(ang / 16 + off + 0x4000) + w->kx * (1.0f - fn_800A99F4(q + 0x4000));
+        ra = w->cr + w->wob * math_sin(ang / 16 + off) + w->kx * (1.0f - math_sin(q + 0x4000));
+        rb = w->cr + 0.7f * w->wob * math_sin(ang / 16 + off + 0x4000) + w->kx * (1.0f - math_sin(q + 0x4000));
         for (k = 0; k <= 12; k++) {
             a = (k * 0x10000) / 12;
-            s->cylA[j][k].x = ra * fn_800A99F4(a);
+            s->cylA[j][k].x = ra * math_sin(a);
             s->cylA[j][k].y = y;
-            s->cylA[j][k].z = ra * fn_800A99F4(a + 0x4000);
-            s->cylB[j][k].x = rb * fn_800A99F4(a);
+            s->cylA[j][k].z = ra * math_sin(a + 0x4000);
+            s->cylB[j][k].x = rb * math_sin(a);
             s->cylB[j][k].y = y;
-            s->cylB[j][k].z = rb * fn_800A99F4(a + 0x4000);
+            s->cylB[j][k].z = rb * math_sin(a + 0x4000);
         }
     }
 }

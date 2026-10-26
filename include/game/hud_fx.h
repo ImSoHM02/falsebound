@@ -6,9 +6,9 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * Particle effects of the HUD layer: the spark emitter, its particles and the
- * billboard batch. They are drawn by fn_8002A7B0 and fn_80029EA4
- * (unit_80026718.c) and embedded in the map scene state (map.h), which is why
- * they have a header of their own (moved out of unit_80026718.h).
+ * billboard batch. They are drawn by hud_draw_sparks and hud_draw_billboards
+ * (hud.c) and embedded in the map scene state (map_types.h), which is why
+ * they have a header of their own (moved out of hud.h).
  */
 #ifndef GAME_HUD_FX_H
 #define GAME_HUD_FX_H
@@ -17,9 +17,9 @@
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <game/gxstate.h>
-#include <game/hud.h>
+#include <game/hud_types.h>
 
-/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (fn_80029EA4). */
+/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (hud_draw_billboards). */
 typedef struct HudBillboards {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 draw_count;
@@ -28,7 +28,7 @@ typedef struct HudBillboards {
     /* 0x10 */ f32 unk10;  /* 3.0 and 20.0 in the map scene, not read by the draw function */
     /* 0x14 */ f32 unk14;
     /* 0x18 */ union {
-        u32 color;       /* the colour as one word (fn_80029EA4 copies it into the vertices) */
+        u32 color;       /* the colour as one word (hud_draw_billboards copies it into the vertices) */
         GXColor rgba;    /* and as bytes (the map scene sets them one by one) */
     };
     /* 0x1C */ f32 u0;
@@ -49,7 +49,7 @@ typedef struct HudParticle {
 
 /*
  * A particle emitter: count sprites of one texture rectangle, drawn as screen-facing quads of size
- * (sx, sy) * 0.1 that grow with age when bit 27 of flags is set (fn_8002A7B0).
+ * (sx, sy) * 0.1 that grow with age when bit 27 of flags is set (hud_draw_sparks).
  */
 typedef struct HudSparks {
     /* 0x00 */ u32 flags;          /* bit 28: rotate the particles once by rot, bit 29: frozen, bit 27: grow */
@@ -70,14 +70,14 @@ typedef struct HudSparks {
     /* 0x40 */ HudParticle* parts;
 } HudSparks;
 
-/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (fn_8002AE84). */
+/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (hud_draw_rot_sprite). */
 typedef struct HudRotSprite {
     /* 0x00 */ Sprite2D s;
     /* 0x3C */ f32 angle;
 } HudRotSprite;
 
 /*
- * A textured ribbon through count points (fn_8002A048 draws it directly, fn_8002A350 through a view
+ * A textured ribbon through count points (hud_draw_trail draws it directly, hud_draw_trail_3d through a view
  * matrix). Bit 28 of flags scrolls the texture along the ribbon (phase advances by 0.1 per frame unless
  * bit 29 freezes it).
  */
@@ -102,7 +102,7 @@ typedef struct HudTrail {
     /* 0x34 */ Vec* pts;
 } HudTrail;
 
-/* A polyline of count points with a colour at each end, drawn as count - 1 coloured segments (fn_8002A63C). */
+/* A polyline of count points with a colour at each end, drawn as count - 1 coloured segments (hud_draw_polyline). */
 typedef struct HudPolyline {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 draw_count;
@@ -114,7 +114,7 @@ typedef struct HudPolyline {
     /* 0x14 */ Vec* pts;
 } HudPolyline;
 
-/* A polyline of 32 points drawn as 31 segments of one colour and width (fn_8002B59C). */
+/* A polyline of 32 points drawn as 31 segments of one colour and width (hud_draw_line_strip). */
 typedef struct HudLineStrip {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 draw_count;
@@ -127,7 +127,7 @@ typedef struct HudLineStrip {
 
 /*
  * A rectangle outline made of a HudTrail through five corner points
- * (fn_80029CB4 builds it, fn_80029C1C moves it and draws the trail). x, y, w, h are the pixel
+ * (hud_frame_init builds it, hud_frame_draw moves it and draws the trail). x, y, w, h are the pixel
  * position (centre-origin x, y) as floats, and the original integers are kept twice.
  */
 typedef struct HudFrame {

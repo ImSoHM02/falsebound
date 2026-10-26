@@ -14,15 +14,15 @@ static void fx_z298_swirl_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 
     for (i = 0; i <= 0x40; i++) {
         r = (f32)((i * 400) / 64);
-        tw = (f32)w->twist * (1.0f - fn_800A99F4((i * 0x4000) / 64));
+        tw = (f32)w->twist * (1.0f - math_sin((i * 0x4000) / 64));
         for (j = 0; j <= 0x20; j++) {
             a = (j * 0x18000) / 32;
-            s->plain[i][j].x = r * fn_800A99F4(a);
-            s->plain[i][j].y = r * fn_800A99F4(a + 0x4000);
+            s->plain[i][j].x = r * math_sin(a);
+            s->plain[i][j].y = r * math_sin(a + 0x4000);
             s->plain[i][j].z = -633.0f;
             b = (s32)((f32)a - tw);
-            s->twisted[i][j].x = r * fn_800A99F4(b);
-            s->twisted[i][j].y = r * fn_800A99F4(b + 0x4000);
+            s->twisted[i][j].x = r * math_sin(b);
+            s->twisted[i][j].y = r * math_sin(b + 0x4000);
             s->twisted[i][j].z = -633.0f;
         }
     }

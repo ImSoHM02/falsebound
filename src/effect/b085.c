@@ -404,19 +404,19 @@ static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
         l.y = (d.y * (f32)q) / 16384.0f;
         l.z = (d.z * (f32)q) / 16384.0f;
         if (p < 0x4000) {
-            r = fn_800A99F4(p) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c))) + fn_800A99F4(q) * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)));
+            r = math_sin(p) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(c))) + math_sin(q) * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(c)));
         } else {
-            r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c)))) / 16384.0f
-                + ((f32)q * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)))) / 16384.0f;
+            r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(c)))) / 16384.0f
+                + ((f32)q * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(c)))) / 16384.0f;
         }
-        y = r * fn_800A99F4(a + 0x4000);
-        x = r * fn_800A99F4(a);
-        o.x = x * fn_800A99F4(b);
+        y = r * math_sin(a + 0x4000);
+        x = r * math_sin(a);
+        o.x = x * math_sin(b);
         o.y = y;
-        o.z = x * fn_800A99F4(b + 0x4000);
+        o.z = x * math_sin(b + 0x4000);
         PSVECAdd(&l, &o, &s->pos[i]);
         PSVECAdd(&fx->start[i], &s->pos[i], &s->pos[i]);
-        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * fn_800A99F4(c));
+        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * math_sin(c));
         if (q < 0x2000) {
             s->alpha[i] = fx->col[3];
         } else {
@@ -435,7 +435,7 @@ static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
  */
 static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     B085Quad q;
     FxPrim1 pt;
     Vec v;
@@ -514,8 +514,8 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
             math_world_to_view(&s->pos[i], w->view, &pt.pos, &depth);
             v = pt.pos;
             sc = s->size[i];
-            c = sc * fn_800A99F4(ang - 0x2000);
-            d = sc * fn_800A99F4(ang + 0x2000);
+            c = sc * math_sin(ang - 0x2000);
+            d = sc * math_sin(ang + 0x2000);
             q.p0 = v;
             q.p1 = v;
             q.p2 = v;
@@ -554,13 +554,13 @@ static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
             } else if (p <= 0) {
                 p = 0;
             }
-            r = fx->ar0 * fn_800A99F4(p);
-            y = r * fn_800A99F4(a + 0x4000);
-            x = r * fn_800A99F4(a);
-            s->asize[i][j] = fn_800A99F4(p) * (fx->ar2 + (fx->ar1 + fx->ar3 * fn_800A99F4(c)));
-            s->apos[i][j].x = x * fn_800A99F4(b);
+            r = fx->ar0 * math_sin(p);
+            y = r * math_sin(a + 0x4000);
+            x = r * math_sin(a);
+            s->asize[i][j] = math_sin(p) * (fx->ar2 + (fx->ar1 + fx->ar3 * math_sin(c)));
+            s->apos[i][j].x = x * math_sin(b);
             s->apos[i][j].y = y;
-            s->apos[i][j].z = x * fn_800A99F4(b + 0x4000);
+            s->apos[i][j].z = x * math_sin(b + 0x4000);
             PSVECAdd(&fx->aorg[i], &s->apos[i][j], &s->apos[i][j]);
             if (p < 0x2000) {
                 s->aalpha[i][j] = fx->acol[3];
@@ -577,7 +577,7 @@ static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
 /* Draws burst A as turned squares of tex[2] (b084's fn_99_1234). */
 static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     B085Quad q;
     FxPrim1 pt;
     Vec v;
@@ -635,8 +635,8 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
                 math_world_to_view(&s->apos[i][j], w->view, &pt.pos, &depth);
                 v = pt.pos;
                 sc = s->asize[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
+                c = sc * math_sin(ang - 0x2000);
+                d = sc * math_sin(ang + 0x2000);
                 q.p0 = v;
                 q.p1 = v;
                 q.p2 = v;
@@ -685,13 +685,13 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
                 f32 y;
                 f32 x;
 
-                r = fx->br0 * fn_800A99F4(q);
-                y = r * fn_800A99F4(a + 0x4000);
-                x = r * fn_800A99F4(a);
-                s->bsize[i][j] = fn_800A99F4(q) * (fx->br3 + (fx->br2 + fx->br4 * fn_800A99F4(c)));
-                s->bpos[i][j][k].x = x * fn_800A99F4(b);
-                s->bpos[i][j][k].y = y + fx->br1 * fn_800A99F4((s32)(1.5f * (f32)q));
-                s->bpos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
+                r = fx->br0 * math_sin(q);
+                y = r * math_sin(a + 0x4000);
+                x = r * math_sin(a);
+                s->bsize[i][j] = math_sin(q) * (fx->br3 + (fx->br2 + fx->br4 * math_sin(c)));
+                s->bpos[i][j][k].x = x * math_sin(b);
+                s->bpos[i][j][k].y = y + fx->br1 * math_sin((s32)(1.5f * (f32)q));
+                s->bpos[i][j][k].z = x * math_sin(b + 0x4000);
                 PSVECAdd(&fx->borg[i], &s->bpos[i][j][k], &s->bpos[i][j][k]);
                 if (p < 0x3000) {
                     s->balpha[i][j] = fx->bcol[3];
@@ -713,7 +713,7 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
  */
 static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     FxPrim1 pt;
     B085Quad q;
     B085Line ln;
@@ -804,8 +804,8 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 math_world_to_view(&s->bpos[i][j][0], w->view, &pt.pos, &depth);
                 v = pt.pos;
                 sc = s->bsize[i][j];
-                c = sc * fn_800A99F4(ang - 0x2000);
-                d = sc * fn_800A99F4(ang + 0x2000);
+                c = sc * math_sin(ang - 0x2000);
+                d = sc * math_sin(ang + 0x2000);
                 q.p0 = v;
                 q.p1 = v;
                 q.p2 = v;
@@ -872,8 +872,8 @@ int _unresolved(B085Work* w, int cmd)
     cam_get_billboard_mtx(w->facing);
     h0 = effect_get_arg_c();
     h1 = effect_get_arg_b();
-    fn_800ACE40(h0, 0, &w->a);
-    fn_800ACE40(h1, 0, &w->b);
+    battle_model_attach_pos(h0, 0, &w->a);
+    battle_model_attach_pos(h1, 0, &w->b);
     PSVECSubtract(&w->b, &w->a, &w->d);
     if (w->frame == 0) {
         w->a0 = w->a;

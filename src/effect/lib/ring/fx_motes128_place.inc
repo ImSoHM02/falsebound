@@ -61,16 +61,16 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
             q = 0x4000;
         }
         r = kE5C + (kE58 * (f32)q) / 16384.0f;
-        h = w->k48 * fn_800A99F4(q * 2);
-        off.x = r * fn_800A99F4(i * 0x2387);
-        oy = r * fn_800A99F4(i * 0x6893 + 0x4000);
+        h = w->k48 * math_sin(q * 2);
+        off.x = r * math_sin(i * 0x2387);
+        oy = r * math_sin(i * 0x6893 + 0x4000);
         off.z = 0.0f;
         off.y = oy;
         PSVECSubtract(&w->end[i], &w->start[i], &d);
         s->pts[i].x = (d.x * (f32)q) / 12288.0f;
         s->pts[i].y = (d.y * (f32)q) / 12288.0f - h;
         s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = kE64 + ((f32)q * (kE60 + (f32)fx_fabs(half * fn_800A99F4(i * 0x3268)))) / 16384.0f;
+        s->size[i] = kE64 + ((f32)q * (kE60 + (f32)fx_fabs(half * math_sin(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         PSVECAdd(&off, &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {

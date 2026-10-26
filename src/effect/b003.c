@@ -49,9 +49,9 @@ static s32 fx_dual128_init_p11(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
 #define CH_STEP fx_chain_step_p1
 #define CH_TEX3 0x38, 0x39, 0x3A
 #define CH_LOCALS Vec pt[3];
-#define CH_POS fn_800ACE40(t0, 0, &pt[0]); \
-    fn_800ACE40(t0, 1, &pt[1]); \
-    fn_800ACE40(t0, 2, &pt[2]); \
+#define CH_POS battle_model_attach_pos(t0, 0, &pt[0]); \
+    battle_model_attach_pos(t0, 1, &pt[1]); \
+    battle_model_attach_pos(t0, 2, &pt[2]); \
     PSVECAdd(&pt[0], &pt[1], &w->ctl.src); \
     PSVECAdd(&pt[2], &w->ctl.src, &w->ctl.src); \
     w->ctl.src.x = w->ctl.src.x / 3.0f; \

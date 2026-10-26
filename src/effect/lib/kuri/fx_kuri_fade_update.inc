@@ -8,7 +8,7 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
     FxKuriFadeScratch sc;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     sc.src = ctl->src;
     fx_kuri_fade_place(ctl, w, &sc);
     gfx_queue_tex_capture(3, ot, 0);

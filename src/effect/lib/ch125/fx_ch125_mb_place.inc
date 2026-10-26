@@ -37,11 +37,11 @@ static void fx_ch125_mb_place(void* unused, FxCh125Work* w, FxCh125Scratch* s)
         rb = (r1 * (f32)(j + 1)) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
-            ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(ph));
-            w->ta[j][i] = ra * fn_800A99F4(ang + 0x4000);
-            w->tb[j][i] = ra * fn_800A99F4(ang);
-            w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
-            w->td[j][i] = rb * fn_800A99F4(ang2);
+            ang2 = (s32)((f32)ang + 16384.0f * math_sin(ph));
+            w->ta[j][i] = ra * math_sin(ang + 0x4000);
+            w->tb[j][i] = ra * math_sin(ang);
+            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
+            w->td[j][i] = rb * math_sin(ang2);
         }
         ph += 0x2453;
     }

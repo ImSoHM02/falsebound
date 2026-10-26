@@ -13,7 +13,7 @@
 #define RU_JOINTS fx_set_target_joints(RU_TEX, 1);
 #endif
 #ifndef RU_SRC
-#define RU_SRC fn_800ACE40(t0, 0, &w->ctl.src);
+#define RU_SRC battle_model_attach_pos(t0, 0, &w->ctl.src);
 #endif
 #ifndef RU_LOCALS
 #define RU_LOCALS
@@ -67,7 +67,7 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
     RU_SRC
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

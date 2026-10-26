@@ -42,11 +42,11 @@ static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
         }
         for (k = 0; k < 64; k++) {
             f = (rr * (f32)p) / 16384.0f;
-            y = f * fn_800A99F4(a1 + n * 0x6385);
-            x = f * fn_800A99F4(a1 + n * 0x6385 + 0x4000);
-            s->helix_w[i][k].x = x * fn_800A99F4(a2 + n * 0x9364);
+            y = f * math_sin(a1 + n * 0x6385);
+            x = f * math_sin(a1 + n * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
             s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * fn_800A99F4(a2 + n * 0x9364 + 0x4000);
+            s->helix_w[i][k].z = x * math_sin(a2 + n * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
             n++;
         }

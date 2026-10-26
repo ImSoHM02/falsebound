@@ -38,12 +38,12 @@
 /*
  * One cue, 4 bytes. A slot is read until the first cue whose type is 0xF (the
  * value snd_reset_state fills every cue with; the files overwrite it). The battle
- * and map code (fn_800B99B0, fn_800B9A90, fn_800D1BE4) walk a slot and, for each
+ * and map code (battle_skill_cues, battle_mon_cues, evt_run_cues) walk a slot and, for each
  * cue whose animation matches the one that just started, call snd_play_in_group with
  * the cue's sound (its low byte indexes the monster's bank).
  */
 typedef struct SndCue {
-    /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against fn_800B9A90's first argument; the files use 1 and 3), 0xF = unused */
+    /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against battle_mon_cues's first argument; the files use 1 and 3), 0xF = unused */
     /* 0x0 */ u16 mode : 2;  /* 1 / 2 restrict the cue to one value of a battle flag; 0 and 3 always fire */
     /* 0x0 */ u16 anim : 10; /* animation (motion) id */
     /* 0x2 */ u16 sound;     /* 0x9000 | index of the sound in the actor's bank (the files hold 0x9000 to 0x9004); argument of snd_play_in_group */
@@ -66,10 +66,10 @@ typedef struct SndIfState {
 
 extern SndIfState snd_if;
 
-/* 0x800CA3C4: un-pauses the sound driver (fn_800DAF34) if it was paused here; returns 0 if the driver is not running. */
+/* 0x800CA3C4: un-pauses the sound driver (sd_resume_all) if it was paused here; returns 0 if the driver is not running. */
 int snd_resume(void);
 
-/* 0x800CA43C: pauses the sound driver (fn_800DAFB0) unless it already is paused; returns 0 if the driver is not running. */
+/* 0x800CA43C: pauses the sound driver (sd_pause_all) unless it already is paused; returns 0 if the driver is not running. */
 int snd_pause(void);
 
 /* 0x800CA4B4 / 0x800CA4F4: get and set the volume at +0x325B8 of the driver (0 to 0x7F); the setter returns 0 when the driver is down. */
@@ -82,7 +82,7 @@ int snd_set_vol_b(int volume);
 int snd_get_stereo(void);
 int snd_set_stereo(int stereo);
 
-/* 0x800CA6C4: fade a sound started by an 0x8nbb / 0x9nbb id to `volume` over `time`, `flags` 0x8000 stops it at the end (fn_800E0A5C). */
+/* 0x800CA6C4: fade a sound started by an 0x8nbb / 0x9nbb id to `volume` over `time`, `flags` 0x8000 stops it at the end (sd_sound_fade). */
 int snd_fade(int id, int time, int volume, int flags);
 
 /* 0x800CA764: 1 when sound `id` is finished (or the driver is not ready), else 0. */
@@ -90,7 +90,7 @@ int snd_fade(int id, int time, int volume, int flags);
 int snd_play(int id);
 int snd_is_done(int id);
 
-/* 0x800CA7BC: play sound `sound` (only its low byte counts) of the bank held by `group` (fn_800E0F68); 0 when the group is not loaded. */
+/* 0x800CA7BC: play sound `sound` (only its low byte counts) of the bank held by `group` (sd_play_a); 0 when the group is not loaded. */
 int snd_play_in_group(int group, int sound);
 
 /* 0x800CA814: is the group loaded (the driver is ready and group < 8)? */
@@ -102,7 +102,7 @@ SndCue* snd_get_cues(int kind, int index);
 /* 0x800CA944: queue the load of a cue file (or the whole table, kind SND_KIND_ALL) through the DVD loader; returns 1 when queued. */
 int snd_load_cues(int kind, int index, int unused);
 
-/* 0x800CAAFC: start loading sound bank `bank` into group `group` (fn_800E00AC). */
+/* 0x800CAAFC: start loading sound bank `bank` into group `group` (sd_group_load_bank). */
 int snd_load_bank(int group, int bank);
 
 /* 0x800CAB1C: assign bank `bank` (0 to 0xFFFE) to group `group` (0 to 7); `force` reloads a bank that is already assigned. */
@@ -117,7 +117,7 @@ void snd_shutdown(void);
 /* 0x800CAC84: per-frame poll: once the driver has read its headers it queues the first bank and the cue files; returns 1 when everything is ready. */
 int snd_poll(void);
 
-/* 0x800CAD98: initialise the driver (fn_800E2790) unless it already runs. */
+/* 0x800CAD98: initialise the driver (sd_init) unless it already runs. */
 void snd_init(void);
 
 /* 0x800CAE14: reset the cue tables and the group banks (boot-time, before snd_init). */

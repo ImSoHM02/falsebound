@@ -60,8 +60,8 @@ static void fx_funnel_lattice_r2(void* unused, FxFnLatticeWork_fxfunnellatticer2
     }
     for (c = 0; c <= 24; c++) {
         a = base + (c << 16) / 24;
-        sn = fn_800A99F4(a);
-        cs = fn_800A99F4(a + 0x4000);
+        sn = math_sin(a);
+        cs = math_sin(a + 0x4000);
         for (r = 0; r < 5; r++) {
             t = w->prog[r];
             rb = w->k1 * (f32)t / 16384.0f;

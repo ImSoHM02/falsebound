@@ -18,7 +18,7 @@ static void fx_fs9_d_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->d_spin * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -56,8 +56,8 @@ static void fx_fs9_d_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
                 math_world_to_view(&s->d_pos[i][j], ctl->view, &dead.pos, &depth);
                 vp = dead.pos;
                 sz = s->d_size[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp;
                 q.v[1].pos = vp;
                 q.v[2].pos = vp;

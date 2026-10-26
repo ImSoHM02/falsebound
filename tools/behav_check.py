@@ -30,7 +30,7 @@ loading, an inlined helper.
 
 Usage (after `ninja`, repo root; Python standard library only):
   python tools/behav_check.py                          # every <100% function: game, sound, SDK/HSD, effect modules
-  python tools/behav_check.py --unit unit_8002D674 -v  # one unit, with soft hits
+  python tools/behav_check.py --unit hub -v  # one unit, with soft hits
   python tools/behav_check.py --function fx_band2_draw --dump   # print both sides' access/store/call keys
   python tools/behav_check.py --no-modules / --only-modules
   python tools/behav_check.py --selftest               # rebuild known historical bugs and check they are flagged
@@ -1833,7 +1833,7 @@ def main():
 # file: the file the replacement applies to (the unit source or an included .inc).
 FIXTURES = [
     dict(name="region A radar line offsets read radar_sprite[2] (fixed in 25698d4e)",
-         unit="main/game/unit_800060C8", file="src/game/unit_800060C8.c", function="fn_800140D0", cat=("ACC",),
+         unit="main/game/map", file="src/game/map.c", function="map_radar_update", cat=("ACC",),
          repl=[("hp = g->radar_sprite[1].s.w / 2.0f", "hp = g->radar_sprite[2].s.w / 2.0f"),
                ("g->radar_line_pts[0].y = g->radar_sprite[1].s.h", "g->radar_line_pts[0].y = g->radar_sprite[2].s.h"),
                ("g->radar_line_pts[1].x = g->radar_sprite[1].s.w", "g->radar_line_pts[1].x = g->radar_sprite[2].s.w"),
@@ -1878,14 +1878,14 @@ FIXTURES = [
         w->c142[i] = 0;
         w->c144[i] = 0x40;
         w->c146[i] = 0xFF;""")]),
-    dict(name="blur step passes a literal 0 instead of the model slot fn_800AE52C leaves in r3 (fixed in b9524d96)",
+    dict(name="blur step passes a literal 0 instead of the model slot battle_mon_model_slot leaves in r3 (fixed in b9524d96)",
          unit="b014/effect/b014", file="src/effect/lib/prim/fx_blur_step.inc", function="fx_blur_step",
-         cat=("ARG",), repl=[("if (fn_80097990(fn_800AE52C(side, mon), 0) != NULL) {",
-                              "fn_800AE52C(side, mon);\n        if (fn_80097990(0, 0) != NULL) {")]),
-    dict(name="blur step passes NULL instead of fn_8009786C(3)'s texture (fixed with the PC effect modules)",
+         cat=("ARG",), repl=[("if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) {",
+                              "battle_mon_model_slot(side, mon);\n        if (model_capture_simple(0, 0) != NULL) {")]),
+    dict(name="blur step passes NULL instead of fx_tex_slot_get(3)'s texture (fixed with the PC effect modules)",
          unit="b014/effect/b014", file="src/effect/lib/prim/fx_blur_step.inc", function="fx_blur_step",
-         cat=("ARG",), repl=[("efb_tex_capture(fn_8009786C(3), 0, 1);",
-                              "fn_8009786C(3);\n        efb_tex_capture(NULL, 0, 1);")]),
+         cat=("ARG",), repl=[("efb_tex_capture(fx_tex_slot_get(3), 0, 1);",
+                              "fx_tex_slot_get(3);\n        efb_tex_capture(NULL, 0, 1);")]),
     dict(name="orbit64b draw reads its frame counter at +0x30 instead of +0x40 (fixed in c31b0237)",
          unit="b023/effect/b023", file="src/effect/lib/funnel/fx_orbit64b_draw_r1.inc", function="fx_orbit64b_draw_r1",
          cat=("ACC",), repl=[("u8 pad18[0x28];\n    /* 0x040 */ s32 frame;\n    /* 0x044 */ u8 pad44[0x25C4];",
@@ -1962,9 +1962,9 @@ FIXTURES = [
             q.q.v[1].color.g = w->shell_col[1];
             q.q.v[1].color.b = w->shell_col[2];
             q.q.v[1].color.a = w->ramp[r];""")]),
-    dict(name="battle: fn_800B3FF8 gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
-         unit="main/game/effect", file="src/game/effect.c", function="fn_800BC070", cat=("ARG",),
-         repl=[("if (fn_800B3FF8(side, mon, 0) != 0) {", "if (fn_800B3FF8(side, 0, mon) != 0) {")]),
+    dict(name="battle: battle_run_summon gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
+         unit="main/game/battle", file="src/game/battle.c", function="battle_turn_step", cat=("ARG",),
+         repl=[("if (battle_run_summon(side, mon, 0) != 0) {", "if (battle_run_summon(side, 0, mon) != 0) {")]),
 ]
 
 

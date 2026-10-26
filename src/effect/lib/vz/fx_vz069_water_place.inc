@@ -28,23 +28,23 @@ static void fx_vz069_water_place(void* unused, FxVz069Work* w, FxVz069Scratch* s
             s->grid[j][i] = p;
             s->grid2[j][i] = p;
             t = seed + k;
-            off.x = 2.0f * fn_800A99F4((seed + 0x10000 + k) - 0x4ADD);
-            off.y = 5.0f + 3.0f * fn_800A99F4(t);
-            off.z = 2.0f * fn_800A99F4((seed + 0x9533) - k);
+            off.x = 2.0f * math_sin((seed + 0x10000 + k) - 0x4ADD);
+            off.y = 5.0f + 3.0f * math_sin(t);
+            off.z = 2.0f * math_sin((seed + 0x9533) - k);
             PSVECAdd(&off, &s->grid[j][i], &s->grid[j][i]);
             nt = -t;
-            off.x = 3.0f * fn_800A99F4((0x7523 - seed) + k);
-            off.y = 5.0f + 3.0f * fn_800A99F4(nt);
-            off.z = 3.0f * fn_800A99F4((0xD533 - seed) - k);
+            off.x = 3.0f * math_sin((0x7523 - seed) + k);
+            off.y = 5.0f + 3.0f * math_sin(nt);
+            off.z = 3.0f * math_sin((0xD533 - seed) - k);
             PSVECAdd(&off, &s->grid2[j][i], &s->grid2[j][i]);
-            v = (f32)s->lv[0] + (f32)s->lv[1] * fn_800A99F4(t);
+            v = (f32)s->lv[0] + (f32)s->lv[1] * math_sin(t);
             if (v > 0xFF) {
                 v = 0xFF;
             } else if (v < 0) {
                 v = 0;
             }
             s->galpha[j][i] = v;
-            v = (f32)s->lv[2] + (f32)s->lv[3] * fn_800A99F4(nt);
+            v = (f32)s->lv[2] + (f32)s->lv[3] * math_sin(nt);
             if (v > 0xFF) {
                 v = 0xFF;
             } else if (v < 0) {

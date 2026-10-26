@@ -24,30 +24,30 @@ static s32 fx_collect_targets_2_z094(void* arg, s32 cmd)
     mask_a = effect_get_arg_c();
     mask_b = effect_get_arg_b();
     i = 0;
-    while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
-        w->a[i] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_a, &side, &mon) != 0) {
+        w->a[i] = battle_mon_model_slot(side, mon);
         i++;
     }
     j = 0;
-    while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
-        w->b[j] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_b, &side, &mon) != 0) {
+        w->b[j] = battle_mon_model_slot(side, mon);
         j++;
     }
     w->nb = j;
-    fn_80095844(w->a[0], 0, 0x3B);
-    fn_80095844(w->a[0], 1, 0x44);
-    fn_80095844(w->a[0], 2, 0x3C);
-    fn_80095844(w->a[0], 3, 0x45);
-    fn_80095844(w->a[0], 4, 0x3D);
-    fn_80095844(w->a[0], 5, 0x46);
-    fn_80095844(w->a[0], 6, 0x3F);
-    fn_80095844(w->a[0], 7, 0x47);
-    fn_80095844(w->a[0], 8, 0x40);
-    fn_80095844(w->a[0], 9, 0x39);
-    fn_80095844(w->a[0], 10, 0x41);
-    fn_80095844(w->a[0], 11, 0x3A);
+    model_set_attach_joint(w->a[0], 0, 0x3B);
+    model_set_attach_joint(w->a[0], 1, 0x44);
+    model_set_attach_joint(w->a[0], 2, 0x3C);
+    model_set_attach_joint(w->a[0], 3, 0x45);
+    model_set_attach_joint(w->a[0], 4, 0x3D);
+    model_set_attach_joint(w->a[0], 5, 0x46);
+    model_set_attach_joint(w->a[0], 6, 0x3F);
+    model_set_attach_joint(w->a[0], 7, 0x47);
+    model_set_attach_joint(w->a[0], 8, 0x40);
+    model_set_attach_joint(w->a[0], 9, 0x39);
+    model_set_attach_joint(w->a[0], 10, 0x41);
+    model_set_attach_joint(w->a[0], 11, 0x3A);
     for (j = 0; j < w->nb; j++) {
-        fn_80095844(w->b[j], 0, 1);
+        model_set_attach_joint(w->b[j], 0, 1);
     }
     return 0;
 }

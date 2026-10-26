@@ -21,22 +21,22 @@ static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s
     for (i = 0; i < 256; i++) {
         q = w->prog[i];
         if (w->mode == 0) {
-            g = w->kT + ku * fn_800A99F4(a3);
-            rb = fn_800A99F4(q + 0x4000);
+            g = w->kT + ku * math_sin(a3);
+            rb = math_sin(q + 0x4000);
             rb = (1.0f - rb) * g;
-            rad = fn_800A99F4(i * 0x3358) * (w->kR * (1.0f - fn_800A99F4(q + 0x4000)));
+            rad = math_sin(i * 0x3358) * (w->kR * (1.0f - math_sin(q + 0x4000)));
         } else if (w->mode == 1) {
-            g = w->kT + ku * fn_800A99F4(a3);
-            rb = fn_800A99F4(q);
+            g = w->kT + ku * math_sin(a3);
+            rb = math_sin(q);
             rb = rb * g;
-            rad = fn_800A99F4(i * 0x3358) * (w->kR * fn_800A99F4(q));
+            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
         } else {
-            g = w->kT + ku * fn_800A99F4(a3);
+            g = w->kT + ku * math_sin(a3);
             rb = ((f32)q * g) / 16384.0f;
-            rad = fn_800A99F4(i * 0x3358) * (w->kR * fn_800A99F4(q));
+            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
         }
-        off.x = rad * fn_800A99F4(i * 0x865);
-        off.y = rad * fn_800A99F4(i * 0x865 + 0x4000);
+        off.x = rad * math_sin(i * 0x865);
+        off.y = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
         if (q <= 0) {
             w->start[i] = host->src;

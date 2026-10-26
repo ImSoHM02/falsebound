@@ -21,17 +21,17 @@ static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scr
         half = 0.5f * w->kC;
         q = w->prog[i];
         if (w->mode == 0) {
-            rb = w->kB * (1.0f - fn_800A99F4(q + 0x4000));
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * (1.0f - fn_800A99F4(q + 0x4000)));
+            rb = w->kB * (1.0f - math_sin(q + 0x4000));
+            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
         } else if (w->mode == 1) {
-            rb = w->kB * fn_800A99F4(q);
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * fn_800A99F4(q));
+            rb = w->kB * math_sin(q);
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
         } else {
             rb = (w->kB * (f32)q) / 16384.0f;
-            rad = fn_800A99F4(i * 0x3358) * (w->kA * fn_800A99F4(q));
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
         }
-        off.x = rad * fn_800A99F4(i * 0x865);
-        wob = rad * fn_800A99F4(i * 0x865 + 0x4000);
+        off.x = rad * math_sin(i * 0x865);
+        wob = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
         off.y = wob;
         if (q <= 0) {
@@ -43,7 +43,7 @@ static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scr
         s->pts[i].x = (d.x * (f32)q) / 12288.0f;
         s->pts[i].y = (d.y * (f32)q) / 12288.0f;
         s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        wob = half * fn_800A99F4(i * 0x7500);
+        wob = half * math_sin(i * 0x7500);
         s->size[i] = (w->kC + rb) + (f32)__fabs(wob);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {

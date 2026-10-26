@@ -27,21 +27,21 @@ static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s)
         } else if (q <= 0) {
             q = 0;
         }
-        f = w->r3 * fn_800A99F4(q);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        k = w->k2210 * fn_800A99F4(c1);
+        f = w->r3 * math_sin(q);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        k = w->k2210 * math_sin(c1);
         k = w->k220c + k;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * k;
         s->mote_size[i] = w->size3 + f;
         h2 = k2 * h;
-        s->mote[i].x = h * fn_800A99F4(c2);
+        s->mote[i].x = h * math_sin(c2);
         s->mote[i].y = g;
-        s->mote[i].z = h * fn_800A99F4(c2 + 0x4000);
-        s->mote2[i].x = h2 * fn_800A99F4(c2 + 0x4358);
+        s->mote[i].z = h * math_sin(c2 + 0x4000);
+        s->mote2[i].x = h2 * math_sin(c2 + 0x4358);
         s->mote2[i].y = k2 * g;
-        s->mote2[i].z = h2 * fn_800A99F4(c2 - 0x358);
+        s->mote2[i].z = h2 * math_sin(c2 - 0x358);
         if (q < 0x2200) {
             s->mote_a1[i] = w->col3[3];
         } else {

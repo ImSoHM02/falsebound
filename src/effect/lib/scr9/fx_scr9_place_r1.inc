@@ -49,24 +49,24 @@ static void fx_scr9_place_r1(void* unused, FxScr9Work_fxscr9placer1* w, FxScr9Sc
         for (j = 0; j <= 2; j++) {
             if (j == 0 || j == 2) {
                 a.x = 0.0f;
-                a.y = 10.0f * fn_800A99F4(u2 + ph2);
+                a.y = 10.0f * math_sin(u2 + ph2);
                 a.z = 0.0f;
                 b.x = 0.0f;
-                b.y = 10.0f * fn_800A99F4(u2 + ph2 + 0x4000);
+                b.y = 10.0f * math_sin(u2 + ph2 + 0x4000);
                 b.z = 0.0f;
             } else if (i == 0 || i == 32) {
-                a.x = 10.0f * fn_800A99F4(u1 + ph1);
+                a.x = 10.0f * math_sin(u1 + ph1);
                 a.y = 0.0f;
                 a.z = 0.0f;
-                b.x = 10.0f * fn_800A99F4(u1 + ph1 + 0x4000);
+                b.x = 10.0f * math_sin(u1 + ph1 + 0x4000);
                 b.y = 0.0f;
                 b.z = 0.0f;
             } else {
-                a.x = 10.0f * fn_800A99F4(u1 + ph1);
-                a.y = 10.0f * fn_800A99F4(u2 + ph2);
+                a.x = 10.0f * math_sin(u1 + ph1);
+                a.y = 10.0f * math_sin(u2 + ph2);
                 a.z = 0.0f;
-                b.x = 10.0f * fn_800A99F4(u1 + ph1 + 0x4000);
-                b.y = 10.0f * fn_800A99F4(u2 + ph2 + 0x4000);
+                b.x = 10.0f * math_sin(u1 + ph1 + 0x4000);
+                b.y = 10.0f * math_sin(u2 + ph2 + 0x4000);
                 b.z = 0.0f;
             }
             s->p0[j][i].x = -320.0f + (640.0f * (f32)j) / 2.0f;

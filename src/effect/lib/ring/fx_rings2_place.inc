@@ -77,8 +77,8 @@ static void fx_rings2_place(void* unused, FxRings2Work* w, FxRings2Scratch* s)
             }
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
-                s->sin_t[j][r][k] = f * fn_800A99F4(a);
-                s->cos_t[j][r][k] = f * fn_800A99F4(a + 0x4000);
+                s->sin_t[j][r][k] = f * math_sin(a);
+                s->cos_t[j][r][k] = f * math_sin(a + 0x4000);
             }
         }
         s->alpha_a[j] = (w->c117 * w->k11c) / 16384;

@@ -51,13 +51,13 @@ static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            f23 = w->k568 * fn_800A99F4((s32)(1.5f * (f32)q));
+            f23 = w->k568 * math_sin((s32)(1.5f * (f32)q));
             a1 = m3 + q * 6;
             a2 = m3 + q * 32;
-            a = (s32)(1792.0f * fn_800A99F4(a1));
-            b = (s32)(336.0f * fn_800A99F4(a2));
-            c = (s32)(1536.0f * fn_800A99F4(a1 + 0x4000));
-            d = (s32)(336.0f * fn_800A99F4(a2 + 0x4000));
+            a = (s32)(1792.0f * math_sin(a1));
+            b = (s32)(336.0f * math_sin(a2));
+            c = (s32)(1536.0f * math_sin(a1 + 0x4000));
+            d = (s32)(336.0f * math_sin(a2 + 0x4000));
             if (i % 2 != 0) {
                 a = -a;
                 b = -b;
@@ -72,11 +72,11 @@ static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
                 base = m2;
             }
             t = base + (a + b);
-            fn_800A99F4(t + 0x4000);
-            f22 = f23 * fn_800A99F4(t);
+            math_sin(t + 0x4000);
+            f22 = f23 * math_sin(t);
             t2 = m1 + (c + d);
-            f23 = f22 * fn_800A99F4(t2);
-            f1 = fn_800A99F4(t2 + 0x4000);
+            f23 = f22 * math_sin(t2);
+            f1 = math_sin(t2 + 0x4000);
             s->bolt[i][j].x = f23;
             s->bolt[i][j].y = (1.3f * w->len45c * (f32)q) / 16384.0f;
             s->bolt[i][j].z = f22 * f1;

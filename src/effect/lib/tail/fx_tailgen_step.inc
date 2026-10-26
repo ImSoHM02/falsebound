@@ -57,7 +57,7 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         if (tick == 0) {
             continue;
         }
-        fn_800ACE40(g->handle, g->attach, &p);
+        battle_model_attach_pos(g->handle, g->attach, &p);
         for (k = g->n; k > 0; k--) {
             if (g->ring[k - 1] >= 0) {
                 hist[g->ring[k - 1]].life = g->life;

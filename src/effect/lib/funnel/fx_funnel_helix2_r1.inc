@@ -59,11 +59,11 @@ static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w,
         }
         for (k = 0; k < 64; k++) {
             rad = amp * (f32)n / 16384.0f;
-            sb = rad * fn_800A99F4(a1 + m * 0x6385);
-            sa = rad * fn_800A99F4(a1 + m * 0x6385 + 0x4000);
-            s->pts[j][k].x = sa * fn_800A99F4(a2 + m * 0x9364);
+            sb = rad * math_sin(a1 + m * 0x6385);
+            sa = rad * math_sin(a1 + m * 0x6385 + 0x4000);
+            s->pts[j][k].x = sa * math_sin(a2 + m * 0x9364);
             s->pts[j][k].y = sb;
-            s->pts[j][k].z = sa * fn_800A99F4(a2 + m * 0x9364 + 0x4000);
+            s->pts[j][k].z = sa * math_sin(a2 + m * 0x9364 + 0x4000);
             PSVECAdd(&s->org[j], &s->pts[j][k], &s->pts[j][k]);
             m++;
         }

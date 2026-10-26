@@ -48,11 +48,11 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         }
         n = t->nseg > 9 ? 9 : t->nseg;
         rate = 90.0f / n;
-        fn_800ACE40(t->target, t->joint_a, &pt[0]);
+        battle_model_attach_pos(t->target, t->joint_a, &pt[0]);
         if (t->flags & 2) {
             d = t->dir;
         } else {
-            fn_800ACE40(t->target, t->joint_b, &pt[1]);
+            battle_model_attach_pos(t->target, t->joint_b, &pt[1]);
             d.x = pt[1].x - pt[0].x;
             d.y = pt[1].y - pt[0].y;
             d.z = pt[1].z - pt[0].z;

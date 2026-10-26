@@ -7,14 +7,14 @@
 #include <game/card_data.h>
 
 /*
- * The 20 battle arenas (ArenaDef, 0x990 bytes each), read by fn_800A592C: scenery placements, the
+ * The 20 battle arenas (ArenaDef, 0x990 bytes each), read by arena_def_get: scenery placements, the
  * fog and lights of three stories and the camera paths. Light descriptions hold f32 members as bit
  * patterns (the comment after a light gives their values); everything else is written as it is read.
  */
 #define SCENE_PLACEMENT_UNUSED { MODEL_ID_NONE, { 0, 0, 0 }, { 0, 0, 0 }, PLACE_FLAGS(0, 0), { 0, 0, 0 } }
 #define SCENE_LIGHT_UNUSED { 0, { 0, 0, 0, 0xFF }, { 0, 0, 0 }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0, 0, 0, 0, 0, 0 } }
 
-const ArenaDef lbl_8015B230[ARENA_DEF_COUNT] = {
+const ArenaDef arena_defs[ARENA_DEF_COUNT] = {
     { /* arena 0 */
         { /* place */
             { 0, { 0, 0, 0 }, { 0, 0, 0 }, PLACE_FLAGS(0x2B, 0xC0), { 0, 0, 0 } },
@@ -1638,12 +1638,12 @@ const ArenaDef lbl_8015B230[ARENA_DEF_COUNT] = {
 };
 
 /*
- * The stage table (StageTable, 0xE3D0 bytes, read by fn_800A5900): the 27 stages (StageDef, 0x7A0 bytes each; ids 0 to 26,
+ * The stage table (StageTable, 0xE3D0 bytes, read by stage_def_get): the 27 stages (StageDef, 0x7A0 bytes each; ids 0 to 26,
  * model ids 5000 + 100 * id + n) with the scenery placements and the fog and lights of the three times of day, then
  * three empty records (BlankStageDef) up to the monster table.
  */
 #define SCENE_BLANK_PLACEMENT { MODEL_ID_NONE, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 7, -1, -1 }
-const StageTable lbl_80167170 = {
+const StageTable stage_table = {
     { /* stage[27] */
         { /* stage 0 */
             { /* place */
@@ -3600,8 +3600,8 @@ const StageTable lbl_80167170 = {
     },
 };
 
-/* the monster (card) table, 0xBB entries, read by fn_800A58D4 */
-const MonsterDef lbl_80175540[MONSTER_COUNT] = {
+/* the monster (card) table, 0xBB entries, read by monster_def_get */
+const MonsterDef monster_defs[MONSTER_COUNT] = {
     { 0, 2, 4, 2, 0, 1, 0x70, 5, 0xB4, { 0x80, 0xFF, 0xFF }, 0, 0, 0x16, { { 0xFFF, 0 } }, 0x76C, 0xBB8, 0x9C4, 0x24E, 0x223, 0x187, { { 0, 0 }, { 0, 0 } }, { 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } },
     { 0, 7, 4, 2, 0, 1, 0x50, 6, 0x82, { 0xEC, 0x99, 0xEF }, 0, 3, 0x90, { { 0x4B, 0 } }, 0x546, 0x9C4, 0x8FC, 0x145, 0x190, 0xC8, { { 0, 0 }, { 0, 0 } }, { 0x32, 0xA, 0 }, { 0x4B, 0, 4, 2, 0x1F4, 0 }, { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } },
     { 0, 2, 0, 7, 0, 1, 0x90, 5, 0xB4, { 0x80, 0xFF, 0xFF }, 0, 4, 0x15, { { 0x58, 0 } }, 0xBB8, 0x1194, 0xED8, 0x6EA, 0x60E, 0x35C, { { 0, 0 }, { 0, 0 } }, { 0, 0, 0 }, { 1, 0, 4, 2, 0, 0 }, { { 1, 0x15, 0 }, { 1, 1, 0xF }, { 1, 2, 0 } } },
@@ -3791,8 +3791,8 @@ const MonsterDef lbl_80175540[MONSTER_COUNT] = {
     { 1, 0, 0, 0, 0, 0, 0, 0x14, 0xFF, { 0, 0, 0 }, 0, 0xBA, 0xA7, { { 0xFFF, 0 } }, 0x270F, 0, 0, 0xC8, 0xC8, 0xC8, { { 0, 0 }, { 0, 0 } }, { 0, 0, 0 }, { 0, 0, 0, 0, 0, 0 }, { { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 } } },
 };
 
-/* the marshal table, 0x39 entries, read by fn_800A568C */
-const MarshalDef lbl_80177F9E[MARSHAL_COUNT] = {
+/* the marshal table, 0x39 entries, read by marshal_def_get */
+const MarshalDef marshal_defs[MARSHAL_COUNT] = {
     { 8, 2, 1, 2, { 0x8E, 0x1E, 0xA2 }, 0, 1, 4, { 0, 0 } },
     { 0, 2, 1, 1, { 0xF0, 0x3C, 0 }, 0, 1, 1, { 0, 0 } },
     { 6, 1, 1, 1, { 0, 0x3C, 0xFC }, 0, 1, 1, { 0, 0 } },
@@ -3852,8 +3852,8 @@ const MarshalDef lbl_80177F9E[MARSHAL_COUNT] = {
     { 8, 0, 0, 0, { 0x8E, 0x1E, 0xA2 }, 0, 0, 0, { 0, 0 } },
 };
 
-/* experience needed for each level (fn_800A5460/fn_800A54A8) */
-const u16 lbl_801781D8[100] = {
+/* experience needed for each level (level_to_exp/exp_to_level) */
+const u16 exp_table[100] = {
     0, 0x32, 0x64, 0x96, 0xC8, 0xFA, 0x136, 0x172, 0x1AE, 0x1EA,
     0x226, 0x26C, 0x2BC, 0x316, 0x384, 0x3FC, 0x47E, 0x50A, 0x5A0, 0x640,
     0x6EA, 0x79E, 0x85C, 0x924, 0x9F6, 0xAD2, 0xBB8, 0xCA8, 0xDA2, 0xEA6,
@@ -3866,8 +3866,8 @@ const u16 lbl_801781D8[100] = {
     0xA6F4, 0xAD34, 0xB43C, 0xBC0C, 0xC5D0, 0xD188, 0xE128, 0xF4B0, 0xFFFF, 0xFFFF,
 };
 
-/* monster growth per class (12), level group (20) and level: { min, max, hp, ?, energy } (fn_800A63AC) */
-const GrowthRec lbl_801782A0[12 * 20] = {
+/* monster growth per class (12), level group (20) and level: { min, max, hp, ?, energy } (roster_grow) */
+const GrowthRec monster_growth[12 * 20] = {
     { 0x16, 0x1C, 5, 8, 0 },
     { 0x16, 0x1C, 5, 8, 0 },
     { 0x16, 0x1C, 5, 8, 0 },
@@ -4110,8 +4110,8 @@ const GrowthRec lbl_801782A0[12 * 20] = {
     { 0x20, 0x30, 0xF, 0x1E, 0 },
 };
 
-/* marshal stat growth: levels between increases of stat a, b and c, per growth class (fn_800A5A08) */
-const u8 lbl_80178750[10][3] = {
+/* marshal stat growth: levels between increases of stat a, b and c, per growth class (marshal_grow) */
+const u8 marshal_growth[10][3] = {
     { 5, 0xF, 0xF },
     { 0xF, 5, 0xF },
     { 0xF, 0xF, 5 },
@@ -4124,8 +4124,8 @@ const u8 lbl_80178750[10][3] = {
     { 5, 5, 5 },
 };
 
-/* affinity bonus tables [kind][affinity difference bucket] (fn_800A5CFC) */
-const u16 lbl_8017876E[3][11][5] = {
+/* affinity bonus tables [kind][affinity difference bucket] (stats_compute) */
+const u16 affinity_bonus[3][11][5] = {
     {
         { 0, 0, 0, 0, 0 },
         { 0x64, 0, 0, 0, 0 },
@@ -4168,10 +4168,10 @@ const u16 lbl_8017876E[3][11][5] = {
 };
 
 /* affinity difference thresholds */
-const u8 lbl_801788B8[5] = { 0, 5, 0xB, 0x15, 0x1F };
+const u8 affinity_thresholds[5] = { 0, 5, 0xB, 0x15, 0x1F };
 
-/* the skill / item / spell card table, 0x3D entries, read by fn_800A5660 */
-const SkillDef lbl_801788BE[SKILL_COUNT] = {
+/* the skill / item / spell card table, 0x3D entries, read by skill_def_get */
+const SkillDef skill_defs[SKILL_COUNT] = {
     { 1, 0, 4, 0, 0xFF, 0x1F4, 0, 1, 0x1F4, 0, 0, { { 0xFFF, 0 } } },
     { 1, 2, 0xA, 4, 0xFF, 0x5DC, 0, 1, 0x190, 0x1E, 7, { { 0x105, 3 } } },
     { 1, 0, 3, 0, 0xFF, 0x1F4, 0, 1, 0x1F4, 0, 0, { { 0xFFF, 0 } } },
@@ -4297,7 +4297,7 @@ extern const char lbl_80179057[];
 extern const char lbl_80179063[];
 extern const char lbl_80179070[];
 extern const char lbl_8017907D[];
-const char* const lbl_80178C14[SKILL_COUNT] = {
+const char* const skill_dev_names[SKILL_COUNT] = {
     lbl_80178D08,
     lbl_80178D18,
     lbl_80178D24,
@@ -4423,8 +4423,8 @@ const char lbl_80179063[] = "ワームホール";
 const char lbl_80179070[] = "こだいのつぼ";
 const char lbl_8017907D[] = "Cocoon of Evolution";
 
-/* card number of each monster id (fn_800A5580), 0 after the last entry */
-const u16 lbl_80179092[0xBC] = {
+/* card number of each monster id (monster_card_number), 0 after the last entry */
+const u16 monster_card_numbers[0xBC] = {
     0, 0x165, 0x17B, 0x1AA, 9, 0x26, 0x51, 0xD8, 0x2C1, 0x2C8,
     0x5D, 0x2C7, 3, 6, 0x24, 0x44, 0x17E, 0x181, 1, 0xF,
     0x2B, 0x16A, 0x1AB, 0x21, 0x22, 0x29, 0xB2, 0x2C2, 0x2C3, 0x2D1,

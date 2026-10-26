@@ -12,7 +12,7 @@ static void fx_heal_disc_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     s32 j;
     s32 k;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x86;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x58;

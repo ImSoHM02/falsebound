@@ -6,7 +6,7 @@
 extern "C" {
 
 // 0x800DD9F4: reset a stream record and cancel its queued events
-int fn_800DD9F4(int stream)
+int sd_stream_reset(int stream)
 {
     int i;
     SndStream* s;
@@ -67,13 +67,13 @@ static inline void snd_cancel_class(u32 mask)
     for (i = 0; i < 64; i++) {
         SndVoice* v = &g_sd->voice[i];
         if (v->flags & mask) {
-            fn_800DBBA4(v);
+            sd_voice_stop(v);
         }
     }
 }
 
 // 0x800DD3A0: shut the driver down: cancel everything of the three volume classes, wait for the voices, AXQuit
-void fn_800DD3A0(void)
+void sd_shutdown(void)
 {
     int i;
     int busy = 0x40;
@@ -108,7 +108,7 @@ void fn_800DD3A0(void)
 }
 
 // 0x800DD1F0: ramp the sample rate of the streams (pitch fades)
-void fn_800DD1F0(void)
+void sd_update_pitch(void)
 {
     SndStream* s;
     int i;
@@ -128,7 +128,7 @@ void fn_800DD1F0(void)
             s->pitch = s->pitch_fixed >> 8;
             if ((s->pitch_delta < 0 && s->pitch <= s->pitch_target) || (s->pitch_delta > 0 && s->pitch >= s->pitch_target)) {
                 s->pitch = s->pitch_target;
-                fn_800DB604(0x180000, i, 0, s->pitch_flags & SND_VF_VOL_MASK);
+                sd_fade_finish(0x180000, i, 0, s->pitch_flags & SND_VF_VOL_MASK);
             }
             u32 ratio = ((u32)s->pitch << 16) / 32000;
             hi = ratio >> 16;
@@ -147,7 +147,7 @@ void fn_800DD1F0(void)
 }
 
 // 0x800DC5FC: per-frame voice update: step the group, stream and voice fades, then push the volumes to the AX voices
-void fn_800DC5FC(void)
+void sd_update_voices(void)
 {
     u32 vmask[2];
     u32 gmask;
@@ -174,7 +174,7 @@ void fn_800DC5FC(void)
                 f->cur = f->fixed >> 16;
                 if ((f->delta < 0 && f->cur <= f->target) || (f->delta > 0 && f->cur >= f->target)) {
                     f->cur = f->target;
-                    fn_800DB604(SND_VF_GROUP_MASK, i, k, f->cmd & 0xF000);
+                    sd_fade_finish(SND_VF_GROUP_MASK, i, k, f->cmd & 0xF000);
                 }
                 gmask |= 1 << i;
             }
@@ -201,13 +201,13 @@ void fn_800DC5FC(void)
                 case 1:
                     if ((f->delta < 0 && f->cur <= f->target) || (f->delta > 0 && f->cur >= f->target)) {
                         f->cur = f->target;
-                        fn_800DB604(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
+                        sd_fade_finish(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
                     }
                     break;
                 case 2:
                     if (f->timer == 0) {
                         f->cur = f->target;
-                        fn_800DB604(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
+                        sd_fade_finish(SND_VF_STREAM_MASK, i, k, f->cmd & 0xF000);
                     }
                     break;
                 }
@@ -229,7 +229,7 @@ void fn_800DC5FC(void)
                 v->vol = v->vol_fixed >> 16;
                 if ((v->vol_delta < 0 && v->vol <= v->vol_target) || (v->vol_delta > 0 && v->vol >= v->vol_target)) {
                     v->vol = v->vol_target;
-                    fn_800E164C(v, v->state & 0x9000);
+                    sd_voice_fade_finish(v, v->state & 0x9000);
                 }
                 vmask[i / 32] |= 1 << (i % 32);
             }
@@ -242,16 +242,16 @@ void fn_800DC5FC(void)
                 if (v->vpb != 0) {
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     }
                     ve.currentDelta = 0;
@@ -265,16 +265,16 @@ void fn_800DC5FC(void)
                 if (v->vpb != 0) {
                     switch (v->flags & SND_VF_VOL_MASK) {
                     case SND_VF_VOL_B:
-                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_b * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_A:
-                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     case SND_VF_VOL_C:
-                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 *
-                                           fn_800E16C0(v->vol) / 1024;
+                        ve.currentVolume = (g_sd->volume_c * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 *
+                                           sd_volume_curve(v->vol) / 1024;
                         break;
                     }
                     ve.currentDelta = 0;
@@ -313,7 +313,7 @@ static inline void snd_stream_timers(void)
             s->timer -= 5;
             if (s->timer <= 0) {
                 s->timer = 0;
-                fn_800DE348(s->mask);
+                sd_streams_stop(s->mask);
             }
         }
     }
@@ -328,11 +328,11 @@ static inline void snd_voice_ends(void)
         v = &g_sd->voice[i];
         if (v->flags != 0) {
             if (((v->vpb->pb.addr.currentAddressHi << 16) | v->vpb->pb.addr.currentAddressLo) == g_sd->aram_chunk * 2 + 2) {
-                fn_800DBBA4(v);
+                sd_voice_stop(v);
             }
             if (v->state & 1) {
                 if ((s16)v->vpb->pb.ve.currentVolume < 0x780) {
-                    fn_800DBDB0(v);
+                    sd_voice_free(v);
                 }
             }
         }
@@ -367,7 +367,7 @@ static inline void snd_stream_pos(void)
                 }
                 s->f38 = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->f34);
                 if (s->f38 != s->f3C && s->fC0 != 0) {
-                    fn_800DFC90(i, s->id, 0x64, s->flags);
+                    sd_event_post(i, s->id, 0x64, s->flags);
                 }
             }
         }
@@ -375,46 +375,46 @@ static inline void snd_stream_pos(void)
 }
 
 // 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
-void fn_800DC1E8(void)
+void sd_ax_callback(void)
 {
     snd_age_voices();
     snd_stream_timers();
     snd_voice_ends();
     snd_stream_pos();
-    fn_800DD1F0();
-    fn_800DC5FC();
-    fn_800E2DA4();
-    fn_800DFD28();
+    sd_update_pitch();
+    sd_update_voices();
+    sd_seq_step();
+    sd_stream_requests_run();
     if (g_sd->ev_head != g_sd->ev_tail && g_sd->ev_stream == -1) {
         g_sd->ev_stream = g_sd->event[g_sd->ev_head].stream;
         g_sd->stream[g_sd->ev_stream].f10 = g_sd->event[g_sd->ev_head].code;
     } else if (g_sd->f32440 != g_sd->f32444 && g_sd->f32448 == 0) {
         g_sd->f32448 = 1;
     }
-    fn_800E16F0();
+    sd_poll();
 }
 
 // 0x800DC1D0: srand
-void fn_800DC1D0(int seed)
+void sd_srand(int seed)
 {
     g_sd->seed = seed;
 }
 
 // 0x800DC190: rand (LCG 214013, 2531011)
-int fn_800DC190(void)
+int sd_rand(void)
 {
     g_sd->seed = g_sd->seed * 0x343FD + 0x269EC3;
     return (g_sd->seed >> 16) & 0x7FFF;
 }
 
 // 0x800DC138: random number in [lo, hi]
-int fn_800DC138(int lo, int hi)
+int sd_rand_range(int lo, int hi)
 {
-    return lo + GAME_MOD(fn_800DC190(), ((hi - lo) + 1));
+    return lo + GAME_MOD(sd_rand(), ((hi - lo) + 1));
 }
 
 // 0x800DC094: A
-int fn_800DC094(void)
+int sd_aram_used(void)
 {
     int base = ARGetBaseAddress();
     int total = g_sd->stream[0].aram_size + 0x640;
@@ -436,7 +436,7 @@ int fn_800DC094(void)
 }
 
 // 0x800DC054: DVD entry number of dir + name
-int fn_800DC054(char* dir, char* name)
+int sd_path_entry(char* dir, char* name)
 {
     char path[0x40];
 
@@ -445,7 +445,7 @@ int fn_800DC054(char* dir, char* name)
 }
 
 // 0x800DBE44: take an AX voice and a free slot of the voice table; -1 when the table is full
-int fn_800DBE44(u32 priority)
+int sd_voice_alloc(u32 priority)
 {
     AXVPB* vpb = AXAcquireVoice(priority, 0, 0);
     int i;
@@ -478,7 +478,7 @@ int fn_800DBE44(u32 priority)
 }
 
 // 0x800DBDB0: free a voice
-int fn_800DBDB0(SndVoice* v)
+int sd_voice_free(SndVoice* v)
 {
     if (v->vpb != 0) {
         AXSetVoiceState(v->vpb, 0);
@@ -502,7 +502,7 @@ int fn_800DBDB0(SndVoice* v)
 }
 
 // 0x800DBBA4: stop a voice: free it at once when it is quiet, else fade it out
-int fn_800DBBA4(SndVoice* v)
+int sd_voice_stop(SndVoice* v)
 {
     int en = OSDisableInterrupts();
     u32 stream = v->flags & SND_VF_STREAM_MASK;
@@ -517,18 +517,18 @@ int fn_800DBBA4(SndVoice* v)
             SndVoice* o = &g_sd->voice[((int*)p)[8]];
             AXVPB* ov = o->vpb;
             if ((s16)ov->pb.ve.currentVolume < 0x780 || ov->pb.state == 0) {
-                fn_800DBDB0(o);
+                sd_voice_free(o);
             } else {
                 o->state |= 1;
                 AXSetVoiceVeDelta(o->vpb, -0x18);
             }
         }
-        fn_800DD9F4(v->owner);
+        sd_stream_reset(v->owner);
     }
     if (v->vpb != 0) {
         AXVPB* vp = v->vpb;
         if ((s16)vp->pb.ve.currentVolume < 0x780 || vp->pb.state == 0 || (v->state & 0x7B0) != 0) {
-            fn_800DBDB0(v);
+            sd_voice_free(v);
         } else {
             v->state |= 1;
             AXSetVoiceVeDelta(v->vpb, -0x18);
@@ -539,7 +539,7 @@ int fn_800DBBA4(SndVoice* v)
 }
 
 // 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
-int fn_800DB9B4(int stereo)
+int sd_set_output_mode(int stereo)
 {
     int i;
 
@@ -567,8 +567,8 @@ int fn_800DB9B4(int stereo)
             } else {
                 snd = &g_sd->stream_bank[v->owner].sound[v->slot];
             }
-            v->pan = fn_800DB99C() == 0 ? 0x40 : snd->pan;
-            v->span = fn_800DB99C() == 0 ? 0x7F : snd->span;
+            v->pan = sd_get_output_mode() == 0 ? 0x40 : snd->pan;
+            v->span = sd_get_output_mode() == 0 ? 0x7F : snd->span;
             mix.vL = (v->mix_vol * (0x80 - v->pan) * 4) & 0xFFFC;
             mix.vDeltaL = 0;
             mix.vR = (v->mix_vol * v->pan * 4) & 0xFFFC;
@@ -594,7 +594,7 @@ int fn_800DB9B4(int stereo)
 }
 
 // 0x800DB99C: output mode (0 stereo/mono, 1 surround)
-int fn_800DB99C(void)
+int sd_get_output_mode(void)
 {
     return g_sd->stereo;
 }
@@ -607,7 +607,7 @@ void fn_800DB978(int a, int b)
 }
 
 // 0x800DB8A0: the volume a voice owner (group or stream) contributes: the product of its three fades
-u32 fn_800DB8A0(u32 flags, int owner)
+u32 sd_owner_volume(u32 flags, int owner)
 {
     if (flags & SND_VF_GROUP_MASK) {
         SndGroup* g = &g_sd->group[owner];
@@ -626,7 +626,7 @@ u32 fn_800DB8A0(u32 flags, int owner)
 }
 
 // 0x800DB604: finish a fade command (cmd = 0x1000 .. 0x8000 fades, 0x10000 .. 0x80000 pitch/volume class changes)
-int fn_800DB604(u32 kind, int index, int slot, int cmd)
+int sd_fade_finish(u32 kind, int index, int slot, int cmd)
 {
     SndStream* s;
     SndGroup* g;
@@ -644,13 +644,13 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
         case 0x2000:
         case 0x8000:
             if (s->state & 0xC0000000) {
-                fn_800DD9F4(index);
+                sd_stream_reset(index);
             } else {
-                fn_800DBBA4(&g_sd->voice[s->voice[0]]);
+                sd_voice_stop(&g_sd->voice[s->voice[0]]);
             }
             break;
         case 0x4000:
-            fn_800DDB3C(1 << index);
+            sd_streams_pause_script(1 << index);
             f->cmd &= ~0x4000;
             f->delta = 0;
             f->timer = 0;
@@ -663,13 +663,13 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
         case 0x20000:
         case 0x80000:
             if (s->state & 0xC0000000) {
-                fn_800DD9F4(index);
+                sd_stream_reset(index);
             } else {
-                fn_800DBBA4(&g_sd->voice[s->voice[0]]);
+                sd_voice_stop(&g_sd->voice[s->voice[0]]);
             }
             break;
         case 0x40000:
-            fn_800DDB3C(1 << index);
+            sd_streams_pause_script(1 << index);
             s->pitch_flags &= ~0x40000;
             s->pitch_delta = 0;
             s->fA8 = 0;
@@ -686,15 +686,15 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
             f->delta = 0;
             break;
         case 0x2000:
-            fn_800E0248(index);
+            sd_group_reset(index);
             break;
         case 0x4000:
-            fn_800E07A8(1 << index);
+            sd_groups_pause_script(1 << index);
             f->cmd &= ~0x4000;
             f->delta = 0;
             break;
         case 0x8000:
-            fn_800E09D8(index);
+            sd_group_stop_voices(index);
             f->cmd &= ~0x8000;
             f->delta = 0;
             break;
@@ -706,7 +706,7 @@ int fn_800DB604(u32 kind, int index, int slot, int cmd)
 }
 
 // 0x800DB420: set master volume B (0x325B4) and rescale its voices
-int fn_800DB420(int volume)
+int sd_set_volume_b(int volume)
 {
     SndVoice* v;
     int i;
@@ -722,7 +722,7 @@ int fn_800DB420(int volume)
         for (i = 0; i < 64; i++) {
             v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_B) && !(v->state & 1)) {
-                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 * sd_volume_curve(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
@@ -734,7 +734,7 @@ int fn_800DB420(int volume)
 }
 
 // 0x800DB23C: set master volume A (0x325B8) and rescale its voices
-int fn_800DB23C(int volume)
+int sd_set_volume_a(int volume)
 {
     SndVoice* v;
     int i;
@@ -750,7 +750,7 @@ int fn_800DB23C(int volume)
         for (i = 0; i < 64; i++) {
             v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_A) && !(v->state & 1)) {
-                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 * sd_volume_curve(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
@@ -762,7 +762,7 @@ int fn_800DB23C(int volume)
 }
 
 // 0x800DB058: set master volume C (0x325BC) and rescale its voices
-int fn_800DB058(int volume)
+int sd_set_volume_c(int volume)
 {
     SndVoice* v;
     int i;
@@ -778,7 +778,7 @@ int fn_800DB058(int volume)
         for (i = 0; i < 64; i++) {
             v = &g_sd->voice[i];
             if ((v->flags & SND_VF_VOL_C) && !(v->state & 1)) {
-                ve.currentVolume = (volume * 0x3FFF) / 127 * fn_800E16C0(fn_800DB8A0(v->flags, v->owner)) / 1024 * fn_800E16C0(v->vol) / 1024;
+                ve.currentVolume = (volume * 0x3FFF) / 127 * sd_volume_curve(sd_owner_volume(v->flags, v->owner)) / 1024 * sd_volume_curve(v->vol) / 1024;
                 ve.currentDelta = 0;
                 AXSetVoiceVe(g_sd->voice[i].vpb, &ve);
             }
@@ -790,27 +790,27 @@ int fn_800DB058(int volume)
 }
 
 // 0x800DB040: master volume B
-int fn_800DB040(void)
+int sd_get_volume_b(void)
 {
     return g_sd->volume_b;
 }
 
 // 0x800DB028: master volume A
-int fn_800DB028(void)
+int sd_get_volume_a(void)
 {
     return g_sd->volume_a;
 }
 
 // 0x800DAFB0: pause every stream and group, then unregister the AX frame callback
-int fn_800DAFB0(void)
+int sd_pause_all(void)
 {
     int ok = 1;
     int en = OSDisableInterrupts();
 
-    if (fn_800DE190(-1) == 0) {
+    if (sd_streams_pause(-1) == 0) {
         ok = 0;
     }
-    if (fn_800E059C(-1) == 0) {
+    if (sd_groups_pause(-1) == 0) {
         ok = 0;
     }
     OSRestoreInterrupts(en);
@@ -819,17 +819,17 @@ int fn_800DAFB0(void)
 }
 
 // 0x800DAF34: register the AX frame callback and resume every stream and group
-int fn_800DAF34(void)
+int sd_resume_all(void)
 {
     int ok = 1;
     int en;
 
-    AXRegisterCallback(fn_800DC1E8);
+    AXRegisterCallback(sd_ax_callback);
     en = OSDisableInterrupts();
-    if (fn_800DDEF0(-1) == 0) {
+    if (sd_streams_resume(-1) == 0) {
         ok = 0;
     }
-    if (fn_800E03C8(-1) == 0) {
+    if (sd_groups_resume(-1) == 0) {
         ok = 0;
     }
     OSRestoreInterrupts(en);

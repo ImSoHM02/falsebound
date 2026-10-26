@@ -33,13 +33,13 @@ static void fx_funnel_orbs(void* unused, FxFnWork* w, FxFnScratch* s)
         } else {
             r = t;
         }
-        rad = w->kr0 + w->kr1 * fn_800A99F4(r);
-        sy = rad * fn_800A99F4(a + 0x4000);
-        sx = rad * fn_800A99F4(a);
-        s->scale[e] = w->kh0 + fn_800A99F4(r) * (w->kh1 + w->kh2 * fn_800A99F4(c));
-        s->pos2[e].x = sx * fn_800A99F4(b);
+        rad = w->kr0 + w->kr1 * math_sin(r);
+        sy = rad * math_sin(a + 0x4000);
+        sx = rad * math_sin(a);
+        s->scale[e] = w->kh0 + math_sin(r) * (w->kh1 + w->kh2 * math_sin(c));
+        s->pos2[e].x = sx * math_sin(b);
         s->pos2[e].y = sy;
-        s->pos2[e].z = sx * fn_800A99F4(b + 0x4000);
+        s->pos2[e].z = sx * math_sin(b + 0x4000);
         PSVECAdd(&w->pos[e], &s->pos2[e], &s->pos2[e]);
         if (r < 0x2000) {
             s->alpha[e] = w->alpha;

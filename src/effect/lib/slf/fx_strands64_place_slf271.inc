@@ -49,11 +49,11 @@ static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, F
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            f = w->k91c * fn_800A99F4((s32)(1.8f * (f32)q));
-            v1 = (s32)(1792.0f * fn_800A99F4(t23 + q * 10));
-            v2 = (s32)(1024.0f * fn_800A99F4(t23 + q * 0x14));
-            fn_800A99F4(t24 + (q * 10 + 0x4000));
-            v3 = (s32)(1024.0f * fn_800A99F4(t24 + (q * 0x14 + 0x4000)));
+            f = w->k91c * math_sin((s32)(1.8f * (f32)q));
+            v1 = (s32)(1792.0f * math_sin(t23 + q * 10));
+            v2 = (s32)(1024.0f * math_sin(t23 + q * 0x14));
+            math_sin(t24 + (q * 10 + 0x4000));
+            v3 = (s32)(1024.0f * math_sin(t24 + (q * 0x14 + 0x4000)));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -67,12 +67,12 @@ static void fx_strands64_place_slf271(FxOrb64Ctl* ctl, FxSlf271StrandsWork* w, F
                 ang = t14;
             }
             ang = ang + (v1 + v2);
-            fn_800A99F4(ang + 0x4000);
-            f = f * fn_800A99F4(ang);
-            g = f * fn_800A99F4(v2 + (t24 + v1));
+            math_sin(ang + 0x4000);
+            f = f * math_sin(ang);
+            g = f * math_sin(v2 + (t24 + v1));
             s->pts_i[i][k].x = g;
             s->pts_i[i][k].y = (1.2f * mag[FX_MOD(i, ctl->nb)] * (f32)q) / 16384.0f;
-            s->pts_i[i][k].z = f * fn_800A99F4(v3 + (t24 + v1 + 0x4000));
+            s->pts_i[i][k].z = f * math_sin(v3 + (t24 + v1 + 0x4000));
             s->size_i[i][k] = 4.0f;
             q -= w->rate_i;
         }

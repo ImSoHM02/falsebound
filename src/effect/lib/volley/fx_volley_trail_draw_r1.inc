@@ -42,7 +42,7 @@ static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleytraildr
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     n = w->count;
     spin = w->spin_t * w->frame;
     q.hdr.flags = 0x806;
@@ -86,8 +86,8 @@ static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleytraildr
                 math_world_to_view(&sc->pos_t[i][j], w->mtx[i], &p2.pos, &depth);
                 vp = p2.pos;
                 sz = sc->size_t[i][j];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp;
                 q.v[1].pos = vp;
                 q.v[2].pos = vp;

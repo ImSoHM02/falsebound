@@ -31,11 +31,11 @@ static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
             }
             y = w->b1 * (f32)p / 16384.0f;
             r = w->b0 * (f32)p / 16384.0f;
-            h = __fabs(y * fn_800A99F4(a + 0x4000));
-            r = r * fn_800A99F4(a);
-            pt.x = r * fn_800A99F4(b);
+            h = __fabs(y * math_sin(a + 0x4000));
+            r = r * math_sin(a);
+            pt.x = r * math_sin(b);
             pt.y = (f32)h;
-            pt.z = r * fn_800A99F4(b + 0x4000);
+            pt.z = r * math_sin(b + 0x4000);
             PSVECAdd(&pt, &w->bpos[i], &sc->pos_b[i][j]);
             q = 0x4000 - p;
             sc->size_b[i][j] = w->b2 + (w->b3 * (f32)q) / 16384.0f;
@@ -64,11 +64,11 @@ static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
                     w->live_c[k][i][j] = 1;
                 }
                 r = w->c0 + (w->c1 * (f32)pc) / 16384.0f;
-                x = r * fn_800A99F4(a + 0x4000);
-                r = r * fn_800A99F4(a);
-                pt.x = r * fn_800A99F4(b);
+                x = r * math_sin(a + 0x4000);
+                r = r * math_sin(a);
+                pt.x = r * math_sin(b);
                 pt.y = x;
-                pt.z = r * fn_800A99F4(b + 0x4000);
+                pt.z = r * math_sin(b + 0x4000);
                 PSVECAdd(&pt, &w->org_c[k][i][j], &sc->pos_c[k][i][j]);
                 sc->size_c[k][i][j] = w->c2 + (w->c3 * (f32)pc) / 16384.0f;
                 if (pc < 0x3000) {

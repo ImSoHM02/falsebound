@@ -23,10 +23,10 @@
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/text.h>
-#include <game/unit_8002D674.h>
-#include <game/unit_800A9AB8.h>
+#include <game/hub.h>
+#include <game/ui.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/random.h>
 #include <sysdolphin/baselib/state.h>
@@ -91,7 +91,7 @@ typedef struct GfxQuad4Prim {
         GfxUV uv;
         Vec pos;
     } v[4];
-    GfxPrimTex tex; /* blend and texture of the layer (prim_set_blend_mode, fn_8009F43C) */
+    GfxPrimTex tex; /* blend and texture of the layer (prim_set_blend_mode, prim_set_slot_tex) */
     u32 pad;
 } GfxQuad4Prim; /* size 0x70, the tag of the prim */
 
@@ -135,61 +135,61 @@ void effect_update(s32 a, s32 b);
 void effect_free_slots(s32 a, s32 b);
 void effect_module_mark_idle(s32 a, s32 b);
 void effect_module_unload(s32 a, s32 b);
-void fn_800AA484(void);
-void fn_800AA4B0(void);
-s32 fn_800D02CC(void);
-s32 fn_800D02FC(void);
-s32 fn_800D0F5C(void);
-s32 fn_800D176C(void);
-void fn_800D1CEC(void);
-s32 fn_800D33C8(void);
-int fn_800D3480(void);
-int fn_800D34AC(int index);
-void fn_800AE710(s32 a, s32 b);
-u16 fn_800A5348(void);
+void ui_dash_step(void);
+void ui_boxes_reset(void);
+s32 evt_no_shadow(void);
+s32 evt_is_running(void);
+s32 evt_draw_2d(void);
+s32 evt_draw_3d(void);
+void evt_update(void);
+s32 evt_run(void);
+int evt_stop(void);
+int evt_start(int index);
+void battle_side_set_army_slot(s32 a, s32 b);
+u16 mission_get_required_mask(void);
 
-void fn_80025174(void);
-void fn_800240F0(void);
-void fn_800240F4(void);
-void fn_8002478C(void);
+void map_draw_3d(void);
+void map_exit(void);
+void map_update(void);
+void map_draw_hud(void);
 void hub_exit(void);
 void hub_update(void);
 void hub_draw_hud(void);
 void hub_draw_3d(void);
-void fn_80025724(s32 arg);
-void fn_800ADE38(void);
-void fn_800B3080(void);
-void fn_800B3760(void);
-void fn_800BF650(void);
-void fn_800C0590(void);
-/* Kind of battle that fn_800C1D08 sets up (the first argument). */
+void map_enter(s32 arg);
+void battle_popups_draw(void);
+void battle_draw_hud(void);
+void battle_draw_3d(void);
+void battle_update(void);
+void battle_exit(void);
+/* Kind of battle that battle_enter sets up (the first argument). */
 typedef enum BattleKind {
     BATTLE_FROM_MAP = 0xC,
     BATTLE_FROM_MENU = 0xD,
     BATTLE_DEBUG = 0x11
 } BattleKind;
-void fn_800C1D08(BattleKind kind, s32 b, s32 c);
-void fn_800C6714(void);
-void fn_800C6D3C(void);
-void fn_800C8664(void);
-void fn_800C9AA4(void);
-void fn_800CA068(s32 arg);
-s32 fn_800CAF74(s32 arg);
-s32 fn_800CB6F4(void);
-s32 fn_800CB738(void);
-void fn_800CB8A4(void);
-void fn_800CBBD8(s32 a);
-void fn_800CBC88(s32 a);
-void fn_800CBD28(void);
-void fn_800CBD9C(void);
-void fn_800CC794(void);
-void fn_800CD904(void);
-void fn_800CE6E8(void);
-void fn_800CE854(void);
-void fn_800CFBC0(void);
-void fn_800CFD84(s32 arg);
-void fn_800CCD4C(s32 arg);
-void fn_800CC74C(s32 a, s32 b);
+void battle_enter(BattleKind kind, s32 b, s32 c);
+void cmenu_draw_hud(void);
+void cmenu_draw_3d(void);
+void cmenu_update(void);
+void cmenu_exit(void);
+void cmenu_enter(s32 arg);
+s32 movie_draw(s32 arg);
+s32 movie_get_frame_count(void);
+s32 movie_get_cur_frame(void);
+void movie_update(void);
+void movie_set_audio_on(s32 a);
+void movie_set_paused(s32 a);
+void movie_restart(void);
+void movie_stop(void);
+void movie_shutdown(void);
+void title_draw_hud(void);
+void title_draw_3d(void);
+void title_update(void);
+void title_exit(void);
+void title_enter(s32 arg);
+void movie_init(s32 arg);
+void movie_open(s32 a, s32 b);
 
 void sys_core_init(void)
 {
@@ -278,26 +278,26 @@ void dbg_menu_draw(void)
             break;
         }
         id = debug_menu[page + row].id;
-        n = fn_800911B8(0x100, buf, id + 5);
+        n = text_get_message(0x100, buf, id + 5);
         if (n != 0) {
             int y = (row + 1) * 24;
 
             width = n * 24;
             if (s->debug_row == row) {
-                fn_80090BC4(0, y, width, 24, NULL);
+                text_draw_box(0, y, width, 24, NULL);
                 if (s->debug_max[id] != 0) {
-                    fn_80090BC4(s->debug_digit_sel * 24 + 320, y, 24, 24, NULL);
+                    text_draw_box(s->debug_digit_sel * 24 + 320, y, 24, 24, NULL);
                 }
             }
-            fn_800918E0(0x80, n, buf, 0.0f, (f32)y);
+            text_draw_codes_alpha_at(0x80, n, buf, 0.0f, (f32)y);
             if (s->debug_max[id] != 0) {
                 dbg_format_value(id, 0x100, str);
-                fn_80090FE8(0x80, 1, str, 320.0f, (f32)y);
+                text_printf(0x80, 1, str, 320.0f, (f32)y);
             }
         }
     }
     card_screen_draw();
-    fn_800AA010(-1);
+    ui_boxes_draw(-1);
 }
 
 void dbg_format_value(int index, int size, char* buf)
@@ -465,87 +465,87 @@ done:
             snd_play(0x9002);
         }
         if (pressed & 0x800) {
-            fn_800AE710(0, value);
+            battle_side_set_army_slot(0, value);
             snd_play(0x9000);
         }
         if (pressed & 0x400) {
-            fn_800AE710(1, value);
+            battle_side_set_army_slot(1, value);
             snd_play(0x9000);
         }
         break;
     case 4:
-        fn_800A71EC(s->debug_var[id]);
+        game_set_story(s->debug_var[id]);
         if (pressed & 0x100) {
             found = 0;
-            fn_800A7124(7);
-            fn_800A70B8(7);
-            fn_800A7050(0);
-            fn_800A6D98(0);
+            game_set_terrain(7);
+            game_set_terrain_bonus(7);
+            game_set_time_of_day(0);
+            game_set_flags(0);
             for (i = 0; i < 10; i++) {
-                fn_800A75D8(0, i, 0);
-                fn_800A6AE8(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+                marshal_set_unlocked(0, i, 0);
+                formation_set(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
-            mask = fn_800A5348();
+            mask = mission_get_required_mask();
             if ((held & 0x20) || mask == 0) {
                 mask = 0xFFFF;
             }
             for (j = 0; j < 10; j++) {
                 if (mask & (1 << j)) {
-                    fn_800A7DD8(j);
-                    fn_800A7228(0, j, found);
-                    fn_800A69F4(0, found, j, 1);
+                    start_unit_give(j);
+                    marshal_set_army_slot(0, j, found);
+                    army_slot_refresh(0, found, j, 1);
                     found++;
                 }
             }
             while (found < 8) {
-                fn_800A69F4(0, found, 10, 1);
+                army_slot_refresh(0, found, 10, 1);
                 found++;
             }
-            fn_800A7B1C();
+            mission_setup_enemy();
             snd_play(0x9000);
         }
         break;
     case 5:
-        fn_800A715C(s->debug_var[id]);
+        game_set_mission(s->debug_var[id]);
         /* fall through */
     case 6:
         if (pressed & 0x100) {
             found = 0;
-            fn_800A7124(7);
-            fn_800A70B8(7);
-            fn_800A7050(0);
-            fn_800A6D98(0);
+            game_set_terrain(7);
+            game_set_terrain_bonus(7);
+            game_set_time_of_day(0);
+            game_set_flags(0);
             for (i = 0; i < 10; i++) {
-                fn_800A75D8(0, i, 0);
-                fn_800A6AE8(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
+                marshal_set_unlocked(0, i, 0);
+                formation_set(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
-            mask = fn_800A5348();
+            mask = mission_get_required_mask();
             if ((held & 0x20) || mask == 0) {
                 mask = 0xFFFF;
             }
             for (j = 0; j < 10; j++) {
                 if (mask & (1 << j)) {
-                    fn_800A7DD8(j);
-                    fn_800A7228(0, j, found);
-                    fn_800A69F4(0, found, j, 1);
+                    start_unit_give(j);
+                    marshal_set_army_slot(0, j, found);
+                    army_slot_refresh(0, found, j, 1);
                     found++;
                 }
             }
             while (found < 8) {
-                fn_800A69F4(0, found, 10, 1);
+                army_slot_refresh(0, found, 10, 1);
                 found++;
             }
-            fn_800A7B1C();
+            mission_setup_enemy();
             scene_request_push(id, 0);
             snd_play(0x9002);
         }
         break;
     case 7:
-        fn_800A7050(s->debug_var[id]);
+        game_set_time_of_day(s->debug_var[id]);
         break;
     case 9:
-        if (fn_800D02FC() == 0 && (pressed & 0x100)) {
-            fn_800D34AC(s->debug_var[id]);
+        if (evt_is_running() == 0 && (pressed & 0x100)) {
+            evt_start(s->debug_var[id]);
             snd_play(0x9002);
         }
         break;
@@ -587,22 +587,22 @@ done:
 void card_screen_start(int mode)
 {
     g_sys.save_busy = mode;
-    fn_800ACC30(0, -1, -1, -1, -1);
-    fn_800ACC30(1, -1, -1, -1, -1);
-    fn_800ACC30(2, -1, -1, -1, -1);
-    fn_800AC5FC(0, -1, -1, -1);
-    fn_800AA4B0();
-    fn_800D797C();
+    ui_frame_set_palette(0, -1, -1, -1, -1);
+    ui_frame_set_palette(1, -1, -1, -1, -1);
+    ui_frame_set_palette(2, -1, -1, -1, -1);
+    ui_font_set_palette(0, -1, -1, -1);
+    ui_boxes_reset();
+    save_ctx_init();
 }
 
 int card_screen_step(void)
 {
     GameSysState* s = &g_sys;
 
-    fn_800AA484();
+    ui_dash_step();
     switch (g_sys.save_busy) {
     case 1:
-        switch (fn_800D6FD8(0)) {
+        switch (save_flow_check(0)) {
         case 0x100:
             s->save_busy = 0;
             return 2;
@@ -613,12 +613,12 @@ int card_screen_step(void)
             return 1;
         }
     case 2:
-        switch (fn_800D68E8(0)) {
+        switch (save_flow_load(0)) {
         case 0x100:
-            snd_set_vol_b(fn_800A6D88());
-            snd_set_vol_a(fn_800A6D64());
-            dbg_var_set(4, fn_800A7218());
-            dbg_var_set(5, fn_800A71DC());
+            snd_set_vol_b(game_get_sound_b());
+            snd_set_vol_a(game_get_sound_a());
+            dbg_var_set(4, game_get_story());
+            dbg_var_set(5, game_get_mission());
             s->save_busy = 0;
             return 2;
         case 0x300:
@@ -633,7 +633,7 @@ int card_screen_step(void)
     case 3:
     case 4:
     case 5:
-        switch (fn_800D5B54(s->save_busy - 3)) {
+        switch (save_flow_save(s->save_busy - 3)) {
         case 0x100:
             s->save_busy = 0;
             return 2;
@@ -653,7 +653,7 @@ int card_screen_draw(void)
     if (g_sys.save_busy == 0) {
         return 0;
     }
-    fn_800D3834();
+    save_msg_draw();
     return 1;
 }
 
@@ -707,11 +707,11 @@ void frame_begin(void)
     int run;
 
     run = 1;
-    if (fn_800D02FC() != 0 && fn_800D02CC() != 0) {
+    if (evt_is_running() != 0 && evt_no_shadow() != 0) {
         run = 0;
     }
     if (run != 0) {
-        fn_800A2C40();
+        light_shadow_prepass();
     }
     HSD_StartRender(0);
 }
@@ -791,7 +791,7 @@ void disc_error_draw(int disc)
         return;
     }
     if (disc != 1 && disc != 5) {
-        n = fn_800911B8(0x100, buf, disc + 0x2E);
+        n = text_get_message(0x100, buf, disc + 0x2E);
         h = 24.0f;
         sx = 24.0f;
         sy = -1.0f;
@@ -799,8 +799,8 @@ void disc_error_draw(int disc)
         y = 240.0f;
         spacing = 0.0f;
         w = (f32)(n * 20 + 4);
-        fn_800ACB4C(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
-        fn_800ACC30(1, -1, -1, -1, -1);
+        ui_frame_get_palette(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
+        ui_frame_set_palette(1, -1, -1, -1, -1);
         q.hdr.flags = 7;
         q.hdr.tag = 0x30;
         q.hdr.count_m1 = 1;
@@ -826,7 +826,7 @@ void disc_error_draw(int disc)
         q.p1.y = y;
         q.p1.z = 633.0f;
         gfx_draw_prim(&q.hdr);
-        fn_80091250(n, buf, &w, &h, sx, sy, spacing);
+        text_measure(n, buf, &w, &h, sx, sy, spacing);
         if (w > 576.0f) {
             f32 scale = 576.0f / w;
 
@@ -838,9 +838,9 @@ void disc_error_draw(int disc)
         h += 8.0f;
         x -= w / 2.0f;
         y -= h / 2.0f;
-        fn_800ACB0C(1, x, y, w, h, 0x80);
-        fn_80091848(0x80, n, buf, 8.0f + x, 4.0f + y, sx, -1.0f, spacing);
-        fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
+        ui_draw_frame_alpha(1, x, y, w, h, 0x80);
+        text_draw_codes_alpha(0x80, n, buf, 8.0f + x, 4.0f + y, sx, -1.0f, spacing);
+        ui_frame_set_palette(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
     }
 }
 
@@ -854,12 +854,12 @@ void pause_overlay_draw(void)
     int w;
     int x;
 
-    n = fn_800911B8(0x100, buf, 0x68);
+    n = text_get_message(0x100, buf, 0x68);
     w = n * 0x18 + 0x10;
     x = 320 - w / 2;
-    fn_800ACB4C(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
-    fn_800AC534(0, &saved_b[0], &saved_b[1], &saved_b[2]);
-    fn_800ACC30(1, -1, -1, -1, -1);
+    ui_frame_get_palette(1, &saved_a[0], &saved_a[1], &saved_a[2], &saved_a[3]);
+    ui_font_get_palette(0, &saved_b[0], &saved_b[1], &saved_b[2]);
+    ui_frame_set_palette(1, -1, -1, -1, -1);
     q.hdr.flags = 7;
     q.hdr.tag = 0x30;
     q.hdr.count_m1 = 1;
@@ -885,11 +885,11 @@ void pause_overlay_draw(void)
     q.p1.y = 240.0f;
     q.p1.z = 633.0f;
     gfx_draw_prim(&q.hdr);
-    fn_800ACB0C(1, (f32)x, 224.0f, (f32)w, 32.0f, 0x80);
-    fn_800AC5FC(0, -1, -1, 0xF800);
-    fn_80091848(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
-    fn_800ACC30(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
-    fn_800AC5FC(0, saved_b[0], saved_b[1], saved_b[2]);
+    ui_draw_frame_alpha(1, (f32)x, 224.0f, (f32)w, 32.0f, 0x80);
+    ui_font_set_palette(0, -1, -1, 0xF800);
+    text_draw_codes_alpha(0x80, n, buf, (f32)(x + 8), 228.0f, -1.0f, -1.0f, 0.0f);
+    ui_frame_set_palette(1, saved_a[0], saved_a[1], saved_a[2], saved_a[3]);
+    ui_font_set_palette(0, saved_b[0], saved_b[1], saved_b[2]);
 }
 
 void fade_screen_text(void)
@@ -901,7 +901,7 @@ void fade_screen_text(void)
     sys_scene_get(1);
     if (s->fade_state != 0 && s->flag_fade_enabled) {
         if (s->flag_fade_color) {
-            fn_800AB618(sys_frame_count_get() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
+            ui_draw_clock_alpha(sys_frame_count_get() * 60, dbg_x + 320, dbg_y + 240, s->fade_level);
             dbg_x += dbg_vx;
             x = dbg_x;
             dbg_y += dbg_vy;
@@ -918,8 +918,8 @@ void fade_screen_text(void)
             u16 buf[0x100];
             int n;
 
-            n = fn_800911B8(0x100, buf, s->started ? 0x69 : 0x6A);
-            fn_800918E0(s->fade_level, n, buf, 32.0f, 424.0f);
+            n = text_get_message(0x100, buf, s->started ? 0x69 : 0x6A);
+            text_draw_codes_alpha_at(s->fade_level, n, buf, 32.0f, 424.0f);
         }
     }
 }
@@ -1092,7 +1092,7 @@ void scene_switch(int scene, int op)
     s->next_op = 0;
     s->fade_state = 2;
     s->flag_fade_enabled = fade;
-    s->flag_fade_color = fn_800ACD48() != 0;
+    s->flag_fade_color = ui_images_loaded() != 0;
     s->fade_level = 0;
     scene_exit_sound(scene, 1);
 }
@@ -1102,18 +1102,18 @@ void scene_reset_common(void)
     int i;
 
     cam_set_eye_interest(0, NULL, NULL);
-    fn_800A3670(0.0f);
-    fn_800A363C(0);
-    fn_800A35EC(0.5f);
+    light_set_shadow_cull_dist(0.0f);
+    light_set_shadow_blur_passes(0);
+    light_set_shadow_blur(0.5f);
     for (i = 0; i < MODEL_SLOT_COUNT; i++) {
-        fn_80096FB8(i, 0);
-        fn_80096F14(i, 0);
-        fn_80096EC0(i, 1);
-        fn_80096E6C(i, 0);
-        fn_80096E18(i, 0);
-        fn_80096D74(i, 0);
-        fn_80096D20(i, 0);
-        fn_80096CCC(i, 0);
+        model_set_visible(i, 0);
+        model_set_track_bounds(i, 0);
+        model_set_cull(i, 1);
+        model_set_blob_shadow(i, 0);
+        model_set_user_flag(i, 0);
+        model_set_shadow_pass(i, 0);
+        model_set_fog(i, 0);
+        model_set_paused(i, 0);
         model_set_pobj_mask(i, NULL);
         model_set_pos(i, NULL);
         model_set_rot(i, NULL);
@@ -1124,11 +1124,11 @@ void scene_reset_common(void)
         model_set_default_set(i, 0);
         model_play_anim(i, 0);
         model_set_dir(i, 1);
-        fn_8009660C(i, -1.0f);
+        model_set_speed0(i, -1.0f);
     }
     cam_stop_model_cam();
     effect_free_slots(-1, -1);
-    fn_800D3480();
+    evt_stop();
 }
 
 void scene_enter(int scene)
@@ -1145,13 +1145,13 @@ void scene_enter(int scene)
         s->flag_fatal_error = 1;
         break;
     case 0:
-        fn_800C1D08(BATTLE_DEBUG, s->debug_var[0], (u32)s->debug_var[7] % 3);
+        battle_enter(BATTLE_DEBUG, s->debug_var[0], (u32)s->debug_var[7] % 3);
         break;
     case 1:
-        fn_800CA068(s->debug_var[1]);
+        cmenu_enter(s->debug_var[1]);
         break;
     case 2:
-        fn_800CA068(prev == 3 ? -1 : 0x80);
+        cmenu_enter(prev == 3 ? -1 : 0x80);
         break;
     case 3:
         {
@@ -1162,7 +1162,7 @@ void scene_enter(int scene)
             if (prev == 6 || prev == 2) {
                 kind = BATTLE_FROM_MAP;
             }
-            fn_800C1D08(kind, arena, story);
+            battle_enter(kind, arena, story);
         }
         break;
     case 5:
@@ -1170,7 +1170,7 @@ void scene_enter(int scene)
         break;
     case 6:
         map_stage_setup(s->debug_var[6]);
-        fn_80025724(prev == 3);
+        map_enter(prev == 3);
         break;
     case 8: {
         int v = s->debug_var[8];
@@ -1183,7 +1183,7 @@ void scene_enter(int scene)
                 arg = -1;
             }
         }
-        fn_800CFD84(arg);
+        title_enter(arg);
         s->debug_var[8] = s->debug_var[8] & 1;
         break;
     }
@@ -1199,8 +1199,8 @@ void scene_enter(int scene)
         for (i = 0; i < MODEL_SLOT_COUNT; i++) {
             model_empty(i, MODEL_ID_NONE);
         }
-        fn_800CCD4C(found);
-        fn_800CC74C(s->debug_var[scene], 1);
+        movie_init(found);
+        movie_open(s->debug_var[scene], 1);
         cam_set_eye_interest(-1, &eye, &interest);
         break;
     }
@@ -1234,15 +1234,15 @@ void scene_register_assets(int scene)
         }
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
-                ArmySlot* a = fn_800A67E8(side, j);
-                Formation* f = fn_800A6A88((s32)side, a->id & 0xF);
+                ArmySlot* a = army_slot_get(side, j);
+                Formation* f = formation_get((s32)side, a->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                     asset_load(5, f->marshal, f->marshal);
                 }
                 for (k = 0; k < ARMY_MONSTERS; k++) {
                     if (MON_IS_ROSTER(a->monster[k].id)) {
-                        asset_load(1, a->monster[k].id, fn_800A5580(a->monster[k].id));
+                        asset_load(1, a->monster[k].id, monster_card_number(a->monster[k].id));
                     }
                 }
             }
@@ -1304,7 +1304,7 @@ void map_stage_setup(int arg)
 
     stage = arg & 0x7FFF;
     skip_units = (arg >> 15) & 1;
-    p = ((StageDef*) fn_800A5900(stage))->place;
+    p = ((StageDef*) stage_def_get(stage))->place;
     reload = 0;
     flag_a = 0;
     flag_b = 0;
@@ -1315,14 +1315,14 @@ void map_stage_setup(int arg)
         slot = i + 0x14;
         model_id = p->model_id;
         if ((p->flags_e >> 1) & 1) {
-            fn_80096FB8(slot, 1);
+            model_set_visible(slot, 1);
         }
         if (PLACE_FOG_BITS(p) & 1) {
-            fn_80096D20(slot, 1);
+            model_set_fog(slot, 1);
             flag_a = 1;
         }
         if ((p->flags_f >> 3) & 1) {
-            fn_80096D74(slot, 1);
+            model_set_shadow_pass(slot, 1);
             flag_b = 1;
         }
         if (p->joint_mask[0] != 0) {
@@ -1356,23 +1356,23 @@ void map_stage_setup(int arg)
     if (skip_units == 0) {
         for (n = 0; n < MODEL_PLACEMENTS; n++) {
             if (flag_a != 0) {
-                fn_80096D20(n, 1);
+                model_set_fog(n, 1);
             }
             if (flag_b != 0) {
-                fn_80096E18(n, 1);
+                model_set_user_flag(n, 1);
             }
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
-                ArmySlot* a = fn_800A67E8(i, j);
+                ArmySlot* a = army_slot_get(i, j);
 
                 if ((a->id & 0xF) < 10) {
                     for (k = 0; k < ARMY_MONSTERS; k++) {
                         int id = a->monster[k].id;
 
                         if (MON_IS_ROSTER(id)) {
-                            model = fn_800A5580(id);
-                            fn_80096FB8(i * 8 + j, 1);
+                            model = monster_card_number(id);
+                            model_set_visible(i * 8 + j, 1);
                             if (model != model_get_id(i * 8 + j)) {
                                 model_load(i * 8 + j, model);
                             }
@@ -1400,31 +1400,31 @@ void scene_draw_3d(void)
 
     scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
-        if (fn_800D02CC() == 0 || fn_800D176C() == 0) {
+        if (evt_no_shadow() == 0 || evt_draw_3d() == 0) {
             switch (scene) {
             case -1:
                 break;
             case 1:
             case 2:
-                fn_800C6D3C();
+                cmenu_draw_3d();
                 break;
             case 3:
-                fn_800B3760();
+                battle_draw_3d();
                 break;
             case 5:
                 hub_draw_3d();
                 break;
             case 6:
-                fn_80025174();
+                map_draw_3d();
                 break;
             case 8:
-                fn_800CE6E8();
+                title_draw_3d();
                 break;
             case 10:
-                a = fn_800CB738();
-                b = fn_800CB6F4() - 1;
+                a = movie_get_cur_frame();
+                b = movie_get_frame_count() - 1;
                 if (a >= 0 && b >= 0) {
-                    if (fn_800CAF74(3) != 0) {
+                    if (movie_draw(3) != 0) {
                         static const GXColor tc = { 0x80, 0x80, 0x80, 0x80 };
                         static const GfxUV uv0 = { 0.0f, 0.0f };
                         static const GfxUV uv1 = { 1.0f, 0.0f };
@@ -1443,7 +1443,7 @@ void scene_draw_3d(void)
                         p.hdr.next = NULL;
 #endif
                         prim_set_blend_mode(&p.hdr, 0);
-                        fn_8009F43C(&p.hdr, 3, 0, 0, 0, 1, 1);
+                        prim_set_slot_tex(&p.hdr, 3, 0, 0, 0, 1, 1);
                         p.color = tc;
                         p.v[0].uv = uv0;
                         p.v[1].uv = uv1;
@@ -1461,10 +1461,10 @@ void scene_draw_3d(void)
                         p.v[3].pos.x = -320.0f;
                         p.v[3].pos.y = -240.0f;
                         p.v[3].pos.z = 0.0f;
-                        gfx_submit(&p.hdr, fn_800A1998(), 0);
+                        gfx_submit(&p.hdr, gfx_get_ot(), 0);
                     }
                     if (a > 0) {
-                        fn_800CBBD8(1);
+                        movie_set_audio_on(1);
                     }
                 }
                 break;
@@ -1485,7 +1485,7 @@ void scene_draw_3d(void)
                     GfxQuad4Prim p;
                     Vec ry;
 
-                    ot = fn_800A1998();
+                    ot = gfx_get_ot();
                     angle = 0;
                     p.hdr.flags = 0x806;
                     p.hdr.tag = 0x70;
@@ -1526,7 +1526,7 @@ void scene_draw_3d(void)
             }
             model_draw_afterimages(-1);
             effect_update(-1, -1);
-            fn_800D176C();
+            evt_draw_3d();
         }
     }
 }
@@ -1535,8 +1535,8 @@ void scene_draw_3d_hudcam(void)
 {
     sys_scene_get(1);
     if (g_sys.fade_state == 0) {
-        if (fn_800D02FC() != 0) {
-            if (fn_800D02CC() != 0) {
+        if (evt_is_running() != 0) {
+            if (evt_no_shadow() != 0) {
                 return;
             }
         }
@@ -1559,7 +1559,7 @@ void scene_draw_hud(void)
 
     scene = sys_scene_get(1);
     if (g_sys.fade_state == 0) {
-        if (fn_800D02CC() == 0 || fn_800D0F5C() == 0) {
+        if (evt_no_shadow() == 0 || evt_draw_2d() == 0) {
             switch (scene) {
             case -1:
                 dbg_menu_draw();
@@ -1576,7 +1576,7 @@ void scene_draw_hud(void)
                 break;
             case 1:
             case 2:
-                fn_800C6714();
+                cmenu_draw_hud();
                 break;
             case 3:
                 level = dbg_overlay_get();
@@ -1587,22 +1587,22 @@ void scene_draw_hud(void)
                     gfx_draw_main_tex_fullscreen(0, &color);
                 }
                 tex_slot_main_capture(0, 1);
-                fn_800ADE38();
-                fn_800B3080();
+                battle_popups_draw();
+                battle_draw_hud();
                 break;
             case 5:
                 hub_draw_hud();
                 break;
             case 6:
-                fn_8002478C();
+                map_draw_hud();
                 break;
             case 8:
-                fn_800CD904();
+                title_draw_hud();
                 break;
             case 10:
                 break;
             }
-            fn_800D0F5C();
+            evt_draw_2d();
         }
     }
 }
@@ -1653,14 +1653,14 @@ void scene_update(void)
         break;
     }
     effect_module_mark_idle(-1, -1);
-    if (fn_800D02FC() != 0) {
-        if (fn_800D33C8() != 0) {
-            fn_800D1CEC();
-            if (fn_800D02CC() != 0) {
+    if (evt_is_running() != 0) {
+        if (evt_run() != 0) {
+            evt_update();
+            if (evt_no_shadow() != 0) {
                 return;
             }
         } else {
-            fn_800D3480();
+            evt_stop();
         }
     }
     if (fade_is_active(1) == 0) {
@@ -1673,10 +1673,10 @@ void scene_update(void)
             break;
         case 1:
         case 2:
-            fn_800C8664();
+            cmenu_update();
             break;
         case 3:
-            fn_800BF650();
+            battle_update();
             break;
         case 5:
             hub_update();
@@ -1686,33 +1686,33 @@ void scene_update(void)
                 sys_paused_set(1);
                 sys_disc_error_set(1);
             }
-            fn_800240F4();
+            map_update();
             break;
         case 8:
-            fn_800CE854();
+            title_update();
             break;
         case 10:
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
                 scene_request_pop();
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x100) != 0) {
-                fn_800CBD28();
+                movie_restart();
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x200) != 0) {
-                fn_800CBD9C();
+                movie_stop();
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x800) != 0) {
-                fn_800CBC88(1);
+                movie_set_paused(1);
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x400) != 0) {
-                fn_800CBC88(0);
+                movie_set_paused(0);
             }
             if (game_pad_query(0, PAD_Q_TRIGGER, 0x10) != 0) {
                 Vec eye = { 0.0f, 0.0f, 633.0f };
                 Vec interest = { 0.0f, 0.0f, 0.0f };
                 cam_set_eye_interest(-1, &eye, &interest);
             }
-            fn_800CB8A4();
+            movie_update();
             break;
         }
     }
@@ -1754,29 +1754,29 @@ void scene_exit(int scene)
         case -1:
             break;
         case 0:
-            fn_800C0590();
+            battle_exit();
             break;
         case 1:
-            fn_800C9AA4();
+            cmenu_exit();
             break;
         case 2:
-            fn_800C9AA4();
+            cmenu_exit();
             break;
         case 3:
-            fn_800C0590();
+            battle_exit();
             break;
         case 5:
             hub_exit();
             break;
         case 6:
-            fn_800240F0();
+            map_exit();
             snd_play(0x44);
             break;
         case 8:
-            fn_800CFBC0();
+            title_exit();
             break;
         case 10:
-            fn_800CC794();
+            movie_shutdown();
             break;
         }
     }

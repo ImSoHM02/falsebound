@@ -18,7 +18,7 @@ static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbWork_r1* w, void* unused)
     GfxOT* ot;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

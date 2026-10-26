@@ -46,7 +46,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
     s32 seg;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     seg = w->seg;
     q = w->prog;
     if (w->stage < 0xFFFF) {
@@ -95,8 +95,8 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
     }
     PSVECSubtract(&w->cur, &w->a, &sp->dir);
     sp->unit = PSVECMag(&sp->dir);
-    wob = w->wobble * fn_800A99F4(w->phase * 2);
-    t = (s32)(16384.0f * (1.0f - fn_800A99F4(w->phase + 0x4000)));
+    wob = w->wobble * math_sin(w->phase * 2);
+    t = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
     w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)t) / 32768.0f);
     w->centre.y = 0.0f;
     w->centre.z = w->a.z + (sp->dir.z * (f32)t) / 32768.0f;

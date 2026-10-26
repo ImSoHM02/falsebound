@@ -5,7 +5,7 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
 ## Scope
 
 - Game code: 29 units, 1,112 functions, about 470 KB. Region A is in `docs/game-splits-a.md` and region D in `docs/game-splits-d.md`.
-- Sound driver: 7 units, 76 functions (`docs/sound-splits.md`). It looks like C but is built with C++ exception handling. One unit, `sound/unit_800E2494.cpp`, already matches with the source given in that doc and can be added first.
+- Sound driver: 7 units, 76 functions (`docs/sound-splits.md`). It looks like C but is built with C++ exception handling. One unit, `sound/sd_util.cpp`, already matches with the source given in that doc and can be added first.
 - Effect code in 233 REL modules inside `effect/*_MODULE.MRG`, loaded with `OSLink`: decompiled and matched like the rest (see "Effect REL modules" below).
 
 ## Steps
@@ -20,7 +20,7 @@ Status: **approved by the user (2026-10-04).** Start with step 1 (calibration), 
    2. Input: `game/pad.c`. Then `game/camera.c`.
    3. Rendering: `game/gxstate.c`, `game/model.c`, `game/light.c`, `game/fog.c`. This is what Aurora replaces.
    4. Text, files and save: `game/text.c`, `game/dvd_file.c`, `game/save.c`, `game/asset_path.c`.
-   5. Gameplay: region A mode units, `game/card_data.c`, `game/effect.c`, the remaining `unit_*` files, and the sound driver.
+   5. Gameplay: region A mode units, `game/card_data.c`, `game/battle.c`, the remaining `unit_*` files, and the sound driver.
 4. **Fallback.** A function that misses the attempt cap stays `NonMatching`, but its C must be functionally equivalent so the PC port can still use it. Record it in `docs/hard-functions.md`.
 
 ## Early port spike (user decision, 2026-10-05)
@@ -39,7 +39,7 @@ The port does not wait for a 100% match. Functionally equivalent C is enough for
 
 ## Order from 2026-10-07 (user decision, to save usage)
 
-1. **Complete `main.dol` C first.** Every remaining function gets C: matched where it comes easily, functionally equivalent otherwise. Register-allocation-only near-misses get one quick attempt, then go to `docs/hard-functions.md`. Remaining units: `effect.c` (battle), `unit_800060C8.c` (region A), `unit_800C204C.c` (card menu), `unit_800CFFBC.c` (message windows), `unit_800CCF1C.c` (title menu), the rest of `unit_80026718.c` and `unit_800A9AB8.c`, and the sound driver.
+1. **Complete `main.dol` C first.** Every remaining function gets C: matched where it comes easily, functionally equivalent otherwise. Register-allocation-only near-misses get one quick attempt, then go to `docs/hard-functions.md`. Remaining units: `battle.c` (battle), `map.c` (region A), `card_menu.c` (card menu), `event.c` (message windows), `title.c` (title menu), the rest of `hud.c` and `ui.c`, and the sound driver.
 2. **Then the port**, once the game links on PC (the port's `link_census.py` reports no missing functions): host replacements for `dvd_file.c`, `video.c` XFB and `pad.c`, the main loop with the 30 Hz tick/render split, the effect-loader stub, and so on, each tested by running the game. Port code written before the game can run is untestable and risks rework; the spike and the descriptor generator already settled the decisions that early port work was for.
 3. **Later:** matching the effect modules (after the setup task that is running now) and polishing the near-misses to 100%.
 

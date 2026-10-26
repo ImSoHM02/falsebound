@@ -21,7 +21,7 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     tc = w->cur;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;

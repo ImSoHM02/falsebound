@@ -17,19 +17,19 @@ game/main.c:
 	.text       start:0x80005BA0 end:0x800060C8
 	.rodata     start:0x800EAD20 end:0x800EAD58
 
-game/unit_800060C8.c:
+game/map.c:
 	.text       start:0x800060C8 end:0x80026718
 	.rodata     start:0x800EAD58 end:0x800EB418
 	.data       start:0x80181540 end:0x80182328
 	.bss        start:0x8018E280 end:0x80195DC0
 
-game/unit_80026718.c:
+game/hud.c:
 	.text       start:0x80026718 end:0x8002D674
 	.rodata     start:0x800EB418 end:0x800EB668
 	.data       start:0x80182328 end:0x80182330
 	.bss        start:0x80195DC0 end:0x80195DC8
 
-game/unit_8002D674.c:
+game/hub.c:
 	.text       start:0x8002D674 end:0x800301B0
 	.rodata     start:0x800EB668 end:0x800EB740
 	.data       start:0x80182330 end:0x801823A8
@@ -1034,7 +1034,7 @@ game/camera.c:
 	.data       start:0x8018AE98 end:0x8018AEA0
 	.bss        start:0x801B9AF0 end:0x801BA990
 
-game/unit_80094AD8.c:
+game/fade.c:
 	.text       start:0x80094AD8 end:0x80094F68
 	.rodata     start:0x800EC430 end:0x800EC440
 	.bss        start:0x801BA990 end:0x801BA9A8
@@ -1090,25 +1090,25 @@ game/effect_module.c:
 	.rodata     start:0x80179210 end:0x80179260
 	.bss        start:0x801BF220 end:0x801BF3E8
 
-game/unit_800A99F4.c:
+game/sin.c:
 	.text       start:0x800A99F4 end:0x800A9AB8
 	.rodata     start:0x80179260 end:0x80179280
 
 game/sin_table.c:
 	.rodata     start:0x80179280 end:0x8017A288
 
-game/unit_800A9AB8.c:
+game/ui.c:
 	.text       start:0x800A9AB8 end:0x800ACDB8
 	.rodata     start:0x8017A288 end:0x8017A6C0
 	.bss        start:0x801BF3E8 end:0x801BF6F0
 
-game/effect.c:
+game/battle.c:
 	.text       start:0x800ACDB8 end:0x800C204C
 	.rodata     start:0x8017A6C0 end:0x8017A9E8
 	.data       start:0x8018C3E8 end:0x8018C950
 	.bss        start:0x801BF6F0 end:0x801BFC00
 
-game/unit_800C204C.c:
+game/card_menu.c:
 	.text       start:0x800C204C end:0x800CA3C4
 	.rodata     start:0x8017A9E8 end:0x8017ACE8
 	.data       start:0x8018C950 end:0x8018CBA0
@@ -1126,13 +1126,13 @@ game/thp.c:
 	.data       start:0x8018CBB0 end:0x8018CCE8
 	.bss        start:0x801D1078 end:0x801D1080
 
-game/unit_800CCF1C.c:
+game/title.c:
 	.text       start:0x800CCF1C end:0x800CFFBC
 	.rodata     start:0x8017AD78 end:0x801810B8
 	.data       start:0x8018CCE8 end:0x8018CD40
 	.bss        start:0x801D1080 end:0x801D10B8
 
-game/unit_800CFFBC.c:
+game/event.c:
 	.text       start:0x800CFFBC end:0x800D380C
 	.rodata     start:0x801810B8 end:0x80181338
 	.data       start:0x8018CD40 end:0x8018CE48
@@ -1161,26 +1161,26 @@ dolphin/os/OSUartExi.c:
 	.text       start:0x800DACC4 end:0x800DAF34
 	.sbss       start:0x80285008 end:0x80285020
 
-sound/unit_800DAF34.cpp:
+sound/sd_master.cpp:
 	extab       start:0x800056E4 end:0x80005764
 	extabindex  start:0x8000591C end:0x800059DC
 	.text       start:0x800DAF34 end:0x800DDB3C
 	.rodata     start:0x80181438 end:0x80181440
 
-sound/unit_800DDB3C.cpp:
+sound/sd_stream.cpp:
 	extab       start:0x80005764 end:0x800057BC
 	extabindex  start:0x800059DC end:0x80005A60
 	.text       start:0x800DDB3C end:0x800E00AC
 	.rodata     start:0x80181440 end:0x80181458
 	.data       start:0x8018CFB0 end:0x8018D040
 
-sound/unit_800E00AC.cpp:
+sound/sd_group.cpp:
 	extab       start:0x800057BC end:0x80005834
 	extabindex  start:0x80005A60 end:0x80005B14
 	.text       start:0x800E00AC end:0x800E16C0
 	.rodata     start:0x80181458 end:0x80181470
 
-sound/unit_800E16C0.cpp:
+sound/sd_loader.cpp:
 	extab       start:0x80005834 end:0x80005854
 	extabindex  start:0x80005B14 end:0x80005B44
 	.text       start:0x800E16C0 end:0x800E2494
@@ -1188,17 +1188,17 @@ sound/unit_800E16C0.cpp:
 	.data       start:0x8018D040 end:0x8018D168
 	.bss        start:0x801D1550 end:0x801D15A0
 
-sound/unit_800E2494.cpp:
+sound/sd_util.cpp:
 	.text       start:0x800E2494 end:0x800E25F4
 
-sound/unit_800E25F4.cpp:
+sound/sd_init.cpp:
 	extab       start:0x80005854 end:0x80005864
 	extabindex  start:0x80005B44 end:0x80005B5C
 	.text       start:0x800E25F4 end:0x800E2CC0
 	.data       start:0x8018D168 end:0x8018E230
 	.bss        start:0x801D15A0 end:0x802844A0
 
-sound/unit_800E2CC0.cpp:
+sound/sd_seq.cpp:
 	extab       start:0x80005864 end:0x8000587C
 	extabindex  start:0x80005B5C end:0x80005B80
 	.text       start:0x800E2CC0 end:0x800E3264

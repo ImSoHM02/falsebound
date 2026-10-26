@@ -45,9 +45,9 @@ static void fx_funnel_mesh_r2(void* unused, FxFnWork_fxfunnelmeshr2* w, FxFnScra
         y = y0 + dy * (f32)row / 8.0f;
         for (k = 0; k <= 8; k++) {
             a = (k << 16) / 8;
-            s->grid[row][k].x = r * fn_800A99F4(a);
+            s->grid[row][k].x = r * math_sin(a);
             s->grid[row][k].y = y;
-            s->grid[row][k].z = r * fn_800A99F4(a + 0x4000);
+            s->grid[row][k].z = r * math_sin(a + 0x4000);
         }
     }
 }

@@ -117,7 +117,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -125,7 +125,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         memset(w, 0, sizeof(Z175Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -140,19 +140,19 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 2);
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x38);
-        fn_800ACEB0(w->target, 0, 0x4A);
-        fn_800ACEB0(w->target, 1, 0x4D);
-        fn_800ACEB0(w->target, 2, 0x4F);
-        fn_800ACEB0(w->target, 3, 0x14);
-        fn_800ACEB0(w->target, 4, 0x22);
+        battle_model_set_attach_joint(w->target, 0, 0x4A);
+        battle_model_set_attach_joint(w->target, 1, 0x4D);
+        battle_model_set_attach_joint(w->target, 2, 0x4F);
+        battle_model_set_attach_joint(w->target, 3, 0x14);
+        battle_model_set_attach_joint(w->target, 4, 0x22);
         w->burst.mode = dbg_var_get(3);
         w->burst.target = w->target;
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0xD;
         w->burst.kind[0] = 2;
-        fn_800ACF80(w->target, &tv);
+        battle_model_get_rot(w->target, &tv);
         w->ang0 = tv.y;
-        fn_800AD120(w->target, &p0);
+        battle_model_center(w->target, &p0);
         fn_800AD180(w->source, &p1);
         d.x = p1.x - p0.x;
         d.z = p1.z - p0.z;
@@ -179,20 +179,20 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         n = 0;
         switch (w->frame) {
         case 0x28:
-            fn_800ACE40(w->target, 0, &p0);
+            battle_model_attach_pos(w->target, 0, &p0);
             n = 10;
             break;
         case 0x2E:
-            fn_800ACE40(w->target, 1, &p0);
+            battle_model_attach_pos(w->target, 1, &p0);
             n = 10;
             break;
         case 0x38:
-            fn_800ACE40(w->target, 2, &p0);
+            battle_model_attach_pos(w->target, 2, &p0);
             n = 10;
             break;
         case 0x42:
-            fn_800ACE40(w->target, 3, &p0);
-            fn_800ACE40(w->target, 4, &p1);
+            battle_model_attach_pos(w->target, 3, &p0);
+            battle_model_attach_pos(w->target, 4, &p1);
             n = 20;
             break;
         }
@@ -268,8 +268,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         w->discs[0].dradius = 0.0f;
         break;
     case 0x65:
-        fn_800ACE40(w->target, 0, &p0);
-        fn_800ACE40(w->target, 1, &p1);
+        battle_model_attach_pos(w->target, 0, &p0);
+        battle_model_attach_pos(w->target, 1, &p1);
         d.x = p1.x - p0.x;
         d.z = p1.z - p0.z;
         slot = fx_find_free_loop(w->loops, 2);
@@ -418,7 +418,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         p0.y = w->ang0;
         p0.z = 0.0f;
         p0.x = 0.0f;
-        fn_800ACF20(w->target, &p0);
+        battle_model_set_rot(w->target, &p0);
         break;
     case 0x99:
         return 5;
@@ -427,10 +427,10 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         p0.z = 0.0f;
         p0.x = 0.0f;
         p0.y = w->ang0 + w->dang * (f32)(w->frame - 0xA);
-        fn_800ACF20(w->target, &p0);
+        battle_model_set_rot(w->target, &p0);
     }
     if (w->frame >= 0x46 && w->frame <= 0x5B) {
-        fn_800ACE40(w->target, 0, &p0);
+        battle_model_attach_pos(w->target, 0, &p0);
         for (k = 0; k < 6; k++) {
             slot = fx_find_free_rkt_prism_z175(w->prisms, 50);
             if (slot >= 0) {
@@ -485,8 +485,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         }
     }
     if (w->frame >= 0x37 && w->frame < 0x78) {
-        fn_800ACE40(w->target, 0, &p0);
-        fn_800ACE40(w->target, 1, &p1);
+        battle_model_attach_pos(w->target, 0, &p0);
+        battle_model_attach_pos(w->target, 1, &p1);
         w->discs[0].pos.x = p0.x;
         w->discs[0].pos.y = p0.y;
         w->discs[0].pos.z = p0.z;

@@ -25,7 +25,7 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     f32 cs;
     f32 sz;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     cur = w->cur;
     base = w->n2d94 * w->frame;
     q.hdr.flags = 0x806;
@@ -67,8 +67,8 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
             math_world_to_view(&s->pts64[i], w->tmtx[cur], &dead.pos, &zr);
             sz = s->size64[i];
             c = dead.pos;
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;

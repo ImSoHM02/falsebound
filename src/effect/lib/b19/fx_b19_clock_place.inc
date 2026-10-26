@@ -17,7 +17,7 @@ static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
     Vec d;
     s32 t;
 
-    r = 0.8f * (w->amp * fn_800A99F4(w->k_fc));
+    r = 0.8f * (w->amp * math_sin(w->k_fc));
     c1 = 0x5863;
     c2 = 0x2356;
     t = w->time % 86400;
@@ -67,11 +67,11 @@ static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
         }
         if (w->mode > 1) {
             w->hand[i] += w->spin;
-            a = r * fn_800A99F4(c1 + 0x4000);
-            b = r * fn_800A99F4(c1);
-            d.x = b * fn_800A99F4(c2);
+            a = r * math_sin(c1 + 0x4000);
+            b = r * math_sin(c1);
+            d.x = b * math_sin(c2);
             d.y = a;
-            d.z = b * fn_800A99F4(c2 + 0x4000);
+            d.z = b * math_sin(c2 + 0x4000);
             s->hpos[i] = w->org;
             PSVECAdd(&d, &s->hpos[i], &s->hpos[i]);
             c1 += 0x6358;

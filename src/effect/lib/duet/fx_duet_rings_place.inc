@@ -27,12 +27,12 @@ static void fx_duet_rings_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
                 w->org_r[i][j] = sc->pos[i];
             }
             r = w->r0 + (w->r1 * (f32)p) / 16384.0f;
-            y = r * fn_800A99F4(a + 0x4000);
-            r = r * fn_800A99F4(a);
-            sc->size_r[i][j] = w->r2 + ((f32)p * (w->r3 + w->r4 * fn_800A99F4(c))) / 16384.0f;
-            sc->pos_r[i][j].x = r * fn_800A99F4(b);
+            y = r * math_sin(a + 0x4000);
+            r = r * math_sin(a);
+            sc->size_r[i][j] = w->r2 + ((f32)p * (w->r3 + w->r4 * math_sin(c))) / 16384.0f;
+            sc->pos_r[i][j].x = r * math_sin(b);
             sc->pos_r[i][j].y = y;
-            sc->pos_r[i][j].z = r * fn_800A99F4(b + 0x4000);
+            sc->pos_r[i][j].z = r * math_sin(b + 0x4000);
             PSVECAdd(&w->org_r[i][j], &sc->pos_r[i][j], &sc->pos_r[i][j]);
             if (p < 0x2000) {
                 sc->alpha_r[i][j] = w->col_r[3];

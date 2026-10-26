@@ -32,11 +32,11 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
         rb = r1 * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             k = (i << 16) / 32;
-            ang2 = (s32)((f32)k + (f32)w->s21d0 * fn_800A99F4(ph));
-            w->ta[j][i] = ra * fn_800A99F4(k + 0x4000);
-            w->tb[j][i] = ra * fn_800A99F4(k);
-            w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
-            w->td[j][i] = rb * fn_800A99F4(ang2);
+            ang2 = (s32)((f32)k + (f32)w->s21d0 * math_sin(ph));
+            w->ta[j][i] = ra * math_sin(k + 0x4000);
+            w->tb[j][i] = ra * math_sin(k);
+            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
+            w->td[j][i] = rb * math_sin(ang2);
         }
     }
     s->org.x = 0.0f;

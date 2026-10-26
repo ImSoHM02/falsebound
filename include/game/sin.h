@@ -5,11 +5,11 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * The game's fast sine (src/game/unit_800A99F4.c, 0x800A99F4-0x800A9AB8) and
+ * The game's fast sine (src/game/sin.c, 0x800A99F4-0x800A9AB8) and
  * its table (src/game/sin_table.c, 0x80179280-0x8017A288).
  */
-#ifndef GAME_UNIT_800A99F4_H
-#define GAME_UNIT_800A99F4_H
+#ifndef GAME_SIN_H
+#define GAME_SIN_H
 
 #include <dolphin/types.h>
 
@@ -27,7 +27,7 @@
  * (checked against all 1025 entries). The word after the last entry is zero
  * padding, kept so the object has the size of the original data range.
  */
-extern const f32 lbl_80179280[1026];
+extern const f32 math_sin_table[1026];
 
 /*
  * 0x800A99F4: sin(angle) for a binary angle, result in [-1, 1]. The argument
@@ -36,6 +36,6 @@ extern const f32 lbl_80179280[1026];
  * entries on either side of angle / 16; the multiples of 0x4000 return exactly
  * 0 or +-1.
  */
-f32 fn_800A99F4(s32 angle);
+f32 math_sin(s32 angle);
 
-#endif /* GAME_UNIT_800A99F4_H */
+#endif /* GAME_SIN_H */

@@ -25,9 +25,9 @@ static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
         y = h * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {
             a = (k * 0x10000) / 16;
-            s->ring_u[j][k].x = r * fn_800A99F4(a);
+            s->ring_u[j][k].x = r * math_sin(a);
             s->ring_u[j][k].y = y;
-            s->ring_u[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->ring_u[j][k].z = r * math_sin(a + 0x4000);
         }
     }
 }

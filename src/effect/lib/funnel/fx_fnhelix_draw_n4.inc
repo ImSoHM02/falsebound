@@ -50,7 +50,7 @@ static void fx_fnhelix_draw_n4(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixd
     s32 j;
     s32 cnt;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     cnt = 2;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;

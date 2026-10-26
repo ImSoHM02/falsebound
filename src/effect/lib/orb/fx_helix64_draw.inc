@@ -40,7 +40,7 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
     u8 cb2;
     u8 ca2;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

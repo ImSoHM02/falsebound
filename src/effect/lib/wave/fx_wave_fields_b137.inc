@@ -83,8 +83,8 @@ static void fx_wave_fields_b137(void* unused, FxWaveWork_b137f* w, FxWaveScratch
         r_in = ra + fo * rb;
         for (k = 0; k <= 32; k++) {
             a = base + (k << 16) / 32;
-            sn = fn_800A99F4(a);
-            cs = fn_800A99F4(a + 0x4000);
+            sn = math_sin(a);
+            cs = math_sin(a + 0x4000);
             s->shape_sin[e][0][k] = sn * r_out;
             s->shape_cos[e][0][k] = cs * r_out;
             s->shape_sin[e][1][k] = sn * r_in;

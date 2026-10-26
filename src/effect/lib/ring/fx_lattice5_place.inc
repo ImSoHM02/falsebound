@@ -54,8 +54,8 @@ static void fx_lattice5_place(void* unused, FxLattice5Work* w, FxLattice5Scratch
     }
     for (k = 0; k <= 24; k++) {
         a = off + (k * 0x10000) / 24;
-        sn = fn_800A99F4(a);
-        cs = fn_800A99F4(a + 0x4000);
+        sn = math_sin(a);
+        cs = math_sin(a + 0x4000);
         for (i = 0; i < 5; i++) {
             p = w->prog[i];
             f3 = (w->k1 * (f32)p) / 16384.0f;

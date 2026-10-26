@@ -29,7 +29,7 @@ static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc)
     f32 v0;
     f32 u0;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -74,8 +74,8 @@ static void fx_orbs_draw(FxOrbView* view3d, FxOrbWorkB* w, FxOrbScratchB* sc)
             math_world_to_view(&sc->pos[i], view3d->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = sc->scale[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;

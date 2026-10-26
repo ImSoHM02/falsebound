@@ -51,16 +51,16 @@ static void fx_swarm256_place_r1(void* unused, FxSwarm256Work_fxswarm256placer1*
             p = 0;
             w->out[i] = w->pos;
         }
-        r = w->k24cc * fn_800A99F4(p);
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
-        f2 = w->k24d0 * fn_800A99F4(a3);
+        r = w->k24cc * math_sin(p);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
+        f2 = w->k24d0 * math_sin(a3);
         f2 = w->k24d4 + f2;
-        f1 = fn_800A99F4(p);
+        f1 = math_sin(p);
         s->size[i] = f1 * f2;
-        s->pts[i].x = x * fn_800A99F4(a2);
+        s->pts[i].x = x * math_sin(a2);
         s->pts[i].y = y;
-        s->pts[i].z = x * fn_800A99F4(a2 + 0x4000);
+        s->pts[i].z = x * math_sin(a2 + 0x4000);
         PSVECAdd(&w->out[i], &s->pts[i], &s->pts[i]);
         if (p < 0x2000) {
             s->alpha[i] = w->amax;

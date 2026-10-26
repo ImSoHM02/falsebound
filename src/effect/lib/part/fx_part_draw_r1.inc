@@ -39,7 +39,7 @@ static void fx_part_draw_r1(FxWaveHost230_fxpartdrawr1* host, FxPartWork_fxpartd
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     spin = w->spin * w->tick;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -80,8 +80,8 @@ static void fx_part_draw_r1(FxWaveHost230_fxpartdrawr1* host, FxPartWork_fxpartd
             math_world_to_view(&s->pos[i], host->view, &dead.pos, &depth);
             vp2 = dead.pos;
             sz = s->size[i];
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;

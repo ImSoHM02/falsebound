@@ -50,18 +50,18 @@ static void fx_orbs16_place(void* unused, FxOrbs16Work* w, FxOrbs16Scratch* s)
             t = 0;
             w->org[i] = s->org;
         }
-        k = w->ra * fn_800A99F4(t);
-        v = fn_800A99F4(a + 0x4000);
+        k = w->ra * math_sin(t);
+        v = math_sin(a + 0x4000);
         y = v * k;
-        k = w->rb * fn_800A99F4(t);
-        v = fn_800A99F4(a);
+        k = w->rb * math_sin(t);
+        v = math_sin(a);
         x = v * k;
-        r = w->rd + w->re * fn_800A99F4(c);
-        v = fn_800A99F4(t);
+        r = w->rd + w->re * math_sin(c);
+        v = math_sin(t);
         s->scale[i] = w->rc + (f32)__fabs(v * r);
-        s->pos[i].x = x * fn_800A99F4(b);
+        s->pos[i].x = x * math_sin(b);
         s->pos[i].y = y;
-        s->pos[i].z = x * fn_800A99F4(b + 0x4000);
+        s->pos[i].z = x * math_sin(b + 0x4000);
         PSVECAdd(&w->org[i], &s->pos[i], &s->pos[i]);
         if (t < 0x2000) {
             s->alpha[i] = w->col[3];

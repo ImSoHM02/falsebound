@@ -4,7 +4,7 @@
  * frame counter and the effect's scalars (three scales of 1.0), then lists
  * the model slots of the two target masks the effect was started with (the
  * arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of them
- * to use the joint set 0 (fn_80095844 with value 1). Returns 0.
+ * to use the joint set 0 (model_set_attach_joint with value 1). Returns 0.
  */
 static s32 fx_collect_targets_2_r4(void* arg, s32 cmd)
 {
@@ -29,20 +29,20 @@ static s32 fx_collect_targets_2_r4(void* arg, s32 cmd)
     mask_a = effect_get_arg_c();
     mask_b = effect_get_arg_b();
     i = 0;
-    while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
-        w->a[i] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_a, &side, &mon) != 0) {
+        w->a[i] = battle_mon_model_slot(side, mon);
         i++;
     }
     j = 0;
-    while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
-        w->b[j] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_b, &side, &mon) != 0) {
+        w->b[j] = battle_mon_model_slot(side, mon);
         j++;
     }
     w->nb = j;
-    fn_80095844(w->a[0], 0, 0x3D);
-    fn_80095844(w->a[0], 1, 0x46);
+    model_set_attach_joint(w->a[0], 0, 0x3D);
+    model_set_attach_joint(w->a[0], 1, 0x46);
     for (j = 0; j < w->nb; j++) {
-        fn_80095844(w->b[j], 0, 1);
+        model_set_attach_joint(w->b[j], 0, 1);
     }
     return 0;
 }

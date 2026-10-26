@@ -65,28 +65,28 @@ static void fx_wave_rings16_pts_z061(void* unused, FxWaveWork_z061pts* w, FxWave
                 break;
             case 1:
                 small = *mk * (f32)tt / 16384.0f;
-                y = small * -fn_800A99F4(tt * 3);
+                y = small * -math_sin(tt * 3);
                 break;
             case 2:
                 if (e % 2 == 0) {
                     y = *mk * (f32)tt / 16384.0f;
-                    y = y * -fn_800A99F4(tt * 3);
+                    y = y * -math_sin(tt * 3);
                 } else {
-                    y = *mk * (1.0f - fn_800A99F4(tt + 0x4000));
+                    y = *mk * (1.0f - math_sin(tt + 0x4000));
                 }
                 break;
             case 3:
-                y = *mk * (1.0f - fn_800A99F4(tt + 0x4000));
+                y = *mk * (1.0f - math_sin(tt + 0x4000));
                 break;
             }
-            big = w->amp_r * fn_800A99F4(tt * 2);
-            s->u.rec[e].v[k].x = big * fn_800A99F4(a0);
+            big = w->amp_r * math_sin(tt * 2);
+            s->u.rec[e].v[k].x = big * math_sin(a0);
             s->u.rec[e].v[k].y = y;
-            s->u.rec[e].v[k].z = big * fn_800A99F4(a0 + 0x4000);
+            s->u.rec[e].v[k].z = big * math_sin(a0 + 0x4000);
             small = w->rr * (f32)tt / 16384.0f;
-            off.x = small * fn_800A99F4(a1);
-            off.y = small * fn_800A99F4(a2 + 0x4000);
-            off.z = small * fn_800A99F4(a3);
+            off.x = small * math_sin(a1);
+            off.y = small * math_sin(a2 + 0x4000);
+            off.z = small * math_sin(a3);
             PSVECAdd(&off, &s->u.rec[e].v[k], &s->u.rec[e].v[k]);
             t -= w->step;
         }

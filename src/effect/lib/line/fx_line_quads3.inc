@@ -39,8 +39,8 @@ static f32 fx_line_quads3(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, 
     PSVECSubtract(&pa, &pb, &d);
     ang = fx_atan2(d.x, d.y);
     idx = (s32)(32768.0f * ang / 3.1415927f) + 0x4000;
-    c = fn_800A99F4(idx);
-    s = fn_800A99F4(idx + 0x4000);
+    c = math_sin(idx);
+    s = math_sin(idx + 0x4000);
     dx0 = c * w0;
     dy0 = s * w0;
     dx1 = c * w1;

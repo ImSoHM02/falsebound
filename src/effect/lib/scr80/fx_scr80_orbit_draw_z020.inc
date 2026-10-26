@@ -42,7 +42,7 @@ static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, FxScr80OrbitDrawWork_f
     s16 t;
 
     wd = w->k2458;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;

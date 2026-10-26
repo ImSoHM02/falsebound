@@ -16,7 +16,7 @@
 schema = 1
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Sound event ids 0x1000-0x1044 (snd_play: run sound event script id & 0xFFF, lbl_8018E118, docs/game-engine.md 6.3).
+# Sound event ids 0x1000-0x1044 (snd_play: run sound event script id & 0xFFF, sd_event_scripts, docs/game-engine.md 6.3).
 # Streams are str.pac header entries (pairs 2n, 2n + 1 = left, right). Map themes start four voices (a day pair 0-1 and a night
 # pair 2-3); the day and night ids differ only in which pair is audible. "users" in the notes: mission scripts (opcode 64),
 # cut-scenes (event scripts, by script number) and code.
@@ -31,7 +31,7 @@ id = 0x1001
 label = "Title theme"
 source = "code"
 streams = [2, 3]
-note = "the title scene plays it; research title \"Title Screen\"; code unit_800CCF1C.c"
+note = "the title scene plays it; research title \"Title Screen\"; code title.c"
 
 [[sound_event]]
 id = 0x1002
@@ -45,7 +45,7 @@ id = 0x1003
 label = "Hub and Team Make Up theme"
 source = "code"
 streams = [6, 7]
-note = "hub_enter and the switch to scene 2; research title \"World Map Menu\"; missions 53 scripts; code unit_8002D674.c,unit_8009C110.c"
+note = "hub_enter and the switch to scene 2; research title \"World Map Menu\"; missions 53 scripts; code hub.c,unit_8009C110.c"
 
 [[sound_event]]
 id = 0x1004
@@ -86,7 +86,7 @@ note = "missions J11,S22,Y23; cut-scenes 15,31"
 id = 0x1009
 label = "Map music down (1 s)"
 source = "code"
-note = "ramps the map voices 0-3 to 0 over 1 s; the battle music start plays it first; missions 34 scripts; code effect.c"
+note = "ramps the map voices 0-3 to 0 over 1 s; the battle music start plays it first; missions 34 scripts; code battle.c"
 
 [[sound_event]]
 id = 0x100A
@@ -104,13 +104,13 @@ note = "the event list is empty (-1 at once); played by nothing"
 id = 0x100C
 label = "Dawn crossfade (day pair up)"
 source = "code"
-note = "map clock 06:15 when the script header asks for it: voices 0-1 to 127 over 7 s, 2-3 to 0 over 16 s; code unit_800060C8.c"
+note = "map clock 06:15 when the script header asks for it: voices 0-1 to 127 over 7 s, 2-3 to 0 over 16 s; code map.c"
 
 [[sound_event]]
 id = 0x100D
 label = "Dusk crossfade (night pair up)"
 source = "code"
-note = "map clock 18:45: voices 0-1 to 0 over 16 s, 2-3 to 127 over 7 s; code unit_800060C8.c"
+note = "map clock 18:45: voices 0-1 to 0 over 16 s, 2-3 to 127 over 7 s; code map.c"
 
 [[sound_event]]
 id = 0x100E
@@ -174,7 +174,7 @@ id = 0x1016
 label = "Battle theme, Yugi's story"
 source = "code"
 streams = [44, 45]
-note = "battle_bgm[0][0] (fn_800C0F4C) when the enemy unit is not the enemy's army slot 0; research title \"Yugi's Battle Theme\"; code effect.c"
+note = "battle_bgm[0][0] (battle_start_music) when the enemy unit is not the enemy's army slot 0; research title \"Yugi's Battle Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x1017
@@ -187,14 +187,14 @@ id = 0x1018
 label = "Battle theme against units without a marshal"
 source = "code"
 streams = [46, 47]
-note = "fn_800C0F4C when the enemy formation's marshal is >= 0x38 (none: roaming monsters); also played by mission scripts; missions 18 scripts; code effect.c"
+note = "battle_start_music when the enemy formation's marshal is >= 0x38 (none: roaming monsters); also played by mission scripts; missions 18 scripts; code battle.c"
 
 [[sound_event]]
 id = 0x1019
 label = "Boss battle theme, Yugi's story"
 source = "code"
 streams = [48, 49]
-note = "battle_bgm[0][1]: the enemy unit is the enemy's army slot 0; research title \"Yugi's Boss Theme\"; code effect.c"
+note = "battle_bgm[0][1]: the enemy unit is the enemy's army slot 0; research title \"Yugi's Boss Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x101A
@@ -240,7 +240,7 @@ id = 0x1020
 label = "Battle theme, Seto's story"
 source = "code"
 streams = [54, 55]
-note = "battle_bgm[1][0]; research title \"Kaiba's Battle Theme\"; code effect.c"
+note = "battle_bgm[1][0]; research title \"Kaiba's Battle Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x1021
@@ -253,7 +253,7 @@ id = 0x1022
 label = "Boss battle theme, Seto's story"
 source = "code"
 streams = [56, 57]
-note = "battle_bgm[1][1]; research title \"Kaiba's Boss Theme\"; code effect.c"
+note = "battle_bgm[1][1]; research title \"Kaiba's Boss Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x1023
@@ -299,7 +299,7 @@ id = 0x1029
 label = "Battle theme, Joey's story"
 source = "code"
 streams = [62, 63]
-note = "battle_bgm[2][0]; research title \"Joey's Battle Theme\"; code effect.c"
+note = "battle_bgm[2][0]; research title \"Joey's Battle Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x102A
@@ -312,7 +312,7 @@ id = 0x102B
 label = "Boss battle theme, Joey's story"
 source = "code"
 streams = [64, 65]
-note = "battle_bgm[2][1]; research title \"Joey's Boss Theme\"; code effect.c"
+note = "battle_bgm[2][1]; research title \"Joey's Boss Theme\"; code battle.c"
 
 [[sound_event]]
 id = 0x102C
@@ -354,21 +354,21 @@ id = 0x1031
 label = "Boss battle theme: Haysheen, Scott, Kaiba, Marik"
 source = "code"
 streams = [76, 77]
-note = "fn_800C0F4C for enemy marshals 0x11, 0x14, 0x1B, 0x2F; research title \"Scott Irvine Battle Theme\"; missions S21,Y22; cut-scenes 10,26; code effect.c"
+note = "battle_start_music for enemy marshals 0x11, 0x14, 0x1B, 0x2F; research title \"Scott Irvine Battle Theme\"; missions S21,Y22; cut-scenes 10,26; code battle.c"
 
 [[sound_event]]
 id = 0x1032
 label = "DarkNite battle theme"
 source = "code"
 streams = [78, 79]
-note = "fn_800C0F4C for marshal 0x1C (and 0x30 in challenge mode); research title \"Darknite Theme\"; cut-scenes 11,27; code effect.c"
+note = "battle_start_music for marshal 0x1C (and 0x30 in challenge mode); research title \"Darknite Theme\"; cut-scenes 11,27; code battle.c"
 
 [[sound_event]]
 id = 0x1033
 label = "Nitemare battle theme"
 source = "code"
 streams = [80, 81]
-note = "fn_800C0F4C for marshals 0x1D and 0x30 (0x1D only in challenge mode); research title \"Nitemare Theme\"; missions J09,S21,Y22; cut-scenes 12,28; code effect.c"
+note = "battle_start_music for marshals 0x1D and 0x30 (0x1D only in challenge mode); research title \"Nitemare Theme\"; missions J09,S21,Y22; cut-scenes 12,28; code battle.c"
 
 [[sound_event]]
 id = 0x1034
@@ -388,13 +388,13 @@ note = "cut-scenes 2,32"
 id = 0x1036
 label = "Fade out music (2 s)"
 source = "code"
-note = "voices 4-5 to 0 over 2 s, then stop; missions 26 scripts; cut-scenes 2,4,7,8,9,15,16,17,20,22,23,24,25,31,32,34,35,36,37,38,39,40,41,43,44; code unit_8002D674.c,unit_8009C110.c,unit_800CCF1C.c"
+note = "voices 4-5 to 0 over 2 s, then stop; missions 26 scripts; cut-scenes 2,4,7,8,9,15,16,17,20,22,23,24,25,31,32,34,35,36,37,38,39,40,41,43,44; code hub.c,unit_8009C110.c,title.c"
 
 [[sound_event]]
 id = 0x1037
 label = "Fade out map music (2 s)"
 source = "code"
-note = "voices 0-3 to 0 over 2 s, then stop; opcode 39 on a won mission; missions 53 scripts; code unit_800060C8.c"
+note = "voices 0-3 to 0 over 2 s, then stop; opcode 39 on a won mission; missions 53 scripts; code map.c"
 
 [[sound_event]]
 id = 0x1038
@@ -407,13 +407,13 @@ note = "voices 4-5; played by nothing"
 id = 0x1039
 label = "Fade out music (4 s)"
 source = "code"
-note = "voices 4-5; end of a battle; code effect.c"
+note = "voices 4-5; end of a battle; code battle.c"
 
 [[sound_event]]
 id = 0x103A
 label = "Map music back up (10 s)"
 source = "code"
-note = "voices 0-3 to 127 over 10 s; battle results; code effect.c"
+note = "voices 0-3 to 127 over 10 s; battle results; code battle.c"
 
 [[sound_event]]
 id = 0x103B
@@ -434,20 +434,20 @@ id = 0x103D
 label = "Title theme again"
 source = "code"
 streams = [2, 3]
-note = "restarts streams 2/3 through command 6 (title); code unit_800CCF1C.c"
+note = "restarts streams 2/3 through command 6 (title); code title.c"
 
 [[sound_event]]
 id = 0x103E
 label = "Fade out music (2 s)"
 source = "code"
-note = "voices 4-5 (title); code unit_800CCF1C.c"
+note = "voices 4-5 (title); code title.c"
 
 [[sound_event]]
 id = 0x103F
 label = "Challenge mode battle theme"
 source = "code"
 streams = [82, 83]
-note = "fn_800C0F4C in scene 2 while debug variable 2 is below 5; research title \"Challenge Mode\"; code effect.c"
+note = "battle_start_music in scene 2 while debug variable 2 is below 5; research title \"Challenge Mode\"; code battle.c"
 
 [[sound_event]]
 id = 0x1040
@@ -460,7 +460,7 @@ note = "cut-scenes 35,36,37"
 id = 0x1041
 label = "Map music back up (14 s)"
 source = "code"
-note = "voices 0-3; battle results when the battle's unk415 is 0; code effect.c"
+note = "voices 0-3; battle results when the battle's unk415 is 0; code battle.c"
 
 [[sound_event]]
 id = 0x1042
@@ -490,37 +490,37 @@ note = "one call: resume voices 0-3, a 14 s ramp to 127 on fade slot 1 and a 50 
 id = 0x8700
 label = "Battle won jingle (left)"
 source = "research"
-note = "the research name is narrower than the code: battle results (effect.c phase 0x81) play 0x8700/0x8701 when the battle is decided on score (won, lost or drawn: unk3F4 set), and 32 mission scripts play them when they give a monster; missions 32 scripts; code effect.c"
+note = "the research name is narrower than the code: battle results (battle.c phase 0x81) play 0x8700/0x8701 when the battle is decided on score (won, lost or drawn: unk3F4 set), and 32 mission scripts play them when they give a monster; missions 32 scripts; code battle.c"
 
 [[music_layer]]
 id = 0x8701
 label = "Battle won jingle (right)"
 source = "research"
-note = "missions 32 scripts; code effect.c"
+note = "missions 32 scripts; code battle.c"
 
 [[music_layer]]
 id = 0x8702
 label = "Battle lost jingle (left)"
 source = "research"
-note = "battle results when the battle is lost (not decided on score); code effect.c"
+note = "battle results when the battle is lost (not decided on score); code battle.c"
 
 [[music_layer]]
 id = 0x8703
 label = "Battle lost jingle (right)"
 source = "research"
-note = "code effect.c"
+note = "code battle.c"
 
 [[music_layer]]
 id = 0x8704
 label = "Mission won jingle (left)"
 source = "code"
-note = "played with 0x1037 when a mission is won (unit_800060C8.c, opcode 39), also in the battle results when a battle is won outright (unk3F4 0, unk415 0); code effect.c,unit_800060C8.c,unit_800C204C.c"
+note = "played with 0x1037 when a mission is won (map.c, opcode 39), also in the battle results when a battle is won outright (unk3F4 0, unk415 0); code battle.c,map.c,card_menu.c"
 
 [[music_layer]]
 id = 0x8705
 label = "Mission won jingle (right)"
 source = "code"
-note = "code effect.c,unit_800060C8.c,unit_800C204C.c"
+note = "code battle.c,map.c,card_menu.c"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -560,19 +560,19 @@ note = "save.c SE_ERROR"
 id = 0x9021
 label = "Voice clip of the map button code, Yugi's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 0, with 573 gold; a 22 kHz voice clip"
+note = "map.c map_input: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (hud_konami_step) in story 0, with 573 gold; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x902B
 label = "Voice clip of the map button code, Seto's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 1, with 573 gold; a 22 kHz voice clip"
+note = "map.c map_input: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (hud_konami_step) in story 1, with 573 gold; a 22 kHz voice clip"
 
 [[common_sound]]
 id = 0x903A
 label = "Voice clip of the map button code, Joey's story (speaker unconfirmed)"
 source = "code"
-note = "unit_800060C8.c fn_8001CFEC: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (fn_80026718) in story 2, with 573 gold; a 22 kHz voice clip"
+note = "map.c map_input: played only when Up Up Down Down Left Right Left Right B A is entered on controller 1 on a map (hud_konami_step) in story 2, with 573 gold; a 22 kHz voice clip"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -1092,7 +1092,7 @@ note = "started by 0x103F"
 
 # ----------------------------------------------------------------------------------------------------------------------
 # grp.pac banks (192 header slots). Bank 0 = group 7, banks 1..0xBB = monster id + 1 (battle groups 1-6, loaded by
-# fn_800B9BBC; the cut-scene command load kind 7 loads bank sub + 1 too), 0xBC = group 0. Monster labels are the game's monster names.
+# battle_mon_load_sounds; the cut-scene command load kind 7 loads bank sub + 1 too), 0xBC = group 0. Monster labels are the game's monster names.
 [[sound_bank]]
 id = 0x00
 label = "Music layers (group 7)"
@@ -2494,9 +2494,9 @@ note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirm
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Model/BATTLEnn.MRG = the scenery of arena nn (model_load_scene category 0). Arenas come from the map's terrain grid (a battle in the
-# field uses the grid value at the position; value 0x11 is read as 3), from the base's type (fn_8001B8FC: type 0 -> 13, 1 -> 7, 2 -> 6,
+# field uses the grid value at the position; value 0x11 is read as 3), from the base's type (map_terrain_spark_kind: type 0 -> 13, 1 -> 7, 2 -> 6,
 # 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, others -> 14), from scripts (opcode 33 arena), the God summons (14, 17, 18) and the title
-# demo (0-9). Terrain per arena from fn_800C1D08.
+# demo (0-9). Terrain per arena from battle_enter.
 [[battle_archive]]
 id = 0
 label = "Field battle: road"
@@ -3244,7 +3244,7 @@ source = "game-text"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Texture/PICTURE.MRG records (asset kind 1, 0x1240 bytes): record = fn_800A55C0(card number), the first monster with that
+# Texture/PICTURE.MRG records (asset kind 1, 0x1240 bytes): record = monster_from_card_number(card number), the first monster with that
 # card number. Labels are the game's monster names. Card numbers 0x372-0x37C (ids 0xB1-0xBA) are remapped to 0x360-0x362 first.
 [[picture_mrg]]
 id = 0
@@ -4723,7 +4723,7 @@ note = "less damage taken"
 
 
 # ----------------------------------------------------------------------------------------------------------------------
-# Battle terrain (fn_800C1D08 maps the arena to it; trait kinds 7-13 test it).
+# Battle terrain (battle_enter maps the arena to it; trait kinds 7-13 test it).
 [[terrain]]
 id = 0
 label = "Road"
@@ -4955,10 +4955,10 @@ source = "code"
 id = 6
 label = "Confusion"
 source = "code"
-note = "forbids the special attack (fn_800B7ED4); matches the game's description \"rob the enemy of its special powers\""
+note = "forbids the special attack (battle_special_ready); matches the game's description \"rob the enemy of its special powers\""
 
 [[status]]
 id = 7
 label = "Blind"
 source = "code"
-note = "adds 750 in 1,000 to the chance that attacks and statuses miss (fn_800B76F0)"
+note = "adds 750 in 1,000 to the chance that attacks and statuses miss (battle_target_dodges)"

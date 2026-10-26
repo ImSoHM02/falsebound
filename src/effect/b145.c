@@ -100,7 +100,7 @@ s32 _unresolved(void* arg, s32 cmd)
     GfxOT* ot;
 
     w = arg;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -108,7 +108,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B145Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -123,8 +123,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex3 = (GameTexBuf*)asset_get_image(4, 0, 0x34);
-        fn_800ACEB0(w->target, 0, 0x24);
-        fn_800ACEB0(w->target, 1, 0x25);
+        battle_model_set_attach_joint(w->target, 0, 0x24);
+        battle_model_set_attach_joint(w->target, 1, 0x25);
         w->mode = dbg_var_get(3);
         return 0;
     }
@@ -154,8 +154,8 @@ s32 _unresolved(void* arg, s32 cmd)
     case 0x3D:
     case 0x41:
     case 0x45:
-        fn_800AD120(w->source, &va);
-        fn_800AD120(w->target, &vb);
+        battle_model_center(w->source, &va);
+        battle_model_center(w->target, &vb);
         dx = vb.x - va.x;
         dz = vb.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
@@ -251,7 +251,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (w->frame > 0x10 && w->frame < 0x78) {
-        fn_800AD120(w->target, &p);
+        battle_model_center(w->target, &p);
         p.y = 0.0f;
         if (w->mode == 2) {
             if (!(w->frame & 1)) {

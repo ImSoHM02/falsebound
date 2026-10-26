@@ -27,9 +27,9 @@ static void fx_kuri_pairs_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
             q = 0;
             w->start2[i] = w->bpos[FX_MOD(i, ctl->nb)];
         }
-        m = w->k1b0c * fn_800A99F4(c1);
+        m = w->k1b0c * math_sin(c1);
         m = w->k1b08 + m;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * m;
         qq = q;
         s->pair_size[i] = w->size2 + f;
@@ -40,11 +40,11 @@ static void fx_kuri_pairs_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
             } else if (qq > 0x4000) {
                 qq = 0x4000;
             }
-            g = f * fn_800A99F4(c3 + 0x4000);
-            h = f * fn_800A99F4(c3);
-            s->pair[i][k].x = h * fn_800A99F4(c2);
+            g = f * math_sin(c3 + 0x4000);
+            h = f * math_sin(c3);
+            s->pair[i][k].x = h * math_sin(c2);
             s->pair[i][k].y = g;
-            s->pair[i][k].z = h * fn_800A99F4(c2 + 0x4000);
+            s->pair[i][k].z = h * math_sin(c2 + 0x4000);
         }
         if (q < 0x2000) {
             s->pair_alpha[i] = w->col2[3];

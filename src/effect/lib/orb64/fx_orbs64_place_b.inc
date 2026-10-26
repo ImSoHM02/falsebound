@@ -26,20 +26,20 @@ static void fx_orbs64_place_b(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
             t = 0;
             w->org2[i] = s->org;
         }
-        r = w->r2a + w->r2b * fn_800A99F4(a);
-        v = fn_800A99F4(t);
+        r = w->r2a + w->r2b * math_sin(a);
+        v = math_sin(t);
         r = v * r;
-        v = fn_800A99F4(a + 0x4000);
+        v = math_sin(a + 0x4000);
         h = __fabs(v * r);
-        k = w->r2b * fn_800A99F4(t);
-        g = fn_800A99F4(a);
+        k = w->r2b * math_sin(t);
+        g = math_sin(a);
         y = 10.0f + g * k;
-        r = w->r2d + w->r2e * fn_800A99F4(c);
-        v = fn_800A99F4(t);
+        r = w->r2d + w->r2e * math_sin(c);
+        v = math_sin(t);
         s->scale2[i] = w->r2c + (f32)__fabs(v * r);
-        s->pos2[i].x = y * fn_800A99F4(b);
-        s->pos2[i].y = (f32)h + 40.0f * fn_800A99F4(t);
-        s->pos2[i].z = y * fn_800A99F4(b + 0x4000);
+        s->pos2[i].x = y * math_sin(b);
+        s->pos2[i].y = (f32)h + 40.0f * math_sin(t);
+        s->pos2[i].z = y * math_sin(b + 0x4000);
         if (t < 0x2000) {
             s->alpha2[i] = w->col2[3];
         } else {

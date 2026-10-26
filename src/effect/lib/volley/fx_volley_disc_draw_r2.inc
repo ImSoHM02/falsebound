@@ -45,7 +45,7 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
     GfxOT* ot;
 
     n = w->count;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;
@@ -70,8 +70,8 @@ static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdraw
             for (k = 0; k < 2; k++) {
                 for (j = 0; j <= 16; j++) {
                     a = base + (j * 0x10000) / 16;
-                    s[k][j] = sc->size[i][k] * fn_800A99F4(a);
-                    c[k][j] = sc->size[i][k] * fn_800A99F4(a + 0x4000);
+                    s[k][j] = sc->size[i][k] * math_sin(a);
+                    c[k][j] = sc->size[i][k] * math_sin(a + 0x4000);
                 }
             }
             for (k = 0; k < 2; k++) {

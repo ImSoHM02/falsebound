@@ -1,18 +1,18 @@
 /*
- * The number helpers fn_800AC2F0 (colour) and fn_800AC410 (alpha) take the colour or alpha and the format before the floats in their
- * definitions (unit_800A9AB8.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
+ * The number helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format before the floats in their
+ * definitions (ui.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
  * the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build declares them with the floats first (same registers:
  * floats in f1-f5, colour/alpha in r4, format in r5) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...),
- * like HUD_TEXT in unit_80026718.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
+ * like HUD_TEXT in hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
-#define UNIT_800A9AB8_TEXT_FLOAT_FIRST
-/* fn_800B9698 passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
+#define UI_TEXT_FLOAT_FIRST
+/* battle_cam_place passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
 #define cam_fx_start cam_fx_start_hdr
 #endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include <game/battle.h>
+#include <game/battle_types.h>
 #include <game/gdiv.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
@@ -20,32 +20,32 @@
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
 #include <game/light.h>
-#include <game/effect.h>
+#include <game/battle.h>
 #include <game/effect_module.h>
 #include <game/fog.h>
-#include <game/unit_800C204C.h>
-#include <game/unit_800CFFBC.h>
+#include <game/card_menu.h>
+#include <game/event.h>
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/text.h>
-#include <game/unit_80026718.h>
-#include <game/unit_800A9AB8.h>
-#include <game/unit_800A99F4.h>
+#include <game/hud.h>
+#include <game/ui.h>
+#include <game/sin.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
 #ifdef TARGET_PC
-#define BATTLE_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) fn_800AC2F0(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
-#define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) fn_800AC410(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
+#define BATTLE_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) ui_num_printf(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
+#define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #else
-int fn_800AC2F0(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* color, const char* fmt, ...);
-int fn_800AC410(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
-#define BATTLE_NUM_C fn_800AC2F0
-#define BATTLE_NUM_A fn_800AC410
-/* Console view of cam_fx_start with the frame count as s32: the original passes fn_800B9698's count without the u16 truncation the
+int ui_num_printf(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, GXColor* color, const char* fmt, ...);
+int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
+#define BATTLE_NUM_C ui_num_printf
+#define BATTLE_NUM_A ui_num_printf_alpha
+/* Console view of cam_fx_start with the frame count as s32: the original passes battle_cam_place's count without the u16 truncation the
    camera.h prototype would add (no clrlwi before the call); camera.c truncates it itself (clrlwi where it stores it), so both views
    behave the same. */
 #undef cam_fx_start
@@ -61,8 +61,8 @@ u32 game_pad_query(s32 port, s32 kind, u32 bits);
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
 #endif
 
-/* One popup that passed the visibility test in fn_800ADE38: its index and its position in camera space. */
-/* A 4-vertex textured prim with a colour per vertex (tag 0x78, vtx_prog 0x9DB9DB9DB9DB), the layout fn_800AF7EC and fn_800B0110 build. */
+/* One popup that passed the visibility test in battle_popups_draw: its index and its position in camera space. */
+/* A 4-vertex textured prim with a colour per vertex (tag 0x78, vtx_prog 0x9DB9DB9DB9DB), the layout battle_draw_image_ex and fn_800B0110 build. */
 typedef struct FeatherVert {
     GXColor color;
     GfxUV uv;
@@ -75,7 +75,7 @@ typedef struct FeatherPrim {
     GfxPrimTex tex;
 } FeatherPrim; /* size 0x78 */
 
-/* A 4-vertex untextured prim with a colour per vertex (tag 0x58, vtx_prog 0x9B9B9B9B), the layout of fn_800B07F0. */
+/* A 4-vertex untextured prim with a colour per vertex (tag 0x58, vtx_prog 0x9B9B9B9B), the layout of battle_draw_highlight_bar. */
 typedef struct BarVert {
     GXColor color;
     GfxPos pos;
@@ -108,7 +108,7 @@ typedef struct PopupSort {
  * Layout placeholders for the unit's data in front of the code's own objects (to be split into the real objects by the
  * workers who match their users, then replaced by typed definitions):
  *  - .rodata 0x8017A6C0..0x8017A8C4: the file-scope tables and strings (three u8 tables, ten Shift-JIS menu strings, the
- *    command table's constants), then the aggregate templates of the functions after fn_800AD6E4 in reverse function
+ *    command table's constants), then the aggregate templates of the functions after battle_popup_draw in reverse function
  *    order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
  *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
  *    bit mask, flags, name, message index); the first jump tables follow it. It is defined below (`battle_menu`) with
@@ -118,13 +118,13 @@ typedef struct PopupSort {
 /* The first object of the unit's .rodata (the pool anchor 0x8017A6C0): the display row of each monster index. */
 static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
-/* Monster pairs that make a combination (two monster ids, the combination that results), fn_800B9D88. */
+/* Monster pairs that make a combination (two monster ids, the combination that results), battle_pair_combo. */
 static const u8 battle_combo_pair[9][3] = {
     { 0x0C, 0x13, 0x0F }, { 0x52, 0x06, 0x07 }, { 0x06, 0x0B, 0x09 }, { 0x35, 0x05, 0x0E }, { 0x41, 0x4A, 0x45 },
     { 0x86, 0x6E, 0x87 }, { 0x50, 0x4F, 0x4E }, { 0x12, 0x1E, 0x1C }, { 0x4C, 0xB0, 0x4D },
 };
 
-/* Monster trios that make a combination (three monster ids, the combination that results), fn_800B9C60. */
+/* Monster trios that make a combination (three monster ids, the combination that results), battle_side_combo. */
 static const u8 battle_combo_trio[3][4] = {
     { 0x00, 0xAC, 0xAD, 0x02 },
     { 0x85, 0x24, 0x8C, 0x30 },
@@ -145,9 +145,9 @@ static const u8 effect_rodata_head[0x6C] = {
  * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console), 4 rows of 7 entries
  * { button mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry (a string of
  * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
- * the skill (lbl_801BF6F0[i], filled by fn_800B2CEC); an unused entry has no name and the message index 0x8000.
+ * the skill (lbl_801BF6F0[i], filled by battle_menu_row_build); an unused entry has no name and the message index 0x8000.
  * The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the console's
- * table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: fn_800BC070 takes a
+ * table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: battle_turn_step takes a
  * button only for entries with a name, so the battle would wait in phase 5 for ever.)
  */
 extern u16 lbl_801BF6F0[3][0x28];
@@ -192,13 +192,13 @@ static BattleMenuRow battle_menu[4] = {
 };
 #undef effect_menu_str
 
-BattleState lbl_801BF7E0;
+BattleState g_battle;
 u16 lbl_801BF6F0[3][0x28];
 
-/* @fn fn_800C1D08 */
-void fn_800C1D08(s32 flags, s32 arena, s32 story)
+/* @fn battle_enter */
+void battle_enter(s32 flags, s32 arena, s32 story)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* bs;
     s32 i;
     s32 terrain;
@@ -206,11 +206,11 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     for (i = 0, bs = b->side; i < 2; i++, bs++) {
         bs->unkD5 = 0;
         bs->unkD6 = 0;
-        bs->unk104 = 0;
-        bs->unk108 = 0;
+        bs->score = 0;
+        bs->score_shown = 0;
         bs->unk10C = 0;
         bs->unk_b2 = 0;
-        fn_800C096C(i);
+        battle_marshal_ability(i);
     }
     b->popup[0].kind = BATTLE_POPUP_FREE;
     b->popup[1].kind = BATTLE_POPUP_FREE;
@@ -261,12 +261,12 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
     b->hud_40D = 0;
     b->hud_40E = 0;
     b->hud_40F = 0;
-    b->unk410 = 0;
+    b->marker_fade = 0;
     b->banner = 4;
     b->unk412 = 0;
     b->hud_dim = 0x80;
     b->icon_style = 4;
-    b->unk415 = 2;
+    b->winner = 2;
     b->unk41B = dbg_overlay_get();
     dbg_overlay_set(0);
     b->fl.slow = 0;
@@ -331,28 +331,28 @@ void fn_800C1D08(s32 flags, s32 arena, s32 story)
         terrain = 1;
         break;
     }
-    fn_800A7124(terrain);
-    fn_800AE578(flags);
-    fn_800C0DE8(flags);
-    fn_800C1BC0(flags);
+    game_set_terrain(terrain);
+    battle_assign_model_slots(flags);
+    battle_attach_all(flags);
+    battle_load_assets(flags);
     if (flags & 0x10) {
-        fn_800C13C4(flags);
+        battle_setup_models(flags);
     }
-    fn_800C159C(arena, story);
-    fn_800C1178();
-    fn_800ACC30(0, -1, -1, -1, -1);
-    fn_800ACC30(1, -1, -1, -1, -1);
-    fn_800ACC30(2, -1, -1, -1, -1);
-    fn_800AC5FC(0, -1, -1, -1);
-    fn_800AA4B0();
+    battle_build_arena(arena, story);
+    battle_cam_setup();
+    ui_frame_set_palette(0, -1, -1, -1, -1);
+    ui_frame_set_palette(1, -1, -1, -1, -1);
+    ui_frame_set_palette(2, -1, -1, -1, -1);
+    ui_font_set_palette(0, -1, -1, -1);
+    ui_boxes_reset();
     cam_fx_clear_all();
-    fn_800C0F4C();
+    battle_start_music();
 }
 
-/* @fn fn_800C1BC0 */
-void fn_800C1BC0(s32 flags)
+/* @fn battle_load_assets */
+void battle_load_assets(s32 flags)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     Formation* f;
     s32 scene;
     s32 side;
@@ -363,14 +363,14 @@ void fn_800C1BC0(s32 flags)
     asset_load(4, 0, 0);
     if (scene == 8) {
         asset_load(0, 6, 0);
-        fn_800C23A4();
+        cmenu_load_ranking_pictures();
     }
     if (flags & 4) {
         for (side = 0; side < 2; side++) {
-            int slot = fn_800AE6DC(side);
-            ArmySlot* as = fn_800A67E8(side, slot);
+            int slot = battle_side_army_slot(side);
+            ArmySlot* as = army_slot_get(side, slot);
 
-            f = fn_800A6A88(side, as->id & 0xF);
+            f = formation_get(side, as->id & 0xF);
             if (f != NULL && f->marshal < 0x39) {
                 asset_load(5, f->marshal, f->marshal);
             }
@@ -379,17 +379,17 @@ void fn_800C1BC0(s32 flags)
             bm = b->side[side].monster;
             for (mon = 0; mon < 3; mon++, bm++) {
                 if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-                    asset_load(1, bm->slot->id, fn_800A5580(bm->slot->id));
+                    asset_load(1, bm->slot->id, monster_card_number(bm->slot->id));
                 }
             }
         }
     }
 }
 
-/* @fn fn_800C159C */
-void fn_800C159C(s32 arena_id, s32 story)
+/* @fn battle_build_arena */
+void battle_build_arena(s32 arena_id, s32 story)
 {
-    ArenaDef* arena = (ArenaDef*) fn_800A592C(arena_id);
+    ArenaDef* arena = (ArenaDef*) arena_def_get(arena_id);
     GXColor c;
     GXColor t = { 0, 0, 0, 0x80 };
     Vec far = { 0.0f, 100000.0f, 0.0f };
@@ -423,8 +423,8 @@ void fn_800C159C(s32 arena_id, s32 story)
     u8 low;
     const BattleStatusTint* tp;
 
-    t.r = lbl_801BF7E0.hud_dim;
-    t.g = lbl_801BF7E0.hud_dim;
+    t.r = g_battle.hud_dim;
+    t.g = g_battle.hud_dim;
     c = t;
     for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
@@ -443,25 +443,25 @@ void fn_800C159C(s32 arena_id, s32 story)
         }
         switch (SCENE_LIGHT_TYPE(l)) {
         case 0:
-            fn_800A4B94(i);
+            light_remove(i);
             break;
         case 1:
-            fn_800A4A68(i, lf, &l->color);
+            light_set_ambient(i, lf, &l->color);
             break;
         case 2:
-            fn_800A48BC(i, lf, &l->color, (Vec3*) &l->pos);
+            light_set_infinite(i, lf, &l->color, (Vec3*) &l->pos);
             break;
         case 3:
-            fn_800A46E4(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightPointDesc*) l->desc);
+            light_set_point(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightPointDesc*) l->desc);
             break;
         case 4:
-            fn_800A44F4(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightAttn*) l->desc);
+            light_set_point_attn(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightAttn*) l->desc);
             break;
         case 5:
-            fn_800A4294(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightSpotDesc*) l->desc);
+            light_set_spot(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightSpotDesc*) l->desc);
             break;
         case 6:
-            fn_800A402C(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightAttn*) l->desc);
+            light_set_spot_attn(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightAttn*) l->desc);
             break;
         }
     }
@@ -481,18 +481,18 @@ void fn_800C159C(s32 arena_id, s32 story)
         if ((v & (2 << (story * 2))) && (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
             vis = 1;
         }
-        fn_80096FB8(slot, vis);
+        model_set_visible(slot, vis);
         if (PLACE_FOG_BITS(p) & (1 << story)) {
-            fn_80096D20(slot, 1);
+            model_set_fog(slot, 1);
             has_a = 1;
         } else {
-            fn_80096D20(slot, 0);
+            model_set_fog(slot, 0);
         }
         if ((p->flags_f >> 3) & 7 & (1 << story)) {
-            fn_80096D74(slot, 1);
+            model_set_shadow_pass(slot, 1);
             has_b = 1;
         } else {
-            fn_80096D74(slot, 0);
+            model_set_shadow_pass(slot, 0);
         }
         if (p->joint_mask[story] != 0) {
             game_memset(mask, 0, 0x20); /* x64-safe: pointer-free */
@@ -525,8 +525,8 @@ void fn_800C159C(s32 arena_id, s32 story)
         model_load_scene(0, arena_id, 0);
     }
     for (i = 0; i < 20; i++) {
-        fn_80096D20(i, has_a);
-        fn_80096E18(i, has_b);
+        model_set_fog(i, has_a);
+        model_set_user_flag(i, has_b);
     }
     if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
         for (i = 0; i < 2; i++) {
@@ -536,11 +536,11 @@ void fn_800C159C(s32 arena_id, s32 story)
     }
     model_set_color_b(0x27, 1, &c);
     model_set_pos(0x27, &far);
-    fn_80096FB8(0x27, 0);
+    model_set_visible(0x27, 0);
 }
 
-/* @fn fn_800C13C4 */
-void fn_800C13C4(s32 flags)
+/* @fn battle_setup_models */
+void battle_setup_models(s32 flags)
 {
     Vec rot = { 0.0f, 3.14159274f, 0.0f };
     BattleSide* bs;
@@ -552,20 +552,20 @@ void fn_800C13C4(s32 flags)
     s32 frames;
 
     for (side = 0; side < 2; side++) {
-        bs = &lbl_801BF7E0.side[side];
+        bs = &g_battle.side[side];
         bm = bs->monster;
         for (mon = 0; mon < 3; mon++, bm++) {
-            ms = fn_800AE52C(side, mon);
+            ms = battle_mon_model_slot(side, mon);
             if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
-                id = fn_800A5580(bm->slot->id);
+                id = monster_card_number(bm->slot->id);
                 frames = model_get_anim_length(ms, -1);
-                fn_80096FB8(ms, 1);
-                fn_80096F14(ms, 1);
+                model_set_visible(ms, 1);
+                model_set_track_bounds(ms, 1);
                 if (id != model_get_id(ms)) {
                     model_load(ms, id);
                 }
                 model_set_rot(ms, side == 0 ? &rot : 0);
-                fn_80096418(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
+                model_set_frame0(ms, (f32) (s32) ((f32) frames * ((f32) HSD_Rand() / 65536.0f)));
             } else {
                 model_empty(ms, 0x270F);
             }
@@ -573,19 +573,19 @@ void fn_800C13C4(s32 flags)
     }
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
-            fn_800AD684(side, mon);
+            battle_mon_put_in_place(side, mon);
         }
     }
     if (flags & 4) {
-        fn_800C0B8C(0xFFFF);
+        battle_load_mon_assets(0xFFFF);
     }
 }
 
-/* @fn fn_800C1178 */
-void fn_800C1178(void)
+/* @fn battle_cam_setup */
+void battle_cam_setup(void)
 {
-    BattleState* b = &lbl_801BF7E0;
-    ArenaDef* arena = (ArenaDef*) fn_800A592C(b->arena);
+    BattleState* b = &g_battle;
+    ArenaDef* arena = (ArenaDef*) arena_def_get(b->arena);
     s32 n1;
     s32 n2;
     s32 i;
@@ -634,18 +634,18 @@ void fn_800C1178(void)
     n1 = (s32) (10.0f * ((f32) HSD_Rand() / 65536.0f));
     n2 = (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f));
     while (n1-- != 0) {
-        fn_800B9024(0, 1, 0);
+        battle_cam_cursor_step(0, 1, 0);
     }
     while (n2-- != 0) {
-        fn_800B9024(0, 0, 1);
+        battle_cam_cursor_step(0, 0, 1);
     }
-    fn_800B9698(0, 0, 0);
+    battle_cam_place(0, 0, 0);
 }
 
-/* @fn fn_800C10B4 */
-void fn_800C10B4(void)
+/* @fn battle_cam_fit_positions */
+void battle_cam_fit_positions(void)
 {
-    const ArenaDef* arena = fn_800A592C(lbl_801BF7E0.arena);
+    const ArenaDef* arena = arena_def_get(g_battle.arena);
     Vec eye;
     Vec interest;
     s32 i;
@@ -656,22 +656,22 @@ void fn_800C10B4(void)
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
             cam_set_eye(0, (Vec*) &arena->cam_pos_a[i][j]);
-            fn_800B8DD8(i, j, -1000.0f);
-            fn_800B8DD8(i, j, 20.0f);
+            battle_cam_push_out(i, j, -1000.0f);
+            battle_cam_push_out(i, j, 20.0f);
         }
     }
     cam_set_eye(0, &eye);
 }
 
-/* @fn fn_800C0F4C */
-void fn_800C0F4C(void)
+/* @fn battle_start_music */
+void battle_start_music(void)
 {
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
-    BattleState* b = &lbl_801BF7E0;
-    ArmySlot* as = fn_800A67E8(1, b->side[1].army_slot);
-    Formation* f = fn_800A6A88(1, as->id & 0xF);
+    BattleState* b = &g_battle;
+    ArmySlot* as = army_slot_get(1, b->side[1].army_slot);
+    Formation* f = formation_get(1, as->id & 0xF);
     s32 scene = sys_scene_get(-1);
-    const u16* row = battle_bgm[fn_800A7218()];
+    const u16* row = battle_bgm[game_get_story()];
     s32 cue = row[b->side[1].army_slot == 0];
 
     if (scene != 8) {
@@ -724,12 +724,12 @@ void fn_800C0F48(s32 side, s32 mon, s32 v)
 {
 }
 
-/* @fn fn_800C0DE8 */
-void fn_800C0DE8(s32 flags)
+/* @fn battle_attach_all */
+void battle_attach_all(s32 flags)
 {
     BattleSide* bs;
     BattleMonster* bm;
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 ms;
     ArmySlotMonster* from;
     s32 side;
@@ -739,9 +739,9 @@ void fn_800C0DE8(s32 flags)
     for (side = 0; side < 2; side++) {
         bs = &b->side[side];
         bm = bs->monster;
-        from = &fn_800A69F4(side, bs->army_slot, -1, 0)->monster[0];
+        from = &army_slot_refresh(side, bs->army_slot, -1, 0)->monster[0];
         for (mon = 0; mon < 3; mon++) {
-            fn_800C0B00(bm++, from++);
+            battle_mon_init(bm++, from++);
         }
     }
     if (flags & 8) {
@@ -751,9 +751,9 @@ void fn_800C0DE8(s32 flags)
             /* The model slot reuses `mon`; this loop counts with `ms` (the roles that give the target's registers). */
             for (ms = 0; ms < 3; ms++, bm++) {
                 if (bm->slot != NULL) {
-                    mon = fn_800AE52C(side, ms);
-                    id = fn_800A5580(bm->slot->id);
-                    if (model_get_id(mon) != id || model_is_loaded(mon) == 0 || fn_800B799C(side, ms) == 0) {
+                    mon = battle_mon_model_slot(side, ms);
+                    id = monster_card_number(bm->slot->id);
+                    if (model_get_id(mon) != id || model_is_loaded(mon) == 0 || battle_mon_is_alive(side, ms) == 0) {
                         model_set_alpha(mon, 0);
                     }
                 }
@@ -762,15 +762,15 @@ void fn_800C0DE8(s32 flags)
     }
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
-            fn_800C068C(3, side, mon);
+            battle_apply_traits(3, side, mon);
         }
     }
 }
 
-/* @fn fn_800C0CF4 */
-void fn_800C0CF4(s32 flags, s32 mask)
+/* @fn battle_attach_mask */
+void battle_attach_mask(s32 flags, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mk;
     s32 s;
     s32 m;
@@ -780,43 +780,43 @@ void fn_800C0CF4(s32 flags, s32 mask)
     ArmySlotMonster* from;
 
     mk = mask;
-    while (fn_800AE47C(&mk, &s, &m) != 0) {
+    while (battle_mask_pop(&mk, &s, &m) != 0) {
         bs = &b->side[s];
         bm = &bs->monster[m];
-        as = fn_800A69F4(s, bs->army_slot, -1, 0);
+        as = army_slot_refresh(s, bs->army_slot, -1, 0);
         if ((flags & 2) != 0) {
             from = NULL;
         } else {
             from = &as->monster[m];
         }
-        fn_800C0A0C(bm, from);
+        battle_mon_reset(bm, from);
     }
     if (flags & 8) {
         mk = mask;
-        while (fn_800AE47C(&mk, &s, &m) != 0) {
-            fn_800C068C(3, s, m);
+        while (battle_mask_pop(&mk, &s, &m) != 0) {
+            battle_apply_traits(3, s, m);
         }
     }
     if (flags & 4) {
-        fn_800C0B8C(mask);
+        battle_load_mon_assets(mask);
     }
 }
 
-/* @fn fn_800C0B8C */
-void fn_800C0B8C(s32 mask)
+/* @fn battle_load_mon_assets */
+void battle_load_mon_assets(s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mk;
     s32 s;
     s32 m;
     BattleMonster* bm;
 
     mk = mask;
-    while (fn_800AE47C(&mk, &s, &m) != 0) {
-        fn_800B9BBC(s, m, 0);
+    while (battle_mask_pop(&mk, &s, &m) != 0) {
+        battle_mon_load_sounds(s, m, 0);
     }
     mk = mask;
-    while (fn_800AE47C(&mk, &s, &m) != 0) {
+    while (battle_mask_pop(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
             effect_module_revive(0, MON_FX_B(bm->slot->id));
@@ -826,7 +826,7 @@ void fn_800C0B8C(s32 mask)
         }
     }
     mk = mask;
-    while (fn_800AE47C(&mk, &s, &m) != 0) {
+    while (battle_mask_pop(&mk, &s, &m) != 0) {
         bm = &b->side[s].monster[m];
         if (bm->slot != NULL && bm->slot->id < MONSTER_NONE) {
             effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
@@ -837,8 +837,8 @@ void fn_800C0B8C(s32 mask)
     }
 }
 
-/* @fn fn_800C0B00 */
-void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
+/* @fn battle_mon_init */
+void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
         game_memset(m, 0, sizeof(BattleMonster));
@@ -852,8 +852,8 @@ void fn_800C0B00(BattleMonster* m, ArmySlotMonster* from)
     }
 }
 
-/* @fn fn_800C0A0C */
-void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from)
+/* @fn battle_mon_reset */
+void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
         if (from != NULL) {
@@ -882,11 +882,11 @@ void fn_800C0A0C(BattleMonster* m, ArmySlotMonster* from)
     }
 }
 
-/* @fn fn_800C096C */
-void fn_800C096C(s32 side)
+/* @fn battle_marshal_ability */
+void battle_marshal_ability(s32 side)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleSide* bs = &g_battle.side[side];
+    ArmySlot* as = army_slot_get(side, bs->army_slot);
     const MarshalDef* md;
 
     bs->marshal_active = 0;
@@ -902,8 +902,8 @@ void fn_800C096C(s32 side)
     }
 }
 
-/* @fn fn_800C068C */
-void fn_800C068C(s32 flags, s32 side, s32 mon)
+/* @fn battle_apply_traits */
+void battle_apply_traits(s32 flags, s32 side, s32 mon)
 {
     s32 i;
     s32 n1;
@@ -919,7 +919,7 @@ void fn_800C068C(s32 flags, s32 side, s32 mon)
     s32 v;
     u8 hi;
 
-    bs = &lbl_801BF7E0.side[side];
+    bs = &g_battle.side[side];
     bm = &bs->monster[mon];
     sl = bm->slot;
 
@@ -931,7 +931,7 @@ void fn_800C068C(s32 flags, s32 side, s32 mon)
                 if (def->trait[i].req_level != 0 && def->trait[i].req_level <= st->level) {
                     switch (def->trait[i].kind) {
                     case 1:
-                        fn_800B81C0(bm, 0, def->trait[i].value);
+                        battle_apply_status(bm, 0, def->trait[i].value);
                         break;
                     case 2:
                         bm->f2C.immune = 1;
@@ -1009,7 +1009,7 @@ s32 fn_800C0604(MonsterStats* st)
         return 0;
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
+        sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && sk->category == 0 && sk->sub_effect == 2) {
             return 1;
         }
@@ -1017,10 +1017,10 @@ s32 fn_800C0604(MonsterStats* st)
     return 0;
 }
 
-/* @fn fn_800C0590 */
-void fn_800C0590(void)
+/* @fn battle_exit */
+void battle_exit(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 scene = sys_scene_get(-1);
 
     asset_release(4, 0);
@@ -1031,13 +1031,13 @@ void fn_800C0590(void)
     sys_step_set(b->fl.hud6);
 }
 
-/* @fn fn_800BF650 */
-void fn_800BF650(void)
+/* @fn battle_update */
+void battle_update(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 scene = sys_scene_get(-1);
     s32 dbg = dbg_overlay_get();
-    s32 popups = fn_800AE080();
+    s32 popups = battle_popups_update();
     Vec bb[2];
     Vec pos;
     s32 side = 0;
@@ -1081,16 +1081,16 @@ void fn_800BF650(void)
             return;
         }
         if (b->phase == 5) {
-            fn_800B9024(0, 1, 1);
+            battle_cam_cursor_step(0, 1, 1);
         }
     } else {
         t = cam_is_model_cam_playing() == 0;
         if (b->fl.wait_load) {
             t = 0;
         }
-        fn_80096FB8(0x27, t);
+        model_set_visible(0x27, t);
     }
-    fn_800AA484();
+    ui_dash_step();
     anyfx = cam_fx_update(0, 0);
     anyfx = anyfx | cam_fx_update(0, 1);
     if (anyfx != 0) {
@@ -1118,7 +1118,7 @@ void fn_800BF650(void)
     }
     t = b->hud_dim + b->icon_style;
     b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
-    b->acting = fn_800B899C();
+    b->acting = battle_queue_next();
     if (b->phase >= 2 && b->phase <= 5) {
         if (b->acting <= 0) {
             b->phase = 0x7F;
@@ -1131,15 +1131,15 @@ void fn_800BF650(void)
         } else {
             sel = b->acting;
         }
-        if (fn_800AE47C(&sel, &side, &mon) != 0) {
-            ms = fn_800AE52C(side, mon);
+        if (battle_mask_pop(&sel, &side, &mon) != 0) {
+            ms = battle_mon_model_slot(side, mon);
             if (model_get_center(ms, &pos) != 0 && model_get_bounds_recorded(ms, bb) != 0) {
                 pos.y = 5.0f + bb[1].y;
                 model_set_pos(0x27, &pos);
             } else {
-                fn_80096FB8(0x27, 0);
+                model_set_visible(0x27, 0);
             }
-            ai = fn_800AE5FC(side);
+            ai = battle_side_is_cpu(side);
         }
     }
     if (b->acting > 0) {
@@ -1228,9 +1228,9 @@ void fn_800BF650(void)
     } else if (b->unk412 != 0) {
         b->unk412 = b->unk412 - 0x10;
     }
-    fn_800BA268();
+    battle_score_display_update();
     if (b->hud_407 >= 0x80) {
-        fn_800BA1D8();
+        battle_hp_display_update();
     }
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
@@ -1241,8 +1241,8 @@ void fn_800BF650(void)
         }
         for (i = 0; i < 2; i++) {
             for (j = 0; j < 3; j++) {
-                if (fn_800B799C(i, j) != 0) {
-                    ms = fn_800AE52C(i, j);
+                if (battle_mon_is_alive(i, j) != 0) {
+                    ms = battle_mon_model_slot(i, j);
                     dbg = model_get_alpha(ms);
                     if (snd_group_loaded(i * 3 + j + 1) == 0 || dbg < 0x80) {
                         return;
@@ -1276,8 +1276,8 @@ void fn_800BF650(void)
             scene_request_pop();
             return;
         }
-        res = fn_800BA01C(&out);
-        b->unk415 = res;
+        res = battle_result(&out);
+        b->winner = res;
         if (res == 0) {
             s32 score[2] = { 0, 0 };
 
@@ -1299,36 +1299,36 @@ void fn_800BF650(void)
                     }
                 }
             }
-            fn_800BA658(0, 0x14);
+            battle_add_marshal_exp(0, 0x14);
             if (out == 0) {
-                fn_800BA658(0, 0xA);
+                battle_add_marshal_exp(0, 0xA);
                 fn_800C0F48(0, 0, 6);
                 delay = 0x1E;
             }
             if (full >= count) {
-                fn_800BA658(0, 0x14);
+                battle_add_marshal_exp(0, 0x14);
             }
-            if (out != 0 && b->side[0].unk104 >= (b->side[1].unk104 >> 1)) {
-                fn_800BA658(0, 0x14);
+            if (out != 0 && b->side[0].score >= (b->side[1].score >> 1)) {
+                battle_add_marshal_exp(0, 0x14);
             }
             if (energy != 0) {
-                fn_800BA658(0, energy * 5);
+                battle_add_marshal_exp(0, energy * 5);
             }
-            as = fn_800A67E8(0, b->side[0].army_slot);
-            as1 = fn_800A67E8(1, b->side[1].army_slot);
+            as = army_slot_get(0, b->side[0].army_slot);
+            as1 = army_slot_get(1, b->side[1].army_slot);
             if (as != NULL && as1 != NULL) {
                 d1 = as1->marshal.level - as->marshal.level;
                 if (d1 > 0) {
-                    fn_800BA658(0, d1);
+                    battle_add_marshal_exp(0, d1);
                 }
             }
             d2 = score[1] - score[0];
             if (d2 > 0) {
-                fn_800BA658(0, (score[1] - score[0]) / 50);
+                battle_add_marshal_exp(0, (score[1] - score[0]) / 50);
             }
             for (i = 0; i < 3; i++) {
-                if (fn_800B799C(0, i) != 0) {
-                    fn_800BA728(0, i, 1, 1);
+                if (battle_mon_is_alive(0, i) != 0) {
+                    battle_affinity_drift(0, i, 1, 1);
                 }
             }
             bonus = 6;
@@ -1337,40 +1337,40 @@ void fn_800BF650(void)
             }
             if (scene == 2) {
                 if (out != 0) {
-                    fn_800BA328(0, 0x1F4);
+                    battle_add_score(0, 0x1F4);
                 } else {
-                    fn_800BA328(0, 0x3E8);
+                    battle_add_score(0, 0x3E8);
                 }
                 if (d1 > 0) {
-                    fn_800BA328(0, d1 * 0x32);
+                    battle_add_score(0, d1 * 0x32);
                 }
                 if (d2 > 0) {
-                    fn_800BA328(0, d2);
+                    battle_add_score(0, d2);
                 }
                 if (full >= count) {
-                    fn_800BA328(0, 0x1F4);
+                    battle_add_score(0, 0x1F4);
                 }
             }
             model_set_default_set(0x27, 1);
-            fn_80096B14(0x27, 1);
+            model_play_set(0x27, 1);
         } else if (res == 2) {
-            fn_800BA658(0, 5);
+            battle_add_marshal_exp(0, 5);
             bonus = 2;
         } else {
             if (out == 0) {
                 for (i = 0; i < 3; i++) {
-                    fn_800BA728(0, i, 0, -1);
+                    battle_affinity_drift(0, i, 0, -1);
                 }
                 fn_800C0F48(0, 0, 5);
                 delay = 0x1E;
             }
             model_set_default_set(0x27, 2);
-            fn_80096B14(0x27, 2);
+            model_play_set(0x27, 2);
         }
         if (bonus > 0) {
             for (i = 0; i < 3; i++) {
-                if (fn_800B799C(0, i) != 0) {
-                    fn_800BA474(0, i, bonus);
+                if (battle_mon_is_alive(0, i) != 0) {
+                    battle_add_exp(0, i, bonus);
                 }
             }
         }
@@ -1387,24 +1387,24 @@ void fn_800BF650(void)
             return;
         }
         for (i = 0; i < 2; i++) {
-            if (b->unk415 != 2) {
+            if (b->winner != 2) {
                 t = 0xC;
-                if (b->unk415 == i) {
+                if (b->winner == i) {
                     t = 0xB;
                 }
                 delay = t;
             }
             for (j = 0; j < 3; j++) {
-                if (fn_800B799C(i, j) != 0) {
-                    fn_800AE1F0(delay, fn_800AE52C(i, j), 0, 0, 0x1E, 10, 10);
+                if (battle_mon_is_alive(i, j) != 0) {
+                    battle_popup_spawn(delay, battle_mon_model_slot(i, j), 0, 0, 0x1E, 10, 10);
                 }
             }
         }
         for (i = 0; i < 2; i++) {
-            fn_800BAA78(i);
+            battle_exp_catch_up(i);
         }
         for (i = 0, bs = b->side; i < 2; i++, bs++) {
-            as = fn_800A67E8(i, bs->army_slot);
+            as = army_slot_get(i, bs->army_slot);
             if (as != NULL) {
                 if (as->marshal_rec != NULL) {
                     bs->exp_step_marshal = (as->marshal.exp - as->marshal_rec->exp) / 90;
@@ -1436,7 +1436,7 @@ void fn_800BF650(void)
                 snd_play(0x8700);
                 snd_play(0x8701);
                 snd_play(0x103A);
-            } else if (b->unk415 == 0) {
+            } else if (b->winner == 0) {
                 snd_play(0x8704);
                 snd_play(0x8705);
                 snd_play(0x1041);
@@ -1452,15 +1452,15 @@ void fn_800BF650(void)
                 b->hud_40A = b->hud_40A + 0x10;
                 return;
             }
-            if (fn_800BA5F4(0) != 0) {
-                if (fn_800BA6C4(0) != 0) {
+            if (battle_marshal_exp_display_step(0) != 0) {
+                if (battle_marshal_regrow(0) != 0) {
                     snd_play(0x9007);
                 }
                 delay = 1;
             }
             for (i = 0; i < 3; i++) {
-                if (fn_800BA40C(0, i) != 0) {
-                    if (fn_800BA594(0, i) != 0) {
+                if (battle_exp_display_step(0, i) != 0) {
+                    if (battle_mon_regrow(0, i) != 0) {
                         snd_play(0x9007);
                     }
                     delay = 1;
@@ -1485,13 +1485,13 @@ void fn_800BF650(void)
             && (ai != 1
                 || (b->unk404[2] == 0 && (b->hud_407 == 0 || b->hud_407 >= 0x80) && (b->hud_40C == 0 || b->hud_40C >= 0x80)
                     && (b->unk412 == 0 || b->unk412 >= 0x80)))) {
-            fn_800BC070(side, mon);
+            battle_turn_step(side, mon);
         }
         break;
     }
 }
 
-/* @fn fn_800BC070 */
+/* @fn battle_turn_step */
 /* The shared tails of the attack phases (the original had them written out in every phase). */
 #define BC_WAIT()                \
     do {                         \
@@ -1501,12 +1501,12 @@ void fn_800BF650(void)
         }                        \
     } while (0)
 
-void fn_800BC070(s32 side, s32 mon)
+void battle_turn_step(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
-    s32 ai = fn_800AE5FC(side);
+    s32 ai = battle_side_is_cpu(side);
     u32 pressed = game_pad_query(0, 1, -1);
     u32 rep = game_pad_query(0, 2, -1);
     const MonsterDef* def;
@@ -1540,17 +1540,17 @@ void fn_800BC070(s32 side, s32 mon)
         switch (b->phase) {
         case 0x2:
         case 0x4:
-            fn_800B9698(0, b->acting, b->phase == 4);
+            battle_cam_place(0, b->acting, b->phase == 4);
             b->phase = 5;
             return;
         case 0x3:
             b->phase = 5;
             return;
         case 0x5:
-            if (fn_800AE5FC(side) == 0) {
+            if (battle_side_is_cpu(side) == 0) {
                 e = battle_menu[0].e;
                 handled = 0;
-                fn_800B2CEC(NULL, side, mon, 0, 0, 0);
+                battle_menu_row_build(NULL, side, mon, 0, 0, 0);
                 for (i = 0; i < 7; i++, e++) {
                     if (e->name != NULL && (pressed & e->unk0) != 0) {
                         if (e->enabled) {
@@ -1600,14 +1600,14 @@ void fn_800BC070(s32 side, s32 mon)
                         dy = -1;
                     }
                     if (dx != 0 || dy != 0) {
-                        fn_800B9024(0, dx, dy);
+                        battle_cam_cursor_step(0, dx, dy);
                         b->phase = 4;
                         snd_play(0x9006);
                         return;
                     }
                     if ((s8) stick != 0) {
-                        fn_800B8FF4(-((4.0f * (f32) (s8) stick) / 72.0f));
-                        fn_800B9698(0, 0, 0);
+                        battle_cam_push_out_cur(-((4.0f * (f32) (s8) stick) / 72.0f));
+                        battle_cam_place(0, 0, 0);
                         return;
                     }
                 }
@@ -1622,7 +1622,7 @@ void fn_800BC070(s32 side, s32 mon)
             b->phase = 0x11;
             /* fallthrough */
         case 0x11:
-            fn_800BBF48(side, mon);
+            battle_ai_choose(side, mon);
             return;
         case 0x12:
             if (b->unk412 >= 0x80) {
@@ -1634,11 +1634,11 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x13:
         case 0x14:
             t = b->phase != 0x13;
-            b->unk3F4 = fn_800AE304(b->unk3FC, 0xFF << ((side ^ t) * 8));
+            b->unk3F4 = battle_mask_filter(b->unk3FC, 0xFF << ((side ^ t) * 8));
             if (b->unk3FC & 4) {
                 b->unk3F4 = b->unk3F4 & ~((1 << mon) << (side * 8));
             }
-            fn_800B9698(t + 1, b->unk3F4, 1);
+            battle_cam_place(t + 1, b->unk3F4, 1);
             b->phase = t + 0x15;
             /* fallthrough */
         case 0x15:
@@ -1655,7 +1655,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (rep & 1) {
                     v = 1;
                 }
-                fn_800B9024(t + 1, v, 0);
+                battle_cam_cursor_step(t + 1, v, 0);
                 b->phase = t + 0x13;
                 snd_play(0x9006);
                 return;
@@ -1695,10 +1695,10 @@ void fn_800BC070(s32 side, s32 mon)
             Vec va;
             Vec vb;
             all = b->acting_latch | b->unk3D8;
-            fn_800ACFE0(b->acting_latch, &va);
-            fn_800ACFE0(b->unk3D8, &vb);
+            battle_mask_center(b->acting_latch, &va);
+            battle_mask_center(b->unk3D8, &vb);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             vb.y = 0.0f;
             va.y = 0.0f;
@@ -1707,8 +1707,8 @@ void fn_800BC070(s32 side, s32 mon)
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 0);
-            fn_800BA474(side, mon, 4);
-            fn_800BA328(side, 0x64);
+            battle_add_exp(side, mon, 4);
+            battle_add_score(side, 0x64);
             effect_module_load(0, MON_FX_B(bm->slot->id), 2, 0);
             b->phase = 0x18;
             b->timer = 6;
@@ -1717,7 +1717,7 @@ void fn_800BC070(s32 side, s32 mon)
         }
         case 0x18:
             f = (f32) (6 - b->timer) * 0.25f;
-            fn_800B3AB0(side, mon, f < 1.0f ? f : 1.0f);
+            battle_mon_turn(side, mon, f < 1.0f ? f : 1.0f);
             BC_WAIT();
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
@@ -1725,14 +1725,14 @@ void fn_800BC070(s32 side, s32 mon)
                 s32 sel;
                 s32 s;
                 s32 m;
-                ms = fn_800AE52C(side, mon);
+                ms = battle_mon_model_slot(side, mon);
                 sel = b->unk3D8;
-                fn_80096B14(ms, 1);
+                model_play_set(ms, 1);
                 b->unk3F0 = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->unk3EC = 0;
-                while (fn_800AE47C(&sel, &s, &m) != 0) {
-                    if (fn_800B76F0(side, mon, s, m) != 0) {
+                while (battle_mask_pop(&sel, &s, &m) != 0) {
+                    if (battle_target_dodges(side, mon, s, m) != 0) {
                         b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
                     }
                 }
@@ -1742,7 +1742,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x1A:
-            if (fn_800B7578(side, mon, b->unk3D8, b->unk3EC) != 0) {
+            if (battle_run_attack_basic(side, mon, b->unk3D8, b->unk3EC) != 0) {
                 b->phase = 0x1B;
                 b->timer = 6;
                 b->fl.hud4 = 1;
@@ -1751,9 +1751,9 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x1B:
             f = (f32) (6 - b->timer) * 0.25f;
-            fn_800B3AB0(side, mon, 1.0f - (f < 1.0f ? f : 1.0f));
+            battle_mon_turn(side, mon, 1.0f - (f < 1.0f ? f : 1.0f));
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
 
@@ -1782,7 +1782,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 4) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFF << (side * 8));
+                b->unk3D8 = battle_mask_filter(t, 0xFF << (side * 8));
                 b->phase = kind + 0x1C;
                 return;
             case 2:
@@ -1803,7 +1803,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 4) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFF << ((side ^ 1) * 8));
+                b->unk3D8 = battle_mask_filter(t, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + 0x1C;
                 return;
             case 5:
@@ -1811,7 +1811,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 4) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFFFF);
+                b->unk3D8 = battle_mask_filter(t, 0xFFFF);
                 b->phase = kind + 0x1C;
                 return;
             case 6:
@@ -1825,9 +1825,9 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 4) {
                     t = 2;
                 }
-                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
                 t |= 1 << (tm - 3);
-                v = fn_800AE304(t, 0xFFFF);
+                v = battle_mask_filter(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
@@ -1837,8 +1837,8 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 4) {
                     t = 2;
                 }
-                b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | 0x400, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
+                v = battle_mask_filter(t | 0x400, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
@@ -1851,15 +1851,15 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x1C:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x25;
@@ -1875,14 +1875,14 @@ void fn_800BC070(s32 side, s32 mon)
                     s32 all;
                     s32 s;
                     s32 m;
-                    ms = fn_800AE52C(side, mon);
+                    ms = battle_mon_model_slot(side, mon);
                     all = b->unk3D8;
-                    fn_80096B14(ms, 3);
+                    model_play_set(ms, 3);
                     b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                     effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
-                    while (fn_800AE47C(&all, &s, &m) != 0) {
-                        if (fn_800B6A4C(side, mon, s, m) != 0) {
+                    while (battle_mask_pop(&all, &s, &m) != 0) {
+                        if (battle_special_attack_lands(side, mon, s, m) != 0) {
                             b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
                         }
                     }
@@ -1892,7 +1892,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x27:
-            if (fn_800B68A0(side, mon, b->unk3D8, b->unk3EC) != 0) {
+            if (battle_run_special_attack_weaken(side, mon, b->unk3D8, b->unk3EC) != 0) {
                 b->phase = 0x28;
                 b->timer = 0;
                 b->fl.hud4 = 1;
@@ -1901,43 +1901,43 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x28:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x1D:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             lk = bm->f29.link_a;
             if (lk < 3) {
                 v = bs->monster[lk].energy - 2;
                 bs->monster[lk].energy = EFFECT_MAX0(v);
-                fn_800BA474(side, bm->f29.link_a, 6);
-                fn_800BA328(side, 0x1F4);
+                battle_add_exp(side, bm->f29.link_a, 6);
+                battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
-                    fn_800BA328(side, 0x64);
+                    battle_add_score(side, 0x64);
                 }
-                fn_800B8938(side, bm->f29.link_a);
+                battle_queue_remove(side, bm->f29.link_a);
             }
             lk = bm->f29.link_b;
             if (lk < 3) {
                 v = bs->monster[lk].energy - 2;
                 bs->monster[lk].energy = EFFECT_MAX0(v);
-                fn_800BA474(side, bm->f29.link_b, 6);
-                fn_800BA328(side, 0x1F4);
+                battle_add_exp(side, bm->f29.link_b, 6);
+                battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
-                    fn_800BA328(side, 0x64);
+                    battle_add_score(side, 0x64);
                 }
-                fn_800B8938(side, bm->f29.link_b);
+                battle_queue_remove(side, bm->f29.link_b);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x29;
@@ -1949,7 +1949,7 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2A;
         case 0x2A:
-                fn_800AE52C(side, mon);
+                battle_mon_model_slot(side, mon);
                 lk = bm->f29.link_a;
                 mask = b->acting_latch | (b->acting_latch << 16);
                 if (lk < 3) {
@@ -1963,7 +1963,7 @@ void fn_800BC070(s32 side, s32 mon)
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2B;
         case 0x2B:
-                if (fn_800B62F8(side, mon, b->unk3D8) != 0) {
+                if (battle_run_special_attack(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x2C;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -1973,21 +1973,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x2C:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x1E:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x2D;
@@ -1999,13 +1999,13 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x2E;
         case 0x2E:
-                ms = fn_800AE52C(side, mon);
-                fn_80096B14(ms, 3);
+                ms = battle_mon_model_slot(side, mon);
+                model_play_set(ms, 3);
                 b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x2F;
         case 0x2F:
-                if (fn_800B5E0C(side, mon, b->unk3D8) != 0) {
+                if (battle_run_heal_percent(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x30;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2015,21 +2015,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x30:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x1F:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x31;
@@ -2045,14 +2045,14 @@ void fn_800BC070(s32 side, s32 mon)
                     s32 all;
                     s32 s;
                     s32 m;
-                    ms = fn_800AE52C(side, mon);
+                    ms = battle_mon_model_slot(side, mon);
                     all = b->unk3D8;
-                    fn_80096B14(ms, 3);
+                    model_play_set(ms, 3);
                     b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                     effect_set_delay(b->unk3F0, 1);
                     b->unk3EC = 0;
-                    while (fn_800AE47C(&all, &s, &m) != 0) {
-                        if (fn_800B5C1C(side, mon, s, m) != 0) {
+                    while (battle_mask_pop(&all, &s, &m) != 0) {
+                        if (battle_special_lands(side, mon, s, m) != 0) {
                             b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
                         }
                     }
@@ -2062,7 +2062,7 @@ void fn_800BC070(s32 side, s32 mon)
             }
             break;
         case 0x33:
-            if (fn_800B5AE4(side, mon, b->unk3D8, b->unk3EC) != 0) {
+            if (battle_run_special_status(side, mon, b->unk3D8, b->unk3EC) != 0) {
                 b->phase = 0x34;
                 b->timer = 0;
                 b->fl.hud4 = 1;
@@ -2071,21 +2071,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x34:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x20:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x35;
@@ -2097,13 +2097,13 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x36;
         case 0x36:
-                ms = fn_800AE52C(side, mon);
-                fn_80096B14(ms, 3);
+                ms = battle_mon_model_slot(side, mon);
+                model_play_set(ms, 3);
                 b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x37;
         case 0x37:
-                if (fn_800B5918(side, mon, b->unk3D8) != 0) {
+                if (battle_run_revive_plain(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x38;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2113,21 +2113,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x38:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x21:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x39;
@@ -2139,13 +2139,13 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3A;
         case 0x3A:
-                ms = fn_800AE52C(side, mon);
-                fn_80096B14(ms, 3);
+                ms = battle_mon_model_slot(side, mon);
+                model_play_set(ms, 3);
                 b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3B;
         case 0x3B:
-                if (fn_800B5730(side, mon, b->unk3D8) != 0) {
+                if (battle_run_attack(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x3C;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2155,21 +2155,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x3C:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x22:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x3D;
@@ -2181,13 +2181,13 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x3E;
         case 0x3E:
-                ms = fn_800AE52C(side, mon);
-                fn_80096B14(ms, 3);
+                ms = battle_mon_model_slot(side, mon);
+                model_play_set(ms, 3);
                 b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x3F;
         case 0x3F:
-                if (fn_800B55C4(side, mon, b->unk3D8) != 0) {
+                if (battle_run_initiative(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x40;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2197,21 +2197,21 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x40:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x23:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 2;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 1);
-            fn_800BA474(side, mon, 6);
-            fn_800BA328(side, 0x1F4);
+            battle_add_exp(side, mon, 6);
+            battle_add_score(side, 0x1F4);
             if (def->fx.target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = 0x41;
@@ -2223,13 +2223,13 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x42;
         case 0x42:
-                ms = fn_800AE52C(side, mon);
-                fn_80096B14(ms, 3);
+                ms = battle_mon_model_slot(side, mon);
+                model_play_set(ms, 3);
                 b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x43;
         case 0x43:
-                if (fn_800B5458(side, mon, b->unk3D8) != 0) {
+                if (battle_run_energy(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x44;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2239,11 +2239,11 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x44:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0xD:
-            fn_800B9698(0, b->acting_latch, 1);
+            battle_cam_place(0, b->acting_latch, 1);
             b->phase = 8;
             /* fallthrough */
         case 0x8:
@@ -2252,7 +2252,7 @@ void fn_800BC070(s32 side, s32 mon)
             e = battle_menu[1].e;
             handled = 0;
             b->banner = 2;
-            fn_800B2CEC(NULL, side, mon, 1, 0, 0);
+            battle_menu_row_build(NULL, side, mon, 1, 0, 0);
             for (i = 0; i < 7; i++, e++) {
                 if (e->name != NULL && (pressed & e->unk0) != 0) {
                     if (e->enabled) {
@@ -2291,23 +2291,23 @@ void fn_800BC070(s32 side, s32 mon)
                     dy = -1;
                 }
                 if (dx != 0 || dy != 0) {
-                    fn_800B9024(0, dx, dy);
+                    battle_cam_cursor_step(0, dx, dy);
                     b->phase = 0xD;
                     snd_play(0x9006);
                     return;
                 }
                 if ((s8) stick != 0) {
-                    fn_800B8FF4(-((4.0f * (f32) (s8) stick) / 72.0f));
-                    fn_800B9698(0, 0, 0);
+                    battle_cam_push_out_cur(-((4.0f * (f32) (s8) stick) / 72.0f));
+                    battle_cam_place(0, 0, 0);
                     return;
                 }
             }
             break;
         case 0xF:
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             kind = sk->effect;
             if (kind == 6) {
-                combo = fn_800B9C60(side);
+                combo = battle_side_combo(side);
                 if (combo >= 0) {
                     v = 0xFF << (side * 8);
                     b->unk3E8 = 0;
@@ -2339,7 +2339,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 1) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFF << (side * 8));
+                b->unk3D8 = battle_mask_filter(t, 0xFF << (side * 8));
                 b->phase = kind + 0x45;
                 return;
             case 2:
@@ -2360,7 +2360,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 1) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFF << ((side ^ 1) * 8));
+                b->unk3D8 = battle_mask_filter(t, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + 0x45;
                 return;
             case 5:
@@ -2368,7 +2368,7 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 1) {
                     t = 2;
                 }
-                b->unk3D8 = fn_800AE304(t, 0xFFFF);
+                b->unk3D8 = battle_mask_filter(t, 0xFFFF);
                 b->phase = kind + 0x45;
                 return;
             case 6:
@@ -2382,9 +2382,9 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 1) {
                     t = 2;
                 }
-                b->unk3E8 = fn_800AE304(t, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
                 t |= 1 << (tm - 3);
-                v = fn_800AE304(t, 0xFFFF);
+                v = battle_mask_filter(t, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
@@ -2394,8 +2394,8 @@ void fn_800BC070(s32 side, s32 mon)
                 if (kind == 1) {
                     t = 2;
                 }
-                b->unk3E8 = fn_800AE304(t, 0xFFFF);
-                v = fn_800AE304(t | 0x400, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
+                v = battle_mask_filter(t | 0x400, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
@@ -2407,17 +2407,17 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x45:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x4E;
@@ -2429,12 +2429,12 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x4F;
         case 0x4F:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x50;
         case 0x50:
-                if (fn_800B52E4(side, mon, b->unk3D8) != 0) {
+                if (battle_run_heal(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x51;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2444,22 +2444,22 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x51:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x46:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x52;
@@ -2471,12 +2471,12 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x53;
         case 0x53:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x54;
         case 0x54:
-                if (fn_800B50CC(side, mon, b->unk3D8) != 0) {
+                if (battle_run_revive(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x55;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2486,22 +2486,22 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x55:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x47:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x56;
@@ -2513,12 +2513,12 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x57;
         case 0x57:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x58;
         case 0x58:
-                if (fn_800B4E44(side, mon, b->unk3D8) != 0) {
+                if (battle_run_damage(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x59;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2528,22 +2528,22 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x59:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x48:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5A;
@@ -2555,12 +2555,12 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5B;
         case 0x5B:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x5C;
         case 0x5C:
-                if (fn_800B494C(side, mon, b->unk3D8) != 0) {
+                if (battle_run_skill_status(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x5D;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2570,22 +2570,22 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x5D:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x49:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x5E;
@@ -2598,14 +2598,14 @@ void fn_800BC070(s32 side, s32 mon)
                 b->phase = 0x5F;
         case 0x5F:
                 mask = b->unk3D8;
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 if (sk->sub_effect == 5) {
                     t = (mon + 1) % 3;
                     v = (mon + 2) % 3;
-                    if (fn_800B799C(side, t) != 0) {
+                    if (battle_mon_is_alive(side, t) != 0) {
                         mask |= (1 << t) << (side * 8);
                     }
-                    if (fn_800B799C(side, v) != 0) {
+                    if (battle_mon_is_alive(side, v) != 0) {
                         mask |= (1 << v) << (side * 8);
                     }
                 }
@@ -2613,7 +2613,7 @@ void fn_800BC070(s32 side, s32 mon)
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x60;
         case 0x60:
-                if (fn_800B4760(side, mon, b->unk3D8) != 0) {
+                if (battle_run_buff(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x61;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2623,22 +2623,22 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x61:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x4A:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (sk->target_mode == 4) {
-                fn_800BA328(side, 0x64);
+                battle_add_score(side, 0x64);
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x62;
@@ -2650,12 +2650,12 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x63;
         case 0x63:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x64;
         case 0x64:
-                if (fn_800B43F0(side, mon, b->unk3D8) != 0) {
+                if (battle_run_debuff(side, mon, b->unk3D8) != 0) {
                     b->phase = 0x65;
                     b->timer = 0;
                     b->fl.hud4 = 1;
@@ -2665,7 +2665,7 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x65:
             BC_WAIT();
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0x4B:
@@ -2675,25 +2675,25 @@ void fn_800BC070(s32 side, s32 mon)
             s32 m;
             s32 mask;
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             combo = -1;
-            fn_800B9698(side + 1, all, 1);
+            battle_cam_place(side + 1, all, 1);
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             all = b->unk3D8;
-            while (fn_800AE47C(&all, &s, &m) != 0) {
-                combo = fn_800B9D88(side, mon, s, m);
+            while (battle_mask_pop(&all, &s, &m) != 0) {
+                combo = battle_pair_combo(side, mon, s, m);
                 if (combo >= 0) {
                     break;
                 }
             }
             if (combo < 0) {
                 mask = b->unk3E8 | (b->acting_latch | b->unk3D8);
-                while (fn_800AE47C(&mask, &s, &m) != 0) {
-                    fn_800AE1F0(0, fn_800AE52C(s, m), 0, 0, 10, 10, 10);
+                while (battle_mask_pop(&mask, &s, &m) != 0) {
+                    battle_popup_spawn(0, battle_mon_model_slot(s, m), 0, 0, 10, 10, 10);
                 }
                 b->phase = 0x6A;
                 b->timer = 0;
@@ -2710,13 +2710,13 @@ void fn_800BC070(s32 side, s32 mon)
             }
         case 0x4D:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
-            fn_800B9698(side + 1, all, 1);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
+            battle_cam_place(side + 1, all, 1);
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             b->phase = 0x66;
             b->timer = 0;
@@ -2727,15 +2727,15 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x67;
         case 0x67:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x68;
         case 0x68:
-                if (fn_800B4264(side, mon, b->unk3FC) != 0) {
+                if (battle_run_summon_targets(side, mon, b->unk3FC) != 0) {
                     t = 1 << b->unk3FC;
                     b->acting_latch = t << (side * 8);
-                    fn_800B88D8(side, b->unk3FC);
+                    battle_queue_reset(side, b->unk3FC);
                     b->phase = 0x69;
                     return;
                 }
@@ -2744,8 +2744,8 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x69:
             if (snd_group_loaded(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
                 effect_slot_set_pause(b->unk3F0, 0);
-                fn_800C10B4();
-                fn_800B9698(0, 0, 0);
+                battle_cam_fit_positions();
+                battle_cam_place(0, 0, 0);
                 b->phase = 0x6A;
                 b->timer = 0;
                 return;
@@ -2755,7 +2755,7 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
-                fn_800B8918();
+                battle_queue_advance();
                 b->phase = 2;
                 return;
             }
@@ -2766,19 +2766,19 @@ void fn_800BC070(s32 side, s32 mon)
             s32 m;
             s32 mask;
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
-            sk = fn_800A5660(st->skill[b->skill_slot].id);
+            sk = skill_def_get(st->skill[b->skill_slot].id);
             if (ai == 0) {
-                fn_800B9698(0, all, 1);
+                battle_cam_place(0, all, 1);
             }
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x96);
+            battle_add_score(side, 0x96);
             if (!bs->marshal_active) {
                 mask = b->unk3E8 | (b->acting_latch | b->unk3D8);
-                while (fn_800AE47C(&mask, &s, &m) != 0) {
-                    fn_800AE1F0(0, fn_800AE52C(s, m), 0, 0, 10, 10, 10);
+                while (battle_mask_pop(&mask, &s, &m) != 0) {
+                    battle_popup_spawn(0, battle_mon_model_slot(s, m), 0, 0, 10, 10, 10);
                 }
                 b->phase = 0x70;
                 b->timer = 0;
@@ -2799,14 +2799,14 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x6C;
         case 0x6C:
-                sk = fn_800A5660(st->skill[b->skill_slot].id);
+                sk = skill_def_get(st->skill[b->skill_slot].id);
                 b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x6D;
         case 0x6D:
-                if (fn_800B3FF8(side, mon, 0) != 0) {
+                if (battle_run_summon(side, mon, 0) != 0) {
                     b->acting_latch = 1 << (side * 8);
-                    fn_800B88D8(side, 0);
+                    battle_queue_reset(side, 0);
                     b->phase = 0x6E;
                     return;
                 }
@@ -2814,15 +2814,15 @@ void fn_800BC070(s32 side, s32 mon)
             break;
         case 0x6E:
             if (snd_group_loaded(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
-                fn_800C159C(b->arena, b->unk3F8);
+                battle_build_arena(b->arena, b->unk3F8);
                 b->phase = 0x6F;
                 return;
             }
             break;
         case 0x6F:
             if (dvd_any_pending() == 0) {
-                fn_800C1178();
-                fn_800D378C(b->unk3F8 + 0x055D4A80);
+                battle_cam_setup();
+                evt_start_id(b->unk3F8 + 0x055D4A80);
                 b->phase = 0x70;
                 b->timer = 0;
                 return;
@@ -2832,7 +2832,7 @@ void fn_800BC070(s32 side, s32 mon)
             if (effect_slot_status(b->unk3F0) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
-                fn_800B8918();
+                battle_queue_advance();
                 b->phase = 2;
                 return;
             }
@@ -2852,15 +2852,15 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x7D:
             handled = 0;
             e = battle_menu[2].e;
-            if (fn_800A9F10(-1) == 0) {
-                fn_800B2CEC(NULL, side, mon, 2, 0, 0);
+            if (ui_box_moving(-1) == 0) {
+                battle_menu_row_build(NULL, side, mon, 2, 0, 0);
                 for (i = 0; i < 7; i++, e++) {
                     if (e->name != NULL && (pressed & e->unk0) != 0) {
                         if (e->enabled) {
                             switch (e->unk0) {
                             case 0x100:
                                 b->phase = 0x7E;
-                                b->unk410 = 0;
+                                b->marker_fade = 0;
                                 snd_play(0x9002);
                                 break;
                             case 0x800:
@@ -2909,8 +2909,8 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x7E:
             handled = 0;
             e = battle_menu[3].e;
-            if (fn_800A9F10(-1) == 0) {
-                fn_800B2CEC(NULL, side, mon, 3, 0, 0);
+            if (ui_box_moving(-1) == 0) {
+                battle_menu_row_build(NULL, side, mon, 3, 0, 0);
                 for (i = 0; i < 7; i++, e++) {
                     if (e->name != NULL && (pressed & e->unk0) != 0) {
                         if (e->enabled) {
@@ -2966,7 +2966,7 @@ void fn_800BC070(s32 side, s32 mon)
             b->phase = 0x72;
         case 0x72:
             b->unk3FC = 0;
-            if (fn_800B9EBC(side) != 0) {
+            if (battle_flee_roll(side) != 0) {
                 b->unk3FC = 1;
             }
             b->phase = 0x73;
@@ -2975,20 +2975,20 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x74:
             if (b->unk3FC != 0) {
                 bs->unk_b2 = 1;
-                fn_800AE1F0(2, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+                battle_popup_spawn(2, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
             } else {
-                fn_800AE1F0(0, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
+                battle_popup_spawn(0, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
             }
             for (i = 0; i < 3; i++) {
-                fn_800BA728(side, i, 0, -1);
+                battle_affinity_drift(side, i, 0, -1);
             }
-            fn_800B8918();
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0xB:
             v = bm->energy - 1;
             bm->energy = EFFECT_MAX0(v);
-            fn_800BA328(side, 0x12C);
+            battle_add_score(side, 0x12C);
             b->phase = 0x75;
             b->timer = 0;
             /* fallthrough */
@@ -3001,12 +3001,12 @@ void fn_800BC070(s32 side, s32 mon)
             b->phase = 0x78;
         case 0x78:
             bm->f29.guard = 1;
-            fn_800AE1F0(1, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
-            fn_800B8918();
+            battle_popup_spawn(1, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
+            battle_queue_advance();
             b->phase = 2;
             return;
         case 0xC:
-            fn_800BA328(side, -0x32);
+            battle_add_score(side, -0x32);
             b->phase = 0x79;
             /* fallthrough */
         case 0x79:
@@ -3017,28 +3017,28 @@ void fn_800BC070(s32 side, s32 mon)
         case 0x7B:
             b->phase = 0x7C;
         case 0x7C:
-            fn_800AE1F0(3, fn_800AE52C(side, mon), 0, 0, 10, 10, 10);
-            fn_800B8918();
+            battle_popup_spawn(3, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
+            battle_queue_advance();
             b->phase = 2;
             break;
         }
     }
 }
 
-/* @fn fn_800BBF48 */
-void fn_800BBF48(s32 side, s32 mon)
+/* @fn battle_ai_choose */
+void battle_ai_choose(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
-    if (fn_800B80CC(side, mon) & 0x40) {
-        if (fn_800BB64C(side, mon) == 0) {
+    if (battle_mon_status_mask(side, mon) & 0x40) {
+        if (battle_ai_attack(side, mon) == 0) {
             goto set_phase;
         }
         return;
     }
-    if (fn_800BBDB4(side, mon) == 0 && fn_800BBBB4(side, mon) == 0 && fn_800BB934(side, mon) == 0 && fn_800BB780(side, mon) == 0
-        && fn_800BB4EC(side, mon) == 0 && fn_800BB354(side, mon) == 0 && fn_800BB2BC(side, mon) == 0 && fn_800BB224(side, mon) == 0) {
-        if (fn_800BB64C(side, mon) == 0) {
+    if (battle_ai_revive(side, mon) == 0 && battle_ai_heal(side, mon) == 0 && battle_ai_combo(side, mon) == 0 && battle_ai_cure(side, mon) == 0
+        && battle_ai_special(side, mon) == 0 && battle_ai_skill_card(side, mon) == 0 && fn_800BB2BC(side, mon) == 0 && fn_800BB224(side, mon) == 0) {
+        if (battle_ai_attack(side, mon) == 0) {
             goto set_phase;
         }
     }
@@ -3047,10 +3047,10 @@ set_phase:
     b->phase = 0xC;
 }
 
-/* @fn fn_800BBDB4 */
-s32 fn_800BBDB4(s32 side, s32 mon)
+/* @fn battle_ai_revive */
+s32 battle_ai_revive(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* bs = &b->side[side];
     MonsterStats* st = &bs->monster[mon].slot->stats;
     const MonsterDef* def;
@@ -3060,14 +3060,14 @@ s32 fn_800BBDB4(s32 side, s32 mon)
     s32 pick;
     s32 i;
 
-    targets = fn_800AE304(2, 0xFF << (side * 8));
+    targets = battle_mask_filter(2, 0xFF << (side * 8));
     if (targets == 0) {
         return 0;
     }
-    if ((targets & fn_800B7ED4(side, mon, &excluded)) != 0) {
+    if ((targets & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bs->monster[mon].slot->def;
         if (def->fx.target_kind == 4) {
-            pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+            pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
             b->unk3D8 = pick;
             b->unk3E8 = excluded & ~pick;
             b->banner = 1;
@@ -3078,9 +3078,9 @@ s32 fn_800BBDB4(s32 side, s32 mon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
-        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 1 && (targets & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
-            pick = fn_800BABB8(side, mon, sk->target_mode, targets);
+        sk = skill_def_get(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 1 && (targets & battle_skill_targets(side, mon, st->skill[i].id, &excluded)) != 0) {
+            pick = battle_pick_target(side, mon, sk->target_mode, targets);
             b->unk3D8 = pick;
             b->unk3E8 = excluded & ~pick;
             b->skill_slot = i;
@@ -3094,10 +3094,10 @@ s32 fn_800BBDB4(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BBBB4 */
-s32 fn_800BBBB4(s32 side, s32 mon)
+/* @fn battle_ai_heal */
+s32 battle_ai_heal(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* bm = &b->side[side].monster[mon];
     s32 sm = 0xFF << (side * 8);
     MonsterStats* st = &bm->slot->stats;
@@ -3107,17 +3107,17 @@ s32 fn_800BBBB4(s32 side, s32 mon)
     s32 excluded;
     s32 i;
 
-    alive = fn_800AE304(1, sm);
-    if ((alive & fn_800BADC0(sm, 0, 0, 0x32)) == 0) {
+    alive = battle_mask_filter(1, sm);
+    if ((alive & battle_mask_filter_stat(sm, 0, 0, 0x32)) == 0) {
         return 0;
     }
-    if ((alive & fn_800B7ED4(side, mon, &excluded)) != 0) {
+    if ((alive & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bm->slot->def;
         if (def->fx.target_kind == 2) {
             if (def->fx.target_mode == 0) {
-                b->unk3D8 = fn_800BADC0(sm, 0x80, 0, 0x32);
+                b->unk3D8 = battle_mask_filter_stat(sm, 0x80, 0, 0x32);
             } else {
-                b->unk3D8 = fn_800BABB8(side, mon, def->fx.target_mode, alive);
+                b->unk3D8 = battle_pick_target(side, mon, def->fx.target_mode, alive);
             }
             b->unk3E8 = excluded & ~b->unk3D8;
             b->banner = 1;
@@ -3128,12 +3128,12 @@ s32 fn_800BBBB4(s32 side, s32 mon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
-        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 0 && (alive & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
+        sk = skill_def_get(st->skill[i].id);
+        if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 0 && (alive & battle_skill_targets(side, mon, st->skill[i].id, &excluded)) != 0) {
             if (sk->target_mode == 0) {
-                b->unk3D8 = fn_800BADC0(sm, 0x80, 0, 0x32);
+                b->unk3D8 = battle_mask_filter_stat(sm, 0x80, 0, 0x32);
             } else {
-                b->unk3D8 = fn_800BABB8(side, mon, sk->target_mode, alive);
+                b->unk3D8 = battle_pick_target(side, mon, sk->target_mode, alive);
             }
             b->skill_slot = i;
             b->unk3E8 = excluded & ~b->unk3D8;
@@ -3147,8 +3147,8 @@ s32 fn_800BBBB4(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BB934 */
-s32 fn_800BB934(s32 side, s32 mon)
+/* @fn battle_ai_combo */
+s32 battle_ai_combo(s32 side, s32 mon)
 {
     s32 sh;
     s32 n1;
@@ -3161,15 +3161,15 @@ s32 fn_800BB934(s32 side, s32 mon)
     s32 combo;
     MonsterStats* st;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     st = &b->side[side].monster[mon].slot->stats;
     sh = side * 8;
     self = (1 << mon) << sh;
 
     sm = 0xFF << sh;
-    combo = fn_800BADC0(sm, 0, 0, 0x1E);
+    combo = battle_mask_filter_stat(sm, 0, 0, 0x1E);
     if ((combo & self) == 0) {
-        combo = fn_800BADC0(sm, 5, 1, 1);
+        combo = battle_mask_filter_stat(sm, 5, 1, 1);
         if ((combo & self) == 0) {
             return 0;
         }
@@ -3177,9 +3177,9 @@ s32 fn_800BB934(s32 side, s32 mon)
     n1 = (mon + 1) % 3;
     n2 = (mon + 2) % 3;
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
+        sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 6) {
-            combo = fn_800B9C60(side);
+            combo = battle_side_combo(side);
             if (combo >= 0) {
                 b->unk3F8 = combo;
                 b->unk3E8 = 0;
@@ -3193,8 +3193,8 @@ s32 fn_800BB934(s32 side, s32 mon)
                 b->unk404[0] = 0x4D;
                 return 1;
             }
-            if (fn_800B799C(side, n1) != 0) {
-                combo = fn_800B9D88(side, mon, side, n1);
+            if (battle_mon_is_alive(side, n1) != 0) {
+                combo = battle_pair_combo(side, mon, side, n1);
                 if (combo >= 0) {
                     b->unk3F8 = combo;
                     b->unk3E8 = 0;
@@ -3209,8 +3209,8 @@ s32 fn_800BB934(s32 side, s32 mon)
                     return 1;
                 }
             }
-            if (fn_800B799C(side, n2) != 0) {
-                combo = fn_800B9D88(side, mon, side, n2);
+            if (battle_mon_is_alive(side, n2) != 0) {
+                combo = battle_pair_combo(side, mon, side, n2);
                 if (combo >= 0) {
                     b->unk3F8 = combo;
                     b->unk3E8 = 0;
@@ -3230,10 +3230,10 @@ s32 fn_800BB934(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BB780 */
-s32 fn_800BB780(s32 side, s32 mon)
+/* @fn battle_ai_cure */
+s32 battle_ai_cure(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* bs = &b->side[side];
     MonsterStats* st = &bs->monster[mon].slot->stats;
     const MonsterDef* def;
@@ -3243,14 +3243,14 @@ s32 fn_800BB780(s32 side, s32 mon)
     s32 pick;
     s32 i;
 
-    targets = fn_800BADC0(0xFF << (side * 8), 4, 4, 4);
+    targets = battle_mask_filter_stat(0xFF << (side * 8), 4, 4, 4);
     if (targets == 0) {
         return 0;
     }
-    if ((targets & fn_800B7ED4(side, mon, &excluded)) != 0) {
+    if ((targets & battle_special_ready(side, mon, &excluded)) != 0) {
         def = bs->monster[mon].slot->def;
         if (def->fx.target_kind == 3 && def->fx.eff_val2 == 0) {
-            pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+            pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
             b->unk3D8 = pick;
             b->unk3E8 = excluded & ~pick;
             b->banner = 1;
@@ -3261,10 +3261,10 @@ s32 fn_800BB780(s32 side, s32 mon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
+        sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 3 && sk->value2 == 0
-            && (targets & fn_800B7A00(side, mon, st->skill[i].id, &excluded)) != 0) {
-            pick = fn_800BABB8(side, mon, sk->target_mode, targets);
+            && (targets & battle_skill_targets(side, mon, st->skill[i].id, &excluded)) != 0) {
+            pick = battle_pick_target(side, mon, sk->target_mode, targets);
             b->unk3D8 = pick;
             b->unk3E8 = excluded & ~pick;
             b->skill_slot = i;
@@ -3278,21 +3278,21 @@ s32 fn_800BB780(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BB64C */
-s32 fn_800BB64C(s32 side, s32 mon)
+/* @fn battle_ai_attack */
+s32 battle_ai_attack(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 pick;
     s32 enemies = 0xFF << ((side ^ 1) * 8);
 
-    pick = fn_800BADC0(enemies, 0x80, 0, 0x1E);
+    pick = battle_mask_filter_stat(enemies, 0x80, 0, 0x1E);
     if (pick == 0) {
         if ((s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
-            pick = fn_800BADC0(enemies, 0x81, 5, 0);
+            pick = battle_mask_filter_stat(enemies, 0x81, 5, 0);
         }
         if (pick == 0) {
-            pick = fn_800AE304(1, enemies);
-            pick = fn_800BABB8(side, mon, 3, pick);
+            pick = battle_mask_filter(1, enemies);
+            pick = battle_pick_target(side, mon, 3, pick);
             if (pick == 0) {
                 return 0;
             }
@@ -3306,10 +3306,10 @@ s32 fn_800BB64C(s32 side, s32 mon)
     return 1;
 }
 
-/* @fn fn_800BB4EC */
-s32 fn_800BB4EC(s32 side, s32 mon)
+/* @fn battle_ai_special */
+s32 battle_ai_special(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* bm = &b->side[side].monster[mon];
     const MonsterDef* def;
     s32 kind;
@@ -3317,7 +3317,7 @@ s32 fn_800BB4EC(s32 side, s32 mon)
     s32 excluded;
     s32 pick;
 
-    targets = fn_800B7ED4(side, mon, &excluded);
+    targets = battle_special_ready(side, mon, &excluded);
     if (targets != 0 && (s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
         def = bm->slot->def;
         kind = def->fx.target_kind;
@@ -3333,7 +3333,7 @@ s32 fn_800BB4EC(s32 side, s32 mon)
                 return 0;
             }
         }
-        pick = fn_800BABB8(side, mon, def->fx.target_mode, targets);
+        pick = battle_pick_target(side, mon, def->fx.target_mode, targets);
         b->unk3D8 = pick;
         b->unk3E8 = excluded & ~pick;
         b->banner = 1;
@@ -3345,12 +3345,12 @@ s32 fn_800BB4EC(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BB354 */
-s32 fn_800BB354(s32 side, s32 mon)
+/* @fn battle_ai_skill_card */
+s32 battle_ai_skill_card(s32 side, s32 mon)
 {
     const SkillDef* def;
 
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     s32 i;
     s32 targets;
@@ -3358,11 +3358,11 @@ s32 fn_800BB354(s32 side, s32 mon)
     s32 pick;
 
     for (i = 0; i < 3; i++) {
-        targets = fn_800B7A00(side, mon, st->skill[i].id, &excluded);
+        targets = battle_skill_targets(side, mon, st->skill[i].id, &excluded);
         if (targets == 0 || st->skill[i].uses == 0) {
             continue;
         }
-        def = fn_800A5660(st->skill[i].id);
+        def = skill_def_get(st->skill[i].id);
         if (def == NULL) {
             continue;
         }
@@ -3378,7 +3378,7 @@ s32 fn_800BB354(s32 side, s32 mon)
             break;
         }
         if ((s32) (3.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
-            pick = fn_800BABB8(side, mon, def->target_mode, targets);
+            pick = battle_pick_target(side, mon, def->target_mode, targets);
             b->unk3D8 = pick;
             b->unk3E8 = excluded & ~pick;
             b->skill_slot = i;
@@ -3395,7 +3395,7 @@ s32 fn_800BB354(s32 side, s32 mon)
 /* @fn fn_800BB2BC */
 s32 fn_800BB2BC(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if ((s32) (6.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
         b->phase = 0xB;
@@ -3407,7 +3407,7 @@ s32 fn_800BB2BC(s32 side, s32 mon)
 /* @fn fn_800BB224 */
 s32 fn_800BB224(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if ((s32) (10.0f * ((f32) HSD_Rand() / 65536.0f)) == 0) {
         b->phase = 0xC;
@@ -3416,10 +3416,10 @@ s32 fn_800BB224(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800BADC0 */
-s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
+/* @fn battle_mask_filter_stat */
+s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 pick = mode & 0x80;
     s32 result = 0;
     s32 side;
@@ -3433,11 +3433,11 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
 
     switch (mode & 0x7F) {
     case 0:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 slot = b->side[side].monster[mon].slot;
                 val = GAME_DIV(slot->stats.hp * 100, slot->stats.hp_max);
-                if (fn_800BAD14(op, val, ref) != 0) {
+                if (battle_compare(op, val, ref) != 0) {
                     if (pick != 0) {
                         ref = val;
                         result = (1 << mon) << (side * 8);
@@ -3449,10 +3449,10 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         }
         break;
     case 1:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 slot = b->side[side].monster[mon].slot;
-                if (fn_800BAD14(op, slot->stats.atk, ref) != 0) {
+                if (battle_compare(op, slot->stats.atk, ref) != 0) {
                     if (pick != 0) {
                         ref = slot->stats.atk;
                         result = (1 << mon) << (side * 8);
@@ -3464,10 +3464,10 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         }
         break;
     case 2:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 slot = b->side[side].monster[mon].slot;
-                if (fn_800BAD14(op, slot->stats.def, ref) != 0) {
+                if (battle_compare(op, slot->stats.def, ref) != 0) {
                     if (pick != 0) {
                         ref = slot->stats.def;
                         result = (1 << mon) << (side * 8);
@@ -3479,10 +3479,10 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         }
         break;
     case 3:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 slot = b->side[side].monster[mon].slot;
-                if (fn_800BAD14(op, slot->stats.rating, ref) != 0) {
+                if (battle_compare(op, slot->stats.rating, ref) != 0) {
                     if (pick != 0) {
                         ref = slot->stats.rating;
                         result = (1 << mon) << (side * 8);
@@ -3494,11 +3494,11 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         }
         break;
     case 4:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
-                st = fn_800B80CC(side, mon);
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
+                st = battle_mon_status_mask(side, mon);
                 for (i = 0; i < 8; i++) {
-                    if ((st & (1 << i)) && fn_800BAD14(op, i, ref) != 0) {
+                    if ((st & (1 << i)) && battle_compare(op, i, ref) != 0) {
                         result |= (1 << mon) << (side * 8);
                     }
                 }
@@ -3506,10 +3506,10 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
         }
         break;
     case 5:
-        while (fn_800AE47C(&m, &side, &mon) != 0) {
-            if (fn_800B799C(side, mon) != 0) {
+        while (battle_mask_pop(&m, &side, &mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 bm = &b->side[side].monster[mon];
-                if (fn_800BAD14(op, bm->energy, ref) != 0) {
+                if (battle_compare(op, bm->energy, ref) != 0) {
                     if (pick != 0) {
                         ref = bm->energy;
                         result = (1 << mon) << (side * 8);
@@ -3524,8 +3524,8 @@ s32 fn_800BADC0(s32 mask, s32 mode, s32 op, s32 ref)
     return result;
 }
 
-/* @fn fn_800BAD14 */
-s32 fn_800BAD14(s32 op, s32 a, s32 b)
+/* @fn battle_compare */
+s32 battle_compare(s32 op, s32 a, s32 b)
 {
     switch (op) {
     case 0:
@@ -3547,8 +3547,8 @@ s32 fn_800BAD14(s32 op, s32 a, s32 b)
     }
 }
 
-/* @fn fn_800BABB8 */
-s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask)
+/* @fn battle_pick_target */
+s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask)
 {
     s32 bit;
     s32 tside;
@@ -3578,10 +3578,10 @@ s32 fn_800BABB8(s32 side, s32 mon, s32 mode, s32 mask)
     }
 }
 
-/* @fn fn_800BAA78 */
-void fn_800BAA78(s32 side)
+/* @fn battle_exp_catch_up */
+void battle_exp_catch_up(s32 side)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 s;
     s32 m;
     s32 mask;
@@ -3603,9 +3603,9 @@ void fn_800BAA78(s32 side)
             }
             sh = side * 8;
             lead_exp = lead->stats.exp;
-            fn_800C0CF4(0, 0xFF << sh);
+            battle_attach_mask(0, 0xFF << sh);
             mask = bs->unkD5 << sh;
-            while (fn_800AE47C(&mask, &s, &m) != 0) {
+            while (battle_mask_pop(&mask, &s, &m) != 0) {
                 bm = &b->side[s].monster[m];
                 if (bm->slot != NULL) {
                     if (flag != 0) {
@@ -3620,8 +3620,8 @@ void fn_800BAA78(s32 side)
                 if (diff > 0) {
                     diff = diff / count;
                     mask = bs->unkD5 << sh;
-                    while (fn_800AE47C(&mask, &s, &m) != 0) {
-                        fn_800BA474(s, m, diff);
+                    while (battle_mask_pop(&mask, &s, &m) != 0) {
+                        battle_add_exp(s, m, diff);
                     }
                 }
             }
@@ -3629,7 +3629,7 @@ void fn_800BAA78(s32 side)
     }
 }
 
-/* @fn fn_800BA728 */
+/* @fn battle_affinity_drift */
 /* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (the original expanded this inline six times). */
 #define BOND_MOVE(dst, src, i, step)                          \
     do {                                                      \
@@ -3657,10 +3657,10 @@ void fn_800BAA78(s32 side)
         }                                                     \
     } while (0)
 
-void fn_800BA728(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
+void battle_affinity_drift(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleSide* bs = &g_battle.side[side];
+    ArmySlot* as = army_slot_get(side, bs->army_slot);
     BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
     MonsterRoster* ro;
@@ -3688,23 +3688,23 @@ void fn_800BA728(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
     }
 }
 
-/* @fn fn_800BA6C4 */
-s32 fn_800BA6C4(s32 side)
+/* @fn battle_marshal_regrow */
+s32 battle_marshal_regrow(s32 side)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleSide* bs = &g_battle.side[side];
+    ArmySlot* as = army_slot_get(side, bs->army_slot);
     MarshalRec* mr = &bs->marshal;
 
     if (as != NULL) {
-        return fn_800A5A08(mr->exp, as->marshal_def, as->marshal_rec);
+        return marshal_grow(mr->exp, as->marshal_def, as->marshal_rec);
     }
     return 0;
 }
 
-/* @fn fn_800BA658 */
-void fn_800BA658(s32 side, s32 add)
+/* @fn battle_add_marshal_exp */
+void battle_add_marshal_exp(s32 side, s32 add)
 {
-    ArmySlot* as = fn_800A67E8(side, lbl_801BF7E0.side[side].army_slot);
+    ArmySlot* as = army_slot_get(side, g_battle.side[side].army_slot);
     s32 v;
     s32 m;
 
@@ -3718,41 +3718,41 @@ void fn_800BA658(s32 side, s32 add)
     }
 }
 
-/* @fn fn_800BA5F4 */
-s32 fn_800BA5F4(s32 side)
+/* @fn battle_marshal_exp_display_step */
+s32 battle_marshal_exp_display_step(s32 side)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleSide* bs = &g_battle.side[side];
+    ArmySlot* as = army_slot_get(side, bs->army_slot);
     MarshalRec* mr = &bs->marshal;
 
     if (as != NULL) {
-        return fn_800BA11C(bs->exp_step_marshal, &as->marshal.exp, &mr->exp);
+        return battle_count_toward(bs->exp_step_marshal, &as->marshal.exp, &mr->exp);
     }
     return 0;
 }
 
-/* @fn fn_800BA594 */
-s32 fn_800BA594(s32 side, s32 mon)
+/* @fn battle_mon_regrow */
+s32 battle_mon_regrow(s32 side, s32 mon)
 {
     ArmySlotMonster* sl;
     BattleSide* bs;
     MonsterRoster* rb;
 
-    bs = &lbl_801BF7E0.side[side];
+    bs = &g_battle.side[side];
     sl = bs->monster[mon].slot;
     rb = &bs->roster_before[mon];
 
     if (sl != NULL) {
-        return fn_800A63AC(rb->exp, sl->def, sl->roster);
+        return roster_grow(rb->exp, sl->def, sl->roster);
     }
     return 0;
 }
 
-/* @fn fn_800BA474 */
-void fn_800BA474(s32 side, s32 mon, s32 bonus)
+/* @fn battle_add_exp */
+void battle_add_exp(s32 side, s32 mon, s32 bonus)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
-    ArmySlot* as = fn_800A67E8(side, bs->army_slot);
+    BattleSide* bs = &g_battle.side[side];
+    ArmySlot* as = army_slot_get(side, bs->army_slot);
     BattleMonster* bm = &bs->monster[mon];
     ArmySlotMonster* sl;
     s32 d;
@@ -3784,77 +3784,77 @@ void fn_800BA474(s32 side, s32 mon, s32 bonus)
     }
 }
 
-/* @fn fn_800BA40C */
-s32 fn_800BA40C(s32 side, s32 mon)
+/* @fn battle_exp_display_step */
+s32 battle_exp_display_step(s32 side, s32 mon)
 {
     ArmySlotMonster* sl;
     BattleSide* bs;
     MonsterRoster* rb;
 
-    bs = &lbl_801BF7E0.side[side];
+    bs = &g_battle.side[side];
     sl = bs->monster[mon].slot;
     rb = &bs->roster_before[mon];
 
     if (sl != NULL) {
-        return fn_800BA11C(bs->exp_step[mon], &sl->stats.exp, &rb->exp);
+        return battle_count_toward(bs->exp_step[mon], &sl->stats.exp, &rb->exp);
     }
     return 0;
 }
 
-/* @fn fn_800BA328 */
-void fn_800BA328(s32 side, s32 v)
+/* @fn battle_add_score */
+void battle_add_score(s32 side, s32 v)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
+    BattleSide* bs = &g_battle.side[side];
     s32 idx;
     u32 amount;
     u32 room;
 
     if (sys_scene_get(-1) == 2) {
-        idx = model_get_index(fn_800AE52C(side, 0));
+        idx = model_get_index(battle_mon_model_slot(side, 0));
         if ((idx >= 0xA1 && idx <= 0xA3) || (idx >= 0xB4 && idx <= 0xB6)) {
             return;
         }
     }
     if (v > 0) {
         amount = v;
-        room = 0xFFFFFFFF - bs->unk104;
+        room = 0xFFFFFFFF - bs->score;
         if (room < amount) {
             amount = room;
         }
-        bs->unk104 += amount;
+        bs->score += amount;
     } else if (v < 0) {
         amount = -v;
-        if (bs->unk104 < amount) {
-            amount = bs->unk104;
+        if (bs->score < amount) {
+            amount = bs->score;
         }
-        bs->unk104 -= amount;
+        bs->score -= amount;
     }
 }
 
-/* @fn fn_800BA268 */
-void fn_800BA268(void)
+/* @fn battle_score_display_update */
+void battle_score_display_update(void)
 {
-    BattleSide* s = lbl_801BF7E0.side;
+    BattleSide* s = g_battle.side;
     u32 d;
     s32 i;
 
     for (i = 0; i < 2; i++, s++) {
-        if (s->unk104 != s->unk108) {
-            if (s->unk104 > s->unk108) {
-                d = s->unk104 - s->unk108;
-                s->unk108 += d < 10 ? d : 10;
+        if (s->score != s->score_shown) {
+            if (s->score > s->score_shown) {
+                d = s->score - s->score_shown;
+                s->score_shown += d < 10 ? d : 10;
             } else {
-                d = s->unk108 - s->unk104;
-                s->unk108 -= d < 10 ? d : 10;
+                d = s->score_shown - s->score;
+                s->score_shown -= d < 10 ? d : 10;
             }
         }
     }
 }
 
-/* @fn fn_800BA1D8 */
-void fn_800BA1D8(void)
+/* @fn battle_hp_display_update */
+void battle_hp_display_update(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 i;
     s32 j;
     BattleMonster* m;
@@ -3863,14 +3863,14 @@ void fn_800BA1D8(void)
         m = b->side[i].monster;
         for (j = 0; j < 3; j++, m++) {
             if (m->slot != NULL) {
-                fn_800BA11C((u32) m->slot->stats.hp_max >> 5, &m->slot->stats.hp, &m->hp_shown);
+                battle_count_toward((u32) m->slot->stats.hp_max >> 5, &m->slot->stats.hp, &m->hp_shown);
             }
         }
     }
 }
 
-/* @fn fn_800BA11C */
-s32 fn_800BA11C(s32 step, u16* target, u16* cur)
+/* @fn battle_count_toward */
+s32 battle_count_toward(s32 step, u16* target, u16* cur)
 {
     u32 c = *cur;
     u32 t = *target;
@@ -3890,11 +3890,11 @@ s32 fn_800BA11C(s32 step, u16* target, u16* cur)
     return 0;
 }
 
-/* @fn fn_800BA01C */
-s32 fn_800BA01C(s32* out)
+/* @fn battle_result */
+s32 battle_result(s32* out)
 {
     BattleSide* bs;
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 alive = 0;
     s32 side;
     s32 mon;
@@ -3908,7 +3908,7 @@ s32 fn_800BA01C(s32* out)
             return side ^ 1;
         }
         for (mon = 0; mon < 3; mon++) {
-            if (fn_800B799C(side, mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 alive |= 1 << side;
             }
         }
@@ -3917,18 +3917,18 @@ s32 fn_800BA01C(s32* out)
         if (out != NULL) {
             *out = alive == 3 ? 1 : -1;
         }
-        if (b->side[0].unk104 > b->side[1].unk104) {
+        if (b->side[0].score > b->side[1].score) {
             return 0;
         }
-        return b->side[0].unk104 < b->side[1].unk104 ? 1 : 2;
+        return b->side[0].score < b->side[1].score ? 1 : 2;
     }
     return !(alive & 1);
 }
 
-/* @fn fn_800B9EBC */
-s32 fn_800B9EBC(s32 side)
+/* @fn battle_flee_roll */
+s32 battle_flee_roll(s32 side)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 i;
     s32 other = side ^ 1;
     s32 t;
@@ -3937,13 +3937,13 @@ s32 fn_800B9EBC(s32 side)
 
     m = b->side[side].monster;
     for (i = 0; i < 3; i++, m++) {
-        if (fn_800B799C(side, i) != 0) {
-            b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.unk4);
+        if (battle_mon_is_alive(side, i) != 0) {
+            b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.initiative);
         }
     }
     for (i = 0, m = mb; i < 3; i++, m++) {
-        if (fn_800B799C(other, i) != 0) {
-            b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.unk4);
+        if (battle_mon_is_alive(other, i) != 0) {
+            b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.initiative);
         }
     }
     t = b->unk3F4;
@@ -3951,16 +3951,16 @@ s32 fn_800B9EBC(s32 side)
     return b->unk3F4 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
 }
 
-/* @fn fn_800B9D88 */
-s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
+/* @fn battle_pair_combo */
+s32 battle_pair_combo(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
 {
-    BattleMonster* ma = &lbl_801BF7E0.side[side_a].monster[mon_a];
-    BattleMonster* mb = &lbl_801BF7E0.side[side_b].monster[mon_b];
+    BattleMonster* ma = &g_battle.side[side_a].monster[mon_a];
+    BattleMonster* mb = &g_battle.side[side_b].monster[mon_b];
     s32 k;
     s32 j;
     s32 mask;
 
-    if (fn_800B799C(side_a, mon_a) == 0 || fn_800B799C(side_b, mon_b) == 0) {
+    if (battle_mon_is_alive(side_a, mon_a) == 0 || battle_mon_is_alive(side_b, mon_b) == 0) {
         return -1;
     }
     for (k = 0; k < 9; k++) {
@@ -3980,10 +3980,10 @@ s32 fn_800B9D88(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     return -1;
 }
 
-/* @fn fn_800B9C60 */
-s32 fn_800B9C60(s32 side)
+/* @fn battle_side_combo */
+s32 battle_side_combo(s32 side)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
+    BattleSide* bs = &g_battle.side[side];
     s32 i = 0;
     s32 k;
     s32 j;
@@ -3991,7 +3991,7 @@ s32 fn_800B9C60(s32 side)
     BattleMonster* m;
 
     for (;;) {
-        if (fn_800B799C(side, i) == 0) {
+        if (battle_mon_is_alive(side, i) == 0) {
             return -1;
         }
         i++;
@@ -4015,10 +4015,10 @@ s32 fn_800B9C60(s32 side)
     return -1;
 }
 
-/* @fn fn_800B9BBC */
-s32 fn_800B9BBC(s32 side, s32 mon, int force)
+/* @fn battle_mon_load_sounds */
+s32 battle_mon_load_sounds(s32 side, s32 mon, int force)
 {
-    ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
+    ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
     u8 id;
 
     side = mon + side * 3 + 1;
@@ -4033,10 +4033,10 @@ s32 fn_800B9BBC(s32 side, s32 mon, int force)
     return 1;
 }
 
-/* @fn fn_800B9A90 */
-s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
+/* @fn battle_mon_cues */
+s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     int i;
     BattleMonster* am;
     SndCue* cue;
@@ -4079,10 +4079,10 @@ s32 fn_800B9A90(s32 trigger, s32 side, s32 mon)
     return 1;
 }
 
-/* @fn fn_800B99B0 */
-s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
+/* @fn battle_skill_cues */
+s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     MonsterStats* st = &b->side[side].monster[mon].slot->stats;
     SndCue* cue;
     u16 anim;
@@ -4107,11 +4107,11 @@ s32 fn_800B99B0(s32 side, s32 mon, s32 skill)
     return 1;
 }
 
-/* @fn fn_800B9698 */
-void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
+/* @fn battle_cam_place */
+void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
 {
-    BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = fn_800A592C(b->arena);
+    BattleState* b = &g_battle;
+    const ArenaDef* arena = arena_def_get(b->arena);
     Vec eye;
     Vec center = b->cam_center;
     Vec dir;
@@ -4124,7 +4124,7 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
 
     switch (mode) {
     case 0:
-        fn_800AE304(1, 0xFFFF);
+        battle_mask_filter(1, 0xFFFF);
         eye = arena->cam_pos_a[b->unk416[0]][b->unk416[1]];
         PSVECSubtract(&center, &eye, &eye);
         PSVECNormalize(&eye, &eye);
@@ -4132,21 +4132,21 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
         PSVECSubtract(&center, &eye, &eye);
         break;
     case 1:
-        mask_a = fn_800AE304(1, 0xFF);
-        mask_b = fn_800AE304(1, 0xFF00);
+        mask_a = battle_mask_filter(1, 0xFF);
+        mask_b = battle_mask_filter(1, 0xFF00);
         eye = arena->cam_pos_b[b->unk416[2]];
         if (target_mask != 0) {
-            fn_800ACFE0(target_mask, &center);
-            fn_800B91B4(mask_a, mask_b, &eye, &center, 0.0f);
+            battle_mask_center(target_mask, &center);
+            battle_cam_frame(mask_a, mask_b, &eye, &center, 0.0f);
         }
         break;
     case 2: {
-        s32 mb = fn_800AE304(1, 0xFF00);
-        s32 ma = fn_800AE304(1, 0xFF);
+        s32 mb = battle_mask_filter(1, 0xFF00);
+        s32 ma = battle_mask_filter(1, 0xFF);
         eye = arena->cam_pos_c[b->unk416[3]];
         if (target_mask != 0) {
-            fn_800ACFE0(target_mask, &center);
-            fn_800B91B4(mb, ma, &eye, &center, 0.0f);
+            battle_mask_center(target_mask, &center);
+            battle_cam_frame(mb, ma, &eye, &center, 0.0f);
         }
         break;
     }
@@ -4174,11 +4174,11 @@ void fn_800B9698(s32 mode, s32 target_mask, s32 slow)
     b->fl.slow = slow;
 }
 
-/* @fn fn_800B91B4 */
-void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
+/* @fn battle_cam_frame */
+void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
-    BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = fn_800A592C(b->arena);
+    BattleState* b = &g_battle;
+    const ArenaDef* arena = arena_def_get(b->arena);
     Vec corners[4];
     Mtx mtx;
     Vec box[2] = { { 3.4028235e+38f, 3.4028235e+38f, 3.4028235e+38f }, { -3.4028235e+38f, -3.4028235e+38f, -3.4028235e+38f } };
@@ -4211,9 +4211,9 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
         return;
     }
     min_y = eye->y;
-    while (fn_800AE47C(&mask_a, &tside, &tmon) != 0) {
-        if (fn_800B799C(tside, tmon) != 0) {
-            if (model_get_bounds(fn_800AE52C(tside, tmon), bounds1) != 0) {
+    while (battle_mask_pop(&mask_a, &tside, &tmon) != 0) {
+        if (battle_mon_is_alive(tside, tmon) != 0) {
+            if (model_get_bounds(battle_mon_model_slot(tside, tmon), bounds1) != 0) {
                 if (box[0].x > bounds1[0].x) {
                     box[0].x = bounds1[0].x;
                 }
@@ -4295,9 +4295,9 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     eye_xz.y = eye->z;
     tgt_xz.x = target->x;
     tgt_xz.y = target->z;
-    while (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
-        if (fn_800B799C(tside, tmon) != 0) {
-            i = fn_800AE52C(tside, tmon);
+    while (battle_mask_pop(&mask_b, &tside, &tmon) != 0) {
+        if (battle_mon_is_alive(tside, tmon) != 0) {
+            i = battle_mon_model_slot(tside, tmon);
             id = model_get_index(i);
             if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_bounds(i, bounds2) != 0) {
                 rect[0].x = bounds2[0].x;
@@ -4322,11 +4322,11 @@ void fn_800B91B4(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     }
 }
 
-/* @fn fn_800B9024 */
-void fn_800B9024(s32 which, s32 d0, s32 d1)
+/* @fn battle_cam_cursor_step */
+void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
 {
-    BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = fn_800A592C(b->arena);
+    BattleState* b = &g_battle;
+    const ArenaDef* arena = arena_def_get(b->arena);
     s32 t0;
     s32 t1;
 
@@ -4363,17 +4363,17 @@ void fn_800B9024(s32 which, s32 d0, s32 d1)
     }
 }
 
-/* @fn fn_800B8FF4 */
-void fn_800B8FF4(f32 depth)
+/* @fn battle_cam_push_out_cur */
+void battle_cam_push_out_cur(f32 depth)
 {
-    fn_800B8DD8(lbl_801BF7E0.unk416[0], lbl_801BF7E0.unk416[1], depth);
+    battle_cam_push_out(g_battle.unk416[0], g_battle.unk416[1], depth);
 }
 
-/* @fn fn_800B8DD8 */
-void fn_800B8DD8(s32 a, s32 c, f32 depth)
+/* @fn battle_cam_push_out */
+void battle_cam_push_out(s32 a, s32 c, f32 depth)
 {
-    BattleState* b = &lbl_801BF7E0;
-    const ArenaDef* arena = fn_800A592C(b->arena);
+    BattleState* b = &g_battle;
+    const ArenaDef* arena = arena_def_get(b->arena);
     f32 maxd = 0.0f;
     Vec pts[3] = { { -320.0f, 240.0f, 0.0f }, { 320.0f, 240.0f, 0.0f }, { 320.0f, -240.0f, 0.0f } };
     GamePlane plane;
@@ -4395,9 +4395,9 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
         PSMTXMultVec(mtx, &pts[i], &pts[i]);
     }
     math_plane_from_points(&pts[0], &pts[1], &pts[2], &plane);
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        if (fn_800B799C(tside, tmon) != 0) {
-            m = fn_800AE52C(tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        if (battle_mon_is_alive(tside, tmon) != 0) {
+            m = battle_mon_model_slot(tside, tmon);
             id = model_get_index(m);
             if ((id < 0xA1 || id > 0xA3) && (id < 0xB4 || id > 0xB6) && model_get_center(m, &center) != 0) {
                 r = model_get_radius_bounds(m);
@@ -4412,10 +4412,10 @@ void fn_800B8DD8(s32 a, s32 c, f32 depth)
     b->cam[a][c] = EFFECT_MIN(EFFECT_MAX(maxd, b->cam_min), arena->cam_max);
 }
 
-/* @fn fn_800B8D20 */
-s32 fn_800B8D20(void)
+/* @fn battle_can_continue */
+s32 battle_can_continue(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 ready = 0;
     s32 side;
     s32 mon;
@@ -4427,10 +4427,10 @@ s32 fn_800B8D20(void)
             return 0;
         }
         for (mon = 0; mon < 3; mon++) {
-            if (fn_800B804C(side, mon) != 0) {
+            if (battle_mon_can_act(side, mon) != 0) {
                 ready++;
             }
-            if (fn_800B799C(side, mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 alive++;
             }
         }
@@ -4441,10 +4441,10 @@ s32 fn_800B8D20(void)
     return ready != 0;
 }
 
-/* @fn fn_800B8B0C */
-s32 fn_800B8B0C(void)
+/* @fn battle_queue_build */
+s32 battle_queue_build(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 key[6];
     s32 count;
     s32 side;
@@ -4467,11 +4467,11 @@ s32 fn_800B8B0C(void)
     }
     for (side = 0; side < 2; side++) {
         for (mon = 0; mon < 3; mon++) {
-            if (fn_800B799C(side, mon) != 0) {
+            if (battle_mon_is_alive(side, mon) != 0) {
                 sm = &b->side[side].monster[mon].slot->stats;
                 f = 51.0f * ((f32) HSD_Rand() / 65536.0f);
                 r = (s32) f - 25;
-                key[side * 3 + mon] = sm->unk4 + (sm->unk4 * r) / 100;
+                key[side * 3 + mon] = sm->initiative + (sm->initiative * r) / 100;
                 count++;
             }
         }
@@ -4499,26 +4499,26 @@ s32 fn_800B8B0C(void)
     return 1;
 }
 
-/* @fn fn_800B899C */
-s32 fn_800B899C(void)
+/* @fn battle_queue_next */
+s32 battle_queue_next(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 v;
     s32 id;
     s32 fresh;
     s32 side;
     s32 mon;
 
-    if (fn_800B8D20() == 0) {
+    if (battle_can_continue() == 0) {
         return 0;
     }
 loop:
     if (b->order_pos >= 6) {
         b->order_head++;
-        if (fn_800B8D20() == 0) {
+        if (battle_can_continue() == 0) {
             goto done;
         }
-        if (fn_800B8B0C() == 0) {
+        if (battle_queue_build() == 0) {
             goto done;
         }
     }
@@ -4528,12 +4528,12 @@ loop:
     if (id < 6) {
         side = id / 3;
         mon = id % 3;
-        if (fn_800B799C(side, mon) != 0) {
+        if (battle_mon_is_alive(side, mon) != 0) {
             if (fresh != 0) {
                 b->order[b->order_pos] |= 0x80;
-                fn_800B8758(side, mon);
-                fn_800B88A0(side, mon);
-                if (fn_800B804C(side, mon) != 0 && !(fn_800B80CC(side, mon) & 0x20)) {
+                battle_statuses_tick(side, mon);
+                battle_mon_clear_guard(side, mon);
+                if (battle_mon_can_act(side, mon) != 0 && !(battle_mon_status_mask(side, mon) & 0x20)) {
                     return (1 << mon) << (side * 8);
                 }
             } else {
@@ -4547,10 +4547,10 @@ done:
     return 0;
 }
 
-/* @fn fn_800B8938 */
-s32 fn_800B8938(s32 side, s32 mon)
+/* @fn battle_queue_remove */
+s32 battle_queue_remove(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 id = mon + side * 3;
     s32 i;
 
@@ -4566,18 +4566,18 @@ s32 fn_800B8938(s32 side, s32 mon)
     return 1;
 }
 
-/* @fn fn_800B8918 */
-void fn_800B8918(void)
+/* @fn battle_queue_advance */
+void battle_queue_advance(void)
 {
-    if (lbl_801BF7E0.order_pos < 6) {
-        lbl_801BF7E0.order_pos++;
+    if (g_battle.order_pos < 6) {
+        g_battle.order_pos++;
     }
 }
 
-/* @fn fn_800B88D8 */
-void fn_800B88D8(s32 side, s32 mon)
+/* @fn battle_queue_reset */
+void battle_queue_reset(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 i;
     s32 v = mon + side * 3;
 
@@ -4588,55 +4588,55 @@ void fn_800B88D8(s32 side, s32 mon)
     b->order[b->order_pos] = v | 0x80;
 }
 
-/* @fn fn_800B88A0 */
-void fn_800B88A0(s32 side, s32 mon)
+/* @fn battle_mon_clear_guard */
+void battle_mon_clear_guard(s32 side, s32 mon)
 {
-    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+    BattleMonster* am = &g_battle.side[side].monster[mon];
 
     if (am->slot != NULL) {
         am->f29.guard = 0;
     }
 }
 
-/* @fn fn_800B8758 */
-void fn_800B8758(s32 side, s32 mon)
+/* @fn battle_statuses_tick */
+void battle_statuses_tick(s32 side, s32 mon)
 {
-    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+    BattleMonster* am = &g_battle.side[side].monster[mon];
     s32 slot;
 
-    slot = fn_800AE52C(side, mon);
-    if (lbl_801BF7E0.phase < 0x7F && am->slot != NULL) {
+    slot = battle_mon_model_slot(side, mon);
+    if (g_battle.phase < 0x7F && am->slot != NULL) {
         if (am->sa.timer0 != 0) {
-            fn_800B83E4(slot, am, 0);
+            battle_status_tick(slot, am, 0);
         }
         if (am->sa.s1) {
-            fn_800B83E4(slot, am, 1);
+            battle_status_tick(slot, am, 1);
         }
         if (am->sa.s2) {
-            fn_800B83E4(slot, am, 2);
+            battle_status_tick(slot, am, 2);
         }
         if (am->sa.s3) {
-            fn_800B83E4(slot, am, 3);
+            battle_status_tick(slot, am, 3);
         }
         if (am->sb.timer4 != 0) {
-            fn_800B83E4(slot, am, 4);
+            battle_status_tick(slot, am, 4);
         }
         if (am->sb.s5) {
-            fn_800B83E4(slot, am, 5);
+            battle_status_tick(slot, am, 5);
         }
         if (am->sb.s6) {
-            fn_800B83E4(slot, am, 6);
+            battle_status_tick(slot, am, 6);
         }
         if (am->sb.s7) {
-            fn_800B83E4(slot, am, 7);
+            battle_status_tick(slot, am, 7);
         }
     }
 }
 
-/* @fn fn_800B83E4 */
-s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
+/* @fn battle_status_tick */
+s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
 {
-    /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.unk3). */
+    /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.luck). */
     static const u8 chance_tbl[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
     MonsterStats* as = &m->slot->stats;
     s32 recovered = 0;
@@ -4646,7 +4646,7 @@ s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
     if (which < 4) {
         chance += chance_tbl[which];
     } else {
-        chance += chance_tbl[which] * as->unk3;
+        chance += chance_tbl[which] * as->luck;
     }
     if (chance > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
         recovered = 1;
@@ -4666,7 +4666,7 @@ s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
             if (dmg < 0) {
                 dmg = 0;
             }
-            fn_800AE1F0(6, slot, dmg, 0x14, 0xA, 0xA, 0xA);
+            battle_popup_spawn(6, slot, dmg, 0x14, 0xA, 0xA, 0xA);
             as->hp = EFFECT_MIN(as->hp + dmg, (s32) as->hp_max);
         }
         break;
@@ -4697,7 +4697,7 @@ s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
             if (dmg < 0) {
                 dmg = 0;
             }
-            fn_800AE1F0(4, slot, dmg, 0x14, 0xA, 0xA, 0xA);
+            battle_popup_spawn(4, slot, dmg, 0x14, 0xA, 0xA, 0xA);
             base = as->hp - dmg;
             as->hp = EFFECT_MAX0(base);
         }
@@ -4721,8 +4721,8 @@ s32 fn_800B83E4(s32 slot, BattleMonster* m, s32 which)
     return recovered;
 }
 
-/* @fn fn_800B81C0 */
-s32 fn_800B81C0(BattleMonster* m, s32 which, s32 value)
+/* @fn battle_apply_status */
+s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
 {
     s32 r = 0;
     s32 i;
@@ -4732,7 +4732,7 @@ s32 fn_800B81C0(BattleMonster* m, s32 which, s32 value)
     }
     if (which < 0 || which >= 8) {
         for (i = 0; i < 8; i++) {
-            r += fn_800B81C0(m, i, value);
+            r += battle_apply_status(m, i, value);
         }
         return r;
     }
@@ -4782,17 +4782,17 @@ s32 fn_800B81C0(BattleMonster* m, s32 which, s32 value)
     return r;
 }
 
-/* @fn fn_800B80CC */
-s32 fn_800B80CC(s32 side, s32 mon)
+/* @fn battle_mon_status_mask */
+s32 battle_mon_status_mask(s32 side, s32 mon)
 {
     BattleMonster* am;
     s32 r = 0;
 
-    am = &lbl_801BF7E0.side[side].monster[mon];
+    am = &g_battle.side[side].monster[mon];
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800B799C(side, mon) == 0) {
+    if (battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
     if (am->sa.timer0) {
@@ -4822,31 +4822,31 @@ s32 fn_800B80CC(s32 side, s32 mon)
     return r;
 }
 
-/* @fn fn_800B804C */
-s32 fn_800B804C(s32 side, s32 mon)
+/* @fn battle_mon_can_act */
+s32 battle_mon_can_act(s32 side, s32 mon)
 {
-    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
+    BattleMonster* am = &g_battle.side[side].monster[mon];
 
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800B799C(side, mon) == 0) {
+    if (battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
     return am->energy >= 1;
 }
 
-/* @fn fn_800B7ED4 */
-s32 fn_800B7ED4(s32 side, s32 mon, s32* out)
+/* @fn battle_special_ready */
+s32 battle_special_ready(s32 side, s32 mon, s32* out)
 {
-    BattleSide* bs = &lbl_801BF7E0.side[side];
+    BattleSide* bs = &g_battle.side[side];
     BattleMonster* am = &bs->monster[mon];
     BattleMonster* ally;
 
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800B799C(side, mon) == 0) {
+    if (battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
     if (!(am->status_b & 1)) {
@@ -4859,7 +4859,7 @@ s32 fn_800B7ED4(s32 side, s32 mon, s32* out)
         return 0;
     }
     if (am->f29.link_a < 3) {
-        if (fn_800B799C(side, am->f29.link_a) == 0) {
+        if (battle_mon_is_alive(side, am->f29.link_a) == 0) {
             return 0;
         }
         ally = &bs->monster[am->f29.link_a];
@@ -4871,7 +4871,7 @@ s32 fn_800B7ED4(s32 side, s32 mon, s32* out)
         }
     }
     if (am->f29.link_b < 3) {
-        if (fn_800B799C(side, am->f29.link_b) == 0) {
+        if (battle_mon_is_alive(side, am->f29.link_b) == 0) {
             return 0;
         }
         ally = &bs->monster[am->f29.link_b];
@@ -4882,13 +4882,13 @@ s32 fn_800B7ED4(s32 side, s32 mon, s32* out)
             return 0;
         }
     }
-    return fn_800B7CFC(side, mon, out);
+    return battle_special_targets(side, mon, out);
 }
 
-/* @fn fn_800B7CFC */
-s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
+/* @fn battle_special_targets */
+s32 battle_special_targets(s32 side, s32 mon, s32* out)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     ArmySlotMonster* as;
     const MonsterDef* def;
     s32 result;
@@ -4915,7 +4915,7 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             if (kind == 4) {
                 filt = 2;
             }
-            result = fn_800AE304(filt, 0xFF << (side * 8));
+            result = battle_mask_filter(filt, 0xFF << (side * 8));
             break;
         case 2:
             result = b->acting_latch;
@@ -4926,14 +4926,14 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             if (kind == 4) {
                 filt = 2;
             }
-            result = fn_800AE304(filt, 0xFF << ((side ^ 1) * 8));
+            result = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
             break;
         case 5:
             filt = 1;
             if (kind == 4) {
                 filt = 2;
             }
-            result = fn_800AE304(filt, 0xFFFF);
+            result = battle_mask_filter(filt, 0xFFFF);
             break;
         case 6:
         case 7:
@@ -4948,9 +4948,9 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             if (kind == 4) {
                 filt = 2;
             }
-            all = fn_800AE304(filt, 0xFFFF);
+            all = battle_mask_filter(filt, 0xFFFF);
             filt |= 1 << (mode - 3);
-            result = fn_800AE304(filt, 0xFFFF);
+            result = battle_mask_filter(filt, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -4961,8 +4961,8 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
             if (kind == 4) {
                 filt = 2;
             }
-            all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | 0x400, 0xFFFF);
+            all = battle_mask_filter(filt, 0xFFFF);
+            result = battle_mask_filter(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -4974,10 +4974,10 @@ s32 fn_800B7CFC(s32 side, s32 mon, s32* out)
     return result;
 }
 
-/* @fn fn_800B7BFC */
-s32 fn_800B7BFC(s32 side, s32 mon, s32* out)
+/* @fn battle_usable_skills */
+s32 battle_usable_skills(s32 side, s32 mon, s32* out)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     MonsterStats* st;
     s32 other;
@@ -4990,7 +4990,7 @@ s32 fn_800B7BFC(s32 side, s32 mon, s32* out)
     if (am->slot == NULL) {
         return 0;
     }
-    if (fn_800B799C(side, mon) == 0) {
+    if (battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
     if ((am->status_b >> 2) & 1) {
@@ -4999,7 +4999,7 @@ s32 fn_800B7BFC(s32 side, s32 mon, s32* out)
     st = &am->slot->stats;
     for (i = 0; i < 3; i++) {
         if (st->skill[i].uses != 0) {
-            if (fn_800B7A00(side, mon, st->skill[i].id, &other_i) != 0) {
+            if (battle_skill_targets(side, mon, st->skill[i].id, &other_i) != 0) {
                 result |= 1 << i;
             }
             if (other_i != 0) {
@@ -5013,10 +5013,10 @@ s32 fn_800B7BFC(s32 side, s32 mon, s32* out)
     return result;
 }
 
-/* @fn fn_800B7A00 */
-s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
+/* @fn battle_skill_targets */
+s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const SkillDef* sk;
     s32 result;
     s32 other;
@@ -5026,7 +5026,7 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
     s32 eff;
     s32 filt;
 
-    sk = fn_800A5660(skill);
+    sk = skill_def_get(skill);
     result = 0;
     other = 0;
     if (sk == NULL) {
@@ -5043,7 +5043,7 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
                 filt = 2;
             }
             sh = side * 8;
-            result = fn_800AE304(filt, 0xFF << sh);
+            result = battle_mask_filter(filt, 0xFF << sh);
             if (eff == 6) {
                 result &= ~((1 << mon) << sh);
             }
@@ -5057,14 +5057,14 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
             if (eff == 1) {
                 filt = 2;
             }
-            result = fn_800AE304(filt, 0xFF << ((side ^ 1) * 8));
+            result = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
             break;
         case 5:
             filt = 1;
             if (eff == 1) {
                 filt = 2;
             }
-            result = fn_800AE304(filt, 0xFFFF);
+            result = battle_mask_filter(filt, 0xFFFF);
             break;
         case 6:
         case 7:
@@ -5079,9 +5079,9 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
             if (eff == 1) {
                 filt = 2;
             }
-            all = fn_800AE304(filt, 0xFFFF);
+            all = battle_mask_filter(filt, 0xFFFF);
             filt |= 1 << (mode - 3);
-            result = fn_800AE304(filt, 0xFFFF);
+            result = battle_mask_filter(filt, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -5092,8 +5092,8 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
             if (eff == 1) {
                 filt = 2;
             }
-            all = fn_800AE304(filt, 0xFFFF);
-            result = fn_800AE304(filt | 0x400, 0xFFFF);
+            all = battle_mask_filter(filt, 0xFFFF);
+            result = battle_mask_filter(filt | 0x400, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -5105,16 +5105,16 @@ s32 fn_800B7A00(s32 side, s32 mon, s32 skill, s32* out)
     return result;
 }
 
-/* @fn fn_800B79D8 */
-s32 fn_800B79D8(s32 side, s32 row)
+/* @fn battle_mon_present */
+s32 battle_mon_present(s32 side, s32 row)
 {
-    return lbl_801BF7E0.side[side].monster[row].slot != NULL;
+    return g_battle.side[side].monster[row].slot != NULL;
 }
 
-/* @fn fn_800B799C */
-s32 fn_800B799C(s32 side, s32 mon)
+/* @fn battle_mon_is_alive */
+s32 battle_mon_is_alive(s32 side, s32 mon)
 {
-    ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
+    ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
 
     if (as != NULL && as->stats.hp != 0) {
         return 1;
@@ -5122,10 +5122,10 @@ s32 fn_800B799C(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800B7960 */
-s32 fn_800B7960(s32 side, s32 mon)
+/* @fn battle_mon_is_down */
+s32 battle_mon_is_down(s32 side, s32 mon)
 {
-    ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
+    ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
 
     if (as != NULL && as->stats.hp == 0) {
         return 1;
@@ -5133,12 +5133,12 @@ s32 fn_800B7960(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800B791C */
-s32 fn_800B791C(s32 side, s32 mon, s32 cls)
+/* @fn battle_mon_is_class */
+s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
 {
-    ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
+    ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
 
-    if (as != NULL && as->def->unk0_hi == cls) {
+    if (as != NULL && as->def->class_id == cls) {
         return 1;
     }
     return 0;
@@ -5147,7 +5147,7 @@ s32 fn_800B791C(s32 side, s32 mon, s32 cls)
 /* @fn fn_800B786C */
 s32 fn_800B786C(s32 side, s32 mon)
 {
-    ArmySlotMonster* as = lbl_801BF7E0.side[side].monster[mon].slot;
+    ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
     const MonsterDef* def;
     s32 i;
     u32 lv;
@@ -5164,8 +5164,8 @@ s32 fn_800B786C(s32 side, s32 mon)
     return 0;
 }
 
-/* @fn fn_800B76F0 */
-s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_target_dodges */
+s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b;
     BattleMonster* tm;
@@ -5179,7 +5179,7 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 sure;
     s32 i;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     am = &b->side[side].monster[mon];
     tm = &b->side[tside].monster[tmon];
     ts = &tm->slot->stats;
@@ -5188,9 +5188,9 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
     st = &as->stats;
 
     if (tm->f29.guard) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     sure = 0;
     if (def->pas.req_level != 0 && def->pas.req_level <= st->level) {
@@ -5201,7 +5201,7 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
+        sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && sk->category == 0 && sk->sub_effect == 3) {
             sure = 1;
             break;
@@ -5216,10 +5216,10 @@ s32 fn_800B76F0(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
-/* @fn fn_800B7578 */
-s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
+/* @fn battle_run_attack_basic */
+s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 tside;
     s32 tmon;
     s32 found;
@@ -5228,31 +5228,31 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     s32 r;
 
     found = 0;
-    if (fn_800AE47C(&mask_a, &tside, &tmon) != 0) {
-        fn_800B3958(side, mon, tside, tmon);
+    if (battle_mask_pop(&mask_a, &tside, &tmon) != 0) {
+        battle_mon_lunge(side, mon, tside, tmon);
     }
-    if (fn_800AE47C(&mask_b, &tside, &tmon) != 0) {
+    if (battle_mask_pop(&mask_b, &tside, &tmon) != 0) {
         found = 1;
     }
     if (effect_slot_status(b->unk3F0) != 0) {
         if (found != 0) {
             r = effect_slot_result(b->unk3F0);
-            fn_800B3C00(tside, tmon, r);
+            battle_mon_anim(tside, tmon, r);
         }
-        fn_800B9A90(1, side, mon);
+        battle_mon_cues(1, side, mon);
     } else {
-        slot = fn_800AE52C(side, mon);
+        slot = battle_mon_model_slot(side, mon);
         busy = 0;
         if (model_is_loaded(slot) != 0) {
-            busy = fn_80096C38(slot);
+            busy = model_get_set0(slot);
         }
         if (busy == 0) {
             if (found != 0) {
-                fn_800B6E00(side, mon, tside, tmon);
+                battle_fx_attack_basic(side, mon, tside, tmon);
             } else {
-                fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
-                fn_800BA474(tside, tmon, 2);
-                fn_800BA328(tside, 0x1F4);
+                battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+                battle_add_exp(tside, tmon, 2);
+                battle_add_score(tside, 0x1F4);
             }
             return 1;
         }
@@ -5260,8 +5260,8 @@ s32 fn_800B7578(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     return 0;
 }
 
-/* @fn fn_800B6E00 */
-void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_attack_basic */
+void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     s32 dmg;
     u16 rating;
@@ -5289,7 +5289,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 i;
     s32 kind;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     class_match = 0;
     as = b->side[side].monster[mon].slot;
     drain = 0;
@@ -5302,7 +5302,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     power = st->atk;
     pas = &as->def->pas;
     fx_mask = 0;
-    cls = ts->def->unk0_hi;
+    cls = ts->def->class_id;
     if (pas->req_level != 0 && pas->req_level <= st->level) {
         switch (pas->kind) {
         case 0:
@@ -5328,7 +5328,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
+        sk = skill_def_get(st->skill[i].id);
         if (sk != NULL && sk->category == 0) {
             power += sk->value;
             if (sk->sub_effect == 1) {
@@ -5357,9 +5357,9 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if (class_match != 0 || (st->unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
-        fn_800BA474(side, mon, 2);
-        fn_800BA328(side, 0x1F4);
+    if (class_match != 0 || (st->luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+        battle_add_exp(side, mon, 2);
+        battle_add_score(side, 0x1F4);
         kind = 5;
         dmg *= 2;
         fn_800C0F48(tside, tmon, 3);
@@ -5374,14 +5374,14 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    if (hit_status != 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
+    if (hit_status != 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
         v = pas->value;
         hi = v >> 8;
         lo = v & 0xFF;
-        r = fn_800B81C0(tm, hi, lo);
+        r = battle_apply_status(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
-                fn_800BA328(side, 0xFA);
+                battle_add_score(side, 0xFA);
             }
             if (hi >= 4) {
                 fx_mask |= 1 << hi;
@@ -5389,15 +5389,15 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     for (i = 0; i < 3; i++) {
-        sk = fn_800A5660(st->skill[i].id);
-        if (sk != NULL && sk->category == 0 && sk->sub_effect == 0 && fn_800B76F0(side, mon, tside, tmon) != 0) {
+        sk = skill_def_get(st->skill[i].id);
+        if (sk != NULL && sk->category == 0 && sk->sub_effect == 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
             v = sk->value2;
             hi = v >> 8;
             lo = v & 0xFF;
-            r = fn_800B81C0(tm, hi, lo);
+            r = battle_apply_status(tm, hi, lo);
             if (lo != 0 && r > 0) {
                 if (side != tside) {
-                    fn_800BA328(side, 0xFA);
+                    battle_add_score(side, 0xFA);
                 }
                 if (hi >= 4) {
                     fx_mask |= 1 << hi;
@@ -5406,10 +5406,10 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         }
     }
     if (boost_unk4 != 0) {
-        r = ts->stats.unk4 + pas->value;
-        ts->stats.unk4 = EFFECT_MIN(r, 0xFF);
+        r = ts->stats.initiative + pas->value;
+        ts->stats.initiative = EFFECT_MIN(r, 0xFF);
     }
-    if (drain != 0 && st->unk3 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
+    if (drain != 0 && st->luck > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f))) {
         r = tm->energy - 1;
         tm->energy = EFFECT_MAX0(r);
     }
@@ -5421,7 +5421,7 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         st->atk = EFFECT_MAX0(r);
     }
     if (tm->sa.s2) {
-        fn_800B6B3C(tside, tmon, side, mon);
+        battle_fx_counter(tside, tmon, side, mon);
     }
     if (tm->sa.s3) {
         dmg = dmg / 2;
@@ -5430,41 +5430,41 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
         dmg = (dmg * 80) / 100;
     }
     if (tm->f29.guard) {
-        fn_800BA474(tside, tmon, 2);
+        battle_add_exp(tside, tmon, 2);
         if (dmg <= 0) {
-            fn_800BA474(tside, tmon, 2);
+            battle_add_exp(tside, tmon, 2);
         }
-        fn_800BA328(tside, 0x32);
+        battle_add_score(tside, 0x32);
     }
-    fn_800AE1F0(kind, fn_800AE52C(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
     r = ts->stats.hp - dmg;
     ts->stats.hp = EFFECT_MAX0(r);
-    fn_800BA328(side, dmg);
+    battle_add_score(side, dmg);
     if (ts->stats.hp == 0) {
         rating = ts->stats.rating;
         alive = 0;
         for (i = 0; i < 3; i++) {
-            if (fn_800B799C(side, i) != 0) {
+            if (battle_mon_is_alive(side, i) != 0) {
                 alive++;
             }
         }
         share = GAME_DIV((s32) rating, alive);
         if (st->level >= ts->stats.level) {
-            fn_800BA474(side, mon, 4);
+            battle_add_exp(side, mon, 4);
         } else {
-            fn_800BA474(side, mon, 8);
+            battle_add_exp(side, mon, 8);
         }
         for (i = 0; i < 3; i++) {
-            if (fn_800B799C(side, i) != 0) {
-                fn_800BA474(side, i, share);
+            if (battle_mon_is_alive(side, i) != 0) {
+                battle_add_exp(side, i, share);
             }
         }
-        fn_800BA328(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
+        battle_add_score(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
         if (ts->stats.rating > st->rating) {
-            fn_800BA328(side, (ts->stats.rating - st->rating) * 10);
+            battle_add_score(side, (ts->stats.rating - st->rating) * 10);
         }
-        fn_800BA728(side, mon, 1, 1);
-        fn_800BA728(tside, tmon, 0, -1);
+        battle_affinity_drift(side, mon, 1, 1);
+        battle_affinity_drift(tside, tmon, 0, -1);
         fn_800C0F48(tside, tmon, 4);
     } else {
         fn_800C0F48(tside, tmon, 2);
@@ -5474,13 +5474,13 @@ void fn_800B6E00(s32 side, s32 mon, s32 tside, s32 tmon)
     }
     for (i = 4; i < 8; i++) {
         if (fx_mask & (1 << i)) {
-            fn_800AE1F0(i + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            battle_popup_spawn(i + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
         }
     }
 }
 
-/* @fn fn_800B6B3C */
-void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_counter */
+void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     ArmySlotMonster* ts;
     BattleState* b;
@@ -5494,7 +5494,7 @@ void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
     u16 rating;
     s32 k;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     as = b->side[side].monster[mon].slot;
     tm = &b->side[tside].monster[tmon];
     ts = tm->slot;
@@ -5507,53 +5507,53 @@ void fn_800B6B3C(s32 side, s32 mon, s32 tside, s32 tmon)
     if (tm->f2C.reduced) {
         dmg = (dmg * 80) / 100;
     }
-    fn_800AE1F0(4, fn_800AE52C(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
     v = ts->stats.hp - dmg;
     ts->stats.hp = EFFECT_MAX0(v);
-    fn_800BA328(side, dmg);
+    battle_add_score(side, dmg);
     if (ts->stats.hp == 0) {
         rating = ts->stats.rating;
         alive = 0;
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
+            if (battle_mon_is_alive(side, k) != 0) {
                 alive++;
             }
         }
         share = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->stats.level) {
-            fn_800BA474(side, mon, 4);
+            battle_add_exp(side, mon, 4);
         } else {
-            fn_800BA474(side, mon, 8);
+            battle_add_exp(side, mon, 8);
         }
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
-                fn_800BA474(side, k, share);
+            if (battle_mon_is_alive(side, k) != 0) {
+                battle_add_exp(side, k, share);
             }
         }
-        fn_800BA328(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
+        battle_add_score(side, (ts->stats.rating * (tm->energy * 10 + 100)) / 100);
         if (ts->stats.rating > as->stats.rating) {
-            fn_800BA328(side, (ts->stats.rating - as->stats.rating) * 10);
+            battle_add_score(side, (ts->stats.rating - as->stats.rating) * 10);
         }
-        fn_800BA728(side, mon, 1, 1);
-        fn_800BA728(tside, tmon, 0, -1);
+        battle_affinity_drift(side, mon, 1, 1);
+        battle_affinity_drift(tside, tmon, 0, -1);
         fn_800C0F48(tside, tmon, 4);
     } else {
         fn_800C0F48(tside, tmon, 2);
     }
 }
 
-/* @fn fn_800B6A4C */
-s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_special_attack_lands */
+s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleMonster* am = &lbl_801BF7E0.side[side].monster[mon];
-    BattleMonster* tm = &lbl_801BF7E0.side[tside].monster[tmon];
+    BattleMonster* am = &g_battle.side[side].monster[mon];
+    BattleMonster* tm = &g_battle.side[tside].monster[tmon];
     MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     if (am->sb.s7) {
         chance += 0x2EE;
@@ -5564,10 +5564,10 @@ s32 fn_800B6A4C(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
-/* @fn fn_800B68A0 */
-s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
+/* @fn battle_run_special_attack_weaken */
+s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 tside;
     s32 tmon;
     s32 mask2;
@@ -5578,29 +5578,29 @@ s32 fn_800B68A0(s32 side, s32 mon, s32 mask_extra, s32 mask)
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
-        while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-            fn_800B3C00(tside, tmon, r);
+        while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+            battle_mon_anim(tside, tmon, r);
         }
-        fn_800B9A90(3, side, mon);
+        battle_mon_cues(3, side, mon);
     } else {
-        slot = fn_800AE52C(side, mon);
+        slot = battle_mon_model_slot(side, mon);
         busy = 0;
         if (model_is_loaded(slot) != 0) {
-            busy = fn_80096C38(slot);
+            busy = model_get_set0(slot);
         }
         if (busy == 0) {
             mask_copy = mask;
             mask2 = b->unk3E8 | (mask_extra & ~mask);
-            while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
+            while (battle_mask_pop(&mask_copy, &tside, &tmon) != 0) {
                 fn_800B6414(side, mon, tside, tmon);
             }
-            while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-                fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+                battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
             }
             mask2 = mask_extra & ~mask;
-            while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-                fn_800BA474(tside, tmon, 2);
-                fn_800BA328(tside, 0x1F4);
+            while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+                battle_add_exp(tside, tmon, 2);
+                battle_add_score(tside, 0x1F4);
             }
             return 1;
         }
@@ -5627,7 +5627,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 share;
     s32 d;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     as = b->side[side].monster[mon].slot;
     fx = &as->def->fx;
     tm = &b->side[tside].monster[tmon];
@@ -5639,9 +5639,9 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if ((as->stats.unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
-        fn_800BA474(side, mon, 2);
-        fn_800BA328(side, 0x1F4);
+    if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+        battle_add_exp(side, mon, 2);
+        battle_add_score(side, 0x1F4);
         dmg *= 2;
         kind = 5;
         fn_800C0F48(tside, tmon, 3);
@@ -5668,7 +5668,7 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
         as->stats.atk = EFFECT_MAX0(helper);
     }
     if (tm->sa.s2) {
-        fn_800B6B3C(tside, tmon, side, mon);
+        battle_fx_counter(tside, tmon, side, mon);
     }
     if (tm->sa.s3) {
         d = d / 2;
@@ -5677,51 +5677,51 @@ void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
         d = (d * 80) / 100;
     }
     if (tm->f29.guard) {
-        fn_800BA474(tside, tmon, 2);
+        battle_add_exp(tside, tmon, 2);
         if (d <= 0) {
-            fn_800BA474(tside, tmon, 2);
+            battle_add_exp(tside, tmon, 2);
         }
-        fn_800BA328(tside, 0x32);
+        battle_add_score(tside, 0x32);
     }
-    fn_800AE1F0(kind, fn_800AE52C(tside, tmon), d, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), d, 0x14, 0xA, 0xA, 0xA);
     helper = ts->hp - d;
     ts->hp = EFFECT_MAX0(helper);
-    fn_800BA328(side, d);
+    battle_add_score(side, d);
     if (ts->hp == 0) {
         rating = ts->rating;
         alive = 0;
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
+            if (battle_mon_is_alive(side, k) != 0) {
                 alive++;
             }
         }
         share = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->level) {
-            fn_800BA474(side, mon, 4);
+            battle_add_exp(side, mon, 4);
         } else {
-            fn_800BA474(side, mon, 8);
+            battle_add_exp(side, mon, 8);
         }
         for (i = 0; i < 3; i++) {
-            if (fn_800B799C(side, i) != 0) {
-                fn_800BA474(side, i, share);
+            if (battle_mon_is_alive(side, i) != 0) {
+                battle_add_exp(side, i, share);
             }
         }
-        fn_800BA328(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
+        battle_add_score(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
         if (ts->rating > as->stats.rating) {
-            fn_800BA328(side, (ts->rating - as->stats.rating) * 10);
+            battle_add_score(side, (ts->rating - as->stats.rating) * 10);
         }
-        fn_800BA728(side, mon, 1, 1);
-        fn_800BA728(tside, tmon, 0, -1);
+        battle_affinity_drift(side, mon, 1, 1);
+        battle_affinity_drift(tside, tmon, 0, -1);
         fn_800C0F48(tside, tmon, 4);
     } else {
         fn_800C0F48(tside, tmon, 3);
     }
 }
 
-/* @fn fn_800B62F8 */
-s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_special_attack */
+s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 tside;
     s32 tmon;
     s32 r;
@@ -5730,18 +5730,18 @@ s32 fn_800B62F8(s32 side, s32 mon, s32 mask)
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
-        while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-            fn_800B3C00(tside, tmon, r);
+        while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+            battle_mon_anim(tside, tmon, r);
         }
-        fn_800B9A90(3, side, mon);
+        battle_mon_cues(3, side, mon);
     } else {
-        slot = fn_800AE52C(side, mon);
+        slot = battle_mon_model_slot(side, mon);
         busy = 0;
         if (model_is_loaded(slot) != 0) {
-            busy = fn_80096C38(slot);
+            busy = model_get_set0(slot);
         }
         if (busy == 0) {
-            while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
+            while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
                 fn_800B5EF8(side, mon, tside, tmon);
             }
             return 1;
@@ -5769,7 +5769,7 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 kind;
     s32 i;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     bs = &b->side[side];
     am = &bs->monster[mon];
     tm = &b->side[tside].monster[tmon];
@@ -5788,9 +5788,9 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
     } else {
         dmg = 0x2EE0;
     }
-    if ((as->stats.unk3 * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
-        fn_800BA474(side, mon, 2);
-        fn_800BA328(side, 0x1F4);
+    if ((as->stats.luck * 10) / 2 > (s32) (1000.0f * ((f32) HSD_Rand() / 65536.0f))) {
+        battle_add_exp(side, mon, 2);
+        battle_add_score(side, 0x1F4);
         dmg *= 2;
         kind = 5;
         fn_800C0F48(tside, tmon, 3);
@@ -5809,72 +5809,72 @@ void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
         share = share / 2;
     }
     if (tm->f29.guard) {
-        fn_800BA474(tside, tmon, 2);
+        battle_add_exp(tside, tmon, 2);
         if (share <= 0) {
-            fn_800BA474(tside, tmon, 2);
+            battle_add_exp(tside, tmon, 2);
         }
-        fn_800BA328(tside, 0x32);
+        battle_add_score(tside, 0x32);
     }
-    fn_800AE1F0(kind, fn_800AE52C(tside, tmon), share, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), share, 0x14, 0xA, 0xA, 0xA);
     helper = ts->hp - share;
     ts->hp = EFFECT_MAX0(helper);
-    fn_800BA328(side, share);
+    battle_add_score(side, share);
     if (ts->hp == 0) {
         rating = ts->rating;
         alive = 0;
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
+            if (battle_mon_is_alive(side, k) != 0) {
                 alive++;
             }
         }
         kind = GAME_DIV((s32) rating, alive);
         if (as->stats.level >= ts->level) {
-            fn_800BA474(side, mon, 4);
+            battle_add_exp(side, mon, 4);
         } else {
-            fn_800BA474(side, mon, 8);
+            battle_add_exp(side, mon, 8);
         }
         for (i = 0; i < 3; i++) {
-            if (fn_800B799C(side, i) != 0) {
-                fn_800BA474(side, i, kind);
+            if (battle_mon_is_alive(side, i) != 0) {
+                battle_add_exp(side, i, kind);
             }
         }
-        fn_800BA328(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
+        battle_add_score(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
         if (ts->rating > as->stats.rating) {
-            fn_800BA328(side, (ts->rating - as->stats.rating) * 10);
+            battle_add_score(side, (ts->rating - as->stats.rating) * 10);
         }
-        fn_800BA728(side, mon, 1, 1);
-        fn_800BA728(tside, tmon, 0, -1);
+        battle_affinity_drift(side, mon, 1, 1);
+        battle_affinity_drift(tside, tmon, 0, -1);
         fn_800C0F48(tside, tmon, 4);
     } else {
         fn_800C0F48(tside, tmon, 3);
     }
 }
 
-/* @fn fn_800B5E0C */
-s32 fn_800B5E0C(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_heal_percent */
+s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
     s32 tside;
     s32 tmon;
 
-    mask2 = lbl_801BF7E0.unk3E8;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B5D38(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_heal_percent(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B5D38 */
-void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_heal_percent */
+void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     ArmySlotMonster* as;
     ArmySlotMonster* o;
     s32 pct;
@@ -5884,14 +5884,14 @@ void fn_800B5D38(s32 side, s32 mon, s32 tside, s32 tmon)
     as = b->side[side].monster[mon].slot;
     pct = as->def->fx.eff_val * 100 + as->stats.level * 50;
     heal = (o->stats.hp_max * pct) / 10000;
-    fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
     o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
 }
 
-/* @fn fn_800B5C1C */
-s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_special_lands */
+s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm = &b->side[tside].monster[tmon];
     const MonsterDef* def = am->slot->def;
@@ -5899,9 +5899,9 @@ s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 chance;
 
     if ((tm->flags29 >> 3) & 1) {
-        chance = ts->unk3 * 0x14;
+        chance = ts->luck * 0x14;
     } else {
-        chance = (ts->unk3 * 10) / 2;
+        chance = (ts->luck * 10) / 2;
     }
     if (side == tside) {
         return 1;
@@ -5918,8 +5918,8 @@ s32 fn_800B5C1C(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
-/* @fn fn_800B5AE4 */
-s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
+/* @fn battle_run_special_status */
+s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
 {
     s32 mask2;
     s32 sub;
@@ -5929,29 +5929,29 @@ s32 fn_800B5AE4(s32 side, s32 mon, s32 mask, s32 mask_b)
 
     rest = mask & ~mask_b;
     sub = mask_b;
-    mask2 = lbl_801BF7E0.unk3E8 | rest;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8 | rest;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&sub, &tside, &tmon) != 0) {
-        fn_800B5A04(side, mon, tside, tmon);
+    while (battle_mask_pop(&sub, &tside, &tmon) != 0) {
+        battle_fx_special_status(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     mask2 = rest;
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800BA474(tside, tmon, 2);
-        fn_800BA328(tside, 500);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_add_exp(tside, tmon, 2);
+        battle_add_score(tside, 500);
     }
     return 1;
 }
 
-/* @fn fn_800B5A04 */
-void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_special_status */
+void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const MonsterDef* def;
     s32 value;
     s32 value2;
@@ -5961,42 +5961,42 @@ void fn_800B5A04(s32 side, s32 mon, s32 tside, s32 tmon)
     def = b->side[side].monster[mon].slot->def;
     value = def->fx.eff_val;
     value2 = def->fx.eff_val2;
-    r = fn_800B81C0(&b->side[tside].monster[tmon], value, value2);
+    r = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
     if (value2 != 0 && r > 0) {
         if (side != tside) {
-            fn_800BA328(side, 0xFA);
+            battle_add_score(side, 0xFA);
         }
         for (k = 4; k < 8; k++) {
             if (value & (1 << k)) {
-                fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+                battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
             }
         }
     }
 }
 
-/* @fn fn_800B5918 */
-s32 fn_800B5918(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_revive_plain */
+s32 battle_run_revive_plain(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
     s32 tside;
     s32 tmon;
 
-    mask2 = lbl_801BF7E0.unk3E8;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B581C(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_revive_plain(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B581C */
-void fn_800B581C(s32 side, s32 mon, int tside, s32 tmon)
+/* @fn battle_fx_revive_plain */
+void battle_fx_revive_plain(s32 side, s32 mon, int tside, s32 tmon)
 {
     BattleSide* tsd;
     BattleMonster* tm;
@@ -6008,8 +6008,8 @@ void fn_800B581C(s32 side, s32 mon, int tside, s32 tmon)
     u32 heal;
 
 
-    tsd = &lbl_801BF7E0.side[tside];
-    as = fn_800A67E8(tside, tsd->army_slot);
+    tsd = &g_battle.side[tside];
+    as = army_slot_get(tside, tsd->army_slot);
     tm = &tsd->monster[tmon];
     o = tm->slot;
     st = &o->stats;
@@ -6017,81 +6017,81 @@ void fn_800B581C(s32 side, s32 mon, int tside, s32 tmon)
     roster = o->roster;
     heal = (u32) st->hp_max >> 1;
     if (st->hp == 0) {
-        fn_800B81C0(tm, 8, 0);
-        fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
-        fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
+        battle_apply_status(tm, 8, 0);
+        battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+        stats_compute(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
         st->hp = EFFECT_MIN((s32) heal, st->hp_max);
-        fn_800BA328(side, 500);
+        battle_add_score(side, 500);
     }
 }
 
-/* @fn fn_800B5730 */
-s32 fn_800B5730(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_attack */
+s32 battle_run_attack(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
     s32 tside;
     s32 tmon;
 
-    mask2 = lbl_801BF7E0.unk3E8;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B56B0(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_attack(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B55C4 */
-s32 fn_800B55C4(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_initiative */
+s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
     s32 tside;
     s32 tmon;
 
-    mask2 = lbl_801BF7E0.unk3E8;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B5544(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_initiative(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B5458 */
-s32 fn_800B5458(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_energy */
+s32 battle_run_energy(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
     s32 tside;
     s32 tmon;
 
-    mask2 = lbl_801BF7E0.unk3E8;
-    if (effect_slot_status(lbl_801BF7E0.unk3F0) != 0) {
-        fn_800B9A90(3, side, mon);
+    mask2 = g_battle.unk3E8;
+    if (effect_slot_status(g_battle.unk3F0) != 0) {
+        battle_mon_cues(3, side, mon);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B53D8(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_energy(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B56B0 */
-void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_attack */
+void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     MonsterStats* ts;
     const struct MonsterDefFx* fx;
     s32 v;
@@ -6107,10 +6107,10 @@ void fn_800B56B0(s32 side, s32 mon, s32 tside, s32 tmon)
     ts->atk = EFFECT_MAX0(v);
 }
 
-/* @fn fn_800B5544 */
-void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_initiative */
+void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const struct MonsterDefFx* fx;
     MonsterStats* ts;
 
@@ -6118,16 +6118,16 @@ void fn_800B5544(s32 side, s32 mon, s32 tside, s32 tmon)
     ts = &b->side[tside].monster[tmon].slot->stats;
 
     if (fx->eff_up != 0) {
-        ts->unk4 = EFFECT_MAX(ts->unk4 - fx->eff_val, 1);
+        ts->initiative = EFFECT_MAX(ts->initiative - fx->eff_val, 1);
         return;
     }
-    ts->unk4 = EFFECT_MIN(ts->unk4 + fx->eff_val, 0xFF);
+    ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
 }
 
-/* @fn fn_800B53D8 */
-void fn_800B53D8(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_energy */
+void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const MonsterDef* def = b->side[side].monster[mon].slot->def;
     BattleMonster* tm = &b->side[tside].monster[tmon];
     s32 v;
@@ -6140,78 +6140,78 @@ void fn_800B53D8(s32 side, s32 mon, s32 tside, s32 tmon)
     tm->energy = EFFECT_MAX0(v);
 }
 
-/* @fn fn_800B52E4 */
-s32 fn_800B52E4(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_heal */
+s32 battle_run_heal(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask2;
     s32 tside;
     s32 tmon;
 
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B51C0(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_heal(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B51C0 */
-void fn_800B51C0(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_heal */
+void battle_fx_heal(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleMonster* tm;
     MonsterStats* o;
     const SkillDef* sk;
     s32 heal;
 
-    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    sk = skill_def_get(am->slot->stats.skill[b->skill_slot].id);
     tm = &b->side[tside].monster[tmon];
     o = &tm->slot->stats;
     heal = (o->hp_max * sk->value) / 100;
     if (sk->category >= 5 && sk->category <= 9) {
         heal += am->power;
     }
-    fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
     o->hp = EFFECT_MIN(o->hp + heal, o->hp_max);
     if (sk->sub_effect != 0) {
-        fn_800B81C0(tm, 8, 0);
+        battle_apply_status(tm, 8, 0);
     }
 }
 
-/* @fn fn_800B50CC */
-s32 fn_800B50CC(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_revive */
+s32 battle_run_revive(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask2;
     s32 tside;
     s32 tmon;
 
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B4F7C(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_revive(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B4F7C */
-void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_revive */
+void battle_fx_revive(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     BattleSide* tsd;
     const MonsterDef* def;
@@ -6223,9 +6223,9 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
     ArmySlotMonster* o;
     u32 heal;
 
-    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    sk = skill_def_get(am->slot->stats.skill[b->skill_slot].id);
     tsd = &b->side[tside];
-    as = fn_800A67E8(tside, tsd->army_slot);
+    as = army_slot_get(tside, tsd->army_slot);
     tm = &tsd->monster[tmon];
     o = tm->slot;
     def = o->def;
@@ -6236,18 +6236,18 @@ void fn_800B4F7C(s32 side, s32 mon, s32 tside, s32 tmon)
         if (sk->category >= 5 && sk->category <= 9) {
             heal += am->power;
         }
-        fn_800B81C0(tm, 8, 0);
-        fn_800AE1F0(6, fn_800AE52C(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
-        fn_800A5CFC(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
+        battle_apply_status(tm, 8, 0);
+        battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
+        stats_compute(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
         st->hp = EFFECT_MIN((s32) heal, st->hp_max);
-        fn_800BA328(side, 500);
+        battle_add_score(side, 500);
     }
 }
 
-/* @fn fn_800B4E44 */
-s32 fn_800B4E44(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_damage */
+s32 battle_run_damage(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask_copy;
     s32 mask2;
     s32 tside;
@@ -6258,25 +6258,25 @@ s32 fn_800B4E44(s32 side, s32 mon, s32 mask)
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
-        while (fn_800AE47C(&mask_copy, &tside, &tmon) != 0) {
-            fn_800B3C00(tside, tmon, r);
+        while (battle_mask_pop(&mask_copy, &tside, &tmon) != 0) {
+            battle_mon_anim(tside, tmon, r);
         }
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B4A40(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_damage(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B4A40 */
-void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_damage */
+void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     ArmySlotMonster* as = am->slot;
     MonsterStats* st = &as->stats;
@@ -6295,7 +6295,7 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 share;
     s32 k;
 
-    sk = fn_800A5660(st->skill[b->skill_slot].id);
+    sk = skill_def_get(st->skill[b->skill_slot].id);
     power = sk->value;
     mask = 0;
     tm = &b->side[tside].monster[tmon];
@@ -6317,10 +6317,10 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
         v = sk->value2;
         hi = v >> 8;
         lo = v & 0xFF;
-        r = fn_800B81C0(tm, hi, lo);
+        r = battle_apply_status(tm, hi, lo);
         if (lo != 0 && r > 0) {
             if (side != tside) {
-                fn_800BA328(side, 0xFA);
+                battle_add_score(side, 0xFA);
             }
             if (hi >= 4) {
                 mask |= 1 << hi;
@@ -6335,118 +6335,118 @@ void fn_800B4A40(s32 side, s32 mon, s32 tside, s32 tmon)
     if ((tm->flags29 >> 3) & 1) {
         dmg = dmg / 2;
     }
-    fn_800AE1F0(4, fn_800AE52C(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
+    battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
     v = ts->hp - dmg;
     ts->hp = EFFECT_MAX0(v);
-    fn_800BA328(side, dmg);
+    battle_add_score(side, dmg);
     if (ts->hp == 0) {
         rating = ts->rating;
         alive = 0;
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
+            if (battle_mon_is_alive(side, k) != 0) {
                 alive++;
             }
         }
         share = GAME_DIV((s32) rating, alive);
         if (st->level >= ts->level) {
-            fn_800BA474(side, mon, 4);
+            battle_add_exp(side, mon, 4);
         } else {
-            fn_800BA474(side, mon, 8);
+            battle_add_exp(side, mon, 8);
         }
         for (k = 0; k < 3; k++) {
-            if (fn_800B799C(side, k) != 0) {
-                fn_800BA474(side, k, share);
+            if (battle_mon_is_alive(side, k) != 0) {
+                battle_add_exp(side, k, share);
             }
         }
-        fn_800BA328(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
+        battle_add_score(side, (ts->rating * (tm->energy * 10 + 100)) / 100);
         if (ts->rating > st->rating) {
-            fn_800BA328(side, (ts->rating - st->rating) * 10);
+            battle_add_score(side, (ts->rating - st->rating) * 10);
         }
-        fn_800BA728(side, mon, 1, 1);
-        fn_800BA728(tside, tmon, 0, -1);
+        battle_affinity_drift(side, mon, 1, 1);
+        battle_affinity_drift(tside, tmon, 0, -1);
         fn_800C0F48(tside, tmon, 4);
     } else {
         fn_800C0F48(tside, tmon, 2);
     }
     for (k = 4; k < 8; k++) {
         if (mask & (1 << k)) {
-            fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
         }
     }
 }
 
-/* @fn fn_800B494C */
-s32 fn_800B494C(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_skill_status */
+s32 battle_run_skill_status(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask2;
     s32 tside;
     s32 tmon;
 
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B4854(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_skill_status(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B4854 */
-void fn_800B4854(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_skill_status */
+void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const SkillDef* sk;
     s32 value;
     s32 value2;
     s32 k;
     s32 r;
 
-    sk = fn_800A5660(b->side[side].monster[mon].slot->stats.skill[b->skill_slot].id);
+    sk = skill_def_get(b->side[side].monster[mon].slot->stats.skill[b->skill_slot].id);
     value = sk->value;
     value2 = sk->value2;
-    r = fn_800B81C0(&b->side[tside].monster[tmon], value, value2);
+    r = battle_apply_status(&b->side[tside].monster[tmon], value, value2);
     if (value2 != 0 && r > 0) {
         if (side != tside) {
-            fn_800BA328(side, 0xFA);
+            battle_add_score(side, 0xFA);
         }
         for (k = 4; k < 8; k++) {
             if (value & (1 << k)) {
-                fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+                battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
             }
         }
     }
 }
 
-/* @fn fn_800B4760 */
-s32 fn_800B4760(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_buff */
+s32 battle_run_buff(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask2;
     s32 tside;
     s32 tmon;
 
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B44E4(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_buff(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B44E4 */
-void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_buff */
+void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am;
     BattleMonster* tm;
@@ -6459,11 +6459,11 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 k;
 
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     sd = &b->side[side];
     am = &sd->monster[mon];
 
-    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    sk = skill_def_get(am->slot->stats.skill[b->skill_slot].id);
     power = sk->value;
     mask = 0;
     tm = &b->side[tside].monster[tmon];
@@ -6477,11 +6477,11 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
         s32 hi = v >> 8;
         s32 lo = v & 0xFF;
 
-        s32 r = fn_800B81C0(tm, hi, lo);
+        s32 r = battle_apply_status(tm, hi, lo);
 
         if (lo != 0 && r > 0) {
             if (side != tside) {
-                fn_800BA328(side, 0xFA);
+                battle_add_score(side, 0xFA);
             }
             if (hi >= 4) {
                 mask |= 1 << hi;
@@ -6493,13 +6493,13 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
         for (k = 1; k <= 2; k++) {
             s32 x = (mon + k) % 3;
 
-            if (fn_800B799C(side, x) != 0) {
+            if (battle_mon_is_alive(side, x) != 0) {
                 MonsterStats* o = &sd->monster[x].slot->stats;
                 s32 amount = (o->hp * sk->value2) / 100;
                 s32 v;
 
                 power += amount / 2;
-                fn_800AE1F0(4, fn_800AE52C(side, x), amount, 0x14, 0xA, 0xA, 0xA);
+                battle_popup_spawn(4, battle_mon_model_slot(side, x), amount, 0x14, 0xA, 0xA, 0xA);
                 v = o->hp - amount;
                 o->hp = v & ((-v & ~v) >> 31);
             }
@@ -6512,37 +6512,37 @@ void fn_800B44E4(s32 side, s32 mon, s32 tside, s32 tmon)
     ts->atk = EFFECT_MIN(ts->atk + power, 9999);
     for (k = 4; k < 8; k++) {
         if (mask & (1 << k)) {
-            fn_800AE1F0(k + 3, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+            battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
         }
     }
 }
 
-/* @fn fn_800B43F0 */
-s32 fn_800B43F0(s32 side, s32 mon, s32 mask)
+/* @fn battle_run_debuff */
+s32 battle_run_debuff(s32 side, s32 mon, s32 mask)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask2;
     s32 tside;
     s32 tmon;
 
     mask2 = b->unk3E8;
     if (effect_slot_status(b->unk3F0) != 0) {
-        fn_800B99B0(side, mon, b->skill_slot);
+        battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
-    while (fn_800AE47C(&mask, &tside, &tmon) != 0) {
-        fn_800B4308(side, mon, tside, tmon);
+    while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
+        battle_fx_debuff(side, mon, tside, tmon);
     }
-    while (fn_800AE47C(&mask2, &tside, &tmon) != 0) {
-        fn_800AE1F0(0, fn_800AE52C(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
+    while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
+        battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
 }
 
-/* @fn fn_800B4308 */
-void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_debuff */
+void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* am = &b->side[side].monster[mon];
     ArmySlotMonster* ts;
     const SkillDef* sk;
@@ -6550,7 +6550,7 @@ void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon)
     BattleMonster* tm;
     s32 power;
 
-    sk = fn_800A5660(am->slot->stats.skill[b->skill_slot].id);
+    sk = skill_def_get(am->slot->stats.skill[b->skill_slot].id);
     power = sk->value;
     tm = &b->side[tside].monster[tmon];
     ts = tm->slot;
@@ -6563,49 +6563,49 @@ void fn_800B4308(s32 side, s32 mon, s32 tside, s32 tmon)
     tm->energy = v & ((-v & ~v) >> 31);
 }
 
-/* @fn fn_800B4264 */
-s32 fn_800B4264(s32 side, s32 arg, s32 mon)
+/* @fn battle_run_summon_targets */
+s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 r;
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
-        fn_800B99B0(side, arg, b->skill_slot);
+        battle_skill_cues(side, arg, b->skill_slot);
         if (r == 1) {
-            fn_800B40A8(side, mon);
+            battle_fx_summon_targets(side, mon);
             effect_slot_set_pause(b->unk3F0, 1);
             return 1;
         }
         return 0;
     }
-    fn_800B40A8(side, mon);
+    battle_fx_summon_targets(side, mon);
     return 1;
 }
 
-/* @fn fn_800B3FF8 */
-s32 fn_800B3FF8(s32 side, s32 arg, s32 mon)
+/* @fn battle_run_summon */
+s32 battle_run_summon(s32 side, s32 arg, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 r;
 
     if (effect_slot_status(b->unk3F0) != 0) {
         r = effect_slot_result(b->unk3F0);
-        fn_800B99B0(side, arg, b->skill_slot);
+        battle_skill_cues(side, arg, b->skill_slot);
         if (r == 1) {
-            fn_800B3DB8(side, mon);
+            battle_fx_summon(side, mon);
             return 1;
         }
         return 0;
     }
-    fn_800B3DB8(side, mon);
+    battle_fx_summon(side, mon);
     return 1;
 }
 
-/* @fn fn_800B40A8 */
-void fn_800B40A8(int side, s32 mon)
+/* @fn battle_fx_summon_targets */
+void battle_fx_summon_targets(int side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* sd = &b->side[side];
     BattleMonster* bm = &sd->monster[mon];
     ArmySlot* as;
@@ -6619,44 +6619,44 @@ void fn_800B40A8(int side, s32 mon)
     u32 sum;
     s32 a;
 
-    as = fn_800A67E8(side, sd->army_slot);
+    as = army_slot_get(side, sd->army_slot);
     id = b->unk3F8;
     mask = b->unk3F4;
     sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
     n = 0;
     sum = 0;
-    while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
+    while (battle_mask_pop(&mask, &side2, &mon2) != 0) {
         if (b->side[side2].monster[mon2].slot != NULL) {
             n++;
             sum += b->side[side2].monster[mon2].slot->stats.exp;
         }
-        fn_800C0B00(&b->side[side2].monster[mon2], NULL);
+        battle_mon_init(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) a);
     }
     if (n != 0) {
         sum = sum / (u32) n;
-        sm->def = fn_800A58D4(id);
-        sm->roster = fn_800A6C94(side, id);
-        fn_800A66F4(1, sm->def, sm->roster);
-        fn_800A63AC((u16) sum, sm->def, sm->roster);
-        fn_800A5CFC(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
+        sm->def = monster_def_get(id);
+        sm->roster = roster_get(side, id);
+        roster_init_from_def(1, sm->def, sm->roster);
+        roster_grow((u16) sum, sm->def, sm->roster);
+        stats_compute(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
         sm->id = id;
-        fn_800C0B00(bm, sm);
-        fn_800A74C4(side, id, 1);
+        battle_mon_init(bm, sm);
+        monster_set_seen(side, id, 1);
         sd->unkD5 = b->unk3F4 >> (side * 8);
         sd->unkD6 = mon;
-        fn_800C0CF4(0xA, bit);
-        fn_800C1BC0(4);
-        fn_800C13C4(4);
+        battle_attach_mask(0xA, bit);
+        battle_load_assets(4);
+        battle_setup_models(4);
     }
 }
 
-/* @fn fn_800B3DB8 */
-void fn_800B3DB8(int side, s32 mon)
+/* @fn battle_fx_summon */
+void battle_fx_summon(int side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* sd = &b->side[side];
     BattleMonster* bm = &sd->monster[mon];
     ArmySlot* as;
@@ -6670,21 +6670,21 @@ void fn_800B3DB8(int side, s32 mon)
     u32 sum;
     s32 a;
 
-    as = fn_800A67E8(side, sd->army_slot);
+    as = army_slot_get(side, sd->army_slot);
     mask = 0xFF << (side * 8);
     sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
     id = b->unk3F4;
     n = 0;
     sum = 0;
-    while (fn_800AE47C(&mask, &side2, &mon2) != 0) {
+    while (battle_mask_pop(&mask, &side2, &mon2) != 0) {
         if (b->side[side2].monster[mon2].slot != NULL) {
             n++;
             sum += b->side[side2].monster[mon2].slot->stats.exp;
         }
-        fn_800C0B00(&b->side[side2].monster[mon2], NULL);
+        battle_mon_init(&b->side[side2].monster[mon2], NULL);
         a = (mon2 == mon) ? 0x80 : 0;
-        model_set_alpha(fn_800AE52C(side2, mon2), (u8) a);
+        model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) a);
     }
     if (n != 0) {
         b->arena = (side == 0) ? 0x11 : 0xE;
@@ -6692,31 +6692,31 @@ void fn_800B3DB8(int side, s32 mon)
             if (b->side[side ^ 1].monster[mon].slot->id >= 0xA1 && b->side[side ^ 1].monster[mon].slot->id <= 0xA3) {
                 b->arena = 0x12;
                 b->side[side ^ 1].monster[mon].slot->id = b->side[side ^ 1].monster[mon].slot->id + 0x13;
-                b->side[side ^ 1].monster[mon].slot->def = fn_800A58D4(b->side[side ^ 1].monster[mon].slot->id);
+                b->side[side ^ 1].monster[mon].slot->def = monster_def_get(b->side[side ^ 1].monster[mon].slot->id);
                 id += 0x13;
             }
         }
         dbg_var_set(3, b->arena);
-        fn_800A7124(7);
+        game_set_terrain(7);
         sum = sum / (u32) n;
-        sm->def = fn_800A58D4(id);
-        sm->roster = fn_800A6C94(side, id);
-        fn_800A66F4(1, sm->def, sm->roster);
-        fn_800A63AC((u16) sum, sm->def, sm->roster);
-        fn_800A5CFC(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
+        sm->def = monster_def_get(id);
+        sm->roster = roster_get(side, id);
+        roster_init_from_def(1, sm->def, sm->roster);
+        roster_grow((u16) sum, sm->def, sm->roster);
+        stats_compute(1, side, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, sm->def, sm->roster, &sm->stats);
         sm->id = id;
-        fn_800C0B00(bm, sm);
-        fn_800A74C4(side, id, 1);
+        battle_mon_init(bm, sm);
+        monster_set_seen(side, id, 1);
         sd->unkD5 = 0xFF;
         sd->unkD6 = mon;
-        fn_800C0CF4(0xA, bit);
-        fn_800C1BC0(4);
-        fn_800C13C4(4);
+        battle_attach_mask(0xA, bit);
+        battle_load_assets(4);
+        battle_setup_models(4);
     }
 }
 
-/* @fn fn_800B3C00 */
-void fn_800B3C00(s32 side, s32 mon, s32 mode)
+/* @fn battle_mon_anim */
+void battle_mon_anim(s32 side, s32 mon, s32 mode)
 {
     s32 model;
     s32 state;
@@ -6725,11 +6725,11 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
     f32 frame;
     s32 r;
 
-    model = fn_800AE52C(side, mon);
-    state = fn_80096C38(model);
+    model = battle_mon_model_slot(side, mon);
+    state = model_get_set0(model);
     set = model_get_set(model, 1);
     dir = model_get_dir(model);
-    frame = fn_800964C4(model);
+    frame = model_get_frame0(model);
     if ((u32) (mode - 1) <= 1 || mode == 3) {
         if (state == 2) {
             if (mode == 3) {
@@ -6741,38 +6741,38 @@ void fn_800B3C00(s32 side, s32 mon, s32 mode)
                         r = 1;
                     }
                     if (r != 0) {
-                        fn_80096418(model, frame - 2.0f);
+                        model_set_frame0(model, frame - 2.0f);
                     }
                 }
             } else {
-                fn_80096B14(model, 2);
+                model_play_set(model, 2);
             }
         } else {
             if (set >= 0) {
-                fn_80096B14(model, 2);
+                model_play_set(model, 2);
             } else {
                 model_play_anim(model, 2);
             }
         }
     } else if (mode == 4 && state == 2) {
-        fn_8009660C(model, 0.0f);
+        model_set_speed0(model, 0.0f);
         if (set >= 0) {
-            fn_80096978(model);
+            model_swap_anim_default(model);
         } else {
             model_cross_fade(model, 0, 0x10);
         }
-        fn_8009660C(model, 0.5f);
+        model_set_speed0(model, 0.5f);
     }
 }
 
-/* @fn fn_800B3AB0 */
-void fn_800B3AB0(s32 side, s32 mon, f32 t)
+/* @fn battle_mon_turn */
+void battle_mon_turn(s32 side, s32 mon, f32 t)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 model;
     s32 id;
 
-    model = fn_800AE52C(side, mon);
+    model = battle_mon_model_slot(side, mon);
     id = model_get_index(model);
     {
         Vec dir;
@@ -6785,7 +6785,7 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
         if ((id >= 0xA1 && id <= 0xA3) || (id >= 0xB4 && id <= 0xB6)) {
             return;
         }
-        s = fn_800A99F4((s32) (16384.0f * t));
+        s = math_sin((s32) (16384.0f * t));
         dir.x = b->look_dir.x * s + dir.x * (1.0f - s);
         dir.y = b->look_dir.y * s + dir.y * (1.0f - s);
         dir.z = b->look_dir.z * s + dir.z * (1.0f - s);
@@ -6794,19 +6794,19 @@ void fn_800B3AB0(s32 side, s32 mon, f32 t)
     }
 }
 
-/* @fn fn_800B3958 */
-void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
+/* @fn battle_mon_lunge */
+void battle_mon_lunge(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     const MonsterDef* def = b->side[side_a].monster[mon_a].slot->def;
     s32 model;
     s32 frame;
     s32 i;
 
-    model = fn_800AE52C(side_a, mon_a);
-    if (model_is_loaded(model) != 0 && fn_80096C38(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
+    model = battle_mon_model_slot(side_a, mon_a);
+    if (model_is_loaded(model) != 0 && model_get_set0(model) == 1 && def->anim_win[0][0] < def->anim_win[0][1]
         && def->anim_win[1][0] < def->anim_win[1][1]) {
-        frame = (s32) fn_800964C4(model);
+        frame = (s32) model_get_frame0(model);
         for (i = 0; i < 2; i++) {
             if (def->anim_win[i][0] <= frame && def->anim_win[i][1] >= frame) {
                 f32 t = (f32) (frame - def->anim_win[i][0]) / (f32) (def->anim_win[i][1] - def->anim_win[i][0]);
@@ -6814,17 +6814,17 @@ void fn_800B3958(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
                 if (i != 0) {
                     t = 1.0f - t;
                 }
-                fn_800B3808(side_a, mon_a, side_b, mon_b, t);
+                battle_mon_move_toward(side_a, mon_a, side_b, mon_b, t);
                 return;
             }
         }
     }
 }
 
-/* @fn fn_800B3808 */
-void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
+/* @fn battle_mon_move_toward */
+void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     Vec pos;
     Vec pos_a;
     Vec pos_b;
@@ -6833,7 +6833,7 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
 
     math_dir_to_euler(&b->look_dir, &rot);
     rot.y += 3.1415927f;
-    if (fn_800AD378(side_a, mon_a, &pos) != 0 && fn_800AD20C(side_a, mon_a, NULL, &pos_a) != 0
+    if (battle_mon_place(side_a, mon_a, &pos) != 0 && fn_800AD20C(side_a, mon_a, NULL, &pos_a) != 0
         && fn_800AD20C(side_b, mon_b, &rot, &pos_b) != 0) {
         pos_b.y = 0.0f;
         pos_a.y = 0.0f;
@@ -6843,31 +6843,31 @@ void fn_800B3808(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
         pos.x += v.x * t;
         pos.y += v.y * t;
         pos.z += v.z * t;
-        model_set_pos(fn_800AE52C(side_a, mon_a), &pos);
+        model_set_pos(battle_mon_model_slot(side_a, mon_a), &pos);
     }
 }
 
-/* @fn fn_800B3760 */
-void fn_800B3760(void)
+/* @fn battle_draw_3d */
+void battle_draw_3d(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (!b->fl.init_done) {
-        fn_800C13C4(4);
+        battle_setup_models(4);
         b->fl.init_done = 1;
         b->fl.go_pending = 0;
         b->fl.wait_load = 1;
     }
     if (!b->fl.go_done && b->fl.go_pending) {
-        fn_800C10B4();
-        fn_800B9698(0, 1, 0);
+        battle_cam_fit_positions();
+        battle_cam_place(0, 1, 0);
         b->fl.go_done = 1;
     }
-    fn_800B36EC();
+    battle_mons_fade();
 }
 
-/* @fn fn_800B36EC */
-void fn_800B36EC(void)
+/* @fn battle_mons_fade */
+void battle_mons_fade(void)
 {
     s32 fade = 1;
     s32 side;
@@ -6875,15 +6875,15 @@ void fn_800B36EC(void)
 
     for (side = 0; side < BATTLE_SIDES; side++) {
         for (mon = 0; mon < BATTLE_MONSTERS; mon++) {
-            if (fn_800B3494(side, mon, fade) != 0) {
+            if (battle_mon_fade(side, mon, fade) != 0) {
                 fade = 0;
             }
         }
     }
 }
 
-/* @fn fn_800B3494 */
-s32 fn_800B3494(s32 side, s32 mon, s32 fade)
+/* @fn battle_mon_fade */
+s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
 {
     /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the blend
        mode of model_set_color_b and an RGB colour scaled by BattleState.hud_dim / 128. A function-local static (its place in .rodata is
@@ -6898,7 +6898,7 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
         { 0x03, { 0xFF, 0xFF, 0xFF }, 0x00 },
         { 0x02, { 0x80, 0x80, 0x80 }, 0x00 },
     };
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleMonster* m = &b->side[side].monster[mon];
     GXColor c;
     const BattleStatusTint* t;
@@ -6912,7 +6912,7 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     u8 sa;
     u8 sb;
 
-    model = fn_800AE52C(side, mon);
+    model = battle_mon_model_slot(side, mon);
     alpha = model_get_alpha(model);
     v = 0;
     if (alpha > 0 && alpha < 0x80) {
@@ -6923,7 +6923,7 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     if (fade_is_active(0) != 0) {
         fade = 0;
     }
-    if (fn_800B799C(side, mon) != 0) {
+    if (battle_mon_is_alive(side, mon) != 0) {
         if (fade != 0 && model_is_visible(model) != 0) {
             if (alpha < 0x80) {
                 model_set_alpha(model, (u8) EFFECT_MIN(alpha + 8, 0x80));
@@ -6976,10 +6976,10 @@ s32 fn_800B3494(s32 side, s32 mon, s32 fade)
     return ret;
 }
 
-/* @fn fn_800B3080 */
-void fn_800B3080(void)
+/* @fn battle_draw_hud */
+void battle_draw_hud(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 y1;
     s32 scene;
     MtxPtr view;
@@ -6994,19 +6994,19 @@ void fn_800B3080(void)
 
     scene = sys_scene_get(-1);
 
-    y1 = 0x18 - ((s32) (lbl_801BF7E0.hud_408 << 7) / 128);
+    y1 = 0x18 - ((s32) (g_battle.hud_408 << 7) / 128);
     if (scene == 8) {
-        if (fn_800C2330() == 0) {
-            fn_800B03E8(0, 6, 0, 0x80, 16.0f, 16.0f, 192.0f, 117.0f);
-            fn_800B03E8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
+        if (cmenu_draw_ranking_if_any() == 0) {
+            battle_draw_image_u8(0, 6, 0, 0x80, 16.0f, 16.0f, 192.0f, 117.0f);
+            battle_draw_image_u8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
         }
     } else {
         if (b->phase >= 0x13 && b->phase <= 0x16) {
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
-            while (fn_800AE47C(&mask, &side, &mon) != 0) {
-                if (model_get_center(fn_800AE52C(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
-                    fn_800B2ACC(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
+            while (battle_mask_pop(&mask, &side, &mon) != 0) {
+                if (model_get_center(battle_mon_model_slot(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
+                    battle_draw_portrait_cell(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
 #ifdef TARGET_PC
                     /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
                     port_battle_marker_note(side, mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z));
@@ -7015,54 +7015,54 @@ void fn_800B3080(void)
             }
         }
         mask2 = b->unk3DC;
-        if (fn_800AE47C(&mask2, &side2, &mon2) != 0 && b->side[side2].monster[mon2].slot != NULL) {
+        if (battle_mask_pop(&mask2, &side2, &mon2) != 0 && b->side[side2].monster[mon2].slot != NULL) {
             block = (TextBlock*) game_arena_base;
-            fn_800AAED8(block);
+            ui_text_block_clear(block);
             if (b->hud_40C != 0) {
-                fn_800B2CEC(block, side2, mon2, 0, 0, b->hud_40C);
+                battle_menu_row_build(block, side2, mon2, 0, 0, b->hud_40C);
             }
             if (b->hud_40D != 0) {
-                fn_800B2CEC(block, side2, mon2, 1, 1, b->hud_40D);
+                battle_menu_row_build(block, side2, mon2, 1, 1, b->hud_40D);
             }
             if (b->hud_40F != 0) {
-                fn_800B2CEC(block, side2, mon2, 3, 0, b->hud_40F);
-                fn_800B2CEC(block, side2, mon2, 2, 1, (u8) (0x80 - b->hud_40F));
+                battle_menu_row_build(block, side2, mon2, 3, 0, b->hud_40F);
+                battle_menu_row_build(block, side2, mon2, 2, 1, (u8) (0x80 - b->hud_40F));
             } else if (b->hud_40E != 0) {
-                fn_800B2CEC(block, side2, mon2, 2, 1, b->hud_40E);
+                battle_menu_row_build(block, side2, mon2, 2, 1, b->hud_40E);
             }
-            fn_800AA4FC(block, 0x1D0, 0x80, 0, 1);
+            ui_text_block_draw(block, 0x1D0, 0x80, 0, 1);
         }
         if (b->hud_40E != 0 || b->hud_40F != 0) {
-            fn_800AF4E0(b->hud_40E, b->hud_40F);
+            battle_draw_action_hud(b->hud_40E, b->hud_40F);
         }
         if (b->unk412 != 0) {
-            fn_800AEEF0(b->unk412);
+            battle_draw_command_banner(b->unk412);
         }
         if (b->hud_407 != 0) {
-            fn_800B2520(0xE0, 0x178, 0, 0, b->hud_407);
-            fn_800B2520(0x10, 0x178, 0, 1, b->hud_407);
-            fn_800B2520(0x1B0, 0x178, 0, 2, b->hud_407);
-            fn_800B2520(0xE0, y1, 1, 0, b->hud_407);
-            fn_800B2520(0x10, y1, 1, 1, b->hud_407);
-            fn_800B2520(0x1B0, y1, 1, 2, b->hud_407);
+            battle_draw_status_plate(0xE0, 0x178, 0, 0, b->hud_407);
+            battle_draw_status_plate(0x10, 0x178, 0, 1, b->hud_407);
+            battle_draw_status_plate(0x1B0, 0x178, 0, 2, b->hud_407);
+            battle_draw_status_plate(0xE0, y1, 1, 0, b->hud_407);
+            battle_draw_status_plate(0x10, y1, 1, 1, b->hud_407);
+            battle_draw_status_plate(0x1B0, y1, 1, 2, b->hud_407);
         }
         if (b->hud_40A != 0) {
-            fn_800B1C28(0xE0, 0x54, 0, b->hud_40A);
-            fn_800B1200(0xE0, 0x100, 0, 0, b->hud_40A);
-            fn_800B1200(0x10, 0x100, 0, 1, b->hud_40A);
-            fn_800B1200(0x1B0, 0x100, 0, 2, b->hud_40A);
+            battle_draw_marshal_result(0xE0, 0x54, 0, b->hud_40A);
+            battle_draw_mon_result(0xE0, 0x100, 0, 0, b->hud_40A);
+            battle_draw_mon_result(0x10, 0x100, 0, 1, b->hud_40A);
+            battle_draw_mon_result(0x1B0, 0x100, 0, 2, b->hud_40A);
         }
         if (b->hud_40B != 0) {
-            fn_800B0F58(0xA0, 0x9C, b->hud_40B);
+            battle_draw_summary(0xA0, 0x9C, b->hud_40B);
         }
-        fn_800AA010(-1);
+        ui_boxes_draw(-1);
     }
 }
 
-/* @fn fn_800B2CEC */
-void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color)
+/* @fn battle_menu_row_build */
+void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 mask = 0;
     BattleMenuEntry* e = battle_menu[group].e;
     s32 i;
@@ -7070,13 +7070,13 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
 
     switch (group) {
     case 0:
-        if (fn_800B804C(side, mon) != 0) {
-            s32 fl = fn_800B80CC(side, mon);
+        if (battle_mon_can_act(side, mon) != 0) {
+            s32 fl = battle_mon_status_mask(side, mon);
 
             mask |= 1;
             if (!(fl & 0x40)) {
-                s32 a = fn_800B7ED4(side, mon, NULL);
-                s32 c = fn_800B7BFC(side, mon, NULL);
+                s32 a = battle_special_ready(side, mon, NULL);
+                s32 c = battle_usable_skills(side, mon, NULL);
 
                 if (a != 0) {
                     mask |= 2;
@@ -7095,10 +7095,10 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
         s32 avail;
         s32 extra;
 
-        avail = fn_800B7BFC(side, mon, &extra);
+        avail = battle_usable_skills(side, mon, &extra);
         for (i = 0; i < 3; i++) {
             s32 id = st->skill[i].id;
-            const SkillDef* sk = fn_800A5660(id);
+            const SkillDef* sk = skill_def_get(id);
             s32 n;
 
             if (sk != NULL && ((1 << i) & (avail | extra)) != 0) {
@@ -7106,11 +7106,11 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
                     mask |= 1 << i;
                 }
                 if (sk->max_uses != 0) {
-                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "%d ", st->skill[i].uses);
+                    n = text_format_codes(0x28, lbl_801BF6F0[i], 0, "%d ", st->skill[i].uses);
                 } else {
-                    n = fn_80090D1C(0x28, lbl_801BF6F0[i], 0, "- ");
+                    n = text_format_codes(0x28, lbl_801BF6F0[i], 0, "- ");
                 }
-                battle_menu[1].e[i].text = (n + fn_800911B8(0x28 - n, &lbl_801BF6F0[i][n], id + 0x552)) | 0x4000;
+                battle_menu[1].e[i].text = (n + text_get_message(0x28 - n, &lbl_801BF6F0[i][n], id + 0x552)) | 0x4000;
             } else {
                 lbl_801BF6F0[i][0] = 0x8000;
                 battle_menu[1].e[i].text = 0x8000;
@@ -7122,7 +7122,7 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
     case 2:
         for (i = 0; i < 7; i++, e++) {
             if (e->name != NULL) {
-                if (e->kind == 0 && fn_800B79D8(b->unk3F4, battle_hud_slot[b->unk3F8]) != 0) {
+                if (e->kind == 0 && battle_mon_present(b->unk3F4, battle_hud_slot[b->unk3F8]) != 0) {
                     mask |= 1 << i;
                 }
                 if (e->kind == 3 || e->kind == 1) {
@@ -7142,17 +7142,17 @@ void fn_800B2CEC(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 co
     for (i = 0, e = battle_menu[group].e; i < 7; i++, e++) {
         e->enabled = (mask & (1 << i)) != 0;
         if (e->text & 0x4000) {
-            fn_800AAE38(block, page, (e->text << 8) | i, e->name, e->kind, e->enabled, color);
+            ui_text_block_set_text(block, page, (e->text << 8) | i, e->name, e->kind, e->enabled, color);
         } else if (e->text & 0x1FFF) {
-            fn_800AADB0(block, page, i, e->text, e->kind, e->enabled, color);
+            ui_text_block_set_msg(block, page, i, e->text, e->kind, e->enabled, color);
         } else {
-            fn_800AAE38(block, page, i, NULL, e->kind, e->enabled, color);
+            ui_text_block_set_text(block, page, i, NULL, e->kind, e->enabled, color);
         }
     }
 }
 
-/* @fn fn_800B2ACC */
-s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
+/* @fn battle_draw_portrait_cell */
+s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, s32 alpha)
 {
     TplDescriptor* desc;
     TplImage* img;
@@ -7199,13 +7199,13 @@ s32 fn_800B2ACC(s32 frame, s32 x, s32 y, s32 alpha)
     return 1;
 }
 
-/* @fn fn_800B2520 */
-void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
+/* @fn battle_draw_status_plate */
+void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b;
     BattleMonster* m;
 
-    b = &lbl_801BF7E0;
+    b = &g_battle;
     m = &b->side[side].monster[mon];
     if (m->slot != NULL) {
         ArmySlotMonster* slot = m->slot;
@@ -7222,7 +7222,7 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 
         c.a = alpha;
         c2 = c;
-        mask = fn_800B80CC(side, mon);
+        mask = battle_mon_status_mask(side, mon);
         count = 0;
         y2 = y + (side == 0 ? -0x1C : 0x50);
         a2 = alpha;
@@ -7232,48 +7232,48 @@ void fn_800B2520(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
             }
         }
         if (b->acting_latch & ((1 << mon) << (side * 8))) {
-            fn_800B05FC(1, x + 4, y + 4, 0xB8, 0x48, alpha | 0x80800000, 1);
+            battle_fill_rect(1, x + 4, y + 4, 0xB8, 0x48, alpha | 0x80800000, 1);
             if (count != 0) {
                 a2 = (u8) ((alpha * (0x80 - b->unk412)) / 128);
-                fn_800B05FC(1, x + 4, y2 + 4, count * 0x14 + 4, 0x14, a2 | 0x80800000, 1);
+                battle_fill_rect(1, x + 4, y2 + 4, count * 0x14 + 4, 0x14, a2 | 0x80800000, 1);
             }
         }
-        fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 80.0f, alpha);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, 192.0f, 80.0f, alpha);
         if (count != 0) {
             cx = x;
-            fn_800ACB0C(1, (f32) x, (f32) y2, (f32) (count * 0x14 + 0xC), 28.0f, a2);
+            ui_draw_frame_alpha(1, (f32) x, (f32) y2, (f32) (count * 0x14 + 0xC), 28.0f, a2);
             for (i = 0; i < 8; i++) {
                 if (mask & (1 << i)) {
                     s32 icon = b->icon_style < 0 ? 0x2C : 0x24;
 
-                    fn_800ABB84(icon + i, (f32) (cx + 0x10), (f32) (y2 + 0xE), 20.0f, 20.0f, a2);
+                    ui_draw_icon_alpha(icon + i, (f32) (cx + 0x10), (f32) (y2 + 0xE), 20.0f, 20.0f, a2);
                     cx += 0x14;
                 }
             }
         }
         BATTLE_NUM_C(0, (f32) (x + 0x4C), (f32) (y + 6), 18.0f, 22.0f, 8.0f, &c2, "%4d", m->hp_shown);
         BATTLE_NUM_A(0, (f32) (x + 0x78), (f32) (y + 8), 16.0f, 18.0f, 6.0f, alpha, "/%4d", slot->stats.hp_max);
-        fn_800B0C74(side, mon, x + 8, y + 8, 0x40, 0x40, alpha);
+        battle_draw_mon_portrait_alpha(side, mon, x + 8, y + 8, 0x40, 0x40, alpha);
         bar = EFFECT_MIN(EFFECT_MAX(ratio, 0.0f), 1.0f);
-        fn_800B07F0(x + 0x54, y + 0x20, 0x48, 8, alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
-        fn_800ACB0C(2, (f32) (x + 0x50), (f32) (y + 0x1C), 80.0f, 16.0f, alpha);
-        fn_800ABB84(0x20, (f32) (x + 0xA8), (f32) (y + 0x24), -1.0f, -1.0f, alpha);
+        battle_draw_highlight_bar(x + 0x54, y + 0x20, 0x48, 8, alpha | 0x800000, bar >= 1.0f ? 1 : 0, bar);
+        ui_draw_frame_alpha(2, (f32) (x + 0x50), (f32) (y + 0x1C), 80.0f, 16.0f, alpha);
+        ui_draw_icon_alpha(0x20, (f32) (x + 0xA8), (f32) (y + 0x24), -1.0f, -1.0f, alpha);
         for (i = 0; i < m->energy; i++) {
-            fn_800ABB84(0x38, (f32) (x + ((i % 6) + 5) * 0x10 + 8), (f32) (y + ((i / 6) + 3) * 0x10 + 4), 16.0f, 16.0f, alpha);
+            ui_draw_icon_alpha(0x38, (f32) (x + ((i % 6) + 5) * 0x10 + 8), (f32) (y + ((i / 6) + 3) * 0x10 + 4), 16.0f, 16.0f, alpha);
         }
     }
 }
 
-/* @fn fn_800B1C28 */
-void fn_800B1C28(s32 x, s32 y, int side, u8 alpha)
+/* @fn battle_draw_marshal_result */
+void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* sd = &b->side[side];
     ArmySlot* slot;
     Formation* f;
 
-    slot = fn_800A67E8(side, sd->army_slot);
-    f = fn_800A6A88(side, slot->id & 0xF);
+    slot = army_slot_get(side, sd->army_slot);
+    f = formation_get(side, slot->id & 0xF);
     if (f != NULL) {
         MarshalRec* now;
         MarshalRec* before;
@@ -7304,11 +7304,11 @@ void fn_800B1C28(s32 x, s32 y, int side, u8 alpha)
         cc2 = cc;
         cd2 = cd;
         before = slot->marshal_rec;
-        n = fn_800911B8(0x100, codes, f->marshal + 0x172);
+        n = text_get_message(0x100, codes, f->marshal + 0x172);
         sx = h = 24.0f;
         spacing = 0.0f;
         w = (f32) (n * 0x14 + 4);
-        fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
+        text_measure(n, codes, &w, &h, sx, -1.0f, spacing);
         if (w > 172.0f) {
             f32 k = 172.0f / w;
 
@@ -7316,45 +7316,45 @@ void fn_800B1C28(s32 x, s32 y, int side, u8 alpha)
             sx *= k;
             spacing *= k;
         }
-        fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 140.0f, alpha);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, 192.0f, 140.0f, alpha);
         for (i = 0; i < 4; i++) {
-            fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
+            battle_draw_line(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
         }
-        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
-        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
+        text_draw_codes(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
+        text_draw_codes(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
         gap = 4.0f;
-        fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
-        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(now->exp));
-        fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        ui_draw_icon_alpha(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", exp_to_level(now->exp));
+        ui_draw_icon_alpha(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", now->exp);
         if (now->stat_a != before->stat_a) {
-            fn_800ABB84(0x39, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x39, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_a);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_a);
         }
         if (now->stat_b != before->stat_b) {
-            fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x34, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_b);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_b);
         }
         if (now->stat_c != before->stat_c) {
-            fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x38, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", now->stat_c);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", before->stat_c);
         }
-        if (fn_800A54A8(before->exp) > slot->marshal.level) {
-            fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
+        if (exp_to_level(before->exp) > slot->marshal.level) {
+            ui_draw_icon_alpha(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
         }
     }
 }
 
-/* @fn fn_800B1200 */
-void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
+/* @fn battle_draw_mon_result */
+void battle_draw_mon_result(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattleSide* sd = &b->side[side];
     ArmySlotMonster* m;
     MonsterRoster* before;
@@ -7389,11 +7389,11 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         m = sd->monster[mon].slot;
         before = &sd->roster_before[mon];
         now = m->roster;
-        n = fn_800911B8(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
+        n = text_get_message(0x100, codes, MON_MSG(m->id, m->id + 0xB7));
         sx = h = 24.0f;
         spacing = 0.0f;
         w = (f32) (n * 0x14 + 4);
-        fn_80091250(n, codes, &w, &h, sx, -1.0f, spacing);
+        text_measure(n, codes, &w, &h, sx, -1.0f, spacing);
         if (w > 172.0f) {
             f32 k = 172.0f / w;
 
@@ -7401,51 +7401,51 @@ void fn_800B1200(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
             sx *= k;
             spacing *= k;
         }
-        fn_800ACB0C(1, (f32) x, (f32) y, 192.0f, 160.0f, alpha);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, 192.0f, 160.0f, alpha);
         for (i = 0; i < 5; i++) {
-            fn_800B0420(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
+            battle_draw_line(0xC, x + 0xA, y + 0x24 + i * 0x18, x + 0xB6, y + 0x24 + i * 0x18, alpha | 0x80808000);
         }
-        fn_80091810(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
-        fn_80091810(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
-        fn_800ABB84(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        text_draw_codes(&ca2, n, codes, 2.0f + ((f32) (x + 0x60) - w / 2.0f), (f32) (y + 0xA), sx, -1.0f, spacing);
+        text_draw_codes(&cb2, n, codes, (f32) (x + 0x60) - w / 2.0f, (f32) (y + 8), sx, -1.0f, spacing);
+        ui_draw_icon_alpha(0x3F, (f32) (x + 0x14), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         gap = 4.0f;
-        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", fn_800A54A8(before->exp));
-        fn_800ABB84(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
+        BATTLE_NUM_C(0, (f32) (x + 0x20), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%2d", exp_to_level(before->exp));
+        ui_draw_icon_alpha(0x40, (f32) (x + 0x58), (f32) (y + 0x30), 24.0f, 24.0f, alpha);
         BATTLE_NUM_C(0, (f32) (x + 0x64), (f32) (y + 0x28), 20.0f, 20.0f, gap, &cc2, "%5d", before->exp);
         if (before->hp != now->hp) {
-            fn_800ABB84(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x34, (f32) (x + 0x14), (f32) (y + 0x48), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x40), 20.0f, 20.0f, gap, alpha, "%4d", before->hp);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x48), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x40), 20.0f, 20.0f, gap, &cd2, "%4d", now->hp);
         }
         if (before->atk != now->atk) {
-            fn_800ABB84(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x36, (f32) (x + 0x14), (f32) (y + 0x60), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x58), 20.0f, 20.0f, gap, alpha, "%4d", before->atk);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x60), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x58), 20.0f, 20.0f, gap, &cd2, "%4d", now->atk);
         }
         if (before->def != now->def) {
-            fn_800ABB84(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x37, (f32) (x + 0x14), (f32) (y + 0x78), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x70), 20.0f, 20.0f, gap, alpha, "%4d", before->def);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x78), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x70), 20.0f, 20.0f, gap, &cd2, "%4d", now->def);
         }
         if (before->energy != now->energy) {
-            fn_800ABB84(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
+            ui_draw_icon_alpha(0x38, (f32) (x + 0x14), (f32) (y + 0x90), 24.0f, 24.0f, alpha);
             BATTLE_NUM_A(0, (f32) (x + 0x20), (f32) (y + 0x88), 20.0f, 20.0f, gap, alpha, "%4d", before->energy);
-            fn_800AB654(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
+            ui_draw_icon_rot(0x3A, 0, &cb2, (f32) (x + 0x6C), (f32) (y + 0x90), 16.0f, 16.0f, 1.5707964f);
             BATTLE_NUM_C(0, (f32) (x + 0x74), (f32) (y + 0x88), 20.0f, 20.0f, gap, &cd2, "%4d", now->energy);
         }
-        if (fn_800A54A8(now->exp) > m->stats.level) {
-            fn_800ABB84(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
+        if (exp_to_level(now->exp) > m->stats.level) {
+            ui_draw_icon_alpha(0x48, (f32) (x + 0x60), (f32) (y - 0xE), -1.0f, -1.0f, (alpha * (b->hud_dim / 2)) / 64);
         }
     }
 }
 
-/* @fn fn_800B0F58 */
-void fn_800B0F58(s32 x, s32 y, u8 alpha)
+/* @fn battle_draw_summary */
+void battle_draw_summary(s32 x, s32 y, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     u16 codes[0x100];
     f32 w;
     GXColor c2;
@@ -7455,26 +7455,26 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha)
     s32 i;
     s32 j;
 
-    fn_800ACB0C(1, (f32) x, (f32) y, 320.0f, 168.0f, alpha);
+    ui_draw_frame_alpha(1, (f32) x, (f32) y, 320.0f, 168.0f, alpha);
     for (i = 0; i < BATTLE_SIDES; i++) {
         BattleSide* side = &b->side[i];
 
         sx = 24.0f;
         spacing = 0.0f;
-        if (fn_800B0DC4(i, x + 0x10 + i * 0xA0, y + 0x10, 0x80, 0x60, alpha) == 0) {
+        if (battle_draw_marshal_portrait(i, x + 0x10 + i * 0xA0, y + 0x10, 0x80, 0x60, alpha) == 0) {
             GXColor c = { 0x80, 0x80, 0, 0 };
 
             c.a = alpha;
             c2 = c;
-            fn_800ACAE4(2, &c2, (f32) (x + 0x10 + i * 0xA0), (f32) (y + 0x10), 128.0f, 96.0f);
+            ui_draw_frame(2, &c2, (f32) (x + 0x10 + i * 0xA0), (f32) (y + 0x10), 128.0f, 96.0f);
             for (j = 0; j < BATTLE_MONSTERS; j++) {
-                if (fn_800B0B18(i, j, x + 0x20 + i * 0xA0, y + 0x10, 0x60, 0x60, &c2) != 0) {
+                if (battle_draw_mon_portrait(i, j, x + 0x20 + i * 0xA0, y + 0x10, 0x60, 0x60, &c2) != 0) {
                     break;
                 }
             }
         }
-        n = fn_80090D1C(0x100, codes, 1, "%6d", side->unk108);
-        fn_80091250(n, codes, &w, NULL, sx, -1.0f, spacing);
+        n = text_format_codes(0x100, codes, 1, "%6d", side->score_shown);
+        text_measure(n, codes, &w, NULL, sx, -1.0f, spacing);
         if (w > 124.0f) {
             f32 k = 124.0f / w;
 
@@ -7482,22 +7482,22 @@ void fn_800B0F58(s32 x, s32 y, u8 alpha)
             sx *= k;
             spacing *= k;
         }
-        fn_80091848(alpha, n, codes, (f32) (x + 0x12 + i * 0xA0), (f32) (y + 0x80), sx, -1.0f, spacing);
+        text_draw_codes_alpha(alpha, n, codes, (f32) (x + 0x12 + i * 0xA0), (f32) (y + 0x80), sx, -1.0f, spacing);
     }
-    fn_800ABB84(0x47, (f32) (x + 0xA0), (f32) (y + 0x40), -1.0f, -1.0f, alpha);
+    ui_draw_icon_alpha(0x47, (f32) (x + 0xA0), (f32) (y + 0x40), -1.0f, -1.0f, alpha);
 }
 
-/* @fn fn_800B0DC4 */
-s32 fn_800B0DC4(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
+/* @fn battle_draw_marshal_portrait */
+s32 battle_draw_marshal_portrait(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     ArmySlot* as;
     Formation* f;
     GXColor c2;
     s32 r;
 
-    as = fn_800A67E8(side, b->side[side].army_slot);
-    f = fn_800A6A88(side, as->id & 0xF);
+    as = army_slot_get(side, b->side[side].army_slot);
+    f = formation_get(side, as->id & 0xF);
     {
         GXColor c = { 0x80, 0x80, 0x80, 0 };
         c.a = alpha;
@@ -7506,16 +7506,16 @@ s32 fn_800B0DC4(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
     if (f == NULL || f->marshal >= MARSHAL_COUNT) {
         return 0;
     }
-    r = fn_800B03E8(5, f->marshal, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    r = battle_draw_image_u8(5, f->marshal, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
     c2.b = 0;
-    fn_800ACAE4(2, &c2, (f32) x, (f32) y, (f32) w, (f32) h);
+    ui_draw_frame(2, &c2, (f32) x, (f32) y, (f32) w, (f32) h);
     return r;
 }
 
-/* @fn fn_800B0C74 */
-s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
+/* @fn battle_draw_mon_portrait_alpha */
+s32 battle_draw_mon_portrait_alpha(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     ArmySlotMonster* m;
     s32 r;
 
@@ -7523,15 +7523,15 @@ s32 fn_800B0C74(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
     if (m == NULL) {
         return 0;
     }
-    r = fn_800B03E8(1, m->id, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
-    fn_800ACB0C(2, (f32) x, (f32) y, (f32) w, (f32) h, alpha);
+    r = battle_draw_image_u8(1, m->id, 0, alpha, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    ui_draw_frame_alpha(2, (f32) x, (f32) y, (f32) w, (f32) h, alpha);
     return r;
 }
 
-/* @fn fn_800B0B18 */
-s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
+/* @fn battle_draw_mon_portrait */
+s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
 {
-    BattleMonster* bm = &lbl_801BF7E0.side[side].monster[mon];
+    BattleMonster* bm = &g_battle.side[side].monster[mon];
     ArmySlotMonster* m;
     s32 r;
 
@@ -7542,15 +7542,15 @@ s32 fn_800B0B18(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
     if (m == NULL) {
         return 0;
     }
-    r = fn_800B03E8(1, m->id, 0, color->a, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
-    fn_800ACAE4(2, color, (f32) x, (f32) y, (f32) w, (f32) h);
+    r = battle_draw_image_u8(1, m->id, 0, color->a, (f32) (x + 4), (f32) (y + 4), (f32) (w - 8), (f32) (h - 8));
+    ui_draw_frame(2, color, (f32) x, (f32) y, (f32) w, (f32) h);
     return r;
 }
 
-/* @fn fn_800B07F0 */
-void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
+/* @fn battle_draw_highlight_bar */
+void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BarPrim prim;
     GXColor col;
     GXColor c = { 0, 0, 0, 0 };
@@ -7615,10 +7615,10 @@ void fn_800B07F0(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
     gfx_draw_prim(&prim.hdr);
 }
 
-/* @fn fn_800B05FC */
-void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
+/* @fn battle_fill_rect */
+void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     GfxRectPrim prim;
 
     prim.hdr.flags = 7;
@@ -7657,8 +7657,8 @@ void fn_800B05FC(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     gfx_draw_prim(&prim.hdr);
 }
 
-/* @fn fn_800B0420 */
-void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
+/* @fn battle_draw_line */
+void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     GfxRectPrim prim;
 
@@ -7666,7 +7666,7 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     y0 = (s32) ((f32) y0 - 240.0f);
     x1 = (s32) ((f32) x1 - 320.0f);
     y1 = (s32) ((f32) y1 - 240.0f);
-    fn_800A00FC(width, 5);
+    gfx_set_line_width(width, 5);
     prim.hdr.flags = 2;
     prim.hdr.tag = 0x30;
     prim.hdr.count_m1 = 1;
@@ -7690,7 +7690,7 @@ void fn_800B0420(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.p1.y = (f32) y1;
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
-    fn_800A00FC(-1, -1);
+    gfx_set_line_width(-1, -1);
 }
 
 /* @fn fn_800B0110 */
@@ -7758,20 +7758,20 @@ s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h
     return 1;
 }
 
-/* @fn fn_800B03E8 */
-s32 fn_800B03E8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+/* @fn battle_draw_image_u8 */
+s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return fn_800B0110(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
-/* @fn fn_800B00D8 */
-s32 fn_800B00D8(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
+/* @fn battle_draw_image */
+s32 battle_draw_image(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
 {
-    return fn_800AF7EC(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
+    return battle_draw_image_ex(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
-/* @fn fn_800AF7EC */
-s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+/* @fn battle_draw_image_ex */
+s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;
@@ -7962,10 +7962,10 @@ s32 fn_800AF7EC(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 
     return 1;
 }
 
-/* @fn fn_800AF4E0 */
-void fn_800AF4E0(u8 alpha, u8 fade_alpha)
+/* @fn battle_draw_action_hud */
+void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 row;
     ArmySlot* slot;
     BattleMonster* mon;
@@ -7976,7 +7976,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
 
     row = battle_hud_slot[b->unk3F8];
     mon = b->side[b->unk3F4].monster;
-    slot = fn_800A67E8(b->unk3F4, b->side[b->unk3F4].army_slot);
+    slot = army_slot_get(b->unk3F4, b->side[b->unk3F4].army_slot);
     px = -1;
     py = -1;
     tmp.marshal_def = slot->marshal_def;
@@ -7993,27 +7993,27 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
             tmp.monster[i].id = MONSTER_NONE;
         }
     }
-    fn_800293D0(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
+    hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
     fn_800C21E0(&tmp.monster[row], b->unk3FC, b->unk3FD, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_MENU) {
-        s32 v = b->unk410 + 0x10;
+        s32 v = b->marker_fade + 0x10;
 
-        b->unk410 = v < 0x80 ? v : 0x80;
+        b->marker_fade = v < 0x80 ? v : 0x80;
     } else {
-        s32 v = b->unk410 - 0x10;
+        s32 v = b->marker_fade - 0x10;
 
-        b->unk410 = v > 0 ? v : 0;
+        b->marker_fade = v > 0 ? v : 0;
     }
-    fade_alpha = (b->unk410 * fade_alpha) / 128;
-    if (b->unk410 != 0) {
+    fade_alpha = (b->marker_fade * fade_alpha) / 128;
+    if (b->marker_fade != 0) {
         fn_800C204C(b->unk3FC, b->unk3FD, px, py, fade_alpha);
     }
     if (b->phase == BATTLE_PHASE_MENU) {
-        fn_80026D88(0, 0x18, 0x102, 0x18, 0x50, alpha);
+        hud_draw_tile_cursor(0, 0x18, 0x102, 0x18, 0x50, alpha);
     } else {
-        fn_80026D88(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
+        hud_draw_tile_cursor(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
     }
-    if (fn_800A9F10(0) == 0) {
+    if (ui_box_moving(0) == 0) {
         u32 color;
         s32 x;
         s32 y;
@@ -8031,7 +8031,7 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
             h = 0x20;
             y = b->unk3FD * 0x1C + 0xFE;
         }
-        fn_800AA404(0, b->hud_rect[0] + 2, b->hud_rect[1] + 2, b->hud_rect[2] - 4, b->hud_rect[3] - 4, x + 2, y + 2,
+        ui_box_queue_now(0, b->hud_rect[0] + 2, b->hud_rect[1] + 2, b->hud_rect[2] - 4, b->hud_rect[3] - 4, x + 2, y + 2,
                     w - 4, h - 4, color);
         b->hud_rect[0] = x;
         b->hud_rect[1] = y;
@@ -8040,10 +8040,10 @@ void fn_800AF4E0(u8 alpha, u8 fade_alpha)
     }
 }
 
-/* @fn fn_800AEEF0 */
-void fn_800AEEF0(u8 alpha)
+/* @fn battle_draw_command_banner */
+void battle_draw_command_banner(u8 alpha)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     ArmySlotMonster* m;
     MonsterStats* st;
     s32 mask;
@@ -8056,7 +8056,7 @@ void fn_800AEEF0(u8 alpha)
 
     mask = b->unk3E0;
     x = 0x70;
-    if (fn_800AE47C(&mask, &side, &mon) == 0) {
+    if (battle_mask_pop(&mask, &side, &mon) == 0) {
         return;
     }
     m = b->side[side].monster[mon].slot;
@@ -8096,10 +8096,10 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         int n;
 
-        n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x1AB));
+        n = text_get_message(0x100, buf, MON_MSG(m->id, m->id + 0x1AB));
         sx = 24.0f;
         sp = 0.0f;
-        fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
+        text_measure(n, buf, &tw, &th, sx, -1.0f, sp);
         if (tw > 176.0f) {
             f32 k = 176.0f / tw;
 
@@ -8110,8 +8110,8 @@ void fn_800AEEF0(u8 alpha)
         tw += 16.0f;
         th += 8.0f;
         x -= (s32) (tw / 2.0f);
-        fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
-        fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, tw, th, alpha);
+        text_draw_codes_alpha(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
     }
     case 1: {
@@ -8122,10 +8122,10 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         int n;
 
-        n = fn_800911B8(0x100, buf, MON_MSG(m->id, m->id + 0x266));
+        n = text_get_message(0x100, buf, MON_MSG(m->id, m->id + 0x266));
         sx = 24.0f;
         sp = 0.0f;
-        fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
+        text_measure(n, buf, &tw, &th, sx, -1.0f, sp);
         if (tw > 176.0f) {
             f32 k = 176.0f / tw;
 
@@ -8136,8 +8136,8 @@ void fn_800AEEF0(u8 alpha)
         tw += 16.0f;
         th += 8.0f;
         x -= (s32) (tw / 2.0f);
-        fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
-        fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, tw, th, alpha);
+        text_draw_codes_alpha(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
     }
     case 2: {
@@ -8148,10 +8148,10 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         int n;
 
-        n = fn_800911B8(0x100, buf, st->skill[b->skill_slot].id + 0x552);
+        n = text_get_message(0x100, buf, st->skill[b->skill_slot].id + 0x552);
         sx = 24.0f;
         sp = 0.0f;
-        fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
+        text_measure(n, buf, &tw, &th, sx, -1.0f, sp);
         if (tw > 176.0f) {
             f32 k = 176.0f / tw;
 
@@ -8162,8 +8162,8 @@ void fn_800AEEF0(u8 alpha)
         tw += 16.0f;
         th += 8.0f;
         x -= (s32) (tw / 2.0f);
-        fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
-        fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, tw, th, alpha);
+        text_draw_codes_alpha(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
     }
     case 3: {
@@ -8174,10 +8174,10 @@ void fn_800AEEF0(u8 alpha)
         f32 sp;
         int n;
 
-        n = fn_800911B8(0x100, buf, 0x43);
+        n = text_get_message(0x100, buf, 0x43);
         sx = 24.0f;
         sp = 0.0f;
-        fn_80091250(n, buf, &tw, &th, sx, -1.0f, sp);
+        text_measure(n, buf, &tw, &th, sx, -1.0f, sp);
         if (tw > 176.0f) {
             f32 k = 176.0f / tw;
 
@@ -8188,17 +8188,17 @@ void fn_800AEEF0(u8 alpha)
         tw += 16.0f;
         th += 8.0f;
         x -= (s32) (tw / 2.0f);
-        fn_800ACB0C(1, (f32) x, (f32) y, tw, th, alpha);
-        fn_80091848(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
+        ui_draw_frame_alpha(1, (f32) x, (f32) y, tw, th, alpha);
+        text_draw_codes_alpha(alpha, n, buf, (f32) (x + 8), (f32) (y + 4), sx, -1.0f, sp);
         break;
     }
     }
 }
 
-/* @fn fn_800AEE20 */
-s32 fn_800AEE20(s32 load)
+/* @fn battle_intro_reset */
+s32 battle_intro_reset(s32 load)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     Formation* f;
     ArmySlot* as;
     s32 i;
@@ -8207,15 +8207,15 @@ s32 fn_800AEE20(s32 load)
 
     if (load != 0) {
         for (i = 0; i < BATTLE_SIDES; i++) {
-            slot = fn_800AE6DC(i);
-            as = fn_800A67E8(i, slot);
-            f = fn_800A6A88(i, as->id & 0xF);
+            slot = battle_side_army_slot(i);
+            as = army_slot_get(i, slot);
+            f = formation_get(i, as->id & 0xF);
             if (f != NULL && f->marshal < MARSHAL_COUNT) {
                 asset_load(5, f->marshal, f->marshal);
             }
             for (j = 0; j < BATTLE_MONSTERS; j++) {
                 if (f->monster[j] < MONSTER_NONE) {
-                    asset_load(1, f->monster[j], fn_800A5580(f->monster[j]));
+                    asset_load(1, f->monster[j], monster_card_number(f->monster[j]));
                 }
             }
         }
@@ -8224,10 +8224,10 @@ s32 fn_800AEE20(s32 load)
     return 1;
 }
 
-/* @fn fn_800AEDA0 */
-s32 fn_800AEDA0(void)
+/* @fn battle_intro_update */
+s32 battle_intro_update(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (dvd_request_find(3, 1) != NULL) {
         return 1;
@@ -8242,20 +8242,20 @@ s32 fn_800AEDA0(void)
     return 0;
 }
 
-/* @fn fn_800AED60 */
-s32 fn_800AED60(void)
+/* @fn battle_intro_draw */
+s32 battle_intro_draw(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (b->intro_frame == 0) {
         return 0;
     }
-    fn_800AEA74(b->intro_frame);
+    battle_draw_intro(b->intro_frame);
     return 1;
 }
 
-/* @fn fn_800AEA74 */
-void fn_800AEA74(u8 t)
+/* @fn battle_draw_intro */
+void battle_draw_intro(u8 t)
 {
     GXColor c2;
     u8 fade;
@@ -8277,18 +8277,18 @@ void fn_800AEA74(u8 t)
         c1.a = alpha;
         c2 = c1;
     }
-    fn_800B05FC(0, 0, 0, 0x280, 0x1E0, fade, 0);
+    battle_fill_rect(0, 0, 0, 0x280, 0x1E0, fade, 0);
     grow = 1.0f + grow;
-    fn_800AE768(0, 0xA0 - off, 0x78 - off, alpha, grow);
-    fn_800AE768(1, off + 0x1E0, off + 0x168, alpha, grow);
-    fn_800AB654(0x47, 0, &c2, 320.0f, 240.0f, 48.0f + size, 40.0f + size, (3.1415927f * (f32) -spin) / 32768.0f);
+    battle_draw_team_plate(0, 0xA0 - off, 0x78 - off, alpha, grow);
+    battle_draw_team_plate(1, off + 0x1E0, off + 0x168, alpha, grow);
+    ui_draw_icon_rot(0x47, 0, &c2, 320.0f, 240.0f, 48.0f + size, 40.0f + size, (3.1415927f * (f32) -spin) / 32768.0f);
 }
 
-/* @fn fn_800AE768 */
-void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
+/* @fn battle_draw_team_plate */
+void battle_draw_team_plate(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
 {
-    ArmySlot* as = fn_800A67E8(side, fn_800AE6DC(side));
-    Formation* f = fn_800A6A88(side, as->id & 0xF);
+    ArmySlot* as = army_slot_get(side, battle_side_army_slot(side));
+    Formation* f = formation_get(side, as->id & 0xF);
     f32 half_h = 40.0f * scale;
     f32 frame_w = 128.0f * scale;
     f32 icon = 96.0f * scale;
@@ -8302,10 +8302,10 @@ void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
     u16 codes[0x100];
 
     if (f != NULL) {
-        fn_800B00D8(5, f->marshal, 0, alpha, (f32) x - frame_w / 2.0f, (f32) y - icon, frame_w, icon);
+        battle_draw_image(5, f->marshal, 0, alpha, (f32) x - frame_w / 2.0f, (f32) y - icon, frame_w, icon);
         if (f->marshal < MARSHAL_COUNT) {
-            n = fn_800911B8(0x100, codes, f->marshal + 0x172);
-            fn_80091250(n, codes, &w, &h, sx, half_h, spacing);
+            n = text_get_message(0x100, codes, f->marshal + 0x172);
+            text_measure(n, codes, &w, &h, sx, half_h, spacing);
             if (w > max_w) {
                 f32 k = max_w / w;
 
@@ -8314,23 +8314,23 @@ void fn_800AE768(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
                 spacing *= k;
             }
             col[side].a = alpha;
-            fn_80091810(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, half_h,
+            text_draw_codes(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, half_h,
                         spacing);
         }
         {
             f32 q = icon / 2.0f;
 
-            fn_800B00D8(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
-            fn_800B00D8(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
-            fn_800B00D8(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
+            battle_draw_image(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
+            battle_draw_image(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
+            battle_draw_image(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
         }
     }
 }
 
-/* @fn fn_800AE710 */
-s32 fn_800AE710(s32 side, s32 slot)
+/* @fn battle_side_set_army_slot */
+s32 battle_side_set_army_slot(s32 side, s32 slot)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
@@ -8342,10 +8342,10 @@ s32 fn_800AE710(s32 side, s32 slot)
     return 1;
 }
 
-/* @fn fn_800AE6DC */
-s32 fn_800AE6DC(s32 side)
+/* @fn battle_side_army_slot */
+s32 battle_side_army_slot(s32 side)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return -1;
@@ -8353,27 +8353,27 @@ s32 fn_800AE6DC(s32 side)
     return b->side[side].army_slot;
 }
 
-/* @fn fn_800AE6AC */
-s32 fn_800AE6AC(s32 side)
+/* @fn battle_side_score */
+s32 battle_side_score(s32 side)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
     }
-    return b->side[side].unk104;
+    return b->side[side].score;
 }
 
-/* @fn fn_800AE69C */
-s32 fn_800AE69C(void)
+/* @fn battle_get_winner */
+s32 battle_get_winner(void)
 {
-    return lbl_801BF7E0.unk415;
+    return g_battle.winner;
 }
 
-/* @fn fn_800AE63C */
-s32 fn_800AE63C(s32 side, s32 value)
+/* @fn battle_side_set_cpu */
+s32 battle_side_set_cpu(s32 side, s32 value)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return 0;
@@ -8381,25 +8381,25 @@ s32 fn_800AE63C(s32 side, s32 value)
     if (value < 0 || value >= 2) {
         return 0;
     }
-    b->side[side].flag_b0 = value == 1;
+    b->side[side].cpu = value == 1;
     return 1;
 }
 
-/* @fn fn_800AE5FC */
-s32 fn_800AE5FC(s32 side)
+/* @fn battle_side_is_cpu */
+s32 battle_side_is_cpu(s32 side)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return -1;
     }
-    return b->side[side].flag_b0 != 0;
+    return b->side[side].cpu != 0;
 }
 
-/* @fn fn_800AE578 */
-void fn_800AE578(s32 flags)
+/* @fn battle_assign_model_slots */
+void battle_assign_model_slots(s32 flags)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 a0, a1;
 
     if (flags & 0x10) {
@@ -8421,10 +8421,10 @@ void fn_800AE578(s32 flags)
     b->side[1].model_slot[2] = 0x13;
 }
 
-/* @fn fn_800AE52C */
-s32 fn_800AE52C(s32 side, s32 mon)
+/* @fn battle_mon_model_slot */
+s32 battle_mon_model_slot(s32 side, s32 mon)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
 
     if (side < 0 || side >= BATTLE_SIDES) {
         return -1;
@@ -8435,8 +8435,8 @@ s32 fn_800AE52C(s32 side, s32 mon)
     return b->side[side].model_slot[mon];
 }
 
-/* @fn fn_800AE47C */
-s32 fn_800AE47C(s32* mask, s32* side, s32* mon)
+/* @fn battle_mask_pop */
+s32 battle_mask_pop(s32* mask, s32* side, s32* mon)
 {
     s32 shift;
     s32 bits;
@@ -8470,19 +8470,19 @@ s32 fn_800AE47C(s32* mask, s32* side, s32* mon)
     return 0;
 }
 
-/* @fn fn_800AE398 */
-s32 fn_800AE398(s32 flags, s32 side, s32 mon)
+/* @fn battle_mon_filter */
+s32 battle_mon_filter(s32 flags, s32 side, s32 mon)
 {
     s32 i;
 
-    if ((flags & 1) && fn_800B799C(side, mon) == 0) {
+    if ((flags & 1) && battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
-    if ((flags & 2) && fn_800B7960(side, mon) == 0) {
+    if ((flags & 2) && battle_mon_is_down(side, mon) == 0) {
         return 0;
     }
     for (i = 0; i < 7; i++) {
-        if ((flags & (1 << (i + 3))) && fn_800B791C(side, mon, i) == 0) {
+        if ((flags & (1 << (i + 3))) && battle_mon_is_class(side, mon, i) == 0) {
             return 0;
         }
     }
@@ -8492,25 +8492,25 @@ s32 fn_800AE398(s32 flags, s32 side, s32 mon)
     return 1;
 }
 
-/* @fn fn_800AE304 */
-s32 fn_800AE304(s32 flags, s32 mask)
+/* @fn battle_mask_filter */
+s32 battle_mask_filter(s32 flags, s32 mask)
 {
     s32 side;
     s32 mon;
     s32 result = 0;
 
-    while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (fn_800AE398(flags, side, mon) != 0) {
+    while (battle_mask_pop(&mask, &side, &mon) != 0) {
+        if (battle_mon_filter(flags, side, mon) != 0) {
             result |= (1 << mon) << (side * 8);
         }
     }
     return result;
 }
 
-/* @fn fn_800AE1F0 */
-s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age_max, s32 hold)
+/* @fn battle_popup_spawn */
+s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age_max, s32 hold)
 {
-    BattlePopup* p = lbl_801BF7E0.popup;
+    BattlePopup* p = g_battle.popup;
     s32 i;
 
     if (slot < 0 || slot >= 0x14) {
@@ -8534,7 +8534,7 @@ s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age
             p->age_max = age_max > 1 ? age_max : 1;
             p->hold = p->hold_initial = hold > 1 ? hold : 1;
             p->delay = delay;
-            p->row = fn_800AE140(slot);
+            p->row = battle_popup_rows(slot);
             p->model_slot = slot;
             p->kind = kind;
             return 1;
@@ -8543,10 +8543,10 @@ s32 fn_800AE1F0(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age
     return 0;
 }
 
-/* @fn fn_800AE140 */
-s32 fn_800AE140(s32 slot)
+/* @fn battle_popup_rows */
+s32 battle_popup_rows(s32 slot)
 {
-    BattlePopup* p = lbl_801BF7E0.popup;
+    BattlePopup* p = g_battle.popup;
     s32 count = 0;
     s32 i;
 
@@ -8561,14 +8561,14 @@ s32 fn_800AE140(s32 slot)
     return count;
 }
 
-/* @fn fn_800AE080 */
-s32 fn_800AE080(void)
+/* @fn battle_popups_update */
+s32 battle_popups_update(void)
 {
     s32 active = 0;
     s32 i;
     s32 cur;
     s32 limit;
-    BattlePopup* p = lbl_801BF7E0.popup;
+    BattlePopup* p = g_battle.popup;
     s32 next;
 
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
@@ -8599,10 +8599,10 @@ s32 fn_800AE080(void)
     return active;
 }
 
-/* @fn fn_800ADE38 */
-void fn_800ADE38(void)
+/* @fn battle_popups_draw */
+void battle_popups_draw(void)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     BattlePopup* p = b->popup;
     MtxPtr view;
     s32 n;
@@ -8637,16 +8637,16 @@ void fn_800ADE38(void)
     for (i = 0; i < n; i++) {
         for (j = 0; j < n; j++) {
             if (i == rank[j]) {
-                fn_800AD6E4(&b->popup[e[j].index], &e[j].view);
+                battle_popup_draw(&b->popup[e[j].index], &e[j].view);
             }
         }
     }
 }
 
-/* @fn fn_800AD6E4 */
-void fn_800AD6E4(BattlePopup* p, Vec* pos)
+/* @fn battle_popup_draw */
+void battle_popup_draw(BattlePopup* p, Vec* pos)
 {
-    BattleState* b = &lbl_801BF7E0;
+    BattleState* b = &g_battle;
     s32 n;
     s32 count;
     s32 sx;
@@ -8664,50 +8664,50 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     }
     switch (p->kind) {
     case 0:
-        count = n = fn_800911B8(0x100, buf, 0x41);
+        count = n = text_get_message(0x100, buf, 0x41);
         break;
     case 1:
-        count = n = fn_800911B8(0x100, buf, 0x42);
+        count = n = text_get_message(0x100, buf, 0x42);
         break;
     case 2:
-        count = n = fn_800911B8(0x100, buf, 0x43);
+        count = n = text_get_message(0x100, buf, 0x43);
         break;
     case 3:
-        count = n = fn_800911B8(0x100, buf, 0x44);
+        count = n = text_get_message(0x100, buf, 0x44);
         break;
     case 7:
     case 8:
     case 9:
     case 10: {
-        u16 code = fn_80091B60() | 0x2000;
+        u16 code = text_space_code() | 0x2000;
         s32 msg = p->kind + 0x3E;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, msg);
+        count += text_get_message(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
     case 11:
     case 12:
     case 13: {
-        u16 code = fn_80091B60() | 0x2000;
+        u16 code = text_space_code() | 0x2000;
         s32 msg = p->kind + 0x3F;
 
         count = 0;
         buf[count++] = code;
         buf[count++] = code;
-        count += fn_800911B8(0x100 - count, buf + count, msg);
+        count += text_get_message(0x100 - count, buf + count, msg);
         n = count;
         break;
     }
     default:
-        n = fn_80090D1C(0x100, buf, 0, "%d", p->target);
+        n = text_format_codes(0x100, buf, 0, "%d", p->target);
         if (n == 0) {
             return;
         }
-        count = fn_80090D1C(0x100, buf, 0, "%*d", n, p->shown);
+        count = text_format_codes(0x100, buf, 0, "%*d", n, p->shown);
         if (count == 0) {
             return;
         }
@@ -8728,18 +8728,18 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
     col.a = a;
     switch (p->kind) {
     case 1:
-        fn_800ABB84(0x37, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        ui_draw_icon_alpha(0x37, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
         col.r = col.g = 0x60;
         break;
     case 2:
-        fn_800ABB84(0x3C, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
+        ui_draw_icon_alpha(0x3C, (f32) (n + 12), (f32) (y + 12), 20.0f, 20.0f, a);
         break;
     case 5: {
         s32 x2;
         s32 y2;
         s32 w;
 
-        w = fn_800911B8(0x100, buf2, 0x49) * 12;
+        w = text_get_message(0x100, buf2, 0x49) * 12;
         y2 = y - 0x14;
         left = sx - w / 2;
         x2 = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) w));
@@ -8748,7 +8748,7 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
             col.g = 0x80 - (p->shown << 7) / p->target;
         }
         col.b = 0;
-        fn_800919C4(&col, 0x49, (f32) x2, (f32) y2, -1.0f, -1.0f, 0.0f);
+        text_draw_msg(&col, 0x49, (f32) x2, (f32) y2, -1.0f, -1.0f, 0.0f);
         break;
     }
     case 6:
@@ -8760,7 +8760,7 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x30;
         }
-        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
         col.g = 0;
         break;
     }
@@ -8770,7 +8770,7 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x31;
         }
-        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
         col.b = 0;
         break;
     }
@@ -8780,7 +8780,7 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x32;
         }
-        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
         col.r = col.b = 0x60;
         break;
     }
@@ -8790,7 +8790,7 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         if (b->icon_style < 0) {
             icon = 0x33;
         }
-        fn_800ABB84(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
+        ui_draw_icon_alpha(icon, (f32) (n + 12), (f32) (y + 12), -1.0f, -1.0f, a);
         col.r = col.g = col.b = 0x20;
         break;
     }
@@ -8804,22 +8804,22 @@ void fn_800AD6E4(BattlePopup* p, Vec* pos)
         col.r = col.g = col.b = 0x20;
         break;
     }
-    fn_80091810(&col, count, buf, (f32) n, (f32) y, -1.0f, -1.0f, 0.0f);
+    text_draw_codes(&col, count, buf, (f32) n, (f32) y, -1.0f, -1.0f, 0.0f);
 }
 
-/* @fn fn_800AD684 */
-s32 fn_800AD684(s32 side, s32 mon)
+/* @fn battle_mon_put_in_place */
+s32 battle_mon_put_in_place(s32 side, s32 mon)
 {
     Vec pos;
 
-    if (fn_800AD378(side, mon, &pos) != 0) {
-        return model_set_pos(fn_800AE52C(side, mon), &pos);
+    if (battle_mon_place(side, mon, &pos) != 0) {
+        return model_set_pos(battle_mon_model_slot(side, mon), &pos);
     }
     return 0;
 }
 
-/* @fn fn_800AD378 */
-s32 fn_800AD378(s32 side, s32 mon, Vec* out)
+/* @fn battle_mon_place */
+s32 battle_mon_place(s32 side, s32 mon, Vec* out)
 {
     const MonsterDef* d0;
     const MonsterDef* d1;
@@ -8834,12 +8834,12 @@ s32 fn_800AD378(s32 side, s32 mon, Vec* out)
     if (mon < 0 || mon >= BATTLE_MONSTERS) {
         return 0;
     }
-    id0 = model_get_index(fn_800AE52C(side, 0));
-    id1 = model_get_index(fn_800AE52C(side, 1));
-    id2 = model_get_index(fn_800AE52C(side, 2));
-    d0 = fn_800A58D4(id0);
-    d1 = fn_800A58D4(id1);
-    d2 = fn_800A58D4(id2);
+    id0 = model_get_index(battle_mon_model_slot(side, 0));
+    id1 = model_get_index(battle_mon_model_slot(side, 1));
+    id2 = model_get_index(battle_mon_model_slot(side, 2));
+    d0 = monster_def_get(id0);
+    d1 = monster_def_get(id1);
+    d2 = monster_def_get(id2);
     out->y = out->x = 0.0f;
     out->z = 40.0f;
     switch (mon) {
@@ -8900,8 +8900,8 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
     if (mon < 0 || mon >= BATTLE_MONSTERS) {
         return 0;
     }
-    slot = fn_800AE52C(side, mon);
-    if (fn_800AD378(side, mon, out) == 0) {
+    slot = battle_mon_model_slot(side, mon);
+    if (battle_mon_place(side, mon, out) == 0) {
         return 0;
     }
     if (rot == NULL) {
@@ -8910,7 +8910,7 @@ s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out)
         }
         rot = &rot_local;
     }
-    if (fn_800A5828(model_get_index(slot), (f32*) &off) == 0) {
+    if (monster_get_size(model_get_index(slot), (f32*) &off) == 0) {
         return 0;
     }
     off.x = 0.0f;
@@ -8940,28 +8940,28 @@ s32 fn_800AD180(s32 mask, Vec* out)
     s32 side;
     s32 mon;
 
-    math_dir_to_euler(&lbl_801BF7E0.look_dir, &v);
+    math_dir_to_euler(&g_battle.look_dir, &v);
     v.y += 3.1415927f;
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
         return fn_800AD20C(side, mon, &v, out);
     }
     return 1;
 }
 
-/* @fn fn_800AD120 */
-s32 fn_800AD120(s32 mask, Vec* out)
+/* @fn battle_model_center */
+s32 battle_model_center(s32 mask, Vec* out)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return model_get_center(fn_800AE52C(side, mon), out);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_get_center(battle_mon_model_slot(side, mon), out);
     }
     return 0;
 }
 
-/* @fn fn_800ACFE0 */
-s32 fn_800ACFE0(s32 mask, Vec* out)
+/* @fn battle_mask_center */
+s32 battle_mask_center(s32 mask, Vec* out)
 {
     Vec v;
     s32 side;
@@ -8972,8 +8972,8 @@ s32 fn_800ACFE0(s32 mask, Vec* out)
         return 0;
     }
     out->x = out->y = out->z = 0.0f;
-    while (fn_800AE47C(&mask, &side, &mon) != 0) {
-        if (model_get_center(fn_800AE52C(side, mon), &v) != 0) {
+    while (battle_mask_pop(&mask, &side, &mon) != 0) {
+        if (model_get_center(battle_mon_model_slot(side, mon), &v) != 0) {
             n++;
             out->x += v.x;
             out->y += v.y;
@@ -8989,62 +8989,62 @@ s32 fn_800ACFE0(s32 mask, Vec* out)
     return 1;
 }
 
-/* @fn fn_800ACF80 */
-s32 fn_800ACF80(s32 mask, Vec* out)
+/* @fn battle_model_get_rot */
+s32 battle_model_get_rot(s32 mask, Vec* out)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return model_get_rot(fn_800AE52C(side, mon), out);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_get_rot(battle_mon_model_slot(side, mon), out);
     }
     return 0;
 }
 
-/* @fn fn_800ACF20 */
-s32 fn_800ACF20(s32 mask, Vec* rot)
+/* @fn battle_model_set_rot */
+s32 battle_model_set_rot(s32 mask, Vec* rot)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return model_set_rot(fn_800AE52C(side, mon), rot);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_set_rot(battle_mon_model_slot(side, mon), rot);
     }
     return 0;
 }
 
-/* @fn fn_800ACEB0 */
-s32 fn_800ACEB0(s32 mask, s32 index, s32 value)
+/* @fn battle_model_set_attach_joint */
+s32 battle_model_set_attach_joint(s32 mask, s32 index, s32 value)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_80095844(fn_800AE52C(side, mon), index, value);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_set_attach_joint(battle_mon_model_slot(side, mon), index, value);
     }
     return 0;
 }
 
-/* @fn fn_800ACE40 */
-s32 fn_800ACE40(s32 mask, s32 index, Vec* out)
+/* @fn battle_model_attach_pos */
+s32 battle_model_attach_pos(s32 mask, s32 index, Vec* out)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return fn_8009575C(fn_800AE52C(side, mon), index, out);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_get_attach_pos(battle_mon_model_slot(side, mon), index, out);
     }
     return 0;
 }
 
-/* @fn fn_800ACDB8 */
-s32 fn_800ACDB8(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag)
+/* @fn battle_model_afterimage */
+s32 battle_model_afterimage(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag)
 {
     s32 side;
     s32 mon;
 
-    if (fn_800AE47C(&mask, &side, &mon) != 0) {
-        return model_spawn_afterimage(fn_800AE52C(side, mon), life, blend, color_from, color_to, part_mask, flag);
+    if (battle_mask_pop(&mask, &side, &mon) != 0) {
+        return model_spawn_afterimage(battle_mon_model_slot(side, mon), life, blend, color_from, color_to, part_mask, flag);
     }
     return 0;
 }

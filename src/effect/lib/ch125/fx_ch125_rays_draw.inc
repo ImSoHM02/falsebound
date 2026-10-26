@@ -21,7 +21,7 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

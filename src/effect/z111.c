@@ -80,14 +80,14 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &o->src[0]);
-    fn_8009575C(ctl->a[0], 1, &o->src[1]);
+    model_get_attach_pos(ctl->a[0], 0, &o->src[0]);
+    model_get_attach_pos(ctl->a[0], 1, &o->src[1]);
     PSVECAdd(&o->src[0], &o->src[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
     for (i = 0; i < ctl->nb; i++) {
-        fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        model_get_attach_pos(ctl->b[i], 0, &w->bpos[i]);
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {

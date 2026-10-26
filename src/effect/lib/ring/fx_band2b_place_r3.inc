@@ -46,8 +46,8 @@ static void fx_band2b_place_r3(void* unused, FxBand2bWork_fxband2bplacer2_fxband
         f *= amp;
         for (k = 0; k <= 12; k++) {
             t = off + (k * 0x10000) / 12;
-            s->sin_t[j][k] = f * fn_800A99F4(t);
-            s->cos_t[j][k] = f * fn_800A99F4(t + 0x4000);
+            s->sin_t[j][k] = f * math_sin(t);
+            s->cos_t[j][k] = f * math_sin(t + 0x4000);
         }
     }
 }

@@ -36,12 +36,12 @@ static void fx_mz_place(FxWaveCtl* ctl, FxMzWork* w, FxMzScratch* s)
         rb = r1 * (f32)(k + 1) / 8.0f;
         for (i = 0; i <= 16; i++) {
             ang = (i << 16) / 16;
-            wob = (f32)w->s21d0 * fn_800A99F4(ph);
+            wob = (f32)w->s21d0 * math_sin(ph);
             ang2 = (s32)((f32)ang + wob);
-            w->ta[k][i] = ra * fn_800A99F4(ang + 0x4000);
-            w->tb[k][i] = ra * fn_800A99F4(ang);
-            w->tc[k][i] = rb * fn_800A99F4(ang2 + 0x4000);
-            w->td[k][i] = rb * fn_800A99F4(ang2);
+            w->ta[k][i] = ra * math_sin(ang + 0x4000);
+            w->tb[k][i] = ra * math_sin(ang);
+            w->tc[k][i] = rb * math_sin(ang2 + 0x4000);
+            w->td[k][i] = rb * math_sin(ang2);
         }
     }
     s->org.x = 0.0f;

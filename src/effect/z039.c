@@ -74,10 +74,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w->mpos[i]);
+            model_get_attach_pos(ctl->b[i], 0, &w->mpos[i]);
         }
     }
     ctl->p2.x = 0.0f;
@@ -99,15 +99,15 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_8009575C(ctl->a[0], 2, (Vec*)&ctl->pad8c[0]);
-    fn_8009575C(ctl->a[0], 3, (Vec*)&ctl->pad8c[0xC0]);
+    model_get_attach_pos(ctl->a[0], 2, (Vec*)&ctl->pad8c[0]);
+    model_get_attach_pos(ctl->a[0], 3, (Vec*)&ctl->pad8c[0xC0]);
     if (ctl->frame >= 0x12 && o->mode < 0x10000) {
-        fn_8009575C(ctl->a[0], 3, &ctl->src);
+        model_get_attach_pos(ctl->a[0], 3, &ctl->src);
         fx_motes256_step((FxWaveCtl*)ctl, cmd, o);
     }
-    fn_8009575C(ctl->a[0], 2, &w->far_pos);
-    fn_8009575C(ctl->a[0], 0, &w->bpos[0]);
-    fn_8009575C(ctl->a[0], 1, &w->bpos[1]);
+    model_get_attach_pos(ctl->a[0], 2, &w->far_pos);
+    model_get_attach_pos(ctl->a[0], 0, &w->bpos[0]);
+    model_get_attach_pos(ctl->a[0], 1, &w->bpos[1]);
     if (ctl->frame >= 0x5A) {
         fx_grid2_step(ctl, cmd, w);
     }

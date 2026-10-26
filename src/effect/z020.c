@@ -389,17 +389,17 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         r = 96.0f + 20.0f * (f32)k;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->inner[k][j].x = r * fn_800A99F4(ang);
+            w->inner[k][j].x = r * math_sin(ang);
             w->inner[k][j].y = 0.0f;
-            w->inner[k][j].z = r * fn_800A99F4(ang + 0x4000);
+            w->inner[k][j].z = r * math_sin(ang + 0x4000);
             if (k == 0) {
-                w->outer[k][j].x = 1.2f * (r * fn_800A99F4(ang));
+                w->outer[k][j].x = 1.2f * (r * math_sin(ang));
                 w->outer[k][j].y = 0.0f;
-                w->outer[k][j].z = 1.2f * (r * fn_800A99F4(ang + 0x4000));
+                w->outer[k][j].z = 1.2f * (r * math_sin(ang + 0x4000));
             } else {
-                w->outer[k][j].x = 0.8f * (r * fn_800A99F4(ang));
+                w->outer[k][j].x = 0.8f * (r * math_sin(ang));
                 w->outer[k][j].y = 0.0f;
-                w->outer[k][j].z = 0.8f * (r * fn_800A99F4(ang + 0x4000));
+                w->outer[k][j].z = 0.8f * (r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -549,7 +549,7 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
-            fn_800A46E4(3, 4, &col, &eye, &desc);
+            light_set_point(3, 4, &col, &eye, &desc);
             light_begin(3);
             model_anim_init(&anim);
             anim.set[0] = set;
@@ -557,11 +557,11 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 #ifdef TARGET_PC
             /* The original keeps the model's draw result (a pointer, only tested for NULL) in the picture's texture slot,
              * which the screen copy below overwrites; on PC that slot is a 32-bit texture handle. */
-            if (fn_8009788C(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+            if (model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
                 fn_8009784C();
             }
 #else
-            w->tex[6] = (GameTexBuf*)fn_8009788C(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0);
+            w->tex[6] = (GameTexBuf*)model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0);
             if (w->tex[6] != NULL) {
                 fn_8009784C();
             }
@@ -569,15 +569,15 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             cam_pop();
         }
     }
-    w->tex[6] = (GameTexBuf*)fn_8009786C(3);
+    w->tex[6] = (GameTexBuf*)fx_tex_slot_get(3);
     efb_tex_capture(w->tex[6], 0, 1);
-    fn_800A0480(1);
-    fn_800A0300(1);
+    gfx_cmd_color_update(1);
+    gfx_cmd_alpha_update(1);
     gfx_set_z_mode(3);
     gfx_fill_backdrop();
     gfx_set_z_mode(-1);
-    fn_800A0300(-1);
-    fn_800A0480(-1);
+    gfx_cmd_alpha_update(-1);
+    gfx_cmd_color_update(-1);
 }
 /* @text 0x2058 */
 /*
@@ -615,7 +615,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     s32 lim;
 
     done = 0;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -732,7 +732,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         col.g = w->light_rgb[1] * w->light_level / 16384;
         col.a = 0xFF;
         col.b = w->light_rgb[2] * w->light_level / 16384;
-        fn_800A46E4(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
+        light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
     for (i = 0; i < 2; i++) {
@@ -986,11 +986,11 @@ static void fn_10_30CC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
         rb = r1 * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
-            ang2 = (s32)((f32)ang + 16384.0f * fn_800A99F4(ph));
-            w->ta[j][i] = ra * fn_800A99F4(ang + 0x4000);
-            w->tb[j][i] = ra * fn_800A99F4(ang);
-            w->tc[j][i] = rb * fn_800A99F4(ang2 + 0x4000);
-            w->td[j][i] = rb * fn_800A99F4(ang2);
+            ang2 = (s32)((f32)ang + 16384.0f * math_sin(ph));
+            w->ta[j][i] = ra * math_sin(ang + 0x4000);
+            w->tb[j][i] = ra * math_sin(ang);
+            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
+            w->td[j][i] = rb * math_sin(ang2);
         }
         ph += 0x2453;
     }
@@ -1014,7 +1014,7 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     GfxOT* ot;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;
@@ -1177,10 +1177,10 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             f = (ksc * (f32)q) / 16384.0f;
             b1 = t22 + q * 6;
             b2 = t22 + (q << 5);
-            v1 = (s32)(1792.0f * fn_800A99F4(b1));
-            v2 = (s32)(336.0f * fn_800A99F4(b2));
-            v3 = (s32)(1536.0f * fn_800A99F4(b1 + 0x4000));
-            v4 = (s32)(336.0f * fn_800A99F4(b2 + 0x4000));
+            v1 = (s32)(1792.0f * math_sin(b1));
+            v2 = (s32)(336.0f * math_sin(b2));
+            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
+            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -1195,12 +1195,12 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 ang = t24;
             }
             a = ang + (v1 + v2);
-            g = f * fn_800A99F4(a + 0x4000);
-            f = f * fn_800A99F4(a);
+            g = f * math_sin(a + 0x4000);
+            f = f * math_sin(a);
             a = t23 + (v3 + v4);
-            pt.x = f * fn_800A99F4(a);
+            pt.x = f * math_sin(a);
             pt.y = g;
-            pt.z = f * fn_800A99F4(a + 0x4000);
+            pt.z = f * math_sin(a + 0x4000);
             PSVECAdd(&s->head, &pt, &s->pts2[i][k]);
             s->size2[i][k] = 4.0f;
             q -= w->lag2;
@@ -1238,7 +1238,7 @@ static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     u8 bb;
 
     b = w->beam;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1364,28 +1364,28 @@ static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             w->orga[b][i] = *start;
         }
         if (w->flaga[b][i] != 0) {
-            r = w->ka[0] + (w->ka[1] * w->ka[2] * fn_800A99F4(p));
+            r = w->ka[0] + (w->ka[1] * w->ka[2] * math_sin(p));
         } else {
-            r = w->ka[0] + (w->ka[1] * fn_800A99F4(p));
+            r = w->ka[0] + (w->ka[1] * math_sin(p));
         }
-        y = r * fn_800A99F4(a1 + 0x4000);
-        x = r * fn_800A99F4(a1);
+        y = r * math_sin(a1 + 0x4000);
+        x = r * math_sin(a1);
         if (w->flaga[b][i] != 0) {
-            f2 = w->ka[5] * fn_800A99F4(a3);
+            f2 = w->ka[5] * math_sin(a3);
             f2 = 2.0f * w->ka[4] + f2;
-            f1 = fn_800A99F4(p);
+            f1 = math_sin(p);
             f1 = f1 * f2;
             s->sizea[i] = w->ka[3] + f1;
         } else {
-            f2 = w->ka[5] * fn_800A99F4(a3);
+            f2 = w->ka[5] * math_sin(a3);
             f2 = w->ka[4] + f2;
-            f1 = fn_800A99F4(p);
+            f1 = math_sin(p);
             f1 = f1 * f2;
             s->sizea[i] = w->ka[3] + f1;
         }
-        s->ptsa[i].x = x * fn_800A99F4(a2);
+        s->ptsa[i].x = x * math_sin(a2);
         s->ptsa[i].y = y;
-        s->ptsa[i].z = x * fn_800A99F4(a2 + 0x4000);
+        s->ptsa[i].z = x * math_sin(a2 + 0x4000);
         PSVECAdd(&w->orga[b][i], &s->ptsa[i], &s->ptsa[i]);
         if (p < 0x2000) {
             s->alphaa[i] = w->cola[3];
@@ -1430,7 +1430,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 
     b = w->beam;
     tk = w->spina * w->frame;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1490,8 +1490,8 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->sizea[i];
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q1.v[0].pos = c1;
             q1.v[1].pos = c1;
             q1.v[2].pos = c1;
@@ -1583,8 +1583,8 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q2.color.a = s->alphaa[i];
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c2 = dead.pos;
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q2.v[0].pos = c2;
             q2.v[1].pos = c2;
             q2.v[2].pos = c2;
@@ -1637,7 +1637,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 
     foc = cam_get_focal_length(-1);
     hh = 240.0f;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1840,7 +1840,7 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     s32 tk;
 
     tk = w->spinb * w->frame;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -1877,8 +1877,8 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &depth);
             c = dead.pos;
             sz = s->sizeb[i];
-            dx = sz * fn_800A99F4(a - 0x2000);
-            dy = sz * fn_800A99F4(a + 0x2000);
+            dx = sz * math_sin(a - 0x2000);
+            dy = sz * math_sin(a + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
@@ -1895,8 +1895,8 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             sz = s->sizeb[i];
             math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &depth);
             c = dead.pos;
-            dx = s->sizeb[i] * fn_800A99F4(a - 0x2000);
-            dy = s->sizeb[i] * fn_800A99F4(a + 0x2000);
+            dx = s->sizeb[i] * math_sin(a - 0x2000);
+            dy = s->sizeb[i] * math_sin(a + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
@@ -1956,9 +1956,9 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
     mask_b = effect_get_arg_b();
     i = 0;
     n = 0;
-    while (fn_800AE47C(&mask_a, &side, &mon) != 0) {
+    while (battle_mask_pop(&mask_a, &side, &mon) != 0) {
         used[mon] = 1;
-        ctl->a[i] = fn_800AE52C(side, mon);
+        ctl->a[i] = battle_mon_model_slot(side, mon);
         id = model_get_id(ctl->a[i]);
         switch (id) {
         case 0x306:
@@ -1986,7 +1986,7 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
     }
     for (i = 0; i < 3; i++) {
         if (used[i] == 0) {
-            ctl->a[i] = fn_800AE52C(side, i);
+            ctl->a[i] = battle_mon_model_slot(side, i);
             id = model_get_id(ctl->a[i]);
             w->h[2] = ctl->a[i];
             w->id[2] = id;
@@ -1994,19 +1994,19 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
         }
     }
     n = 0;
-    while (fn_800AE47C(&mask_b, &side, &mon) != 0) {
-        ctl->b[n] = fn_800AE52C(side, mon);
+    while (battle_mask_pop(&mask_b, &side, &mon) != 0) {
+        ctl->b[n] = battle_mon_model_slot(side, mon);
         n++;
     }
     ctl->nb = n;
-    fn_80095844(w->h[0], 0, 1);
-    fn_80095844(w->h[0], 1, 0x64);
-    fn_80095844(w->h[1], 0, 1);
-    fn_80095844(w->h[1], 1, 0x59);
-    fn_80095844(w->h[1], 2, 0x22);
-    fn_80095844(w->h[1], 3, 0x59);
+    model_set_attach_joint(w->h[0], 0, 1);
+    model_set_attach_joint(w->h[0], 1, 0x64);
+    model_set_attach_joint(w->h[1], 0, 1);
+    model_set_attach_joint(w->h[1], 1, 0x59);
+    model_set_attach_joint(w->h[1], 2, 0x22);
+    model_set_attach_joint(w->h[1], 3, 0x59);
     for (i = 0; i < ctl->nb; i++) {
-        fn_80095844(ctl->b[i], 0, 1);
+        model_set_attach_joint(ctl->b[i], 0, 1);
     }
     return 0;
 }
@@ -2053,13 +2053,13 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w->path[i]);
+            model_get_attach_pos(ctl->b[i], 0, &w->path[i]);
             PSVECAdd(&v, &w->path[i], &v);
         }
         ctl->p2 = v;
@@ -2100,25 +2100,25 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             model_set_pos(w->h[i], &v);
             if (i < 2) {
-                fn_80096B14(w->h[i], 3);
+                model_play_set(w->h[i], 3);
             }
         }
     }
     if (ctl->frame >= 1 && w->stage < 0x10000) {
-        fn_8009575C(w->h[0], 0, &w->hand[0][0]);
-        fn_8009575C(w->h[0], 1, &w->hand[0][1]);
+        model_get_attach_pos(w->h[0], 0, &w->hand[0][0]);
+        model_get_attach_pos(w->h[0], 1, &w->hand[0][1]);
         switch (w->id[1]) {
         case 0x22:
-            fn_8009575C(w->h[1], 0, &w->hand[1][0]);
-            fn_8009575C(w->h[1], 1, &w->hand[1][1]);
+            model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
+            model_get_attach_pos(w->h[1], 1, &w->hand[1][1]);
             break;
         case 0x2D1:
-            fn_8009575C(w->h[1], 0, &w->hand[1][0]);
-            fn_8009575C(w->h[1], 2, &w->hand[1][1]);
+            model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
+            model_get_attach_pos(w->h[1], 2, &w->hand[1][1]);
             break;
         case 0x371:
-            fn_8009575C(w->h[1], 0, &w->hand[1][0]);
-            fn_8009575C(w->h[1], 3, &w->hand[1][1]);
+            model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
+            model_get_attach_pos(w->h[1], 3, &w->hand[1][1]);
             break;
         }
         if (ctl->frame < 0xB9) {
@@ -2132,8 +2132,8 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
         mask = a >> 16;
-        if (fn_800AE47C(&mask, &side, &mon) != 0) {
-            cam_start_model_cam(fn_800AE52C(side, mon), 3, 0.0f, 1.0f);
+        if (battle_mask_pop(&mask, &side, &mon) != 0) {
+            cam_start_model_cam(battle_mon_model_slot(side, mon), 3, 0.0f, 1.0f);
         }
     }
     if (ctl->frame >= 0xB9 && w->bstage[0] < 1) {

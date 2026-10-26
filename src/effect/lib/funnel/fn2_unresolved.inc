@@ -54,8 +54,8 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     a = effect_get_arg_c();
     b = effect_get_arg_b();
-    fn_800ACE40(a, 0, &w->ctl.src);
-    fn_800ACE40(b, 0, &w->ctl.p2);
+    battle_model_attach_pos(a, 0, &w->ctl.src);
+    battle_model_attach_pos(b, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -68,17 +68,17 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     if (w->ctl.frame >= 0 && t1->stage < 0x10000) {
         if (t1->stage < 0xFFFE) {
-            fn_800ACE40(a, 0, &t1->pts[0]);
-            fn_800ACE40(a, 1, &t1->pts[1]);
-            fn_800ACE40(a, 2, &t1->pts[2]);
+            battle_model_attach_pos(a, 0, &t1->pts[0]);
+            battle_model_attach_pos(a, 1, &t1->pts[1]);
+            battle_model_attach_pos(a, 2, &t1->pts[2]);
         }
         fx_fn_update_r1(&w->ctl, cmd, t1);
     }
     if (w->ctl.frame >= 0 && t2->stage < 0x10000) {
         if (t1->stage < 0xFFFE) {
-            fn_800ACE40(a, 0, &t2->pt[0]);
-            fn_800ACE40(a, 1, &t2->pt[1]);
-            fn_800ACE40(a, 2, &t2->pt[2]);
+            battle_model_attach_pos(a, 0, &t2->pt[0]);
+            battle_model_attach_pos(a, 1, &t2->pt[1]);
+            battle_model_attach_pos(a, 2, &t2->pt[2]);
         }
         fx_fn_update2_r1(&w->ctl, cmd, t2);
     }

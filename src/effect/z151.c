@@ -80,9 +80,9 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
-        fn_8009575C(ctl->b[i], 0, &w->path[i]);
+        model_get_attach_pos(ctl->b[i], 0, &w->path[i]);
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
@@ -94,8 +94,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_8009575C(ctl->a[0], 0, &w->sb);
-    fn_8009575C(ctl->a[0], 1, &w->sa);
+    model_get_attach_pos(ctl->a[0], 0, &w->sb);
+    model_get_attach_pos(ctl->a[0], 1, &w->sa);
     if (ctl->frame >= 0x48 && w->stage < 0x10000) {
         fx_surge16_step(arg, cmd, w);
     }
@@ -116,10 +116,10 @@ s32 _unresolved(void* arg, s32 cmd)
             f32 amp;
             f32 zero;
 
-            fn_800A99F4(f << 13);
+            math_sin(f << 13);
             zero = 0.0f;
-            amp = 3.0f * fn_800A99F4((ctl->frame << 14) + 0x4000);
-            fn_800A99F4(ctl->frame * 0x3000 + 0x4000);
+            amp = 3.0f * math_sin((ctl->frame << 14) + 0x4000);
+            math_sin(ctl->frame * 0x3000 + 0x4000);
             w->shake_eye = w->cam_eye;
             w->shake_at = w->cam_at;
             w->shake_eye.y = w->shake_eye.y + amp;

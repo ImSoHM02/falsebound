@@ -18,7 +18,7 @@
 
 /*
  * The state of the effect, at +0x30C of the work area. Progress values are
- * fixed point, 0x4000 = 1.0; the angles passed to fn_800A99F4 use 0x10000 per
+ * fixed point, 0x4000 = 1.0; the angles passed to math_sin use 0x10000 per
  * turn.
  */
 typedef struct FxTr48Fx {
@@ -150,15 +150,15 @@ static inline void fx_tr48_set_joints(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s3
     s32 a = effect_get_arg_c();
     s32 b = effect_get_arg_b();
 
-    fn_800ACEB0(a, 0, a0);
-    fn_800ACEB0(a, 1, a1);
-    fn_800ACEB0(a, 2, a2);
-    fn_800ACEB0(a, 3, a3);
-    fn_800ACEB0(a, 4, a4);
-    fn_800ACEB0(a, 5, a5);
-    fn_800ACEB0(a, 6, a6);
-    fn_800ACEB0(a, 7, a7);
-    fn_800ACEB0(b, 0, vb);
+    battle_model_set_attach_joint(a, 0, a0);
+    battle_model_set_attach_joint(a, 1, a1);
+    battle_model_set_attach_joint(a, 2, a2);
+    battle_model_set_attach_joint(a, 3, a3);
+    battle_model_set_attach_joint(a, 4, a4);
+    battle_model_set_attach_joint(a, 5, a5);
+    battle_model_set_attach_joint(a, 6, a6);
+    battle_model_set_attach_joint(a, 7, a7);
+    battle_model_set_attach_joint(b, 0, vb);
 }
 
 #endif

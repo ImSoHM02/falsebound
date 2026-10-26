@@ -47,8 +47,8 @@ static void fx_b7_disc_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             }
             for (k = 0; k <= 16; k++) {
                 u = spin + (k * 0x10000) / 16;
-                s->sn[e][m][k] = r * fn_800A99F4(u);
-                s->cs[e][m][k] = r * fn_800A99F4(u + 0x4000);
+                s->sn[e][m][k] = r * math_sin(u);
+                s->cs[e][m][k] = r * math_sin(u + 0x4000);
             }
         }
     }

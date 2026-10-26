@@ -139,8 +139,8 @@ typedef struct ModelSlot {
     /* 0x088 */ ModelAnim anim;          /* initialised by model_anim_init */
     /* 0x0A8 */ ModelXform xform;
     /* 0x0D8 */ u8 mask[0x20];           /* culling mask of the pobjs (bit per pobj, 0x100 of them), valid when has_mask (model_get_pobj_mask/model_set_pobj_mask) */
-    /* 0x0F8 */ u16 attach_joint[16];    /* attachment point i: joint index in the low 15 bits (0x7FFF = none, set by fn_80095844), bit 0x8000 = the joint exists (model_update) */
-    /* 0x118 */ Vec attach_pos[16];      /* world position of the joint of attachment point i, refreshed by model_update (fn_8009575C) */
+    /* 0x0F8 */ u16 attach_joint[16];    /* attachment point i: joint index in the low 15 bits (0x7FFF = none, set by model_set_attach_joint), bit 0x8000 = the joint exists (model_update) */
+    /* 0x118 */ Vec attach_pos[16];      /* world position of the joint of attachment point i, refreshed by model_update (model_get_attach_pos) */
     /* 0x1D8 */ Vec center;              /* world position of joint 1 (the model's centre), valid when bounds_valid (model_get_center) */
     /* 0x1E4 */ Vec bounds[2];           /* min and max corner of all joint positions, recorded when track_bounds (model_get_bounds_recorded) */
     /* 0x1FC */ GXColor color_a;         /* default 0x80808080 (model_set_color_a), alpha at +0x1FF (model_set_alpha) */
@@ -149,7 +149,7 @@ typedef struct ModelSlot {
     /* 0x208 */ s16 state;               /* the slot's own index in g_model_slots (passed on by model_draw), < 0 = slot unused / model not loaded */
     /* 0x20A */ s16 category;            /* 0 or 1, from the table at 0x8018AF48 */
     /* 0x20C */ s16 model_id;            /* MODEL_ID_NONE when empty */
-    /* 0x20E */ s16 model_index;         /* index of model_id in the card-number table (fn_800A55C0) */
+    /* 0x20E */ s16 model_index;         /* index of model_id in the card-number table (monster_from_card_number) */
     /*
      * Flag bits 0x210..0x213 (roles recovered from the functions that set and test them; names of bits
      * never used keep their byte and mask). The first declared member takes the most significant bits (MWCC). The
@@ -165,7 +165,7 @@ typedef struct ModelSlot {
                 u16 owns_file : 1;        /* 0x40: the archive buffer was allocated by the loader (model_request_load), freed by model_release_resources */
                 u16 released : 1;       /* 0x20: slot emptied by model_empty (model id recorded, nothing loaded), cleared when a load starts */
                 u16 loading : 1;        /* 0x10: archive not ready yet */
-                u16 visible : 1;        /* 0x08 (fn_80096FB8) */
+                u16 visible : 1;        /* 0x08 (model_set_visible) */
                 u16 track_bounds : 1;   /* 0x04: model_update records the bounds corners (bounds) every update */
                 u16 cull : 1;           /* 0x02: model takes part in the visibility test (model_is_in_view) */
                 u16 blob_shadow : 1;    /* 0x01: draws the ground blob shadow (model_blob_shadow) */
@@ -206,7 +206,7 @@ GAME_STATIC_ASSERT(assert_ModelSlot_state, GAME_OFFSETOF(ModelSlot, state) == 0x
 typedef struct ModelAux {
     /* 0x00 */ ModelAnim anim;       /* copy of ModelSlot.anim */
     /* 0x20 */ ModelXform xform;     /* copy of ModelSlot.xform */
-    /* 0x50 */ u8 mask[0x20];        /* copy of the pobj mask (fn_80095500), valid when has_mask */
+    /* 0x50 */ u8 mask[0x20];        /* copy of the pobj mask (mem_copy_bytes), valid when has_mask */
     /* 0x70 */ Vec center;           /* ModelSlot.center when the bounds are valid, else the position */
     /* 0x7C */ GXColor color_from;   /* colour at age 0; default is color_a of the slot with alpha 0x80 */
     /* 0x80 */ GXColor color_to;     /* colour at the end of the life; default is color_a with alpha 0 */
@@ -254,14 +254,12 @@ GAME_STATIC_ASSERT(assert_ModelDrawReq_slot, GAME_OFFSETOF(ModelDrawReq, slot) =
 #define MODEL_AUX_COUNT 32
 
 /*
- * The 32 model afterimages at 0x801BA9C8 (.bss, 0x1200 bytes), in the original
- * still g_model_afterimages; g_model_afterimages is the proposed name.
+ * The 32 model afterimages at 0x801BA9C8 (.bss, 0x1200 bytes).
  */
 extern ModelAux g_model_afterimages[MODEL_AUX_COUNT];
 
 /*
- * The 40 model slots at 0x801BBBC8 (.bss, 0xA0 bytes), NULL = free. Still named
- * g_model_slots in symbols.txt; g_model_slots is the proposed name.
+ * The 40 model slots at 0x801BBBC8 (.bss, 0xA0 bytes), NULL = free.
  */
 extern ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 
@@ -297,19 +295,19 @@ HSD_CObj* model_start_cam_anim(s32 slot, s32 set, f32 frame, f32 rate); /* load 
 
 /* Pobj culling flags: up to 0x100 pobjs of the tree in traversal order, selected by a 32 byte mask */
 s32 model_for_each_pobj(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*)); /* calls cb(index, pobj) for each selected pobj */
-void fn_800952CC(s32 index, HSD_PObj* pobj); /* copy flag bits 0..1 to 14..15 */
-void fn_80095318(s32 index, HSD_PObj* pobj); /* copy flag bits 14..15 back to 0..1 */
+void model_pobj_save_cull(s32 index, HSD_PObj* pobj); /* copy flag bits 0..1 to 14..15 */
+void model_pobj_restore_cull(s32 index, HSD_PObj* pobj); /* copy flag bits 14..15 back to 0..1 */
 void fn_80095364(s32 index, HSD_PObj* pobj); /* HSD_PObjSetFlags(pobj, 0xC000) */
-s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags); /* run fn_800952CC (or fn_80095364 when set_flags) over the model */
+s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags); /* run model_pobj_save_cull (or fn_80095364 when set_flags) over the model */
 s32 model_get_pobj_mask(s32 slot, u8* out);                 /* copy the mask to out (32 bytes), returns whether a mask is set */
-void fn_80095500(void* dst, void* src, u32 size);   /* byte copy */
+void mem_copy_bytes(void* dst, void* src, u32 size);   /* byte copy */
 s32 model_set_pobj_mask(s32 slot, u8* mask);                /* store the mask (NULL clears it) */
 
 /* Joints and per-model values */
 s32 model_get_joint_pos(s32 slot, s32 index, Vec* out);       /* world translation of joint `index` */
 HSD_JObj* model_get_joint(s32 slot, s32 index);           /* joint number `index` in traversal order */
-s32 fn_8009575C(s32 slot, s32 index, Vec* out);       /* attachment point 0..15 (valid when bit 0x8000 of attach_joint[i] is set) */
-s32 fn_80095844(s32 slot, s32 index, s32 value);      /* ModelSlot.attach_joint[index] = value (0..0x7FFE) */
+s32 model_get_attach_pos(s32 slot, s32 index, Vec* out);       /* attachment point 0..15 (valid when bit 0x8000 of attach_joint[i] is set) */
+s32 model_set_attach_joint(s32 slot, s32 index, s32 value);      /* ModelSlot.attach_joint[index] = value (0..0x7FFE) */
 s32 model_set_color_b(s32 slot, s32 blend, GXColor* color); /* blend_b (0..4) and color_b, NULL = black */
 s32 model_set_alpha(s32 slot, u8 alpha);                  /* color_a.a */
 s32 model_get_alpha(s32 slot);                            /* color_a.a, -1 on error */
@@ -329,35 +327,35 @@ s32 model_get_xform(s32 slot, ModelXform* out);           /* copy of xform */
 
 /* Animation: channel 0 is the running animation, channel 1 the one being faded out */
 s32 model_set_frame(s32 slot, s32 channel, f32 frame); /* set the frame, clamped to 0..length */
-s32 fn_80096418(s32 slot, f32 frame);              /* channel 0 */
+s32 model_set_frame0(s32 slot, f32 frame);              /* channel 0 */
 f32 model_get_frame(s32 slot, s32 channel);            /* current frame, -1.0 when the channel is empty */
-f32 fn_800964C4(s32 slot);                         /* channel 0 */
+f32 model_get_frame0(s32 slot);                         /* channel 0 */
 s32 model_get_anim_length(s32 slot, s32 set);                /* frame count of animation set (set < 0: the current set), -1 on error */
 s32 model_set_speed(s32 slot, s32 channel, f32 speed); /* per tick speed (negative = 0.5) */
-s32 fn_8009660C(s32 slot, f32 speed);              /* channel 0 */
+s32 model_set_speed0(s32 slot, f32 speed);              /* channel 0 */
 s32 model_set_dir(s32 slot, s32 dir);                /* ModelAnim.dir (1 forward, -1 backward, 0 stop at the ends) */
 s32 model_get_dir(s32 slot);                         /* dir, -1 on error */
 s32 model_play_anim(s32 slot, s32 set);                /* play animation set at once (no fade) */
 s32 model_swap_anim(s32 slot, s32 duration);           /* swap channels, fade over `duration` frames */
-s32 fn_80096978(s32 slot);                         /* model_swap_anim with 10 frames */
+s32 model_swap_anim_default(s32 slot);                         /* model_swap_anim with 10 frames */
 s32 model_cross_fade(s32 slot, s32 set, s32 duration);  /* cross fade to animation set */
-s32 fn_80096B14(s32 slot, s32 set);                /* 10 frames */
+s32 model_play_set(s32 slot, s32 set);                /* 10 frames */
 s32 model_set_default_set(s32 slot, s32 set);                /* default set to return to when an animation ends */
 s32 model_get_set(s32 slot, s32 channel);            /* animation set of channel 0..2, -1 on error */
-s32 fn_80096C38(s32 slot);                         /* channel 0 */
+s32 model_get_set0(s32 slot);                         /* channel 0 */
 s32 model_anim_init(ModelAnim* anim);                  /* reset to the idle state (set 0, speed 0.5, fade 10) */
 
 /* Flags, 1 = ok (setters take on != 0) */
-s32 fn_80096CCC(s32 slot, s32 on); /* paused */
-s32 fn_80096D20(s32 slot, s32 on); /* fog */
-s32 fn_80096D74(s32 slot, s32 on); /* shadow_pass */
-s32 fn_80096DC8(s32 slot);         /* user_flag */
-s32 fn_80096E18(s32 slot, s32 on); /* user_flag */
-s32 fn_80096E6C(s32 slot, s32 on); /* blob_shadow */
-s32 fn_80096EC0(s32 slot, s32 on); /* cull: model takes part in the visibility test */
-s32 fn_80096F14(s32 slot, s32 on); /* track_bounds */
-s32 fn_80096F68(s32 slot);         /* visible */
-s32 fn_80096FB8(s32 slot, s32 on); /* visible */
+s32 model_set_paused(s32 slot, s32 on); /* paused */
+s32 model_set_fog(s32 slot, s32 on); /* fog */
+s32 model_set_shadow_pass(s32 slot, s32 on); /* shadow_pass */
+s32 model_get_user_flag(s32 slot);         /* user_flag */
+s32 model_set_user_flag(s32 slot, s32 on); /* user_flag */
+s32 model_set_blob_shadow(s32 slot, s32 on); /* blob_shadow */
+s32 model_set_cull(s32 slot, s32 on); /* cull: model takes part in the visibility test */
+s32 model_set_track_bounds(s32 slot, s32 on); /* track_bounds */
+s32 model_get_visible_flag(s32 slot);         /* visible */
+s32 model_set_visible(s32 slot, s32 on); /* visible */
 s32 model_is_visible(s32 slot);         /* loaded, not loading and visible */
 s32 model_is_loading(s32 slot);         /* loading */
 s32 model_is_loaded(s32 slot);         /* loaded (state >= 0) */
@@ -367,10 +365,10 @@ s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale); /* sphere test
 void model_draw_afterimages(s32 slot); /* draw and age the afterimages of `slot` (< 0: all with flag10), then flush */
 s32 model_spawn_afterimage(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag); /* start an afterimage */
 void fn_8009784C(void);       /* model_pass_end */
-void* fn_8009786C(s32 index); /* tex_slot_get */
-void* fn_8009788C(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
+void* fx_tex_slot_get(s32 index); /* tex_slot_get */
+void* model_capture(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
                   void (*cb2)(void), s32 flag); /* draw one model now */
-void* fn_80097990(s32 slot, s32 flag);
+void* model_capture_simple(s32 slot, s32 flag);
 s32 model_blob_shadow(s32 slot);     /* ground blob shadow under the model (32 step triangle fan in the XZ plane) */
 
 /* Animation blending and playback */
@@ -378,12 +376,12 @@ s32 model_resolve_set(ModelSlot* m, s32 set);                   /* set 3/4 fall 
 void model_jobj_blend_tree(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb); /* a = a * wa + b * wb over the whole joint tree */
 f32 model_blend_angle(f32 a, f32 wa, f32 b, f32 wb);             /* the same for an angle in radians, taking the short way round */
 f32 model_lerp2(f32 a, f32 wa, f32 b, f32 wb);             /* a * wa + b * wb */
-s32 fn_80098130(ModelSlot* m);                             /* HSD_JObjAnimAll(m->jobj), returns 1 */
+s32 model_jobj_anim_all(ModelSlot* m);                             /* HSD_JObjAnimAll(m->jobj), returns 1 */
 void model_anim_set_frames(HSD_Type type, void* obj, f32 rewind, f32 end, f32 frame, f32 rate); /* set rewind/end/current frame and rate of every AObj (args < 0 are skipped) */
-void fn_800981B0(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate); /* on the joint tree */
-void fn_800981DC(HSD_AObj* aobj, f32* args);               /* per AObj callback of model_anim_set_frames */
+void model_set_anim_frames(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate); /* on the joint tree */
+void model_aobj_set_frames_cb(HSD_AObj* aobj, f32* args);               /* per AObj callback of model_anim_set_frames */
 void model_anim_set_rate(HSD_Type type, void* obj, f32 rate);      /* HSD_AObjSetRate on every AObj */
-void fn_800982DC(ModelSlot* m, f32 rate);                  /* on the joint tree */
+void model_set_anim_rate(ModelSlot* m, f32 rate);                  /* on the joint tree */
 s32 model_attach_anim(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame, f32 rate); /* attach set `set` of every model set to the joint tree and start it */
 s32 model_attach_cam_anim(HSD_CObj* cobj, SceneData* scene_data, s32 set, f32 frame, f32 rate); /* the same for the camera */
 s32 model_select_anim(ModelSlot* m, s32 set, f32 frame, f32 rate); /* switch the model to animation set (restarts it unless it is current) */

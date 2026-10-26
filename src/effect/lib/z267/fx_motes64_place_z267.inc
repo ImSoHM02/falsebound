@@ -27,17 +27,17 @@ static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
             q = 0;
             w->pos64[i] = w->b;
         }
-        f = w->f2d98 * fn_800A99F4(q);
-        g = f * fn_800A99F4(c3 + 0x4000);
-        h = f * fn_800A99F4(c3);
-        m = w->f2da4 * fn_800A99F4(c1);
+        f = w->f2d98 * math_sin(q);
+        g = f * math_sin(c3 + 0x4000);
+        h = f * math_sin(c3);
+        m = w->f2da4 * math_sin(c1);
         m = w->f2da0 + m;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * m;
         s->size64[i] = w->f2d9c + f;
-        s->pts64[i].x = h * fn_800A99F4(c2);
+        s->pts64[i].x = h * math_sin(c2);
         s->pts64[i].y = g;
-        s->pts64[i].z = h * fn_800A99F4(c2 + 0x4000);
+        s->pts64[i].z = h * math_sin(c2 + 0x4000);
         if (q < 0x2000) {
             s->alpha64[i] = w->c2da8[3];
         } else {

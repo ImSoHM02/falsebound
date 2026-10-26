@@ -43,13 +43,13 @@ static inline void fx_b126_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACEB0(t0, 0, 0x28);
-    fn_800ACEB0(t0, 1, 0x29);
-    fn_800ACEB0(t0, 2, 0x2D);
-    fn_800ACEB0(t0, 3, 0x2E);
-    fn_800ACEB0(t0, 4, 0x22);
-    fn_800ACEB0(t0, 5, 0x23);
-    fn_800ACEB0(t1, 0, 1);
+    battle_model_set_attach_joint(t0, 0, 0x28);
+    battle_model_set_attach_joint(t0, 1, 0x29);
+    battle_model_set_attach_joint(t0, 2, 0x2D);
+    battle_model_set_attach_joint(t0, 3, 0x2E);
+    battle_model_set_attach_joint(t0, 4, 0x22);
+    battle_model_set_attach_joint(t0, 5, 0x23);
+    battle_model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -93,8 +93,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -105,15 +105,15 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    fn_800ACE40(t0, 0, &d->b[0]);
-    fn_800ACE40(t0, 1, &d->a[0]);
-    fn_800ACE40(t0, 2, &d->b[1]);
-    fn_800ACE40(t0, 3, &d->a[1]);
-    fn_800ACE40(t0, 4, &d->b[2]);
-    fn_800ACE40(t0, 5, &d->a[2]);
-    fn_800ACE40(t0, 0, &d->pos[0]);
-    fn_800ACE40(t0, 2, &d->pos[1]);
-    fn_800ACE40(t0, 4, &d->pos[2]);
+    battle_model_attach_pos(t0, 0, &d->b[0]);
+    battle_model_attach_pos(t0, 1, &d->a[0]);
+    battle_model_attach_pos(t0, 2, &d->b[1]);
+    battle_model_attach_pos(t0, 3, &d->a[1]);
+    battle_model_attach_pos(t0, 4, &d->b[2]);
+    battle_model_attach_pos(t0, 5, &d->a[2]);
+    battle_model_attach_pos(t0, 0, &d->pos[0]);
+    battle_model_attach_pos(t0, 2, &d->pos[1]);
+    battle_model_attach_pos(t0, 4, &d->pos[2]);
     if (w->ctl.frame >= 0x4D && d->on[2] < 13) {
         d->on[2]++;
     }

@@ -86,7 +86,7 @@ s32 _unresolved(u8* np, s32 cmd)
     GfxOT* ot;
 
     w = (B143Work*)np;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -94,7 +94,7 @@ s32 _unresolved(u8* np, s32 cmd)
         memset(np, 0, sizeof(B143Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &rv);
+        battle_model_center(w->target, &rv);
         if (rv.z >= 0.0f) {
             w->side = -1.0f;
         } else {
@@ -111,8 +111,8 @@ s32 _unresolved(u8* np, s32 cmd)
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x3B);
         w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
         w->tex[5] = (GameTexBuf*)asset_get_image(4, 0, 0x34);
-        fn_800ACEB0(w->target, 0, 0x3D);
-        fn_800ACEB0(w->target, 1, 0x46);
+        battle_model_set_attach_joint(w->target, 0, 0x3D);
+        battle_model_set_attach_joint(w->target, 1, 0x46);
         return 0;
     }
     w->frame++;
@@ -131,9 +131,9 @@ s32 _unresolved(u8* np, s32 cmd)
     case 0x17:
     case 0x29:
         if (fr == 0x17) {
-            fn_800ACE40(w->target, 0, &v);
+            battle_model_attach_pos(w->target, 0, &v);
         } else {
-            fn_800ACE40(w->target, 1, &v);
+            battle_model_attach_pos(w->target, 1, &v);
         }
         slot = fx_find_free_beam(w->beams, 0x22);
         if (slot >= 0) {

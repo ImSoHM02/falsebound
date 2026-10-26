@@ -88,7 +88,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
     s32 slot;
     u8* np;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -96,7 +96,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         memset(w, 0, sizeof(Z098Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -110,12 +110,12 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
-        fn_800ACEB0(w->target, 0, 0x5A);
-        fn_800ACEB0(w->target, 1, 0x5C);
-        fn_800ACF80(w->target, &tv);
+        battle_model_set_attach_joint(w->target, 0, 0x5A);
+        battle_model_set_attach_joint(w->target, 1, 0x5C);
+        battle_model_get_rot(w->target, &tv);
         w->ang_a = tv.y;
-        fn_800AD120(w->target, &a);
-        fn_800AD120(w->source, &b);
+        battle_model_center(w->target, &a);
+        battle_model_center(w->source, &b);
         dx = b.x - a.x;
         dz = b.z - a.z;
         len = fx_sqrtf(dx * dx + dz * dz);
@@ -133,7 +133,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x2A:
-        fn_800AD120(w->target, &a);
+        battle_model_center(w->target, &a);
         fn_800AD180(w->source, &b);
         i = 0;
         a.y += 2.0f;
@@ -171,7 +171,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         }
         break;
     case 0x30:
-        fn_800AD120(w->source, &v);
+        battle_model_center(w->source, &v);
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 0x12;
@@ -323,20 +323,20 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         a.y = w->ang_a;
         a.z = 0.0f;
         a.x = 0.0f;
-        fn_800ACF20(w->target, &a);
+        battle_model_set_rot(w->target, &a);
         return 5;
     }
     if (w->frame >= 4 && w->frame <= 0x24) {
         a.z = 0.0f;
         a.x = 0.0f;
         a.y = w->ang_a + w->ang_step * (f32)(w->frame - 4);
-        fn_800ACF20(w->target, &a);
+        battle_model_set_rot(w->target, &a);
     }
     if (w->frame >= 0x3C && w->frame <= 0x5C) {
         a.z = 0.0f;
         a.x = 0.0f;
         a.y = w->ang_b - w->ang_step * (f32)(w->frame - 0x3C);
-        fn_800ACF20(w->target, &a);
+        battle_model_set_rot(w->target, &a);
     }
     if (w->frame >= 0x30 && w->frame < 0x44) {
         for (i = 0; i < 2; i++) {

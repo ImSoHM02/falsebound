@@ -28,20 +28,20 @@ static void fx_vz121_rings_place(void* unused, FxVz121Work* w, FxVz121Scratch* s
         } else if (q > 0x4000) {
             q = 0x4000;
         }
-        r = w->r16[0] + ((f32)q * (w->r16[1] + (f32)fx_fabs(w->r16[2] * fn_800A99F4(c)))) / 16384.0f;
+        r = w->r16[0] + ((f32)q * (w->r16[1] + (f32)fx_fabs(w->r16[2] * math_sin(c)))) / 16384.0f;
         t = w->kAC + (w->kA0 * q) / 16384;
         y = (w->rise * (f32)q) / 16384.0f;
-        off.x = d * fn_800A99F4(t);
+        off.x = d * math_sin(t);
         off.y = 0.0f;
-        off.z = d * fn_800A99F4(t + 0x4000);
+        off.z = d * math_sin(t + 0x4000);
         for (j = 0; j < 8; j++) {
             t = base + (j * 0x10000) / 8;
-            s->r16pos[i][j].x = r * fn_800A99F4(t);
+            s->r16pos[i][j].x = r * math_sin(t);
             s->r16pos[i][j].y = y;
-            s->r16pos[i][j].z = r * fn_800A99F4(t + 0x4000);
+            s->r16pos[i][j].z = r * math_sin(t + 0x4000);
             PSVECAdd(&off, &s->r16pos[i][j], &s->r16pos[i][j]);
             PSVECAdd(&w->centre, &s->r16pos[i][j], &s->r16pos[i][j]);
-            s->r16size[i][j] = w->s16k[0] + ((f32)q * (w->s16k[1] + (f32)fx_fabs(w->s16k[2] * fn_800A99F4(c)))) / 16384.0f;
+            s->r16size[i][j] = w->s16k[0] + ((f32)q * (w->s16k[1] + (f32)fx_fabs(w->s16k[2] * math_sin(c)))) / 16384.0f;
             c += 0x5853;
         }
         if (q < 0x3000) {

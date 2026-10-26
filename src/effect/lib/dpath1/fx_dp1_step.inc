@@ -29,7 +29,7 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
     s32 done_c;
     s32 i;
 
-    fn_800A1998();
+    gfx_get_ot();
     flag = phase = 0;
     w->end = top->center;
     fx_dp1_place_a((FxOrb64Ctl*)top, w, &sc);

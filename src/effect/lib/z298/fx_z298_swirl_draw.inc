@@ -18,7 +18,7 @@ static void fx_z298_swirl_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     int j;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (ctl->flags & 1) {
         PSMTXCopy(ctl->base, m1);
         if (ctl->flags & 2) {

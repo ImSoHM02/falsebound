@@ -17,7 +17,7 @@ static void fx_wave_table_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
     s32 bias;
     s32 first;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
     dead.count_m1 = 0;

@@ -41,8 +41,8 @@ static void fx_rite_b_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
             }
             for (k = 0; k <= 16; k++) {
                 a = off + (k * 0x10000) / 16;
-                s->sin_b[j][r][k] = rad * fn_800A99F4(a);
-                s->cos_b[j][r][k] = rad * fn_800A99F4(a + 0x4000);
+                s->sin_b[j][r][k] = rad * math_sin(a);
+                s->cos_b[j][r][k] = rad * math_sin(a + 0x4000);
             }
         }
     }

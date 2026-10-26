@@ -68,10 +68,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &pts[i]);
+            model_get_attach_pos(ctl->b[i], 0, &pts[i]);
         }
     }
     if (ctl->frame == 0) {
@@ -95,7 +95,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    fn_800ACE40(a, 1, &w->tip);
+    battle_model_attach_pos(a, 1, &w->tip);
     if (ctl->frame >= 10 && w->stage < 0x10000) {
         fx_b19_step((FxWaveCtl*)ctl, cmd, w);
     }

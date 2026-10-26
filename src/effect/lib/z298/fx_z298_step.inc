@@ -10,7 +10,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
 {
     FxZ298Scratch sc;
     FxZ298Scratch* sp = &sc;
-    GfxOT* ot = fn_800A1998();
+    GfxOT* ot = gfx_get_ot();
     int i;
 
     sp->org.x = 0.0f;

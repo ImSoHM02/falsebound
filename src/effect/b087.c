@@ -50,8 +50,8 @@ static s32 fn_101_910(void* unused0, s32 unused1, FxTrailWork* w);
 #define RU_TRAIL_INIT fn_101_910
 #define RU_JOINTS fx_set_target_joints2(0x24, 0x1B, 1);
 #define RU_LOCALS Vec p0; Vec p1;
-#define RU_SRC fn_800ACE40(t0, 0, &p0); \
-    fn_800ACE40(t0, 1, &p1); \
+#define RU_SRC battle_model_attach_pos(t0, 0, &p0); \
+    battle_model_attach_pos(t0, 1, &p1); \
     PSVECAdd(&p0, &p1, &w->ctl.src); \
     w->ctl.src.x = w->ctl.src.x / 2.0f; \
     w->ctl.src.y = w->ctl.src.y / 2.0f; \

@@ -4,30 +4,30 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <game/sys_init.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/memory.h>
 #include <sysdolphin/baselib/video.h>
 
 /* Functions of units that are not matched yet; move to their headers later. */
-void fn_800CC794(void);
+void movie_shutdown(void);
 void snd_shutdown(void);
 void dvd_loader_shutdown(void);
-void fn_80091B80(void);
+void text_init(void);
 void snd_reset_state(void);
-void fn_800A8428(void);
-void fn_800A517C(void);
+void game_data_init(void);
+void rank_clear(void);
 void dvd_loader_init(void);
 void asset_init(void);
 void game_pad_init(void);
 void cam_init(void);
-void fn_800A4C1C(void);
+void light_init(void);
 void fog_init(void);
 void model_init_all(void);
 void particle_init(void);
 void effect_module_init(void);
 void sys_core_init(void);
-void fn_80091B2C(void);
+void text_register_font(void);
 void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
@@ -37,7 +37,7 @@ void scene_switch(s32 a, s32 b);
 
 void game_shutdown(void)
 {
-    fn_800CC794();
+    movie_shutdown();
     snd_shutdown();
     dvd_loader_shutdown();
     GXDrawDone();
@@ -54,26 +54,26 @@ void game_init(void)
     int i;
 
     game_arena_reserve();
-    fn_80091B80();
+    text_init();
     HSD_SetInitParameter(HSD_INIT_AUDIO_HEAP_SIZE, 0);
     HSD_InitComponent();
     CARDInit();
     GXSetMisc(GX_MT_XF_FLUSH, 8);
     snd_reset_state();
-    fn_800A8428();
-    fn_800A517C();
+    game_data_init();
+    rank_clear();
     dvd_loader_init();
     asset_init();
     game_pad_init();
     cam_init();
-    fn_800A4C1C();
+    light_init();
     fog_init();
     fade_init();
     model_init_all();
     particle_init();
     effect_module_init();
     sys_core_init();
-    fn_80091B2C();
+    text_register_font();
     for (i = 0; i < 0x14; i++) {
         model_create(i);
     }

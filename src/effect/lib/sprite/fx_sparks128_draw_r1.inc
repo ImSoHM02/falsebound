@@ -43,7 +43,7 @@ static void fx_sparks128_draw_r1(FxWaveHost230* host, FxSparks128Work_fxsparks12
     f32 cs;
     f32 sz;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->frame;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -84,8 +84,8 @@ static void fx_sparks128_draw_r1(FxWaveHost230* host, FxSparks128Work_fxsparks12
             math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
             sz = s->size[i];
             c = dead.pos;
-            sn = sz * fn_800A99F4(t - 0x2000);
-            cs = sz * fn_800A99F4(t + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;

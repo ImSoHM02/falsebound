@@ -23,7 +23,7 @@ static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     n = w->count;
     spin = w->spin_m * w->frame;
     dead.hdr.flags = 0;
@@ -66,8 +66,8 @@ static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
                 math_world_to_view(&sc->pos_m[i][j], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
                 sz = sc->size_m[i][j];
-                sn = sz * fn_800A99F4(ang - 0x2000);
-                cs = sz * fn_800A99F4(ang + 0x2000);
+                sn = sz * math_sin(ang - 0x2000);
+                cs = sz * math_sin(ang + 0x2000);
                 q.v[0].pos = c;
                 q.v[1].pos = c;
                 q.v[2].pos = c;

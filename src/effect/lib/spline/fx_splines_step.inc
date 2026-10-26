@@ -46,16 +46,16 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         }
         switch (rb->mode) {
         case 1:
-            fn_800ACE40(rb->handle, rb->attach[0], &c[3]);
-            fn_800ACE40(rb->handle, rb->attach[1], &c[4]);
-            fn_800ACE40(rb->handle, rb->attach[2], &c[1]);
+            battle_model_attach_pos(rb->handle, rb->attach[0], &c[3]);
+            battle_model_attach_pos(rb->handle, rb->attach[1], &c[4]);
+            battle_model_attach_pos(rb->handle, rb->attach[2], &c[1]);
             c[0].x = (c[3].x + c[4].x) / 2.0f;
             c[0].y = (c[3].y + c[4].y) / 2.0f;
             c[0].z = (c[3].z + c[4].z) / 2.0f;
             break;
         default:
-            fn_800ACE40(rb->handle, rb->attach[0], &c[0]);
-            fn_800ACE40(rb->handle, rb->attach[1], &c[1]);
+            battle_model_attach_pos(rb->handle, rb->attach[0], &c[0]);
+            battle_model_attach_pos(rb->handle, rb->attach[1], &c[1]);
             break;
         }
         for (j = 0; j < 2; j++) {

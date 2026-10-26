@@ -49,14 +49,14 @@ static void fx_swirl_a_place_r1(void* unused, FxSwirlWork_fxswirlaplacer1* w, Fx
                 p = 0;
             }
             a = j * 0x7538 + k * 0x6983;
-            f = __fabs(w->ka[2] * fn_800A99F4(a));
+            f = __fabs(w->ka[2] * math_sin(a));
             s->sizeA[j][k] = w->ka[3] + (f32)f;
-            f = __fabs(w->ka[0] * fn_800A99F4(a2));
-            r = fn_800A99F4(p);
+            f = __fabs(w->ka[0] * math_sin(a2));
+            r = math_sin(p);
             r = r * (w->ka[1] + (f32)f);
-            s->ringA[j][k].x = r * fn_800A99F4(a);
+            s->ringA[j][k].x = r * math_sin(a);
             s->ringA[j][k].y = y;
-            s->ringA[j][k].z = r * fn_800A99F4(a + 0x4000);
+            s->ringA[j][k].z = r * math_sin(a + 0x4000);
         }
     }
 }

@@ -20,7 +20,7 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     s32 fin;
     s32 done;
 
-    fn_800A1998();
+    gfx_get_ot();
     t = w->t;
     fin = 0;
     seg = w->seg;

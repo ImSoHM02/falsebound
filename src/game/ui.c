@@ -1,7 +1,7 @@
 /*
  * HUD drawing helpers (selection rectangles, dialog text block, analog clock,
  * icon sprites and icon-font text, window frames, palette helpers), see
- * unit_800A9AB8.h.
+ * ui.h.
  *
  * The functions are written in descending address order: the unit is built
  * with -inline off,deferred, which emits functions in reverse source order and
@@ -14,46 +14,46 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 /*
- * fn_80091810 (text.c) takes the colour, the code count and the codes first, but fn_800AA4FC's calls evaluate every float
+ * text_draw_codes (text.c) takes the colour, the code count and the codes first, but ui_text_block_draw's calls evaluate every float
  * argument before the count (the count is loaded right before the call), so the console build sees it with the floats
  * first (same registers: count r4, codes r5, floats f1-f5) and the calls are written TEXT_CODES(color, x, y, sx, sy,
  * spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
- * fn_800AA4FC is the only caller in this unit.
+ * ui_text_block_draw is the only caller in this unit.
  */
 #ifdef TARGET_PC
 #include <game/text.h>
-#define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) fn_80091810(color, count, codes, x, y, sx, sy, sp)
+#define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) text_draw_codes(color, count, codes, x, y, sx, sy, sp)
 #else
-#define fn_80091810 fn_80091810_hdr
+#define text_draw_codes text_draw_codes_hdr
 #include <game/text.h>
-#undef fn_80091810
-int fn_80091810(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, int count, u16* codes);
-#define TEXT_CODES fn_80091810
+#undef text_draw_codes
+int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, int count, u16* codes);
+#define TEXT_CODES text_draw_codes
 #endif
 #include <game/math.h>
 /*
- * fn_800ACAE4 (defined below) takes the style and the colour first, but fn_800AA4FC's calls evaluate every float
+ * ui_draw_frame (defined below) takes the style and the colour first, but ui_text_block_draw's calls evaluate every float
  * argument before the colour pointer (the `&tint[k]` index is numbered after the float conversions in the original
  * register allocation), so the console build defines and calls it with the colour last (same registers: style r3,
  * colour r4, floats f1-f4, so other units' int-first declaration still matches the ABI). The calls are written
  * FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
-#include <game/unit_800A9AB8.h>
-#define FRAME_BOX fn_800ACAE4
+#include <game/ui.h>
+#define FRAME_BOX ui_draw_frame
 #else
-#define fn_800ACAE4 fn_800ACAE4_hdr
-#include <game/unit_800A9AB8.h>
-#undef fn_800ACAE4
-void fn_800ACAE4(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
-#define FRAME_BOX(style, color, x, y, w, h) fn_800ACAE4(style, x, y, w, h, color)
+#define ui_draw_frame ui_draw_frame_hdr
+#include <game/ui.h>
+#undef ui_draw_frame
+void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
+#define FRAME_BOX(style, color, x, y, w, h) ui_draw_frame(style, x, y, w, h, color)
 #endif
 
-SelRectState lbl_801BF3E8;
+SelRectState ui_boxes;
 
 /*
  * Shift-JIS hiragana and katakana, two bytes each, in the order of the cells of the icon font
- * (cell = byte offset / 2); fn_800ABBC4 searches it for every double-byte character.
+ * (cell = byte offset / 2); ui_cells_format searches it for every double-byte character.
  */
 static const u8 kana_sjis[] =
     "\x82\xA0\x82\xA2\x82\xA4\x82\xA6\x82\xA8\x83\x41\x83\x43\x83\x45"
@@ -97,7 +97,7 @@ f32 hud_dead_two(f32 v)
     return v * 2.0f;
 }
 
-int fn_800ACD48(void)
+int ui_images_loaded(void)
 {
     int i;
 
@@ -109,7 +109,7 @@ int fn_800ACD48(void)
     return asset_get_image(0, 0, 10) != NULL;
 }
 
-int fn_800ACC30(int style, int a, int b, int c, int d)
+int ui_frame_set_palette(int style, int a, int b, int c, int d)
 {
     TplDescriptor* desc;
     TplClut* clut;
@@ -148,7 +148,7 @@ int fn_800ACC30(int style, int a, int b, int c, int d)
     return 1;
 }
 
-int fn_800ACB4C(int style, u16* p0, u16* p1, u16* p2, u16* p3)
+int ui_frame_get_palette(int style, u16* p0, u16* p1, u16* p2, u16* p3)
 {
     TplDescriptor* desc;
     u16* pal;
@@ -179,7 +179,7 @@ int fn_800ACB4C(int style, u16* p0, u16* p1, u16* p2, u16* p3)
     return -1;
 }
 
-void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
+void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
@@ -187,19 +187,19 @@ void fn_800ACB0C(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
 
     tmp.a = alpha;
     color = tmp;
-    fn_800AC6F8(style, 0, &color, x, y, w, h);
+    ui_draw_frame_layer(style, 0, &color, x, y, w, h);
 }
 
 #ifdef TARGET_PC
-void fn_800ACAE4(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h)
+void ui_draw_frame(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 #else
-void fn_800ACAE4(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color)
+void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color)
 #endif
 {
-    fn_800AC6F8(style, 0, color, x, y, w, h);
+    ui_draw_frame_layer(style, 0, color, x, y, w, h);
 }
 
-int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h)
+int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 {
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
     const u16* rp;
@@ -280,7 +280,7 @@ int fn_800AC6F8(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h
     return 1;
 }
 
-int fn_800AC5FC(int flags, int c0, int c14, int c15)
+int ui_font_set_palette(int flags, int c0, int c14, int c15)
 {
     int idx = flags & ~0x8000;
     TplDescriptor* desc;
@@ -317,7 +317,7 @@ int fn_800AC5FC(int flags, int c0, int c14, int c15)
     return 1;
 }
 
-int fn_800AC534(int flags, u16* c0, u16* c14, u16* c15)
+int ui_font_get_palette(int flags, u16* c0, u16* c14, u16* c15)
 {
     int idx = flags & ~0x8000;
     TplDescriptor* desc;
@@ -346,7 +346,7 @@ int fn_800AC534(int flags, u16* c0, u16* c14, u16* c15)
     return -1;
 }
 
-int fn_800AC410(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
+int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
 {
     static const GXColor tc0 = { 0x80, 0x80, 0x80, 0 };
     static const GXColor tc1 = { 0x80, 0x80, 0x80, 0 };
@@ -364,10 +364,10 @@ int fn_800AC410(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 
     }
     va_start(args, spacing);
     vsnprintf(buf, 0x100, fmt, args);
-    return fn_800ABF40(flags, 0, &color, fn_800ABBC4(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
+    return ui_cells_draw_layer(flags, 0, &color, ui_cells_format(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
 }
 
-int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
+int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
 {
     char buf[0x100];
     u8 cells[0x100];
@@ -378,25 +378,25 @@ int fn_800AC2F0(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w,
     }
     va_start(args, spacing);
     vsnprintf(buf, 0x100, fmt, args);
-    return fn_800ABF40(flags, 0, color, fn_800ABBC4(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
+    return ui_cells_draw_layer(flags, 0, color, ui_cells_format(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
 }
 
-void fn_800AC2A4(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
+void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     GXColor color;
     GXColor tmp = { 0x80, 0x80, 0x80, 0 };
 
     tmp.a = alpha;
     color = tmp;
-    fn_800ABF40(flags, 0, &color, count, cells, x, y, w, h, spacing);
+    ui_cells_draw_layer(flags, 0, &color, count, cells, x, y, w, h, spacing);
 }
 
-void fn_800AC26C(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
+void ui_cells_draw(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
-    fn_800ABF40(flags, 0, color, count, cells, x, y, w, h, spacing);
+    ui_cells_draw_layer(flags, 0, color, count, cells, x, y, w, h, spacing);
 }
 
-int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
+int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     f32 bottom;
     f32 step;
@@ -464,7 +464,7 @@ int fn_800ABF40(int flags, int layer, GXColor* color, int count, u8* cells, f32 
     return 1;
 }
 
-int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
+int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
 {
     int base = 210;
     int n;
@@ -549,7 +549,7 @@ int fn_800ABBC4(int flags, int max, u8* out, const char* fmt, ...)
     return n;
 }
 
-void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
+void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
@@ -557,20 +557,20 @@ void fn_800ABB84(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
 
     tmp.a = alpha;
     color = tmp;
-    fn_800ABB34(icon, 0, &color, x, y, sx, sy);
+    ui_draw_icon_layer(icon, 0, &color, x, y, sx, sy);
 }
 
-void fn_800ABB5C(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
+void ui_draw_icon(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
 {
-    fn_800ABB34(icon, 0, color, x, y, sx, sy);
+    ui_draw_icon_layer(icon, 0, color, x, y, sx, sy);
 }
 
-void fn_800ABB34(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
+void ui_draw_icon_layer(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
 {
-    fn_800AB654(icon, layer, color, x, y, sx, sy, 0.0f);
+    ui_draw_icon_rot(icon, layer, color, x, y, sx, sy, 0.0f);
 }
 
-int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot)
+int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot)
 {
     static const u8 icon_cells[0x4D][4] = {
         { 0x00, 0x00, 0x20, 0x20 }, { 0x20, 0x00, 0x20, 0x20 }, { 0x40, 0x00, 0x20, 0x20 }, { 0x60, 0x00, 0x20, 0x20 },
@@ -707,7 +707,7 @@ int fn_800AB654(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 s
     return 1;
 }
 
-void fn_800AB618(u32 secs, int x, int y, int alpha)
+void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
     GXColor color;
@@ -715,10 +715,10 @@ void fn_800AB618(u32 secs, int x, int y, int alpha)
 
     tmp.a = alpha;
     color = tmp;
-    fn_800AB06C(secs, x, y, &color);
+    ui_draw_clock(secs, x, y, &color);
 }
 
-int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
+int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
 {
     HudQuad4Prim p;
     HudQuad2Prim q;
@@ -846,7 +846,7 @@ int fn_800AB06C(u32 secs, int x, int y, GXColor* color)
     return 1;
 }
 
-void fn_800AAED8(TextBlock* block)
+void ui_text_block_clear(TextBlock* block)
 {
     TextSlot* s = block->slot[0];
     int i;
@@ -861,7 +861,7 @@ void fn_800AAED8(TextBlock* block)
     }
 }
 
-void fn_800AAE38(TextBlock* block, int page, int slot_len, void* text, int style, int lit, u8 color)
+void ui_text_block_set_text(TextBlock* block, int page, int slot_len, void* text, int style, int lit, u8 color)
 {
     TextSlot* s;
     u16 len = slot_len >> 8;
@@ -882,7 +882,7 @@ void fn_800AAE38(TextBlock* block, int page, int slot_len, void* text, int style
     s->valid = 1;
 }
 
-void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int lit, u8 color)
+void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int style, int lit, u8 color)
 {
     TextSlot* s;
 
@@ -906,7 +906,7 @@ void fn_800AADB0(TextBlock* block, int page, int slot, u16 msg, int style, int l
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
 
 #endif
-void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
+void ui_text_block_draw(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
     TextSlot* pages[2];
@@ -953,9 +953,9 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
                         *dst++ = *src++;
                     }
                 } else if (len & 0x1FFF) {
-                    ln->count = fn_800911B8(0x100, ln->codes, len);
+                    ln->count = text_get_message(0x100, ln->codes, len);
                 } else if (sl->text != NULL) {
-                    ln->count = fn_80090D1C(0x100, ln->codes, 0, sl->text);
+                    ln->count = text_format_codes(0x100, ln->codes, 0, sl->text);
                 }
                 ln->width = ln->count * 12;
                 if (ln->count > 16) {
@@ -1012,13 +1012,13 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
             }
             if (lines[big][s].count != 0 && lines[small][s].count != 0 && pages[big][s].lit == pages[small][s].lit && pages[big][s].style == pages[small][s].style &&
                 indent[big] == indent[small]) {
-                fn_800ABB5C(pages[big][s].style, &lines[big][s].tint[1], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                ui_draw_icon(pages[big][s].style, &lines[big][s].tint[1], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
             } else {
                 if (lines[small][s].count != 0) {
-                    fn_800ABB5C(pages[small][s].style, &lines[small][s].tint[0], (f32) (x - indent[small] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                    ui_draw_icon(pages[small][s].style, &lines[small][s].tint[0], (f32) (x - indent[small] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
                 }
                 if (lines[big][s].count != 0) {
-                    fn_800ABB5C(pages[big][s].style, &lines[big][s].tint[0], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
+                    ui_draw_icon(pages[big][s].style, &lines[big][s].tint[0], (f32) (x - indent[big] + 0x10), (f32) (y + s * 0x20 + 0x10), -1.0f, -1.0f);
                 }
             }
             if (lines[1][s].count == lines[0][s].count && pages[0][s].lit == pages[1][s].lit && indent[0] == indent[1]) {
@@ -1049,9 +1049,9 @@ void fn_800AA4FC(TextBlock* block, int x, int y, int page_a, int page_b)
     }
 }
 
-void fn_800AA4B0(void)
+void ui_boxes_reset(void)
 {
-    SelRectState* s = &lbl_801BF3E8;
+    SelRectState* s = &ui_boxes;
     SelRect* r = s->rect;
     int i;
 
@@ -1061,27 +1061,27 @@ void fn_800AA4B0(void)
     s->phase = 0;
 }
 
-void fn_800AA484(void)
+void ui_dash_step(void)
 {
-    lbl_801BF3E8.phase++;
-    if (lbl_801BF3E8.phase >= 4) {
-        lbl_801BF3E8.phase = 0;
+    ui_boxes.phase++;
+    if (ui_boxes.phase >= 4) {
+        ui_boxes.phase = 0;
     }
 }
 
-void fn_800AA404(int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
+void ui_box_queue_now(int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
-    fn_800AA320(0, group, x0, y0, w0, h0, x1, y1, w1, h1, color);
+    ui_box_queue(0, group, x0, y0, w0, h0, x1, y1, w1, h1, color);
 }
 
-int fn_800AA320(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
+int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
     SelRect* r;
     int i;
 
-    r = lbl_801BF3E8.rect;
+    r = ui_boxes.rect;
     if (now == 0 && x0 == x1 && y0 == y1 && w0 == w1 && h0 == h1) {
-        fn_800A9AB8(x0, y0, w0, h0, color);
+        ui_draw_dashed_rect(x0, y0, w0, h0, color);
         return 1;
     }
     for (i = 0; i < 32; i++, r++) {
@@ -1103,10 +1103,10 @@ int fn_800AA320(int now, int group, int x0, int y0, int w0, int h0, int x1, int 
     return 0;
 }
 
-int fn_800AA010(int group)
+int ui_boxes_draw(int group)
 {
     int j;
-    SelRectState* s = &lbl_801BF3E8;
+    SelRectState* s = &ui_boxes;
     u8 snap[32];
     int ret = 0;
     int pass;
@@ -1146,9 +1146,9 @@ int fn_800AA010(int group)
                         color |= a;
                     }
                 } else {
-                    fn_800AA320(1, r->group, x, y, w, h, x, y, w, h, r->color);
+                    ui_box_queue(1, r->group, x, y, w, h, x, y, w, h, r->color);
                 }
-                fn_800A9AB8(x, y, w, h, color);
+                ui_draw_dashed_rect(x, y, w, h, color);
                 ret = 1;
             }
         }
@@ -1156,9 +1156,9 @@ int fn_800AA010(int group)
     return ret;
 }
 
-int fn_800A9F10(int group)
+int ui_box_moving(int group)
 {
-    SelRect* r = lbl_801BF3E8.rect;
+    SelRect* r = ui_boxes.rect;
     int i;
 
     for (i = 0; i < 32; i++, r++) {
@@ -1170,20 +1170,20 @@ int fn_800A9F10(int group)
     return 0;
 }
 
-void fn_800A9AB8(int x, int y, int w, int h, u32 color)
+void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color)
 {
     int x1;
     int y1;
     TplImage* img;
     TplDescriptor* desc = asset_get_image(0, 1, 4);
-    f32 phase = (f32) lbl_801BF3E8.phase / 4.0f;
+    f32 phase = (f32) ui_boxes.phase / 4.0f;
     DrawQuad q;
 
     if (desc != NULL) {
         img = desc->image;
         x = (int) ((f32) x - 320.0f);
         y = (int) ((f32) y - 240.0f);
-        fn_800A00FC(0x30, 5);
+        gfx_set_line_width(0x30, 5);
         q.flags = 0x802;
         q.tag = 0x48;
         q.layers = 1;
@@ -1229,6 +1229,6 @@ void fn_800A9AB8(int x, int y, int w, int h, u32 color)
         q.x1 = (f32) x;
         q.y1 = (f32) y;
         gfx_draw_prim((GfxPrim*) &q);
-        fn_800A00FC(-1, -1);
+        gfx_set_line_width(-1, -1);
     }
 }

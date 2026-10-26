@@ -31,7 +31,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     u8 a2;
 
     tc = w->frame * w->spin_b;
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -96,8 +96,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     math_world_to_view(&in, ctl->view, &tmpx.pos, &zr);
                     c = tmpx.pos;
                     gs = s->size[i][j][k];
-                    sn = gs * fn_800A99F4(ang - 0x2000);
-                    cs = gs * fn_800A99F4(ang + 0x2000);
+                    sn = gs * math_sin(ang - 0x2000);
+                    cs = gs * math_sin(ang + 0x2000);
                     q.v[0].pos = c;
                     q.v[1].pos = c;
                     q.v[2].pos = c;
@@ -114,8 +114,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     if (s->alpha2[i] != 0 && k % 3 == 0) {
                         c2 = tmpx.pos;
                         sz = 1.2f * gs;
-                        sn = sz * fn_800A99F4(ang - 0x2000);
-                        cs = sz * fn_800A99F4(ang + 0x2000);
+                        sn = sz * math_sin(ang - 0x2000);
+                        cs = sz * math_sin(ang + 0x2000);
                         q2.v[0].pos = c2;
                         q2.v[1].pos = c2;
                         q2.v[2].pos = c2;

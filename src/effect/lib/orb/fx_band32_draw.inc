@@ -40,7 +40,7 @@ static void fx_band32_draw(FxOrbView* view3d, FxBand32DrawWork* w, FxBand32Scrat
     s16 a;
     s16 b;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     du = w->du;
     dv = w->dv;
     q.q.hdr.flags = 0x886;

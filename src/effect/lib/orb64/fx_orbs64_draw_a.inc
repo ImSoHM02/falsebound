@@ -29,7 +29,7 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
     f32 su;
     f32 sv;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin1 * w->frame;
     p2.flags = 0;
     p2.tag = 0x28;
@@ -89,8 +89,8 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
             math_world_to_view(&p, ctl->view, &vpx.pos, &depth);
             vp2 = vpx.pos;
             sz = s->scale1[i];
-            su = sz * fn_800A99F4(a - 0x2000);
-            sv = sz * fn_800A99F4(a + 0x2000);
+            su = sz * math_sin(a - 0x2000);
+            sv = sz * math_sin(a + 0x2000);
             q.v[0].pos = vp2;
             q.v[1].pos = vp2;
             q.v[2].pos = vp2;
@@ -116,8 +116,8 @@ static void fx_orbs64_draw_a(FxOrb64Ctl* ctl, FxOrb64Work* w, FxOrb64Scratch* s)
                 math_world_to_view(&p, ctl->view, &vpx.pos, &depth);
                 vp3 = vpx.pos;
                 sz = s->scale1[i];
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 tq.v[0].pos = vp3;
                 tq.v[1].pos = vp3;
                 tq.v[2].pos = vp3;

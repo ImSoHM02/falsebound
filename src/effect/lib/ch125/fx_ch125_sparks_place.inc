@@ -39,27 +39,27 @@ static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch
             r = t;
         }
         if (w->sflag[e] != 0) {
-            rad = w->k2b3c + w->k2b40 * w->k2b44 * fn_800A99F4(r);
+            rad = w->k2b3c + w->k2b40 * w->k2b44 * math_sin(r);
         } else {
-            rad = w->k2b3c + w->k2b40 * fn_800A99F4(r);
+            rad = w->k2b3c + w->k2b40 * math_sin(r);
         }
         if (w->stage >= 2) {
-            sy = 10.0f * fn_800A99F4(t);
+            sy = 10.0f * math_sin(t);
         } else {
-            sy = rad * fn_800A99F4(a + 0x4000);
+            sy = rad * math_sin(a + 0x4000);
         }
-        sx = rad * fn_800A99F4(a);
-        s->sscale[e] = w->k2b48 + fn_800A99F4(r) * (w->k2b4c + w->k2b50 * fn_800A99F4(c));
+        sx = rad * math_sin(a);
+        s->sscale[e] = w->k2b48 + math_sin(r) * (w->k2b4c + w->k2b50 * math_sin(c));
         ang = b + tk;
-        s->spos[e].x = sx * fn_800A99F4(ang);
+        s->spos[e].x = sx * math_sin(ang);
         s->spos[e].y = sy;
-        s->spos[e].z = sx * fn_800A99F4(ang + 0x4000);
+        s->spos[e].z = sx * math_sin(ang + 0x4000);
         PSVECAdd(&w->spos[e], &s->spos[e], &s->spos[e]);
         if (e % 2 != 0) {
             sx2 = 1.5f * sx;
-            s->spos2[e].x = sx2 * fn_800A99F4(ang + 0x6563);
+            s->spos2[e].x = sx2 * math_sin(ang + 0x6563);
             s->spos2[e].y = 1.5f * sy;
-            s->spos2[e].z = sx2 * fn_800A99F4(ang + 0xA563);
+            s->spos2[e].z = sx2 * math_sin(ang + 0xA563);
             PSVECAdd(&w->spos[e], &s->spos2[e], &s->spos2[e]);
         }
         if (r < 0x2000) {

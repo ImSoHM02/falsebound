@@ -47,17 +47,17 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_c();
     effect_get_arg_b();
 #ifdef PTH_SRC_MEAN
-    fn_8009575C(ctl->a[0], 0, &ps[0]);
-    fn_8009575C(ctl->a[0], 1, &ps[1]);
+    model_get_attach_pos(ctl->a[0], 0, &ps[0]);
+    model_get_attach_pos(ctl->a[0], 1, &ps[1]);
     PSVECAdd(&ps[0], &ps[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
 #else
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
 #endif
     for (i = 0; i < ctl->nb; i++) {
-        fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        model_get_attach_pos(ctl->b[i], 0, &w->bpos[i]);
     }
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {

@@ -53,7 +53,7 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
     f32 sv;
     f32 sz;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     base = w->spin * w->step;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -103,8 +103,8 @@ static void fx_grid4x96_draw_r1(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr1*
                 vp2 = p2.pos;
                 sz = s->size[g][j];
                 a = (g * 0x1850 + (g % 3) * 0x850) + base;
-                su = sz * fn_800A99F4(a - 0x2000);
-                sv = sz * fn_800A99F4(a + 0x2000);
+                su = sz * math_sin(a - 0x2000);
+                sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp2;
                 q.v[1].pos = vp2;
                 q.v[2].pos = vp2;

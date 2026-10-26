@@ -5,7 +5,7 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Mission hub scene (SCENE_HUB = 5, src/game/unit_8002D674.c,
+ * Mission hub scene (SCENE_HUB = 5, src/game/hub.c,
  * 0x8002D674-0x800301B0). The hub is the story map shown between two
  * missions: a full-screen picture with up to 20 location icons that the story
  * script switches on and off, a script interpreter that runs the mission's
@@ -18,8 +18,8 @@
  * (also used by the map scene through hub_get_script), two menu panels with a
  * selector, and a 0x14 byte array that this unit never touches.
  */
-#ifndef GAME_UNIT_8002D674_H
-#define GAME_UNIT_8002D674_H
+#ifndef GAME_HUB_H
+#define GAME_HUB_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -42,7 +42,7 @@
 #define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
 #define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
 
-/* Full-screen fade overlay drawn by fn_8002ACF0. */
+/* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
     /* 0x00 */ u32 flags; /* bit 0 active, bit 14 fading in (alpha counts down), bit 15 fading out (counts up) */
     /* 0x04 */ u32 unk4;
@@ -53,7 +53,7 @@ typedef struct HubFade {
 } HubFade;                /* size 0x10 */
 
 /*
- * Sprite2D (hud.h) with the three byte fields at +0xE..+0x13 named: the
+ * Sprite2D (hud_types.h) with the three byte fields at +0xE..+0x13 named: the
  * arguments of the image lookup asset_get_image(group, index, sub).
  */
 typedef struct HubSprite {
@@ -91,7 +91,7 @@ typedef struct HubBar {
 
 /*
  * Menu panel with up to six rows (an icon, a message and its glyph count),
- * drawn by fn_8002B8A0, built by fn_8002BC50 / fn_8002BBE4. The hub keeps two
+ * drawn by hud_panel_draw, built by hud_panel_init / hud_panel_set_row. The hub keeps two
  * and flips between them (HubScene hub_panel_cur) so the old one can slide out.
  */
 typedef struct HudPanel {
@@ -109,7 +109,7 @@ typedef struct HudPanel {
 } HudPanel; /* size 0x58 */
 GAME_STATIC_ASSERT(assert_sizeof_HudPanel, sizeof(HudPanel) == 0x58);
 
-/* One command of a script (ScriptCmd of map.h) seen as the hub interpreter reads it. */
+/* One command of a script (ScriptCmd of map_types.h) seen as the hub interpreter reads it. */
 typedef struct HubCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;
@@ -119,7 +119,7 @@ typedef struct HubCmd {
     } arg;
 } HubCmd; /* size 0x10 */
 
-/* Script interpreter context (MapScriptCtx of map.h): the same object is used by the map scene. */
+/* Script interpreter context (MapScriptCtx of map_types.h): the same object is used by the map scene. */
 typedef struct HubScript {
     /* 0x00 */ u32 wait;       /* frames left for the wait opcode */
     /* 0x04 */ s32 mode;       /* 2 while a story event runs */
@@ -146,7 +146,7 @@ typedef struct HubScene {
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */
-    /* 0x020 */ u16 stage;      /* stage number of the current mission (fn_800A523C) */
+    /* 0x020 */ u16 stage;      /* stage number of the current mission (mission_get_stage) */
     /* 0x022 */ u8 ui_alpha;    /* fade level of the screen frame and labels */
     /* 0x023 */ u8 text_alpha;  /* fade level of the intro text */
     /* 0x024 */ HubFade fade;
@@ -206,7 +206,7 @@ typedef struct HubIcon {
 #define HUB_ICON_COUNT 20
 
 extern HubScene g_hub;
-extern HubScript lbl_80195F7C;
+extern HubScript g_hub_script;
 
 /* Prototypes of this unit. */
 void hub_draw_intro_text(void);  /* the intro text with a drop shadow */
@@ -222,4 +222,4 @@ void hub_draw_hud(void);  /* scene HUD pass */
 void hub_draw_3d(void);  /* scene 3D pass, empty */
 void hub_enter(s32 arg);  /* scene enter */
 
-#endif /* GAME_UNIT_8002D674_H */
+#endif /* GAME_HUB_H */

@@ -28,7 +28,7 @@ static void fx_spray_b_draw6(FxWaveCtl* ctl, FxSprayB* w, FxSprayScratchB* s)
     u8 rf;
     u8 al;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;

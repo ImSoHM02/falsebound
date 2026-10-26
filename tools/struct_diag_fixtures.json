@@ -1,24 +1,31 @@
 [
  {
   "commit": "7f6a8425^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
-  "function": "fn_800B8B0C",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
+  "function": "battle_queue_build",
   "kind": [
    "frame/",
    "displacement/stack",
    "scheduling/"
   ],
   "lever": "named `f32` first",
-  "note": "lane D1: the scaled random term in a named f32 before the int conversion"
+  "note": "lane D1: the scaled random term in a named f32 before the int conversion",
+  "extra_repl": [
+   [
+    "sm->unk4",
+    "sm->initiative",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "5468823f^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
-  "function": "fn_800B2CEC",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
+  "function": "battle_menu_row_build",
   "kind": [
    "arithmetic/operand-order"
   ],
@@ -27,23 +34,30 @@
  },
  {
   "commit": "5468823f^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
   "function": "fn_800B5EF8",
   "kind": [
    "arithmetic/operand-order",
    "arithmetic/reassoc"
   ],
   "lever": "frontend weight rule",
-  "note": "lane G10: random part in the reused power (add operand order)"
+  "note": "lane G10: random part in the reused power (add operand order)",
+  "extra_repl": [
+   [
+    "stats.unk3",
+    "stats.luck",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "b7d0aa21^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
-  "function": "fn_800BB934",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
+  "function": "battle_ai_combo",
   "kind": [
    "memory/reread"
   ],
@@ -52,10 +66,10 @@
  },
  {
   "commit": "dc4018b9^",
-  "unit": "main/game/unit_800CFFBC",
-  "file": "src/game/unit_800CFFBC.c",
-  "old_file": null,
-  "function": "fn_800D215C",
+  "unit": "main/game/event",
+  "file": "src/game/event.c",
+  "old_file": "src/game/unit_800CFFBC.c",
+  "function": "evt_cmd_sound_fade",
   "kind": [
    "scheduling/",
    "memory/order"
@@ -65,10 +79,10 @@
  },
  {
   "commit": "7efe5005^",
-  "unit": "main/game/unit_800CFFBC",
-  "file": "src/game/unit_800CFFBC.c",
-  "old_file": null,
-  "function": "fn_800D0F5C",
+  "unit": "main/game/event",
+  "file": "src/game/event.c",
+  "old_file": "src/game/unit_800CFFBC.c",
+  "function": "evt_draw_2d",
   "kind": [
    "control/branchfree",
    "control/"
@@ -85,10 +99,10 @@
  },
  {
   "commit": "50a9a6dc^",
-  "unit": "main/sound/unit_800DDB3C",
-  "file": "src/sound/unit_800DDB3C.cpp",
-  "old_file": null,
-  "function": "fn_800DE6C8",
+  "unit": "main/sound/sd_stream",
+  "file": "src/sound/sd_stream.cpp",
+  "old_file": "src/sound/unit_800DDB3C.cpp",
+  "function": "sd_streams_fade",
   "kind": [
    "constants/placement",
    "scheduling/across"
@@ -103,10 +117,10 @@
  },
  {
   "commit": "823eb270^",
-  "unit": "main/sound/unit_800DDB3C",
-  "file": "src/sound/unit_800DDB3C.cpp",
-  "old_file": null,
-  "function": "fn_800DFD28",
+  "unit": "main/sound/sd_stream",
+  "file": "src/sound/sd_stream.cpp",
+  "old_file": "src/sound/unit_800DDB3C.cpp",
+  "function": "sd_stream_requests_run",
   "kind": [
    "arithmetic/reassoc",
    "memory/indexed",
@@ -117,10 +131,10 @@
  },
  {
   "commit": "2ef4e7c1^",
-  "unit": "main/sound/unit_800DAF34",
-  "file": "src/sound/unit_800DAF34.cpp",
-  "old_file": null,
-  "function": "fn_800DC5FC",
+  "unit": "main/sound/sd_master",
+  "file": "src/sound/sd_master.cpp",
+  "old_file": "src/sound/unit_800DAF34.cpp",
+  "function": "sd_update_voices",
   "kind": [
    "arithmetic/reassoc",
    "memory/indexed",
@@ -131,10 +145,10 @@
  },
  {
   "commit": "6cd4e59e^",
-  "unit": "main/sound/unit_800DDB3C",
-  "file": "src/sound/unit_800DDB3C.cpp",
-  "old_file": null,
-  "function": "fn_800DDEF0",
+  "unit": "main/sound/sd_stream",
+  "file": "src/sound/sd_stream.cpp",
+  "old_file": "src/sound/unit_800DDB3C.cpp",
+  "function": "sd_streams_resume",
   "kind": [
    "inlining/",
    "loops/",
@@ -145,10 +159,10 @@
  },
  {
   "commit": "e9bb7d3a^",
-  "unit": "main/game/unit_800CFFBC",
-  "file": "src/game/unit_800CFFBC.c",
-  "old_file": null,
-  "function": "fn_800D22DC",
+  "unit": "main/game/event",
+  "file": "src/game/event.c",
+  "old_file": "src/game/unit_800CFFBC.c",
+  "function": "evt_cmd_window",
   "kind": [
    "arithmetic/extension",
    "copies/"
@@ -251,10 +265,10 @@
  },
  {
   "commit": "a26acb50^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "old_file": null,
-  "function": "fn_80010B28",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "old_file": "src/game/unit_800060C8.c",
+  "function": "map_draw_monster_status",
   "kind": [
    "loops/iv",
    "loops/"
@@ -265,14 +279,21 @@
    "copies/missing-ours"
   ],
   "lever_alt": null,
-  "why_alt": "the induction variable shows as the target's zero copy (li rA,0; mr rB,rA)"
+  "why_alt": "the induction variable shows as the target's zero copy (li rA,0; mr rB,rA)",
+  "extra_repl": [
+   [
+    "def->unk0_hi",
+    "def->class_id",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "93664e39^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
-  "function": "fn_800C068C",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
+  "function": "battle_apply_traits",
   "kind": [
    "arithmetic/extension"
   ],
@@ -281,10 +302,10 @@
  },
  {
   "commit": "8167228e^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "old_file": null,
-  "function": "fn_800C13C4",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "old_file": "src/game/effect.c",
+  "function": "battle_setup_models",
   "kind": [
    "control/branchfree",
    "control/"
@@ -294,48 +315,69 @@
  },
  {
   "commit": "e096f589^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "old_file": null,
-  "function": "fn_8000F808",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "old_file": "src/game/unit_800060C8.c",
+  "function": "map_draw_sel_panel",
   "kind": [
    "arithmetic/reassoc",
    "arithmetic/operand-order"
   ],
   "lever": "chain",
-  "note": "lane CU6: offsets added as -164 + x/10.7, y offset at the chained store"
+  "note": "lane CU6: offsets added as -164 + x/10.7, y offset at the chained store",
+  "extra_repl": [
+   [
+    "g->unk5F0",
+    "g->radar_flags",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "3e83a908^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "old_file": null,
-  "function": "fn_80019638",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "old_file": "src/game/unit_800060C8.c",
+  "function": "map_unit_leave_base",
   "kind": [
    "arithmetic/compare-order"
   ],
   "lever": "u8",
-  "note": "lane CU9: garrison byte read into a u8 local before the compare"
+  "note": "lane CU9: garrison byte read into a u8 local before the compare",
+  "extra_repl": [
+   [
+    "u->unk1A",
+    "u->terrain",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "8d65e78c^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "old_file": null,
-  "function": "fn_8000EEA4",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "old_file": "src/game/unit_800060C8.c",
+  "function": "map_draw_unit_info",
   "kind": [
    "memory/order",
    "scheduling/"
   ],
   "lever": "order of the stores",
-  "note": "lane CU9: info cursor stores in jx, jy, jw, jh order"
+  "note": "lane CU9: info cursor stores in jx, jy, jw, jh order",
+  "extra_repl": [
+   [
+    "unk31].unk1A",
+    "unk31].terrain",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "454a382c^",
-  "unit": "main/sound/unit_800DDB3C",
-  "file": "src/sound/unit_800DDB3C.cpp",
-  "old_file": null,
-  "function": "fn_800DF6F8",
+  "unit": "main/sound/sd_stream",
+  "file": "src/sound/sd_stream.cpp",
+  "old_file": "src/sound/unit_800DDB3C.cpp",
+  "function": "sd_stream_start",
   "kind": [
    "scheduling/",
    "memory/order"
@@ -448,73 +490,73 @@
  },
  {
   "commit": "47c810e2^",
-  "unit": "main/game/unit_800A9AB8",
-  "file": "src/game/unit_800A9AB8.c",
-  "function": "fn_800AA4FC",
+  "unit": "main/game/ui",
+  "file": "src/game/ui.c",
+  "function": "ui_text_block_draw",
   "kind": [
    "calls/args",
    "calls/"
   ],
   "lever": "float",
-  "note": "lane G1: console-only colour-last view FRAME_BOX of fn_800ACAE4, big as a ternary, indent[k], block counter",
-  "old_file": null
+  "note": "lane G1: console-only colour-last view FRAME_BOX of ui_draw_frame, big as a ternary, indent[k], block counter",
+  "old_file": "src/game/unit_800A9AB8.c"
  },
  {
   "commit": "f3b2d98c^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "function": "fn_800B2520",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "function": "battle_draw_status_plate",
   "kind": [
    "memory/reread",
    "memory/"
   ],
   "lever": "read it again",
   "note": "lane G10: slot tested in place and read again later; initialisers in creation order",
-  "old_file": null
+  "old_file": "src/game/effect.c"
  },
  {
   "commit": "749c1e56^",
-  "unit": "main/sound/unit_800E2CC0",
-  "file": "src/sound/unit_800E2CC0.cpp",
-  "function": "fn_800E2F58",
+  "unit": "main/sound/sd_seq",
+  "file": "src/sound/sd_seq.cpp",
+  "function": "sd_seq_start",
   "kind": [
    "inlining/",
    "loops/"
   ],
   "lever": "helper",
   "note": "lane G4: kill loop inline sharing i with the fade loop, volume as one expression",
-  "old_file": null
+  "old_file": "src/sound/unit_800E2CC0.cpp"
  },
  {
   "commit": "642f03fe^",
-  "unit": "main/sound/unit_800DAF34",
-  "file": "src/sound/unit_800DAF34.cpp",
-  "function": "fn_800DB8A0",
+  "unit": "main/sound/sd_master",
+  "file": "src/sound/sd_master.cpp",
+  "function": "sd_owner_volume",
   "kind": [
    "memory/oneload",
    "memory/"
   ],
   "lever": "named",
   "note": "lane G4: first fade level loaded into a named v",
-  "old_file": null
+  "old_file": "src/sound/unit_800DAF34.cpp"
  },
  {
   "commit": "46f7b20e^",
-  "unit": "main/game/effect",
-  "file": "src/game/effect.c",
-  "function": "fn_800B4A40",
+  "unit": "main/game/battle",
+  "file": "src/game/battle.c",
+  "function": "battle_fx_damage",
   "kind": [
    "arithmetic/extension"
   ],
   "lever": "lo = v & 0xFF",
   "note": "lane CU7: MonsterStats* ts local, lo = v & 0xFF, declaration order",
-  "old_file": null
+  "old_file": "src/game/effect.c"
  },
  {
   "commit": "7cfc0087^",
-  "unit": "main/game/unit_800CFFBC",
-  "file": "src/game/unit_800CFFBC.c",
-  "function": "fn_800D2FA0",
+  "unit": "main/game/event",
+  "file": "src/game/event.c",
+  "function": "evt_cmd_load",
   "kind": [
    "constants/remat",
    "copies/",
@@ -522,7 +564,7 @@
   ],
   "lever": "reassigned parameter",
   "note": "lane CU3: kind -= 7, n at function scope, size before start",
-  "old_file": null
+  "old_file": "src/game/unit_800CFFBC.c"
  },
  {
   "commit": "01aa5a36^",
@@ -539,16 +581,16 @@
  },
  {
   "commit": "9ba52f2c^",
-  "unit": "main/game/unit_800CFFBC",
-  "file": "src/game/unit_800CFFBC.c",
-  "function": "fn_800D2044",
+  "unit": "main/game/event",
+  "file": "src/game/event.c",
+  "function": "evt_cmd_no_shadow",
   "kind": [
    "control/branchfree",
    "control/"
   ],
   "lever": "ternary",
   "note": "lane CU3: g pointer, next local, pc[0] ? 1 : 0",
-  "old_file": null
+  "old_file": "src/game/unit_800CFFBC.c"
  },
  {
   "commit": "e07a339a^",
@@ -598,37 +640,37 @@
  },
  {
   "commit": "f1e78dd4^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "function": "fn_8001CFEC",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "function": "map_input",
   "kind": [
    "memory/order",
    "scheduling/"
   ],
   "lever": "order",
   "note": "lane CU11: statement orders of the info/stat flag runs, compound -= and += forms, pad clear before the phase store",
-  "old_file": null,
+  "old_file": "src/game/unit_800060C8.c",
   "holdout": true
  },
  {
   "commit": "7f524a62^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "function": "fn_800170C0",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "function": "map_draw_range_ring",
   "kind": [
    "arithmetic/reassoc",
    "displacement/rebased"
   ],
   "lever": "struct copy",
   "note": "lane CU11: .pos struct copy, ang before i",
-  "old_file": null,
+  "old_file": "src/game/unit_800060C8.c",
   "holdout": true
  },
  {
   "commit": "368384c7^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "function": "fn_80016B04",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "function": "map_cannon_update",
   "kind": [
    "constants/remat",
    "memory/",
@@ -636,14 +678,21 @@
   ],
   "lever": "at each use",
   "note": "lane CU6: base node read into nn, 1 - owner at each use, indexed unit pointer, flags cleared before the state step",
-  "old_file": null,
-  "holdout": true
+  "old_file": "src/game/unit_800060C8.c",
+  "holdout": true,
+  "extra_repl": [
+   [
+    "engage_target].unk8",
+    "engage_target].respawn_timer",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "8007b4ae^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "function": "fn_80018318",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "function": "map_units_move",
   "kind": [
    "control/",
    "inlining/",
@@ -651,14 +700,14 @@
   ],
   "lever": "break",
   "note": "lane CU8: break out of the unit loop after a success (behaviour fix), inlined helpers",
-  "old_file": null,
+  "old_file": "src/game/unit_800060C8.c",
   "holdout": true
  },
  {
   "commit": "6a131923^",
-  "unit": "main/game/unit_800060C8",
-  "file": "src/game/unit_800060C8.c",
-  "function": "fn_80015E98",
+  "unit": "main/game/map",
+  "file": "src/game/map.c",
+  "function": "map_draw_pointer_arrow",
   "kind": [
    "scheduling/across",
    "constants/placement",
@@ -666,7 +715,7 @@
   ],
   "lever": "before the template",
   "note": "lane CU6: MapCursor pointer before the template",
-  "old_file": null,
+  "old_file": "src/game/unit_800060C8.c",
   "holdout": true
  },
  {

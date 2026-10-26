@@ -66,20 +66,20 @@ static void fx_orbrings16_place_z069_r2(void* unused, FxOrbRings16Work_fxorbring
         } else if (q > 0x4000) {
             q = 0x4000;
         }
-        r = w->k1C4 + ((f32)q * (w->k1C8 + (f32)fx_fabs(w->k1CC * fn_800A99F4(c)))) / 16384.0f;
+        r = w->k1C4 + ((f32)q * (w->k1C8 + (f32)fx_fabs(w->k1CC * math_sin(c)))) / 16384.0f;
         t = w->kAC + (w->kA0 * q) / 16384;
         y = (w->k154 * (f32)q) / 16384.0f;
-        off.x = d * fn_800A99F4(t);
+        off.x = d * math_sin(t);
         off.y = 0.0f;
-        off.z = d * fn_800A99F4(t + 0x4000);
+        off.z = d * math_sin(t + 0x4000);
         for (j = 0; j < 8; j++) {
             t = base + (j * 0x10000) / 8;
-            s->pos[i][j].x = r * fn_800A99F4(t);
+            s->pos[i][j].x = r * math_sin(t);
             s->pos[i][j].y = y;
-            s->pos[i][j].z = r * fn_800A99F4(t + 0x4000);
+            s->pos[i][j].z = r * math_sin(t + 0x4000);
             PSVECAdd(&off, &s->pos[i][j], &s->pos[i][j]);
             PSVECAdd(&w->pos, &s->pos[i][j], &s->pos[i][j]);
-            s->size[i][j] = w->k1D0 + ((f32)q * (w->k1D4 + (f32)fx_fabs(w->k1D8 * fn_800A99F4(c)))) / 16384.0f;
+            s->size[i][j] = w->k1D0 + ((f32)q * (w->k1D4 + (f32)fx_fabs(w->k1D8 * math_sin(c)))) / 16384.0f;
             c += 0x5853;
         }
         if (q < 0x3000) {

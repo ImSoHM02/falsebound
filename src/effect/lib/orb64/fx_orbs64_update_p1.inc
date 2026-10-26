@@ -39,7 +39,7 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
     GfxOT* ot;
     s32 i;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     w->c50 = ctl->src;
     w->c14 = ctl->src;
     w->c2c = ctl->p20;

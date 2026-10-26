@@ -69,10 +69,10 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
             }
             r = 0x4000 - q;
             f = (w->k460 * (f32)r) / 16384.0f;
-            v1 = (s32)(1024.0f * fn_800A99F4(t23 + q * 7));
-            v2 = (s32)(336.0f * fn_800A99F4(t23 + q * 0x1D));
-            v3 = (s32)(1024.0f * fn_800A99F4(t23 + q * 7 + 0x4000));
-            v4 = (s32)(336.0f * fn_800A99F4(t23 + q * 0x1D + 0x4000));
+            v1 = (s32)(1024.0f * math_sin(t23 + q * 7));
+            v2 = (s32)(336.0f * math_sin(t23 + q * 0x1D));
+            v3 = (s32)(1024.0f * math_sin(t23 + q * 7 + 0x4000));
+            v4 = (s32)(336.0f * math_sin(t23 + q * 0x1D + 0x4000));
             if (odd != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -86,11 +86,11 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
             } else {
                 ang = t14;
             }
-            g = f * fn_800A99F4(ang + (v1 + v2 + 0x4000));
-            f = f * fn_800A99F4(ang + (v3 + v4));
-            pt.x = f * fn_800A99F4(t24 + (v1 + v2));
+            g = f * math_sin(ang + (v1 + v2 + 0x4000));
+            f = f * math_sin(ang + (v3 + v4));
+            pt.x = f * math_sin(t24 + (v1 + v2));
             pt.y = g;
-            pt.z = f * fn_800A99F4(t24 + (v3 + v4 + 0x4000));
+            pt.z = f * math_sin(t24 + (v3 + v4 + 0x4000));
             s->pts[i][k].x = (s->dir.x * (f32)r) / 16384.0f;
             s->pts[i][k].y = (s->dir.y * (f32)r) / 16384.0f;
             s->pts[i][k].z = (s->dir.z * (f32)r) / 16384.0f;

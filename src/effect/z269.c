@@ -71,10 +71,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
     }
-    fn_8009575C(ctl->b[0], 0, &ctl->p2);
+    model_get_attach_pos(ctl->b[0], 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->src0 = ctl->src;
@@ -90,7 +90,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (ctl->frame >= 0x19 && fl->stage < 0x10000) {
         fl->mask = a;
-        fn_800A1998();
+        gfx_get_ot();
         sc.pos = ctl->src;
         p = fl->fade;
         if (p < 0) {

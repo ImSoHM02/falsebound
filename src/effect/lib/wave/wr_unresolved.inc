@@ -46,7 +46,7 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
-    fn_800ACE40(effect_get_arg_b(), 0, &w->ctl.p2);
+    battle_model_attach_pos(effect_get_arg_b(), 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -58,7 +58,7 @@ s32 _unresolved(FxWrWork* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     if (w->ctl.frame < WRU_SRC_END) {
-        fn_800ACE40(t0, 0, &w->ctl.src);
+        battle_model_attach_pos(t0, 0, &w->ctl.src);
     }
     if (w->ctl.frame >= WRU_TR_START && tr->mode < 0x10000) {
         fx_trails_step((FxTrailHost*)w, cmd, tr);

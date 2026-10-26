@@ -34,14 +34,14 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     for (i = 0; i < 40; i++) {
         q = w->oprog[i];
         n = w->olaps[i];
-        r = 1000.0f + 5000.0f * fn_800A99F4(i * 0x3368);
+        r = 1000.0f + 5000.0f * math_sin(i * 0x3368);
         t24 = i * 0x5863 + n * 0x7863;
         t23 = i * 0x2356 + n * 0x7956;
         t22 = i * 0x5423 + n * 0x7623;
         ca = t23 + n;
-        c.x = w->dst.x + r * fn_800A99F4(ca);
+        c.x = w->dst.x + r * math_sin(ca);
         c.y = w->dst.y;
-        c.z = w->dst.z + r * fn_800A99F4(ca + 0x4000);
+        c.z = w->dst.z + r * math_sin(ca + 0x4000);
         for (k = 0; k <= 6; k++) {
             if (q <= 0) {
                 q = 0;
@@ -50,11 +50,11 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             }
             r = (orad * (f32)q) / 16384.0f;
             b1 = t22 + q * 6;
-            v1 = (s32)(1792.0f * fn_800A99F4(b1));
+            v1 = (s32)(1792.0f * math_sin(b1));
             b2 = t22 + (q << 5);
-            v2 = (s32)(336.0f * fn_800A99F4(b2));
-            v3 = (s32)(1536.0f * fn_800A99F4(b1 + 0x4000));
-            v4 = (s32)(336.0f * fn_800A99F4(b2 + 0x4000));
+            v2 = (s32)(336.0f * math_sin(b2));
+            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
+            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -67,12 +67,12 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
                 ang = t24;
             }
             a = ang + v1 + v2;
-            g = r * fn_800A99F4(a);
-            f = r * fn_800A99F4(a + 0x4000);
+            g = r * math_sin(a);
+            f = r * math_sin(a + 0x4000);
             a = t23 + v3 + v4;
-            pt.x = f * fn_800A99F4(a);
+            pt.x = f * math_sin(a);
             pt.y = g;
-            pt.z = f * fn_800A99F4(a + 0x4000);
+            pt.z = f * math_sin(a + 0x4000);
             s->osize[i][k] = 4.0f;
             PSVECAdd(&c, &pt, &s->opts[i][k]);
             q -= w->olag;

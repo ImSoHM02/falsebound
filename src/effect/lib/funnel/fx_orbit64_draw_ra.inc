@@ -25,7 +25,7 @@ static void fx_orbit64_draw_ra(FxWaveHost230* host, FxOrbit64DrawWork_ra* w, FxO
     u8 cb;
     u8 ca;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     wd = RA_OD_W0;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;

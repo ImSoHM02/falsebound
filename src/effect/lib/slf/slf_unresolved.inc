@@ -41,10 +41,10 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     a = effect_get_arg_c();
     effect_get_arg_b();
-    fn_8009575C(ctl->a[0], 0, &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
         for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w->path[i]);
+            model_get_attach_pos(ctl->b[i], 0, &w->path[i]);
         }
     }
     ctl->p2.x = 0.0f;
@@ -69,7 +69,7 @@ s32 _unresolved(void* arg, s32 cmd)
     dbg_overlay_set(4);
     if (ctl->frame >= 0 && halo->stage < 0x10000) {
         halo->mask = a;
-        fn_800A1998();
+        gfx_get_ot();
         hs.src = ctl->src;
         fx_slf_halo_place(ctl, halo, &hs);
         fx_slf_halo_draw((FxWaveHost230*)ctl, halo, &hs);

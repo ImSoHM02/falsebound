@@ -25,7 +25,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     s32 fin;
     s32 done;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;

@@ -16,7 +16,7 @@ static void fx_model12_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     s32 k;
     GfxOT* ot;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;

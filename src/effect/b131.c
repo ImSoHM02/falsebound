@@ -179,7 +179,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
     s32 k;
     s32 tick;
 
-    ot = fn_800A1998();
+    ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
@@ -187,7 +187,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         memset(w, 0, sizeof(B131Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        fn_800AD120(w->target, &tv);
+        battle_model_center(w->target, &tv);
         if (tv.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
@@ -197,13 +197,13 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
         w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
-        fn_800ACEB0(w->target, 0, 0x23);
+        battle_model_set_attach_joint(w->target, 0, 0x23);
         return 0;
     }
     w->frame++;
     switch (w->frame) {
     case 0x19:
-        fn_800ACE40(w->target, 0, &w->saved);
+        battle_model_attach_pos(w->target, 0, &w->saved);
         break;
     case 0x18:
     case 0x28:
@@ -213,16 +213,16 @@ s32 _unresolved(B131Work* w, s32 cmd)
         hx.da = 0.0f;
         hx.pp = w->path;
         if (w->frame == 0x18) {
-            fn_800ACE40(w->target, 0, &hx.a);
-            fn_800AD120(w->source, &hx.b);
+            battle_model_attach_pos(w->target, 0, &hx.a);
+            battle_model_center(w->source, &hx.b);
         } else {
-            fn_800AD120(w->source, &hx.a);
+            battle_model_center(w->source, &hx.a);
             hx.b = w->saved;
         }
         fx_b131_arch(&hx);
         break;
     case 0x26:
-        fn_800AD120(w->source, &v);
+        battle_model_center(w->source, &v);
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;
         w->beam.delay = 0;

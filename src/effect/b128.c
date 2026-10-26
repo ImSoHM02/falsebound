@@ -52,19 +52,19 @@ static inline void fx_b128_attach_points(void)
 
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACEB0(t0, 0, 0x3B);
-    fn_800ACEB0(t0, 1, 0x44);
-    fn_800ACEB0(t0, 2, 0x3C);
-    fn_800ACEB0(t0, 3, 0x45);
-    fn_800ACEB0(t0, 4, 0x3D);
-    fn_800ACEB0(t0, 5, 0x46);
-    fn_800ACEB0(t0, 6, 0x3F);
-    fn_800ACEB0(t0, 7, 0x47);
-    fn_800ACEB0(t0, 8, 0x40);
-    fn_800ACEB0(t0, 9, 0x39);
-    fn_800ACEB0(t0, 10, 0x41);
-    fn_800ACEB0(t0, 11, 0x3A);
-    fn_800ACEB0(t1, 0, 1);
+    battle_model_set_attach_joint(t0, 0, 0x3B);
+    battle_model_set_attach_joint(t0, 1, 0x44);
+    battle_model_set_attach_joint(t0, 2, 0x3C);
+    battle_model_set_attach_joint(t0, 3, 0x45);
+    battle_model_set_attach_joint(t0, 4, 0x3D);
+    battle_model_set_attach_joint(t0, 5, 0x46);
+    battle_model_set_attach_joint(t0, 6, 0x3F);
+    battle_model_set_attach_joint(t0, 7, 0x47);
+    battle_model_set_attach_joint(t0, 8, 0x40);
+    battle_model_set_attach_joint(t0, 9, 0x39);
+    battle_model_set_attach_joint(t0, 10, 0x41);
+    battle_model_set_attach_joint(t0, 11, 0x3A);
+    battle_model_set_attach_joint(t1, 0, 1);
 }
 
 /*
@@ -111,8 +111,8 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     t0 = effect_get_arg_c();
     t1 = effect_get_arg_b();
-    fn_800ACE40(t0, 0, &w->ctl.src);
-    fn_800ACE40(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(t0, 0, &w->ctl.src);
+    battle_model_attach_pos(t1, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -125,7 +125,7 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     for (i = 0; i < v->count; i++) {
         if (v->hit[i] <= 0) {
-            fn_800ACE40(t0, i, &v->pos[i]);
+            battle_model_attach_pos(t0, i, &v->pos[i]);
         }
     }
     if (w->ctl.frame >= 0x28 && v->stage < 0x10000) {
@@ -145,9 +145,9 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
 
         f = w->ctl.frame;
         if (f >= 0x5A && f < 0xB4) {
-            fn_800A99F4(f << 13);
-            amp = 3.0f * fn_800A99F4((w->ctl.frame << 14) + 0x4000);
-            fn_800A99F4(w->ctl.frame * 0x3000 + 0x4000);
+            math_sin(f << 13);
+            amp = 3.0f * math_sin((w->ctl.frame << 14) + 0x4000);
+            math_sin(w->ctl.frame * 0x3000 + 0x4000);
             v->cam[2] = v->cam[0];
             v->cam[3] = v->cam[1];
             v->cam[2].y = v->cam[2].y + amp;

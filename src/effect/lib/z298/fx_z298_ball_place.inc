@@ -24,11 +24,11 @@ static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
         s->bcenter = s->org;
         r = (rad * (f32)w->bprog) / 16384.0f;
         for (i = 0; i < 48; i++) {
-            y = r * fn_800A99F4(a);
-            h = r * fn_800A99F4(a + 0x4000);
-            s->bpts[i].x = h * fn_800A99F4(b);
+            y = r * math_sin(a);
+            h = r * math_sin(a + 0x4000);
+            s->bpts[i].x = h * math_sin(b);
             s->bpts[i].y = y;
-            s->bpts[i].z = h * fn_800A99F4(b + 0x4000);
+            s->bpts[i].z = h * math_sin(b + 0x4000);
             PSVECAdd(&s->bcenter, &s->bpts[i], &s->bpts[i]);
             a += 0x6385;
             b += 0x9364;

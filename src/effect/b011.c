@@ -38,7 +38,7 @@
 #define B7U_BINIT fx_b7_b_init_p2
 #define B7U_CINIT fx_b7_part_init
 #define B7U_JOINTS fx_set_target_joints2(0x23, 0x24, 1)
-#define B7U_CPOINTS c->center = ctl->src; fn_800ACE40(ha, 0, &c->pb); fn_800ACE40(ha, 1, &c->pa)
+#define B7U_CPOINTS c->center = ctl->src; battle_model_attach_pos(ha, 0, &c->pb); battle_model_attach_pos(ha, 1, &c->pa)
 #define B7U_CRUN 0x19
 #define B7U_CSTOP 0x2D
 #define B7U_DONE 0xB4

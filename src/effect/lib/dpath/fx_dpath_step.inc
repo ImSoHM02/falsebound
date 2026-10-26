@@ -20,7 +20,7 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     s32 sb;
     s32 tb;
 
-    fn_800A1998();
+    gfx_get_ot();
     ta = w->t_a;
     fin = 0;
     sa = w->seg_a;

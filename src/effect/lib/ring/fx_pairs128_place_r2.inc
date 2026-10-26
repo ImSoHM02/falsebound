@@ -55,9 +55,9 @@ static void fx_pairs128_place_r2(void* unused, FxPairs128Work_fxpairs128placer2*
             q = 0;
             w->start[i] = w->src;
         }
-        m = w->k26F0 * fn_800A99F4(c1);
+        m = w->k26F0 * math_sin(c1);
         m = w->k26EC + m;
-        f = fn_800A99F4(q);
+        f = math_sin(q);
         f = f * m;
         qq = q;
         s->size[i] = w->k26E8 + f;
@@ -68,11 +68,11 @@ static void fx_pairs128_place_r2(void* unused, FxPairs128Work_fxpairs128placer2*
             } else if (qq > 0x4000) {
                 qq = 0x4000;
             }
-            g = f * fn_800A99F4(c3 + 0x4000);
-            h = f * fn_800A99F4(c3);
-            s->pts[i][k].x = h * fn_800A99F4(c2);
+            g = f * math_sin(c3 + 0x4000);
+            h = f * math_sin(c3);
+            s->pts[i][k].x = h * math_sin(c2);
             s->pts[i][k].y = g;
-            s->pts[i][k].z = h * fn_800A99F4(c2 + 0x4000);
+            s->pts[i][k].z = h * math_sin(c2 + 0x4000);
             PSVECAdd(&w->start[i], &s->pts[i][k], &s->pts[i][k]);
         }
         if (q < 0x2000) {

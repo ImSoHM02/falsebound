@@ -61,11 +61,11 @@ static void fx_wave_ring_z061(FxWaveOuter* a, FxWaveWork_z061ring* w, FxWaveScra
     }
     rad = amp * (f32)n / 16384.0f;
     for (k = 0; k < 64; k++) {
-        sb = rad * fn_800A99F4(a1);
-        sa = rad * fn_800A99F4(a1 + 0x4000);
-        s->ring[k].x = sa * fn_800A99F4(a2);
+        sb = rad * math_sin(a1);
+        sa = rad * math_sin(a1 + 0x4000);
+        s->ring[k].x = sa * math_sin(a2);
         s->ring[k].y = sb;
-        s->ring[k].z = sa * fn_800A99F4(a2 + 0x4000);
+        s->ring[k].z = sa * math_sin(a2 + 0x4000);
         PSVECAdd(&s->origin, &s->ring[k], &s->ring[k]);
         a1 += 0x6385;
         a2 += 0x9364;
