@@ -9,8 +9,12 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_beam_init_p2.inc" /* @text 0x408 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB74 */
+/* The beam start as an uncalled library copy (b008/b134): its literals sit here in the pool; the module's own start
+ * (fx_beam_init_p2, compiled into .init after _unresolved) reuses them and adds its own at the pool's end. */
+#define fx_beam_init fx_beam_init_lib
+#include "effect/lib/funnel/fx_beam_init.inc"
+#undef fx_beam_init
 #include "effect/lib/funnel/fx_beam_step.inc" /* @text 0xDD4 */
 #include "effect/lib/funnel/fx_orbit64c_place.inc" /* @text 0x1C38 */
 #include "effect/lib/funnel/fx_orbit64c_draw.inc" /* @text 0x202C */
@@ -45,4 +49,7 @@
     if (w->ctl.frame >= 0x6E && b->stage < 0xFFFE) { b->stage = 0xFFFE; } \
     if (w->ctl.frame >= 0x78 && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
     if (w->ctl.frame >= 0x8C && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+/* The module's own start (at 0x408, in .init) is compiled after _unresolved: its literals end the pool. */
+static s32 fx_beam_init_p2(FxWaveCtl* ctl, s32 unused, FxBeamTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"
+#include "effect/lib/funnel/fx_beam_init_p2.inc" /* @text 0x408 */
