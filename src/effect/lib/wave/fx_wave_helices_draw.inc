@@ -6,32 +6,36 @@
  */
 static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s)
 {
+    FxQuadT q;
+    Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
+    Vec pe[2]; /* view-space centre and point */
     Vec a;
     Vec b;
-    Vec out[4];
-    FxQuadT q;
-    GfxPrim dead;
-    s32 e;
-    s32 k;
+    f32 wa;
+    f32 wb;
+    Vec* vp; /* out-parameter of the projections */
+    f32* zp; /* depth out of the second projection */
     GfxOT* ot;
+    s32 k;
+    s32 e;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
+    u8 cr2;
+    u8 cg2;
+    u8 cb2;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -51,48 +55,43 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
+        vp = &dead.pos;
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
-            math_world_to_view(&w->pos5d0[e], host->view, &tmpx.pos, &zr[0]);
-            vp = tmpx.pos;
-            pc = vp;
+            wa = w->wa16[e];
+            wb = w->wb16[e];
+            math_world_to_view(&w->pos5d0[e], host->view, vp, &zr[0]);
+            pe[0] = *vp;
             for (k = 0; k < 32; k++) {
+                vp = &dead.pos;
+                zp = &zr[1];
                 cr = w->hela_r[e];
                 cg = w->hela_g[e];
                 cb = w->hela_b[e];
                 ca = s->helix_alpha[e];
+                cr2 = w->helb_r[e];
+                cg2 = w->helb_g[e];
+                cb2 = w->helb_b[e];
                 q.q.v[0].color.r = cr;
                 q.q.v[0].color.g = cg;
                 q.q.v[0].color.b = cb;
                 q.q.v[0].color.a = ca;
-                cr = w->hela_r[e];
-                cg = w->hela_g[e];
-                cb = w->hela_b[e];
-                ca = s->helix_alpha[e];
                 q.q.v[1].color.r = cr;
                 q.q.v[1].color.g = cg;
                 q.q.v[1].color.b = cb;
                 q.q.v[1].color.a = ca;
-                cr = w->helb_r[e];
-                cg = w->helb_g[e];
-                cb = w->helb_b[e];
-                ca = 0;
-                q.q.v[2].color.r = cr;
-                q.q.v[2].color.g = cg;
-                q.q.v[2].color.b = cb;
-                q.q.v[2].color.a = ca;
-                cr = w->helb_r[e];
-                cg = w->helb_g[e];
-                cb = w->helb_b[e];
-                ca = 0;
-                q.q.v[3].color.r = cr;
-                q.q.v[3].color.g = cg;
-                q.q.v[3].color.b = cb;
-                q.q.v[3].color.a = ca;
-                math_world_to_view(&s->helix[e][k], host->view, &tmpx.pos, &zr[1]);
-                cur = tmpx.pos;
-                b = tmpx.pos;
-                a = vp;
-                fx_strip_quad(out, a, b, zr, w->wa16[e], w->wb16[e]);
+                q.q.v[2].color.r = cr2;
+                q.q.v[2].color.g = cg2;
+                q.q.v[2].color.b = cb2;
+                q.q.v[2].color.a = 0;
+                q.q.v[3].color.r = cr2;
+                q.q.v[3].color.g = cg2;
+                q.q.v[3].color.b = cb2;
+                q.q.v[3].color.a = 0;
+                math_world_to_view(&s->helix[e][k], host->view, vp, zp);
+                pe[1] = *vp;
+                b = pe[1];
+                a = pe[0];
+                fx_strip_quad(out, a, b, zr, wa, wb);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
