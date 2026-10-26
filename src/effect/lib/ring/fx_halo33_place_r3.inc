@@ -21,10 +21,8 @@ typedef struct FxHalo33Work_fxhalo33placer3 {
 typedef struct FxHalo33Scratch_fxhalo33placer3 {
     /* 0x000 */ u8 pad0[0x45B0];
     /* 0x45B0 */ Vec cen;
-    /* 0x45BC */ f32 xo[33];
-    /* 0x4640 */ f32 xi[33];
-    /* 0x46C4 */ f32 yo[33];
-    /* 0x4748 */ f32 yi[33];
+    /* 0x45BC */ f32 x[2][33]; /* [0] outer circle, [1] inner circle */
+    /* 0x46C4 */ f32 y[2][33];
     /* 0x47CC */ u8 alpha;
 } FxHalo33Scratch_fxhalo33placer3;
 
@@ -62,9 +60,9 @@ static void fx_halo33_place_r3(void* unused, FxHalo33Work_fxhalo33placer3* w, Fx
         } else {
             s->alpha = (w->amax * (0x2000 - (p - 0x2000))) / 8192;
         }
-        s->xo[k] = sn * (f4 + z0 * f3);
-        s->yo[k] = cs * (f4 + z0 * f3);
-        s->xi[k] = sn * (f4 + z1 * f3);
-        s->yi[k] = cs * (f4 + z1 * f3);
+        s->x[0][k] = sn * (f4 + z0 * f3);
+        s->y[0][k] = cs * (f4 + z0 * f3);
+        s->x[1][k] = sn * (f4 + z1 * f3);
+        s->y[1][k] = cs * (f4 + z1 * f3);
     }
 }

@@ -83,14 +83,14 @@ static void fx_halo33_draw(FxWaveHost230* host, FxHalo33DrawWork* w, FxHalo33Scr
                 q.v[1].pos = vpx.pos;
                 q.v[2].pos = vpx.pos;
                 q.v[3].pos = vpx.pos;
-                q.v[0].pos.x += s->xo[k];
-                q.v[0].pos.y += s->yo[k];
-                q.v[1].pos.x += s->xo[k + 1];
-                q.v[1].pos.y += s->yo[k + 1];
-                q.v[2].pos.x += s->xi[k + 1];
-                q.v[2].pos.y += s->yi[k + 1];
-                q.v[3].pos.x += s->xi[k];
-                q.v[3].pos.y += s->yi[k];
+                q.v[0].pos.x += s->x[m][k];
+                q.v[0].pos.y += s->y[m][k];
+                q.v[1].pos.x += s->x[m][k + 1];
+                q.v[1].pos.y += s->y[m][k + 1];
+                q.v[2].pos.x += s->x[m + 1][k + 1];
+                q.v[2].pos.y += s->y[m + 1][k + 1];
+                q.v[3].pos.x += s->x[m + 1][k];
+                q.v[3].pos.y += s->y[m + 1][k];
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
             }
         }

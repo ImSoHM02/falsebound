@@ -15,10 +15,8 @@ typedef struct FxHalo33DrawWork_fxhalo33drawr5 {
 typedef struct FxHalo33Scratch_fxhalo33drawr5 {
     /* 0x000 */ u8 pad0[0x5BDC];
     /* 0x5BDC */ Vec cen;
-    /* 0x5BE8 */ f32 xo[33];
-    /* 0x5C6C */ f32 xi[33];
-    /* 0x5CF0 */ f32 yo[33];
-    /* 0x5D74 */ f32 yi[33];
+    /* 0x5BE8 */ f32 x[2][33]; /* [0] outer circle, [1] inner circle */
+    /* 0x5CF0 */ f32 y[2][33];
     /* 0x5DF8 */ u8 alpha;
 } FxHalo33Scratch_fxhalo33drawr5;
 
@@ -94,14 +92,14 @@ static void fx_halo33_draw_r5(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33draw
                 q.v[1].pos = vpx.pos;
                 q.v[2].pos = vpx.pos;
                 q.v[3].pos = vpx.pos;
-                q.v[0].pos.x += s->xo[k];
-                q.v[0].pos.y += s->yo[k];
-                q.v[1].pos.x += s->xo[k + 1];
-                q.v[1].pos.y += s->yo[k + 1];
-                q.v[2].pos.x += s->xi[k + 1];
-                q.v[2].pos.y += s->yi[k + 1];
-                q.v[3].pos.x += s->xi[k];
-                q.v[3].pos.y += s->yi[k];
+                q.v[0].pos.x += s->x[m][k];
+                q.v[0].pos.y += s->y[m][k];
+                q.v[1].pos.x += s->x[m][k + 1];
+                q.v[1].pos.y += s->y[m][k + 1];
+                q.v[2].pos.x += s->x[m + 1][k + 1];
+                q.v[2].pos.y += s->y[m + 1][k + 1];
+                q.v[3].pos.x += s->x[m + 1][k];
+                q.v[3].pos.y += s->y[m + 1][k];
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
             }
         }

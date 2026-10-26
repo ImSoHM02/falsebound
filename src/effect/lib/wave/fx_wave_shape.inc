@@ -41,9 +41,9 @@ static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s)
         }
         r_out = ra + fz * rb;
         r_in = ra + fo * rb;
-        s->out_sin[k] = sn * r_out;
-        s->out_cos[k] = cs * r_out;
-        s->in_sin[k] = sn * r_in;
-        s->in_cos[k] = cs * r_in;
+        s->halo_sin[0][k] = sn * r_out;
+        s->halo_cos[0][k] = cs * r_out;
+        s->halo_sin[1][k] = sn * r_in;
+        s->halo_cos[1][k] = cs * r_in;
     }
 }
