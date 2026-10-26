@@ -7,17 +7,15 @@
 static void fx_b105_sparks_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
 {
     f32 srad;
+    f32 sz;
     f32 swob;
     f32 half;
     f32 shgt;
     f32 ra;
     f32 rb;
-    f32 ang;
-    f32 ang2;
     f32 r;
-    f32 r2;
     f32 h;
-    f32 sz;
+    f32 r2;
     s32 ib;
     int i;
     int j;
@@ -35,8 +33,7 @@ static void fx_b105_sparks_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             if (p < 0) {
                 p = 0;
             }
-            r2 = swob * math_sin(p);
-            r = srad + half * math_sin((s32)ra) + r2;
+            r = srad + half * math_sin((s32)ra) + swob * math_sin(p);
             h = (shgt * (f32)p) / 16384.0f;
             r2 = 0.6f * r;
             s->spos[i][j].x = r * math_sin((s32)ra);
