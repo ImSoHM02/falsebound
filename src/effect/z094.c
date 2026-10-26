@@ -47,6 +47,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxVkWork* w = (FxVkWork*)(ctl + 1);
     Vec dir;
     s32 i;
+    s32 j;
     s32 f;
     f32 k;
     f32 amp;
@@ -56,9 +57,9 @@ s32 _unresolved(void* arg, s32 cmd)
     if (cmd >= 0) {
         cam_get_eye(0, &w->cam[0]);
         cam_get_interest(0, &w->cam[1]);
-        ret = fx_vk_init((FxWaveCtl*)ctl, cmd, w);
+        ret = fx_vk_init(arg, cmd, w);
         if (ret == 0) {
-            ret = fx_collect_targets_2_z094(ctl, cmd);
+            ret = fx_collect_targets_2_z094(arg, cmd);
         }
         return ret;
     }
@@ -69,8 +70,8 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_b();
     fn_8009575C(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
-        for (i = 0; i < ctl->nb; i++) {
-            fn_8009575C(ctl->b[i], 0, &w->bpos[i]);
+        for (j = 0; j < ctl->nb; j++) {
+            fn_8009575C(ctl->b[j], 0, &w->bpos[j]);
         }
         for (i = 0; i < w->count; i++) {
             if (ctl->nb != 0) {
@@ -96,7 +97,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (ctl->frame >= 0x28 && w->stage < 0x10000) {
-        fx_vk_step((FxWaveCtl*)ctl, cmd, w);
+        fx_vk_step(arg, cmd, w);
     }
     if (ctl->frame >= 0x58 && w->stage < 5) {
         w->stage = 5;
