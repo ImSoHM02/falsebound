@@ -7,6 +7,10 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
+
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0xC08 */
@@ -15,6 +19,14 @@
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
 #include "effect/lib/bolt/fx_streaks_step_n1.inc" /* @text 0x21F4 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x2780 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 
@@ -45,42 +57,48 @@ typedef struct Z180Work {
     /* 0x20F0 */ u8 noise[256];
 } Z180Work; /* size 0x21F0 */
 
-s32 _unresolved(Z180Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_flash = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_blur1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
-    static const GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_blur2 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
-    static const GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_streak0 = { 0x60, 0x60, 0x60, 0x60 };
-    static const GXColor c_streak1 = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
-    static const Vec c0 = { 0.0f, -24.8f, 0.0f };
-    static const Vec c1 = { 0.0f, 192.7f, 0.0f };
-    static const Vec c2 = { 0.0f, 128.3f, 0.0f };
-    static const Vec c3 = { 0.0f, 192.7f, 0.0f };
+    static Vec c0 = { 0.0f, -24.8f, 0.0f };
+    static Vec c1 = { 0.0f, 192.7f, 0.0f };
+    static Vec c2 = { 0.0f, 128.3f, 0.0f };
+    static Vec c3 = { 0.0f, 192.7f, 0.0f };
+    static GXColor c_flash = { 0x80, 0x80, 0x80, 0x80 };
+    static GXColor c_blur0 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_glow1 = { 0x80, 0x80, 0x80, 0x70 };
+    static GXColor c_glow2 = { 0x80, 0x80, 0x80, 0x50 };
+    static GXColor c_blur1 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_blur2 = { 0x80, 0x80, 0x80, 0x20 };
+    static GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
+    static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_streak0 = { 0x60, 0x60, 0x60, 0x60 };
+    static GXColor c_streak1 = { 0x00, 0x00, 0x00, 0x00 };
+    static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
+    Z180Work* w;
     GfxOT* ot;
-    Vec v;
     Vec tv;
+    Vec v;
+    Vec e0;
+    Vec i0;
+    Vec e1;
+    Vec i1;
     Vec sv;
-    Vec a;
     f32 d;
-    f32 s;
-    s32 i;
     s32 j;
     s32 tick;
     s32 slot;
+    s32 dl;
+    s32 i;
+    s32 lm;
     u8* np;
-    FxTumble* t;
 
+    w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(Z180Work));
+        memset(arg, 0, sizeof(Z180Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &tv);
@@ -101,23 +119,22 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         battle_model_set_attach_joint(w->target, 0, 0x16);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
-        s = w->scale;
-        a = c0;
-        a.x = 116.2f * s;
-        a.z = 49.7f * s;
-        w->eye0 = a;
-        a = c1;
-        a.x = -6.5f * s;
-        a.z = -244.5f * s;
-        w->int0 = a;
-        a = c2;
-        a.x = 81.3f * s;
-        a.z = 127.1f * s;
-        w->eye1 = a;
-        a = c3;
-        a.x = -6.7f * s;
-        a.z = -244.6f * s;
-        w->int1 = a;
+        e0 = c0;
+        e0.x = 116.2f * w->scale;
+        e0.z = 49.7f * w->scale;
+        w->eye0 = e0;
+        i0 = c1;
+        i0.x = -6.5f * w->scale;
+        i0.z = -244.5f * w->scale;
+        w->int0 = i0;
+        e1 = c2;
+        e1.x = 81.3f * w->scale;
+        e1.z = 127.1f * w->scale;
+        w->eye1 = e1;
+        i1 = c3;
+        i1.x = -6.7f * w->scale;
+        i1.z = -244.6f * w->scale;
+        w->int1 = i1;
         w->eye_step.x = (w->eye1.x - w->eye0.x) / 98.0f;
         w->eye_step.y = (w->eye1.y - w->eye0.y) / 98.0f;
         w->eye_step.z = (w->eye1.z - w->eye0.z) / 98.0f;
@@ -143,7 +160,7 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         w->blur[1].life = 0x4B;
         w->blur[1].delay = 0;
         w->blur[1].flags = 0x80;
-        w->blur[1].color = c_blur2;
+        w->blur[1].color = c_blur0;
         w->blur[1].step = 0.01f;
         w->blur[1].count = 0;
         w->blur[1].blend = 1;
@@ -221,23 +238,23 @@ s32 _unresolved(Z180Work* w, s32 cmd)
         for (j = 0; j < 200; j++) {
             slot = fx_find_free_tumble(w->tumble, 200);
             if (slot >= 0) {
-                t = &w->tumble[slot];
-                t->delay = (rand() >> 4) & 3;
-                t->life_max = ((rand() >> 4) & 7) + 0x12;
-                t->life = t->life_max;
-                t->flags = 0xC3;
-                t->flags |= rand() & 0x30;
-                t->color = c_tumble;
-                t->color.g += (rand() >> 4) & 0x1F;
-                t->size = 8.0f + (f32)((rand() >> 4) % 6 * 100 - 300) / 100.0f;
-                t->dsize = -(t->size / (f32)t->life_max);
-                t->pos = v;
-                t->pos.x += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                t->pos.y += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                t->pos.z += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                t->vel.x = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
-                t->vel.y = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
-                t->vel.z = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+                dl = (rand() >> 4) & 3;
+                lm = ((rand() >> 4) & 7) + 0x12;
+                w->tumble[slot].life = w->tumble[slot].life_max = lm;
+                w->tumble[slot].delay = dl;
+                w->tumble[slot].flags = 0xC3;
+                w->tumble[slot].flags |= rand() & 0x30;
+                w->tumble[slot].color = c_tumble;
+                w->tumble[slot].color.g += (rand() >> 4) & 0x1F;
+                w->tumble[slot].size = 8.0f + (f32)((rand() >> 4) % 6 * 100 - 300) / 100.0f;
+                w->tumble[slot].dsize = -(w->tumble[slot].size / (f32)w->tumble[slot].life_max);
+                w->tumble[slot].pos = v;
+                w->tumble[slot].pos.x += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].pos.y += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].pos.z += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumble[slot].vel.x = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+                w->tumble[slot].vel.y = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
+                w->tumble[slot].vel.z = (f32)((rand() >> 4) % 20 * 200 - 2000) / 100.0f;
             }
         }
         w->shake.life_max = 0xE;
