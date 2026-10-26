@@ -16,10 +16,10 @@ static void fx_discs10_place_slf(void* unused, FxSlfDiscsWork* w, FxSlfDiscsScra
     s32 b;
     s32 c;
     s32 off = 0;
-    f32 amp = 1.0f;
     f32 fa;
     f32 fb;
     f32 f;
+    f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
         off = w->ph;
