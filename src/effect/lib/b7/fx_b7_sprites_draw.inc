@@ -26,7 +26,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     f32 sn;
     f32 cs;
     f32 gs;
-    u8 a2;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -91,11 +90,10 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            a2 = s->alpha2[i];
-            g2 = FX_DIV(w->col_b[1] * a2, w->col_b[3]);
-            b2 = FX_DIV(w->col_b[2] * a2, w->col_b[3]);
-            r2 = FX_DIV(w->col_b[0] * a2, w->col_b[3]);
-            q2.color.a = a2;
+            g2 = FX_DIV(w->col_b[1] * s->alpha2[i], w->col_b[3]);
+            b2 = FX_DIV(w->col_b[2] * s->alpha2[i], w->col_b[3]);
+            r2 = FX_DIV(w->col_b[0] * s->alpha2[i], w->col_b[3]);
+            q2.color.a = s->alpha2[i];
             q2.color.g = g2;
             q2.color.b = b2;
             q2.color.r = r2;
