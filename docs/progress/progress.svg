@@ -690,9 +690,9 @@
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  89.4% matched / 70.3% linked</text>
+<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  89.7% matched / 70.3% linked</text>
 <rect x="609.5" y="85.5" width="569" height="623" rx="3" fill="#1c2128"/>
-<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  89.4% matched / 70.3% linked</text>
+<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  89.7% matched / 70.3% linked</text>
 <g><title>b002/effect/b002: 30/30 functions, 100.0% matched code, 100.00% fuzzy, 28568 bytes, linked</title><rect x="612" y="104" width="47" height="47.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="615" y="115.5" font-size="10" fill="#ffffff">b002</text>
 <path d="M650 145.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -763,7 +763,7 @@
 <text x="615" y="446.6" font-size="10" fill="#ffffff">b125</text>
 <path d="M648.7 474.1l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>b082/effect/b082: 15/25 functions, 46.5% matched code, 97.72% fuzzy, 26200 bytes, in progress</title><rect x="612" y="481.1" width="45.7" height="44.9" fill="#74b0ea"/>
+<g><title>b082/effect/b082: 18/25 functions, 57.4% matched code, 99.26% fuzzy, 26200 bytes, in progress</title><rect x="612" y="481.1" width="45.7" height="44.9" fill="#a9d2f5"/>
 <text x="615" y="492.6" font-size="10" fill="#0d1117">b082</text>
 </g>
 <g><title>z171/effect/z171: 11/25 functions, 22.7% matched code, 96.70% fuzzy, 26152 bytes, in progress</title><rect x="612" y="527" width="45.7" height="44.8" fill="#74b0ea"/>
@@ -795,7 +795,7 @@
 <text x="795.4" y="164.2" font-size="10" fill="#ffffff">b069</text>
 <path d="M826.2 191.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>b048/effect/b048: 19/24 functions, 65.2% matched code, 98.13% fuzzy, 24652 bytes, in progress</title><rect x="836.2" y="152.7" width="42.7" height="45.1" fill="#74b0ea"/>
+<g><title>b048/effect/b048: 22/24 functions, 76.8% matched code, 99.77% fuzzy, 24652 bytes, in progress</title><rect x="836.2" y="152.7" width="42.7" height="45.1" fill="#a9d2f5"/>
 <text x="839.2" y="164.2" font-size="10" fill="#0d1117">b048</text>
 </g>
 <g><title>b137/effect/b137: 14/25 functions, 50.1% matched code, 96.78% fuzzy, 24096 bytes, in progress</title><rect x="879.9" y="152.7" width="41.8" height="45.1" fill="#74b0ea"/>
@@ -966,10 +966,10 @@
 <text x="1022.7" y="250.5" font-size="10" fill="#ffffff">b058</text>
 <path d="M1049.3 273.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>b100/effect/b100: 15/20 functions, 60.6% matched code, 97.93% fuzzy, 20096 bytes, in progress</title><rect x="1059.3" y="239" width="38.4" height="40.7" fill="#74b0ea"/>
+<g><title>b100/effect/b100: 19/20 functions, 79.7% matched code, 99.95% fuzzy, 20096 bytes, in progress</title><rect x="1059.3" y="239" width="38.4" height="40.7" fill="#a9d2f5"/>
 <text x="1062.3" y="250.5" font-size="10" fill="#0d1117">b100</text>
 </g>
-<g><title>b099/effect/b099: 15/20 functions, 60.5% matched code, 97.93% fuzzy, 20068 bytes, in progress</title><rect x="1098.6" y="239" width="38.3" height="40.7" fill="#74b0ea"/>
+<g><title>b099/effect/b099: 19/20 functions, 79.7% matched code, 99.95% fuzzy, 20068 bytes, in progress</title><rect x="1098.6" y="239" width="38.3" height="40.7" fill="#a9d2f5"/>
 <text x="1101.6" y="250.5" font-size="10" fill="#0d1117">b099</text>
 </g>
 <g><title>b053/effect/b053: 12/12 functions, 100.0% matched code, 100.00% fuzzy, 19928 bytes, linked</title><rect x="1138" y="239" width="38" height="40.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
