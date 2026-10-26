@@ -9,8 +9,7 @@
 static s32 fx_wave_init_b_p3(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
 {
     s32 ret;
-    s32 e;
-    s32 sel;
+    int e;
 
     w->tex_a = (GameTexBuf*)asset_get_image(4, 0, 0x31);
     w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -60,8 +59,8 @@ static s32 fx_wave_init_b_p3(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
         w->prog16[e] = 0;
     }
     w->k0 = 3.0f;
-    w->k1 = 6.0f;
     w->k2 = 6.0f;
+    w->k1 = 6.0f;
     w->k3 = 12.0f;
     w->c2r = 0x75;
     w->c2g = 0x70;
@@ -76,7 +75,7 @@ static s32 fx_wave_init_b_p3(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     w->ph = 0x800;
     w->phamp = 1.04999995f;
     w->rate_prog = 0x300;
-    for (e = 0; e < 16; e++) {
+    for (e = 0; e != 16; e++) {
         w->prog58c[e] = 0;
         w->valid[e] = 0;
         w->cola_r[e] = 0x70;
@@ -144,17 +143,18 @@ static s32 fx_wave_init_b_p3(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     w->amp2_base = 30.0f;
     w->swa0 = 0.5f;
     w->swb0 = 1.5f;
-    w->n = 0;
-    w->done_n = 0;
-    sel = 0;
-    if (sel == 0) {
-        w->amp2 = w->amp2_base;
-        w->swa = w->swa0;
-        w->swb = w->swb0;
-    } else {
-        w->amp2 = w->amp2_base * w->size;
-        w->swa = w->swa0 * w->size;
-        w->swb = w->swb0 * w->size;
+    for (e = 0; e < 1; e++) {
+        w->n = 0;
+        w->done_n = 0;
+        if (e == 0) {
+            w->amp2 = w->amp2_base;
+            w->swa = w->swa0;
+            w->swb = w->swb0;
+        } else {
+            w->amp2 = w->amp2_base * w->size;
+            w->swa = w->swa0 * w->size;
+            w->swb = w->swb0 * w->size;
+        }
     }
     w->sar = 0x75;
     w->sag = 0x70;
