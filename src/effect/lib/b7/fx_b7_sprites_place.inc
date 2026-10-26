@@ -13,22 +13,22 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 i;
     s32 j;
     s32 k;
+    s32 n;
     s32 q;
     s32 t;
-    s32 n;
     s32 m;
     s32 a;
     s32 b;
-    f32 k88;
+    f32 sz;
     f32 k7c;
-    f32 k30;
+    f32 k88;
     f32 kk;
     f32 k8c;
-    f32 r1;
-    f32 r2;
     f32 fx;
     f32 fy;
-    f32 sz;
+    f32 r1;
+    f32 r2;
+    f32 k30;
 
     gfx_get_ot();
     t = w->frame * w->spin_a;
