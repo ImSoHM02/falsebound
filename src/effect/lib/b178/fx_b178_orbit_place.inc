@@ -7,13 +7,9 @@
 static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {
     f32 orad = w->orad;
-    Vec cam;
-    Vec c;
     Vec pt;
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
-    s32 c4 = 0;
+    Vec c;
+    Vec cam;
     s32 i;
     s32 k;
     s32 n;
@@ -40,10 +36,10 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
     for (i = 0; i < 40; i++) {
         q = w->oprog[i];
         n = w->olaps[i];
-        r = 1000.0f + 5000.0f * fn_800A99F4(c4);
-        t23 = c2 + n * 0x7956;
-        t24 = c3 + n * 0x7863;
-        t22 = c1 + n * 0x7623;
+        r = 1000.0f + 5000.0f * fn_800A99F4(i * 0x3368);
+        t23 = i * 0x2356 + n * 0x7956;
+        t24 = i * 0x5863 + n * 0x7863;
+        t22 = i * 0x5423 + n * 0x7623;
         ca = t23 + n;
         c.x = w->dst.x + r * fn_800A99F4(ca);
         c.y = w->dst.y;
@@ -56,10 +52,10 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            b1 = t22 + q * 6;
             f = (orad * (f32)q) / 16384.0f;
-            b2 = t22 + (q << 5);
+            b1 = t22 + q * 6;
             v1 = (s32)(1792.0f * fn_800A99F4(b1));
+            b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * fn_800A99F4(b2));
             v3 = (s32)(1536.0f * fn_800A99F4(b1 + 0x4000));
             v4 = (s32)(336.0f * fn_800A99F4(b2 + 0x4000));
@@ -74,10 +70,10 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * fn_800A99F4(a);
             f = f * fn_800A99F4(a + 0x4000);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * fn_800A99F4(a);
             pt.y = g;
             pt.z = f * fn_800A99F4(a + 0x4000);
@@ -90,9 +86,5 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
         } else {
             s->oalpha[i] = (w->ocol[3] * (0x4000 - w->oprog[i])) / 4096;
         }
-        c4 += 0x3368;
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }

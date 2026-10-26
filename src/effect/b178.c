@@ -13,10 +13,12 @@
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x484 */
 #include "effect/lib/b178/fx_b178_init.inc" /* @text 0x6E4 */
 #include "effect/lib/b178/fx_b178_step.inc" /* @text 0xFC4 */
+#include "effect/lib/b178/fx_b178_orbit_dead.inc"
 #include "effect/lib/b178/fx_b178_orbit_place.inc" /* @text 0x1460 */
 #include "effect/lib/funnel/fx_orbit64_draw_n1.inc" /* @text 0x185C */
 #include "effect/lib/b178/fx_b178_sparks_place.inc" /* @text 0x1C0C */
 #include "effect/lib/b178/fx_b178_sparks_draw.inc" /* @text 0x1E24 */
+#include "effect/lib/b178/fx_b178_field_dead.inc"
 #include "effect/lib/b178/fx_b178_field_step.inc" /* @text 0x2138 */
 #include "effect/lib/b178/fx_b178_field_draw.inc" /* @text 0x2230 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
