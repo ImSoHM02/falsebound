@@ -127,6 +127,7 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **Call result second in a product** | Store the call result first: `f = fn(q); f = f * k;` (`fx_motes128b_place`, swirl lane 2). Inline `s = f(r) * (a + b * f(c));` when a temp holds the other factor (matching trial). |
 | **`+`/sum operand order** | The right operand of `+` is evaluated first; split forms: `ang = j * 0x18000; ang = ang / 32 + off;` (`fx_swirl_cyl_place`). |
 | **Compare against a constant** | Constant first: `0xFFFE <= w->stage`, `0x8000 <= x` gives `cmpw rK, rX; bgt` (funnel, swirl, chain8). Progress clamps may be the plain form: check. A redundant `else if (0xFFFE <= ts)` after `ts < 0xFFFE` that the target still tests is the constant-first form (MWCC folds `ts >= 0xFFFE` away; z171, run 43). |
+| **IV copy of a parameter in a one-pass `m` loop** (`mr rX,rS` before the k loop, the target walks `s`'s own register) | The one-pass loop really indexes arrays: `f32 x[2][33]` read as `s->x[m][k]` / `s->x[m + 1][k]` instead of separate `xo`/`xi` fields; with `m` in the address the IV is coalesced with `s` (`fx_halo33_draw` family, `fx_wave_shape_draw`, 30 instances; lane SL48). Aliases and inline helpers do not help. |
 | **Registers permuted among identical code** | Change the shape around them: named temp for a call result (`t = cos(a); ox = rx * t;`, `fx_loops_step`), one block per template (`fx_twists_step`), a reused loop counter (`i`, `idx`, `tick`). Declarations rarely help then (b143/b131 lane). |
 | **Register order of locals** | First declared local gets the highest callee-saved register (`fx_motes128b_place`); `GfxOT* ot` declared last (FxProjSlot rollout); hill climb (`dh.py`). |
 | **Counter vs induction variable** | A value stepped per iteration may be `i * K` (induction variable, created at first use, coloured below user variables) or a user counter: try both (`fx_motes256b_place`, `fx_dp1_place_a`; near links). Lock-step updates: try all 6 orders (`c, a, b` in the orb placers). |
@@ -313,7 +314,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 `cflags_effect` is `-inline noauto` (only `inline`-declared helpers inline; `deferred` breaks b039's pool; `auto` inlines
 `fx_strip_quad` into its callers, which the original calls). Under `noauto` MWCC inlines `inline` functions only below a size
 limit, so bodies that look like an inlined constant-argument helper (`fx_scrband_draw`, `fx_wave_table_draw`,
-`fx_halo33_draw`: `li r0,0; cmpwi r0,0` and a copy of `s`) cannot be written that way: open question, no change without evidence.
+`fx_halo33_draw`: `li r0,0; cmpwi r0,0` and a copy of `s`) cannot be written that way: open question, no change without evidence. (`fx_halo33_draw` was solved without a helper: 2-D ring arrays indexed by `m`, lane SL48.)
 
 - **A user step lands last in the latch** (lane X1): the backend sinks `x += K` to the end of the latch block past every compiler
   IV step; a seed the target steps between IVs is an IV (`ca + i * K` at its use). If the product that starts it is written
