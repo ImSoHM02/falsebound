@@ -187,10 +187,10 @@ static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
     fx->cell[1] = 0x20;
     fx->cell[2] = 0x20;
     fx->cell[3] = 0x20;
-    for (i = 0; i < 64; i++) {
-        fx->astate[i] = 0;
-        for (j = 0; j < 10; j++) {
-            fx->aprog[i][j] = 0;
+    for (j = 0; j < 64; j++) {
+        fx->astate[j] = 0;
+        for (i = 0; i < 10; i++) {
+            fx->aprog[j][i] = 0;
         }
     }
     fx->acol[0] = 0x80;
@@ -204,10 +204,10 @@ static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
     fx->ar1 = 4.0f;
     fx->ar2 = 8.0f;
     fx->ar3 = 3.0f;
-    for (i = 0; i < 64; i++) {
-        fx->bstate[i] = 0;
-        for (j = 0; j < 10; j++) {
-            fx->bprog[i][j] = 0;
+    for (j = 0; j < 64; j++) {
+        fx->bstate[j] = 0;
+        for (i = 0; i < 10; i++) {
+            fx->bprog[j][i] = 0;
         }
     }
     fx->bstep = 0x800;
