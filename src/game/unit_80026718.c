@@ -169,14 +169,18 @@ f32 fn_8002D188(Vec* world, Vec* out)
 
 f32 fn_8002D0E4(Vec* a, Vec* b)
 {
-    f32 dx = b->x - a->x;
-    f32 dy = b->y - a->y;
-    f32 dz = b->z - a->z;
-    f32 sx = dx * dx;
-    f32 sy = dy * dy;
-    f32 sz = dz * dz;
-    f32 d = sx + sy;
+    f32 sx;
+    f32 d;
+    f32 sy;
+    f32 sz;
 
+    sx = b->x - a->x;
+    sx *= sx;
+    d = b->y - a->y;
+    sy = d * d;
+    d = b->z - a->z;
+    sz = d * d;
+    d = sx + sy;
     d = sz + d;
     return sqrtf(d);
 }

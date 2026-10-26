@@ -1093,3 +1093,23 @@ the `v_*.py` variant files for build/v2/vr.py.
 - Tools: `build/cw/worker_tools/c2/` (`lst.py MOD FN A B` side-by-side listing, `v1.py`/`v8.py` variant files for
   `build/v2/vr.py`, `apply_ci.py`/`apply_c8.py` (the levers as text edits), `mwdump.py`/`ana.py` pointed at build/c2 and
   /tmp/mwdump_c2.o, `linkmod.py` copy).
+
+## Lane H2 (2026-10-26): the reopened HUD trio
+
+- **`unit_80026718.c` 53 -> 54 of 56** (not linked). `fn_8002D0E4` exact in about 45 minutes. Our dump and the target
+  differed in two FPR colours (`d` f2/f1, the `dz*dz` product f1/f4). Reading the constraints off our graph (colour
+  order = descending number, every node pushed in sweep 1) said the product of `dz` must be numbered below the `dx`
+  and `dy` products and `dz` itself above them, which no named local or temp can be. A compile search over variable
+  roles instead (`h2/gen_d0e4.py`: the 8 values dx, dy, dz, the three squares and the two sums assigned to up to 4
+  variables where the old value is dead, 5 statement orders, every declaration order; 29,444 variants at ~15/s) hit
+  5 exact forms, all the same roles: `sx = b->x - a->x; sx *= sx; d = b->y - a->y; sy = d * d; d = b->z - a->z;
+  sz = d * d; d = sx + sy; d = sz + d;`. Without loops the frontend keeps a reused variable as one node for all its
+  webs (no split-web renaming), so reuse changes the graph itself; the 1,394 forms with the declaration order fixed
+  had no hit, the declaration order mattered too (5 of its 24 orders).
+- **`fn_8002BE78` / `fn_8002C2B0` PROPOSED RETIRED** (row in `docs/hard-functions.md`): every single renumbering of
+  every node simulated; only the counter web above the xoris (impossible: frontend temp), the y conversion created
+  before fh's (forces the y stack slot before h's: conversions create xoris and slot together, slots numbered in
+  creation order; four placements checked), or one more neighbour from a value that dies before the draw loop.
+- Tools: `build/cw/worker_tools/h2/` (`vv.py` runs a `lane_d1/v.py` variant file on this unit, `permsim.py` FPR/GPR
+  numbering permutations, `--renum1` single-renumber and `--edgesearch` edge searches on a dump, `gen_d0e4.py` role
+  search, variant files `v*.txt`/`vd*.txt`/`vt1.txt`; `lane_a1/mwdump.py` patched to use the lock and `/tmp/mwdump_h2.o`).
