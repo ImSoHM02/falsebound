@@ -9,24 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/wave/fx_wave_init.inc" /* @text 0x458 */
-/* @text 0xBD4 fn_68_BD4 (size 0x1F8) */
-
-#define FXTI_NAME fn_68_BD4
-#define FXTI_SPREAD 0x5800
-#define FXTI_BASE 0x300
-#define FXTI_SPEED 0x3C
-#define FXTI_RADIUS 24.0f
-#define FXTI_WIDTH 0.4f
-#define FXTI_K32C 0.1f
-#define FXTI_STEP 0x600
-#define FXTI_COL_A0 0x40
-#define FXTI_COL_A1 0x40
-#define FXTI_COL_A2 0x80
-#define FXTI_COL_B0 0x40
-#define FXTI_COL_B1 0x40
-#define FXTI_COL_B2 0x80
-#include "effect/lib/trail/fx_trail_init.inc"
+/* The library wave start, uncalled: its literals open the pool (this module's own start follows _unresolved). */
+#include "effect/lib/wave/fx_wave_init_lib.inc"
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xDCC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11D0 */
@@ -45,12 +29,32 @@
 #include "effect/lib/wave/fx_wave_ring_draw.inc" /* @text 0x40E8 */
 #include "effect/lib/wave/fx_wave_shape.inc" /* @text 0x43FC */
 #include "effect/lib/wave/fx_wave_shape_draw.inc" /* @text 0x45C0 */
+#include "effect/lib/trail/fx_trail_init_lib.inc"
 #include "effect/lib/trail/fx_trails_step.inc" /* @text 0x48CC */
 #include "effect/lib/trail/fx_trails_place.inc" /* @text 0x4A64 */
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4C20 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x428) */
+
+/* The module's own starts (fx_wave_init at @text 0x458, fn_68_BD4 at @text 0xBD4) are compiled after _unresolved:
+ * their new literals end the pool. */
+#define FXTI_NAME fn_68_BD4
+#define FXTI_SPREAD 0x5800
+#define FXTI_BASE 0x300
+#define FXTI_SPEED 0x3C
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.4f
+#define FXTI_K32C 0.1f
+#define FXTI_STEP 0x600
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x40
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x40
+#define FXTI_COL_B2 0x80
+static s32 fx_wave_init(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
 
 /*
  * The work area of effect b018 (the wave): the controller with the two end points and the view matrices,
@@ -65,6 +69,11 @@ typedef struct B018Work {
 
 s32 _unresolved(B018Work* w, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (as in wave/wr_unresolved.inc). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     Vec p1;
     Vec p0;
     Vec dir;
@@ -156,3 +165,6 @@ s32 _unresolved(B018Work* w, s32 cmd)
     }
     return 0;
 }
+
+#include "effect/lib/wave/fx_wave_init.inc"
+#include "effect/lib/trail/fx_trail_init.inc"
