@@ -43,9 +43,6 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
     f32 half = 0.5f * kE64;
     f32 kE5C = w->kE5C;
     f32 kE58 = w->kE58;
-    s32 c3 = 0;
-    s32 c4 = 0x4000;
-    s32 c1 = c3;
     s32 i;
     s32 q;
     f32 r;
@@ -65,15 +62,15 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
         }
         r = kE5C + (kE58 * (f32)q) / 16384.0f;
         h = w->k48 * fn_800A99F4(q * 2);
-        off.x = r * fn_800A99F4(c3);
-        oy = r * fn_800A99F4(c4);
+        off.x = r * fn_800A99F4(i * 0x2387);
+        oy = r * fn_800A99F4(i * 0x6893 + 0x4000);
         off.z = 0.0f;
         off.y = oy;
         PSVECSubtract(&w->end[i], &w->start[i], &d);
         s->pts[i].x = (d.x * (f32)q) / 12288.0f;
         s->pts[i].y = (d.y * (f32)q) / 12288.0f - h;
         s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = kE64 + ((f32)q * (kE60 + (f32)__fabs(half * fn_800A99F4(c1)))) / 16384.0f;
+        s->size[i] = kE64 + ((f32)q * (kE60 + (f32)fx_fabs(half * fn_800A99F4(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         PSVECAdd(&off, &s->pts[i], &s->pts[i]);
         if (q < 0x3000) {
@@ -88,8 +85,5 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
         } else {
             s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
         }
-        c3 += 0x2387;
-        c4 += 0x6893;
-        c1 += 0x3268;
     }
 }
