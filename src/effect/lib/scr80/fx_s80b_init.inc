@@ -8,8 +8,7 @@ static s32 fx_s80b_init(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
 {
     s32 ret;
     s32 i;
-    s32 j;
-    u32 u;
+    int j;
     s32 ph;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
@@ -32,7 +31,7 @@ static s32 fx_s80b_init(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     for (i = 0; i < 12; i++) {
         ph = ((w->span_b / 20) * i) / 12;
         for (j = 0; j < 20; j++) {
-            w->ang_b[i][j] = w->base_b + (ph + (w->span_b * j) / 20);
+            w->ang_b[i][j] = w->base_b + ph + (w->span_b * j) / 20;
             w->prog_b[i][j] = (i * -0x1800) / 12 - (j * (w->rate_b * w->n_b)) / 20;
             w->live_b[i][j] = 0;
             w->b1c7c[i][j] = 0;
@@ -47,9 +46,9 @@ static s32 fx_s80b_init(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     w->col_b[2] = 0x80;
     w->col_b[3] = 0x80;
     for (i = 0; i < 16; i++) {
-        for (u = 0; u < 10; u++) {
-            w->live_c[i][u] = 0;
-            w->prog_c[i][u] = ((s32)(u * -0x4000)) / 10;
+        for (j = 0; j < 10; j++) {
+            w->live_c[i][j] = 0;
+            w->prog_c[i][j] = (j * -0x4000) / 10;
         }
     }
     w->blend_c = 1;
