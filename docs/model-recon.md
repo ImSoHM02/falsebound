@@ -31,7 +31,7 @@ Recovered from the asm by the batch 2 worker (2026-10-05), which stopped before 
 ## Loaders
 
 - `model_load` (per-slot load), by `category` and the `asset_load_mode` mode:
-  - Category 0: mode 0 loads `"m%03d.dat"` by model id; modes 1/2 load `"Model/MONSTER.MRG"` at offset `index << 19`, length 0x80000, index from `fn_800A55C0` (0xBB or more releases the slot); any other mode leaves the name buffer uninitialised (looks like an original bug). Buffer `arena + 0x170000 + (slot << 19) - 0x8000`.
+  - Category 0: mode 0 loads `"m%03d.dat"` by model id; modes 1/2 load `"Model/MONSTER.MRG"` at offset `index << 19`, length 0x80000, index from `monster_from_card_number` (0xBB or more releases the slot); any other mode leaves the name buffer uninitialised (looks like an original bug). Buffer `arena + 0x170000 + (slot << 19) - 0x8000`.
   - Category 1: modes 1/2 release the slot; other modes load `"stage%04d.dat"` with a NULL buffer.
   - Anything else releases the slot.
 - `model_load_scene` (scene loader): category 0 `"Model/BATTLE%02d.MRG"`, category 1 `"Model/LOCAL%02d.MRG"`, into `arena + 0xB70000 - 0x8000`, after releasing scenery slots 0x14..0x27. `model_scene_load_done` is its completion callback (parses 20 sub-archives).

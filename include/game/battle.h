@@ -98,7 +98,7 @@ s32 battle_mask_pop(s32* mask, s32* side, s32* mon); /* pops the lowest monster 
 s32 battle_mon_model_slot(s32 side, s32 mon);              /* ModelSlot of the monster (BattleSide.model_slot), -1 when out of range */
 void battle_assign_model_slots(s32 flags);                     /* assign the model slots of the six monsters (flags & 0x10: slots 0..5, else the arena layout) */
 s32 battle_side_is_cpu(s32 side);                       /* BattleSide.cpu, -1 for a bad side */
-s32 battle_side_set_cpu(s32 side, s32 value);            /* flag_b0 = (value == 1) */
+s32 battle_side_set_cpu(s32 side, s32 value);            /* cpu = (value == 1) */
 s32 battle_get_winner(void);                          /* BattleState.winner */
 s32 battle_side_score(s32 side);                       /* BattleSide.score */
 s32 battle_side_army_slot(s32 side);                       /* BattleSide.army_slot, -1 for a bad side */

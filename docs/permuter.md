@@ -186,10 +186,10 @@ source) and 0 in a new one, so `--stop-on-zero` could never fire there; `c9_hud_
   literals, so the target's pool displacements differ from the real build (a constant score floor in every unit where the target is not first in its pool:
   the old claim above that "earlier functions decide the literal-pool offsets" held for the compile of `base.c`, not for the permuter's candidates); (2) under
   `-inline auto` (the sound units and region A use `deferred,auto`) MWCC inlines small functions on its own, so the candidate also compiles differently: sound
-  `fn_800DC1E8` scored 2815 (24 deletions) and `fn_800E0F68` 4250 for functions objdiff puts at 99.85% and 3 words. The script now writes `bodies.json` (each
+  `sd_ax_callback` scored 2815 (24 deletions) and `sd_play_a` 4250 for functions objdiff puts at 99.85% and 3 words. The script now writes `bodies.json` (each
   stripped definition: name, text, `static` or not, how many declarations of that name precede it) and copies `splice_bodies.py` into the folder; `compile.sh` pipes
   every candidate through it, which puts each definition back in place of the declaration it became and restores `static` on the declarations of static functions
-  (`snd_voice_fade`). The base scores then agree with a plain compile of `base.c` (`fn_800DC1E8` 40 = the 8 register words objdiff shows). `--no-splice` turns it
+  (`snd_voice_fade`). The base scores then agree with a plain compile of `base.c` (`sd_ax_callback` 40 = the 8 register words objdiff shows). `--no-splice` turns it
   off (faster, with the floor).
 * **Deferred units keep the functions after the target** (automatic, as `--keep-after`): they are written in reverse address order and emitted in reverse source
   order, so later source functions come first in `.text` and its pool, and can be inlined into the target.
@@ -201,11 +201,11 @@ source) and 0 in a new one, so `--stop-on-zero` could never fire there; `c9_hud_
   `driver_internal.h`'s). `base.c` gets each `extern "C" {` and its matching `}` removed (a one-declaration `extern "C" decl;` loses the prefix); `compile.sh` wraps the
   whole candidate in one `extern "C" { ... }` again. That restores the linkage exactly as long as every function was inside a block: the script stops when a function
   declaration or definition sits outside one (it would lose its C++ mangling). Variables and typedefs outside the blocks are fine: MWCC does not mangle global
-  variable names (`lbl_8018E230` in `unit_800E2CC0`, `lbl_802841A0` in `unit_800E00AC` are plain in the real objects). Any other C++-only token left (`class`,
+  variable names (`sd_reverb_presets` in `sd_seq`, `sd_grp_header` in `sd_group` are plain in the real objects). Any other C++-only token left (`class`,
   `::`, `bool`, ...) stops the script with its line.
 * **Shift-JIS text.** For an `mwcc_sjis` unit the script runs `mwcc -E` under `build/tools/sjiswrap.exe` like the real rule (UTF-8 source strings such as region A's
   "ＢＡＴＴＬＥ" become Shift-JIS), then writes every byte above 0x7F inside a string or char literal as an octal escape (a lead byte takes its trail byte along, so a
-  trail 0x5C is never read as a backslash). `mwcc -E` turns the source's own `\x82\x61` escapes into raw bytes, so this also covers `unit_80026718.c` and the card
+  trail 0x5C is never read as a backslash). `mwcc -E` turns the source's own `\x82\x61` escapes into raw bytes, so this also covers `hud.c` and the card
   menu, whose folders needed hand escaping before (the permuter reads `base.c` as UTF-8). Same bytes in the object; `compile.sh` needs no sjiswrap.
 * **Absolute-address declarations.** `dolphin/os.h` declares MWCC's `volatile u16 __VIRegs[59] : 0xCC002000;` and
   `u32 __OSPhysicalMemSize : ((0x8000 << 16) | 0x0028);` (17 or 18 in every folder). Stock pycparser rejects them; the permuter's own parser accepts them but
@@ -220,9 +220,9 @@ source) and 0 in a new one, so `--stop-on-zero` could never fire there; `c9_hud_
   live elsewhere (a worktree). From Git Bash pass it with `MSYS_NO_PATHCONV=1`, or MSYS rewrites `/home/...` into a Windows path.
 
 Calibration (2026-10-22, `permuter.py <dir> --debug`, which compiles the base candidate once, prints the penalty list and exits; it needs `PATH` with
-`build/cw/permuter_bin` and `TMPDIR=/tmp/pt_tmp` like `run.sh`): the exact functions `fn_800DD3A0` (`unit_800DAF34`), `fn_800DFEC8` (`unit_800DDB3C`), `fn_800E2DA4`
-(`unit_800E2CC0`) and `fn_800E0248` (`unit_800E00AC`) score 0, and so do C folders of exact functions (`fx_strip_quad` in b013, region A `fn_8002478C`,
-`unit_80026718` `fn_80028848`). Base scores of the sound near-misses (folders `snd_<address>`): `fn_800DB8A0` 50 (10 register), `fn_800DC1E8` 40 (8 register),
-`fn_800DE348` 180 (24 register, 1 reordering), `fn_800DDEF0` 190 (38 register), `fn_800E2F58` 350 (30 register, 1 insertion, 1 deletion), `fn_800E0F68` 265
-(1 register, 1 reordering, 1 insertion, 1 deletion), `fn_800DF6F8` 145 (17 register, 1 reordering). (Each `--debug` run also prints `### mwcceppc.exe Driver Error:
+`build/cw/permuter_bin` and `TMPDIR=/tmp/pt_tmp` like `run.sh`): the exact functions `sd_shutdown` (`sd_master`), `sd_stream_request` (`sd_stream`), `sd_seq_step`
+(`sd_seq`) and `sd_group_reset` (`sd_group`) score 0, and so do C folders of exact functions (`fx_strip_quad` in b013, region A `map_draw_hud`,
+`hud` `hud_draw_unit_marshal`). Base scores of the sound near-misses (folders `snd_<address>`): `sd_owner_volume` 50 (10 register), `sd_ax_callback` 40 (8 register),
+`sd_streams_stop` 180 (24 register, 1 reordering), `sd_streams_resume` 190 (38 register), `sd_seq_start` 350 (30 register, 1 insertion, 1 deletion), `sd_play_a` 265
+(1 register, 1 reordering, 1 insertion, 1 deletion), `sd_stream_start` 145 (17 register, 1 reordering). (Each `--debug` run also prints `### mwcceppc.exe Driver Error:
 Cannot find my executable` once before loading; it appears for the old C folders too and does not affect the score.)
