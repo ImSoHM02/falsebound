@@ -2,6 +2,11 @@
  * The 64-point helix of fx_helix64_place at the offsets of the b008 family: the helix origin is the effect
  * position (+0x674; a never-taken alternative takes the scratch end point), the helix is live from progress 0
  * and the alpha and size factors are copied from the work area.
+ * The original is a library body written for N helices with N = 1: `org[N]`, `pts[N][64]`, a loop over the
+ * helices (`sel`; helix 0 starts at the effect position, the others at the scratch end point) and a running
+ * point counter `n` from 7 that drives both angle seeds (0x2B8A3 = 7 * 0x6385, 0x407BC = 7 * 0x9364). The
+ * frontend strength-reduces the seeds against that loop: the target's `mr` copies of both seeds at the inner
+ * loop entry and its unfolded `cmpwi sel,0` come from it.
  */
 typedef struct FxHelix64bWork {
     /* 0x000 */ u8 pad0[0x20];
@@ -37,21 +42,21 @@ typedef struct FxHelix64bScratch {
 static void fx_helix64b_place(void* unused, FxHelix64bWork* w, FxHelix64bScratch* s)
 {
     f32 amp;
-    f32 f;
-    f32 sa;
     f32 sb;
+    f32 sa;
+    f32 f;
     s32 a1;
     s32 a2;
     s32 b1;
     s32 b2;
     s32 k;
     s32 n;
-    s32 p;
     s32 sel;
+    s32 p;
 
-    a1 = w->spin * w->frame + 0x2B8A3;
-    a2 = w->spin / 4 * w->frame + 0x407BC;
-    n = 0;
+    a2 = w->spin / 4 * w->frame;
+    a1 = w->spin * w->frame;
+    n = 7;
     for (sel = 0; sel < 1; sel++) {
         if (w->frame % 2 != 0) {
             amp = w->amp;
