@@ -5304,3 +5304,11 @@ and the two new b178 stand-ins).
   library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
   1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
   `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
+
+## Lane X2 (2026-10-26): the burst modules b091, b093, b147 linked
+
+All three exact and linked (149 of 233). `fx_burst_p_update`, `fx_burst_p_place`, `fx_burst_p_draw` exact (log:
+`matching-log.md` "Lane X2"): per-mote angle seeds that restart at 0 per line are induction products of the mote
+counter, not named counters. New stand-in `burst/fx_burst_dead.inc` (0.3, 1.5); `burst_unresolved.inc` declares the
+unused template locals; b091/b093 include the library starts uncalled at b147's positions and compile their own starts
+in `.init` after `_unresolved`.
