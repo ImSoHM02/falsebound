@@ -43,7 +43,6 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
     s32 q;
     f32 f;
     f32 g;
-    f32 x;
     f32 z;
     Vec cam;
 
@@ -85,9 +84,9 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             math_sin(a + 0x4000);
             g = f * math_sin(a);
             a = t23 + v1;
-            x = g * math_sin(v2 + a);
+            f = g * math_sin(v2 + a);
             z = g * math_sin(v3 + a + 0x4000);
-            s->pts[i][k].x = x;
+            s->pts[i][k].x = f;
             s->pts[i][k].y = (1.2f * w->k68C * (f32)q) / 16384.0f;
             s->pts[i][k].z = z;
             s->size[i][k] = 4.0f;
