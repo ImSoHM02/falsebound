@@ -4,9 +4,8 @@
  * group number and the sprite number, in the first colour with the group's first alpha; every third sprite whose
  * second alpha is not zero also gets a larger square (1.5 times the size) in the second colour, scaled by that
  * alpha, drawn with the second blend mode. A sprite nearer than 20 units is not drawn.
- * Not exact (docs/hard-functions.md, "spray family"): the three angle seeds as one array put the group seed in the
- * target's register, the seed steps in the for headers fixed the loop-end order (98.53%); the first seed must still be
- * coloured first and the group pointer last.
+ * The angle seeds are products of counters from 7 (the group counter n and the sprite counter t = n + j), as in
+ * fx_b7_sprites_draw.
  */
 static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB* s)
 {
@@ -28,6 +27,7 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     f32 cs;
     f32 near_z;
     f32 gs;
+    f32 sz;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -116,8 +116,10 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                 }
                 if (s->alpha2[i] != 0 && j % 3 == 0) {
                     c = tmpx.pos;
-                    sn = 1.5f * gs * math_sin(ang - 0x2000);
-                    cs = 1.5f * gs * math_sin(ang + 0x2000);
+                    sn = math_sin(ang - 0x2000);
+                    sz = 1.5f * gs;
+                    sn = sz * sn;
+                    cs = sz * math_sin(ang + 0x2000);
                     q2.v[0].pos = c;
                     q2.v[1].pos = c;
                     q2.v[2].pos = c;
