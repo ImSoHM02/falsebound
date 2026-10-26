@@ -4,10 +4,10 @@
  */
 static void fx_orbit64e_place_slf(void* unused, FxSlfOrbitWork* w, FxSlfOrbitScratch* s)
 {
-    s32 i;
     s32 n;
     s32 t28;
     s32 t27;
+    s32 i;
     s32 k;
     s32 t24;
     s32 t23;
