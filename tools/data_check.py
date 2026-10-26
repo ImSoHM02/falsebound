@@ -4,7 +4,7 @@
 equiv_check.py compares functions; this tool compares everything else a unit defines. Units that are
 not linked into the DOL never had their data checked (objdiff's data percentage is useless for it:
 pool and symbol naming differ even for byte-identical units), and a zero placeholder table broke
-battles on the PC port once (`effect.c`, battle command menu).
+battles on the PC port once (`battle.c`, battle command menu).
 
 For each unit of report.json it reads build/GYFEA4/obj/<unit>.o (original, split by dtk) and
 build/GYFEA4/src/<unit>.o (ours) and compares, per section:
@@ -29,12 +29,12 @@ order is reported as REORDER, not DIFF. What remains is reported:
              tail of the original below 32 bytes is the linker's gap before the next unit), or the
              .bss/.sbss size differs beyond the original's gaps. It catches what the content search
              cannot: a missing or extra small zero template (pool entries pair by content and short
-             zero runs pass as padding; effect.c's .rodata was once 8 bytes short and came out clean)
+             zero runs pass as padding; battle.c's .rodata was once 8 bytes short and came out clean)
   REORDER    everything is present but laid out differently (pool or object order, naming)
 
 Usage (after `ninja`, from the repo root):
   python tools/data_check.py                    # all main.dol units
-  python tools/data_check.py --unit unit_800C204C   # regex on the unit name
+  python tools/data_check.py --unit card_menu   # regex on the unit name
   python tools/data_check.py --no-detail        # summary only
   python tools/data_check.py --section .data    # only these sections (repeatable)
   python tools/data_check.py --modules          # also the effect REL modules
@@ -316,7 +316,7 @@ class Findings:
 
 def section_size_check(T, C, ti, ci, secname, fnd, explained=0, n_extra=0, n_orig=0):
     """Section sizes: the content search pairs anonymous pool entries by contents and tolerates short zero
-    runs as padding, so a pool that lacks a small zero template (or has one too many) can pass it (effect.c's
+    runs as padding, so a pool that lacks a small zero template (or has one too many) can pass it (battle.c's
     .rodata was 8 bytes short and came out clean). `explained` is the size difference the other findings
     account for (our objects without a counterpart minus the reported ORIG-ONLY bytes: dead-stripped strings
     and stand-ins make ours longer); what is left beyond alignment padding is a SIZE finding."""
@@ -667,7 +667,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build", default="build/GYFEA4", help="build dir (default build/GYFEA4)")
     ap.add_argument("--symbols", default="config/GYFEA4/symbols.txt")
-    ap.add_argument("--unit", help="regex on the unit name (e.g. unit_800C204C)")
+    ap.add_argument("--unit", help="regex on the unit name (e.g. card_menu)")
     ap.add_argument("--section", action="append", help="only this section (repeatable)")
     ap.add_argument("--modules", action="store_true", help="also the effect REL modules")
     ap.add_argument("--no-detail", action="store_true", help="summary table only")

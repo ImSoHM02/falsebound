@@ -2090,8 +2090,21 @@ def func_span(text, name):
 
 
 
+def renamed_symbols():
+    """old -> new symbol names from docs/renamed-symbols.md (fixture bodies taken from commits before a rename
+    still call the old names)."""
+    out = {}
+    p = os.path.join(REPO, "docs", "renamed-symbols.md")
+    if os.path.exists(p):
+        for m in re.finditer(r"^\| `((?:fn|lbl)_[0-9A-F]{8})` \| `([A-Za-z_][A-Za-z0-9_]*)` \|", open(p, encoding="utf-8").read(), re.M):
+            out[m.group(1)] = m.group(2)
+    return out
+
+
 def selftest(args):
     import subprocess
+    rmap = renamed_symbols()
+    rrx = re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(map(re.escape, rmap)) + r")(?![A-Za-z0-9])") if rmap else None
     build = args.build
     fx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "struct_diag_fixtures.json")
     fixtures = json.load(open(fx_path))
@@ -2109,6 +2122,8 @@ def selftest(args):
             old = subprocess.run(["git", "show", "%s:%s" % (fx["commit"], fx["old_file"] or fx["file"])],
                                  capture_output=True, cwd=REPO).stdout.decode("utf-8", "surrogateescape")
             cur = open(os.path.join(REPO, fx["file"]), encoding="utf-8", errors="surrogateescape").read()
+            if rrx is not None:
+                old = rrx.sub(lambda m: rmap[m.group(1)], old)
             so = func_span(old, fn)
             sc = func_span(cur, fn)
             if so is None or sc is None:

@@ -1,18 +1,18 @@
 /*
  * The number helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format before the floats in their
- * definitions (unit_800A9AB8.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
+ * definitions (ui.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
  * the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build declares them with the floats first (same registers:
  * floats in f1-f5, colour/alpha in r4, format in r5) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...),
- * like HUD_TEXT in unit_80026718.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
+ * like HUD_TEXT in hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
-#define UNIT_800A9AB8_TEXT_FLOAT_FIRST
+#define UI_TEXT_FLOAT_FIRST
 /* battle_cam_place passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
 #define cam_fx_start cam_fx_start_hdr
 #endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
-#include <game/battle.h>
+#include <game/battle_types.h>
 #include <game/gdiv.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
@@ -20,21 +20,21 @@
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
 #include <game/light.h>
-#include <game/effect.h>
+#include <game/battle.h>
 #include <game/effect_module.h>
 #include <game/fog.h>
-#include <game/unit_800C204C.h>
-#include <game/unit_800CFFBC.h>
+#include <game/card_menu.h>
+#include <game/event.h>
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/text.h>
-#include <game/unit_80026718.h>
-#include <game/unit_800A9AB8.h>
-#include <game/unit_800A99F4.h>
+#include <game/hud.h>
+#include <game/ui.h>
+#include <game/sin.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
 #ifdef TARGET_PC

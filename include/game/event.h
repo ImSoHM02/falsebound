@@ -5,7 +5,7 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Event script player (src/game/unit_800CFFBC.c, 0x800CFFBC-0x800D380C): the
+ * Event script player (src/game/event.c, 0x800CFFBC-0x800D380C): the
  * story scenes run short byte-code scripts that open dialogue windows (up to
  * three portrait windows plus 13 free ones), show full-screen pictures, fade
  * the screen, load and run effect modules and models, set camera animations
@@ -24,8 +24,8 @@
  * read byte by byte (16-bit values are big-endian pairs), so nothing here
  * depends on the host byte order.
  */
-#ifndef GAME_UNIT_800CFFBC_H
-#define GAME_UNIT_800CFFBC_H
+#ifndef GAME_EVENT_H
+#define GAME_EVENT_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -154,4 +154,4 @@ int evt_start(int index);
 /* 0x800D378C: starts the script whose id is `id`. Returns 0 when there is none. */
 int evt_start_id(u32 id);
 
-#endif /* GAME_UNIT_800CFFBC_H */
+#endif /* GAME_EVENT_H */

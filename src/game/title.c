@@ -1,18 +1,18 @@
 /*
  * Title menu (scene 8): logo, title models, menus and the attract mode. See
- * unit_800CCF1C.h.
+ * title.h.
  *
  * Built with -inline off,deferred and the functions in descending address
- * order (like the neighbouring unit_800CFFBC.c): the rodata templates of the
+ * order (like the neighbouring event.c): the rodata templates of the
  * locals are created at parse time, i.e. in reverse function order, and the
  * float pool follows in code order.
  */
-#include <game/unit_800CCF1C.h>
+#include <game/title.h>
 
 #include <game/asset_path.h>
 #include <game/camera.h>
 #include <game/card_data.h>
-#include <game/effect.h>
+#include <game/battle.h>
 #include <game/effect_module.h>
 #include <game/gxstate.h>
 #include <game/light.h>
@@ -23,7 +23,7 @@
 #include <game/text.h>
 #include <game/thp.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_800A99F4.h>
+#include <game/sin.h>
 #include <sysdolphin/baselib/random.h>
 
 /* From other game units (not matched yet); move to their headers later. */

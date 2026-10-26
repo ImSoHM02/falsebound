@@ -4,7 +4,7 @@
 A function whose instructions match the original's except for register numbers looks harmless in objdiff, but a
 register difference can hide a real behaviour difference: MWCC's branch-free compare idioms (subfc/subfe/adde,
 srawi/addze/and, ...) use the same instructions for a < b and for b < a, so only which register holds which value
-tells them apart (effect.c battle_flee_roll compared the flee chance the wrong way round and both earlier checkers
+tells them apart (battle.c battle_flee_roll compared the flee chance the wrong way round and both earlier checkers
 read it as register-only, 2026-10-24). equiv_check compares bags of calls, data and constants; behav_check
 follows values into memory and calls; neither looks at which instruction feeds which.
 
@@ -1433,8 +1433,8 @@ def main():
 #   expect="OK"   a pure register renaming or rescheduling that must pass clean, and must really differ from
 #                 the original (else it proves nothing)
 FIXTURES = [
-    dict(name="effect.c battle_flee_roll: flee chance compared the wrong way round (fixed in 87945bbb, lane G9)",
-         unit="main/game/effect", file="src/game/effect.c", function="battle_flee_roll", expect="HIT",
+    dict(name="battle.c battle_flee_roll: flee chance compared the wrong way round (fixed in 87945bbb, lane G9)",
+         unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="HIT",
          repl=[("return b->unk3F4 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));",
                 "return b->unk3F4 < (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));")]),
     dict(name="band2 draw stores 0 where the original stores w->cb[] (fixed in 1e3ef5b1; behav_check's fixture)",
@@ -1458,17 +1458,17 @@ FIXTURES = [
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {""")]),
     dict(name="synthetic: the operands of a subtraction swapped (battle_flee_roll, same instructions)",
-         unit="main/game/effect", file="src/game/effect.c", function="battle_flee_roll", expect="HIT",
+         unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="HIT",
          repl=[("b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.unk4);",
                 "b->unk3F4 = (0xFF - m->slot->stats.unk4) - b->unk3F4;")]),
     dict(name="register renaming: a declaration moved (battle_flee_roll, r28/r29 swapped)",
-         unit="main/game/effect", file="src/game/effect.c", function="battle_flee_roll", expect="OK",
+         unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="OK",
          repl=[("    BattleState* b = &g_battle;\n    s32 i;\n    s32 other = side ^ 1;\n    s32 t;\n"
                 "    BattleMonster* m;\n",
                 "    BattleMonster* m;\n    BattleState* b = &g_battle;\n    s32 i;\n    s32 other = side ^ 1;\n"
                 "    s32 t;\n")]),
     dict(name="scheduling: a loop's li and mr issued in the other order (battle_flee_roll)",
-         unit="main/game/effect", file="src/game/effect.c", function="battle_flee_roll", expect="OK",
+         unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="OK",
          repl=[("for (i = 0, m = mb; i < 3; i++, m++)", "for (m = mb, i = 0; i < 3; i++, m++)")]),
 ]
 

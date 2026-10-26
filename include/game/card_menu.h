@@ -5,21 +5,21 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * The monster / card menu (scenes 1 and 2, src/game/unit_800C204C.c,
+ * The monster / card menu (scenes 1 and 2, src/game/card_menu.c,
  * 0x800C204C-0x800CA3C4): the page that lists the monsters of the roster,
  * the formation editor, the skill card list, the ranking and the card detail
  * windows. Update handler cmenu_update, HUD pass cmenu_draw_hud, 3D pass cmenu_draw_3d,
  * enter cmenu_enter, exit cmenu_exit. All state lives in one .bss object
  * (CardMenu, 0x801BFC00, 0x1460 bytes).
  */
-#ifndef GAME_UNIT_800C204C_H
-#define GAME_UNIT_800C204C_H
+#ifndef GAME_CARD_MENU_H
+#define GAME_CARD_MENU_H
 
 #include <dolphin/types.h>
 #include <game/card.h>
 #include <game/marshal.h>
 #include <game/save.h>
-#include <game/unit_800A9AB8.h>
+#include <game/ui.h>
 
 /*
  * One row of the menu pages (cmenu_rows, 8 pages of 4 rows, 12 bytes each, .data): the four
@@ -221,4 +221,4 @@ int cmenu_cmp_alpha(const void* pa, const void* pb);
 int fn_800C80AC(int formation);
 int fn_800C81FC(int formation, int mon, int slot, int inv);
 
-#endif /* GAME_UNIT_800C204C_H */
+#endif /* GAME_CARD_MENU_H */

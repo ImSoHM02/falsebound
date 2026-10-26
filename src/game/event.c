@@ -1,14 +1,14 @@
 /*
  * Event script player: byte-code scripts that open dialogue windows, show
  * pictures, fade the screen, load models and effects, move the camera and play
- * sounds and movies (see unit_800CFFBC.h). One script runs at a time; its state
+ * sounds and movies (see event.h). One script runs at a time; its state
  * is the single EvtState at 0x801D10B8.
  *
  * Built with -inline off,deferred and the functions in descending address
  * order: the rodata templates of the locals are created at parse time, i.e. in
  * reverse function order, and the float and string pool follows in code order.
  */
-#include <game/unit_800CFFBC.h>
+#include <game/event.h>
 
 /*
  * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load with no
@@ -50,7 +50,7 @@ int text_space_code(void); /* TextState.space_code */
 int text_newline_code(void); /* TextState.newline_code */
 #endif
 #include <game/unit_8009C110.h>
-#include <game/unit_800A9AB8.h>
+#include <game/ui.h>
 
 /* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */
 extern u8 evt_commands[];

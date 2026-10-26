@@ -7,8 +7,8 @@
  *
  * Particle effects of the HUD layer: the spark emitter, its particles and the
  * billboard batch. They are drawn by hud_draw_sparks and hud_draw_billboards
- * (unit_80026718.c) and embedded in the map scene state (map.h), which is why
- * they have a header of their own (moved out of unit_80026718.h).
+ * (hud.c) and embedded in the map scene state (map_types.h), which is why
+ * they have a header of their own (moved out of hud.h).
  */
 #ifndef GAME_HUD_FX_H
 #define GAME_HUD_FX_H
@@ -17,7 +17,7 @@
 #include <dolphin/mtx.h>
 #include <dolphin/gx/GXStruct.h>
 #include <game/gxstate.h>
-#include <game/hud.h>
+#include <game/hud_types.h>
 
 /* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (hud_draw_billboards). */
 typedef struct HudBillboards {

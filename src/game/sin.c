@@ -1,7 +1,7 @@
 /*
  * Yu-Gi-Oh! The Falsebound Kingdom (USA, GYFEA4) decompilation.
  *
- * game/unit_800A99F4.c (0x800A99F4-0x800A9AB8): the game's fast sine,
+ * game/sin.c (0x800A99F4-0x800A9AB8): the game's fast sine,
  * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
  * Why two files: the function reaches the table through its own symbol
@@ -12,7 +12,7 @@
  * function) or MWCC puts it in .data (referenced before its definition), and
  * the code addresses it through the pool anchor.
  */
-#include <game/unit_800A99F4.h>
+#include <game/sin.h>
 
 f32 math_sin(s32 angle)
 {

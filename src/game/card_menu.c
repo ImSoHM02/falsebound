@@ -1,8 +1,8 @@
 /*
  * Monster / card menu (scenes 1 and 2): the roster list, formation editor, skill card list and
- * ranking pages. See include/game/unit_800C204C.h for the state and docs/game-structs.md.
+ * ranking pages. See include/game/card_menu.h for the state and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/unit_800C204C.c"): this unit is in progress (first
+ * Build notes (docs/matching-notes.md, "game/card_menu.c"): this unit is in progress (first
  * batch: 0x800C204C-0x800C4BF4). The functions are written in reverse address order.
  */
 #include <stdio.h>
@@ -14,7 +14,7 @@
 #include <game/pad.h>
 #ifndef TARGET_PC
 /* Console-only int views of the text-code getters (the definitions return a u16 from an lhz, so the value is the
- * same); cmenu_draw_msg_wrapped masks the returns itself, as with unit_800CFFBC.c's views. The PC build uses text.h. */
+ * same); cmenu_draw_msg_wrapped masks the returns itself, as with event.c's views. The PC build uses text.h. */
 #define text_space_code text_space_code_hdr
 #define text_newline_code text_newline_code_hdr
 #endif
@@ -25,10 +25,10 @@
 int text_space_code(void); /* TextState.space_code */
 int text_newline_code(void); /* TextState.newline_code */
 #endif
-#include <game/unit_80026718.h>
-#include <game/unit_800A9AB8.h>
-#include <game/unit_800C204C.h>
-#include <game/effect.h>
+#include <game/hud.h>
+#include <game/ui.h>
+#include <game/card_menu.h>
+#include <game/battle.h>
 #include <game/model.h>
 #include <game/dvd_file.h>
 #include <game/gxstate.h>

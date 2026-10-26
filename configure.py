@@ -428,9 +428,9 @@ cflags_game = [
 
 # Region A (game_a): -inline deferred,auto with each source file in reverse
 # address order (user decision 2026-10-07). main() only matches when its two
-# `static inline` helpers are expanded in place (auto); unit_8002D674.c matches
+# `static inline` helpers are expanded in place (auto); hub.c matches
 # all 12 functions only under deferred,auto (every other mode fails the .rodata
-# pool and .bss order), and unit_80026718.c gets 43/56 under it against 37-40
+# pool and .bss order), and hud.c gets 43/56 under it against 37-40
 # in the other modes. deferred emits functions in reverse source order.
 cflags_game_a = [
     *without(cflags_game, "-inline"),
@@ -510,7 +510,7 @@ def EffectLib(objects: List[Object], cflags: List[str] = cflags_effect) -> Dict[
 #   -inline deferred    functions come out in reverse source order, callbacks
 #                       and wrappers show it, and callees defined later inline
 # stmw/lmw is the compiler default. GC/1.3.2 is chosen for consistency with the
-# rest of the game. A whole unit (src/sound/unit_800E2494.cpp, three loops) built
+# rest of the game. A whole unit (src/sound/sd_util.cpp, three loops) built
 # with exactly these flags matches 100 percent, see docs/sound-splits.md.
 # The language is unknown (no vtables, ctors or runtime calls), so the
 # placeholders are .cpp.
@@ -1006,9 +1006,9 @@ config.libs = [
         "game_a",
         [
             Object(Matching, "game/main.c"),
-            Object(NonMatching, "game/unit_800060C8.c"),
-            Object(NonMatching, "game/unit_80026718.c"),
-            Object(Matching, "game/unit_8002D674.c"),
+            Object(NonMatching, "game/map.c"),
+            Object(NonMatching, "game/hud.c"),
+            Object(Matching, "game/hub.c"),
         ],
         cflags=cflags_game_a,
     ),
@@ -1022,7 +1022,7 @@ config.libs = [
             Object(Matching, "game/dvd_file.c"),
             Object(Matching, "game/pad.c"),
             Object(Matching, "game/camera.c"),
-            Object(Matching, "game/unit_80094AD8.c"),
+            Object(Matching, "game/fade.c"),
             Object(Matching, "game/model.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
             Object(NonMatching, "game/gxstate.c"),
@@ -1033,15 +1033,15 @@ config.libs = [
             Object(Matching, "game/card_data.c"),
             Object(Matching, "game/card_tables.c", cflags=cflags_game_data),
             Object(Matching, "game/effect_module.c"),
-            Object(Matching, "game/unit_800A99F4.c"),
+            Object(Matching, "game/sin.c"),
             Object(Matching, "game/sin_table.c"),
-            Object(Matching, "game/unit_800A9AB8.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/effect.c", cflags=cflags_game_off_deferred),
-            Object(Matching, "game/unit_800C204C.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/ui.c", cflags=cflags_game_off_deferred),
+            Object(NonMatching, "game/battle.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/card_menu.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/sound_if.c"),
             Object(Matching, "game/thp.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/unit_800CCF1C.c", cflags=cflags_game_off_deferred),
-            Object(Matching, "game/unit_800CFFBC.c", cflags=cflags_game_off_deferred),
+            Object(NonMatching, "game/title.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/event.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/save.c"),
         ],
     ),
@@ -1050,13 +1050,13 @@ config.libs = [
     SoundLib(
         "sound",
         [
-            Object(Matching, "sound/unit_800DAF34.cpp"),
-            Object(Matching, "sound/unit_800DDB3C.cpp"),
-            Object(NonMatching, "sound/unit_800E00AC.cpp"),
-            Object(Matching, "sound/unit_800E16C0.cpp"),
-            Object(Matching, "sound/unit_800E2494.cpp"),
-            Object(Matching, "sound/unit_800E25F4.cpp"),
-            Object(Matching, "sound/unit_800E2CC0.cpp"),
+            Object(Matching, "sound/sd_master.cpp"),
+            Object(Matching, "sound/sd_stream.cpp"),
+            Object(NonMatching, "sound/sd_group.cpp"),
+            Object(Matching, "sound/sd_loader.cpp"),
+            Object(Matching, "sound/sd_util.cpp"),
+            Object(Matching, "sound/sd_init.cpp"),
+            Object(Matching, "sound/sd_seq.cpp"),
         ],
     ),
     # Dolphin SDK THP movie decoder (0x800E3264-0x800EACD4), directly after the sound

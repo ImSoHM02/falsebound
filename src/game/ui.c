@@ -1,7 +1,7 @@
 /*
  * HUD drawing helpers (selection rectangles, dialog text block, analog clock,
  * icon sprites and icon-font text, window frames, palette helpers), see
- * unit_800A9AB8.h.
+ * ui.h.
  *
  * The functions are written in descending address order: the unit is built
  * with -inline off,deferred, which emits functions in reverse source order and
@@ -39,11 +39,11 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
  * FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
-#include <game/unit_800A9AB8.h>
+#include <game/ui.h>
 #define FRAME_BOX ui_draw_frame
 #else
 #define ui_draw_frame ui_draw_frame_hdr
-#include <game/unit_800A9AB8.h>
+#include <game/ui.h>
 #undef ui_draw_frame
 void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
 #define FRAME_BOX(style, color, x, y, w, h) ui_draw_frame(style, x, y, w, h, color)

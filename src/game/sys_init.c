@@ -4,7 +4,7 @@
 #include <dolphin/os.h>
 #include <dolphin/vi.h>
 #include <game/sys_init.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/memory.h>
 #include <sysdolphin/baselib/video.h>

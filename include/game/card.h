@@ -26,7 +26,7 @@
 /* Number of monsters in the static table (ids 0..0xBA); MONSTER_NONE marks an empty slot. */
 #define MONSTER_COUNT 0xBB
 /* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. ROSTER_COUNT is also the asset
- * registry's sub of the blank card picture (unit_800C204C.c, asset_path.c). */
+ * registry's sub of the blank card picture (card_menu.c, asset_path.c). */
 #define ROSTER_COUNT 0xB1
 
 /*
@@ -107,7 +107,7 @@ static inline int mon_flag(int id, int flag)
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
-    /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (unit_80026718.c) */
+    /* 0x00 */ u8 unk0_hi : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
     /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (challenge_roster_init) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
@@ -142,12 +142,12 @@ typedef struct MonsterDef {
     /* 0x16 */ u16 size_y;        /* height */
     /* 0x18 */ u16 size_z;        /* depth */
     /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
-    /* 0x22 */ struct MonsterDefPas { /* tagged: effect.c reads it through a `const struct MonsterDefPas*` */
+    /* 0x22 */ struct MonsterDefPas { /* tagged: battle.c reads it through a `const struct MonsterDefPas*` */
         u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none (battle_fx_attack_basic) */
         u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.unk4, 9 = may drain energy */
         u16 value;                /* 0x24 */
     } pas;
-    /* 0x26 */ struct MonsterDefFx { /* tagged: effect.c reads it through a `const struct MonsterDefFx*` */
+    /* 0x26 */ struct MonsterDefFx { /* tagged: battle.c reads it through a `const struct MonsterDefFx*` */
         u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (battle_apply_traits) */
         u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (battle_special_targets), 8 reads as 0 */
         u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (battle_special_targets) */

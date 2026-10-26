@@ -5,7 +5,7 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Mission hub scene (SCENE_HUB = 5, src/game/unit_8002D674.c,
+ * Mission hub scene (SCENE_HUB = 5, src/game/hub.c,
  * 0x8002D674-0x800301B0). The hub is the story map shown between two
  * missions: a full-screen picture with up to 20 location icons that the story
  * script switches on and off, a script interpreter that runs the mission's
@@ -18,8 +18,8 @@
  * (also used by the map scene through hub_get_script), two menu panels with a
  * selector, and a 0x14 byte array that this unit never touches.
  */
-#ifndef GAME_UNIT_8002D674_H
-#define GAME_UNIT_8002D674_H
+#ifndef GAME_HUB_H
+#define GAME_HUB_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -53,7 +53,7 @@ typedef struct HubFade {
 } HubFade;                /* size 0x10 */
 
 /*
- * Sprite2D (hud.h) with the three byte fields at +0xE..+0x13 named: the
+ * Sprite2D (hud_types.h) with the three byte fields at +0xE..+0x13 named: the
  * arguments of the image lookup asset_get_image(group, index, sub).
  */
 typedef struct HubSprite {
@@ -109,7 +109,7 @@ typedef struct HudPanel {
 } HudPanel; /* size 0x58 */
 GAME_STATIC_ASSERT(assert_sizeof_HudPanel, sizeof(HudPanel) == 0x58);
 
-/* One command of a script (ScriptCmd of map.h) seen as the hub interpreter reads it. */
+/* One command of a script (ScriptCmd of map_types.h) seen as the hub interpreter reads it. */
 typedef struct HubCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;
@@ -119,7 +119,7 @@ typedef struct HubCmd {
     } arg;
 } HubCmd; /* size 0x10 */
 
-/* Script interpreter context (MapScriptCtx of map.h): the same object is used by the map scene. */
+/* Script interpreter context (MapScriptCtx of map_types.h): the same object is used by the map scene. */
 typedef struct HubScript {
     /* 0x00 */ u32 wait;       /* frames left for the wait opcode */
     /* 0x04 */ s32 mode;       /* 2 while a story event runs */
@@ -222,4 +222,4 @@ void hub_draw_hud(void);  /* scene HUD pass */
 void hub_draw_3d(void);  /* scene 3D pass, empty */
 void hub_enter(s32 arg);  /* scene enter */
 
-#endif /* GAME_UNIT_8002D674_H */
+#endif /* GAME_HUB_H */

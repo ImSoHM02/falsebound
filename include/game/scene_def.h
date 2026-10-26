@@ -13,7 +13,7 @@
  * (not a file or memory card image): the typed definitions in card_tables.c
  * give them the host's byte order. The readers are model_load_scene / battle_build_arena
  * (placements), light_set_spot_attn..light_remove and map_env_unpack (lights, fog) and
- * the battle camera of effect.c (ArenaDef camera paths).
+ * the battle camera of battle.c (ArenaDef camera paths).
  */
 #ifndef GAME_SCENE_DEF_H
 #define GAME_SCENE_DEF_H

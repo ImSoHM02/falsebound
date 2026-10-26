@@ -11,7 +11,7 @@
 #include <game/gxstate.h>
 #include <game/light.h>
 #include <game/math.h>
-#include <game/unit_800A99F4.h>
+#include <game/sin.h>
 #include <dolphin/mtx.h>
 #include <effect/lib/fxlib.h>
 

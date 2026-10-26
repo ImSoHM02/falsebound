@@ -30,7 +30,7 @@ loading, an inlined helper.
 
 Usage (after `ninja`, repo root; Python standard library only):
   python tools/behav_check.py                          # every <100% function: game, sound, SDK/HSD, effect modules
-  python tools/behav_check.py --unit unit_8002D674 -v  # one unit, with soft hits
+  python tools/behav_check.py --unit hub -v  # one unit, with soft hits
   python tools/behav_check.py --function fx_band2_draw --dump   # print both sides' access/store/call keys
   python tools/behav_check.py --no-modules / --only-modules
   python tools/behav_check.py --selftest               # rebuild known historical bugs and check they are flagged
@@ -1833,7 +1833,7 @@ def main():
 # file: the file the replacement applies to (the unit source or an included .inc).
 FIXTURES = [
     dict(name="region A radar line offsets read radar_sprite[2] (fixed in 25698d4e)",
-         unit="main/game/unit_800060C8", file="src/game/unit_800060C8.c", function="map_radar_update", cat=("ACC",),
+         unit="main/game/map", file="src/game/map.c", function="map_radar_update", cat=("ACC",),
          repl=[("hp = g->radar_sprite[1].s.w / 2.0f", "hp = g->radar_sprite[2].s.w / 2.0f"),
                ("g->radar_line_pts[0].y = g->radar_sprite[1].s.h", "g->radar_line_pts[0].y = g->radar_sprite[2].s.h"),
                ("g->radar_line_pts[1].x = g->radar_sprite[1].s.w", "g->radar_line_pts[1].x = g->radar_sprite[2].s.w"),
@@ -1963,7 +1963,7 @@ FIXTURES = [
             q.q.v[1].color.b = w->shell_col[2];
             q.q.v[1].color.a = w->ramp[r];""")]),
     dict(name="battle: battle_run_summon gets (side, 0, mon) where the original passes (side, mon, 0) (fixed in 4fba9461)",
-         unit="main/game/effect", file="src/game/effect.c", function="battle_turn_step", cat=("ARG",),
+         unit="main/game/battle", file="src/game/battle.c", function="battle_turn_step", cat=("ARG",),
          repl=[("if (battle_run_summon(side, mon, 0) != 0) {", "if (battle_run_summon(side, 0, mon) != 0) {")]),
 ]
 

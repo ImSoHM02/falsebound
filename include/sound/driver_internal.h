@@ -56,11 +56,11 @@ int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 int sd_streams_set_volume(u32 mask, int slot, int volume);
 int sd_stream_place(int stream, int offset, int size);
 #ifdef SND_SCRIPT_U16_ARG
-/* unit_800DDB3C.cpp defines both with a u16 sound id: sd_script_run hands it straight to sd_stream_request's u16 id */
+/* sd_stream.cpp defines both with a u16 sound id: sd_script_run hands it straight to sd_stream_request's u16 id */
 int sd_script_run_ok(u16 arg, int id);
 int sd_script_run(u16 arg, int id);               /* run a script */
 #else
-/* the command dispatcher (unit_800E25F4.cpp) calls sd_script_run_ok through an int prototype (its command untruncated) */
+/* the command dispatcher (sd_init.cpp) calls sd_script_run_ok through an int prototype (its command untruncated) */
 int sd_script_run_ok(int unused, int id);
 int sd_script_run(int arg, int id);               /* run a script */
 #endif
@@ -82,7 +82,7 @@ int sd_voice_fade_finish(SndVoice* v, int cmd);
 int sd_play_check(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
 int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
 #ifdef SND_FADE_INT_SLOT
-/* unit_800E2CC0.cpp calls it through an int-slot prototype (it passes a voice's s32 slot without truncating) */
+/* sd_seq.cpp calls it through an int-slot prototype (it passes a voice's s32 slot without truncating) */
 int sd_group_sound_fade(int group, int slot, int time, int volume, int cmd);
 #else
 int sd_group_sound_fade(int group, u8 slot, int time, int volume, int cmd);

@@ -1,13 +1,13 @@
 /*
  * HUD helper library of region A (0x80026718-0x8002D674). See
- * include/game/unit_80026718.h for the structures.
+ * include/game/hud.h for the structures.
  */
 #include <math.h>
 #include <string.h>
 #include <game/pad.h>
 /*
  * text_draw_codes (text.c) takes the colour, the code count and the codes first, but the original's calls evaluate every
- * float argument before the count and the codes (as in unit_800A9AB8.c's ui_text_block_draw), so the console build sees it
+ * float argument before the count and the codes (as in ui.c's ui_text_block_draw), so the console build sees it
  * with the floats first (same registers: count r4, codes r5, floats f1-f5) and the calls are written TEXT_CODES(color,
  * x, y, sx, sy, spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the
  * definition's order.
@@ -15,7 +15,7 @@
 #ifndef TARGET_PC
 #define text_draw_codes text_draw_codes_hdr
 #endif
-#include <game/unit_80026718.h>
+#include <game/hud.h>
 #ifdef TARGET_PC
 #define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) text_draw_codes(color, count, codes, x, y, sx, sy, sp)
 #else
@@ -26,10 +26,10 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 
 /* Functions of other units (not matched yet). */
 /*
- * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (unit_800A9AB8.h; both bodies match only so).
+ * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only so).
  * The alpha of ui_num_printf_alpha is an int in its definition; it is declared u8 here because the original call sites pass the
  * byte without re-extending it (an int prototype adds a clrlwi per call).
- * ui_num_printf_alpha takes the alpha second in its definition (unit_800A9AB8), but the original's calls evaluate the float
+ * ui_num_printf_alpha takes the alpha second in its definition (ui), but the original's calls evaluate the float
  * arguments before alpha and the format (the float literals enter the pool before the string), so the console build
  * declares it with the floats first (same registers: floats in f1-f5, alpha in r4, format in r5) and the calls are
  * written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt, ...). On PC the int prototypes are used: x64 doesn't extend

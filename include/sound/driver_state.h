@@ -4,8 +4,8 @@
  * Original work for this project (docs/sound-splits.md).
  *
  * State of the Konami sound driver: one 0x32A28 byte object at 0x80251760 reached through the
- * pointer g_sd (g_sd). Layout recovered from the offsets used by src/sound/unit_800DAF34.cpp and
- * unit_800DDB3C.cpp (the other units use more of it, those parts are still opaque padding).
+ * pointer g_sd (g_sd). Layout recovered from the offsets used by src/sound/sd_master.cpp and
+ * sd_stream.cpp (the other units use more of it, those parts are still opaque padding).
  *
  *   0x00000  6 stream banks    (0xE0 each: a 0x20 header, two SndSound entries)
  *   0x00540  8 group banks     (0x6020 each: a 0x20 header, 256 SndSound entries)

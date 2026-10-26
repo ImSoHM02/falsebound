@@ -12,7 +12,7 @@
 void game_memset(void* ptr, u8 value, u32 size); /* memset */
 int dbg_var_set(int var, int value);             /* GameSysState.debug_var[var] = value */
 int dbg_var_get(int var);                        /* GameSysState.debug_var[var] */
-/* From game/unit_800A9AB8.c / effect.c, sound_if.c and the sound driver. */
+/* From game/ui.c / battle.c, sound_if.c and the sound driver. */
 s32 battle_side_set_army_slot(s32 a, s32 b);
 int snd_is_active(void);
 int sd_get_volume_a(void);

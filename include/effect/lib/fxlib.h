@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <effect/imports.h>
 #include <effect/lib/fxdiv.h>
-#include <game/effect.h>
+#include <game/battle.h>
 #include <game/asset_path.h>
 #include <effect/lib/fxfunnel.h>
 #include <effect/lib/fxwave.h>
@@ -56,7 +56,7 @@
 #include <game/light.h>
 #include <game/model.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_800A99F4.h>
+#include <game/sin.h>
 #include <game/math.h>
 
 /*

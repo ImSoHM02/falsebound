@@ -22,7 +22,7 @@
 #include <game/save.h>
 #include <game/sound_if.h>
 #include <game/sys_init.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <game/unit_8009C110.h>
 
 /* Colour of the debug overlay quad (the alpha is filled in from the debug level). */

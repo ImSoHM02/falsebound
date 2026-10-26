@@ -6,7 +6,7 @@
 
 /*
  * Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, each list ends with -1.
- * sd_script_run walks them (35 commands, see unit_800DDB3C.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
+ * sd_script_run walks them (35 commands, see sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
  * low bits of an event id to its list.
  */
 s32 sd_evt_empty[1] = { -1 };

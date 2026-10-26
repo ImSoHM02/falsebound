@@ -1,8 +1,8 @@
 /*
  * Map scene (SCENE_MAP = 6): the real-time map layer. See
- * include/game/unit_800060C8.h, include/game/map.h and docs/game-structs.md.
+ * include/game/map.h, include/game/map_types.h and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/unit_800060C8.c"):
+ * Build notes (docs/matching-notes.md, "game/map.c"):
  *  - Region A is built with `-inline deferred,auto`, which emits the functions
  *    and the data in reverse source order. The functions are therefore written
  *    in reverse address order: the highest address first, the lowest (the
@@ -12,7 +12,7 @@
  *    functions ABOVE the ones that are already here.
  */
 #ifndef TARGET_PC
-#define UNIT_800A9AB8_TEXT_FLOAT_FIRST
+#define UI_TEXT_FLOAT_FIRST
 #endif
 #include <stdio.h>
 #include <math.h>
@@ -20,20 +20,20 @@
 #include <game/gdiv.h>
 #include <sysdolphin/baselib/random.h>
 #include <game/card_data.h>
-#include <game/effect.h>
+#include <game/battle.h>
 #include <game/light.h>
 #include <game/model.h>
 #include <game/pad.h>
 #include <game/sound_if.h>
-#include <game/unit_800A99F4.h>
-#include <game/unit_800060C8.h>
-#include <game/unit_800CFFBC.h>
+#include <game/sin.h>
+#include <game/map.h>
+#include <game/event.h>
 
 /* The number/text helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format before the floats in
- * their definitions (unit_800A9AB8.h), but this unit's calls evaluate the float arguments first: their literals enter the .rodata pool
+ * their definitions (ui.h), but this unit's calls evaluate the float arguments first: their literals enter the .rodata pool
  * before the format strings (306.0 before "\x82r", 18.0 before "%4d"). The console build declares them with the floats first (same
- * registers) and the calls are written MAP_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...), like HUD_TEXT in unit_80026718.c and
- * BATTLE_NUM_C/_A in effect.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order. */
+ * registers) and the calls are written MAP_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...), like HUD_TEXT in hud.c and
+ * BATTLE_NUM_C/_A in battle.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order. */
 #ifdef TARGET_PC
 #define MAP_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) ui_num_printf(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #define MAP_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)

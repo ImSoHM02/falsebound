@@ -23,10 +23,10 @@
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/text.h>
-#include <game/unit_8002D674.h>
-#include <game/unit_800A9AB8.h>
+#include <game/hub.h>
+#include <game/ui.h>
 #include <game/unit_8009C110.h>
-#include <game/unit_80094AD8.h>
+#include <game/fade.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/random.h>
 #include <sysdolphin/baselib/state.h>

@@ -15,8 +15,8 @@
  * All coordinates are screen pixels of the 640 x 480 HUD, origin top-left;
  * the helpers subtract (320, 240) to get HUD camera space.
  */
-#ifndef GAME_UNIT_800A9AB8_H
-#define GAME_UNIT_800A9AB8_H
+#ifndef GAME_UI_H
+#define GAME_UI_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -147,8 +147,8 @@ int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...);
 int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void ui_cells_draw(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
-/* A unit that calls these through a float-first console prototype (effect.c) defines UNIT_800A9AB8_TEXT_FLOAT_FIRST and declares them itself. */
-#ifndef UNIT_800A9AB8_TEXT_FLOAT_FIRST
+/* A unit that calls these through a float-first console prototype (battle.c) defines UI_TEXT_FLOAT_FIRST and declares them itself. */
+#ifndef UI_TEXT_FLOAT_FIRST
 int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 #endif
@@ -169,4 +169,4 @@ int ui_frame_set_palette(int style, int c3, int c0, int c1, int c2);
 /* 0x800ACD48: 1 when the images the clock and the windows use are loaded. */
 int ui_images_loaded(void); /* takes no arguments: the only caller (scene_switch) passes none, r3/r4 hold its store constants */
 
-#endif /* GAME_UNIT_800A9AB8_H */
+#endif /* GAME_UI_H */

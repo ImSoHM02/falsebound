@@ -5,8 +5,8 @@
  * (docs/rel-modules.md lists the evidence). No game data is reproduced here.
  *
  * Imports from main.dol that the effect modules call and that have no header
- * of their own yet: the battle-unit wrappers (src/game/effect.c range, not
- * source-matched yet). Move these declarations to game/battle.h when that
+ * of their own yet: the battle-unit wrappers (src/game/battle.c range, not
+ * source-matched yet). Move these declarations to game/battle_types.h when that
  * unit is written. The other imports are declared by the headers of the units
  * they live in (game/gxstate.h, game/math.h, game/camera.h, game/model.h, ...).
  */

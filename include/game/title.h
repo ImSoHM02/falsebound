@@ -5,7 +5,7 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Title menu (scene 8, src/game/unit_800CCF1C.c, 0x800CCF1C-0x800CFFBC): the
+ * Title menu (scene 8, src/game/title.c, 0x800CCF1C-0x800CFFBC): the
  * opening screen with the game logo, the three 3D title models (model slots
  * 0x11..0x13), the "press start" intro, the main menu (new game / continue),
  * the sub menus and the attract mode that plays the opening movie when the
@@ -19,8 +19,8 @@
  * moves towards 0 or 0x80 by 8 or 16 per frame (30 Hz), and the draw pass
  * shows the image while its alpha is nonzero.
  */
-#ifndef GAME_UNIT_800CCF1C_H
-#define GAME_UNIT_800CCF1C_H
+#ifndef GAME_TITLE_H
+#define GAME_TITLE_H
 
 #include <dolphin/types.h>
 #include <dolphin/gx/GXStruct.h>
@@ -172,4 +172,4 @@ void title_setup_lights(void);
 /* 0x800CFD84: the enter handler (scene 8); arg < 0 comes back from a sub menu, odd arg skips the jingle. */
 void title_enter(int arg);
 
-#endif /* GAME_UNIT_800CCF1C_H */
+#endif /* GAME_TITLE_H */

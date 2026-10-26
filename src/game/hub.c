@@ -1,8 +1,8 @@
 /*
  * Mission hub scene (SCENE_HUB = 5): the story map between two missions. See
- * include/game/unit_8002D674.h for the structures and docs/game-structs.md.
+ * include/game/hub.h for the structures and docs/game-structs.md.
  *
- * Build notes (docs/matching-notes.md, "game/unit_8002D674.c"):
+ * Build notes (docs/matching-notes.md, "game/hub.c"):
  *  - This unit only matches with `-inline deferred,auto`, which emits the functions
  *    and the data in reverse source order. The functions are therefore written in
  *    reverse address order, and the .bss objects in reverse order of their addresses.
@@ -15,11 +15,11 @@
 #include <game/card.h>
 #include <game/gdiv.h>
 #include <game/dvd_file.h>
-#include <game/map.h>
+#include <game/map_types.h>
 #include <game/marshal.h>
 #include <game/pad.h>
 #include <game/text.h>
-#include <game/unit_8002D674.h>
+#include <game/hub.h>
 
 
 /*
