@@ -10,54 +10,35 @@ static void fx_arc_place(FxWaveCtl* ctl, FxArcWork* w, FxArcScratch* s)
     Vec d;
     Vec v1;
     Vec v2;
-    Vec* pt;
-    s32 i;
     s32 j;
-    s32 p0;
-    s32 p1;
-    s32 p2;
-    s32 p3;
-    s32 p4;
-    s32 p5;
+    s32 i;
+    s32 p;
 
     for (j = 0; j < 6; j++) {
         PSVECSubtract(&w->b[j], &w->a[j], &d);
-        p0 = j * 0x9235 + w->frame * 0x3553;
-        p1 = p0;
-        p2 = p0;
-        p3 = p0;
-        p4 = p0;
-        p5 = p0;
-        pt = &s->pts[j][0];
+        p = j * 0x9235 + w->frame * 0x3553;
         for (i = 0; i <= 24; i++) {
-            pt->x = d.x * (f32)i / 24.0f;
-            pt->y = d.y * (f32)i / 24.0f;
-            pt->z = d.z * (f32)i / 24.0f;
-            PSVECAdd(&w->a[j], pt, pt);
+            s->pts[j][i].x = d.x * (f32)i / 24.0f;
+            s->pts[j][i].y = d.y * (f32)i / 24.0f;
+            s->pts[j][i].z = d.z * (f32)i / 24.0f;
+            PSVECAdd(&w->a[j], &s->pts[j][i], &s->pts[j][i]);
             if (j % 2 != 0) {
-                v1.x = 1.5f * math_sin(-p0);
-                v1.y = 1.5f * math_sin(-p1);
-                v1.z = 1.5f * math_sin(-p2);
-                v2.x = 0.6f * math_sin(-p3);
-                v2.y = 0.6f * math_sin(-p4);
-                v2.z = 0.6f * math_sin(-p5);
+                v1.x = 1.5f * math_sin(-(p + i * 0x1C86));
+                v1.y = 1.5f * math_sin(-(p + i * 0x2186));
+                v1.z = 1.5f * math_sin(-(p + i * 0x1D87));
+                v2.x = 0.6f * math_sin(-(p + i * 0x6850));
+                v2.y = 0.6f * math_sin(-(p + i * 0x5730));
+                v2.z = 0.6f * math_sin(-(p + i * 0x7820));
             } else {
-                v1.x = 1.5f * math_sin(p0);
-                v1.y = 1.5f * math_sin(p1);
-                v1.z = 1.5f * math_sin(p2);
-                v2.x = 0.6f * math_sin(p3);
-                v2.y = 0.6f * math_sin(p3);
-                v2.z = 0.6f * math_sin(p5);
+                v1.x = 1.5f * math_sin(p + i * 0x1C86);
+                v1.y = 1.5f * math_sin(p + i * 0x2186);
+                v1.z = 1.5f * math_sin(p + i * 0x1D87);
+                v2.x = 0.6f * math_sin(p + i * 0x6850);
+                v2.y = 0.6f * math_sin(p + i * 0x6850);
+                v2.z = 0.6f * math_sin(p + i * 0x7820);
             }
-            PSVECAdd(&v1, pt, pt);
-            PSVECAdd(&v2, pt, pt);
-            p0 += 0x1C86;
-            p1 += 0x2186;
-            p2 += 0x1D87;
-            p3 += 0x6850;
-            p4 += 0x5730;
-            p5 += 0x7820;
-            pt++;
+            PSVECAdd(&v1, &s->pts[j][i], &s->pts[j][i]);
+            PSVECAdd(&v2, &s->pts[j][i], &s->pts[j][i]);
         }
     }
 }
