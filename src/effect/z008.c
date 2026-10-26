@@ -20,47 +20,9 @@
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x3CD0 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x3F50 */
 
-/*
- * The screen fade at the end of the effect: after `delay` frames a black screen quad fades out over `life_max` frames.
- * Inlined into _unresolved; its colour sits in the pool between the bodies (it is defined here, before fx_discs_step).
- */
-static inline void fx_bgd_fade_step(FxBgdFade* f, GfxOT* ot)
-{
-    static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
-    FxQuadC fq;
-    GXColor col;
-    s32 tick;
+/* The colour of the screen fade at the end of the effect (in the pool between the bodies, before fx_discs_step). */
+static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
 
-    if (f->life == 0) {
-        tick = 0;
-    } else if (f->delay != 0) {
-        f->delay--;
-        tick = 0;
-    } else {
-        f->life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        fq.hdr.flags = 6;
-        fq.hdr.tag = 0x48;
-        fq.hdr.count_m1 = 3;
-        fq.hdr.tex_layers = 0;
-        fq.hdr.vtx_prog = 0x9999Bull;
-        fq.hdr.next = NULL;
-        prim_set_blend_mode(&fq.hdr, 1);
-        prim_set_mtx(&fq.hdr, 2);
-        fq.hdr.flags |= 0x40000;
-        fq.pos[0].x = fq.pos[3].x = -320.0f;
-        fq.pos[1].x = fq.pos[2].x = 320.0f;
-        fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
-        fq.pos[0].y = fq.pos[1].y = -240.0f;
-        fq.pos[2].y = fq.pos[3].y = 240.0f;
-        col = c_fade;
-        col.a = FX_DIV(0x80, f->life_max) * f->life;
-        fq.color = col;
-        gfx_submit(&fq.hdr, ot, 0);
-    }
-}
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
@@ -122,8 +84,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static const GXColor c_flash = { 0x80, 0x78, 0x78, 0x00 };
     Z008Work* w = arg;
     GfxOT* ot;
-    Vec b;
-    Vec a;
+    Vec ln[4];
     Mtx m;
     Vec v;
     Vec p;
@@ -143,13 +104,16 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 slot;
     s32 id;
     u8* np;
+    FxQuadC fq;
+    GXColor col;
+    s32 tick;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(Z008Work));
+        memset(arg, 0, sizeof(Z008Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &v);
@@ -160,7 +124,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         np = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = rand() >> 4;
+            *np = (rand() >> 4) & 0xFF;
             np++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
@@ -253,7 +217,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->beams[slot].c0 = c_beam0;
                 w->beams[slot].c1 = c_beam1;
                 w->beams[slot].nseg = 0x1E;
-                w->beams[slot].seed = rand() >> 4;
+                w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 18.0f;
                 w->beams[slot].half = 1.6f;
@@ -294,19 +258,19 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].pos.y = 0.05f;
         }
         for (i = 0; i < 9; i++) {
-            a = w->center;
-            b = w->center;
-            an = 3.1415927f * (180.0f + 20.0f * (f32)i) / 180.0f;
+            ln[0] = w->center;
+            ln[1] = w->center;
             len = 70.0f * -w->scale + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-            b.x = b.x + len * (f32)cos(an);
-            b.z = b.z + len * (f32)sin(an);
-            w->cx[i][0] = a.x;
-            w->cz[i][0] = a.z;
-            w->cx[i][11] = b.x;
-            w->cz[i][11] = b.z;
+            an = 3.1415927f * (180.0f + 20.0f * (f32)i) / 180.0f;
+            ln[1].x = ln[1].x + len * (f32)cos(an);
+            ln[1].z = ln[1].z + len * (f32)sin(an);
+            w->cx[i][0] = ln[0].x;
+            w->cz[i][0] = ln[0].z;
+            w->cx[i][11] = ln[1].x;
+            w->cz[i][11] = ln[1].z;
             for (k = 1; k < 11; k++) {
-                w->cx[i][k] = a.x + (b.x - a.x) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
-                w->cz[i][k] = a.z + (b.z - a.z) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cx[i][k] = ln[0].x + (ln[1].x - ln[0].x) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cz[i][k] = ln[0].z + (ln[1].z - ln[0].z) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -321,30 +285,30 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].zs = w->cz[i];
             }
         }
-        a.x = 0.0f;
-        a.y = 0.0f;
-        a.z = -38.0f * w->scale;
-        b.x = 0.0f;
-        b.y = 0.0f;
-        b.z = 0.0f + w->scale;
-        dx = b.x - a.x;
-        dz = b.z - a.z;
+        ln[0].y = 0.0f;
+        ln[0].x = 0.0f;
+        ln[0].z = -38.0f * w->scale;
+        ln[1].y = 0.0f;
+        ln[1].x = 0.0f;
+        ln[1].z = ln[1].x + w->scale;
+        dx = ln[1].x - ln[0].x;
+        dz = ln[1].z - ln[0].z;
         h = fx_sqrtf(dx * dx + dz * dz);
         ang.x = fx_atan2(h, 0.0f);
         ang.y = fx_atan2(dx, dz);
         ang.z = 0.0f;
         math_mtx_euler(m, &ang);
-        p.x = 0.0f;
-        p.y = 7.0f;
         p.z = 0.0f;
+        p.y = 7.0f;
+        p.x = 0.0f;
         PSMTXMultVec(m, &p, &p);
         for (k = 0; k < 16; k++) {
             if (k == 0) {
-                w->lx[k] = a.x;
-                w->lz[k] = a.z;
+                w->lx[k] = ln[0].x;
+                w->lz[k] = ln[0].z;
             } else {
-                w->lx[k] = a.x + (p.x * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
-                w->lz[k] = a.z + p.z * (f32)k;
+                w->lx[k] = ln[0].x + (p.x * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
+                w->lz[k] = ln[0].z + p.z * (f32)k;
             }
         }
         slot = fx_find_free_bgd_crack(w->cracks, 30);
@@ -361,18 +325,20 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cracks[slot].zs = w->lz;
         }
         for (i = 0; i < 4; i++) {
-            a = w->center2;
-            b = w->center2;
+            ln[0] = w->center2;
+            ln[1] = w->center2;
             an = 3.1415927f * (45.0f + 90.0f * (f32)i) / 180.0f;
-            b.x = b.x + 70.0f * (f32)cos(an);
-            b.z = b.z + 70.0f * (f32)sin(an);
-            w->gx[i][0] = a.x;
-            w->gz[i][0] = a.z;
-            w->gx[i][7] = b.x;
-            w->gz[i][7] = b.z;
+            ln[1].x = ln[1].x + 70.0f * (f32)cos(an);
+            ln[1].z = ln[1].z + 70.0f * (f32)sin(an);
+            w->gx[i][0] = ln[0].x;
+            w->gz[i][0] = ln[0].z;
+            w->gx[i][7] = ln[1].x;
+            w->gz[i][7] = ln[1].z;
+            dx = (ln[1].x - ln[0].x) / 7.0f;
+            dz = (ln[1].z - ln[0].z) / 7.0f;
             for (k = 1; k < 7; k++) {
-                w->gx[i][k] = a.x + (b.x - a.x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                w->gz[i][k] = a.z + (b.z - a.z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -389,18 +355,20 @@ s32 _unresolved(void* arg, s32 cmd)
             }
         }
         for (i = 4; i < 6; i++) {
-            a = w->center2;
-            b = w->center2;
+            ln[0] = w->center2;
+            ln[1] = w->center2;
             an = 3.1415927f * (180.0f * (f32)i) / 180.0f;
-            b.x = b.x + 80.0f * (f32)cos(an);
-            b.z = b.z + 80.0f * (f32)sin(an);
-            w->gx[i][0] = a.x;
-            w->gz[i][0] = a.z;
-            w->gx[i][7] = b.x;
-            w->gz[i][7] = b.z;
+            ln[1].x = ln[1].x + 80.0f * (f32)cos(an);
+            ln[1].z = ln[1].z + 80.0f * (f32)sin(an);
+            w->gx[i][0] = ln[0].x;
+            w->gz[i][0] = ln[0].z;
+            w->gx[i][7] = ln[1].x;
+            w->gz[i][7] = ln[1].z;
+            dx = (ln[1].x - ln[0].x) / 7.0f;
+            dz = (ln[1].z - ln[0].z) / 7.0f;
             for (k = 1; k < 7; k++) {
-                w->gx[i][k] = a.x + (b.x - a.x) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-                w->gz[i][k] = a.z + (b.z - a.z) / 7.0f * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -425,7 +393,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].flags = 2;
                     w->strips[slot].variant = 0xA;
                     w->strips[slot].nseg = 0x12;
-                    w->strips[slot].seed = rand() >> 4;
+                    w->strips[slot].seed = (rand() >> 4) & 0xFF;
                     w->strips[slot].table = w->noise;
                     w->strips[slot].color = c_strip;
                     w->strips[slot].scale_b = 3.5f;
@@ -462,7 +430,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x8B && w->frame < 0xAA) {
         for (n = 0; n < 9; n++) {
-            s32 r0 = rand() >> 4;
+            s32 r0 = (rand() >> 4) % 6;
             s32 r1 = (rand() >> 4) % 6 + 1;
 
             slot = fx_find_free_bgd_chip(w->chips, 120);
@@ -476,8 +444,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->chips[slot].shape = (rand() >> 4) & 7;
                 w->chips[slot].size = 3.0f + (f32)((rand() >> 4) % 250 - 0x7D) / 100.0f;
                 w->chips[slot].vy = 5.5f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
-                w->chips[slot].pos.x = w->gx[r0 % 6][r1];
-                w->chips[slot].pos.z = w->gz[r0 % 6][r1];
+                w->chips[slot].pos.x = w->gx[r0][r1];
+                w->chips[slot].pos.z = w->gz[r0][r1];
                 w->chips[slot].pos.y = 0.0f;
             }
         }
@@ -503,7 +471,35 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     fx_bgd_split_draw(ot, w->frame - 1);
-    fx_bgd_fade_step(&w->fade, ot);
+        if (w->fade.life == 0) {
+            tick = 0;
+        } else if (w->fade.delay != 0) {
+            w->fade.delay--;
+            tick = 0;
+        } else {
+            w->fade.life--;
+            tick = 1;
+        }
+        if (tick != 0) {
+            fq.hdr.flags = 6;
+            fq.hdr.tag = 0x48;
+            fq.hdr.count_m1 = 3;
+            fq.hdr.tex_layers = 0;
+            fq.hdr.vtx_prog = 0x9999Bull;
+            fq.hdr.next = NULL;
+            prim_set_blend_mode(&fq.hdr, 1);
+            prim_set_mtx(&fq.hdr, 2);
+            fq.hdr.flags |= 0x40000;
+            fq.pos[0].x = fq.pos[3].x = -320.0f;
+            fq.pos[1].x = fq.pos[2].x = 320.0f;
+            fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
+            fq.pos[0].y = fq.pos[1].y = -240.0f;
+            fq.pos[2].y = fq.pos[3].y = 240.0f;
+            col = c_fade;
+            col.a = FX_DIV(0x80, w->fade.life_max) * w->fade.life;
+            fq.color = col;
+            gfx_submit(&fq.hdr, ot, 0);
+        }
     fx_flash_step(&w->flash, ot, 1);
     fx_bgd_cracks_step(w->cracks, ot, 0x28);
     fx_strips_step_z008(w->strips, ot, 0x28);

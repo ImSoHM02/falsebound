@@ -231,6 +231,8 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **Running angle seeds (`c1 += K` per spark) numbered in the wrong place against the counters; their `addi`s rotated at the loop end** | Sweep all declaration orders of the int locals with initialisers kept (vr.py, 720 variants in ~4 min; the counters usually go first, `s32 j; s32 i; s32 c1 = ...;`), then permute the increment statements: the target's scheduled order is not its source order (z009 `fx_fs9_b_place` source `c3, c1, c2`). A radius reused as `r = r * sin(c1)` that the target keeps apart from the first `r`: a second named temp (`h = r * sin(c1)`, `y = ...; off.y = y;`); lane SL5. |
 | **A loop whose counter has its own `li 0` while other zeros are shared** | Give that loop its own counter variable (first web = named); b178's init uses `i, j, k, l, m` (lane G1x). |
 | **Unrolled init loop: target adds `i + 0x1260` to the work base at each step (`addi; add; stb 0..7(rX)`), ours walks a pointer IV** | `int i` and plain `w->alpha[i] = 0;` (a `u32` counter or a byte-offset form `((u8*)w)[0x1260 + i]` is strength-reduced); a running angle the dump numbers between two pointer IVs is an IV of the counter: `c = i * K;` once per row, not `c += K` (b105 part init and streams; lane SL8). Call result first in `fmuls`: one expression `r = sin(p) * (a + b * sin(q));` (the right operand's call still runs first). |
+| **An extra `frsp fA,fB` (float copy) before a loop-invariant `(b.z - a.z) / K` that the target reads straight from the sum's register** | The original hoisted the step itself (`dx = (b.x - a.x) / 7.0f; dz = ...;` before the inner loop). Dump: the frontend left the invariant inside the loop (6-pass loop: copied pointer temps), the backend's loop code motion hoisted the load and the second CSE forwarded the stored sum through an uncoalesced `frsp` (z008 `_unresolved` g-cracks; the 10-pass 9-crack loop in the same function was hoisted by the frontend and has no copy); lane SL7. |
+| **Frame 16+ bytes short; the target's `Vec a, b` sit after the `Mtx` with a gap before the next object** | `a`/`b` are the first two elements of a `Vec ln[4]` (class 64, reverse declaration order puts it after `m`); z008 `_unresolved`, lane SL7. A class-4 inlined temp (`fx_sqrtf`'s `y`) below a colour local means the colour is a function-scope local, not an inline helper's (the fade code in place, its colour a file-scope static at the old pool place). |
 
 ### 4a. Stack layout (GC/1.3.2)
 
@@ -260,8 +262,9 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - An unowned run of literals right after the pool prefix is a stripped library start state: a `*_dead.inc` stand-in, or the
   real library init included uncalled (section 5). A slot whose only users are inits, between two library bodies, is one.
 - A literal block shared word for word by sibling modules whose starts use other values is an uncalled library start: include it at the block's place and move each module's own start after `_unresolved` (duet trio; lane D1).
-- One `_unresolved` static that sits among the bodies' templates, apart from its siblings, belongs to a `static inline`
-  helper defined at that place in the source (z008's screen fade `fx_bgd_fade_step`, lane SL3).
+- One `_unresolved` static that sits among the bodies' templates, apart from its siblings, is defined at that place in the
+  source: a `static inline` helper's static, or a file-scope `static const` (z008's screen-fade colour `c_fade`: lane SL3
+  used a helper, lane SL7 found the stack wants the fade code in place with a file-scope colour).
 - A stripped library body can also be restored by including a real body nothing calls (`fx_tails_step` in b059/b167-b169).
 - A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
 - A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
@@ -273,6 +276,9 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   later. Loads from a writable static stay below earlier stores through `w` while pool literals hoist past them: if the
   target loads a static `Vec`/colour template late but its literals early, the template is non-const too (z180's four pose
   `Vec`s; two equal colours used in two cases are two statics there).
+- The data pragma can go **right before `_unresolved`** instead of after `fxlib.h`: the library bodies above it keep their
+  jump tables (and other writable statics) in `.data` while `_unresolved`'s writable colours go to `.rodata` (z008: `.data`
+  0x20-byte table kept, `data_check` clean in the writable form; lane SL7). Worth trying for the b176/z098 decision.
 
 ### 4c. Inline mode
 
