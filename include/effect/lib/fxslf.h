@@ -327,7 +327,7 @@ static void fx_halo33_draw_r7(FxWaveHost230* host, struct FxHalo33DrawWork_fxhal
                               struct FxHalo33Scratch_fxhalo33drawr7* s);
 static void fx_streams80_draw_r2(FxWaveHost230* host, struct FxStreams80Work_fxstreams80drawr2* w,
                                  struct FxStreams80Scratch_fxstreams80drawr2* s);
-static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w);
+/* fx_slf_init (the start) is declared in z163.c and z181.c after their .init pragma, so that it goes into .init. */
 static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w);
 static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRingsScratch* s);
 static void fx_discs10_place_slf(void* unused, FxSlfDiscsWork* w, FxSlfDiscsScratch* s);

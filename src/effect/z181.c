@@ -46,6 +46,18 @@
 #include "effect/lib/slf/fx_slf_disc_dead.inc"
 #include "effect/lib/slf/fx_slf_halo_place.inc" /* @text 0x5738 */
 #include "effect/lib/slf/fx_slf_halo_draw.inc" /* @text 0x5854 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
+
+/* The start is defined after _unresolved; declared here so that it goes into .init with the entry points. */
+static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w);
+
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
