@@ -12,17 +12,17 @@ static void fx_duet_streaks_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* s
     FxPrim1 dead;
     Vec p[2];
     f32 z[2];
+    f32 sn;
     f32 sz;
     f32 wd;
-    f32 sn;
     f32 cs;
     s32 n;
     s32 i;
     s32 a;
 
+    ot = fn_800A1998();
     n = w->count;
     a = w->spin_s * w->frame;
-    ot = fn_800A1998();
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
