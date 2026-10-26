@@ -31,11 +31,11 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
 
     ot = gfx_get_ot();
     v0 = w->v0;
-    du = w->du;
-    dv = w->dv;
     fw = FX_MOD(w->frame, w->tw);
     fm = FX_MOD(w->frame, w->th);
     vv = v0 - fm;
+    du = w->du;
+    dv = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
