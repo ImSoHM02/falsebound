@@ -8,17 +8,17 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     FxQuadT q;
     Vec pts[4];
     f32 depth;
-    s16 v0;
-    s16 dv;
-    GfxOT* ot;
-    s32 fm;
+    GfxOT* ot = gfx_get_ot();
+    s16 v0 = w->v0;
+    s32 fw = FX_MOD(w->frame, w->tw);
+    s32 fm = FX_MOD(w->frame, w->th);
+    s16 vv = v0 - fm;
+    const s16 du = w->du;
+    const s16 dv = w->dv;
     s32 j;
     s32 blend;
     s32 i;
     s32 c;
-    s32 fw;
-    s16 vv;
-    s16 du;
     s32 a;
     s16 b;
     s16 uu;
@@ -29,13 +29,6 @@ static void fx_sup_dome_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     u8 cg;
     u8 cb;
 
-    ot = gfx_get_ot();
-    v0 = w->v0;
-    fw = FX_MOD(w->frame, w->tw);
-    fm = FX_MOD(w->frame, w->th);
-    vv = v0 - fm;
-    du = w->du;
-    dv = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
