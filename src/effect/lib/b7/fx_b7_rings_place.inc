@@ -87,8 +87,9 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             {
                 amp = w->ring[2].amp;
                 base = w->ring[2].base;
-                amp2 = w->ring[2].amp2;
-                base2 = w->ring[2].base2;
+                /* the third ring reuses the two locals the other way round (it matches; the plain names do not) */
+                base2 = w->ring[2].amp2;
+                amp2 = w->ring[2].base2;
                 ang = ph * 0x9358 + (ke + kj) * 0x4635;
                 a1 = ph * 0x7358 + (ke + kj) * 0x6865;
                 base = base + (f32)__fabs(amp * math_sin(a1));
@@ -97,8 +98,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 s->out[2].pos[e][j].x = base * math_sin(ang);
                 s->out[2].pos[e][j].y = y;
                 s->out[2].pos[e][j].z = base * math_sin(ang + 0x4000);
-                cs = __fabs(0.4f * amp2 * math_sin(e * 0x3268));
-                s->out[2].scale[e][j] = base2 + ((f32)t * (amp2 + (f32)cs)) / 16384.0f;
+                cs = __fabs(0.4f * base2 * math_sin(e * 0x3268));
+                s->out[2].scale[e][j] = amp2 + ((f32)t * (base2 + (f32)cs)) / 16384.0f;
                 PSVECAdd(&w->org2[e][j], &s->out[2].pos[e][j], &s->out[2].pos[e][j]);
                 if (t < 0x1000) {
                     s->out[2].alpha[e][j] = 0;
