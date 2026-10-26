@@ -67,12 +67,14 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
             pts[3] = s->sph[i + 1][c];
             math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
+                a = ur;
+                b = vr;
                 if (j == 0) {
-                    a = ur + fu;
-                    b = vr + fv;
+                    a += fu;
+                    b += fv;
                 } else {
-                    a = ur - fu;
-                    b = vr - fv;
+                    a -= fu;
+                    b -= fv;
                 }
                 q.q.v[0].uv.u = (f32)a / (f32)w->sph_tw;
                 q.q.v[0].uv.v = (f32)b / (f32)w->sph_th;
