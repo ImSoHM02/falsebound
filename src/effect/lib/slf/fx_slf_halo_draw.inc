@@ -7,13 +7,14 @@
 static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch* s)
 {
     FxQuadT q;
-    FxPrim1 dead; /* the projected source goes into its vertex */
     Vec pts[4];
+    FxPrim1 dead; /* the projected source goes into its vertex */
     Vec c;
-    GfxUV keep;
-    f32 depth;
     f32 cu;
     f32 cv;
+    f32 depth;
+    f32 ku;
+    f32 kv;
     s32 i;
     GfxOT* ot;
 
@@ -63,7 +64,8 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         math_world_to_view(&s->src, host->view, &dead.pos, &depth);
         c = dead.pos;
         fx_quad_screen_uvc(&q.q, pts, &c, &cu, &cv, 1.0f);
-        keep = q.q.v[2].uv;
+        ku = q.q.v[2].uv.u;
+        kv = q.q.v[2].uv.v;
         q.q.v[2].uv.u = cu;
         q.q.v[2].uv.v = cv;
         q.q.v[0].pos = s->grown[i][0];
@@ -71,7 +73,8 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
         q.q.v[2].pos = c;
         q.q.v[3].pos = s->grown[i][3];
         gfx_submit(&q.q.hdr, ot, -1);
-        q.q.v[2].uv = keep;
+        q.q.v[2].uv.u = ku;
+        q.q.v[2].uv.v = kv;
         q.q.v[0].uv.u = cu;
         q.q.v[0].uv.v = cv;
         q.q.v[0].pos = c;

@@ -10,6 +10,31 @@
  * 0xC8; the main part 1 at 0x28, 2 at 0x32, 3 and 4 at 0x78, 5 at 0xA5 and 0xFFFF at 0xC8. It stops after 0x12C
  * frames or when the main part is over.
  */
+/*
+ * The halo's per-frame step (its four levels grow by 0x100 to 0x4000 in stage 1, fall by 0x100 in stage 2, then the
+ * frame count). An inline helper in the original: its loop counter is created before the level pointer (lane SL72).
+ */
+static inline void fx_slf_halo_step(FxSlfHalo* halo)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (halo->stage == 1) {
+            halo->level[i] += 0x100;
+            if (halo->level[i] > 0x4000) {
+                halo->level[i] = 0x4000;
+            }
+        }
+        if (halo->stage == 2) {
+            halo->level[i] -= 0x100;
+            if (halo->level[i] < 0) {
+                halo->level[i] = 0x4000;
+            }
+        }
+    }
+    halo->frame++;
+}
+
 s32 _unresolved(void* arg, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
@@ -73,21 +98,7 @@ s32 _unresolved(void* arg, s32 cmd)
         hs.src = ctl->src;
         fx_slf_halo_place(ctl, halo, &hs);
         fx_slf_halo_draw((FxWaveHost230*)ctl, halo, &hs);
-        for (i = 0; i < 4; i++) {
-            if (halo->stage == 1) {
-                halo->level[i] += 0x100;
-                if (halo->level[i] > 0x4000) {
-                    halo->level[i] = 0x4000;
-                }
-            }
-            if (halo->stage == 2) {
-                halo->level[i] -= 0x100;
-                if (halo->level[i] < 0) {
-                    halo->level[i] = 0x4000;
-                }
-            }
-        }
-        halo->frame++;
+        fx_slf_halo_step(halo);
     }
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_slf_update(ctl, cmd, w);
