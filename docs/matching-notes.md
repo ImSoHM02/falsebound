@@ -252,6 +252,7 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   place, one variable holding the y delta, the z delta and both sums (`sx = b->x - a->x; sx *= sx; d = b->y - a->y;
   sy = d * d; d = b->z - a->z; sz = d * d; d = sx + sy; d = sz + d;`). Named locals are numbered in reverse
   declaration order.
+- Lane S2 (2026-10-26): split webs are created after every loop IV/hoist and every CSE temp (frontend listing order: helper locals, promoted float fields, IVs and hoists, CSE temps in program order, split webs), so they number lowest; the split rule also covers inline-helper locals (a helper local with an earlier surviving web gets a low split temp for its later webs), while a copy or constant assigned first is propagated and leaves no web. Int fields of a local struct are never promoted. An inline helper is refused once its own body passes a size limit, independent of the caller's other inlines (`fx_bolts_step`).
 
 ## 5. Structure and inlining patterns
 

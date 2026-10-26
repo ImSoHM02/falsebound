@@ -1113,3 +1113,26 @@ the `v_*.py` variant files for build/v2/vr.py.
 - Tools: `build/cw/worker_tools/h2/` (`vv.py` runs a `lane_d1/v.py` variant file on this unit, `permsim.py` FPR/GPR
   numbering permutations, `--renum1` single-renumber and `--edgesearch` edge searches on a dump, `gen_d0e4.py` role
   search, variant files `v*.txt`/`vd*.txt`/`vt1.txt`; `lane_a1/mwdump.py` patched to use the lock and `/tmp/mwdump_h2.o`).
+
+## Lane S2 (2026-10-26): the split-web rule against fx_bolts_step, fx_mb_draw, fx_mb_update (nothing closed)
+
+- **No function exact, no module linked.** All three rows in `hard-functions.md` updated; `fx_bolts_step` proposed retired
+  again, back to the owner.
+- **Where split webs sit.** In the frontend listing (`build/cw/worker_tools/s2/fe.py DUMP/frontend-02-ast-final-code.txt`
+  prints it as C-like lines with the `@N` temps) the order of creation is: inline-helper locals, promoted float struct
+  fields, loop IVs and hoists (inner loops first), outer hoists, CSE temps in program order, and only then the split webs.
+  Higher `@N` = lower vreg = coloured later. So C2's lever only orders split webs among themselves and against named
+  locals; it cannot lift a value above a loop IV or a CSE temp.
+- **The rule also applies to inline-helper locals.** A helper local with an earlier surviving web has its later webs
+  split into low temps: in `fx_bolts_step`'s draw helper a probe `j = rand();` before the draw loop gave the target's three
+  registers. A copy or constant assigned first (`j = nout;`, `i = 0;`) is propagated before the split and leaves no web.
+- **`fx_bolts_step`:** the helper has no natural int value before its inner loop (the inline size limit stops the helper
+  three statements before the only int expression, `nout - 1`), so `j` cannot get its earlier web. About 75 minutes.
+- **`fx_mb_draw`:** selection order is the vreg order inside sweep 1; three colour CSE temps at the top of the ring body
+  would give exactly the target, but the frontend CSE reuses a named local holding the value, and reads at the stores put
+  the loads in the branches; aggregates are promoted too early. About 40 minutes.
+- **`fx_mb_update`:** named zeros, held zeros in `i`/`l`, nesting under `stage >= 0`, M3's one-pass loops: all unchanged.
+  About 20 minutes.
+- **Tool note:** `link_16/v.py`, `sbs.py` (and `m3/vshow.py`) did not delete their `fsc` temp folders; the copies in
+  `build/cw/worker_tools/s2/` do. `%TEMP%` held about 44,600 `fsc*` folders on 2026-10-26 (other lanes' copies too).
+- Tools: `build/cw/worker_tools/s2/` (README).
