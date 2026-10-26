@@ -15,14 +15,13 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
     FxLineOut cur;
     FxLineOut prev;
     f32 depth[12][17];
-    GfxOT* ot;
     f32 dv;
     f32 base;
-    f32 rowv;
     f32 vv;
     s32 i;
     s32 j;
     s32 m;
+    GfxOT* ot;
     u8 r0, g0, b0, a0;
     u8 r1, g1, b1, a1;
 
@@ -77,17 +76,17 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
             math_world_to_view(&(&s->rec[j].v34)[i], host->view, &tmp.pos, &depth[j][i]);
             (&s->rec[j].v34)[i] = tmp.pos;
         }
-        rowv = (f32)j * dv;
         for (i = 0; i < 16; i++) {
             dp[0] = depth[j][i];
             dp[1] = depth[j][i + 1];
+            vv = ((f32)i * dv + (f32)j * dv) - base;
             pb = (&s->rec[j].v34)[i + 1];
             pa = (&s->rec[j].v34)[i];
-            vv = ((f32)i * dv + rowv) - base;
             fx_line_quads3(cur.v, &pa, &pb, dp, w->line_w, w->line_w, w->line_k);
             for (m = 0; m < 3; m++) {
             if (i + 1 == 16) {
-                if (m == 0) {
+                switch (m) {
+                case 0:
                     q.q.v[0].color.r = r0;
                     q.q.v[0].color.g = g0;
                     q.q.v[0].color.b = b0;
@@ -104,7 +103,9 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
                     q.q.v[3].color.g = g0;
                     q.q.v[3].color.b = b0;
                     q.q.v[3].color.a = 0;
-                } else if (m >= 0 && m < 3) {
+                    break;
+                case 1:
+                case 2:
                     p3.v[0].color.r = r1;
                     p3.v[0].color.g = g1;
                     p3.v[0].color.b = b1;
@@ -121,9 +122,11 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
                     p3.v[3].color.g = g1;
                     p3.v[3].color.b = b1;
                     p3.v[3].color.a = 0;
+                    break;
                 }
             } else {
-                if (m == 0) {
+                switch (m) {
+                case 0:
                     q.q.v[0].color.r = r0;
                     q.q.v[0].color.g = g0;
                     q.q.v[0].color.b = b0;
@@ -140,7 +143,9 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
                     q.q.v[3].color.g = g0;
                     q.q.v[3].color.b = b0;
                     q.q.v[3].color.a = a0;
-                } else if (m >= 0 && m < 3) {
+                    break;
+                case 1:
+                case 2:
                     p3.v[0].color.r = r1;
                     p3.v[0].color.g = g1;
                     p3.v[0].color.b = b1;
@@ -157,6 +162,7 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
                     p3.v[3].color.g = g1;
                     p3.v[3].color.b = b1;
                     p3.v[3].color.a = 0;
+                    break;
                 }
             }
             if (m == 0) {
@@ -176,9 +182,9 @@ static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch
                 q.q.v[1].uv.u = 1.0f;
                 q.q.v[1].uv.v = vv;
                 q.q.v[2].uv.u = 1.0f;
-                q.q.v[2].uv.v = vv + 0.25f;
+                q.q.v[2].uv.v = vv + dv;
                 q.q.v[3].uv.u = 0.0f;
-                q.q.v[3].uv.v = vv + 0.25f;
+                q.q.v[3].uv.v = vv + dv;
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * dp[0]));
             } else {
                 if (i == 0) {
