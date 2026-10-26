@@ -5,8 +5,6 @@
 static void fx_orbit32_place_slf271(void* unused, FxSlf271OrbitWork* w, FxSlf271OrbitScratch* s)
 {
     s32 n;
-    s32 t28;
-    s32 t27;
     s32 i;
     s32 k;
     s32 t24;
@@ -33,8 +31,6 @@ static void fx_orbit32_place_slf271(void* unused, FxSlf271OrbitWork* w, FxSlf271
         t24 = i * 0x5863 + n * 0x7863;
         t23 = i * 0x2356 + n * 0x7956;
         t22 = i * 0x5423 + n * 0x7623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 6; k++) {
             if (q <= 0) {
                 q = 0;
@@ -54,10 +50,10 @@ static void fx_orbit32_place_slf271(void* unused, FxSlf271OrbitWork* w, FxSlf271
                 v3 = -v3;
                 v4 = -v4;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (t24 % 0x10000 <= 0x1000) {
+                ang = t24 + t23 % 0x3000;
+            } else if (t24 % 0x10000 > 0x7000 && t24 % 0x10000 < 0x9000) {
+                ang = t24 + t23 % 0x3000;
             } else {
                 ang = t24;
             }
