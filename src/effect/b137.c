@@ -12,8 +12,9 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/arc/fx_arc_init_b137.inc" /* @text 0x410 */
-#include "effect/lib/wave/fx_wave_init_b137.inc" /* @text 0x7F8 */
+/* b137's wave start with the library amp_r, uncalled: its literals open the pool (the module's own starts follow
+ * _unresolved). */
+#include "effect/lib/wave/fx_wave_init_lib137.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF2C */
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x118C */
 #include "effect/lib/wave/fx_wave_update_b137.inc" /* @text 0x1530 */
@@ -51,12 +52,19 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/wave/fx_wave_ring_draw_r2.inc" /* @text 0x4634 */
 #include "effect/lib/ring/fx_halo33_place_r3.inc" /* @text 0x4948 */
 #include "effect/lib/ring/fx_halo33_draw_r4.inc" /* @text 0x4B0C */
+/* The arc library start (b082's), uncalled: its 0.2 and 128 sit here in the pool. */
+#include "effect/lib/arc/fx_arc_init.inc"
 #include "effect/lib/arc/fx_arc_step.inc" /* @text 0x4E18 */
 #include "effect/lib/arc/fx_arc_place.inc" /* @text 0x5404 */
 #include "effect/lib/arc/fx_arc_draw.inc" /* @text 0x569C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x3E0): below */
+
+/* The module's own starts (fx_arc_init_b137 at @text 0x410, fx_wave_init_b137 at @text 0x7F8) are compiled after
+ * _unresolved: the wave start's 32.0 ends the pool. */
+static s32 fx_arc_init_b137(FxWaveCtl* ctl, s32 cmd, FxArcWork* w);
+static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w);
 
 /*
  * The effect function of b137: the start runs the wave start (fx_wave_init_b137) and the arc start
@@ -160,3 +168,6 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/arc/fx_arc_init_b137.inc"
+#include "effect/lib/wave/fx_wave_init_b137.inc"
