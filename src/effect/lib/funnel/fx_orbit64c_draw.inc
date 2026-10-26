@@ -68,12 +68,12 @@ static void fx_orbit64c_draw(FxWaveHost230* host, FxOrbit64cDrawWork* w, FxOrbit
             v = k * 0x20;
             u0 = (f32)v / 128.0f;
             u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[1].uv.u = 1.0f;
-            q.v[2].uv.u = 1.0f;
-            q.v[3].uv.u = 0.0f;
             q.v[0].uv.v = u0;
+            q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = u0;
+            q.v[2].uv.u = 1.0f;
             q.v[2].uv.v = u1;
+            q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
             math_world_to_view(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
             pe[0] = dead.pos;

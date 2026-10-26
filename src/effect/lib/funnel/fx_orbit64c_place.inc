@@ -83,10 +83,10 @@ static void fx_orbit64c_place(void* unused, FxOrbit64cWork* w, FxOrbit64cScratch
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * math_sin(a + 0x4000);
             f = f * math_sin(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * math_sin(a);
             pt.y = g;
             pt.z = f * math_sin(a + 0x4000);
