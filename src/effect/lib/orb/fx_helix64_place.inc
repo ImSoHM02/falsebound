@@ -3,6 +3,9 @@
  * amp * progress / 16384 (1.05 times that on even frames) at angles that advance by fixed steps per point
  * (from frame-dependent offsets) and is moved to the helix origin. Also copies the helix alpha and the two
  * size factors (scaled by 1 - fade).
+ * Same N = 1 library form as fx_helix64b_place (helix loop `sel`, running point counter `n` from 7 driving
+ * both angle seeds, radius computed inside the point loop) at this family's offsets, without the progress
+ * clamp: progress is read into `p` right after the amplitude test (lane SL57).
  */
 typedef struct FxHelix64Work {
     /* 0x00 */ u8 pad0[0x24];
@@ -24,8 +27,8 @@ typedef struct FxHelix64Work {
 
 typedef struct FxHelix64Scratch {
     /* 0x000 */ u8 pad0[0x124];
-    /* 0x124 */ Vec org;
-    /* 0x130 */ Vec pts[64];
+    /* 0x124 */ Vec org[1];
+    /* 0x130 */ Vec pts[1][64];
     /* 0x430 */ u8 pad430[4];
     /* 0x434 */ u8 alpha;
     /* 0x435 */ u8 pad435[3];
@@ -36,33 +39,43 @@ typedef struct FxHelix64Scratch {
 static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s)
 {
     f32 amp;
-    f32 f;
-    f32 sa;
     f32 sb;
+    f32 sa;
+    f32 f;
     s32 a1;
     s32 a2;
+    s32 b1;
+    s32 b2;
     s32 k;
+    s32 n;
+    s32 sel;
+    s32 p;
 
-    if (w->frame % 2 != 0) {
-        amp = w->amp;
-    } else {
-        amp = 1.05f * w->amp;
+    a2 = w->spin / 4 * w->frame;
+    a1 = w->spin * w->frame;
+    n = 7;
+    for (sel = 0; sel < 1; sel++) {
+        if (w->frame % 2 != 0) {
+            amp = w->amp;
+        } else {
+            amp = 1.05f * w->amp;
+        }
+        p = w->prog;
+        s->org[sel] = w->org;
+        for (k = 0; k < 64; k++) {
+            b1 = a1 + n * 0x6385;
+            b2 = a2 + n * 0x9364;
+            f = (amp * (f32)p) / 16384.0f;
+            sb = f * math_sin(b1);
+            sa = f * math_sin(b1 + 0x4000);
+            s->pts[sel][k].x = sa * math_sin(b2);
+            s->pts[sel][k].y = sb;
+            s->pts[sel][k].z = sa * math_sin(b2 + 0x4000);
+            PSVECAdd(&s->org[sel], &s->pts[sel][k], &s->pts[sel][k]);
+            n++;
+        }
+        s->alpha = w->alpha;
+        s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
     }
-    a1 = w->spin * w->frame + 0x2B8A3;
-    a2 = w->spin / 4 * w->frame + 0x407BC;
-    s->org = w->org;
-    f = (amp * (f32)w->prog) / 16384.0f;
-    for (k = 0; k < 64; k++) {
-        sb = f * math_sin(a1);
-        sa = f * math_sin(a1 + 0x4000);
-        s->pts[k].x = sa * math_sin(a2);
-        s->pts[k].y = sb;
-        s->pts[k].z = sa * math_sin(a2 + 0x4000);
-        PSVECAdd(&s->org, &s->pts[k], &s->pts[k]);
-        a1 += 0x6385;
-        a2 += 0x9364;
-    }
-    s->alpha = w->alpha;
-    s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
-    s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
 }
