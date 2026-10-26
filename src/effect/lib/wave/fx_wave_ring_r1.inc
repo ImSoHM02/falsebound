@@ -5,6 +5,8 @@
  * (starting from frame-dependent offsets), and is moved to the ring's
  * origin (the outer work area's, or the scratch's own). amp is scaled by
  * 1.05 on even frames. live is 0 while n is negative.
+ * Same library body for N = 1 as fx_wave_ring (the sel loop, the point
+ * counter from 7).
  */
 typedef struct FxWaveWork_fxwaveringr1 {
     /* 0x000 */ u8 pad0[0x20];
@@ -23,8 +25,8 @@ typedef struct FxWaveScratch_fxwaveringr1 {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ Vec dst;
     /* 0x018 */ u8 pad18[0x429C - 0x18];
-    /* 0x429C */ Vec origin;
-    /* 0x42A8 */ Vec ring[64];
+    /* 0x429C */ Vec origin[1];
+    /* 0x42A8 */ Vec ring[1][64];
     /* 0x45A8 */ s32 live;
     /* 0x45AC */ u8 flag;
 } FxWaveScratch_fxwaveringr1;
@@ -32,45 +34,51 @@ typedef struct FxWaveScratch_fxwaveringr1 {
 static void fx_wave_ring_r1(FxWaveOuter* a, FxWaveWork_fxwaveringr1* w, FxWaveScratch_fxwaveringr1* s)
 {
     f32 amp;
-    f32 rad;
-    f32 sa;
     f32 sb;
-    s32 n;
-    s32 sel;
-    s32 k;
+    f32 sa;
+    f32 f;
     s32 a1;
     s32 a2;
+    s32 b1;
+    s32 b2;
+    s32 k;
+    s32 n;
+    s32 sel;
+    s32 p;
 
-    sel = 0;
-    a1 = w->spin * w->frame + 0x2B8A3;
-    a2 = w->spin / 4 * w->frame + 0x407BC;
-    if (w->frame % 2 != 0) {
-        amp = w->amp2;
-    } else {
-        amp = 1.05f * w->amp2;
+    a2 = w->spin / 4 * w->frame;
+    a1 = w->spin * w->frame;
+    n = 7;
+    for (sel = 0; sel < 1; sel++) {
+        if (w->frame % 2 != 0) {
+            amp = w->amp2;
+        } else {
+            amp = 1.05f * w->amp2;
+        }
+        p = w->n;
+        if (p < 0) {
+            s->live = 0;
+            p = 0;
+        } else {
+            s->live = 1;
+        }
+        if (sel == 0) {
+            s->origin[sel] = a->origin;
+        } else {
+            s->origin[sel] = s->dst;
+        }
+        for (k = 0; k < 64; k++) {
+            b1 = a1 + n * 0x6385;
+            b2 = a2 + n * 0x9364;
+            f = (amp * (f32)p) / 16384.0f;
+            sb = f * math_sin(b1);
+            sa = f * math_sin(b1 + 0x4000);
+            s->ring[sel][k].x = sa * math_sin(b2);
+            s->ring[sel][k].y = sb;
+            s->ring[sel][k].z = sa * math_sin(b2 + 0x4000);
+            PSVECAdd(&s->origin[sel], &s->ring[sel][k], &s->ring[sel][k]);
+            n++;
+        }
+        s->flag = w->flag;
     }
-    n = w->n;
-    if (n < 0) {
-        s->live = 0;
-        n = 0;
-    } else {
-        s->live = 1;
-    }
-    if (sel == 0) {
-        s->origin = a->origin;
-    } else {
-        s->origin = s->dst; /* dead: sel is always 0 */
-    }
-    rad = amp * (f32)n / 16384.0f;
-    for (k = 0; k < 64; k++) {
-        sb = rad * math_sin(a1);
-        sa = rad * math_sin(a1 + 0x4000);
-        s->ring[k].x = sa * math_sin(a2);
-        s->ring[k].y = sb;
-        s->ring[k].z = sa * math_sin(a2 + 0x4000);
-        PSVECAdd(&s->origin, &s->ring[k], &s->ring[k]);
-        a1 += 0x6385;
-        a2 += 0x9364;
-    }
-    s->flag = w->flag;
 }

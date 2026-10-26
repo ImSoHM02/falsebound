@@ -38,6 +38,7 @@ static void fx_wave_fields_draw_z061(FxWaveHost* host, FxWaveWork_fxwavefieldsdr
     s32 e;
     s32 k;
     s32 m;
+    s32 tg;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -58,8 +59,9 @@ static void fx_wave_fields_draw_z061(FxWaveHost* host, FxWaveWork_fxwavefieldsdr
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
+        tg = w->tgt16[e];
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            math_world_to_view(&w->pos5c4[e], w->mtx[w->tgt16[e]], &vpx.pos, &depth);
+            math_world_to_view(&w->pos5c4[e], w->mtx[tg], &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->colb_r[e];

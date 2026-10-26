@@ -2249,7 +2249,9 @@ the code or data that holds the count. The strand effect (`fx_strands32_draw`, b
 of strips whose middle strips start at the previous strip's far corners, so the strand is seamless; the last strip uses its own
 corners and does not join (lane SL33, 2026-10-27; earlier C never joined the strips). The wave effect's helices
 (`fx_wave_helices`, b018 group) share one point counter that starts at 7 and steps once per point across all helices, so
-helix e starts at point 7 + 32e; earlier C restarted the angles per helix (lane SL73, 2026-10-27).
+helix e starts at point 7 + 32e; earlier C restarted the angles per helix (lane SL73, 2026-10-27). The z061 and b137 copies
+(`fx_wave_helices_r1`, `fx_wave_helices_b137`, twelve helices in b137) do the same; their earlier C shifted each helix's
+start by a single point step (lane SL90).
 
 ### 7.3 Dead and stripped code
 
