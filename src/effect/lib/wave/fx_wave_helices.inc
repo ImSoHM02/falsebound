@@ -9,7 +9,6 @@
 static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
     s32 spin;
-    s32 i;
     s32 e;
     s32 k;
     s32 a1;
@@ -25,22 +24,10 @@ static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
     spin = w->spin16;
     b1 = spin * w->frame + 0x2B8A3;
     b2 = spin / 4 * w->frame + 0x407BC;
-    for (i = 0; i < 4; i++) {
-        if (w->active[i * 4] == 1) {
-            w->pos5d0[i * 4] = s->rec[i * 4].v34;
-            w->mark[i * 4] = 1;
-        }
-        if (w->active[i * 4 + 1] == 1) {
-            w->pos5d0[i * 4 + 1] = s->rec[i * 4 + 1].v34;
-            w->mark[i * 4 + 1] = 1;
-        }
-        if (w->active[i * 4 + 2] == 1) {
-            w->pos5d0[i * 4 + 2] = s->rec[i * 4 + 2].v34;
-            w->mark[i * 4 + 2] = 1;
-        }
-        if (w->active[i * 4 + 3] == 1) {
-            w->pos5d0[i * 4 + 3] = s->rec[i * 4 + 3].v34;
-            w->mark[i * 4 + 3] = 1;
+    for (e = 0; e < 16; e++) {
+        if (w->active[e] == 1) {
+            w->pos5d0[e] = s->rec[e].v34;
+            w->mark[e] = 1;
         }
     }
     for (e = 0; e < 16; e++) {

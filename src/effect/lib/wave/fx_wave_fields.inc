@@ -29,22 +29,10 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
     } else {
         base = 0;
     }
-    for (i = 0; i < 4; i++) {
-        if (w->active[i * 4] == 1) {
-            w->pos418[i * 4] = s->rec[i * 4].v34;
-            w->valid[i * 4] = 1;
-        }
-        if (w->active[i * 4 + 1] == 1) {
-            w->pos418[i * 4 + 1] = s->rec[i * 4 + 1].v34;
-            w->valid[i * 4 + 1] = 1;
-        }
-        if (w->active[i * 4 + 2] == 1) {
-            w->pos418[i * 4 + 2] = s->rec[i * 4 + 2].v34;
-            w->valid[i * 4 + 2] = 1;
-        }
-        if (w->active[i * 4 + 3] == 1) {
-            w->pos418[i * 4 + 3] = s->rec[i * 4 + 3].v34;
-            w->valid[i * 4 + 3] = 1;
+    for (e = 0; e < 16; e++) {
+        if (w->active[e] == 1) {
+            w->pos418[e] = s->rec[e].v34;
+            w->valid[e] = 1;
         }
     }
     for (e = 0; e < 16; e++) {
@@ -54,7 +42,7 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
         if (t < 0x2000) {
             s->shape_alpha16[e] = w->al578[e];
         } else {
-            s->shape_alpha16[e] = w->al578[e] * (0x4000 - t) / 8192;
+            s->shape_alpha16[e] = w->al578[e] * (0x2000 - (t - 0x2000)) / 8192;
         }
         r_out = ra + fz * rb;
         r_in = ra + fo * rb;
