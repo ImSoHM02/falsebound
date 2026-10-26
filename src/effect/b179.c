@@ -961,19 +961,18 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
  */
 static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
-    s32 spin;
-    s32 boost;
+    int i;
     s32 a = 0x5863;
     s32 b = 0x2356;
     s32 c = 0x5423;
+    s32 spin;
+    s32 boost;
     s32 p;
-    s32 q;
     s32 bb;
-    int i;
+    s32 q;
     f32 r;
     f32 y;
     f32 h;
-    f32 t;
 
     spin = w->sturn * w->frame;
     boost = ((0x80 - w->scol[3]) * w->sfade) / 16384;
@@ -993,8 +992,7 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
         }
         y = r * fn_800A99F4(a + 0x4000);
         h = r * fn_800A99F4(a);
-        t = w->ssize1 + w->ssize2 * fn_800A99F4(c);
-        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * t;
+        s->ssize[i] = w->ssize0 + fn_800A99F4(q) * (w->ssize1 + w->ssize2 * fn_800A99F4(c));
         bb = b + spin;
         s->spos[i].x = h * fn_800A99F4(bb);
         s->spos[i].y = h * fn_800A99F4(bb + 0x4000);
@@ -1005,9 +1003,9 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
         } else {
             s->salpha[i] = ((0x4000 - q) * (w->scol[3] + boost)) / 8192;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }
 /* @text 0x2F08 */
@@ -1022,11 +1020,15 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     Vec vp;
     f32 depth;
     GfxOT* ot;
+    int i;
     s32 spin;
     s32 a;
-    int i;
-    f32 sz;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     f32 su;
+    f32 sz;
     f32 sv;
 
     ot = fn_800A1998();
@@ -1058,11 +1060,15 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 192; i++) {
         if (w->sprog[i] > 0 && w->sprog[i] < 0x4000) {
-            q.color.r = w->scol[0];
-            q.color.g = w->scol[1];
-            q.color.b = w->scol[2];
-            q.color.a = s->salpha[i];
-            a = i * 0x1850 + ((i % 3) * 0x850 + spin);
+            a = i * 0x1850 + (i % 3) * 0x850 + spin;
+            cr = w->scol[0];
+            cg = w->scol[1];
+            cb = w->scol[2];
+            ca = s->salpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
             math_world_to_view(&s->spos[i], ctl->view, &p2.pos, &depth);
             vp = p2.pos;
             sz = s->ssize[i];
