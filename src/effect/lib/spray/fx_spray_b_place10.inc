@@ -12,19 +12,16 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     Vec off;
     s32 i;
     s32 j;
+    s32 n;
     s32 q;
     s32 lap;
     s32 a1;
     s32 b1;
     s32 a2;
     s32 b2;
-    s32 sa;
-    s32 sb;
-    u32 u;
-    u32 v;
-    s32 n;
-    f32 k9C;
+    s32 k;
     f32 k90;
+    f32 k9C;
     f32 kA0;
     f32 kk;
     f32 k30;
@@ -38,15 +35,12 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
     k9C = w->k9C;
     t = w->frame * w->spin_a;
     k90 = w->k90;
-    sa = 0x1D745;
     kk = k90 * w->k98;
     k30 = 0.3f * k9C;
     kA0 = w->kA0;
-    sb = 0x1905E;
-    v = 0x2005E;
-    u = 0x2B045;
+    k = 7;
     n = 7;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < 10; i++, n++) {
         q = w->prog10[i];
         if (q > 0x4000) {
             q = 0x4000;
@@ -54,27 +48,27 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
             q = 0;
         }
         lap = w->lap10[i];
-        a1 = sa + lap * 0x6862;
-        b1 = sb + lap * 0x4225;
+        a1 = n * 0x4353 + lap * 0x6862;
+        b1 = n * 0x3932 + lap * 0x4225;
         r1 = w->k94 + (f32)__fabs(k90 * math_sin(q));
         fx = r1 * math_sin(a1);
         fy = r1 * math_sin(a1 + 0x4000);
-        cen.y = fx;
         cen.x = fy * math_sin(b1);
+        cen.y = fx;
         cen.z = fy * math_sin(b1 + 0x4000);
         PSVECAdd(&w->center, &cen, &cen);
         r2 = w->k94 + (f32)__fabs(kk * math_sin(q));
-        for (j = 0; j < 10; j++) {
-            a2 = w->lap10[i] * 0x3583 + (n * u + t);
-            b2 = w->lap10[i] * 0x6837 + (n * v + t);
+        for (j = 0; j < 10; j++, k++) {
+            a2 = n * (k * 0x6253) + t;
+            b2 = n * (k * 0x4932) + t;
+            a2 += w->lap10[i] * 0x3583;
+            b2 += w->lap10[i] * 0x6837;
             fx = r2 * math_sin(a2);
             fy = r2 * math_sin(a2 + 0x4000);
-            off.y = fx;
             off.x = fy * math_sin(b2);
+            off.y = fx;
             off.z = fy * math_sin(b2 + 0x4000);
             PSVECAdd(&cen, &off, &s->pts[i][j]);
-            u += 0x6253;
-            v += 0x4932;
             s->size[i][j] = kA0 + (k9C * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a2));
         }
         if (q < 0x800) {
@@ -91,8 +85,5 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         } else {
             s->alpha2[i] = (w->amax10b * (0x4000 - q)) / 8192;
         }
-        sa += 0x4353;
-        n++;
-        sb += 0x3932;
     }
 }
