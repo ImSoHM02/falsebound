@@ -16,8 +16,8 @@ static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scr
     s32 tw = w->sph_tw;
     s32 th = w->sph_th;
     s32 fu = FX_MOD(frame * 4, tw);
-    s16 du = FX_DIV(tw, w->sph_nu);
     s32 fv = FX_MOD(frame * 4, th);
+    s16 du = FX_DIV(tw, w->sph_nu);
     s16 dv = FX_DIV(th, w->sph_nv);
     const s16 u0 = w->sph_u0;
     const s16 v0 = w->sph_v0;
