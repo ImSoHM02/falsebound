@@ -25,6 +25,18 @@
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
 /* @text 0x28 _unresolved */
 
+/* The start's attachment points (an inline helper in the original, as in b115/b123: its values are temporaries). */
+static inline void fx_b178_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_80095844(t0, 0, 1);
+    fn_80095844(t1, 0, 1);
+}
+
 /*
  * The effect function of b178: the start sets debug level 4, clears the controller, sets attachment point 0 of both
  * targets to joint 1 and returns the result of the init. Each frame it updates the end points (the attachment points
@@ -58,10 +70,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = effect_get_arg_c();
-        hb = effect_get_arg_b();
-        fn_80095844(ha, 0, 1);
-        fn_80095844(hb, 0, 1);
+        fx_b178_attach_points();
         return fx_b178_init(ctl, cmd, w);
     }
     ctl->running = 0;
