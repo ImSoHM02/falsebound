@@ -35,19 +35,18 @@ typedef struct FxDiscs16Scratch {
 
 static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s)
 {
-    s32 off = 0;
     s32 i;
     s32 j;
     s32 k;
     s32 p;
     s32 a;
     s32 b;
-    s32 c1 = 0;
-    s32 c2 = 0;
+    s32 c;
+    s32 off = 0;
     f32 amp = 1.0f;
-    f32 f;
     f32 fa;
     f32 fb;
+    f32 f;
 
     if (w->frame % 2 != 0) {
         off = w->ph;
@@ -55,8 +54,8 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
     }
     for (i = 0; i < 16; i++) {
         p = w->prog[i];
-        a = c1 + w->laps[i] * 0x7863;
-        b = c2 + w->laps[i] * 0x7956;
+        a = i * 0x5863 + w->laps[i] * 0x7863;
+        b = i * 0x2356 + w->laps[i] * 0x7956;
         if (p <= 0) {
             p = 0;
         } else if (p >= 0x4000) {
@@ -76,19 +75,18 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
             }
             f *= amp;
             for (k = 0; k <= 16; k++) {
-                a = off + (k * 0x10000) / 16;
-                s->sin_t[i][j][k] = f * math_sin(a);
-                s->cos_t[i][j][k] = f * math_sin(a + 0x4000);
+                c = off + (k * 0x10000) / 16;
+                s->sin_t[i][j][k] = f * math_sin(c);
+                s->cos_t[i][j][k] = f * math_sin(c + 0x4000);
             }
         }
         if (p < 0x3000) {
             s->alpha_a[i] = w->c63f;
             s->alpha_b[i] = w->c643;
         } else {
-            s->alpha_a[i] = (w->c63f * (0x4000 - p)) / 4096;
-            s->alpha_b[i] = (w->c643 * (0x4000 - p)) / 4096;
+            p = 0x4000 - p;
+            s->alpha_a[i] = (w->c63f * p) / 4096;
+            s->alpha_b[i] = (w->c643 * p) / 4096;
         }
-        c1 += 0x5863;
-        c2 += 0x2356;
     }
 }
