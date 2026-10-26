@@ -279,6 +279,8 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - The data pragma can go **right before `_unresolved`** instead of after `fxlib.h`: the library bodies above it keep their
   jump tables (and other writable statics) in `.data` while `_unresolved`'s writable colours go to `.rodata` (z008: `.data`
   0x20-byte table kept, `data_check` clean in the writable form; lane SL7). It does not help b176/z098: their table belongs to `_unresolved` itself (ruled 2026-10-27, hard-functions.md).
+  When a library body above `_unresolved` has writable statics too (`fx_burst_step` with an empty `FX_BURST_COLOR_QUAL`), put the
+  pragma right before that body's include instead, or its statics go to `.data` (b159: every later pool offset 8 short; lane SL12).
 
 ### 4c. Inline mode
 
