@@ -701,8 +701,6 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
     FxQuadCP q;
     FxProjSlot tmpx;
     GfxPrim dead;
-    Vec pa;
-    Vec pb;
     f32 dp[2];
     s32 k;
     s32 m;
@@ -745,9 +743,7 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         }
         dp[0] = depth[k];
         dp[1] = depth[k + 1];
-        pb = s->line[k + 1];
-        pa = s->line[k];
-        fx_line_quads(cur.v, &pa, &pb, dp, w->wl, w->wl, w->kl);
+        fx_line_quads(cur.v, s->line[k], s->line[k + 1], dp, w->wl, w->wl, w->kl);
         for (m = 0; m < 4; m++) {
             if (m < 2) {
                 if (m >= 0) {

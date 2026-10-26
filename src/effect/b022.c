@@ -677,8 +677,6 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     FxLineOut cur;
     FxLineOut prev;
     GfxPrim dead;
-    Vec pa;
-    Vec pb;
     f32 dp[2];
     FxProjSlot tmpx;
     FxQuadCP q;
@@ -846,9 +844,7 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 }
                 dp[0] = depth[k];
                 dp[1] = depth[k + 1];
-                pb = s->col[i][k + 1];
-                pa = s->col[i][k];
-                fx_line_quads(cur.v, &pa, &pb, dp, w->wl, w->wl, w->kl);
+                fx_line_quads(cur.v, s->col[i][k], s->col[i][k + 1], dp, w->wl, w->wl, w->kl);
                 if (k == 0) {
                     q.v[0].pos = cur.v[m * 4];
                     q.v[1].pos = cur.v[m * 4 + 1];
