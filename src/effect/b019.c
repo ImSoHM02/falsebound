@@ -7,6 +7,7 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb19.h>
+#include <effect/lib/fxspire.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -25,6 +26,8 @@
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x406C */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4380 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x4544 */
+/* Uncalled library body: only its pool literals (1.5f, 1.3f) remain, before the swarm place's. */
+#include "effect/lib/spire/fx_spire_bolts_place.inc"
 #include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4850 */
 #include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4ABC */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
@@ -66,6 +69,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->ry = 0;
             ctl->rz = 0;
             fx_set_target_joints2(0x15, 1, 1);
+            /* a literal 0 on this path, while a failed init returns its own value through the shared epilogue */
+            ret = 0;
         }
         return ret;
     }

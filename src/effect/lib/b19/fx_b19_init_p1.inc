@@ -38,7 +38,7 @@ static s32 fx_b19_init_p1(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     w->hour = 0x12;
     w->min = 0;
     w->sec = 0;
-    w->time = w->hour * 3600 + (w->min * 60 + w->sec);
+    w->time = w->hour * 3600 + w->min * 60 + w->sec;
     w->time_rate = 0x1E0;
     w->hand[0] = 0;
     w->hand[1] = 0;
@@ -52,7 +52,7 @@ static s32 fx_b19_init_p1(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     w->end_h = 0x18;
     w->end_m = 0;
     w->end_s = 0;
-    w->end_time = w->end_h * 3600 + (w->end_m * 60 + w->end_s);
+    w->end_time = w->end_h * 3600 + w->end_m * 60 + w->end_s;
     w->width[0] = 6.0f;
     w->len[0] = 6.0f;
     w->width[1] = 3.0f;

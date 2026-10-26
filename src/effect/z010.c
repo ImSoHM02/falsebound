@@ -8,6 +8,7 @@
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxorb64.h>
 #include <effect/lib/fxb19.h>
+#include <effect/lib/fxspire.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -27,6 +28,8 @@
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x4224 */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4538 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x46FC */
+/* Uncalled library body: only its pool literals (1.5f, 1.3f) remain, before the swarm place's. */
+#include "effect/lib/spire/fx_spire_bolts_place.inc"
 #include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4A08 */
 #include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4C74 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
