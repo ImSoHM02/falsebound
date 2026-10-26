@@ -13,7 +13,6 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     Vec off;
     f32 amp;
     f32 amp2;
-    f32 ang;
     f32 ka;
     f32 kb;
     f32 ra;
@@ -23,6 +22,7 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     f32 fa;
     f32 fb;
     f32 t;
+    f32 ang;
     s32 a;
     s32 b;
     s32 c;
@@ -34,9 +34,10 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     int k;
     Vec* pt;
 
-    amp = w->coil;
+    r = w->coil;
+    amp = r;
     kb = 0.0f;
-    amp2 = 1.5f * amp;
+    amp2 = 1.5f * r;
     ka = kb;
     ang = kb;
     b = 0;
