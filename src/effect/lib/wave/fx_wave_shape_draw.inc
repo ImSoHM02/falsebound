@@ -76,14 +76,14 @@ static void fx_wave_shape_draw(FxWaveHost230* host, FxWaveWork* w, FxWaveScratch
                 q.v[1].pos = vpx.pos;
                 q.v[2].pos = vpx.pos;
                 q.v[3].pos = vpx.pos;
-                q.v[0].pos.x += s->out_sin[k];
-                q.v[0].pos.y += s->out_cos[k];
-                q.v[1].pos.x += s->out_sin[k + 1];
-                q.v[1].pos.y += s->out_cos[k + 1];
-                q.v[2].pos.x += s->in_sin[k + 1];
-                q.v[2].pos.y += s->in_cos[k + 1];
-                q.v[3].pos.x += s->in_sin[k];
-                q.v[3].pos.y += s->in_cos[k];
+                q.v[0].pos.x += s->halo_sin[m][k];
+                q.v[0].pos.y += s->halo_cos[m][k];
+                q.v[1].pos.x += s->halo_sin[m][k + 1];
+                q.v[1].pos.y += s->halo_cos[m][k + 1];
+                q.v[2].pos.x += s->halo_sin[m + 1][k + 1];
+                q.v[2].pos.y += s->halo_cos[m + 1][k + 1];
+                q.v[3].pos.x += s->halo_sin[m + 1][k];
+                q.v[3].pos.y += s->halo_cos[m + 1][k];
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
             }
         }

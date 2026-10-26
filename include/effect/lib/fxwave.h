@@ -206,10 +206,8 @@ typedef struct FxWaveScratch {
     /* 0x5B94 */ u8 flag;
     /* 0x5B95 */ u8 pad5b95[3];
     /* 0x5B98 */ Vec point0;
-    /* 0x5BA4 */ f32 out_sin[33];
-    /* 0x5C28 */ f32 in_sin[33];
-    /* 0x5CAC */ f32 out_cos[33];
-    /* 0x5D30 */ f32 in_cos[33];
+    /* 0x5BA4 */ f32 halo_sin[2][33]; /* [0] outer, [1] inner radius */
+    /* 0x5CAC */ f32 halo_cos[2][33];
     /* 0x5DB4 */ u8 shape_alpha;
 } FxWaveScratch;
 
