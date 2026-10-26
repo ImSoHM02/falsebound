@@ -14,6 +14,10 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     s32 i;
     f32 sx;
     f32 sy;
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 a;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -39,14 +43,18 @@ static void fx_spire_sprites_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
         if (s->alpha128[i] != 0) {
-            q.color.r = w->col_a[0];
-            q.color.g = w->col_a[1];
-            q.color.b = w->col_a[2];
-            q.color.a = s->alpha128[i];
+            r = w->col_a[0];
+            g = w->col_a[1];
+            b = w->col_a[2];
+            a = s->alpha128[i];
+            q.color.r = r;
+            q.color.g = g;
+            q.color.b = b;
+            q.color.a = a;
             math_world_to_view(&s->pts128[i], w->mtx1, &tmpx.pos, &depth);
             c = tmpx.pos;
-            sx = s->size1[i];
             sy = s->size2[i];
+            sx = s->size1[i];
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[0].pos.x -= sx;
