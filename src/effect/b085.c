@@ -108,19 +108,14 @@ typedef struct B085Scratch {
 } B085Scratch; /* size 0x7840 */
 
 /* The prims the draw functions build on the stack. */
-typedef struct B085Point { /* a point prim that is set up and never submitted (tag 0x28) */
-    GfxPrim hdr;
-    GXColor c0;
-} B085Point;
-
 typedef struct B085Line { /* two coloured vertices (set up and never submitted here) */
     GfxPrim hdr;
     GXColor c0;
     Vec p0;
     GXColor c1;
     Vec p1;
-    u8 tail[0x10];
-} B085Line;
+    u8 tail[0x8];
+} B085Line; /* tag 0x38: 56 bytes */
 
 typedef struct B085Quad { /* a textured quad */
     GfxPrim hdr;
@@ -461,20 +456,18 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
  */
 static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    Vec d;
-    Vec l;
     Vec o;
+    Vec l;
+    Vec d;
     int i;
-    int p;
     int q;
+    int p;
     int a = 0x5863;
     int b = 0x2356;
     int c = 0x5423;
     f32 r;
     f32 y;
     f32 x;
-    f64 ga;
-    f64 gb;
 
     for (i = 0; i < 64; i++) {
         p = fx->prog_a[i];
@@ -495,13 +488,10 @@ static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
         l.y = (d.y * (f32)q) / 16384.0f;
         l.z = (d.z * (f32)q) / 16384.0f;
         if (p < 0x4000) {
-            ga = fx_fabs(fx->w_b * fn_800A99F4(c));
-            gb = fx_fabs(fx->w_a * fn_800A99F4(c));
-            r = fn_800A99F4(p) * (fx->r_a + (f32)gb) + fn_800A99F4(q) * (fx->r_b + (f32)ga);
+            r = fn_800A99F4(p) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c))) + fn_800A99F4(q) * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)));
         } else {
-            ga = fx_fabs(fx->w_b * fn_800A99F4(c));
             r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * fn_800A99F4(c)))) / 16384.0f
-                + ((f32)q * (fx->r_b + (f32)ga)) / 16384.0f;
+                + ((f32)q * (fx->r_b + (f32)fx_fabs(fx->w_b * fn_800A99F4(c)))) / 16384.0f;
         }
         y = r * fn_800A99F4(a + 0x4000);
         x = r * fn_800A99F4(a);
@@ -517,9 +507,9 @@ static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
             s->alpha[i] = (fx->col[3] * (0x4000 - q)) / 8192;
         }
         s->alpha[i] = fx->col[3];
-        b += 0x5358;
         c += 0x5853;
         a += 0x2358;
+        b += 0x5358;
     }
 }
 
@@ -531,12 +521,11 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
     B085Quad q;
-    B085Point pt;
-    Vec view;
+    FxPrim1 pt;
     Vec v;
     f32 depth;
-    int spin = fx->spin * fx->frame;
     int i;
+    int spin = fx->spin * fx->frame;
 
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
@@ -567,8 +556,12 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
         if (fx->prog_a[i] > 0 && fx->prog_b[i] < 0x4000) {
             int ang;
             f32 sc;
-            f32 c;
             f32 d;
+            f32 c;
+            u8 cr;
+            u8 cg;
+            u8 cb;
+            u8 ca;
 
             if (i % 2 != 0) {
                 prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
@@ -593,13 +586,17 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.uv3.v = 1.0f;
                 prim_set_blend_mode(&q.hdr, 0);
             }
-            q.color.r = fx->col[0];
-            q.color.g = fx->col[1];
-            q.color.b = fx->col[2];
-            q.color.a = s->alpha[i];
-            ang = (i % 3) * 0x850 + spin + i * 0x1850;
-            math_world_to_view(&s->pos[i], w->view, &view, &depth);
-            v = view;
+            ang = i * 0x1850 + (i % 3) * 0x850 + spin;
+            cr = fx->col[0];
+            cg = fx->col[1];
+            cb = fx->col[2];
+            ca = s->alpha[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            math_world_to_view(&s->pos[i], w->view, &pt.pos, &depth);
+            v = pt.pos;
             sc = s->size[i];
             c = sc * fn_800A99F4(ang - 0x2000);
             d = sc * fn_800A99F4(ang + 0x2000);
@@ -666,13 +663,12 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
     B085Quad q;
-    Vec view;
-    B085Point pt;
+    FxPrim1 pt;
     Vec v;
     f32 depth;
-    int spin = fx->aspin * fx->frame;
     int i;
     int j;
+    int spin = fx->aspin * fx->frame;
 
     pt.hdr.flags = 0;
     pt.hdr.tag = 0x28;
@@ -704,16 +700,24 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
             if (fx->aprog[i][j] > 0 && fx->aprog[i][j] < 0x4000) {
                 int ang;
                 f32 sc;
-                f32 c;
                 f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
 
-                q.color.r = fx->acol[0];
-                q.color.g = fx->acol[1];
-                q.color.b = fx->acol[2];
-                q.color.a = s->aalpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->apos[i][j], w->view, &view, &depth);
-                v = view;
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->acol[0];
+                cg = fx->acol[1];
+                cb = fx->acol[2];
+                ca = s->aalpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->apos[i][j], w->view, &pt.pos, &depth);
+                v = pt.pos;
                 sc = s->asize[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
                 d = sc * fn_800A99F4(ang + 0x2000);
@@ -742,18 +746,18 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
  */
 static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
     int i;
     int j;
+    int k;
+    int p;
+    int q;
+    s32 a = 0x5863;
+    s32 b = 0x2356;
+    s32 c = 0x5423;
 
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
-            int p = fx->bprog[i][j];
-            int q;
-            int k;
-
+            p = fx->bprog[i][j];
             if (p > 0x4000) {
                 p = 0x4000;
             } else if (p <= 0) {
@@ -764,13 +768,11 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
                 f32 r;
                 f32 y;
                 f32 x;
-                f32 t;
 
                 r = fx->br0 * fn_800A99F4(q);
                 y = r * fn_800A99F4(a + 0x4000);
                 x = r * fn_800A99F4(a);
-                t = fx->br3 + (fx->br2 + fx->br4 * fn_800A99F4(c));
-                s->bsize[i][j] = fn_800A99F4(q) * t;
+                s->bsize[i][j] = fn_800A99F4(q) * (fx->br3 + (fx->br2 + fx->br4 * fn_800A99F4(c)));
                 s->bpos[i][j][k].x = x * fn_800A99F4(b);
                 s->bpos[i][j][k].y = y + fx->br1 * fn_800A99F4((s32)(1.5f * (f32)q));
                 s->bpos[i][j][k].z = x * fn_800A99F4(b + 0x4000);
@@ -782,9 +784,9 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
                 }
                 q -= fx->bstep;
             }
+            c += 0x5853;
             a += 0x2358;
             b += 0x5358;
-            c += 0x5853;
         }
     }
 }
@@ -796,15 +798,14 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
 static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = fn_800A1998();
-    B085Point pt;
+    FxPrim1 pt;
     B085Quad q;
     B085Line ln;
     Vec v;
-    Vec view;
     f32 depth;
-    int spin = fx->bspin * fx->frame;
     int i;
     int j;
+    int spin = fx->bspin * fx->frame;
 
     pt.hdr.flags = 0;
     pt.hdr.tag = 0x28;
@@ -868,16 +869,24 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
             if (fx->bprog[i][j] > 0 && fx->bprog[i][j] < 0x4000) {
                 int ang;
                 f32 sc;
-                f32 c;
                 f32 d;
+                f32 c;
+                u8 cr;
+                u8 cg;
+                u8 cb;
+                u8 ca;
 
-                q.color.r = fx->bcol[0];
-                q.color.g = fx->bcol[1];
-                q.color.b = fx->bcol[2];
-                q.color.a = s->balpha[i][j];
-                ang = (j % 3) * 0x850 + spin + j * 0x1850;
-                math_world_to_view(&s->bpos[i][j][0], w->view, &view, &depth);
-                v = view;
+                ang = j * 0x1850 + (j % 3) * 0x850 + spin;
+                cr = fx->bcol[0];
+                cg = fx->bcol[1];
+                cb = fx->bcol[2];
+                ca = s->balpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                math_world_to_view(&s->bpos[i][j][0], w->view, &pt.pos, &depth);
+                v = pt.pos;
                 sc = s->bsize[i][j];
                 c = sc * fn_800A99F4(ang - 0x2000);
                 d = sc * fn_800A99F4(ang + 0x2000);
