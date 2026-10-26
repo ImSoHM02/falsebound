@@ -7,12 +7,12 @@
 static s32 fx_arc_init(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
 {
     s32 ret;
-    s32 h;
     s32 i;
+    s32 slot;
     s32 j;
     s32 k;
-    s32 slot;
-    s32* id;
+    s32 h;
+    s32 m;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x31);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -112,13 +112,12 @@ static s32 fx_arc_init(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
     h = effect_get_arg_c();
     slot = 1;
     for (j = 0; j < w->nids; j++) {
-        id = &w->ids[FX_MOD((j + 7) * 13, w->nids)][0];
-        for (k = 0; k < 2; k++) {
-            battle_model_set_attach_joint(h, slot, id[k]);
+        m = FX_MOD((j + 7) * 13, w->nids);
+        for (k = 0; k < 2; k++, slot++) {
+            battle_model_set_attach_joint(h, slot, w->ids[m][k]);
             if (slot == 0xC) {
                 break;
             }
-            slot++;
         }
         if (slot == 0xC) {
             break;
