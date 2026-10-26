@@ -49,14 +49,14 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
         for (j = 0; j < 10; j++, n++) {
             a = n * 0x4953;
             b = n * 0x9932;
-            r1 = w->k80 + (f32)__fabs(k7c * math_sin(q));
+            r1 = w->k80 + (f32)fx_fabs(k7c * math_sin(q));
             fx = r1 * math_sin(a);
             fy = r1 * math_sin(a + 0x4000);
             cen.x = fy * math_sin(b);
             cen.y = fx;
             cen.z = fy * math_sin(b + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
-            r2 = w->k80 + (f32)__fabs(kk * math_sin(q));
+            r2 = w->k80 + (f32)fx_fabs(kk * math_sin(q));
             sz = k8c + (k88 * (f32)q) / 16384.0f;
             for (k = 0; k < 5; k++, m++) {
                 a = t + n * (m * 0x9253);
