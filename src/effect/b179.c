@@ -690,8 +690,9 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     s32 ang2;
     s32 wob;
 
-    r0 = (w->mb_r0 * (f32)w->grow) / 16384.0f;
-    r1 = (w->mb_r1 * (f32)w->grow) / 16384.0f;
+    ang = w->grow;
+    r0 = (w->mb_r0 * (f32)ang) / 16384.0f;
+    r1 = (w->mb_r1 * (f32)ang) / 16384.0f;
     for (j = 0; j <= 16; j++) {
         w->ramp[j] = (w->shell_col[3] * w->shell_on) / 16384;
     }
