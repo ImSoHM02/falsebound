@@ -8,7 +8,6 @@
  */
 static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratch* s)
 {
-    GfxOT* ot;
     FxQuad1C q;
     u8 cr;
     u8 cg;
@@ -19,9 +18,10 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
     Vec vp;
     Vec vp2;
     f32 depth;
-    s32 i;
-    s32 a;
     s32 m;
+    s32 a;
+    GfxOT* ot;
+    s32 i;
     f32 sz;
     f32 su;
     f32 sv;
