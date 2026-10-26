@@ -16,7 +16,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxKuriWork* w = (FxKuriWork*)(ctl + 1);
     FxFadeWork* fade = (FxFadeWork*)(w + 1);
-    Vec pt[2];
+    Vec pt[3];
     Vec dir;
     s32 i;
     s32 ret;
@@ -61,7 +61,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_kuri_fade_update(ctl, cmd, fade);
     }
     if (ctl->frame >= 0x4A && w->stage < 0x10000) {
-        fx_kuri_step(ctl, cmd, w);
+        fx_kuri_step(arg, cmd, w);
     }
     if (ctl->frame >= 0 && fade->w1c < 1) {
         fade->w1c = 1;
