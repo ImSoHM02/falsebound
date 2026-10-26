@@ -245,3 +245,20 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
     w->lcol[2] = 0;
     return ret;
 }
+/* Lets a module include two scr80 starts (b027: the library start uncalled, then its own). */
+#undef FX_SCR80_INIT
+#undef SCR80_TEX3
+#undef SCR80_K54
+#undef SCR80_R84
+#undef SCR80_RFC
+#undef SCR80_R2228
+#undef SCR80_C3478_0
+#undef SCR80_C3478_1
+#undef SCR80_C3478_2
+#undef SCR80_F3468
+#undef SCR80_F346C
+#undef SCR80_F3480
+#undef SCR80_K347C
+#undef SCR80_H4
+#undef SCR80_H8
+#undef SCR80_C3DD8_3

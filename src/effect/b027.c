@@ -10,7 +10,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr80/fx_scr80_init_p1.inc" /* @text 0x4E4 */
+/* The scr80 library start (b028's), uncalled (the linker strips it): its 128.0f precedes 8.0f and 6.0f in the pool. */
+#include "effect/lib/scr80/fx_scr80_init.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xF14 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x10B0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1310 */
@@ -21,6 +22,8 @@
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2E64 */
 #include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x31CC */
 #include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3414 */
+/* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
+#include "effect/lib/scr9/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3840 */
 #include "effect/lib/scr80/fx_scr80_orbit_draw.inc" /* @text 0x3C94 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x4030 */
@@ -33,6 +36,7 @@
 #include "effect/lib/scr80/fx_s80b_step.inc" /* @text 0x53E8 */
 #include "effect/lib/scr80/fx_s80b_place.inc" /* @text 0x5698 */
 #include "effect/lib/scr80/fx_s80b_draw.inc" /* @text 0x5A64 */
+#include "effect/lib/scr80/fx_s80b_dead.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 /*
@@ -42,6 +46,8 @@
  * fade-out at 0x5A; the beam reaches stage 2 at 0x38, 4 at 0x3C, its trail points stop restarting at 0x41, it fades
  * from 0x78 and is over at 0xA0. Each frame also sets debug variable 11 to 2 (dbg_overlay_set(2)).
  */
+/* The module's own start (at 0x4E4) is compiled after _unresolved: its literals end the pool. */
+static s32 fx_scr80_init_p1(void* unused0, s32 unused1, FxScr80Top* w);
 s32 _unresolved(FxB027Top* w, s32 cmd)
 {
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
@@ -155,3 +161,4 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     }
     return ret;
 }
+#include "effect/lib/scr80/fx_scr80_init_p1.inc" /* @text 0x4E4 */

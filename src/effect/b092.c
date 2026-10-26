@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr/fx_scrmesh_init_p1.inc" /* @text 0x43C */
+#include "effect/lib/scr/fx_scrmesh_init_lib.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDEC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF88 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11E8 */
@@ -20,6 +20,8 @@
 #include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C98 */
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x3008 */
 #include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3250 */
+/* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
+#include "effect/lib/scr9/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x367C */
 #include "effect/lib/funnel/fx_orbit64b_draw.inc" /* @text 0x3AD0 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
@@ -35,16 +37,17 @@
 #define BM_TOP FxScrMeshTop
 #define BM_INIT fx_scrmesh_init_p1
 #define BM_STEP fx_scrmesh_step
-#define BM_LOCALS Vec vb; Vec va;
+/* Three points, two used: the frame keeps all 36 bytes (temps at 0x38, not 0x30). */
+#define BM_LOCALS Vec pt[3];
 #define BM_JOINTS fx_set_target_joints3(0x2A, 0x23, 1, 1);
 #define BM_SRCSUB battle_model_attach_pos(t1, 0, &w->ctl.p2); \
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #define BM_POS battle_model_attach_pos(t0, 0, &b->sel[0]); \
     battle_model_attach_pos(t0, 1, &b->sel[1]); \
     if (w->ctl.frame < 0x4E) { \
-        battle_model_attach_pos(t0, 0, &va); \
-        battle_model_attach_pos(t0, 1, &vb); \
-        PSVECAdd(&va, &vb, &w->ctl.src); \
+        battle_model_attach_pos(t0, 0, &pt[0]); \
+        battle_model_attach_pos(t0, 1, &pt[1]); \
+        PSVECAdd(&pt[0], &pt[1], &w->ctl.src); \
         w->ctl.src.x = w->ctl.src.x / 2.0f; \
         w->ctl.src.y = w->ctl.src.y / 2.0f; \
         w->ctl.src.z = w->ctl.src.z / 2.0f; \
@@ -56,4 +59,7 @@
     if (w->ctl.frame >= 0x78 && b->flag_a == 0) { b->flag_a = 1; } \
     if (w->ctl.frame >= 0xAA && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
     if (w->ctl.frame >= 0xD2 && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+/* The module's own start (at 0x43C) is compiled after _unresolved: its literals end the pool. */
+static s32 fx_scrmesh_init_p1(void* unused0, s32 unused1, FxScrMeshTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"
+#include "effect/lib/scr/fx_scrmesh_init_p1.inc" /* @text 0x43C */
