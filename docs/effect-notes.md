@@ -256,6 +256,8 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - An unowned run of literals right after the pool prefix is a stripped library start state: a `*_dead.inc` stand-in, or the
   real library init included uncalled (section 5). A slot whose only users are inits, between two library bodies, is one.
 - A literal block shared word for word by sibling modules whose starts use other values is an uncalled library start: include it at the block's place and move each module's own start after `_unresolved` (duet trio; lane D1).
+- One `_unresolved` static that sits among the bodies' templates, apart from its siblings, belongs to a `static inline`
+  helper defined at that place in the source (z008's screen fade `fx_bgd_fade_step`, lane SL3).
 - A stripped library body can also be restored by including a real body nothing calls (`fx_tails_step` in b059/b167-b169).
 - A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
 - A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
