@@ -53,21 +53,20 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         r1 = w->k94 + (f32)__fabs(k90 * math_sin(q));
         fx = r1 * math_sin(a1);
         fy = r1 * math_sin(a1 + 0x4000);
-        cen.y = fx;
         cen.x = fy * math_sin(b1);
+        cen.y = fx;
         cen.z = fy * math_sin(b1 + 0x4000);
         PSVECAdd(&w->center, &cen, &cen);
         r2 = w->k94 + (f32)__fabs(kk * math_sin(q));
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < 10; j++, k++) {
             a2 = n * (k * 0x6253) + t + w->lap10[i] * 0x3583;
             b2 = n * (k * 0x4932) + t + w->lap10[i] * 0x6837;
             fx = r2 * math_sin(a2);
             fy = r2 * math_sin(a2 + 0x4000);
-            off.y = fx;
             off.x = fy * math_sin(b2);
+            off.y = fx;
             off.z = fy * math_sin(b2 + 0x4000);
             PSVECAdd(&cen, &off, &s->pts[i][j]);
-            k++;
             s->size[i][j] = kA0 + (k9C * (f32)q) / 16384.0f + (f32)__fabs(k30 * math_sin(a2));
         }
         if (q < 0x800) {
