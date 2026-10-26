@@ -263,6 +263,10 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
 - A stand-in that must put a literal before a template needs two functions: templates are pooled at parse, literals at compile (`b178/fx_b178_field_dead.inc`).
 - A product with a reciprocal constant in a loop puts its literal where the hoisted invariant lands; the division form keeps
   source order.
+- In the writable-colour form non-const statics land in `.rodata` in declaration order, after the const ones only if declared
+  later. Loads from a writable static stay below earlier stores through `w` while pool literals hoist past them: if the
+  target loads a static `Vec`/colour template late but its literals early, the template is non-const too (z180's four pose
+  `Vec`s; two equal colours used in two cases are two statics there).
 
 ### 4c. Inline mode
 
