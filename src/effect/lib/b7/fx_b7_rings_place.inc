@@ -23,9 +23,8 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 j;
     s32 kj;
 
-    for (e = 0; e < 10; e++) {
-        kj = 7;
-        for (j = 0; j < 24; j++) {
+    for (e = 0; e < 10; e++, a += 0x3268, ke++) {
+        for (j = 0, kj = 7; j < 24; j++, kj++) {
             t = w->prog2[e][j];
             ph = w->phase2[e][j];
             if (t <= 0) {
@@ -105,9 +104,6 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                     s->out[2].alpha[e][j] = w->ring[2].col[3] * (0x4000 - t) / 4096;
                 }
             }
-            kj++;
         }
-        a += 0x3268;
-        ke++;
     }
 }
