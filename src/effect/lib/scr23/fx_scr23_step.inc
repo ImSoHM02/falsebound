@@ -6,7 +6,8 @@
  * stage 1, later only finishing), restart with the second size set while the stage is 4 and run again from stage 5
  * (wrapping until 0xFFFF); the disc progress rises at three rates by stage; from stage 4 the sparks' centre moves
  * along the line (stage 5 when it arrives); the streams wrap until 0xFFFF; from stage 5 the eight discs restart at
- * the second point (ending when all eight are done at 0xFFFF); the rings fade in and out.
+ * the second point (ending when all eight are done at 0xFFFF); the rings fade in and out. The spark loop also counts
+ * its finished sparks in fin, which nothing tests (fin is reset for the discs).
  */
 static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
 {
@@ -16,14 +17,14 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     FxPrim1 dead;
     f32 d[2];
     GfxOT* ot;
-    s32 i;
-    s32 lim;
+    int i;
+    int lim;
     s32 thr;
-    u32 u;
     s32 fin;
     s32 done;
 
     ot = gfx_get_ot();
+    fin = 0;
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;
@@ -105,14 +106,15 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
                         w->pa[i] -= 0x4000;
                         w->lapa[i] += 1;
                     } else {
+                        fin++;
                         w->pa[i] = 0x4000;
                     }
                 }
             }
         } else {
-            for (u = 0; u < 96; u++) {
-                w->pa[u] = ((s32)(u * -0x4000)) / 96;
-                w->lapa[u] = 0;
+            for (i = 0; i < 96; i++) {
+                w->pa[i] = (i * -0x4000) / 96;
+                w->lapa[i] = 0;
             }
             w->col_a[0] = 0x80;
             w->col_a[1] = 0x80;

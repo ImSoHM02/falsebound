@@ -26,6 +26,14 @@
 #include "effect/lib/scr23/fx_scr23_sparks_draw.inc" /* @text 0x3BD0 */
 #include "effect/lib/funnel/fx_orbit64b_place_r1.inc" /* @text 0x3F78 */
 #include "effect/lib/funnel/fx_orbit64b_draw_r1.inc" /* @text 0x43CC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (below) */
@@ -98,7 +106,7 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     battle_model_attach_pos(t0, 1, &b->sel[1]);
     if (b->stage < 2) {
         battle_model_attach_pos(t0, 2, &w->ctl.src);
-        w->ctl.src.y = w->ctl.src.y + 20.0f;
+        w->ctl.src.y += 20.0f;
     }
     if (w->ctl.frame >= 0 && b->stage < 0x10000) {
         fx_scr23_step(&w->ctl, cmd, b);
