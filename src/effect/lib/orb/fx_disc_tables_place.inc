@@ -50,33 +50,36 @@ static void fx_disc_tables_place(void* unused, FxDiscTabWork* w, FxDiscTabScratc
     f32 f1;
     f32 ra;
     f32 rb;
+    s32 i;
+    s32 a;
     s32 j;
     s32 k;
-    s32 a;
     s32 b;
     s32 a3;
     s32 t;
+    s32 a0;
 
     t = v->prog;
     ra = (v->ra * (f32)t) / 16384.0f;
     rb = (v->rb * (f32)t) / 16384.0f;
+    a0 = v->spin * v->frame;
     if (v->stage >= 5) {
         if (v->frame % 2 != 0) {
             ra *= 1.05f;
             rb *= 1.05f;
         }
     }
-    for (k = 0; k < 17; k++) {
-        if (k < 8) {
-            v->alpha[k] = (v->amax * w->k104) / 16384;
+    for (i = 0; i < 17; i++) {
+        if (i < 8) {
+            v->alpha[i] = (v->amax * w->k104) / 16384;
         } else {
-            v->alpha[k] = (w->k104 * (v->amax - (v->amax * (k - 8)) / 8)) / 16384;
+            v->alpha[i] = (w->k104 * (v->amax - (v->amax * (i - 8)) / 8)) / 16384;
         }
     }
-    a3 = v->spin * v->frame;
     for (j = 0; j < 16; j++) {
-        fz = ra * (f32)(j + 1) * 0.0625f;
-        fy = rb * (f32)(j + 1) * 0.0625f;
+        a3 = a0 + j * 0x2453;
+        fz = ra * (f32)(j + 1) / 16.0f;
+        fy = rb * (f32)(j + 1) / 16.0f;
         for (k = 0; k <= 32; k++) {
             a = (k * 0x10000) / 32;
             f1 = 16384.0f * math_sin(a3);
@@ -86,7 +89,6 @@ static void fx_disc_tables_place(void* unused, FxDiscTabWork* w, FxDiscTabScratc
             w->tc[j][k] = fy * math_sin(b + 0x4000);
             w->td[j][k] = fy * math_sin(b);
         }
-        a3 += 0x2453;
     }
     s->k440 = 0.0f;
     s->k444 = (s->k0 * (f32)w->kfc) / 16384.0f;
