@@ -244,6 +244,14 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   the 128-mote counter (`u = (i * -0x8000) / 8;`). A counter that is a temp also gets its zero copied (`mr`) into the
   induction variable started from it, where a named counter gets two `li`. Declaration order plays no part.
   `fx_chain_init` and `fx_chain8_init` (C1's open question) are exact this way.
+- **Role search with variable reuse beats constraints read off the base graph (lane H2, 2026-10-26).** In a function
+  without loops a reused variable stays one node for all its webs, so reuse changes the graph, not only the numbering:
+  constraints derived from our dump (for `fn_8002D0E4`: "dz numbered above the dx*dx product", impossible for any
+  named local or temp) can be void. A role search over 4 variables for the 8 values with statement orders and
+  declaration orders (`build/cw/worker_tools/h2/gen_d0e4.py`, 29,444 variants, ~15/s) found the target: x squared in
+  place, one variable holding the y delta, the z delta and both sums (`sx = b->x - a->x; sx *= sx; d = b->y - a->y;
+  sy = d * d; d = b->z - a->z; sz = d * d; d = sx + sy; d = sz + d;`). Named locals are numbered in reverse
+  declaration order.
 
 ## 5. Structure and inlining patterns
 
