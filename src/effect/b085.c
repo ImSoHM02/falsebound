@@ -140,89 +140,6 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s);
 static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s);
 static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s);
 
-#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
-#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-
-/*
- * The step runs from frame 0x2A; at frame 0x64 every arrived particle is let go, the fade-out starts at frame 0xA5.
- */
-int _unresolved(B085Work* w, int cmd)
-{
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
-     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
-    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
-    Vec pos = { 0.0f, 0.0f, 0.0f };
-    Vec up = { 0.0f, 0.1f, 0.0f };
-    B085Fx* fx = &w->fx;
-    s32 h0;
-    s32 h1;
-    int i;
-    int ret;
-    Vec t;
-
-    if (cmd >= 0) {
-        fn_100_3C4(w, cmd, fx);
-        w->finished = 0;
-        w->running = 0;
-        w->frame = 0;
-        w->spread = 0;
-        w->unk218[0] = 1.0f;
-        w->unk218[1] = 1.0f;
-        w->unk218[2] = 1.0f;
-        w->unk224[0] = 0;
-        w->unk224[1] = 0;
-        w->unk224[2] = 0;
-        fx_set_target_joints(1, 1);
-        return 0;
-    }
-    w->running = 0;
-    cam_copy_view_mtx(w->view);
-    cam_get_billboard_mtx(w->facing);
-    h0 = effect_get_arg_c();
-    h1 = effect_get_arg_b();
-    fn_800ACE40(h0, 0, &w->a);
-    fn_800ACE40(h1, 0, &w->b);
-    PSVECSubtract(&w->b, &w->a, &w->d);
-    if (w->frame == 0) {
-        w->a0 = w->a;
-        w->b0 = w->b;
-        w->d0 = w->d;
-    }
-    t = w->d;
-    w->e.x = t.x * w->spread / 65536.0f;
-    w->e.y = t.y * w->spread / 65536.0f;
-    w->e.z = t.z * w->spread / 65536.0f;
-    if (w->frame >= 0x2A && fx->stage < 0x10000) {
-        fn_100_8BC(w, cmd, fx);
-    }
-    if (w->frame >= 0x64) {
-        for (i = 0; i < 64; i++) {
-            if (fx->state[i] == 1) {
-                fx->state[i] = 2;
-            }
-        }
-    }
-    if (w->frame >= 0xA5 && fx->stage < 0xFFFF) {
-        fx->stage = 0xFFFF;
-    }
-    if (fx->stage == 0x10000) {
-        w->finished = 0x10000;
-    }
-    w->frame = w->frame + 1;
-    w->frame = w->frame % 0x1000000;
-    if (w->frame >= 0x12C) {
-        return 5;
-    }
-    if (w->running != 0) {
-        return 3;
-    }
-    ret = 5;
-    if (w->finished != 0x10000) {
-        ret = 0;
-    }
-    return ret;
-}
-
 /* Start state: the three textures (5 when one is missing), the particles staggered over half a flight. */
 static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
 {
@@ -245,7 +162,7 @@ static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
     fx->w10 = 0;
     fx->frame = 0;
     for (i = 0; i < 64; i++) {
-        fx->prog_a[i] = fx->prog_b[i] = (i * -0x8000) / 64;
+        fx->prog_b[i] = fx->prog_a[i] = (i * -0x8000) / 64;
         fx->state[i] = 0;
     }
     fx->f5a4 = 0.0f;
@@ -329,7 +246,6 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
     int k;
     int n;
     int fin;
-
     fin = 0;
     fx->src = w->a;
     fn_100_D98(w, fx, &s);
@@ -340,7 +256,7 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
     fn_100_1BF4(w, fx, &s);
     for (i = 0; i < 64; i++) {
         if (fx->state[i] == 0) {
-            if (fx->stage >= 0xFFFF && fx->prog_a[i] < 0) {
+            if (0xFFFF <= fx->stage && fx->prog_a[i] < 0) {
                 fx->prog_a[i] = 0x4000;
             } else {
                 fx->prog_a[i] += fx->rate_a;
@@ -350,7 +266,7 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
                 fx->prog_a[i] = 0x4000;
             }
         } else if (fx->state[i] == 2) {
-            if (fx->stage >= 0xFFFF && fx->prog_b[i] < 0) {
+            if (0xFFFF <= fx->stage && fx->prog_b[i] < 0) {
                 fx->prog_b[i] = 0x4000;
             } else {
                 fx->prog_b[i] += fx->rate_b;
@@ -379,31 +295,31 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
         }
     }
     n = 0;
-    for (i = 0; i < 64; i++) {
-        if (fx->astate[i] == 1) {
+    for (k = 0; k < 64; k++) {
+        if (fx->astate[k] == 1) {
             w->running = 1;
             for (j = 0; j < 10; j++) {
-                if (fx->stage >= 0xFFFF && fx->aprog[i][j] < 0) {
-                    fx->aprog[i][j] = 0x4000;
+                if (0xFFFF <= fx->stage && fx->aprog[k][j] < 0) {
+                    fx->aprog[k][j] = 0x4000;
                 } else {
-                    fx->aprog[i][j] += fx->arate;
+                    fx->aprog[k][j] += fx->arate;
                 }
-                if (fx->aprog[i][j] >= 0x4000) {
-                    fx->aprog[i][j] = 0x4000;
+                if (fx->aprog[k][j] >= 0x4000) {
+                    fx->aprog[k][j] = 0x4000;
                     if (j + 1 == 10) {
-                        if (fx->state[i] == 3) {
-                            fx->astate[i] = 2;
+                        if (fx->state[k] == 3) {
+                            fx->astate[k] = 2;
                         } else {
-                            fx->astate[i] = 0;
+                            fx->astate[k] = 0;
                         }
-                        for (k = 0; k < 10; k++) {
-                            fx->aprog[i][k] = 0;
+                        for (i = 0; i < 10; i++) {
+                            fx->aprog[k][i] = 0;
                         }
                     }
                 }
             }
         }
-        if (fx->astate[i] == 2) {
+        if (fx->astate[k] == 2) {
             n++;
         }
     }
@@ -411,30 +327,30 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
         fin = 1;
     }
     n = 0;
-    for (i = 0; i < 64; i++) {
-        if (fx->bstate[i] == 1) {
-            for (j = 0; j < 10; j++) {
-                if (fx->stage >= 0xFFFF && fx->bprog[i][j] < 0) {
-                    fx->bprog[i][j] = 0x4000;
+    for (j = 0; j < 64; j++) {
+        if (fx->bstate[j] == 1) {
+            for (k = 0; k < 10; k++) {
+                if (0xFFFF <= fx->stage && fx->bprog[j][k] < 0) {
+                    fx->bprog[j][k] = 0x4000;
                 } else {
-                    fx->bprog[i][j] += fx->brate;
+                    fx->bprog[j][k] += fx->brate;
                 }
-                if (fx->bprog[i][j] >= 0x4000) {
-                    fx->bprog[i][j] = 0x4000;
-                    if (j + 1 == 10) {
-                        if (fx->state[i] == 3) {
-                            fx->bstate[i] = 2;
+                if (fx->bprog[j][k] >= 0x4000) {
+                    fx->bprog[j][k] = 0x4000;
+                    if (k + 1 == 10) {
+                        if (fx->state[j] == 3) {
+                            fx->bstate[j] = 2;
                         } else {
-                            fx->bstate[i] = 0;
+                            fx->bstate[j] = 0;
                         }
-                        for (k = 0; k < 10; k++) {
-                            fx->bprog[i][k] = 0;
+                        for (i = 0; i < 10; i++) {
+                            fx->bprog[j][i] = 0;
                         }
                     }
                 }
             }
         }
-        if (fx->bstate[i] == 2) {
+        if (fx->bstate[j] == 2) {
             n++;
         }
     }
@@ -906,4 +822,87 @@ static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
             }
         }
     }
+}
+
+#include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
+#include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+
+/*
+ * The step runs from frame 0x2A; at frame 0x64 every arrived particle is let go, the fade-out starts at frame 0xA5.
+ */
+int _unresolved(B085Work* w, int cmd)
+{
+    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+     * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
+    B085Fx* fx = &w->fx;
+    s32 h0;
+    s32 h1;
+    int i;
+    int ret;
+    Vec t;
+
+    if (cmd >= 0) {
+        fn_100_3C4(w, cmd, fx);
+        w->finished = 0;
+        w->running = 0;
+        w->frame = 0;
+        w->spread = 0;
+        w->unk218[0] = 1.0f;
+        w->unk218[1] = 1.0f;
+        w->unk218[2] = 1.0f;
+        w->unk224[0] = 0;
+        w->unk224[1] = 0;
+        w->unk224[2] = 0;
+        fx_set_target_joints(1, 1);
+        return 0;
+    }
+    w->running = 0;
+    cam_copy_view_mtx(w->view);
+    cam_get_billboard_mtx(w->facing);
+    h0 = effect_get_arg_c();
+    h1 = effect_get_arg_b();
+    fn_800ACE40(h0, 0, &w->a);
+    fn_800ACE40(h1, 0, &w->b);
+    PSVECSubtract(&w->b, &w->a, &w->d);
+    if (w->frame == 0) {
+        w->a0 = w->a;
+        w->b0 = w->b;
+        w->d0 = w->d;
+    }
+    t = w->d;
+    w->e.x = t.x * w->spread / 65536.0f;
+    w->e.y = t.y * w->spread / 65536.0f;
+    w->e.z = t.z * w->spread / 65536.0f;
+    if (w->frame >= 0x2A && fx->stage < 0x10000) {
+        fn_100_8BC(w, cmd, fx);
+    }
+    if (w->frame >= 0x64) {
+        for (i = 0; i < 64; i++) {
+            if (fx->state[i] == 1) {
+                fx->state[i] = 2;
+            }
+        }
+    }
+    if (w->frame >= 0xA5 && fx->stage < 0xFFFF) {
+        fx->stage = 0xFFFF;
+    }
+    if (fx->stage == 0x10000) {
+        w->finished = 0x10000;
+    }
+    w->frame = w->frame + 1;
+    w->frame = w->frame % 0x1000000;
+    if (w->frame >= 0x12C) {
+        return 5;
+    }
+    if (w->running != 0) {
+        return 3;
+    }
+    ret = 5;
+    if (w->finished != 0x10000) {
+        ret = 0;
+    }
+    return ret;
 }
