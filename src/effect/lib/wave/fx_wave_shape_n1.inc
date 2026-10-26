@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_shape (same code at other offsets and constants). */
+/* Retargeted from fx_wave_shape; unlike it, the fade is written 0x2000 - (t - 0x2000) (addi + subfic) and k, rb are declared before base, ra. */
 /*
  * Cross-section of the wave ring: 33 points round a circle (angle step
  * 0x800, shifted by phase2 on odd frames). With the progress t (0..0x4000)
@@ -33,13 +33,13 @@ typedef struct FxWaveScratch_fxwaveshapen1 {
 
 static void fx_wave_shape_n1(void* unused, FxWaveWork_fxwaveshapen1* w, FxWaveScratch_fxwaveshapen1* s)
 {
-    s32 base;
     s32 k;
+    s32 base;
     s32 a;
     f32 sn;
     f32 cs;
-    f32 ra;
     f32 rb;
+    f32 ra;
     f32 r_out;
     f32 r_in;
     f32 fz = 0.0f;
@@ -63,7 +63,7 @@ static void fx_wave_shape_n1(void* unused, FxWaveWork_fxwaveshapen1* w, FxWaveSc
         if (w->t < 0x2000) {
             s->shape_alpha = w->alpha;
         } else {
-            s->shape_alpha = w->alpha * (0x4000 - w->t) / 8192;
+            s->shape_alpha = w->alpha * (0x2000 - (w->t - 0x2000)) / 8192;
         }
         r_out = ra + fz * rb;
         r_in = ra + fo * rb;
