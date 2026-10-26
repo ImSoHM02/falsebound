@@ -8,19 +8,12 @@
 static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s)
 {
     f32 k = w->k_s;
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
     s32 i;
-    s32 j;
     s32 n;
-    s32 q;
-    s32 p0;
-    s32 t22;
-    s32 t23;
+    s32 j;
     s32 t24;
-    s32 t27;
-    s32 t28;
+    s32 t23;
+    s32 t22;
     s32 b1;
     s32 b2;
     s32 v1;
@@ -29,6 +22,8 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
     s32 v4;
     s32 ang;
     s32 a;
+    s32 q;
+    s32 p0;
     s32 r;
     f32 f;
     f32 g;
@@ -39,17 +34,15 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
     for (i = 0; i < 80; i++) {
         n = w->laps_s[i];
         q = w->prog_s[i];
-        t23 = c2 + n * 0x7956;
-        t24 = c3 + n * 0x7863;
-        t22 = c1 + n * 0x7623;
-        p0 = q;
+        t24 = i * 0x5863 + n * 0x7863;
+        t23 = i * 0x2356 + n * 0x7956;
+        t22 = i * 0x5423 + n * 0x7623;
+        p0 = w->prog_s[i];
         if (p0 <= 0) {
             p0 = 0;
         } else if (p0 > 0x4000) {
             p0 = 0x4000;
         }
-        t27 = t24 + t23 % 0x3000;
-        t28 = t24 % 0x10000;
         for (j = 0; j <= 6; j++) {
             if (q <= 0) {
                 q = 0;
@@ -59,8 +52,8 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
             r = 0x4000 - q;
             f = (w->k_s * (f32)r) / 16384.0f;
             b1 = t22 + q * 6;
-            b2 = t22 + (q << 5);
             v1 = (s32)(1792.0f * math_sin(b1));
+            b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * math_sin(b2));
             v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
             v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
@@ -70,17 +63,17 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
                 v3 = -v3;
                 v4 = -v4;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (t24 % 0x10000 <= 0x1000) {
+                ang = t24 + t23 % 0x3000;
+            } else if (t24 % 0x10000 > 0x7000 && t24 % 0x10000 < 0x9000) {
+                ang = t24 + t23 % 0x3000;
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * math_sin(a + 0x4000);
             f = f * math_sin(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * math_sin(a);
             pt.y = g;
             pt.z = f * math_sin(a + 0x4000);
@@ -98,8 +91,5 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
         } else {
             s->alpha_s[i] = w->col_s[3] * (0x4000 - p0) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }

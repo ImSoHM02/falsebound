@@ -36,20 +36,18 @@ typedef struct FxRings16x2Scratch {
 
 static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scratch* s)
 {
-    f32 mul = 1.0f;
-    s32 base = 0;
-    s32 c1 = 0;
     s32 i;
     s32 j;
     s32 k;
     s32 q;
-    s32 t;
-    s32 c2 = 0;
     s32 ta;
     s32 tb;
-    f32 r;
+    s32 t;
+    s32 base = 0;
+    f32 mul = 1.0f;
     f32 a;
     f32 b;
+    f32 r;
 
     if (w->frame % 2 != 0) {
         base = w->odd_base;
@@ -57,8 +55,8 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
     }
     for (i = 0; i < 16; i++) {
         q = w->prog[i];
-        ta = c1 + w->lap[i] * 0x7863;
-        tb = c2 + w->lap[i] * 0x7956;
+        ta = i * 0x5863 + w->lap[i] * 0x7863;
+        tb = i * 0x2356 + w->lap[i] * 0x7956;
         if (q <= 0) {
             q = 0;
         } else if (q >= 0x4000) {
@@ -73,10 +71,10 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
         r = (w->ka[i] * (f32)q) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                r = r * w->k750;
+                r *= w->k750;
                 s->rad[i] = r;
             }
-            r = r * mul;
+            r *= mul;
             for (k = 0; k <= 16; k++) {
                 t = base + (k * 0x10000) / 16;
                 s->x[i][j][k] = r * math_sin(t);
@@ -87,10 +85,9 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
             s->alpha1[i] = w->amax1;
             s->alpha2[i] = w->amax2;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            q = 0x4000 - q;
+            s->alpha1[i] = (w->amax1 * q) / 4096;
+            s->alpha2[i] = (w->amax2 * q) / 4096;
         }
-        c1 += 0x5863;
-        c2 += 0x2356;
     }
 }

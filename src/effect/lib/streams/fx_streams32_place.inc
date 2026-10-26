@@ -8,39 +8,36 @@
  */
 static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
+    s32 n;
+    s32 a;
     s32 i;
     s32 j;
-    s32 n;
-    s32 q;
-    s32 p0;
-    s32 p1;
-    s32 seg;
-    s32 t22;
-    s32 t23;
     s32 t24;
-    s32 t27;
-    s32 t28;
+    s32 t23;
+    s32 t22;
+    s32 b1;
+    s32 b2;
+    s32 p0;
+    s32 seg;
     s32 v1;
     s32 v2;
     s32 v3;
+    s32 p1;
     s32 ang;
-    s32 a;
+    s32 q;
     f32 f;
     f32 g;
-    f32 h;
+    f32 z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps_i[i];
         p0 = w->prog_i[i];
-        t24 = c3 + n * 0x863;
-        t23 = c2 + n * 0x956;
-        t22 = c1 + n * 0x623;
-        p1 = p0;
+        t24 = i * 0x5863 + n * 0x863;
+        t23 = i * 0x2356 + n * 0x956;
+        t22 = i * 0x5423 + n * 0x623;
+        p1 = w->prog_i[i];
         if (p0 < 0x4000) {
             seg = 0;
         } else {
@@ -50,8 +47,6 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
         }
         s->seg_i[i] = seg;
         q = p0;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
         for (j = 0; j <= 10; j++) {
             if (q <= 0) {
                 q = 0;
@@ -63,30 +58,33 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
             } else {
                 f = w->k_i;
             }
-            v1 = (s32)(2816.0f * math_sin(t22 + q * 8));
-            v2 = (s32)(768.0f * math_sin(t22 + q * 0x17));
-            math_sin(t23 + (q * 8 + 0x4000));
-            v3 = (s32)(768.0f * math_sin(t23 + (q * 0x17 + 0x4000)));
+            b1 = q * 8;
+            v1 = (s32)(2816.0f * math_sin(t22 + b1));
+            b2 = q * 0x17;
+            v2 = (s32)(768.0f * math_sin(t22 + b2));
+            math_sin(t23 + b1 + 0x4000);
+            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
                 v3 = -v3;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (t24 % 0x10000 <= 0x1000) {
+                ang = t24 + t23 % 0x3000;
+            } else if (t24 % 0x10000 > 0x7000 && t24 % 0x10000 < 0x9000) {
+                ang = t24 + t23 % 0x3000;
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             math_sin(a + 0x4000);
             g = f * math_sin(a);
             a = t23 + v1;
-            h = g * math_sin(v2 + a);
-            s->pts_i[i][j].x = h;
+            f = g * math_sin(v2 + a);
+            z = g * math_sin(v3 + a + 0x4000);
+            s->pts_i[i][j].x = f;
             s->pts_i[i][j].y = (1.2f * w->len[seg] * (f32)q) / 16384.0f;
-            s->pts_i[i][j].z = g * math_sin(v3 + (a + 0x4000));
+            s->pts_i[i][j].z = z;
             s->size_i[i][j] = 4.0f;
             q -= w->lag_i;
         }
@@ -95,8 +93,5 @@ static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
         } else {
             s->alpha_i[i] = w->col_i[3] * (0x4000 - p0) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
