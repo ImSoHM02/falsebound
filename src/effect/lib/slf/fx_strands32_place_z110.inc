@@ -4,25 +4,26 @@
  */
 static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ110StrandsScratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
+    s32 n;
+    s32 t28;
+    s32 t27;
+    s32 a;
     s32 i;
     s32 k;
-    s32 n;
-    s32 q;
-    s32 p0;
-    s32 t23;
     s32 t24;
-    s32 t14;
-    s32 t27;
-    s32 t28;
+    s32 t23;
+    s32 t22;
+    s32 b1;
+    s32 b2;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 ang;
+    s32 q;
+    s32 p0;
     f32 f;
     f32 g;
+    f32 z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
@@ -35,22 +36,24 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
         } else if (q > 0x4000) {
             p0 = 0x4000;
         }
-        t24 = c2 + n * 0x956;
-        t14 = c3 + n * 0x863;
-        t23 = c1 + n * 0x623;
-        t28 = t14 % 0x10000;
-        t27 = t14 + t24 % 0x3000;
-            for (k = 0; k <= 10; k++) {
+        t24 = i * 0x5863 + n * 0x863;
+        t23 = i * 0x2356 + n * 0x956;
+        t22 = i * 0x5423 + n * 0x623;
+        t28 = t24 % 0x10000;
+        t27 = t24 + t23 % 0x3000;
+        for (k = 0; k <= 10; k++) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
             f = w->k74c * math_sin((s32)(1.8f * (f32)q));
-            v1 = (s32)(2816.0f * math_sin(t23 + q * 8));
-            v2 = (s32)(768.0f * math_sin(t23 + q * 0x17));
-            math_sin(t24 + (q * 8 + 0x4000));
-            v3 = (s32)(768.0f * math_sin(t24 + (q * 0x17 + 0x4000)));
+            b1 = q * 8;
+            v1 = (s32)(2816.0f * math_sin(t22 + b1));
+            b2 = q * 0x17;
+            v2 = (s32)(768.0f * math_sin(t22 + b2));
+            math_sin(t23 + b1 + 0x4000);
+            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -61,15 +64,17 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
             } else if (t28 > 0x7000 && t28 < 0x9000) {
                 ang = t27;
             } else {
-                ang = t14;
+                ang = t24;
             }
-            ang = ang + (v1 + v2);
-            math_sin(ang + 0x4000);
-            f = f * math_sin(ang);
-            g = f * math_sin(v2 + (t24 + v1));
-            s->pts_i[i][k].x = g;
+            a = ang + v1 + v2;
+            math_sin(a + 0x4000);
+            g = f * math_sin(a);
+            a = t23 + v1;
+            f = g * math_sin(v2 + a);
+            z = g * math_sin(v3 + a + 0x4000);
+            s->pts_i[i][k].x = f;
             s->pts_i[i][k].y = (1.2f * s->mag[FX_MOD(i, ctl->nb)] * (f32)q) / 16384.0f;
-            s->pts_i[i][k].z = f * math_sin(v3 + (t24 + v1 + 0x4000));
+            s->pts_i[i][k].z = z;
             s->size_i[i][k] = 4.0f;
             q -= w->rate_i;
         }
@@ -78,8 +83,5 @@ static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ11
         } else {
             s->alpha_i[i] = (w->col_i[3] * (0x4000 - p0)) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
