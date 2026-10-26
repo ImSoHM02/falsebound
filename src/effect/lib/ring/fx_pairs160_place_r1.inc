@@ -36,18 +36,18 @@ typedef struct FxPairs160Scratch_fxpairs160placer1 {
 
 static void fx_pairs160_place_r1(void* unused, FxPairs160Work_fxpairs160placer1* w, FxPairs160Scratch_fxpairs160placer1* s)
 {
-    s32 c = 0x8352;
-    s32 base = w->k508 * w->k60;
-    s32 al = (w->amax * w->k98) / 16384;
-    s32 d = 0;
+    s32 d;
     s32 t;
     s32 i;
     s32 r;
+    s32 c = 0x8352;
+    s32 base = w->k508 * w->k60;
     s32 q;
+    s32 al = (w->amax * w->k98) / 16384;
     f32 f;
     f32 g;
 
-    for (i = 0; i < 96; i++) {
+    for (i = 0, d = 0; i < 96; i++) {
         q = w->prog[i];
         if (q < 0) {
             q = 0;
@@ -55,8 +55,8 @@ static void fx_pairs160_place_r1(void* unused, FxPairs160Work_fxpairs160placer1*
             q = 0x4000;
         }
         r = 0x4000 - q;
-        t = c + base;
         f = w->k510 * math_sin(r);
+        t = c + base;
         g = w->k50C + f;
         s->pts1[i].x = g * math_sin(t);
         s->pts1[i].y = 4.0f;
