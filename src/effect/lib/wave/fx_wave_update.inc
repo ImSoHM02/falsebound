@@ -7,18 +7,21 @@
  * `autop` negative the phase follows the host's frame counter, at 0xFFFF the effect closes (fading
  * everything out) and at 0x10000 it is done.
  */
+static const HSD_LightPointDesc fx_wave_light_desc = { 0.99f, 3.5f, 2 };
+
 static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
 {
     FxWaveScratch sc;
-    Vec a;
-    Vec b;
-    Vec d;
-    Vec rot;
     Vec delta;
+    HSD_LightPointDesc desc;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
+    Vec b;
+    Vec a;
+    Vec d;
+    Vec rot;
     s32 step16;
     s32 fin;
     s32 e;
@@ -81,9 +84,9 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     fx_wave_ring_draw((FxWaveHost230*)ctl, w, &sc);
     fx_wave_shape_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
+        desc = fx_wave_light_desc;
         w->light_pos = ctl->src;
         st = w->stage;
         if (st < 1) {
@@ -101,18 +104,14 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 }
             }
         } else if (st < 0xFFFF) {
-            w->light_pos.x = w->radius0;
-            w->light_pos.y = w->radius1;
-            w->light_pos.z = w->rbase0;
+            w->light_pos = *(Vec*)&w->radius0;
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
             } else {
                 w->light_lv = 0x4000;
             }
         } else {
-            w->light_pos.x = w->radius0;
-            w->light_pos.y = w->radius1;
-            w->light_pos.z = w->rbase0;
+            w->light_pos = *(Vec*)&w->radius0;
             if (w->light_lv > 0) {
                 w->light_lv -= 0x200;
                 if (w->light_lv < 0) {
@@ -122,8 +121,8 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -151,7 +150,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     if (w->stage >= 4) {
         cnt = 0;
         for (e = 0; e < 16; e++) {
-            if (w->stage >= 0xFFFF && w->life16[e] < 0) {
+            if (0xFFFF <= w->stage && w->life16[e] < 0) {
                 w->life16[e] = step16;
             } else {
                 w->life16[e] += w->rate_life;
@@ -173,7 +172,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 }
             }
             if (step16 <= w->life16[e] && w->prog16[e] >= 0x4000) {
-                if (w->stage >= 0xFFFF) {
+                if (0xFFFF <= w->stage) {
                     w->life16[e] = step16;
                     w->prog16[e] = 0x4000;
                     w->active[e] = 0xA;
@@ -191,33 +190,19 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             fin = 1;
         }
         cnt = 0;
-        for (i = 0; i < 8; i++) {
-            if (w->valid[i * 2] == 1) {
-                w->prog58c[i * 2] += w->rate_val;
-                if (w->prog58c[i * 2] >= 0x4000) {
-                    w->prog58c[i * 2] = 0;
-                    if (w->stage >= 0xFFFF) {
-                        w->valid[i * 2] = 2;
+        for (e = 0; e < 16; e++) {
+            if (w->valid[e] == 1) {
+                w->prog58c[e] += w->rate_val;
+                if (w->prog58c[e] >= 0x4000) {
+                    w->prog58c[e] = 0;
+                    if (0xFFFF <= w->stage) {
+                        w->valid[e] = 2;
                     } else {
-                        w->valid[i * 2] = 0;
+                        w->valid[e] = 0;
                     }
                 }
             }
-            if (w->valid[i * 2] == 2) {
-                cnt++;
-            }
-            if (w->valid[i * 2 + 1] == 1) {
-                w->prog58c[i * 2 + 1] += w->rate_val;
-                if (w->prog58c[i * 2 + 1] >= 0x4000) {
-                    w->prog58c[i * 2 + 1] = 0;
-                    if (w->stage >= 0xFFFF) {
-                        w->valid[i * 2 + 1] = 2;
-                    } else {
-                        w->valid[i * 2 + 1] = 0;
-                    }
-                }
-            }
-            if (w->valid[i * 2 + 1] == 2) {
+            if (w->valid[e] == 2) {
                 cnt++;
             }
         }
@@ -230,14 +215,14 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 w->n16[e] += w->rate_n16;
                 if (w->n16[e] >= 0x4000) {
                     w->n16[e] = 0;
-                    if (w->stage >= 0xFFFF) {
+                    if (0xFFFF <= w->stage) {
                         w->mark[e] = 2;
                     } else {
                         w->mark[e] = 0;
                     }
                 }
             }
-            if (w->stage >= 0xFFFF && w->mark[e] == 0) {
+            if (0xFFFF <= w->stage && w->mark[e] == 0) {
                 w->mark[e] = 2;
             }
             if (w->mark[e] == 2) {
@@ -248,7 +233,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             fin++;
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         f = w->fade;
         if (f >= 0x4000) {
             f = 0x4000;
@@ -285,7 +270,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             w->fade += 0x400;
         }
     }
-    if (w->fade >= 0x8000 && fin == 3) {
+    if (0x8000 <= w->fade && fin == 3) {
         w->fade = 0x8000;
         w->stage = 0x10000;
         ctl->running = 0;

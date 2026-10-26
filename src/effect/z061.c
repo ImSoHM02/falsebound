@@ -173,4 +173,5 @@ s32 _unresolved(void* arg, s32 cmd)
     return ret;
 }
 
+#include "effect/lib/wave/fx_wave_init_lib061.inc"
 #include "effect/lib/trail/fx_trail_init.inc"

@@ -1,0 +1,192 @@
+/*
+ * STAND-IN (unlinked, Fakematches table of docs/hard-functions.md): a dead wave start in z061, uncalled, placed
+ * after _unresolved. z061's pool carries an unloaded run 30 5 20 1.5 50 (0xBC-0xCC) between _unresolved's 65536
+ * and the trail start's 0.4 0.1; this is b021's fx_wave_init_b_p1 (ab0 30, rbase0 5, amp2 20, swb0 1.5, ka 50)
+ * with k240 1.0 (a duplicate) instead of 0.2. Inferred from the pool only.
+ */
+static s32 fx_wave_init_lib061(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
+{
+    s32 ret;
+    s32 e;
+    s32 sel;
+
+    w->tex_a = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex_c = (GameTexBuf*)asset_get_image(4, 0, 2);
+    if (w->tex_a != NULL && w->tex != NULL && w->tex_c != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->autop = 0;
+    w->mode = 3;
+    w->size = 2.5f;
+    w->fade = 0;
+    w->step = 0x200;
+    w->rate_life = 0x400;
+    for (e = 0; e < 16; e++) {
+        w->life16[e] = (e * -(w->rate_life * 21 + 0x4000)) / 16;
+        w->active[e] = 0;
+    }
+    w->k240 = 1.0f;
+    w->line_w = w->k240;
+    w->rr = 10.0f;
+    w->amp_r = 40.0f;
+    w->line_k = 10.0f;
+    w->h254 = 1;
+    w->h256 = 0x10;
+    w->h258 = 0x80;
+    w->h25a = 0x80;
+    w->h25c = 0;
+    w->h25e = 0;
+    w->col0.r = 0x70;
+    w->col0.g = 0x80;
+    w->col0.b = 0x75;
+    w->col0.a = 0x80;
+    w->col1.r = 0x0;
+    w->col1.g = 0x80;
+    w->col1.b = 0x40;
+    w->col1.a = 0x80;
+    for (e = 0; e < 16; e++) {
+        w->ra16[e] = 0.0f;
+        w->rb16[e] = 0.0f;
+        w->prog16[e] = 0;
+    }
+    w->k0 = 3.0f;
+    w->k1 = 6.0f;
+    w->k2 = 6.0f;
+    w->k3 = 12.0f;
+    w->c2r = 0x70;
+    w->c2g = 0x80;
+    w->c2b = 0x75;
+    w->pad3bc = 0x80;
+    w->al0 = w->pad3bc;
+    w->c3r = 0x0;
+    w->c3g = 0x80;
+    w->c3b = 0x40;
+    w->pad3c1[0] = 0x40;
+    w->al1 = w->pad3c1[0];
+    w->ph = 0x800;
+    w->phamp = 1.04999995f;
+    w->rate_prog = 0x300;
+    for (e = 0; e < 16; e++) {
+        w->prog58c[e] = 0;
+        w->valid[e] = 0;
+        w->cola_r[e] = 0x70;
+        w->cola_g[e] = 0x80;
+        w->cola_b[e] = 0x75;
+        w->colb_r[e] = 0;
+        w->colb_g[e] = 0x80;
+        w->colb_b[e] = 0x40;
+        w->al578[e] = 0x80;
+    }
+    w->kx = 40.0f;
+    w->ky = 6.0f;
+    w->phase588 = 0x400;
+    w->rate_val = 0x300;
+    w->ab0 = 30.0f;
+    w->ab1 = 0.0f;
+    w->ab2 = 1.0f;
+    for (e = 0; e < 16; e++) {
+        w->n16[e] = 0;
+        w->mark[e] = 0;
+        if (e == 0) {
+            w->amp16[e] = w->ab0;
+            w->wa16[e] = w->ab1;
+            w->wb16[e] = w->ab2;
+        } else {
+            w->amp16[e] = w->ab0 * w->size;
+            w->wa16[e] = w->ab1 * w->size;
+            w->wb16[e] = w->ab2 * w->size;
+        }
+        w->hela_r[e] = 0x70;
+        w->hela_g[e] = 0x80;
+        w->hela_b[e] = 0x75;
+        w->helb_r[e] = 0;
+        w->helb_g[e] = 0x80;
+        w->helb_b[e] = 0x20;
+    }
+    w->alpha31 = 0x80;
+    w->pad830 = w->alpha31;
+    w->rate_n16 = 0x400;
+    w->spin16 = 0x300;
+    w->h7c4[0] = 0x80;
+    w->h7c4[1] = 0x80;
+    w->h7c4[2] = 0;
+    w->h7c4[3] = 0;
+    w->h7c4[4] = 0x20;
+    w->h7c4[5] = 0x20;
+    w->radius0 = 0.0f;
+    w->radius1 = 0.0f;
+    w->prog_a = 0;
+    w->rbase0 = 5.0f;
+    w->rbase1 = 12.0f;
+    w->d0r = 0xEF;
+    w->d0g = 0xFF;
+    w->d0b = 0xEF;
+    w->d0a_max = 0x80;
+    w->d0a = w->d0a_max;
+    w->d1r = 0x0;
+    w->d1g = 0x80;
+    w->d1b = 0x40;
+    w->d1a_max = 0x80;
+    w->d1a = w->d1a_max;
+    w->phase = 0x800;
+    w->amp = 1.05f;
+    w->rate_a = 0x200;
+    w->amp2_base = 20.0f;
+    w->swa0 = 0.5f;
+    w->swb0 = 1.5f;
+    w->n = 0;
+    w->done_n = 0;
+    sel = 0;
+    if (sel == 0) {
+        w->amp2 = w->amp2_base;
+        w->swa = w->swa0;
+        w->swb = w->swb0;
+    } else {
+        w->amp2 = w->amp2_base * w->size;
+        w->swa = w->swa0 * w->size;
+        w->swb = w->swb0 * w->size;
+    }
+    w->sar = 0x70;
+    w->sag = 0x80;
+    w->sab = 0x75;
+    w->sbr = 0x0;
+    w->sbg = 0xFF;
+    w->sbb = 0x20;
+    w->flag_max = 0x80;
+    w->flag = w->flag_max;
+    w->rate_n = 0x1000;
+    w->spin = 0x200;
+    w->h894[0] = 0x80;
+    w->h894[1] = 0x80;
+    w->h894[2] = 0;
+    w->h894[3] = 0;
+    w->h894[4] = 0x20;
+    w->h894[5] = 0x20;
+    w->t = 0;
+    w->ca_r = 0x70;
+    w->ca_g = 0x80;
+    w->ca_b = 0x75;
+    w->cb_r = 0x0;
+    w->cb_g = 0x80;
+    w->cb_b = 0x20;
+    w->alpha = 0x80;
+    w->ka = 50.0f;
+    w->kb = 8.0f;
+    w->phase2 = 0x400;
+    w->rate_t = 0x200;
+    w->light_lv = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
+    w->lr = 0x0;
+    w->lg = 0xFF;
+    w->lb = 0x30;
+    return ret;
+}

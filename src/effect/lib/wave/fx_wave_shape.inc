@@ -7,13 +7,13 @@
  */
 static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {
-    s32 base;
     s32 k;
+    s32 base;
     s32 a;
     f32 sn;
     f32 cs;
-    f32 ra;
     f32 rb;
+    f32 ra;
     f32 r_out;
     f32 r_in;
     f32 fz = 0.0f;
@@ -37,7 +37,7 @@ static void fx_wave_shape(void* unused, FxWaveWork* w, FxWaveScratch* s)
         if (w->t < 0x2000) {
             s->shape_alpha = w->alpha;
         } else {
-            s->shape_alpha = w->alpha * (0x4000 - w->t) / 8192;
+            s->shape_alpha = w->alpha * (0x2000 - (w->t - 0x2000)) / 8192;
         }
         r_out = ra + fz * rb;
         r_in = ra + fo * rb;
