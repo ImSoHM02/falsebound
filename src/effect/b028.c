@@ -21,6 +21,8 @@
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2DB4 */
 #include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x311C */
 #include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3364 */
+/* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
+#include "effect/lib/scr9/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3790 */
 #include "effect/lib/scr80/fx_scr80_orbit_draw.inc" /* @text 0x3BE4 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3F80 */
