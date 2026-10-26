@@ -31,8 +31,9 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     f32 gs;
     u8 a2;
 
-    tc = w->frame * w->spin_b;
     ot = gfx_get_ot();
+    tc = w->frame * w->spin_b;
+    ta = 0x2DA5A;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -76,7 +77,6 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     prim_set_blend_mode(&q2.hdr, 2);
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
-    ta = 0x2DA5A;
     n = 7;
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
