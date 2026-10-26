@@ -36,6 +36,7 @@
 #include "effect/lib/scr80/fx_s80b_step.inc" /* @text 0x53E8 */
 #include "effect/lib/scr80/fx_s80b_place.inc" /* @text 0x5698 */
 #include "effect/lib/scr80/fx_s80b_draw.inc" /* @text 0x5A64 */
+#include "effect/lib/scr80/fx_s80b_dead.inc"
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 /*
