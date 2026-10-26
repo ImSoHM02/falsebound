@@ -11,7 +11,14 @@
    "scheduling/"
   ],
   "lever": "named `f32` first",
-  "note": "lane D1: the scaled random term in a named f32 before the int conversion"
+  "note": "lane D1: the scaled random term in a named f32 before the int conversion",
+  "extra_repl": [
+   [
+    "sm->unk4",
+    "sm->initiative",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "5468823f^",
@@ -36,7 +43,14 @@
    "arithmetic/reassoc"
   ],
   "lever": "frontend weight rule",
-  "note": "lane G10: random part in the reused power (add operand order)"
+  "note": "lane G10: random part in the reused power (add operand order)",
+  "extra_repl": [
+   [
+    "stats.unk3",
+    "stats.luck",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "b7d0aa21^",
@@ -265,7 +279,14 @@
    "copies/missing-ours"
   ],
   "lever_alt": null,
-  "why_alt": "the induction variable shows as the target's zero copy (li rA,0; mr rB,rA)"
+  "why_alt": "the induction variable shows as the target's zero copy (li rA,0; mr rB,rA)",
+  "extra_repl": [
+   [
+    "def->unk0_hi",
+    "def->class_id",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "93664e39^",
@@ -303,7 +324,14 @@
    "arithmetic/operand-order"
   ],
   "lever": "chain",
-  "note": "lane CU6: offsets added as -164 + x/10.7, y offset at the chained store"
+  "note": "lane CU6: offsets added as -164 + x/10.7, y offset at the chained store",
+  "extra_repl": [
+   [
+    "g->unk5F0",
+    "g->radar_flags",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "3e83a908^",
@@ -315,7 +343,14 @@
    "arithmetic/compare-order"
   ],
   "lever": "u8",
-  "note": "lane CU9: garrison byte read into a u8 local before the compare"
+  "note": "lane CU9: garrison byte read into a u8 local before the compare",
+  "extra_repl": [
+   [
+    "u->unk1A",
+    "u->terrain",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "8d65e78c^",
@@ -328,7 +363,14 @@
    "scheduling/"
   ],
   "lever": "order of the stores",
-  "note": "lane CU9: info cursor stores in jx, jy, jw, jh order"
+  "note": "lane CU9: info cursor stores in jx, jy, jw, jh order",
+  "extra_repl": [
+   [
+    "unk31].unk1A",
+    "unk31].terrain",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "454a382c^",
@@ -637,7 +679,14 @@
   "lever": "at each use",
   "note": "lane CU6: base node read into nn, 1 - owner at each use, indexed unit pointer, flags cleared before the state step",
   "old_file": "src/game/unit_800060C8.c",
-  "holdout": true
+  "holdout": true,
+  "extra_repl": [
+   [
+    "engage_target].unk8",
+    "engage_target].respawn_timer",
+    "all"
+   ]
+  ]
  },
  {
   "commit": "8007b4ae^",
