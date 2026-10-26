@@ -32,7 +32,7 @@
 
 #define BM_INIT fx_beam_init
 #define BM_STEP fx_beam_step
-#define BM_LOCALS Vec pt[2];
+#define BM_LOCALS Vec pt[3];
 #define BM_JOINTS fx_set_target_joints3(0x5F, 0x5F, 1, 1);
 #define BM_POS battle_model_attach_pos(t0, 0, &pt[0]); \
     battle_model_attach_pos(t0, 1, &pt[1]); \
