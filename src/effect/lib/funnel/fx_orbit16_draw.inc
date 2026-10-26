@@ -30,8 +30,6 @@ typedef struct FxOrbit16DrawScratch {
 static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16DrawScratch* s)
 {
     FxQuadT q;
-    GfxPrim dead;
-    FxProjSlot vp;
     Vec sc[4];
     Vec cur[4];
     Vec prev[4];
@@ -39,6 +37,7 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
     Vec a;
     Vec pb;
     f32 zr[2];
+    FxPrim1 dead;
     f32 wd;
     GfxOT* ot;
     s32 i;
@@ -50,13 +49,13 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
     u8 a1;
 
     ot = fn_800A1998();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;
@@ -82,10 +81,10 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     a0 = s->alpha[i][k];
                     a1 = s->alpha[i][k + 1];
                 }
-                math_world_to_view(&s->pts[i][k], host->view, &vp.pos, &zr[0]);
-                a = vp.pos;
-                math_world_to_view(&s->pts[i][k + 1], host->view, &vp.pos, &zr[1]);
-                b = vp.pos;
+                math_world_to_view(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
+                a = dead.pos;
+                math_world_to_view(&s->pts[i][k + 1], host->view, &dead.pos, &zr[1]);
+                b = dead.pos;
                 if (k == 0) {
                     wd = s->size[i][k] * w->kw;
                     fx_strip_quad(cur, a, b, zr, wd, wd);
@@ -94,7 +93,8 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     sc[2] = cur[2];
                     sc[3] = cur[3];
                     fx_quad_screen_uv(&q.q, sc, 1.0f);
-                    fx_strip_quad(cur, a, b, zr, s->size[i][k], s->size[i][k]);
+                    wd = s->size[i][k];
+                    fx_strip_quad(cur, a, b, zr, wd, wd);
                     q.q.v[0].color.r = 0x80;
                     q.q.v[0].color.g = 0x80;
                     q.q.v[0].color.b = 0x80;
@@ -145,7 +145,8 @@ static void fx_orbit16_draw(FxWaveHost230* host, FxOrbit16DrawWork* w, FxOrbit16
                     sc[2] = cur[2];
                     sc[3] = cur[3];
                     fx_quad_screen_uv(&q.q, sc, 1.0f);
-                    fx_strip_quad(cur, pb, b, zr, s->size[i][k], s->size[i][k]);
+                    wd = s->size[i][k];
+                    fx_strip_quad(cur, pb, b, zr, wd, wd);
                     q.q.v[0].color.r = 0x80;
                     q.q.v[0].color.g = 0x80;
                     q.q.v[0].color.b = 0x80;
