@@ -5188,3 +5188,33 @@ Tools (`build/cw/worker_tools/v2/`): `vr.py VARFILE [--apply NAME]` (variant run
 `fsc.py`), `tdis.py MOD FUNC [ours] [--stack]` (listing or stack-offset census), `rodump.py MOD [ours]` (pool words with floats),
 `bodycmp.py`, `rebody.py SRC DST [old=new]` (copy one body over another keeping the header), `fz.py OLD NEW` (fuzzy drops and
 rises), the `v_*.py` variant files.
+
+## Lane Z1 (2026-10-26): z094 linked
+
+**Linked: z094** (135 of 233). `.rodata` was identical from the start; six bodies were not exact:
+
+* **`fx_vk_orbs_draw`** (91.59 -> 100): `fx_orbs3_draw`'s levers (`FxPrim1 p2` as the dead prim and the projection slot for both
+  projections, the angle `i * 0x1850 + (i % 3) * 0x850 + base` with no `acc` counter), plus `s32 cur = w->cur;` read right after
+  `fn_800A1998()` and `w->mtx[cur]` written at both `math_world_to_view` calls: with `MtxPtr mtx = w->mtx[w->cur];` the row
+  address (`cur * 48 + 0x1FE4`) was computed in the prologue; the target loads `cur` early and computes the address in the loop
+  preheader. The glow layer: colours into `cr, cg, cb`, then `q3.color.a`, the r/g/b stores, `vc`, the size
+  (`build/z1/v_orbs1.py`, 3 of 33 orders exact; the alpha store comes before r/g/b here, unlike orbs3).
+* **`fx_vk_pairs_draw`** (98.28 -> 100): `fx_pairs128_draw`'s text (`FxPrim1 dead` projected into, `Vec pp[2]`, `out` before `dead`,
+  uv floats declared `v1, u1, v0, u0`) with `s32 tc = w->cur;` declared first and `w->mtx[tc]` at the calls.
+* **`fx_vk_motes_place`** (98.47 -> 100): `h2 = k2 * h;` right after the size store (the target computes it before the mote's x call).
+* **`fx_vk_pairs_place`** (99.64 -> 100): `fx_volley_sparks_place`'s `r = fn_800A99F4(p); r = r * f;` (call-first product) and the seed
+  steps `c, a, b`.
+* **`fx_vk_step`** (97.67 -> 100; GC/2.6 differs here, no dump): `volley_step`'s levers (`FxVkScratch* sp = &sc;` for `sp->len[i]` and
+  `sp->pos[i]` only, one count `n` for the pairs and the motes, `w->prog2[i] += w->step2 * w->frame + w->rate2;`, aim `Vec`s `d, a,
+  b`), the parameter typed `FxWaveCtl* ctl` (an `FxSlfCtl* sctl` parameter with a `FxWaveCtl* ctl = (FxWaveCtl*)sctl;` copy put
+  the copy first in the colouring; `nb` is read as `((FxSlfCtl*)ctl)->nb`), and `n` declared before `fin`.
+* **`_unresolved`** (95.80 -> 100): a fresh `j` for the first frame-0 loop (`ctl->b[j]`, `w->bpos[j]`) removes the structural words
+  (the `mr` IV start of the hit loop). The dump then showed the controller, work and `cmd` coloured before the loop temps: the
+  third loop's induction temps (`&w->hit[i]`, `&w->pos[i]`, the counter) were pushed in sweep 1 with 27-28 neighbours, and
+  `rasim.py --what ghost:r45,r44,r40` (one more neighbour for all three) gave the target colouring. Passing `arg` itself to the
+  callees (`fx_vk_init(arg, ...)`, `fx_collect_targets_2_z094(arg, ...)`, `fx_vk_step(arg, cmd, w)`) keeps the parameter live beside
+  its typed copy `ctl`: the coalesced copy is that neighbour. `fx_vk_step(arg, ...)` alone is enough; `_unresolved` keeps `void*
+  arg` with `FxSlfCtl* ctl = (FxSlfCtl*)arg;` declared before `w` (as a typed parameter the order of ctl, w, cmd is wrong).
+
+Tools (`build/cw/worker_tools/z1/`): the `v_*.py` variant files for V2's `vr.py`, `mwdump.py`/`ana.py` (M2's, writing
+`/tmp/mwdump_z1.o` and `build/z1/`).

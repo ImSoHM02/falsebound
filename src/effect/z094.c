@@ -23,6 +23,14 @@
 #include "effect/lib/vk/fx_vk_pairs_draw.inc" /* @text 0x2A74 */
 #include "effect/lib/vk/fx_vk_motes_place.inc" /* @text 0x2E48 */
 #include "effect/lib/vk/fx_vk_orbs_draw.inc" /* @text 0x3054 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_z094.inc" /* @text 0x40 */

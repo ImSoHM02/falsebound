@@ -1003,3 +1003,17 @@ b123's camera-shake x/z offsets are `0.0f * fn_800A99F4(...)`, declarations `f, 
 surge start stand-in (as b129/b132), the uncalled library start `fx_volley_init` before the step and its two starts after
 `_unresolved`. The `fx_orbs3_draw` and `fx_pairs128_draw` copies of ten other modules took the same text (pairs128 exact
 everywhere, orbs3 pool-only), and z094's `fx_volley_place_r1` took S1's body. Details: `effect-lib.md` "Lane V2".
+
+### Lane Z1 (2026-10-26): z094 linked
+
+z094 (the Kuriboh-style volley at several targets) is exact and linked (135 of 233). The six bodies left: `fx_vk_orbs_draw`
+(91.6) took the `fx_orbs3_draw` shape (`FxPrim1 p2` as the projection slot, the angle as one sum) plus an index local `cur =
+w->cur;` read at the top and `w->mtx[cur]` at the projections (a `MtxPtr mtx` local computed the row address in the prologue,
+the original computes it in the loop preheader) and the glow order colours, alpha, stores, `vc` (five-unit order search);
+`fx_vk_pairs_draw` took `fx_pairs128_draw`'s text with the `tc` index; `fx_vk_motes_place` computes `h2 = k2 * h` right after the
+size store; `fx_vk_pairs_place` took `fx_volley_sparks_place`'s call-first size product and `c, a, b` seed steps; `fx_vk_step`
+took `volley_step`'s levers (`sp = &sc` for the loop accesses, one count `n`, `prog += step * frame + rate`, aim `Vec`s `d, a,
+b`) plus an `FxWaveCtl* ctl` parameter (the cast copy of an `FxSlfCtl*` parameter was coloured first) and `n` declared before
+`fin`; `_unresolved` from a dump: the third loop's temps were one neighbour short of the second sweep, and passing `arg`
+itself to the three callees keeps the parameter live as a coalesced copy that supplies it; the first loop counts with its own
+`j`. `.rodata` was already identical. Details: `effect-lib.md` "Lane Z1".
