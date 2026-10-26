@@ -1340,6 +1340,18 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 }
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
+/* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */
+static inline void fx_b179_attach_points(void)
+{
+    s32 t0;
+    s32 t1;
+
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
+    fn_80095844(t0, 0, 1);
+    fn_80095844(t1, 0, 1);
+}
+
 /* @text 0x28 _unresolved (size 0x388) */
 /*
  * The effect function of b179: the start sets debug level 4, clears the controller, sets attachment point 0 of both
@@ -1373,10 +1385,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ha = effect_get_arg_c();
-        hb = effect_get_arg_b();
-        fn_80095844(ha, 0, 1);
-        fn_80095844(hb, 0, 1);
+        fx_b179_attach_points();
         ret = fx_fade_init(ctl, cmd, fd);
         if (ret == 0) {
             return fn_162_BC8(ctl, cmd, w);
