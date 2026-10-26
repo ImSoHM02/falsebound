@@ -61,11 +61,11 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
             for (k = 0; k < 5; k++, m++) {
                 a = t + n * (m * 0x9253);
                 b = t + n * (m * 0x6432);
-                fx = r2 * math_sin(a);
-                fy = r2 * math_sin(a + 0x4000);
-                off.x = fy * math_sin(b);
-                off.y = fx;
-                off.z = fy * math_sin(b + 0x4000);
+                fy = r2 * math_sin(a);
+                fx = r2 * math_sin(a + 0x4000);
+                off.x = fx * math_sin(b);
+                off.y = fy;
+                off.z = fx * math_sin(b + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
                 s->size[i][j][k] = sz + (f32)__fabs(k30 * math_sin(a));
             }
