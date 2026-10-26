@@ -13,14 +13,20 @@
  * part). Each frame updates the end points, runs part A and part B from their first frames and pushes the stages on
  * at fixed frames; it ends when both parts are done, or after SPR_T_END frames at the latest.
  */
+static s32 SPR_INIT_A(FxWaveCtl* ctl, s32 unused, FxSprayA* w);
+static s32 SPR_INIT_B(FxWaveCtl* ctl, s32 unused, FxSprayB* w);
+
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
+    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+     * (docs/effect-lib.md, "Float literals are pooled when a function is compiled"), as in the burst modules. */
+    GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec up = { 0.0f, 0.1f, 0.0f };
     FxSprayA* a = (FxSprayA*)((u8*)ctl + 0x30C);
     FxSprayB* b = (FxSprayB*)((u8*)a + 0x1220);
 #ifdef SPR_ATT3
-    Vec v2;
-    Vec v1;
-    Vec v0;
+    Vec v[3];
 #endif
     Vec dir;
     s32 ha;
@@ -33,97 +39,98 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         if (ret == 0) {
             ret = SPR_INIT_B(ctl, cmd, b);
         }
-        if (ret != 0) {
-            return ret;
-        }
+        if (ret == 0)
 #else
         SPR_INIT_A(ctl, cmd, a);
         SPR_INIT_B(ctl, cmd, b);
 #endif
-        ctl->done = 0;
-        ctl->frame = 0;
-        ctl->t = 0;
-        ctl->scale.x = 1.0f;
-        ctl->scale.y = 1.0f;
-        ctl->scale.z = 1.0f;
-        ctl->rx = 0;
-        ctl->ry = 0;
-        ctl->rz = 0;
+        {
+            ctl->done = 0;
+            ctl->frame = 0;
+            ctl->t = 0;
+            ctl->scale.x = 1.0f;
+            ctl->scale.y = 1.0f;
+            ctl->scale.z = 1.0f;
+            ctl->rx = 0;
+            ctl->ry = 0;
+            ctl->rz = 0;
 #ifdef SPR_ATT3
-        fx_set_target_joints3(SPR_ATT_A, SPR_ATT_A + 1, SPR_ATT_A + 2, 1);
+            fx_set_target_joints3(SPR_ATT_A, SPR_ATT_A + 1, SPR_ATT_A + 2, 1);
 #else
-        fx_set_target_joints(SPR_ATT_A, 1);
+            fx_set_target_joints(SPR_ATT_A, 1);
 #endif
-        return 0;
-    }
-    ctl->running = 0;
-    cam_copy_view_mtx(ctl->view);
-    cam_get_billboard_mtx(ctl->base);
-    ha = effect_get_arg_c();
-    hb = effect_get_arg_b();
-    fn_800ACE40(ha, 0, &ctl->src);
-    fn_800ACE40(hb, 0, &ctl->p2);
+            return 0;
+        }
+    } else {
+        ctl->running = 0;
+        cam_copy_view_mtx(ctl->view);
+        cam_get_billboard_mtx(ctl->base);
+        ha = effect_get_arg_c();
+        hb = effect_get_arg_b();
+        fn_800ACE40(ha, 0, &ctl->src);
+        fn_800ACE40(hb, 0, &ctl->p2);
 #ifdef SPR_SRC_UP
-    ctl->src.y = ctl->src.y + 4.0f;
+        ctl->src.y += 4.0f;
 #endif
-    PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
-    if (ctl->frame == 0) {
-        ctl->mid0 = ctl->src;
-        ctl->dst = ctl->p2;
-        ctl->dir0 = ctl->dir;
-    }
-    dir = ctl->dir;
-    ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
-    ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
-    ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
+        PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
+        if (ctl->frame == 0) {
+            ctl->mid0 = ctl->src;
+            ctl->dst = ctl->p2;
+            ctl->dir0 = ctl->dir;
+        }
+        dir = ctl->dir;
+        ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
+        ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
+        ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
 #ifdef SPR_ATT3
-    fn_800ACE40(ha, 0, &v0);
-    fn_800ACE40(ha, 1, &v1);
-    fn_800ACE40(ha, 2, &v2);
-    PSVECAdd(&v0, &v1, &ctl->src);
-    PSVECAdd(&v2, &ctl->src, &ctl->src);
-    ctl->src.x = ctl->src.x / 3.0f;
-    ctl->src.y = ctl->src.y / 3.0f;
-    ctl->src.z = ctl->src.z / 3.0f;
+        fn_800ACE40(ha, 0, &v[0]);
+        fn_800ACE40(ha, 1, &v[1]);
+        fn_800ACE40(ha, 2, &v[2]);
+        PSVECAdd(&v[0], &v[1], &ctl->src);
+        PSVECAdd(&v[2], &ctl->src, &ctl->src);
+        ctl->src.x = ctl->src.x / 3.0f;
+        ctl->src.y = ctl->src.y / 3.0f;
+        ctl->src.z = ctl->src.z / 3.0f;
 #endif
-    if (ctl->frame >= SPR_T_A && a->stage < 0x10000) {
-        fx_spray_a_update(ctl, cmd, a);
-    }
-    if (ctl->frame >= SPR_T_B && b->stage < 0x10000) {
-        SPR_UPD_B(ctl, cmd, b);
-    }
+        if (ctl->frame >= SPR_T_A && a->stage < 0x10000) {
+            fx_spray_a_update(ctl, cmd, a);
+        }
+        if (ctl->frame >= SPR_T_B && b->stage < 0x10000) {
+            SPR_UPD_B(ctl, cmd, b);
+        }
 #ifdef SPR_DBG
-    dbg_overlay_set(1);
+        dbg_overlay_set(1);
 #endif
-    if (ctl->frame >= SPR_T_S0 && a->stage == 0) {
-        a->stage = 1;
-    }
-    if (ctl->frame >= SPR_T_S1 && a->stage < 2) {
-        a->stage = 2;
-    }
-    if (ctl->frame >= SPR_T_S2 && a->stage < 0xFFFE) {
-        a->stage = 0xFFFE;
-    }
-    if (ctl->frame >= SPR_T_S3 && a->stage < 0xFFFF) {
-        a->stage = 0xFFFF;
-    }
-    if (ctl->frame >= SPR_T_BEND && b->stage < 0xFFFF) {
-        b->stage = 0xFFFF;
-    }
-    if (a->stage == 0x10000 && b->stage == 0x10000) {
-        ctl->done = 0x10000;
-    }
-    ctl->frame++;
-    ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame > SPR_T_END) {
-        return 5;
-    }
-    if (ctl->running != 0) {
-        return 3;
-    }
-    ret = 5;
-    if (ctl->done != 0x10000) {
-        ret = 0;
+        if (ctl->frame >= SPR_T_S0 && a->stage == 0) {
+            a->stage = 1;
+        }
+        if (ctl->frame >= SPR_T_S1 && a->stage < 2) {
+            a->stage = 2;
+        }
+        if (ctl->frame >= SPR_T_S2 && a->stage < 0xFFFE) {
+            a->stage = 0xFFFE;
+        }
+        if (ctl->frame >= SPR_T_S3 && a->stage < 0xFFFF) {
+            a->stage = 0xFFFF;
+        }
+        if (ctl->frame >= SPR_T_BEND && b->stage < 0xFFFF) {
+            b->stage = 0xFFFF;
+        }
+        if (a->stage == 0x10000 && b->stage == 0x10000) {
+            ctl->done = 0x10000;
+        }
+        ctl->frame++;
+        ctl->frame = ctl->frame % 0x1000000;
+        if (ctl->frame > SPR_T_END) {
+            return 5;
+        }
+        if (ctl->running != 0) {
+            return 3;
+        }
+        ret = 5;
+        if (ctl->done != 0x10000) {
+            ret = 0;
+        }
     }
     return ret;
 }

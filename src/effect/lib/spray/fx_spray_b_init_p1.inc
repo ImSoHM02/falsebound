@@ -35,8 +35,8 @@ static s32 fx_spray_b_init_p1(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     w->k90 = 20.0f;
     w->k94 = 4.0f;
     w->k98 = 0.8f;
-    w->kA0 = 4.0f;
     w->k9C = 20.0f;
+    w->kA0 = 4.0f;
     w->col10[0] = 0x80;
     w->col10[1] = 0x38;
     w->col10[2] = 0x28;
