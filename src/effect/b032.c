@@ -9,7 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr/fx_scrmesh_init.inc" /* @text 0x43C */
+#include "effect/lib/scr/fx_scrmesh_init_lib.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xDEC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xF88 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x11E8 */
@@ -20,6 +20,8 @@
 #include "effect/lib/orb/fx_model8_draw.inc" /* @text 0x2C98 */
 #include "effect/lib/part/fx_swarm128_place.inc" /* @text 0x3008 */
 #include "effect/lib/part/fx_swarm128_draw.inc" /* @text 0x3250 */
+/* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
+#include "effect/lib/scr9/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place.inc" /* @text 0x367C */
 #include "effect/lib/funnel/fx_orbit64b_draw.inc" /* @text 0x3AD0 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3E8C */
@@ -56,4 +58,7 @@
     if (w->ctl.frame >= 0x96 && b->flag_a == 0) { b->flag_a = 1; } \
     if (w->ctl.frame >= 0x96 && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
     if (w->ctl.frame >= 0xBE && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+/* The module's own start (at 0x43C) is compiled after _unresolved: its literals end the pool. */
+static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"
+#include "effect/lib/scr/fx_scrmesh_init.inc" /* @text 0x43C */
