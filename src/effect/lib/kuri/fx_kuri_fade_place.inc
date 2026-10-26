@@ -14,29 +14,31 @@ static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratc
     f32 x;
     f32 y;
 
+    hw = 320.0f;
+    hh = 240.0f;
     for (i = 0; i < 1; i++) {
-        hw = 320.0f;
-        hh = 240.0f;
         a = (w->col[3] * w->w30) / 16384;
         p = w->w24;
         if (p < 0) {
             p = 0;
         }
+        x = hw;
+        y = hh;
         s->screen[0].x = -hw;
-        s->screen[0].y = hh;
+        s->screen[0].y = y;
         s->screen[0].z = -633.0f;
-        s->screen[1].x = hw;
-        s->screen[1].y = hh;
+        s->screen[1].x = x;
+        s->screen[1].y = y;
         s->screen[1].z = -633.0f;
-        s->screen[2].x = hw;
+        s->screen[2].x = x;
         s->screen[2].y = -hh;
         s->screen[2].z = -633.0f;
         s->screen[3].x = -hw;
         s->screen[3].y = -hh;
         s->screen[3].z = -633.0f;
         f = (w->f20 * (f32)p) / 16384.0f;
-        y = hh + f;
-        x = hw + f;
+        y += f;
+        x += f;
         s->grown[0].x = -x;
         s->grown[0].y = y;
         s->grown[0].z = -633.0f;
