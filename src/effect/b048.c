@@ -30,6 +30,20 @@
 #include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x53DC */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x5800 */
+#include "effect/lib/flare/fx_flare_step.inc"
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
+/* The two starts are defined after _unresolved; declared here so that they go into .init with the entry points
+ * (their retail places are right after _unresolved, before the library bodies). */
+static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_flare_init(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
+
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -51,16 +65,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxStreamsWork* w = (FxStreamsWork*)((u8*)ctl + 0x30C);
     FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0xA20);
     FxFlareScratch sc;
-    Vec va;
     Vec dir;
-    Vec vb[2];
+    Vec pt[3]; /* the midpoint pair; the third Vec is unused (the frame has room for it, as in b028/b032/b092) */
     s32 a;
     s32 b;
-    s32 a0;
-    s32 b0;
     s32 ret;
-    s32 k;
-    s32 p;
 
     if (cmd >= 0) {
         ret = fx_flare_init(ctl, cmd, fl);
@@ -78,13 +87,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             ctl->rx = 0;
             ctl->ry = 0;
             ctl->rz = 0;
-            a0 = effect_get_arg_c();
-            b0 = effect_get_arg_b();
-            battle_model_set_attach_joint(a0, 0, 1);
-            battle_model_set_attach_joint(a0, 1, 0x38);
-            battle_model_set_attach_joint(a0, 2, 0x3F);
-            battle_model_set_attach_joint(b0, 0, 1);
-            return 0;
+            fx_set_target_joints3(1, 0x38, 0x3F, 1);
+            ret = 0;
         }
         return ret;
     }
@@ -107,62 +111,14 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(a, 0, &ctl->src);
     if (ctl->frame >= 10 && fl->stage < 0x10000) {
-        fl->mask = a;
-        gfx_get_ot();
-        sc.pos = ctl->src;
-        p = fl->fade;
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
-        }
-        fl->alpha = (fl->alpha_max * p) / 16384;
-        for (k = 0; k < 5; k++) {
-            p = fl->prog[k * 2];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[k * 2] = fl->alpha;
-            } else {
-                sc.alpha[k * 2] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-            p = fl->prog[k * 2 + 1];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
-            }
-            if (p < 0x3000) {
-                sc.alpha[k * 2 + 1] = fl->alpha;
-            } else {
-                sc.alpha[k * 2 + 1] = (fl->alpha * (0x4000 - p)) / 4096;
-            }
-        }
-        fx_flare_draw((FxWaveHost230*)ctl, fl, &sc);
-        fl->phase = fl->phase + fl->phase_rate;
-        if (fl->stage < 0xFFFF) {
-            fl->fade = fl->fade + fl->fade_rate;
-            if (fl->fade >= 0x4000) {
-                fl->fade = 0x4000;
-            }
-        } else {
-            fl->fade = fl->fade - fl->fade_rate;
-            if (fl->fade <= 0) {
-                fl->fade = 0;
-                fl->stage = 0x10000;
-            }
-        }
-        fl->frame = fl->frame + 1;
+        fx_flare_step(ctl, fl, &sc, a);
     }
-    battle_model_attach_pos(a, 1, &va);
-    battle_model_attach_pos(a, 2, &vb[0]);
-    PSVECAdd(&va, &vb[0], &ctl->src);
-    ctl->src.x = ctl->src.x * 0.5f;
-    ctl->src.y = ctl->src.y * 0.5f;
-    ctl->src.z = ctl->src.z * 0.5f;
+    battle_model_attach_pos(a, 1, &pt[0]);
+    battle_model_attach_pos(a, 2, &pt[1]);
+    PSVECAdd(&pt[0], &pt[1], &ctl->src);
+    ctl->src.x = ctl->src.x / 2.0f;
+    ctl->src.y = ctl->src.y / 2.0f;
+    ctl->src.z = ctl->src.z / 2.0f;
     w->org_s = ctl->src;
     if (ctl->frame >= 20 && w->stage < 0x10000) {
         fx_streams_update(ctl, cmd, w);
