@@ -684,9 +684,9 @@
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  68.6% matched / 54.8% linked</text>
+<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  69.4% matched / 56.0% linked</text>
 <rect x="609.5" y="85.5" width="569" height="623" rx="3" fill="#1c2128"/>
-<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  68.6% matched / 54.8% linked</text>
+<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  69.4% matched / 56.0% linked</text>
 <g><title>b002/effect/b002: 30/30 functions, 100.0% matched code, 100.00% fuzzy, 28568 bytes, linked</title><rect x="612" y="104" width="47" height="47.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="615" y="115.5" font-size="10" fill="#ffffff">b002</text>
 <path d="M650 145.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1170,14 +1170,16 @@
 <g><title>b088/effect/b088: 3/18 functions, 4.1% matched code, 94.27% fuzzy, 16460 bytes, in progress</title><rect x="860.9" y="394.3" width="37.4" height="34" fill="#74b0ea"/>
 <text x="863.9" y="405.8" font-size="10" fill="#0d1117">b088</text>
 </g>
-<g><title>b115/effect/b115: 9/17 functions, 31.6% matched code, 97.58% fuzzy, 16436 bytes, in progress</title><rect x="860.9" y="429.4" width="37.4" height="34" fill="#74b0ea"/>
-<text x="863.9" y="440.9" font-size="10" fill="#0d1117">b115</text>
+<g><title>b115/effect/b115: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 16436 bytes, linked</title><rect x="860.9" y="429.4" width="37.4" height="34" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="863.9" y="440.9" font-size="10" fill="#ffffff">b115</text>
+<path d="M889.3 457.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>z257/effect/z257: 7/19 functions, 16.7% matched code, 93.69% fuzzy, 16416 bytes, in progress</title><rect x="860.9" y="464.4" width="37.4" height="33.9" fill="#74b0ea"/>
 <text x="863.9" y="475.9" font-size="10" fill="#0d1117">z257</text>
 </g>
-<g><title>b124/effect/b124: 9/17 functions, 31.8% matched code, 97.58% fuzzy, 16316 bytes, in progress</title><rect x="860.9" y="499.3" width="37.4" height="33.7" fill="#74b0ea"/>
-<text x="863.9" y="510.8" font-size="10" fill="#0d1117">b124</text>
+<g><title>b124/effect/b124: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 16316 bytes, linked</title><rect x="860.9" y="499.3" width="37.4" height="33.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="863.9" y="510.8" font-size="10" fill="#ffffff">b124</text>
+<path d="M889.3 527l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>b122/effect/b122: 4/18 functions, 9.9% matched code, 94.48% fuzzy, 16292 bytes, in progress</title><rect x="860.9" y="534" width="37.4" height="33.7" fill="#74b0ea"/>
 <text x="863.9" y="545.5" font-size="10" fill="#0d1117">b122</text>
@@ -1195,8 +1197,9 @@
 <text x="863.9" y="684.1" font-size="10" fill="#ffffff">b118</text>
 <path d="M889.3 700l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>b126/effect/b126: 9/17 functions, 32.2% matched code, 97.58% fuzzy, 16080 bytes, in progress</title><rect x="899.3" y="394.3" width="35.1" height="35.4" fill="#74b0ea"/>
-<text x="902.3" y="405.8" font-size="10" fill="#0d1117">b126</text>
+<g><title>b126/effect/b126: 17/17 functions, 100.0% matched code, 100.00% fuzzy, 16080 bytes, linked</title><rect x="899.3" y="394.3" width="35.1" height="35.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="902.3" y="405.8" font-size="10" fill="#ffffff">b126</text>
+<path d="M925.4 423.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>b120/effect/b120: 8/10 functions, 62.9% matched code, 99.36% fuzzy, 15668 bytes, in progress</title><rect x="935.4" y="394.3" width="34.2" height="35.4" fill="#a9d2f5"/>
 <text x="938.4" y="405.8" font-size="10" fill="#0d1117">b120</text>
