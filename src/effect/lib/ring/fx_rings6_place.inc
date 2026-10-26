@@ -28,8 +28,6 @@ typedef struct FxRings6Scratch {
 
 static void fx_rings6_place(void* unused, FxRings6Work* w, FxRings6Scratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = c1;
     s32 i;
     s32 k;
     s32 j;
@@ -53,8 +51,8 @@ static void fx_rings6_place(void* unused, FxRings6Work* w, FxRings6Scratch* s)
         if (q > 0x4000) {
             q = 0x4000;
         }
-        s->seed1[i] = c1;
-        s->seed2[i] = c2;
+        s->seed1[i] = i * 0x5620;
+        s->seed2[i] = i * 0x4B20;
         d = (w->kDC * (f32)q) / 16384.0f;
         r1 = (w->kD8 * (f32)q) / 16384.0f;
         r0 = r1 - d;
@@ -79,7 +77,5 @@ static void fx_rings6_place(void* unused, FxRings6Work* w, FxRings6Scratch* s)
         } else {
             s->alpha[i] = (w->amax * (0x4000 - q)) / 4096;
         }
-        c1 += 0x5620;
-        c2 += 0x4B20;
     }
 }
