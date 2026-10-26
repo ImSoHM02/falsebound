@@ -52,6 +52,17 @@ typedef struct FxBgdChip {
     /* 0x1C */ Vec rot;
 } FxBgdChip; /* size 0x28 */
 
+/*
+ * The screen fade at the end of effect z008 (4 bytes in its work area): after `delay` frames a black screen quad
+ * fades out over `life_max` frames (alpha 0x80 / life_max * life).
+ */
+typedef struct FxBgdFade {
+    /* 0x00 */ u8 life;
+    /* 0x01 */ u8 delay;
+    /* 0x02 */ u8 life_max;
+    /* 0x03 */ u8 pad3;
+} FxBgdFade; /* size 0x4 */
+
 static inline s16 fx_find_free_bgd_crack(FxBgdCrack* p, s32 n)
 {
     s16 i = 0;

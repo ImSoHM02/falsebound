@@ -18,12 +18,12 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
     Mtx m;
     Vec c[4];
     f32 depth[4];
-    GameTexBuf* tex;
     GameTexBuf* t16;
     GameTexBuf* t17;
     GameTexBuf* t18;
     s32 i;
     s32 tick;
+    GameTexBuf* tex;
     f32 s;
 
     cam_copy_view_mtx(view);
