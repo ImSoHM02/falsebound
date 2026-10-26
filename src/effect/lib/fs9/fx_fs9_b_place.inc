@@ -6,15 +6,15 @@
  */
 static void fx_fs9_b_place(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
 {
+    s32 j;
+    s32 q;
     s32 c1 = 0x5863;
     s32 c2 = 0x2356;
     s32 c3 = 0x5423;
     s32 i;
-    s32 j;
-    s32 q;
     f32 r;
     f32 y;
-    f32 sz;
+    f32 h;
 
     for (i = 0; i < ctl->nb; i++) {
         for (j = 0; j < 80; j++) {
@@ -26,24 +26,23 @@ static void fx_fs9_b_place(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)
             }
             r = w->b_rad * math_sin(q);
             y = r * math_sin(c1 + 0x4000);
-            r = r * math_sin(c1);
-            sz = w->b_size0 + w->b_size1 * math_sin(c3);
-            s->b_size[i][j] = math_sin(q) * sz;
-            s->b_pos[i][j].x = r * math_sin(c2);
+            h = r * math_sin(c1);
+            s->b_size[i][j] = math_sin(q) * (w->b_size0 + w->b_size1 * math_sin(c3));
+            s->b_pos[i][j].x = h * math_sin(c2);
             s->b_pos[i][j].y = y;
-            s->b_pos[i][j].z = r * math_sin(c2 + 0x4000);
+            s->b_pos[i][j].z = h * math_sin(c2 + 0x4000);
             PSVECAdd(&w->tgt[i], &s->b_pos[i][j], &s->b_pos[i][j]);
             if (q < 0x2000) {
                 s->b_alpha[i][j] = w->b_col[3];
             } else {
                 s->b_alpha[i][j] = (w->b_col[3] * (0x4000 - q)) / 8192;
             }
-            if (w->b_flash != 0.0f && w->frame % 2 != 0) {
-                s->b_size[i][j] = s->b_size[i][j] * 1.4f;
+            if (w->b_flash && w->frame % 2 != 0) {
+                s->b_size[i][j] *= 1.4f;
             }
+            c3 += 0x5853;
             c1 += 0x2358;
             c2 += 0x5358;
-            c3 += 0x5853;
         }
     }
 }

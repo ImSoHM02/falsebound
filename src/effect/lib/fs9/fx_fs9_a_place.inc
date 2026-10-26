@@ -8,18 +8,20 @@
  */
 static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
 {
-    Vec off;
-    Vec base;
-    Vec e;
     Vec d;
+    Vec e;
+    Vec base;
+    Vec off;
+    s32 j;
+    s32 i;
     s32 c1 = 0x5863;
     s32 c2 = 0x2356;
-    s32 i;
-    s32 j;
     s32 q;
     s32 a;
-    f32 len;
     f32 r;
+    f32 y;
+    f32 h;
+    f32 len;
 
     PSVECSubtract(&w->p1, &w->p0, &d);
     PSVECMag(&d);
@@ -39,8 +41,9 @@ static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
             if (w->a_live[i][j] == 0) {
                 w->a_start[i][j] = base;
                 PSVECSubtract(&w->centre, &w->a_start[i][j], &e);
+                len = PSVECMag(&e);
+                len *= 1.5f;
                 a = w->a_angle[i][j];
-                len = PSVECMag(&e) * 1.5f;
                 if (0.0f <= w->p0.z) {
                     a += 0x8000;
                 }
@@ -55,10 +58,11 @@ static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
             off.z = (e.z * (f32)q) / 16384.0f;
             PSVECAdd(&off, &w->a_start[i][j], &s->a_pos[i][j]);
             r = w->a_wob0 + (w->a_wob1 * (f32)q) / 16384.0f;
-            off.y = r * math_sin(c1 + 0x4000);
-            r = r * math_sin(c1);
-            off.x = r * math_sin(c2);
-            off.z = r * math_sin(c2 + 0x4000);
+            y = r * math_sin(c1 + 0x4000);
+            h = r * math_sin(c1);
+            off.x = h * math_sin(c2);
+            off.y = y;
+            off.z = h * math_sin(c2 + 0x4000);
             PSVECAdd(&off, &s->a_pos[i][j], &s->a_pos[i][j]);
             s->a_size[i][j] = w->a_size0 + (w->a_size1 * (f32)q) / 16384.0f;
             if (q < 0x2000) {
@@ -66,8 +70,8 @@ static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
             } else {
                 s->a_alpha[i][j] = ((0x4000 - q) * (w->a_col[3] - ((w->a_col[3] / 2) * i) / 12)) / 8192;
             }
-            c2 += 0x5358;
             c1 += 0x2358;
+            c2 += 0x5358;
         }
     }
 }
