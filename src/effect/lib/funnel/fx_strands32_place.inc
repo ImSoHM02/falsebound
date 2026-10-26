@@ -25,37 +25,37 @@ typedef struct FxStrands32Scratch {
 
 static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
     s32 i;
-    s32 k;
     s32 n;
-    s32 q;
-    s32 t23;
-    s32 t24;
-    s32 t14;
-    s32 t27;
     s32 t28;
+    s32 t27;
+    s32 k;
+    s32 t24;
+    s32 t23;
+    s32 t22;
+    s32 b1;
+    s32 b2;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 ang;
-    s32 odd;
+    s32 a;
+    s32 q;
     f32 f;
     f32 g;
+    f32 x;
+    f32 z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
         n = w->laps[i];
         q = w->prog[i];
-        odd = i % 2;
-        t24 = c2 + n * 0x956;
-        t14 = c3 + n * 0x863;
-        t23 = c1 + n * 0x623;
-        t28 = t14 % 0x10000;
-        t27 = t14 + t24 % 0x3000;
+        t24 = i * 0x5863 + n * 0x863;
+        t23 = i * 0x2356 + n * 0x956;
+        t22 = i * 0x5423 + n * 0x623;
+        t28 = t24 % 0x10000;
+        t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 8; k++) {
             if (q <= 0) {
                 q = 0;
@@ -63,11 +63,13 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
                 q = 0x4000;
             }
             f = w->k798 * math_sin((s32)(1.8f * (f32)q));
-            v1 = (s32)(2816.0f * math_sin(t23 + q * 8));
-            v2 = (s32)(768.0f * math_sin(t23 + q * 0x17));
-            math_sin(t24 + (q * 8 + 0x4000));
-            v3 = (s32)(768.0f * math_sin(t24 + (q * 0x17 + 0x4000)));
-            if (odd != 0) {
+            b1 = q * 8;
+            v1 = (s32)(2816.0f * math_sin(t22 + b1));
+            b2 = q * 0x17;
+            v2 = (s32)(768.0f * math_sin(t22 + b2));
+            math_sin(t23 + (b1 + 0x4000));
+            v3 = (s32)(768.0f * math_sin(t23 + (b2 + 0x4000)));
+            if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
                 v3 = -v3;
@@ -77,15 +79,17 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             } else if (t28 > 0x7000 && t28 < 0x9000) {
                 ang = t27;
             } else {
-                ang = t14;
+                ang = t24;
             }
-            ang = ang + (v1 + v2);
-            math_sin(ang + 0x4000);
-            f = f * math_sin(ang);
-            g = f * math_sin(v2 + (t24 + v1));
-            s->pts[i][k].x = g;
+            a = ang + (v1 + v2);
+            math_sin(a + 0x4000);
+            g = f * math_sin(a);
+            a = t23 + v1;
+            x = g * math_sin(v2 + a);
+            z = g * math_sin(v3 + (a + 0x4000));
+            s->pts[i][k].x = x;
             s->pts[i][k].y = (1.2f * w->k68C * (f32)q) / 16384.0f;
-            s->pts[i][k].z = f * math_sin(v3 + (t24 + v1 + 0x4000));
+            s->pts[i][k].z = z;
             s->size[i][k] = 4.0f;
             q -= w->rate;
         }
@@ -94,8 +98,5 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
         } else {
             s->alpha[i] = (w->amax * (0x4000 - w->prog[i])) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
