@@ -34,9 +34,9 @@ static f32 fx_line_quads(Vec* out, Vec* a, Vec* b, f32* depth, f32 w0, f32 w1, f
     f32 dy3;
 
     ka = 633.0f / -a->z;
-    kb = 633.0f / -b->z;
     t0 = (a->x * ka) / 640.0f;
     t1 = (a->y * ka) / 480.0f;
+    kb = 633.0f / -b->z;
     t2 = (b->x * kb) / 640.0f;
     t3 = (b->y * kb) / 480.0f;
     pa.z = a->z;
