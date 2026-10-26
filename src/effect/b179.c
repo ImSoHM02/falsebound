@@ -1168,7 +1168,6 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     FxQuadCP p3;
     s32 p;
     f32 wx;
-    s32 b;
     FxProjSlot24 vp;
     Vec cv[4];
     Vec off;
@@ -1256,7 +1255,6 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     pts[3].x -= hx;
     pts[3].y -= hy;
     a = i;
-    b = i;
     for (i = 0; i < 8; i++) {
         q.q.v[0].color.r = w->gcol[0];
         q.q.v[0].color.g = w->gcol[1];
@@ -1308,8 +1306,8 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         PSVECAdd(&off, &cv[1], &cv[1]);
         PSVECAdd(&off, &cv[2], &cv[2]);
         PSVECAdd(&off, &cv[3], &cv[3]);
-        wob.x = wx * fn_800A99F4(a);
-        wob.y = wy * fn_800A99F4(b);
+        wob.x = wx * fn_800A99F4(a + i * 0x3583);
+        wob.y = wy * fn_800A99F4(a + i * 0x5583);
         wob.z = 0.0f;
         PSVECAdd(&wob, &cv[0], &cv[0]);
         PSVECAdd(&wob, &cv[1], &cv[1]);
@@ -1332,10 +1330,10 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         if (240.0f < q.q.v[1].pos.y) { q.q.v[1].pos.y = 240.0f; }
         if (240.0f < q.q.v[2].pos.y) { q.q.v[2].pos.y = 240.0f; }
         if (240.0f < q.q.v[3].pos.y) { q.q.v[3].pos.y = 240.0f; }
-        q.q.v[0].pos = vp.pos;
-        q.q.v[1].pos = vp.pos;
-        q.q.v[2].pos = vp.pos;
-        q.q.v[3].pos = vp.pos;
+        q.q.v[0].pos = c;
+        q.q.v[1].pos = c;
+        q.q.v[2].pos = c;
+        q.q.v[3].pos = c;
         q.q.v[0].pos.x -= gx2;
         q.q.v[0].pos.y += gy2;
         q.q.v[1].pos.x += gx2;
@@ -1354,8 +1352,6 @@ static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
         q.q.v[3].pos.x += cv[3].x;
         q.q.v[3].pos.y += cv[3].y;
         gfx_submit(&q.q.hdr, ot, (u32)depth);
-        a += 0x3583;
-        b += 0x5583;
     }
 }
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
