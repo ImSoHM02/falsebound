@@ -56,9 +56,11 @@ static void fx_mb_draw_r2(void* unused, struct FxMbWork_fxmbdrawr2* w, struct Fx
 
 static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
+    HSD_LightPointDesc desc;
     FxScr80Scratch sc;
-    Vec a;
     Vec b;
+    Vec a;
     GfxOT* ot;
     s32 i;
     s32 fin;
@@ -103,9 +105,9 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     fx_mb_draw_r2(ctl, (struct FxMbWork_fxmbdrawr2*)w, (struct FxMbScratch_fxmbdrawr2*)&sc);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
+        desc = desc_tpl;
         w->light_pos = sc.head;
         if (w->light_ph == 1) {
             if (w->light_lv <= 0x4000) {
@@ -201,23 +203,14 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         }
     }
     if (w->stage >= 1) {
-        for (i = 0; i < 40; i++) {
-            w->pb[i * 2] += w->rate_b;
-            if (w->pb[i * 2] >= 0x4000) {
+        for (i = 0; i < 80; i++) {
+            w->pb[i] += w->rate_b;
+            if (w->pb[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pb[i * 2] -= 0x4000;
-                    w->lapb[i * 2] += 1;
+                    w->pb[i] -= 0x4000;
+                    w->lapb[i] += 1;
                 } else {
-                    w->pb[i * 2] = 0x4000;
-                }
-            }
-            w->pb[i * 2 + 1] += w->rate_b;
-            if (w->pb[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pb[i * 2 + 1] -= 0x4000;
-                    w->lapb[i * 2 + 1] += 1;
-                } else {
-                    w->pb[i * 2 + 1] = 0x4000;
+                    w->pb[i] = 0x4000;
                 }
             }
         }
@@ -262,25 +255,15 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->posd[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->posd[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->posd[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }
