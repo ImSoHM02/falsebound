@@ -5,7 +5,8 @@
  * second alpha is not zero also gets a larger square (1.5 times the size) in the second colour, scaled by that
  * alpha, drawn with the second blend mode. A sprite nearer than 20 units is not drawn.
  * Not exact (docs/hard-functions.md, "spray family"): the three angle seeds as one array put the group seed in the
- * target's register (98.36%); the first seed must still be coloured first and the group pointer last.
+ * target's register, the seed steps in the for headers fixed the loop-end order (98.53%); the first seed must still be
+ * coloured first and the group pointer last.
  */
 static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB* s)
 {
@@ -34,8 +35,8 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     u8 ca;
 
     ot = gfx_get_ot();
-    tc = w->frame * w->spin_b;
     seed[0] = 0x2DA5A;
+    tc = w->frame * w->spin_b;
     dead.flags = 0;
     dead.count_m1 = 0;
     dead.tag = 0x28;
@@ -80,11 +81,11 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
     prim_set_flag_bits(&q.hdr, 0x40000);
     prim_set_flag_bits(&q2.hdr, 0x40000);
     seed[1] = 0x247D8;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < 10; i++, seed[1] += 0x5368, seed[0] += 0x6856) {
         if (w->prog10[i] > 0 && w->prog10[i] < 0x4000) {
             near_z = 20.0f;
             seed[2] = seed[0] + seed[1];
-            for (j = 0; j < 10; j++) {
+            for (j = 0; j < 10; j++, seed[2] += 0x6856) {
                 ang = tc + seed[2];
 
                 in = s->pts[i][j];
@@ -145,10 +146,7 @@ static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB*
                         gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth[0]));
                     }
                 }
-                seed[2] += 0x6856;
             }
         }
-        seed[0] += 0x6856;
-        seed[1] += 0x5368;
     }
 }
