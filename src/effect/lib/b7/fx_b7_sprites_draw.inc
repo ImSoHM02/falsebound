@@ -14,7 +14,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     Vec in;
     Vec c;
     Vec c2;
-    f32 zr;
+    f32 zr[2];
     GfxOT* ot;
     s32 i;
     s32 j;
@@ -107,7 +107,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                 for (k = 0; k < 5; k++) {
                     ang = tc + t;
                     in = s->pts[i][j][k];
-                    math_world_to_view(&in, ctl->view, &tmpx.pos, &zr);
+                    math_world_to_view(&in, ctl->view, &tmpx.pos, &zr[0]);
                     c = tmpx.pos;
                     gs = s->size[i][j][k];
                     sn = gs * math_sin(ang - 0x2000);
@@ -124,7 +124,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     q.v[2].pos.y -= cs;
                     q.v[3].pos.x += cs;
                     q.v[3].pos.y -= sn;
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
+                    gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
                     if (s->alpha2[i] != 0 && k % 3 == 0) {
                         c2 = tmpx.pos;
                         sn = 1.2f * gs * math_sin(ang - 0x2000);
@@ -141,7 +141,7 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                         q2.v[2].pos.y -= cs;
                         q2.v[3].pos.x += cs;
                         q2.v[3].pos.y -= sn;
-                        gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr));
+                        gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr[0]));
                     }
                     t += 0x6856;
                 }
