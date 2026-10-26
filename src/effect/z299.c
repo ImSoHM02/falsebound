@@ -33,6 +33,8 @@
 #include "effect/lib/funnel/fx_orbit64_draw_r5.inc" /* @text 0x53DC */
 #include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x5794 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
+#include "effect/lib/flare/fx_flare_init_dead.inc"
+#include "effect/lib/flare/fx_flare_draw.inc" /* dead in this module (z270's flares): only its literals are in the pool */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
@@ -141,3 +143,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     return ret;
 }
+
+/* z270's start (its flare part), uncalled here: compiled after _unresolved, its literals 15 and 0.2 end the pool
+ * as in z270. */
+#include "effect/lib/flare/fx_flare_init_p7.inc"
