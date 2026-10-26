@@ -7,13 +7,13 @@
  */
 static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
 {
+    Vec* pt;
     Vec org;
     Vec dst;
     Vec d;
     Vec off;
     f32 amp;
     f32 amp2;
-    f32 ang;
     f32 ka;
     f32 kb;
     f32 ra;
@@ -23,20 +23,20 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     f32 fa;
     f32 fb;
     f32 t;
+    f32 ang;
     s32 a;
     s32 b;
     s32 c;
     s32 p;
     s32 p2;
     s32 q;
-    s32 ia;
     int i;
     int k;
-    Vec* pt;
 
-    amp = w->coil;
+    r = w->coil;
+    amp = r;
     kb = 0.0f;
-    amp2 = 1.5f * amp;
+    amp2 = 1.5f * r;
     ka = kb;
     ang = kb;
     b = 0;
@@ -53,13 +53,12 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             w->org[i] = ctl->src;
         }
         pt = s->pts[i];
-        ia = (s32)ang;
         for (k = 0; k <= 0x30; k++) {
             org = w->org[i];
             dst = ctl->dst;
             PSVECSubtract(&dst, &org, &d);
             if (p < 0x4000) {
-                r = 8.0f + 3.0f * math_sin(ia);
+                r = 8.0f + 3.0f * math_sin((s32)ang);
                 r = math_sin(p) * r;
                 y = 16.0f * math_sin(p2);
                 off.x = r * math_sin(c);
@@ -88,7 +87,7 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
                 pt->z = t * math_sin((s32)(16384.0f + fb));
                 PSVECAdd(&dst, pt, pt);
                 if (p < 0x8000) {
-                    r = 8.0f + 3.0f * math_sin(ia);
+                    r = 8.0f + 3.0f * math_sin((s32)ang);
                     r = math_sin(p) * r;
                     off.x = r * math_sin(c);
                     off.y = r * math_sin(c + 0x4000);

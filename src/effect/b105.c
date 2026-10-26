@@ -10,6 +10,7 @@
 #include <effect/lib/fxb105.h>
 
 #include "effect/lib/pool_prefix.inc"
+#include "effect/lib/b105/fx_b105_dead.inc"
 
 #include "effect/lib/b105/fx_b105_init.inc" /* @text 0x404 */
 #include "effect/lib/b7/fx_b7_part_init_b105.inc" /* @text 0x728 */

@@ -9,15 +9,19 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     FxPrim1 p2;
     Vec pt;
     Vec vp;
-    f32 depth;
-    GfxOT* ot;
-    s32 spin;
-    s32 a;
+    f32 depth[2];
     int i;
     int j;
-    f32 sz;
+    s32 a;
+    s32 spin;
+    GfxOT* ot;
     f32 su;
+    f32 sz;
     f32 sv;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     spin = w->frame * w->sspin;
     ot = gfx_get_ot();
@@ -51,9 +55,9 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             if (w->sprog[i][j] > 0 && w->sprog[i][j] < 0x4000) {
                 a = spin + (i * 0x5368 + j * 0x6856);
                 pt = s->spos[i][j];
-                math_world_to_view(&pt, ctl->view, &p2.pos, &depth);
-                vp = p2.pos;
+                math_world_to_view(&pt, ctl->view, &p2.pos, depth);
                 sz = s->ssize[i][j];
+                vp = p2.pos;
                 su = sz * math_sin(a - 0x2000);
                 sv = sz * math_sin(a + 0x2000);
                 q.v[0].pos = vp;
@@ -68,11 +72,15 @@ static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
                 q.v[2].pos.y = q.v[2].pos.y - sv;
                 q.v[3].pos.x = q.v[3].pos.x + sv;
                 q.v[3].pos.y = q.v[3].pos.y - su;
-                q.color.r = w->scol[0];
-                q.color.g = w->scol[1];
-                q.color.b = w->scol[2];
-                q.color.a = s->salpha[i][j];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+                cr = w->scol[0];
+                cg = w->scol[1];
+                cb = w->scol[2];
+                ca = s->salpha[i][j];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
+                q.color.a = ca;
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
