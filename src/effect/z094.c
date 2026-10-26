@@ -96,7 +96,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (ctl->frame >= 0x28 && w->stage < 0x10000) {
-        fx_vk_step(ctl, cmd, w);
+        fx_vk_step((FxWaveCtl*)ctl, cmd, w);
     }
     if (ctl->frame >= 0x58 && w->stage < 5) {
         w->stage = 5;

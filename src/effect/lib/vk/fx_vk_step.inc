@@ -9,9 +9,9 @@
  */
 static inline void fx_vk_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec b;
-    Vec a;
     Vec d;
+    Vec a;
+    Vec b;
     f32 len;
 
     a = *pa;
@@ -37,23 +37,22 @@ static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s);
 static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s);
 static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s);
 
-static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
+static void fx_vk_step(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
 {
     FxVkScratch sc;
-    FxWaveCtl* ctl = (FxWaveCtl*)sctl;
+    FxVkScratch* sp = &sc;
     s32 i;
     s32 j;
-    s32 fin;
-    s32 done;
     s32 n;
+    s32 fin;
 
     fn_800A1998();
-    done = 0;
+    n = 0;
     fin = 0;
     for (i = 0; i < w->count; i++) {
-        w->dst = w->bpos[FX_MOD(i, sctl->nb)];
+        w->dst = w->bpos[FX_MOD(i, ((FxSlfCtl*)ctl)->nb)];
         PSVECSubtract(&w->dst, &w->pos[i], &w->dir);
-        sc.len[i] = PSVECMag(&w->dir);
+        sp->len[i] = PSVECMag(&w->dir);
         fx_vk_aim(ctl, &w->pos[i], &w->dst);
         ctl->pos = w->pos[i];
         ctl->scale.x = 1.0f;
@@ -64,12 +63,12 @@ static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
     }
     fx_volley_place_r1(ctl, (void*)w, (void*)&sc);
     fx_volley_trail_place_r1(ctl, (void*)w, (void*)&sc);
-    fx_vk_pairs_place(sctl, w, &sc);
-    fx_vk_motes_place(sctl, w, &sc);
+    fx_vk_pairs_place((FxSlfCtl*)ctl, w, &sc);
+    fx_vk_motes_place((FxSlfCtl*)ctl, w, &sc);
     fx_volley_disc_draw_r1(ctl, (void*)w, (void*)&sc);
     fx_volley_trail_draw_r1(ctl, (void*)w, (void*)&sc);
     if (w->stage >= 5) {
-        for (i = 0; i < sctl->nb; i++) {
+        for (i = 0; i < ((FxSlfCtl*)ctl)->nb; i++) {
             w->cur = i;
             ctl->rx = 0;
             ctl->ry = 0;
@@ -80,8 +79,8 @@ static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
             ctl->scale.z = 1.0f;
             fx_beam_mtx(ctl);
             PSMTXCopy(ctl->full, w->mtx[i]);
-            fx_vk_pairs_draw(sctl, w, &sc);
-            fx_vk_orbs_draw(sctl, w, &sc);
+            fx_vk_pairs_draw((FxSlfCtl*)ctl, w, &sc);
+            fx_vk_orbs_draw((FxSlfCtl*)ctl, w, &sc);
         }
     }
     if (w->stage < 0x10000) {
@@ -133,7 +132,7 @@ static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
                 } else {
                     w->prog_t[i][j] -= 0x4000;
                 }
-                w->org[i][j] = sc.pos[i];
+                w->org[i][j] = sp->pos[i];
             }
         }
     }
@@ -151,19 +150,19 @@ static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
             if (0xFFFF <= w->stage && w->prog2[i] < 0) {
                 w->prog2[i] = 0x4000;
             } else {
-                w->prog2[i] = w->rate2 + (w->step2 * w->frame + w->prog2[i]);
+                w->prog2[i] += w->step2 * w->frame + w->rate2;
             }
             if (w->prog2[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
                     w->prog2[i] -= 0x4000;
                     w->lap2[i]++;
                 } else {
-                    done++;
+                    n++;
                     w->prog2[i] = 0x4000;
                 }
             }
         }
-        if (done == 0x80) {
+        if (n == 0x80) {
             fin = 1;
         }
         n = 0;
@@ -171,7 +170,7 @@ static void fx_vk_step(FxSlfCtl* sctl, s32 cmd, FxVkWork* w)
             if (0xFFFF <= w->stage && w->prog3[i] < 0) {
                 w->prog3[i] = 0x4000;
             } else {
-                w->prog3[i] = w->rate3 + (w->step3 * w->frame + w->prog3[i]);
+                w->prog3[i] += w->step3 * w->frame + w->rate3;
             }
             if (w->prog3[i] > 0x4000) {
                 if (w->stage < 0xFFFF) {
