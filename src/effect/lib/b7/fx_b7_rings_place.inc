@@ -10,7 +10,6 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 ke = 7;
     f32 y;
     s32 ang;
-    s32 t;
     s32 over;
     f64 cs;
     f32 base;
@@ -21,6 +20,7 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 e;
     s32 kj;
     s32 j;
+    s32 t;
 
     for (e = 0; e < 10; e++, ke++) {
         for (j = 0, kj = 7; j < 24; j++, kj++) {
