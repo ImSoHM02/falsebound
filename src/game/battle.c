@@ -1107,8 +1107,7 @@ void battle_update(void)
     if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
         b->icon_style *= -1;
     }
-    t = b->icon_style + b->hud_dim;
-    b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
+    b->hud_dim = EFFECT_MIN(EFFECT_MAX(b->hud_dim + b->icon_style, 0x40), 0x80);
     b->acting = battle_queue_next();
     if (b->phase >= 2 && b->phase <= 5) {
         if (b->acting <= 0) {
