@@ -76,10 +76,10 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 mon;
     s32 mask;
     f32 h;
-    f32 hdx;
     f32 dx;
     f32 hdz;
     f32 gdx;
+    f32 hdx;
     f32 dz;
     f32 x0;
     f32 an;
