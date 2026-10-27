@@ -19,6 +19,7 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
     Vec vp2;
     f32 depth;
     s32 m;
+    u8* pa;
     s32 a;
     GfxOT* ot;
     s32 i;
@@ -79,7 +80,8 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
             cr = w->c1[0];
             cg = w->c1[1];
             cb = w->c1[2];
-            ca = s->alpha[i];
+            pa = &s->alpha[i];
+            ca = *pa;
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;
@@ -108,7 +110,7 @@ static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratc
                 cr = w->c2[0];
                 cg = w->c2[1];
                 cb = w->c2[2];
-                ca = s->alpha[i];
+                ca = *pa;
                 q2.color.r = cr;
                 q2.color.g = cg;
                 q2.color.b = cb;
