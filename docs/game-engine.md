@@ -2710,6 +2710,12 @@ of each bolt body and swaps the counter with the induction pointer. The `hx->n -
 loop bound `k < hx->n - 1` stays a re-read of the block. All three bolt bodies (`fx_bolts_step`, `fx_cbolts_step`,
 `fx_vbolts_step`) share the helper, and all three came out exact from this one change: the retail library had it.
 
+Loop-counter names decide web numbering (lane SL257, z168 `_unresolved`, GC/1.3.2). Because split webs are numbered per
+variable in order of first reference (SL225), the name a loop counts with is visible in the allocation: z168's original counts
+its 256-byte noise fill with `j` (so `j` is split before `i` and every later `j` web is numbered above the `i` webs) and its
+per-frame glow loop as `for (j = 0; j < 3; j++) for (i = 0; i < 2; i++)` (model `j`, attach point `i`), the reverse of the
+other nests in the same function. Either change alone swaps the two glow counters' registers; both together give the target.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
