@@ -7093,12 +7093,8 @@ void map_draw_base_status(u8 alpha)
             n = 4 - v;
         }
         if (v < 7) {
-            i = 0;
-            j = 0;
-            while (i < n) {
-                ui_draw_icon_alpha(0x3B, (f32) (g->stat_x + 0x14 + j), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
-                j += 0x18;
-                i++;
+            for (i = 0; i < n; i++) {
+                ui_draw_icon_alpha(0x3B, (f32) (g->stat_x + 0x14 + i * 0x18), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
             }
         }
         v = MENU_NODE(base)->unk11;
