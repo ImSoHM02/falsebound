@@ -1885,9 +1885,9 @@ void map_script_step(void)
                     snd_play(0x8704);
                     snd_play(0x8705);
                 }
+                g->flags |= 0x20000000;
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
-                g->flags |= 0x20000000;
                 g->popup[0].flags |= 0x4000;
                 g->popup[0].value = script->node[7].unkB[5] * 10;
                 spent = map_army_rating();
@@ -1918,9 +1918,9 @@ void map_script_step(void)
     case 40:
         cmd = ctx->cmd;
         if (CB_066c(2) != 0) {
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
             g->unk8 = 0;
             g->phase = 0;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
