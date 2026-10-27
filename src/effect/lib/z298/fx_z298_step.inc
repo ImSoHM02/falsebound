@@ -31,13 +31,15 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
-            w->dprog += w->drate;
-            w->dprog = 0x4000;
-        } else {
-            w->dprog -= w->drate;
-            if (w->dprog < 0) {
-                w->dprog = 0;
+        for (i = 0; i < 1; i++) {
+            if (w->stage < 0xFFFF) {
+                w->dprog += w->drate;
+                w->dprog = 0x4000;
+            } else {
+                w->dprog -= w->drate;
+                if (w->dprog < 0) {
+                    w->dprog = 0;
+                }
             }
         }
     }
