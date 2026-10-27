@@ -8,10 +8,9 @@
 #include <effect/lib/fxlib.h>
 
 /*
- * The colour statics of _unresolved stay const here although the retail spawn blocks load each colour right after
- * the store before it (writable statics): the accepted `#pragma section data_type ".rodata" ".rodata"` would also
- * move the kite switch's jump table, which the original keeps in .data, into .rodata (docs/effect-lib.md,
- * "b143, b131, z098 lane").
+ * The colours of _unresolved are compound literals at their use (anonymous objects MWCC treats as writable, so each
+ * is loaded right after the store before it, as in the retail spawn blocks); no data pragma, so the kite switch's
+ * jump table stays in .data as in the original (docs/effect-notes.md section 4).
  */
 #include "effect/lib/pool_head_a.inc"
 #include "effect/lib/common/light_step_c.inc"
@@ -23,6 +22,14 @@
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2C90 */
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x32AC */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x3AA8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x11D8) */
@@ -124,7 +131,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         dx = 0.01f * (b[0].x - a.x);
         b[0].y = a.y;
         dz = 0.01f * (b[0].z - a.z);
-        dy = 0.01f * (b[0].y - a.y);
+        dy = b[0].y;
+        dy -= a.y;
         for (; i < 4; i++) {
             slot = fx_find_free_twist(w->twists, 16);
             if (slot >= 0) {
@@ -145,10 +153,10 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->twists[slot].len = 2.0f;
                 w->twists[slot].pos = a;
                 w->twists[slot].pos.x = w->twists[slot].pos.x + dx * (f32)i;
-                w->twists[slot].pos.y = w->twists[slot].pos.y + dy * (f32)i;
+                w->twists[slot].pos.y = w->twists[slot].pos.y + 0.01f * dy * (f32)i;
                 w->twists[slot].pos.z = w->twists[slot].pos.z + dz * (f32)i;
                 len = fx_sqrtf(dx * dx + dz * dz);
-                w->twists[slot].rot.x = fx_atan2(len, dy);
+                w->twists[slot].rot.x = fx_atan2(len, 0.01f * dy);
                 w->twists[slot].rot.y = fx_atan2(dx, dz);
                 w->twists[slot].rot.z = 0.0f;
             }
