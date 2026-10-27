@@ -199,3 +199,8 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z132 `fn_30_1650` | `fx_z132_beam_step` | likely | one frame of the beam (the `fx_scr80_step` shape with two strand lines aimed at the b slots) |
 | z132 `fn_30_4C04` | `fx_z132_col_init` | likely | the column start (work-area constants: 2.5, 10, 0.2, colours) |
 | z132 `fn_30_5000` | `fx_z132_col_step` | likely | one frame of the column (aim from attachment point 1 to 0, orbit streams and strand line 0, fade-out) |
+| z132 `fn_30_D4C` | `fx_z132_beam_init` | likely | the beam start (`scr80_init.inc` at the beam's offsets, lane SL124) |
+| z132 `fn_30_39B8` | `fx_orbit64b_draw_z132` | sure | the `fx_orbit64b_draw` body for 32 streams of 8 strips, depth 0 (lane SL124) |
+| z132 `fn_30_4228`, `fn_30_60E8` | `fx_strands32_place_z132`, `fx_strands32_place_z132b` | sure | the `fx_strands32_place_z110` body (9 points; beam: current line, height 2x; column: line 0, height 1.2x) |
+| z132 `fn_30_465C`, `fn_30_6508` | `fx_streams32_draw_z132`, `fx_streams32_draw_z132b` | sure | the `fx_streams32_draw_z110` body in a strand line's frame (8 strips, width and alpha halved on odd frames) |
+| z132 `fn_30_5D08` | `fx_orbit64b_draw_z132b` | sure | the `fx_orbit64b_draw` body for the column's 16 orbit streams (width/alpha halved on odd frames, depth 4 * z) |
