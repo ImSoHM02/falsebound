@@ -193,3 +193,6 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z171 `fn_37_1068`, z020 `fn_10_10F8` | `fx_scr80_init_z171`, `_z020` | likely | the scr80 start (`scr80_init.inc`) with a second elf: textures, picture halves, the per-elf streams, rings, sparks and light |
 | z171 `fn_37_2068`, z020 `fn_10_2058` | `fx_scr80_step_z171`, `_z020` | likely | one frame for both elves (the `fx_scr80_step` shape with a per-elf beam transform and the stage machine) |
 | z171 `fn_37_5210`, z020 `fn_10_55F4` | `fx_picture_halves_draw_z171`, `_z020` | likely | the grey fade and the two sliding picture halves, then the tinted screen copy over them |
+| z020 `fn_10_3374` | `fx_mb_draw_z020` | likely | the shell draw (16 rings of the `fx_mb_draw` body on z020's work area) |
+| z020 `fn_10_4F08` | `fx_hand_sparks_draw_z020` | likely | the 2 x 80 rising sparks at the hands, a tinted square then a textured cell from a 4 x 2 atlas |
+| z020 `fn_10_48`, z171 `fn_37_48` | `fx_z020_init_models`, `fx_z171_init_models` | likely | the start-of-effect controller reset and the model/target lists (elf and the two hand monsters) |
