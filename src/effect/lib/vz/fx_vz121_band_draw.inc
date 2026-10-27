@@ -22,8 +22,8 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
     s16 dv;
     s16 a;
     s16 b;
-    u8 a0;
-    u8 a1;
+    s32 a0;
+    s32 a1;
 
     ot = gfx_get_ot();
     du = w->tw / 12;
@@ -111,13 +111,13 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
             qs.q.v[0].color.r = 0x80;
             qs.q.v[0].color.g = 0x70;
             qs.q.v[0].color.b = 0x60;
-            qs.q.v[0].color.a = a0;
             a1 = FX_DIV(a1 * 0x50, w->band_c2[3]);
             qs.q.v[1].color.r = 0x80;
             qs.q.v[1].color.g = 0x70;
             qs.q.v[1].color.b = 0x60;
-            qs.q.v[1].color.a = a0;
             qs.q.v[2].color.r = 0x80;
+            qs.q.v[0].color.a = a0;
+            qs.q.v[1].color.a = a0;
             qs.q.v[2].color.g = 0x70;
             qs.q.v[2].color.b = 0x60;
             qs.q.v[2].color.a = a1;
