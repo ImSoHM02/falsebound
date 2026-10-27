@@ -392,19 +392,7 @@ void battle_build_arena(s32 arena_id, s32 story)
     ArenaDef* arena = (ArenaDef*) arena_def_get(arena_id);
     GXColor c;
     GXColor t = { 0, 0, 0, 0x80 };
-    Vec far = { 0.0f, 100000.0f, 0.0f };
-    static const BattleStatusTint tint[2][3][2] = {
-        {
-            { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
-            { { 0, { 28, 255, 45 }, 0 }, { 0, { 0, 95, 255 }, 0 } },
-            { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
-        },
-        {
-            { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
-            { { 0, { 28, 255, 45 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
-            { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
-        },
-    };
+    Vec far;
     Vec pos;
     Vec rot;
     u8 mask[0x20];
@@ -426,6 +414,7 @@ void battle_build_arena(s32 arena_id, s32 story)
     t.r = g_battle.hud_dim;
     t.g = g_battle.hud_dim;
     c = t;
+    far = (Vec){ 0.0f, 100000.0f, 0.0f };
     for (i = 0, l = arena->env[story].light; i < 8; i++, l++) {
         lf = 0;
         low = l->flags & 0xF;
@@ -529,6 +518,18 @@ void battle_build_arena(s32 arena_id, s32 story)
         model_set_user_flag(i, has_b);
     }
     if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
+        static const BattleStatusTint tint[2][3][2] = {
+            {
+                { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+                { { 0, { 28, 255, 45 }, 0 }, { 0, { 0, 95, 255 }, 0 } },
+                { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+            },
+            {
+                { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+                { { 0, { 28, 255, 45 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+                { { 2, { 255, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
+            },
+        };
         for (i = 0; i < 2; i++) {
             tp = &tint[arena_id == 0x12][story][i];
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
