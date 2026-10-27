@@ -8545,9 +8545,8 @@ void map_draw_base_list(void)
         do {
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
-                int x = g->list_x + i * 0x57 + 0x11;
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, hud_mon_order(i)).id, 0);
-                g->portrait.x = -320.0f + (f32) x;
+                g->portrait.x = -320.0f + (f32) (g->list_x + i * 0x57 + 0x11);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 if (g->phase == 0x33 || g->phase == 0x34) {
                     if (TestBit(g->menu_flags, i)) {
@@ -8589,13 +8588,11 @@ void map_draw_base_list(void)
             ui_draw_frame(2, (GXColor*) g->portrait.color, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f);
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
             {
-                f32 hpm = (f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp_max;
-                f32 len = 72.0f * ((f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp / hpm);
-                f32 bx = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + i * 0x57));
-                g->hp_bar.v[3].x = bx;
-                g->hp_bar.v[0].x = bx;
-                g->hp_bar.v[2].x = bx + len;
-                g->hp_bar.v[1].x = bx + len;
+                f32 len = 72.0f * ((f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp / (f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp_max);
+                g->hp_bar.v[3].x = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + i * 0x57));
+                g->hp_bar.v[0].x = g->hp_bar.v[3].x;
+                g->hp_bar.v[2].x = g->hp_bar.v[3].x + len;
+                g->hp_bar.v[1].x = g->hp_bar.v[3].x + len;
                 if (len > 0.0f) {
                     hud_draw_bar(&g->hp_bar, NULL);
                 }
@@ -8700,61 +8697,51 @@ void map_draw_base_list(void)
             hud_draw_tile_cursor(0, g->list_x + 8, g->list_y + 0xD6, 0x18, 0x50, g->list_alpha);
         }
         if (TestBit(g->cursor.flags, 1)) {
-            switch (g->phase) {
-            case 0:
+            if (g->phase == 0) {
                 g->cursor.jw = 0x78;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 8 + g->menu_kind * 0x1C;
                 g->cursor.jh = 0x18;
-                break;
-            case 0xA:
+            } else if (g->phase == 0xA) {
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
                 g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
-                break;
-            case 0x14:
+            } else if (g->phase == 0x14) {
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->unkC47 * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
-                break;
-            case 0x1E:
+            } else if (g->phase == 0x1E) {
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
                 g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
-                break;
-            case 0x1F:
+            } else if (g->phase == 0x1F) {
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
-                break;
-            case 0x20:
+            } else if (g->phase == 0x20) {
                 g->cursor.jw = 0x108;
                 g->cursor.jx = g->list_x + 8;
                 g->cursor.jy = g->list_y + 0xD6 + g->unkC47 * 0x1C;
                 g->cursor.jh = 0x18;
-                break;
-            case 0x28:
+            } else if (g->phase == 0x28) {
                 g->cursor.jw = 0x130;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 0x45 + g->unkC47 * 0x1C;
                 g->cursor.jh = 0x18;
-                break;
-            case 0x32:
+            } else if (g->phase == 0x32) {
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
                 g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
-                break;
-            case 0x33:
+            } else if (g->phase == 0x33) {
                 g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jh = 0x4C;
-                break;
             }
             if (map_frame_step(&g->cursor) == 0) {
                 g->cursor.flags &= ~2;
@@ -9896,12 +9883,8 @@ int map_engage_step(void)
 static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
 {
     HubBar bar;
-    f32 top;
-    f32 bot;
     int k;
 
-    top = 4.0f + (-240.0f + (f32) (y + 0x1A2));
-    bot = 4.0f + top;
     bar.flags = 0x180000;
     bar.draw_count = 0;
     bar.blend = 0;
@@ -9912,13 +9895,12 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
         bar.c[k][3] = alpha;
         bar.v[k].x = bar.v[k].y = 0.0f;
     }
-    bar.v[0].y = bar.v[1].y = top;
-    bar.v[2].y = bar.v[3].y = bot;
+    bar.v[0].y = bar.v[1].y = 4.0f + (-240.0f + (f32) (y + 0x1A2));
+    bar.v[2].y = bar.v[3].y = 4.0f + bar.v[0].y;
     if (t <= 0xE10) {
         f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
-        f32 bx = 4.0f + (-320.0f + (f32) (x + 0xD + off));
-        bar.v[0].x = bar.v[3].x = bx;
-        bar.v[1].x = bar.v[2].x = bx + len;
+        bar.v[0].x = bar.v[3].x = 4.0f + (-320.0f + (f32) (x + 0xD + off));
+        bar.v[1].x = bar.v[2].x = bar.v[0].x + len;
         if (len > 0.0f) {
             hud_draw_bar(&bar, NULL);
         }
@@ -10682,18 +10664,10 @@ static u16 refill_cost(MapUnit* base, u8 slot)
 /* HP the garrisoned unit menu_slot's monster `mon` is missing (the heal price check of map_heal_affordable without the gold test). */
 static int missing_hp(u8 mon)
 {
-    MapScene* g = &g_map;
-    MapNode* node;
     void** pdata;
-    HudMonView* m;
-    int hp_max;
 
-    node = (MapNode*) g_map_units[2][g->menu_base].data;
-    pdata = &g_map_units[0][node->garrison[g->menu_slot]].data;
-    m = (HudMonView*) ((u8*) *pdata + hud_mon_order(mon) * sizeof(ArmySlotMonster));
-    hp_max = m->m.stats.hp_max;
-    m = (HudMonView*) ((u8*) *pdata + hud_mon_order(mon) * sizeof(ArmySlotMonster));
-    return hp_max - m->m.stats.hp;
+    pdata = &g_map_units[0][((MapNode*) g_map_units[2][g_map.menu_base].data)->garrison[g_map.menu_slot]].data;
+    return ARMY_MON(*pdata, hud_mon_order(mon)).stats.hp_max - ARMY_MON(*pdata, hud_mon_order(mon)).stats.hp;
 }
 
 /* Refills skill card `slot` of the monster the base menu has selected (unit menu_slot of `base`, monster menu_mon). */
