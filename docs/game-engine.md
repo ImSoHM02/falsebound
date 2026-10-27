@@ -2758,6 +2758,23 @@ a pre-taken array address) gave no other kind. When the loop start is unknown, t
 the induction temp (`mulli; add iv,w,t`), without a copy. What a coalesced copy does add is a ghost: the merged node stays a
 permanent neighbour of everything live at the copy (SL238), and each inlined helper call leaves one through its parameter copy.
 
+When the allocator coalesces a copy (lane SL272, `battle_popup_draw` dumps plus every copy in the 845 `build/diag` dumps,
+GC/1.3.2, GPR and FPR alike). A copy `mr a,b` is coalesced only if (1) the two do not interfere, (2) they are not two
+physical registers (a value already merged into `r3` cannot also merge into `r5`), and (3) when both are virtual, neither
+is a source variable: two temps (backend temps and frontend `@` temps: CSE temps, inlined helpers' locals, the later webs
+of a reused local, an `?:` result) merge freely, but a named local or parameter that keeps its name merges only into a
+machine register (`msg` into `r5`, the `icon` locals into `r3`, a float `d` into `f1`), never with another virtual
+register. Survey: of the virtual-virtual copies between non-interfering nodes, 20 temp-temp copies were all coalesced and
+all 9 involving a named local were refused; the only other refusals were physical-physical after an earlier merge. Copies
+are visited in code order (first come, first merged), and the lower vreg number absorbs the higher. So a named local that
+looks coalesced (same register on both sides) only got the same colour by chance (SL256's `x5_lim_x2`: `x2` r40 and the
+result r59 are separate nodes, both coloured `r3`), and each `?:` (every `EFFECT_MIN`/`EFFECT_MAX`) evaluates into its own
+temp whose copy into the result is a coalesced ghost; assigning a `?:` to a named local leaves the copy as an `mr`. A clamp
+written as an if/else with plain assignments (`if (MAX(left, 16) < lim) { n = 16; if (left > 16) n = left; } else n = lim;`)
+has no inner `?:` temp: the same instructions with one ghost fewer, which closed `battle_popup_draw` (its `count` needed
+exactly one neighbour fewer at simplify sweep 4; doing the same to all three case-5 clamp temps overshot and swapped
+`count` with `b`).
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load

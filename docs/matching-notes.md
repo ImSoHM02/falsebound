@@ -130,6 +130,7 @@ Effect-module (REL) work: read `docs/effect-notes.md` first, the effect digest t
   - a later creation point gives a higher vreg number, so the node is coloured earlier within its sweep;
   - one more value live alongside a node at degree 28 moves it up a sweep;
   - a coalesced copy (`x = call(); f(x)`, a named temp moved into an argument register) adds a permanent neighbour without changing the instructions;
+  - (lane SL272) a copy is coalesced only temp-temp or into a machine register, never between a named local and another virtual register (handbook 8.2 "When the allocator coalesces a copy"); `build/cw/worker_tools/SL272/copies.py DUMP` lists each copy's outcome;
   - a value that is a named local is numbered low, and the same value as an expression temp is numbered at its codegen point.
   None of them closed a target in this lane.
 - **Lane G1 (2026-10-23): the dumps closed `fx_tubes_step` and `ui_text_block_draw`.** What moved the numbering in natural C:

@@ -8761,7 +8761,14 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     y -= p->row * 24;
     len = n * 12;
     left = sx - len / 2;
-    n = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) len));
+    if (EFFECT_MAX(left, 16) < (s32) (624.0f - (f32) len)) {
+        n = 16;
+        if (left > 16) {
+            n = left;
+        }
+    } else {
+        n = (s32) (624.0f - (f32) len);
+    }
     y = EFFECT_MIN(EFFECT_MAX(y, 16), 0x1B8);
     a = GAME_DIV((p->age << 7), p->age_max);
     if (a >= 0x80) {
