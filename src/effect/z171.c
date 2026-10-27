@@ -1495,31 +1495,32 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  */
 static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
-    Vec org = { 0.0f, 0.0f, 0.0f };
-    GfxOT* ot;
+    Vec c[4];
     FxPrim1 dead;
     FxQuadT qa;
     FxQuadT qb;
     FxQuadCP fade;
-    Vec c[4];
-    f32 depth;
-    s32 k;
+    f32 depth[2];
     s32 al;
     u8 pa;
     f32 x0;
     f32 dy;
-    f32 l;
+    s32 k;
     f32 tp;
+    f32 l;
     f32 bt;
     f32 z;
-    u8 r0;
-    u8 g0;
     u8 r1;
     u8 g1;
+    u8 b1;
+    u8 r0;
+    u8 g0;
+    u8 b0;
     f32 hw = 320.0f;
     f32 hh = 240.0f;
+    GfxOT* ot = gfx_get_ot();
+    Vec org = { 0.0f, 0.0f, 0.0f };
 
-    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1554,7 +1555,7 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_flag_bits(&qb.q.hdr, 0x40000);
     prim_set_flag_bits(&fade.hdr, 0x40000);
     prim_set_blend_mode(&fade.hdr, 1);
-    math_world_to_view(&org, ctl->view, &dead.pos, &depth);
+    math_world_to_view(&org, ctl->view, &dead.pos, &depth[0]);
     if (w->fade_lv != 0) {
         al = (w->fade_a * w->fade_lv) / 16384;
         c[0].x = -hw;
@@ -1612,8 +1613,8 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             qa.q.v[3].color.b = 0x80;
             qa.q.v[3].color.a = pa;
             if (k == 0) {
-                x0 = 0.0f;
                 qa.q.v[0].uv.u = 0.0f;
+                x0 = 0.0f;
                 qa.q.v[0].uv.v = 0.0f;
                 qa.q.v[1].uv.u = 0.5f;
                 qa.q.v[1].uv.v = 0.0f;
@@ -1657,29 +1658,33 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (k == 0) {
                 r1 = 0x60;
                 g1 = 0;
+                b1 = 0x80;
                 r0 = 0;
                 g0 = 0x80;
+                b0 = 0x80;
             } else {
                 r1 = 0;
                 g1 = 0x80;
+                b1 = 0x80;
                 r0 = 0x60;
                 g0 = 0;
+                b0 = 0x80;
             }
             qb.q.v[0].color.r = r0;
             qb.q.v[0].color.g = g0;
-            qb.q.v[0].color.b = 0x80;
+            qb.q.v[0].color.b = b0;
             qb.q.v[0].color.a = pa;
             qb.q.v[1].color.r = r1;
             qb.q.v[1].color.g = g1;
-            qb.q.v[1].color.b = 0x80;
+            qb.q.v[1].color.b = b1;
             qb.q.v[1].color.a = pa;
             qb.q.v[2].color.r = r1;
             qb.q.v[2].color.g = g1;
-            qb.q.v[2].color.b = 0x80;
+            qb.q.v[2].color.b = b1;
             qb.q.v[2].color.a = pa;
             qb.q.v[3].color.r = r0;
             qb.q.v[3].color.g = g0;
-            qb.q.v[3].color.b = 0x80;
+            qb.q.v[3].color.b = b0;
             qb.q.v[3].color.a = pa;
             w->quad[k][1].x = l;
             w->quad[k][1].y = tp;
