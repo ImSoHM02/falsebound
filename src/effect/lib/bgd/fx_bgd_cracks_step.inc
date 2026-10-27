@@ -22,7 +22,6 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     Vec pt;
     f32 depth[4];
     GameTexBuf* tex;
-    FxQuadPos* pb2;
     s32 i;
     s32 k;
     s32 j;
@@ -34,7 +33,6 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     cam_copy_view_mtx(view);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0xB);
     for (i = 0; i < count; i++) {
-        pb2 = qp + 1;
         if (i != 0) {
             e++;
         }
@@ -64,19 +62,19 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
         qp[0].hdr.tex_layers = 0;
         qp[0].hdr.vtx_prog = 0x9999Bull;
         qp[0].hdr.next = NULL;
-        pb2->hdr.flags = 6;
-        pb2->hdr.tag = 0x48;
-        pb2->hdr.count_m1 = 3;
-        pb2->hdr.tex_layers = 0;
+        qp[1].hdr.flags = 6;
+        qp[1].hdr.tag = 0x48;
+        qp[1].hdr.count_m1 = 3;
+        qp[1].hdr.tex_layers = 0;
         qp[1].hdr.vtx_prog = 0x9999Bull;
         qp[1].hdr.next = NULL;
         prim_set_mtx(&q.q.hdr, 1);
         prim_set_mtx(&qp[0].hdr, 1);
-        prim_set_mtx(&pb2->hdr, 1);
+        prim_set_mtx(&qp[1].hdr, 1);
         if ((e->flags | 1) != 0) {
             q.q.hdr.flags |= 0x40000;
             qp[0].hdr.flags |= 0x40000;
-            pb2->hdr.flags |= 0x40000;
+            qp[1].hdr.flags |= 0x40000;
         }
         prim_set_blend_mode(&q.q.hdr, 1);
         prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
@@ -112,7 +110,7 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
             cam_get_billboard_mtx(m);
             math_mtx_translate_apply(m, &pt);
             PSMTXConcat(view, m, mm);
-            math_prim_to_view(c, mm, &pb2->hdr, depth);
+            math_prim_to_view(c, mm, &qp[1].hdr, depth);
             ab[1].x = qp[1].pos[1].x;
             ab[1].y = qp[1].pos[0].y;
             ab[1].z = qp[1].pos[0].z;
