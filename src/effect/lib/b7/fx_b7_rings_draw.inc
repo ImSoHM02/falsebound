@@ -40,10 +40,10 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 j;
     s32 a;
     GfxOT* ot;
-    u8 al;
     u8 cr;
     u8 cg;
     u8 cb;
+    u8 al;
 
     ot = gfx_get_ot();
     p2.flags = 0;
