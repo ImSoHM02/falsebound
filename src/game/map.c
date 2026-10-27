@@ -4879,6 +4879,9 @@ void map_enemy_ai(void)
     f32 d;
     int idx;
     int k;
+    int k2;
+    int k3;
+    int k5;
     int i;
     MapUnit* bases = &g_map_units[2][0];
 
@@ -4933,12 +4936,12 @@ void map_enemy_ai(void)
                             if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
                                 set_target(u, &bases[u->ai_target], 2, u->ai_target);
                             } else {
-                                for (k = 0; k < g_map.node_count; k++) {
-                                    if (node_of(&g_map_units[2][k])->owner == 0) {
-                                        d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
+                                for (k2 = 0; k2 < g_map.node_count; k2++) {
+                                    if (node_of(&g_map_units[2][k2])->owner == 0) {
+                                        d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k2].x);
                                         if (best > d) {
                                             best = d;
-                                            idx = k;
+                                            idx = k2;
                                         }
                                     }
                                 }
@@ -4965,12 +4968,12 @@ void map_enemy_ai(void)
                     idx = 0;
                     if (u->ai_state == 0) {
                         if (node_of(&g_map_units[2][u->base])->garrison_count > 1 && node_of(&g_map_units[2][u->ai_target])->owner != 2) {
-                            for (k = 0; k < g_map.node_count; k++) {
-                                if (node_of(&g_map_units[2][k])->owner == 0) {
-                                    d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
+                            for (k3 = 0; k3 < g_map.node_count; k3++) {
+                                if (node_of(&g_map_units[2][k3])->owner == 0) {
+                                    d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k3].x);
                                     if (best > d) {
                                         best = d;
-                                        idx = k;
+                                        idx = k3;
                                     }
                                 }
                             }
@@ -4992,12 +4995,12 @@ void map_enemy_ai(void)
                                 map_unit_leave_base(1, i, 2, u->ai_target);
                             }
                         } else {
-                            for (idx = 0; idx < g_map.node_count; idx++) {
-                                if (node_of(&g_map_units[2][idx])->owner == 0) {
-                                    d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][idx].x);
+                            for (k5 = 0; k5 < g_map.node_count; k5++) {
+                                if (node_of(&g_map_units[2][k5])->owner == 0) {
+                                    d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k5].x);
                                     if (best > d) {
                                         best = d;
-                                        k = idx;
+                                        k = k5;
                                     }
                                 }
                             }
