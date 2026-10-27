@@ -3,6 +3,12 @@
  * square per point whose progress is inside (0, 0x4000), turned by an angle of the point's running number (rings 0 and
  * 1 add their own spin); the third ring skips points with alpha 0 and scales its colour by the alpha over its maximum.
  */
+
+/*
+ * Sets the four corners of a ring square around the projected point c: half-diagonal sz turned by ang. A module-local
+ * inline helper (lane SL113): the spin angle must be the helper's parameter temp, created at inline time before the
+ * induction temps, for the original's callee-saved colouring; a named `ang` local cannot give it.
+ */
 static inline void fx_b7_ring_quad(FxQuad1C* q, Vec* c, f32 sz, s32 ang)
 {
     f32 su;
@@ -44,6 +50,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     u8 cg;
     u8 cb;
     u8 al;
+    s32 amax;
 
     ot = gfx_get_ot();
     p2.flags = 0;
@@ -139,9 +146,10 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 
             al = s->out[2].alpha[e][i];
             if (al != 0) {
-                cr = FX_DIV(w->ring[2].col[0] * al, w->ring[2].col[3]);
-                cg = FX_DIV(w->ring[2].col[1] * al, w->ring[2].col[3]);
-                cb = FX_DIV(w->ring[2].col[2] * al, w->ring[2].col[3]);
+                amax = w->ring[2].col[3];
+                cr = FX_DIV(w->ring[2].col[0] * al, amax);
+                cg = FX_DIV(w->ring[2].col[1] * al, amax);
+                cb = FX_DIV(w->ring[2].col[2] * al, amax);
                 q3.color.a = al;
                 q3.color.r = cr;
                 q3.color.g = cg;
