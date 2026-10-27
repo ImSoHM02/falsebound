@@ -2507,6 +2507,10 @@ going, 101 cuts there). The cut changes what each block's scheduler sees but did
 A call ends the initial block, so the count restarts after each call (lane SL201, `fn_80008668`). Reading a global field back right
 after storing a value to it (`s.image = call(); im = s.image;`) costs initial-code instructions (`lis`/`addi`/`lwz`) but the backend
 forwards the stored register, so the final code is the same as `im = call(); s.image = im;`: only the block cut tells them apart.
+A local `MapScene* g = &g_map;` is copy-propagated away by the front end in a function without loops (every access becomes
+`g_map + K` again, and the backend's CSE builds a fresh `lis`/`addi` base in each block after a call); in a function with a loop it
+stays a real variable, so one callee-saved base serves the whole function across the calls (lane SL203, `map_sel_panel_init`: the
+`g` local alone or the loop alone change nothing, both together give the target's single `r31` base).
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
