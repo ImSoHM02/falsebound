@@ -1074,16 +1074,11 @@ static s32 fn_30_4C04(Z132Ctl* ctl, s32 cmd, Z132Col* w)
  * draws the orbit streams and strand line 0, advances the streams and strands while the stage is not negative, and
  * from stage 0xFFFF fades out over 16 frames, then ends (stage 0x10000).
  */
-static void fn_30_5000(Z132Ctl* ctl, s32 unused, Z132Col* w)
+static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 {
     Z132ColScratch sc;
-    Vec a;
     Vec b;
-    Vec rot;
-    Mtx m2;
-    Mtx m1;
-    Mtx m3;
-    Mtx m4;
+    Vec a;
     s32 i;
     s32 k;
     s32 span;
@@ -1098,65 +1093,52 @@ static void fn_30_5000(Z132Ctl* ctl, s32 unused, Z132Col* w)
     sc.len = PSVECMag(&sc.dir);
     a = sc.a;
     b = sc.b;
-    fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
-    fx_beam_mtx((FxWaveCtl*)ctl);
+    fx_beam_aim(ctl, &a, &b);
+    fx_beam_mtx(ctl);
     for (k = 0; k < 2; k++) {
         w->la[k] = sc.a;
         w->lb[k] = sc.b;
         ctl->pos = w->la[k];
         PSVECSubtract(&w->lb[k], &w->la[k], &w->ld[k]);
         w->llen[k] = PSVECMag(&w->ld[k]);
-        a = w->la[k];
-        b = w->lb[k];
-        fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
-        Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot);
+        {
+            Vec b;
+            Vec a;
+
+            a = w->la[k];
+            b = w->lb[k];
+            fx_beam_aim(ctl, &a, &b);
+        }
+        fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
     }
-    fx_orbit64c_place_r3(ctl, (struct FxOrbit64cWork_fxorbit64cplacer3*)w, (struct FxOrbit64cScratch_fxorbit64cplacer3*)&sc);
-    fn_30_60E8(ctl, w, &sc);
-    fn_30_5D08(ctl, w, &sc);
-    fn_30_6508(ctl, w, &sc);
+    fx_orbit64c_place_r3((Z132Ctl*)ctl, (struct FxOrbit64cWork_fxorbit64cplacer3*)w, (struct FxOrbit64cScratch_fxorbit64cplacer3*)&sc);
+    fn_30_60E8((Z132Ctl*)ctl, w, &sc);
+    fn_30_5D08((Z132Ctl*)ctl, w, &sc);
+    fn_30_6508((Z132Ctl*)ctl, w, &sc);
     if (w->stage >= 0) {
-        for (i = 0; i < 8; i++) {
-            w->pa[i * 2] += w->rate_a;
-            if (w->pa[i * 2] >= 0x4000) {
+        for (i = 0; i < 16; i++) {
+            w->pa[i] += w->rate_a;
+            if (w->pa[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pa[i * 2] -= 0x4000;
-                    w->lapa[i * 2] += 1;
+                    w->pa[i] -= 0x4000;
+                    w->lapa[i] += 1;
                 } else {
-                    w->pa[i * 2] = 0x4000;
-                }
-            }
-            w->pa[i * 2 + 1] += w->rate_a;
-            if (w->pa[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pa[i * 2 + 1] -= 0x4000;
-                    w->lapa[i * 2 + 1] += 1;
-                } else {
-                    w->pa[i * 2 + 1] = 0x4000;
+                    w->pa[i] = 0x4000;
                 }
             }
         }
     }
     if (w->stage >= 0) {
         span = (w->span_b << 5) + 0x4000;
-        for (i = 0; i < 16; i++) {
-            w->pb[i * 2] += w->rate_b;
-            if (span <= w->pb[i * 2]) {
+        for (i = 0; i < 32; i++) {
+            w->pb[i] += w->rate_b;
+            if (span <= w->pb[i]) {
                 if (w->stage < 0xFFFF) {
-                    w->pb[i * 2] -= span;
-                    w->lapb[i * 2] += 1;
+                    w->pb[i] -= span;
+                    w->lapb[i] += 1;
                 } else {
-                    w->pb[i * 2] = span;
-                }
-            }
-            w->pb[i * 2 + 1] += w->rate_b;
-            if (span <= w->pb[i * 2 + 1]) {
-                if (w->stage < 0xFFFF) {
-                    w->pb[i * 2 + 1] -= span;
-                    w->lapb[i * 2 + 1] += 1;
-                } else {
-                    w->pb[i * 2 + 1] = span;
+                    w->pb[i] = span;
                 }
             }
         }
@@ -1522,7 +1504,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0 && w2->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 1, &w2->p2C);
         model_get_attach_pos(ctl->a[0], 0, &w2->p38);
-        fn_30_5000(ctl, cmd, w2);
+        fn_30_5000((FxWaveCtl*)ctl, cmd, w2);
     }
     if (ctl->frame >= 0x1E && w->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 0, &ctl->src);
