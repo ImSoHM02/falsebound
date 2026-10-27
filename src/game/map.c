@@ -8478,9 +8478,9 @@ void map_draw_base_list(void)
     for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
         if (node_of(base)->garrison[i] != 0xFF) {
             g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][node_of(&g_map_units[2][g->menu_base])->garrison[i]].id, 0);
-            g->unit_icon.color[3] = g->list_alpha;
             f = -320.0f + (f32) (g->list_x + 0x11 + i % 4 * 0x40);
             g->unit_icon.x = f;
+            g->unit_icon.color[3] = g->list_alpha;
             g->unit_icon.y = -240.0f + (f32) (g->list_y + 0x64 + i / 4 * 0x30);
             if (TestBit(g_map_units[0][node_of(base)->garrison[i]].flags, 5)) {
                 g->unit_icon.color[0] = g->unit_icon.color[1] = g->unit_icon.color[2] = 0x40;
@@ -8500,10 +8500,9 @@ void map_draw_base_list(void)
     if (g->phase == 0xA || (u32) (g->phase - 0x1E) <= 3U || g->phase == 0x27 || (u32) (g->phase - 0x32) <= 2U || g->phase == 0x3B) {
         /* the three monsters of the selected unit */
         f32 y0 = 4.0f + (-240.0f + (f32) (g->list_y + g->list_h - 0x1E));
-        f32 y1 = 4.0f + y0;
         g->hp_bar.v[0].y = g->hp_bar.v[1].y = y0;
-        g->hp_bar.v[3].y = y1;
-        g->hp_bar.v[2].y = y1;
+        g->hp_bar.v[3].y = 4.0f + y0;
+        g->hp_bar.v[2].y = 4.0f + y0;
         if (frame % 30 > 0xF) {
             step_down_u8(&g->list_alpha_b, 0x40, 5);
         } else {
