@@ -975,6 +975,8 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
         }
     }
 }
+#include "effect/lib/slf/fx_z042_quad_dead.inc"
+
 /* @text 0x3134 */
 /*
  * Places the wall on the screen plane: a 17 x 17 grid from (-320, 240) to (320, -240) at z = -633 (the focal length),
