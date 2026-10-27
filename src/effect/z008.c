@@ -124,8 +124,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
         w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x34);
         w->tex[4] = (GameTexBuf*)asset_get_image(4, 0, 8);
-        seen[2] = 0;
         mask = w->target;
+        seen[2] = 0;
         seen[1] = 0;
         seen[0] = 0;
         while (battle_mask_pop(&mask, &side, &mon) != 0) {
