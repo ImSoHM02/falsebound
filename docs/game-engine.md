@@ -2710,6 +2710,13 @@ of each bolt body and swaps the counter with the induction pointer. The `hx->n -
 loop bound `k < hx->n - 1` stays a re-read of the block. All three bolt bodies (`fx_bolts_step`, `fx_cbolts_step`,
 `fx_vbolts_step`) share the helper, and all three came out exact from this one change: the retail library had it.
 
+Promoted struct fields are early `@` temps (lane SL263, b104 `_unresolved`, GC/1.3.2). A local `Vec` whose address is
+never taken (or is only passed to an inline helper) has its fields promoted to registers; each field becomes an `@` temp
+numbered at promotion, after the inline-helper locals but before the split webs of reused locals, in field order (x, y,
+z: the z field gets the lowest vreg of the three). So three floats held as `deg.x/.y/.z` sit above an earlier helper's
+split web, where three named floats (always numbered below every `@` temp) cannot. b104's original keeps the strip angles
+and the twist direction in such Vecs; its arch helper reuses `mag` for the per-point radius.
+
 Loop-counter names decide web numbering (lane SL257, z168 `_unresolved`, GC/1.3.2). Because split webs are numbered per
 variable in order of first reference (SL225), the name a loop counts with is visible in the allocation: z168's original counts
 its 256-byte noise fill with `j` (so `j` is split before `i` and every later `j` web is numbered above the `i` webs) and its
