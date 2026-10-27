@@ -334,6 +334,7 @@ real object. Map each original offset to an object (the call it feeds), give eac
 | 4 bytes before / after a projected point (`math_world_to_view`) | `FxProjSlot vp;` pass `&vp.pos` (`FxProjSlot24` in the flare). |
 | Dead one-vertex prim (tag 0x28) next to the point | `FxPrim1 dead;` (40 bytes, 64 class): the projected point is its vertex position. Try it first wherever `GfxPrim dead` + `FxProjSlot` or a padded prim appears. |
 | 12 bytes above a corner array | `Vec c[5]` with four used. |
+| 4 bytes after the depth and 12 after the projected point, in a draw with one projection per point (+16 frame) | The strip-draw template's pairs with only `[0]` used: `f32 zr[2]` (8 class) and `Vec pv[2]` (32 class), plus `FxPrim1 dead` (b022 `fn_72_35D8`, SL154; its sibling `fn_72_3ACC` uses both halves). |
 | UVs lowest of all | Separate `GfxUV` locals (8 class), not `GfxUV uv[4]`. |
 | One switch case's temp above others | That temp at function scope. |
 | Scratch struct size | `frame - saved registers - 0x18`; at least as big as the largest callee view (see section 7). |
