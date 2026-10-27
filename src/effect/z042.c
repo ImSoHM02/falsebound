@@ -1166,28 +1166,29 @@ static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
-    GfxOT* ot;
+    FxPrim1 dead;
     Vec c;
-    f32 sz;
-    f32 dx;
-    f32 dy;
-    f32 ua;
-    f32 ub;
-    s32 i;
     s32 a;
-    s32 t;
-    s32 ang;
+    GfxOT* ot;
+    s32 i;
     s32 n;
+    s16 t;
+    f32 dx;
+    f32 sz;
+    f32 dy;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -1206,28 +1207,28 @@ static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    q.color.r = w->mcol[0];
-    q.color.g = w->mcol[1];
-    q.color.b = w->mcol[2];
-    q.color.a = w->malpha;
-    ang = 0x1FA30;
-    n = 7;
-    for (i = 0; i < 80; i++) {
+    cr = w->mcol[0];
+    cg = w->mcol[1];
+    cb = w->mcol[2];
+    ca = w->malpha;
+    q.color.r = cr;
+    q.color.g = cg;
+    q.color.b = cb;
+    q.color.a = ca;
+    for (i = 0, n = 7; i < 80; i++, n++) {
         if (w->mprog[i] > 0 && w->mprog[i] < 0x4000) {
             q.v[0].uv.v = 0.0f;
             q.v[1].uv.v = 0.0f;
             q.v[2].uv.v = 1.0f;
             q.v[3].uv.v = 1.0f;
             t = ((n % 3) << 5) + 0x20;
-            ua = (f32)t / 128.0f;
-            ub = (f32)(t + 0x20) / 128.0f;
-            q.v[0].uv.u = ua;
-            q.v[1].uv.u = ub;
-            q.v[2].uv.u = ub;
-            a = ang + (i % 3) * 0x850;
-            q.v[3].uv.u = ua;
-            c = s->mpts[i];
+            q.v[0].uv.u = (f32)t / 128.0f;
+            q.v[1].uv.u = (f32)(t + 0x20) / 128.0f;
+            q.v[2].uv.u = q.v[1].uv.u;
+            a = n * 0x4850 + (i % 3) * 0x850;
+            q.v[3].uv.u = q.v[0].uv.u;
             sz = s->msize[i];
+            c = s->mpts[i];
             dx = sz * math_sin(a - 0x2000);
             dy = sz * math_sin(a + 0x2000);
             q.v[0].pos = c;
@@ -1244,8 +1245,6 @@ static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             q.v[3].pos.y -= dx;
             gfx_submit(&q.hdr, ot, 0);
         }
-        ang += 0x4850;
-        n++;
     }
 }
 /* @text 0x3C54 */
