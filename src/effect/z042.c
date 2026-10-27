@@ -454,19 +454,19 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
-    s32 n1;
-    s32 n2;
     s32 lv;
+    s32 n1;
     s32 seed;
-    s32 k;
     s32 i;
     s32 j;
     s32 m;
     s32 m2;
+    s32 n2;
     s32 acc;
+    s32 v;
     s32 a;
     s32 b;
-    s32 v;
+    s32 k;
     f32 zb;
     f32 a19;
     f32 a20;
