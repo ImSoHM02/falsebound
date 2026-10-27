@@ -11,7 +11,7 @@
 <g><title>main/game/map: 64/81 functions, 55.7% matched code, 98.48% fuzzy, 132688 bytes, in progress</title><rect x="24" y="104" width="158.5" height="286.6" fill="#74b0ea"/>
 <text x="27" y="115.5" font-size="10" fill="#0d1117">map</text>
 </g>
-<g><title>main/game/battle: 160/173 functions, 68.6% matched code, 99.25% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#a9d2f5"/>
+<g><title>main/game/battle: 160/173 functions, 68.6% matched code, 99.27% fuzzy, 86676 bytes, in progress</title><rect x="183.5" y="104" width="143.6" height="206.1" fill="#a9d2f5"/>
 <text x="186.5" y="115.5" font-size="10" fill="#0d1117">battle</text>
 </g>
 <g><title>main/game/card_menu: 62/62 functions, 100.0% matched code, 100.00% fuzzy, 33656 bytes, linked</title><rect x="183.5" y="311.1" width="143.6" height="79.4" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
