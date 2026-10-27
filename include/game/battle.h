@@ -71,7 +71,7 @@ s32 battle_mon_is_down(s32 side, s32 mon);
 s32 battle_mon_is_alive(s32 side, s32 mon);
 
 /* Drawing helpers of the battle HUD. */
-void battle_draw_team_plate(s32 side, s32 x, s32 y, s32 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
+void battle_draw_team_plate(s32 side, s32 x, s32 y, u8 alpha, f32 scale); /* team plate: marshal frame and name of the side's formation, the three monster icons */
 void battle_draw_intro(u8 t); /* intro transition frame t (0..50): fades a black screen, slides and zooms the two team plates, spins the emblem */
 void battle_draw_mon_result(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* result window for one monster: name, level and experience before the battle, stat rows that changed (before -> after), a level-up marker */
 void battle_draw_summary(s32 x, s32 y, u8 alpha); /* two-sided summary panel: both formations' portraits and their scores */
@@ -88,10 +88,10 @@ void battle_draw_command_banner(u8 alpha);     /* command banner: window and tex
 s32 battle_intro_draw(void);          /* draw the intro transition if it is running (1) */
 s32 battle_intro_update(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 battle_intro_reset(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
-s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
+s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
 s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
 s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
-s32 battle_draw_image(u8 kind, u8 id, s32 flag, s32 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex with no offset and natural scale */
+s32 battle_draw_image(u8 kind, u8 id, s32 flag, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
 s32 battle_mask_pop(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */

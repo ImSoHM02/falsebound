@@ -7766,13 +7766,13 @@ s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32
 }
 
 /* @fn battle_draw_image */
-s32 battle_draw_image(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 battle_draw_image(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return battle_draw_image_ex(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn battle_draw_image_ex */
-s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, s32 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;
@@ -8287,15 +8287,15 @@ void battle_draw_intro(u8 t)
 }
 
 /* @fn battle_draw_team_plate */
-void battle_draw_team_plate(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
+void battle_draw_team_plate(s32 side, s32 x, s32 y, u8 alpha, f32 scale)
 {
     ArmySlot* as = army_slot_get(side, battle_side_army_slot(side));
     Formation* f = formation_get(side, as->id & 0xF);
-    f32 half_h = 40.0f * scale;
     f32 frame_w = 128.0f * scale;
     f32 icon = 96.0f * scale;
     f32 max_w = 226.0f * scale;
-    f32 sx = half_h;
+    f32 q;
+    f32 sx = 40.0f * scale;
     f32 spacing = 0.0f;
     f32 w;
     f32 h;
@@ -8307,7 +8307,7 @@ void battle_draw_team_plate(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
         battle_draw_image(5, f->marshal, 0, alpha, (f32) x - frame_w / 2.0f, (f32) y - icon, frame_w, icon);
         if (f->marshal < MARSHAL_COUNT) {
             n = text_get_message(0x100, codes, f->marshal + 0x172);
-            text_measure(n, codes, &w, &h, sx, half_h, spacing);
+            text_measure(n, codes, &w, &h, sx, 40.0f * scale, spacing);
             if (w > max_w) {
                 f32 k = max_w / w;
 
@@ -8316,16 +8316,13 @@ void battle_draw_team_plate(s32 side, s32 x, s32 y, s32 alpha, f32 scale)
                 spacing *= k;
             }
             col[side].a = alpha;
-            text_draw_codes(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, half_h,
+            text_draw_codes(&col[side], n, codes, (f32) (0x140 - (x - 0x140)) - w / 2.0f, (f32) y - h / 2.0f, sx, 40.0f * scale,
                         spacing);
         }
-        {
-            f32 q = icon / 2.0f;
-
-            battle_draw_image(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
-            battle_draw_image(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
-            battle_draw_image(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
-        }
+        q = icon / 2.0f;
+        battle_draw_image(1, f->monster[1], 0, alpha, ((f32) x - icon) - q, (f32) y - q, icon, icon);
+        battle_draw_image(1, f->monster[0], 0, alpha, (f32) x - q, (f32) y, icon, icon);
+        battle_draw_image(1, f->monster[2], 0, alpha, (f32) x + q, (f32) y - q, icon, icon);
     }
 }
 
