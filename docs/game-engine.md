@@ -2688,6 +2688,17 @@ kept by the first copy-propagation run even when no use is a copy and removed by
 puts a function in the code section current at its first declaration, so a header prototype seen before a module's
 `.init` pragma sends a function defined after the pragma to `.text`.
 
+Loop-invariant CSE temps and struct-field temps (lane SL253, b159 `_unresolved`, GC/1.3.2). The frontend loop pass gives
+every CSE temp that a loop uses a per-loop copy in the preheader (`@2310 = @2319` for `&v.y`); the backend copy
+propagation deletes it unless one of its uses is itself a copy (an argument move, an inline's `return x;`), and then the
+copy reaches the pre-RA scheduler as a third preheader instruction and is coalesced away by the allocator. A float
+expression written out at two sites (`dv.x * dv.x + dv.z * dv.z` in a call before a loop and in `fx_sqrtf(...)` inside
+it) becomes such a CSE temp. The fields of a non-address-taken struct local (`Vec dv`) are register temps numbered above
+the CSE temps (coloured before them), which named `f32` locals never are (they are numbered below every `@` temp).
+The per-loop copies are seen in the dump; the struct-field numbering is inferred from the result (`Vec dv` gives the
+target's colours exactly where `f32 dx, dz, d` swap the sum and `dx`, and inline return temps for `dx`/`dz` gave the same
+colours in a probe), not yet read in a dump of the final form.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
