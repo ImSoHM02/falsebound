@@ -100,7 +100,7 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     u32 ratio;
     int mv;
     int pn;
-    u16 vl;
+    int vl;
 
     sd_make_room(group, slot);
     snd = &g_sd->group_bank[group].sound[slot];
@@ -145,6 +145,7 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     end = base + snd->end_addr;
     cur = base + snd->cur_addr;
     ratio = snd->sample_rate << 16;
+    ad = &v->vpb->pb.adpcm;
     vl = ((v->mix_vol * (0x80 - v->pan)) & 0x3FFF) << 2;
     pn = v->pan;
     mv = v->mix_vol;
@@ -164,7 +165,6 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = 0;
-    ad = &vp->pb.adpcm;
     sd_copy_halfwords(ad->a, snd->coef, 0x10);
     ad->gain = snd->gain;
     ad->pred_scale = snd->pred_scale;
