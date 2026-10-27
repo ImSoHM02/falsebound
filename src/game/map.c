@@ -8554,7 +8554,20 @@ void map_draw_base_list(void)
                         g->portrait.color[0] = g->list_alpha_b;
                         g->portrait.color[2] = g->list_alpha_b;
                     } else {
-                        if (map_heal_affordable(i) == 0) {
+                        /* map_heal_affordable(i), written out */
+                        MapScene* hg;
+                        int lack;
+                        int ok;
+
+                        hg = &g_map;
+                        pd = &g_map_units[0][((MapNode*) g_map_units[2][hg->menu_base].data)->garrison[hg->menu_slot]].data;
+                        lack = ((ArmySlot*) *pd)->monster[hud_mon_order((u8) i)].stats.hp_max - ((ArmySlot*) *pd)->monster[hud_mon_order((u8) i)].stats.hp;
+                        if (lack != 0 && lack <= hg->menu_amount) {
+                            ok = 1;
+                        } else {
+                            ok = 0;
+                        }
+                        if (ok == 0) {
                             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                             c.r = 0x80;
                             c.g = 0x10;
@@ -8570,8 +8583,21 @@ void map_draw_base_list(void)
             }
             if (g->phase == 0x33 || g->phase == 0x34) {
                 int missing = missing_hp(i);
+                /* map_heal_affordable(i), written out */
+                MapScene* hg;
+                int lack;
+                int ok;
+
                 c.a = g->list_alpha;
-                if (map_heal_affordable(i) == 0) {
+                hg = &g_map;
+                pd = &g_map_units[0][((MapNode*) g_map_units[2][hg->menu_base].data)->garrison[hg->menu_slot]].data;
+                lack = ((ArmySlot*) *pd)->monster[hud_mon_order((u8) i)].stats.hp_max - ((ArmySlot*) *pd)->monster[hud_mon_order((u8) i)].stats.hp;
+                if (lack != 0 && lack <= hg->menu_amount) {
+                    ok = 1;
+                } else {
+                    ok = 0;
+                }
+                if (ok == 0) {
                     c.r = 0x80;
                     c.g = 0x10;
                     c.b = 0x10;
