@@ -1087,11 +1087,11 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s16 ou;
     s16 ov;
     s16 a;
-    s16 c;
     s32 b;
     s32 d;
     s32 e;
     s32 g;
+    s16 c;
     s32 x;
     s32 y;
 
