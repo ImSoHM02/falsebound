@@ -1442,6 +1442,7 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 i;
     s32 j;
     s32 k;
+    GfxOT* ot;
     s16 tsu;
     s16 tsv;
     s16 du;
@@ -1450,7 +1451,6 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 b;
     s16 c;
     s32 d;
-    GfxOT* ot;
 
     ot = gfx_get_ot();
     tsu = w->bb.su * w->frame;
