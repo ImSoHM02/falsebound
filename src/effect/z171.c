@@ -1155,32 +1155,35 @@ static void fn_37_3F7C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
-    GfxOT* ot;
+    Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
+    Vec pe[2]; /* view-space ends of the segment */
     Vec a;
     Vec b;
-    Vec out[4];
     f32 wd;
     f32 u0;
     f32 u1;
+    Vec* vp; /* out-parameter of the projections */
+    f32* zp; /* depth out of the second projection */
+    GfxOT* ot;
     s32 i;
     s32 k;
-    s16 t;
+    s16 v;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
-    wd = w->k2458;
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    wd = w->k2458;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -1203,35 +1206,40 @@ static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
         wd = 0.3f * w->k2458;
     }
     for (i = 0; i < 32; i++) {
-        q.color.r = w->c245c[0];
-        q.color.g = w->c245c[1];
-        q.color.b = w->c245c[2];
-        q.color.a = s->oalpha[i];
-        t = 0;
+        cr = w->c245c[0];
+        cg = w->c245c[1];
+        cb = w->c245c[2];
+        ca = s->oalpha[i];
+        q.color.r = cr;
+        q.color.g = cg;
+        q.color.b = cb;
+        q.color.a = ca;
         for (k = 0; k < 8; k++) {
+            vp = &dead.pos;
+            zp = &zr[1];
             q.v[0].uv.u = 0.0f;
-            q.v[1].uv.u = 1.0f;
-            q.v[2].uv.u = 1.0f;
-            q.v[3].uv.u = 0.0f;
-            u0 = (f32)t * 0.0078125f;
-            u1 = (f32)(t + 0x20) * 0.0078125f;
+            v = k * 0x20;
+            u0 = (f32)v / 128.0f;
+            u1 = (f32)(v + 0x20) / 128.0f;
             q.v[0].uv.v = u0;
+            q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = u0;
+            q.v[2].uv.u = 1.0f;
             q.v[2].uv.v = u1;
+            q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
-            math_world_to_view(&s->opts[i][k], ctl->view, &tmpx.pos, &zr[0]);
-            pc = tmpx.pos;
-            a = tmpx.pos;
-            math_world_to_view(&s->opts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
-            cur = tmpx.pos;
-            b = tmpx.pos;
+            math_world_to_view(&s->opts[i][k], ctl->view, vp, &zr[0]);
+            pe[0] = *vp;
+            math_world_to_view(&s->opts[i][k + 1], ctl->view, vp, zp);
+            pe[1] = *vp;
+            b = pe[1];
+            a = pe[0];
             fx_strip_quad(out, a, b, zr, wd, wd);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
             gfx_submit(&q.hdr, ot, 0);
-            t += 0x20;
         }
     }
 }
@@ -1243,16 +1251,12 @@ static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
-    GfxOT* ot;
     FxQuadCP q;
-    FxProjSlot vpx;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
+    FxPrim1 p2;
     f32 depth;
     s32 k;
     s32 m;
+    GfxOT* ot;
 
     ot = gfx_get_ot();
     p2.hdr.flags = 0;
@@ -1271,7 +1275,7 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    math_world_to_view(&w->rorg, ctl->view, &vpx.pos, &depth);
+    math_world_to_view(&w->rorg, ctl->view, &p2.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->dca[0][cur];
@@ -1291,10 +1295,10 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.v[3].color.b = w->dcb[2][cur];
             q.v[3].color.a = w->dcb[3][cur];
             for (m = 0; m < 16; m += 2) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
+                q.v[0].pos = p2.pos;
+                q.v[1].pos = p2.pos;
+                q.v[2].pos = p2.pos;
+                q.v[3].pos = p2.pos;
                 q.v[1].pos.x = q.v[1].pos.x + s->rx[0][m];
                 q.v[1].pos.y = q.v[1].pos.y + s->rz[0][m];
                 q.v[2].pos.x = q.v[2].pos.x + s->rx[0][m + 1];
@@ -1321,10 +1325,10 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.v[3].color.b = w->dcb[2][cur];
             q.v[3].color.a = 0;
             for (m = 0; m < 16; m++) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
+                q.v[0].pos = p2.pos;
+                q.v[1].pos = p2.pos;
+                q.v[2].pos = p2.pos;
+                q.v[3].pos = p2.pos;
                 q.v[0].pos.x = q.v[0].pos.x + s->rx[0][m];
                 q.v[0].pos.y = q.v[0].pos.y + s->rz[0][m];
                 q.v[1].pos.x = q.v[1].pos.x + s->rx[0][m + 1];
@@ -1424,14 +1428,16 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     GfxOT* ot;
     FxQuad1C q;
     u8 cr;
+    u8 cg;
     u8 cb;
+    u8 ca;
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec c;
     f32 zr;
-    s32 i;
-    s32 base;
     s32 cur;
+    s32 i;
     s32 t;
+    s32 base;
     f32 sn;
     f32 cs;
     f32 sz;
@@ -1470,24 +1476,29 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (cur == 0) {
                 if (i % 2 != 0) {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0x80;
                 } else {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0;
                 }
             } else {
                 if (i % 2 != 0) {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0x80;
                 } else {
                     cr = 0;
+                    cg = 0x80;
                     cb = 0x80;
                 }
             }
+            ca = s->tralpha[i];
             q.color.r = cr;
-            q.color.g = 0x80;
+            q.color.g = cg;
             q.color.b = cb;
-            q.color.a = s->tralpha[i];
+            q.color.a = ca;
             math_world_to_view(&s->trpts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->trsize[i];
@@ -1510,6 +1521,7 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     }
 }
 
+#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
 /* @text 0x5210 */
 /*
  * The picture halves over a grey fade, in screen units at depth -633: while fade_lv is set, a full-screen grey quad
@@ -1816,17 +1828,24 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     Vec c;
     f32 zr;
     s32 i;
-    s32 base;
     s32 t;
+    s32 base;
+    u8 cr;
+    u8 cg;
+    u8 cb;
     u8 ca;
     u8 al;
+    u8 amax;
     f32 sn;
     f32 cs;
     f32 sz;
     f32 sz0;
+    f32 sn2;
+    f32 cs2;
+    f32 sz2;
 
-    base = w->spin_e * w->tick;
     ot = gfx_get_ot();
+    base = w->spin_e * w->tick;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -1856,10 +1875,13 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
         if (w->pe[i] > 0 && w->pe[i] < 0x4000) {
             t = (i * 0x1850 + (i % 3) * 0x850) + base;
             prim_set_blend_mode(&q.hdr, 1);
+            cr = w->ce[0];
+            cg = w->ce[1];
+            cb = w->ce[2];
             ca = s->ealpha[i];
-            q.color.r = w->ce[0];
-            q.color.g = w->ce[1];
-            q.color.b = w->ce[2];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->epts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
@@ -1883,27 +1905,28 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (i % 2 != 0) {
                 math_world_to_view(&s->epts2[i], ctl->view, &dead.pos, &zr);
                 c = dead.pos;
-                sz = s->esize[i];
-                sn = sz * math_sin(t - 0x2000);
-                cs = sz * math_sin(t + 0x2000);
+                sz2 = s->esize[i];
+                sn2 = sz2 * math_sin(t - 0x2000);
+                cs2 = sz2 * math_sin(t + 0x2000);
                 q.v[0].pos = c;
                 q.v[1].pos = c;
                 q.v[2].pos = c;
                 q.v[3].pos = c;
-                q.v[0].pos.x += sn;
-                q.v[0].pos.y += cs;
-                q.v[1].pos.x -= cs;
-                q.v[1].pos.y += sn;
-                q.v[2].pos.x -= sn;
-                q.v[2].pos.y -= cs;
-                q.v[3].pos.x += cs;
-                q.v[3].pos.y -= sn;
+                q.v[0].pos.x += sn2;
+                q.v[0].pos.y += cs2;
+                q.v[1].pos.x -= cs2;
+                q.v[1].pos.y += sn2;
+                q.v[2].pos.x -= sn2;
+                q.v[2].pos.y -= cs2;
+                q.v[3].pos.x += cs2;
+                q.v[3].pos.y -= sn2;
                 prim_set_blend_mode(&q.hdr, 2);
                 al = s->ealpha[i];
+                amax = w->ce[3];
+                q.color.r = FX_DIV(al * 0x12, amax);
+                q.color.g = FX_DIV(al * 0xE, amax);
+                q.color.b = FX_DIV(al * 0xA, amax);
                 q.color.a = ca;
-                q.color.r = FX_DIV(al * 0x12, w->ce[3]);
-                q.color.g = FX_DIV(al * 0xE, w->ce[3]);
-                q.color.b = FX_DIV(al * 0xA, w->ce[3]);
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
             }
         }
@@ -1918,18 +1941,14 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuadT q;
     FxQuadCP p3;
+    Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    Vec cur;
-    Vec a;
-    Vec b;
-    Vec out[4];
+    Vec pp[2];
     f32 wa;
     f32 wb;
-    s32 k;
     GfxOT* ot;
+    s32 k;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -1977,8 +1996,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             wb *= 1.2f;
         }
         math_world_to_view(&s->sph_org, ctl->view, &dead.pos, &zr[0]);
-        vp = dead.pos;
-        pc = vp;
+        pp[0] = dead.pos;
         for (k = 0; k < 32; k++) {
             cr = w->c2f40[0];
             cg = w->c2f40[1];
@@ -2001,10 +2019,8 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
             math_world_to_view(&s->sph_pts[k], ctl->view, &dead.pos, &zr[1]);
-            cur = dead.pos;
-            b = dead.pos;
-            a = vp;
-            fx_strip_quad(out, a, b, zr, wa, wb);
+            pp[1] = dead.pos;
+            fx_strip_quad(out, pp[0], pp[1], zr, wa, wb);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];

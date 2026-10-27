@@ -37,34 +37,34 @@ typedef struct FxSphere32Scratch_fxsphere32placer3 {
 
 static void fx_sphere32_place_r3(void* unused, FxSphere32Work_fxsphere32placer3* w, FxSphere32Scratch_fxsphere32placer3* s)
 {
-    s32 ca = w->seed * w->frame;
+    s32 ca;
     f32 kr;
-    s32 cb;
+    int cb;
+    s32 i;
     s32 a1;
     s32 a2;
-    s32 i;
-    s32 ia;
-    f32 rad;
     f32 f;
     f32 g;
+    f32 rad;
     Vec pt;
 
+    ca = w->frame;
+    ca = w->seed * ca;
+    cb = ca;
     if (w->frame % 2 != 0) {
         kr = w->k2BAC;
     } else {
         kr = 1.2f * w->k2BAC;
     }
-    cb = ca;
-    ia = 0;
-    s->org = w->start;
     rad = (kr * (f32)w->prog) / 16384.0f;
+    s->org = w->start;
     for (i = 0; i < 32; i++) {
         if (w->mode < 0) {
             a2 = 0;
-            a1 = ia / 32;
+            a1 = (i * 0x10000) / 32;
         } else {
-            a1 = ca;
-            a2 = cb;
+            a1 = ca + i * 0x7682;
+            a2 = cb + i * 0x3585;
         }
         f = rad * math_sin(a1);
         g = rad * math_sin(a1 + 0x4000);
@@ -72,9 +72,6 @@ static void fx_sphere32_place_r3(void* unused, FxSphere32Work_fxsphere32placer3*
         s->pts[i].y = f;
         s->pts[i].z = g * math_sin(a2 + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
-        ia += 0x10000;
-        ca += 0x7682;
-        cb += 0x3585;
     }
     s->alpha = w->alpha;
     s->size_a = (w->k2BA4 * (f32)w->left) / 16384.0f;
