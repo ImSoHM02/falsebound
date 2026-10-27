@@ -91,25 +91,36 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         q.q.v[1].pos.z = z;
         q.q.v[0].pos.z = z;
         for (k = 0; k < e->count; k++) {
-            GfxUV t3 = { 0.0f, 0.0f };
-            GfxUV t2 = { 0.0f, 0.0f };
-            GfxUV t1 = { 0.0f, 0.0f };
-            GfxUV t0 = { 0.0f, 0.0f };
-
             t = e->step * (f32)k;
             u = 1.0f - t;
-            t3.u = t;
-            t3.v = t;
-            t2.u = u;
-            t2.v = t;
-            t1.u = u;
-            t1.v = u;
-            t0.u = t;
-            t0.v = u;
-            q.q.v[0].uv = t3;
-            q.q.v[1].uv = t2;
-            q.q.v[2].uv = t1;
-            q.q.v[3].uv = t0;
+            {
+                GfxUV t3 = { 0.0f, 0.0f };
+
+                t3.u = t;
+                t3.v = t;
+                q.q.v[0].uv = t3;
+            }
+            {
+                GfxUV t2 = { 0.0f, 0.0f };
+
+                t2.u = u;
+                t2.v = t;
+                q.q.v[1].uv = t2;
+            }
+            {
+                GfxUV t1 = { 0.0f, 0.0f };
+
+                t1.u = u;
+                t1.v = u;
+                q.q.v[2].uv = t1;
+            }
+            {
+                GfxUV t0 = { 0.0f, 0.0f };
+
+                t0.u = t;
+                t0.v = u;
+                q.q.v[3].uv = t0;
+            }
             gfx_submit(&q.q.hdr, ot, prio);
         }
     }
