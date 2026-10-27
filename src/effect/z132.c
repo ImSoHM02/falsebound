@@ -1074,12 +1074,14 @@ static s32 fn_30_4C04(Z132Ctl* ctl, s32 cmd, Z132Col* w)
 static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 {
     Z132ColScratch sc;
+    Z132ColScratch* sp;
     Vec b;
     Vec a;
     s32 i;
     s32 k;
     s32 span;
 
+    sp = &sc;
     sc.a = w->p2C;
     sc.b = w->p38;
     ctl->pos = sc.a;
@@ -1093,8 +1095,8 @@ static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
     for (k = 0; k < 2; k++) {
-        w->la[k] = sc.a;
-        w->lb[k] = sc.b;
+        w->la[k] = sp->a;
+        w->lb[k] = sp->b;
         ctl->pos = w->la[k];
         PSVECSubtract(&w->lb[k], &w->la[k], &w->ld[k]);
         w->llen[k] = PSVECMag(&w->ld[k]);
