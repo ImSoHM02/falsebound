@@ -925,7 +925,8 @@ and 240 in the arena where it was measured) and never so close that a monster le
 the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
 bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
 the page's rows (up and down pick one, `unk3FD`), B goes back. A lunge follows the monster's animation window
-(`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. Sound cue slots and banks (id + 1)
+(`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. At the
+result (`battle_update` phase 0x80) every living monster gets a result popup of kind 0xB (its side won), 0xC (lost) or 0xD (draw). Sound cue slots and banks (id + 1)
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
 
 Details: [battle_types.h](../include/game/battle_types.h), [game-structs.md](game-structs.md) 4.6.
