@@ -514,8 +514,10 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         s->line[k] = tmpx.pos;
     }
     for (k = 0; k < 16; k++) {
-        a1s = a1e = w->cl1[3];
-        a2s = a2e = w->cl2[3];
+        a1s = w->cl1[3];
+        a1e = w->cl1[3];
+        a2s = w->cl2[3];
+        a2e = w->cl2[3];
         if (k == 0) {
             a1s = 0;
             a2s = 0;
@@ -527,26 +529,28 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         dp[1] = depth[k + 1];
         fx_line_quads(cur.v, s->line[k], s->line[k + 1], dp, w->wl, w->wl, w->kl);
         for (m = 0; m < 4; m++) {
-            if (m < 2) {
-                if (m >= 0) {
-                    q.v[0].color.r = w->cl2[0];
-                    q.v[0].color.g = w->cl2[1];
-                    q.v[0].color.b = w->cl2[2];
-                    q.v[0].color.a = a2s;
-                    q.v[1].color.r = w->cl1[0];
-                    q.v[1].color.g = w->cl1[1];
-                    q.v[1].color.b = w->cl1[2];
-                    q.v[1].color.a = a1s;
-                    q.v[2].color.r = w->cl1[0];
-                    q.v[2].color.g = w->cl1[1];
-                    q.v[2].color.b = w->cl1[2];
-                    q.v[2].color.a = a1e;
-                    q.v[3].color.r = w->cl2[0];
-                    q.v[3].color.g = w->cl2[1];
-                    q.v[3].color.b = w->cl2[2];
-                    q.v[3].color.a = a2e;
-                }
-            } else if (m < 4) {
+            switch (m) {
+            case 0:
+            case 1:
+                q.v[0].color.r = w->cl2[0];
+                q.v[0].color.g = w->cl2[1];
+                q.v[0].color.b = w->cl2[2];
+                q.v[0].color.a = a2s;
+                q.v[1].color.r = w->cl1[0];
+                q.v[1].color.g = w->cl1[1];
+                q.v[1].color.b = w->cl1[2];
+                q.v[1].color.a = a1s;
+                q.v[2].color.r = w->cl1[0];
+                q.v[2].color.g = w->cl1[1];
+                q.v[2].color.b = w->cl1[2];
+                q.v[2].color.a = a1e;
+                q.v[3].color.r = w->cl2[0];
+                q.v[3].color.g = w->cl2[1];
+                q.v[3].color.b = w->cl2[2];
+                q.v[3].color.a = a2e;
+                break;
+            case 2:
+            case 3:
                 q.v[0].color.r = 0;
                 q.v[0].color.g = 0;
                 q.v[0].color.b = 0;
@@ -563,6 +567,7 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[3].color.g = 0;
                 q.v[3].color.b = 0;
                 q.v[3].color.a = 0;
+                break;
             }
             if (k == 0) {
                 q.v[0].pos = cur.v[m * 4];
@@ -683,12 +688,16 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
     s32 p;
     s32 n;
     f32 rr;
-    f32 f;
-    f32 x;
     f32 y;
+    f32 x;
+    f32 f;
+    s32 sp;
+    s32 fr;
 
-    a2 = (w->spin_w / 4) * w->frame + 0x407BC;
-    a1 = w->spin_w * w->frame + 0x2B8A3;
+    sp = w->spin_w;
+    fr = w->frame;
+    a2 = (sp / 4) * fr + 0x407BC;
+    a1 = sp * fr + 0x2B8A3;
     n = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
@@ -793,10 +802,8 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     } q;
     FxVec4 c;
     FxVec4 prev;
-    Vec vp;
-    GfxPrim p0;
-    Vec bcopy;
-    Vec acopy;
+    FxPrim1 p0;
+    Vec cp[2];
     Vec pa;
     Vec pb;
     Vec ab;
@@ -810,25 +817,19 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     f32 zd[2];
     s32 e;
     s32 k;
-    s32* lv0;
-    u8* al0;
-    Vec* ps0;
-    s32* lvp;
-    u8* alp;
-    Vec* psp;
     f32 ta;
-    f32 tb;
     f32 width;
+    f32 step = 1.0f;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
     ot = gfx_get_ot();
-    p0.flags = 0;
-    p0.tag = 0x28;
-    p0.count_m1 = 0;
-    p0.tex_layers = 0;
-    p0.vtx_prog = 0x9B;
-    p0.next = NULL;
-    prim_set_mtx(&p0, 1);
+    p0.hdr.flags = 0;
+    p0.hdr.tag = 0x28;
+    p0.hdr.count_m1 = 0;
+    p0.hdr.tex_layers = 0;
+    p0.hdr.vtx_prog = 0x9B;
+    p0.hdr.next = NULL;
+    prim_set_mtx(&p0.hdr, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
@@ -846,35 +847,28 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    lv0 = &sc->live[0][0];
-    al0 = &sc->alpha[0][0];
-    ps0 = &sc->pos[0][0];
-    for (e = 0; e < 128; e++, lv0 += 2, al0 += 2, ps0 += 2) {
-        lvp = lv0;
-        alp = al0;
-        psp = ps0;
-        for (k = 0; k < 1; k++, lvp++, alp++, psp++) {
-            if (lvp[1] == 0) {
+    for (e = 0; e < 128; e++) {
+        for (k = 0; k < 1; k++) {
+            if (sc->live[e][k + 1] == 0) {
                 continue;
             }
-            ta = 1.0f * (f32)k;
-            tb = ta + 1.0f;
+            ta = step * (f32)k;
             q.v[0].uv.u = 0.0f;
             q.v[0].uv.v = ta;
             q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = ta;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = tb;
+            q.v[2].uv.v = ta + step;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = tb;
+            q.v[3].uv.v = ta + step;
             r0 = w->col_a[0];
             g0 = w->col_a[1];
             b0 = w->col_a[2];
-            a0 = alp[0];
+            a0 = sc->alpha[e][k];
             r1 = w->col_b[0];
             g1 = w->col_b[1];
             b1 = w->col_b[2];
-            a1 = alp[1];
+            a1 = sc->alpha[e][k + 1];
             q.v[0].color.r = r0;
             q.v[0].color.g = g0;
             q.v[0].color.b = b0;
@@ -891,14 +885,14 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            math_world_to_view(psp, host->view, &vp, &zd[0]);
-            acopy = psp[0];
-            math_world_to_view(&ps0[k + 1], host->view, &vp, &zd[1]);
-            bcopy = psp[1];
+            math_world_to_view(&sc->pos[e][k], host->view, &p0.pos, &zd[0]);
+            cp[0] = sc->pos[e][k];
+            math_world_to_view(&sc->pos[e][k + 1], host->view, &p0.pos, &zd[1]);
+            cp[1] = sc->pos[e][k + 1];
             width = w->width;
             prev = c;
-            pb = bcopy;
-            pa = acopy;
+            pb = cp[1];
+            pa = cp[0];
             cam_get_eye(-1, &eye);
             PSVECSubtract(&pa, &eye, &da);
             PSVECSubtract(&pb, &eye, &db);
@@ -921,7 +915,7 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
                 q.v[1].pos = c.v[1];
                 q.v[2].pos = c.v[2];
                 q.v[3].pos = c.v[3];
-            } else if (lvp[-1] == 0) {
+            } else if (sc->live[e][k - 1] == 0) {
                 q.v[0].pos = c.v[0];
                 q.v[1].pos = c.v[1];
                 q.v[2].pos = c.v[2];
@@ -1383,13 +1377,14 @@ static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
     s32 i;
     s32 j;
     s32 k;
-    s32 t;
     s32 a;
+    s32 t;
     s32 d;
-    f32 r;
     f32 r0;
     f32 r2;
     f32 rr;
+    f32 y;
+    f32 r;
 
     for (i = 0; i < 5; i++) {
         t = w->prog[i];
@@ -1405,15 +1400,18 @@ static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
         for (j = 0; j <= 2; j++) {
             if (j == 0) {
                 rr = r0;
+                y = 0.0f;
             } else if (j == 1) {
                 rr = r;
+                y = 0.0f;
             } else {
+                y = 0.0f;
                 rr = r2;
             }
             for (k = 0; k <= 16; k++) {
                 a = (k * 0x10000) / 16;
                 s->ring[i][j][k].x = rr * math_sin(a);
-                s->ring[i][j][k].y = 0.0f;
+                s->ring[i][j][k].y = y;
                 s->ring[i][j][k].z = rr * math_sin(a + 0x4000);
                 PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
             }

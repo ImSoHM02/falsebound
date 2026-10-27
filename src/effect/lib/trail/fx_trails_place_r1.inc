@@ -21,19 +21,19 @@ static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, FxTrailScratch
     s32 b;
     s32 e;
     s32 k;
-    s32 lag;
-    s32 t;
     s32 base;
+    s32 t;
+    s32 lag;
     f32 radius = w->radius;
-    f32 hgt;
-    f32 r;
     f32 py;
+    f32 r;
+    f32 hgt;
     f32 px;
 
-    a = 0;
-    b = 0;
     for (e = 0; e < 128; e++) {
         base = w->prog[e];
+        a = e * 0x6385;
+        b = e * 0x9364;
         lag = 0;
         for (k = 0; k <= 1; k++) {
             t = base - lag;
@@ -61,7 +61,5 @@ static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, FxTrailScratch
             PSVECAdd(&w->center, &s->pos[e][k], &s->pos[e][k]);
             lag += w->step;
         }
-        a += 0x6385;
-        b += 0x9364;
     }
 }
