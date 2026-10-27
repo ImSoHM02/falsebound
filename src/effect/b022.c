@@ -926,8 +926,8 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     s32 j;
     s32 m;
     s32 k;
-    s32 bias;
     GfxOT* ot;
+    u32 bias;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -960,8 +960,14 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                     q.v[1].color.g = w->cd[5][i];
                     q.v[1].color.b = w->cd[6][i];
                     q.v[1].color.a = w->cd[7][i];
-                    q.v[2].color = q.v[1].color;
-                    q.v[3].color = q.v[1].color;
+                    q.v[2].color.r = w->cd[4][i];
+                    q.v[2].color.g = w->cd[5][i];
+                    q.v[2].color.b = w->cd[6][i];
+                    q.v[2].color.a = w->cd[7][i];
+                    q.v[3].color.r = w->cd[4][i];
+                    q.v[3].color.g = w->cd[5][i];
+                    q.v[3].color.b = w->cd[6][i];
+                    q.v[3].color.a = w->cd[7][i];
                     for (k = 0; k < 24; k += 2) {
                         q.v[0].pos = vpx.pos;
                         q.v[1].pos = vpx.pos;
@@ -980,12 +986,18 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                     q.v[0].color.g = w->cd[5][i];
                     q.v[0].color.b = w->cd[6][i];
                     q.v[0].color.a = w->cd[7][i];
-                    q.v[1].color = q.v[0].color;
+                    q.v[1].color.r = w->cd[4][i];
+                    q.v[1].color.g = w->cd[5][i];
+                    q.v[1].color.b = w->cd[6][i];
+                    q.v[1].color.a = w->cd[7][i];
                     q.v[2].color.r = w->cd[4][i];
                     q.v[2].color.g = w->cd[5][i];
                     q.v[2].color.b = w->cd[6][i];
                     q.v[2].color.a = 0;
-                    q.v[3].color = q.v[2].color;
+                    q.v[3].color.r = w->cd[4][i];
+                    q.v[3].color.g = w->cd[5][i];
+                    q.v[3].color.b = w->cd[6][i];
+                    q.v[3].color.a = 0;
                     for (k = 0; k < 24; k++) {
                         q.v[0].pos = vpx.pos;
                         q.v[1].pos = vpx.pos;
