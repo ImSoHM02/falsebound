@@ -2675,6 +2675,8 @@ sweeps of unrelated values. The declared type of a 16-bit local also shapes the 
 0x2000;` puts the store index `slwi` before the `ori` where `u16` puts it after (the `extsh` it adds is dead and deleted after
 allocation).
 
+A load decremented in two statements is one node less (lane SL243, `battle_turn_step`): `v = bm->energy; v--;` gives the same `lbz; addi` as `v = bm->energy - 1;`, but the loaded value belongs to `v`'s web, while the one-statement form gives the load its own backend vreg. In a big function this one node changes which values the first simplify sweep can remove (a value with K = 29 neighbours becomes removable), and so the whole saved-register permutation. A call result assigned to a variable (`sk = f()`) is always a backend copy `mr rN,r3` that copy propagation keeps (the variable's own node disappears), whatever the variable's scope or declaration place.
+
 ---
 
 ## 9. Open questions
