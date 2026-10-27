@@ -2620,6 +2620,14 @@ makes the parameter a web of that local instead, which changes only that value's
 as a source form when the local is never read, 2026-10-28, so the original's reason is still unknown). A field
 re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
 
+Pointer steps in the frontend (lane SL232, `map_heal_affordable` dumps, GC/1.3.2): code generation for `p = <expr>` writes the
+outermost operation straight into `p`'s register, so an in-place `add rX; addi rX,rX,12` needs two separate definitions of `p` to
+reach code generation. Two frontend passes usually merge them first: copy propagation folds a plain second assignment
+(`p = p + 12`, `&((T*) p)->field`) back into the first, and add propagation, which runs after constant propagation, deletes
+`p += c` and rewrites each later `*p` as `*(p + c)` (a `lwz 12(rX)` displacement; a constant-valued local step `n = 3; p += n` is
+propagated first and folds the same way). `if (p != NULL) p += c` survives as a conditional assignment
+(`p = p != 0 ? p + c : p`), which keeps both definitions in one register but also keeps the compare.
+
 ---
 
 ## 9. Open questions
