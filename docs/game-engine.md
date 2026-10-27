@@ -2432,8 +2432,11 @@ computed once and kept in a callee-saved register, which a separate `Vec` local 
 target positions show their `Vec pt[2]`.
 
 A `const` static's load can be moved above the stores before it; a writable static's load cannot. The effect modules' spawn blocks load
-their colour tables right after the preceding field stores, so the original's colour statics are writable, yet they sit in `.rodata`
-with the literals: the module sources used `#pragma section data_type ".rodata" ".rodata"` (or an equivalent default section). Every one
+their colour tables right after the preceding field stores, so the original's colour templates are writable objects, yet they sit in `.rodata`
+with the literals. The likely source form is a C99 compound literal at each use (`w->tails[n].color_a = (GXColor){ 0xC0, 0x08, 0x18,
+0x80 };`): MWCC places it as an anonymous `.rodata` object, one per literal (equal colours used twice are two objects, as in the
+retail pools), and treats it as writable. It needs no section pragma, which fits b176, b177 and z098, whose `_unresolved` keeps its
+own `switch` jump table in `.data` (a `#pragma section data_type ".rodata" ".rodata"` would move that table to `.rodata`; lane SL126). Every one
 of the 233 retail modules has `_prolog` at offset 0, `_epilog` at 4 and `_unresolved` after them while their literals come last in the
 pool, which is what compiling the entry points into `.init` and linking `.init` in front of `.text` gives (MWCC's default section
 pragma, `config/GYFEA4/module_init.lcf`). Some draw loops declare a corner array one element short (`Vec c[3]` written up to `c[3]`): the
