@@ -287,15 +287,15 @@ static s32 fn_37_48(void* arg, s32 cmd);
  */
 static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 {
+    int t;
     u32 u;
-    s32 t;
     s32 i;
-    s32 g;
     s32 j;
     s32 ret;
     f32 r;
     f32 zero;
     s32 ang;
+    int k;
 
     w->tex_scr = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
@@ -439,21 +439,21 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->c245c[1] = 0x60;
     w->c245c[2] = 0xFF;
     w->c245c[3] = 0x60;
-    for (g = 0; g < 2; g++) {
-        r = 64.0f + 20.0f * (f32)g;
+    for (i = 0; i < 2; i++) {
+        r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * math_sin(ang);
-            w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * math_sin(ang + 0x4000);
-            if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].y = zero;
+            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            if (i == 0) {
+                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -476,9 +476,9 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->cd[5] = 0x80;
     w->cd[7] = 0xFF;
     for (t = 0; t < 2; t++) {
-        for (u = 0; u < 80; u++) {
-            w->ptr[t][u] = ((s32)(u * -0x4000)) / 80;
-            w->laptr[t][u] = 0;
+        for (k = 0; k < 80; k++) {
+            w->ptr[t][k] = (k * -0x4000) / 80;
+            w->laptr[t][k] = 0;
         }
     }
     w->flag_tr = 1.0f;
@@ -516,9 +516,9 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->htr[7] = 0;
     w->htr[11] = 0x20;
     w->htr[15] = 0x20;
-    for (u = 0; u < 100; u++) {
-        w->pe[u] = ((s32)(u * -0x4000)) / 100;
-        w->lape[u] = 0;
+    for (t = 0; t < 100; t++) {
+        w->pe[t] = (t * -0x4000) / 100;
+        w->lape[t] = 0;
     }
     w->flag_e = 0.0f;
     w->k41f4 = 0;
