@@ -22,9 +22,9 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     Vec pt;
     f32 depth[4];
     GameTexBuf* tex;
+    s32 j;
     s32 i;
     s32 k;
-    s32 j;
     s32 n;
     s32 tick;
     s32 age;
