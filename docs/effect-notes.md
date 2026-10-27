@@ -289,6 +289,7 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **The target saves one FPR fewer (frame 16 bytes smaller) and a sum lands in the register of the base it adds to (`fadds f26,f26,f0`)** | Write the sum back into its dead base (`sa = sa + wid * math_sin(...)` instead of a new `x1`); the frontend then coalesces them (`fx_b19_hands_draw`, lane SL96). Also: an inner-loop seed whose step sits in the for header (`j++, c3 += 0x3869`) when its increment is scheduled after the pointer IV (`fx_b19_grid_place`). |
 | **A cosine ease `0.5 * (1 + cos)`: the `fadds` and the `0.5` load coloured in swapped FPRs, register-only (`ana.py`: the `fadds` node must be created after the constant load)** | Two statements reusing the variable: `k = (f32)cos(...); k = 0.5f * (1.0f + k);` (`fx_b177_tiles_step`, lane SL98). |
 | **A small int set by `x = 1; if (c) x = K;` sits in a volatile register and is copied (`mr r27,r8`) into its callee-saved home in the target** | `if (c) x = K; else x = 1;` and declare `x` first among the locals (b177 `fx_b177_zoom_step` `prio`, lane SL98: structural 44 to 0). |
+| **A shared base sum (`bx + x0`, `bx + x1`, ...) sits in a high volatile FPR (f7) where the target gives it f0, register-only** | A named local is numbered low and coloured last; write the sum inline at every use (`-320.0f + e->pos.x + x0`) so the frontend CSE temp is created late and coloured first (b177 `fx_b177_squares_step`, lane SL101: 7 words to exact). |
 
 ### 4a. Stack layout (GC/1.3.2)
 
