@@ -1024,6 +1024,11 @@ void battle_exit(void)
 /* @fn battle_update */
 void battle_update(void)
 {
+    s32 count;
+    s32 anyfx;
+    s32 energy;
+    s32 full;
+    s32 d1;
     BattleState* b = &g_battle;
     s32 scene = sys_scene_get(-1);
     s32 dbg = dbg_overlay_get();
@@ -1043,19 +1048,14 @@ void battle_update(void)
     s32 ai = 2;
     u32 pressed;
     u32 held;
-    s32 anyfx;
     s32 t;
     s32 i;
     s32 j;
     s32 ms;
     s32 delay;
     s32 bonus;
-    s32 count;
-    s32 full;
-    s32 energy;
-    s32 d1;
     s32 d2;
-    s32 res;
+    u8 res;
     BattleSide* bs;
     BattleMonster* bm;
     ArmySlot* as;
@@ -1074,7 +1074,7 @@ void battle_update(void)
             battle_cam_cursor_step(0, 1, 1);
         }
     } else {
-        t = cam_is_model_cam_playing() == 0;
+        t = !cam_is_model_cam_playing();
         if (b->fl.wait_load) {
             t = 0;
         }
@@ -1104,9 +1104,9 @@ void battle_update(void)
         held_start = 1;
     }
     if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
-        b->icon_style = b->icon_style * -1;
+        b->icon_style *= -1;
     }
-    t = b->hud_dim + b->icon_style;
+    t = b->icon_style + b->hud_dim;
     b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
     b->acting = battle_queue_next();
     if (b->phase >= 2 && b->phase <= 5) {
@@ -1115,9 +1115,10 @@ void battle_update(void)
         }
         b->acting_latch = b->acting;
     }
-    if (b->acting_latch > 0 || b->acting > 0) {
-        if (b->acting_latch > 0) {
-            sel = b->acting_latch;
+    t = b->acting_latch;
+    if (t > 0 || b->acting > 0) {
+        if (t > 0) {
+            sel = t;
         } else {
             sel = b->acting;
         }
@@ -1163,15 +1164,13 @@ void battle_update(void)
         b->unk404[2] = b->unk404[2] - 1;
     } else if (b->fl.hud4) {
         if (b->hud_407 < 0x80) {
-            u = b->hud_407 + 0x10;
-            b->hud_407 = u;
+            u = b->hud_407 += 0x10;
             if (u == 0x80 && ai != 0) {
                 b->unk404[2] = 0xA;
             }
         }
     } else if (b->hud_407 != 0) {
-        u = b->hud_407 - 0x10;
-        b->hud_407 = u;
+        u = b->hud_407 -= 0x10;
         if (u == 0 && ai != 0) {
             b->unk404[2] = 0xA;
         }
@@ -1234,7 +1233,10 @@ void battle_update(void)
                 if (battle_mon_is_alive(i, j) != 0) {
                     ms = battle_mon_model_slot(i, j);
                     dbg = model_get_alpha(ms);
-                    if (snd_group_loaded(i * 3 + j + 1) == 0 || dbg < 0x80) {
+                    if (snd_group_loaded(i * 3 + j + 1) == 0) {
+                        return;
+                    }
+                    if (dbg < 0x80) {
                         return;
                     }
                 }
@@ -1271,12 +1273,12 @@ void battle_update(void)
         if (res == 0) {
             s32 score[2] = { 0, 0 };
 
-            full = 0;
-            count = 0;
             energy = 0;
+            count = 0;
+            full = 0;
             d1 = 0;
-            for (i = 0, bs = b->side; i < 2; i++, bs++) {
-                for (j = 0, bm = bs->monster; j < 3; j++, bm++) {
+            for (i = 0; i < 2; i++) {
+                for (j = 0, bm = b->side[i].monster; j < 3; j++, bm++) {
                     if (bm->slot != NULL) {
                         score[i] += bm->slot->stats.rating;
                         if (i == 0) {
@@ -1314,17 +1316,14 @@ void battle_update(void)
             }
             d2 = score[1] - score[0];
             if (d2 > 0) {
-                battle_add_marshal_exp(0, (score[1] - score[0]) / 50);
+                battle_add_marshal_exp(0, d2 / 50);
             }
             for (i = 0; i < 3; i++) {
                 if (battle_mon_is_alive(0, i) != 0) {
                     battle_affinity_drift(0, i, 1, 1);
                 }
             }
-            bonus = 6;
-            if (out != 0) {
-                bonus = 4;
-            }
+            bonus = out != 0 ? 4 : 6;
             if (scene == 2) {
                 if (out != 0) {
                     battle_add_score(0, 0x1F4);
@@ -1378,11 +1377,11 @@ void battle_update(void)
         }
         for (i = 0; i < 2; i++) {
             if (b->winner != 2) {
-                t = 0xC;
+                u = 0xC;
                 if (b->winner == i) {
-                    t = 0xB;
+                    u = 0xB;
                 }
-                delay = t;
+                delay = u;
             }
             for (j = 0; j < 3; j++) {
                 if (battle_mon_is_alive(i, j) != 0) {
@@ -1394,6 +1393,7 @@ void battle_update(void)
             battle_exp_catch_up(i);
         }
         for (i = 0, bs = b->side; i < 2; i++, bs++) {
+            bm = bs->monster;
             as = army_slot_get(i, bs->army_slot);
             if (as != NULL) {
                 if (as->marshal_rec != NULL) {
@@ -1404,8 +1404,8 @@ void battle_update(void)
                     bs->marshal = *as->marshal_rec;
                 }
             }
-            for (j = 0; j < 3; j++) {
-                ArmySlotMonster* sl = bs->monster[j].slot;
+            for (j = 0; j < 3; j++, bm++) {
+                ArmySlotMonster* sl = bm->slot;
                 if (sl != NULL) {
                     if (sl->roster != NULL) {
                         bs->exp_step[j] = (sl->stats.exp - sl->roster->exp) / 90;
