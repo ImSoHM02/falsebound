@@ -54,6 +54,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec v;
     Vec pos;
     f32 lxz;
+    f32 s;
     s32 n;
     int j;
     s32 a;
@@ -202,7 +203,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].pos = w->center;
                 w->tiles[n].ang = 17.0f * i;
                 w->tiles[n].dang = 0.0f;
-                w->tiles[n].pos.x += 137.5f * (f32)sin(3.1415927f * (9 * i - 90) / 180.0f);
+                s = sin(3.1415927f * (9 * i - 90) / 180.0f);
+                w->tiles[n].pos.x += 137.5f * s;
                 w->tiles[n].pos.z += 550.0f + 2.0f * i;
                 w->tiles[n].pos.y -= 30.0f;
                 w->tiles[n].vel.y = 4.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
@@ -378,7 +380,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].pos = w->center;
                 w->tiles[n].ang = 12.5f * i;
                 w->tiles[n].dang = 0.0f;
-                w->tiles[n].pos.x += 66.666664f * (f32)sin(3.1415927f * a / 180.0f);
+                s = sin(3.1415927f * a / 180.0f);
+                w->tiles[n].pos.x += 66.666664f * s;
                 w->tiles[n].pos.z += 200.0f;
                 w->tiles[n].pos.y -= 20.0f;
                 w->tiles[n].vel.x = -1.0f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
