@@ -2065,9 +2065,9 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fn_10_10F8(ctl, cmd, w);
+        ret = fn_10_10F8(arg, cmd, w);
         if (ret == 0) {
-            return fn_10_48(ctl, cmd);
+            return fn_10_48(arg, cmd);
         }
         return ret;
     }
@@ -2101,7 +2101,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame == 0) {
-        fn_10_1D5C(ctl, cmd, w);
+        fn_10_1D5C(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30) {
         for (i = 0; i < 3; i++) {
@@ -2147,7 +2147,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->mid.z *= 0.5f;
             w->mid.y += 10.0f;
         }
-        fn_10_2058(ctl, cmd, w);
+        fn_10_2058(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
         mask = a >> 16;
