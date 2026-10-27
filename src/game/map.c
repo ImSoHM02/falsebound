@@ -6908,8 +6908,8 @@ void map_draw_status_portraits(u8 alpha)
     GXColor shadow = { 0, 0, 0x30, 0x80 };
     MapUnit* base;
     f32 f;
-    int i;
     int j;
+    int i;
     int k;
 
     base = &g_map_units[2][g->sel_unit];
@@ -6952,8 +6952,8 @@ void map_draw_status_portraits(u8 alpha)
         j = 0;
         k = 0;
         do {
-            if (MENU_NODE(base)->facility[i] != 0) {
-                if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
+            if (node_of(base)->facility[i] != 0) {
+                if (node_of(base)->facility[i] == 1 || node_of(base)->facility[i] == 2) {
                     timer_bar(g->stat_x, j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
@@ -6961,7 +6961,7 @@ void map_draw_status_portraits(u8 alpha)
                 } else {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
                 }
-                g->stat_sprite.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->stat_sprite.image = asset_get_image(6, (u8) (node_of(base)->facility[i] + 0xA), 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + j);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
@@ -7133,8 +7133,8 @@ void map_draw_base_status(u8 alpha)
     if (g->stat_prog >= i / 4 * 0x30 + 0xFE) {
         j = 0;
         while (j < MENU_NODE(base)->garrison_count) {
-            if (MENU_NODE(base)->garrison[j] != 0xFF) {
-                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][((MapNode*) g_map_units[2][g->sel_unit].data)->garrison[j]].id, 0);
+            if (node_of(base)->garrison[j] != 0xFF) {
+                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][node_of(&g_map_units[2][g->sel_unit])->garrison[j]].id, 0);
                 spr.color[3] = alpha;
                 spr.x = -320.0f + (f32) (g->stat_x + 0x11 + j % 4 * 0x40);
                 spr.y = -240.0f + (f32) (g->stat_y + 0x64 + j / 4 * 0x30);
@@ -8508,13 +8508,13 @@ void map_draw_base_list(void)
 
     /* the garrisoned units */
     for (i = 0; i < MENU_NODE(base)->garrison_count; i++) {
-        if (MENU_NODE(base)->garrison[i] != 0xFF) {
-            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(&g_map_units[2][g->menu_base])->garrison[i]].id, 0);
+        if (node_of(base)->garrison[i] != 0xFF) {
+            g->unit_icon.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][node_of(&g_map_units[2][g->menu_base])->garrison[i]].id, 0);
             g->unit_icon.color[3] = g->list_alpha;
             f = -320.0f + (f32) (g->list_x + 0x11 + i % 4 * 0x40);
             g->unit_icon.x = f;
             g->unit_icon.y = -240.0f + (f32) (g->list_y + 0x64 + i / 4 * 0x30);
-            if (TestBit(g_map_units[0][MENU_NODE(base)->garrison[i]].flags, 5)) {
+            if (TestBit(g_map_units[0][node_of(base)->garrison[i]].flags, 5)) {
                 g->unit_icon.color[0] = g->unit_icon.color[1] = g->unit_icon.color[2] = 0x40;
             } else {
                 g->unit_icon.color[0] = g->unit_icon.color[1] = g->unit_icon.color[2] = 0x80;
