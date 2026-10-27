@@ -2677,6 +2677,8 @@ allocation).
 
 A load decremented in two statements is one node less (lane SL243, `battle_turn_step`): `v = bm->energy; v--;` gives the same `lbz; addi` as `v = bm->energy - 1;`, but the loaded value belongs to `v`'s web, while the one-statement form gives the load its own backend vreg. In a big function this one node changes which values the first simplify sweep can remove (a value with K = 29 neighbours becomes removable), and so the whole saved-register permutation. A call result assigned to a variable (`sk = f()`) is always a backend copy `mr rN,r3` that copy propagation keeps (the variable's own node disappears), whatever the variable's scope or declaration place.
 
+A narrowing cast is a back-end value numbered where it is first generated (lane SL258, b017 `fn_67_4934`, GC/1.3.2): the ring draw keeps `c = i * w->ba.dv - tsv` in an `s32` and writes `(s16)c` at each use (`d = (s16)c + dv;` after the colour stores, `(f32)(s16)c` in the quad loop). The back end shares one `extsh` among the uses, and that value's vreg is created at the `d` statement, after the colour loads, so the allocator colours it after them. Assigning the same value to an `s16` local puts the `extsh` into the local's low named-local vreg instead, whatever the statement's place. The sibling ring draw `fn_67_5130` has the same order (`d = c + dv` after its colour block).
+
 Copies into a join survive copy propagation (lane SL249, `fx_line_quads`, GC/1.3.2): an inline whose return
 expression is another inline's call (`fx_atan2` returning `fx_atan2f(y, x)`, which returns `(f32)atan2(y, x)`) assigns
 the inner return value to the outer return temp by a copy; that temp is a join of the helper's three return paths, so
