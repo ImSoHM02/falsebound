@@ -1,42 +1,4 @@
-/*
- * The jagged path of a bolt: n points from a to b, the inner ones offset at random by up to amp times the segment
- * length (in hundredths), written to pp. An inline helper on a block passed by pointer in the original: n, amp and
- * pp are read back from the block (the stores through pp may alias it).
- */
-typedef struct FxBoltPath {
-    s32 n;
-    f32 amp;
-    Vec a;
-    Vec b;
-    Vec* pp;
-} FxBoltPath;
-
-static inline void fx_bolt_path(FxBoltPath* hx)
-{
-    Vec step;
-    s32 n;
-    s32 half;
-    Vec* pp;
-    s32 k;
-    Vec* a;
-
-    step.x = (hx->b.x - hx->a.x) / (f32)(hx->n - 1);
-    step.y = (hx->b.y - hx->a.y) / (f32)(hx->n - 1);
-    step.z = (hx->b.z - hx->a.z) / (f32)(hx->n - 1);
-    n = (s32)(200.0f * (hx->amp * PSVECMag(&step)));
-    half = n >> 1;
-    a = &hx->a;
-    pp = hx->pp;
-    *pp = hx->a;
-    pp++;
-    for (k = 1; k < hx->n - 1; k++) {
-        pp->x = a->x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->y = a->y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->z = a->z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp++;
-    }
-    *pp = hx->b;
-}
+#include "effect/lib/bolt/fx_bolt_path.inc"
 
 /*
  * Moves and draws a pool of lightning bolts (FxBolt, 0x34 bytes): a jagged line from `start` to a point
@@ -46,16 +8,6 @@ static inline void fx_bolt_path(FxBoltPath* hx)
  * fades the two ends. Without flag 0x02 a bolt is drawn only in the frames where a random byte reaches
  * `chance`.
  */
-static inline void fx_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)
-{
-    p->flags = flags;
-    p->tag = tag;
-    p->count_m1 = 3;
-    p->tex_layers = 0;
-    p->vtx_prog = prog;
-    p->next = NULL;
-}
-
 static s32 fx_bolts_step(FxBolt* b, GfxOT* ot, s32 count)
 {
     FxSpline sp;
