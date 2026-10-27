@@ -58,57 +58,6 @@ typedef struct Z168Work {
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_ring0 = { 0x80, 0x00, 0x10, 0x00 };
-    static const GXColor c_ring1 = { 0x40, 0x40, 0x00, 0x00 };
-    static const GXColor c_ring2 = { 0x10, 0x00, 0x80, 0x00 };
-    static const GXColor c_ring_b = { 0xB0, 0xB0, 0xB0, 0x00 };
-    static const GXColor c_bar0_1 = { 0x80, 0x30, 0x50, 0x40 };
-    static const GXColor c_bar0_2 = { 0x80, 0x00, 0x20, 0x00 };
-    static const GXColor c_bar1_1 = { 0x60, 0x60, 0x20, 0x40 };
-    static const GXColor c_bar1_2 = { 0x20, 0x20, 0x00, 0x00 };
-    static const GXColor c_bar2_1 = { 0x50, 0x50, 0x80, 0x40 };
-    static const GXColor c_bar2_2 = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_tri_b = { 0x50, 0x50, 0x80, 0x38 };
-    static const GXColor c_tri_a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_mid_1 = { 0x00, 0x00, 0xC0, 0x40 };
-    static const GXColor c_mid_2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_in0_b = { 0x80, 0x60, 0x60, 0x40 };
-    static const GXColor c_in0_a = { 0x80, 0x00, 0x00, 0x00 };
-    static const GXColor c_in1_b = { 0x80, 0x80, 0x60, 0x40 };
-    static const GXColor c_in1_a = { 0x60, 0x60, 0x00, 0x00 };
-    static const GXColor c_in2_b = { 0x60, 0x60, 0x80, 0x40 };
-    static const GXColor c_in2_a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam_b0 = { 0x40, 0x00, 0x60, 0x00 };
-    static const GXColor c_beam_b1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_disc_b1 = { 0x40, 0x00, 0x60, 0x40 };
-    static const GXColor c_disc_b2 = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_sglow1 = { 0x78, 0x78, 0x80, 0x00 };
-    static const GXColor c_sglow2 = { 0x78, 0x78, 0x80, 0x00 };
-    static const GXColor c_hp0_2 = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_hp0_1 = { 0x60, 0x60, 0x80, 0x50 };
-    static const GXColor c_hp1_2 = { 0x80, 0x00, 0x00, 0x00 };
-    static const GXColor c_hp1_1 = { 0x80, 0x60, 0x60, 0x50 };
-    static const GXColor c_hp2_2 = { 0x00, 0x80, 0x00, 0x00 };
-    static const GXColor c_hp2_1 = { 0x60, 0x80, 0x60, 0x50 };
-    static const GXColor c_beam_c0 = { 0x40, 0x00, 0x60, 0x00 };
-    static const GXColor c_beam_c1 = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_sdisc0 = { 0xC0, 0x00, 0x10, 0x50 };
-    static const GXColor c_sdisc1 = { 0x40, 0x40, 0x00, 0x50 };
-    static const GXColor c_sdisc2 = { 0x10, 0x00, 0xC0, 0x50 };
-    static const GXColor c_sdisc_b = { 0x80, 0x80, 0x80, 0xA0 };
-    static const GXColor c_kite0 = { 0xC0, 0x00, 0x00, 0x10 };
-    static const GXColor c_kite1 = { 0xC0, 0xC0, 0x00, 0x10 };
-    static const GXColor c_kite2 = { 0x00, 0x00, 0xC0, 0x10 };
-    static const GXColor c_kite_b = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_sbolt0_b = { 0x80, 0x60, 0x60, 0x40 };
-    static const GXColor c_sbolt0_a = { 0x80, 0x00, 0x00, 0x00 };
-    static const GXColor c_sbolt1_b = { 0x80, 0x80, 0x60, 0x40 };
-    static const GXColor c_sbolt1_a = { 0x60, 0x60, 0x00, 0x00 };
-    static const GXColor c_sbolt2_b = { 0x60, 0x60, 0x80, 0x40 };
-    static const GXColor c_sbolt2_a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_beam_d0 = { 0x40, 0x00, 0x60, 0x00 };
-    static const GXColor c_beam_d1 = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
     Z168Work* w = arg;
     GfxOT* ot;
     FxQuadC fq;
@@ -206,16 +155,16 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[i].nseg = 9;
             switch (i) {
             case 0:
-                w->discs[i].c1 = c_ring0;
+                w->discs[i].c1 = (GXColor){ 0x80, 0x00, 0x10, 0x00 };
                 break;
             case 1:
-                w->discs[i].c1 = c_ring1;
+                w->discs[i].c1 = (GXColor){ 0x40, 0x40, 0x00, 0x00 };
                 break;
             case 2:
-                w->discs[i].c1 = c_ring2;
+                w->discs[i].c1 = (GXColor){ 0x10, 0x00, 0x80, 0x00 };
                 break;
             }
-            w->discs[i].c2 = c_ring_b;
+            w->discs[i].c2 = (GXColor){ 0xB0, 0xB0, 0xB0, 0x00 };
             w->discs[i].radius = 13.0f;
             w->discs[i].width = 2.5f;
             w->discs[i].dradius = 0.0f;
@@ -239,16 +188,16 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->bars[slot].start = w->mid[i];
                 switch (i) {
                 case 0:
-                    w->bars[slot].c1 = c_bar0_1;
-                    w->bars[slot].c2 = c_bar0_2;
+                    w->bars[slot].c1 = (GXColor){ 0x80, 0x30, 0x50, 0x40 };
+                    w->bars[slot].c2 = (GXColor){ 0x80, 0x00, 0x20, 0x00 };
                     break;
                 case 1:
-                    w->bars[slot].c1 = c_bar1_1;
-                    w->bars[slot].c2 = c_bar1_2;
+                    w->bars[slot].c1 = (GXColor){ 0x60, 0x60, 0x20, 0x40 };
+                    w->bars[slot].c2 = (GXColor){ 0x20, 0x20, 0x00, 0x00 };
                     break;
                 case 2:
-                    w->bars[slot].c1 = c_bar2_1;
-                    w->bars[slot].c2 = c_bar2_2;
+                    w->bars[slot].c1 = (GXColor){ 0x50, 0x50, 0x80, 0x40 };
+                    w->bars[slot].c2 = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                     break;
                 }
                 if (i == 2) {
@@ -273,8 +222,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->bolts[slot].mode = 2;
                     w->bolts[slot].width = 0.8f;
                     w->bolts[slot].amp = 0.4f;
-                    w->bolts[slot].color_b = c_tri_b;
-                    w->bolts[slot].color_a = c_tri_a;
+                    w->bolts[slot].color_b = (GXColor){ 0x50, 0x50, 0x80, 0x38 };
+                    w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                     w->bolts[slot].start = w->mid[i];
                     if (i == 2) {
                         w->bolts[slot].end = w->mid[0];
@@ -288,8 +237,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[4].delay = 0;
         w->discs[4].flags = 0xC6;
         w->discs[4].nseg = 9;
-        w->discs[4].c1 = c_mid_1;
-        w->discs[4].c2 = c_mid_2;
+        w->discs[4].c1 = (GXColor){ 0x00, 0x00, 0xC0, 0x40 };
+        w->discs[4].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
         w->discs[4].radius = 7.0f;
         w->discs[4].width = 0.0f;
         w->discs[4].dradius = 0.0f;
@@ -311,16 +260,16 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->bolts[slot].end = w->center;
                     switch (i) {
                     case 0:
-                        w->bolts[slot].color_b = c_in0_b;
-                        w->bolts[slot].color_a = c_in0_a;
+                        w->bolts[slot].color_b = (GXColor){ 0x80, 0x60, 0x60, 0x40 };
+                        w->bolts[slot].color_a = (GXColor){ 0x80, 0x00, 0x00, 0x00 };
                         break;
                     case 1:
-                        w->bolts[slot].color_b = c_in1_b;
-                        w->bolts[slot].color_a = c_in1_a;
+                        w->bolts[slot].color_b = (GXColor){ 0x80, 0x80, 0x60, 0x40 };
+                        w->bolts[slot].color_a = (GXColor){ 0x60, 0x60, 0x00, 0x00 };
                         break;
                     case 2:
-                        w->bolts[slot].color_b = c_in2_b;
-                        w->bolts[slot].color_a = c_in2_a;
+                        w->bolts[slot].color_b = (GXColor){ 0x60, 0x60, 0x80, 0x40 };
+                        w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                         break;
                     }
                 }
@@ -331,8 +280,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beams[0].life = w->beams[0].life_max = 0x1C;
         w->beams[0].delay = 0;
         w->beams[0].flags = 0x40;
-        w->beams[0].c0 = c_beam_b0;
-        w->beams[0].c1 = c_beam_b1;
+        w->beams[0].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
+        w->beams[0].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
         w->beams[0].nseg = 0xC8;
         w->beams[0].seed = rand() >> 4;
         w->beams[0].table = w->noise;
@@ -347,8 +296,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0xC0;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc_b1;
-            w->discs[slot].c2 = c_disc_b2;
+            w->discs[slot].c1 = (GXColor){ 0x40, 0x00, 0x60, 0x40 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].dradius = -2.0f;
             w->discs[slot].radius = 28.0f * -w->discs[slot].dradius;
             w->discs[slot].width = 3.0f;
@@ -363,8 +312,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->sglow.life = w->sglow.life_max = 0x10;
         w->sglow.delay = 0;
         w->sglow.flags = 0;
-        w->sglow.color1 = c_sglow1;
-        w->sglow.color2 = c_sglow2;
+        w->sglow.color1 = (GXColor){ 0x78, 0x78, 0x80, 0x00 };
+        w->sglow.color2 = (GXColor){ 0x78, 0x78, 0x80, 0x00 };
         w->sglow.inset = 0.01f;
         w->sglow.blend = 1;
         w->sglow.pos = w->center2;
@@ -427,16 +376,16 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->hprisms[slot].half = 0.5f + (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
                 switch (n % 3) {
                 case 0:
-                    w->hprisms[slot].c2 = c_hp0_2;
-                    w->hprisms[slot].c1 = c_hp0_1;
+                    w->hprisms[slot].c2 = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
+                    w->hprisms[slot].c1 = (GXColor){ 0x60, 0x60, 0x80, 0x50 };
                     break;
                 case 1:
-                    w->hprisms[slot].c2 = c_hp1_2;
-                    w->hprisms[slot].c1 = c_hp1_1;
+                    w->hprisms[slot].c2 = (GXColor){ 0x80, 0x00, 0x00, 0x00 };
+                    w->hprisms[slot].c1 = (GXColor){ 0x80, 0x60, 0x60, 0x50 };
                     break;
                 case 2:
-                    w->hprisms[slot].c2 = c_hp2_2;
-                    w->hprisms[slot].c1 = c_hp2_1;
+                    w->hprisms[slot].c2 = (GXColor){ 0x00, 0x80, 0x00, 0x00 };
+                    w->hprisms[slot].c1 = (GXColor){ 0x60, 0x80, 0x60, 0x50 };
                     break;
                 }
                 w->hprisms[slot].head = w->center;
@@ -450,8 +399,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].life = w->beams[slot].life_max = 0x10;
             w->beams[slot].delay = 0;
             w->beams[slot].flags = 0;
-            w->beams[slot].c0 = c_beam_c0;
-            w->beams[slot].c1 = c_beam_c1;
+            w->beams[slot].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
+            w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x30 };
             w->beams[slot].nseg = 0xA;
             w->beams[slot].seed = rand() >> 4;
             w->beams[slot].table = w->noise;
@@ -475,16 +424,16 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].nseg = 9;
             switch (k) {
             case 0:
-                w->discs[slot].c1 = c_sdisc0;
+                w->discs[slot].c1 = (GXColor){ 0xC0, 0x00, 0x10, 0x50 };
                 break;
             case 1:
-                w->discs[slot].c1 = c_sdisc1;
+                w->discs[slot].c1 = (GXColor){ 0x40, 0x40, 0x00, 0x50 };
                 break;
             case 2:
-                w->discs[slot].c1 = c_sdisc2;
+                w->discs[slot].c1 = (GXColor){ 0x10, 0x00, 0xC0, 0x50 };
                 break;
             }
-            w->discs[slot].c2 = c_sdisc_b;
+            w->discs[slot].c2 = (GXColor){ 0x80, 0x80, 0x80, 0xA0 };
             w->discs[slot].radius = 5.0f;
             w->discs[slot].width = 3.0f;
             w->discs[slot].dradius = 1.2f;
@@ -501,16 +450,16 @@ s32 _unresolved(void* arg, s32 cmd)
             w->kites[slot].flat = 0xC;
             switch (k) {
             case 0:
-                w->kites[slot].color_b = c_kite0;
+                w->kites[slot].color_b = (GXColor){ 0xC0, 0x00, 0x00, 0x10 };
                 break;
             case 1:
-                w->kites[slot].color_b = c_kite1;
+                w->kites[slot].color_b = (GXColor){ 0xC0, 0xC0, 0x00, 0x10 };
                 break;
             case 2:
-                w->kites[slot].color_b = c_kite2;
+                w->kites[slot].color_b = (GXColor){ 0x00, 0x00, 0xC0, 0x10 };
                 break;
             }
-            w->kites[slot].color_a = c_kite_b;
+            w->kites[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
             w->kites[slot].size_b = 0.6f;
             w->kites[slot].size_a = 6.0f;
             w->kites[slot].ang = 0.0f;
@@ -534,16 +483,16 @@ s32 _unresolved(void* arg, s32 cmd)
             w->bolts[slot].amp = 0.5f;
             switch (k) {
             case 0:
-                w->bolts[slot].color_b = c_sbolt0_b;
-                w->bolts[slot].color_a = c_sbolt0_a;
+                w->bolts[slot].color_b = (GXColor){ 0x80, 0x60, 0x60, 0x40 };
+                w->bolts[slot].color_a = (GXColor){ 0x80, 0x00, 0x00, 0x00 };
                 break;
             case 1:
-                w->bolts[slot].color_b = c_sbolt1_b;
-                w->bolts[slot].color_a = c_sbolt1_a;
+                w->bolts[slot].color_b = (GXColor){ 0x80, 0x80, 0x60, 0x40 };
+                w->bolts[slot].color_a = (GXColor){ 0x60, 0x60, 0x00, 0x00 };
                 break;
             case 2:
-                w->bolts[slot].color_b = c_sbolt2_b;
-                w->bolts[slot].color_a = c_sbolt2_a;
+                w->bolts[slot].color_b = (GXColor){ 0x60, 0x60, 0x80, 0x40 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 break;
             }
             w->bolts[slot].start = w->center;
@@ -557,8 +506,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].life = w->beams[slot].life_max = 0x10;
             w->beams[slot].delay = 0;
             w->beams[slot].flags = 0;
-            w->beams[slot].c0 = c_beam_d0;
-            w->beams[slot].c1 = c_beam_d1;
+            w->beams[slot].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
+            w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x30 };
             w->beams[slot].nseg = 0xA;
             w->beams[slot].seed = rand() >> 4;
             w->beams[slot].table = w->noise;
@@ -592,7 +541,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
         fq.pos[0].y = fq.pos[1].y = -240.0f;
         fq.pos[2].y = fq.pos[3].y = 240.0f;
-        col = c_fade;
+        col = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
         col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
         fq.color = col;
         gfx_submit(&fq.hdr, ot, 0);

@@ -84,21 +84,6 @@ static inline s16 fx_find_free_rkt_flake(FxRktFlake* p, s32 n)
 
 s32 _unresolved(Z175Work* w, s32 cmd)
 {
-    static const GXColor c_tube_a = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_tube_b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_disc0_a = { 0x80, 0x40, 0x00, 0x00 };
-    static const GXColor c_disc0_b = { 0xC0, 0xC0, 0xC0, 0x30 };
-    static const GXColor c_loop_b = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_loop_a = { 0xA0, 0x20, 0x00, 0x00 };
-    static const GXColor c_disc1_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_debris = { 0xC0, 0x60, 0x10, 0xC0 };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_disc2_a = { 0x90, 0x40, 0x00, 0x00 };
-    static const GXColor c_disc2_b = { 0x90, 0x80, 0x80, 0x80 };
-    static const GXColor c_prism1 = { 0xC0, 0x60, 0x40, 0x40 };
-    static const GXColor c_prism2 = { 0xC0, 0x40, 0x00, 0x00 };
     GfxOT* ot;
     Vec p1;
     Vec p0;
@@ -252,8 +237,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
                     break;
                 }
                 /* the original writes both colours to color_a (color_b stays 0 from the start's clear) */
-                w->tubes[slot].color_a = c_tube_a;
-                w->tubes[slot].color_a = c_tube_b;
+                w->tubes[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
+                w->tubes[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
             }
         }
         w->discs[0].life_max = 0x4E;
@@ -261,8 +246,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0x86;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = c_disc0_a;
-        w->discs[0].c2 = c_disc0_b;
+        w->discs[0].c1 = (GXColor){ 0x80, 0x40, 0x00, 0x00 };
+        w->discs[0].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0x30 };
         w->discs[0].radius = 10.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
@@ -278,8 +263,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             w->loops[slot].life = 0x10;
             w->loops[slot].delay = 0;
             w->loops[slot].flags = 1;
-            w->loops[slot].color_b = c_loop_b;
-            w->loops[slot].color_a = c_loop_a;
+            w->loops[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x50 };
+            w->loops[slot].color_a = (GXColor){ 0xA0, 0x20, 0x00, 0x00 };
             w->loops[slot].nseg = 9;
             w->loops[slot].rx = 5.0f;
             w->loops[slot].ry = 3.0f;
@@ -302,8 +287,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0xC0;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc1_a;
-            w->discs[slot].c2 = c_disc1_b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 70.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -321,7 +306,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             w->debris[i].tex = w->tex[2];
             w->debris[i].variant = 0;
             w->debris[i].blend = 1;
-            w->debris[i].color = c_debris;
+            w->debris[i].color = (GXColor){ 0xC0, 0x60, 0x10, 0xC0 };
             w->debris[i].size = 2.0f;
             w->debris[i].dsize = 0.699999988f;
             w->debris[i].accel = -0.00999999978f;
@@ -385,8 +370,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         w->beams[0].life = 0x24;
         w->beams[0].delay = 0;
         w->beams[0].flags = 2;
-        w->beams[0].c0 = c_beam0;
-        w->beams[0].c1 = c_beam1;
+        w->beams[0].c0 = (GXColor){ 0x80, 0x80, 0x00, 0x00 };
+        w->beams[0].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
         w->beams[0].nseg = 0x78;
         w->beams[0].seed = (rand() >> 4) & 0xFF;
         w->beams[0].table = w->noise;
@@ -401,8 +386,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x84;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc2_a;
-            w->discs[slot].c2 = c_disc2_b;
+            w->discs[slot].c1 = (GXColor){ 0x90, 0x40, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0x90, 0x80, 0x80, 0x80 };
             w->discs[slot].radius = 5.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.5f;
@@ -441,8 +426,8 @@ s32 _unresolved(Z175Work* w, s32 cmd)
                 w->prisms[slot].target = w->target;
                 w->prisms[slot].joint = 0;
                 w->prisms[slot].half = 0.5f;
-                w->prisms[slot].c1 = c_prism1;
-                w->prisms[slot].c2 = c_prism2;
+                w->prisms[slot].c1 = (GXColor){ 0xC0, 0x60, 0x40, 0x40 };
+                w->prisms[slot].c2 = (GXColor){ 0xC0, 0x40, 0x00, 0x00 };
                 w->prisms[slot].head = p0;
                 w->prisms[slot].head.z = w->prisms[slot].head.z + (f32)(((rand() >> 4) % 40) * 200 - 4000) / 100.0f;
                 w->prisms[slot].head.x = w->prisms[slot].head.x + (f32)(((rand() >> 4) % 40) * 200 - 4000) / 100.0f;

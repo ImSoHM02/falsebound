@@ -365,6 +365,18 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   later. Loads from a writable static stay below earlier stores through `w` while pool literals hoist past them: if the
   target loads a static `Vec`/colour template late but its literals early, the template is non-const too (z180's four pose
   `Vec`s; two equal colours used in two cases are two statics there).
+- **Late template reads without the pragma: compound literals (lane SL126).** `w->k[n].color_a = (GXColor){ 0xA0, 0xA0,
+  0xC0, 0xC0 };` makes an anonymous `.rodata` object (`@N`, one per literal in the source, equal values not merged, placed
+  in parse order among the function's pool literals) that MWCC treats as writable: its load stays below earlier stores
+  through `w`, exactly like a writable static, with no section pragma, so the function's own `switch` table stays in
+  `.data`. Toys: named `const` statics (function or file scope), `extern const`, a pointer local to a const static, an
+  indexed const array and a local initialised aggregate (`GXColor c = {...}`, a const template) all hoist. The jump table
+  of a `switch` is emitted with its function into the current `data_type` data section, so no pragma placement can split
+  it from the same function's statics. Closed b177/z098/b176 `_unresolved` colours and `fx_burst_step` (exact in the six
+  unlinked includers without `FX_BURST_COLOR_QUAL`), the `_unresolved` of b049, b120, b155 (exact) and b104, b159, b160,
+  z008, z168, z175 (closer). Likely the real form of every "writable static" template, but not of every colour: in
+  `fx_bgd_portrait_draw`/`fx_hrp_portrait_draw` it drops, in `fx_bgd_chips_step`, `fx_hrp_glows_step`, `fx_halos_step` it
+  changes nothing (those stay `static const`).
 - The data pragma can go **right before `_unresolved`** instead of after `fxlib.h`: the library bodies above it keep their
   jump tables (and other writable statics) in `.data` while `_unresolved`'s writable colours go to `.rodata` (z008: `.data`
   0x20-byte table kept, `data_check` clean in the writable form; lane SL7). It does not help b176/z098: their table belongs to `_unresolved` itself (ruled 2026-10-27, hard-functions.md).

@@ -51,14 +51,6 @@ typedef struct B120Work {
 
 s32 _unresolved(B120Work* w, s32 cmd)
 {
-    static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
-    static const GXColor c_beam0 = { 0x80, 0x70, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
-    static const GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
     GXColor col;
     GfxOT* ot;
     Mtx m;
@@ -178,8 +170,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0xC2;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc_a;
-            w->discs[slot].c2 = c_disc_b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 18.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -191,7 +183,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         w->light.flags = 1;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0xFF, 0x80, 0x60, 0xFF };
         w->light.pos = w->src;
         w->shake.life_max = 8;
         w->shake.life = 8;
@@ -209,8 +201,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
             w->beams[slot].life = 0x10;
             w->beams[slot].delay = 0;
             w->beams[slot].flags = 0;
-            w->beams[slot].c0 = c_beam0;
-            w->beams[slot].c1 = c_beam1;
+            w->beams[slot].c0 = (GXColor){ 0x80, 0x70, 0x00, 0x00 };
+            w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
             w->beams[slot].nseg = 0x1E;
             w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
@@ -249,7 +241,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
                 w->debris[slot].tex = w->tex[0];
                 w->debris[slot].blend = 1;
                 w->debris[slot].variant = 0;
-                w->debris[slot].color = c_debris;
+                w->debris[slot].color = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
                 w->debris[slot].size = 0.100000001f;
                 w->debris[slot].dsize = 0.400000006f;
                 w->debris[slot].accel = 0.0f;
@@ -326,8 +318,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
                         w->rings[slot].flags = 0;
                         w->rings[slot].tex = w->tex[3];
                         w->rings[slot].segs = 9;
-                        w->rings[slot].color_a = c_ring_a;
-                        w->rings[slot].color_b = c_ring_b;
+                        w->rings[slot].color_a = (GXColor){ 0x60, 0x60, 0x60, 0x40 };
+                        w->rings[slot].color_b = (GXColor){ 0x20, 0x20, 0x20, 0x00 };
                         w->rings[slot].inner = 3.0f;
                         w->rings[slot].outer = 0.0f;
                         w->rings[slot].d_inner = 0.899999976f;

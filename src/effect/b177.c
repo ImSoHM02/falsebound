@@ -48,30 +48,6 @@ typedef struct B177Work {
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_kite_a = { 0xA0, 0xA0, 0xC0, 0xC0 };
-    static const GXColor c_kite_b = { 0x00, 0x00, 0xC0, 0x20 };
-    static const GXColor c_disc0_a = { 0x00, 0x00, 0x40, 0x80 };
-    static const GXColor c_disc0_b = { 0x80, 0x80, 0x80, 0x50 };
-    static const GXColor c_shell_a = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_shell_b = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_disc1_a = { 0x00, 0x00, 0x40, 0x20 };
-    static const GXColor c_disc1_b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_tile0 = { 0x80, 0x80, 0x80, 0x30 };
-    static const GXColor c_zoom0 = { 0x00, 0x00, 0x00, 0x10 };
-    static const GXColor c_kite2_a = { 0xC0, 0x20, 0x20, 0x60 };
-    static const GXColor c_kite2_b = { 0xC0, 0x00, 0x00, 0x00 };
-    static const GXColor c_flash0 = { 0x80, 0x80, 0x80, 0x58 };
-    static const GXColor c_square0 = { 0x70, 0x70, 0x70, 0x40 };
-    static const GXColor c_square1 = { 0x70, 0x70, 0x70, 0x50 };
-    static const GXColor c_square2 = { 0x70, 0x70, 0x70, 0x50 };
-    static const GXColor c_tile1 = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_flash1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_zoom1 = { 0x80, 0x80, 0x80, 0x0C };
-    static const GXColor c_tumble0 = { 0x80, 0x80, 0xFF, 0x80 };
-    static const GXColor c_tumble1 = { 0x00, 0x00, 0x20, 0x30 };
-    static const GXColor c_tumble2 = { 0x30, 0x30, 0x60, 0x70 };
-    static const GXColor c_tumble3 = { 0x30, 0x30, 0x60, 0x70 };
-    static const GXColor c_tumble4 = { 0x30, 0x30, 0x60, 0x70 };
     B177Work* w = arg;
     GfxOT* ot;
     Vec pts[5];
@@ -130,8 +106,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->kites[n].delay = 0;
                 w->kites[n].flags = 0x81;
                 w->kites[n].flat = 0xC;
-                w->kites[n].color_a = c_kite_a;
-                w->kites[n].color_b = c_kite_b;
+                w->kites[n].color_a = (GXColor){ 0xA0, 0xA0, 0xC0, 0xC0 };
+                w->kites[n].color_b = (GXColor){ 0x00, 0x00, 0xC0, 0x20 };
                 w->kites[n].ang = -30.0f + 22.5f * i;
                 switch (i) {
                 case 0:
@@ -167,8 +143,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0x84;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = c_disc0_a;
-        w->discs[0].c2 = c_disc0_b;
+        w->discs[0].c1 = (GXColor){ 0x00, 0x00, 0x40, 0x80 };
+        w->discs[0].c2 = (GXColor){ 0x80, 0x80, 0x80, 0x50 };
         w->discs[0].radius = 1000.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
@@ -180,8 +156,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->shells[i].delay = 0;
             w->shells[i].flags = 0xF;
             w->shells[i].tex = w->tex[0];
-            w->shells[i].color_a = c_shell_a;
-            w->shells[i].color_b = c_shell_b;
+            w->shells[i].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
+            w->shells[i].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
             w->shells[i].nseg = 9;
             w->shells[i].nband = 0xC;
             w->shells[i].radius = 300.0f;
@@ -202,8 +178,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[1].delay = 0;
         w->discs[1].flags = 0x85;
         w->discs[1].nseg = 9;
-        w->discs[1].c1 = c_disc1_a;
-        w->discs[1].c2 = c_disc1_b;
+        w->discs[1].c1 = (GXColor){ 0x00, 0x00, 0x40, 0x20 };
+        w->discs[1].c2 = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
         w->discs[1].radius = 500.0f;
         w->discs[1].width = 0.0f;
         w->discs[1].dradius = 0.0f;
@@ -220,7 +196,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].delay = 0;
                 w->tiles[n].flags = 0;
                 w->tiles[n].move = 0x20;
-                w->tiles[n].color = c_tile0;
+                w->tiles[n].color = (GXColor){ 0x80, 0x80, 0x80, 0x30 };
                 w->tiles[n].size = 75.0f;
                 w->tiles[n].dsize = 0.6f;
                 w->tiles[n].pos = w->center;
@@ -241,7 +217,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->zoom.blend = 0;
         w->zoom.target = w->slot;
         w->zoom.step = 0.0f;
-        w->zoom.color = c_zoom0;
+        w->zoom.color = (GXColor){ 0x00, 0x00, 0x00, 0x10 };
         break;
     case 0x68:
         for (i = 0; i < 2; i++) {
@@ -250,8 +226,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->kites[i].delay = 0;
                 w->kites[i].flags = 0xC1;
                 w->kites[i].flat = 0xBF;
-                w->kites[i].color_a = c_kite2_a;
-                w->kites[i].color_b = c_kite2_b;
+                w->kites[i].color_a = (GXColor){ 0xC0, 0x20, 0x20, 0x60 };
+                w->kites[i].color_b = (GXColor){ 0xC0, 0x00, 0x00, 0x00 };
                 w->kites[i].size_a = 2.0f;
                 w->kites[i].size_b = 0.5f;
                 w->kites[i].dsize_a = 0.0f;
@@ -271,7 +247,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->flash.flags = 1;
         w->flash.blend = 0;
         w->flash.grow = 0.0f;
-        w->flash.color = c_flash0;
+        w->flash.color = (GXColor){ 0x80, 0x80, 0x80, 0x58 };
         break;
     case 0xD6:
         for (i = 0, a = 0; i < 6; i++, a += 2) {
@@ -279,7 +255,7 @@ s32 _unresolved(void* arg, s32 cmd)
             if (n >= 0) {
                 w->squares[n].life = w->squares[n].life_max = 0x18;
                 w->squares[n].delay = a;
-                w->squares[n].color = c_square0;
+                w->squares[n].color = (GXColor){ 0x70, 0x70, 0x70, 0x40 };
                 w->squares[n].flags = 0;
                 w->squares[n].pos.x = (240.0f - 10.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
                 w->squares[n].pos.y = 240.0f + 30.0f * i;
@@ -317,7 +293,7 @@ s32 _unresolved(void* arg, s32 cmd)
             if (n >= 0) {
                 w->squares[n].life = w->squares[n].life_max = 0x1E;
                 w->squares[n].delay = a;
-                w->squares[n].color = c_square1;
+                w->squares[n].color = (GXColor){ 0x70, 0x70, 0x70, 0x50 };
                 w->squares[n].flags = 0;
                 w->squares[n].pos.x = (520.0f + 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
                 w->squares[n].pos.y = 240.0f + 30.0f * i;
@@ -355,7 +331,7 @@ s32 _unresolved(void* arg, s32 cmd)
             if (n >= 0) {
                 w->squares[n].life = w->squares[n].life_max = 0x20;
                 w->squares[n].delay = a;
-                w->squares[n].color = c_square2;
+                w->squares[n].color = (GXColor){ 0x70, 0x70, 0x70, 0x50 };
                 w->squares[n].flags = 0;
                 w->squares[n].pos.x = (120.0f - 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
                 w->squares[n].pos.y = 300.0f + 25.0f * i;
@@ -396,7 +372,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].delay = 0;
                 w->tiles[n].flags = 0;
                 w->tiles[n].move = 0x50;
-                w->tiles[n].color = c_tile1;
+                w->tiles[n].color = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
                 w->tiles[n].size = 60.0f;
                 w->tiles[n].dsize = 0.4f;
                 w->tiles[n].pos = w->center;
@@ -416,7 +392,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->flash.flags = 1;
         w->flash.blend = 0;
         w->flash.grow = 0.0f;
-        w->flash.color = c_flash1;
+        w->flash.color = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
         break;
     case 0x124:
         w->zoom.life = w->zoom.life_max = 0x26;
@@ -426,7 +402,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->zoom.blend = 1;
         w->zoom.target = w->slot;
         w->zoom.step = 0.01f;
-        w->zoom.color = c_zoom1;
+        w->zoom.color = (GXColor){ 0x80, 0x80, 0x80, 0x0C };
         break;
     case 0x14A:
         return 5;
@@ -457,7 +433,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tumbles[n].life = w->tumbles[n].life_max = life;
                 w->tumbles[n].delay = 0;
                 w->tumbles[n].flags = 0x40;
-                w->tumbles[n].color = c_tumble0;
+                w->tumbles[n].color = (GXColor){ 0x80, 0x80, 0xFF, 0x80 };
                 w->tumbles[n].size = 12.0f;
                 w->tumbles[n].dsize = -0.5f;
                 w->tumbles[n].pos = pos;
@@ -479,7 +455,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tumbles[n].delay = delay;
                 w->tumbles[n].flags = 0x45;
                 w->tumbles[n].flags |= rand() & 0x30;
-                w->tumbles[n].color = c_tumble1;
+                w->tumbles[n].color = (GXColor){ 0x00, 0x00, 0x20, 0x30 };
                 w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
                 w->tumbles[n].size = 1.5f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
                 w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
@@ -506,7 +482,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tumbles[n].delay = 0;
                 w->tumbles[n].flags = 0x4D;
                 w->tumbles[n].flags |= rand() & 0x30;
-                w->tumbles[n].color = c_tumble2;
+                w->tumbles[n].color = (GXColor){ 0x30, 0x30, 0x60, 0x70 };
                 w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
                 w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
                 w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
@@ -533,7 +509,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tumbles[n].delay = 0;
                 w->tumbles[n].flags = 0x4D;
                 w->tumbles[n].flags |= rand() & 0x30;
-                w->tumbles[n].color = c_tumble3;
+                w->tumbles[n].color = (GXColor){ 0x30, 0x30, 0x60, 0x70 };
                 w->tumbles[n].color.g += (rand() >> 4) & 0xF;
                 w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
                 w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
@@ -568,7 +544,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->tumbles[n].delay = i * 2;
             w->tumbles[n].flags = 0x45;
             w->tumbles[n].flags |= rand() & 0x30;
-            w->tumbles[n].color = c_tumble4;
+            w->tumbles[n].color = (GXColor){ 0x30, 0x30, 0x60, 0x70 };
             w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
             w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
             w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);

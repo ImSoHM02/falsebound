@@ -132,21 +132,6 @@ static inline void fx_noise_fill(u8* np)
 s32 _unresolved(void* arg, s32 cmd)
 {
     static const B104Counts counts_tpl = { { 0x1A, 0x16, 0x14, 0x1F, 0x10, 0x1C, 0x12, 0x00 } };
-    static const GXColor c_beam0 = { 0x00, 0x00, 0x60, 0x10 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_disc0a = { 0x40, 0x00, 0x60, 0x40 };
-    static const GXColor c_disc0b = { 0xB0, 0xB0, 0xB0, 0xB0 };
-    static const GXColor c_light_a = { 0x80, 0xC0, 0xFF, 0xFF };
-    static const GXColor c_tail_a = { 0x40, 0x40, 0xB0, 0x80 };
-    static const GXColor c_tail_b = { 0x30, 0x30, 0xB0, 0x10 };
-    static const GXColor c_light_b = { 0x80, 0xC0, 0xFF, 0xFF };
-    static const GXColor c_tw_b = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_tw_a = { 0x00, 0x00, 0xC0, 0x40 };
-    static const GXColor c_disc1a = { 0x20, 0x00, 0x80, 0x40 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tail2_a = { 0x80, 0x50, 0x20, 0xC0 };
-    static const GXColor c_tail2_b = { 0x80, 0x40, 0x20, 0x40 };
-    static const GXColor c_strip = { 0x40, 0x40, 0x80, 0x80 };
     B104Work* w;
     B104Counts counts;
     GfxOT* ot;
@@ -210,8 +195,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].life = 0x22;
             w->beams[slot].delay = 0;
             w->beams[slot].flags = 0;
-            w->beams[slot].c0 = c_beam0;
-            w->beams[slot].c1 = c_beam1;
+            w->beams[slot].c0 = (GXColor){ 0x00, 0x00, 0x60, 0x10 };
+            w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
             w->beams[slot].nseg = 0x8C;
             w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
@@ -230,8 +215,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0xC0;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc0a;
-            w->discs[slot].c2 = c_disc0b;
+            w->discs[slot].c1 = (GXColor){ 0x40, 0x00, 0x60, 0x40 };
+            w->discs[slot].c2 = (GXColor){ 0xB0, 0xB0, 0xB0, 0xB0 };
             w->discs[slot].radius = 43.5f;
             w->discs[slot].width = 2.0f;
             w->discs[slot].dradius = -1.5f;
@@ -243,7 +228,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.flags = 0;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
-        w->light.color = c_light_a;
+        w->light.color = (GXColor){ 0x80, 0xC0, 0xFF, 0xFF };
         fn_800AD180(w->target, &w->light.pos);
         break;
     case 0x46:
@@ -272,8 +257,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->tails[slot].length = 1.5f;
             w->tails[slot].dlength = 0.0f;
             w->tails[slot].fade = 3;
-            w->tails[slot].color_a = c_tail_a;
-            w->tails[slot].color_b = c_tail_b;
+            w->tails[slot].color_a = (GXColor){ 0x40, 0x40, 0xB0, 0x80 };
+            w->tails[slot].color_b = (GXColor){ 0x30, 0x30, 0xB0, 0x10 };
             battle_model_center(w->target, &w->tails[slot].pos);
         }
         break;
@@ -284,7 +269,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.flags = 1;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
-        w->light.color = c_light_b;
+        w->light.color = (GXColor){ 0x80, 0xC0, 0xFF, 0xFF };
         fn_800AD180(w->source, &w->light.pos);
         break;
     case 0x8C:
@@ -302,8 +287,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->twists[slot].life = 6;
                     w->twists[slot].delay = 0;
                     w->twists[slot].flags = 7;
-                    w->twists[slot].color_b = c_tw_b;
-                    w->twists[slot].color_a = c_tw_a;
+                    w->twists[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
+                    w->twists[slot].color_a = (GXColor){ 0x00, 0x00, 0xC0, 0x40 };
                     w->twists[slot].blend = 1;
                     w->twists[slot].n = 9;
                     w->twists[slot].tex = 0x2B;
@@ -346,8 +331,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->discs[slot].delay = 0;
                 w->discs[slot].flags = 0x80;
                 w->discs[slot].nseg = 9;
-                w->discs[slot].c1 = c_disc1a;
-                w->discs[slot].c2 = c_disc1b;
+                w->discs[slot].c1 = (GXColor){ 0x20, 0x00, 0x80, 0x40 };
+                w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
                 w->discs[slot].radius = 5.0f;
                 w->discs[slot].width = 0.0f;
                 w->discs[slot].dradius = 0.300000012f;
@@ -368,8 +353,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tails[slot].length = 0.800000012f;
                 w->tails[slot].dlength = 0.0f;
                 w->tails[slot].fade = 9;
-                w->tails[slot].color_a = c_tail2_a;
-                w->tails[slot].color_b = c_tail2_b;
+                w->tails[slot].color_a = (GXColor){ 0x80, 0x50, 0x20, 0xC0 };
+                w->tails[slot].color_b = (GXColor){ 0x80, 0x40, 0x20, 0x40 };
                 w->tails[slot].pos = p;
             }
             for (idx = 0; idx < 3; idx++) {
@@ -387,7 +372,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].nseg = 0x19;
                     w->strips[slot].seed = (rand() >> 4) & 0xFF;
                     w->strips[slot].table = w->noise;
-                    w->strips[slot].color = c_strip;
+                    w->strips[slot].color = (GXColor){ 0x40, 0x40, 0x80, 0x80 };
                     w->strips[slot].scale_b = 1.5f;
                     w->strips[slot].half = 0.300000012f;
                     w->strips[slot].scale_a = 3.20000005f;

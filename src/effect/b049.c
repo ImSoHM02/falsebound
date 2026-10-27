@@ -55,17 +55,6 @@ typedef struct B049Work {
 s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    static const GXColor c_light = { 0x80, 0x50, 0xFF, 0xFF };
-    static const GXColor c_rb_a = { 0x40, 0x10, 0x80, 0x60 };
-    static const GXColor c_rb_b = { 0x40, 0x10, 0x80, 0x20 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_bolt_b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_bolt_a = { 0x00, 0x00, 0x80, 0x00 };
     Vec b;
     Vec a;
     Vec rv;
@@ -128,7 +117,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.flags = 2;
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0x80, 0x50, 0xFF, 0xFF };
         w->light.attach = 1;
         w->light.handle = w->target;
         break;
@@ -145,8 +134,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->ribbon[0].attach[1] = 0;
         w->ribbon[0].handle = w->target;
         w->ribbon[0].width = 1.0f;
-        w->ribbon[0].color_a = c_rb_a;
-        w->ribbon[0].color_b = c_rb_b;
+        w->ribbon[0].color_a = (GXColor){ 0x40, 0x10, 0x80, 0x60 };
+        w->ribbon[0].color_b = (GXColor){ 0x40, 0x10, 0x80, 0x20 };
         for (k = 0; k < w->ribbon[0].n + 1; k++) {
             w->ribbon[0].ring[1][k] = -1;
             w->ribbon[0].ring[0][k] = -1;
@@ -163,8 +152,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x80;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc0a;
-            w->discs[slot].c2 = c_disc0b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 45.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -177,8 +166,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x84;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc1a;
-            w->discs[slot].c2 = c_disc1b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 14.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -188,8 +177,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beam.life = 0x22;
         w->beam.delay = 0;
         w->beam.flags = 2;
-        w->beam.c0 = c_beam0;
-        w->beam.c1 = c_beam1;
+        w->beam.c0 = (GXColor){ 0x80, 0x80, 0x00, 0x00 };
+        w->beam.c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
         w->beam.nseg = 0x78;
         w->beam.seed = (rand() >> 4) & 0xFF;
         w->beam.table = w->noise;
@@ -279,8 +268,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->bolts[slot].npts = 6;
                 w->bolts[slot].mode = 2;
                 w->bolts[slot].width = 1.8f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
-                w->bolts[slot].color_b = c_bolt_b;
-                w->bolts[slot].color_a = c_bolt_a;
+                w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->bolts[slot].end = v;
                 w->bolts[slot].start = w->bolts[slot].end;
                 w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
