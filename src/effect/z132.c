@@ -211,7 +211,7 @@ typedef struct Z132ColScratch {
     /* 0x0944 */ Vec pts[32][9];
     /* 0x16C4 */ f32 size[32][9];
     /* 0x1B44 */ u8 alpha[32];
-    /* 0x1B64 */ u8 rest[0x1B80 - 0x1B64];
+    /* 0x1B64 */ u8 rest[0x1B68 - 0x1B64];
 } Z132ColScratch;
 
 /* fx_beam_mtx written out (the inline helper inside a loop makes MWCC hoist the field addresses; docs/effect-notes.md). */
@@ -1143,7 +1143,7 @@ static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
             }
         }
     }
-    if (w->stage >= 0xFFFF) {
+    if (0xFFFF <= w->stage) {
         w->fade += w->fade_rate;
         if (w->fade >= 0x4000) {
             w->fade = 0x4000;
