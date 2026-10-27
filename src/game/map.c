@@ -8302,7 +8302,7 @@ void map_draw_base_list(void)
     MapUnit* base;
     MapUnit* unit;
     ArmySlotMonster* mon;
-    f32 ys[7];
+    f32 ys[8];
     f32 f;
     int i;
     int j;
@@ -8323,8 +8323,8 @@ void map_draw_base_list(void)
             g->unk8--;
             g->menu_state |= 0x80000;
         }
-        f = g->win_anim_x * 0.5f + (-1.0f * g->list_anim + 640.0f - 280.0f);
         g->list_x = (s32) g->list_anim;
+        f = g->win_anim_x / 2.0f + (-1.0f * g->list_anim + 640.0f - 280.0f);
         g->unkC80 = f;
         g->win_x = (s32) f;
         g->cursor.jx = g->win_x;
@@ -8349,8 +8349,8 @@ void map_draw_base_list(void)
             g->menu_mon = 1;
             g->radar_flags |= 0x4000;
         }
-        f = g->win_anim_x * 0.5f + (-1.0f * g->list_anim + 640.0f - 280.0f);
         g->list_x = (s32) g->list_anim;
+        f = g->win_anim_x / 2.0f + (-1.0f * g->list_anim + 640.0f - 280.0f);
         g->unkC80 = f;
         g->win_x = (s32) f;
         g->cursor.x = 8.0f + (-320.0f + f);
@@ -8546,7 +8546,7 @@ void map_draw_base_list(void)
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, hud_mon_order(i)).id, 0);
-                g->portrait.x = -320.0f + (f32) (g->list_x + i * 0x57 + 0x11);
+                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * 0x57);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 if (g->phase == 0x33 || g->phase == 0x34) {
                     if (TestBit(g->menu_flags, i)) {
@@ -8581,11 +8581,11 @@ void map_draw_base_list(void)
                     c.b = 0x10;
                 }
                 if (missing != 0) {
-                    MAP_NUM_C(0, (f32) (g->list_x + i * 0x57 + 0x19), (f32) (g->list_y + (g->list_h - 0x3A)), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
+                    MAP_NUM_C(0, (f32) (g->list_x + 0x19 + i * 0x57), (f32) (g->list_y + g->list_h - 0x3A), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
                 }
                 c.r = c.g = c.b = 0x80;
             }
-            ui_draw_frame(2, (GXColor*) g->portrait.color, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f);
+            ui_draw_frame(2, (GXColor*) g->portrait.color, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f);
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
             {
                 f32 len = 72.0f * ((f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp / (f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp_max);
@@ -8597,7 +8597,7 @@ void map_draw_base_list(void)
                     hud_draw_bar(&g->hp_bar, NULL);
                 }
             }
-            ui_draw_frame_alpha(2, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x1E)), 80.0f, 16.0f, 0x80);
+            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x1E), 80.0f, 16.0f, 0x80);
             i++;
         } while (i < 3);
     } else {
@@ -8617,7 +8617,7 @@ void map_draw_base_list(void)
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 hud_draw_sprite(&g->portrait);
             }
-            ui_draw_frame_alpha(2, (f32) (g->list_x + i * 0x57 + 0xD), (f32) (g->list_y + (g->list_h - 0x76)), 80.0f, 80.0f, g->list_alpha);
+            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f, g->list_alpha);
             i++;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
@@ -8698,49 +8698,49 @@ void map_draw_base_list(void)
         }
         if (TestBit(g->cursor.flags, 1)) {
             if (g->phase == 0) {
-                g->cursor.jw = 0x78;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 8 + g->menu_kind * 0x1C;
+                g->cursor.jw = 0x78;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0xA) {
+                g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
+                g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
-                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
-                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
             } else if (g->phase == 0x14) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->unkC47 * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             } else if (g->phase == 0x1E) {
+                g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
+                g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
-                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
-                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
             } else if (g->phase == 0x1F) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             } else if (g->phase == 0x20) {
-                g->cursor.jw = 0x108;
                 g->cursor.jx = g->list_x + 8;
                 g->cursor.jy = g->list_y + 0xD6 + g->unkC47 * 0x1C;
+                g->cursor.jw = 0x108;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0x28) {
-                g->cursor.jw = 0x130;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 0x45 + g->unkC47 * 0x1C;
+                g->cursor.jw = 0x130;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0x32) {
+                g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
+                g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
-                g->cursor.jx = g->list_x + g->menu_slot % 4 * 0x40 + 0xF;
-                g->cursor.jy = g->list_y + g->menu_slot / 4 * 0x30 + 0x62;
             } else if (g->phase == 0x33) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             }
             if (map_frame_step(&g->cursor) == 0) {
