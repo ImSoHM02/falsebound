@@ -4,17 +4,16 @@
  */
 static void fx_z298_fade_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
+    GfxOT* ot = gfx_get_ot();
     FxQuadCP q;
     Vec c[4];
     FxPrim1 p2;
     Vec zero = { 0.0f, 0.0f, 0.0f };
     f32 depth[2];
-    GfxOT* ot;
     f32 hw;
     f32 hh;
     s32 a;
 
-    ot = gfx_get_ot();
     p2.hdr.flags = 0;
     p2.hdr.tag = 0x28;
     p2.hdr.count_m1 = 0;
