@@ -17,7 +17,7 @@ static void fx_ra_sparks_update(FxWaveCtl* ctl, s32 unused, FxRaSparkWork* w)
     fx_ra_sparks_place(ctl, w, &sc);
     fx_ra_sparks_draw((FxOrbView*)ctl, w, &sc);
     for (i = 0; i < 256; i++) {
-        if (w->stage >= 0xFFFF && w->prog[i] < 0) {
+        if (0xFFFF <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
             w->prog[i] += w->rate;

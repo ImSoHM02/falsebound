@@ -12,8 +12,6 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
     f32 r;
     f32 y;
     f32 x;
-    f32 f1;
-    f32 f2;
 
     a1 = 0x5863;
     a2 = 0x2356;
@@ -29,10 +27,7 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
         r = w->c0 * math_sin(p);
         y = r * math_sin(a1 + 0x4000);
         x = r * math_sin(a1);
-        f2 = w->c3;
-        f1 = f2 * math_sin(a3);
-        r = w->c2 + f1;
-        s->size[i] = w->c1 + math_sin(p) * r;
+        s->size[i] = w->c1 + math_sin(p) * (w->c2 + w->c3 * math_sin(a3));
         s->pts[i].x = x * math_sin(a2);
         s->pts[i].y = y;
         s->pts[i].z = x * math_sin(a2 + 0x4000);
@@ -42,8 +37,8 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
         } else {
             s->alpha[i] = (w->col[3] * (0x4000 - p)) / 8192;
         }
+        a3 += 0x5853;
         a1 += 0x2358;
         a2 += 0x5358;
-        a3 += 0x5853;
     }
 }

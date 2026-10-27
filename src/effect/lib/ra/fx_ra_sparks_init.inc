@@ -15,7 +15,11 @@ static s32 fx_ra_sparks_init(FxWaveCtl* ctl, s32 cmd, FxRaSparkWork* w)
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
-    ret = w->tex[0] != NULL ? 0 : 5;
+    if (NULL != w->tex[0]) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
