@@ -8965,18 +8965,18 @@ void map_draw_base_menu(void)
                 if (id != 0) {
                     g->menu_sprite.image = asset_get_image(6, id + 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x14);
+                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
-                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                     g->menu_sprite.color[3] = g->menu_alpha_a;
                     hud_draw_sprite(&g->menu_sprite);
                 }
                 ui_draw_frame_alpha(2, (f32) (g->win_x + 0x10), (f32) (g->win_y + 0x30), 64.0f, 64.0f, g->menu_alpha_a);
                 g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0x5C);
+                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                 g->menu_sprite.w = 88.0f;
                 g->menu_sprite.h = 88.0f;
-                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
                 g->menu_sprite.color[3] = g->menu_alpha_a;
                 hud_draw_sprite(&g->menu_sprite);
                 ui_draw_frame_alpha(2, (f32) (g->win_x + 0x58), (f32) (g->win_y + 0x30), 96.0f, 96.0f, g->menu_alpha_a);
@@ -8995,9 +8995,9 @@ void map_draw_base_menu(void)
         d.r = d.g = d.b = 0x80;
         g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
+        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0xC);
         g->menu_sprite.w = 132.0f;
         g->menu_sprite.h = 132.0f;
-        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0xC);
         g->menu_sprite.color[0] = 0x80;
         g->menu_sprite.color[1] = 0x80;
         g->menu_sprite.color[2] = 0x80;
@@ -9014,7 +9014,7 @@ void map_draw_base_menu(void)
         hud_draw_msg_wrapped(g->win_x + 0x9D, g->win_y + 0x75, 1, 8, 0x16, &c, 0x5BA);
     } else {
         if ((u32) (g->phase - 0x1E) <= 2U || g->phase == 0x21) {
-            shown = 0;
+            total = 0;
             if (TestBit(g->menu_state, 21)) {
                 if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
                     g->menu_state &= ~0x200000;
@@ -9026,14 +9026,14 @@ void map_draw_base_menu(void)
                 for (k = 0; k < 3; k++) {
                     if (TestBit(g->menu_flags, k)) {
                         g->menu_amount = g->menu_amount - refill_cost(k);
-                        shown++;
+                        total++;
                     }
                 }
                 g->menu_sprite.image = asset_get_image(6, 0x11, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                 g->menu_sprite.w = 56.0f;
                 g->menu_sprite.h = 56.0f;
-                g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                 g->menu_sprite.color[3] = g->menu_alpha_b;
                 hud_draw_sprite(&g->menu_sprite);
                 ui_draw_frame_alpha(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
@@ -9061,7 +9061,7 @@ void map_draw_base_menu(void)
             c.g = 0x80;
             c.b = 0x80;
             d.a = c.a = g->menu_alpha_a;
-            hud_draw_msg_value(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x8F, shown, 0x90);
+            hud_draw_msg_value(g->win_x + 0x20, g->win_y + 0x49, 0x16, &c, 0x8F, total, 0x90);
             hud_draw_msg_value(g->win_x + 0x20, g->win_y + 0x7D, 0x16, &c, 0x91, g->gold - g->menu_amount, 0x92);
         } else {
             if (g->phase == 39) {
@@ -9099,9 +9099,9 @@ void map_draw_base_menu(void)
                     }
                     g->menu_sprite.image = asset_get_image(6, 0xA, 0);
                     g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                     g->menu_sprite.w = 56.0f;
                     g->menu_sprite.h = 56.0f;
-                    g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                     g->menu_sprite.color[3] = g->menu_alpha_b;
                     hud_draw_sprite(&g->menu_sprite);
                     ui_draw_frame_alpha(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
@@ -9158,8 +9158,8 @@ void map_draw_base_menu(void)
                 hud_draw_msg_wrapped(g->win_x + 0x85, g->win_y + 0x75, 1, 8, 0x16, &c, 0x5BA);
             } else {
                 if ((u32) (g->phase - 0x32) <= 1U || g->phase == 0x34) {
-                    shown = 0;
                     total = 0;
+                    shown = 0;
                     if (TestBit(g->menu_state, 21)) {
                         if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
                             g->menu_state &= ~0x200000;
@@ -9178,9 +9178,9 @@ void map_draw_base_menu(void)
                         }
                         g->menu_sprite.image = asset_get_image(6, 0xE, 0);
                         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 9);
+                        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                         g->menu_sprite.w = 56.0f;
                         g->menu_sprite.h = 56.0f;
-                        g->menu_sprite.y = -240.0f + (f32) (g->win_y + 9);
                         g->menu_sprite.color[3] = g->menu_alpha_b;
                         hud_draw_sprite(&g->menu_sprite);
                         ui_draw_frame_alpha(2, (f32) (g->win_x + 5), (f32) (g->win_y + 5), 64.0f, 64.0f, g->menu_alpha_b);
@@ -9214,13 +9214,13 @@ void map_draw_base_menu(void)
                     d.r = d.g = d.b = 0x80;
                     for (k = 0; k < 3; k++) {
                         if (TestBit(g->menu_flags, k)) {
-                            id = ARMY_MON(g_map_units[0][MENU_NODE(&g_map_units[2][g->menu_base])->garrison[g->menu_slot]].data, hud_mon_order(k)).id;
+                            v = ARMY_MON(g_map_units[0][MENU_NODE(&g_map_units[2][g->menu_base])->garrison[g->menu_slot]].data, hud_mon_order(k)).id;
                             d.a = g->menu_alpha_a;
                         } else {
-                            id = 0;
+                            v = 0;
                             d.a = 0;
                         }
-                        fn_8002C8CC(g->win_x + 0xC, g->win_y + 0xC + k * 0x1C, 0xC, 0x18, &d, MON_MSG(id, id + 0xB7));
+                        fn_8002C8CC(g->win_x + 0xC, g->win_y + 0xC + k * 0x1C, 0xC, 0x18, &d, MON_MSG(v, v + 0xB7));
                         d.a = g->menu_alpha_a;
                     }
                     c.r = 0x80;
