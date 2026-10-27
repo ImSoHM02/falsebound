@@ -253,7 +253,7 @@ typedef struct MapUnit {
     /* 0x0C4 */ u8 unkC4;
     /* 0x0C5 */ u8 unkC5;         /* 0x24 at init */
     /* 0x0C6 */ u8 unkC6[2];
-    /* 0x0C8 */ u32 ring_color;   /* colour of the ground ring, from {0x10801020, 0x80101020, 0x80601020} by side (bases: by owner), map_rings_init */
+    /* 0x0C8 */ GXColor ring_color;   /* colour of the ground ring (RGBA 10 80 10 20, 80 10 10 20, 80 60 10 20) by side (bases: by owner), map_rings_init; a GXColor like MapPointer.ring_color: the stores are struct copies, address before value (map_engage_step, map_unit_arrive) */
     /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
     /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
     /* 0x250 */ f32 ring_pulse;   /* 0.5 at init */
