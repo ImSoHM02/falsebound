@@ -31,6 +31,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 2) {
+        /* One-pass loop: the target hoists the 0x4000 and 0 stores' constants above the stage compare (SL19 row). */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
                 w->dprog += w->drate;
