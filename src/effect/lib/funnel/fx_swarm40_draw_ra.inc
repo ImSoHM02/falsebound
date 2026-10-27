@@ -17,10 +17,6 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
     s32 i;
     s32 a;
     s32 tk;
-    u8 cr;
-    u8 cg;
-    u8 cb;
-    u8 ca;
 
     ot = gfx_get_ot();
     tk = w->frame * 0x50;
@@ -70,14 +66,10 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
     for (i = 0; i < 40; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             a = (i * 0x1850 + (i % 3) * 0x850) + tk;
-            cr = 0x80;
-            cg = 0x60;
-            cb = 0x30;
-            ca = s->alpha[i];
-            q1.color.r = cr;
-            q1.color.g = cg;
-            q1.color.b = cb;
-            q1.color.a = ca;
+            q1.color.r = 0x80;
+            q1.color.g = 0x60;
+            q1.color.b = 0x30;
+            q1.color.a = s->alpha[i];
             math_world_to_view(&s->pos2[i], host->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->scale[i];
@@ -97,14 +89,10 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
             q1.v[3].pos.y -= dx;
             gfx_submit(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             if (i % 2 != 0) {
-                cr = 8;
-                cg = 0x10;
-                cb = 0x10;
-                ca = s->alpha[i];
-                q2.color.r = cr;
-                q2.color.g = cg;
-                q2.color.b = cb;
-                q2.color.a = ca;
+                q2.color.r = 8;
+                q2.color.g = 0x10;
+                q2.color.b = 0x10;
+                q2.color.a = s->alpha[i];
                 math_world_to_view(&s->pos3[i], host->view, &dead.pos, &depth);
                 c2 = dead.pos;
                 sz = s->scale[i];
