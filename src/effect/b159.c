@@ -21,6 +21,14 @@
 #include "effect/lib/strip/fx_strips_step_b159.inc" /* @text 0x52F0 */
 #include "effect/lib/strip/fx_b159_bridges_step.inc" /* @text 0x58F8 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x5E5C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 
@@ -57,9 +65,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec rot;
     GXColor col;
     Vec sv;
-    f32 dx;
-    f32 dz;
-    f32 d;
+    Vec dv;
     s32 i;
     s32 k;
     s32 t;
@@ -132,11 +138,10 @@ s32 _unresolved(void* arg, s32 cmd)
     case 0x26:
         fn_800AD180(w->source, &a);
         battle_model_center(w->source, &b);
-        dx = b.x - a.x;
+        dv.x = b.x - a.x;
         a.y = 0.1f;
-        dz = b.z - a.z;
-        d = dx * dx + dz * dz;
-        fx_b159_dir(&rv, d, dx, dz);
+        dv.z = b.z - a.z;
+        fx_b159_dir(&rv, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
         math_mtx_euler(m, &rv);
         v.y = 7.0f;
         v.x = v.z = 0.0f;
@@ -240,8 +245,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].scale_a = 12.0f;
                 w->strips[slot].pos = w->pts[i];
                 w->strips[slot].rot.x = 0.575958669f;
-                v.x = fx_atan2(fx_sqrtf(d), 0.0f);
-                v.y = fx_atan2(dx, dz);
+                v.x = fx_atan2(fx_sqrtf(dv.x * dv.x + dv.z * dv.z), 0.0f);
+                v.y = fx_atan2(dv.x, dv.z);
                 v.z = 0.0f;
                 w->strips[slot].rot.y = v.y;
             }
@@ -310,10 +315,10 @@ s32 _unresolved(void* arg, s32 cmd)
     if (w->frame > 0x2A && w->frame < 0x3E) {
         fn_800AD180(w->source, &a);
         battle_model_center(w->source, &b);
-        dx = b.x - a.x;
-        dz = b.z - a.z;
+        dv.x = b.x - a.x;
+        dv.z = b.z - a.z;
         a.y = 0.1f;
-        fx_b159_dir(&rot, dx * dx + dz * dz, dx, dz);
+        fx_b159_dir(&rot, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
         math_mtx_euler(m, &rot);
         v.y = 1.0f;
         v.x = v.z = 0.0f;
