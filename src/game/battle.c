@@ -1490,7 +1490,7 @@ void battle_update(void)
 #define BC_WAIT()                \
     do {                         \
         if (b->timer != 0) {     \
-            b->timer = b->timer - 1; \
+            b->timer--;          \
             return;              \
         }                        \
     } while (0)
@@ -2829,8 +2829,8 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             v = sk->value;
             b->unk3F4 = v;
+            b->unk3F8 = v - 0xA1 + side * 3;
             b->phase = 0x6B;
-            b->unk3F8 = v + (side * 3 - 0xA1);
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
