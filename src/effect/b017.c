@@ -1265,7 +1265,6 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 i;
     s32 k;
     s32 kk;
-    s32 fr;
     s16 tsu;
     s16 tsv;
     s16 du;
@@ -1279,14 +1278,13 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    fr = w->frame;
-    tsu = w->ba.su * fr;
+    tsu = w->ba.su * w->frame;
+    tsv = w->ba.sv * w->frame;
     du = w->ba.du;
     dv = w->ba.dv;
-    tsv = w->ba.sv * fr;
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
@@ -1324,7 +1322,7 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             q.q.v[3].color.b = w->c2_a[2];
             q.q.v[3].color.a = s->alpha_a[i][1];
             for (k = 0; k < 8; k++) {
-                kk = k + (i + 1);
+                kk = k + i + 1;
                 a = tsu + w->ba.du * kk;
                 b = a + du;
                 q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
