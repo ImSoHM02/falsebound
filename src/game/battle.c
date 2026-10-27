@@ -2792,8 +2792,7 @@ void battle_turn_step(s32 side, s32 mon)
             v = sk->value;
             b->unk3F4 = v;
             b->phase = 0x6B;
-            v += side * 3;
-            b->unk3F8 = v - 0xA1;
+            b->unk3F8 = v + (side * 3 - 0xA1);
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
