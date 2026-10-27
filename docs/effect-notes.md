@@ -286,6 +286,8 @@ retarget, above 25% a rewrite. The Bash tool refuses some heredoc forms: write h
 | **The hoisted int-to-float magic double (`lfd fN,8(rPool)` in a loop preheader) coloured in another order, FPR only** | The backend creates that `lfd` at the first conversion it generates in the loop body; move the statement with the `(f32)i` conversion above the loads that come before it (`vv = ...` above the `dp[0]`/`dp[1]` depth reads: `fx_arc_draw_b137`, lane SL92). Check with `rasim.py --what renum:fMAGIC:N` first. |
 | **A field reloaded (`lwz r0,68(r30)`) at an if-join where the target keeps the earlier value; the frontend dump shows `EINDIRECT long` there and `EINDIRECT int` in the earlier CSE'd reads** | The compare partner is an `s32` (`long`) local: declare it `int` (`int lim;` in `w->stage < lim`), and the frontend CSE temp covers the read. Also: an increment the target keeps in only one unrolled copy, never read, is a reused counter whose variable is read later (`fin++` for the finished sparks, `fin = 0` at the top; a fresh dead `n++` is deleted entirely) (`fx_scr23_step`, lane SL92). |
 | **Loop-invariant sums `ur + fu`, `vr - fv` hoisted out of an inner loop (ours: extra preheader temps, spills, a bigger frame), the target computes them inside the `if (j == 0)`/else arms** | Start the result from one operand before the branch and step it in the arms: `a = ur; b = vr; if (j == 0) { a += fu; b += fv; } else { a -= fu; b -= fv; }`. The compound assignment has a loop-defined operand, so the frontend's invariant hoist leaves it alone (lane SL95, `fx_osb17_sphere_draw`). |
+| **A cosine ease `0.5 * (1 + cos)`: the `fadds` and the `0.5` load coloured in swapped FPRs, register-only (`ana.py`: the `fadds` node must be created after the constant load)** | Two statements reusing the variable: `k = (f32)cos(...); k = 0.5f * (1.0f + k);` (`fx_b177_tiles_step`, lane SL98). |
+| **A small int set by `x = 1; if (c) x = K;` sits in a volatile register and is copied (`mr r27,r8`) into its callee-saved home in the target** | `if (c) x = K; else x = 1;` and declare `x` first among the locals (b177 `fx_b177_zoom_step` `prio`, lane SL98: structural 44 to 0). |
 
 ### 4a. Stack layout (GC/1.3.2)
 
@@ -323,6 +325,9 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   used a helper, lane SL7 found the stack wants the fade code in place with a file-scope colour).
 - A stripped library body can also be restored by including a real body nothing calls (`fx_tails_step` in b059/b167-b169).
   It may belong to another family: b009's `fx_scr9_place` is the 10, -320, 240, 0.03125 run of the scrmesh modules (lane SL50).
+- The uncalled body's include place is not always next to where its run lands: try every include position
+  (`build/cw/worker_tools/SL98/pos.py`). b177's `fx_screenglow_step` run sits after `fx_flash_step`'s literals but only
+  comes out there when included between the zoom and shells steps (lane SL98).
 - A file-scope `static const` is emitted even unused: keep shared tables out of `fxlib.h` (`atlas_tbl.inc` lesson).
 - A shared table is a file-scope `static const` struct copied into a local (`FxAtlas atlas = fx_atlas_tbl;`).
 - Do not include `<libc/math.h>` in a module; use `fx_sqrtf`.
