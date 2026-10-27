@@ -961,7 +961,7 @@
 <text x="864.3" y="250.5" font-size="10" fill="#ffffff">b154</text>
 <path d="M890.9 273.8l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>b177/effect/b177: 7/11 functions, 34.9% matched code, 95.71% fuzzy, 20204 bytes, in progress</title><rect x="900.9" y="239" width="38.6" height="40.7" fill="#74b0ea"/>
+<g><title>b177/effect/b177: 8/11 functions, 40.8% matched code, 96.33% fuzzy, 20204 bytes, in progress</title><rect x="900.9" y="239" width="38.6" height="40.7" fill="#74b0ea"/>
 <text x="903.9" y="250.5" font-size="10" fill="#0d1117">b177</text>
 </g>
 <g><title>b019/effect/b019: 18/20 functions, 81.6% matched code, 99.73% fuzzy, 20200 bytes, in progress</title><rect x="940.5" y="239" width="38.6" height="40.7" fill="#a9d2f5"/>
