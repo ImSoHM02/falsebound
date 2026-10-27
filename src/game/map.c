@@ -4548,14 +4548,14 @@ void map_spawn_units(void)
             if (a == NULL) {
                 if (cnt == side) {
                     cnt++;
-                    first_empty[side] = unit;
+                    first_empty[side] = unit & 0xFF;
                 }
             } else {
                 fm = formation_get(a->id >> 4, a->id & 0xF);
                 if (fm == NULL) {
                     if (cnt == side) {
                         cnt++;
-                        first_empty[side] = unit;
+                        first_empty[side] = unit & 0xFF;
                     }
                 } else {
                     g_map_units[side][unit].id = fm->marshal;
@@ -4577,12 +4577,12 @@ void map_spawn_units(void)
                     if ((a->id & 0xF) >= 10) {
                         if (cnt == side) {
                             cnt++;
-                            first_empty[side] = unit;
+                            first_empty[side] = unit & 0xFF;
                         }
                     } else if (fm->marshal >= 0x39) {
                         if (cnt == side) {
                             cnt++;
-                            first_empty[side] = unit;
+                            first_empty[side] = unit & 0xFF;
                         }
                     } else {
                         m = 0;
