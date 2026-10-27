@@ -1640,11 +1640,11 @@ void map_script_step(void)
         } else {
             ((MapNode*) g_map_units[2][CB_066c(2)].data)->facility[1] = CB_066c(4) + 1;
         }
-        for (i = 0; i < 2; i++) {
+        for (op = 0; op < 2; op++) {
             MapNode* n = NODE_066c(CB_066c(2));
-            u8 k = n->facility[i];
+            u8 k = n->facility[op];
             if (k == 1 || k == 2) {
-                ((MapNode*) g_map_units[2][CB_066c(2)].data)->timer[i] = HSD_Rand() % 3600;
+                ((MapNode*) g_map_units[2][CB_066c(2)].data)->timer[op] = HSD_Rand() % 3600;
             }
         }
         ctx->pc++;
@@ -1686,22 +1686,22 @@ void map_script_step(void)
 
         cmd = ctx->cmd;
         if (g->mode != 9) {
-            for (i = 0; i < g->player_units; i++) {
+            for (op = 0; op < g->player_units; op++) {
                 Formation* f;
                 u8 id;
 
-                id = ((ArmySlot*) g_map_units[0][i].data)->id;
+                id = ((ArmySlot*) g_map_units[0][op].data)->id;
                 f = formation_get(id >> 4, id & 0xF);
-                if (f != NULL && TestBit(g_map_units[0][i].flags, 0) && f->marshal == CB_066c(3)) {
+                if (f != NULL && TestBit(g_map_units[0][op].flags, 0) && f->marshal == CB_066c(3)) {
                     g->mode = MAPMODE_ENGAGE;
                     g->unk8 = 0;
                     g->phase = 0;
-                    ENGAGE_066c(i, CB_066c(5), 0xFF)
+                    ENGAGE_066c(op, CB_066c(5), 0xFF)
                     g_map_units[1][CB_066c(5)].x = script->placement[8 + CB_066c(5)].x;
                     g_map_units[1][CB_066c(5)].z = script->placement[8 + CB_066c(5)].z;
                     map_terrain_at((Vec*) &g_map_units[1][CB_066c(5)].x);
-                    g->unk48[0] = g_map_units[0][i].x;
-                    g->unk48[2] = g_map_units[0][i].z;
+                    g->unk48[0] = g_map_units[0][op].x;
+                    g->unk48[2] = g_map_units[0][op].z;
                     g->unk74 = map_terrain_at((Vec*) g->unk48);
                     game_set_flags(game_get_flags() | 0x400);
                     return;
@@ -1738,19 +1738,19 @@ void map_script_step(void)
         p.z = (f32) CS_066c(4);
         map_terrain_at(&p);
         if (g->mode != 9) {
-            for (i = 0; i < g->player_units; i++) {
+            for (op = 0; op < g->player_units; op++) {
                 f32 reach;
 
-                if (TestBit(g_map_units[0][i].flags, 0)) {
-                    reach = (f32) CW_066c(6) + g_map_units[0][i].radius;
-                    if (vec_distance((Vec*) &g_map_units[0][i].x, &p) <= reach) {
+                if (TestBit(g_map_units[0][op].flags, 0)) {
+                    reach = (f32) CW_066c(6) + g_map_units[0][op].radius;
+                    if (vec_distance((Vec*) &g_map_units[0][op].x, &p) <= reach) {
                         g->mode = MAPMODE_ENGAGE;
                         g->unk8 = 0;
                         g->phase = 0;
-                        ENGAGE_066c(i, CB_066c(0xA), 0xFF)
+                        ENGAGE_066c(op, CB_066c(0xA), 0xFF)
                         g_map_units[1][CB_066c(0xA)].pos = p;
-                        g->unk48[0] = g_map_units[0][i].x;
-                        g->unk48[2] = g_map_units[0][i].z;
+                        g->unk48[0] = g_map_units[0][op].x;
+                        g->unk48[2] = g_map_units[0][op].z;
                         g->unk74 = map_terrain_at((Vec*) g->unk48);
                         if (CB_066c(0xB) != 0xFF) {
                             g->unk74 = CB_066c(0xB);
@@ -2518,15 +2518,15 @@ void map_script_step(void)
     case 61: {
 
         cmd = ctx->cmd;
-        for (i = 0; i < g->player_units; i++) {
+        for (op = 0; op < g->player_units; op++) {
             Formation* f;
             u8 id;
 
-            id = ((ArmySlot*) g_map_units[0][i].data)->id;
+            id = ((ArmySlot*) g_map_units[0][op].data)->id;
             f = formation_get(id >> 4, id & 0xF);
             if (f != NULL && CW_066c(2) == f->marshal
-                && (CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[1].id
-                    || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[2].id)
+                && (CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[1].id
+                    || CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[2].id)
                 && CW_066c(6) != 0) {
                 map_script_call(CW_066c(6));
                 break;
