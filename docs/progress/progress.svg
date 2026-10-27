@@ -690,9 +690,9 @@
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  99.4% matched / 97.4% linked</text>
+<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  99.6% matched / 98.0% linked</text>
 <rect x="609.5" y="85.5" width="569" height="623" rx="3" fill="#1c2128"/>
-<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  99.4% matched / 97.4% linked</text>
+<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  99.6% matched / 98.0% linked</text>
 <g><title>b002/effect/b002: 30/30 functions, 100.0% matched code, 100.00% fuzzy, 28568 bytes, linked</title><rect x="612" y="104" width="47" height="47.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="615" y="115.5" font-size="10" fill="#ffffff">b002</text>
 <path d="M650 145.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -741,8 +741,9 @@
 <text x="1134.1" y="115.5" font-size="10" fill="#ffffff">z132</text>
 <path d="M1167 145.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g><title>z168/effect/z168: 13/14 functions, 76.5% matched code, 99.99% fuzzy, 27240 bytes, in progress</title><rect x="612" y="152.7" width="45.7" height="46.7" fill="#a9d2f5"/>
-<text x="615" y="164.2" font-size="10" fill="#0d1117">z168</text>
+<g><title>z168/effect/z168: 14/14 functions, 100.0% matched code, 100.00% fuzzy, 27240 bytes, linked</title><rect x="612" y="152.7" width="45.7" height="46.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="615" y="164.2" font-size="10" fill="#ffffff">z168</text>
+<path d="M648.7 193.4l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>z020/effect/z020: 25/25 functions, 100.0% matched code, 100.00% fuzzy, 27160 bytes, linked</title><rect x="612" y="200.4" width="45.7" height="46.6" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="615" y="211.9" font-size="10" fill="#ffffff">z020</text>
