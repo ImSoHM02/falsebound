@@ -1357,33 +1357,34 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 12:
+        /* cmd is read before the scale templates are copied: the block's initialisers come after it. */
         cmd = ctx->cmd;
-    {
-        Vec scale_a = { 2.0f, 2.0f, 2.0f };
-        Vec scale_b = { 5.0f, 5.0f, 5.0f };
-        s32 i;
+        {
+            Vec scale_a = { 2.0f, 2.0f, 2.0f };
+            Vec scale_b = { 5.0f, 5.0f, 5.0f };
+            s32 i;
 
-        if (!(game_get_flags() & 0x80)) {
-            evt_start_id(CW_066c(4) + CW_066c(2) * 10000);
-            game_set_flags(game_get_flags() | 0x80);
-        }
-        if (evt_is_running() == 0) {
-            g->flags |= 0x40000000;
-            for (i = 0; i < 8; i++) {
-                if (TestBit(g_map_units[2][i].flags, 0)) {
-                    model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-                    model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
-                    model_set_scale(i + 0x1E, &scale_a);
-                }
+            if (!(game_get_flags() & 0x80)) {
+                evt_start_id(CW_066c(4) + CW_066c(2) * 10000);
+                game_set_flags(game_get_flags() | 0x80);
             }
-            model_set_scale(0x27, &scale_b);
-            ctx->pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            if (evt_is_running() == 0) {
+                g->flags |= 0x40000000;
+                for (i = 0; i < 8; i++) {
+                    if (TestBit(g_map_units[2][i].flags, 0)) {
+                        model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
+                        model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+                        model_set_scale(i + 0x1E, &scale_a);
+                    }
+                }
+                model_set_scale(0x27, &scale_b);
+                ctx->pc++;
+                game_set_flags(game_get_flags() & ~0x80);
+                return;
+            }
+            game_set_flags(game_get_flags() | 0x400);
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
-        return;
-    }
     case 13:
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
@@ -1473,7 +1474,7 @@ void map_script_step(void)
                     u16 hp = slot->monster[i].stats.hp;
                     int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
                     if (hp > (u16) dmg) {
-                        slot->monster[i].stats.hp -= (u16) dmg;
+                        slot->monster[i].stats.hp = hp - dmg;
                     } else {
                         slot->monster[i].stats.hp = 1;
                     }
@@ -1501,7 +1502,7 @@ void map_script_step(void)
                         u16 hp = slot->monster[k].stats.hp;
                         int dmg = (s32) ((f32) slot->monster[k].stats.hp_max * frac);
                         if (hp > (u16) dmg) {
-                            slot->monster[k].stats.hp -= (u16) dmg;
+                            slot->monster[k].stats.hp = hp - dmg;
                         } else {
                             slot->monster[k].stats.hp = 1;
                         }
