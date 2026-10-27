@@ -8302,7 +8302,7 @@ void map_draw_base_list(void)
     MapUnit* base;
     MapUnit* unit;
     ArmySlotMonster* mon;
-    f32 ys[7];
+    f32 ys[8];
     f32 f;
     int i;
     int j;
