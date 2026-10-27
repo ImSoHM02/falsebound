@@ -18,6 +18,7 @@
 #include "effect/lib/rkt/fx_rkt_hprisms_step.inc" /* @text 0x34E0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
+#include "effect/lib/debris/fx_spinquads_step.inc" /* uncalled */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
 #include "effect/lib/rkt/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
@@ -82,8 +83,9 @@ static inline s16 fx_find_free_rkt_flake(FxRktFlake* p, s32 n)
     return -1;
 }
 
-s32 _unresolved(Z175Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    Z175Work* w = arg;
     GfxOT* ot;
     Vec p1;
     Vec p0;
@@ -107,7 +109,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(Z175Work));
+        memset(arg, 0, sizeof(Z175Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &tv);
@@ -184,7 +186,10 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         for (k = 0; k < n; k++) {
             slot = fx_find_free_rkt_spark(w->sparks, 30);
             if (slot >= 0) {
-                w->sparks[slot].life = w->sparks[slot].life_max = ((rand() >> 4) & 7) + 0xA;
+                s32 d;
+
+                d = ((rand() >> 4) & 7) + 0xA;
+                w->sparks[slot].life = w->sparks[slot].life_max = d;
                 w->sparks[slot].delay = 0;
                 w->sparks[slot].flags = 1;
                 w->sparks[slot].grav = 9;
@@ -256,6 +261,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         battle_model_attach_pos(w->target, 0, &p0);
         battle_model_attach_pos(w->target, 1, &p1);
         d.x = p1.x - p0.x;
+        d.y = p1.y - p0.y;
         d.z = p1.z - p0.z;
         slot = fx_find_free_loop(w->loops, 2);
         if (slot >= 0) {
@@ -272,7 +278,7 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             w->loops[slot].dry = 1.5f;
             w->loops[slot].pos = p0;
             h = fx_sqrtf(d.x * d.x + d.z * d.z);
-            w->loops[slot].rot.x = fx_atan2(h, p1.y - p0.y);
+            w->loops[slot].rot.x = fx_atan2(h, d.y);
             w->loops[slot].rot.y = fx_atan2(d.x, d.z);
             w->loops[slot].rot.z = 0.0f;
         }
@@ -299,9 +305,12 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         fn_800AD180(w->source, &sv0);
         sv0.y = 13.0f;
         for (i = 0; i < 8; i++) {
+            s32 d;
+
+            d = (rand() >> 4) & 3;
             w->debris[i].life_max = 0x20;
             w->debris[i].life = 0x20;
-            w->debris[i].delay = (rand() >> 4) & 3;
+            w->debris[i].delay = d;
             w->debris[i].flags = rand() & 0x30;
             w->debris[i].tex = w->tex[2];
             w->debris[i].variant = 0;
@@ -318,13 +327,13 @@ s32 _unresolved(Z175Work* w, s32 cmd)
             case 1:
                 break;
             case 2:
-                w->debris[i].pos.y = w->debris[i].pos.y + 5.0f;
+                w->debris[i].pos.y += 5.0f;
                 break;
             case 3:
                 w->debris[i].pos.y = w->debris[i].pos.y - 5.0f;
                 break;
             case 4:
-                w->debris[i].pos.x = w->debris[i].pos.x + 5.0f;
+                w->debris[i].pos.x += 5.0f;
                 break;
             case 5:
                 w->debris[i].pos.x = w->debris[i].pos.x - 5.0f;
@@ -351,9 +360,12 @@ s32 _unresolved(Z175Work* w, s32 cmd)
         for (k = 0; k < 40; k++) {
             slot = fx_find_free_rkt_flake(w->flakes, 40);
             if (slot >= 0) {
+                s32 d;
+
+                d = (rand() >> 4) & 7;
                 w->flakes[slot].life_max = 0x2A;
                 w->flakes[slot].life = 0x2A;
-                w->flakes[slot].delay = (rand() >> 4) & 7;
+                w->flakes[slot].delay = d;
                 w->flakes[slot].spin[0] = (rand() >> 4) & 0x1F;
                 w->flakes[slot].spin[1] = (rand() >> 4) & 0x1F;
                 w->flakes[slot].spin[2] = (rand() >> 4) & 0x1F;
