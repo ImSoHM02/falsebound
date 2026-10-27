@@ -217,3 +217,8 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | b022 `fn_72_2CA8`, `fn_72_2F18` | `fx_b022_disc_place`, `fx_b022_disc_draw` | likely | the end discs (draw: the `fx_b7_disc_draw` shape) |
 | b022 `fn_72_3374`, `fn_72_35D8` | `fx_b022_ring_place`, `fx_b022_ring_draw` | likely | the sparkle rings |
 | b022 `fn_72_3908`, `fn_72_3ACC`, `fn_72_3E68`, `fn_72_1D60` | `fx_b022_helix_place`, `fx_b022_helix_draw`, `fx_b022_lattice_place`, `fx_b022_u_place` | likely | helices, lattice, the stacked rings |
+| b017 `fn_67_448`, `fn_67_644`, `fn_67_968` | `fx_trail_init_b017`, `fx_b017_init_a`, `fx_b017_init_b` | likely | the trail start (`fx_trail_init.inc` with b017's constants) and the starts of the two parts (lane SL156) |
+| b017 `fn_67_1200`, `fn_67_3B5C` | `fx_b017_update_a`, `fx_b017_update_b` | likely | the per-frame steps of the first part (line, bands, helices, halo, light) and the second (dome, two ring sets) |
+| b017 `fn_67_1D68`, `fn_67_283C`, `fn_67_3FB4` | `fx_b017_line_place`, `fx_b017_helix_place`, `fx_b017_dome_place` | likely | the sagging guide line (17 points), the two 48-point helices, the 17 x 17 dome |
+| b017 `fn_67_470C`, `fn_67_4EFC` | `fx_b017_rings_a_place`, `fx_b017_rings_b_place` | likely | the two ring sets of the second part (five rings, 2 x 9 and 3 x 17 points) |
+| b017 `fn_67_3298`, `fn_67_35E8` | `fx_trails2p_step`, `fx_trails2p_draw` | likely | `fx_trails_step` with the `_r1` place and a one-quad-per-trail draw |

@@ -90,7 +90,7 @@ typedef struct B017Sc {
     /* 0x028 */ u8 pad28[0x34 - 0x28];
     /* 0x034 */ Vec line[17];       /* guide line (fn_67_1D68), moved to view space by fn_67_1EA8 */
     /* 0x100 */ s32 live_l[17];
-    /* 0x144 */ u8 pad144[0xB78 - 0x144];
+    /* 0x144 */ u8 pad144[0xB28 - 0x144];
 } B017Sc;
 
 /* One textured band's scroll and colours (three of them in B017Fx2). */
@@ -192,225 +192,8 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
 
 
 #include "effect/lib/pool_prefix.inc"
+#include "effect/lib/rite/fx_b017_init_dead.inc"
 
-/* @text 0x448 fn_67_448 (size 0x1FC) */
-
-#define FXTI_NAME fn_67_448
-#define FXTI_SPREAD 0x4B00
-#define FXTI_BASE 0x400
-#define FXTI_SPEED 0x14
-#define FXTI_RADIUS 32.0f
-#define FXTI_WIDTH 0.8f
-#define FXTI_K32C 0.3f
-#define FXTI_STEP 0xB00
-#define FXTI_COL_A0 0xFF
-#define FXTI_COL_A1 0x80
-#define FXTI_COL_A2 0x40
-#define FXTI_COL_B0 0x80
-#define FXTI_COL_B1 0x20
-#define FXTI_COL_B2 0x10
-#include "effect/lib/trail/fx_trail_init.inc"
-
-/* @text 0x644 */
-/* Start state of b017's first part (proposed name fx_b017_init_a): the guide line, bands, helices, halo and light. */
-static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w)
-{
-    s32 ret;
-    s32 i;
-
-    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
-    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
-    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 2);
-    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
-        ret = 0;
-    } else {
-        ret = 5;
-    }
-    ctl->scale.x = 1.0f;
-    ctl->scale.y = 1.0f;
-    ctl->scale.z = 1.0f;
-    w->frame = 0;
-    w->stage = 0;
-    w->autop = 0;
-    w->size = 2.0f;
-    w->fade = 0;
-    w->sag = 10.0f;
-    w->prog_l = 0;
-    w->rate_l = 0x600;
-    w->wlmax = 4.0f;
-    w->wl = w->wlmax;
-    w->kl = 6.0f;
-    w->s4c[0] = 1;
-    w->s4c[1] = 0x10;
-    w->s4c[2] = 0x80;
-    w->s4c[3] = 0x80;
-    w->s4c[4] = 0;
-    w->s4c[5] = 0;
-    w->cl1[0] = 0xFF;
-    w->cl1[1] = 0x80;
-    w->cl1[2] = 0x60;
-    w->cl1[3] = 0x80;
-    w->cl2[0] = 0x80;
-    w->cl2[1] = 0x20;
-    w->cl2[2] = 0x0;
-    w->cl2[3] = 0x80;
-    w->ra[0] = 0.0f;
-    w->rb[0] = 0.0f;
-    w->prog_b = 0;
-    w->ra[1] = 0.0f;
-    w->rb[1] = 0.0f;
-    w->wa8 = 0;
-    w->ra_max = 10.0f;
-    w->rb_max = 24.0f;
-    w->cb1[0] = 0xFF;
-    w->cb1[1] = 0xD0;
-    w->cb1[2] = 0xD0;
-    w->cb1_max = 0xFF;
-    w->cb1[3] = w->cb1_max;
-    w->cb2[0] = 0xFF;
-    w->cb2[1] = 0x20;
-    w->cb2[2] = 0x0;
-    w->cb2_max = 0x80;
-    w->cb2[3] = w->cb2_max;
-    w->ph = 0x555;
-    w->amp = 1.05f;
-    w->rate_b = 0x200;
-    w->rmax_w = 48.0f;
-    w->wamax_w = 1.0f;
-    w->wbmax_w = 4.0f;
-    for (i = 0; i < 2; i++) {
-        w->prog_w[i] = 0;
-        w->done_w[i] = 0;
-        if (i == 0) {
-            w->rad_w[i] = w->rmax_w;
-            w->wa_w[i] = w->wamax_w;
-            w->wb_w[i] = w->wbmax_w;
-        } else {
-            w->rad_w[i] = w->rmax_w * w->size;
-            w->wa_w[i] = w->wamax_w * w->size;
-            w->wb_w[i] = w->wbmax_w * w->size;
-        }
-        w->cw[0][i] = 0x80;
-        w->cw[1][i] = 0x70;
-        w->cw[2][i] = 0x60;
-        w->cw[3][i] = 0xFF;
-        w->cw[4][i] = 0x40;
-        w->cw[5][i] = 0;
-    }
-    w->amax_w_max = 0xFF;
-    w->amax_w = w->amax_w_max;
-    w->rate_w = 0x1000;
-    w->spin_w = 0x200;
-    w->se8[0] = 0x80;
-    w->se8[1] = 0x80;
-    w->se8[2] = 0;
-    w->se8[3] = 0;
-    w->se8[4] = 0x20;
-    w->se8[5] = 0x20;
-    w->prog_h = 0;
-    w->c1[0] = 0x80;
-    w->c1[1] = 0x60;
-    w->c1[2] = 0x40;
-    w->c2[0] = 0xFF;
-    w->c2[1] = 0x20;
-    w->c2[2] = 0;
-    w->amax = 0x80;
-    w->ka = 64.0f;
-    w->kb = 8.0f;
-    w->ph_h = 0x400;
-    w->rate_h = 0x300;
-    w->light_lv = 0;
-    w->light_slot = 3;
-    w->light_flags = 4;
-    w->lr = 0;
-    w->lg = 0x40;
-    w->lb = 0xFF;
-    return ret;
-}
-/* @text 0x968 */
-/* Start state of b017's second part (proposed name fx_b017_init_b): the dome and the two ring sets. */
-static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
-{
-    s32 ret;
-
-    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
-    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
-    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
-    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
-        ret = 0;
-    } else {
-        ret = 5;
-    }
-    w->frame = 0;
-    w->stage = 0;
-    w->w28 = 0;
-    w->w2c = 0;
-    w->prog = 0;
-    w->rate = 0x400;
-    w->rmax = 40.0f;
-    w->hmax = 16.0f;
-    w->bd.su = 1;
-    w->bd.sv = -2;
-    w->bd.tw = 0x80;
-    w->bd.th = 0x40;
-    w->bd.du = w->bd.tw / 16;
-    w->bd.dv = w->bd.th / 16;
-    w->ou = 0x10;
-    w->ov = 0x20;
-    w->c1[0] = 0xFF;
-    w->c1[1] = 0x40;
-    w->c1[2] = 0x80;
-    w->c1[3] = 0x80;
-    w->c2[0] = 0x80;
-    w->c2[1] = 0x40;
-    w->c2[2] = 0x80;
-    w->c2[3] = 0x80;
-    w->prog_a[0] = 0;
-    w->prog_a[1] = -0xCCC;
-    w->prog_a[2] = -0x1999;
-    w->prog_a[3] = -0x2666;
-    w->prog_a[4] = -0x3333;
-    w->rate_a = 0x200;
-    w->kr_a = 64.0f;
-    w->kh_a = 32.0f;
-    w->ba.su = 1;
-    w->ba.sv = 1;
-    w->ba.tw = 0x80;
-    w->ba.th = 0x40;
-    w->ba.du = w->ba.tw / 8;
-    w->ba.dv = w->ba.th;
-    w->c1_a[0] = 0xFF;
-    w->c1_a[1] = 0x40;
-    w->c1_a[2] = 0;
-    w->c1_a[3] = 0x80;
-    w->c2_a[0] = 0x80;
-    w->c2_a[1] = 0x20;
-    w->c2_a[2] = 0;
-    w->c2_a[3] = 0;
-    w->prog_b[0] = 0;
-    w->prog_b[1] = -0xCCC;
-    w->prog_b[2] = -0x1999;
-    w->prog_b[3] = -0x2666;
-    w->prog_b[4] = -0x3333;
-    w->rate_b = 0x200;
-    w->kr_b = 64.0f;
-    w->kh_b = 32.0f;
-    w->bb.su = 1;
-    w->bb.sv = 1;
-    w->bb.tw = 0x80;
-    w->bb.th = 0x40;
-    w->bb.du = w->bb.tw / 16;
-    w->bb.dv = w->bb.th;
-    w->c1_b[0] = 0xFF;
-    w->c1_b[1] = 0x40;
-    w->c1_b[2] = 0;
-    w->c1_b[3] = 0x80;
-    w->c2_b[0] = 0x80;
-    w->c2_b[1] = 0x20;
-    w->c2_b[2] = 0;
-    w->c2_b[3] = 0;
-    return ret;
-}
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xB9C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xFA0 */
 /* @text 0x1200 */
@@ -424,16 +207,16 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     B017Sc sc;
-    Vec a;
-    Vec b;
-    Vec d;
     Vec delta;
+    HSD_LightPointDesc desc;
+    Vec b;
+    Vec a;
+    Vec d;
     Vec rot;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
     GXColor col;
     B017Sc* sp = &sc;
     s32 t;
@@ -531,8 +314,8 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -669,7 +452,7 @@ static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
     f32 h;
 
     t0 = w->prog_l;
-    for (j = 0; j <= 16; j++) {
+    for (j = 0; j <= 16; j++, t0 -= 0x400) {
         t = t0;
         if (t0 > 0x4000) {
             t = 0x4000;
@@ -682,7 +465,6 @@ static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
         s->line[j].y = (s->dir.y * (f32)t) / 16384.0f - h;
         s->line[j].z = (s->dir.z * (f32)t) / 16384.0f;
         PSVECAdd(&w->center, &s->line[j], &s->line[j]);
-        t0 -= 0x400;
     }
 }
 
@@ -899,6 +681,7 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
     s32 i;
     s32 k;
     s32 p;
+    s32 n;
     f32 rr;
     f32 f;
     f32 x;
@@ -906,6 +689,7 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 
     a2 = (w->spin_w / 4) * w->frame + 0x407BC;
     a1 = w->spin_w * w->frame + 0x2B8A3;
+    n = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
             rr = w->rad_w[i];
@@ -926,14 +710,13 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
         }
         f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 48; k++) {
-            y = f * math_sin(a1);
-            x = f * math_sin(a1 + 0x4000);
-            s->helix_w[i][k].x = x * math_sin(a2);
+            y = f * math_sin(a1 + n * 0x6385);
+            x = f * math_sin(a1 + n * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
             s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * math_sin(a2 + 0x4000);
+            s->helix_w[i][k].z = x * math_sin(a2 + n * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            a1 += 0x6385;
-            a2 += 0x9364;
+            n++;
         }
         s->alpha_w[i] = w->amax_w;
     }
@@ -958,6 +741,8 @@ struct FxTrailScratch_fxtrailsplacer1;
 static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, struct FxTrailScratch_fxtrailsplacer1* s);
 static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc);
 
+#include "effect/lib/trail/fx_trail_init_lib.inc"
+#include "effect/lib/rite/fx_b017_init_b_dead.inc"
 /* One frame of the two-point trails (proposed name fx_trails2p_step). */
 static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
 {
@@ -973,7 +758,7 @@ static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
     fx_trails_place_r1(host, w, (struct FxTrailScratch_fxtrailsplacer1*)&sc);
     fn_67_35E8(host, w, &sc);
     for (i = 0; i < 128; i++) {
-        w->prog[i] = (w->tick * w->speed + w->prog[i]) + w->base;
+        w->prog[i] += w->tick * w->speed + w->base;
         t = w->prog[i];
         if (end < t) {
             if (w->mode == 0xFFFF) {
@@ -1195,12 +980,14 @@ static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
             }
         }
     } else {
-        a = w->c1[3] - 4;
+        a = w->c1[3];
+        b = w->c2[3];
+        a -= 4;
         if (a <= 0) {
             a = 0;
             nf = 1;
         }
-        b = w->c2[3] - 4;
+        b -= 4;
         if (b <= 0) {
             b = 0;
             nf++;
@@ -1756,6 +1543,9 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 }
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+static s32 fn_67_448(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w);
+static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
 /* @text 0x30 _unresolved (size 0x418) */
 s32 _unresolved(B017Host* w, s32 cmd)
 {
@@ -1857,5 +1647,224 @@ s32 _unresolved(B017Host* w, s32 cmd)
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }
+    return ret;
+}
+
+/* @text 0x448 fn_67_448 (size 0x1FC) */
+
+#define FXTI_NAME fn_67_448
+#define FXTI_SPREAD 0x4B00
+#define FXTI_BASE 0x400
+#define FXTI_SPEED 0x14
+#define FXTI_RADIUS 32.0f
+#define FXTI_WIDTH 0.8f
+#define FXTI_K32C 0.3f
+#define FXTI_STEP 0xB00
+#define FXTI_COL_A0 0xFF
+#define FXTI_COL_A1 0x80
+#define FXTI_COL_A2 0x40
+#define FXTI_COL_B0 0x80
+#define FXTI_COL_B1 0x20
+#define FXTI_COL_B2 0x10
+#include "effect/lib/trail/fx_trail_init.inc"
+
+/* @text 0x644 */
+/* Start state of b017's first part (proposed name fx_b017_init_a): the guide line, bands, helices, halo and light. */
+static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w)
+{
+    s32 ret;
+    s32 i;
+
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 2);
+    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->autop = 0;
+    w->size = 2.0f;
+    w->fade = 0;
+    w->sag = 10.0f;
+    w->prog_l = 0;
+    w->rate_l = 0x600;
+    w->wlmax = 4.0f;
+    w->wl = w->wlmax;
+    w->kl = 6.0f;
+    w->s4c[0] = 1;
+    w->s4c[1] = 0x10;
+    w->s4c[2] = 0x80;
+    w->s4c[3] = 0x80;
+    w->s4c[4] = 0;
+    w->s4c[5] = 0;
+    w->cl1[0] = 0xFF;
+    w->cl1[1] = 0x80;
+    w->cl1[2] = 0x60;
+    w->cl1[3] = 0x80;
+    w->cl2[0] = 0x80;
+    w->cl2[1] = 0x20;
+    w->cl2[2] = 0x0;
+    w->cl2[3] = 0x80;
+    w->ra[0] = 0.0f;
+    w->rb[0] = 0.0f;
+    w->prog_b = 0;
+    w->ra[1] = 0.0f;
+    w->rb[1] = 0.0f;
+    w->wa8 = 0;
+    w->ra_max = 10.0f;
+    w->rb_max = 24.0f;
+    w->cb1[0] = 0xFF;
+    w->cb1[1] = 0xD0;
+    w->cb1[2] = 0xD0;
+    w->cb1_max = 0xFF;
+    w->cb1[3] = w->cb1_max;
+    w->cb2[0] = 0xFF;
+    w->cb2[1] = 0x20;
+    w->cb2[2] = 0x0;
+    w->cb2_max = 0x80;
+    w->cb2[3] = w->cb2_max;
+    w->ph = 0x555;
+    w->amp = 1.05f;
+    w->rate_b = 0x200;
+    w->rmax_w = 48.0f;
+    w->wamax_w = 1.0f;
+    w->wbmax_w = 4.0f;
+    for (i = 0; i < 2; i++) {
+        w->prog_w[i] = 0;
+        w->done_w[i] = 0;
+        if (i == 0) {
+            w->rad_w[i] = w->rmax_w;
+            w->wa_w[i] = w->wamax_w;
+            w->wb_w[i] = w->wbmax_w;
+        } else {
+            w->rad_w[i] = w->rmax_w * w->size;
+            w->wa_w[i] = w->wamax_w * w->size;
+            w->wb_w[i] = w->wbmax_w * w->size;
+        }
+        w->cw[0][i] = 0x80;
+        w->cw[1][i] = 0x70;
+        w->cw[2][i] = 0x60;
+        w->cw[3][i] = 0xFF;
+        w->cw[4][i] = 0x40;
+        w->cw[5][i] = 0;
+    }
+    w->amax_w_max = 0xFF;
+    w->amax_w = w->amax_w_max;
+    w->rate_w = 0x1000;
+    w->spin_w = 0x200;
+    w->se8[0] = 0x80;
+    w->se8[1] = 0x80;
+    w->se8[2] = 0;
+    w->se8[3] = 0;
+    w->se8[4] = 0x20;
+    w->se8[5] = 0x20;
+    w->prog_h = 0;
+    w->c1[0] = 0x80;
+    w->c1[1] = 0x60;
+    w->c1[2] = 0x40;
+    w->c2[0] = 0xFF;
+    w->c2[1] = 0x20;
+    w->c2[2] = 0;
+    w->amax = 0x80;
+    w->ka = 64.0f;
+    w->kb = 8.0f;
+    w->ph_h = 0x400;
+    w->rate_h = 0x300;
+    w->light_lv = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
+    w->lr = 0;
+    w->lg = 0x40;
+    w->lb = 0xFF;
+    return ret;
+}
+/* @text 0x968 */
+/* Start state of b017's second part (proposed name fx_b017_init_b): the dome and the two ring sets. */
+static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
+{
+    s32 ret;
+
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
+    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    w->frame = 0;
+    w->stage = 0;
+    w->w28 = 0;
+    w->w2c = 0;
+    w->prog = 0;
+    w->rate = 0x400;
+    w->rmax = 40.0f;
+    w->hmax = 16.0f;
+    w->bd.su = 1;
+    w->bd.sv = -2;
+    w->bd.tw = 0x80;
+    w->bd.th = 0x40;
+    w->bd.du = w->bd.tw / 16;
+    w->bd.dv = w->bd.th / 16;
+    w->ou = 0x10;
+    w->ov = 0x20;
+    w->c1[0] = 0xFF;
+    w->c1[1] = 0x40;
+    w->c1[2] = 0x80;
+    w->c1[3] = 0x80;
+    w->c2[0] = 0x80;
+    w->c2[1] = 0x40;
+    w->c2[2] = 0x80;
+    w->c2[3] = 0x80;
+    w->prog_a[0] = 0;
+    w->prog_a[1] = -0xCCC;
+    w->prog_a[2] = -0x1999;
+    w->prog_a[3] = -0x2666;
+    w->prog_a[4] = -0x3333;
+    w->rate_a = 0x200;
+    w->kr_a = 64.0f;
+    w->kh_a = 32.0f;
+    w->ba.su = 1;
+    w->ba.sv = 1;
+    w->ba.tw = 0x80;
+    w->ba.th = 0x40;
+    w->ba.du = w->ba.tw / 8;
+    w->ba.dv = w->ba.th;
+    w->c1_a[0] = 0xFF;
+    w->c1_a[1] = 0x40;
+    w->c1_a[2] = 0;
+    w->c1_a[3] = 0x80;
+    w->c2_a[0] = 0x80;
+    w->c2_a[1] = 0x20;
+    w->c2_a[2] = 0;
+    w->c2_a[3] = 0;
+    w->prog_b[0] = 0;
+    w->prog_b[1] = -0xCCC;
+    w->prog_b[2] = -0x1999;
+    w->prog_b[3] = -0x2666;
+    w->prog_b[4] = -0x3333;
+    w->rate_b = 0x200;
+    w->kr_b = 64.0f;
+    w->kh_b = 32.0f;
+    w->bb.su = 1;
+    w->bb.sv = 1;
+    w->bb.tw = 0x80;
+    w->bb.th = 0x40;
+    w->bb.du = w->bb.tw / 16;
+    w->bb.dv = w->bb.th;
+    w->c1_b[0] = 0xFF;
+    w->c1_b[1] = 0x40;
+    w->c1_b[2] = 0;
+    w->c1_b[3] = 0x80;
+    w->c2_b[0] = 0x80;
+    w->c2_b[1] = 0x20;
+    w->c2_b[2] = 0;
+    w->c2_b[3] = 0;
     return ret;
 }
