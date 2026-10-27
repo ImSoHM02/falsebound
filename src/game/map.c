@@ -321,10 +321,10 @@ HudPanel map_menu_panels[2];                         /* the two menu panels the 
 MapScene g_map;
 
 static void clamp_push(MapUnit* u);
-static u16 facility_price(MapNode* node);
+static u16 facility_price(void);
 static u16 shop_price(MapNode* node, u8 slot);
-static u16 refill_cost(MapUnit* base, u8 slot);
-static void refill_uses(MapUnit* base, u8 slot);
+static u16 refill_cost(u8 slot);
+static void refill_uses(u8 slot);
 static int missing_hp(u8 mon);
 static int bounds_fail(int side, int unit);
 
@@ -8359,7 +8359,7 @@ void map_draw_base_list(void)
     }
     if (TestBit(g->menu_state, 26)) {
         if (g->phase == 0x1D) {
-            g->gold -= facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base]));
+            g->gold -= facility_price();
             node_of(base)->facility[g->unkC47] = g->menu_slot + 1;
             if (node_of(base)->facility[g->unkC47] == 1 || node_of(base)->facility[g->unkC47] == 2) {
                 node_of(base)->timer[g->unkC47] = 0x708;
@@ -8368,7 +8368,7 @@ void map_draw_base_list(void)
         if (g->phase == 0x27) {
             for (i = 0; i < 3; i++) {
                 if (TestBit(g->menu_flags, i)) {
-                    refill_uses(&g_map_units[2][g_map.menu_base], i);
+                    refill_uses(i);
                 }
             }
             g->gold = g->menu_amount;
@@ -8690,7 +8690,7 @@ void map_draw_base_list(void)
         c.b = 0x10;
         if (g->phase == 0x20) {
             if (map_refill_affordable(g->unkC47) != 0) {
-                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(&g_map_units[2][g_map.menu_base], g->unkC47));
+                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(g->unkC47));
             }
         }
     } else if (g->phase == 0x28) {
@@ -8938,7 +8938,7 @@ void map_draw_base_menu(void)
                     c.b = 0x10;
                 }
                 c.a = g->menu_alpha_a;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base])));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xE), (f32) (g->win_y + 0x78), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", facility_price());
                 if (map_facility_affordable()) {
                     c.r = 0x10;
                     c.g = 0x80;
@@ -8990,7 +8990,7 @@ void map_draw_base_menu(void)
                 c.r = 0x80;
                 c.g = 0x60;
                 c.b = 0x10;
-                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price(MENU_NODE(&g_map_units[2][g_map.menu_base])));
+                MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price());
             }
         }
     } else if (g->phase == 29) {
@@ -9027,8 +9027,8 @@ void map_draw_base_menu(void)
                 g->menu_amount = g->gold;
                 for (k = 0; k < 3; k++) {
                     if (TestBit(g->menu_flags, k)) {
+                        g->menu_amount = g->menu_amount - refill_cost(k);
                         shown++;
-                        g->menu_amount = g->menu_amount - refill_cost(&g_map_units[2][g->menu_base], k);
                     }
                 }
                 g->menu_sprite.image = asset_get_image(6, 0x11, 0);
@@ -9281,7 +9281,7 @@ int map_facility_affordable(void)
 
     node = (MapNode*) g_map_units[2][g->menu_base].data;
     if (node->facility_a != g->menu_slot + 1 && node->facility_b != g->menu_slot + 1) {
-        if (facility_price(node) <= g->gold) {
+        if (facility_price() <= g->gold) {
             return 1;
         }
     }
@@ -10629,9 +10629,10 @@ static int bounds_fail(int side, int unit)
     return 0;
 }
 
-static u16 facility_price(MapNode* node)
+static u16 facility_price(void)
 {
     MapScene* g = &g_map;
+    MapNode* node = MENU_NODE(&g_map_units[2][g->menu_base]);
     int cheap = 0;
     int i;
     for (i = 0; i < node->garrison_count; i++) {
@@ -10662,9 +10663,10 @@ static u16 shop_price(MapNode* node, u8 slot)
     return node->shop[slot].price;
 }
 
-static u16 refill_cost(MapUnit* base, u8 slot)
+static u16 refill_cost(u8 slot)
 {
     MapScene* g = &g_map;
+    MapUnit* base = &g_map_units[2][g->menu_base];
     MapNode* node;
     MapUnit* u;
     ArmySlotMonster* m;
@@ -10693,9 +10695,10 @@ static int missing_hp(u8 mon)
 }
 
 /* Refills skill card `slot` of the monster the base menu has selected (unit menu_slot of `base`, monster menu_mon). */
-static void refill_uses(MapUnit* base, u8 slot)
+static void refill_uses(u8 slot)
 {
     MapScene* g = &g_map;
+    MapUnit* base = &g_map_units[2][g->menu_base];
     MapNode* node;
     MapUnit* u;
     ArmySlotMonster* m;
