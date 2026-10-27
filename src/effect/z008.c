@@ -84,6 +84,8 @@ s32 _unresolved(void* arg, s32 cmd)
     f32 an;
     f32 gdz;
     f32 len;
+    f32 cs;
+    f32 sn;
     s32 nb;
     s32 kh;
     s32 n;
@@ -258,8 +260,10 @@ s32 _unresolved(void* arg, s32 cmd)
             ln[1] = w->center;
             len = 70.0f * -w->scale + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             an = 3.1415927f * (180.0f + 20.0f * (f32)ia) / 180.0f;
-            ln[1].x = ln[1].x + len * (f32)cos(an);
-            ln[1].z = ln[1].z + len * (f32)sin(an);
+            cs = cos(an);
+            ln[1].x = ln[1].x + len * cs;
+            sn = sin(an);
+            ln[1].z = ln[1].z + len * sn;
             w->cx[ia][0] = ln[0].x;
             w->cz[ia][0] = ln[0].z;
             w->cx[ia][11] = ln[1].x;
@@ -326,8 +330,10 @@ s32 _unresolved(void* arg, s32 cmd)
             ln[0] = w->center2;
             ln[1] = w->center2;
             an = 3.1415927f * (45.0f + 90.0f * (f32)ig) / 180.0f;
-            ln[1].x = ln[1].x + 70.0f * (f32)cos(an);
-            ln[1].z = ln[1].z + 70.0f * (f32)sin(an);
+            cs = cos(an);
+            ln[1].x = ln[1].x + 70.0f * cs;
+            sn = sin(an);
+            ln[1].z = ln[1].z + 70.0f * sn;
             w->gx[ig][0] = ln[0].x;
             w->gz[ig][0] = ln[0].z;
             w->gx[ig][7] = ln[1].x;
@@ -356,8 +362,10 @@ s32 _unresolved(void* arg, s32 cmd)
             ln[0] = w->center2;
             ln[1] = w->center2;
             an = 3.1415927f * (180.0f * (f32)ih) / 180.0f;
-            ln[1].x = ln[1].x + 80.0f * (f32)cos(an);
-            ln[1].z = ln[1].z + 80.0f * (f32)sin(an);
+            cs = cos(an);
+            ln[1].x = ln[1].x + 80.0f * cs;
+            sn = sin(an);
+            ln[1].z = ln[1].z + 80.0f * sn;
             w->gx[ih][0] = ln[0].x;
             w->gz[ih][0] = ln[0].z;
             w->gx[ih][7] = ln[1].x;
