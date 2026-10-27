@@ -7037,11 +7037,11 @@ void map_draw_base_status(u8 alpha)
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
     GXColor shadow = { 0, 0, 0x30, 0x80 };
     Sprite2D spr;
-    f32 ys[7];
+    f32 ys[8];
     MapUnit* base;
     int i;
     int j;
-    int n;
+    u8 n;
     u8 v;
 
     i = 0;
@@ -7089,7 +7089,7 @@ void map_draw_base_status(u8 alpha)
     }
     ui_draw_icon(0x1E, &d, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f);
     d.r = d.g = d.b = 0x80;
-    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + g->sel_unit + 0x856);
+    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->sel_unit);
     if (g->stat_prog >= 0xCE) {
         v = MENU_NODE(base)->type;
         n = 7 - v;
@@ -7122,7 +7122,7 @@ void map_draw_base_status(u8 alpha)
                 w = v;
                 d.r = d.g = d.b = w;
             }
-            ui_draw_icon(0x20, &d, (f32) (g->stat_x + (i % 3 + i / 3) * 0x10 + 0x94), (f32) (g->stat_y + 0x36 + i / 3 * 0x10), 16.0f, 16.0f);
+            ui_draw_icon(0x20, &d, (f32) (g->stat_x + 0x94 + (i % 3 + i / 3) * 0x10), (f32) (g->stat_y + 0x36 + i / 3 * 0x10), 16.0f, 16.0f);
             i++;
         } while (i < 5);
         d.a = alpha;
@@ -7134,7 +7134,7 @@ void map_draw_base_status(u8 alpha)
         j = 0;
         while (j < MENU_NODE(base)->garrison_count) {
             if (MENU_NODE(base)->garrison[j] != 0xFF) {
-                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
+                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][((MapNode*) g_map_units[2][g->sel_unit].data)->garrison[j]].id, 0);
                 spr.color[3] = alpha;
                 spr.x = -320.0f + (f32) (g->stat_x + 0x11 + j % 4 * 0x40);
                 spr.y = -240.0f + (f32) (g->stat_y + 0x64 + j / 4 * 0x30);
@@ -7144,7 +7144,7 @@ void map_draw_base_status(u8 alpha)
         }
         i = 0;
         do {
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i % 4 * 0x40), (f32) (g->stat_y + i / 4 * 0x30 + 0x60), 64.0f, 48.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i % 4 * 0x40), (f32) (g->stat_y + 0x60 + i / 4 * 0x30), 64.0f, 48.0f, alpha);
             i++;
         } while (i < 8);
     }
@@ -7153,7 +7153,7 @@ void map_draw_base_status(u8 alpha)
     }
     c.b = c.g = c.r = 0x60;
     if (g->stat_prog >= 0x1B8) {
-        hud_draw_msg_wrapped(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + g->sel_unit + 0x90E);
+        hud_draw_msg_wrapped(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->sel_unit);
     }
 }
 
