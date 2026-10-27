@@ -1268,6 +1268,9 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 d;
     s16 e;
     s32 g;
+    u8 cg;
+    u8 cr;
+    u8 ca;
 
     ot = gfx_get_ot();
     tsu = w->ba.su * w->frame;
@@ -1295,16 +1298,18 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
             c = i * w->ba.dv - tsv;
             e = (i + 1) * w->ba.dv - tsv;
-            g = dv + e;
             d = c + dv;
-            q.q.v[0].color.r = w->c1_a[0];
-            q.q.v[0].color.g = w->c1_a[1];
+            g = dv + e;
+            cr = w->c1_a[0];
+            q.q.v[0].color.r = cr;
+            cg = w->c1_a[1];
+            q.q.v[0].color.g = cg;
             q.q.v[0].color.b = w->c1_a[2];
-            q.q.v[0].color.a = s->alpha_a[i][0];
-            q.q.v[1].color.r = w->c1_a[0];
-            q.q.v[1].color.g = w->c1_a[1];
+            q.q.v[0].color.a = ca = s->alpha_a[i][0];
+            q.q.v[1].color.r = cr;
+            q.q.v[1].color.g = cg;
             q.q.v[1].color.b = w->c1_a[2];
-            q.q.v[1].color.a = s->alpha_a[i][0];
+            q.q.v[1].color.a = ca;
             q.q.v[2].color.r = w->c2_a[0];
             q.q.v[2].color.g = w->c2_a[1];
             q.q.v[2].color.b = w->c2_a[2];
