@@ -58,7 +58,7 @@ typedef struct Z098Work {
 s32 _unresolved(Z098Work* w, s32 cmd)
 {
     GfxOT* ot;
-    Vec b;
+    Vec b[3];
     Vec a;
     Vec tv;
     Vec v;
@@ -99,9 +99,9 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         battle_model_get_rot(w->target, &tv);
         w->ang_a = tv.y;
         battle_model_center(w->target, &a);
-        battle_model_center(w->source, &b);
-        dx = b.x - a.x;
-        dz = b.z - a.z;
+        battle_model_center(w->source, &b[0]);
+        dx = b[0].x - a.x;
+        dz = b[0].z - a.z;
         len = fx_sqrtf(dx * dx + dz * dz);
         a.x = fx_atan2(len, 0.0f);
         a.y = fx_atan2(dx, dz);
@@ -111,20 +111,20 @@ s32 _unresolved(Z098Work* w, s32 cmd)
             w->ang_b += 6.28318548f;
         }
         w->ang_step = (w->ang_b - w->ang_a) / 32.0f;
-        w->tpos = b;
+        w->tpos = b[0];
         return 0;
     }
     w->frame++;
     switch (w->frame) {
     case 0x2A:
         battle_model_center(w->target, &a);
-        fn_800AD180(w->source, &b);
+        fn_800AD180(w->source, &b[0]);
         i = 0;
         a.y += 2.0f;
-        dx = 0.01f * (b.x - a.x);
-        b.y = a.y;
-        dz = 0.01f * (b.z - a.z);
-        dy = 0.01f * (b.y - a.y);
+        dx = 0.01f * (b[0].x - a.x);
+        b[0].y = a.y;
+        dz = 0.01f * (b[0].z - a.z);
+        dy = 0.01f * (b[0].y - a.y);
         for (; i < 4; i++) {
             slot = fx_find_free_twist(w->twists, 16);
             if (slot >= 0) {
