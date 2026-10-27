@@ -1520,7 +1520,6 @@ void battle_turn_step(s32 side, s32 mon)
     s32 v;
     s32 all;
     s32 mask;
-    s32 combo;
     s32 tside;
     s32 bit;
 
@@ -1691,7 +1690,8 @@ void battle_turn_step(s32 side, s32 mon)
             va.y = 0.0f;
             PSVECSubtract(&vb, &va, &b->look_dir);
             PSVECNormalize(&b->look_dir, &b->look_dir);
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             fn_800C0F48(side, mon, 0);
             battle_add_exp(side, mon, 4);
@@ -2315,6 +2315,7 @@ void battle_turn_step(s32 side, s32 mon)
         case 0xF: {
             s32 kind;
             s32 tm;
+            s32 combo;
 
             sk = skill_def_get(st->skill[b->skill_slot].id);
             kind = sk->effect;
@@ -2693,11 +2694,13 @@ void battle_turn_step(s32 side, s32 mon)
             s32 s;
             s32 m;
             s32 mask;
+            s32 combo;
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             sk = skill_def_get(st->skill[b->skill_slot].id);
             combo = -1;
             battle_cam_place(side + 1, all, 1);
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2731,7 +2734,8 @@ void battle_turn_step(s32 side, s32 mon)
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             sk = skill_def_get(st->skill[b->skill_slot].id);
             battle_cam_place(side + 1, all, 1);
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2789,7 +2793,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -3009,7 +3014,8 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase = 2;
             return;
         case 0xB:
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             battle_add_score(side, 0x12C);
             b->phase = 0x75;
