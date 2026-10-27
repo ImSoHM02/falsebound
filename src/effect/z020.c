@@ -197,7 +197,7 @@ struct FxSphere32Scratch_fxsphere32placer2;
 struct FxCh125Work_fxch125raysdrawz020;
 struct FxCh125Scratch_fxch125raysdrawz020;
 
-static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd);
+static s32 fn_10_48(void* arg, s32 cmd);
 static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
@@ -1951,8 +1951,9 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * Attachment points: Dark Magician 0 -> joint 1, 1 -> 0x64; the first partner 0 -> 1, 1 -> 0x59, 2 -> 0x22, 3 -> 0x59;
  * every target 0 -> 1.
  */
-static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
+static s32 fn_10_48(void* arg, s32 cmd)
 {
+    FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxZ020Work* w = (FxZ020Work*)(ctl + 1);
     s32 used[3] = { 0, 0, 0 };
     s32 mask_a;
@@ -1980,16 +1981,12 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
         used[mon] = 1;
         ctl->a[i] = battle_mon_model_slot(side, mon);
         id = model_get_id(ctl->a[i]);
-        switch (id) {
-        case 0x306:
+        if (id == 0x306) {
             w->side = side;
             w->h[0] = ctl->a[i];
             w->id[0] = id;
             model_get_pos(w->h[0], &w->pos[0]);
-            break;
-        case 0x22:
-        case 0x2D1:
-        case 0x371:
+        } else if (id == 0x22 || id == 0x2D1 || id == 0x371) {
             if (n == 0) {
                 w->h[1] = ctl->a[i];
                 w->id[1] = id;
@@ -2000,7 +1997,6 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
                 w->id[2] = id;
                 model_get_pos(w->h[2], &w->pos[2]);
             }
-            break;
         }
         i++;
     }
@@ -2013,12 +2009,12 @@ static s32 fn_10_48(FxSlfCtl* ctl, s32 cmd)
             model_get_pos(w->h[2], &w->pos[2]);
         }
     }
-    n = 0;
+    i = 0;
     while (battle_mask_pop(&mask_b, &side, &mon) != 0) {
-        ctl->b[n] = battle_mon_model_slot(side, mon);
-        n++;
+        ctl->b[i] = battle_mon_model_slot(side, mon);
+        i++;
     }
-    ctl->nb = n;
+    ctl->nb = i;
     model_set_attach_joint(w->h[0], 0, 1);
     model_set_attach_joint(w->h[0], 1, 0x64);
     model_set_attach_joint(w->h[1], 0, 1);
