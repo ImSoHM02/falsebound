@@ -1135,14 +1135,13 @@ static void fn_15_3370(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  */
 static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
+    s32 a;
     s32 i;
     s32 p;
-    s32 a;
     s32 b;
     f32 r;
 
     b = 0x423;
-    a = 0;
     for (i = 0; i < 80; i++) {
         p = w->mprog[i];
         if (p > 0x4000) {
@@ -1150,12 +1149,12 @@ static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
         } else if (p < 0) {
             p = 0;
         }
+        a = i * 0x9737;
         s->msize[i] = w->ms_base + (f32)fx_fabs(w->ms_amp * math_sin(a));
         r = math_sin(p) * (w->mr_base + (f32)fx_fabs(w->mr_amp * math_sin(b)));
         s->mpts[i].x = r * math_sin(a);
         s->mpts[i].y = r * math_sin(a + 0x4000);
         s->mpts[i].z = -633.0f + (633.0f * (f32)p) / 16384.0f;
-        a += 0x9737;
         b += 0x1853;
     }
 }
