@@ -2467,6 +2467,15 @@ compiler's own copy of the call result (`s = math_sin(...)`). That copy then sta
 interferes with every value live across it and is merged back into the return register. No instruction is left over, but the extra
 interference changes which saved registers the line widths get.
 
+Two more GC/1.3.2 back-end rules from the same dumps (lane SL171). (1) The copy-propagation rule in detail: in each run a copy is
+removed only when none of its uses is itself a copy, so leaf copies go first and a chain loses one link per run from the bottom (all
+sibling leaf copies of one value go in the same run). A copy whose source is clobbered before a use (the result of the first
+`math_sin` across the second call) is never removed. The front end flattens copies of copies (`dx1 = c; dx3 = dx1;` reaches the back
+end as two copies of `c`), and inline helpers' return values and parameters are substituted at inline time, so source code cannot
+build a chain more than one written copy deep below a variable. (2) A long straight-line block is cut into two basic blocks at a
+statement boundary as soon as its initial-code instruction count passes 100 (`fx_line_quads`' output stores: 100 after `out[9]` keeps
+going, 101 cuts there). The cut changes what each block's scheduler sees but did not change the order of the earlier instructions.
+
 ---
 
 ## 9. Open questions
