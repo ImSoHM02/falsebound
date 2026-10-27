@@ -196,3 +196,6 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z020 `fn_10_3374` | `fx_mb_draw_z020` | likely | the shell draw (16 rings of the `fx_mb_draw` body on z020's work area) |
 | z020 `fn_10_4F08` | `fx_hand_sparks_draw_z020` | likely | the 2 x 80 rising sparks at the hands, a tinted square then a textured cell from a 4 x 2 atlas |
 | z020 `fn_10_48`, z171 `fn_37_48` | `fx_z020_init_models`, `fx_z171_init_models` | likely | the start-of-effect controller reset and the model/target lists (elf and the two hand monsters) |
+| z132 `fn_30_1650` | `fx_z132_beam_step` | likely | one frame of the beam (the `fx_scr80_step` shape with two strand lines aimed at the b slots) |
+| z132 `fn_30_4C04` | `fx_z132_col_init` | likely | the column start (work-area constants: 2.5, 10, 0.2, colours) |
+| z132 `fn_30_5000` | `fx_z132_col_step` | likely | one frame of the column (aim from attachment point 1 to 0, orbit streams and strand line 0, fade-out) |
