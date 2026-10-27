@@ -2587,6 +2587,19 @@ or after the command pointers of the other cases. A float-to-`s32` conversion wr
 the `range_ring_init` form) is one frontend CSE temp, numbered above every split web; the same expression with `(int)` is not CSE'd
 (6 words longer).
 
+Range-split temps of reused locals in MWCC GC/1.3.2 (lane SL225, probes dumped with map.c's flags). (1) The frontend splits a
+reused local into webs one variable at a time, in the order of each variable's first reference in the body (not declaration order;
+an early assignment that copy propagation later removes still counts as the first reference). (2) Within a variable the webs are
+taken latest-ending first (by their last occurrence), each getting the next `@` number; the web that ends earliest keeps the
+variable's name. That is not always the first web in source order: a counter whose first loop's value is read after a later `if`
+block (`for (i...) ...; if (x) { for (i < n) ...; i = 0; do ... } test(i / 4)`) gives the name to the short loop inside the block.
+(3) The backend numbers `@` temps in reverse `@` order above the named locals (named locals are in reverse declaration order;
+frontend CSE temps, which have lower `@` numbers, get the highest vregs). So among one variable's temps the latest-ending web has
+the highest vreg, and the temps of the first-referenced variable lie above those of later variables. (4) Zero sharing: an `@` temp's
+`= 0` is merged with earlier zero stores (`spr.draw_count = 0; spr.blend = 0;` and a later-web counter share one `li`); a named
+local's `= 0` never is, whatever the form (fresh counter, `k = s.f = 0`, `k = s.blend`, `s.f = k` after `k = 0`: all keep their own
+`li`). A later web whose earlier web was copy-propagated away is not a temp: the remaining web is the named one.
+
 ---
 
 ## 9. Open questions
