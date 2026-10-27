@@ -201,7 +201,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_model8_mtx_r5(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr5* w, struct FxModel8Scratch_fxmodel8mtxr5* s);
 static void fx_model8_draw_z020(void* unused, struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020* w,
                                 struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020* s);
@@ -699,7 +699,7 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
                 fx_rings2_draw_z020(ctl, w, &sc);
                 fx_scr80_orbit_draw_z020((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020*)w,
                                          (struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020*)&sc);
-                fn_10_3374(ctl, w, &sc);
+                fx_mb_draw_z020(ctl, w, &sc);
                 fx_model8_draw_z020(ctl, (struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020*)w,
                                     (struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020*)&sc);
             }
@@ -991,7 +991,7 @@ static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * The shell of z020 (fx_mb_draw_z267 for this work area): 16 rings of 32 segments around the scratch's shell origin,
  * projected with the beam matrix, texture tex[1] in mode 8 with the blend k288c, sorted by 4 times the depth.
  */
-static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     f32 depth;
     GfxPrim dead;

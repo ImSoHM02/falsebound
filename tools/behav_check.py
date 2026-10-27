@@ -1945,7 +1945,7 @@ FIXTURES = [
                 qs.q.v[2].color.g = g1;
                 qs.q.v[2].color.b = b1;""")]),
     dict(name="z020 shell: the centre fan's vertex 1 takes the centre alpha ramp[r] instead of ramp[r + 1] (lane B2)",
-         unit="z020/effect/z020", file="src/effect/z020.c", function="fn_10_3374", cat=("STK",), soft=True,
+         unit="z020/effect/z020", file="src/effect/z020.c", function="fx_mb_draw_z020", cat=("STK",), soft=True,
          repl=[("""            /* the centre fan: its rim vertices (1 to 3) all take the first ring's alpha */
             q.q.v[0].color.r = w->shell_col[0];
             q.q.v[0].color.g = w->shell_col[1];

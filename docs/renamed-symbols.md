@@ -1431,7 +1431,7 @@ The five `MonsterDef` members are also data-mod keys of the PC port and member n
 
 ## Effect-module batch of 2026-10-28 (lane SL279)
 
-The `sure` and `likely` rows of lane SL111's effect-module proposals for z020, z171 and z132 (`docs/proposed-names.md`), in the modules' `symbols.txt` and sources. Not applied: z020 `fn_10_3374` (`fx_mb_draw_z020`), because `tools/behav_check.py` names it in its known list. Bytes unchanged (main.dol OK, 233 modules OK).
+The `sure` and `likely` rows of lane SL111's effect-module proposals for z020, z171 and z132 (`docs/proposed-names.md`), in the modules' `symbols.txt` and sources. z020 `fn_10_3374` (`fx_mb_draw_z020`), named in `tools/behav_check.py`'s known list, was applied by the orchestrator at the merge together with that entry. Bytes unchanged (main.dol OK, 233 modules OK).
 
 | Old | New | Unit |
 |---|---|---|
@@ -1464,3 +1464,4 @@ The `sure` and `likely` rows of lane SL111's effect-module proposals for z020, z
 | `fn_30_465C` | `fx_streams32_draw_z132` | `effect/z132.c` |
 | `fn_30_6508` | `fx_streams32_draw_z132b` | `effect/z132.c` |
 | `fn_30_5D08` | `fx_orbit64b_draw_z132b` | `effect/z132.c` |
+| `fn_10_3374` | `fx_mb_draw_z020` | z020 (applied by the orchestrator at the SL279 merge, with `tools/behav_check.py`'s known entry) |
