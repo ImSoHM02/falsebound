@@ -10349,10 +10349,8 @@ int map_push_units_apart(void)
     f32 dz;
     Vec sum = { 0.0f, 0.0f, 0.0f };
     Vec d = { 0.0f, 0.0f, 0.0f };
-    f32* opx;
     int i0;
     int s1;
-    f32* opz;
     MapUnit* a;
     f32 dx;
     MapUnit* cur;
@@ -10361,7 +10359,6 @@ int map_push_units_apart(void)
     int i1;
     int n;
     MapUnit* o;
-    f32* orad;
     int i4;
     int s2;
     int owner;
@@ -10516,16 +10513,13 @@ int map_push_units_apart(void)
                 for (i2 = 0; i2 < count; i2++) {
                     o = &g_map_units[s2][i2];
                     if (TestBit(o->flags, MAPUNIT_ACTIVE) && TestBit(o->flags, MAPUNIT_PUSHED)) {
-                        orad = &o->radius;
-                        opx = &o->push_x;
-                        opz = &o->push_z;
                         for (j = 0; j < g->node_count; j++) {
-                            if (vec_circles_touch((Vec*) opx, (Vec*) &g_map_units[2][j].x, *orad, g_map_units[2][j].radius)) {
-                                dz = *opz - g_map_units[2][j].z;
-                                dx = *opx - g_map_units[2][j].x;
+                            if (vec_circles_touch((Vec*) &g_map_units[s2][i2].push_x, (Vec*) &g_map_units[2][j].x, g_map_units[s2][i2].radius, g_map_units[2][j].radius)) {
+                                dz = g_map_units[s2][i2].push_z - g_map_units[2][j].z;
+                                dx = g_map_units[s2][i2].push_x - g_map_units[2][j].x;
                                 len = sqrtf(dx * dx + dz * dz);
-                                d.z = (dz / len) * (g_map_units[2][j].radius + *orad);
-                                d.x = (dx / len) * (g_map_units[2][j].radius + *orad);
+                                d.z = (dz / len) * (g_map_units[2][j].radius + g_map_units[s2][i2].radius);
+                                d.x = (dx / len) * (g_map_units[2][j].radius + g_map_units[s2][i2].radius);
                                 sum.z = sum.z + (d.z - dz);
                                 sum.x = sum.x + (d.x - dx);
                                 printf("[%d][%d]-%d\n", s2, i2, j);
