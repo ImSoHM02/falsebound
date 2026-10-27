@@ -1345,22 +1345,8 @@ def global_returns(build):
 
 # Known HITs that are not behaviour differences (read and classified by hand). Key: (unit, function).
 KNOWN = {
-    # fx_line_quads / fx_line_quads3: two independent fmuls swapped around an integer stw (target dx2 f0 then dy2 f2, ours dy2 then dx2): same sources and destinations, behaviour identical (2 scheduling words left, lane SL100, 2026-10-27)
-    ("b017/effect/b017", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b018/effect/b018", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b020/effect/b020", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b021/effect/b021", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b022/effect/b022", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b024/effect/b024", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b029/effect/b029", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b030/effect/b030", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b098/effect/b098", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b101/effect/b101", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b153/effect/b153", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b158/effect/b158", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("z061/effect/z061", "fx_line_quads"): "swapped independent fmuls (SL100)",
-    ("b082/effect/b082", "fx_line_quads3"): "swapped independent fmuls (SL100)",
-    ("b137/effect/b137", "fx_line_quads3"): "swapped independent fmuls (SL100)",
+    # Empty since 2026-10-28: the 15 fx_line_quads / fx_line_quads3 entries (two independent fmuls swapped, lane SL100)
+    # were dropped when lane SL249 made both bodies exact in every includer.
 }
 
 
@@ -1475,8 +1461,8 @@ FIXTURES = [
                 for (i = 0; i < 16; i++) {""")]),
     dict(name="synthetic: the operands of a subtraction swapped (battle_flee_roll, same instructions)",
          unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="HIT",
-         repl=[("b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.unk4);",
-                "b->unk3F4 = (0xFF - m->slot->stats.unk4) - b->unk3F4;")]),
+         repl=[("b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.initiative);",
+                "b->unk3F4 = (0xFF - m->slot->stats.initiative) - b->unk3F4;")]),
     dict(name="register renaming: a declaration moved (battle_flee_roll, r28/r29 swapped)",
          unit="main/game/battle", file="src/game/battle.c", function="battle_flee_roll", expect="OK",
          repl=[("    BattleState* b = &g_battle;\n    s32 i;\n    s32 other = side ^ 1;\n    s32 t;\n"
