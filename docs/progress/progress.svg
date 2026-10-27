@@ -690,9 +690,9 @@
 </g>
 </g>
 <g><rect x="604" y="62" width="580" height="652" rx="4" fill="#161b22"/>
-<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  95.9% matched / 83.6% linked</text>
+<text x="609" y="76" font-size="13" font-weight="600" fill="#e6edf3">Effect modules  96.0% matched / 84.0% linked</text>
 <rect x="609.5" y="85.5" width="569" height="623" rx="3" fill="#1c2128"/>
-<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  95.9% matched / 83.6% linked</text>
+<text x="614.5" y="99.5" font-size="11" font-weight="600" fill="#e6edf3">Effect modules (REL)  96.0% matched / 84.0% linked</text>
 <g><title>b002/effect/b002: 30/30 functions, 100.0% matched code, 100.00% fuzzy, 28568 bytes, linked</title><rect x="612" y="104" width="47" height="47.7" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="615" y="115.5" font-size="10" fill="#ffffff">b002</text>
 <path d="M650 145.7l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1208,8 +1208,9 @@
 <g><title>z121/effect/z121: 18/19 functions, 87.4% matched code, 99.90% fuzzy, 17072 bytes, in progress</title><rect x="1060.7" y="359.1" width="38.6" height="34.2" fill="#a9d2f5"/>
 <text x="1063.7" y="370.6" font-size="10" fill="#0d1117">z121</text>
 </g>
-<g><title>z098/effect/z098: 9/10 functions, 72.3% matched code, 99.96% fuzzy, 16540 bytes, in progress</title><rect x="1100.3" y="359.1" width="37.4" height="34.2" fill="#a9d2f5"/>
-<text x="1103.3" y="370.6" font-size="10" fill="#0d1117">z098</text>
+<g><title>z098/effect/z098: 10/10 functions, 100.0% matched code, 100.00% fuzzy, 16540 bytes, linked</title><rect x="1100.3" y="359.1" width="37.4" height="34.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
+<text x="1103.3" y="370.6" font-size="10" fill="#ffffff">z098</text>
+<path d="M1128.7 387.3l2.2 2.4 4-5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <g><title>b117/effect/b117: 19/19 functions, 100.0% matched code, 100.00% fuzzy, 16492 bytes, linked</title><rect x="1138.7" y="359.1" width="37.3" height="34.2" fill="#238636" stroke="#56d364" stroke-width="1.2"/>
 <text x="1141.7" y="370.6" font-size="10" fill="#ffffff">b117</text>
