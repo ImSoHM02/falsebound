@@ -12,20 +12,13 @@
  * spark angle are products of the loop counter (j * 3, j * 6 - 90), not
  * running variables; one scratch int `k` holds the spark slot of the ring
  * variant and the spark delay of the other variant. The ring colours are
- * writable statics in the original (their loads stay behind the colour_a
- * store); FX_BURST_COLOR_QUAL keeps them const for every module that has not
- * linked yet, and a linking module defines it empty and carries the
- * `data_type` pragma (docs/effect-lib.md, "Link lane U").
+ * compound literals (anonymous `.rodata` objects that MWCC treats as
+ * writable, so their loads stay behind the colour_a store; lane SL126).
+ * Modules linked earlier still define FX_BURST_COLOR_QUAL (no longer used).
  */
-
-#ifndef FX_BURST_COLOR_QUAL
-#define FX_BURST_COLOR_QUAL const
-#endif
 
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
 {
-    static FX_BURST_COLOR_QUAL GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
-    static FX_BURST_COLOR_QUAL GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
     Vec pos;
     s32 j;
     s32 i;
@@ -76,8 +69,8 @@ static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)
                     b->rings[slot].flags = 0;
                     b->rings[slot].tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
                     b->rings[slot].segs = 9;
-                    b->rings[slot].color_a = c_ring_a;
-                    b->rings[slot].color_b = c_ring_b;
+                    b->rings[slot].color_a = (GXColor){ 0x60, 0x60, 0x60, 0x40 };
+                    b->rings[slot].color_b = (GXColor){ 0x20, 0x20, 0x20, 0x00 };
                     b->rings[slot].inner = 4.0f * amt;
                     b->rings[slot].outer = b->rings[slot].inner - 4.0f;
                     b->rings[slot].d_inner = 0.8f * amt;
