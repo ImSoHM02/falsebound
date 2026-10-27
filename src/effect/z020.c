@@ -1134,28 +1134,28 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     s32 cur = w->beam;
+    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
+    s32 t28;
+    s32 t27;
     s32 i;
     s32 k;
     s32 t24;
-    s32 t28;
+    s32 t23;
     s32 t22;
-    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
-    Vec pt;
-    s32 b2;
-    s32 n;
-    Vec cam;
-    s32 ang;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 b1;
-    s32 t27;
-    s32 q;
+    s32 b2;
     s32 v4;
-    s32 t23;
+    s32 q;
+    s32 n;
+    s32 ang;
+    s32 a;
+    Vec pt;
+    Vec cam;
     f32 f;
     f32 g;
-    s32 a;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
@@ -1192,10 +1192,10 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * math_sin(a + 0x4000);
             f = f * math_sin(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * math_sin(a);
             pt.y = g;
             pt.z = f * math_sin(a + 0x4000);
