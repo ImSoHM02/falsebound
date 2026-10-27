@@ -2516,6 +2516,10 @@ The front end's loop pass gives each array loop a pointer induction variable ini
 front-end CSE shares that `&array` initialiser between loops (one `addi` kept in a callee-saved register, the later loops start with
 `mr`). It only shares it between loops whose counters have the same type: an `s32` (`long`) counter's initialiser does not match an
 `int` counter's, so that loop rebuilds the address (lane SL207, `map_spawn_units`: the node loop's `s32 b` between two `int` loops).
+The same front-end pass hoists a loop-invariant expression of locals (`idx / 8`) out of every loop of a nest, to the outermost
+preheader; an expression that reads memory (`(g_map_camera.cycle_index - 1) / 8`) stays in a loop that stores, and the backend's own
+code motion then moves it one level only (to the inner loop's preheader, inside the outer loop) and CSEs the load with an earlier read
+(lane SL210, `map_cam_cycle`'s unit-flag loops).
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
