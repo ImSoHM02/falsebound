@@ -2606,6 +2606,14 @@ passed to a parameter of the other type gets its own converted IV. The side inde
 `army_slot_get(s32 side, int slot)` and the side counters of its callers in `map_spawn_units`, `scene_register_assets` and
 `map_stage_setup` (with an `int` parameter the latter two lose their match).
 
+Long straight-line blocks are cut by instruction count (lane SL228, `map_script_step` dump, GC/1.3.2): the backend starts a new basic
+block at a statement boundary once the current block holds more than 100 instructions of the *initial* code (before CSE and copy
+propagation remove the redundant ones). In case 45's third branch the block held exactly 100 when the `target_y` statement began, so
+it was not cut there and the pre-RA scheduler hoisted that statement's `&g_map_units + 48` base to the block's top, where it
+interferes with a live base and takes another register. The cut therefore depends on how many initial instructions earlier
+statements generate: `x |= 1` computes the address once, `x = x | 1` twice (CSE'd later, same final code), which was the one
+instruction the original had more. Block cuts at a call (`bl`) and at labels are the usual ones.
+
 ---
 
 ## 9. Open questions
