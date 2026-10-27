@@ -15,10 +15,10 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     s16 du;
     s16 dw;
     s16 dh;
-    f32 ua;
+    f32 vb;
     f32 ub;
     f32 va;
-    f32 vb;
+    f32 ua;
     s32 n;
     u8 red;
     u8 grn;
