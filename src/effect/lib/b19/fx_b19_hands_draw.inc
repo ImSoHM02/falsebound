@@ -24,7 +24,6 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     u8 grn;
     u8 blu;
     s32 i;
-    s32 ang;
     s16 dv;
     s32 ang2;
     f32 len;
@@ -39,11 +38,13 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     f32 y3;
     f32 wid;
     s32 hang;
+    s32 ang;
+    s16 u0;
 
     ot = gfx_get_ot();
     du = w->dig_u;
     dw = w->dig_w;
-    ang = (s16)(du + dw * (w->count % 10));
+    u0 = du + dw * (w->count % 10);
     dv = w->dig_v;
     dh = w->dig_h;
     dead.hdr.flags = 0;
@@ -79,8 +80,8 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 0);
     vb = (f32)(dv + dh) / w->tex_h;
-    ua = (f32)ang / w->tex_w;
-    ub = (f32)(ang + dw) / w->tex_w;
+    ua = (f32)u0 / w->tex_w;
+    ub = (f32)(u0 + dw) / w->tex_w;
     va = (f32)dv / w->tex_h;
     prim_set_tex_keep_mode(&qd.hdr, w->tex[5], 0);
     qd.v[0].uv.u = ua;
