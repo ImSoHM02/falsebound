@@ -7,9 +7,9 @@
 static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
     f32 rad;
-    f32 r;
     f32 y;
     f32 h;
+    f32 r;
     s32 a;
     s32 sp;
     s32 fr;

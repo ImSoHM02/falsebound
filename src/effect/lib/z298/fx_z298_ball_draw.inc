@@ -1,20 +1,21 @@
 /*
  * Draws z298's ball as 48 strips of tex[1] from the centre to each ball point (fx_strip_quad, widths bw1 at the
  * centre and bw2 at the point), bcol0 with the ball alpha at the centre and bcol1 with alpha 0 at the point; nothing
- * while the ball has not started growing. A one-vertex prim is set up and never drawn.
+ * while the ball has not started growing. A one-vertex prim is set up and never drawn. A shell library body
+ * instantiated for one shell (the j loop over the [1] arrays, as in fx_z298_ball_place).
  */
 static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
     FxQuadT q;
     Vec out[4];
     FxPrim1 p2;
-    Vec p;
-    Vec c;
+    Vec pv[2];
     f32 zr[2];
     GfxOT* ot;
     f32 w1;
     f32 w2;
     int i;
+    int j;
 
     ot = gfx_get_ot();
     p2.hdr.flags = 0;
@@ -42,42 +43,44 @@ static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    if (w->bprog > 0) {
-        c = s->bcenter[0];
-        w1 = s->bw1;
-        w2 = s->bw2;
-        for (i = 0; i < 48; i++) {
-            u8 r0 = w->bcol0[0];
-            u8 g0 = w->bcol0[1];
-            u8 b0 = w->bcol0[2];
-            u8 a0 = s->balpha[0];
-            u8 r1 = w->bcol1[0];
-            u8 g1 = w->bcol1[1];
-            u8 b1 = w->bcol1[2];
+    for (j = 0; j < 1; j++) {
+        if (w->bprog > 0) {
+            pv[0] = s->bcenter[j];
+            w1 = s->bw1;
+            w2 = s->bw2;
+            for (i = 0; i < 48; i++) {
+                u8 r0 = w->bcol0[0];
+                u8 g0 = w->bcol0[1];
+                u8 b0 = w->bcol0[2];
+                u8 a0 = s->balpha[j];
+                u8 r1 = w->bcol1[0];
+                u8 g1 = w->bcol1[1];
+                u8 b1 = w->bcol1[2];
 
-            q.q.v[0].color.r = r0;
-            q.q.v[0].color.g = g0;
-            q.q.v[0].color.b = b0;
-            q.q.v[0].color.a = a0;
-            q.q.v[1].color.r = r0;
-            q.q.v[1].color.g = g0;
-            q.q.v[1].color.b = b0;
-            q.q.v[1].color.a = a0;
-            q.q.v[2].color.r = r1;
-            q.q.v[2].color.g = g1;
-            q.q.v[2].color.b = b1;
-            q.q.v[2].color.a = 0;
-            q.q.v[3].color.r = r1;
-            q.q.v[3].color.g = g1;
-            q.q.v[3].color.b = b1;
-            q.q.v[3].color.a = 0;
-            p = s->bpts[0][i];
-            fx_strip_quad(out, c, p, zr, w1, w2);
-            q.q.v[0].pos = out[0];
-            q.q.v[1].pos = out[1];
-            q.q.v[2].pos = out[2];
-            q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, 0);
+                q.q.v[0].color.r = r0;
+                q.q.v[0].color.g = g0;
+                q.q.v[0].color.b = b0;
+                q.q.v[0].color.a = a0;
+                q.q.v[1].color.r = r0;
+                q.q.v[1].color.g = g0;
+                q.q.v[1].color.b = b0;
+                q.q.v[1].color.a = a0;
+                q.q.v[2].color.r = r1;
+                q.q.v[2].color.g = g1;
+                q.q.v[2].color.b = b1;
+                q.q.v[2].color.a = 0;
+                q.q.v[3].color.r = r1;
+                q.q.v[3].color.g = g1;
+                q.q.v[3].color.b = b1;
+                q.q.v[3].color.a = 0;
+                pv[1] = s->bpts[j][i];
+                fx_strip_quad(out, pv[0], pv[1], zr, w1, w2);
+                q.q.v[0].pos = out[0];
+                q.q.v[1].pos = out[1];
+                q.q.v[2].pos = out[2];
+                q.q.v[3].pos = out[3];
+                gfx_submit(&q.q.hdr, ot, 0);
+            }
         }
     }
 }
