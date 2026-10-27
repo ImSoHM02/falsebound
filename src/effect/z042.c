@@ -905,6 +905,7 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     for (r = 0, nr = 7; r <= 16; r++, nr++) {
         for (k = 0, nk = 7; k < 16; k++, nk++) {
             if (w->rprog[k] > 0 && w->rprog[k] < 0x4000) {
+                a = (k % 3) * 0x850 + (nr + nk) * 0x4850;
                 t = (((nr + nk) % 3) << 5) + 0x20;
                 qa.v[0].uv.v = 0.0f;
                 qa.v[1].uv.v = 0.0f;
@@ -914,7 +915,6 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 qa.v[1].uv.u = (f32)(t + 0x20) / 128.0f;
                 qa.v[2].uv.u = qa.v[1].uv.u;
                 qa.v[3].uv.u = qa.v[0].uv.u;
-                a = (k % 3) * 0x850 + (nr + nk) * 0x4850;
                 math_world_to_view(&s->rpts[r][k], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
                 sz = s->rsize[r][k];
