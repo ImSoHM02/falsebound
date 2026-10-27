@@ -2600,6 +2600,14 @@ the highest vreg, and the temps of the first-referenced variable lie above those
 local's `= 0` never is, whatever the form (fresh counter, `k = s.f = 0`, `k = s.blend`, `s.f = k` after `k = 0`: all keep their own
 `li`). A later web whose earlier web was copy-propagated away is not a temp: the remaining web is the named one.
 
+Inlined helpers and chained copies (lane SL231, `map_draw_3d`). (1) The locals of an inlined `static` helper are numbered
+above every loop IV of the caller (the frontend creates them first), so the allocator colours them before the caller's loop
+values; a target whose inner-loop counters take high registers ahead of that loop's pointer IVs is an inlined helper with its
+own counters (`map_draw_3d`'s unit-ring and pointer-ring loops, the second with its own `MapScene* q = &g_map`). Among the
+helper's locals the declaration order counts (`int side, i, k` there). (2) `a->pos = b->pos = c.pos;` stores `b`'s words
+and reloads them for `a` exactly like two statements, but without the frontend CSE temp for `&b->pos` that two statements
+make; that temp is one more neighbour of every value live across the copy (here it pushed loop 2's counters to K = 29).
+
 Loop counter types (lane SL226): the frontend shares one temp for the start address of several loops' pointer IVs over the
 same array only when the loops' counters have the same type (`int` and `s32`/`long` loops are kept apart), and a counter
 passed to a parameter of the other type gets its own converted IV. The side index of the army code is `s32` throughout:
