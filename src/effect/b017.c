@@ -1300,10 +1300,8 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             e = (i + 1) * w->ba.dv - tsv;
             d = c + dv;
             g = dv + e;
-            cr = w->c1_a[0];
-            q.q.v[0].color.r = cr;
-            cg = w->c1_a[1];
-            q.q.v[0].color.g = cg;
+            q.q.v[0].color.r = cr = w->c1_a[0];
+            q.q.v[0].color.g = cg = w->c1_a[1];
             q.q.v[0].color.b = w->c1_a[2];
             q.q.v[0].color.a = ca = s->alpha_a[i][0];
             q.q.v[1].color.r = cr;
