@@ -1345,6 +1345,22 @@ def global_returns(build):
 
 # Known HITs that are not behaviour differences (read and classified by hand). Key: (unit, function).
 KNOWN = {
+    # fx_line_quads / fx_line_quads3: two independent fmuls swapped around an integer stw (target dx2 f0 then dy2 f2, ours dy2 then dx2): same sources and destinations, behaviour identical (2 scheduling words left, lane SL100, 2026-10-27)
+    ("b017/effect/b017", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b018/effect/b018", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b020/effect/b020", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b021/effect/b021", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b022/effect/b022", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b024/effect/b024", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b029/effect/b029", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b030/effect/b030", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b098/effect/b098", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b101/effect/b101", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b153/effect/b153", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b158/effect/b158", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("z061/effect/z061", "fx_line_quads"): "swapped independent fmuls (SL100)",
+    ("b082/effect/b082", "fx_line_quads3"): "swapped independent fmuls (SL100)",
+    ("b137/effect/b137", "fx_line_quads3"): "swapped independent fmuls (SL100)",
 }
 
 
