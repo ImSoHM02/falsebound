@@ -2710,6 +2710,14 @@ of each bolt body and swaps the counter with the induction pointer. The `hx->n -
 loop bound `k < hx->n - 1` stays a re-read of the block. All three bolt bodies (`fx_bolts_step`, `fx_cbolts_step`,
 `fx_vbolts_step`) share the helper, and all three came out exact from this one change: the retail library had it.
 
+The sound driver's sound-fade pair takes the slot byte in the callee (lane SL276, `sd_group_sound_fade`/`sd_sound_fade`,
+GC/1.3.2). `sd_group_sound_fade(int group, int slot, ...)` has an `int` slot for every caller (`sd_seq` passes a voice's
+slot word as is) and masks it itself; `sd_sound_fade` splits the id as `(id & 0xF00) >> 8, id & 0xFF`. An inlined callee
+that writes its parameter gets a parameter temp assigned at the call site, before the inlined body runs (here before the
+body's `OSDisableInterrupts`), from the argument expression; when the callee does not write it, a converted argument is
+substituted into the body and narrowed at its first use. In the standalone body the frontend forwards `slot & 0xFF` into
+the loop compare and hoists it as a loop-invariant `@` temp, so a masked parameter never keeps its own vreg there.
+
 CSE-temp numbering, narrow locals and the two-step global load (lane SL265, `sd_play_voice`, GC/1.3.2). (1) A frontend CSE
 temp is numbered where its second occurrence is found, not at the first read: `vp = v->vpb;` early and a second `v->vpb`
 read later get an `@` number after any CSE whose pair completes in between (`pn`/`mv` re-reading `v->pan`/`v->mix_vol`), so
