@@ -165,10 +165,8 @@ static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 {
     s32 ret;
     s32 i;
-    s32 j;
     s32 k;
     s32 m;
-    s32 n;
     u8 r0;
     u8 g0;
     u8 b0;
@@ -255,8 +253,8 @@ static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     w->s88[3] = 0x80;
     w->s88[4] = 0;
     w->s88[5] = 0;
-    for (j = 0; j < 6; j++) {
-        switch (j) {
+    for (i = 0; i < 6; i++) {
+        switch (i) {
         case 0:
             r0 = 0xE0; g0 = 0xE0; b0 = 0xFF; r1 = 0; g1 = 0x20; b1 = 0x80;
             break;
@@ -276,15 +274,15 @@ static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
             r0 = 0xFF; g0 = 0xE0; b0 = 0xFF; r1 = 0x80; g1 = 0x20; b1 = 0x80;
             break;
         }
-        w->cd[0][j] = r0;
-        w->cd[1][j] = g0;
-        w->cd[2][j] = b0;
-        w->cd[3][j] = 0x80;
-        w->cd[4][j] = r1;
-        w->cd[5][j] = g1;
-        w->cd[6][j] = b1;
-        w->cd[7][j] = 0x60;
-        w->kd[j] = 0.0f;
+        w->cd[0][i] = r0;
+        w->cd[1][i] = g0;
+        w->cd[2][i] = b0;
+        w->cd[3][i] = 0x80;
+        w->cd[4][i] = r1;
+        w->cd[5][i] = g1;
+        w->cd[6][i] = b1;
+        w->cd[7][i] = 0x60;
+        w->kd[i] = 0.0f;
     }
     w->ra_d = 5.0f;
     w->rb_d = 12.0f;
@@ -377,9 +375,9 @@ static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     w->s204[3] = 0;
     w->s204[4] = 0x20;
     w->s204[5] = 0x20;
-    for (n = 0; n < 6; n++) {
-        w->prog_l[n] = 0;
-        switch (n) {
+    for (i = 0; i < 6; i++) {
+        w->prog_l[i] = 0;
+        switch (i) {
         case 0:
             r0 = 0x40; g0 = 0x40; b0 = 0x80; r1 = 0; g1 = 0x10; b1 = 0x80;
             break;
@@ -399,13 +397,13 @@ static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
             r0 = 0x80; g0 = 0x40; b0 = 0x80; r1 = 0x80; g1 = 0x10; b1 = 0x80;
             break;
         }
-        w->cl[0][n] = r0;
-        w->cl[1][n] = g0;
-        w->cl[2][n] = b0;
-        w->cl[3][n] = r1;
-        w->cl[4][n] = g1;
-        w->cl[5][n] = b1;
-        w->cl[6][n] = 0x80;
+        w->cl[0][i] = r0;
+        w->cl[1][i] = g0;
+        w->cl[2][i] = b0;
+        w->cl[3][i] = r1;
+        w->cl[4][i] = g1;
+        w->cl[5][i] = b1;
+        w->cl[6][i] = 0x80;
     }
     w->k0_l = 64.0f;
     w->k1_l = 10.0f;
@@ -617,16 +615,15 @@ static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
     s32 t;
     s32 d;
     s32 a0;
-    s32 step;
-    s32 acc;
     s32 a;
+    s32 step;
     s32 base;
     f32 h0;
     f32 h;
     f32 y;
 
-    h0 = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
     base = (s32)(w->spin_c * (f32)w->frame);
+    h0 = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
     for (i = 0; i < 6; i++) {
         t = w->prog_c[i];
         d = t - (0x4000 - w->fade_b);
@@ -646,9 +643,8 @@ static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
         } else {
             step = (d * -0x14000) / 16384;
         }
-        acc = 0;
         for (k = 0; k <= 32; k++) {
-            a = a0 + acc / 32;
+            a = a0 + k * step / 32;
             y = h * (f32)k / 32.0f;
             if (i == 0) {
                 s->col[i][k].x = 0.0f;
@@ -659,7 +655,6 @@ static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
                 s->col[i][k].y = h0 + y;
                 s->col[i][k].z = w->rad_c * math_sin(a + 0x4000);
             }
-            acc += step;
         }
     }
 }
@@ -931,8 +926,8 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     s32 j;
     s32 m;
     s32 k;
-    s32 bias;
     GfxOT* ot;
+    u32 bias;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -965,8 +960,14 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                     q.v[1].color.g = w->cd[5][i];
                     q.v[1].color.b = w->cd[6][i];
                     q.v[1].color.a = w->cd[7][i];
-                    q.v[2].color = q.v[1].color;
-                    q.v[3].color = q.v[1].color;
+                    q.v[2].color.r = w->cd[4][i];
+                    q.v[2].color.g = w->cd[5][i];
+                    q.v[2].color.b = w->cd[6][i];
+                    q.v[2].color.a = w->cd[7][i];
+                    q.v[3].color.r = w->cd[4][i];
+                    q.v[3].color.g = w->cd[5][i];
+                    q.v[3].color.b = w->cd[6][i];
+                    q.v[3].color.a = w->cd[7][i];
                     for (k = 0; k < 24; k += 2) {
                         q.v[0].pos = vpx.pos;
                         q.v[1].pos = vpx.pos;
@@ -985,12 +986,18 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                     q.v[0].color.g = w->cd[5][i];
                     q.v[0].color.b = w->cd[6][i];
                     q.v[0].color.a = w->cd[7][i];
-                    q.v[1].color = q.v[0].color;
+                    q.v[1].color.r = w->cd[4][i];
+                    q.v[1].color.g = w->cd[5][i];
+                    q.v[1].color.b = w->cd[6][i];
+                    q.v[1].color.a = w->cd[7][i];
                     q.v[2].color.r = w->cd[4][i];
                     q.v[2].color.g = w->cd[5][i];
                     q.v[2].color.b = w->cd[6][i];
                     q.v[2].color.a = 0;
-                    q.v[3].color = q.v[2].color;
+                    q.v[3].color.r = w->cd[4][i];
+                    q.v[3].color.g = w->cd[5][i];
+                    q.v[3].color.b = w->cd[6][i];
+                    q.v[3].color.a = 0;
                     for (k = 0; k < 24; k++) {
                         q.v[0].pos = vpx.pos;
                         q.v[1].pos = vpx.pos;
@@ -1077,9 +1084,9 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     s32 k;
     s32 c;
     s32 a;
+    f32 sz;
     f32 sx;
     f32 sy;
-    f32 sz;
     GfxOT* ot;
 
     ot = gfx_get_ot();
