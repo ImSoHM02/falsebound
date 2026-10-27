@@ -8408,9 +8408,8 @@ void map_draw_base_list(void)
 
     /* the ruled lines under the header */
     g->trail.color.a = g->list_alpha;
-    f = -320.0f + (f32) (g->list_x + 0xA);
-    g->trail_pts[0].x = f;
-    g->trail_pts[1].x = 260.0f + f;
+    g->trail_pts[0].x = -320.0f + (f32) (g->list_x + 0xA);
+    g->trail_pts[1].x = 260.0f + g->trail_pts[0].x;
     ys[0] = -240.0f + (f32) (g->list_y + 0x2C);
     ys[1] = -240.0f + (f32) (g->list_y + 0x52);
     ys[2] = -240.0f + (f32) (g->list_y + 0x55);
@@ -8621,10 +8620,10 @@ void map_draw_base_list(void)
         }
         g->portrait.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->list_x + 0xC7);
-        g->portrait.w = 56.0f;
         g->portrait.x = f;
-        g->portrait.h = 56.0f;
         g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
+        g->portrait.w = 56.0f;
+        g->portrait.h = 56.0f;
         hud_draw_sprite(&g->portrait);
         ui_draw_frame_alpha(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x76), 64.0f, 64.0f, g->list_alpha);
     }
