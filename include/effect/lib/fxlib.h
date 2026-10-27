@@ -1736,7 +1736,8 @@ static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
-static s32 fx_wave_init(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: MWCC puts a function in the section
+ * current at its first declaration. */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
