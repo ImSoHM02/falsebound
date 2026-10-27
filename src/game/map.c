@@ -6914,12 +6914,14 @@ void map_draw_status_portraits(u8 alpha)
                 f32 hpm;
                 f32 bx;
                 f32 len;
+                f32 q;
                 g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id, 0);
                 g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * 0x57);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
                 hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp_max;
-                len = 72.0f * ((f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp / hpm);
+                q = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp / hpm;
+                len = 72.0f * q;
                 bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + i * 0x57));
                 g->stat_bar.v[3].x = bx;
                 g->stat_bar.v[0].x = bx;
@@ -6964,10 +6966,10 @@ void map_draw_status_portraits(u8 alpha)
         }
         g->stat_sprite.image = asset_get_image(6, 0xA, 0);
         f = -320.0f + (f32) (g->stat_x + 0xC7);
-        g->stat_sprite.w = 56.0f;
         g->stat_sprite.x = f;
-        g->stat_sprite.h = 56.0f;
         g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
+        g->stat_sprite.w = 56.0f;
+        g->stat_sprite.h = 56.0f;
         hud_draw_sprite(&g->stat_sprite);
         ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + g->stat_prog - 0x76), 64.0f, 64.0f, alpha);
         g->stat_sprite.w = 72.0f;
