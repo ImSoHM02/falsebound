@@ -4323,22 +4323,19 @@ void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     }
 }
 
+/* Each cursor wraps as (n + pos + d) % n: the constant written first keeps the backend from
+   reassociating the sum into pos + (d + n) and hoisting d + n out of the loop. */
 /* @fn battle_cam_cursor_step */
 void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
 {
     BattleState* b = &g_battle;
     const ArenaDef* arena = arena_def_get(b->arena);
-    s32 t0;
-    s32 t1;
 
     switch (which) {
     case 0:
         for (;;) {
-            t0 = b->unk416[0];
-            t0 += d0;
-            t1 = b->unk416[1] + d1;
-            b->unk416[0] = (t0 + 10) % 10;
-            b->unk416[1] = (t1 + 3) % 3;
+            b->unk416[0] = (10 + b->unk416[0] + d0) % 10;
+            b->unk416[1] = (3 + b->unk416[1] + d1) % 3;
             if (arena->cursor_mask[b->unk416[1]] & (1 << b->unk416[0])) {
                 break;
             }
@@ -4346,9 +4343,7 @@ void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
         break;
     case 1:
         for (;;) {
-            t0 = b->unk416[2] + d0;
-            t0 = (t0 + 5) % 5;
-            b->unk416[2] = t0;
+            b->unk416[2] = (5 + b->unk416[2] + d0) % 5;
             if (arena->cursor_mask_b & (1 << b->unk416[2])) {
                 break;
             }
@@ -4356,9 +4351,7 @@ void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
         break;
     case 2:
         do {
-            t0 = b->unk416[3] + d0;
-            t0 = (t0 + 5) % 5;
-            b->unk416[3] = t0;
+            b->unk416[3] = (5 + b->unk416[3] + d0) % 5;
         } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
         break;
     }
