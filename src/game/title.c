@@ -1012,6 +1012,7 @@ void title_draw_hud(void)
         if (a != 0) {
             f32 sn = 1.0f - math_sin((a << 14) / 128);
             int k;
+            u32 col = a | 0x80808000;
 
             for (k = 1, i = 0; i < 2; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? 320.0f : -320.0f) + 320.0f;
@@ -1021,7 +1022,7 @@ void title_draw_hud(void)
                 if (s->sel[0] == i) {
                     c2 = 0x80606000;
                 }
-                title_draw_image(0xB, game_blend_get(0), a | 0x80808000, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
+                title_draw_image(0xB, game_blend_get(0), col, x - 100.0f, y - 19.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
                 title_draw_msg_shadow(i + 0x16, c2 | a, x, y);
             }
         }
@@ -1097,8 +1098,8 @@ void title_draw_hud(void)
 
         if (a != 0) {
             f32 sn = 1.0f - math_sin((a << 14) / 128);
-            u32 col = a | 0x80808000;
             int k;
+            u32 col = a | 0x80808000;
 
             for (k = 2, i = 0; i < 5; i++, k++) {
                 f32 x = sn * (i % 2 != 0 ? -320.0f : 320.0f) + 320.0f;
