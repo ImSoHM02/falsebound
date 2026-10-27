@@ -2647,6 +2647,13 @@ narrowed inside the body (`skill[(u8) slot]`, or a nested `refill_cost(slot)` wi
 treats it as a byte member); `int x : 8` and an enum bit-field are signed (`extsb`). `const`/`register` on the parameter changes
 nothing; a K&R definition with an unprototyped declaration stops the inlining of `refill_cost` (not usable).
 
+No inlining at all in `-inline off,deferred` units (lane SL236, toy compiles and `battle.c`): under `-inline off` even an explicit
+`static inline` function is called with `bl`, while `-inline deferred` expands it. `battle.c`'s mode is proven by the target, not
+just untested: its two calls to the HSD header inline `HSD_CObjGetViewingMtxPtrDirect` (`cobj.h`) stay `bl` in the original, and
+`-inline deferred` expands them (the HSD units built with inlining, `lobj`/`shadow`/`tobj`/`displayfunc`, have no call). So the
+inlined-helper and inlined-argument mechanisms (SL230, SL231) cannot exist in `battle.c` (nor in `model`, `thp`, `ui`, `card_menu`,
+`event`, `text`, `title`): a value whose dump number fits only an inline-time temp has another cause there.
+
 Pointer steps in the frontend (lane SL232, `map_heal_affordable` dumps, GC/1.3.2): code generation for `p = <expr>` writes the
 outermost operation straight into `p`'s register, so an in-place `add rX; addi rX,rX,12` needs two separate definitions of `p` to
 reach code generation. Two frontend passes usually merge them first: copy propagation folds a plain second assignment
