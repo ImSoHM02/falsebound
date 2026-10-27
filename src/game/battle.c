@@ -1133,7 +1133,7 @@ void battle_update(void)
             ai = battle_side_is_cpu(side);
         }
     }
-    if (b->acting > 0) {
+    if (0 < b->acting) {
         if (ai == 0) {
             if (b->phase >= 2 && b->phase <= 5) {
                 if (popups == 0) {
