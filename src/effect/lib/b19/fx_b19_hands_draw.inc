@@ -14,7 +14,6 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     GfxOT* ot;
     s16 du;
     s16 dw;
-    s16 dv;
     s16 dh;
     s16 u0;
     f32 ua;
@@ -27,6 +26,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     u8 blu;
     s32 i;
     s32 ang;
+    s16 dv;
     s32 ang2;
     f32 len;
     f32 sa;
