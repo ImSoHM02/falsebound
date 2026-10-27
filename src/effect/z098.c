@@ -57,22 +57,6 @@ typedef struct Z098Work {
 
 s32 _unresolved(Z098Work* w, s32 cmd)
 {
-    static const GXColor c_tw_b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_tw_a = { 0x80, 0x00, 0x00, 0x00 };
-    static const GXColor c_d0a = { 0x80, 0x00, 0x00, 0x20 };
-    static const GXColor c_d0b = { 0xC0, 0xC0, 0xC0, 0x80 };
-    static const GXColor c_d1a = { 0x80, 0x00, 0x00, 0x20 };
-    static const GXColor c_d1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_d2a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_d2b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_k0a = { 0xC0, 0xA0, 0xA0, 0xC0 };
-    static const GXColor c_k0b = { 0xC0, 0x00, 0x20, 0x00 };
-    static const GXColor c_k1a = { 0xC0, 0xA0, 0xA0, 0xC0 };
-    static const GXColor c_k1b = { 0xC0, 0x00, 0x20, 0x00 };
-    static const GXColor c_tail_a = { 0xC0, 0x30, 0x10, 0x90 };
-    static const GXColor c_tail_b = { 0xC0, 0x30, 0x10, 0x60 };
-    static const GXColor c_debris = { 0xC0, 0x30, 0x10, 0x80 };
-    static const GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
     GfxOT* ot;
     Vec b;
     Vec a;
@@ -148,8 +132,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->twists[slot].life = 4;
                 w->twists[slot].delay = i;
                 w->twists[slot].flags = 3;
-                w->twists[slot].color_b = c_tw_b;
-                w->twists[slot].color_a = c_tw_a;
+                w->twists[slot].color_b = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
+                w->twists[slot].color_a = (GXColor){ 0x80, 0x00, 0x00, 0x00 };
                 w->twists[slot].blend = 1;
                 w->twists[slot].n = 0x12;
                 w->twists[slot].tex = 0x2B;
@@ -179,8 +163,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x84;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_d0a;
-            w->discs[slot].c2 = c_d0b;
+            w->discs[slot].c1 = (GXColor){ 0x80, 0x00, 0x00, 0x20 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0x80 };
             w->discs[slot].radius = 3.0f;
             w->discs[slot].width = 4.0f;
             w->discs[slot].dradius = 3.5f;
@@ -193,8 +177,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x84;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_d1a;
-            w->discs[slot].c2 = c_d1b;
+            w->discs[slot].c1 = (GXColor){ 0x80, 0x00, 0x00, 0x20 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 1.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.600000024f;
@@ -207,8 +191,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0xC0;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_d2a;
-            w->discs[slot].c2 = c_d2b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 80.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -220,8 +204,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         w->kites[slot].delay = 0;
         w->kites[slot].flags = 0xC3;
         w->kites[slot].flat = 0x16;
-        w->kites[slot].color_a = c_k0a;
-        w->kites[slot].color_b = c_k0b;
+        w->kites[slot].color_a = (GXColor){ 0xC0, 0xA0, 0xA0, 0xC0 };
+        w->kites[slot].color_b = (GXColor){ 0xC0, 0x00, 0x20, 0x00 };
         w->kites[slot].size_b = 0.800000012f;
         w->kites[slot].size_a = 5.0f;
         w->kites[slot].ang = 0.0f;
@@ -236,8 +220,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->kites[slot].delay = 0;
                 w->kites[slot].flags = 0x81;
                 w->kites[slot].flat = 0x10;
-                w->kites[slot].color_a = c_k1a;
-                w->kites[slot].color_b = c_k1b;
+                w->kites[slot].color_a = (GXColor){ 0xC0, 0xA0, 0xA0, 0xC0 };
+                w->kites[slot].color_b = (GXColor){ 0xC0, 0x00, 0x20, 0x00 };
                 w->kites[slot].ang = -30.0f + 22.5f * (f32)i;
                 w->kites[slot].pos = v;
                 w->kites[slot].size_b = 0.600000024f;
@@ -282,8 +266,8 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->tails[slot].length = 0.800000012f;
                 w->tails[slot].dlength = 0.0f;
                 w->tails[slot].fade = 0x12;
-                w->tails[slot].color_a = c_tail_a;
-                w->tails[slot].color_b = c_tail_b;
+                w->tails[slot].color_a = (GXColor){ 0xC0, 0x30, 0x10, 0x90 };
+                w->tails[slot].color_b = (GXColor){ 0xC0, 0x30, 0x10, 0x60 };
                 w->tails[slot].pos = v;
             }
         }
@@ -300,7 +284,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
                 w->debris[slot].tex = w->tex[1];
                 w->debris[slot].variant = 0;
                 w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
+                w->debris[slot].color = (GXColor){ 0xC0, 0x30, 0x10, 0x80 };
                 w->debris[slot].size = 1.5f + (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
                 w->debris[slot].dsize = -0.0299999993f;
                 w->debris[slot].accel = -0.0399999991f;
@@ -316,7 +300,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         w->light.flags = 0;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0xFF, 0x60, 0x80, 0xFF };
         w->light.pos = v;
         break;
     case 0x76:
