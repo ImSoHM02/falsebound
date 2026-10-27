@@ -197,7 +197,6 @@ struct FxSphere32Scratch_fxsphere32placer2;
 struct FxCh125Work_fxch125raysdrawz020;
 struct FxCh125Scratch_fxch125raysdrawz020;
 
-static s32 fn_10_48(void* arg, s32 cmd);
 static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
@@ -1946,6 +1945,14 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 }
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
 #include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 */
