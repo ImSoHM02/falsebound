@@ -47,19 +47,8 @@ typedef struct B176Work {
 
 s32 _unresolved(B176Work* w, s32 cmd)
 {
-    static const GXColor c_tail_a = { 0xC0, 0x08, 0x18, 0x80 };
-    static const GXColor c_tail_b = { 0xC0, 0x08, 0x18, 0x40 };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0xF0, 0xF0, 0xF0, 0xF0 };
-    static const GXColor c_disc1a = { 0x80, 0x60, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_debris = { 0xC0, 0x08, 0x18, 0x80 };
-    static const GXColor c_beam0 = { 0x80, 0x60, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x80 };
-    static const GXColor c_light = { 0xFF, 0xC0, 0x80, 0xFF };
     GfxOT* ot;
-    Vec vb;
-    Vec va;
+    Vec pv[2];
     Vec tv;
     Vec v;
     GXColor col;
@@ -138,13 +127,13 @@ s32 _unresolved(B176Work* w, s32 cmd)
                 w->tails[slot].length = 1.0f;
                 w->tails[slot].dlength = 0.0f;
                 w->tails[slot].fade = 8;
-                w->tails[slot].color_a = c_tail_a;
-                w->tails[slot].color_b = c_tail_b;
+                w->tails[slot].color_a = (GXColor){ 0xC0, 0x08, 0x18, 0x80 };
+                w->tails[slot].color_b = (GXColor){ 0xC0, 0x08, 0x18, 0x40 };
                 w->tails[slot].pos = v;
-                battle_model_center(w->target, &va);
-                battle_model_center(w->source, &vb);
-                dx = va.x - vb.x;
-                dz = va.z - vb.z;
+                battle_model_center(w->target, &pv[0]);
+                battle_model_center(w->source, &pv[1]);
+                dx = pv[0].x - pv[1].x;
+                dz = pv[0].z - pv[1].z;
                 len = fx_sqrtf(dx * dx + dz * dz);
                 w->tails[slot].rot.x = fx_atan2(len, 0.0f);
                 w->tails[slot].rot.y = fx_atan2(dx, dz);
@@ -175,8 +164,8 @@ s32 _unresolved(B176Work* w, s32 cmd)
             w->discs[slot].delay = 0;
             w->discs[slot].flags = 0x80;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_disc0a;
-            w->discs[slot].c2 = c_disc0b;
+            w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xF0, 0xF0, 0xF0, 0xF0 };
             w->discs[slot].radius = 45.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
@@ -190,8 +179,8 @@ s32 _unresolved(B176Work* w, s32 cmd)
                 w->discs[slot].delay = 0;
                 w->discs[slot].flags = 4;
                 w->discs[slot].nseg = 9;
-                w->discs[slot].c1 = c_disc1a;
-                w->discs[slot].c2 = c_disc1b;
+                w->discs[slot].c1 = (GXColor){ 0x80, 0x60, 0x00, 0x00 };
+                w->discs[slot].c2 = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
                 w->discs[slot].radius = 16.0f;
                 w->discs[slot].width = 2.0f;
                 w->discs[slot].dradius = 0.0f;
@@ -210,7 +199,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
                 w->debris[slot].tex = w->tex1;
                 w->debris[slot].variant = 0;
                 w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
+                w->debris[slot].color = (GXColor){ 0xC0, 0x08, 0x18, 0x80 };
                 w->debris[slot].size = 1.60000002f;
                 w->debris[slot].dsize = -0.0299999993f;
                 w->debris[slot].accel = -0.0599999987f;
@@ -226,10 +215,10 @@ s32 _unresolved(B176Work* w, s32 cmd)
             w->beams[slot].life = 0x14;
             w->beams[slot].delay = 0;
             w->beams[slot].flags = 2;
-            w->beams[slot].c0 = c_beam0;
-            w->beams[slot].c1 = c_beam1;
+            w->beams[slot].c0 = (GXColor){ 0x80, 0x60, 0x00, 0x00 };
+            w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x80 };
             w->beams[slot].nseg = 0x28;
-            w->beams[slot].seed = (u8)(rand() >> 4);
+            w->beams[slot].seed = (rand() >> 4) & 0xFF;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 3.29999995f;
             w->beams[slot].half = 0.899999976f;
@@ -243,7 +232,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
         w->light.flags = 0;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0xFF, 0xC0, 0x80, 0xFF };
         w->light.pos = v;
         break;
     case 0x98:
