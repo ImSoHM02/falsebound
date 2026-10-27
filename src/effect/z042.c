@@ -454,19 +454,19 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
-    s32 n1;
-    s32 n2;
     s32 lv;
+    s32 n1;
     s32 seed;
-    s32 k;
     s32 i;
     s32 j;
     s32 m;
     s32 m2;
+    s32 n2;
     s32 acc;
+    s32 v;
     s32 a;
     s32 b;
-    s32 v;
+    s32 k;
     f32 zb;
     f32 a19;
     f32 a20;
@@ -773,26 +773,24 @@ static void fn_15_2874(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 
     b = 0x423;
     for (r = 0; r <= 16; r++) {
-        a = r * 0x7538;
-        for (k = 0; k < 16; k++) {
+        for (k = 0; k < 16; k++, b += 0x7853) {
             p = w->rprog[k];
             if (p > 0x4000) {
                 p = 0x4000;
             } else if (p < 0) {
                 p = 0;
             }
+            a = r * 0x7538 + k * 0x6983;
             s->rsize[r][k] = w->rs_base + (f32)fx_fabs(w->rs_amp * math_sin(a));
             rad = math_sin(p) * (w->rr_base + (f32)fx_fabs(w->rr_amp * math_sin(b)));
             s->rpts[r][k].x = rad * math_sin(a);
-            s->rpts[r][k].y = rad * math_sin(a + 0x4000) * 0.25f;
+            s->rpts[r][k].y = rad * math_sin(a + 0x4000) / 4.0f;
             s->rpts[r][k].z = 0.0f;
             s->rpts2[r][k].x = rad * math_sin(a + 0x5584);
-            s->rpts2[r][k].y = rad * math_sin(a + 0x9582) * 0.25f;
+            s->rpts2[r][k].y = rad * math_sin(a + 0x9582) / 4.0f;
             s->rpts2[r][k].z = 0.0f;
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts[r][k], &s->rpts[r][k]);
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts2[r][k], &s->rpts2[r][k]);
-            a += 0x6983;
-            b += 0x7853;
         }
     }
 }
@@ -986,24 +984,22 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec d;
-    s32 ax;
     s32 j;
     s32 i;
-    s32 t;
-    s32 sy;
-    s32 ay;
     s32 sx;
+    s32 sy;
+    s32 ax;
+    s32 ay;
 
     sx = w->gseed_x * w->frame;
     ax = 0x3583;
     sy = w->gseed_y * w->frame;
     ay = 0x7886;
     for (i = 0; i <= 16; i++) {
-        t = sy + ay;
         for (j = 0; j <= 16; j++) {
             if (j == 0 || j == 16) {
                 d.x = 0.0f;
-                d.y = 10.0f * math_sin(t);
+                d.y = 10.0f * math_sin(sy + ay);
                 d.z = 0.0f;
             } else if (i == 0 || i == 16) {
                 d.x = 8.0f * math_sin(sx + ax);
@@ -1011,7 +1007,7 @@ static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 d.z = 0.0f;
             } else {
                 d.x = 8.0f * math_sin(sx + ax);
-                d.y = 10.0f * math_sin(t);
+                d.y = 10.0f * math_sin(sy + ay);
                 d.z = 0.0f;
             }
             s->wall[j][i].x = -320.0f + 640.0f * (f32)j / 16.0f;
@@ -1137,14 +1133,13 @@ static void fn_15_3370(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  */
 static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
+    s32 a;
     s32 i;
     s32 p;
-    s32 a;
     s32 b;
     f32 r;
 
     b = 0x423;
-    a = 0;
     for (i = 0; i < 80; i++) {
         p = w->mprog[i];
         if (p > 0x4000) {
@@ -1152,12 +1147,12 @@ static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
         } else if (p < 0) {
             p = 0;
         }
+        a = i * 0x9737;
         s->msize[i] = w->ms_base + (f32)fx_fabs(w->ms_amp * math_sin(a));
         r = math_sin(p) * (w->mr_base + (f32)fx_fabs(w->mr_amp * math_sin(b)));
         s->mpts[i].x = r * math_sin(a);
         s->mpts[i].y = r * math_sin(a + 0x4000);
         s->mpts[i].z = -633.0f + (633.0f * (f32)p) / 16384.0f;
-        a += 0x9737;
         b += 0x1853;
     }
 }
