@@ -2310,6 +2310,16 @@ order, so those files list their functions from the highest address down. All of
 modules use `noauto` (only functions declared `inline` are inlined). The mode explains where a helper was inlined and in which
 order literals appear.
 
+Under `auto` the inliner stops when the caller plus everything inlined into it passes a total-size budget (measured with
+`#pragma inline_max_total_size(N)` in scratch copies only: the GC/1.3.2 default lies in 6998..7009 for `map.c`'s
+`map_draw_base_list`). Once over, several calls become real calls at once, largest first. The size counts source nodes before
+optimisation, so forms that compile to the same code can cost very different amounts (lane SL182): a 4-pass `for` that the
+backend unrolls costs a third of its unrolled statements (`timer_bar`'s vertex rows, 54 units), a local used once costs a
+statement more than the expression written in place (about 4 to 7 units each: `top`/`bot`/`bx` in `timer_bar`, `int x`
+and `hpm` in the caller, `MapScene* g` and `node` in `missing_hp`), each extra `node_of()` call about 3.4 units, one plain
+store about 8, and a 9-arm `if`/`else if` chain about 81 more than the same `switch`. A helper that comes out as a call in our
+build but is inlined in the target means the original's source is smaller somewhere in that function or in its inlined callees.
+
 Stack layout under GC/1.3.2: address-taken locals are sorted ascending by their size rounded up to a power of two (4, 8, 16, 32, 64,
 128 ...). Equal sizes go in reverse declaration order, and block-scope and inlined locals come after function-scope ones. So an
 unused hole in a frame is always the unused part of a real object, such as an array declared longer than the code uses (`f32 depth[4]`
