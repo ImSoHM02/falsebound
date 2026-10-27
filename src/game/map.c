@@ -8402,7 +8402,7 @@ void map_draw_base_list(void)
     if (g->phase == 0xA || g->phase == 0xB) {
         i = 0;
         while (i < MENU_NODE(base)->garrison_count) {
-            if (TestBit(g_map_units[0][MENU_NODE(base)->garrison[i]].flags, 5)) {
+            if (TestBit(g_map_units[0][node_of(base)->garrison[i]].flags, 5)) {
                 g->menu_state |= 0x2000000;
             }
             i++;
@@ -8606,8 +8606,8 @@ void map_draw_base_list(void)
     } else {
         i = 0;
         do {
-            if (MENU_NODE(base)->facility[i] != 0) {
-                if (MENU_NODE(base)->facility[i] == 1 || MENU_NODE(base)->facility[i] == 2) {
+            if (node_of(base)->facility[i] != 0) {
+                if (node_of(base)->facility[i] == 1 || node_of(base)->facility[i] == 2) {
                     timer_bar(g->list_x, i * 0x57, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
@@ -8615,7 +8615,7 @@ void map_draw_base_list(void)
                 } else {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                 }
-                g->portrait.image = asset_get_image(6, (u8) (MENU_NODE(base)->facility[i] + 0xA), 0);
+                g->portrait.image = asset_get_image(6, (u8) (node_of(base)->facility[i] + 0xA), 0);
                 g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * 0x57);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 hud_draw_sprite(&g->portrait);
@@ -8676,10 +8676,10 @@ void map_draw_base_list(void)
         }
     } else if (g->phase == 0x28) {
         MAP_NUM_A(0, (f32) (g->list_x + 0x52), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＰＲＯＰＥＲＴＹ");
-        if (MENU_NODE(base)->shop[g->unkC47].skill != 0xFF) {
-            ui_draw_icon(skill_icon(MENU_NODE(base)->shop[g->unkC47].skill), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE0), 24.0f, 24.0f);
-            fn_8002C8CC(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x552);
-            hud_draw_msg_wrapped(g->list_x + 8, g->list_y + 0xEC, 4, 0xC, 0x16, &c, MENU_NODE(base)->shop[g->unkC47].skill + 0x819);
+        if (node_of(base)->shop[g->unkC47].skill != 0xFF) {
+            ui_draw_icon(skill_icon(node_of(base)->shop[g->unkC47].skill), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE0), 24.0f, 24.0f);
+            fn_8002C8CC(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, node_of(base)->shop[g->unkC47].skill + 0x552);
+            hud_draw_msg_wrapped(g->list_x + 8, g->list_y + 0xEC, 4, 0xC, 0x16, &c, node_of(base)->shop[g->unkC47].skill + 0x819);
         }
     } else {
         MAP_NUM_A(0, (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＣＯＭＭＥＮＴ");
@@ -9898,6 +9898,7 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
     HubBar bar;
     f32 top;
     f32 bot;
+    int k;
 
     top = 4.0f + (-240.0f + (f32) (y + 0x1A2));
     bot = 4.0f + top;
@@ -9906,18 +9907,11 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
     bar.blend = 0;
     bar.c[0][0] = bar.c[1][0] = 0x20;
     bar.c[2][0] = bar.c[3][0] = 0x80;
-    bar.c[0][2] = bar.c[0][1] = 0;
-    bar.c[0][3] = alpha;
-    bar.v[0].x = bar.v[0].y = 0.0f;
-    bar.c[1][2] = bar.c[1][1] = 0;
-    bar.c[1][3] = alpha;
-    bar.v[1].x = bar.v[1].y = 0.0f;
-    bar.c[2][2] = bar.c[2][1] = 0;
-    bar.c[2][3] = alpha;
-    bar.v[2].x = bar.v[2].y = 0.0f;
-    bar.c[3][2] = bar.c[3][1] = 0;
-    bar.c[3][3] = alpha;
-    bar.v[3].x = bar.v[3].y = 0.0f;
+    for (k = 0; k < 4; k++) {
+        bar.c[k][2] = bar.c[k][1] = 0;
+        bar.c[k][3] = alpha;
+        bar.v[k].x = bar.v[k].y = 0.0f;
+    }
     bar.v[0].y = bar.v[1].y = top;
     bar.v[2].y = bar.v[3].y = bot;
     if (t <= 0xE10) {
