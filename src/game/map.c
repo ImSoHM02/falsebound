@@ -8657,8 +8657,8 @@ void map_draw_base_list(void)
         c.g = 0x80;
         c.b = 0x10;
         if (g->phase == 0x20) {
-            if (map_refill_affordable(i = g->unkC47) != 0) {
-                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(i = g->unkC47));
+            if (map_refill_affordable(g->unkC47) != 0) {
+                MAP_NUM_C(0, (f32) (g->list_x + 0xBC), (f32) (g->list_y + 0x12A), 20.0f, 20.0f, 4.0f, &c, "%4d\x82\x66", refill_cost(g->unkC47));
             }
         }
     } else if (g->phase == 0x28) {
