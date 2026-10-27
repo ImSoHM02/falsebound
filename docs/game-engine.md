@@ -2723,6 +2723,16 @@ its 256-byte noise fill with `j` (so `j` is split before `i` and every later `j`
 per-frame glow loop as `for (j = 0; j < 3; j++) for (i = 0; i < 2; i++)` (model `j`, attach point `i`), the reverse of the
 other nests in the same function. Either change alone swaps the two glow counters' registers; both together give the target.
 
+Indexed loops leave a coalesced seed copy (lane SL266, `hud.c` `hud_draw_msg2_wrapped`/`hud_draw_msg_wrapped`, GC/1.3.2).
+A loop over `lines[j]` (array indexing, no pointer variable) is strength-reduced by the frontend into an induction pointer
+`@1900` seeded from a CSE temp of the array's address (`@1903 = lines`, made at the first loop over the array and live from
+the top of the function). The seed `@1900 = @1903` reaches the allocator as a preheader `mr` and is coalesced (no
+instruction), and the coalesced node stays a neighbour of every value live across the loop (SL238/SL249), one more than a
+hand-written `HudLine* ln = lines; ... ln++` gives with the same instructions. The HUD's wrapped-message draws index their
+line table this way: the extra neighbour pushes the `(f32) y` conversion into the allocator's second simplify sweep, which
+H2 had shown to be the whole remaining difference. Write such loops with array indexing unless the target's pointer is a
+real variable.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
