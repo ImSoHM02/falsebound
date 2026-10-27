@@ -33,11 +33,8 @@
 #define RA_FI_RD 200.0f
 
 #include "effect/lib/pool_prefix.inc"
+#include "effect/lib/funnel/fx_fnp_dead_a.inc"
 
-/* @text 0x1B4 _unresolved (size 0x488) */
-#include "effect/lib/ra/ra_unresolved.inc"
-#include "effect/lib/funnel/fx_fn_init2_ra.inc" /* @text 0x63C */
-#include "effect/lib/funnel/fx_fnp_init_ra.inc" /* @text 0xC5C */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10A0 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x123C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x14D0 */
@@ -53,6 +50,20 @@
 #include "effect/lib/funnel/fx_fnhelix_draw_r1.inc" /* @text 0x3ACC */
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3E6C */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x408C */
+/* The second part's library start, uncalled (stripped) in front of its update: its literals 256, 1.3, 0.7 sit here in
+ * the pool. Its ring radii are z164's (64 + 20 * ring, both already in the pool): z182's own 500 and 200 come only
+ * with the module's start (fx_fn_init2_ra, compiled into .init after _unresolved). */
+#undef RA_FI_R0
+#undef RA_FI_RD
+#define RA_FI_R0 64.0f
+#define RA_FI_RD 20.0f
+#define fx_fn_init2_ra fx_fn_init2_ra_lib
+#include "effect/lib/funnel/fx_fn_init2_ra.inc"
+#undef fx_fn_init2_ra
+#undef RA_FI_R0
+#undef RA_FI_RD
+#define RA_FI_R0 500.0f
+#define RA_FI_RD 200.0f
 #include "effect/lib/funnel/fx_fn_update2_ra.inc" /* @text 0x43B8 */
 #include "effect/lib/funnel/fx_fnmodel8_mtx_ra.inc" /* @text 0x49E8 */
 #include "effect/lib/funnel/fx_fnscreen_draw_ra.inc" /* @text 0x4D70 */
@@ -69,3 +80,7 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_2_z164.inc" /* @text 0x38 */
+/* @text 0x1B4 _unresolved (size 0x488) */
+#include "effect/lib/ra/ra_unresolved.inc"
+#include "effect/lib/funnel/fx_fn_init2_ra.inc" /* @text 0x63C */
+#include "effect/lib/funnel/fx_fnp_init_ra.inc" /* @text 0xC5C */
