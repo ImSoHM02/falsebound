@@ -523,7 +523,7 @@ static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         } else {
             w->lsrc = w->bpos[0];
             if (k == 0) {
-                w->lsrc.x = w->lsrc.x + 32.0f;
+                w->lsrc.x += 32.0f;
             } else {
                 w->lsrc.x = w->lsrc.x - 32.0f;
             }
@@ -663,7 +663,7 @@ static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
             if (w->flag_c != 0 && w->pc[i] < 0) {
                 w->pc[i] = 0x4000;
             } else {
-                w->pc[i] = (w->step_c * w->tick + w->pc[i]) + w->rate_c;
+                w->pc[i] += w->step_c * w->tick + w->rate_c;
             }
             if (w->pc[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
