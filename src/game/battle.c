@@ -1392,8 +1392,11 @@ void battle_update(void)
         for (i = 0; i < 2; i++) {
             battle_exp_catch_up(i);
         }
-        for (i = 0, bs = b->side; i < 2; i++, bs++) {
-            bm = bs->monster;
+        for (i = 0; i < 2; i++) {
+            BattleMonster* m;
+
+            bs = &b->side[i];
+            m = bs->monster;
             as = army_slot_get(i, bs->army_slot);
             if (as != NULL) {
                 if (as->marshal_rec != NULL) {
@@ -1404,8 +1407,8 @@ void battle_update(void)
                     bs->marshal = *as->marshal_rec;
                 }
             }
-            for (j = 0; j < 3; j++, bm++) {
-                ArmySlotMonster* sl = bm->slot;
+            for (j = 0; j < 3; j++, m++) {
+                ArmySlotMonster* sl = m->slot;
                 if (sl != NULL) {
                     if (sl->roster != NULL) {
                         bs->exp_step[j] = (sl->stats.exp - sl->roster->exp) / 90;
