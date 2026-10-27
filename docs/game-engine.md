@@ -2511,7 +2511,8 @@ every block of more than two instructions except the prologue and epilogue block
 changed (a deleted coalesced copy, a deleted dead instruction or spill code clears the block's "scheduled" flag; lane SL194: storing an
 `s32` into a `u8` field emits a truncating `rlwinm` whose `stb` is later forwarded to the untruncated register, and the allocator's
 deletion of that dead `rlwinm` reschedules the block, so a target block that kept its pre-allocation order stored a value that was
-already `u8`) plus the prologue and epilogue; every other block
+already `u8`; lane SL200: a float expression assigned straight to a `u8` field, without an `(int)` cast, has no such `rlwinm`,
+while `(int) f` before the store leaves one: `map_radar_update`'s marker alpha) plus the prologue and epilogue; every other block
 keeps its pre-allocation order to the end. A block-merge pass just before the first run joins straight blocks and drops a branch to
 an empty pad, so a two-instruction block left by it (a loop preheader `li i,0; mr iv,p`) is never reordered. Dependences: a
 register definition precedes every later use (edge latency = the producer's latency) and every later definition; a use precedes later
