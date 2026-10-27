@@ -371,7 +371,10 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   indexed const array and a local initialised aggregate (`GXColor c = {...}`, a const template) all hoist. The jump table
   of a `switch` is emitted with its function into the current `data_type` data section, so no pragma placement can split
   it from the same function's statics. Closed b177/z098/b176 `_unresolved` colours and `fx_burst_step` (exact in the six
-  unlinked includers without `FX_BURST_COLOR_QUAL`). Likely the real form of every "writable static" template.
+  unlinked includers without `FX_BURST_COLOR_QUAL`), the `_unresolved` of b049, b120, b155 (exact) and b104, b159, b160,
+  z008, z168, z175 (closer). Likely the real form of every "writable static" template, but not of every colour: in
+  `fx_bgd_portrait_draw`/`fx_hrp_portrait_draw` it drops, in `fx_bgd_chips_step`, `fx_hrp_glows_step`, `fx_halos_step` it
+  changes nothing (those stay `static const`).
 - The data pragma can go **right before `_unresolved`** instead of after `fxlib.h`: the library bodies above it keep their
   jump tables (and other writable statics) in `.data` while `_unresolved`'s writable colours go to `.rodata` (z008: `.data`
   0x20-byte table kept, `data_check` clean in the writable form; lane SL7). It does not help b176/z098: their table belongs to `_unresolved` itself (ruled 2026-10-27, hard-functions.md).
