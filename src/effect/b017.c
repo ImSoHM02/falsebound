@@ -1136,9 +1136,9 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.v[3].color.b = w->c2[2];
     q.q.v[3].color.a = w->c2[3];
     for (j = 0; j < 16; j++) {
+        c = j * w->bd.dv - tsv;
         e = (s16)((j + 1) * w->bd.dv - tsv);
         e += ov;
-        c = j * w->bd.dv - tsv;
         g = dv + e;
         d = c + dv;
         for (k = 0; k < 16; k++) {
