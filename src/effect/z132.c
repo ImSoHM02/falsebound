@@ -459,7 +459,7 @@ static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
  * destination; its phase is pushed from stage 5. Then the progress of every part advances as in fx_scr80_step.
  * (The final test `done == 2` can never be true, as in the scr80 family.)
  */
-static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
+static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     HSD_LightPointDesc desc;
@@ -486,35 +486,35 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
     sc.len = PSVECMag(&w->dir);
     a = w->src;
     b = w->dst;
-    fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
+    fx_beam_aim(ctl, &a, &b);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
-    fx_beam_mtx((FxWaveCtl*)ctl);
+    fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
     sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbit64b_place_r4(ctl, (struct FxOrbit64bWork_fxorbit64bplacer4*)w, (struct FxOrbit64bScratch_fxorbit64bplacer4*)&sc);
-    fx_disc_tables_place_r2(ctl, (struct FxDiscTabWork_fxdisctablesplacer2*)w, (struct FxDiscTabScratch_fxdisctablesplacer2*)&sc);
-    fx_band2b_place_r1(ctl, (struct FxBand2bWork_fxband2bplacer1*)w, (struct FxBand2bScratch_fxband2bplacer1*)&sc);
-    fx_model8_mtx_r6((FxWaveCtl*)ctl, (struct FxModel8Work_fxmodel8mtxr6*)w, (struct FxModel8Scratch_fxmodel8mtxr6*)&sc);
+    fx_orbit64b_place_r4((Z132Ctl*)ctl, (struct FxOrbit64bWork_fxorbit64bplacer4*)w, (struct FxOrbit64bScratch_fxorbit64bplacer4*)&sc);
+    fx_disc_tables_place_r2((Z132Ctl*)ctl, (struct FxDiscTabWork_fxdisctablesplacer2*)w, (struct FxDiscTabScratch_fxdisctablesplacer2*)&sc);
+    fx_band2b_place_r1((Z132Ctl*)ctl, (struct FxBand2bWork_fxband2bplacer1*)w, (struct FxBand2bScratch_fxband2bplacer1*)&sc);
+    fx_model8_mtx_r6(ctl, (struct FxModel8Work_fxmodel8mtxr6*)w, (struct FxModel8Scratch_fxmodel8mtxr6*)&sc);
     fx_disc_draw_r2((FxOrbView*)ctl, (struct FxDiscDrawWork_fxdiscdrawr2*)w, (struct FxDiscDrawScratch_fxdiscdrawr2*)&sc);
-    fn_30_39B8(ctl, w, &sc);
-    fx_fnscreen_draw_r3(ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr3*)w, (struct FxFnScreenScratch_fxfnscreendrawr3*)&sc);
-    fx_mb_draw_r3(ctl, (struct FxMbWork_fxmbdrawr3*)w, (struct FxMbScratch_fxmbdrawr3*)&sc);
+    fn_30_39B8((Z132Ctl*)ctl, w, &sc);
+    fx_fnscreen_draw_r3((Z132Ctl*)ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr3*)w, (struct FxFnScreenScratch_fxfnscreendrawr3*)&sc);
+    fx_mb_draw_r3((Z132Ctl*)ctl, (struct FxMbWork_fxmbdrawr3*)w, (struct FxMbScratch_fxmbdrawr3*)&sc);
     w->src = ctl->dst;
     for (k = 0; k < 2; k++) {
         w->line = k;
-        if (ctl->nb >= 3) {
+        if (((Z132Ctl*)ctl)->nb >= 3) {
             if (k == 0) {
                 w->lsrc = w->bpos[1];
             } else {
                 w->lsrc = w->bpos[2];
             }
-        } else if (ctl->nb == 2) {
+        } else if (((Z132Ctl*)ctl)->nb == 2) {
             if (k == 0) {
                 w->lsrc = w->bpos[0];
             } else {
@@ -539,20 +539,15 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         {
             Vec b;
             Vec a;
-            Vec rot;
-            Mtx m2;
-            Mtx m1;
-            Mtx m3;
-            Mtx m4;
 
             a = w->la[k];
             b = w->lb[k];
-            fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
-            Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot);
+            fx_beam_aim(ctl, &a, &b);
         }
+        fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
-        fn_30_4228(ctl, w, &sc);
-        fn_30_465C(ctl, w, &sc);
+        fn_30_4228((Z132Ctl*)ctl, w, &sc);
+        fn_30_465C((Z132Ctl*)ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
@@ -1531,7 +1526,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (ctl->frame >= 0x1E && w->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 0, &ctl->src);
-        fn_30_1650(ctl, cmd, w);
+        fn_30_1650((FxWaveCtl*)ctl, cmd, w);
     }
     if (ctl->frame >= 0x6E && w2->stage < 0xFFFF) {
         w2->stage = 0xFFFF;
