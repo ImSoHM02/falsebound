@@ -12,9 +12,12 @@
 #include "effect/lib/sprite/fx_sprites_step.inc" /* @text 0xA9C */
 #include "effect/lib/ring/fx_rings_step.inc" /* @text 0x1104 */
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1678 */
+#include "effect/lib/spline/fx_splines_step.inc" /* not called: stripped; its uv table stays in the pool */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1CDC */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x2508 */
+#include "effect/lib/tail/fx_tails_step.inc" /* not called: the linker strips it; its uv tables stay in the pool */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2A80 */
+#include "effect/lib/strip/fx_strips_step.inc" /* not called: stripped; its uv table stays in the pool */
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x309C */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
