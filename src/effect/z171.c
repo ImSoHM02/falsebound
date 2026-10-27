@@ -1428,14 +1428,16 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     GfxOT* ot;
     FxQuad1C q;
     u8 cr;
+    u8 cg;
     u8 cb;
+    u8 ca;
     FxPrim1 dead; /* the projected points go into its vertex */
     Vec c;
     f32 zr;
-    s32 i;
-    s32 base;
     s32 cur;
+    s32 i;
     s32 t;
+    s32 base;
     f32 sn;
     f32 cs;
     f32 sz;
@@ -1474,24 +1476,29 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (cur == 0) {
                 if (i % 2 != 0) {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0x80;
                 } else {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0;
                 }
             } else {
                 if (i % 2 != 0) {
                     cr = 0x80;
+                    cg = 0x80;
                     cb = 0x80;
                 } else {
                     cr = 0;
+                    cg = 0x80;
                     cb = 0x80;
                 }
             }
+            ca = s->tralpha[i];
             q.color.r = cr;
-            q.color.g = 0x80;
+            q.color.g = cg;
             q.color.b = cb;
-            q.color.a = s->tralpha[i];
+            q.color.a = ca;
             math_world_to_view(&s->trpts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->trsize[i];
