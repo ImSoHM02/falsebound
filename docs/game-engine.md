@@ -2511,6 +2511,17 @@ makes its block run through the scheduler a second time with physical registers,
 the "successors made ready" counts (`fx_line_quads`' sine copy); in a long FPU divide chain an FPU-only instruction (a parameter
 `fmr`) can issue only when the divider frees up, so its slot is fixed by the divides, not by the source order.
 
+The backend's peephole-forward pass (lane SL195) sinks an in-place `addi rN,rN,K` down its block and folds `K` into the displacement
+of each later load or store based on `rN`. It stops at the first instruction that defines register number `N` in either class: it
+compares the numbers without the register class, so a float load into `fN` ends the sinking as if `rN` were redefined. The
+uses after the stop keep `rN + K`, and the backend CSE then reaches the original value through a copy (`mr`). Whether this happens
+depends only on the virtual numbers: a frontend temp's GPR number is the count of named locals plus the frontend temps created after it,
+FPR fresh numbers start after all frontend float variables. In `map_engage_step` the two `map_unit_enter_base` inlines had the same
+code, but the side-0 one stopped after seven of its eight `base` loads (`r54` against `f54`) until one more named local (`ArmySlot* sa`)
+moved every temp up by one. Also seen there: a 4-byte struct copy computes the store address before it loads the value, where a `u32`
+store loads the value first. `MapUnit.ring_color` is a `GXColor` (RGBA `10 80 10 20` player, `80 10 10 20` enemy, `80 60 10 20`
+neutral), like the pointer's ring colour.
+
 ---
 
 ## 9. Open questions
