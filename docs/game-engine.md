@@ -2327,6 +2327,14 @@ argument's copy (lane SL193, `map.c`). The base-menu helpers `facility_price`, `
 base argument: like `missing_hp`, each finds the menu base itself after its `g = &g_map;` (`MENU_NODE(&g_map_units[2][g->menu_base])`),
 which is the only order that gives the target's registers in all six inlined copies.
 
+A run of identical stores into an array of structs can be a constant-trip `for` loop the compiler unrolled (lane SL197,
+`battle_enter`'s 18 popup resets). The frontend unrolls `for (i = 0; i < 18; i++)` by 6 through a pointer temp and the backend
+finishes the job, so no loop is left. Two things in the output show it. The counter is `int`, not `s32`: with a `long`
+counter the frontend does not fold the first `0 < 18` test, and a `li 0; cmpwi; bge` guard is left in front of the stores.
+The stores also schedule differently: they go through a pointer that changes, so the scheduler treats each one as touching
+the whole object and chains them to the later stores into the same struct. The constants then come out in first-use order,
+mixed in between the stores, where separately written statements schedule all the `li`s first.
+
 Stack layout under GC/1.3.2: address-taken locals are sorted ascending by their size rounded up to a power of two (4, 8, 16, 32, 64,
 128 ...). Equal sizes go in reverse declaration order, and block-scope and inlined locals come after function-scope ones. So an
 unused hole in a frame is always the unused part of a real object, such as an array declared longer than the code uses (`f32 depth[4]`
