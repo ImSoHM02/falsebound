@@ -2607,6 +2607,11 @@ own counters (`map_draw_3d`'s unit-ring and pointer-ring loops, the second with 
 helper's locals the declaration order counts (`int side, i, k` there). (2) `a->pos = b->pos = c.pos;` stores `b`'s words
 and reloads them for `a` exactly like two statements, but without the frontend CSE temp for `&b->pos` that two statements
 make; that temp is one more neighbour of every value live across the copy (here it pushed loop 2's counters to K = 29).
+This lever needs a unit whose inline mode inlines: `battle.c` is `-inline off` (lane SL235: built with `-inline deferred`,
+`battle_draw_hud` and `battle_popups_draw` inline HSD's `HSD_CObjGetViewingMtxPtrDirect`, which the target calls), so a
+repeated block there is a macro over the caller's locals. Within such a macro a value kind may have its own local: in
+`battle_affinity_drift` the upward sum in `u_` (declared last), separate from the downward `r_`, lets the first
+expansion's sum web keep a name (numbered below `t_`), as the allocator simulation required.
 
 Loop counter types (lane SL226): the frontend shares one temp for the start address of several loops' pointer IVs over the
 same array only when the loops' counters have the same type (`int` and `s32`/`long` loops are kept apart), and a counter

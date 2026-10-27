@@ -3642,7 +3642,8 @@ void battle_exp_catch_up(s32 side)
 
 /* @fn battle_affinity_drift */
 /* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (the original expanded this inline six times,
-   on the caller's function-scope t_/c_/r_/m_: their webs share registers across the expansions). */
+   on the caller's function-scope t_/c_/r_/m_/u_: their webs share registers across the expansions; the upward sum has its own
+   u_, declared last, so the first expansion's sum keeps that name and is numbered below t_). */
 #define BOND_MOVE(dst, src, i, step)                          \
     do {                                                      \
         t_ = (src)->aff[i];                                       \
@@ -3659,9 +3660,9 @@ void battle_exp_catch_up(s32 side)
             }                                                 \
             (dst)->aff[i] = t_;                               \
         } else {                                              \
-            r_ = c_ + (step);                                 \
-            if (EFFECT_MAX0(r_) < t_) {                       \
-                t_ = EFFECT_MAX0(r_);                         \
+            u_ = c_ + (step);                                 \
+            if (EFFECT_MAX0(u_) < t_) {                       \
+                t_ = EFFECT_MAX0(u_);                         \
             }                                                 \
             (dst)->aff[i] = t_;                               \
         }                                                     \
@@ -3678,6 +3679,7 @@ void battle_affinity_drift(s32 side, s32 mon, s32 marshal_step, s32 monster_step
     u32 c_;
     s32 r_;
     s32 m_;
+    s32 u_;
 
     if (side != 0 || as == NULL || as->marshal_rec == NULL) {
         return;
