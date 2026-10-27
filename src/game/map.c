@@ -1849,9 +1849,9 @@ void map_script_step(void)
             marshal_set_army_slot(0, CB_066c(3), 8);
             marshal_set_unlocked(0, CB_066c(3), 0);
         } else {
-            int i = 0;
+            op = 0;
             do {
-                Formation* f = formation_get(0, i);
+                Formation* f = formation_get(0, op);
                 if (f->monster[0] == CB_066c(3)) {
                     f->monster[0] = MONSTER_NONE;
                 }
@@ -1861,8 +1861,8 @@ void map_script_step(void)
                 if (f->monster[2] == CB_066c(3)) {
                     f->monster[2] = MONSTER_NONE;
                 }
-                i++;
-            } while (i < 0xA);
+                op++;
+            } while (op < 0xA);
             roster_set_formation(0, CB_066c(3), 0xA);
             monster_set_owned(0, CB_066c(3), 0);
         }
