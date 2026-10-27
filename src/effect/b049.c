@@ -21,6 +21,14 @@
 #include "effect/lib/debris/fx_motes_step.inc" /* uncalled */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x4DD4 */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x580C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_empty.inc" /* @text 0x4 */
 /* @text 0x8 _unresolved (size 0xF3C) */
