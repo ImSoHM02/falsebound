@@ -1103,8 +1103,8 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     ou = w->ou;
     ov = w->ov;
     q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
+    q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
