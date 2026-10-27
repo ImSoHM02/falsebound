@@ -879,23 +879,24 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 /* @text 0x3908 */
 /*
  * Places the six helices (proposed name fx_b022_helix_place): helix i (64 points) round the base of column i, its
- * radius rad_h times the helix progress, both angles turning with spin_h per frame. A helix whose progress is below
+ * radius rad_h times the helix progress, both angles turning with spin_h per frame; the first angle's sine goes to
+ * z and the circle of the second lies in x/y. A helix whose progress is below
  * 0 is marked not to be drawn; the original never sets the mark otherwise, so the draw reads whatever the stack
  * held there (on PC the mark is set to 1 first).
  */
 static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
 {
-    s32 base;
     s32 i;
+    s32 base;
     s32 k;
     s32 t;
-    s32 a1;
-    s32 a2;
-    f32 r;
+    f32 rh;
     f32 y;
     f32 c;
+    f32 r;
 
     base = w->spin_h * w->frame;
+    rh = w->rad_h;
     for (i = 0; i < 6; i++) {
 #ifdef TARGET_PC
         s->live_h[i] = 1;
@@ -905,19 +906,15 @@ static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
             t = 0;
             s->live_h[i] = 0;
         }
-        a1 = base;
-        a2 = base;
         s->org_h[i] = s->ends[i][0];
-        r = (w->rad_h * (f32)t) / 16384.0f;
         for (k = 0; k < 64; k++) {
-            y = r * math_sin(a1);
-            c = r * math_sin(a1 + 0x4000);
-            s->helix[i][k].x = c * math_sin(a2);
-            s->helix[i][k].z = c * math_sin(a2 + 0x4000);
-            s->helix[i][k].y = y;
+            r = (rh * (f32)t) / 16384.0f;
+            y = r * math_sin(base + k * 0x6385);
+            c = r * math_sin(base + k * 0x6385 + 0x4000);
+            s->helix[i][k].x = c * math_sin(base + k * 0x9364);
+            s->helix[i][k].y = c * math_sin(base + k * 0x9364 + 0x4000);
+            s->helix[i][k].z = y;
             PSVECAdd(&s->org_h[i], &s->helix[i][k], &s->helix[i][k]);
-            a2 += 0x9364;
-            a1 += 0x6385;
         }
         s->alpha_h[i] = w->ah;
     }
