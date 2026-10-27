@@ -2628,6 +2628,13 @@ makes the parameter a web of that local instead, which changes only that value's
 as a source form when the local is never read, 2026-10-28, so the original's reason is still unknown). A field
 re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
 
+No inlining at all in `-inline off,deferred` units (lane SL236, toy compiles and `battle.c`): under `-inline off` even an explicit
+`static inline` function is called with `bl`, while `-inline deferred` expands it. `battle.c`'s mode is proven by the target, not
+just untested: its two calls to the HSD header inline `HSD_CObjGetViewingMtxPtrDirect` (`cobj.h`) stay `bl` in the original, and
+`-inline deferred` expands them (the HSD units built with inlining, `lobj`/`shadow`/`tobj`/`displayfunc`, have no call). So the
+inlined-helper and inlined-argument mechanisms (SL230, SL231) cannot exist in `battle.c` (nor in `model`, `thp`, `ui`, `card_menu`,
+`event`, `text`, `title`): a value whose dump number fits only an inline-time temp has another cause there.
+
 Pointer steps in the frontend (lane SL232, `map_heal_affordable` dumps, GC/1.3.2): code generation for `p = <expr>` writes the
 outermost operation straight into `p`'s register, so an in-place `add rX; addi rX,rX,12` needs two separate definitions of `p` to
 reach code generation. Two frontend passes usually merge them first: copy propagation folds a plain second assignment
