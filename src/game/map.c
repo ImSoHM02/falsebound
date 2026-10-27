@@ -6488,12 +6488,11 @@ void map_radar_update(void)
 {
     MapScene* g = &g_map;
     f32 hw;
-    f32 inv;
     f32 ox;
     f32 oy;
     f32 half;
-    f32 bx;
     f32 hp;
+    f32 inv;
     int i;
 
     if (TestBit(g->radar_flags, 0xB)) {
@@ -6558,21 +6557,21 @@ void map_radar_update(void)
     hw = g->radar_sprite[0].s.w / 2.0f;
     inv = 1440.0f / hw;
     half = g->radar_sprite[1].s.w / 2.0f;
-    ox = -320.0f + (f32) (g->radar_x + 5) + hw;
+    ox = -320.0f + (f32) (g->radar_x + 5) + g->radar_sprite[0].s.w / 2.0f;
     oy = (g->radar_sprite[0].s.h / 2.0f) + (-240.0f + (f32) (g->radar_y + 5));
     ui_draw_frame_alpha(1, (f32) g->radar_x, (f32) g->radar_y, (f32) ((int) g->radar_sprite[0].s.w + 0xA), (f32) ((int) g->radar_sprite[0].s.h + 0xA),
                 g->radar_alpha);
     g->radar_sprite[0].s.image = asset_get_image(g->radar_sprite[0].s.group, g->radar_sprite[0].s.index, g->radar_sprite[0].s.sub);
     hud_draw_sprite(&g->radar_sprite[0].s);
-    bx = ox - half;
+    hw = ox - half;
     half = oy - half;
     for (i = 0; i < g->node_count; i++) {
-        g->radar_sprite[3].s.x = (f32) (int) (bx + g_map_units[2][i].x / inv);
+        g->radar_sprite[3].s.x = (f32) (int) (hw + g_map_units[2][i].x / inv);
         g->radar_sprite[3].s.y = (f32) (int) (half + g_map_units[2][i].z / inv);
         hud_draw_sprite(&g->radar_sprite[3].s);
     }
     for (i = 0; i < g->player_units; i++) {
-        g->radar_sprite[1].s.x = (f32) (int) (bx + g_map_units[0][i].x / inv);
+        g->radar_sprite[1].s.x = (f32) (int) (hw + g_map_units[0][i].x / inv);
         g->radar_sprite[1].s.y = (f32) (int) (half + g_map_units[0][i].z / inv);
         if (TestBit(g_map_units[0][i].flags, 9)) {
             if (g->unk4 % 30 < 15) {
@@ -6585,19 +6584,19 @@ void map_radar_update(void)
         }
         if (!TestBit(g_map_units[0][i].flags, 4)) {
             if (TestBit(g_map_units[0][i].flags, 1)) {
-                g->radar_line.c0.a = g->radar_line.c1.a = g->radar_alpha;
-                hp = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].x / inv);
+                hp = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (hw + g_map_units[0][i].x / inv);
                 g->radar_line_pts[0].x = hp;
                 g->radar_line_pts[0].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (half + g_map_units[0][i].z / inv);
-                g->radar_line_pts[1].x = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (bx + g_map_units[0][i].target_x / inv);
+                g->radar_line_pts[1].x = g->radar_sprite[1].s.w / 2.0f + (f32) (int) (hw + g_map_units[0][i].target_x / inv);
                 g->radar_line_pts[1].y = g->radar_sprite[1].s.h / 2.0f + (f32) (int) (half + g_map_units[0][i].target_z / inv);
+                g->radar_line.c0.a = g->radar_line.c1.a = g->radar_alpha;
                 hud_draw_polyline(&g->radar_line);
             }
             hud_draw_sprite(&g->radar_sprite[1].s);
         }
     }
     for (i = 0; i < g->enemy_units; i++) {
-        g->radar_sprite[2].s.x = (f32) (int) (bx + g_map_units[1][i].x / inv);
+        g->radar_sprite[2].s.x = (f32) (int) (hw + g_map_units[1][i].x / inv);
         g->radar_sprite[2].s.y = (f32) (int) (half + g_map_units[1][i].z / inv);
         if (!TestBit(g_map_units[1][i].flags, 4)) {
             hud_draw_sprite(&g->radar_sprite[2].s);
@@ -6606,7 +6605,7 @@ void map_radar_update(void)
     hp = g->radar_sprite[4].s.w / 2.0f;
     g->radar_sprite[4].s.x = (f32) (int) ((ox - hp) + g->pointer.pos.x / inv);
     g->radar_sprite[4].s.y = (f32) (int) ((oy - hp) + g->pointer.pos.z / inv);
-    g->radar_sprite[4].s.color[3] = (int) ((f32) g->radar_alpha * 0.0078125f * (f32) map_radar_blink);
+    g->radar_sprite[4].s.color[3] = (f32) map_radar_blink * ((f32) g->radar_alpha / 128.0f);
     hud_draw_sprite(&g->radar_sprite[4].s);
     if (g->unk4 % 15 < 8) {
         step_down_u8(&map_radar_blink, 0x20, 7);
