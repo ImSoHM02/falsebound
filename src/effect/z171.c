@@ -661,17 +661,20 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
  */
 static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     Z171Scratch sc;
     FxPrim1 dead;
-    f32 za;
-    f32 zb;
-    Vec a;
-    Vec b;
-    Vec rot;
-    Mtx m2;
-    Mtx m1;
-    Mtx m3;
     Mtx m4;
+    Mtx m3;
+    Mtx m1;
+    Mtx m2;
+    HSD_LightPointDesc desc;
+    Vec b;
+    Vec a;
+    Vec d;
+    Vec rot;
+    f32 z[2];
+    f32 len;
     GfxOT* ot;
     s32 i;
     s32 k;
@@ -689,10 +692,10 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &za);
-    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &zb);
-    if (za < zb) {
-        w->depth = za;
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &z[0]);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &z[1]);
+    if (z[0] < z[1]) {
+        w->depth = z[0];
     } else {
         w->depth = 0.0f;
     }
@@ -707,7 +710,11 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         sc.len = PSVECMag(&w->ldir);
         a = w->lsrc;
         b = w->ldst;
-        fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
+        PSVECSubtract(&b, &a, &d);
+        len = fx_sqrtf(d.x * d.x + d.z * d.z);
+        ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
+        ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        ctl->rz = 0;
         sc.head.x = w->lsrc.x + w->ldir.x * (f32)w->mprog[k] / 16384.0f;
         sc.head.y = w->lsrc.y + w->ldir.y * (f32)w->mprog[k] / 16384.0f;
         sc.head.z = w->lsrc.z + w->ldir.z * (f32)w->mprog[k] / 16384.0f;
@@ -745,9 +752,9 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->depth));
     }
     if (w->stage > 0 && w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
+        desc = desc_tpl;
         w->light_pos = w->ldst;
         if (w->light_ph == 1) {
             if (w->light_lv <= 0x4000) {
@@ -814,23 +821,14 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     if (w->stage >= 4) {
         for (k = 0; k < 2; k++) {
-            for (i = 0; i < 40; i++) {
-                w->ptr[k][i * 2] += w->rate_tr;
-                if (w->ptr[k][i * 2] >= 0x4000) {
+            for (i = 0; i < 80; i++) {
+                w->ptr[k][i] += w->rate_tr;
+                if (w->ptr[k][i] >= 0x4000) {
                     if (w->tstage[k] < 4) {
-                        w->ptr[k][i * 2] -= 0x4000;
-                        w->trail[k][i * 2] = w->mid[k];
+                        w->ptr[k][i] -= 0x4000;
+                        w->trail[k][i] = w->mid[k];
                     } else {
-                        w->ptr[k][i * 2] = 0x4000;
-                    }
-                }
-                w->ptr[k][i * 2 + 1] += w->rate_tr;
-                if (w->ptr[k][i * 2 + 1] >= 0x4000) {
-                    if (w->tstage[k] < 4) {
-                        w->ptr[k][i * 2 + 1] -= 0x4000;
-                        w->trail[k][i * 2 + 1] = w->mid[k];
-                    } else {
-                        w->ptr[k][i * 2 + 1] = 0x4000;
+                        w->ptr[k][i] = 0x4000;
                     }
                 }
             }
@@ -856,23 +854,14 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         }
     }
     if (w->stage >= 5) {
-        for (i = 0; i < 50; i++) {
-            w->pe[i * 2] += w->rate_e;
-            if (w->pe[i * 2] >= 0x4000) {
+        for (i = 0; i < 100; i++) {
+            w->pe[i] += w->rate_e;
+            if (w->pe[i] >= 0x4000) {
                 if (w->stage < 0xFFFE) {
-                    w->pe[i * 2] -= 0x4000;
-                    w->pose[i * 2] = w->ldst;
+                    w->pe[i] -= 0x4000;
+                    w->pose[i] = w->ldst;
                 } else {
-                    w->pe[i * 2] = 0x4000;
-                }
-            }
-            w->pe[i * 2 + 1] += w->rate_e;
-            if (w->pe[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
-                    w->pe[i * 2 + 1] -= 0x4000;
-                    w->pose[i * 2 + 1] = w->ldst;
-                } else {
-                    w->pe[i * 2 + 1] = 0x4000;
+                    w->pe[i] = 0x4000;
                 }
             }
         }
@@ -932,41 +921,26 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     for (k = 0; k < 2; k++) {
         span = w->span_o * 8 + 0x4000;
-        for (i = 0; i < 16; i++) {
+        for (i = 0; i < 32; i++) {
             if (w->tstage[k] != 0) {
-                w->po[k][i * 2] += w->rate_o;
-                if (span < w->po[k][i * 2]) {
+                w->po[k][i] += w->rate_o;
+                if (span < w->po[k][i]) {
                     if (w->tstage[k] < 0xFFFE) {
-                        w->po[k][i * 2] -= span;
-                        w->lapo[k][i * 2] += 1;
+                        w->po[k][i] -= span;
+                        w->lapo[k][i] += 1;
                     } else {
-                        w->po[k][i * 2] = span;
-                    }
-                }
-            }
-            if (w->tstage[k] != 0) {
-                w->po[k][i * 2 + 1] += w->rate_o;
-                if (span < w->po[k][i * 2 + 1]) {
-                    if (w->tstage[k] < 0xFFFE) {
-                        w->po[k][i * 2 + 1] -= span;
-                        w->lapo[k][i * 2 + 1] += 1;
-                    } else {
-                        w->po[k][i * 2 + 1] = span;
+                        w->po[k][i] = span;
                     }
                 }
             }
         }
     }
-    if (w->tstage[0] >= 4) {
-        w->mprog[0] += w->mrate[0];
-        if (w->mprog[0] >= 0x4000) {
-            w->mprog[0] = 0x4000;
-        }
-    }
-    if (w->tstage[1] >= 4) {
-        w->mprog[1] += w->mrate[1];
-        if (w->mprog[1] >= 0x4000) {
-            w->mprog[1] = 0x4000;
+    for (k = 0; k < 2; k++) {
+        if (w->tstage[k] >= 4) {
+            w->mprog[k] += w->mrate[k];
+            if (w->mprog[k] >= 0x4000) {
+                w->mprog[k] = 0x4000;
+            }
         }
     }
     fin = 0;
@@ -974,25 +948,15 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         if (w->stage <= 0xFFFE) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFE) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->posd[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->posd[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->posd[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }
