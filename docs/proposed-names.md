@@ -196,3 +196,9 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z020 `fn_10_3374` | `fx_mb_draw_z020` | likely | the shell draw (16 rings of the `fx_mb_draw` body on z020's work area) |
 | z020 `fn_10_4F08` | `fx_hand_sparks_draw_z020` | likely | the 2 x 80 rising sparks at the hands, a tinted square then a textured cell from a 4 x 2 atlas |
 | z020 `fn_10_48`, z171 `fn_37_48` | `fx_z020_init_models`, `fx_z171_init_models` | likely | the start-of-effect controller reset and the model/target lists (elf and the two hand monsters) |
+| z042 `fn_15_3C54` | `fx_vz069_water_place_z042` | likely | the `fx_vz069_water_place` body with a 1000 x 1200 grid and a per-row/per-column lift |
+| z042 `fn_15_1AE4` | `fx_z042_sheet_place` | likely | the sloping water sheet (flat, slope, curl) and its wave-moved second layer |
+| z042 `fn_15_2258` | `fx_z042_sheet_draw` | likely | the sheet as textured quads, then as screen-copy quads |
+| z042 `fn_15_2874`, `fn_15_2A48` | `fx_z042_drop_rings_place`, `_draw` | likely | the drop rings on the sheet: placement and their atlas squares |
+| z042 `fn_15_3134`, `fn_15_3370` | `fx_z042_wall_place`, `fx_z042_wall_draw` | likely | the wobbled screen-plane wall and its screen-copy draw |
+| z042 `fn_15_376C`, `fn_15_38F8` | `fx_z042_rise_place`, `fx_z042_rise_draw` | likely | the 80 rising drops on the screen plane |
