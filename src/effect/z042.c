@@ -488,10 +488,8 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     zb = 600.0f - (1200.0f * (f32)w->drop) / 16384.0f;
     a24 = a19 * (f32)(0x4000 - lv);
     for (i = 0; i <= 16; i++) {
-        m = 0;
-        m2 = 0;
         x = 1000.0f * (f32)i;
-        for (j = 0; j <= 16; j++) {
+        for (j = 0, m = 0, m2 = 0; j <= 16; j++) {
             k = (w->seed_rate * 0x358) % 0x1536;
             if (j < w->col0) {
                 a = s->slv[0] + s->slv[1];
@@ -553,7 +551,7 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             }
             s->sheet[i][j] = p;
             if (ctl->src.z < 0.0f) {
-                s->sheet[i][j].z = s->sheet[i][j].z * -1.0f;
+                s->sheet[i][j].z *= -1.0f;
             }
             s->sheet2[i][j] = p;
             off.x = 4.0f * math_sin((0x7523 - seed) + k);
@@ -561,7 +559,7 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             off.z = 4.0f * math_sin((0xD533 - seed) - k);
             PSVECAdd(&off, &s->sheet2[i][j], &s->sheet2[i][j]);
             if (ctl->src.z < 0.0f) {
-                s->sheet2[i][j].z = s->sheet2[i][j].z * -1.0f;
+                s->sheet2[i][j].z *= -1.0f;
             }
             if (a > 0x80) {
                 a = 0x80;
