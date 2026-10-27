@@ -145,11 +145,11 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     }
     end = base + snd->end_addr;
     cur = base + snd->cur_addr;
-    ratio = snd->sample_rate << 16;
     ad = &v->vpb->pb.adpcm;
     vl = ((v->mix_vol * (0x80 - v->pan)) & 0x3FFF) << 2;
     pn = v->pan;
     mv = v->mix_vol;
+    ratio = snd->sample_rate << 16;
     vp->pb.addr.loopFlag = lf;
     vp->pb.addr.format = snd->format;
     vp->pb.addr.loopAddressHi = loop >> 16;
