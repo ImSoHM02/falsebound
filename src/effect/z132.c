@@ -153,7 +153,7 @@ typedef struct Z132BeamScratch {
     /* 0x0010 */ Vec pts[32][9];
     /* 0x0D90 */ f32 size[32][9];
     /* 0x1210 */ u8 alpha[32];
-    /* 0x1230 */ u8 rest[0x2E38 - 0x1230];
+    /* 0x1230 */ u8 rest[0x2E18 - 0x1230];
 } Z132BeamScratch;
 
 /*
