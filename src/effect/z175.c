@@ -363,8 +363,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 s32 d;
 
                 d = (rand() >> 4) & 7;
-                w->flakes[slot].life_max = 0x2A;
-                w->flakes[slot].life = 0x2A;
+                w->flakes[slot].life = w->flakes[slot].life_max = 0x2A;
                 w->flakes[slot].delay = d;
                 w->flakes[slot].spin[0] = (rand() >> 4) & 0x1F;
                 w->flakes[slot].spin[1] = (rand() >> 4) & 0x1F;
@@ -431,8 +430,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 6; i++) {
             slot = fx_find_free_rkt_prism_z175(w->prisms, 50);
             if (slot >= 0) {
-                w->prisms[slot].life_max = 8;
-                w->prisms[slot].life = 8;
+                w->prisms[slot].life = w->prisms[slot].life_max = 8;
                 w->prisms[slot].delay = 0;
                 w->prisms[slot].flags = 0x43;
                 w->prisms[slot].target = w->target;
