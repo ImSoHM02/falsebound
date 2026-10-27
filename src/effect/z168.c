@@ -176,7 +176,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->center.y = (w->mid[0].y + w->mid[1].y + w->mid[2].y) / 3.0f;
         w->center.z = (w->mid[0].z + w->mid[1].z + w->mid[2].z) / 3.0f;
         w->center2 = w->center;
-        w->center2.z = w->center2.z * -1.0f;
+        w->center2.z *= -1.0f;
         break;
     case 0x8C:
         for (i = 0; i < 3; i++) {
@@ -326,8 +326,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             model_set_pos(w->slot[i], &w->mpos[i]);
             model_play_anim(w->slot[i], 0);
-            n = (rand() >> 4) % 32 * 200;
-            model_set_frame0(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
+            model_set_frame0(w->slot[i], 32.0f + (f32)((rand() >> 4) % 32 * 200 - 3200) / 100.0f);
         }
         cam_stop_model_cam();
         break;
@@ -369,7 +368,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0x97 && w->frame < 0xB2) {
-        for (n = 0; n < 6; n++) {
+        for (i = 0; i < 6; i++) {
             slot = fx_find_free_hrp_prism(w->hprisms, 40);
             if (slot >= 0) {
                 h = ((rand() >> 4) & 3) + 8;
@@ -377,7 +376,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->hprisms[slot].delay = 0;
                 w->hprisms[slot].flags = 0x43;
                 w->hprisms[slot].half = 0.5f + (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
-                switch (n % 3) {
+                switch (i % 3) {
                 case 0:
                     w->hprisms[slot].c2 = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                     w->hprisms[slot].c1 = (GXColor){ 0x60, 0x60, 0x80, 0x50 };
