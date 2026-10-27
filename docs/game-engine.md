@@ -2579,6 +2579,13 @@ anchor and the hoisted bases, is the second simplify sweep. A value whose neighb
 sweep reaches it (the 12 volatile machine registers count, and higher-numbered neighbours are not pushed yet) waits for sweep 2 and so
 takes a high saved register. A loop counter that is a later web (an `@` temp) live across an inner loop full of short-lived copy temps
 reaches exactly 29 and lands there; one interfering value less puts it back in sweep 1 and it is coloured last.
+Range-split webs of reused locals (lane SL223, `map_script_step` dump): the frontend numbers the later webs of each local as one
+group, and the groups come in the order of the locals' first use in the function (the first-used local's group is numbered highest,
+just below the CSE temps): in `map_script_step` `op` (assigned before the `switch`), then `cmd` (first case), then `i` (first loop).
+Since the top sweep colours in descending vreg order, which variable a loop counter belongs to decides whether it is coloured before
+or after the command pointers of the other cases. A float-to-`s32` conversion written at both uses (`math_sin((s32) (...))` twice,
+the `range_ring_init` form) is one frontend CSE temp, numbered above every split web; the same expression with `(int)` is not CSE'd
+(6 words longer).
 
 ---
 

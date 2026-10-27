@@ -1340,7 +1340,8 @@ void map_script_step(void)
     MissionScript* script;
     HubScript* ctx;
     HubCmd* cmd;
-    int op;
+    int op; /* the opcode, then the counter of the loops in cases 29, 32, 33, 36, 45 and 61 (the original's register colouring:
+               these counters' webs are numbered with op's, above the command pointers', and the other loops' with i's below them) */
     int i;
 
     script = map_get_script();
@@ -1640,11 +1641,11 @@ void map_script_step(void)
         } else {
             ((MapNode*) g_map_units[2][CB_066c(2)].data)->facility[1] = CB_066c(4) + 1;
         }
-        for (i = 0; i < 2; i++) {
+        for (op = 0; op < 2; op++) {
             MapNode* n = NODE_066c(CB_066c(2));
-            u8 k = n->facility[i];
+            u8 k = n->facility[op];
             if (k == 1 || k == 2) {
-                ((MapNode*) g_map_units[2][CB_066c(2)].data)->timer[i] = HSD_Rand() % 3600;
+                ((MapNode*) g_map_units[2][CB_066c(2)].data)->timer[op] = HSD_Rand() % 3600;
             }
         }
         ctx->pc++;
@@ -1686,22 +1687,22 @@ void map_script_step(void)
 
         cmd = ctx->cmd;
         if (g->mode != 9) {
-            for (i = 0; i < g->player_units; i++) {
+            for (op = 0; op < g->player_units; op++) {
                 Formation* f;
                 u8 id;
 
-                id = ((ArmySlot*) g_map_units[0][i].data)->id;
+                id = ((ArmySlot*) g_map_units[0][op].data)->id;
                 f = formation_get(id >> 4, id & 0xF);
-                if (f != NULL && TestBit(g_map_units[0][i].flags, 0) && f->marshal == CB_066c(3)) {
+                if (f != NULL && TestBit(g_map_units[0][op].flags, 0) && f->marshal == CB_066c(3)) {
                     g->mode = MAPMODE_ENGAGE;
                     g->unk8 = 0;
                     g->phase = 0;
-                    ENGAGE_066c(i, CB_066c(5), 0xFF)
+                    ENGAGE_066c(op, CB_066c(5), 0xFF)
                     g_map_units[1][CB_066c(5)].x = script->placement[8 + CB_066c(5)].x;
                     g_map_units[1][CB_066c(5)].z = script->placement[8 + CB_066c(5)].z;
                     map_terrain_at((Vec*) &g_map_units[1][CB_066c(5)].x);
-                    g->unk48[0] = g_map_units[0][i].x;
-                    g->unk48[2] = g_map_units[0][i].z;
+                    g->unk48[0] = g_map_units[0][op].x;
+                    g->unk48[2] = g_map_units[0][op].z;
                     g->unk74 = map_terrain_at((Vec*) g->unk48);
                     game_set_flags(game_get_flags() | 0x400);
                     return;
@@ -1738,19 +1739,19 @@ void map_script_step(void)
         p.z = (f32) CS_066c(4);
         map_terrain_at(&p);
         if (g->mode != 9) {
-            for (i = 0; i < g->player_units; i++) {
+            for (op = 0; op < g->player_units; op++) {
                 f32 reach;
 
-                if (TestBit(g_map_units[0][i].flags, 0)) {
-                    reach = (f32) CW_066c(6) + g_map_units[0][i].radius;
-                    if (vec_distance((Vec*) &g_map_units[0][i].x, &p) <= reach) {
+                if (TestBit(g_map_units[0][op].flags, 0)) {
+                    reach = (f32) CW_066c(6) + g_map_units[0][op].radius;
+                    if (vec_distance((Vec*) &g_map_units[0][op].x, &p) <= reach) {
                         g->mode = MAPMODE_ENGAGE;
                         g->unk8 = 0;
                         g->phase = 0;
-                        ENGAGE_066c(i, CB_066c(0xA), 0xFF)
+                        ENGAGE_066c(op, CB_066c(0xA), 0xFF)
                         g_map_units[1][CB_066c(0xA)].pos = p;
-                        g->unk48[0] = g_map_units[0][i].x;
-                        g->unk48[2] = g_map_units[0][i].z;
+                        g->unk48[0] = g_map_units[0][op].x;
+                        g->unk48[2] = g_map_units[0][op].z;
                         g->unk74 = map_terrain_at((Vec*) g->unk48);
                         if (CB_066c(0xB) != 0xFF) {
                             g->unk74 = CB_066c(0xB);
@@ -1828,9 +1829,9 @@ void map_script_step(void)
             roster_init_from_def(CB_066c(5), monster_def_get(CW_066c(2)), roster_get(0, CW_066c(2)));
             monster_set_owned(0, CW_066c(2), 1);
             if (CB_066c(6) != 0) {
-                g->popup[1].flags |= 1;
                 g->flags |= 1;
                 map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+                g->popup[1].flags |= 1;
                 g->popup[1].flags |= 0x4000;
                 g->popup[1].mode = 0;
                 g->popup[1].value = CW_066c(2);
@@ -1849,9 +1850,9 @@ void map_script_step(void)
             marshal_set_army_slot(0, CB_066c(3), 8);
             marshal_set_unlocked(0, CB_066c(3), 0);
         } else {
-            int i = 0;
+            op = 0;
             do {
-                Formation* f = formation_get(0, i);
+                Formation* f = formation_get(0, op);
                 if (f->monster[0] == CB_066c(3)) {
                     f->monster[0] = MONSTER_NONE;
                 }
@@ -1861,8 +1862,8 @@ void map_script_step(void)
                 if (f->monster[2] == CB_066c(3)) {
                     f->monster[2] = MONSTER_NONE;
                 }
-                i++;
-            } while (i < 0xA);
+                op++;
+            } while (op < 0xA);
             roster_set_formation(0, CB_066c(3), 0xA);
             monster_set_owned(0, CB_066c(3), 0);
         }
@@ -1885,9 +1886,9 @@ void map_script_step(void)
                     snd_play(0x8704);
                     snd_play(0x8705);
                 }
+                g->flags |= 0x20000000;
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
-                g->flags |= 0x20000000;
                 g->popup[0].flags |= 0x4000;
                 g->popup[0].value = script->node[7].unkB[5] * 10;
                 spent = map_army_rating();
@@ -1918,9 +1919,9 @@ void map_script_step(void)
     case 40:
         cmd = ctx->cmd;
         if (CB_066c(2) != 0) {
-            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
             g->unk8 = 0;
             g->phase = 0;
+            map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
             g_map_camera.timer = 0xF;
@@ -2198,11 +2199,12 @@ void map_script_step(void)
         CU_066c.unkC4 = 0;
         CU_066c.ring_color = col[CB_066c(2)];
         CU_066c.ring_radius = CU_066c.radius;
-        for (i = 0; i < 0x20; i++) {
-            int ang = (int) (32768.0f * (0.2026834f * (f32) i) / 3.1415927f);
-            CU_066c.ring[i].x = CU_066c.ring_radius * math_sin(ang);
-            CU_066c.ring[i].z = CU_066c.ring_radius * math_sin(ang + 0x4000);
-            CU_066c.ring[i].y = 0.0f;
+        /* The ring loop counts with op (dead after the dispatch; its later web is numbered above the command pointers'), and the angle is
+         * written at both uses as in range_ring_init (one frontend CSE temp, coloured before the unit address of the second point). */
+        for (op = 0; op < 0x20; op++) {
+            CU_066c.ring[op].x = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f));
+            CU_066c.ring[op].z = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f) + 0x4000);
+            CU_066c.ring[op].y = 0.0f;
         }
         CU_066c.ring_pulse = 0.5f;
         ctx->pc++;
@@ -2517,15 +2519,15 @@ void map_script_step(void)
     case 61: {
 
         cmd = ctx->cmd;
-        for (i = 0; i < g->player_units; i++) {
+        for (op = 0; op < g->player_units; op++) {
             Formation* f;
             u8 id;
 
-            id = ((ArmySlot*) g_map_units[0][i].data)->id;
+            id = ((ArmySlot*) g_map_units[0][op].data)->id;
             f = formation_get(id >> 4, id & 0xF);
             if (f != NULL && CW_066c(2) == f->marshal
-                && (CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[1].id
-                    || CW_066c(4) == ((ArmySlot*) g_map_units[0][i].data)->monster[2].id)
+                && (CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[1].id
+                    || CW_066c(4) == ((ArmySlot*) g_map_units[0][op].data)->monster[2].id)
                 && CW_066c(6) != 0) {
                 map_script_call(CW_066c(6));
                 break;
