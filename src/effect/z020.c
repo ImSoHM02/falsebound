@@ -956,18 +956,18 @@ static void fn_10_30CC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     f32 r1;
     f32 ra;
     f32 rb;
-    s32 g;
     s32 k;
-    s32 ph;
+    u32 ph;
     s32 ang;
-    s32 ang2;
-    s32 i;
     s32 j;
+    s32 i;
+    s32 ang2;
     u8 c;
+    s32 tmpph;
 
-    g = w->grow[w->beam];
-    r0 = (w->mb_r0 * (f32)g) / 16384.0f;
-    r1 = (w->mb_r1 * (f32)g) / 16384.0f;
+    tmpph = w->mb_spin * w->frame;
+    r0 = (w->mb_r0 * (f32)w->grow[w->beam]) / 16384.0f;
+    r1 = (w->mb_r1 * (f32)w->grow[w->beam]) / 16384.0f;
     if (w->frame % 2 != 0) {
         r0 *= 1.05f;
         r1 *= 1.05f;
@@ -980,7 +980,7 @@ static void fn_10_30CC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             w->ramp[k] = (w->mb_fade * (c - (c * (k - 8)) / 8)) / 16384;
         }
     }
-    ph = w->mb_spin * w->frame;
+    ph = tmpph;
     for (j = 0; j < 16; j++) {
         ra = r0 * (f32)(j + 1) / 16.0f;
         rb = r1 * (f32)(j + 1) / 16.0f;
