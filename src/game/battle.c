@@ -888,17 +888,21 @@ void battle_marshal_ability(s32 side)
 {
     BattleSide* bs = &g_battle.side[side];
     ArmySlot* as = army_slot_get(side, bs->army_slot);
-    const MarshalDef* md;
+    s32 i;
 
     bs->marshal_active = 0;
-    if (as == NULL || (md = as->marshal_def) == NULL) {
+    if (as == NULL || as->marshal_def == NULL) {
         return;
     }
-    if (md->ability_level != 0 && md->ability_level <= as->marshal.level) {
-        switch (md->ability) {
-        case 4:
-            bs->marshal_active = 1;
-            break;
+    /* One marshal ability, walked as a list of one as in the HUD's marshal panel (hud.c);
+       the 1 stored below is hoisted into the loop preheader ahead of the level test. */
+    for (i = 0; i < 1; i++) {
+        if (as->marshal_def->ability_level != 0 && as->marshal_def->ability_level <= as->marshal.level) {
+            switch (as->marshal_def->ability) {
+            case 4:
+                bs->marshal_active = 1;
+                break;
+            }
         }
     }
 }
