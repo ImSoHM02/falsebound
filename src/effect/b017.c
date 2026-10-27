@@ -90,7 +90,7 @@ typedef struct B017Sc {
     /* 0x028 */ u8 pad28[0x34 - 0x28];
     /* 0x034 */ Vec line[17];       /* guide line (fn_67_1D68), moved to view space by fn_67_1EA8 */
     /* 0x100 */ s32 live_l[17];
-    /* 0x144 */ u8 pad144[0xB78 - 0x144];
+    /* 0x144 */ u8 pad144[0xB28 - 0x144];
 } B017Sc;
 
 /* One textured band's scroll and colours (three of them in B017Fx2). */
@@ -207,16 +207,16 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     B017Sc sc;
-    Vec a;
-    Vec b;
-    Vec d;
     Vec delta;
+    HSD_LightPointDesc desc;
+    Vec b;
+    Vec a;
+    Vec d;
     Vec rot;
+    Mtx m4;
+    Mtx m3;
     Mtx m1;
     Mtx m2;
-    Mtx m3;
-    Mtx m4;
-    HSD_LightPointDesc desc;
     GXColor col;
     B017Sc* sp = &sc;
     s32 t;
@@ -314,8 +314,8 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         }
         col.r = (w->lr * w->light_lv) / 16384;
         col.g = (w->lg * w->light_lv) / 16384;
-        col.a = 0xFF;
         col.b = (w->lb * w->light_lv) / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
@@ -452,7 +452,7 @@ static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
     f32 h;
 
     t0 = w->prog_l;
-    for (j = 0; j <= 16; j++) {
+    for (j = 0; j <= 16; j++, t0 -= 0x400) {
         t = t0;
         if (t0 > 0x4000) {
             t = 0x4000;
@@ -465,7 +465,6 @@ static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
         s->line[j].y = (s->dir.y * (f32)t) / 16384.0f - h;
         s->line[j].z = (s->dir.z * (f32)t) / 16384.0f;
         PSVECAdd(&w->center, &s->line[j], &s->line[j]);
-        t0 -= 0x400;
     }
 }
 
@@ -758,7 +757,7 @@ static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
     fx_trails_place_r1(host, w, (struct FxTrailScratch_fxtrailsplacer1*)&sc);
     fn_67_35E8(host, w, &sc);
     for (i = 0; i < 128; i++) {
-        w->prog[i] = (w->tick * w->speed + w->prog[i]) + w->base;
+        w->prog[i] += w->tick * w->speed + w->base;
         t = w->prog[i];
         if (end < t) {
             if (w->mode == 0xFFFF) {
