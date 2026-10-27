@@ -1264,9 +1264,9 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s16 dv;
     s16 a;
     s32 b;
-    s16 c;
+    s32 c;
     s32 d;
-    s16 e;
+    s32 e;
     s32 g;
     u8 cg;
     u8 cr;
@@ -1298,8 +1298,6 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
             c = i * w->ba.dv - tsv;
             e = (i + 1) * w->ba.dv - tsv;
-            d = c + dv;
-            g = dv + e;
             q.q.v[0].color.r = cr = w->c1_a[0];
             q.q.v[0].color.g = cg = w->c1_a[1];
             q.q.v[0].color.b = w->c1_a[2];
@@ -1316,14 +1314,16 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             q.q.v[3].color.g = w->c2_a[1];
             q.q.v[3].color.b = w->c2_a[2];
             q.q.v[3].color.a = s->alpha_a[i][1];
+            d = (s16)c + dv;
+            g = dv + (s16)e;
             for (k = 0; k < 8; k++) {
                 kk = k + i + 1;
                 a = tsu + w->ba.du * kk;
                 b = a + du;
                 q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[0].uv.v = (f32)c / (f32)w->ba.th;
+                q.q.v[0].uv.v = (f32)(s16)c / (f32)w->ba.th;
                 q.q.v[1].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[1].uv.v = (f32)c / (f32)w->ba.th;
+                q.q.v[1].uv.v = (f32)(s16)c / (f32)w->ba.th;
                 q.q.v[2].uv.u = (f32)b / (f32)w->ba.tw;
                 q.q.v[2].uv.v = (f32)d / (f32)w->ba.th;
                 q.q.v[3].uv.u = (f32)a / (f32)w->ba.tw;
@@ -1337,9 +1337,9 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
                 a = w->ba.du * kk - tsu;
                 b = du + a;
                 q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[0].uv.v = (f32)e / (f32)w->ba.th;
+                q.q.v[0].uv.v = (f32)(s16)e / (f32)w->ba.th;
                 q.q.v[1].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[1].uv.v = (f32)e / (f32)w->ba.th;
+                q.q.v[1].uv.v = (f32)(s16)e / (f32)w->ba.th;
                 q.q.v[2].uv.u = (f32)b / (f32)w->ba.tw;
                 q.q.v[2].uv.v = (f32)g / (f32)w->ba.th;
                 q.q.v[3].uv.u = (f32)a / (f32)w->ba.tw;
@@ -1536,6 +1536,14 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
         }
     }
 }
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 static s32 fn_67_448(void* unused0, s32 unused1, FxTrailWork* w);
