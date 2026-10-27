@@ -1702,7 +1702,7 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         }
         case 0x18:
-            battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
+            battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) / 4.0f, 1.0f));
             BC_WAIT();
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
@@ -1735,7 +1735,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x1B:
-            battle_mon_turn(side, mon, 1.0f - EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
+            battle_mon_turn(side, mon, 1.0f - EFFECT_MIN((f32) (6 - b->timer) / 4.0f, 1.0f));
             BC_WAIT();
             battle_queue_advance();
             b->phase = 2;
@@ -2255,9 +2255,9 @@ void battle_turn_step(s32 side, s32 mon)
             s32 dx;
             s32 dy;
 
+            e = battle_menu[1].e;
             b->unk3F4 = 0;
             b->unk3F8 = 0;
-            e = battle_menu[1].e;
             handled = 0;
             b->banner = 2;
             battle_menu_row_build(NULL, side, mon, 1, 0, 0);
