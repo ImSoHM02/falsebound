@@ -95,8 +95,8 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
                 d0 = FX_DIV(a0, e->nband);
                 d1 = FX_DIV(a1, e->nband);
                 q.q.v[0].color.a = (u8)d0 * (e->nband - j);
-                q.q.v[1].color.a = (u8)d1 * (e->nband - j);
                 q.q.v[3].color.a = (u8)d0 * (e->nband - j - 1);
+                q.q.v[1].color.a = (u8)d1 * (e->nband - j);
                 q.q.v[2].color.a = (u8)d1 * (e->nband - j - 1);
             } else {
                 q.q.v[0].color.a = q.q.v[3].color.a = a0;
