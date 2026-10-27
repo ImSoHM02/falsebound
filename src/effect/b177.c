@@ -188,7 +188,7 @@ s32 _unresolved(void* arg, s32 cmd)
         model_get_center(w->slot, &w->center);
         model_get_attach_pos(w->slot, 0, &pos);
         w->center.y = pos.y;
-        for (i = 0, a = -90; i < 20; i++, a += 9) {
+        for (i = 0; i < 20; i++) {
             n = fx_find_free_b177_tile(w->tiles, 30);
             if (n >= 0) {
                 life = ((rand() >> 4) & 0xF) + 0x96;
@@ -202,7 +202,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].pos = w->center;
                 w->tiles[n].ang = 17.0f * i;
                 w->tiles[n].dang = 0.0f;
-                w->tiles[n].pos.x += 137.5f * (f32)sin(3.1415927f * a / 180.0f);
+                w->tiles[n].pos.x += 137.5f * (f32)sin(3.1415927f * (9 * i - 90) / 180.0f);
                 w->tiles[n].pos.z += 550.0f + 2.0f * i;
                 w->tiles[n].pos.y -= 30.0f;
                 w->tiles[n].vel.y = 4.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
