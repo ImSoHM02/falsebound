@@ -2667,6 +2667,14 @@ value (a copy into another variable, after which forwarding merges the two defin
 known at compile time (`if (1)`, an inlined constant argument, `u8 >= 0`, `(u32) p >= 0`) are folded before add
 propagation, while `!= NULL` on an array-element address and `u8 <= 255` stay as compares.
 
+Coalesced nodes stay in neighbour lists (lane SL238, `battle_popup_draw` dump and allocator simulation, GC/1.3.2): when a
+value is coalesced into an argument register by its copy (`mr r5,msg`), MWCC keeps the coalesced node in the neighbour lists
+of everything live across it and never removes it there, so it raises the effective degree of those values for the whole
+simplify. Un-coalescing such a copy (a value that stays live across the argument copy) can therefore reorder the simplify
+sweeps of unrelated values. The declared type of a 16-bit local also shapes the pre-RA order: `s16 code = text_space_code() |
+0x2000;` puts the store index `slwi` before the `ori` where `u16` puts it after (the `extsh` it adds is dead and deleted after
+allocation).
+
 ---
 
 ## 9. Open questions
