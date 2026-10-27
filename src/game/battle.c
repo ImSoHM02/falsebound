@@ -2322,10 +2322,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (kind == 6) {
                 combo = battle_side_combo(side);
                 if (combo >= 0) {
-                    v = 0xFF << (side * 8);
                     b->unk3E8 = 0;
-                    b->unk3D8 = v;
-                    b->unk3F4 = v;
+                    b->unk3F4 = b->unk3D8 = 0xFF << (side * 8);
                     b->unk3F8 = combo;
                     b->unk3FC = 0;
                     b->phase = 0x4D;
