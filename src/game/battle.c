@@ -7138,7 +7138,7 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
 }
 
 /* @fn battle_draw_portrait_cell */
-s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, s32 alpha)
+s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
 {
     TplDescriptor* desc;
     TplImage* img;

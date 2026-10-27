@@ -125,7 +125,7 @@ typedef struct BattleMenuRow {
 /* Batch 2 (battle_draw_marshal_result onwards). */
 void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha); /* result window for a side's marshal: name, level and experience, the stat rows that changed, a level-up marker */
 void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha); /* monster status plate: hp, status icons, energy pips */
-s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, s32 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
+s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha); /* portrait cell `frame` (0..2) of the 64 x 64 sheet (asset kind 0, index 8) at (x, y) centre; 0 on bad input */
 void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color); /* fill and show one row (group 0..3) of the command menu for the monster: availability mask, labels, text slots */
 s32 battle_mon_can_act(s32 side, s32 mon);
 s32 battle_special_ready(s32 side, s32 mon, s32* out);
