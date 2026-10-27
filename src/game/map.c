@@ -2121,12 +2121,14 @@ void map_script_step(void)
                 CU_066c.z = g_map_units[2][CB_066c(5)].z;
                 if (CU_066c.base != 0xFF) {
                     for (i = 0; i < NODE_066c(CU_066c.base)->garrison_count; i++) {
-                        if (NODE_066c(CU_066c.base)->garrison[i] == CB_066c(3)) {
+                        MapNode* q = NODE_066c(CU_066c.base);
+
+                        if (q->garrison[i] == CB_066c(3)) {
                             found_idx = i;
                             found = 1;
                         }
                         if (found == 1 && i >= found_idx && i < 7) {
-                            NODE_066c(CU_066c.base)->garrison[i] = NODE_066c(CU_066c.base)->garrison[i + 1];
+                            q->garrison[i] = q->garrison[i + 1];
                         }
                         if (i == 7) {
                             MapNode* m = NODE_066c(CU_066c.base);
@@ -2161,12 +2163,14 @@ void map_script_step(void)
                 model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
                 if (CU_066c.base != 0xFF) {
                     for (i = 0; i < NODE_066c(CU_066c.base)->garrison_count; i++) {
-                        if (NODE_066c(CU_066c.base)->garrison[i] == CB_066c(3)) {
+                        MapNode* q = NODE_066c(CU_066c.base);
+
+                        if (q->garrison[i] == CB_066c(3)) {
                             found_idx = i;
                             found = 1;
                         }
                         if (found == 1 && i >= found_idx && i < 7) {
-                            NODE_066c(CU_066c.base)->garrison[i] = NODE_066c(CU_066c.base)->garrison[i + 1];
+                            q->garrison[i] = q->garrison[i + 1];
                         }
                         if (i == 7) {
                             MapNode* m = NODE_066c(CU_066c.base);
