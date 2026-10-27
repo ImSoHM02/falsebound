@@ -2640,6 +2640,12 @@ backend expression temp numbered at the call's codegen point (vreg 1056, just be
 coloured earlier, which gives the target's r28/r26. The allocator simulation reproduces the target for any number from 796 to 1056 for
 that node. So the original passed an `int`-typed value here; a named `int` local (`j = g->unkC47; f(j)`) does not do it (the local is
 substituted, its web is numbered low).
+Lane SL237 checked which types make that conversion: only an argument wider than the parameter. A `u8` value into an `int`
+parameter (widening) binds the `lbz` to the parameter temp directly, like the same-type case, also when the `int` parameter is then
+narrowed inside the body (`skill[(u8) slot]`, or a nested `refill_cost(slot)` with a `u8` parameter). A byte-aligned 8-bit bit-field
+(`u32 x : 8`, `u16 x : 8`, `unsigned int x : 8`) compiles exactly like a `u8` member everywhere, including as an inline argument (MWCC
+treats it as a byte member); `int x : 8` and an enum bit-field are signed (`extsb`). `const`/`register` on the parameter changes
+nothing; a K&R definition with an unprototyped declaration stops the inlining of `refill_cost` (not usable).
 
 Pointer steps in the frontend (lane SL232, `map_heal_affordable` dumps, GC/1.3.2): code generation for `p = <expr>` writes the
 outermost operation straight into `p`'s register, so an in-place `add rX; addi rX,rX,12` needs two separate definitions of `p` to
