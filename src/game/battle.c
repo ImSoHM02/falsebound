@@ -714,12 +714,12 @@ void fn_800C0F48(s32 side, s32 mon, s32 v)
 void battle_attach_all(s32 flags)
 {
     BattleSide* bs;
-    BattleMonster* bm;
     BattleState* b = &g_battle;
     s32 ms;
-    ArmySlotMonster* from;
+    BattleMonster* bm;
     s32 side;
     s32 mon;
+    ArmySlotMonster* from;
     s32 id;
 
     for (side = 0; side < 2; side++) {
@@ -732,15 +732,16 @@ void battle_attach_all(s32 flags)
     }
     if (flags & 8) {
         for (side = 0; side < 2; side++) {
+            BattleMonster* m;
             bs = &b->side[side];
-            bm = bs->monster;
-            /* The model slot reuses `mon`; this loop counts with `ms` (the roles that give the target's registers). */
-            for (ms = 0; ms < 3; ms++, bm++) {
-                if (bm->slot != NULL) {
-                    mon = battle_mon_model_slot(side, ms);
-                    id = monster_card_number(bm->slot->id);
-                    if (model_get_id(mon) != id || model_is_loaded(mon) == 0 || battle_mon_is_alive(side, ms) == 0) {
-                        model_set_alpha(mon, 0);
+            m = bs->monster;
+            /* Counts with `mon` again; the model slot goes into `ms`, the card number into `id`. */
+            for (mon = 0; mon < 3; mon++, m++) {
+                if (m->slot != NULL) {
+                    ms = battle_mon_model_slot(side, mon);
+                    id = monster_card_number(m->slot->id);
+                    if (model_get_id(ms) != id || model_is_loaded(ms) == 0 || battle_mon_is_alive(side, mon) == 0) {
+                        model_set_alpha(ms, 0);
                     }
                 }
             }
