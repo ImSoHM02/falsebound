@@ -87,10 +87,10 @@ typedef struct FxZ298Scratch {
     /* 0xC924 */ f32 drad2;
     /* 0xC928 */ f32 dsn[2][17];          /* disc rings */
     /* 0xC9B0 */ f32 dcs[2][17];
-    /* 0xCA38 */ Vec bcenter;
-    /* 0xCA44 */ Vec bpts[48];
+    /* 0xCA38 */ Vec bcenter[1];
+    /* 0xCA44 */ Vec bpts[1][48];
     /* 0xCC84 */ u8 padCC84[4];
-    /* 0xCC88 */ u8 balpha;
+    /* 0xCC88 */ u8 balpha[1];
     /* 0xCC89 */ u8 padCC89[3];
     /* 0xCC8C */ f32 bw1;
     /* 0xCC90 */ f32 bw2;

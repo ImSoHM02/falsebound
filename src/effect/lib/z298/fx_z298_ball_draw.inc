@@ -43,14 +43,14 @@ static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     if (w->bprog > 0) {
-        c = s->bcenter;
+        c = s->bcenter[0];
         w1 = s->bw1;
         w2 = s->bw2;
         for (i = 0; i < 48; i++) {
             u8 r0 = w->bcol0[0];
             u8 g0 = w->bcol0[1];
             u8 b0 = w->bcol0[2];
-            u8 a0 = s->balpha;
+            u8 a0 = s->balpha[0];
             u8 r1 = w->bcol1[0];
             u8 g1 = w->bcol1[1];
             u8 b1 = w->bcol1[2];
@@ -71,7 +71,7 @@ static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
             q.q.v[3].color.g = g1;
             q.q.v[3].color.b = b1;
             q.q.v[3].color.a = 0;
-            p = s->bpts[i];
+            p = s->bpts[0][i];
             fx_strip_quad(out, c, p, zr, w1, w2);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
