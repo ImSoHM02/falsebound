@@ -825,6 +825,7 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
     }
 }
 
+#include "effect/lib/part/fx_swarm128_place.inc"
 #include "effect/lib/ring/fx_band2b_place_r1.inc" /* @text 0x3D54 */
 #include "effect/lib/ring/fx_disc_draw_r2.inc" /* @text 0x3EA4 */
 
