@@ -1831,23 +1831,31 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  */
 static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
+    GfxOT* ot;
     FxQuad1C q;
     FxPrim1 dead; /* the projected points go into its vertex */
-    GfxOT* ot;
     Vec c;
-    f32 depth;
-    f32 sz;
-    f32 dx;
-    f32 dy;
+    f32 zr;
     s32 i;
-    s32 a;
-    s32 tk;
+    s32 t;
+    s32 base;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    f32 sn;
+    f32 cs;
+    f32 sz;
+    f32 sz0;
+    f32 sn2;
+    f32 cs2;
+    f32 sz2;
 
-    tk = w->spinb * w->frame;
     ot = gfx_get_ot();
+    base = w->spinb * w->frame;
     q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
+    q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
@@ -1872,53 +1880,63 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 96; i++) {
         if (w->progb[i] > 0 && w->progb[i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+            t = (i * 0x1850 + (i % 3) * 0x850) + base;
             prim_set_blend_mode(&q.hdr, 1);
-            q.color.r = w->colb[0];
-            q.color.g = w->colb[1];
-            q.color.b = w->colb[2];
-            q.color.a = s->alphab[i];
-            math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &depth);
+            cr = w->colb[0];
+            cg = w->colb[1];
+            cb = w->colb[2];
+            ca = s->alphab[i];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
             sz = s->sizeb[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
+            sn = sz * math_sin(t - 0x2000);
+            cs = sz * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
             q.v[3].pos = c;
-            q.v[0].pos.x += dx;
-            q.v[0].pos.y += dy;
-            q.v[1].pos.x -= dy;
-            q.v[1].pos.y += dx;
-            q.v[2].pos.x -= dx;
-            q.v[2].pos.y -= dy;
-            q.v[3].pos.x += dy;
-            q.v[3].pos.y -= dx;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->sizeb[i])));
-            sz = s->sizeb[i];
-            math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &depth);
+            q.v[0].pos.x += sn;
+            q.v[0].pos.y += cs;
+            q.v[1].pos.x -= cs;
+            q.v[1].pos.y += sn;
+            q.v[2].pos.x -= sn;
+            q.v[2].pos.y -= cs;
+            q.v[3].pos.x += cs;
+            q.v[3].pos.y -= sn;
+            sz0 = s->sizeb[i];
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
+            math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
-            dx = s->sizeb[i] * math_sin(a - 0x2000);
-            dy = s->sizeb[i] * math_sin(a + 0x2000);
+            sz2 = s->sizeb[i];
+            sn2 = sz2 * math_sin(t - 0x2000);
+            cs2 = sz2 * math_sin(t + 0x2000);
             q.v[0].pos = c;
             q.v[1].pos = c;
             q.v[2].pos = c;
             q.v[3].pos = c;
-            q.v[0].pos.x += dx;
-            q.v[0].pos.y += dy;
-            q.v[1].pos.x -= dy;
-            q.v[1].pos.y += dx;
-            q.v[2].pos.x -= dx;
-            q.v[2].pos.y -= dy;
-            q.v[3].pos.x += dy;
-            q.v[3].pos.y -= dx;
+            q.v[0].pos.x += sn2;
+            q.v[0].pos.y += cs2;
+            q.v[1].pos.x -= cs2;
+            q.v[1].pos.y += sn2;
+            q.v[2].pos.x -= sn2;
+            q.v[2].pos.y -= cs2;
+            q.v[3].pos.x += cs2;
+            q.v[3].pos.y -= sn2;
             prim_set_blend_mode(&q.hdr, 2);
-            q.color.r = 0x0E;
-            q.color.g = 0x12;
-            q.color.b = 0x12;
-            q.color.a = FX_DIV(s->alphab[i] << 7, w->colb[3]);
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - sz)));
+            cr = 0x0E;
+            cg = 0x12;
+            cb = 0x12;
+            ca = FX_DIV(s->alphab[i] << 7, w->colb[3]);
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
+            q.color.a = ca;
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
+
         }
     }
 }
