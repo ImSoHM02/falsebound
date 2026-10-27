@@ -326,7 +326,7 @@ static u16 shop_price(MapNode* node, u8 slot);
 static u16 refill_cost(MapUnit* base, u8 slot);
 static void refill_uses(MapUnit* base, u8 slot);
 static int missing_hp(u8 mon);
-static int bounds_fail(int side, int unit);
+static int bounds_fail(int side, s32 unit);
 
 /* The base node a unit is in or heads to; all three monsters of an army slot are dead. */
 static MapNode* base_node(MapUnit* u)
@@ -349,7 +349,7 @@ static MapNode* node_of(MapUnit* base);
  * x64-safe: pointer-free (MapNode has no pointer field). */
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
-static int move_blocked(MapUnit* p, int slot, int side, int self);
+static int move_blocked(MapUnit* p, int slot, int side, s32 self);
 
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
@@ -4663,7 +4663,7 @@ void map_units_upkeep(void)
 {
     MapScene* g = &g_map;
     int s;
-    int i;
+    s32 i;
     int n;
     int k;
     int slot;
@@ -5048,7 +5048,7 @@ void map_units_move(void)
     f32 dz;
     f32 len;
     int s;
-    int i;
+    s32 i;
     int k;
 
     if (TestBit(g->flags, 0x1F)) {
@@ -5243,7 +5243,7 @@ int map_unit_check_contact(int unit)
 
 /* A unit of group `side` has reached the base it was heading to. Own base: it moves into the garrison. Enemy base with a garrison: the
  * engagement is staged (selection, info window and camera set up, the unit's mode chosen by the terrain). Empty enemy base: it is captured. */
-int map_unit_arrive(int side, int unit)
+int map_unit_arrive(int side, s32 unit)
 {
     MapScene* g = &g_map;
     u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
@@ -5355,10 +5355,8 @@ int map_unit_arrive(int side, int unit)
 }
 
 /* A unit that reached its base moves into it: it is added to the garrison list, put on the base position and hidden. */
-int map_unit_enter_base(int side, int unit)
+int map_unit_enter_base(int side, s32 unit)
 {
-    int slot = unit + side * 8;
-
     {
         u8* gar = BASE_NODE(&g_map_units[side][unit])->garrison;
         gar[BASE_NODE(&g_map_units[side][unit])->garrison_count] = unit;
@@ -5370,9 +5368,9 @@ int map_unit_enter_base(int side, int unit)
     g_map_units[side][unit].target_z = g_map_units[2][g_map_units[side][unit].base].z;
     g_map_units[side][unit].target_x = g_map_units[2][g_map_units[side][unit].base].x;
     g_map_units[side][unit].target_y = g_map_units[2][g_map_units[side][unit].base].y;
-    model_set_default_set(slot, 4);
+    model_set_default_set(unit + side * 8, 4);
     g_map_units[side][unit].flags &= ~1;
-    model_set_visible(slot, 0);
+    model_set_visible(unit + side * 8, 0);
     return 1;
 }
 
@@ -9605,7 +9603,7 @@ void fn_80008668(void)
 
 /* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
  * when it would overlap another live unit of the same group. */
-static int move_blocked(MapUnit* p, int slot, int side, int self)
+static int move_blocked(MapUnit* p, int slot, int side, s32 self)
 {
     MapScene* g = &g_map;
     int n;
@@ -10595,7 +10593,7 @@ static void clamp_push(MapUnit* u)
 }
 
 /* After an engagement retreat: true when the unit would end up outside the map; it is then put back to its idle animation. */
-static int bounds_fail(int side, int unit)
+static int bounds_fail(int side, s32 unit)
 {
     f32 lim = 1408.0f - g_map_units[side][unit].radius;
     if (g_map_units[side][unit].x > lim || g_map_units[side][unit].x < -lim || g_map_units[side][unit].z > lim || g_map_units[side][unit].z < -lim) {
