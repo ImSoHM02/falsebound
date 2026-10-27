@@ -63,7 +63,6 @@ s32 _unresolved(B176Work* w, s32 cmd)
     s32 tick;
     s32 fired;
     s32 slot;
-    s8 dly;
     u8 ddly;
     s32 lf;
     u8* np;
@@ -112,13 +111,12 @@ s32 _unresolved(B176Work* w, s32 cmd)
         fired = 1;
         fn_800AD180(w->source, &v);
         v.y = 13.0f;
-        dly = 0;
         for (k = 0; k < 5; k++) {
             slot = fx_find_free_tail2(w->tails, 24);
             if (slot >= 0) {
                 w->tails[slot].life_max = 0x16;
                 w->tails[slot].life = 0x16;
-                w->tails[slot].delay = dly;
+                w->tails[slot].delay = k * 2;
                 w->tails[slot].flags = 3;
                 w->tails[slot].tex = w->tex1;
                 w->tails[slot].variant = 0;
@@ -143,22 +141,21 @@ s32 _unresolved(B176Work* w, s32 cmd)
                 w->tails[slot].rot.z = 0.0f;
                 switch (w->frame) {
                 case 0x52:
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.785398185f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y + 0.872664630f;
+                    w->tails[slot].rot.x -= 0.785398185f;
+                    w->tails[slot].rot.y += 0.872664630f;
                     break;
                 case 0x5A:
-                    w->tails[slot].rot.x = w->tails[slot].rot.x - 0.610865295f;
-                    w->tails[slot].rot.y = w->tails[slot].rot.y - 0.872664630f;
+                    w->tails[slot].rot.x -= 0.610865295f;
+                    w->tails[slot].rot.y -= 0.872664630f;
                     break;
                 case 0x61:
-                    w->tails[slot].rot.y = w->tails[slot].rot.y + 0.872664630f;
+                    w->tails[slot].rot.y += 0.872664630f;
                     break;
                 case 0x68:
-                    w->tails[slot].rot.y = w->tails[slot].rot.y - 0.872664630f;
+                    w->tails[slot].rot.y -= 0.872664630f;
                     break;
                 }
             }
-            dly += 2;
         }
         slot = fx_find_free_disc(w->discs, 5);
         if (slot >= 0) {
