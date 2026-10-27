@@ -2574,6 +2574,12 @@ moved every temp up by one. Also seen there: a 4-byte struct copy computes the s
 store loads the value first. `MapUnit.ring_color` is a `GXColor` (RGBA `10 80 10 20` player, `80 10 10 20` enemy, `80 60 10 20`
 neutral), like the pointer's ring colour.
 
+GPR colouring order in MWCC GC/1.3.2 (lane SL222, `map_draw_3d`): the small group of values coloured first, right after the pool
+anchor and the hoisted bases, is the second simplify sweep. A value whose neighbour count is still K = 29 or more when the ascending
+sweep reaches it (the 12 volatile machine registers count, and higher-numbered neighbours are not pushed yet) waits for sweep 2 and so
+takes a high saved register. A loop counter that is a later web (an `@` temp) live across an inner loop full of short-lived copy temps
+reaches exactly 29 and lands there; one interfering value less puts it back in sweep 1 and it is coloured last.
+
 ---
 
 ## 9. Open questions
