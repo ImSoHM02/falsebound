@@ -43,8 +43,7 @@ static f32 fx_line_quads3(Vec* out, Vec a, Vec b, f32* depth, f32 w0, f32 w1, f3
     dx0 = c * w0;
     dy0 = s * w0;
     dx1 = c * w1;
-    dy1 = s;
-    dy1 *= w1;
+    dy1 = s * w1;
     dx2 = c * wk0;
     dy2 = s * wk0;
     dx3 = c * wk1;

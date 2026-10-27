@@ -395,7 +395,18 @@ static inline s32 fx_tex_status(GameTexBuf* t)
     return r;
 }
 
-/* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of math_atan2, inlined into the library bodies. */
+/* atan2f as the modules see it: an inline over atan2 (main.dol has a real atan2f; the modules call atan2 directly). */
+static inline f32 fx_atan2f(f32 y, f32 x)
+{
+    return (f32)atan2(y, x);
+}
+
+/*
+ * atan2(y, x) with the x == 0 case handled (+-pi/2): the body of math_atan2 (which returns atan2f(y, x)), inlined
+ * into the library bodies. The nested inline's return is a copy into this one's return value that copy propagation
+ * cannot remove (it is a join); the allocator coalesces it, and its node still counts as a neighbour of every value
+ * live across it (fx_line_quads needs that edge).
+ */
 static inline f32 fx_atan2(f32 y, f32 x)
 {
     if (x == 0.0f) {
@@ -404,7 +415,7 @@ static inline f32 fx_atan2(f32 y, f32 x)
         }
         return -1.5707964f;
     }
-    return (f32)atan2(y, x);
+    return fx_atan2f(y, x);
 }
 
 /*
