@@ -1383,13 +1383,14 @@ static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
     s32 i;
     s32 j;
     s32 k;
-    s32 t;
     s32 a;
+    s32 t;
     s32 d;
-    f32 r;
     f32 r0;
     f32 r2;
     f32 rr;
+    f32 y;
+    f32 r;
 
     for (i = 0; i < 5; i++) {
         t = w->prog[i];
@@ -1405,15 +1406,18 @@ static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
         for (j = 0; j <= 2; j++) {
             if (j == 0) {
                 rr = r0;
+                y = 0.0f;
             } else if (j == 1) {
                 rr = r;
+                y = 0.0f;
             } else {
+                y = 0.0f;
                 rr = r2;
             }
             for (k = 0; k <= 16; k++) {
                 a = (k * 0x10000) / 16;
                 s->ring[i][j][k].x = rr * math_sin(a);
-                s->ring[i][j][k].y = 0.0f;
+                s->ring[i][j][k].y = y;
                 s->ring[i][j][k].z = rr * math_sin(a + 0x4000);
                 PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
             }
