@@ -368,6 +368,7 @@ A local aggregate that is written and fully forwarded keeps its slot; one declar
   later. Loads from a writable static stay below earlier stores through `w` while pool literals hoist past them: if the
   target loads a static `Vec`/colour template late but its literals early, the template is non-const too (z180's four pose
   `Vec`s; two equal colours used in two cases are two statics there).
+- **Dead 4-byte stack objects beside byte-read colour locals (lane SL133).** Assign the colours from compound literals (`c_head = (GXColor){ ... };`) and write the per-channel mix out: each literal is an automatic temp copied from its `.rodata` object, numbered when its statement is lowered, and stays as a never-read store (`fx_rkt_sparks_step`, five 4-byte objects where the named-template forms gave at most two).
 - **Late template reads without the pragma: compound literals (lane SL126).** `w->k[n].color_a = (GXColor){ 0xA0, 0xA0,
   0xC0, 0xC0 };` makes an anonymous `.rodata` object (`@N`, one per literal in the source, equal values not merged, placed
   in parse order among the function's pool literals) that MWCC treats as writable: its load stays below earlier stores
