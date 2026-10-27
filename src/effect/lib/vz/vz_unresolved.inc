@@ -18,18 +18,20 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     VZU_WORK* w;
+    FxTenWork* ten;
     Vec dir;
     s32 i;
     s32 ret;
 
     w = (VZU_WORK*)(ctl + 1);
+    ten = (FxTenWork*)(w + 1);
     if (cmd >= 0) {
         ret = fx_collect_targets((FxTargets*)ctl);
         if (ret == 0) {
-            ret = fx_ten_init(ctl, cmd, (FxTenWork*)(w + 1));
+            ret = fx_ten_init(ctl, cmd, ten);
         }
         if (ret == 0) {
-            return VZU_INIT((FxWaveCtl*)ctl, cmd, w);
+            ret = VZU_INIT((FxWaveCtl*)ctl, cmd, w);
         }
         return ret;
     }
