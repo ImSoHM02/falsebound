@@ -1053,6 +1053,7 @@ void battle_update(void)
     s32 j;
     s32 ms;
     s32 delay;
+    s32 kind;
     s32 bonus;
     s32 d2;
     u8 res;
@@ -1106,8 +1107,7 @@ void battle_update(void)
     if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
         b->icon_style *= -1;
     }
-    t = b->icon_style + b->hud_dim;
-    b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
+    b->hud_dim = EFFECT_MIN(EFFECT_MAX(b->hud_dim + b->icon_style, 0x40), 0x80);
     b->acting = battle_queue_next();
     if (b->phase >= 2 && b->phase <= 5) {
         if (b->acting <= 0) {
@@ -1133,7 +1133,7 @@ void battle_update(void)
             ai = battle_side_is_cpu(side);
         }
     }
-    if (b->acting > 0) {
+    if (0 < b->acting) {
         if (ai == 0) {
             if (b->phase >= 2 && b->phase <= 5) {
                 if (popups == 0) {
@@ -1377,11 +1377,11 @@ void battle_update(void)
         }
         for (i = 0; i < 2; i++) {
             if (b->winner != 2) {
-                u = 0xC;
+                kind = 0xC;
                 if (b->winner == i) {
-                    u = 0xB;
+                    kind = 0xB;
                 }
-                delay = u;
+                delay = kind;
             }
             for (j = 0; j < 3; j++) {
                 if (battle_mon_is_alive(i, j) != 0) {
@@ -1392,8 +1392,11 @@ void battle_update(void)
         for (i = 0; i < 2; i++) {
             battle_exp_catch_up(i);
         }
-        for (i = 0, bs = b->side; i < 2; i++, bs++) {
-            bm = bs->monster;
+        for (i = 0; i < 2; i++) {
+            BattleMonster* m;
+
+            bs = &b->side[i];
+            m = bs->monster;
             as = army_slot_get(i, bs->army_slot);
             if (as != NULL) {
                 if (as->marshal_rec != NULL) {
@@ -1404,8 +1407,8 @@ void battle_update(void)
                     bs->marshal = *as->marshal_rec;
                 }
             }
-            for (j = 0; j < 3; j++, bm++) {
-                ArmySlotMonster* sl = bm->slot;
+            for (j = 0; j < 3; j++, m++) {
+                ArmySlotMonster* sl = m->slot;
                 if (sl != NULL) {
                     if (sl->roster != NULL) {
                         bs->exp_step[j] = (sl->stats.exp - sl->roster->exp) / 90;
