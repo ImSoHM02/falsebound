@@ -7243,11 +7243,14 @@ void map_draw_marshal_status(u8 alpha)
     if (g->stat_prog >= 0x165) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "ＡＢＩＬＩＴＹ");
     }
-    if (g->stat_prog >= 0x182) {
-        MapUnit* u = &g_map_units[g->sel_side][g->sel_unit];
-        a = (ArmySlot*) u->data;
-        if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
-            fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
+    /* The ability rows, written for a list (one entry for a marshal, as in hud.c's marshal panel): row i sits
+       0x1C lower and appears 0x1C steps of stat_prog later. */
+    for (i = 0; i < 1; i++) {
+        if (g->stat_prog >= 0x182 + i * 0x1C) {
+            a = (ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data;
+            if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
+                fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
+            }
         }
     }
 }
