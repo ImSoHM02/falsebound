@@ -7080,16 +7080,13 @@ void map_draw_base_status(u8 alpha)
         c.g = 0x80 - v * 0x18;
         c.b = 0x80 - j;
         fn_8002C8CC(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
-        v = (u8) alpha >> 1;
+        j = alpha >> 1;
         i = 0;
         do {
-            u8 w;
             if (i < 5 - MENU_NODE(base)->unk11) {
-                w = alpha;
-                d.r = d.g = d.b = w;
+                d.r = d.g = d.b = alpha;
             } else {
-                w = v;
-                d.r = d.g = d.b = w;
+                d.r = d.g = d.b = j;
             }
             ui_draw_icon(0x20, &d, (f32) (g->stat_x + 0x94 + (i % 3 + i / 3) * 0x10), (f32) (g->stat_y + 0x36 + i / 3 * 0x10), 16.0f, 16.0f);
             i++;
@@ -7111,11 +7108,11 @@ void map_draw_base_status(u8 alpha)
             }
             j++;
         }
-        i = 0;
+        j = 0;
         do {
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i % 4 * 0x40), (f32) (g->stat_y + 0x60 + i / 4 * 0x30), 64.0f, 48.0f, alpha);
-            i++;
-        } while (i < 8);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + j % 4 * 0x40), (f32) (g->stat_y + 0x60 + j / 4 * 0x30), 64.0f, 48.0f, alpha);
+            j++;
+        } while (j < 8);
     }
     if (g->stat_prog >= 0x14D) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xC1), 18.0f, 18.0f, 4.0f, alpha, "ＣＯＭＭＥＮＴ");
