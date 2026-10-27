@@ -199,3 +199,10 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z132 `fn_30_1650` | `fx_z132_beam_step` | likely | one frame of the beam (the `fx_scr80_step` shape with two strand lines aimed at the b slots) |
 | z132 `fn_30_4C04` | `fx_z132_col_init` | likely | the column start (work-area constants: 2.5, 10, 0.2, colours) |
 | z132 `fn_30_5000` | `fx_z132_col_step` | likely | one frame of the column (aim from attachment point 1 to 0, orbit streams and strand line 0, fade-out) |
+
+| z042 `fn_15_3C54` | `fx_vz069_water_place_z042` | likely | the `fx_vz069_water_place` body with a 1000 x 1200 grid and a per-row/per-column lift |
+| z042 `fn_15_1AE4` | `fx_z042_sheet_place` | likely | the sloping water sheet (flat, slope, curl) and its wave-moved second layer |
+| z042 `fn_15_2258` | `fx_z042_sheet_draw` | likely | the sheet as textured quads, then as screen-copy quads |
+| z042 `fn_15_2874`, `fn_15_2A48` | `fx_z042_drop_rings_place`, `_draw` | likely | the drop rings on the sheet: placement and their atlas squares |
+| z042 `fn_15_3134`, `fn_15_3370` | `fx_z042_wall_place`, `fx_z042_wall_draw` | likely | the wobbled screen-plane wall and its screen-copy draw |
+| z042 `fn_15_376C`, `fn_15_38F8` | `fx_z042_rise_place`, `fx_z042_rise_draw` | likely | the 80 rising drops on the screen plane |
