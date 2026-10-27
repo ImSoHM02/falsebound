@@ -810,18 +810,22 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
     Vec c;
+    Vec c2;
+    Vec c3;
     f32 depth;
     f32 sz;
     f32 dx;
     f32 dy;
-    f32 ua;
-    f32 ub;
     s32 r;
     s32 k;
     s32 a;
-    s32 t;
+    s16 t;
     s32 nr;
     s32 nk;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
@@ -882,10 +886,14 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     qc.v[3].uv.u = 0.0f;
     qc.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&qc.hdr, 1);
-    qa.color.r = w->rcol[0];
-    qa.color.g = w->rcol[1];
-    qa.color.b = w->rcol[2];
-    qa.color.a = s->ralpha;
+    cr = w->rcol[0];
+    cg = w->rcol[1];
+    cb = w->rcol[2];
+    ca = s->ralpha;
+    qa.color.r = cr;
+    qa.color.g = cg;
+    qa.color.b = cb;
+    qa.color.a = ca;
     qb.color.r = 0x20;
     qb.color.g = 0x60;
     qb.color.b = 0x80;
@@ -894,22 +902,18 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     qc.color.g = 0x60;
     qc.color.b = 0xFF;
     qc.color.a = s->ralpha;
-    nr = 7;
-    for (r = 0; r <= 16; r++) {
-        nk = 7;
-        for (k = 0; k < 16; k++) {
+    for (r = 0, nr = 7; r <= 16; r++, nr++) {
+        for (k = 0, nk = 7; k < 16; k++, nk++) {
             if (w->rprog[k] > 0 && w->rprog[k] < 0x4000) {
                 t = (((nr + nk) % 3) << 5) + 0x20;
                 qa.v[0].uv.v = 0.0f;
                 qa.v[1].uv.v = 0.0f;
                 qa.v[2].uv.v = 1.0f;
                 qa.v[3].uv.v = 1.0f;
-                ua = (f32)t / 128.0f;
-                ub = (f32)(t + 0x20) / 128.0f;
-                qa.v[0].uv.u = ua;
-                qa.v[1].uv.u = ub;
-                qa.v[2].uv.u = ub;
-                qa.v[3].uv.u = ua;
+                qa.v[0].uv.u = (f32)t / 128.0f;
+                qa.v[1].uv.u = (f32)(t + 0x20) / 128.0f;
+                qa.v[2].uv.u = qa.v[1].uv.u;
+                qa.v[3].uv.u = qa.v[0].uv.u;
                 a = (k % 3) * 0x850 + (nr + nk) * 0x4850;
                 math_world_to_view(&s->rpts[r][k], ctl->view, &dead.pos, &depth);
                 c = dead.pos;
@@ -931,14 +935,14 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 gfx_submit(&qa.hdr, ot, 0);
                 math_world_to_view(&s->rpts2[r][k], ctl->view, &dead.pos, &depth);
                 if (k % 2 != 0) {
-                    c = dead.pos;
+                    c2 = dead.pos;
                     sz = s->rsize[r][k];
                     dx = sz * math_sin(a - 0x2000);
                     dy = sz * math_sin(a + 0x2000);
-                    qb.v[0].pos = c;
-                    qb.v[1].pos = c;
-                    qb.v[2].pos = c;
-                    qb.v[3].pos = c;
+                    qb.v[0].pos = c2;
+                    qb.v[1].pos = c2;
+                    qb.v[2].pos = c2;
+                    qb.v[3].pos = c2;
                     qb.v[0].pos.x += dx;
                     qb.v[0].pos.y += dy;
                     qb.v[1].pos.x -= dy;
@@ -949,14 +953,14 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                     qb.v[3].pos.y -= dx;
                     gfx_submit(&qb.hdr, ot, 0);
                 } else {
-                    c = dead.pos;
+                    c3 = dead.pos;
                     sz = s->rsize[r][k];
                     dx = sz * math_sin(a - 0x2000);
                     dy = sz * math_sin(a + 0x2000);
-                    qc.v[0].pos = c;
-                    qc.v[1].pos = c;
-                    qc.v[2].pos = c;
-                    qc.v[3].pos = c;
+                    qc.v[0].pos = c3;
+                    qc.v[1].pos = c3;
+                    qc.v[2].pos = c3;
+                    qc.v[3].pos = c3;
                     qc.v[0].pos.x += dx;
                     qc.v[0].pos.y += dy;
                     qc.v[1].pos.x -= dy;
@@ -968,9 +972,7 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                     gfx_submit(&qc.hdr, ot, 0);
                 }
             }
-            nk++;
         }
-        nr++;
     }
 }
 /* @text 0x3134 */
