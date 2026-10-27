@@ -2139,7 +2139,7 @@ void map_script_step(void)
                 }
                 CU_066c.base = CB_066c(5);
                 n = NODE_066c(CU_066c.base);
-                n->garrison[n->garrison_count] = CB_066c(3);
+                n->garrison[NODE_066c(CU_066c.base)->garrison_count] = CB_066c(3);
                 NODE_066c(CU_066c.base)->garrison_count++;
             }
         } else {
