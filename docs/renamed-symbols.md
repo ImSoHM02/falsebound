@@ -1428,3 +1428,39 @@ The five `MonsterDef` members are also data-mod keys of the PC port and member n
 | `lbl_801D1720` | `sd_dvd_buf` | `sd_init.cpp` |
 | `lbl_80251760` | `sd_state` | `sd_init.cpp` |
 | `lbl_802841A0` | `sd_grp_header` | `sd_init.cpp` |
+
+## Effect-module batch of 2026-10-28 (lane SL279)
+
+The `sure` and `likely` rows of lane SL111's effect-module proposals for z020, z171 and z132 (`docs/proposed-names.md`), in the modules' `symbols.txt` and sources. Not applied: z020 `fn_10_3374` (`fx_mb_draw_z020`), because `tools/behav_check.py` names it in its known list. Bytes unchanged (main.dol OK, 233 modules OK).
+
+| Old | New | Unit |
+|---|---|---|
+| `fn_37_3F7C` | `fx_scr80_orbit_place_z171` | `effect/z171.c` |
+| `fn_37_4348` | `fx_scr80_orbit_draw_z171` | `effect/z171.c` |
+| `fn_37_4840` | `fx_disc_draw_z171` | `effect/z171.c` |
+| `fn_37_4E9C` | `fx_sparks80_draw_z171` | `effect/z171.c` |
+| `fn_37_5C20` | `fx_dst_sparks_draw_z171` | `effect/z171.c` |
+| `fn_37_6294` | `fx_ch125_rays_draw_z171` | `effect/z171.c` |
+| `fn_37_1068` | `fx_scr80_init_z171` | `effect/z171.c` |
+| `fn_37_2068` | `fx_scr80_step_z171` | `effect/z171.c` |
+| `fn_37_5210` | `fx_picture_halves_draw_z171` | `effect/z171.c` |
+| `fn_37_48` | `fx_z171_init_models` | `effect/z171.c` |
+| `fn_10_3F38` | `fx_scr80_orbit_place_z020` | `effect/z020.c` |
+| `fn_10_47FC` | `fx_rings2_draw_z020` | `effect/z020.c` |
+| `fn_10_30CC` | `fx_mb_place_z020` | `effect/z020.c` |
+| `fn_10_602C` | `fx_dst_sparks_draw_z020` | `effect/z020.c` |
+| `fn_10_10F8` | `fx_scr80_init_z020` | `effect/z020.c` |
+| `fn_10_2058` | `fx_scr80_step_z020` | `effect/z020.c` |
+| `fn_10_55F4` | `fx_picture_halves_draw_z020` | `effect/z020.c` |
+| `fn_10_4F08` | `fx_hand_sparks_draw_z020` | `effect/z020.c` |
+| `fn_10_48` | `fx_z020_init_models` | `effect/z020.c` |
+| `fn_30_D4C` | `fx_z132_beam_init` | `effect/z132.c` |
+| `fn_30_1650` | `fx_z132_beam_step` | `effect/z132.c` |
+| `fn_30_4C04` | `fx_z132_col_init` | `effect/z132.c` |
+| `fn_30_5000` | `fx_z132_col_step` | `effect/z132.c` |
+| `fn_30_39B8` | `fx_orbit64b_draw_z132` | `effect/z132.c` |
+| `fn_30_4228` | `fx_strands32_place_z132` | `effect/z132.c` |
+| `fn_30_60E8` | `fx_strands32_place_z132b` | `effect/z132.c` |
+| `fn_30_465C` | `fx_streams32_draw_z132` | `effect/z132.c` |
+| `fn_30_6508` | `fx_streams32_draw_z132b` | `effect/z132.c` |
+| `fn_30_5D08` | `fx_orbit64b_draw_z132b` | `effect/z132.c` |

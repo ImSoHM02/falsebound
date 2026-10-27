@@ -158,7 +158,7 @@ typedef struct Z132BeamScratch {
 
 /*
  * The column at the attacker (right after Z132Beam): 16 orbiting streams (fx_orbit64c_place_r3, drawn by
- * fn_30_5D08) and the strand line pair between attachment points 1 and 0 of the first target (only line 0 is
+ * fx_orbit64b_draw_z132b) and the strand line pair between attachment points 1 and 0 of the first target (only line 0 is
  * placed and drawn). Its stage goes to 0xFFFF on frame 0x6E; then it fades for 16 frames and ends.
  */
 typedef struct Z132Col {
@@ -243,12 +243,12 @@ static void fx_fnscreen_draw_r3(void* unused, struct FxFnScreenDrawWork_fxfnscre
 static void fx_mb_draw_r3(void* unused, struct FxMbWork_fxmbdrawr3* w, struct FxMbScratch_fxmbdrawr3* s);
 static void fx_orbit64c_place_r3(void* unused, struct FxOrbit64cWork_fxorbit64cplacer3* w,
                                  struct FxOrbit64cScratch_fxorbit64cplacer3* s);
-static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
-static void fn_30_4228(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
-static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
-static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
-static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
-static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
+static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
+static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
+static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
+static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
+static void fx_strands32_place_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
+static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -262,7 +262,7 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
  * the constants, the 32 strands (strand k starts at -k * (span_b * 32 + 0x4000) / 32), the disc alpha ramp, the 32
  * orbit streams, the two rings of 25 points, the finale timers, the 128 trail points and the light.
  */
-static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
+static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
 {
     u32 u;
     u32 k;
@@ -455,7 +455,7 @@ static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
  * destination; its phase is pushed from stage 5. Then the progress of every part advances as in fx_scr80_step.
  * (The final test `done == 2` can never be true, as in the scr80 family.)
  */
-static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
+static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     HSD_LightPointDesc desc;
@@ -498,7 +498,7 @@ static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     fx_band2b_place_r1((Z132Ctl*)ctl, (struct FxBand2bWork_fxband2bplacer1*)w, (struct FxBand2bScratch_fxband2bplacer1*)&sc);
     fx_model8_mtx_r6(ctl, (struct FxModel8Work_fxmodel8mtxr6*)w, (struct FxModel8Scratch_fxmodel8mtxr6*)&sc);
     fx_disc_draw_r2((FxOrbView*)ctl, (struct FxDiscDrawWork_fxdiscdrawr2*)w, (struct FxDiscDrawScratch_fxdiscdrawr2*)&sc);
-    fn_30_39B8((Z132Ctl*)ctl, w, &sc);
+    fx_orbit64b_draw_z132((Z132Ctl*)ctl, w, &sc);
     fx_fnscreen_draw_r3((Z132Ctl*)ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr3*)w, (struct FxFnScreenScratch_fxfnscreendrawr3*)&sc);
     fx_mb_draw_r3((Z132Ctl*)ctl, (struct FxMbWork_fxmbdrawr3*)w, (struct FxMbScratch_fxmbdrawr3*)&sc);
     w->src = ctl->dst;
@@ -542,8 +542,8 @@ static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         }
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
-        fn_30_4228((Z132Ctl*)ctl, w, &sc);
-        fn_30_465C((Z132Ctl*)ctl, w, &sc);
+        fx_strands32_place_z132((Z132Ctl*)ctl, w, &sc);
+        fx_streams32_draw_z132((Z132Ctl*)ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
@@ -710,7 +710,7 @@ static void fn_30_1650(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 
 /* @text 0x39B8 */
 /* fx_scr80_orbit_draw at the beam's offsets: 32 streams of 8 segments (fx_orbit64b_place_r4), every strip sorted with key 0. */
-static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
+static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
 {
     FxOrbit64bScratch_fxorbit64bplacer4* s = (FxOrbit64bScratch_fxorbit64bplacer4*)sv;
     FxQuad1C q;
@@ -813,7 +813,7 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
  * and 23 (amplitudes 2816 and 768), the radius f2a0 * sin(the strand's phase + 1.8 * progress), the height 2 times
  * the line's length scaled by the progress, the size 4; the alpha full up to 0x3000 of progress, then fading.
  */
-static void fn_30_4228(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
+static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
 {
     s32 line = w->line;
     s32 n;
@@ -906,7 +906,7 @@ static void fn_30_4228(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
  * textured strips, tapering at both ends as in fx_streams32_draw); width and alpha are halved on odd frames, the sort
  * depth is 4 times the depth of the strip's first point.
  */
-static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
+static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
 {
     FxQuad1C q;
     Vec out[4];
@@ -1023,7 +1023,7 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
  * Start state of the column: four textures (5 when one is missing, else 0), the host's scale 1, the 16 orbit
  * streams (stream k starts at -k * 0x4000 / 16), the 32 strands and the stage's colours.
  */
-static s32 fn_30_4C04(Z132Ctl* ctl, s32 cmd, Z132Col* w)
+static s32 fx_z132_col_init(Z132Ctl* ctl, s32 cmd, Z132Col* w)
 {
     u32 u;
     s32 ret;
@@ -1087,7 +1087,7 @@ static s32 fn_30_4C04(Z132Ctl* ctl, s32 cmd, Z132Col* w)
  * draws the orbit streams and strand line 0, advances the streams and strands while the stage is not negative, and
  * from stage 0xFFFF fades out over 16 frames, then ends (stage 0x10000).
  */
-static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
+static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 {
     Z132ColScratch sc;
     Z132ColScratch* sp;
@@ -1128,9 +1128,9 @@ static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
         PSMTXCopy(ctl->full, w->lmtx[k]);
     }
     fx_orbit64c_place_r3((Z132Ctl*)ctl, (struct FxOrbit64cWork_fxorbit64cplacer3*)w, (struct FxOrbit64cScratch_fxorbit64cplacer3*)&sc);
-    fn_30_60E8((Z132Ctl*)ctl, w, &sc);
-    fn_30_5D08((Z132Ctl*)ctl, w, &sc);
-    fn_30_6508((Z132Ctl*)ctl, w, &sc);
+    fx_strands32_place_z132b((Z132Ctl*)ctl, w, &sc);
+    fx_orbit64b_draw_z132b((Z132Ctl*)ctl, w, &sc);
+    fx_streams32_draw_z132b((Z132Ctl*)ctl, w, &sc);
     if (w->stage >= 0) {
         for (i = 0; i < 16; i++) {
             w->pa[i] += w->rate_a;
@@ -1172,7 +1172,7 @@ static void fn_30_5000(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 
 /* @text 0x5D08 */
 /* The column's 16 orbit streams (fx_orbit64c_place_r3) as ribbons of 8 strips; width and alpha halved on odd frames, sort depth 4 times the first point's. */
-static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
+static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
     FxQuad1C q;
     Vec out[4];
@@ -1268,8 +1268,8 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 }
 
 /* @text 0x60E8 */
-/* fn_30_4228 for the column: strand line 0 only, the height 1.2 times its length. */
-static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
+/* fx_strands32_place_z132 for the column: strand line 0 only, the height 1.2 times its length. */
+static void fx_strands32_place_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
     s32 n;
     s32 t28;
@@ -1355,8 +1355,8 @@ static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     }
 }
 
-/* fn_30_465C for the column: strand line 0 in its frame, texture 2. */
-static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
+/* fx_streams32_draw_z132 for the column: strand line 0 in its frame, texture 2. */
+static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
     FxQuad1C q;
     Vec out[4];
@@ -1504,8 +1504,8 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        if (fn_30_4C04(ctl, cmd, w2) == 0) {
-            fn_30_D4C(ctl, cmd, w);
+        if (fx_z132_col_init(ctl, cmd, w2) == 0) {
+            fx_z132_beam_init(ctl, cmd, w);
         }
         return fx_collect_targets_n2(ctl, cmd);
     }
@@ -1541,11 +1541,11 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0 && w2->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 1, &w2->p2C);
         model_get_attach_pos(ctl->a[0], 0, &w2->p38);
-        fn_30_5000((FxWaveCtl*)ctl, cmd, w2);
+        fx_z132_col_step((FxWaveCtl*)ctl, cmd, w2);
     }
     if (ctl->frame >= 0x1E && w->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 0, &ctl->src);
-        fn_30_1650((FxWaveCtl*)ctl, cmd, w);
+        fx_z132_beam_step((FxWaveCtl*)ctl, cmd, w);
     }
     if (ctl->frame >= 0x6E && w2->stage < 0xFFFF) {
         w2->stage = 0xFFFF;

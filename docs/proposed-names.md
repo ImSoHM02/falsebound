@@ -178,27 +178,13 @@ Data labels that game and sound-driver code uses, with a clear meaning. The labe
 
 ## Effect module functions of z020 and z171 (lane SL111, 2026-10-27)
 
+The `sure` and `likely` rows of z020, z171 and z132 were applied by lane SL279 (2026-10-28; `docs/renamed-symbols.md`, "Effect-module batch of 2026-10-28"), all but z020 `fn_10_3374`. The z042, b022 and b017 rows are still open.
+
 Module-local (static) functions of the Gemini Elf modules, named after the library body each one is a variant of.
 
 | old | proposed | confidence | reason |
 |---|---|---|---|
-| z171 `fn_37_3F7C`, z020 `fn_10_3F38` | `fx_scr80_orbit_place_z171`, `_z020` | sure | the `fx_orbit64_place` body (declarations and sums verbatim, SL116) for 32 streams of 9 points per elf (the scr80 orbit streams) |
-| z171 `fn_37_4348` | `fx_scr80_orbit_draw_z171` | sure | the `fx_scr80_orbit_draw_z020` body at z171's offsets |
-| z171 `fn_37_4840` | `fx_disc_draw_z171` | sure | the `fx_disc_draw_r1` body with per-elf colours |
-| z020 `fn_10_47FC` | `fx_rings2_draw_z020` | likely | draws the two rings of `fx_rings2_pair_place` (colours scaled by alpha / 128) |
-| z020 `fn_10_30CC` | `fx_mb_place_z020` | sure | the `fx_mb_place_r2` shape (16 rings of 33 points) |
-| z171 `fn_37_4E9C` | `fx_sparks80_draw_z171` | likely | `fx_sparks64_draw_z267` for the 80 rising sparks of the current elf |
-| z171 `fn_37_5C20`, z020 `fn_10_602C` | `fx_dst_sparks_draw_z171`, `_z020` | likely | the sparks at the target point, two squares per spark (second one blend 2) |
-| z171 `fn_37_6294` | `fx_ch125_rays_draw_z171` | sure | the `fx_ch125_rays_draw` body |
-| z171 `fn_37_1068`, z020 `fn_10_10F8` | `fx_scr80_init_z171`, `_z020` | likely | the scr80 start (`scr80_init.inc`) with a second elf: textures, picture halves, the per-elf streams, rings, sparks and light |
-| z171 `fn_37_2068`, z020 `fn_10_2058` | `fx_scr80_step_z171`, `_z020` | likely | one frame for both elves (the `fx_scr80_step` shape with a per-elf beam transform and the stage machine) |
-| z171 `fn_37_5210`, z020 `fn_10_55F4` | `fx_picture_halves_draw_z171`, `_z020` | likely | the grey fade and the two sliding picture halves, then the tinted screen copy over them |
-| z020 `fn_10_3374` | `fx_mb_draw_z020` | likely | the shell draw (16 rings of the `fx_mb_draw` body on z020's work area) |
-| z020 `fn_10_4F08` | `fx_hand_sparks_draw_z020` | likely | the 2 x 80 rising sparks at the hands, a tinted square then a textured cell from a 4 x 2 atlas |
-| z020 `fn_10_48`, z171 `fn_37_48` | `fx_z020_init_models`, `fx_z171_init_models` | likely | the start-of-effect controller reset and the model/target lists (elf and the two hand monsters) |
-| z132 `fn_30_1650` | `fx_z132_beam_step` | likely | one frame of the beam (the `fx_scr80_step` shape with two strand lines aimed at the b slots) |
-| z132 `fn_30_4C04` | `fx_z132_col_init` | likely | the column start (work-area constants: 2.5, 10, 0.2, colours) |
-| z132 `fn_30_5000` | `fx_z132_col_step` | likely | one frame of the column (aim from attachment point 1 to 0, orbit streams and strand line 0, fade-out) |
+| z020 `fn_10_3374` | `fx_mb_draw_z020` | likely | the shell draw (16 rings of the `fx_mb_draw` body on z020's work area) (not applied by lane SL279: `tools/behav_check.py` names `fn_10_3374` in its known list) |
 
 | z042 `fn_15_3C54` | `fx_vz069_water_place_z042` | likely | the `fx_vz069_water_place` body with a 1000 x 1200 grid and a per-row/per-column lift |
 | z042 `fn_15_1AE4` | `fx_z042_sheet_place` | likely | the sloping water sheet (flat, slope, curl) and its wave-moved second layer |
@@ -207,11 +193,6 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z042 `fn_15_3134`, `fn_15_3370` | `fx_z042_wall_place`, `fx_z042_wall_draw` | likely | the wobbled screen-plane wall and its screen-copy draw |
 | z042 `fn_15_376C`, `fn_15_38F8` | `fx_z042_rise_place`, `fx_z042_rise_draw` | likely | the 80 rising drops on the screen plane |
 
-| z132 `fn_30_D4C` | `fx_z132_beam_init` | likely | the beam start (`scr80_init.inc` at the beam's offsets, lane SL124) |
-| z132 `fn_30_39B8` | `fx_orbit64b_draw_z132` | sure | the `fx_orbit64b_draw` body for 32 streams of 8 strips, depth 0 (lane SL124) |
-| z132 `fn_30_4228`, `fn_30_60E8` | `fx_strands32_place_z132`, `fx_strands32_place_z132b` | sure | the `fx_strands32_place_z110` body (9 points; beam: current line, height 2x; column: line 0, height 1.2x) |
-| z132 `fn_30_465C`, `fn_30_6508` | `fx_streams32_draw_z132`, `fx_streams32_draw_z132b` | sure | the `fx_streams32_draw_z110` body in a strand line's frame (8 strips, width and alpha halved on odd frames) |
-| z132 `fn_30_5D08` | `fx_orbit64b_draw_z132b` | sure | the `fx_orbit64b_draw` body for the column's 16 orbit streams (width/alpha halved on odd frames, depth 4 * z) |
 | b022 `fn_72_388`, `fn_72_580`, `fn_72_13B0` | `fx_trail_init_b022`, `fx_b022_init`, `fx_b022_update` | likely | the trail start (`fx_trail_init_b022.inc`), the effect start, the per-frame step (lane SL151) |
 | b022 `fn_72_24A4`, `fn_72_2720` | `fx_b022_column_place`, `fx_b022_column_draw` | likely | the six columns of 33 points |
 | b022 `fn_72_2CA8`, `fn_72_2F18` | `fx_b022_disc_place`, `fx_b022_disc_draw` | likely | the end discs (draw: the `fx_b7_disc_draw` shape) |

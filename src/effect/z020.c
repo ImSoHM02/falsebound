@@ -54,7 +54,7 @@ typedef struct FxZ020Work {
     /* 0x01E4 */ s16 rect[4][2];       /* the two halves as left, top, right, bottom (written, never read) */
     /* 0x01F4 */ s32 flash_alpha;
     /* 0x01F8 */ s32 flash_level;      /* the white flash before the attack */
-    /* 0x01FC */ Vec ring_org;         /* fx_rings2_pair_place, fn_10_47FC */
+    /* 0x01FC */ Vec ring_org;         /* fx_rings2_pair_place, fx_rings2_draw_z020 */
     /* 0x0208 */ f32 ring_k;
     /* 0x020C */ f32 ring_k2;
     /* 0x0210 */ s32 ring_odd_base;
@@ -77,7 +77,7 @@ typedef struct FxZ020Work {
     /* 0x0534 */ s32 head_rate[2];
     /* 0x053C */ s32 mb_fade;
     /* 0x0540 */ s32 mb_fade_rate;
-    /* 0x0544 */ f32 ta[16][33];       /* the shell's tables (fn_10_30CC) */
+    /* 0x0544 */ f32 ta[16][33];       /* the shell's tables (fx_mb_place_z020) */
     /* 0x0D84 */ f32 tb[16][33];
     /* 0x15C4 */ f32 tc[16][33];
     /* 0x1E04 */ f32 td[16][33];
@@ -89,7 +89,7 @@ typedef struct FxZ020Work {
     /* 0x2660 */ u8 shell_col[4];
     /* 0x2664 */ u8 ramp[17];
     /* 0x2675 */ u8 pad2675[0x2678 - 0x2675];
-    /* 0x2678 */ s32 prog2[2][32];     /* the orbiting streams (fn_10_3F38) */
+    /* 0x2678 */ s32 prog2[2][32];     /* the orbiting streams (fx_scr80_orbit_place_z020) */
     /* 0x2778 */ s32 laps2[2][32];
     /* 0x2878 */ s32 rate2;
     /* 0x287C */ s32 lag2;
@@ -134,7 +134,7 @@ typedef struct FxZ020Work {
     /* 0x3B1F */ u8 c3b1f[3];
     /* 0x3B22 */ u8 sph_alpha;
     /* 0x3B23 */ u8 sph_amax;
-    /* 0x3B24 */ Vec orgb[96];         /* the sparks at the target (fx_scr80_swarm_place_z020a, fn_10_602C) */
+    /* 0x3B24 */ Vec orgb[96];         /* the sparks at the target (fx_scr80_swarm_place_z020a, fx_dst_sparks_draw_z020) */
     /* 0x3FA4 */ s32 progb[96];
     /* 0x4124 */ s16 flagb[96];
     /* 0x41E4 */ f32 k41e4;
@@ -175,7 +175,7 @@ typedef struct FxZ020Scratch {
     /* 0x26D0 */ Vec ptsb2[96];
     /* 0x2B50 */ f32 sizeb[96];
     /* 0x2CD0 */ u8 alphab[96];
-    /* 0x2D30 */ Vec pts2[32][9];      /* fn_10_3F38 */
+    /* 0x2D30 */ Vec pts2[32][9];      /* fx_scr80_orbit_place_z020 */
     /* 0x3AB0 */ f32 size2[32][9];
     /* 0x3F30 */ u8 alpha2[32];
     /* 0x3F50 */ u8 malpha[8][2];      /* fx_model8_mtx_r5 */
@@ -197,25 +197,25 @@ struct FxSphere32Scratch_fxsphere32placer2;
 struct FxCh125Work_fxch125raysdrawz020;
 struct FxCh125Scratch_fxch125raysdrawz020;
 
-static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
+static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
-static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
-static void fn_10_30CC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
+static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_model8_mtx_r5(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr5* w, struct FxModel8Scratch_fxmodel8mtxr5* s);
 static void fx_model8_draw_z020(void* unused, struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020* w,
                                 struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020* s);
-static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020* w,
                                      struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020* s);
 static void fx_rings2_pair_place(void* unused, struct FxRings2PairWork* w, struct FxRings2PairScratch* s);
-static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_scr80_swarm_place_z020a(void* unused, struct FxScr80SwarmWork_fxscr80swarmplacez020a* w,
                                        struct FxScr80SwarmScratch_fxscr80swarmplacez020a* s);
-static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_sphere32_place_r2(void* unused, struct FxSphere32Work_fxsphere32placer2* w,
                                  struct FxSphere32Scratch_fxsphere32placer2* s);
 static void fx_ch125_rays_draw_z020(FxWaveCtl* host, struct FxCh125Work_fxch125raysdrawz020* w,
@@ -233,7 +233,7 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, struct FxCh125Work_fxch125r
  * when one of the six checked is missing, else 0), the picture halves at full slide, the stream, shell, ring, model and
  * spark sets with their progress spread over a lap, the light off in slot 3, type 4.
  */
-static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
+static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
     int t;
     u32 u;
@@ -589,7 +589,7 @@ static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
  * ends itself when that count is 2 while the variable is only ever set to 1 (as in the original), so the effect
  * function's frame limit ends it.
  */
-static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
+static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxZ020Scratch sc;
@@ -674,15 +674,15 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx);
         if (b == 0) {
-            fn_10_55F4(ctl, w, &sc);
+            fx_picture_halves_draw_z020(ctl, w, &sc);
         }
         fn_10_4C38(ctl, w, &sc);
         if (b == 0) {
             fx_scr80_swarm_place_z020a(ctl, (struct FxScr80SwarmWork_fxscr80swarmplacez020a*)w,
                                        (struct FxScr80SwarmScratch_fxscr80swarmplacez020a*)&sc);
-            fn_10_30CC(ctl, w, &sc);
+            fx_mb_place_z020(ctl, w, &sc);
             fx_rings2_pair_place(ctl, (struct FxRings2PairWork*)w, (struct FxRings2PairScratch*)&sc);
-            fn_10_3F38(ctl, w, &sc);
+            fx_scr80_orbit_place_z020(ctl, w, &sc);
             fx_sphere32_place_r2(ctl, (struct FxSphere32Work_fxsphere32placer2*)w,
                                  (struct FxSphere32Scratch_fxsphere32placer2*)&sc);
         }
@@ -691,12 +691,12 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
                              (struct FxModel8Scratch_fxmodel8mtxr5*)&sc);
         }
         if (w->stage < 0xFFFF) {
-            fn_10_4F08(ctl, w, &sc);
+            fx_hand_sparks_draw_z020(ctl, w, &sc);
             if (b == 0) {
                 fx_ch125_rays_draw_z020((FxWaveCtl*)ctl, (struct FxCh125Work_fxch125raysdrawz020*)w,
                                         (struct FxCh125Scratch_fxch125raysdrawz020*)&sc);
-                fn_10_602C(ctl, w, &sc);
-                fn_10_47FC(ctl, w, &sc);
+                fx_dst_sparks_draw_z020(ctl, w, &sc);
+                fx_rings2_draw_z020(ctl, w, &sc);
                 fx_scr80_orbit_draw_z020((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020*)w,
                                          (struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020*)&sc);
                 fn_10_3374(ctl, w, &sc);
@@ -938,7 +938,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
  * beam's grow level (1.05 times on odd frames), the outer ring's angle wobbling by a phase that advances 0x2453 per ring;
  * the alpha ramp falls from the shell fade. The shell's origin in the scratch is set to 0.
  */
-static void fn_10_30CC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     f32 r0;
     f32 r1;
@@ -1128,7 +1128,7 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * progress and lap counts, the shell scaled by k2880 times the beam's grow level, around the trail head; glow size 4,
  * the stream alpha full until 0x3000, then fading.
  */
-static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     s32 cur = w->beam;
     f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
@@ -1216,7 +1216,7 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * share the first corner at the origin, pass 1 draws 16 quads between the rings that fade to black at the outer ring;
  * sorted by 4 * (depth - 2 * zr).
  */
-static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     FxQuadCP q;
     FxPrim1 dead;
@@ -1408,7 +1408,7 @@ static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * (beam 0 0x80, 0x60, 0x60; beam 1 0x80, 0x20, 0x80) with the spark's size and alpha, then tex[0] atlas squares (one of
  * six cells by the spark index) in grey, size 2 on odd frames and 1 on even ones; both turned by spina * frame.
  */
-static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     FxQuad1C q1;
     FxQuad1C q2;
@@ -1612,7 +1612,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * the right half down), then a coloured overlay on each half with tex[7] (left: cyan to violet, right: violet to cyan).
  * The corners are kept in the work area. The source point is projected once (result unused).
  */
-static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     Vec c[4];
     FxPrim1 dead;
@@ -1832,7 +1832,7 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * colour colb with the spark's alpha (blend 1), then one at the second point in a dark teal (0x0E, 0x12, 0x12) with
  * the alpha scaled to 0x80 (blend 2); both turned by spinb * frame and sorted by 4 * (depth - size).
  */
-static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;
@@ -1964,7 +1964,7 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * Attachment points: Dark Magician 0 -> joint 1, 1 -> 0x64; the first partner 0 -> 1, 1 -> 0x59, 2 -> 0x22, 3 -> 0x59;
  * every target 0 -> 1.
  */
-static s32 fn_10_48(void* arg, s32 cmd)
+static s32 fx_z020_init_models(void* arg, s32 cmd)
 {
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxZ020Work* w = (FxZ020Work*)(ctl + 1);
@@ -2041,7 +2041,7 @@ static s32 fn_10_48(void* arg, s32 cmd)
 }
 
 /*
- * The effect function of z020. The start runs the start state, then the controller start (fn_10_48). Each frame:
+ * The effect function of z020. The start runs the start state, then the controller start (fx_z020_init_models). Each frame:
  * Dark Magician's attachment point 0 is the source; on the first frame the second mask's points are taken, their mean
  * is the second point, and the picture is taken (fn_10_1D5C). At frame 30 the three models are moved to the stage (Dark
  * Magician 20 units to the side away from his own side's x sign, the first partner to x 0, the second up to y 800 out
@@ -2072,9 +2072,9 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fn_10_10F8(arg, cmd, w);
+        ret = fx_scr80_init_z020(arg, cmd, w);
         if (ret == 0) {
-            return fn_10_48(arg, cmd);
+            return fx_z020_init_models(arg, cmd);
         }
         return ret;
     }
@@ -2154,7 +2154,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->mid.z *= 0.5f;
             w->mid.y += 10.0f;
         }
-        fn_10_2058(arg, cmd, w);
+        fx_scr80_step_z020(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
         mask = a >> 16;
