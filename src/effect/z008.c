@@ -80,15 +80,25 @@ s32 _unresolved(void* arg, s32 cmd)
     f32 an;
     f32 dx;
     f32 dz;
-    s32 i;
-    s32 k;
+    s32 nb;
+    s32 kh;
     s32 n;
+    s32 ks;
+    s32 kb;
+    s32 tick;
+    s32 ih;
+    s32 ig;
+    s32 kg;
+    s32 k;
+    s32 is;
+    s32 i;
+    s32 ib;
     s32 slot;
     s32 id;
     u8* np;
+    s32 ia;
     FxQuadC fq;
     GXColor col;
-    s32 tick;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -190,11 +200,11 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].pos = w->center;
         break;
     case 0x77:
-        for (i = 0; i < 6; i++) {
+        for (ib = 0; ib < 6; ib++) {
             slot = fx_find_free_beam(w->beams, 12);
             if (slot >= 0) {
                 w->beams[slot].life = w->beams[slot].life_max = 0x10;
-                w->beams[slot].delay = i;
+                w->beams[slot].delay = ib;
                 w->beams[slot].flags = 1;
                 w->beams[slot].c0 = (GXColor){ 0x80, 0x80, 0x00, 0x00 };
                 w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
@@ -239,20 +249,22 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].pos = w->center;
             w->loops[slot].pos.y = 0.05f;
         }
-        for (i = 0; i < 9; i++) {
+        for (ia = 0; ia < 9; ia++) {
             ln[0] = w->center;
             ln[1] = w->center;
             len = 70.0f * -w->scale + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-            an = 3.1415927f * (180.0f + 20.0f * (f32)i) / 180.0f;
+            an = 3.1415927f * (180.0f + 20.0f * (f32)ia) / 180.0f;
             ln[1].x = ln[1].x + len * (f32)cos(an);
             ln[1].z = ln[1].z + len * (f32)sin(an);
-            w->cx[i][0] = ln[0].x;
-            w->cz[i][0] = ln[0].z;
-            w->cx[i][11] = ln[1].x;
-            w->cz[i][11] = ln[1].z;
+            w->cx[ia][0] = ln[0].x;
+            w->cz[ia][0] = ln[0].z;
+            w->cx[ia][11] = ln[1].x;
+            w->cz[ia][11] = ln[1].z;
+            dx = (ln[1].x - ln[0].x) / 11.0f;
+            dz = (ln[1].z - ln[0].z) / 11.0f;
             for (k = 1; k < 11; k++) {
-                w->cx[i][k] = ln[0].x + (ln[1].x - ln[0].x) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
-                w->cz[i][k] = ln[0].z + (ln[1].z - ln[0].z) / 11.0f * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cx[ia][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cz[ia][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -263,8 +275,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].size = 1.2f;
                 w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
                 w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
-                w->cracks[slot].xs = w->cx[i];
-                w->cracks[slot].zs = w->cz[i];
+                w->cracks[slot].xs = w->cx[ia];
+                w->cracks[slot].zs = w->cz[ia];
             }
         }
         ln[0].y = 0.0f;
@@ -284,13 +296,13 @@ s32 _unresolved(void* arg, s32 cmd)
         p.y = 7.0f;
         p.x = 0.0f;
         PSMTXMultVec(m, &p, &p);
-        for (k = 0; k < 16; k++) {
-            if (k == 0) {
-                w->lx[k] = ln[0].x;
-                w->lz[k] = ln[0].z;
+        for (kb = 0; kb < 16; kb++) {
+            if (kb == 0) {
+                w->lx[kb] = ln[0].x;
+                w->lz[kb] = ln[0].z;
             } else {
-                w->lx[k] = ln[0].x + (p.x * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
-                w->lz[k] = ln[0].z + p.z * (f32)k;
+                w->lx[kb] = ln[0].x + (p.x * (f32)kb + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
+                w->lz[kb] = ln[0].z + p.z * (f32)kb;
             }
         }
         slot = fx_find_free_bgd_crack(w->cracks, 30);
@@ -306,21 +318,21 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cracks[slot].xs = w->lx;
             w->cracks[slot].zs = w->lz;
         }
-        for (i = 0; i < 4; i++) {
+        for (ig = 0; ig < 4; ig++) {
             ln[0] = w->center2;
             ln[1] = w->center2;
-            an = 3.1415927f * (45.0f + 90.0f * (f32)i) / 180.0f;
+            an = 3.1415927f * (45.0f + 90.0f * (f32)ig) / 180.0f;
             ln[1].x = ln[1].x + 70.0f * (f32)cos(an);
             ln[1].z = ln[1].z + 70.0f * (f32)sin(an);
-            w->gx[i][0] = ln[0].x;
-            w->gz[i][0] = ln[0].z;
-            w->gx[i][7] = ln[1].x;
-            w->gz[i][7] = ln[1].z;
+            w->gx[ig][0] = ln[0].x;
+            w->gz[ig][0] = ln[0].z;
+            w->gx[ig][7] = ln[1].x;
+            w->gz[ig][7] = ln[1].z;
             dx = (ln[1].x - ln[0].x) / 7.0f;
             dz = (ln[1].z - ln[0].z) / 7.0f;
-            for (k = 1; k < 7; k++) {
-                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+            for (kg = 1; kg < 7; kg++) {
+                w->gx[ig][kg] = ln[0].x + dx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[ig][kg] = ln[0].z + dz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -332,25 +344,25 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].dsize = 0.1f;
                 w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
                 w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
-                w->cracks[slot].xs = w->gx[i];
-                w->cracks[slot].zs = w->gz[i];
+                w->cracks[slot].xs = w->gx[ig];
+                w->cracks[slot].zs = w->gz[ig];
             }
         }
-        for (i = 4; i < 6; i++) {
+        for (ih = 4; ih < 6; ih++) {
             ln[0] = w->center2;
             ln[1] = w->center2;
-            an = 3.1415927f * (180.0f * (f32)i) / 180.0f;
+            an = 3.1415927f * (180.0f * (f32)ih) / 180.0f;
             ln[1].x = ln[1].x + 80.0f * (f32)cos(an);
             ln[1].z = ln[1].z + 80.0f * (f32)sin(an);
-            w->gx[i][0] = ln[0].x;
-            w->gz[i][0] = ln[0].z;
-            w->gx[i][7] = ln[1].x;
-            w->gz[i][7] = ln[1].z;
+            w->gx[ih][0] = ln[0].x;
+            w->gz[ih][0] = ln[0].z;
+            w->gx[ih][7] = ln[1].x;
+            w->gz[ih][7] = ln[1].z;
             dx = (ln[1].x - ln[0].x) / 7.0f;
             dz = (ln[1].z - ln[0].z) / 7.0f;
-            for (k = 1; k < 7; k++) {
-                w->gx[i][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-                w->gz[i][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+            for (kh = 1; kh < 7; kh++) {
+                w->gx[ih][kh] = ln[0].x + dx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[ih][kh] = ln[0].z + dz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -362,16 +374,16 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].dsize = 0.1f;
                 w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
                 w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
-                w->cracks[slot].xs = w->gx[i];
-                w->cracks[slot].zs = w->gz[i];
+                w->cracks[slot].xs = w->gx[ih];
+                w->cracks[slot].zs = w->gz[ih];
             }
         }
-        for (i = 0; i < 6; i++) {
-            for (k = 1; k < 7; k++) {
+        for (is = 0; is < 6; is++) {
+            for (ks = 1; ks < 7; ks++) {
                 slot = fx_find_free_bgd_strip(w->strips, 40);
                 if (slot >= 0) {
-                    w->strips[slot].life = w->strips[slot].life_max = 0x2C - k;
-                    w->strips[slot].delay = k + 0xF;
+                    w->strips[slot].life = w->strips[slot].life_max = 0x2C - ks;
+                    w->strips[slot].delay = ks + 0xF;
                     w->strips[slot].flags = 2;
                     w->strips[slot].variant = 0xA;
                     w->strips[slot].nseg = 0x12;
@@ -381,8 +393,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].scale_b = 3.5f;
                     w->strips[slot].half = 1.0f;
                     w->strips[slot].scale_a = 9.0f;
-                    w->strips[slot].pos.x = w->gx[i][k];
-                    w->strips[slot].pos.z = w->gz[i][k];
+                    w->strips[slot].pos.x = w->gx[is][ks];
+                    w->strips[slot].pos.z = w->gz[is][ks];
                     w->strips[slot].pos.y = 0.0f;
                 }
             }
@@ -433,7 +445,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0x77 && w->frame <= 0x7F) {
-        for (n = 0; n < 15; n++) {
+        for (nb = 0; nb < 15; nb++) {
             slot = fx_find_free_bgd_chip(w->chips, 120);
             if (slot >= 0) {
                 w->chips[slot].life = w->chips[slot].life_max = 0xC;
