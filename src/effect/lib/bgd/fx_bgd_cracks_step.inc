@@ -6,6 +6,16 @@
  * first 8 frames and out over the last 8 unless flag 0x40 is set; flag 0x80 sorts at priority 1. As in the b159
  * bridges, the original tests `(flags | 1) != 0` for the screen-copy flag, so it is always set.
  */
+static inline void fx_bgd_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)
+{
+    p->flags = flags;
+    p->tag = tag;
+    p->count_m1 = 3;
+    p->tex_layers = 0;
+    p->vtx_prog = prog;
+    p->next = NULL;
+}
+
 static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
 {
     static const GfxUV uv0 = { 0.0f, 0.0f };
@@ -21,13 +31,13 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
     Vec ab[2];
     Vec pt;
     f32 depth[4];
-    GameTexBuf* tex;
-    s32 j;
     s32 i;
-    s32 k;
-    s32 n;
+    s32 j;
     s32 tick;
     s32 age;
+    s32 k;
+    s32 n;
+    GameTexBuf* tex;
     f32 s;
 
     cam_copy_view_mtx(view);
@@ -50,24 +60,9 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
         }
         e->size = e->size + e->dsize;
         age = e->life_max - e->life;
-        q.q.hdr.flags = 0x886;
-        q.q.hdr.tag = 0x78;
-        q.q.hdr.count_m1 = 3;
-        q.q.hdr.tex_layers = 0;
-        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-        q.q.hdr.next = NULL;
-        qp[0].hdr.flags = 6;
-        qp[0].hdr.tag = 0x48;
-        qp[0].hdr.count_m1 = 3;
-        qp[0].hdr.tex_layers = 0;
-        qp[0].hdr.vtx_prog = 0x9999Bull;
-        qp[0].hdr.next = NULL;
-        qp[1].hdr.flags = 6;
-        qp[1].hdr.tag = 0x48;
-        qp[1].hdr.count_m1 = 3;
-        qp[1].hdr.tex_layers = 0;
-        qp[1].hdr.vtx_prog = 0x9999Bull;
-        qp[1].hdr.next = NULL;
+        fx_bgd_prim_hdr(&q.q.hdr, 0x886, 0x78, 0x9DB9DB9DB9DBull);
+        fx_bgd_prim_hdr(&qp[0].hdr, 6, 0x48, 0x9999Bull);
+        fx_bgd_prim_hdr(&qp[1].hdr, 6, 0x48, 0x9999Bull);
         prim_set_mtx(&q.q.hdr, 1);
         prim_set_mtx(&qp[0].hdr, 1);
         prim_set_mtx(&qp[1].hdr, 1);
