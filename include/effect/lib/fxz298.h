@@ -84,7 +84,7 @@ typedef struct FxZ298Scratch {
     /* 0x0000 */ Vec org;                 /* (0, 0, -633): the screen centre */
     /* 0x000C */ Vec twisted[65][33];     /* swirl grid, twisted (drawn) */
     /* 0x6498 */ Vec plain[65][33];       /* swirl grid, untwisted (texture coordinates) */
-    /* 0xC924 */ f32 drad2;
+    /* 0xC924 */ f32 drad2[1];
     /* 0xC928 */ f32 dsn[2][17];          /* disc rings */
     /* 0xC9B0 */ f32 dcs[2][17];
     /* 0xCA38 */ Vec bcenter[1];
