@@ -773,26 +773,24 @@ static void fn_15_2874(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 
     b = 0x423;
     for (r = 0; r <= 16; r++) {
-        a = r * 0x7538;
-        for (k = 0; k < 16; k++) {
+        for (k = 0; k < 16; k++, b += 0x7853) {
             p = w->rprog[k];
             if (p > 0x4000) {
                 p = 0x4000;
             } else if (p < 0) {
                 p = 0;
             }
+            a = r * 0x7538 + k * 0x6983;
             s->rsize[r][k] = w->rs_base + (f32)fx_fabs(w->rs_amp * math_sin(a));
             rad = math_sin(p) * (w->rr_base + (f32)fx_fabs(w->rr_amp * math_sin(b)));
             s->rpts[r][k].x = rad * math_sin(a);
-            s->rpts[r][k].y = rad * math_sin(a + 0x4000) * 0.25f;
+            s->rpts[r][k].y = rad * math_sin(a + 0x4000) / 4.0f;
             s->rpts[r][k].z = 0.0f;
             s->rpts2[r][k].x = rad * math_sin(a + 0x5584);
-            s->rpts2[r][k].y = rad * math_sin(a + 0x9582) * 0.25f;
+            s->rpts2[r][k].y = rad * math_sin(a + 0x9582) / 4.0f;
             s->rpts2[r][k].z = 0.0f;
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts[r][k], &s->rpts[r][k]);
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts2[r][k], &s->rpts2[r][k]);
-            a += 0x6983;
-            b += 0x7853;
         }
     }
 }
