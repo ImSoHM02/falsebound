@@ -2321,6 +2321,12 @@ and `hpm` in the caller, `MapScene* g` and `node` in `missing_hp`), each extra `
 store about 8, and a 9-arm `if`/`else if` chain about 81 more than the same `switch`. A helper that comes out as a call in our
 build but is inlined in the target means the original's source is smaller somewhere in that function or in its inlined callees.
 
+An argument that is not a plain variable is evaluated into a temporary before the inlined body starts, so its global addresses
+are numbered before the body's own `MapScene* g = &g_map;`, and the body's later uses of the same global are merged into the
+argument's copy (lane SL193, `map.c`). The base-menu helpers `facility_price`, `refill_cost` and `refill_uses` take no node or
+base argument: like `missing_hp`, each finds the menu base itself after its `g = &g_map;` (`MENU_NODE(&g_map_units[2][g->menu_base])`),
+which is the only order that gives the target's registers in all six inlined copies.
+
 Stack layout under GC/1.3.2: address-taken locals are sorted ascending by their size rounded up to a power of two (4, 8, 16, 32, 64,
 128 ...). Equal sizes go in reverse declaration order, and block-scope and inlined locals come after function-scope ones. So an
 unused hole in a frame is always the unused part of a real object, such as an array declared longer than the code uses (`f32 depth[4]`
