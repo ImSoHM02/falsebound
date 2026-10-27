@@ -302,6 +302,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     FxZ042Scratch* sp;
     GfxOT* ot;
     s32 v;
+    s32 rl;
     s32 v4;
     s32 d;
     s32 i;
@@ -335,11 +336,14 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         w->malpha = (w->mamax * v) / 16384;
     }
     if (w->rise < 0x1000) {
-        v = 0x1000 >= w->rise ? w->rise : 0x1000;
-        sp->slv[0] = (w->ca[3] * v) / 4096;
-        sp->slv[1] = (w->ca[4] * v) / 4096;
-        sp->slv[2] = (w->cb[3] * v) / 4096;
-        sp->slv[3] = (w->cb[4] * v) / 4096;
+        rl = w->rise;
+        if (rl > 0x1000) {
+            rl = 0x1000;
+        }
+        sp->slv[0] = (w->ca[3] * rl) / 4096;
+        sp->slv[1] = (w->ca[4] * rl) / 4096;
+        sp->slv[2] = (w->cb[3] * rl) / 4096;
+        sp->slv[3] = (w->cb[4] * rl) / 4096;
     } else if (w->stage >= 5 && w->stage < 6) {
         v = 0x2000 - w->fade;
         if (v > 0x2000) {
@@ -1295,6 +1299,14 @@ static void fn_15_3C54(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     }
 }
 #include "effect/lib/vz/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_c.inc" /* @text 0x30 */
