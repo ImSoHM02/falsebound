@@ -249,7 +249,6 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
 static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
 static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
 static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s);
-static s32 fx_collect_targets_n2(void* arg, s32 cmd);
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -266,6 +265,7 @@ static s32 fx_collect_targets_n2(void* arg, s32 cmd);
 static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
 {
     u32 u;
+    u32 k;
     s32 i;
     s32 j;
     s32 ret;
@@ -396,9 +396,9 @@ static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
     w->cd[3] = 0xE0;
     w->cd[5] = 0xFF;
     w->cd[7] = 0xFF;
-    for (u = 0; u < 128; u++) {
-        w->pc[u] = ((s32)(u * -0x4000)) / 128;
-        w->lapc[u] = 0;
+    for (k = 0; k < 128; k++) {
+        w->pc[k] = ((s32)(k * -0x4000)) / 128;
+        w->lapc[k] = 0;
     }
     w->f3da8 = 0.0f;
     w->flag_c = 0;
@@ -1468,6 +1468,14 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     }
 }
 
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n2.inc" /* @text 0x40 */

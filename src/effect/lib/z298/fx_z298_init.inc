@@ -13,10 +13,11 @@ static s32 fx_z298_init(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     w->tex[2] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
     w->tex[3] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
-        ret = 0;
+        i = 0;
     } else {
-        ret = 5;
+        i = 5;
     }
+    ret = i;
     w->stage = 0;
     w->frame = 0;
     w->twist = 0;
