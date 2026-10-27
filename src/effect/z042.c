@@ -986,24 +986,22 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec d;
-    s32 ax;
     s32 j;
     s32 i;
-    s32 t;
-    s32 sy;
-    s32 ay;
     s32 sx;
+    s32 sy;
+    s32 ax;
+    s32 ay;
 
     sx = w->gseed_x * w->frame;
     ax = 0x3583;
     sy = w->gseed_y * w->frame;
     ay = 0x7886;
     for (i = 0; i <= 16; i++) {
-        t = sy + ay;
         for (j = 0; j <= 16; j++) {
             if (j == 0 || j == 16) {
                 d.x = 0.0f;
-                d.y = 10.0f * math_sin(t);
+                d.y = 10.0f * math_sin(sy + ay);
                 d.z = 0.0f;
             } else if (i == 0 || i == 16) {
                 d.x = 8.0f * math_sin(sx + ax);
@@ -1011,7 +1009,7 @@ static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 d.z = 0.0f;
             } else {
                 d.x = 8.0f * math_sin(sx + ax);
-                d.y = 10.0f * math_sin(t);
+                d.y = 10.0f * math_sin(sy + ay);
                 d.z = 0.0f;
             }
             s->wall[j][i].x = -320.0f + 640.0f * (f32)j / 16.0f;
