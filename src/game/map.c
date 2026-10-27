@@ -6382,28 +6382,28 @@ void map_radar_init(void)
     fw = (f32) im->image->width;
     fh = (f32) im->image->height;
     ua = 144.0f / fw;
+    va = 32.0f / fh;
+    ub = 160.0f / fw;
+    vb = 48.0f / fh;
+    g_map.radar_sprite[1].s.u0 = ua;
+    g_map.radar_sprite[1].s.v0 = va;
+    g_map.radar_sprite[1].s.u1 = ub;
+    g_map.radar_sprite[1].s.v1 = vb;
     g_map.radar_sprite[1].s.color[0] = 0x10;
     g_map.radar_sprite[1].s.color[1] = 0x80;
     g_map.radar_sprite[1].s.color[2] = 0x10;
-    va = 32.0f / fh;
-    g_map.radar_sprite[1].s.u0 = ua;
     g_map.radar_sprite[1].s.color[3] = 0x60;
     g_map.radar_sprite[1].s.x = -296.0f;
     g_map.radar_sprite[1].s.y = -216.0f;
     g_map.radar_sprite[1].s.w = 8.0f;
-    ub = 160.0f / fw;
-    g_map.radar_sprite[1].s.v0 = va;
     g_map.radar_sprite[1].s.h = 8.0f;
+
     g_map.radar_sprite[2].s.flags = 0x80000;
     g_map.radar_sprite[2].s.draw_count = 0;
     g_map.radar_sprite[2].s.blend = 0;
-    vb = 48.0f / fh;
-    g_map.radar_sprite[1].s.u1 = ub;
     g_map.radar_sprite[2].s.group = 0;
     g_map.radar_sprite[2].s.index = 0;
     g_map.radar_sprite[2].s.sub = 7;
-    g_map.radar_sprite[1].s.v1 = vb;
-
     g_map.radar_sprite[2].s.image = asset_get_image(0, 0, 7);
     g_map.radar_sprite[2].s.u0 = ua;
     g_map.radar_sprite[2].s.v0 = va;
