@@ -76,10 +76,14 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 mon;
     s32 mask;
     f32 h;
-    f32 len;
-    f32 an;
+    f32 hdx;
     f32 dx;
+    f32 hdz;
+    f32 gdx;
     f32 dz;
+    f32 an;
+    f32 gdz;
+    f32 len;
     s32 nb;
     s32 kh;
     s32 n;
@@ -328,11 +332,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->gz[ig][0] = ln[0].z;
             w->gx[ig][7] = ln[1].x;
             w->gz[ig][7] = ln[1].z;
-            dx = (ln[1].x - ln[0].x) / 7.0f;
-            dz = (ln[1].z - ln[0].z) / 7.0f;
+            gdx = (ln[1].x - ln[0].x) / 7.0f;
+            gdz = (ln[1].z - ln[0].z) / 7.0f;
             for (kg = 1; kg < 7; kg++) {
-                w->gx[ig][kg] = ln[0].x + dx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                w->gz[ig][kg] = ln[0].z + dz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gx[ig][kg] = ln[0].x + gdx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[ig][kg] = ln[0].z + gdz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -358,11 +362,11 @@ s32 _unresolved(void* arg, s32 cmd)
             w->gz[ih][0] = ln[0].z;
             w->gx[ih][7] = ln[1].x;
             w->gz[ih][7] = ln[1].z;
-            dx = (ln[1].x - ln[0].x) / 7.0f;
-            dz = (ln[1].z - ln[0].z) / 7.0f;
+            hdx = (ln[1].x - ln[0].x) / 7.0f;
+            hdz = (ln[1].z - ln[0].z) / 7.0f;
             for (kh = 1; kh < 7; kh++) {
-                w->gx[ih][kh] = ln[0].x + dx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-                w->gz[ih][kh] = ln[0].z + dz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gx[ih][kh] = ln[0].x + hdx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[ih][kh] = ln[0].z + hdz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
