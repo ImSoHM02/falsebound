@@ -1423,12 +1423,14 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     s32 i;
     s32 a;
     s32 tk;
+    u8 cr;
     u8 cg;
     u8 cb;
+    u8 ca;
 
+    ot = gfx_get_ot();
     b = w->beam;
     tk = w->spina * w->frame;
-    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1475,16 +1477,19 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
         if (w->proga[b][i] > 0 && w->proga[b][i] < 0x4000) {
             a = (i * 0x1850 + (i % 3) * 0x850) + tk;
             if (b == 0) {
+                cr = 0x80;
                 cg = 0x60;
                 cb = 0x60;
             } else {
+                cr = 0x80;
                 cg = 0x20;
                 cb = 0x80;
             }
-            q1.color.r = 0x80;
+            ca = s->alphaa[i];
+            q1.color.r = cr;
             q1.color.g = cg;
             q1.color.b = cb;
-            q1.color.a = s->alphaa[i];
+            q1.color.a = ca;
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c1 = dead.pos;
             sz = s->sizea[i];
@@ -1513,8 +1518,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     for (i = 0; i < 80; i++) {
         if (w->proga[b][i] > 0 && w->proga[b][i] < 0x4000) {
             a = (i * 0x1850 + (i % 3) * 0x850) + tk;
-            switch (i % 6) {
-            case 0:
+            if (i % 6 == 0) {
                 q2.v[0].uv.u = 0.0f;
                 q2.v[0].uv.v = 0.5f;
                 q2.v[1].uv.u = 0.25f;
@@ -1523,8 +1527,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 1.0f;
                 q2.v[3].uv.u = 0.0f;
                 q2.v[3].uv.v = 1.0f;
-                break;
-            case 1:
+            } else if (i % 6 == 1) {
                 q2.v[0].uv.u = 0.25f;
                 q2.v[0].uv.v = 0.5f;
                 q2.v[1].uv.u = 0.5f;
@@ -1533,8 +1536,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 1.0f;
                 q2.v[3].uv.u = 0.25f;
                 q2.v[3].uv.v = 1.0f;
-                break;
-            case 2:
+            } else if (i % 6 == 2) {
                 q2.v[0].uv.u = 0.5f;
                 q2.v[0].uv.v = 0.5f;
                 q2.v[1].uv.u = 0.75f;
@@ -1543,8 +1545,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 1.0f;
                 q2.v[3].uv.u = 0.5f;
                 q2.v[3].uv.v = 1.0f;
-                break;
-            case 3:
+            } else if (i % 6 == 3) {
                 q2.v[0].uv.u = 0.75f;
                 q2.v[0].uv.v = 0.5f;
                 q2.v[1].uv.u = 1.0f;
@@ -1553,8 +1554,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 1.0f;
                 q2.v[3].uv.u = 0.75f;
                 q2.v[3].uv.v = 1.0f;
-                break;
-            case 4:
+            } else if (i % 6 == 4) {
                 q2.v[0].uv.u = 0.5f;
                 q2.v[0].uv.v = 0.0f;
                 q2.v[1].uv.u = 0.75f;
@@ -1563,8 +1563,7 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 0.5f;
                 q2.v[3].uv.u = 0.5f;
                 q2.v[3].uv.v = 0.5f;
-                break;
-            case 5:
+            } else if (i % 6 == 5) {
                 q2.v[0].uv.u = 0.75f;
                 q2.v[0].uv.v = 0.0f;
                 q2.v[1].uv.u = 1.0f;
@@ -1573,12 +1572,15 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q2.v[2].uv.v = 0.5f;
                 q2.v[3].uv.u = 0.75f;
                 q2.v[3].uv.v = 0.5f;
-                break;
             }
-            q2.color.r = 0x80;
-            q2.color.g = 0x80;
-            q2.color.b = 0x80;
-            q2.color.a = s->alphaa[i];
+            cr = 0x80;
+            cg = 0x80;
+            cb = 0x80;
+            ca = s->alphaa[i];
+            q2.color.r = cr;
+            q2.color.g = cg;
+            q2.color.b = cb;
+            q2.color.a = ca;
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
             c2 = dead.pos;
             dx = sz * math_sin(a - 0x2000);
