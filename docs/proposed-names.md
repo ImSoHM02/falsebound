@@ -222,4 +222,5 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | b017 `fn_67_1D68`, `fn_67_283C`, `fn_67_3FB4` | `fx_b017_line_place`, `fx_b017_helix_place`, `fx_b017_dome_place` | likely | the sagging guide line (17 points), the two 48-point helices, the 17 x 17 dome |
 | b017 `fn_67_470C`, `fn_67_4EFC` | `fx_b017_rings_a_place`, `fx_b017_rings_b_place` | likely | the two ring sets of the second part (five rings, 2 x 9 and 3 x 17 points) |
 | b017 `fn_67_3298`, `fn_67_35E8` | `fx_trails2p_step`, `fx_trails2p_draw` | likely | `fx_trails_step` with the `_r1` place and a one-quad-per-trail draw |
+| b017 `fn_67_1EA8` | `fx_b017_line_draw` | likely | draws the 17-point guide line as four `fx_line_quads` bands per segment (exact, SL162) |
 | b017 `fn_67_4174`, `fn_67_4934`, `fn_67_5130` | `fx_b017_dome_draw`, `fx_b017_rings_a_draw`, `fx_b017_rings_b_draw` | likely | the three scrolling-texture quad draws of the second part (dome 16 x 16, ring pairs, ring triples; 4174 and 5130 exact, SL159) |
