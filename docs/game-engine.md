@@ -2686,6 +2686,8 @@ move (`title_update`'s `trig`), so `rT` becomes `x` and the result is `mr x,r3` 
 scheduled right after; when the move survives (z008 `fx_bgd_chips_step`, where `t16`'s only uses are copies into `tex`
 inside the loop) the scheduler puts `li r3` between the two moves and the allocator emits `mr r0,r3; ...; mr x,r0`.
 
+Spellings that change only operand order or register numbering (lane SL247, `battle_turn_step` made exact without a dump): `(f32) n / 4.0f` compiles to the same `fmuls` by `0.25f` as `(f32) n * 0.25f`, but with the converted value as the first operand (the written multiply puts the constant first whichever way it is written), so the original's turn clamps divide; `b->timer--` and `b->timer = b->timer - 1` give the same instructions with the byte load numbered differently (the turn step's wait blocks use `--`); `v - 0xA1 + side * 3` keeps `v` as the first `add` operand, while `v + (side * 3 - 0xA1)` and `side * 3 + v - 0xA1` regroup to `side * 3 + v`; `p->a = p->b = expr` makes the stored value an expression temp numbered differently from a named `v` stored twice. The turn step's skill-target switch (phase 0xF) is written exactly like the item-target switch (phase 7): each mask case has its own block-scope filter local.
+
 ---
 
 ## 9. Open questions

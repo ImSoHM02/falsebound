@@ -1490,7 +1490,7 @@ void battle_update(void)
 #define BC_WAIT()                \
     do {                         \
         if (b->timer != 0) {     \
-            b->timer = b->timer - 1; \
+            b->timer--;          \
             return;              \
         }                        \
     } while (0)
@@ -1702,7 +1702,7 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         }
         case 0x18:
-            battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
+            battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) / 4.0f, 1.0f));
             BC_WAIT();
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
@@ -1735,7 +1735,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x1B:
-            battle_mon_turn(side, mon, 1.0f - EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
+            battle_mon_turn(side, mon, 1.0f - EFFECT_MIN((f32) (6 - b->timer) / 4.0f, 1.0f));
             BC_WAIT();
             battle_queue_advance();
             b->phase = 2;
@@ -2255,9 +2255,9 @@ void battle_turn_step(s32 side, s32 mon)
             s32 dx;
             s32 dy;
 
+            e = battle_menu[1].e;
             b->unk3F4 = 0;
             b->unk3F8 = 0;
-            e = battle_menu[1].e;
             handled = 0;
             b->banner = 2;
             battle_menu_row_build(NULL, side, mon, 1, 0, 0);
@@ -2322,10 +2322,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (kind == 6) {
                 combo = battle_side_combo(side);
                 if (combo >= 0) {
-                    v = 0xFF << (side * 8);
                     b->unk3E8 = 0;
-                    b->unk3D8 = v;
-                    b->unk3F4 = v;
+                    b->unk3F4 = b->unk3D8 = 0xFF << (side * 8);
                     b->unk3F8 = combo;
                     b->unk3FC = 0;
                     b->phase = 0x4D;
@@ -2347,14 +2345,17 @@ void battle_turn_step(s32 side, s32 mon)
                 b->unk404[0] = kind + 0x45;
                 b->unk404[1] = 0xD;
                 return;
-            case 1:
-                t = 1;
+            case 1: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 1) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFF << (side * 8));
+                b->unk3D8 = battle_mask_filter(filt, 0xFF << (side * 8));
                 b->phase = kind + 0x45;
                 return;
+            }
             case 2:
                 v = b->acting_latch;
                 b->phase = kind + 0x45;
@@ -2369,51 +2370,63 @@ void battle_turn_step(s32 side, s32 mon)
                 b->unk404[0] = kind + 0x45;
                 b->unk404[1] = 0xD;
                 return;
-            case 4:
-                t = 1;
+            case 4: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 1) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFF << ((side ^ 1) * 8));
+                b->unk3D8 = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + 0x45;
                 return;
-            case 5:
-                t = 1;
+            }
+            case 5: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 1) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFFFF);
+                b->unk3D8 = battle_mask_filter(filt, 0xFFFF);
                 b->phase = kind + 0x45;
                 return;
+            }
             case 6:
             case 7:
             case 8:
             case 9:
             case 10:
             case 11:
-            case 12:
-                t = 1;
+            case 12: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 1) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
-                t |= 1 << (tm - 3);
-                v = battle_mask_filter(t, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(filt, 0xFFFF);
+                filt |= 1 << (tm - 3);
+                v = battle_mask_filter(filt, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
                 return;
-            case 13:
-                t = 1;
+            }
+            case 13: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 1) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
-                v = battle_mask_filter(t | 0x400, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(filt, 0xFFFF);
+                v = battle_mask_filter(filt | 0x400, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x45;
                 return;
+            }
             default:
                 b->phase = 4;
                 return;
@@ -2616,20 +2629,23 @@ void battle_turn_step(s32 side, s32 mon)
             BC_WAIT();
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x5F;
-        case 0x5F:
-                mask = b->unk3D8;
-                sk = skill_def_get(st->skill[b->skill_slot].id);
-                if (sk->sub_effect == 5) {
-                    t = (mon + 1) % 3;
-                    v = (mon + 2) % 3;
-                    if (battle_mon_is_alive(side, t) != 0) {
-                        mask |= (1 << t) << (side * 8);
+        case 0x5F: {
+                    s32 mask;
+
+                    mask = b->unk3D8;
+                    sk = skill_def_get(st->skill[b->skill_slot].id);
+                    if (sk->sub_effect == 5) {
+                        t = (mon + 1) % 3;
+                        v = (mon + 2) % 3;
+                        if (battle_mon_is_alive(side, t) != 0) {
+                            mask |= (1 << t) << (side * 8);
+                        }
+                        if (battle_mon_is_alive(side, v) != 0) {
+                            mask |= (1 << v) << (side * 8);
+                        }
                     }
-                    if (battle_mon_is_alive(side, v) != 0) {
-                        mask |= (1 << v) << (side * 8);
-                    }
+                    b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
                 }
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
                 effect_set_delay(b->unk3F0, 1);
                 b->phase = 0x60;
         case 0x60:
@@ -2813,8 +2829,8 @@ void battle_turn_step(s32 side, s32 mon)
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             v = sk->value;
             b->unk3F4 = v;
+            b->unk3F8 = v - 0xA1 + side * 3;
             b->phase = 0x6B;
-            b->unk3F8 = v + (side * 3 - 0xA1);
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
