@@ -4167,6 +4167,10 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     b->fl.slow = slow;
 }
 
+/* The scaled extents w1/w2 are the first webs of their own locals (dx/dy hold the raw
+   differences): a reused local's later web is an @ temp the allocator coalesces with the
+   max select's result, which drops one fmr. The box is padded in place (`+=`), so the adds
+   keep the field as their first operand. */
 /* @fn battle_cam_frame */
 void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
@@ -4190,11 +4194,9 @@ void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     f32 min_y;
     f32 w1;
     f32 w2;
+    f32 dx;
+    f32 dy;
     f32 maxz;
-    f32 x0;
-    f32 x1;
-    f32 z0;
-    f32 z1;
     f32 scale;
     f32 dist;
     f32 dmax;
@@ -4228,34 +4230,30 @@ void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
             }
         }
     }
-    x0 = box[0].x - 5.0f;
-    x1 = box[1].x + 5.0f;
-    z0 = box[0].z - 8.0f;
-    z1 = box[1].z + 8.0f;
-    box[0].x = x0;
-    box[0].z = z0;
-    box[1].x = x1;
-    box[1].z = z1;
-    corners[0].x = x0;
+    box[0].x -= 5.0f;
+    box[0].z -= 8.0f;
+    box[1].x += 5.0f;
+    box[1].z += 8.0f;
+    corners[0].x = box[0].x;
     corners[0].y = box[1].y;
-    corners[0].z = z0;
-    corners[1].x = x1;
+    corners[0].z = box[0].z;
+    corners[1].x = box[1].x;
     corners[1].y = box[1].y;
-    corners[1].z = z0;
-    corners[2].x = x1;
+    corners[1].z = box[0].z;
+    corners[2].x = box[1].x;
     corners[2].y = box[1].y;
-    corners[2].z = z1;
-    corners[3].x = x0;
+    corners[2].z = box[1].z;
+    corners[3].x = box[0].x;
     corners[3].y = box[1].y;
-    corners[3].z = z1;
+    corners[3].z = box[1].z;
     MTXLookAt(mtx, eye, &up, target);
     PSMTXMultVecArray(mtx, box, box, 2);
     PSMTXMultVecArray(mtx, corners, corners, 4);
     PSMTXMultVec(mtx, target, &tpos);
-    w1 = box[1].x - box[0].x;
-    w1 = (w1 >= 0.0f ? w1 : -w1) / 640.0f;
-    w2 = box[1].y - box[0].y;
-    w2 = (w2 >= 0.0f ? w2 : -w2) / 480.0f;
+    dx = box[1].x - box[0].x;
+    w1 = (dx >= 0.0f ? dx : -dx) / 640.0f;
+    dy = box[1].y - box[0].y;
+    w2 = (dy >= 0.0f ? dy : -dy) / 480.0f;
     maxz = corners[0].z;
     if (maxz < corners[1].z) {
         maxz = corners[1].z;
