@@ -1007,7 +1007,7 @@ config.libs = [
         [
             Object(Matching, "game/main.c"),
             Object(NonMatching, "game/map.c"),
-            Object(NonMatching, "game/hud.c"),
+            Object(Matching, "game/hud.c"),
             Object(Matching, "game/hub.c"),
         ],
         cflags=cflags_game_a,
