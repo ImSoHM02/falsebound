@@ -1133,36 +1133,34 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  */
 static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
-    s32 b;
+    s32 cur = w->beam;
     s32 i;
     s32 k;
     s32 t24;
     s32 t28;
     s32 t22;
-    s32 t23;
-    s32 t27;
-    f32 ksc;
+    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
     Vec pt;
-    Vec cam;
-    s32 n;
-    s32 q;
-    s32 b1;
     s32 b2;
+    s32 n;
+    Vec cam;
+    s32 ang;
     s32 v1;
     s32 v2;
     s32 v3;
+    s32 b1;
+    s32 t27;
+    s32 q;
     s32 v4;
-    s32 ang;
-    s32 a;
+    s32 t23;
     f32 f;
     f32 g;
+    s32 a;
 
-    b = w->beam;
-    ksc = (w->k2880 * (f32)w->grow[b]) / 16384.0f;
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        n = w->laps2[b][i];
-        q = w->prog2[b][i];
+        n = w->laps2[cur][i];
+        q = w->prog2[cur][i];
         t24 = i * 0x5863 + n * 0x7863;
         t23 = i * 0x2356 + n * 0x7956;
         t22 = i * 0x5423 + n * 0x7623;
@@ -1174,10 +1172,10 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             } else if (q > 0x4000) {
                 q = 0x4000;
             }
-            f = (ksc * (f32)q) / 16384.0f;
+            f = (k2cc * (f32)q) / 16384.0f;
             b1 = t22 + q * 6;
-            b2 = t22 + (q << 5);
             v1 = (s32)(1792.0f * math_sin(b1));
+            b2 = t22 + (q << 5);
             v2 = (s32)(336.0f * math_sin(b2));
             v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
             v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
@@ -1205,10 +1203,10 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             s->size2[i][k] = 4.0f;
             q -= w->lag2;
         }
-        if (w->prog2[b][i] < 0x3000) {
+        if (w->prog2[cur][i] < 0x3000) {
             s->alpha2[i] = w->col2[3];
         } else {
-            s->alpha2[i] = (w->col2[3] * (0x4000 - w->prog2[b][i])) / 4096;
+            s->alpha2[i] = (w->col2[3] * (0x4000 - w->prog2[cur][i])) / 4096;
         }
     }
 }
