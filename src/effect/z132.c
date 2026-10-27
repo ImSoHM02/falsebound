@@ -1505,7 +1505,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Z132Ctl* ctl = (Z132Ctl*)arg;
     Z132Beam* w = (Z132Beam*)((u8*)ctl + 0x30C);
     Z132Col* w2 = (Z132Col*)((u8*)w + 0x3584);
-    Vec sum;
+    Vec pt[2];
     Vec dir;
     s32 i;
     s32 ret;
@@ -1523,14 +1523,14 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
-        sum.x = 0.0f;
-        sum.y = 0.0f;
-        sum.z = 0.0f;
+        pt[0].x = 0.0f;
+        pt[0].y = 0.0f;
+        pt[0].z = 0.0f;
         for (i = 0; i < ctl->nb; i++) {
             model_get_attach_pos(ctl->b[i], 0, &w->bpos[i]);
-            PSVECAdd(&sum, &w->bpos[i], &sum);
+            PSVECAdd(&pt[0], &w->bpos[i], &pt[0]);
         }
-        ctl->p2 = sum;
+        ctl->p2 = pt[0];
         ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
         ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
         ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
