@@ -6177,8 +6177,8 @@ void map_clock_init(void)
 void map_draw_clock(void)
 {
     MapScene* g = &g_map;
-    f32 frac;
     f32 len;
+    f32 frac;
 
     g->clock_bar.c[3][3] = g->clock_alpha;
     g->clock_bar.c[2][3] = g->clock_alpha;
@@ -6195,8 +6195,10 @@ void map_draw_clock(void)
     frac = (f32) g_map.time_left / (f32) g_map.time_total;
     g_map.clock_bar.c[1][0] = g_map.clock_bar.c[2][0] = 0x80 - (int) (96.0f * frac);
     g_map.clock_bar.c[1][1] = g_map.clock_bar.c[2][1] = (int) (96.0f * ((f32) g_map.time_left / (f32) g_map.time_total)) + 0x20;
-    len = 162.0f * frac;
-    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
+    len = 162.0f;
+    len *= frac;
+    len = 74.0f + len;
+    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = len;
     hud_draw_bar(&g_map.clock_bar, NULL);
     if (g_map.mode == 3 || g->mode == 9) {
         step_down_u8(&g->clock_alpha, 0, 8);
