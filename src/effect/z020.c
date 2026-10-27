@@ -236,12 +236,14 @@ static void fx_ch125_rays_draw_z020(FxWaveCtl* host, struct FxCh125Work_fxch125r
  */
 static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
-    s32 ret;
+    int t;
+    u32 u;
     s32 i;
     s32 j;
-    s32 k;
+    s32 ret;
     f32 r;
     s32 ang;
+    int k;
 
     w->tex[7] = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
@@ -285,10 +287,10 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->flash_level = 0;
     w->kf4 = 0;
     w->lag1 = 0x380;
-    for (j = 0; j < 2; j++) {
-        for (i = 0; i < 32; i++) {
-            w->prog1[j][i] = (i * -((w->lag1 << 5) + 0x4000)) / 32;
-            w->laps1[j][i] = 0;
+    for (t = 0; t < 2; t++) {
+        for (u = 0; u < 32; u++) {
+            w->prog1[t][u] = ((s32)(u * -((w->lag1 << 5) + 0x4000))) / 32;
+            w->laps1[t][u] = 0;
         }
     }
     w->rate1 = 0x480;
@@ -362,19 +364,19 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->shell_col[1] = 0x80;
     w->shell_col[2] = 0x80;
     w->shell_col[3] = 0x60;
-    for (k = 0; k < 17; k++) {
-        if (k < 8) {
-            w->ramp[k] = w->shell_col[3];
+    for (i = 0; i < 17; i++) {
+        if (i < 8) {
+            w->ramp[i] = w->shell_col[3];
         } else {
             u8 c = w->shell_col[3];
-            w->ramp[k] = c - (c * (k - 8)) / 8;
+            w->ramp[i] = c - (c * (i - 8)) / 8;
         }
     }
     w->lag2 = 0x300;
-    for (j = 0; j < 2; j++) {
-        for (i = 0; i < 32; i++) {
-            w->prog2[j][i] = (i * -((w->lag2 * 8) + 0x4000)) / 32;
-            w->laps2[j][i] = 0;
+    for (t = 0; t < 2; t++) {
+        for (u = 0; u < 32; u++) {
+            w->prog2[t][u] = ((s32)(u * -((w->lag2 * 8) + 0x4000))) / 32;
+            w->laps2[t][u] = 0;
         }
     }
     w->rate2 = 0x600;
@@ -384,21 +386,21 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->col2[1] = 0x80;
     w->col2[2] = 0xFF;
     w->col2[3] = 0x80;
-    for (k = 0; k < 2; k++) {
-        r = 96.0f + 20.0f * (f32)k;
+    for (i = 0; i < 2; i++) {
+        r = 96.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->inner[k][j].x = r * math_sin(ang);
-            w->inner[k][j].y = 0.0f;
-            w->inner[k][j].z = r * math_sin(ang + 0x4000);
-            if (k == 0) {
-                w->outer[k][j].x = 1.2f * (r * math_sin(ang));
-                w->outer[k][j].y = 0.0f;
-                w->outer[k][j].z = 1.2f * (r * math_sin(ang + 0x4000));
+            w->inner[i][j].x = r * math_sin(ang);
+            w->inner[i][j].y = 0.0f;
+            w->inner[i][j].z = r * math_sin(ang + 0x4000);
+            if (i == 0) {
+                w->outer[i][j].x = 1.2f * (r * math_sin(ang));
+                w->outer[i][j].y = 0.0f;
+                w->outer[i][j].z = 1.2f * (r * math_sin(ang + 0x4000));
             } else {
-                w->outer[k][j].x = 0.8f * (r * math_sin(ang));
-                w->outer[k][j].y = 0.0f;
-                w->outer[k][j].z = 0.8f * (r * math_sin(ang + 0x4000));
+                w->outer[i][j].x = 0.8f * (r * math_sin(ang));
+                w->outer[i][j].y = 0.0f;
+                w->outer[i][j].z = 0.8f * (r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -420,10 +422,10 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->mcol[1][1] = 0xD0;
     w->mcol[2][1] = 0xD0;
     w->mcol[3][1] = 0xFF;
-    for (j = 0; j < 2; j++) {
-        for (i = 0; i < 80; i++) {
-            w->proga[j][i] = (i * -0x4000) / 80;
-            w->flaga[j][i] = 0;
+    for (t = 0; t < 2; t++) {
+        for (k = 0; k < 80; k++) {
+            w->proga[t][k] = (k * -0x4000) / 80;
+            w->flaga[t][k] = 0;
         }
     }
     w->k3a8c = 0.0f;
@@ -445,9 +447,9 @@ static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->k3ac0 = 1;
     w->k3ac4 = 128.0f;
     w->k3ac8 = 64.0f;
-    for (i = 0; i < 96; i++) {
-        w->progb[i] = (i * -0x4000) / 96;
-        w->flagb[i] = 0;
+    for (t = 0; t < 96; t++) {
+        w->progb[t] = (t * -0x4000) / 96;
+        w->flagb[t] = 0;
     }
     w->k41e4 = 0.0f;
     w->k41e8 = 0;
@@ -1627,7 +1629,6 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     f32 top;
     f32 xl;
     f32 bot;
-    f32 z;
     u8 ra;
     u8 ga;
     u8 ba;
@@ -1713,7 +1714,6 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     }
     if (w->pic_level != 0) {
         a = (w->pic_alpha * w->pic_level) / 16384;
-        z = -foc;
         for (h = 0; h < 2; h++) {
             q1.q.v[0].color.r = 0x80;
             q1.q.v[0].color.g = 0x80;
@@ -1757,19 +1757,19 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             }
             xl = -hw + x0;
             top = hh + dy;
-            bot = -hh + dy;
             w->corner[h][0].x = xl;
             w->corner[h][0].y = top;
-            w->corner[h][0].z = z;
+            w->corner[h][0].z = -foc;
             w->corner[h][1].x = x0;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = z;
+            w->corner[h][1].z = -foc;
+            bot = -hh + dy;
             w->corner[h][2].x = x0;
             w->corner[h][2].y = bot;
-            w->corner[h][2].z = z;
+            w->corner[h][2].z = -foc;
             w->corner[h][3].x = xl;
             w->corner[h][3].y = bot;
-            w->corner[h][3].z = z;
+            w->corner[h][3].z = -foc;
             q1.q.v[0].pos = w->corner[h][0];
             q1.q.v[1].pos = w->corner[h][1];
             q1.q.v[2].pos = w->corner[h][2];
@@ -1808,16 +1808,16 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q2.q.v[3].color.a = a;
             w->corner[h][1].x = xl;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = z;
+            w->corner[h][1].z = -foc;
             w->corner[h][2].x = x0;
             w->corner[h][2].y = top;
-            w->corner[h][2].z = z;
+            w->corner[h][2].z = -foc;
             w->corner[h][3].x = x0;
             w->corner[h][3].y = bot;
-            w->corner[h][3].z = z;
+            w->corner[h][3].z = -foc;
             w->corner[h][0].x = xl;
             w->corner[h][0].y = bot;
-            w->corner[h][0].z = z;
+            w->corner[h][0].z = -foc;
             q2.q.v[0].pos = w->corner[h][0];
             q2.q.v[1].pos = w->corner[h][1];
             q2.q.v[2].pos = w->corner[h][2];
@@ -2065,9 +2065,9 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fn_10_10F8(ctl, cmd, w);
+        ret = fn_10_10F8(arg, cmd, w);
         if (ret == 0) {
-            return fn_10_48(ctl, cmd);
+            return fn_10_48(arg, cmd);
         }
         return ret;
     }
@@ -2101,7 +2101,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame == 0) {
-        fn_10_1D5C(ctl, cmd, w);
+        fn_10_1D5C(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30) {
         for (i = 0; i < 3; i++) {
@@ -2147,7 +2147,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->mid.z *= 0.5f;
             w->mid.y += 10.0f;
         }
-        fn_10_2058(ctl, cmd, w);
+        fn_10_2058(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
         mask = a >> 16;
