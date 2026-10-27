@@ -3,9 +3,29 @@
  * square per point whose progress is inside (0, 0x4000), turned by an angle of the point's running number (rings 0 and
  * 1 add their own spin); the third ring skips points with alpha 0 and scales its colour by the alpha over its maximum.
  */
+static inline void fx_b7_ring_quad(FxQuad1C* q, Vec* c, f32 sz, s32 ang)
+{
+    f32 su;
+    f32 sv;
+
+    su = sz * math_sin(ang - 0x2000);
+    sv = sz * math_sin(ang + 0x2000);
+    q->v[0].pos = *c;
+    q->v[1].pos = *c;
+    q->v[2].pos = *c;
+    q->v[3].pos = *c;
+    q->v[0].pos.x = q->v[0].pos.x + su;
+    q->v[0].pos.y = q->v[0].pos.y + sv;
+    q->v[1].pos.x = q->v[1].pos.x - sv;
+    q->v[1].pos.y = q->v[1].pos.y + su;
+    q->v[2].pos.x = q->v[2].pos.x - su;
+    q->v[2].pos.y = q->v[2].pos.y - sv;
+    q->v[3].pos.x = q->v[3].pos.x + sv;
+    q->v[3].pos.y = q->v[3].pos.y - su;
+}
+
 static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 {
-    GfxOT* ot;
     FxQuad1C q;
     FxQuad1C q2;
     FxQuad1C q3;
@@ -19,14 +39,11 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 i;
     s32 j;
     s32 a;
-    s32 ang;
+    GfxOT* ot;
     u8 al;
     u8 cr;
     u8 cg;
     u8 cb;
-    f32 sz;
-    f32 su;
-    f32 sv;
 
     ot = gfx_get_ot();
     p2.flags = 0;
@@ -104,22 +121,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             q.color.a = al;
             math_world_to_view(&s->out[0].pos[e][i], ctl->view, &vpx.pos, &depth);
             va = vpx.pos;
-            ang = (s32)((f32)a + w->ring[0].spin);
-            sz = s->out[0].scale[e][i];
-            su = sz * math_sin(ang - 0x2000);
-            sv = sz * math_sin(ang + 0x2000);
-            q.v[0].pos = va;
-            q.v[1].pos = va;
-            q.v[2].pos = va;
-            q.v[3].pos = va;
-            q.v[0].pos.x = q.v[0].pos.x + su;
-            q.v[0].pos.y = q.v[0].pos.y + sv;
-            q.v[1].pos.x = q.v[1].pos.x - sv;
-            q.v[1].pos.y = q.v[1].pos.y + su;
-            q.v[2].pos.x = q.v[2].pos.x - su;
-            q.v[2].pos.y = q.v[2].pos.y - sv;
-            q.v[3].pos.x = q.v[3].pos.x + sv;
-            q.v[3].pos.y = q.v[3].pos.y - su;
+            fx_b7_ring_quad(&q, &va, s->out[0].scale[e][i], (s32)((f32)a + w->ring[0].spin));
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
 
             cr = w->ring[1].col[0];
@@ -132,22 +134,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             q2.color.a = al;
             math_world_to_view(&s->out[1].pos[e][i], ctl->view, &vpx.pos, &depth);
             vb = vpx.pos;
-            ang = (s32)((f32)a + w->ring[1].spin);
-            sz = s->out[1].scale[e][i];
-            su = sz * math_sin(ang - 0x2000);
-            sv = sz * math_sin(ang + 0x2000);
-            q2.v[0].pos = vb;
-            q2.v[1].pos = vb;
-            q2.v[2].pos = vb;
-            q2.v[3].pos = vb;
-            q2.v[0].pos.x = q2.v[0].pos.x + su;
-            q2.v[0].pos.y = q2.v[0].pos.y + sv;
-            q2.v[1].pos.x = q2.v[1].pos.x - sv;
-            q2.v[1].pos.y = q2.v[1].pos.y + su;
-            q2.v[2].pos.x = q2.v[2].pos.x - su;
-            q2.v[2].pos.y = q2.v[2].pos.y - sv;
-            q2.v[3].pos.x = q2.v[3].pos.x + sv;
-            q2.v[3].pos.y = q2.v[3].pos.y - su;
+            fx_b7_ring_quad(&q2, &vb, s->out[1].scale[e][i], (s32)((f32)a + w->ring[1].spin));
             gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
 
             al = s->out[2].alpha[e][i];
@@ -161,21 +148,7 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 q3.color.b = cb;
                 math_world_to_view(&s->out[2].pos[e][i], ctl->view, &vpx.pos, &depth);
                 vc = vpx.pos;
-                sz = s->out[2].scale[e][i];
-                su = sz * math_sin(a - 0x2000);
-                sv = sz * math_sin(a + 0x2000);
-                q3.v[0].pos = vc;
-                q3.v[1].pos = vc;
-                q3.v[2].pos = vc;
-                q3.v[3].pos = vc;
-                q3.v[0].pos.x = q3.v[0].pos.x + su;
-                q3.v[0].pos.y = q3.v[0].pos.y + sv;
-                q3.v[1].pos.x = q3.v[1].pos.x - sv;
-                q3.v[1].pos.y = q3.v[1].pos.y + su;
-                q3.v[2].pos.x = q3.v[2].pos.x - su;
-                q3.v[2].pos.y = q3.v[2].pos.y - sv;
-                q3.v[3].pos.x = q3.v[3].pos.x + sv;
-                q3.v[3].pos.y = q3.v[3].pos.y - su;
+                fx_b7_ring_quad(&q3, &vc, s->out[2].scale[e][i], a);
                 gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
             }
         }
