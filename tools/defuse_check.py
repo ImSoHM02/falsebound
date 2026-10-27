@@ -1361,6 +1361,8 @@ KNOWN = {
     ("z061/effect/z061", "fx_line_quads"): "swapped independent fmuls (SL100)",
     ("b082/effect/b082", "fx_line_quads3"): "swapped independent fmuls (SL100)",
     ("b137/effect/b137", "fx_line_quads3"): "swapped independent fmuls (SL100)",
+    # map_draw_status_portraits: the two facility[i] byte reads form the same address with the commutative add's operands swapped (target addi i+0x1C then lbzx data, ours addi data+0x1C then lbzx i): data + i + 0x1C either way, behaviour identical (lane SL177, 2026-10-27)
+    ("main/game/map", "map_draw_status_portraits"): "byte index add operands swapped (SL177)",
 }
 
 
