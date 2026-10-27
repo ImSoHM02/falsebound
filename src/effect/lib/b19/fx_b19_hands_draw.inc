@@ -29,7 +29,6 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     s32 ang;
     s32 ang2;
     f32 len;
-    f32 wid;
     f32 sa;
     f32 ca;
     f32 sb;
@@ -39,6 +38,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     f32 x2;
     f32 y2;
     f32 y3;
+    f32 wid;
 
     ot = gfx_get_ot();
     du = w->dig_u;
