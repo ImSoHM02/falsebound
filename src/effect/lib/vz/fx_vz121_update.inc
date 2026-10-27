@@ -58,8 +58,7 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
         w->cur = w->tgt[0];
         w->reached = 1;
     } else {
-        p = &w->tgt[seg];
-        PSVECSubtract(&w->tgt[seg + 1], p, &d);
+        PSVECSubtract(&w->tgt[seg + 1], p = &w->tgt[seg], &d);
         w->cur.x = (d.x * (f32)q) / 16384.0f;
         w->cur.y = (d.y * (f32)q) / 16384.0f;
         w->cur.z = (d.z * (f32)q) / 16384.0f;
