@@ -2675,6 +2675,15 @@ sweeps of unrelated values. The declared type of a 16-bit local also shapes the 
 0x2000;` puts the store index `slwi` before the `ori` where `u16` puts it after (the `extsh` it adds is dead and deleted after
 allocation).
 
+Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
+read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
+temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
+numbered at its codegen point. Named copies (`x0 = ln[0].x`), pointers (`Vec* a = &ln[0]`) and index tricks all fold back to
+`*(ln)`. (2) Every `x = f();` starts as `mr rT,r3; mr x,rT`. Backend copy propagation (pass 03) normally removes the second
+move (`title_update`'s `trig`), so `rT` becomes `x` and the result is `mr x,r3` even when the next call's `li r3` is
+scheduled right after; when the move survives (z008 `fx_bgd_chips_step`, where `t16`'s only uses are copies into `tex`
+inside the loop) the scheduler puts `li r3` between the two moves and the allocator emits `mr r0,r3; ...; mr x,r0`.
+
 ---
 
 ## 9. Open questions
