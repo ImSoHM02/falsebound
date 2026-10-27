@@ -425,7 +425,6 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
     int len;
     int lim1;
     int nl;
-    HudLine* ln;
     int sp;
     int j;
     int i;
@@ -438,7 +437,6 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
     nl = text_newline_code();
     sp = text_space_code();
     shadow.a = color->a;
-    ln = lines;
     i = n = width = word = 0;
     for (j = 0; j < 10; j++) {
         lines[j].start = 0;
@@ -508,9 +506,9 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
         scale = (f32) h;
     }
     fh = (f32) h;
-    for (j = 0; j < n + 1; ln++, j++) {
-        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
-        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+    for (j = 0; j < n + 1; j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, lines[j].count, &buf[lines[j].start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, lines[j].count, &buf[lines[j].start]);
     }
 }
 
@@ -533,7 +531,6 @@ void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* co
     u16 dead1[2];
     u16 dead0[2];
     GXColor shadow = { 0, 0, 0x30, 0 };
-    HudLine* ln;
     int limit;
     int nl;
     int sp;
@@ -550,7 +547,6 @@ void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* co
     nl = text_newline_code();
     sp = text_space_code();
     shadow.a = color->a;
-    ln = lines;
     i = n = width = word = 0;
     for (j = 0; j < 10; j++) {
         lines[j].start = 0;
@@ -621,9 +617,9 @@ void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* co
         scale = (f32) h;
     }
     fh = (f32) h;
-    for (j = 0; j < n + 1; ln++, j++) {
-        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
-        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, ln->count, &buf[ln->start]);
+    for (j = 0; j < n + 1; j++) {
+        TEXT_CODES(&shadow, (f32) (x + 2), 2.0f + (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, lines[j].count, &buf[lines[j].start]);
+        TEXT_CODES(color, (f32) x, (f32) y + (1.0f + scale) * (f32) j, fh, scale, 0.0f, lines[j].count, &buf[lines[j].start]);
     }
 }
 
