@@ -1053,6 +1053,7 @@ void battle_update(void)
     s32 j;
     s32 ms;
     s32 delay;
+    s32 kind;
     s32 bonus;
     s32 d2;
     u8 res;
@@ -1377,11 +1378,11 @@ void battle_update(void)
         }
         for (i = 0; i < 2; i++) {
             if (b->winner != 2) {
-                u = 0xC;
+                kind = 0xC;
                 if (b->winner == i) {
-                    u = 0xB;
+                    kind = 0xB;
                 }
-                delay = u;
+                delay = kind;
             }
             for (j = 0; j < 3; j++) {
                 if (battle_mon_is_alive(i, j) != 0) {
