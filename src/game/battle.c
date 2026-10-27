@@ -1521,7 +1521,6 @@ void battle_turn_step(s32 side, s32 mon)
     s32 combo;
     s32 tside;
     s32 bit;
-    f32 f;
 
     if (bm->slot != NULL) {
         def = bm->slot->def;
@@ -1641,11 +1640,7 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             if (dbg_overlay_get() == 0 && (rep & 3)) {
-                v = -1;
-                if (rep & 1) {
-                    v = 1;
-                }
-                battle_cam_cursor_step(t + 1, v, 0);
+                battle_cam_cursor_step(t + 1, (rep & 1) ? 1 : -1, 0);
                 b->phase = t + 0x13;
                 snd_play(0x9006);
                 return;
@@ -1706,8 +1701,7 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         }
         case 0x18:
-            f = (f32) (6 - b->timer) * 0.25f;
-            battle_mon_turn(side, mon, f < 1.0f ? f : 1.0f);
+            battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
             BC_WAIT();
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = 0x19;
@@ -1740,8 +1734,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x1B:
-            f = (f32) (6 - b->timer) * 0.25f;
-            battle_mon_turn(side, mon, 1.0f - (f < 1.0f ? f : 1.0f));
+            battle_mon_turn(side, mon, 1.0f - EFFECT_MIN((f32) (6 - b->timer) * 0.25f, 1.0f));
             BC_WAIT();
             battle_queue_advance();
             b->phase = 2;
