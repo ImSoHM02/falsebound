@@ -75,7 +75,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B177Work));
         w->slot = effect_get_arg_b();
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (j = 0; j < 256; j++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -151,28 +151,28 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].pos = pos;
         break;
     case 0xE:
-        for (i = 0; i < 36; i++) {
-            w->shells[i].life = w->shells[i].life_max = 0x2E;
-            w->shells[i].delay = 0;
-            w->shells[i].flags = 0xF;
-            w->shells[i].tex = w->tex[0];
-            w->shells[i].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
-            w->shells[i].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
-            w->shells[i].nseg = 9;
-            w->shells[i].nband = 0xC;
-            w->shells[i].radius = 300.0f;
-            w->shells[i].half = 90.0f;
-            w->shells[i].v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
-            w->shells[i].v_span = 2.0f;
-            w->shells[i].dv = -0.1f;
-            w->shells[i].spin = 15.0f * i;
+        for (j = 0; j < 36; j++) {
+            w->shells[j].life = w->shells[j].life_max = 0x2E;
+            w->shells[j].delay = 0;
+            w->shells[j].flags = 0xF;
+            w->shells[j].tex = w->tex[0];
+            w->shells[j].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
+            w->shells[j].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
+            w->shells[j].nseg = 9;
+            w->shells[j].nband = 0xC;
+            w->shells[j].radius = 300.0f;
+            w->shells[j].half = 90.0f;
+            w->shells[j].v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
+            w->shells[j].v_span = 2.0f;
+            w->shells[j].dv = -0.1f;
+            w->shells[j].spin = 15.0f * j;
             v.z = 0.0f;
             v.x = 0.0f;
             v.y = -1.0f;
             lxz = fx_sqrtf(v.x * v.x + v.z * v.z);
-            w->shells[i].rot.x = fx_atan2(lxz, v.y);
-            w->shells[i].rot.y = fx_atan2(v.x, v.z);
-            w->shells[i].rot.z = 0.0f;
+            w->shells[j].rot.x = fx_atan2(lxz, v.y);
+            w->shells[j].rot.y = fx_atan2(v.x, v.z);
+            w->shells[j].rot.z = 0.0f;
         }
         w->discs[1].life = w->discs[1].life_max = 0x2E;
         w->discs[1].delay = 0;
