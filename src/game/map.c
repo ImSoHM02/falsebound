@@ -3824,7 +3824,6 @@ static void cam_track(Vec* pos)
 void map_cam_cycle(void)
 {
     MapScene* g = &g_map;
-    int u;
     int idx;
     int s;
     int i;
@@ -3841,12 +3840,10 @@ void map_cam_cycle(void)
         } else {
             g_map_camera.distance = 300.0f;
         }
-        idx = g_map_camera.cycle_index - 1;
         g_map_camera.flags = g_map_camera.flags & ~0x400;
-        u = idx % 8;
         for (s = 0; s < 3; s++) {
             for (i = 0; i < 8; i++) {
-                if (s == (g_map_camera.cycle_index - 1) / 8 && i == u) {
+                if (s == (g_map_camera.cycle_index - 1) / 8 && i == (g_map_camera.cycle_index - 1) % 8) {
                     g_map_units[s][i].flags |= 0x400;
                 } else {
                     g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
@@ -3869,12 +3866,10 @@ void map_cam_cycle(void)
         } else {
             g_map_camera.distance = 300.0f;
         }
-        idx = g_map_camera.cycle_index - 1;
         g_map_camera.flags = g_map_camera.flags & ~0x800;
-        u = idx % 8;
         for (s = 0; s < 3; s++) {
             for (i = 0; i < 8; i++) {
-                if (s == (g_map_camera.cycle_index - 1) / 8 && i == u) {
+                if (s == (g_map_camera.cycle_index - 1) / 8 && i == (g_map_camera.cycle_index - 1) % 8) {
                     g_map_units[s][i].flags |= 0x400;
                 } else {
                     g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
@@ -3896,7 +3891,7 @@ void map_cam_cycle(void)
         }
     }
     if (g_map_pad.cstick_x != 0) {
-        g_map_camera.yaw = 0.002f * (f32) g_map_pad.cstick_x + g_map_camera.yaw;
+        g_map_camera.yaw += 0.002f * (f32) g_map_pad.cstick_x;
     }
     if (g_map_pad.cstick_y != 0) {
         g_map_camera.pitch = 0.0025f * (f32) g_map_pad.cstick_y + g_map_camera.pitch;
