@@ -11,6 +11,8 @@
 #define RA_FI_RD 20.0f
 #endif
 
+#ifndef FX_FN_INIT2_RA_WORK_DEFINED
+#define FX_FN_INIT2_RA_WORK_DEFINED
 typedef struct FxFnInit2Work_ra {
     /* 0x0000 */ GameTexBuf* tex[5];
     /* 0x0014 */ u8 pad14[0x44 - 0x14];
@@ -43,6 +45,7 @@ typedef struct FxFnInit2Work_ra {
     /* 0x14C8 */ s32 k14c8;
     /* 0x14CC */ u8 c14cc[3];
 } FxFnInit2Work_ra;
+#endif
 
 static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
 {

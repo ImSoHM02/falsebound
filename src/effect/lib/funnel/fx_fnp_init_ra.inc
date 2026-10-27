@@ -1,8 +1,9 @@
 /*
  * Start state of the path funnel of the Ra effects (z164; fx_fnp_init_p1's fields with other textures, rates, sizes and
  * colours; the second helix takes fixed sizes 64, 2, 3 instead of the first one's times fE4). Parameters (z164's are the defaults):
- * RA_FA_* (z182 gives the second helix the first one's sizes; its original keeps a test with two equal branches around
- * f104/f108).
+ * RA_FA_* (z182 gives the second helix the first one's sizes). z182's start sets the two segments' nF8/f104 in a loop
+ * over i with an `i == 0` if/else (equal values there): MWCC unrolls it, keeps the first test on a loaded 0 and folds
+ * the second to a branch (the target's two equal-branch tests); z164's start sets them straight.
  */
 #ifndef RA_FA_F104
 #define RA_FA_F104 10.0f
@@ -39,13 +40,12 @@ typedef struct FxFnPInitWork_ra {
     /* 0x0EC */ s32 nEC;
     /* 0x0F0 */ s32 nF0;
     /* 0x0F4 */ s32 nF4;
-    /* 0x0F8 */ s32 nF8;
-    /* 0x0FC */ s32 nFC;
+    /* 0x0F8 */ s32 nF8[2];
     /* 0x100 */ s32 n100;
-    /* 0x104 */ f32 f104;
-    /* 0x108 */ f32 f108;
-    /* 0x10C */ f32 f10C;
-    /* 0x110 */ f32 f110;
+    /* 0x104 */ struct {
+        f32 a;
+        f32 b;
+    } f104[2];
     /* 0x114 */ u8 b114;
     /* 0x115 */ u8 b115;
     /* 0x116 */ u8 b116;
@@ -199,12 +199,25 @@ static s32 fx_fnp_init_ra(FxOrb64Ctl* ctl, s32 cmd, FxFnPInitWork_ra* w)
     w->nF0 = 0;
     w->nF4 = 0x800;
     w->fE0 = 1.10000002f;
-    w->nF8 = 0;
-    w->f104 = RA_FA_F104;
-    w->f108 = RA_FA_F108;
-    w->nFC = 0;
-    w->f10C = RA_FA_F10C;
-    w->f110 = RA_FA_F110;
+#ifdef RA_FA_SAME_HELIX
+    for (i = 0; i < 2; i++) {
+        w->nF8[i] = 0;
+        if (i == 0) {
+            w->f104[i].a = RA_FA_F104;
+            w->f104[i].b = RA_FA_F108;
+        } else {
+            w->f104[i].a = RA_FA_F10C;
+            w->f104[i].b = RA_FA_F110;
+        }
+    }
+#else
+    w->nF8[0] = 0;
+    w->f104[0].a = RA_FA_F104;
+    w->f104[0].b = RA_FA_F108;
+    w->nF8[1] = 0;
+    w->f104[1].a = RA_FA_F10C;
+    w->f104[1].b = RA_FA_F110;
+#endif
     w->n100 = 0x300;
     w->n11C = 0x4000;
     w->n120 = 0x400;
