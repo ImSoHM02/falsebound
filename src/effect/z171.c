@@ -6,8 +6,8 @@
  *
  * Gemini Elf's attack (monsters 170, 171). The two elves (models 0x36A and 0x36B, the third party member is moved
  * out of the way) are drawn into the two halves of the screen on the first frame (fn_37_1DD8), the halves slide
- * apart over a grey fade (fn_37_5210), then each elf fires a scr80-like beam from the middle of its two attachment
- * points at the mean of the targets (fn_37_2068 runs the beam parts once per elf), ending in a sphere burst and the
+ * apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the middle of its two attachment
+ * points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf), ending in a sphere burst and the
  * eight falling model shells of the scr80 family.
  */
 #include <effect/effect.h>
@@ -82,7 +82,7 @@ typedef struct Z171Work {
     /* 0x01A8 */ s16 rect[4][2];   /* x, y, width, height of each half */
     /* 0x01B8 */ s32 fade_a;       /* alpha of the grey fade */
     /* 0x01BC */ s32 fade_lv;
-    /* 0x01C0 */ Vec rorg;         /* the disc (fx_rings2_pair_place_r1, fn_37_4840) */
+    /* 0x01C0 */ Vec rorg;         /* the disc (fx_rings2_pair_place_r1, fx_disc_draw_z171) */
     /* 0x01CC */ f32 rka;
     /* 0x01D0 */ f32 rkb;
     /* 0x01D4 */ s32 r_odd;
@@ -114,7 +114,7 @@ typedef struct Z171Work {
     /* 0x2624 */ u8 rgb[4];
     /* 0x2628 */ u8 alpha[17];
     /* 0x2639 */ u8 pad2639[0x263C - 0x2639];
-    /* 0x263C */ s32 po[2][32];    /* orbit streams (fn_37_3F7C, fn_37_4348) */
+    /* 0x263C */ s32 po[2][32];    /* orbit streams (fx_scr80_orbit_place_z171, fx_scr80_orbit_draw_z171) */
     /* 0x273C */ s32 lapo[2][32];
     /* 0x283C */ s32 rate_o;
     /* 0x2840 */ s32 span_o;
@@ -129,7 +129,7 @@ typedef struct Z171Work {
     /* 0x2EE4 */ s32 pd[8];
     /* 0x2F04 */ s32 rate_d;
     /* 0x2F08 */ u8 cd[8];
-    /* 0x2F10 */ s32 sph_prog;     /* the sphere burst (fx_sphere32_place_r3, fn_37_6294) */
+    /* 0x2F10 */ s32 sph_prog;     /* the sphere burst (fx_sphere32_place_r3, fx_ch125_rays_draw_z171) */
     /* 0x2F14 */ s32 sph_rate;
     /* 0x2F18 */ s16 sph_done;
     /* 0x2F1A */ u8 pad2f1a[2];
@@ -141,7 +141,7 @@ typedef struct Z171Work {
     /* 0x2F30 */ f32 f2f30;
     /* 0x2F34 */ s16 h2f34[6];
     /* 0x2F40 */ u8 c2f40[8];
-    /* 0x2F48 */ Vec trail[2][80]; /* sparks rising round each elf (fn_37_4BCC, fn_37_4E9C) */
+    /* 0x2F48 */ Vec trail[2][80]; /* sparks rising round each elf (fn_37_4BCC, fx_sparks80_draw_z171) */
     /* 0x36C8 */ s32 ptr[2][80];
     /* 0x3948 */ s16 laptr[2][80];
     /* 0x3A88 */ f32 flag_tr;
@@ -161,7 +161,7 @@ typedef struct Z171Work {
     /* 0x3AC0 */ f32 f3ac0;
     /* 0x3AC4 */ f32 f3ac4;
     /* 0x3AC8 */ s16 htr[16];
-    /* 0x3AE8 */ Vec pose[100];    /* sparks at the target point (fn_37_5944, fn_37_5C20) */
+    /* 0x3AE8 */ Vec pose[100];    /* sparks at the target point (fn_37_5944, fx_dst_sparks_draw_z171) */
     /* 0x3F98 */ s32 pe[100];
     /* 0x4128 */ s16 lape[100];
     /* 0x41F0 */ f32 flag_e;
@@ -261,15 +261,15 @@ static void fx_rings2_pair_place_r1(void* unused, struct FxRings2PairWork_fxring
 static void fx_sphere32_place_r3(void* unused, struct FxSphere32Work_fxsphere32placer3* w,
                                  struct FxSphere32Scratch_fxsphere32placer3* s);
 static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_3F7C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_disc_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fn_37_4BCC(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_sparks80_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_picture_halves_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_dst_sparks_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -284,7 +284,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
  * the sphere, the two rings of 25 points, the finale timers, the 2 x 80 rising sparks, the 100 target sparks and the
  * light.
  */
-static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
+static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 {
     int t;
     u32 u;
@@ -658,7 +658,7 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
  * discs, grid growth, orbit streams, trail heads and the finale advance as in fx_scr80_step. (The final test
  * `done == 2` can never be true, as in the scr80 family.)
  */
-static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
+static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     Z171Scratch sc;
@@ -724,11 +724,11 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         Z171_BEAM_MTX(ctl, m1, m2, m3, m4, rot);
         PSMTXCopy(ctl->full, w->mtx);
         if (k == 0) {
-            fn_37_5210(ctl, w, &sc);
+            fx_picture_halves_draw_z171(ctl, w, &sc);
         }
         fn_37_4BCC(ctl, w, &sc);
         fx_rings2_pair_place_r1(ctl, (struct FxRings2PairWork_fxrings2pairplacer1*)w, (struct FxRings2PairScratch_fxrings2pairplacer1*)&sc);
-        fn_37_3F7C(ctl, w, &sc);
+        fx_scr80_orbit_place_z171(ctl, w, &sc);
         if (k == 0) {
             fn_37_3094(ctl, w, &sc);
             fn_37_5944(ctl, w, &sc);
@@ -737,14 +737,14 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         }
         if (w->stage < 0xFFFF) {
             if (k == 0) {
-                fn_37_5C20(ctl, w, &sc);
+                fx_dst_sparks_draw_z171(ctl, w, &sc);
                 fx_model8_draw_r3(ctl, (struct FxModel8DrawWork_fxmodel8drawr3*)w, (struct FxModel8Scratch_fxmodel8drawr3*)&sc);
-                fn_37_6294(ctl, w, &sc);
+                fx_ch125_rays_draw_z171(ctl, w, &sc);
             }
-            fn_37_4840(ctl, w, &sc);
+            fx_disc_draw_z171(ctl, w, &sc);
             fx_scrgrid_draw_r3(ctl, (struct FxScrGridWork_fxscrgriddrawr3*)w, (struct FxScrGridScratch_fxscrgriddrawr3*)&sc);
-            fn_37_4348(ctl, w, &sc);
-            fn_37_4E9C(ctl, w, &sc);
+            fx_scr80_orbit_draw_z171(ctl, w, &sc);
+            fx_sparks80_draw_z171(ctl, w, &sc);
         }
     }
     if (w->stage >= 4) {
@@ -1033,7 +1033,7 @@ static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * The current elf's 32 orbit streams of 9 points (fx_orbit64_place_r1 at these offsets): the shell scale is
  * k2454 * grow[cur] / 16384, centred on the trail head; the alpha fades over the last 4096 of progress.
  */
-static void fn_37_3F7C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
     f32 k2cc = (w->k2454 * (f32)w->grow[cur]) / 16384.0f;
@@ -1114,8 +1114,8 @@ static void fn_37_3F7C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 }
 
 /* @text 0x4348 */
-/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fn_37_3F7C), every strip sorted with key 0. */
-static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fx_scr80_orbit_place_z171), every strip sorted with key 0. */
+static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];
@@ -1211,7 +1211,7 @@ static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 
 /* @text 0x4840 */
 /* fx_disc_draw_r1 at these offsets: the disc round rorg in the current elf's colours (dca, dcb). */
-static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_disc_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
     FxQuadCP q;
@@ -1386,7 +1386,7 @@ static void fn_37_4BCC(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * Draws the current elf's 80 rising sparks (fx_sparks64_draw_z267's pattern) in the view: turning squares, white on
  * odd sparks, yellow (first elf) or cyan (second elf) on even ones; sort depth 4 * (depth - size).
  */
-static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_sparks80_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;
@@ -1492,7 +1492,7 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * elves) slid down / up by 480 * slide / 16384, then the same corners again with the screen texture tinted blue to
  * cyan (left) or purple (right). The corners are kept in `quad`.
  */
-static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_picture_halves_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     Vec c[4];
     FxPrim1 dead;
@@ -1788,7 +1788,7 @@ static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * Draws the 100 destination sparks as turning squares in colour ce (blend 1); every odd spark also draws its second
  * point with blend 2 in a colour taken from its alpha (alpha * 18, 14, 10 / the spark alpha maximum).
  */
-static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_dst_sparks_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;
@@ -1905,7 +1905,7 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 
 /* @text 0x6294 */
 /* fx_ch125_rays_draw at these offsets: the 32 rays of the sphere burst from its projected origin, colour c2f40. */
-static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuadT q;
     FxQuadCP p3;
@@ -2016,7 +2016,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * side), of elf 0x36B and of the party member that is not in the first mask, gives the elves their attachment joints
  * and the targets joint set 0. Returns 0.
  */
-static s32 fn_37_48(void* arg, s32 cmd)
+static s32 fx_z171_init_models(void* arg, s32 cmd)
 {
     Z171Ctl* ctl = (Z171Ctl*)arg;
     Z171Work* w = (Z171Work*)((u8*)ctl + 0x30C);
@@ -2112,9 +2112,9 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fn_37_1068(arg, cmd, w);
+        ret = fx_scr80_init_z171(arg, cmd, w);
         if (ret == 0) {
-            return fn_37_48(arg, cmd);
+            return fx_z171_init_models(arg, cmd);
         }
         return ret;
     }
@@ -2197,7 +2197,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->mid[1].x = w->mid[1].x / 2.0f;
         w->mid[1].y = w->mid[1].y / 2.0f;
         w->mid[1].z = w->mid[1].z / 2.0f;
-        fn_37_2068(arg, cmd, w);
+        fx_scr80_step_z171(arg, cmd, w);
     }
     if (ctl->frame >= 0x4B && w->tstage[1] < 1) {
         w->tstage[1] = 1;
