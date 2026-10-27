@@ -2418,7 +2418,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2460,7 +2461,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2502,7 +2504,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2544,7 +2547,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2586,7 +2590,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
@@ -2639,7 +2644,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (ai == 0) {
                 battle_cam_place(0, all, 1);
             }
-            v = bm->energy - 1;
+            v = bm->energy;
+            v--;
             bm->energy = EFFECT_MAX0(v);
             v = st->skill[b->skill_slot].uses - 1;
             st->skill[b->skill_slot].uses = EFFECT_MAX0(v);
