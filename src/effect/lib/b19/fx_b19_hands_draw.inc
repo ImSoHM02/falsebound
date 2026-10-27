@@ -14,7 +14,6 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     GfxOT* ot;
     s16 du;
     s16 dw;
-    s16 dv;
     s16 dh;
     s16 u0;
     f32 ua;
@@ -27,9 +26,9 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     u8 blu;
     s32 i;
     s32 ang;
+    s16 dv;
     s32 ang2;
     f32 len;
-    f32 wid;
     f32 sa;
     f32 ca;
     f32 sb;
@@ -39,13 +38,14 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     f32 x2;
     f32 y2;
     f32 y3;
+    f32 wid;
 
     ot = gfx_get_ot();
     du = w->dig_u;
     dw = w->dig_w;
+    u0 = du + dw * (w->count % 10);
     dv = w->dig_v;
     dh = w->dig_h;
-    u0 = du + dw * (w->count % 10);
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;

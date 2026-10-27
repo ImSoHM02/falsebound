@@ -21,7 +21,6 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     f32 hy;
     f32 u;
     f32 v;
-    s32 seed;
     s32 i;
     s32 j;
     s32 a0;
@@ -31,6 +30,7 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     u8 cr;
     u8 cg;
     u8 cb;
+    s32 seed;
 
     ot = gfx_get_ot();
     spin = w->spin2;
