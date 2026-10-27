@@ -714,32 +714,35 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
 {
     FxOrbit64bScratch_fxorbit64bplacer4* s = (FxOrbit64bScratch_fxorbit64bplacer4*)sv;
     FxQuad1C q;
-    GfxPrim dead;
-    GfxOT* ot;
+    Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
+    Vec pe[2]; /* view-space ends of the segment */
     Vec a;
     Vec b;
-    Vec out[4];
     f32 wd;
     f32 u0;
     f32 u1;
+    Vec* vp; /* out-parameter of the projections */
+    f32* zp; /* depth out of the second projection */
+    GfxOT* ot;
     s32 i;
     s32 k;
-    s16 t;
+    s16 v;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
-    wd = w->k2458;
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    wd = w->k2458;
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -762,35 +765,40 @@ static void fn_30_39B8(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
         wd = 0.3f * w->k2458;
     }
     for (i = 0; i < 32; i++) {
-        q.color.r = w->c245c[0];
-        q.color.g = w->c245c[1];
-        q.color.b = w->c245c[2];
-        q.color.a = s->alpha[i];
-        t = 0;
+        cr = w->c245c[0];
+        cg = w->c245c[1];
+        cb = w->c245c[2];
+        ca = s->alpha[i];
+        q.color.r = cr;
+        q.color.g = cg;
+        q.color.b = cb;
+        q.color.a = ca;
         for (k = 0; k < 8; k++) {
+            vp = &dead.pos;
+            zp = &zr[1];
             q.v[0].uv.u = 0.0f;
-            q.v[1].uv.u = 1.0f;
-            q.v[2].uv.u = 1.0f;
-            q.v[3].uv.u = 0.0f;
-            u0 = (f32)t * 0.0078125f;
-            u1 = (f32)(t + 0x20) * 0.0078125f;
+            v = k * 0x20;
+            u0 = (f32)v / 128.0f;
+            u1 = (f32)(v + 0x20) / 128.0f;
             q.v[0].uv.v = u0;
+            q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = u0;
+            q.v[2].uv.u = 1.0f;
             q.v[2].uv.v = u1;
+            q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], ctl->view, &tmpx.pos, &zr[0]);
-            pc = tmpx.pos;
-            a = tmpx.pos;
-            math_world_to_view(&s->pts[i][k + 1], ctl->view, &tmpx.pos, &zr[1]);
-            cur = tmpx.pos;
-            b = tmpx.pos;
+            math_world_to_view(&s->pts[i][k], ctl->view, vp, &zr[0]);
+            pe[0] = *vp;
+            math_world_to_view(&s->pts[i][k + 1], ctl->view, vp, zp);
+            pe[1] = *vp;
+            b = pe[1];
+            a = pe[0];
             fx_strip_quad(out, a, b, zr, wd, wd);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
             gfx_submit(&q.hdr, ot, 0);
-            t += 0x20;
         }
     }
 }
