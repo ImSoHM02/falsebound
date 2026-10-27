@@ -1516,10 +1516,8 @@ void battle_turn_step(s32 side, s32 mon)
     s32 ms;
     SkillSlot* ent;
     s32 t;
-    s32 tm;
     s32 cur;
     s32 v;
-    s32 kind;
     s32 all;
     s32 mask;
     s32 combo;
@@ -1744,7 +1742,10 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase = 2;
             return;
 
-        case 0x7:
+        case 0x7: {
+            s32 kind;
+            s32 tm;
+
             kind = def->fx.target_kind;
             if (kind == 8) {
                 kind = 0;
@@ -1850,6 +1851,7 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        }
         case 0x1C:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             if (ai == 0) {
@@ -2310,7 +2312,10 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         }
-        case 0xF:
+        case 0xF: {
+            s32 kind;
+            s32 tm;
+
             sk = skill_def_get(st->skill[b->skill_slot].id);
             kind = sk->effect;
             if (kind == 6) {
@@ -2412,6 +2417,7 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        }
         case 0x45:
             all = b->unk3E8 | (b->acting_latch | b->unk3D8);
             sk = skill_def_get(st->skill[b->skill_slot].id);
