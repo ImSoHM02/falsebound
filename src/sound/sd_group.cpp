@@ -115,9 +115,10 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     v->owner = group;
     v->slot = slot;
     v->f18 = snd->f4A;
-    mv = vol;
     if (vol == 0xFFFF) {
         mv = snd->volume;
+    } else {
+        mv = vol;
     }
     v->mix_vol = mv;
     v->span = 0;
