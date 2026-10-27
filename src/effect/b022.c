@@ -758,34 +758,33 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 k;
-    s32 t;
     s32 a0;
-    s32 aw;
     s32 a;
+    s32 t;
     f32 r;
     f32 rr;
+    f32 h;
     f32 lo;
     f32 rise;
 
     lo = 0.3f * -w->r1_r;
     rise = 2.0f * w->r1_r;
     a0 = 0;
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < 6; i++, a0 += 0x863) {
         t = w->prog_r[i];
         if (t < 0) {
             t = 0;
         } else if (t > 0x6000) {
             t = 0x6000;
         }
-        aw = 0;
+        h = lo + (rise * (f32)t) / 16384.0f;
         r = w->r0_r + w->r1_r * math_sin(t);
         for (k = 0; k < 24; k++) {
-            rr = r + 0.3f * w->r1_r * math_sin(aw);
+            rr = r + 0.3f * w->r1_r * math_sin(k * 0x6356);
             a = a0 + (k * 0x10000) / 24;
             s->ring_r[i][k].x = rr * math_sin(a);
-            s->ring_r[i][k].y = s->len + (lo + (rise * (f32)t) / 16384.0f);
+            s->ring_r[i][k].y = s->len + h;
             s->ring_r[i][k].z = rr * math_sin(a + 0x4000);
-            aw += 0x6356;
         }
         s->w_r[i] = w->w0_r + (w->w1_r * (f32)t) / 24576.0f;
         if (t < 0x4000) {
@@ -793,7 +792,6 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
         } else {
             s->alpha_r[i] = (w->ar * (0x6000 - t)) / 8192;
         }
-        a0 += 0x863;
     }
 }
 #include "effect/lib/trail/fx_trail_init_lib.inc"
