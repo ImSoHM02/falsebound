@@ -2710,6 +2710,17 @@ of each bolt body and swaps the counter with the induction pointer. The `hx->n -
 loop bound `k < hx->n - 1` stays a re-read of the block. All three bolt bodies (`fx_bolts_step`, `fx_cbolts_step`,
 `fx_vbolts_step`) share the helper, and all three came out exact from this one change: the retail library had it.
 
+CSE-temp numbering, narrow locals and the two-step global load (lane SL265, `sd_play_voice`, GC/1.3.2). (1) A frontend CSE
+temp is numbered where its second occurrence is found, not at the first read: `vp = v->vpb;` early and a second `v->vpb`
+read later get an `@` number after any CSE whose pair completes in between (`pn`/`mv` re-reading `v->pan`/`v->mix_vol`), so
+the order of the second reads decides which pointer is coloured first. (2) A `u16` local assigned an `int` expression
+(`vl = (... & 0x3FFF) << 2`) ends in a truncating `rlwinm` that the peephole folds into the expression's last backend temp,
+so the value lives in a high-numbered backend temp (coloured first); an `int` local keeps it in its named vreg (coloured
+after the other named locals). (3) `mv = vol; if (vol == 0xFFFF) mv = snd->volume;` writes the zero-extension straight into
+`mv`'s named vreg; `if (vol == 0xFFFF) mv = snd->volume; else mv = vol;` makes it a backend temp numbered at that line.
+(4) The post-RA peephole folds `addi rA,rB,sym@l; lwz rC,0(rA)` into `lwz rC,sym@l(rB)` only when `rC != rA`; the retail
+`addi rA; lwz rA,0(rA)` pairs (sound units' `g_sd` loads) are a colouring result, not a source form.
+
 Promoted struct fields are early `@` temps (lane SL263, b104 `_unresolved`, GC/1.3.2). A local `Vec` whose address is
 never taken (or is only passed to an inline helper) has its fields promoted to registers; each field becomes an `@` temp
 numbered at promotion, after the inline-helper locals but before the split webs of reused locals, in field order (x, y,
