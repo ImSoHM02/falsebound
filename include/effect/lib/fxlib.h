@@ -395,7 +395,18 @@ static inline s32 fx_tex_status(GameTexBuf* t)
     return r;
 }
 
-/* atan2(y, x) with the x == 0 case handled (+-pi/2): the body of math_atan2, inlined into the library bodies. */
+/* atan2f as the modules see it: an inline over atan2 (main.dol has a real atan2f; the modules call atan2 directly). */
+static inline f32 fx_atan2f(f32 y, f32 x)
+{
+    return (f32)atan2(y, x);
+}
+
+/*
+ * atan2(y, x) with the x == 0 case handled (+-pi/2): the body of math_atan2 (which returns atan2f(y, x)), inlined
+ * into the library bodies. The nested inline's return is a copy into this one's return value that copy propagation
+ * cannot remove (it is a join); the allocator coalesces it, and its node still counts as a neighbour of every value
+ * live across it (fx_line_quads needs that edge).
+ */
 static inline f32 fx_atan2(f32 y, f32 x)
 {
     if (x == 0.0f) {
@@ -404,7 +415,7 @@ static inline f32 fx_atan2(f32 y, f32 x)
         }
         return -1.5707964f;
     }
-    return (f32)atan2(y, x);
+    return fx_atan2f(y, x);
 }
 
 /*
@@ -1725,7 +1736,8 @@ static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
-static s32 fx_wave_init(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
+/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: MWCC puts a function in the section
+ * current at its first declaration. */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);

@@ -2677,6 +2677,17 @@ allocation).
 
 A load decremented in two statements is one node less (lane SL243, `battle_turn_step`): `v = bm->energy; v--;` gives the same `lbz; addi` as `v = bm->energy - 1;`, but the loaded value belongs to `v`'s web, while the one-statement form gives the load its own backend vreg. In a big function this one node changes which values the first simplify sweep can remove (a value with K = 29 neighbours becomes removable), and so the whole saved-register permutation. A call result assigned to a variable (`sk = f()`) is always a backend copy `mr rN,r3` that copy propagation keeps (the variable's own node disappears), whatever the variable's scope or declaration place.
 
+Copies into a join survive copy propagation (lane SL249, `fx_line_quads`, GC/1.3.2): an inline whose return
+expression is another inline's call (`fx_atan2` returning `fx_atan2f(y, x)`, which returns `(f32)atan2(y, x)`) assigns
+the inner return value to the outer return temp by a copy; that temp is a join of the helper's three return paths, so
+neither copy-propagation run can remove the copy. The allocator coalesces it (no instruction left; a block of two
+instructions or fewer is never rescheduled, so nothing moves) and the coalesced node stays a neighbour of every value
+live across it. A one-level inline (`return (f32)atan2(y, x);`) loads straight into the return temp and has no such
+node. Copies whose source is a machine register (a parameter's `fmr f34,f3`, a call's double result `fmr f79,f1`) are
+kept by the first copy-propagation run even when no use is a copy and removed by the second. Section placement: MWCC
+puts a function in the code section current at its first declaration, so a header prototype seen before a module's
+`.init` pragma sends a function defined after the pragma to `.text`.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
