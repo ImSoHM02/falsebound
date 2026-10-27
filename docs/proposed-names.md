@@ -182,7 +182,7 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 
 | old | proposed | confidence | reason |
 |---|---|---|---|
-| z171 `fn_37_3F7C`, z020 `fn_10_3F38` | `fx_scr80_orbit_place_z171`, `_z020` | likely | `fx_orbit64_place_r1` for 32 streams of 9 points per elf (the scr80 orbit streams) |
+| z171 `fn_37_3F7C`, z020 `fn_10_3F38` | `fx_scr80_orbit_place_z171`, `_z020` | sure | the `fx_orbit64_place` body (declarations and sums verbatim, SL116) for 32 streams of 9 points per elf (the scr80 orbit streams) |
 | z171 `fn_37_4348` | `fx_scr80_orbit_draw_z171` | sure | the `fx_scr80_orbit_draw_z020` body at z171's offsets |
 | z171 `fn_37_4840` | `fx_disc_draw_z171` | sure | the `fx_disc_draw_r1` body with per-elf colours |
 | z020 `fn_10_47FC` | `fx_rings2_draw_z020` | likely | draws the two rings of `fx_rings2_pair_place` (colours scaled by alpha / 128) |

@@ -197,7 +197,6 @@ struct FxSphere32Scratch_fxsphere32placer2;
 struct FxCh125Work_fxch125raysdrawz020;
 struct FxCh125Scratch_fxch125raysdrawz020;
 
-static s32 fn_10_48(void* arg, s32 cmd);
 static s32 fn_10_10F8(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
@@ -1132,28 +1131,28 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     s32 cur = w->beam;
+    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
+    s32 t28;
+    s32 t27;
     s32 i;
     s32 k;
     s32 t24;
-    s32 t28;
+    s32 t23;
     s32 t22;
-    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
-    Vec pt;
-    s32 b2;
-    s32 n;
-    Vec cam;
-    s32 ang;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 b1;
-    s32 t27;
-    s32 q;
+    s32 b2;
     s32 v4;
-    s32 t23;
+    s32 q;
+    s32 n;
+    s32 ang;
+    s32 a;
+    Vec pt;
+    Vec cam;
     f32 f;
     f32 g;
-    s32 a;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
@@ -1190,10 +1189,10 @@ static void fn_10_3F38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * math_sin(a + 0x4000);
             f = f * math_sin(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * math_sin(a);
             pt.y = g;
             pt.z = f * math_sin(a + 0x4000);
@@ -1946,6 +1945,14 @@ static void fn_10_602C(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 }
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
 #include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light34.inc" /* @text 0x4 */
 /* @text 0x48 */
