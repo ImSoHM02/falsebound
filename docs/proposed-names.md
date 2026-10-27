@@ -212,15 +212,11 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z132 `fn_30_4228`, `fn_30_60E8` | `fx_strands32_place_z132`, `fx_strands32_place_z132b` | sure | the `fx_strands32_place_z110` body (9 points; beam: current line, height 2x; column: line 0, height 1.2x) |
 | z132 `fn_30_465C`, `fn_30_6508` | `fx_streams32_draw_z132`, `fx_streams32_draw_z132b` | sure | the `fx_streams32_draw_z110` body in a strand line's frame (8 strips, width and alpha halved on odd frames) |
 | z132 `fn_30_5D08` | `fx_orbit64b_draw_z132b` | sure | the `fx_orbit64b_draw` body for the column's 16 orbit streams (width/alpha halved on odd frames, depth 4 * z) |
-| b022 `fn_72_388`, `fn_72_580`, `fn_72_13B0` | `fx_trail_init_b022`, `fx_b022_init`, `fx_b022_update` | likely | the trail start (`fx_trail_init_b022.inc`), the effect start, the per-frame step (lane SL151) |
-| b022 `fn_72_24A4`, `fn_72_2720` | `fx_b022_column_place`, `fx_b022_column_draw` | likely | the six columns of 33 points |
-| b022 `fn_72_2CA8`, `fn_72_2F18` | `fx_b022_disc_place`, `fx_b022_disc_draw` | likely | the end discs (draw: the `fx_b7_disc_draw` shape) |
-| b022 `fn_72_3374`, `fn_72_35D8` | `fx_b022_ring_place`, `fx_b022_ring_draw` | likely | the sparkle rings |
-| b022 `fn_72_3908`, `fn_72_3ACC`, `fn_72_3E68`, `fn_72_1D60` | `fx_b022_helix_place`, `fx_b022_helix_draw`, `fx_b022_lattice_place`, `fx_b022_u_place` | likely | helices, lattice, the stacked rings |
-| b017 `fn_67_448`, `fn_67_644`, `fn_67_968` | `fx_trail_init_b017`, `fx_b017_init_a`, `fx_b017_init_b` | likely | the trail start (`fx_trail_init.inc` with b017's constants) and the starts of the two parts (lane SL156) |
-| b017 `fn_67_1200`, `fn_67_3B5C` | `fx_b017_update_a`, `fx_b017_update_b` | likely | the per-frame steps of the first part (line, bands, helices, halo, light) and the second (dome, two ring sets) |
-| b017 `fn_67_1D68`, `fn_67_283C`, `fn_67_3FB4` | `fx_b017_line_place`, `fx_b017_helix_place`, `fx_b017_dome_place` | likely | the sagging guide line (17 points), the two 48-point helices, the 17 x 17 dome |
-| b017 `fn_67_470C`, `fn_67_4EFC` | `fx_b017_rings_a_place`, `fx_b017_rings_b_place` | likely | the two ring sets of the second part (five rings, 2 x 9 and 3 x 17 points) |
-| b017 `fn_67_3298`, `fn_67_35E8` | `fx_trails2p_step`, `fx_trails2p_draw` | likely | `fx_trails_step` with the `_r1` place and a one-quad-per-trail draw |
-| b017 `fn_67_1EA8` | `fx_b017_line_draw` | likely | draws the 17-point guide line as four `fx_line_quads` bands per segment (exact, SL162) |
-| b017 `fn_67_4174`, `fn_67_4934`, `fn_67_5130` | `fx_b017_dome_draw`, `fx_b017_rings_a_draw`, `fx_b017_rings_b_draw` | likely | the three scrolling-texture quad draws of the second part (dome 16 x 16, ring pairs, ring triples; 4174 and 5130 exact, SL159) |
+
+## Effect module functions b000-b099 (lane SL280)
+
+The b017/b022 proposals above were applied (see `docs/renamed-symbols.md`). Not applied:
+
+| Symbol | Proposed | Confidence | Why not applied |
+|---|---|---|---|
+| b020 `fn_70_B94` | `fx_trail_init_b020` | sure | the trail start (`fx_trail_init.inc` with b020's constants); `port/tools/gen_effect_modules.py` names it in a comment, so it waits for a rename that also edits the port |

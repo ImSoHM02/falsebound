@@ -1428,3 +1428,65 @@ The five `MonsterDef` members are also data-mod keys of the PC port and member n
 | `lbl_801D1720` | `sd_dvd_buf` | `sd_init.cpp` |
 | `lbl_80251760` | `sd_state` | `sd_init.cpp` |
 | `lbl_802841A0` | `sd_grp_header` | `sd_init.cpp` |
+
+## Effect module functions b000-b099 (lane SL280, 2026-10-28)
+
+Module-local functions of the effect modules b017-b098, named after the library body they are (`fx_trail_init_<module>`: `fx_trail_init.inc` with the module's constants; `fx_tr48_*`: the `tr48` family, b085's relatives with a `_b085` suffix) or after their role (b017's and b022's starts, steps, places and draws, the proposals of lanes SL151/SL162). `fn_70_B94` (b020) was not renamed: `port/tools/gen_effect_modules.py` names it (see `docs/proposed-names.md`).
+
+| Old | New | Unit |
+|---|---|---|
+| `fn_67_448` | `fx_trail_init_b017` | `effect/b017.c` |
+| `fn_67_644` | `fx_b017_init_a` | `effect/b017.c` |
+| `fn_67_968` | `fx_b017_init_b` | `effect/b017.c` |
+| `fn_67_1200` | `fx_b017_update_a` | `effect/b017.c` |
+| `fn_67_1D68` | `fx_b017_line_place` | `effect/b017.c` |
+| `fn_67_1EA8` | `fx_b017_line_draw` | `effect/b017.c` |
+| `fn_67_22C4` | `fx_b017_band_place` | `effect/b017.c` |
+| `fn_67_283C` | `fx_b017_helix_place` | `effect/b017.c` |
+| `fn_67_3298` | `fx_trails2p_step` | `effect/b017.c` |
+| `fn_67_35E8` | `fx_trails2p_draw` | `effect/b017.c` |
+| `fn_67_3B5C` | `fx_b017_update_b` | `effect/b017.c` |
+| `fn_67_3FB4` | `fx_b017_dome_place` | `effect/b017.c` |
+| `fn_67_4174` | `fx_b017_dome_draw` | `effect/b017.c` |
+| `fn_67_470C` | `fx_b017_rings_a_place` | `effect/b017.c` |
+| `fn_67_4934` | `fx_b017_rings_a_draw` | `effect/b017.c` |
+| `fn_67_4EFC` | `fx_b017_rings_b_place` | `effect/b017.c` |
+| `fn_67_5130` | `fx_b017_rings_b_draw` | `effect/b017.c` |
+| `fn_68_BD4` | `fx_trail_init_b018` | `effect/b018.c` |
+| `fn_71_B88` | `fx_trail_init_b021` | `effect/b021.c` |
+| `fn_72_388` | `fx_trail_init_b022` | `effect/b022.c` |
+| `fn_72_580` | `fx_b022_init` | `effect/b022.c` |
+| `fn_72_13B0` | `fx_b022_update` | `effect/b022.c` |
+| `fn_72_1D60` | `fx_b022_u_place` | `effect/b022.c` |
+| `fn_72_24A4` | `fx_b022_column_place` | `effect/b022.c` |
+| `fn_72_2720` | `fx_b022_column_draw` | `effect/b022.c` |
+| `fn_72_2CA8` | `fx_b022_disc_place` | `effect/b022.c` |
+| `fn_72_2F18` | `fx_b022_disc_draw` | `effect/b022.c` |
+| `fn_72_3374` | `fx_b022_ring_place` | `effect/b022.c` |
+| `fn_72_35D8` | `fx_b022_ring_draw` | `effect/b022.c` |
+| `fn_72_3908` | `fx_b022_helix_place` | `effect/b022.c` |
+| `fn_72_3ACC` | `fx_b022_helix_draw` | `effect/b022.c` |
+| `fn_72_3E68` | `fx_b022_lattice_place` | `effect/b022.c` |
+| `fn_74_B98` | `fx_trail_init_b024` | `effect/b024.c` |
+| `fn_79_B9C` | `fx_trail_init_b029` | `effect/b029.c` |
+| `fn_80_BE0` | `fx_trail_init_b030` | `effect/b030.c` |
+| `fn_93_890` | `fx_trail_init_b046` | `effect/b046.c` |
+| `fn_99_3A0` | `fx_tr48_init` | `effect/b084.c` |
+| `fn_99_818` | `fx_tr48_step` | `effect/b084.c` |
+| `fn_99_CBC` | `fx_tr48_trail_place` | `effect/b084.c` |
+| `fn_99_F2C` | `fx_tr48_trail_draw` | `effect/b084.c` |
+| `fn_99_1080` | `fx_tr48_rings_place` | `effect/b084.c` |
+| `fn_99_1234` | `fx_tr48_rings_draw` | `effect/b084.c` |
+| `fn_99_1568` | `fx_tr48_sparks_place` | `effect/b084.c` |
+| `fn_99_1758` | `fx_tr48_sparks_draw` | `effect/b084.c` |
+| `fn_100_3C4` | `fx_tr48_init_b085` | `effect/b085.c` |
+| `fn_100_8BC` | `fx_tr48_step_b085` | `effect/b085.c` |
+| `fn_100_D98` | `fx_tr48_trail_place_b085` | `effect/b085.c` |
+| `fn_100_10F4` | `fx_tr48_trail_draw_b085` | `effect/b085.c` |
+| `fn_100_149C` | `fx_tr48_rings_place_b085` | `effect/b085.c` |
+| `fn_100_1658` | `fx_tr48_rings_draw_b085` | `effect/b085.c` |
+| `fn_100_198C` | `fx_tr48_sparks_place_b085` | `effect/b085.c` |
+| `fn_100_1BF4` | `fx_tr48_sparks_draw_b085` | `effect/b085.c` |
+| `fn_101_910` | `fx_trail_init_b087` | `effect/b087.c` |
+| `fn_103_8A4` | `fx_trail_init_b089` | `effect/b089.c` |
+| `fn_108_BA0` | `fx_trail_init_b098` | `effect/b098.c` |

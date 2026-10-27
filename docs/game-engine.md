@@ -2259,7 +2259,7 @@ helix e starts at point 7 + 32e; earlier C restarted the angles per helix (lane 
 (`fx_wave_helices_r1`, `fx_wave_helices_b137`, twelve helices in b137) do the same; their earlier C shifted each helix's
 start by a single point step (lane SL90). z269's cylinders (`fx_cyls16_place_n1`, ten cylinders of 9 columns) space their columns 0x1000 apart
 (0x8000 over the 8 steps, half a turn), where the other cylinder effects (b078, b106, b164, z069, z121) use 0x800
-(a quarter turn); earlier C used 0x800 for z269 too (lane SL95). b022's six base helices (`fn_72_3908`) run along z:
+(a quarter turn); earlier C used 0x800 for z269 too (lane SL95). b022's six base helices (`fx_b022_helix_place`) run along z:
 the sine of the first angle (step 0x6385) goes to z and the circle of the second (step 0x9364) lies in x/y; earlier
 C swapped y and z (lane SL154).
 
@@ -2677,7 +2677,7 @@ allocation).
 
 A load decremented in two statements is one node less (lane SL243, `battle_turn_step`): `v = bm->energy; v--;` gives the same `lbz; addi` as `v = bm->energy - 1;`, but the loaded value belongs to `v`'s web, while the one-statement form gives the load its own backend vreg. In a big function this one node changes which values the first simplify sweep can remove (a value with K = 29 neighbours becomes removable), and so the whole saved-register permutation. A call result assigned to a variable (`sk = f()`) is always a backend copy `mr rN,r3` that copy propagation keeps (the variable's own node disappears), whatever the variable's scope or declaration place.
 
-A narrowing cast is a back-end value numbered where it is first generated (lane SL258, b017 `fn_67_4934`, GC/1.3.2): the ring draw keeps `c = i * w->ba.dv - tsv` in an `s32` and writes `(s16)c` at each use (`d = (s16)c + dv;` after the colour stores, `(f32)(s16)c` in the quad loop). The back end shares one `extsh` among the uses, and that value's vreg is created at the `d` statement, after the colour loads, so the allocator colours it after them. Assigning the same value to an `s16` local puts the `extsh` into the local's low named-local vreg instead, whatever the statement's place. The sibling ring draw `fn_67_5130` has the same order (`d = c + dv` after its colour block).
+A narrowing cast is a back-end value numbered where it is first generated (lane SL258, b017 `fx_b017_rings_a_draw`, GC/1.3.2): the ring draw keeps `c = i * w->ba.dv - tsv` in an `s32` and writes `(s16)c` at each use (`d = (s16)c + dv;` after the colour stores, `(f32)(s16)c` in the quad loop). The back end shares one `extsh` among the uses, and that value's vreg is created at the `d` statement, after the colour loads, so the allocator colours it after them. Assigning the same value to an `s16` local puts the `extsh` into the local's low named-local vreg instead, whatever the statement's place. The sibling ring draw `fx_b017_rings_b_draw` has the same order (`d = c + dv` after its colour block).
 
 Copies into a join survive copy propagation (lane SL249, `fx_line_quads`, GC/1.3.2): an inline whose return
 expression is another inline's call (`fx_atan2` returning `fx_atan2f(y, x)`, which returns `(f32)atan2(y, x)`) assigns
