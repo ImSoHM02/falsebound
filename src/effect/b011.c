@@ -6,6 +6,9 @@
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
+#ifdef __MWERKS__
+#pragma section data_type ".rodata" ".rodata"
+#endif
 #include <effect/lib/fxb7.h>
 
 #include "effect/lib/pool_prefix.inc"
@@ -33,6 +36,14 @@
 #include "effect/lib/part/fx_part_step.inc" /* @text 0x4BD4 */
 #include "effect/lib/part/fx_part_place.inc" /* @text 0x4CD8 */
 #include "effect/lib/part/fx_part_draw.inc" /* @text 0x50D0 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light34.inc" /* @text 0x4 */
 /* @text 0x40 _unresolved (size 0x3E0) */
