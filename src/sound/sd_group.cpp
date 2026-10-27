@@ -89,8 +89,8 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
 {
     SndSound* snd;
     SndVoice* v;
-    AXVPB* vp;
     AXPBADPCM* ad;
+    AXVPB* vp;
     int vi;
     u32 base;
     u32 loop;
