@@ -2627,6 +2627,14 @@ becomes an inline-time temp with its own vreg number; writing it as an assignmen
 makes the parameter a web of that local instead, which changes only that value's register (r22 to the target's r28/r26 here; refused
 as a source form when the local is never read, 2026-10-28, so the original's reason is still unknown). A field
 re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
+Lane SL233 dumped both forms (GC/1.3.2): the mechanism is the argument's type, not a named local. When the argument has the parameter's
+own type (`u8` field into a `u8` parameter) the inliner's parameter temp (`@7143`, a frontend temp, vreg 152) is the `lbz`'s destination.
+When the argument is an `int`-typed expression (`i = g->unkC47`, but equally `(int) g->unkC47` or `g->unkC47 & 0xFF`), the parameter
+is assigned through a conversion (`clrlwi`, removed again after allocation since `lbz` already zero-extends), so the `lbz` lands in a
+backend expression temp numbered at the call's codegen point (vreg 1056, just before the inline body's `lis g_map`). A backend temp is
+coloured earlier, which gives the target's r28/r26. The allocator simulation reproduces the target for any number from 796 to 1056 for
+that node. So the original passed an `int`-typed value here; a named `int` local (`j = g->unkC47; f(j)`) does not do it (the local is
+substituted, its web is numbered low).
 
 Pointer steps in the frontend (lane SL232, `map_heal_affordable` dumps, GC/1.3.2): code generation for `p = <expr>` writes the
 outermost operation straight into `p`'s register, so an in-place `add rX; addi rX,rX,12` needs two separate definitions of `p` to
