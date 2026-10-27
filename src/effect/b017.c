@@ -688,12 +688,16 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
     s32 p;
     s32 n;
     f32 rr;
-    f32 f;
-    f32 x;
     f32 y;
+    f32 x;
+    f32 f;
+    s32 sp;
+    s32 fr;
 
-    a2 = (w->spin_w / 4) * w->frame + 0x407BC;
-    a1 = w->spin_w * w->frame + 0x2B8A3;
+    sp = w->spin_w;
+    fr = w->frame;
+    a2 = (sp / 4) * fr + 0x407BC;
+    a1 = sp * fr + 0x2B8A3;
     n = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
