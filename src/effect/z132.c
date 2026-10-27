@@ -909,7 +909,6 @@ static void fn_30_465C(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
     Vec* vp; /* out-parameter of the projections */
     f32* zp; /* depth out of the second projection */
     GfxOT* ot;
-    MtxPtr mt;
     s32 line;
     f32 wd;
     f32 u0;
@@ -1346,31 +1345,34 @@ static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
-    GfxOT* ot;
-    f32 zr[2];
-    FxProjSlot tmpx;
     Vec out[4];
     Vec prev[4];
-    Vec a;
-    Vec b;
-    MtxPtr mt;
+    FxPrim1 dead; /* the projected points go into its vertex */
+    Vec pe[2]; /* view-space ends of the segment */
+    f32 zr[2];
+    Vec* vp; /* out-parameter of the projections */
+    f32* zp; /* depth out of the second projection */
+    GfxOT* ot;
+    s32 line;
     f32 wd;
     f32 u0;
     f32 u1;
     s32 i;
     s32 k;
-    s32 off;
-    u8 al;
+    s16 v;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -1389,50 +1391,55 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
+    line = 0;
     wd = w->f2a4;
     if (w->frame % 2 != 0) {
         wd *= 0.5f;
     }
-    mt = w->lmtx[0];
     for (i = 0; i < 32; i++) {
-        al = s->alpha[i];
+        cr = w->cs[0];
+        cg = w->cs[1];
+        cb = w->cs[2];
+        ca = s->alpha[i];
         if (w->frame % 2 != 0) {
-            al = al / 2;
+            ca /= 2;
         }
-        q.color.r = w->cs[0];
-        off = 0;
-        q.color.g = w->cs[1];
-        q.color.b = w->cs[2];
-        q.color.a = al;
+        q.color.r = cr;
+        q.color.g = cg;
+        q.color.b = cb;
+        q.color.a = ca;
         for (k = 0; k < 8; k++) {
+            vp = &dead.pos;
+            zp = &zr[1];
             q.v[0].uv.u = 0.0f;
-            q.v[1].uv.u = 1.0f;
-            q.v[2].uv.u = 1.0f;
-            q.v[3].uv.u = 0.0f;
-            u0 = (f32)off * 0.0078125f;
-            u1 = (f32)(off + 0x20) * 0.0078125f;
+            v = k * 0x20;
+            u0 = (f32)v / 128.0f;
+            u1 = (f32)(v + 0x20) / 128.0f;
             q.v[0].uv.v = u0;
+            q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = u0;
+            q.v[2].uv.u = 1.0f;
             q.v[2].uv.v = u1;
+            q.v[3].uv.u = 0.0f;
             q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], mt, &tmpx.pos, &zr[0]);
-            a = tmpx.pos;
-            math_world_to_view(&s->pts[i][k + 1], mt, &tmpx.pos, &zr[1]);
-            b = tmpx.pos;
+            math_world_to_view(&s->pts[i][k], w->lmtx[line], vp, &zr[0]);
+            pe[0] = *vp;
+            math_world_to_view(&s->pts[i][k + 1], w->lmtx[line], vp, zp);
+            pe[1] = *vp;
             if (k == 0) {
-                fx_strip_quad(out, a, b, zr, 0.0f, wd);
+                fx_strip_quad(out, pe[0], pe[1], zr, 0.0f, wd);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else if (k + 1 == 8) {
-                fx_strip_quad(out, a, b, zr, wd, 0.0f);
+                fx_strip_quad(out, pe[0], pe[1], zr, wd, 0.0f);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else {
-                fx_strip_quad(out, a, b, zr, wd, wd);
+                fx_strip_quad(out, pe[0], pe[1], zr, wd, wd);
                 q.v[0].pos = prev[3];
                 q.v[1].pos = prev[2];
                 q.v[2].pos = out[2];
@@ -1443,7 +1450,6 @@ static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             prev[2] = out[2];
             prev[3] = out[3];
             gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
-            off += 0x20;
         }
     }
 }
