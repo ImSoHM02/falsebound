@@ -1828,17 +1828,24 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     Vec c;
     f32 zr;
     s32 i;
-    s32 base;
     s32 t;
+    s32 base;
+    u8 cr;
+    u8 cg;
+    u8 cb;
     u8 ca;
     u8 al;
+    u8 amax;
     f32 sn;
     f32 cs;
     f32 sz;
     f32 sz0;
+    f32 sn2;
+    f32 cs2;
+    f32 sz2;
 
-    base = w->spin_e * w->tick;
     ot = gfx_get_ot();
+    base = w->spin_e * w->tick;
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -1868,10 +1875,13 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
         if (w->pe[i] > 0 && w->pe[i] < 0x4000) {
             t = (i * 0x1850 + (i % 3) * 0x850) + base;
             prim_set_blend_mode(&q.hdr, 1);
+            cr = w->ce[0];
+            cg = w->ce[1];
+            cb = w->ce[2];
             ca = s->ealpha[i];
-            q.color.r = w->ce[0];
-            q.color.g = w->ce[1];
-            q.color.b = w->ce[2];
+            q.color.r = cr;
+            q.color.g = cg;
+            q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->epts[i], ctl->view, &dead.pos, &zr);
             c = dead.pos;
@@ -1895,27 +1905,28 @@ static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (i % 2 != 0) {
                 math_world_to_view(&s->epts2[i], ctl->view, &dead.pos, &zr);
                 c = dead.pos;
-                sz = s->esize[i];
-                sn = sz * math_sin(t - 0x2000);
-                cs = sz * math_sin(t + 0x2000);
+                sz2 = s->esize[i];
+                sn2 = sz2 * math_sin(t - 0x2000);
+                cs2 = sz2 * math_sin(t + 0x2000);
                 q.v[0].pos = c;
                 q.v[1].pos = c;
                 q.v[2].pos = c;
                 q.v[3].pos = c;
-                q.v[0].pos.x += sn;
-                q.v[0].pos.y += cs;
-                q.v[1].pos.x -= cs;
-                q.v[1].pos.y += sn;
-                q.v[2].pos.x -= sn;
-                q.v[2].pos.y -= cs;
-                q.v[3].pos.x += cs;
-                q.v[3].pos.y -= sn;
+                q.v[0].pos.x += sn2;
+                q.v[0].pos.y += cs2;
+                q.v[1].pos.x -= cs2;
+                q.v[1].pos.y += sn2;
+                q.v[2].pos.x -= sn2;
+                q.v[2].pos.y -= cs2;
+                q.v[3].pos.x += cs2;
+                q.v[3].pos.y -= sn2;
                 prim_set_blend_mode(&q.hdr, 2);
                 al = s->ealpha[i];
+                amax = w->ce[3];
+                q.color.r = FX_DIV(al * 0x12, amax);
+                q.color.g = FX_DIV(al * 0xE, amax);
+                q.color.b = FX_DIV(al * 0xA, amax);
                 q.color.a = ca;
-                q.color.r = FX_DIV(al * 0x12, w->ce[3]);
-                q.color.g = FX_DIV(al * 0xE, w->ce[3]);
-                q.color.b = FX_DIV(al * 0xA, w->ce[3]);
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
             }
         }
