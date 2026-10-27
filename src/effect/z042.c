@@ -597,16 +597,17 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     FxQuadT q;
     FxQuadT qs;
     Vec pts[4];
-    f32 depth[2];
-    GfxOT* ot;
+    f32 dq;
+    f32 ds;
+    s32 i;
     f32 u0;
     f32 u1;
     f32 v0;
     f32 v1;
     f32 su;
     f32 sv;
-    s32 i;
     s32 j;
+    GfxOT* ot;
     u8 r0;
     u8 g0;
     u8 b0;
@@ -617,8 +618,8 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     u0 = w->u0;
     u1 = u0 + w->du;
     v0 = w->v0;
-    su = w->su * (f32)w->frame;
     v1 = v0 + w->dv;
+    su = w->su * (f32)w->frame;
     sv = w->sv * (f32)w->frame;
     ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
@@ -637,10 +638,6 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     prim_set_mtx(&qs.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[0], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&qs.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    u0 = u0 + su;
-    v1 = v1 + sv;
-    u1 = u1 + su;
-    v0 = v0 + sv;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
             r0 = s->scol_a[0][j];
@@ -688,19 +685,19 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             pts[1] = s->sheet[i + 1][j];
             pts[2] = s->sheet[i + 1][j + 1];
             pts[3] = s->sheet[i][j + 1];
-            math_prim_to_view(pts, ctl->view, &q.q.hdr, &depth[1]);
-            if (depth[1] < w->depth) {
-                w->depth = depth[1];
+            math_prim_to_view(pts, ctl->view, &q.q.hdr, &dq);
+            if (dq < w->depth) {
+                w->depth = dq;
             }
-            q.q.v[0].uv.u = u0;
-            q.q.v[0].uv.v = v1;
-            q.q.v[1].uv.u = u1;
-            q.q.v[1].uv.v = v1;
-            q.q.v[2].uv.u = u1;
-            q.q.v[2].uv.v = v0;
-            q.q.v[3].uv.u = u0;
-            q.q.v[3].uv.v = v0;
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (depth[1] - 2.0f)));
+            q.q.v[0].uv.u = u0 + su;
+            q.q.v[0].uv.v = v1 + sv;
+            q.q.v[1].uv.u = u1 + su;
+            q.q.v[1].uv.v = v1 + sv;
+            q.q.v[2].uv.u = u1 + su;
+            q.q.v[2].uv.v = v0 + sv;
+            q.q.v[3].uv.u = u0 + su;
+            q.q.v[3].uv.v = v0 + sv;
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dq - 2.0f)));
             r0 = s->scol_b[0][j];
             g0 = s->scol_b[1][j];
             b0 = s->scol_b[2][j];
@@ -746,13 +743,13 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             pts[1] = s->sheet2[i + 1][j];
             pts[2] = s->sheet2[i + 1][j + 1];
             pts[3] = s->sheet2[i][j + 1];
-            math_prim_to_view(pts, ctl->view, &qs.q.hdr, &depth[0]);
+            math_prim_to_view(pts, ctl->view, &qs.q.hdr, &ds);
             fx_quad_screen_uv2(&qs.q, 0, 0.0f);
             qs.q.v[0].pos = q.q.v[0].pos;
             qs.q.v[1].pos = q.q.v[1].pos;
             qs.q.v[2].pos = q.q.v[2].pos;
             qs.q.v[3].pos = q.q.v[3].pos;
-            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * depth[1]));
+            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * dq));
         }
     }
 }
