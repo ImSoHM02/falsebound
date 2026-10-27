@@ -806,10 +806,9 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
 static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuad1C q;
-    GfxPrim dead;
-    FxProjSlot tmpx;
-    f32 depth;
-    Vec vp;
+    FxPrim1 dead; /* the projected point goes into its vertex */
+    f32 zr[2]; /* the pairs of the strip draws (fn_72_3ACC); only [0] is used here */
+    Vec pv[2];
     s32 i;
     s32 k;
     s32 c;
@@ -820,13 +819,13 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -854,15 +853,15 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 q.color.g = w->cr[1][c];
                 q.color.b = w->cr[2][c];
                 q.color.a = s->alpha_r[i];
-                math_world_to_view(&s->ring_r[i][k], ctl->full, &tmpx.pos, &depth);
-                vp = tmpx.pos;
+                math_world_to_view(&s->ring_r[i][k], ctl->full, &dead.pos, &zr[0]);
+                pv[0] = dead.pos;
                 sz = s->w_r[i];
                 sx = sz * math_sin(a - 0x2000);
                 sy = sz * math_sin(a + 0x2000);
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
+                q.v[0].pos = pv[0];
+                q.v[1].pos = pv[0];
+                q.v[2].pos = pv[0];
+                q.v[3].pos = pv[0];
                 q.v[0].pos.x += sx;
                 q.v[0].pos.y += sy;
                 q.v[1].pos.x -= sy;
@@ -871,7 +870,7 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                 q.v[2].pos.y -= sy;
                 q.v[3].pos.x += sy;
                 q.v[3].pos.y -= sx;
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
             }
         }
     }
@@ -932,32 +931,34 @@ static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
  */
 static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
-    f32 zr[2];
-    Vec vp;
-    Vec pc;
-    FxProjSlot tmpx;
-    Vec cur;
-    Vec a;
-    Vec b;
-    Vec out[4];
     FxQuadT q;
-    GfxPrim dead;
-    s32 i;
-    s32 k;
+    f32 zr[2];
+    Vec pv[2];
+    Vec out[4];
+    FxPrim1 dead; /* the projected points go into its vertex */
     f32 wa;
     f32 wb;
+    u8 c0;
+    u8 c1;
+    u8 c2;
+    u8 al;
+    u8 c3;
+    u8 c4;
+    u8 c5;
     GfxOT* ot;
+    s32 k;
+    s32 i;
 
     ot = gfx_get_ot();
     wa = (w->wa_h * (f32)w->fade_a) / 16384.0f;
     wb = (w->wb_h * (f32)w->fade_a) / 16384.0f;
-    dead.flags = 0;
-    dead.count_m1 = 0;
-    dead.tag = 0x28;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -978,25 +979,35 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         if (s->live_h[i] != 0) {
-            math_world_to_view(&s->org_h[i], ctl->full, &tmpx.pos, &zr[0]);
-            vp = tmpx.pos;
-            pc = vp;
+            math_world_to_view(&s->org_h[i], ctl->full, &dead.pos, &zr[0]);
+            pv[0] = dead.pos;
             for (k = 0; k < 64; k++) {
-                q.q.v[0].color.r = w->ch[0][i];
-                q.q.v[0].color.g = w->ch[1][i];
-                q.q.v[0].color.b = w->ch[2][i];
-                q.q.v[0].color.a = s->alpha_h[i];
-                q.q.v[1].color = q.q.v[0].color;
-                q.q.v[2].color.r = w->ch2[0][i];
-                q.q.v[2].color.g = w->ch2[1][i];
-                q.q.v[2].color.b = w->ch2[2][i];
+                c0 = w->ch[0][i];
+                c1 = w->ch[1][i];
+                c2 = w->ch[2][i];
+                al = s->alpha_h[i];
+                c3 = w->ch2[0][i];
+                c4 = w->ch2[1][i];
+                c5 = w->ch2[2][i];
+                q.q.v[0].color.r = c0;
+                q.q.v[0].color.g = c1;
+                q.q.v[0].color.b = c2;
+                q.q.v[0].color.a = al;
+                q.q.v[1].color.r = c0;
+                q.q.v[1].color.g = c1;
+                q.q.v[1].color.b = c2;
+                q.q.v[1].color.a = al;
+                q.q.v[2].color.r = c3;
+                q.q.v[2].color.g = c4;
+                q.q.v[2].color.b = c5;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color = q.q.v[2].color;
-                math_world_to_view(&s->helix[i][k], ctl->full, &tmpx.pos, &zr[1]);
-                cur = tmpx.pos;
-                b = tmpx.pos;
-                a = vp;
-                fx_strip_quad(out, a, b, zr, wa, wb);
+                q.q.v[3].color.r = c3;
+                q.q.v[3].color.g = c4;
+                q.q.v[3].color.b = c5;
+                q.q.v[3].color.a = 0;
+                math_world_to_view(&s->helix[i][k], ctl->full, &dead.pos, &zr[1]);
+                pv[1] = dead.pos;
+                fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
