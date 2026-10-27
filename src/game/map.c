@@ -7093,12 +7093,8 @@ void map_draw_base_status(u8 alpha)
             n = 4 - v;
         }
         if (v < 7) {
-            i = 0;
-            j = 0;
-            while (i < n) {
-                ui_draw_icon_alpha(0x3B, (f32) (g->stat_x + 0x14 + j), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
-                j += 0x18;
-                i++;
+            for (i = 0; i < n; i++) {
+                ui_draw_icon_alpha(0x3B, (f32) (g->stat_x + 0x14 + i * 0x18), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
             }
         }
         v = MENU_NODE(base)->unk11;
@@ -8806,6 +8802,7 @@ void map_draw_base_menu(void)
     int total;
     int missing;
     int v;
+    int gold;
     u8 id;
 
     base = &g_map_units[2][g->menu_base];
@@ -9249,16 +9246,17 @@ void map_draw_base_menu(void)
     if (g->menu_kind == 1 || (u8) (g->menu_kind - 2) <= 1 || g->menu_kind == 4) {
         ui_draw_frame_alpha(1, 464.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_c);
         ui_draw_icon_alpha(0x49, 488.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_c);
-        if (g->gold < 100000) {
-            MAP_NUM_A(0, 512.0f, (f32) (g->win_y + 0xB0), 24.0f, 24.0f, 6.0f, g->menu_alpha_c, "%5d", g->gold);
+        gold = g->gold;
+        if (gold < 100000) {
+            MAP_NUM_A(0, 512.0f, (f32) (g->win_y + 0xB0), 24.0f, 24.0f, 6.0f, g->menu_alpha_c, "%5d", gold);
         } else {
-            v = g->gold;
+            v = gold;
             k = 0;
             while (v > 9) {
                 k++;
                 v = v / 10;
             }
-            MAP_NUM_A(0, 512.0f, (f32) (g->win_y + 0xB0), (f32) ((k * 6 + 0x60) / (k + 1)), 24.0f, 6.0f, g->menu_alpha_c, "%d", g->gold);
+            MAP_NUM_A(0, 512.0f, (f32) (g->win_y + 0xB0), (f32) ((k * 6 + 0x60) / (k + 1)), 24.0f, 6.0f, g->menu_alpha_c, "%d", gold);
         }
     }
     if (g->phase == 0) {
