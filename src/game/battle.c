@@ -1106,7 +1106,7 @@ void battle_update(void)
     if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
         b->icon_style *= -1;
     }
-    t = b->hud_dim + b->icon_style;
+    t = b->icon_style + b->hud_dim;
     b->hud_dim = EFFECT_MIN(EFFECT_MAX(t, 0x40), 0x80);
     b->acting = battle_queue_next();
     if (b->phase >= 2 && b->phase <= 5) {
@@ -1164,15 +1164,13 @@ void battle_update(void)
         b->unk404[2] = b->unk404[2] - 1;
     } else if (b->fl.hud4) {
         if (b->hud_407 < 0x80) {
-            u = b->hud_407 + 0x10;
-            b->hud_407 = u;
+            u = b->hud_407 += 0x10;
             if (u == 0x80 && ai != 0) {
                 b->unk404[2] = 0xA;
             }
         }
     } else if (b->hud_407 != 0) {
-        u = b->hud_407 - 0x10;
-        b->hud_407 = u;
+        u = b->hud_407 -= 0x10;
         if (u == 0 && ai != 0) {
             b->unk404[2] = 0xA;
         }
@@ -1275,9 +1273,9 @@ void battle_update(void)
         if (res == 0) {
             s32 score[2] = { 0, 0 };
 
-            full = 0;
-            count = 0;
             energy = 0;
+            count = 0;
+            full = 0;
             d1 = 0;
             for (i = 0; i < 2; i++) {
                 for (j = 0, bm = b->side[i].monster; j < 3; j++, bm++) {
