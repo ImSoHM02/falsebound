@@ -23,11 +23,20 @@
 #include "effect/lib/osb17/fx_osb17_sphere_place.inc" /* @text 0x2AE4 */
 #include "effect/lib/osb17/fx_osb17_sphere_draw.inc" /* @text 0x2CB4 */
 #include "effect/lib/ring/fx_cyls16_place_n1.inc" /* @text 0x311C */
+#include "effect/lib/osb/fx_osb_orbit_dead.inc"
 #include "effect/lib/ring/fx_cyls16_draw_r1.inc" /* @text 0x33C0 */
 #include "effect/lib/ring/fx_pairs160_place_r1.inc" /* @text 0x3670 */
 #include "effect/lib/osb17/fx_osb17_pairs_draw.inc" /* @text 0x3820 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw_n1.inc" /* @text 0x3CF8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets.inc" /* @text 0x30 */
