@@ -28,19 +28,21 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     s32 a1;
     s32 a2;
     s32 a3;
-    Vec* row;
+    u8 cr;
+    u8 cg;
+    u8 cb;
 
     ot = gfx_get_ot();
     spin = w->spin2;
+    hx = 0.5f * w->cell.x;
+    hy = 0.5f * w->cell.y;
+    seed = 0x8532;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
-    hx = 0.5f * w->cell.x;
-    hy = 0.5f * w->cell.y;
-    seed = 0x8532;
     prim_set_mtx(&dead.hdr, 1);
     r1.hdr.flags = 0x807;
     r1.hdr.tag = 0x48;
@@ -96,14 +98,20 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     prim_set_flag_bits(&r2.hdr, 0x40000);
     math_world_to_view(&w->org, host->view, &dead.pos, depth);
     for (i = 0; i < 12; i++) {
-        row = s->pts[i];
         for (j = 0; j < 12; j++) {
+            a0 = spin * (seed % 6);
+            a1 = spin * (seed % 5) + 0x4358;
+            a2 = spin * (seed % 7) + 0x3314;
+            a3 = spin * (seed % 4) + 0x7872;
             if (s->galpha != 0) {
                 u = 1.0f + 2.0f * (f32)i / 12.0f;
                 v = 2.0f * (f32)j / 12.0f;
-                q.color.r = w->gcol[0];
-                q.color.g = w->gcol[1];
-                q.color.b = w->gcol[2];
+                cr = w->gcol[0];
+                cg = w->gcol[1];
+                cb = w->gcol[2];
+                q.color.r = cr;
+                q.color.g = cg;
+                q.color.b = cb;
                 q.color.a = s->galpha;
                 q.v[0].uv.u = u;
                 q.v[0].uv.v = v;
@@ -114,34 +122,34 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
                 q.v[3].uv.u = u;
                 q.v[3].uv.v = v + 0.16666667f;
                 if (w->wave != 0) {
-                    p[0] = row[j];
-                    p[1] = row[j + 13];
-                    p[2] = row[j + 14];
-                    p[3] = row[j + 1];
+                    p[0] = s->pts[i][j];
+                    p[1] = s->pts[i + 1][j];
+                    p[2] = s->pts[i + 1][j + 1];
+                    p[3] = s->pts[i][j + 1];
                 } else {
-                    p[0] = row[j];
-                    p[1] = row[j];
-                    p[2] = row[j];
-                    p[3] = row[j];
+                    p[0] = s->pts[i][j];
+                    p[1] = s->pts[i][j];
+                    p[2] = s->pts[i][j];
+                    p[3] = s->pts[i][j];
                     p[1].x += w->cell.x;
                     p[2].x += w->cell.x;
                     p[2].y += w->cell.y;
                     p[3].y += w->cell.y;
                 }
                 if (w->mode > 1) {
-                    a0 = spin * (seed % 6) + seed;
+                    a0 += seed;
                     off[0].x = hx * math_sin(a0);
                     off[0].y = hy * math_sin(a0);
                     off[0].z = hx * math_sin(a0 + 0x4000);
-                    a1 = spin * (seed % 5) + 0x4358 + seed;
+                    a1 += seed;
                     off[1].x = hx * math_sin(a1);
                     off[1].y = hy * math_sin(a1);
                     off[1].z = hx * math_sin(a1 + 0x4000);
-                    a2 = spin * (seed % 7) + 0x3314 + seed;
+                    a2 += seed;
                     off[2].x = hx * math_sin(a2);
                     off[2].y = hy * math_sin(a2);
                     off[2].z = hx * math_sin(a2 + 0x4000);
-                    a3 = spin * (seed % 4) + 0x7872 + seed;
+                    a3 += seed;
                     off[3].x = hx * math_sin(a3);
                     off[3].y = hy * math_sin(a3);
                     off[3].z = hx * math_sin(a3 + 0x4000);

@@ -23,24 +23,22 @@ typedef struct FxB19RingsScratch {
 static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19RingsScratch* s)
 {
     FxQuadCP q;
-    GfxPrim dead;
-    FxProjSlot tmpx;
-    Vec c;
+    FxPrim1 dead;
     f32 depth;
-    GfxOT* ot;
     s32 i;
     s32 j;
     s32 k;
+    GfxOT* ot;
     s32 n;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
-    dead.count_m1 = 0;
-    dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
-    dead.next = NULL;
-    prim_set_mtx(&dead, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
@@ -51,8 +49,7 @@ static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19Rings
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 2; i++) {
-        math_world_to_view(&w->org[i], host->view, &tmpx.pos, &depth);
-        c = tmpx.pos;
+        math_world_to_view(&w->org[i], host->view, &dead.pos, &depth);
         n = (s32)(2.0f * s->rad[i]);
         for (j = 0; j < 2; j++) {
             if (j == 0) {
@@ -60,14 +57,23 @@ static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19Rings
                 q.v[0].color.g = w->col_ca[1];
                 q.v[0].color.b = w->col_ca[2];
                 q.v[0].color.a = w->col_ca[3];
-                q.v[1].color = *(GXColor*)w->col_cb;
-                q.v[2].color = *(GXColor*)w->col_cb;
-                q.v[3].color = *(GXColor*)w->col_cb;
+                q.v[1].color.r = w->col_cb[0];
+                q.v[1].color.g = w->col_cb[1];
+                q.v[1].color.b = w->col_cb[2];
+                q.v[1].color.a = w->col_cb[3];
+                q.v[2].color.r = w->col_cb[0];
+                q.v[2].color.g = w->col_cb[1];
+                q.v[2].color.b = w->col_cb[2];
+                q.v[2].color.a = w->col_cb[3];
+                q.v[3].color.r = w->col_cb[0];
+                q.v[3].color.g = w->col_cb[1];
+                q.v[3].color.b = w->col_cb[2];
+                q.v[3].color.a = w->col_cb[3];
                 for (k = 0; k < 16; k += 2) {
-                    q.v[0].pos = c;
-                    q.v[1].pos = c;
-                    q.v[2].pos = c;
-                    q.v[3].pos = c;
+                    q.v[0].pos = dead.pos;
+                    q.v[1].pos = dead.pos;
+                    q.v[2].pos = dead.pos;
+                    q.v[3].pos = dead.pos;
                     q.v[1].pos.x += s->x[i][0][k];
                     q.v[1].pos.y += s->z[i][0][k];
                     q.v[2].pos.x += s->x[i][0][k + 1];
@@ -77,8 +83,14 @@ static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19Rings
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
                 }
             } else {
-                q.v[0].color = *(GXColor*)w->col_cb;
-                q.v[1].color = *(GXColor*)w->col_cb;
+                q.v[0].color.r = w->col_cb[0];
+                q.v[0].color.g = w->col_cb[1];
+                q.v[0].color.b = w->col_cb[2];
+                q.v[0].color.a = w->col_cb[3];
+                q.v[1].color.r = w->col_cb[0];
+                q.v[1].color.g = w->col_cb[1];
+                q.v[1].color.b = w->col_cb[2];
+                q.v[1].color.a = w->col_cb[3];
                 q.v[2].color.r = w->col_cb[0];
                 q.v[2].color.g = w->col_cb[1];
                 q.v[2].color.b = w->col_cb[2];
@@ -88,10 +100,10 @@ static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19Rings
                 q.v[3].color.b = w->col_cb[2];
                 q.v[3].color.a = 0;
                 for (k = 0; k < 16; k++) {
-                    q.v[0].pos = c;
-                    q.v[1].pos = c;
-                    q.v[2].pos = c;
-                    q.v[3].pos = c;
+                    q.v[0].pos = dead.pos;
+                    q.v[1].pos = dead.pos;
+                    q.v[2].pos = dead.pos;
+                    q.v[3].pos = dead.pos;
                     q.v[0].pos.x += s->x[i][0][k];
                     q.v[0].pos.y += s->z[i][0][k];
                     q.v[1].pos.x += s->x[i][0][k + 1];
