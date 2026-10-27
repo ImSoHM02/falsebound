@@ -94,13 +94,10 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
             break;
         case 3:
             c[2].x = s;
-            c[3].x = -s;
-            c[0].x = -s;
+            c[0].x = c[3].x = -s;
             c[1].x = s;
-            c[1].y = -s / 2.0f;
-            c[0].y = -s / 2.0f;
-            c[3].y = s / 2.0f;
-            c[2].y = s / 2.0f;
+            c[0].y = c[1].y = -s / 2.0f;
+            c[2].y = c[3].y = s / 2.0f;
             break;
         }
         if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {

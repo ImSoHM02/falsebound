@@ -18,6 +18,7 @@
 #include "effect/lib/rkt/fx_rkt_hprisms_step.inc" /* @text 0x34E0 */
 #include "effect/lib/ring/fx_loops_step.inc" /* @text 0x3B9C */
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x4044 */
+#include "effect/lib/debris/fx_spinquads_step.inc" /* uncalled */
 #include "effect/lib/debris/fx_halos_step.inc" /* @text 0x4660 */
 #include "effect/lib/rkt/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
