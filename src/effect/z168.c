@@ -24,6 +24,14 @@
 static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x5E08 */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x6464 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved (size 0x18EC) */
@@ -94,7 +102,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->scale = 1.0f;
         }
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (j = 0; j < 256; j++) {
             *np = (u32)rand() >> 4;
             np++;
         }
@@ -351,15 +359,15 @@ s32 _unresolved(void* arg, s32 cmd)
         w->bars[2].half = w->bars[2].half + 0.02f * (f32)(w->frame - 0x8C);
     }
     if (w->frame > 0x1C && w->frame < 0x178) {
-        for (i = 0; i < 3; i++) {
-            for (j = 0; j < 2; j++) {
+        for (j = 0; j < 3; j++) {
+            for (i = 0; i < 2; i++) {
                 slot = fx_find_free_hrp_glow(w->glows, 60);
                 if (slot >= 0) {
                     w->glows[slot].life = w->glows[slot].life_max = 0xA;
                     w->glows[slot].delay = 0;
                     w->glows[slot].flags = 0x40;
                     w->glows[slot].size = 3.0f;
-                    model_get_attach_pos(w->slot[i], j, &w->glows[slot].pos);
+                    model_get_attach_pos(w->slot[j], i, &w->glows[slot].pos);
                     w->glows[slot].pos.x = w->glows[slot].pos.x + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
                     w->glows[slot].pos.y = w->glows[slot].pos.y + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
                     w->glows[slot].pos.z = w->glows[slot].pos.z + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
