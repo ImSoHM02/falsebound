@@ -1024,6 +1024,11 @@ void battle_exit(void)
 /* @fn battle_update */
 void battle_update(void)
 {
+    s32 count;
+    s32 anyfx;
+    s32 energy;
+    s32 full;
+    s32 d1;
     BattleState* b = &g_battle;
     s32 scene = sys_scene_get(-1);
     s32 dbg = dbg_overlay_get();
@@ -1043,17 +1048,12 @@ void battle_update(void)
     s32 ai = 2;
     u32 pressed;
     u32 held;
-    s32 anyfx;
     s32 t;
     s32 i;
     s32 j;
     s32 ms;
     s32 delay;
     s32 bonus;
-    s32 count;
-    s32 full;
-    s32 energy;
-    s32 d1;
     s32 d2;
     u8 res;
     BattleSide* bs;
