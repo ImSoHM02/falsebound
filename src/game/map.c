@@ -352,7 +352,7 @@ static MapNode* node_of(MapUnit* base);
 static int move_blocked(MapUnit* p, int slot, int side, s32 self);
 
 double atan2(double y, double x);
-static void set_target(MapUnit* u, MapUnit* t, int kind, int idx);
+static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx);
 static void engage_overlay(void);
 static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1);
 static void sel_outline_update(void);
@@ -4857,18 +4857,20 @@ int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx)
  * 1 attacks the nearest player base or unit, 2 mixes both); a unit that sits in a base decides whether to leave it. */
 void map_enemy_ai(void)
 {
+    MapScene* g = &g_map;
     MapUnit* u;
     f32 best;
     f32 d;
+    int i;
     int idx;
+    int idx2;
+    int idx3;
     int k;
     int k2;
     int k3;
     int k5;
-    int i;
-    MapUnit* bases = &g_map_units[2][0];
 
-    for (i = 0; i < g_map.enemy_units; i++) {
+    for (i = 0; i < g->enemy_units; i++) {
         u = &g_map_units[1][i];
         if (!TestBit(u->flags, 4)) {
             if (TestBit(u->flags, 0)) {
@@ -4876,7 +4878,7 @@ void map_enemy_ai(void)
                     switch (u->ai_kind) {
                     case 0:
                         if (u->ai_state == 0) {
-                            set_target(u, &bases[u->ai_target], 2, u->ai_target);
+                            set_target(u, g_map_units[2], 2, u->ai_target);
                         } else {
                             u->flags &= ~2;
                         }
@@ -4885,7 +4887,7 @@ void map_enemy_ai(void)
                         best = 10000.0f;
                         idx = 0;
                         if (u->ai_state == 0) {
-                            for (k = 0; k < g_map.node_count; k++) {
+                            for (k = 0; k < g->node_count; k++) {
                                 if (node_of(&g_map_units[2][k])->owner == 0) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k].x);
                                     if (best > d) {
@@ -4894,11 +4896,11 @@ void map_enemy_ai(void)
                                     }
                                 }
                             }
-                            if (idx < g_map.node_count) {
-                                set_target(u, &bases[(u8) idx], 2, idx);
+                            if (idx < g->node_count) {
+                                set_target(u, g_map_units[2], 2, idx);
                             }
                         } else {
-                            for (k = 0; k < g_map.player_units; k++) {
+                            for (k = 0; k < g->player_units; k++) {
                                 if (TestBit(g_map_units[0][k].flags, 0)) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[0][k].x);
                                     if (best > d) {
@@ -4907,34 +4909,34 @@ void map_enemy_ai(void)
                                     }
                                 }
                             }
-                            if (idx < g_map.player_units) {
-                                set_target(u, &g_map_units[0][(u8) idx], 0, idx);
+                            if (idx < g->player_units) {
+                                set_target(u, g_map_units[0], 0, idx);
                             }
                         }
                         break;
                     case 2:
                         best = 10000.0f;
-                        idx = 0;
+                        idx2 = 0;
                         if (u->ai_state == 0) {
                             if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
-                                set_target(u, &bases[u->ai_target], 2, u->ai_target);
+                                set_target(u, g_map_units[2], 2, u->ai_target);
                             } else {
-                                for (k2 = 0; k2 < g_map.node_count; k2++) {
+                                for (k2 = 0; k2 < g->node_count; k2++) {
                                     if (node_of(&g_map_units[2][k2])->owner == 0) {
                                         d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k2].x);
                                         if (best > d) {
                                             best = d;
-                                            idx = k2;
+                                            idx2 = k2;
                                         }
                                     }
                                 }
-                                if (idx < g_map.node_count) {
-                                    u->ai_target = idx;
-                                    set_target(u, &bases[(u8) idx], 2, idx);
+                                if (idx2 < g->node_count) {
+                                    u->ai_target = idx2;
+                                    set_target(u, g_map_units[2], 2, idx2);
                                 }
                             }
                         } else if (!TestBit(g_map_units[0][u->ai_target].flags, 4)) {
-                            set_target(u, &g_map_units[0][u->ai_target], 0, u->ai_target);
+                            set_target(u, g_map_units[0], 0, u->ai_target);
                         }
                         break;
                     }
@@ -4948,21 +4950,21 @@ void map_enemy_ai(void)
                     break;
                 case 1:
                     best = 10000.0f;
-                    idx = 0;
+                    idx3 = 0;
                     if (u->ai_state == 0) {
                         if (node_of(&g_map_units[2][u->base])->garrison_count > 1 && node_of(&g_map_units[2][u->ai_target])->owner != 2) {
-                            for (k3 = 0; k3 < g_map.node_count; k3++) {
+                            for (k3 = 0; k3 < g->node_count; k3++) {
                                 if (node_of(&g_map_units[2][k3])->owner == 0) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k3].x);
                                     if (best > d) {
                                         best = d;
-                                        idx = k3;
+                                        idx3 = k3;
                                     }
                                 }
                             }
-                            if (idx < g_map.node_count) {
-                                u->ai_target = idx;
-                                map_unit_leave_base(1, i, 2, idx);
+                            if (idx3 < g->node_count) {
+                                u->ai_target = idx3;
+                                map_unit_leave_base(1, i, 2, idx3);
                             }
                         }
                     } else if (TestBit(u->flags, 0)) {
@@ -4978,7 +4980,7 @@ void map_enemy_ai(void)
                                 map_unit_leave_base(1, i, 2, u->ai_target);
                             }
                         } else {
-                            for (k5 = 0; k5 < g_map.node_count; k5++) {
+                            for (k5 = 0; k5 < g->node_count; k5++) {
                                 if (node_of(&g_map_units[2][k5])->owner == 0) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k5].x);
                                     if (best > d) {
@@ -4987,7 +4989,7 @@ void map_enemy_ai(void)
                                     }
                                 }
                             }
-                            if (k2 < g_map.node_count) {
+                            if (k2 < g->node_count) {
                                 u->ai_target = k2;
                                 map_unit_leave_base(1, i, 2, k2);
                             }
@@ -10555,9 +10557,12 @@ int map_push_units_apart(void)
     return 0;
 }
 
-/* Sends unit u to t (a base for kind 2, a unit for kind 0): the target position, and for a base its radius. */
-static void set_target(MapUnit* u, MapUnit* t, int kind, int idx)
+/* Sends unit u to entry idx of the side array `side` (the bases for kind 2, the player units for kind 0): the target position,
+ * and for a base its radius. The index is a byte: the callers' int indices are truncated (`clrlwi`) for the address only. */
+static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx)
 {
+    MapUnit* t = &side[idx];
+
     u->flags |= 4;
     u->target_x = t->x;
     u->target_z = t->z;
