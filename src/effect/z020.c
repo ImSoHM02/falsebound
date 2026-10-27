@@ -1010,9 +1010,12 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     FxProjSlot24 tmp;
     Vec pts[4];
     FxQuadT q;
+    u8 cg;
+    u8 cb;
+    s32 i;
+    u8 cr;
     s32 r;
     GfxOT* ot;
-    s32 i;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -1033,23 +1036,29 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     math_world_to_view(&s->mb_org, w->mtx, &tmp.pos, &depth);
     for (r = 0; r < 16; r++) {
+        cr = w->shell_col[0];
+        cg = w->shell_col[1];
+        cb = w->shell_col[2];
         if (r == 0) {
             /* the centre fan: its rim vertices (1 to 3) all take the first ring's alpha */
-            q.q.v[0].color.r = w->shell_col[0];
-            q.q.v[0].color.g = w->shell_col[1];
-            q.q.v[0].color.b = w->shell_col[2];
+            cr = w->shell_col[0];
+            cg = w->shell_col[1];
+            cb = w->shell_col[2];
+            q.q.v[0].color.r = cr;
+            q.q.v[0].color.g = cg;
+            q.q.v[0].color.b = cb;
             q.q.v[0].color.a = w->ramp[r];
-            q.q.v[1].color.r = w->shell_col[0];
-            q.q.v[1].color.g = w->shell_col[1];
-            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.r = cr;
+            q.q.v[1].color.g = cg;
+            q.q.v[1].color.b = cb;
             q.q.v[1].color.a = w->ramp[r + 1];
-            q.q.v[2].color.r = w->shell_col[0];
-            q.q.v[2].color.g = w->shell_col[1];
-            q.q.v[2].color.b = w->shell_col[2];
+            q.q.v[2].color.r = cr;
+            q.q.v[2].color.g = cg;
+            q.q.v[2].color.b = cb;
             q.q.v[2].color.a = w->ramp[r + 1];
-            q.q.v[3].color.r = w->shell_col[0];
-            q.q.v[3].color.g = w->shell_col[1];
-            q.q.v[3].color.b = w->shell_col[2];
+            q.q.v[3].color.r = cr;
+            q.q.v[3].color.g = cg;
+            q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->ramp[r + 1];
             for (i = 0; i < 32; i += 2) {
                 pts[0] = tmp.pos;
@@ -1076,21 +1085,21 @@ static void fn_10_3374(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * w->depth));
             }
         } else {
-            q.q.v[0].color.r = w->shell_col[0];
-            q.q.v[0].color.g = w->shell_col[1];
-            q.q.v[0].color.b = w->shell_col[2];
+            q.q.v[0].color.r = cr;
+            q.q.v[0].color.g = cg;
+            q.q.v[0].color.b = cb;
             q.q.v[0].color.a = w->ramp[r];
-            q.q.v[1].color.r = w->shell_col[0];
-            q.q.v[1].color.g = w->shell_col[1];
-            q.q.v[1].color.b = w->shell_col[2];
+            q.q.v[1].color.r = cr;
+            q.q.v[1].color.g = cg;
+            q.q.v[1].color.b = cb;
             q.q.v[1].color.a = w->ramp[r];
-            q.q.v[2].color.r = w->shell_col[0];
-            q.q.v[2].color.g = w->shell_col[1];
-            q.q.v[2].color.b = w->shell_col[2];
+            q.q.v[2].color.r = cr;
+            q.q.v[2].color.g = cg;
+            q.q.v[2].color.b = cb;
             q.q.v[2].color.a = w->ramp[r + 1];
-            q.q.v[3].color.r = w->shell_col[0];
-            q.q.v[3].color.g = w->shell_col[1];
-            q.q.v[3].color.b = w->shell_col[2];
+            q.q.v[3].color.r = cr;
+            q.q.v[3].color.g = cg;
+            q.q.v[3].color.b = cb;
             q.q.v[3].color.a = w->ramp[r + 1];
             for (i = 0; i < 32; i++) {
                 pts[0] = tmp.pos;
