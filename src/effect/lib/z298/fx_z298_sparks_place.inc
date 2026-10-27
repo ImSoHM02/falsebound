@@ -5,16 +5,15 @@
  */
 static void fx_z298_sparks_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
+    int i;
     s32 a = 0x5863;
     s32 b = 0x2356;
     s32 c = 0x5423;
     s32 p;
     s32 q;
-    int i;
     f32 r;
     f32 y;
     f32 h;
-    f32 t;
 
     for (i = 0; i < 128; i++) {
         p = w->sprog[i];
@@ -28,8 +27,7 @@ static void fx_z298_sparks_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s
         r = w->srad0 + w->srad1 * math_sin(q);
         y = r * math_sin(a + 0x4000);
         h = r * math_sin(a);
-        t = w->ssize1 + w->ssize2 * math_sin(c);
-        s->ssize[i] = w->ssize0 + math_sin(q) * t;
+        s->ssize[i] = w->ssize0 + math_sin(q) * (w->ssize1 + w->ssize2 * math_sin(c));
         s->spos[i].x = h * math_sin(b);
         s->spos[i].y = y;
         s->spos[i].z = h * math_sin(b + 0x4000);
@@ -39,12 +37,12 @@ static void fx_z298_sparks_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s
         } else {
             s->salpha[i] = (w->scol[3] * (0x4000 - q)) / 8192;
         }
-        if (w->sflicker != 0.0f && w->frame % 2 != 0) {
-            s->ssize[i] = s->ssize[i] * 1.2f;
-            s->salpha[i] = (f32)s->salpha[i] * 0.7f;
+        if (w->sflicker && w->frame % 2) {
+            s->ssize[i] *= 1.2f;
+            s->salpha[i] *= 0.7f;
         }
+        c += 0x5853;
         a += 0x2358;
         b += 0x5358;
-        c += 0x5853;
     }
 }
