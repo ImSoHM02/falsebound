@@ -44,18 +44,6 @@ typedef struct B155Work {
 
 s32 _unresolved(B155Work* w, s32 cmd)
 {
-    static const GXColor c_light = { 0x40, 0xC0, 0xFF, 0xFF };
-    static const GXColor c_disc0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc0b = { 0x70, 0x70, 0xFF, 0xFF };
-    static const GXColor c_debris = { 0x40, 0x60, 0xC0, 0x80 };
-    static const GXColor c_bolt1b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_bolt1a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_disc1a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc1b = { 0x70, 0x70, 0xFF, 0xA0 };
-    static const GXColor c_bolt2b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_bolt2a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_bolt3b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_bolt3a = { 0x00, 0x00, 0x80, 0x00 };
     GfxOT* ot;
     Vec rv;
     Vec v;
@@ -105,7 +93,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->light.flags = 3;
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0x40, 0xC0, 0xFF, 0xFF };
         w->light.attach = 0;
         w->light.handle = w->target;
         break;
@@ -118,8 +106,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->discs[slot].delay = 0;
         w->discs[slot].flags = 0xC2;
         w->discs[slot].nseg = 9;
-        w->discs[slot].c1 = c_disc0a;
-        w->discs[slot].c2 = c_disc0b;
+        w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+        w->discs[slot].c2 = (GXColor){ 0x70, 0x70, 0xFF, 0xFF };
         w->discs[slot].radius = 25.0f;
         w->discs[slot].width = 0.0f;
         w->discs[slot].dradius = 0.0f;
@@ -139,7 +127,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->debris[slot].tex = w->tex[1];
                 w->debris[slot].variant = 0;
                 w->debris[slot].blend = 1;
-                w->debris[slot].color = c_debris;
+                w->debris[slot].color = (GXColor){ 0x40, 0x60, 0xC0, 0x80 };
                 w->debris[slot].size = 1.5f;
                 w->debris[slot].dsize = -0.03f;
                 w->debris[slot].accel = 0.0f;
@@ -165,8 +153,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].npts = 5;
                 w->bolts[slot].mode = 3;
                 w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
-                w->bolts[slot].color_b = c_bolt1b;
-                w->bolts[slot].color_a = c_bolt1a;
+                w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->bolts[slot].end = v;
                 w->bolts[slot].start = w->bolts[slot].end;
                 w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
@@ -180,8 +168,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->discs[slot].delay = 0;
         w->discs[slot].flags = 0xC0;
         w->discs[slot].nseg = 9;
-        w->discs[slot].c1 = c_disc1a;
-        w->discs[slot].c2 = c_disc1b;
+        w->discs[slot].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+        w->discs[slot].c2 = (GXColor){ 0x70, 0x70, 0xFF, 0xA0 };
         w->discs[slot].width = 0.0f;
         w->discs[slot].dradius = 0.0f;
         w->discs[slot].pos = v;
@@ -204,8 +192,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].npts = 8;
                 w->bolts[slot].mode = 2;
                 w->bolts[slot].width = 1.5f + (f32)((rand() >> 4) % 190 - 95) / 100.0f;
-                w->bolts[slot].color_b = c_bolt2b;
-                w->bolts[slot].color_a = c_bolt2a;
+                w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->bolts[slot].end = v;
                 w->bolts[slot].start = w->bolts[slot].end;
                 w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
@@ -232,8 +220,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].npts = 6;
                 w->bolts[slot].mode = 3;
                 w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 120 - 60) / 100.0f;
-                w->bolts[slot].color_b = c_bolt3b;
-                w->bolts[slot].color_a = c_bolt3a;
+                w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->bolts[slot].start = v;
                 w->bolts[slot].start.x = w->bolts[slot].start.x + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
                 w->bolts[slot].start.y = w->bolts[slot].start.y + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;

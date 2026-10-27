@@ -51,22 +51,6 @@ typedef struct B160Work {
 
 s32 _unresolved(B160Work* w, s32 cmd)
 {
-    static const GXColor c_light = { 0x40, 0xC0, 0xFF, 0xFF };
-    static const GXColor c_cb_b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_cb_a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_d0a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_d0b = { 0x70, 0x70, 0xC0, 0xC0 };
-    static const GXColor c_d1a = { 0x40, 0x00, 0x80, 0x00 };
-    static const GXColor c_d1b = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_mote = { 0x60, 0x80, 0xFF, 0xC0 };
-    static const GXColor c_rc_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_rc_b = { 0x80, 0x80, 0xA0, 0x60 };
-    static const GXColor c_ring_a = { 0x80, 0x80, 0x80, 0x10 };
-    static const GXColor c_ring_b = { 0x80, 0x80, 0x80, 0xC0 };
-    static const GXColor c_vb_b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_vb_a = { 0x00, 0x00, 0x80, 0x00 };
-    static const GXColor c_bo_b = { 0x40, 0x40, 0x90, 0x38 };
-    static const GXColor c_bo_a = { 0x00, 0x00, 0x80, 0x00 };
     GfxOT* ot;
     Vec tv;
     Vec v;
@@ -129,7 +113,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
         w->light.flags = 3;
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
-        w->light.color = c_light;
+        w->light.color = (GXColor){ 0x40, 0xC0, 0xFF, 0xFF };
         w->light.attach = 0;
         w->light.handle = w->target;
         for (i = 0; i < 6; i++) {
@@ -143,8 +127,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
                 w->cbolts[slot].npts = 8;
                 w->cbolts[slot].mode = 2;
                 w->cbolts[slot].width = 0.800000012f + (f32)((rand() >> 4) % 80 - 0x28) / 100.0f;
-                w->cbolts[slot].color_b = c_cb_b;
-                w->cbolts[slot].color_a = c_cb_a;
+                w->cbolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->cbolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->cbolts[slot].attach_a = 1;
                 w->cbolts[slot].attach_b = 0;
                 w->cbolts[slot].handle = w->target;
@@ -160,8 +144,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0xC2;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = c_d0a;
-        w->discs[0].c2 = c_d0b;
+        w->discs[0].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+        w->discs[0].c2 = (GXColor){ 0x70, 0x70, 0xC0, 0xC0 };
         w->discs[0].radius = 45.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
@@ -174,8 +158,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
             w->discs[slot].delay = 1;
             w->discs[slot].flags = 0xC0;
             w->discs[slot].nseg = 9;
-            w->discs[slot].c1 = c_d1a;
-            w->discs[slot].c2 = c_d1b;
+            w->discs[slot].c1 = (GXColor){ 0x40, 0x00, 0x80, 0x00 };
+            w->discs[slot].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->discs[slot].radius = 100.0f;
             w->discs[slot].width = 2.5f;
             w->discs[slot].dradius = 0.0f;
@@ -193,7 +177,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
                 w->motes[slot].tex = w->tex[1];
                 w->motes[slot].variant = 0;
                 w->motes[slot].blend = 1;
-                w->motes[slot].color = c_mote;
+                w->motes[slot].color = (GXColor){ 0x60, 0x80, 0xFF, 0xC0 };
                 w->motes[slot].size = 2.20000005f;
                 w->motes[slot].dsize = -0.0599999987f;
                 w->motes[slot].pos = v;
@@ -213,8 +197,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
             w->rcoils[j].y = 0.0f;
             w->rcoils[j].vy = 9.0f;
             w->rcoils[j].len = 2.0f;
-            w->rcoils[j].color_a = c_rc_a;
-            w->rcoils[j].color_b = c_rc_b;
+            w->rcoils[j].color_a = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+            w->rcoils[j].color_b = (GXColor){ 0x80, 0x80, 0xA0, 0x60 };
             w->rcoils[j].pos = v;
             w->rcoils[j].rot.y = 3.14159274f * (f32)((rand() >> 4) % 90) / 180.0f;
         }
@@ -227,8 +211,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
                 w->rings[slot].flags = 0;
                 w->rings[slot].tex = w->tex[5];
                 w->rings[slot].segs = 9;
-                w->rings[slot].color_a = c_ring_a;
-                w->rings[slot].color_b = c_ring_b;
+                w->rings[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x10 };
+                w->rings[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
                 w->rings[slot].inner = 20.0f;
                 w->rings[slot].outer = 4.0f;
                 w->rings[slot].d_inner = 0.300000012f;
@@ -273,8 +257,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
                 w->vbolts[slot].width = 1.60000002f + (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
                 w->vbolts[slot].dwidth = 0.0f;
                 w->vbolts[slot].amp = 0.400000006f;
-                w->vbolts[slot].color_b = c_vb_b;
-                w->vbolts[slot].color_a = c_vb_a;
+                w->vbolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->vbolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->vbolts[slot].pos = v;
                 if (j == 0) {
                     w->vbolts[slot].height = hgt;
@@ -300,8 +284,8 @@ s32 _unresolved(B160Work* w, s32 cmd)
                 w->bolts[slot].npts = 6;
                 w->bolts[slot].mode = 3;
                 w->bolts[slot].width = 0.699999988f + (f32)((rand() >> 4) % 120 - 0x3C) / 100.0f;
-                w->bolts[slot].color_b = c_bo_b;
-                w->bolts[slot].color_a = c_bo_a;
+                w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
+                w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                 w->bolts[slot].start = v;
                 w->bolts[slot].start.x = w->bolts[slot].start.x + (f32)((rand() >> 4) % 8 * 200 - 0x320) / 100.0f;
                 w->bolts[slot].start.y = w->bolts[slot].start.y + (f32)((rand() >> 4) % 5 * 200 - 0x1F4) / 100.0f;
