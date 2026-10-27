@@ -698,7 +698,7 @@ int roster_init_from_def(int level, const MonsterDef* def, MonsterRoster* roster
     return 1;
 }
 
-ArmySlot* army_slot_get(int side, int slot)
+ArmySlot* army_slot_get(s32 side, int slot)
 {
     GameData* g = &g_game;
 

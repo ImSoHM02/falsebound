@@ -117,7 +117,7 @@ int roster_grow(u16 exp, const MonsterDef* def, MonsterRoster* roster);
 int fn_800A6648(int level, const MonsterDef* def, MonsterRoster* roster);
 int roster_init_from_def(int level, const MonsterDef* def, MonsterRoster* roster);
 
-ArmySlot* army_slot_get(int side, int slot);
+ArmySlot* army_slot_get(s32 side, int slot);
 int army_slot_build(ArmySlot* slot, int side, int formation, int init);
 ArmySlot* army_slot_refresh(int side, int slot, int formation, int init);
 Formation* formation_get(int side, int formation);
