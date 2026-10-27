@@ -8541,8 +8541,7 @@ void map_draw_base_list(void)
         } else {
             step_up_u8(&g->list_alpha_b, 0x80, 5);
         }
-        i = 0;
-        do {
+        for (i = 0; i < 3; i++) {
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, hud_mon_order(i)).id, 0);
@@ -8624,8 +8623,7 @@ void map_draw_base_list(void)
                 }
             }
             ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x1E), 80.0f, 16.0f, 0x80);
-            i++;
-        } while (i < 3);
+        }
     } else {
         i = 0;
         do {
