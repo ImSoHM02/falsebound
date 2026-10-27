@@ -1223,13 +1223,14 @@ static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     FxQuadCP q;
     FxPrim1 dead;
-    GfxOT* ot;
     f32 depth;
     f32 zb;
     s32 b;
     s32 pass;
     s32 k;
-    u8 aa;
+    GfxOT* ot;
+    u8 ar;
+    u8 ag;
     u8 ab;
     u8 br;
     u8 bg;
@@ -1256,28 +1257,29 @@ static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     math_world_to_view(&w->ring_org, ctl->view, &dead.pos, &depth);
     zb = 2.0f * s->ring_zr;
     for (pass = 0; pass < 2; pass++) {
-        aa = w->ring_ca[3][b];
-        ab = w->ring_cb[3][b];
-        br = (w->ring_cb[0][b] * ab) / 128;
-        bg = (w->ring_cb[1][b] * ab) / 128;
-        bb = (w->ring_cb[2][b] * ab) / 128;
+        ar = (w->ring_ca[0][b] * w->ring_ca[3][b]) / 128;
+        ag = (w->ring_ca[1][b] * w->ring_ca[3][b]) / 128;
+        ab = (w->ring_ca[2][b] * w->ring_ca[3][b]) / 128;
+        br = (w->ring_cb[0][b] * w->ring_cb[3][b]) / 128;
+        bg = (w->ring_cb[1][b] * w->ring_cb[3][b]) / 128;
+        bb = (w->ring_cb[2][b] * w->ring_cb[3][b]) / 128;
         if (pass == 0) {
-            q.v[0].color.r = (w->ring_ca[0][b] * aa) / 128;
-            q.v[0].color.g = (w->ring_ca[1][b] * aa) / 128;
-            q.v[0].color.b = (w->ring_ca[2][b] * aa) / 128;
-            q.v[0].color.a = aa;
+            q.v[0].color.r = ar;
+            q.v[0].color.g = ag;
+            q.v[0].color.b = ab;
+            q.v[0].color.a = w->ring_ca[3][b];
             q.v[1].color.r = br;
             q.v[1].color.g = bg;
             q.v[1].color.b = bb;
-            q.v[1].color.a = ab;
+            q.v[1].color.a = w->ring_cb[3][b];
             q.v[2].color.r = br;
             q.v[2].color.g = bg;
             q.v[2].color.b = bb;
-            q.v[2].color.a = ab;
+            q.v[2].color.a = w->ring_cb[3][b];
             q.v[3].color.r = br;
             q.v[3].color.g = bg;
             q.v[3].color.b = bb;
-            q.v[3].color.a = ab;
+            q.v[3].color.a = w->ring_cb[3][b];
             for (k = 0; k < 16; k += 2) {
                 q.v[0].pos = dead.pos;
                 q.v[1].pos = dead.pos;
@@ -1295,11 +1297,11 @@ static void fn_10_47FC(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q.v[0].color.r = br;
             q.v[0].color.g = bg;
             q.v[0].color.b = bb;
-            q.v[0].color.a = ab;
+            q.v[0].color.a = w->ring_cb[3][b];
             q.v[1].color.r = br;
             q.v[1].color.g = bg;
             q.v[1].color.b = bb;
-            q.v[1].color.a = ab;
+            q.v[1].color.a = w->ring_cb[3][b];
             q.v[2].color.r = 0;
             q.v[2].color.g = 0;
             q.v[2].color.b = 0;
