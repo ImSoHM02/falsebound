@@ -95,8 +95,8 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
                 d0 = FX_DIV(a0, e->nband);
                 d1 = FX_DIV(a1, e->nband);
                 q.q.v[0].color.a = (u8)d0 * (e->nband - j);
-                q.q.v[1].color.a = (u8)d1 * (e->nband - j);
                 q.q.v[3].color.a = (u8)d0 * (e->nband - j - 1);
+                q.q.v[1].color.a = (u8)d1 * (e->nband - j);
                 q.q.v[2].color.a = (u8)d1 * (e->nband - j - 1);
             } else {
                 q.q.v[0].color.a = q.q.v[3].color.a = a0;
@@ -111,33 +111,47 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
             x1 = e->radius * (f32)sin(an);
             v = e->v + vstep * (f32)j;
             if (e->flags & 2) {
-                GfxUV t0 = { 0.0f, 1.0f };
-                GfxUV t1 = { 0.0f, 0.5f };
-                GfxUV t2 = { 0.0f, 0.5f };
-                GfxUV t3 = { 0.0f, 1.0f };
-
-                t0.u = v;
-                t1.u = v;
-                t2.u = v + vstep;
-                t3.u = v + vstep;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                {
+                    GfxUV t0 = { 0.0f, 1.0f };
+                    t0.u = v;
+                    q.q.v[0].uv = t0;
+                }
+                {
+                    GfxUV t1 = { 0.0f, 0.5f };
+                    t1.u = v;
+                    q.q.v[1].uv = t1;
+                }
+                {
+                    GfxUV t2 = { 0.0f, 0.5f };
+                    t2.u = v + vstep;
+                    q.q.v[2].uv = t2;
+                }
+                {
+                    GfxUV t3 = { 0.0f, 1.0f };
+                    t3.u = v + vstep;
+                    q.q.v[3].uv = t3;
+                }
             } else {
-                GfxUV t0 = { 0.0f, 0.0f };
-                GfxUV t1 = { 0.5f, 0.0f };
-                GfxUV t2 = { 0.5f, 0.0f };
-                GfxUV t3 = { 0.0f, 0.0f };
-
-                t0.v = v;
-                t1.v = v;
-                t2.v = v + vstep;
-                t3.v = v + vstep;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    t0.v = v;
+                    q.q.v[0].uv = t0;
+                }
+                {
+                    GfxUV t1 = { 0.5f, 0.0f };
+                    t1.v = v;
+                    q.q.v[1].uv = t1;
+                }
+                {
+                    GfxUV t2 = { 0.5f, 0.0f };
+                    t2.v = v + vstep;
+                    q.q.v[2].uv = t2;
+                }
+                {
+                    GfxUV t3 = { 0.0f, 0.0f };
+                    t3.v = v + vstep;
+                    q.q.v[3].uv = t3;
+                }
             }
             p[0].x = p[1].x = x0;
             p[2].x = p[3].x = x1;
@@ -153,33 +167,47 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             if (e->flags & 2) {
-                GfxUV t0 = { 0.0f, 0.0f };
-                GfxUV t1 = { 0.0f, 0.5f };
-                GfxUV t2 = { 0.0f, 0.5f };
-                GfxUV t3 = { 0.0f, 0.0f };
-
-                t0.u = v;
-                t1.u = v;
-                t2.u = v + vstep;
-                t3.u = v + vstep;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                {
+                    GfxUV t0 = { 0.0f, 0.0f };
+                    t0.u = v;
+                    q.q.v[0].uv = t0;
+                }
+                {
+                    GfxUV t1 = { 0.0f, 0.5f };
+                    t1.u = v;
+                    q.q.v[1].uv = t1;
+                }
+                {
+                    GfxUV t2 = { 0.0f, 0.5f };
+                    t2.u = v + vstep;
+                    q.q.v[2].uv = t2;
+                }
+                {
+                    GfxUV t3 = { 0.0f, 0.0f };
+                    t3.u = v + vstep;
+                    q.q.v[3].uv = t3;
+                }
             } else {
-                GfxUV t0 = { 1.0f, 0.0f };
-                GfxUV t1 = { 0.5f, 0.0f };
-                GfxUV t2 = { 0.5f, 0.0f };
-                GfxUV t3 = { 1.0f, 0.0f };
-
-                t0.v = v;
-                t1.v = v;
-                t2.v = v + vstep;
-                t3.v = v + vstep;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                {
+                    GfxUV t0 = { 1.0f, 0.0f };
+                    t0.v = v;
+                    q.q.v[0].uv = t0;
+                }
+                {
+                    GfxUV t1 = { 0.5f, 0.0f };
+                    t1.v = v;
+                    q.q.v[1].uv = t1;
+                }
+                {
+                    GfxUV t2 = { 0.5f, 0.0f };
+                    t2.v = v + vstep;
+                    q.q.v[2].uv = t2;
+                }
+                {
+                    GfxUV t3 = { 1.0f, 0.0f };
+                    t3.v = v + vstep;
+                    q.q.v[3].uv = t3;
+                }
             }
             p[0].x = p[1].x = x0;
             p[2].x = p[3].x = x1;
