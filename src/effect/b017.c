@@ -814,7 +814,6 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
     s32 e;
     s32 k;
     f32 ta;
-    f32 tb;
     f32 width;
     f32 step = 1.0f;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
@@ -850,16 +849,14 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
                 continue;
             }
             ta = step * (f32)k;
-            tb = ta;
-            tb += step;
             q.v[0].uv.u = 0.0f;
             q.v[0].uv.v = ta;
             q.v[1].uv.u = 1.0f;
             q.v[1].uv.v = ta;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = tb;
+            q.v[2].uv.v = ta + step;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = tb;
+            q.v[3].uv.v = ta + step;
             r0 = w->col_a[0];
             g0 = w->col_a[1];
             b0 = w->col_a[2];
