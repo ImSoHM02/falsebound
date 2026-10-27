@@ -26,14 +26,14 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
     u8 a1;
 
     ot = gfx_get_ot();
+    du = w->tw / 12;
+    dv = w->th / 16;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
     q.q.hdr.tex_layers = 0;
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
-    du = w->tw / 12;
-    dv = w->th / 16;
     prim_set_mtx(&q.q.hdr, 1);
     qs.q.hdr.flags = 0x886;
     qs.q.hdr.count_m1 = 3;
@@ -106,11 +106,11 @@ static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
             q.q.v[3].uv.v = (f32)(b + dv) / (f32)w->th;
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             a0 = FX_DIV(s->band_alpha[i][0] * 0x50, w->band_c2[3]);
-            a1 = FX_DIV(s->band_alpha[i][1] * 0x50, w->band_c2[3]);
             qs.q.v[0].color.r = 0x80;
             qs.q.v[0].color.g = 0x70;
             qs.q.v[0].color.b = 0x60;
             qs.q.v[0].color.a = a0;
+            a1 = FX_DIV(s->band_alpha[i][1] * 0x50, w->band_c2[3]);
             qs.q.v[1].color.r = 0x80;
             qs.q.v[1].color.g = 0x70;
             qs.q.v[1].color.b = 0x60;
