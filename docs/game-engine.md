@@ -2574,6 +2574,14 @@ moved every temp up by one. Also seen there: a 4-byte struct copy computes the s
 store loads the value first. `MapUnit.ring_color` is a `GXColor` (RGBA `10 80 10 20` player, `80 10 10 20` enemy, `80 60 10 20`
 neutral), like the pointer's ring colour.
 
+Range-split webs of reused locals (lane SL223, `map_script_step` dump): the frontend numbers the later webs of each local as one
+group, and the groups come in the order of the locals' first use in the function (the first-used local's group is numbered highest,
+just below the CSE temps): in `map_script_step` `op` (assigned before the `switch`), then `cmd` (first case), then `i` (first loop).
+Since the top sweep colours in descending vreg order, which variable a loop counter belongs to decides whether it is coloured before
+or after the command pointers of the other cases. A float-to-`s32` conversion written at both uses (`math_sin((s32) (...))` twice,
+the `range_ring_init` form) is one frontend CSE temp, numbered above every split web; the same expression with `(int)` is not CSE'd
+(6 words longer).
+
 ---
 
 ## 9. Open questions

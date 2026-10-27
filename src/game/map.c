@@ -1340,7 +1340,8 @@ void map_script_step(void)
     MissionScript* script;
     HubScript* ctx;
     HubCmd* cmd;
-    int op;
+    int op; /* the opcode, then the counter of the loops in cases 29, 32, 33, 36, 45 and 61 (the original's register colouring:
+               these counters' webs are numbered with op's, above the command pointers', and the other loops' with i's below them) */
     int i;
 
     script = map_get_script();
