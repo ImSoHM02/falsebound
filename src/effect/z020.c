@@ -179,7 +179,6 @@ typedef struct FxZ020Scratch {
     /* 0x3AB0 */ f32 size2[32][9];
     /* 0x3F30 */ u8 alpha2[32];
     /* 0x3F50 */ u8 malpha[8][2];      /* fx_model8_mtx_r5 */
-    /* 0x3F60 */ u8 pad3f60[0x3F8C - 0x3F60];
 } FxZ020Scratch;
 
 /* The views of the shared bodies (defined in their .inc files). */
@@ -593,18 +592,17 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxZ020Scratch sc;
+    FxPrim1 dead;
     Mtx m4;
     Mtx m3;
     Mtx m1;
     Mtx m2;
-    FxPrim1 dead;
     HSD_LightPointDesc desc;
     Vec b2;
     Vec a2;
     Vec d;
     Vec rot;
-    f32 d1;
-    f32 d2;
+    f32 depth[2];
     GfxOT* ot;
     GXColor col;
     f32 len;
@@ -614,8 +612,8 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     s32 done;
     s32 lim;
 
-    done = 0;
     ot = gfx_get_ot();
+    done = 0;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -623,10 +621,10 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &d1);
-    math_world_to_view(&ctl->p20, ctl->view, &dead.pos, &d2);
-    if (d1 < d2) {
-        w->depth = d1;
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &depth[0]);
+    math_world_to_view(&ctl->p20, ctl->view, &dead.pos, &depth[1]);
+    if (depth[0] < depth[1]) {
+        w->depth = depth[0];
     } else {
         w->depth = 0.0f;
     }
@@ -730,57 +728,50 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         }
         col.r = w->light_rgb[0] * w->light_level / 16384;
         col.g = w->light_rgb[1] * w->light_level / 16384;
-        col.a = 0xFF;
         col.b = w->light_rgb[2] * w->light_level / 16384;
+        col.a = 0xFF;
         light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
-    for (i = 0; i < 2; i++) {
+    for (b = 0; b < 2; b++) {
         if (w->stage == 0) {
-            w->slide[i] -= 0x500;
-            if (w->slide[i] <= 0) {
-                w->slide[i] = 0;
-                if (i != 0) {
+            w->slide[b] -= 0x500;
+            if (w->slide[b] <= 0) {
+                w->slide[b] = 0;
+                if (b != 0) {
                     w->stage = 1;
                 }
             }
         }
     }
-    switch (w->stage) {
-    case 1:
+    if (w->stage == 1) {
         w->flash_level += 0x800;
         if (w->flash_level >= 0x4000) {
             w->flash_level = 0x4000;
             w->stage++;
         }
-        break;
-    case 2:
+    } else if (w->stage == 2) {
         w->flash_level -= 0x800;
         if (w->flash_level < 0) {
             w->flash_level = 0;
             w->stage++;
         }
-        break;
-    case 3:
+    } else if (w->stage == 3) {
         w->pic_level -= 0x600;
         if (w->pic_level < 0) {
             w->pic_level = 0;
             w->stage++;
         }
-        break;
-    default:
-        if (w->stage == 0xFFFE) {
-            w->flash_level += 0x400;
-            if (w->flash_level >= 0x4000) {
-                w->flash_level = 0x4000;
-            }
-        } else if (w->stage >= 0xFFFF) {
-            w->flash_level -= 0x400;
-            if (w->flash_level < 0) {
-                w->flash_level = 0;
-            }
+    } else if (w->stage == 0xFFFE) {
+        w->flash_level += 0x400;
+        if (w->flash_level >= 0x4000) {
+            w->flash_level = 0x4000;
         }
-        break;
+    } else if (0xFFFF <= w->stage) {
+        w->flash_level -= 0x400;
+        if (w->flash_level < 0) {
+            w->flash_level = 0;
+        }
     }
     if (w->stage >= 4) {
         for (b = 0; b < 2; b++) {
@@ -838,10 +829,10 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
                 }
             } else if (w->bstage[b] < 0xFFFE) {
                 w->ring_grow[b] += w->ring_rate;
-                if (w->ring_grow[b] >= 0x8000) {
+                if (0x8000 <= w->ring_grow[b]) {
                     w->ring_grow[b] = 0x8000;
                 }
-            } else if (w->bstage[b] >= 0xFFFE) {
+            } else if (0xFFFE <= w->bstage[b]) {
                 w->ring_grow[b] -= 0x600;
                 if (w->ring_grow[b] < 0) {
                     w->ring_grow[b] = 0;
@@ -872,7 +863,7 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
                 if (w->grow[b] >= 0x4000) {
                     w->grow[b] = 0x4000;
                 }
-            } else if (w->bstage[b] >= 0xFFFE) {
+            } else if (0xFFFE <= w->bstage[b]) {
                 w->grow[b] -= 0x600;
                 if (w->grow[b] < 0) {
                     w->grow[b] = 0;
@@ -896,16 +887,12 @@ static void fn_10_2058(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             }
         }
     }
-    if (w->bstage[0] >= 4) {
-        w->head[0] += w->head_rate[0];
-        if (w->head[0] >= 0x4000) {
-            w->head[0] = 0x4000;
-        }
-    }
-    if (w->bstage[1] >= 4) {
-        w->head[1] += w->head_rate[1];
-        if (w->head[1] >= 0x4000) {
-            w->head[1] = 0x4000;
+    for (b = 0; b < 2; b++) {
+        if (w->bstage[b] >= 4) {
+            w->head[b] += w->head_rate[b];
+            if (w->head[b] >= 0x4000) {
+                w->head[b] = 0x4000;
+            }
         }
     }
     n = 0;
