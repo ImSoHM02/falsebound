@@ -8698,49 +8698,49 @@ void map_draw_base_list(void)
         }
         if (TestBit(g->cursor.flags, 1)) {
             if (g->phase == 0) {
-                g->cursor.jw = 0x78;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 8 + g->menu_kind * 0x1C;
+                g->cursor.jw = 0x78;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0xA) {
-                g->cursor.jw = 0x3C;
-                g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
                 g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
             } else if (g->phase == 0x14) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->unkC47 * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             } else if (g->phase == 0x1E) {
-                g->cursor.jw = 0x3C;
-                g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
                 g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
             } else if (g->phase == 0x1F) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             } else if (g->phase == 0x20) {
-                g->cursor.jw = 0x108;
                 g->cursor.jx = g->list_x + 8;
                 g->cursor.jy = g->list_y + 0xD6 + g->unkC47 * 0x1C;
+                g->cursor.jw = 0x108;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0x28) {
-                g->cursor.jw = 0x130;
                 g->cursor.jx = g->win_x + 8;
                 g->cursor.jy = g->win_y + 0x45 + g->unkC47 * 0x1C;
+                g->cursor.jw = 0x130;
                 g->cursor.jh = 0x18;
             } else if (g->phase == 0x32) {
-                g->cursor.jw = 0x3C;
-                g->cursor.jh = 0x2C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_slot % 4 * 0x40;
                 g->cursor.jy = g->list_y + 0x62 + g->menu_slot / 4 * 0x30;
+                g->cursor.jw = 0x3C;
+                g->cursor.jh = 0x2C;
             } else if (g->phase == 0x33) {
-                g->cursor.jw = 0x4C;
                 g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
+                g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
             }
             if (map_frame_step(&g->cursor) == 0) {
