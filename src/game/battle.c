@@ -8684,7 +8684,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     case 8:
     case 9:
     case 10: {
-        u16 code = text_space_code() | 0x2000;
+        s16 code = text_space_code() | 0x2000;
         s32 msg = p->kind + 0x3E;
 
         count = 0;
@@ -8697,7 +8697,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     case 11:
     case 12:
     case 13: {
-        u16 code = text_space_code() | 0x2000;
+        s16 code = text_space_code() | 0x2000;
         s32 msg = p->kind + 0x3F;
 
         count = 0;
