@@ -38,8 +38,10 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
 2. Functions that belong in `.init` too (the module inits defined after `_unresolved`, `fx_collect_targets*`,
    `fx_init_tex23`) must be **declared after the pragma**: a `static` function stays in the section current at its first
    declaration. So their prototypes are in the module source, not in `fxlib.h`.
-3. Only if the module has writable colour statics: `#pragma section data_type ".rodata" ".rodata"` after the `fxlib.h`
-   include (see section 5).
+3. Colours read late ("writable"): prefer C99 compound literals at the use (`x.color = (GXColor){ ... };`, lane SL126,
+   2026-10-27): MWCC puts each in `.rodata` as its own anonymous object and does not hoist its loads, and no data pragma is
+   needed, so the function's own switch tables stay in `.data`. Modules linked earlier keep the older form (non-const
+   statics plus `#pragma section data_type ".rodata" ".rodata"` after the `fxlib.h` include, see section 5).
 4. Add the module to `effect_matching` in `configure.py` and `ldscript_template: config/GYFEA4/module_init.lcf` to its
    `config.yml` entry. The rebuilt REL must be byte-identical.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
