@@ -2476,6 +2476,26 @@ build a chain more than one written copy deep below a variable. (2) A long strai
 statement boundary as soon as its initial-code instruction count passes 100 (`fx_line_quads`' output stores: 100 after `out[9]` keeps
 going, 101 cuts there). The cut changes what each block's scheduler sees but did not change the order of the earlier instructions.
 
+The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
+scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
+every block of more than two instructions except the prologue and epilogue blocks, and after allocation only on blocks the allocator
+changed (a deleted coalesced copy or spill code clears the block's "scheduled" flag) plus the prologue and epilogue; every other block
+keeps its pre-allocation order to the end. A block-merge pass just before the first run joins straight blocks and drops a branch to
+an empty pad, so a two-instruction block left by it (a loop preheader `li i,0; mr iv,p`) is never reordered. Dependences: a
+register definition precedes every later use (edge latency = the producer's latency) and every later definition; a use precedes later
+definitions (latency 0 for GPRs, FPRs and CR fields); r2, r13 and unused r0 operands are ignored. A load precedes the later stores it
+may alias, a store the later loads and stores it may alias (the alias objects: a whole object, an object with an offset range, or a
+set). Calls, branches and serialising instructions (`mtctr`, `mflr`, `mtlr`, `mfcr`, CR logic) are barriers. Choice among ready
+instructions: latest start reached, then more successors made ready (anti-dependence edges count), then greater height, then a class
+byte of the opcode table (copies `mr`/`fmr` 0, stores 1, arithmetic 2, loads 3, `li`/`lis` 4: lower first), then list order. 750
+latencies used: loads 2, single-precision FPU ops 3, double `fmul`/`fmadd` 4, `fdivs` 17 and `fdiv` 31 (they hold the FPU's first
+stage the whole time), `mulli` 3, `mullw` 5, `divw` 19, compares 3, `mtctr` 2. An integer op cannot issue into the one free integer
+unit when it touches the register defined by the instruction in the other unit or by one that left a unit that cycle; two stores
+cannot be back to back in the load/store unit's second stage. Consequences seen so far: a value copy that the allocator later deletes
+makes its block run through the scheduler a second time with physical registers, where anti-dependences on reused registers change
+the "successors made ready" counts (`fx_line_quads`' sine copy); in a long FPU divide chain an FPU-only instruction (a parameter
+`fmr`) can issue only when the divider frees up, so its slot is fixed by the divides, not by the source order.
+
 ---
 
 ## 9. Open questions
