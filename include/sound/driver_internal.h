@@ -81,12 +81,8 @@ void sd_group_stop_voices(int group);
 int sd_voice_fade_finish(SndVoice* v, int cmd);
 int sd_play_check(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
 int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
-#ifdef SND_FADE_INT_SLOT
-/* sd_seq.cpp calls it through an int-slot prototype (it passes a voice's s32 slot without truncating) */
+/* int slot: the callee takes the low byte itself (sd_seq.cpp passes a voice's s32 slot without truncating) */
 int sd_group_sound_fade(int group, int slot, int time, int volume, int cmd);
-#else
-int sd_group_sound_fade(int group, u8 slot, int time, int volume, int cmd);
-#endif
 int sd_play_b(int group, u8 slot);
 int sd_seq_step(void);
 int sd_seq_start(int cmd);

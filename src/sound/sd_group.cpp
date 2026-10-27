@@ -289,13 +289,14 @@ static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
 }
 
 // 0x800E0C4C: start a volume fade (cmd 0x1000 / 0x8000) of the voices of sound `slot` of group `group`
-int sd_group_sound_fade(int group, u8 slot, int time, int volume, int cmd)
+int sd_group_sound_fade(int group, int slot, int time, int volume, int cmd)
 {
     int i;
     int ok;
     SndVoice* v;
     int en = OSDisableInterrupts();
 
+    slot &= 0xFF; // voices keep a byte slot; callers may pass a wider value (sd_seq passes a voice's slot as is)
     ok = 1;
     for (i = 0; i < 64; i++) {
         v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
@@ -319,7 +320,7 @@ int sd_sound_fade(u16 id, int time, int volume, int cmd)
     if (id <= 0x7FFF) {
         ok = 0;
     } else {
-        ok = sd_group_sound_fade((id >> 8) & 0xF, id, time, volume, cmd);
+        ok = sd_group_sound_fade((id & 0xF00) >> 8, id & 0xFF, time, volume, cmd);
     }
     OSRestoreInterrupts(en);
     return ok;
