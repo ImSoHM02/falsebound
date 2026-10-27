@@ -2627,6 +2627,11 @@ reach code generation. Two frontend passes usually merge them first: copy propag
 `p += c` and rewrites each later `*p` as `*(p + c)` (a `lwz 12(rX)` displacement; a constant-valued local step `n = 3; p += n` is
 propagated first and folds the same way). `if (p != NULL) p += c` survives as a conditional assignment
 (`p = p != 0 ? p + c : p`), which keeps both definitions in one register but also keeps the compare.
+Lane SL234 added: add propagation also folds an integer step (`uintptr_t a; a += 12;` read as `*(void**) a`), a step
+inside an auto-inlined helper and an inlined argument `f(p + 3)`; it is blocked only by a non-deref use of the stepped
+value (a copy into another variable, after which forwarding merges the two definitions instead). Guards whose value is
+known at compile time (`if (1)`, an inlined constant argument, `u8 >= 0`, `(u32) p >= 0`) are folded before add
+propagation, while `!= NULL` on an array-element address and `u8 <= 255` stay as compares.
 
 ---
 
