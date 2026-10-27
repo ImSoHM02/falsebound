@@ -514,8 +514,10 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         s->line[k] = tmpx.pos;
     }
     for (k = 0; k < 16; k++) {
-        a1s = a1e = w->cl1[3];
-        a2s = a2e = w->cl2[3];
+        a1s = w->cl1[3];
+        a1e = w->cl1[3];
+        a2s = w->cl2[3];
+        a2e = w->cl2[3];
         if (k == 0) {
             a1s = 0;
             a2s = 0;
@@ -527,26 +529,28 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         dp[1] = depth[k + 1];
         fx_line_quads(cur.v, s->line[k], s->line[k + 1], dp, w->wl, w->wl, w->kl);
         for (m = 0; m < 4; m++) {
-            if (m < 2) {
-                if (m >= 0) {
-                    q.v[0].color.r = w->cl2[0];
-                    q.v[0].color.g = w->cl2[1];
-                    q.v[0].color.b = w->cl2[2];
-                    q.v[0].color.a = a2s;
-                    q.v[1].color.r = w->cl1[0];
-                    q.v[1].color.g = w->cl1[1];
-                    q.v[1].color.b = w->cl1[2];
-                    q.v[1].color.a = a1s;
-                    q.v[2].color.r = w->cl1[0];
-                    q.v[2].color.g = w->cl1[1];
-                    q.v[2].color.b = w->cl1[2];
-                    q.v[2].color.a = a1e;
-                    q.v[3].color.r = w->cl2[0];
-                    q.v[3].color.g = w->cl2[1];
-                    q.v[3].color.b = w->cl2[2];
-                    q.v[3].color.a = a2e;
-                }
-            } else if (m < 4) {
+            switch (m) {
+            case 0:
+            case 1:
+                q.v[0].color.r = w->cl2[0];
+                q.v[0].color.g = w->cl2[1];
+                q.v[0].color.b = w->cl2[2];
+                q.v[0].color.a = a2s;
+                q.v[1].color.r = w->cl1[0];
+                q.v[1].color.g = w->cl1[1];
+                q.v[1].color.b = w->cl1[2];
+                q.v[1].color.a = a1s;
+                q.v[2].color.r = w->cl1[0];
+                q.v[2].color.g = w->cl1[1];
+                q.v[2].color.b = w->cl1[2];
+                q.v[2].color.a = a1e;
+                q.v[3].color.r = w->cl2[0];
+                q.v[3].color.g = w->cl2[1];
+                q.v[3].color.b = w->cl2[2];
+                q.v[3].color.a = a2e;
+                break;
+            case 2:
+            case 3:
                 q.v[0].color.r = 0;
                 q.v[0].color.g = 0;
                 q.v[0].color.b = 0;
@@ -563,6 +567,7 @@ static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[3].color.g = 0;
                 q.v[3].color.b = 0;
                 q.v[3].color.a = 0;
+                break;
             }
             if (k == 0) {
                 q.v[0].pos = cur.v[m * 4];
