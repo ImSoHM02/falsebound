@@ -1341,6 +1341,7 @@ void map_script_step(void)
     HubScript* ctx;
     HubCmd* cmd;
     int op;
+    int i;
 
     script = map_get_script();
     ctx = hub_get_script();
@@ -1355,12 +1356,13 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 12: {
+    case 12:
+        cmd = ctx->cmd;
+    {
         Vec scale_a = { 2.0f, 2.0f, 2.0f };
         Vec scale_b = { 5.0f, 5.0f, 5.0f };
         s32 i;
 
-        cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             evt_start_id(CW_066c(4) + CW_066c(2) * 10000);
             game_set_flags(game_get_flags() | 0x80);
@@ -1444,15 +1446,15 @@ void map_script_step(void)
         int left;
 
         cmd = ctx->cmd;
+        now = g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E;
+        sub = CB_066c(2) * 0xA8C0 + CB_066c(3) * 0x708 + CB_066c(4) * 0x1E;
+        now -= sub;
+        g->day = now / 43200;
         g->second = 0;
-        now = g->day * 0xA8C0 + (g->hour * 0x708 + g->minute * 0x1E);
-        sub = CB_066c(2) * 0xA8C0 + (CB_066c(3) * 0x708 + CB_066c(4) * 0x1E);
-        g->day = (now - sub) / 43200;
-        g->hour = ((now - sub) % 43200) / 1800;
-        g->minute = ((now - sub) % 1800) / 30;
-        left = g->end_day * 0xA8C0 + (g->end_hour * 0x708 + g->end_minute * 0x1E);
-        g->time_left = left;
-        left = left - (g->day * 0xA8C0 + (g->hour * 0x708 + g->minute * 0x1E));
+        g->hour = (now % 43200) / 1800;
+        g->minute = (now % 1800) / 30;
+        g->time_left = g->end_day * 0xA8C0 + g->end_hour * 0x708 + g->end_minute * 0x1E;
+        left = g->time_left - (g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E);
         g->time_left = left;
         g->time_total = left;
         ctx->pc++;
@@ -1461,7 +1463,6 @@ void map_script_step(void)
     case 20: {
         ArmySlot* slot;
         f32 frac;
-        int i;
 
         cmd = ctx->cmd;
         slot = army_slot_get(CB_066c(2), CB_066c(3));
@@ -1472,7 +1473,7 @@ void map_script_step(void)
                     u16 hp = slot->monster[i].stats.hp;
                     int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
                     if (hp > (u16) dmg) {
-                        slot->monster[i].stats.hp = hp - dmg;
+                        slot->monster[i].stats.hp -= (u16) dmg;
                     } else {
                         slot->monster[i].stats.hp = 1;
                     }
@@ -1486,7 +1487,6 @@ void map_script_step(void)
         MapNode* node;
         ArmySlot* slot;
         f32 frac;
-        int i;
         int k;
 
         cmd = ctx->cmd;
@@ -1501,7 +1501,7 @@ void map_script_step(void)
                         u16 hp = slot->monster[k].stats.hp;
                         int dmg = (s32) ((f32) slot->monster[k].stats.hp_max * frac);
                         if (hp > (u16) dmg) {
-                            slot->monster[k].stats.hp = hp - dmg;
+                            slot->monster[k].stats.hp -= (u16) dmg;
                         } else {
                             slot->monster[k].stats.hp = 1;
                         }
@@ -1627,7 +1627,6 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 29: {
-        int i;
 
         cmd = ctx->cmd;
         if (CB_066c(3) > 6) {
@@ -1682,7 +1681,6 @@ void map_script_step(void)
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
     case 32: {
-        int i;
 
         cmd = ctx->cmd;
         if (g->mode != 9) {
@@ -1732,7 +1730,6 @@ void map_script_step(void)
     }
     case 33: {
         Vec p;
-        int i;
 
         cmd = ctx->cmd;
         p.x = (f32) CS_066c(2);
@@ -1951,7 +1948,6 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 41: {
-        int i;
 
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
@@ -2036,7 +2032,6 @@ void map_script_step(void)
     case 42: {
         Formation* f;
         ArmySlot* slot;
-        int i;
 
         cmd = ctx->cmd;
         f = formation_get(CB_066c(2), CB_066c(4));
@@ -2091,7 +2086,6 @@ void map_script_step(void)
         GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
         int found_idx;
         int found;
-        int i;
         Formation* f;
         int id;
         MapNode* n;
@@ -2344,7 +2338,6 @@ void map_script_step(void)
     case 54: {
         Vec p;
         int s;
-        int i;
 
         cmd = ctx->cmd;
         p.x = (f32) CS_066c(2);
@@ -2402,7 +2395,6 @@ void map_script_step(void)
     }
     case 56: {
         s32 counts[3] = { 0, 0, 0 };
-        int i;
 
         cmd = ctx->cmd;
         for (i = 0; i < g->node_count; i++) {
@@ -2478,7 +2470,6 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 60: {
-        int i;
 
         cmd = ctx->cmd;
         if (CB_066c(2) == 0) {
@@ -2520,7 +2511,6 @@ void map_script_step(void)
         return;
     }
     case 61: {
-        int i;
 
         cmd = ctx->cmd;
         for (i = 0; i < g->player_units; i++) {
@@ -2563,7 +2553,7 @@ void map_script_step(void)
         return;
     case 63:
         cmd = ctx->cmd;
-        if (game_get_story_clear() != 0) {
+        if ((u8) game_get_story_clear() != 0) {
             if (CW_066c(4) != 0) {
                 map_script_call(CW_066c(4));
                 return;
@@ -2582,7 +2572,6 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 65: {
-        int i;
 
         cmd = ctx->cmd;
         if (g_map_units[CB_066c(2)][CB_066c(3)].data != NULL && g_map_units[CB_066c(4)][CB_066c(5)].data != NULL) {
