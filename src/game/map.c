@@ -2088,7 +2088,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 45: {
-        u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+        GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
         int found_idx;
         int found;
         int i;
@@ -5043,7 +5043,7 @@ void map_units_move(void)
     MapScene* g = &g_map;
     HubScript* ctx = hub_get_script();
     f32 speed[5] = { 0.75f, 0.6f, 0.5f, 0.4f, 0.25f };
-    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
     f32 dx;
     f32 dz;
     f32 len;
@@ -5246,7 +5246,7 @@ int map_unit_check_contact(int unit)
 int map_unit_arrive(int side, s32 unit)
 {
     MapScene* g = &g_map;
-    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
     MapNode* node;
     int fac = 0;
     int slot;
@@ -5857,7 +5857,7 @@ void map_pointer_init(void)
 void map_rings_init(void)
 {
     MapScene* g = &g_map;
-    u32 col[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
     int s;
     int i;
     f32* rp;
@@ -9692,11 +9692,12 @@ static void push_step(void)
 int map_engage_step(void)
 {
     MapScene* g = &g_map;
-    u32 colors[3] = { 0x10801020, 0x80101020, 0x80601020 };
+    GXColor colors[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
     Vec tmp;
     MapUnit* a;
     MapUnit* b;
     MapNode* node;
+    ArmySlot* sa;
     u8 mode_type;
     int grp;
     int i;
@@ -9723,8 +9724,8 @@ int map_engage_step(void)
         if (g->engage_frame == 0x5A) {
             g->flags |= 0x400;
         }
-        if (g->engage_frame == 0x6E && a->data != NULL && b->data != NULL) {
-            if (g->sel_player < g->player_units && SLOT_DEAD((ArmySlot*) a->data)) {
+        if (g->engage_frame == 0x6E && (sa = (ArmySlot*) a->data) != NULL && b->data != NULL) {
+            if (g->sel_player < g->player_units && SLOT_DEAD(sa)) {
                 if (TestBit(a->flags, 0) == 0) {
                     BASE_NODE(a)->garrison[BASE_NODE(a)->garrison_count - 1] = 0xFF;
                     BASE_NODE(a)->garrison_count--;
@@ -9767,8 +9768,8 @@ int map_engage_step(void)
                 }
             } else if (g->sel_enemy >= g->enemy_units) {
                 if (SLOT_DEAD((ArmySlot*) b->data)) {
-                    g->retreat_b_timer = 0;
                     b->flags |= 0x10;
+                    g->retreat_b_timer = 0;
                 }
             }
             if (mode_type == 0) {
