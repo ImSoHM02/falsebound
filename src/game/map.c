@@ -9516,8 +9516,7 @@ int map_frame_step(HudFrame* f)
 void fn_80008668(void)
 {
     MapScene* g = &g_map;
-    GameTexImage** img;
-    GameTexImage* im;
+    TplDescriptor* im;
     f32 fw;
     f32 fh;
 
@@ -9529,11 +9528,10 @@ void fn_80008668(void)
     g->sprite[4].s.group = 0;
     g->sprite[4].s.index = 0;
     g->sprite[4].s.sub = 7;
-    img = (GameTexImage**) asset_get_image(0, 0, 7);
-    g_map.sprite[4].s.image = img;
-    im = *img;
-    fw = im->width;
-    fh = im->height;
+    g_map.sprite[4].s.image = asset_get_image(0, 0, 7);
+    im = g_map.sprite[4].s.image;
+    fw = (f32) im->image->width;
+    fh = (f32) im->image->height;
     g_map.sprite[4].s.u0 = 0.0f;
     g_map.sprite[4].s.v0 = 176.0f / fh;
     g_map.sprite[4].s.u1 = 47.0f / fw;

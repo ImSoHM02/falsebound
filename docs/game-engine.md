@@ -2504,6 +2504,9 @@ surviving FPR copies are call-result copies (and parameter copies of values live
 instructions: the allocator deletes coalesced copies and the post-RA peephole only rewrites operands. (2) A long straight-line block is cut into two basic blocks at a
 statement boundary as soon as its initial-code instruction count passes 100 (`fx_line_quads`' output stores: 100 after `out[9]` keeps
 going, 101 cuts there). The cut changes what each block's scheduler sees but did not change the order of the earlier instructions.
+A call ends the initial block, so the count restarts after each call (lane SL201, `fn_80008668`). Reading a global field back right
+after storing a value to it (`s.image = call(); im = s.image;`) costs initial-code instructions (`lis`/`addi`/`lwz`) but the backend
+forwards the stored register, so the final code is the same as `im = call(); s.image = im;`: only the block cut tells them apart.
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
