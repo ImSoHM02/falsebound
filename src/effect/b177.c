@@ -14,6 +14,9 @@
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x2B58 */
 #include "effect/lib/b177/fx_b177_tiles_step.inc" /* @text 0x315C */
 #include "effect/lib/b177/fx_b177_zoom_step.inc" /* @text 0x3650 */
+/* Uncalled library body (stripped from .text): with it here .rodata is identical (its zero uv templates and the
+ * 633, 320, 640, 480, -320, -240 run; fx_b177_squares_step shares the last two). */
+#include "effect/lib/prim/fx_screenglow_step.inc"
 #include "effect/lib/b177/fx_b177_shells_step.inc" /* @text 0x39D8 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x4204 */
 #include "effect/lib/b177/fx_b177_squares_step.inc" /* @text 0x47BC */

@@ -20,8 +20,8 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
     s32 steps;
-    s32 a0;
-    s32 a1;
+    u8 a0;
+    u8 a1;
     s32 d0;
     s32 d1;
     f32 step;
@@ -77,8 +77,8 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         p[0].y = 3.1415927f * e->spin / 180.0f;
         math_mtx_euler(rm, &p[0]);
         e->v = e->v + e->dv;
-        q.q.v[0].color = q.q.v[3].color = e->color_a;
         vstep = e->v_span / (f32)(steps * 2);
+        q.q.v[0].color = q.q.v[3].color = e->color_a;
         q.q.v[1].color = q.q.v[2].color = e->color_b;
         for (j = 0; j < e->nband; j++) {
             a0 = e->color_b.a;

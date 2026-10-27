@@ -44,7 +44,8 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         }
         age = e->life_max - e->life;
         if (age < e->move) {
-            k = 0.5f * (1.0f + (f32)cos(3.1415927f * (180.0f / (f32)e->move * (f32)age) / 180.0f));
+            k = (f32)cos(3.1415927f * (180.0f / (f32)e->move * (f32)age) / 180.0f);
+            k = 0.5f * (1.0f + k);
             e->pos.x = e->pos.x + e->vel.x * k;
             e->pos.y = e->pos.y + e->vel.y * k;
             e->pos.z = e->pos.z + e->vel.z * k;
@@ -81,9 +82,8 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
             q.color.a = (e->color.a >> 4) * e->life;
         }
         ang = e->ang;
-        a = 3.1415927f * ang / 180.0f;
-        c[0].x = 2.0f * e->size * (f32)cos(a);
-        c[0].y = 2.0f * e->size * (f32)sin(a);
+        c[0].x = 2.0f * e->size * (f32)cos(3.1415927f * ang / 180.0f);
+        c[0].y = 2.0f * e->size * (f32)sin(3.1415927f * ang / 180.0f);
         a = 3.1415927f * (90.0f + ang) / 180.0f;
         c[1].x = 2.0f * e->size * (f32)cos(a);
         c[1].y = 2.0f * e->size * (f32)sin(a);
