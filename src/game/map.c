@@ -4475,7 +4475,6 @@ void map_spawn_units(void)
     f32 dx;
     f32 dz;
     f32 len;
-    int found;
     int m;
     s32 k;
     int j;
@@ -4501,7 +4500,9 @@ void map_spawn_units(void)
         }
     }
     g->node_count = 8;
-    found = 0;
+    /* The "first free node found" flag lives in `unit` here, and the side loop's "sides done" count in `b`: the original reuses
+     * the counters (the register allocation shows it). */
+    unit = 0;
     for (b = 0; b < 8; b++) {
         g_map_units[2][b].data = &g_map_nodes.node[b];
         g_map_units[2][b].flags = 0;
@@ -4513,9 +4514,9 @@ void map_spawn_units(void)
         g_map_units[2][b].radius = 10.0f * (f32) ((MapNode*) g_map_units[2][b].data)->radius;
         g_map_units[2][b].heading = 3.1415927f * (f32) g_map_nodes.node[b].unkC / 180.0f;
         if (((MapNode*) g_map_units[2][b].data)->type == 0xFF) {
-            if (found == 0) {
+            if (unit == 0) {
                 g->node_count = b;
-                found++;
+                unit++;
             }
         } else {
             g_map_units[2][b].flags |= 1;
@@ -4524,7 +4525,7 @@ void map_spawn_units(void)
             model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
         }
     }
-    found = 0;
+    b = 0;
     first_empty[1] = 8;
     first_empty[0] = 8;
     skipped[1] = 0;
@@ -4534,15 +4535,15 @@ void map_spawn_units(void)
             a = army_slot_get(k, unit);
             g_map_units[k][unit].data = a;
             if (a == NULL) {
-                if (found == k) {
-                    found++;
+                if (b == k) {
+                    b++;
                     first_empty[k] = unit & 0xFF;
                 }
             } else {
                 fm = formation_get(a->id >> 4, a->id & 0xF);
                 if (fm == NULL) {
-                    if (found == k) {
-                        found++;
+                    if (b == k) {
+                        b++;
                         first_empty[k] = unit & 0xFF;
                     }
                 } else {
@@ -4563,13 +4564,13 @@ void map_spawn_units(void)
                     g_map_units[k][unit].vel_z = 0.0f;
                     g_map_units[k][unit].heading = 0.0f;
                     if ((a->id & 0xF) >= 10) {
-                        if (found == k) {
-                            found++;
+                        if (b == k) {
+                            b++;
                             first_empty[k] = unit & 0xFF;
                         }
                     } else if (fm->marshal >= 0x39) {
-                        if (found == k) {
-                            found++;
+                        if (b == k) {
+                            b++;
                             first_empty[k] = unit & 0xFF;
                         }
                     } else {
@@ -4637,8 +4638,8 @@ void map_spawn_units(void)
                 }
             }
         }
-        if (found == k) {
-            found++;
+        if (b == k) {
+            b++;
         }
     }
     g->player_units = first_empty[0] - skipped[0];
