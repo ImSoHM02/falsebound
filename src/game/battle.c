@@ -8652,10 +8652,10 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     s32 n;
     s32 count;
     s32 sx;
-    s32 sy;
     s32 y;
     s32 left;
     u8 a;
+    s32 len;
 
     GXColor col = { 0x80, 0x80, 0x80, 0x80 };
     u16 buf[0x100];
@@ -8716,12 +8716,14 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
         break;
     }
     sx = (s32) ((633.0f * pos->x) / -pos->z);
-    sy = (s32) ((633.0f * pos->y) / pos->z);
-    sx = (s32) ((f32) sx + 320.0f);
-    sy = (s32) ((f32) sy + 240.0f);
-    left = sx - (n * 12) / 2;
-    y = sy - 12 - p->row * 24;
-    n = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) (n * 12)));
+    y = (s32) ((633.0f * pos->y) / pos->z);
+    sx += 320.0f;
+    y += 240.0f;
+    y -= 12;
+    y -= p->row * 24;
+    len = n * 12;
+    left = sx - len / 2;
+    n = EFFECT_MIN(EFFECT_MAX(left, 16), (s32) (624.0f - (f32) len));
     y = EFFECT_MIN(EFFECT_MAX(y, 16), 0x1B8);
     a = GAME_DIV((p->age << 7), p->age_max);
     if (a >= 0x80) {
