@@ -2198,12 +2198,12 @@ void map_script_step(void)
         CU_066c.unkC4 = 0;
         CU_066c.ring_color = col[CB_066c(2)];
         CU_066c.ring_radius = CU_066c.radius;
-        /* op, dead after the dispatch, holds the ring angle: a later web of a named local, coloured with the command pointers. */
-        for (i = 0; i < 0x20; i++) {
-            op = (int) (32768.0f * (0.2026834f * (f32) i) / 3.1415927f);
-            CU_066c.ring[i].x = CU_066c.ring_radius * math_sin(op);
-            CU_066c.ring[i].z = CU_066c.ring_radius * math_sin(op + 0x4000);
-            CU_066c.ring[i].y = 0.0f;
+        /* The ring loop counts with op (dead after the dispatch; its later web is numbered above the command pointers'), and the angle is
+         * written at both uses as in range_ring_init (one frontend CSE temp, coloured before the unit address of the second point). */
+        for (op = 0; op < 0x20; op++) {
+            CU_066c.ring[op].x = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f));
+            CU_066c.ring[op].z = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f) + 0x4000);
+            CU_066c.ring[op].y = 0.0f;
         }
         CU_066c.ring_pulse = 0.5f;
         ctx->pc++;
