@@ -9,8 +9,8 @@
 
 /*
  * b017's two work areas (after the controller at +0x30C): B017Fx (0x13C) drives the guide line, the two bands, the
- * two helices and the halo of the first part (fn_67_644 / fn_67_1200); B017Fx2 (0xC0, at +0x448) the dome and the
- * two ring sets of the second part (fn_67_968 / fn_67_3B5C). The trail work area follows at +0x508.
+ * two helices and the halo of the first part (fx_b017_init_a / fx_b017_update_a); B017Fx2 (0xC0, at +0x448) the dome and the
+ * two ring sets of the second part (fx_b017_init_b / fx_b017_update_b). The trail work area follows at +0x508.
  */
 typedef struct B017Fx {
     /* 0x000 */ GameTexBuf* tex0;
@@ -81,14 +81,14 @@ typedef struct B017Fx {
     /* 0x130 */ Vec light_pos;
 } B017Fx;
 
-/* The scratch of fn_67_1200 (the placers and draws see it through their own views). */
+/* The scratch of fx_b017_update_a (the placers and draws see it through their own views). */
 typedef struct B017Sc {
     /* 0x000 */ Vec src;
     /* 0x00C */ Vec dst;            /* the target, its height at most 16 */
     /* 0x018 */ Vec dir;
     /* 0x024 */ f32 k24;
     /* 0x028 */ u8 pad28[0x34 - 0x28];
-    /* 0x034 */ Vec line[17];       /* guide line (fn_67_1D68), moved to view space by fn_67_1EA8 */
+    /* 0x034 */ Vec line[17];       /* guide line (fx_b017_line_place), moved to view space by fx_b017_line_draw */
     /* 0x100 */ s32 live_l[17];
     /* 0x144 */ u8 pad144[0xB28 - 0x144];
 } B017Sc;
@@ -122,14 +122,14 @@ typedef struct B017Fx2 {
     /* 0x4E */ s16 ov;
     /* 0x50 */ u8 c1[4];
     /* 0x54 */ u8 c2[4];
-    /* 0x58 */ s32 prog_a[5];       /* ring pairs (fn_67_470C) */
+    /* 0x58 */ s32 prog_a[5];       /* ring pairs (fx_b017_rings_a_place) */
     /* 0x6C */ s32 rate_a;
     /* 0x70 */ f32 kr_a;
     /* 0x74 */ f32 kh_a;
     /* 0x78 */ B017Band ba;
     /* 0x84 */ u8 c1_a[4];
     /* 0x88 */ u8 c2_a[4];
-    /* 0x8C */ s32 prog_b[5];       /* ring triples (fn_67_4EFC) */
+    /* 0x8C */ s32 prog_b[5];       /* ring triples (fx_b017_rings_b_place) */
     /* 0xA0 */ s32 rate_b;
     /* 0xA4 */ f32 kr_b;
     /* 0xA8 */ f32 kh_b;
@@ -138,7 +138,7 @@ typedef struct B017Fx2 {
     /* 0xBC */ u8 c2_b[4];
 } B017Fx2;
 
-/* The scratch of fn_67_3B5C. */
+/* The scratch of fx_b017_update_b. */
 typedef struct B017Sc2 {
     /* 0x0000 */ Vec dome[17][17];
     /* 0x0D8C */ Vec ring_a[5][2][9];
@@ -173,22 +173,22 @@ struct FxRiteWork_fxritebdrawr1;
 struct FxRiteScratch_fxritebdrawr1;
 struct FxRiteWork_fxritewdrawr1;
 struct FxRiteScratch_fxritewdrawr1;
-static void fn_67_1D68(void* unused, struct B017LPlaceWork* w, struct B017LPlaceScratch* s);
-static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s);
-static void fn_67_22C4(void* unused, struct B017BPlaceWork* w, struct B017BPlaceScratch* s);
+static void fx_b017_line_place(void* unused, struct B017LPlaceWork* w, struct B017LPlaceScratch* s);
+static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s);
+static void fx_b017_band_place(void* unused, struct B017BPlaceWork* w, struct B017BPlaceScratch* s);
 static void fx_rite_b_draw_r1(FxWaveHost230* host, struct FxRiteWork_fxritebdrawr1* w, struct FxRiteScratch_fxritebdrawr1* s);
-static void fn_67_283C(void* unused, struct B017WPlaceWork* w, struct B017WPlaceScratch* s);
+static void fx_b017_helix_place(void* unused, struct B017WPlaceWork* w, struct B017WPlaceScratch* s);
 static void fx_rite_w_draw_r1(FxWaveHost230* host, struct FxRiteWork_fxritewdrawr1* w, struct FxRiteScratch_fxritewdrawr1* s);
 static void fx_halo33_place_r1(void* unused, struct FxHalo33Work_fxhalo33placer1* w, struct FxHalo33Scratch_fxhalo33placer1* s);
 static void fx_halo33_draw_n4(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawn4* w, struct FxHalo33Scratch_fxhalo33drawn4* s);
-static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w);
-static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
-static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s);
-static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
-static void fn_67_470C(void* unused, struct B017R1Work* w, struct B017R1Scratch* s);
-static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
-static void fn_67_4EFC(void* unused, struct B017R2Work* w, struct B017R2Scratch* s);
-static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
+static void fx_trails2p_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
+static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
+static void fx_b017_dome_place(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s);
+static void fx_b017_dome_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
+static void fx_b017_rings_a_place(void* unused, struct B017R1Work* w, struct B017R1Scratch* s);
+static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
+static void fx_b017_rings_b_place(void* unused, struct B017R2Work* w, struct B017R2Scratch* s);
+static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
 
 
 #include "effect/lib/pool_prefix.inc"
@@ -198,12 +198,12 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xFA0 */
 /* @text 0x1200 */
 /*
- * One frame of b017's first part (proposed name fx_b017_update_a): the rite update with the guide line, the two bands,
+ * One frame of b017's first part: the rite update with the guide line, the two bands,
  * the two helices and the halo. The parts are centred on the source point (the target's height clamped to 16); the
  * effect centre still slides to the target while closing. Stage 0 grows the first band, 1 the first helix, 2 the
  * halo, 4 the line and both bands, 5 the second helix; with `autop` negative the stage follows the frame counter.
  */
-static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
+static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     B017Sc sc;
@@ -270,11 +270,11 @@ static void fn_67_1200(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         PSMTXConcat(m3, m4, ctl->full);
     }
     ctl->flags = 0;
-    fn_67_1D68(ctl, (struct B017LPlaceWork*)w, (struct B017LPlaceScratch*)sp);
-    fn_67_22C4(ctl, (struct B017BPlaceWork*)w, (struct B017BPlaceScratch*)sp);
-    fn_67_283C(ctl, (struct B017WPlaceWork*)w, (struct B017WPlaceScratch*)sp);
+    fx_b017_line_place(ctl, (struct B017LPlaceWork*)w, (struct B017LPlaceScratch*)sp);
+    fx_b017_band_place(ctl, (struct B017BPlaceWork*)w, (struct B017BPlaceScratch*)sp);
+    fx_b017_helix_place(ctl, (struct B017WPlaceWork*)w, (struct B017WPlaceScratch*)sp);
     fx_halo33_place_r1(ctl, (struct FxHalo33Work_fxhalo33placer1*)w, (struct FxHalo33Scratch_fxhalo33placer1*)sp);
-    fn_67_1EA8((FxWaveHost230*)ctl, w, sp);
+    fx_b017_line_draw((FxWaveHost230*)ctl, w, sp);
     fx_rite_b_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWork_fxritebdrawr1*)w, (struct FxRiteScratch_fxritebdrawr1*)sp);
     fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWork_fxritewdrawr1*)w, (struct FxRiteScratch_fxritewdrawr1*)sp);
     fx_halo33_draw_n4((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawn4*)w,
@@ -440,11 +440,11 @@ typedef struct B017LPlaceScratch {
 } B017LPlaceScratch;
 
 /*
- * Places the 17 points of the line from the centre towards the target (proposed name fx_b017_line_place): point j
+ * Places the 17 points of the line from the centre towards the target: point j
  * lags 0x400 behind the one before it; the line sags by sag * sin(2 t). A point whose progress is below 0 is marked
  * not to be drawn.
  */
-static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
+static void fx_b017_line_place(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
 {
     s32 j;
     s32 t0;
@@ -470,12 +470,12 @@ static void fn_67_1D68(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
 
 /* @text 0x1EA8 */
 /*
- * Draws b017's guide line (proposed name fx_b017_line_draw): the 17 points are moved to view space (in place), and
+ * Draws b017's guide line: the 17 points are moved to view space (in place), and
  * every segment becomes four bands (fx_line_quads, width wl, outer band factor kl) that continue the previous
  * segment's edge: the inner bands from colour 2 to colour 1, the outer ones from nothing to colour 2. The line fades
  * in over its first segment and out over its last.
  */
-static void fn_67_1EA8(FxWaveHost230* host, B017Fx* w, B017Sc* s)
+static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
 {
     FxLineOut cur;
     FxLineOut prev;
@@ -607,10 +607,10 @@ typedef struct B017BPlaceScratch {
 } B017BPlaceScratch;
 
 /*
- * Places the two bands of b017 (proposed name fx_b017_band_place): band 0 at the far end of the line, band 1 at its
+ * Places the two bands of b017: band 0 at the far end of the line, band 1 at its
  * start, each with two circles of 25 points (radius ra/rb, times amp and turned by ph on odd frames).
  */
-static void fn_67_22C4(void* unused, B017BPlaceWork* w, B017BPlaceScratch* s)
+static void fx_b017_band_place(void* unused, B017BPlaceWork* w, B017BPlaceScratch* s)
 {
     s32 i;
     s32 off;
@@ -665,7 +665,7 @@ typedef struct B017WPlaceWork {
 
 typedef struct B017WPlaceScratch {
     /* 0x000 */ u8 pad0[0x34];
-    /* 0x034 */ Vec line0;            /* first and last point of the line (fn_67_1D68) */
+    /* 0x034 */ Vec line0;            /* first and last point of the line (fx_b017_line_place) */
     /* 0x040 */ u8 pad40[0xF4 - 0x40];
     /* 0x0F4 */ Vec line16;
     /* 0x100 */ u8 pad100[0x144 - 0x100];
@@ -676,12 +676,12 @@ typedef struct B017WPlaceScratch {
 } B017WPlaceScratch;
 
 /*
- * Places the two helices of b017 (proposed name fx_rite_w_place_b017): 48 points each, round the far end of the line
+ * Places the two helices of b017: 48 points each, round the far end of the line
  * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
  * The fx_helix64_place form: running point counter `n` from 7 over both helices, radius computed inside the
  * point loop (hoisted by the compiler).
  */
-static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
+static void fx_b017_helix_place(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 {
     s32 a1;
     s32 a2;
@@ -746,12 +746,12 @@ typedef struct B017TrailScratch {
 
 struct FxTrailScratch_fxtrailsplacer1;
 static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, struct FxTrailScratch_fxtrailsplacer1* s);
-static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc);
+static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc);
 
 #include "effect/lib/trail/fx_trail_init_lib.inc"
 #include "effect/lib/rite/fx_b017_init_b_dead.inc"
-/* One frame of the two-point trails (proposed name fx_trails2p_step). */
-static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
+/* One frame of the two-point trails. */
+static void fx_trails2p_step(FxTrailHost* host, s32 unused, FxTrailWork* w)
 {
     B017TrailScratch sc;
     s32 end;
@@ -763,7 +763,7 @@ static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
     end = w->step + 0x4000;
     w->center = host->pos;
     fx_trails_place_r1(host, w, (struct FxTrailScratch_fxtrailsplacer1*)&sc);
-    fn_67_35E8(host, w, &sc);
+    fx_trails2p_draw(host, w, &sc);
     for (i = 0; i < 128; i++) {
         w->prog[i] += w->tick * w->speed + w->base;
         t = w->prog[i];
@@ -787,10 +787,10 @@ static void fn_67_3298(FxTrailHost* host, s32 unused, FxTrailWork* w)
 #include "effect/lib/trail/fx_trails_place_r1.inc" /* @text 0x342C */
 /* @text 0x35E8 */
 /*
- * Draws the two-point trails (proposed name fx_trails2p_draw): fx_trails_draw with one ribbon quad per trail
+ * Draws the two-point trails: fx_trails_draw with one ribbon quad per trail
  * (texture v from 0 to 1), from colour A with the first point's alpha to colour B with the second's.
  */
-static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
+static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
 {
     GfxOT* ot;
     struct {
@@ -930,11 +930,11 @@ static void fn_67_35E8(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc)
 }
 /* @text 0x3B5C */
 /*
- * One frame of b017's second part (proposed name fx_b017_update_b): centred on the target at ground height, it places
+ * One frame of b017's second part: centred on the target at ground height, it places
  * and draws the dome and the two ring sets. Until closing the dome grows and the rings run outwards, wrapping; while
  * closing the dome fades out and every ring runs to its end. When all three are done the part is done.
  */
-static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
+static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
 {
     B017Sc2 sc;
     s32 done;
@@ -948,12 +948,12 @@ static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     nf = 0;
     w->center = ctl->dst;
     w->center.y = 0.0f;
-    fn_67_3FB4(ctl, w, &sc);
-    fn_67_470C(ctl, (struct B017R1Work*)w, (struct B017R1Scratch*)&sc);
-    fn_67_4EFC(ctl, (struct B017R2Work*)w, (struct B017R2Scratch*)&sc);
-    fn_67_4174((FxWaveHost230*)ctl, w, &sc);
-    fn_67_4934((FxWaveHost230*)ctl, w, &sc);
-    fn_67_5130((FxWaveHost230*)ctl, w, &sc);
+    fx_b017_dome_place(ctl, w, &sc);
+    fx_b017_rings_a_place(ctl, (struct B017R1Work*)w, (struct B017R1Scratch*)&sc);
+    fx_b017_rings_b_place(ctl, (struct B017R2Work*)w, (struct B017R2Scratch*)&sc);
+    fx_b017_dome_draw((FxWaveHost230*)ctl, w, &sc);
+    fx_b017_rings_a_draw((FxWaveHost230*)ctl, w, &sc);
+    fx_b017_rings_b_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage < 0xFFFF) {
         w->prog += w->rate;
         if (w->prog > 0x4000) {
@@ -1019,10 +1019,10 @@ static void fn_67_3B5C(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
 }
 /* @text 0x3FB4 */
 /*
- * Places b017's dome (proposed name fx_b017_dome_place): 17 x 17 points of a half sphere (radius rmax * t, 1.01 times
+ * Places b017's dome: 17 x 17 points of a half sphere (radius rmax * t, 1.01 times
  * that on odd frames), raised by hmax * t round the centre (t the dome's progress).
  */
-static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
+static void fx_b017_dome_place(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
 {
     s32 t;
     s32 j;
@@ -1061,10 +1061,10 @@ static void fn_67_3FB4(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
 }
 /* @text 0x4174 */
 /*
- * Draws b017's dome (proposed name fx_b017_dome_draw): 16 x 16 textured quads, colour 1 on the lower edge and colour 2
+ * Draws b017's dome: 16 x 16 textured quads, colour 1 on the lower edge and colour 2
  * on the upper; each quad is drawn twice, the second time with the texture mirrored and shifted by (ou, ov).
  */
-static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
+static void fx_b017_dome_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 {
     FxQuadT q;
     Vec pts[4];
@@ -1187,11 +1187,11 @@ typedef struct B017R1Scratch {
 } B017R1Scratch;
 
 /*
- * Places five ring pairs round the centre (proposed name fx_b017_rings_a_place): ring i has a flat circle of
+ * Places five ring pairs round the centre: ring i has a flat circle of
  * radius kr * t and a raised one of 1.2 times that radius at the height kh * t (t its progress); each circle is a
  * half turn of 9 points. The two alphas fade over the second half of the progress.
  */
-static void fn_67_470C(void* unused, B017R1Work* w, B017R1Scratch* s)
+static void fx_b017_rings_a_place(void* unused, B017R1Work* w, B017R1Scratch* s)
 {
     s32 j;
     s32 i;
@@ -1245,11 +1245,11 @@ static void fn_67_470C(void* unused, B017R1Work* w, B017R1Scratch* s)
 
 /* @text 0x4934 */
 /*
- * Draws b017's ring pairs (proposed name fx_b017_rings_a_draw): for every ring whose progress is in (0, 0x4000), the
+ * Draws b017's ring pairs: for every ring whose progress is in (0, 0x4000), the
  * band between its flat and its raised circle as 8 textured quads (colour 1 below, colour 2 above, with the ring's
  * alphas), each drawn twice, the second time with the texture mirrored.
  */
-static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
+static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 {
     FxQuadT q;
     Vec pts[4];
@@ -1370,10 +1370,10 @@ typedef struct B017R2Scratch {
 } B017R2Scratch;
 
 /*
- * Places five flat ring triples round the centre (proposed name fx_b017_rings_b_place): circles of 0.6, 1 and 1.4
+ * Places five flat ring triples round the centre: circles of 0.6, 1 and 1.4
  * times kr * t (17 points each, t the ring's progress); the two alphas fade over the second half of the progress.
  */
-static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
+static void fx_b017_rings_b_place(void* unused, B017R2Work* w, B017R2Scratch* s)
 {
     s32 i;
     s32 j;
@@ -1429,11 +1429,11 @@ static void fn_67_4EFC(void* unused, B017R2Work* w, B017R2Scratch* s)
 }
 /* @text 0x5130 */
 /*
- * Draws b017's ring triples (proposed name fx_b017_rings_b_draw): for every ring whose progress is in (0, 0x4000), the
+ * Draws b017's ring triples: for every ring whose progress is in (0, 0x4000), the
  * two bands between its three circles as 16 textured quads each, the inner band from colour 2 to colour 1, the outer
  * one from colour 1 to colour 2 (with the ring's alphas).
  */
-static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
+static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 {
     FxQuadT q;
     Vec pts[4];
@@ -1546,9 +1546,9 @@ static void fn_67_5130(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 #endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-static s32 fn_67_448(void* unused0, s32 unused1, FxTrailWork* w);
-static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w);
-static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
+static s32 fx_trail_init_b017(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fx_b017_init_a(FxWaveCtl* ctl, s32 unused, B017Fx* w);
+static s32 fx_b017_init_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
 /* @text 0x30 _unresolved (size 0x418) */
 s32 _unresolved(B017Host* w, s32 cmd)
 {
@@ -1566,9 +1566,9 @@ s32 _unresolved(B017Host* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_67_448(w, cmd, tr);
-        fn_67_644(&w->ctl, cmd, fx);
-        fn_67_968(&w->ctl, cmd, f2);
+        fx_trail_init_b017(w, cmd, tr);
+        fx_b017_init_a(&w->ctl, cmd, fx);
+        fx_b017_init_b(&w->ctl, cmd, f2);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1599,13 +1599,13 @@ s32 _unresolved(B017Host* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     if (tr->mode < 0x10000) {
-        fn_67_3298((FxTrailHost*)w, cmd, tr);
+        fx_trails2p_step((FxTrailHost*)w, cmd, tr);
     }
     if (w->ctl.done >= 0) {
-        fn_67_1200(&w->ctl, cmd, fx);
+        fx_b017_update_a(&w->ctl, cmd, fx);
     }
     if (fx->stage >= 5) {
-        fn_67_3B5C(&w->ctl, cmd, f2);
+        fx_b017_update_b(&w->ctl, cmd, f2);
     }
     if (w->ctl.frame >= 0x1E && tr->mode < 0xFFFF) {
         tr->mode = 0xFFFF;
@@ -1653,9 +1653,9 @@ s32 _unresolved(B017Host* w, s32 cmd)
     return ret;
 }
 
-/* @text 0x448 fn_67_448 (size 0x1FC) */
+/* @text 0x448 fx_trail_init_b017 (size 0x1FC) */
 
-#define FXTI_NAME fn_67_448
+#define FXTI_NAME fx_trail_init_b017
 #define FXTI_SPREAD 0x4B00
 #define FXTI_BASE 0x400
 #define FXTI_SPEED 0x14
@@ -1672,8 +1672,8 @@ s32 _unresolved(B017Host* w, s32 cmd)
 #include "effect/lib/trail/fx_trail_init.inc"
 
 /* @text 0x644 */
-/* Start state of b017's first part (proposed name fx_b017_init_a): the guide line, bands, helices, halo and light. */
-static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w)
+/* Start state of b017's first part: the guide line, bands, helices, halo and light. */
+static s32 fx_b017_init_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
 {
     s32 ret;
     s32 i;
@@ -1788,8 +1788,8 @@ static s32 fn_67_644(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     return ret;
 }
 /* @text 0x968 */
-/* Start state of b017's second part (proposed name fx_b017_init_b): the dome and the two ring sets. */
-static s32 fn_67_968(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
+/* Start state of b017's second part: the dome and the two ring sets. */
+static s32 fx_b017_init_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
 {
     s32 ret;
 

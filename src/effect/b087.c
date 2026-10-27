@@ -43,11 +43,11 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* The two starts are defined after _unresolved. */
 static s32 fx_rite_init(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
-static s32 fn_101_910(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fx_trail_init_b087(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x3E0) */
 
 #define RU_RITE_INIT fx_rite_init
-#define RU_TRAIL_INIT fn_101_910
+#define RU_TRAIL_INIT fx_trail_init_b087
 #define RU_JOINTS fx_set_target_joints2(0x24, 0x1B, 1);
 #define RU_LOCALS Vec p0; Vec p1;
 #define RU_SRC battle_model_attach_pos(t0, 0, &p0); \
@@ -65,9 +65,9 @@ static s32 fn_101_910(void* unused0, s32 unused1, FxTrailWork* w);
 #include "effect/lib/rite/rite_unresolved.inc"
 
 #include "effect/lib/rite/fx_rite_init.inc" /* @text 0x410 */
-/* @text 0x910 fn_101_910 (size 0x1F8) */
+/* @text 0x910 fx_trail_init_b087 (size 0x1F8) */
 
-#define FXTI_NAME fn_101_910
+#define FXTI_NAME fx_trail_init_b087
 #define FXTI_SPREAD 0x5800
 #define FXTI_BASE 0x100
 #define FXTI_SPEED 0x64
