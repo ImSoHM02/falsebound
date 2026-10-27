@@ -24,6 +24,14 @@
 static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
 
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x44C8 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved (size 0x18E8) */
@@ -76,12 +84,15 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 mon;
     s32 mask;
     f32 h;
-    f32 hdx;
     f32 dx;
     f32 hdz;
     f32 gdx;
+    f32 hdx;
     f32 dz;
+    f32 x0;
     f32 an;
+    f32 x1;
+    f32 x2;
     f32 gdz;
     f32 len;
     f32 cs;
@@ -263,15 +274,16 @@ s32 _unresolved(void* arg, s32 cmd)
             cs = cos(an);
             ln[1].x = ln[1].x + len * cs;
             sn = sin(an);
+            x0 = ln[0].x;
             ln[1].z = ln[1].z + len * sn;
-            w->cx[ia][0] = ln[0].x;
+            dx = (ln[1].x - x0) / 11.0f;
+            dz = (ln[1].z - ln[0].z) / 11.0f;
+            w->cx[ia][0] = x0;
             w->cz[ia][0] = ln[0].z;
             w->cx[ia][11] = ln[1].x;
             w->cz[ia][11] = ln[1].z;
-            dx = (ln[1].x - ln[0].x) / 11.0f;
-            dz = (ln[1].z - ln[0].z) / 11.0f;
             for (k = 1; k < 11; k++) {
-                w->cx[ia][k] = ln[0].x + dx * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cx[ia][k] = x0 + dx * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
                 w->cz[ia][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
@@ -333,15 +345,16 @@ s32 _unresolved(void* arg, s32 cmd)
             cs = cos(an);
             ln[1].x = ln[1].x + 70.0f * cs;
             sn = sin(an);
+            x1 = ln[0].x;
             ln[1].z = ln[1].z + 70.0f * sn;
-            w->gx[ig][0] = ln[0].x;
+            gdx = (ln[1].x - x1) / 7.0f;
+            gdz = (ln[1].z - ln[0].z) / 7.0f;
+            w->gx[ig][0] = x1;
             w->gz[ig][0] = ln[0].z;
             w->gx[ig][7] = ln[1].x;
             w->gz[ig][7] = ln[1].z;
-            gdx = (ln[1].x - ln[0].x) / 7.0f;
-            gdz = (ln[1].z - ln[0].z) / 7.0f;
             for (kg = 1; kg < 7; kg++) {
-                w->gx[ig][kg] = ln[0].x + gdx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gx[ig][kg] = x1 + gdx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
                 w->gz[ig][kg] = ln[0].z + gdz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
@@ -365,15 +378,16 @@ s32 _unresolved(void* arg, s32 cmd)
             cs = cos(an);
             ln[1].x = ln[1].x + 80.0f * cs;
             sn = sin(an);
+            x2 = ln[0].x;
             ln[1].z = ln[1].z + 80.0f * sn;
-            w->gx[ih][0] = ln[0].x;
+            hdx = (ln[1].x - x2) / 7.0f;
+            hdz = (ln[1].z - ln[0].z) / 7.0f;
+            w->gx[ih][0] = x2;
             w->gz[ih][0] = ln[0].z;
             w->gx[ih][7] = ln[1].x;
             w->gz[ih][7] = ln[1].z;
-            hdx = (ln[1].x - ln[0].x) / 7.0f;
-            hdz = (ln[1].z - ln[0].z) / 7.0f;
             for (kh = 1; kh < 7; kh++) {
-                w->gx[ih][kh] = ln[0].x + hdx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gx[ih][kh] = x2 + hdx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
                 w->gz[ih][kh] = ln[0].z + hdz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);

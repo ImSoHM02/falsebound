@@ -957,6 +957,7 @@ modules:
   hash: df246d42eb60983f5174680391f210897374507f
   symbols: config/GYFEA4/z008/symbols.txt
   splits: config/GYFEA4/z008/splits.txt
+  ldscript_template: config/GYFEA4/module_init.lcf
 - object: modules/z009.rel
   hash: 23566c488a07a60e218505a74c7e2e58eceab777
   symbols: config/GYFEA4/z009/symbols.txt
