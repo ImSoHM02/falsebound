@@ -79,6 +79,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos;
     f32 lxz;
     s32 n;
+    int j;
     s32 a;
     s32 b;
     u8 life;
@@ -444,8 +445,8 @@ s32 _unresolved(void* arg, s32 cmd)
         model_get_attach_pos(w->slot, 2, &w->kites[1].pos);
     }
     model_get_center(w->slot, &pos);
-    for (i = 0; i < 36; i++) {
-        w->shells[i].pos = pos;
+    for (j = 0; j < 36; j++) {
+        w->shells[j].pos = pos;
     }
     w->discs[1].pos = pos;
     if (w->frame >= 0x1E && w->frame < 0x34) {
