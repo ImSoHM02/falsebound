@@ -1760,14 +1760,17 @@ void battle_turn_step(s32 side, s32 mon)
                 b->unk404[0] = kind + 0x1C;
                 b->unk404[1] = 4;
                 return;
-            case 1:
-                t = 1;
+            case 1: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 4) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFF << (side * 8));
+                b->unk3D8 = battle_mask_filter(filt, 0xFF << (side * 8));
                 b->phase = kind + 0x1C;
                 return;
+            }
             case 2:
                 b->phase = kind + 0x1C;
                 b->unk3D8 = b->acting_latch;
@@ -1781,51 +1784,63 @@ void battle_turn_step(s32 side, s32 mon)
                 b->unk404[0] = kind + 0x1C;
                 b->unk404[1] = 4;
                 return;
-            case 4:
-                t = 1;
+            case 4: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 4) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFF << ((side ^ 1) * 8));
+                b->unk3D8 = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + 0x1C;
                 return;
-            case 5:
-                t = 1;
+            }
+            case 5: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 4) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3D8 = battle_mask_filter(t, 0xFFFF);
+                b->unk3D8 = battle_mask_filter(filt, 0xFFFF);
                 b->phase = kind + 0x1C;
                 return;
+            }
             case 6:
             case 7:
             case 8:
             case 9:
             case 10:
             case 11:
-            case 12:
-                t = 1;
+            case 12: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 4) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
-                t |= 1 << (tm - 3);
-                v = battle_mask_filter(t, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(filt, 0xFFFF);
+                filt |= 1 << (tm - 3);
+                v = battle_mask_filter(filt, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
                 return;
-            case 13:
-                t = 1;
+            }
+            case 13: {
+                s32 filt;
+
+                filt = 1;
                 if (kind == 4) {
-                    t = 2;
+                    filt = 2;
                 }
-                b->unk3E8 = battle_mask_filter(t, 0xFFFF);
-                v = battle_mask_filter(t | 0x400, 0xFFFF);
+                b->unk3E8 = battle_mask_filter(filt, 0xFFFF);
+                v = battle_mask_filter(filt | 0x400, 0xFFFF);
                 b->unk3D8 = v;
                 b->unk3E8 = b->unk3E8 & ~v;
                 b->phase = kind + 0x1C;
                 return;
+            }
             default:
                 b->phase = 4;
                 return;
@@ -2229,11 +2244,15 @@ void battle_turn_step(s32 side, s32 mon)
             battle_cam_place(0, b->acting_latch, 1);
             b->phase = 8;
             /* fallthrough */
-        case 0x8:
-            handled = 0;
+        case 0x8: {
+            s32 handled;
+            s32 dx;
+            s32 dy;
+
             b->unk3F4 = 0;
             b->unk3F8 = 0;
             e = battle_menu[1].e;
+            handled = 0;
             b->banner = 2;
             battle_menu_row_build(NULL, side, mon, 1, 0, 0);
             for (i = 0; i < 7; i++, e++) {
@@ -2286,6 +2305,7 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             break;
+        }
         case 0xF:
             sk = skill_def_get(st->skill[b->skill_slot].id);
             kind = sk->effect;
