@@ -1472,9 +1472,9 @@ void map_script_step(void)
             for (i = 0; i < 3; i++) {
                 if (slot->monster[i].id != MONSTER_NONE) {
                     u16 hp = slot->monster[i].stats.hp;
-                    int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
-                    if (hp > (u16) dmg) {
-                        slot->monster[i].stats.hp = hp - dmg;
+                    u16 dmg = (f32) slot->monster[i].stats.hp_max * frac;
+                    if (hp > dmg) {
+                        slot->monster[i].stats.hp -= dmg;
                     } else {
                         slot->monster[i].stats.hp = 1;
                     }
@@ -1500,9 +1500,9 @@ void map_script_step(void)
                 for (k = 0; k < 3; k++) {
                     if (slot->monster[k].id != MONSTER_NONE) {
                         u16 hp = slot->monster[k].stats.hp;
-                        int dmg = (s32) ((f32) slot->monster[k].stats.hp_max * frac);
-                        if (hp > (u16) dmg) {
-                            slot->monster[k].stats.hp = hp - dmg;
+                        u16 dmg = (f32) slot->monster[k].stats.hp_max * frac;
+                        if (hp > dmg) {
+                            slot->monster[k].stats.hp -= dmg;
                         } else {
                             slot->monster[k].stats.hp = 1;
                         }
@@ -1641,7 +1641,8 @@ void map_script_step(void)
             ((MapNode*) g_map_units[2][CB_066c(2)].data)->facility[1] = CB_066c(4) + 1;
         }
         for (i = 0; i < 2; i++) {
-            u8 k = ((MapNode*) g_map_units[2][CB_066c(2)].data)->facility[i];
+            MapNode* n = NODE_066c(CB_066c(2));
+            u8 k = n->facility[i];
             if (k == 1 || k == 2) {
                 ((MapNode*) g_map_units[2][CB_066c(2)].data)->timer[i] = HSD_Rand() % 3600;
             }
@@ -2127,7 +2128,8 @@ void map_script_step(void)
                             NODE_066c(CU_066c.base)->garrison[i] = NODE_066c(CU_066c.base)->garrison[i + 1];
                         }
                         if (i == 7) {
-                            NODE_066c(CU_066c.base)->garrison[i] = 0xFF;
+                            MapNode* m = NODE_066c(CU_066c.base);
+                            m->garrison[i] = 0xFF;
                         }
                     }
                     NODE_066c(CU_066c.base)->garrison_count--;
@@ -2166,7 +2168,8 @@ void map_script_step(void)
                             NODE_066c(CU_066c.base)->garrison[i] = NODE_066c(CU_066c.base)->garrison[i + 1];
                         }
                         if (i == 7) {
-                            NODE_066c(CU_066c.base)->garrison[i] = 0xFF;
+                            MapNode* m = NODE_066c(CU_066c.base);
+                            m->garrison[i] = 0xFF;
                         }
                     }
                     NODE_066c(CU_066c.base)->garrison_count--;
