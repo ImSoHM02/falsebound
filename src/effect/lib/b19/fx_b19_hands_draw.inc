@@ -43,9 +43,9 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     ot = gfx_get_ot();
     du = w->dig_u;
     dw = w->dig_w;
+    u0 = du + dw * (w->count % 10);
     dv = w->dig_v;
     dh = w->dig_h;
-    u0 = du + dw * (w->count % 10);
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
