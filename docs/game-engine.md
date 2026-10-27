@@ -2457,6 +2457,16 @@ are `-O0` data-only units where the compiler would pad objects (`card_tables.c`)
 that save float registers in effect modules are compiler output, not hand-written, while the paired-single math in `math.c` is
 hand-written `asm`.
 
+GC/1.3.2's back end is GC/2.6's: the pass driver and the code generator are the same code at shifted addresses, with the same internal
+structures (lane SL163, from the compiler binaries). Functions that compile to the same bytes under both go through identical passes,
+so where the two versions disagree (`fx_line_quads`, the wave line quads, 2.6 is 256 words off) the difference lies in individual
+optimisations, not in the pipeline. One such effect, seen in GC/1.3.2's own pass dumps of `fx_line_quads`: the back end runs copy
+propagation twice there, and each run removes one link of a chain of copies (return register to the call's result value, that to
+`s`, `s` to `dy1`). So a copy written in the source (`dy1 = s; dy1 *= w1;`) uses up a run that would otherwise have removed the
+compiler's own copy of the call result (`s = math_sin(...)`). That copy then stays a register value of its own until allocation, where it
+interferes with every value live across it and is merged back into the return register. No instruction is left over, but the extra
+interference changes which saved registers the line widths get.
+
 ---
 
 ## 9. Open questions
