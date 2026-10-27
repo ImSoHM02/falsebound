@@ -2742,7 +2742,11 @@ instruction), and the coalesced node stays a neighbour of every value live acros
 hand-written `HudLine* ln = lines; ... ln++` gives with the same instructions. The HUD's wrapped-message draws index their
 line table this way: the extra neighbour pushes the `(f32) y` conversion into the allocator's second simplify sweep, which
 H2 had shown to be the whole remaining difference. Write such loops with array indexing unless the target's pointer is a
-real variable.
+real variable. The seed copy exists only when a CSE temp of the array's address is live before the loop: the title
+menu's `f32 pts[3][4]` (a local initialised from the pool and adjusted through `r1` offsets) has none, so its indexed loop
+leaves no coalesced node (SL268 dump). There the original mixes the forms: `title_draw_hud`'s down-counting row loop walks
+a named `f32* p` (`p -= 4, j--`, the latch order the target shows) and the next loop indexes `pts[j]`; the named pointer
+still changes the node set (118 to 113 words), because it replaces the frontend's own induction temp.
 
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`

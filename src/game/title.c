@@ -1038,6 +1038,7 @@ void title_draw_hud(void)
                 { 371.0f, 82.0f, 495.0f, 401.0f }, { 13.0f, 83.0f, 145.0f, 401.0f },
                 { 170.0f, 91.0f, 320.0f, 324.0f },
             };
+            f32* p;
             f32 d;
             u32 col;
             int j;
@@ -1052,9 +1053,9 @@ void title_draw_hud(void)
             pts[0][2] += d;
             pts[1][0] -= d;
             pts[1][2] -= d;
-            for (; j >= 0; j--) {
-                f32 px = pts[j][0];
-                f32 py = pts[j][1];
+            for (p = pts[j]; j >= 0; p -= 4, j--) {
+                f32 px = p[0];
+                f32 py = p[1];
 
                 title_draw_image(j + 0xD, game_blend_get(0), col, px, py, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
             }
