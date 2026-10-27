@@ -466,17 +466,17 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     s32 a;
     s32 b;
     s32 k;
-    f32 zb;
-    f32 a19;
-    f32 a20;
-    f32 a18;
-    f32 a24;
     f32 x;
-    f32 f0;
-    f32 f1;
-    f32 f4;
+    f32 a24;
     f32 ly;
     f32 lz;
+    f32 zb;
+    f32 a20;
+    f32 a19;
+    f32 a18;
+    f32 f0;
+    f32 f4;
+    f32 f1;
 
     n1 = w->col1 - w->col0;
     n2 = 16 - w->col1;
@@ -522,9 +522,9 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 } else if (v > 0x4000) {
                     v = 0x4000;
                 }
-                ly = w->lift * math_sin(v);
+                f1 = w->lift * math_sin(v);
                 f0 = zb + w->bend * math_sin(v * 2);
-                p.y = ly + w->base_y;
+                p.y = f1 + w->base_y;
                 p.x = -500.0f + x / 16.0f;
                 p.z = a20 + ((f32)m * (a24 / 16384.0f)) / (f32)n1 + f0;
                 m++;
@@ -546,11 +546,10 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 }
                 ly = w->lift * math_sin(v);
                 lz = w->bend * math_sin(v);
-                f1 = (f32)m2 * (a18 + a19 * math_sin(v)) / (f32)n2;
-                f4 = a20 + a19 * math_sin(0x4000 - v);
+                f4 = (a20 + a19 * math_sin(0x4000 - v)) + (f32)m2 * (a18 + a19 * math_sin(v)) / (f32)n2;
                 p.x = -500.0f + x / 16.0f;
                 p.y = ly + w->base_y;
-                p.z = f4 + f1 + (zb + lz);
+                p.z = f4 + (zb + lz);
             }
             s->sheet[i][j] = p;
             if (ctl->src.z < 0.0f) {
