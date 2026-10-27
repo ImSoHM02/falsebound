@@ -529,8 +529,8 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             } else {
                 m2++;
                 a = s->slv[0] + s->slv[1];
-                v = lv - FX_DIV(m2 * 0x4000, n2);
                 b = s->slv[2] + s->slv[3];
+                v = lv - FX_DIV(m2 * 0x4000, n2);
                 s->scol_a[0][j] = w->ca[0];
                 s->scol_a[1][j] = w->ca[1];
                 s->scol_a[2][j] = w->ca[2];
