@@ -18,20 +18,18 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
     Mtx m;
     Vec c[4];
     f32 depth[4];
-    GameTexBuf* t16;
-    GameTexBuf* t17;
-    GameTexBuf* t18;
+    GameTexBuf* texs[3];
     s32 i;
     s32 tick;
     GameTexBuf* tex;
     f32 s;
 
     cam_copy_view_mtx(view);
-    t16 = (GameTexBuf*)asset_get_image(4, 0, 0x16);
-    t17 = (GameTexBuf*)asset_get_image(4, 0, 0x17);
-    t18 = (GameTexBuf*)asset_get_image(4, 0, 0x18);
+    texs[0] = (GameTexBuf*)asset_get_image(4, 0, 0x16);
+    texs[1] = (GameTexBuf*)asset_get_image(4, 0, 0x17);
+    texs[2] = (GameTexBuf*)asset_get_image(4, 0, 0x18);
 #ifdef TARGET_PC
-    tex = t16;
+    tex = texs[0];
 #endif
     for (i = 0; i < count; i++) {
         if (i != 0) {
@@ -63,7 +61,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
         c[0].z = 0.0f;
         switch (f->shape) {
         case 0:
-            tex = t16;
+            tex = texs[0];
             s = s / 2.0f;
             c[0].x = 0.0f;
             c[1].x = 0.0f;
@@ -75,7 +73,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
             c[3].x = -s;
             break;
         case 1:
-            tex = t17;
+            tex = texs[1];
             s = s / 2.0f;
             c[0].x = 0.0f;
             c[1].x = 0.0f;
@@ -87,7 +85,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
             c[3].x = -s;
             break;
         case 2:
-            tex = t16;
+            tex = texs[0];
             s = s / 2.0f;
             c[3].y = s;
             c[2].y = s;
@@ -99,7 +97,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
             c[1].x = s;
             break;
         case 3:
-            tex = t17;
+            tex = texs[1];
             s = s / 2.0f;
             c[3].y = s;
             c[2].y = s;
@@ -111,7 +109,7 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
             c[1].x = s;
             break;
         case 4:
-            tex = t18;
+            tex = texs[2];
             s = s / 2.0f;
             c[3].y = s;
             c[2].y = s;
@@ -123,37 +121,31 @@ static s32 fx_bgd_chips_step(FxBgdChip* f, GfxOT* ot, s32 count)
             c[1].x = s;
             break;
         case 5:
-            tex = t16;
+            tex = texs[0];
             c[2].x = s;
             c[3].x = -s;
             c[0].x = -s;
             c[1].x = s;
-            c[1].y = -s * 1.5f;
-            c[0].y = -s * 1.5f;
-            c[3].y = s * 1.5f;
-            c[2].y = s * 1.5f;
+            c[0].y = c[1].y = -s * 1.5f;
+            c[2].y = c[3].y = s * 1.5f;
             break;
         case 6:
-            tex = t17;
+            tex = texs[1];
             c[2].x = s;
             c[3].x = -s;
             c[0].x = -s;
             c[1].x = s;
-            c[1].y = -s * 1.5f;
-            c[0].y = -s * 1.5f;
-            c[3].y = s * 1.5f;
-            c[2].y = s * 1.5f;
+            c[0].y = c[1].y = -s * 1.5f;
+            c[2].y = c[3].y = s * 1.5f;
             break;
         case 7:
-            tex = t18;
+            tex = texs[2];
             c[2].x = s;
             c[3].x = -s;
             c[0].x = -s;
             c[1].x = s;
-            c[1].y = -s * 1.5f;
-            c[0].y = -s * 1.5f;
-            c[3].y = s * 1.5f;
-            c[2].y = s * 1.5f;
+            c[0].y = c[1].y = -s * 1.5f;
+            c[2].y = c[3].y = s * 1.5f;
             break;
         }
         q.hdr.flags = 0x806;

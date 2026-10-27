@@ -2685,6 +2685,13 @@ numbered at its codegen point. Named copies (`x0 = ln[0].x`), pointers (`Vec* a 
 move (`title_update`'s `trig`), so `rT` becomes `x` and the result is `mr x,r3` even when the next call's `li r3` is
 scheduled right after; when the move survives (z008 `fx_bgd_chips_step`, where `t16`'s only uses are copies into `tex`
 inside the loop) the scheduler puts `li r3` between the two moves and the allocator emits `mr r0,r3; ...; mr x,r0`.
+(3) Lane SL248 closed that case: the original keeps the three texture lookups in a local array, `GameTexBuf* texs[3];
+texs[0] = asset_get_image(...); ...; tex = texs[0];`. The array is never address-taken, so it is promoted to registers
+(three saved GPRs, no frame bytes), and its elements reach the back end without the surviving result copy: `mr r30,r3`
+comes straight after the call, before the next `li r3` (the same shape as `movie_draw`'s `int v[2]`). (4) Repeated
+values in one case of a switch (`-s * 1.5f` stored to two corners) become frontend CSE temps, numbered in reverse; a
+chained store `c[0].y = c[1].y = -s * 1.5f;` computes the value once, so it is a plain back-end value numbered in code
+order, and the volatile FPRs of the case come out the other way round (chips cases 5-7: `fneg f2`, products f0/f1).
 
 Spellings that change only operand order or register numbering (lane SL247, `battle_turn_step` made exact without a dump): `(f32) n / 4.0f` compiles to the same `fmuls` by `0.25f` as `(f32) n * 0.25f`, but with the converted value as the first operand (the written multiply puts the constant first whichever way it is written), so the original's turn clamps divide; `b->timer--` and `b->timer = b->timer - 1` give the same instructions with the byte load numbered differently (the turn step's wait blocks use `--`); `v - 0xA1 + side * 3` keeps `v` as the first `add` operand, while `v + (side * 3 - 0xA1)` and `side * 3 + v - 0xA1` regroup to `side * 3 + v`; `p->a = p->b = expr` makes the stored value an expression temp numbered differently from a named `v` stored twice. The turn step's skill-target switch (phase 0xF) is written exactly like the item-target switch (phase 7): each mask case has its own block-scope filter local.
 
