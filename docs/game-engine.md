@@ -90,7 +90,11 @@ The clock tick `map_clock_tick` adds 2 seconds and lowers `time_left` by one unl
 gift popups set it, so the clock stands still while one is open), and only in map modes other than 3, 4, 9 and `0x3E7`. The script's clock
 conditions compare whole minutes: opcode 57 tests day (0xF = any), hour and minute, opcode 49 the end day, hour and minute, so each is true
 for the 30 ticks of its minute and the scripts guard the blocks they call with a flag (`if_flag ... taken=return` then `set_flag`) or make
-them harmless to repeat; only opcode 48 (midnight) also tests the seconds and is true for one tick.
+them harmless to repeat; only opcode 48 (midnight) also tests the seconds and is true for one tick. Opcode 19 turns the clock back by
+its day, hour and minute arguments (in 30-tick minutes: day * 43200 + hour * 1800 + minute * 30), zeroes the seconds, and recomputes
+`time_left` = end time - new time and sets `time_total` to the same value (so the clock bar starts full again). Opcodes 20 and 21 take a
+percentage of each living monster's `hp_max` off its HP (20: one army, `army_slot_get(side, slot)`; 21: every army garrisoned at a base),
+never below 1 HP.
 
 Third, the draw passes are not pure drawing. The map's HUD pass (`map_draw_hud`) advances the map clock (`map_clock_tick`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
@@ -2521,6 +2525,14 @@ The same front-end pass hoists a loop-invariant expression of locals (`idx / 8`)
 preheader; an expression that reads memory (`(g_map_camera.cycle_index - 1) / 8`) stays in a loop that stores, and the backend's own
 code motion then moves it one level only (to the inner loop's preheader, inside the outer loop) and CSEs the load with an earlier read
 (lane SL210, `map_cam_cycle`'s unit-flag loops).
+That backend code motion (the second one, after the late peephole-forward and CSE passes) has a size rule (lane SL213, decoded at
+`0x56F4E4` of the GC/1.3.2 `mwcceppc.exe`): an invariant instruction in a block that does not run on every iteration (an `if` or
+`else` arm) is moved to the preheader only when the loop holds at most 25 instructions at that point (the sum of its blocks'
+instruction counts, dead instructions included); in a bigger loop only the blocks that run every iteration are hoisted from. Dead
+normalising instructions count: storing `hp - dmg` (`int dmg`) into a `u16` field leaves a dead `rlwinm` after the `sth` is forwarded
+to the `subf`, which made `map_script_step`'s 3-monster HP loops (cases 20 and 21) 26 instructions, so ours keeps `li 1` and the
+`0x4330` conversion constant inside them where the original hoists them. MWCC's code generation also flattens a sum of products:
+`a*K1 + b*K2 + c*K3` is emitted as `(b + c) + a`, the parenthesised `a + (b + c)` as `(c + a) + b`.
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
