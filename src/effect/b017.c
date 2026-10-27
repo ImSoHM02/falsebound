@@ -1262,9 +1262,10 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     FxQuadT q;
     Vec pts[4];
     f32 depth[2];
+    s32 kk;
     s32 i;
     s32 k;
-    s32 kk;
+    GfxOT* ot;
     s16 tsu;
     s16 tsv;
     s16 du;
@@ -1275,7 +1276,6 @@ static void fn_67_4934(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 d;
     s16 e;
     s32 g;
-    GfxOT* ot;
 
     ot = gfx_get_ot();
     tsu = w->ba.su * w->frame;
