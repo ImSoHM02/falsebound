@@ -8337,9 +8337,9 @@ void map_draw_base_list(void)
             }
         }
         if (g->phase == 0x27) {
-            for (i = 0; i < 3; i++) {
-                if (TestBit(g->menu_flags, i)) {
-                    refill_uses(i);
+            for (j = 0; j < 3; j++) {
+                if (TestBit(g->menu_flags, j)) {
+                    refill_uses(j);
                 }
             }
             g->gold = g->menu_amount;
@@ -8392,8 +8392,8 @@ void map_draw_base_list(void)
                     g->unk8++;
                 }
             } else {
-                g->phase = 0;
                 g->menu_state |= 0x100000;
+                g->phase = 0;
             }
             g->menu_state &= ~0x2000000;
         }
@@ -8455,11 +8455,10 @@ void map_draw_base_list(void)
             }
         }
     }
-    v = MENU_NODE(base)->unk11;
-    j = v * 0x10;
-    c.r = j + 0x30;
-    c.g = 0x80 - v * 0x18;
-    c.b = 0x80 - j;
+    j = MENU_NODE(base)->unk11;
+    c.r = j * 0x10 + 0x30;
+    c.g = 0x80 - j * 0x18;
+    c.b = 0x80 - j * 0x10;
     fn_8002C8CC(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
     c.r = c.g = c.b = 0x80;
     for (i = 0; i < 5; i++) {
@@ -8518,8 +8517,8 @@ void map_draw_base_list(void)
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 if (g->phase == 0x33 || g->phase == 0x34) {
                     if (TestBit(g->menu_flags, i)) {
-                        g->portrait.color[1] = 0x80;
                         g->portrait.color[0] = g->list_alpha_b;
+                        g->portrait.color[1] = 0x80;
                         g->portrait.color[2] = g->list_alpha_b;
                     } else {
                         /* map_heal_affordable(i), written out */
