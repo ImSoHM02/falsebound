@@ -4988,7 +4988,7 @@ void map_enemy_ai(void)
                     break;
                 case 2:
                     best = 10000.0f;
-                    k = 0;
+                    k2 = 0;
                     if (u->ai_state == 0) {
                         if (u->ai_target != u->base) {
                             if (node_of(&g_map_units[2][u->ai_target])->owner != 2) {
@@ -5000,13 +5000,13 @@ void map_enemy_ai(void)
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[2][k5].x);
                                     if (best > d) {
                                         best = d;
-                                        k = k5;
+                                        k2 = k5;
                                     }
                                 }
                             }
-                            if (k < g_map.node_count) {
-                                u->ai_target = k;
-                                map_unit_leave_base(1, i, 2, k);
+                            if (k2 < g_map.node_count) {
+                                u->ai_target = k2;
+                                map_unit_leave_base(1, i, 2, k2);
                             }
                         }
                     } else if (TestBit(g_map_units[0][u->ai_target].flags, 0)) {
