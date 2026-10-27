@@ -98,8 +98,8 @@ s32 _unresolved(void* arg, s32 cmd)
     f32 ang;
     s32 i;
     s32 j;
-    s32 k;
     s32 n;
+    s32 k;
     s32 tick;
     s32 slot;
     u8* np;
@@ -357,7 +357,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cvel[i].y = 4.0f + (f32)((rand() >> 4) % 250 - 0x7D) / 100.0f;
             w->cpos[i] = sv0;
         }
-        for (k = 0; k < 40; k++) {
+        for (i = 0; i < 40; i++) {
             slot = fx_find_free_rkt_flake(w->flakes, 40);
             if (slot >= 0) {
                 s32 d;
@@ -428,7 +428,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x46 && w->frame <= 0x5B) {
         battle_model_attach_pos(w->target, 0, &p0);
-        for (k = 0; k < 6; k++) {
+        for (i = 0; i < 6; i++) {
             slot = fx_find_free_rkt_prism_z175(w->prisms, 50);
             if (slot >= 0) {
                 w->prisms[slot].life_max = 8;
