@@ -1629,7 +1629,6 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     f32 top;
     f32 xl;
     f32 bot;
-    f32 z;
     u8 ra;
     u8 ga;
     u8 ba;
@@ -1715,7 +1714,6 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     }
     if (w->pic_level != 0) {
         a = (w->pic_alpha * w->pic_level) / 16384;
-        z = -foc;
         for (h = 0; h < 2; h++) {
             q1.q.v[0].color.r = 0x80;
             q1.q.v[0].color.g = 0x80;
@@ -1759,19 +1757,19 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             }
             xl = -hw + x0;
             top = hh + dy;
-            bot = -hh + dy;
             w->corner[h][0].x = xl;
             w->corner[h][0].y = top;
-            w->corner[h][0].z = z;
+            w->corner[h][0].z = -foc;
             w->corner[h][1].x = x0;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = z;
+            w->corner[h][1].z = -foc;
+            bot = -hh + dy;
             w->corner[h][2].x = x0;
             w->corner[h][2].y = bot;
-            w->corner[h][2].z = z;
+            w->corner[h][2].z = -foc;
             w->corner[h][3].x = xl;
             w->corner[h][3].y = bot;
-            w->corner[h][3].z = z;
+            w->corner[h][3].z = -foc;
             q1.q.v[0].pos = w->corner[h][0];
             q1.q.v[1].pos = w->corner[h][1];
             q1.q.v[2].pos = w->corner[h][2];
@@ -1810,16 +1808,16 @@ static void fn_10_55F4(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
             q2.q.v[3].color.a = a;
             w->corner[h][1].x = xl;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = z;
+            w->corner[h][1].z = -foc;
             w->corner[h][2].x = x0;
             w->corner[h][2].y = top;
-            w->corner[h][2].z = z;
+            w->corner[h][2].z = -foc;
             w->corner[h][3].x = x0;
             w->corner[h][3].y = bot;
-            w->corner[h][3].z = z;
+            w->corner[h][3].z = -foc;
             w->corner[h][0].x = xl;
             w->corner[h][0].y = bot;
-            w->corner[h][0].z = z;
+            w->corner[h][0].z = -foc;
             q2.q.v[0].pos = w->corner[h][0];
             q2.q.v[1].pos = w->corner[h][1];
             q2.q.v[2].pos = w->corner[h][2];
