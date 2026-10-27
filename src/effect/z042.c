@@ -299,12 +299,14 @@ static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
     FxZ042Scratch sc;
+    FxZ042Scratch* sp;
     GfxOT* ot;
     s32 v;
     s32 v4;
     s32 d;
     s32 i;
 
+    sp = &sc;
     ot = gfx_get_ot();
     w->depth = 0.0f;
     gfx_queue_tex_capture(3, ot, -1);
@@ -326,7 +328,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
             w->fade = 0x4000;
             w->stage = 7;
         }
-    } else if (w->stage >= 0xFFFF) {
+    } else if (0xFFFF <= w->stage) {
         v = 0x4000 - (w->fade - 0x4000);
         w->galpha = (w->gamax * v) / 16384;
         w->malpha = (w->mamax * v) / 16384;
@@ -336,10 +338,10 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         if (w->rise > 0x1000) {
             v = 0x1000;
         }
-        sc.slv[0] = (w->ca[3] * v) / 4096;
-        sc.slv[1] = (w->ca[4] * v) / 4096;
-        sc.slv[2] = (w->cb[3] * v) / 4096;
-        sc.slv[3] = (w->cb[4] * v) / 4096;
+        sp->slv[0] = (w->ca[3] * v) / 4096;
+        sp->slv[1] = (w->ca[4] * v) / 4096;
+        sp->slv[2] = (w->cb[3] * v) / 4096;
+        sp->slv[3] = (w->cb[4] * v) / 4096;
     } else if (w->stage >= 5 && w->stage < 6) {
         v = 0x2000 - w->fade;
         if (v > 0x2000) {
@@ -347,38 +349,38 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         } else if (v < 0) {
             v = 0;
         }
-        sc.slv[0] = (w->ca[3] * v) / 8192;
-        sc.slv[1] = (w->ca[4] * v) / 8192;
-        sc.slv[2] = (w->cb[3] * v) / 8192;
-        sc.slv[3] = (w->cb[4] * v) / 8192;
+        sp->slv[0] = (w->ca[3] * v) / 8192;
+        sp->slv[1] = (w->ca[4] * v) / 8192;
+        sp->slv[2] = (w->cb[3] * v) / 8192;
+        sp->slv[3] = (w->cb[4] * v) / 8192;
     } else {
-        sc.slv[0] = w->ca[3];
-        sc.slv[1] = w->ca[4];
-        sc.slv[2] = w->cb[3];
-        sc.slv[3] = w->cb[4];
+        sp->slv[0] = w->ca[3];
+        sp->slv[1] = w->ca[4];
+        sp->slv[2] = w->cb[3];
+        sp->slv[3] = w->cb[4];
     }
     if (w->rise < 0x1000) {
-        sc.ralpha = 0;
+        sp->ralpha = 0;
     } else if (w->rise < 0x2000) {
         v = w->rise - 0x1000;
         if (v > 0x1000) {
             v = 0x1000;
         }
-        sc.ralpha = (w->ramax * v) / 4096;
+        sp->ralpha = (w->ramax * v) / 4096;
     } else {
-        sc.ralpha = w->ramax;
+        sp->ralpha = w->ramax;
     }
     d = w->wfade;
-    sc.lv[0] = (w->wlv[0] * d) / 16384;
-    sc.lv[1] = (w->wlv[1] * d) / 16384;
-    sc.lv[2] = (w->wlv2[0] * d) / 16384;
-    sc.lv[3] = (w->wlv2[1] * d) / 16384;
+    sp->lv[0] = (w->wlv[0] * d) / 16384;
+    sp->lv[1] = (w->wlv[1] * d) / 16384;
+    sp->lv[2] = (w->wlv2[0] * d) / 16384;
+    sp->lv[3] = (w->wlv2[1] * d) / 16384;
     if (w->stage >= 5) {
         fn_15_376C(ctl, w, &sc);
         fn_15_3134(ctl, w, &sc);
     }
     fn_15_1AE4(ctl, w, &sc);
-    fn_15_3C54(ctl, w, &sc);
+    fn_15_3C54(ctl, w, sp);
     fn_15_2874(ctl, w, &sc);
     if (w->stage >= 5) {
         fn_15_38F8(ctl, w, &sc);
@@ -386,7 +388,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     }
     if (w->stage < 6) {
         fx_vz069_water_draw_z042((FxOrbView*)ctl, (struct FxVz069Work_fxvz069waterdrawz042*)w,
-                                 (struct FxVz069Scratch_fxvz069waterdrawz042*)&sc);
+                                 (struct FxVz069Scratch_fxvz069waterdrawz042*)sp);
         fn_15_2A48(ctl, w, &sc);
         fn_15_2258(ctl, w, &sc);
     }
@@ -434,7 +436,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     if (w->stage == 0xFFFF) {
         if (w->fade < 0x8000) {
             w->fade += 0x200;
-            if (w->fade >= 0x8000) {
+            if (0x8000 <= w->fade) {
                 w->fade = 0x8000;
                 w->stage = 0x10000;
             }
