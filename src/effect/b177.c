@@ -21,6 +21,14 @@
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x4204 */
 #include "effect/lib/b177/fx_b177_squares_step.inc" /* @text 0x47BC */
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x4C6C */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3_cam.inc" /* @text 0x4 */
 /* @text 0x34 _unresolved (size 0x22F8) */
@@ -54,6 +62,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec v;
     Vec pos;
     f32 lxz;
+    f32 s;
     s32 n;
     int j;
     s32 a;
@@ -75,7 +84,7 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B177Work));
         w->slot = effect_get_arg_b();
         np = w->noise;
-        for (i = 0; i < 256; i++) {
+        for (j = 0; j < 256; j++) {
             *np = (rand() >> 4) & 0xFF;
             np++;
         }
@@ -151,28 +160,28 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].pos = pos;
         break;
     case 0xE:
-        for (i = 0; i < 36; i++) {
-            w->shells[i].life = w->shells[i].life_max = 0x2E;
-            w->shells[i].delay = 0;
-            w->shells[i].flags = 0xF;
-            w->shells[i].tex = w->tex[0];
-            w->shells[i].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
-            w->shells[i].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
-            w->shells[i].nseg = 9;
-            w->shells[i].nband = 0xC;
-            w->shells[i].radius = 300.0f;
-            w->shells[i].half = 90.0f;
-            w->shells[i].v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
-            w->shells[i].v_span = 2.0f;
-            w->shells[i].dv = -0.1f;
-            w->shells[i].spin = 15.0f * i;
+        for (j = 0; j < 36; j++) {
+            w->shells[j].life = w->shells[j].life_max = 0x2E;
+            w->shells[j].delay = 0;
+            w->shells[j].flags = 0xF;
+            w->shells[j].tex = w->tex[0];
+            w->shells[j].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
+            w->shells[j].color_b = (GXColor){ 0x80, 0x80, 0x80, 0xC0 };
+            w->shells[j].nseg = 9;
+            w->shells[j].nband = 0xC;
+            w->shells[j].radius = 300.0f;
+            w->shells[j].half = 90.0f;
+            w->shells[j].v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
+            w->shells[j].v_span = 2.0f;
+            w->shells[j].dv = -0.1f;
+            w->shells[j].spin = 15.0f * j;
             v.z = 0.0f;
             v.x = 0.0f;
             v.y = -1.0f;
             lxz = fx_sqrtf(v.x * v.x + v.z * v.z);
-            w->shells[i].rot.x = fx_atan2(lxz, v.y);
-            w->shells[i].rot.y = fx_atan2(v.x, v.z);
-            w->shells[i].rot.z = 0.0f;
+            w->shells[j].rot.x = fx_atan2(lxz, v.y);
+            w->shells[j].rot.y = fx_atan2(v.x, v.z);
+            w->shells[j].rot.z = 0.0f;
         }
         w->discs[1].life = w->discs[1].life_max = 0x2E;
         w->discs[1].delay = 0;
@@ -188,7 +197,7 @@ s32 _unresolved(void* arg, s32 cmd)
         model_get_center(w->slot, &w->center);
         model_get_attach_pos(w->slot, 0, &pos);
         w->center.y = pos.y;
-        for (i = 0, a = -90; i < 20; i++, a += 9) {
+        for (i = 0; i < 20; i++) {
             n = fx_find_free_b177_tile(w->tiles, 30);
             if (n >= 0) {
                 life = ((rand() >> 4) & 0xF) + 0x96;
@@ -202,7 +211,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].pos = w->center;
                 w->tiles[n].ang = 17.0f * i;
                 w->tiles[n].dang = 0.0f;
-                w->tiles[n].pos.x += 137.5f * (f32)sin(3.1415927f * a / 180.0f);
+                s = sin(3.1415927f * (9 * i - 90) / 180.0f);
+                w->tiles[n].pos.x += 137.5f * s;
                 w->tiles[n].pos.z += 550.0f + 2.0f * i;
                 w->tiles[n].pos.y -= 30.0f;
                 w->tiles[n].vel.y = 4.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
@@ -378,7 +388,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tiles[n].pos = w->center;
                 w->tiles[n].ang = 12.5f * i;
                 w->tiles[n].dang = 0.0f;
-                w->tiles[n].pos.x += 66.666664f * (f32)sin(3.1415927f * a / 180.0f);
+                s = sin(3.1415927f * a / 180.0f);
+                w->tiles[n].pos.x += 66.666664f * s;
                 w->tiles[n].pos.z += 200.0f;
                 w->tiles[n].pos.y -= 20.0f;
                 w->tiles[n].vel.x = -1.0f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
