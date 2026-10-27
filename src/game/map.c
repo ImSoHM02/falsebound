@@ -6966,7 +6966,7 @@ void map_draw_status_portraits(u8 alpha)
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
             }
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + j + 0xD), (f32) (g->stat_y + (g->stat_prog - 0x76)), 80.0f, 80.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
             i++;
             j += 0x57;
             k += 2;
@@ -6987,9 +6987,9 @@ void map_draw_status_portraits(u8 alpha)
         g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
         hud_draw_sprite(&g->stat_sprite);
         ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xC3), (f32) (g->stat_y + g->stat_prog - 0x76), 64.0f, 64.0f, alpha);
-        g->stat_sprite.color[2] = g->stat_sprite.color[1] = g->stat_sprite.color[0] = 0x80;
         g->stat_sprite.w = 72.0f;
         g->stat_sprite.h = 72.0f;
+        g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
     }
     if (g->unk8 == 0 && (g->phase == 0xB || g->phase == 0xD)) {
         hud_draw_tile_cursor(1, g->stat_x + 0xD, g->stat_y + g->stat_prog - 0x76, 0xFE, 0x50, alpha);
@@ -7020,7 +7020,7 @@ void map_draw_status_portraits(u8 alpha)
         j = 0;
         do {
             if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id != MONSTER_NONE) {
-                MAP_NUM_A(0, (f32) (j + g->stat_x + 0x3F), (f32) (g->stat_y + (g->stat_prog - 0x3A)), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
+                MAP_NUM_A(0, (f32) (g->stat_x + 0x3F + j), (f32) (g->stat_y + g->stat_prog - 0x3A), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
             }
             i++;
             j += 0x57;
@@ -7037,11 +7037,11 @@ void map_draw_base_status(u8 alpha)
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
     GXColor shadow = { 0, 0, 0x30, 0x80 };
     Sprite2D spr;
-    f32 ys[7];
+    f32 ys[8];
     MapUnit* base;
     int i;
     int j;
-    int n;
+    u8 n;
     u8 v;
 
     i = 0;
@@ -7089,7 +7089,7 @@ void map_draw_base_status(u8 alpha)
     }
     ui_draw_icon(0x1E, &d, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f);
     d.r = d.g = d.b = 0x80;
-    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + g->sel_unit + 0x856);
+    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->sel_unit);
     if (g->stat_prog >= 0xCE) {
         v = MENU_NODE(base)->type;
         n = 7 - v;
@@ -7122,7 +7122,7 @@ void map_draw_base_status(u8 alpha)
                 w = v;
                 d.r = d.g = d.b = w;
             }
-            ui_draw_icon(0x20, &d, (f32) (g->stat_x + (i % 3 + i / 3) * 0x10 + 0x94), (f32) (g->stat_y + 0x36 + i / 3 * 0x10), 16.0f, 16.0f);
+            ui_draw_icon(0x20, &d, (f32) (g->stat_x + 0x94 + (i % 3 + i / 3) * 0x10), (f32) (g->stat_y + 0x36 + i / 3 * 0x10), 16.0f, 16.0f);
             i++;
         } while (i < 5);
         d.a = alpha;
@@ -7134,7 +7134,7 @@ void map_draw_base_status(u8 alpha)
         j = 0;
         while (j < MENU_NODE(base)->garrison_count) {
             if (MENU_NODE(base)->garrison[j] != 0xFF) {
-                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[j]].id, 0);
+                spr.image = asset_get_image(5, g_map_units[MENU_NODE(base)->owner][((MapNode*) g_map_units[2][g->sel_unit].data)->garrison[j]].id, 0);
                 spr.color[3] = alpha;
                 spr.x = -320.0f + (f32) (g->stat_x + 0x11 + j % 4 * 0x40);
                 spr.y = -240.0f + (f32) (g->stat_y + 0x64 + j / 4 * 0x30);
@@ -7144,7 +7144,7 @@ void map_draw_base_status(u8 alpha)
         }
         i = 0;
         do {
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i % 4 * 0x40), (f32) (g->stat_y + i / 4 * 0x30 + 0x60), 64.0f, 48.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i % 4 * 0x40), (f32) (g->stat_y + 0x60 + i / 4 * 0x30), 64.0f, 48.0f, alpha);
             i++;
         } while (i < 8);
     }
@@ -7153,7 +7153,7 @@ void map_draw_base_status(u8 alpha)
     }
     c.b = c.g = c.r = 0x60;
     if (g->stat_prog >= 0x1B8) {
-        hud_draw_msg_wrapped(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + g->sel_unit + 0x90E);
+        hud_draw_msg_wrapped(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->sel_unit);
     }
 }
 
@@ -9908,15 +9908,15 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
     bar.c[2][0] = bar.c[3][0] = 0x80;
     bar.c[0][2] = bar.c[0][1] = 0;
     bar.c[0][3] = alpha;
+    bar.v[0].x = bar.v[0].y = 0.0f;
     bar.c[1][2] = bar.c[1][1] = 0;
     bar.c[1][3] = alpha;
+    bar.v[1].x = bar.v[1].y = 0.0f;
     bar.c[2][2] = bar.c[2][1] = 0;
     bar.c[2][3] = alpha;
+    bar.v[2].x = bar.v[2].y = 0.0f;
     bar.c[3][2] = bar.c[3][1] = 0;
     bar.c[3][3] = alpha;
-    bar.v[0].x = bar.v[0].y = 0.0f;
-    bar.v[1].x = bar.v[1].y = 0.0f;
-    bar.v[2].x = bar.v[2].y = 0.0f;
     bar.v[3].x = bar.v[3].y = 0.0f;
     bar.v[0].y = bar.v[1].y = top;
     bar.v[2].y = bar.v[3].y = bot;
