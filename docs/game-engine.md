@@ -2748,6 +2748,16 @@ leaves no coalesced node (SL268 dump). There the original mixes the forms: `titl
 a named `f32* p` (`p -= 4, j--`, the latch order the target shows) and the next loop indexes `pts[j]`; the named pointer
 still changes the node set (118 to 113 words), because it replaces the frontend's own induction temp.
 
+Coalescing keeps the lower vreg number (lane SL271, z175 probes and the `build/diag` dumps, GC/1.3.2). Of 678 coalesced
+GPR pairs in the batch dumps (304 of them a variable and a codegen vreg), every one is merged into the lower-numbered node:
+`mr r92,r91` leaves `r91`, `mr r45,r207` leaves the variable `r45`. So a copy can never give a variable (named local,
+block-scope local, frontend `@` temp or induction temp, all numbered below the pool anchor) a codegen number. Every
+loop-carried value is one of those variables or a backend strength-reduction IV (numbered after all codegen, SL148): nine
+probe loop shapes (unknown start, `while`, chained zeros, named walking pointers and step counters, block-scope pointers,
+a pre-taken array address) gave no other kind. When the loop start is unknown, the frontend computes the seed straight into
+the induction temp (`mulli; add iv,w,t`), without a copy. What a coalesced copy does add is a ghost: the merged node stays a
+permanent neighbour of everything live at the copy (SL238), and each inlined helper call leaves one through its parameter copy.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
