@@ -7039,12 +7039,11 @@ void map_draw_base_status(u8 alpha)
     Sprite2D spr;
     f32 ys[8];
     MapUnit* base;
-    int i;
     int j;
+    int i;
     u8 n;
     u8 v;
 
-    i = 0;
     base = &g_map_units[2][g->sel_unit];
     spr.flags = 0x88000;
     spr.draw_count = 0;
@@ -7067,13 +7066,12 @@ void map_draw_base_status(u8 alpha)
     ys[4] = -240.0f + (f32) (g->stat_y + 0xC6);
     ys[5] = -240.0f + (f32) (g->stat_y + 0xC9);
     ys[6] = -240.0f + (f32) (g->stat_y + 0xCC);
-    do {
+    for (i = 0; i < 7; i++) {
         g->stat_trail_pts[0].y = g->stat_trail_pts[1].y = ys[i];
         if (ys[i] < 100.0f) {
             hud_draw_trail(&g->stat_trail);
         }
-        i++;
-    } while (i < 7);
+    }
     if (MENU_NODE(base)->owner == 0) {
         d.r = 0x10;
         d.g = 0x80;
@@ -7151,7 +7149,7 @@ void map_draw_base_status(u8 alpha)
     if (g->stat_prog >= 0x14D) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xC1), 18.0f, 18.0f, 4.0f, alpha, "ＣＯＭＭＥＮＴ");
     }
-    c.b = c.g = c.r = 0x60;
+    c.b = c.r = c.g = 0x60;
     if (g->stat_prog >= 0x1B8) {
         hud_draw_msg_wrapped(g->stat_x + 9, g->stat_y + 0xD8, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->sel_unit);
     }
