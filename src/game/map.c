@@ -6167,8 +6167,8 @@ void map_clock_init(void)
 void map_draw_clock(void)
 {
     MapScene* g = &g_map;
-    f32 frac;
     f32 len;
+    f32 frac;
 
     g->clock_bar.c[3][3] = g->clock_alpha;
     g->clock_bar.c[2][3] = g->clock_alpha;
@@ -6185,8 +6185,10 @@ void map_draw_clock(void)
     frac = (f32) g_map.time_left / (f32) g_map.time_total;
     g_map.clock_bar.c[1][0] = g_map.clock_bar.c[2][0] = 0x80 - (int) (96.0f * frac);
     g_map.clock_bar.c[1][1] = g_map.clock_bar.c[2][1] = (int) (96.0f * ((f32) g_map.time_left / (f32) g_map.time_total)) + 0x20;
-    len = 162.0f * frac;
-    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = 74.0f + len;
+    len = 162.0f;
+    len *= frac;
+    len = 74.0f + len;
+    g_map.clock_bar.v[2].x = g_map.clock_bar.v[1].x = len;
     hud_draw_bar(&g_map.clock_bar, NULL);
     if (g_map.mode == 3 || g->mode == 9) {
         step_down_u8(&g->clock_alpha, 0, 8);
@@ -10339,10 +10341,8 @@ int map_push_units_apart(void)
     f32 dz;
     Vec sum = { 0.0f, 0.0f, 0.0f };
     Vec d = { 0.0f, 0.0f, 0.0f };
-    f32* opx;
     int i0;
     int s1;
-    f32* opz;
     MapUnit* a;
     f32 dx;
     MapUnit* cur;
@@ -10351,7 +10351,6 @@ int map_push_units_apart(void)
     int i1;
     int n;
     MapUnit* o;
-    f32* orad;
     int i4;
     int s2;
     int owner;
@@ -10506,16 +10505,13 @@ int map_push_units_apart(void)
                 for (i2 = 0; i2 < count; i2++) {
                     o = &g_map_units[s2][i2];
                     if (TestBit(o->flags, MAPUNIT_ACTIVE) && TestBit(o->flags, MAPUNIT_PUSHED)) {
-                        orad = &o->radius;
-                        opx = &o->push_x;
-                        opz = &o->push_z;
                         for (j = 0; j < g->node_count; j++) {
-                            if (vec_circles_touch((Vec*) opx, (Vec*) &g_map_units[2][j].x, *orad, g_map_units[2][j].radius)) {
-                                dz = *opz - g_map_units[2][j].z;
-                                dx = *opx - g_map_units[2][j].x;
+                            if (vec_circles_touch((Vec*) &g_map_units[s2][i2].push_x, (Vec*) &g_map_units[2][j].x, g_map_units[s2][i2].radius, g_map_units[2][j].radius)) {
+                                dz = g_map_units[s2][i2].push_z - g_map_units[2][j].z;
+                                dx = g_map_units[s2][i2].push_x - g_map_units[2][j].x;
                                 len = sqrtf(dx * dx + dz * dz);
-                                d.z = (dz / len) * (g_map_units[2][j].radius + *orad);
-                                d.x = (dx / len) * (g_map_units[2][j].radius + *orad);
+                                d.z = (dz / len) * (g_map_units[2][j].radius + g_map_units[s2][i2].radius);
+                                d.x = (dx / len) * (g_map_units[2][j].radius + g_map_units[s2][i2].radius);
                                 sum.z = sum.z + (d.z - dz);
                                 sum.x = sum.x + (d.x - dx);
                                 printf("[%d][%d]-%d\n", s2, i2, j);
