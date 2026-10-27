@@ -2614,6 +2614,12 @@ interferes with a live base and takes another register. The cut therefore depend
 statements generate: `x |= 1` computes the address once, `x = x | 1` twice (CSE'd later, same final code), which was the one
 instruction the original had more. Block cuts at a call (`bl`) and at labels are the usual ones.
 
+Inlined-call arguments (lane SL230, `map_draw_base_list`): an argument expression of an inlined helper (`map_refill_affordable(g->unkC47)`)
+becomes an inline-time temp with its own vreg number; writing it as an assignment to a named local (`map_refill_affordable(i = g->unkC47)`)
+makes the parameter a web of that local instead, which changes only that value's register (r22 to the target's r28/r26 here; refused
+as a source form when the local is never read, 2026-10-28, so the original's reason is still unknown). A field
+re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
+
 ---
 
 ## 9. Open questions
