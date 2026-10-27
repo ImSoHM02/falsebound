@@ -1828,9 +1828,9 @@ void map_script_step(void)
             roster_init_from_def(CB_066c(5), monster_def_get(CW_066c(2)), roster_get(0, CW_066c(2)));
             monster_set_owned(0, CW_066c(2), 1);
             if (CB_066c(6) != 0) {
-                g->popup[1].flags |= 1;
                 g->flags |= 1;
                 map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
+                g->popup[1].flags |= 1;
                 g->popup[1].flags |= 0x4000;
                 g->popup[1].mode = 0;
                 g->popup[1].value = CW_066c(2);
