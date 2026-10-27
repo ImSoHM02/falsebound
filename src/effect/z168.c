@@ -19,6 +19,9 @@
 #include "effect/lib/hrp/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
+/* The fade quad's colour (_unresolved): the target's pool has it between fx_discs_step's and fx_screenglow_step's
+ * constants, so it is defined here (a compound literal or a static inside _unresolved lands at the pool's end). */
+static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x5E08 */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x6464 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
@@ -61,13 +64,12 @@ s32 _unresolved(void* arg, s32 cmd)
     Z168Work* w = arg;
     GfxOT* ot;
     FxQuadC fq;
-    Vec p1;
-    Vec p0;
+    Vec pt[3];
     Vec v;
-    GXColor col;
     s32 side;
     s32 mon;
     s32 mask;
+    GXColor col;
     s32 i;
     s32 j;
     s32 n;
@@ -82,7 +84,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(Z168Work));
+        memset(arg, 0, sizeof(Z168Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &v);
@@ -93,7 +95,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         np = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = rand() >> 4;
+            *np = (u32)rand() >> 4;
             np++;
         }
         mask = w->target;
@@ -144,11 +146,11 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x78:
         for (i = 0; i < 3; i++) {
-            model_get_attach_pos(w->slot[i], 0, &p0);
-            model_get_attach_pos(w->slot[i], 1, &p1);
-            w->mid[i].x = p0.x + 0.5f * (p1.x - p0.x);
-            w->mid[i].y = p0.y + 0.5f * (p1.y - p0.y);
-            w->mid[i].z = p0.z + 0.5f * (p1.z - p0.z);
+            model_get_attach_pos(w->slot[i], 0, &pt[0]);
+            model_get_attach_pos(w->slot[i], 1, &pt[1]);
+            w->mid[i].x = pt[0].x + 0.5f * (pt[1].x - pt[0].x);
+            w->mid[i].y = pt[0].y + 0.5f * (pt[1].y - pt[0].y);
+            w->mid[i].z = pt[0].z + 0.5f * (pt[1].z - pt[0].z);
             w->discs[i].life = w->discs[i].life_max = 0xFF;
             w->discs[i].delay = 4;
             w->discs[i].flags = 0xCC;
@@ -174,7 +176,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->center.y = (w->mid[0].y + w->mid[1].y + w->mid[2].y) / 3.0f;
         w->center.z = (w->mid[0].z + w->mid[1].z + w->mid[2].z) / 3.0f;
         w->center2 = w->center;
-        w->center2.z = w->center2.z * -1.0f;
+        w->center2.z *= -1.0f;
         break;
     case 0x8C:
         for (i = 0; i < 3; i++) {
@@ -283,7 +285,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beams[0].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
         w->beams[0].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
         w->beams[0].nseg = 0xC8;
-        w->beams[0].seed = rand() >> 4;
+        w->beams[0].seed = (u32)rand() >> 4;
         w->beams[0].table = w->noise;
         w->beams[0].scale = 4.0f;
         w->beams[0].half = 0.7f;
@@ -324,8 +326,7 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 3; i++) {
             model_set_pos(w->slot[i], &w->mpos[i]);
             model_play_anim(w->slot[i], 0);
-            n = (rand() >> 4) % 32 * 200;
-            model_set_frame0(w->slot[i], 32.0f + (f32)(n - 3200) / 100.0f);
+            model_set_frame0(w->slot[i], 32.0f + (f32)((rand() >> 4) % 32 * 200 - 3200) / 100.0f);
         }
         cam_stop_model_cam();
         break;
@@ -367,14 +368,15 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0x97 && w->frame < 0xB2) {
-        for (n = 0; n < 6; n++) {
+        for (i = 0; i < 6; i++) {
             slot = fx_find_free_hrp_prism(w->hprisms, 40);
             if (slot >= 0) {
-                w->hprisms[slot].life = w->hprisms[slot].life_max = ((rand() >> 4) & 3) + 8;
+                h = ((rand() >> 4) & 3) + 8;
+                w->hprisms[slot].life = w->hprisms[slot].life_max = h;
                 w->hprisms[slot].delay = 0;
                 w->hprisms[slot].flags = 0x43;
                 w->hprisms[slot].half = 0.5f + (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
-                switch (n % 3) {
+                switch (i % 3) {
                 case 0:
                     w->hprisms[slot].c2 = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
                     w->hprisms[slot].c1 = (GXColor){ 0x60, 0x60, 0x80, 0x50 };
@@ -402,7 +404,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
             w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x30 };
             w->beams[slot].nseg = 0xA;
-            w->beams[slot].seed = rand() >> 4;
+            w->beams[slot].seed = (u32)rand() >> 4;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 5.0f;
             w->beams[slot].half = 0.7f;
@@ -509,7 +511,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].c0 = (GXColor){ 0x40, 0x00, 0x60, 0x00 };
             w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x30 };
             w->beams[slot].nseg = 0xA;
-            w->beams[slot].seed = rand() >> 4;
+            w->beams[slot].seed = (u32)rand() >> 4;
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 5.0f;
             w->beams[slot].half = 0.7f;
@@ -541,7 +543,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
         fq.pos[0].y = fq.pos[1].y = -240.0f;
         fq.pos[2].y = fq.pos[3].y = 240.0f;
-        col = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
+        col = c_fade;
         col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
         fq.color = col;
         gfx_submit(&fq.hdr, ot, 0);
