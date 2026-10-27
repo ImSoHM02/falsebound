@@ -1250,55 +1250,58 @@ static void fn_30_5D08(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 /* fn_30_4228 for the column: strand line 0 only, the height 1.2 times its length. */
 static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
-    s32 c1 = 0;
-    s32 c2 = 0;
-    s32 c3 = 0;
+    s32 n;
+    s32 t28;
+    s32 t27;
+    s32 a;
     s32 i;
     s32 k;
-    s32 n;
-    s32 q;
-    s32 r;
-    s32 p0;
-    s32 t23;
     s32 t24;
-    s32 t14;
-    s32 t27;
-    s32 t28;
+    s32 t23;
+    s32 t22;
+    s32 b1;
+    s32 b2;
     s32 v1;
     s32 v2;
     s32 v3;
     s32 ang;
+    s32 q;
+    s32 p0;
+    s32 p;
     f32 f;
     f32 g;
+    f32 z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        q = w->pb[i];
-        n = w->lapb[i];
-        p0 = q;
-        if (q < 0) {
+        p0 = w->pb[i];
+        if (p0 < 0) {
             p0 = 0;
-        } else if (q > 0x4000) {
+        } else if (p0 > 0x4000) {
             p0 = 0x4000;
         }
-        t24 = c2 + n * 0x956;
-        t14 = c3 + n * 0x863;
-        t23 = c1 + n * 0x623;
-        t28 = t14 % 0x10000;
-        t27 = t14 + t24 % 0x3000;
+        q = w->pb[i];
+        n = w->lapb[i];
+        t24 = i * 0x5863 + n * 0x863;
+        t23 = i * 0x2356 + n * 0x956;
+        t22 = i * 0x5423 + n * 0x623;
+        t28 = t24 % 0x10000;
+        t27 = t24 + t23 % 0x3000;
         for (k = 0; k <= 8; k++) {
-            r = q;
+            p = q;
             if (q <= 0) {
-                r = 0;
+                p = 0;
             } else if (q > 0x4000) {
-                r = 0x4000;
+                p = 0x4000;
             }
-            f = w->f2a0 * math_sin((s32)((f32)t23 + 1.8f * (f32)r));
-            v1 = (s32)(2816.0f * math_sin(t23 + r * 8));
-            v2 = (s32)(768.0f * math_sin(t23 + r * 0x17));
-            math_sin(t24 + (r * 8 + 0x4000));
-            v3 = (s32)(768.0f * math_sin(t24 + (r * 0x17 + 0x4000)));
+            f = w->f2a0 * math_sin((s32)((f32)t22 + 1.8f * (f32)p));
+            b1 = p * 8;
+            v1 = (s32)(2816.0f * math_sin(t22 + b1));
+            b2 = p * 0x17;
+            v2 = (s32)(768.0f * math_sin(t22 + b2));
+            math_sin(t23 + b1 + 0x4000);
+            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
             if (i % 2 != 0) {
                 v1 = -v1;
                 v2 = -v2;
@@ -1309,15 +1312,17 @@ static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             } else if (t28 > 0x7000 && t28 < 0x9000) {
                 ang = t27;
             } else {
-                ang = t14;
+                ang = t24;
             }
-            ang = ang + (v1 + v2);
-            math_sin(ang + 0x4000);
-            f = f * math_sin(ang);
-            g = f * math_sin(v2 + (t24 + v1));
-            s->pts[i][k].x = g;
-            s->pts[i][k].y = (1.2f * w->llen[0] * (f32)r) / 16384.0f;
-            s->pts[i][k].z = f * math_sin(v3 + (t24 + v1 + 0x4000));
+            a = ang + v1 + v2;
+            math_sin(a + 0x4000);
+            g = f * math_sin(a);
+            a = t23 + v1;
+            f = g * math_sin(v2 + a);
+            z = g * math_sin(v3 + a + 0x4000);
+            s->pts[i][k].x = f;
+            s->pts[i][k].y = (1.2f * w->llen[0] * (f32)p) / 16384.0f;
+            s->pts[i][k].z = z;
             s->size[i][k] = 4.0f;
             q -= w->span_b;
         }
@@ -1326,13 +1331,9 @@ static void fn_30_60E8(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
         } else {
             s->alpha[i] = (w->cs[3] * (0x4000 - p0)) / 4096;
         }
-        c3 += 0x5863;
-        c2 += 0x2356;
-        c1 += 0x5423;
     }
 }
 
-/* @text 0x6508 */
 /* fn_30_465C for the column: strand line 0 in its frame, texture 2. */
 static void fn_30_6508(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
