@@ -43,20 +43,17 @@ static void fx_hrp_portrait_draw(void)
     s32 hit;
     f32 frame;
     s32 set;
+    s32 k;
 
     mask = effect_get_arg_c();
     while (battle_mask_pop(&mask, &side, &mon) != 0) {
         slot = battle_mon_model_slot(side, mon);
         id = model_get_id(slot);
         hit = 0;
-        if (id == ids[0][0]) {
-            hit = 1;
-        }
-        if (id == ids[0][1]) {
-            hit = 1;
-        }
-        if (id == ids[0][2]) {
-            hit = 1;
+        for (k = 0; k < 3; k++) {
+            if (id == ids[0][k]) {
+                hit = 1;
+            }
         }
         if (hit == 0) {
             continue;
