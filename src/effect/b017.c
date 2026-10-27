@@ -681,6 +681,7 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
     s32 i;
     s32 k;
     s32 p;
+    s32 n;
     f32 rr;
     f32 f;
     f32 x;
@@ -688,6 +689,7 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 
     a2 = (w->spin_w / 4) * w->frame + 0x407BC;
     a1 = w->spin_w * w->frame + 0x2B8A3;
+    n = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
             rr = w->rad_w[i];
@@ -708,14 +710,13 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
         }
         f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 48; k++) {
-            y = f * math_sin(a1);
-            x = f * math_sin(a1 + 0x4000);
-            s->helix_w[i][k].x = x * math_sin(a2);
+            y = f * math_sin(a1 + n * 0x6385);
+            x = f * math_sin(a1 + n * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
             s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * math_sin(a2 + 0x4000);
+            s->helix_w[i][k].z = x * math_sin(a2 + n * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            a1 += 0x6385;
-            a2 += 0x9364;
+            n++;
         }
         s->alpha_w[i] = w->amax_w;
     }
