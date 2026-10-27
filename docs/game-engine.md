@@ -2793,6 +2793,12 @@ values in one case of a switch (`-s * 1.5f` stored to two corners) become fronte
 chained store `c[0].y = c[1].y = -s * 1.5f;` computes the value once, so it is a plain back-end value numbered in code
 order, and the volatile FPRs of the case come out the other way round (chips cases 5-7: `fneg f2`, products f0/f1).
 
+Where the store barrier of SL251 applies (lane SL277, map.c probes, GC/1.3.2). Any store blocks the propagation of a named
+copy of a memory read, not only one into the same array: `j = g->unkC47;` followed by stores into the local `GXColor c`
+(address-taken stack object, cannot alias `g_map`) keeps `j` as its own web and one `lbz` serves both later uses. It does not
+block the forwarding of an address computation: `pdata = (void**) &units[k]; g->menu_flags = 0; pdata = &((MapUnit*)
+pdata)->data;` is still merged into one `add; addi` sum, and `pdata += 3` after a store is still folded into the loads.
+
 Spellings that change only operand order or register numbering (lane SL247, `battle_turn_step` made exact without a dump): `(f32) n / 4.0f` compiles to the same `fmuls` by `0.25f` as `(f32) n * 0.25f`, but with the converted value as the first operand (the written multiply puts the constant first whichever way it is written), so the original's turn clamps divide; `b->timer--` and `b->timer = b->timer - 1` give the same instructions with the byte load numbered differently (the turn step's wait blocks use `--`); `v - 0xA1 + side * 3` keeps `v` as the first `add` operand, while `v + (side * 3 - 0xA1)` and `side * 3 + v - 0xA1` regroup to `side * 3 + v`; `p->a = p->b = expr` makes the stored value an expression temp numbered differently from a named `v` stored twice. The turn step's skill-target switch (phase 0xF) is written exactly like the item-target switch (phase 7): each mask case has its own block-scope filter local.
 
 ---
