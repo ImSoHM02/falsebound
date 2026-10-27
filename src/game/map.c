@@ -6897,11 +6897,9 @@ void map_draw_status_portraits(u8 alpha)
     GXColor d = { 0x80, 0x80, 0x80, 0x80 };
     GXColor c = { 0x80, 0x80, 0x80, 0x80 };
     GXColor shadow = { 0, 0, 0x30, 0x80 };
-    MapUnit* base;
     f32 f;
-    int j;
     int i;
-    int k;
+    MapUnit* base;
 
     base = &g_map_units[2][g->sel_unit];
     if (g->sel_side == 0 || g->sel_side == 1) {
@@ -6909,7 +6907,6 @@ void map_draw_status_portraits(u8 alpha)
         f32 y0 = 4.0f + (-240.0f + (f32) (g->stat_y + g->stat_prog - 0x1E));
         f32 y1 = 4.0f + y0;
         i = 0;
-        j = 0;
         g->stat_bar.v[0].y = g->stat_bar.v[1].y = y0;
         g->stat_bar.v[2].y = g->stat_bar.v[3].y = y1;
         do {
@@ -6918,12 +6915,12 @@ void map_draw_status_portraits(u8 alpha)
                 f32 bx;
                 f32 len;
                 g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id, 0);
-                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + j);
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * 0x57);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
                 hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp_max;
                 len = 72.0f * ((f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp / hpm);
-                bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + j));
+                bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + i * 0x57));
                 g->stat_bar.v[3].x = bx;
                 g->stat_bar.v[0].x = bx;
                 g->stat_bar.v[2].x = bx + len;
@@ -6932,20 +6929,17 @@ void map_draw_status_portraits(u8 alpha)
                     hud_draw_bar(&g->stat_bar, NULL);
                 }
             }
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x1E), 80.0f, 16.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x1E), 80.0f, 16.0f, alpha);
             i++;
-            j += 0x57;
         } while (i < 3);
     }
     } else if (g->sel_side == 2) {
         i = 0;
-        j = 0;
-        k = 0;
         do {
             if (node_of(base)->facility[i] != 0) {
                 if (node_of(base)->facility[i] == 1 || node_of(base)->facility[i] == 2) {
-                    timer_bar(g->stat_x, j, g->stat_y, MENU_NODE(base)->timer[i], alpha);
+                    timer_bar(g->stat_x, i * 0x57, g->stat_y, MENU_NODE(base)->timer[i], alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
@@ -6953,14 +6947,12 @@ void map_draw_status_portraits(u8 alpha)
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
                 }
                 g->stat_sprite.image = asset_get_image(6, (u8) (node_of(base)->facility[i] + 0xA), 0);
-                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + j);
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * 0x57);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
             }
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + j), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
             i++;
-            j += 0x57;
-            k += 2;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
         if ((MENU_NODE(base)->event == 0) && MENU_NODE(base)->facility_a != 6 && MENU_NODE(base)->facility_b != 6) {
@@ -7008,13 +7000,11 @@ void map_draw_status_portraits(u8 alpha)
     }
     if (g->sel_side != 2) {
         i = 0;
-        j = 0;
         do {
             if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id != MONSTER_NONE) {
-                MAP_NUM_A(0, (f32) (g->stat_x + 0x3F + j), (f32) (g->stat_y + g->stat_prog - 0x3A), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
+                MAP_NUM_A(0, (f32) (g->stat_x + 0x3F + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x3A), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
             }
             i++;
-            j += 0x57;
         } while (i < 3);
     }
 }
