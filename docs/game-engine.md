@@ -2531,7 +2531,12 @@ That backend code motion (the second one, after the late peephole-forward and CS
 instruction counts, dead instructions included); in a bigger loop only the blocks that run every iteration are hoisted from. Dead
 normalising instructions count: storing `hp - dmg` (`int dmg`) into a `u16` field leaves a dead `rlwinm` after the `sth` is forwarded
 to the `subf`, which made `map_script_step`'s 3-monster HP loops (cases 20 and 21) 26 instructions, so ours keeps `li 1` and the
-`0x4330` conversion constant inside them where the original hoists them. MWCC's code generation also flattens a sum of products:
+`0x4330` conversion constant inside them where the original hoists them. The original's form (lane SL218): `u16 dmg = (f32) hp_max * frac;`
+(an implicit float-to-`u16` conversion), `if (hp > dmg) field -= dmg; else field = 1;`. Every store of an `int`-typed result into a
+`u16` (`*p = *p - d`, `*p = d`, `*p = (u16) d`) gets a normalising `rlwinm` in the initial code; only a compound assignment whose
+right operand is already `u16` (`*p -= (u16) d`, `*p -= *q`) has none. And a `u16` local assigned from a float conversion is kept
+unnormalised (the raw `lwz` of the `fctiwz` slot): its compare normalises a copy (`clrlwi rT,rD,16`) and the subtract reads the raw
+register, where a `u16` local assigned from an `int` (`u16 d = (s32) f`) is normalised in place. MWCC's code generation also flattens a sum of products:
 `a*K1 + b*K2 + c*K3` is emitted as `(b + c) + a`, the parenthesised `a + (b + c)` as `(c + a) + b`.
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
