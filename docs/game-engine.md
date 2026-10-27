@@ -2494,7 +2494,10 @@ going, 101 cuts there). The cut changes what each block's scheduler sees but did
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on
 every block of more than two instructions except the prologue and epilogue blocks, and after allocation only on blocks the allocator
-changed (a deleted coalesced copy or spill code clears the block's "scheduled" flag) plus the prologue and epilogue; every other block
+changed (a deleted coalesced copy, a deleted dead instruction or spill code clears the block's "scheduled" flag; lane SL194: storing an
+`s32` into a `u8` field emits a truncating `rlwinm` whose `stb` is later forwarded to the untruncated register, and the allocator's
+deletion of that dead `rlwinm` reschedules the block, so a target block that kept its pre-allocation order stored a value that was
+already `u8`) plus the prologue and epilogue; every other block
 keeps its pre-allocation order to the end. A block-merge pass just before the first run joins straight blocks and drops a branch to
 an empty pad, so a two-instruction block left by it (a loop preheader `li i,0; mr iv,p`) is never reordered. Dependences: a
 register definition precedes every later use (edge latency = the producer's latency) and every later definition; a use precedes later
