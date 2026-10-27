@@ -175,3 +175,18 @@ Data labels that game and sound-driver code uses, with a clear meaning. The labe
 | `lbl_80195DC4` | `hud_monster_blink_timer` | ? | frame counter of the blink |
 | `lbl_8018E268` | `sd_seq_empty` | ? | an empty sequence list |
 
+
+## Effect module functions of z020 and z171 (lane SL111, 2026-10-27)
+
+Module-local (static) functions of the Gemini Elf modules, named after the library body each one is a variant of.
+
+| old | proposed | confidence | reason |
+|---|---|---|---|
+| z171 `fn_37_3F7C`, z020 `fn_10_3F38` | `fx_scr80_orbit_place_z171`, `_z020` | likely | `fx_orbit64_place_r1` for 32 streams of 9 points per elf (the scr80 orbit streams) |
+| z171 `fn_37_4348` | `fx_scr80_orbit_draw_z171` | sure | the `fx_scr80_orbit_draw_z020` body at z171's offsets |
+| z171 `fn_37_4840` | `fx_disc_draw_z171` | sure | the `fx_disc_draw_r1` body with per-elf colours |
+| z020 `fn_10_47FC` | `fx_rings2_draw_z020` | likely | draws the two rings of `fx_rings2_pair_place` (colours scaled by alpha / 128) |
+| z020 `fn_10_30CC` | `fx_mb_place_z020` | sure | the `fx_mb_place_r2` shape (16 rings of 33 points) |
+| z171 `fn_37_4E9C` | `fx_sparks80_draw_z171` | likely | `fx_sparks64_draw_z267` for the 80 rising sparks of the current elf |
+| z171 `fn_37_5C20`, z020 `fn_10_602C` | `fx_dst_sparks_draw_z171`, `_z020` | likely | the sparks at the target point, two squares per spark (second one blend 2) |
+| z171 `fn_37_6294` | `fx_ch125_rays_draw_z171` | sure | the `fx_ch125_rays_draw` body |
