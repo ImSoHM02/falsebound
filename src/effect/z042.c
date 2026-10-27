@@ -159,8 +159,8 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, struct FxVz069Work_fxvz0
  */
 static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
+    int i;
     s32 ret;
-    s32 i;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x15);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x2C);
