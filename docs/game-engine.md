@@ -2512,6 +2512,10 @@ A local `MapScene* g = &g_map;` is copy-propagated away by the front end in a fu
 `g_map + K` again, and the backend's CSE builds a fresh `lis`/`addi` base in each block after a call); in a function with a loop it
 stays a real variable, so one callee-saved base serves the whole function across the calls (lane SL203, `map_sel_panel_init`: the
 `g` local alone or the loop alone change nothing, both together give the target's single `r31` base).
+The front end's loop pass gives each array loop a pointer induction variable initialised from the array's address, and a later
+front-end CSE shares that `&array` initialiser between loops (one `addi` kept in a callee-saved register, the later loops start with
+`mr`). It only shares it between loops whose counters have the same type: an `s32` (`long`) counter's initialiser does not match an
+`int` counter's, so that loop rebuilds the address (lane SL207, `map_spawn_units`: the node loop's `s32 b` between two `int` loops).
 
 The GC/1.3.2 instruction scheduler in full (lane SL175, decoded from the x86 and reproduced on 1,047 dumped blocks). It is a list
 scheduler for one basic block at a time on the PowerPC 750 model (two picks per cycle). It runs twice: before register allocation on

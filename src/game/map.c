@@ -4485,13 +4485,11 @@ void map_spawn_units(void)
     f32 dx;
     f32 dz;
     f32 len;
-    int cnt;
     int found;
     int m;
     int k;
     int j;
     s32 b;
-    int side;
     int unit;
     int n;
 
@@ -4536,53 +4534,53 @@ void map_spawn_units(void)
             model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
         }
     }
-    cnt = 0;
+    found = 0;
     first_empty[1] = 8;
     first_empty[0] = 8;
     skipped[1] = 0;
     skipped[0] = 0;
-    for (side = 0; side < 2; side++) {
+    for (k = 0; k < 2; k++) {
         for (unit = 0; unit < 8; unit++) {
-            a = army_slot_get(side, unit);
-            g_map_units[side][unit].data = a;
+            a = army_slot_get(k, unit);
+            g_map_units[k][unit].data = a;
             if (a == NULL) {
-                if (cnt == side) {
-                    cnt++;
-                    first_empty[side] = unit & 0xFF;
+                if (found == k) {
+                    found++;
+                    first_empty[k] = unit & 0xFF;
                 }
             } else {
                 fm = formation_get(a->id >> 4, a->id & 0xF);
                 if (fm == NULL) {
-                    if (cnt == side) {
-                        cnt++;
-                        first_empty[side] = unit & 0xFF;
+                    if (found == k) {
+                        found++;
+                        first_empty[k] = unit & 0xFF;
                     }
                 } else {
-                    g_map_units[side][unit].id = fm->marshal;
-                    g_map_units[side][unit].flags = 0;
-                    g_map_units[side][unit].flags2 = 0;
-                    g_map_units[side][unit].hilite = 0;
-                    g_map_units[side][unit].base = 0xFF;
-                    g_map_units[side][unit].radius = 0.0f;
-                    g_map_units[side][unit].z = 0.0f;
-                    g_map_units[side][unit].x = 0.0f;
-                    g_map_units[side][unit].target_z = 0.0f;
-                    g_map_units[side][unit].target_x = 0.0f;
-                    g_map_units[side][unit].move_kind = 0;
-                    g_map_units[side][unit].speed_class = 0;
-                    g_map_units[side][unit].vel_y = 0.0f;
-                    g_map_units[side][unit].vel_x = 0.0f;
-                    g_map_units[side][unit].vel_z = 0.0f;
-                    g_map_units[side][unit].heading = 0.0f;
+                    g_map_units[k][unit].id = fm->marshal;
+                    g_map_units[k][unit].flags = 0;
+                    g_map_units[k][unit].flags2 = 0;
+                    g_map_units[k][unit].hilite = 0;
+                    g_map_units[k][unit].base = 0xFF;
+                    g_map_units[k][unit].radius = 0.0f;
+                    g_map_units[k][unit].z = 0.0f;
+                    g_map_units[k][unit].x = 0.0f;
+                    g_map_units[k][unit].target_z = 0.0f;
+                    g_map_units[k][unit].target_x = 0.0f;
+                    g_map_units[k][unit].move_kind = 0;
+                    g_map_units[k][unit].speed_class = 0;
+                    g_map_units[k][unit].vel_y = 0.0f;
+                    g_map_units[k][unit].vel_x = 0.0f;
+                    g_map_units[k][unit].vel_z = 0.0f;
+                    g_map_units[k][unit].heading = 0.0f;
                     if ((a->id & 0xF) >= 10) {
-                        if (cnt == side) {
-                            cnt++;
-                            first_empty[side] = unit & 0xFF;
+                        if (found == k) {
+                            found++;
+                            first_empty[k] = unit & 0xFF;
                         }
                     } else if (fm->marshal >= 0x39) {
-                        if (cnt == side) {
-                            cnt++;
-                            first_empty[side] = unit & 0xFF;
+                        if (found == k) {
+                            found++;
+                            first_empty[k] = unit & 0xFF;
                         }
                     } else {
                         m = 0;
@@ -4593,64 +4591,64 @@ void map_spawn_units(void)
                         } else if (MON_IS_ROSTER(a->monster[2].id)) {
                             m = 2;
                         }
-                        if (side == 0) {
+                        if (k == 0) {
                             map_affinity_drift(0, unit, 1);
                         }
-                        g_map_units[side][unit].radius = 10.0f * (f32) (u32) ((a->monster[m].def->size_class >> 4) & 0xF);
-                        if (script->placement[side * 8 + unit].mode == 0) {
-                            g_map_units[side][unit].target_z = 2.0f + g_map_units[2][script->placement[side * 8 + unit].base].z;
-                            g_map_units[side][unit].target_x = g_map_units[2][script->placement[side * 8 + unit].base].x;
-                            g_map_units[side][unit].base = script->placement[side * 8 + unit].base;
-                            g_map_units[side][unit].move_kind = a->monster[m].stats.move_kind;
-                            g_map_units[side][unit].speed_class = a->monster[m].stats.speed;
-                            ((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison[((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison_count] = unit;
-                            ((MapNode*) g_map_units[2][script->placement[side * 8 + unit].base].data)->garrison_count++;
-                            model_set_default_set(side * 8 + unit, 4);
-                            g_map_units[side][unit].flags &= ~1;
-                            model_set_visible(side * 8 + unit, 0);
-                            g_map_units[side][unit].z = g_map_units[2][script->placement[side * 8 + unit].base].z;
-                            g_map_units[side][unit].x = g_map_units[2][script->placement[side * 8 + unit].base].x;
-                            g_map_units[side][unit].y = g_map_units[2][script->placement[side * 8 + unit].base].y;
-                            model_set_pos(side * 8 + unit, (Vec*) &g_map_units[side][unit].x);
+                        g_map_units[k][unit].radius = 10.0f * (f32) (u32) ((a->monster[m].def->size_class >> 4) & 0xF);
+                        if (script->placement[k * 8 + unit].mode == 0) {
+                            g_map_units[k][unit].target_z = 2.0f + g_map_units[2][script->placement[k * 8 + unit].base].z;
+                            g_map_units[k][unit].target_x = g_map_units[2][script->placement[k * 8 + unit].base].x;
+                            g_map_units[k][unit].base = script->placement[k * 8 + unit].base;
+                            g_map_units[k][unit].move_kind = a->monster[m].stats.move_kind;
+                            g_map_units[k][unit].speed_class = a->monster[m].stats.speed;
+                            ((MapNode*) g_map_units[2][script->placement[k * 8 + unit].base].data)->garrison[((MapNode*) g_map_units[2][script->placement[k * 8 + unit].base].data)->garrison_count] = unit;
+                            ((MapNode*) g_map_units[2][script->placement[k * 8 + unit].base].data)->garrison_count++;
+                            model_set_default_set(k * 8 + unit, 4);
+                            g_map_units[k][unit].flags &= ~1;
+                            model_set_visible(k * 8 + unit, 0);
+                            g_map_units[k][unit].z = g_map_units[2][script->placement[k * 8 + unit].base].z;
+                            g_map_units[k][unit].x = g_map_units[2][script->placement[k * 8 + unit].base].x;
+                            g_map_units[k][unit].y = g_map_units[2][script->placement[k * 8 + unit].base].y;
+                            model_set_pos(k * 8 + unit, (Vec*) &g_map_units[k][unit].x);
                         } else {
-                            if (script->placement[side * 8 + unit].mode == 1) {
-                                g_map_units[side][unit].flags |= 1;
+                            if (script->placement[k * 8 + unit].mode == 1) {
+                                g_map_units[k][unit].flags |= 1;
                             } else {
-                                skipped[side]++;
+                                skipped[k]++;
                             }
-                            g_map_units[side][unit].z = script->placement[side * 8 + unit].z;
-                            g_map_units[side][unit].x = script->placement[side * 8 + unit].x;
-                            g_map_units[side][unit].target_z = 0.0f;
-                            g_map_units[side][unit].target_x = 0.0f;
-                            g_map_units[side][unit].move_kind = a->monster[m].stats.move_kind;
-                            g_map_units[side][unit].speed_class = a->monster[m].stats.speed;
-                            dz = g_map_units[side][unit].target_z - g_map_units[side][unit].z;
-                            dx = g_map_units[side][unit].target_x - g_map_units[side][unit].x;
+                            g_map_units[k][unit].z = script->placement[k * 8 + unit].z;
+                            g_map_units[k][unit].x = script->placement[k * 8 + unit].x;
+                            g_map_units[k][unit].target_z = 0.0f;
+                            g_map_units[k][unit].target_x = 0.0f;
+                            g_map_units[k][unit].move_kind = a->monster[m].stats.move_kind;
+                            g_map_units[k][unit].speed_class = a->monster[m].stats.speed;
+                            dz = g_map_units[k][unit].target_z - g_map_units[k][unit].z;
+                            dx = g_map_units[k][unit].target_x - g_map_units[k][unit].x;
                             len = sqrtf(dx * dx + dz * dz);
-                            g_map_units[side][unit].vel_y = 0.0f;
-                            g_map_units[side][unit].vel_x = dx / len * speed[g_map_units[side][unit].speed_class];
-                            g_map_units[side][unit].vel_z = dz / len * speed[g_map_units[side][unit].speed_class];
-                            g_map_units[side][unit].target_z = g_map_units[side][unit].z;
-                            g_map_units[side][unit].target_x = g_map_units[side][unit].x;
-                            g_map_units[side][unit].heading = atan2(g_map_units[side][unit].vel_x, g_map_units[side][unit].vel_z);
-                            model_set_pos(side * 8 + unit, (Vec*) &g_map_units[side][unit].x);
-                            model_set_rot(side * 8 + unit, (Vec*) &g_map_units[side][unit].unk38);
-                            model_set_visible(side * 8 + unit, 1);
-                            if (side == 0) {
-                                g_map_units[side][unit].flags &= ~2;
-                                model_set_default_set(side * 8 + unit, 0);
-                                g_map_units[side][unit].terrain = map_terrain_at((Vec*) &g_map_units[side][unit].x);
+                            g_map_units[k][unit].vel_y = 0.0f;
+                            g_map_units[k][unit].vel_x = dx / len * speed[g_map_units[k][unit].speed_class];
+                            g_map_units[k][unit].vel_z = dz / len * speed[g_map_units[k][unit].speed_class];
+                            g_map_units[k][unit].target_z = g_map_units[k][unit].z;
+                            g_map_units[k][unit].target_x = g_map_units[k][unit].x;
+                            g_map_units[k][unit].heading = atan2(g_map_units[k][unit].vel_x, g_map_units[k][unit].vel_z);
+                            model_set_pos(k * 8 + unit, (Vec*) &g_map_units[k][unit].x);
+                            model_set_rot(k * 8 + unit, (Vec*) &g_map_units[k][unit].unk38);
+                            model_set_visible(k * 8 + unit, 1);
+                            if (k == 0) {
+                                g_map_units[k][unit].flags &= ~2;
+                                model_set_default_set(k * 8 + unit, 0);
+                                g_map_units[k][unit].terrain = map_terrain_at((Vec*) &g_map_units[k][unit].x);
                             } else {
-                                g_map_units[side][unit].flags |= 2;
-                                model_set_default_set(side * 8 + unit, 4);
+                                g_map_units[k][unit].flags |= 2;
+                                model_set_default_set(k * 8 + unit, 4);
                             }
                         }
                     }
                 }
             }
         }
-        if (cnt == side) {
-            cnt++;
+        if (found == k) {
+            found++;
         }
     }
     g->player_units = first_empty[0] - skipped[0];
