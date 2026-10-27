@@ -9,7 +9,7 @@
 static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
-    static const Vec lpos_tpl = { 0.0f, 20.0f, 0.0f };
+    static Vec lpos_tpl = { 0.0f, 20.0f, 0.0f };
     FxB7AScratch sc;
     HSD_LightPointDesc desc;
     GXColor col;
