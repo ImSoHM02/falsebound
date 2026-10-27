@@ -15,7 +15,6 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     s16 du;
     s16 dw;
     s16 dh;
-    s16 u0;
     f32 ua;
     f32 ub;
     f32 va;
@@ -39,11 +38,12 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     f32 y2;
     f32 y3;
     f32 wid;
+    s32 hang;
 
     ot = gfx_get_ot();
     du = w->dig_u;
     dw = w->dig_w;
-    u0 = du + dw * (w->count % 10);
+    ang = (s16)(du + dw * (w->count % 10));
     dv = w->dig_v;
     dh = w->dig_h;
     dead.hdr.flags = 0;
@@ -79,8 +79,8 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 0);
     vb = (f32)(dv + dh) / w->tex_h;
-    ua = (f32)u0 / w->tex_w;
-    ub = (f32)(u0 + dw) / w->tex_w;
+    ua = (f32)ang / w->tex_w;
+    ub = (f32)(ang + dw) / w->tex_w;
     va = (f32)dv / w->tex_h;
     prim_set_tex_keep_mode(&qd.hdr, w->tex[5], 0);
     qd.v[0].uv.u = ua;
@@ -147,7 +147,7 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
         } else {
             Vec c;
 
-            ang = w->hand[i];
+            hang = w->hand[i];
             red = w->col[0];
             grn = w->col[1];
             blu = w->col[2];
@@ -156,18 +156,18 @@ static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s
             q.color.b = blu;
             q.color.a = s->halpha[i];
             math_world_to_view(&s->hpos[i], host->view, &dead.pos, &depth);
-            ang2 = ang + 0x8000;
+            ang2 = hang + 0x8000;
             c = dead.pos;
             len = w->len[i];
             wid = w->width[i];
-            sa = len * math_sin(ang);
-            ca = len * math_sin(ang + 0x4000);
+            sa = len * math_sin(hang);
+            ca = len * math_sin(hang + 0x4000);
             sb = len * math_sin(ang2);
             cb = len * math_sin(ang2 + 0x4000);
-            x0 = sa + wid * math_sin(ang - 0x4000);
-            y0 = ca + wid * math_sin(ang);
-            sa = sa + wid * math_sin(ang + 0x4000);
-            ca = ca + wid * math_sin(ang + 0x8000);
+            x0 = sa + wid * math_sin(hang - 0x4000);
+            y0 = ca + wid * math_sin(hang);
+            sa = sa + wid * math_sin(hang + 0x4000);
+            ca = ca + wid * math_sin(hang + 0x8000);
             x2 = sb + wid * math_sin(ang2 - 0x4000);
             y2 = cb + wid * math_sin(ang2);
             sb = sb + wid * math_sin(ang2 + 0x4000);

@@ -7,6 +7,7 @@
  */
 static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
 {
+    s32 ang;
     FxRect1C r1;
     FxRect1C r2;
     FxQuad1C q;
@@ -16,13 +17,15 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     f32 depth[2];
     GfxOT* ot;
     GameTexBuf* tex;
+    s32 j;
     s32 spin;
     f32 hx;
     f32 hy;
+    f32 du;
     f32 u;
     f32 v;
     s32 i;
-    s32 j;
+    u8 alpha;
     s32 a0;
     s32 a1;
     s32 a2;
@@ -37,6 +40,7 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
     hx = 0.5f * w->cell.x;
     hy = 0.5f * w->cell.y;
     seed = 0x8532;
+    du = 0.16666667f;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -103,7 +107,8 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
             a1 = spin * (seed % 5) + 0x4358;
             a2 = spin * (seed % 7) + 0x3314;
             a3 = spin * (seed % 4) + 0x7872;
-            if (s->galpha != 0) {
+            alpha = s->galpha;
+            if (alpha != 0) {
                 u = 1.0f + 2.0f * (f32)i / 12.0f;
                 v = 2.0f * (f32)j / 12.0f;
                 cr = w->gcol[0];
@@ -112,15 +117,15 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
                 q.color.r = cr;
                 q.color.g = cg;
                 q.color.b = cb;
-                q.color.a = s->galpha;
+                q.color.a = alpha;
                 q.v[0].uv.u = u;
                 q.v[0].uv.v = v;
-                q.v[1].uv.u = u + 0.16666667f;
+                q.v[1].uv.u = u + du;
                 q.v[1].uv.v = v;
-                q.v[2].uv.u = u + 0.16666667f;
-                q.v[2].uv.v = v + 0.16666667f;
+                q.v[2].uv.u = u + du;
+                q.v[2].uv.v = v + du;
                 q.v[3].uv.u = u;
-                q.v[3].uv.v = v + 0.16666667f;
+                q.v[3].uv.v = v + du;
                 if (w->wave != 0) {
                     p[0] = s->pts[i][j];
                     p[1] = s->pts[i + 1][j];
@@ -137,10 +142,10 @@ static void fx_b19_grid_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)
                     p[3].y += w->cell.y;
                 }
                 if (w->mode > 1) {
-                    a0 += seed;
-                    off[0].x = hx * math_sin(a0);
-                    off[0].y = hy * math_sin(a0);
-                    off[0].z = hx * math_sin(a0 + 0x4000);
+                    ang = a0 + seed;
+                    off[0].x = hx * math_sin(ang);
+                    off[0].y = hy * math_sin(ang);
+                    off[0].z = hx * math_sin(ang + 0x4000);
                     a1 += seed;
                     off[1].x = hx * math_sin(a1);
                     off[1].y = hy * math_sin(a1);
