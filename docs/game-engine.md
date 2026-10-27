@@ -2472,7 +2472,11 @@ removed only when none of its uses is itself a copy, so leaf copies go first and
 sibling leaf copies of one value go in the same run). A copy whose source is clobbered before a use (the result of the first
 `math_sin` across the second call) is never removed. The front end flattens copies of copies (`dx1 = c; dx3 = dx1;` reaches the back
 end as two copies of `c`), and inline helpers' return values and parameters are substituted at inline time, so source code cannot
-build a chain more than one written copy deep below a variable. (2) A long straight-line block is cut into two basic blocks at a
+build a chain more than one written copy deep below a variable. Lane SL178 added: copies of a parameter are flattened the same way
+(`wk1 = k; wk0 = wk1;` becomes two copies of `k`'s parameter register), so with two propagation runs before allocation a copy survives
+only at the top of a three-link chain, and the only link the front end cannot see is a call's own result temp: in practice the only
+surviving FPR copies are call-result copies (and parameter copies of values live across calls). After allocation nothing else removes
+instructions: the allocator deletes coalesced copies and the post-RA peephole only rewrites operands. (2) A long straight-line block is cut into two basic blocks at a
 statement boundary as soon as its initial-code instruction count passes 100 (`fx_line_quads`' output stores: 100 after `out[9]` keeps
 going, 101 cuts there). The cut changes what each block's scheduler sees but did not change the order of the earlier instructions.
 
