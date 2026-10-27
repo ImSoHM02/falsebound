@@ -2606,6 +2606,11 @@ passed to a parameter of the other type gets its own converted IV. The side inde
 `army_slot_get(s32 side, int slot)` and the side counters of its callers in `map_spawn_units`, `scene_register_assets` and
 `map_stage_setup` (with an `int` parameter the latter two lose their match).
 
+Inlined-call arguments (lane SL230, `map_draw_base_list`): an argument expression of an inlined helper (`map_refill_affordable(g->unkC47)`)
+becomes an inline-time temp with its own vreg number; writing it as an assignment to a named local (`map_refill_affordable(i = g->unkC47)`)
+makes the parameter a web of that local instead, which changes only that value's register (r22 to the target's r28/r26 here). A field
+re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
+
 ---
 
 ## 9. Open questions
