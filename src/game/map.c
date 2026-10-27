@@ -811,18 +811,63 @@ void map_enter(int resume)
     }
 }
 
+/* Drops each visible unit's range ring onto the terrain and draws it (inlined into map_draw_3d: its counters are
+ * the helper's own locals, which the allocator numbers above the caller's loops). */
+static void unit_rings_draw(void)
+{
+    int side;
+    int i;
+    int k;
+    Vec p;
+
+    for (side = 0; side < 3; side++) {
+        for (i = 0; i < 8; i++) {
+            if (TestBit(g_map_units[side][i].flags, 0)
+                && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && model_get_visible_flag(i + 0x1E) != 0))) {
+                for (k = 0; k < 32; k++) {
+                    p.x = g_map_units[side][i].ring[k].x + UNIT_XF(&g_map_units[side][i])->pos.x;
+                    p.z = g_map_units[side][i].ring[k].z + UNIT_XF(&g_map_units[side][i])->pos.z;
+                    if (map_terrain_at(&p) == 2 && p.y < 0.0f) {
+                        p.y = 0.0f;
+                    }
+                    g_map_units[side][i].ring[k].y = p.y + g_map_units[side][i].ring_pulse;
+                }
+                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].unkBC, (MtxPtr) g_map_units[side][i].unk68);
+            }
+        }
+    }
+}
+
+/* Builds the pointer's ground ring (32 points on the terrain) and draws it with the pointer arrow; inlined into
+ * map_draw_3d with its own scene pointer (the mid-function `addi rX,r30,0`). */
+static void pointer_ring_draw(void)
+{
+    MapScene* q;
+    int k;
+    Vec v;
+
+    q = &g_map;
+    q->pointer.ring_radius = q->pointer.margin;
+    for (k = 0; k < 32; k++) {
+        q->pointer.ring[k].x = q->pointer.ring_radius * math_sin((s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f));
+        q->pointer.ring[k].z = q->pointer.ring_radius * math_sin((s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f) + 0x4000);
+        v.x = q->pointer.ring[k].x + q->pointer.dest.x;
+        v.z = q->pointer.ring[k].z + q->pointer.dest.z;
+        if (map_terrain_at(&v) == 2 && v.y < 0.0f) {
+            v.y = 0.0f;
+        }
+        q->pointer.ring[k].y = v.y + q->pointer.unk5AC;
+    }
+    hud_draw_line_strip((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4)); /* x64-safe: pointer-free prefix */
+    map_draw_pointer_arrow(XFORM_4008(q, 0x308));
+}
+
 void map_draw_3d(void)
 {
     MapScene* g = &g_map;
-    int i;
-    int k;
     int side;
+    int i;
     int count;
-    int slot;
-    int ang;
-    Vec p;
-    Vec v;
-    MapScene* q;
 
     if (g->unk4 == 0) {
         hud_xform_reset(XFORM_4008(g, 0x2AC));
@@ -850,8 +895,7 @@ void map_draw_3d(void)
             count = g->enemy_units;
         }
         for (i = 0; i < count; i++) {
-            UNIT_SPARK_XF(&g_map_units[side][i])->pos = g_map_units[side][i].pos;
-            UNIT_XF(&g_map_units[side][i])->pos = UNIT_SPARK_XF(&g_map_units[side][i])->pos;
+            UNIT_XF(&g_map_units[side][i])->pos = UNIT_SPARK_XF(&g_map_units[side][i])->pos = g_map_units[side][i].pos;
             UNIT_XF(&g_map_units[side][i])->pos.y = 0.0f;
             hud_xform_build((HudXform*) g_map_units[side][i].unk68);
             hud_xform_build((HudXform*) &g_map_units[side][i].spark_view);
@@ -874,38 +918,11 @@ void map_draw_3d(void)
         model_set_frame0(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * 0x708 + g->minute * 0x1E));
         g->flags &= ~0x40000000;
     }
-    for (side = 0; side < 3; side++) {
-        for (i = 0; i < 8; i++) {
-            if (TestBit(g_map_units[side][i].flags, 0)
-                && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && model_get_visible_flag(i + 0x1E) != 0))) {
-                for (k = 0; k < 32; k++) {
-                    p.x = g_map_units[side][i].ring[k].x + UNIT_XF(&g_map_units[side][i])->pos.x;
-                    p.z = g_map_units[side][i].ring[k].z + UNIT_XF(&g_map_units[side][i])->pos.z;
-                    if (map_terrain_at(&p) == 2 && p.y < 0.0f) {
-                        p.y = 0.0f;
-                    }
-                    g_map_units[side][i].ring[k].y = p.y + g_map_units[side][i].ring_pulse;
-                }
-                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].unkBC, (MtxPtr) g_map_units[side][i].unk68);
-            }
-        }
-    }
+    unit_rings_draw();
+
     map_draw_range_ring();
-    q = &g_map;
-    q->pointer.ring_radius = q->pointer.margin;
-    for (k = 0; k < 32; k++) {
-        ang = (s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f);
-        q->pointer.ring[k].x = q->pointer.ring_radius * math_sin(ang);
-        q->pointer.ring[k].z = q->pointer.ring_radius * math_sin(ang + 0x4000);
-        v.x = q->pointer.ring[k].x + q->pointer.dest.x;
-        v.z = q->pointer.ring[k].z + q->pointer.dest.z;
-        if (map_terrain_at(&v) == 2 && v.y < 0.0f) {
-            v.y = 0.0f;
-        }
-        q->pointer.ring[k].y = v.y + q->pointer.unk5AC;
-    }
-    hud_draw_line_strip((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4)); /* x64-safe: pointer-free prefix */
-    map_draw_pointer_arrow(XFORM_4008(q, 0x308));
+    pointer_ring_draw();
+
     map_fx_update();
     if ((g->mode == 0 && g->phase == 1) || (g->mode == 2 && g->phase == 0xB)) {
         g->link_from = g->pointer.dest;
