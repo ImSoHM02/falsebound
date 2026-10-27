@@ -2028,29 +2028,29 @@ void battle_turn_step(s32 side, s32 mon)
             return;
         case 0x31:
             BC_WAIT();
-            if (effect_module_search(-1, -1, 1) == NULL) {
-                b->phase = 0x32;
-        case 0x32:
-                {
-                    s32 all;
-                    s32 s;
-                    s32 m;
-                    ms = battle_mon_model_slot(side, mon);
-                    all = b->unk3D8;
-                    model_play_set(ms, 3);
-                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
-                    effect_set_delay(b->unk3F0, 1);
-                    b->unk3EC = 0;
-                    while (battle_mask_pop(&all, &s, &m) != 0) {
-                        if (battle_special_lands(side, mon, s, m) != 0) {
-                            b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
-                        }
-                    }
-                    b->phase = 0x33;
-                    return;
+            if (effect_module_search(-1, -1, 1) != NULL) {
+                break;
+            }
+            b->phase = 0x32;
+            /* fallthrough */
+        case 0x32: {
+            s32 all;
+            s32 s;
+            s32 m;
+            ms = battle_mon_model_slot(side, mon);
+            all = b->unk3D8;
+            model_play_set(ms, 3);
+            b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->unk3D8, b->acting_latch);
+            effect_set_delay(b->unk3F0, 1);
+            b->unk3EC = 0;
+            while (battle_mask_pop(&all, &s, &m) != 0) {
+                if (battle_special_lands(side, mon, s, m) != 0) {
+                    b->unk3EC = b->unk3EC | ((1 << m) << (s * 8));
                 }
             }
-            break;
+            b->phase = 0x33;
+        }
+            /* fallthrough */
         case 0x33:
             if (battle_run_special_status(side, mon, b->unk3D8, b->unk3EC) != 0) {
                 b->phase = 0x34;
@@ -2237,10 +2237,10 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase = 8;
             /* fallthrough */
         case 0x8:
+            handled = 0;
             b->unk3F4 = 0;
             b->unk3F8 = 0;
             e = battle_menu[1].e;
-            handled = 0;
             b->banner = 2;
             battle_menu_row_build(NULL, side, mon, 1, 0, 0);
             for (i = 0; i < 7; i++, e++) {
@@ -2732,7 +2732,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x69:
-            if (snd_group_loaded(b->unk3FC + (side * 3 + 1)) != 0 && dvd_any_pending() == 0) {
+            if (snd_group_loaded(b->unk3FC + side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 effect_slot_set_pause(b->unk3F0, 0);
                 battle_cam_fit_positions();
                 battle_cam_place(0, 0, 0);
@@ -2779,7 +2779,8 @@ void battle_turn_step(s32 side, s32 mon)
             v = sk->value;
             b->unk3F4 = v;
             b->phase = 0x6B;
-            b->unk3F8 = (v + side * 3) - 0xA1;
+            v += side * 3;
+            b->unk3F8 = v - 0xA1;
             b->timer = 0;
             b->fl.hud4 = 0;
             return;
@@ -2878,7 +2879,8 @@ void battle_turn_step(s32 side, s32 mon)
                             v = -1;
                         }
                         t = cur + v;
-                        b->unk3F8 = (t + 3) % 3;
+                        t = (t + 3) % 3;
+                        b->unk3F8 = t;
                         snd_play(0x9006);
                         return;
                     }
@@ -2889,7 +2891,8 @@ void battle_turn_step(s32 side, s32 mon)
                             v = -1;
                         }
                         t = cur + v;
-                        b->unk3FC = (t + 3) % 3;
+                        t = (t + 3) % 3;
+                        b->unk3FC = t;
                         snd_play(0x9004);
                         return;
                     }
@@ -2925,7 +2928,8 @@ void battle_turn_step(s32 side, s32 mon)
                             v = -1;
                         }
                         t = cur + v;
-                        b->unk3FD = (t + 3) % 3;
+                        t = (t + 3) % 3;
+                        b->unk3FD = t;
                         snd_play(0x9006);
                         return;
                     }
@@ -2936,7 +2940,8 @@ void battle_turn_step(s32 side, s32 mon)
                             v = -1;
                         }
                         t = cur + v;
-                        b->unk3FC = (t + 3) % 3;
+                        t = (t + 3) % 3;
+                        b->unk3FC = t;
                         snd_play(0x9004);
                         return;
                     }
@@ -2944,9 +2949,9 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0xA:
+            b->unk3F4 = bm->energy * 0x14 + 0x32;
             b->unk3F8 = 0;
             b->banner = 3;
-            b->unk3F4 = bm->energy * 0x14 + 0x32;
             bm->energy = 0;
             b->phase = 0x71;
             b->timer = 0x1E;
