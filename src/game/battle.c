@@ -1777,8 +1777,9 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             case 2:
+                v = b->acting_latch;
                 b->phase = kind + 0x1C;
-                b->unk3D8 = b->acting_latch;
+                b->unk3D8 = v;
                 return;
             case 3:
                 b->unk3FC = 1;
@@ -2356,8 +2357,9 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = kind + 0x45;
                 return;
             case 2:
+                v = b->acting_latch;
                 b->phase = kind + 0x45;
-                b->unk3D8 = b->acting_latch;
+                b->unk3D8 = v;
                 return;
             case 3:
                 b->unk3FC = 1;
