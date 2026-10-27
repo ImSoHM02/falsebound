@@ -68,7 +68,7 @@ int game_set_flags(u32 v);
 int game_get_story(void);
 int game_get_mission(void);
 int mission_get_stage(void);
-ArmySlot* army_slot_get(int side, int slot);
+ArmySlot* army_slot_get(s32 side, int slot);
 Formation* formation_get(int side, int formation);
 void dbg_var_set(int scene, int value);
 void scene_request_replace(int scene, int arg);

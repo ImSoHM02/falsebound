@@ -4477,7 +4477,7 @@ void map_spawn_units(void)
     f32 len;
     int found;
     int m;
-    int k;
+    s32 k;
     int j;
     s32 b;
     int unit;

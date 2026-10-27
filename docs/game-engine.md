@@ -2600,6 +2600,12 @@ the highest vreg, and the temps of the first-referenced variable lie above those
 local's `= 0` never is, whatever the form (fresh counter, `k = s.f = 0`, `k = s.blend`, `s.f = k` after `k = 0`: all keep their own
 `li`). A later web whose earlier web was copy-propagated away is not a temp: the remaining web is the named one.
 
+Loop counter types (lane SL226): the frontend shares one temp for the start address of several loops' pointer IVs over the
+same array only when the loops' counters have the same type (`int` and `s32`/`long` loops are kept apart), and a counter
+passed to a parameter of the other type gets its own converted IV. The side index of the army code is `s32` throughout:
+`army_slot_get(s32 side, int slot)` and the side counters of its callers in `map_spawn_units`, `scene_register_assets` and
+`map_stage_setup` (with an `int` parameter the latter two lose their match).
+
 ---
 
 ## 9. Open questions

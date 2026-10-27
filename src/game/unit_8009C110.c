@@ -1212,7 +1212,7 @@ void scene_register_assets(int scene)
     int i;
     int j;
     int k;
-    int side;
+    s32 side;
 
     switch (scene) {
     case 0:
@@ -1290,7 +1290,7 @@ void map_stage_setup(int arg)
     int reload;
     int flag_a;
     int flag_b;
-    int i;
+    s32 i;
     int j;
     int k;
     int b;
