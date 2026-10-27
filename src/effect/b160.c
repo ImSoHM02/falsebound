@@ -15,6 +15,7 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x3018 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x367C */
 #include "effect/lib/common/light_step.inc"
+#include "effect/lib/common/shake_step.inc"
 #include "effect/lib/debris/fx_motes_step.inc" /* @text 0x3EA8 */
 #include "effect/lib/bolt/fx_cbolts_step.inc" /* @text 0x4678 */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x5008 */
@@ -49,20 +50,18 @@ typedef struct B160Work {
     /* 0x34B8 */ u8 noise[256];
 } B160Work;
 
-s32 _unresolved(B160Work* w, s32 cmd)
+s32 _unresolved(void* arg, s32 cmd)
 {
+    B160Work* w = arg;
     GfxOT* ot;
     Vec tv;
     Vec v;
-    Vec sv;
-    f32 d;
     f32 hgt;
     f32 hgt2;
     s32 i;
     s32 j;
-    s32 tick;
     s32 slot;
-    s8 dly;
+    u8 dly;
     s8 lf;
     u8* np;
 
@@ -71,7 +70,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B160Work));
+        memset(arg, 0, sizeof(B160Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
         battle_model_center(w->target, &tv);
@@ -116,7 +115,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
         w->light.color = (GXColor){ 0x40, 0xC0, 0xFF, 0xFF };
         w->light.attach = 0;
         w->light.handle = w->target;
-        for (i = 0; i < 6; i++) {
+        for (j = 0; j < 6; j++) {
             slot = fx_find_free_cbolt(w->cbolts, 6);
             if (slot >= 0) {
                 w->cbolts[slot].life_max = 0x8C;
@@ -150,7 +149,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
         w->discs[0].pos = v;
-        w->discs[0].pos.y = w->discs[0].pos.y + 6.0f;
+        w->discs[0].pos.y += 6.0f;
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
             w->discs[slot].life_max = 1;
@@ -164,14 +163,13 @@ s32 _unresolved(B160Work* w, s32 cmd)
             w->discs[slot].width = 2.5f;
             w->discs[slot].dradius = 0.0f;
             w->discs[slot].pos = v;
-            w->discs[slot].pos.y = w->discs[slot].pos.y + 15.0f;
+            w->discs[slot].pos.y += 15.0f;
         }
-        for (i = 0; i < 120; i++) {
+        for (j = 0; j < 120; j++) {
             slot = fx_find_free_mote(w->motes, 120);
             if (slot >= 0) {
                 dly = ((rand() >> 4) & 0xF) + 0x12;
-                w->motes[slot].life_max = 0x26;
-                w->motes[slot].life = 0x26;
+                w->motes[slot].life = w->motes[slot].life_max = 0x26;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex[1];
@@ -299,36 +297,7 @@ s32 _unresolved(B160Work* w, s32 cmd)
     }
     fx_light_step(&w->light);
     fx_burst_step(&w->burst, ot, w->frame);
-    if (w->shake.life == 0) {
-        tick = 0;
-    } else if (w->shake.delay != 0) {
-        w->shake.delay--;
-        tick = 0;
-    } else {
-        w->shake.life--;
-        tick = 1;
-    }
-    if (tick != 0) {
-        if (w->shake.life == 0) {
-            cam_set_eye(-1, &w->shake.eye);
-            cam_set_interest(-1, &w->shake.interest);
-        } else {
-            if (((w->shake.life_max - w->shake.life) & 1) != 0) {
-                if (w->shake.factor != 0.0f) {
-                    w->shake.amp = w->shake.amp * w->shake.factor;
-                }
-                d = -w->shake.amp;
-            } else {
-                d = w->shake.amp;
-            }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
-        }
-    }
+    fx_cam_shake_step(&w->shake);
     fx_discs_step(w->discs, ot, 3);
     fx_rings_step(w->rings, ot, 3);
     fx_cbolts_step(w->cbolts, ot, 6);
