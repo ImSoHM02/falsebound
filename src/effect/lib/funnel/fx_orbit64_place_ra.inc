@@ -9,27 +9,27 @@
 static void fx_orbit64_place_ra(void* unused, FxOrbit64Work_ra* w, FxOrbit64Scratch_ra* s)
 {
     s32 i;
+    s32 n;
+    s32 t27;
+    s32 t28;
     s32 k;
     s32 t24;
-    s32 t28;
+    s32 t23;
     s32 t22;
-    f32 k2cc = RA_OP_K;
-    Vec pt;
+    s32 b1;
     s32 b2;
-    s32 n;
-    Vec cam;
-    s32 ang;
     s32 v1;
     s32 v2;
     s32 v3;
-    s32 b1;
-    s32 t27;
-    s32 q;
     s32 v4;
-    s32 t23;
+    s32 ang;
+    s32 a;
+    s32 q;
     f32 f;
     f32 g;
-    s32 a;
+    f32 k2cc = RA_OP_K;
+    Vec pt;
+    Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 64; i++) {
@@ -66,10 +66,10 @@ static void fx_orbit64_place_ra(void* unused, FxOrbit64Work_ra* w, FxOrbit64Scra
             } else {
                 ang = t24;
             }
-            a = ang + (v1 + v2);
+            a = ang + v1 + v2;
             g = f * math_sin(a + 0x4000);
             f = f * math_sin(a);
-            a = t23 + (v3 + v4);
+            a = t23 + v3 + v4;
             pt.x = f * math_sin(a);
             pt.y = g;
             pt.z = f * math_sin(a + 0x4000);
