@@ -8,24 +8,8 @@
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
+#include "effect/lib/rite/fx_b022_init_dead.inc"
 
-/* @text 0x388 fn_72_388 (size 0x1F8) */
-
-#define FXTI_NAME fn_72_388
-#define FXTI_SPREAD 0x5000
-#define FXTI_BASE 0x200
-#define FXTI_SPEED 0x28
-#define FXTI_RADIUS 24.0f
-#define FXTI_WIDTH 0.8f
-#define FXTI_K32C 0.3f
-#define FXTI_STEP 0x400
-#define FXTI_COL_A0 0x40
-#define FXTI_COL_A1 0x60
-#define FXTI_COL_A2 0x80
-#define FXTI_COL_B0 0x40
-#define FXTI_COL_B1 0x60
-#define FXTI_COL_B2 0x80
-#include "effect/lib/trail/fx_trail_init_b022.inc"
 
 /*
  * The six-pillar effect of b022 (bodies local to the module): nine stacked rings rising along the line from the
@@ -156,261 +140,6 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
 static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s);
 
 
-/* @text 0x580 */
-/*
- * Start state (proposed name fx_b022_init): loads three textures (5 when one is missing, else 0), resets the
- * controller's scale and fills the work area: rates, sizes and the six-entry colour tables of every part.
- */
-static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
-{
-    s32 ret;
-    s32 i;
-    s32 k;
-    s32 m;
-    u8 r0;
-    u8 g0;
-    u8 b0;
-    u8 r1;
-    u8 g1;
-    u8 b1;
-
-    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
-    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x12);
-    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x25);
-    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
-        ret = 0;
-    } else {
-        ret = 5;
-    }
-    ctl->scale.x = 1.0f;
-    ctl->scale.y = 1.0f;
-    ctl->scale.z = 1.0f;
-    w->frame = 0;
-    w->stage = 0;
-    w->autop = 0;
-    w->fade_a = 0x4000;
-    w->rate_a = 0x800;
-    w->fade_b = 0x4000;
-    w->rate_b = 0x800;
-    w->fade_c = 0x4000;
-    w->rate_c = 0x600;
-    w->prog_u = 0;
-    w->rate_u = 0x800;
-    w->rmax_u = 2.0f;
-    w->su = 1;
-    w->sv = 0x10;
-    w->tw = 0x80;
-    w->th = 0x80;
-    w->du = (w->tw / 16) * 2;
-    w->dv = (w->th / 8) * 2;
-    w->cu1[0] = 0x30;
-    w->cu1[1] = 0x30;
-    w->cu1[2] = 0x80;
-    w->cu1[3] = 0x80;
-    w->cu2[0] = 0x30;
-    w->cu2[1] = 0x30;
-    w->cu2[2] = 0x80;
-    w->cu2[3] = 0x80;
-    for (i = 0; i < 6; i++) {
-        w->prog_c[i] = 0;
-        switch (i) {
-        case 0:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0; b1 = 0x80;
-            break;
-        case 1:
-            r0 = 0x70; g0 = 0x80; b0 = 0x70; r1 = 0; g1 = 0x80; b1 = 0x20;
-            break;
-        case 2:
-            r0 = 0x80; g0 = 0x70; b0 = 0x70; r1 = 0x80; g1 = 0x20; b1 = 0;
-            break;
-        case 3:
-            r0 = 0x80; g0 = 0x80; b0 = 0x70; r1 = 0x80; g1 = 0x80; b1 = 0;
-            break;
-        case 4:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
-            break;
-        default:
-            r0 = 0x80; g0 = 0x70; b0 = 0x80; r1 = 0x80; g1 = 0x20; b1 = 0x80;
-            break;
-        }
-        w->cc[0][i] = r0;
-        w->cc[1][i] = g0;
-        w->cc[2][i] = b0;
-        w->cc[3][i] = 0x80;
-        w->cc[4][i] = r1;
-        w->cc[5][i] = g1;
-        w->cc[6][i] = b1;
-        w->cc[7][i] = 0x80;
-    }
-    w->rate_c6 = w->rate_u;
-    w->wl = 0.5f;
-    w->kl = 4.0f;
-    w->rad_c = 6.0f;
-    w->spin_c = 2048.0f;
-    w->s88[0] = 1;
-    w->s88[1] = 0x10;
-    w->s88[2] = 0x80;
-    w->s88[3] = 0x80;
-    w->s88[4] = 0;
-    w->s88[5] = 0;
-    for (i = 0; i < 6; i++) {
-        switch (i) {
-        case 0:
-            r0 = 0xE0; g0 = 0xE0; b0 = 0xFF; r1 = 0; g1 = 0x20; b1 = 0x80;
-            break;
-        case 1:
-            r0 = 0xE0; g0 = 0xFF; b0 = 0xE0; r1 = 0; g1 = 0x80; b1 = 0x20;
-            break;
-        case 2:
-            r0 = 0xFF; g0 = 0xE0; b0 = 0xE0; r1 = 0x80; g1 = 0x20; b1 = 0;
-            break;
-        case 3:
-            r0 = 0xFF; g0 = 0xFF; b0 = 0xE0; r1 = 0x80; g1 = 0x80; b1 = 0;
-            break;
-        case 4:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
-            break;
-        default:
-            r0 = 0xFF; g0 = 0xE0; b0 = 0xFF; r1 = 0x80; g1 = 0x20; b1 = 0x80;
-            break;
-        }
-        w->cd[0][i] = r0;
-        w->cd[1][i] = g0;
-        w->cd[2][i] = b0;
-        w->cd[3][i] = 0x80;
-        w->cd[4][i] = r1;
-        w->cd[5][i] = g1;
-        w->cd[6][i] = b1;
-        w->cd[7][i] = 0x60;
-        w->kd[i] = 0.0f;
-    }
-    w->ra_d = 5.0f;
-    w->rb_d = 12.0f;
-    w->ph_d = 0x555;
-    w->amp_d = 1.05f;
-    w->prog_d = 0;
-    w->rate_d = 0x100;
-    w->prog_r[0] = 0;
-    w->prog_r[1] = -0x1000;
-    w->prog_r[2] = -0x2000;
-    w->prog_r[3] = -0x3000;
-    w->prog_r[4] = -0x4000;
-    w->prog_r[5] = -0x5000;
-    w->rate_r = 0x400;
-    w->r0_r = 2.0f;
-    w->r1_r = 16.0f;
-    w->w0_r = 4.0f;
-    w->w1_r = 8.0f;
-    w->s1ac[0] = 0x80;
-    w->s1ac[1] = 0x40;
-    w->s1ac[2] = 0;
-    w->s1ac[3] = 0;
-    w->s1ac[4] = 0x20;
-    w->s1ac[5] = 0x40;
-    for (k = 0; k < 6; k++) {
-        switch (k) {
-        case 0:
-            r0 = 0x20; g0 = 0x40; b0 = 0xFF;
-            break;
-        case 1:
-            r0 = 0x20; g0 = 0xFF; b0 = 0x40;
-            break;
-        case 2:
-            r0 = 0xFF; g0 = 0x40; b0 = 0x20;
-            break;
-        case 3:
-            r0 = 0xFF; g0 = 0xFF; b0 = 0x40;
-            break;
-        case 4:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80;
-            break;
-        default:
-            r0 = 0xFF; g0 = 0x40; b0 = 0xFF;
-            break;
-        }
-        w->cr[0][k] = r0;
-        w->cr[1][k] = g0;
-        w->cr[2][k] = b0;
-        w->ar = 0x80;
-    }
-    for (m = 0; m < 6; m++) {
-        w->prog_h[m] = 0;
-        w->flag_h[m] = 0;
-        switch (m) {
-        case 0:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x20; b1 = 0x80;
-            break;
-        case 1:
-            r0 = 0x70; g0 = 0x80; b0 = 0x70; r1 = 0; g1 = 0x80; b1 = 0x20;
-            break;
-        case 2:
-            r0 = 0x80; g0 = 0x70; b0 = 0x70; r1 = 0x80; g1 = 0x20; b1 = 0;
-            break;
-        case 3:
-            r0 = 0x80; g0 = 0x80; b0 = 0x70; r1 = 0x80; g1 = 0x80; b1 = 0;
-            break;
-        case 4:
-            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
-            break;
-        default:
-            r0 = 0x80; g0 = 0x70; b0 = 0x80; r1 = 0x80; g1 = 0x20; b1 = 0x80;
-            break;
-        }
-        w->ch[0][m] = r0;
-        w->ch[1][m] = g0;
-        w->ch[2][m] = b0;
-        w->ch2[0][m] = r1;
-        w->ch2[1][m] = g1;
-        w->ch2[2][m] = b1;
-    }
-    w->ah = 0xFF;
-    w->rate_h = 0x800;
-    w->spin_h = 0x150;
-    w->rad_h = 24.0f;
-    w->wa_h = 0.0f;
-    w->wb_h = 1.0f;
-    w->s204[0] = 0x80;
-    w->s204[1] = 0x80;
-    w->s204[2] = 0;
-    w->s204[3] = 0;
-    w->s204[4] = 0x20;
-    w->s204[5] = 0x20;
-    for (i = 0; i < 6; i++) {
-        w->prog_l[i] = 0;
-        switch (i) {
-        case 0:
-            r0 = 0x40; g0 = 0x40; b0 = 0x80; r1 = 0; g1 = 0x10; b1 = 0x80;
-            break;
-        case 1:
-            r0 = 0x40; g0 = 0x80; b0 = 0x40; r1 = 0; g1 = 0x80; b1 = 0x10;
-            break;
-        case 2:
-            r0 = 0x80; g0 = 0x40; b0 = 0x40; r1 = 0x80; g1 = 0x10; b1 = 0;
-            break;
-        case 3:
-            r0 = 0x80; g0 = 0x80; b0 = 0x40; r1 = 0x80; g1 = 0x80; b1 = 0x10;
-            break;
-        case 4:
-            r0 = 0x40; g0 = 0x40; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
-            break;
-        default:
-            r0 = 0x80; g0 = 0x40; b0 = 0x80; r1 = 0x80; g1 = 0x10; b1 = 0x80;
-            break;
-        }
-        w->cl[0][i] = r0;
-        w->cl[1][i] = g0;
-        w->cl[2][i] = b0;
-        w->cl[3][i] = r1;
-        w->cl[4][i] = g1;
-        w->cl[5][i] = b1;
-        w->cl[6][i] = 0x80;
-    }
-    w->k0_l = 64.0f;
-    w->k1_l = 10.0f;
-    w->ph_l = 0x555;
-    w->rate_l = 0x200;
-    return ret;
-}
 
 #include "effect/lib/line/fx_line_quads.inc" /* @text 0xD4C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1150 */
@@ -1067,6 +796,7 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
         a0 += 0x863;
     }
 }
+#include "effect/lib/trail/fx_trail_init_lib.inc"
 
 /* @text 0x35D8 */
 /*
@@ -1340,6 +1070,8 @@ static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s)
 #include "effect/lib/trail/fx_trails_draw.inc" /* @text 0x4734 */
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w);
+static s32 fn_72_388(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x358) */
 
 /* The controller of b022: the wave controller, the effect at +0x30C and the trail work area after it. */
@@ -1433,5 +1165,280 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }
+    return ret;
+}
+
+
+/* @text 0x388 fn_72_388 (size 0x1F8) */
+
+#define FXTI_NAME fn_72_388
+#define FXTI_SPREAD 0x5000
+#define FXTI_BASE 0x200
+#define FXTI_SPEED 0x28
+#define FXTI_RADIUS 24.0f
+#define FXTI_WIDTH 0.8f
+#define FXTI_K32C 0.3f
+#define FXTI_STEP 0x400
+#define FXTI_COL_A0 0x40
+#define FXTI_COL_A1 0x60
+#define FXTI_COL_A2 0x80
+#define FXTI_COL_B0 0x40
+#define FXTI_COL_B1 0x60
+#define FXTI_COL_B2 0x80
+#include "effect/lib/trail/fx_trail_init_b022.inc"
+
+/* @text 0x580 */
+/*
+ * Start state (proposed name fx_b022_init): loads three textures (5 when one is missing, else 0), resets the
+ * controller's scale and fills the work area: rates, sizes and the six-entry colour tables of every part.
+ */
+static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
+{
+    s32 ret;
+    s32 i;
+    s32 k;
+    s32 m;
+    u8 r0;
+    u8 g0;
+    u8 b0;
+    u8 r1;
+    u8 g1;
+    u8 b1;
+
+    w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
+    w->tex = (GameTexBuf*)asset_get_image(4, 0, 0x12);
+    w->tex2 = (GameTexBuf*)asset_get_image(4, 0, 0x25);
+    if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
+        ret = 0;
+    } else {
+        ret = 5;
+    }
+    ctl->scale.x = 1.0f;
+    ctl->scale.y = 1.0f;
+    ctl->scale.z = 1.0f;
+    w->frame = 0;
+    w->stage = 0;
+    w->autop = 0;
+    w->fade_a = 0x4000;
+    w->rate_a = 0x800;
+    w->fade_b = 0x4000;
+    w->rate_b = 0x800;
+    w->fade_c = 0x4000;
+    w->rate_c = 0x600;
+    w->prog_u = 0;
+    w->rate_u = 0x800;
+    w->rmax_u = 2.0f;
+    w->su = 1;
+    w->sv = 0x10;
+    w->tw = 0x80;
+    w->th = 0x80;
+    w->du = (w->tw / 16) * 2;
+    w->dv = (w->th / 8) * 2;
+    w->cu1[0] = 0x30;
+    w->cu1[1] = 0x30;
+    w->cu1[2] = 0x80;
+    w->cu1[3] = 0x80;
+    w->cu2[0] = 0x30;
+    w->cu2[1] = 0x30;
+    w->cu2[2] = 0x80;
+    w->cu2[3] = 0x80;
+    for (i = 0; i < 6; i++) {
+        w->prog_c[i] = 0;
+        switch (i) {
+        case 0:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0; b1 = 0x80;
+            break;
+        case 1:
+            r0 = 0x70; g0 = 0x80; b0 = 0x70; r1 = 0; g1 = 0x80; b1 = 0x20;
+            break;
+        case 2:
+            r0 = 0x80; g0 = 0x70; b0 = 0x70; r1 = 0x80; g1 = 0x20; b1 = 0;
+            break;
+        case 3:
+            r0 = 0x80; g0 = 0x80; b0 = 0x70; r1 = 0x80; g1 = 0x80; b1 = 0;
+            break;
+        case 4:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
+            break;
+        default:
+            r0 = 0x80; g0 = 0x70; b0 = 0x80; r1 = 0x80; g1 = 0x20; b1 = 0x80;
+            break;
+        }
+        w->cc[0][i] = r0;
+        w->cc[1][i] = g0;
+        w->cc[2][i] = b0;
+        w->cc[3][i] = 0x80;
+        w->cc[4][i] = r1;
+        w->cc[5][i] = g1;
+        w->cc[6][i] = b1;
+        w->cc[7][i] = 0x80;
+    }
+    w->rate_c6 = w->rate_u;
+    w->wl = 0.5f;
+    w->kl = 4.0f;
+    w->rad_c = 6.0f;
+    w->spin_c = 2048.0f;
+    w->s88[0] = 1;
+    w->s88[1] = 0x10;
+    w->s88[2] = 0x80;
+    w->s88[3] = 0x80;
+    w->s88[4] = 0;
+    w->s88[5] = 0;
+    for (i = 0; i < 6; i++) {
+        switch (i) {
+        case 0:
+            r0 = 0xE0; g0 = 0xE0; b0 = 0xFF; r1 = 0; g1 = 0x20; b1 = 0x80;
+            break;
+        case 1:
+            r0 = 0xE0; g0 = 0xFF; b0 = 0xE0; r1 = 0; g1 = 0x80; b1 = 0x20;
+            break;
+        case 2:
+            r0 = 0xFF; g0 = 0xE0; b0 = 0xE0; r1 = 0x80; g1 = 0x20; b1 = 0;
+            break;
+        case 3:
+            r0 = 0xFF; g0 = 0xFF; b0 = 0xE0; r1 = 0x80; g1 = 0x80; b1 = 0;
+            break;
+        case 4:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
+            break;
+        default:
+            r0 = 0xFF; g0 = 0xE0; b0 = 0xFF; r1 = 0x80; g1 = 0x20; b1 = 0x80;
+            break;
+        }
+        w->cd[0][i] = r0;
+        w->cd[1][i] = g0;
+        w->cd[2][i] = b0;
+        w->cd[3][i] = 0x80;
+        w->cd[4][i] = r1;
+        w->cd[5][i] = g1;
+        w->cd[6][i] = b1;
+        w->cd[7][i] = 0x60;
+        w->kd[i] = 0.0f;
+    }
+    w->ra_d = 5.0f;
+    w->rb_d = 12.0f;
+    w->ph_d = 0x555;
+    w->amp_d = 1.05f;
+    w->prog_d = 0;
+    w->rate_d = 0x100;
+    w->prog_r[0] = 0;
+    w->prog_r[1] = -0x1000;
+    w->prog_r[2] = -0x2000;
+    w->prog_r[3] = -0x3000;
+    w->prog_r[4] = -0x4000;
+    w->prog_r[5] = -0x5000;
+    w->rate_r = 0x400;
+    w->r0_r = 2.0f;
+    w->r1_r = 16.0f;
+    w->w0_r = 4.0f;
+    w->w1_r = 8.0f;
+    w->s1ac[0] = 0x80;
+    w->s1ac[1] = 0x40;
+    w->s1ac[2] = 0;
+    w->s1ac[3] = 0;
+    w->s1ac[4] = 0x20;
+    w->s1ac[5] = 0x40;
+    for (k = 0; k < 6; k++) {
+        switch (k) {
+        case 0:
+            r0 = 0x20; g0 = 0x40; b0 = 0xFF;
+            break;
+        case 1:
+            r0 = 0x20; g0 = 0xFF; b0 = 0x40;
+            break;
+        case 2:
+            r0 = 0xFF; g0 = 0x40; b0 = 0x20;
+            break;
+        case 3:
+            r0 = 0xFF; g0 = 0xFF; b0 = 0x40;
+            break;
+        case 4:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80;
+            break;
+        default:
+            r0 = 0xFF; g0 = 0x40; b0 = 0xFF;
+            break;
+        }
+        w->cr[0][k] = r0;
+        w->cr[1][k] = g0;
+        w->cr[2][k] = b0;
+        w->ar = 0x80;
+    }
+    for (m = 0; m < 6; m++) {
+        w->prog_h[m] = 0;
+        w->flag_h[m] = 0;
+        switch (m) {
+        case 0:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x20; b1 = 0x80;
+            break;
+        case 1:
+            r0 = 0x70; g0 = 0x80; b0 = 0x70; r1 = 0; g1 = 0x80; b1 = 0x20;
+            break;
+        case 2:
+            r0 = 0x80; g0 = 0x70; b0 = 0x70; r1 = 0x80; g1 = 0x20; b1 = 0;
+            break;
+        case 3:
+            r0 = 0x80; g0 = 0x80; b0 = 0x70; r1 = 0x80; g1 = 0x80; b1 = 0;
+            break;
+        case 4:
+            r0 = 0x70; g0 = 0x70; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
+            break;
+        default:
+            r0 = 0x80; g0 = 0x70; b0 = 0x80; r1 = 0x80; g1 = 0x20; b1 = 0x80;
+            break;
+        }
+        w->ch[0][m] = r0;
+        w->ch[1][m] = g0;
+        w->ch[2][m] = b0;
+        w->ch2[0][m] = r1;
+        w->ch2[1][m] = g1;
+        w->ch2[2][m] = b1;
+    }
+    w->ah = 0xFF;
+    w->rate_h = 0x800;
+    w->spin_h = 0x150;
+    w->rad_h = 24.0f;
+    w->wa_h = 0.0f;
+    w->wb_h = 1.0f;
+    w->s204[0] = 0x80;
+    w->s204[1] = 0x80;
+    w->s204[2] = 0;
+    w->s204[3] = 0;
+    w->s204[4] = 0x20;
+    w->s204[5] = 0x20;
+    for (i = 0; i < 6; i++) {
+        w->prog_l[i] = 0;
+        switch (i) {
+        case 0:
+            r0 = 0x40; g0 = 0x40; b0 = 0x80; r1 = 0; g1 = 0x10; b1 = 0x80;
+            break;
+        case 1:
+            r0 = 0x40; g0 = 0x80; b0 = 0x40; r1 = 0; g1 = 0x80; b1 = 0x10;
+            break;
+        case 2:
+            r0 = 0x80; g0 = 0x40; b0 = 0x40; r1 = 0x80; g1 = 0x10; b1 = 0;
+            break;
+        case 3:
+            r0 = 0x80; g0 = 0x80; b0 = 0x40; r1 = 0x80; g1 = 0x80; b1 = 0x10;
+            break;
+        case 4:
+            r0 = 0x40; g0 = 0x40; b0 = 0x80; r1 = 0; g1 = 0x40; b1 = 0x80;
+            break;
+        default:
+            r0 = 0x80; g0 = 0x40; b0 = 0x80; r1 = 0x80; g1 = 0x10; b1 = 0x80;
+            break;
+        }
+        w->cl[0][i] = r0;
+        w->cl[1][i] = g0;
+        w->cl[2][i] = b0;
+        w->cl[3][i] = r1;
+        w->cl[4][i] = g1;
+        w->cl[5][i] = b1;
+        w->cl[6][i] = 0x80;
+    }
+    w->k0_l = 64.0f;
+    w->k1_l = 10.0f;
+    w->ph_l = 0x555;
+    w->rate_l = 0x200;
     return ret;
 }
