@@ -135,7 +135,6 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
         v->pan = 0x40;
     }
     vp = v->vpb;
-    ad = &vp->pb.adpcm;
     base = g_sd->group[group].aram_base * 2;
     lf = snd->loop_flag;
     if (lf != 0) {
@@ -145,7 +144,7 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     }
     end = base + snd->end_addr;
     cur = base + snd->cur_addr;
-    ratio = (snd->sample_rate << 16) / 32000;
+    ratio = snd->sample_rate << 16;
     vl = ((v->mix_vol * (0x80 - v->pan)) & 0x3FFF) << 2;
     pn = v->pan;
     mv = v->mix_vol;
@@ -157,14 +156,15 @@ int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, 
     vp->pb.addr.endAddressLo = end;
     vp->pb.addr.currentAddressHi = cur >> 16;
     vp->pb.addr.currentAddressLo = cur;
-    vp->pb.src.ratioHi = ratio >> 16;
-    vp->pb.src.ratioLo = ratio;
+    vp->pb.src.ratioHi = ratio / 2097152000;
+    vp->pb.src.ratioLo = ratio / 32000;
     vp->pb.src.currentAddressFrac = 0;
     vp->pb.src.last_samples[0] = 0;
     vp->pb.src.last_samples[1] = 0;
     vp->pb.src.last_samples[2] = 0;
     vp->pb.src.last_samples[3] = 0;
     vp->pb.type = 0;
+    ad = &vp->pb.adpcm;
     sd_copy_halfwords(ad->a, snd->coef, 0x10);
     ad->gain = snd->gain;
     ad->pred_scale = snd->pred_scale;
