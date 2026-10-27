@@ -2600,6 +2600,14 @@ the highest vreg, and the temps of the first-referenced variable lie above those
 local's `= 0` never is, whatever the form (fresh counter, `k = s.f = 0`, `k = s.blend`, `s.f = k` after `k = 0`: all keep their own
 `li`). A later web whose earlier web was copy-propagated away is not a temp: the remaining web is the named one.
 
+Long straight-line blocks are cut by instruction count (lane SL228, `map_script_step` dump, GC/1.3.2): the backend starts a new basic
+block at a statement boundary once the current block holds more than 100 instructions of the *initial* code (before CSE and copy
+propagation remove the redundant ones). In case 45's third branch the block held exactly 100 when the `target_y` statement began, so
+it was not cut there and the pre-RA scheduler hoisted that statement's `&g_map_units + 48` base to the block's top, where it
+interferes with a live base and takes another register. The cut therefore depends on how many initial instructions earlier
+statements generate: `x |= 1` computes the address once, `x = x | 1` twice (CSE'd later, same final code), which was the one
+instruction the original had more. Block cuts at a call (`bl`) and at labels are the usual ones.
+
 ---
 
 ## 9. Open questions
