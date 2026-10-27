@@ -11,8 +11,8 @@ static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     f32 h;
     f32 r;
     s32 a;
-    s32 sp;
     s32 fr;
+    s32 sp;
     s32 b;
     s32 m;
     int j;
@@ -20,7 +20,9 @@ static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 
     sp = w->bspin;
     fr = w->frame;
-    b = (sp / 4) * fr + 0x407BC;
+    a = sp / 4;
+    b = a * fr;
+    b += 0x407BC;
     a = sp * fr + 0x2B8A3;
     m = 0;
     for (j = 0; j < 1; j++) {
