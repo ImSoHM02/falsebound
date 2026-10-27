@@ -190,3 +190,6 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z171 `fn_37_4E9C` | `fx_sparks80_draw_z171` | likely | `fx_sparks64_draw_z267` for the 80 rising sparks of the current elf |
 | z171 `fn_37_5C20`, z020 `fn_10_602C` | `fx_dst_sparks_draw_z171`, `_z020` | likely | the sparks at the target point, two squares per spark (second one blend 2) |
 | z171 `fn_37_6294` | `fx_ch125_rays_draw_z171` | sure | the `fx_ch125_rays_draw` body |
+| z171 `fn_37_1068`, z020 `fn_10_10F8` | `fx_scr80_init_z171`, `_z020` | likely | the scr80 start (`scr80_init.inc`) with a second elf: textures, picture halves, the per-elf streams, rings, sparks and light |
+| z171 `fn_37_2068`, z020 `fn_10_2058` | `fx_scr80_step_z171`, `_z020` | likely | one frame for both elves (the `fx_scr80_step` shape with a per-elf beam transform and the stage machine) |
+| z171 `fn_37_5210`, z020 `fn_10_55F4` | `fx_picture_halves_draw_z171`, `_z020` | likely | the grey fade and the two sliding picture halves, then the tinted screen copy over them |

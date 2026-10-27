@@ -287,15 +287,15 @@ static s32 fn_37_48(void* arg, s32 cmd);
  */
 static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 {
+    int t;
     u32 u;
-    s32 t;
     s32 i;
-    s32 g;
     s32 j;
     s32 ret;
     f32 r;
     f32 zero;
     s32 ang;
+    int k;
 
     w->tex_scr = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
@@ -439,21 +439,21 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->c245c[1] = 0x60;
     w->c245c[2] = 0xFF;
     w->c245c[3] = 0x60;
-    for (g = 0; g < 2; g++) {
-        r = 64.0f + 20.0f * (f32)g;
+    for (i = 0; i < 2; i++) {
+        r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * math_sin(ang);
-            w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * math_sin(ang + 0x4000);
-            if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].y = zero;
+            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            if (i == 0) {
+                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].y = 0.0f;
+                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -476,9 +476,9 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->cd[5] = 0x80;
     w->cd[7] = 0xFF;
     for (t = 0; t < 2; t++) {
-        for (u = 0; u < 80; u++) {
-            w->ptr[t][u] = ((s32)(u * -0x4000)) / 80;
-            w->laptr[t][u] = 0;
+        for (k = 0; k < 80; k++) {
+            w->ptr[t][k] = (k * -0x4000) / 80;
+            w->laptr[t][k] = 0;
         }
     }
     w->flag_tr = 1.0f;
@@ -516,9 +516,9 @@ static s32 fn_37_1068(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->htr[7] = 0;
     w->htr[11] = 0x20;
     w->htr[15] = 0x20;
-    for (u = 0; u < 100; u++) {
-        w->pe[u] = ((s32)(u * -0x4000)) / 100;
-        w->lape[u] = 0;
+    for (t = 0; t < 100; t++) {
+        w->pe[t] = (t * -0x4000) / 100;
+        w->lape[t] = 0;
     }
     w->flag_e = 0.0f;
     w->k41f4 = 0;
@@ -661,17 +661,20 @@ static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
  */
 static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     Z171Scratch sc;
     FxPrim1 dead;
-    f32 za;
-    f32 zb;
-    Vec a;
-    Vec b;
-    Vec rot;
-    Mtx m2;
-    Mtx m1;
-    Mtx m3;
     Mtx m4;
+    Mtx m3;
+    Mtx m1;
+    Mtx m2;
+    HSD_LightPointDesc desc;
+    Vec b;
+    Vec a;
+    Vec d;
+    Vec rot;
+    f32 z[2];
+    f32 len;
     GfxOT* ot;
     s32 i;
     s32 k;
@@ -689,10 +692,10 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &za);
-    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &zb);
-    if (za < zb) {
-        w->depth = za;
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &z[0]);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &z[1]);
+    if (z[0] < z[1]) {
+        w->depth = z[0];
     } else {
         w->depth = 0.0f;
     }
@@ -707,7 +710,11 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         sc.len = PSVECMag(&w->ldir);
         a = w->lsrc;
         b = w->ldst;
-        fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
+        PSVECSubtract(&b, &a, &d);
+        len = fx_sqrtf(d.x * d.x + d.z * d.z);
+        ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
+        ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        ctl->rz = 0;
         sc.head.x = w->lsrc.x + w->ldir.x * (f32)w->mprog[k] / 16384.0f;
         sc.head.y = w->lsrc.y + w->ldir.y * (f32)w->mprog[k] / 16384.0f;
         sc.head.z = w->lsrc.z + w->ldir.z * (f32)w->mprog[k] / 16384.0f;
@@ -745,9 +752,9 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->depth));
     }
     if (w->stage > 0 && w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
+        desc = desc_tpl;
         w->light_pos = w->ldst;
         if (w->light_ph == 1) {
             if (w->light_lv <= 0x4000) {
@@ -772,12 +779,12 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
-    for (i = 0; i < 2; i++) {
+    for (k = 0; k < 2; k++) {
         if (w->stage == 0) {
-            w->slide[i] -= 0x500;
-            if (w->slide[i] <= 0) {
-                w->slide[i] = 0;
-                if (i != 0) {
+            w->slide[k] -= 0x500;
+            if (w->slide[k] <= 0) {
+                w->slide[k] = 0;
+                if (k != 0) {
                     w->stage = 1;
                 }
             }
@@ -814,23 +821,14 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     if (w->stage >= 4) {
         for (k = 0; k < 2; k++) {
-            for (i = 0; i < 40; i++) {
-                w->ptr[k][i * 2] += w->rate_tr;
-                if (w->ptr[k][i * 2] >= 0x4000) {
+            for (i = 0; i < 80; i++) {
+                w->ptr[k][i] += w->rate_tr;
+                if (w->ptr[k][i] >= 0x4000) {
                     if (w->tstage[k] < 4) {
-                        w->ptr[k][i * 2] -= 0x4000;
-                        w->trail[k][i * 2] = w->mid[k];
+                        w->ptr[k][i] -= 0x4000;
+                        w->trail[k][i] = w->mid[k];
                     } else {
-                        w->ptr[k][i * 2] = 0x4000;
-                    }
-                }
-                w->ptr[k][i * 2 + 1] += w->rate_tr;
-                if (w->ptr[k][i * 2 + 1] >= 0x4000) {
-                    if (w->tstage[k] < 4) {
-                        w->ptr[k][i * 2 + 1] -= 0x4000;
-                        w->trail[k][i * 2 + 1] = w->mid[k];
-                    } else {
-                        w->ptr[k][i * 2 + 1] = 0x4000;
+                        w->ptr[k][i] = 0x4000;
                     }
                 }
             }
@@ -856,23 +854,14 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         }
     }
     if (w->stage >= 5) {
-        for (i = 0; i < 50; i++) {
-            w->pe[i * 2] += w->rate_e;
-            if (w->pe[i * 2] >= 0x4000) {
+        for (i = 0; i < 100; i++) {
+            w->pe[i] += w->rate_e;
+            if (w->pe[i] >= 0x4000) {
                 if (w->stage < 0xFFFE) {
-                    w->pe[i * 2] -= 0x4000;
-                    w->pose[i * 2] = w->ldst;
+                    w->pe[i] -= 0x4000;
+                    w->pose[i] = w->ldst;
                 } else {
-                    w->pe[i * 2] = 0x4000;
-                }
-            }
-            w->pe[i * 2 + 1] += w->rate_e;
-            if (w->pe[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
-                    w->pe[i * 2 + 1] -= 0x4000;
-                    w->pose[i * 2 + 1] = w->ldst;
-                } else {
-                    w->pe[i * 2 + 1] = 0x4000;
+                    w->pe[i] = 0x4000;
                 }
             }
         }
@@ -932,41 +921,26 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     for (k = 0; k < 2; k++) {
         span = w->span_o * 8 + 0x4000;
-        for (i = 0; i < 16; i++) {
+        for (i = 0; i < 32; i++) {
             if (w->tstage[k] != 0) {
-                w->po[k][i * 2] += w->rate_o;
-                if (span < w->po[k][i * 2]) {
+                w->po[k][i] += w->rate_o;
+                if (span < w->po[k][i]) {
                     if (w->tstage[k] < 0xFFFE) {
-                        w->po[k][i * 2] -= span;
-                        w->lapo[k][i * 2] += 1;
+                        w->po[k][i] -= span;
+                        w->lapo[k][i] += 1;
                     } else {
-                        w->po[k][i * 2] = span;
-                    }
-                }
-            }
-            if (w->tstage[k] != 0) {
-                w->po[k][i * 2 + 1] += w->rate_o;
-                if (span < w->po[k][i * 2 + 1]) {
-                    if (w->tstage[k] < 0xFFFE) {
-                        w->po[k][i * 2 + 1] -= span;
-                        w->lapo[k][i * 2 + 1] += 1;
-                    } else {
-                        w->po[k][i * 2 + 1] = span;
+                        w->po[k][i] = span;
                     }
                 }
             }
         }
     }
-    if (w->tstage[0] >= 4) {
-        w->mprog[0] += w->mrate[0];
-        if (w->mprog[0] >= 0x4000) {
-            w->mprog[0] = 0x4000;
-        }
-    }
-    if (w->tstage[1] >= 4) {
-        w->mprog[1] += w->mrate[1];
-        if (w->mprog[1] >= 0x4000) {
-            w->mprog[1] = 0x4000;
+    for (k = 0; k < 2; k++) {
+        if (w->tstage[k] >= 4) {
+            w->mprog[k] += w->mrate[k];
+            if (w->mprog[k] >= 0x4000) {
+                w->mprog[k] = 0x4000;
+            }
         }
     }
     fin = 0;
@@ -974,25 +948,15 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         if (w->stage <= 0xFFFE) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFE) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->posd[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->posd[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->posd[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }
@@ -1531,31 +1495,32 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  */
 static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
-    Vec org = { 0.0f, 0.0f, 0.0f };
-    GfxOT* ot;
+    Vec c[4];
     FxPrim1 dead;
     FxQuadT qa;
     FxQuadT qb;
     FxQuadCP fade;
-    Vec c[4];
-    f32 depth;
-    s32 k;
+    f32 depth[2];
     s32 al;
     u8 pa;
     f32 x0;
     f32 dy;
-    f32 l;
+    s32 k;
     f32 tp;
+    f32 l;
     f32 bt;
     f32 z;
-    u8 r0;
-    u8 g0;
     u8 r1;
     u8 g1;
+    u8 b1;
+    u8 r0;
+    u8 g0;
+    u8 b0;
     f32 hw = 320.0f;
     f32 hh = 240.0f;
+    GfxOT* ot = gfx_get_ot();
+    Vec org = { 0.0f, 0.0f, 0.0f };
 
-    ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1590,7 +1555,7 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_flag_bits(&qb.q.hdr, 0x40000);
     prim_set_flag_bits(&fade.hdr, 0x40000);
     prim_set_blend_mode(&fade.hdr, 1);
-    math_world_to_view(&org, ctl->view, &dead.pos, &depth);
+    math_world_to_view(&org, ctl->view, &dead.pos, &depth[0]);
     if (w->fade_lv != 0) {
         al = (w->fade_a * w->fade_lv) / 16384;
         c[0].x = -hw;
@@ -1648,8 +1613,8 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             qa.q.v[3].color.b = 0x80;
             qa.q.v[3].color.a = pa;
             if (k == 0) {
-                x0 = 0.0f;
                 qa.q.v[0].uv.u = 0.0f;
+                x0 = 0.0f;
                 qa.q.v[0].uv.v = 0.0f;
                 qa.q.v[1].uv.u = 0.5f;
                 qa.q.v[1].uv.v = 0.0f;
@@ -1693,29 +1658,33 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             if (k == 0) {
                 r1 = 0x60;
                 g1 = 0;
+                b1 = 0x80;
                 r0 = 0;
                 g0 = 0x80;
+                b0 = 0x80;
             } else {
                 r1 = 0;
                 g1 = 0x80;
+                b1 = 0x80;
                 r0 = 0x60;
                 g0 = 0;
+                b0 = 0x80;
             }
             qb.q.v[0].color.r = r0;
             qb.q.v[0].color.g = g0;
-            qb.q.v[0].color.b = 0x80;
+            qb.q.v[0].color.b = b0;
             qb.q.v[0].color.a = pa;
             qb.q.v[1].color.r = r1;
             qb.q.v[1].color.g = g1;
-            qb.q.v[1].color.b = 0x80;
+            qb.q.v[1].color.b = b1;
             qb.q.v[1].color.a = pa;
             qb.q.v[2].color.r = r1;
             qb.q.v[2].color.g = g1;
-            qb.q.v[2].color.b = 0x80;
+            qb.q.v[2].color.b = b1;
             qb.q.v[2].color.a = pa;
             qb.q.v[3].color.r = r0;
             qb.q.v[3].color.g = g0;
-            qb.q.v[3].color.b = 0x80;
+            qb.q.v[3].color.b = b0;
             qb.q.v[3].color.a = pa;
             w->quad[k][1].x = l;
             w->quad[k][1].y = tp;
