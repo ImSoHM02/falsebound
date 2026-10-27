@@ -678,6 +678,8 @@ typedef struct B017WPlaceScratch {
 /*
  * Places the two helices of b017 (proposed name fx_rite_w_place_b017): 48 points each, round the far end of the line
  * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
+ * The fx_helix64_place form: running point counter `n` from 7 over both helices, radius computed inside the
+ * point loop (hoisted by the compiler).
  */
 static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 {
@@ -691,14 +693,10 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
     f32 y;
     f32 x;
     f32 f;
-    s32 sp;
-    s32 fr;
 
-    sp = w->spin_w;
-    fr = w->frame;
-    a2 = (sp / 4) * fr + 0x407BC;
-    a1 = sp * fr + 0x2B8A3;
-    n = 0;
+    a2 = w->spin_w / 4 * w->frame;
+    a1 = w->spin_w * w->frame;
+    n = 7;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
             rr = w->rad_w[i];
@@ -717,8 +715,8 @@ static void fn_67_283C(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
         } else {
             s->org_w[i] = s->line0;
         }
-        f = (rr * (f32)p) / 16384.0f;
         for (k = 0; k < 48; k++) {
+            f = (rr * (f32)p) / 16384.0f;
             y = f * math_sin(a1 + n * 0x6385);
             x = f * math_sin(a1 + n * 0x6385 + 0x4000);
             s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
