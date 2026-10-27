@@ -9697,6 +9697,7 @@ int map_engage_step(void)
     MapUnit* a;
     MapUnit* b;
     MapNode* node;
+    ArmySlot* sa;
     u8 mode_type;
     int grp;
     int i;
@@ -9723,8 +9724,8 @@ int map_engage_step(void)
         if (g->engage_frame == 0x5A) {
             g->flags |= 0x400;
         }
-        if (g->engage_frame == 0x6E && a->data != NULL && b->data != NULL) {
-            if (g->sel_player < g->player_units && SLOT_DEAD((ArmySlot*) a->data)) {
+        if (g->engage_frame == 0x6E && (sa = (ArmySlot*) a->data) != NULL && b->data != NULL) {
+            if (g->sel_player < g->player_units && SLOT_DEAD(sa)) {
                 if (TestBit(a->flags, 0) == 0) {
                     BASE_NODE(a)->garrison[BASE_NODE(a)->garrison_count - 1] = 0xFF;
                     BASE_NODE(a)->garrison_count--;
