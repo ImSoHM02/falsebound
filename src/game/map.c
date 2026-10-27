@@ -2181,7 +2181,7 @@ void map_script_step(void)
                 }
                 CU_066c.base = 0xFF;
             } else {
-                CU_066c.flags |= 1;
+                CU_066c.flags = CU_066c.flags | 1;
                 CU_066c.x = (f32) CS_066c(6);
                 CU_066c.z = (f32) CS_066c(8);
                 CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
