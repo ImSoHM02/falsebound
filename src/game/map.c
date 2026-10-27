@@ -1472,9 +1472,9 @@ void map_script_step(void)
             for (i = 0; i < 3; i++) {
                 if (slot->monster[i].id != MONSTER_NONE) {
                     u16 hp = slot->monster[i].stats.hp;
-                    int dmg = (s32) ((f32) slot->monster[i].stats.hp_max * frac);
-                    if (hp > (u16) dmg) {
-                        slot->monster[i].stats.hp = hp - dmg;
+                    u16 dmg = (f32) slot->monster[i].stats.hp_max * frac;
+                    if (hp > dmg) {
+                        slot->monster[i].stats.hp -= dmg;
                     } else {
                         slot->monster[i].stats.hp = 1;
                     }
@@ -1500,9 +1500,9 @@ void map_script_step(void)
                 for (k = 0; k < 3; k++) {
                     if (slot->monster[k].id != MONSTER_NONE) {
                         u16 hp = slot->monster[k].stats.hp;
-                        int dmg = (s32) ((f32) slot->monster[k].stats.hp_max * frac);
-                        if (hp > (u16) dmg) {
-                            slot->monster[k].stats.hp = hp - dmg;
+                        u16 dmg = (f32) slot->monster[k].stats.hp_max * frac;
+                        if (hp > dmg) {
+                            slot->monster[k].stats.hp -= dmg;
                         } else {
                             slot->monster[k].stats.hp = 1;
                         }
