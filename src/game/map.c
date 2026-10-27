@@ -3824,10 +3824,10 @@ static void cam_track(Vec* pos)
 void map_cam_cycle(void)
 {
     MapScene* g = &g_map;
+    int u;
+    int idx;
     int s;
     int i;
-    int idx;
-    int u;
 
     if (TestBit(g_map_camera.flags, 10)) {
         g_map_camera.timer = 0x1E;
@@ -3846,7 +3846,7 @@ void map_cam_cycle(void)
         u = idx % 8;
         for (s = 0; s < 3; s++) {
             for (i = 0; i < 8; i++) {
-                if (s == idx / 8 && i == u) {
+                if (s == (g_map_camera.cycle_index - 1) / 8 && i == u) {
                     g_map_units[s][i].flags |= 0x400;
                 } else {
                     g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
@@ -3874,7 +3874,7 @@ void map_cam_cycle(void)
         u = idx % 8;
         for (s = 0; s < 3; s++) {
             for (i = 0; i < 8; i++) {
-                if (s == idx / 8 && i == u) {
+                if (s == (g_map_camera.cycle_index - 1) / 8 && i == u) {
                     g_map_units[s][i].flags |= 0x400;
                 } else {
                     g_map_units[s][i].flags = g_map_units[s][i].flags & ~0x400;
