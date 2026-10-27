@@ -8,14 +8,14 @@
 static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
 {
     FxQuadT q;
-    s32 prio;
+    s32 i;
+    GameTexBuf* tex;
+    s32 k;
+    u32 prio;
     Mtx view;
     s32 side;
     s32 mon;
     s32 mask;
-    GameTexBuf* tex;
-    s32 k;
-    s32 i;
     s32 tick;
     s32 slot;
     f32 hw;
