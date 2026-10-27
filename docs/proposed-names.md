@@ -212,3 +212,8 @@ Module-local (static) functions of the Gemini Elf modules, named after the libra
 | z132 `fn_30_4228`, `fn_30_60E8` | `fx_strands32_place_z132`, `fx_strands32_place_z132b` | sure | the `fx_strands32_place_z110` body (9 points; beam: current line, height 2x; column: line 0, height 1.2x) |
 | z132 `fn_30_465C`, `fn_30_6508` | `fx_streams32_draw_z132`, `fx_streams32_draw_z132b` | sure | the `fx_streams32_draw_z110` body in a strand line's frame (8 strips, width and alpha halved on odd frames) |
 | z132 `fn_30_5D08` | `fx_orbit64b_draw_z132b` | sure | the `fx_orbit64b_draw` body for the column's 16 orbit streams (width/alpha halved on odd frames, depth 4 * z) |
+| b022 `fn_72_388`, `fn_72_580`, `fn_72_13B0` | `fx_trail_init_b022`, `fx_b022_init`, `fx_b022_update` | likely | the trail start (`fx_trail_init_b022.inc`), the effect start, the per-frame step (lane SL151) |
+| b022 `fn_72_24A4`, `fn_72_2720` | `fx_b022_column_place`, `fx_b022_column_draw` | likely | the six columns of 33 points |
+| b022 `fn_72_2CA8`, `fn_72_2F18` | `fx_b022_disc_place`, `fx_b022_disc_draw` | likely | the end discs (draw: the `fx_b7_disc_draw` shape) |
+| b022 `fn_72_3374`, `fn_72_35D8` | `fx_b022_ring_place`, `fx_b022_ring_draw` | likely | the sparkle rings |
+| b022 `fn_72_3908`, `fn_72_3ACC`, `fn_72_3E68`, `fn_72_1D60` | `fx_b022_helix_place`, `fx_b022_helix_draw`, `fx_b022_lattice_place`, `fx_b022_u_place` | likely | helices, lattice, the stacked rings |
