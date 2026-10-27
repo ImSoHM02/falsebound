@@ -8044,7 +8044,6 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 /* @fn battle_draw_command_banner */
 void battle_draw_command_banner(u8 alpha)
 {
-    BattleState* b = &g_battle;
     ArmySlotMonster* m;
     MonsterStats* st;
     s32 mask;
@@ -8054,23 +8053,24 @@ void battle_draw_command_banner(u8 alpha)
     s32 x;
     s32 y;
     u8 flags;
+    BattleState* b = &g_battle;
 
     mask = b->unk3E0;
     x = 0x70;
     if (battle_mask_pop(&mask, &side, &mon) == 0) {
         return;
     }
-    m = b->side[side].monster[mon].slot;
-    if (m == NULL) {
+    if (b->side[side].monster[mon].slot == NULL) {
         return;
     }
+    m = b->side[side].monster[mon].slot;
     st = &m->stats;
     flags = b->banner;
     w = 0;
     if (!(flags & 0x80)) {
         w = 0x80;
-        if (side != 0) {
-            w = 0x80 - b->hud_408;
+        if (side) {
+            w -= b->hud_408;
         }
         w = (w * b->hud_407) / 128;
     }
@@ -8084,8 +8084,9 @@ void battle_draw_command_banner(u8 alpha)
         x = 0x210;
         break;
     }
-    y = (w * 0x50) / 128 + 0x18;
-    if (side == 0) {
+    y = (w * 0x50) / 128;
+    y += 0x18;
+    if (!side) {
         y = 0x1C0 - y;
     }
     switch (flags & 0x7F) {
