@@ -461,14 +461,11 @@ static s32 fn_30_D4C(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
  */
 static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
 {
+    static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
+    HSD_LightPointDesc desc;
     Z132BeamScratch sc;
-    Vec a;
     Vec b;
-    Vec rot;
-    Mtx m2;
-    Mtx m1;
-    Mtx m3;
-    Mtx m4;
+    Vec a;
     GfxOT* ot;
     s32 i;
     s32 k;
@@ -539,19 +536,29 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         ctl->pos = w->la[k];
         PSVECSubtract(&w->lb[k], &w->la[k], &w->ld[k]);
         w->llen[k] = PSVECMag(&w->ld[k]);
-        a = w->la[k];
-        b = w->lb[k];
-        fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
-        Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot);
+        {
+            Vec b;
+            Vec a;
+            Vec rot;
+            Mtx m2;
+            Mtx m1;
+            Mtx m3;
+            Mtx m4;
+
+            a = w->la[k];
+            b = w->lb[k];
+            fx_beam_aim((FxWaveCtl*)ctl, &a, &b);
+            Z132_BEAM_MTX(ctl, m1, m2, m3, m4, rot);
+        }
         PSMTXCopy(ctl->full, w->lmtx[k]);
         fn_30_4228(ctl, w, &sc);
         fn_30_465C(ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
-        HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
+        desc = desc_tpl;
         w->light_pos = w->dst;
         if (w->light_ph == 1) {
             if (w->light_lv <= 0x4000) {
@@ -585,23 +592,14 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         } else if (w->light_ph == 1) {
             w->light_ph = 2;
         }
-        for (i = 0; i < 16; i++) {
-            w->pb[i * 2] += w->rate_b;
-            if (span <= w->pb[i * 2]) {
+        for (i = 0; i < 32; i++) {
+            w->pb[i] += w->rate_b;
+            if (span <= w->pb[i]) {
                 if (w->stage < 0xFFFF) {
-                    w->pb[i * 2] -= span;
-                    w->lapb[i * 2] += 1;
+                    w->pb[i] -= span;
+                    w->lapb[i] += 1;
                 } else {
-                    w->pb[i * 2] = span;
-                }
-            }
-            w->pb[i * 2 + 1] += w->rate_b;
-            if (span <= w->pb[i * 2 + 1]) {
-                if (w->stage < 0xFFFF) {
-                    w->pb[i * 2 + 1] -= span;
-                    w->lapb[i * 2 + 1] += 1;
-                } else {
-                    w->pb[i * 2 + 1] = span;
+                    w->pb[i] = span;
                 }
             }
         }
@@ -653,23 +651,14 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         }
     }
     if (w->stage >= 1) {
-        for (i = 0; i < 16; i++) {
-            w->po[i * 2] += w->rate_o;
-            if (w->po[i * 2] >= 0x4000) {
+        for (i = 0; i < 32; i++) {
+            w->po[i] += w->rate_o;
+            if (w->po[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->po[i * 2] -= 0x4000;
-                    w->lapo[i * 2] += 1;
+                    w->po[i] -= 0x4000;
+                    w->lapo[i] += 1;
                 } else {
-                    w->po[i * 2] = 0x4000;
-                }
-            }
-            w->po[i * 2 + 1] += w->rate_o;
-            if (w->po[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->po[i * 2 + 1] -= 0x4000;
-                    w->lapo[i * 2 + 1] += 1;
-                } else {
-                    w->po[i * 2 + 1] = 0x4000;
+                    w->po[i] = 0x4000;
                 }
             }
         }
@@ -699,25 +688,15 @@ static void fn_30_1650(Z132Ctl* ctl, s32 unused, Z132Beam* w)
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
         }
-        for (i = 0; i < 4; i++) {
-            w->pd[i * 2] += w->rate_d;
-            if (w->pd[i * 2] >= 0x4000) {
+        for (i = 0; i < 8; i++) {
+            w->pd[i] += w->rate_d;
+            if (w->pd[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->pd[i * 2] -= 0x4000;
-                    w->posd[i * 2] = ctl->p2;
+                    w->pd[i] -= 0x4000;
+                    w->posd[i] = ctl->p2;
                 } else {
                     fin++;
-                    w->pd[i * 2] = 0x4000;
-                }
-            }
-            w->pd[i * 2 + 1] += w->rate_d;
-            if (w->pd[i * 2 + 1] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
-                    w->pd[i * 2 + 1] -= 0x4000;
-                    w->posd[i * 2 + 1] = ctl->p2;
-                } else {
-                    fin++;
-                    w->pd[i * 2 + 1] = 0x4000;
+                    w->pd[i] = 0x4000;
                 }
             }
         }
