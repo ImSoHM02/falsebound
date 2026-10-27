@@ -270,7 +270,6 @@ static void fn_37_5210(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fn_37_5C20(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static s32 fn_37_48(void* arg, s32 cmd);
 
 #include "effect/lib/pool_prefix.inc"
 
