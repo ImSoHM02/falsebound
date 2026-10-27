@@ -1079,7 +1079,6 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     f32 depth[2];
     s32 j;
     s32 k;
-    s32 fr;
     s16 tsu;
     s16 tsv;
     s16 du;
@@ -1096,13 +1095,12 @@ static void fn_67_4174(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     s32 y;
     GfxOT* ot;
 
-    fr = w->frame;
-    tsu = w->bd.su * fr;
+    ot = gfx_get_ot();
+    tsu = w->bd.su * w->frame;
+    tsv = w->bd.sv * w->frame;
     du = w->bd.du;
     dv = w->bd.dv;
-    ot = gfx_get_ot();
     ou = w->ou;
-    tsv = w->bd.sv * fr;
     ov = w->ov;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
