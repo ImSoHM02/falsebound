@@ -1657,8 +1657,7 @@ void battle_turn_step(s32 side, s32 mon)
             if (pressed & 0x400) {
                 v = 2;
             select_target:
-                bit = (1 << v) << (tside * 8);
-                if (!(b->unk3F4 & bit)) {
+                if (!(b->unk3F4 & (bit = (1 << v) << (tside * 8)))) {
                     snd_play(0x900A);
                     return;
                 }
