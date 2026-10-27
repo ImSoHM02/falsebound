@@ -1510,6 +1510,7 @@ static void fn_37_4E9C(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     }
 }
 
+#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
 /* @text 0x5210 */
 /*
  * The picture halves over a grey fade, in screen units at depth -633: while fade_lv is set, a full-screen grey quad

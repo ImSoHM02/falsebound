@@ -1603,6 +1603,8 @@ static void fn_10_4F08(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
         }
     }
 }
+
+#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
 /* @text 0x55F4 */
 /*
  * The picture and the flash, on the screen plane (z = minus the focal length): while flash_level is non-zero a grey
