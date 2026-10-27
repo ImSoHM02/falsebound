@@ -77,11 +77,6 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pts[4];
     Vec v;
     Vec pos;
-    FxKite* k;
-    FxB177Tile* t;
-    FxB177Shell* sh;
-    FxTumble* d;
-    FxB177Square* sq;
     f32 lxz;
     s32 n;
     s32 a;
@@ -130,42 +125,41 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 8; i++) {
             n = fx_find_free_kite(w->kites, 8);
             if (n >= 0) {
-                k = &w->kites[n];
-                k->life = k->life_max = 0x12;
-                k->delay = 0;
-                k->flags = 0x81;
-                k->flat = 0xC;
-                k->color_a = c_kite_a;
-                k->color_b = c_kite_b;
-                k->ang = -30.0f + 22.5f * i;
+                w->kites[n].life = w->kites[n].life_max = 0x12;
+                w->kites[n].delay = 0;
+                w->kites[n].flags = 0x81;
+                w->kites[n].flat = 0xC;
+                w->kites[n].color_a = c_kite_a;
+                w->kites[n].color_b = c_kite_b;
+                w->kites[n].ang = -30.0f + 22.5f * i;
                 switch (i) {
                 case 0:
-                    k->size_a = 240.0f;
-                    k->size_b = 50.0f;
-                    k->dsize_a = 140.0f;
+                    w->kites[n].size_a = 240.0f;
+                    w->kites[n].size_b = 50.0f;
+                    w->kites[n].dsize_a = 140.0f;
                     break;
                 case 1:
                 case 3:
                 case 5:
                 case 7:
-                    k->size_a = 60.0f;
-                    k->size_b = 20.0f;
-                    k->dsize_a = 30.0f;
+                    w->kites[n].size_a = 60.0f;
+                    w->kites[n].size_b = 20.0f;
+                    w->kites[n].dsize_a = 30.0f;
                     break;
                 case 2:
                 case 6:
-                    k->size_a = 80.0f;
-                    k->size_b = 20.0f;
-                    k->dsize_a = 50.0f;
+                    w->kites[n].size_a = 80.0f;
+                    w->kites[n].size_b = 20.0f;
+                    w->kites[n].dsize_a = 50.0f;
                     break;
                 case 4:
-                    k->size_a = 120.0f;
-                    k->size_b = 40.0f;
-                    k->dsize_a = 80.0f;
+                    w->kites[n].size_a = 120.0f;
+                    w->kites[n].size_b = 40.0f;
+                    w->kites[n].dsize_a = 80.0f;
                     break;
                 }
-                k->dang = -5.0f;
-                k->pos = pos;
+                w->kites[n].dang = -5.0f;
+                w->kites[n].pos = pos;
             }
         }
         w->discs[0].life = w->discs[0].life_max = 0x12;
@@ -181,28 +175,27 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0xE:
         for (i = 0; i < 36; i++) {
-            sh = &w->shells[i];
-            sh->life = sh->life_max = 0x2E;
-            sh->delay = 0;
-            sh->flags = 0xF;
-            sh->tex = w->tex[0];
-            sh->color_a = c_shell_a;
-            sh->color_b = c_shell_b;
-            sh->nseg = 9;
-            sh->nband = 0xC;
-            sh->radius = 300.0f;
-            sh->half = 90.0f;
-            sh->v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
-            sh->v_span = 2.0f;
-            sh->dv = -0.1f;
-            sh->spin = 15.0f * i;
+            w->shells[i].life = w->shells[i].life_max = 0x2E;
+            w->shells[i].delay = 0;
+            w->shells[i].flags = 0xF;
+            w->shells[i].tex = w->tex[0];
+            w->shells[i].color_a = c_shell_a;
+            w->shells[i].color_b = c_shell_b;
+            w->shells[i].nseg = 9;
+            w->shells[i].nband = 0xC;
+            w->shells[i].radius = 300.0f;
+            w->shells[i].half = 90.0f;
+            w->shells[i].v = 2.0f + (f32)((rand() >> 4) % 201 - 100) / 100.0f;
+            w->shells[i].v_span = 2.0f;
+            w->shells[i].dv = -0.1f;
+            w->shells[i].spin = 15.0f * i;
             v.z = 0.0f;
             v.x = 0.0f;
             v.y = -1.0f;
             lxz = fx_sqrtf(v.x * v.x + v.z * v.z);
-            sh->rot.x = fx_atan2(lxz, v.y);
-            sh->rot.y = fx_atan2(v.x, v.z);
-            sh->rot.z = 0.0f;
+            w->shells[i].rot.x = fx_atan2(lxz, v.y);
+            w->shells[i].rot.y = fx_atan2(v.x, v.z);
+            w->shells[i].rot.z = 0.0f;
         }
         w->discs[1].life = w->discs[1].life_max = 0x2E;
         w->discs[1].delay = 0;
@@ -222,21 +215,20 @@ s32 _unresolved(void* arg, s32 cmd)
             n = fx_find_free_b177_tile(w->tiles, 30);
             if (n >= 0) {
                 life = ((rand() >> 4) & 0xF) + 0x96;
-                t = &w->tiles[n];
-                t->life = t->life_max = life;
-                t->delay = 0;
-                t->flags = 0;
-                t->move = 0x20;
-                t->color = c_tile0;
-                t->size = 75.0f;
-                t->dsize = 0.6f;
-                t->pos = w->center;
-                t->ang = 17.0f * i;
-                t->dang = 0.0f;
-                t->pos.x += 137.5f * (f32)sin(3.1415927f * a / 180.0f);
-                t->pos.z += 550.0f + 2.0f * i;
-                t->pos.y -= 30.0f;
-                t->vel.y = 4.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
+                w->tiles[n].life = w->tiles[n].life_max = life;
+                w->tiles[n].delay = 0;
+                w->tiles[n].flags = 0;
+                w->tiles[n].move = 0x20;
+                w->tiles[n].color = c_tile0;
+                w->tiles[n].size = 75.0f;
+                w->tiles[n].dsize = 0.6f;
+                w->tiles[n].pos = w->center;
+                w->tiles[n].ang = 17.0f * i;
+                w->tiles[n].dang = 0.0f;
+                w->tiles[n].pos.x += 137.5f * (f32)sin(3.1415927f * a / 180.0f);
+                w->tiles[n].pos.z += 550.0f + 2.0f * i;
+                w->tiles[n].pos.y -= 30.0f;
+                w->tiles[n].vel.y = 4.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
             }
         }
         break;
@@ -253,23 +245,22 @@ s32 _unresolved(void* arg, s32 cmd)
     case 0x68:
         for (i = 0; i < 2; i++) {
             if (i >= 0) {
-                k = &w->kites[i];
-                k->life = k->life_max = 0xF0;
-                k->delay = 0;
-                k->flags = 0xC1;
-                k->flat = 0xBF;
-                k->color_a = c_kite2_a;
-                k->color_b = c_kite2_b;
-                k->size_a = 2.0f;
-                k->size_b = 0.5f;
-                k->dsize_a = 0.0f;
+                w->kites[i].life = w->kites[i].life_max = 0xF0;
+                w->kites[i].delay = 0;
+                w->kites[i].flags = 0xC1;
+                w->kites[i].flat = 0xBF;
+                w->kites[i].color_a = c_kite2_a;
+                w->kites[i].color_b = c_kite2_b;
+                w->kites[i].size_a = 2.0f;
+                w->kites[i].size_b = 0.5f;
+                w->kites[i].dsize_a = 0.0f;
                 if (i != 0) {
-                    k->ang = -29.0f;
+                    w->kites[i].ang = -29.0f;
                 } else {
-                    k->ang = 29.0f;
+                    w->kites[i].ang = 29.0f;
                 }
-                k->dang = 0.0f;
-                model_get_attach_pos(w->slot, i + 1, &k->pos);
+                w->kites[i].dang = 0.0f;
+                model_get_attach_pos(w->slot, i + 1, &w->kites[i].pos);
             }
         }
         break;
@@ -285,36 +276,35 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0, a = 0; i < 6; i++, a += 2) {
             n = fx_find_free_b177_square(w->squares, 30);
             if (n >= 0) {
-                sq = &w->squares[n];
-                sq->life = sq->life_max = 0x18;
-                sq->delay = a;
-                sq->color = c_square0;
-                sq->flags = 0;
-                sq->pos.x = (240.0f - 10.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
-                sq->pos.y = 240.0f + 30.0f * i;
-                sq->ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
-                sq->dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.y = 0.5f;
-                sq->size = 12.0f;
+                w->squares[n].life = w->squares[n].life_max = 0x18;
+                w->squares[n].delay = a;
+                w->squares[n].color = c_square0;
+                w->squares[n].flags = 0;
+                w->squares[n].pos.x = (240.0f - 10.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
+                w->squares[n].pos.y = 240.0f + 30.0f * i;
+                w->squares[n].ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
+                w->squares[n].dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.y = 0.5f;
+                w->squares[n].size = 12.0f;
                 switch (i) {
                 case 0:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 1:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 2:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 3:
-                    sq->dsize = 0.4f;
+                    w->squares[n].dsize = 0.4f;
                     break;
                 case 4:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 5:
-                    sq->dsize = 0.3f;
+                    w->squares[n].dsize = 0.3f;
                     break;
                 }
             }
@@ -324,36 +314,35 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0, a = 0; i < 6; i++, a += 3) {
             n = fx_find_free_b177_square(w->squares, 30);
             if (n >= 0) {
-                sq = &w->squares[n];
-                sq->life = sq->life_max = 0x1E;
-                sq->delay = a;
-                sq->color = c_square1;
-                sq->flags = 0;
-                sq->pos.x = (520.0f + 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
-                sq->pos.y = 240.0f + 30.0f * i;
-                sq->ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
-                sq->dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.y = 0.5f;
-                sq->size = 25.0f;
+                w->squares[n].life = w->squares[n].life_max = 0x1E;
+                w->squares[n].delay = a;
+                w->squares[n].color = c_square1;
+                w->squares[n].flags = 0;
+                w->squares[n].pos.x = (520.0f + 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
+                w->squares[n].pos.y = 240.0f + 30.0f * i;
+                w->squares[n].ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
+                w->squares[n].dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.y = 0.5f;
+                w->squares[n].size = 25.0f;
                 switch (i) {
                 case 0:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 1:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 2:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 3:
-                    sq->dsize = 0.4f;
+                    w->squares[n].dsize = 0.4f;
                     break;
                 case 4:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 5:
-                    sq->dsize = 0.3f;
+                    w->squares[n].dsize = 0.3f;
                     break;
                 }
             }
@@ -363,36 +352,35 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0, a = 0; i < 6; i++, a += 3) {
             n = fx_find_free_b177_square(w->squares, 30);
             if (n >= 0) {
-                sq = &w->squares[n];
-                sq->life = sq->life_max = 0x20;
-                sq->delay = a;
-                sq->color = c_square2;
-                sq->flags = 0;
-                sq->pos.x = (120.0f - 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
-                sq->pos.y = 300.0f + 25.0f * i;
-                sq->ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
-                sq->dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
-                sq->vel.y = 0.5f;
-                sq->size = 20.0f;
+                w->squares[n].life = w->squares[n].life_max = 0x20;
+                w->squares[n].delay = a;
+                w->squares[n].color = c_square2;
+                w->squares[n].flags = 0;
+                w->squares[n].pos.x = (120.0f - 4.0f * i) + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
+                w->squares[n].pos.y = 300.0f + 25.0f * i;
+                w->squares[n].ang = (f32)((rand() >> 4) % 180 * 200 - 18000) / 100.0f;
+                w->squares[n].dang = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.x = (f32)((rand() >> 4) % 10 - 5) / 100.0f;
+                w->squares[n].vel.y = 0.5f;
+                w->squares[n].size = 20.0f;
                 switch (i) {
                 case 0:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 1:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 2:
-                    sq->dsize = 1.0f;
+                    w->squares[n].dsize = 1.0f;
                     break;
                 case 3:
-                    sq->dsize = 0.4f;
+                    w->squares[n].dsize = 0.4f;
                     break;
                 case 4:
-                    sq->dsize = 0.6f;
+                    w->squares[n].dsize = 0.6f;
                     break;
                 case 5:
-                    sq->dsize = 0.3f;
+                    w->squares[n].dsize = 0.3f;
                     break;
                 }
             }
@@ -403,22 +391,21 @@ s32 _unresolved(void* arg, s32 cmd)
             n = fx_find_free_b177_tile(w->tiles, 30);
             if (n >= 0) {
                 life = ((rand() >> 4) & 0xF) + 0x96;
-                t = &w->tiles[n];
-                t->life = t->life_max = life;
-                t->delay = 0;
-                t->flags = 0;
-                t->move = 0x50;
-                t->color = c_tile1;
-                t->size = 60.0f;
-                t->dsize = 0.4f;
-                t->pos = w->center;
-                t->ang = 12.5f * i;
-                t->dang = 0.0f;
-                t->pos.x += 66.666664f * (f32)sin(3.1415927f * a / 180.0f);
-                t->pos.z += 200.0f;
-                t->pos.y -= 20.0f;
-                t->vel.x = -1.0f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
-                t->vel.y = 0.0f;
+                w->tiles[n].life = w->tiles[n].life_max = life;
+                w->tiles[n].delay = 0;
+                w->tiles[n].flags = 0;
+                w->tiles[n].move = 0x50;
+                w->tiles[n].color = c_tile1;
+                w->tiles[n].size = 60.0f;
+                w->tiles[n].dsize = 0.4f;
+                w->tiles[n].pos = w->center;
+                w->tiles[n].ang = 12.5f * i;
+                w->tiles[n].dang = 0.0f;
+                w->tiles[n].pos.x += 66.666664f * (f32)sin(3.1415927f * a / 180.0f);
+                w->tiles[n].pos.z += 200.0f;
+                w->tiles[n].pos.y -= 20.0f;
+                w->tiles[n].vel.x = -1.0f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
+                w->tiles[n].vel.y = 0.0f;
             }
         }
         break;
@@ -466,18 +453,17 @@ s32 _unresolved(void* arg, s32 cmd)
             n = fx_find_free_tumble(w->tumbles, 200);
             if (n >= 0) {
                 life = ((rand() >> 4) & 7) + 8;
-                d = &w->tumbles[n];
-                d->life = d->life_max = life;
-                d->delay = 0;
-                d->flags = 0x40;
-                d->color = c_tumble0;
-                d->size = 12.0f;
-                d->dsize = -0.5f;
-                d->pos = pos;
-                d->pos.x += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
-                d->pos.y += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
-                d->pos.z += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
-                d->vel.y = 15.0f + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
+                w->tumbles[n].life = w->tumbles[n].life_max = life;
+                w->tumbles[n].delay = 0;
+                w->tumbles[n].flags = 0x40;
+                w->tumbles[n].color = c_tumble0;
+                w->tumbles[n].size = 12.0f;
+                w->tumbles[n].dsize = -0.5f;
+                w->tumbles[n].pos = pos;
+                w->tumbles[n].pos.x += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
+                w->tumbles[n].pos.y += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
+                w->tumbles[n].pos.z += (f32)((rand() >> 4) % 280 * 200 - 28000) / 100.0f;
+                w->tumbles[n].vel.y = 15.0f + (f32)((rand() >> 4) % 10 * 200 - 1000) / 100.0f;
             }
         }
     }
@@ -488,21 +474,20 @@ s32 _unresolved(void* arg, s32 cmd)
             if (n >= 0) {
                 delay = (rand() >> 4) & 7;
                 life = ((rand() >> 4) & 7) + 0x12;
-                d = &w->tumbles[n];
-                d->life = d->life_max = life;
-                d->delay = delay;
-                d->flags = 0x45;
-                d->flags |= rand() & 0x30;
-                d->color = c_tumble1;
-                d->color.g += (rand() >> 4) & 0x1F;
-                d->size = 1.5f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
-                d->dsize = -(d->size / (f32)d->life_max);
-                d->pos = pos;
-                d->pos.x += (f32)((rand() >> 4) % 80 * 200 - 8000) / 100.0f;
-                d->pos.y = v.y - 50.0f;
-                d->pos.z += 560.0f + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
-                d->vel.y = 10.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
-                d->vel.x = (f32)((rand() >> 4) % 201 - 100) / 100.0f;
+                w->tumbles[n].life = w->tumbles[n].life_max = life;
+                w->tumbles[n].delay = delay;
+                w->tumbles[n].flags = 0x45;
+                w->tumbles[n].flags |= rand() & 0x30;
+                w->tumbles[n].color = c_tumble1;
+                w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
+                w->tumbles[n].size = 1.5f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
+                w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
+                w->tumbles[n].pos = pos;
+                w->tumbles[n].pos.x += (f32)((rand() >> 4) % 80 * 200 - 8000) / 100.0f;
+                w->tumbles[n].pos.y = v.y - 50.0f;
+                w->tumbles[n].pos.z += 560.0f + (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
+                w->tumbles[n].vel.y = 10.0f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
+                w->tumbles[n].vel.x = (f32)((rand() >> 4) % 201 - 100) / 100.0f;
             }
         }
     }
@@ -516,20 +501,19 @@ s32 _unresolved(void* arg, s32 cmd)
             n = fx_find_free_tumble(w->tumbles, 200);
             if (n >= 0) {
                 life = ((rand() >> 4) & 7) + 0x12;
-                d = &w->tumbles[n];
-                d->life = d->life_max = life;
-                d->delay = 0;
-                d->flags = 0x4D;
-                d->flags |= rand() & 0x30;
-                d->color = c_tumble2;
-                d->color.g += (rand() >> 4) & 0x1F;
-                d->size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
-                d->dsize = -(d->size / (f32)d->life_max);
-                d->pos = pts[2];
-                d->pos.y += (f32)((rand() >> 4) % 1000 - 500) / 100.0f;
-                d->vel.x = (f32)((rand() >> 4) % 190 - 95) / 100.0f;
-                d->vel.z = 0.0f;
-                d->vel.y = 0.0f;
+                w->tumbles[n].life = w->tumbles[n].life_max = life;
+                w->tumbles[n].delay = 0;
+                w->tumbles[n].flags = 0x4D;
+                w->tumbles[n].flags |= rand() & 0x30;
+                w->tumbles[n].color = c_tumble2;
+                w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
+                w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
+                w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
+                w->tumbles[n].pos = pts[2];
+                w->tumbles[n].pos.y += (f32)((rand() >> 4) % 1000 - 500) / 100.0f;
+                w->tumbles[n].vel.x = (f32)((rand() >> 4) % 190 - 95) / 100.0f;
+                w->tumbles[n].vel.z = 0.0f;
+                w->tumbles[n].vel.y = 0.0f;
             }
         }
     }
@@ -544,20 +528,19 @@ s32 _unresolved(void* arg, s32 cmd)
             n = fx_find_free_tumble(w->tumbles, 200);
             if (n >= 0) {
                 life = ((rand() >> 4) & 7) + 0x12;
-                d = &w->tumbles[n];
-                d->life = d->life_max = life;
-                d->delay = 0;
-                d->flags = 0x4D;
-                d->flags |= rand() & 0x30;
-                d->color = c_tumble3;
-                d->color.g += (rand() >> 4) & 0xF;
-                d->size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
-                d->dsize = -(d->size / (f32)d->life_max);
-                d->pos = pts[2];
-                d->pos.y += (f32)((rand() >> 4) % 1000 - 500) / 100.0f;
-                d->vel.x = (f32)((rand() >> 4) % 250 - 125) / 100.0f;
-                d->vel.z = 0.0f;
-                d->vel.y = 0.0f;
+                w->tumbles[n].life = w->tumbles[n].life_max = life;
+                w->tumbles[n].delay = 0;
+                w->tumbles[n].flags = 0x4D;
+                w->tumbles[n].flags |= rand() & 0x30;
+                w->tumbles[n].color = c_tumble3;
+                w->tumbles[n].color.g += (rand() >> 4) & 0xF;
+                w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
+                w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
+                w->tumbles[n].pos = pts[2];
+                w->tumbles[n].pos.y += (f32)((rand() >> 4) % 1000 - 500) / 100.0f;
+                w->tumbles[n].vel.x = (f32)((rand() >> 4) % 250 - 125) / 100.0f;
+                w->tumbles[n].vel.z = 0.0f;
+                w->tumbles[n].vel.y = 0.0f;
             }
         }
     }
@@ -579,21 +562,20 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         n = fx_find_free_tumble(w->tumbles, 200);
         if (n >= 0) {
-            d = &w->tumbles[n];
-            d->life = d->life_max = 0x50;
+            w->tumbles[n].life = w->tumbles[n].life_max = 0x50;
             /* `i` is not set on this path (only frame 0x120's loop leaves 9 in it): an original uninitialised read */
-            d->delay = i * 2;
-            d->flags = 0x45;
-            d->flags |= rand() & 0x30;
-            d->color = c_tumble4;
-            d->color.g += (rand() >> 4) & 0x1F;
-            d->size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
-            d->dsize = -(d->size / (f32)d->life_max);
-            d->dsize *= 0.5f;
-            d->pos = pts[b];
-            d->vel.x = (f32)((rand() >> 4) % 160 - 80) / 100.0f;
-            d->vel.z = (f32)((rand() >> 4) % 160 - 80) / 100.0f;
-            d->vel.y = 0.0f;
+            w->tumbles[n].delay = i * 2;
+            w->tumbles[n].flags = 0x45;
+            w->tumbles[n].flags |= rand() & 0x30;
+            w->tumbles[n].color = c_tumble4;
+            w->tumbles[n].color.g += (rand() >> 4) & 0x1F;
+            w->tumbles[n].size = 2.0f + (f32)((rand() >> 4) % 300 - 150) / 100.0f;
+            w->tumbles[n].dsize = -(w->tumbles[n].size / (f32)w->tumbles[n].life_max);
+            w->tumbles[n].dsize *= 0.5f;
+            w->tumbles[n].pos = pts[b];
+            w->tumbles[n].vel.x = (f32)((rand() >> 4) % 160 - 80) / 100.0f;
+            w->tumbles[n].vel.z = (f32)((rand() >> 4) % 160 - 80) / 100.0f;
+            w->tumbles[n].vel.y = 0.0f;
         }
     }
     fx_discs_step(w->discs, ot, 3);
