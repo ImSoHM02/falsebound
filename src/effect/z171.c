@@ -1915,18 +1915,14 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuadT q;
     FxQuadCP p3;
+    Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 zr[2];
-    Vec vp;
-    Vec pc;
-    Vec cur;
-    Vec a;
-    Vec b;
-    Vec out[4];
+    Vec pp[2];
     f32 wa;
     f32 wb;
-    s32 k;
     GfxOT* ot;
+    s32 k;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -1974,8 +1970,7 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             wb *= 1.2f;
         }
         math_world_to_view(&s->sph_org, ctl->view, &dead.pos, &zr[0]);
-        vp = dead.pos;
-        pc = vp;
+        pp[0] = dead.pos;
         for (k = 0; k < 32; k++) {
             cr = w->c2f40[0];
             cg = w->c2f40[1];
@@ -1998,10 +1993,8 @@ static void fn_37_6294(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
             math_world_to_view(&s->sph_pts[k], ctl->view, &dead.pos, &zr[1]);
-            cur = dead.pos;
-            b = dead.pos;
-            a = vp;
-            fx_strip_quad(out, a, b, zr, wa, wb);
+            pp[1] = dead.pos;
+            fx_strip_quad(out, pp[0], pp[1], zr, wa, wb);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
