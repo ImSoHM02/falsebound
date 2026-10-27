@@ -200,7 +200,7 @@ void battle_enter(s32 flags, s32 arena, s32 story)
 {
     BattleState* b = &g_battle;
     BattleSide* bs;
-    s32 i;
+    int i;
     s32 terrain;
 
     for (i = 0, bs = b->side; i < 2; i++, bs++) {
@@ -212,24 +212,9 @@ void battle_enter(s32 flags, s32 arena, s32 story)
         bs->unk_b2 = 0;
         battle_marshal_ability(i);
     }
-    b->popup[0].kind = BATTLE_POPUP_FREE;
-    b->popup[1].kind = BATTLE_POPUP_FREE;
-    b->popup[2].kind = BATTLE_POPUP_FREE;
-    b->popup[3].kind = BATTLE_POPUP_FREE;
-    b->popup[4].kind = BATTLE_POPUP_FREE;
-    b->popup[5].kind = BATTLE_POPUP_FREE;
-    b->popup[6].kind = BATTLE_POPUP_FREE;
-    b->popup[7].kind = BATTLE_POPUP_FREE;
-    b->popup[8].kind = BATTLE_POPUP_FREE;
-    b->popup[9].kind = BATTLE_POPUP_FREE;
-    b->popup[10].kind = BATTLE_POPUP_FREE;
-    b->popup[11].kind = BATTLE_POPUP_FREE;
-    b->popup[12].kind = BATTLE_POPUP_FREE;
-    b->popup[13].kind = BATTLE_POPUP_FREE;
-    b->popup[14].kind = BATTLE_POPUP_FREE;
-    b->popup[15].kind = BATTLE_POPUP_FREE;
-    b->popup[16].kind = BATTLE_POPUP_FREE;
-    b->popup[17].kind = BATTLE_POPUP_FREE;
+    for (i = 0; i < BATTLE_POPUPS; i++) {
+        b->popup[i].kind = BATTLE_POPUP_FREE;
+    }
     b->acting = 0;
     b->acting_latch = 0;
     b->unk3D8 = 0;
