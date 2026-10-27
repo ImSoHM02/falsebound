@@ -49,8 +49,8 @@ static s32 fx_bgd_cracks_step(FxBgdCrack* e, GfxOT* ot, s32 count)
             continue;
         }
         e->size = e->size + e->dsize;
-        q.q.hdr.flags = 0x886;
         age = e->life_max - e->life;
+        q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
         q.q.hdr.count_m1 = 3;
         q.q.hdr.tex_layers = 0;
