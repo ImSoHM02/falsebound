@@ -8,21 +8,21 @@
 static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
 {
     FxQuadT q;
+    s32 prio;
+    s32 i;
     Mtx view;
     s32 side;
     s32 mon;
     s32 mask;
     GameTexBuf* tex;
-    s32 i;
     s32 k;
     s32 tick;
     s32 slot;
-    s32 prio;
     f32 hw;
     f32 hh;
     f32 z;
-    f32 t;
     f32 u;
+    f32 t;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -55,9 +55,10 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         }
         tex = (GameTexBuf*)fx_tex_slot_get(3);
         efb_tex_capture(tex, 0, 1);
-        prio = 1;
         if (e->flags & 4) {
             prio = 0x14;
+        } else {
+            prio = 1;
         }
         q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
@@ -72,20 +73,17 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.q.hdr, e->blend);
         prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
         q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = e->color;
-        hh = 240.0f;
         hw = 240.0f * cam_get_aspect(-1);
+        hh = 240.0f;
         z = cam_get_focal_length(-1);
         if (e->flags & 4) {
             hw *= 2.0f;
             hh *= 2.0f;
             z *= 2.0f;
         }
-        q.q.v[2].pos.x = hw;
-        q.q.v[1].pos.x = hw;
-        q.q.v[3].pos.x = -hw;
-        q.q.v[0].pos.x = -hw;
-        q.q.v[1].pos.y = -hh;
-        q.q.v[0].pos.y = -hh;
+        q.q.v[1].pos.x = q.q.v[2].pos.x = hw;
+        q.q.v[0].pos.x = q.q.v[3].pos.x = -hw;
+        q.q.v[0].pos.y = q.q.v[1].pos.y = -hh;
         q.q.v[3].pos.y = hh;
         q.q.v[2].pos.y = hh;
         q.q.v[3].pos.z = z;
