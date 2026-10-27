@@ -779,12 +779,12 @@ static void fn_37_2068(Z171Ctl* ctl, s32 unused, Z171Work* w)
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
-    for (i = 0; i < 2; i++) {
+    for (k = 0; k < 2; k++) {
         if (w->stage == 0) {
-            w->slide[i] -= 0x500;
-            if (w->slide[i] <= 0) {
-                w->slide[i] = 0;
-                if (i != 0) {
+            w->slide[k] -= 0x500;
+            if (w->slide[k] <= 0) {
+                w->slide[k] = 0;
+                if (k != 0) {
                     w->stage = 1;
                 }
             }
