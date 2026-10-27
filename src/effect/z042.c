@@ -454,15 +454,14 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
-    s32 lv;
     s32 n1;
-    s32 seed;
+    s32 n2;
     s32 i;
     s32 j;
     s32 m;
     s32 m2;
-    s32 n2;
-    s32 acc;
+    s32 seed;
+    s32 lv;
     s32 v;
     s32 a;
     s32 b;
@@ -491,7 +490,6 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     for (i = 0; i <= 16; i++) {
         m = 0;
         m2 = 0;
-        acc = 0;
         x = 1000.0f * (f32)i;
         for (j = 0; j <= 16; j++) {
             k = (w->seed_rate * 0x358) % 0x1536;
@@ -531,11 +529,10 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 p.z = a20 + ((f32)m * (a24 / 16384.0f)) / (f32)n1 + f0;
                 m++;
             } else {
-                acc += 0x4000;
-                a = s->slv[0] + s->slv[1];
-                v = lv - FX_DIV(acc, n2);
-                b = s->slv[2] + s->slv[3];
                 m2++;
+                a = s->slv[0] + s->slv[1];
+                v = lv - FX_DIV(m2 * 0x4000, n2);
+                b = s->slv[2] + s->slv[3];
                 s->scol_a[0][j] = w->ca[0];
                 s->scol_a[1][j] = w->ca[1];
                 s->scol_a[2][j] = w->ca[2];
