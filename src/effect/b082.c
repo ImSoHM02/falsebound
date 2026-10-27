@@ -9,7 +9,8 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/streams/fx_streams_init.inc" /* @text 0x458 */
+/* The library stream start, uncalled: its literals open the pool (this module's own start follows _unresolved). */
+#include "effect/lib/streams/fx_streams_init_dead.inc"
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x109C */
 #include "effect/lib/line/fx_line_quads3.inc" /* @text 0x12FC */
 #include "effect/lib/streams/fx_streams_update.inc" /* @text 0x16A0 */
@@ -27,12 +28,27 @@
 #include "effect/lib/trail/fx_streams80_draw.inc" /* @text 0x4BEC */
 #include "effect/lib/ring/fx_rings16x2_place.inc" /* @text 0x4F8C */
 #include "effect/lib/ring/fx_discs16_draw_r1.inc" /* @text 0x522C */
-#include "effect/lib/arc/fx_arc_init.inc" /* @text 0xCBC */
+/* The arc start, uncalled: its 0.2 and 128 sit here in the pool (the real one follows _unresolved). */
+#include "effect/lib/arc/fx_arc_init_dead.inc"
 #include "effect/lib/arc/fx_arc_step.inc" /* @text 0x5650 */
 #include "effect/lib/arc/fx_arc_place.inc" /* @text 0x5C3C */
 #include "effect/lib/arc/fx_arc_draw.inc" /* @text 0x5ED4 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
+/* @text 0x30 _unresolved (size 0x428): below */
+
+/* The module's own starts (fx_streams_init at @text 0x458, fx_arc_init at @text 0xCBC) are compiled after
+ * _unresolved. */
+static s32 fx_streams_init(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
+static s32 fx_arc_init(FxWaveCtl* ctl, s32 cmd, FxArcWork* w);
 
 /*
  * The effect function of b082 (a stream burst with six lightning ribbons between the targets, see fxarc.h): the
@@ -142,3 +158,6 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     return ret;
 }
+
+#include "effect/lib/streams/fx_streams_init.inc"
+#include "effect/lib/arc/fx_arc_init.inc"
