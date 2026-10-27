@@ -7560,21 +7560,21 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
     f32 x1;
 
     x1 = (f32) w * scale;
-    c.r = color >> 24;
-    c.g = color >> 16;
-    c.b = color >> 8;
-    c.a = color;
+    c.r = (color >> 24) & 0xFF;
+    c.g = (color >> 16) & 0xFF;
+    c.b = (color >> 8) & 0xFF;
+    c.a = color & 0xFF;
     prim.hdr.flags = 0x86;
     prim.hdr.count_m1 = 3;
     prim.hdr.tag = 0x58;
+    col = c;
+    prim.hdr.tex_layers = 0;
+    prim.hdr.vtx_prog = 0x9B9B9B9B;
 #ifdef TARGET_PC
     prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
 #else
     prim.hdr.next = NULL;
 #endif
-    col = c;
-    prim.hdr.tex_layers = 0;
-    prim.hdr.vtx_prog = 0x9B9B9B9B;
     prim_set_blend_mode(&prim.hdr, 0);
     prim_set_mtx(&prim.hdr, 2);
     if (dim != 0) {
