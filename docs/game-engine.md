@@ -2688,6 +2688,15 @@ kept by the first copy-propagation run even when no use is a copy and removed by
 puts a function in the code section current at its first declaration, so a header prototype seen before a module's
 `.init` pragma sends a function defined after the pragma to `.text`.
 
+Inline-helper locals reused for two jobs (lane SL255, the bolt bodies, GC/1.3.2): the split-web rule (SL225) applies to
+an inlined helper's locals too. The bolt path helper's `n` holds the segment count first (`n = hx->n - 1;`, the divisor
+of the three step components) and then the random range (`n = (s32)(200.0f * ...)`); the count web ends first and keeps
+the inline-time number, so the range is a split web numbered after every loop temp. Without the reuse the range is an
+inline-time temp numbered above the draw loop's temps, which takes its saved register (r20) away from the draw counter
+of each bolt body and swaps the counter with the induction pointer. The `hx->n - 1` for the step is then no CSE temp; the
+loop bound `k < hx->n - 1` stays a re-read of the block. All three bolt bodies (`fx_bolts_step`, `fx_cbolts_step`,
+`fx_vbolts_step`) share the helper, and all three came out exact from this one change: the retail library had it.
+
 Offset-0 fields and call-result copies (lane SL245, z008 dumps, GC/1.3.2). (1) The frontend hoists and CSEs a loop-invariant
 read of a local array field only through an address temp: `ln[0].z` becomes `@1935 = ln + 8` and `@1958 = *(@1935)` (an `@`
 temp, low vreg), but `ln[0].x` at offset 0 is `*(ln)`, a variable-like access it never CSEs, so the read stays a backend load
