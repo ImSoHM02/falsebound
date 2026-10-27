@@ -64,24 +64,6 @@ typedef struct Z008Work {
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    static const GXColor c_disc_a = { 0x00, 0x00, 0x00, 0x00 };
-    static const GXColor c_disc_b = { 0xC0, 0xC0, 0xC0, 0xFF };
-    static const GXColor c_beam0 = { 0x80, 0x80, 0x00, 0x00 };
-    static const GXColor c_beam1 = { 0x80, 0x80, 0x80, 0x20 };
-    static const GXColor c_loop0_b = { 0xC0, 0x50, 0x00, 0x00 };
-    static const GXColor c_loop0_a = { 0xC0, 0xC0, 0xC0, 0xC0 };
-    static const GXColor c_loop1_b = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_loop1_a = { 0xC0, 0x60, 0x00, 0x00 };
-    static const GXColor c_crack0_a = { 0x80, 0x80, 0x80, 0x40 };
-    static const GXColor c_crack0_b = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_crack1_a = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_crack1_b = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_crack2_a = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_crack2_b = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_crack3_a = { 0x80, 0x80, 0x80, 0x60 };
-    static const GXColor c_crack3_b = { 0x80, 0x80, 0x80, 0x00 };
-    static const GXColor c_strip = { 0x80, 0x60, 0x30, 0x18 };
-    static const GXColor c_flash = { 0x80, 0x78, 0x78, 0x00 };
     Z008Work* w = arg;
     GfxOT* ot;
     Vec ln[4];
@@ -200,8 +182,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].delay = 0;
         w->discs[0].flags = 0xC0;
         w->discs[0].nseg = 9;
-        w->discs[0].c1 = c_disc_a;
-        w->discs[0].c2 = c_disc_b;
+        w->discs[0].c1 = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
+        w->discs[0].c2 = (GXColor){ 0xC0, 0xC0, 0xC0, 0xFF };
         w->discs[0].radius = 60.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
@@ -214,8 +196,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->beams[slot].life = w->beams[slot].life_max = 0x10;
                 w->beams[slot].delay = i;
                 w->beams[slot].flags = 1;
-                w->beams[slot].c0 = c_beam0;
-                w->beams[slot].c1 = c_beam1;
+                w->beams[slot].c0 = (GXColor){ 0x80, 0x80, 0x00, 0x00 };
+                w->beams[slot].c1 = (GXColor){ 0x80, 0x80, 0x80, 0x20 };
                 w->beams[slot].nseg = 0x1E;
                 w->beams[slot].seed = (rand() >> 4) & 0xFF;
                 w->beams[slot].table = w->noise;
@@ -233,8 +215,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].delay = 0;
             w->loops[slot].flags = 0;
             w->loops[slot].nseg = 9;
-            w->loops[slot].color_b = c_loop0_b;
-            w->loops[slot].color_a = c_loop0_a;
+            w->loops[slot].color_b = (GXColor){ 0xC0, 0x50, 0x00, 0x00 };
+            w->loops[slot].color_a = (GXColor){ 0xC0, 0xC0, 0xC0, 0xC0 };
             w->loops[slot].rx = 15.0f;
             w->loops[slot].ry = 0.0f;
             w->loops[slot].drx = 0.1f;
@@ -248,8 +230,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].delay = 0;
             w->loops[slot].flags = 0;
             w->loops[slot].nseg = 9;
-            w->loops[slot].color_b = c_loop1_b;
-            w->loops[slot].color_a = c_loop1_a;
+            w->loops[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
+            w->loops[slot].color_a = (GXColor){ 0xC0, 0x60, 0x00, 0x00 };
             w->loops[slot].rx = 10.0f;
             w->loops[slot].ry = 0.0f;
             w->loops[slot].drx = 20.0f;
@@ -279,8 +261,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].flags = 3;
                 w->cracks[slot].npts = 0xC;
                 w->cracks[slot].size = 1.2f;
-                w->cracks[slot].color_a = c_crack0_a;
-                w->cracks[slot].color_b = c_crack0_b;
+                w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x40 };
+                w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
                 w->cracks[slot].xs = w->cx[i];
                 w->cracks[slot].zs = w->cz[i];
             }
@@ -319,8 +301,8 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cracks[slot].npts = 0x10;
             w->cracks[slot].size = 3.0f;
             w->cracks[slot].dsize = 0.1f;
-            w->cracks[slot].color_a = c_crack1_a;
-            w->cracks[slot].color_b = c_crack1_b;
+            w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
+            w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
             w->cracks[slot].xs = w->lx;
             w->cracks[slot].zs = w->lz;
         }
@@ -348,8 +330,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].npts = 8;
                 w->cracks[slot].size = 4.0f;
                 w->cracks[slot].dsize = 0.1f;
-                w->cracks[slot].color_a = c_crack2_a;
-                w->cracks[slot].color_b = c_crack2_b;
+                w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
+                w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
                 w->cracks[slot].xs = w->gx[i];
                 w->cracks[slot].zs = w->gz[i];
             }
@@ -378,8 +360,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].npts = 8;
                 w->cracks[slot].size = 4.0f;
                 w->cracks[slot].dsize = 0.1f;
-                w->cracks[slot].color_a = c_crack3_a;
-                w->cracks[slot].color_b = c_crack3_b;
+                w->cracks[slot].color_a = (GXColor){ 0x80, 0x80, 0x80, 0x60 };
+                w->cracks[slot].color_b = (GXColor){ 0x80, 0x80, 0x80, 0x00 };
                 w->cracks[slot].xs = w->gx[i];
                 w->cracks[slot].zs = w->gz[i];
             }
@@ -395,7 +377,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].nseg = 0x12;
                     w->strips[slot].seed = (rand() >> 4) & 0xFF;
                     w->strips[slot].table = w->noise;
-                    w->strips[slot].color = c_strip;
+                    w->strips[slot].color = (GXColor){ 0x80, 0x60, 0x30, 0x18 };
                     w->strips[slot].scale_b = 3.5f;
                     w->strips[slot].half = 1.0f;
                     w->strips[slot].scale_a = 9.0f;
@@ -411,7 +393,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->flash.delay = 0;
         w->flash.flags = 0;
         w->flash.blend = 1;
-        w->flash.color = c_flash;
+        w->flash.color = (GXColor){ 0x80, 0x78, 0x78, 0x00 };
         w->flash.grow = 1.0f;
         break;
     case 0xB2:
