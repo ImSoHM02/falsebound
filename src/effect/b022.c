@@ -17,7 +17,7 @@
  * discs at both ends of each column, a lattice of six rows, six rings of sparkles at the far end and six helices
  * round the column bases. Each part takes its colour from a six-entry table (one entry per column). B022Fx is the
  * work area (+0x30C of the controller, 0x238 bytes; the trail work area follows it), B022Scratch the per-frame
- * scratch of fn_72_13B0 (the views of fx_rite_u_draw_r1 and fx_lattice5_draw_r2 end inside it).
+ * scratch of fx_b022_update (the views of fx_rite_u_draw_r1 and fx_lattice5_draw_r2 end inside it).
  */
 typedef struct B022Fx {
     /* 0x000 */ GameTexBuf* tex0;
@@ -128,16 +128,16 @@ struct FxFnLatticeScratch_fxlattice5drawr2;
 static void fx_rite_u_draw_r1(FxWaveHost* host, struct FxRiteWork_fxriteudrawr1* w, struct FxRiteScratch_fxriteudrawr1* s);
 static void fx_lattice5_draw_r2(struct FxWaveHost230_fxlattice5drawr2* host, struct FxLat5DrawWork_fxlattice5drawr2* w,
                                 struct FxFnLatticeScratch_fxlattice5drawr2* s);
-static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s);
-static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s);
-static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
-static void fn_72_2CA8(void* unused, B022Fx* w, B022Scratch* s);
-static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
-static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s);
-static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
-static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s);
-static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
-static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_u_place(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_column_place(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
+static void fx_b022_disc_place(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_disc_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
+static void fx_b022_ring_place(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_ring_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
+static void fx_b022_helix_place(void* unused, B022Fx* w, B022Scratch* s);
+static void fx_b022_helix_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
+static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s);
 
 
 
@@ -145,13 +145,13 @@ static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s);
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1150 */
 /* @text 0x13B0 */
 /*
- * One frame (proposed name fx_b022_update): the effect follows the source until the second closing step, the
+ * One frame: the effect follows the source until the second closing step, the
  * transform is built from the end points as in the rite, the parts are placed and drawn, and the state advances:
  * the discs grow until stage 4 (then take their second size), stage 1 grows the helices and the lattice, stage 4
  * the rings (to stage 5) and the columns, stage 5 runs the sparkle rings; 0xFFFD narrows the helices, 0xFFFE
  * retracts the rings and columns, 0xFFFF shrinks the discs and ends once every sparkle ring has stopped.
  */
-static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
+static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 {
     B022Scratch sc;
     B022Scratch* sp = &sc;
@@ -175,19 +175,19 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     b = sp->dst;
     fx_beam_aim(ctl, &a, &b);
     fx_beam_mtx(ctl);
-    fn_72_1D60(ctl, w, &sc);
-    fn_72_24A4(ctl, w, &sc);
-    fn_72_2CA8(ctl, w, &sc);
-    fn_72_3E68(ctl, w, &sc);
-    fn_72_3374(ctl, w, &sc);
-    fn_72_3908(ctl, w, &sc);
+    fx_b022_u_place(ctl, w, &sc);
+    fx_b022_column_place(ctl, w, &sc);
+    fx_b022_disc_place(ctl, w, &sc);
+    fx_b022_lattice_place(ctl, w, &sc);
+    fx_b022_ring_place(ctl, w, &sc);
+    fx_b022_helix_place(ctl, w, &sc);
     fx_rite_u_draw_r1((FxWaveHost*)ctl, (struct FxRiteWork_fxriteudrawr1*)w, (struct FxRiteScratch_fxriteudrawr1*)&sc);
-    fn_72_2720(ctl, w, &sc);
-    fn_72_2F18(ctl, w, &sc);
+    fx_b022_column_draw(ctl, w, &sc);
+    fx_b022_disc_draw(ctl, w, &sc);
     fx_lattice5_draw_r2((struct FxWaveHost230_fxlattice5drawr2*)ctl, (struct FxLat5DrawWork_fxlattice5drawr2*)w,
                         (struct FxFnLatticeScratch_fxlattice5drawr2*)&sc);
-    fn_72_35D8(ctl, w, &sc);
-    fn_72_3ACC(ctl, w, &sc);
+    fx_b022_ring_draw(ctl, w, &sc);
+    fx_b022_helix_draw(ctl, w, &sc);
     if (w->stage >= 0) {
         if (w->stage < 4) {
             w->prog_d += w->rate_d;
@@ -293,11 +293,11 @@ static void fn_72_13B0(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 
 /* @text 0x1D60 */
 /*
- * Places the nine stacked rings (proposed name fx_b022_u_place): 17 points of radius rmax_u per ring, the stack
+ * Places the nine stacked rings: 17 points of radius rmax_u per ring, the stack
  * starting where the second closing step has pulled it (len * (0x4000 - fade_b) / 16384) and reaching up to the
  * target with the ring progress.
  */
-static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_u_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 t;
     s32 j;
@@ -332,12 +332,12 @@ static void fn_72_1D60(void* unused, B022Fx* w, B022Scratch* s)
 #include "effect/lib/rite/fx_rite_u_draw_r1.inc" /* @text 0x1F10 */
 /* @text 0x24A4 */
 /*
- * Places the six columns (proposed name fx_b022_column_place): 33 points each from the retract point up to the
+ * Places the six columns: 33 points each from the retract point up to the
  * column's progress; column 0 runs straight along the line, the others on a circle of radius rad_c, starting at
  * one fifth of a turn apart (turning with spin_c per frame) and twisting by +-1.25 turns over their length
  * (alternating) as they retract.
  */
-static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_column_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 k;
@@ -390,12 +390,12 @@ static void fn_72_24A4(void* unused, B022Fx* w, B022Scratch* s)
 
 /* @text 0x2720 */
 /*
- * Draws the six columns (proposed name fx_b022_column_draw): the 33 points of each column are moved to view space
+ * Draws the six columns: the 33 points of each column are moved to view space
  * and every segment is drawn as four bands (fx_line_quads): the inner two from colour B to colour A, the outer two
  * from colour B to nothing; the first and the last segment fade out at their open end. Each band quad joins the end
  * of the previous segment to the end of this one.
  */
-static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
+static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     f32 depth[33];
     FxLineOut cur;
@@ -589,11 +589,11 @@ static void fn_72_2720(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 
 /* @text 0x2CA8 */
 /*
- * Places the discs at both ends of every column (proposed name fx_b022_disc_place): two circles of 25 points per
+ * Places the discs at both ends of every column: two circles of 25 points per
  * disc, their radii ra_d/rb_d (the second disc times kd[i]) scaled by the disc progress and the last closing step
  * (times amp_d and turned by ph_d on odd frames).
  */
-static void fn_72_2CA8(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_disc_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 fr;
     s32 t;
@@ -641,11 +641,11 @@ static void fn_72_2CA8(void* unused, B022Fx* w, B022Scratch* s)
 
 /* @text 0x2F18 */
 /*
- * Draws the discs (proposed name fx_b022_disc_draw): each disc centre is moved to view space; the inner circle is
+ * Draws the discs: each disc centre is moved to view space; the inner circle is
  * drawn as twelve fan quads (colour A at the centre, colour B at the rim), the ring between the circles as 24
  * quads (colour B inside, nothing outside). The discs at the far end are biased by 1 in depth.
  */
-static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
+static void fx_b022_disc_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;
@@ -750,11 +750,11 @@ static void fn_72_2F18(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 
 /* @text 0x3374 */
 /*
- * Places the six sparkle rings (proposed name fx_b022_ring_place): ring i at the target end, 24 points on a
+ * Places the six sparkle rings: ring i at the target end, 24 points on a
  * wobbling circle whose radius and height follow the ring's progress (0..0x6000); the sparkle size grows and the
  * alpha fades over the last third.
  */
-static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_ring_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 k;
@@ -798,14 +798,14 @@ static void fn_72_3374(void* unused, B022Fx* w, B022Scratch* s)
 
 /* @text 0x35D8 */
 /*
- * Draws the sparkle rings (proposed name fx_b022_ring_draw) while their progress is in (0, 0x6000): every point is
+ * Draws the sparkle rings while their progress is in (0, 0x6000): every point is
  * a turned textured square of size w_r[i], coloured from the ring colour table at entry (5 i + 7 k) % 6.
  */
-static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
+static void fx_b022_ring_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuad1C q;
     FxPrim1 dead; /* the projected point goes into its vertex */
-    f32 zr[2]; /* the pairs of the strip draws (fn_72_3ACC); only [0] is used here */
+    f32 zr[2]; /* the pairs of the strip draws (fx_b022_helix_draw); only [0] is used here */
     Vec pv[2];
     s32 i;
     s32 k;
@@ -876,13 +876,13 @@ static void fn_72_35D8(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 
 /* @text 0x3908 */
 /*
- * Places the six helices (proposed name fx_b022_helix_place): helix i (64 points) round the base of column i, its
+ * Places the six helices: helix i (64 points) round the base of column i, its
  * radius rad_h times the helix progress, both angles turning with spin_h per frame; the first angle's sine goes to
  * z and the circle of the second lies in x/y. A helix whose progress is below
  * 0 is marked not to be drawn; the original never sets the mark otherwise, so the draw reads whatever the stack
  * held there (on PC the mark is set to 1 first).
  */
-static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_helix_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 base;
@@ -920,11 +920,11 @@ static void fn_72_3908(void* unused, B022Fx* w, B022Scratch* s)
 
 /* @text 0x3ACC */
 /*
- * Draws the helices (proposed name fx_b022_helix_draw): every point becomes a textured strip from the helix origin
+ * Draws the helices: every point becomes a textured strip from the helix origin
  * to the point (fx_strip_quad, widths wa_h/wb_h times the first closing step), colour A (with the helix alpha) at
  * the origin, colour B (alpha 0) at the point.
  */
-static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
+static void fx_b022_helix_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuadT q;
     f32 zr[2];
@@ -1015,11 +1015,11 @@ static void fn_72_3ACC(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 
 /* @text 0x3E68 */
 /*
- * Places the lattice (proposed name fx_b022_lattice_place): six row origins on a circle of radius rad_c round the
+ * Places the lattice: six row origins on a circle of radius rad_c round the
  * source, then for each of the 25 angles (turned by ph_l on odd frames) the two radii of every row from its
  * progress and a fading alpha (full below 0x2000, then down to 0 at 0x4000).
  */
-static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s)
+static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 c;
     s32 base;
@@ -1084,8 +1084,8 @@ static void fn_72_3E68(void* unused, B022Fx* w, B022Scratch* s)
 #endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
-static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w);
-static s32 fn_72_388(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fx_b022_init(FxWaveCtl* ctl, s32 unused, B022Fx* w);
+static s32 fx_trail_init_b022(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x358) */
 
 /* The controller of b022: the wave controller, the effect at +0x30C and the trail work area after it. */
@@ -1115,8 +1115,8 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_72_580(&w->ctl, cmd, rt);
-        fn_72_388(w, cmd, tr);
+        fx_b022_init(&w->ctl, cmd, rt);
+        fx_trail_init_b022(w, cmd, tr);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1150,7 +1150,7 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
         fx_trails_step((FxTrailHost*)w, cmd, tr);
     }
     if (w->ctl.done >= 0) {
-        fn_72_13B0(&w->ctl, cmd, rt);
+        fx_b022_update(&w->ctl, cmd, rt);
     }
     if (w->ctl.frame >= 0x1E && tr->mode < 0xFFFF) {
         tr->mode = 0xFFFF;
@@ -1183,9 +1183,9 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
 }
 
 
-/* @text 0x388 fn_72_388 (size 0x1F8) */
+/* @text 0x388 fx_trail_init_b022 (size 0x1F8) */
 
-#define FXTI_NAME fn_72_388
+#define FXTI_NAME fx_trail_init_b022
 #define FXTI_SPREAD 0x5000
 #define FXTI_BASE 0x200
 #define FXTI_SPEED 0x28
@@ -1203,10 +1203,10 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
 
 /* @text 0x580 */
 /*
- * Start state (proposed name fx_b022_init): loads three textures (5 when one is missing, else 0), resets the
+ * Start state: loads three textures (5 when one is missing, else 0), resets the
  * controller's scale and fills the work area: rates, sizes and the six-entry colour tables of every part.
  */
-static s32 fn_72_580(FxWaveCtl* ctl, s32 unused, B022Fx* w)
+static s32 fx_b022_init(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 {
     s32 ret;
     s32 i;

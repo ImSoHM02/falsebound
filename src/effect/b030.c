@@ -45,9 +45,9 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x434) */
 
-/* The module's own starts (fx_wave_init_b_p4 at @text 0x464, fn_80_BE0 at @text 0xBE0) are compiled after _unresolved:
+/* The module's own starts (fx_wave_init_b_p4 at @text 0x464, fx_trail_init_b030 at @text 0xBE0) are compiled after _unresolved:
  * their new literals end the pool. */
-#define FXTI_NAME fn_80_BE0
+#define FXTI_NAME fx_trail_init_b030
 #define FXTI_SPREAD 0x5000
 #define FXTI_BASE 0x400
 #define FXTI_SPEED 0x50

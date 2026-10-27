@@ -131,17 +131,17 @@ typedef struct B085Quad { /* a textured quad */
     u8 tail[0xC];
 } B085Quad;
 
-static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx);
-static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx);
-static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s);
-static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s);
-static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s);
-static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s);
-static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s);
-static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s);
+static int fx_tr48_init_b085(B085Work* w, int cmd, B085Fx* fx);
+static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx);
+static void fx_tr48_trail_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
+static void fx_tr48_trail_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
+static void fx_tr48_rings_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
+static void fx_tr48_rings_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
+static void fx_tr48_sparks_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
+static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s);
 
 /* Start state: the three textures (5 when one is missing), the particles staggered over half a flight. */
-static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
+static int fx_tr48_init_b085(B085Work* w, int cmd, B085Fx* fx)
 {
     int ret;
     int i;
@@ -238,7 +238,7 @@ static int fn_100_3C4(B085Work* w, int cmd, B085Fx* fx)
  * until its last ring is over, then becomes ready again, or over for good once its particle is). When every burst of
  * both kinds is over the stage becomes 0x10000.
  */
-static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
+static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
 {
     B085Scratch s;
     int i;
@@ -248,12 +248,12 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
     int fin;
     fin = 0;
     fx->src = w->a;
-    fn_100_D98(w, fx, &s);
-    fn_100_149C(w, fx, &s);
-    fn_100_198C(w, fx, &s);
-    fn_100_10F4(w, fx, &s);
-    fn_100_1658(w, fx, &s);
-    fn_100_1BF4(w, fx, &s);
+    fx_tr48_trail_place_b085(w, fx, &s);
+    fx_tr48_rings_place_b085(w, fx, &s);
+    fx_tr48_sparks_place_b085(w, fx, &s);
+    fx_tr48_trail_draw_b085(w, fx, &s);
+    fx_tr48_rings_draw_b085(w, fx, &s);
+    fx_tr48_sparks_draw_b085(w, fx, &s);
     for (i = 0; i < 64; i++) {
         if (fx->state[i] == 0) {
             if (0xFFFF <= fx->stage && fx->prog_a[i] < 0) {
@@ -370,7 +370,7 @@ static void fn_100_8BC(B085Work* w, int cmd, B085Fx* fx)
  * times another (after the flight: a linear blend of the two radii). Its alpha is the full colour alpha (a fade-out
  * value is computed and then overwritten, as in the original).
  */
-static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
+static void fx_tr48_trail_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     Vec o;
     Vec l;
@@ -433,7 +433,7 @@ static void fn_100_D98(B085Work* w, B085Fx* fx, B085Scratch* s)
  * Draws the particles that are still on their way (flight started, second counter below 0x4000) as turned squares,
  * alternating tex[0] (odd) and tex[1] (even), sorted by depth.
  */
-static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
+static void fx_tr48_trail_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = gfx_get_ot();
     B085Quad q;
@@ -533,8 +533,8 @@ static void fn_100_10F4(B085Work* w, B085Fx* fx, B085Scratch* s)
     }
 }
 
-/* Places burst A: 10 rings per particle on spheres round the burst's origin (b084's fn_99_1080). */
-static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
+/* Places burst A: 10 rings per particle on spheres round the burst's origin (b084's fx_tr48_rings_place). */
+static void fx_tr48_rings_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     int i;
     int j;
@@ -574,8 +574,8 @@ static void fn_100_149C(B085Work* w, B085Fx* fx, B085Scratch* s)
     }
 }
 
-/* Draws burst A as turned squares of tex[2] (b084's fn_99_1234). */
-static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
+/* Draws burst A as turned squares of tex[2] (b084's fx_tr48_rings_draw). */
+static void fx_tr48_rings_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = gfx_get_ot();
     B085Quad q;
@@ -658,9 +658,9 @@ static void fn_100_1658(B085Work* w, B085Fx* fx, B085Scratch* s)
 /*
  * Places burst B: 10 two-point sparks per particle on spheres round the burst's origin, rising by br1 times the sine
  * of 1.5 times the progress; the second point bstep behind. The alpha is full up to 0x3000 and fades over the last
- * quarter (b084's fn_99_1568 with the rise).
+ * quarter (b084's fx_tr48_sparks_place with the rise).
  */
-static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
+static void fx_tr48_sparks_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     int i;
     int j;
@@ -711,7 +711,7 @@ static void fn_100_198C(B085Work* w, B085Fx* fx, B085Scratch* s)
  * Draws burst B as turned squares at each spark's first point, alternating tex[0] (odd) and tex[1] (even) per spark;
  * a line prim is set up but never submitted (b084 draws the spark segments with it).
  */
-static void fn_100_1BF4(B085Work* w, B085Fx* fx, B085Scratch* s)
+static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     GfxOT* ot = gfx_get_ot();
     FxPrim1 pt;
@@ -853,7 +853,7 @@ int _unresolved(B085Work* w, int cmd)
     Vec t;
 
     if (cmd >= 0) {
-        fn_100_3C4(w, cmd, fx);
+        fx_tr48_init_b085(w, cmd, fx);
         w->finished = 0;
         w->running = 0;
         w->frame = 0;
@@ -885,7 +885,7 @@ int _unresolved(B085Work* w, int cmd)
     w->e.y = t.y * w->spread / 65536.0f;
     w->e.z = t.z * w->spread / 65536.0f;
     if (w->frame >= 0x2A && fx->stage < 0x10000) {
-        fn_100_8BC(w, cmd, fx);
+        fx_tr48_step_b085(w, cmd, fx);
     }
     if (w->frame >= 0x64) {
         for (i = 0; i < 64; i++) {

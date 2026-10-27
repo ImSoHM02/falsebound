@@ -15,15 +15,7 @@
 #include <dolphin/mtx.h>
 #include <effect/lib/fxlib.h>
 
-/* The trail's bodies under this module's own names (src/effect/lib/tr48). */
-#define fx_tr48_init fn_99_3A0
-#define fx_tr48_step fn_99_818
-#define fx_tr48_trail_place fn_99_CBC
-#define fx_tr48_trail_draw fn_99_F2C
-#define fx_tr48_rings_place fn_99_1080
-#define fx_tr48_rings_draw fn_99_1234
-#define fx_tr48_sparks_place fn_99_1568
-#define fx_tr48_sparks_draw fn_99_1758
+/* The trail's bodies (src/effect/lib/tr48). */
 #include <effect/lib/fxtr48.h>
 
 #include "effect/lib/pool_prefix.inc"
