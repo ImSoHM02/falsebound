@@ -38,9 +38,7 @@ static void fx_orbit64_place_ra(void* unused, FxOrbit64Work_ra* w, FxOrbit64Scra
         t24 = i * 0x5863 + n * 0x7863;
         t23 = i * 0x2356 + n * 0x7956;
         t22 = i * 0x5423 + n * 0x7623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
-        for (k = 0; k <= 6; k++) {
+        for (k = 0; k <= 6; k++, q -= 0x300) {
             if (q <= 0) {
                 q = 0;
             } else if (q > 0x4000) {
@@ -59,6 +57,8 @@ static void fx_orbit64_place_ra(void* unused, FxOrbit64Work_ra* w, FxOrbit64Scra
                 v3 = -v3;
                 v4 = -v4;
             }
+            t28 = t24 % 0x10000;
+            t27 = t24 + t23 % 0x3000;
             if (t28 <= 0x1000) {
                 ang = t27;
             } else if (t28 > 0x7000 && t28 < 0x9000) {
@@ -75,7 +75,6 @@ static void fx_orbit64_place_ra(void* unused, FxOrbit64Work_ra* w, FxOrbit64Scra
             pt.z = f * math_sin(a + 0x4000);
             s->size[i][k] = 4.0f;
             PSVECAdd(&s->center2, &pt, &s->pts[i][k]);
-            q -= 0x300;
         }
         if (w->prog[i] < 0x3000) {
             s->alpha[i] = 0x60;
