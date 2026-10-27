@@ -300,8 +300,8 @@ s32 _unresolved(void* arg, s32 cmd)
         ang.y = fx_atan2(dx, dz);
         ang.z = 0.0f;
         math_mtx_euler(m, &ang);
-        p.z = 0.0f;
         p.y = 7.0f;
+        p.z = 0.0f;
         p.x = 0.0f;
         PSMTXMultVec(m, &p, &p);
         for (kb = 0; kb < 16; kb++) {
