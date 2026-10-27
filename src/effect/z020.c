@@ -2046,15 +2046,16 @@ s32 _unresolved(void* arg, s32 cmd)
     /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
-    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec zero = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
     FxZ020Work* w = (FxZ020Work*)(ctl + 1);
+    Vec p[4];
     Vec dir;
     Vec v;
-    s32 mask;
     s32 side;
     s32 mon;
+    s32 mask;
     s32 a;
     s32 i;
     s32 ret;
@@ -2073,14 +2074,14 @@ s32 _unresolved(void* arg, s32 cmd)
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
+        p[0].x = 0.0f;
+        p[0].y = 0.0f;
+        p[0].z = 0.0f;
         for (i = 0; i < ctl->nb; i++) {
             model_get_attach_pos(ctl->b[i], 0, &w->path[i]);
-            PSVECAdd(&v, &w->path[i], &v);
+            PSVECAdd(&p[0], &w->path[i], &p[0]);
         }
-        ctl->p2 = v;
+        ctl->p2 = p[0];
         ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
         ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
         ctl->p2.z = ctl->p2.z / (f32)ctl->nb;
@@ -2125,26 +2126,22 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 1 && w->stage < 0x10000) {
         model_get_attach_pos(w->h[0], 0, &w->hand[0][0]);
         model_get_attach_pos(w->h[0], 1, &w->hand[0][1]);
-        switch (w->id[1]) {
-        case 0x22:
+        if (w->id[1] == 0x22) {
             model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
             model_get_attach_pos(w->h[1], 1, &w->hand[1][1]);
-            break;
-        case 0x2D1:
+        } else if (w->id[1] == 0x2D1) {
             model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
             model_get_attach_pos(w->h[1], 2, &w->hand[1][1]);
-            break;
-        case 0x371:
+        } else if (w->id[1] == 0x371) {
             model_get_attach_pos(w->h[1], 0, &w->hand[1][0]);
             model_get_attach_pos(w->h[1], 3, &w->hand[1][1]);
-            break;
         }
         if (ctl->frame < 0xB9) {
             PSVECAdd(&w->hand[0][1], &w->hand[1][1], &w->mid);
-            w->mid.x = w->mid.x * 0.5f;
-            w->mid.y = w->mid.y * 0.5f;
-            w->mid.z = w->mid.z * 0.5f;
-            w->mid.y = w->mid.y + 10.0f;
+            w->mid.x *= 0.5f;
+            w->mid.y *= 0.5f;
+            w->mid.z *= 0.5f;
+            w->mid.y += 10.0f;
         }
         fn_10_2058(ctl, cmd, w);
     }
