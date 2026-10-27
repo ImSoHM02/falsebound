@@ -521,22 +521,22 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                     v = 0x4000;
                 }
                 f1 = w->lift * math_sin(v);
-                f0 = zb + w->bend * math_sin(v * 2);
-                p.y = f1 + w->base_y;
+                f0 = w->bend * math_sin(v * 2);
                 p.x = -500.0f + x / 16.0f;
-                p.z = a20 + ((f32)m * (a24 / 16384.0f)) / (f32)n1 + f0;
+                p.y = f1 + w->base_y;
+                p.z = a20 + ((f32)m * (a24 / 16384.0f)) / (f32)n1 + (zb + f0);
                 m++;
             } else {
                 m2++;
                 a = s->slv[0] + s->slv[1];
                 b = s->slv[2] + s->slv[3];
-                v = lv - FX_DIV(m2 * 0x4000, n2);
                 s->scol_a[0][j] = w->ca[0];
                 s->scol_a[1][j] = w->ca[1];
                 s->scol_a[2][j] = w->ca[2];
                 s->scol_b[0][j] = w->cb[0];
                 s->scol_b[1][j] = w->cb[1];
                 s->scol_b[2][j] = w->cb[2];
+                v = lv - FX_DIV(m2 * 0x4000, n2);
                 if (v < 0) {
                     v = 0;
                 } else if (v > 0x4000) {
