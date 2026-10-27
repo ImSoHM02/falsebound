@@ -5290,12 +5290,12 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     s32 kind;
 
     b = &g_battle;
-    class_match = 0;
+    hit_status = 0;
     as = b->side[side].monster[mon].slot;
     drain = 0;
     st = &as->stats;
     boost_unk4 = 0;
-    hit_status = 0;
+    class_match = 0;
     tm = &b->side[tside].monster[tmon];
     kind = 4;
     ts = tm->slot;
