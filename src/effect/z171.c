@@ -1243,16 +1243,12 @@ static void fn_37_4348(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
-    GfxOT* ot;
     FxQuadCP q;
-    FxProjSlot vpx;
-    struct {
-        GfxPrim hdr;
-        u32 pad;
-    } p2;
+    FxPrim1 p2;
     f32 depth;
     s32 k;
     s32 m;
+    GfxOT* ot;
 
     ot = gfx_get_ot();
     p2.hdr.flags = 0;
@@ -1271,7 +1267,7 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    math_world_to_view(&w->rorg, ctl->view, &vpx.pos, &depth);
+    math_world_to_view(&w->rorg, ctl->view, &p2.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             q.v[0].color.r = w->dca[0][cur];
@@ -1291,10 +1287,10 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.v[3].color.b = w->dcb[2][cur];
             q.v[3].color.a = w->dcb[3][cur];
             for (m = 0; m < 16; m += 2) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
+                q.v[0].pos = p2.pos;
+                q.v[1].pos = p2.pos;
+                q.v[2].pos = p2.pos;
+                q.v[3].pos = p2.pos;
                 q.v[1].pos.x = q.v[1].pos.x + s->rx[0][m];
                 q.v[1].pos.y = q.v[1].pos.y + s->rz[0][m];
                 q.v[2].pos.x = q.v[2].pos.x + s->rx[0][m + 1];
@@ -1321,10 +1317,10 @@ static void fn_37_4840(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             q.v[3].color.b = w->dcb[2][cur];
             q.v[3].color.a = 0;
             for (m = 0; m < 16; m++) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
+                q.v[0].pos = p2.pos;
+                q.v[1].pos = p2.pos;
+                q.v[2].pos = p2.pos;
+                q.v[3].pos = p2.pos;
                 q.v[0].pos.x = q.v[0].pos.x + s->rx[0][m];
                 q.v[0].pos.y = q.v[0].pos.y + s->rz[0][m];
                 q.v[1].pos.x = q.v[1].pos.x + s->rx[0][m + 1];
