@@ -19,6 +19,14 @@
 #include "effect/lib/tail/fx_tails_step.inc" /* @text 0x3EB0 */
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/strip/fx_strips_step.inc" /* @text 0x46AC */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x11A0) */
@@ -89,7 +97,6 @@ static inline void fx_b104_arch(B104Arch* hx)
     Mtx m;
     f32 mag;
     f32 ang;
-    f32 r;
     f32 dy;
     f32 stepdeg;
     s32 k;
@@ -105,10 +112,11 @@ static inline void fx_b104_arch(B104Arch* hx)
     stepdeg = 180.0f / (f32)hx->n;
     fx_aim_mtx(m, &d);
     for (k = 1; k < hx->n + 1; k++) {
-        r = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
+        /* mag now holds the point's distance from the line (variable reuse; its split web gives the target's FPRs) */
+        mag = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
         ang = 3.14159274f * (hx->a0 + (f32)k * hx->da) / 180.0f;
-        lp.x = r * (f32)cos(ang);
-        lp.z = r * (f32)sin(ang);
+        lp.x = mag * (f32)cos(ang);
+        lp.z = mag * (f32)sin(ang);
         lp.y = dy * (f32)k;
         PSMTXMultVec(m, &lp, pp);
         pp->x += hx->a.x;
@@ -129,6 +137,17 @@ static inline void fx_noise_fill(u8* np)
     }
 }
 
+/* The rotation that turns the Y axis onto the direction d, as angles (fx_aim_mtx without the matrix). */
+static inline void fx_aim_rot(Vec* rv, Vec* d)
+{
+    f32 len;
+
+    len = fx_sqrtf(d->x * d->x + d->z * d->z);
+    rv->x = fx_atan2(len, d->y);
+    rv->y = fx_atan2(d->x, d->z);
+    rv->z = 0.0f;
+}
+
 s32 _unresolved(void* arg, s32 cmd)
 {
     static const B104Counts counts_tpl = { { 0x1A, 0x16, 0x14, 0x1F, 0x10, 0x1C, 0x12, 0x00 } };
@@ -138,16 +157,9 @@ s32 _unresolved(void* arg, s32 cmd)
     B104Arch hx;
     Vec tv;
     Vec p;
-    f32 len;
-    f32 dy;
-    f32 wb;
+    Vec d;   /* twist direction to the next arch point */
+    Vec deg; /* strip rotation in degrees (fields promoted to registers) */
     GXColor col;
-    f32 r0;
-    f32 r2;
-    f32 r1;
-    f32 dx;
-    f32 dz;
-    f32 wa;
     s32 ret;
     s32 i;
     s32 j;
@@ -277,8 +289,6 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x46 && w->frame < 0x66) {
         k = w->frame - 0x46;
-        wa = -45.0f * (f32)k;
-        wb = 45.0f * (f32)k;
         for (i = 0; i < 7; i++) {
             if (k < counts.n[i]) {
                 slot = fx_find_free_twist(w->twists, 0x2A);
@@ -298,21 +308,18 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->twists[slot].dry = 0.0f;
                     w->twists[slot].drx = 0.0f;
                     if (i & 1) {
-                        w->twists[slot].phase = wa;
+                        w->twists[slot].phase = -45.0f * (f32)k;
                         w->twists[slot].dphase = 0.0f;
                     } else {
-                        w->twists[slot].phase = wb;
+                        w->twists[slot].phase = 45.0f * (f32)k;
                         w->twists[slot].dphase = 0.0f;
                     }
                     w->twists[slot].len = 2.0f;
                     w->twists[slot].pos = w->path[i][k];
-                    dx = w->path[i][k + 1].x - w->path[i][k].x;
-                    dy = w->path[i][k + 1].y - w->path[i][k].y;
-                    dz = w->path[i][k + 1].z - w->path[i][k].z;
-                    len = fx_sqrtf(dx * dx + dz * dz);
-                    w->twists[slot].rot.x = fx_atan2(len, dy);
-                    w->twists[slot].rot.y = fx_atan2(dx, dz);
-                    w->twists[slot].rot.z = 0.0f;
+                    d.x = w->path[i][k + 1].x - w->path[i][k].x;
+                    d.y = w->path[i][k + 1].y - w->path[i][k].y;
+                    d.z = w->path[i][k + 1].z - w->path[i][k].z;
+                    fx_aim_rot(&w->twists[slot].rot, &d);
                 }
             }
         }
@@ -358,9 +365,9 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->tails[slot].pos = p;
             }
             for (idx = 0; idx < 3; idx++) {
-                r0 = (f32)((rand() >> 4) % 90);
-                r1 = (f32)((rand() >> 4) % 90);
-                r2 = (f32)((rand() >> 4) % 90);
+                deg.x = (f32)((rand() >> 4) % 90);
+                deg.y = (f32)((rand() >> 4) % 90);
+                deg.z = (f32)((rand() >> 4) % 90);
                 slot = fx_find_free_strip(w->strips, 0x19);
                 if (slot >= 0) {
                     w->strips[slot].life_max = 0x1A;
@@ -379,19 +386,19 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].pos = p;
                     switch (idx) {
                     case 0:
-                        w->strips[slot].rot.x = 3.14159274f * r0 / 180.0f;
-                        w->strips[slot].rot.y = 3.14159274f * r1 / 180.0f;
-                        w->strips[slot].rot.z = 3.14159274f * r2 / 180.0f;
+                        w->strips[slot].rot.x = 3.14159274f * deg.x / 180.0f;
+                        w->strips[slot].rot.y = 3.14159274f * deg.y / 180.0f;
+                        w->strips[slot].rot.z = 3.14159274f * deg.z / 180.0f;
                         break;
                     case 1:
-                        w->strips[slot].rot.x = 3.14159274f * r0 / 180.0f;
-                        w->strips[slot].rot.y = 3.14159274f * r1 / 180.0f;
-                        w->strips[slot].rot.z = 3.14159274f * (90.0f + r2) / 180.0f;
+                        w->strips[slot].rot.x = 3.14159274f * deg.x / 180.0f;
+                        w->strips[slot].rot.y = 3.14159274f * deg.y / 180.0f;
+                        w->strips[slot].rot.z = 3.14159274f * (90.0f + deg.z) / 180.0f;
                         break;
                     case 2:
-                        w->strips[slot].rot.x = 3.14159274f * (90.0f + r0) / 180.0f;
-                        w->strips[slot].rot.y = 3.14159274f * r1 / 180.0f;
-                        w->strips[slot].rot.z = 3.14159274f * r2 / 180.0f;
+                        w->strips[slot].rot.x = 3.14159274f * (90.0f + deg.x) / 180.0f;
+                        w->strips[slot].rot.y = 3.14159274f * deg.y / 180.0f;
+                        w->strips[slot].rot.z = 3.14159274f * deg.z / 180.0f;
                         break;
                     }
                 }
