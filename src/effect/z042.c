@@ -310,7 +310,8 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     ot = gfx_get_ot();
     w->depth = 0.0f;
     gfx_queue_tex_capture(3, ot, -1);
-    if (w->stage >= 5 && w->stage <= 6) {
+    d = w->stage;
+    if (d >= 5 && d <= 6) {
         v = w->fade;
         ctl->running = 1;
         v4 = v;
@@ -328,16 +329,13 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
             w->fade = 0x4000;
             w->stage = 7;
         }
-    } else if (0xFFFF <= w->stage) {
+    } else if (0xFFFF <= d) {
         v = 0x4000 - (w->fade - 0x4000);
         w->galpha = (w->gamax * v) / 16384;
         w->malpha = (w->mamax * v) / 16384;
     }
     if (w->rise < 0x1000) {
-        v = w->rise;
-        if (w->rise > 0x1000) {
-            v = 0x1000;
-        }
+        v = 0x1000 >= w->rise ? w->rise : 0x1000;
         sp->slv[0] = (w->ca[3] * v) / 4096;
         sp->slv[1] = (w->ca[4] * v) / 4096;
         sp->slv[2] = (w->cb[3] * v) / 4096;
@@ -370,8 +368,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     } else {
         sp->ralpha = w->ramax;
     }
-    d = w->wfade;
-    sp->lv[0] = (w->wlv[0] * d) / 16384;
+    sp->lv[0] = (w->wlv[0] * (d = w->wfade)) / 16384;
     sp->lv[1] = (w->wlv[1] * d) / 16384;
     sp->lv[2] = (w->wlv2[0] * d) / 16384;
     sp->lv[3] = (w->wlv2[1] * d) / 16384;
