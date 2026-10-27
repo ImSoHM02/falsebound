@@ -74,7 +74,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static const GXColor c_tumble4 = { 0x30, 0x30, 0x60, 0x70 };
     B177Work* w = arg;
     GfxOT* ot;
-    Vec pts[4];
+    Vec pts[5];
     Vec v;
     Vec pos;
     f32 lxz;
@@ -95,11 +95,11 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (cmd >= 0) {
-        memset(w, 0, sizeof(B177Work));
+        memset(arg, 0, sizeof(B177Work));
         w->slot = effect_get_arg_b();
         np = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = rand() >> 4;
+            *np = (rand() >> 4) & 0xFF;
             np++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2F);
