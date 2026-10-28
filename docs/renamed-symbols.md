@@ -1843,3 +1843,25 @@ Left: `HudMsgRef.unk0/unk4` (never read), `BattleMonster.unk2D`, `BattleSide.unk
 | `ScriptNode` | 0x06 | `unk6` | `reward_card` | copied to `MapNode.reward_card` |
 
 Not renamed because port/ uses them (same struct): `MapScene.unk8` (input guard, port_mouse_ui.c, port_autoplay.c:305, port_selftest_mouse.c), `MapScene.unk30`/`unk31` (port_loop.c:201-202), `MapScene.unk90` (port_cheats_world.c:667, port_autoplay.c:298), `MapScene.unkC47` (port_mouse_ui.c:933-954, port_autoplay.c:305/352).
+
+## Struct fields of gxstate.h, hub.h, title.h, text.h (lane SL287, 2026-10-28)
+
+| Struct | Offset | Old | New | Evidence (short) |
+|---|---|---|---|---|
+| `GameTexImage` (`gxstate.h`) | 0x0C | `unkC` | `wrap_s` | `TplImage` layout: the textured-prim draw in `gxstate.c` passes the `GameTexBuf` to `asset_bind_texture` (a `TplDescriptor`), which reads `wrap_s` here; `tex_buf_alloc` stores its argument `a` |
+| `GameTexImage` | 0x10 | `unk10` | `wrap_t` | same; argument `b` |
+| `GameTexImage` | 0x14 | `unk14` | `min_filter` | same; argument `c` |
+| `GameTexImage` | 0x18 | `unk18` | `mag_filter` | same; argument `d` |
+| `GameTexImage` | 0x1C | `unk1C` | `lod_bias` | same; `0.0f` |
+| `GameTexImage` | 0x20 | `unk20` | `edge_lod` | same; 0 |
+| `GameTexBuf` | 0x04 | `unk4` | `clut` | `TplDescriptor.clut` (tested `!= NULL` by `asset_bind_texture`); 0 for EFB copies. Type kept `u32` |
+| `DrawRect` (`text.h`) | 0x04 | `unk4` | `next` | always stored 0 when built; `GfxPrim.next` (as SL285's `HudQuad*` prims) |
+| `DrawQuadLayered` (`title.h`) | 0x04 | `unk4` | `next` | same |
+
+Left: `GfxOT.unk8` (never used), `DrawQuad.unk3C[3]`, `DrawQuadLayered.unk3C`/`unk40` (never touched), `HubFade.unk4`,
+`HubSprite.unkC`/`unk30`, `HudPanel.unk4`/`unk10`/`unk14`, `HubScene.unk4`/`unkC`/`unk14`/`unk74`/`unk78`/`unkC8`/`unkE4`
+(never used or only zeroed at init).
+
+Not renamed because port/ names them: `DrawQuad.unk4` (`next`; port/src/port_loop.c:365), `DrawQuad.unk8`/`unkC`
+(`vtx_prog_hi`/`vtx_prog_lo`; port/src/port_loop.c:363-364), `DrawRect.unk8`/`unkC` and `DrawQuadLayered.unk8`/`unkC`
+(`vtx_prog_hi`/`vtx_prog_lo`; named in port/docs/prim-handles.md:106 together with DrawQuad's).

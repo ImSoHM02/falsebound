@@ -351,7 +351,9 @@ build prims with hard-coded sizes and offsets. The HUD pass draws its prims at o
 end.
 
 The unit also shadows GX state (Z mode, blend, alpha compare, TEV, matrices, channel colours) to skip redundant calls, and it keeps
-four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB). HUD space is a virtual 640x480 centred on the
+four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB). Each one (`GameTexBuf`, made by `tex_buf_alloc`)
+is a TPL descriptor with the image header in front of its pixels: wrap and filter modes from the allocator's arguments (all 0, clamp
+and near, for the screen copies), LOD bias 0, no palette, so the prim draw binds it with `asset_bind_texture` like any TPL image. HUD space is a virtual 640x480 centred on the
 origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen quads are hard-coded to those bounds, and the text and
 window code subtracts (320, 240) from top-left pixel coordinates.
 
