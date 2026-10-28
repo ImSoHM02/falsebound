@@ -15,8 +15,11 @@ Writes (default under docs/progress/):
 and rewrites the section between <!-- progress:start --> and <!-- progress:end -->
 in README.md (inserted after the Status paragraph if the markers are missing).
 
+With --standins LIST the README also says how many functions are linked as original-code stand-ins
+(tools/standin.py): their units count as linked, the functions keep their own (not matched) score.
+
 Usage: progress_report.py [--report build/GYFEA4/report.json] [--out docs/progress]
-                          [--readme README.md] [--no-readme] [--warn-only]
+                          [--readme README.md] [--no-readme] [--standins LIST] [--warn-only]
 """
 
 import argparse
@@ -101,6 +104,31 @@ def load_report(path: Path) -> Tuple[Dict[str, Dict[str, float]], List[Unit]]:
     cats = {c["id"]: measures(c.get("measures", {})) for c in data.get("categories", [])}
     units = [Unit(u) for u in data.get("units", [])]
     return cats, units
+
+
+def standin_totals(report: Path, standins: Path) -> Dict[str, Tuple[int, int]]:
+    """Original-code stand-ins (tools/standin.py) per side, 'dol' and 'modules': (functions, code bytes).
+
+    Their units count as linked; the functions keep the C's own match (not matched)."""
+    wanted = []
+    for line in standins.read_text(encoding="utf-8").splitlines():
+        parts = line.split("#", 1)[0].split()
+        if len(parts) >= 2:
+            stem = parts[0].rsplit(".", 1)[0]  # game/map.c -> game/map
+            wanted.append((stem, parts[1]))
+    with open(report, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    out = {"dol": (0, 0), "modules": (0, 0)}
+    for u in data.get("units", []):
+        md = u.get("metadata", {})
+        for stem, fn in wanted:
+            if u["name"].endswith("/" + stem):
+                for f in u.get("functions", []):
+                    if f["name"] == fn:
+                        side = "dol" if md.get("module_id", 0) == 0 else "modules"
+                        n, b = out[side]
+                        out[side] = (n + 1, b + int(num(f, "size")))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -475,7 +503,19 @@ TABLE_HEAD = (
 )
 
 
-def readme_section(cats: Dict[str, Dict[str, float]], rel: str) -> str:
+def standin_note(side: str, si: Optional[Dict[str, Tuple[int, int]]]) -> List[str]:
+    if not si or not si[side][0]:
+        return []
+    n, b = si[side]
+    return [
+        "",
+        f"Linked code includes {n} function{'s' if n != 1 else ''} ({b:,} bytes) linked as original-code stand-ins "
+        "(`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.",
+    ]
+
+
+def readme_section(cats: Dict[str, Dict[str, float]], rel: str,
+                   si: Optional[Dict[str, Tuple[int, int]]] = None) -> str:
     lines = [START_MARK]
     lines.append(
         f"![matched code]({rel}/badge-code.svg) ![functions]({rel}/badge-functions.svg) "
@@ -493,6 +533,7 @@ def readme_section(cats: Dict[str, Dict[str, float]], rel: str) -> str:
             lines.append(table_row(label, cats[cid]))
     if "dol" in cats:
         lines.append(table_row("**Total**", cats["dol"]))
+    lines.extend(standin_note("dol", si))
     lines.append("")
     lines.append("**Effect modules (REL)**")
     lines.append("")
@@ -501,6 +542,7 @@ def readme_section(cats: Dict[str, Dict[str, float]], rel: str) -> str:
     mod_linked = int(cats.get("modules", {}).get("linked_units", 0))
     if "modules" in cats:
         lines.append(table_row(f"{mod_units} modules configured ({mod_linked} linked)", cats["modules"]))
+    lines.extend(standin_note("modules", si))
     lines.append("")
     lines.append(
         "*Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; "
@@ -548,8 +590,9 @@ def write_if_changed(path: Path, content: str) -> bool:
     return True
 
 
-def generate(report: Path, out: Path, readme: Optional[Path]) -> None:
+def generate(report: Path, out: Path, readme: Optional[Path], standins: Optional[Path] = None) -> None:
     cats, units = load_report(report)
+    si = standin_totals(report, standins) if standins is not None and standins.is_file() else None
     dol = cats.get("dol")
     if dol is None:
         raise ValueError("report has no 'dol' category")
@@ -582,7 +625,7 @@ def generate(report: Path, out: Path, readme: Optional[Path]) -> None:
             rel = out.resolve().relative_to(readme.resolve().parent).as_posix()
         except ValueError:
             pass
-        update_readme(readme, readme_section(cats, rel))
+        update_readme(readme, readme_section(cats, rel, si))
 
 
 def main() -> int:
@@ -591,6 +634,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=Path("docs/progress"))
     ap.add_argument("--readme", type=Path, default=Path("README.md"))
     ap.add_argument("--no-readme", action="store_true")
+    ap.add_argument("--standins", type=Path, help="original-code stand-in list (config/GYFEA4/standins.txt)")
     ap.add_argument(
         "--warn-only",
         action="store_true",
@@ -600,7 +644,7 @@ def main() -> int:
     try:
         if not args.report.is_file():
             raise FileNotFoundError(f"report not found: {args.report}")
-        generate(args.report, args.out, None if args.no_readme else args.readme)
+        generate(args.report, args.out, None if args.no_readme else args.readme, args.standins)
     except Exception as exc:  # noqa: BLE001
         print(f"progress_report: WARNING: {exc}", file=sys.stderr)
         return 0 if args.warn_only else 1

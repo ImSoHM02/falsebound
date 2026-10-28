@@ -1,0 +1,14 @@
+# Original-code stand-ins (user decision 2026-10-29; docs/contributing.md, docs/matching-notes.md section 7).
+#
+# Each function listed here keeps its C in src/ (the PC port's only version, measured by objdiff and
+# checked by the gates), but the console build links the original's instruction words for it, spliced
+# at build time from dtk's split object of the user's own main.dol by tools/standin.py. Nothing from
+# the disc is stored here. Its unit must be a Matching object in configure.py.
+#
+# words = how many instruction words the splice may change (the C's remaining difference); the build
+# fails if the C drifts further from the original, or if it becomes exact (then delete the line).
+# Every line has a row in docs/hard-functions.md, "Original-code stand-ins".
+#
+# unit              function              words  reason
+game/map.c          map_draw_base_list    4      unkC47 argument wider than u8, retired 2026-10-28 (SL230/SL233/SL237/SL300/SL305)
+dolphin/os/OS.c     ClearArena            5      compiler tie-break, retired 2026-10-27

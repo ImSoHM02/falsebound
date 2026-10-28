@@ -212,6 +212,9 @@ class ProjectConfig:
         self.context_defines: List[
             str
         ] = []  # Macros to define at the top of context files
+        self.standins_path: Optional[Path] = (
+            None  # Original-code stand-in list (tools/standin.py): functions linked from the split objects
+        )
 
         # Progress output and report.json config
         self.progress = True  # Enable report.json generation and CLI progress output
@@ -786,6 +789,17 @@ def generate_build_ninja(
         deps="gcc",
     )
 
+    # Original-code stand-ins: copy of a compiled object with the listed functions' instruction
+    # words taken from the split object of the user's DOL (tools/standin.py, standins.txt)
+    standin_script = config.tools_dir / "standin.py"
+    n.comment("Original-code stand-in (splice listed functions from the split object)")
+    n.rule(
+        name="standin",
+        command=f"$python {standin_script} --list $standins --unit $unit --c $in --orig $orig --out $out",
+        description="STANDIN $out",
+    )
+    n.newline()
+
     n.comment("Assemble asm")
     n.rule(
         name="as",
@@ -1172,12 +1186,40 @@ def generate_build_ninja(
                 link_built_obj = True
                 built_obj_path = asm_build(obj, obj.asm_path, obj.asm_obj_path)
 
-            if link_built_obj and built_obj_path is not None:
+            if (
+                link_built_obj
+                and built_obj_path is not None
+                and obj_name in standin_units
+                and not config.non_matching
+                and obj_path is not None
+            ):
+                # Original-code stand-in: link a copy of the C object with the listed functions'
+                # words from the split object; objdiff and the gate tools keep the pure C object
+                standin_path = build_path / "standin" / built_obj_path.relative_to(build_path / "src")
+                n.build(
+                    outputs=standin_path,
+                    rule="standin",
+                    inputs=built_obj_path,
+                    implicit=[Path(obj_path), build_path / "config.json", config.standins_path, standin_script],
+                    variables={"standins": config.standins_path, "unit": obj_name, "orig": Path(obj_path)},
+                )
+                standin_used.add(obj_name)
+                link_step.add(standin_path)
+            elif link_built_obj and built_obj_path is not None:
                 # Use the source-built object
                 link_step.add(built_obj_path)
             elif obj_path is not None:
                 # Use the original (extracted) object
                 link_step.add(Path(obj_path))
+
+        # Units with original-code stand-ins (first column of the list; tools/standin.py checks the rest)
+        standin_units: Set[str] = set()
+        standin_used: Set[str] = set()
+        if config.standins_path is not None:
+            for line in config.standins_path.read_text(encoding="utf-8").splitlines():
+                line = line.split("#", 1)[0].strip()
+                if line:
+                    standin_units.add(line.split()[0])
 
         # Add DOL link step
         link_step = LinkStep(build_config)
@@ -1205,6 +1247,13 @@ def generate_build_ninja(
                     )
                 link_steps.append(module_link_step)
         n.newline()
+
+        # A stand-in only makes sense for a linked (Matching) unit
+        if not config.non_matching and standin_units - standin_used:
+            sys.exit(
+                f"{config.standins_path}: not linked as Matching objects: "
+                + ", ".join(sorted(standin_units - standin_used))
+            )
 
         # Check if all compiler versions exist
         for mw_version in used_compiler_versions:
@@ -1376,9 +1425,15 @@ def generate_build_ninja(
             # Chart, badges and README section from report.json. The script exits 0
             # with a warning on failure, so it can never break the DOL build.
             n.comment("Progress chart and badges (docs/progress, README)")
+            # With a stand-in list, the README says how much linked code is stand-ins
+            chart_args = ""
+            chart_implicit: List[Path] = [config.progress_chart_script]
+            if config.standins_path is not None:
+                chart_args = f" --standins {config.standins_path}"
+                chart_implicit.append(config.standins_path)
             n.rule(
                 name="progress_chart",
-                command=f"$python {config.progress_chart_script} --report $in --warn-only",
+                command=f"$python {config.progress_chart_script} --report $in{chart_args} --warn-only",
                 description="PROGRESS CHART",
                 restat=True,
             )
@@ -1386,7 +1441,7 @@ def generate_build_ninja(
                 outputs=config.progress_chart_outputs,
                 rule="progress_chart",
                 inputs=report_path,
-                implicit=[config.progress_chart_script],
+                implicit=chart_implicit,
                 order_only="post-build",
             )
             progress_implicit.extend(config.progress_chart_outputs)

@@ -190,8 +190,13 @@ if args.map:
     config.ldflags.append("-mapunused")
     # config.ldflags.append("-listclosure") # For Wii linkers
 
+# Original-code stand-ins: retired functions whose units link with the original's words for that
+# function, spliced from dtk's split objects at build time (tools/standin.py). The units are Matching
+# objects below; objdiff and the gate tools keep measuring the C. Not applied with --non-matching.
+config.standins_path = Path("config") / config.version / "standins.txt"
+
 # Use for any additional files that should cause a re-configure when modified
-config.reconfig_deps = []
+config.reconfig_deps = [config.standins_path]
 
 # Effect REL modules: cut out of the disc's archives at build time, before
 # `dtk dol split` reads them (config.yml `modules:`). The outputs are gitignored
@@ -682,7 +687,7 @@ config.libs = [
         "os",
         [
             Object(Matching, "dolphin/os/init/__start.c"),
-            Object(NonMatching, "dolphin/os/OS.c"),
+            Object(Matching, "dolphin/os/OS.c"),  # ClearArena: original-code stand-in (standins.txt)
             Object(Matching, "dolphin/os/OSAlarm.c"),
             Object(Matching, "dolphin/os/OSAlloc.c"),
             Object(Matching, "dolphin/os/OSArena.c"),
@@ -1006,7 +1011,7 @@ config.libs = [
         "game_a",
         [
             Object(Matching, "game/main.c"),
-            Object(NonMatching, "game/map.c"),
+            Object(Matching, "game/map.c"),  # map_draw_base_list: original-code stand-in (standins.txt)
             Object(Matching, "game/hud.c"),
             Object(Matching, "game/hub.c"),
         ],
