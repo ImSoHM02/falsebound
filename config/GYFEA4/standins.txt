@@ -7,6 +7,9 @@
 #
 # words = how many instruction words the splice may change (the C's remaining difference); the build
 # fails if the C drifts further from the original, or if it becomes exact (then delete the line).
+# words = whole:<original size>/<our C's size>/<jump tables> (hex sizes) is the whole-function mode, for a C whose
+# size differs: the original's whole function (words, relocations and jump tables) replaces ours; the build fails
+# if either size or the table count changes.
 # Every line has a row in docs/hard-functions.md, "Original-code stand-ins".
 #
 # unit              function              words  reason

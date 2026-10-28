@@ -25,17 +25,46 @@ It refuses (exit 1, the build stops) unless, for every listed function of the un
   5. the splice changes at least 1 and at most `words` instruction words (the list's count: a stand-in
      never hides more than its row says, and one whose C became exact must leave the list).
 
+Whole-function mode (SL309), for a function whose C has another size than the original (`asset_load`):
+the original's code for that one function, its words and its relocations (mapped to our object's
+symbols), replaces ours, and the object is rewritten around it: later .text symbols and every
+relocation into or after the function move by the size difference, the function's symbol takes the
+original's size, and its jump tables (the only data allowed to come from the original) take the
+original's entries, pointing into the original's code. Everything else stays ours. It refuses unless:
+
+  1. the original and our C have the sizes the list line gives (a different split object or a changed
+     C stops the build), the sizes differ (equal sizes: use the splice mode) and the list's jump-table
+     count is right;
+  2. both make the same calls (REL24 targets by name, as a multiset);
+  3. the only references into the function from elsewhere are jump tables (ADDR32 objects whose every
+     entry points into it), at the same section offsets and sizes in both objects;
+  4. every data section the original's code addresses is the original's in our object (bytes outside
+     relocation fields and jump tables, and relocations), as its code may address them through one
+     pool base; every original target maps to one of our symbols (the same global name, the symbol our
+     own C uses for that address, such as MWCC's pool base `...rodata.0`, which keeps the whole pool
+     alive at link time, or the object at the same offset);
+  5. neither object has an exception-table entry for it (not implemented);
+  6. self-check of the result: it splices against the original with no word left to change, and every
+     other function, data section and relocation is ours, moved.
+
+Both modes, every listed unit: in each code section the functions of both objects come in the same order
+at the same offsets once our own extra functions (dead-stripped statics, weak copies) are left out; the
+error names the first function out of place (objdiff pairs functions by name and cannot see the order).
+
 The final main.dol / module SHA-1 check still proves the whole result. In `configure.py --non-matching`
 builds the pure C object is linked instead (to test the C in the game).
 
 List format (config/GYFEA4/standins.txt), one function per line, `#` starts a comment:
   <unit source path>  <function>  <words>  <reason>
-for example `game/map.c  map_draw_base_list  4  register colouring, retired (hard-functions.md)`.
+  <unit source path>  <function>  whole:<original size>/<our C's size>/<jump tables>  <reason>
+for example `game/map.c  map_draw_base_list  4  register colouring, retired (hard-functions.md)` or
+`game/asset_path.c  asset_load  whole:0x5F8/0x58C/3  ...` (sizes in hex).
 
 Usage:
   standin.py --list LIST --unit game/map.c --c C.o --orig ORIG.o --out OUT.o   # build step
   standin.py --list LIST --unit game/map.c --c C.o --orig ORIG.o --check       # checks only, -v for words
   standin.py --c C.o --orig ORIG.o --function NAME --check                    # any function (survey)
+  standin.py --c C.o --orig ORIG.o --function NAME --whole --check            # survey, whole-function mode
 Python standard library only.
 """
 
@@ -664,6 +693,35 @@ def whole(c, o, name, spec, verbose=False):
     return data
 
 
+def check_order(e, o):
+    """The unit's code layout must be the original's: in every code section, the functions both
+    objects define come in the same order at the same offsets, once our own extra functions are taken
+    out (uncalled statics and weak copies the linker strips; a kept one fails the SHA-1 check). objdiff
+    pairs functions by name and cannot see a definition-order difference (SL308's battle.c)."""
+    for i, sec in enumerate(e.secs):
+        if not sec["name"].startswith((".text", ".init")):
+            continue
+        oi = [k for k, s in enumerate(o.secs) if s["name"] == sec["name"]]
+        if len(oi) != 1:
+            continue
+        ours = sorted((s for s in e.named[i] if s.type == 2), key=lambda s: s.value)
+        theirs = {s.name: s for s in o.named[oi[0]] if s.type == 2}
+        mine = {s.name for s in ours}
+        missing = sorted(set(theirs) - mine)
+        if missing:
+            raise StandinError(f"{sec['name']}: the original defines {', '.join(missing)}, our object does not")
+        extra = 0
+        for s in ours:
+            if s.name not in theirs:
+                extra += s.size
+                continue
+            want = theirs[s.name].value
+            if s.value - extra != want:
+                raise StandinError(
+                    f"{sec['name']}: {s.name} is at +0x{s.value - extra:X} (without our extra functions), the original "
+                    f"has it at +0x{want:X}: the function order or a size differs from here on")
+
+
 def read_list(path):
     entries = []
     for n, line in enumerate(open(path, encoding="utf-8"), 1):
@@ -714,6 +772,8 @@ def main():
             if isinstance(mode, WholeSpec):
                 cur = Elf(args.c, data)
                 data = bytearray(whole(cur, o, name, mode if mode.orig_size else None, verbose))
+        if args.list:
+            check_order(Elf(args.out or args.c, data), o)
         if args.out and not args.check:
             os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
             tmp = args.out + ".tmp"

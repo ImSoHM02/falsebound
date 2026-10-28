@@ -30,7 +30,10 @@ to it.
   is listed in `docs/hard-functions.md`. How it works: the C is compiled as usual, then a build step copies the compiled object and
   writes the original's instruction words for the listed function into the copy, keeping our relocations; the linker takes the copy,
   objdiff and the checkers keep reading the pure C object. The step stops the build unless the function's size, relocations and
-  references equal the original's and no more words change than its list entry allows (`tools/standin.py`).
+  references equal the original's and no more words change than its list entry allows (`tools/standin.py`). When the C's size differs
+  from the original's, a whole-function entry links the original's whole function instead (its code, relocations and jump tables,
+  with the rest of the object moved around it); its entry pins both sizes, and everything else in the object must stay ours and
+  equal to the original.
 - About three serious attempts per function. After that, mark it `NonMatching` and record it in `docs/hard-functions.md` for the
   permuter or a later pass.
 - `NonMatching` code must be functionally equivalent. Verify it against Dolphin's behaviour, not by guessing; `tools/equiv_check.py`
