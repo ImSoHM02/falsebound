@@ -965,7 +965,7 @@ Two module families (b149/b157/b130 and b015/z039) follow a list of path points 
 | Loader | [effect_module.c](../src/game/effect_module.c) (`0x801BF220`): 16 module entries (FREE, LOADING, LINKED, IDLE; the lowest-priority idle one is evicted); a 0x8000-byte read into `0xC8000 + idx * 0x8000`, then `ICInvalidateRange`, `.bss` allocation, `OSLink`. |
 | Slots | 4 effect slots (0x20 bytes), each with a 0x8000-byte work area. `effect_start` runs `prolog()` if the module is unused, then `entry(work, args)`; each frame `effect_update` calls `entry(work, -1)`; -2 pause, -3 stop; result 5 = finished; `epilog()` runs for the last user. |
 | Handshake with battle code | Battle reads an effect's state as its hit trigger (`effect_slot_status` "is running", `effect_slot_result` state); damage functions apply the hit when it says so. There is an apply-at-once path when no effect runs, so a battle works with every module "finished" at once: hits land immediately and the visuals, hit animations and hit sounds guarded by `effect_slot_status` are lost. |
-| Wrappers | `battle_model_afterimage`-`fn_800AD180` resolve a battle handle (`battle_mask_pop`, `battle_mon_model_slot`) and pose or animate that monster's model for the module. |
+| Wrappers | `battle_model_afterimage`-`battle_model_front_point` resolve a battle handle (`battle_mask_pop`, `battle_mon_model_slot`) and pose or animate that monster's model for the module. |
 | Target lists | The model-animating effects start with `fx_collect_targets*` (36 z-modules): `effect_get_arg_c`/`effect_get_arg_b` return the effect's two target masks, `battle_mask_pop` takes the next (side, monster) pair out of a mask and `battle_mon_model_slot` turns it into a model slot; the first mask's slots go to `work+4` (count not kept, at most 6 by layout), the second's to `work+0x1C` with the count at `+0x34`. The first model then gets `model_set_attach_joint(slot, set, value)` calls with module-specific values (one to four joint sets), every model of the second mask `(slot, 0, 1)`. An attachment point's position exists only after the model's update has run with its joint (`model_update` sets bit 0x8000 of `attach_joint`), so a module that reads a point right after setting it can get nothing: b172 does at its first tick (seen in a PC trace) and keeps the position it had. On a model without the joint, `model_get_joint` refuses it (joint index past `joint_count`) and the point stays missing. |
 
 Inside a module, `work` is a 0x8000-byte area that the module lays out itself (frame counter at +0, then a state struct; per-frame
@@ -2265,7 +2265,7 @@ C swapped y and z (lane SL154).
 
 ### 7.3 Dead and stripped code
 
-Functions that only the effect modules call (`battle_model_afterimage`..`fn_800AD180`, the gxstate calls `prim_set_flag_bits`, `gfx_fill_backdrop`,
+Functions that only the effect modules call (`battle_model_afterimage`..`battle_model_front_point`, the gxstate calls `prim_set_flag_bits`, `gfx_fill_backdrop`,
 `gfx_queue_color_update`, `gfx_queue_tex_capture`, and some camera and math helpers) have no caller in `main.dol`.
 
 The literal pools of several units contain constants that no remaining function loads (`math.c`, `camera.c`, `gxstate.c`,

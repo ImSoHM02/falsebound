@@ -1649,3 +1649,136 @@ Lane N1's `?` rows (`docs/proposed-names.md`) re-read against the code: 46 symbo
 | `lbl_8018C339` | `gxcache_point_offs` | `gxstate.c` |
 | `lbl_8018E268` | `sd_seq_empty` | `sd_seq.cpp` |
 | `unk1088` | `msg_window_flags` | `MapScene` field (`map_types.h`) |
+
+## Batch of 2026-10-28 (lane SL286)
+
+Two main.dol functions the effect modules call, confirmed from their bodies: `model_capture_end` is the one-line
+`model_pass_end()` wrapper the modules call after a model capture (11 modules); `battle_model_front_point` pops a
+battle handle and returns `battle_mon_edge_point` with the battle camera's facing (`math_dir_to_euler(look_dir)`, yaw
++ pi; 64 modules). Data labels: the 60 strings of `skill_dev_names` are named `skill_name_<name>` after the text they
+spell (the two Shift-JIS ones as `skill_name_wormhole` and `skill_name_ancient_jar`); the 50 21-word scenery offset
+tables are named after the archive and the index of their pointer table (`g_arena_scene_offsets[i]` ->
+`scene_offsets_battleNN` for Model/BATTLE%02d.MRG, `g_stage_scene_offsets[i]` -> `scene_offsets_localNN` for
+Model/LOCAL%02d.MRG); `s_gx_default_mat_color` is the material colour `gxcache_chan_mat_color(NULL)` falls back to and
+`s_gx_copy_clear_color` the `GXSetCopyClear` colour. Left because `port/` uses them: the three `MissionDef` arrays
+(`lbl_80159118`/`lbl_80159D4C`/`lbl_8015A8F4`, proposed `mission_defs_yugi`/`_kaiba`/`_joey`;
+`port/src/port_data_tables.c:82-84,102-104`) and `lbl_8017AA38` (proposed `cmenu_slot_order`; `port/docs/mouse.md:156`).
+Left as it is: `lbl_80181184`, a dtk-merged block of `event.c` rodata (window positions, message ids, floats).
+
+| old | new | unit |
+|---|---|---|
+| `fn_8009784C` | `model_capture_end` | `model.c` |
+| `fn_800AD180` | `battle_model_front_point` | `battle.c` |
+| `lbl_80178D08` | `skill_name_legendary_sword` | `card_tables.c` |
+| `lbl_80178D18` | `skill_name_dark_energy` | `card_tables.c` |
+| `lbl_80178D24` | `skill_name_beast_fangs` | `card_tables.c` |
+| `lbl_80178D30` | `skill_name_laser_cannon_armor` | `card_tables.c` |
+| `lbl_80178D43` | `skill_name_silver_bow_and_arrow` | `card_tables.c` |
+| `lbl_80178D58` | `skill_name_dragon_treasure` | `card_tables.c` |
+| `lbl_80178D68` | `skill_name_cyber_shield` | `card_tables.c` |
+| `lbl_80178D75` | `skill_name_violet_crystal` | `card_tables.c` |
+| `lbl_80178D84` | `skill_name_book_of_secret_arts` | `card_tables.c` |
+| `lbl_80178D98` | `skill_name_black_pendant` | `card_tables.c` |
+| `lbl_80178DA6` | `skill_name_chaos_blaze` | `card_tables.c` |
+| `lbl_80178DB2` | `skill_name_solar_shine` | `card_tables.c` |
+| `lbl_80178DBE` | `skill_name_bless_of_moonlight` | `card_tables.c` |
+| `lbl_80178DD1` | `skill_name_power_of_nature` | `card_tables.c` |
+| `lbl_80178DE1` | `skill_name_dragon_capture_jar` | `card_tables.c` |
+| `lbl_80178DF4` | `skill_name_raimei` | `card_tables.c` |
+| `lbl_80178DFB` | `skill_name_raigeki` | `card_tables.c` |
+| `lbl_80178E03` | `skill_name_blue_medicine` | `card_tables.c` |
+| `lbl_80178E11` | `skill_name_red_medicine` | `card_tables.c` |
+| `lbl_80178E1E` | `skill_name_goblins_secret_remedy` | `card_tables.c` |
+| `lbl_80178E35` | `skill_name_sparks` | `card_tables.c` |
+| `lbl_80178E3C` | `skill_name_hinotama` | `card_tables.c` |
+| `lbl_80178E45` | `skill_name_final_flame` | `card_tables.c` |
+| `lbl_80178E51` | `skill_name_swords_of_revealing_light` | `card_tables.c` |
+| `lbl_80178E6B` | `skill_name_spellbinding_circle` | `card_tables.c` |
+| `lbl_80178E7F` | `skill_name_metalmorph` | `card_tables.c` |
+| `lbl_80178E8A` | `skill_name_black_luster_ritual` | `card_tables.c` |
+| `lbl_80178E9E` | `skill_name_monster_reborn` | `card_tables.c` |
+| `lbl_80178EAD` | `skill_name_yami` | `card_tables.c` |
+| `lbl_80178EB2` | `skill_name_magic_jammer` | `card_tables.c` |
+| `lbl_80178EBF` | `skill_name_black_shield` | `card_tables.c` |
+| `lbl_80178ECC` | `skill_name_call_of_the_grave` | `card_tables.c` |
+| `lbl_80178EDE` | `skill_name_gift_of_the_mystical_elf` | `card_tables.c` |
+| `lbl_80178EF7` | `skill_name_dian_keto_the_cure_master` | `card_tables.c` |
+| `lbl_80178F11` | `skill_name_sword_of_dragons_soul` | `card_tables.c` |
+| `lbl_80178F28` | `skill_name_enchanted_javelin` | `card_tables.c` |
+| `lbl_80178F3A` | `skill_name_shadow_spell` | `card_tables.c` |
+| `lbl_80178F47` | `skill_name_mesmeric_control` | `card_tables.c` |
+| `lbl_80178F58` | `skill_name_gravity_bind` | `card_tables.c` |
+| `lbl_80178F65` | `skill_name_mirror_force` | `card_tables.c` |
+| `lbl_80178F72` | `skill_name_mirror_wall` | `card_tables.c` |
+| `lbl_80178F7E` | `skill_name_quick_attack` | `card_tables.c` |
+| `lbl_80178F8B` | `skill_name_polymerization` | `card_tables.c` |
+| `lbl_80178F9A` | `skill_name_riryoku` | `card_tables.c` |
+| `lbl_80178FA2` | `skill_name_dragonic_attack` | `card_tables.c` |
+| `lbl_80178FB2` | `skill_name_super_rejuvenation` | `card_tables.c` |
+| `lbl_80178FC5` | `skill_name_snake_fang` | `card_tables.c` |
+| `lbl_80178FD0` | `skill_name_dragonic_fury` | `card_tables.c` |
+| `lbl_80178FDE` | `skill_name_deal_of_phantom` | `card_tables.c` |
+| `lbl_80178FEE` | `skill_name_destruction_punch` | `card_tables.c` |
+| `lbl_80179000` | `skill_name_electro_whip` | `card_tables.c` |
+| `lbl_8017900D` | `skill_name_mage_power` | `card_tables.c` |
+| `lbl_80179018` | `skill_name_germ_infection` | `card_tables.c` |
+| `lbl_80179027` | `skill_name_multiply` | `card_tables.c` |
+| `lbl_80179030` | `skill_name_slifers_orb` | `card_tables.c` |
+| `lbl_8017903D` | `skill_name_soul_of_obelisk` | `card_tables.c` |
+| `lbl_8017904D` | `skill_name_eye_of_ra` | `card_tables.c` |
+| `lbl_80179057` | `skill_name_shock_shell` | `card_tables.c` |
+| `lbl_80179063` | `skill_name_wormhole` | `card_tables.c` |
+| `lbl_80179070` | `skill_name_ancient_jar` | `card_tables.c` |
+| `lbl_8017907D` | `skill_name_cocoon_of_evolution` | `card_tables.c` |
+| `lbl_8018B00C` | `scene_offsets_battle00` | `model.c` |
+| `lbl_8018B060` | `scene_offsets_battle01` | `model.c` |
+| `lbl_8018B0B4` | `scene_offsets_battle02` | `model.c` |
+| `lbl_8018B108` | `scene_offsets_battle03` | `model.c` |
+| `lbl_8018B15C` | `scene_offsets_battle04` | `model.c` |
+| `lbl_8018B1B0` | `scene_offsets_battle05` | `model.c` |
+| `lbl_8018B204` | `scene_offsets_battle06` | `model.c` |
+| `lbl_8018B258` | `scene_offsets_battle07` | `model.c` |
+| `lbl_8018B2AC` | `scene_offsets_battle08` | `model.c` |
+| `lbl_8018B300` | `scene_offsets_battle09` | `model.c` |
+| `lbl_8018B354` | `scene_offsets_battle10` | `model.c` |
+| `lbl_8018B3A8` | `scene_offsets_battle11` | `model.c` |
+| `lbl_8018B3FC` | `scene_offsets_battle12` | `model.c` |
+| `lbl_8018B450` | `scene_offsets_battle13` | `model.c` |
+| `lbl_8018B4A4` | `scene_offsets_battle14` | `model.c` |
+| `lbl_8018B4F8` | `scene_offsets_battle15` | `model.c` |
+| `lbl_8018B54C` | `scene_offsets_battle16` | `model.c` |
+| `lbl_8018B5A0` | `scene_offsets_battle17` | `model.c` |
+| `lbl_8018B5F4` | `scene_offsets_battle18` | `model.c` |
+| `lbl_8018B648` | `scene_offsets_battle19` | `model.c` |
+| `lbl_8018B6EC` | `scene_offsets_local00` | `model.c` |
+| `lbl_8018B740` | `scene_offsets_local01` | `model.c` |
+| `lbl_8018B794` | `scene_offsets_local02` | `model.c` |
+| `lbl_8018B7E8` | `scene_offsets_local03` | `model.c` |
+| `lbl_8018B83C` | `scene_offsets_local04` | `model.c` |
+| `lbl_8018B890` | `scene_offsets_local05` | `model.c` |
+| `lbl_8018B8E4` | `scene_offsets_local06` | `model.c` |
+| `lbl_8018B938` | `scene_offsets_local07` | `model.c` |
+| `lbl_8018B98C` | `scene_offsets_local08` | `model.c` |
+| `lbl_8018B9E0` | `scene_offsets_local09` | `model.c` |
+| `lbl_8018BA34` | `scene_offsets_local10` | `model.c` |
+| `lbl_8018BA88` | `scene_offsets_local11` | `model.c` |
+| `lbl_8018BADC` | `scene_offsets_local12` | `model.c` |
+| `lbl_8018BB30` | `scene_offsets_local13` | `model.c` |
+| `lbl_8018BB84` | `scene_offsets_local14` | `model.c` |
+| `lbl_8018BBD8` | `scene_offsets_local15` | `model.c` |
+| `lbl_8018BC2C` | `scene_offsets_local16` | `model.c` |
+| `lbl_8018BC80` | `scene_offsets_local17` | `model.c` |
+| `lbl_8018BCD4` | `scene_offsets_local18` | `model.c` |
+| `lbl_8018BD28` | `scene_offsets_local19` | `model.c` |
+| `lbl_8018BD7C` | `scene_offsets_local20` | `model.c` |
+| `lbl_8018BDD0` | `scene_offsets_local21` | `model.c` |
+| `lbl_8018BE24` | `scene_offsets_local22` | `model.c` |
+| `lbl_8018BE78` | `scene_offsets_local23` | `model.c` |
+| `lbl_8018BECC` | `scene_offsets_local24` | `model.c` |
+| `lbl_8018BF20` | `scene_offsets_local25` | `model.c` |
+| `lbl_8018BF74` | `scene_offsets_local26` | `model.c` |
+| `lbl_8018BFC8` | `scene_offsets_local27` | `model.c` |
+| `lbl_8018C01C` | `scene_offsets_local28` | `model.c` |
+| `lbl_8018C070` | `scene_offsets_local29` | `model.c` |
+| `lbl_800EC9AC` | `s_gx_default_mat_color` | `gxstate.c` |
+| `lbl_800EC9DC` | `s_gx_copy_clear_color` | `gxstate.c` |
