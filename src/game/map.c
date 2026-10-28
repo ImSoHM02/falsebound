@@ -5733,7 +5733,8 @@ done:
     }
 }
 
-/* Total rating of the player's living monsters on the map divided by ten (the rating shown for the army). */
+/* Total rating of the monsters of the player's units below the unit count (in a base or on the map, alive or not) divided by ten
+ * (the rating shown for the army). */
 u16 map_army_rating(void)
 {
     u32 total = 0;

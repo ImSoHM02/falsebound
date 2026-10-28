@@ -260,7 +260,8 @@ Disc formats seen: `Model/MONSTER.MRG` is 187 records of 0x80000 bytes (record =
 day/hour/minute at +2..+4 and end time +5..+7, eight 0x11-byte node records from +0x11,
 sixteen 8-byte unit placements from +0xA8 (mode 0 garrisoned in a base, 1 on the map at an s16 position),
 then 0x400 commands of 0x10 bytes from +0x130 run by the interpreter `map_script_step`
-(opcode = byte 1 of a kind-0 command, about 54 opcodes; kind 0x4C ends, 0xFF skips).
+(opcode = byte 1 of a kind-0 command, opcodes 12-65; kind 0x4C is a block marker that sets the script mode, 0xFF a skip record that
+ends a section; every opcode and operand in the handbook, game-engine.md 3.3).
 The execution context is at `0x80195F7C` while the map runs (`MapScriptCtx`:
 pc +0x08, current command +0x10, 16 flag bytes +0x1C).
 

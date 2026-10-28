@@ -420,7 +420,7 @@ extern u32* sd_event_scripts[];
 
 /*
  * The script commands (word, then operands; times in ms, 5 ms per step; masks select streams 0-5):
- *   1 mask            the stream mask of the following starts (0: each start uses its own stream only)
+ *   1 mask            the stream mask of the following starts (starts at 0: the first start sets it to 1 << its stream, later starts keep it)
  *   2 / 6 key stream fade delay in_time in_vol   start str.pac header entry `key` on `stream` (request kind 0x40000000 /
  *                     0x80000000); fade != -1 first fades the stream's current sound out over `fade` and stops it; delay != 0
  *                     stops the stream after `delay`; fade slot 0 rises from 0 to in_vol over in_time; slots 1 and 2 start
