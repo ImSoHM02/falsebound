@@ -9445,7 +9445,7 @@ int map_heal_affordable(u8 mon)
     int missing;
 
     node = (MapNode*) g_map_units[2][g->menu_base].data;
-    pdata = &g_map_units[0][node->garrison[g->menu_slot]].data;
+    pdata = (void**) ((u8*) &g_map_units[0][0].data + node->garrison[g->menu_slot] * sizeof(MapUnit));
     m = (HudMonView*) ((u8*) *pdata + hud_mon_order(mon) * sizeof(ArmySlotMonster));
     hp_max = m->m.stats.hp_max;
     m = (HudMonView*) ((u8*) *pdata + hud_mon_order(mon) * sizeof(ArmySlotMonster));
