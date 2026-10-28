@@ -178,24 +178,12 @@ Data labels that game and sound-driver code uses, with a clear meaning. The labe
 
 ## Effect module functions of z020 and z171 (lane SL111, 2026-10-27)
 
-The `sure` and `likely` rows of z020, z171 and z132 were applied by lane SL279 (2026-10-28; `docs/renamed-symbols.md`, "Effect-module batch of 2026-10-28") (z020 `fn_10_3374` by the orchestrator at the merge). The z042, b022 and b017 rows are still open.
-
-Module-local (static) functions of the Gemini Elf modules, named after the library body each one is a variant of.
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-
-| z042 `fn_15_3C54` | `fx_vz069_water_place_z042` | likely | the `fx_vz069_water_place` body with a 1000 x 1200 grid and a per-row/per-column lift |
-| z042 `fn_15_1AE4` | `fx_z042_sheet_place` | likely | the sloping water sheet (flat, slope, curl) and its wave-moved second layer |
-| z042 `fn_15_2258` | `fx_z042_sheet_draw` | likely | the sheet as textured quads, then as screen-copy quads |
-| z042 `fn_15_2874`, `fn_15_2A48` | `fx_z042_drop_rings_place`, `_draw` | likely | the drop rings on the sheet: placement and their atlas squares |
-| z042 `fn_15_3134`, `fn_15_3370` | `fx_z042_wall_place`, `fx_z042_wall_draw` | likely | the wobbled screen-plane wall and its screen-copy draw |
-| z042 `fn_15_376C`, `fn_15_38F8` | `fx_z042_rise_place`, `fx_z042_rise_draw` | likely | the 80 rising drops on the screen plane |
+The `sure` and `likely` rows of z020, z171 and z132 were applied by lane SL279 (2026-10-28; `docs/renamed-symbols.md`, "Effect-module batch of 2026-10-28") (z020 `fn_10_3374` by the orchestrator at the merge). The z042 rows were applied by lane SL282 (2026-10-28; `docs/renamed-symbols.md`, "Effect-module batch z (lane SL282)"). The b022 and b017 rows are still open.
 
 
 ## Effect module functions b000-b099 (lane SL280)
 
-The b017/b022 proposals above were applied (see `docs/renamed-symbols.md`). Not applied:
+The b017/b022 proposals were applied (see `docs/renamed-symbols.md`). Not applied:
 
 | Symbol | Proposed | Confidence | Why not applied |
 |---|---|---|---|

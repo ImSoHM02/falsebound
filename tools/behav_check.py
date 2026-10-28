@@ -1938,7 +1938,7 @@ FIXTURES = [
                 "    /* 0x000 */ u8 pad0[0x10];\n    /* 0x020 */ Vec pts[4][8];"),
                ("    /* 0x1A0 */ u8 pad1A0[0x180];", "    /* 0x1A0 */ u8 pad1A0[0x190];")]),
     dict(name="z042 water sheet 2: first column's third vertex takes column j + 1's colour instead of j's (lane B2)",
-         unit="z042/effect/z042", file="src/effect/z042.c", function="fn_15_2258", cat=("STK",), soft=True,
+         unit="z042/effect/z042", file="src/effect/z042.c", function="fx_z042_sheet_draw", cat=("STK",), soft=True,
          repl=[("""                qs.q.v[2].color.r = r0;
                 qs.q.v[2].color.g = g0;
                 qs.q.v[2].color.b = b0;""", """                qs.q.v[2].color.r = r1;

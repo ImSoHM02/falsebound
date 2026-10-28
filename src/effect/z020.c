@@ -104,7 +104,7 @@ typedef struct FxZ020Work {
     /* 0x2F20 */ s32 mprog[8];
     /* 0x2F40 */ s32 mrate;
     /* 0x2F44 */ u8 mcol[4][2];
-    /* 0x2F4C */ Vec orga[2][80];      /* the hand sparks of each beam (fn_10_4C38) */
+    /* 0x2F4C */ Vec orga[2][80];      /* the hand sparks of each beam (fx_hand_sparks_place_z020) */
     /* 0x36CC */ s32 proga[2][80];
     /* 0x394C */ s16 flaga[2][80];
     /* 0x3A8C */ f32 k3a8c;
@@ -168,7 +168,7 @@ typedef struct FxZ020Scratch {
     /* 0x1B44 */ u8 pad1b44[0x1CE0 - 0x1B44]; /* the sphere (fx_sphere32_place_r2) */
     /* 0x1CE0 */ Vec mb_org;
     /* 0x1CEC */ u8 pad1cec[0x1D00 - 0x1CEC];
-    /* 0x1D00 */ Vec ptsa[80];         /* fn_10_4C38 */
+    /* 0x1D00 */ Vec ptsa[80];         /* fx_hand_sparks_place_z020 */
     /* 0x20C0 */ f32 sizea[80];
     /* 0x2200 */ u8 alphaa[80];
     /* 0x2250 */ Vec ptsb[96];         /* fx_scr80_swarm_place_z020a */
@@ -198,7 +198,7 @@ struct FxCh125Work_fxch125raysdrawz020;
 struct FxCh125Scratch_fxch125raysdrawz020;
 
 static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
-static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
+static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
@@ -210,7 +210,7 @@ static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, struct FxScr80OrbitDra
                                      struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020* s);
 static void fx_rings2_pair_place(void* unused, struct FxRings2PairWork* w, struct FxRings2PairScratch* s);
 static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
+static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_scr80_swarm_place_z020a(void* unused, struct FxScr80SwarmWork_fxscr80swarmplacez020a* w,
@@ -485,7 +485,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
  * posed at a fixed frame of animation set 0; then the screen is copied into texture slot 3 and cleared. A model id
  * other than the three cases keeps the previous camera (on the first model: undefined values, as in the original).
  */
-static void fn_10_1D5C(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
+static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
     ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
     static const Vec eye_a = { 0.5f, 19.4f, 4.5f };
@@ -676,7 +676,7 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         if (b == 0) {
             fx_picture_halves_draw_z020(ctl, w, &sc);
         }
-        fn_10_4C38(ctl, w, &sc);
+        fx_hand_sparks_place_z020(ctl, w, &sc);
         if (b == 0) {
             fx_scr80_swarm_place_z020a(ctl, (struct FxScr80SwarmWork_fxscr80swarmplacez020a*)w,
                                        (struct FxScr80SwarmScratch_fxscr80swarmplacez020a*)&sc);
@@ -1331,7 +1331,7 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
  * the beam's hand point (attachment point 0 of Dark Magician for beam 0, of the partner for beam 1); 1.5 times larger
  * and half as bright on odd frames when k3a8c is set.
  */
-static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
+static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     f32 zero = 0.0f;
     Vec* start;
@@ -1404,7 +1404,7 @@ static void fn_10_4C38(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 }
 /* @text 0x4F08 */
 /*
- * Draws the hand sparks of the beam (two passes over the 80 sparks of fn_10_4C38): tex[5] squares in the beam's colour
+ * Draws the hand sparks of the beam (two passes over the 80 sparks of fx_hand_sparks_place_z020): tex[5] squares in the beam's colour
  * (beam 0 0x80, 0x60, 0x60; beam 1 0x80, 0x20, 0x80) with the spark's size and alpha, then tex[0] atlas squares (one of
  * six cells by the spark index) in grey, size 2 on odd frames and 1 on even ones; both turned by spina * frame.
  */
@@ -2043,7 +2043,7 @@ static s32 fx_z020_init_models(void* arg, s32 cmd)
 /*
  * The effect function of z020. The start runs the start state, then the controller start (fx_z020_init_models). Each frame:
  * Dark Magician's attachment point 0 is the source; on the first frame the second mask's points are taken, their mean
- * is the second point, and the picture is taken (fn_10_1D5C). At frame 30 the three models are moved to the stage (Dark
+ * is the second point, and the picture is taken (fx_hrp_portrait_draw_z020). At frame 30 the three models are moved to the stage (Dark
  * Magician 20 units to the side away from his own side's x sign, the first partner to x 0, the second up to y 800 out
  * of sight), the first two start animation set 3, and the first monster of the second mask's group (mask >> 16) starts
  * its camera. From frame 1 while the work area runs it takes the hand points (attachment points 0 and 1 of Dark
@@ -2108,7 +2108,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame == 0) {
-        fn_10_1D5C(arg, cmd, w);
+        fx_hrp_portrait_draw_z020(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30) {
         for (i = 0; i < 3; i++) {

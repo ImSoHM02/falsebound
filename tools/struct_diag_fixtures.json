@@ -390,7 +390,7 @@
   "unit": "z171/effect/z171",
   "file": "src/effect/z171.c",
   "old_file": null,
-  "function": "fn_37_1DD8",
+  "function": "fx_bgd_portrait_draw_z171",
   "kind": [
    "displacement/stack",
    "frame/"
