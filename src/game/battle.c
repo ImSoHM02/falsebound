@@ -6095,6 +6095,25 @@ s32 battle_run_attack(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* @fn battle_fx_attack */
+void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &g_battle;
+    MonsterStats* ts;
+    const struct MonsterDefFx* fx;
+    s32 v;
+
+    fx = &b->side[side].monster[mon].slot->def->fx;
+    ts = &b->side[tside].monster[tmon].slot->stats;
+
+    if (fx->eff_up != 0) {
+        ts->atk = EFFECT_MIN(ts->atk + fx->eff_val, 9999);
+        return;
+    }
+    v = ts->atk - fx->eff_val;
+    ts->atk = EFFECT_MAX0(v);
+}
+
 /* @fn battle_run_initiative */
 s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
 {
@@ -6116,6 +6135,23 @@ s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* @fn battle_fx_initiative */
+void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
+{
+    BattleState* b = &g_battle;
+    const struct MonsterDefFx* fx;
+    MonsterStats* ts;
+
+    fx = &b->side[side].monster[mon].slot->def->fx;
+    ts = &b->side[tside].monster[tmon].slot->stats;
+
+    if (fx->eff_up != 0) {
+        ts->initiative = EFFECT_MAX(ts->initiative - fx->eff_val, 1);
+        return;
+    }
+    ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
+}
+
 /* @fn battle_run_energy */
 s32 battle_run_energy(s32 side, s32 mon, s32 mask)
 {
@@ -6135,42 +6171,6 @@ s32 battle_run_energy(s32 side, s32 mon, s32 mask)
         battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
     }
     return 1;
-}
-
-/* @fn battle_fx_attack */
-void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
-{
-    BattleState* b = &g_battle;
-    MonsterStats* ts;
-    const struct MonsterDefFx* fx;
-    s32 v;
-
-    fx = &b->side[side].monster[mon].slot->def->fx;
-    ts = &b->side[tside].monster[tmon].slot->stats;
-
-    if (fx->eff_up != 0) {
-        ts->atk = EFFECT_MIN(ts->atk + fx->eff_val, 9999);
-        return;
-    }
-    v = ts->atk - fx->eff_val;
-    ts->atk = EFFECT_MAX0(v);
-}
-
-/* @fn battle_fx_initiative */
-void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
-{
-    BattleState* b = &g_battle;
-    const struct MonsterDefFx* fx;
-    MonsterStats* ts;
-
-    fx = &b->side[side].monster[mon].slot->def->fx;
-    ts = &b->side[tside].monster[tmon].slot->stats;
-
-    if (fx->eff_up != 0) {
-        ts->initiative = EFFECT_MAX(ts->initiative - fx->eff_val, 1);
-        return;
-    }
-    ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
 }
 
 /* @fn battle_fx_energy */
@@ -6634,25 +6634,6 @@ s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
     return 1;
 }
 
-/* @fn battle_run_summon */
-s32 battle_run_summon(s32 side, s32 arg, s32 mon)
-{
-    BattleState* b = &g_battle;
-    s32 r;
-
-    if (effect_slot_status(b->fx_slot) != 0) {
-        r = effect_slot_result(b->fx_slot);
-        battle_skill_cues(side, arg, b->skill_slot);
-        if (r == 1) {
-            battle_fx_summon(side, mon);
-            return 1;
-        }
-        return 0;
-    }
-    battle_fx_summon(side, mon);
-    return 1;
-}
-
 /* @fn battle_fx_summon_targets */
 void battle_fx_summon_targets(int side, s32 mon)
 {
@@ -6702,6 +6683,25 @@ void battle_fx_summon_targets(int side, s32 mon)
         battle_load_assets(4);
         battle_setup_models(4);
     }
+}
+
+/* @fn battle_run_summon */
+s32 battle_run_summon(s32 side, s32 arg, s32 mon)
+{
+    BattleState* b = &g_battle;
+    s32 r;
+
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
+        battle_skill_cues(side, arg, b->skill_slot);
+        if (r == 1) {
+            battle_fx_summon(side, mon);
+            return 1;
+        }
+        return 0;
+    }
+    battle_fx_summon(side, mon);
+    return 1;
 }
 
 /* @fn battle_fx_summon */
@@ -7744,6 +7744,12 @@ void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     gfx_set_line_width(-1, -1);
 }
 
+/* @fn battle_draw_image_u8 */
+s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+{
+    return battle_draw_image_ex_u8(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
+}
+
 /* @fn battle_draw_image_ex_u8 */
 s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
@@ -7807,12 +7813,6 @@ s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, 
     prim.p1.z = 633.0f;
     gfx_draw_prim(&prim.hdr);
     return 1;
-}
-
-/* @fn battle_draw_image_u8 */
-s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
-{
-    return battle_draw_image_ex_u8(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn battle_draw_image */
