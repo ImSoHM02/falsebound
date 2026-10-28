@@ -395,8 +395,8 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     int energy;
     int move_kind;
     int speed;
-    int unk4;
-    int unk2;
+    int luck;
+    int initiative;
     int hp;
     int atk;
     int df;
@@ -422,9 +422,9 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     }
     level = exp_to_level(roster->exp);
     t = def;
-    unk4 = def->luck;
+    luck = def->luck;
     energy = roster->energy;
-    unk2 = roster->initiative;
+    initiative = roster->initiative;
     move_kind = def->move_kind;
     hp = roster->hp;
     speed = def->speed;
@@ -464,7 +464,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
             case 13:
                 trait_terrain = t->trait[0].kind - 7;
                 if (terrain != 7 && terrain == trait_terrain) {
-                    unk2 -= 10;
+                    initiative -= 10;
                     atk += 500;
                     df += 500;
                     energy++;
@@ -472,14 +472,14 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
                 break;
             case 14:
                 if (game_get_time_of_day() == 2) {
-                    unk2 -= 5;
+                    initiative -= 5;
                     atk += 100;
                     df += 100;
                     energy++;
                 }
                 break;
             case 15:
-                unk4 += 10;
+                luck += 10;
                 break;
             case 16:
             case 17:
@@ -499,17 +499,17 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
         if (bonus_side == side) {
             switch (bonus & 0xF) {
             case 0:
-                unk2 -= 20;
+                initiative -= 20;
                 atk += 500;
                 df += 500;
                 break;
             case 1:
-                unk2 -= 10;
+                initiative -= 10;
                 atk += 400;
                 df += 400;
                 break;
             case 2:
-                unk2 -= 5;
+                initiative -= 5;
                 atk += 200;
                 df += 200;
                 break;
@@ -518,7 +518,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
                 df += 100;
                 break;
             case 4:
-                unk2 -= 5;
+                initiative -= 5;
                 atk += 200;
                 df += 200;
                 break;
@@ -580,7 +580,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
             switch (sk->sub_effect) {
             case 4:
                 energy++;
-                unk4 += 10;
+                luck += 10;
                 break;
             }
         }
@@ -589,8 +589,8 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
     out->energy_max = MIN(MAX(energy, 1), 12);
     out->move_kind = move_kind;
     out->speed = MIN(MAX(speed, 0), 4);
-    out->luck = MIN(MAX(unk4, 0), 99);
-    out->initiative = MIN(MAX(unk2, 1), 255);
+    out->luck = MIN(MAX(luck, 0), 99);
+    out->initiative = MIN(MAX(initiative, 1), 255);
     out->aff[0] = roster->aff[0];
     out->aff[1] = roster->aff[1];
     out->aff[2] = roster->aff[2];

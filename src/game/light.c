@@ -26,14 +26,14 @@ typedef struct Draw2DTex {
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format;
     /* 0x08 */ void* data;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u32 unk10;
-    /* 0x14 */ u32 unk14;
-    /* 0x18 */ u32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ u8 unk20;
-    /* 0x21 */ u8 unk21;
-    /* 0x22 */ u8 unk22;
+    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the same 0x24-byte layout as TplImage (asset_path.h) */
+    /* 0x10 */ u32 wrap_t;
+    /* 0x14 */ u32 min_filter; /* GXTexFilter */
+    /* 0x18 */ u32 mag_filter;
+    /* 0x1C */ f32 lod_bias;
+    /* 0x20 */ u8 edge_lod;
+    /* 0x21 */ u8 min_lod;
+    /* 0x22 */ u8 max_lod;
 } Draw2DTex; /* size 0x24 */
 
 typedef struct Draw2DQuad {
@@ -881,14 +881,14 @@ int light_shadow_prepass(void)
             tex.height = image->height;
             tex.format = image->format;
             tex.data = image->image_ptr;
-            tex.unkC = 0;
-            tex.unk10 = 0;
-            tex.unk14 = 1;
-            tex.unk18 = 1;
-            tex.unk1C = 0.0f;
-            tex.unk20 = 0;
-            tex.unk21 = 0;
-            tex.unk22 = 0;
+            tex.wrap_s = 0;
+            tex.wrap_t = 0;
+            tex.min_filter = 1;
+            tex.mag_filter = 1;
+            tex.lod_bias = 0.0f;
+            tex.edge_lod = 0;
+            tex.min_lod = 0;
+            tex.max_lod = 0;
             texlist[0] = &tex;
             texlist[1] = NULL;
             gfx_begin_frame(0);

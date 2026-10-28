@@ -1637,9 +1637,9 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
                 switch (a->set[0]) {
                 case 7:
                     if (a->chan[0].frame >= 10.0f) {
-                        if (a->unk1E < 15) {
+                        if (a->hold_frames < 15) {
                             step = 0.0f;
-                            a->unk1E++;
+                            a->hold_frames++;
                         }
                     }
                     break;
@@ -1657,7 +1657,7 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
                     a->chan[0].frame = zero + (a->chan[0].frame - length);
                     if (a->set[1] < 0 && a->set[0] != a->set[2]) {
                         a->set[0] = a->set[2];
-                        a->unk1E = 0;
+                        a->hold_frames = 0;
                         model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
                     } else {
                         model_set_anim_rate(m, step);
@@ -1674,7 +1674,7 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
                     if (a->set[1] < 0 && a->set[0] != a->set[2]) {
                         a->set[0] = a->set[2];
                         a->chan[0].frame = (f32) m->anim_length[a->set[0]];
-                        a->unk1E = 0;
+                        a->hold_frames = 0;
                         model_select_anim(m, a->set[0], a->chan[0].frame, 0.0f);
                     } else {
                         model_set_anim_frames(m, -1.0f, -1.0f, a->chan[0].frame, 0.0f);
@@ -2477,7 +2477,7 @@ s32 model_anim_init(ModelAnim* anim)
     anim->dir = 1;
     anim->fade_len = 10;
     anim->fade_pos = 0;
-    anim->unk1E = 0;
+    anim->hold_frames = 0;
     return 1;
 }
 
@@ -2573,7 +2573,7 @@ s32 model_cross_fade(s32 slot, s32 set, s32 duration)
         back->weight = 1.0f - a->chan[0].weight;
         a->fade_len = duration;
         a->fade_pos = 0;
-        a->unk1E = 0;
+        a->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {
@@ -2620,7 +2620,7 @@ s32 model_swap_anim(s32 slot, s32 duration)
         a->fade_pos = (u8) ((f32) (a->fade_pos * duration) / (f32) a->fade_len);
         a->fade_len = duration;
         a->fade_pos = a->fade_len - a->fade_pos;
-        a->unk1E = 0;
+        a->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {
@@ -2666,7 +2666,7 @@ s32 model_play_anim(s32 slot, s32 set)
             a->chan[0].frame = 0.0f;
         }
         a->chan[0].weight = 1.0f;
-        a->unk1E = 0;
+        a->hold_frames = 0;
         m->pose_overridden = 1;
         m->stepping = 0;
     } else {
