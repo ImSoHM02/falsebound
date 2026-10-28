@@ -408,12 +408,12 @@ static void place_models(void)
             if (side == 2) {
                 model_set_visible(i + 0x1E, 1);
                 model_set_pos(i + 0x1E, &g_map_units[2][i].pos);
-                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+                model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].rot_x);
             } else if (TestBit(g_map_units[side][i].flags, 0)) {
                 model_set_visible(side * 8 + i, 1);
                 model_set_pos(side * 8 + i, &g_map_units[side][i].pos);
                 g_map_units[side][i].heading = atan2(g_map_units[side][i].vel_x, g_map_units[side][i].vel_z);
-                model_set_rot(side * 8 + i, (Vec*) &g_map_units[side][i].unk38);
+                model_set_rot(side * 8 + i, (Vec*) &g_map_units[side][i].rot_x);
             } else {
                 model_set_visible(side * 8 + i, 0);
             }
@@ -487,7 +487,7 @@ static void range_ring_init(void)
     int k;
 
     g->unk90 = 0;
-    g->unk94 = 0;
+    g->engage_wait = 0;
     g->range_ring.flags = 0;
     g->range_ring.draw_count = 0;
     g->range_ring.width = 0x18;
@@ -502,7 +502,7 @@ static void range_ring_init(void)
         g->range_ring.pt[k].z = g->range_radius * math_sin((s32) (32768.0f * (0.20268340408802032f * (f32) k) / 3.1415927f) + 0x4000);
         g->range_ring.pt[k].y = 0.0f;
     }
-    g->pointer.unk5AC = 1.0f;
+    g->pointer.ring_pulse = 1.0f;
 }
 
 /* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene is entered again from
@@ -559,9 +559,9 @@ void map_enter(int resume)
     }
     if (resume == 0) {
         g->flags = 0;
-        g->unk44 = 0;
+        g->konami_state = 0;
         g->unk8 = 0;
-        g->unk4 = 0;
+        g->draw_count = 0;
         g->phase = 0;
         g->hover_count = 0;
         g->hover_unit = 0;
@@ -664,7 +664,7 @@ void map_enter(int resume)
         g_map_camera.offset[0] = -672.0f;
         g_map_camera.offset[1] = 0.0f;
         g_map_camera.offset[2] = 512.0f;
-        hud_xform_reset((HudXform*) g_map_camera.unk8);
+        hud_xform_reset((HudXform*) g_map_camera.xform);
         g_map_camera.focus[0] = g_map_camera.offset[0];
         g_map_camera.focus[2] = g_map_camera.offset[2];
         map_cam_update();
@@ -690,10 +690,10 @@ void map_enter(int resume)
     if (resume != 0) {
         g->flags &= ~0x400;
         g->radar_flags |= 1;
-        g->unk78 = battle_get_winner();
-        if (g->unk78 == 0) {
+        g->battle_winner = battle_get_winner();
+        if (g->battle_winner == 0) {
             g_map_units[1][g->sel_enemy].flags &= ~2;
-        } else if (g->unk78 == 1) {
+        } else if (g->battle_winner == 1) {
             g_map_units[0][g->sel_player].flags &= ~2;
         } else {
             g_map_units[0][g->sel_player].flags &= ~2;
@@ -832,7 +832,7 @@ static void unit_rings_draw(void)
                     }
                     g_map_units[side][i].ring[k].y = p.y + g_map_units[side][i].ring_pulse;
                 }
-                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].unkBC, (MtxPtr) g_map_units[side][i].unk68);
+                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].ring_flags, (MtxPtr) g_map_units[side][i].unk68);
             }
         }
     }
@@ -856,7 +856,7 @@ static void pointer_ring_draw(void)
         if (map_terrain_at(&v) == 2 && v.y < 0.0f) {
             v.y = 0.0f;
         }
-        q->pointer.ring[k].y = v.y + q->pointer.unk5AC;
+        q->pointer.ring[k].y = v.y + q->pointer.ring_pulse;
     }
     hud_draw_line_strip((HudLineStrip*) ((u8*) q + 0x418), (MtxPtr) ((u8*) q + 0x3C4)); /* x64-safe: pointer-free prefix */
     map_draw_pointer_arrow(XFORM_4008(q, 0x308));
@@ -869,7 +869,7 @@ void map_draw_3d(void)
     int i;
     int count;
 
-    if (g->unk4 == 0) {
+    if (g->draw_count == 0) {
         hud_xform_reset(XFORM_4008(g, 0x2AC));
         hud_xform_reset(XFORM_4008(g, 0x308));
         hud_xform_reset(XFORM_4008(g, 0x3C4));
@@ -883,7 +883,7 @@ void map_draw_3d(void)
         }
     }
     hud_xform_build(XFORM_4008(g, 0x2AC));
-    hud_xform_build((HudXform*) g_map_camera.unk8);
+    hud_xform_build((HudXform*) g_map_camera.xform);
     hud_xform_build((HudXform*) &g->pointer.unk304[4]);
     g->pointer.dest = g->pointer.pos;
     hud_xform_build((HudXform*) &g->pointer.unk3C1[3]);
@@ -929,7 +929,7 @@ void map_draw_3d(void)
         map_terrain_at(&g->link_from);
         hud_draw_trail_3d(&g->pointer_link, NULL);
     }
-    if (g->unk4 % 20 < 10) {
+    if (g->draw_count % 20 < 10) {
         g->pointer_mark.x = -((g->pointer_mark.w / 2.0f) - g->pointer.screen_x);
         g->pointer_mark.y = -g->pointer.screen_y;
     }
@@ -1177,7 +1177,7 @@ void map_draw_hud(void)
     if (TestBit(g->popup[0].flags, 0)) {
         map_draw_briefing();
     }
-    g->unk4++;
+    g->draw_count++;
 }
 
 /* Sends out every garrisoned unit whose flag 5 is set, toward the target it was given (unk14 kind, unk15 index).
@@ -1196,7 +1196,7 @@ static void garrison_send_marked(void)
             for (j = 0; j < node_of(b)->garrison_count; j++) {
                 u = &g_map_units[node_of(b)->owner][node_of(b)->garrison[j]];
                 if (TestBit(u->flags, 5)) {
-                    map_unit_leave_base(node_of(b)->owner, node_of(b)->garrison[j], u->unk14, u->unk15);
+                    map_unit_leave_base(node_of(b)->owner, node_of(b)->garrison[j], u->queued_group, u->queued_index);
                 }
             }
         }
@@ -1223,7 +1223,7 @@ void map_update(void)
     if (TestBit(g->flags2, 0) == 0) {
         map_engage_step();
         if (TestBit(g->flags, 0xA)) {
-            dbg_var_set(3, g->unk74);
+            dbg_var_set(3, g->battle_terrain);
             dbg_var_set(7, g_map_lights[0].key);
             scene_request_push(3, 0);
             return;
@@ -1391,7 +1391,7 @@ void map_script_step(void)
                 for (i = 0; i < 8; i++) {
                     if (TestBit(g_map_units[2][i].flags, 0)) {
                         model_set_pos(i + 0x1E, (Vec*) &g_map_units[2][i].x);
-                        model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].unk38);
+                        model_set_rot(i + 0x1E, (Vec*) &g_map_units[2][i].rot_x);
                         model_set_scale(i + 0x1E, &scale_a);
                     }
                 }
@@ -1718,9 +1718,9 @@ void map_script_step(void)
                     g_map_units[1][CB_066c(5)].x = script->placement[8 + CB_066c(5)].x;
                     g_map_units[1][CB_066c(5)].z = script->placement[8 + CB_066c(5)].z;
                     map_terrain_at((Vec*) &g_map_units[1][CB_066c(5)].x);
-                    g->unk48[0] = g_map_units[0][op].x;
-                    g->unk48[2] = g_map_units[0][op].z;
-                    g->unk74 = map_terrain_at((Vec*) g->unk48);
+                    g->battle_pos[0] = g_map_units[0][op].x;
+                    g->battle_pos[2] = g_map_units[0][op].z;
+                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
                     game_set_flags(game_get_flags() | 0x400);
                     return;
                 }
@@ -1767,11 +1767,11 @@ void map_script_step(void)
                         g->phase = 0;
                         ENGAGE_066c(op, CB_066c(0xA), 0xFF)
                         g_map_units[1][CB_066c(0xA)].pos = p;
-                        g->unk48[0] = g_map_units[0][op].x;
-                        g->unk48[2] = g_map_units[0][op].z;
-                        g->unk74 = map_terrain_at((Vec*) g->unk48);
+                        g->battle_pos[0] = g_map_units[0][op].x;
+                        g->battle_pos[2] = g_map_units[0][op].z;
+                        g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
                         if (CB_066c(0xB) != 0xFF) {
-                            g->unk74 = CB_066c(0xB);
+                            g->battle_terrain = CB_066c(0xB);
                         }
                         game_set_flags(game_get_flags() | 0x400);
                         return;
@@ -1811,10 +1811,10 @@ void map_script_step(void)
                 g->mode = MAPMODE_ENGAGE;
                 g->phase = 0;
                 ENGAGE_066c(first, CB_066c(4), CB_066c(2))
-                g->unk48[0] = g_map_units[2][CB_066c(2)].x;
-                g->unk48[2] = g_map_units[2][CB_066c(2)].z;
-                map_terrain_at((Vec*) g->unk48);
-                g->unk74 = map_terrain_spark_kind(((MapNode*) g_map_units[2][CB_066c(2)].data)->type);
+                g->battle_pos[0] = g_map_units[2][CB_066c(2)].x;
+                g->battle_pos[2] = g_map_units[2][CB_066c(2)].z;
+                map_terrain_at((Vec*) g->battle_pos);
+                g->battle_terrain = map_terrain_spark_kind(((MapNode*) g_map_units[2][CB_066c(2)].data)->type);
                 game_set_flags(game_get_flags() | 0x400);
                 return;
             }
@@ -2175,7 +2175,7 @@ void map_script_step(void)
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
                 CU_066c.flags |= 4;
                 CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
-                CU_066c.y = CU_066c.y + CU_066c.unk20;
+                CU_066c.y = CU_066c.y + CU_066c.y_offset;
                 model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
                 if (CU_066c.base != 0xFF) {
@@ -2209,15 +2209,15 @@ void map_script_step(void)
                 CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
                 CU_066c.flags |= 4;
                 CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
-                CU_066c.y = CU_066c.y + CU_066c.unk20;
+                CU_066c.y = CU_066c.y + CU_066c.y_offset;
                 model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
                 model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
             }
         }
-        CU_066c.unkBC = 0;
-        CU_066c.unkC0 = 0;
-        CU_066c.unkC5 = 0x24;
-        CU_066c.unkC4 = 0;
+        CU_066c.ring_flags = 0;
+        CU_066c.ring_draw_count = 0;
+        CU_066c.ring_width = 0x24;
+        CU_066c.ring_blend = 0;
         CU_066c.ring_color = col[CB_066c(2)];
         CU_066c.ring_radius = CU_066c.radius;
         /* The ring loop counts with op (dead after the dispatch; its later web is numbered above the command pointers'), and the angle is
@@ -2737,7 +2737,7 @@ void map_input(void)
         }
         switch (g->mode) {
         case 0:
-            if (g->phase == 0 && hud_konami_step(&g->unk44) != 0) {
+            if (g->phase == 0 && hud_konami_step(&g->konami_state) != 0) {
                 if (g->story == 0) {
                     snd_play(0x9021);
                 } else if (g->story == 1) {
@@ -2745,7 +2745,7 @@ void map_input(void)
                 } else if (g->story == 2) {
                     snd_play(0x903A);
                 }
-                g->unk44 = 0;
+                g->konami_state = 0;
                 g->gold += 0x23D;
             }
             /* tip window of a marshal's skill rows: up and down */
@@ -3002,11 +3002,11 @@ void map_input(void)
                 g_map_units[0][g->unk31].flags |= 2;
                 model_play_set(g->unk31, 4);
                 model_set_default_set(g->unk31, 4);
-                g_map_units[0][g->unk31].unk11 = 0xFF;
+                g_map_units[0][g->unk31].target_group = 0xFF;
                 g->phase = 0;
                 g_map_units[0][g->unk31].target_z = g->pointer.dest.z;
                 g_map_units[0][g->unk31].target_x = g->pointer.dest.x;
-                g_map_units[0][g->unk31].unk28 = 1.0f;
+                g_map_units[0][g->unk31].target_radius = 1.0f;
                 g_map_units[0][g->unk31].flags |= 4;
                 goto done_cfec;
             } else if (g->phase == 0xB) {
@@ -3903,7 +3903,7 @@ void map_cam_cycle(void)
         } else {
             cam_track((Vec*) &g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x);
         }
-        if (g->unk4 % 30 < 20) {
+        if (g->draw_count % 30 < 20) {
             TestBit(g->flags2, 0);
         }
     }
@@ -4419,13 +4419,13 @@ void map_build_bases(void)
         g_map_nodes.node[i].x = 2.0f * map_stage_nodes[g->stage][i].x;
         g_map_nodes.node[i].y = map_stage_nodes[g->stage][i].y;
         g_map_nodes.node[i].radius = map_stage_nodes[g->stage][i].radius;
-        g_map_nodes.node[i].unkC = map_stage_nodes[g->stage][i].heading;
+        g_map_nodes.node[i].heading = map_stage_nodes[g->stage][i].heading;
         g_map_nodes.node[i].type = map_stage_nodes[g->stage][i].type;
         g_map_nodes.node[i].owner = script->node[i].owner;
         if (g_map_nodes.node[i].owner == 0) {
             g->player_node_mask |= 1 << i;
         }
-        g_map_nodes.node[i].unk11 = script->node[i].unk1;
+        g_map_nodes.node[i].attitude = script->node[i].attitude;
         g_map_nodes.node[i].kind = script->node[i].kind;
         g_map_nodes.node[i].facility_a = script->node[i].facility_a;
         g_map_nodes.node[i].facility_b = script->node[i].facility_b;
@@ -4450,7 +4450,7 @@ void map_build_bases(void)
         g_map_nodes.node[i].garrison[7] = 0xFF;
         g_map_nodes.node[i].garrison_count = 0;
         g_map_nodes.node[i].value = script->node[i].value10 * 10;
-        g_map_nodes.node[i].unk24 = script->node[i].unk6;
+        g_map_nodes.node[i].reward_card = script->node[i].reward_card;
         g_map_nodes.node[i].chance = script->node[i].chance;
         if (g_map_nodes.node[i].facility_a == 6 || g_map_nodes.node[i].facility_b == 6
             || HSD_Rand() % 101 <= g_map_nodes.node[i].chance) {
@@ -4534,7 +4534,7 @@ void map_spawn_units(void)
         g_map_units[2][b].x = ((MapNode*) g_map_units[2][b].data)->x;
         g_map_units[2][b].y = ((MapNode*) g_map_units[2][b].data)->y;
         g_map_units[2][b].radius = 10.0f * (f32) ((MapNode*) g_map_units[2][b].data)->radius;
-        g_map_units[2][b].heading = 3.1415927f * (f32) g_map_nodes.node[b].unkC / 180.0f;
+        g_map_units[2][b].heading = 3.1415927f * (f32) g_map_nodes.node[b].heading / 180.0f;
         if (((MapNode*) g_map_units[2][b].data)->type == 0xFF) {
             if (unit == 0) {
                 g->node_count = b;
@@ -4544,7 +4544,7 @@ void map_spawn_units(void)
             g_map_units[2][b].flags |= 1;
             model_set_visible(b + 0x1E, 1);
             model_set_pos(b + 0x1E, (Vec*) &g_map_units[2][b].x);
-            model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
+            model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].rot_x);
         }
     }
     b = 0;
@@ -4645,7 +4645,7 @@ void map_spawn_units(void)
                             g_map_units[k][unit].target_x = g_map_units[k][unit].x;
                             g_map_units[k][unit].heading = atan2(g_map_units[k][unit].vel_x, g_map_units[k][unit].vel_z);
                             model_set_pos(k * 8 + unit, (Vec*) &g_map_units[k][unit].x);
-                            model_set_rot(k * 8 + unit, (Vec*) &g_map_units[k][unit].unk38);
+                            model_set_rot(k * 8 + unit, (Vec*) &g_map_units[k][unit].rot_x);
                             model_set_visible(k * 8 + unit, 1);
                             if (k == 0) {
                                 g_map_units[k][unit].flags &= ~2;
@@ -4713,11 +4713,11 @@ void map_units_upkeep(void)
                 }
             } else {
                 if (!TestBit(g_map_units[s][i].flags, 0) && !TestBit(g_map_units[s][i].flags, 4)
-                    && ((BASE_NODE(&g_map_units[s][i])->unk11 != 5 && g->second == 0)
-                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->unk11 == 0 && g->second == 0x10)
-                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->unk11 == 5 && g->minute % 2 == 0 && g->second == 0)
-                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->unk11 == 5 && g->second == 0x10)
-                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->unk11 == 0 && g->minute % 2 == 0 && g->second == 0))) {
+                    && ((BASE_NODE(&g_map_units[s][i])->attitude != 5 && g->second == 0)
+                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->attitude == 0 && g->second == 0x10)
+                        || (s == 0 && BASE_NODE(&g_map_units[s][i])->attitude == 5 && g->minute % 2 == 0 && g->second == 0)
+                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->attitude == 5 && g->second == 0x10)
+                        || (s == 1 && BASE_NODE(&g_map_units[s][i])->attitude == 0 && g->minute % 2 == 0 && g->second == 0))) {
                     for (k = 0; k < 3; k++) {
                         if (MON_IS_ROSTER(((ArmySlot*) g_map_units[s][i].data)->monster[k].id) && ((ArmySlot*) g_map_units[s][i].data)->monster[k].stats.hp != 0) {
                             ((ArmySlot*) g_map_units[s][i].data)->monster[k].stats.hp++;
@@ -4751,13 +4751,13 @@ void map_send_unit(u8 unit)
 
     u->flags |= 2;
     *(Vec*) &u->target_x = g_map.pointer.dest;
-    u->unk28 = 1.0f;
+    u->target_radius = 1.0f;
     model_play_set(unit, 4);
     model_set_default_set(unit, 4);
     u->flags |= 4;
     if (!TestBit(u->flags, 0)) {
-        u->unk14 = 0xFF;
-        u->unk15 = 0xFF;
+        u->queued_group = 0xFF;
+        u->queued_index = 0xFF;
         u->flags |= 0x20;
     }
 }
@@ -4773,13 +4773,13 @@ void map_send_queue(void)
         q = &g_map_units[0][g->sel_queue[i]];
         q->flags |= 2;
         *(Vec*) &q->target_x = *(Vec*) &g_map_units[g->sel_side][g->sel_unit].x;
-        q->unk28 = g_map_units[g->sel_side][g->sel_unit].radius;
+        q->target_radius = g_map_units[g->sel_side][g->sel_unit].radius;
         model_play_set(g->sel_queue[i], 4);
         model_set_default_set(g->sel_queue[i], 4);
         q->flags |= 4;
         if (!TestBit(q->flags, 0)) {
-            q->unk14 = g->sel_side;
-            q->unk15 = g->sel_unit;
+            q->queued_group = g->sel_side;
+            q->queued_index = g->sel_unit;
             q->flags |= 0x20;
         }
     }
@@ -4839,25 +4839,25 @@ int map_unit_leave_base(u8 side, u8 unit, u8 tkind, u8 tidx)
         if (tkind == 0xFF || tidx == 0xFF) {
             vec_place_at_dist((Vec*) &u->target_x, (Vec*) &g_map_units[2][u->base].x, (Vec*) &u->x, 1.0f + (g_map_units[2][u->base].radius + u->radius));
             u->flags |= 4;
-            u->unk11 = 0xFF;
-            u->unk12 = 0xFF;
-            u->unk28 = 1.0f;
+            u->target_group = 0xFF;
+            u->target_index = 0xFF;
+            u->target_radius = 1.0f;
         } else {
             t = &g_map_units[tkind][tidx];
             vec_place_at_dist((Vec*) &t->x, (Vec*) &g_map_units[2][u->base].x, (Vec*) &u->x, 1.0f + (g_map_units[2][u->base].radius + u->radius));
             u->flags |= 4;
             u->target_x = t->x;
             u->target_z = t->z;
-            u->unk11 = tkind;
-            u->unk12 = tidx;
-            if (u->unk11 == 2) {
-                u->unk28 = t->radius;
+            u->target_group = tkind;
+            u->target_index = tidx;
+            if (u->target_group == 2) {
+                u->target_radius = t->radius;
             } else {
-                u->unk28 = 0.0f;
+                u->target_radius = 0.0f;
             }
         }
         u->terrain = map_terrain_at((Vec*) &u->x);
-        u->y = u->y + u->unk20;
+        u->y = u->y + u->y_offset;
         model_set_pos(slot, (Vec*) &u->x);
         model_set_visible(slot, 1);
         for (j = 0; j < BASE_NODE(u)->garrison_count; j++) {
@@ -5105,7 +5105,7 @@ void map_units_move(void)
                     g_map_units[s][i].vel_z = dz / len * speed[g_map_units[s][i].speed_class];
                     g_map_units[s][i].heading = atan2(g_map_units[s][i].vel_x, g_map_units[s][i].vel_z);
                 }
-                model_set_rot(s * 8 + i, (Vec*) &g_map_units[s][i].unk38);
+                model_set_rot(s * 8 + i, (Vec*) &g_map_units[s][i].rot_x);
                 g_map_units[s][i].flags &= ~4;
             }
             if (TestBit(g_map_units[s][i].flags, 1) && g_map_units[s][i].timer == 0) {
@@ -5143,7 +5143,7 @@ void map_units_move(void)
                         g_map_units[s][i].x += g_map_units[s][i].vel_x;
                         g_map_units[s][i].flags |= 4;
                     }
-                    if ((g_map_units[s][i].unk11 == 2 || g_map_units[s][i].unk11 == 0xFF) && vec_circles_touch((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[s][i].target_x, g_map_units[s][i].radius, g_map_units[s][i].unk28) != 0) {
+                    if ((g_map_units[s][i].target_group == 2 || g_map_units[s][i].target_group == 0xFF) && vec_circles_touch((Vec*) &g_map_units[s][i].x, (Vec*) &g_map_units[s][i].target_x, g_map_units[s][i].radius, g_map_units[s][i].target_radius) != 0) {
                         g_map_units[s][i].flags &= ~2;
                         model_play_set(s * 8 + i, 0);
                         model_set_default_set(s * 8 + i, 0);
@@ -5152,7 +5152,7 @@ void map_units_move(void)
                     bounds_fail(s, i);
                 }
                 g_map_units[s][i].terrain = map_terrain_at((Vec*) &g_map_units[s][i].x);
-                g_map_units[s][i].y += g_map_units[s][i].unk20;
+                g_map_units[s][i].y += g_map_units[s][i].y_offset;
                 if (g_map_units[s][i].terrain == 0x63) {
                     g_map_units[s][i].z -= g_map_units[s][i].vel_z;
                     g_map_units[s][i].terrain = map_terrain_at((Vec*) &g_map_units[s][i].x);
@@ -5236,17 +5236,17 @@ int map_unit_check_contact(int unit)
             g->menu_state &= ~1;
             if (TestBit(g_map_units[0][unit].flags, 1)) {
                 if (TestBit(g_map_units[1][i].flags, 1)) {
-                    vec_midpoint((Vec*) &g_map_units[0][unit].x, (Vec*) &g_map_units[1][i].x, (Vec*) g->unk48);
-                    g->unk74 = map_terrain_at((Vec*) g->unk48);
+                    vec_midpoint((Vec*) &g_map_units[0][unit].x, (Vec*) &g_map_units[1][i].x, (Vec*) g->battle_pos);
+                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
                 } else {
-                    g->unk48[0] = g_map_units[1][i].x;
-                    g->unk48[2] = g_map_units[1][i].z;
-                    g->unk74 = map_terrain_at((Vec*) g->unk48);
+                    g->battle_pos[0] = g_map_units[1][i].x;
+                    g->battle_pos[2] = g_map_units[1][i].z;
+                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
                 }
             } else {
-                g->unk48[0] = g_map_units[0][unit].x;
-                g->unk48[2] = g_map_units[0][unit].z;
-                g->unk74 = map_terrain_at((Vec*) g->unk48);
+                g->battle_pos[0] = g_map_units[0][unit].x;
+                g->battle_pos[2] = g_map_units[0][unit].z;
+                g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
             }
             return 1;
         }
@@ -5323,9 +5323,9 @@ int map_unit_arrive(int side, s32 unit)
             g->info_state &= ~1;
             map_base_menu_init();
             g->menu_state &= ~1;
-            g->unk48[0] = g_map_units[2][g_map_units[side][unit].base].x;
-            g->unk48[2] = g_map_units[2][g_map_units[side][unit].base].z;
-            map_terrain_at((Vec*) g->unk48);
+            g->battle_pos[0] = g_map_units[2][g_map_units[side][unit].base].x;
+            g->battle_pos[2] = g_map_units[2][g_map_units[side][unit].base].z;
+            map_terrain_at((Vec*) g->battle_pos);
             switch (BASE_NODE(&g_map_units[side][unit])->type) {
             case 0:
                 v = 0xD;
@@ -5355,7 +5355,7 @@ int map_unit_arrive(int side, s32 unit)
                 v = 0xE;
                 break;
             }
-            g->unk74 = v;
+            g->battle_terrain = v;
         } else {
             node->owner = side;
             g_map_units[2][g_map_units[side][unit].base].ring_color = col[side];
@@ -5410,7 +5410,7 @@ int map_base_event(int kind, int base)
         g->popup[1].mode = 1;
         g->popup[1].value = g_map_nodes.node[base].value;
         g->gold += g->popup[1].value;
-        g->popup[1].id[0] = g_map_nodes.node[base].unk24;
+        g->popup[1].id[0] = g_map_nodes.node[base].reward_card;
         if (g->popup[1].id[0] < 0x3D) {
             skill_card_add(g->popup[1].id[0]);
         }
@@ -5625,7 +5625,7 @@ void map_cannon_update(void)
                                     g->engage_unit = b;
                                     g->engage_slot = k;
                                     nn = node_of(&g_map_units[2][b]);
-                                    g->unkAA = nn->facility[k] - 1;
+                                    g->engage_event = nn->facility[k] - 1;
                                     g->engage_side = 1 - owner;
                                     g->engage_target = i;
                                     g->flags |= 1;
@@ -5661,7 +5661,7 @@ done:
             }
             nn = (MapNode*) g_map_units[2][g->engage_unit].data;
             nn->timer[g->engage_slot] = 0xE10;
-            evt_start(g->unkAA);
+            evt_start(g->engage_event);
             g->flags |= 0x2000;
             g->engage_state++;
             return;
@@ -5674,12 +5674,12 @@ done:
                 for (b = 0; b < 8; b++) {
                     if (TestBit(g_map_units[2][b].flags, 0)) {
                         model_set_pos(b + 0x1E, (Vec*) &g_map_units[2][b].x);
-                        model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].unk38);
+                        model_set_rot(b + 0x1E, (Vec*) &g_map_units[2][b].rot_x);
                         model_set_scale(b + 0x1E, &small);
                     }
                 }
                 model_set_scale(0x27, &big);
-                g->unk94 = 0x1E;
+                g->engage_wait = 0x1E;
                 g->engage_state++;
                 return;
             }
@@ -5687,8 +5687,8 @@ done:
         }
         case 2: {
             ArmySlot* a = army_slot_get(g->engage_side, g->engage_target);
-            if (g->unk94 != 0) {
-                g->unk94--;
+            if (g->engage_wait != 0) {
+                g->engage_wait--;
                 return;
             }
             if (a != NULL) {
@@ -5848,10 +5848,10 @@ void map_pointer_init(void)
     g_map.pointer.fx_attn[4] = 0.0f;
     g_map.pointer.fx_attn[5] = 0.0002f;
     light_set_point_attn(3, 4, &g_map.pointer.fx_color, (Vec3*) &g_map.pointer.fx_pos, (HSD_LightAttn*) g_map.pointer.fx_attn);
-    g_map.pointer.unk418 = 0;
-    g_map.pointer.unk41C = 0;
-    g_map.pointer.unk421 = 0x18;
-    g_map.pointer.unk420 = 1;
+    g_map.pointer.ring_flags = 0;
+    g_map.pointer.ring_draw_count = 0;
+    g_map.pointer.ring_width = 0x18;
+    g_map.pointer.ring_blend = 1;
     g_map.pointer.ring_color.r = 0x80;
     g_map.pointer.ring_color.g = 0x80;
     g_map.pointer.ring_color.b = 0x80;
@@ -5863,7 +5863,7 @@ void map_pointer_init(void)
         g_map.pointer.ring[i].z = g->pointer.ring_radius * math_sin(ang + 0x4000);
         g_map.pointer.ring[i].y = 0.0f;
     }
-    g->pointer.unk5AC = 0.5f;
+    g->pointer.ring_pulse = 0.5f;
 }
 
 /* Initialises the ground ring of every unit and base on the map: the colour of its side and the 32 points around it. */
@@ -5887,10 +5887,10 @@ void map_rings_init(void)
             n = g->node_count;
         }
         for (i = 0; i < n; i++) {
-            g_map_units[s][i].unkBC = 0;
-            g_map_units[s][i].unkC0 = 0;
-            g_map_units[s][i].unkC5 = 0x24;
-            g_map_units[s][i].unkC4 = 0;
+            g_map_units[s][i].ring_flags = 0;
+            g_map_units[s][i].ring_draw_count = 0;
+            g_map_units[s][i].ring_width = 0x24;
+            g_map_units[s][i].ring_blend = 0;
             if (s == 2) {
                 g_map_units[s][i].ring_color = col[((MapNode*) g_map_units[s][i].data)->owner];
             } else {
@@ -6590,7 +6590,7 @@ void map_radar_update(void)
         g->radar_sprite[1].s.x = (f32) (int) (hw + g_map_units[0][i].x / inv);
         g->radar_sprite[1].s.y = (f32) (int) (by + g_map_units[0][i].z / inv);
         if (TestBit(g_map_units[0][i].flags, 9)) {
-            if (g->unk4 % 30 < 15) {
+            if (g->draw_count % 30 < 15) {
                 g->radar_sprite[1].s.blend = 1;
             } else {
                 g->radar_sprite[1].s.blend = 0;
@@ -6623,7 +6623,7 @@ void map_radar_update(void)
     g->radar_sprite[4].s.y = (f32) (int) ((oy - hp) + g->pointer.pos.z / inv);
     g->radar_sprite[4].s.color[3] = (f32) map_radar_blink * ((f32) g->radar_alpha / 128.0f);
     hud_draw_sprite(&g->radar_sprite[4].s);
-    if (g->unk4 % 15 < 8) {
+    if (g->draw_count % 15 < 8) {
         step_down_u8(&map_radar_blink, 0x20, 7);
     } else {
         step_up_u8(&map_radar_blink, 0x80, 7);
@@ -7104,14 +7104,14 @@ void map_draw_base_status(u8 alpha)
                 ui_draw_icon_alpha(0x3B, (f32) (g->stat_x + 0x14 + i * 0x18), (f32) (g->stat_y + 0x40), 24.0f, 24.0f, alpha);
             }
         }
-        j = MENU_NODE(base)->unk11;
+        j = MENU_NODE(base)->attitude;
         c.r = j * 0x10 + 0x30;
         c.g = 0x80 - j * 0x18;
         c.b = 0x80 - j * 0x10;
-        hud_draw_msg_fit(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+        hud_draw_msg_fit(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->attitude + 0x5B4);
         i = 0;
         do {
-            if (i < 5 - MENU_NODE(base)->unk11) {
+            if (i < 5 - MENU_NODE(base)->attitude) {
                 d.r = d.g = d.b = alpha;
             } else {
                 d.r = d.g = d.b = alpha >> 1;
@@ -7229,7 +7229,7 @@ void map_draw_marshal_status(u8 alpha)
         g->stat_icon.y = -240.0f + (f32) (g->stat_y + 0xA8);
         hud_draw_sprite(&g->stat_icon);
     }
-    if (g->unk4 % 30 < 0xF) {
+    if (g->draw_count % 30 < 0xF) {
         step_down_u8(&g->stat_icon.color[3], 0x60, 2);
     } else {
         step_up_u8(&g->stat_icon.color[3], 0x80, 2);
@@ -7401,7 +7401,7 @@ void map_draw_monster_status(u8 alpha)
         g->stat_icon.x = -320.0f + (f32) (g->stat_x + 0xCC);
         g->stat_icon.y = -240.0f + (f32) (g->stat_y + 0xA8);
         hud_draw_sprite(&g->stat_icon);
-        if (g->unk4 % 30 < 0xF) {
+        if (g->draw_count % 30 < 0xF) {
             step_down_u8(&g->stat_icon.color[3], 0x60, 2);
             return;
         }
@@ -8172,15 +8172,15 @@ void map_base_menu_init(void)
     g_map.list_w = 0x118;
     g_map.list_h = 0x1C0;
     g_map.list_anim = -280.0f;
-    g_map.unkC64[0] = 16.0f;
-    g_map.unkC64[1] = 280.0f;
-    g_map.unkC64[2] = 448.0f;
+    g_map.list_anim_ywh[0] = 16.0f;
+    g_map.list_anim_ywh[1] = 280.0f;
+    g_map.list_anim_ywh[2] = 448.0f;
     g_map.win_x = -0x118;
     g_map.win_y = 0x58;
     g_map.win_w = 0x88;
     g_map.win_h = 0x9C;
-    g_map.unkC80 = -280.0f;
-    g_map.unkC84 = 88.0f;
+    g_map.win_xf = -280.0f;
+    g_map.win_yf = 88.0f;
     g_map.win_anim_x = 136.0f;
     g_map.win_anim_y = 156.0f;
 
@@ -8317,7 +8317,7 @@ void map_draw_base_list(void)
         }
         g->list_x = (s32) g->list_anim;
         f = g->win_anim_x / 2.0f + (-1.0f * g->list_anim + 640.0f - 280.0f);
-        g->unkC80 = f;
+        g->win_xf = f;
         g->win_x = (s32) f;
         g->cursor.jx = g->win_x;
         g->cursor.jy = g->win_y;
@@ -8343,7 +8343,7 @@ void map_draw_base_list(void)
         }
         g->list_x = (s32) g->list_anim;
         f = g->win_anim_x / 2.0f + (-1.0f * g->list_anim + 640.0f - 280.0f);
-        g->unkC80 = f;
+        g->win_xf = f;
         g->win_x = (s32) f;
         g->cursor.x = 8.0f + (-320.0f + f);
     }
@@ -8477,14 +8477,14 @@ void map_draw_base_list(void)
             }
         }
     }
-    j = MENU_NODE(base)->unk11;
+    j = MENU_NODE(base)->attitude;
     c.r = j * 0x10 + 0x30;
     c.g = 0x80 - j * 0x18;
     c.b = 0x80 - j * 0x10;
-    hud_draw_msg_fit(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+    hud_draw_msg_fit(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->attitude + 0x5B4);
     c.r = c.g = c.b = 0x80;
     for (i = 0; i < 5; i++) {
-        if (i < 5 - MENU_NODE(base)->unk11) {
+        if (i < 5 - MENU_NODE(base)->attitude) {
             v = g->list_alpha;
             d.r = d.g = d.b = v;
         } else {
@@ -8777,8 +8777,8 @@ void map_draw_base_list(void)
 /* Recomputes the rectangle of the menu window from its animation phase. */
 #define WIN_FOLLOW_ANIM(g)                                         \
     do {                                                           \
-        (g)->unkC80 = (320.0f - (g)->win_anim_x) / 2.0f + 304.0f; \
-        (g)->win_x = (s32) (g)->unkC80;                           \
+        (g)->win_xf = (320.0f - (g)->win_anim_x) / 2.0f + 304.0f; \
+        (g)->win_x = (s32) (g)->win_xf;                           \
         (g)->win_w = (s32) (g)->win_anim_x;                       \
     } while (0)
 
@@ -9670,7 +9670,7 @@ static void push_step(void)
                 t = map_terrain_at((Vec*) &p->x);
                 if (t != 0x63) {
                     p->terrain = t;
-                    p->y = p->y + p->unk20;
+                    p->y = p->y + p->y_offset;
                     model_set_pos(grp * 8 + i, (Vec*) &p->x);
                     p->flags |= 4;
                 } else {
@@ -9713,7 +9713,7 @@ int map_engage_step(void)
         if (g->sel_enemy != 0xFF) {
             b = &g_map_units[1][g->sel_enemy];
         }
-        vec_step_toward((Vec*) &g_map_camera.focus[0], (Vec*) &g->unk48[0], (s32*) &g_map_camera.timer);
+        vec_step_toward((Vec*) &g_map_camera.focus[0], (Vec*) &g->battle_pos[0], (s32*) &g_map_camera.timer);
         if (g->engage_frame == 0x5A) {
             g->flags |= 0x400;
         }
@@ -9827,7 +9827,7 @@ int map_engage_step(void)
                     } else {
                         *(Vec*) &a->x = tmp;
                         a->terrain = map_terrain_at((Vec*) &a->x);
-                        a->y = a->y + a->unk20;
+                        a->y = a->y + a->y_offset;
                         model_set_pos(g->sel_player, (Vec*) &a->x);
                         a->flags |= 4;
                     }
@@ -9858,7 +9858,7 @@ int map_engage_step(void)
                     } else {
                         *(Vec*) &b->x = tmp;
                         b->terrain = map_terrain_at((Vec*) &b->x);
-                        b->y = b->y + b->unk20;
+                        b->y = b->y + b->y_offset;
                         model_set_pos(g->sel_enemy + 8, (Vec*) &b->x);
                         b->flags |= 4;
                     }
@@ -10578,12 +10578,12 @@ static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx)
     u->flags |= 4;
     u->target_x = t->x;
     u->target_z = t->z;
-    u->unk11 = kind;
-    u->unk12 = idx;
-    if (u->unk11 == 2) {
-        u->unk28 = t->radius;
+    u->target_group = kind;
+    u->target_index = idx;
+    if (u->target_group == 2) {
+        u->target_radius = t->radius;
     } else {
-        u->unk28 = 0.0f;
+        u->target_radius = 0.0f;
     }
 }
 
