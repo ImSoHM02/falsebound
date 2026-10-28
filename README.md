@@ -37,9 +37,9 @@ Linked code includes 10 functions (15,024 bytes) linked as original-code stand-i
 
 | Modules | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| 233 modules configured (232 linked) | 3994 / 3997 | 99.76% | 99.99% | 99.42% |
+| 233 modules configured (233 linked) | 3994 / 3997 | 99.76% | 99.99% | 100.00% |
 
-Linked code includes 2 functions (3,776 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
+Linked code includes 3 functions (9,980 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
 
 *Matched code* counts bytes of functions that match exactly; *fuzzy* is objdiff's partial-match score; *linked* is code in units built from C into the rebuilt binary. Generated locally by `tools/progress_report.py` from the build's objdiff report (`build/GYFEA4/report.json`) on every `ninja`; the output depends only on that report.
 <!-- progress:end -->
