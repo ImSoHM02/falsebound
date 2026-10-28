@@ -690,7 +690,7 @@ typedef struct ScriptPlacement {
     /* 0x06 */ s16 z;
 } ScriptPlacement;                  /* size 8, index = side * 8 + unit */
 
-/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = end of script, 0xFF = skip. */
+/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the script mode; map_script_fetch returns 0x4C6B), 0xFF = skip record that ends a section (fetch returns -1); any other kind acts as opcode 0. */
 typedef struct ScriptCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;               /* switch in map_script_step, about 54 opcodes (12..), e.g. 39 = end of mission */
