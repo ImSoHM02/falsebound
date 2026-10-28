@@ -540,39 +540,98 @@ entries). Each story has one more script than `MissionDef` entries: the story's 
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
-| `0x130` | 0x400 commands of 16 bytes: `u8 kind` (0 command, 0x4C marker whose u16 at +2 is the map mode, 0xFF skipped), `u8 op`, 14 argument bytes |
+| `0x130` | 0x400 commands of 16 bytes: `u8 kind` (0 command, 0x4C marker whose u16 at +2 is the script mode, 0xFF end-of-section skip; any other kind acts as opcode 0), `u8 op`, 14 argument bytes (reference table below) |
 
 16-bit fields are big-endian. The map interpreter is `map_script_step` ([map.c](../src/game/map.c)); the hub has a
 subset. The context (`MapScriptCtx`/`HubScript`, `0x80195F7C`) holds the pc, the current command, 16 flag bytes, a return stack and a
 wait counter. Jumps are file offsets. Sixteen condition opcodes carry a "taken" and a "not taken" offset: 0 falls through, 0xFFFF
-returns, and anything else is a call. The opcodes 12-65 are:
+returns, and anything else is a call.
 
-| Opcode | Meaning |
-|---|---|
-| 12 | cut-scene: event script id `w2 * 10000 + w4` (`w2` the category, `w4` the number, 3.4; not a THP file), waits until it ends; details below |
-| 13, 14 | fade to black / white (direction, frames) |
-| 15, 16, 17 | no-ops |
-| 18, 28 | flag `b2` = random 0..`b3` / = `b3` |
-| 19 | set the clock back (day, hour, minute) |
-| 20, 21 | damage an army slot / a base garrison by a percentage (20 is used by no script on the disc) |
-| 22 | dialogue: window `b4` (0-2; 3 closes all three), message `w2` (0xFFFF = none), portrait group `b5` (0 marshal, 1 monster) and portrait `w6`; details below |
-| 23, 24 | camera to base `b8` in `b9` frames / to the point (s16 `w2`, `w4`, `w6`) in `b14` frames; details below |
-| 25, 26, 27 | wait `w2` frames (0 = until loaded) / popup / goto |
-| 29 | the two facility slots of a base (value + 1; above 6 none; kinds 1, 2 get a random build timer) |
-| 30, 31 | return from a call / to the base level; in an engagement (mode 9) only in its first 90 frames, else yield |
-| 32, 33, 34 | engagement triggers: marshal `b3` meets enemy `b5` / a player unit comes within `w6` of a point (enemy `b10`, arena `b11`, 0xFF = from the terrain) / at a base. The command starts the battle, runs again when the map scene comes back, and then calls its first target when the player won (`battle_get_winner() == 0`; 0 = carry on, 0xFFFF = return) and its second otherwise (lost or drawn) |
-| 35, 36 | give: `b4` 0 = monster `w2` at level `b5` (marked owned and seen; `b6` nonzero shows the "has joined your army" popup), 1 = skill card `w2` (`skill_card_add`), 2 = the story's start unit number `w2` (`start_unit_give`: its marshal and monsters) / remove: `b2` 0 = marshal `b3` (taken out of the army and locked), else monster `b3` (out of every formation, owned flag cleared) |
-| 37, 38 | show / hide location icon (hub only) |
-| 39 | end of mission (`b2` 0 = lost). On a win: gold = the last byte of node record 7 (file offset 0x98) x 10 minus the army's rating / 10 (`map_army_rating`), up to three skill cards (bytes `0x99`-`0x9B`, "Mission rewards" below), sound `0x1037`, pop to the hub |
-| 40 | `b2` on: close the map windows; off: open them |
-| 41 | enemy squad appears as unit `b3` (marshal `b5`; monsters `b7`, `b12`, `b17` with levels and skills); spans two records, the second is data |
-| 42, 44, 45, 46 | a player unit appears from a formation (42 first sets the formation `b4` up from the story's start unit and unlocks its marshal, `start_unit_give`: Seto's S04 brings Pegasus (slot 2) and the Labyrinth Ruler (slot 3) in this way, a marshal gift like opcode 35 mode 2) / switch a unit on / place a unit (into a base, or onto the map heading for another unit) / remove a unit |
-| 43 | load the model and portrait of a marshal (`b4` 0) or monster (`w2`); a dialogue shows a face only for a marshal or monster loaded this way (then wait with opcode 25, `w2` = 0) |
-| 47 | AI of an enemy unit (kind, state, target) |
-| 48-63 | conditions: clock at 00:00:00; clock equals the end time; base owned by side; engagement at base; flag equals; marshal meets enemy; a unit near a point; garrison contains unit; count of bases owned; clock equals; marshal unlocked (58, `marshal_is_unlocked`); monster owned (59, `monster_is_owned`); unit defeated; monster in a marshal's team; map-mode bit (`unk90` bit 11); at least one story cleared (63, `GameData.story_clear != 0` through `game_get_story_clear`; its first target is the "no" one, at `w2`, the second the "yes" one at `w4`, the reverse of the others) |
-| 64, 65 | play sound `w2` / copy HP between two units |
+**Command reference** (audited against `map_script_step` and `hub_script_step` and their callees, 2026-10-28). Conventions:
+- `bN` is the byte at offset N of the 16-byte command (N = 2..15; the community writes the command as `00 34 ...`, so `00 34` is
+  opcode 0x34 = 52, and `b2` is the third byte). `wN` is the big-endian u16 at bytes N, N+1, and `sN` is that value read signed.
+- **Target**: a byte offset in the file. Commands are at `0x130 + 16 * index` (`map_script_offset_to_index`: `(offset - 0x130) / 16`).
+  For a condition or a battle result, 0 means go on with the next command, 0xFFFF means return (as opcode 30), and any other value
+  calls that offset (the next command's offset is pushed; 3.3 "How a script runs").
+- **Unit** `(group, index)`: `g_map_units[group][index]`, group 0 = player units, 1 = enemy units, 2 = bases; index 0-7. A unit's index
+  is also its army slot (`ArmySlot`), and units occupy model slots `group * 8 + index`. **Side**: 0 player, 1 enemy, 2 third party (base
+  owners only). **Base**: node index 0-7 of the header's node records.
+- **Marshal id**: the marshal type (0..0x38, `Formation.marshal`, `MapUnit.id`; for example Yugi 55, Kaiba 27, Joey 1). **Marshal slot**:
+  the index 0-9 of a player formation and of its marshal record in the current story (`GameData.player.marshals[story][slot]`). The
+  story's start units (4.5) are numbered by marshal slot.
+- **Monster id**: 0..0xBA (4.1). **Skill id**: 0..0x3C. **Message id**: a text id (4.7).
+- **Flag**: one of the 16 script flag bytes (`HubScript.flag`), index 0-15. The index is not checked: 16-19 write `entry_a` and 20-23
+  `entry_b` (the map's loop entry), higher ones the bytes after the context. All 16 flags are cleared when the map scene starts (`map_enter`
+  without a battle return; `map_on_script_loaded` on the debug and challenge start) and when it ends (`map_update`, won or lost), so a
+  flag set by the hub part of a script does not reach its map part.
+- **Yields**: the command sets the yield bit (`GameData.flags` 0x400), so the interpreter stops for this frame. A command that does not
+  yield is followed by the next one in the same frame. "Hub" says whether `hub_script_step` handles the opcode; every opcode it does
+  not handle (and opcode 29, which it lists) yields forever there, as unknown opcodes do in the map.
+- **Unread**: argument bytes no code reads (the authoring tool left whatever it had in memory there; see "How a script runs").
 
-Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`map.c`).
+| Kind / opcode | What it does | Operands | Waits | Hub | Unread |
+|---|---|---|---|---|---|
+| kind `0x4C` (marker) | Block header: sets the script mode. `map_script_fetch` returns `0x4C6B` for it whatever byte 1 holds | `w2` script mode (0-3 the fixed sections, 4 the main loop, 5 and up the blocks) | no | yes; the hub sets the mode always, the map only while the mode is below 4 | 1 (always 0x6B), 4-15 |
+| kind `0xFF` (skip) | End of a section (`map_script_fetch` returns -1). Map: in mode 4 jumps back to `entry_b` (the main loop's start), in any other mode steps on; clears `MapScene.flags` bit 11 | none | yes, one frame | yes, different: in mode 2 it opens the card menu once and waits there for START (at a story's end it runs the ending, 3.2); in other modes it steps on | all |
+| other kinds | `map_script_fetch` returns 0: handled as opcode 0 | none | forever | same | all |
+| `0x00`-`0x0B` 0-11 | Not handled: the pc stays, so the script stops here for good (an all-zero unused record is one of these) | none | forever | same | all |
+| `0x0C` 12 | Cut-scene: starts event script `w2 * 10000 + w4` and waits until it ends (details below) | `w2` category, `w4` number (3.4) | yes, until the event ends; not on the frame it ends | yes, without the model reset | 6-15 |
+| `0x0D` 13 | Fade with black | `b2` 0 = fade out to black (ends when the fade alpha reaches 0x80), 1 = fade in from black (ends at alpha 0), any other value never ends; `b3` frames: the alpha moves `0x80 / b3` (integer) per frame, 0 divides by zero (7.1) | yes, every frame including the last | yes | 4-15 |
+| `0x0E` 14 | Fade with white | as 13 | yes | yes | 4-15 |
+| `0x0F`-`0x11` 15-17 | No-ops: step on | none | no | no | all |
+| `0x12` 18 | Flag `b2` = random 0..`b3` (`HSD_Rand() % (b3 + 1)`) | `b2` flag, `b3` maximum | no | no | 4-15 |
+| `0x13` 19 | Sets the clock back by `b2` days, `b3` hours, `b4` minutes; seconds become 0, and the time left (and `time_total`) is recomputed from the unchanged end time, so the time limit grows by that amount. No check against going below day 0 | `b2` days, `b3` hours, `b4` minutes | no | no | 5-15 |
+| `0x14` 20 | Damages the three monsters of an army slot: each loses `b4`% of its max HP (`hp_max * b4 / 100`, truncated), never below 1 HP. Used by no script on the disc | `b2` side (0, 1), `b3` army slot (0-7; out of range does nothing), `b4` percent | no | no | 5-15 |
+| `0x15` 21 | The same for every unit in base `b2`'s garrison (army slots of the base's owner) | `b2` base, `b3` percent | no | no | 4-15 |
+| `0x16` 22 | Dialogue (details below) | `b4` window (0-2; 3 empties all three), `w2` message id (0xFFFF = none), `b5` portrait group (0 marshal, 1 monster), `w6` portrait (marshal id or monster id loaded by 43; 0xFF and up = none) | yes, until the player presses A (or with 0xFFFF until the windows stop moving) | yes, same | 8-15 |
+| `0x17` 23 | Camera focus to a base (details below) | `b8` base, `b9` frames | yes, every frame | no | 2-7, 10-15 |
+| `0x18` 24 | Camera focus to a point (details below) | `s2` x, `s4` y (height), `s6` z, `b14` frames | yes, every frame | no | 8-13, 15 |
+| `0x19` 25 | Wait: the command occupies `w2` + 1 frames; `w2` = 0 waits until no picture or texture load (`asset_load`, DVD category 3) is pending, for example after opcode 43 | `w2` frames | yes, every frame including the last | yes, same | 4-15 |
+| `0x1A` 26 | Opens the briefing window (popup 0) on page `w2` and waits until the player closes it: after 10 frames it sets `GameData.flags` 0x100, and `map_input` steps the pc when A is pressed in map mode 3 (so opcode 40 on must be active) | `w2` page: 0 = the victory and defeat conditions (header `win_msg`/`lose_msg`), 1 = the results page (gold and skill cards; normally drawn by opcode 39) (`map_draw_briefing`) | yes, until closed | no | 4-15 |
+| `0x1B` 27 | Goto `w2` (no stack). In the map, while the script mode is 3 (the set-up section), it also sets `GameData.flags` 0x4 (no reader found in the game code) and marks the menu panel for a redraw | `w2` target | no | yes, jump only | 4-15 |
+| `0x1C` 28 | Flag `b2` = `b3` | `b2` flag, `b3` value | no | yes | 4-15 |
+| `0x1D` 29 | Sets base `b2`'s two facility slots: slot 0 from `b3`, slot 1 from `b4`; a value 0-6 is stored as facility kind value + 1 (1 Anti-Air Cannon, 2 Anti-Ground Cannon, 3 Barricade, 4 Healer, 5 Watch Tower, 6 Trade Union, 7 Supply Unit), above 6 empties the slot. Kinds 1 and 2 (the cannons) get a random reload timer 0..3599 frames | `b2` base, `b3`, `b4` facility value (kind - 1) | no | no (listed, yields forever) | 5-15 |
+| `0x1E` 30 | Return: pops the stack (at depth 0 it reuses entry 0) and clears `MapScene.flags` bit 11. During an engagement (map mode 9) it returns at once only before engage frame 90; later it yields each frame while the engagement runs on to its end (frame 120, map mode 0), then returns | none | only during an engagement after frame 90 | yes, plain return | 2-15 |
+| `0x1F` 31 | Return to the first call site (depth 0, pc = stack entry 0); the same flag and engagement handling as 30 | none | as 30 | yes, plain | 2-15 |
+| `0x20` 32 | Engagement with a marshal's unit. Outside an engagement: the first player unit (index below the player unit count) that is out on the map and led by marshal id `b3` starts a field battle against enemy unit `b5` at once (no distance test: the enemy unit is moved to its header placement `8 + b5` and the battle takes the player unit's position and terrain), and the command yields; with no such unit it steps on. During any engagement (map mode 9, not only one this command started) it yields until engage frame 100 and then calls `w6` when the player won (`battle_get_winner() == 0`; the call sets `MapScene.flags` bit 11) or `w8` otherwise (lost or drawn) | `b3` marshal id, `b5` enemy unit, `w6` won target, `w8` lost target | yes, while a battle starts or runs | no | 2, 4, 10-15 |
+| `0x21` 33 | Engagement at a point: the first player unit out on the map whose distance to the point (x `s2`, z `s4`, height from the terrain) is at most `w6` + its radius battles enemy unit `b10`, which is moved to the point. Results as 32 | `s2` x, `s4` z, `w6` range, `b10` enemy unit, `b11` arena kind (0xFF = the terrain under the player unit), `w12` won, `w14` lost | as 32 | no | 8-9 |
+| `0x22` 34 | Engagement at a base: when base `b2`'s first garrison entry is not 0xFF, that unit (taken as a player unit index: the command assumes the base holds player units) battles enemy unit `b4` at the base; the arena comes from the base's terrain type (`map_terrain_spark_kind`). Results as 32 | `b2` base, `b4` enemy unit, `w6` won, `w8` lost | as 32 | no | 3, 5, 10-15 |
+| `0x23` 35 | Give. `b4` = 0: monster `w2` at level `b5` (its roster record is rebuilt: `roster_init_from_def`, then owned and seen); `b6` nonzero shows the "has joined your army" popup (window 1), and the script pauses until it is closed (`MapScene.flags` bit 0). `b4` = 1: skill card `w2` (`skill_card_add`, 0..0x3C). Any other `b4`: the current story's start unit `w2` (0-9, `start_unit_give`: formation slot `w2` gets that marshal and monsters, the marshal is unlocked, the monsters owned) | `w2` id, `b4` mode, `b5` level, `b6` popup | only with the popup | yes, without the popup (`b6` ignored) | 3, 7-15 |
+| `0x24` 36 | Remove. `b2` = 0: marshal slot `b3` (0-9, current story) is undeployed (`army_slot` 8) and locked; its formation is kept. Otherwise: monster id `b3` is taken out of all 10 player formations, its roster formation set to unassigned (10), its owned flag cleared (seen stays) | `b2` mode, `b3` marshal slot or monster id | no | yes, same | 4-15 |
+| `0x25` 37 | Shows location icon `b2` (bit `b2` of `HubScene.icon_mask`, 20 icons) | `b2` icon | no | hub only (the map yields forever) | 3-15 |
+| `0x26` 38 | Hides location icon `b2` | `b2` icon | no | hub only | 3-15 |
+| `0x27` 39 | End of the mission; sets map mode 4. `b2` = 0, lost: `MapScene.flags` bit 12, so the map scene ends on the next frame (back to the hub, same mission). Otherwise won: on the first frame sound `0x1037`, the fanfare, gold and skill-card rewards ("Mission rewards" below) and the results page; after 10 frames `map_input` ends the scene when A is pressed (a press before the window's timer passes 0x50 frames only sets it to 0x50). The pc never moves | `b2` result (0 lost, else won) | yes, until the scene ends | no | 3-15 |
+| `0x28` 40 | Script scene on/off. `b2` nonzero: closes the play windows (radar, selection panel, status, unit info, base menu), resets the camera's unit cycle, sets map mode 3 (input then goes to opcode 26's window) unless an engagement block runs (`MapScene.flags` bit 11), and starts the dialogue host `evt_start(-1)` that opcode 22 needs. `b2` = 0: the radar comes back, map mode 0 (play) unless bit 11, `evt_stop()` | `b2` on/off | no | yes, only `evt_start(-1)` / `evt_stop()` | 3-15 |
+| `0x29` 41 | Enemy squad: builds enemy formation and army slot `b3` (unit 1, `b3`) from the command, loads the marshal portrait, the monster pictures and the first monster's model (model slot `8 + b3`). The unit is left off the map (flags 0): 44 switches it on and 45 places it. Spans two records: bytes 16-20 are the second record's bytes 0-4 (so its kind byte holds monster 3's level), and the command ends with pc + 2. Monster id 0xFF = none (written back into the loaded script as 0xBB, 7.1); each skill's uses come from its `SkillDef` (0 for an id without one). Levels are the script's own (no +30 per cleared story, see opcode 63 below) | `b3` formation / unit (0-7), `b4` marshal level, `b5` marshal id; monster 1: `b7` id, `b6` level, `b8` `b9` `b10` skills; monster 2: `b12` id, `b11` level, `b13`-`b15` skills; monster 3: `b17` id, `b16` level, `b18`-`b20` skills | no on the first frame, then yes until the loads are done | no | 2, 21-31 (second record bytes 5-15) |
+| `0x2A` 42 | Player unit from a formation: first `start_unit_give(b4)` (formation `b4` is set up from the story's start unit `b4` and its marshal unlocked: Seto's S04 brings Pegasus (slot 2) and the Labyrinth Ruler (slot 3) in this way), then army slot `b3` of side `b2` is built from formation `b4` and stored in player unit `b3` (always group 0); loads the portrait, the pictures and the first present monster's model (model slot `b3`). The unit stays off the map until 44 and 45 | `b2` side (0 in practice), `b3` unit / army slot, `b4` marshal slot (= start unit) | no on the first frame, then yes until model and picture loads are done | no | 5-15 |
+| `0x2B` 43 | Loads a picture: `b4` = 0 the marshal portrait of marshal id `w2` (`Texture/5_general/c%03d`, image group 5), otherwise the card picture of monster id `w2` (`1_picture/m%03d` by card number, image group 1). Pictures only, no model. A dialogue shows a face only for a portrait loaded this way; it does not wait, so scripts follow it with opcode 25 `w2` = 0 | `w2` id, `b4` 0 marshal / else monster | no | yes, same | 5-15 |
+| `0x2C` 44 | Switches unit (`b2`, `b3`) on (`MapUnit.flags` bit 0) and adds 1 to that side's unit count. The loops over units stop at the count, so units are expected to be switched on in index order (inferred from the loops) | `b2` side (0 player, else enemy), `b3` unit | no | no | 4-15 |
+| `0x2D` 45 | Places unit (`b2`, `b3`). `b4` = 0: into base `b5` (garrisoned and hidden; out of the garrison of the base it was in, if any). `b4` nonzero: onto the map at (`s6`, `s8`) = (x, z), height from the terrain, visible, out of its old garrison, walking to the position unit (`b10`, `b11`) has now (copied once; group 2 = a base). Both: the unit's `id` becomes its formation's marshal, its movement kind, speed and radius come from its first monster, its ground ring is coloured by `b2` (0 green, 1 red, 2 orange) | `b2` group, `b3` unit, `b4` mode, `b5` base; map mode: `s6` x, `s8` z, `b10` target group, `b11` target index | no | no | 12-15 (mode 0 also 6-11) |
+| `0x2E` 46 | Removes unit (`b2`, `b3`): clears it, hides its model and subtracts 1 from that side's unit count | `b2` side, `b3` unit | no | no | 4-15 |
+| `0x2F` 47 | AI of enemy unit `b2` (`map_enemy_ai`, 3.5): `ai_kind` = `b3` (0 goes to base `b5`, or stands still when `b4` is nonzero; 1 attacks the nearest player base or unit; 2 goes to base `b5`, or to the nearest player base once `b5` is a third party's, or chases a player unit), `ai_state` = `b4` (0 = aim at bases, else at player units), `ai_target` = `b5` (base index for state 0, player unit index otherwise) | `b2` enemy unit, `b3` kind 0-2, `b4` state, `b5` target | no | no | 6-15 |
+| `0x30` 48 | Condition: the clock is at 00:00:00 (any day) | `w2` yes, `w4` no | no | no | 6-15 |
+| `0x31` 49 | Condition: day, hour and minute equal the header's end time (the time limit) | `w2` yes, `w4` no | no | no | 6-15 |
+| `0x32` 50 | Condition: base `b2` is owned by side `b3` | `b2` base, `b3` side (0-2), `w4` yes, `w6` no | no | no | 8-15 |
+| `0x33` 51 | Condition: an engagement (map mode 9) at base `b6` runs (`MapScene.sel_node`; 0xFF = a battle in the field). The "yes" call sets `MapScene.flags` bit 11 (the engagement count waits for the block) | `w2` yes, `w4` no, `b6` base | no | no | 7-15 |
+| `0x34` 52 | Condition: flag `b2` equals `b3` | `b2` flag, `b3` value, `w4` yes, `w6` no | no | no | 8-15 |
+| `0x35` 53 | Condition: an engagement runs whose player unit is led by marshal id `b3` (0xFF = any) and whose enemy unit is `b5` (0xFF = any); "yes" sets bit 11 as 51 | `b3` marshal id, `b5` enemy unit, `w6` yes, `w8` no | no | no | 2, 4, 10-15 |
+| `0x36` 54 | Condition: a unit of side `b8` led by marshal id `b9` (0xFF = any) is within `w6` + its radius of the point (x `s2`, z `s4`, height from the terrain). All 8 units of the side that are on the map are checked, not only those below the count; with `w10` = 0 a hit does not end the command (7.1) | `s2` x, `s4` z, `w6` range, `b8` side (0, 1), `b9` marshal id, `w10` yes, `w12` no | no | no | 14-15 |
+| `0x37` 55 | Condition: base `b4` is owned by side `b2` and unit `b3` is in its garrison | `b2` side, `b3` unit, `b4` base, `w6` yes, `w8` no | no | no | 5, 10-15 |
+| `0x38` 56 | Condition: the number of bases (of the map's node count) owned by side `b2` equals `b3`. A side above 2 reads past the three counters | `b2` side (0-2), `b3` count, `w4` yes, `w6` no | no | no | 8-15 |
+| `0x39` 57 | Condition: the clock is at day `b2` (15 = any day), hour `b3`, minute `b4` | `b2` day, `b3` hour, `b4` minute, `w6` yes, `w8` no | no | no | 5, 10-15 |
+| `0x3A` 58 | Condition: player marshal slot `b2` is unlocked in the current story (`marshal_is_unlocked(0, b2)`; a slot outside 0-9 counts as no) | `b2` marshal slot, `w4` yes, `w6` no | no | no | 3, 8-15 |
+| `0x3B` 59 | Condition: the player owns monster id `w2` (`monster_is_owned`; ids without a roster record count as no) | `w2` monster id, `w4` yes, `w6` no | no | no | 8-15 |
+| `0x3C` 60 | Condition: a unit is defeated (`MapUnit.flags` bit 4). `b2` = 0: any player unit (index below the count) led by marshal id `b3`; `b2` nonzero: unit (`b2`, `b3`) | `b2` side, `b3` marshal id (side 0) or unit index (side 1), `w4` yes, `w6` no | no | no | 8-15 |
+| `0x3D` 61 | Condition: a player unit led by marshal id `w2` has monster id `w4` in its army slot (quirks with a 0 target: 7.1) | `w2` marshal id, `w4` monster id, `w6` yes, `w8` no | no | no | 10-15 |
+| `0x3E` 62 | Condition: a cannon of an enemy-owned base has fired at a player unit since the last test (`MapScene.unk90` bit 11, set by `map_cannon_update` when an enemy base's facility 1 or 2 finds a target; the test clears it) | `w2` yes, `w4` no | no | no | 6-15 |
+| `0x3F` 63 | Condition: at least one story is cleared (`GameData.story_clear != 0`, `game_get_story_clear`). The targets are the reverse of the others: `w2` is "no", `w4` "yes" | `w2` no, `w4` yes | no | no | 6-15 |
+| `0x40` 64 | Plays sound `w2` (`snd_play`, 6.3) | `w2` sound id | no | yes | 4-15 |
+| `0x41` 65 | Copies HP: each of the three monsters of unit (`b4`, `b5`) gets the current HP of the same-position monster of unit (`b2`, `b3`), clamped to its own max; nothing when either unit has no army slot | `b2` `b3` source unit, `b4` `b5` destination unit | no | no | 6-15 |
+| `0x42`-`0xFF` 66-255 | Not handled (as 0-11) | none | forever | same | all |
+
+The conditions (48-63) never yield, and a target that is not taken costs nothing, so a polling loop of conditions runs all of them every
+frame until it reaches its closing skip record. Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4,
+[matching-log.md](matching-log.md) (`map.c`).
 
 **Operands of opcodes 12, 22, 23 and 24 (read from `map_script_step`, `hub_script_step` and the `evt_*` callees; 2026-10-28).** `bN`/`wN` are
 the byte / big-endian u16 at byte N of the 16-byte command.
@@ -612,8 +671,9 @@ script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub 
 27, 28, 30, 31, 35, 36, 37, 38, 40, 43, 64 and the end-of-section record; any other opcode makes it yield forever. On the hub's first entry
 for a mission it starts at command 0 in mode 0; later entries (flag 2 of `GameData.flags`) resume at the hub entry point in mode 2. The map
 scene (`map_script_step`) carries on from where the hub stopped, with all the opcodes. Each frame the map update calls it in a loop until a command
-yields (sets bit 0x400 of the state word, `game_set_flags`): the waiting commands (12-14, 22-26, 30-35, 39-42, 45, the end-of-section record and
-any unknown opcode) can yield; markers, 15-21, 27-29, 36, 43, 44, 46, 47, the conditions 48-63 (and the calls they make), 64 and 65 never do.
+yields (sets bit 0x400 of the state word, `game_set_flags`): the waiting commands (12-14, 22-26, 30-35, 39, 41, 42, the end-of-section record and
+any unknown opcode) can yield (30 and 31 only during an engagement, 35 only with its popup); markers, 15-21, 27-29, 36, 40, 43-47, the conditions
+48-63 (and the calls they make), 64 and 65 never do.
 So a jump or call to its own command, or any loop without a yielding command, freezes the game inside one frame (seen in a test: a raw
 16-byte insert in `y01` shifted the set-up part's closing `goto` so that it pointed at itself, and the game stopped at the end of the briefing).
 
