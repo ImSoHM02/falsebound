@@ -535,7 +535,7 @@ movie, then returns to the title. Timers count ticks (intro text 60/90/120, wind
 
 **The two entry points (`HubScript.entry_a`/`entry_b`).** `hub_on_script_loaded` converts both header words to command indices:
 `entry_a` from `0x128` (the hub's resume point) and `entry_b` from `0x12A` (the map part). The hub uses only `entry_a`, and only when
-`GameData.flags` bit 2 is set, which the end-of-section skip of the hub intro sets the first time it is reached (mode 2); later entries of
+`GameData.flags` bit 1 (value 2) is set, which the end-of-section skip of the hub intro sets the first time it is reached (mode 2); later entries of
 the same mission (`hub_enter` again, for example after the mission was lost: the map pops without clearing the flags) resume there in mode 2 instead of replaying the intro from
 command 0. Bit 2 is cleared with all of `GameData.flags` when a mission is won (`map_update`: `game_set_flags(0)`, mission + 1), so every
 mission starts at command 0. The map uses `entry_b` (`map_on_script_loaded` recomputes it): the debug and challenge start begins three
@@ -547,7 +547,7 @@ and `j11.lsc`. For them `hub_enter` skips the mission title text (hub mode 0 at 
 sound, opcode 40's dialogue host, a cut-scene in `Y23`/`S22`, dialogue in `J11`) runs from command 0 because the win that led there
 cleared `GameData.flags`; at its end-of-section skip in mode 2 the hub sets the story's bit in `GameData.story_clear`, runs the card save
 screen (`card_screen_start(4)`) and then plays the ending event 8010/0, 8010/10 or 8010/20 by story (hub mode 9) and goes to the title.
-That branch never sets `GameData.flags` bit 2, so the hub menu (it needs bit 2) never opens, START cannot push the map, and the two entry
+That branch never sets `GameData.flags` bit 1 (value 2), so the hub menu (it needs that bit) never opens, START cannot push the map, and the two entry
 words (`0xFFF0` and 0 in all three files; as indices 4076, past the 0x400 commands, and -19) are computed and never used.
 
 Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15.
@@ -1607,7 +1607,7 @@ the next is in the fields above, namely the roster (owned and seen bits, levels,
 marshal records of the story (unlocked and seen bits, levels, deployment), the ten formations, the skill cards, the gold, `story`,
 `mission` and `story_clear`. The mission script's 16 flag bytes (`HubScript.flag`) are cleared when a map part ends and when a won
 mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
-every mission: bit 2 is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), bit 8 when
+every mission: value 2 (bit 1) is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), value 8 (bit 3) when
 it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
 missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
 (levels, experience, the gold the player kept).
@@ -3228,7 +3228,7 @@ These are things the code and the disc do not tell us yet.
    `system.grp`, and what the three empty command kinds were meant for.
 5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
    buffer, and no code reads that buffer (5.1).
-6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` bit 2, so neither the resume point nor the map is ever reached.
+6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` value 2 (bit 1), so neither the resume point nor the map is ever reached.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.)
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. The `target_kind` and `SkillDef.effect` codes it left open are answered with question 2 (4.2, 4.4).
