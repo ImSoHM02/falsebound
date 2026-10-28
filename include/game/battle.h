@@ -82,7 +82,7 @@ void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim);
 void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale);  /* highlight bar: two gradient quads (dark edges, bright middle row), width w * scale */
 void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (gfx_set_line_width) with an RGBA colour */
 void battle_draw_action_hud(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */
-void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc); /* (card_menu.c) message ids of the selected monster's marker window, -1 = none; must match include/game/card_menu.h */
+void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc); /* (card_menu.c) message ids of the selected monster's marker window, -1 = none; must match include/game/card_menu.h */
 void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha);      /* (card_menu.c) draw the marker window; must match include/game/card_menu.h */
 void battle_draw_command_banner(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
 s32 battle_intro_draw(void);          /* draw the intro transition if it is running (1) */
@@ -182,10 +182,10 @@ s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b);
 s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the monster's special effect lands on the target (random check on MonsterStats.luck, always for the own side) */
 void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: heal the target by a percentage of its max hp that grows with the user's level */
 s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask);
-void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.luck, defeat rewards */
-s32 battle_run_special_attack(s32 side, s32 mon, s32 mask); /* fn_800B5EF8 for each target of mask; 0 while its effect module or the model plays, 1 when done */
-void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack variant that also lowers the target's attack, with status reductions */
-s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask); /* fn_800B6414 over mask, popups for the extra targets */
+void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack: damage from the monster's attack plus its effect value, critical hit chance from MonsterStats.luck, defeat rewards */
+s32 battle_run_special_attack(s32 side, s32 mon, s32 mask); /* battle_fx_special_attack for each target of mask; 0 while its effect module or the model plays, 1 when done */
+void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack variant that also lowers the target's attack, with status reductions */
+s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask); /* battle_fx_special_attack_weaken over mask, popups for the extra targets */
 s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon); /* 1 if the special attack lands (random check) */
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon); /* counter damage from half the attacker's attack */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon); /* special attack with the passive ability and skill cards of the monster (MonsterDef::pas) */

@@ -60,7 +60,7 @@ void snd_set_vol_b(int v);
 int snd_get_stereo(void);
 void snd_set_stereo(int v);
 u8 fn_800A6D40(void);
-int fn_800A6D2C(u8 v);
+int game_set_unk25B(u8 v);
 int game_get_story_clear(void);
 int game_set_story_clear(u8 v);
 u32 game_get_flags(void);
@@ -854,7 +854,7 @@ void hub_update_menu(void)
                 if (h->opt_sub == 0xFF) {
                     h->opt_sub = 1;
                 }
-                fn_800A6D2C(h->opt_sub);
+                game_set_unk25B(h->opt_sub);
             } else if (h->opt_row == 1) {
                 v = snd_get_vol_b();
                 if (v != 0) {
@@ -881,7 +881,7 @@ void hub_update_menu(void)
                 if (h->opt_sub == 2) {
                     h->opt_sub = 0;
                 }
-                fn_800A6D2C(h->opt_sub);
+                game_set_unk25B(h->opt_sub);
             } else if (h->opt_row == 1) {
                 v = snd_get_vol_b();
                 if (v < 0x7F) {
@@ -995,7 +995,7 @@ void hub_draw_options(void)
         snd_set_vol_b(h->saved_bgm_vol);
         snd_set_stereo(h->saved_stereo);
         h->opt_stereo = 1 - h->saved_stereo;
-        fn_800A6D2C(h->saved_sub);
+        game_set_unk25B(h->saved_sub);
         h->opt_flags &= ~4;
     }
     vol_b = snd_get_vol_b();

@@ -23,13 +23,13 @@
 
 /*
  * One row of the menu pages (cmenu_rows, 8 pages of 4 rows, 12 bytes each, .data): the four
- * entries of a page, one per pad direction. fn_800C243C sets `enabled` and clears it again for
+ * entries of a page, one per pad direction. cmenu_build_text_page sets `enabled` and clears it again for
  * the rows that do not apply to the current selection, then hands the row to the text block.
  */
 typedef struct CardMenuRow {
     /* 0x00 */ u16 mask;         /* pad button (PAD_BUTTON_*) that selects the row: 0x100 A, 0x200 B, 0x400 X, 0x800 Y, 0x1000 Start, 0x10 Z */
     /* 0x02 */ u8 enabled : 1;   /* lit (selectable) */
-    /* 0x02 */ u8 code : 7;      /* condition code tested by fn_800C243C per page */
+    /* 0x02 */ u8 code : 7;      /* condition code tested by cmenu_build_text_page per page */
     /* 0x03 */ u8 pad3;
     /* 0x04 */ const char* name; /* Shift-JIS label, NULL = unused row */
     /* 0x08 */ u16 msg;          /* message index of the label, 0x8000 for an unused row */
@@ -70,12 +70,12 @@ typedef struct CardMenu {
     /* 0x1432 */ u16 formations_present;            /* formation bit sets (bit n = formation n): the formations that exist (cmenu_preselect_units) */
     /* 0x1434 */ u16 formations_fielded;            /* ... the ones the mission has already fielded */
     /* 0x1436 */ u16 formations_picked;            /* ... the ones picked for the battle (cmenu_deploy_selected deploys them) */
-    /* 0x1438 */ s32 unk1438;           /* camera yaw / pitch (16-bit angles, 0x8000 = pi), cmenu_update_camera */
-    /* 0x143C */ s32 unk143C;
+    /* 0x1438 */ s32 cam_pitch;         /* preview camera pitch (16-bit angle, 0x8000 = pi; 0..0x3900, rot.x = -pitch), cmenu_update_camera */
+    /* 0x143C */ s32 cam_yaw;           /* preview camera yaw (16-bit angle, wraps at 0x10000; rot.y) */
     /* 0x1440 */ u8 mode[2];             /* menu page (row table index) shown on text block page 0 / 1 */
     /* 0x1442 */ u8 side;                /* SIDE_PLAYER */
     /* 0x1443 */ u8 detail_page;            /* detail window page 0..2 (shoulder buttons) */
-    /* 0x1444 */ u8 sel;                 /* index into lbl_8017AA38 */
+    /* 0x1444 */ u8 sel;                 /* index into cmenu_slot_order */
     /* 0x1445 */ u8 cur;                 /* selected formation */
     /* 0x1446 */ u8 sort_key[3];            /* stat shown in each of the three detail slots (cmenu_draw_monster_card switch) */
     /* 0x1449 */ u8 grid_top;            /* first visible row of the monster grid (0..0x37) */
@@ -112,7 +112,7 @@ GAME_STATIC_ASSERT(assert_CardMenu_round_points, GAME_OFFSETOF(CardMenu, round_p
 GAME_STATIC_ASSERT(assert_CardMenu_list, GAME_OFFSETOF(CardMenu, list) == 0x1378);
 GAME_STATIC_ASSERT(assert_CardMenu_skill_seen, GAME_OFFSETOF(CardMenu, skill_seen) == 0x1429);
 GAME_STATIC_ASSERT(assert_CardMenu_formations_present, GAME_OFFSETOF(CardMenu, formations_present) == 0x1432);
-GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 0x143C);
+GAME_STATIC_ASSERT(assert_CardMenu_cam_yaw, GAME_OFFSETOF(CardMenu, cam_yaw) == 0x143C);
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
 GAME_STATIC_ASSERT(assert_CardMenu_deploy_max, GAME_OFFSETOF(CardMenu, deploy_max) == 0x1456);
 
@@ -145,11 +145,11 @@ static inline int card_grid_last(void)
 extern CardMenuRow cmenu_rows[CARD_MENU_PAGES][CARD_MENU_ROWS];
 
 void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha);
-void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc);
+void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc);
 int cmenu_draw_ranking_if_any(void);
 void cmenu_load_ranking_pictures(void);
-void fn_800C3DE4(u8 alpha);
-void fn_800C4250(u8 alpha);
+void cmenu_draw_unit_view(u8 alpha);
+void cmenu_draw_skill_cursor(u8 alpha);
 int cmenu_draw_monster_card_known(int id, int x, int y, u32 color);
 void cmenu_draw_monster_detail(int id, u8 alpha);
 int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 color);
@@ -162,7 +162,7 @@ int cmenu_draw_image_uv(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w
 int cmenu_draw_capture(int x, int y, int w, int h, u32 color);
 void cmenu_fill_rect(int x, int y, int w, int h, u32 color);
 void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color);
-void fn_800C243C(TextBlock* block, int page, u8 alpha);
+void cmenu_build_text_page(TextBlock* block, int page, u8 alpha);
 void cmenu_draw_text(void);
 int cmenu_formation_has_monster(int formation);
 int cmenu_formation_rating(int formation);

@@ -83,7 +83,7 @@ typedef struct GameData {
     /* 0x258 */ u8 unk258;
     /* 0x259 */ u8 sound_a;          /* stored from sound driver getters sd_get_volume_a/sd_get_volume_b at init */
     /* 0x25A */ u8 sound_b;
-    /* 0x25B */ u8 unk25B;           /* fn_800A6D2C / fn_800A6D40 */
+    /* 0x25B */ u8 unk25B;           /* game_set_unk25B / fn_800A6D40 */
     /* 0x25C */ u8 story_clear;      /* STORY_CLEAR_* bits (hub scene tests bits 0..2) */
     /* 0x25D */ u8 story;            /* 0 Yugi, 1 Seto, 2 Joey (game_set_story / game_get_story) */
     /* 0x25E */ u8 mission;          /* mission index inside the story (game_set_mission / game_get_mission) */

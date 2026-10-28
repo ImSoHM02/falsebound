@@ -44,7 +44,7 @@ uintptr_t port_AIGetDMAStartPtr(void); /* port/src/snd_ai.cpp */
 #endif
 
 /* [0]: the player is up (movie_init set it, movie_shutdown clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
-s32 lbl_801D1078[2];
+s32 movie_active[2];
 
 extern u16 movie_volume_table[128];
 extern char* movie_names[1];
@@ -107,7 +107,7 @@ int movie_init(int mode)
         return 0;
     }
     LCEnable();
-    lbl_801D1078[0] = 1;
+    movie_active[0] = 1;
     return 1;
 }
 
@@ -247,7 +247,7 @@ int movie_shutdown(void)
     MoviePlayer* p = MOVIE();
     int intr;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     intr = OSDisableInterrupts();
@@ -257,7 +257,7 @@ int movie_shutdown(void)
     OSRestoreInterrupts(intr);
     OSCancelThread(&p->thread);
     LCDisable();
-    lbl_801D1078[0] = 0;
+    movie_active[0] = 0;
     return 1;
 }
 
@@ -277,7 +277,7 @@ int movie_open_path(char* path, int loop)
     if (path == NULL) {
         return 0;
     }
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (!dvd_file_exists(path)) {
@@ -312,7 +312,7 @@ int movie_wake_thread(void)
     MoviePlayer* p = MOVIE();
     MovieState* s = &p->st;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -336,7 +336,7 @@ int movie_player_step(void)
     u32 off;
     u32 i;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -548,7 +548,7 @@ int movie_stop(void)
 {
     MovieState* s = &MOVIE()->st;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage == 0 || s->stage == 1) {
@@ -566,7 +566,7 @@ int movie_restart(void)
 {
     MovieState* s = &MOVIE()->st;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage == 1 || s->stage == MOVIE_STAGE_PLAYING) {
@@ -583,7 +583,7 @@ int movie_set_paused(int pause)
     MovieState* s = &MOVIE()->st;
     int intr;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage == 0) {
@@ -603,7 +603,7 @@ int movie_set_audio_on(int on)
     MovieState* s = &MOVIE()->st;
     int intr;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage != MOVIE_STAGE_PLAYING) {
@@ -627,7 +627,7 @@ int movie_set_volume(int fade, f32 volume)
     MovieState* s = &p->st;
     int intr;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage == 0) {
@@ -659,7 +659,7 @@ int movie_update(void)
     u32* sizes;
     u32 i;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->error) {
@@ -743,7 +743,7 @@ int movie_get_cur_frame(void)
     MoviePlayer* p = MOVIE();
     MoviePlanes* pl = &p->st.planes;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return -1;
     }
     if (p->st.stage != MOVIE_STAGE_PLAYING) {
@@ -756,7 +756,7 @@ int movie_get_frame_count(void)
 {
     MoviePlayer* p = MOVIE();
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return -1;
     }
     if (p->st.stage < 5) {
@@ -779,7 +779,7 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
     f32 x2;
     f32 y2;
 
-    if (lbl_801D1078[0] == 0) {
+    if (movie_active[0] == 0) {
         return 0;
     }
     if (s->stage != MOVIE_STAGE_PLAYING) {

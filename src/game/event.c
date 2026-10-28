@@ -153,7 +153,7 @@ u32 evt_scene_mrg_offsets[25] = {
     0x0040A3C0,
 };
 /* Member offsets of Texture/EVENT.MRG for the load command (word i is the start of member i, the next word its end). */
-u32 lbl_8018CDF8[10] = {
+u32 evt_texture_mrg_offsets[10] = {
     0x00000000, 0x00025840, 0x0004B080, 0x000708C0,
     0x00096100, 0x000BB940, 0x000E1180, 0x001069C0,
     0x0012C200, 0x001D5140,
@@ -362,8 +362,8 @@ u8* evt_cmd_load(u8* pc, int* wait)
             for (i = 0; i < 0x14; i++) {
                 model_empty(i + 0x14, 0x270F);
             }
-            start = lbl_8018CDF8[n];
-            size = lbl_8018CDF8[n + 1] - start;
+            start = evt_texture_mrg_offsets[n];
+            size = evt_texture_mrg_offsets[n + 1] - start;
             g->arena -= size;
             if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
                 return NULL;

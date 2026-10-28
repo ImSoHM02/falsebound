@@ -882,7 +882,7 @@ int game_get_story_clear(void)
     return g_game.story_clear;
 }
 
-int fn_800A6D2C(u8 v)
+int game_set_unk25B(u8 v)
 {
     g_game.unk25B = v;
     return 1;

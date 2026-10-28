@@ -173,7 +173,7 @@ typedef struct ArenaDef {
     /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2), battle_cam_place */
     /* 0x908 */ Vec cam_pos_b[5];       /* eye positions of cursor 1 */
     /* 0x944 */ Vec cam_pos_c[5];       /* eye positions of cursor 2 */
-    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row (battle_cam_cursor_step, row 0..2 of BattleState.unk416[]) */
+    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row (battle_cam_cursor_step, row 0..2 of BattleState.cam_pos_idx[]) */
     /* 0x986 */ u16 cursor_mask_b;      /* allowed positions 0..4 of the second cursor */
     /* 0x988 */ u16 cursor_mask_c;      /* allowed positions 0..4 of the third cursor */
     /* 0x98A */ u16 pad98A;
