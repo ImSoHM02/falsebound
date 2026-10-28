@@ -2743,6 +2743,9 @@ Hollowed-out debug code still called in retail (found while naming, 2026-10-26):
 groups of `O`/`X` into a stack buffer that nothing prints (`dbg_format_flags`, called with `(0x19, 0xC, flags)`, probably screen
 coordinates of a removed debug print); the battle calls an empty `battle_note_event(side, mon, code)` with codes 0, 5, 6 and 0xA around
 the results (a stripped log or statistics hook); the map's post-battle push-out (`map_push_units_apart`) keeps three `printf`s.
+The same build kept compiled-out bodies as empty statements (lane SL304): the unit list panel (`map_draw_sel_panel`, `0x8000F808`)
+ends in a loop over `sel_count` with no body that the retail code still runs (`0x8001062C`-`0x80010664`, unrolled by 8), and the
+frame loop in `main` calls three empty functions (`dbg_nop1`-`dbg_nop3`, `0x8009D99C` on) between the frame-end steps.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
 ---
@@ -3304,6 +3307,19 @@ andi. t,t,3`, the remainder count of a loop the backend unrolls, `fx_spline3`; t
 copies). No matched function narrows a parameter in place in
 its own register (`clrlwi rP,rP,24` on the parameter's vreg before allocation: 0 in the corpus), which is the
 shape `sd_play_a`/`sd_play_b`/`sd_group_sound_fade` need.
+
+Byte parameters and declarations (lane SL304, GC/1.3.2 toys): the callee narrows a `u8` parameter itself at its uses
+(`clrlwi`, also in place on `r3` when the argument register dies there: `skill_icon`), and a K&R definition
+(`int f(s) u8 s; {...}`) compiles to exactly the same callee code as a prototyped `u8` parameter. The caller side
+differs: a prototyped call narrows an `int` argument before the call (`addi; clrlwi`), an unprototyped call
+(`int f();` or none) passes the promoted `int` unnarrowed. When such an unprototyped helper is inlined, the
+argument's conversion to the `u8` parameter is made in the callee's parameter temp: for a `u8` field argument
+that is the "int expression converted into the parameter" form (`lbz` into a temp, `clrlwi` deleted after
+allocation), for an `int` argument it stays a `clrlwi` of its own instead of folding into a later
+`rlwinm` the way the caller-side narrowing of a prototyped call does. Plain `char` is signed under the game's
+flags (`extsb`). An empty `if` survives as a basic-block boundary only when its condition is compound (`&&`/`||`:
+the short-circuit blocks are built before the empty body is dropped); a single-test empty `if` is dropped early and
+leaves no boundary (the statements around it are then optimised as one block: `prim_set_blend`, lane SL304).
 
 ---
 
