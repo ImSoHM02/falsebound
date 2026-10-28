@@ -1884,3 +1884,52 @@ Not renamed because port/ names them: `DrawQuad.unk4` (`next`; port/src/port_loo
 Skipped because port/ uses the same struct's field (proposed name in brackets): `SkillDef.unk0` [`req_level`: card_menu.c shows the card only when it is nonzero and at most the monster's level; port_dol_data.c:329, port_selftest_moddata.c:513], `MonsterDef.unk9` (port_dol_data.c:219), `MarshalDef.unk5`/`unk8[2]` (port_dol_data.c:302-306), `CardMenu.unk1459_b6` [`rank_mode`, stored from the ranking argument; port_autoplay.c:274, port_mouse_ui.c:322], `CardMenu.unk1459_b5` [`no_setup`; port_mouse_ui.c:322], `CardMenu.unk1438`/`unk143C` (brief), `Draw2DQuad.unk4`/`unk8`/`unkC` in light.c (the split vertex program named in port/docs/model-archives.md:177; `unk4` mirrors `GfxPrim`, lane SL287's header).
 
 Left (never read, init-only or padding): `CardMenu.unkA`, `unk1431`, `unk1455` (init 0), `unk1459_lo`, `unk145A`; the `fxm` views' `unkC_lo`/`unkD_hi`; `GrowthRec.unk3`; `MonsterRoster.unk1_hi`; `RankEntry.unkC` (stored 0); `GameData.unk258`, `unk25B` (ruled), `unk25F`, `unk279A`; `BlankPlacement.unk2`/`unk10`/`unk14` (data only); `ModelXform.unkC0` (set by `model_set_unk_c0`, never read); `ModelAux.unk8C_07`; marshal.h `unk1_hi` (x2), `unkE`, `unk7D`; `Sprite2D.unkC`, `unk30`; `HudBillboards.unk10`/`unk14` (stored 3.0/20.0, never read); `Draw2DQuad.unk40`. The `src/game/*.c` files define no other structs with placeholder fields (the other `unk*` uses in src/game belong to the map, battle, hud, gxstate, hub, title and text headers).
+
+## Port-referenced names (SL288, 2026-10-28)
+
+The names the naming lanes SL280, SL283-SL287 and SL289 skipped because `port/` used the old ones, renamed on both
+sides in one branch (the port side reviewed by the user). Field renames change only names, never types or layout.
+Refined from the proposals: `lbl_801D1078` is the player's "up" flag, not the `MOVIE()` block (`movie_active`, not
+`movie_player`); `fn_800C4250` draws the skill-slot cursor boxes (`cmenu_draw_skill_cursor`); `lbl_801BF6F0` holds
+the skill rows' glyph codes (`battle_menu_skill_codes`); `MapScene.unk8` is the port docs' "input guard"
+(`input_guard`); `CardMenu.unk1459_b5` is cleared once the deferred setup has run (`setup_pending`). The skill table's
+mod-data key stays `"unk0"` (`port/src/port_data_tables.c`; mod files and the toolkit's `fkd_tables.c` use it), only
+the member it points at is renamed.
+
+| Old | New | Unit / struct | Evidence (short) |
+|---|---|---|---|
+| `fn_800A6D2C` | `game_set_unk25B` | `card_data.c` | stores its argument in `GameData.unk25B` (the field's meaning is still open) |
+| `lbl_801D1078` | `movie_active` | `thp.c` (`s32[2]`, `[0]` used) | `movie_init` sets `[0] = 1`, `movie_shutdown` clears it; every `movie_*` entry returns early while it is 0 |
+| `lbl_8018CDF8` | `evt_texture_mrg_offsets` | `event.c` | member offsets of `Texture/EVENT.MRG` read by the load command (`start = t[n]`, `size = t[n + 1] - start`); sibling of `evt_scene_mrg_offsets` |
+| `fn_800C21E0` | `cmenu_monster_msgs` | `card_menu.c` | returns the name and description message ids of a monster's trait / ability / skill `idx` for `kind` 0..2, -1 = none |
+| `fn_800C243C` | `cmenu_build_text_page` | `card_menu.c` | sets each `cmenu_rows[mode]` row's `enabled` by its condition code and fills the page of the `TextBlock` (`ui_text_block_set_msg`) |
+| `fn_800C3DE4` | `cmenu_draw_unit_view` | `card_menu.c` | draws the formation's army slot (`hud_draw_unit_panel`, the tile cursor) and moves cursor box 0 to the selected monster |
+| `fn_800C4250` | `cmenu_draw_skill_cursor` | `card_menu.c` | the dashed box at `skill_slot * 0x1B + 0x8D` and the cursor box moved to the skill slot or list row |
+| `fn_800B5EF8` | `battle_fx_special_attack` | `battle.c` | called once per target by `battle_run_special_attack` |
+| `fn_800B6414` | `battle_fx_special_attack_weaken` | `battle.c` | called once per target by `battle_run_special_attack_weaken`; `eff_up == 1` lowers the target's attack by `eff_val2` |
+| `lbl_801BF6F0` | `battle_menu_skill_codes` | `battle.c` (`u16[3][0x28]`) | glyph-code buffers of the command menu's three skill rows, filled by `battle_menu_row_build` |
+| `lbl_80159118` | `mission_defs_yugi` | `card_data_missions.inc` | `mission_defs[0]`, 22 missions (story 0 Yugi) |
+| `lbl_80159D4C` | `mission_defs_kaiba` | `card_data_missions.inc` | `mission_defs[1]`, 21 missions |
+| `lbl_8015A8F4` | `mission_defs_joey` | `card_data_missions.inc` | `mission_defs[2]`, 10 missions |
+| `lbl_8017AA38` | `cmenu_slot_order` | `card_menu.c` | `{ 1, 0, 2, 0 }`: the formation's monster slot of each listed position (`[m->sel]`) |
+| b020 `fn_70_B94` | `fx_trail_init_b020` | `effect/b020.c` | the trail start (`fx_trail_init.inc` with b020's constants), as its eight siblings |
+| `MapScene.unk8` | `input_guard` | `map_types.h` | `++` on every menu step that starts a HUD animation, `--` when it ends; `map_input` does nothing while it is not 0 |
+| `MapScene.unk30` | `pick_side` | `map_types.h` | `= hover_side` when the hovered unit or base is picked; selects the group of the info window, orders and items |
+| `MapScene.unk31` | `pick_unit` | `map_types.h` | `= hover_unit` beside it; `g_map_units[pick_side][pick_unit]` |
+| `MapScene.unk90` | `cannon_flags` | `map_types.h` | bit 11 set when an enemy facility fires at a player unit (`map_cannon_update`'s trigger); script condition 62 tests and clears it |
+| `MapScene.unkC47` | `menu_item` | `map_types.h` | cursor row 0..2 of the base menu: wraps at 2 (or 1), indexes `menu_flags`, `facility[]`, `shop[]`, `refill_cost` |
+| `BattleState.unk3F0` | `fx_slot` | `battle_types.h` | `= effect_start_simple(...)` for every action effect; `effect_slot_status` / `_result` poll it; -1 at init |
+| `BattleState.unk3FD` | `info_row` | `battle_types.h` | the info window's row 0..2 (up and down in phase 0x7E; `cmenu_monster_msgs` idx; `y = row * 0x1C + 0xFE`) |
+| `BattleState.unk416[4]` | `cam_pos_idx[4]` | `battle_types.h` | indices into the arena's `cam_pos_a[col][row]` ([0] 0..9, [1] 0..2), `cam_pos_b[]` ([2]) and `cam_pos_c[]` ([3]) |
+| `CardMenu.unk1438` | `cam_pitch` | `card_menu.h` | `rot.x = -(pi * v / 0x8000)`, clamped to 0..0x3900 (`cmenu_update_camera` / the preview draw) |
+| `CardMenu.unk143C` | `cam_yaw` | `card_menu.h` | `rot.y = pi * v / 0x8000`, wraps at 0x10000 |
+| `CardMenu.unk1459_b6` | `rank_mode` | `card_menu.h` | `= rank_mode` (the init argument): the ranking (challenge) menu |
+| `CardMenu.unk1459_b5` | `setup_pending` | `card_menu.h` | 1 when entered with a negative argument (no setup), 0 once the units are preselected and the assets loaded |
+| `SkillDef.unk0` | `req_level` | `card.h` | `cmenu_list_usable_skills` lists a card only when `req_level != 0 && req_level <= mon->stats.level` |
+| `DrawQuad.unk4`, `DrawRect`/`DrawQuadLayered` (`next` since SL287), light.c `Draw2DQuad.unk4` | `next` | `gxstate.h`, `light.c` | stored 0 when built; `GfxPrim.next` (as SL285's `HudQuad*` prims) |
+| `unk8` of `DrawQuad`, `DrawRect`, `DrawQuadLayered`, `Draw2DQuad` | `vtx_prog_hi` | `gxstate.h`, `text.h`, `title.h`, `light.c` | high word of `GfxPrim.vtx_prog` (stored 0); the `TARGET_PC` order swap kept |
+| `unkC` of the same four | `vtx_prog_lo` | same | low word of `vtx_prog` (`0x9D9DB`, `0x99B`) |
+
+Left: `BattleState.unk3F8` and `unk3FC` (several jobs each: a combo id, an arena index and the info window's monster;
+a target-filter mode, a monster and the info page), beside the ruled-unnamed `unk3F4`; `MonsterDef.unk9`,
+`MarshalDef.unk5`/`unk8[2]` (no game evidence).
