@@ -23,6 +23,14 @@
 #include "effect/lib/rkt/fx_rkt_flakes_step.inc" /* @text 0x4C54 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x505C */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5888 */
+/*
+ * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
+ * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
+ * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
+ */
+#ifdef __MWERKS__
+#pragma section code_type ".init"
+#endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x183C) */
