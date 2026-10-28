@@ -28,13 +28,13 @@ const u32 s_gx_prim_types[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
 const u32 s_gx_pos_mtx_ids[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
 const u32 s_gx_tex_mtx_ids[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
 const GXColor s_gx_default_mat_color = { 0, 0, 0, 0 };
-const GXColor lbl_800EC9B0 = { 0, 0, 0, 0 };
-const GXColor lbl_800EC9B4 = { 0x80, 0x80, 0x80, 0x40 };
-const GfxUV lbl_800EC9B8 = { 0.0f, 0.0f };
-const GfxUV lbl_800EC9C0 = { 1.0f, 1.0f };
-const GXColor lbl_800EC9C8 = { 0x80, 0x80, 0x80, 0x40 };
-const GfxUV lbl_800EC9CC = { 0.0f, 0.0f };
-const GfxUV lbl_800EC9D4 = { 1.0f, 1.0f };
+const GXColor s_backdrop_color = { 0, 0, 0, 0 };
+const GXColor s_fullscreen_tex_color = { 0x80, 0x80, 0x80, 0x40 };
+const GfxUV s_fullscreen_tex_uv0 = { 0.0f, 0.0f };
+const GfxUV s_fullscreen_tex_uv1 = { 1.0f, 1.0f };
+const GXColor s_screen_copy_color = { 0x80, 0x80, 0x80, 0x40 };
+const GfxUV s_screen_copy_uv0 = { 0.0f, 0.0f };
+const GfxUV s_screen_copy_uv1 = { 1.0f, 1.0f };
 const GXColor s_gx_copy_clear_color = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
@@ -487,7 +487,7 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
     } w;
 
     if (color == NULL) {
-        color = (GXColor*)&lbl_800EC9C8;
+        color = (GXColor*)&s_screen_copy_color;
     }
     w.q.hdr.flags = 0x807;
     w.q.hdr.tag = 0x48;
@@ -506,11 +506,11 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
     {
         f32 z = cam_hud_depth(0);
         w.q.color = *color;
-        w.q.uv0 = lbl_800EC9CC;
+        w.q.uv0 = s_screen_copy_uv0;
         w.q.p0.x = -320.0f + x;
         w.q.p0.y = -240.0f + y;
         w.q.p0.z = z;
-        w.q.uv1 = lbl_800EC9D4;
+        w.q.uv1 = s_screen_copy_uv1;
         w.q.p1.x = 320.0f + x;
         w.q.p1.y = 240.0f + y;
         w.q.p1.z = z;
@@ -537,7 +537,7 @@ s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
         return 0;
     }
     if (color == NULL) {
-        color = (GXColor*)&lbl_800EC9B4;
+        color = (GXColor*)&s_fullscreen_tex_color;
     }
     q.hdr.flags = 0x807;
     q.hdr.tag = 0x48;
@@ -555,11 +555,11 @@ s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
     {
         f32 z = cam_hud_depth(8);
         q.color = *color;
-        q.uv0 = lbl_800EC9B8;
+        q.uv0 = s_fullscreen_tex_uv0;
         q.p0.x = -320.0f;
         q.p0.y = -240.0f;
         q.p0.z = z;
-        q.uv1 = lbl_800EC9C0;
+        q.uv1 = s_fullscreen_tex_uv1;
         q.p1.x = 320.0f;
         q.p1.y = 240.0f;
         q.p1.z = z;
@@ -590,7 +590,7 @@ void gfx_fill_backdrop(void)
     q.hdr.next = NULL;
 #endif
     prim_set_mtx(&q.hdr, 2);
-    q.color = lbl_800EC9B0;
+    q.color = s_backdrop_color;
     q.p0.x = -w;
     q.p0.y = -h;
     q.p0.z = z;

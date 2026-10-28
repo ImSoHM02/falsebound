@@ -633,7 +633,7 @@ typedef struct MapScene {
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (map_engage_step): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
     /* 0x1104 */ HudRotSprite sprite[5]; /* HUD sprites of the map screen, 0x40 bytes each (set up by map_engage_init) */
-    /* 0x1244 */ u8 unk1244[4];
+    /* 0x1244 */ u8 unk1244[4];      /* set 60 40 40 60 at map start; [3] stepped 0..0xFF by the stick in a debug start (flags2 bit 0, map_input); no reader found */
     /* 0x1248 */ MapEffects fx;         /* spark emitters and dust billboards */
 } MapScene;                           /* size 0x2A74 (the dtk symbol size of g_map) */
 GAME_STATIC_ASSERT(assert_MapScene_gold, GAME_OFFSETOF(MapScene, gold) == 0x10);

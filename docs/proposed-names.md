@@ -42,3 +42,30 @@ The `sure` and `likely` rows of z020, z171 and z132 were applied by lane SL279 (
 ## Effect module functions b000-b099 (lane SL280)
 
 The b017/b022 proposals were applied (see `docs/renamed-symbols.md`); b020 `fn_70_B94` -> `fx_trail_init_b020` by lane SL288 together with the port comment.
+
+## BattleState multi-job words (lane SL306, 2026-10-29; proposal, for an orchestrator ruling)
+
+All uses are in `battle.c` (117) plus `port/src/port_autoplay.c:448`, `port_loop.c:254-255`, `port_mouse_ui.c:548-573` (`unk3F4`, `unk3F8`, `unk3FC` only; any rename of those
+goes with the port side).
+
+- `unk3F4` (s32): (a) a side*8 target mask: combo and summon targets (`battle_ai_combo`, phase 0x6x `acting_latch | bit`,
+  `battle_cam_place`, `battle_fx_summon_targets`, `battle_draw_hud`), the filtered target mask of the target picker
+  (`battle_mask_filter(unk3FC, ...)`); (b) the info window's side (phase 9, `battle_draw_action_hud`, toggled `% 2`);
+  (c) the flee chance in percent (phase 0xA `energy * 20 + 50`, `battle_flee_roll`); (d) the result flag `out` of
+  phase 0x80 (read in 0x81); (e) a skill's value (phase 0x6B; `battle_fx_summon` reads it as an id). A union of
+  `s32` views (`target_mask`, `info_side`, `flee_chance`, `result`, `skill_value`) is byte-identical (same type and
+  offset, every access a plain `lwz`/`stw`) but natural only if the original had one; one neutral name such as
+  `work_a` with the jobs in a comment is the smaller change.
+- `unk3F8` (s32): combo id (`battle_ai_combo`, phase 0x6x, `battle_fx_summon_targets`), the info window's monster
+  column 0..2 (phase 9, cursor `% 3`, `battle_draw_action_hud` `x = v * 0x57 + 0x1D`), the arena/event index
+  `v - 0xA1 + side * 3` (`battle_build_arena`, `evt_start_id`), 0 in the flee phases. Same verdict: an `s32` union is
+  byte-identical; proposed `work_b`.
+- `unk3FC` (u8): target-filter mode 0/1/2 with bit 2 "not the actor" (phases 0x17/0x1C+/0x45+, `battle_mask_filter`),
+  the summoning monster (`battle_run_summon_targets`, `battle_queue_reset`, `snd_group_loaded`), the info window's page
+  0..2 (`hud_draw_unit_panel`, `cmenu_monster_msgs`, `cmenu_draw_info_window`, cursor `% 3`), the flee result (0x72-0x74).
+  A `u8` union is byte-identical; proposed `work_c`.
+- `unk404[3]` (u8): not multi-job but three bytes with one job each: `[0]` the phase to run next (`b->phase = [0]`;
+  0x17 attack, 0x1C+kind special, 0x45+effect skill card, 0x4D combo, ...), `[1]` the phase after it (4 or 0xD),
+  `[2]` a hold timer of the HUD fade (10 frames after `hud_407` reaches 0 or 0x80 on an AI turn; `battle_update`).
+  Proposed split `u8 next_phase; u8 after_phase; u8 hud_hold;` (constant indices only, so the split should be
+  byte-identical; needs a build check).

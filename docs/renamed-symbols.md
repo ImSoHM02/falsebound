@@ -1957,3 +1957,27 @@ the member it points at is renamed.
 Left: `BattleState.unk3F8` and `unk3FC` (several jobs each: a combo id, an arena index and the info window's monster;
 a target-filter mode, a monster and the info page), beside the ruled-unnamed `unk3F4`; `MonsterDef.unk9`,
 `MarshalDef.unk5`/`unk8[2]` (no game evidence).
+
+## Last names with evidence (lane SL306, 2026-10-29)
+
+| Struct/unit | Old | New | Evidence |
+|---|---|---|---|
+| `gxstate.c` | `lbl_800EC9B0` | `s_backdrop_color` | `gfx_fill_backdrop`: `q.color = ...` (the backdrop rect's colour, 0 0 0 0) |
+| `gxstate.c` | `lbl_800EC9B4` | `s_fullscreen_tex_color` | `gfx_draw_main_tex_fullscreen`: the colour when the argument is NULL (80 80 80 40) |
+| `gxstate.c` | `lbl_800EC9B8`, `lbl_800EC9C0` | `s_fullscreen_tex_uv0`, `s_fullscreen_tex_uv1` | the same quad's `uv0` (0,0) and `uv1` (1,1) |
+| `gxstate.c` | `lbl_800EC9C8` | `s_screen_copy_color` | `gfx_draw_screen_copy`: the colour when the argument is NULL |
+| `gxstate.c` | `lbl_800EC9CC`, `lbl_800EC9D4` | `s_screen_copy_uv0`, `s_screen_copy_uv1` | that quad's `uv0` / `uv1` |
+| `SndStreamReq` (`driver_state.h`) | `arg14` | `stop_delay` | `= delay`; copied to `SndStream.timer`, which `snd_stream_timers` counts down by 5 and then stops the group |
+| `SndStreamReq` | `arg18`, `arg1C` | `fade_in_time`, `fade_in_volume` | `sd_streams_fade(m, 0, time, volume, 0x1000, 1)` after `fade[0].cur = 0` (handbook command 2: `in_time`, `in_vol`); `sd_stream_request`'s parameters `a18`/`a1C` and the script locals renamed alike |
+| `SndStreamReq` | `arg20`, `arg24` | `volume1`, `volume2` | `sd_streams_set_volume(m, 1 / 2, ...)`, from `vol1`/`vol2` |
+
+The seven gxstate templates are C objects of their own in our source (dtk keeps one 0x30-byte `s_gx_default_mat_color`
+over 0x800EC9AC..0x800EC9DB, no symbols.txt change); the DOL and every gate are unchanged.
+
+Left unnamed (evidence missing): `MapScene.unk1244[4]` (set 60 40 40 60 at map start, `[3]` stepped 0..0xFF by the stick
+in a debug start; nothing reads it, so what it drives is unknown; comment added); `MapPointer.unk344`, `MapScene.unkC38`,
+`HudBillboards.unk14` (and `unk10`), `HubScene.unk14`, `HudPanel.unk14`, `RankEntry.unkC`: each only stored (zero or a
+constant), never read through the field in our C (whole-struct copies such as `rank_insert` aside); `ModelXform.unkC0` (set by `model_set_unk_c0`, called only with NULL,
+never read apart from the whole-block `model_get_xform` copy). Port-referenced, skipped: `lbl_800EC948` (vertex strides
+8..0x28 by texture count; `port/src/gxstate_host.c:302`; proposed `s_tex_layer_strides`), `ScriptNode.unkB[5]`
+(`port/src/port_mission_select.c:762`; proposed split `u8 unkB[5]; u8 reward_gold;`, the gold reward / 10 of node 7).
