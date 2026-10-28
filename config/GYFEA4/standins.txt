@@ -16,4 +16,7 @@ sound/sd_group.cpp  sd_play_voice         29     pre-RA order of the argument se
 sound/sd_group.cpp  sd_play_a             3      needs the refused in-place narrowing of slot, retired 2026-10-27
 sound/sd_group.cpp  sd_play_b             3      the twin of sd_play_a, retired 2026-10-27
 sound/sd_group.cpp  sd_group_sound_fade   18     in-loop slot narrowing, parked (SL276/SL302/SL305)
+game/battle.c       battle_start_music    6      code-generation order of the story-type jump table index, parked 2026-10-28 (SL174/SL212/SL302/SL305)
+game/battle.c       battle_affinity_drift 16     step parameters need a copy the frontend keeps, retired 2026-10-28 (SL176/SL235/SL250/SL275)
+game/battle.c       battle_mon_cues       19     register colouring of the group narrowing, parked 2026-10-28 (SL236/SL267/SL302/SL305)
 game/asset_path.c   asset_load            whole:0x5F8/0x58C/3  .data tables pooled through one base register (0x58C vs 0x5F8 bytes), open research item
