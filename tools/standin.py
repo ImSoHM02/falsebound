@@ -697,15 +697,31 @@ def check_order(e, o):
     """The unit's code layout must be the original's: in every code section, the functions both
     objects define come in the same order at the same offsets, once our own extra functions are taken
     out (uncalled statics and weak copies the linker strips; a kept one fails the SHA-1 check). objdiff
-    pairs functions by name and cannot see a definition-order difference (SL308's battle.c)."""
+    pairs functions by name and cannot see a definition-order difference (SL308's battle.c).
+    A linked effect module keeps its entry points in our .init, which module_init.lcf places in
+    front of .text, while dtk's split object has one .text: there our .init and .text are compared
+    as one run, .text after .init plus at most 31 bytes of alignment."""
+    init = [i for i, s in enumerate(e.secs) if s["name"] == ".init"]
+    merge_init = len(init) == 1 and not any(s["name"] == ".init" for s in o.secs)
     for i, sec in enumerate(e.secs):
         if not sec["name"].startswith((".text", ".init")):
+            continue
+        if merge_init and sec["name"] == ".init":
             continue
         oi = [k for k, s in enumerate(o.secs) if s["name"] == sec["name"]]
         if len(oi) != 1:
             continue
         ours = sorted((s for s in e.named[i] if s.type == 2), key=lambda s: s.value)
         theirs = {s.name: s for s in o.named[oi[0]] if s.type == 2}
+        if merge_init and sec["name"] == ".text":
+            head = sorted((s for s in e.named[init[0]] if s.type == 2), key=lambda s: s.value)
+            first = next((s for s in ours if s.name in theirs), None)
+            lead = sum(s.size for s in ours if first and s.value < first.value)  # our extra functions before it
+            base = theirs[first.name].value - (first.value - lead) if first else e.secs[init[0]]["size"]
+            if not 0 <= base - e.secs[init[0]]["size"] < 32:
+                raise StandinError(f".text: our .text starts at +0x{base:X} of the original's, after a .init of "
+                                   f"0x{e.secs[init[0]]['size']:X} bytes: the function order or a size differs")
+            ours = head + [Sym(s.name, s.value + base, s.size, s.bind, s.type, s.shndx) for s in ours]
         mine = {s.name for s in ours}
         missing = sorted(set(theirs) - mine)
         if missing:
