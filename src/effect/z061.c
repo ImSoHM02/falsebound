@@ -66,8 +66,8 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_n_z061.inc" /* @text 0x30 */
 
-/* The trail start (fn_18_50C at @text 0x50C) is compiled after _unresolved: its new literals end the pool. */
-#define FXTI_NAME fn_18_50C
+/* The trail start (fx_trail_init_z061 at @text 0x50C) is compiled after _unresolved: its new literals end the pool. */
+#define FXTI_NAME fx_trail_init_z061
 #define FXTI_SPREAD 0x5800
 #define FXTI_BASE 0x300
 #define FXTI_SPEED 0x3C
@@ -85,7 +85,7 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
 
 /*
  * The effect function of z061: the start collects the targets (fx_collect_targets_n_z061), then runs the wave start
- * (fx_wave_init_z061) and the trail start (fn_18_50C) while each works. On the first frame it takes the first target's
+ * (fx_wave_init_z061) and the trail start (fx_trail_init_z061) while each works. On the first frame it takes the first target's
  * attachment point 0 as the source and the second mask's points as the wave targets; each frame it runs the trails
  * from frame 10 and the wave from frame 15, closes the trails at frame 40, pushes the wave's stage on (1 at 50, 2 at
  * 58, 4 at 62, 0xFFFF at 122) and grows its closing fade (0x600 per frame up to 0x4000, then 0x300, to 0x8000).
@@ -110,7 +110,7 @@ s32 _unresolved(void* arg, s32 cmd)
             ret = fx_wave_init_z061((FxWaveCtl*)ctl, cmd, wv);
         }
         if (ret == 0) {
-            ret = fn_18_50C(ctl, cmd, tr);
+            ret = fx_trail_init_z061(ctl, cmd, tr);
         }
         return ret;
     }

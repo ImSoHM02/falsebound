@@ -5,7 +5,7 @@
  * it into an #include once the body exists in the library.
  *
  * Gemini Elf's attack (monsters 170, 171). The two elves (models 0x36A and 0x36B, the third party member is moved
- * out of the way) are drawn into the two halves of the screen on the first frame (fn_37_1DD8), the halves slide
+ * out of the way) are drawn into the two halves of the screen on the first frame (fx_bgd_portrait_draw_z171), the halves slide
  * apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the middle of its two attachment
  * points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf), ending in a sphere burst and the
  * eight falling model shells of the scr80 family.
@@ -51,7 +51,7 @@ typedef struct Z171Work {
     /* 0x000C */ s32 id[3];        /* their model ids */
     /* 0x0018 */ Vec home[3];      /* their positions at the start (restored at the end) */
     /* 0x003C */ GameTexBuf* tex[6];
-    /* 0x0054 */ GameTexBuf* cap; /* the screen copy of the two pictures (fn_37_1DD8) */
+    /* 0x0054 */ GameTexBuf* cap; /* the screen copy of the two pictures (fx_bgd_portrait_draw_z171) */
     /* 0x0058 */ GameTexBuf* tex_scr;
     /* 0x005C */ f32 depth;        /* sort depth of the beam passes */
     /* 0x0060 */ s32 side;         /* side of the attacker (mirrors the elves' places) */
@@ -105,7 +105,7 @@ typedef struct Z171Work {
     /* 0x04F8 */ s32 mrate[2];
     /* 0x0500 */ s32 a500;
     /* 0x0504 */ s32 r504;
-    /* 0x0508 */ f32 g[4][16][33]; /* grid tables (fn_37_3094, fx_scrgrid_draw_r3) */
+    /* 0x0508 */ f32 g[4][16][33]; /* grid tables (fx_mb_place_z171, fx_scrgrid_draw_r3) */
     /* 0x2608 */ s32 spin;
     /* 0x260C */ f32 gra;
     /* 0x2610 */ f32 grb;
@@ -141,7 +141,7 @@ typedef struct Z171Work {
     /* 0x2F30 */ f32 f2f30;
     /* 0x2F34 */ s16 h2f34[6];
     /* 0x2F40 */ u8 c2f40[8];
-    /* 0x2F48 */ Vec trail[2][80]; /* sparks rising round each elf (fn_37_4BCC, fx_sparks80_draw_z171) */
+    /* 0x2F48 */ Vec trail[2][80]; /* sparks rising round each elf (fx_sparks80_place_z171, fx_sparks80_draw_z171) */
     /* 0x36C8 */ s32 ptr[2][80];
     /* 0x3948 */ s16 laptr[2][80];
     /* 0x3A88 */ f32 flag_tr;
@@ -161,7 +161,7 @@ typedef struct Z171Work {
     /* 0x3AC0 */ f32 f3ac0;
     /* 0x3AC4 */ f32 f3ac4;
     /* 0x3AC8 */ s16 htr[16];
-    /* 0x3AE8 */ Vec pose[100];    /* sparks at the target point (fn_37_5944, fx_dst_sparks_draw_z171) */
+    /* 0x3AE8 */ Vec pose[100];    /* sparks at the target point (fx_dst_sparks_place_z171, fx_dst_sparks_draw_z171) */
     /* 0x3F98 */ s32 pe[100];
     /* 0x4128 */ s16 lape[100];
     /* 0x41F0 */ f32 flag_e;
@@ -260,14 +260,14 @@ static void fx_rings2_pair_place_r1(void* unused, struct FxRings2PairWork_fxring
                                     struct FxRings2PairScratch_fxrings2pairplacer1* s);
 static void fx_sphere32_place_r3(void* unused, struct FxSphere32Work_fxsphere32placer3* w,
                                  struct FxSphere32Scratch_fxsphere32placer3* s);
-static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_disc_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_4BCC(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_sparks80_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_sparks80_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_picture_halves_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
-static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
+static void fx_dst_sparks_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_dst_sparks_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 
@@ -571,7 +571,7 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
  * of animation set 3 (0x36A) or 4 (0x36B); then the screen is copied into texture slot 3 (kept in `cap`) and
  * cleared.
  */
-static void fn_37_1DD8(Z171Ctl* ctl, s32 cmd, Z171Work* w)
+static void fx_bgd_portrait_draw_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 {
     ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
     static const Vec eye_a = { -1.9f, 21.0f, 4.2f };
@@ -726,12 +726,12 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
         if (k == 0) {
             fx_picture_halves_draw_z171(ctl, w, &sc);
         }
-        fn_37_4BCC(ctl, w, &sc);
+        fx_sparks80_place_z171(ctl, w, &sc);
         fx_rings2_pair_place_r1(ctl, (struct FxRings2PairWork_fxrings2pairplacer1*)w, (struct FxRings2PairScratch_fxrings2pairplacer1*)&sc);
         fx_scr80_orbit_place_z171(ctl, w, &sc);
         if (k == 0) {
-            fn_37_3094(ctl, w, &sc);
-            fn_37_5944(ctl, w, &sc);
+            fx_mb_place_z171(ctl, w, &sc);
+            fx_dst_sparks_place_z171(ctl, w, &sc);
             fx_sphere32_place_r3(ctl, (struct FxSphere32Work_fxsphere32placer3*)w, (struct FxSphere32Scratch_fxsphere32placer3*)&sc);
             fx_model8_mtx_r7((FxWaveCtl*)ctl, (struct FxModel8Work_fxmodel8mtxr7*)w, (struct FxModel8Scratch_fxmodel8mtxr7*)&sc);
         }
@@ -976,7 +976,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
  * radii gra / grb times grow[cur] / 16384 (1.05 times that on odd frames) times (j + 1) / 16, the second circle
  * wobbling with the layer; the 17 alphas from the grid alpha scaled by a500. Clears the grid point of the scratch.
  */
-static void fn_37_3094(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     f32 r0;
     f32 r1;
@@ -1312,7 +1312,7 @@ static void fx_disc_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
  * restarts at the elf's middle; radius tr_r0 + tr_r1 * sin(progress) (times tr_r2 after its first lap), size and
  * alpha as in the swarm (1.5 times the size and half the alpha on odd frames while flag_tr is set).
  */
-static void fn_37_4BCC(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_sparks80_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
     f32 zero = 0.0f;
@@ -1712,7 +1712,7 @@ static void fx_picture_halves_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* 
  * at the destination; each spark has a second point turned by 0x3587 (not moved to its origin). Odd frames: 1.2
  * times the size and 0.7 times the alpha while flag_e is set.
  */
-static void fn_37_5944(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
+static void fx_dst_sparks_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;
@@ -2148,7 +2148,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame == 0) {
-        fn_37_1DD8(arg, cmd, w);
+        fx_bgd_portrait_draw_z171(arg, cmd, w);
     }
     if (ctl->frame >= 0x1E && ctl->frame <= 0x1E) {
         for (i = 0; i < 3; i++) {

@@ -66,7 +66,7 @@ typedef struct FxZ042Work {
     /* 0x128 */ f32 su;
     /* 0x12C */ f32 sv;
     /* 0x130 */ f32 k130;
-    /* 0x134 */ s32 rprog[16];         /* the drop rings on the sheet (fn_15_2874) */
+    /* 0x134 */ s32 rprog[16];         /* the drop rings on the sheet (fx_z042_drop_rings_place) */
     /* 0x174 */ s32 rrate;
     /* 0x178 */ f32 rr_amp;
     /* 0x17C */ f32 rr_base;
@@ -79,14 +79,14 @@ typedef struct FxZ042Work {
     /* 0x19F */ u8 ramax;
     /* 0x1A0 */ s32 gseed_x;           /* the wall's grid wobble per frame */
     /* 0x1A4 */ s32 gseed_y;
-    /* 0x1A8 */ u8 gcol_a[3];          /* the wall (fn_15_3370) */
+    /* 0x1A8 */ u8 gcol_a[3];          /* the wall (fx_z042_wall_draw) */
     /* 0x1AB */ u8 galpha;
     /* 0x1AC */ u8 gamax;
     /* 0x1AD */ u8 c1ad;
     /* 0x1AE */ u8 gcol_b[3];
     /* 0x1B1 */ u8 pad1b1[3];
     /* 0x1B4 */ f32 k1b4;
-    /* 0x1B8 */ s32 mprog[80];         /* the rising drops of the wall (fn_15_376C) */
+    /* 0x1B8 */ s32 mprog[80];         /* the rising drops of the wall (fx_z042_rise_place) */
     /* 0x2F8 */ s32 mrate;
     /* 0x2FC */ f32 mr_amp;
     /* 0x300 */ f32 mr_base;
@@ -100,13 +100,13 @@ typedef struct FxZ042Work {
 
 /* The update's scratch (r1 + 0x10 of its frame). */
 typedef struct FxZ042Scratch {
-    /* 0x0000 */ Vec grid[17][17];     /* the water surface (fn_15_3C54) */
+    /* 0x0000 */ Vec grid[17][17];     /* the water surface (fx_vz069_water_place_z042) */
     /* 0x0D8C */ Vec grid2[17][17];
     /* 0x1B18 */ u8 galpha[17][17];
     /* 0x1C39 */ u8 galpha2[17][17];
     /* 0x1D5A */ u8 lv[4];             /* wlv and wlv2 times the water's level */
     /* 0x1D5E */ u8 pad1d5e[2];
-    /* 0x1D60 */ Vec sheet[17][17];    /* the sloping sheet (fn_15_1AE4) */
+    /* 0x1D60 */ Vec sheet[17][17];    /* the sloping sheet (fx_z042_sheet_place) */
     /* 0x2AEC */ Vec sheet2[17][17];
     /* 0x3878 */ u8 sa[17][17];
     /* 0x3999 */ u8 sb[17][17];
@@ -115,16 +115,16 @@ typedef struct FxZ042Scratch {
     /* 0x3AF1 */ u8 pad3af1[17];
     /* 0x3B02 */ u8 scol_b[3][17];
     /* 0x3B35 */ u8 pad3b35[0x3C38 - 0x3B35];
-    /* 0x3C38 */ Vec rpts[17][16];     /* the drop rings (fn_15_2874) */
+    /* 0x3C38 */ Vec rpts[17][16];     /* the drop rings (fx_z042_drop_rings_place) */
     /* 0x48F8 */ Vec rpts2[17][16];
     /* 0x55B8 */ f32 rsize[17][16];
     /* 0x59F8 */ u8 pad59f8[0x5B08 - 0x59F8];
     /* 0x5B08 */ u8 ralpha;
     /* 0x5B09 */ u8 pad5b09[3];
-    /* 0x5B0C */ Vec wall[17][17];     /* the wall on the screen plane (fn_15_3134) */
+    /* 0x5B0C */ Vec wall[17][17];     /* the wall on the screen plane (fx_z042_wall_place) */
     /* 0x6898 */ Vec wall2[17][17];
     /* 0x7624 */ u8 pad7624[4];
-    /* 0x7628 */ Vec mpts[80];         /* the rising drops (fn_15_376C) */
+    /* 0x7628 */ Vec mpts[80];         /* the rising drops (fx_z042_rise_place) */
     /* 0x79E8 */ f32 msize[80];
     /* 0x7B28 */ u8 pad7b28[0x7B88 - 0x7B28];
 } FxZ042Scratch;
@@ -132,17 +132,17 @@ typedef struct FxZ042Scratch {
 struct FxVz069Work_fxvz069waterdrawz042;
 struct FxVz069Scratch_fxvz069waterdrawz042;
 
-static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
-static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
-static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_2874(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_3370(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fn_15_3C54(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
+static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
+static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_drop_rings_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_wall_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_rise_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
+static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
 static void fx_vz069_water_draw_z042(FxOrbView* view3d, struct FxVz069Work_fxvz069waterdrawz042* w,
                                      struct FxVz069Scratch_fxvz069waterdrawz042* s);
 
@@ -157,7 +157,7 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, struct FxVz069Work_fxvz0
  * Start state of z042: textures 0x15, 0x2C, 0x15, 0x15, 0x12, 0x28 (the result is 5 when one is missing, else 0), the
  * camera place, the water, sheet, ring, wall and drop settings, the ring and drop progress spread over a lap.
  */
-static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
+static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
     int i;
     s32 ret;
@@ -296,7 +296,7 @@ static s32 fn_15_E74(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
  * levels follow wfade; then the place and draw calls, and the progress of the sheet, the rings and the drops. The
  * closing ends the effect (stage 0x10000) when its level reaches 0x8000.
  */
-static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
+static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
     FxZ042Scratch sc;
     FxZ042Scratch* sp;
@@ -377,21 +377,21 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     sp->lv[2] = (w->wlv2[0] * d) / 16384;
     sp->lv[3] = (w->wlv2[1] * d) / 16384;
     if (w->stage >= 5) {
-        fn_15_376C(ctl, w, &sc);
-        fn_15_3134(ctl, w, &sc);
+        fx_z042_rise_place(ctl, w, &sc);
+        fx_z042_wall_place(ctl, w, &sc);
     }
-    fn_15_1AE4(ctl, w, &sc);
-    fn_15_3C54(ctl, w, sp);
-    fn_15_2874(ctl, w, &sc);
+    fx_z042_sheet_place(ctl, w, &sc);
+    fx_vz069_water_place_z042(ctl, w, sp);
+    fx_z042_drop_rings_place(ctl, w, &sc);
     if (w->stage >= 5) {
-        fn_15_38F8(ctl, w, &sc);
-        fn_15_3370(ctl, w, &sc);
+        fx_z042_rise_draw(ctl, w, &sc);
+        fx_z042_wall_draw(ctl, w, &sc);
     }
     if (w->stage < 6) {
         fx_vz069_water_draw_z042((FxOrbView*)ctl, (struct FxVz069Work_fxvz069waterdrawz042*)w,
                                  (struct FxVz069Scratch_fxvz069waterdrawz042*)sp);
-        fn_15_2A48(ctl, w, &sc);
-        fn_15_2258(ctl, w, &sc);
+        fx_z042_drop_rings_draw(ctl, w, &sc);
+        fx_z042_sheet_draw(ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 5) {
@@ -454,7 +454,7 @@ static void fn_15_1434(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
  * in z when the source stands on the negative z side. The colours per column (flat colours, blended across the slope
  * in the first row) and the alphas per point (slv sums, falling across the slope) go into the scratch.
  */
-static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
@@ -590,7 +590,7 @@ static void fn_15_1AE4(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * wcol2 with the water's first second-layer alpha) whose texture coordinates come from the second layer; the nearest
  * depth is kept in w->depth.
  */
-static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuadT q;
     FxQuadT qs;
@@ -757,7 +757,7 @@ static void fn_15_2258(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * z 0) around the sheet point of the row's column col1, two points per drop (angles a and a + 0x5584 / a + 0x9582),
  * the radius sin(progress) * (rr_base + |rr_amp * sin|) and the size rs_base + |rs_amp * sin|.
  */
-static void fn_15_2874(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_drop_rings_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     s32 r;
     s32 k;
@@ -795,7 +795,7 @@ static void fn_15_2874(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * columns at the first point (colour rcol, alpha ralpha), and at the second point a tex[4] square (odd drops,
  * 0x20, 0x60, 0x80) or a tex[5] square (even drops, 0x20, 0x60, 0xFF); all blend 1, priority 0.
  */
-static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuad1C qa;
     FxQuad1C qb;
@@ -976,7 +976,7 @@ static void fn_15_2A48(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * and a copy wobbled by 10 * sin vertically on the left and right edge columns, 8 * sin horizontally on the top and
  * bottom rows, both inside (the seeds advance with gseed_x / gseed_y per frame).
  */
-static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_wall_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec d;
     s32 j;
@@ -1020,7 +1020,7 @@ static void fn_15_3134(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * coordinates come from the wobbled grid and positions from the plain one, twice: colour gcol_b with blend 1, then
  * gcol_a with blend 0, both with the alpha galpha; priority 0, then the sort slot 3 is closed.
  */
-static void fn_15_3370(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuadT qa;
     FxQuadT qb;
@@ -1126,7 +1126,7 @@ static void fn_15_3370(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * Places the 80 rising drops of the wall on the screen plane: a circle of radius sin(progress) * (mr_base +
  * |mr_amp * sin|), z rising from -633 to 0 with the progress, size ms_base + |ms_amp * sin|.
  */
-static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_rise_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     s32 a;
     s32 i;
@@ -1156,7 +1156,7 @@ static void fn_15_376C(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * Draws the rising drops (already on the screen plane, not projected): tex[1] squares from one of three atlas columns,
  * colour mcol with the alpha malpha, turned by a fixed angle per drop; blend 1, priority 0.
  */
-static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuad1C q;
     FxPrim1 dead;
@@ -1247,7 +1247,7 @@ static void fn_15_38F8(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * and j * 0x3453 per point, wseed_z per row); the alphas lv[0] + lv[1] sin(t) and lv[2] + lv[3] sin(-t), clamped to
  * 0..255.
  */
-static void fn_15_3C54(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
+static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
@@ -1335,7 +1335,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (cmd >= 0) {
         ret = fx_collect_targets(arg, cmd);
         if (ret == 0) {
-            ret = fn_15_E74(arg, cmd, w);
+            ret = fx_z042_init(arg, cmd, w);
         }
         cam_get_eye(0, &w->eye0);
         cam_get_interest(0, &w->int0);
@@ -1391,7 +1391,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && w->stage < 0x10000) {
-        fn_15_1434(arg, cmd, w);
+        fx_z042_step(arg, cmd, w);
     }
     if (ctl->frame >= 0x1E && w->stage < 1) {
         w->stage = 1;
