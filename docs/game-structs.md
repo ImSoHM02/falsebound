@@ -324,7 +324,7 @@ comment strings live at `0x80181338`/`0x80181358`. The work context
   camera; }`, models NULL-terminated); +0x7C is an `s32` joint count, +0x80 an
   `s32` (init -1), +0x84 `s8 cur_set` (init -1); +0x88 `ModelAnim` (0x20:
   `chan[2]` of {speed, frame, weight}, `set[3]` with -1 = none and [2] the
-  default, `s8 dir` 1/-1/0, fade length and position); +0xA8 `ModelXform`
+  default, `s8 dir` 1/-1/0, fade length and position, `hold_frames` at +0x1E); +0xA8 `ModelXform`
   (0x30); +0xF8 `u16[16]` (0x8000 = valid) and +0x118 `Vec[16]`; +0x1D8 the
   bounds centre and +0x1E4 two corners; `color_a`/`color_b` are `GXColor`.
   +0x210..+0x211 is one u16 bit-field group (`blend_a:3, blend_b:3, 3 bits,

@@ -1843,3 +1843,22 @@ Left: `HudMsgRef.unk0/unk4` (never read), `BattleMonster.unk2D`, `BattleSide.unk
 | `ScriptNode` | 0x06 | `unk6` | `reward_card` | copied to `MapNode.reward_card` |
 
 Not renamed because port/ uses them (same struct): `MapScene.unk8` (input guard, port_mouse_ui.c, port_autoplay.c:305, port_selftest_mouse.c), `MapScene.unk30`/`unk31` (port_loop.c:201-202), `MapScene.unk90` (port_cheats_world.c:667, port_autoplay.c:298), `MapScene.unkC47` (port_mouse_ui.c:933-954, port_autoplay.c:305/352).
+
+## Struct fields of the card, save, scene, model headers and unit-local structs (lane SL289, 2026-10-28)
+
+| Struct | Offset | Old | New | Evidence (short) |
+|---|---|---|---|---|
+| `ModelAnim` (model.h) | 0x1E | `unk1E` | `hold_frames` | `model_tick_anim`: set 7 at frame >= 10 holds (step 0) while `< 15` and counts up; cleared whenever a set starts |
+| `Draw2DTex` (light.c) | 0x0C | `unkC` | `wrap_s` | same 0x24-byte layout as `TplImage` and `GameTexImage` (min/max LOD at 0x21/0x22 = `mip_lo`/`mip_hi`, mipmapped when they differ); stored 0 = `GX_CLAMP` |
+| `Draw2DTex` (light.c) | 0x10 | `unk10` | `wrap_t` | as above, 0 |
+| `Draw2DTex` (light.c) | 0x14 | `unk14` | `min_filter` | as above, 1 = `GX_LINEAR` |
+| `Draw2DTex` (light.c) | 0x18 | `unk18` | `mag_filter` | as above, 1 |
+| `Draw2DTex` (light.c) | 0x1C | `unk1C` | `lod_bias` | as above, 0.0f |
+| `Draw2DTex` (light.c) | 0x20 | `unk20` | `edge_lod` | as above |
+| `Draw2DTex` (light.c) | 0x21 | `unk21` | `min_lod` | as above |
+| `Draw2DTex` (light.c) | 0x22 | `unk22` | `max_lod` | as above |
+| `stats_compute` locals (card_data.c) | - | `unk4` / `unk2` | `luck` / `initiative` | seeded from `def->luck` / `roster->initiative`, clamped into `out->luck` / `out->initiative` |
+
+Skipped because port/ uses the same struct's field (proposed name in brackets): `SkillDef.unk0` [`req_level`: card_menu.c shows the card only when it is nonzero and at most the monster's level; port_dol_data.c:329, port_selftest_moddata.c:513], `MonsterDef.unk9` (port_dol_data.c:219), `MarshalDef.unk5`/`unk8[2]` (port_dol_data.c:302-306), `CardMenu.unk1459_b6` [`rank_mode`, stored from the ranking argument; port_autoplay.c:274, port_mouse_ui.c:322], `CardMenu.unk1459_b5` [`no_setup`; port_mouse_ui.c:322], `CardMenu.unk1438`/`unk143C` (brief), `Draw2DQuad.unk4`/`unk8`/`unkC` in light.c (the split vertex program named in port/docs/model-archives.md:177; `unk4` mirrors `GfxPrim`, lane SL287's header).
+
+Left (never read, init-only or padding): `CardMenu.unkA`, `unk1431`, `unk1455` (init 0), `unk1459_lo`, `unk145A`; the `fxm` views' `unkC_lo`/`unkD_hi`; `GrowthRec.unk3`; `MonsterRoster.unk1_hi`; `RankEntry.unkC` (stored 0); `GameData.unk258`, `unk25B` (ruled), `unk25F`, `unk279A`; `BlankPlacement.unk2`/`unk10`/`unk14` (data only); `ModelXform.unkC0` (set by `model_set_unk_c0`, never read); `ModelAux.unk8C_07`; marshal.h `unk1_hi` (x2), `unkE`, `unk7D`; `Sprite2D.unkC`, `unk30`; `HudBillboards.unk10`/`unk14` (stored 3.0/20.0, never read); `Draw2DQuad.unk40`. The `src/game/*.c` files define no other structs with placeholder fields (the other `unk*` uses in src/game belong to the map, battle, hud, gxstate, hub, title and text headers).

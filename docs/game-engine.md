@@ -330,7 +330,8 @@ Slots 0-19 hold characters (monsters and marshals, with the three title models i
 stage pieces placed from `ModelPlacement` lists). A slot holds the loaded archive and root JObj, a cross-fading animation state
 (two channels of speed/frame/weight, up to three animation sets, direction, fade), a transform, bounds, 16 attach points, two
 colours, a blend effect and visibility flags. Animation advances `speed * frame_retraces` per tick (default speed 0.5, so one HSD
-frame per tick), and cross fades rebuild a temporary joint tree each tick. 32 `ModelAux` afterimage records snapshot a slot's pose
+frame per tick), and cross fades rebuild a temporary joint tree each tick. Animation set 7 pauses for 15 ticks once its frame reaches
+10 (`ModelAnim.hold_frames` counts them; `model_tick_anim`); the counter is cleared whenever a set starts. 32 `ModelAux` afterimage records snapshot a slot's pose
 for ghost trails.
 
 `model_draw` draws a model now, and `model_draw_request` queues a `ModelDrawReq` as a type-8 command in the ordering table (priority =
@@ -351,7 +352,10 @@ build prims with hard-coded sizes and offsets. The HUD pass draws its prims at o
 end.
 
 The unit also shadows GX state (Z mode, blend, alpha compare, TEV, matrices, channel colours) to skip redundant calls, and it keeps
-four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB). HUD space is a virtual 640x480 centred on the
+four 640x480 EFB copy textures (`0x801BC07C`; prim flag bit 14 captures the EFB). The image descriptor a prim's texture
+list points at (`GameTexImage`, the shadow blur's local `Draw2DTex`) has the same 0x24-byte layout as a TPL image header
+(`TplImage`: size, format, data, wrap s/t, min/mag filter, LOD bias, edge LOD, min/max LOD, mipmapped when min != max LOD); the shadow
+blur fills it with clamp wrapping and linear filtering. HUD space is a virtual 640x480 centred on the
 origin (x -320..320, y 240..-240). The HUD camera is orthographic, full-screen quads are hard-coded to those bounds, and the text and
 window code subtracts (320, 240) from top-left pixel coordinates.
 
