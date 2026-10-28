@@ -41,7 +41,7 @@ extern MapPadSnap g_map_pad;
 
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
-#define MAPUNIT_ENEMY 1        /* bit 1: enemy side */
+#define MAPUNIT_TARGET 1       /* bit 1: has a target (moving), player and enemy units alike */
 #define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
 
 /* One entry of the work stack of the collision push-out (map_push_units_apart): which unit (side, index) is being pushed. 0xFF = empty. */

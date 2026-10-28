@@ -198,15 +198,6 @@ typedef struct HudLine {
     /* 0x04 */ int count;
 } HudLine; /* size 8 */
 
-/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (hud_xform_build / hud_xform_reset). */
-typedef struct HudXform {
-    /* 0x00 */ Mtx m;
-    /* 0x30 */ Vec scale;
-    /* 0x3C */ Vec rot;
-    /* 0x48 */ Vec pos;
-} HudXform; /* size 0x54 */
-GAME_STATIC_ASSERT(assert_sizeof_HudXform, sizeof(HudXform) == 0x54);
-
 /* Prototypes of this unit (names are the symbols.txt names). */
 int hud_konami_step(u8* state);
 void hud_draw_msg_window(HudMsgRef* w);

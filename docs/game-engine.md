@@ -550,7 +550,7 @@ screen (`card_screen_start(4)`) and then plays the ending event 8010/0, 8010/10 
 That branch never sets `GameData.flags` bit 1 (value 2), so the hub menu (it needs that bit) never opens, START cannot push the map, and the two entry
 words (`0xFFF0` and 0 in all three files; as indices 4076, past the 0x400 commands, and -19) are computed and never used.
 
-Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15.
+Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15; every bit of `GameData.flags` is in the table in 3.10.
 
 ### 3.3 Missions: the script file and its interpreter
 
@@ -908,7 +908,7 @@ hands it to `map_unit_leave_base` when the unit comes out. Each unit and the poi
 `HudLineStrip` (`ring_flags`, `ring_draw_count`, `ring_blend`, `ring_width` 0x24 for units and 0x18 for the pointer, then
 `ring_color` and the 32 points), lifted by `ring_pulse` above the ground. Bases store their heading in degrees in the node record
 (`MapNode.heading`, from the stage table); the model rotation is (`rot_x`, `heading` in radians, +0x40). The engagement point
-`MapScene.battle_pos` and its `battle_terrain` (handed to the battle as debug variable 3) are set by every path that starts a battle:
+`MapScene.battle_pos` and its `battle_arena` (handed to the battle as debug variable 3) are set by every path that starts a battle:
 the midpoint of the two units, a unit, or a base (then from the node type). `MapScene.draw_count` counts map draws and paces every
 blink of the map HUD.
 
@@ -925,7 +925,7 @@ the step that pushes the units apart. It still has three development `printf` ca
 `"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
 
 Terrain comes from `mapNNN_map_NNN.dat`, which gives a 91 x 91 height grid and a 90 x 90 terrain-id grid (per 32-unit cell). The
-terrain ids pick the spark and dust effects under units.
+grid ids are arena numbers (4.6). Under a unit the id (`MapUnit.terrain`, `map_terrain_at` of its position) picks only the spark emitter (`map_fx_update`: id 5 emitter a, 2 and 3 (and 0x11, read as 3) emitter b, 1 emitter c, others none, each faded in through `spark_alpha`); the dust puff does not depend on it: it is held while the unit has a target (flag bit 1) and drawn, growing and fading, once the unit stops. Each unit carries three transform records for these (ground ring, sparks, dust and marker point; `MapUnit` +0x68..+0x30F, mapped in `game-structs.md` 4.5).
 
 **Moving teams.** Units find no paths: a unit walks a straight line at its target (speed per frame from its speed class: 0.75, 0.6,
 0.5, 0.4, 0.25), and a step whose cell is terrain 0x63 is undone on one axis, then the other, then the unit stops. A team ordered out
@@ -1008,7 +1008,7 @@ Before `map_draw_hud` the 3D pass draws the pointer's link line to its destinati
 | 0 | `0x1` | an event popup or a cannon shot holds the map: set by opcode 35's gift popup, `map_base_event` and `map_cannon_update` (a cannon locks on); cleared when popup 1 has faded out (`map_draw_event_popup`) and at the end of the cannon sequence (state 3). While set the clock stops (`map_clock_tick`), `map_update` runs neither the script nor `map_input` (A only closes popup 1), no other cannon arms, the button plates are not rebuilt and the bottom plates fade out |
 | 1 | `0x2` | toggled by START on controller 1 in `map_input` (when no HUD animation runs, `unk8 == 0`); read by no code: a leftover switch |
 | 10 | `0x400` | start the battle: set by `map_engage_step` at engage frame 90 (`0x5A`); `map_update` then stores the arena terrain and light key in debug variables 3 and 7 and pushes scene 3; cleared when the map scene comes back (`map_enter` with resume) |
-| 11 | `0x800` | a script block runs for the current engagement: set when an engagement opcode (32, 33, 34) or condition (51, 53) calls its block; cleared by opcodes 30 and 31 and by every end-of-section skip. While set `map_engage_step` stops counting `engage_frame` (the post-battle step waits for the block) and opcode 40 leaves `MapScene.mode` alone |
+| 11 | `0x800` | a script block runs for the current engagement: set when an engagement opcode (32, 33, 34) calls its "won" block (`battle_get_winner() == 0`; the "lost" call leaves it clear) or a condition (51, 53) calls its "yes" block; cleared by opcodes 30 and 31 and by every end-of-section skip. While set `map_engage_step` stops counting `engage_frame` (the post-battle step waits for the block) and opcode 40 leaves `MapScene.mode` alone |
 | 12 | `0x1000` | leave the map: set by opcode 39 on a loss at once, on a win by `map_input` (mode 4) when A is pressed on the results window after its frame 80 (also fading out the fanfare; a press before frame 80 only skips the window's timer to 80); `map_update` then saves the gold, clears the script's flag bytes, plays `0x1037` and pops to the hub |
 | 13 | `0x2000` | a cannon's target label is shown (see "Cannons": set at the end of cannon state 0, cleared at the end of state 3) |
 | 20 | `0x100000` | it is night: set by `map_enter` when the start time is from 18:45 to 06:15, cleared at 06:15 and set at 18:45 by `map_update` (only in scripts whose header byte 0 is nonzero), so the dawn and dusk cues play once each |
@@ -1595,7 +1595,7 @@ are the payload.
 | `0x000` | 0x50 | `RankEntry ranking[5]` |
 | `0x050` | 0x200 | `skill_cards[512]` (ids, 0xFF empty) |
 | `0x250` | 4 | `gold` |
-| `0x254` | 4 | runtime flags (bit 1 replay, 0x80 loading, 0x400 script yielded) |
+| `0x254` | 4 | `flags`, the story and script state word (every bit in the table below) |
 | `0x259`, `0x25A` | 1+1 | the two sound volumes |
 | `0x25C`-`0x25E` | 1 each | story-clear bits (Yugi 1, Seto 2, Joey 4), current story, current mission |
 | `0x260` | 0x12EC | `PlayerData`: `roster[0xB1]` (0xDD4), `marshals[3][10]`, `formation[10]`, `slot[8]` (runtime, not saved) |
@@ -1606,11 +1606,32 @@ are the payload.
 the next is in the fields above, namely the roster (owned and seen bits, levels, experience, equipped skills, formation), the ten
 marshal records of the story (unlocked and seen bits, levels, deployment), the ten formations, the skill cards, the gold, `story`,
 `mission` and `story_clear`. The mission script's 16 flag bytes (`HubScript.flag`) are cleared when a map part ends and when a won
-mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
-every mission: value 2 (bit 1) is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), value 8 (bit 3) when
+mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of a mission reached by a win or a new story (a lost mission or a loaded save keeps them; table below):
+value 2 (bit 1) is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), value 8 (bit 3) when
 it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
 missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
 (levels, experience, the gold the player kept).
+
+**`GameData.flags` (+0x254; every set, clear and test in the game, sound and effect code; 2026-10-28).** It is read and written
+only through `game_get_flags` / `game_set_flags` ([card_data.c](../src/game/card_data.c)); the callers are all in `hub.c`, `map.c`,
+`card_data.c` and the debug menu (`unit_8009C110.c`); no sound or effect code touches it. The whole word is cleared
+(`game_set_flags(0)`) by `game_data_init` (new game), `game_next_hero_setup` (the next hero's story), `map_update` when a won
+mission advances (bit 29 of `MapScene.flags`, 3.5) and `scene_neg_update` (debug rows 4, 5 and 6 when A starts a test set-up). A lost
+mission pops the map without clearing it. The word is inside the saved part (`0x000`-`0x114C`), so a save keeps it: hub saves (Z)
+are only possible from the hub menu, which needs bit 1, so a loaded save resumes the hub at its entry point.
+
+| Bit | Value | Meaning (who sets / clears / reads it) |
+|---|---|---|
+| 0 | `0x1` | a mission script start ran: set by `hub_on_script_loaded` on a fresh hub entry (bit 1 clear) and by `map_on_script_loaded`; read only by `map_enter` on a fresh start: when clear the map skips its fade in from black (`fade_a` 0), which happens for the debug-menu start (flags just cleared, `dbg.lsc` not yet loaded) |
+| 1 | `0x2` | the hub intro of this mission has been played (story mode proper): set by `hub_script_step`'s end-of-section record (opcode -1) in script mode 2, the first time it is reached (together with bit 7 for a 10-frame wait). Read by `hub_enter` (clear: fade in from black; set: sound `0x1003`, no fade), `hub_on_script_loaded` (clear: run from command 0 in mode 0 and set bit 0; set: resume at `entry_a` in mode 2), `hub_draw_hud` (the menu rows), `hub_draw_intro_text` (title timing 120 or 90 ticks and centred or bottom-left text), `hub_update_menu` (menu input only when set) and `map_enter` (clear: the debug path with `dbg.lsc`, the hour from debug variable 7, 5,730 gold; set: the story's `y/s/jNN.lsc` and the script header's clock). The ending scripts never set it (3.2) |
+| 2 | `0x4` | set by `map_script_step` opcode 27 (goto) while the script mode is 3 (the set-up section), next to a menu-panel redraw; **no reader** in the game, sound or effect code (also not in `dbg_format_flags`'s visible bits) |
+| 3 | `0x8` | the hub has opened the card menu once for this mission: set and tested only by `hub_script_step`'s end-of-section record in mode 2, which sets `HUBFLAG_OPEN_CARDS` the first time |
+| 7 | `0x80` | a waiting command is in progress (first-frame latch): set on the first frame and cleared when done by the hub and map interpreters' waiting opcodes (hub 12, 13, 14, 22, 25 and the end-of-section record's 10-frame wait; map 12, 13, 14, 22-26, 39, 41, 42) and by `hub_update`'s event modes 7 and 9; read by the same code and by `hub_update_menu` (no menu input while set) |
+| 8 | `0x100` | the briefing or results window may be closed: set by map opcodes 26 and 39 ten frames after they open popup 0; read by `map_input` in map mode 3 (A closes popup 0, clears the bit and steps the pc) and mode 4 (A on the results window after its frame 80 leaves the map; not cleared there) |
+| 10 | `0x400` | the interpreter yields for this frame: cleared by `hub_update` (hub modes other than 1, 2, 4, 7, 9) and `map_update` before their `while (!(flags & 0x400)) step();` loops; set by every waiting or unknown opcode of `hub_script_step` and `map_script_step` (3.3, "Yields") |
+
+Bits 4-6, 9 and 11-31 are never set or tested. `hub_script_step` and `map_script_step` pass the word to `dbg_format_flags`, a
+hollowed-out debug print (7.3) whose text shows only bits 31-24, none of which is used.
 
 The memory card file is `Yu_Gi_Oh_FK`. Its 0x5600 bytes are rounded up to the 0x2000 sector size, which makes three blocks of 0x6000
 bytes in total. Other sector sizes are refused with message 0x63F, and saving needs 0x6000 bytes and one free file. The layout is:
@@ -2135,8 +2156,8 @@ the id, and `model_scene_load_done` cuts the archive with `g_arena_scene_offsets
 one is harmless: `model_load_scene` empties the 20 scenery slots, reads the 0-byte file, and `model_scene_load_done` treats a read under
 0x20 bytes as failed and only clears the slots' `loading` flags; with a real file the zero offsets would still give every model a
 size of 0, and nothing would be parsed. Stages 27-29 are reachable only from the debug menu's LOCAL-MAP row (0..29; no mission
-stage is above 22). Arena 19 is reachable from the debug PREVIEW and BATTLE rows. Whether a map battle can pick it depends on the
-terrain value the map hands over as debug variable 3 (3.5), which is not traced here. The three `BlankStageDef` records are what
+stage is above 22). Arena 19 is reachable from the debug PREVIEW and BATTLE rows. A map battle never picks it (lane SL296): its
+arena comes from the grid cell under the engagement point (the grids of maps 000-024 hold 0-5, 10, 15, 16, 17 read as 3, and the wall id 0x63; the debug-only map025 holds 0, 1, 8, 10, 17, 32, 50, 64, 95, 96, 111, 115, 235), a base type (6-14) or opcode 33's arena byte (in the 56 retail scripts 0xFF, 10 or 14), so map battles reach arenas 0-16 only, and 17-19 come only from the God summons (17, 18) and the debug menu (19). The three `BlankStageDef` records are what
 `stage_def_get(27..29)` lands on, but not at record starts. Id 27 is the start of `blank[0]`, 28 is `blank[1] + 0x50` and 29 is `blank[2] + 0xA0`.
 The code reads them with the `StageDef` layout (0x1C-byte placements), so it never sees the blocks' own 0x18-byte placement shape, and a
 whole id-29 record would end 0xF0 bytes into the monster table. No code reads the block by its own layout. Why the build kept 30 stage ids, and why
@@ -2150,13 +2171,13 @@ water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and 
 the code gives them no other attribute; anything more (what each arena shows) would need the models.
 
 **Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
-`MapScene.battle_terrain`, which therefore holds an arena number, not a terrain kind). The terrain-id grid of `mapNNN_map_NNN.dat`
+`MapScene.battle_arena`, an arena number, not a terrain kind; it was named `battle_terrain` until lane SL296). The terrain-id grid of `mapNNN_map_NNN.dat`
 stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
 engagement point (`map_terrain_at`, which reports cell id `0x11` as arena 3; a script's own arena byte, opcode 33's `b11`, overrides
 it). The retail grids hold ids 0-5, 10, 15, 16 and 17 (plus `0x63`, the wall cell of the corridor maps 016 and 017, whose open cells are
 all 10; `map025` holds other ids too, see "`map025`'s grid" below). Id 2 is water also for the map: the unit and pointer rings are held at height 0 over it
 (`unit_rings_draw`, `pointer_ring_draw`). An engagement at a base takes the arena from the base's node type (`map_unit_arrive`, and
-`map_terrain_spark_kind` for a script engagement at a base, a misleading name: its only caller turns the type into an arena):
+`map_base_arena` for a script engagement at a base, opcode 34; named `map_terrain_spark_kind` until lane SL296):
 type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, anything else -> 14. The stage node table
 (`map_stage_nodes`) uses types 0-9: 8 for every base of stages 16 and 17 (the corridor maps; their battles are all in arena 10),
 7 and 9 once each (stage 17 node 0, stage 22 node 1, both arena 14, the arena the enemy's God summon also uses). So arenas 6-9 and
@@ -3279,8 +3300,8 @@ These are things the code and the disc do not tell us yet.
 10. (Answered 2026-10-28, see 4.6 "The empty ids".) The getters and offset tables cover 20 arenas and 30 stages. The empty files and
     their all-zero offset tables fill the ids without scenery, and loading one leaves the scenery slots empty without error (stages
     27-29 only from the debug menu). `stage_def_get(27..29)` lands in the `BlankStageDef` block, but reads it with the `StageDef`
-    layout; nothing reads the block by its own layout. Still open: why 30 stage ids were kept, why the block has its own shape, and
-    whether any map terrain value selects arena 19.
+    layout; nothing reads the block by its own layout. No map battle selects arena 19 (lane SL296: grids, base types and
+    script arena bytes give 0-16 only). Still open: why 30 stage ids were kept and why the block has its own shape.
 
 ### Effects (pending a console comparison)
 

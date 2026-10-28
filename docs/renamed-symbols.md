@@ -1884,3 +1884,27 @@ Not renamed because port/ names them: `DrawQuad.unk4` (`next`; port/src/port_loo
 Skipped because port/ uses the same struct's field (proposed name in brackets): `SkillDef.unk0` [`req_level`: card_menu.c shows the card only when it is nonzero and at most the monster's level; port_dol_data.c:329, port_selftest_moddata.c:513], `MonsterDef.unk9` (port_dol_data.c:219), `MarshalDef.unk5`/`unk8[2]` (port_dol_data.c:302-306), `CardMenu.unk1459_b6` [`rank_mode`, stored from the ranking argument; port_autoplay.c:274, port_mouse_ui.c:322], `CardMenu.unk1459_b5` [`no_setup`; port_mouse_ui.c:322], `CardMenu.unk1438`/`unk143C` (brief), `Draw2DQuad.unk4`/`unk8`/`unkC` in light.c (the split vertex program named in port/docs/model-archives.md:177; `unk4` mirrors `GfxPrim`, lane SL287's header).
 
 Left (never read, init-only or padding): `CardMenu.unkA`, `unk1431`, `unk1455` (init 0), `unk1459_lo`, `unk145A`; the `fxm` views' `unkC_lo`/`unkD_hi`; `GrowthRec.unk3`; `MonsterRoster.unk1_hi`; `RankEntry.unkC` (stored 0); `GameData.unk258`, `unk25B` (ruled), `unk25F`, `unk279A`; `BlankPlacement.unk2`/`unk10`/`unk14` (data only); `ModelXform.unkC0` (set by `model_set_unk_c0`, never read); `ModelAux.unk8C_07`; marshal.h `unk1_hi` (x2), `unkE`, `unk7D`; `Sprite2D.unkC`, `unk30`; `HudBillboards.unk10`/`unk14` (stored 3.0/20.0, never read); `Draw2DQuad.unk40`. The `src/game/*.c` files define no other structs with placeholder fields (the other `unk*` uses in src/game belong to the map, battle, hud, gxstate, hub, title and text headers).
+
+## Struct fields of MapUnit (lane SL296, 2026-10-28)
+
+The region +0x68..+0x30F was reshaped to its true layout (three `HudXform` records; `HudXform` moved from hud.h to hud_fx.h
+so map_types.h can embed it). The build stayed byte-identical (main.dol OK, 233 files OK, fuzzy rose 0 / dropped 0).
+The `UNIT_XF` / `UNIT_SPARK_XF` macros of map.c are gone (the fields are reached directly).
+
+| Struct | Offset | Old | New | Evidence (short) |
+|---|---|---|---|---|
+| `MapUnit` | 0x068 | `unk68[0x54]` | `ring_xf` (`HudXform`) | `hud_xform_reset`/`_build` in `map_draw_3d`; pos = unit pos with y 0; matrix is the view of the ring's `hud_draw_line_strip` |
+| `MapUnit` | 0x0C6 | `unkC6[2]` | `ring_pad[2]` | the ring strip's `HudLineStrip.padA`, never accessed |
+| `MapUnit` | 0x254 | `spark_view` + `unk284[4]`, `unk288`, `unk28C[0x1F]` (to 0x2AA) | `spark_xf` (`HudXform`, `.m` is the old `spark_view`) + `pad2A8[3]` | reset/built with the unit pos in `map_draw_3d`; matrix passed to `hud_draw_sparks`; the 3 bytes before `spark_alpha` are never accessed |
+| `MapUnit` | 0x2AC | `dust_view`, `dust_scale[3]`, `unk2E8[0xC]`, `head` | `dust_xf` (`HudXform`: `.m`, `.scale`, `.rot`, `.pos`) | reset/built in `map_draw_3d`; `model_get_center` writes pos; `map_fx_update` steps the scale |
+| `MapUnit` | 0x300 | `unk300[3]` | `pad300[3]` | never accessed |
+| `MapUnit` | 0x304 | `unk304[0xC]` | `screen` (`Vec`) | `map_world_to_screen(&dust_xf.pos, &screen)` every frame; never read |
+| `MapUnit` | 0x314 | `unk314` | `push_y` | ground height written by `map_terrain_at(&push_x)` |
+| `MapScene` | 0x074 | `battle_terrain` | `battle_arena` | holds an arena number (SL292, handbook 4.6): grid id, base type mapping or script byte; `dbg_var_set(3, ...)` |
+
+Function: `map_terrain_spark_kind` (`fn_8001B8FC`, `map.c`) -> `map_base_arena`: its only caller (`map_script_step` opcode 34)
+turns a base node type into the battle's arena (0 -> 13, ..., else 14); it has nothing to do with sparks.
+
+Renamed by the orchestrator at the merge (map.h): `MAPUNIT_ENEMY` -> `MAPUNIT_TARGET` (bit 1 of `MapUnit.flags`) is really "has a target": it is set and
+cleared for player units too (hover, selection, `map_script_step`), and `map_fx_update` draws the dust puff only while it is clear.
+No port/ file uses any field of the region.

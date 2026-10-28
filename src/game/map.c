@@ -385,11 +385,6 @@ void map_enter(int resume);
 void map_lights_init(void);
 void map_env_unpack(void);
 
-/* The transform records inside a MapUnit (MapUnit has a pointer, `data`, at +0xC, so its byte offsets differ on x64: reach
- * them through the named fields). unk68 is a HudXform (0x68..0xBC, pos at 0xB0), spark_view starts one (0x254..0x2A8, pos at
- * 0x29C, which the spark emitter reads as the unit's raised position). */
-#define UNIT_XF(u) ((HudXform*) (u)->unk68)
-#define UNIT_SPARK_XF(u) ((HudXform*) &(u)->spark_view)
 
 /* A transform record of the map scene seen at a byte offset. x64-safe: pointer-free; every use is below
  * MapScene offset 0x620 (0xB0, 0x2AC, 0x308, 0x3C4), before the first pointer field (radar_line.pts). The fields
@@ -825,14 +820,14 @@ static void unit_rings_draw(void)
             if (TestBit(g_map_units[side][i].flags, 0)
                 && ((side < 2 && model_is_in_view(side * 8 + i, NULL, NULL, 1.0f) != 0) || (side == 2 && model_get_visible_flag(i + 0x1E) != 0))) {
                 for (k = 0; k < 32; k++) {
-                    p.x = g_map_units[side][i].ring[k].x + UNIT_XF(&g_map_units[side][i])->pos.x;
-                    p.z = g_map_units[side][i].ring[k].z + UNIT_XF(&g_map_units[side][i])->pos.z;
+                    p.x = g_map_units[side][i].ring[k].x + g_map_units[side][i].ring_xf.pos.x;
+                    p.z = g_map_units[side][i].ring[k].z + g_map_units[side][i].ring_xf.pos.z;
                     if (map_terrain_at(&p) == 2 && p.y < 0.0f) {
                         p.y = 0.0f;
                     }
                     g_map_units[side][i].ring[k].y = p.y + g_map_units[side][i].ring_pulse;
                 }
-                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].ring_flags, (MtxPtr) g_map_units[side][i].unk68);
+                hud_draw_line_strip((HudLineStrip*) &g_map_units[side][i].ring_flags, g_map_units[side][i].ring_xf.m);
             }
         }
     }
@@ -876,9 +871,9 @@ void map_draw_3d(void)
         hud_xform_reset(XFORM_4008(g, 0xB0));
         for (side = 0; side < 3; side++) {
             for (i = 0; i < 8; i++) {
-                hud_xform_reset((HudXform*) g_map_units[side][i].unk68);
-                hud_xform_reset((HudXform*) &g_map_units[side][i].spark_view);
-                hud_xform_reset((HudXform*) &g_map_units[side][i].dust_view);
+                hud_xform_reset(&g_map_units[side][i].ring_xf);
+                hud_xform_reset(&g_map_units[side][i].spark_xf);
+                hud_xform_reset(&g_map_units[side][i].dust_xf);
             }
         }
     }
@@ -895,19 +890,19 @@ void map_draw_3d(void)
             count = g->enemy_units;
         }
         for (i = 0; i < count; i++) {
-            UNIT_XF(&g_map_units[side][i])->pos = UNIT_SPARK_XF(&g_map_units[side][i])->pos = g_map_units[side][i].pos;
-            UNIT_XF(&g_map_units[side][i])->pos.y = 0.0f;
-            hud_xform_build((HudXform*) g_map_units[side][i].unk68);
-            hud_xform_build((HudXform*) &g_map_units[side][i].spark_view);
-            model_get_center(side * 8 + i, &g_map_units[side][i].head);
-            hud_xform_build((HudXform*) &g_map_units[side][i].dust_view);
-            map_world_to_screen(&g_map_units[side][i].head, (Vec*) g_map_units[side][i].unk304);
+            g_map_units[side][i].ring_xf.pos = g_map_units[side][i].spark_xf.pos = g_map_units[side][i].pos;
+            g_map_units[side][i].ring_xf.pos.y = 0.0f;
+            hud_xform_build(&g_map_units[side][i].ring_xf);
+            hud_xform_build(&g_map_units[side][i].spark_xf);
+            model_get_center(side * 8 + i, &g_map_units[side][i].dust_xf.pos);
+            hud_xform_build(&g_map_units[side][i].dust_xf);
+            map_world_to_screen(&g_map_units[side][i].dust_xf.pos, &g_map_units[side][i].screen);
         }
     }
     for (i = 0; i < g->node_count; i++) {
-        UNIT_XF(&g_map_units[2][i])->pos = g_map_units[2][i].pos;
-        UNIT_XF(&g_map_units[2][i])->pos.y = 0.0f;
-        hud_xform_build((HudXform*) g_map_units[2][i].unk68);
+        g_map_units[2][i].ring_xf.pos = g_map_units[2][i].pos;
+        g_map_units[2][i].ring_xf.pos.y = 0.0f;
+        hud_xform_build(&g_map_units[2][i].ring_xf);
     }
     if (g->mode != 3 && g->mode != 4 && g->mode != 9 && g->mode != 0x3E7) {
         model_set_dir(0x1D, 1);
@@ -1223,7 +1218,7 @@ void map_update(void)
     if (TestBit(g->flags2, 0) == 0) {
         map_engage_step();
         if (TestBit(g->flags, 0xA)) {
-            dbg_var_set(3, g->battle_terrain);
+            dbg_var_set(3, g->battle_arena);
             dbg_var_set(7, g_map_lights[0].key);
             scene_request_push(3, 0);
             return;
@@ -1320,7 +1315,7 @@ void map_clock_tick(void)
 /* @@BLOCK_8002066C@@ map_script_step and its file-scope helpers go below this line. */
 
 void map_script_call(u16 target);
-int map_terrain_spark_kind(u8 type);
+int map_base_arena(u8 type);
 
 /* The mission script interpreter: arguments of the current command (HubCmd.arg) as a byte or a halfword at the command offset o. */
 #define CB_066c(o) (cmd->arg.b[(o) - 2])
@@ -1728,7 +1723,7 @@ void map_script_step(void)
                     map_terrain_at((Vec*) &g_map_units[1][CB_066c(5)].x);
                     g->battle_pos[0] = g_map_units[0][op].x;
                     g->battle_pos[2] = g_map_units[0][op].z;
-                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
+                    g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
                     game_set_flags(game_get_flags() | 0x400);
                     return;
                 }
@@ -1777,9 +1772,9 @@ void map_script_step(void)
                         g_map_units[1][CB_066c(0xA)].pos = p;
                         g->battle_pos[0] = g_map_units[0][op].x;
                         g->battle_pos[2] = g_map_units[0][op].z;
-                        g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
+                        g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
                         if (CB_066c(0xB) != 0xFF) {
-                            g->battle_terrain = CB_066c(0xB);
+                            g->battle_arena = CB_066c(0xB);
                         }
                         game_set_flags(game_get_flags() | 0x400);
                         return;
@@ -1822,7 +1817,7 @@ void map_script_step(void)
                 g->battle_pos[0] = g_map_units[2][CB_066c(2)].x;
                 g->battle_pos[2] = g_map_units[2][CB_066c(2)].z;
                 map_terrain_at((Vec*) g->battle_pos);
-                g->battle_terrain = map_terrain_spark_kind(((MapNode*) g_map_units[2][CB_066c(2)].data)->type);
+                g->battle_arena = map_base_arena(((MapNode*) g_map_units[2][CB_066c(2)].data)->type);
                 game_set_flags(game_get_flags() | 0x400);
                 return;
             }
@@ -3909,7 +3904,7 @@ void map_cam_cycle(void)
         if (idx / 8 == 2) {
             cam_track((Vec*) &g_map_units[idx / 8][idx % 8].x);
         } else if (TestBit(g_map_units[idx / 8][idx % 8].flags, 0)) {
-            cam_track(&g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].head);
+            cam_track(&g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].dust_xf.pos);
         } else {
             cam_track((Vec*) &g_map_units[(g_map_camera.cycle_index - 1) / 8][(g_map_camera.cycle_index - 1) % 8].x);
         }
@@ -4208,10 +4203,10 @@ void map_env_unpack(void)
     }
 }
 
-/* Maps a terrain id to the sound/effect kind of the spark emitters: 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
-int map_terrain_spark_kind(u8 terrain)
+/* Maps a base node type to the arena a battle at that base is fought in (map_script_step opcode 34): 0 -> 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, else 14. */
+int map_base_arena(u8 type)
 {
-    switch (terrain) {
+    switch (type) {
     case 0:
         return 0xD;
     case 1:
@@ -5247,16 +5242,16 @@ int map_unit_check_contact(int unit)
             if (TestBit(g_map_units[0][unit].flags, 1)) {
                 if (TestBit(g_map_units[1][i].flags, 1)) {
                     vec_midpoint((Vec*) &g_map_units[0][unit].x, (Vec*) &g_map_units[1][i].x, (Vec*) g->battle_pos);
-                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
+                    g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
                 } else {
                     g->battle_pos[0] = g_map_units[1][i].x;
                     g->battle_pos[2] = g_map_units[1][i].z;
-                    g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
+                    g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
                 }
             } else {
                 g->battle_pos[0] = g_map_units[0][unit].x;
                 g->battle_pos[2] = g_map_units[0][unit].z;
-                g->battle_terrain = map_terrain_at((Vec*) g->battle_pos);
+                g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
             }
             return 1;
         }
@@ -5365,7 +5360,7 @@ int map_unit_arrive(int side, s32 unit)
                 v = 0xE;
                 break;
             }
-            g->battle_terrain = v;
+            g->battle_arena = v;
         } else {
             node->owner = side;
             g_map_units[2][g_map_units[side][unit].base].ring_color = col[side];
@@ -5449,7 +5444,7 @@ void map_draw_marker(int mode, u8 side, u8 unit, const char* text)
 
     frame = sys_frame_count_get();
     u = &g_map_units[side][unit];
-    map_world_to_screen(&u->head, &screen);
+    map_world_to_screen(&u->dust_xf.pos, &screen);
     if (TestBit(u->flags, 0)) {
         if (mode == 0) {
             icon = 0x3C;
@@ -10295,34 +10290,34 @@ void map_fx_update(void)
         for (i = 0; i < 8; i++) {
             u = &g_map_units[side][i];
             slot = side * 8 + i;
-            if (TestBit(u->flags, MAPUNIT_ENEMY) == 0) {
+            if (TestBit(u->flags, MAPUNIT_TARGET) == 0) {
                 g->fx.dust.rgba.a = u->dust_alpha;
                 if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
-                    hud_draw_billboards(&g->fx.dust, u->dust_view);
+                    hud_draw_billboards(&g->fx.dust, u->dust_xf.m);
                 }
-                step_up_f32(&u->dust_scale[0], 3.0f, 0.2f);
-                step_up_f32(&u->dust_scale[1], 3.0f, 0.2f);
-                step_up_f32(&u->dust_scale[2], 3.0f, 0.2f);
+                step_up_f32(&u->dust_xf.scale.x, 3.0f, 0.2f);
+                step_up_f32(&u->dust_xf.scale.y, 3.0f, 0.2f);
+                step_up_f32(&u->dust_xf.scale.z, 3.0f, 0.2f);
                 step_down_u8(&u->dust_alpha, 0, 2);
             } else {
-                u->dust_scale[0] = 0.2f;
-                u->dust_scale[1] = 0.2f;
-                u->dust_scale[2] = 0.2f;
+                u->dust_xf.scale.x = 0.2f;
+                u->dust_xf.scale.y = 0.2f;
+                u->dust_xf.scale.z = 0.2f;
                 u->dust_alpha = 0x30;
             }
             if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
                 if (u->terrain == 5) {
                     step_up_u8(&u->spark_alpha, 0x20, 2);
                     g->fx.spark_a.color.a = u->spark_alpha;
-                    hud_draw_sparks(&g->fx.spark_a, u->spark_view);
+                    hud_draw_sparks(&g->fx.spark_a, u->spark_xf.m);
                 } else if (u->terrain == 2 || u->terrain == 3) {
                     step_up_u8(&u->spark_alpha, 0x80, 8);
                     g->fx.spark_b.color.a = u->spark_alpha;
-                    hud_draw_sparks(&g->fx.spark_b, u->spark_view);
+                    hud_draw_sparks(&g->fx.spark_b, u->spark_xf.m);
                 } else if (u->terrain == 1) {
                     step_up_u8(&u->spark_alpha, 0x80, 8);
                     g->fx.spark_c.color.a = u->spark_alpha;
-                    hud_draw_sparks(&g->fx.spark_c, u->spark_view);
+                    hud_draw_sparks(&g->fx.spark_c, u->spark_xf.m);
                 } else {
                     step_down_u8(&u->spark_alpha, 0, 8);
                 }
