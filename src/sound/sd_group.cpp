@@ -261,7 +261,7 @@ int sd_play_b(int group, u8 slot)
 
 // Fade command for one voice (inlined into sd_group_sound_fade; a static helper in the original too): clamp the target volume and
 // the time, set up the ramp and finish it at once when it needs no steps
-static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
+static int snd_voice_fade(SndVoice* v, s32 time, int volume, int cmd)
 {
     int r = 1;
     if (cmd &= 0x9000) {
@@ -289,7 +289,7 @@ static int snd_voice_fade(SndVoice* v, int time, int volume, int cmd)
 }
 
 // 0x800E0C4C: start a volume fade (cmd 0x1000 / 0x8000) of the voices of sound `slot` of group `group`
-int sd_group_sound_fade(int group, int slot, int time, int volume, int cmd)
+int sd_group_sound_fade(int group, int slot, s32 time, int volume, int cmd)
 {
     int i;
     int ok;
@@ -312,7 +312,7 @@ int sd_group_sound_fade(int group, int slot, int time, int volume, int cmd)
 }
 
 // 0x800E0A5C: the same for sound id `id` (an 0x8nbb / 0x9nbb id: group n, sound bb)
-int sd_sound_fade(u16 id, int time, int volume, int cmd)
+int sd_sound_fade(u16 id, s32 time, int volume, int cmd)
 {
     int en = OSDisableInterrupts();
     int ok;

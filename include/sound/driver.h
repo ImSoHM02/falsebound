@@ -54,7 +54,7 @@ int sd_group_reset(int group);
  * least 5) the volume moves to `volume` (clamped to 0..0x7F). `flags` 0x8000 stops the voice when the fade ends,
  * 0x1000 only clears its "fading" state; returns 1 when a matching voice was found.
  */
-int sd_sound_fade(u16 id, int time, int volume, int flags);
+int sd_sound_fade(u16 id, s32 time, int volume, int flags);
 /*
  * 0x800E0F68: play sound `index` (a u8, below the bank's sound count) of the bank held by `group`, unless it is
  * already playing; the voice's volume is the group's volume scaled by the volume at +0x325B8. Returns 1 when the

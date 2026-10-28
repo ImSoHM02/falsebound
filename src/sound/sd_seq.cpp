@@ -94,7 +94,7 @@ static inline int snd_seq_run(u16* p, int key)
  */
 static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 {
-    int time;
+    s32 time;
     int key;
     u16* p;
     int en;
