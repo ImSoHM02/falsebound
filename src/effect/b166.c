@@ -165,7 +165,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x1E:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 0.5f;
         for (i = 0; i < 10; i++) {
             w->loops[i].life_max = 0x36;
@@ -255,7 +255,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.delay = 0;
         w->shake.amp = 0.800000012f;
         w->shake.factor = 0.0f;
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 20.0f;
         w->light.life_max = 0x40;
         w->light.life = 0x40;

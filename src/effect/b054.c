@@ -147,7 +147,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x21:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         w->streak.life_max = 0x18;
         w->streak.life = 0x18;

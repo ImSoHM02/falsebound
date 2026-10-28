@@ -1208,7 +1208,7 @@ static void fx_b179_glow_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
     prim_set_flag_bits(&p3.hdr, 0x40000);
     w->cap = (GameTexBuf*)model_capture_simple(w->target, 0);
     if (w->cap != NULL) {
-        fn_8009784C();
+        model_capture_end();
     }
     w->cap = (GameTexBuf*)fx_tex_slot_get(3);
     efb_tex_capture(w->cap, 0, 1);

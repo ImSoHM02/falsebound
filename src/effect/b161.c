@@ -184,7 +184,7 @@ s32 _unresolved(void* arg, s32 cmd)
         battle_model_get_rot(w->target, &tv);
         w->ang0 = tv.y;
         battle_model_center(w->target, &p1);
-        fn_800AD180(w->source, &p0);
+        battle_model_front_point(w->source, &p0);
         d.x = p0.x - p1.x;
         d.z = p0.z - p1.z;
         d.y = 0.0f;

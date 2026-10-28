@@ -117,7 +117,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
     case 0x61:
     case 0x68:
         fired = 1;
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 13.0f;
         for (k = 0; k < 5; k++) {
             slot = fx_find_free_tail2(w->tails, 24);

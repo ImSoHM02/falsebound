@@ -144,7 +144,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x5E:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 0.0f;
         w->discs[0].life_max = 0x2C;
         w->discs[0].life = 0x2C;
@@ -245,7 +245,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x5E && w->frame < 0x88) {
         hgt = 120.0f + (f32)((rand() >> 4) % 40 * 200 - 0xFA0) / 100.0f;
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 0.0f;
         v.x = v.x + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
         v.z = v.z + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
@@ -276,7 +276,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame == 0x88) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         for (j = 0; j < 10; j++) {
             slot = fx_find_free_bolt(w->bolts, 10);

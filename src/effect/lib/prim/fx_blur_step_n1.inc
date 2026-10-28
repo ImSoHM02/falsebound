@@ -48,7 +48,7 @@ static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)
             continue;
         }
         if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) { /* the original passes the model slot that battle_mon_model_slot leaves in r3 */
-            fn_8009784C();
+            model_capture_end();
         }
         if (i < count - 1) {
             continue;

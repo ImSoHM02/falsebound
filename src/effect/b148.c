@@ -171,7 +171,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x24:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         battle_model_center(w->target, &va);
         dx = v.x - va.x;
         dz = v.z - va.z;
@@ -323,7 +323,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 60.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            fn_800AD180(w->source, &w->discs[slot].pos);
+            battle_model_front_point(w->source, &w->discs[slot].pos);
             w->discs[slot].pos.y = 15.0f;
         }
         w->light.life_max = 0x1E;

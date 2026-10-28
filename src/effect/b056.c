@@ -117,7 +117,7 @@ s32 _unresolved(B056Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x1F: {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;

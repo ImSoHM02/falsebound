@@ -364,7 +364,7 @@ s32 model_is_loaded(s32 slot);         /* loaded (state >= 0) */
 s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale); /* sphere test of the model against the near/far planes and the 640x480 screen */
 void model_draw_afterimages(s32 slot); /* draw and age the afterimages of `slot` (< 0: all with flag10), then flush */
 s32 model_spawn_afterimage(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag); /* start an afterimage */
-void fn_8009784C(void);       /* model_pass_end */
+void model_capture_end(void);       /* model_pass_end */
 void* fx_tex_slot_get(s32 index); /* tex_slot_get */
 void* model_capture(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, GXColor* color_b, u8* mask, void (*cb)(void),
                   void (*cb2)(void), s32 flag); /* draw one model now */

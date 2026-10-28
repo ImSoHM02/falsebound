@@ -173,7 +173,7 @@ s32 _unresolved(void* arg, s32 cmd)
             p.x -= 7.0f;
         }
         PSMTXMultVec(m, &p, &p);
-        fn_800AD180(w->source, &va);
+        battle_model_front_point(w->source, &va);
         p.x += va.x;
         p.y = 14.0f;
         p.z += va.z;

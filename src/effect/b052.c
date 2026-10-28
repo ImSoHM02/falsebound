@@ -117,7 +117,7 @@ s32 _unresolved(B052Work* w, s32 cmd)
     switch (w->frame) {
     case 0x2E:
     case 0x20:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         for (k = 0; k < 20; k++) {
             slot = fx_find_free_mote(w->motes, 40);

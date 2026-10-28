@@ -146,7 +146,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x1D:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         slot = fx_find_free_disc(w->discs, 2);
         if (slot >= 0) {

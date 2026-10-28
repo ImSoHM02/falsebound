@@ -162,7 +162,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->prisms[0].c1 = c_pr_b;
         break;
     case 0x60:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         w->beams[0].life_max = 0x1A;
         w->beams[0].life = 0x1A;

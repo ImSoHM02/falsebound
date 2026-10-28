@@ -194,7 +194,7 @@ typedef struct BattleState {
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (battle_cam_push_out) */
     /* 0x3B8 */ Vec cam_center;       /* centre of the region the camera has to stay in (battle_cam_frame; the radius is ArenaDef.cam_max) */
-    /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (fn_800AD180 turns it into the facing of the effect: math_dir_to_euler, yaw + pi) */
+    /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (battle_model_front_point turns it into the facing of the effect: math_dir_to_euler, yaw + pi) */
     /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
     /* 0x3D4 */ s32 acting_latch;
     /* 0x3D8 */ s32 unk3D8;

@@ -167,7 +167,7 @@ s32 _unresolved(u8* np, s32 cmd)
         }
         break;
     case 0x2A:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 0.5f;
         for (i = 0; i < 0x20; i++) {
             cn = &w->cones[i];
@@ -207,7 +207,7 @@ s32 _unresolved(u8* np, s32 cmd)
         }
         break;
     case 0x6E:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 20.0f;
         w->light.life_max = 0x2A;
         w->light.life = 0x2A;

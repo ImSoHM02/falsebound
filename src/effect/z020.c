@@ -558,12 +558,12 @@ static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             /* The original keeps the model's draw result (a pointer, only tested for NULL) in the picture's texture slot,
              * which the screen copy below overwrites; on PC that slot is a 32-bit texture handle. */
             if (model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
-                fn_8009784C();
+                model_capture_end();
             }
 #else
             w->tex[6] = (GameTexBuf*)model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0);
             if (w->tex[6] != NULL) {
-                fn_8009784C();
+                model_capture_end();
             }
 #endif
             cam_pop();

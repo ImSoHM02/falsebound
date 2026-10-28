@@ -51,7 +51,7 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
             slot = battle_mon_model_slot(side, mon);
         }
         if (model_capture_simple(slot, 0) != NULL) {
-            fn_8009784C();
+            model_capture_end();
         }
         tex = (GameTexBuf*)fx_tex_slot_get(3);
         efb_tex_capture(tex, 0, 1);

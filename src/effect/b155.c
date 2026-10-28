@@ -106,7 +106,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->light.handle = w->target;
         break;
     case 0x2A:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 10.0f;
         slot = fx_find_free_disc(w->discs, 0x19);
         w->discs[slot].life_max = 0x19;
@@ -188,7 +188,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
     }
     if (w->frame >= 0x2A && w->frame < 0x42) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 10.0f;
         for (g = 0; g < 6; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
@@ -211,7 +211,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
     }
     if (w->frame == 0x42) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 10.0f;
         for (g = 0; g < 8; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);

@@ -631,7 +631,7 @@ static void fx_bgd_portrait_draw_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
             anim.chan[0].frame = frame;
             w->cap = (GameTexBuf*)model_capture(w->slot[i], &anim, &xf, -1, NULL, NULL, NULL, NULL, 0);
             if (w->cap != NULL) {
-                fn_8009784C();
+                model_capture_end();
             }
             cam_pop();
         }

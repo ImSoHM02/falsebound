@@ -38,7 +38,7 @@ static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch
     battle_mask_pop(&w->mask, &w->side, &w->mon);
     w->model = battle_mon_model_slot(w->side, w->mon);
     w->tex = (GameTexBuf*)model_capture_simple(w->model, 0);
-    fn_8009784C();
+    model_capture_end();
     fx_quad_texture(&q.q, w->tex, 4, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     for (i = 0; i < 4; i++) {
         q.q.v[0].color.r = w->color.r;

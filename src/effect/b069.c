@@ -146,7 +146,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x29:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         w->discs[0].life_max = 0x1D;
         w->discs[0].life = 0x1D;

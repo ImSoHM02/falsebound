@@ -62,7 +62,7 @@ static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratc
     battle_mask_pop(&w->mask, &w->side, &w->mon);
     w->slot = battle_mon_model_slot(w->side, w->mon);
     w->tex = (GameTexBuf*)model_capture_simple(w->slot, 0);
-    fn_8009784C();
+    model_capture_end();
     fx_quad_texture(&q.q, w->tex, 4, 0, w->blend, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     p3.v[0].color.r = w->col[0];
     p3.v[0].color.g = w->col[1];

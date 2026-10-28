@@ -4236,192 +4236,192 @@ const SkillDef skill_defs[SKILL_COUNT] = {
 };
 
 /* names of the skill cards (not referenced by any code in main.dll's own functions); the strings follow the table */
-extern const char lbl_80178D08[];
-extern const char lbl_80178D18[];
-extern const char lbl_80178D24[];
-extern const char lbl_80178D30[];
-extern const char lbl_80178D43[];
-extern const char lbl_80178D58[];
-extern const char lbl_80178D68[];
-extern const char lbl_80178D75[];
-extern const char lbl_80178D84[];
-extern const char lbl_80178D98[];
-extern const char lbl_80178DA6[];
-extern const char lbl_80178DB2[];
-extern const char lbl_80178DBE[];
-extern const char lbl_80178DD1[];
-extern const char lbl_80178DE1[];
-extern const char lbl_80178DF4[];
-extern const char lbl_80178DFB[];
-extern const char lbl_80178E03[];
-extern const char lbl_80178E11[];
-extern const char lbl_80178E1E[];
-extern const char lbl_80178E35[];
-extern const char lbl_80178E3C[];
-extern const char lbl_80178E45[];
-extern const char lbl_80178E51[];
-extern const char lbl_80178E6B[];
-extern const char lbl_80178E7F[];
-extern const char lbl_80178E8A[];
-extern const char lbl_80178E9E[];
-extern const char lbl_80178EAD[];
-extern const char lbl_80178EB2[];
-extern const char lbl_80178EBF[];
-extern const char lbl_80178ECC[];
-extern const char lbl_80178EDE[];
-extern const char lbl_80178EF7[];
-extern const char lbl_80178F11[];
-extern const char lbl_80178F28[];
-extern const char lbl_80178F3A[];
-extern const char lbl_80178F47[];
-extern const char lbl_80178F58[];
-extern const char lbl_80178F65[];
-extern const char lbl_80178F72[];
-extern const char lbl_80178F7E[];
-extern const char lbl_80178F8B[];
-extern const char lbl_80178F9A[];
-extern const char lbl_80178FA2[];
-extern const char lbl_80178FB2[];
-extern const char lbl_80178FC5[];
-extern const char lbl_80178FD0[];
-extern const char lbl_80178FDE[];
-extern const char lbl_80178FEE[];
-extern const char lbl_80179000[];
-extern const char lbl_8017900D[];
-extern const char lbl_80179018[];
-extern const char lbl_80179027[];
-extern const char lbl_80179030[];
-extern const char lbl_8017903D[];
-extern const char lbl_8017904D[];
-extern const char lbl_80179057[];
-extern const char lbl_80179063[];
-extern const char lbl_80179070[];
-extern const char lbl_8017907D[];
+extern const char skill_name_legendary_sword[];
+extern const char skill_name_dark_energy[];
+extern const char skill_name_beast_fangs[];
+extern const char skill_name_laser_cannon_armor[];
+extern const char skill_name_silver_bow_and_arrow[];
+extern const char skill_name_dragon_treasure[];
+extern const char skill_name_cyber_shield[];
+extern const char skill_name_violet_crystal[];
+extern const char skill_name_book_of_secret_arts[];
+extern const char skill_name_black_pendant[];
+extern const char skill_name_chaos_blaze[];
+extern const char skill_name_solar_shine[];
+extern const char skill_name_bless_of_moonlight[];
+extern const char skill_name_power_of_nature[];
+extern const char skill_name_dragon_capture_jar[];
+extern const char skill_name_raimei[];
+extern const char skill_name_raigeki[];
+extern const char skill_name_blue_medicine[];
+extern const char skill_name_red_medicine[];
+extern const char skill_name_goblins_secret_remedy[];
+extern const char skill_name_sparks[];
+extern const char skill_name_hinotama[];
+extern const char skill_name_final_flame[];
+extern const char skill_name_swords_of_revealing_light[];
+extern const char skill_name_spellbinding_circle[];
+extern const char skill_name_metalmorph[];
+extern const char skill_name_black_luster_ritual[];
+extern const char skill_name_monster_reborn[];
+extern const char skill_name_yami[];
+extern const char skill_name_magic_jammer[];
+extern const char skill_name_black_shield[];
+extern const char skill_name_call_of_the_grave[];
+extern const char skill_name_gift_of_the_mystical_elf[];
+extern const char skill_name_dian_keto_the_cure_master[];
+extern const char skill_name_sword_of_dragons_soul[];
+extern const char skill_name_enchanted_javelin[];
+extern const char skill_name_shadow_spell[];
+extern const char skill_name_mesmeric_control[];
+extern const char skill_name_gravity_bind[];
+extern const char skill_name_mirror_force[];
+extern const char skill_name_mirror_wall[];
+extern const char skill_name_quick_attack[];
+extern const char skill_name_polymerization[];
+extern const char skill_name_riryoku[];
+extern const char skill_name_dragonic_attack[];
+extern const char skill_name_super_rejuvenation[];
+extern const char skill_name_snake_fang[];
+extern const char skill_name_dragonic_fury[];
+extern const char skill_name_deal_of_phantom[];
+extern const char skill_name_destruction_punch[];
+extern const char skill_name_electro_whip[];
+extern const char skill_name_mage_power[];
+extern const char skill_name_germ_infection[];
+extern const char skill_name_multiply[];
+extern const char skill_name_slifers_orb[];
+extern const char skill_name_soul_of_obelisk[];
+extern const char skill_name_eye_of_ra[];
+extern const char skill_name_shock_shell[];
+extern const char skill_name_wormhole[];
+extern const char skill_name_ancient_jar[];
+extern const char skill_name_cocoon_of_evolution[];
 const char* const skill_dev_names[SKILL_COUNT] = {
-    lbl_80178D08,
-    lbl_80178D18,
-    lbl_80178D24,
-    lbl_80178D30,
-    lbl_80178D43,
-    lbl_80178D58,
-    lbl_80178D68,
-    lbl_80178D75,
-    lbl_80178D84,
-    lbl_80178D98,
-    lbl_80178DA6,
-    lbl_80178DB2,
-    lbl_80178DBE,
-    lbl_80178DD1,
-    lbl_80178DE1,
-    lbl_80178DF4,
-    lbl_80178DFB,
-    lbl_80178E03,
-    lbl_80178E11,
-    lbl_80178E1E,
-    lbl_80178E35,
-    lbl_80178E3C,
-    lbl_80178E45,
-    lbl_80178E51,
-    lbl_80178E6B,
-    lbl_80178E7F,
-    lbl_80178E8A,
-    lbl_80178E9E,
-    lbl_80178EAD,
-    lbl_80178EB2,
-    lbl_80178EBF,
-    lbl_80178ECC,
-    lbl_80178EDE,
-    lbl_80178EF7,
-    lbl_80178F11,
-    lbl_80178F28,
-    lbl_80178F3A,
-    lbl_80178F47,
-    lbl_80178F58,
-    lbl_80178F65,
-    lbl_80178F72,
-    lbl_80178F7E,
-    lbl_80178F8B,
-    lbl_80178F9A,
-    lbl_80178FA2,
-    lbl_80178FB2,
-    lbl_80178FC5,
-    lbl_80178FD0,
-    lbl_80178FDE,
-    lbl_80178FEE,
-    lbl_80179000,
-    lbl_8017900D,
-    lbl_80179018,
-    lbl_80179027,
-    lbl_80179030,
-    lbl_8017903D,
-    lbl_8017904D,
-    lbl_80179057,
-    lbl_80179063,
-    lbl_80179070,
-    lbl_8017907D,
+    skill_name_legendary_sword,
+    skill_name_dark_energy,
+    skill_name_beast_fangs,
+    skill_name_laser_cannon_armor,
+    skill_name_silver_bow_and_arrow,
+    skill_name_dragon_treasure,
+    skill_name_cyber_shield,
+    skill_name_violet_crystal,
+    skill_name_book_of_secret_arts,
+    skill_name_black_pendant,
+    skill_name_chaos_blaze,
+    skill_name_solar_shine,
+    skill_name_bless_of_moonlight,
+    skill_name_power_of_nature,
+    skill_name_dragon_capture_jar,
+    skill_name_raimei,
+    skill_name_raigeki,
+    skill_name_blue_medicine,
+    skill_name_red_medicine,
+    skill_name_goblins_secret_remedy,
+    skill_name_sparks,
+    skill_name_hinotama,
+    skill_name_final_flame,
+    skill_name_swords_of_revealing_light,
+    skill_name_spellbinding_circle,
+    skill_name_metalmorph,
+    skill_name_black_luster_ritual,
+    skill_name_monster_reborn,
+    skill_name_yami,
+    skill_name_magic_jammer,
+    skill_name_black_shield,
+    skill_name_call_of_the_grave,
+    skill_name_gift_of_the_mystical_elf,
+    skill_name_dian_keto_the_cure_master,
+    skill_name_sword_of_dragons_soul,
+    skill_name_enchanted_javelin,
+    skill_name_shadow_spell,
+    skill_name_mesmeric_control,
+    skill_name_gravity_bind,
+    skill_name_mirror_force,
+    skill_name_mirror_wall,
+    skill_name_quick_attack,
+    skill_name_polymerization,
+    skill_name_riryoku,
+    skill_name_dragonic_attack,
+    skill_name_super_rejuvenation,
+    skill_name_snake_fang,
+    skill_name_dragonic_fury,
+    skill_name_deal_of_phantom,
+    skill_name_destruction_punch,
+    skill_name_electro_whip,
+    skill_name_mage_power,
+    skill_name_germ_infection,
+    skill_name_multiply,
+    skill_name_slifers_orb,
+    skill_name_soul_of_obelisk,
+    skill_name_eye_of_ra,
+    skill_name_shock_shell,
+    skill_name_wormhole,
+    skill_name_ancient_jar,
+    skill_name_cocoon_of_evolution,
 };
 
-const char lbl_80178D08[] = "Legendary Sword";
-const char lbl_80178D18[] = "Dark Energy";
-const char lbl_80178D24[] = "Beast Fangs";
-const char lbl_80178D30[] = "Laser Cannon Armor";
-const char lbl_80178D43[] = "Silver Bow and Arrow";
-const char lbl_80178D58[] = "Dragon Treasure";
-const char lbl_80178D68[] = "Cyber Shield";
-const char lbl_80178D75[] = "Violet Crystal";
-const char lbl_80178D84[] = "Book of Secret Arts";
-const char lbl_80178D98[] = "Black Pendant";
-const char lbl_80178DA6[] = "Chaos Blaze";
-const char lbl_80178DB2[] = "Solar Shine";
-const char lbl_80178DBE[] = "Bless of Moonlight";
-const char lbl_80178DD1[] = "Power of Nature";
-const char lbl_80178DE1[] = "Dragon Capture Jar";
-const char lbl_80178DF4[] = "Raimei";
-const char lbl_80178DFB[] = "Raigeki";
-const char lbl_80178E03[] = "Blue Medicine";
-const char lbl_80178E11[] = "Red Medicine";
-const char lbl_80178E1E[] = "Goblin's Secret Remedy";
-const char lbl_80178E35[] = "Sparks";
-const char lbl_80178E3C[] = "Hinotama";
-const char lbl_80178E45[] = "Final Flame";
-const char lbl_80178E51[] = "Swords of Revealing Light";
-const char lbl_80178E6B[] = "Spellbinding Circle";
-const char lbl_80178E7F[] = "Metalmorph";
-const char lbl_80178E8A[] = "Black Luster Ritual";
-const char lbl_80178E9E[] = "Monster Reborn";
-const char lbl_80178EAD[] = "Yami";
-const char lbl_80178EB2[] = "Magic Jammer";
-const char lbl_80178EBF[] = "Black Shield";
-const char lbl_80178ECC[] = "Call of the Grave";
-const char lbl_80178EDE[] = "Gift of The Mystical Elf";
-const char lbl_80178EF7[] = "Dian Keto the Cure Master";
-const char lbl_80178F11[] = "Sword of Dragon's Soul";
-const char lbl_80178F28[] = "Enchanted Javelin";
-const char lbl_80178F3A[] = "Shadow Spell";
-const char lbl_80178F47[] = "Mesmeric Control";
-const char lbl_80178F58[] = "Gravity Bind";
-const char lbl_80178F65[] = "Mirror Force";
-const char lbl_80178F72[] = "Mirror Wall";
-const char lbl_80178F7E[] = "Quick Attack";
-const char lbl_80178F8B[] = "Polymerization";
-const char lbl_80178F9A[] = "Riryoku";
-const char lbl_80178FA2[] = "Dragonic Attack";
-const char lbl_80178FB2[] = "Super Rejuvenation";
-const char lbl_80178FC5[] = "Snake Fang";
-const char lbl_80178FD0[] = "Dragonic Fury";
-const char lbl_80178FDE[] = "Deal of Phantom";
-const char lbl_80178FEE[] = "Destruction Punch";
-const char lbl_80179000[] = "Electro-Whip";
-const char lbl_8017900D[] = "Mage Power";
-const char lbl_80179018[] = "Germ Infection";
-const char lbl_80179027[] = "Multiply";
-const char lbl_80179030[] = "Slifer's Orb";
-const char lbl_8017903D[] = "Soul of Obelisk";
-const char lbl_8017904D[] = "Eye of Ra";
-const char lbl_80179057[] = "Shock Shell";
-const char lbl_80179063[] = "ワームホール";
-const char lbl_80179070[] = "こだいのつぼ";
-const char lbl_8017907D[] = "Cocoon of Evolution";
+const char skill_name_legendary_sword[] = "Legendary Sword";
+const char skill_name_dark_energy[] = "Dark Energy";
+const char skill_name_beast_fangs[] = "Beast Fangs";
+const char skill_name_laser_cannon_armor[] = "Laser Cannon Armor";
+const char skill_name_silver_bow_and_arrow[] = "Silver Bow and Arrow";
+const char skill_name_dragon_treasure[] = "Dragon Treasure";
+const char skill_name_cyber_shield[] = "Cyber Shield";
+const char skill_name_violet_crystal[] = "Violet Crystal";
+const char skill_name_book_of_secret_arts[] = "Book of Secret Arts";
+const char skill_name_black_pendant[] = "Black Pendant";
+const char skill_name_chaos_blaze[] = "Chaos Blaze";
+const char skill_name_solar_shine[] = "Solar Shine";
+const char skill_name_bless_of_moonlight[] = "Bless of Moonlight";
+const char skill_name_power_of_nature[] = "Power of Nature";
+const char skill_name_dragon_capture_jar[] = "Dragon Capture Jar";
+const char skill_name_raimei[] = "Raimei";
+const char skill_name_raigeki[] = "Raigeki";
+const char skill_name_blue_medicine[] = "Blue Medicine";
+const char skill_name_red_medicine[] = "Red Medicine";
+const char skill_name_goblins_secret_remedy[] = "Goblin's Secret Remedy";
+const char skill_name_sparks[] = "Sparks";
+const char skill_name_hinotama[] = "Hinotama";
+const char skill_name_final_flame[] = "Final Flame";
+const char skill_name_swords_of_revealing_light[] = "Swords of Revealing Light";
+const char skill_name_spellbinding_circle[] = "Spellbinding Circle";
+const char skill_name_metalmorph[] = "Metalmorph";
+const char skill_name_black_luster_ritual[] = "Black Luster Ritual";
+const char skill_name_monster_reborn[] = "Monster Reborn";
+const char skill_name_yami[] = "Yami";
+const char skill_name_magic_jammer[] = "Magic Jammer";
+const char skill_name_black_shield[] = "Black Shield";
+const char skill_name_call_of_the_grave[] = "Call of the Grave";
+const char skill_name_gift_of_the_mystical_elf[] = "Gift of The Mystical Elf";
+const char skill_name_dian_keto_the_cure_master[] = "Dian Keto the Cure Master";
+const char skill_name_sword_of_dragons_soul[] = "Sword of Dragon's Soul";
+const char skill_name_enchanted_javelin[] = "Enchanted Javelin";
+const char skill_name_shadow_spell[] = "Shadow Spell";
+const char skill_name_mesmeric_control[] = "Mesmeric Control";
+const char skill_name_gravity_bind[] = "Gravity Bind";
+const char skill_name_mirror_force[] = "Mirror Force";
+const char skill_name_mirror_wall[] = "Mirror Wall";
+const char skill_name_quick_attack[] = "Quick Attack";
+const char skill_name_polymerization[] = "Polymerization";
+const char skill_name_riryoku[] = "Riryoku";
+const char skill_name_dragonic_attack[] = "Dragonic Attack";
+const char skill_name_super_rejuvenation[] = "Super Rejuvenation";
+const char skill_name_snake_fang[] = "Snake Fang";
+const char skill_name_dragonic_fury[] = "Dragonic Fury";
+const char skill_name_deal_of_phantom[] = "Deal of Phantom";
+const char skill_name_destruction_punch[] = "Destruction Punch";
+const char skill_name_electro_whip[] = "Electro-Whip";
+const char skill_name_mage_power[] = "Mage Power";
+const char skill_name_germ_infection[] = "Germ Infection";
+const char skill_name_multiply[] = "Multiply";
+const char skill_name_slifers_orb[] = "Slifer's Orb";
+const char skill_name_soul_of_obelisk[] = "Soul of Obelisk";
+const char skill_name_eye_of_ra[] = "Eye of Ra";
+const char skill_name_shock_shell[] = "Shock Shell";
+const char skill_name_wormhole[] = "ワームホール";
+const char skill_name_ancient_jar[] = "こだいのつぼ";
+const char skill_name_cocoon_of_evolution[] = "Cocoon of Evolution";
 
 /* card number of each monster id (monster_card_number), 0 after the last entry */
 const u16 monster_card_numbers[0xBC] = {

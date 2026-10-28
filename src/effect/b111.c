@@ -142,7 +142,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
         break;
     case 0x17:
         w->blur[0].flags |= 0x80;
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 18.0f;
         w->beam.life_max = 0x1C;
         w->beam.life = 0x1C;

@@ -85,7 +85,7 @@ static void fx_bgd_portrait_draw(void)
             anim.set[0] = set;
             anim.chan[0].frame = frame;
             if (model_capture(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
-                fn_8009784C();
+                model_capture_end();
             }
             cam_pop();
         }

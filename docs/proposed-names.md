@@ -21,7 +21,7 @@ Names for what was still unnamed after the 2026-10-18 rename, by scope. Every ro
 |---|---|---|---|---|
 | 1. game and sound-driver functions `fn_800XXXXX` (757 in `symbols.txt`) | 757 | 711 | 46 | 0 |
 | 2. placeholder struct fields | 49 | 44 | 5 | about 230 `unk*` without evidence, all `pad*` |
-| 3. data labels `lbl_8XXXXXXX` used by game code | 137 | 126 | 11 | about 120 (the 50 scene offset tables, 60 skill-name strings, gxstate templates) |
+| 3. data labels `lbl_8XXXXXXX` used by game code | 137 | 126 | 11 | 8: lane SL286 named the 60 skill-name strings, the 50 scene offset tables and 2 gxstate colours; left: 3 `MissionDef` arrays, `lbl_8017AA38`, `lbl_8018CDF8`, `lbl_801BF6F0` and `lbl_801D1078` (port uses, table below) and the merged `event.c` blob `lbl_80181184`; the other gxstate template colours/UVs (`0x800EC9B0`-`0x800EC9D4`) are inside dtk's `lbl_800EC9AC` object and have no symbol |
 | 4. effect-module-local functions | 0 | 0 | 0 | all (not reached) |
 
 ### Still open after lane SL283 (2026-10-28)
@@ -42,8 +42,10 @@ The `sure` rows were applied on 2026-10-26; lane SL283 re-read the `?` rows and 
 | `fn_800B5EF8` / `fn_800B6414` | `battle_fx_special_attack` / `battle_fx_special_attack_weaken` | `port/tools/gen_pc_sources.py:137` (comment) | also still ambiguous: which one the player's special uses needs a check |
 | `lbl_801BF6F0` | `battle_menu_codes` | `port/docs/team-departure-notes.md:39` | glyph buffers of the command menu's skill rows (`battle_menu_row_build`) |
 | `CardMenu.unk1438` / `unk143C` | `cam_pitch` / `cam_yaw` | `port/src/port_autoplay.c:275`, `port/src/port_mouse_game.c:95`, `port/docs/mouse.md:260` | handbook 3.8 (C stick); the header comment says "yaw / pitch" for the pair: check `cmenu_update_camera` |
+| `lbl_80159118` / `lbl_80159D4C` / `lbl_8015A8F4` | `mission_defs_yugi` / `mission_defs_kaiba` / `mission_defs_joey` | `port/src/port_data_tables.c:82-84`, `:102-104` | the three `MissionDef` arrays of `mission_defs[story]` (22, 21, 10 entries; story 0 Yugi, 1 Kaiba, 2 Joey) |
+| `lbl_8017AA38` | `cmenu_slot_order` | `port/docs/mouse.md:156` | `{ 1, 0, 2, 0 }`: the formation's monster slot for each listed position (`m->sel`) |
 
-**Called from effect modules** (left while the effect lanes rename there): `fn_8009784C` `model_capture_end` (`model_pass_end()` wrapper after module model captures; 11 modules), `fn_800AD180` `battle_model_front_point` (`battle_mon_edge_point` with the battle camera's facing; 64 modules).
+(The two effect-module callees `model_capture_end` and `battle_model_front_point` were applied by lane SL286.)
 
 **Not provable yet:** `fn_800A6D40` (`game_get_unk25B`: getter of `GameData.unk25B`; still missing what region A's `mode_type` values mean), `GameData.unk25B` and `BattleState.unk3F4` (kept: unknown meaning, and a word with several jobs).
 
