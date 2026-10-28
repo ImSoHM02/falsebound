@@ -3282,11 +3282,11 @@ the 12 into the later loads instead (`lwz 12(rP)`). The function already writes 
 indexed field address at a large constant offset start the same way (`g_sd->stream[g_sd->ev_stream].f10` in
 `sd_stream_arq_cb`: `add @282,..; addi @282,@282,0x1690` in the initial code, folded into the load later).
 
-Allocator rules checked on the matched corpus of the source-pattern catalogue (lane SL301, 800 exact functions
+Allocator rules checked on the matched corpus of the source-pattern catalogue (lane SL301, 801 exact functions
 from map, battle, hud, the other game units, the sound driver and the effect modules; counts are pairs or cases
-that agree / all): frontend temps numbered in reverse `@` order (386,290/386,290 pairs), every `@` temp above
-every named local (624/624 functions), parameters below the named locals (603/603), named locals in reverse
-declaration order (598/604 functions; the rest are block-scope locals), the coalesced node always the higher
+that agree / all): frontend temps numbered in reverse `@` order (386,443/386,443 pairs), every `@` temp above
+every named local (625/625 functions), parameters below the named locals (604/604), named locals in reverse
+declaration order (599/605 functions; the rest are block-scope locals), the coalesced node always the higher
 number (385/385), copies between two temps coalesced unless they interfere (415/421), a named local or parameter
 never coalesced with another virtual register (169 refused, 0 coalesced; 238 merged into machine registers),
 constant CSE (`li` rewritten as `mr` from a register holding the constant) never into a named local (173, 0
