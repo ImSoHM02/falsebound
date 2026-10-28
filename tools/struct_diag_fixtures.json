@@ -62,7 +62,7 @@
    "memory/reread"
   ],
   "lever": "read back",
-  "note": "lane G9: latch mask reads the stored unk3D8 back"
+  "note": "lane G9: latch mask reads the stored targets back"
  },
  {
   "commit": "dc4018b9^",

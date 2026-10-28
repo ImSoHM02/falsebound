@@ -109,7 +109,7 @@ s32 battle_side_set_army_slot(s32 side, s32 slot);             /* BattleSide.arm
  * battle_menu_row_build. Statically initialised (.data at 0x8018C3E8), the code only changes `enabled` and, in row 1, `text`.
  */
 typedef struct BattleMenuEntry {
-    /* 0x00 */ u16 unk0;
+    /* 0x00 */ u16 button;   /* pad button bit that picks the entry (battle_turn_step: pressed & button, then a switch on it) */
     /* 0x02 */ u8 enabled : 1; /* set by battle_menu_row_build from the availability mask */
     /* 0x02 */ u8 kind : 7;    /* the style passed to the text routines; 0, 1 and 3 have meanings in battle_menu_row_build */
     /* 0x03 */ u8 pad3;
@@ -213,7 +213,7 @@ s32 battle_mon_status_mask(s32 side, s32 mon); /* bit mask of the status effects
 
 /* Batch 4 (battle_flee_roll onwards). */
 s32 battle_flee_roll(s32 side); /* 1 with a chance of (sum of the side's (255 - MonsterStats.initiative) minus the other side's), 0..100 percent */
-s32 battle_result(s32* out); /* who won: 0/1 = that side, 2 = draw; *out = 1 both sides alive, -1 none, 0 otherwise; a side with BattleSide.unk_b2 set has given up */
+s32 battle_result(s32* out); /* who won: 0/1 = that side, 2 = draw; *out = 1 both sides alive, -1 none, 0 otherwise; a side with BattleSide.fled set has given up */
 s32 battle_count_toward(s32 step, u16* target, u16* cur); /* move *cur towards *target by at most step; 1 if it changed */
 void battle_hp_display_update(void); /* battle_count_toward for the shown hp of every monster (step = hp_max / 32) */
 void battle_score_display_update(void); /* move BattleSide.score_shown towards score by at most 10, both sides */
@@ -222,12 +222,12 @@ s32 battle_mon_regrow(s32 side, s32 mon); /* recompute the monster's roster reco
 s32 battle_marshal_exp_display_step(s32 side); /* battle_count_toward on the marshal's experience */
 void battle_add_marshal_exp(s32 side, s32 add); /* add to the marshal's experience in the army slot, capped at 0xFFFF */
 s32 battle_marshal_regrow(s32 side); /* recompute the marshal record at its displayed experience (marshal_grow) */
-void battle_exp_catch_up(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via battle_add_exp; they all drop to 0 hp if the lead is defeated */
+void battle_exp_catch_up(s32 side); /* experience catch-up: the monsters listed in BattleSide.merged_mask get experience to reach the lead monster's (BattleSide.merged_into), via battle_add_exp; they all drop to 0 hp if the lead is defeated */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
 s32 battle_compare(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
 s32 battle_ai_maybe_wait(s32 side, s32 mon); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by battle_ai_choose but unused */
 s32 battle_ai_maybe_guard(s32 side, s32 mon); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done); the arguments are unused */
-s32 battle_ai_skill_card(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
+s32 battle_ai_skill_card(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.targets), the skill slot and phase 0x12; 1 if one was chosen */
 s32 battle_ai_special(s32 side, s32 mon); /* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy or has a value): sets the target mask, phase 0x12; 1 if chosen */
 s32 battle_ai_attack(s32 side, s32 mon); /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target mask and phase 0x12; 0 if no target */
 s32 battle_ai_cure(s32 side, s32 mon); /* AI: cure a status of the own side with the special attack or a skill card of effect 3; 1 if chosen */

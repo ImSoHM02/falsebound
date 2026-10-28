@@ -6069,9 +6069,9 @@ void map_draw_pointer_arrow(HudXform* t)
         q.tag = 0x58;
         q.layers = 3;
         q.extra = 0;
-        q.unkC = 0x9B9B9B9B;
-        q.unk8 = 0;
-        q.unk4 = 0;
+        q.vtx_prog_lo = 0x9B9B9B9B;
+        q.vtx_prog_hi = 0;
+        q.next = 0;
         prim_set_blend_mode((GfxPrim*) &q, 1);
         prim_set_mtx((GfxPrim*) &q, 1);
         q.v[0].color.r = 0x80;
