@@ -3315,7 +3315,14 @@ a conditional assignment whose test reads the caller's `time` (`cmpwi r21,5`), w
 instead, which loop-invariant code motion hoists out of the loop as an extra `mr`. So the declared type `s32`
 versus `int` of a local or parameter is a real source difference wherever a copy of it is read: a value whose
 copy survives in the target but is propagated in ours (or the reverse) can be a `long` declared as `int` (or the
-reverse). The `u32`/`unsigned int` pair is the same split for unsigned values (not yet probed).
+reverse). The `u32`/`unsigned int` pair is the same split for unsigned values (not yet probed). It matters only
+where the copy's destination is written again (an inline parameter the callee clamps, a local with a second
+assignment): a named copy with a single definition (`s32 ms = marshal_step;` in `battle_affinity_drift`) is
+removed by the backend's copy propagation in either type (identical code). Toy: `long b = a; h(); if (k) { if (b <
+5) b = 5; } return gl(b, a);` tests `b` (`cmpwi r31,5`), the `int` version tests `a` (`cmpwi r29,5`). A related
+frontend fact from `sd_group_sound_fade`: a parameter write at the top of the function (`slot &= 0xFF;`) is
+forwarded into its use in the following loop and hoisted as a new temp, while the same write inside the loop
+stays a definition of the parameter's own register.
 
 ---
 
