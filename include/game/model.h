@@ -60,7 +60,8 @@ typedef struct SceneCamera {
 /*
  * One light set of the archive: the light descriptions (a chain) and an animation list. Archive-resident (PC port
  * rule 4); nothing in the game reads it, the port's archive loader converts it for completeness. 83 of the 1,277
- * light sets on the disc have an animation list, whose type has not been worked out.
+ * light sets on the disc have an animation list, whose type has not been worked out. No code reads the light sets at all
+ * (every light is built in RAM; handbook 2.5).
  */
 typedef struct SceneLightSet {
     /* 0x00 */ HSD_LightDesc* light;
