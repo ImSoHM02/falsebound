@@ -1649,3 +1649,25 @@ Lane N1's `?` rows (`docs/proposed-names.md`) re-read against the code: 46 symbo
 | `lbl_8018C339` | `gxcache_point_offs` | `gxstate.c` |
 | `lbl_8018E268` | `sd_seq_empty` | `sd_seq.cpp` |
 | `unk1088` | `msg_window_flags` | `MapScene` field (`map_types.h`) |
+
+## Struct fields of hud.h and battle headers (lane SL285, 2026-10-28)
+
+| Struct | Offset | Old | New | Evidence (short) |
+|---|---|---|---|---|
+| `HudQuad4`, `HudQuad2`, `HudQuadC`, `HudLineQ`, `HudLineC`, `HudQuadCT` (`hud.h`) | 0x04 | `unk4` | `next` | always stored 0 when the prim is built; `GfxPrim.next` at the same offset (ordering-table link) |
+| same six | 0x08 (console) | `unk8` | `vtx_prog_hi` | high word of `GfxPrim.vtx_prog` (0, or 9 for the 4-vertex textured quad's `0x9_D9D9D9DB`) |
+| same six | 0x0C (console) | `unkC` | `vtx_prog_lo` | low word of `vtx_prog`: `0x99B`, `0x9B9B`, `0x9D9DB`, `0x9B9B9B9B`, `0xD9D9D9DB` stores |
+| `BattleMenuEntry` (`battle.h`) | 0x00 | `unk0` | `button` | `battle_turn_step`: `pressed & e->button`, then `switch (e->button)`; table values are single pad bits |
+| `BattleSide` | 0x0D5 | `unkD5` | `merged_mask` | `battle_fx_summon` stores the combiners' mask (0xFF for a god); `battle_exp_catch_up` walks it |
+| `BattleSide` | 0x0D6 | `unkD6` | `merged_into` | summon stores `mon`; `battle_exp_catch_up` reads `monster[merged_into]` as the lead |
+| `BattleSide` | 0x110 bit 2 | `unk_b2` | `fled` | set when `battle_flee_roll` succeeds (phase 0x74); `battle_result` treats it as giving up |
+| `BattleState` | 0x3D8 | `unk3D8` | `targets` | target mask passed to `effect_start_simple` and every `battle_run_*`; set by the target filters |
+| `BattleState` | 0x3DC | `unk3DC` | `menu_actor` | `battle_update` stores the player's acting mask; the HUD builds the command menu rows for it |
+| `BattleState` | 0x3E0 | `unk3E0` | `banner_actor` | `battle_draw_command_banner` pops its monster from it |
+| `BattleState` | 0x3E8 | `unk3E8` | `excluded` | `excluded & ~pick` stores; ORed with `acting_latch \| targets` for the camera |
+| `BattleState` | 0x3EC | `unk3EC` | `roll_mask` | bits ORed in where `battle_target_dodges` / `battle_special_attack_lands` / `battle_special_lands` return true |
+| `BattleState` | 0x409 | `unk409` | `hud_408_step` | +-0x10 set by the shoulder buttons, added to `hud_408` every frame |
+| `BattleState` | 0x412 | `unk412` | `banner_fade` | 0..0x80 fade, passed as `battle_draw_command_banner`'s alpha |
+| `BattleState` | 0x41B | `unk41B` | `dbg_overlay_saved` | `= dbg_overlay_get()` at init, `dbg_overlay_set(...)` later |
+
+Left: `HudMsgRef.unk0/unk4` (never read), `BattleMonster.unk2D`, `BattleSide.unkD7/unk10C/unk111`, `BattleState.unk3B2/unk41D` (padding or only zeroed), `BattleState.unk404[3]` (an array with three jobs: next phase, return phase, a HUD delay timer), `unk3F4` (ruled unnamed). Skipped because `port/` uses them: `unk3F0` (`port/docs/audio.md:313`), `unk3F8` (`port/src/port_loop.c:255`, `port/src/port_mouse_ui.c:572`), `unk3FC`/`unk3FD` (`port/src/port_autoplay.c:448`, `port/src/port_mouse_ui.c:584`), `unk416` (`port/src/port_autoplay.c:450`).
