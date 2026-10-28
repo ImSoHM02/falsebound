@@ -43,11 +43,11 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* The two starts are defined after _unresolved. */
 static s32 fx_rite_init(FxWaveCtl* ctl, s32 unused, FxRiteWork* w);
-static s32 fn_123_89C(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fx_trail_init_b121(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x36C) */
 
 #define RU_RITE_INIT fx_rite_init
-#define RU_TRAIL_INIT fn_123_89C
+#define RU_TRAIL_INIT fx_trail_init_b121
 #define RU_TEX 0x39
 #define RU_RT_COND w->ctl.done >= 0
 #define RU_TR_END 0x1E
@@ -56,9 +56,9 @@ static s32 fn_123_89C(void* unused0, s32 unused1, FxTrailWork* w);
 #include "effect/lib/rite/rite_unresolved.inc"
 
 #include "effect/lib/rite/fx_rite_init.inc" /* @text 0x39C */
-/* @text 0x89C fn_123_89C (size 0x1F8) */
+/* @text 0x89C fx_trail_init_b121 (size 0x1F8) */
 
-#define FXTI_NAME fn_123_89C
+#define FXTI_NAME fx_trail_init_b121
 #define FXTI_SPREAD 0x5800
 #define FXTI_BASE 0x100
 #define FXTI_SPEED 0x64

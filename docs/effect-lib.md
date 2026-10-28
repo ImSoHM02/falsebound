@@ -273,7 +273,7 @@ Each is a property of the shared body, so it shows in every module that includes
   folds it to `i * 0x48F0`. The 0.0f/1.0f/4.0f are loaded through a pool anchor the original keeps in a stack slot (so they show
   as field offsets 0x1C/0x40/0x68 there). Same values, same addresses. The original also adds an angle base that nothing
   sets (register r14 of the caller); the C leaves it uninitialised (`base = 0` under `TARGET_PC`).
-- **Rite family trail inits** (`fn_123_89C`, `fx_trail_init_b046`, `fx_trail_init_b089`, `fn_160_8C4`, `fx_trail_init_b087`): the same WARN as the wave-ring trail
+- **Rite family trail inits** (`fx_trail_init_b121`, `fx_trail_init_b046`, `fx_trail_init_b089`, `fx_trail_init_b175`, `fx_trail_init_b087`): the same WARN as the wave-ring trail
   init above (`0xfffd4000`/`0xfffd8000` missing, `0xfffd0000`/`0xfffe0000` extra: `lis` versus `addis` for the same step sum).
 - **`_unresolved` of b038** (`_savegpr_*`/`_restgpr_*` extra): as b114/b140, the original saves four registers with `stw`, ours five with the helper.
 - **`fx_kuri_fade_draw`** (z034, run 28; `_savegpr`/`_restgpr` missing in ours): the other direction of the same class. The original keeps the
@@ -696,8 +696,8 @@ both: two inits of 0x4C4 that build the unrolled `(k << 14) / 64` tables, three 
 ### Optional check: b080 and b119 draw nothing on PC
 
 `equiv_check` reports no WARN for either (b119: 4 OK, 4 NOTE; b080: 4 OK, 2 NOTE). The instruction-multiset differences of the b119 functions
-are register moves and scheduling only (`fn_122_80C`: one `lha` of `state[i]` and a `mr`, `fn_122_CB0`: two `mr`, `fn_122_1228` and
-`fn_122_174C`: the load order of a `Vec` copy); `_unresolved` differs in how `progress == 0x10000` and the `progress < 0xFFFF` clamp
+are register moves and scheduling only (`fx_tr48_step_b119`: one `lha` of `state[i]` and a `mr`, `fx_tr48_trail_place_b119`: two `mr`, `fx_tr48_rings_draw_b119` and
+`fx_tr48_sparks_draw_b119`: the load order of a `Vec` copy); `_unresolved` differs in how `progress == 0x10000` and the `progress < 0xFFFF` clamp
 are compiled (the target: `subis`/`cmplwi`/`beq`; ours: a branchless sequence), which is the same test. `.rodata` is 0x60 bytes shorter
 than the target's only because the target keeps pool literals of code that no function of the module loads (the common prefix of the
 module family: 633.0, 640.0, 480.0, pi, 32768.0 ...). No wrong constant, swapped argument or missing store was found; the cause of the
@@ -2327,8 +2327,8 @@ contains `=`), `edits.py FILE SPEC.py` (list of (old, new) edits, each must occu
 `m2c/`.
 
 ### Left for the next run
-* b085 is b119's trail with 64 particles and 10 ring points (`fx_tr48_rings_draw_b085` = b119's `fn_122_1228` with other strides, `fx_tr48_rings_place_b085` its
-  `fn_122_1074`, `fx_tr48_trail_draw_b085` .84 to `fx_orbs_draw_a_r1`, `_unresolved` .71 to b079's): moderate.
+* b085 is b119's trail with 64 particles and 10 ring points (`fx_tr48_rings_draw_b085` = b119's `fx_tr48_rings_draw_b119` with other strides, `fx_tr48_rings_place_b085` its
+  `fx_tr48_rings_place_b119`, `fx_tr48_trail_draw_b085` .84 to `fx_orbs_draw_a_r1`, `_unresolved` .71 to b079's): moderate.
 * b028 (with b027): `fn_78_24F4` is a `fx_mz_draw` retarget (1 unaligned of 244 lines; `retarget.py` needs `build/bodies.tsv`, from
   `tools/module_bodies.py --tsv build/bodies.tsv`), `fn_78_4958` near `fx_swarm128b_place` (15/77), init `fn_78_BB4` near
   `fx_scrmesh_init_p1` (36/342), `_unresolved` .84 to b032's; the step `fn_78_15DC` is a rewrite (100/387 against `fx_scrmesh_step`),
@@ -3506,8 +3506,8 @@ insertions), `start_report.json`, `r1.json`..`r3.json` (reports after each modul
 ## Findings of the thirty-ninth C run (2026-10-17, b152, b022, b017, b179)
 
 Completed **b152 and b022** in C (214 of 233 modules have C for every function). b017 got seven of its seventeen missing functions; b179 was not
-started (no budget left). `233 files OK`, `main.dol: OK`; fuzzy against the start build: 31 rose (4 to 100%: b152 `_unresolved`, `fn_148_22E8`,
-`fn_148_2618`; b022 `_unresolved`), 0 dropped; `fcheck2.py` 0 H hits on every new body; `stconst.py` shows only base-register, stack-offset and
+started (no budget left). `233 files OK`, `main.dol: OK`; fuzzy against the start build: 31 rose (4 to 100%: b152 `_unresolved`, `fx_rite_l_place_b152`,
+`fx_rite_b_draw_b152`; b022 `_unresolved`), 0 dropped; `fcheck2.py` 0 H hits on every new body; `stconst.py` shows only base-register, stack-offset and
 call-index differences; `pcchk.py` clean for b152, b022, b017; none of the four modules has a `divw` in the original. Every body was written by
 hand from the m2c drafts, the asm (`build/run39/sa.py` prints a function with section offsets so the switch labels line up) and the nearest
 sibling; no retarget, no shared `.inc` changed, no new header: all three modules keep their bodies local (like b085), with module types
@@ -3524,11 +3524,11 @@ scratch as a parameter, a cast pointer) and turns them into stack-relative store
   `cl[8][8]`, `cb1[3][8]` plus alpha bytes, `cv1`/`cv2`, `cw[6][8]`, `ch[6][8]` plus `amax_h[8]`), sixteen columns (`prog_v[16]`, `rad_v[16]`, read
   by the existing `fx_rite_v_place_r1`), a closing pair `close_w[2]`/`rate_close_w` for the first helix and the lattice progress `prog_h[5]` (read
   by the existing `fx_funnel_lattice_r3`). `B152Scratch` (0x6140) ends after the lattice tables (the update's frame is 0x6250).
-* Init `fn_148_844` (98.4%): one `switch` per colour table (`B152_HUE` macro, eight cases); the progress table is `(i * -0x8000) / 16`.
-* Update `fn_148_11C8`: `B152Scratch* sp = &sc;` was needed for the `_savegpr_27` frame (without it the update saved two registers fewer and
+* Init `fx_rite_init_b152` (98.4%): one `switch` per colour table (`B152_HUE` macro, eight cases); the progress table is `(i * -0x8000) / 16`.
+* Update `fx_rite_update_b152`: `B152Scratch* sp = &sc;` was needed for the `_savegpr_27` frame (without it the update saved two registers fewer and
   `equiv_check` warned about the missing `_savegpr`); 98.6%.
 * Exact: `_unresolved` (the rite template's shape with frame gates 0/0x19/0x23/0x2C, stages 0xFFFD/0xFFFE/0xFFFF, `fx_set_target_joints(0x71, 1)`),
-  `fn_148_22E8` (line place), `fn_148_2618` (band draw; depth `4 * (depth - (f32)(s32)rb[1])`).
+  `fx_rite_l_place_b152` (line place), `fx_rite_b_draw_b152` (band draw; depth `4 * (depth - (f32)(s32)rb[1])`).
 
 ### b022 (six pillars; bodies in `src/effect/b022.c`)
 * `B022Fx` (0x238) and `B022Scratch` (0x4750): six-entry colour tables per part, three closing faders (`fade_a` helix width, `fade_b` ring and
@@ -3556,9 +3556,9 @@ scratch as a parameter, a cast pointer) and turns them into stack-relative store
 
 ### Leads for polishing
 * b022 `fx_b022_update`: the radius reset loop (above).
-* b152 `fn_148_1D20` (ring draw, 79.4%): the original keeps `tsu`, `tsv`, `du`, `dv` as `s16` locals (`extsh`); probably the same in
+* b152 `fx_rite_u_draw_b152` (ring draw, 79.4%): the original keeps `tsu`, `tsv`, `du`, `dv` as `s16` locals (`extsh`); probably the same in
   `fx_rite_u_draw_r1`.
-* b022 `fx_b022_helix_place` (76.1%), `fx_b022_ring_place` (85.4%), `fx_b022_helix_draw` (85.2%), `fx_b022_disc_draw` (90.2%), b152 `fn_148_3284` (86.7%), b017 `fx_trails2p_draw`
+* b022 `fx_b022_helix_place` (76.1%), `fx_b022_ring_place` (85.4%), `fx_b022_helix_draw` (85.2%), `fx_b022_disc_draw` (90.2%), b152 `fx_rite_w_draw_b152` (86.7%), b017 `fx_trails2p_draw`
   (89.7%), `fx_b017_rings_b_place` (91.2%): register and load order; the `u8` colour locals lever for the draws.
 * `trail/fx_trails_draw.inc`: `&ps0[k + 1]` (above).
 
@@ -3566,7 +3566,7 @@ scratch as a parameter, a cast pointer) and turns them into stack-relative store
 * b017: `fx_b017_init_a` (init, 0.716 to `fx_fn_init1_p6`), `fx_b017_init_b` (0.377), `fx_b017_update_a` (update, 0.845 to `fx_rite_update`), `fx_b017_line_draw`,
   `fx_b017_update_b`, `fx_b017_dome_place`, `fx_b017_dome_draw`/`fx_b017_rings_a_draw` (0.90 to `fx_rite_u_draw`, with a second scroll pair at +0x4C/+0x4E and no
   `fn_8009FB34`), `fx_b017_rings_b_draw`, `_unresolved` (0.863 to b098's).
-* b179 (all ten): a large unique effect (work area 0x438C, then the fade work of `fx_fade_init`); its init `fn_162_BC8` fills three trail-like
+* b179 (all ten): a large unique effect (work area 0x438C, then the fade work of `fx_fade_init`); its init `fx_b179_init` fills three trail-like
   pools (`prog[192]` plus `s16[192]` at +0x2DB0, `prog[64]` at +0x229C, `prog[128]` plus `s16[128]` at +0x3910), two point rings at
   +0x3E78/+0x40D0 and many constants; `_unresolved` calls `fn_8009E1C4(4)`, `fn_80095844`/`fn_8009575C` (not `fn_800ACEB0`/`fn_800ACE40`), and
   sets stages 2/4/5/0xA at frames 0x1E/0x31/0x1D6/0x2E4.
@@ -3580,8 +3580,8 @@ scratch as a parameter, a cast pointer) and turns them into stack-relative store
 ## Findings of the forty-first C run (2026-10-17, b017 and b179)
 
 Completed **b017 and b179** in C (229 of 233 modules have C for every function; the four left are z020, z042, z132, z171, on hold).
-`233 files OK`, `main.dol: OK`; fuzzy against the start build: 20 functions rose (b017 `_unresolved`, b179 `fn_162_21F8` and
-`fn_162_3200` to 100%), 0 dropped; `equiv_check` total WARN 117 (unchanged; the two module WARNs left are the old `fx_trail_init_b017`
+`233 files OK`, `main.dol: OK`; fuzzy against the start build: 20 functions rose (b017 `_unresolved`, b179 `fx_b179_shell_draw` and
+`fx_b179_glow_place` to 100%), 0 dropped; `equiv_check` total WARN 117 (unchanged; the two module WARNs left are the old `fx_trail_init_b017`
 trail-init template and `fx_sphere32_place_r1`, neither touched); `fcheck2.py` 0 H hits on every new body except b179 `_unresolved`
 (five "orig-only" pool displacements, 300.0f/40.0f/20.0f/65536.0f and the int-to-float double: pool anchor, not fields; `fsc` shows one
 differing float load, 65536.0f at another pool slot); `constchk.py`/`stconst.py` show only stack offsets and leftover argument registers;
@@ -3608,10 +3608,10 @@ header (both keep their bodies local in `src/effect/<m>.c`, like b085, b152, b02
   b178's +0x6A50 block), the `fx_ch125_mb_place` shell tables at +0x15C, the sphere block of `fx_sphere32_place_r1` at +0x32C0. `B179Sc`
   is 0x5D00: the int-to-float temporaries of the step start right after it (r1+0x5D38), which fixed the frame (with 0x5D24 it was 32 bytes
   bigger and `equiv_check` warned about the psq save offsets 0x5D78/0x5D88).
-* Bodies by origin: `fn_162_2CF0`/`fn_162_2F08` are `fx_b178_sparks_place/_draw` for this layout (the draw takes the spark colour as is, no
-  alpha scaling); `fn_162_1E90` is the `fx_ch125_mb_place` shape with a wobble scaled by `1 - cos(k144)` and a flat ramp; `fn_162_21F8` the
-  `fx_mb_draw_r1` shape with the colour scaled by `shell_lv` (exact); `fn_162_2968` `fx_ch125_rays_draw` without the `fn_8009FB34` call;
-  `fn_162_32FC` the `fx_flare_draw` shape (8 quads, screen copy via `fn_8009F260`, corners rebuilt at twice the depth); `fn_162_3200` exact.
+* Bodies by origin: `fx_b179_sparks_place`/`fx_b179_sparks_draw` are `fx_b178_sparks_place/_draw` for this layout (the draw takes the spark colour as is, no
+  alpha scaling); `fx_b179_shell_place` is the `fx_ch125_mb_place` shape with a wobble scaled by `1 - cos(k144)` and a flat ramp; `fx_b179_shell_draw` the
+  `fx_mb_draw_r1` shape with the colour scaled by `shell_lv` (exact); `fx_b179_rays_draw` `fx_ch125_rays_draw` without the `fn_8009FB34` call;
+  `fx_b179_glow_draw` the `fx_flare_draw` shape (8 quads, screen copy via `fn_8009F260`, corners rebuilt at twice the depth); `fx_b179_glow_place` exact.
 * The step draws a black full-screen layer each frame (`{GfxPrim; GXColor; Vec v[2]}`, tag 0x30, flags 7, count 1, vertex program 0x99B)
   between `fn_800A0A24` and `fn_800A0958`; its colour template is block-scope (`GXColor bg_col = {0, 0, 0, 0x80}` copied in a block at the
   use: the function-scope form moved the frame).
@@ -3625,10 +3625,10 @@ header (both keep their bodies local in `src/effect/<m>.c`, like b085, b152, b02
   (zeros): the literals of a stripped body, probably the draw of the unused orbit streams or the second spark pool.
 
 ### Leads for polishing
-* b179 `fn_162_1774` (99.9%: register words only), `fn_162_2CF0` (98.5%, two counters swapped), `fn_162_BC8` (98.2%), `_unresolved`
+* b179 `fx_b179_step` (99.9%: register words only), `fx_b179_sparks_place` (98.5%, two counters swapped), `fx_b179_init` (98.2%), `_unresolved`
   (98.4%: the original saves one register fewer, `_savegpr_26`; the two attachment handles probably live in other variables in the start
-  and the frame branches), `fn_162_2F08` (scheduling of the colour bytes against the `i % 3` angle; the `u8` locals lever), `fn_162_1E90`
-  (92.6%, the 17-entry ramp loop unrolled by 8 in the target), `fn_162_32FC` and `fn_162_2968` (stack layout).
+  and the frame branches), `fx_b179_sparks_draw` (scheduling of the colour bytes against the `i % 3` angle; the `u8` locals lever), `fx_b179_shell_place`
+  (92.6%, the 17-entry ramp loop unrolled by 8 in the target), `fx_b179_glow_draw` and `fx_b179_rays_draw` (stack layout).
 * b017 `fx_b017_update_a` (99.5%: the frame is 0x50 bigger, local layout), `fx_b017_line_draw` (96.8%: alpha temporaries), `fx_b017_update_b` (91.5%),
   `fx_b017_dome_draw`, `fx_b017_rings_a_draw`, `fx_b017_rings_b_draw` (87-92%: scheduling of the `s16` temporaries).
 
@@ -4622,12 +4622,12 @@ Effect modules linked 107 -> 108 (b014, writable-colour form with the uncalled `
 Started from `build/diag/` (lane T4 batch). Every "one change" register-only diagnosis that was tried was right; the
 C shape that realised it (all checked with `link_16/v.py` and the gates):
 
-* Exact: b152 `fn_148_3808` (`h` declared first), `fn_148_240C` (`off += fr * 0x1537;` before the loop); z164/z182
+* Exact: b152 `fx_rite_h_draw_b152` (`h` declared first), `fx_rite_b_place_b152` (`off += fr * 0x1537;` before the loop); z164/z182
   `_unresolved` (`ra/ra_unresolved.inc`: the second loop counts with its own `j`); z171 `fn_37_3094` (`ph = tmpph +
   j * 0x2453;` per row instead of a stepped `ph`); b031 `fx_motes128f_place` (`ra` reused for the end radius);
-  b179 `fn_162_1774` and b023 `fx_scr23_sparks_draw` (prim tag before `count_m1`); b017 `fx_b017_dome_place`, `fx_b017_band_place`;
+  b179 `fx_b179_step` and b023 `fx_scr23_sparks_draw` (prim tag before `count_m1`); b017 `fx_b017_dome_place`, `fx_b017_band_place`;
   `fx_band2_place` (b008 b133 b134 b135 b156) and `fx_band2c_place` (b048 b082 b099 b100) (declaration order); b105
-  `fx_b105_streams_draw`, b119 `fn_122_F20`, b084 `fx_tr48_trail_draw` (colour locals at function scope, `ot` last);
+  `fx_b105_streams_draw`, b119 `fx_tr48_trail_draw_b119`, b084 `fx_tr48_trail_draw` (colour locals at function scope, `ot` last);
   `fx_fnfl_rings_draw` (b130 b149 b157; `bias` declared last); b022 `fx_b022_disc_place` (`off` declared last), `fx_b022_u_place`
   (the row height in its own local `y` above the inner loop); z069 `fx_vz069_rings_place` (own variable `a` for the
   ring angle); `fx_sphere13_place` (z257 z299), `fx_osb17_sphere_place` (z269); `fx_b7_band_place` (b007 b010 b011;
@@ -4661,8 +4661,8 @@ module still has several far functions; the rite family is the nearest group, se
   `rb`, same seed order); `fx_rite_v_draw` (b087 b046 b089 b121 b175, exact: if/else chain on `r`, `FxPrim1 dead`
   declared after `pts`, `ot` last) and `fx_rite_h_place` (same five, pool-only: off by if/else, declarations
   `i, k, off, p, a`, `r1` before `r0`); `fx_s80b_step` (b027, exact: the second count reuses `n`); z020 `fn_10_1D5C`
-  (exact: if/else chain on the model id, `i` before `set`); b179 `fn_162_BC8` (exact: loop counters `i, k, i, m, i`);
-  b152 `fn_148_844` (pool-only: `int j` for the 16-loop); `fx_vz069_init`, `fx_vz121_init` (pool-only: a fresh `j`
+  (exact: if/else chain on the model id, `i` before `set`); b179 `fx_b179_init` (exact: loop counters `i, k, i, m, i`);
+  b152 `fx_rite_init_b152` (pool-only: `int j` for the 16-loop); `fx_vz069_init`, `fx_vz121_init` (pool-only: a fresh `j`
   for the cylinder loop); `fx_vz069_water_draw` (z069) and `_z042` (pool-only: `f32 d1; f32 d0;` instead of
   `depth[2]`, `f32 z = 0.0f;` for `u0 = z + scroll`, declarations `u0, scroll, u1, z`); b022 `fx_b022_column_draw` (exact:
   scratch rows indexed `s->col[i][k]` instead of a `pts` pointer, `switch (m)` with `case 0: case 1:` / `case 2: case 3:`,
@@ -4671,7 +4671,7 @@ module still has several far functions; the rite family is the nearest group, se
 * Not reached (rows in `docs/hard-functions.md`): `fx_band2b_place_r2`/`_r3`, `fx_rings12_place`, z163/z181 and b164
   `_unresolved` (D2's register jobs, further forms tried), the prologue of `fx_b19_step`. Not started (budget): b022
   `fx_b022_update`, z168 `fx_hrp_split_draw`/`fx_hrp_glows_step`, z042/b107/z171/z257/z269 `_unresolved`, z009
-  `fx_fs9_update`, z020 `fx_rings2_pair_place`, b152 `fn_148_2CFC`, z175 `fx_rkt_flakes_step`. b152 `fn_148_2CFC` has
+  `fx_fs9_update`, z020 `fx_rings2_pair_place`, b152 `fx_rite_v_draw_b152`, z175 `fx_rkt_flakes_step`. b152 `fx_rite_v_draw_b152` has
   the same "ot below k" diagnosis as `fx_rite_v_draw` and probably the same switch/if-chain and dead-prim levers.
 * Fuzzy: 37 rose (15 to 100%), 0 dropped. WARN 112, behav 0 HIT / 38 SOFT, defuse 0 HIT.
 * Tools (`build/cw/worker_tools/lane_d3/`, same layout as lane D2's: copy next to `link_16` content, `build/r`,
@@ -4783,10 +4783,10 @@ Exact or pool-only (lever in brackets):
   after the cos term: `k = ...; t = ...; cN = c_x_in;`).
 * z009 `fx_fs9_update` (constant-first `0xFFFF <= w->stage`, `prog += accel * frame + rate`, `over = 0` after `fn_800A1998()`, the two
   per-target loops count with their own `k`).
-* b152 `fn_148_2CFC` (fx_rite_v_draw's levers: `FxPrim1 dead`, tag before count_m1, if/else chain, `ot` last), `fn_148_3284`
-  (fx_rite_w_draw's shape: `FxPrim1 dead` set up first, `pp[2]`, `wa`/`wb`, seven `u8` colour locals per hue), `fn_148_1D20`
+* b152 `fx_rite_v_draw_b152` (fx_rite_v_draw's levers: `FxPrim1 dead`, tag before count_m1, if/else chain, `ot` last), `fx_rite_w_draw_b152`
+  (fx_rite_w_draw's shape: `FxPrim1 dead` set up first, `pp[2]`, `wa`/`wb`, seven `u8` colour locals per hue), `fx_rite_u_draw_b152`
   (fx_rite_u_draw's `s16` locals with `du`/`dv` read once, and the back vertices' colours copied byte by byte
-  `q.q.v[2].color.r = q.q.v[1].color.r;` instead of a struct copy), `fn_148_1BCC` (`base += 0x2883` in the `for` header).
+  `q.q.v[2].color.r = q.q.v[1].color.r;` instead of a struct copy), `fx_rite_u_place_b152` (`base += 0x2883` in the `for` header).
 * b022 `fx_b022_update` (the draws get `&sc`, `sp` only for the set-up and the radius reset; the radius rows as four-float runs
   `f32* r = sp->rad_d[i][0]; for (j = 0; j < 4; j += 2) { r[j] = ra; r[j + 1] = rb; }` give the target's partial unroll and dead counter
   stepping by 2; constant-first stage tests; `b` before `a`). Its accepted WARN is gone (88 -> 87).
@@ -4800,7 +4800,7 @@ Exact or pool-only (lever in brackets):
 * Closer: z257/z269 `_unresolved` (callees get `arg`; 131 -> 18 words), vg_trail_draw (`sz` before `zb`).
 
 Not reached or left: b019 `fx_b19_step` (D3's 4 prologue words), the vgrid trail draws and the osb flare loop (rows in
-`docs/hard-functions.md`). b152's `fn_148_3EC`, `fn_148_11C8`, `fn_148_30AC` are its copies of the trail init, `fx_rite_update` and
+`docs/hard-functions.md`). b152's `fx_trail_init_b152`, `fx_rite_update_b152`, `fx_rite_w_place_b152` are its copies of the trail init, `fx_rite_update` and
 `fx_rite_w_place` (lane R2's levers should port).
 
 Note: a variant with fewer differing words can still lower objdiff's fuzzy (vg_trail_draw: 47 -> 37 words, 93.8 -> 89.8%); check the
@@ -4837,10 +4837,10 @@ Five modules linked (b046 b087 b089 b121 b175; 109 -> 114 of 233). The three blo
 
 Three modules linked (115 -> 118 of 233 on this branch).
 
-* b152 `fn_148_11C8` (its own rite update, not the library one): scratch `B152Scratch` 0x6124 (the lattice callee's view
+* b152 `fx_rite_update_b152` (its own rite update, not the library one): scratch `B152Scratch` 0x6124 (the lattice callee's view
   ends there; the frame was 0x20 too big with 0x6140), the draws and placers get `&sc` while `sp = &sc` stays for the
   scratch's own fields (`dir`, `len`, `alpha_w`), `Vec b; Vec a;` (stack order), constant-first `0.0f < w->rmax_u`,
-  `0.0f < w->dvmax1`, `0x8000 <= w->prog_u`, `0x8000 <= w->prog_v[i]`. `fn_148_30AC` (its rite_w_place): R2's lever
+  `0.0f < w->dvmax1`, `0x8000 <= w->prog_u`, `0x8000 <= w->prog_v[i]`. `fx_rite_w_place_b152` (its rite_w_place): R2's lever
   (`f = (r * (f32)t) / 16384.0f;` inside the point loop) plus `t = spin * frame; a1 = t + 0x5863; a2 = t + 0x2356;` (the
   prog variable reused) and the two angle steps in the order a1, a2. `.rodata` identical with the trail start after
   `_unresolved` (prototype after the `.init` pragma) and `trail/fx_trail_init_lib.inc` (uncalled) after the last `.text`
@@ -5080,8 +5080,8 @@ The last path body went exact and all five modules link (130 of 233 linked toget
 
 Both modules exact and linked (132 of 233 linked with lane P2's five). Fuzzy: 14 functions rose (all to 100%), 0 dropped; WARN 60, behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT.
 
-* **One family.** The bodies are in `src/effect/lib/tr48/tr48_bodies.inc` (step, trail/ring/spark place and draw), `tr48_unresolved.inc` (`TR48_JOINT0..7`, `TR48_FRAME_RUN/END`) and `tr48_init.inc` (colours and texture cell); types `FxTr48Fx`/`FxTr48Work`/`FxTr48Scratch`/`FxTr48Line`/`FxTr48Quad` in `include/effect/lib/fxtr48.h`. Each module `#define`s the readable names (`fx_tr48_step`, ...) to its dtk names (`fx_tr48_step`, `fn_122_80C`, ...) before including the header, so `symbols.txt` is untouched. b084's orange trail colour (FF 60 20, the 2026-10-17 audit) is `TR48_TRAIL_*` in `b084.c`.
-* **`.rodata` (identical in both):** pool prefix; `tr48/fx_tr48_init_dead.inc` (stand-in: 16, 12, 8, 3, 24, 128, 64, a start with ring radius 12 and wobble 3 that neither module uses; row in `hard-functions.md`); the bodies (16384, 4); the entry points in `.init` with the three unused template locals of `_unresolved` (00FF00FF block, 65536); the start after `_unresolved` (10, 2). The start (`fx_tr48_init`/`fn_122_3A0`) went exact by layout alone. `FxTr48Line` is 56 bytes (its prim tag 0x38; the draft had 64).
+* **One family.** The bodies are in `src/effect/lib/tr48/tr48_bodies.inc` (step, trail/ring/spark place and draw), `tr48_unresolved.inc` (`TR48_JOINT0..7`, `TR48_FRAME_RUN/END`) and `tr48_init.inc` (colours and texture cell); types `FxTr48Fx`/`FxTr48Work`/`FxTr48Scratch`/`FxTr48Line`/`FxTr48Quad` in `include/effect/lib/fxtr48.h`. Each module `#define`s the readable names (`fx_tr48_step`, ...) to its dtk names (`fx_tr48_step`, `fx_tr48_step_b119`, ...) before including the header, so `symbols.txt` is untouched. b084's orange trail colour (FF 60 20, the 2026-10-17 audit) is `TR48_TRAIL_*` in `b084.c`.
+* **`.rodata` (identical in both):** pool prefix; `tr48/fx_tr48_init_dead.inc` (stand-in: 16, 12, 8, 3, 24, 128, 64, a start with ring radius 12 and wobble 3 that neither module uses; row in `hard-functions.md`); the bodies (16384, 4); the entry points in `.init` with the three unused template locals of `_unresolved` (00FF00FF block, 65536); the start after `_unresolved` (10, 2). The start (`fx_tr48_init`/`fx_tr48_init_b119`) went exact by layout alone. `FxTr48Line` is 56 bytes (its prim tag 0x38; the draft had 64).
 * **Levers per body:** `_unresolved`: `fx_tr48_set_joints(8 joints, 1)` inline helper in `fxtr48.h` (the getter results in fresh registers, as `fx_set_target_joints4`), the `ret = 5; if (finished != 0x10000) ret = 0;` tail (b085's), `int i` before `s32 h1`. Trail place: angle seeds `s32` (with `int` the `(long)(a + 0x4000)` call argument is hoisted out of the two-point loop; the target recomputes it), all locals at function scope (`p, i, a, b, q, k, v, d`). Ring draw: `FxPrim1 pt` as the dead point prim and projection slot, the angle `j * 0x1850 + (j % 3) * 0x850 + spin` before the colour, `u8` colour locals, `spin` declared last, `sc, d, c`. Spark place: `s32` seeds again, function-scope `i, j, k, p, q, a, b, c`, latch order `c, a, b`, the size as `fn(q) * (r2 + r1 * fn(c))` (no `t`). Spark draw: as the ring draw, plus `tex_v0 + tex_v1 - 1` (no parentheses: the target subtracts first), uv locals declared `v1, u1, v0, u0`, and the spark size kept in `u0` (a dead uv variable reused: its second web is a temp numbered above the named locals, which `rasim.py --what renum` showed was needed). Step: `fx->state[i]++` (keeps the target's reload after the `== 1 || == 0xA` test), `prog += accel * time + speed`, one variable `done` for all three counts (the ring and spark counts are then temps: `li; mr` zero copies), `result = 0;` after the `end` copy, declarations `i, done, j, result`.
 * **For b085** (not touched, not owned): its bodies are relatives (fx_tr48_trail_place_b085 96.5%, fx_tr48_rings_draw_b085 92.8%, fx_tr48_sparks_place_b085 84.2%, fx_tr48_sparks_draw_b085 93.5%); the same levers (`s32` seeds, `FxPrim1`, `u8` colours, reused count) probably apply.
 * Tools (`build/t1/`): `vt.py VARFILE` (apply a dict of text variants to a file, score each with `link1/fsc.py`, restore), `decl.py FILE MOD FN 'l1|l2|..'` (all permutations of contiguous lines), `sbs.py MOD FN` (side-by-side listing), `renum174.py` (rasim renumbering search for one dump), `fz.py` (fuzzy lookup in a report).
@@ -5293,7 +5293,7 @@ left with `fx_burst_p_update`, `fx_burst_p_place`, `fx_burst_p_draw` and `fx_dua
 
 **b178 linked** (144 of 233 linked in this lane's report; all ten functions exact). b179 has three more exact
 functions and two much closer; b177 was not touched. Details and levers: `matching-log.md` "Lane G1x"; rows in
-`hard-functions.md` (b179 `fn_162_1E90`, `fx_sphere32_place_r1`, `fn_162_2968`/`fn_162_32FC` with the b179 `.rodata` plan, b177,
+`hard-functions.md` (b179 `fx_b179_shell_place`, `fx_sphere32_place_r1`, `fx_b179_rays_draw`/`fx_b179_glow_draw` with the b179 `.rodata` plan, b177,
 and the two new b178 stand-ins).
 
 * New files: `src/effect/lib/b178/fx_b178_orbit_dead.inc`, `fx_b178_field_dead.inc` (stand-ins, fakematch class).
@@ -5302,8 +5302,8 @@ and the two new b178 stand-ins).
   latter unchanged, exact by layout).
 * b179 `.rodata` identical: stand-ins `fn_162_orbit_dead_a`/`_b` (unsigned conversion constant, -320, 0.03125), the uncalled
   library bodies `funnel/fx_orbit64_place.inc` and `fx_orbit64_draw.inc` (the 64 orbit streams the start fills; 1792, 336,
-  1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fn_162_32FC`'s 320). b179 is now blocked only by
-  `fn_162_1E90` (9 register words), `fx_sphere32_place_r1` (one copy short), `fn_162_2968` and `fn_162_32FC` (frame/stack).
+  1536, 0.3, 1/128), and `fn_162_glow_dead` (a zero `Vec` template before `fx_b179_glow_draw`'s 320). b179 is now blocked only by
+  `fx_b179_shell_place` (9 register words), `fx_sphere32_place_r1` (one copy short), `fx_b179_rays_draw` and `fx_b179_glow_draw` (frame/stack).
 
 ## Lane X2 (2026-10-26): the burst modules b091, b093, b147 linked
 

@@ -10,9 +10,9 @@
 /*
  * b179's work area (0x438C bytes at +0x30C of the controller; the fade work of fx_fade_init follows). It is the b178 /
  * b125 family (src/effect/lib/b178, src/effect/lib/ch125) laid out again: 192 sparks that rise from the source on a
- * spiral (fn_162_2CF0 / fn_162_2F08), a screen-copy shell of 16 x 33 points round the source (fn_162_1E90 /
- * fn_162_21F8), eight screen-copy glow quads (fn_162_3200 / fn_162_32FC), a sphere of 32 rays from stage 5
- * (fx_sphere32_place_r1 / fn_162_2968) and a dark full-screen layer drawn every frame. The orbit streams (+0x229C),
+ * spiral (fx_b179_sparks_place / fx_b179_sparks_draw), a screen-copy shell of 16 x 33 points round the source (fx_b179_shell_place /
+ * fx_b179_shell_draw), eight screen-copy glow quads (fx_b179_glow_place / fx_b179_glow_draw), a sphere of 32 rays from stage 5
+ * (fx_sphere32_place_r1 / fx_b179_rays_draw) and a dark full-screen layer drawn every frame. The orbit streams (+0x229C),
  * the second spark pool (+0x3910), the two point rings (+0x3E78, +0x40D0) and the light are set by the start but no
  * function of the module reads them (the bodies that did were not linked into the module). Not a file image.
  */
@@ -60,7 +60,7 @@ typedef struct B179Fx {
     /* 0x0150 */ s32 k150;
     /* 0x0154 */ s32 shell_lv;                /* the shell's colour level, rises by shell_rate from stage 2 */
     /* 0x0158 */ s32 shell_rate;
-    /* 0x015C */ f32 ta[16][33];              /* the shell's tables (fn_162_1E90) */
+    /* 0x015C */ f32 ta[16][33];              /* the shell's tables (fx_b179_shell_place) */
     /* 0x099C */ f32 tb[16][33];
     /* 0x11DC */ f32 tc[16][33];
     /* 0x1A1C */ f32 td[16][33];
@@ -183,7 +183,7 @@ typedef struct B179Fx {
 typedef struct B179Sc {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ Vec origin;                  /* p24, moved by d3c * k144 */
-    /* 0x0010 */ u8 galpha[8];                /* glow quad alphas (fn_162_3200) */
+    /* 0x0010 */ u8 galpha[8];                /* glow quad alphas (fx_b179_glow_place) */
     /* 0x0018 */ u8 pad18[0x12C - 0x18];
     /* 0x012C */ Vec sph_org;                 /* fx_sphere32_place_r1 */
     /* 0x0138 */ Vec sph_pts[32];
@@ -192,9 +192,9 @@ typedef struct B179Sc {
     /* 0x02BD */ u8 pad2bd[3];
     /* 0x02C0 */ f32 size_a;
     /* 0x02C4 */ f32 size_b;
-    /* 0x02C8 */ Vec mb_org;                  /* fn_162_1E90 */
+    /* 0x02C8 */ Vec mb_org;                  /* fx_b179_shell_place */
     /* 0x02D4 */ u8 pad2d4[0x25FC - 0x2D4];
-    /* 0x25FC */ Vec spos[192];               /* fn_162_2CF0 */
+    /* 0x25FC */ Vec spos[192];               /* fx_b179_sparks_place */
     /* 0x2EFC */ f32 ssize[192];
     /* 0x31FC */ u8 salpha[192];
     /* 0x32BC */ u8 pad32bc[0x5D00 - 0x32BC];
@@ -204,14 +204,14 @@ struct FxSphere32Work_fxsphere32placer1;
 struct FxSphere32Scratch_fxsphere32placer1;
 static void fx_sphere32_place_r1(void* unused, struct FxSphere32Work_fxsphere32placer1* w,
                                  struct FxSphere32Scratch_fxsphere32placer1* s);
-static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w);
-static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_21F8(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_2968(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
-static void fn_162_32FC(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w);
+static void fx_b179_shell_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_shell_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_rays_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_sparks_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_sparks_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
+static void fx_b179_glow_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
 
 
 #include "effect/lib/pool_prefix.inc"
@@ -221,8 +221,8 @@ static void fn_162_32FC(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5EC */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x84C */
 /* @text 0xBC8 */
-/* Start state of b179 (proposed name fx_b179_init); the shape of fx_b178_init for this layout. */
-static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
+/* Start state of b179 (fx_b179_init); the shape of fx_b178_init for this layout. */
+static s32 fx_b179_init(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
 {
     s32 ret;
     int i;
@@ -508,13 +508,13 @@ static s32 fn_162_BC8(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
 }
 /* @text 0x1774 */
 /*
- * One frame of b179 (proposed name fx_b179_step): the centre points follow the target (the source from stage 10);
+ * One frame of b179 (fx_b179_step): the centre points follow the target (the source from stage 10);
  * the parts are placed, a dark full-screen layer is drawn in front of everything (screen-space quad of the camera's
  * aspect at the focal plane), then the parts are drawn. Then the spark boost falls, the sparks run (restarting at the
  * centre until closing), the shell grows from stage 2 and fades once k144 has run down from stage 4, the sphere opens
  * from stage 5, and once the shell is gone the glow rises, and falls again at stage 0xFFFF, after which b179 is done.
  */
-static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
+static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
 {
     B179Sc sc;
     struct {
@@ -547,10 +547,10 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     if (w->stage >= 5) {
         fx_sphere32_place_r1(ctl, (struct FxSphere32Work_fxsphere32placer1*)w, (struct FxSphere32Scratch_fxsphere32placer1*)&sc);
     }
-    fn_162_2CF0(ctl, w, &sc);
-    fn_162_3200(ctl, w, &sc);
+    fx_b179_sparks_place(ctl, w, &sc);
+    fx_b179_glow_place(ctl, w, &sc);
     if (w->shell_on != 0) {
-        fn_162_1E90(ctl, w, &sc);
+        fx_b179_shell_place(ctl, w, &sc);
     }
     focal = cam_get_focal_length(-1);
     aspect = cam_get_aspect(-1);
@@ -580,12 +580,12 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     gfx_queue_color_update(-1, NULL, 0);
     gfx_group_end((GfxPrim*)cursor, ot, -1);
     if (w->stage >= 5) {
-        fn_162_2968(ctl, w, &sc);
+        fx_b179_rays_draw(ctl, w, &sc);
     }
-    fn_162_2F08(ctl, w, &sc);
-    fn_162_32FC(ctl, w, &sc);
+    fx_b179_sparks_draw(ctl, w, &sc);
+    fx_b179_glow_draw(ctl, w, &sc);
     if (w->shell_on != 0) {
-        fn_162_21F8(ctl, w, &sc);
+        fx_b179_shell_draw(ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
@@ -674,11 +674,11 @@ static void fn_162_1774(FxWaveCtl* ctl, s32 unused, B179Fx* w)
 }
 /* @text 0x1E90 */
 /*
- * Places b179's shell (proposed name fx_b179_shell_place; the fx_ch125_mb_place shape): radii mb_r0 / mb_r1 times the
+ * Places b179's shell (fx_b179_shell_place; the fx_ch125_mb_place shape): radii mb_r0 / mb_r1 times the
  * growth, the wobble a phase stepped 0x1853 per ring and scaled by 1 - cos(k144) (so it fades out as k144 runs down),
  * the alpha ramp the shell colour's alpha times shell_on. The origin is the centre.
  */
-static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
+static void fx_b179_shell_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     f32 ra;
     f32 rb;
@@ -713,11 +713,11 @@ static void fn_162_1E90(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x21F8 */
 /*
- * Draws b179's shell (proposed name fx_b179_shell_draw; the fx_mb_draw_r1 shape): 16 rings of screen-copy quads round
+ * Draws b179's shell (fx_b179_shell_draw; the fx_mb_draw_r1 shape): 16 rings of screen-copy quads round
  * the projected origin, the texture coordinates from the inner edge (tc, td) and the corners from the outer (ta, tb);
  * the colour is the shell colour times shell_lv, the alpha the ramp.
  */
-static void fn_162_21F8(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
+static void fx_b179_shell_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     f32 depth;
     GfxPrim dead;
@@ -845,11 +845,11 @@ static void fn_162_21F8(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 #include "effect/lib/ring/fx_sphere32_place_r1.inc" /* @text 0x2774 */
 /* @text 0x2968 */
 /*
- * Draws b179's sphere of rays (proposed name fx_b179_rays_draw; the fx_ch125_rays_draw shape without the blend call):
+ * Draws b179's sphere of rays (fx_b179_rays_draw; the fx_ch125_rays_draw shape without the blend call):
  * while the sphere has progress, a textured strip from the projected origin to each of the 32 points (sizes 1.2 times
  * larger on odd frames), in the ray colour from the sphere alpha to nothing.
  */
-static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
+static void fx_b179_rays_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 {
     FxQuadT q;
     FxQuadCP p3;
@@ -942,7 +942,7 @@ static void fn_162_2968(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 }
 /* @text 0x2CF0 */
 /*
- * Places b179's 192 sparks (proposed name fx_b179_sparks_place; fx_b178_sparks_place for this layout): a spark whose
+ * Places b179's 192 sparks (fx_b179_sparks_place; fx_b178_sparks_place for this layout): a spark whose
  * progress is 0 restarts at the centre; it rises on a spiral round its origin whose radius shrinks with the progress
  * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
@@ -967,7 +967,7 @@ static void fn_162_orbit_dead_b(f32* k)
 /* The orbit streams' place and draw (library bodies nothing in b179 calls; the linker strips them, their literals stay). */
 #include "effect/lib/funnel/fx_orbit64_place.inc"
 #include "effect/lib/funnel/fx_orbit64_draw.inc"
-static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
+static void fx_b179_sparks_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     int i;
     s32 a = 0x5863;
@@ -1018,10 +1018,10 @@ static void fn_162_2CF0(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x2F08 */
 /*
- * Draws b179's sparks (proposed name fx_b179_sparks_draw; fx_b178_sparks_draw for this layout) as turned squares of
+ * Draws b179's sparks (fx_b179_sparks_draw; fx_b178_sparks_draw for this layout) as turned squares of
  * tex[2] in the spark colour with each spark's own alpha, while its progress is strictly between 0 and 0x4000.
  */
-static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
+static void fx_b179_sparks_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     FxQuad1C q;
     FxPrim1 p2;
@@ -1100,10 +1100,10 @@ static void fn_162_2F08(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x3200 */
 /*
- * Sets b179's glow alphas (proposed name fx_b179_glow_place): the glow alpha is gamax times the glow level; each of
+ * Sets b179's glow alphas (fx_b179_glow_place): the glow alpha is gamax times the glow level; each of
  * the eight quads has it until its progress reaches 0x3000 and fades out over the last 0x1000.
  */
-static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
+static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 {
     s32 t;
     s32 p;
@@ -1132,7 +1132,7 @@ static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x32FC */
 /*
- * Draws b179's glow (proposed name fx_b179_glow_draw; the fx_flare_draw shape): the screen is copied (the target's
+ * Draws b179's glow (fx_b179_glow_draw; the fx_flare_draw shape): the screen is copied (the target's
  * model texture slot is released first if it has one) and eight quads of the copy are drawn round the projected
  * start point, each grown by its progress, pushed away from the screen centre and wobbled; the texture coordinates
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
@@ -1140,7 +1140,7 @@ static void fn_162_3200(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
  */
 /*
  * Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool
- * has at .rodata 0xEC, after the orbit draw's literals and before fn_162_32FC's 320.0f; which function declared it is
+ * has at .rodata 0xEC, after the orbit draw's literals and before fx_b179_glow_draw's 320.0f; which function declared it is
  * unknown. Nothing calls this; the linker drops it, only the template stays.
  */
 static void fn_162_glow_dead(Vec* out)
@@ -1150,7 +1150,7 @@ static void fn_162_glow_dead(Vec* out)
     *out = zero;
 }
 
-static void fn_162_32FC(FxWaveCtl* host, B179Fx* w, B179Sc* s)
+static void fx_b179_glow_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 {
     GfxPrim dead;
     Vec c;
@@ -1415,7 +1415,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         fx_b179_attach_points();
         ret = fx_fade_init(ctl, cmd, fd);
         if (ret == 0) {
-            return fn_162_BC8(ctl, cmd, w);
+            return fx_b179_init(ctl, cmd, w);
         }
         return ret;
     }
@@ -1438,7 +1438,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0) {
         w->target = hb;
-        fn_162_1774(ctl, cmd, w);
+        fx_b179_step(ctl, cmd, w);
     }
     if (ctl->frame >= 0x1E && w->stage < 2) {
         w->stage = 2;

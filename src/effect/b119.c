@@ -17,14 +17,14 @@
 #include <effect/lib/fxlib.h>
 
 /* The trail's bodies under this module's own names (src/effect/lib/tr48). */
-#define fx_tr48_init fn_122_3A0
-#define fx_tr48_step fn_122_80C
-#define fx_tr48_trail_place fn_122_CB0
-#define fx_tr48_trail_draw fn_122_F20
-#define fx_tr48_rings_place fn_122_1074
-#define fx_tr48_rings_draw fn_122_1228
-#define fx_tr48_sparks_place fn_122_155C
-#define fx_tr48_sparks_draw fn_122_174C
+#define fx_tr48_init fx_tr48_init_b119
+#define fx_tr48_step fx_tr48_step_b119
+#define fx_tr48_trail_place fx_tr48_trail_place_b119
+#define fx_tr48_trail_draw fx_tr48_trail_draw_b119
+#define fx_tr48_rings_place fx_tr48_rings_place_b119
+#define fx_tr48_rings_draw fx_tr48_rings_draw_b119
+#define fx_tr48_sparks_place fx_tr48_sparks_place_b119
+#define fx_tr48_sparks_draw fx_tr48_sparks_draw_b119
 #include <effect/lib/fxtr48.h>
 
 #include "effect/lib/pool_prefix.inc"

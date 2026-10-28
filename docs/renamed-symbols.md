@@ -1527,3 +1527,44 @@ Module-local functions of the effect modules b017-b098, named after the library 
 | `fn_101_910` | `fx_trail_init_b087` | `effect/b087.c` |
 | `fn_103_8A4` | `fx_trail_init_b089` | `effect/b089.c` |
 | `fn_108_BA0` | `fx_trail_init_b098` | `effect/b098.c` |
+
+## Effect-module batch b100-b199 (lane SL281)
+
+Every module-local `fn_NN_XXXX` of b100-b199 (34), in the modules' `symbols.txt`, sources and the current docs. The trail starts (the `FXTI_NAME` body of `fx_trail_init.inc`) are `fx_trail_init_<module>`; b119's bodies are the tr48 family its macros already named (`fx_tr48_*_b119`); b152's module-local rainbow-rite bodies take the rite part names (`fx_rite_<part>_b152`, replacing the comments' `fx_r152_*` proposals); b179's are the names its comments proposed. All `sure` (a library body or the role its source comment documents). Not renamed: `fn_162_1774` in `tools/struct_diag_fixtures.json` (a fixture at the historical commit `1da0cebb^`, where the old name is right) and the old names in `docs/matching-log.md` (history). Bytes unchanged (main.dol OK, 233 modules OK).
+
+| Old | New | Unit |
+|---|---|---|
+| `fn_111_B90` | `fx_trail_init_b101` | `effect/b101.c` |
+| `fn_123_89C` | `fx_trail_init_b121` | `effect/b121.c` |
+| `fn_149_BE0` | `fx_trail_init_b153` | `effect/b153.c` |
+| `fn_152_BF4` | `fx_trail_init_b158` | `effect/b158.c` |
+| `fn_160_8C4` | `fx_trail_init_b175` | `effect/b175.c` |
+| `fn_148_3EC` | `fx_trail_init_b152` | `effect/b152.c` |
+| `fn_122_3A0` | `fx_tr48_init_b119` | `effect/b119.c` |
+| `fn_122_80C` | `fx_tr48_step_b119` | `effect/b119.c` |
+| `fn_122_CB0` | `fx_tr48_trail_place_b119` | `effect/b119.c` |
+| `fn_122_F20` | `fx_tr48_trail_draw_b119` | `effect/b119.c` |
+| `fn_122_1074` | `fx_tr48_rings_place_b119` | `effect/b119.c` |
+| `fn_122_1228` | `fx_tr48_rings_draw_b119` | `effect/b119.c` |
+| `fn_122_155C` | `fx_tr48_sparks_place_b119` | `effect/b119.c` |
+| `fn_122_174C` | `fx_tr48_sparks_draw_b119` | `effect/b119.c` |
+| `fn_148_844` | `fx_rite_init_b152` | `effect/b152.c` |
+| `fn_148_11C8` | `fx_rite_update_b152` | `effect/b152.c` |
+| `fn_148_1BCC` | `fx_rite_u_place_b152` | `effect/b152.c` |
+| `fn_148_1D20` | `fx_rite_u_draw_b152` | `effect/b152.c` |
+| `fn_148_22E8` | `fx_rite_l_place_b152` | `effect/b152.c` |
+| `fn_148_240C` | `fx_rite_b_place_b152` | `effect/b152.c` |
+| `fn_148_2618` | `fx_rite_b_draw_b152` | `effect/b152.c` |
+| `fn_148_2CFC` | `fx_rite_v_draw_b152` | `effect/b152.c` |
+| `fn_148_30AC` | `fx_rite_w_place_b152` | `effect/b152.c` |
+| `fn_148_3284` | `fx_rite_w_draw_b152` | `effect/b152.c` |
+| `fn_148_3808` | `fx_rite_h_draw_b152` | `effect/b152.c` |
+| `fn_162_BC8` | `fx_b179_init` | `effect/b179.c` |
+| `fn_162_1774` | `fx_b179_step` | `effect/b179.c` |
+| `fn_162_1E90` | `fx_b179_shell_place` | `effect/b179.c` |
+| `fn_162_21F8` | `fx_b179_shell_draw` | `effect/b179.c` |
+| `fn_162_2968` | `fx_b179_rays_draw` | `effect/b179.c` |
+| `fn_162_2CF0` | `fx_b179_sparks_place` | `effect/b179.c` |
+| `fn_162_2F08` | `fx_b179_sparks_draw` | `effect/b179.c` |
+| `fn_162_3200` | `fx_b179_glow_place` | `effect/b179.c` |
+| `fn_162_32FC` | `fx_b179_glow_draw` | `effect/b179.c` |
