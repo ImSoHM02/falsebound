@@ -23,6 +23,11 @@ to it.
   decomp does. This also covers `asm {}` blocks inside a C function for instructions C cannot produce, such as paired-single math in game
   code; the port needs a C fallback for each. Real `#pragma`s the original source used (for example `#pragma scheduling off` in SDK files)
   are allowed when the code evidence supports them.
+- Original-code stand-ins (2026-10-29): a function whose accepted C forms are exhausted (a retired or parked row in
+  `docs/hard-functions.md`) may be linked in the console build from the original game's own code for that one function, taken from the
+  user's disc at build time. Nothing from the disc is committed. The function's C stays in the source as the PC port's only version,
+  stays functionally equivalent and checked by the gates, and keeps being measured: progress counts it as not matched. Every stand-in
+  is listed in `docs/hard-functions.md`.
 - About three serious attempts per function. After that, mark it `NonMatching` and record it in `docs/hard-functions.md` for the
   permuter or a later pass.
 - `NonMatching` code must be functionally equivalent. Verify it against Dolphin's behaviour, not by guessing; `tools/equiv_check.py`
