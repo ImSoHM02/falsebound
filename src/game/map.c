@@ -1345,7 +1345,8 @@ int map_base_arena(u8 type);
     g->menu_state &= ~1;
 
 /* Executes the command the script context points at, one step per frame (the jump targets are script offsets; map_script_call takes one,
- * 0xFFFF = return). The opcode is map_script_fetch's: the opcode byte, -1 for a skipped command, 0x4C6B for the end of the script. */
+ * 0xFFFF = return). The opcode is map_script_fetch's: the opcode byte, 0x4C6B for a block marker (kind 0x4C), -1 for the skip record
+ * that ends a section (kind 0xFF), 0 for any other kind. Unhandled opcodes yield without stepping on. Reference: game-engine.md 3.3. */
 void map_script_step(void)
 {
     MapScene* g = &g_map;
@@ -1702,7 +1703,8 @@ void map_script_step(void)
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
     case 32: {
-
+        /* Engagement as soon as the player unit of marshal id b3 is out on the map (no distance test): enemy unit b5 is moved to its
+         * header placement. In any engagement it waits for frame 100, then calls w6 (won) or w8 (lost). */
         cmd = ctx->cmd;
         if (g->mode != 9) {
             for (op = 0; op < g->player_units; op++) {
@@ -2564,6 +2566,7 @@ void map_script_step(void)
         return;
     }
     case 62:
+        /* An enemy base's cannon fired at a player unit since the last test (unk90 bit 11, set by map_cannon_update): w2 yes, w4 no. */
         cmd = ctx->cmd;
         if (TestBit(g->unk90, 0xB) != 0) {
             g->unk90 &= ~0x800;
