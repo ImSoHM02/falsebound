@@ -293,7 +293,10 @@ mission layout at +0x7628 (0x801958A8), and the camera at +0x7AAC.
 `BattleMonster` (0x30: `ArmySlotMonster*`, attack power +0x24, energy +0x28
 (0..12), flags +0x29, two status words +0x2A/+0x2B), model slot ids +0xD2, a
 marshal copy at +0xFC, flags +0x110 (army slot index in bits 7..3); 18
-`BattlePopup` (0xE, damage counters) at +0x228; turn queue +0x3AC; arena
+`BattlePopup` (0xE, damage counters) at +0x228; info-view selection frame
+`hud_rect[4]` +0x324 (x, y, w, h); camera depth per grid viewpoint `cam[10][3]`
++0x334 (10 columns by 3 rows, `f32`, `battle_cam_setup`/`battle_cam_push_out`; `game-engine.md` 3.6);
+turn queue +0x3AC; arena
 +0x3FE (index of `Model/BATTLE%02d.MRG` and `ArenaDef`), story +0x3FF; phase
 +0x403 (0 init, 1 enter, 2..5 acting, 0x7F results); HUD fade levels +0x404..;
 flags +0x41C. Skill effects are in `battle_fx_summon`..`battle_can_continue` (damage
@@ -512,7 +515,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * `GameData.flags` (+0x254) and the `MapScene.flags` bit meanings are only
   partially known (0, 10, 12, 13, 29 listed in `map_types.h`).
 * What the map HUD widgets contain (about 30 distinct regions, offsets in 4.5)
-  and the `MapUnit` region +0x68..+0x30F; `BattleState` +0x324..+0x3AB.
+  and the `MapUnit` region +0x68..+0x30F. (`BattleState` +0x324..+0x3AB answered
+  2026-10-28: `hud_rect` and `cam[10][3]`, see 4.6.)
 * `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
   HSD description types, kept as `u32[6]`); what the empty `BlankStageDef` block is for.
 * Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler. (Answered 2026-10-21: it is the debug menu's PREVIEW row, and the debug menu itself is unreachable in retail; `game-engine.md` 1.5.1.)

@@ -3072,6 +3072,8 @@ void battle_turn_step(s32 side, s32 mon)
 }
 
 /* @fn battle_ai_choose */
+/* The computer player's turn: the first rule that returns 1 wins (revive, heal, combination, cure: no roll; special 1 in 3; each
+   skill card 1 in 3; guard 1 in 6; wait 1 in 10; attack); under status 6 it only attacks. No rule flees. */
 void battle_ai_choose(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3392,6 +3394,8 @@ s32 battle_ai_special(s32 side, s32 mon)
 }
 
 /* @fn battle_ai_skill_card */
+/* Slots 0..2 in order; heal (0), revive (1), combination (6) and own-side cure (3 with value2 0) cards are left to the other rules;
+   every other usable card gets its own 1 in 3 roll. */
 s32 battle_ai_skill_card(s32 side, s32 mon)
 {
     const SkillDef* def;
@@ -3977,6 +3981,8 @@ s32 battle_result(s32* out)
 }
 
 /* @fn battle_flee_roll */
+/* Flee chance in percent: unk3F4 = energy * 20 + 50 (battle_turn_step phase 0xA), plus 255 - initiative of each living own monster,
+   minus the same for each living enemy, clamped to 0..100, against a roll of 0..99. */
 s32 battle_flee_roll(s32 side)
 {
     BattleState* b = &g_battle;
