@@ -848,7 +848,7 @@ hands it to `map_unit_leave_base` when the unit comes out. Each unit and the poi
 `HudLineStrip` (`ring_flags`, `ring_draw_count`, `ring_blend`, `ring_width` 0x24 for units and 0x18 for the pointer, then
 `ring_color` and the 32 points), lifted by `ring_pulse` above the ground. Bases store their heading in degrees in the node record
 (`MapNode.heading`, from the stage table); the model rotation is (`rot_x`, `heading` in radians, +0x40). The engagement point
-`MapScene.battle_pos` and its `battle_terrain` (handed to the battle as debug variable 3) are set by every path that starts a battle:
+`MapScene.battle_pos` and its `battle_arena` (handed to the battle as debug variable 3) are set by every path that starts a battle:
 the midpoint of the two units, a unit, or a base (then from the node type). `MapScene.draw_count` counts map draws and paces every
 blink of the map HUD.
 
@@ -865,7 +865,7 @@ the step that pushes the units apart. It still has three development `printf` ca
 `"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
 
 Terrain comes from `mapNNN_map_NNN.dat`, which gives a 91 x 91 height grid and a 90 x 90 terrain-id grid (per 32-unit cell). The
-terrain ids pick the spark and dust effects under units.
+grid ids are arena numbers (4.6). Under a unit the id (`MapUnit.terrain`, `map_terrain_at` of its position) picks only the spark emitter (`map_fx_update`: id 5 emitter a, 2 and 3 (and 0x11, read as 3) emitter b, 1 emitter c, others none, each faded in through `spark_alpha`); the dust puff does not depend on it: it is held while the unit has a target (flag bit 1) and drawn, growing and fading, once the unit stops. Each unit carries three transform records for these (ground ring, sparks, dust and marker point; `MapUnit` +0x68..+0x30F, mapped in `game-structs.md` 4.5).
 
 **Moving teams.** Units find no paths: a unit walks a straight line at its target (speed per frame from its speed class: 0.75, 0.6,
 0.5, 0.4, 0.25), and a step whose cell is terrain 0x63 is undone on one axis, then the other, then the unit stops. A team ordered out
@@ -2075,8 +2075,8 @@ the id, and `model_scene_load_done` cuts the archive with `g_arena_scene_offsets
 one is harmless: `model_load_scene` empties the 20 scenery slots, reads the 0-byte file, and `model_scene_load_done` treats a read under
 0x20 bytes as failed and only clears the slots' `loading` flags; with a real file the zero offsets would still give every model a
 size of 0, and nothing would be parsed. Stages 27-29 are reachable only from the debug menu's LOCAL-MAP row (0..29; no mission
-stage is above 22). Arena 19 is reachable from the debug PREVIEW and BATTLE rows. Whether a map battle can pick it depends on the
-terrain value the map hands over as debug variable 3 (3.5), which is not traced here. The three `BlankStageDef` records are what
+stage is above 22). Arena 19 is reachable from the debug PREVIEW and BATTLE rows. A map battle never picks it (lane SL296): its
+arena comes from the grid cell under the engagement point (the grids of maps 000-024 hold 0-5, 10, 15, 16, 17 read as 3, and the wall id 0x63; the debug-only map025 holds 0, 1, 8, 10, 17, 32, 50, 64, 95, 96, 111, 115, 235), a base type (6-14) or opcode 33's arena byte (in the 56 retail scripts 0xFF, 10 or 14), so map battles reach arenas 0-16 only, and 17-19 come only from the God summons (17, 18) and the debug menu (19). The three `BlankStageDef` records are what
 `stage_def_get(27..29)` lands on, but not at record starts. Id 27 is the start of `blank[0]`, 28 is `blank[1] + 0x50` and 29 is `blank[2] + 0xA0`.
 The code reads them with the `StageDef` layout (0x1C-byte placements), so it never sees the blocks' own 0x18-byte placement shape, and a
 whole id-29 record would end 0xF0 bytes into the monster table. No code reads the block by its own layout. Why the build kept 30 stage ids, and why
@@ -2090,13 +2090,13 @@ water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and 
 the code gives them no other attribute; anything more (what each arena shows) would need the models.
 
 **Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
-`MapScene.battle_terrain`, which therefore holds an arena number, not a terrain kind). The terrain-id grid of `mapNNN_map_NNN.dat`
+`MapScene.battle_arena`, an arena number, not a terrain kind; it was named `battle_terrain` until lane SL296). The terrain-id grid of `mapNNN_map_NNN.dat`
 stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
 engagement point (`map_terrain_at`, which reports cell id `0x11` as arena 3; a script's own arena byte, opcode 33's `b11`, overrides
 it). The retail grids hold ids 0-5, 10, 15, 16 and 17 (plus `0x63`, the wall cell of the corridor maps 016 and 017, whose open cells are
 all 10; `map025` holds other ids too). Id 2 is water also for the map: the unit and pointer rings are held at height 0 over it
 (`unit_rings_draw`, `pointer_ring_draw`). An engagement at a base takes the arena from the base's node type (`map_unit_arrive`, and
-`map_terrain_spark_kind` for a script engagement at a base, a misleading name: its only caller turns the type into an arena):
+`map_base_arena` for a script engagement at a base, opcode 34; named `map_terrain_spark_kind` until lane SL296):
 type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, anything else -> 14. The stage node table
 (`map_stage_nodes`) uses types 0-9: 8 for every base of stages 16 and 17 (the corridor maps; their battles are all in arena 10),
 7 and 9 once each (stage 17 node 0, stage 22 node 1, both arena 14, the arena the enemy's God summon also uses). So arenas 6-9 and
@@ -3175,8 +3175,8 @@ These are things the code and the disc do not tell us yet.
 10. (Answered 2026-10-28, see 4.6 "The empty ids".) The getters and offset tables cover 20 arenas and 30 stages. The empty files and
     their all-zero offset tables fill the ids without scenery, and loading one leaves the scenery slots empty without error (stages
     27-29 only from the debug menu). `stage_def_get(27..29)` lands in the `BlankStageDef` block, but reads it with the `StageDef`
-    layout; nothing reads the block by its own layout. Still open: why 30 stage ids were kept, why the block has its own shape, and
-    whether any map terrain value selects arena 19.
+    layout; nothing reads the block by its own layout. No map battle selects arena 19 (lane SL296: grids, base types and
+    script arena bytes give 0-16 only). Still open: why 30 stage ids were kept and why the block has its own shape.
 
 ### Effects (pending a console comparison)
 

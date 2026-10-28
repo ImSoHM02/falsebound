@@ -2494,7 +2494,7 @@ note = "22 kHz Japanese voice clip; position in the bank only, speaker unconfirm
 
 # ----------------------------------------------------------------------------------------------------------------------
 # Model/BATTLEnn.MRG = the scenery of arena nn (model_load_scene category 0). Arenas come from the map's terrain grid (a battle in the
-# field uses the grid value at the position; value 0x11 is read as 3), from the base's type (map_terrain_spark_kind: type 0 -> 13, 1 -> 7, 2 -> 6,
+# field uses the grid value at the position; value 0x11 is read as 3), from the base's type (map_base_arena: type 0 -> 13, 1 -> 7, 2 -> 6,
 # 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, others -> 14), from scripts (opcode 33 arena), the God summons (14, 17, 18) and the title
 # demo (0-9). Terrain per arena from battle_enter.
 [[battle_archive]]
