@@ -15,7 +15,9 @@ The splice only replaces instruction words inside the listed function. Our reloc
 are and the linker fills their fields; the bits outside each relocation field come from the original.
 It refuses (exit 1, the build stops) unless, for every listed function of the unit:
 
-  1. the symbol exists in both objects, in the same section, with the same size;
+  1. the symbol exists in both objects, in the same section, with the same size (a linked effect
+     module's .init function may stand against the original's .text at the same offset, when the
+     original has no .init: module_init.lcf puts .init first in the module's one code section);
   2. both have the same relocations inside the function (offset and type), and each pair resolves to
      the same target (the same global name, or the same section offset or named object + delta);
   3. relocations from elsewhere that point into the function (jump tables, function pointers) land on
@@ -236,12 +238,23 @@ def word_field(rtype, offset, start):
     return offset - start, FIELD[rtype]
 
 
+def init_place(c, o, fc, fo):
+    """A linked effect module compiles its entry points (and what else follows its `.init` pragma)
+    into .init, which module_init.lcf puts first in the module's one code section; dtk's split object
+    has that code at the start of its single .text. So our .init+X is the original's .text+X, when the
+    original has no .init of its own and the offsets agree (check_order compares the rest of the run)."""
+    return (c.sec_name(fc.shndx) == ".init" and o.sec_name(fo.shndx) == ".text"
+            and not any(s["name"] == ".init" for s in o.secs) and fc.value == fo.value)
+
+
 def splice(c, o, name, max_words, verbose=False):
     """Check one function; return (file offset, new bytes, changed word count)."""
     fc, fo = c.func(name), o.func(name)
     sc, so = c.sec_name(fc.shndx), o.sec_name(fo.shndx)
-    if sc != so:
-        raise StandinError(f"{name}: section {sc} in our object, {so} in the original")
+    if sc != so and not init_place(c, o, fc, fo):
+        raise StandinError(f"{name}: section {sc} in our object, {so} in the original"
+                           + (f" (our .init+0x{fc.value:X}, the original's .text+0x{fo.value:X})"
+                              if (sc, so) == (".init", ".text") else ""))
     if fc.size != fo.size or fc.size == 0 or fc.size & 3:
         raise StandinError(f"{name}: size 0x{fc.size:X} in our object, 0x{fo.size:X} in the original")
     size = fc.size

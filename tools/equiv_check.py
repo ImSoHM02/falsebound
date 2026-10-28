@@ -189,6 +189,18 @@ class Elf:
                 return f
         return None
 
+    def is_code(self, shndx):
+        """A code section: the current 'text', or another one (a linked effect module's .init holds its
+        entry points; the function under check may sit in either, its callees in the other)."""
+        return 0 < shndx < 0xFF00 and bool(self.secs[shndx]["flags"] & 4)
+
+    def code_func_at(self, shndx, addr):
+        """The function at addr of code section shndx."""
+        if shndx == self.text:
+            return self.func_at(addr)
+        s = self.covering(shndx, addr)
+        return s if s is not None and s.type == STT_FUNC else None
+
 
 # ----------------------------------------------------------------------------- feature extraction
 
@@ -334,8 +346,8 @@ class Analyzer:
             return ("g", s.name)  # same key as a global the other object defines
         if shndx >= 0xFF00:
             return ("abs", addr)
-        if shndx == e.text:
-            f = e.func_at(addr)
+        if e.is_code(shndx):
+            f = e.code_func_at(shndx, addr)
             nm = f.name if f else s.name
             return ("fn", nm if nm in self.o.names and not ANON_RE.match(nm) else "<local fn>")
         sec = e.secs[shndx]
@@ -810,8 +822,8 @@ class Analyzer:
             # which callee-saved registers a function saves is register allocation, not behaviour
             m = SAVE_RESTORE_RE.match(s.name)
             return m.group(1) + "*" if m else s.name
-        if s.shndx == e.text:
-            f = e.func_at(s.value + addend)
+        if e.is_code(s.shndx):
+            f = e.code_func_at(s.shndx, s.value + addend)
             nm = f.name if f else s.name
             return self.canon_fn(nm)
         return s.name
@@ -821,7 +833,7 @@ class Analyzer:
         s = e.syms[symidx]
         sh = s.shndx
         ev = None
-        if addend and ((sh == e.text and (s.value + addend) != (e.func_at(s.value + addend) or s).value)
+        if addend and ((e.is_code(sh) and (s.value + addend) != (e.code_func_at(sh, s.value + addend) or s).value)
                        or (sh == 0 and s.name.startswith("fn_"))):
             # dtk read a plain constant (a packed colour, say) as a pointer into the middle of code
             m = FN_NAME_RE.match(s.name)
@@ -829,7 +841,7 @@ class Analyzer:
                 v = s32(int(m.group(1), 16) + addend)
                 state[rd] = ("c", v, self.add_const(ctx, ("i", v)))
                 return
-        if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
+        if sh == 0 or sh >= 0xFF00 or e.is_code(sh) or self.writable(sh):
             ctx.F.refs[self.key_for(symidx, addend)] += 1
         else:
             ev = (ctx.cur, 0)
@@ -871,7 +883,7 @@ class Analyzer:
         if r and rt in (R_PPC_ADDR16_LO, R_PPC_EMB_SDA21, R_PPC_ADDR16):
             s = e.syms[r[1]]
             sh = s.shndx
-            if sh == 0 or sh >= 0xFF00 or sh == e.text or self.writable(sh):
+            if sh == 0 or sh >= 0xFF00 or e.is_code(sh) or self.writable(sh):
                 F.refs[self.key_for(r[1], r[2])] += 1
             else:
                 addr = (r[1], r[2])
@@ -1082,6 +1094,30 @@ def compare(T, C, te=None, ce=None):
 
 # ----------------------------------------------------------------------------- driver
 
+def use_section(e, shndx):
+    """Make code section shndx the object's 'text' (a linked effect module keeps its entry points, and
+    whatever follows its .init pragma, in .init): function lists, lookups and the switch-table caches
+    follow it. behav_check.py has the same helper."""
+    if e.text == shndx:
+        return
+    e.text = shndx
+    e.funcs = sorted((s for s in e.syms if s.type == STT_FUNC and s.shndx == shndx and s.size > 0),
+                     key=lambda s: s.value)
+    e.func_by_name = {}
+    for f in e.funcs:
+        e.func_by_name.setdefault(f.name, f)
+    e._fstarts = [f.value for f in e.funcs]
+    e._dptrs = None
+    e._jt = {}
+
+
+def code_section_of(e, name):
+    """The code section that defines function `name`, or None."""
+    s = next((x for x in e.syms if x.name == name and x.type == STT_FUNC and x.size > 0
+              and 0 < x.shndx < 0xFF00 and e.secs[x.shndx]["flags"] & 4), None)
+    return s.shndx if s is not None else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--build", default="build/GYFEA4", help="build dir (default build/GYFEA4)")
@@ -1137,11 +1173,21 @@ def main():
                 rows.append((nm, cnt))
             continue
         T, C = Elf(tp), Elf(cp)
+        t0, c0 = T.text, C.text
         at, ac = Analyzer(T, C, T), Analyzer(C, T, T)
         header_done = False
         for f in funcs:
             name = f["name"]
             pct = f.get("fuzzy_match_percent", 0)
+            # a linked effect module compiles its entry points (and what follows its .init pragma) into
+            # .init, where dtk's split object has them in its one .text: read each side's own section
+            use_section(T, t0)
+            use_section(C, c0)
+            for X in (T, C):
+                if name not in X.func_by_name:
+                    sh = code_section_of(X, name)
+                    if sh is not None:
+                        use_section(X, sh)
             tf, cf = T.func_by_name.get(name), C.func_by_name.get(name)
             if tf is not None and cf is None:
                 # same code placed under a local name (e.g. a static inline copy): match by size (and offset)

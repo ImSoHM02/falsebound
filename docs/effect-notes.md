@@ -46,11 +46,13 @@ that are inits (`fx_dual128_init_p1`, `fx_init_tex23`) may also belong after it.
    `config.yml` entry. The rebuilt REL must be byte-identical.
 5. Never add the `.init` pragma to an unlinked module: objdiff no longer sees the entry points (fuzzy 0). A global pragma
    dropped 583 functions.
-6. Original-code stand-ins (`config/GYFEA4/standins.txt`) work in modules as in main.dol for functions in `.text` (z069, z121,
-   lane SL310). An entry point after the pragma (`_unresolved`) is in our `.init` but in the split object's single `.text`, at
-   the same offset; `tools/standin.py` refuses that until it maps the two (z175, SL310: with the mapping the REL is identical).
-   Also: objdiff does not pair our `.init` functions with the target's `.text` ones and reports them 100 in linked modules
-   (every linked `_unresolved`, exact or not); a `symbol_mappings` entry per entry point restores the real value (SL310).
+6. Original-code stand-ins (`config/GYFEA4/standins.txt`) work in modules as in main.dol (z069, z121, lane SL310; z175,
+   SL311). A function after the pragma (`_unresolved`) is in our `.init` but in the split object's single `.text`, at the
+   same offset; `tools/standin.py` accepts that pair (SL311). **Gap closed (SL311):** objdiff used to leave our `.init`
+   functions unpaired and report them 100 in linked modules (every `_prolog`/`_epilog`/`_unresolved`, exact or not);
+   `tools/project.py` now writes an identity `symbol_mappings` entry for every function of every module unit, so they are
+   compared (all exact except z175's stand-in `_unresolved`, 99.49), and `equiv_check`/`behav_check`/`defuse_check` read
+   functions in either code section (`docs/matching-notes.md` section 7).
 
 87 of 233 modules are linked (2026-10-23; 97 after sweep lane S1 of 2026-10-24 added z064 and z068; lanes R and L of 2026-10-19, link lane 6 (fifteen burst/ribbon modules), link lane 7 (eight more), link lane 8 (b103), link lane 9 (eleven), link lane 10 (three) and link lane 11 (four)):
 z310, b000, b002, b009, b037, b039, b041, b043, b044, b047, b050, b051, b052, b055, b056, b058, b059, b060, b062, b063, b064,

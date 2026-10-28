@@ -15,6 +15,7 @@ import json
 import math
 import os
 import platform
+import re
 import sys
 from pathlib import Path
 from typing import (
@@ -1751,6 +1752,34 @@ def generate_objdiff_config(
         "Wii/1.7": "mwcc_43_213",
     }
 
+    # REL modules: objdiff pairs functions by name only within the same section, so a function our C
+    # compiles into .init (the entry points, and whatever else follows the `#pragma section code_type
+    # ".init"` of a linked effect module; module_init.lcf puts .init in front of .text) never meets
+    # its target, which dtk's split object has in the module's one .text, and the report showed it
+    # as 100 without a comparison. A symbol mapping pairs across sections (objdiff-cli 3.8, SL310's
+    # trial), so every function of a module unit is mapped to its own name, read from the module's
+    # symbols.txt (each module is one unit); a mapping between two functions of the same section is
+    # the pairing objdiff makes anyway (SL311). Names only: configure runs before anything is built.
+    module_symbols: Dict[str, Path] = {}
+    if config.config_path is not None and config.config_path.is_file():
+        for m in re.finditer(
+            r"^- object: modules/(\w+)\.rel\n(?:  .*\n)*?  symbols: (\S+)",
+            config.config_path.read_text(encoding="utf-8"),
+            re.M,
+        ):
+            module_symbols[m.group(1)] = Path(m.group(2))
+
+    def module_mappings(module_name: str) -> Optional[Dict[str, str]]:
+        path = module_symbols.get(module_name)
+        if path is None or not path.is_file():
+            return None
+        names = re.findall(
+            r"^(\S+) = \.(?:text|init):0x[0-9A-Fa-f]+; // type:function\b",
+            path.read_text(encoding="utf-8"),
+            re.M,
+        )
+        return {n: n for n in names} or None
+
     def add_unit(
         build_obj: BuildConfigUnit, module_name: str, progress_categories: List[str]
     ) -> None:
@@ -1772,12 +1801,25 @@ def generate_objdiff_config(
             "symbol_mappings": None,
         }
 
-        # Preserve existing symbol mappings
+        # Preserve existing symbol mappings (the identity entries are module_mappings' own and are
+        # written again below, so a renamed or removed function does not leave a stale one behind)
         existing_unit = existing_units.get(name)
         if existing_unit is not None:
-            unit_config["symbol_mappings"] = existing_unit.get("symbol_mappings")
+            kept = {
+                k: v
+                for k, v in (existing_unit.get("symbol_mappings") or {}).items()
+                if k != v
+            }
+            unit_config["symbol_mappings"] = kept or None
 
         obj = objects.get(obj_name)
+        if obj is not None and module_name != build_config["name"]:
+            auto = module_mappings(module_name)
+            if auto:
+                unit_config["symbol_mappings"] = {
+                    **auto,
+                    **(unit_config["symbol_mappings"] or {}),
+                }
         if obj is None:
             objdiff_config["units"].append(unit_config)
             return
