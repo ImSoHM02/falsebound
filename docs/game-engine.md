@@ -1990,6 +1990,20 @@ The three environments are the times of day: morning, day and night (`debug_var[
 "stories", an old name. Arena i loads `Model/BATTLEii.MRG` (`BATTLE19` is empty), and stage i loads `Model/LOCALii.MRG` (`LOCAL27-29`
 are empty), with model ids `5000 + 100 * stage + n`.
 
+**The empty ids (lane SL293, 2026-10-28).** The code is sized for 20 arenas and 30 stages: `arena_def_get` accepts 0-19,
+`stage_def_get` 0-29 (a stride of 0x7A0 from `stage_table`), `model_load_scene` builds `Model/BATTLE%02d.MRG` / `LOCAL%02d.MRG` from
+the id, and `model_scene_load_done` cuts the archive with `g_arena_scene_offsets[20]` / `g_stage_scene_offsets[30]`. `BATTLE19`,
+`LOCAL27-29` and their offset tables (`scene_offsets_battle19`, `_local27-29`: 21 zeros each) fill ids that have no scenery. Loading
+one is harmless: `model_load_scene` empties the 20 scenery slots, reads the 0-byte file, and `model_scene_load_done` treats a read under
+0x20 bytes as failed and only clears the slots' `loading` flags; with a real file the zero offsets would still give every model a
+size of 0, and nothing would be parsed. Stages 27-29 are reachable only from the debug menu's LOCAL-MAP row (0..29; no mission
+stage is above 22). Arena 19 is reachable from the debug PREVIEW and BATTLE rows. Whether a map battle can pick it depends on the
+terrain value the map hands over as debug variable 3 (3.5), which is not traced here. The three `BlankStageDef` records are what
+`stage_def_get(27..29)` lands on, but not at record starts. Id 27 is the start of `blank[0]`, 28 is `blank[1] + 0x50` and 29 is `blank[2] + 0xA0`.
+The code reads them with the `StageDef` layout (0x1C-byte placements), so it never sees the blocks' own 0x18-byte placement shape, and a
+whole id-29 record would end 0xF0 bytes into the monster table. No code reads the block by its own layout. Why the build kept 30 stage ids, and why
+the blank block has a different shape, is not in the code (perhaps left from an older table format).
+
 `battle_enter` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
 
@@ -2223,27 +2237,42 @@ older copy of the common bank. 26 of its sounds are byte-identical to grp.pac so
 quieter masters of bank `0xBC`'s voice block (33-62, 6.6): they line up one to one and in order; 17 have the same length, 13 are longer
 (by 2 to about 45 percent).
 
+What the code reads (2026-10-28, lane SL293). The driver opens only two files, both by `sd_path_entry`: `/sd_intr/grp.pac`
+(`sd_read_pack_headers`, `sd_group_load_bank`) and `/sd_strm/str.pac` (`sd_read_pack_headers`, script commands 2 and 6). At start
+it reads their headers into `sd_grp_header` (0x300 bytes, `u32` offsets indexed by bank) and `sd_str_header` (0x160 bytes, `u32`
+offsets indexed by stream entry, read through `sd_str_header[key]` by the script runner). A bank load (`sd_group_load_bank` queues
+`{group, sd_grp_header[bank]}` in a 16-entry ring; `sd_bank_loader_step` runs it) reads the 0x6020-byte bank header at that offset
+into the group's `SndGroupBank`. Its first word is the byte count of the sample data that follows the header. The loader then reads the data
+in pieces of at most 0x40000 bytes through the DVD buffer (`sd_dvd_buf + 0x40040`) and sends each piece by ARQ to the group's ARAM
+region. While it loads, the bank's sound `count` is held at 0 and restored at the end, so `sd_group_has_bank` (and `snd_group_loaded`)
+report the bank only once all of it is in ARAM. The game itself reads one more sound file: `snd_load_cues` reads the cue slots
+from `sd_intr/SECTL.MRG` (load modes 1 and 2, retail) or from loose files `sd_intr/m%03d.bin`, `item%03d.bin`, `etc%03d.bin` (mode 0,
+the development layout; `snd_cue_stems`). No code path builds `system.grp`: it is neither opened nor reachable through a bank number,
+because banks are only offsets inside grp.pac. Why the disc still carries this older copy of the common bank is not in the code.
+
 ### 6.3 Sound ids
 
 `snd_play(id)` ([sound_if.c](../src/game/sound_if.c)) dispatches on `id & 0xF000`:
 
 | Ids | Meaning |
 |---|---|
-| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `sd_command`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do) |
+| `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `sd_command`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do). The range picks the volume class of the started streams: `sd_command` passes `nnn | 0x90000` or `nnn | 0xA0000` and `sd_script_run` keeps `(id & 0x70000) | 0x80000`, so `0x1nnn` streams follow master volume B (`SND_VF_VOL_B`, like the `0x8nbb` music layers) and `0x2nnn` streams volume A (like the `0x9nbb` sounds). No game code constant uses `0x2nnn` |
 | `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
-| `0x3000`, `0x5000`, `0xA000` | ignored |
+| `0x3000`, `0x5000`, `0xA000` | ignored: `sd_command` has a `case` label of its own for each that returns 0, which is what its `default` does for `0x0nnn`, `0x4nnn`, `0x6nnn`, `0x7nnn` and `0xBnnn-0xEnnn` too. No game code passes such an id, and `sd_sound_fade` only fades ids from `0x8000` up. The labels look like command kinds reserved, or left empty, in this build of the driver; what they were for is not in the code |
 
 `snd_fade(id, time, volume, flags)` fades a sound (flag `0x8000` stops it at the end). Group 0 holds the common bank `0xBC`,
 group 7 the music layers, and groups 1-6 the six battle monsters (bank = monster id + 1, `battle_mon_load_sounds`). Two master volumes plus a
-mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated record lists (35 command kinds, a jump
-table; pointer table of 69 entries at `0x8018E118`). The runner (`sd_script_run`, through `sd_script_run_ok`) receives the sound id as a
+mono/stereo switch live in the driver and the save. The event scripts are `-1`-terminated lists of `s32` words (pointer table of
+69 lists and a 0 at `0x8018E118`, `sd_event_scripts`). The runner's jump table has 35 entries because it spans the values -1 to 33,
+but only 11 values are commands (table below; until 2026-10-28 this section counted 35 command kinds). The runner (`sd_script_run`, through `sd_script_run_ok`) receives the sound id as a
 `u16` and stores it as the id of every stream request it queues (`sd_stream_request`, `SndStreamReq.id`); the dispatcher passes the whole
 command word, so only its low 16 bits survive.
 
 What the scripts of `0x10nn` do (`sd_event_scripts`, [sd_init.cpp](../src/sound/sd_init.cpp); commands: 1 voice mask, 2 and 6
-start the `str.pac` stream of header entry `key` on stream voice `slot` with fade, delay and volumes, 4 and 5 volume/pitch ramps,
+start the `str.pac` stream of header entry `key` on stream voice `slot` with fade, delay and volumes, 4 ramp then pause, 5 resume
+then ramp (all commands in the table below),
 16 fade a mask, `type` 3 = then stop, 32 and 33 set voice volumes). Single tracks are a stereo pair of header entries (2n, 2n + 1) on
 voices 4 and 5: `0x1001`-`0x1008` entries 2-17, `0x1034`/`0x1035` 18-21, `0x1040`, `0x1042`, `0x1043` 22-27, `0x1016`, `0x1018`,
 `0x1019` 44-49, `0x1020`, `0x1022` 54-57, `0x1029`, `0x102B` 62-65, `0x102E`-`0x1033` 70-81, `0x103F` 82-83. The map themes run four
@@ -2252,9 +2281,33 @@ voices 0-3 at once (a day pair and a night pair, entries 28-31, 32-35, 50-53, 58
 picks the audible pair; `0x1012`-`0x1015` add a pair (36-43) over entries 0-1. `0x1036`-`0x1039`, `0x103B`, `0x103C`, `0x103E` start
 nothing: they fade the music voices out and stop them (mask 48 = voices 4-5, mask 15 = the map voices; `0x1037`, which opcode 39
 plays on a won mission, fades the map music over 2 s), `0x103A` and `0x1041` are volume ramps, `0x1044` ramps and then stops the map voices (see below), `0x103D` replays the title
-pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or fade; `0x100B`, `0x1017`, `0x101C`-`0x101F`, `0x1021`,
+pair through command 6, and `0x1009`, `0x100A`, `0x100C`, `0x100D` only ramp or fade (`0x1009` fades the map voices 0-3 out over
+1 s and pauses them, `0x100A` resumes them and fades them back in over 2 s; `0x100C`/`0x100D` cross-fade voices 0-1 and 2-3); `0x100B`, `0x1017`, `0x101C`-`0x101F`, `0x1021`,
 `0x1025`-`0x1028`, `0x102A`, `0x102C`, `0x102D` are the empty list. (Until 2026-10-22 this section called `0x1036`, `0x1037`,
 `0x1039`, `0x103A` and `0x1041` jingles.)
+
+**Script commands** (`sd_script_run`, [sd_stream.cpp](../src/sound/sd_stream.cpp), 2026-10-28). Each command is a word followed by
+its operands (all `s32`). Masks select streams 0-5 (bit i = stream i; -1 = every stream that plays). Times are in ms (5 ms per
+step, minimum 5). Volumes are 0-127. Each stream has three fade slots whose levels multiply (`sd_owner_volume`).
+
+| Word | Operands | What it does | Used by the retail scripts |
+|---|---|---|---|
+| 1 | mask | sets the mask the following starts store as their stream group (0, the start value: each start uses `1 << stream`) | yes |
+| 2 | key, stream, fade, delay, in_time, in_vol | queues the start of `str.pac` header entry `key` on stream `stream` (`sd_stream_request`, request kind `0x40000000`): fade != -1 first fades the stream's current sound out over `fade` and stops it; delay != 0 stops the stream group after `delay` ms (`snd_stream_timers`); fade slot 0 rises from 0 to `in_vol` over `in_time`; slots 1 and 2 start at the levels command 32 set (127 by default). If the stream already holds `key` and nothing is queued, it does not restart: a fade-out in progress is turned back into a fade-in, otherwise `delay` becomes the stop timer (delay 0: the group stops) | yes |
+| 6 | the same | the same with request kind `0x80000000`: on the same `key` it does nothing only when the stream also already carries this sound id, otherwise it restarts (`0x103D` replays the title pair this way) | yes |
+| 4 | 16, mask, slot, time, vol | volume ramp of fade slot `slot`, then the streams pause (`0x4000`, `sd_streams_pause_script`) | yes (`0x1009`) |
+| 4 | 17, mask, time, pitch | pitch ramp, then pause (`0x40000`) | no |
+| 5 | 16 or 17, then as 4 | first resumes the mask's streams that a script paused (mask -1: all of them), then the same ramps without the pause (`0x1000` / `0x10000`) | 16 only (`0x100A`, `0x103A`, `0x1041`, `0x1044`) |
+| 7 | mask | stops the streams (`sd_streams_stop`) | no |
+| 16 | mask, slot, time, vol, type | volume ramp of fade slot `slot`; type 2 or 8 plain (`0x1000`), 3 then stop (`0x2000`), 4 then pause (`0x4000`) | yes (types 3 and 8) |
+| 17 | mask, time, pitch, type | pitch ramp to `pitch` (clamped `0x200..0x17700`), the same types (`0x10000`, `0x20000`, `0x40000`) | no |
+| 32 | mask, which, vol | sets start level 1 (`which` 1) or 2 (`which` 2) of the mask's streams for the starts that follow (the day/night switch of the map themes) | yes (`which` 2) |
+| 33 | mask, slot, vol | sets fade slot `slot` of the playing streams at once (`sd_streams_set_volume`) | no |
+| -1 | none | end of the list | yes |
+
+Any other word does nothing and consumes no operands (the `switch` has no `default`). A bad sub-command of 4 or 5, or a bad
+`type`, makes the runner return 0. With a bad sub-command no ramp starts and the runner goes on reading at the sub-command's
+operands as commands; with a bad `type`, 16 and 17 still start the ramp, with no end action.
 
 ### 6.4 Cue tables (sounds that follow animations)
 
@@ -2267,7 +2320,9 @@ effect runs, battle and cut-scene code walk the actor's slot and play the cues f
 attack effect. The battle (`battle_mon_cues`) plays a monster's slot with triggers 1 (basic attack) and 3 (special attack) into its group
 (1-6, bank `MON_ART(id) + 1`), and a skill card's slot (`0xBB + card`, `battle_skill_cues`) with any type into group 0 (bank `0xBC`). The
 cut-scene player (`evt_run_cues`) plays the slot of a running kind-0 module (`m->id`) with any type, into group `arg + 1`: the God
-summon cut-scenes use slots `0xB1-0xB3` this way (4.4). Item cue sounds are `0x903F-0x904E`.
+summon cut-scenes use slots `0xB1-0xB3` this way (4.4). Item cue sounds are `0x903F-0x904E`. The game's cue store has room
+for 256 slots (`SndIfState.cues`): `snd_load_cues` kind 2 (`etc`, 8 slots, `0xF8-0xFF`) lies past the end of `SECTL.MRG` (248 slots,
+read whole by kind 3 in the retail load modes), and no code loads kind 2, so those slots stay empty (lane SL293).
 
 ### 6.5 Samples and streams
 
@@ -2992,14 +3047,22 @@ These are things the code and the disc do not tell us yet.
    models (three God appearance animations and Ra's golden sphere), loaded by cut-scenes 45-50 together with modules b177-b179.
 2. The `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
-4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
+4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
+   opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35
+   entries of a jump table spanning -1..33, and only 11 of those values are commands (table in 6.3). `0x3000`, `0x5000` and `0xA000` are
+   `case` labels of `sd_command` that do what its `default` does (nothing), and no code passes them. Still open: why the disc keeps
+   `system.grp`, and what the three empty command kinds were meant for.
 5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
    buffer, and no code reads that buffer (5.1).
 6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` bit 2, so neither the resume point nor the map is ever reached.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.)
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. Still open: what the special attack's `target_kind` codes besides 2, 3, 4 and 8 mean, and the `SkillDef.effect` codes besides 0, 1, 3, 6 (question 2).
-10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
+10. (Answered 2026-10-28, see 4.6 "The empty ids".) The getters and offset tables cover 20 arenas and 30 stages. The empty files and
+    their all-zero offset tables fill the ids without scenery, and loading one leaves the scenery slots empty without error (stages
+    27-29 only from the debug menu). `stage_def_get(27..29)` lands in the `BlankStageDef` block, but reads it with the `StageDef`
+    layout; nothing reads the block by its own layout. Still open: why 30 stage ids were kept, why the block has its own shape, and
+    whether any map terrain value selects arena 19.
 
 ### Effects (pending a console comparison)
 

@@ -519,7 +519,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
   `game-engine.md` 3.5. `BattleState` +0x324..+0x3AB answered 2026-10-28: `hud_rect` and
   `cam[10][3]`, see 4.6.) Still open: the `MapUnit` region +0x68..+0x30F.
 * `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
-  HSD description types, kept as `u32[6]`); what the empty `BlankStageDef` block is for.
+  HSD description types, kept as `u32[6]`); why the empty `BlankStageDef` block has its own shape (who reaches it: only
+  `stage_def_get(27..29)`, reading it with the `StageDef` stride and layout, `game-engine.md` 4.6, lane SL293).
 * Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler. (Answered 2026-10-21: it is the debug menu's PREVIEW row, and the debug menu itself is unreachable in retail; `game-engine.md` 1.5.1.)
 * The meaning of the 16 `debug_var` slots other than 6 (map stage), 7 (story /
   mode), 5 (hub), 3 (battle arena), 11 (overlay level).

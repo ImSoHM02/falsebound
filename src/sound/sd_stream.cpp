@@ -418,6 +418,24 @@ static inline void resumePaused(u32 mask)
 extern u32 sd_str_header[];
 extern u32* sd_event_scripts[];
 
+/*
+ * The script commands (word, then operands; times in ms, 5 ms per step; masks select streams 0-5):
+ *   1 mask            the stream mask of the following starts (0: each start uses its own stream only)
+ *   2 / 6 key stream fade delay in_time in_vol   start str.pac header entry `key` on `stream` (request kind 0x40000000 /
+ *                     0x80000000); fade != -1 first fades the stream's current sound out over `fade` and stops it; delay != 0
+ *                     stops the stream after `delay`; fade slot 0 rises from 0 to in_vol over in_time; slots 1 and 2 start
+ *                     at the levels command 32 set
+ *   4 16 mask slot time vol / 4 17 mask time pitch       volume / pitch ramp, then pause the streams
+ *   5 (same operands)  resume the mask's script-paused streams (-1: all), then the same ramps without the pause
+ *   7 mask            stop the streams
+ *   16 mask slot time vol type   volume ramp of fade slot `slot`; type 2 or 8 plain, 3 then stop, 4 then pause
+ *   17 mask time pitch type      pitch ramp (pitch clamped 0x200..0x17700), the same types
+ *   32 mask which vol  set start level 1 (which 1) or 2 (which 2) of the mask's streams for later starts
+ *   33 mask slot vol   set fade slot `slot` of the playing streams at once
+ *   -1                end
+ * Other words in -1..33 (the jump table's range) and outside it do nothing and take no operands. A bad sub-command or
+ * type makes the result 0.
+ */
 int sd_script_run(u16 arg, int id)
 {
     int vol1[6];
