@@ -16,3 +16,5 @@ sound/sd_group.cpp  sd_play_voice         29     pre-RA order of the argument se
 sound/sd_group.cpp  sd_play_a             3      needs the refused in-place narrowing of slot, retired 2026-10-27
 sound/sd_group.cpp  sd_play_b             3      the twin of sd_play_a, retired 2026-10-27
 sound/sd_group.cpp  sd_group_sound_fade   18     in-loop slot narrowing, parked (SL276/SL302/SL305)
+effect/z069.c       fx_vz069_band_draw    14     band alpha block: a register edge no allowed source form creates, retired 2026-10-28 (SL261/SL264)
+effect/z121.c       fx_vz121_band_draw    13     the twin of fx_vz069_band_draw, retired 2026-10-28 (SL261/SL264)
