@@ -79,7 +79,7 @@ typedef struct GameData {
     /* 0x000 */ RankEntry ranking[RANK_ENTRIES];
     /* 0x050 */ u8 skill_cards[SKILL_CARD_SLOTS]; /* SkillDef ids, 0xFF = empty; sorted by skill_cards_sort */
     /* 0x250 */ u32 gold;            /* money; the map scene mirrors it in MapScene.gold */
-    /* 0x254 */ u32 flags;           /* runtime flags (bit 1 replay mode, 0x80 loading, 0x400 script yielded, ...) */
+    /* 0x254 */ u32 flags;           /* runtime flags: 0x2 hub intro played, 0x80 a waiting command is running, 0x400 script yielded this frame (every bit: handbook 3.10) */
     /* 0x258 */ u8 unk258;
     /* 0x259 */ u8 sound_a;          /* stored from sound driver getters sd_get_volume_a/sd_get_volume_b at init */
     /* 0x25A */ u8 sound_b;

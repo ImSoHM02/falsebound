@@ -1606,8 +1606,8 @@ are the payload.
 the next is in the fields above, namely the roster (owned and seen bits, levels, experience, equipped skills, formation), the ten
 marshal records of the story (unlocked and seen bits, levels, deployment), the ten formations, the skill cards, the gold, `story`,
 `mission` and `story_clear`. The mission script's 16 flag bytes (`HubScript.flag`) are cleared when a map part ends and when a won
-mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of
-every mission: value 2 (bit 1) is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), value 8 (bit 3) when
+mission advances (`map_update`: `flags = 0`, the script pc 0, `mission + 1`), and the runtime flags at `0x254` are 0 at the start of a mission reached by a win or a new story (a lost mission or a loaded save keeps them; table below):
+value 2 (bit 1) is set when the hub has played the mission's briefing (later hub entries resume at the hub entry point), value 8 (bit 3) when
 it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
 missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
 (levels, experience, the gold the player kept).
