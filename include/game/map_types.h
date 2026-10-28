@@ -75,7 +75,7 @@ typedef struct MapStageNode {
     /* 0x08 */ f32 z;
     /* 0x0C */ u8 radius;          /* MapNode.radius */
     /* 0x0D */ u8 type;            /* MapNode.type, 0xFF = unused slot */
-    /* 0x0E */ s16 heading;        /* MapNode.unkC */
+    /* 0x0E */ s16 heading;        /* MapNode.heading */
 } MapStageNode;                    /* size 0x10 */
 GAME_STATIC_ASSERT(assert_sizeof_MapStageNode, sizeof(MapStageNode) == 0x10);
 
@@ -90,11 +90,11 @@ typedef struct MapNode {
     /* 0x00 */ f32 x;              /* 2.0 * stage geometry x */
     /* 0x04 */ f32 y;
     /* 0x08 */ f32 z;              /* 2.0 * stage geometry z */
-    /* 0x0C */ s16 unkC;           /* divided into a scale, MapUnit +0x3C */
+    /* 0x0C */ s16 heading;        /* degrees; map_build_bases turns it into MapUnit.heading (pi * heading / 180) */
     /* 0x0E */ u8 radius;          /* base radius index (MapUnit.radius) */
     /* 0x0F */ u8 type;            /* 0xFF = node unused, otherwise terrain/arena type (switch in map_unit_arrive) */
     /* 0x10 */ u8 owner;           /* side that owns the base (0 player, 1 enemy), script byte 0x11 */
-    /* 0x11 */ u8 unk11;
+    /* 0x11 */ u8 attitude;        /* base attitude 0..5 (SUBJUGATED .. REBELLIOUS, message 0x5B4 + attitude); decides how often a garrison heals */
     /* 0x12 */ u8 kind : 4;        /* high nibble: base kind from the script, 1 = headquarters (MapScene.hq_player/hq_enemy) */
     /* 0x12 */ u8 event : 4;       /* low nibble: 1 if a random roll (script chance) succeeded or facility 6 */
     /* 0x13 */ u8 garrison_count;  /* number of units inside */
@@ -111,7 +111,7 @@ typedef struct MapNode {
         u16 timer[2];              /* frames until facility 0/1 is ready (0x708 when it is built, drawn as a gauge over 0xE10) */
     };
     /* 0x22 */ u16 value;          /* script byte * 10 */
-    /* 0x24 */ u8 unk24;
+    /* 0x24 */ u8 reward_card;     /* skill card the player gets with `value` gold when a player unit first takes the base (skill_card_add below 0x3D) */
     /* 0x25 */ u8 chance;          /* percent chance used for the event roll */
     /* 0x26 */ struct {
         u8 skill;                  /* SkillDef id for sale, SKILL_NONE if empty */
@@ -213,11 +213,11 @@ typedef struct MapUnit {
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
     /* 0x00C */ void* data;        /* ArmySlot* for units, MapNode* for bases */
     /* 0x010 */ u8 id;             /* units: marshal type; bases: owner side */
-    /* 0x011 */ u8 unk11;
-    /* 0x012 */ u8 unk12;
+    /* 0x011 */ u8 target_group;   /* group of what the unit walks to (2 = a base, 0xFF = only a point) */
+    /* 0x012 */ u8 target_index;   /* index of it in that group, 0xFF = none */
     /* 0x013 */ u8 base;           /* units: index of the base the unit is in/heads to, 0xFF = none (set by map_spawn_units) */
-    /* 0x014 */ u8 unk14;          /* passed to map_unit_leave_base with the group/unit index */
-    /* 0x015 */ u8 unk15;
+    /* 0x014 */ u8 queued_group;   /* target (group, index) of a unit sent while garrisoned (map_send_queue), applied by map_unit_leave_base; 0xFF = none */
+    /* 0x015 */ u8 queued_index;
     /* 0x016 */ u8 timer;          /* countdown in frames (set to 0x96 = 5 s by map_push_units_apart); the HUD shows timer / 30 seconds (map_draw_hud) */
     /* 0x017 */ u8 ai_kind;       /* enemy behaviour 0..2 (map_enemy_ai) */
     /* 0x018 */ u8 ai_state;      /* 0 = walking to its chosen base, else chasing a unit */
@@ -227,9 +227,9 @@ typedef struct MapUnit {
     /* 0x01C */ u8 speed_class;    /* low nibble: index 0..4 into the movement speed table (5 floats in the constant pool) */
     /* 0x01D */ u8 hilite;        /* alpha of the selection highlight (0x20..0x80), stepped by map_hover_update */
     /* 0x01E */ u8 unk1E[2];
-    /* 0x020 */ f32 unk20;
+    /* 0x020 */ f32 y_offset;       /* added to the ground height after every map_terrain_at */
     /* 0x024 */ f32 radius;        /* collision radius = unit_scale * size class (map_spawn_units) */
-    /* 0x028 */ f32 unk28;
+    /* 0x028 */ f32 target_radius;  /* radius of the target: a base's radius, 0 for a unit, 1.0 for a point (arrival test) */
     /* 0x02C */ union {
         struct {
             f32 x;                 /* position, map units */
@@ -238,7 +238,7 @@ typedef struct MapUnit {
         };
         Vec pos;                   /* the same position as a vector (map_input and the script interpreter map_script_step copy it as a struct) */
     };
-    /* 0x038 */ f32 unk38;
+    /* 0x038 */ f32 rot_x;          /* model rotation (rot_x, heading, +0x40) handed to model_set_rot as a Vec */
     /* 0x03C */ f32 heading;       /* atan2(velocity), map_enter */
     /* 0x040 */ u8 unk40[0x10];
     /* 0x050 */ f32 target_x;      /* where the unit is heading */
@@ -248,10 +248,10 @@ typedef struct MapUnit {
     /* 0x060 */ f32 vel_y;
     /* 0x064 */ f32 vel_z;
     /* 0x068 */ u8 unk68[0x54];
-    /* 0x0BC */ u32 unkBC;
-    /* 0x0C0 */ u32 unkC0;
-    /* 0x0C4 */ u8 unkC4;
-    /* 0x0C5 */ u8 unkC5;         /* 0x24 at init */
+    /* 0x0BC */ u32 ring_flags;     /* +0xBC..+0x24C is the HudLineStrip of the ground ring (hud_draw_line_strip; ring_color, ring follow) */
+    /* 0x0C0 */ u32 ring_draw_count;
+    /* 0x0C4 */ u8 ring_blend;
+    /* 0x0C5 */ u8 ring_width;     /* 0x24 at init */
     /* 0x0C6 */ u8 unkC6[2];
     /* 0x0C8 */ GXColor ring_color;   /* colour of the ground ring (RGBA 10 80 10 20, 80 10 10 20, 80 60 10 20) by side (bases: by owner), map_rings_init; a GXColor like MapPointer.ring_color: the stores are struct copies, address before value (map_engage_step, map_unit_arrive) */
     /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
@@ -291,7 +291,7 @@ GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha)
 typedef struct MapCamera {
     /* 0x00 */ u32 flags;          /* bit 10 and 11: cycle to previous/next unit */
     /* 0x04 */ u32 timer;          /* frames left of a camera move */
-    /* 0x08 */ u8 unk8[0x48];
+    /* 0x08 */ u8 xform[0x48];     /* a HudXform (hud_xform_reset, hud_xform_build) */
     /* 0x50 */ f32 focus[3];       /* point the camera looks at (x, y, z) */
     /* 0x5C */ f32 eye[3];         /* camera position */
     /* 0x68 */ f32 offset[3];      /* the focus put on the ground (map_terrain_at): the interest point handed to cam_set_interest */
@@ -366,15 +366,15 @@ typedef struct MapCursor {
     /* 0x3C0 */ u8 terrain;         /* map_terrain_at result at pos */
     /* 0x3C1 */ u8 unk3C1[0x40C - 0x3C1];
     /* 0x40C */ Vec dest;           /* where the selected unit is sent (map_send_unit) */
-    /* 0x418 */ u32 unk418;
-    /* 0x41C */ u32 unk41C;
-    /* 0x420 */ u8 unk420;
-    /* 0x421 */ u8 unk421;
+    /* 0x418 */ u32 ring_flags;     /* +0x418..+0x5A8 is the HudLineStrip of the ring (hud_draw_line_strip), like MapUnit's */
+    /* 0x41C */ u32 ring_draw_count;
+    /* 0x420 */ u8 ring_blend;      /* 1 */
+    /* 0x421 */ u8 ring_width;      /* 0x18 */
     /* 0x422 */ u8 unk422[2];
     /* 0x424 */ GXColor ring_color;
     /* 0x428 */ Vec ring[32];       /* points of the ring around the pointer, radius ring_radius */
     /* 0x5A8 */ f32 ring_radius;
-    /* 0x5AC */ f32 unk5AC;
+    /* 0x5AC */ f32 ring_pulse;     /* lift of the ring points above the ground (0.5 at init), like MapUnit.ring_pulse */
 } MapCursor;                        /* size 0x2B0 */
 GAME_STATIC_ASSERT(assert_MapCursor_pos, GAME_OFFSETOF(MapCursor, pos) == 0x50);
 GAME_STATIC_ASSERT(assert_MapCursor_ring, GAME_OFFSETOF(MapCursor, ring) == 0x128);
@@ -403,7 +403,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
  */
 typedef struct MapScene {
     /* 0x000 */ u32 flags;
-    /* 0x004 */ u32 unk4;
+    /* 0x004 */ u32 draw_count;     /* counted up at the end of every map draw; the HUD blinks with it (draw_count % 30 < 15) */
     /* 0x008 */ u32 unk8;
     /* 0x00C */ u32 player_node_mask; /* bit n set when base n is owned by the player (map_build_bases) */
     /* 0x010 */ s32 gold;          /* mirrors GameData.gold */
@@ -427,18 +427,18 @@ typedef struct MapScene {
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by map_draw_gauges */
     /* 0x035 */ u8 unk35;
     /* 0x036 */ u16 facility_price[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (map_facility_affordable) */
-    /* 0x044 */ u8 unk44;
+    /* 0x044 */ u8 konami_state;   /* progress through the button code (hud_konami_step) */
     /* 0x045 */ u8 unk45[3];
-    /* 0x048 */ f32 unk48[3];
+    /* 0x048 */ f32 battle_pos[3]; /* point of the engagement (x, z of the units or base; the camera steps to it, map_engage_step) */
     /* 0x054 */ Vec retreat_a;     /* where the player unit of an engagement retreats to (map_engage_step) */
     /* 0x060 */ Vec retreat_b;     /* same for the enemy unit */
     /* 0x06C */ s32 retreat_a_timer; /* 10 while the retreat of unit a is being walked, 0 = not retreating */
     /* 0x070 */ s32 retreat_b_timer;
-    /* 0x074 */ u8 unk74;
+    /* 0x074 */ u8 battle_terrain;  /* terrain at battle_pos (map_terrain_at, or from the node type / a script byte), handed to the battle as debug variable 3 */
     /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
     /* 0x077 */ u8 sel_node;       /* base where the engagement happens */
-    /* 0x078 */ u8 unk78;
+    /* 0x078 */ u8 battle_winner;   /* battle_get_winner() after the battle */
     /* 0x079 */ u8 hq_player;      /* index of the player's headquarters base, 0xFF = none */
     /* 0x07A */ u8 hq_enemy;
     /* 0x07B */ u8 unk7B;
@@ -454,12 +454,12 @@ typedef struct MapScene {
     /* 0x08E */ u8 end_minute;
     /* 0x08F */ u8 unk8F;
     /* 0x090 */ u32 unk90;
-    /* 0x094 */ u32 unk94;
+    /* 0x094 */ u32 engage_wait;    /* 0x1E frames waited after the facility event (map_cannon_update state 2) */
     /* 0x098 */ s32 engage_state;  /* state of the battle trigger sequence (map_cannon_update switch) */
     /* 0x09C */ f32 engage_pos[3]; /* camera focus for the engagement */
     /* 0x0A8 */ u8 engage_unit;    /* unit that triggered it */
     /* 0x0A9 */ u8 engage_slot;    /* marshal slot / monster index */
-    /* 0x0AA */ u8 unkAA;
+    /* 0x0AA */ u8 engage_event;    /* event played for the firing facility (facility kind - 1, evt_start) */
     /* 0x0AB */ u8 engage_side;
     /* 0x0AC */ u8 engage_target;
     /* 0x0AD */ u8 unkAD[3];
@@ -578,13 +578,13 @@ typedef struct MapScene {
     /* 0xC58 */ s32 list_w;
     /* 0xC5C */ s32 list_h;
     /* 0xC60 */ f32 list_anim;     /* slide phase of that screen */
-    /* 0xC64 */ f32 unkC64[3];     /* 16, 280, 448 at init (map_base_menu_init): the open size of the list rectangle, apparently */
+    /* 0xC64 */ f32 list_anim_ywh[3]; /* 16, 280, 448 at init (map_base_menu_init): list_y, list_w, list_h as floats, as list_anim is list_x */
     /* 0xC70 */ s32 win_x;         /* rectangle of the menu window (pixels) */
     /* 0xC74 */ s32 win_y;
     /* 0xC78 */ s32 win_w;
     /* 0xC7C */ s32 win_h;
-    /* 0xC80 */ f32 unkC80;
-    /* 0xC84 */ f32 unkC84;        /* 88 at init */
+    /* 0xC80 */ f32 win_xf;         /* win_x as a float (-280 at init; win_x is truncated from it) */
+    /* 0xC84 */ f32 win_yf;         /* win_y as a float (88 at init) */
     /* 0xC88 */ f32 win_anim_x;    /* animation phases stepped by step_up_f32 / step_down_f32 */
     /* 0xC8C */ f32 win_anim_y;
     /* 0xC90 */ Sprite2D unit_icon;   /* class icon of the unit list (map_draw_base_list) */
@@ -659,12 +659,12 @@ typedef struct ScriptHeader {
 
 typedef struct ScriptNode {
     /* 0x00 */ u8 owner;            /* MapNode.owner; 0 = player, also sets MapScene.player_node_mask */
-    /* 0x01 */ u8 unk1;             /* MapNode.unk11 */
+    /* 0x01 */ u8 attitude;         /* MapNode.attitude */
     /* 0x02 */ u8 kind;             /* MapNode.kind (high nibble of MapNode +0x12) */
     /* 0x03 */ u8 facility_a;
     /* 0x04 */ u8 facility_b;
     /* 0x05 */ u8 value10;          /* MapNode.value = value10 * 10 */
-    /* 0x06 */ u8 unk6;             /* MapNode.unk24 */
+    /* 0x06 */ u8 reward_card;      /* MapNode.reward_card */
     /* 0x07 */ u8 chance;           /* percent, MapNode.chance */
     /* 0x08 */ u8 shop[3];          /* SkillDef ids for sale */
     /* 0x0B */ u8 unkB[6];

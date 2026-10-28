@@ -513,7 +513,7 @@ entries). Each story has one more script than `MissionDef` entries, probably the
 | Offset | Content |
 |---|---|
 | `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `map_update` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.facility_price`), byte 0x10 unknown |
-| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, a byte stored as `unk11`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `unk24` (the player gets it, with the value in gold, the first time a player unit takes the base: `skill_card_add` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, the base attitude stored as `attitude`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `reward_card` (the player gets it, with the value in gold, the first time a player unit takes the base: `skill_card_add` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
@@ -758,8 +758,21 @@ menu's LOCAL-MAP) also gets 5,730 gold (`0x1662`) and a time limit of 1,000 tick
 `0x80025A34`-`0x80025AB0` in `map_enter`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `map_engage_step` (the engagement
 and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
 
+**How a unit walks to its target (lane SL284).** Every `MapUnit` keeps what it walks to as a (`target_group`, `target_index`) pair
+next to the point `target_x/y/z`: group 2 is a base, 0 or 1 a unit, 0xFF only a point (a move order to the pointer). `target_radius`
+is the radius used for the arrival test (`vec_circles_touch` with the unit's own radius): a base's radius, 0 for a unit (a chase never
+"arrives", it ends in an engagement), 1.0 for a point. A unit sent while it is garrisoned (the selection panel's queue,
+`map_send_queue`) cannot leave at once: the target is parked in `queued_group`/`queued_index` with flag bit 5, and the base update
+hands it to `map_unit_leave_base` when the unit comes out. Each unit and the pointer carry their ground ring as an embedded
+`HudLineStrip` (`ring_flags`, `ring_draw_count`, `ring_blend`, `ring_width` 0x24 for units and 0x18 for the pointer, then
+`ring_color` and the 32 points), lifted by `ring_pulse` above the ground. Bases store their heading in degrees in the node record
+(`MapNode.heading`, from the stage table); the model rotation is (`rot_x`, `heading` in radians, +0x40). The engagement point
+`MapScene.battle_pos` and its `battle_terrain` (handed to the battle as debug variable 3) are set by every path that starts a battle:
+the midpoint of the two units, a unit, or a base (then from the node type). `MapScene.draw_count` counts map draws and paces every
+blink of the map HUD.
+
 **The button code (the Konami code).** In map mode 0 and phase 0 the map update `map_input` feeds controller 1 to `hud_konami_step`
-(`MapScene.unk44` holds the step), a ten-step detector of newly pressed buttons: Up, Up, Down, Down, Left, Right, Left, Right, B, A
+(`MapScene.konami_state` holds the step), a ten-step detector of newly pressed buttons: Up, Up, Down, Down, Left, Right, Left, Right, B, A
 (any other press starts over). When the tenth matches it plays a voice clip by story (`0x9021` = clip 33 in Yugi's, `0x902B` = 43 in
 Seto's, `0x903A` = 58 in Joey's), adds 573 (`0x23D`, Ko-na-mi) gold and resets the step, so it can be entered again and again on any
 map. It is the only use of those three clips (6.6).
@@ -803,8 +816,8 @@ base and engagement checks until the next frame.
 headquarters (`MapScene.hq_player` / `hq_enemy`, while that base is still the side's) with every monster at half its maximum hit points
 (a monster at 0 comes back too). A unit resting in a base gets 1 hit point per living monster (0 stays 0), +2 per healing facility
 (kind 4) of the base, +1 when its marshal has ability 3, on these game seconds (the clock adds 2 seconds a frame, 3.5): for the player,
-second 0 of every minute, and also second 16 in a base whose node byte `unk11` is 0, but only every second minute in a base whose
-`unk11` is 5; for the enemy the other way round (`unk11` 5 twice a minute, 0 every second minute). `unk11` is the node record's
+second 0 of every minute, and also second 16 in a base whose node byte `attitude` is 0, but only every second minute in a base whose
+`attitude` is 5; for the enemy the other way round (`attitude` 5 twice a minute, 0 every second minute). `attitude` is the node record's
 second byte (`unk1` in the toolkit's script text; y03's castles have 3 and 1). One heal a game minute is 1 hit point every 30 frames.
 HEALING in the base menu (facility 4, 1 gold a missing hit point, `map_heal_affordable`) also heals a monster at 0 (its whole maximum is
 missing).
@@ -1888,7 +1901,7 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | skill card names | `0x552 + id` |
 | command menu labels | `0x35..0x40` |
 | map menu rows (TEAM COMMAND .. HEALING) | `0x58F + k`, k 0-4 |
-| base attitude (SUBJUGATED .. REBELLIOUS) | `0x5B4 + MapNode.unk11` (script node byte 1, values 0-5) |
+| base attitude (SUBJUGATED .. REBELLIOUS) | `0x5B4 + MapNode.attitude` (script node byte 1, values 0-5) |
 | skill card descriptions | `0x819 + id` |
 | mission titles | `0x658 + mission` (Yugi), `0x66F + mission` (Seto), `0x685 + mission` (Joey) |
 | town names / descriptions | `0x856 + stage * 8 + node` / `0x90E + stage * 8 + node` (stages 0-22) |
