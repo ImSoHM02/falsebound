@@ -29,7 +29,7 @@
 int TestBit(u32 flags, int bit);
 int step_up_u8(u8* p, u8 limit, u8 step);
 int step_down_u8(u8* p, u8 limit, u8 step);
-f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg);
+f32 hud_draw_msg_centered(int x, int y, int a, int b, GXColor* color, int msg);
 void hud_draw_msg_wrapped(int x, int y, int a, int b, int c, GXColor* color, int msg);
 void hud_draw_sprite(HubSprite* s);
 void hud_draw_bar(HubBar* bar, void* arg);
@@ -302,7 +302,7 @@ void hub_draw_hud(void)
     }
     ui_draw_frame_alpha(1, 410.0f, 416.0f, 146.0f, 48.0f, h->ui_alpha);
     col.a = h->ui_alpha;
-    fn_8002C6C4(0x1F6, 0x1A8, 3, 0x1E, &col, 0xA8);
+    hud_draw_msg_centered(0x1F6, 0x1A8, 3, 0x1E, &col, 0xA8);
     ui_draw_icon_alpha(8, 434.0f, 440.0f, 32.0f, 32.0f, h->ui_alpha);
     if (h->mode == 2) {
         step_up_u8(&h->ui_alpha, 0x80, 0x10);
@@ -1002,21 +1002,21 @@ void hub_draw_options(void)
     vol_a = snd_get_vol_a();
     ui_draw_frame_alpha(1, (f32)h->opt_x, (f32)h->opt_y, (f32)h->opt_w, (f32)h->opt_h, h->opt_alpha);
     color.a = h->opt_alpha;
-    w0 = fn_8002C6C4(h->opt_x + h->opt_w / 2, h->opt_y + 0x14, 0xC, 0x16, &color, 0xAF);
+    w0 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0x14, 0xC, 0x16, &color, 0xAF);
     if (h->opt_stereo == 0) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
-    fn_8002C6C4(h->opt_x + h->opt_w / 4, h->opt_y + 0x34, 5, 0x1A, &color, 0xB0);
+    hud_draw_msg_centered(h->opt_x + h->opt_w / 4, h->opt_y + 0x34, 5, 0x1A, &color, 0xB0);
     if (h->opt_stereo == 1) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
-    fn_8002C6C4(h->opt_x + h->opt_w * 3 / 4, h->opt_y + 0x34, 5, 0x1A, &color, 0xB1);
+    hud_draw_msg_centered(h->opt_x + h->opt_w * 3 / 4, h->opt_y + 0x34, 5, 0x1A, &color, 0xB1);
     color.b = 0x80;
-    w1 = fn_8002C6C4(h->opt_x + h->opt_w / 2, h->opt_y + 0x5F, 0xC, 0x16, &color, 0xB2);
+    w1 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0x5F, 0xC, 0x16, &color, 0xB2);
 
     t = 242.0f * ((f32)vol_b / 127.0f);
     h->bar[0].c[0][3] = h->opt_alpha;
@@ -1028,7 +1028,7 @@ void hub_draw_options(void)
         hud_draw_bar(&h->bar[0], NULL);
     }
     ui_draw_frame_alpha(2, (f32)(h->opt_x + 0x19), (f32)(h->opt_y + 0x7B), 250.0f, 28.0f, h->opt_alpha);
-    w2 = fn_8002C6C4(h->opt_x + h->opt_w / 2, h->opt_y + 0xAA, 0xC, 0x16, &color, 0xB3);
+    w2 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0xAA, 0xC, 0x16, &color, 0xB3);
 
     t = 242.0f * ((f32)vol_a / 127.0f);
     h->bar[1].c[0][3] = h->opt_alpha;
@@ -1040,19 +1040,19 @@ void hub_draw_options(void)
         hud_draw_bar(&h->bar[1], NULL);
     }
     ui_draw_frame_alpha(2, (f32)(h->opt_x + 0x19), (f32)(h->opt_y + 0xC6), 250.0f, 28.0f, h->opt_alpha);
-    w3 = fn_8002C6C4(h->opt_x + h->opt_w / 2, h->opt_y + 0xF5, 0xC, 0x16, &color, 0xB4);
+    w3 = hud_draw_msg_centered(h->opt_x + h->opt_w / 2, h->opt_y + 0xF5, 0xC, 0x16, &color, 0xB4);
     if (h->opt_sub == 0) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
-    fn_8002C6C4(h->opt_x + h->opt_w / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB5);
+    hud_draw_msg_centered(h->opt_x + h->opt_w / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB5);
     if (h->opt_sub == 1) {
         color.b = 0x10;
     } else {
         color.b = 0x80;
     }
-    fn_8002C6C4(h->opt_x + h->opt_w * 3 / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB6);
+    hud_draw_msg_centered(h->opt_x + h->opt_w * 3 / 4, h->opt_y + 0x115, 5, 0x1A, &color, 0xB6);
     color.b = 0x80;
     if (h->opt_row == 0) {
         hud_draw_tile_cursor(1, h->opt_x + h->opt_w / 2 - (int)w0, h->opt_y + 0x14, (int)(2.0f * w0), 0x19, h->opt_alpha);

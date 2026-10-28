@@ -82,7 +82,7 @@ typedef struct CardMenu {
     /* 0x144A */ u8 grid_col;            /* grid cursor column 0..2 */
     /* 0x144B */ u8 grid_row;            /* grid cursor row 0..3 */
     /* 0x144C */ u8 skill_slot;            /* selected skill card slot 0..2 of the monster */
-    /* 0x144D */ u8 info_fade;            /* fade 0..0x80 of the marker window (fn_800C204C) */
+    /* 0x144D */ u8 info_fade;            /* fade 0..0x80 of the marker window (cmenu_draw_info_window) */
     /* 0x144E */ u16 skill_top;           /* first visible entry of the skill card list */
     /* 0x1450 */ u8 skill_row;            /* skill list cursor row 0..14 */
     /* 0x1451 */ u8 page_fade;             /* page transition 0..0x80 (cmenu_draw_text) */
@@ -116,7 +116,7 @@ GAME_STATIC_ASSERT(assert_CardMenu_unk143C, GAME_OFFSETOF(CardMenu, unk143C) == 
 GAME_STATIC_ASSERT(assert_CardMenu_mode, GAME_OFFSETOF(CardMenu, mode) == 0x1440);
 GAME_STATIC_ASSERT(assert_CardMenu_deploy_max, GAME_OFFSETOF(CardMenu, deploy_max) == 0x1456);
 
-/* Constants the code reads out of .rodata: the fusion rule table (0x8017A9E8) and the three point markers of fn_800C6A14 (0x8017AA14). */
+/* Constants the code reads out of .rodata: the fusion rule table (0x8017A9E8) and the three point markers of cmenu_draw_preview_shadow (0x8017AA14). */
 extern int (*cmenu_comparators[9])(const void*, const void*);
 extern const u16 cmenu_fusion_rules[7][3]; /* fusion rules: {monster id, skill id, result monster id} */
 extern const Vec cmenu_preview_offsets[3];
@@ -144,29 +144,29 @@ static inline int card_grid_last(void)
 #endif
 extern CardMenuRow cmenu_rows[CARD_MENU_PAGES][CARD_MENU_ROWS];
 
-void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha);
+void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha);
 void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc);
 int cmenu_draw_ranking_if_any(void);
 void cmenu_load_ranking_pictures(void);
 void fn_800C3DE4(u8 alpha);
 void fn_800C4250(u8 alpha);
 int cmenu_draw_monster_card_known(int id, int x, int y, u32 color);
-void fn_800C3B70(int id, u8 alpha);
+void cmenu_draw_monster_detail(int id, u8 alpha);
 int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 color);
-void fn_800C323C(int sub, int x, int y, int w, int h, u32 color);
-void fn_800C3514(int sub, int x, int y, int w, int h, u32 color);
+void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color);
+void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color);
 /* The colour is the last parameter (it still travels in r6, after the three ints): callers evaluate the float
  * arguments before a colour expression with a branch (cmenu_draw_monster_grid) or many temporaries (cmenu_draw_monster_card). */
 void cmenu_draw_image(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
 int cmenu_draw_image_uv(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
-int fn_800C2D4C(int x, int y, int w, int h, u32 color);
+int cmenu_draw_capture(int x, int y, int w, int h, u32 color);
 void cmenu_fill_rect(int x, int y, int w, int h, u32 color);
 void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color);
 void fn_800C243C(TextBlock* block, int page, u8 alpha);
 void cmenu_draw_text(void);
 int cmenu_formation_has_monster(int formation);
-int fn_800C80AC(int formation);
-int fn_800C81FC(int formation, int mon, int slot, int inv);
+int cmenu_formation_rating(int formation);
+int cmenu_equip_skill(int formation, int mon, int slot, int inv);
 void cmenu_setup_lights(void);
 void cmenu_update_camera(void);
 void cmenu_update(void);
@@ -174,33 +174,33 @@ void cmenu_exit(void);
 void cmenu_enter(int arg);
 void cmenu_deploy_selected(void);
 void cmenu_preselect_units(void);
-void fn_800C9B08(void);
+void cmenu_load_assets(void);
 int cmenu_skill_slot_used(int formation, int mon, int skill);
 int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_uses);
 int cmenu_draw_codes_fit(int count, u16* codes, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
 int cmenu_draw_msg_wrapped(int max_cols, int msg, u32 color, u32 shadow, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, f32 max_w, f32 max_h);
-void fn_800C48C8(u8 alpha);
-void fn_800C49FC(u8 alpha);
-void fn_800C4BF4(u8 alpha);
+void cmenu_draw_skill_help(u8 alpha);
+void cmenu_draw_skill_list(u8 alpha);
+void cmenu_draw_equipped_skills(u8 alpha);
 void cmenu_draw_monster_grid(u8 alpha);
 void cmenu_draw_roster_tile(int id, int x, int y, int w, int h, u32 color);
 void cmenu_draw_formation_marshal(int slot, int x, int y, int w, int h, u32 color);
 void cmenu_draw_formations(u8 alpha, u8 gray);
 void cmenu_draw_ranking(u8 alpha);
-void fn_800C5CC0(int x, int y, int row, int kind, u8 alpha);
-void fn_800C5ED0(u8 alpha);
+void cmenu_draw_score_row(int x, int y, int row, int kind, u8 alpha);
+void cmenu_draw_challenge_scores(u8 alpha);
 void cmenu_draw_views(void);
 void cmenu_draw_hud(void);
-int fn_800C6A14(int idx, u8 alpha);
+int cmenu_draw_preview_shadow(int idx, u8 alpha);
 void cmenu_draw_3d(void);
 int cmenu_cmp_keys(const void* pa, const void* pb);
 void cmenu_sort_list(void);
 void cmenu_load_preview(int formation, int slot);
-int fn_800C782C(int formation);
-int fn_800C798C(int formation, int slot, int inv);
-int fn_800C7C78(int formation, int slot);
-int fn_800C80AC(int formation);
-int fn_800C81FC(int formation, int mon, int slot, int inv);
+int cmenu_select_formation(int formation);
+int cmenu_fuse_monster(int formation, int slot, int inv);
+int cmenu_list_usable_skills(int formation, int slot);
+int cmenu_formation_rating(int formation);
+int cmenu_equip_skill(int formation, int mon, int slot, int inv);
 void cmenu_setup_lights(void);
 void cmenu_update_camera(void);
 void cmenu_update(void);
@@ -208,7 +208,7 @@ void cmenu_exit(void);
 void cmenu_enter(int arg);
 void cmenu_deploy_selected(void);
 void cmenu_preselect_units(void);
-void fn_800C9B08(void);
+void cmenu_load_assets(void);
 int cmenu_cmp_book(const void* pa, const void* pb);
 int cmenu_cmp_affinity(const void* pa, const void* pb);
 int cmenu_cmp_energy(const void* pa, const void* pb);
@@ -218,7 +218,7 @@ int cmenu_cmp_hp(const void* pa, const void* pb);
 int cmenu_cmp_level(const void* pa, const void* pb);
 int cmenu_cmp_class(const void* pa, const void* pb);
 int cmenu_cmp_alpha(const void* pa, const void* pb);
-int fn_800C80AC(int formation);
-int fn_800C81FC(int formation, int mon, int slot, int inv);
+int cmenu_formation_rating(int formation);
+int cmenu_equip_skill(int formation, int mon, int slot, int inv);
 
 #endif /* GAME_CARD_MENU_H */

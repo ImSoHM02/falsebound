@@ -26,9 +26,9 @@ SndReverbPreset sd_reverb_presets[2] = {
  * stored in the slot (each table has a single entry in this game).
  */
 u16 sd_seq_0[4] = { 0x0000, 0x0064, 0xFFFF, 0x0000 };
-u16 lbl_8018E268[2] = { 0x0000, 0xFFFF };
+u16 sd_seq_empty[2] = { 0x0000, 0xFFFF };
 u16* sd_seq_by_cmd[1] = { sd_seq_0 };
-u16* sd_seq_by_id[1] = { lbl_8018E268 };
+u16* sd_seq_by_id[1] = { sd_seq_empty };
 
 extern "C" {
 

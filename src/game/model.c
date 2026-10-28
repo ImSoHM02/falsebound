@@ -3353,12 +3353,12 @@ s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags)
         return 0;
     }
     if (set_flags != 0) {
-        cb = fn_80095364;
+        cb = model_pobj_set_saved_cull;
     }
     return model_for_each_pobj(m->jobj != NULL ? m->jobj->child : NULL, mask, &index, cb);
 }
 
-void fn_80095364(s32 index, HSD_PObj* pobj)
+void model_pobj_set_saved_cull(s32 index, HSD_PObj* pobj)
 {
     if (pobj != NULL) {
         HSD_PObjSetFlags(pobj, 0xC000);

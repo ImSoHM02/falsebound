@@ -680,7 +680,7 @@ void map_enter(int resume)
         map_unit_info_init();
         map_sel_panel_init();
         map_base_menu_init();
-        fn_80008668();
+        map_engage_init();
         range_ring_init();
         map_spark_a_init();
         map_spark_b_init();
@@ -992,8 +992,8 @@ void map_draw_hud(void)
     if (TestBit(g->menu_state, 0)) {
         map_draw_base_list();
     }
-    if (TestBit(g->unk1088, 0)) {
-        hud_draw_msg_window((HudMsgRef*) &g->unk1088);
+    if (TestBit(g->msg_window_flags, 0)) {
+        hud_draw_msg_window((HudMsgRef*) &g->msg_window_flags);
     }
     if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0x1F)) {
         map_menu_panel_clear();
@@ -1365,7 +1365,7 @@ void map_script_step(void)
     ctx = hub_get_script();
     op = map_script_fetch((MapScriptCtx*) ctx);
     dbg_format_flags(0x19, 0xC, game_get_flags());
-    g->unk1088 &= ~1;
+    g->msg_window_flags &= ~1;
     switch (op) {
     case 0x4C6B:
         cmd = ctx->cmd;
@@ -4336,7 +4336,7 @@ void map_draw_menu_panels(void)
             if (map_menu_panels[1 - map_menu_panel_cur].len[i] != 0 && !TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, i + 0x14)) {
                 ui_draw_frame_alpha(0, (f32) map_menu_panels[1 - map_menu_panel_cur].x, (f32) (map_menu_panels[1 - map_menu_panel_cur].y + i * 0x20),
                             (f32) (map_menu_panels[1 - map_menu_panel_cur].len[i] * 0xC + 0x38), 32.0f, map_menu_panels[1 - map_menu_panel_cur].alpha);
-                fn_8002C8CC(map_menu_panels[1 - map_menu_panel_cur].x + 0x28, map_menu_panels[1 - map_menu_panel_cur].y + 4 + i * 0x20, 6, 0x18,
+                hud_draw_msg_fit(map_menu_panels[1 - map_menu_panel_cur].x + 0x28, map_menu_panels[1 - map_menu_panel_cur].y + 4 + i * 0x20, 6, 0x18,
                             (GXColor*) map_menu_panels[1 - map_menu_panel_cur].rgb, map_menu_panels[1 - map_menu_panel_cur].msg[i]);
                 ui_draw_icon_alpha(map_menu_panels[1 - map_menu_panel_cur].icon[i], (f32) (map_menu_panels[1 - map_menu_panel_cur].x + 0x10),
                             (f32) (map_menu_panels[1 - map_menu_panel_cur].y + 0x10 + i * 0x20), 32.0f, 32.0f,
@@ -4356,7 +4356,7 @@ void map_draw_menu_panels(void)
                             (f32) (map_menu_panels[map_menu_panel_cur].len[i] * 0xC + 0x38), 32.0f, alpha);
                 color = *(GXColor*) map_menu_panels[map_menu_panel_cur].rgb;
                 color.a = alpha;
-                fn_8002C8CC(map_menu_panels[map_menu_panel_cur].x + 0x28, map_menu_panels[map_menu_panel_cur].y + 4 + i * 0x20, 6, 0x18, &color,
+                hud_draw_msg_fit(map_menu_panels[map_menu_panel_cur].x + 0x28, map_menu_panels[map_menu_panel_cur].y + 4 + i * 0x20, 6, 0x18, &color,
                             map_menu_panels[map_menu_panel_cur].msg[i]);
                 ui_draw_icon_alpha(map_menu_panels[map_menu_panel_cur].icon[i], (f32) (map_menu_panels[map_menu_panel_cur].x + 0x10),
                             (f32) (map_menu_panels[map_menu_panel_cur].y + 0x10 + i * 0x20), 32.0f, 32.0f, alpha);
@@ -6250,7 +6250,7 @@ void map_draw_event_popup(void)
     c.a = g->popup[1].alpha;
     if (g->popup[1].mode == 0) {
         c.b = 0x10;
-        fn_8002C8CC(g->popup[1].x + 0x10, g->popup[1].y + 0x19, 0xC, 0x18, &c, MON_MSG(g->popup[1].value, g->popup[1].value + 0xB7));
+        hud_draw_msg_fit(g->popup[1].x + 0x10, g->popup[1].y + 0x19, 0xC, 0x18, &c, MON_MSG(g->popup[1].value, g->popup[1].value + 0xB7));
         c.b = 0x80;
         hud_draw_msg_wrapped(g->popup[1].x + 0x10, g->popup[1].y + 0x40, 1, 0xC, 0x18, &c, 0x5BB);
     } else if (g->popup[1].mode == 1) {
@@ -6261,7 +6261,7 @@ void map_draw_event_popup(void)
         if (g->popup[1].id[0] != 0xFF) {
             ui_draw_icon_alpha(skill_icon(g->popup[1].id[0]), (f32) (g->popup[1].x + 0x1C), (f32) (g->popup[1].y + 0x3C), 24.0f, 24.0f,
                         g->popup[1].alpha);
-            fn_8002C8CC(g->popup[1].x + 0x2C, g->popup[1].y + 0x30, 9, 0x18, &c, g->popup[1].id[0] + 0x552);
+            hud_draw_msg_fit(g->popup[1].x + 0x2C, g->popup[1].y + 0x30, 9, 0x18, &c, g->popup[1].id[0] + 0x552);
         }
         hud_draw_msg_wrapped(g->popup[1].x + 0x10, g->popup[1].y + 0x56, 1, 0xC, 0x18, &c, 0x5BA);
     } else if (g->popup[1].mode == 2) {
@@ -6298,24 +6298,24 @@ void map_draw_briefing(void)
         for (i = 0; i < 2; i++) {
             ui_draw_icon_alpha(0x3B, (f32) (g->popup[0].x + 0x2C + i * 0x52), (f32) (g->popup[0].y + 0x1C), 24.0f, 24.0f, g->popup[0].alpha);
         }
-        fn_8002C6C4(g->popup[0].x + 0x55, g->popup[0].y + 0x12, 0x16, 0x12, &c, 0x88);
+        hud_draw_msg_centered(g->popup[0].x + 0x55, g->popup[0].y + 0x12, 0x16, 0x12, &c, 0x88);
         for (i = 0; i < 3; i++) {
             if (s->win_msg[i] != 0xFFFF) {
-                fn_8002C8CC(g->popup[0].x + 0x1C, g->popup[0].y + 0x30 + i * 0x19, 0xF, 0x18, &c, s->win_msg[i]);
+                hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0x30 + i * 0x19, 0xF, 0x18, &c, s->win_msg[i]);
             }
         }
         ui_draw_frame_alpha(2, (f32) (g->popup[0].x + 0x14), (f32) (g->popup[0].y + 0xA3), 380.0f, 91.0f, g->popup[0].alpha);
         for (i = 0; i < 2; i++) {
             ui_draw_icon_alpha(0x3C, (f32) (g->popup[0].x + 0x2C + i * 0x52), (f32) (g->popup[0].y + 0x97), 24.0f, 24.0f, g->popup[0].alpha);
         }
-        fn_8002C6C4(g->popup[0].x + 0x55, g->popup[0].y + 0x8D, 0x16, 0x12, &c, 0x89);
+        hud_draw_msg_centered(g->popup[0].x + 0x55, g->popup[0].y + 0x8D, 0x16, 0x12, &c, 0x89);
         for (i = 0; i < 3; i++) {
             if (s->lose_msg[i] != 0xFFFF) {
-                fn_8002C8CC(g->popup[0].x + 0x1C, g->popup[0].y + 0xAB + i * 0x19, 0xF, 0x18, &c, s->lose_msg[i]);
+                hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0xAB + i * 0x19, 0xF, 0x18, &c, s->lose_msg[i]);
             }
         }
     } else {
-        fn_8002C8CC(g->popup[0].x + 0x1C, g->popup[0].y + 0x12, 0xF, 0x16, &c, 0x8A);
+        hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0x12, 0xF, 0x16, &c, 0x8A);
         n = g->popup[0].value / 50;
         if (!TestBit(g->popup[0].flags, 14)) {
             for (i = 0; i < n; i++) {
@@ -6331,13 +6331,13 @@ void map_draw_briefing(void)
         }
         ui_draw_frame_alpha(2, (f32) (g->popup[0].x + 0x14), (f32) (g->popup[0].y + 0xA3), 380.0f, 91.0f, g->popup[0].alpha);
         c.b = 0x80;
-        fn_8002C8CC(g->popup[0].x + 0x1C, g->popup[0].y + 0x8D, 0xF, 0x16, &c, 0x8B);
+        hud_draw_msg_fit(g->popup[0].x + 0x1C, g->popup[0].y + 0x8D, 0xF, 0x16, &c, 0x8B);
         if (!TestBit(g->popup[0].flags, 14)) {
             for (i = 0; i < 3; i++) {
                 if (g->popup[0].id[i] != 0xFF && i * 10 < g->popup[0].timer) {
                     ui_draw_icon_alpha(skill_icon(g->popup[0].id[i]), (f32) (g->popup[0].x + 0x28), (f32) (g->popup[0].y + 0xB5 + i * 0x1A), 24.0f, 24.0f,
                                 g->popup[0].alpha);
-                    fn_8002C8CC(g->popup[0].x + 0x38, g->popup[0].y + 0xA9 + i * 0x1A, 9, 0x18, &c, g->popup[0].id[i] + 0x552);
+                    hud_draw_msg_fit(g->popup[0].x + 0x38, g->popup[0].y + 0xA9 + i * 0x1A, 9, 0x18, &c, g->popup[0].id[i] + 0x552);
                 }
             }
         }
@@ -7092,7 +7092,7 @@ void map_draw_base_status(u8 alpha)
     }
     ui_draw_icon(0x1E, &d, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f);
     d.r = d.g = d.b = 0x80;
-    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->sel_unit);
+    hud_draw_msg_fit(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->sel_unit);
     if (g->stat_prog >= 0xCE) {
         v = MENU_NODE(base)->type;
         n = 7 - v;
@@ -7108,7 +7108,7 @@ void map_draw_base_status(u8 alpha)
         c.r = j * 0x10 + 0x30;
         c.g = 0x80 - j * 0x18;
         c.b = 0x80 - j * 0x10;
-        fn_8002C8CC(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+        hud_draw_msg_fit(g->stat_x + 0xC0, g->stat_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
         i = 0;
         do {
             if (i < 5 - MENU_NODE(base)->unk11) {
@@ -7175,7 +7175,7 @@ void map_draw_marshal_status(u8 alpha)
             hud_draw_trail(&g->stat_trail);
         }
     }
-    fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 6, 0x18, &c, g_map_units[g->sel_side][g->sel_unit].id + 0x172);
+    hud_draw_msg_fit(g->stat_x + 0x30, g->stat_y + 0xC, 6, 0x18, &c, g_map_units[g->sel_side][g->sel_unit].id + 0x172);
     ui_draw_icon_alpha(g_map_units[g->sel_side][g->sel_unit].move_kind + 0x44, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f,
                 alpha);
     ui_draw_icon_alpha(0x3F, (f32) (g->stat_x + 0xDC), (f32) (g->stat_y + 0x18), 40.0f, 24.0f, alpha);
@@ -7243,7 +7243,7 @@ void map_draw_marshal_status(u8 alpha)
         if (g->stat_prog >= 0x182 + i * 0x1C) {
             a = (ArmySlot*) g_map_units[g->sel_side][g->sel_unit].data;
             if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
-                fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
+                hud_draw_msg_fit(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, a->marshal_def->ability + 0x29);
             }
         }
     }
@@ -7299,7 +7299,7 @@ void map_draw_monster_status(u8 alpha)
     }
     if (m->id != MONSTER_NONE) {
         ui_draw_icon_alpha(m->stats.move_kind + 0x44, (f32) (g->stat_x + 0x18), (f32) (g->stat_y + 0x18), 32.0f, 32.0f, alpha);
-        fn_8002C8CC(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, MON_MSG(m->id, m->id + 0xB7));
+        hud_draw_msg_fit(g->stat_x + 0x30, g->stat_y + 0xC, 9, 0x18, &c, MON_MSG(m->id, m->id + 0xB7));
     }
     if (g->stat_side == 0) {
         MAP_NUM_A(0, (f32) (g->stat_x + 0x59), (f32) (g->stat_y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "ＡＢＩＬＩＴＹ");
@@ -7308,7 +7308,7 @@ void map_draw_monster_status(u8 alpha)
             do {
                 req = m->def->trait[i].req_level;
                 if (req != 0 && m->stats.level >= req) {
-                    fn_8002C8CC(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, MON_MSG(m->id, m->id * 3 + 0x321 + i));
+                    hud_draw_msg_fit(g->stat_x + 8, g->stat_y + 0xF2 + i * 0x1C, 0xB, 0x18, &c, MON_MSG(m->id, m->id * 3 + 0x321 + i));
                 }
                 i++;
             } while (i < 3);
@@ -7334,14 +7334,14 @@ void map_draw_monster_status(u8 alpha)
                         d.g = 0x80;
                         d.b = 0x80;
                     }
-                    fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x1AB));
+                    hud_draw_msg_fit(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x1AB));
                 } else {
                     d.r = 0x80;
                     d.g = 0x80;
                     d.b = 0x80;
                     req = ((u8*) m->def)[0x26];  /* x64-safe: pointer-free */
                     if (req != 0 && m->stats.level >= req) {
-                        fn_8002C8CC(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x266));
+                        hud_draw_msg_fit(g->stat_x + 0x20, g->stat_y + 0xF2 + i * 0x1C, 0xA, 0x18, &c, MON_MSG(m->id, m->id + 0x266));
                     }
                 }
                 i++;
@@ -7359,7 +7359,7 @@ void map_draw_monster_status(u8 alpha)
                     } else {
                         MAP_NUM_A(0, (f32) (g->stat_x + 0x20), (f32) (g->stat_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
                     }
-                    fn_8002C8CC(g->stat_x + 0x38, g->stat_y + 0xF2 + i * 0x1C, 9, 0x18, &d, m->stats.skill[i].id + 0x552);
+                    hud_draw_msg_fit(g->stat_x + 0x38, g->stat_y + 0xF2 + i * 0x1C, 9, 0x18, &d, m->stats.skill[i].id + 0x552);
                 }
                 i++;
             } while (i < 3);
@@ -7897,7 +7897,7 @@ void map_draw_unit_info(void)
                 } else {
                     MAP_NUM_C(0, (f32) (g->info_x + 0x20), (f32) (g->info_y + 0xF8 + i * 0x1C), 18.0f, 18.0f, 4.0f, &col, "\x81\x7C");
                 }
-                fn_8002C8CC(g->info_x + 0x38, g->info_y + 0xF2 + i * 0x1C, 9, 0x18, &col, ((HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster)))->m.stats.skill[i].id + 0x552);
+                hud_draw_msg_fit(g->info_x + 0x38, g->info_y + 0xF2 + i * 0x1C, 9, 0x18, &col, ((HudMonView*) ((u8*) a + mon * sizeof(ArmySlotMonster)))->m.stats.skill[i].id + 0x552);
             }
             i++;
         } while (i < 3);
@@ -7908,7 +7908,7 @@ void map_draw_unit_info(void)
         }
         i = 0;
         do {
-            fn_80026BBC(2, 1, ARMY_MON(a, hud_mon_order(i)).id, g->info_x + 0xD + i * 0x57, g->info_y + g->info_h - 0x76, 0x50, 0x50,
+            hud_draw_picture_framed(2, 1, ARMY_MON(a, hud_mon_order(i)).id, g->info_x + 0xD + i * 0x57, g->info_y + g->info_h - 0x76, 0x50, 0x50,
                         &icon_col);
             i++;
         } while (i < 3);
@@ -7991,7 +7991,7 @@ void map_draw_info_box(void)
         if (a->marshal_def->ability_level != 0 && a->marshal.level >= a->marshal_def->ability_level) {
             step_up_u8(&g->tip_alpha, 0x80, 0x10);
             name_col.a = desc_col.a = g->tip_alpha;
-            fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col, a->marshal_def->ability + 0x29);
+            hud_draw_msg_fit(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col, a->marshal_def->ability + 0x29);
             hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col, a->marshal_def->ability + 0x814);
             return;
         }
@@ -8005,7 +8005,7 @@ void map_draw_info_box(void)
             name_col.a = desc_col.a = g->tip_alpha;
             ui_draw_icon(skill_icon(a->monster[hud_mon_order(g->tip_mon)].stats.skill[g->tip_skill].id), &name_col,
                         (f32) (g->tip_x + 0x19), (f32) (g->tip_y + 0x19), 26.0f, 26.0f);
-            fn_8002C8CC(g->tip_x + 0x26, g->tip_y + 0xC, 9, 0x1A, &name_col,
+            hud_draw_msg_fit(g->tip_x + 0x26, g->tip_y + 0xC, 9, 0x1A, &name_col,
                         a->monster[hud_mon_order(g->tip_mon)].stats.skill[g->tip_skill].id + 0x552);
             hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 5, 0xF, 0x14, &desc_col,
                         a->monster[hud_mon_order(g->tip_mon)].stats.skill[g->tip_skill].id + 0x819);
@@ -8022,7 +8022,7 @@ void map_draw_info_box(void)
                 if (a->monster[hud_mon_order(g->tip_mon)].stats.level >= req) {
                     step_up_u8(&g->tip_alpha, 0x80, 0x10);
                     name_col.a = desc_col.a = g->tip_alpha;
-                    fn_8002C8CC(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
+                    hud_draw_msg_fit(g->tip_x + 0x18, g->tip_y + 0xC, 0xB, 0x18, &name_col,
                                 MON_MSG(a->monster[hud_mon_order(g->tip_mon)].id, 0x321 + a->monster[hud_mon_order(g->tip_mon)].id * 3 + g->tip_skill));
                     hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
                                 a->monster[hud_mon_order(g->tip_mon)].def->trait[g->tip_skill].kind + 0x7FE);
@@ -8045,7 +8045,7 @@ void map_draw_info_box(void)
                         step_up_u8(&g->tip_alpha, 0x80, 0x10);
                         name_col.a = desc_col.a = g->tip_alpha;
                         ui_draw_icon_alpha(0x36, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
-                        fn_8002C8CC(g->tip_x + 0x24, g->tip_y + 0xC, 0xA, 0x18, &name_col,
+                        hud_draw_msg_fit(g->tip_x + 0x24, g->tip_y + 0xC, 0xA, 0x18, &name_col,
                                     MON_MSG(a->monster[hud_mon_order(g->tip_mon)].id, a->monster[hud_mon_order(g->tip_mon)].id + 0x1AB));
                         hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
                                     MON_MSG(a->monster[hud_mon_order(g->tip_mon)].id, a->monster[hud_mon_order(g->tip_mon)].id + 0x690));
@@ -8062,7 +8062,7 @@ void map_draw_info_box(void)
                         step_up_u8(&g->tip_alpha, 0x80, 0x10);
                         name_col.a = desc_col.a = g->tip_alpha;
                         ui_draw_icon_alpha(0x35, (f32) (g->tip_x + 0x18), (f32) (g->tip_y + 0x18), 24.0f, 24.0f, g->tip_alpha);
-                        fn_8002C8CC(g->tip_x + 0x20, g->tip_y + 0xC, 0xA, 0x18, &name_col,
+                        hud_draw_msg_fit(g->tip_x + 0x20, g->tip_y + 0xC, 0xA, 0x18, &name_col,
                                     MON_MSG(a->monster[hud_mon_order(g->tip_mon)].id, a->monster[hud_mon_order(g->tip_mon)].id + 0x266));
                         hud_draw_msg_wrapped(g->tip_x + 0xC, g->tip_y + 0x2C, 4, 0xC, 0x18, &desc_col,
                                     MON_MSG(a->monster[hud_mon_order(g->tip_mon)].id, a->monster[hud_mon_order(g->tip_mon)].id + 0x747));
@@ -8463,7 +8463,7 @@ void map_draw_base_list(void)
     }
     ui_draw_icon(0x1E, &d, (f32) (g->list_x + 0x18), (f32) (g->list_y + 0x18), 32.0f, 32.0f);
     d.r = d.g = d.b = 0x80;
-    fn_8002C8CC(g->list_x + 0x30, g->list_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->menu_base);
+    hud_draw_msg_fit(g->list_x + 0x30, g->list_y + 0xC, 9, 0x18, &c, g->stage * 8 + 0x856 + g->menu_base);
 
     /* the empty garrison cells */
     if (MENU_NODE(base)->type <= 6) {
@@ -8481,7 +8481,7 @@ void map_draw_base_list(void)
     c.r = j * 0x10 + 0x30;
     c.g = 0x80 - j * 0x18;
     c.b = 0x80 - j * 0x10;
-    fn_8002C8CC(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
+    hud_draw_msg_fit(g->list_x + 0xC0, g->list_y + 0x32, 3, 0x18, &c, MENU_NODE(base)->unk11 + 0x5B4);
     c.r = c.g = c.b = 0x80;
     for (i = 0; i < 5; i++) {
         if (i < 5 - MENU_NODE(base)->unk11) {
@@ -8672,7 +8672,7 @@ void map_draw_base_list(void)
                 } else {
                     MAP_NUM_C(0, (f32) (g->list_x + 0x20), (f32) (g->list_y + 0xDC + i * 0x1C), 18.0f, 18.0f, 4.0f, &c, "\x81\x7C");
                 }
-                fn_8002C8CC(g->list_x + 0x34, g->list_y + 0xD6 + i * 0x1C, 9, 0x18, &c, mon->stats.skill[i].id + 0x552);
+                hud_draw_msg_fit(g->list_x + 0x34, g->list_y + 0xD6 + i * 0x1C, 9, 0x18, &c, mon->stats.skill[i].id + 0x552);
             }
             i++;
         } while (i < 3);
@@ -8688,7 +8688,7 @@ void map_draw_base_list(void)
         MAP_NUM_A(0, (f32) (g->list_x + 0x52), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＰＲＯＰＥＲＴＹ");
         if (node_of(base)->shop[g->unkC47].skill != 0xFF) {
             ui_draw_icon(skill_icon(node_of(base)->shop[g->unkC47].skill), &c, (f32) (g->list_x + 0x14), (f32) (g->list_y + 0xE0), 24.0f, 24.0f);
-            fn_8002C8CC(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, node_of(base)->shop[g->unkC47].skill + 0x552);
+            hud_draw_msg_fit(g->list_x + 0x24, g->list_y + 0xD4, 9, 0x18, &c, node_of(base)->shop[g->unkC47].skill + 0x552);
             hud_draw_msg_wrapped(g->list_x + 8, g->list_y + 0xEC, 4, 0xC, 0x16, &c, node_of(base)->shop[g->unkC47].skill + 0x819);
         }
     } else {
@@ -8865,7 +8865,7 @@ void map_draw_base_menu(void)
             } else {
                 c.r = c.g = c.b = 0x80;
             }
-            fn_8002C8CC(g->win_x + 8, g->win_y + 8 + k * 0x1C, 5, 0x18, &c, k + 0x58F);
+            hud_draw_msg_fit(g->win_x + 8, g->win_y + 8 + k * 0x1C, 5, 0x18, &c, k + 0x58F);
         }
     } else if (g->phase == 10 || g->phase == 11) {
         if (TestBit(g->menu_state, 21)) {
@@ -8882,9 +8882,9 @@ void map_draw_base_menu(void)
         }
         if (TestBit(g->menu_state, 21) == 0 && TestBit(g->menu_state, 22) == 0) {
             if (g->phase == 10) {
-                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A4);
+                hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A4);
             } else if (g->phase == 11) {
-                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A7);
+                hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A7);
             }
         }
     } else if (g->phase == 20 || g->phase == 22) {
@@ -8898,7 +8898,7 @@ void map_draw_base_menu(void)
                 c.r = 0x80;
                 c.g = 0x80;
                 c.b = 0x80;
-                fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8C);
+                hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8C);
                 g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
                 g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
                 g->menu_sprite.y = -240.0f + (f32) (g->win_y + 0x34);
@@ -8940,7 +8940,7 @@ void map_draw_base_menu(void)
                     c.g = 0x40;
                     c.b = 0x20;
                 }
-                fn_8002C8CC(g->win_x + 0x80, g->win_y + 0x28, 5, 0x18, &c, g->menu_slot + 0x594);
+                hud_draw_msg_fit(g->win_x + 0x80, g->win_y + 0x28, 5, 0x18, &c, g->menu_slot + 0x594);
                 hud_draw_msg_wrapped(g->win_x + 0x6C, g->win_y + 0x4C, 3, 0xA, 0x14, &c, g->menu_slot + 0x9C6);
             }
             if (g->phase == 22) {
@@ -8948,12 +8948,12 @@ void map_draw_base_menu(void)
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
-                    fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8D);
+                    hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8D);
                 } else {
                     c.r = 0x80;
                     c.g = 0x80;
                     c.b = 0x80;
-                    fn_8002C6C4(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8E);
+                    hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x8E);
                 }
                 id = node_of(base)->facility[g->unkC47];  /* x64-safe: pointer-free */
                 if (id != 0) {
@@ -8974,11 +8974,11 @@ void map_draw_base_menu(void)
                 g->menu_sprite.color[3] = g->menu_alpha_a;
                 hud_draw_sprite(&g->menu_sprite);
                 ui_draw_frame_alpha(2, (f32) (g->win_x + 0x58), (f32) (g->win_y + 0x30), 96.0f, 96.0f, g->menu_alpha_a);
-                fn_80026A70(g->win_x + 0x28, g->win_y + 0x70, g->menu_alpha_a);
+                hud_draw_system_icon(g->win_x + 0x28, g->win_y + 0x70, g->menu_alpha_a);
                 c.r = 0x80;
                 c.g = 0x80;
                 c.b = 0x80;
-                fn_8002C8CC(g->win_x + 0xC0, g->win_y + 0x40, 4, 0x18, &c, g->menu_slot + 0x594);
+                hud_draw_msg_fit(g->win_x + 0xC0, g->win_y + 0x40, 4, 0x18, &c, g->menu_slot + 0x594);
                 c.r = 0x80;
                 c.g = 0x60;
                 c.b = 0x10;
@@ -9001,7 +9001,7 @@ void map_draw_base_menu(void)
         c.r = 0x10;
         c.g = 0x80;
         c.b = 0x40;
-        fn_8002C8CC(g->win_x + 0xB0, g->win_y + 0x28, 3, 0x20, &c, g->menu_slot + 0x594);
+        hud_draw_msg_fit(g->win_x + 0xB0, g->win_y + 0x28, 3, 0x20, &c, g->menu_slot + 0x594);
         c.r = 0x80;
         c.g = 0x80;
         c.b = 0x80;
@@ -9069,7 +9069,7 @@ void map_draw_base_menu(void)
                             d.a = 0;
                         }
                         ui_draw_icon(skill_icon(id), &d, (f32) (g->win_x + 0x18), (f32) (g->win_y + 0x18 + k * 0x1C), 24.0f, 24.0f);
-                        fn_8002C8CC(g->win_x + 0x28, g->win_y + 0xC + k * 0x1C, 0xB, 0x18, &d, id + 0x552);
+                        hud_draw_msg_fit(g->win_x + 0x28, g->win_y + 0xC + k * 0x1C, 0xB, 0x18, &d, id + 0x552);
                     }
                     d.a = g->menu_alpha_a;
                 }
@@ -9127,7 +9127,7 @@ void map_draw_base_menu(void)
                             }
                             ui_draw_icon(skill_icon(MENU_NODE(base)->shop[k].skill), &d, (f32) (g->win_x + 0x14),
                                         (f32) (g->win_y + 0x51 + k * 0x1C), 24.0f, 24.0f);
-                            fn_8002C8CC(g->win_x + 0x24, g->win_y + 0x45 + k * 0x1C, 9, 0x18, &d,
+                            hud_draw_msg_fit(g->win_x + 0x24, g->win_y + 0x45 + k * 0x1C, 9, 0x18, &d,
                                         MENU_NODE(base)->shop[k].skill + 0x552);
                             MAP_NUM_C(0, (f32) (g->win_x + 0xFC), (f32) (g->win_y + 0x4B + k * 0x1C), 18.0f, 18.0f, 4.0f, &d, "%4d", shop_price(MENU_NODE(&g_map_units[2][g->menu_base]), k));
                             d.r = d.g = d.b = 0x80;
@@ -9145,7 +9145,7 @@ void map_draw_base_menu(void)
                         }
                         ui_draw_icon(skill_icon(MENU_NODE(base)->shop[k].skill), &d, (f32) (g->win_x + 0x18),
                                     (f32) (g->win_y + 0x18 + k * 0x1C), 24.0f, 24.0f);
-                        fn_8002C8CC(g->win_x + 0x28, g->win_y + 0xC + k * 0x1C, 9, 0x18, &d, MENU_NODE(base)->shop[k].skill + 0x552);
+                        hud_draw_msg_fit(g->win_x + 0x28, g->win_y + 0xC + k * 0x1C, 9, 0x18, &d, MENU_NODE(base)->shop[k].skill + 0x552);
                     }
                     d.a = g->menu_alpha_a;
                 }
@@ -9214,7 +9214,7 @@ void map_draw_base_menu(void)
                             v = 0;
                             d.a = 0;
                         }
-                        fn_8002C8CC(g->win_x + 0xC, g->win_y + 0xC + k * 0x1C, 0xC, 0x18, &d, MON_MSG(v, v + 0xB7));
+                        hud_draw_msg_fit(g->win_x + 0xC, g->win_y + 0xC + k * 0x1C, 0xC, 0x18, &d, MON_MSG(v, v + 0xB7));
                         d.a = g->menu_alpha_a;
                     }
                     c.r = 0x80;
@@ -9510,7 +9510,7 @@ int map_frame_step(HudFrame* f)
     return n != 4;
 }
 
-void fn_80008668(void)
+void map_engage_init(void)
 {
     MapScene* g = &g_map;
     TplDescriptor* im;
@@ -9946,7 +9946,7 @@ static void engage_overlay(void)
     GXColor shadow = { 0, 0, 0x30, 0x80 };
 
     if (g->mode == 9) {
-        fn_8002AB14(&c);
+        hud_draw_tint(&c);
         if (g->engage_frame >= 6 && g->engage_frame < 0x5C) {
             battle_intro_draw();
         }
@@ -9960,15 +9960,15 @@ void map_draw_gauges(void)
 
     c.a = g->gauge[0];
     ui_draw_frame_alpha(1, 86.0f, 416.0f, 144.0f, 48.0f, g->gauge[0]);
-    fn_8002C6C4(0xAE, 0x1A8, 3, 0x1E, &c, 0xA6);
+    hud_draw_msg_centered(0xAE, 0x1A8, 3, 0x1E, &c, 0xA6);
     ui_draw_icon_alpha(7, 110.0f, 440.0f, 32.0f, 32.0f, g->gauge[0]);
     c.a = g_map.gauge[1];
     ui_draw_frame_alpha(1, 246.0f, 416.0f, 144.0f, 48.0f, g_map.gauge[1]);
-    fn_8002C6C4(0x14E, 0x1A8, 3, 0x1E, &c, 0xA7);
+    hud_draw_msg_centered(0x14E, 0x1A8, 3, 0x1E, &c, 0xA7);
     ui_draw_icon_alpha(9, 270.0f, 440.0f, 32.0f, 32.0f, g_map.gauge[1]);
     c.a = g_map.gauge[2];
     ui_draw_frame_alpha(1, 406.0f, 416.0f, 144.0f, 48.0f, g_map.gauge[2]);
-    fn_8002C6C4(0x1EE, 0x1A8, 3, 0x1E, &c, 0xA8);
+    hud_draw_msg_centered(0x1EE, 0x1A8, 3, 0x1E, &c, 0xA8);
     ui_draw_icon_alpha(8, 430.0f, 440.0f, 32.0f, 32.0f, g_map.gauge[2]);
     if (TestBit(g_map.flags, 0)) {
         step_down_u8(&g->gauge[0], 0, 0x10);

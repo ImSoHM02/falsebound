@@ -823,7 +823,7 @@ int save_card_open(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D5330(SaveCtx* ctx)
+int save_card_mount(SaveCtx* ctx)
 {
     int ret = 0;
     if (ctx->step == 0) {
@@ -968,7 +968,7 @@ int fn_800D5330(SaveCtx* ctx)
     return ret;
 }
 
-int fn_800D5764(SaveCtx* ctx)
+int save_card_mount_first(SaveCtx* ctx)
 {
     int ret = 0;
     ctx->message = 0x64A;
@@ -1118,7 +1118,7 @@ int save_flow_save(int mode)
     }
     ctx->writing = 0;
     if (ctx->state == 1) {
-        r = fn_800D5764(ctx);
+        r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 2;
@@ -1190,7 +1190,7 @@ int save_flow_save(int mode)
     } else if (ctx->state == 6) {
         if (ctx->sub == 0) {
             msg = 0x645;
-            r = fn_800D5330(ctx);
+            r = save_card_mount(ctx);
             if (r == 1) {
                 ctx->step = 0;
                 ctx->substep = 0;
@@ -1263,7 +1263,7 @@ int save_flow_save(int mode)
                 snd_play(SE_ERROR);
             }
         } else {
-            r = fn_800D5330(ctx);
+            r = save_card_mount(ctx);
             if (TRIGGER(0x100)) {
                 ctx->state = 6;
                 ctx->step = 0;
@@ -1283,7 +1283,7 @@ int save_flow_save(int mode)
             }
         }
     } else if (ctx->state == 0x14) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
             msg = 0x63B;
@@ -1361,7 +1361,7 @@ int save_flow_save(int mode)
         }
     } else if (ctx->state == 0x15) {
         msg = 0x644;
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
             ctx->sub = 1;
@@ -1410,7 +1410,7 @@ int save_flow_save(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
             ctx->substep = 0;
@@ -1534,7 +1534,7 @@ int save_flow_load(int unused)
         ctx->state = 1;
     }
     if (ctx->state == 1) {
-        r = fn_800D5764(ctx);
+        r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 2;
@@ -1578,7 +1578,7 @@ int save_flow_load(int unused)
         }
         msg = ctx->message;
     } else if (ctx->state == 0x28) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
             msg = 0x651;
@@ -1671,7 +1671,7 @@ int save_flow_load(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
             ctx->substep = 0;
@@ -1747,7 +1747,7 @@ int save_flow_check(int unused)
         ctx->state = 1;
     }
     if (ctx->state == 1) {
-        r = fn_800D5764(ctx);
+        r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
             ctx->state = 2;
@@ -1833,7 +1833,7 @@ int save_flow_check(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x14) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
             msg = 0x63B;
@@ -1910,7 +1910,7 @@ int save_flow_check(int unused)
             }
         }
     } else if (ctx->state == 0x17) {
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
             ctx->substep = 0;
@@ -1932,7 +1932,7 @@ int save_flow_check(int unused)
         }
     } else if (ctx->state == 0x18) {
         msg = 0x643;
-        r = fn_800D5330(ctx);
+        r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
             ctx->substep = 0;

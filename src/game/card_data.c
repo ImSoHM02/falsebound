@@ -83,7 +83,7 @@ void rank_clear(void)
     }
 }
 
-u8* fn_800A51DC(u32* size)
+u8* game_get_backup_block(u32* size)
 {
     GameData* g = &g_game;
 
@@ -351,7 +351,7 @@ int marshal_grow(u16 exp, const MarshalDef* def, MarshalRec* rec)
     return ret;
 }
 
-int fn_800A5B7C(int level, const MarshalDef* def, MarshalRec* rec)
+int marshal_set_level(int level, const MarshalDef* def, MarshalRec* rec)
 {
     if (def == NULL || rec == NULL) {
         return 0;
@@ -653,7 +653,7 @@ int roster_grow(u16 exp, const MonsterDef* def, MonsterRoster* roster)
     return ret;
 }
 
-int fn_800A6648(int level, const MonsterDef* def, MonsterRoster* roster)
+int roster_set_level(int level, const MonsterDef* def, MonsterRoster* roster)
 {
     if (def == NULL || roster == NULL) {
         return 0;
@@ -1540,10 +1540,10 @@ void challenge_roster_init(int flags)
         if (flags & 0x80) {
             flags = flags & 0x7F;
             MON_FOR_ROSTER(i) {
-                fn_800A6648(flags, monster_def_get(i), roster_get(0, i));
+                roster_set_level(flags, monster_def_get(i), roster_get(0, i));
             }
             for (i = 0; i < MARSHAL_SLOTS; i++) {
-                fn_800A5B7C(flags, marshal_def_get(start_units[story][i].marshal), &g->player.marshals[story][i]);
+                marshal_set_level(flags, marshal_def_get(start_units[story][i].marshal), &g->player.marshals[story][i]);
             }
             return;
         }
@@ -1629,7 +1629,7 @@ void game_next_hero_setup(void)
                 mon = &u->monster[k];
                 id = mon->id;
                 if (!monster_is_owned(0, id)) {
-                    fn_800A6648(mon->exp + bonus, monster_def_get(id), roster_get(0, id));
+                    roster_set_level(mon->exp + bonus, monster_def_get(id), roster_get(0, id));
                 }
             }
         }

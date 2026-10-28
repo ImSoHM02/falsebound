@@ -24,157 +24,30 @@ Names for what was still unnamed after the 2026-10-18 rename, by scope. Every ro
 | 3. data labels `lbl_8XXXXXXX` used by game code | 137 | 126 | 11 | about 120 (the 50 scene offset tables, 60 skill-name strings, gxstate templates) |
 | 4. effect-module-local functions | 0 | 0 | 0 | all (not reached) |
 
-### Still open after the rename of 2026-10-26
+### Still open after lane SL283 (2026-10-28)
 
-The `sure` rows of sections 1-3, the unit renames, the prefixes, the dropped `#define` aliases, the font symbol size and the source comment were applied on 2026-10-26 (`docs/renamed-symbols.md`). The rows below are what is left:
+The `sure` rows were applied on 2026-10-26; lane SL283 re-read the `?` rows and applied 46 symbols and `MapScene.unk1088` (`docs/renamed-symbols.md`, "Batch of 2026-10-28 (lane SL283)"). What is left, with the reason:
 
-- **Ambiguous, check before applying:** `battle_fx_special_attack_weaken` vs `battle_fx_special_attack` (the handbook and the header comment disagree on which is the player's special attack), the two card-mount helpers of `save.c` (`save_card_mount` / `save_card_mount_quiet`), `marshal_init_level_keep`, `roster_set_level`, `game_get_backup_block`, and every `?` row. `GameData.unk25B` and `BattleState.unk3F4` are deliberately left unnamed (unknown meaning, and a word with several jobs).
-- Scope 4 (effect-module-local `fn_NNN_XXXX`) was not reached in this lane.
+**Old name used by the PC port** (`port/`; renaming needs the port side too, reviewed by the user):
 
-## 1. Functions
-
-### `card_data.c` (game data, tables, roster)
-
-Object prefixes follow the table or record each function reads (`rank_`, `monster_`, `marshal_`, `skill_`, `roster_`, `army_`, `formation_`, `mission_`); getters and setters of single `GameData` fields are `game_get_*`/`game_set_*` (like `game_memset`). Older CamelCase proposals in `docs/game-structs.md` (`Roster_Get`, `ArmySlot_Build`, ...) are folded in.
-
-| old | proposed | confidence | reason |
+| old | proposed | port reference | evidence |
 |---|---|---|---|
-| `fn_800A51DC` | `game_get_backup_block` | ? | returns `GameData.skill_cards` and the 32-rounded size up to `player.slot`; the title copies this block out and back around the attract demo |
-| `fn_800A5B7C` | `marshal_init_level_keep` | ? | like `marshal_init_level` (level -> exp -> growth) but used only by the challenge roster (`challenge_roster_init`); difference not read |
-| `fn_800A6648` | `roster_set_level` | ? | level -> exp then `roster_grow` without the base-stat copy of `roster_init_from_def` (used by the challenge and further-hero set-ups) |
-| `fn_800A6D2C` | `game_set_unk25B` | ? | setter of `GameData.unk25B` (no caller); read by region A `map_engage_step` as a mode type |
-| `fn_800A6D40` | `game_get_unk25B` | ? | getter of `GameData.unk25B`; meaning of the field not known |
+| `fn_800A6D2C` | `game_set_unk25B` | `port/src/port_mouse_ui.c:1226` | setter of `GameData.unk25B`; meaning of the field not known (the getter `fn_800A6D40` waits with it) |
+| `lbl_801D1078` | `movie_player` | `port/src/port_loop.c:339`, `:519`; `port/docs/fast-forward.md:71` | the movie player block (`MOVIE()`) |
+| `lbl_8018CDF8` | `evt_texture_mrg_offsets` | `port/src/port_mods_layouts.c:100` (a string) | 10 offsets of the event load command with `Texture/EVENT.MRG` |
+| `fn_800C21E0` | `cmenu_monster_msgs` | `port/docs/playability.md:432` | name and description message ids of an army monster for a `kind` |
+| `fn_800C243C` | `cmenu_build_text_page` | `port/docs/mouse.md:162` | fills one page of the menu's `TextBlock` |
+| `fn_800C3DE4` | `cmenu_draw_unit_view` | `port/src/port_selftest_mouse.c:793` (comment) | army slot of the formation drawn with `hud_draw_unit_panel` and the cursor box |
+| `fn_800C4250` | `cmenu_draw_cursor_boxes` | `port/src/port_selftest_mouse.c:793` (comment) | dashed cursor boxes of the view |
+| `fn_800B5EF8` / `fn_800B6414` | `battle_fx_special_attack` / `battle_fx_special_attack_weaken` | `port/tools/gen_pc_sources.py:137` (comment) | also still ambiguous: which one the player's special uses needs a check |
+| `lbl_801BF6F0` | `battle_menu_codes` | `port/docs/team-departure-notes.md:39` | glyph buffers of the command menu's skill rows (`battle_menu_row_build`) |
+| `CardMenu.unk1438` / `unk143C` | `cam_pitch` / `cam_yaw` | `port/src/port_autoplay.c:275`, `port/src/port_mouse_game.c:95`, `port/docs/mouse.md:260` | handbook 3.8 (C stick); the header comment says "yaw / pitch" for the pair: check `cmenu_update_camera` |
 
-### `model.c`
+**Called from effect modules** (left while the effect lanes rename there): `fn_8009784C` `model_capture_end` (`model_pass_end()` wrapper after module model captures; 11 modules), `fn_800AD180` `battle_model_front_point` (`battle_mon_edge_point` with the battle camera's facing; 64 modules).
 
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_80095364` | `model_pobj_hide` | ? | sets PObj flags 0xC000 (both cull bits) |
-| `fn_8009784C` | `model_capture_end` | ? | `model_pass_end()` wrapper called after module model captures |
+**Not provable yet:** `fn_800A6D40` (`game_get_unk25B`: getter of `GameData.unk25B`; still missing what region A's `mode_type` values mean), `GameData.unk25B` and `BattleState.unk3F4` (kept: unknown meaning, and a word with several jobs).
 
-### `thp.c` (movie player)
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_800CC020` | `movie_on_header_read` | ? | DVD callback: copies the read block to its destination and steps the stage when all pending reads are done (header/open stage reads) |
-| `lbl_801D1078` | `movie_player` | ? | the player block (`MOVIE()`); check the symbol's extent before renaming |
-
-### `save.c` (memory card)
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_800D5330` | `save_card_mount` | sure | `CARDProbeEx`, `CARDMountAsync`, `CARDCheckAsync` step helper |
-| `fn_800D5764` | `save_card_mount_quiet` | ? | the same chain with message 0x64A shown and one more result case (0x63B); which flow needs which is not read |
-
-### `event.c` (event-script player)
-
-Command handlers named after the opcode table of handbook 3.4 (handler table `evt_cmd_table`, opcode order 0..20).
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `lbl_8018CDF8` | `evt_texture_mrg_offsets` | ? | 10 offsets used by the load command with `Texture/EVENT.MRG` (the source comment above it is misplaced) |
-
-### Sound driver (`src/sound/*.cpp`)
-
-Prefix `sd_` (the driver state is `g_sd`), so the driver's names never clash with the game's interface `snd_*` (`sound_if.c`) or the source-only inline helpers (`snd_cancel_class`, `snd_seq_begin`, ...). The evidence for every row is the address comment in the source and in `include/sound/driver.h`/`driver_internal.h`.
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_800DB978` | `sd_set_settings` | ? | stores two driver settings (meaning of the two words not read) |
-
-### `card_menu.c` (card menu "Team Make Up", scenes 1 and 2)
-
-Prefix `cmenu_` (not `card_`, which would read as the memory card, `card_screen_*`). Possible unit name `game/card_menu.c`.
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_800C204C` | `cmenu_draw_info_window` | ? | window at (304, 88) 320x156 with a message, an icon or a skill card by `kind`; also called from the battle HUD |
-| `fn_800C21E0` | `cmenu_monster_msgs` | ? | the name and description message ids of an army monster for a `kind` (trait/skill/...); NULL record gives -1, -1 |
-| `fn_800C243C` | `cmenu_build_text_page` | ? | fills one page of the menu's `TextBlock` (row names from `cmenu_rows`, skill and roster state) |
-| `fn_800C2D4C` | `cmenu_draw_capture` | ? | quad textured from a texture slot (`prim_set_slot_tex`) at (x, y, w, h): the 3D preview behind the unit views |
-| `fn_800C323C` | `cmenu_draw_picture_tile` | ? | picture (image `sub`) in a framed tile |
-| `fn_800C3514` | `cmenu_draw_marshal_tile` | ? | marshal portrait in a framed tile |
-| `fn_800C3B70` | `cmenu_draw_monster_detail` | ? | builds stats of one monster (marshal stats, `stats_compute`) and draws its unit panel |
-| `fn_800C3DE4` | `cmenu_draw_unit_view` | ? | army slot of the current formation drawn with `hud_draw_unit_panel` and the cursor box |
-| `fn_800C4250` | `cmenu_draw_cursor_boxes` | ? | dashed cursor boxes (`ui_box_queue_now`) of the view |
-| `fn_800C48C8` | `cmenu_draw_skill_help` | ? | the selected skill card's description window |
-| `fn_800C49FC` | `cmenu_draw_skill_list` | ? | the skill-card list (count, slots) |
-| `fn_800C4BF4` | `cmenu_draw_equipped_skills` | ? | a monster's equipped skills |
-| `fn_800C5CC0` | `cmenu_draw_score_row` | ? | one score row (`%10u`, `%2d`) |
-| `fn_800C5ED0` | `cmenu_draw_challenge_scores` | ? | the challenge battles' score list (army slots, rows of `fn_800C5CC0`) |
-| `fn_800C6A14` | `cmenu_draw_preview_shadow` | ? | a textured ground quad under preview model `idx` in the 3D pass |
-| `fn_800C782C` | `cmenu_select_formation` | ? | builds the formation's stats, sorts, loads the previews |
-| `fn_800C798C` | `cmenu_use_skill_card` | ? | uses skill card `inv` on the formation's monster `slot` (growth, fusion table `cmenu_fusion_rules`) |
-| `fn_800C7C78` | `cmenu_list_usable_skills` | ? | which skill cards the monster may use (traits, fusion), into `skill_seen` |
-| `fn_800C80AC` | `cmenu_build_army_slot` | ? | `army_slot_build` of a formation with a monster |
-| `fn_800C81FC` | `cmenu_equip_skill` | ? | equips/unequips skill card `inv` in a monster's slot |
-| `fn_800C9B08` | `cmenu_setup` | ? | loads pictures, palettes, terrain and time of day for the menu |
-| `lbl_8017AAAC` | `cmenu_challenge_levels` | ? | start levels 99, 80, 60, 30, 1 by difficulty passed to `challenge_roster_init` |
-
-### `hud.c` (map HUD helper library)
-
-Prefix `hud_` for the drawing helpers; the arena-buffer getters get `map_` names (they serve the map scene and the save code). Possible unit name `game/hud.c` (its header is already `hud_types.h`-like; owner decision).
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_80026A70` | `hud_draw_system_icon` | ? | a fixed cell (144, 224) of system image 7 at x, y |
-| `fn_80026BBC` | `hud_draw_picture_framed` | ? | whole image of group/index in a frame |
-| `fn_8002AB14` | `hud_draw_tint` | ? | full-screen quad with a colour over texture slot (`prim_set_slot_tex_keep_mode`); no caller in game code |
-| `fn_8002C6C4` | `hud_draw_msg_width` | ? | draws a message and returns its width |
-| `fn_8002C8CC` | `hud_draw_msg` | ? | draws a message (left or centred by `half`) |
-
-### `battle.c` (the battle, scene 3)
-
-Prefix `battle_`; the AI choosers `battle_ai_*`; the per-target skill effects `battle_fx_*` and their mask runners `battle_run_*` (each runner waits for the effect module, applies the per-target function to every monster of the mask and shows popups). Most reasons quote the prototype comments in `include/game/battle.h`. Unit name: the file is the battle, not the effect modules; proposed `game/battle.c` (owner decision; the port's `gen_pc_sources.py` patches this file by name).
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_800AD180` | `battle_model_front_point` | ? | `fn_800AD20C` with the battle camera's facing |
-| `fn_800AD20C` | `battle_mon_edge_point` | ? | arena position plus half the model size rotated by `rot` |
-| `fn_800B0110` | `battle_draw_image_ex_u8` | ? | twin of `battle_draw_image_ex` with a `u8` alpha (texture-keep path) |
-| `fn_800B5EF8` | `battle_fx_special_attack` | sure | special attack damage |
-| `fn_800B6414` | `battle_fx_special_attack_weaken` | ? | `ATK +- fx.eff_val` and status reductions; the handbook calls it the special attack, the header a variant of `fn_800B5EF8`: which one the player's special uses needs a check |
-| `fn_800B786C` | `battle_mon_has_night_trait` | ? | an active trait of kind 0xE ("Night Adept" in the research labels) |
-| `fn_800BB224` | `battle_ai_maybe_wait` | ? | 1 in 10: phase 0xC |
-| `fn_800BB2BC` | `battle_ai_maybe_guard` | ? | 1 in 6: phase 0xB |
-| `fn_800C0604` | `battle_has_stat_card_2` | ? | an equipped permanent stat card of sub effect 2 |
-| `fn_800C0F48` | `battle_note_event` | ? | empty in the retail build; called with event codes 0, 5, 6, 0xA at results (a stripped log or statistics hook) |
-
-### `map.c` (region A: the map scene, scene 6)
-
-Prefix `map_`. Most reasons quote the function comments in the source; the scene hooks follow the scene table (handbook 1.5), and the CamelCase names of `docs/game-structs.md` (`Map_Enter`, `Map_Update`, ...) and lane CU's proposals (`facility_affordable`, `refill_affordable`, `heal_affordable`, `base_list_draw`) are folded in. Possible unit name `game/map.c` (owner decision; `include/game/map_types.h` already holds its types). The source-only helpers with `_b0b4`/`_cfec`/`_066c`/`_4008` suffixes (block markers of the coverage phase) are not symbols and are left to the rename pass.
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `fn_80008668` | `map_engage_init` | ? | resets the engagement frame and sets up its sprites |
-
-## 2. Struct fields
-
-Only fields whose use is shown by the code (their header comments, the handbook or the functions above); the other placeholder fields (about 220 `unk*` without a comment, and every `pad*`) stay as they are. Renaming a field touches the decomp sources, the port and possibly the toolkit's descriptors (`dat_macros.h` users); `MonsterDef`/`MonsterRoster`/`GameData` fields are also data-mod member names of the PC port (`port/docs/mods.md`), so keep the old names as aliases there or rename both sides together.
-
-| struct | offset | old | proposed | confidence | reason |
-|---|---|---|---|---|---|
-| `BattleState` | 0x3F4 | `unk3F4` | `unk3F4` | ? | keep: one word with several jobs (the open command window's side, a target mask in `battle_turn_step`, the flee chance accumulator of handbook 3.6); split or name after the uses are separated |
-| `GameData` (`save.h`) | 0x25B | `unk25B` | `unk25B` | ? | keep: only `game_set_unk25B`/`game_get_unk25B` and region A's `mode_type` read it; meaning not proven |
-| `MapScene` | 0x1088 | `unk1088` | `script_flags` | ? | bit 0 cleared at every interpreter step |
-| `CardMenu` | 0x1438 | `unk1438` | `cam_pitch` | ? | handbook 3.8 says pitch (up to 0x3900); the header comment says "yaw / pitch" for the pair: check `cmenu_update_camera` |
-| `CardMenu` | 0x143C | `unk143C` | `cam_yaw` | ? | handbook 3.8 (turned by the C stick) |
-
-## 3. Data labels
-
-Data labels that game and sound-driver code uses, with a clear meaning. The labels of the title, event-script, movie and card-menu units are in their function tables above. Region A's and the sound driver's main state objects already have source names through `#define`s in their headers (`g_map` = `g_map`, `g_map_units` = `g_map_units`, ..., `g_sd` = `g_sd`): applying them in `symbols.txt` lets the `#define`s go. The 50 per-scene offset tables of `model.c` (`lbl_8018B00C`..`lbl_8018C070`, members of `g_arena_scene_offsets`/`g_stage_scene_offsets`) and the 60 skill-name strings of `card_tables.c` (`lbl_80178D08`..`lbl_8017907D`) are left unnamed: they are only reached through their pointer tables, and per-entry names would add nothing.
-
-| old | proposed | confidence | reason |
-|---|---|---|---|
-| `lbl_8018C338` | `gxcache_line_offs` | ? | last line-width offset of `gxcache_line_width` |
-| `lbl_8018C339` | `gxcache_point_offs` | ? | last point-size offset of `gxcache_point_size` |
-| `lbl_801BF6F0` | `battle_menu_codes` | ? | glyph buffers of the command menu's skill rows (`battle_menu_row_build`) |
-| `lbl_80182328` | `hud_marshal_blink` | ? | blink alpha of a marker in `hud_draw_unit_marshal`, timed by `lbl_80195DC0` |
-| `lbl_80182329` | `hud_monster_blink` | ? | the same in `hud_draw_unit_monster`, timed by `lbl_80195DC4` |
-| `lbl_80195DC0` | `hud_marshal_blink_timer` | ? | frame counter of the blink |
-| `lbl_80195DC4` | `hud_monster_blink_timer` | ? | frame counter of the blink |
-| `lbl_8018E268` | `sd_seq_empty` | ? | an empty sequence list |
-
+Scope 4 (effect-module-local `fn_NNN_XXXX`) is covered by the effect lanes below.
 
 ## Effect module functions of z020 and z171 (lane SL111, 2026-10-27)
 

@@ -53,12 +53,12 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
 #endif
 
 /* .data: the pulse level of the two status windows (starts at the full 0x80). */
-u8 lbl_80182328 = 0x80;
-u8 lbl_80182329 = 0x80;
+u8 hud_marshal_blink = 0x80;
+u8 hud_monster_blink = 0x80;
 
 /* .bss: the frame counters of the two windows (+1 per drawn frame, blink every 30). */
-u32 lbl_80195DC4;
-u32 lbl_80195DC0;
+u32 hud_monster_blink_timer;
+u32 hud_marshal_blink_timer;
 
 /*
  * Stand-in (fakematch class, docs/hard-functions.md): the unit's .rodata ends with +-pi/2, literals of a function that the
@@ -365,7 +365,7 @@ int step_down_f32(f32* p, f32 limit, f32 step)
     return 0;
 }
 
-void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
+void hud_draw_msg_fit(int x, int y, int half, int h, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x64];
@@ -392,7 +392,7 @@ void fn_8002C8CC(int x, int y, int half, int h, GXColor* color, int msg)
     TEXT_CODES(color, (f32) x, (f32) y, scale, (f32) h, 0.0f, len, buf);
 }
 
-f32 fn_8002C6C4(int x, int y, int a, int b, GXColor* color, int msg)
+f32 hud_draw_msg_centered(int x, int y, int a, int b, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x28];
@@ -513,7 +513,7 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
 }
 
 /*
- * Stand-in: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of hud_draw_msg_wrapped/hud_draw_msg2_wrapped/fn_8002C8CC/fn_8002C6C4/
+ * Stand-in: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of hud_draw_msg_wrapped/hud_draw_msg2_wrapped/hud_draw_msg_fit/hud_draw_msg_centered/
  * hud_draw_msg_value whose code the linker stripped; only its template is in the original .rodata.
  */
 int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
@@ -701,7 +701,7 @@ void hud_panel_draw(HudPanel* p)
                 w = p->len[i] * 0xC;
             }
             ui_draw_frame_alpha(0, (f32) p->x, (f32) (p->y + i * 0x20), (f32) (w + 0x38), 32.0f, p->alpha);
-            fn_8002C8CC(p->x + 0x28, p->y + 4 + i * 0x20, 6, 24, &color, p->msg[i]);
+            hud_draw_msg_fit(p->x + 0x28, p->y + 4 + i * 0x20, 6, 24, &color, p->msg[i]);
             ui_draw_icon_alpha(p->icon[i], (f32) (p->x + 0x10), (f32) (p->y + 0x10 + i * 0x20), -32.0f, -32.0f, p->alpha);
         }
     }
@@ -1037,7 +1037,7 @@ void hud_draw_fade(HubFade* fade)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
-void fn_8002AB14(GXColor* color)
+void hud_draw_tint(GXColor* color)
 {
     DrawRect r;
     DrawQuad q;
@@ -1713,7 +1713,7 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     if (fm == NULL) {
         return 0;
     }
-    fn_8002C8CC(x + 0x2C, y + 0xC, 6, 24, &text, fm->marshal + 0x172);
+    hud_draw_msg_fit(x + 0x2C, y + 0xC, 6, 24, &text, fm->marshal + 0x172);
     ui_draw_icon_alpha(a->monster[0].stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
     ui_draw_icon_alpha(0x3F, (f32) (x + 0xDC), (f32) (y + 0x18), 40.0f, 24.0f, alpha);
     HUD_TEXT(0, (f32) (x + 0xF0), (f32) (y + 0x10), 20.0f, 20.0f, 6.0f, alpha, "%d", a->marshal.level);
@@ -1760,27 +1760,27 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
     spr->y = -240.0f + (f32) (y + 0xA8);
     spr->w = 48.0f;
     spr->h = 48.0f;
-    spr->color[3] = (u8) ((f32) lbl_80182328 * ((f32) alpha / 128.0f));
+    spr->color[3] = (u8) ((f32) hud_marshal_blink * ((f32) alpha / 128.0f));
     hud_draw_sprite(spr);
-    if (lbl_80195DC0 % 30 < 15) {
-        if ((int) lbl_80182328 >= 0x62) {
-            lbl_80182328 -= 2;
+    if (hud_marshal_blink_timer % 30 < 15) {
+        if ((int) hud_marshal_blink >= 0x62) {
+            hud_marshal_blink -= 2;
         } else {
-            lbl_80182328 = 0x60;
+            hud_marshal_blink = 0x60;
         }
-    } else if ((int) lbl_80182328 <= 0x7E) {
-        lbl_80182328 += 2;
+    } else if ((int) hud_marshal_blink <= 0x7E) {
+        hud_marshal_blink += 2;
     } else {
-        lbl_80182328 = 0x80;
+        hud_marshal_blink = 0x80;
     }
     HUD_TEXT(0, (f32) (x + 0x59), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x60\x82\x61\x82\x68\x82\x6B\x82\x68\x82\x73\x82\x78");
     for (i = 0; i < 1; i++) {
         req = a->marshal_def->ability_level;
         if (req != 0 && a->marshal.level >= req) {
-            fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &text, a->marshal_def->ability + 0x29);
+            hud_draw_msg_fit(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &text, a->marshal_def->ability + 0x29);
         }
     }
-    lbl_80195DC0 += 1;
+    hud_marshal_blink_timer += 1;
     return 1;
 }
 
@@ -1823,7 +1823,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
         HUD_TEXT(0, (f32) (x + 0x74), (f32) (y + 0xDD), 18.0f, 18.0f, 4.0f, alpha, "\x82\x68\x82\x73\x82\x64\x82\x6C");
     }
     if (a->monster[mon].id != MONSTER_NONE) {
-        fn_8002C8CC(x + 0x2C, y + 0xC, 9, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0xB7));
+        hud_draw_msg_fit(x + 0x2C, y + 0xC, 9, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0xB7));
         ui_draw_icon_alpha(a->monster[mon].stats.move_kind + 0x44, (f32) (x + 0x18), (f32) (y + 0x18), 32.0f, 32.0f, alpha);
         HUD_TEXT(0, (f32) (x + 0x50), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.exp);
         HUD_TEXT(0, (f32) (x + 0xDC), (f32) (y + 0x34), 20.0f, 20.0f, 6.0f, alpha, "%d", a->monster[mon].stats.level);
@@ -1841,25 +1841,25 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
         spr->y = -240.0f + (f32) (y + 0xA8);
         spr->w = 48.0f;
         spr->h = 48.0f;
-        spr->color[3] = (u8) ((f32) lbl_80182329 * ((f32) alpha / 128.0f));
+        spr->color[3] = (u8) ((f32) hud_monster_blink * ((f32) alpha / 128.0f));
         hud_draw_sprite(spr);
-        if (lbl_80195DC4 % 30 < 15) {
-            if ((int) lbl_80182329 >= 0x62) {
-                lbl_80182329 -= 2;
+        if (hud_monster_blink_timer % 30 < 15) {
+            if ((int) hud_monster_blink >= 0x62) {
+                hud_monster_blink -= 2;
             } else {
-                lbl_80182329 = 0x60;
+                hud_monster_blink = 0x60;
             }
-        } else if ((int) lbl_80182329 <= 0x7E) {
-            lbl_80182329 += 2;
+        } else if ((int) hud_monster_blink <= 0x7E) {
+            hud_monster_blink += 2;
         } else {
-            lbl_80182329 = 0x80;
+            hud_monster_blink = 0x80;
         }
         spr->color[3] = alpha;
         if (page == 0) {
             for (i = 0; i < 3; i++) {
                 req = a->monster[mon].def->trait[i].req_level;
                 if (req != 0 && a->monster[mon].stats.level >= req) {
-                    fn_8002C8CC(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, MON_MSG(a->monster[mon].id, 0x321 + a->monster[mon].id * 3 + i));
+                    hud_draw_msg_fit(x + 8, y + 0xF2 + i * 0x1C, 11, 24, &white, MON_MSG(a->monster[mon].id, 0x321 + a->monster[mon].id * 3 + i));
                 }
             }
         } else if (page == 1) {
@@ -1880,14 +1880,14 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
                         white.g = 0x80;
                         white.b = 0x80;
                     }
-                    fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x1AB));
+                    hud_draw_msg_fit(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x1AB));
                 } else {
                     white.r = 0x80;
                     white.g = 0x80;
                     white.b = 0x10;
                     req = a->monster[mon].def->fx.req_level;
                     if (req != 0 && a->monster[mon].stats.level >= req) {
-                        fn_8002C8CC(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x266));
+                        hud_draw_msg_fit(x + 0x20, y + 0xF2 + i * 0x1C, 10, 24, &white, MON_MSG(a->monster[mon].id, a->monster[mon].id + 0x266));
                         white.r = 0x80;
                         white.g = 0x80;
                         white.b = 0x80;
@@ -1903,12 +1903,12 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
                     } else {
                         HUD_TEXT(0, (f32) (x + 0x20), (f32) (y + 0xF2 + i * 0x1C + 6), 18.0f, 18.0f, 4.0f, alpha, "\x81\x7C");
                     }
-                    fn_8002C8CC(x + 0x34, y + 0xF2 + i * 0x1C, 9, 24, &white, a->monster[mon].stats.skill[i].id + 0x552);
+                    hud_draw_msg_fit(x + 0x34, y + 0xF2 + i * 0x1C, 9, 24, &white, a->monster[mon].stats.skill[i].id + 0x552);
                 }
             }
         }
     }
-    lbl_80195DC4 += 1;
+    hud_monster_blink_timer += 1;
     return 1;
 }
 
@@ -2045,7 +2045,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     }
 }
 
-void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
+void hud_draw_picture_framed(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
 {
     Sprite2D s;
 
@@ -2071,7 +2071,7 @@ void fn_80026BBC(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor*
     }
 }
 
-void fn_80026A70(int x, int y, u8 alpha)
+void hud_draw_system_icon(int x, int y, u8 alpha)
 {
     Sprite2D s;
     GameTexImage** img;

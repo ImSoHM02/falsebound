@@ -135,7 +135,7 @@ typedef struct MovieState {
     /* 0x246 */ u8 audio_wr;    /* audio ring slot the decoder fills */
     /* 0x247 */ u8 audio_rd;    /* audio ring slot the mixer drains */
     /* 0x248 */ u8 stage;       /* MOVIE_STAGE_*, stepped by movie_player_step */
-    /* 0x249 */ u8 pending;     /* header-chunk reads still in flight (fn_800CC020 counts it down) */
+    /* 0x249 */ u8 pending;     /* header-chunk reads still in flight (movie_on_header_read counts it down) */
     /* 0x24A */ u8 has_audio : 1; /* the file has an audio component (0x80) */
     /* 0x24A */ u8 audio_on : 1;  /* the mixer outputs the movie audio (0x40; movie_set_audio_on, off after open) */
     /* 0x24A */ u8 paused : 1;    /* movie_set_paused: decode and mixer stand still (0x20) */
@@ -145,7 +145,7 @@ typedef struct MovieState {
 } MovieState; /* size 0x24C */
 
 typedef struct MoviePlayer {
-    /* 0x0000 */ u8 scratch[0x40];   /* DMA aligned landing area of the header reads (copied to the state by fn_800CC020) */
+    /* 0x0000 */ u8 scratch[0x40];   /* DMA aligned landing area of the header reads (copied to the state by movie_on_header_read) */
     /* 0x0040 */ s16 dma[2][0x140];  /* the two AI DMA buffers, 160 stereo samples each */
     /* 0x0540 */ MovieState st;
     /* 0x078C */ u8 pad_78C[4];

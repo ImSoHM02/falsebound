@@ -297,8 +297,8 @@ HSD_CObj* model_start_cam_anim(s32 slot, s32 set, f32 frame, f32 rate); /* load 
 s32 model_for_each_pobj(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HSD_PObj*)); /* calls cb(index, pobj) for each selected pobj */
 void model_pobj_save_cull(s32 index, HSD_PObj* pobj); /* copy flag bits 0..1 to 14..15 */
 void model_pobj_restore_cull(s32 index, HSD_PObj* pobj); /* copy flag bits 14..15 back to 0..1 */
-void fn_80095364(s32 index, HSD_PObj* pobj); /* HSD_PObjSetFlags(pobj, 0xC000) */
-s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags); /* run model_pobj_save_cull (or fn_80095364 when set_flags) over the model */
+void model_pobj_set_saved_cull(s32 index, HSD_PObj* pobj); /* HSD_PObjSetFlags(pobj, 0xC000) */
+s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags); /* run model_pobj_save_cull (or model_pobj_set_saved_cull when set_flags) over the model */
 s32 model_get_pobj_mask(s32 slot, u8* out);                 /* copy the mask to out (32 bytes), returns whether a mask is set */
 void mem_copy_bytes(void* dst, void* src, u32 size);   /* byte copy */
 s32 model_set_pobj_mask(s32 slot, u8* mask);                /* store the mask (NULL clears it) */

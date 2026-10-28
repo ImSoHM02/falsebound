@@ -600,7 +600,7 @@ int sd_get_output_mode(void)
 }
 
 // 0x800DB978: store two driver settings
-void fn_800DB978(int a, int b)
+void sd_set_voice_limits(int a, int b)
 {
     g_sd->f325AC = a;
     g_sd->f325B0 = b;

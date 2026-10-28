@@ -30,7 +30,7 @@
 
 /*
  * Persistent record of one marshal (GameData marshal arrays), 8 bytes.
- * Written by marshal_init_level/fn_800A5B7C from MarshalDef, levelled by
+ * Written by marshal_init_level/marshal_set_level from MarshalDef, levelled by
  * marshal_grow, accessors marshal_set_army_slot (set 0x3F field), marshal_set_unlocked (unlock).
  */
 typedef struct MarshalRec {

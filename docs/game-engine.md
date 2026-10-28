@@ -161,7 +161,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 |---|---|---|---|
 | 0 PREVIEW | arena | 0..19 | pushes scene 0: `battle_enter(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here |
 | 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`cmenu_enter(var)`) |
-| 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`lbl_8017AAAC`) and, at 5, the bosses' music |
+| 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`cmenu_challenge_levels`) and, at 5, the bosses' music |
 | 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`battle_side_set_army_slot(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
 | 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `game_set_story(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`start_unit_give`, `marshal_set_army_slot`, `army_slot_refresh`), the rest empty, `mission_setup_enemy` |
 | 5 WORLD-MAP | mission | 0..22 | `game_set_mission(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
@@ -914,7 +914,7 @@ The computer player (`battle_ai_choose`; every enemy and both demo sides) works 
 1. Revive a fallen ally (`battle_ai_revive`).
 2. Heal allies at or below about half HP (`battle_ai_heal`, threshold 0x32, inferred).
 3. Use a combination/summon skill when a pair or trio exists (`battle_ai_combo`).
-4. Apply the other skill rules (`battle_ai_cure` status cure, `battle_ai_special`, `battle_ai_skill_card`, `fn_800BB2BC`, `fn_800BB224`); their conditions are not documented.
+4. Apply the other skill rules (`battle_ai_cure` status cure, `battle_ai_special`, `battle_ai_skill_card`, `battle_ai_maybe_guard`, `battle_ai_maybe_wait`); their conditions are not documented.
 5. Attack (`battle_ai_attack`): the enemy under 30 percent HP, else sometimes (1 in 3) a particular target, else a weighted pick.
 6. Wait.
 
@@ -1425,7 +1425,7 @@ plus `eff_val`, minus it when `eff_up` is 2; `eff_up` 1 also lowers the target's
 partner, the monster id in the low byte of `eff_val2`; otherwise two partners, the ids in its high and low bytes; both must stand
 beside the user, `link_a`/`link_b`), 2 heal (`eff_val * 100 + level * 50` hundredths of a percent of the target's maximum HP), 3 status,
 4 revive (the target filter takes the fallen), 5 ATK, 6 initiative and 7 energy up (`eff_up` nonzero) or down by `eff_val`, and 8 a
-damage special usable only while a permanent card with `sub_effect` 2 is equipped (`fn_800C0604`; Basic Insect's Laser Cannon Armor,
+damage special usable only while a permanent card with `sub_effect` 2 is equipped (`battle_has_special_card`; Basic Insect's Laser Cannon Armor,
 Kuriboh's Multiply), otherwise like 0. `fx.target_mode`: 0 one own monster, 1 all own, 2 the user, 3 one enemy, 4 all enemies, 5 everyone,
 6-12 everyone of class mode-6, 13 everyone with the night trait (`battle_usable_skills`, `battle_mask_filter` filter `1 << (mode - 3)` and `0x400`).
 
@@ -1445,7 +1445,7 @@ taken. The game's trait descriptions (message `0x7FE + kind`) name them: 0 Swift
 4 Aerial, 5 "moves slowly on land" and 6 "at home on the land too" (sea monsters), 7-13 Road, Field, Wasteland, Forest, Mountain,
 Water and Castle (and town) Adept, 14 Night Adept, 15 Lucky, 16-20 level 1-5 magic, 21 Armor. So the terrain ids are 0 road, 1 field,
 2 wasteland, 3 forest, 4 mountains, 5 water, 6 castles and towns, 7 none. The magic levels gate the usable cards: the card menu
-(`fn_800C7C78`) offers a card of category 5 + n (level n + 1 magic) only to a monster whose highest active magic trait is at least
+(`cmenu_list_usable_skills`) offers a card of category 5 + n (level n + 1 magic) only to a monster whose highest active magic trait is at least
 that level. The byte `+0x09` (0 in every entry; with `aff[3]` it reads like an RGBA colour, and the affinities are shown as a coloured
 orb) and part of `+0x1A..` are unknown.
 
@@ -1534,14 +1534,14 @@ picks the battle phase `0x45 + effect`: 0 heal (`battle_fx_heal`), 1 revive (`ba
 `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id.
 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
-The category says who may carry a card (`fn_800C7C78`, the card menu's list for one monster): 1-3 anyone (1 the healing and
+The category says who may carry a card (`cmenu_list_usable_skills`, the card menu's list for one monster): 1-3 anyone (1 the healing and
 revival cards, 2 the other battle items, 3 the map-use cards, of which only the two `--DUMMY--` entries 0x3A and 0x3B exist, see below), 4 a transformation item for the monsters of the 7-rule table `cmenu_fusion_rules` (monster,
 equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching magic trait, 4.2). For a permanent card (category 0)
 `target_mode` is the equipment restriction: 0 any monster, 1-7 class `target_mode - 1`, 8 Spirit or Warrior, 9 the three Harpie Ladies
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
 1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
 cannot be dodged, 4 +1 energy and +10 luck (`stats_compute`). The first byte
-of every record (`unk0`) is the level a monster needs to carry the card (`fn_800C7C78` lists a card only when `unk0 != 0` and
+of every record (`unk0`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
 
 **Cards 58 and 59, the map-use category.** Category 3 is the category of cards used on the map: the map's USE menu
@@ -1803,7 +1803,7 @@ The three `MissionDef` fields after `stage` drive the unit screen before a missi
 Unit records (`UnitSetup`, also the debug duels' `BattleSetup.foe`) use these values: a marshal byte of `0x39` or more leaves the slot
 empty (the retail tables use 99 in the start units and 255 in the enemy armies; the readers only test `marshal < MARSHAL_COUNT`), and a
 monster id of `0xFF` in an enemy unit is an empty place (`monster_def_get` and `roster_get` return NULL for it, so no stats are built).
-Both "exp" bytes are levels: the marshal's goes to `marshal_init_level` (or `fn_800A5B7C`), each monster's to `roster_init_from_def`; the retail
+Both "exp" bytes are levels: the marshal's goes to `marshal_init_level` (or `marshal_set_level`), each monster's to `roster_init_from_def`; the retail
 levels are 1 to 99. The debug duels (`BattleSetup[2][10]` at `0x8015AE80`) are offered by `debug_duel_setup` for set 0 entries 0 to 6 and
 set 1 entries 0 to 9; set 0's entries 7 to 9 are never reached.
 
@@ -2287,7 +2287,7 @@ pictures (5.2) and the debug strings in the effect module slots' leftover bytes 
 card menu tables (3.6, 3.8) are kept but only tested or not read.
 Hollowed-out debug code still called in retail (found while naming, 2026-10-26): the map's update formats `GameData.flags` as four
 groups of `O`/`X` into a stack buffer that nothing prints (`dbg_format_flags`, called with `(0x19, 0xC, flags)`, probably screen
-coordinates of a removed debug print); the battle calls an empty `fn_800C0F48(side, mon, code)` with codes 0, 5, 6 and 0xA around
+coordinates of a removed debug print); the battle calls an empty `battle_note_event(side, mon, code)` with codes 0, 5, 6 and 0xA around
 the results (a stripped log or statistics hook); the map's post-battle push-out (`map_push_units_apart`) keeps three `printf`s.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
 
@@ -2510,7 +2510,7 @@ surviving FPR copies are call-result copies (and parameter copies of values live
 instructions: the allocator deletes coalesced copies and the post-RA peephole only rewrites operands. (2) A long straight-line block is cut into two basic blocks at a
 statement boundary as soon as its initial-code instruction count passes 100 (`fx_line_quads`' output stores: 100 after `out[9]` keeps
 going, 101 cuts there). The cut changes what each block's scheduler sees but did not change the order of the earlier instructions.
-A call ends the initial block, so the count restarts after each call (lane SL201, `fn_80008668`). Reading a global field back right
+A call ends the initial block, so the count restarts after each call (lane SL201, `map_engage_init`). Reading a global field back right
 after storing a value to it (`s.image = call(); im = s.image;`) costs initial-code instructions (`lis`/`addi`/`lwz`) but the backend
 forwards the stored register, so the final code is the same as `im = call(); s.image = im;`: only the block cut tells them apart.
 A local `MapScene* g = &g_map;` is copy-propagated away by the front end in a function without loops (every access becomes
@@ -2827,7 +2827,7 @@ These are things the code and the disc do not tell us yet.
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
-9. The exact conditions of the computer player's rules 4 (`battle_ai_special`, `battle_ai_skill_card`, `fn_800BB2BC`, `fn_800BB224`) and the fleeing formula's constants.
+9. The exact conditions of the computer player's rules 4 (`battle_ai_special`, `battle_ai_skill_card`, `battle_ai_maybe_guard`, `battle_ai_maybe_wait`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
 ### Effects (pending a console comparison)
