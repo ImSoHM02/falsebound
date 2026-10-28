@@ -540,7 +540,7 @@ void hub_script_step(void)
     dbg_format_flags(0x19, 0xC, game_get_flags());
     g_hub.flags2 &= ~1;
     switch (op) {
-    case 0x4C6B: /* end-of-script marker: remembers the mode in the command and steps on */
+    case 0x4C6B: /* block marker (kind 0x4C): the script mode becomes w[0] (always here; the map's copy only below mode 4) */
         g_hub_script.mode = g_hub_script.cmd->arg.w[0];
         g_hub_script.pc++;
         break;
@@ -596,7 +596,7 @@ void hub_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         break;
     }
-    case 22: { /* dialogue window: message w[0], style b[3], waits until it is closed */
+    case 22: { /* dialogue: window b[2], message w[0] (0xFFFF none), portrait group b[3] (0 marshal, 1 monster), portrait w[2]; waits */
         HubCmd* c = g_hub_script.cmd;
         int v;
         if (!(game_get_flags() & 0x80)) {
@@ -654,7 +654,7 @@ void hub_script_step(void)
         g_hub_script.sp = 0;
         g_hub_script.pc = map_script_offset_to_index(g_hub_script.stack[g_hub_script.sp]);
         break;
-    case 35: { /* b[2] 0: create monster w[0] (level b[3]) in the roster and mark it seen, 1 and 2: other roster changes */
+    case 35: { /* b[2] 0: monster w[0] at level b[3] (owned and seen; no popup here), 1: skill card w[0], else: the story's start unit w[0] */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
             roster_init_from_def(c->arg.b[3], monster_def_get(c->arg.w[0]), roster_get(0, c->arg.w[0]));
@@ -693,7 +693,7 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     }
-    case 37: /* show location icon b[0] */
+    case 37: /* show location icon b[0] (the map interpreter does not handle 37/38) */
         h->icon_mask |= 1 << g_hub_script.cmd->arg.b[0];
         g_hub_script.pc++;
         break;
@@ -723,7 +723,7 @@ void hub_script_step(void)
         snd_play(g_hub_script.cmd->arg.w[0]);
         g_hub_script.pc++;
         break;
-    case -1: /* end of the script: after the last mission of a story save and play the ending, else open the card menu once */
+    case -1: /* skip record that ends a section: after the last mission of a story save and play the ending, else open the card menu once */
         story = game_get_story();
         mission = game_get_mission();
         if ((story == 0 && mission == 0x16) || (story == 1 && mission == 0x15) || (story == 2 && mission == 0xA)) {
