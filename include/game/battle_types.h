@@ -214,7 +214,9 @@ typedef struct BattleState {
     /* 0x401 */ u8 order_pos;
     /* 0x402 */ u8 timer;
     /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
-    /* 0x404 */ u8 unk404[3];
+    /* 0x404 */ u8 next_phase;        /* the phase to enter next (set before the HUD fade; battle_turn_step) */
+    /* 0x405 */ u8 after_phase;       /* the phase after that (4 or 0xD) */
+    /* 0x406 */ u8 hud_hold;          /* hold timer of the HUD fade */
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, battle_draw_command_banner) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
     /* 0x409 */ s8 hud_408_step;      /* +-0x10 added to hud_408 every frame (the shoulder buttons pick the direction; -0x10 at init) */
@@ -251,6 +253,7 @@ typedef struct BattleState {
 GAME_STATIC_ASSERT(assert_BattleState_order, GAME_OFFSETOF(BattleState, order) == 0x3AC);
 GAME_STATIC_ASSERT(assert_BattleState_acting, GAME_OFFSETOF(BattleState, acting) == 0x3D0);
 GAME_STATIC_ASSERT(assert_BattleState_arena, GAME_OFFSETOF(BattleState, arena) == 0x3FE);
+GAME_STATIC_ASSERT(assert_BattleState_next_phase, GAME_OFFSETOF(BattleState, next_phase) == 0x404);
 GAME_STATIC_ASSERT(assert_BattleState_phase, GAME_OFFSETOF(BattleState, phase) == 0x403);
 GAME_STATIC_ASSERT(assert_BattleState_flags, GAME_OFFSETOF(BattleState, flags) == 0x41C);
 GAME_STATIC_ASSERT(assert_sizeof_BattleState, sizeof(BattleState) == BATTLE_STATE_SIZE);

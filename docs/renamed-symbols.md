@@ -1981,3 +1981,5 @@ constant), never read through the field in our C (whole-struct copies such as `r
 never read apart from the whole-block `model_get_xform` copy). Port-referenced, skipped: `lbl_800EC948` (vertex strides
 8..0x28 by texture count; `port/src/gxstate_host.c:302`; proposed `s_tex_layer_strides`), `ScriptNode.unkB[5]`
 (`port/src/port_mission_select.c:762`; proposed split `u8 unkB[5]; u8 reward_gold;`, the gold reward / 10 of node 7).
+
+At the merge (orchestrator, 2026-10-29): `BattleState.unk404[3]` -> `next_phase` (0x404), `after_phase` (0x405), `hud_hold` (0x406), one job per byte, every use constant-indexed (34 uses in battle.c); byte-identical.

@@ -234,9 +234,9 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->order_pos = 6;
     b->timer = 0;
     b->phase = 0;
-    b->unk404[0] = 3;
-    b->unk404[1] = 4;
-    b->unk404[2] = 0;
+    b->next_phase = 3;
+    b->after_phase = 4;
+    b->hud_hold = 0;
     b->hud_407 = 0x80;
     b->hud_408 = 0;
     b->hud_408_step = -0x10;
@@ -1161,19 +1161,19 @@ void battle_update(void)
     }
     t = b->hud_408 + b->hud_408_step;
     b->hud_408 = EFFECT_MIN(EFFECT_MAX0(t), 0x80);
-    if (b->unk404[2] != 0) {
-        b->unk404[2] = b->unk404[2] - 1;
+    if (b->hud_hold != 0) {
+        b->hud_hold = b->hud_hold - 1;
     } else if (b->fl.hud4) {
         if (b->hud_407 < 0x80) {
             u = b->hud_407 += 0x10;
             if (u == 0x80 && ai != 0) {
-                b->unk404[2] = 0xA;
+                b->hud_hold = 0xA;
             }
         }
     } else if (b->hud_407 != 0) {
         u = b->hud_407 -= 0x10;
         if (u == 0 && ai != 0) {
-            b->unk404[2] = 0xA;
+            b->hud_hold = 0xA;
         }
     }
     if (held_start != 0) {
@@ -1477,7 +1477,7 @@ void battle_update(void)
     default:
         if ((b->phase != 5 || popups == 0) && (b->phase < 0x17 || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
             && (ai != 1
-                || (b->unk404[2] == 0 && (b->hud_407 == 0 || b->hud_407 >= 0x80) && (b->hud_40C == 0 || b->hud_40C >= 0x80)
+                || (b->hud_hold == 0 && (b->hud_407 == 0 || b->hud_407 >= 0x80) && (b->hud_40C == 0 || b->hud_40C >= 0x80)
                     && (b->banner_fade == 0 || b->banner_fade >= 0x80)))) {
             battle_turn_step(side, mon);
         }
@@ -1617,7 +1617,7 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x12:
             if (b->banner_fade >= 0x80) {
                 BC_WAIT();
-                b->phase = b->unk404[0];
+                b->phase = b->next_phase;
                 return;
             }
             break;
@@ -1636,7 +1636,7 @@ void battle_turn_step(s32 side, s32 mon)
             t = b->phase != 0x15;
             tside = side ^ t;
             if (pressed & 0x200) {
-                b->phase = b->unk404[1];
+                b->phase = b->after_phase;
                 snd_play(0x9001);
                 return;
             }
@@ -1662,7 +1662,7 @@ void battle_turn_step(s32 side, s32 mon)
                     return;
                 }
                 b->targets = bit;
-                b->phase = b->unk404[0];
+                b->phase = b->next_phase;
                 snd_play(0x9002);
                 return;
             }
@@ -1673,8 +1673,8 @@ void battle_turn_step(s32 side, s32 mon)
             b->banner = 0;
             b->unk3FC = 1;
             b->phase = 0x14;
-            b->unk404[0] = 0x17;
-            b->unk404[1] = 4;
+            b->next_phase = 0x17;
+            b->after_phase = 4;
             return;
         case 0x17: {
             Vec va;
@@ -1761,8 +1761,8 @@ void battle_turn_step(s32 side, s32 mon)
                     b->unk3FC = 2;
                 }
                 b->phase = 0x13;
-                b->unk404[0] = kind + 0x1C;
-                b->unk404[1] = 4;
+                b->next_phase = kind + 0x1C;
+                b->after_phase = 4;
                 return;
             case 1: {
                 s32 filt;
@@ -1786,8 +1786,8 @@ void battle_turn_step(s32 side, s32 mon)
                     b->unk3FC = 2;
                 }
                 b->phase = 0x14;
-                b->unk404[0] = kind + 0x1C;
-                b->unk404[1] = 4;
+                b->next_phase = kind + 0x1C;
+                b->after_phase = 4;
                 return;
             case 4: {
                 s32 filt;
@@ -2342,8 +2342,8 @@ void battle_turn_step(s32 side, s32 mon)
                     b->unk3FC = b->unk3FC | 4;
                 }
                 b->phase = 0x13;
-                b->unk404[0] = kind + 0x45;
-                b->unk404[1] = 0xD;
+                b->next_phase = kind + 0x45;
+                b->after_phase = 0xD;
                 return;
             case 1: {
                 s32 filt;
@@ -2367,8 +2367,8 @@ void battle_turn_step(s32 side, s32 mon)
                     b->unk3FC = 2;
                 }
                 b->phase = 0x14;
-                b->unk404[0] = kind + 0x45;
-                b->unk404[1] = 0xD;
+                b->next_phase = kind + 0x45;
+                b->after_phase = 0xD;
                 return;
             case 4: {
                 s32 filt;
@@ -3121,7 +3121,7 @@ s32 battle_ai_revive(s32 side, s32 mon)
             b->banner = 1;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x20;
+            b->next_phase = 0x20;
             return 1;
         }
     }
@@ -3135,7 +3135,7 @@ s32 battle_ai_revive(s32 side, s32 mon)
             b->banner = 2;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x46;
+            b->next_phase = 0x46;
             return 1;
         }
     }
@@ -3171,7 +3171,7 @@ s32 battle_ai_heal(s32 side, s32 mon)
             b->banner = 1;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x1E;
+            b->next_phase = 0x1E;
             return 1;
         }
     }
@@ -3188,7 +3188,7 @@ s32 battle_ai_heal(s32 side, s32 mon)
             b->banner = 2;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x45;
+            b->next_phase = 0x45;
             return 1;
         }
     }
@@ -3238,7 +3238,7 @@ s32 battle_ai_combo(s32 side, s32 mon)
                 b->banner = 2;
                 b->timer = 0xA;
                 b->phase = 0x12;
-                b->unk404[0] = 0x4D;
+                b->next_phase = 0x4D;
                 return 1;
             }
             if (battle_mon_is_alive(side, n1) != 0) {
@@ -3253,7 +3253,7 @@ s32 battle_ai_combo(s32 side, s32 mon)
                     b->banner = 2;
                     b->timer = 0xA;
                     b->phase = 0x12;
-                    b->unk404[0] = 0x4D;
+                    b->next_phase = 0x4D;
                     return 1;
                 }
             }
@@ -3269,7 +3269,7 @@ s32 battle_ai_combo(s32 side, s32 mon)
                     b->banner = 2;
                     b->timer = 0xA;
                     b->phase = 0x12;
-                    b->unk404[0] = 0x4D;
+                    b->next_phase = 0x4D;
                     return 1;
                 }
             }
@@ -3304,7 +3304,7 @@ s32 battle_ai_cure(s32 side, s32 mon)
             b->banner = 1;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x1F;
+            b->next_phase = 0x1F;
             return 1;
         }
     }
@@ -3319,7 +3319,7 @@ s32 battle_ai_cure(s32 side, s32 mon)
             b->banner = 2;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = 0x48;
+            b->next_phase = 0x48;
             return 1;
         }
     }
@@ -3350,7 +3350,7 @@ s32 battle_ai_attack(s32 side, s32 mon)
     b->banner = 0;
     b->timer = 0xA;
     b->phase = 0x12;
-    b->unk404[0] = 0x17;
+    b->next_phase = 0x17;
     return 1;
 }
 
@@ -3387,7 +3387,7 @@ s32 battle_ai_special(s32 side, s32 mon)
         b->banner = 1;
         b->timer = 0xA;
         b->phase = 0x12;
-        b->unk404[0] = kind + 0x1C;
+        b->next_phase = kind + 0x1C;
         return 1;
     }
     return 0;
@@ -3435,7 +3435,7 @@ s32 battle_ai_skill_card(s32 side, s32 mon)
             b->banner = 2;
             b->timer = 0xA;
             b->phase = 0x12;
-            b->unk404[0] = def->effect + 0x45;
+            b->next_phase = def->effect + 0x45;
             return 1;
         }
     }

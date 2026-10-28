@@ -64,7 +64,8 @@ goes with the port side).
   the summoning monster (`battle_run_summon_targets`, `battle_queue_reset`, `snd_group_loaded`), the info window's page
   0..2 (`hud_draw_unit_panel`, `cmenu_monster_msgs`, `cmenu_draw_info_window`, cursor `% 3`), the flee result (0x72-0x74).
   A `u8` union is byte-identical; proposed `work_c`.
-- `unk404[3]` (u8): not multi-job but three bytes with one job each: `[0]` the phase to run next (`b->phase = [0]`;
+- **Applied 2026-10-29 (orchestrator):** `unk404[3]` split into `next_phase`, `after_phase`, `hud_hold` (every use had a constant index; byte-identical). Was: `unk404[3]` (u8): not multi-job but three bytes with one job each: `[0]` the phase to run next (`b->phase = [0]`;
+- **Ruling 2026-10-29 (orchestrator):** `unk3F4`, `unk3F8`, `unk3FC` stay `unk*`: neutral names (`work_a`..) add nothing, and named-union views would be a console-only header shape with no evidence that the original had them.
   0x17 attack, 0x1C+kind special, 0x45+effect skill card, 0x4D combo, ...), `[1]` the phase after it (4 or 0xD),
   `[2]` a hold timer of the HUD fade (10 frames after `hud_407` reaches 0 or 0x80 on an AI turn; `battle_update`).
   Proposed split `u8 next_phase; u8 after_phase; u8 hud_hold;` (constant indices only, so the split should be
