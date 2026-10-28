@@ -177,8 +177,8 @@ void cmenu_enter(int arg)
         m->rounds_played = 0;
         m->rank_place = 0;
         m->unit_view = 0;
-        m->unk1459_b6 = rank_mode;
-        m->unk1459_b5 = 0;
+        m->rank_mode = rank_mode;
+        m->setup_pending = 0;
         m->hint_view = 0;
         m->hint_b3 = fail;
         m->rect[0].x = 0x130;
@@ -211,7 +211,7 @@ void cmenu_enter(int arg)
         cmenu_preselect_units();
         cmenu_load_assets();
     } else {
-        m->unk1459_b5 = 1;
+        m->setup_pending = 1;
     }
     battle_intro_reset(0);
 }
@@ -223,7 +223,7 @@ void cmenu_preselect_units(void)
     int n;
 
     n = mission_get_deploy_max();
-    if (!m->unk1459_b6 && m->side == 0) {
+    if (!m->rank_mode && m->side == 0) {
         m->formations_present = mission_get_allowed_mask();
         m->formations_fielded = mission_get_required_mask();
         for (i = 0; i < 10; i++) {
@@ -241,7 +241,7 @@ void cmenu_preselect_units(void)
                 m->formations_present |= 1 << i;
             }
         }
-        if (m->unk1459_b6) {
+        if (m->rank_mode) {
             n = 1;
             m->formations_fielded = 0;
         } else {
@@ -250,7 +250,7 @@ void cmenu_preselect_units(void)
     }
     m->deploy_max = n;
     m->formations_picked = m->formations_fielded;
-    if (!m->unk1459_b6) {
+    if (!m->rank_mode) {
         for (i = 0; i < 10; i++) {
             if (m->formations_picked & (1 << i)) {
                 n--;
@@ -316,7 +316,7 @@ void cmenu_load_assets(void)
             asset_load(5, f->marshal, f->marshal);
         }
     }
-    if (m->unk1459_b6) {
+    if (m->rank_mode) {
         for (i = 0; i < 5; i++) {
             RankEntry* e = rank_get(i);
 
@@ -348,7 +348,7 @@ void cmenu_exit(void)
     asset_release(0, 3);
     asset_release(1, 0xFF);
     asset_release(5, 0xFF);
-    if (!g_cmenu.unk1459_b6) {
+    if (!g_cmenu.rank_mode) {
         cmenu_deploy_selected();
     }
 }
@@ -976,7 +976,7 @@ void cmenu_update(void)
                     }
                     cmenu_preselect_units();
                     cmenu_load_assets();
-                    m->unk1459_b5 = 0;
+                    m->setup_pending = 0;
                     m->mode[0] = 11;
                 } else {
                     m->mode[0] = 8;
@@ -1195,7 +1195,7 @@ int cmenu_list_usable_skills(int formation, int slot)
     for (i = 0; i < SKILL_COUNT; i++) {
         const SkillDef* sk = skill_def_get(i);
 
-        if (sk != NULL && sk->unk0 != 0 && sk->unk0 <= mon->stats.level) {
+        if (sk != NULL && sk->req_level != 0 && sk->req_level <= mon->stats.level) {
             ok = 0;
             switch (sk->category) {
             case 0:
@@ -1707,7 +1707,7 @@ void cmenu_draw_3d(void)
 {
     CardMenu* m = &g_cmenu;
 
-    if ((!m->unk1459_b6 || !m->unk1459_b5) && m->mode[0] >= 3 && m->mode[0] < 8) {
+    if ((!m->rank_mode || !m->setup_pending) && m->mode[0] >= 3 && m->mode[0] < 8) {
         GXColor col = { 0x80, 0x80, 0, 0x80 };
         int i;
 
@@ -1817,7 +1817,7 @@ void cmenu_draw_hud(void)
             m->page_fade = t < 0x80 ? t : 0x80;
         }
     }
-    if (m->unk1459_b6 && m->unk1459_b5) {
+    if (m->rank_mode && m->setup_pending) {
         battle_intro_draw();
         return;
     }
@@ -1839,7 +1839,7 @@ void cmenu_draw_hud(void)
 
         m->summary_fade = t < 0x80 ? t : 0x80;
     }
-    if (!m->unk1459_b6) {
+    if (!m->rank_mode) {
         u16 codes[0x100];
         GXColor col;
         f32 w;
@@ -1869,7 +1869,7 @@ void cmenu_draw_hud(void)
     cmenu_draw_views();
     ui_boxes_draw(-1);
     cmenu_draw_text();
-    if (m->unk1459_b6) {
+    if (m->rank_mode) {
         battle_intro_draw();
     }
 }

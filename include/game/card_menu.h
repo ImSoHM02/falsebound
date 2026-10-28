@@ -94,8 +94,8 @@ typedef struct CardMenu {
     /* 0x1457 */ u8 rounds_played;            /* ranking mode: battles played so far */
     /* 0x1458 */ u8 rank_place;            /* ranking mode: the place won, 0xFF = none */
     /* 0x1459 */ u8 unit_view : 1;      /* bit 7: show the unit (ArmySlot) detail view */
-    u8 unk1459_b6 : 1;     /* bit 6: ranking (challenge) mode */
-    u8 unk1459_b5 : 1;     /* bit 5: entered with a negative argument (no state set up) */
+    u8 rank_mode : 1;      /* bit 6: ranking (challenge) mode (cmenu_init's rank_mode argument) */
+    u8 setup_pending : 1;  /* bit 5: entered with a negative argument (no state set up yet); cleared once the units are preselected and the assets loaded */
     u8 hint_view : 1;      /* bit 4: draw the hint line of the formation page */
     u8 hint_b3 : 1;        /* bit 3: draw the ranking page (cmenu_draw_ranking) */
     u8 unk1459_lo : 3;

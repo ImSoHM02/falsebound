@@ -1324,7 +1324,7 @@ ranking mode, しゅつげき otherwise).
 Fusion has 7 rules (`cmenu_fusion_rules`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
 only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x54`).
 
-Challenge mode is scene 2 with the ranking bit (`CardMenu.unk1459_b6`). `challenge_roster_init` grants a start roster: every monster whose
+Challenge mode is scene 2 with the ranking bit (`CardMenu.rank_mode`). `challenge_roster_init` grants a start roster: every monster whose
 `slot_mask` bit 2 is set, the story's start marshals and three of each start-stock card. The player builds a team and then fights up
 to 10 battles (the menu pushes scene 3 and resumes with argument -1). Each is scored (`round_points[0..9]` and a total), and the finished
 team enters `GameData.ranking[5]` (descending score, `RankEntry` 16 bytes).
@@ -1564,8 +1564,8 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
 1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
 cannot be dodged, 4 +1 energy and +10 luck (`stats_compute`). The first byte
-of every record (`unk0`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `unk0 != 0` and
-`unk0 <= level`); every retail card has 1.
+of every record (`req_level`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `req_level != 0` and
+`req_level <= level`); every retail card has 1.
 
 **Cards 58 and 59, the map-use category.** Category 3 is the category of cards used on the map: the map's USE menu
 (`map_item_usable`) accepts categories 1 and 3, and the map effect step (`map_item_apply`) has cases for effects 8, 9 and 10 that are empty

@@ -1480,9 +1480,9 @@ int evt_draw_image(u8 kind, u8 sub, int index, int x, int y, int w, int h, int s
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_hi = 0;
+    q.next = 0;
     q.flags |= 0x40000;
     prim_set_blend_mode((GfxPrim*) &q, 0);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
@@ -1515,8 +1515,8 @@ void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
     r.tag = 0x30;
     r.layers = 1;
     r.extra = 0;
-    r.unkC = 0x99B;
-    r.unk8 = 0;
+    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_hi = 0;
     r.next = 0;
     r.flags |= 0x40000;
     prim_set_blend_mode((GfxPrim*) &r, 0);

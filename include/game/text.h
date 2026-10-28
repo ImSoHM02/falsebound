@@ -49,11 +49,11 @@ typedef struct DrawRect {
     /* 0x04 */ u32 next;     /* ordering-table link (GfxPrim.next), 0 when built */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;        /* 0x99B */
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;        /* 0x99B */
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;        /* 0x99B */
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;        /* 0x99B */
 #endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ f32 x0;          /* top-left, HUD space (640 x 480 centred on the origin) */

@@ -169,9 +169,9 @@ int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_hi = 0;
+    q.next = 0;
     q.flags |= 0x40000;
     x -= 320.0f;
     y -= 240.0f;
@@ -438,8 +438,8 @@ int text_draw_box(int x, int y, int w, int h, GXColor* color)
     r.tag = 0x30;
     r.layers = 1;
     r.extra = 0;
-    r.unkC = 0x99B;
-    r.unk8 = 0;
+    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_hi = 0;
     r.next = 0;
     prim_set_blend_mode((GfxPrim*) &r, 0);
     prim_set_mtx((GfxPrim*) &r, 2);

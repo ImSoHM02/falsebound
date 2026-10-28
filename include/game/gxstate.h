@@ -364,14 +364,14 @@ typedef struct DrawQuad {
     /* 0x00 */ u32 layers : 2;   /* number of colour layers minus one, 1 = two layers */
     /* 0x00 */ u32 extra : 2;    /* number of additional texture layers, 0 */
     /* 0x00 */ u32 flags : 20;   /* low nibble 7 = quad, bit 11 textured, bit 18 (0x40000) and 0x4000 used by callers */
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;         /* 0x9D9DB from main, 0x99B from the scene helpers */
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;         /* 0x9D9DB from main, 0x99B from the scene helpers */
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;         /* 0x9D9DB from main, 0x99B from the scene helpers */
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;         /* 0x9D9DB from main, 0x99B from the scene helpers */
 #endif
     /* 0x10 */ DrawQuadTex tex0; /* colour and (u0, v0) */
     /* 0x1C */ f32 x0;           /* top-left corner, screen space (HUD camera: 640 x 480 centred on the origin) */

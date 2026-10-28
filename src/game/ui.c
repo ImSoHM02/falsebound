@@ -243,9 +243,9 @@ int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_hi = 0;
+    q.next = 0;
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
@@ -434,9 +434,9 @@ int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cel
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_hi = 0;
+    q.next = 0;
     prim_set_blend_mode((GfxPrim*) &q, layer);
     prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) desc, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
@@ -1188,9 +1188,9 @@ void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color)
         q.tag = 0x48;
         q.layers = 1;
         q.extra = 0;
-        q.unkC = 0x9D9DB;
-        q.unk8 = 0;
-        q.unk4 = 0;
+        q.vtx_prog_lo = 0x9D9DB;
+        q.vtx_prog_hi = 0;
+        q.next = 0;
         prim_set_blend_mode((GfxPrim*) &q, 0);
         prim_set_tex((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 1, 0, 0);
         prim_set_mtx((GfxPrim*) &q, 2);

@@ -41,14 +41,14 @@ typedef struct Draw2DQuad {
     /* 0x00 */ u32 vtx_a : 2;
     /* 0x00 */ u32 vtx_b : 2;
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ f32 u0;
@@ -896,9 +896,9 @@ int light_shadow_prepass(void)
             quad.kind = 0x48;
             quad.vtx_a = 1;
             quad.vtx_b = 0;
-            quad.unkC = 0x9D9DB;
-            quad.unk8 = 0;
-            quad.unk4 = 0;
+            quad.vtx_prog_lo = 0x9D9DB;
+            quad.vtx_prog_hi = 0;
+            quad.next = 0;
             quad.flags |= 0x40000;
             prim_set_blend_mode(&quad, 0);
             prim_set_tex_keep_mode(&quad, texlist, 0);
