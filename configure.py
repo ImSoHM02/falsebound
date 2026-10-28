@@ -1022,7 +1022,7 @@ config.libs = [
         "game_d",
         [
             Object(Matching, "game/sys_init.c"),
-            Object(NonMatching, "game/asset_path.c"),
+            Object(Matching, "game/asset_path.c"),  # asset_load: original-code stand-in, whole function (standins.txt)
             Object(Matching, "game/text.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/dvd_file.c"),
             Object(Matching, "game/pad.c"),

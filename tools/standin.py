@@ -89,9 +89,9 @@ class Sym:
 class Elf:
     """Minimal big-endian ELF32 reader: sections, symbols, RELA relocations."""
 
-    def __init__(self, path):
+    def __init__(self, path, data=None):
         self.path = path
-        d = self.data = open(path, "rb").read()
+        d = self.data = bytes(data) if data is not None else open(path, "rb").read()
         if d[:4] != b"\x7fELF" or d[4] != 1 or d[5] != 2:
             raise StandinError(f"{path}: not a big-endian ELF32 object")
         shoff = struct.unpack(">I", d[0x20:0x24])[0]
@@ -292,6 +292,378 @@ def splice(c, o, name, max_words, verbose=False):
     return base_c, bytes(out), len(changed)
 
 
+# ---------------------------------------------------------------------------
+# Whole-function mode: the original's code (words and relocations) replaces ours
+# ---------------------------------------------------------------------------
+
+SHT_NOBITS = 8
+POOL_PREFIXES = ("lbl_", "@", "gap_", "jumptable_", "...")
+
+
+class WholeSpec:
+    """`whole:<original size>/<our C's size>/<jump tables>` in the list (sizes in hex)."""
+
+    def __init__(self, orig_size, c_size, tables):
+        self.orig_size, self.c_size, self.tables = orig_size, c_size, tables
+
+    def __str__(self):
+        return f"whole:0x{self.orig_size:X}/0x{self.c_size:X}/{self.tables}"
+
+
+def parse_mode(tok):
+    """The list's third column: N (splice, at most N words) or whole:ORIG/C/TABLES."""
+    if tok.isdigit():
+        return int(tok)
+    if tok.startswith("whole:"):
+        parts = tok[6:].split("/")
+        if len(parts) == 3 and parts[2].isdigit():
+            try:
+                return WholeSpec(int(parts[0], 16), int(parts[1], 16), int(parts[2]))
+            except ValueError:
+                pass
+    return None
+
+
+class RawElf:
+    """Section-level ELF32 rewriter: section bodies as bytearrays, headers as lists; serialize() lays the
+    file out again (bodies in their old file order, each at its alignment, then the header table)."""
+
+    def __init__(self, data):
+        self.ehdr = bytearray(data[:0x34])
+        shoff = struct.unpack(">I", data[0x20:0x24])[0]
+        shentsize, shnum = struct.unpack(">HH", data[0x2E:0x32])
+        self.sh, self.body = [], []
+        for i in range(shnum):
+            h = list(struct.unpack(">10I", data[shoff + i * shentsize:shoff + i * shentsize + 40]))
+            self.sh.append(h)
+            self.body.append(None if h[1] == SHT_NOBITS else bytearray(data[h[4]:h[4] + h[5]]))
+
+    def serialize(self):
+        out = bytearray(self.ehdr)
+        for i in sorted(range(1, len(self.sh)), key=lambda i: self.sh[i][4]):
+            h = self.sh[i]
+            al = max(h[8], 1)
+            if self.body[i] is None:
+                h[4] = len(out)
+                continue
+            out += b"\0" * (-len(out) % al)
+            h[4], h[5] = len(out), len(self.body[i])
+            out += self.body[i]
+        out += b"\0" * (-len(out) % 4)
+        struct.pack_into(">I", out, 0x20, len(out))
+        for h in self.sh:
+            out += struct.pack(">10I", *h)
+        return bytes(out)
+
+
+def sec_index(e, name):
+    hits = [i for i, s in enumerate(e.secs) if s["name"] == name]
+    if len(hits) != 1:
+        raise StandinError(f"{e.path}: section {name} {'missing' if not hits else 'defined more than once'}")
+    return hits[0]
+
+
+def containing(e, shndx, off):
+    """The named object or function of a section that holds offset `off` (None when there is none)."""
+    best = None
+    for s in e.named[shndx]:
+        if s.value <= off < s.value + max(s.size, 1) and (best is None or s.size < best.size):
+            best = s
+    return best
+
+
+def jump_tables(e, f, name):
+    """The data objects whose relocations point into function f (past its entry): {(section, offset,
+    size): [(offset in object, type, target offset in f)]}. Anything else that points inside is refused."""
+    found = {}
+    end = f.value + f.size
+    for sec, lst in e.relocs.items():
+        for off, t, si, add in lst:
+            s = e.syms[si]
+            if s.shndx != f.shndx:
+                continue
+            tgt = s.value + add
+            if not (f.value < tgt < end) or (sec == f.shndx and f.value <= off < end):
+                continue
+            sname = e.sec_name(sec)
+            obj = containing(e, sec, off)
+            if sname.startswith((".text", ".init")) or sname in ("extab", "extabindex") or obj is None or t != R_PPC_ADDR32:
+                raise StandinError(f"{name}: {e.path}: a reference into the function from {sname}+0x{off:X} "
+                                   "that is not a jump table (the whole-function mode replaces only jump tables)")
+            found.setdefault((sname, obj.value, obj.size), (sec, obj))
+    tables = {}
+    for key, (sec, obj) in found.items():
+        rows = []
+        for off, t, si, add in e.relocs[sec]:
+            if obj.value <= off < obj.value + obj.size:
+                s = e.syms[si]
+                tgt = s.value + add
+                if t != R_PPC_ADDR32 or s.shndx != f.shndx or not (f.value <= tgt < end):
+                    raise StandinError(f"{name}: {e.path}: jump table {obj.name} has an entry that does not point into the function")
+                rows.append((off - obj.value, t, tgt - f.value))
+        if len(rows) * 4 != obj.size:
+            raise StandinError(f"{name}: {e.path}: jump table {obj.name} is 0x{obj.size:X} bytes with {len(rows)} entries")
+        tables[key] = sorted(rows)
+    return tables
+
+
+def masked_section(e, idx, skip):
+    """A data section's bytes with relocation fields and the `skip` ranges zeroed, and its relocations
+    outside `skip` as [(offset, type, target keys)]."""
+    s = e.secs[idx]
+    body = bytearray(e.data[s["off"]:s["off"] + s["size"]])
+    rels = []
+    for off, t, si, add in e.relocs[idx]:
+        w, m = word_field(t, off, 0)
+        v = struct.unpack(">I", body[w:w + 4])[0] & ~m & 0xFFFFFFFF
+        struct.pack_into(">I", body, w, v)
+        if not any(a <= off < b for a, b in skip):
+            rels.append((off, t, e.target(si, add)))
+    for a, b in skip:
+        body[a:b] = b"\0" * (b - a)
+    return body, sorted(rels, key=lambda r: (r[0], r[1]))
+
+
+def compare_data(c, o, sname, skip, name):
+    """A data section the original's code addresses must be the original's in our object (apart from
+    the function's own jump tables): same bytes, same relocations. The original may end in a zero
+    tail below 32 bytes (the gap dtk gives to the next unit's alignment)."""
+    ic, io = sec_index(c, sname), sec_index(o, sname)
+    a, b = c.secs[ic], o.secs[io]
+    if a["type"] == SHT_NOBITS or b["type"] == SHT_NOBITS:
+        ok = a["type"] == b["type"] and 0 <= b["size"] - a["size"] < 32
+    else:
+        ba, ra = masked_section(c, ic, skip)
+        bb, rb = masked_section(o, io, skip)
+        n = len(ba)
+        ok = (len(bb) >= n and len(bb) - n < 32 and ba == bb[:n] and not any(bb[n:])
+              and len(ra) == len(rb) and all(x[:2] == y[:2] and same_target(x[2], y[2]) for x, y in zip(ra, rb)))
+    if not ok:
+        raise StandinError(f"{name}: {sname} differs between our object and the original (the original's code "
+                           "addresses it, so its layout must be the original's)")
+
+
+def our_targets(c, fc):
+    """{(data section, offset): (symbol index, addend)} as our C's function refers to them."""
+    out = {}
+    for off, t, si, add in c.relocs[fc.shndx]:
+        s = c.syms[si]
+        if fc.value <= off < fc.value + fc.size and 0 < s.shndx < SHN_ABS and s.shndx != fc.shndx:
+            out.setdefault((c.sec_name(s.shndx), s.value + add), (si, add))
+    return out
+
+
+def map_target(c, o, fc, fo, si, add, name, prefer):
+    """An original relocation target as (our symbol index, addend); `prefer` is our_targets()."""
+    s = o.syms[si]
+    tgt = s.value + add
+
+    def by_name(nm):
+        hits = [i for i, t in enumerate(c.syms) if t.name == nm and t.type != STT_SECTION
+                and (t.shndx == SHN_UNDEF or t.bind != STB_LOCAL)]
+        if len(hits) != 1:
+            raise StandinError(f"{name}: the original refers to {nm}, which our object "
+                               f"{'lacks' if not hits else 'defines more than once'}")
+        return hits[0]
+
+    if s.shndx == SHN_UNDEF:
+        return by_name(s.name), add
+    if s.shndx >= SHN_ABS:
+        raise StandinError(f"{name}: an absolute relocation target in the original is not supported")
+    if s.shndx == fo.shndx:
+        if fo.value <= tgt < fo.value + fo.size:
+            return c.syms.index(fc), tgt - fo.value
+        f = containing(o, s.shndx, tgt)
+        if f is None or f.type != 2:
+            raise StandinError(f"{name}: the original refers to .text+0x{tgt:X}, outside any function")
+        i = by_name(f.name)
+        if c.syms[i].shndx != fc.shndx:
+            raise StandinError(f"{name}: {f.name} is not in our {c.sec_name(fc.shndx)}")
+        return i, tgt - f.value
+    sname = o.sec_name(s.shndx)
+    ci = sec_index(c, sname)
+    if s.name and s.type != STT_SECTION and s.bind != STB_LOCAL and not s.name.startswith(POOL_PREFIXES):
+        i = by_name(s.name)
+        if c.syms[i].shndx != ci or c.syms[i].value != s.value:
+            raise StandinError(f"{name}: {s.name} is not at {sname}+0x{s.value:X} in our object")
+        return i, add
+    obj_o, obj_c = containing(o, s.shndx, tgt), containing(c, ci, tgt)
+    if (sname, tgt) in prefer:
+        # the symbol our own C uses for this address: MWCC's pool base `...rodata.0` keeps the whole
+        # pool alive at link time, a pool entry `@N` only itself (the rest would be dead-stripped)
+        return prefer[(sname, tgt)]
+    if obj_c is not None:
+        if obj_o is None or (obj_o.value, obj_o.size) != (obj_c.value, obj_c.size):
+            raise StandinError(f"{name}: the object at {sname}+0x{tgt:X} differs between our object and the original")
+        return c.syms.index(obj_c), tgt - obj_c.value
+    sect = [i for i, t in enumerate(c.syms) if t.type == STT_SECTION and t.shndx == ci]
+    if len(sect) != 1:
+        raise StandinError(f"{name}: our object has no section symbol for {sname}")
+    return sect[0], tgt
+
+
+def calls(e, f):
+    """The function's calls (REL24 targets by name) as a multiset."""
+    out = collections.Counter()
+    for off, t, si, add in e.relocs[f.shndx]:
+        if f.value <= off < f.value + f.size and t == R_PPC_REL24:
+            out[(e.syms[si].name, add)] += 1
+    return out
+
+
+def whole(c, o, name, spec, verbose=False):
+    """Replace function `name` of object c by the original's code; return the new object bytes."""
+    fc, fo = c.func(name), o.func(name)
+    if c.sec_name(fc.shndx) != o.sec_name(fo.shndx):
+        raise StandinError(f"{name}: section {c.sec_name(fc.shndx)} in our object, {o.sec_name(fo.shndx)} in the original")
+    if spec is not None:
+        if fo.size != spec.orig_size:
+            raise StandinError(f"{name}: the original is 0x{fo.size:X} bytes, the list expects 0x{spec.orig_size:X} "
+                               "(the split object is not the one the list was written for)")
+        if fc.size != spec.c_size:
+            raise StandinError(f"{name}: our C is 0x{fc.size:X} bytes, the list says 0x{spec.c_size:X} "
+                               "(the C changed: check it and update the line, or splice it if the sizes now agree)")
+    if fc.size == fo.size:
+        raise StandinError(f"{name}: our C and the original have the same size: use the splice mode")
+    if fo.size & 3 or fc.size & 3 or not fo.size:
+        raise StandinError(f"{name}: odd function size")
+    ts, start, end = fc.shndx, fc.value, fc.value + fc.size
+    ostart, oend = fo.value, fo.value + fo.size
+    delta = fo.size - fc.size
+    for s in c.syms:
+        if s.shndx == ts and start < s.value < end and s.type != STT_SECTION:
+            raise StandinError(f"{name}: our object has a symbol inside the function ({s.name})")
+    if extab_entry(c, fc) is not None or extab_entry(o, fo) is not None:
+        raise StandinError(f"{name}: has an exception-table entry (not implemented in the whole-function mode)")
+    if calls(c, fc) != calls(o, fo):
+        raise StandinError(f"{name}: our C calls {sorted(calls(c, fc).items())}, the original "
+                           f"{sorted(calls(o, fo).items())}")
+
+    # its jump tables: the same objects (section, offset, size) in both
+    tc, to = jump_tables(c, fc, name), jump_tables(o, fo, name)
+    if set(tc) != set(to):
+        raise StandinError(f"{name}: jump tables {sorted(tc)} in our object, {sorted(to)} in the original")
+    if spec is not None and len(tc) != spec.tables:
+        raise StandinError(f"{name}: {len(tc)} jump tables, the list expects {spec.tables}")
+    skip = collections.defaultdict(list)
+    for sname, off, size in tc:
+        skip[sname].append((off, off + size))
+
+    # the original's relocations, mapped; the data they address must be laid out as the original's
+    inner = [r for r in o.relocs[fo.shndx] if ostart <= r[0] < oend]
+    mapped = []
+    seen = set()
+    prefer = our_targets(c, fc)
+    for off, t, si, add in inner:
+        word_field(t, off, ostart)  # refuses unsupported types
+        s = o.syms[si]
+        if 0 < s.shndx < SHN_ABS and s.shndx != fo.shndx:
+            sname = o.sec_name(s.shndx)
+            if sname not in seen:
+                compare_data(c, o, sname, skip.get(sname, []), name)
+                seen.add(sname)
+        ci, cadd = map_target(c, o, fc, fo, si, add, name, prefer)
+        mapped.append((start + off - ostart, t, ci, cadd))
+
+    raw = RawElf(c.data)
+    ob = o.secs[fo.shndx]["off"]
+    raw.body[ts][start:end] = o.data[ob + ostart:ob + oend]
+
+    # symbols: later ones in .text move, the function takes the original's size
+    symi = [i for i, s in enumerate(c.secs) if s["type"] == SHT_SYMTAB][0]
+    fidx = c.syms.index(fc)
+    newval = {}
+    for i, s in enumerate(c.syms):
+        v, sz = s.value, s.size
+        if s.shndx == ts and s.type != STT_SECTION and v >= end:
+            v += delta
+        if i == fidx:
+            sz = fo.size
+        newval[i] = v
+        if (v, sz) != (s.value, s.size):
+            struct.pack_into(">II", raw.body[symi], i * 16 + 4, v, sz)
+
+    tab_secs = {}
+    for (sname, off, size), rows in to.items():
+        si = sec_index(c, sname)
+        tab_secs.setdefault(si, []).append((off, size, rows))
+        oi = sec_index(o, sname)
+        so = o.secs[oi]["off"]
+        raw.body[si][off:off + size] = o.data[so + off:so + off + size]
+
+    for ri, h in enumerate(raw.sh):
+        if h[1] != SHT_RELA:
+            continue
+        target = h[7]
+        rows = []
+        for k in range(len(raw.body[ri]) // 12):
+            off, info, add = struct.unpack(">IIi", raw.body[ri][k * 12:k * 12 + 12])
+            sym, t = info >> 8, info & 0xFF
+            if target == ts:
+                if start <= off < end:
+                    continue
+                if off >= end:
+                    off += delta
+            if any(a <= off < a + n for a, n, _ in tab_secs.get(target, [])):
+                continue
+            s = c.syms[sym]
+            if s.shndx == ts:
+                old = s.value + add
+                if start < old < end:
+                    raise StandinError(f"{name}: internal error: a reference into the function survived")
+                add = (old + delta if old >= end else old) - newval[sym]
+            rows.append((off, sym, t, add))
+        if target == ts:
+            rows += [(off, ci, t, cadd) for off, t, ci, cadd in mapped]
+        for a, n, trows in tab_secs.get(target, []):
+            rows += [(a + r_off, fidx, t, tgt) for r_off, t, tgt in trows]
+        if target == ts or target in tab_secs:
+            rows.sort(key=lambda r: r[0])
+        raw.body[ri] = bytearray(b"".join(struct.pack(">IIi", off, (sym << 8) | t, add) for off, sym, t, add in rows))
+    raw.sh[ts][5] = len(raw.body[ts])
+    data = raw.serialize()
+
+    # self-check: the result splices against the original with no word left to change, every other
+    # function and data section is ours, moved
+    out = Elf(f"{name} (result)", data)
+    _, _, n = splice(out, o, name, None)
+    if n:
+        raise StandinError(f"{name}: internal error: the result differs from the original in {n} words")
+    def moved(sym, add):
+        s = c.syms[sym]
+        old = s.value + add
+        return sym, (old + delta if s.shndx == ts and old >= end else old)
+
+    for s in c.syms:
+        if s.type == 2 and s.shndx == ts and s.name != name:
+            t2 = out.func(s.name)
+            a = c.data[c.secs[ts]["off"] + s.value:c.secs[ts]["off"] + s.value + s.size]
+            b = out.data[out.secs[ts]["off"] + t2.value:out.secs[ts]["off"] + t2.value + t2.size]
+            ra = [(x[0] - s.value, x[1]) + moved(x[2], x[3])
+                  for x in c.relocs[ts] if s.value <= x[0] < s.value + s.size]
+            rb = [(x[0] - t2.value, x[1], x[2], out.syms[x[2]].value + x[3])
+                  for x in out.relocs[ts] if t2.value <= x[0] < t2.value + t2.size]
+            if t2.value != newval[c.syms.index(s)] or a != b or sorted(ra) != sorted(rb):
+                raise StandinError(f"{name}: internal error: {s.name} changed")
+    # relocations outside .text and the jump tables keep their targets (moved with the code)
+    for i, sec in enumerate(c.secs):
+        if i != ts and i in c.relocs:
+            spans = [(a, a + n) for a, n, _ in tab_secs.get(i, [])]
+            ra = sorted((x[0], x[1]) + moved(x[2], x[3]) for x in c.relocs[i] if not any(p <= x[0] < q for p, q in spans))
+            rb = sorted((x[0], x[1], x[2], out.syms[x[2]].value + x[3]) for x in out.relocs[i]
+                        if not any(p <= x[0] < q for p, q in spans))
+            if ra != rb:
+                raise StandinError(f"{name}: internal error: the relocations of {sec['name']} changed")
+    for i, sec in enumerate(c.secs):
+        if i != ts and sec["type"] not in (SHT_RELA, SHT_SYMTAB, SHT_NOBITS) and i not in tab_secs:
+            if c.data[sec["off"]:sec["off"] + sec["size"]] != out.data[out.secs[i]["off"]:out.secs[i]["off"] + out.secs[i]["size"]]:
+                raise StandinError(f"{name}: internal error: section {sec['name']} changed")
+    if verbose:
+        print(f"{name}: whole function, 0x{fc.size:X} -> 0x{fo.size:X} bytes ({delta:+#x}), "
+              f"{len(inner)} relocations, {len(to)} jump tables ({', '.join(f'{k[0]}+0x{k[1]:X}' for k in sorted(to))})")
+    return data
+
+
 def read_list(path):
     entries = []
     for n, line in enumerate(open(path, encoding="utf-8"), 1):
@@ -299,9 +671,11 @@ def read_list(path):
         if not line:
             continue
         parts = line.split(None, 3)
-        if len(parts) < 3 or not parts[2].isdigit():
-            raise StandinError(f"{path}:{n}: expected '<unit> <function> <words> <reason>'")
-        entries.append((parts[0], parts[1], int(parts[2])))
+        mode = parse_mode(parts[2]) if len(parts) >= 3 else None
+        if mode is None:
+            raise StandinError(f"{path}:{n}: expected '<unit> <function> <words> <reason>' "
+                               "or '<unit> <function> whole:<original size>/<C size>/<jump tables> <reason>'")
+        entries.append((parts[0], parts[1], mode))
     return entries
 
 
@@ -310,6 +684,7 @@ def main():
     ap.add_argument("--list", help="stand-in list (config/GYFEA4/standins.txt)")
     ap.add_argument("--unit", help="unit source path as written in the list (game/map.c)")
     ap.add_argument("--function", action="append", help="check this function (without --list)")
+    ap.add_argument("--whole", action="store_true", help="with --function: check the whole-function mode")
     ap.add_argument("--c", required=True, help="our compiled object")
     ap.add_argument("--orig", required=True, help="the original split object")
     ap.add_argument("--out", help="write the spliced object here")
@@ -320,18 +695,25 @@ def main():
         if args.list:
             if not args.unit:
                 raise StandinError("--list needs --unit")
-            funcs = [(f, w) for u, f, w in read_list(args.list) if u == args.unit]
+            funcs = [(f, m) for u, f, m in read_list(args.list) if u == args.unit]
             if not funcs:
                 raise StandinError(f"{args.list}: no entry for {args.unit}")
         elif args.function:
-            funcs = [(f, None) for f in args.function]
+            funcs = [(f, WholeSpec(0, 0, 0) if args.whole else None) for f in args.function]
         else:
             raise StandinError("give --list and --unit, or --function")
+        verbose = args.verbose or args.check
         c, o = Elf(args.c), Elf(args.orig)
         data = bytearray(c.data)
-        for name, words in funcs:
-            off, new, n = splice(c, o, name, words, args.verbose or args.check)
-            data[off:off + len(new)] = new
+        # splices first (they keep the layout), then each whole function on the result so far
+        for name, mode in funcs:
+            if not isinstance(mode, WholeSpec):
+                off, new, n = splice(c, o, name, mode, verbose)
+                data[off:off + len(new)] = new
+        for name, mode in funcs:
+            if isinstance(mode, WholeSpec):
+                cur = Elf(args.c, data)
+                data = bytearray(whole(cur, o, name, mode if mode.orig_size else None, verbose))
         if args.out and not args.check:
             os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
             tmp = args.out + ".tmp"
