@@ -917,7 +917,17 @@ energy.
 Nine monster pairs and three trios (`battle_combo_pair/trio`) combine into a result monster built from the average experience of
 the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (`battle_fx_summon`). After a skill card's effect module, battle phase `0x6D` calls `battle_run_summon(side, mon, 0)`: the acting monster's index goes to the animation-cue step `battle_skill_cues`, and the summon step `battle_fx_summon` gets 0 (our C had the two swapped until 2026-10-21; found by `tools/behav_check.py`). A summon switches to a special arena
 (`0x11` for the player, `0x0E` for the enemy, `0x12` if the enemy has a god too) and turns an enemy god into its alternate form
-(`id + 0x13`). Fleeing (command `0xA`, phases `0x71`-`0x74`) succeeds with a chance in percent: `unk3F4` starts at `energy * 20 + 50`, then `battle_flee_roll` adds `255 - MonsterStats.initiative` for each of the fleeing side's monsters that can act and subtracts the same for the other side's, clamps to 0..100 and returns `chance > (s32)(100 * HSD_Rand() / 65536)`. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.) A successful flee sets the side's `BattleSide.fled` bit, which `battle_result` treats as the side giving up.
+(`id + 0x13`). Fleeing (command `0xA`, the player's L only, phases `0x71`-`0x74`) succeeds with a chance in percent:
+
+`chance = clamp(50 + 20 * E + sum over own living monsters of (255 - initiative) - sum over enemy living monsters of (255 - initiative), 0, 100)`
+
+where `E` is the fleeing monster's energy (0..12). The 50 and 20 are literals in `battle_turn_step` phase 0xA (`bm->energy * 0x14 + 0x32`
+into `unk3F4`; the same step then sets that monster's energy to 0, so fleeing uses up all of it), the 255 is a literal in
+`battle_flee_roll`, and `initiative` is `MonsterStats.initiative` (lower is faster, so faster monsters count more). "Living" is
+`battle_mon_is_alive` (hp not 0); energy does not matter for the other monsters. The roll is `chance > (s32)(100 * HSD_Rand() / 65536)`, a
+number 0..99, so the chance is exactly `chance` percent and 100 always succeeds. With equal monsters on both sides, 3 or more energy
+already makes the flee certain. Win or lose, phase 0x74 then runs `battle_affinity_drift(side, i, 0, -1)` for the three own monsters
+and ends the monster's turn. (Our C compared the other way, which inverted the chance, until 2026-10-25: the target's branch-free compare has the same instructions in both directions and differs only in which of r0/r4 holds which value; found by matching lane G9.) A successful flee sets the side's `BattleSide.fled` bit, which `battle_result` treats as the side giving up.
 
 A combination or summon records its source monsters on the side: `BattleSide.merged_mask` (the combiners' bits; `0xFF` for a god summon) and `merged_into` (the slot that now holds the result). At the end `battle_exp_catch_up` raises each merged monster's experience towards the result's and, if the result was defeated, drops every merged monster to 0 hp as well.
 
@@ -932,14 +942,48 @@ so a battle can end with the foe still alive. Score and experience are collected
 
 #### The computer player
 
-The computer player (`battle_ai_choose`; every enemy and both demo sides) works through a priority list, and the first match wins.
+The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both demo sides) works through a priority list, and the first
+rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-9 and only attacks. All
+"1 in N" rolls are `(s32)(N * (HSD_Rand() / 65536.0f)) == 0` with `HSD_Rand` in 0..65535. "Own side" means the acting monster's side,
+including itself. No rule flees: phase 0xA is set only by the player's L button (`battle_turn_step`).
 
-1. Revive a fallen ally (`battle_ai_revive`).
-2. Heal allies at or below about half HP (`battle_ai_heal`, threshold 0x32, inferred).
-3. Use a combination/summon skill when a pair or trio exists (`battle_ai_combo`).
-4. Apply the other skill rules (`battle_ai_cure` status cure, `battle_ai_special`, `battle_ai_skill_card`, `battle_ai_maybe_guard`, `battle_ai_maybe_wait`); their conditions are not documented.
-5. Attack (`battle_ai_attack`): the enemy under 30 percent HP, else sometimes (1 in 3) a particular target, else a weighted pick.
-6. Wait.
+1. **Revive** (`battle_ai_revive`), when an own monster is down (hp 0; `battle_mask_filter(2, ...)`): the special attack if it is ready
+   (`battle_special_ready`), reaches a down monster and has `MonsterDef.fx.target_kind` 4; otherwise the first skill card (slot order
+   0, 1, 2) with uses left, `SkillDef.effect` 1 and a down monster among its targets. No roll.
+2. **Heal** (`battle_ai_heal`), when a living own monster has `hp * 100 / hp_max` below 50 (strictly, integer division;
+   `battle_mask_filter_stat(sm, 0, 0, 0x32)`): the ready special attack with `target_kind` 2, else the first card with effect 0. If the
+   special or card has `target_mode` 0 (one own monster), it heals the own monster with the lowest HP percentage below 50; other
+   modes pick through `battle_pick_target`. No roll.
+3. **Combination** (`battle_ai_combo`), only when the acting monster itself is below 30 percent HP (`hp * 100 / hp_max < 30`) or has at
+   most 1 energy: the first card with uses left and effect 6, used for the trio of the side if one exists (`battle_side_combo`), else
+   a pair with the next ally (`(mon + 1) % 3`), else with the one after (`(mon + 2) % 3`), each only if that ally lives and the pair is
+   in `battle_combo_pair`. No roll.
+4. **Cure** (`battle_ai_cure`), when a living own monster has one of statuses 4-7 (`battle_mask_filter_stat(sm, 4, 4, 4)`): the ready
+   special with `target_kind` 3 and `fx.eff_val2` 0, else the first card with effect 3 and `value2` 0. No roll.
+5. **Special attack** (`battle_ai_special`), when `battle_special_ready` finds a target (at least 2 energy, the `status_b & 1` bit, not
+   under status 6, and the `link_a`/`link_b` allies alive with 2 energy and not under status 6): **1 in 3**. A special of
+   `target_kind` 2 (heal) or 4 (revive) is never used here, and one of kind 3 with `eff_val2` 0 (cure) only if its targets contain no
+   own monster. Kind 8 counts as 0. The next phase is `kind + 0x1C`.
+6. **Skill card** (`battle_ai_skill_card`): slots 0, 1, 2 in order; a slot is skipped when it has no target, no uses left or no
+   `SkillDef`, when its effect is 0 (heal), 1 (revive) or 6 (combination), or when its effect is 3 with `value2` 0 (cure) and its
+   targets contain an own monster. Every remaining slot gets its own **1 in 3** roll, the first success is used (next phase
+   `effect + 0x45`). With three eligible cards the chance to use one is 19/27.
+7. **Guard** (`battle_ai_maybe_guard`): **1 in 6**, phase 0xB (as the player's R: costs 1 energy, floored at 0, adds 300 to the side's
+   battle score, sets the guard bit).
+8. **Wait** (`battle_ai_maybe_wait`): **1 in 10**, phase 0xC (as the player's B: subtracts 50 from the side's battle score).
+9. **Attack** (`battle_ai_attack`): the enemy with the lowest HP percentage below 30 (`battle_mask_filter_stat(enemies, 0x80, 0, 0x1E)`);
+   if none, **1 in 3** the living enemy with the highest ATK (`MonsterStats.atk`; mode 0x81, op 5); else a living enemy chosen
+   uniformly (`battle_pick_target` mode 3 rerolls a slot 0..2 until it hits one). Phase 0x17.
+10. If no enemy is alive the attack rule fails and the monster waits (phase 0xC).
+
+In the "lowest" and "highest" picks (`battle_mask_filter_stat` with mode bit 0x80) only a strictly better value replaces the
+current pick, so the first monster `battle_mask_pop` returns wins a tie. `battle_pick_target`'s modes: 0 (one own monster) takes the
+acting monster itself with 1 in 2 if it is a valid target, else rerolls an own slot until it hits a valid one; 3 (one enemy) rerolls
+an enemy slot; every other mode takes the whole target mask.
+
+So a monster with no usable special and no eligible card (and nothing to revive, heal, combine or cure) guards 1/6 of its turns, waits
+5/6 * 1/10 = 1/12 and attacks 3/4. The computer never uses a combination card while healthy and with energy to spare, and never uses
+a heal, revive or cure card except when rules 1, 2 and 4 call for it.
 
 #### Presentation
 
@@ -947,7 +991,17 @@ Each arena has camera positions (`ArenaDef.cam_pos_*`, masks, a maximum offset).
 and 8) the player moves the camera: the D-pad steps a viewpoint through a grid of 10 columns by 3 rows (`unk416[0]`, `unk416[1]`,
 the allowed cells are `ArenaDef.cursor_mask`; each step re-enters phase 4) and the main stick's Y changes the camera's depth at that
 viewpoint by `4 * stick / 72` units a tick (`battle_cam_push_out_cur`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
-and 240 in the arena where it was measured) and never so close that a monster leaves the view (`battle_cam_push_out`). While a target is chosen (phases 0x15 and
+and 240 in the arena where it was measured) and never so close that a monster leaves the view (`battle_cam_push_out`). These depths
+are `BattleState.cam[10][3]` (+0x334..+0x3AB, one `f32` per grid cell, column `unk416[0]`, row `unk416[1]`): `battle_cam_setup` fills
+each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then starts on a random cell (1 in 10 column, 1 in 3 row);
+`battle_cam_fit_positions` (once in `battle_draw_3d` when the fight starts, and in `battle_turn_step` phase 0x69) runs `battle_cam_push_out` on every cell (depths
+-1000 and 20) to fit the monsters; and `battle_cam_place` mode 0 puts the eye on the line from `cam_center` towards
+`cam_pos_a[col][row]` at that cell's distance. The player's changes stay with their cell until `battle_cam_setup` runs again
+(`battle_enter`, and `battle_turn_step` phase 0x6F after a summon switched the arena) or a fit pushes the cell out.
+`BattleState.hud_rect[4]` (+0x324..+0x333) is the x, y, w, h of the selection frame `battle_draw_action_hud` last drew in the info
+view: each draw queues a box that moves from `hud_rect` to the new frame (a monster tile at `x = slot * 0x57 + 0x1D`, `y = 0x15A`,
+80 by 80, or in phase 0x7E a 0x10C by 0x20 page row at `y = unk3FD * 0x1C + 0xFE`) and stores the new one; phase 9 of
+`battle_turn_step` seeds it with the tile of the monster whose info opens. While a target is chosen (phases 0x15 and
 0x16) left and right step the camera through the groups of pickable monsters (`unk416[2]`, `unk416[3]`). Y in the command menu opens
 the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
 bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
@@ -2848,9 +2902,9 @@ These are things the code and the disc do not tell us yet.
 5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
    buffer, and no code reads that buffer (5.1).
 6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
-7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
+7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets.
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
-9. The exact conditions of the computer player's rules 4 (`battle_ai_special`, `battle_ai_skill_card`, `battle_ai_maybe_guard`, `battle_ai_maybe_wait`) and the fleeing formula's constants.
+9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. Still open: what the special attack's `target_kind` codes besides 2, 3, 4 and 8 mean, and the `SkillDef.effect` codes besides 0, 1, 3, 6 (question 2).
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
 
 ### Effects (pending a console comparison)
