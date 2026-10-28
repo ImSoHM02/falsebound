@@ -544,7 +544,7 @@ void hub_script_step(void)
         g_hub_script.mode = g_hub_script.cmd->arg.w[0];
         g_hub_script.pc++;
         break;
-    case 12: { /* play the movie at disc offset w[1] + w[0] * 10000 and wait for it to end */
+    case 12: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
         HubCmd* c = g_hub_script.cmd;
         if (!(game_get_flags() & 0x80)) {
             evt_start_id(c->arg.w[1] + c->arg.w[0] * 0x2710);
