@@ -1465,3 +1465,28 @@ The `sure` and `likely` rows of lane SL111's effect-module proposals for z020, z
 | `fn_30_6508` | `fx_streams32_draw_z132b` | `effect/z132.c` |
 | `fn_30_5D08` | `fx_orbit64b_draw_z132b` | `effect/z132.c` |
 | `fn_10_3374` | `fx_mb_draw_z020` | z020 (applied by the orchestrator at the SL279 merge, with `tools/behav_check.py`'s known entry) |
+
+## Effect-module batch z (lane SL282)
+
+The last `fn_NN_XXXX` module-local functions of the z effect modules, in the modules' `symbols.txt`, sources, `tools/behav_check.py` (z042 sheet draw known entry) and `tools/struct_diag_fixtures.json`; all `likely`. No `port/` reference to any old name. Every z module is now fully named.
+
+| Old | New | Unit | Reason |
+|---|---|---|---|
+| `fn_10_1D5C` | `fx_hrp_portrait_draw_z020` | `effect/z020.c` | the `fx_hrp_portrait_draw` pattern (picture of the two models on the first frame) |
+| `fn_10_4C38` | `fx_hand_sparks_place_z020` | `effect/z020.c` | the `fx_scr80_swarm_place` pattern for the hand sparks drawn by `fx_hand_sparks_draw_z020` |
+| `fn_15_E74` | `fx_z042_init` | `effect/z042.c` | start state |
+| `fn_15_1434` | `fx_z042_step` | `effect/z042.c` | one frame |
+| `fn_15_1AE4` | `fx_z042_sheet_place` | `effect/z042.c` | SL111 proposal |
+| `fn_15_2258` | `fx_z042_sheet_draw` | `effect/z042.c` | SL111 proposal |
+| `fn_15_2874` | `fx_z042_drop_rings_place` | `effect/z042.c` | SL111 proposal |
+| `fn_15_2A48` | `fx_z042_drop_rings_draw` | `effect/z042.c` | SL111 proposal |
+| `fn_15_3134` | `fx_z042_wall_place` | `effect/z042.c` | SL111 proposal |
+| `fn_15_3370` | `fx_z042_wall_draw` | `effect/z042.c` | SL111 proposal |
+| `fn_15_376C` | `fx_z042_rise_place` | `effect/z042.c` | SL111 proposal |
+| `fn_15_38F8` | `fx_z042_rise_draw` | `effect/z042.c` | SL111 proposal |
+| `fn_15_3C54` | `fx_vz069_water_place_z042` | `effect/z042.c` | SL111 proposal |
+| `fn_18_50C` | `fx_trail_init_z061` | `effect/z061.c` | `fx_trail_init.inc` with z061's constants (`FXTI_NAME`) |
+| `fn_37_1DD8` | `fx_bgd_portrait_draw_z171` | `effect/z171.c` | `fx_bgd_portrait_draw`'s body for the elves |
+| `fn_37_3094` | `fx_mb_place_z171` | `effect/z171.c` | the `fx_mb_place_r2` pattern (grid tables for `fx_scrgrid_draw_r3`); z020's slot is `fx_mb_place_z020` |
+| `fn_37_4BCC` | `fx_sparks80_place_z171` | `effect/z171.c` | the 80 rising sparks drawn by `fx_sparks80_draw_z171` |
+| `fn_37_5944` | `fx_dst_sparks_place_z171` | `effect/z171.c` | the 100 sparks drawn by `fx_dst_sparks_draw_z171` |
