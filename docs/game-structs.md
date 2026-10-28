@@ -512,11 +512,12 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * `.gitignore` ignores any directory named `game/`, which also hides
   `include/game/`. The headers were added with `git add -f`; the pattern
   should be anchored (`/game/`).
-* `GameData.flags` (+0x254) and the `MapScene.flags` bit meanings are only
-  partially known (0, 10, 12, 13, 29 listed in `map_types.h`).
-* What the map HUD widgets contain (about 30 distinct regions, offsets in 4.5)
-  and the `MapUnit` region +0x68..+0x30F. (`BattleState` +0x324..+0x3AB answered
-  2026-10-28: `hud_rect` and `cam[10][3]`, see 4.6.)
+* `GameData.flags` (+0x254) bit meanings are only partially known. (`MapScene.flags`
+  answered 2026-10-28: every bit with its setter, clearer and readers is in the table of
+  `game-engine.md` 3.5; bits 0, 1, 10-13, 20, 24, 29-31 are used.)
+* (Map HUD widgets answered 2026-10-28: the draw order and the state word of each are in
+  `game-engine.md` 3.5. `BattleState` +0x324..+0x3AB answered 2026-10-28: `hud_rect` and
+  `cam[10][3]`, see 4.6.) Still open: the `MapUnit` region +0x68..+0x30F.
 * `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
   HSD description types, kept as `u32[6]`); what the empty `BlankStageDef` block is for.
 * Scene 0 (`SCENE_BATTLE_DEBUG`) has no update handler. (Answered 2026-10-21: it is the debug menu's PREVIEW row, and the debug menu itself is unreachable in retail; `game-engine.md` 1.5.1.)

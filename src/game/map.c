@@ -992,7 +992,7 @@ void map_draw_hud(void)
     if (TestBit(g->menu_state, 0)) {
         map_draw_base_list();
     }
-    if (TestBit(g->msg_window_flags, 0)) {
+    if (TestBit(g->msg_window_flags, 0)) { /* never true: no code sets bit 0 (map_script_step clears it) */
         hud_draw_msg_window((HudMsgRef*) &g->msg_window_flags);
     }
     if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0x1F)) {
@@ -1375,6 +1375,8 @@ void map_script_step(void)
         ctx->pc++;
         return;
     case 12:
+        /* Cut-scene: event script id w2 * 10000 + w4 (category, number; evt_start_id), waits until it ends, then puts the base
+         * models (slots 0x1E..0x25) and the pointer model (0x27) back. Bytes 6-15 are not read. */
         /* cmd is read before the scale templates are copied: the block's initialisers come after it. */
         cmd = ctx->cmd;
         {
@@ -1535,6 +1537,9 @@ void map_script_step(void)
     case 22: {
         int kind;
 
+        /* Dialogue: window b4 (0-2, else all windows are emptied), message w2 (0xFFFF none), portrait group b5 (0 -> image group 5,
+         * marshals; 1 -> group 1, monsters; any other value leaves kind uninitialised, no script has one), portrait w6 (0xFF none).
+         * Bytes 8-15 are not read. */
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             if (CB_066c(5) == 0) {
@@ -1574,6 +1579,7 @@ void map_script_step(void)
     case 24: {
         Vec target;
 
+        /* Camera focus to the point (s16 w2, w4, w6) in b14 frames. Bytes 8-13 and 15 are not read (case 23: bytes 2-7 and 10-15). */
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             game_set_flags(game_get_flags() | 0x80);
@@ -3762,6 +3768,7 @@ done_cfec:
     if (g->unk8 == 0) {
         hub_get_script();
         if (PAD_cfec(1, 0x1000) != 0) {
+            /* START toggles MapScene.flags bit 1, which no code reads. */
             if (TestBit(g->flags, 1)) {
                 g->flags &= ~2;
             } else {
