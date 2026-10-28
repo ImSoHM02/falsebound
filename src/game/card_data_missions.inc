@@ -5,7 +5,7 @@
  */
 
 /* 22 missions of one story (counts in mission_counts) */
-const MissionDef lbl_80159118[22] = {
+const MissionDef mission_defs_yugi[22] = {
     { 0, 3, 0xFFFF, 0x201, {
         { 2, 0xA, { { 2, 4, { 0xFF, 0xFF, 0xFF } }, { 1, 0x67, { 0xFF, 0xFF, 0xFF } }, { 1, 0x3D, { 0xFF, 0xFF, 0xFF } } } },
         { 1, 0x33, { { 1, 0x40, { 0xFF, 0xFF, 0xFF } }, { 1, 0x69, { 0xFF, 0xFF, 0xFF } }, { 1, 0x90, { 0xFF, 0xFF, 0xFF } } } },
@@ -229,7 +229,7 @@ const MissionDef lbl_80159118[22] = {
 };
 
 /* 21 missions of one story (counts in mission_counts) */
-const MissionDef lbl_80159D4C[21] = {
+const MissionDef mission_defs_kaiba[21] = {
     { 9, 3, 0xFFFF, 0x101, {
         { 2, 0x27, { { 2, 0x5B, { 0xFF, 0xFF, 0xFF } }, { 1, 0x8A, { 0xFF, 0xFF, 0xFF } }, { 1, 0x7C, { 0xFF, 0xFF, 0xFF } } } },
         { 1, 0x26, { { 1, 0x4A, { 0xFF, 0xFF, 0xFF } }, { 1, 0x66, { 0xFF, 0xFF, 0xFF } }, { 1, 0x8F, { 0xFF, 0xFF, 0xFF } } } },
@@ -443,7 +443,7 @@ const MissionDef lbl_80159D4C[21] = {
 };
 
 /* 10 missions of one story (counts in mission_counts) */
-const MissionDef lbl_8015A8F4[10] = {
+const MissionDef mission_defs_joey[10] = {
     { 0xB, 3, 0xFFFF, 7, {
         { 6, 0x28, { { 6, 0x5F, { 0xFF, 0xFF, 0xFF } }, { 5, 0xD, { 0xFF, 0xFF, 0xFF } }, { 5, 0x3A, { 0x11, 0x11, 0xFF } } } },
         { 4, 0x33, { { 5, 0x5B, { 0xFF, 0xFF, 0xFF } }, { 4, 0x7A, { 0xFF, 0xFF, 0xFF } }, { 4, 0x7A, { 0xFF, 0xFF, 0xFF } } } },
@@ -625,4 +625,4 @@ CARD_DATA_RW UnitSetup start_units[3][10] = {
 };
 
 /* the mission tables by story (.data) */
-const MissionDef* mission_defs[3] = { lbl_80159118, lbl_80159D4C, lbl_8015A8F4 };
+const MissionDef* mission_defs[3] = { mission_defs_yugi, mission_defs_kaiba, mission_defs_joey };

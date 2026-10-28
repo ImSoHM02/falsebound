@@ -37,7 +37,7 @@
   "unit": "main/game/battle",
   "file": "src/game/battle.c",
   "old_file": "src/game/effect.c",
-  "function": "fn_800B5EF8",
+  "function": "battle_fx_special_attack",
   "kind": [
    "arithmetic/operand-order",
    "arithmetic/reassoc"

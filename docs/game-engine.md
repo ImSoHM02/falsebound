@@ -648,7 +648,7 @@ returns, and anything else is a call.
 | `0x3B` 59 | Condition: the player owns monster id `w2` (`monster_is_owned`; ids without a roster record count as no) | `w2` monster id, `w4` yes, `w6` no | no | no | 8-15 |
 | `0x3C` 60 | Condition: a unit is defeated (`MapUnit.flags` bit 4). `b2` = 0: any player unit (index below the count) led by marshal id `b3`; `b2` nonzero: unit (`b2`, `b3`) | `b2` side, `b3` marshal id (side 0) or unit index (side 1), `w4` yes, `w6` no | no | no | 8-15 |
 | `0x3D` 61 | Condition: a player unit led by marshal id `w2` has monster id `w4` in its army slot (quirks with a 0 target: 7.1) | `w2` marshal id, `w4` monster id, `w6` yes, `w8` no | no | no | 10-15 |
-| `0x3E` 62 | Condition: a cannon of an enemy-owned base has fired at a player unit since the last test (`MapScene.unk90` bit 11, set by `map_cannon_update` when an enemy base's facility 1 or 2 finds a target; the test clears it) | `w2` yes, `w4` no | no | no | 6-15 |
+| `0x3E` 62 | Condition: a cannon of an enemy-owned base has fired at a player unit since the last test (`MapScene.cannon_flags` bit 11, set by `map_cannon_update` when an enemy base's facility 1 or 2 finds a target; the test clears it) | `w2` yes, `w4` no | no | no | 6-15 |
 | `0x3F` 63 | Condition: at least one story is cleared (`GameData.story_clear != 0`, `game_get_story_clear`). The targets are the reverse of the others: `w2` is "no", `w4` "yes" | `w2` no, `w4` yes | no | no | 6-15 |
 | `0x40` 64 | Plays sound `w2` (`snd_play`, 6.3) | `w2` sound id | no | yes | 4-15 |
 | `0x41` 65 | Copies HP: each of the three monsters of unit (`b4`, `b5`) gets the current HP of the same-position monster of unit (`b2`, `b3`), clamped to its own max; nothing when either unit has no army slot | `b2` `b3` source unit, `b4` `b5` destination unit | no | no | 6-15 |
@@ -1039,7 +1039,7 @@ facility costs `MapScene.facility_price[slot]` (set from the mission header's fa
 is in the garrison (`map_facility_affordable` is "this facility is not built yet and the gold covers it"); a REPLENISH row costs the skill's
 `refill_price` times the uses missing (`map_refill_affordable` adds "and the gold covers it"), and done (0x27) sets each marked card back
 to its `max_uses`; HEALING costs one gold per missing HP of each marked monster (`map_heal_affordable` is "missing and affordable"), and
-done (0x3B) sets their HP to `hp_max`; a shop item costs its price, three quarters with an ability-2 marshal. `MapScene.unk8`
+done (0x3B) sets their HP to `hp_max`; a shop item costs its price, three quarters with an ability-2 marshal. `MapScene.input_guard`
 counts HUD animations that are running (cursor frames moving, windows sliding): the input handler does nothing while it is not 0.
 The button plates at the right (A COMMAND, Z ICON MODE ...) are two `HudPanel`s that swap when the hovered thing changes; a row both
 panels agree on is drawn at full alpha through the fade.
@@ -1079,7 +1079,7 @@ cleared by a damaging hit. The "reduced damage" trait takes 80 percent, and stat
 the attacker's ATK by 100, 2 triggers a counter and 3 halves the damage. A kill gives experience (4, or 8 if the victim out-levels
 the killer, plus a rating share to each living winner) and score.
 
-The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. A damage card (`battle_fx_damage`, effect 2) takes its `value` (plus
+The special attack (`battle_fx_special_attack_weaken`) uses `ATK +- fx.eff_val`. A damage card (`battle_fx_damage`, effect 2) takes its `value` (plus
 `BattleMonster.power` for categories 5-9), capped at 12,000, and deals `dmg = base / 10 +- 1 percent of base`, halved when the target
 guards. `sub_effect` 0 also applies a status (`value2` high byte = status, low byte = its argument) and 6 drains `value2` energy; the
 ATK card (`battle_fx_buff`, effect 4) uses `sub_effect` 0 the same way, 5 to sacrifice ally HP into the boost and 6 to give energy.
@@ -1177,11 +1177,11 @@ a heal, revive or cure card except when rules 1, 2 and 4 call for it.
 #### Presentation
 
 Each arena has camera positions (`ArenaDef.cam_pos_*`, masks, a maximum offset). In the command menu and the skill list (phases 5
-and 8) the player moves the camera: the D-pad steps a viewpoint through a grid of 10 columns by 3 rows (`unk416[0]`, `unk416[1]`,
+and 8) the player moves the camera: the D-pad steps a viewpoint through a grid of 10 columns by 3 rows (`cam_pos_idx[0]`, `cam_pos_idx[1]`,
 the allowed cells are `ArenaDef.cursor_mask`; each step re-enters phase 4) and the main stick's Y changes the camera's depth at that
 viewpoint by `4 * stick / 72` units a tick (`battle_cam_push_out_cur`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
 and 240 in the arena where it was measured) and never so close that a monster leaves the view (`battle_cam_push_out`). These depths
-are `BattleState.cam[10][3]` (+0x334..+0x3AB, one `f32` per grid cell, column `unk416[0]`, row `unk416[1]`): `battle_cam_setup` fills
+are `BattleState.cam[10][3]` (+0x334..+0x3AB, one `f32` per grid cell, column `cam_pos_idx[0]`, row `cam_pos_idx[1]`): `battle_cam_setup` fills
 each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then starts at cell (3, 1) ((2, 1) in the God-summon arenas, whose `cam_min` is 220 or 500 instead of 140) and moves the cursor a random 0-9 column steps and 0-2 row steps (`battle_cam_cursor_step`, the same steps as the D-pad's);
 `battle_cam_fit_positions` (once in `battle_draw_3d` when the fight starts, and in `battle_turn_step` phase 0x69) runs `battle_cam_push_out` on every cell (depths
 -1000 and 20) to fit the monsters; and `battle_cam_place` mode 0 puts the eye on the line from `cam_center` towards
@@ -1189,12 +1189,12 @@ each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then
 (`battle_enter`, and `battle_turn_step` phase 0x6F after a summon switched the arena) or a fit pushes the cell out.
 `BattleState.hud_rect[4]` (+0x324..+0x333) is the x, y, w, h of the selection frame `battle_draw_action_hud` last drew in the info
 view: each draw queues a box that moves from `hud_rect` to the new frame (a monster tile at `x = slot * 0x57 + 0x1D`, `y = 0x15A`,
-80 by 80, or in phase 0x7E a 0x10C by 0x20 page row at `y = unk3FD * 0x1C + 0xFE`) and stores the new one; phase 9 of
+80 by 80, or in phase 0x7E a 0x10C by 0x20 page row at `y = info_row * 0x1C + 0xFE`) and stores the new one; phase 9 of
 `battle_turn_step` seeds it with the tile of the monster whose info opens. While a target is chosen (phases 0x15 and
-0x16) left and right step the camera through the groups of pickable monsters (`unk416[2]`, `unk416[3]`). Y in the command menu opens
+0x16) left and right step the camera through the groups of pickable monsters (`cam_pos_idx[2]`, `cam_pos_idx[3]`). Y in the command menu opens
 the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
 bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
-the page's rows (up and down pick one, `unk3FD`), B goes back. A lunge follows the monster's animation window
+the page's rows (up and down pick one, `info_row`), B goes back. A lunge follows the monster's animation window
 (`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. At the
 result (`battle_update` phase 0x80) every living monster gets a result popup of kind 0xB (its side won), 0xC (lost) or 0xD (draw). Sound cue slots and banks (id + 1)
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
@@ -1557,7 +1557,7 @@ uses left), detail windows and a unit view. There are eight menu pages of four r
 the shoulder buttons L and R step the grid's sort key (`sort_key[0]`, nine keys shown as icons in the header row between an L and an
 R icon; with X held they step the second key, `sort_key[1]`, which breaks ties) and, in the unit and formation views, turn the detail
 window's page (`detail_page`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
-the 3D preview of the selected monster in modes 3 to 7 (`unk143C` yaw, `unk1438` pitch up to `0x3900`).
+the 3D preview of the selected monster in modes 3 to 7 (`cam_yaw` yaw, `cam_pitch` pitch up to `0x3900`).
 
 The menu's row table (`cmenu_rows`) keeps Japanese row names too (strings from `0x8017AA3C`: へんせい, しゅつげき, じょうほう, もどる,
 みる, いれかえ, はずす, アイテム, けってい, そうび, つかう), but the draw uses only each row's message id (`row->msg`), so the screen shows
@@ -1567,7 +1567,7 @@ ranking mode, しゅつげき otherwise).
 Fusion has 7 rules (`cmenu_fusion_rules`): a {monster, skill card, result} triple transforms a monster given that card. Some cards fit
 only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x54`).
 
-Challenge mode is scene 2 with the ranking bit (`CardMenu.unk1459_b6`). `challenge_roster_init` grants a start roster: every monster whose
+Challenge mode is scene 2 with the ranking bit (`CardMenu.rank_mode`). `challenge_roster_init` grants a start roster: every monster whose
 `slot_mask` bit 2 is set, the story's start marshals and three of each start-stock card. The player builds a team and then fights up
 to 10 battles (the menu pushes scene 3 and resumes with argument -1). Each is scored (`round_points[0..9]` and a total), and the finished
 team enters `GameData.ranking[5]` (descending score, `RankEntry` 16 bytes).
@@ -1841,8 +1841,8 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 (0xA7-0xA9), 10 Basic Insect (0x67), 11 Kuriboh (0x54); and `sub_effect` its extra: 0 a status on hit (as the passive kind 0),
 1 certain critical hits against class `value2` (negative = every class), 2 enables a special attack of effect kind 8, 3 the attacks
 cannot be dodged, 4 +1 energy and +10 luck (`stats_compute`). The first byte
-of every record (`unk0`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `unk0 != 0` and
-`unk0 <= level`); every retail card has 1.
+of every record (`req_level`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `req_level != 0` and
+`req_level <= level`); every retail card has 1.
 
 **What the effects do in battle** (lane SL292, from `battle_turn_step` phases `0x45`-`0x70` and the `battle_fx_*` bodies). Using
 a card costs the user 1 energy and the card 1 use, and adds 150 to the side's battle score (100 more for `target_mode` 4); for effects
@@ -2643,7 +2643,7 @@ the verdicts per source site (the "console" column says what the original does w
 | `battle.c` `battle_popup_draw` | `p->target` | already guarded (`target != 0`) |
 | `battle.c` `battle_popup_spawn` | `d`, set to 1 or the duration | proven: clamped to at least 1 |
 | `battle.c` `battle_fx_summon`, `battle_fx_summon_targets` | `n`, count of the summoned monsters | already guarded (`n != 0`) |
-| `battle.c` `battle_fx_damage`, `fn_800B5EF8`, `fn_800B6414`, `battle_fx_counter`, `battle_fx_attack_basic` | `alive`, the monsters of the attacking side with hit points left (`battle_mon_is_alive`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
+| `battle.c` `battle_fx_damage`, `battle_fx_special_attack`, `battle_fx_special_attack_weaken`, `battle_fx_counter`, `battle_fx_attack_basic` | `alive`, the monsters of the attacking side with hit points left (`battle_mon_is_alive`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
 | `battle.c` `battle_exp_catch_up` | `count` | already guarded (`count != 0`) |
 | `battle.c` `battle_mask_filter_stat` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
 | `model.c` `model_draw_afterimages` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
@@ -3084,18 +3084,18 @@ interferes with a live base and takes another register. The cut therefore depend
 statements generate: `x |= 1` computes the address once, `x = x | 1` twice (CSE'd later, same final code), which was the one
 instruction the original had more. Block cuts at a call (`bl`) and at labels are the usual ones.
 
-Inlined-call arguments (lane SL230, `map_draw_base_list`): an argument expression of an inlined helper (`map_refill_affordable(g->unkC47)`)
-becomes an inline-time temp with its own vreg number; writing it as an assignment to a named local (`map_refill_affordable(i = g->unkC47)`)
+Inlined-call arguments (lane SL230, `map_draw_base_list`): an argument expression of an inlined helper (`map_refill_affordable(g->menu_item)`)
+becomes an inline-time temp with its own vreg number; writing it as an assignment to a named local (`map_refill_affordable(i = g->menu_item)`)
 makes the parameter a web of that local instead, which changes only that value's register (r22 to the target's r28/r26 here; refused
 as a source form when the local is never read, 2026-10-28, so the original's reason is still unknown). A field
 re-read (`260.0f + g->trail_pts[0].x`) in place of a reused local `f` removes one of `f`'s webs and renumbers the FPRs of a whole block.
 Lane SL233 dumped both forms (GC/1.3.2): the mechanism is the argument's type, not a named local. When the argument has the parameter's
 own type (`u8` field into a `u8` parameter) the inliner's parameter temp (`@7143`, a frontend temp, vreg 152) is the `lbz`'s destination.
-When the argument is an `int`-typed expression (`i = g->unkC47`, but equally `(int) g->unkC47` or `g->unkC47 & 0xFF`), the parameter
+When the argument is an `int`-typed expression (`i = g->menu_item`, but equally `(int) g->menu_item` or `g->menu_item & 0xFF`), the parameter
 is assigned through a conversion (`clrlwi`, removed again after allocation since `lbz` already zero-extends), so the `lbz` lands in a
 backend expression temp numbered at the call's codegen point (vreg 1056, just before the inline body's `lis g_map`). A backend temp is
 coloured earlier, which gives the target's r28/r26. The allocator simulation reproduces the target for any number from 796 to 1056 for
-that node. So the original passed an `int`-typed value here; a named `int` local (`j = g->unkC47; f(j)`) does not do it (the local is
+that node. So the original passed an `int`-typed value here; a named `int` local (`j = g->menu_item; f(j)`) does not do it (the local is
 substituted, its web is numbered low).
 Lane SL237 checked which types make that conversion: only an argument wider than the parameter. A `u8` value into an `int`
 parameter (widening) binds the `lbz` to the parameter temp directly, like the same-type case, also when the `int` parameter is then
@@ -3259,7 +3259,7 @@ chained store `c[0].y = c[1].y = -s * 1.5f;` computes the value once, so it is a
 order, and the volatile FPRs of the case come out the other way round (chips cases 5-7: `fneg f2`, products f0/f1).
 
 Where the store barrier of SL251 applies (lane SL277, map.c probes, GC/1.3.2). Any store blocks the propagation of a named
-copy of a memory read, not only one into the same array: `j = g->unkC47;` followed by stores into the local `GXColor c`
+copy of a memory read, not only one into the same array: `j = g->menu_item;` followed by stores into the local `GXColor c`
 (address-taken stack object, cannot alias `g_map`) keeps `j` as its own web and one `lbz` serves both later uses. It does not
 block the forwarding of an address computation: `pdata = (void**) &units[k]; g->menu_flags = 0; pdata = &((MapUnit*)
 pdata)->data;` is still merged into one `add; addi` sum, and `pdata += 3` after a store is still folded into the loads.

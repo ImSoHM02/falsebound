@@ -153,7 +153,7 @@ u32 evt_scene_mrg_offsets[25] = {
     0x0040A3C0,
 };
 /* Member offsets of Texture/EVENT.MRG for the load command (word i is the start of member i, the next word its end). */
-u32 lbl_8018CDF8[10] = {
+u32 evt_texture_mrg_offsets[10] = {
     0x00000000, 0x00025840, 0x0004B080, 0x000708C0,
     0x00096100, 0x000BB940, 0x000E1180, 0x001069C0,
     0x0012C200, 0x001D5140,
@@ -362,8 +362,8 @@ u8* evt_cmd_load(u8* pc, int* wait)
             for (i = 0; i < 0x14; i++) {
                 model_empty(i + 0x14, 0x270F);
             }
-            start = lbl_8018CDF8[n];
-            size = lbl_8018CDF8[n + 1] - start;
+            start = evt_texture_mrg_offsets[n];
+            size = evt_texture_mrg_offsets[n + 1] - start;
             g->arena -= size;
             if (g->arena < (uintptr_t) game_arena_base + 0xB68000) {
                 return NULL;
@@ -1480,9 +1480,9 @@ int evt_draw_image(u8 kind, u8 sub, int index, int x, int y, int w, int h, int s
     q.tag = 0x48;
     q.layers = 1;
     q.extra = 0;
-    q.unkC = 0x9D9DB;
-    q.unk8 = 0;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_hi = 0;
+    q.next = 0;
     q.flags |= 0x40000;
     prim_set_blend_mode((GfxPrim*) &q, 0);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
@@ -1515,8 +1515,8 @@ void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
     r.tag = 0x30;
     r.layers = 1;
     r.extra = 0;
-    r.unkC = 0x99B;
-    r.unk8 = 0;
+    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_hi = 0;
     r.next = 0;
     r.flags |= 0x40000;
     prim_set_blend_mode((GfxPrim*) &r, 0);

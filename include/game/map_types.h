@@ -416,7 +416,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapPopup, sizeof(MapPopup) == 0x20);
 typedef struct MapScene {
     /* 0x000 */ u32 flags;
     /* 0x004 */ u32 draw_count;     /* counted up at the end of every map draw; the HUD blinks with it (draw_count % 30 < 15) */
-    /* 0x008 */ u32 unk8;
+    /* 0x008 */ u32 input_guard;    /* number of HUD animations running (cursor frames moving, windows sliding): a menu step raises it, the animation lowers it when done; the map input handlers do nothing while it is not 0 */
     /* 0x00C */ u32 player_node_mask; /* bit n set when base n is owned by the player (map_build_bases) */
     /* 0x010 */ s32 gold;          /* mirrors GameData.gold */
     /* 0x014 */ s32 mode;          /* MAPMODE_* */
@@ -434,8 +434,8 @@ typedef struct MapScene {
     /* 0x02D */ u8 prev_side;      /* the same one frame earlier */
     /* 0x02E */ u8 prev_unit;
     /* 0x02F */ u8 prev_count;
-    /* 0x030 */ u8 unk30;
-    /* 0x031 */ u8 unk31;          /* index of a base (units[2][..]) whose owner decides the third gauge in mode 2 (map_draw_gauges) */
+    /* 0x030 */ u8 pick_side;      /* the unit or base picked from the hover (hover_side/hover_unit copied on A): group and index the info window, orders and items act on */
+    /* 0x031 */ u8 pick_unit;      /* (in mode 2 a base, units[2][..], whose owner decides the third gauge, map_draw_gauges) */
     /* 0x032 */ u8 gauge[3];       /* alpha (0..0x80) of the three bottom HUD icons, faded by map_draw_gauges */
     /* 0x035 */ u8 unk35;
     /* 0x036 */ u16 facility_price[7];      /* seven values scaled by 10 from the mission script header (+9..+0xF): the facility prices (map_facility_affordable) */
@@ -465,7 +465,7 @@ typedef struct MapScene {
     /* 0x08D */ u8 end_hour;
     /* 0x08E */ u8 end_minute;
     /* 0x08F */ u8 unk8F;
-    /* 0x090 */ u32 unk90;
+    /* 0x090 */ u32 cannon_flags;   /* bit 11: an enemy facility fired at a player unit (map_cannon_update trigger); script condition 62 tests and clears it */
     /* 0x094 */ u32 engage_wait;    /* 0x1E frames waited after the facility event (map_cannon_update state 2) */
     /* 0x098 */ s32 engage_state;  /* state of the battle trigger sequence (map_cannon_update switch) */
     /* 0x09C */ f32 engage_pos[3]; /* camera focus for the engagement */
@@ -576,7 +576,7 @@ typedef struct MapScene {
     /* 0xC44 */ u8 menu_base;      /* base (units[2][..]) the menu is opened at */
     /* 0xC45 */ u8 menu_kind;     /* 0 base menu, 1..4 other command windows: selects what map_draw_base_menu shows and which counters are drawn */
     /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
-    /* 0xC47 */ u8 unkC47;
+    /* 0xC47 */ u8 menu_item;      /* cursor row 0..2 of the base menu window: facility slot, refill or shop entry (menu_flags bit, node facility[]/shop[] index) */
     /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by hud_mon_order */
     /* 0xC49 */ u8 list_alpha;    /* alpha of the garrison list screen (map_draw_base_list) */
     /* 0xC4A */ u8 menu_alpha_a;   /* alpha (0..0x80) of the menu window text, faded in/out by map_draw_base_menu */

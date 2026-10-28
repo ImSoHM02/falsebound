@@ -13,7 +13,7 @@ numbers, stack offsets and instruction order, and reports behaviour-level differ
 Usage (after `ninja`, from the repo root):
   python tools/equiv_check.py                      # every <100% function of game/, sound/ and effect module units
   python tools/equiv_check.py --unit card_menu # unit filter (regex, matched against the unit name)
-  python tools/equiv_check.py --function fn_800C243C  # function filter (regex)
+  python tools/equiv_check.py --function cmenu_build_text_page  # function filter (regex)
   python tools/equiv_check.py --matched            # include 100% functions too (they must all be OK)
   python tools/equiv_check.py -v                   # also list OK functions, soft notes and info
   python tools/equiv_check.py --strict             # soft notes count as WARN

@@ -124,7 +124,7 @@ Classes: (a) data a PC loader can extend with no decomp edit (once the groundwor
 | Row | Text | Formula | Range for ids `0..0xBA` | Call sites (function, line) | Class |
 |---|---|---|---|---|---|
 | T24 | monster name | `id + 0xB7` | `0xB7..0x171` (marshal names `0x172 + marshal` follow) | `battle_draw_mon_result` battle.c:7258; `map_draw_monster_status` map.c:7438; `map_draw_event_popup` :6301 (popup value); `map_draw_base_menu` :9476; `hud_draw_unit_monster` hud.c:1717; `cmenu_draw_monster_grid` card_menu.c:2428; `fn_800C4BF4` :2511 (7) | b |
-| T25 | trait name (3 per monster) | `id * 3 + i + 0x321` | `0x321..0x551` | `map_draw_monster_status` :7449; `map_draw_info_box` :8215; `hud_draw_unit_monster` hud.c:1755; `fn_800C21E0` card_menu.c:3411 (4) | b |
+| T25 | trait name (3 per monster) | `id * 3 + i + 0x321` | `0x321..0x551` | `map_draw_monster_status` :7449; `map_draw_info_box` :8215; `hud_draw_unit_monster` hud.c:1755; `cmenu_monster_msgs` card_menu.c:3411 (4) | b |
 | T26 | trait description | `kind + 0x7FE` (by trait kind) | `0x7FE..` | map.c:8217; card_menu.c:3410 | a |
 | T27 | special 1 / passive: name, description | `id + 0x1AB`, `id + 0x690` | `0x1AB..0x265`, `0x690..0x74A` | battle.c:7886; map.c:7478,8238,8240; hud.c:1779; card_menu.c:3418,3419 (7) | b |
 | T28 | special 2: name, description | `id + 0x266`, `id + 0x747` | `0x266..0x320`, `0x747..0x801` | battle.c:7912; map.c:7485,8255,8257; hud.c:1786; card_menu.c:3423,3424 (7) | b |

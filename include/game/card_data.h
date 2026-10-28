@@ -128,7 +128,7 @@ MonsterRoster* roster_get(int side, int id);
 /* 0x800A6D08..0x800A6DAC: plain GameData field setters (return 1) and getters. */
 int game_set_story_clear(u8 v);
 int game_get_story_clear(void); /* GameData.story_clear (byte value; int for the same reason as mission_get_stage) */
-int fn_800A6D2C(u8 v);
+int game_set_unk25B(u8 v);
 u8 fn_800A6D40(void);
 int game_set_sound_a(u8 v);
 u8 game_get_sound_a(void);

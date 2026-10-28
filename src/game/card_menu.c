@@ -47,8 +47,8 @@ const u16 cmenu_fusion_rules[7][3] = {
 };
 const Vec cmenu_preview_offsets[3] = { { 0.0f, 0.0f, 0.0f }, { -20.0f, 0.0f, -20.0f }, { 20.0f, 0.0f, -20.0f } };
 
-/* Index of the monster slot of the formation (lbl_8017AA38, .rodata): the order the monsters are listed in. */
-static const u8 lbl_8017AA38[4] = { 1, 0, 2, 0 };
+/* Index of the monster slot of the formation (cmenu_slot_order, .rodata): the order the monsters are listed in. */
+static const u8 cmenu_slot_order[4] = { 1, 0, 2, 0 };
 
 /* The menu pages (.data, 0x8018C950): four rows each, the label strings are Shift-JIS. */
 CardMenuRow cmenu_rows[CARD_MENU_PAGES][CARD_MENU_ROWS] = {
@@ -177,8 +177,8 @@ void cmenu_enter(int arg)
         m->rounds_played = 0;
         m->rank_place = 0;
         m->unit_view = 0;
-        m->unk1459_b6 = rank_mode;
-        m->unk1459_b5 = 0;
+        m->rank_mode = rank_mode;
+        m->setup_pending = 0;
         m->hint_view = 0;
         m->hint_b3 = fail;
         m->rect[0].x = 0x130;
@@ -193,8 +193,8 @@ void cmenu_enter(int arg)
         m->rect[4].y = 0x8D;
         m->rect[4].w = 0xFE;
         m->rect[4].h = 0x1B;
-        m->unk1438 = 0x1000;
-        m->unk143C = 0;
+        m->cam_pitch = 0x1000;
+        m->cam_yaw = 0;
         if (rank_mode != 0) {
             CardMenuRow r = { 0x1000, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
 
@@ -211,7 +211,7 @@ void cmenu_enter(int arg)
         cmenu_preselect_units();
         cmenu_load_assets();
     } else {
-        m->unk1459_b5 = 1;
+        m->setup_pending = 1;
     }
     battle_intro_reset(0);
 }
@@ -223,7 +223,7 @@ void cmenu_preselect_units(void)
     int n;
 
     n = mission_get_deploy_max();
-    if (!m->unk1459_b6 && m->side == 0) {
+    if (!m->rank_mode && m->side == 0) {
         m->formations_present = mission_get_allowed_mask();
         m->formations_fielded = mission_get_required_mask();
         for (i = 0; i < 10; i++) {
@@ -241,7 +241,7 @@ void cmenu_preselect_units(void)
                 m->formations_present |= 1 << i;
             }
         }
-        if (m->unk1459_b6) {
+        if (m->rank_mode) {
             n = 1;
             m->formations_fielded = 0;
         } else {
@@ -250,7 +250,7 @@ void cmenu_preselect_units(void)
     }
     m->deploy_max = n;
     m->formations_picked = m->formations_fielded;
-    if (!m->unk1459_b6) {
+    if (!m->rank_mode) {
         for (i = 0; i < 10; i++) {
             if (m->formations_picked & (1 << i)) {
                 n--;
@@ -316,7 +316,7 @@ void cmenu_load_assets(void)
             asset_load(5, f->marshal, f->marshal);
         }
     }
-    if (m->unk1459_b6) {
+    if (m->rank_mode) {
         for (i = 0; i < 5; i++) {
             RankEntry* e = rank_get(i);
 
@@ -348,7 +348,7 @@ void cmenu_exit(void)
     asset_release(0, 3);
     asset_release(1, 0xFF);
     asset_release(5, 0xFF);
-    if (!g_cmenu.unk1459_b6) {
+    if (!g_cmenu.rank_mode) {
         cmenu_deploy_selected();
     }
 }
@@ -376,19 +376,19 @@ void cmenu_update(void)
             s8 b = game_pad_get_stick(0, 3);
 
             if (b != 0) {
-                int t = m->unk1438 + (b << 9) / 59;
+                int t = m->cam_pitch + (b << 9) / 59;
 
-                m->unk1438 = CARD_MAX0(t) < 0x3900 ? CARD_MAX0(t) : 0x3900;
+                m->cam_pitch = CARD_MAX0(t) < 0x3900 ? CARD_MAX0(t) : 0x3900;
             }
             if (a != 0) {
-                m->unk143C = (m->unk143C + 0x10000 + (a << 9) / 59) % 0x10000;
+                m->cam_yaw = (m->cam_yaw + 0x10000 + (a << 9) / 59) % 0x10000;
             }
             if (a != 0 || b != 0) {
                 cmenu_update_camera();
             }
         }
         if (ui_box_moving(-1) == 0) {
-            fn_800C243C(NULL, 0, 0);
+            cmenu_build_text_page(NULL, 0, 0);
             switch (mode) {
             case 0: {
                 CardMenuRow* row = cmenu_rows[mode];
@@ -532,7 +532,7 @@ void cmenu_update(void)
                                 Formation* f = formation_get(m->side, m->cur);
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
-                                    int slot = lbl_8017AA38[m->sel];
+                                    int slot = cmenu_slot_order[m->sel];
 
                                     roster_set_formation(m->side, f->monster[slot], ROSTER_UNASSIGNED);
                                     f->monster[slot] = MONSTER_NONE;
@@ -544,7 +544,7 @@ void cmenu_update(void)
                                 break;
                             }
                             case 0x10:
-                                if (cmenu_list_usable_skills(m->cur, lbl_8017AA38[m->sel]) != 0) {
+                                if (cmenu_list_usable_skills(m->cur, cmenu_slot_order[m->sel]) != 0) {
                                     m->mode[0] = 6;
                                     snd_play(0x9002);
                                 }
@@ -650,7 +650,7 @@ void cmenu_update(void)
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                                     int idx = m->grid_col + (m->grid_top + m->grid_row) * 3;
                                     int id = m->list[idx];
-                                    int slot = lbl_8017AA38[m->sel];
+                                    int slot = cmenu_slot_order[m->sel];
 
                                     roster_set_formation(m->side, f->monster[slot], ROSTER_UNASSIGNED);
                                     f->monster[slot] = id;
@@ -842,7 +842,7 @@ void cmenu_update(void)
                                 snd_play(0x9002);
                                 break;
                             case 0x400:
-                                cmenu_equip_skill(m->cur, lbl_8017AA38[m->sel], m->skill_slot, -1);
+                                cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, -1);
                                 snd_play(0x9002);
                                 break;
                             case 0x200:
@@ -904,12 +904,12 @@ void cmenu_update(void)
                         if (row->enabled) {
                             switch (row->mask) {
                             case 0x100:
-                                cmenu_equip_skill(m->cur, lbl_8017AA38[m->sel], m->skill_slot, m->skill_top + m->skill_row);
+                                cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, m->skill_top + m->skill_row);
                                 m->mode[0] = 6;
                                 snd_play(0x9002);
                                 break;
                             case 0x400:
-                                cmenu_fuse_monster(m->cur, lbl_8017AA38[m->sel], m->skill_top + m->skill_row);
+                                cmenu_fuse_monster(m->cur, cmenu_slot_order[m->sel], m->skill_top + m->skill_row);
                                 snd_play(0x9010);
                                 break;
                             case 0x200:
@@ -976,7 +976,7 @@ void cmenu_update(void)
                     }
                     cmenu_preselect_units();
                     cmenu_load_assets();
-                    m->unk1459_b5 = 0;
+                    m->setup_pending = 0;
                     m->mode[0] = 11;
                 } else {
                     m->mode[0] = 8;
@@ -1039,8 +1039,8 @@ void cmenu_update_camera(void)
     Vec center;
     Vec rot = { 0.0f, 0.0f, 0.0f };
 
-    rot.x = -(3.1415927f * (f32) m->unk1438 / 32768.0f);
-    rot.y = 3.1415927f * (f32) m->unk143C / 32768.0f;
+    rot.x = -(3.1415927f * (f32) m->cam_pitch / 32768.0f);
+    rot.y = 3.1415927f * (f32) m->cam_yaw / 32768.0f;
     rot_copy = rot;
     {
         Vec off = { 0.0f, 10.0f, 0.0f };
@@ -1195,7 +1195,7 @@ int cmenu_list_usable_skills(int formation, int slot)
     for (i = 0; i < SKILL_COUNT; i++) {
         const SkillDef* sk = skill_def_get(i);
 
-        if (sk != NULL && sk->unk0 != 0 && sk->unk0 <= mon->stats.level) {
+        if (sk != NULL && sk->req_level != 0 && sk->req_level <= mon->stats.level) {
             ok = 0;
             switch (sk->category) {
             case 0:
@@ -1707,20 +1707,20 @@ void cmenu_draw_3d(void)
 {
     CardMenu* m = &g_cmenu;
 
-    if ((!m->unk1459_b6 || !m->unk1459_b5) && m->mode[0] >= 3 && m->mode[0] < 8) {
+    if ((!m->rank_mode || !m->setup_pending) && m->mode[0] >= 3 && m->mode[0] < 8) {
         GXColor col = { 0x80, 0x80, 0, 0x80 };
         int i;
 
         for (i = 0; i < 3; i++) {
             int slot = battle_mon_model_slot(0, i);
 
-            cmenu_draw_preview_shadow(i, lbl_8017AA38[m->sel] == i ? (u32) m->glow / 2 + 0x40 : 0x80);
+            cmenu_draw_preview_shadow(i, cmenu_slot_order[m->sel] == i ? (u32) m->glow / 2 + 0x40 : 0x80);
             model_set_color_b(slot, 4, NULL);
         }
         col.r = col.r * m->glow / 128;
         col.g = col.g * m->glow / 128;
         col.b = col.b * m->glow / 128;
-        model_set_color_b(battle_mon_model_slot(0, lbl_8017AA38[m->sel]), 1, &col);
+        model_set_color_b(battle_mon_model_slot(0, cmenu_slot_order[m->sel]), 1, &col);
     }
 }
 
@@ -1817,7 +1817,7 @@ void cmenu_draw_hud(void)
             m->page_fade = t < 0x80 ? t : 0x80;
         }
     }
-    if (m->unk1459_b6 && m->unk1459_b5) {
+    if (m->rank_mode && m->setup_pending) {
         battle_intro_draw();
         return;
     }
@@ -1839,7 +1839,7 @@ void cmenu_draw_hud(void)
 
         m->summary_fade = t < 0x80 ? t : 0x80;
     }
-    if (!m->unk1459_b6) {
+    if (!m->rank_mode) {
         u16 codes[0x100];
         GXColor col;
         f32 w;
@@ -1869,7 +1869,7 @@ void cmenu_draw_hud(void)
     cmenu_draw_views();
     ui_boxes_draw(-1);
     cmenu_draw_text();
-    if (m->unk1459_b6) {
+    if (m->rank_mode) {
         battle_intro_draw();
     }
 }
@@ -2034,7 +2034,7 @@ void cmenu_draw_views(void)
                 cmenu_draw_monster_grid(a2);
             }
             if (a1 != 0) {
-                fn_800C3DE4(a1);
+                cmenu_draw_unit_view(a1);
             }
             if (a3 != 0) {
                 cmenu_draw_monster_detail(m->list[m->grid_col + (m->grid_top + m->grid_row) * 3], a3);
@@ -2043,7 +2043,7 @@ void cmenu_draw_views(void)
                 cmenu_draw_skill_help(a4);
                 cmenu_draw_equipped_skills(a4);
                 cmenu_draw_skill_list(a4);
-                fn_800C4250(a4);
+                cmenu_draw_skill_cursor(a4);
             }
             break;
         }
@@ -2117,7 +2117,7 @@ void cmenu_draw_challenge_scores(u8 alpha)
         n = ui_cells_format(0, 0x100, cells, "%d", army->marshal.level);
         ui_cells_draw(0, &ca, n, cells, (f32) (0xC6 - n * 10), 164.0f, 16.0f, 16.0f, 6.0f);
         for (i = 0; i < ARMY_MONSTERS; i++) {
-            mon = &army->monster[lbl_8017AA38[i]];
+            mon = &army->monster[cmenu_slot_order[i]];
             if (MON_IS_ROSTER(mon->id)) {
                 cmenu_draw_picture_tile(mon->id, 0x78, 0xBC + i * 0x48, 0x48, 0x48, color);
                 n = ui_cells_format(0, 0x100, cells, "%d", mon->stats.level);
@@ -2209,7 +2209,7 @@ void cmenu_draw_ranking(u8 alpha)
             n = ui_cells_format(0, 0x100, cells, "%d", e->marshal_level);
             ui_cells_draw(0, &c1, n, cells, (f32) (0x76 - n * 10), (f32) (0x74 + i * 0x50), 16.0f, 16.0f, 6.0f);
             for (j = 0; j < ARMY_MONSTERS; j++) {
-                em = &e->monster[lbl_8017AA38[j]];
+                em = &e->monster[cmenu_slot_order[j]];
                 if (MON_IS_ROSTER(em->id)) {
                     cmenu_draw_picture_tile(em->id, 0x80 + j * 0x50, 0x38 + i * 0x50, 0x50, 0x50, color);
                     n = ui_cells_format(0, 0x100, cells, "%d", em->level);
@@ -2284,13 +2284,13 @@ void cmenu_draw_formations(u8 alpha, u8 gray)
     }
     if (army_slot_build(&slot, m->side, m->cur, 1) != 0) {
         if (m->unit_view) {
-            sel = lbl_8017AA38[m->sel];
+            sel = cmenu_slot_order[m->sel];
         } else {
             sel = 3;
         }
         hud_draw_unit_panel(&slot, 0x10, 0x10, sel, m->detail_page, alpha);
         if (m->unit_view) {
-            fn_800C21E0(&slot.monster[sel], m->detail_page, m->skill_slot, &name, &desc);
+            cmenu_monster_msgs(&slot.monster[sel], m->detail_page, m->skill_slot, &name, &desc);
             if (name >= 0 && desc >= 0 && m->mode[0] == 2) {
                 int t = m->info_fade + 0x10;
 
@@ -2505,7 +2505,7 @@ void cmenu_draw_equipped_skills(u8 alpha)
         ca = tc1;
         cb = tc2;
     }
-    k = lbl_8017AA38[m->sel];
+    k = cmenu_slot_order[m->sel];
     if (f != NULL) {
         r = roster_get(m->side, f->monster[k]);
         if (r != NULL) {
@@ -2515,7 +2515,7 @@ void cmenu_draw_equipped_skills(u8 alpha)
                 ui_draw_icon_alpha(icons[j], 444.0f, (f32) (0x9D + j * 0x1B), 32.0f, 32.0f, (alpha >> 1) & 0x7F);
             }
             ui_draw_frame_alpha(1, 304.0f, 96.0f, 280.0f, 136.0f, alpha);
-            id = f->monster[lbl_8017AA38[m->sel]];
+            id = f->monster[cmenu_slot_order[m->sel]];
             if (MON_IS_ROSTER(id)) {
                 n = text_get_message(0x100, buf, MON_MSG(id, id + 0xB7));
                 sx = mh = 24.0f;
@@ -2588,7 +2588,7 @@ void cmenu_draw_skill_help(u8 alpha)
     if (m->mode[0] == 6) {
         f = formation_get(m->side, m->cur);
         if (f != NULL && f->marshal < MARSHAL_COUNT) {
-            r = roster_get(m->side, f->monster[lbl_8017AA38[m->sel]]);
+            r = roster_get(m->side, f->monster[cmenu_slot_order[m->sel]]);
             if (r != NULL) {
                 id = r->skill[m->skill_slot].id;
             }
@@ -2740,7 +2740,7 @@ int cmenu_draw_codes_fit(int count, u16* codes, u32 color, u32 shadow, f32 x, f3
     return 1;
 }
 
-void fn_800C4250(u8 alpha)
+void cmenu_draw_skill_cursor(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
     u32 color = alpha | 0x808000;
@@ -2827,14 +2827,14 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
     return 1;
 }
 
-void fn_800C3DE4(u8 alpha)
+void cmenu_draw_unit_view(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
     ArmySlot a;
     int x2;
 
     if (army_slot_build(&a, m->side, m->cur, 1) != 0) {
-        hud_draw_unit_panel(&a, 0x10, 0x10, lbl_8017AA38[m->sel], m->detail_page, alpha);
+        hud_draw_unit_panel(&a, 0x10, 0x10, cmenu_slot_order[m->sel], m->detail_page, alpha);
         hud_draw_tile_cursor(1, 0x1D, 0x15A, 0xFE, 0x50, alpha);
     }
     if (ui_box_moving(0) == 0) {
@@ -2883,7 +2883,7 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
         }
 
         hud_draw_unit_panel(&a, 0x10, 0x10, 0, m->detail_page, alpha);
-        fn_800C21E0(mon, m->detail_page, m->skill_slot, &name, &desc);
+        cmenu_monster_msgs(mon, m->detail_page, m->skill_slot, &name, &desc);
         if (name >= 0 && desc >= 0 && m->mode[0] == 5) {
             int t = m->info_fade + 0x10;
 
@@ -3233,15 +3233,15 @@ void cmenu_draw_text(void)
 
     ui_text_block_clear(tb);
     if (g_cmenu.page_fade < 0x80) {
-        fn_800C243C(tb, 1, 0x80 - m->page_fade);
+        cmenu_build_text_page(tb, 1, 0x80 - m->page_fade);
     }
     if (m->page_fade != 0) {
-        fn_800C243C(tb, 0, m->page_fade);
+        cmenu_build_text_page(tb, 0, m->page_fade);
     }
     ui_text_block_draw(tb, 0x1D0, 0x150, 0, 1);
 }
 
-void fn_800C243C(TextBlock* block, int page, u8 alpha)
+void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
 {
     CardMenu* m = &g_cmenu;
     u8 mode;
@@ -3250,7 +3250,7 @@ void fn_800C243C(TextBlock* block, int page, u8 alpha)
     u32 t;
 
     mode = m->mode[page];
-    t = lbl_8017AA38[m->sel];
+    t = cmenu_slot_order[m->sel];
     if (mode < CARD_MENU_PAGES) {
         row = cmenu_rows[mode];
         for (i = 0; i < CARD_MENU_ROWS; i++, row++) {
@@ -3384,7 +3384,7 @@ int cmenu_draw_ranking_if_any(void)
     return found;
 }
 
-void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
+void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
 {
     const MonsterDef* def;
     MonsterRoster* roster;

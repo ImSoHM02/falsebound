@@ -204,7 +204,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MarshalDef, sizeof(MarshalDef) == 0xA);
  * code in stats_compute).
  */
 typedef struct SkillDef {
-    /* 0x00 */ u8 unk0;
+    /* 0x00 */ u8 req_level;       /* level a monster needs to carry the card, 0 = never (cmenu_list_usable_skills) */
     /* 0x01 */ u8 category : 4;    /* high nibble: 0 = permanent stat card (adds to the monster), non-zero = usable item/spell */
     /* 0x01 */ u8 target_mode : 4; /* low nibble: 0 = one monster, 1 = all three, 2 = (revive) */
     /* 0x02 */ u8 effect;          /* 0 heal %, 1 revive, 8..10 other; see map_item_apply */

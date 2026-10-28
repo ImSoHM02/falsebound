@@ -115,11 +115,11 @@ typedef struct DrawQuadLayered {
     /* 0x04 */ u32 next;     /* ordering-table link (GfxPrim.next), 0 when built */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ DrawQuadTex tex0;
     /* 0x1C */ f32 x0;

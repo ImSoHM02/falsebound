@@ -145,12 +145,12 @@ static const u8 effect_rodata_head[0x6C] = {
  * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console), 4 rows of 7 entries
  * { button mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry (a string of
  * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
- * the skill (lbl_801BF6F0[i], filled by battle_menu_row_build); an unused entry has no name and the message index 0x8000.
+ * the skill (battle_menu_skill_codes[i], filled by battle_menu_row_build); an unused entry has no name and the message index 0x8000.
  * The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the console's
  * table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: battle_turn_step takes a
  * button only for entries with a name, so the battle would wait in phase 5 for ever.)
  */
-extern u16 lbl_801BF6F0[3][0x28];
+extern u16 battle_menu_skill_codes[3][0x28];
 #define effect_menu_str(off) ((void*) &effect_rodata_head[off])
 static BattleMenuRow battle_menu[4] = {
     { {
@@ -163,9 +163,9 @@ static BattleMenuRow battle_menu[4] = {
         { 0x0200, 1, 1, 0x00, effect_menu_str(0x44), 0x003B, 0x0000 },
     } },
     { {
-        { 0x0100, 1, 0, 0x00, (u16*)lbl_801BF6F0[0], 0x4000, 0x0000 },
-        { 0x0800, 1, 3, 0x00, (u16*)lbl_801BF6F0[1], 0x4000, 0x0000 },
-        { 0x0400, 1, 2, 0x00, (u16*)lbl_801BF6F0[2], 0x4000, 0x0000 },
+        { 0x0100, 1, 0, 0x00, (u16*)battle_menu_skill_codes[0], 0x4000, 0x0000 },
+        { 0x0800, 1, 3, 0x00, (u16*)battle_menu_skill_codes[1], 0x4000, 0x0000 },
+        { 0x0400, 1, 2, 0x00, (u16*)battle_menu_skill_codes[2], 0x4000, 0x0000 },
         { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x003C, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
@@ -193,7 +193,7 @@ static BattleMenuRow battle_menu[4] = {
 #undef effect_menu_str
 
 BattleState g_battle;
-u16 lbl_801BF6F0[3][0x28];
+u16 battle_menu_skill_codes[3][0x28];
 
 /* @fn battle_enter */
 void battle_enter(s32 flags, s32 arena, s32 story)
@@ -223,11 +223,11 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->skill_slot = 0;
     b->excluded = 0;
     b->roll_mask = 0;
-    b->unk3F0 = -1;
+    b->fx_slot = -1;
     b->unk3F4 = 0;
     b->unk3F8 = 0;
     b->unk3FC = 0;
-    b->unk3FD = 0;
+    b->info_row = 0;
     b->arena = arena;
     b->story = story;
     b->order_head = 0;
@@ -577,10 +577,10 @@ void battle_cam_setup(void)
     s32 i;
     s32 j;
 
-    b->unk416[0] = 3;
-    b->unk416[1] = 1;
-    b->unk416[2] = 0;
-    b->unk416[3] = 0;
+    b->cam_pos_idx[0] = 3;
+    b->cam_pos_idx[1] = 1;
+    b->cam_pos_idx[2] = 0;
+    b->cam_pos_idx[3] = 0;
     b->cam_min = 140.0f;
     {
         Vec c = { 0.0f, 15.0f, 0.0f };
@@ -610,7 +610,7 @@ void battle_cam_setup(void)
             }
             break;
         }
-        b->unk416[0] = 2;
+        b->cam_pos_idx[0] = 2;
     }
     for (i = 0; i < 10; i++) {
         for (j = 0; j < 3; j++) {
@@ -1713,8 +1713,8 @@ void battle_turn_step(s32 side, s32 mon)
                 ms = battle_mon_model_slot(side, mon);
                 sel = b->targets;
                 model_play_set(ms, 1);
-                b->unk3F0 = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->roll_mask = 0;
                 while (battle_mask_pop(&sel, &s, &m) != 0) {
                     if (battle_target_dodges(side, mon, s, m) != 0) {
@@ -1882,8 +1882,8 @@ void battle_turn_step(s32 side, s32 mon)
                     ms = battle_mon_model_slot(side, mon);
                     all = b->targets;
                     model_play_set(ms, 3);
-                    b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                    effect_set_delay(b->unk3F0, 1);
+                    b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                    effect_set_delay(b->fx_slot, 1);
                     b->roll_mask = 0;
                     while (battle_mask_pop(&all, &s, &m) != 0) {
                         if (battle_special_attack_lands(side, mon, s, m) != 0) {
@@ -1963,8 +1963,8 @@ void battle_turn_step(s32 side, s32 mon)
                 if (lk < 3) {
                     mask |= (1 << lk) << (side * 8);
                 }
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, mask);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, mask);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x2B;
         case 0x2B:
                 if (battle_run_special_attack(side, mon, b->targets) != 0) {
@@ -2005,8 +2005,8 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x2E:
                 ms = battle_mon_model_slot(side, mon);
                 model_play_set(ms, 3);
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x2F;
         case 0x2F:
                 if (battle_run_heal_percent(side, mon, b->targets) != 0) {
@@ -2054,8 +2054,8 @@ void battle_turn_step(s32 side, s32 mon)
             ms = battle_mon_model_slot(side, mon);
             all = b->targets;
             model_play_set(ms, 3);
-            b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-            effect_set_delay(b->unk3F0, 1);
+            b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+            effect_set_delay(b->fx_slot, 1);
             b->roll_mask = 0;
             while (battle_mask_pop(&all, &s, &m) != 0) {
                 if (battle_special_lands(side, mon, s, m) != 0) {
@@ -2103,8 +2103,8 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x36:
                 ms = battle_mon_model_slot(side, mon);
                 model_play_set(ms, 3);
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x37;
         case 0x37:
                 if (battle_run_revive_plain(side, mon, b->targets) != 0) {
@@ -2145,8 +2145,8 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x3A:
                 ms = battle_mon_model_slot(side, mon);
                 model_play_set(ms, 3);
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x3B;
         case 0x3B:
                 if (battle_run_attack(side, mon, b->targets) != 0) {
@@ -2187,8 +2187,8 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x3E:
                 ms = battle_mon_model_slot(side, mon);
                 model_play_set(ms, 3);
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x3F;
         case 0x3F:
                 if (battle_run_initiative(side, mon, b->targets) != 0) {
@@ -2229,8 +2229,8 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x42:
                 ms = battle_mon_model_slot(side, mon);
                 model_play_set(ms, 3);
-                b->unk3F0 = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x43;
         case 0x43:
                 if (battle_run_energy(side, mon, b->targets) != 0) {
@@ -2459,8 +2459,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x4F;
         case 0x4F:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x50;
         case 0x50:
                 if (battle_run_heal(side, mon, b->targets) != 0) {
@@ -2502,8 +2502,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x53;
         case 0x53:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x54;
         case 0x54:
                 if (battle_run_revive(side, mon, b->targets) != 0) {
@@ -2545,8 +2545,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x57;
         case 0x57:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x58;
         case 0x58:
                 if (battle_run_damage(side, mon, b->targets) != 0) {
@@ -2588,8 +2588,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x5B;
         case 0x5B:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x5C;
         case 0x5C:
                 if (battle_run_skill_status(side, mon, b->targets) != 0) {
@@ -2644,9 +2644,9 @@ void battle_turn_step(s32 side, s32 mon)
                             mask |= (1 << v) << (side * 8);
                         }
                     }
-                    b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
+                    b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, mask, b->acting_latch);
                 }
-                effect_set_delay(b->unk3F0, 1);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x60;
         case 0x60:
                 if (battle_run_buff(side, mon, b->targets) != 0) {
@@ -2688,8 +2688,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x63;
         case 0x63:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x64;
         case 0x64:
                 if (battle_run_debuff(side, mon, b->targets) != 0) {
@@ -2768,8 +2768,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x67;
         case 0x67:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x68;
         case 0x68:
                 if (battle_run_summon_targets(side, mon, b->unk3FC) != 0) {
@@ -2783,7 +2783,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         case 0x69:
             if (snd_group_loaded(b->unk3FC + side * 3 + 1) != 0 && dvd_any_pending() == 0) {
-                effect_slot_set_pause(b->unk3F0, 0);
+                effect_slot_set_pause(b->fx_slot, 0);
                 battle_cam_fit_positions();
                 battle_cam_place(0, 0, 0);
                 b->phase = 0x6A;
@@ -2792,7 +2792,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x6A:
-            if (effect_slot_status(b->unk3F0) == 0) {
+            if (effect_slot_status(b->fx_slot) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 battle_queue_advance();
@@ -2841,8 +2841,8 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = 0x6C;
         case 0x6C:
                 sk = skill_def_get(st->skill[b->skill_slot].id);
-                b->unk3F0 = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
-                effect_set_delay(b->unk3F0, 1);
+                b->fx_slot = effect_start_simple(1, sk->fxm.w.fx_module, sk->fxm.b.fx_arg, b->targets, b->acting_latch);
+                effect_set_delay(b->fx_slot, 1);
                 b->phase = 0x6D;
         case 0x6D:
                 if (battle_run_summon(side, mon, 0) != 0) {
@@ -2870,7 +2870,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case 0x70:
-            if (effect_slot_status(b->unk3F0) == 0) {
+            if (effect_slot_status(b->fx_slot) == 0) {
                 b->fl.hud4 = 1;
                 BC_WAIT();
                 battle_queue_advance();
@@ -2972,14 +2972,14 @@ void battle_turn_step(s32 side, s32 mon)
                 }
                 if (handled == 0) {
                     if (rep & 0x3000C) {
-                        cur = b->unk3FD;
+                        cur = b->info_row;
                         v = 1;
                         if (rep & 0x10008) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
-                        b->unk3FD = t;
+                        b->info_row = t;
                         snd_play(0x9006);
                         return;
                     }
@@ -4100,7 +4100,7 @@ s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
     u32 anim;
 
     am = &b->side[side].monster[mon];
-    anim = (u16) effect_slot_age(b->unk3F0);
+    anim = (u16) effect_slot_age(b->fx_slot);
     side = side * 3 + 1;
     side = mon + side;
     if (am->slot == NULL) {
@@ -4145,7 +4145,7 @@ s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
     u16 anim;
     s32 i;
 
-    anim = effect_slot_age(b->unk3F0);
+    anim = effect_slot_age(b->fx_slot);
     if (snd_group_loaded(0) == 0) {
         return 0;
     }
@@ -4182,16 +4182,16 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     switch (mode) {
     case 0:
         battle_mask_filter(1, 0xFFFF);
-        eye = arena->cam_pos_a[b->unk416[0]][b->unk416[1]];
+        eye = arena->cam_pos_a[b->cam_pos_idx[0]][b->cam_pos_idx[1]];
         PSVECSubtract(&center, &eye, &eye);
         PSVECNormalize(&eye, &eye);
-        PSVECScale(&eye, &eye, b->cam[b->unk416[0]][b->unk416[1]]);
+        PSVECScale(&eye, &eye, b->cam[b->cam_pos_idx[0]][b->cam_pos_idx[1]]);
         PSVECSubtract(&center, &eye, &eye);
         break;
     case 1:
         mask_a = battle_mask_filter(1, 0xFF);
         mask_b = battle_mask_filter(1, 0xFF00);
-        eye = arena->cam_pos_b[b->unk416[2]];
+        eye = arena->cam_pos_b[b->cam_pos_idx[2]];
         if (target_mask != 0) {
             battle_mask_center(target_mask, &center);
             battle_cam_frame(mask_a, mask_b, &eye, &center, 0.0f);
@@ -4200,7 +4200,7 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     case 2: {
         s32 mb = battle_mask_filter(1, 0xFF00);
         s32 ma = battle_mask_filter(1, 0xFF);
-        eye = arena->cam_pos_c[b->unk416[3]];
+        eye = arena->cam_pos_c[b->cam_pos_idx[3]];
         if (target_mask != 0) {
             battle_mask_center(target_mask, &center);
             battle_cam_frame(mb, ma, &eye, &center, 0.0f);
@@ -4388,25 +4388,25 @@ void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
     switch (which) {
     case 0:
         for (;;) {
-            b->unk416[0] = (10 + b->unk416[0] + d0) % 10;
-            b->unk416[1] = (3 + b->unk416[1] + d1) % 3;
-            if (arena->cursor_mask[b->unk416[1]] & (1 << b->unk416[0])) {
+            b->cam_pos_idx[0] = (10 + b->cam_pos_idx[0] + d0) % 10;
+            b->cam_pos_idx[1] = (3 + b->cam_pos_idx[1] + d1) % 3;
+            if (arena->cursor_mask[b->cam_pos_idx[1]] & (1 << b->cam_pos_idx[0])) {
                 break;
             }
         }
         break;
     case 1:
         for (;;) {
-            b->unk416[2] = (5 + b->unk416[2] + d0) % 5;
-            if (arena->cursor_mask_b & (1 << b->unk416[2])) {
+            b->cam_pos_idx[2] = (5 + b->cam_pos_idx[2] + d0) % 5;
+            if (arena->cursor_mask_b & (1 << b->cam_pos_idx[2])) {
                 break;
             }
         }
         break;
     case 2:
         do {
-            b->unk416[3] = (5 + b->unk416[3] + d0) % 5;
-        } while (!(arena->cursor_mask_c & (1 << b->unk416[3])));
+            b->cam_pos_idx[3] = (5 + b->cam_pos_idx[3] + d0) % 5;
+        } while (!(arena->cursor_mask_c & (1 << b->cam_pos_idx[3])));
         break;
     }
 }
@@ -4414,7 +4414,7 @@ void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
 /* @fn battle_cam_push_out_cur */
 void battle_cam_push_out_cur(f32 depth)
 {
-    battle_cam_push_out(g_battle.unk416[0], g_battle.unk416[1], depth);
+    battle_cam_push_out(g_battle.cam_pos_idx[0], g_battle.cam_pos_idx[1], depth);
 }
 
 /* @fn battle_cam_push_out */
@@ -5282,9 +5282,9 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     if (battle_mask_pop(&mask_b, &tside, &tmon) != 0) {
         found = 1;
     }
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         if (found != 0) {
-            r = effect_slot_result(b->unk3F0);
+            r = effect_slot_result(b->fx_slot);
             battle_mon_anim(tside, tmon, r);
         }
         battle_mon_cues(1, side, mon);
@@ -5624,8 +5624,8 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     s32 slot;
     s32 busy;
 
-    if (effect_slot_status(b->unk3F0) != 0) {
-        r = effect_slot_result(b->unk3F0);
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
             battle_mon_anim(tside, tmon, r);
         }
@@ -5640,7 +5640,7 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
             mask_copy = mask;
             mask2 = b->excluded | (mask_extra & ~mask);
             while (battle_mask_pop(&mask_copy, &tside, &tmon) != 0) {
-                fn_800B6414(side, mon, tside, tmon);
+                battle_fx_special_attack_weaken(side, mon, tside, tmon);
             }
             while (battle_mask_pop(&mask2, &tside, &tmon) != 0) {
                 battle_popup_spawn(0, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
@@ -5656,8 +5656,8 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     return 0;
 }
 
-/* @fn fn_800B6414 */
-void fn_800B6414(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_special_attack_weaken */
+void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
     const struct MonsterDefFx* fx;
@@ -5776,8 +5776,8 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
     s32 slot;
     s32 busy;
 
-    if (effect_slot_status(b->unk3F0) != 0) {
-        r = effect_slot_result(b->unk3F0);
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
             battle_mon_anim(tside, tmon, r);
         }
@@ -5790,7 +5790,7 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
         }
         if (busy == 0) {
             while (battle_mask_pop(&mask, &tside, &tmon) != 0) {
-                fn_800B5EF8(side, mon, tside, tmon);
+                battle_fx_special_attack(side, mon, tside, tmon);
             }
             return 1;
         }
@@ -5798,8 +5798,8 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
     return 0;
 }
 
-/* @fn fn_800B5EF8 */
-void fn_800B5EF8(s32 side, s32 mon, s32 tside, s32 tmon)
+/* @fn battle_fx_special_attack */
+void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* bs;
     BattleMonster* am;
@@ -5906,7 +5906,7 @@ s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = g_battle.excluded;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -5978,7 +5978,7 @@ s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
     rest = mask & ~mask_b;
     sub = mask_b;
     mask2 = g_battle.excluded | rest;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -6031,7 +6031,7 @@ s32 battle_run_revive_plain(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = g_battle.excluded;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -6082,7 +6082,7 @@ s32 battle_run_attack(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = g_battle.excluded;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -6103,7 +6103,7 @@ s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = g_battle.excluded;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -6124,7 +6124,7 @@ s32 battle_run_energy(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = g_battle.excluded;
-    if (effect_slot_status(g_battle.unk3F0) != 0) {
+    if (effect_slot_status(g_battle.fx_slot) != 0) {
         battle_mon_cues(3, side, mon);
         return 0;
     }
@@ -6198,7 +6198,7 @@ s32 battle_run_heal(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
@@ -6244,7 +6244,7 @@ s32 battle_run_revive(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
@@ -6305,8 +6305,8 @@ s32 battle_run_damage(s32 side, s32 mon, s32 mask)
 
     mask_copy = mask;
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
-        r = effect_slot_result(b->unk3F0);
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
         while (battle_mask_pop(&mask_copy, &tside, &tmon) != 0) {
             battle_mon_anim(tside, tmon, r);
         }
@@ -6433,7 +6433,7 @@ s32 battle_run_skill_status(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
@@ -6483,7 +6483,7 @@ s32 battle_run_buff(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
@@ -6577,7 +6577,7 @@ s32 battle_run_debuff(s32 side, s32 mon, s32 mask)
     s32 tmon;
 
     mask2 = b->excluded;
-    if (effect_slot_status(b->unk3F0) != 0) {
+    if (effect_slot_status(b->fx_slot) != 0) {
         battle_skill_cues(side, mon, b->skill_slot);
         return 0;
     }
@@ -6620,12 +6620,12 @@ s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
     BattleState* b = &g_battle;
     s32 r;
 
-    if (effect_slot_status(b->unk3F0) != 0) {
-        r = effect_slot_result(b->unk3F0);
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
         battle_skill_cues(side, arg, b->skill_slot);
         if (r == 1) {
             battle_fx_summon_targets(side, mon);
-            effect_slot_set_pause(b->unk3F0, 1);
+            effect_slot_set_pause(b->fx_slot, 1);
             return 1;
         }
         return 0;
@@ -6640,8 +6640,8 @@ s32 battle_run_summon(s32 side, s32 arg, s32 mon)
     BattleState* b = &g_battle;
     s32 r;
 
-    if (effect_slot_status(b->unk3F0) != 0) {
-        r = effect_slot_result(b->unk3F0);
+    if (effect_slot_status(b->fx_slot) != 0) {
+        r = effect_slot_result(b->fx_slot);
         battle_skill_cues(side, arg, b->skill_slot);
         if (r == 1) {
             battle_fx_summon(side, mon);
@@ -7157,13 +7157,13 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
                     mask |= 1 << i;
                 }
                 if (sk->max_uses != 0) {
-                    n = text_format_codes(0x28, lbl_801BF6F0[i], 0, "%d ", st->skill[i].uses);
+                    n = text_format_codes(0x28, battle_menu_skill_codes[i], 0, "%d ", st->skill[i].uses);
                 } else {
-                    n = text_format_codes(0x28, lbl_801BF6F0[i], 0, "- ");
+                    n = text_format_codes(0x28, battle_menu_skill_codes[i], 0, "- ");
                 }
-                battle_menu[1].e[i].text = (n + text_get_message(0x28 - n, &lbl_801BF6F0[i][n], id + 0x552)) | 0x4000;
+                battle_menu[1].e[i].text = (n + text_get_message(0x28 - n, &battle_menu_skill_codes[i][n], id + 0x552)) | 0x4000;
             } else {
-                lbl_801BF6F0[i][0] = 0x8000;
+                battle_menu_skill_codes[i][0] = 0x8000;
                 battle_menu[1].e[i].text = 0x8000;
             }
         }
@@ -8045,7 +8045,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         }
     }
     hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
-    fn_800C21E0(&tmp.monster[row], b->unk3FC, b->unk3FD, &px, &py);
+    cmenu_monster_msgs(&tmp.monster[row], b->unk3FC, b->info_row, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_MENU) {
         s32 v = b->marker_fade + 0x10;
 
@@ -8057,7 +8057,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     }
     fade_alpha = (b->marker_fade * fade_alpha) / 128;
     if (b->marker_fade != 0) {
-        cmenu_draw_info_window(b->unk3FC, b->unk3FD, px, py, fade_alpha);
+        cmenu_draw_info_window(b->unk3FC, b->info_row, px, py, fade_alpha);
     }
     if (b->phase == BATTLE_PHASE_MENU) {
         hud_draw_tile_cursor(0, 0x18, 0x102, 0x18, 0x50, alpha);
@@ -8080,7 +8080,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
             x = 0x16;
             w = 0x10C;
             h = 0x20;
-            y = b->unk3FD * 0x1C + 0xFE;
+            y = b->info_row * 0x1C + 0xFE;
         }
         ui_box_queue_now(0, b->hud_rect[0] + 2, b->hud_rect[1] + 2, b->hud_rect[2] - 4, b->hud_rect[3] - 4, x + 2, y + 2,
                     w - 4, h - 4, color);

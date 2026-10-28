@@ -48,7 +48,7 @@ typedef struct BattleMonster {
         u8 flags29;                /* bits 7,6,4,5 set at init; bit 3 = damage is halved (battle_fx_damage) */
         struct {
 #ifndef TARGET_PC
-            u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special attack (3 = none, fn_800B5EF8) */
+            u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special attack (3 = none, battle_fx_special_attack) */
             u8 link_b : 2;         /* bits 5,4: second ally */
             u8 guard : 1;          /* bit 3: guarding, damage halved; cleared after a hit (battle_fx_attack_basic) */
             u8 unused : 3;
@@ -107,7 +107,7 @@ typedef struct BattleMonster {
         struct {
 #ifndef TARGET_PC
             u8 immune : 1;         /* bit 7: statuses 4..7 cannot be applied (battle_apply_status) */
-            u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (fn_800B6414) */
+            u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (battle_fx_special_attack_weaken) */
             u8 unused : 6;
 #else
             /* PC: reversed, as f29 (read only through the bit-fields today; kept in the console's places like the others) */
@@ -189,7 +189,7 @@ typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
     /* 0x324 */ s32 hud_rect[4];      /* x, y, w, h of the selection frame the HUD last drew (battle_draw_action_hud slides it to the new one) */
-    /* 0x334 */ f32 cam[10][3];       /* camera distance per grid viewpoint [column unk416[0]][row unk416[1]]: battle_cam_setup sets it from ArenaDef.cam_pos_a to cam_center, battle_cam_push_out clamps it, battle_cam_place mode 0 uses it */
+    /* 0x334 */ f32 cam[10][3];       /* camera distance per grid viewpoint [column cam_pos_idx[0]][row cam_pos_idx[1]]: battle_cam_setup sets it from ArenaDef.cam_pos_a to cam_center, battle_cam_push_out clamps it, battle_cam_place mode 0 uses it */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (battle_queue_next) */
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (battle_cam_push_out) */
@@ -203,11 +203,11 @@ typedef struct BattleState {
     /* 0x3E4 */ s32 skill_slot;       /* which of the acting monster's three skills is used (index * 2 into its skill pairs) */
     /* 0x3E8 */ s32 excluded;         /* monsters the target filter allowed but not picked (ORed with acting_latch and targets for the camera framing) */
     /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
-    /* 0x3F0 */ s32 unk3F0;           /* -1 at init */
+    /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result; effect_slot_status / _result poll it); -1 at init */
     /* 0x3F4 */ s32 unk3F4;           /* side of the monster whose command window is open (battle_draw_action_hud) */
     /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
     /* 0x3FC */ u8 unk3FC;
-    /* 0x3FD */ u8 unk3FD;
+    /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (phase 0x7E, up and down; cmenu_monster_msgs idx) */
     /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of battle_enter */
     /* 0x3FF */ u8 story;             /* 0..2, argument 2 of battle_enter */
     /* 0x400 */ u8 order_head;
@@ -230,7 +230,7 @@ typedef struct BattleState {
     /* 0x413 */ u8 hud_dim;           /* 0..0x80: brightness the battle HUD draws with (battle_fill_rect / battle_draw_highlight_bar scale their colours by it when asked) */
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (battle_popup_draw) */
     /* 0x415 */ u8 winner;            /* returned by battle_get_winner (region A scene code compares it with 0 and 1) */
-    /* 0x416 */ u8 unk416[4];
+    /* 0x416 */ u8 cam_pos_idx[4];    /* camera viewpoint: [0] column 0..9 and [1] row 0..2 of arena cam_pos_a, [2] cam_pos_b index, [3] cam_pos_c index (battle_cam_cursor_step) */
     /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (battle_intro_update advances it, battle_draw_intro draws it) */
     /* 0x41B */ u8 dbg_overlay_saved; /* dbg_overlay_get() at battle init, given back to dbg_overlay_set later */
     /* 0x41C */ union {

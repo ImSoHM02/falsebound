@@ -1504,9 +1504,9 @@ void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* c
         q.tag = 0x48;
         q.layers = 1;
         q.extra = 0;
-        q.unkC = 0x9D9DB;
-        q.unk8 = 0;
-        q.unk4 = 0;
+        q.vtx_prog_lo = 0x9D9DB;
+        q.vtx_prog_hi = 0;
+        q.next = 0;
         q.flags |= 0x40000;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
         prim_set_mtx((GfxPrim*) &q, 2);
@@ -1572,9 +1572,9 @@ void model_pass_clear_quad(s32 restore)
         q.tag = 0x48;
         q.layers = 1;
         q.extra = 0;
-        q.unkC = 0x9D9DB;
-        q.unk8 = 0;
-        q.unk4 = 0;
+        q.vtx_prog_lo = 0x9D9DB;
+        q.vtx_prog_hi = 0;
+        q.next = 0;
         q.flags |= 0x50000;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 2, 0);
         prim_set_mtx((GfxPrim*) &q, 2);
