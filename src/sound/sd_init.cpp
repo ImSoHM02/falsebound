@@ -229,7 +229,7 @@ int sd_init(void)
         g_sd->stereo = 0;
     }
     AXSetMode(0);
-    fn_800DB978(0, 0x30);
+    sd_set_voice_limits(0, 0x30);
     sd_set_volume_b(0x7F);
     sd_set_volume_a(0x7F);
     sd_set_volume_c(0x7F);

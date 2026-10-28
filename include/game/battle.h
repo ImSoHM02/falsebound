@@ -41,14 +41,14 @@ s32 battle_model_set_rot(s32 mask, Vec* rot);             /* model_set_rot: set 
 s32 battle_model_get_rot(s32 mask, Vec* out);             /* model_get_rot: get the model rotation */
 s32 battle_mask_center(s32 mask, Vec* out);             /* mean of model_get_center (bounds centre) over all monsters of mask; 0 if none had one */
 s32 battle_model_center(s32 mask, Vec* out);             /* model_get_center: bounds centre of the model */
-s32 fn_800AD180(s32 mask, Vec* out);             /* fn_800AD20C(monster, facing the way the battle camera looks, out) */
+s32 fn_800AD180(s32 mask, Vec* out);             /* battle_mon_edge_point(monster, facing the way the battle camera looks, out) */
 
 /*
  * Positions of the monsters on the arena. A side's three monsters stand side by side (monster 1 to the right of
  * monster 0, monster 2 to the left, monster 0 in front), spaced by their model sizes (MonsterDef.size_x / size_z are
  * tenths of a unit, hence / 20 for half an extent); side 1 is the mirror image.
  */
-s32 fn_800AD20C(s32 side, s32 mon, Vec* rot, Vec* out); /* arena position of the monster plus half its model size rotated by rot (NULL = the model's own rotation); 0 on bad input */
+s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out); /* arena position of the monster plus half its model size rotated by rot (NULL = the model's own rotation); 0 on bad input */
 s32 battle_mon_place(s32 side, s32 mon, Vec* out);           /* the monster's place in the formation, 1 = ok */
 s32 battle_mon_put_in_place(s32 side, s32 mon);                     /* put the monster's model on its place in the formation (model_set_pos) */
 
@@ -61,11 +61,11 @@ s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, 
 
 /*
  * Monster filters. flags: bit 0 alive, bit 1 defeated, bits 3..9 monster class == flag index - 3
- * (battle_mon_is_class), bit 10 has an active trait (fn_800B786C).
+ * (battle_mon_is_class), bit 10 has an active trait (battle_mon_has_night_adept).
  */
 s32 battle_mask_filter(s32 flags, s32 mask); /* the monsters of mask that pass the filter, as a mask */
 s32 battle_mon_filter(s32 flags, s32 side, s32 mon); /* 1 if the monster passes the filter */
-s32 fn_800B786C(s32 side, s32 mon);
+s32 battle_mon_has_night_adept(s32 side, s32 mon);
 s32 battle_mon_is_class(s32 side, s32 mon, s32 cls);
 s32 battle_mon_is_down(s32 side, s32 mon);
 s32 battle_mon_is_alive(s32 side, s32 mon);
@@ -83,14 +83,14 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
 void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color);       /* line (x0, y0)-(x1, y1) of the given width (gfx_set_line_width) with an RGBA colour */
 void battle_draw_action_hud(u8 alpha, u8 fade_alpha); /* action HUD: the acting side's formation window, the selection marker and the sliding selection frame */
 void fn_800C21E0(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc); /* (card_menu.c) message ids of the selected monster's marker window, -1 = none; must match include/game/card_menu.h */
-void fn_800C204C(int kind, int flag, int msg_a, int msg_b, u8 alpha);      /* (card_menu.c) draw the marker window; must match include/game/card_menu.h */
+void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha);      /* (card_menu.c) draw the marker window; must match include/game/card_menu.h */
 void battle_draw_command_banner(u8 alpha);     /* command banner: window and text for the selected monster (name, class, skill name or a fixed message) */
 s32 battle_intro_draw(void);          /* draw the intro transition if it is running (1) */
 s32 battle_intro_update(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 battle_intro_reset(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
 s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
-s32 fn_800B0110(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
-s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* fn_800B0110 with the whole image */
+s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
+s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex_u8 with the whole image */
 s32 battle_draw_image(u8 kind, u8 id, s32 flag, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
@@ -167,7 +167,7 @@ void battle_fx_heal(s32 side, s32 mon, s32 tside, s32 tmon); /* heal skill: hp +
 s32 battle_run_heal(s32 side, s32 mon, s32 mask);
 void battle_add_exp(s32 side, s32 mon, s32 v);
 void battle_affinity_drift(s32 side, s32 mon, s32 a, s32 b);
-void fn_800C0F48(s32 side, s32 mon, s32 v);
+void battle_note_event(s32 side, s32 mon, s32 v);
 void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect: add to or remove from the target's energy */
 s32 battle_run_energy(s32 side, s32 mon, s32 mask);
 void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon); /* monster special effect on the target's MonsterStats.initiative */
@@ -225,8 +225,8 @@ s32 battle_marshal_regrow(s32 side); /* recompute the marshal record at its disp
 void battle_exp_catch_up(s32 side); /* experience catch-up: the monsters listed in BattleSide.unkD5 get experience to reach the lead monster's (BattleSide.unkD6), via battle_add_exp; they all drop to 0 hp if the lead is defeated */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask); /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
 s32 battle_compare(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
-s32 fn_800BB224(s32 side, s32 mon); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by battle_ai_choose but unused */
-s32 fn_800BB2BC(s32 side, s32 mon); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done); the arguments are unused */
+s32 battle_ai_maybe_wait(s32 side, s32 mon); /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by battle_ai_choose but unused */
+s32 battle_ai_maybe_guard(s32 side, s32 mon); /* AI: 1 in 6 chance to switch BattleState.phase to 0xB (1 = done); the arguments are unused */
 s32 battle_ai_skill_card(s32 side, s32 mon); /* AI: look through the monster's skill cards (not heal-only or revive types), 1 in 3 chance for each usable one to be chosen: sets the target mask (BattleState.unk3D8), the skill slot and phase 0x12; 1 if one was chosen */
 s32 battle_ai_special(s32 side, s32 mon); /* AI: 1 in 3 chance to use the monster's special attack (fx.target_kind 2 and 4 never, 3 only if it targets the enemy or has a value): sets the target mask, phase 0x12; 1 if chosen */
 s32 battle_ai_attack(s32 side, s32 mon); /* AI: attack the weakest enemy below 30 percent hp, else (1 in 3) the strongest, else a random one: sets the target mask and phase 0x12; 0 if no target */
@@ -241,7 +241,7 @@ void battle_enter(s32 flags, s32 arena, s32 story); /* battle scene enter: reset
 void battle_turn_step(s32 side, s32 mon); /* one frame of the acting monster's turn (BattleState.phase machine: command menus, target selection, special attacks, skills, combinations, defend, flee and the other phases up to 0x7E) */
 void battle_update(void); /* battle scene update: input, HUD fades, turn queue and effect bookkeeping, results (phases 0x7F..0x83), then battle_turn_step for the acting monster */
 void battle_exit(void); /* battle scene exit: asset filter reset, restores the debug level and the step flag */
-s32 fn_800C0604(MonsterStats* st); /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
+s32 battle_has_special_card(MonsterStats* st); /* 1 if one of the monster's equipped skill cards is a permanent stat card of sub effect 2 */
 void battle_apply_traits(s32 flags, s32 side, s32 mon); /* battle start: apply the monster's passive traits (flags & 1: trait kinds 1 status, 2 immunity, 3 attack bonus, 0x15 damage reduction) and its special attack's link partners (flags & 2) */
 void battle_marshal_ability(s32 side); /* BattleSide.marshal_active = the marshal's ability is unlocked at its level and is kind 4 */
 void battle_attach_all(s32 flags); /* battle start: attach the army monsters to both sides (battle_mon_init), with flags & 8 reset the model alpha of the monsters whose model is not the right one, apply the passives (battle_apply_traits) */

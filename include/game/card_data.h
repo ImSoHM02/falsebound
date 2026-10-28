@@ -77,7 +77,7 @@ int rank_insert(RankEntry* entry);
 /* 0x800A517C: marks every ranking entry empty (monster and marshal ids 0xFF). */
 void rank_clear(void);
 /* 0x800A51DC: the skill card array of GameData; *size = bytes from there to the end of the saved part, rounded up to 32. */
-u8* fn_800A51DC(u32* size);
+u8* game_get_backup_block(u32* size);
 /* 0x800A520C: GameData for the save file; *size = the saved size (GAMEDATA_SAVE_SIZE rounded up to 32). */
 GameData* game_get_save_payload(u32* size);
 
@@ -109,12 +109,12 @@ const ArenaDef* arena_def_get(int id);
 
 int marshal_stats_build(int with_exp, const MarshalDef* def, const MarshalRec* rec, MarshalStats* out);
 int marshal_grow(u16 exp, const MarshalDef* def, MarshalRec* rec);
-int fn_800A5B7C(int level, const MarshalDef* def, MarshalRec* rec);
+int marshal_set_level(int level, const MarshalDef* def, MarshalRec* rec);
 int marshal_init_level(int level, const MarshalDef* def, MarshalRec* rec);
 int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* mrec, const u8* mlevel,
                 const MonsterDef* def, const MonsterRoster* roster, MonsterStats* out);
 int roster_grow(u16 exp, const MonsterDef* def, MonsterRoster* roster);
-int fn_800A6648(int level, const MonsterDef* def, MonsterRoster* roster);
+int roster_set_level(int level, const MonsterDef* def, MonsterRoster* roster);
 int roster_init_from_def(int level, const MonsterDef* def, MonsterRoster* roster);
 
 ArmySlot* army_slot_get(s32 side, int slot);

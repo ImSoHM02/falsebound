@@ -157,7 +157,7 @@ typedef struct SaveFileHeader {
  * aligned after offset 0xA148). Offsets are from the start of the context.
  *
  * The async CARD calls report through callbacks (save_card_cb, save_card_detach_cb) that
- * set the *_fired flags; the helpers (save_card_close ... fn_800D5764) return 0
+ * set the *_fired flags; the helpers (save_card_close ... save_card_mount_first) return 0
  * while pending, 1 when done and 2 on an error, with the error's text id in
  * message.
  */

@@ -607,7 +607,7 @@ typedef struct MapScene {
     /* 0x103C */ u8 unk103C[0x1048 - 0x103C];
     /* 0x1048 */ Sprite2D pointer_mark; /* blinking mark at the pointer's screen position (map_draw_3d sets x, y; w 20, h 64) */
     /* 0x1084 */ u8 unk1084[4];
-    /* 0x1088 */ u32 unk1088;      /* bit 0 is cleared at every step of the script interpreter (map_script_step) */
+    /* 0x1088 */ u32 msg_window_flags;      /* bit 0 is cleared at every step of the script interpreter (map_script_step) */
     /* 0x108C */ u8 unk108C[0x1098 - 0x108C];
     /* 0x1098 */ HudTrail pointer_link; /* ribbon from the pointer's ground point to the unit or base a window is about (map_draw_3d draws it in modes 0 and 2) */
     /* 0x10D0 */ union {
@@ -620,7 +620,7 @@ typedef struct MapScene {
     /* 0x10E8 */ s32 unk10E8;
     /* 0x10EC */ u32 engage_frame; /* frame counter of the engagement sequence (map_engage_step): events at 5, 0x5A, 0x6E and 0x78 */
     /* 0x10F0 */ u8 unk10F0[0x1104 - 0x10F0];
-    /* 0x1104 */ HudRotSprite sprite[5]; /* HUD sprites of the map screen, 0x40 bytes each (set up by fn_80008668) */
+    /* 0x1104 */ HudRotSprite sprite[5]; /* HUD sprites of the map screen, 0x40 bytes each (set up by map_engage_init) */
     /* 0x1244 */ u8 unk1244[4];
     /* 0x1248 */ MapEffects fx;         /* spark emitters and dust billboards */
 } MapScene;                           /* size 0x2A74 (the dtk symbol size of g_map) */

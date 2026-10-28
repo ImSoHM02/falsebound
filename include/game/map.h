@@ -60,7 +60,7 @@ void map_spark_a_init(void);
 void map_draw_gauges(void);
 int map_engage_step(void);
 void map_draw_base_menu(void);
-void fn_80008668(void);
+void map_engage_init(void);
 int map_frame_step(HudFrame* f);
 int map_heal_affordable(u8 mon);
 int map_shop_affordable(u8 slot);

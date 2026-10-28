@@ -59,7 +59,7 @@ void title_enter(int arg)
     } else {
         if (title_game_backup != NULL) {
             u32 size;
-            u8* src = fn_800A51DC(&size);
+            u8* src = game_get_backup_block(&size);
             mem_copy_words(src, title_game_backup, size >> 2);
         }
         s->alpha[0xF] = 0x80;
@@ -754,7 +754,7 @@ void title_update(void)
         dbg_overlay_set(0);
         if (s->sel[0] == 1) {
             u32 size;
-            u8* src = fn_800A51DC(&size);
+            u8* src = game_get_backup_block(&size);
 
             if (title_game_backup != NULL) {
                 game_free(title_game_backup);

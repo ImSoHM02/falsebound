@@ -79,8 +79,8 @@ GXColor g_gxcache_mat_color;
 GfxState g_gfx_state;
 
 /* Initialised data. */
-u8 lbl_8018C338 = 5;
-u8 lbl_8018C339 = 5;
+u8 gxcache_line_offs = 5;
+u8 gxcache_point_offs = 5;
 
 /* Bss of the unit. */
 GameTexBuf* g_efb_tex_slots[4];
@@ -644,7 +644,7 @@ void gxcache_dither(s32 dither)
 
 void gxcache_point_size(s32 size, s32 offs)
 {
-    if (g_gxcache_point_size != size || lbl_8018C339 != offs) {
+    if (g_gxcache_point_size != size || gxcache_point_offs != offs) {
         if (size < 0) {
             size = 8;
         }
@@ -653,7 +653,7 @@ void gxcache_point_size(s32 size, s32 offs)
         }
         GXSetPointSize(size, offs);
         g_gxcache_point_size = size;
-        lbl_8018C339 = offs;
+        gxcache_point_offs = offs;
     }
 }
 
@@ -664,7 +664,7 @@ void gfx_set_line_width(s32 width, s32 offs)
 
 void gxcache_line_width(s32 width, s32 offs)
 {
-    if (g_gxcache_line_width != width || lbl_8018C338 != offs) {
+    if (g_gxcache_line_width != width || gxcache_line_offs != offs) {
         if (width < 0) {
             width = 6;
         }
@@ -673,7 +673,7 @@ void gxcache_line_width(s32 width, s32 offs)
         }
         GXSetLineWidth(width, offs);
         g_gxcache_line_width = width;
-        lbl_8018C338 = offs;
+        gxcache_line_offs = offs;
     }
 }
 
