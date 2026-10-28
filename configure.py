@@ -1041,7 +1041,7 @@ config.libs = [
             Object(Matching, "game/sin.c"),
             Object(Matching, "game/sin_table.c"),
             Object(Matching, "game/ui.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/battle.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/battle.c", cflags=cflags_game_off_deferred),  # three original-code stand-ins (standins.txt)
             Object(Matching, "game/card_menu.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/sound_if.c"),
             Object(Matching, "game/thp.c", cflags=cflags_game_off_deferred),
