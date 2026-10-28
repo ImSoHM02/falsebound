@@ -8,7 +8,7 @@
 extern "C" {
 
 // 0x800DFEC8: queue a stream start request, or retarget the stream when it already plays the same sound
-void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int a18, int a1C,
+void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int fade_in_time, int fade_in_volume,
                  int vol1, int vol2, u32 kind)
 {
     SndStreamReq* rq = &g_sd->req[stream];
@@ -20,7 +20,7 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
         if (kind & 0x40000000) {
             for (j = 0; j < 3; j++) {
                 if (st->fade[j].cmd & 0x2000) {
-                    sd_streams_fade(mask, j, a18, a1C, 0x1000, 1);
+                    sd_streams_fade(mask, j, fade_in_time, fade_in_volume, 0x1000, 1);
                     found = 1;
                 }
             }
@@ -60,11 +60,11 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
     rq->key = key;
     rq->f0C = offset;
     rq->flags = flags;
-    rq->arg14 = delay;
-    rq->arg18 = a18;
-    rq->arg1C = a1C;
-    rq->arg20 = vol1;
-    rq->arg24 = vol2;
+    rq->stop_delay = delay;
+    rq->fade_in_time = fade_in_time;
+    rq->fade_in_volume = fade_in_volume;
+    rq->volume1 = vol1;
+    rq->volume2 = vol2;
     rq->mask = mask;
     rq->pending = kind;
 }
@@ -85,7 +85,7 @@ void sd_stream_requests_run(void)
                 m = 1 << i;
                 s->state = rq->pending | 0x40;
                 s->mask = rq->mask;
-                s->timer = rq->arg14;
+                s->timer = rq->stop_delay;
                 s->id = rq->path;
                 s->key = rq->key;
                 s->f14 = rq->id;
@@ -94,9 +94,9 @@ void sd_stream_requests_run(void)
                 s->fade[1].cur = 0x7F;
                 s->fade[2].cur = 0x7F;
                 s->fade[0].cur = 0;
-                sd_streams_fade(m, 0, rq->arg18, rq->arg1C, 0x1000, 1);
-                sd_streams_set_volume(m, 1, rq->arg20);
-                sd_streams_set_volume(m, 2, rq->arg24);
+                sd_streams_fade(m, 0, rq->fade_in_time, rq->fade_in_volume, 0x1000, 1);
+                sd_streams_set_volume(m, 1, rq->volume1);
+                sd_streams_set_volume(m, 2, rq->volume2);
                 rq->pending = 0;
             }
         }
@@ -473,14 +473,14 @@ int sd_script_run(u16 arg, int id)
             u32 slot = p[1];
             int fade = p[2];
             int delay = p[3];
-            int a18 = p[4];
-            int a1C = p[5];
+            int fade_in_time = p[4];
+            int fade_in_volume = p[5];
             p += 6;
             if (mask == 0) {
                 mask = 1 << slot;
             }
-            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, a18,
-                        a1C, vol1[slot], vol2[slot], 0x40000000);
+            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, fade_in_time,
+                        fade_in_volume, vol1[slot], vol2[slot], 0x40000000);
             break;
         }
         case 4: {
@@ -541,14 +541,14 @@ int sd_script_run(u16 arg, int id)
             u32 slot = p[1];
             int fade = p[2];
             int delay = p[3];
-            int a18 = p[4];
-            int a1C = p[5];
+            int fade_in_time = p[4];
+            int fade_in_volume = p[5];
             p += 6;
             if (mask == 0) {
                 mask = 1 << slot;
             }
-            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, a18,
-                        a1C, vol1[slot], vol2[slot], 0x80000000);
+            sd_stream_request(arg, sd_path_entry("/sd_strm/", "str.pac"), key, sd_str_header[key], slot, mask, flags, fade, delay, fade_in_time,
+                        fade_in_volume, vol1[slot], vol2[slot], 0x80000000);
             break;
         }
         case 7: {

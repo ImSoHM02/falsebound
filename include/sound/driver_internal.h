@@ -68,8 +68,8 @@ int sd_stream_start_checked(int bank, int sound);
 int sd_stream_start(int bank, int sound);
 int sd_event_post(int stream, int id, int code, u32 flags);
 void sd_stream_requests_run(void);
-void sd_stream_request(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, u32 fade, int a14, int a18, int a1C,
-                int a20, int a24, u32 req_flags);
+void sd_stream_request(u16 id, int path, int key, int offset, int slot, u32 mask, u32 flags, u32 fade, int delay, int fade_in_time, int fade_in_volume,
+                int vol1, int vol2, u32 kind);
 
 /* other driver units */
 int sd_volume_curve(int volume);                    /* volume curve */

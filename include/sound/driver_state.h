@@ -176,11 +176,11 @@ typedef struct SndStreamReq {
     /* 0x08 */ s32 key;
     /* 0x0C */ s32 f0C;
     /* 0x10 */ u32 flags;
-    /* 0x14 */ s32 arg14;
-    /* 0x18 */ s32 arg18;
-    /* 0x1C */ s32 arg1C;
-    /* 0x20 */ s32 arg20;
-    /* 0x24 */ s32 arg24;
+    /* 0x14 */ s32 stop_delay;     /* time until the stream stops (0 = plays on; the driver tick takes 5 off), copied to SndStream.timer */
+    /* 0x18 */ s32 fade_in_time;   /* fade slot 0 runs from 0 to fade_in_volume over this time when the stream starts */
+    /* 0x1C */ s32 fade_in_volume;
+    /* 0x20 */ s32 volume1;        /* start volume of fade slot 1 (sd_streams_set_volume) */
+    /* 0x24 */ s32 volume2;        /* start volume of fade slot 2 */
     /* 0x28 */ u32 mask;
     /* 0x2C */ u32 pending;
 } SndStreamReq;                /* size 0x30 */
