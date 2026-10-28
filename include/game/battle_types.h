@@ -189,7 +189,7 @@ typedef struct BattleState {
     /* 0x000 */ BattleSide side[BATTLE_SIDES];
     /* 0x228 */ BattlePopup popup[BATTLE_POPUPS];
     /* 0x324 */ s32 hud_rect[4];      /* x, y, w, h of the selection frame the HUD last drew (battle_draw_action_hud slides it to the new one) */
-    /* 0x334 */ f32 cam[10][3];       /* camera/target vectors, x y z (battle_cam_push_out clamps one component; f32 users in battle_update) */
+    /* 0x334 */ f32 cam[10][3];       /* camera distance per grid viewpoint [column unk416[0]][row unk416[1]]: battle_cam_setup sets it from ArenaDef.cam_pos_a to cam_center, battle_cam_push_out clamps it, battle_cam_place mode 0 uses it */
     /* 0x3AC */ u8 order[6];          /* turn queue: side * 3 + monster, bit 7 = already acted (battle_queue_next) */
     /* 0x3B2 */ u8 unk3B2[2];
     /* 0x3B4 */ f32 cam_min;          /* lower limit of the camera offsets (battle_cam_push_out) */
