@@ -2094,7 +2094,7 @@ the code gives them no other attribute; anything more (what each arena shows) wo
 stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
 engagement point (`map_terrain_at`, which reports cell id `0x11` as arena 3; a script's own arena byte, opcode 33's `b11`, overrides
 it). The retail grids hold ids 0-5, 10, 15, 16 and 17 (plus `0x63`, the wall cell of the corridor maps 016 and 017, whose open cells are
-all 10; `map025` holds other ids too). Id 2 is water also for the map: the unit and pointer rings are held at height 0 over it
+all 10; `map025` holds other ids too, see "`map025`'s grid" below). Id 2 is water also for the map: the unit and pointer rings are held at height 0 over it
 (`unit_rings_draw`, `pointer_ring_draw`). An engagement at a base takes the arena from the base's node type (`map_unit_arrive`, and
 `map_terrain_spark_kind` for a script engagement at a base, a misleading name: its only caller turns the type into an arena):
 type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, anything else -> 14. The stage node table
@@ -2103,6 +2103,46 @@ type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, a
 11-13, all "castles and towns", are the base arenas, the battle arenas 0-5, 15 and 16 are the open country, 10 the corridors,
 17 and 18 only the God summons, and 19 is empty. The eight base type names of the text bank (FORT, BASE, CASTLE, FORTRESS, VILLAGE,
 TOWN, CAPITAL, TERMINAL, `0x5AC`-`0x5B3`) are read by no code, so which name belongs to which of the ten types is not known.
+
+**What the code does with a base's node type** (lane SL297, 2026-10-28; every reader of `MapNode.type` in `map.c`). The base windows
+(`map_draw_base_status` and `map_draw_base_list`) show the base's own name (message `0x856 + 8 * stage + node`), the attitude
+(`0x5B4 + attitude`) and a row of icon `0x3B`: `4 - type` icons for types 0-3, `7 - type` for types 4-6, none for 7-9. No message
+formula in the game code uses the type (the map windows' other formulas are `0x552 + skill`, `0x58F + k`, `0x594 + slot`), and no
+literal or script id reaches `0x5AC`-`0x5B3` (the unused-message list in 4.7), so the type names are dead text. The type also picks the base picture
+(image `type` of image group 6, `asset_get_image(6, type, 0)`, in the status window, the side icon and the unit list; the facility
+pictures follow at `0xA + facility`), row 2 of the button plates (`map_draw_hud`: message `0x73` for types 0-3, `0x78` for 4-9, on a
+base the player does not own or a selected base), the defence tier ("Terrain 6" below) and the arena:
+
+| Type | Bases (stage table) | Icons | Defence tier | Arena |
+|---|---|---|---|---|
+| 0 | 16 | 4 | -20 initiative, +500 ATK/DEF | 13 |
+| 1 | 1 (stage 15 node 0) | 3 | -10, +400 | 7 |
+| 2 | 16 | 2 | -5, +200 | 6 |
+| 3 | 25 | 1 | +100 | 11 |
+| 4 | 1 (stage 14 node 4) | 3 | -5, +200 | 8 |
+| 5 | 18 | 2 | none | 9 |
+| 6 | 28 | 1 | none | 12 |
+| 7 | 1 (stage 17 node 0) | 0 | none (tiers 5-7) | 14 |
+| 8 | 11 (all of stages 16, 17) | 0 | none (clamped to 7) | 10 |
+| 9 | 1 (stage 22 node 1) | 0 | none (clamped to 7) | 14 |
+
+The code groups the types as 0-3 and 4-6 (two icon formulas, the `< 4` help rows) and 7-9; the names group the same way, four
+military (FORT, BASE, CASTLE, FORTRESS), three towns (VILLAGE, TOWN, CAPITAL) and TERMINAL. That 4 + 3 + 1 split, with the icon
+count falling as the type rises (where the town names rise from VILLAGE to CAPITAL), suggests type 0 FORTRESS, 1 CASTLE, 2 BASE,
+3 FORT, 4 CAPITAL, 5 TOWN, 6 VILLAGE and TERMINAL for 7, 8 or 9, but this is an inference, not something the code says; the base
+pictures of image group 6 (types 0-9) are the one place that could confirm it. (`map_build_bases` also indexes
+`map_stage_nodes[stage]` without a bound, so a stage above 24 would read past the 25-stage table.)
+
+**`map025`'s grid** (lane SL297, read the way `map_terrain_at` reads it: 90 x 90 bytes at `+0x8164`). Its 91 x 91 heights are all
+0.0 and its id grid is not a map: it is columns of constant ids (cells per id: 0 5,902; 1 252; 8 251; 10 164; 17 90; 32 415;
+50 90; 64 252; 95 253; 96 88; 111 163; 115 90; 235 90), each about two to four cells wide, with a diagonal step between neighbours,
+like data copied in at the wrong width. Nothing in the code treats these values specially: `map_terrain_at` returns the byte as it
+is (only `0x11` is changed, to 3), and the map hands it over as debug variable 3 unchanged (`dbg_var_set` checks only the variable
+index). Ids 0, 1, 8 and 10 are real arenas (road, forest, the type-4 base arena, the corridor arena), 17 becomes arena 3, and 32, 50,
+64, 95, 96, 111, 115 and 235 are not arenas: the battle's terrain switch (`battle_enter`) gives them terrain 7 (none), but
+`arena_def_get` returns NULL for ids of 20 or more and `battle_build_arena` reads the placements through it without a check, and
+there is no `BATTLE20.MRG` or higher on the disc, so a battle on such a cell could not set up its arena. Stage 25 is used by no
+mission (no mission stage is above 22), so the retail game never reads this grid.
 
 **Terrain 6, the base defence bonus.** Terrain 6 is the only kind with a bonus of its own besides the Adept traits: `stats_compute`
 then adds the base bonus of `GameData.terrain_bonus` (`game_set_terrain_bonus`: bits 0-3 a tier, clamped to 7, bit 4 a side, bit 5 a
@@ -3158,8 +3198,12 @@ These are things the code and the disc do not tell us yet.
    the status names (4 POISON, 5 PARALYZE, 6 CONFUSION, 7 BLIND; 0 regeneration, 1-3 defensive), the terrain names (the Adept texts:
    road, field, wasteland, forest, mountains, water, castles and towns) and terrain 6's own rule (the base defence bonus by node type and
    Barricade), and how a map engagement picks the arena (the terrain grid stores arena numbers; bases map their type to arenas 6-14).
+   Lane SL297 added every use of the node type (icons, pictures, help rows, tier, arena; table in 4.6) and `map025`'s grid (heights all
+   0, a striped id grid with eight non-arena ids; stage 25 has no mission, and a battle on those ids could not set up an arena).
    Still open: no text names the 20 arenas or 27 stages, so their themes beyond the terrain kind need the models; which base type name
-   (FORT .. TERMINAL) belongs to which node type; which arenas the mission scripts' explicit arena bytes choose.
+   (FORT .. TERMINAL) belongs to which node type (no code reads the names; the code's 0-3 / 4-6 / 7-9 grouping fits 4 military names,
+   3 town names and TERMINAL, and the base pictures of image group 6 could confirm the order); which arenas the mission scripts'
+   explicit arena bytes choose.
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
 4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
    opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35

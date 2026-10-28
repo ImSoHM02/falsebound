@@ -127,7 +127,7 @@ Cut positions that are forced to lie in a range but not at a single place: betwe
 | `"/sd_strm/"`, `"str.pac"` | `0x80181440`, `0x8018144C` | `DEC70` | unit 2 |
 | `"/sd_intr/"`, `"grp.pac"` | `0x80181458`, `0x80181464` | `E00AC` | unit 3 |
 | four strings | `0x80181470`-`0x80181498` | `E2380` | unit 4, laid out as `intr`, `grp`, `strm`, `str` |
-| jump table | `0x8018CFB0` (0x8C) | `DEC70` | 35 entries, unit 2 |
+| jump table | `0x8018CFB0` (0x8C) | `DEC70` | 35 entries (the switch spans -1..33; 11 values are commands, handbook 6.3), unit 2 |
 | u16 volume curve | `0x8018D040` (0x100) | `E16C0` | 128 entries, 0 to 0x400 |
 | jump table | `0x8018D140` (0x28) | `E1714` | unit 4 |
 | event record lists | `0x8018D168`-`0x8018E118` | via the pointer table | variable-size records ending in `-1` |
@@ -144,7 +144,7 @@ Cut positions that are forced to lie in a range but not at a single place: betwe
 ## Provisional roles (low confidence, to help workers find their way)
 
 Unit 1: `DAF34` resume (registers the AX frame callback `DC1E8`, then `DDEF0(-1)`, `E03C8(-1)`), `DAFB0` pause (the mirror image), `DB028`/`DB040` volume getters, `DB058`/`DB23C`/`DB420` category volume setters (rescale 64 voices with `AXSetVoiceVe`), `DB604` release dispatcher, `DB8A0` effective voice volume, `DB9B4` set output mode, `DBBA4` stop voice, `DBDB0` free AX voice, `DBE44` acquire AX voice, `DC054` build path with `sprintf` and look it up with `DVDConvertPathToEntrynum`, `DC138`/`DC190`/`DC1D0` `rand_range`/`rand`/`srand` (LCG 214013, 2531011), `DC1E8` AX frame callback, `DC5FC` per-frame voice update, `DD3A0` shutdown (`AXQuit`), `DD9F4` reset a voice record.
-Unit 2: `DDB3C`/`DDEF0`/`DE190` voice-mask operations (build a 6-bit mask, then apply an action), `DEC70` sound-effect script interpreter (35-case jump table over `-1`-terminated records, opens `/sd_strm/str.pac`), `DEC44` its `!= 0` wrapper, `DF684`/`DF6F8` start a stream voice, `DEBDC` set an ARAM region.
+Unit 2: `DDB3C`/`DDEF0`/`DE190` voice-mask operations (build a 6-bit mask, then apply an action), `DEC70` sound-effect script interpreter (its jump table has 35 entries because the switch spans -1..33, but only 11 values are commands, handbook 6.3; `-1`-terminated records, opens `/sd_strm/str.pac`), `DEC44` its `!= 0` wrapper, `DF684`/`DF6F8` start a stream voice, `DEBDC` set an ARAM region.
 Unit 3: `E00AC` open a group (`/sd_intr/grp.pac`), `E03C8`/`E059C`/`E07A8` group-mask operations, `E0A5C`/`E0C4C` voice flag changes, `E0E14`/`E0F68` stream volume setters (twins), `E115C` start a stream, `E164C` flag command (`switch` on `0x1000`/`0x8000`).
 Unit 4: `E16C0` volume curve lookup, `E16F0` update wrapper (runs `E1B44` then `E1714`), `E1714`/`E1B44` DVD streaming state machines with callbacks, `E2380` open `grp.pac`/`str.pac` and read their headers (`0x300` and `0x160` bytes) with callbacks that set flags.
 Unit 6: `E25F4` command dispatcher (switch on `cmd & 0xF000`), `E2758` headers-loaded check, `E2790` init (`AIInit`, `ARInit`, `ARQInit`, `AXInit`, clears buffers, sets up the voice tables).
