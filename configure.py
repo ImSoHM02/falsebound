@@ -1025,7 +1025,7 @@ config.libs = [
             Object(Matching, "game/fade.c"),
             Object(Matching, "game/model.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/unit_8009C110.c", cflags=cflags_game_deferred),
-            Object(NonMatching, "game/gxstate.c"),
+            Object(Matching, "game/gxstate.c"),
             Object(Matching, "game/math.c"),
             Object(Matching, "game/unit_800A2BA8.c"),
             Object(Matching, "game/light.c", cflags=cflags_game_deferred),

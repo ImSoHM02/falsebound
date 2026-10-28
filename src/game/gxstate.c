@@ -7,6 +7,12 @@
 #include <dolphin/os.h> /* PC: 32-bit handle, see port/docs/prim-handles.md (OSPanic, OSReport) */
 #endif
 
+/* Development-build debug print, compiled out of the retail game: `if (c) GX_DPRINT((...));` leaves an empty
+ * `if` behind (lane SL304; the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
+ * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main). Reconstructed: the original's macro name, message and
+ * exact condition are unknown (docs/hard-functions.md Fakematches). */
+#define GX_DPRINT(args)
+
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
 const GameBlend s_blend_modes[5] = { { 1, 4, 5, 0 }, { 1, 4, 1, 0 }, { 3, 1, 1, 0 }, { 1, 3, 0, 0 }, { 0, 0, 0, 0 } };
 const GameTevIn s_tev_stage_inputs[5] = {
@@ -418,12 +424,14 @@ s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
     u32 flags = prim->flags;
     u32 count = prim->count_m1 + 1;
     int hc = (flags >> 7) & 1;
+    u32 size;
     u32 off;
     u32 tex_count;
 
     tex_count = ((flags >> 11) & 1) ? count : 0;
-    off = (hc ? count : 1) * 4 + count * 12;
-    off = off + tex_count * 8;
+    size = (hc ? count : 1) * 4 + count * 12;
+    if (count < 1 || count > 4) GX_DPRINT(("prim_set_blend: bad vertex count %d\n", count));
+    off = size + tex_count * 8;
     if ((flags & 0xF) == 0xF) {
         return 0;
     }
