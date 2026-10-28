@@ -377,13 +377,38 @@ other; sine ease-out; stepped by `frame_retraces`) and can play a model-archive 
 bytes per level: eye, interest, scissor, viewport, 8 saved lights) lets the event-script player draw its own scene over the map.
 
 Lights ([light.h](../include/game/light.h)) have 8 slots over `HSD_LObj`. The types are 0 none, 1 ambient, 2 infinite, 3 point,
-4 point+attenuation, 5 spot and 6 spot+attenuation, and the creator flag `0x8000` adds a shadow map. Presets are data (4.6).
+4 point+attenuation, 5 spot and 6 spot+attenuation, and the creator flag `0x8000` adds a shadow map. The battle and map presets are
+data (4.6); the other scenes set lights from constants in the code: `light_init` starts with a white ambient light in slot 0 and a
+grey (`0x80`) infinite light with a shadow map (`0x800C`) in slot 1; the title (`title_setup_lights`) uses a spot and a point light,
+the card menu (`cmenu_setup_lights`) an ambient and a point light, both removing the other slots; the event-script player
+(`evt_draw_3d`) sets slots 3 to 6 by script id while its camera is pushed; the map keeps slot 3 for the pointer's point light with
+attenuation, re-created 40 units above the pointer every update (`map_pointer_init`, `map_pointer_update`); effect modules create and
+fade their own lights (3.7).
 
 Shadows use `HSD_Shadow` render-to-texture, 512x512 by default. Spot and point lights use a frustum camera, infinite lights an
 orthographic one. The pre-pass `light_shadow_prepass` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
 (passes <= 10; off in normal play). Casters are culled by distance from camera 0.
 
-Fog stage types 0..5 are none, linear, exp, exp^2, reverse exp and reverse exp^2. The range adjustment is never enabled.
+Fog stage types 0..5 are none, linear, exp, exp^2, reverse exp and reverse exp^2. The range adjustment is never enabled. There is
+one fog (`game_fog`, set by `fog_set`); `model_draw` turns it on (`fog_apply`) only around a model whose fog flag is set
+(`model_set_fog`) and off again after it (`fog_disable`).
+
+**The archives' lights and fog are never used** (question 15 of section 9). Of the four `scene_data` roots (2.2) the code reads
+`models` and `camera` only. The game's only `HSD_ArchiveGetPublicAddress` call is in `model_parse_archive`; `models` feeds
+`model_build_joints` and `model_attach_anim`, and `camera` is loaded on demand (`model_start_cam_anim` -> `model_load_camera`,
+`model_attach_cam_anim`) and played by `cam_update_model_cam` (`HSD_CObjAnim`). Nothing in `main.dol` or the modules reads `lights`
+(1,277 light sets: an `HSD_LightDesc` chain each, 83 with an animation list) or `fog` (41 `HSD_FogDesc`s, 10 with an animation
+list). Every `HSD_LObj` comes from a `light_set_*` function, which fills an `HSD_LightDesc` in RAM (`GameLight.desc`, with the
+position and point/spot/attenuation records beside it) and calls `HSD_LObjLoadDesc`; the only `HSD_Fog` comes from `fog_set`
+(`HSD_FogLoadDesc` on `game_fog.desc`). HSD never animates a light or a fog: `HSD_LObjAddAnim(All)`, `HSD_LObjAnim(All)`,
+`HSD_LObjReqAnim(All)` and the fog's add, request and interpret functions are not in `main.dol` (dead-stripped, so the modules
+cannot call them either). What survives is the class callbacks `LObjUpdateFunc` and `FogUpdateFunc` (kept by the class tables) and
+the light and fog branches of `HSD_ForeachAnim`'s type switch, which the game calls only with `JOBJ_TYPE` and `COBJ_TYPE`
+(`model_anim_set_rate`, `model_anim_set_frames`, `cam_update_model_cam`). The game changes lights and fog itself: the map
+re-creates lights 0 to 2 and steps the fog from the stage's three time-of-day keys (`map_lights_init`, `map_lights_update`,
+`map_fog_update`, 4.6), a battle builds its arena's environment once for the chosen time of day (`battle_build_arena`), and effect
+modules fade their own lights tick by tick. So the light sets and fogs of all 601 archives, animation lists included, are dead
+data; since no code reads the animation lists, their format (presumably `HSD_LightAnim` and fog AObj descriptors) is not confirmed.
 
 The fade ([fade.h](../include/game/fade.h)) has two slots at `0x801BA990`, scene-out and scene-in, of 60 retraces
 each. Alpha is `a * (mode == 0 ? max - cur : cur) / max`, and update and draw are one function per HUD pass.
@@ -3005,9 +3030,11 @@ These are things the code and the disc do not tell us yet.
 
 11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw, but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b080 shows a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud. b111, b112 and b138 keep the camera above the ground on the console, and so do all the camera-saving modules (3.7) when they are started the way the game starts them (inside the scene update, 3D camera selected; compared with a console run only for b111). The low camera, black lower half and camera away from the monsters that the recovered modules showed (b047, b097, b111, b148, b165, and modules run after them) came from starting them with the HUD camera selected, not from the recovered C. b018, b049, b050 and b113 have not been run on the console yet. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
 12. (Answered 2026-10-14.) The `{0, 0, 2}` light descriptor in the middle of many modules' pools comes from a `static inline` light-update helper that the original source defined between two library bodies: the compiler creates the template where the helper is parsed, so its pool position shows where the helper sat. Still unexplained: the modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169), and the swirl family (b114, b117, b118), whose pool has a 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` and four literals no recovered body uses (a function-scope static or a stripped body?).
-13. About half of the 233 modules have not been rewritten yet; what those attacks look like has not been inspected.
+13. (Answered 2026-10-28.) Every one of the 233 modules has C now (230 link byte-identical; z069, z121 and z175 stay unlinked with 3
+   of their 3,997 functions open, 3.7 and `hard-functions.md`). Still open: what most of those attacks look like on screen has not
+   been inspected (only the console comparison of question 11 and the families described from the code in 3.7).
 
 ### Engine and tools
 
 14. The exact compiler version above 1.3.2 (1.3.2 through 2.7 emit the same code for everything tested), and whether the sound driver is C or C++.
-15. How the HSD light and fog animation lists of the 83 light sets and 10 fogs in the archives are used (the game reads only the first two of the four archive roots).
+15. (Answered 2026-10-28, see 2.5.) The HSD light and fog animation lists of the 83 light sets and 10 fogs in the archives are not used: no code reads the `lights` and `fog` roots, the HSD functions that attach or play light and fog animations were dead-stripped from `main.dol`, and the game builds every light and fog from its own data and steps them itself (map clock keys, battle environments, effect fades). Still open: the format of those animation lists, which only the authoring tool knew.
