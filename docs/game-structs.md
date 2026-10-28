@@ -532,7 +532,9 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
 * `.gitignore` ignores any directory named `game/`, which also hides
   `include/game/`. The headers were added with `git add -f`; the pattern
   should be anchored (`/game/`).
-* `GameData.flags` (+0x254) bit meanings are only partially known. (`MapScene.flags`
+* (`GameData.flags` (+0x254) answered 2026-10-28: every bit with its setter, clearer and
+  readers is in the table of `game-engine.md` 3.10; bits 0-3, 7, 8 and 10 are used, value 4
+  (bit 2) has no reader.) (`MapScene.flags`
   answered 2026-10-28: every bit with its setter, clearer and readers is in the table of
   `game-engine.md` 3.5; bits 0, 1, 10-13, 20, 24, 29-31 are used.)
 * (Map HUD widgets answered 2026-10-28: the draw order and the state word of each are in

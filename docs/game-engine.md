@@ -550,7 +550,7 @@ screen (`card_screen_start(4)`) and then plays the ending event 8010/0, 8010/10 
 That branch never sets `GameData.flags` bit 1 (value 2), so the hub menu (it needs that bit) never opens, START cannot push the map, and the two entry
 words (`0xFFF0` and 0 in all three files; as indices 4076, past the 0x400 commands, and -19) are computed and never used.
 
-Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15.
+Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15; every bit of `GameData.flags` is in the table in 3.10.
 
 ### 3.3 Missions: the script file and its interpreter
 
@@ -1595,7 +1595,7 @@ are the payload.
 | `0x000` | 0x50 | `RankEntry ranking[5]` |
 | `0x050` | 0x200 | `skill_cards[512]` (ids, 0xFF empty) |
 | `0x250` | 4 | `gold` |
-| `0x254` | 4 | runtime flags (bit 1 replay, 0x80 loading, 0x400 script yielded) |
+| `0x254` | 4 | `flags`, the story and script state word (every bit in the table below) |
 | `0x259`, `0x25A` | 1+1 | the two sound volumes |
 | `0x25C`-`0x25E` | 1 each | story-clear bits (Yugi 1, Seto 2, Joey 4), current story, current mission |
 | `0x260` | 0x12EC | `PlayerData`: `roster[0xB1]` (0xDD4), `marshals[3][10]`, `formation[10]`, `slot[8]` (runtime, not saved) |
@@ -1611,6 +1611,27 @@ every mission: value 2 (bit 1) is set when the hub has played the mission's brie
 it has opened Team Make Up once (at the briefing's skip record). So a mission's start state is fully described by what the earlier
 missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards and shops added, and what the battles earned
 (levels, experience, the gold the player kept).
+
+**`GameData.flags` (+0x254; every set, clear and test in the game, sound and effect code; 2026-10-28).** It is read and written
+only through `game_get_flags` / `game_set_flags` ([card_data.c](../src/game/card_data.c)); the callers are all in `hub.c`, `map.c`,
+`card_data.c` and the debug menu (`unit_8009C110.c`); no sound or effect code touches it. The whole word is cleared
+(`game_set_flags(0)`) by `game_data_init` (new game), `game_next_hero_setup` (the next hero's story), `map_update` when a won
+mission advances (bit 29 of `MapScene.flags`, 3.5) and `scene_neg_update` (debug rows 4, 5 and 6 when A starts a test set-up). A lost
+mission pops the map without clearing it. The word is inside the saved part (`0x000`-`0x114C`), so a save keeps it: hub saves (Z)
+are only possible from the hub menu, which needs bit 1, so a loaded save resumes the hub at its entry point.
+
+| Bit | Value | Meaning (who sets / clears / reads it) |
+|---|---|---|
+| 0 | `0x1` | a mission script start ran: set by `hub_on_script_loaded` on a fresh hub entry (bit 1 clear) and by `map_on_script_loaded`; read only by `map_enter` on a fresh start: when clear the map skips its fade in from black (`fade_a` 0), which happens for the debug-menu start (flags just cleared, `dbg.lsc` not yet loaded) |
+| 1 | `0x2` | the hub intro of this mission has been played (story mode proper): set by `hub_script_step`'s end-of-section record (opcode -1) in script mode 2, the first time it is reached (together with bit 7 for a 10-frame wait). Read by `hub_enter` (clear: fade in from black; set: sound `0x1003`, no fade), `hub_on_script_loaded` (clear: run from command 0 in mode 0 and set bit 0; set: resume at `entry_a` in mode 2), `hub_draw_hud` (the menu rows), `hub_draw_intro_text` (title timing 120 or 90 ticks and centred or bottom-left text), `hub_update_menu` (menu input only when set) and `map_enter` (clear: the debug path with `dbg.lsc`, the hour from debug variable 7, 5,730 gold; set: the story's `y/s/jNN.lsc` and the script header's clock). The ending scripts never set it (3.2) |
+| 2 | `0x4` | set by `map_script_step` opcode 27 (goto) while the script mode is 3 (the set-up section), next to a menu-panel redraw; **no reader** in the game, sound or effect code (also not in `dbg_format_flags`'s visible bits) |
+| 3 | `0x8` | the hub has opened the card menu once for this mission: set and tested only by `hub_script_step`'s end-of-section record in mode 2, which sets `HUBFLAG_OPEN_CARDS` the first time |
+| 7 | `0x80` | a waiting command is in progress (first-frame latch): set on the first frame and cleared when done by the hub and map interpreters' waiting opcodes (hub 12, 13, 14, 22, 25 and the end-of-section record's 10-frame wait; map 12, 13, 14, 22-26, 39, 41, 42) and by `hub_update`'s event modes 7 and 9; read by the same code and by `hub_update_menu` (no menu input while set) |
+| 8 | `0x100` | the briefing or results window may be closed: set by map opcodes 26 and 39 ten frames after they open popup 0; read by `map_input` in map mode 3 (A closes popup 0, clears the bit and steps the pc) and mode 4 (A on the results window after its frame 80 leaves the map; not cleared there) |
+| 10 | `0x400` | the interpreter yields for this frame: cleared by `hub_update` (hub modes other than 1, 2, 4, 7, 9) and `map_update` before their `while (!(flags & 0x400)) step();` loops; set by every waiting or unknown opcode of `hub_script_step` and `map_script_step` (3.3, "Yields") |
+
+Bits 4-6, 9 and 11-31 are never set or tested. `hub_script_step` and `map_script_step` pass the word to `dbg_format_flags`, a
+hollowed-out debug print (7.3) whose text shows only bits 31-24, none of which is used.
 
 The memory card file is `Yu_Gi_Oh_FK`. Its 0x5600 bytes are rounded up to the 0x2000 sector size, which makes three blocks of 0x6000
 bytes in total. Other sector sizes are refused with message 0x63F, and saving needs 0x6000 bytes and one free file. The layout is:
