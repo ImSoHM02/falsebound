@@ -118,7 +118,7 @@ s32 _unresolved(B060Work* w, s32 cmd)
     switch (w->frame) {
     case 0x4B:
     case 0x3A:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         slot = fx_find_free_disc(w->discs, 2);
         if (slot >= 0) {

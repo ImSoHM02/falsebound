@@ -1190,7 +1190,7 @@ int evt_draw_3d(void)
         }
         for (i = 0; i < EVT_MODEL_COUNT; i++) {
             if (g->anim[i] < 0x28 && model_capture_simple(g->anim[i], 0) != NULL) {
-                fn_8009784C();
+                model_capture_end();
             }
         }
         for (i = 0; i < EVT_MODEL_COUNT; i++) {

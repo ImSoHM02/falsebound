@@ -136,7 +136,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x26:
-        fn_800AD180(w->source, &a);
+        battle_model_front_point(w->source, &a);
         battle_model_center(w->source, &b);
         dv.x = b.x - a.x;
         a.y = 0.1f;
@@ -313,7 +313,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (w->frame > 0x2A && w->frame < 0x3E) {
-        fn_800AD180(w->source, &a);
+        battle_model_front_point(w->source, &a);
         battle_model_center(w->source, &b);
         dv.x = b.x - a.x;
         dv.z = b.z - a.z;

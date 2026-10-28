@@ -41,7 +41,7 @@ s32 battle_model_set_rot(s32 mask, Vec* rot);             /* model_set_rot: set 
 s32 battle_model_get_rot(s32 mask, Vec* out);             /* model_get_rot: get the model rotation */
 s32 battle_mask_center(s32 mask, Vec* out);             /* mean of model_get_center (bounds centre) over all monsters of mask; 0 if none had one */
 s32 battle_model_center(s32 mask, Vec* out);             /* model_get_center: bounds centre of the model */
-s32 fn_800AD180(s32 mask, Vec* out);             /* battle_mon_edge_point(monster, facing the way the battle camera looks, out) */
+s32 battle_model_front_point(s32 mask, Vec* out);             /* battle_mon_edge_point(monster, facing the way the battle camera looks, out) */
 
 /*
  * Positions of the monsters on the arena. A side's three monsters stand side by side (monster 1 to the right of

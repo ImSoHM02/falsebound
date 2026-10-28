@@ -173,7 +173,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x20:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         battle_model_center(w->target, &va);
         dx = v.x - va.x;
         dz = v.z - va.z;
@@ -299,7 +299,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].pos = *p;
             }
         }
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {

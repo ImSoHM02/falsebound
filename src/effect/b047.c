@@ -158,7 +158,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x1F:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         for (k = 0; k < 40; k++) {
             u8 lf;
@@ -280,7 +280,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (w->frame >= 0x1F && w->frame < 0x36) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         for (cmd = 0; cmd < 2; cmd++) {
             slot = fx_find_free_halo(w->halos, 50);

@@ -154,7 +154,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->gen.proto.color_b = c_proto_b;
         break;
     case 0x29:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         w->beam.life_max = 0x19;
         w->beam.life = 0x19;

@@ -133,7 +133,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
     switch (w->frame) {
     case 0x2C:
     case 0x38:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 13.0f;
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_tail2(w->tails, 16);

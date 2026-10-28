@@ -126,7 +126,7 @@ s32 _unresolved(u8* np, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x28:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 12.0f;
         for (j = 0; j < 4; j++) {
             for (k = 0; k < 3; k++) {

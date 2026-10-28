@@ -151,7 +151,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x1C: {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;

@@ -161,7 +161,7 @@ s32 _unresolved(u8* np, s32 cmd)
         w->gen.proto.fade = 8;
         w->gen.proto.color_a = c_proto_a;
         w->gen.proto.color_b = c_proto_b;
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         w->beam.life_max = 0x19;
         w->beam.life = 0x19;

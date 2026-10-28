@@ -140,7 +140,7 @@ s32 _unresolved(void* arg, s32 cmd)
         battle_model_get_rot(w->target, &tv);
         w->ang0 = tv.y;
         battle_model_center(w->target, &p0);
-        fn_800AD180(w->source, &p1);
+        battle_model_front_point(w->source, &p1);
         d.x = p1.x - p0.x;
         d.z = p1.z - p0.z;
         d.y = 0.0f;
@@ -284,7 +284,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x69:
-        fn_800AD180(w->source, &sv0);
+        battle_model_front_point(w->source, &sv0);
         sv0.y = 13.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -302,7 +302,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x6A:
-        fn_800AD180(w->source, &sv0);
+        battle_model_front_point(w->source, &sv0);
         sv0.y = 13.0f;
         for (i = 0; i < 8; i++) {
             s32 d;

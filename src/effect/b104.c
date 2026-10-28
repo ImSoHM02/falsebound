@@ -241,7 +241,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
         w->light.color = (GXColor){ 0x80, 0xC0, 0xFF, 0xFF };
-        fn_800AD180(w->target, &w->light.pos);
+        battle_model_front_point(w->target, &w->light.pos);
         break;
     case 0x46:
         for (j = 0; j < 7; j++) {
@@ -282,7 +282,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
         w->light.color = (GXColor){ 0x80, 0xC0, 0xFF, 0xFF };
-        fn_800AD180(w->source, &w->light.pos);
+        battle_model_front_point(w->source, &w->light.pos);
         break;
     case 0x8C:
         return 5;

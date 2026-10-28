@@ -129,7 +129,7 @@ s32 _unresolved(B109Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x1E:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 13.0f;
         for (cmd = 0; cmd < 2; cmd++) {
             for (k = 0; k < 3; k++) {

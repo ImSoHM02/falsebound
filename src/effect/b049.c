@@ -151,7 +151,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x20:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 16.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -199,7 +199,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (w->frame >= 0x20 && w->frame < 0x38) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 16.0f;
         for (g = 0; g < 3; g++) {
             slot = fx_find_free_halo(w->halos, 0x3C);
@@ -264,7 +264,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame >= 0x20 && w->frame < 0x3A) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 16.0f;
         for (g = 0; g < 3; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x1E);

@@ -164,7 +164,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
     }
     case 0x1E:
     case 0x31: {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 15.0f;
         slot = fx_find_free_beam(w->beams, 2);
         if (slot >= 0) {

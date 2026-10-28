@@ -139,7 +139,7 @@ s32 _unresolved(B081Work* w, s32 cmd)
         w->light.handle = w->target;
         break;
     case 0x37:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 18.0f;
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;

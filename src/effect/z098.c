@@ -125,7 +125,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
     switch (w->frame) {
     case 0x2A:
         battle_model_center(w->target, &a);
-        fn_800AD180(w->source, &b[0]);
+        battle_model_front_point(w->source, &b[0]);
         i = 0;
         a.y += 2.0f;
         dx = 0.01f * (b[0].x - a.x);

@@ -183,7 +183,7 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x1B:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         for (k = 0; k < 20; k++) {
             slot = fx_find_free_debris(w->debris, 20);
@@ -247,7 +247,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 5;
     }
     if (w->frame >= 0x1B && w->frame < 0x37) {
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         for (j = 0; j < 3; j++) {
             slot = fx_find_free_halo(w->halos, 80);

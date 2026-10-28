@@ -174,7 +174,7 @@ s32 _unresolved(B090Work* w, s32 cmd)
         }
         break;
     case 0x5E:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         battle_model_center(w->target, &va);
         dx = v.x - va.x;
         dz = v.z - va.z;
@@ -275,7 +275,7 @@ s32 _unresolved(B090Work* w, s32 cmd)
                 }
             }
         }
-        fn_800AD180(w->source, &pts[0]);
+        battle_model_front_point(w->source, &pts[0]);
         pts[0].y = 12.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {

@@ -8974,7 +8974,7 @@ s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out)
 }
 
 /* @fn effect_dead_neg_one */
-/* Stand-in (fakematch class): the pool of the original has -1.0f between pi (fn_800AD180) and 0.5f (battle_mon_edge_point), from
+/* Stand-in (fakematch class): the pool of the original has -1.0f between pi (battle_model_front_point) and 0.5f (battle_mon_edge_point), from
  * code the linker dropped or that the compiler removed. Unreferenced here; the linker drops it as well. */
 f32 effect_dead_neg_one(f32 x);
 f32 effect_dead_neg_one(f32 x)
@@ -8982,8 +8982,8 @@ f32 effect_dead_neg_one(f32 x)
     return x * -1.0f;
 }
 
-/* @fn fn_800AD180 */
-s32 fn_800AD180(s32 mask, Vec* out)
+/* @fn battle_model_front_point */
+s32 battle_model_front_point(s32 mask, Vec* out)
 {
     Vec v;
     s32 side;

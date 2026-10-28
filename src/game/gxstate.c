@@ -21,7 +21,7 @@ const u8 lbl_800EC948[5] = { 0x08, 0x10, 0x18, 0x20, 0x28 };
 const u32 s_gx_prim_types[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
 const u32 s_gx_pos_mtx_ids[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
 const u32 s_gx_tex_mtx_ids[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
-const GXColor lbl_800EC9AC = { 0, 0, 0, 0 };
+const GXColor s_gx_default_mat_color = { 0, 0, 0, 0 };
 const GXColor lbl_800EC9B0 = { 0, 0, 0, 0 };
 const GXColor lbl_800EC9B4 = { 0x80, 0x80, 0x80, 0x40 };
 const GfxUV lbl_800EC9B8 = { 0.0f, 0.0f };
@@ -29,7 +29,7 @@ const GfxUV lbl_800EC9C0 = { 1.0f, 1.0f };
 const GXColor lbl_800EC9C8 = { 0x80, 0x80, 0x80, 0x40 };
 const GfxUV lbl_800EC9CC = { 0.0f, 0.0f };
 const GfxUV lbl_800EC9D4 = { 1.0f, 1.0f };
-const GXColor lbl_800EC9DC = { 0, 0, 0, 0 };
+const GXColor s_gx_copy_clear_color = { 0, 0, 0, 0 };
 
 /* Functions of units that are not matched yet. */
 f32 cam_hud_depth(u32 layer);
@@ -180,7 +180,7 @@ void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync)
     if (img->mip_lo == img->mip_hi) {
         mipmap = 0;
     }
-    GXSetCopyClear(lbl_800EC9DC, 0xFFFFFF);
+    GXSetCopyClear(s_gx_copy_clear_color, 0xFFFFFF);
     GXSetCopyFilter(0, NULL, 0, NULL);
     GXSetTexCopySrc(0, 0, width, height);
     GXSetTexCopyDst(width, height, format, mipmap);
@@ -1355,7 +1355,7 @@ void gxcache_chan_mat_color(GXColor* color)
         }
         g_gxcache_mat_color = *color;
     } else {
-        g_gxcache_mat_color = lbl_800EC9AC;
+        g_gxcache_mat_color = s_gx_default_mat_color;
     }
     GXSetChanMatColor(GX_COLOR0A0, g_gxcache_mat_color);
 }

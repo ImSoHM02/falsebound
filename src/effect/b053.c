@@ -132,7 +132,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
     switch (w->frame) {
     case 0x3C:
     case 0x28:
-        fn_800AD180(w->source, &v);
+        battle_model_front_point(w->source, &v);
         v.y = 17.0f;
         for (tick = 0; tick < 24; tick++) {
             slot = fx_find_free_coil(w->coils, 50);

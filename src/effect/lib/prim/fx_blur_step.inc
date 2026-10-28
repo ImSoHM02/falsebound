@@ -1,6 +1,6 @@
 /*
  * Draws a pool of screen-space zoom blurs (FxBlur, 0x14 bytes each) around the screen position of a battle model.
- * The screen copy is taken (fn_8009784C when the model slot is drawn, fx_tex_slot_get(3) is its texture) and drawn
+ * The screen copy is taken (model_capture_end when the model slot is drawn, fx_tex_slot_get(3) is its texture) and drawn
  * back as `count` layers; layer l covers the screen as four quads that meet in the projected model position
  * (fx, fy), their texture coordinates pulled toward (fx, fy) by step * l. The priority of the quads follows the
  * model's depth (flag 0x01: behind it, otherwise in front), flag 0x80 puts them first and flag 0x02 at 2.
@@ -50,7 +50,7 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
             continue;
         }
         if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) { /* the original passes the model slot that battle_mon_model_slot leaves in r3 */
-            fn_8009784C();
+            model_capture_end();
         }
         efb_tex_capture(fx_tex_slot_get(3), 0, 1); /* the original calls efb_tex_capture with the texture of slot 3 that fx_tex_slot_get leaves in r3 (it was written as a call with NULL, which crashes the host) */
         gfx_cmd_color_update(1);
