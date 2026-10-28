@@ -1649,3 +1649,42 @@ Lane N1's `?` rows (`docs/proposed-names.md`) re-read against the code: 46 symbo
 | `lbl_8018C339` | `gxcache_point_offs` | `gxstate.c` |
 | `lbl_8018E268` | `sd_seq_empty` | `sd_seq.cpp` |
 | `unk1088` | `msg_window_flags` | `MapScene` field (`map_types.h`) |
+
+## Struct fields of map_types.h (lane SL284, 2026-10-28)
+
+| Struct | Offset | Old | New | Evidence (short) |
+|---|---|---|---|---|
+| `MapScene` | 0x004 | `unk4` | `draw_count` | `++` at the end of `map_draw`; every HUD blink tests `% 20`, `% 30`, `% 15` |
+| `MapScene` | 0x044 | `unk44` | `konami_state` | `hud_konami_step(&g->unk44)`, reset to 0 |
+| `MapScene` | 0x048 | `unk48[3]` | `battle_pos` | x, z of the engaged units/base (or their midpoint) on every engagement start; camera steps to it in `map_engage_step` |
+| `MapScene` | 0x074 | `unk74` | `battle_terrain` | `map_terrain_at(battle_pos)` or node type / script byte; `dbg_var_set(3, ...)` before the battle scene push |
+| `MapScene` | 0x078 | `unk78` | `battle_winner` | `= battle_get_winner()`, tested 0/1 |
+| `MapScene` | 0x094 | `unk94` | `engage_wait` | 0x1E set in `map_cannon_update` state 1, counted down in state 2 |
+| `MapScene` | 0x0AA | `unkAA` | `engage_event` | `facility[k] - 1`, then `evt_start(...)` in state 0 |
+| `MapScene` | 0xC64 | `unkC64[3]` | `list_anim_ywh` | 16, 280, 448 = `list_y/w/h` (0x10, 0x118, 0x1C0) as floats, beside `list_anim` (= list_x) |
+| `MapScene` | 0xC80 | `unkC80` | `win_xf` | -280 at init (`win_x` -0x118); `win_x = (s32) unkC80` |
+| `MapScene` | 0xC84 | `unkC84` | `win_yf` | 88 at init (`win_y` 0x58) |
+| `MapUnit` | 0x011 | `unk11` | `target_group` | `= tkind` (2 base, 0xFF none) with `target_x/z = t->x/z` |
+| `MapUnit` | 0x012 | `unk12` | `target_index` | `= tidx` / `idx` beside it |
+| `MapUnit` | 0x014 | `unk14` | `queued_group` | `= g->sel_side` in `map_send_queue` while garrisoned; passed to `map_unit_leave_base` as `tkind` |
+| `MapUnit` | 0x015 | `unk15` | `queued_index` | `= g->sel_unit`; `tidx` |
+| `MapUnit` | 0x020 | `unk20` | `y_offset` | `y += unk20` after every `map_terrain_at` |
+| `MapUnit` | 0x028 | `unk28` | `target_radius` | base radius / 0 / 1.0; the arrival `vec_circles_touch` radius |
+| `MapUnit` | 0x038 | `unk38` | `rot_x` | `model_set_rot(&unk38)`: Vec of +0x38, heading, +0x40 |
+| `MapUnit` | 0x0BC | `unkBC` | `ring_flags` | `hud_draw_line_strip((HudLineStrip*) &unkBC)`; ring_color/ring at +0xC/+0x10 of it |
+| `MapUnit` | 0x0C0 | `unkC0` | `ring_draw_count` | HudLineStrip +4 |
+| `MapUnit` | 0x0C4 | `unkC4` | `ring_blend` | HudLineStrip +8 (0) |
+| `MapUnit` | 0x0C5 | `unkC5` | `ring_width` | HudLineStrip +9 (0x24) |
+| `MapNode` | 0x0C | `unkC` | `heading` | `MapStageNode.heading`; `MapUnit.heading = pi * unkC / 180` |
+| `MapNode` | 0x11 | `unk11` | `attitude` | message `0x5B4 + unk11` (SUBJUGATED .. REBELLIOUS), 0..5, heal timing |
+| `MapNode` | 0x24 | `unk24` | `reward_card` | `popup id`, `skill_card_add` below 0x3D when a base is first taken |
+| `MapCursor` | 0x418 | `unk418` | `ring_flags` | `hud_draw_line_strip((u8*) q + 0x418)`; ring_color/ring at +0xC/+0x10 |
+| `MapCursor` | 0x41C | `unk41C` | `ring_draw_count` | HudLineStrip +4 |
+| `MapCursor` | 0x420 | `unk420` | `ring_blend` | HudLineStrip +8 (1) |
+| `MapCursor` | 0x421 | `unk421` | `ring_width` | HudLineStrip +9 (0x18) |
+| `MapCursor` | 0x5AC | `unk5AC` | `ring_pulse` | added to every ring point's ground height, after `ring_radius` as in `MapUnit` |
+| `MapCamera` | 0x08 | `unk8[0x48]` | `xform` | `hud_xform_reset/hud_xform_build((HudXform*) unk8)` |
+| `ScriptNode` | 0x01 | `unk1` | `attitude` | copied to `MapNode.attitude` |
+| `ScriptNode` | 0x06 | `unk6` | `reward_card` | copied to `MapNode.reward_card` |
+
+Not renamed because port/ uses them (same struct): `MapScene.unk8` (input guard, port_mouse_ui.c, port_autoplay.c:305, port_selftest_mouse.c), `MapScene.unk30`/`unk31` (port_loop.c:201-202), `MapScene.unk90` (port_cheats_world.c:667, port_autoplay.c:298), `MapScene.unkC47` (port_mouse_ui.c:933-954, port_autoplay.c:305/352).
