@@ -1021,7 +1021,7 @@ void hud_draw_fade(HubFade* fade)
     r.extra = 0;
     r.unkC = 0x99B;
     r.unk8 = 0;
-    r.unk4 = 0;
+    r.next = 0;
     prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = fade->rgb[0];
     r.color.g = fade->rgb[1];
@@ -1049,7 +1049,7 @@ void hud_draw_tint(GXColor* color)
     r.extra = 0;
     r.unkC = 0x99B;
     r.unk8 = 0;
-    r.unk4 = 0;
+    r.next = 0;
     prim_set_mtx((GfxPrim*) &r, 2);
     r.color.r = color->r;
     r.color.g = color->g;

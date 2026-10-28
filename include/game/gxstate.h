@@ -56,19 +56,19 @@ typedef struct GameTexImage {
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format; /* GXTexFmt */
     /* 0x08 */ void* pixels;
-    /* 0x0C */ u32 unkC;
-    /* 0x10 */ u32 unk10;
-    /* 0x14 */ u32 unk14;
-    /* 0x18 */ u32 unk18;
-    /* 0x1C */ f32 unk1C;
-    /* 0x20 */ u8 unk20;
+    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the layout is TplImage's (asset_path.h): asset_bind_texture binds a GameTexBuf as a TplDescriptor */
+    /* 0x10 */ u32 wrap_t;
+    /* 0x14 */ u32 min_filter; /* GXTexFilter */
+    /* 0x18 */ u32 mag_filter;
+    /* 0x1C */ f32 lod_bias;
+    /* 0x20 */ u8 edge_lod;
     /* 0x21 */ u8 mip_lo; /* GXSetTexCopyDst mipmap flag is (mip_lo != mip_hi) */
     /* 0x22 */ u8 mip_hi;
 } GameTexImage;
 
 typedef struct GameTexBuf {
     /* 0x00 */ GameTexImage* image; /* &this->img */
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 clut;  /* TplDescriptor.clut: 0, EFB copies have no palette */
     /* 0x08 */ GameTexImage img;
 } GameTexBuf; /* size 0x40 + pixel data */
 
