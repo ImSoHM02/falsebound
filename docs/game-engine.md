@@ -3321,6 +3321,19 @@ flags (`extsb`). An empty `if` survives as a basic-block boundary only when its 
 the short-circuit blocks are built before the empty body is dropped); a single-test empty `if` is dropped early and
 leaves no boundary (the statements around it are then optimised as one block: `prim_set_blend`, lane SL304).
 
+What the two ghost kinds above leave in the final code (lane SL303, checked on the same corpus with
+`worker_tools/SL303/rmwcheck.py` and `constcheck.py`). Every coalesced bit-field reload copy (48 of 48) is the
+destination of an `rlwimi`: the insert reads and writes its destination register, so the copy of the first load
+cannot be propagated away and survives to the allocator; a function without `rlwimi` (and without `ori`/`oris`/
+`andi.` read-modify-writes) has none, and adding one adds instructions. Every coalesced constant-CSE copy into a
+loop counter or induction temp (118 of 118) takes over a constant register that also feeds earlier uses, nearly
+always stores (10 with one other use, 42 with two, 66 with three or more): in the final code one `li` serves the
+stores and then starts the counter, in the counter's own register. A loop whose counter has its own `li`, or
+whose induction temp starts with a visible `mr` from the live counter (both values live through the loop, so they
+interfere), has no such ghost. Per-loop copies of hoisted temps need a frontend CSE or hoisted temp computed
+before a loop and used inside it, with a register copy among its uses (SL253); z175 `_unresolved` has no hoisted,
+seed or loop-copy temps at all (its frontend temps are 30 CSE, 33 inline, 10 induction, 9 split-web temps).
+
 ---
 
 ## 9. Open questions

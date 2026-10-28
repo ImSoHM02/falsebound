@@ -85,8 +85,10 @@ static inline s16 fx_find_free_rkt_flake(FxRktFlake* p, s32 n)
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    Z175Work* w = arg;
+    /* ot declared before w gives w the target's register (lane SL303); an exact match needs w first again
+       (docs/hard-functions.md, z175 rows) */
     GfxOT* ot;
+    Z175Work* w = arg;
     Vec p1;
     Vec p0;
     Vec tv;
@@ -150,7 +152,7 @@ s32 _unresolved(void* arg, s32 cmd)
         p0.z = 0.0f;
         w->ang1 = p0.y;
         if (w->ang1 < -1.57079637f) {
-            w->ang1 = w->ang1 + 6.28318548f;
+            w->ang1 += 6.28318548f;
         }
         w->dang = (w->ang1 - w->ang0) / 40.0f;
         cam_get_eye(-1, &w->shake.eye);
