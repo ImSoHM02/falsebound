@@ -3305,6 +3305,18 @@ copies). No matched function narrows a parameter in place in
 its own register (`clrlwi rP,rP,24` on the parameter's vreg before allocation: 0 in the corpus), which is the
 shape `sd_play_a`/`sd_play_b`/`sd_group_sound_fade` need.
 
+`int` and `long` copies differ in the frontend (lane SL302, GC/1.3.2 dumps of `sd_sound_fade`/`sd_group_sound_fade`
+and a toy compile): the frontend's copy propagation replaces a later read of `b` after `b = a;` by `a` when the type
+is `int`, but leaves the read of `b` when the type is `long` (`s32`), although both are the same 32-bit signed
+value on this target. In the sound driver's inlined `snd_voice_fade` the parameter copies `@vol = volume` and
+`@time = time` are made at the inline site; with `int` parameters the frontend turns `if (time < 5) time = 5;` into
+a conditional assignment whose test reads the caller's `time` (`cmpwi r21,5`), with `s32` the test reads the copy
+(`cmpwi r9,5`, the target). A mixed pair (`int` caller value, `s32` parameter) is a conversion (`ETYPCON long`)
+instead, which loop-invariant code motion hoists out of the loop as an extra `mr`. So the declared type `s32`
+versus `int` of a local or parameter is a real source difference wherever a copy of it is read: a value whose
+copy survives in the target but is propagated in ours (or the reverse) can be a `long` declared as `int` (or the
+reverse). The `u32`/`unsigned int` pair is the same split for unsigned values (not yet probed).
+
 ---
 
 ## 9. Open questions
