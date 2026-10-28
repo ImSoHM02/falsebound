@@ -4170,7 +4170,9 @@ const u16 affinity_bonus[3][11][5] = {
 /* affinity difference thresholds */
 const u8 affinity_thresholds[5] = { 0, 5, 0xB, 0x15, 0x1F };
 
-/* the skill / item / spell card table, 0x3D entries, read by skill_def_get */
+/* the skill / item / spell card table, 0x3D entries, read by skill_def_get.
+ * effect (battle phase 0x45 + effect): 0 heal, 1 revive, 2 damage, 3 status, 4 ATK up, 5 ATK and energy down,
+ * 6 combination, 7 God summon; 8-10 only the two cut map cards (handbook 4.4). */
 const SkillDef skill_defs[SKILL_COUNT] = {
     { 1, 0, 4, 0, 0xFF, 0x1F4, 0, 1, 0x1F4, 0, 0, { { 0xFFF, 0 } } },
     { 1, 2, 0xA, 4, 0xFF, 0x5DC, 0, 1, 0x190, 0x1E, 7, { { 0x105, 3 } } },

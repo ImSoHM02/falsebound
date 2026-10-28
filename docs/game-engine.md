@@ -1019,15 +1019,25 @@ cleared by a damaging hit. The "reduced damage" trait takes 80 percent, and stat
 the attacker's ATK by 100, 2 triggers a counter and 3 halves the damage. A kill gives experience (4, or 8 if the victim out-levels
 the killer, plus a rating share to each living winner) and score.
 
-The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. Skill cards use `battle_fx_damage` (damage), `battle_fx_debuff` (debuff) and
-`battle_fx_buff` (buff/heal). Their `value` (plus `BattleMonster.power` for categories 5-9), capped at 12,000, becomes
-`dmg = base / 10 +- 1 percent of base`. `sub_effect` 0 applies a status (`value2` high byte = id, low byte = duration/chance),
-5 sacrifices ally HP into the attack and 6 changes energy.
+The special attack (`fn_800B6414`) uses `ATK +- fx.eff_val`. A damage card (`battle_fx_damage`, effect 2) takes its `value` (plus
+`BattleMonster.power` for categories 5-9), capped at 12,000, and deals `dmg = base / 10 +- 1 percent of base`, halved when the target
+guards. `sub_effect` 0 also applies a status (`value2` high byte = status, low byte = its argument) and 6 drains `value2` energy; the
+ATK card (`battle_fx_buff`, effect 4) uses `sub_effect` 0 the same way, 5 to sacrifice ally HP into the boost and 6 to give energy.
+What every effect code does, and which cards use it: 4.4 "What the effects do in battle". `BattleMonster.power` is the sum of the
+monster's active Magic Craft traits (kind 3, `battle_apply_traits`; "It amplifies the effects of magic!").
 
 There are eight status effects with timers (`BattleMonster.status_word[8]`, set by `battle_apply_status`, ticked by `battle_statuses_tick`);
 statuses 4-7 can be blocked by the `immune` trait. Status 6 forbids the special attack (`battle_special_ready`, for the user and its
 combination partners), status 7 adds 750 in 1,000 to the chance that the monster's attacks and statuses miss (`battle_target_dodges`,
-`battle_special_lands`), the effects that match the game's own descriptions of Confusion ("rob the enemy of its special powers") and Blind. Special attacks need `req_level` and may need specific allies beside the
+`battle_special_lands`), the effects that match the game's own descriptions of Confusion ("rob the enemy of its special powers") and Blind.
+The bad statuses 4-7 are named by the battle popup (`battle_popup_draw`, popup kind `status + 3` shows message `0x41 + status`): 4 POISON,
+5 PARALYZE, 6 CONFUSION, 7 BLIND (`0x45`-`0x48`). Per status (`battle_apply_status(m, status, arg)`): 0 regeneration of strength
+`arg` (0..15; each turn heals `10 * arg` HP +-1 percent, the Super Stamina trait starts a battle with it), 1 "attacker loses 100 ATK
+per hit", 2 counter-attack, 3 damage halved, 4 poison of strength `arg` (each turn takes `10 * arg` HP +-1 percent), 5 paralysis (the
+monster's turn is skipped, `battle_queue_next` tests mask bit 0x20), 6 confusion, 7 blind; for 1-3 and 5-7 `arg` is only on or off.
+Status 8 (or any number outside 0-7) applies `arg` to all eight, so `battle_apply_status(m, 8, 0)` cures everything (for statuses 4-7
+not on an `immune` monster, which cannot carry them anyway). Each turn a status ends with a chance in 1,000 of 40 per turn it has
+lasted plus a base (`battle_status_tick`'s `chance_tbl`: 0 for statuses 0-3; 10, 20, 5, 20 times the monster's luck for 4-7). Special attacks need `req_level` and may need specific allies beside the
 monster (`link_a/link_b`). Passive abilities and up to three traits (`MonsterDef`) add class bonuses, statuses on hit or drain
 energy.
 
@@ -1624,6 +1634,18 @@ beside the user, `link_a`/`link_b`), 2 heal (`eff_val * 100 + level * 50` hundre
 damage special usable only while a permanent card with `sub_effect` 2 is equipped (`battle_has_special_card`; Basic Insect's Laser Cannon Armor,
 Kuriboh's Multiply), otherwise like 0. `fx.target_mode`: 0 one own monster, 1 all own, 2 the user, 3 one enemy, 4 all enemies, 5 everyone,
 6-12 everyone of class mode-6, 13 everyone with the night trait (`battle_usable_skills`, `battle_mask_filter` filter `1 << (mode - 3)` and `0x400`).
+The phases (lane SL292, `battle_turn_step` `0x1C`-`0x44`): kind 0 `battle_run_special_attack_weaken`, 1 `battle_run_special_attack`
+(the user and its `link_a`/`link_b` allies each pay 2 energy, gain 6 experience and 500 score, and the allies leave the turn queue; power
+`ATK + eff_val` plus the allies' ATK), 2 `battle_run_heal_percent`, 3 `battle_run_special_status` (`battle_apply_status(target, eff_val,
+eff_val2)`, the card effect 3 of 4.4: `eff_val` the status, 8 = all, `eff_val2` its argument, 0 = cure; with `eff_up` 0, or on an own
+monster, it always lands, otherwise `battle_special_lands` rolls), 4 `battle_run_revive_plain` (a fallen target: statuses cured, stats
+recomputed, half its maximum HP, +500 score), 5 `battle_run_attack`, 6 `battle_run_initiative`, 7 `battle_run_energy`; 8 is read as 0
+wherever the kind is used. Retail users of the 67 monsters with a special (`fx.req_level` nonzero): kind 0 31; kind 1 10 (Dark Magician,
+Magician of Black Chaos and Dark Magician #2 with Dark Magician Girl (34), Swamp and Lava Battleguard with each other, the three Harpie Ladies with the
+other two, the two Gemini Elves with each other); kind 2 Fairy's Gift (30); kind 3 7 (Illusionist Faceless Mage, Invitation to a Dark
+Sleep, Jinzo, Castle of Dark Illusions, Dancing Elf: paralysis, confusion or blind; Perfectly Ultimate Great Moth: poison 8; Dragon
+Piper: everyone, all statuses cured); kind 4 Magician of Faith; kind 5 13 (ATK up for the user or all own monsters, Pumpking for every Fiend; Dark Elf: ATK down on one enemy); kind 6
+none; kind 7 Time Wizard (+1 energy to all own) and Tao the Chanter (-1 energy to all enemies); kind 8 Kuriboh and Basic Insect.
 
 Byte layout (all multi-byte values big-endian, bit-fields from the top): the 20 bytes at `+0x1A..+0x2D` are one flat run, not three
 overlapping views: `anim_win[2][2]` (4 `u16`, `+0x1A..+0x21`), `pas` (`req_level`, `kind`, `u16 value`, `+0x22..+0x25`) and `fx`
@@ -1677,7 +1699,7 @@ group 10: the table says 9..20, the code gives 9..22).
 
 Computed stats (`stats_compute` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
 matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
-Next come the arena's terrain bonus (terrain 6) and the marshal affinity. For the affinity, each of the three affinity bytes of
+Next come the base defence bonus of terrain 6 (4.6) and the marshal affinity. For the affinity, each of the three affinity bytes of
 monster and marshal is compared, and the absolute difference is bucketed with five thresholds `u8[5]` at `0x801788B8`. Three
 11 x 5 `u16` tables at `0x8017876E` then add ATK/DEF (marshal stat A), HP (stat B) and energy (stat C). The marshal's ability and the
 equipped permanent cards come last, and the results are clamped: HP/ATK/DEF to 0..9999, energy to 1..12 and speed to 0..4.
@@ -1726,7 +1748,8 @@ period in levels after which each stat grows by one, up to 10).
 `SkillDef` (0x3D x 0xE at `0x801788BE`, `skill_def_get`) has a `category`: 0 is a permanent stat card adding `value` to ATK, and 5-9
 are usable attack cards that add the user's power. `target_mode` (0-13) is shared with the special-attack target modes. `effect`
 picks the battle phase `0x45 + effect`: 0 heal (`battle_fx_heal`), 1 revive (`battle_fx_revive`), 2 damage (`battle_fx_damage`), 3 status
-(`battle_fx_skill_status`), 4 buff (`battle_fx_buff`), 5 debuff (`battle_fx_debuff`), 6 combination, 7 summon (the God cards). The rest of the record is
+(`battle_fx_skill_status`), 4 ATK up (`battle_fx_buff`), 5 ATK and energy down (`battle_fx_debuff`), 6 combination, 7 summon (the God
+cards), 8-10 map-only (details and the cards of each code below). The rest of the record is
 `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id.
 512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
 
@@ -1739,6 +1762,36 @@ equip slot, result not owned yet), 5-9 magic of level 1-5 (needs the matching ma
 cannot be dodged, 4 +1 energy and +10 luck (`stats_compute`). The first byte
 of every record (`unk0`) is the level a monster needs to carry the card (`cmenu_list_usable_skills` lists a card only when `unk0 != 0` and
 `unk0 <= level`); every retail card has 1.
+
+**What the effects do in battle** (lane SL292, from `battle_turn_step` phases `0x45`-`0x70` and the `battle_fx_*` bodies). Using
+a card costs the user 1 energy and the card 1 use, and adds 150 to the side's battle score (100 more for `target_mode` 4); for effects
+6 and 7 this is paid before the check that can fail. Targets (`battle_skill_targets`, the player's choice in `battle_turn_step` phase 8,
+`battle_pick_target` for the computer): `target_mode` 0 one own monster and 3 one enemy (picked), 1 all own, 2 the user, 4 all enemies,
+5 everyone, 6-12 every living monster of class `mode - 6` **on both sides** (6 Dragon, 7 Spirit, 8 Beast, 9 Warrior, 10 Fiend,
+11 Spellcaster, 12 Machine) and 13 every living Night Adept on both sides; the living monsters the mode leaves out get a MISS popup
+(`excluded`, popup kind 0 = message `0x41`). Effect 1 takes the fallen instead of the living, and effect 6 leaves out the user. "+ power"
+below means plus `BattleMonster.power` (the Magic Craft traits) for cards of categories 5-9 only (magic level 1-5, "Ln" below).
+
+| `effect` | Phase / body | What it does | Cards (id, level, targets, values) |
+|---|---|---|---|
+| 0 heal | `0x45`, `battle_fx_heal` | HP + `hp_max * value / 100` + power, capped at `hp_max`; `sub_effect` nonzero also cures every status (`battle_apply_status(m, 8, 0)`) | Blue Medicine (17, one own, 35%), Red Medicine (18, one own, 100%), Gift of The Mystical Elf (32, L3, all own, 75%), Dian Keto the Cure Master (33, all own, 100% and cure) |
+| 1 revive | `0x46`, `battle_fx_revive` | only a fallen target (hp 0): cures every status, recomputes its stats (`stats_compute`, so earlier ATK changes are gone) and gives it `hp_max / 2` + power HP; +500 score; `value` is not read | Monster Reborn (27, one own) |
+| 2 damage | `0x47`, `battle_fx_damage` | `value` + power, capped at 12,000, deals a tenth of it +-1 percent (halved by a guard); `sub_effect` 0: status `value2 >> 8` with argument `value2 & 0xFF`; 6: drains `value2` energy; a kill counts like a basic attack's | Sparks (20, L1, one enemy, 500, -1 energy), Hinotama (21, L2, all enemies, 3000), Raimei (15, L4, all enemies, 500, paralysis), Final Flame (22, L4, one enemy, 9999), Raigeki (16, L5, all enemies, 9000) |
+| 3 status | `0x48`, `battle_fx_skill_status` | `battle_apply_status(target, value, value2)`: `value` is the status (3.6; 8 = all), `value2` its argument, 0 removes it (a cure); +250 score when it lands on an enemy; `sub_effect` is not read (the data has 1 on the hostile cards, 0 on the friendly ones) | cures: Goblin's Secret Remedy (19, one own, all statuses), Solar Shine (11, L2, everyone, all statuses); Super Rejuvenation (45, one own, regeneration 15); Mirror Wall (40, L4, one own, status 1); Mirror Force (39, L5) and Destruction Punch (49), one own, counter (2); Black Shield (30, L3, one own, halved damage 3); Snake Fang (46, one enemy) and Germ Infection (52, L2, all enemies), poison 15; Shadow Spell (36, L1, one enemy), Swords of Revealing Light (23, L3, all enemies) and Dragon Capture Jar (14, every Dragon), paralysis; Magic Jammer (29, L3, all enemies, confusion); Yami (28, L3, all enemies, blind) |
+| 4 ATK up | `0x49`, `battle_fx_buff` | ATK + `value` + power, capped at 9,999; `sub_effect` 0: a status as in effect 2 (on the boosted monster); 5: each other living own monster loses `value2` percent of its HP and the user's boost grows by half of what each loses (the effect module is also started on them); 6: energy + `value2`, capped at 12 | Quick Attack (41, L2, all own, +0, +1 energy); Dragon Treasure (5, L4, every Dragon, +500, +1 energy); Power of Nature (13, every Spirit, +1000, +1 energy); Violet Crystal (7) and Bless of Moonlight (12, L3), every Night Adept, +1000, +1 energy; Dark Energy (1, every Fiend, +1500); Chaos Blaze (10, L3, every Fiend, +1000), Dragonic Fury (47, every Dragon, +1500) and Mage Power (51, L2, every Spellcaster, +1500) also confuse the boosted monsters (status 6, argument 1: no special attack); Riryoku (43, the user, 50 percent of each ally's HP) |
+| 5 ATK and energy down | `0x4A`, `battle_fx_debuff` | ATK - (`value` + power) and energy - `value2`, both floored at 0 | Spellbinding Circle (24, L3, one enemy, 1000), Mesmeric Control (37, L3, all enemies, 0, so only the power), Gravity Bind (38, L4, all enemies, 500); all -1 energy |
+| 6 combination | `0x4B`, `battle_run_summon_targets` | the user and the picked ally become their combination monster (`battle_pair_combo`, 3.6); no listed pair: MISS over all targets | Polymerization (42, one own monster other than the user) |
+| 7 God summon | `0x4C`, `battle_fx_summon` | `value` is the God (0xA1-0xA3) the whole side merges into (3.6); only when the side's marshal has ability 4, "Master of the Egyptian Gods" (message `0x2D`, "Able to summon the great spirits!", `battle_marshal_ability` sets `BattleSide.marshal_active`); otherwise MISS over the targets | Soul of Obelisk (55, 161), Slifer's Orb (54, 162), Eye of Ra (56, 163); all own |
+| 8, 9, 10 | `0x4D`, `0x4E`, `0x4F` | map-use effects with empty map cases (below); in battle the cards are never offered | 59 (8), 58 (10); 9 unused |
+
+The status names come from the game (3.6). Two quirks of the original: the status-name popup is never drawn for effect 3 (and the
+special attacks' status kind 3), because `battle_fx_skill_status` and `battle_fx_special_status` test `value & (1 << k)` for k = 4..7
+on a status *number* (4..8), while `battle_fx_damage` and `battle_fx_buff` build the bit mask first and do show it; and the class and
+Night Adept modes include the enemy's monsters of that class, so Dark Energy also strengthens an enemy Fiend and Dragon Capture Jar
+also paralyses an own Dragon. On the map (`map_item_apply`) only effects 0 and 1 do anything: a heal of `hp_max * value / 100` (no
+power, no cure, not on a monster at 0 HP; `target_mode` 0 one monster, 1 all three) and a revive to half HP; the map's USE menu takes
+categories 1 and 3 only, so the cards usable on the map are the four of category 1 (Blue and Red Medicine, Monster Reborn, Dian Keto);
+Gift of The Mystical Elf (category 7) and the status cures (category 2) work in battle only.
 
 **Cards 58 and 59, the map-use category.** Category 3 is the category of cards used on the map: the map's USE menu
 (`map_item_usable`) accepts categories 1 and 3, and the map effect step (`map_item_apply`) has cases for effects 8, 9 and 10 that are empty
@@ -2031,6 +2084,34 @@ the blank block has a different shape, is not in the code (perhaps left from an 
 
 `battle_enter` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
+The terrain names are the game's own: the Adept trait descriptions (messages `0x805`-`0x80B`) say roads, fields, wastelands, the
+forest, the mountains, water, and castles and towns for terrain 0-6 (4.2), so by the table above arena 0 is a road, 1 forest, 2 and 3
+water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and towns. No message names an arena or a stage, and
+the code gives them no other attribute; anything more (what each arena shows) would need the models.
+
+**Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
+`MapScene.battle_terrain`, which therefore holds an arena number, not a terrain kind). The terrain-id grid of `mapNNN_map_NNN.dat`
+stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
+engagement point (`map_terrain_at`, which reports cell id `0x11` as arena 3; a script's own arena byte, opcode 33's `b11`, overrides
+it). The retail grids hold ids 0-5, 10, 15, 16 and 17 (plus `0x63`, the wall cell of the corridor maps 016 and 017, whose open cells are
+all 10; `map025` holds other ids too). Id 2 is water also for the map: the unit and pointer rings are held at height 0 over it
+(`unit_rings_draw`, `pointer_ring_draw`). An engagement at a base takes the arena from the base's node type (`map_unit_arrive`, and
+`map_terrain_spark_kind` for a script engagement at a base, a misleading name: its only caller turns the type into an arena):
+type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, anything else -> 14. The stage node table
+(`map_stage_nodes`) uses types 0-9: 8 for every base of stages 16 and 17 (the corridor maps; their battles are all in arena 10),
+7 and 9 once each (stage 17 node 0, stage 22 node 1, both arena 14, the arena the enemy's God summon also uses). So arenas 6-9 and
+11-13, all "castles and towns", are the base arenas, the battle arenas 0-5, 15 and 16 are the open country, 10 the corridors,
+17 and 18 only the God summons, and 19 is empty. The eight base type names of the text bank (FORT, BASE, CASTLE, FORTRESS, VILLAGE,
+TOWN, CAPITAL, TERMINAL, `0x5AC`-`0x5B3`) are read by no code, so which name belongs to which of the ten types is not known.
+
+**Terrain 6, the base defence bonus.** Terrain 6 is the only kind with a bonus of its own besides the Adept traits: `stats_compute`
+then adds the base bonus of `GameData.terrain_bonus` (`game_set_terrain_bonus`: bits 0-3 a tier, clamped to 7, bit 4 a side, bit 5 a
+Barricade flag) to the monsters of that side only. Tier 0: -20 initiative, +500 ATK and DEF; 1: -10, +400; 2: -5, +200; 3: +100 ATK and
+DEF; 4: -5, +200; 5-7 nothing; with the Barricade flag another +500 ATK and DEF. `map_unit_arrive` sets it when a unit attacks a
+garrisoned enemy base: tier = the base's node type, side = the base's owner (the defenders), Barricade = facility 3 in either slot of
+the base. So the defenders of a base of type 0 get the largest bonus, and a Barricade adds +500 to any of them; type 5 and 6 bases give
+no tier bonus. `map_status_update` sets it the same way for the garrison base of the selected unit (with that unit's side) so that the
+status window's stats include it; `game_data_init`, the debug set-ups (`unit_8009C110.c`) and the card menu (`cmenu_load_assets`) set tier 7 (none).
 
 **How the readers use the records.** The battle (`battle.c`, the arena set-up before `battle_setup_models`) and the map (`map_stage_setup`,
 `map_env_unpack`, `map_lights_init`) read the same layout differently:
@@ -2407,6 +2488,7 @@ The last column says whether a player can see the effect.
 
 | Where | What | Visible? |
 |---|---|---|
+| `battle_fx_skill_status`, `battle_fx_special_status` | the status-name popup (POISON, PARALYZE, CONFUSION, BLIND) is tested with `value & (1 << k)` for k = 4..7, but `value` is a status number (0..8), not a mask, so it never shows for a status card (effect 3) or a status special (kind 3); damage and ATK cards that add a status build the mask and show it (4.4, lane SL292) | yes: no popup |
 | effect module b166 `_unresolved` (frame 0x1E spawn) | each of the five debris pieces per ring is spawned after `if (i >= 0)` on the ring loop index instead of the slot returned by the free-slot search, so with all 80 debris busy it would write `debris[-1]` (inside the work area, before the array). Only 50 are spawned, so it never happens in play (link lane 15, 2026-10-24) | no |
 | `pad.c` `game_pad_adjust_sticks` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `sd_event_post` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
@@ -3070,7 +3152,14 @@ These are things the code and the disc do not tell us yet.
 
 1. (Answered 2026-10-15 and 2026-10-22, see 4.2 and 4.4.) The display models `0xB1-0xB3` and `0xB7` are the God summon cut-scene
    models (three God appearance animations and Ra's golden sphere), loaded by cut-scenes 45-50 together with modules b177-b179.
-2. The `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
+2. (Answered 2026-10-28, see 4.4 and 4.6; the special-attack kinds in 4.2.) Every `SkillDef.effect` code with its cards (0 heal,
+   1 revive, 2 damage, 3 status, 4 ATK up, 5 ATK and energy down, 6 combination, 7 God summon, 8-10 the cut map cards), every
+   `fx.target_kind` (0 damage, 1 linked attack, 2 heal, 3 status, 4 revive, 5 ATK, 6 initiative, 7 energy, 8 = 0 with a permanent card),
+   the status names (4 POISON, 5 PARALYZE, 6 CONFUSION, 7 BLIND; 0 regeneration, 1-3 defensive), the terrain names (the Adept texts:
+   road, field, wasteland, forest, mountains, water, castles and towns) and terrain 6's own rule (the base defence bonus by node type and
+   Barricade), and how a map engagement picks the arena (the terrain grid stores arena numbers; bases map their type to arenas 6-14).
+   Still open: no text names the 20 arenas or 27 stages, so their themes beyond the terrain kind need the models; which base type name
+   (FORT .. TERMINAL) belongs to which node type; which arenas the mission scripts' explicit arena bytes choose.
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
 4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
    opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35
@@ -3082,7 +3171,7 @@ These are things the code and the disc do not tell us yet.
 6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` bit 2, so neither the resume point nor the map is ever reached.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.)
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
-9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. Still open: what the special attack's `target_kind` codes besides 2, 3, 4 and 8 mean, and the `SkillDef.effect` codes besides 0, 1, 3, 6 (question 2).
+9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. The `target_kind` and `SkillDef.effect` codes it left open are answered with question 2 (4.2, 4.4).
 10. (Answered 2026-10-28, see 4.6 "The empty ids".) The getters and offset tables cover 20 arenas and 30 stages. The empty files and
     their all-zero offset tables fill the ids without scenery, and loading one leaves the scenery slots empty without error (stages
     27-29 only from the debug menu). `stage_def_get(27..29)` lands in the `BlankStageDef` block, but reads it with the `StageDef`

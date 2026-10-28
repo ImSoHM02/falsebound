@@ -6014,6 +6014,7 @@ void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
         if (side != tside) {
             battle_add_score(side, 0xFA);
         }
+        /* The same slip as battle_fx_skill_status: value is a status number, so this popup never shows. */
         for (k = 4; k < 8; k++) {
             if (value & (1 << k)) {
                 battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
@@ -6463,6 +6464,8 @@ void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
         if (side != tside) {
             battle_add_score(side, 0xFA);
         }
+        /* Original slip: value is a status number (0..8), not a mask, so no bit 4..7 is ever set and the status-name
+           popup (message 0x41 + status) never shows for an effect-3 card; battle_fx_damage/battle_fx_buff build the mask. */
         for (k = 4; k < 8; k++) {
             if (value & (1 << k)) {
                 battle_popup_spawn(k + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
