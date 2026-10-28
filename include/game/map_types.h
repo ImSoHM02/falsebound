@@ -208,7 +208,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  * (lane SL296; every byte is mapped in docs/game-structs.md). Confidence: medium.
  */
 typedef struct MapUnit {
-    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; map.h calls it MAPUNIT_ENEMY),
+    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; `MAPUNIT_TARGET`),
                                     * bit 4: defeated, bit 10 (0x400): cursor highlight */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */

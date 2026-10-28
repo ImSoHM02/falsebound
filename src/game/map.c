@@ -10290,7 +10290,7 @@ void map_fx_update(void)
         for (i = 0; i < 8; i++) {
             u = &g_map_units[side][i];
             slot = side * 8 + i;
-            if (TestBit(u->flags, MAPUNIT_ENEMY) == 0) {
+            if (TestBit(u->flags, MAPUNIT_TARGET) == 0) {
                 g->fx.dust.rgba.a = u->dust_alpha;
                 if (model_is_in_view(slot, NULL, NULL, 1.0f) != 0) {
                     hud_draw_billboards(&g->fx.dust, u->dust_xf.m);

@@ -1905,6 +1905,6 @@ The `UNIT_XF` / `UNIT_SPARK_XF` macros of map.c are gone (the fields are reached
 Function: `map_terrain_spark_kind` (`fn_8001B8FC`, `map.c`) -> `map_base_arena`: its only caller (`map_script_step` opcode 34)
 turns a base node type into the battle's arena (0 -> 13, ..., else 14); it has nothing to do with sparks.
 
-Not renamed (outside the brief, map.h): `MAPUNIT_ENEMY` (bit 1 of `MapUnit.flags`) is really "has a target": it is set and
+Renamed by the orchestrator at the merge (map.h): `MAPUNIT_ENEMY` -> `MAPUNIT_TARGET` (bit 1 of `MapUnit.flags`) is really "has a target": it is set and
 cleared for player units too (hover, selection, `map_script_step`), and `map_fx_update` draws the dust puff only while it is clear.
-Proposed `MAPUNIT_TARGET`. No port/ file uses any field of the region.
+No port/ file uses any field of the region.
