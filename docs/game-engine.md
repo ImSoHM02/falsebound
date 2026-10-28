@@ -3263,6 +3263,48 @@ pdata)->data;` is still merged into one `add; addi` sum, and `pdata += 3` after 
 
 Spellings that change only operand order or register numbering (lane SL247, `battle_turn_step` made exact without a dump): `(f32) n / 4.0f` compiles to the same `fmuls` by `0.25f` as `(f32) n * 0.25f`, but with the converted value as the first operand (the written multiply puts the constant first whichever way it is written), so the original's turn clamps divide; `b->timer--` and `b->timer = b->timer - 1` give the same instructions with the byte load numbered differently (the turn step's wait blocks use `--`); `v - 0xA1 + side * 3` keeps `v` as the first `add` operand, while `v + (side * 3 - 0xA1)` and `side * 3 + v - 0xA1` regroup to `side * 3 + v`; `p->a = p->b = expr` makes the stored value an expression temp numbered differently from a named `v` stored twice. The turn step's skill-target switch (phase 0xF) is written exactly like the item-target switch (phase 7): each mask case has its own block-scope filter local.
 
+Byte-stride field addresses (lane SL301, `map_heal_affordable`, GC/1.3.2). `pdata = &g_map_units[0][k].data;` and
+`pdata = (void**) ((u8*) &g_map_units[0][0].data + k * sizeof(MapUnit));` are the same address but not the same
+values: the indexed form adds the field offset to the element address in a second value (`add t,base,k*800;
+addi pdata,t,12`), the byte-stride form writes both steps into the variable (`add pdata,base,k*800; addi
+pdata,pdata,12`), which is the original's. `(char*)`, `&g_map_units[0]->data` and `sizeof(MapUnit) * k` behave
+like the byte-stride form; `(u8*) g_map_units + 0xC + k * S`, `(u8*) &g_map_units[0][0] + 0xC + k * S`, `void**`
+arithmetic (`&g_map_units[0][0].data + k * 200`) and `&(g_map_units[0] + k)->data` give the indexed form's two
+values. The difference is where the field offset sits. `&g_map_units[0][0].data` is an address constant
+(`g_map_units + 12`) and the cast keeps it a separate operand in the final AST (`(u8*) (g_map_units + 0xC) + k *
+800`); code generation for "address constant + run-time value" materialises the symbol, adds the value into the
+destination and applies the constant's offset last, in place. In the indexed form the frontend has already built
+`(g_map_units + k * 800) + 12`, whose outer `addi` reads a separate sum. Dumped: the in-place pair is the initial
+code, and the peephole-forward pass cannot fold the `addi` into the loads because both come after a call. A toy file
+(`srccat/toy_stride.c`) shows the same for any global array; on a pointer parameter `(u8*) &u->data + k * S` folds
+the 12 into the later loads instead (`lwz 12(rP)`). The function already writes its monster record in this idiom
+(`(u8*) *pdata + hud_mon_order(mon) * sizeof(ArmySlotMonster)`, the `ARMY_MON` macro). Frontend CSE temps of an
+indexed field address at a large constant offset start the same way (`g_sd->stream[g_sd->ev_stream].f10` in
+`sd_stream_arq_cb`: `add @282,..; addi @282,@282,0x1690` in the initial code, folded into the load later).
+
+Allocator rules checked on the matched corpus of the source-pattern catalogue (lane SL301, 800 exact functions
+from map, battle, hud, the other game units, the sound driver and the effect modules; counts are pairs or cases
+that agree / all): frontend temps numbered in reverse `@` order (386,290/386,290 pairs), every `@` temp above
+every named local (624/624 functions), parameters below the named locals (603/603), named locals in reverse
+declaration order (598/604 functions; the rest are block-scope locals), the coalesced node always the higher
+number (385/385), copies between two temps coalesced unless they interfere (415/421), a named local or parameter
+never coalesced with another virtual register (169 refused, 0 coalesced; 238 merged into machine registers),
+constant CSE (`li` rewritten as `mr` from a register holding the constant) never into a named local (173, 0
+named), split webs keep the name on the earliest-ending web (331/343). A named copy of a memory read used once
+(`x = p->f; ... use(x)`) stays a web of its own when a store comes between the read and the use (195 kept, 2
+propagated) and is propagated into the use otherwise (64 propagated, 3 kept); used more than once it is kept
+(280/299). Three facts the corpus added: constant CSE copies are coalesced and leave ghosts, mostly where a loop
+counter or induction temp starts at a constant another value already holds (`for (u = 0; ...)` after zero stores:
+118 of 155 such copies), so each such loop adds a permanent neighbour to everything live at its preheader; a
+read-modify-write of a bit-field (`q.hdr.flags |= 0x40000;` on the prim header's `u32 flags : 20`) loads the word
+twice in the initial code (extract, then insert), CSE turns the second load into a copy of the first and the
+allocator coalesces it, one more ghost per statement (48 in 28 functions); and the one temp-temp copy kind that is
+not coalesced although the nodes do not interfere is a copy the backend makes and then changes in place (`mr t,n;
+andi. t,t,3`, the remainder count of a loop the backend unrolls, `fx_spline3`; the other 3 refusals are dead
+copies). No matched function narrows a parameter in place in
+its own register (`clrlwi rP,rP,24` on the parameter's vreg before allocation: 0 in the corpus), which is the
+shape `sd_play_a`/`sd_play_b`/`sd_group_sound_fade` need.
+
 ---
 
 ## 9. Open questions
