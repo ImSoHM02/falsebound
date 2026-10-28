@@ -1527,3 +1527,59 @@ Module-local functions of the effect modules b017-b098, named after the library 
 | `fn_101_910` | `fx_trail_init_b087` | `effect/b087.c` |
 | `fn_103_8A4` | `fx_trail_init_b089` | `effect/b089.c` |
 | `fn_108_BA0` | `fx_trail_init_b098` | `effect/b098.c` |
+
+## Batch of 2026-10-28 (lane SL283)
+
+Lane N1's `?` rows (`docs/proposed-names.md`) re-read against the code: 46 symbols and one struct field applied, several of them with a name changed after reading (marked *refined*). Rows whose old name the PC port still uses, and the two effect-module callees, were left (see `proposed-names.md`).
+
+- Refined: `fn_800A5B7C` `marshal_set_level` (as `marshal_init_level` but keeps `unlocked`/`seen`/`army_slot`, the pair of `roster_set_level`); `fn_80095364` `model_pobj_set_saved_cull` (sets the saved cull bits 14..15 that `model_pobj_restore_cull` copies back); `fn_800D5764` `save_card_mount_first` (each flow's state-1 mount, shows message 0x64A; `save_card_mount` is the re-mount of later states and sets `retry` on no card); `fn_800DB978` `sd_set_voice_limits` (the second word is the busy-voice limit `sd_group.cpp` steals voices above; the first is not read); `fn_800C798C` `cmenu_fuse_monster` (applies a `cmenu_fusion_rules` row: replaces the monster by its fusion); `fn_800C80AC` `cmenu_formation_rating` (sum of the formation's monster ratings); `fn_800C9B08` `cmenu_load_assets`; `fn_8002C6C4` `hud_draw_msg_centered` (centred on x, scaled to `a` cells, returns the half width); `fn_8002C8CC` `hud_draw_msg_fit` (left-aligned, scaled to `half * 2` cells); `fn_800B786C` `battle_mon_has_night_adept` (trait kind 14, handbook 3.7); `fn_800C0604` `battle_has_special_card` (a card with `sub_effect` 2, which enables the kind-8 special); `MapScene.unk1088` `msg_window_flags` (bit 0: the map message window is open; the word heads the `HudMsgRef` that `hud_draw_msg_window` reads).
+
+| Old | New | Unit |
+|---|---|---|
+| `fn_800A51DC` | `game_get_backup_block` | `card_data.c` |
+| `fn_800A5B7C` | `marshal_set_level` | `card_data.c` |
+| `fn_800A6648` | `roster_set_level` | `card_data.c` |
+| `fn_80095364` | `model_pobj_set_saved_cull` | `model.c` |
+| `fn_800CC020` | `movie_on_header_read` | `thp.c` |
+| `fn_800D5330` | `save_card_mount` | `save.c` |
+| `fn_800D5764` | `save_card_mount_first` | `save.c` |
+| `fn_800DB978` | `sd_set_voice_limits` | `sd_master.cpp` |
+| `fn_800C204C` | `cmenu_draw_info_window` | `card_menu.c` |
+| `fn_800C2D4C` | `cmenu_draw_capture` | `card_menu.c` |
+| `fn_800C323C` | `cmenu_draw_picture_tile` | `card_menu.c` |
+| `fn_800C3514` | `cmenu_draw_marshal_tile` | `card_menu.c` |
+| `fn_800C3B70` | `cmenu_draw_monster_detail` | `card_menu.c` |
+| `fn_800C48C8` | `cmenu_draw_skill_help` | `card_menu.c` |
+| `fn_800C49FC` | `cmenu_draw_skill_list` | `card_menu.c` |
+| `fn_800C4BF4` | `cmenu_draw_equipped_skills` | `card_menu.c` |
+| `fn_800C5CC0` | `cmenu_draw_score_row` | `card_menu.c` |
+| `fn_800C5ED0` | `cmenu_draw_challenge_scores` | `card_menu.c` |
+| `fn_800C6A14` | `cmenu_draw_preview_shadow` | `card_menu.c` |
+| `fn_800C782C` | `cmenu_select_formation` | `card_menu.c` |
+| `fn_800C798C` | `cmenu_fuse_monster` | `card_menu.c` |
+| `fn_800C7C78` | `cmenu_list_usable_skills` | `card_menu.c` |
+| `fn_800C80AC` | `cmenu_formation_rating` | `card_menu.c` |
+| `fn_800C81FC` | `cmenu_equip_skill` | `card_menu.c` |
+| `fn_800C9B08` | `cmenu_load_assets` | `card_menu.c` |
+| `lbl_8017AAAC` | `cmenu_challenge_levels` | `card_menu.c` |
+| `fn_80026A70` | `hud_draw_system_icon` | `hud.c` |
+| `fn_80026BBC` | `hud_draw_picture_framed` | `hud.c` |
+| `fn_8002AB14` | `hud_draw_tint` | `hud.c` |
+| `fn_8002C6C4` | `hud_draw_msg_centered` | `hud.c` |
+| `fn_8002C8CC` | `hud_draw_msg_fit` | `hud.c` |
+| `lbl_80182328` | `hud_marshal_blink` | `hud.c` |
+| `lbl_80182329` | `hud_monster_blink` | `hud.c` |
+| `lbl_80195DC0` | `hud_marshal_blink_timer` | `hud.c` |
+| `lbl_80195DC4` | `hud_monster_blink_timer` | `hud.c` |
+| `fn_800AD20C` | `battle_mon_edge_point` | `battle.c` |
+| `fn_800B0110` | `battle_draw_image_ex_u8` | `battle.c` |
+| `fn_800B786C` | `battle_mon_has_night_adept` | `battle.c` |
+| `fn_800BB224` | `battle_ai_maybe_wait` | `battle.c` |
+| `fn_800BB2BC` | `battle_ai_maybe_guard` | `battle.c` |
+| `fn_800C0604` | `battle_has_special_card` | `battle.c` |
+| `fn_800C0F48` | `battle_note_event` | `battle.c` |
+| `fn_80008668` | `map_engage_init` | `map.c` |
+| `lbl_8018C338` | `gxcache_line_offs` | `gxstate.c` |
+| `lbl_8018C339` | `gxcache_point_offs` | `gxstate.c` |
+| `lbl_8018E268` | `sd_seq_empty` | `sd_seq.cpp` |
+| `unk1088` | `msg_window_flags` | `MapScene` field (`map_types.h`) |
