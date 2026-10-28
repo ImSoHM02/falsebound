@@ -7,6 +7,9 @@
 #
 # words = how many instruction words the splice may change (the C's remaining difference); the build
 # fails if the C drifts further from the original, or if it becomes exact (then delete the line).
+# words = whole:<original size>/<our C's size>/<jump tables> (hex sizes) is the whole-function mode, for a C whose
+# size differs: the original's whole function (words, relocations and jump tables) replaces ours; the build fails
+# if either size or the table count changes.
 # Every line has a row in docs/hard-functions.md, "Original-code stand-ins".
 #
 # unit              function              words  reason
@@ -19,3 +22,4 @@ sound/sd_group.cpp  sd_group_sound_fade   18     in-loop slot narrowing, parked 
 game/battle.c       battle_start_music    6      code-generation order of the story-type jump table index, parked 2026-10-28 (SL174/SL212/SL302/SL305)
 game/battle.c       battle_affinity_drift 16     step parameters need a copy the frontend keeps, retired 2026-10-28 (SL176/SL235/SL250/SL275)
 game/battle.c       battle_mon_cues       19     register colouring of the group narrowing, parked 2026-10-28 (SL236/SL267/SL302/SL305)
+game/asset_path.c   asset_load            whole:0x5F8/0x58C/3  .data tables pooled through one base register (0x58C vs 0x5F8 bytes), open research item
