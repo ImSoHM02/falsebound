@@ -3315,7 +3315,8 @@ a conditional assignment whose test reads the caller's `time` (`cmpwi r21,5`), w
 instead, which loop-invariant code motion hoists out of the loop as an extra `mr`. So the declared type `s32`
 versus `int` of a local or parameter is a real source difference wherever a copy of it is read: a value whose
 copy survives in the target but is propagated in ours (or the reverse) can be a `long` declared as `int` (or the
-reverse). The `u32`/`unsigned int` pair is the same split for unsigned values (not yet probed). It matters only
+reverse). The unsigned pair does not split: `unsigned long` (`u32`) and `unsigned int` copies are both
+propagated (same toy, `cmplwi` on the source in both), so the exception is the signed `long`. It matters only
 where the copy's destination is written again (an inline parameter the callee clamps, a local with a second
 assignment): a named copy with a single definition (`s32 ms = marshal_step;` in `battle_affinity_drift`) is
 removed by the backend's copy propagation in either type (identical code). Toy: `long b = a; h(); if (k) { if (b <
