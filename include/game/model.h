@@ -104,7 +104,7 @@ typedef struct ModelAnim {
     /* 0x1B */ s8 dir;     /* 1 = forward (default), -1 = start at the last frame (model_play_anim) */
     /* 0x1C */ u8 fade_len; /* cross fade length in frames, default 10 */
     /* 0x1D */ u8 fade_pos;
-    /* 0x1E */ u8 unk1E;
+    /* 0x1E */ u8 hold_frames; /* set 7: frames the animation has been held at frame 10 (held up to 15 frames, model_tick_anim), reset when a set starts */
     /* 0x1F */ u8 unk1F;
 } ModelAnim;                /* size 0x20 */
 
