@@ -208,7 +208,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  * (lane SL296; every byte is mapped in docs/game-structs.md). Confidence: medium.
  */
 typedef struct MapUnit {
-    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: enemy side,
+    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; map.h calls it MAPUNIT_ENEMY),
                                     * bit 4: defeated, bit 10 (0x400): cursor highlight */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
@@ -265,11 +265,11 @@ typedef struct MapUnit {
     /* 0x2A8 */ u8 pad2A8[3];      /* never accessed */
     /* 0x2AB */ u8 spark_alpha;    /* alpha of the spark emitter of this unit, stepped toward 0x20/0x80 (map_fx_update) */
     /* 0x2AC */ HudXform dust_xf;  /* transform of the dust billboards (units only): scale grows toward 3.0 in steps of 0.2
-                                    * while the unit is on the map (0.2 when garrisoned, map_fx_update); rot stays 0; pos is the
+                                    * after the unit stops (flag bit 1 clear; held at 0.2 while it has a target, map_fx_update); rot stays 0; pos is the
                                     * model centre (model_get_center), the point the HUD markers and the camera cycle use
                                     * (map_draw_marker, cam_track); its matrix is the view of hud_draw_billboards */
     /* 0x300 */ u8 pad300[3];      /* never accessed */
-    /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
+    /* 0x303 */ u8 dust_alpha;     /* held at 0x30 while the unit has a target; after it stops the dust puff is drawn and fades by 2 a frame */
     /* 0x304 */ Vec screen;        /* dust_xf.pos projected by map_world_to_screen every frame (x, y in pixels from the centre,
                                     * z view depth); written by map_draw_3d, read by nothing in main.dol */
     /* 0x310 */ f32 push_x;        /* collision push-out target (map_push_units_apart) */
