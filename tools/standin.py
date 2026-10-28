@@ -20,7 +20,8 @@ It refuses (exit 1, the build stops) unless, for every listed function of the un
      the same target (the same global name, or the same section offset or named object + delta);
   3. relocations from elsewhere that point into the function (jump tables, function pointers) land on
      the same offsets in both;
-  4. the function has no exception-table entry (extab/extabindex are not spliced yet);
+  4. a C++ function's exception-table entry (extab bytes and relocations, extabindex size word) is
+     already the original's (extab is data and is not spliced);
   5. the splice changes at least 1 and at most `words` instruction words (the list's count: a stand-in
      never hides more than its row says, and one whose C became exact must leave the list).
 
@@ -195,7 +196,7 @@ def word_field(rtype, offset, start):
     if rtype not in FIELD:
         raise StandinError(f"relocation type {rtype} at +0x{offset - start:X} is not supported")
     if rtype == R_PPC_EMB_SDA21:
-        # MWCC puts the relocation on the word, dtk on its low halfword: the field is the same
+        # MWCC puts the relocation on the word's low halfword, dtk on the word: the field is the same
         return (offset - start) & ~3, FIELD[rtype]
     if rtype in HALF:
         w = (offset - start) & ~3

@@ -27,7 +27,10 @@ to it.
   `docs/hard-functions.md`) may be linked in the console build from the original game's own code for that one function, taken from the
   user's disc at build time. Nothing from the disc is committed. The function's C stays in the source as the PC port's only version,
   stays functionally equivalent and checked by the gates, and keeps being measured: progress counts it as not matched. Every stand-in
-  is listed in `docs/hard-functions.md`.
+  is listed in `docs/hard-functions.md`. How it works: the C is compiled as usual, then a build step copies the compiled object and
+  writes the original's instruction words for the listed function into the copy, keeping our relocations; the linker takes the copy,
+  objdiff and the checkers keep reading the pure C object. The step stops the build unless the function's size, relocations and
+  references equal the original's and no more words change than its list entry allows (`tools/standin.py`).
 - About three serious attempts per function. After that, mark it `NonMatching` and record it in `docs/hard-functions.md` for the
   permuter or a later pass.
 - `NonMatching` code must be functionally equivalent. Verify it against Dolphin's behaviour, not by guessing; `tools/equiv_check.py`
