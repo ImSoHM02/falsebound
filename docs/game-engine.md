@@ -508,18 +508,35 @@ dialogue windows, movies, fades, army changes and icons. After a story's last mi
 movie, then returns to the title. Timers count ticks (intro text 60/90/120, window alpha +8 or +0x10 per tick, icon blink
 `frame_count % 30`), and input is pad 0 only.
 
+**The two entry points (`HubScript.entry_a`/`entry_b`).** `hub_on_script_loaded` converts both header words to command indices:
+`entry_a` from `0x128` (the hub's resume point) and `entry_b` from `0x12A` (the map part). The hub uses only `entry_a`, and only when
+`GameData.flags` bit 2 is set, which the end-of-section skip of the hub intro sets the first time it is reached (mode 2); later entries of
+the same mission (`hub_enter` again, for example after the mission was lost: the map pops without clearing the flags) resume there in mode 2 instead of replaying the intro from
+command 0. Bit 2 is cleared with all of `GameData.flags` when a mission is won (`map_update`: `game_set_flags(0)`, mission + 1), so every
+mission starts at command 0. The map uses `entry_b` (`map_on_script_loaded` recomputes it): the debug and challenge start begins three
+commands before it, the mode-4 skip jumps back to it, and units move and engage only while the pc stands on it (3.5).
+
+**The ending script (one per story).** The extra script of each story is its ending: `hub_enter` and `hub_script_step` treat mission
+index 22 (Yugi), 21 (Seto) and 10 (Joey), one past the last `MissionDef`, as the story's end, and those indices load `y23.lsc`, `s22.lsc`
+and `j11.lsc`. For them `hub_enter` skips the mission title text (hub mode 0 at once instead of 4). The script (10 to 30 commands: a
+sound, opcode 40's dialogue host, a cut-scene in `Y23`/`S22`, dialogue in `J11`) runs from command 0 because the win that led there
+cleared `GameData.flags`; at its end-of-section skip in mode 2 the hub sets the story's bit in `GameData.story_clear`, runs the card save
+screen (`card_screen_start(4)`) and then plays the ending event 8010/0, 8010/10 or 8010/20 by story (hub mode 9) and goes to the title.
+That branch never sets `GameData.flags` bit 2, so the hub menu (it needs bit 2) never opens, START cannot push the map, and the two entry
+words (`0xFFF0` and 0 in all three files; as indices 4076, past the 0x400 commands, and -19) are computed and never used.
+
 Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15.
 
 ### 3.3 Missions: the script file and its interpreter
 
 A mission is one `.lsc` file: `y01`-`y23` for Yugi, `s01`-`s22` for Seto and `j01`-`j11` for Joey. Each is 0x4130 bytes
 (`MissionScript` in [map_types.h](../include/game/map_types.h)). `GameData.story` and `mission` index three `MissionDef` arrays (22, 21 and 10
-entries). Each story has one more script than `MissionDef` entries, probably the ending (inferred).
+entries). Each story has one more script than `MissionDef` entries: the story's ending, run by the hub only (`Y23`, `S22`, `J11`; 3.2 "The ending script").
 
 | Offset | Content |
 |---|---|
 | `0x00` | header: byte 0 non-zero (1 or 12 on the disc; `map_update` tests only for non-zero) plays the dawn and dusk cues (06:15, 18:45) during the mission, byte 1 not read (it matches the mission's number in its story only in y01-Y17: Y18-Y23 and S20-S22 hold 17, the other S and J scripts 1, J09 0), start day/hour/minute at +2..+4, end (time limit) at +5..+7, byte 8 unknown, seven facility prices / 10 at +9..+0xF (`MapScene.facility_price`), byte 0x10 unknown |
-| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, the base attitude stored as `attitude`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `reward_card` (the player gets it, with the value in gold, the first time a player unit takes the base: `skill_card_add` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
+| `0x11` | eight 0x11-byte node records (bases: owner 0 player / 1 enemy / 2 third party / 0xFF unused, the base attitude stored as `attitude`, kind (1 = headquarters), two facility kinds (1-7 Anti-Air Cannon, Anti-Ground Cannon, Barricade, Healer, Watch Tower, Trade Union, Supply Unit, as the seven header prices; 0xFF none), value / 10 (gold), a skill card id stored as `reward_card` (the player gets it, with the value in gold, the first time a player unit takes the base: `skill_card_add` when below 0x3D, 0xFF none), event chance in percent, three shop skill ids (0xFF none), then six bytes that nothing reads except the very last of node 7: `ScriptNode.unkB[0..4]` (+0xB..+0xF) are read by no function and are zero in all 448 node records on the disc, `unkB[5]` (+0x10) is read only for node 7, by opcode 39, as the reward gold at 0x98), then three reward skill ids (0xFF none, at 0x99), `win_msg[3]` at 0x9C and `lose_msg[3]` at 0xA2 (u16 victory and defeat condition message ids, 0xFFFF none) |
 | `0xA8` | sixteen 8-byte unit placements: mode 0 = in a base, mode 1 = on the map at s16 (x, z) |
 | `0x128`, `0x12A` | two u16 entry points: `0x128` where the story hub resumes (the skip record that ends the intro, 3.3 "How a script runs"), `0x12A` the start of the map part (the interpreter begins three commands earlier on the debug and challenge path); 0xFFF0 or 0 = none |
 | `0x12C` | four bytes, always `00 00 00 5A`, not read |
@@ -532,14 +549,14 @@ returns, and anything else is a call. The opcodes 12-65 are:
 
 | Opcode | Meaning |
 |---|---|
-| 12 | movie `w4 + w2 * 10000` (an event script, 3.4, not a THP file) |
+| 12 | cut-scene: event script id `w2 * 10000 + w4` (`w2` the category, `w4` the number, 3.4; not a THP file), waits until it ends; details below |
 | 13, 14 | fade to black / white (direction, frames) |
 | 15, 16, 17 | no-ops |
 | 18, 28 | flag `b2` = random 0..`b3` / = `b3` |
 | 19 | set the clock back (day, hour, minute) |
 | 20, 21 | damage an army slot / a base garrison by a percentage (20 is used by no script on the disc) |
-| 22 | dialogue: message `w2` (0xFFFF = continue the open one), window style bytes |
-| 23, 24 | camera to a base / a point in N frames |
+| 22 | dialogue: window `b4` (0-2; 3 closes all three), message `w2` (0xFFFF = none), portrait group `b5` (0 marshal, 1 monster) and portrait `w6`; details below |
+| 23, 24 | camera to base `b8` in `b9` frames / to the point (s16 `w2`, `w4`, `w6`) in `b14` frames; details below |
 | 25, 26, 27 | wait `w2` frames (0 = until loaded) / popup / goto |
 | 29 | the two facility slots of a base (value + 1; above 6 none; kinds 1, 2 get a random build timer) |
 | 30, 31 | return from a call / to the base level; in an engagement (mode 9) only in its first 90 frames, else yield |
@@ -556,6 +573,39 @@ returns, and anything else is a call. The opcodes 12-65 are:
 | 64, 65 | play sound `w2` / copy HP between two units |
 
 Details: [map_types.h](../include/game/map_types.h), [game-structs.md](game-structs.md) 4.4, [matching-log.md](matching-log.md) (`map.c`).
+
+**Operands of opcodes 12, 22, 23 and 24 (read from `map_script_step`, `hub_script_step` and the `evt_*` callees; 2026-10-28).** `bN`/`wN` are
+the byte / big-endian u16 at byte N of the 16-byte command.
+- **12, cut-scene.** On its first frame (`GameData.flags` bit 7 clear) it calls `evt_start_id(w4 + w2 * 10000)`: the id is the event
+  script's `category * 10000 + number` of 3.4, so `w2` is the category and `w4` the number. `evt_start_id` searches the 51-entry id table
+  and starts that script (replacing any running one, such as opcode 40's dialogue host). The command yields every frame until
+  `evt_is_running()` (`evt_state.pc != NULL`) is 0. An unknown id starts nothing, so the command ends at once when no event script runs,
+  but waits for the running one when opcode 40's host is on (which only opcode 40 stops, unless script -1 ends by itself: a likely hang
+  for a mod, not tested). In the map it then sets `MapScene.flags` bit 30 (the clock model's frame is resynced on the next draw, 3.5), puts
+  the eight base models (slots `0x1E + i`) back at their base's position and rotation at scale 2 and the pointer model (slot `0x27`) at
+  scale 5, because a cut-scene may have moved them; the hub's copy does none of this. Bytes 6-15 are not read. On the disc 43 distinct ids
+  are used, every one of them in the table (categories 1000 to 6101 and 9000/3..5); the table ids no script uses are 0, 10/0, the hub's
+  three endings 8010/0, /10, /20 and the battle's 9000/0..2.
+- **22, dialogue.** On its first frame it calls `evt_talk(b4, w2, kind, w6, 1)`: `b4` is the window (0-2, the three dialogue windows of
+  the event layer; any other value, 3 on the disc, empties all three windows); `w2` the message id (0xFFFF = no text: the window's text
+  fades out); `b5` picks the portrait's image group, 0 = group 5 (marshal portraits, loaded by opcode 43 with `b4` = 0) and 1 = group 1
+  (monster pictures, opcode 43 otherwise; drawn narrower, 0x58 wide, with an extra 96 x 96 inner frame); `w6` is the portrait's index in that
+  group (the id given to opcode 43; 0xFF or more = no portrait). The last argument is always 1: the map and the hub always use the 608-pixel
+  wide frame. A `b5` other than 0 or 1 leaves `kind` uninitialised (a stale register; no script on the disc has one: 1,826 commands with 0,
+  134 with 1). `evt_talk` does nothing unless an event script runs, which is why dialogue blocks are bracketed by opcode 40 (`evt_start(-1)`,
+  `evt_stop`). The command then waits: with a message until the player has pressed A on it (`evt_portrait_selected() == 0`; the event
+  layer's wait command 8 closes the text and clears the selection), with 0xFFFF until no window is still opening or closing
+  (`evt_window_busy(-1) == 0`). All 391 commands with window 3 on the disc have message 0xFFFF ("close every window and wait"). Bytes 8-15
+  are not read (on the disc they hold ASCII fragments such as "command").
+- **23 and 24, camera moves.** The first frame sets the camera timer to the frame count (`b9` for 23, `b14` for 24), sets `MapScene.flags`
+  bit 24 (the pointer's screen position is recomputed every frame while the camera moves, `map_pointer_update`), clears the pointer's flag
+  bit 10 and resets the unit cycle (`MapCamera.cycle_index = 0`); every later frame moves the camera's focus point a 1/timer part of the
+  remaining way (`vec_step_toward`, so a straight line at constant speed) to the target: for 23 the position of base `b8`
+  (`g_map_units[2][b8]`), for 24 the point (s16 `w2`, `w4`, `w6`) = (x, y, z), y being the height. When the timer is 0 the command clears
+  bit 24 and steps on; it yields every frame, the last one too. A count of 0 ends the command on its first frame without moving the camera.
+  Not read: bytes 2-7 and 10-15 of 23, bytes 8-13 and 15 of 24. In 24 the u16 at byte 8 is always 400, 450 or 600 on the disc (39 commands),
+  and 23 has the same values (or 0) at byte 2; they look like a camera distance (the player's zoom range is 100 to 700) that the
+  authoring tool stored and the game never reads (inferred; the camera distance is not changed by either command).
 
 **How a script runs.** The file is read by two interpreters that share one context (`HubScript`/`MapScriptCtx` at `0x80195F7C`: command index `pc`,
 script mode, call stack depth `sp`, wait counter, 16 flag bytes). The story hub (`hub_script_step`) runs it first and knows only 12, 13, 14, 22, 25,
@@ -783,8 +833,8 @@ blink of the map HUD.
 Seto's, `0x903A` = 58 in Joey's), adds 573 (`0x23D`, Ko-na-mi) gold and resets the step, so it can be entered again and again on any
 map. It is the only use of those three clips (6.6).
 
-An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection, map mode 9 and flag `0x400`, and
-`map_update` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
+An engagement starts when a unit reaches an enemy base or meets an enemy. That sets the selection and map mode 9; at engage frame 90
+`map_engage_step` sets flag `0x400` and `map_update` pushes the battle. The map modes are 0 play, 3 intro, 4 end of mission, 9 engagement and `0x3E7` debug; modes 3, 4, 9
 and `0x3E7` skip the interactive updates. After a battle, `map_engage_step` calls `map_push_units_apart` at engage frame `0x6E` when `mode_type` is 0:
 the step that pushes the units apart. It still has three development `printf` calls (`0x800064C8`, `0x80006A80`, `0x80006A94`; formats
 `"type %d\nb %x\np %f\ne %f\n"`, `"[%d][%d]-%d\n"`, `"(%f,%f)\n\n"`), which print to the console's debug output only.
@@ -840,6 +890,50 @@ A mission ends through opcode 39, which sets mode 4. On a win, gold and skill ca
 The HUD (minimap, gauge, status pages, base panels, popups) uses the shared library
 [hud.c](../src/game/hud.c) and [ui.c](../src/game/ui.c): a selection-rectangle animator
 with 32 gliding rectangles, four-page dialog text blocks, an analog clock, an icon font and a nine-patch window frame.
+
+**The map HUD widgets (`map_draw_hud`, every map draw, in this order; 2026-10-28).** Each window has its own state word whose bit 0 says
+"open"; `map_draw_hud` draws only the open ones:
+- markers over units (`map_draw_marker`): the cannon labels while `MapScene.flags` bit 13 is set (see "Cannons"), and over every unit of
+  sides 0 and 1 whose `MapUnit.timer` runs, its seconds left (`timer / 30`, blinking). The timer is 150 frames (5 s) set on the unit that
+  is pushed back after an engagement (`map_engage_step`); while it runs the unit does not walk (`map_units_move`) and a contact needs the
+  other unit's timer at 0;
+- the radar (`radar_flags`, `map_radar_update`): slid out while the player is in an info page (mode 0 phase 10 or more), in the base menu
+  (mode 2 except its destination phase 0xB) and in modes 3, 4 and 9, slid in otherwise; switched on at map entry, by opcode 40's "open" and when some windows close;
+- the unit list panel (`sel_state`, `map_draw_sel_panel`) and the status window (`stat_flags`, `map_status_update`), opened together by Z
+  in mode 0 phase 0 (`map_input`);
+- the unit info window (`info_state`, `map_draw_unit_info`) and the base's garrison list (`menu_state`, `map_draw_base_list`), opened
+  from `map_input` (Y on a unit / a base in phase 0, and from the menus);
+- a message window (`msg_window_flags`, `hud_draw_msg_window`): no code sets its bit 0 and `map_script_step` clears it on every step, so
+  it never shows (a leftover);
+- the two button-plate panels on the right (`map_menu_panels`, `map_draw_menu_panels`): rebuilt from the mode, phase and hovered thing
+  whenever the hidden one is flagged (bit 31), skipped while `MapScene.flags` bit 0 is set;
+- the engagement overlay (`engage_overlay`, mode 9: the screen frame and the battle start flash);
+- the three bottom plates (`map_draw_gauges`: messages `0xA6`, `0xA7`, `0xA8` with icons 7, 9, 8 at x 86, 246, 406; their alphas
+  `MapScene.gauge[3]` fade by mode and phase, and all three fade out while flags bit 0 is set);
+- the clock and the TIME LIMIT bar (`map_draw_clock`); the clock then advances (`map_clock_tick`) unless the mode is 3, 4, 9 or `0x3E7`
+  or flags bit 0 is set (so the map clock advances inside the HUD pass);
+- the event popup (`popup[1]`, `map_draw_event_popup`: a base or gift message, or a captured base's gold and card), the screen fade
+  (`fade_flags`, opcodes 13 and 14) and the briefing / results window (`popup[0]`, `map_draw_briefing`), drawn last, on top.
+Before `map_draw_hud` the 3D pass draws the pointer's link line to its destination (mode 0 phase 1, mode 2 phase 0xB) and the unit rings.
+
+**`MapScene.flags` (every set, clear and test in the game code is in `map.c`; 2026-10-28).**
+
+| Bit | Mask | Meaning (who sets / clears / reads it) |
+|---|---|---|
+| 0 | `0x1` | an event popup or a cannon shot holds the map: set by opcode 35's gift popup, `map_base_event` and `map_cannon_update` (a cannon locks on); cleared when popup 1 has faded out (`map_draw_event_popup`) and at the end of the cannon sequence (state 3). While set the clock stops (`map_clock_tick`), `map_update` runs neither the script nor `map_input` (A only closes popup 1), no other cannon arms, the button plates are not rebuilt and the bottom plates fade out |
+| 1 | `0x2` | toggled by START on controller 1 in `map_input` (when no HUD animation runs, `unk8 == 0`); read by no code: a leftover switch |
+| 10 | `0x400` | start the battle: set by `map_engage_step` at engage frame 90 (`0x5A`); `map_update` then stores the arena terrain and light key in debug variables 3 and 7 and pushes scene 3; cleared when the map scene comes back (`map_enter` with resume) |
+| 11 | `0x800` | a script block runs for the current engagement: set when an engagement opcode (32, 33, 34) or condition (51, 53) calls its block; cleared by opcodes 30 and 31 and by every end-of-section skip. While set `map_engage_step` stops counting `engage_frame` (the post-battle step waits for the block) and opcode 40 leaves `MapScene.mode` alone |
+| 12 | `0x1000` | leave the map: set by opcode 39 on a loss at once, on a win by `map_input` (mode 4) when A is pressed on the results window after its frame 80 (also fading out the fanfare; a press before frame 80 only skips the window's timer to 80); `map_update` then saves the gold, clears the script's flag bytes, plays `0x1037` and pops to the hub |
+| 13 | `0x2000` | a cannon's target label is shown (see "Cannons": set at the end of cannon state 0, cleared at the end of state 3) |
+| 20 | `0x100000` | it is night: set by `map_enter` when the start time is from 18:45 to 06:15, cleared at 06:15 and set at 18:45 by `map_update` (only in scripts whose header byte 0 is nonzero), so the dawn and dusk cues play once each |
+| 24 | `0x1000000` | a script camera move runs (opcodes 23, 24): `map_pointer_update` recomputes the pointer's screen position every frame while set |
+| 29 | `0x20000000` | the mission was won: set by opcode 39 on a win; at bit 12 `map_update` then drifts the affinities, clears `GameData.flags`, advances `GameData.mission` and clears the bit |
+| 30 | `0x40000000` | resync the clock model: set by `map_enter`, by opcode 12 after its cut-scene and by cannon state 1 after its cut-scene; the next `map_draw_3d` sets the animation frame of model slot `0x1D` (the stage's time-of-day model, scaled 5 and playing only in the interactive modes) to the clock (one frame per 2 game seconds from 05:00) and clears it |
+| 31 | `0x80000000` | refresh the units' animation sets once: set by `map_enter`; the next `map_units_move` gives every live unit of sides 0 and 1 its walking (4) or standing (0) set and every other one set 4, then clears it |
+
+`map_enter` clears the whole word on a fresh start. No other bit is set or tested anywhere in the decompiled game code (bits 2-9,
+14-19, 21-23, 25-28 are unused).
 
 The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
 stick turns the camera (0.002 radians a unit of yaw, 0.0025 of pitch), the analog triggers zoom it (distance 100 to 700, 0.1 a unit),
@@ -2843,12 +2937,12 @@ These are things the code and the disc do not tell us yet.
 1. (Answered 2026-10-15 and 2026-10-22, see 4.2 and 4.4.) The display models `0xB1-0xB3` and `0xB7` are the God summon cut-scene
    models (three God appearance animations and Ra's golden sphere), loaded by cut-scenes 45-50 together with modules b177-b179.
 2. The `SkillDef` `effect` codes beyond 0/1/3/6, the terrain names (kinds 0-6; what is special about terrain 6), and the 20 arena and 27 stage names/themes.
-3. Mission script: opcode 12's `w4 + w2 * 10000`, opcode 22's `w6` and style bytes, the unread bytes of opcode 24, the node records beyond the fields `map_build_bases` copies (`MissionDef` `deploy_max/allowed/required` are answered in 4.5).
+3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
 4. What `sd_intr/system.grp` (3.3 MB) contains, what the 35 sound-event command kinds are, and the ignored ids `0x3000`, `0x5000`, `0xA000`.
 5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
    buffer, and no code reads that buffer (5.1).
-6. Whether the extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending, and how the hub uses `entry_a`/`entry_b` of the last script.
-7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1.) `MapScene.flags` bits beyond 0, 10, 12, 13, 29; the map HUD widgets; `BattleState+0x324..0x3AB`.
+6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` bit 2, so neither the resume point nor the map is ever reached.
+7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.) Still open: `BattleState+0x324..0x3AB`.
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. The exact conditions of the computer player's rules 4 (`battle_ai_special`, `battle_ai_skill_card`, `battle_ai_maybe_guard`, `battle_ai_maybe_wait`) and the fleeing formula's constants.
 10. Why `BATTLE19` and `LOCAL27-29` exist as empty files, and what the three `BlankStageDef` records are for.
