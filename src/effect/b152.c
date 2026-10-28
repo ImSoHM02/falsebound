@@ -16,7 +16,7 @@
  * (src/effect/lib/rite) whose rings, bands, columns and helices take one of eight colours per
  * segment from a hue table filled at the start, with sixteen columns, a lattice of five rows round
  * the source and no light. B152Fx is the effect's work area (+0x30C of the controller, 0x330 bytes),
- * B152Scratch the per-frame scratch of fn_148_11C8 (the views of the shared callees
+ * B152Scratch the per-frame scratch of fx_rite_update_b152 (the views of the shared callees
  * fx_rite_v_place_r1 and fx_funnel_lattice_r3 end inside it).
  */
 typedef struct B152Fx {
@@ -49,7 +49,7 @@ typedef struct B152Fx {
     /* 0x094 */ f32 kl;
     /* 0x098 */ s16 s98[6];
     /* 0x0A4 */ u8 cl[8][8];
-    /* 0x0E4 */ Vec org[2];         /* band origins (fn_148_240C) */
+    /* 0x0E4 */ Vec org[2];         /* band origins (fx_rite_b_place_b152) */
     /* 0x0FC */ f32 ra[2];
     /* 0x104 */ f32 rb[2];
     /* 0x10C */ f32 ra_max;
@@ -149,16 +149,16 @@ typedef struct B152Scratch {
     case 7: r = 0x80; g = 0; b = 0x80; break; \
     }
 
-static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w);
-static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s);
-static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
-static void fn_148_22E8(void* unused, B152Fx* w, B152Scratch* s);
-static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s);
-static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
-static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
-static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s);
-static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
-static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
+static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w);
+static void fx_rite_u_place_b152(void* unused, B152Fx* w, B152Scratch* s);
+static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
+static void fx_rite_l_place_b152(void* unused, B152Fx* w, B152Scratch* s);
+static void fx_rite_b_place_b152(void* unused, B152Fx* w, B152Scratch* s);
+static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
+static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
+static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s);
+static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
+static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
 
 struct FxRiteWork_fxritevplacer1;
 struct FxRiteScratch_fxritevplacer1;
@@ -169,10 +169,10 @@ static void fx_funnel_lattice_r3(void* unused, struct FxFnLatticeWork_fxfunnella
                                  struct FxFnLatticeScratch_fxfunnellatticer3* s);
 
 /*
- * Start state (proposed name fx_r152_init): loads three textures (5 when one is missing, else 0), resets the
+ * Start state (fx_rite_init_b152): loads three textures (5 when one is missing, else 0), resets the
  * controller's scale and fills the work area: rates and sizes of every part and the eight hues of each colour table.
  */
-static s32 fn_148_844(FxWaveCtl* ctl, s32 unused, B152Fx* w)
+static s32 fx_rite_init_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 {
     s32 ret;
     s32 i;
@@ -348,14 +348,14 @@ static s32 fn_148_844(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 }
 
 /*
- * One frame (proposed name fx_r152_update): the end points follow the controller until the effect closes, the
+ * One frame (fx_rite_update_b152): the end points follow the controller until the effect closes, the
  * transform is built from them as in the rite, the parts are placed and drawn (the rings only while their size is
  * above 0 and their progress inside (0, 0x8000), the columns while their width is above 0), and the stages
  * advance: 0 grows the first band, 1 the first helix and the lattice, 4 the rings (to stage 5) and spins the
  * columns, 5 the second helix; 0xFFFD closes the first helix, 0xFFFE lets the rings and columns run out and 0xFFFF
  * fades the second band and helix. A fade of 0x4000 ends it (stage 0x10000).
  */
-static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
+static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 {
     B152Scratch sc;
     B152Scratch* sp = &sc;
@@ -380,21 +380,21 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     fx_beam_mtx(ctl);
     PSVECSubtract(&w->dst, &w->src, &sp->dir);
     sp->len = PSVECMag(&sp->dir);
-    fn_148_1BCC(ctl, w, &sc);
-    fn_148_22E8(ctl, w, &sc);
-    fn_148_240C(ctl, w, &sc);
+    fx_rite_u_place_b152(ctl, w, &sc);
+    fx_rite_l_place_b152(ctl, w, &sc);
+    fx_rite_b_place_b152(ctl, w, &sc);
     fx_rite_v_place_r1(ctl, (struct FxRiteWork_fxritevplacer1*)w, (struct FxRiteScratch_fxritevplacer1*)&sc);
-    fn_148_30AC(ctl, w, &sc);
+    fx_rite_w_place_b152(ctl, w, &sc);
     fx_funnel_lattice_r3(ctl, (struct FxFnLatticeWork_fxfunnellatticer3*)w, (struct FxFnLatticeScratch_fxfunnellatticer3*)&sc);
     if (0.0f < w->rmax_u && w->prog_u > 0 && w->prog_u < 0x8000) {
-        fn_148_1D20(ctl, w, &sc);
+        fx_rite_u_draw_b152(ctl, w, &sc);
     }
-    fn_148_2618(ctl, w, &sc);
+    fx_rite_b_draw_b152(ctl, w, &sc);
     if (0.0f < w->dvmax1) {
-        fn_148_2CFC(ctl, w, &sc);
+        fx_rite_v_draw_b152(ctl, w, &sc);
     }
-    fn_148_3284(ctl, w, &sc);
-    fn_148_3808(ctl, w, &sc);
+    fx_rite_w_draw_b152(ctl, w, &sc);
+    fx_rite_h_draw_b152(ctl, w, &sc);
     if (w->stage >= 0) {
         if (w->stage < 0xFFFF) {
             w->ra[0] = (w->ra_max * (f32)w->prog_b) / 16384.0f;
@@ -500,13 +500,13 @@ static void fn_148_11C8(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     }
     w->frame++;
 }
-/* @text 0x1BCC fn_148_1BCC (size 0x154) */
+/* @text 0x1BCC fx_rite_u_place_b152 (size 0x154) */
 /*
- * Places the nine stacked rings (proposed name fx_r152_u_place): ring j has nine points (a full turn in 8
+ * Places the nine stacked rings (fx_rite_u_place_b152): ring j has nine points (a full turn in 8
  * steps) of radius `radius_u` at the height len * t / 16384, t = prog_u - j * 0x800 clamped; the rings turn
  * against the frame counter, each one 0x2883 further than the one below.
  */
-static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s)
+static void fx_rite_u_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 j;
     s32 k;
@@ -534,13 +534,13 @@ static void fn_148_1BCC(void* unused, B152Fx* w, B152Scratch* s)
         }
     }
 }
-/* @text 0x1D20 fn_148_1D20 (size 0x5C8) */
+/* @text 0x1D20 fx_rite_u_draw_b152 (size 0x5C8) */
 /*
- * Draws the rings (proposed name fx_r152_u_draw): 8 x 8 textured quads between neighbouring rings, scrolled with
+ * Draws the rings (fx_rite_u_draw_b152): 8 x 8 textured quads between neighbouring rings, scrolled with
  * the frame counter, quad k coloured from hue k (left edge) to hue k + 1 (right edge); every quad is drawn twice,
  * the second time with the texture mirrored.
  */
-static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
+static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];
@@ -638,9 +638,9 @@ static void fn_148_1D20(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
         }
     }
 }
-/* @text 0x22E8 fn_148_22E8 (size 0x124) */
-/* The nine points of the line from the source towards the target (proposed name fx_r152_l_place). */
-static void fn_148_22E8(void* unused, B152Fx* w, B152Scratch* s)
+/* @text 0x22E8 fx_rite_l_place_b152 (size 0x124) */
+/* The nine points of the line from the source towards the target (fx_rite_l_place_b152). */
+static void fx_rite_l_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 j;
     s32 t;
@@ -658,13 +658,13 @@ static void fn_148_22E8(void* unused, B152Fx* w, B152Scratch* s)
         PSVECAdd(&w->src, &s->line_l[j], &s->line_l[j]);
     }
 }
-/* @text 0x240C fn_148_240C (size 0x20C) */
+/* @text 0x240C fx_rite_b_place_b152 (size 0x20C) */
 /*
- * Places the two bands (proposed name fx_r152_b_place): band i sits on the line at prog_u (the first one 0x4000
+ * Places the two bands (fx_rite_b_place_b152): band i sits on the line at prog_u (the first one 0x4000
  * behind) and has two circles of radius ra[i] and rb[i] (times `amp` and turned by `ph` on odd frames) of 17
  * points, turning with the frame counter.
  */
-static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s)
+static void fx_rite_b_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 fr;
     s32 off;
@@ -713,14 +713,14 @@ static void fn_148_240C(void* unused, B152Fx* w, B152Scratch* s)
         }
     }
 }
-/* @text 0x2618 fn_148_2618 (size 0x50C) */
+/* @text 0x2618 fx_rite_b_draw_b152 (size 0x50C) */
 /*
- * Draws the two bands (proposed name fx_r152_b_draw): each band origin is moved to view space; the first circle
+ * Draws the two bands (fx_rite_b_draw_b152): each band origin is moved to view space; the first circle
  * is drawn as eight fan quads (the origin in the white colour 1, the rim in hues i, i + 1, i + 2), the ring between
  * the two circles as sixteen quads (hues inside, nothing outside). The depth of the second band is biased by its
  * second radius.
  */
-static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
+static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;
@@ -832,13 +832,13 @@ static void fn_148_2618(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     }
 }
 #include "effect/lib/rite/fx_rite_v_place_r1.inc" /* @text 0x2B24 */
-/* @text 0x2CFC fn_148_2CFC (size 0x3B0) */
+/* @text 0x2CFC fx_rite_v_draw_b152 (size 0x3B0) */
 /*
- * Draws the sixteen columns (proposed name fx_r152_v_draw) whose progress is in (0, 0x4000): column e takes hue
+ * Draws the sixteen columns (fx_rite_v_draw_b152) whose progress is in (0, 0x4000): column e takes hue
  * e % 8; between neighbouring rings 16 quads, the two outer ring pairs fading towards nothing, the inner ones
  * colour 1 / colour 2 mixes. The depth is biased by 1.
  */
-static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
+static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadCP q;
     Vec pts[4];
@@ -952,13 +952,13 @@ static void fn_148_2CFC(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
         }
     }
 }
-/* @text 0x30AC fn_148_30AC (size 0x1D8) */
+/* @text 0x30AC fx_rite_w_place_b152 (size 0x1D8) */
 /*
- * Places the two helices (proposed name fx_r152_w_place): helix i (64 points) round the source (i = 0) or the
+ * Places the two helices (fx_rite_w_place_b152): helix i (64 points) round the source (i = 0) or the
  * target (i = 1), its radius rad_w[i] (x 1.05 on even frames) times its progress; the two angles run on from one
  * helix to the next and turn with spin_w per frame.
  */
-static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s)
+static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 i;
     s32 k;
@@ -1001,13 +1001,13 @@ static void fn_148_30AC(void* unused, B152Fx* w, B152Scratch* s)
         }
     }
 }
-/* @text 0x3284 fn_148_3284 (size 0x364) */
+/* @text 0x3284 fx_rite_w_draw_b152 (size 0x364) */
 /*
- * Draws the two helices (proposed name fx_r152_w_draw) while their alpha is above 0 and their progress above 0:
+ * Draws the two helices (fx_rite_w_draw_b152) while their alpha is above 0 and their progress above 0:
  * every point becomes a textured strip from the helix origin to the point (fx_strip_quad, widths wa_w/wb_w), from
  * colour A of hue k % 8 (with the helix alpha) at the origin to colour B (alpha 0) at the point.
  */
-static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
+static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadT q;
     f32 zr[2];
@@ -1102,15 +1102,15 @@ static void fn_148_3284(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     }
 }
 #include "effect/lib/funnel/fx_funnel_lattice_r3.inc" /* @text 0x35E8 */
-/* @text 0x3808 fn_148_3808 (size 0x350) */
+/* @text 0x3808 fx_rite_h_draw_b152 (size 0x350) */
 /*
- * Draws the lattice (proposed name fx_r152_h_draw; fx_funnel_lattice_r3 filled the tables): each of the five rows
+ * Draws the lattice (fx_rite_h_draw_b152; fx_funnel_lattice_r3 filled the tables): each of the five rows
  * whose progress is in (0, 0x4000) is moved to view space and drawn as 24 quads, fading from nothing (colour B) at
  * the outer radius to colour A with the row's alpha at the inner one. The hue follows frame % 8, except the blue
  * byte of each colour, which the original reads with the row index (kept; the never-taken else branch reads
  * every byte with frame % 8, also kept, found by defuse_check). The depth is biased by 1.
  */
-static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
+static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     f32 depth;
     FxProjSlot vpx;
@@ -1215,7 +1215,7 @@ static void fn_148_3808(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* The trail start is defined after _unresolved. */
-static s32 fn_148_3EC(void* unused0, s32 unused1, FxTrailWork* w);
+static s32 fx_trail_init_b152(void* unused0, s32 unused1, FxTrailWork* w);
 /* @text 0x30 _unresolved (size 0x3BC) */
 
 /* The controller of b152: the wave controller, the rainbow rite at +0x30C and the trail work area after it. */
@@ -1245,8 +1245,8 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fn_148_844(&w->ctl, cmd, rt);
-        fn_148_3EC(w, cmd, tr);
+        fx_rite_init_b152(&w->ctl, cmd, rt);
+        fx_trail_init_b152(w, cmd, tr);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1280,7 +1280,7 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
         fx_trails_step((FxTrailHost*)w, cmd, tr);
     }
     if (w->ctl.frame >= 0x19 && rt->stage < 0x10000) {
-        fn_148_11C8(&w->ctl, cmd, rt);
+        fx_rite_update_b152(&w->ctl, cmd, rt);
     }
     if (w->ctl.frame >= 0x23 && tr->mode < 0xFFFF) {
         tr->mode = 0xFFFF;
@@ -1318,9 +1318,9 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     return ret;
 }
 
-/* @text 0x3EC fn_148_3EC (size 0x1F8) */
+/* @text 0x3EC fx_trail_init_b152 (size 0x1F8) */
 
-#define FXTI_NAME fn_148_3EC
+#define FXTI_NAME fx_trail_init_b152
 #define FXTI_SPREAD 0x5800
 #define FXTI_BASE 0x200
 #define FXTI_SPEED 0x50
