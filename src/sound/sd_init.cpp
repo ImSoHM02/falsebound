@@ -6,7 +6,8 @@
 
 /*
  * Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, each list ends with -1.
- * sd_script_run walks them (35 commands, see sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
+ * sd_script_run walks them (11 commands; its jump table has 35 entries because it spans the values -1 to 33, see
+ * sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
  * low bits of an event id to its list.
  */
 s32 sd_evt_empty[1] = { -1 };
@@ -277,7 +278,7 @@ int sd_command(int cmd)
             ret = 0;
         }
         break;
-    case 0x3000:
+    case 0x3000: /* 0x3000, 0x5000 and 0xA000 have case labels of their own but do what the default does (nothing) */
         ret = 0;
         break;
     case 0x5000:
