@@ -10,5 +10,9 @@
 # Every line has a row in docs/hard-functions.md, "Original-code stand-ins".
 #
 # unit              function              words  reason
-game/map.c          map_draw_base_list    4      unkC47 argument wider than u8, retired 2026-10-28 (SL230/SL233/SL237/SL300/SL305)
+game/map.c          map_draw_base_list    4      menu_item argument wider than u8, retired 2026-10-28 (SL230/SL233/SL237/SL300/SL305)
 dolphin/os/OS.c     ClearArena            5      compiler tie-break, retired 2026-10-27
+sound/sd_group.cpp  sd_play_voice         29     pre-RA order of the argument setup, parked (SL273/SL302)
+sound/sd_group.cpp  sd_play_a             3      needs the refused in-place narrowing of slot, retired 2026-10-27
+sound/sd_group.cpp  sd_play_b             3      the twin of sd_play_a, retired 2026-10-27
+sound/sd_group.cpp  sd_group_sound_fade   18     in-loop slot narrowing, parked (SL276/SL302/SL305)

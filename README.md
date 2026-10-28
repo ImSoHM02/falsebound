@@ -24,12 +24,14 @@ for now.
 
 | Category | Functions matched | Matched code | Fuzzy match | Linked code |
 |---|---:|---:|---:|---:|
-| Game code | 1106 / 1112 | 96.50% | 99.93% | 49.66% |
+| Game code | 1106 / 1112 | 96.50% | 99.93% | 77.88% |
 | HSD (sysdolphin) | 518 / 518 | 100.00% | 100.00% | 100.00% |
-| Dolphin SDK | 753 / 754 | 99.84% | 99.99% | 98.71% |
+| Dolphin SDK | 753 / 754 | 99.84% | 99.99% | 100.00% |
 | Runtime / MSL / TRK | 272 / 272 | 100.00% | 100.00% | 100.00% |
-| Sound driver | 72 / 76 | 94.46% | 99.84% | 83.17% |
-| **Total** | 2721 / 2732 | 98.03% | 99.96% | 74.17% |
+| Sound driver | 72 / 76 | 94.46% | 99.84% | 100.00% |
+| **Total** | 2721 / 2732 | 98.03% | 99.96% | 89.02% |
+
+Linked code includes 6 functions (11,988 bytes) linked as original-code stand-ins (`config/GYFEA4/standins.txt`): their units count as linked, the functions as not matched.
 
 **Effect modules (REL)**
 

@@ -1057,7 +1057,7 @@ config.libs = [
         [
             Object(Matching, "sound/sd_master.cpp"),
             Object(Matching, "sound/sd_stream.cpp"),
-            Object(NonMatching, "sound/sd_group.cpp"),
+            Object(Matching, "sound/sd_group.cpp"),  # four original-code stand-ins (standins.txt)
             Object(Matching, "sound/sd_loader.cpp"),
             Object(Matching, "sound/sd_util.cpp"),
             Object(Matching, "sound/sd_init.cpp"),
