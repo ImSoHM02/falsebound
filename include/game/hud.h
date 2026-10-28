@@ -57,14 +57,14 @@ typedef struct HudQuad4 {
     /* 0x00 */ u32 layers : 2;  /* 3: vertex count - 1 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ HudVtx v[4];
@@ -78,14 +78,14 @@ typedef struct HudQuad2 {
     /* 0x00 */ u32 layers : 2;  /* 1 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ HudVtx v[2];
@@ -99,14 +99,14 @@ typedef struct HudQuadC {
     /* 0x00 */ u32 layers : 2;  /* 3 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ struct {
         GXColor color;
@@ -122,14 +122,14 @@ typedef struct HudLineQ {
     /* 0x00 */ u32 layers : 2;  /* 1 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ GXColor color;
     /* 0x14 */ Vec p[2];
@@ -142,14 +142,14 @@ typedef struct HudLineC {
     /* 0x00 */ u32 layers : 2;  /* 1 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ struct {
         GXColor color;
@@ -164,14 +164,14 @@ typedef struct HudQuadCT {
     /* 0x00 */ u32 layers : 2;  /* 3 */
     /* 0x00 */ u32 extra : 2;   /* 0 */
     /* 0x00 */ u32 flags : 20;
-    /* 0x04 */ u32 unk4;
+    /* 0x04 */ u32 next;              /* link of the ordering table, 0 when built (GfxPrim.next) */
 #ifdef TARGET_PC
     /* PC: vtx_prog is a u64 read by the host, low word first (the console stores the high word at 0x08) */
-    /* 0x08 */ u32 unkC;
-    /* 0x0C */ u32 unk8;
+    /* 0x08 */ u32 vtx_prog_lo;
+    /* 0x0C */ u32 vtx_prog_hi;
 #else
-    /* 0x08 */ u32 unk8;
-    /* 0x0C */ u32 unkC;
+    /* 0x08 */ u32 vtx_prog_hi;
+    /* 0x0C */ u32 vtx_prog_lo;
 #endif
     /* 0x10 */ struct {
         GXColor color;

@@ -1747,9 +1747,9 @@ int cmenu_draw_preview_shadow(int idx, u8 alpha)
     q.tag = 0x70;
     q.layers = 3;
     q.extra = 0;
-    q.unkC = 0xD9D9D9DB;
-    q.unk8 = 9;
-    q.unk4 = 0;
+    q.vtx_prog_lo = 0xD9D9D9DB;
+    q.vtx_prog_hi = 9;
+    q.next = 0;
     prim_set_blend_mode((GfxPrim*) &q, 0);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) desc, 0, 0, 0, 0, 0);
     prim_set_mtx((GfxPrim*) &q, 1);

@@ -129,8 +129,8 @@ typedef struct BattleSide {
     /* 0x090 */ MonsterRoster roster_before[BATTLE_MONSTERS]; /* snapshot of each monster's roster record taken at battle start (the result window compares it with the live record, battle_draw_mon_result); cleared by battle_update */
     /* 0x0CC */ u16 exp_step[BATTLE_MONSTERS]; /* frames-per-step of the experience counter of each monster in the result window (battle_exp_display_step) */
     /* 0x0D2 */ u8 model_slot[BATTLE_MONSTERS]; /* ModelSlot index of each monster (battle_mon_model_slot returns it as an int without sign extension, so u8); set by battle_assign_model_slots */
-    /* 0x0D5 */ u8 unkD5;
-    /* 0x0D6 */ u8 unkD6;
+    /* 0x0D5 */ u8 merged_mask;       /* monsters of this side merged into a summon/transform (bit per monster; 0xFF from battle_fx_summon); battle_exp_catch_up evens their experience */
+    /* 0x0D6 */ u8 merged_into;       /* index of the monster slot that holds the summon (battle_fx_summon); if it is defeated every merged monster drops to 0 hp */
     /* 0x0D7 */ u8 unkD7;
     /* 0x0D8 */ ArmySlotMonster summon;  /* the monster battle_fx_summon builds for a summon/transform: definition, roster record and stats (stats_compute output at +0xE0), id at +0xFA */
     /* 0x0FC */ MarshalRec marshal;     /* copy of the leading marshal's record, drawn by battle_draw_marshal_result */
@@ -139,7 +139,7 @@ typedef struct BattleSide {
     /* 0x10C */ u16 unk10C;
     /* 0x10E */ u16 exp_step_marshal; /* the same for the marshal (battle_marshal_exp_display_step) */
     /* 0x110 */ u8 army_slot : 5;      /* bits 7..3: GameData army slot index (battle_side_army_slot, battle_side_set_army_slot) */
-    /* 0x110 */ u8 unk_b2 : 1;
+    /* 0x110 */ u8 fled : 1;         /* bit 2: the side fled (set when battle_flee_roll succeeds; battle_result counts it as given up) */
     /* 0x110 */ u8 marshal_active : 1; /* bit 1: marshal ability active (battle_marshal_ability) */
     /* 0x110 */ u8 cpu : 1;        /* bit 0: battle_side_is_cpu reads it, battle_side_set_cpu sets it (arg == 1) */
     /* 0x111 */ u8 unk111[3];
@@ -197,12 +197,12 @@ typedef struct BattleState {
     /* 0x3C4 */ Vec look_dir;         /* direction the camera/target vector points along (battle_model_front_point turns it into the facing of the effect: math_dir_to_euler, yaw + pi) */
     /* 0x3D0 */ s32 acting;           /* bit mask side*8 + monster of the monster(s) acting now */
     /* 0x3D4 */ s32 acting_latch;
-    /* 0x3D8 */ s32 unk3D8;
-    /* 0x3DC */ s32 unk3DC;
-    /* 0x3E0 */ s32 unk3E0;
+    /* 0x3D8 */ s32 targets;          /* side*8 + monster mask of the targets of the current action (battle_ai_skill_card, effect_start_simple, battle_run_*) */
+    /* 0x3DC */ s32 menu_actor;       /* the player's acting monster whose command menu rows are drawn (set in battle_update) */
+    /* 0x3E0 */ s32 banner_actor;     /* the monster the command banner names (battle_draw_command_banner) */
     /* 0x3E4 */ s32 skill_slot;       /* which of the acting monster's three skills is used (index * 2 into its skill pairs) */
-    /* 0x3E8 */ s32 unk3E8;
-    /* 0x3EC */ s32 unk3EC;
+    /* 0x3E8 */ s32 excluded;         /* monsters the target filter allowed but not picked (ORed with acting_latch and targets for the camera framing) */
+    /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 unk3F0;           /* -1 at init */
     /* 0x3F4 */ s32 unk3F4;           /* side of the monster whose command window is open (battle_draw_action_hud) */
     /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
@@ -217,7 +217,7 @@ typedef struct BattleState {
     /* 0x404 */ u8 unk404[3];
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, battle_draw_command_banner) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
-    /* 0x409 */ s8 unk409;
+    /* 0x409 */ s8 hud_408_step;      /* +-0x10 added to hud_408 every frame (the shoulder buttons pick the direction; -0x10 at init) */
     /* 0x40A */ u8 hud_40A;           /* fade level 0..0x80 of the result window (marshal and three monster panels, battle_draw_hud) */
     /* 0x40B */ u8 hud_40B;           /* fade level of the two-sided summary panel (battle_draw_summary) */
     /* 0x40C */ u8 hud_40C;           /* fade level of command menu row 0 (battle_menu_row_build group 0) */
@@ -226,13 +226,13 @@ typedef struct BattleState {
     /* 0x40F */ u8 hud_40F;           /* second fade level of the action HUD; while non-zero row 3 is shown and row 2 fades out */
     /* 0x410 */ u8 marker_fade;            /* marker fade level 0..0x80 (battle_draw_action_hud) */
     /* 0x411 */ u8 banner;            /* bit 7: hidden; bits 6..0: banner text kind 0..3 (battle_draw_command_banner) */
-    /* 0x412 */ u8 unk412;
+    /* 0x412 */ u8 banner_fade;       /* fade level 0..0x80 of the command banner (its alpha in battle_draw_command_banner) */
     /* 0x413 */ u8 hud_dim;           /* 0..0x80: brightness the battle HUD draws with (battle_fill_rect / battle_draw_highlight_bar scale their colours by it when asked) */
     /* 0x414 */ s8 icon_style;        /* bit 7 set: the popup status icons use the 0x30.. set instead of 0x28.. (battle_popup_draw) */
     /* 0x415 */ u8 winner;            /* returned by battle_get_winner (region A scene code compares it with 0 and 1) */
     /* 0x416 */ u8 unk416[4];
     /* 0x41A */ u8 intro_frame;      /* 0 = idle; 1..0x32 = frame of the battle intro transition (battle_intro_update advances it, battle_draw_intro draws it) */
-    /* 0x41B */ u8 unk41B;
+    /* 0x41B */ u8 dbg_overlay_saved; /* dbg_overlay_get() at battle init, given back to dbg_overlay_set later */
     /* 0x41C */ union {
         u8 flags;                      /* bit 7 slow-motion request, bit 6/4 HUD, bit 1 waiting for loads (battle_update) */
         struct {
