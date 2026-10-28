@@ -87,7 +87,7 @@ void fade_draw_rect(int blend, GXColor* color, u32 priority)
     r.extra = 0;
     r.unkC = 0x99B;
     r.unk8 = 0;
-    r.unk4 = 0;
+    r.next = 0;
     prim_set_blend_mode((GfxPrim*) &r, blend);
     prim_set_mtx((GfxPrim*) &r, 2);
     r.color = *color;

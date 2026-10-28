@@ -207,16 +207,16 @@ GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c
         img->height = height;
         img->format = format;
         img->pixels = (u8*)buf + 0x40;
-        img->unkC = a;
-        img->unk10 = b;
-        img->unk14 = c;
-        img->unk18 = d;
-        img->unk1C = 0.0f;
-        img->unk20 = 0;
+        img->wrap_s = a;
+        img->wrap_t = b;
+        img->min_filter = c;
+        img->mag_filter = d;
+        img->lod_bias = 0.0f;
+        img->edge_lod = 0;
         img->mip_lo = 0;
         img->mip_hi = 0;
         buf->image = img;
-        buf->unk4 = 0;
+        buf->clut = 0;
     }
     return buf;
 }

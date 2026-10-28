@@ -1187,7 +1187,7 @@ int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
     r.extra = 0;
     r.unkC = 0x99B;
     r.unk8 = 0;
-    r.unk4 = 0;
+    r.next = 0;
     r.flags |= 0x40000;
     b = blend;
     prim_set_blend((GfxPrim*) &r, &b);
@@ -1306,7 +1306,7 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     q.extra = 0;
     q.unkC = 0x9D9DB;
     q.unk8 = 0;
-    q.unk4 = 0;
+    q.next = 0;
     q.flags |= 0x40000;
     b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
