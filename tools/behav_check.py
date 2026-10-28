@@ -210,8 +210,8 @@ class Analyzer:
         if sh >= 0xFF00:
             return ("C", s32(s.value + addend)), 0
         addr = s.value + addend
-        if sh == e.text:
-            f = e.func_at(addr)
+        if e.is_code(sh):
+            f = e.code_func_at(sh, addr)
             if addend and f is not None and addr != f.value:
                 m = eq.FN_NAME_RE.match(s.name)
                 if m:
@@ -629,8 +629,8 @@ class Analyzer:
         if s.shndx == 0:
             m = SAVE_RESTORE_RE.match(s.name)
             return m.group(1) + "*" if m else s.name
-        if s.shndx == e.text:
-            f = e.func_at(s.value + addend)
+        if e.is_code(s.shndx):
+            f = e.code_func_at(s.shndx, s.value + addend)
             return self.canon_fn(f.name if f else s.name)
         return s.name
 
@@ -1181,11 +1181,11 @@ def callee_of(e, rel, pc, w, fs, fe):
     r = rel.get(pc)
     if r and r[0] == R_PPC_REL24:
         s = e.syms[r[1]]
-        if s.shndx == e.text:
+        if e.is_code(s.shndx):
             t = s.value + r[2]
-            if fs <= t < fe and not (w & 1):
+            if s.shndx == e.text and fs <= t < fe and not (w & 1):
                 return None
-            f = e.func_at(t)
+            f = e.code_func_at(s.shndx, t)
             return f.name if f else s.name
         return s.name
     t = pc + li
@@ -1688,25 +1688,10 @@ def find_cf(T, C, name):
     return tf, cf
 
 
-def use_section(e, shndx):
-    """Make the code section shndx the object's 'text' (linked effect modules keep their entry points and inits in
-    .init): function lists, lookups and switch-table caches follow it."""
-    if e.text == shndx:
-        return
-    e.text = shndx
-    e.funcs = sorted((s for s in e.syms if s.type == eq.STT_FUNC and s.shndx == shndx and s.size > 0),
-                     key=lambda s: s.value)
-    e.func_by_name = {}
-    for f in e.funcs:
-        e.func_by_name.setdefault(f.name, f)
-    e._fstarts = [f.value for f in e.funcs]
-    e._dptrs = None
-
-
-def code_section_of(e, name):
-    s = next((x for x in e.syms if x.name == name and x.type == eq.STT_FUNC and x.size > 0
-              and 0 < x.shndx < 0xFF00 and e.secs[x.shndx]["flags"] & 4), None)
-    return s.shndx if s is not None else None
+# Make a code section the object's 'text' (linked effect modules keep their entry points and inits in .init):
+# function lists, lookups and switch-table caches follow it. Shared with equiv_check.py and defuse_check.py.
+use_section = eq.use_section
+code_section_of = eq.code_section_of
 
 
 def check_pair(tp, cp, names, build="build/GYFEA4"):

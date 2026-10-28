@@ -25,4 +25,4 @@ game/battle.c       battle_mon_cues       19     register colouring of the group
 game/asset_path.c   asset_load            whole:0x5F8/0x58C/3  .data tables pooled through one base register (0x58C vs 0x5F8 bytes), open research item
 effect/z069.c       fx_vz069_band_draw    14     band alpha block: a register edge no allowed source form creates, retired 2026-10-28 (SL261/SL264)
 effect/z121.c       fx_vz121_band_draw    13     the twin of fx_vz069_band_draw, retired 2026-10-28 (SL261/SL264)
-effect/z175.c       _unresolved           159    one colouring decision (the pool anchor), parked (SL137-SL148, SL271-SL278, SL303); needs the .init mapping in standin.py
+effect/z175.c       _unresolved           159    one colouring decision (the pool anchor), parked (SL137-SL148, SL271-SL278, SL303); our .init against the split .text (SL311)

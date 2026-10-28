@@ -418,7 +418,7 @@ WIDTH = {32: 4, 33: 4, 34: 1, 35: 1, 40: 2, 41: 2, 42: 2, 43: 2, 48: 4, 49: 4, 5
 
 
 def ro_section(e, shndx):
-    return 0 < shndx < 0xFF00 and shndx != e.text and not (e.secs[shndx]["flags"] & 1)         and e.secs[shndx]["type"] != 8
+    return 0 < shndx < 0xFF00 and not e.is_code(shndx) and not (e.secs[shndx]["flags"] & 1)         and e.secs[shndx]["type"] != 8
 
 
 def ro_bytes(e, shndx, addr, n):
@@ -484,8 +484,8 @@ class Func:
                 if t == R_PPC_REL24:
                     callee = key[1][1] if key[1][0] in ("fn", "g") else None
                     s = e.syms[rr[1]]
-                    if s.shndx == e.text:
-                        callee = (e.func_at(s.value + rr[2]) or s).name
+                    if e.is_code(s.shndx):
+                        callee = (e.code_func_at(s.shndx, s.value + rr[2]) or s).name
                         if key[1] == ("fn", "<local fn>"):
                             key = (t, ("fn", "local"))
             elif (op in D_LOAD or op in D_STORE or (op == 14 and (w >> 16) & 31)) and (w >> 16) & 31:
