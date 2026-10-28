@@ -278,6 +278,26 @@ mission layout at +0x7628 (0x801958A8), and the camera at +0x7AAC.
 * `MapUnit` (0x320): groups 0/1 are player/enemy units, group 2 are bases.
   Position `x,y,z` +0x2C, radius +0x24, target +0x50, velocity +0x5C, home base
   +0x13, `data` (+0x0C) = `ArmySlot*` for units and `MapNode*` for bases.
+  The region +0x68..+0x30F (lane SL296, 2026-10-28) is drawing state, every byte
+  accounted for (all accesses are in `map.c`; `hud.c`, `battle.c` and the effect
+  modules never touch it):
+
+  | Offset | Field | What it is, who writes and reads it |
+  |---|---|---|
+  | +0x068..+0x0BB | `HudXform ring_xf` | matrix +0x68, scale +0x98, rot +0xA4, pos +0xB0. `map_draw_3d` resets it (frame 0) and every frame sets pos = the unit's position with y 0 (units and bases), then builds it; `unit_rings_draw` adds pos.x/z to the ring points and passes the matrix as the line strip's view. Scale and rot keep the reset values (1, 0). |
+  | +0x0BC..+0x24B | `ring_flags` .. `ring[32]` | a `HudLineStrip` (0x190) written out as fields, as in `MapPointer`: flags, draw count, blend, width (0x24), `ring_pad[2]` (the strip's `padA`, never accessed), `ring_color` (by side), 32 ring points. Built by `map_rings_init` (and by `map_script_step` for a unit a script adds), drawn by `hud_draw_line_strip`. |
+  | +0x24C, +0x250 | `ring_radius`, `ring_pulse` | radius of the ring points (`MapUnit.radius` at init); lift of the points above the ground (0.5). |
+  | +0x254..+0x2A7 | `HudXform spark_xf` | units only: pos = the unit's position (y kept), built every frame by `map_draw_3d`; the matrix is the view `map_fx_update` passes to `hud_draw_sparks`. Scale (+0x284) and rot (+0x290) keep the reset values (the old `unk284`/`unk288`/`unk28C` cover scale, rot and pos). |
+  | +0x2A8..+0x2AA | `pad2A8[3]` | never accessed (padding before the byte). |
+  | +0x2AB | `spark_alpha` | alpha of the unit's spark emitter, stepped by `map_fx_update` (the grid id under the unit, `terrain` +0x1A, picks emitter a for 5, b for 2 and 3, c for 1, none otherwise). |
+  | +0x2AC..+0x2FF | `HudXform dust_xf` | units only: scale (+0x2DC, the old `dust_scale[3]`) is held at 0.2 while the unit has a target (flag bit 1) and grows toward 3.0 by 0.2 a frame after it stops (`map_fx_update`); rot (+0x2E8) stays 0; pos (+0x2F4, the old `head`) is the model centre from `model_get_center`, also the point of the HUD markers (`map_draw_marker`) and of the camera cycle (`cam_track`); the matrix is the view of `hud_draw_billboards`. |
+  | +0x300..+0x302 | `pad300[3]` | never accessed. |
+  | +0x303 | `dust_alpha` | alpha of the dust puff: held at 0x30 while the unit moves; once it stops the puff is drawn and fades by 2 a frame (24 frames). `map_fx_update` tests the bit through `MAPUNIT_ENEMY` (map.h), a wrong name: bit 1 of `MapUnit.flags` is "has a target" (3.5), set and cleared for player units too. |
+  | +0x304..+0x30F | `Vec screen` | `dust_xf.pos` projected by `map_world_to_screen` every frame (x, y pixels from the screen centre, z view depth); written by `map_draw_3d`, read by nothing in main.dol. |
+  | +0x310..+0x31B | `push_x`, `push_y`, `push_z` | the push-out target; `push_y` (was `unk314`) is the ground height `map_terrain_at(&push_x)` stores. |
+
+  Bases (group 2) use only `ring_xf` and the ring; their spark and dust records stay at
+  the reset values.
 * `MapNode` (0x34): built from the stage geometry table and the script: owner,
   garrison list (+0x13/+0x14), facility kinds, three shop entries (skill id and
   price).
@@ -517,7 +537,8 @@ Functions (high unless noted): `fn_8008F5FC` `Game_Init`, `game_shutdown`
   `game-engine.md` 3.5; bits 0, 1, 10-13, 20, 24, 29-31 are used.)
 * (Map HUD widgets answered 2026-10-28: the draw order and the state word of each are in
   `game-engine.md` 3.5. `BattleState` +0x324..+0x3AB answered 2026-10-28: `hud_rect` and
-  `cam[10][3]`, see 4.6.) Still open: the `MapUnit` region +0x68..+0x30F.
+  `cam[10][3]`, see 4.6. The `MapUnit` region +0x68..+0x30F answered 2026-10-28, lane
+  SL296: three `HudXform` records, the ring strip and a screen point, see 4.5.)
 * `MonsterDef` +0x1A..+0x2D; the light description words of `SceneLight.desc` (union of three
   HSD description types, kept as `u32[6]`); why the empty `BlankStageDef` block has its own shape (who reaches it: only
   `stage_def_get(27..29)`, reading it with the `StageDef` stride and layout, `game-engine.md` 4.6, lane SL293).

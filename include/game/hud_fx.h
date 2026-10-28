@@ -145,4 +145,14 @@ typedef struct HudFrame {
 GAME_STATIC_ASSERT(assert_HudFrame_trail, GAME_OFFSETOF(HudFrame, trail) == 0x38);
 GAME_STATIC_ASSERT(assert_HudFrame_pts, GAME_OFFSETOF(HudFrame, pts) == 0x70);
 
+/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (hud_xform_build /
+ * hud_xform_reset). Here rather than in hud.h because MapUnit (map_types.h) embeds three of them. */
+typedef struct HudXform {
+    /* 0x00 */ Mtx m;
+    /* 0x30 */ Vec scale;
+    /* 0x3C */ Vec rot;
+    /* 0x48 */ Vec pos;
+} HudXform; /* size 0x54 */
+GAME_STATIC_ASSERT(assert_sizeof_HudXform, sizeof(HudXform) == 0x54);
+
 #endif /* GAME_HUD_FX_H */

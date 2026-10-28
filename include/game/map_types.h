@@ -202,12 +202,13 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
 /*
  * A map object: a unit (groups 0 and 1) or a base (group 2). 0x320 bytes,
  * 24 of them at 0x80190DA8 (3 groups of 8, MAP_GROUP_STRIDE apart).
- * The position block (+0x24..+0x64) is shared by both kinds. Only fields with
- * evidence are named; the large rest of the struct (path and animation data,
- * +0x68..+0x30F) is unknown. Confidence: medium.
+ * The position block (+0x24..+0x64) is shared by both kinds. +0x68..+0x30F is
+ * drawing state: three HudXform records (ground ring, spark emitter, dust and
+ * marker point), the ring's HudLineStrip and the projected screen point
+ * (lane SL296; every byte is mapped in docs/game-structs.md). Confidence: medium.
  */
 typedef struct MapUnit {
-    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: enemy side,
+    /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; map.h calls it MAPUNIT_ENEMY),
                                     * bit 4: defeated, bit 10 (0x400): cursor highlight */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
@@ -247,30 +248,32 @@ typedef struct MapUnit {
     /* 0x05C */ f32 vel_x;
     /* 0x060 */ f32 vel_y;
     /* 0x064 */ f32 vel_z;
-    /* 0x068 */ u8 unk68[0x54];
+    /* 0x068 */ HudXform ring_xf;  /* transform of the ground ring: pos = the unit's position with y = 0 (bases: every
+                                    * frame too); its matrix is the view hud_draw_line_strip draws the ring with (unit_rings_draw in map_draw_3d);
+                                    * reset and built by map_draw_3d, scale and rot stay at the reset values */
     /* 0x0BC */ u32 ring_flags;     /* +0xBC..+0x24C is the HudLineStrip of the ground ring (hud_draw_line_strip; ring_color, ring follow) */
     /* 0x0C0 */ u32 ring_draw_count;
     /* 0x0C4 */ u8 ring_blend;
     /* 0x0C5 */ u8 ring_width;     /* 0x24 at init */
-    /* 0x0C6 */ u8 unkC6[2];
+    /* 0x0C6 */ u8 ring_pad[2];    /* HudLineStrip.padA, never accessed */
     /* 0x0C8 */ GXColor ring_color;   /* colour of the ground ring (RGBA 10 80 10 20, 80 10 10 20, 80 60 10 20) by side (bases: by owner), map_rings_init; a GXColor like MapPointer.ring_color: the stores are struct copies, address before value (map_engage_step, map_unit_arrive) */
     /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
     /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
     /* 0x250 */ f32 ring_pulse;   /* 0.5 at init */
-    /* 0x254 */ Mtx spark_view;    /* view matrix passed to the spark emitters (hud_draw_sparks) */
-    /* 0x284 */ u8 unk284[4];
-    /* 0x288 */ s32 unk288;
-    /* 0x28C */ u8 unk28C[0x1F];
-    /* 0x2AB */ u8 spark_alpha;    /* alpha of the terrain spark emitter of this unit, stepped toward 0x20/0x80 (map_fx_update) */
-    /* 0x2AC */ Mtx dust_view;     /* view matrix passed to the dust billboards (hud_draw_billboards) */
-    /* 0x2DC */ f32 dust_scale[3]; /* grows toward 3.0 in steps of 0.2 while the unit is on the map */
-    /* 0x2E8 */ u8 unk2E8[0xC];
-    /* 0x2F4 */ Vec head;         /* point above the unit the HUD markers are placed at (map_draw_marker) */
-    /* 0x300 */ u8 unk300[3];
-    /* 0x303 */ u8 dust_alpha;     /* 0x30 when garrisoned, otherwise stepped down to 0 */
-    /* 0x304 */ u8 unk304[0xC];
+    /* 0x254 */ HudXform spark_xf; /* transform of the spark emitter (units only): pos = the unit's position (y kept); its
+                                    * matrix is the view passed to hud_draw_sparks (map_fx_update); scale and rot stay at the reset values */
+    /* 0x2A8 */ u8 pad2A8[3];      /* never accessed */
+    /* 0x2AB */ u8 spark_alpha;    /* alpha of the spark emitter of this unit, stepped toward 0x20/0x80 (map_fx_update) */
+    /* 0x2AC */ HudXform dust_xf;  /* transform of the dust billboards (units only): scale grows toward 3.0 in steps of 0.2
+                                    * after the unit stops (flag bit 1 clear; held at 0.2 while it has a target, map_fx_update); rot stays 0; pos is the
+                                    * model centre (model_get_center), the point the HUD markers and the camera cycle use
+                                    * (map_draw_marker, cam_track); its matrix is the view of hud_draw_billboards */
+    /* 0x300 */ u8 pad300[3];      /* never accessed */
+    /* 0x303 */ u8 dust_alpha;     /* held at 0x30 while the unit has a target; after it stops the dust puff is drawn and fades by 2 a frame */
+    /* 0x304 */ Vec screen;        /* dust_xf.pos projected by map_world_to_screen every frame (x, y in pixels from the centre,
+                                    * z view depth); written by map_draw_3d, read by nothing in main.dol */
     /* 0x310 */ f32 push_x;        /* collision push-out target (map_push_units_apart) */
-    /* 0x314 */ f32 unk314;
+    /* 0x314 */ f32 push_y;        /* ground height at the target, written by map_terrain_at(&push_x) */
     /* 0x318 */ f32 push_z;
     /* 0x31C */ s32 push_timer;    /* set to 10 when a push-out starts; counts the frames vec_step_toward still moves the unit */
 } MapUnit;                         /* size 0x320 */
@@ -279,9 +282,18 @@ GAME_STATIC_ASSERT(assert_MapUnit_radius, GAME_OFFSETOF(MapUnit, radius) == 0x24
 GAME_STATIC_ASSERT(assert_MapUnit_x, GAME_OFFSETOF(MapUnit, x) == 0x2C);
 GAME_STATIC_ASSERT(assert_MapUnit_target, GAME_OFFSETOF(MapUnit, target_x) == 0x50);
 GAME_STATIC_ASSERT(assert_MapUnit_push, GAME_OFFSETOF(MapUnit, push_x) == 0x310);
-GAME_STATIC_ASSERT(assert_MapUnit_spark_view, GAME_OFFSETOF(MapUnit, spark_view) == 0x254);
-GAME_STATIC_ASSERT(assert_MapUnit_dust_view, GAME_OFFSETOF(MapUnit, dust_view) == 0x2AC);
+GAME_STATIC_ASSERT(assert_MapUnit_ring_xf, GAME_OFFSETOF(MapUnit, ring_xf) == 0x68);
+GAME_STATIC_ASSERT(assert_MapUnit_ring_flags, GAME_OFFSETOF(MapUnit, ring_flags) == 0xBC);
+GAME_STATIC_ASSERT(assert_MapUnit_ring_pad, GAME_OFFSETOF(MapUnit, ring_pad) == 0xC6);
+GAME_STATIC_ASSERT(assert_MapUnit_ring_radius, GAME_OFFSETOF(MapUnit, ring_radius) == 0x24C);
+GAME_STATIC_ASSERT(assert_MapUnit_spark_xf, GAME_OFFSETOF(MapUnit, spark_xf) == 0x254);
+GAME_STATIC_ASSERT(assert_MapUnit_pad2A8, GAME_OFFSETOF(MapUnit, pad2A8) == 0x2A8);
+GAME_STATIC_ASSERT(assert_MapUnit_spark_alpha, GAME_OFFSETOF(MapUnit, spark_alpha) == 0x2AB);
+GAME_STATIC_ASSERT(assert_MapUnit_dust_xf, GAME_OFFSETOF(MapUnit, dust_xf) == 0x2AC);
+GAME_STATIC_ASSERT(assert_MapUnit_pad300, GAME_OFFSETOF(MapUnit, pad300) == 0x300);
 GAME_STATIC_ASSERT(assert_MapUnit_dust_alpha, GAME_OFFSETOF(MapUnit, dust_alpha) == 0x303);
+GAME_STATIC_ASSERT(assert_MapUnit_screen, GAME_OFFSETOF(MapUnit, screen) == 0x304);
+GAME_STATIC_ASSERT(assert_MapUnit_push_y, GAME_OFFSETOF(MapUnit, push_y) == 0x314);
 
 /*
  * Map camera, 0x84 bytes at 0x80195D2C (MapScene + 0x7AAC), updated by
@@ -434,7 +446,7 @@ typedef struct MapScene {
     /* 0x060 */ Vec retreat_b;     /* same for the enemy unit */
     /* 0x06C */ s32 retreat_a_timer; /* 10 while the retreat of unit a is being walked, 0 = not retreating */
     /* 0x070 */ s32 retreat_b_timer;
-    /* 0x074 */ u8 battle_terrain;  /* terrain at battle_pos (map_terrain_at, or from the node type / a script byte), handed to the battle as debug variable 3 */
+    /* 0x074 */ u8 battle_arena;    /* arena of the next battle: the grid id at battle_pos (map_terrain_at), the base node type (map_base_arena) or a script byte; handed to the battle as debug variable 3 */
     /* 0x075 */ u8 sel_player;     /* selected/engaged unit of group 0, 0xFF = none */
     /* 0x076 */ u8 sel_enemy;      /* group 1 */
     /* 0x077 */ u8 sel_node;       /* base where the engagement happens */
@@ -678,7 +690,7 @@ typedef struct ScriptPlacement {
     /* 0x06 */ s16 z;
 } ScriptPlacement;                  /* size 8, index = side * 8 + unit */
 
-/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = end of script, 0xFF = skip. */
+/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the script mode; map_script_fetch returns 0x4C6B), 0xFF = skip record that ends a section (fetch returns -1); any other kind acts as opcode 0. */
 typedef struct ScriptCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;               /* switch in map_script_step, about 54 opcodes (12..), e.g. 39 = end of mission */
