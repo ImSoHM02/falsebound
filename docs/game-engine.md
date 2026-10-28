@@ -1182,7 +1182,7 @@ the allowed cells are `ArenaDef.cursor_mask`; each step re-enters phase 4) and t
 viewpoint by `4 * stick / 72` units a tick (`battle_cam_push_out_cur`), never closer than `cam_min`, never farther than `ArenaDef.cam_max` (140
 and 240 in the arena where it was measured) and never so close that a monster leaves the view (`battle_cam_push_out`). These depths
 are `BattleState.cam[10][3]` (+0x334..+0x3AB, one `f32` per grid cell, column `unk416[0]`, row `unk416[1]`): `battle_cam_setup` fills
-each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then starts on a random cell (1 in 10 column, 1 in 3 row);
+each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then starts at cell (3, 1) ((2, 1) in the God-summon arenas, whose `cam_min` is 220 or 500 instead of 140) and moves the cursor a random 0-9 column steps and 0-2 row steps (`battle_cam_cursor_step`, the same steps as the D-pad's);
 `battle_cam_fit_positions` (once in `battle_draw_3d` when the fight starts, and in `battle_turn_step` phase 0x69) runs `battle_cam_push_out` on every cell (depths
 -1000 and 20) to fit the monsters; and `battle_cam_place` mode 0 puts the eye on the line from `cam_center` towards
 `cam_pos_a[col][row]` at that cell's distance. The player's changes stay with their cell until `battle_cam_setup` runs again
