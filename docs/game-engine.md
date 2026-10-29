@@ -168,7 +168,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `game_set_story(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`start_unit_give`, `marshal_set_army_slot`, `army_slot_refresh`), the rest empty, `mission_setup_enemy` |
 | 5 WORLD-MAP | mission | 0..22 | `game_set_mission(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
 | 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `game_get_flags`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `map_on_script_loaded` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
-| 7 TIME | time of day | 0..3 | `game_set_time_of_day(var)` (0 morning, 1 day, 2 night; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
+| 7 TIME | time of day | 0..3 | `game_set_time_of_day(var)` (0 day, 1 evening, 2 night: the map's clock keys 07:00, 17:00, 19:00, 4.6; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
 | 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `title_enter`) |
 | 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`evt_start`, when none is running) |
 | 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `movie_open(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
@@ -909,7 +909,7 @@ The clock runs from the script's start time to its end time, which is the TIME L
 `debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. A map started without story flag 2 (the debug
 menu's LOCAL-MAP) also gets 5,730 gold (`0x1662`) and a time limit of 1,000 ticks (`time_total` and `time_left` `0x3E8`; asm
 `0x80025A34`-`0x80025AB0` in `map_enter`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `map_engage_step` (the engagement
-and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (morning, day, night) of the stage's fog and first three lights as the hours pass.
+and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (day from 07:00, evening at 17:00, night from 19:00; 4.6) of the stage's fog and first three lights as the hours pass.
 
 **How a unit walks to its target (lane SL284).** Every `MapUnit` keeps what it walks to as a (`target_group`, `target_index`) pair
 next to the point `target_x/y/z`: group 2 is a base, 0 or 1 a unit, 0xFF only a point (a move order to the pointer). `target_radius`
@@ -2169,7 +2169,9 @@ bytes: model id, position, rotation in degrees, flags, a joint mask per time of 
 environments (`SceneEnv`: fog and 8 lights of 0x38 bytes). Arenas also hold the battle camera: 10 x 3 eye positions for the first
 cursor, two groups of 5, allowed-position masks and a maximum offset.
 
-The three environments are the times of day: morning, day and night (`debug_var[7] % 3` in battles). The headers call them
+The three environments are the times of day: day, evening and night (`debug_var[7] % 3` in battles; on the map the clock keys of
+07:00, 17:00 and 19:00, below, so environment 0 holds from 07:00 to 16:00, 1 from 17:00 to 18:00 and 2 from 19:00 to 05:00; older
+notes called them morning, day and night). The headers call them
 "stories", an old name. Arena i loads `Model/BATTLEii.MRG` (`BATTLE19` is empty), and stage i loads `Model/LOCALii.MRG` (`LOCAL27-29`
 are empty), with model ids `5000 + 100 * stage + n`.
 
@@ -2229,15 +2231,14 @@ the code gives them no other attribute; what each place shows is in the tables b
 
 **What the places look like** (lane ARENAS, 2026-10-30; source level PC render: rendered from the disc's scenery with each record's
 placements, lights and fog, the battle's way for arenas and the map's way for stages). The three environments look like this in the
-renders: environment 0 is clear daylight under a blue sky, 1 a low orange sun with orange fog (an evening; the map's clock key for it is
-17:00), 2 night under a starry sky. "Morning, day and night" above is the older reading of the code; the renders fit day, evening and
-night better (still to be checked against the console). Arenas:
+renders: environment 0 is clear daylight under a blue sky, 1 a low orange sun with orange fog (the evening, the map's 17:00 clock key), 2 night under
+a starry sky. Arenas:
 
 | Arena | Look | Used by |
 |---|---|---|
 | 0 | open grassland with a worn dirt track, scattered trees and low hills on the horizon | open country (terrain 0, road) |
 | 1 | a forest clearing of bare earth ringed by huge trunks, ferns and mossy rocks, misty | open country (forest) |
-| 2 | a sea shore: a sandy beach with dunes behind and turquoise surf; one part of the sea shows a sunset strip only at one time of day (the joint mask above) | open country (water) |
+| 2 | a sea shore: a sandy beach with dunes behind and turquoise surf; one part of the sea shows a sunset strip only in the evening (the joint mask below) | open country (water) |
 | 3 | a forest river crossed by a log bridge, a waterfall coming down a cliff at one side | open country (water; also the grids' cell id `0x11`) |
 | 4 | desert dunes with a few boulders | open country (wasteland) |
 | 5 | a rocky mountain ledge with cliffs and a rock arch, steep drop beyond | open country (mountains) |
@@ -2404,13 +2405,13 @@ status window's stats include it; `game_data_init`, the debug set-ups (`unit_800
 - Fog types (`fog_set`): 0 none, 1 -> `GX_FOG_PERSP_LIN`, 2 exp, 3 exp2, 4 reverse exp, 5 reverse exp2; a type of 6 or more is
   refused and leaves the previous fog in place.
 - Joint masks (`joint_mask[t]`, the PObjs hidden at time of day t): only one placement of all 20 arenas and 27 stages has one, arena 2's
-  piece 1 (model 201): `0xB` in the morning and at night (PObjs 0, 1 and 3 hidden) and `0x4` by day (PObj 2 hidden): the sunset strip on
-  the sea is shown only by day. `model_draw` sets both cull flags (`0xC000`) on the masked PObjs for the draw and copies the file's flags
+  piece 1 (model 201): `0xB` by day and at night (PObjs 0, 1 and 3 hidden) and `0x4` in the evening (PObj 2 hidden): the sunset strip on
+  the sea is shown only in the evening. `model_draw` sets both cull flags (`0xC000`) on the masked PObjs for the draw and copies the file's flags
   back afterwards (`model_set_cull_flags(slot, NULL, 0)`, from the copy `model_pobj_restore_cull` made at load); the PObjs are counted by
   `model_for_each_pobj` from the first model set's root joint, DObjs and their PObjs in order, children depth first, not below an
   instance joint, at most 256.
-- Every arena has scenery at all three times of day (the placements of arenas 4, 5 and 7 to 10 show their ground and buildings in the
-  morning too). Arena 19 has none: its table entry places nothing and has no lights or fog, and `Model/BATTLE19.MRG` is empty.
+- Every arena has scenery at all three times of day (the placements of arenas 4, 5 and 7 to 10 show their ground and buildings by
+  day too). Arena 19 has none: its table entry places nothing and has no lights or fog, and `Model/BATTLE19.MRG` is empty.
 
 **Draw order of a battle.** The battle's 3D pass (`unit_8009C110.c`, the battle case before `model_blob_shadow`) queues the scenery slots
 0x14 to 0x27 unsorted (`model_draw_request_default(slot, 0)`, flag `0x20000`, priority -1: the ordering table's last bucket) and then the
@@ -3561,8 +3562,8 @@ These are things the code and the disc do not tell us yet.
    Lane ARENAS (2026-10-30, PC render) described every arena and stage from renders of the disc's scenery (tables in 4.6 "What the
    places look like") and matched the base pictures of image group 6 to the names: type 0 FORTRESS, 1 CASTLE, 2 BASE, 3 FORT,
    4 CAPITAL, 5 TOWN, 6 VILLAGE, 8 TERMINAL, 7 the machine core (no name of its own), 9 a second village type.
-   Still open: which of types 1 and 2 is CASTLE and which BASE (taken from the order of the other groups, not shown by the pictures);
-   whether environment 1 is an evening rather than "day" (the renders show a low orange sun; to be checked on the console). (The
+   Still open: which of types 1 and 2 is CASTLE and which BASE (taken from the order of the other groups, not shown by the pictures).
+   Environment 1 is the evening (the 17:00 clock key and the sunset strip of arena 2, 4.6). (The
    scripts' explicit arena bytes are answered in 4.6: opcode 33's byte is 0xFF (none: the cell decides), 10 or 14 in the 56 retail
    scripts.)
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
