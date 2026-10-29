@@ -1128,9 +1128,12 @@ game/thp.c:
 
 game/title.c:
 	.text       start:0x800CCF1C end:0x800CFFBC
-	.rodata     start:0x8017AD78 end:0x801810B8
+	.rodata     start:0x8017AD78 end:0x8017AF80
 	.data       start:0x8018CCE8 end:0x8018CD40
 	.bss        start:0x801D1080 end:0x801D10B8
+
+game/event_data.c:
+	.rodata     start:0x8017AF80 end:0x801810B8
 
 game/event.c:
 	.text       start:0x800CFFBC end:0x800D380C
