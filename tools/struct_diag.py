@@ -4,7 +4,7 @@
 A structural near-miss differs from the original in instruction count, opcodes, blocks, frame or memory order, not
 only in register numbers. The allocator batch (build/cw/worker_tools/debugger_batch/t4.py) models register colouring
 only and answers "none found" for most of them; this pass says up front *what kind* of difference a function has and
-which levers in docs/matching-notes.md / docs/effect-notes.md have fixed that kind before.
+which levers in docs/matching-notes.md (full texts in docs/matching-log.md) / docs/effect-notes.md have fixed that kind before.
 
 Method. Both sides are decoded with defuse_check's decoder (register fields masked; relocated immediates compared by
 what they point at, pool loads by the bytes they read; displacements off a base register masked for the alignment
@@ -726,18 +726,26 @@ def callee_body_tokens(objs, name):
 
 # ----------------------------------------------------------------------------------------------- hints
 
-DOCS = ("docs/matching-notes.md", "docs/effect-notes.md")
+# (file, heading the search starts at or None). The full lever texts of docs/matching-notes.md moved into
+# docs/matching-log.md on 2026-10-30 (subsections "From matching-notes.md, 2026-10-30: L..."); they are searched
+# first so the quotes stay the full entries; the digest itself comes last.
+DOCS = (("docs/matching-log.md", "## From matching-notes.md, 2026-10-30"), ("docs/effect-notes.md", None),
+        ("docs/matching-notes.md", None))
 _DOCLINES = {}
 
 
 def doc_quote(phrase, repo=REPO):
     """(file, line, excerpt) of the first doc line containing phrase."""
-    for fn in DOCS:
+    for fn, start in DOCS:
         if fn not in _DOCLINES:
             try:
-                _DOCLINES[fn] = open(os.path.join(repo, fn), encoding="utf-8").read().split("\n")
+                lines = open(os.path.join(repo, fn), encoding="utf-8").read().split("\n")
             except OSError:
-                _DOCLINES[fn] = []
+                lines = []
+            if start is not None:
+                k = next((i for i, l in enumerate(lines) if l.startswith(start)), len(lines))
+                lines = [""] * k + lines[k:]
+            _DOCLINES[fn] = lines
         for i, l in enumerate(_DOCLINES[fn]):
             p = l.find(phrase)
             if p >= 0:

@@ -2804,7 +2804,7 @@ frame loop in `main` calls three empty functions (`dbg_nop1`-`dbg_nop3`, `0x8009
 
 ## 8. Compiler facts that shape the code
 
-This is the short list. The full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5) and
+This is the short list. The full set with evidence is in [matching-notes.md](matching-notes.md) (sections 2-5; their full entries in [matching-log.md](matching-log.md), "From matching-notes.md, 2026-10-30") and
 [compiler-id.md](compiler-id.md).
 
 ### 8.1 Compilers by part
