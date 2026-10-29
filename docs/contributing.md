@@ -78,7 +78,9 @@ unchanged and the match is checked. Plain `sizeof` replacements that keep the ma
 ## Repository rules
 
 - Never commit game assets, disc images, extracted content, or original assembly or binaries. Users supply their own disc, verified by
-  hash; `game/` holds it and is ignored.
+  hash; `game/` holds it and is ignored. Game content that the code reads as data (the event scripts) is not written as C either:
+  it sits in a data-only unit with no source file (`game/event_data.c`, like `dolphin/ax/DSPCode.c`), which the console build takes
+  from the user's disc.
 - The decompilation and the port are kept separable (they become two repositories later). All port code and port docs live in their own
   top-level directory. The decomp side (`src/`, `include/`, `config/`, `configure.py`, `tools/`, `docs/`) never depends on the port; the
   port consumes the decomp sources, not the other way round.
