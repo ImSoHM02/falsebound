@@ -43,7 +43,8 @@ def value(s):
 
 
 def jump(s, n):
-    """s stepped n times (affine power by squaring)."""
+    """s stepped n times (affine power by squaring); a negative n steps back (the period is 2^32)."""
+    n %= 1 << 32
     a, c = 1, 0          # accumulated map x -> a*x + c
     pa, pc = A, C        # map of 2^k steps
     while n:
@@ -159,6 +160,7 @@ def selftest():
         t = step(t)
     check(jump(s, 1000) == t, 'jump-ahead equals 1000 steps')
     check(jump(s, 0) == s, 'jump 0')
+    check(jump(t, -1000) == s and jump(s, -1) == jump(s, (1 << 32) - 1), 'jump back')
     check(roll(1000, 65535) == 999 and roll(201, 65535) == 200 and roll(3, 0) == 0, 'roll ranges')
     check(roll(3, 21845) == 0 and roll(3, 21846) == 1, 'roll(3) boundary at 21846')
     vs = []
