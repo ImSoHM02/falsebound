@@ -1565,6 +1565,257 @@ gets an end point whose x and z follow the path direction scaled by the distance
 own offset from the path point (`end.y = e.y`), in both the per-frame update and the place pass. b015 and b045 are one family
 (grid start, a 256-mote part, the same draws); b045's start sets three attachment points of the first target, b015's four.
 
+**What each module shows (PC render, 2026-10-30).** A one-line look of each of the 233 modules, rendered with the battle demo:
+each module was started on its own in a running battle (seeds 3 and 5; 5 and 7 for the ones whose battle ended while they ran) with
+the default masks (mask c = the first monster of side 0 as the attacker, mask b = the first monster of side 1 as the target, start argument 0), and shot 12, 30,
+60, 90, 120 and 160 frames after its start. Such a start comes from whichever monsters stand in the demo's battle, not from the
+module's own monster, so colours, timing and parts are the module's own but the arena, the camera's starting place and the models
+are not; "the target" is the monster the module aims at. The split-screen openings (z008, z020, z168, z171) take their pictures from
+their own monsters' model ids and show only colour streaks from another monster, so these four were run with their own monsters on
+the demo's player side and named in the mask. Users are from 4.4 (`b<n>` is the basic attack of monster *n*). "Short" means the
+module ended before frame 90; a "physical hit" is a basic attack that draws only a small flash, sparks or dust on the target.
+
+Odd things seen: b000 draws everything below the horizon black for its first 120 frames; b136's smoke is flat opaque black; b161's
+full-screen white flash has thin black hair-like lines in it; b056, b090 and b094 show hardly anything at these times; b177 shows
+almost nothing in its first 160 frames (its main part comes later, see "The God summon modules" in 4.4); b178, b179, z020, z168 and
+z310 run past 400 frames (z310 is a fade to black that never ends by itself). None of these has been compared with the console.
+
+| Module | Used by | Look (PC render, battle demo) |
+|---|---|---|
+| b000 | Blue-Eyes White Dragon (Azrael) (0), basic attack | white-blue spark gathers at the attacker, then a big white-blue cloud with crackling lightning over the target |
+| b001 | Seiyaryu (1), basic attack | nothing for about 3 s, then an orange fire burst on the target |
+| b002 | Blue-Eyes Ultimate Dragon (2), basic attack | blue spark ball at the attacker, a blue-white beam with a starburst at each end, then a glassy blue shell over the target |
+| b003 | Kaiser Dragon (3), basic attack | white sparkle at the attacker, a thin orange fire beam, then a fire explosion with blue puffs on the target |
+| b004 | Blackland Fire Dragon (4), basic attack | a glowing orange orb at the attacker, a fire blast across, a fiery explosion on the target |
+| b005 | Curse of Dragon (5), basic attack | an orange flame jet, a big fire explosion on the target, then a green spark burst |
+| b006 | Red-Eyes B. Dragon (6), basic attack | white sparkles at the attacker, two orange fire streams, then a fire burst and a green starburst on the target |
+| b007 | B. Skull Dragon (7), basic attack | streams of fire rings across the arena (floor flushed red), then a thin blue beam into a fire burst on the target |
+| b008 | Serpent Night Dragon (8), basic attack | a blue lightning storm: crackling blue bolts and glowing orbs arc from the attacker to the target inside a pale ring |
+| b009 | Meteor B. Dragon (9), basic attack | a fiery vortex: orange rings swirl around the target, the screen fills with a swirling fire tunnel, then a shower of embers |
+| b010 | Crawling Dragon (10), basic attack | a fireball forms at the attacker and a fire burst hits the target |
+| b011 | Meteor Dragon (11), basic attack | a fire ring with a fireball flies across, then a large fire explosion on the target |
+| b012 | Baby Dragon (12), basic attack | a long orange flame jet from the attacker that ends in a fire blast on the target |
+| b013 | Winged Dragon, Guardian of the Fortress #1 (13), basic attack | a stream of fire bolts across, then a fire explosion on the target |
+| b014 | Gaia the Dragon Champion (14), basic attack | camera cut to a close view of the attacker ("GUARD"), then a white-yellow starburst flash on the target |
+| b015 | Thousand Dragon (15), basic attack | a white starburst at the attacker that spreads to golden ray bursts filling the screen, a big white flash on the target |
+| b016 | Parrot Dragon (16), basic attack | a long fire jet from the attacker, then flames engulf the target |
+| b017 | Harpie's Pet Dragon (17), basic attack | a fireball with sparks at the attacker, then huge golden starbursts flood the screen between the two |
+| b018 | Mystical Elf (18), basic attack | white star flashes on the target, then blue light trails with glowing heads curve out from the attacker inside pale rings |
+| b019 | Time Wizard (19), basic attack | sparkles on the target, then a red-rimmed clock face with a gold ring spins over it, ending in faint lightning |
+| b020 | Rogue Doll (20), basic attack | violet sparks gather, then violet bubbles and a big violet-white flash on the target |
+| b021 | Fairy's Gift (21), basic attack | green sparks, then a green bubble with curling green light trails and rings around the target |
+| b022 | Magician of Faith (22), basic attack | a white starburst in rainbow rings at the attacker, a rainbow beam to the target |
+| b023 | Saggi the Dark Clown (23), basic attack | pink-white petals stream up at the attacker, then a dark red swirl on the target |
+| b024 | Dark Magician (24), basic attack | violet starbursts with small rings, then a big golden-orange starburst on the target |
+| b025 | Illusionist Faceless Mage (25), basic attack | a dark shadow spreads on the ground, then a white starburst inside a pale sphere on the target |
+| b026 | Phantom Dewan (26), basic attack | a white glowing orb in a pale ring flies across with a trail, ending as a glowing eye-shaped ring |
+| b027 | Skull Knight (27), basic attack | a fire spurt at the attacker, then golden starbursts and an orange haze wash over the target |
+| b028 | Cosmo Queen (28), basic attack | pink sparks, then an orange fireball flies with an ember trail and bursts into a tall golden flame sheet |
+| b029 | Magician of Black Chaos (29), basic attack | a violet orb at the attacker, then a white starburst in pink rings, violet sparks and a green starburst |
+| b030 | Dark Elf (30), basic attack | a pink bubble at the attacker, then pink glowing spheres and rings swell over the target (floor tinted pink) |
+| b031 | Lord of D. (31), basic attack | blue sparkles at the attacker, a long fire jet, a fire explosion with blue smoke on the target |
+| b032 | Invitation to a Dark Sleep (32), basic attack | pink-white sparkles at the attacker, then a yellow-green starburst inside a glassy green sphere on the target |
+| b033 | The Illusory Gentleman (33), basic attack | pink mist at the attacker, a pink beam, then pink-white puffs on the target |
+| b034 | Dark Magician Girl (34), basic attack | white-pink sparkles at the attacker fly across, then white starbursts in a grey glassy shell and an orange starburst |
+| b035 | Tao the Chanter (35), basic attack | a magenta glow grows around the attacker and becomes a magenta orb on the target |
+| b036 | Kazejin (36), basic attack | white-blue frost mist, a thin icy beam, frost clouds on the target, then a fire jet |
+| b037 | Aqua Madoor (37), basic attack | a blue-white ice beam into a frosty burst on the target |
+| b038 | Shadow Specter (38), basic attack | a magenta beam, then a large magenta glow and haze around the target |
+| b039 | Zombie Warrior (39), basic attack | a white flash fills the screen, then orange embers rise on the target (short, about 80 frames) |
+| b040 | The Snake Hair (40), basic attack | a white starburst with a thin beam, lightning on the target, then a tall cyan pillar of light over it |
+| b041 | Armored Zombie (41), basic attack | camera swings round, a row of pale rings flies to the target, a white-pink starburst on it |
+| b042 | Dragon Zombie (42), basic attack | violet sparks at the attacker, then a long violet mist beam to the target |
+| b043 | Pumpking the King of Ghosts (43), basic attack | a broad white-yellow flame blast that billows over the target, a green spark at the end |
+| b044 | Shadow Ghoul (44), basic attack | a white flash on the target, a small pink starburst, grey dust (short, about 90 frames) |
+| b045 | Ghoul with an Appetite (45), basic attack | a pink-white beam, a white-green-blue burst on the target, then grey smoke and debris |
+| b046 | Giltia the D. Knight (46), basic attack | green sparks on the attacker, then a huge green ray burst that floods the screen |
+| b047 | Black Luster Soldier (47), basic attack | a white-pink star blast with blue and orange rays on the target (short, about 70 frames) |
+| b048 | Gate Guardian (48), basic attack | a blue spark, then blue lightning bolts, a blue starburst and glowing blue orbs flood the target |
+| b049 | Swordstalker (49), basic attack | a dark violet-blue energy ball with a white core bursts on the target (short) |
+| b050 | Flame Swordsman (50), basic attack | a white flash at the attacker, then a fiery yellow-orange explosion on the target (short) |
+| b051 | Swamp Battleguard (51), basic attack | a puff of grey dust and flying debris on the target (short: a physical hit) |
+| b052 | Judge Man (52), basic attack | a white starburst on the target (short: a physical hit) |
+| b053 | Gaia The Fierce Knight (53), basic attack | pink rings around the attacker, a white-violet starburst on the target, pink motes after (short) |
+| b054 | Celtic Guardian (54), basic attack | a white-blue starburst with light streaks at the attacker, a thin spark rising on the target (short) |
+| b055 | Axe Raider (55), basic attack | a big white glowing sun flash, then falling red sparks on the target (short) |
+| b056 | Zanki (56), basic attack | only a few small orange sparks on the target (short physical hit; hardly visible at these times) |
+| b057 | Ansatsu (57), basic attack | a small white flash and sparks on the target (short physical hit) |
+| b058 | Kanan the Swordmistress (58), basic attack | a spray of orange sparks on the target (short physical hit) |
+| b059 | Stuffed Animal (59), basic attack | an orange-white spark burst with streaks on the target (short physical hit) |
+| b060 | Monster Tamer (60), basic attack | a small white spark, then a grey dust puff on the target (physical hit) |
+| b061 | Swordsman from a Foreign Land (61), basic attack | a scatter of orange sparks on the target (short physical hit) |
+| b062 | Lava Battleguard (62), basic attack | a grey dust cloud with debris and an orange spark (short physical hit) |
+| b063 | Garoozis (63), basic attack | a bright white-yellow flash, then falling orange sparks (short physical hit) |
+| b064 | Hitotsu-Me Giant (64), basic attack | white dust and sparks burst on both monsters (short physical hit) |
+| b065 | Battle Ox (65), basic attack | a white spark, then a ring of orange sparks scattering round the target (short) |
+| b066 | Beaver Warrior (66), basic attack | camera cut, then a stream of golden sparks on the target (short physical hit) |
+| b067 | Mountain Warrior (67), basic attack | a pink-white spark flash and a grey dust cloud with debris (short physical hit) |
+| b068 | Tiger Axe (68), basic attack | a trail of golden sparks rising on the target (short physical hit) |
+| b069 | Rabid Horseman (69), basic attack | a green spark star at the attacker, a white-gold starburst on the target, then a pale green ring (short) |
+| b070 | Sengenjin (70), basic attack | a magenta pillar of light with a white flash on the target (short) |
+| b071 | Panther Warrior (71), basic attack | blue-white sparkles at the attacker, a white starburst on the target (short) |
+| b072 | Dark Rabbit (72), basic attack | a small flash on the target, then a pink smoke puff (short) |
+| b073 | Silver Fang (73), basic attack | blue sparkles at the attacker, then a faint blue wire-like net of ribbon rings and sparkles over the target |
+| b074 | Mystic Horseman (74), basic attack | a white starburst with a pink streak falling on the target, dust after |
+| b075 | Hane-Hane (75), basic attack | a scatter of orange sparks on the target (short physical hit) |
+| b076 | Gazelle the King of Mythical Beasts (76), basic attack | a white-gold starburst, then a spray of red-pink streaks from the target (short) |
+| b077 | Chimera the Flying Mythical Beast (77), basic attack | a white starburst, then red motes scattering round the target (short) |
+| b078 | Crimson Sunbird (78), basic attack | a ring of fire spreads round the target, becomes a wide fire wave and a tall fire column |
+| b079 | Mavelus (79), basic attack | a reddish swirl round the attacker, then the screen turns into a swirling red-orange vortex with embers |
+| b080 | Wing Eagle (80), basic attack | a blue-white glow on the attacker, then a pink arcing trail and blue sparkles on the target from about frame 90 |
+| b081 | Feral Imp (81), basic attack | a white glow on the attacker, a white starburst on the target, green sparkles after |
+| b082 | Summoned Skull (82), basic attack | a blue lightning strike from above inside a pale ring, then blue orbs and bolts on the target |
+| b083 | Horn Imp (83), basic attack | a big white flash, then orange sparks fly up (short) |
+| b084 | Kuriboh (84), basic attack | camera cut to the target: golden-brown spikes of sparks spray from its body |
+| b085 | Castle of Dark Illusions (85), basic attack | tumbling brown rock-like particles circle and fly to the target, then a green-white burst |
+| b086 | Reaper of the Cards (86), basic attack | a pink streak on the target, then a white-yellow flash |
+| b087 | King of Yamimakai (87), basic attack | a blue spark, then a broad blue ray burst with blue rings shooting from the attacker into a white flash on the target |
+| b088 | Dark Chimera (88), basic attack | a flame jet from the attacker into a rolling fire explosion on the target |
+| b089 | Dark King of the Abyss (89), basic attack | yellow-green sparks, then bright green starbursts in a pale ring on the target |
+| b090 | Midnight Fiend (90), basic attack | hardly anything: a faint red haze on the target late in the effect (camera moves) |
+| b091 | Ryu-Kishin Powered (91), basic attack | a small glow on the attacker, then a burst of orange flame rays and a fire cloud on the target |
+| b092 | Bickuribox (92), basic attack | a blue orb flies across, then a blue starburst inside a glassy green-blue shell on the target |
+| b093 | Zoa (93), basic attack | a blue glow at the attacker, a blue beam, a big blue splash of light on the target |
+| b094 | Dragon Seeker (94), basic attack | hardly anything: a short spark rising on the target (short) |
+| b095 | Neck Hunter (95), basic attack | a white glowing orb, then a spray of pink-red spikes on the target (short) |
+| b096 | Three-Headed Geedo (96), basic attack | a magenta orb hovers over the target with a white flash, then the camera swings away |
+| b097 | Kryuel (97), basic attack | a big white flash on the target, dust, then pale rings and an orange-brown dust cloud (main part from about frame 90) |
+| b098 | Gyakutenno Megami (98), basic attack | sparks, then orange glowing orbs on curving trails swirl into a golden ringed burst on the target |
+| b099 | Orion the Battle King (99), basic attack | a pink lightning strike in a pale ring, then a cluster of magenta orbs with pink lightning over the target |
+| b100 | Dark Witch (100), basic attack | a blue lightning strike in a pale ring, then a cluster of blue orbs with blue bolts on the target |
+| b101 | Dancing Elf (101), basic attack | cyan sparks, a green starburst in a ring, then green light trails curve into green bubbles on the target |
+| b102 | Big Insect (102), basic attack | a yellow spark comet flies to the target, an orange starburst and a yellow-white ray burst |
+| b103 | Basic Insect (103), basic attack | a dust puff at the attacker, a column of orange flame bits on the target (short) |
+| b104 | Hercules Beetle (104), basic attack | white starbursts with flying white blades slashing across the target |
+| b105 | Larvae Moth (105), basic attack | thin white wire lines arc from the attacker and wrap the target in a wire ball, then a white glow |
+| b106 | Perfectly Ultimate Great Moth (106), basic attack | a swirl of pale smoke round the target rises into a whirlwind column |
+| b107 | Dungeon Worm (107), basic attack | a yellow flame jet across, then a big icy blue-white crystal burst fills the screen |
+| b108 | Man-Eater Bug (108), basic attack | a white flash on the target, grey dust at the attacker (short physical hit) |
+| b109 | Hunter Spider (109), basic attack | a white flash on the target, golden sparks after (short) |
+| b110 | Two-Headed King Rex (110), basic attack | a small fire bolt, then a big white-orange explosion of flame rays on the target |
+| b111 | Megazowler (111), basic attack | a white-blue star flash on the target, golden sparks (short) |
+| b112 | Uraby (112), basic attack | a white flash and a pale shell over the target, red sparks (short) |
+| b113 | Armored Lizard (113), basic attack | a small white spark and a rising spark trail on the target (short) |
+| b114 | Enchanting Mermaid (114), basic attack | a pink streak and pink sparks, then an icy cyan beam with a frosty burst at the attacker's end |
+| b115 | Fortress Whale (115), basic attack | a white starburst, violet orbs, then a big violet-pink cloud of light on the target |
+| b116 | Kairyu-Shin (116), basic attack | green sparks and a green starburst in a ring, then huge green ray bursts fill the screen |
+| b117 | Aqua Dragon (117), basic attack | a cyan glow, then a swirl of icy blue-white crystals sweeps over the target |
+| b118 | Sea King Dragon (118), basic attack | a cyan glow, then a big swirl of icy white-blue crystals over the target |
+| b119 | Spike Seadra (119), basic attack | from about frame 90: a white-blue puff, then a frosty white-blue cloud on the target with cyan streaks |
+| b120 | Labyrinth Tank (120), basic attack | grey smoke, then green starbursts at the attacker and a green ray burst on the target |
+| b121 | Metalzoa (121), basic attack | a blue-violet spark star, then a broad blue ray beam with rings from the attacker into a white flash on the target |
+| b122 | Cyber Soldier (122), basic attack | a glow at the attacker, a fireball, then a rising pillar of fire round the target and a final fire burst |
+| b123 | Cyber Commander (123), basic attack | blue swirling surges round the attacker, blue-white shots fly across, then a dark red cloud with a white burst on the target |
+| b124 | Dharma Cannon (124), basic attack | a small spark at the attacker, then a violet-pink cloud of light on the target |
+| b125 | Red-Eyes Black Metal Dragon (125), basic attack | sparks at the attacker, a fire bolt, then an orange burst with a reddish swirl on the target |
+| b126 | Barrel Dragon (126), basic attack | a blue orb flies across into a blue-white burst in a dark violet cloud on the target |
+| b127 | Slot Machine (127), basic attack | sparks at the attacker, a fire bolt, then a fire explosion on the target |
+| b128 | Launcher Spider (128), basic attack | a volley of green glowing shots with trails flies to the target, a green burst in a dark cloud |
+| b129 | Robotic Knight (129), basic attack | a thin streak across, blue surging puffs on the target, then grey smoke with debris |
+| b130 | Machine King (130), basic attack | a white-orange starburst at the attacker, a flame beam, then a fire burst on the target |
+| b131 | Giant Mech-Soldier (131), basic attack | a row of pale rings flies across, then a spray of pink-white sparks on the target |
+| b132 | Cyber Saurus (132), basic attack | a white spark at the attacker, a thin streak, then blue surging puffs on the target |
+| b133 | Sanga of the Thunder (133), basic attack | a blue orb grows into a white-blue starburst in a ring, then blue lightning streams and blue orbs reach the target |
+| b134 | Thunder Dragon (134), basic attack | a blue starburst at the attacker, blue lightning streams and blue orbs fly to the target |
+| b135 | Twin-Headed Thunder Dragon (135), basic attack | (starts late) a blue starburst with lightning streams, then blue orbs on the target |
+| b136 | Fiend Kraken (136), basic attack | a white mist at the attacker, then a thick black smoke stream rises over the target and clears |
+| b137 | Jellyfish (137), basic attack | blue starbursts at both ends, a big blue-white light burst inside blue rings |
+| b138 | Octoberser (138), basic attack | a dark spark spray on the target (short) |
+| b139 | Beastking of the Swamps (139), basic attack | white sparks, then a broad green mist beam across that billows on the target |
+| b140 | Suijin (140), basic attack | an icy cyan crystal burst at the attacker, then a cyan frost beam |
+| b141 | Water Girl (141), basic attack | white sparkles at the attacker, then a white beam with a pink-white spray on the target |
+| b142 | Giant Red Seasnake (142), basic attack | a cyan frost beam from the attacker opens into a big icy crystal cloud |
+| b143 | Kanikabuto (143), basic attack | a white-blue star, soap bubbles float round the target, a white-blue burst, golden sparks after |
+| b144 | Zarigun (144), basic attack | a spray of pink streaks and a white-pink flash on the target (short) |
+| b145 | Penguin Soldier (145), basic attack | golden sparks at the attacker, a golden spark star on the target |
+| b146 | Dragon Piper (146), basic attack | a white streak, then violet ribbon rings and violet motes swirl up round the target |
+| b147 | Flame Cerebrus (147), basic attack | a white glow at the attacker, a flame beam into a fiery ring burst, grey smoke at the attacker |
+| b148 | Giant Soldier of Stone (148), basic attack | a dust trail, then an orange flame-winged burst on the target (short) |
+| b149 | Millennium Golem (149), basic attack | golden starbursts at the attacker and on the target, a fireball after |
+| b150 | Dark Plant (150), basic attack | clouds of yellow glitter rise round the attacker and drift over the target |
+| b151 | Queen of Autumn Leaves (151), basic attack | a magenta glow grows round the target into a swirling magenta vortex with lightning, then grey smoke |
+| b152 | Moisture Creature (152), basic attack | white sparks, then a rainbow-coloured disc with a string of rainbow beads to the target in a pale ring |
+| b153 | Jinzo (153), basic attack | a blue starburst on the target, then blue light trails loop round both inside big blue bubbles |
+| b154 | Alpha The Magnet Warrior (154), basic attack | a pale water ring on the ground, then blue sparkles rise on the target (short) |
+| b155 | Beta The Magnet Warrior (155), basic attack | a water ring, then a blue-white lightning burst on the target (short) |
+| b156 | Gamma The Magnet Warrior (156), basic attack | a pink starburst in a pale ring, then pink-white lightning and pink orbs on the target |
+| b157 | Insect Queen (157), basic attack | a violet blade, then a golden starburst at each end joined by a golden beam |
+| b158 | Dunames Dark Witch (158), basic attack | a violet starburst with violet light trails curving to the target into violet ringed bubbles, green trails after |
+| b159 | Buster Blader (159), basic attack | white sparkles and a pale ground ring, then golden light rays strike down on the target (short) |
+| b160 | Valkyrion the Magna Warrior (160), basic attack | a blue water ring on the ground round the attacker, then a tall blue water pillar crashes on the target |
+| b161 | Obelisk the Tormentor (161), basic attack | white light bursts and streaks from the attacker, then a full-screen white flash with blue rays |
+| b162 | Slifer the Sky Dragon (162), basic attack | an orange-red fiery glow over the arena, a glassy pink-red shell and starbursts, then a huge golden blast with a blue star |
+| b163 | The Winged Dragon of Ra (163), basic attack | fiery orange clouds, a golden fireball, then the screen fills with a golden glassy shell and flare |
+| b164 | Beast of Gilfer (164), basic attack | a ring of fire spreads round the target, then a wall and pillars of fire |
+| b165 | Embodiment of Apophis (165), basic attack | a white-orange spark flash on the target (short physical hit) |
+| b166 | Mystical Beast Serket (166), basic attack | a white starburst at the attacker, then golden flame columns on the target |
+| b167 | Harpie Lady (Airo) (167), basic attack | a white spark, then a white flash with pink streaks on the target (short) |
+| b168 | Harpie Lady (Ocupete) (168), basic attack | a small spark, then a white-yellow spark burst on the target |
+| b169 | Harpie Lady (Keraino) (169), basic attack | a fiery orange explosion with rays on the target, then a white-blue sparkle burst |
+| b170 | Gemini Elf (Kachua) (170), basic attack | an orange spark, then golden starbursts inside an orange glassy shell on the target |
+| b171 | Gemini Elf (Lora) (171), basic attack | a cyan glow at the attacker, then a cyan starburst inside a glassy green shell on the target, orange sparks after |
+| b172 | Blue-Eyes White Dragon (Ibris) (172), basic attack | white-blue sparkles gather at the attacker, a blue beam, then blue light balls inside glassy shells on the target |
+| b173 | Blue-Eyes White Dragon (Djibril) (173), basic attack | the same as b172 (white-blue sparkles, beam, blue balls in glassy shells), ending in an orange fire flash |
+| b174 | Rocket Warrior (174), basic attack | orange sparks scatter on the target (short physical hit) |
+| b175 | Dark Magician #2 (175), basic attack | pink petals, a pink orb, then huge pink and golden ray bursts and a golden comet to the target |
+| b176 | Berfomet (176), basic attack | a white flash on the target with a pale splash, then pink-white streaks (ends at about frame 150) |
+| b177 | summon cut-scene of Obelisk the Tormentor (God card; monster 177 never fights) | (God summon, outside its cut-scene) almost nothing until frame 160 but a small white flash; its main part comes later (white flash, light rays and floating orbs, 3.7 above) |
+| b178 | summon cut-scene of Slifer the Sky Dragon (God card; monster 178 never fights) | (God summon, outside its cut-scene) lightning and violet storm clouds, then pale pink-white smoke rolls over the arena; does not end by itself (stopped after 400 frames) |
+| b179 | summon cut-scene of The Winged Dragon of Ra (God card; monster 179 never fights) | (God summon, outside its cut-scene) the screen goes black with grey smoke, then a swirling zoom blur of the whole scene; does not end by itself (stopped after 400 frames) |
+| b180 | Obelisk the Tormentor (180), basic attack | nothing for about 100 frames, then a full-screen cyan-white light wave |
+| b181 | Slifer the Sky Dragon (181), basic attack | the scene turns golden-orange with glowing motes, then white light streaks and a white glare |
+| b182 | The Winged Dragon of Ra (182), basic attack | a golden-white glare that turns the screen nearly white, with light streaks |
+| z008 | Swamp Battleguard (51), Lava Battleguard (62) | opens with a split screen of the two Battleguards (two horizontal panes), then a glowing disc spreads on the ground and golden flame pillars with dark debris rise on the target |
+| z009 | Flame Swordsman (50) | a flaming sword glow on the attacker, a big sweep of flame, then a fire burst on the target (short) |
+| z010 | Time Wizard (19) | coloured sparkles on the attacker, a pale ring and a white starburst, then a red-rimmed blue clock face over the target |
+| z020 | Dark Magician (24), Magician of Black Chaos (29), Dark Magician #2 (175) | opens with a split screen of Dark Magician and Dark Magician Girl (two panes), then a cloud of pink-violet sparkles drifts over the target; does not end by itself (stopped after 400 frames) |
+| z030 | Basic Insect (103) | orange motes and a dusty puff, a fireball, then a long burning fire cloud over the target |
+| z034 | Kuriboh (84) | the screen dims, then an orange beam to the target into a big fire explosion |
+| z037 | Perfectly Ultimate Great Moth (106) | a green-white glittering aura round the attacker, then a broad yellow-green glitter beam to the target |
+| z039 | Thousand Dragon (15) | a white mist on the target that swells into a big white-blue cloud |
+| z042 | Aqua Madoor (37), Kairyu-Shin (116), Octoberser (138) | the arena floor turns into bright blue water, white water jets shoot across, then a green ring and a huge cyan water splash |
+| z047 | Red-Eyes B. Dragon (6) | white sparkles at the attacker, a long fire breath to the target, then a fire explosion with embers |
+| z048 | Castle of Dark Illusions (85) | puffs of golden-white smoke billow from the attacker, a golden flash, then a wide wall of glowing smoke between the two |
+| z061 | Orion the Battle King (99) | a white starburst at the attacker, blue-white light trails sweep out, then pale rings spread round the target |
+| z064 | Dark King of the Abyss (89) | a burst at the attacker, a red laser beam with a curved shock wave, then a fire column on the target |
+| z068 | Midnight Fiend (90) | a burst at the attacker, a red laser beam into a fire column on the target, then a flame jet |
+| z069 | Enchanting Mermaid (114) | the arena floor turns into bright blue water with swirling currents, a pale water column rises, white sparks at the end |
+| z071 | Mavelus (79) | a white glow, then a fire breath across that ends in a fire burst |
+| z075 | Seiyaryu (1) | a glow on the target, then a huge rolling fire explosion over the target's side |
+| z088 | Blue-Eyes Ultimate Dragon (2) | a blue-white spark cloud at the attacker, a blue beam with starbursts, then glassy blue shells wrap the target |
+| z094 | Launcher Spider (128) | green glowing shots climb from the attacker and rain down into a green cloud burst with dark smoke |
+| z097 | Dancing Elf (101) | blue-white sparkles at the attacker, then a dark smoke trail and a white flash |
+| z098 | Swordsman from a Foreign Land (61) | a pink-white starburst on the target (short) |
+| z110 | Spike Seadra (119) | a starburst on the target, then blue lightning bolts and blue orbs fly back and forth |
+| z111 | Kanikabuto (143) | a white-cyan frost beam from the attacker into a big icy crystal cloud |
+| z121 | Hane-Hane (75) | a sandy whirlwind rises on the target and a sand storm spreads over the arena |
+| z132 | Skull Knight (27) | a blue orb, then a big blue light ball inside spinning glassy rings on the target, with lightning |
+| z149 | The Illusory Gentleman (33) | white sparkles at the attacker, a white flash on the target, then a broad white-blue mist stream across |
+| z150 | Kryuel (97) | a white glow at the attacker, sparks, then a small golden smoke burst on the target |
+| z151 | Robotic Knight (129) | a white flash at the attacker and green surging puffs on the target, green sparks across |
+| z154 | Jinzo (153) | white-orange sparks at the attacker, then white starbursts and a red flash on the target |
+| z162 | Obelisk the Tormentor (161) | quiet at first, then a full-screen white flash with flying blue crystal shards |
+| z163 | Slifer the Sky Dragon (162) | pale lightning webs over the arena, a fireball bursts on the target, then a pink-white lightning storm in the sky |
+| z164 | The Winged Dragon of Ra (163) | a huge white sun with an orange haze, then golden rays flood the arena and a golden blast at the end |
+| z168 | Harpie Lady (Airo) (167), Harpie Lady (Ocupete) (168), Harpie Lady (Keraino) (169) | opens with a split screen of the Harpie Ladies (three panes), a white flash, then violet sparkles and a white-violet starburst on the target; does not end by itself (stopped after 400 frames) |
+| z171 | Gemini Elf (Kachua) (170), Gemini Elf (Lora) (171) | opens with a split screen of the two Gemini Elves (two panes), then blue-violet sparkles with faint lightning swirl round the target |
+| z175 | Rocket Warrior (174) | the attacker leaps, a grey smoke cloud with debris, sparks, then a fire burst on the target |
+| z180 | Obelisk the Tormentor (180) | the camera looks into a hazy sky, then a white-orange glare with red streaks sweeps the arena |
+| z181 | Slifer the Sky Dragon (181) | pale lightning webs across the sky, a white starburst, a fireball, then pink-white rays from above |
+| z182 | The Winged Dragon of Ra (182) | a golden fire glow round the target grows into a huge white-gold ray burst that whites out the screen |
+| z257 | Swordstalker (49), Beast of Gilfer (164), Mystical Beast Serket (166) | dark violet tendrils grow from the target into a magenta-violet sphere, white sparks after |
+| z261 | Mystical Elf (18), Tao the Chanter (35, arg 2), Pumpking the King of Ghosts (43, arg 3), Monster Tamer (60), Gyakutenno Megami (98), Cyber Commander (123), Machine King (130), Moisture Creature (152, arg 1), Insect Queen (157); Dark Energy (1, arg 3), Dragon Treasure (5), Violet Crystal (7, arg 3), Chaos Blaze (10, arg 3), Bless of Moonlight (12, arg 1), Black Shield (30), Mirror Force (39, arg 1), Mirror Wall (40, arg 1), Quick Attack (41), Super Rejuvenation (45, arg 1), Dragonic Fury (47), Destruction Punch (49), Mage Power (51) | (argument 0) pink sparkles fall, then pink-white rings spiral up round the target in a pale orange glow |
+| z267 | Giltia the D. Knight (46), Dunames Dark Witch (158); Solar Shine (11) | golden light streaks sweep in from all sides onto the target (short) |
+| z269 | Twin-Headed Thunder Dragon (135); Power of Nature (13) | a pale blue mist at the attacker, then a big blue electric sphere with lightning wraps the target |
+| z270 | Illusionist Faceless Mage (25), Dark Elf (30), Invitation to a Dark Sleep (32); Dragon Capture Jar (14), Swords of Revealing Light (23), Spellbinding Circle (24), Yami (28), Magic Jammer (29), Shadow Spell (36), Mesmeric Control (37), Gravity Bind (38), Snake Fang (46), Germ Infection (52) | a faint violet glow, then a violet orb on the target that swirls into a dark vortex, ending in an orange burst |
+| z271 | Raimei (15), Raigeki (16) | blue lightning bolts strike down onto the target, blue orbs (short) |
+| z273 | Fairy's Gift (21), Magician of Faith (22, arg 1), Dragon Piper (146, arg 2); Blue Medicine (17), Red Medicine (18, arg 2), Goblin's Secret Remedy (19, arg 2), Monster Reborn (27, arg 1), Gift of The Mystical Elf (32), Dian Keto the Cure Master (33) | (argument 0) a blue ring on the ground under the target, green sparks, a cyan light pillar, then a green ray burst |
+| z276 | Sparks (20), Hinotama (21) | a red-orange flame cloud falls on the target (short) |
+| z278 | Final Flame (22) | a column of red-orange flame on the target (short) |
+| z298 | Polymerization (42) | a swirling gold-brown vortex fills the screen, a white starburst, then the screen fades to white (short) |
+| z299 | Riryoku (43) | a magenta orb on one side, a violet orb on the other, then a blue-violet swirl wraps the second |
+| z310 | Slifer's Orb (54), Soul of Obelisk (55), Eye of Ra (56) | the screen fades to black and stays black; does not end by itself (stopped after 400 frames) |
+
 ### 3.8 Team Make Up (scenes 1, 2) and challenge mode
 
 The card menu ([card_menu.c](../src/game/card_menu.c), `CardMenu` at `0x801BFC00`) manages the roster. It has a monster grid
@@ -3589,8 +3840,11 @@ These are things the code and the disc do not tell us yet.
 11. Compared with the console (Dolphin, 2026-10-14): b080, b097 and b119 do draw, but only from about tick 90 to 130 of the effect, so a picture taken earlier shows nothing. b080 shows a faint glow on the attacker plus floor haze, then a burst; b119 a white-blue puff; b097 a big flash, rings and an orange cloud. b111, b112 and b138 keep the camera above the ground on the console, and so do all the camera-saving modules (3.7) when they are started the way the game starts them (inside the scene update, 3D camera selected; compared with a console run only for b111). The low camera, black lower half and camera away from the monsters that the recovered modules showed (b047, b097, b111, b148, b165, and modules run after them) came from starting them with the HUD camera selected, not from the recovered C. b018, b049, b050 and b113 have not been run on the console yet. Long thin shadows from a low sun (dusk) and the thin weapon shadows of arena 1 by day are the console's own.
 12. (Answered 2026-10-14.) The `{0, 0, 2}` light descriptor in the middle of many modules' pools comes from a `static inline` light-update helper that the original source defined between two library bodies: the compiler creates the template where the helper is parsed, so its pool position shows where the helper sat. Still unexplained: the modules where the template is at the very end of the pool (b049, b074, b076, b086, b167-b169), and the swirl family (b114, b117, b118), whose pool has a 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` and four literals no recovered body uses (a function-scope static or a stripped body?).
 13. (Answered 2026-10-28.) Every one of the 233 modules has C now (230 link byte-identical; z069, z121 and z175 stay unlinked with 3
-   of their 3,997 functions open, 3.7 and `hard-functions.md`). Still open: what most of those attacks look like on screen has not
-   been inspected (only the console comparison of question 11 and the families described from the code in 3.7).
+   of their 3,997 functions open, 3.7 and `hard-functions.md`). What each of them looks like on screen is now
+   described (2026-10-30, 3.7 "What each module shows": all 233, rendered with the battle demo, the four split-screen openings with
+   their own monsters). Still open: those looks are from the PC render with the demo's monsters, not the console with each module's
+   own monster; only the modules of question 11 were compared with the console, and the odd pictures listed there (b000's black
+   ground, b136's black smoke, b161's black lines, the nearly empty b056/b090/b094) are not checked against it.
 
 ### Engine and tools
 
