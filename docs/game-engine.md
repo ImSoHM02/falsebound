@@ -2036,7 +2036,9 @@ bolts and beams; glows ride on every Harpie's two attachment points from 0x1D to
 
 Gemini Elf (`z171`, monsters 170 and 171; decompiled 2026-10-18, `docs/effect-lib.md` run 43) is the third user of the split-screen opening
 (row 0x36A/0x36B of the id table) with its own copy of the picture body: on frame 0 the elf with model id 0x36A is drawn into the left half
-and 0x36B into the right half (frame 0 of animation sets 3 and 4), copied to texture slot 3. The setup keeps the slot, model id and
+and 0x36B into the right half (frame 0 of animation sets 3 and 4), copied to texture slot 3 (0x36A is Kachua, monster 170, and 0x36B
+Lora, 171: their card numbers). Like z020's, the picture holds only monsters whose model id the module knows: started from other
+monsters, nothing is drawn and each half shows only its coloured overlay of texture 0x3E (vertical cyan and violet bands). The setup keeps the slot, model id and
 position of each elf and of the party member that is not in the first target mask, plus the attacker's side. The two halves of the picture
 (texture 1 left and right, then the same corners again with the screen texture 0x3E tinted blue-cyan / purple) slide in from below and
 above (0x500 a frame) over a grey full-screen fade; when both are in, the fade rises and falls (0x800 a frame) and the picture fades out
@@ -2096,15 +2098,18 @@ type 4, colour 20 40 FF).
 
 Dark Magician's special (`z020`, monsters 24, 29 Magician of Black Chaos and 175 Dark Magician #2; decompiled 2026-10-18,
 `docs/effect-lib.md` run 42) is a two-mage attack on the same "split screen" opening: its controller start walks the first target mask,
-takes Dark Magician (model id 0x306) as the first model and the first model with id 0x22, 0x2D1 or 0x371 as his partner, and then takes
+takes Dark Magician Girl (model id 0x306; model ids are card numbers, 4.2) as the first model and the first model with id 0x22 (Dark
+Magician), 0x2D1 (Magician of Black Chaos) or 0x371 (Dark Magician #2) as the caster, and then takes
 every monster index of the attacker's side that the mask did not name as a third model (the last such index wins). On the first frame the
-two mages are drawn into the left (Dark Magician) and right (partner) half of the screen with their own cameras and copied into texture slot
-3; the halves then slide off, the left one up and the right one down (0x500 a frame from 0x4000), a grey flash rises and falls (stages 1 and
-2) and the picture fades (stage 3). At frame 30 the models are put on a stage: Dark Magician 20 units to one side (the sign from his side),
-the partner at x 0, the third model 800 units up out of sight; both mages start animation set 3, and the camera of the first monster of the
-other side's group starts. Two beams then run from a point between Dark Magician's attachment point 1 and the partner's hand (10 units
-higher; it follows them until frame 0xB9) to the targets' mean point, with 80 hand sparks per beam (beam 0 from Dark Magician's point 0,
-beam 1 from the partner's), orbiting streams, two rings and a trail head that travels along the beam; beam stages 1 at frame 0xB9 and 4
+two mages are drawn into the left (Dark Magician Girl) and right (the caster) half of the screen with their own cameras and copied into
+texture slot 3 (each special of the three needs Dark Magician Girl on its side, `fx.eff_val2` 34, so the module serves all three with one
+fixed id and three caster ids); the halves then slide in, the left one from a screen height above and the right one from below (the
+remaining slide falls by 0x500 a frame from 0x4000, so they are in place after 13 frames), a grey flash rises and falls (stages 1 and
+2) and the picture fades (stage 3). At frame 30 the models are put on a stage: Dark Magician Girl 20 units to one side (the sign from her side),
+the caster at x 0, the third model 800 units up out of sight; both mages start animation set 3, and the camera of the first monster of the
+other side's group starts. Two beams then run from a point between Dark Magician Girl's attachment point 1 and the caster's hand (10 units
+higher; it follows them until frame 0xB9) to the targets' mean point, with 80 hand sparks per beam (beam 0 from Dark Magician Girl's point 0,
+beam 1 from the caster's), orbiting streams, two rings and a trail head that travels along the beam; beam stages 1 at frame 0xB9 and 4
 at 0x136, the burst at the target at 0x145 (stage 5: a sphere of 32 rays, a screen-copy shell of 16 x 33 points, 96 sparks, eight model
 shells; the effect counts as running), closing at 0x18A/0x19A (the models go back to their places and the model camera stops), done at
 frame 0x1AC; the screen copy is on from frame 0x23 to 0x144 and the effect gives up after 0x1C2 frames. A point light (slot 3, type 4,
@@ -2112,7 +2117,7 @@ colour FF 20 FF) follows the trail head. Original quirks: the update counts the 
 only when its flag is 2 while it only ever sets it to 1, so the effect ends through the effect function's done frame; each of the 96
 target sparks computes a second point and then overwrites it with the origin plus the first point after the origin was already added to
 it (the second sprite sits at twice the origin offset); the picture capture keeps the model draw result in the picture's texture slot
-(overwritten by the screen copy right after) and leaves the camera undefined for a partner id outside the three cases.
+(overwritten by the screen copy right after) and leaves the camera undefined for a caster id outside the three cases.
 
 Aqua Madoor's special (`z042`, monsters 37, 116 Kairyu-Shin and 138 Octoberser; run 42) moves the camera: the start keeps the camera's
 eye and interest, and every frame the eye is put at (60, 50, 147.4) looking at (-9.7, 30, 4.2), mirrored in z when the source stands on
