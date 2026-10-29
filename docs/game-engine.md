@@ -959,7 +959,7 @@ headquarters (`MapScene.hq_player` / `hq_enemy`, while that base is still the si
 (kind 4) of the base, +1 when its marshal has ability 3, on these game seconds (the clock adds 2 seconds a frame, 3.5): for the player,
 second 0 of every minute, and also second 16 in a base whose node byte `attitude` is 0, but only every second minute in a base whose
 `attitude` is 5; for the enemy the other way round (`attitude` 5 twice a minute, 0 every second minute). `attitude` is the node record's
-second byte (`unk1` in the toolkit's script text; y03's castles have 3 and 1). One heal a game minute is 1 hit point every 30 frames.
+second byte (y03's castles have 3 and 1). One heal a game minute is 1 hit point every 30 frames.
 HEALING in the base menu (facility 4, 1 gold a missing hit point, `map_heal_affordable`) also heals a monster at 0 (its whole maximum is
 missing).
 
@@ -1811,7 +1811,7 @@ messages `0x172 + MarshalDef index`.
 appears in no other message, his `GENERAL.MRG` record 15 is a portrait of its own (128 x 96 CMPR, not a copy of another record) and his
 `MarshalDef` is ordinary (growth class 1, stats 1/1/1, affinities 163/12/4). But no start unit, mission enemy or debug duel names him (474
 table references), no marshal argument in the 56 mission scripts does (enemy squads, battle and meeting conditions, ownership tests,
-removals, `load_model kind=marshal`, dialogue faces), no cut-scene loads him (`load kind=general` uses 0-3, 7-9, `0x11`, `0x14`,
+removals, marshal portraits loaded by opcode 43, dialogue faces), no cut-scene loads him (`load kind=general` uses 0-3, 7-9, `0x11`, `0x14`,
 `0x1B`-`0x1F`, `0x24`-`0x27`, `0x30`, `0x36`-`0x38`), and every kind-5 `asset_load`/`asset_get_image` takes its id from a formation, a
 ranking or a script; a marshal is only ever unlocked through `start_unit_give` (start-unit slots). Isono (56, `0x38`) is not only a cut-scene
 face: y03 slot 98 is `enemy_squad marshal=0x38` with one level-1 Winged Dragon #1 (monster 13). Marshal 54 (Mokuba with blank eyes) is a
