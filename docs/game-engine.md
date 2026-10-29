@@ -2343,7 +2343,7 @@ that type and with the type's arena:
 | 4 | a walled city around a great castle (one base: SYGH-VARTHS) | "the capital of the empire" | 8, city plaza | CAPITAL | high |
 | 5 | a walled town | towns, trade cities, post stations | 9, town square | TOWN | high |
 | 6 | a village on a green hill with a windmill | villages, settlements, ruins, camps | 12, windmill meadow | VILLAGE | high |
-| 7 | three blue crystals around a green one (one base: CENTRAL-PROCESSOR-UNIT) | "some kind of mechanism" | 14, crystal sky | TERMINAL (shared with 8) | medium |
+| 7 | three blue crystals around a green one (one base: CENTRAL-PROCESSOR-UNIT) | "some kind of mechanism" | 14, crystal sky | none of its own (the machine core; at most TERMINAL, shared with 8) | medium |
 | 8 | one blue crystal | TERMINAL-BUS, MEMORY-BANK-A1 ... "some kind of mechanism" | 10, computer world | TERMINAL | high |
 | 9 | the same picture as 6, pixel for pixel (one base: a forest village of stage 22) | "a small forest tribe" | 14 | VILLAGE (a second village type) | high for the look |
 
@@ -3557,8 +3557,9 @@ These are things the code and the disc do not tell us yet.
    places look like") and matched the base pictures of image group 6 to the names: type 0 FORTRESS, 1 CASTLE, 2 BASE, 3 FORT,
    4 CAPITAL, 5 TOWN, 6 VILLAGE, 8 TERMINAL, 7 the machine core (no name of its own), 9 a second village type.
    Still open: which of types 1 and 2 is CASTLE and which BASE (taken from the order of the other groups, not shown by the pictures);
-   whether environment 1 is an evening rather than "day" (the renders show a low orange sun; to be checked on the console); which
-   arenas the mission scripts' explicit arena bytes choose.
+   whether environment 1 is an evening rather than "day" (the renders show a low orange sun; to be checked on the console). (The
+   scripts' explicit arena bytes are answered in 4.6: opcode 33's byte is 0xFF (none: the cell decides), 10 or 14 in the 56 retail
+   scripts.)
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
 4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
    opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35
