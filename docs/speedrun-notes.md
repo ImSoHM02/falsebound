@@ -281,3 +281,85 @@ two PC flee attempts the predicted rolls (82, 49 against a chance of 90) matched
   each mission's fastest order sequence.
 - A stats search: for the first missions, the NEW GAME frame that gives the best start team, and the START frame that gives the
   weakest enemies.
+
+## 6. Phase 2: replays, invariants and searches (lane GLITCH2, 2026-10-30)
+
+The PC build's scripted player was extended into a harness that records the pad of every frame, replays it, checks invariants on the
+per-frame state and varies one wait before one action. The console runs fed the same pad per frame into Dolphin (a cave after
+`PADRead` in `HSD_PadRenewRawStatus` writes port 0's status from a frame-indexed table; the RNG logger of 4.2 also logs
+`g_sys.cur_scene`, the title state and the hub script's pc).
+
+### 6.1 Determinism, and the PC against the console
+
+- **The PC build is deterministic per frame.** The same pad per frame from power-on gave the same complete state (the RNG, the GameData
+  CRC, every map, battle and sound field) on every frame, in fresh processes, unpaced and paced at 60 retraces a second: NEW GAME to
+  mission 1's third battle (21,326 frames), a LOAD GAME of a save (15,000 frames), a mission-select start (12,000 frames).
+- **The console agrees frame by frame where nothing waits on the disc.** With the same pad per frame, Dolphin had the PC's `HSD_Rand`
+  state on every one of 11,128 frames: the title, NEW GAME (both 1,377-draw rolls on the same frames), the first story segment, Team Make
+  Up, the world map menu, START (the enemy rolls on the same frame), the map entry (192 + 8 draws on the same frame), the map intro, an
+  order and the march, provided every press came when both were ready.
+- **Where the console takes longer** (Dolphin's disc timing):
+  - the opening movie starts 57 to 73 frames later, and START skips it only from the movie's frame 240, so the PC's earliest skip (frame
+    420) is ignored on the console; a skip at frame 600 works on both and puts them in step at the title (the attract demo's 78-frame
+    difference seen in phase 1 comes from this late movie);
+  - the hub's event script starts 14 frames later at the first story segment, and some of its commands take a few frames more;
+    presses every 30 frames still went through, one press later (the Team Make Up menu opened 30 frames later), after which the two
+    were in step again;
+  - the battle start: in mission 1's first battle the first draws came 28 frames later on the console, and from there the battle's rolls
+    differ;
+  - the map's picture at its entry (2026-10-30, frame dumps): the loading mascot stays on screen until frame 8480 against 8420 on the PC
+    and the map fades in 62 frames later (8520 against 8460), while the map's logic (the script, the RNG, the A presses) stays on the same
+    frames: the wait is in what is drawn, not in the game state.
+- **The stick.** The PC's stick values after the clamp differ from the console's by one unit on some diagonals for the same raw input
+  (`LX=127 LY=83` gives 49,28 on the PC and 48,28 on the console), so a tape with diagonal stick input moves the map pointer a little
+  differently and the camera comes to rest elsewhere (mission 1: 7.7 world units, about 10 pixels, after the order's scroll); buttons
+  and straight pushes carry over exactly.
+- **What this means:** the state at a given frame is the same on both as long as the same number of draws happened, because a frame
+  without draws steps it by 2 on both; a lag only matters when draws fall inside it (a battle start, then the rolls). A plan made on the
+  PC carries over to the console only when it reads the console's own state at the moment (the word at `0x802849B8`) and counts from
+  there with `rng_predict.py`; frame counts through a battle start, the hub's script or the movie do not carry over.
+- Not compared: a LOAD GAME on the console (it needs a console memory card with a save).
+
+### 6.2 Stat rolls: not worth any time
+
+- **NEW GAME.** `game_data_init` runs twice: on A at NEW GAME and again 96 frames after A on the hero (the scene change); only the
+  second counts. Yugi's and Seto's own start teams are level 1 (no rolls); the rolls go to the later teams of every story (and Joey's
+  level 3/2/2 start team). Over 901 consecutive frames for the A on Yugi, the summed HP + ATK + DEF of Yugi's teams 1 to 7 ranged
+  112,992 to 113,214 (mean 113,103, best at 533 frames of waiting); a single team varies by 0.6 to 1.1 percent. 60 offsets played: the
+  predicted state and every grown monster's stats matched on all 60.
+- **The enemy army at START** (drawn on the frame after START): Y03 (66 draws) 62,393 to 62,504 summed over its units, a unit 0.3 to 0.7
+  percent; Y10 (906 draws) 68,002 to 68,280, a unit 0.7 to 0.9 percent. 30 and 15 offsets played, all matched.
+- Why so little: every growth record has a range of 4 to 18 (8.25 on average) on top of a minimum of 22 on average ([game-engine.md](game-engine.md) 4.2,
+  "Monsters"), so a level's random part is a small share of its gain.
+
+### 6.3 The first battle of mission 1: criticals are worth a wait
+
+Yugi's team against Makhad's garrison, the first command menu of our monster 81 (luck 6: 3.0 percent critical) attacking monster 73
+(luck 8: 4.0 percent dodge), A pressed D frames after the menu opens, then A on the target. The dodge is rolled 62 frames after the A,
+the critical and the damage factor 145 frames after it; nothing is drawn while the menu waits, so D moves both by 2 steps a frame.
+- Damage of a hit: `trunc(1400 j / 10000) + 140` with the factor j = -100..100 (126 to 154); a critical doubles the power:
+  `trunc(2800 j / 10000) + 280` (252 to 308).
+- Criticals for D = 0..900: 19, 109, 165, 200, 227, 232, 281, 331, 343, 363, 426, 482, 491, 498, 501, 508, 527, 582, 596, 610, 669,
+  702, 811, 894 (24 of 901, the expected 3 percent); misses among D = 0..44: 31 and 36.
+- Checked in the game: D = 0..44 and six far offsets (109, 165, 200, 500, 501, 502): every hit's damage, both misses and all five
+  criticals as predicted.
+- For a runner: waiting 19 frames (0.63 s) at the first menu gives a double-damage first hit; the window is one frame, so only a tool can
+  use it. The same table moves with the frame the menu opens, so it holds only for this exact route; elsewhere read the state.
+- Fleeing at that first menu: the chance is 110 (clamped to 100), so L flees whatever the frame.
+
+### 6.4 Invariants over Yugi's whole story
+
+The scripted player's run of Yugi's 22 missions (one-hit and invincible cheats, Y15 with its assist; 411,780 frames, 88 battles) and
+phase 1's scratch runs (the button code, a lost mission, the prize repeat, the walled map Y21 with a scratch script) were checked frame
+by frame:
+- gold: 50 changes of the map's gold, all capture prizes (30) or rewards (20); with phase 1's runs also the button code (+573) and the
+  prize paid again on a retry; GameData's gold changed only at a map's end (22) and at loads (21);
+- every one of the 88 battles started with an arena of 0 to 19;
+- the clock moved only in map play (179,637 ticks); on Y21 opcode 19 sets it back every 30 frames at 12:01 (the repeating 12:00 of 2.15);
+- voices: at most 24 running, 64 acquired;
+- the GameData CRC after each of the 21 loads equalled the CRC after the save that made it;
+- `mission` went up by one per won mission and changed nowhere else;
+- wall cells: no unit's centre was in a 0x63 cell by the game's own lookup (`map_terrain_at`). On Y21 units spend thousands of frames with
+  their centre exactly on a wall cell's edge (x = -1088.0 to one decimal), sliding along the wall: on the free side.
+
+No invariant failed.
