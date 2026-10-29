@@ -1458,15 +1458,17 @@ def generate_build_ninja(
         # Generate progress report
         ###
         n.comment("Generate progress report")
+        # Wrapped to drop objdiff's warnings for the module .init/.text pairings (tools/report_quiet.py)
+        report_quiet = config.tools_dir / "report_quiet.py"
         n.rule(
             name="report",
-            command=f"{objdiff} report generate $objdiff_report_args -o $out",
+            command=f"$python {report_quiet} {objdiff} report generate $objdiff_report_args -o $out",
             description="REPORT",
         )
         n.build(
             outputs=report_path,
             rule="report",
-            implicit=[objdiff, "objdiff.json", "all_source"],
+            implicit=[objdiff, "objdiff.json", "all_source", report_quiet],
             order_only="post-build",
         )
 
