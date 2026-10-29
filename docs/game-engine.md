@@ -1575,14 +1575,26 @@ their own monsters' model ids and show only colour streaks from another monster,
 the demo's player side and named in the mask. Users are from 4.4 (`b<n>` is the basic attack of monster *n*). "Short" means the
 module ended before frame 90; a "physical hit" is a basic attack that draws only a small flash, sparks or dust on the target.
 
-Odd things seen: b000 draws everything below the horizon black for its first 120 frames; b136's smoke is flat opaque black; b161's
-full-screen white flash has thin black hair-like lines in it; b056, b090 and b094 show hardly anything at these times; b177 shows
+Odd things seen: b136's smoke is flat opaque black; b161's full-screen white flash has thin black hair-like lines in it; b056, b090
+and b094 show hardly anything at these times; b177 shows
 almost nothing in its first 160 frames (its main part comes later, see "The God summon modules" in 4.4); b178, b179, z020, z168 and
 z310 run past 400 frames (z310 is a fade to black that never ends by itself). None of these has been compared with the console.
+The first survey also showed b000's ground black and b011's lower half dark in their early frames; both come from shots that were
+missing draws, and neither shows in a real battle (b000 and b011 rows below). What the code does in the other cases:
+* b136's smoke is 128 sprites and a 24-row grid of one 32 x 32 CMPR texture drawn with blend mode 2 (`s_blend_modes[2]`: subtract,
+  the frame minus the source), TEV colour 2 x texture x material colour 0x10, and alpha compare "greater than 0". Each sprite darkens
+  the frame by up to 0x20 per channel, so a few overlapping sprites reach black, and the alpha compare cuts each one at the
+  texture's 1-bit alpha edge: the flat black smoke with hard edges is the code's own result.
+* b161's blur (`fx_blur_step`, one layer, blend mode 0) draws the screen copy back in colour (0, 0, 0, 0x80). TEV colour 2 x texture x 0
+  is black and its alpha is 2 x copy alpha x 0x80, so it paints black wherever the copied frame's alpha is high: the models turn into
+  black silhouettes in the flash, and thin black lines cross it. How much shows depends on the frame's alpha: the game runs the EFB as
+  `GX_PF_RGBA6_Z24` (`HSD_SetPixelFmt(1, 0)` in `sys_init.c`: 6-bit alpha), and slot 3 is an RGB5A3 copy (3 bits of alpha below 0xE0).
+* z168's three panes fill one after another: the first Harpie Lady shows by frame 12, the second from about frame 18 to 21 and the
+  third from about 25 to 27, and the white flash follows at frame 29.
 
 | Module | Used by | Look (PC render, battle demo) |
 |---|---|---|
-| b000 | Blue-Eyes White Dragon (Azrael) (0), basic attack | white-blue spark gathers at the attacker, then a big white-blue cloud with crackling lightning over the target |
+| b000 | Blue-Eyes White Dragon (Azrael) (0), basic attack | white-blue spark gathers at the attacker, a blue beam into a white-blue burst on the target, glassy blue shells round it (eight model shells that sample the screen copy), then crackling lightning and a fading smoke cloud |
 | b001 | Seiyaryu (1), basic attack | nothing for about 3 s, then an orange fire burst on the target |
 | b002 | Blue-Eyes Ultimate Dragon (2), basic attack | blue spark ball at the attacker, a blue-white beam with a starburst at each end, then a glassy blue shell over the target |
 | b003 | Kaiser Dragon (3), basic attack | white sparkle at the attacker, a thin orange fire beam, then a fire explosion with blue puffs on the target |
