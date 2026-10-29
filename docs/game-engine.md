@@ -550,6 +550,16 @@ screen (`card_screen_start(4)`) and then plays the ending event 8010/0, 8010/10 
 That branch never sets `GameData.flags` bit 1 (value 2), so the hub menu (it needs that bit) never opens, START cannot push the map, and the two entry
 words (`0xFFF0` and 0 in all three files; as indices 4076, past the 0x400 commands, and -19) are computed and never used.
 
+**What fixes a story's length (checked 2026-10-30).** The hub does not read `mission_counts` (4.5): `hub_enter` and `hub_script_step` each
+compare `(story, mission)` with their own three constants (22, 21, 10), and the ending event of mode 9 is a `switch` on the story
+(`evt_start_id` of `0x04C63AA0`, `0x04C63AAA`, `0x04C63AB4`). The script of mission *m* is always the file `y%02d.lsc` (`s`, `j`) of
+*m* + 1, built in `hub_enter`; the map scene builds the same name only when it comes back from a battle (`map_enter` in mode 9), and
+otherwise runs the copy the hub loaded. The title of the hub's intro is message `0x658` / `0x66F` / `0x685` + mission (4.7). For the
+ending index `mission_get_stage` returns 0 (out of range), so the ending's hub loads stage 0's terrain files. On a fresh entry (bit 1 of
+`GameData.flags` clear) the hub starts black (`fade.alpha` 0x80, no direction bit) and stays black until the script's opcode 13 or 14
+fades in, so every mission's hub part has one. The location icons are a fixed table of 20 positions and image indices (`g_hub_icons`,
+`.data` 0x80182330); the draw loop tests only bits 0-19 of `icon_mask`, so an opcode 37 icon of 20 or more marks nothing.
+
 Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15; every bit of `GameData.flags` is in the table in 3.10.
 
 ### 3.3 Missions: the script file and its interpreter
@@ -2115,7 +2125,9 @@ value.
 (`0x80159118`, `0x80159D4C`, `0x8015A8F4`; pointer table `0x8018C380`; counts `u8[3]` at `0x8015AFFC`). The arrays are not one block:
 the first ends exactly where the second starts (22 x 0x8E = 0xC34), but the second (21 x 0x8E = 0xBA6 bytes) is followed by two bytes of
 padding, so the third starts at `0x8015A8F4`, not `0x8015A8F2`; a reader that takes the 53 missions as one array reads Joey's story two bytes
-off. The game itself only reaches them through the pointer table. `UnitSetup` (0x11) holds a
+off. The game itself only reaches them through the pointer table. Raising a count alone (the `u8` at `0x8015AFFC` + story) reads past
+its array: Yugi's mission 22 is Seto's first entry, Seto's 21 starts in the two padding bytes (Joey's first entry two bytes off), and
+Joey's 10 is the debug duels at `0x8015AE80`; a longer story needs its array moved and its pointer changed (2026-10-30). `UnitSetup` (0x11) holds a
 marshal byte and type and three monsters (a byte, id, three skill ids). The header calls the per-monster byte `exp`, but it is
 passed to the roster builder as a level. The player's start units are `UnitSetup[3][10]` at `0x8015B000`.
 
@@ -2302,6 +2314,12 @@ The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
 | town names / descriptions | `0x856 + stage * 8 + node` / `0x90E + stage * 8 + node` (stages 0-22) |
 | facility descriptions | `0x9C6 + slot` |
 
+Each story's block of mission titles has one message more than the story has missions: a blank one (a single space) at the ending's
+index (`0x66E`, `0x684`, `0x68F`), which the hub never shows (the ending skips the title, 3.2); the next block starts right after it
+(Seto's titles after Yugi's, the passive ability descriptions `0x690` after Joey's), so the formula reaches another text from index
+count + 1 on. `text_get_message` does not check its id: an id of 4,791 or more (a mission script's message ids are plain u16 values,
+3.3) reads past the start table.
+
 (The map's unit info and its tool tips show `0x1AB` with icon `0x36` while `pas.req_level` is reached and `0x266` with icon `0x35`
 while `fx.req_level` is reached, `map.c`; until 2026-10-22 this table called both pairs special-attack texts.)
 
@@ -2347,6 +2365,7 @@ count.
 | event scripts | 51 ids plus script -1, 0x60D0 command bytes (4 free), 16 windows, 10 pictures, 10 models, call depth 4, 0x1D0000 bytes of scene arena per script; with the tables moved (3.4): 255 scripts (one-byte script number) and 64 KB of commands (16-bit offsets) |
 | sound | 64 voices, 8 groups, 6 streams, 32 queued events, 256 cue slots, 192-entry bank table (189 used) |
 | asset registry | kinds 0-8, sub ids 0..0xFE |
+| stories / missions | 3 stories (`STORY_COUNT`; per-story tables and `switch`es in `card_data.c`, `hub.c`, `map.c`, `title.c`, `save.c`, `battle.c`, 3.2); 22, 21, 10 missions and the ending (`mission_counts`, and the hub's own constants, 3.2); 20 hub location icons |
 
 ---
 
