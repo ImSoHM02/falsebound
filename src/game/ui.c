@@ -49,6 +49,17 @@ void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
 #define FRAME_BOX(style, color, x, y, w, h) ui_draw_frame(style, x, y, w, h, color)
 #endif
 
+/*
+ * Palette entries (RGB5A3 halfwords) inside a TPL's palette data. On the console a halfword store is the data's own byte order;
+ * the PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these four functions
+ * store and read the entries as big-endian halfwords there (the console expansion is the plain store and load).
+ */
+#ifdef TARGET_PC
+#define PAL_ENTRY(v) ((u16) (((u16) (v) >> 8) | ((u16) (v) << 8)))
+#else
+#define PAL_ENTRY(v) (v)
+#endif
+
 SelRectState ui_boxes;
 
 /*
@@ -137,10 +148,10 @@ int ui_frame_set_palette(int style, int a, int b, int c, int d)
         n = clut->entries;
         GXDrawDone();
         desc->clut->format = 2;
-        pal[0] = v0;
-        pal[1] = v1;
-        pal[2] = v2;
-        pal[3] = v3;
+        pal[0] = PAL_ENTRY(v0);
+        pal[1] = PAL_ENTRY(v1);
+        pal[2] = PAL_ENTRY(v2);
+        pal[3] = PAL_ENTRY(v3);
         DCStoreRange(desc->clut, 0xC);
         DCStoreRange(desc->clut->data, n * 2);
         GXInvalidateTexAll();
@@ -163,16 +174,16 @@ int ui_frame_get_palette(int style, u16* p0, u16* p1, u16* p2, u16* p3)
     if (desc->clut != NULL) {
         pal = desc->clut->data;
         if (p1 != NULL) {
-            *p1 = pal[0];
+            *p1 = PAL_ENTRY(pal[0]);
         }
         if (p2 != NULL) {
-            *p2 = pal[1];
+            *p2 = PAL_ENTRY(pal[1]);
         }
         if (p3 != NULL) {
-            *p3 = pal[2];
+            *p3 = PAL_ENTRY(pal[2]);
         }
         if (p0 != NULL) {
-            *p0 = pal[3];
+            *p0 = PAL_ENTRY(pal[3]);
         }
         return desc->clut->format;
     }
@@ -307,9 +318,9 @@ int ui_font_set_palette(int flags, int c0, int c14, int c15)
         n = clut->entries;
         GXDrawDone();
         desc->clut->format = 2;
-        pal[0] = v0;
-        pal[14] = v14;
-        pal[15] = v15;
+        pal[0] = PAL_ENTRY(v0);
+        pal[14] = PAL_ENTRY(v14);
+        pal[15] = PAL_ENTRY(v15);
         DCStoreRange(desc->clut, 0xC);
         DCStoreRange(desc->clut->data, n * 2);
         GXInvalidateTexAll();
@@ -333,13 +344,13 @@ int ui_font_get_palette(int flags, u16* c0, u16* c14, u16* c15)
     if (desc->clut != NULL) {
         pal = desc->clut->data;
         if (c0 != NULL) {
-            *c0 = pal[0];
+            *c0 = PAL_ENTRY(pal[0]);
         }
         if (c14 != NULL) {
-            *c14 = pal[14];
+            *c14 = PAL_ENTRY(pal[14]);
         }
         if (c15 != NULL) {
-            *c15 = pal[15];
+            *c15 = PAL_ENTRY(pal[15]);
         }
         return desc->clut->format;
     }
