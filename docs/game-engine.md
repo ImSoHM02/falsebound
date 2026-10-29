@@ -1014,7 +1014,7 @@ Before `map_draw_hud` the 3D pass draws the pointer's link line to its destinati
 | 20 | `0x100000` | it is night: set by `map_enter` when the start time is from 18:45 to 06:15, cleared at 06:15 and set at 18:45 by `map_update` (only in scripts whose header byte 0 is nonzero), so the dawn and dusk cues play once each |
 | 24 | `0x1000000` | a script camera move runs (opcodes 23, 24): `map_pointer_update` recomputes the pointer's screen position every frame while set |
 | 29 | `0x20000000` | the mission was won: set by opcode 39 on a win; at bit 12 `map_update` then drifts the affinities, clears `GameData.flags`, advances `GameData.mission` and clears the bit |
-| 30 | `0x40000000` | resync the clock model: set by `map_enter`, by opcode 12 after its cut-scene and by cannon state 1 after its cut-scene; the next `map_draw_3d` sets the animation frame of model slot `0x1D` (the stage's time-of-day model, scaled 5 and playing only in the interactive modes) to the clock (one frame per 2 game seconds from 05:00) and clears it |
+| 30 | `0x40000000` | resync the clock model: set by `map_enter`, by opcode 12 after its cut-scene and by cannon state 1 after its cut-scene; the next `map_draw_3d` sets the animation frame of model slot `0x1D` (the stage's sky, placement 9, which `map_enter` scales by (2, 3, 2), playing only in the interactive modes; 4.6) to the clock (one frame per 2 game seconds from 05:00) and clears it |
 | 31 | `0x80000000` | refresh the units' animation sets once: set by `map_enter`; the next `map_units_move` gives every live unit of sides 0 and 1 its walking (4) or standing (0) set and every other one set 4, then clears it |
 
 `map_enter` clears the whole word on a fresh start. No other bit is set or tested anywhere in the decompiled game code (bits 2-9,
@@ -2163,6 +2163,39 @@ The code reads them with the `StageDef` layout (0x1C-byte placements), so it nev
 whole id-29 record would end 0xF0 bytes into the monster table. No code reads the block by its own layout. Why the build kept 30 stage ids, and why
 the blank block has a different shape, is not in the code (perhaps left from an older table format).
 
+**What a map stage is made of** (lane NEWMAP, 2026-10-30). A stage id selects, without any other table: its `StageDef` (placements,
+lights, fog: `stage_def_get`), its row of base geometry (`map_stage_nodes[stage]`, 25 rows), its scenery archive `Model/LOCALnn.MRG`
+cut by `g_stage_scene_offsets[stage]` (`model_load_scene`), its terrain `mapNNN_map_NNN.dat` and world file `MAPnnnW.DAT` (`hub_enter`,
+`map_enter`), its minimap (record `stage` of `Texture/MINIMAP.MRG`, `asset_load(2, 0, stage)`) and its base texts (messages
+`0x856 + 8 * stage + node` for the names, `0x90E + 8 * stage + node` for the descriptions). The music is not the stage's: the mission
+script starts it (its sound opcode). The map gives the 20 scenery slots fixed jobs:
+
+| Placement (slot) | Job on the map | Retail stages 0-22 |
+|---|---|---|
+| 0-8 (`0x14`-`0x1C`) | the ground and the scenery, shown where the placement puts it | one to eight pieces |
+| 9 (`0x1D`) | the sky: scaled (2, 3, 2) instead of 2, its animation frame set from the clock (one frame per 2 game seconds from 05:00) and played only in the interactive modes | a sky in every stage (0x2AE40 bytes; 0x11040 in 16 and 17; stage 0's has a material animation) |
+| 10-17 (`0x1E`-`0x25`) | the base models: `map_spawn_units` moves slot `0x1E + i` to base `i` and turns it by the node's heading; the placement's own position is not used | one model per base, and the model follows the node type: each of the ten types has exactly one piece size in all 23 stages (type 0 `0xB7E0` bytes, 1 `0xD0E0`, 2 `0x9360`, 3 `0x4D80`, 4 `0xE820`, 5 `0xC520`, 6 and 9 `0xB2A0`, 7 `0x19A0`, 8 `0xC00`), so every stage carries its own copy of the models its bases need |
+| 18 (`0x26`) | nothing (only the scale loop) | empty in every stage |
+| 19 (`0x27`) | the map's pointer (the white glove), moved to the pointer each frame | model id 8000 in every stage, a 0x14E20-byte piece in all 27 archives (each carries its own copy) |
+
+The minimap is a TPL with one 90 x 90 CMPR image (a 96 x 96 block area, 0x1240 bytes), one pixel per terrain cell, pixel row = the
+cell row in z and column = the cell in x; `asset_load` takes ids 0 to 0x16 only, the 23 records of `MINIMAP.MRG`, so stages 23 and up
+have none. The text bank has names and descriptions for stages 0-22 (184 messages each): for stage 23 the name formula gives `0x90E`, the
+first description, and from there names and descriptions run into other stages' descriptions and then dialogue. A terrain or world
+file that is not on the disc (stage 26) only fails its read: the buffer keeps what the previous read put there.
+
+**Stages 23-26** (lane NEWMAP, 2026-10-30, played with Yugi's first mission pointed at each): none is a playable map as it stands.
+All four lack bases (rows 23 and 24 of `map_stage_nodes` hold eight unused slots; 25 and 26 have no row, `map_build_bases` reads past the
+25-row table), a minimap and base texts, and their placements name more models than their archives hold (the offset tables give the
+missing ones 0 bytes, so those slots stay empty):
+
+| Stage | Archive (pieces with bytes) | Terrain | What it is |
+|---|---|---|---|
+| 23 | 10-16 and the pointer (19); placements 0, 1, 2, 4 name ground models the archive lacks | all water (id 2), height -10 everywhere | the seven base models of node types 0 to 6, in that order (the piece sizes above), all at the origin: a base-model gallery with no ground |
+| 24 | 0 (0xD7080 bytes: a grass ground made from the terrain grid itself, 91 x 91 vertices drawn as quads, its heights the terrain's halved, -28.5 to 64 in model units), 1 (a sky) and 19; placements 10-16 name models it lacks | all road (id 0), heights -56.9 to 128.1 | a test field: a ground generated from its height grid, no bases |
+| 25 | 0 (a flat brown ground), 1 (a starry sky) and 19 | `map025`'s grid (below), heights 0 | an unfinished map; its base row is past the table |
+| 26 | only the pointer (19); placements 0-5 and 10-16 name models it lacks | none (no `map026_map_026.dat`, no `MAP026W.DAT`) | nothing but the pointer |
+
 `battle_enter` maps arenas to terrain: 0 -> 0, 1 -> 3, 2 and 3 -> 5, 4 -> 2, 5 -> 4, 6-9 and 11-13 -> 6, 15 -> 2, 16 -> 1, and
 10, 14 and 17-19 -> 7 (none). Terrain feeds the trait bonuses (4.2). Arenas `0x0E`, `0x11` and `0x12` are the God-summon arenas.
 The terrain names are the game's own: the Adept trait descriptions (messages `0x805`-`0x80B`) say roads, fields, wastelands, the
@@ -2407,7 +2440,7 @@ descriptor-table offset), `TplDescriptor` (8: image and palette offsets), `TplIm
 filters, LOD) and `TplClut` (0xC). The offsets become pointers when `tpl_unpack` relocates a loaded TPL in place; texels and
 palettes are GameCube-native.
 
-The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` (23 x 0x1240),
+The texture archives are `SYSTEM.MRG` (7 members: icon, loc_eff, worldmap, build, loading, title, demo), `MINIMAP.MRG` (23 x 0x1240, the minimaps of stages 0-22: 90 x 90 CMPR, one pixel per terrain cell, 4.6),
 `PICTURE.MRG` (188 x 0x1240, 96 x 96 CMPR; entries 0xB1-0xBA are all zero, entry 0xBB is a question-mark placeholder picture), `GENERAL.MRG` (57) and `BASE.MRG` (18) at 0x1840 each, `EVENT.MRG` (9)
 and `EFFECT.MRG` (1).
 
@@ -2733,7 +2766,7 @@ switches to the title where the developer build switched to the menu, 1.5.1), th
 the file is not on the disc), `MAPnnnW.DAT` (loaded with every mission into a buffer nothing reads, 5.1), `fka_trial.thp`,
 `opening.bnr`, kind 2 (`E_`) effect modules, `BlankStageDef` records, `BATTLE19` and `LOCAL27-29` (0-byte files), stages 23-26
 (`StageDef` records with scenery and `LOCAL23-26`; 23-25 also have terrain files, stage 26 has none (no `map026_map_026.dat`): no
-mission's stage is above 22, only the debug menu's LOCAL-MAP could load them),
+mission's stage is above 22, only the debug menu's LOCAL-MAP could load them; what each holds is in 4.6, "Stages 23-26"),
 `sd_intr/system.grp` (6.2), the unused sounds and streams of 6.6 (35 grp.pac sounds, str.pac entries 66-73, sound event ids
 `0x1011`, `0x101B`, `0x1024`, `0x102E`, `0x102F`, `0x1038`, `0x103B`, `0x103C`, `0x1044`), the 228 unused messages of 4.7, marshal 15
 Kaflar (4.3), skill cards 58 and 59 and the map effects 8-10 (4.4), the cannon's "Lock-on!" label (3.5), the unused `SYSTEM.MRG`
