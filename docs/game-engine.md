@@ -1147,6 +1147,11 @@ The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both
 rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-8 and only attacks (rule 9; rule 10 when no enemy is alive). All
 "1 in N" rolls are `(s32)(N * (HSD_Rand() / 65536.0f)) == 0` with `HSD_Rand` in 0..65535. "Own side" means the acting monster's side,
 including itself. No rule flees: phase 0xA is set only by the player's L button (`battle_turn_step`).
+The player's side is held to the same limit: for a monster under status 6, `battle_menu_row_build` enables only entry 0 (A, attack) and
+entry 3 (the 0x800 button, phase 9) of the command menu; special, items, flee, guard and B are refused with sound 0x900A and the phase
+stays 5. The command menu reads the pad only from the frame after the phase becomes 5: the frame on which `battle_turn_step`'s case 2,
+3 or 4 sets phase 5 returns before the buttons are read, so a press on exactly that frame is lost (a player holding a button through it
+is not affected; only a one-frame edge is).
 
 1. **Revive** (`battle_ai_revive`), when an own monster is down (hp 0; `battle_mask_filter(2, ...)`): the special attack if it is ready
    (`battle_special_ready`), reaches a down monster and has `MonsterDef.fx.target_kind` 4; otherwise the first skill card (slot order
