@@ -408,6 +408,20 @@ Shadows use `HSD_Shadow` render-to-texture, 512x512 by default. Spot and point l
 orthographic one. The pre-pass `light_shadow_prepass` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
 (passes <= 10; off in normal play). Casters are culled by distance from camera 0.
 
+The pass, step by step (`HSD_ShadowInit`, `HSD_ShadowStartRender`, `light_shadow_prepass`, `HSD_ShadowEndRender`):
+- It runs at the start of the frame (`frame_begin`, unless an event script turns shadows off) in HSD's offscreen render pass
+  (`HSD_StartRender(3)`). Its camera's viewport and scissor are the map's size in EFB pixels, unscaled.
+- The copy source and destination are set before anything is drawn: source `0 0 w h`, format `GX_CTF_R4` (0x20).
+- A quad 1.2 times the camera's bounds fills the map with white (material colour 255) under the full scissor.
+- The scissor then shrinks to `2 2 w-4 h-4`, and the opaque and texture-edged casters are drawn in the shadow's intensity
+  (`255 * (1 - luma)` of the colour given to `light_shadow_create_default`, `RENDER_SHADOW`). So a 2-pixel border stays lit.
+- `light_shadow_prepass` then sets the camera again, which restores the full scissor, and draws the translucent casters
+  (`HSD_TRSP_XLU`, `RENDER_SHADOW`). Only these can reach the border.
+- The copy (`GXCopyTex`, clear on) makes a 4-bit texture that clamps to its edge (`makeShadowTObj`: `GX_CLAMP` both ways). Every
+  receiver point outside the map's frustum samples the lit border, so it is unshadowed.
+- A 512x512 map needs 512 EFB rows; the GameCube's EFB has up to 528, so it fits. The pass runs before the scene is drawn, and
+  the copy's clear wipes the area it used.
+
 Fog stage types 0..5 are none, linear, exp, exp^2, reverse exp and reverse exp^2. The range adjustment is never enabled. There is
 one fog (`game_fog`, set by `fog_set`); `model_draw` turns it on (`fog_apply`) only around a model whose fog flag is set
 (`model_set_fog`) and off again after it (`fog_disable`).
