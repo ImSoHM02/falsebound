@@ -2220,7 +2220,70 @@ missing ones 0 bytes, so those slots stay empty):
 The terrain names are the game's own: the Adept trait descriptions (messages `0x805`-`0x80B`) say roads, fields, wastelands, the
 forest, the mountains, water, and castles and towns for terrain 0-6 (4.2), so by the table above arena 0 is a road, 1 forest, 2 and 3
 water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and towns. No message names an arena or a stage, and
-the code gives them no other attribute; anything more (what each arena shows) would need the models.
+the code gives them no other attribute; what each place shows is in the tables below.
+
+**What the places look like** (lane ARENAS, 2026-10-30; source level PC render: rendered from the disc's scenery with each record's
+placements, lights and fog, the battle's way for arenas and the map's way for stages). The three environments look like this in the
+renders: environment 0 is clear daylight under a blue sky, 1 a low orange sun with orange fog (an evening; the map's clock key for it is
+17:00), 2 night under a starry sky. "Morning, day and night" above is the older reading of the code; the renders fit day, evening and
+night better (still to be checked against the console). Arenas:
+
+| Arena | Look | Used by |
+|---|---|---|
+| 0 | open grassland with a worn dirt track, scattered trees and low hills on the horizon | open country (terrain 0, road) |
+| 1 | a forest clearing of bare earth ringed by huge trunks, ferns and mossy rocks, misty | open country (forest) |
+| 2 | a sea shore: a sandy beach with dunes behind and turquoise surf; one part of the sea shows a sunset strip only at one time of day (the joint mask above) | open country (water) |
+| 3 | a forest river crossed by a log bridge, a waterfall coming down a cliff at one side | open country (water; also the grids' cell id `0x11`) |
+| 4 | desert dunes with a few boulders | open country (wasteland) |
+| 5 | a rocky mountain ledge with cliffs and a rock arch, steep drop beyond | open country (mountains) |
+| 6 | the paved rampart walk of a castle under its keep's wall, crenellations, gargoyle statues, forest below; torches and lit windows at night | bases of type 2 (BASE) |
+| 7 | a cathedral interior: a red carpet between pews, stained-glass windows casting coloured light pools on a polished floor, an altar statue | bases of type 1 (CASTLE; the one base is the Temple of Ishtar's sacred grounds, stage 15) |
+| 8 | a city plaza paved with a compass rose, a fountain, a statue, a clock tower and houses, forest around | bases of type 4 (CAPITAL, SYGH-VARTHS) |
+| 9 | a cobbled town square of plastered half-timbered houses, crates and barrels | bases of type 5 (TOWN) |
+| 10 | a computer world: circuit-board platforms over a hexagon grid, glowing screens | bases of type 8 and the open cells of the corridor maps 16, 17 |
+| 11 | a dry grass plain with a wooden stockade and a watchtower | bases of type 3 (FORT) |
+| 12 | a green meadow with a windmill, a fence and conifers | bases of type 6 (VILLAGE) |
+| 13 | a castle's paved round court inside crenellated walls between brick towers | bases of type 0 (FORTRESS) |
+| 14 | a cluster of blue crystals floating in a pink and white cloud sky | bases of type 7 and 9 and any other type; the enemy's God summon; scripts' arena byte 14 |
+| 15 | cracked barren earth with dead trees in haze | open country (wasteland) |
+| 16 | an open green field with low distant hills | open country (field) |
+| 17 | like 14: a crystal mass in the pink cloud sky | God summon |
+| 18 | crystal shards scattered through the pink cloud sky | God summon |
+| 19 | nothing (no scenery, lights or fog) | debug menu only |
+
+The base arenas follow the base pictures (below): the stockade and watchtower of arena 11 are picture 3's, the windmill of arena 12 is
+picture 6's, the computer world of arena 10 goes with picture 8's crystal, and arena 14's crystal cluster with picture 7's. Type 9's one
+base (stage 22 node 1, a forest village with the village picture and model) fights in arena 14, the crystal sky, like the God summons.
+
+The stages are game boards, not landscapes: one ground piece whose texture paints the terrain (grass, roads as tan paths, forests as dark
+patches, mountains as rough relief, sea and lakes as water with beaches), set on a large plain with a sky, the base models placed on the
+bases (slots 10-17 above) and the glove pointer. Themes from the renders and the stages' base descriptions (messages `0x90E + 8 * stage + node`):
+
+| Stage | Look | Theme (base texts) |
+|---|---|---|
+| 0 | a coast: sea and beach on the left, a forest patch, rough hills, a looping road between four bases | VAXI Island's port city and timber and farming villages |
+| 1 | grassland with two forest patches and a hill, a long winding road | farmland with watchtowers and slave detention centres |
+| 2 | a brown plain cut by one road east to west, a forest band in the south, a rocky ridge north | the Central Way across VAXI, checkpoints and an old fort |
+| 3 | grassland with a bare brown field, forests, sea on the right, a road around | TSUGHUT, the provincial capital, and its front castles |
+| 4 | mostly sea with three islands and a coast in the south | the TSUGHUT coast: the strait town, pirate fort, fishing village |
+| 5 | a river of pale sand between rough mountains, a forest valley | an old fort, an iron-mining town and a hunters' settlement in the woods |
+| 6 | a brown plain between rocky ridges, bases scattered without roads | temple ruins of an unknown deity and four ancient watchtowers |
+| 7 | grassland crossed by a paved road, branching dirt roads, a forest | ENNO Fortress and its adjunct castles west of the imperial capital |
+| 8 | a valley: rough hills on both sides, a paved road along one side, two forests | a canyon with a river town |
+| 9 | grassland ringed by mountains, a ring road around a central forest | MARYAH-DENN castle and trade cities on the plains |
+| 10 | a scorched brown field with burnt patches, sea on the right, roads around | the destroyed TSUGHUT, a refugee camp |
+| 11 | grassland with a paved road crossing, forest, rough ground in one corner | a military depot, river transport and the dark woods |
+| 12 | a forest with brown clearings for the bases, no roads | the ruins of the ancient Magic Kingdom |
+| 13 | a large grey lake in the middle, a road around it | NONNBER, the castle by the lake, and its adjunct castles |
+| 14 | grassland with forests and a mountain, a paved road at the edge, roads between many bases | SYGH-VARTHS, the imperial capital, its fortresses and towns |
+| 15 | a brown peninsula reaching into the sea, beaches, rough ground | the Temple of Ishtar and the Ishtar tribe's village |
+| 16 | a maze of circuit-board corridors over a hexagon grid, no ground | inside a machine ("some kind of mechanism": terminal bus, memory banks) |
+| 17 | circuit-board corridors in a cross with a purple-lit core at the centre | the CENTRAL-PROCESSOR-UNIT and its bridges |
+| 18 | a forest with five brown clearings, no roads | a forest tribe's villages |
+| 19 | a brown plain with rough mountains on two sides | the pioneers' frontier |
+| 20 | a pale sandy riverbed between a forest valley and mountains | a northern castle and mountain villages |
+| 21 | high mountains with a winding road between bases | Dragon Path and the ruins around Dragon Lair |
+| 22 | the forest of stage 18 (the same scenery piece sizes, the same render, the same base names and texts) | the forest tribe's villages again, one of them type 9 |
 
 **Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
 `MapScene.battle_arena`, an arena number, not a terrain kind; it was named `battle_terrain` until lane SL296). The terrain-id grid of `mapNNN_map_NNN.dat`
@@ -2235,7 +2298,8 @@ type 0 -> arena 13, 1 -> 7, 2 -> 6, 3 -> 11, 4 -> 8, 5 -> 9, 6 -> 12, 8 -> 10, a
 7 and 9 once each (stage 17 node 0, stage 22 node 1, both arena 14, the arena the enemy's God summon also uses). So arenas 6-9 and
 11-13, all "castles and towns", are the base arenas, the battle arenas 0-5, 15 and 16 are the open country, 10 the corridors,
 17 and 18 only the God summons, and 19 is empty. The eight base type names of the text bank (FORT, BASE, CASTLE, FORTRESS, VILLAGE,
-TOWN, CAPITAL, TERMINAL, `0x5AC`-`0x5B3`) are read by no code, so which name belongs to which of the ten types is not known.
+TOWN, CAPITAL, TERMINAL, `0x5AC`-`0x5B3`) are read by no code; which name belongs to which type is settled from the base pictures
+below (lane ARENAS).
 
 **What the code does with a base's node type** (lane SL297, 2026-10-28; every reader of `MapNode.type` in `map.c`). The base windows
 (`map_draw_base_status` and `map_draw_base_list`) show the base's own name (message `0x856 + 8 * stage + node`), the attitude
@@ -2262,9 +2326,32 @@ base the player does not own or a selected base), the defence tier ("Terrain 6" 
 The code groups the types as 0-3 and 4-6 (two icon formulas, the `< 4` help rows) and 7-9; the names group the same way, four
 military (FORT, BASE, CASTLE, FORTRESS), three towns (VILLAGE, TOWN, CAPITAL) and TERMINAL. That 4 + 3 + 1 split, with the icon
 count falling as the type rises (where the town names rise from VILLAGE to CAPITAL), suggests type 0 FORTRESS, 1 CASTLE, 2 BASE,
-3 FORT, 4 CAPITAL, 5 TOWN, 6 VILLAGE and TERMINAL for 7, 8 or 9, but this is an inference, not something the code says; the base
-pictures of image group 6 (types 0-9) are the one place that could confirm it. (`map_build_bases` also indexes
+3 FORT, 4 CAPITAL, 5 TOWN, 6 VILLAGE and TERMINAL for 7, 8 or 9. (`map_build_bases` also indexes
 `map_stage_nodes[stage]` without a bound, so a stage above 24 would read past the 25-stage table.)
+
+**The base pictures confirm it** (lane ARENAS, 2026-10-30; source level PC render). `Texture/BASE.MRG` (image group 6, the
+`asset_archive_names` entry 6) holds 18 images of 128 x 96: 0-9 the base pictures by node type, 10-17 the facility pictures (portraits
+and scenes). Each base picture is a render of the base model, and it agrees with the base names and descriptions of the bases that have
+that type and with the type's arena:
+
+| Type | Picture | Its bases' texts | Arena | Name | Confidence |
+|---|---|---|---|---|---|
+| 0 | a large walled fortress with many towers and battlements | ENNO Fortress and its adjunct castles, the SYGH-VARTHS fortresses, gates and turrets, the main castles, the provincial capital TSUGHUT | 13, castle court between towers | FORTRESS | high |
+| 1 | a white castle with blue spires (one base: the Temple of Ishtar's sacred grounds) | "sacred grounds of the Imperial Order" | 7, cathedral | CASTLE | medium (by the order and the tier) |
+| 2 | a grey stone keep with conical turrets | castles, checkpoints, military bases, old forts | 6, castle rampart | BASE | medium (by the order and the tier; six of its sixteen texts say "castle") |
+| 3 | a wooden stockade and a watchtower | watchtowers, lookout posts, ruined forts | 11, stockade and watchtower | FORT | high |
+| 4 | a walled city around a great castle (one base: SYGH-VARTHS) | "the capital of the empire" | 8, city plaza | CAPITAL | high |
+| 5 | a walled town | towns, trade cities, post stations | 9, town square | TOWN | high |
+| 6 | a village on a green hill with a windmill | villages, settlements, ruins, camps | 12, windmill meadow | VILLAGE | high |
+| 7 | three blue crystals around a green one (one base: CENTRAL-PROCESSOR-UNIT) | "some kind of mechanism" | 14, crystal sky | none of its own (the machine core; at most TERMINAL, shared with 8) | medium |
+| 8 | one blue crystal | TERMINAL-BUS, MEMORY-BANK-A1 ... "some kind of mechanism" | 10, computer world | TERMINAL | high |
+| 9 | the same picture as 6, pixel for pixel (one base: a forest village of stage 22) | "a small forest tribe" | 14 | VILLAGE (a second village type) | high for the look |
+
+So the names run in the text bank in the reverse order of the types within each group: FORT .. FORTRESS are types 3 .. 0, VILLAGE ..
+CAPITAL are types 6 .. 4, and TERMINAL is type 8 (the computer maze's bases). Types 7 and 9 have no name of their own: 7 is the
+computer maze's core and 9 a village with type 6's picture and model (their pieces have the same size) that fights in arena 14 and
+gives no defence tier. Types 1 and 2 are the weakest link: the pictures do not say which is CASTLE and which BASE, and the order is
+taken from the other groups.
 
 **`map025`'s grid** (lane SL297, read the way `map_terrain_at` reads it: 90 x 90 bytes at `+0x8164`). Its 91 x 91 heights are all
 0.0 and its id grid is not a map: it is columns of constant ids (cells per id: 0 5,902; 1 252; 8 251; 10 164; 17 90; 32 415;
@@ -3466,10 +3553,13 @@ These are things the code and the disc do not tell us yet.
    Barricade), and how a map engagement picks the arena (the terrain grid stores arena numbers; bases map their type to arenas 6-14).
    Lane SL297 added every use of the node type (icons, pictures, help rows, tier, arena; table in 4.6) and `map025`'s grid (heights all
    0, a striped id grid with eight non-arena ids; stage 25 has no mission, and a battle on those ids could not set up an arena).
-   Still open: no text names the 20 arenas or 27 stages, so their themes beyond the terrain kind need the models; which base type name
-   (FORT .. TERMINAL) belongs to which node type (no code reads the names; the code's 0-3 / 4-6 / 7-9 grouping fits 4 military names,
-   3 town names and TERMINAL, and the base pictures of image group 6 could confirm the order); which arenas the mission scripts'
-   explicit arena bytes choose.
+   Lane ARENAS (2026-10-30, PC render) described every arena and stage from renders of the disc's scenery (tables in 4.6 "What the
+   places look like") and matched the base pictures of image group 6 to the names: type 0 FORTRESS, 1 CASTLE, 2 BASE, 3 FORT,
+   4 CAPITAL, 5 TOWN, 6 VILLAGE, 8 TERMINAL, 7 the machine core (no name of its own), 9 a second village type.
+   Still open: which of types 1 and 2 is CASTLE and which BASE (taken from the order of the other groups, not shown by the pictures);
+   whether environment 1 is an evening rather than "day" (the renders show a low orange sun; to be checked on the console). (The
+   scripts' explicit arena bytes are answered in 4.6: opcode 33's byte is 0xFF (none: the cell decides), 10 or 14 in the 56 retail
+   scripts.)
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
 4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
    opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35
