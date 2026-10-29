@@ -102,7 +102,9 @@ machines. The 3D pass and `cam_update_model_cam` advance camera animations, and 
 `0x2710`. Drawing a frame twice would change game state.
 
 Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `vi_retrace_callback`,
-so random outcomes depend on elapsed retraces, not on ticks.
+so random outcomes depend on elapsed retraces, not on ticks. Neither is ever seeded (both start at 1); `game_init` draws 1,377 values of `HSD_Rand` for the start rosters, so the main loop's first
+frame sees `0xC8A65D63`, and from then on the state is a function of the frame count and the game's own draws (7.4, [speedrun-notes.md](speedrun-notes.md)
+section 4: the state's address, every consumer, draws per frame).
 
 Details: [game-structs.md](game-structs.md) section 2, [game.h](../include/game/game.h).
 
@@ -2677,6 +2679,7 @@ The last column says whether a player can see the effect.
 | effect library: mote grid (z039, `fx_grid2_restart`) | a mote that restarts flies to a point on the line start -> far end scaled by the ratio of two distances; the y of that end point is the y of the vector to the centre, not scaled by the ratio (x and z are). | yes, those motes fly slightly off the line |
 | effect `z168` start (`_unresolved`) | the Harpie Lady slot index is `model id - 0x367` tested only against 3 (signed), so a monster of the first target mask with a smaller model id would write its slot and position before `slot[0]` in the work area (the PC build also tests >= 0); the attacker mask holds only the Harpies in normal play. `z008`/`z168` crack and chip steps: the crack step tests `(flags | 1) != 0` for the screen-copy flag (always set, as in b159's bridges); a chip shape above 7 would draw with an unset texture (the start draws 0-7). `z008`'s ring pool (four `FxRing`) is stepped every frame but never started. | no |
 | effect `b047` hit (`_unresolved`) | the six big debris pieces get a random offset of -8 to +6 units per axis, but the offset is added to `debris[j]` (j = 0..5, the loop counter), not to the slot just filled, so the first six pool entries are moved instead (the new pieces stay at the hit point unless they happened to land in slots 0-5). | harmless, visual only |
+| map scene enter `map_build_bases` | a base gets a trader (TRADER menu) when a facility is a Trade Union or `HSD_Rand() % 101 <= chance`, so the chance is `(chance + 1) / 101`: a node with chance 0 still has a trader 1 time in 101, 25 gives 26 in 101, 100 always (lane GLITCH1) | yes: a rare trader at a base whose script says 0 |
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
 | `card_data.c`, sound driver | `challenge_roster_init` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `sd_grp_header[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `roster_grow` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
 
@@ -2799,6 +2802,40 @@ The same build kept compiled-out bodies as empty statements (lane SL304): the un
 ends in a loop over `sel_count` with no body that the retail code still runs (`0x8001062C`-`0x80010664`, unrolled by 8), and the
 frame loop in `main` calls three empty functions (`dbg_nop1`-`dbg_nop3`, `0x8009D99C` on) between the frame-end steps.
 (The ids `0xB1-0xB3` and `0xB7`, listed here until 2026-10-22, are the God summon cut-scene models, 4.4.)
+
+### 7.4 Exploitable behaviour
+
+What a speedrunner can use or must avoid, ranked by likely value (lane GLITCH1, 2026-10-30). Each entry's function and line, how to
+trigger it, what it saves and how it was checked are in [speedrun-notes.md](speedrun-notes.md); the status says where it was seen:
+theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
+
+1. **The outcome RNG is frame-deterministic** (console, PC). `HSD_Rand` starts at 1, `game_init` draws 1,377 values, and from then on
+   it steps twice a frame (once per retrace) plus once per draw; no frame took more than 2 retraces in the logged console runs
+   (boot, title, demo battle, a map load). The map draws nothing while idle; hovering a base that has a cannon draws 3 values a
+   frame (`map_draw_range_ring`). So waiting, pausing or hovering before an action re-rolls it, and identical inputs replay
+   identically. State at `0x802849B8`; predictor `tools/rng_predict.py`.
+2. **The button code** (3.5): 573 gold per code, 13 frames each, no limit (PC).
+3. **A lost mission keeps its earnings** (PC): `map_update` saves the map's gold on a loss as on a win, cards, experience and gifts are
+   already in `GameData`, and the retry pays every base's capture prize again (`player_node_mask` is rebuilt): a gold and card farm.
+4. **No game time passes outside map play** (PC): battles, script scenes, popups and the pause screen stop the clock (1.4).
+5. **Fleeing** (3.6): certain at a chance of 100 (3 energy with equal armies); the battle is lost, the unit pushed back for 150
+   frames (PC).
+6. **Stats are rolled on frames the player chooses** (PC draw counts): the start team at NEW GAME's hero choice, the enemy army at
+   the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows.
+7. **Script battles accept a win on score** (opcodes 32-34 test `battle_get_winner() == 0`): roaming-squad gifts without beating the
+   squad (theory).
+8. **Traders are rolled at map entry** with `(chance + 1) / 101` (7.1); reset and reload to re-roll (theory).
+9. **A walking unit stops at any base it touches** (`enter_node`): free captures on the way, or a detour hazard (theory).
+10. **Defeated units return** at their headquarters after 9,000 map frames at half HP, and HEALING heals a monster at 0 HP (theory).
+11. **Units touch through walls**: contact uses the radii, walls only the centres (PC, with a scratch script on Y21's map).
+12. **Arena 0x63 freezes the game**: a battle point inside a wall cell (both units walking) gives `arena_def_get` NULL; the console
+    stops at the battle's start (console, through the title demo); the retail scripts never let an enemy walk on the walled maps.
+13. **Reward gold falls with the army's rating** (3.3): fewer or weaker teams at the end pay more (theory).
+14. **No input buffering on the map** (`input_guard`), and A on the results window skips to its frame 80 (theory).
+
+Refuted: clipping through diagonal walls (no grid has two free cells joined only at a corner; only maps 016 and 017 have walls,
+3 and 4 cells thick at the thinnest), reaching a base through a wall (no shortcut on 016 or 017), and the opcode 54 double step
+in `S07.lsc` (the skipped command can never be true at the same time).
 
 ---
 
