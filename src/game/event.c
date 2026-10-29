@@ -108,15 +108,15 @@ static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
 };
 
 #ifdef TARGET_PC
-/* PC: the ids and the script count are read from the disc image at start (a modified image may have more scripts than these 51; NULL
- * keeps this table). The 3D pass picks the god scenes' lights from the first 51 ids by script number; past them the console reads
+/* PC: the ids and the script count are read from the disc image at start (a modified image may have more scripts than these 51), so this
+ * table is not used there. The 3D pass picks the god scenes' lights from the first 51 ids by script number; past them the console reads
  * whatever .rodata follows the table (no god id there in the retail game), so the PC answers 0 instead of reading past the array. */
 extern const u32* port_evt_ids;
 extern int port_evt_count;
 extern const u32* port_evt_light_ids;
-#define EVT_ID_TABLE (port_evt_ids != NULL ? port_evt_ids : evt_ids)
-#define EVT_ID_COUNT (port_evt_ids != NULL ? port_evt_count : EVT_SCRIPT_COUNT)
-#define EVT_LIGHT_ID(s) ((s) < EVT_SCRIPT_COUNT ? (port_evt_light_ids != NULL ? port_evt_light_ids : evt_ids)[s] : 0u)
+#define EVT_ID_TABLE port_evt_ids
+#define EVT_ID_COUNT port_evt_count
+#define EVT_LIGHT_ID(s) ((s) < EVT_SCRIPT_COUNT ? port_evt_light_ids[s] : 0u)
 #else
 #define EVT_ID_TABLE evt_ids
 #define EVT_ID_COUNT EVT_SCRIPT_COUNT
