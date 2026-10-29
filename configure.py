@@ -1045,7 +1045,13 @@ config.libs = [
             Object(Matching, "game/card_menu.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/sound_if.c"),
             Object(Matching, "game/thp.c", cflags=cflags_game_off_deferred),
-            Object(NonMatching, "game/title.c", cflags=cflags_game_off_deferred),
+            Object(Matching, "game/title.c", cflags=cflags_game_off_deferred),  # one original-code stand-in (standins.txt)
+            # Event scripts (evt_offsets, evt_commands; read only by game/event.c): game content, so no
+            # source is committed (owner decision 2026-10-07; the PC port extracts them from the user's
+            # DOL). The linker takes dtk's split object, as for DSPCode.c. Which TU owned these tables in
+            # the original (the end of title.c's .rodata, the start of event.c's, or one of their own)
+            # is unknown; the unit only keeps title.c linkable.
+            Object(NonMatching, "game/event_data.c"),
             Object(Matching, "game/event.c", cflags=cflags_game_off_deferred),
             Object(Matching, "game/save.c"),
         ],
