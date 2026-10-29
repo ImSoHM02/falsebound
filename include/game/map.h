@@ -28,7 +28,15 @@
  */
 extern MapScene g_map;
 extern MapUnit g_map_units[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
-extern MapStageNode map_stage_nodes[25][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
+/* Rows of the stage geometry table: the console's table has 25 (stages 0-24), and map_build_bases indexes it by the stage without a
+ * bound (a stage above 24 reads past it). The PC build gives it a row for every stage id the rest of the code accepts (stage_def_get
+ * 0-29); the extra rows start empty and the PC layer fills them. */
+#ifdef TARGET_PC
+#define MAP_STAGE_NODE_ROWS 30
+#else
+#define MAP_STAGE_NODE_ROWS 25
+#endif
+extern MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
 extern u8 map_radar_blink; /* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
 extern MapNodes g_map_nodes;
 extern MapFogState g_map_fog;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map_types.h) */

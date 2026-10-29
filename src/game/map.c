@@ -48,7 +48,7 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
  * .data (in definition order): the stage geometry table (MapStageNode, 25 stages x 8 bases; a base with type 0xFF is an unused slot) and the blink alpha of the
  * radar pointer. The rest of the unit's .data (0x801821C4-0x80182328) is the compiler's jump tables.
  */
-MapStageNode map_stage_nodes[25][8] = {
+MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8] = {
     /* stage 0 */ {
         { 512.0f, -0.01f, 64.0f, 13, 2, 270 },
         { -208.0f, 4.56f, 96.0f, 13, 5, 0 },
