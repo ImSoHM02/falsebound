@@ -1795,6 +1795,14 @@ looks like the top of an HP range (`hp..byte3`, the reading a table editor would
 records `byte3` is not `hp + (max - min) - 1`, so the HP a monster gains per level is not the range the table seems to give (class 11
 group 10: the table says 9..20, the code gives 9..22).
 
+The random part is small: every record has a range, `max - min` is 4 to 18 (8.25 on average) against a `min` of 22 on average, so a
+team's rolled HP + ATK + DEF varies by about 1 percent between the best and the worst rolls (measured over 900 consecutive frames of
+NEW GAME and of the hub's START, [speedrun-notes.md](speedrun-notes.md) 6.2). The stats live in one roster entry per side and monster id
+(`roster_get(side, id)`), so two units of an army that field the same monster share that monster's stats: `mission_setup_enemy` grows
+the id once per unit, and the last unit's rolls are what both fight with (two of Y03's enemy units both field 74, 44 and 174; Y10 has
+three such pairs, and one of its units fields monster 165 twice). `game_data_init` grows every story's start units, story 0
+first, so a monster in two stories' start units keeps the later story's rolls.
+
 Computed stats (`stats_compute` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
 matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
 Next come the base defence bonus of terrain 6 (4.6) and the marshal affinity. For the affinity, each of the three affinity bytes of
@@ -2818,7 +2826,9 @@ theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
    it steps twice a frame (once per retrace) plus once per draw; no frame took more than 2 retraces in the logged console runs
    (boot, title, demo battle, a map load). The map draws nothing while idle; hovering a base that has a cannon draws 3 values a
    frame (`map_draw_range_ring`). So waiting, pausing or hovering before an action re-rolls it, and identical inputs replay
-   identically. State at `0x802849B8`; predictor `tools/rng_predict.py`.
+   identically. State at `0x802849B8`; predictor `tools/rng_predict.py`. The same pad per frame gives the PC build's and Dolphin's
+   states on every frame outside the console's longer disc waits (the movie's start, the hub's script, a battle's start;
+   speedrun-notes.md 6.1).
 2. **The button code** (3.5): 573 gold per code, 13 frames each, no limit (PC).
 3. **A lost mission keeps its earnings** (PC): `map_update` saves the map's gold on a loss as on a win, cards, experience and gifts are
    already in `GameData`, and the retry pays every base's capture prize again (`player_node_mask` is rebuilt): a gold and card farm.
@@ -2826,7 +2836,9 @@ theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
 5. **Fleeing** (3.6): certain at a chance of 100 (3 energy with equal armies); the battle is lost, the unit pushed back for 150
    frames (PC).
 6. **Stats are rolled on frames the player chooses** (PC draw counts): the start team at NEW GAME's hero choice, the enemy army at
-   the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows.
+   the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows. Measured
+   over 900 frames (phase 2): the start and enemy rolls move a team's HP + ATK + DEF by only about 1 percent, while a battle's
+   critical (double damage) can be had by waiting at a command menu (speedrun-notes.md 6.2, 6.3).
 7. **Script battles accept a win on score** (opcodes 32-34 test `battle_get_winner() == 0`): roaming-squad gifts without beating the
    squad (theory).
 8. **Traders are rolled at map entry** with `(chance + 1) / 101` (7.1); reset and reload to re-roll (theory).
