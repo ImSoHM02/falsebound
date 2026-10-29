@@ -369,6 +369,23 @@ above and below it (mode 0). The pieces are 16 units square and 18 on the frames
 modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
 from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
 
+**Window colours come from a palette the game rewrites (2026-10-30).** The nine-patch window frames (`asset_get_image(0, 0, 0..2)`, the
+three styles of `ui_draw_frame`) and the icon font (`(0, 0, 6)`) are colour-indexed TPL images. `ui_frame_set_palette(style, a, b, c, d)`
+stores four RGB5A3 entries into the frame's palette data in place (and sets its format to 2, RGB5A3); `ui_font_set_palette` stores
+entries 0, 14 and 15 of the font's. The defaults (an argument of -1) are entry 0 = 0 (transparent), 1 = `0x386C` (a purple, alpha 3 of 7:
+the windows are translucent and the scene shows through), 2 = `0xDAFA` (a light lavender), 3 = `0xFFFF` (white); the font's 14 = `0x800C`
+(dark navy, the text's outline) and 15 = `0xFFFF`. The hub, the map, the battle, the card menu and the event layer all set these same
+values on entry; `unit_8009C110.c` saves the entries with the `get` functions, changes the font's 15 to `0xF800` (red) for a while and
+puts the saved values back.
+
+**The HUD's ruled lines and selection frames are textured GX lines (2026-10-30).** `hud_draw_trail` draws a `HudTrail` as line segments
+with `gfx_set_line_width(width, 5)` (width in sixths of a pixel, texture offset `GX_TO_ONE`); `gfx_set_2d_state` enables the line and point
+texture offsets for texture coordinate 0 (`GXEnableTexOffsets(GX_TEXCOORD0, 1, 1)`), so across a line's width the texture's s coordinate
+runs from the given value to one more. The map's panels use this for their ruled double lines (`stat_trail`: width 12, two pixels,
+`asset_get_image(0, 1, 5)`, a 16 x 8 IA4 image whose columns are the line's cross profile and whose rows (one per pixel along the line,
+`length` 8) give the dashes) and for the moving selection frame and the route line (`sel_trail`: width 0x30, image 4). Drawn without the
+offset, every pixel of such a line samples the image's first column, which is nearly transparent.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
@@ -880,7 +897,11 @@ in the code reads the three tables or addresses inside them (every `lis`/`addi` 
 
 `MapScene` ([map_types.h](../include/game/map_types.h), `0x8018E280`, 0x7B48 bytes) is the strategy layer. The player moves a pointer over the
 ground with the stick (clamped to a screen box of +-230 x (-150..50); the camera scrolls at its edge), selects a unit or a base and
-orders a unit to a point.
+orders a unit to a point. Each frame `map_pointer_update` adds `0.3 * stick` (the HSD-clamped stick, -72..72 after the SDK's `PADClamp`)
+to the pointer's screen position, clamps it to the box, and turns both the clamped point and the unclamped one into ground points
+through the camera (`math_image_plane_to_world`, the view matrix only); their difference is how far the camera scrolls that frame, so
+a full push at the edge scrolls about 19 world units a frame (mission 1, 2026-10-30). The scroll therefore depends on the exact stick
+value: one unit more or less on a diagonal changes where the camera comes to rest.
 
 Units live in `MapUnit units[3][8]` at `0x80190DA8` (0x320 bytes each; group 0 is the player, 1 the enemy, 2 bases). A unit is one
 `ArmySlot`. Its radius (10 x the high nibble of the size class), movement kind and speed class (0-4, an index into a five-entry

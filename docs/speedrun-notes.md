@@ -306,7 +306,14 @@ per-frame state and varies one wait before one action. The console runs fed the 
     presses every 30 frames still went through, one press later (the Team Make Up menu opened 30 frames later), after which the two
     were in step again;
   - the battle start: in mission 1's first battle the first draws came 28 frames later on the console, and from there the battle's rolls
-    differ.
+    differ;
+  - the map's picture at its entry (2026-10-30, frame dumps): the loading mascot stays on screen until frame 8480 against 8420 on the PC
+    and the map fades in 62 frames later (8520 against 8460), while the map's logic (the script, the RNG, the A presses) stays on the same
+    frames: the wait is in what is drawn, not in the game state.
+- **The stick.** The PC's stick values after the clamp differ from the console's by one unit on some diagonals for the same raw input
+  (`LX=127 LY=83` gives 49,28 on the PC and 48,28 on the console), so a tape with diagonal stick input moves the map pointer a little
+  differently and the camera comes to rest elsewhere (mission 1: 7.7 world units, about 10 pixels, after the order's scroll); buttons
+  and straight pushes carry over exactly.
 - **What this means:** the state at a given frame is the same on both as long as the same number of draws happened, because a frame
   without draws steps it by 2 on both; a lag only matters when draws fall inside it (a battle start, then the rolls). A plan made on the
   PC carries over to the console only when it reads the console's own state at the moment (the word at `0x802849B8`) and counts from
