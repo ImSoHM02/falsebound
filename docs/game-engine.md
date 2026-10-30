@@ -369,6 +369,23 @@ above and below it (mode 0). The pieces are 16 units square and 18 on the frames
 modulo 20 is above 12, 7 of every 20, so the cursor pulses and sticks out of its window by up to 18 units; a window laid out 8 units
 from another (the map's REPLENISH and HEALING screens) gets the cursor's piece within 2 units of its neighbour's frame.
 
+**Window colours come from a palette the game rewrites (2026-10-30).** The nine-patch window frames (`asset_get_image(0, 0, 0..2)`, the
+three styles of `ui_draw_frame`) and the icon font (`(0, 0, 6)`) are colour-indexed TPL images. `ui_frame_set_palette(style, a, b, c, d)`
+stores four RGB5A3 entries into the frame's palette data in place (and sets its format to 2, RGB5A3); `ui_font_set_palette` stores
+entries 0, 14 and 15 of the font's. The defaults (an argument of -1) are entry 0 = 0 (transparent), 1 = `0x386C` (a purple, alpha 3 of 7:
+the windows are translucent and the scene shows through), 2 = `0xDAFA` (a light lavender), 3 = `0xFFFF` (white); the font's 14 = `0x800C`
+(dark navy, the text's outline) and 15 = `0xFFFF`. The hub, the map, the battle, the card menu and the event layer all set these same
+values on entry; `unit_8009C110.c` saves the entries with the `get` functions, changes the font's 15 to `0xF800` (red) for a while and
+puts the saved values back.
+
+**The HUD's ruled lines and selection frames are textured GX lines (2026-10-30).** `hud_draw_trail` draws a `HudTrail` as line segments
+with `gfx_set_line_width(width, 5)` (width in sixths of a pixel, texture offset `GX_TO_ONE`); `gfx_set_2d_state` enables the line and point
+texture offsets for texture coordinate 0 (`GXEnableTexOffsets(GX_TEXCOORD0, 1, 1)`), so across a line's width the texture's s coordinate
+runs from the given value to one more. The map's panels use this for their ruled double lines (`stat_trail`: width 12, two pixels,
+`asset_get_image(0, 1, 5)`, a 16 x 8 IA4 image whose columns are the line's cross profile and whose rows (one per pixel along the line,
+`length` 8) give the dashes) and for the moving selection frame and the route line (`sel_trail`: width 0x30, image 4). Drawn without the
+offset, every pixel of such a line samples the image's first column, which is nearly transparent.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
@@ -390,6 +407,20 @@ fade their own lights (3.7).
 Shadows use `HSD_Shadow` render-to-texture, 512x512 by default. Spot and point lights use a frustum camera, infinite lights an
 orthographic one. The pre-pass `light_shadow_prepass` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
 (passes <= 10; off in normal play). Casters are culled by distance from camera 0.
+
+The pass, step by step (`HSD_ShadowInit`, `HSD_ShadowStartRender`, `light_shadow_prepass`, `HSD_ShadowEndRender`):
+- It runs at the start of the frame (`frame_begin`, unless an event script turns shadows off) in HSD's offscreen render pass
+  (`HSD_StartRender(3)`). Its camera's viewport and scissor are the map's size in EFB pixels, unscaled.
+- The copy source and destination are set before anything is drawn: source `0 0 w h`, format `GX_CTF_R4` (0x20).
+- A quad 1.2 times the camera's bounds fills the map with white (material colour 255) under the full scissor.
+- The scissor then shrinks to `2 2 w-4 h-4`, and the opaque and texture-edged casters are drawn in the shadow's intensity
+  (`255 * (1 - luma)` of the colour given to `light_shadow_create_default`, `RENDER_SHADOW`). So a 2-pixel border stays lit.
+- `light_shadow_prepass` then sets the camera again, which restores the full scissor, and draws the translucent casters
+  (`HSD_TRSP_XLU`, `RENDER_SHADOW`). Only these can reach the border.
+- The copy (`GXCopyTex`, clear on) makes a 4-bit texture that clamps to its edge (`makeShadowTObj`: `GX_CLAMP` both ways). Every
+  receiver point outside the map's frustum samples the lit border, so it is unshadowed.
+- A 512x512 map needs 512 EFB rows; the GameCube's EFB has up to 528, so it fits. The pass runs before the scene is drawn, and
+  the copy's clear wipes the area it used.
 
 Fog stage types 0..5 are none, linear, exp, exp^2, reverse exp and reverse exp^2. The range adjustment is never enabled. There is
 one fog (`game_fog`, set by `fog_set`); `model_draw` turns it on (`fog_apply`) only around a model whose fog flag is set
@@ -890,7 +921,11 @@ in the code reads the three tables or addresses inside them (every `lis`/`addi` 
 
 `MapScene` ([map_types.h](../include/game/map_types.h), `0x8018E280`, 0x7B48 bytes) is the strategy layer. The player moves a pointer over the
 ground with the stick (clamped to a screen box of +-230 x (-150..50); the camera scrolls at its edge), selects a unit or a base and
-orders a unit to a point.
+orders a unit to a point. Each frame `map_pointer_update` adds `0.3 * stick` (the HSD-clamped stick, -72..72 after the SDK's `PADClamp`)
+to the pointer's screen position, clamps it to the box, and turns both the clamped point and the unclamped one into ground points
+through the camera (`math_image_plane_to_world`, the view matrix only); their difference is how far the camera scrolls that frame, so
+a full push at the edge scrolls about 19 world units a frame (mission 1, 2026-10-30). The scroll therefore depends on the exact stick
+value: one unit more or less on a diagonal changes where the camera comes to rest.
 
 Units live in `MapUnit units[3][8]` at `0x80190DA8` (0x320 bytes each; group 0 is the player, 1 the enemy, 2 bases). A unit is one
 `ArmySlot`. Its radius (10 x the high nibble of the size class), movement kind and speed class (0-4, an index into a five-entry
@@ -2058,6 +2093,14 @@ looks like the top of an HP range (`hp..byte3`, the reading a table editor would
 records `byte3` is not `hp + (max - min) - 1`, so the HP a monster gains per level is not the range the table seems to give (class 11
 group 10: the table says 9..20, the code gives 9..22).
 
+The random part is small: every record has a range, `max - min` is 4 to 18 (8.25 on average) against a `min` of 22 on average, so a
+team's rolled HP + ATK + DEF varies by about 1 percent between the best and the worst rolls (measured over 900 consecutive frames of
+NEW GAME and of the hub's START, [speedrun-notes.md](speedrun-notes.md) 6.2). The stats live in one roster entry per side and monster id
+(`roster_get(side, id)`), so two units of an army that field the same monster share that monster's stats: `mission_setup_enemy` grows
+the id once per unit, and the last unit's rolls are what both fight with (two of Y03's enemy units both field 74, 44 and 174; Y10 has
+three such pairs, and one of its units fields monster 165 twice). `game_data_init` grows every story's start units, story 0
+first, so a monster in two stories' start units keeps the later story's rolls.
+
 Computed stats (`stats_compute` into `ArmySlotMonster.stats`) start from the roster values. Trait effects come first: a
 matching-terrain trait gives -10 initiative, +500 ATK/DEF and +1 energy, and the night trait gives smaller bonuses at time of day 2.
 Next come the base defence bonus of terrain 6 (4.6) and the marshal affinity. For the affinity, each of the three affinity bytes of
@@ -3176,7 +3219,9 @@ theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
    it steps twice a frame (once per retrace) plus once per draw; no frame took more than 2 retraces in the logged console runs
    (boot, title, demo battle, a map load). The map draws nothing while idle; hovering a base that has a cannon draws 3 values a
    frame (`map_draw_range_ring`). So waiting, pausing or hovering before an action re-rolls it, and identical inputs replay
-   identically. State at `0x802849B8`; predictor `tools/rng_predict.py`.
+   identically. State at `0x802849B8`; predictor `tools/rng_predict.py`. The same pad per frame gives the PC build's and Dolphin's
+   states on every frame outside the console's longer disc waits (the movie's start, the hub's script, a battle's start;
+   speedrun-notes.md 6.1).
 2. **The button code** (3.5): 573 gold per code, 13 frames each, no limit (PC).
 3. **A lost mission keeps its earnings** (PC): `map_update` saves the map's gold on a loss as on a win, cards, experience and gifts are
    already in `GameData`, and the retry pays every base's capture prize again (`player_node_mask` is rebuilt): a gold and card farm.
@@ -3184,7 +3229,9 @@ theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
 5. **Fleeing** (3.6): certain at a chance of 100 (3 energy with equal armies); the battle is lost, the unit pushed back for 150
    frames (PC).
 6. **Stats are rolled on frames the player chooses** (PC draw counts): the start team at NEW GAME's hero choice, the enemy army at
-   the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows.
+   the hub's START (`mission_setup_enemy`), gifts and squads when their command runs, level-ups on the results windows. Measured
+   over 900 frames (phase 2): the start and enemy rolls move a team's HP + ATK + DEF by only about 1 percent, while a battle's
+   critical (double damage) can be had by waiting at a command menu (speedrun-notes.md 6.2, 6.3).
 7. **Script battles accept a win on score** (opcodes 32-34 test `battle_get_winner() == 0`): roaming-squad gifts without beating the
    squad (theory).
 8. **Traders are rolled at map entry** with `(chance + 1) / 101` (7.1); reset and reload to re-roll (theory).
