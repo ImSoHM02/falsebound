@@ -291,7 +291,17 @@ Joint matrices and skinning, as the rendering code uses them (found by exporting
   at the rest pose `joint.mtx * envelopemtx` has the skeleton root's scale and lies near its matrix (event scene 03: scale 15 at about
   -22,000 units; Blue-Eyes: 0.70). Skinned vertices are stored in that space. They can hold a scale of their own: 1,312 joints that carry
   vertex weights in 56 of the 187 monsters have one.
-* The camera's viewport call for the interlaced render mode is `GXSetViewportJitter(..., VIGetNextField())`; field 0 shifts the top edge by half a pixel.
+* The camera's viewport call for a field-rendering mode is `GXSetViewportJitter(..., VIGetNextField())` (field 0 shifts the top edge
+  by half a pixel); otherwise `GXSetViewport`. The game keeps HSD's default render mode `GXNtsc480IntDf` (640 x 480 EFB and XFB,
+  `field_rendering` 0, no anti-aliasing, every sample-pattern entry 6), so the jitter is never used. The display copy runs with the
+  vertical filter on (`vi_status.vf = GX_TRUE` in `initialize.c`, the mode's taps 8, 8, 10, 12, 10, 8, 8 of 64): the TV picture is the
+  EFB softened over three lines; texture copies turn the filter off (`gxstate.c`, `GXSetCopyFilter(0, NULL, 0, NULL)`).
+* Pixel centres (hardware, 2026-10-30): without anti-aliasing GX samples a pixel at about 7/12 of its width and height (Dolphin's
+  hardware test measured x = 0.5833), not at 1/2: a primitive covers and interpolates as if it sat 1/12 pixel up and left of where a
+  0.5-centred rasterizer puts it, and a sprite drawn texel for texel with bilinear filtering takes 1/12 of the next texel.
+* The radar's route line (`map_radar_update`) runs between whole radar pixels plus half the marker size
+  (`(f32)(int)(hw + x / inv) + w / 2`): the team's position and its order target (the map pointer's position when the order was given);
+  ends one row apart give a one-row step halfway along.
 * The 601 model archives are 187 monsters, 24 event scenes and 390 non-empty scenery pieces (`BATTLEnn`/`LOCALnn` members); the ones looked at all carry a camera and two to five lights, and most scenery pieces are a handful of textured meshes. A few pieces are single quads with animations of thousands of frames (texture scrolls).
 * Material and shape animations (`ModelSetDesc.matanim[set]`, `shapeanim[set]`; census of all 601 archives, 2026-10-17): no archive animates
   a material colour or alpha (`HSD_MatAnim.aobjdesc`) and none has a render (channel or TEV register) animation. 120 archives scroll
