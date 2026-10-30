@@ -697,6 +697,12 @@ the byte / big-endian u16 at byte N of the 16-byte command.
   layer's wait command 8 closes the text and clears the selection), with 0xFFFF until no window is still opening or closing
   (`evt_window_busy(-1) == 0`). All 391 commands with window 3 on the disc have message 0xFFFF ("close every window and wait"). Bytes 8-15
   are not read (on the disc they hold ASCII fragments such as "command").
+  **Which portraits are there without opcode 43.** The map scene loads them itself: `scene_register_assets(6)` loads the portrait (group 5)
+  of the marshal of every army slot of both sides and the card picture (group 1) of each of their roster monsters, and
+  `scene_unload_assets(6)` releases groups 1, 2, 5 and 6 when the map ends. The story hub (scene 5) loads none. So a map dialogue can
+  show the face of any marshal in the two armies with no opcode 43 (the 56 scripts have 627 map dialogue commands whose face no command
+  of the script loads), while a hub dialogue shows a face only after an opcode 43 for it (every hub part on the disc loads its faces
+  first).
 - **23 and 24, camera moves.** The first frame sets the camera timer to the frame count (`b9` for 23, `b14` for 24), sets `MapScene.flags`
   bit 24 (the pointer's screen position is recomputed every frame while the camera moves, `map_pointer_update`), clears the pointer's flag
   bit 10 and resets the unit cycle (`MapCamera.cycle_index = 0`); every later frame moves the camera's focus point a 1/timer part of the
