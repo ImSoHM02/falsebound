@@ -386,6 +386,16 @@ runs from the given value to one more. The map's panels use this for their ruled
 `length` 8) give the dashes) and for the moving selection frame and the route line (`sel_trail`: width 0x30, image 4). Drawn without the
 offset, every pixel of such a line samples the image's first column, which is nearly transparent.
 
+**Effect modules draw GX line strips too (2026-10-30).** Prims of type 2 (two- or four-point line strips, flag word `0x82`) come from
+a few library bodies: `fx_rib_draw`'s ring strips (b073, b146: every third point of a 32-point ring, untextured), `fx_rkt_sparks_step`'s
+rocket sparks (b120, z175: `gfx_queue_line_width(width, 5)` from the first spark entry, so the spark texture crosses the line's width
+through the texture offset like the HUD's ruled lines), `fx_b105_streams_draw` (b105), `tr48_bodies` (b084, b119) and b085's own
+body. In a count over all 233 modules in battles and over mission 1's map no draw used GX points or `GX_LINES`, only strips (other
+scenes not counted); the HUD's line helpers (`hud_draw_trail`, `battle_draw_line`,
+`card_menu.c`, `ui.c`'s selection frame) are the other users of `gfx_set_line_width`. A line is widened along one screen axis only
+(a line taller than wide grows sideways, any other up and down), so short diagonal segments of a wide strip, such as the rocket
+sparks, show as parallelograms.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
