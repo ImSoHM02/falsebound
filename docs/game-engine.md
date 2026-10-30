@@ -1964,6 +1964,45 @@ last file read, or older arena contents), and nothing checks them. The version h
 `TARGET_PC`.) The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
 
+**The card flows and their messages (2026-10-30).** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
+changes it, so a card in slot B is never looked at. `card_screen_start(mode)` starts one of three flows: 1 the card check of NEW GAME
+(title, NEW GAME, STORY: `save_flow_check`), 2 LOAD GAME (`save_flow_load`), 3-5 a save (`save_flow_save(mode - 3)`; 3 and 4 from
+the hub (`HUBFLAG_SAVE_A`, `HUBFLAG_SAVE_B`), 5 from the title's state 0xB, which it enters when Joey's story is cleared and a ranking
+exists; the debug menu starts modes 2 and 3 too). Every step stores the text id it wants in `SaveCtx.message` and the flow copies the
+one to show into `shown_message`, which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
+
+* Save: mount (`CARDProbeEx`, a sector size other than 0x2000 gives 0x63F; `CARDMountAsync`; `CARDCheckAsync`), `CARDOpen` (found:
+  the overwrite question 0x644 with No selected; not found: the space check), `CARDFreeBlocks` (at least 0x6000 bytes and 1 free file,
+  else 0x641 "THERE IS NOT ENOUGH FREE SPACE ... AT LEAST 1 FREE FILE AND 3 FREE BLOCKS ARE REQUIRED TO SAVE"), 0x645 "PRESS THE A BUTTON
+  TO BEGIN SAVING DATA", `CARDCreateAsync`, `CARDWriteAsync` of the whole image (0x646 while writing), `CARDSetStatusAsync`, 0x647 "SAVE
+  SUCCESSFUL.". An existing file is overwritten without being read, so a damaged save can be saved over.
+* Load: mount, `CARDOpen` (not found: 0x64D, no data), `CARDReadAsync` of the header and payload (0x64B while reading), the checksum and
+  the version: a mismatch of either gives 0x651 "THE ... DATA ON THE MEMORY CARD IN SLOT A IS CORRUPT AND MUST BE DELETED." with Delete /
+  Continue without saving (Continue selected); Delete asks 0x654 (A to begin deleting), runs `CARDDeleteAsync` (0x655) and shows 0x656
+  "DELETE SUCCESSFUL.". A good file: 0x64E, then the hub.
+* NEW GAME's check: mount, `CARDOpen` (found: 0x643 "DATA FOR THIS GAME ALREADY EXISTS. SAVING DURING THE GAME WILL OVERWRITE SAVED DATA",
+  the file is not read), the space check; after any failure 0x63A "GAME PROGRESS CANNOT BE SAVED. START GAME ANYWAY?" Yes / No (No
+  selected).
+* A broken card (`CARD_RESULT_BROKEN` or `ENCODING` from the mount or the check) gives 0x63B "THE MEMORY CARD IN SLOT A IS CORRUPTED AND
+  NEEDS TO BE FORMATTED." with Format / Continue without saving (Continue selected); Format asks 0x63D (A to begin formatting), runs
+  `CARDFormatAsync` (0x63E) and shows 0x64C "FORMAT SUCCESSFUL.", after which the save goes on.
+
+| Card result | Message |
+|---|---|
+| `FATAL_ERROR` | 0x5EF |
+| `NOCARD` | 0x639 "NO MEMORY CARD IN SLOT A." (the flows retry the mount each frame while it shows) |
+| `WRONGDEVICE` (mount) | 0x653 |
+| `IOERROR` | 0x63C "THE MEMORY CARD IN SLOT A IS DAMAGED AND CANNOT BE USED." |
+| `BROKEN`, `ENCODING` | 0x63B, the format question (above) |
+| `NOENT`, `INSSPACE` (create) | 0x641 |
+| `EXIST`, `NAMETOOLONG` (create); `NOFILE`, `NOPERM`, `LIMIT`, `CANCELED` (write) | 0x648 "SAVE FAILED." |
+| `NOPERM`, `LIMIT`, `CANCELED` (read) | 0x64F "LOAD FAILED." |
+| `NOFILE` (open in the load flow, read) | 0x64D, no data |
+
+Each failure message offers "Continue without saving" (A), which leaves the flow; nothing is written after a failed step. `save_card_close`
+handles only `READY`, `FATAL_ERROR`, `NOCARD` and `WRONGDEVICE` from `CARDClose` (any other result keeps the flow waiting), so the
+delete path relies on the SDK's `CARDClose` returning `READY` for the file it has just deleted (it checks only the channel).
+
 Details: [game-structs.md](game-structs.md) 4.2, 4.7, 4.10, [save.c](../src/game/save.c).
 
 ---
