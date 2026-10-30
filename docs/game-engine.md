@@ -560,7 +560,11 @@ otherwise runs the copy the hub loaded. The title of the hub's intro is message 
 ending index `mission_get_stage` returns 0 (out of range), so the ending's hub loads stage 0's terrain files. On a fresh entry (bit 1 of
 `GameData.flags` clear) the hub starts black (`fade.alpha` 0x80, no direction bit) and stays black until the script's opcode 13 or 14
 fades in, so every mission's hub part has one. The location icons are a fixed table of 20 positions and image indices (`g_hub_icons`,
-`.data` 0x80182330); the draw loop tests only bits 0-19 of `icon_mask`, so an opcode 37 icon of 20 or more marks nothing.
+`.data` 0x80182330); the draw loop tests only bits 0-19 of `icon_mask`, so an opcode 37 icon of 20 or more marks nothing. An icon is
+not a marker but a picture of a whole region of the world map (image `image`, 1 to 19, of image group 0, category 2: the hub's
+`SYSTEM.MRG` set, whose image 0 is the map itself), drawn with its top-left corner at the table's (x, y) on the 640 x 480 picture and
+tinted green (`0x10, 0x80, 0x10`); its alpha blinks between 0 and 0x40 in steps of 8 per frame, down while `frame_count % 30` is below 15
+and up after, so it is invisible for part of every half second (two pictures taken a multiple of 30 frames apart can both miss it).
 
 Details: [hub.h](../include/game/hub.h), [game-structs.md](game-structs.md) 4.15; every bit of `GameData.flags` is in the table in 3.10.
 
@@ -1912,7 +1916,9 @@ bytes in total. Other sector sizes are refused with message 0x63F, and saving ne
 | `0x4400` | payload, 0x1160 bytes (the first `0x114C` bytes of `GameData` rounded up to 32, `game_get_save_payload`); the last 0x14 bytes are the start of the player's runtime `ArmySlot[0]` (pointers): they are inside the checksum and a load copies them back (`save.c`, the memcpy of `data_size`), and the game rebuilds that structure before using it |
 
 The checksum (`save_checksum`) is the XOR of every big-endian halfword of the 0x1160 payload bytes, XOR `0x4C6B`; the header (checksum and
-version halfwords) is not covered. The version halfword is written after the checksum. (The PC build's saves are PC-native: its `GameData` has a roster of
+version halfwords) is not covered. The header block is 0x200 bytes (`data = area + 0x200`), of which the game writes and reads only the
+first 4: `save_write` never clears the image buffer, so bytes 0x4204..0x43FF of a file hold whatever the work buffer held before (the
+last file read, or older arena contents), and nothing checks them. The version halfword is written after the checksum. (The PC build's saves are PC-native: its `GameData` has a roster of
 `ROSTER_CAP` records and a key table of new monsters before `player.slot`, and it writes version 2; [save.h](../include/game/save.h) under
 `TARGET_PC`.) The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
@@ -2559,7 +2565,9 @@ TOWN, CAPITAL, TERMINAL, `0x5AC`-`0x5B3`) are read by no code; which name belong
 below (lane ARENAS).
 
 **What the code does with a base's node type** (lane SL297, 2026-10-28; every reader of `MapNode.type` in `map.c`). The base windows
-(`map_draw_base_status` and `map_draw_base_list`) show the base's own name (message `0x856 + 8 * stage + node`), the attitude
+(`map_draw_base_status` and `map_draw_base_list`) show the base's own name (message `0x856 + 8 * stage + node`; the description
+`0x90E + 8 * stage + node` only once the window has opened in full: `stat_prog` 0x14D draws the COMMENT heading and 0x1B8 the text,
+which the bases tab of the unit list reaches with Y), the attitude
 (`0x5B4 + attitude`) and a row of icon `0x3B`: `4 - type` icons for types 0-3, `7 - type` for types 4-6, none for 7-9. No message
 formula in the game code uses the type (the map windows' other formulas are `0x552 + skill`, `0x58F + k`, `0x594 + slot`), and no
 literal or script id reaches `0x5AC`-`0x5B3` (the unused-message list in 4.7), so the type names are dead text. The type also picks the base picture
