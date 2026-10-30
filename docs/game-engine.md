@@ -161,10 +161,10 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 
 | Row | `debug_var` | Range | A (and other buttons) |
 |---|---|---|---|
-| 0 PREVIEW | arena | 0..19 | pushes scene 0: `battle_enter(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here |
+| 0 PREVIEW | arena | 0..19 | pushes scene 0: `battle_enter(0x11, arena, debug_var[7] % 3)` (battle set-up without asset loads, model slots 0-5), no update handler: the arena and both armies' monsters at that time of day with a fixed camera; `AUTOBLUR` applies here. Arena 19 hangs the game on the way in (below the table) |
 | 1 TEAM-EDIT | card menu argument | 0..1 | pushes scene 1 (`cmenu_enter(var)`) |
 | 2 CHALLENGE | challenge level | 0..5 | pushes scene 2; the level picks the bonus skill card (`cmenu_challenge_levels`) and, at 5, the bosses' music |
-| 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`battle_side_set_army_slot(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once |
+| 3 BATTLE | arena | 0..19 | pushes scene 3 (`BATTLE_FROM_MENU`); Y / X set the player's / enemy's army slot to the same number (`battle_side_set_army_slot(0/1, var)`). With a fresh `GameData` every monster has 0 HP and the battle ends at once. Arena 19 hangs as in PREVIEW |
 | 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `game_set_story(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`start_unit_give`, `marshal_set_army_slot`, `army_slot_refresh`), the rest empty, `mission_setup_enemy` |
 | 5 WORLD-MAP | mission | 0..22 | `game_set_mission(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
 | 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `game_get_flags`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `map_on_script_loaded` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
@@ -177,6 +177,18 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 13 SE&BGM | sound cue (hex) | 0..0xFFFF (default `0x9000`) | A plays the cue, B plays `0x1000` (the cue a switch to scene -1 or -2 plays; `0x1003` and `0x1036` go with scenes 2 and 6, so these look like music cues), Y loads sound group bank `0xBC` into group 0 |
 | 14 LOAD | (unused digits) | 0..99 | the memory card load screen (`card_screen_start(2)`); a load copies the save's story and mission into rows 4 and 5 |
 | 15 SAVE | (unused digits) | 0..99 | the memory card save screen (`card_screen_start(3)`) |
+
+**Arena 19 hangs the game** (PREVIEW and BATTLE; found 2026-10-30). `battle_enter` calls `battle_cam_setup`, which sets the
+camera cursor to position 3 of row 1 and then steps it `n1 = 10 * HSD_Rand() / 65536` times along the row and `n2 = 3 * HSD_Rand() /
+65536` times across the rows (`battle_cam_cursor_step(0, 1, 0)` / `(0, 0, 1)`). Each step loops until it lands on a position whose
+bit is set in the arena's `cursor_mask[row]`, and arena 19's `ArenaDef` (`arena_defs` + 19 * 0x990 = `0x801667E0`) has all three
+cursor masks and `cursor_mask_b`/`_c` zero, so the first step never returns: the game hangs whenever `n1` or `n2` is not 0 (29 entries
+in 30). Seen in Dolphin: the debug menu booted with the `0x8008F6FC` patch, `debug_var[0]` held at 19 (`0x801BBCB8`) and A pressed
+at frame 600: frame 630 (the scene hand-over) is the last one the game runs; with 18 the same tape runs scene 0 on for the rest of the
+run. Nothing else in retail selects arena 19 (map battles give 0-18, lane SL296). What the loop needs to end: the cursor stays in
+a row whose mask is not 0 (`cursor_mask[1]` must have a bit among positions 0-9, since row 1 is the start; row moves land only on rows
+that hold the current position, diagonal moves visit all 30 cells), and `cursor_mask_b`/`_c` need a bit among 0-4 (their steps are
++-1 over 5 positions). Arena 14 shows rows 0 and 2 may be 0 (`0000 0004 0000`).
 
 The menu's draw and logic still work in the retail binary (2026-10-21: every row run from the decompiled code, PREVIEW,
 BATTLE after ROUTE, the map with and without a `dbg.lsc`). The `-2` hand-over in `scene_neg_update` waits for fade slot 0 to have run out
@@ -394,7 +406,8 @@ body. In a count over all 233 modules in battles and over mission 1's map no dra
 scenes not counted); the HUD's line helpers (`hud_draw_trail`, `battle_draw_line`,
 `card_menu.c`, `ui.c`'s selection frame) are the other users of `gfx_set_line_width`. A line is widened along one screen axis only
 (a line taller than wide grows sideways, any other up and down), so short diagonal segments of a wide strip, such as the rocket
-sparks, show as parallelograms.
+sparks, show as parallelograms. On the console (Dolphin frame dumps, 2026-10-30) the rocket sparks are short solid orange-yellow
+dashes about 2.3 to 2.5 pixels wide at 640 x 480 (median over a few hundred streaks of b120 and z175), with a brighter head.
 
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
@@ -1644,6 +1657,9 @@ missing draws, and neither shows in a real battle (b000 and b011 rows below). Wh
   is black and its alpha is 2 x copy alpha x 0x80, so it paints black wherever the copied frame's alpha is high: the models turn into
   black silhouettes in the flash, and thin black lines cross it. How much shows depends on the frame's alpha: the game runs the EFB as
   `GX_PF_RGBA6_Z24` (`HSD_SetPixelFmt(1, 0)` in `sys_init.c`: 6-bit alpha), and slot 3 is an RGB5A3 copy (3 bits of alpha below 0xE0).
+  On the console (Dolphin, 2026-10-30) the flash shows the same: the target is a black silhouette with thin black lines radiating
+  from it through the white. Cutting the copy's alpha to the format's 3 bits changes nothing measurable in that frame: the frame's alpha is in practice
+  two-valued (0 where nothing opaque was drawn, 0xE0 or more on the models), so the format's precision does not set the amount of black.
 * z168's three panes fill one after another: the first Harpie Lady shows by frame 12, the second from about frame 18 to 21 and the
   third from about 25 to 27, and the white flash follows at frame 29.
 
@@ -2622,7 +2638,7 @@ a starry sky. Arenas:
 | 16 | an open green field with low distant hills | open country (field) |
 | 17 | like 14: a crystal mass in the pink cloud sky | God summon |
 | 18 | crystal shards scattered through the pink cloud sky | God summon |
-| 19 | nothing (no scenery, lights or fog) | debug menu only |
+| 19 | nothing (no scenery, lights or fog); entering it hangs the game (1.5.1) | debug menu only |
 
 The base arenas follow the base pictures (below): the stockade and watchtower of arena 11 are picture 3's, the windmill of arena 12 is
 picture 6's, the computer world of arena 10 goes with picture 8's crystal, and arena 14's crystal cluster with picture 7's. Type 9's one
