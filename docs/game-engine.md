@@ -188,7 +188,16 @@ at frame 600: frame 630 (the scene hand-over) is the last one the game runs; wit
 run. Nothing else in retail selects arena 19 (map battles give 0-18, lane SL296). What the loop needs to end: the cursor stays in
 a row whose mask is not 0 (`cursor_mask[1]` must have a bit among positions 0-9, since row 1 is the start; row moves land only on rows
 that hold the current position, diagonal moves visit all 30 cells), and `cursor_mask_b`/`_c` need a bit among 0-4 (their steps are
-+-1 over 5 positions). Arena 14 shows rows 0 and 2 may be 0 (`0000 0004 0000`).
++-1 over 5 positions). Arena 14 shows rows 0 and 2 may be 0 (`0000 0004 0000`). One more condition (found 2026-10-31): when `n1` is 0
+(1 time in 10) the row steps keep the start column, so some row must also have the start column's bit. `battle_cam_setup` starts on
+column 2 instead of 3 in the God-summon arenas 0xE, 0x11 and 0x12, and that is exactly why their `0000 0004 0000` (bit 2 only) works
+there: the same masks in any other arena hang a battle start whenever `n1` is 0 and `n2` is not (1 in 15). Once the setup steps are done the cursor sits on an allowed
+position, and every later move ends (along the row: the row has that position; across: the column has it; diagonal: all 30 cells).
+Bits 10-15 of the row masks and 5-15 of `_b`/`_c` are never read. Of the 20 retail arenas only 19 fails. Every other way an arena
+number reaches `battle_enter` (debug variable 3) also gives 0-18 in retail: the terrain grids of maps 000-024 (checked cell by cell),
+opcode 33's byte in the 56 scripts (0xFF, 10, 14), `map_base_arena` (6-14), the title demo (`rand 0..9`, `title.c`) and the 20
+debug duels (`debug_duel_setup` writes `scene_arg`, 0-14 in the table); only `map025`'s grid (ids up to 235, 20 and more crash
+through `arena_def_get`'s NULL) and the debug menu's rows reach the others.
 
 The menu's draw and logic still work in the retail binary (2026-10-21: every row run from the decompiled code, PREVIEW,
 BATTLE after ROUTE, the map with and without a `dbg.lsc`). The `-2` hand-over in `scene_neg_update` waits for fade slot 0 to have run out
