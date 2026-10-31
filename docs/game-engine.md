@@ -1022,7 +1022,7 @@ hands it to `map_unit_leave_base` when the unit comes out. Each unit and the poi
 `ring_color` and the 32 points), lifted by `ring_pulse` above the ground. Bases store their heading in degrees in the node record
 (`MapNode.heading`, from the stage table); the model rotation is (`rot_x`, `heading` in radians, +0x40). The engagement point
 `MapScene.battle_pos` and its `battle_arena` (handed to the battle as debug variable 3) are set by every path that starts a battle:
-the midpoint of the two units, a unit, or a base (then from the node type). `MapScene.draw_count` counts map draws and paces every
+the midpoint of the two units, a unit, or a base (then from the node type). `map_unit_check_contact` (a player unit touching an enemy unit, circles of the two radii) takes the midpoint when both units have a target (flag bit 1), the enemy's position when only the player unit has one, else the player unit's position; the arena is `map_terrain_at` of that point (the midpoint can be a wall cell: 7.1). `MapScene.draw_count` counts map draws and paces every
 blink of the map HUD.
 
 **The button code (the Konami code).** In map mode 0 and phase 0 the map update `map_input` feeds controller 1 to `hud_konami_step`
@@ -2643,7 +2643,23 @@ missing ones 0 bytes, so those slots stay empty):
 The terrain names are the game's own: the Adept trait descriptions (messages `0x805`-`0x80B`) say roads, fields, wastelands, the
 forest, the mountains, water, and castles and towns for terrain 0-6 (4.2), so by the table above arena 0 is a road, 1 forest, 2 and 3
 water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and towns. No message names an arena or a stage, and
-the code gives them no other attribute; what each place shows is in the tables below.
+the code gives them no other attribute beyond the tests listed next; what each place shows is in the tables below.
+
+**Every place that tests an arena number** (lane NEWARENA, 2026-10-31; all of `battle.c` and `map.c`). Besides `arena_def_get`
+(the `ArenaDef`) and `model_load_scene` (`Model/BATTLE%02d.MRG` and its offset table), the battle tests the number in four places:
+`battle_enter`'s terrain switch (above); `battle_build_arena`, which gives scenery slots `0x14` and `0x15` a colour blend per time of
+day in the God-summon arenas 14, 17 and 18 (a second tint row for 18); `battle_cam_setup`, which gives those three arenas their own
+camera centre and minimum distance (220, 220, 500) and starts the cursor on column 2 (3.6); and `battle_mon_cues`, which skips a sound
+cue of mode 1 in arena 2 (the sea shore) and one of mode 2 everywhere else (modes 0 and 3 always play). `battle.c` also sets the arena
+(the God summons switch it to 14, 17 or 18). The map tests a terrain cell's id (which is the arena of a battle fought on it) in three
+more: the spark emitter under a unit (`map_fx_update`: 5, 2 and 3, 1), the rings held at height 0 over water (id 2:
+`unit_rings_draw`, `pointer_ring_draw` and `map_draw_range_ring`), and the status windows (`map_status_update`,
+`map_draw_unit_info`), which hand the raw cell id to `game_set_terrain` before they refresh a unit's stats (7.1). The wall id `0x63`
+is tested by the movement code (`move_blocked`, `map_units_move`, the push step, `map_unit_leave_base`, `map_engage_step`). Nothing else reads an
+arena or a cell id: the battle music comes from the story (`battle_bgm[story]`), and no saved byte holds one (the saved part of
+`GameData` ends at `+0x114C`; `GameData.terrain` at `+0x2798` is not saved and holds a trait terrain 0-7). The scenery model ids
+follow `100 * arena + piece` (arena 3's pieces are 300-319); arenas 17 and 18 reuse arena 14's ids 1400-1402 for their first three
+pieces, so a switch between those arenas keeps the loaded pieces (`model_load_scene` reloads only when an id differs).
 
 **What the places look like** (lane ARENAS, 2026-10-30; source level PC render: rendered from the disc's scenery with each record's
 placements, lights and fog, the battle's way for arenas and the map's way for stages). The three environments look like this in the
@@ -3201,6 +3217,7 @@ The last column says whether a player can see the effect.
 | effect `z168` start (`_unresolved`) | the Harpie Lady slot index is `model id - 0x367` tested only against 3 (signed), so a monster of the first target mask with a smaller model id would write its slot and position before `slot[0]` in the work area (the PC build also tests >= 0); the attacker mask holds only the Harpies in normal play. `z008`/`z168` crack and chip steps: the crack step tests `(flags | 1) != 0` for the screen-copy flag (always set, as in b159's bridges); a chip shape above 7 would draw with an unset texture (the start draws 0-7). `z008`'s ring pool (four `FxRing`) is stepped every frame but never started. | no |
 | effect `b047` hit (`_unresolved`) | the six big debris pieces get a random offset of -8 to +6 units per axis, but the offset is added to `debris[j]` (j = 0..5, the loop counter), not to the slot just filled, so the first six pool entries are moved instead (the new pieces stay at the hit point unless they happened to land in slots 0-5). | harmless, visual only |
 | map scene enter `map_build_bases` | a base gets a trader (TRADER menu) when a facility is a Trade Union or `HSD_Rand() % 101 <= chance`, so the chance is `(chance + 1) / 101`: a node with chance 0 still has a trader 1 time in 101, 25 gives 26 in 101, 100 always (lane GLITCH1) | yes: a rare trader at a base whose script says 0 |
+| map engagement `map_unit_check_contact` -> `battle_enter` | when a player unit and an enemy unit that both have a target (flag bit 1) touch, the battle point is their midpoint and its cell id is the arena (`map_terrain_at`). Both centres stand on open ground (the movement code keeps them off the wall id `0x63`), but the point between them can be a wall cell: the touch test uses the units' radii (10 x the size nibble, 20 to 110), not the wall. Then arena `0x63` goes to the battle, `arena_def_get` returns NULL and `battle_build_arena` reads the light table through it (address `0x240` and on, an unmapped read on the console). The corridor maps 016 and 017 (Y21, S20, S21) have such places at every corridor corner and bevel: a scan of their grids finds 72 / 74 wall cells with open ground on both sides 40 units apart (two radius-20 teams) and 166 / 128 at 120; for example on map 016 the points (-574, -1102) and (-602, -1050), both in corridor cells, have their midpoint in wall cell (26, 11). The other 23 grids have no wall cell. The paths with one unit standing still (the battle at that unit's position), the script engagements (opcodes 32 and 33: the player unit's position, or opcode 33's arena byte) and the base engagements (the node type) cannot reach it. | a crash; not observed in play (two moving teams have to meet across a corner) |
 | `thp.c` | after a read or decode error the movie thread spins until the scene exit cancels it. | only with a bad disc read |
 | `card_data.c`, sound driver | `challenge_roster_init` treats the getter's `-1` ("bad id") as true; the growth table has 12 rows while `growth_class` has 4 bits; the driver reads `sd_grp_header[bank]` unbounded (bank `>= 0xC0`) and monster id `0xBB` would map onto the common bank; `roster_grow` computes the HP gain from the ATK/DEF range, so a growth row with `min == max` gives no growth. | latent; no shipped data is known to trigger them |
 
@@ -3272,6 +3289,14 @@ their mean point and draws one copy of the spark swarm at each target through th
 Effect quirks found by link lane 7 (2026-10-21, reproduced in C): b090 clears each new ribbon's ring table up to `ribbon[0].n + 1`
 whatever slot the ribbon took (harmless: every ribbon of the module gets n = 8). b104's arch counts are a seven-entry byte table
 (26, 22, 20, 31, 16, 28, 18) with an unused eighth byte, copied to the stack every frame.
+
+**The map's status windows judge the trait terrain by the raw cell id** (found by lane NEWARENA, 2026-10-31). `map_status_update` and
+`map_draw_unit_info` call `game_set_terrain(unit.terrain)` with the cell id under the unit (an arena number) before they refresh its
+stats, while the battle maps the arena through `battle_enter`'s switch (4.6). Only roads agree (cell 0, terrain 0): a forest cell (1)
+is previewed as field (1, battle: forest 3), the shore (2) as wasteland (battle: water 5), the river (3) as forest (battle: water), the
+desert (4) as mountains (battle: wasteland 2), the mountains (5) as water (battle: mountains 4), and cells 10, 15 and 16 as no terrain
+(`game_set_terrain` clamps above 7; battle: none, wasteland, field). So an Adept trait's bonus the status window shows on the map can
+differ from the one the battle applies. Not checked on the console.
 
 ### 7.2 Odd but by design
 
