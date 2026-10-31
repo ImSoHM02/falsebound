@@ -576,8 +576,8 @@ fades, formation and marshal indices, skill ids).
 
 | Opcode | Commands | Monster values used | Bytes the game does not read |
 |---|---|---|---|
-| 35 give (`w2`) | 110 (80 distinct monsters) | at most 176 (0xB0) | - |
-| 36 remove (`b3`) | 115 (76 distinct monsters) | at most 176 | offsets 4..15 hold leftover bytes (`d2 07 00 00 ...`, 16 different runs), not zeros |
+| 35 give (`w2`) | 84 of a monster (80 distinct), 26 of a start unit | at most 176 (0xB0) | - |
+| 36 remove (`b3`) | 100 of a monster (76 distinct), 15 of a marshal | at most 176 | offsets 4..15 hold leftover bytes (`d2 07 00 00 ...` in all 115, 16 different runs), not zeros |
 | 41 enemy squad (`b7`, `b12`, `b17`) | 101 (58 distinct values) | at most 0xB0, and `0xFF` (none) 171 times; never a value of `0xB1..0xFE` | offsets 21..31 of the command pair hold leftover text (32 different runs, fragments such as `_:(10comman`) |
 | 43 load picture | 22, all of a marshal | - | - |
 

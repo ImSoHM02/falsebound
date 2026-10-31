@@ -217,7 +217,8 @@ memory is the HSD heap. Inside the arena:
 | `0x148000 + j * 0x8000` (j = 0..3) | the four effect work areas |
 | `0x148000`, `0x152120`, `0x152720` | map files: terrain, world map, mission script |
 | `0x170000 + (slot << 19) - 0x8000` | model file buffers, `0x80000` bytes each |
-| `0xB68000`-`0xD38000` | scenery archive buffer (`BATTLEnn.MRG`, `LOCALnn.MRG`) |
+| `0xB68000`-`0xD38000` | scenery archive buffer (`BATTLEnn.MRG`, `LOCALnn.MRG`); the card menu reads the whole `Texture/PICTURE.MRG` (0xD6800 bytes) here (`asset_load_picture_archive`, size -1): the region would hold 406 pictures of 0x1240 |
+| `0x156860` | the save context (`SaveCtx`, 0xA148 bytes, `save_get_ctx`) after the mission script; its card-file image follows at `0x1609C0` and may use the 0x7640 bytes up to model buffer 0 at `0x168000`, so the image the game writes (rounded up to the 0x2000 sector) can be 0x6000 bytes at most |
 
 The map files share their range with the effect work areas. A battle's effects overwrite them, so the map scene reloads all three
 files when it is entered again after a battle.
@@ -825,6 +826,12 @@ Some unread bytes are regular in all 56 files: byte +1 of every marker is 0x6B (
 same pair as the save checksum constant 0x4C6B of 3.10), a skip record starts with five 0xFF bytes (284 records), the last byte of nodes 0-6
 is the node number + 1, and the first two bytes of placement P are the side (0 for P 0-7, 1 for 8-15) and P. On the USA disc every `.lsc`
 starts at a multiple of 16 bytes in the image (offsets `0x352732F0` for `J01` to `0x57053EC0` for `Y23`).
+
+**Monster operands in the 56 scripts (counted 2026-10-31).** Opcode 35 (give, `w2`) names 80 distinct monsters in 84 commands (26 more give
+start units), opcode 36 (remove, `b3`) 76 in 100 (15 more remove marshals), opcode 41 (enemy squad, `b7`/`b12`/`b17`) 58 values in 101 commands; every monster id is at most 0xB0, the
+squads use 0xFF ("none") 171 times and never a value of 0xB1..0xFE, and the 22 opcode-43 commands all load marshal portraits. The
+unread bytes of these commands follow the rule above: opcode 36's bytes 4..15 start with `d2 07 00 00` in all 115 commands (16 different
+runs after that), opcode 41's bytes 21..31 (in its second record) hold text fragments such as `_:(10comman`.
 
 **Later playthroughs in the scripts (opcode 63).** `GameData.story_clear` holds one bit per finished story (Yugi 1, Seto 2, Joey 4,
 set by the hub at a story's end). Opcode 63 only asks whether any bit is set, so the scripts know two cases: first playthrough or
@@ -2899,6 +2906,11 @@ count.
 | Limit | Value |
 |---|---|
 | monsters in the table / roster | 187 / 177 (`CardMenu.stats[0xB1]` and `list` are written unbounded) |
+| monster ids | one byte in formations, army slots, rankings, unit tables, the card-menu list, the asset registry key and script opcodes 36 and 41 (`docs/new-monsters.md` 12 lists every such place) |
+| card numbers (the model key) | 0..9,998, 9,999 = none (`model_load` releases the slot for `model_id >= 0x270F`); the 188 retail numbers are distinct, the largest 892 |
+| monster model records | `index << 19` computed in an `s32` (`model_load`): records 0..4,095 |
+| card-menu monster grid | 3 columns, 4 visible rows; first visible row `grid_top` is a byte; L/R move 4 rows per repeat; the cell number is `MonsterDef.book_order` (a byte) |
+| save file | 3 blocks: the game checks for 0x6000 free bytes (`save.c`), and its image buffer in the arena (1.6) cannot take more |
 | model per monster | `0x80000` bytes (the largest model uses 98.8 percent); 40 model slots |
 | text bank | 4,791 messages (fixed-size start table) in 0x57940 bytes of codes, which the retail text fills exactly (2.6) |
 | map | 3 x 8 units, 8 bases, 0x400 script commands, 16 flags |
