@@ -2643,7 +2643,23 @@ missing ones 0 bytes, so those slots stay empty):
 The terrain names are the game's own: the Adept trait descriptions (messages `0x805`-`0x80B`) say roads, fields, wastelands, the
 forest, the mountains, water, and castles and towns for terrain 0-6 (4.2), so by the table above arena 0 is a road, 1 forest, 2 and 3
 water, 4 and 15 wasteland, 5 mountains, 16 field, and 6-9 and 11-13 castles and towns. No message names an arena or a stage, and
-the code gives them no other attribute; what each place shows is in the tables below.
+the code gives them no other attribute beyond the tests listed next; what each place shows is in the tables below.
+
+**Every place that tests an arena number** (lane NEWARENA, 2026-10-31; all of `battle.c` and `map.c`). Besides `arena_def_get`
+(the `ArenaDef`) and `model_load_scene` (`Model/BATTLE%02d.MRG` and its offset table), the battle tests the number in four places:
+`battle_enter`'s terrain switch (above); `battle_build_arena`, which gives scenery slots `0x14` and `0x15` a colour blend per time of
+day in the God-summon arenas 14, 17 and 18 (a second tint row for 18); `battle_cam_setup`, which gives those three arenas their own
+camera centre and minimum distance (220, 220, 500) and starts the cursor on column 2 (3.6); and `battle_mon_cues`, which skips a sound
+cue of mode 1 in arena 2 (the sea shore) and one of mode 2 everywhere else (modes 0 and 3 always play). `battle.c` also sets the arena
+(the God summons switch it to 14, 17 or 18). The map tests a terrain cell's id (which is the arena of a battle fought on it) in three
+more: the spark emitter under a unit (`map_fx_update`: 5, 2 and 3, 1), the rings held at height 0 over water (id 2:
+`unit_rings_draw`, `pointer_ring_draw` and `map_draw_range_ring`), and the status windows (`map_status_update`,
+`map_draw_unit_info`), which hand the raw cell id to `game_set_terrain` before they refresh a unit's stats (7.1). The wall id `0x63`
+is tested by the movement code (`move_blocked`, `map_units_move`, the push step, `map_unit_leave_base`, `map_engage_step`). Nothing else reads an
+arena or a cell id: the battle music comes from the story (`battle_bgm[story]`), and no saved byte holds one (the saved part of
+`GameData` ends at `+0x114C`; `GameData.terrain` at `+0x2798` is not saved and holds a trait terrain 0-7). The scenery model ids
+follow `100 * arena + piece` (arena 3's pieces are 300-319); arenas 17 and 18 reuse arena 14's ids 1400-1402 for their first three
+pieces, so a switch between those arenas keeps the loaded pieces (`model_load_scene` reloads only when an id differs).
 
 **What the places look like** (lane ARENAS, 2026-10-30; source level PC render: rendered from the disc's scenery with each record's
 placements, lights and fog, the battle's way for arenas and the map's way for stages). The three environments look like this in the
@@ -3272,6 +3288,14 @@ their mean point and draws one copy of the spark swarm at each target through th
 Effect quirks found by link lane 7 (2026-10-21, reproduced in C): b090 clears each new ribbon's ring table up to `ribbon[0].n + 1`
 whatever slot the ribbon took (harmless: every ribbon of the module gets n = 8). b104's arch counts are a seven-entry byte table
 (26, 22, 20, 31, 16, 28, 18) with an unused eighth byte, copied to the stack every frame.
+
+**The map's status windows judge the trait terrain by the raw cell id** (found by lane NEWARENA, 2026-10-31). `map_status_update` and
+`map_draw_unit_info` call `game_set_terrain(unit.terrain)` with the cell id under the unit (an arena number) before they refresh its
+stats, while the battle maps the arena through `battle_enter`'s switch (4.6). Only roads agree (cell 0, terrain 0): a forest cell (1)
+is previewed as field (1, battle: forest 3), the shore (2) as wasteland (battle: water 5), the river (3) as forest (battle: water), the
+desert (4) as mountains (battle: wasteland 2), the mountains (5) as water (battle: mountains 4), and cells 10, 15 and 16 as no terrain
+(`game_set_terrain` clamps above 7; battle: none, wasteland, field). So an Adept trait's bonus the status window shows on the map can
+differ from the one the battle applies. Not checked on the console.
 
 ### 7.2 Odd but by design
 
