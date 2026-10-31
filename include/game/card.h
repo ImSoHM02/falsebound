@@ -92,6 +92,34 @@ static inline int mon_flag(int id, int flag)
  * 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
 #endif
+
+/*
+ * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below is the
+ * original type or expression, so the objects are byte-identical; the PC build can widen them:
+ *
+ *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list, id locals)
+ *   AssetSub              the sub of an asset registry entry (a picture's monster id) and every `sub` parameter of the asset and
+ *                         picture-drawing functions; 0xFF stays the wildcard of asset_release
+ *   MON_SCRIPT_ID(cmd, off, byte)  the monster operand of script opcodes 36 and 41: `byte`, the operand at offset `off` of the
+ *                         command `cmd`
+ *   MON_SCRIPT_NONE       the "none" opcode 41 writes back into the loaded script
+ *   ASSET_SUB_BAD(sub)    the asset registry's bound on a sub
+ *   CARD_LIST_ELEM(p)     an element of the card menu's monster list, read through a qsort comparator's pointer
+ */
+#ifndef TARGET_PC
+typedef u8 MonId;
+typedef u8 AssetSub;
+#define MON_SCRIPT_ID(cmd, off, byte) (byte)
+#define MON_SCRIPT_NONE MONSTER_NONE
+#else
+typedef u8 MonId;
+typedef u8 AssetSub;
+#define MON_SCRIPT_ID(cmd, off, byte) (byte)
+#define MON_SCRIPT_NONE 0xFF /* the script file's own "none" byte */
+#endif
+#define ASSET_SUB_BAD(sub) ((sub) >= 0xFF)
+#define CARD_LIST_ELEM(p) (*(const MonId*) (p))
+
 #define MARSHAL_COUNT 0x39 /* marshal ("leader") types 0..0x38 */
 #define MARSHAL_NONE 0xFF
 #define SKILL_COUNT 0x3D   /* skill/magic card types 0..0x3C */

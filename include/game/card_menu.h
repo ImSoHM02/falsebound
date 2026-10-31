@@ -61,9 +61,9 @@ typedef struct CardMenu {
     /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (ui_box_queue_now) is now */
     /* 0x134C */ s32 round_points[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
 #ifdef TARGET_PC
-    u8 list[0x100];                      /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
+    MonId list[0x100];                   /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
 #else
-    /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
+    /* 0x1378 */ MonId list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
 #endif
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
@@ -157,8 +157,8 @@ void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color);
 void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color);
 /* The colour is the last parameter (it still travels in r6, after the three ints): callers evaluate the float
  * arguments before a colour expression with a branch (cmenu_draw_monster_grid) or many temporaries (cmenu_draw_monster_card). */
-void cmenu_draw_image(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
-int cmenu_draw_image_uv(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
+void cmenu_draw_image(u8 kind, AssetSub sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
+int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
 int cmenu_draw_capture(int x, int y, int w, int h, u32 color);
 void cmenu_fill_rect(int x, int y, int w, int h, u32 color);
 void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color);

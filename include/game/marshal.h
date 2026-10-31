@@ -49,7 +49,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MarshalRec, sizeof(MarshalRec) == 8);
 /* One formation: which marshal leads which three monsters. 4 bytes, GameData formation[10]. */
 typedef struct Formation {
     /* 0x00 */ u8 marshal;        /* MarshalDef index, >= MARSHAL_COUNT = empty */
-    /* 0x01 */ u8 monster[3];     /* monster ids (< ROSTER_COUNT) or MONSTER_NONE */
+    /* 0x01 */ MonId monster[3];  /* monster ids (< ROSTER_COUNT) or MONSTER_NONE */
 } Formation;                      /* size 4 */
 
 /* One equipped skill card of a monster: SkillDef index and the uses left. */
@@ -83,7 +83,7 @@ typedef struct ArmySlotMonster {
     /* 0x00 */ const MonsterDef* def;
     /* 0x04 */ MonsterRoster* roster;   /* entry in GameData roster of the same side */
     /* 0x08 */ MonsterStats stats;
-    /* 0x22 */ u8 id;                   /* MONSTER_NONE if empty */
+    /* 0x22 */ MonId id;                /* MONSTER_NONE if empty */
     /* 0x23 */ u8 pad;
 } ArmySlotMonster;                      /* size 0x24 */
 GAME_STATIC_ASSERT(assert_sizeof_ArmySlotMonster, sizeof(ArmySlotMonster) == 0x24);
@@ -122,7 +122,7 @@ GAME_STATIC_ASSERT(assert_ArmySlot_id, GAME_OFFSETOF(ArmySlot, id) == 0x7C);
  */
 typedef struct UnitSetupMonster {
     /* 0x00 */ u8 exp;
-    /* 0x01 */ u8 id;            /* monster id */
+    /* 0x01 */ MonId id;         /* monster id */
     /* 0x02 */ u8 skill[3];      /* equipped skill ids, SKILL_NONE (0xFF) = none */
 } UnitSetupMonster;              /* size 5 */
 

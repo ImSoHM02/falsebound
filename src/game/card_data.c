@@ -719,7 +719,7 @@ int army_slot_build(ArmySlot* slot, int side, int formation, int init)
     Formation* f;
     ArmySlotMonster* m;
     int i;
-    u8 id;
+    MonId id;
 
     if (slot == NULL) {
         return 0;

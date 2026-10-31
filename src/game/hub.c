@@ -49,9 +49,9 @@ void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void ui_draw_icon_alpha(int id, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void ui_frame_set_palette(int a, int b, int c, int d, int e);
 void ui_font_set_palette(int a, int b, int c, int d);
-GameTexImage** asset_get_image(u8 group, u8 index, int sub);
-int asset_release(u8 kind, u8 sub);
-s32 asset_load(u8 kind, u8 sub, int id);
+GameTexImage** asset_get_image(u8 group, AssetSub index, int sub);
+int asset_release(u8 kind, AssetSub sub);
+s32 asset_load(u8 kind, AssetSub sub, int id);
 void snd_play(int id);
 int snd_get_vol_a(void);
 void snd_set_vol_a(int v);
@@ -677,18 +677,18 @@ void hub_script_step(void)
         } else {
             for (i = 0; i < 10; i++) {
                 f = formation_get(0, i);
-                if (f->monster[0] == c->arg.b[1]) {
+                if (f->monster[0] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
                     f->monster[0] = MONSTER_NONE;
                 }
-                if (f->monster[1] == c->arg.b[1]) {
+                if (f->monster[1] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
                     f->monster[1] = MONSTER_NONE;
                 }
-                if (f->monster[2] == c->arg.b[1]) {
+                if (f->monster[2] == MON_SCRIPT_ID(c, 3, c->arg.b[1])) {
                     f->monster[2] = MONSTER_NONE;
                 }
             }
-            roster_set_formation(0, c->arg.b[1], 10);
-            monster_set_owned(0, c->arg.b[1], 0);
+            roster_set_formation(0, MON_SCRIPT_ID(c, 3, c->arg.b[1]), 10);
+            monster_set_owned(0, MON_SCRIPT_ID(c, 3, c->arg.b[1]), 0);
         }
         g_hub_script.pc++;
         break;
@@ -712,9 +712,9 @@ void hub_script_step(void)
     case 43: {
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
-            asset_load(5, (u8)c->arg.w[0], c->arg.w[0]);
+            asset_load(5, (AssetSub)c->arg.w[0], c->arg.w[0]);
         } else {
-            asset_load(1, (u8)c->arg.w[0], monster_card_number(c->arg.w[0]));
+            asset_load(1, (AssetSub)c->arg.w[0], monster_card_number(c->arg.w[0]));
         }
         g_hub_script.pc++;
         break;

@@ -4,8 +4,8 @@
 #include <game/text.h>
 
 /* From other game units (not matched yet); move to their headers later. */
-u16** asset_get_image(u8 kind, u8 sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
-int asset_register(u8 kind, u8 sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
+u16** asset_get_image(u8 kind, AssetSub sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
+int asset_register(u8 kind, AssetSub sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
 f32 cam_hud_depth(int slot);                                      /* camera.c: depth of the slot's camera */
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */

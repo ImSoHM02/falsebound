@@ -28,7 +28,7 @@
  */
 typedef struct RankMonster {
     u8 level;
-    u8 id;                      /* monster id, 0xFF = empty */
+    MonId id;                   /* monster id, 0xFF = empty */
 } RankMonster;
 
 typedef struct RankEntry {

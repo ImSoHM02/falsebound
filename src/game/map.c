@@ -1873,19 +1873,19 @@ void map_script_step(void)
             op = 0;
             do {
                 Formation* f = formation_get(0, op);
-                if (f->monster[0] == CB_066c(3)) {
+                if (f->monster[0] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
                     f->monster[0] = MONSTER_NONE;
                 }
-                if (f->monster[1] == CB_066c(3)) {
+                if (f->monster[1] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
                     f->monster[1] = MONSTER_NONE;
                 }
-                if (f->monster[2] == CB_066c(3)) {
+                if (f->monster[2] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
                     f->monster[2] = MONSTER_NONE;
                 }
                 op++;
             } while (op < 0xA);
-            roster_set_formation(0, CB_066c(3), 0xA);
-            monster_set_owned(0, CB_066c(3), 0);
+            roster_set_formation(0, MON_SCRIPT_ID(cmd, 3, CB_066c(3)), 0xA);
+            monster_set_owned(0, MON_SCRIPT_ID(cmd, 3, CB_066c(3)), 0);
         }
         ctx->pc++;
         return;
@@ -1977,7 +1977,7 @@ void map_script_step(void)
             Formation* f;
             ArmySlot* slot;
 
-            f = formation_set(1, CB_066c(3), CB_066c(5), CB_066c(7), CB_066c(0xC), CB_066c(0x11));
+            f = formation_set(1, CB_066c(3), CB_066c(5), MON_SCRIPT_ID(cmd, 7, CB_066c(7)), MON_SCRIPT_ID(cmd, 0xC, CB_066c(0xC)), MON_SCRIPT_ID(cmd, 0x11, CB_066c(0x11)));
             slot = army_slot_refresh(1, CB_066c(3), CB_066c(3), 1);
             if (f != NULL && slot != NULL) {
                 g_map_units[1][CB_066c(3)].flags = 0;
@@ -1990,7 +1990,7 @@ void map_script_step(void)
                 model_load(CB_066c(3) + 8, monster_card_number(slot->monster[0].id));
                 marshal_init_level(CB_066c(4), slot->marshal_def, slot->marshal_rec);
                 if (CB_066c(7) == 0xFF) {
-                    CB_066c(7) = MONSTER_NONE;
+                    CB_066c(7) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 
@@ -2006,7 +2006,7 @@ void map_script_step(void)
                     slot->monster[0].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
                 if (CB_066c(0xC) == 0xFF) {
-                    CB_066c(0xC) = MONSTER_NONE;
+                    CB_066c(0xC) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 
@@ -2022,7 +2022,7 @@ void map_script_step(void)
                     slot->monster[1].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
                 if (CB_066c(0x11) == 0xFF) {
-                    CB_066c(0x11) = MONSTER_NONE;
+                    CB_066c(0x11) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 

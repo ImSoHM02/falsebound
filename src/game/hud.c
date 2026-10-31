@@ -36,7 +36,7 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
  * a u8 argument, so the callee would read undefined upper bits of the register; HUD_TEXT then puts the arguments back
  * in the definition's order.
  */
-GameTexImage** asset_get_image(u8 group, u8 index, int sub);
+GameTexImage** asset_get_image(u8 group, AssetSub index, int sub);
 void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 void ui_draw_frame(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
@@ -2045,7 +2045,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     }
 }
 
-void hud_draw_picture_framed(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color)
+void hud_draw_picture_framed(int a, u8 group, AssetSub index, int x, int y, int w, int h, GXColor* color)
 {
     Sprite2D s;
 

@@ -202,7 +202,7 @@ typedef struct HudLine {
 int hud_konami_step(u8* state);
 void hud_draw_msg_window(HudMsgRef* w);
 void hud_draw_system_icon(int x, int y, u8 alpha);
-void hud_draw_picture_framed(int a, u8 group, u8 index, int x, int y, int w, int h, GXColor* color);
+void hud_draw_picture_framed(int a, u8 group, AssetSub index, int x, int y, int w, int h, GXColor* color);
 void hud_draw_sprite(Sprite2D* s);
 void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha);
 int skill_icon(u8 id);

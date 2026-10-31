@@ -88,10 +88,10 @@ void battle_draw_command_banner(u8 alpha);     /* command banner: window and tex
 s32 battle_intro_draw(void);          /* draw the intro transition if it is running (1) */
 s32 battle_intro_update(void);          /* advance the intro transition, 1 while it (or a pending load of category 3) is running */
 s32 battle_intro_reset(s32 load);      /* load the formation's marshal and monster assets (when load != 0), reset the intro; returns 1 */
-s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
-s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
-s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex_u8 with the whole image */
-s32 battle_draw_image(u8 kind, u8 id, s32 flag, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex with no offset and natural scale */
+s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey); /* image (kind, sub, index) at the screen rectangle (x, y, w, h), source rectangle (ox, oy)-(ex, ey) in texels (< 0: the whole image), the edges fade out (feathered border); 1 = drawn */
+s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey);
+s32 battle_draw_image_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex_u8 with the whole image */
+s32 battle_draw_image(u8 kind, AssetSub id, s32 flag, u8 alpha, f32 x, f32 y, f32 w, f32 h); /* battle_draw_image_ex with no offset and natural scale */
 
 /* Monster handles and per-side accessors. */
 s32 battle_mask_pop(s32* mask, s32* side, s32* mon); /* pops the lowest monster of *mask: 1 and its side and monster, 0 when the mask is empty */
