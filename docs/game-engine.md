@@ -1139,6 +1139,12 @@ Before `map_draw_hud` the 3D pass draws the pointer's link line to its destinati
 `map_enter` clears the whole word on a fresh start. No other bit is set or tested anywhere in the decompiled game code (bits 2-9,
 14-19, 21-23, 25-28 are unused).
 
+**The pointer's highlight** (`map_hover_update`, called with alpha limits 0x80 and 0x20 and steps 8 and 6): every unit and base
+whose circle touches the pointer's gets a colour added to its model (`model_set_color_b`, mode 1): player units 32, 128, 16,
+enemy units 128, 16, 16 and bases 128, 96, 16, each times `hilite / 128`. While the pointer stays on it `hilite` pulses between
+0x20 and 0x80; off it, it fades to 0. A mission's map opens with the pointer on the player's base, so that base model starts
+visibly tinted (a fort's walls by day about +85, +64, +10).
+
 The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
 stick turns the camera (0.002 radians a unit of yaw, 0.0025 of pitch), the analog triggers zoom it (distance 100 to 700, 0.1 a unit),
 A acts on the unit or base under the pointer (a player unit: the move order, phase 1; an enemy unit: its info; a base: the base menu,
