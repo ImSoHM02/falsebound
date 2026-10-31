@@ -2867,6 +2867,13 @@ middle and 0 at the rim, blended source alpha / inverse source alpha with depth 
 600; arena 4's dust, arena 7's coloured light pools and floor reflections, arena 8's light shaft): they rely on the walls and the ground,
 placed after them, being drawn before them.
 
+**Model id 10000 is not a model** (found 2026-11-01). The scenery loop of the 3D pass (`scene_draw_3d`, after the scene's own draw, so in
+every scene with scenery) queues a slot whose model id is `0x2710` (10000) not as a model but as twelve textured quads: three fixed
+rectangles of about 124 x 78 units (x -124 to -363, y 36 to 114, at a distance of 124 to 363 from the centre), each turned by 0, 90,
+180 and 270 degrees about the vertical axis, colour 0x80 grey, with the main texture slot (`prim_set_main_tex(..., 0)`). The only
+placement that holds the id is arena 10's placement 2 (the computer world; its flags are 0, so the slot is never shown as a model and
+its archive piece is empty): these are that arena's screens. Any other scenery slot that held id 10000 would be drawn the same way.
+
 ### 4.7 Text ids
 
 The 4,791 messages (format in 2.6) are packed by formula in adjacent blocks:
