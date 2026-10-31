@@ -71,8 +71,11 @@ unchanged and the match is checked. Plain `sizeof` replacements that keep the ma
 - Typed byte-swap at load; GPU data and keyframe streams stay big-endian; no accessors in game code.
 - Mission scripts and map files are converted at load with a per-opcode layout table.
 - PC saves are PC-native (no GameCube save compatibility).
-- New monsters use 8-bit ids on PC: the "no monster" marker moves from `0xBB` to `0xFF`, which frees 68 ids (`docs/new-monsters.md`).
-- PC saves are version 2 since new monsters (a key table maps each new id to its mod's monster); builds from before that cannot load them.
+- New monsters use 16-bit ids on PC (owner decision 2026-10-31: a cap of 10,000 ids, 9,809 new monsters): the "no monster" marker is
+  `0xFFFF` on PC, and `0xFF` and three ids whose text formulas collide are reserved (`docs/new-monsters.md` section 12). The GameCube
+  build keeps the original 8-bit ids and stays byte-identical (type names that are `u8` there, or `TARGET_PC` blocks).
+- PC saves are version 3 since the larger monster list (37 blocks; a key table maps each new id to its mod's monster). Older PC saves
+  are converted at start, with a backup of the original; builds from before that cannot load a version 3 save.
 - Mods are data only: effect modules (code) are never loaded from a mod; a mod picks and reskins existing effects instead.
 
 ## Repository rules
