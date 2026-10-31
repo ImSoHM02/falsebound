@@ -2755,6 +2755,81 @@ bases (slots 10-17 above) and the glove pointer. Themes from the renders and the
 | 21 | high mountains with a winding road between bases | Dragon Path and the ruins around Dragon Lair |
 | 22 | the forest of stage 18 (the same scenery piece sizes, the same render, the same base names and texts) | the forest tribe's villages again, one of them type 9 |
 
+**How a stage's ground is built** (lane VGROUND, 2026-11-01; read from the 23 `LOCALnn.MRG` archives and the terrain files, every
+number below measured on the disc). The scenery pieces have fixed roles across the stages (placement numbers, 0-8 being "ground and
+scenery" above):
+
+| Piece | Role | Stages |
+|---|---|---|
+| 5 | **the ground**: one joint, one mesh (DObj), one PObj | all; on 16 and 17 a hand-built corridor model of 10 and 14 meshes instead |
+| 6 | **the forests**: a canopy mesh raised over the forest cells and a skirt of tree trunks round its edge (two meshes, joint scale (1, 0.5, 1)) | the stages with forest cells (all but 6, 10, 15, 19, 21); on 16 and 17 corridor details |
+| 1, 3 | **the sea**: two flat layers over the water cells, y = -0.1 and -0.2, translucent (`RENDER_XLU`, no z update), scrolling I8 or CMPR ripple textures repeated 20-21 times over the map, material animations of 14,400 frames (8 minutes at 30 Hz) | 0, 3, 4, 10, 13, 15 |
+| 0 | the surf along the coast: flat at y = 0.05 over the shore's water cells, four textures, a 480-frame material animation | 0, 3, 4, 10, 13, 15 |
+| 2, 4 | **a river**: two flat layers at y = -1 over the river's cells, texture repeats 2 to 5 | 7, 8, 11, 13, 14 (13 also has a lake in 1 and 3, down to y = -98) |
+| 7 | stone walls (masonry textures, mirrored repeat, mipmapped) | 3, 7, 14 |
+| 8 | bridges (one to three joints of 256 x 128 and 128 x 128 CMPR) | 7, 11, 13, 14 |
+| 9 | the sky (4.6 above) | all |
+
+Positions are in model units; the map draws every scenery slot at scale 2, so a ground spanning -720..720 covers the world's
+-1440..1440.
+
+*The mesh.* The ground is the terrain's own grid: vertex (row r, column c) at x = -720 + 16c, z = -720 + 16r, y = h[r][c] / 2, where h is
+the terrain file's height at that grid point (the heights are world units, so the drawn ground lies exactly where `map_terrain_at`
+puts the units). Every land cell is one quad (a few triangles where the modeller cut one); the grid vertices are
+within 0.01 of h / 2 everywhere (most are exact floats). Exceptions: stages 18 and 22 (the ground's heights are -1.5 to 3 off: the forest
+map's terrain was flattened to steps of 3 after the ground was made) and the far row of stages 0 and 15 (1.0 off). Water cells (id 2)
+have no ground on the sea stages; instead the coast gets extra polygons whose outer vertices are moved off the grid into the water and
+sunk to about y = -0.1 (156 to 1,312 polygons a stage), which rounds the shoreline. On stage 13 the lake's cells keep their ground (a
+lake-bed square). A river's cells are not id 2 at all: they hold ids 3 or 17 (arena 3, the forest river) and the ground under them is
+grass, which the river layers cover. Normals are per vertex.
+
+*The material.* `RENDER_DIFFUSE | RENDER_CONSTANT | RENDER_TEX0 | RENDER_TEX1 | RENDER_ALPHA_MAT` (0x2035; stages 6, 7, 9, 14, 18, 19,
+22 use 0x34, without the constant and the material alpha), ambient 0x808080, diffuse 0xB3B3B3, so the ground is lit by the stage's
+lights. Both textures have the flags `0x30010`: `TEX_LIGHTMAP_DIFFUSE | TEX_COLORMAP_BLEND`. TEX0 (blending 1.0) is a **1024 x 512
+CMPR tile atlas**, 8 x 4 squares of 128 x 128; TEX1 (blending 0.5) is a **256 x 256 CMPR painted overview** of the whole map. With
+`COLORMAP_BLEND` each stage computes lerp(previous, texture, blending), so the diffuse colour is 0.5 x tile + 0.5 x overview, then lit.
+TEX1 carries a TEV description, but its `active` word is 0, so HSD ignores it (`tobj.c`: the description is used only with
+`TOBJ_TEVREG_ACTIVE_COLOR_TEV`). Both have wrap clamp, no mipmaps.
+
+*TEX1, the overview.* Its UVs are planar: u = (x + 720) / 1440, v = (720 - z) / 1440 at every vertex; the TObj's scale (1, -1) and
+translation (0, 1) give the sampled t = 1 - v = (z + 720) / 1440, so the image's rows run north to south like the minimap (row = z,
+column = x), one pixel a 5.6 world units. It is hand-painted: the tile colours blurred, forests as dark green patches (darker than their
+ground square), rocky ground roughened, the sea painted as the beach's sand, and each base's footprint as a black spot. Two stages share
+one (18 and 22).
+
+*TEX0, the tiles.* Each quad shows one atlas square, inset by about a texel (the insets differ per stage: 0.5 / 1.5 texels on stages 1,
+2, 3 and 10; 1.33 / 1.67 on 0, 7, 11, 13 and 14; the other stages mix several), turned by one of four rotations (the square's top-left
+corner at the cell's south-west, south-east, north-east or north-west corner; never mirrored, except on stage 20, whose ground is stage
+5's mirrored). The square is decided by the materials of the cell's four **corners**, and those follow from the terrain ids:
+
+1. Each terrain id is a material (its plain square): road 0 -> square 8 (dirt), field 16 -> 9 (grass), wasteland 4 -> 10 (sand), mountain 5
+   -> 25 (rock), id 15 -> 27 (red-brown earth; dirt 8 on the forest stages 12, 18, 22), forest 1 -> 31 (forest floor). Forest cells always
+   show their forest square in the base rotation (no transitions); for their neighbours' corners a forest cell counts as field (as
+   mountain or road on stages without field). Water cells are not counted (stages 0 and 4: counted as wasteland, the beach).
+2. A grid vertex takes the material most of its (up to four) cells have.
+3. A tie between two materials goes to the one higher in the stage's priority (a total order on every stage; for example stage 0:
+   mountain > field > road, field > wasteland; stage 5: mountain > id 15 > wasteland > field > road; field always beats road, rock always
+   beats field).
+4. The cell shows the square whose corners hold those four materials, turned to fit. The atlas has, for each pair of materials that meet
+   on the stage, three transition squares: one corner of the other material (convex), two corners (an edge), three corners (concave).
+   A cell whose corners are all its own material shows the plain square.
+
+Checked on every grid vertex of the 21 textured stages: the rule gives the material the tiles show at 99.5 to 99.99% of the vertices
+(stage 3: 6,767 of 6,778). Rebuilding stage 3's ground from its terrain with these rules gives the disc's square and rotation on 98.4%
+of its 7,372 cells (1.0% are plain squares the modeller turned another way, 0.6% hand edits), the disc's UVs on every matching cell and
+its heights exactly. Plain squares are not always in the base rotation: stage 14's eastern part is turned 90 degrees, stage 18 and 22
+show a pattern of turned squares. A diagonal tie (two materials in a chessboard) never occurs in the retail terrains.
+
+*The atlases* follow one slot plan: 8 road, 9 field, 10 wasteland, 25 mountain, 27 id 15, 31 forest, 7 water (stage 0); transitions in
+threes (0, 1, 2 road and field; 5, 13, 21 wasteland and field; 17, 18, 24 field and mountain; 3, 11, 16; 4, 19, 26; 20, 28, 29 for the
+other pairs a stage needs); some slots stay black. Each stage has its own set, painted for its materials; identical sets: 5 and 20; 6
+and 19; 7, 8, 11, 13 and 14; 12, 18 and 22.
+
+*The forest piece.* Its canopy is a mesh over the forest cells at about h / 2 + 7 to 9 model units (14 to 18 world units above the
+ground), cut along the forest's outline, textured with a grass-like canopy repeated 30 x 30 and a second texture 4 x 4 over the map
+(planar UVs); round the outline runs a skirt of vertical quads 2 model units high with a 128 x 64 strip of trunks. Four quads at the
+map's corners (y = -12) set its bounds.
+
 **Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
 `MapScene.battle_arena`, an arena number, not a terrain kind; it was named `battle_terrain` until lane SL296). The terrain-id grid of `mapNNN_map_NNN.dat`
 stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
