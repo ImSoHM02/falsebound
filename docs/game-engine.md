@@ -1941,7 +1941,12 @@ uses left), detail windows and a unit view. There are eight menu pages of four r
 the shoulder buttons L and R step the grid's sort key (`sort_key[0]`, nine keys shown as icons in the header row between an L and an
 R icon; with X held they step the second key, `sort_key[1]`, which breaks ties) and, in the unit and formation views, turn the detail
 window's page (`detail_page`, three pages, marked by two small orange arrows at the ends of the row of monster tiles). The C stick turns
-the 3D preview of the selected monster in modes 3 to 7 (`cam_yaw` yaw, `cam_pitch` pitch up to `0x3900`).
+the 3D preview of the selected monster in modes 3 to 7 (`cam_yaw` yaw, `cam_pitch` pitch up to `0x3900`). In the monster grid (mode 4) the
+D-pad moves the cursor (sound `0x9006`) over any cell of the four visible rows, also the empty cells after the last entry, and the main
+stick up or down pages `grid_top` by 4 rows a repeat (sound `0x9004`); Z, START and the main stick sideways do nothing there. Whether the
+monster under the cursor may be picked is decided by the row table (`cmenu_build_text_page`: not owned, or already in a formation,
+disables the pick). Each cell shows the value of `sort_key[0]` (of `sort_key[1]` while X is held; class and affinity as icons); the HP,
+ATK, DEF and energy comparators sort highest first, the others lowest first, and monsters not seen sort last.
 
 The menu's row table (`cmenu_rows`) keeps Japanese row names too (strings from `0x8017AA3C`: へんせい, しゅつげき, じょうほう, もどる,
 みる, いれかえ, はずす, アイテム, けってい, そうび, つかう), but the draw uses only each row's message id (`row->msg`), so the screen shows
