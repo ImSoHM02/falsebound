@@ -40,7 +40,9 @@ typedef struct BattleSetup {
     /* 0x01 */ u8 variant; /* 0..2 */
     /* 0x02 */ UnitSetup foe;
 } BattleSetup;             /* size 0x13 */
+#ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
 GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
+#endif
 
 /*
  * The static tables (src/game/card_tables.c, .rodata 0x8015B230-0x80179210). In the original build they are

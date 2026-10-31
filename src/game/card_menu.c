@@ -147,7 +147,7 @@ void cmenu_enter(int arg)
         MON_FOR_ROSTER(i) {
             m->list[m->list_count++] = i;
         }
-        for (i = m->list_count; i < 0x100; i++) {
+        for (i = m->list_count; i < CARD_LIST_ROOM; i++) {
             m->list[i] = MONSTER_NONE;
         }
 #else
@@ -1305,7 +1305,11 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
     CardMenu* m = &g_cmenu;
     Formation* f = formation_get(m->side, formation);
     int skill = skill_card_get(inv);
+#ifdef TARGET_PC
+    MonId* pm; /* PC: the formation's monster slot itself (16-bit ids) */
+#else
     u8* pm;
+#endif
     int id;
     MonsterRoster* roster;
     int i;
@@ -1317,8 +1321,13 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
     if (skill < 0 || skill >= SKILL_COUNT) {
         return 0;
     }
+#ifdef TARGET_PC
+    pm = &f->monster[slot];
+    id = *pm;
+#else
     pm = (u8*) f + slot;
     id = pm[1];
+#endif
     roster = roster_get(m->side, id);
     if (roster == NULL) {
         return 0;
@@ -1340,7 +1349,11 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
         }
     }
     id = cmenu_fusion_rules[i][2];
+#ifdef TARGET_PC
+    *pm = id;
+#else
     pm[1] = id;
+#endif
     monster_set_owned(m->side, id, 1);
     roster_set_formation(m->side, id, formation);
     roster_grow(roster->exp, monster_def_get(id), roster_get(m->side, id));
@@ -1423,7 +1436,7 @@ void cmenu_load_preview(int formation, int slot)
 
 void cmenu_sort_list(void)
 {
-    qsort(g_cmenu.list, CARD_LIST_COUNT, 1, cmenu_cmp_keys);
+    qsort(g_cmenu.list, CARD_LIST_COUNT, sizeof(MonId), cmenu_cmp_keys);
 }
 
 int cmenu_cmp_keys(const void* pa, const void* pb)
@@ -1455,8 +1468,8 @@ int cmenu_cmp_keys(const void* pa, const void* pb)
 
 int cmenu_cmp_book(const void* pa, const void* pb)
 {
-    int b = *(const u8*) pb;
-    const MonsterDef* da = monster_def_get(*(const u8*) pa);
+    int b = CARD_LIST_ELEM(pb);
+    const MonsterDef* da = monster_def_get(CARD_LIST_ELEM(pa));
     const MonsterDef* db = monster_def_get(b);
     int ka;
     int kb;
@@ -1480,8 +1493,8 @@ int cmenu_cmp_book(const void* pa, const void* pb)
 int cmenu_cmp_alpha(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
-    int b = *(const u8*) pb;
+    int a = CARD_LIST_ELEM(pa);
+    int b = CARD_LIST_ELEM(pb);
     const MonsterDef* da = monster_def_get(a);
     const MonsterDef* db = monster_def_get(b);
     int ok = 0;
@@ -1514,8 +1527,8 @@ int cmenu_cmp_alpha(const void* pa, const void* pb)
 int cmenu_cmp_class(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
-    int b = *(const u8*) pb;
+    int a = CARD_LIST_ELEM(pa);
+    int b = CARD_LIST_ELEM(pb);
     const MonsterDef* da = monster_def_get(a);
     const MonsterDef* db = monster_def_get(b);
     int ok = 0;
@@ -1548,9 +1561,9 @@ int cmenu_cmp_class(const void* pa, const void* pb)
 int cmenu_cmp_level(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa = &m->stats[a];
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -1574,9 +1587,9 @@ int cmenu_cmp_level(const void* pa, const void* pb)
 int cmenu_cmp_hp(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa = &m->stats[a];
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -1600,9 +1613,9 @@ int cmenu_cmp_hp(const void* pa, const void* pb)
 int cmenu_cmp_atk(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa = &m->stats[a];
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -1626,9 +1639,9 @@ int cmenu_cmp_atk(const void* pa, const void* pb)
 int cmenu_cmp_def(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa = &m->stats[a];
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -1652,9 +1665,9 @@ int cmenu_cmp_def(const void* pa, const void* pb)
 int cmenu_cmp_energy(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa = &m->stats[a];
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb = &m->stats[b];
     int ka;
     int kb;
@@ -1678,9 +1691,9 @@ int cmenu_cmp_energy(const void* pa, const void* pb)
 int cmenu_cmp_affinity(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
-    int a = *(const u8*) pa;
+    int a = CARD_LIST_ELEM(pa);
     MonsterStats* sa;
-    int b = *(const u8*) pb;
+    int b = CARD_LIST_ELEM(pb);
     MonsterStats* sb;
     MarshalRec* ref = marshal_rec_get(m->side, m->cur);
     int key[2];
@@ -3054,12 +3067,12 @@ void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color)
     ui_draw_frame(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
 }
 
-void cmenu_draw_image(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color)
+void cmenu_draw_image(u8 kind, AssetSub sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color)
 {
     cmenu_draw_image_uv(kind, sub, idx, color, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
-int cmenu_draw_image_uv(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1)
+int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1)
 {
     HudQuad2Prim q;
     TplDescriptor* desc;
@@ -3299,7 +3312,7 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
                     break;
                 }
                 case 4: {
-                    u8 id = m->list[m->grid_col + (m->grid_top + m->grid_row) * 3];
+                    MonId id = m->list[m->grid_col + (m->grid_top + m->grid_row) * 3];
                     if (row->code == 0 && (monster_is_owned(m->side, id) == 0 || roster_get_formation(m->side, id) < 10)) {
                         row->enabled = 0;
                     }

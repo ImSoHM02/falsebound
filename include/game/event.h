@@ -128,7 +128,7 @@ int evt_is_running(void);
 /* 0x800D0318: fills the whole 640 x 480 screen with colour (RGBA, one word). */
 void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h);
 /* 0x800D0464: draws an image of an asset (kind, sub, index) centred at (x, y) with size w x h and the source rectangle (sx0, sy0)-(sx1, sy1) (negative = the whole image). */
-int evt_draw_image(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color);
+int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color);
 /* 0x800D0784: draws count glyphs centred at x with a dark shadow; returns 0 when there is nothing to draw. */
 int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
 /* 0x800D0900: the same for a left aligned line, squeezed to fit 440 pixels. */

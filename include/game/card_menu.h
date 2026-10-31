@@ -50,9 +50,13 @@ typedef struct CardMenuRect {
  * recovered so far are named; the rest is padding. Confidence: offsets and widths high (seen in
  * several functions), meanings low.
  */
+#ifdef TARGET_PC
+/* PC: room of the grid's list: every roster id up to ROSTER_CAP, and empty cells to the end of the last row and of the first four rows */
+#define CARD_LIST_ROOM (ROSTER_CAP + 16)
+#endif
 typedef struct CardMenu {
 #ifdef TARGET_PC
-    MonsterStats stats[0x100];                 /* PC: every id up to ROSTER_CAP, and MONSTER_NONE (an empty grid cell) */
+    MonsterStats stats[0x10000];               /* PC: every 16-bit id (an empty grid cell is MONSTER_NONE, read by raw offset) */
 #else
     /* 0x0000 */ MonsterStats stats[ROSTER_COUNT]; /* computed stats of every roster monster, by monster id (cmenu_draw_monster_card) */
 #endif
@@ -61,9 +65,9 @@ typedef struct CardMenu {
     /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (ui_box_queue_now) is now */
     /* 0x134C */ s32 round_points[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
 #ifdef TARGET_PC
-    u8 list[0x100];                      /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
+    MonId list[CARD_LIST_ROOM];          /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
 #else
-    /* 0x1378 */ u8 list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
+    /* 0x1378 */ MonId list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
 #endif
     /* 0x1429 */ u8 skill_seen[8];       /* bit set of skill card ids (id / 8, id % 8) */
     /* 0x1431 */ u8 unk1431;
@@ -78,7 +82,11 @@ typedef struct CardMenu {
     /* 0x1444 */ u8 sel;                 /* index into cmenu_slot_order */
     /* 0x1445 */ u8 cur;                 /* selected formation */
     /* 0x1446 */ u8 sort_key[3];            /* stat shown in each of the three detail slots (cmenu_draw_monster_card switch) */
+#ifdef TARGET_PC
+    u16 grid_top;                        /* PC: up to CARD_GRID_LAST, thousands of rows with many new monsters */
+#else
     /* 0x1449 */ u8 grid_top;            /* first visible row of the monster grid (0..0x37) */
+#endif
     /* 0x144A */ u8 grid_col;            /* grid cursor column 0..2 */
     /* 0x144B */ u8 grid_row;            /* grid cursor row 0..3 */
     /* 0x144C */ u8 skill_slot;            /* selected skill card slot 0..2 of the monster */
@@ -157,8 +165,8 @@ void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color);
 void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color);
 /* The colour is the last parameter (it still travels in r6, after the three ints): callers evaluate the float
  * arguments before a colour expression with a branch (cmenu_draw_monster_grid) or many temporaries (cmenu_draw_monster_card). */
-void cmenu_draw_image(u8 kind, u8 sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
-int cmenu_draw_image_uv(u8 kind, u8 sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
+void cmenu_draw_image(u8 kind, AssetSub sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
+int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);
 int cmenu_draw_capture(int x, int y, int w, int h, u32 color);
 void cmenu_fill_rect(int x, int y, int w, int h, u32 color);
 void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color);

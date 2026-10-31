@@ -26,8 +26,8 @@
 #ifndef TARGET_PC
 #undef asset_release
 #undef asset_load
-int asset_release(int kind, u8 sub);
-s32 asset_load(int kind, u8 sub, int id);
+int asset_release(int kind, AssetSub sub);
+s32 asset_load(int kind, AssetSub sub, int id);
 #endif
 #include <game/camera.h>
 #include <game/dvd_file.h>
@@ -1446,7 +1446,7 @@ int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, 
     return 1;
 }
 
-int evt_draw_image(u8 kind, u8 sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
+int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
 {
     TplDescriptor* tex = asset_get_image(kind, sub, index);
     TplImage* img;

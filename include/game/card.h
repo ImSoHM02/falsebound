@@ -44,9 +44,10 @@
  *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the console
  *   MON_FOR_ROSTER(i)   the loop over every roster id
  *
- * The PC build (PC-native saves, user decisions 2026-10-08 and 2026-10-16) keeps ids 8-bit and moves MONSTER_NONE to 0xFF,
- * so ids 0xBB..0xFE can hold new monsters that the port defines at start-up from mod data (port/docs/mods.md, "Mods, stage
- * 3"). The tests then ask the port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console.
+ * The PC build (PC-native saves, user decisions 2026-10-08, 2026-10-16 and 2026-10-31) stores ids in 16 bits (MonId below) and moves
+ * MONSTER_NONE to 0xFFFF, so ids 0xBB..MONSTER_CAP - 1 can hold new monsters that the port defines at start-up from mod data. The tests
+ * then ask the port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console, and 0xFF, 0x1B7, 0x212 and 0x213
+ * are never defined (the byte-wide "none" of scripts, rankings, unit tables and the asset wildcard; three ids whose text formulas collide).
  */
 #ifndef TARGET_PC
 #define MONSTER_NONE 0xBB
@@ -61,13 +62,13 @@
 /* `MON_FOR_ROSTER(i) { ... }`: the original loop over every roster id */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_COUNT; (i)++)
 #else
-#define MONSTER_NONE 0xFF
-#define MONSTER_CAP 0xFF
-#define ROSTER_CAP 0xFF
+#define MONSTER_NONE 0xFFFF /* larger than every id: the game tests "id < MONSTER_NONE" for a filled slot */
+#define MONSTER_CAP 10000   /* ids below it; raising it is this constant plus the save size (a new file size is converted at start) */
+#define ROSTER_CAP MONSTER_CAP
 #define MON_FLAG_ROSTER 1 /* a roster monster: 0..0xB0, or a defined new id */
 #define MON_FLAG_DEF 2    /* has a definition: 0..0xBA, or a defined new id */
 /* Filled by the port (port/src/port_monsters.c) before the game reads a table; retail ids are set from the start. */
-extern u8 port_mon_flags[0x100];
+extern u8 port_mon_flags[0x10000]; /* every 16-bit value, MONSTER_NONE included: no bound to forget */
 /* The message of monster `id` that the formula value `msg` stands for (retail ids: `msg` itself). */
 int port_mon_msg(int id, int msg);
 /* The id whose sound bank and cue slot a monster uses (retail ids: the id itself; new monsters: their donor). */
@@ -78,9 +79,13 @@ int port_mon_fx_b(int id);
  * index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
  * record after the blank one; -1 for none. */
 int port_mon_picture(int sub, int index);
+/* A new monster `index` with a model of its own: writes the path of its model file into `name` and returns 1; 0 for every other id. */
+int port_mon_model_file(int index, char* name, int size);
+/* The save menu's SaveCtx, with room for the save image after it (save_get_ctx). */
+void* port_save_ctx(void);
 static inline int mon_flag(int id, int flag)
 {
-    return (unsigned)id < 0x100u && (port_mon_flags[id] & flag) != 0;
+    return (unsigned)id < 0x10000u && (port_mon_flags[id] & flag) != 0;
 }
 #define MON_IS_ROSTER(id) mon_flag((id), MON_FLAG_ROSTER)
 #define MON_NOT_ROSTER(id) ((int)(id) >= 0 && !mon_flag((id), MON_FLAG_ROSTER))
@@ -92,6 +97,42 @@ static inline int mon_flag(int id, int flag)
  * 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
 #endif
+
+/*
+ * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below is the
+ * original type or expression, so the objects are byte-identical; the PC build can widen them:
+ *
+ *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list, id locals)
+ *   AssetSub              the sub of an asset registry entry (a picture's monster id) and every `sub` parameter of the asset and
+ *                         picture-drawing functions; 0xFF stays the wildcard of asset_release
+ *   MON_SCRIPT_ID(cmd, off, byte)  the monster operand of script opcodes 36 and 41: `byte`, the operand at offset `off` of the
+ *                         command `cmd`
+ *   MON_SCRIPT_NONE       the "none" opcode 41 writes back into the loaded script
+ *   ASSET_SUB_BAD(sub)    the asset registry's bound on a sub
+ *   CARD_LIST_ELEM(p)     an element of the card menu's monster list, read through a qsort comparator's pointer
+ */
+#ifndef TARGET_PC
+typedef u8 MonId;
+typedef u8 AssetSub;
+#define MON_SCRIPT_ID(cmd, off, byte) (byte)
+#define MON_SCRIPT_NONE MONSTER_NONE
+#else
+typedef u16 MonId;
+typedef u16 AssetSub;
+/* The operand byte, or for the escape value 0xBA (a model-only id no script uses) the big-endian halfword the command keeps in bytes it
+ * does not read (opcode 36: bytes 4..5; opcode 41: bytes 22..23, 24..25, 26..27 for the operands at 7, 12, 17). */
+int port_script_mon(const void* cmd, int off, int byte);
+#define MON_SCRIPT_ID(cmd, off, byte) port_script_mon((cmd), (off), (byte))
+#define MON_SCRIPT_NONE 0xFF /* the script file's own "none" byte */
+#endif
+#ifndef TARGET_PC
+#define ASSET_SUB_BAD(sub) ((sub) >= 0xFF)
+#else
+/* 0xFF is the wildcard of asset_release; subs of the other asset kinds are below 0xFF anyway */
+#define ASSET_SUB_BAD(sub) ((sub) == 0xFF || (sub) >= MONSTER_CAP)
+#endif
+#define CARD_LIST_ELEM(p) (*(const MonId*) (p))
+
 #define MARSHAL_COUNT 0x39 /* marshal ("leader") types 0..0x38 */
 #define MARSHAL_NONE 0xFF
 #define SKILL_COUNT 0x3D   /* skill/magic card types 0..0x3C */
@@ -118,8 +159,13 @@ typedef struct MonsterDef {
     /* 0x05 */ u8 initiative;           /* -> MonsterRoster.initiative */
     /* 0x06 */ u8 aff[3];         /* initial MonsterRoster.aff[] (three u8 affinity values, compared with the marshal's) */
     /* 0x09 */ u8 unk9;
-    /* 0x0A */ u8 book_order;           /* used by the card UI */
+#ifdef TARGET_PC
+    u16 book_order;                      /* PC: 0..9999, so a grid of thousands of monsters can number them (4-digit cells) */
+    u16 alpha_order;
+#else
+    /* 0x0A */ u8 book_order;           /* used by the card UI: the number in the monster's grid cell, the default sort key */
     /* 0x0B */ u8 alpha_order;           /* used by the card UI */
+#endif
     /* 0x0C */ union {
         struct {
             u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (battle_load_mon_assets) */
@@ -161,8 +207,10 @@ typedef struct MonsterDef {
         u16 value;                /* argument of the trait: battle_apply_traits adds it to the attack (kind 3), or passes it to battle_apply_status (kind 1) */
     } trait[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */
+#ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
 GAME_STATIC_ASSERT(assert_sizeof_MonsterDef, sizeof(MonsterDef) == 0x3A);
 GAME_STATIC_ASSERT(assert_MonsterDef_trait, GAME_OFFSETOF(MonsterDef, trait) == 0x2E);
+#endif
 
 /*
  * One entry of the monster level-up table (12 growth classes x 20 level groups of 5 levels, 0x801782A0, 0x4B0

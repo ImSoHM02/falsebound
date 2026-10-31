@@ -20,6 +20,7 @@
 #include <dat_macros.h>
 #include <dolphin/gx/GXStruct.h>
 #include <dolphin/types.h>
+#include <game/card.h> /* AssetSub */
 #include <game/dvd_file.h>
 
 /* TPL file magic (the "version number" word of a TPL palette). */
@@ -103,7 +104,7 @@ typedef struct AssetEntry {
     /* 0x80 */ struct AssetEntry* next;
     /* 0x84 */ TplPalette* palette; /* NULL, ASSET_LOADING, or the relocated TPL */
     /* 0x88 */ u8 kind;
-    /* 0x89 */ u8 sub;
+    /* 0x89 */ AssetSub sub;
     /* 0x8A */ u8 owns_buffer : 1;  /* palette was allocated by the loader (freed with the entry) */
     /* 0x8B */ u8 pad_8B;
 } AssetEntry;                       /* size 0x8C */
@@ -164,13 +165,13 @@ void asset_reset_tex_maps(void);
  * or NULL when kind >= 9, sub == 0xFF, the asset is not loaded (or still
  * loading) or the index is out of range.
  */
-TplDescriptor* asset_get_image(u8 kind, u8 sub, int index);
+TplDescriptor* asset_get_image(u8 kind, AssetSub sub, int index);
 
 /*
  * 0x8008FD14: releases every loaded asset whose kind and sub match (0xFF
  * matches any) with interrupts off. Returns 1 when at least one was released.
  */
-int asset_release(u8 kind, u8 sub);
+int asset_release(u8 kind, AssetSub sub);
 
 /* 0x8008FDBC: relocates a freshly loaded TPL (offsets become pointers). Returns 0 when the magic is wrong. */
 int tpl_unpack(TplPalette* tpl);
@@ -185,7 +186,7 @@ void asset_on_loaded(DvdRequest* req, int ok);
  * MRG mode). Returns 1 when queued, 0 when the asset exists already or the
  * request failed.
  */
-int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset);
+int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32 offset);
 
 /*
  * 0x8009005C: resolves the file name or the archive range of asset (kind, sub) (see AssetKind
@@ -195,7 +196,7 @@ int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offse
  * from id * 0x1240 / 0x1840, picture ids go through monster_from_card_number); with mode clear it is a loose
  * file built with snprintf. Returns 0 for an unknown kind, sub or id, else asset_load_file's result.
  */
-s32 asset_load(u8 kind, u8 sub, int id);
+s32 asset_load(u8 kind, AssetSub sub, int id);
 
 /* 0x80090654: load callback of the PICTURE archive (asset_load_picture_archive): registers its 178 images as ASSET_PICTURE subs 0..177. */
 void asset_on_picture_archive_loaded(DvdRequest* req, int ok);
@@ -217,17 +218,17 @@ AssetEntry* asset_new_entry(void);
 void game_memset(void* dst, u8 value, u32 size);
 
 /* 0x80090970: the entry (kind, sub) if it is loaded, i.e. registered and not still loading; else NULL. */
-AssetEntry* asset_find_loaded(u8 kind, u8 sub);
+AssetEntry* asset_find_loaded(u8 kind, AssetSub sub);
 
 /* 0x800909F0: the entry (kind, sub) whether loaded or not, or NULL. */
-AssetEntry* asset_find(u8 kind, u8 sub);
+AssetEntry* asset_find(u8 kind, AssetSub sub);
 
 /*
  * 0x80090AA8: registers a TPL that is already in memory (table) as asset (kind,
  * sub); name is only a label (NULL gives "UNKNOWN"). Returns 0 when the asset
  * exists, table is NULL or kind/sub are out of range.
  */
-int asset_register(u8 kind, u8 sub, char* name, TplPalette* table);
+int asset_register(u8 kind, AssetSub sub, char* name, TplPalette* table);
 
 /* 0x80090B94: zeroes the registry (boot). */
 void asset_init(void);

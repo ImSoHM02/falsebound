@@ -2030,9 +2030,13 @@ bytes in total. Other sector sizes are refused with message 0x63F, and saving ne
 The checksum (`save_checksum`) is the XOR of every big-endian halfword of the 0x1160 payload bytes, XOR `0x4C6B`; the header (checksum and
 version halfwords) is not covered. The header block is 0x200 bytes (`data = area + 0x200`), of which the game writes and reads only the
 first 4: `save_write` never clears the image buffer, so bytes 0x4204..0x43FF of a file hold whatever the work buffer held before (the
-last file read, or older arena contents), and nothing checks them. The version halfword is written after the checksum. (The PC build's saves are PC-native: its `GameData` has a roster of
-`ROSTER_CAP` records and a key table of new monsters before `player.slot`, and it writes version 2; [save.h](../include/game/save.h) under
-`TARGET_PC`.) The UI
+last file read, or older arena contents), and nothing checks them. The version halfword is written after the checksum. `save_checksum`
+counts the halfwords in a `u16` (`u16 i`, compared with an `int n`), so the loop only ends for payloads of at most 0x1FFFE bytes; a larger
+payload would loop forever (never reached on the console). The space check before a new file asks for `free_bytes >= 0x6000`, three
+blocks, and the context with the image after it sits in a fixed arena region with room for at most 0x6000 bytes of image (`save_get_ctx`).
+(The PC build's saves are PC-native: its `GameData` has a roster of `ROSTER_CAP` records, 16-bit monster ids and a key table of new
+monsters before `player.slot`, and it writes version 3; it widens the checksum counter, asks for the file's real size in the space check
+and keeps the context outside the arena: [save.h](../include/game/save.h), `save.c` and `hud.c` under `TARGET_PC`.) The UI
 flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
 
 **The card flows and their messages (2026-10-30).** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
@@ -2095,7 +2099,7 @@ header describes the schema. 834 entries (2026-10-22): 241 `code`, 456 `game-tex
 
 | Thing | Type and range | Empty / invalid |
 |---|---|---|
-| monster id | `u8` in `Formation`, `ArmySlotMonster`, `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset-registry key and script opcodes 36, 41 (opcodes 35, 43 use `u16`); table `0..0xBA` (187), roster `0..0xB0` | `MONSTER_NONE` = `0xBB` in formations and army slots; `0xFF` in rankings and script data (opcode 41 turns a script `0xFF` into `0xBB`); `0` is a valid id. The PC build moves `MONSTER_NONE` to `0xFF` and lets ids `0xBB..0xFE` hold new monsters ([card.h](../include/game/card.h) `MON_*`, [new-monsters.md](new-monsters.md) 11) |
+| monster id | `u8` in `Formation`, `ArmySlotMonster`, `RankEntry`, `UnitSetupMonster`, `CardMenu.list`, the asset-registry key and script opcodes 36, 41 (opcodes 35, 43 use `u16`); table `0..0xBA` (187), roster `0..0xB0` | `MONSTER_NONE` = `0xBB` in formations and army slots; `0xFF` in rankings and script data (opcode 41 turns a script `0xFF` into `0xBB`); `0` is a valid id. The PC build stores ids in 16 bits (`MonId`), moves `MONSTER_NONE` to `0xFFFF` and lets ids `0xBB..9999` hold new monsters except `0xFF`, `0x1B7`, `0x212`, `0x213` (the byte-wide "none", and three ids whose trait-name formula `0x321 + 3 * id + i` equals a description formula of the same id); script opcodes 36 and 41 keep their byte operands and take a wider id from bytes the interpreters never read when the operand is `0xBA` ([card.h](../include/game/card.h) `MonId`, `MON_SCRIPT_ID`, `MON_*`, [new-monsters.md](new-monsters.md) 11, 12) |
 | card number | `u16`, table `monster_card_numbers[0xBC]` | `9999`; entry `0xBB` is the blank card `0x378`. `monster_card_number` never returns it (its bound is `0xBB`); only `monster_from_card_number(0x378)` reaches it, from the card menu's loose-file picture loop (`card_menu.c`), and the index it gives, `0xBB` = `MONSTER_NONE`, is what `asset_path.c` reads as the blank picture, as it does for any unknown card |
 | marshal | `u8` index of `MarshalDef`, `0..0x38` | `>= 0x39` or `0xFF` |
 | skill card | `u8` index of `SkillDef`, `0..0x3C` | `SKILL_NONE` = `0xFF` |

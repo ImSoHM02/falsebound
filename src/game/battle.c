@@ -4076,7 +4076,7 @@ s32 battle_side_combo(s32 side)
 s32 battle_mon_load_sounds(s32 side, s32 mon, int force)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
-    u8 id;
+    MonId id;
 
     side = mon + side * 3 + 1;
 
@@ -7745,13 +7745,13 @@ void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 }
 
 /* @fn battle_draw_image_u8 */
-s32 battle_draw_image_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 battle_draw_image_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return battle_draw_image_ex_u8(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn battle_draw_image_ex_u8 */
-s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc;
     TplImage* img;
@@ -7816,13 +7816,13 @@ s32 battle_draw_image_ex_u8(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, 
 }
 
 /* @fn battle_draw_image */
-s32 battle_draw_image(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
+s32 battle_draw_image(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return battle_draw_image_ex(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
 /* @fn battle_draw_image_ex */
-s32 battle_draw_image_ex(u8 kind, u8 sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
+s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc = asset_get_image(kind, sub, index);
     TplImage* img;

@@ -152,14 +152,14 @@ void asset_reset_tex_maps(void)
     GXInvalidateTexAll();
 }
 
-TplDescriptor* asset_get_image(u8 kind, u8 sub, int index)
+TplDescriptor* asset_get_image(u8 kind, AssetSub sub, int index)
 {
     AssetEntry* entry;
 
     if (kind >= ASSET_KIND_COUNT) {
         return NULL;
     }
-    if (sub >= 0xFF) {
+    if (ASSET_SUB_BAD(sub)) {
         return NULL;
     }
     entry = asset_find_loaded(kind, sub);
@@ -172,7 +172,7 @@ TplDescriptor* asset_get_image(u8 kind, u8 sub, int index)
     return &entry->palette->descriptors[index];
 }
 
-int asset_release(u8 kind, u8 sub)
+int asset_release(u8 kind, AssetSub sub)
 {
     BOOL enabled;
     int removed;
@@ -242,7 +242,7 @@ void asset_on_loaded(DvdRequest* req, int ok)
     }
 }
 
-int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offset)
+int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32 offset)
 {
     BOOL enabled;
     int paused;
@@ -251,7 +251,7 @@ int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offse
     if (kind >= ASSET_KIND_COUNT) {
         return 0;
     }
-    if (sub >= 0xFF) {
+    if (ASSET_SUB_BAD(sub)) {
         return 0;
     }
     enabled = OSDisableInterrupts();
@@ -281,7 +281,7 @@ int asset_load_file(u8 kind, u8 sub, char* path, void* dest, s32 size, u32 offse
     return 1;
 }
 
-s32 asset_load(u8 kind, u8 sub, int id)
+s32 asset_load(u8 kind, AssetSub sub, int id)
 {
     s32 size = -1;
     u32 offset = 0;
@@ -365,8 +365,8 @@ s32 asset_load(u8 kind, u8 sub, int id)
             int index = monster_from_card_number(id);
 
 #ifdef TARGET_PC
-            /* PC: the record of the picture archive: MONSTER_NONE (0xFF on PC) is the blank picture 0xBB, and the pictures of
-             * new monsters follow it (card.h, port/src/port_monsters.c) */
+            /* PC: the record of the picture archive: MONSTER_NONE is the blank picture 0xBB, and a new monster borrows its
+             * donor's record (card.h) */
             index = port_mon_picture(sub, index);
             if (index < 0) {
                 return 0;
@@ -621,7 +621,7 @@ void game_memset(void* dst, u8 value, u32 size)
     }
 }
 
-AssetEntry* asset_find_loaded(u8 kind, u8 sub)
+AssetEntry* asset_find_loaded(u8 kind, AssetSub sub)
 {
     BOOL enabled;
     AssetEntry* entry;
@@ -636,7 +636,7 @@ AssetEntry* asset_find_loaded(u8 kind, u8 sub)
     return NULL;
 }
 
-AssetEntry* asset_find(u8 kind, u8 sub)
+AssetEntry* asset_find(u8 kind, AssetSub sub)
 {
     AssetState* st = &asset_state;
     BOOL enabled;
@@ -645,7 +645,7 @@ AssetEntry* asset_find(u8 kind, u8 sub)
     if (kind >= ASSET_KIND_COUNT) {
         return NULL;
     }
-    if (sub >= 0xFF) {
+    if (ASSET_SUB_BAD(sub)) {
         return NULL;
     }
     enabled = OSDisableInterrupts();
@@ -659,7 +659,7 @@ AssetEntry* asset_find(u8 kind, u8 sub)
     return NULL;
 }
 
-int asset_register(u8 kind, u8 sub, char* name, TplPalette* table)
+int asset_register(u8 kind, AssetSub sub, char* name, TplPalette* table)
 {
     BOOL enabled;
     AssetEntry* entry;
@@ -667,7 +667,7 @@ int asset_register(u8 kind, u8 sub, char* name, TplPalette* table)
     if (kind >= ASSET_KIND_COUNT) {
         return 0;
     }
-    if (sub >= 0xFF) {
+    if (ASSET_SUB_BAD(sub)) {
         return 0;
     }
     if (table == NULL) {

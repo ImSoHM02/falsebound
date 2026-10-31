@@ -32,7 +32,7 @@ void model_create(s32 index);
 void tex_slot_main_init(s32 arg);
 void tex_slots_init_scratch(void);
 void snd_init(void);
-s32 asset_load(u8 kind, u8 sub, int id);
+s32 asset_load(u8 kind, AssetSub sub, int id);
 void scene_switch(s32 a, s32 b);
 
 void game_shutdown(void)

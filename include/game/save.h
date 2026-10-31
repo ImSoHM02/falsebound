@@ -28,7 +28,7 @@
  */
 typedef struct RankMonster {
     u8 level;
-    u8 id;                      /* monster id, 0xFF = empty */
+    MonId id;                   /* monster id, 0xFF = empty */
 } RankMonster;
 
 typedef struct RankEntry {
@@ -38,7 +38,9 @@ typedef struct RankEntry {
     /* 0x08 */ u32 score;
     /* 0x0C */ u32 unkC;
 } RankEntry;                    /* size 0x10 */
+#ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
 GAME_STATIC_ASSERT(assert_sizeof_RankEntry, sizeof(RankEntry) == 0x10);
+#endif
 
 /*
  * The player's side (GameData.player, 0x12EC bytes at GameData+0x260).
@@ -49,7 +51,7 @@ typedef struct PlayerData {
     /* 0xDD4 */ MarshalRec marshals[STORY_COUNT][MARSHAL_SLOTS];
     /* 0xEC4 */ Formation formation[MARSHAL_SLOTS];
 #ifdef TARGET_PC
-    /* PC save v2 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT, so a load can
+    /* PC save v2 and v3 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT, so a load can
      * find each monster again when the mods change (port/src/port_monsters.c). Part of the saved payload, which ends at `slot`. */
     u8 mon_key[ROSTER_CAP - MONSTER_COUNT][8];
 #endif
@@ -144,7 +146,7 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_DATA_OFFSET 0x4400
 #define SAVEFILE_CHECKSUM_KEY 0x4C6B
 #ifdef TARGET_PC
-#define SAVEFILE_VERSION 2 /* PC-native layout (roster of ROSTER_CAP, key table); version 1 files of earlier PC builds are converted at load */
+#define SAVEFILE_VERSION 3 /* PC-native layout (roster of ROSTER_CAP, 16-bit ids in formations and rankings, key table); older files are converted */
 #else
 #define SAVEFILE_VERSION 1
 #endif
