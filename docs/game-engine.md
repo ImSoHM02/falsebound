@@ -1305,6 +1305,23 @@ each with the distance from `ArenaDef.cam_pos_a[col][row]` to `cam_center`, then
 -1000 and 20) to fit the monsters; and `battle_cam_place` mode 0 puts the eye on the line from `cam_center` towards
 `cam_pos_a[col][row]` at that cell's distance. The player's changes stay with their cell until `battle_cam_setup` runs again
 (`battle_enter`, and `battle_turn_step` phase 0x6F after a summon switched the arena) or a fit pushes the cell out.
+
+**So a grid position sets only a direction** (2026-11-01, read from the code and measured in a running battle). `battle_cam_push_out`
+sets the cell to `clamp(maxd + cam + depth, cam_min, cam_max)`, where `maxd` is the largest amount by which a living monster's bounding
+sphere (`model_get_radius_bounds` round `model_get_center`; the Gods' and the three special forms' models 0xA1-0xA3, 0xB4-0xB6 left out)
+reaches past a plane `depth` units along the camera's view axis, the plane built from the eye that `battle_cam_fit_positions` sets to
+`cam_pos_a[col][row]` itself, and `maxd` is never below 0. The first pass (depth -1000) brings every cell down to `cam_min`; the second
+(depth 20) leaves `cam_min + 20` unless a monster reaches the plane 20 units behind the stored position. So once the fight starts every
+grid cell's eye stands on the line from `cam_center` towards its `cam_pos_a`, 160 units from the centre (140 + 20; 240 in arenas 14
+and 17, 520 in 18, never past `ArenaDef.cam_max`); the stored distance is used only for the first picture after `battle_cam_setup`.
+A copy of arena 1 with the cursor masks cut to cell (3, 1) starts at that cell with a depth of 160.00 (arena 1's `cam_max` is 240). The
+B and C positions (target choice) keep their stored eye, which `battle_cam_frame` then moves to frame the targets.
+
+**Where the monsters stand** (`battle_mon_place`, at the battle's set-up and after each change of a monster): side 0 at +z, side 1
+mirrored through the centre (x and z negated); monster 0 at (0, 0, 40 + size_z / 20), monster 1 at (size_x0 / 20 + size_x1 / 20, 0,
+40 + size_z1 / 20), monster 2 at (-(size_x0 / 20 + size_x2 / 20), 0, 40 + size_z2 / 20), the sizes being the `MonsterDef` widths and depths
+of the models in the side's three slots (tenths of a unit; an empty slot counts 10 units for each term). Side 0's models are turned
+180 degrees about y (they face side 1), side 1's are not turned. The arena's scenery has no scale in a battle.
 `BattleState.hud_rect[4]` (+0x324..+0x333) is the x, y, w, h of the selection frame `battle_draw_action_hud` last drew in the info
 view: each draw queues a box that moves from `hud_rect` to the new frame (a monster tile at `x = slot * 0x57 + 0x1D`, `y = 0x15A`,
 80 by 80, or in phase 0x7E a 0x10C by 0x20 page row at `y = info_row * 0x1C + 0xFE`) and stores the new one; phase 9 of
