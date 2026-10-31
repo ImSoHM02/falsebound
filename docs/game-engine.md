@@ -536,6 +536,13 @@ Details: [text.h](../include/game/text.h), [text.c](../src/game/text.c).
 stick-as-digital bits (`0x10000-0x80000` main stick up/down/left/right, `0x100000-0x800000` C-stick). Almost all code reads pad
 port 0 only ([pad.h](../include/game/pad.h)).
 
+The analog sticks pass two clamps each frame (2026-10-31). `HSD_PadRenewStatus` first runs HSD's own `HSD_PadClamp` with the defaults
+of `HSD_PadInit` (`default_libinfo_data`: type 0, no shift, maximum 127, minimum 0), a radial clamp: a stick pair longer than 127 is
+scaled onto the circle of 127 in floats and truncated (raw 127,83 becomes 106,69). Then `game_pad_adjust_sticks` (stick mode 2, set by
+`game_pad_init`) runs the SDK's `PADClamp` on the copy: a dead zone of 15 taken off each axis, then an octagon with integer division
+(edge 72 and corner parameter 40 for the main stick, 59 and 31 for the C stick), and the triggers less 30, at most 150. So 106,69 is
+48,28 and a part push of 64 is 49; the map pointer moves by these values (3.5).
+
 `math_sin` is a table sine (16-bit angle, `0x4000` = 90 degrees, 1,024 floats; cosine = sine + `0x4000`). Effect modules call it
 about 6,600 times.
 
