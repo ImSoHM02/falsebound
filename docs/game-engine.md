@@ -2830,6 +2830,10 @@ ground), cut along the forest's outline, textured with a grass-like canopy repea
 (planar UVs); round the outline runs a skirt of vertical quads 2 model units high with a 128 x 64 strip of trunks. Four quads at the
 map's corners (y = -12) set its bounds.
 
+*Bases on the ground.* A base's `y` in `map_stage_nodes` is the terrain's height (world units) at the base's cell, so its model stands on
+the ground (stage 3: base 2 at 76.64 on its hill, the other five at 0); the map does not look the height up itself, so a base moved
+elsewhere floats or sinks unless its `y` follows.
+
 **Where the arena comes from** (lane SL292). The map hands the battle its arena as debug variable 3 (`map_update` copies
 `MapScene.battle_arena`, an arena number, not a terrain kind; it was named `battle_terrain` until lane SL296). The terrain-id grid of `mapNNN_map_NNN.dat`
 stores arena numbers directly: an engagement in the open (two units meeting, a script engagement) takes the id of the cell under the
