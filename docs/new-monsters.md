@@ -499,3 +499,131 @@ in `snd_get_cues`/`snd_load_cues` would be needed). Own effects: a B module is c
 decompiled module, never mod data. **Done in stage 3b (2026-10-16):** the separate effect table (`MON_FX_B`, `basic_effect` for retail
 and new monsters) and effect skins (textures and colour tint of a monster's attack effects; the port's mods documentation, "Mods, stage 3b"). Event scripts: redirect
 `event.c:333` (kind 7) and `:1002` through `MON_ART` if event mods should show new monsters.
+
+## 12. Phase 2: wider ids (research of 2026-10-31, nothing changed yet)
+
+Base commit `49001835`; line numbers are of that tree. This section lists what the **game code** does with a monster id once the id
+no longer fits a byte: every place an id is stored, passed, compared or used as an index in a type narrower than 16 bits, and every
+sentinel or bound that assumes 8-bit ids. The PC design built on it (cap, save format, mod format, steps) is kept with the port's own
+documentation. On the GameCube build every change below must stay a type name or macro that is the original type or constant.
+
+### 12.1 How the list was made
+
+1. **Compiler taint pass.** A copy of `src/game` and `include/game` was compiled with clang (syntax only, `-Wimplicit-int-conversion`)
+   twice: unchanged, and with the id fields `Formation.monster`, `ArmySlotMonster.id`, `UnitSetupMonster.id`, `RankMonster.id` and
+   `CardMenu.list` widened to 16 bits. Every new warning is a place where a wide id lands in narrower storage. Each such sink (a `u8`
+   local, a `u8` parameter, a unit-local prototype) was widened in turn and the copy recompiled until no new `u16 -> u8` warning
+   appeared (three rounds). The reverse difference (warnings that disappeared) lists the `int`-typed ids that reach the widened sinks.
+2. **Greps** for what the compiler cannot see: explicit `(u8)` casts, raw byte addressing of id fields, `qsort` element sizes,
+   comparisons with `0xFF`, `MONSTER_NONE` ordering tests, script operand reads, offset arithmetic on ids.
+3. **Measurements** on the disc: the monster ids the mission and hub scripts use and the bytes their commands leave unread (12.5).
+
+### 12.2 Storage that holds an id (types)
+
+| Place | Today | Evidence | Note |
+|---|---|---|---|
+| `Formation.monster[3]` | `u8` | marshal.h:52 | saved (`GameData.player.formation`) |
+| `ArmySlotMonster.id` | `u8`, pad byte at 0x23 | marshal.h:86-87 | runtime; battles, map units, summons (`BattleSide.summon`) |
+| `UnitSetupMonster.id` | `u8` | marshal.h:125 | static tables: start units, mission enemy armies, debug duels (`UnitSetup` is 0x11 bytes, `MissionDef` 0x8E, `BattleSetup` 0x13) |
+| `RankMonster.id` | `u8`, `0xFF` = empty | save.h:31, written card_data.c:79-81 | saved; every reader tests "is a roster monster" (card_menu.c:2213), so `0xFF` keeps working as "empty" as long as no monster has id `0xFF` |
+| `CardMenu.list[]` | `u8` | card_menu.h:59-67 | sorted with `qsort` element size 1 and nine comparators that read `*(const u8*)` (12.4) |
+| `CardMenu.grid_top` | `u8`, first visible grid row | card_menu.h:81; stores card_menu.c:576, 580, 619-625 | a grid of more than 255 + 4 rows (777 monsters) overflows it |
+| `CardMenu.stats[]` | indexed by id, unbounded, also by raw offset `id * 0x1A + 8 / 0xA / 0xC` | card_menu.c:1117, 1552-1632, 2960-2968 | needs an entry for every id the list can hold, including the empty-cell value |
+| `AssetEntry.sub` (the registry key; pictures use sub = monster id) | `u8`; `0xFF` = none and the release wildcard `ASSET_ANY` | asset_path.h:30, 106; bounds `sub >= 0xFF` asset_path.c:162, 254, 648, 670; init :610-611 | the nine `asset_release(kind, 0xFF)` calls (card_menu.c, unit_8009C110.c) mean "every sub" |
+| `ModelSlot.model_id` / `model_index` | `s16` (card number / id of the first table entry with it) | model.h:151-152, model.c:218, 403-405 | holds ids up to 32,767 and card numbers up to 9,998 (`model_id >= 0x270F` releases the slot, model.c:409) |
+| card number | `u16`, 9999 = none | card_data.c:179-205 | the model key: `model_load` takes a card number and finds the record through `monster_from_card_number`, so a monster with a model of its own needs a card number nobody else has (4.1, 12.6) |
+| `MapPopup.value` | `u16` | map.c:1833 | holds the given monster's id (opcode 35) |
+| `EvtScreen.sub`, event model ids | `u8` | event.h:73, event.c:272-282, 689 | event scripts (game content) name retail ids only |
+| sound bank, cue slot, B module | `u16` / `int` | sound_if.h:55, effect_module.h:61 | reached through the art donor (section 11), never a wide id |
+
+### 12.3 Narrow sinks found by the taint pass (`u16` id into 8 bits)
+
+| Unit | Line | What narrows the id |
+|---|---|---|
+| card_data.c | 722 (`u8 id;`), use :750 | `army_slot_build`: `id = f->monster[i]` |
+| battle.c | 4079 (`u8 id;`), use :4086 | `battle_mon_load_sounds`: `id = as->id` before the art lookup (sound bank and cue slot) |
+| card_menu.c | 3302 | `u8 id = m->list[...]` (the grid cell under the cursor) |
+| asset_path.c / .h | definitions :155, 175, 245, 284, 624, 639, 662; prototypes asset_path.h:167-230 | `u8 sub` of `asset_get_image`, `asset_release`, `asset_load_file`, `asset_load`, `asset_find_loaded`, `asset_find`, `asset_register` |
+| battle.c / battle.h | :7748, 7754, 7819, 7825; battle.h:91-94 | `u8 sub` / `u8 id` of `battle_draw_image_u8`, `_ex_u8`, `battle_draw_image`, `_ex` (monster icons, battle.c:7577, 7596, 8373-8375) |
+| card_menu.c / .h | :3057, 3062; card_menu.h:160-161 | `u8 sub` of `cmenu_draw_image`, `cmenu_draw_image_uv` (`cmenu_draw_picture_tile` passes an `int`) |
+| hud.c / hud.h | :2048; hud.h:205 | `u8 index` of `hud_draw_picture_framed` (map.c:7917) |
+| unit-local prototypes | event.c:29-30, hub.c:52-54, hud.c:39, sys_init.c:35, text.c:7-8 | `u8 sub` (or `u8 index`) redeclarations of the asset functions. They are the declarations those units' calls see: if only the header and the definitions widen, a caller in these units still truncates the id to a byte (for example hud.c:1614-1624, the map's three unit pictures) |
+| hub.c | 715, 717 | explicit `(u8)c->arg.w[0]` of hub opcode 43 (load the picture of marshal / monster `w[0]`) |
+
+Calls whose id is already an `int` and reaches one of the sinks above (found by the reverse difference): card_menu.c:332-334 (loose-file
+picture loop), :3010, :3053; map.c:2092-2094 (opcode 43); unit_8009C110.c:1230-1233. They need no edit once the parameter is wide.
+
+### 12.4 What the compiler does not see
+
+| Kind | Sites | Note |
+|---|---|---|
+| raw byte addressing of `Formation.monster` | card_menu.c:1320-1321, 1343 (`pm = (u8*) f + slot; id = pm[1]; ... pm[1] = id;`) | the fusion step (`fn_800C798C`); a wide field needs `&f->monster[slot]` |
+| `qsort` element size and element reads of `CardMenu.list` | card_menu.c:1426 (`qsort(list, n, 1, ...)`); comparator reads :1458-1459, 1483-1484, 1517-1518, 1551/1553, 1577/1579, 1603/1605, 1629/1631, 1655/1657, 1681/1683 (18 reads in 9 comparators) | `*(const u8*) pa` |
+| "slot is not empty" as `id < MONSTER_NONE` | battle.c:366, 545, 808, 818, 832, 848, 8269; map.c:5749, 5773, 8025, 8046, 8574 (12) | the empty value must be larger than every id |
+| script operands that are bytes | opcode 36 (remove monster `b3`): map.c:1876, 1879, 1882, 1887, 1888; hub.c:680, 683, 686, 690, 691. Opcode 41 (enemy squad monsters `b7`, `b12`, `b17`): map.c:1980 (the three operands of `formation_set`), the "empty" tests :1992, 2008, 2024 and the write-backs of the empty value into the loaded script :1993, 2009, 2025 | the file stores one byte; opcodes 35 (give) and 43 (load picture) already carry a halfword (map.c:1822-1841, 2090-2094; hub.c:657-667, 713-718) |
+| the model record offset | model.c:427 `offset = index << 19` (an `s32`) | overflows for an index of 4,096 or more |
+| the picture archive read whole | asset_path.c:545-549 (`dvd_request_queue(..., dest = arena + 0xB68000, size -1)` from card_menu.c:328) | the scenery region (0x1D0000 bytes) holds 406 records of 0x1240 |
+| text formulas | the 25 message formulas of 3.3 (name `id + 0xB7`, traits `id * 3 + i + 0x321`, specials `id + 0x1AB` / `0x266`, descriptions `id + 0x690` / `0x747`) | a lookup that gets only `(id, formula value)` cannot tell a trait name from a description for three ids: `0x321 + 2 * id + i` equals `0x690` for id `0x1B7` (i = 1) and `0x747` for ids `0x212` (i = 2) and `0x213` (i = 0) |
+| save file size | save.c:691 (`free_bytes >= 0x6000`), save image placement (hud.c:730 `save_get_ctx`, the image follows the context), save.c:725 (the read size is the build's own `data_size`) | 12.6 |
+
+No bit array is sized by the monster count (4.2 L11 still holds), and no `u8`/`s8` local or parameter outside the lists above receives a
+monster id (the remaining `int -> u8` narrowings of the baseline that name an id-like variable were read: colours, levels, counters,
+fades, formation and marshal indices, skill ids).
+
+### 12.5 The scripts on the disc (measured)
+
+`fk_script dump` of the 56 mission and hub scripts, read by `script_ids.py` (the worker tools of this research):
+
+| Opcode | Commands | Monster values used | Bytes the game does not read |
+|---|---|---|---|
+| 35 give (`w2`) | 110 (80 distinct monsters) | at most 176 (0xB0) | - |
+| 36 remove (`b3`) | 115 (76 distinct monsters) | at most 176 | offsets 4..15 hold leftover bytes (`d2 07 00 00 ...`, 16 different runs), not zeros |
+| 41 enemy squad (`b7`, `b12`, `b17`) | 101 (58 distinct values) | at most 0xB0, and `0xFF` (none) 171 times; never a value of `0xB1..0xFE` | offsets 21..31 of the command pair hold leftover text (32 different runs, fragments such as `_:(10comman`) |
+| 43 load picture | 22, all of a marshal | - | - |
+
+So a byte operand cannot be widened in place, and the unread bytes are not free either; any extension must be announced by an operand
+value the retail scripts never use. The model-only ids `0xB1..0xBA` qualify: no script uses them, and the code clamps them away
+(`formation_set`, card_data.c:798-815; opcode 36 on such an id changes nothing a player sees).
+
+### 12.6 Limits that are not the id width
+
+| Limit | Value | Evidence |
+|---|---|---|
+| card numbers | 0..9,998 (9,999 is none); the 188 retail entries are distinct (maximum 892), so 9,811 are free | card_tables.c:4429 (counted), model.c:409 |
+| model record offset | `index << 19` in an `s32`: records 0..4,095 | model.c:427 |
+| model ids in a slot | `s16` | model.h:151-152 |
+| text index | message ids are `int` on every path a monster text takes (the 25 sites end in `text_get_message`, `hud_draw_msg_fit(int msg)`, `cmenu_draw_info_window(int, int)`); the 14-bit reference index of the text format (2.6) is only used inside the blob | text.h:18-24, hud.h:239 |
+| picture archive buffer | 0x1D0000 bytes at arena + 0xB68000: 406 records | asset_path.c:545-549, card_menu.c:328 |
+| save image | the context sits at arena + 0x156860 (0xA148 bytes), the image follows at + 0x1609C0, model buffer 0 starts at + 0x168000: 0x7640 bytes, so the image (written rounded up to the 0x2000 sector) can be at most 0x6000 bytes and its data part at most 0x1C00 | hud.c:730, save.c:223, 2024-2028 |
+| save space check | `free_bytes >= 0x6000` (three blocks) | save.c:691 |
+| save read | `data_size_aligned + 0x200` bytes, the build's own layout | save.c:725 |
+| card-menu grid | 3 columns, 4 visible rows; L/R move 4 rows per repeat (`rep & 0x30000`), up/down one row | card_menu.c:569-625 |
+| grid number | `MonsterDef.book_order` / `alpha_order` are `u8`, printed with `"%d"` in the cell | card.h (MonsterDef +0x0A, +0x0B), card_menu.c:2941, 2947 |
+
+### 12.7 Site count by unit
+
+Sites a 16-bit id needs in the decomp sources (each is a type name, a macro, a cast spelled through a type name, or a `TARGET_PC`
+block); the GameCube build compiles each to the original:
+
+| Unit | Sites | What |
+|---|---|---|
+| include/game/marshal.h | 3 | the three id fields |
+| include/game/save.h | 1 | `RankMonster.id` (plus the PC save version) |
+| include/game/card_menu.h | 5 | `list` type, `stats` size, `grid_top`, two prototypes |
+| include/game/asset_path.h | 8 | `AssetEntry.sub`, seven prototypes |
+| include/game/battle.h, hud.h, event.h | 4 + 1 + 1 | prototypes (event.h for consistency only) |
+| src/game/asset_path.c | 11 | seven definitions, four `sub >= 0xFF` bounds |
+| src/game/battle.c | 5 | four definitions, one local |
+| src/game/card_data.c | 1 (+1) | one local; optionally a card-number index for `monster_from_card_number` |
+| src/game/card_menu.c | 25 | two definitions, one local, the fusion block, the `qsort` size, 18 comparator reads |
+| src/game/hub.c | 10 | three unit-local prototypes, two casts, five opcode-36 reads |
+| src/game/hud.c | 3 | one unit-local prototype, one definition, the save context placement |
+| src/game/map.c | 14 | opcode 36 (5), opcode 41 (3 operands, 3 tests, 3 writes) |
+| src/game/model.c | 1 | the own-model record (a block) |
+| src/game/save.c | 1 | the space check |
+| src/game/event.c, sys_init.c, text.c | 3 + 1 + 2 | unit-local prototypes (and `evt_draw_image`) |
+| **Total** | **about 100** | in 18 files |
+
+Not needed: the 25 text formula sites (3.3; unchanged if the three ambiguous ids above are never used), the 12 `id < MONSTER_NONE`
+tests (only the value of the empty id changes), the roster accessors and loops (already through the macros of section 11), the
+`int` parameters of `formation_set`, `roster_get`, `monster_*`, `stats_compute` and the effect and sound loaders.
