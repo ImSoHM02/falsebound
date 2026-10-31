@@ -1061,6 +1061,12 @@ blocked (it overlaps a unit) moves without the test. After the step, terrain 0x6
 and the unit stops (flag 2 cleared). So a unit flush against a corridor wall (its x on the cell border) whose target lies diagonally into
 the wall never moves, although the corridor is free straight ahead; and a second unit behind it is held by the 1.2 x radius test. A
 player avoids it by giving the order straight along the corridor.
+The enemy has no such way out (checked 2026-11-01): `map_enemy_ai` retargets an enemy unit on the map only while its bit 1 is set, so an
+enemy unit the step stopped (the terrain undo above, or the map's border) stands for the rest of the mission, unless it is beaten (it
+then comes back in its headquarters and leaves again under its AI) or a player unit walks into it. The same holds after a battle:
+`map_enter`'s resume clears bit 1 of the enemy unit when the player won, of the player unit when the enemy won, and of both otherwise.
+An enemy that walks a straight line at a base behind a wall with one gate (a walled headquarters) therefore stops at the wall's inner
+face and stays there.
 After the step, a unit that has reached its base (`map_unit_arrive`: garrison, capture or an engagement) or a player unit that touches an
 enemy unit (`map_unit_check_contact` stages an engagement) ends that side's pass of the frame: the original `break`s out of the unit loop there
 (found 2026-10-23 when `map_units_move` matched; the earlier C kept going), so the remaining units of that side skip their step and their
@@ -4058,7 +4064,12 @@ These are things the code and the disc do not tell us yet.
    `case` labels of `sd_command` that do what its `default` does (nothing), and no code passes them. Still open: why the disc keeps
    `system.grp`, and what the three empty command kinds were meant for.
 5. (Answered 2026-10-22.) `MAPnnnW.DAT` (103 vectors, identical in all 26 files) is loaded with every mission into `map_get_world_file`'s
-   buffer, and no code reads that buffer (5.1).
+   buffer, and no code reads that buffer (5.1). (Looked at 2026-11-01.) The 103 big-endian `f32` triples are ground points (y = 0, x and z
+   multiples of 4 within -1032..956 and -944..964) that form one **closed outline**: axis-aligned edges with 40-unit 45-degree chamfers,
+   tracing both sides of lanes about 40 units wide (area 603,432 square units, perimeter 23,843). It is not a list of waypoints (it is closed
+   and runs along both sides of each lane), and it fits no stage's terrain: along it the cell ids of every `mapNNN_map_NNN.dat` occur at
+   about their share of the whole grid (on the corridor maps 016 and 017, 79% and 85% of the outline lies on wall cells, against 81% and 87%
+   of their grids). Its purpose is unknown; the game has no route or path data.
 6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` value 2 (bit 1), so neither the resume point nor the map is ever reached.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.)
 8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
