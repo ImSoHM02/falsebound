@@ -729,7 +729,12 @@ ScriptCmd* map_script_cmd(int index)
 
 void* save_get_ctx(void)
 {
+#ifdef TARGET_PC
+    /* PC: a host block with room for a save image larger than the arena leaves after the context (0x7640 bytes) */
+    return port_save_ctx();
+#else
     return (void*) (((((((uintptr_t) game_arena_base + 0x15213F) & ~0x1F) + 0x61F) & ~0x1F) + 0x414F) & ~0x1F);
+#endif
 }
 
 u16 map_script_index_to_offset(int index)

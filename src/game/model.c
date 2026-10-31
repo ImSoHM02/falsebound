@@ -427,6 +427,12 @@ s32 model_load(s32 slot, s32 model_id)
             offset = index << 19;
             size = 0x80000;
             snprintf(name, sizeof(name), "Model/MONSTER.MRG");
+#ifdef TARGET_PC
+            /* PC: a new monster with a model of its own reads a file of its own (no record past the archive's 187) */
+            if (port_mon_model_file(index, name, sizeof(name))) {
+                offset = 0;
+            }
+#endif
             break;
         }
         break;

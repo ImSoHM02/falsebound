@@ -688,7 +688,12 @@ int save_card_check_space(SaveCtx* ctx)
         ret = 2;
         break;
     case CARD_RESULT_READY:
+#ifdef TARGET_PC
+        /* PC: the room the file needs (its size rounded up to the sector), not the console's three blocks */
+        if (ctx->free_bytes >= (s32) ((ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1)) && ctx->free_files >= 1) {
+#else
         if (ctx->free_bytes >= 0x6000 && ctx->free_files >= 1) {
+#endif
             ret = 1;
         } else {
             ctx->message = 0x641;

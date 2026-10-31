@@ -78,6 +78,10 @@ int port_mon_fx_b(int id);
  * index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
  * record after the blank one; -1 for none. */
 int port_mon_picture(int sub, int index);
+/* A new monster `index` with a model of its own: writes the path of its model file into `name` and returns 1; 0 for every other id. */
+int port_mon_model_file(int index, char* name, int size);
+/* The save menu's SaveCtx, with room for the save image after it (save_get_ctx). */
+void* port_save_ctx(void);
 static inline int mon_flag(int id, int flag)
 {
     return (unsigned)id < 0x100u && (port_mon_flags[id] & flag) != 0;
