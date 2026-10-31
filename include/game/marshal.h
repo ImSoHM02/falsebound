@@ -83,8 +83,12 @@ typedef struct ArmySlotMonster {
     /* 0x00 */ const MonsterDef* def;
     /* 0x04 */ MonsterRoster* roster;   /* entry in GameData roster of the same side */
     /* 0x08 */ MonsterStats stats;
+#ifdef TARGET_PC
+    MonId id;                           /* PC: 16 bits, in place of the console's id and pad bytes */
+#else
     /* 0x22 */ MonId id;                /* MONSTER_NONE if empty */
     /* 0x23 */ u8 pad;
+#endif
 } ArmySlotMonster;                      /* size 0x24 */
 GAME_STATIC_ASSERT(assert_sizeof_ArmySlotMonster, sizeof(ArmySlotMonster) == 0x24);
 
@@ -131,7 +135,9 @@ typedef struct UnitSetup {
     /* 0x01 */ u8 marshal;       /* MarshalDef index, >= MARSHAL_COUNT = no unit */
     /* 0x02 */ UnitSetupMonster monster[ARMY_MONSTERS];
 } UnitSetup;                     /* size 0x11 */
+#ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
 GAME_STATIC_ASSERT(assert_sizeof_UnitSetup, sizeof(UnitSetup) == 0x11);
+#endif
 
 /*
  * One mission of a story, 0x8E bytes. The three arrays (22, 21 and 10
@@ -146,6 +152,8 @@ typedef struct MissionDef {
     /* 0x04 */ u16 required;         /* mission_get_required_mask */
     /* 0x06 */ UnitSetup enemy[ARMY_SLOTS];
 } MissionDef;                    /* size 0x8E */
+#ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
 GAME_STATIC_ASSERT(assert_sizeof_MissionDef, sizeof(MissionDef) == 0x8E);
+#endif
 
 #endif /* GAME_MARSHAL_H */

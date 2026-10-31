@@ -216,7 +216,11 @@ int save_checksum(SaveCtx* ctx)
     u8* area;
     u16* header;
     int sum;
+#ifdef TARGET_PC
+    int i; /* PC: the image can hold more than 0xFFFF halfwords (a 16-bit counter would never reach n) */
+#else
     u16 i;
+#endif
     u16 old;
     u16* p;
     int n;

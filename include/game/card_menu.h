@@ -50,9 +50,13 @@ typedef struct CardMenuRect {
  * recovered so far are named; the rest is padding. Confidence: offsets and widths high (seen in
  * several functions), meanings low.
  */
+#ifdef TARGET_PC
+/* PC: room of the grid's list: every roster id up to ROSTER_CAP, and empty cells to the end of the last row and of the first four rows */
+#define CARD_LIST_ROOM (ROSTER_CAP + 16)
+#endif
 typedef struct CardMenu {
 #ifdef TARGET_PC
-    MonsterStats stats[0x100];                 /* PC: every id up to ROSTER_CAP, and MONSTER_NONE (an empty grid cell) */
+    MonsterStats stats[0x10000];               /* PC: every 16-bit id (an empty grid cell is MONSTER_NONE, read by raw offset) */
 #else
     /* 0x0000 */ MonsterStats stats[ROSTER_COUNT]; /* computed stats of every roster monster, by monster id (cmenu_draw_monster_card) */
 #endif
@@ -61,7 +65,7 @@ typedef struct CardMenu {
     /* 0x12FC */ CardMenuRect rect[5];   /* selection rectangles: where the animated cursor (ui_box_queue_now) is now */
     /* 0x134C */ s32 round_points[11];              /* ranking: points of each round [0..9], the running total in [10] (0x1374) */
 #ifdef TARGET_PC
-    MonId list[0x100];                   /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
+    MonId list[CARD_LIST_ROOM];          /* PC: the roster ids that exist (list_count of them), then MONSTER_NONE */
 #else
     /* 0x1378 */ MonId list[ROSTER_COUNT];  /* roster ids shown in the monster grid, 3 per row */
 #endif
@@ -78,7 +82,11 @@ typedef struct CardMenu {
     /* 0x1444 */ u8 sel;                 /* index into cmenu_slot_order */
     /* 0x1445 */ u8 cur;                 /* selected formation */
     /* 0x1446 */ u8 sort_key[3];            /* stat shown in each of the three detail slots (cmenu_draw_monster_card switch) */
+#ifdef TARGET_PC
+    u16 grid_top;                        /* PC: up to CARD_GRID_LAST, thousands of rows with many new monsters */
+#else
     /* 0x1449 */ u8 grid_top;            /* first visible row of the monster grid (0..0x37) */
+#endif
     /* 0x144A */ u8 grid_col;            /* grid cursor column 0..2 */
     /* 0x144B */ u8 grid_row;            /* grid cursor row 0..3 */
     /* 0x144C */ u8 skill_slot;            /* selected skill card slot 0..2 of the monster */

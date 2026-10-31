@@ -147,7 +147,7 @@ void cmenu_enter(int arg)
         MON_FOR_ROSTER(i) {
             m->list[m->list_count++] = i;
         }
-        for (i = m->list_count; i < 0x100; i++) {
+        for (i = m->list_count; i < CARD_LIST_ROOM; i++) {
             m->list[i] = MONSTER_NONE;
         }
 #else
@@ -1305,7 +1305,11 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
     CardMenu* m = &g_cmenu;
     Formation* f = formation_get(m->side, formation);
     int skill = skill_card_get(inv);
+#ifdef TARGET_PC
+    MonId* pm; /* PC: the formation's monster slot itself (16-bit ids) */
+#else
     u8* pm;
+#endif
     int id;
     MonsterRoster* roster;
     int i;
@@ -1317,8 +1321,13 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
     if (skill < 0 || skill >= SKILL_COUNT) {
         return 0;
     }
+#ifdef TARGET_PC
+    pm = &f->monster[slot];
+    id = *pm;
+#else
     pm = (u8*) f + slot;
     id = pm[1];
+#endif
     roster = roster_get(m->side, id);
     if (roster == NULL) {
         return 0;
@@ -1340,7 +1349,11 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
         }
     }
     id = cmenu_fusion_rules[i][2];
+#ifdef TARGET_PC
+    *pm = id;
+#else
     pm[1] = id;
+#endif
     monster_set_owned(m->side, id, 1);
     roster_set_formation(m->side, id, formation);
     roster_grow(roster->exp, monster_def_get(id), roster_get(m->side, id));
