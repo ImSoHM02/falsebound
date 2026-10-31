@@ -500,7 +500,7 @@ decompiled module, never mod data. **Done in stage 3b (2026-10-16):** the separa
 and new monsters) and effect skins (textures and colour tint of a monster's attack effects; the port's mods documentation, "Mods, stage 3b"). Event scripts: redirect
 `event.c:333` (kind 7) and `:1002` through `MON_ART` if event mods should show new monsters.
 
-## 12. Phase 2: wider ids (research of 2026-10-31, nothing changed yet)
+## 12. Phase 2: wider ids (research and implementation of 2026-10-31)
 
 Base commit `49001835`; line numbers are of that tree. This section lists what the **game code** does with a monster id once the id
 no longer fits a byte: every place an id is stored, passed, compared or used as an index in a type narrower than 16 bits, and every
@@ -627,3 +627,23 @@ block); the GameCube build compiles each to the original:
 Not needed: the 25 text formula sites (3.3; unchanged if the three ambiguous ids above are never used), the 12 `id < MONSTER_NONE`
 tests (only the value of the empty id changes), the roster accessors and loops (already through the macros of section 11), the
 `int` parameters of `formation_set`, `roster_get`, `monster_*`, `stats_compute` and the effect and sound loaders.
+
+### 12.8 What was implemented (2026-10-31)
+
+Every site of 12.3 and 12.4 goes through a name of `include/game/card.h` that is the original type or expression on the GameCube build;
+all 486 compiled objects stayed byte-identical (`main.dol: OK`, `233 files OK`; equiv, behav and defuse checks unchanged). On the PC build:
+
+| Name | PC |
+|---|---|
+| `MonId`, `AssetSub` | `u16` (every field, local, parameter and unit-local prototype of 12.3; `ArmySlotMonster.id` takes the pad byte) |
+| `MONSTER_NONE`, `MONSTER_CAP`, `ROSTER_CAP` | `0xFFFF`, 10,000, 10,000 |
+| `MON_SCRIPT_ID(cmd, off, byte)` | `byte`, or for `0xBA` the big-endian halfword at bytes 4..5 (opcode 36) or 22..23 / 24..25 / 26..27 (opcode 41's operands at 7 / 12 / 17) |
+| `MON_SCRIPT_NONE` | `0xFF` (the three write-backs of opcode 41) |
+| `ASSET_SUB_BAD(sub)` | `sub == 0xFF \|\| sub >= MONSTER_CAP` |
+| `CARD_LIST_ELEM(p)` | `*(const MonId*) p`; `qsort(..., sizeof(MonId), ...)` |
+
+`TARGET_PC` blocks: the fusion step reads and writes `&f->monster[slot]` (card_menu.c), `CardMenu.stats[0x10000]`, `list` of `ROSTER_CAP + 16`
+and `grid_top` `u16` (card_menu.h), `MonsterDef.book_order` / `alpha_order` `u16` (card.h), the own-model file (model.c), `save_get_ctx`
+(hud.c), the space check and the checksum counter (save.c: the counter is the one site the research missed, found when a 37-block image
+looped for ever, handbook 3.10), and the console size asserts of `MonsterDef`, `UnitSetup`, `MissionDef`, `BattleSetup` and `RankEntry`.
+
