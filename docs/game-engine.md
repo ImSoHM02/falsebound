@@ -2843,6 +2843,23 @@ blue-green because piece 3's ripples are CMPR colour textures; nothing lies unde
 scroll the textures: the river's piece 2 every 480 frames (TEX0 translation 0.3 to 0.8 on both axes, TEX1 0 to 1 on v), piece 4 and the
 sea every 14,400 frames (8 minutes), the surf every 480; the scenery slot plays them one frame a tick, looped.
 
+*The shapes of rivers, coasts and forests* (measured on the disc, 2026-11-01). The water and forest meshes are modelled smooth over the
+cell grid:
+* A river strip follows a smooth centre line with one cross-section about every cell (13 to 19 model units), each square to the
+  centre line (most within 10 degrees), not along a grid row; it is centred on the river cells (within 2.5 to 4 units) and narrower than
+  them (0.82 x twice the distance from the centre to the nearest non-river cell: stage 7's strip is 3.6 cells wide over cells 4.5 wide).
+  At a fork (stages 8, 11) the arms end in sections whose bank lines meet at shared vertices, and a few triangles close the gap.
+  Piece 4's ripple UVs are planar: u 0 to 1 over the river's x extent, v = (z + 720) / 1440.
+* A coast has a smooth shoreline that touches the land cells' outer corners and bridges the notches (0 to 0.9 cells off their edge,
+  median about 0.5); it matches the contour of the land cells blurred by one cell at the level 0.3 within a tenth of a cell. The ground
+  runs past the land cells to that shoreline at y = 0 and on to a line one cell further out at y = -0.1; the sea's grid begins exactly
+  there (its inner edge cut along that line); the surf is a strip three quads across from the shoreline to three cells out (1.3 cells a
+  quad on stage 4), one quad every 18 to 19 units along. The surf's alpha mask makes its lighter teal (diffuse 0x738C80) transparent on
+  the shoreline, strongest one cell out and gone at three: that, not the sea, is why the water is lighter near the coast and darker
+  further out (the sea layers are uniform: flat normals, no vertex colours; piece 3's third texture has blending 0 and changes nothing).
+* The forest canopy's outline lies slightly inside the forest cells: the contour of the forest cells blurred by one cell at the level
+  0.55 to 0.6, within 0.11 to 0.2 cells. Retail terrains ring forests with field: only 64 of 18,500 forest cells touch another material.
+
 *Bases on the ground.* A base's `y` in `map_stage_nodes` is the terrain's height (world units) at the base's cell, so its model stands on
 the ground (stage 3: base 2 at 76.64 on its hill, the other five at 0); the map does not look the height up itself, so a base moved
 elsewhere floats or sinks unless its `y` follows.
