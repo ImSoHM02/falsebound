@@ -2945,7 +2945,9 @@ status window's stats include it; `game_data_init`, the debug set-ups (`unit_800
   `flags_f` bits 6, 7 and `flags_e` bit 0), the shadow-pass flag (`model_set_shadow_pass`) is `flags_f` bit `3 + t`. Model slots 0 to 19 (the
   battle's other models) then get the fog flag set to whether any placement takes fog and the user flag (`model_set_user_flag`) to whether
   any casts shadows. `joint_mask[t]` is a culling mask of the model's first 32 PObjs (`model_set_pobj_mask`), 0 = no mask. The map reads only
-  the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object.
+  the time-0 bits (`flags_e` bit 1 shown, `flags_f` bit 6 fog, bit 3 shadow, `joint_mask[0]`) and never hides an object
+  over time; a placement whose bit 1 is clear is never drawn on the map (stage 3's placement 7, its long wall, model 5307, has
+  `flags_e = 0x01`).
   The original source declared the two flag bytes as one `u16` of bit-fields (MSB first: 7 visibility bits, 3 fog bits, 3 shadow bits,
   3 unused) and the light `flags` byte as a 4-bit type above 4 option bits: `battle_build_arena` reads the fog bits with one `lhz` and
   reloads the light byte for the type (console-only views in `scene_def.h`, lane C1 2026-10-21).
