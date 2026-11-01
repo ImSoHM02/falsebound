@@ -2860,6 +2860,22 @@ cell grid:
 * The forest canopy's outline lies slightly inside the forest cells: the contour of the forest cells blurred by one cell at the level
   0.55 to 0.6, within 0.11 to 0.2 cells. Retail terrains ring forests with field: only 64 of 18,500 forest cells touch another material.
 
+*Beaches and bridges* (measured on the disc, 2026-11-01):
+* A beach is **wasteland cells (id 4)** along the coast, shown with the wasteland's sand square and its transitions into field (or into
+  id 15 where a stage has no field); on stages 0, 3, 4, 10 and 15 every id-4 cell lies within 5 cells of the water. So a beach plays as
+  wasteland: battles there are fought in arena 4 with the wasteland terrain, and units walk it like any open cell. The minimap paints it
+  pale sand (stage 3: (178, 169, 137); field (71, 72, 46)). The band covers 92 to 100% of the coastal cells on stages 0, 3 and 10 (76% on
+  15), about two thirds of the cells two cells in and a fifth at three; walked inland it is 1 to 5 cells deep, most often 2 or 3, with a
+  wandering inner edge. Stage 4 has only a one-cell band on half its coast (its sandy look elsewhere comes from the tile rule counting water
+  as wasteland), and stage 13's lake has no beach.
+* A bridge (piece 8) is one joint with two meshes, the deck and its sides, the same model on every stage (stage 14's piece is one bridge;
+  7 and 11 hold two, 13 three): 90.2 x 50 model units, so 180 x 100 world units at the map's scale, its deck 0.83 model units above the
+  joint and its posts 1.5 below. Every retail bridge crosses its river square, standing at the banks' height; stage 11's second is turned
+  90 degrees and stretched 1.25 along its length, stage 13's are modelled 1.0 to 1.5 long. The river strip (pieces 2 and 4) runs on under
+  it. The cells under a bridge are id 17, a band three cells wide across the river, and each id-17 component is exactly one bridge; the
+  roads end at the band. Since `map_terrain_at` reads 17 as 3, a bridge cell is a river cell for every rule (arena 3, the river's minimap
+  colour), and since `move_blocked` stops units only on the wall id, units cross a river anywhere: a bridge is only a look.
+
 *Bases on the ground.* A base's `y` in `map_stage_nodes` is the terrain's height (world units) at the base's cell, so its model stands on
 the ground (stage 3: base 2 at 76.64 on its hill, the other five at 0); the map does not look the height up itself, so a base moved
 elsewhere floats or sinks unless its `y` follows.
