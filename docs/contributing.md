@@ -2,13 +2,11 @@
 
 ## Goal
 
-A native PC port of Yu-Gi-Oh! The Falsebound Kingdom (GameCube, USA, `GYFEA4`), built on a decompilation of the game: decomp-toolkit
-(dtk) with objdiff for matching, and Aurora (a GameCube SDK reimplementation) for the port. Static recompilation is out of scope. The REL
+A matching decompilation of Yu-Gi-Oh! The Falsebound Kingdom (GameCube, USA, `GYFEA4`) with decomp-toolkit (dtk) and objdiff, which
+is also the source of a native PC port. The port lives in its own repository
+(`https://github.com/ImSoHM02/Yu-Gi-Oh---The-Falsebound-Kingdom-PC`, placeholder name), which carries this repository as a git
+submodule and builds the game sources with Aurora (a GameCube SDK reimplementation). Static recompilation is out of scope. The REL
 effect modules are decompiled and matched like the rest of the game, not translated or recompiled. Dolphin is the reference emulator.
-
-Feature targets: a native renderer (no emulated GPU), higher resolution, widescreen with HUD anchoring, uncapped frame rates with the
-original fixed-rate game logic, mouse and keyboard, mod support (including adding new monsters without replacing existing ones), and an
-in-game settings menu.
 
 Prefer the USA version (`GYFEA4`). Addresses found online for the PAL version (for example the card table near `0x80186280`) don't apply
 to it.
@@ -65,28 +63,16 @@ under `TARGET_PC` and check the offsets in a self test (`docs/matching-notes.md`
 Small `#ifdef TARGET_PC` edits in game code are allowed for 64-bit layout problems the port finds, when the GameCube branch stays
 unchanged and the match is checked. Plain `sizeof` replacements that keep the match need no guard.
 
-## Port design decisions
-
-- 64-bit build, with load-time struct rebuilds from type descriptors (the `DAT_*` annotations).
-- Typed byte-swap at load; GPU data and keyframe streams stay big-endian; no accessors in game code.
-- Mission scripts and map files are converted at load with a per-opcode layout table.
-- PC saves are PC-native (no GameCube save compatibility).
-- New monsters use 16-bit ids on PC (owner decision 2026-10-31: a cap of 10,000 ids, 9,809 new monsters): the "no monster" marker is
-  `0xFFFF` on PC, and `0xFF` and three ids whose text formulas collide are reserved (`docs/new-monsters.md` section 12). The GameCube
-  build keeps the original 8-bit ids and stays byte-identical (type names that are `u8` there, or `TARGET_PC` blocks).
-- PC saves are version 3 since the larger monster list (37 blocks; a key table maps each new id to its mod's monster). Older PC saves
-  are converted at start, with a backup of the original; builds from before that cannot load a version 3 save.
-- Mods are data only: effect modules (code) are never loaded from a mod; a mod picks and reskins existing effects instead.
-
 ## Repository rules
 
 - Never commit game assets, disc images, extracted content, or original assembly or binaries. Users supply their own disc, verified by
   hash; `game/` holds it and is ignored. Game content that the code reads as data (the event scripts) is not written as C either:
   it sits in a data-only unit with no source file (`game/event_data.c`, like `dolphin/ax/DSPCode.c`), which the console build takes
   from the user's disc.
-- The decompilation and the port are kept separable (they become two repositories later). All port code and port docs live in their own
-  top-level directory. The decomp side (`src/`, `include/`, `config/`, `configure.py`, `tools/`, `docs/`) never depends on the port; the
-  port consumes the decomp sources, not the other way round.
+- The decompilation and the PC port are separate repositories. Nothing here (`src/`, `include/`, `config/`, `configure.py`, `tools/`,
+  `docs/`) depends on the port; the port consumes these sources through a submodule pinned to a commit, not the other way round.
+  Paths written as `port/...` in older docs and source comments name files of the port repository, whose root was this repository's
+  `port/` folder before the split (2026-11-02).
 - Prefer hooks and wrappers on the port side over edits to decomp sources. A port-only change that has to live in a decomp source must be
   small, guarded (`#ifdef TARGET_PC`), and keep the decomp build matching.
-- Port-layer changes are reviewed by the maintainer before merge.
+- The port's own design decisions (64-bit layout, load-time data conversion, saves, mods) are in the port repository's `CONTRIBUTING.md`.

@@ -14,8 +14,8 @@ Classes (per mismatch, against the definition when there is one):
   i  implicit declaration (call to a function with no prototype in scope)
 
 Usage (repo root; the includes and prelude are given on the command line so the decomp side never
-needs to know about the port tree):
-  python tools/decl_check.py --prelude port/include/port_prelude.h --include port/include \
+needs to know about the port tree; <port> is a checkout of the PC port repository):
+  python tools/decl_check.py --prelude <port>/include/port_prelude.h --include <port>/include \
       --include <aurora>/include [--files game|hsd|all|everything] [--cpp] [--show d]
 
 Without --prelude/--include it only sees src/ and include/ (may fail to parse some units).

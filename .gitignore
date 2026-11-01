@@ -42,5 +42,3 @@ compile_commands.json
 CLAUDE.local.md
 .mcp.json
 
-# The Falsebound Kingdom Toolkit (fk_toolkit, formerly fk_modelview) is its own repository, checked out here when present
-/port/toolkit/

@@ -12,8 +12,10 @@ Supported versions:
 
 Status: every function in `main.dol` has C source (matching or functionally equivalent), and `ninja` rebuilds a
 `main.dol` that is byte-identical to the original. The percentages of functions, code and data that match exactly or
-are linked from C are in the progress section below. A native PC port is in progress in this repository under `port/`
-for now.
+are linked from C are in the progress section below. A native PC port built on these sources lives in its own
+repository, [Yu-Gi-Oh---The-Falsebound-Kingdom-PC](https://github.com/ImSoHM02/Yu-Gi-Oh---The-Falsebound-Kingdom-PC) (placeholder
+name), which carries this repository as a git submodule. Paths written as `port/...` in older docs and source comments name files of
+that repository (its root was this repository's `port/` folder until 2026-11-02).
 
 <!-- progress:start -->
 ![matched code](docs/progress/badge-code.svg) ![functions](docs/progress/badge-functions.svg) ![linked code](docs/progress/badge-linked.svg) ![matched data](docs/progress/badge-data.svg) ![effect modules](docs/progress/badge-effect.svg)
