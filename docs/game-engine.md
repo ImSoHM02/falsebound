@@ -2771,7 +2771,7 @@ scenery" above):
 | 6 | **the forests**: a canopy mesh raised over the forest cells and a skirt of tree trunks round its edge (two meshes, joint scale (1, 0.5, 1)) | the stages with forest cells (all but 6, 10, 15, 19, 21); on 16 and 17 corridor details |
 | 1, 3 | **the sea**: two flat layers over the water cells, y = -0.1 and -0.2, translucent (`RENDER_XLU`, no z update), scrolling I8 or CMPR ripple textures repeated 20-21 times over the map, material animations of 14,400 frames (8 minutes at 30 Hz) | 0, 3, 4, 10, 13, 15 |
 | 0 | the surf along the coast: flat at y = 0.05 over the shore's water cells, four textures, a 480-frame material animation | 0, 3, 4, 10, 13, 15 |
-| 2, 4 | **a river**: two flat layers at y = -1 over the river's cells, texture repeats 2 to 5 | 7, 8, 11, 13, 14 (13 also has a lake in 1 and 3, down to y = -98) |
+| 2, 4 | **a river**: two flat strips at y = -1 along the river, grey I8 ripples (piece 2 added on top, piece 4 the water body with its banks faded by a mask), scrolling material animations of 480 and 14,400 frames | 7, 8, 11, 13, 14 (13 also has a lake in 1 and 3, down to y = -98) |
 | 7 | stone walls (masonry textures, mirrored repeat, mipmapped) | 3, 7, 14 |
 | 8 | bridges (one to three joints of 256 x 128 and 128 x 128 CMPR) | 7, 11, 13, 14 |
 | 9 | the sky (4.6 above) | all |
@@ -2835,6 +2835,13 @@ and 19; 7, 8, 11, 13 and 14; 12, 18 and 22.
 ground), cut along the forest's outline, textured with a grass-like canopy repeated 30 x 30 and a second texture 4 x 4 over the map
 (planar UVs); round the outline runs a skirt of vertical quads 2 model units high with a 128 x 64 strip of trunks. Four quads at the
 map's corners (y = -12) set its bounds.
+
+*The water's colour and motion.* Each water layer colours itself: its material's diffuse colour lit by the stage's lights, with its
+ripple textures on top. A river's ripples are grey I8 textures over diffuse 0x4C6666 and 0x404033, so the retail rivers are grey-brown
+(the minimap paints them grey-brown too, stage 7's river cells (111, 105, 95), and the overview paints their beds grey-brown). The sea is
+blue-green because piece 3's ripples are CMPR colour textures; nothing lies under it. All the water moves only by its material animations, which
+scroll the textures: the river's piece 2 every 480 frames (TEX0 translation 0.3 to 0.8 on both axes, TEX1 0 to 1 on v), piece 4 and the
+sea every 14,400 frames (8 minutes), the surf every 480; the scenery slot plays them one frame a tick, looped.
 
 *Bases on the ground.* A base's `y` in `map_stage_nodes` is the terrain's height (world units) at the base's cell, so its model stands on
 the ground (stage 3: base 2 at 76.64 on its hill, the other five at 0); the map does not look the height up itself, so a base moved
