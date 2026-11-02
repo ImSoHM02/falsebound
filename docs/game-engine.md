@@ -535,7 +535,8 @@ Details: [text.h](../include/game/text.h), [text.c](../src/game/text.c).
 `Pad_Query(port, kind, mask)` reads input: kind 0 is held, 1 trigger, 2 repeat, 3 release. The mask uses the HSD bits (d-pad
 1/2/4/8 = left/right/down/up, Z 0x10, R 0x20, L 0x40, A 0x100, B 0x200, X 0x400, Y 0x800, START 0x1000) plus the game's
 stick-as-digital bits (`0x10000-0x80000` main stick up/down/left/right, `0x100000-0x800000` C-stick). Almost all code reads pad
-port 0 only ([pad.h](../include/game/pad.h)).
+port 0 only ([pad.h](../include/game/pad.h)). So does the battle: `battle_update` reads pressed, repeat and held at its top, and
+`battle_turn_step` reads pressed and repeat and, in phases 5 and 8, the main stick (`game_pad_get_stick`). The card menu reads port 0 too.
 
 The analog sticks pass two clamps each frame (2026-10-31). `HSD_PadRenewStatus` first runs HSD's own `HSD_PadClamp` with the defaults
 of `HSD_PadInit` (`default_libinfo_data`: type 0, no shift, maximum 127, minimum 0), a radial clamp: a stick pair longer than 127 is
@@ -1254,7 +1255,23 @@ side can act because all are out of energy. With monsters alive on both sides, t
 so a battle can end with the foe still alive. Score and experience are collected during the fight and applied in the result windows
 (90-step counters). A monster's rating, `((roster ATK + DEF) / 50) * (level * 8 + 100) / 100`, feeds both.
 
+The result stays readable after the battle (2026-11-02): `g_battle.winner` (`battle_get_winner`: side 0, side 1, or 2 for a draw),
+`unk3F4` (0 a side was wiped out, 1 both sides alive and decided by score, -1 no monster alive), and each side's `fled` and `score` hold
+until the next `battle_enter`. Phase 0x83 pops the scene; battles pushed one after another from the debug menu's root (scene -1) run back
+to back. Waiting costs no energy: `battle_can_continue` needs only one monster with energy of at least 1, so a battle in which every turn
+is a wait never ends (the computer player waits 1 turn in 12). Low-level battles tend to end on score: at levels 1-5 (the y01 army
+against its enemy unit 0, both sides played by the computer) every test battle ended out of energy with every monster alive.
+Experience, level-ups, affinity drift and marshal experience are applied to side 0 only (result phases 0x81-0x82); the experience
+windows and the win or lose jingle are side 0's view. `battle_attach_all` recomputes the stats (`army_slot_refresh(..., -1, 0)`) after
+`battle_enter` has set the arena's terrain.
+
 #### The computer player
+
+Who decides a side's turns is that side's `BattleSide.cpu` bit (`battle_side_set_cpu`, `battle_side_is_cpu`). Only title.c writes it:
+`title_enter` sets 0 for side 0 and 1 for side 1, the title's demo 1 and 1; `battle_enter` leaves it as it is, and it is 0 for both
+sides at boot (`.bss`). With side 1's bit off, side 1's monsters get the full command menu: every menu phase works relative to the
+acting side (target masks `side ^ t`, the card list, info, flee, guard, wait, the status-6 limits) and the HUD draws the menu for
+whichever side acts; the buttons are still read from pad port 0 (2.7).
 
 The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both demo sides) works through a priority list, and the first
 rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-8 and only attacks (rule 9; rule 10 when no enemy is alive). All
@@ -1988,7 +2005,12 @@ only certain monsters (`SkillDef.target_mode` 9-11 name `0xA7-0xA9`, `0x67`, `0x
 Challenge mode is scene 2 with the ranking bit (`CardMenu.rank_mode`). `challenge_roster_init` grants a start roster: every monster whose
 `slot_mask` bit 2 is set, the story's start marshals and three of each start-stock card. The player builds a team and then fights up
 to 10 battles (the menu pushes scene 3 and resumes with argument -1). Each is scored (`round_points[0..9]` and a total), and the finished
-team enters `GameData.ranking[5]` (descending score, `RankEntry` 16 bytes).
+team enters `GameData.ranking[5]` (descending score, `RankEntry` 16 bytes). The foes are the debug duels: the card menu's mode 8 calls `debug_duel_setup`
+once per round with `BattleSetup[2][10]` (`0x8015AE80`; set 0 has 7 foes, set 1, the ranking, 10), and any round that is not a win,
+a draw included, ends the run. Challenge battles enter with battle kind 0xC (pushed from scene 2); kind 0x11 belongs to the PREVIEW
+scene 0. Side 0 is built once, at the start (`cmenu_deploy_selected`, init 1), and not rebuilt between rounds, so HP and card uses carry
+over through a run (read from the code). `cmenu_enter(arg)` takes the side from `arg & 0xF`: the debug menu's TEAM-EDIT 1 edits side 1's
+unit (its marshal, its monsters and the owned grid).
 
 Details: [card_menu.h](../include/game/card_menu.h), [save.h](../include/game/save.h).
 
