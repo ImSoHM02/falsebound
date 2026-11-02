@@ -63,6 +63,33 @@ int game_pad_get_stick(s32 port, s32 kind);
 #ifdef TARGET_PC
 /* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
+
+/* Optional hooks (battle.h); NULL keeps the original behaviour. */
+s32 (*battle_pad_port_hook)(s32 side);
+u32 (*battle_pad_mask_hook)(void);
+s32 (*battle_force_end_hook)(void);
+s32 (*battle_hide_menu_hook)(s32 side);
+s32 (*battle_turn_timeout_hook)(s32 side);
+
+/* 1 unless the hide hook hides the command menu of the side of the first monster in actor (a side*8 + monster bit mask). */
+static s32 battle_menu_shown(s32 actor)
+{
+    s32 side;
+    s32 mon;
+
+    if (battle_hide_menu_hook == NULL || battle_mask_pop(&actor, &side, &mon) == 0) {
+        return 1;
+    }
+    return battle_hide_menu_hook(side) == 0;
+}
+
+/* The pad port side's commands are read from (port 0 without a hook). */
+#define BATTLE_PAD(side) (battle_pad_port_hook != NULL ? battle_pad_port_hook(side) : 0)
+/* battle_update's shared reads: the OR over the hook's ports (port 0 only without a hook). */
+#define BATTLE_PAD_SHARED(kind) game_pad_query_ports(battle_pad_mask_hook != NULL ? battle_pad_mask_hook() : 1u, kind, -1)
+#else
+#define BATTLE_PAD(side) 0
+#define BATTLE_PAD_SHARED(kind) game_pad_query(0, kind, -1)
 #endif
 
 /* One popup that passed the visibility test in battle_popups_draw: its index and its position in camera space. */
@@ -1068,9 +1095,9 @@ void battle_update(void)
     ArmySlot* as1;
     u8 u;
 
-    pressed = game_pad_query(0, 1, -1);
-    game_pad_query(0, 2, -1);
-    held = game_pad_query(0, 0, -1);
+    pressed = BATTLE_PAD_SHARED(1);
+    BATTLE_PAD_SHARED(2);
+    held = BATTLE_PAD_SHARED(0);
     if (scene == 8) {
         if ((pressed & 0x1000) || b->order_head > 2) {
             scene_request_pop();
@@ -1505,8 +1532,8 @@ void battle_turn_step(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = battle_side_is_cpu(side);
-    u32 pressed = game_pad_query(0, 1, -1);
-    u32 rep = game_pad_query(0, 2, -1);
+    u32 pressed = game_pad_query(BATTLE_PAD(side), 1, -1);
+    u32 rep = game_pad_query(BATTLE_PAD(side), 2, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;
@@ -1545,6 +1572,19 @@ void battle_turn_step(s32 side, s32 mon)
                 e = battle_menu[0].e;
                 handled = 0;
                 battle_menu_row_build(NULL, side, mon, 0, 0, 0);
+#ifdef TARGET_PC
+                /* turn time limit: take Wait (entry 6, button 0x200) as the menu does; when Wait is disabled (status 6), the computer's choice */
+                if (battle_turn_timeout_hook != NULL && battle_turn_timeout_hook(side) != 0) {
+                    if (battle_menu[0].e[6].enabled) {
+                        b->phase = 0xC;
+                        snd_play(0x9002);
+                    } else {
+                        b->phase = 0x10;
+                        b->timer = 0;
+                    }
+                    return;
+                }
+#endif
                 for (i = 0; i < 7; i++, e++) {
                     if (e->name != NULL && (pressed & e->button) != 0) {
                         if (e->enabled) {
@@ -1580,7 +1620,7 @@ void battle_turn_step(s32 side, s32 mon)
                     }
                 }
                 if (handled == 0 && dbg_overlay_get() == 0) {
-                    stick = game_pad_get_stick(0, 1);
+                    stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                     dx = 0;
                     dy = 0;
                     if (rep & 2) {
@@ -2289,7 +2329,7 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             if (handled == 0 && dbg_overlay_get() == 0) {
-                stick = game_pad_get_stick(0, 1);
+                stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                 dx = 0;
                 dy = 0;
                 if (rep & 2) {
@@ -4473,6 +4513,11 @@ s32 battle_can_continue(void)
     s32 mon;
     s32 alive;
 
+#ifdef TARGET_PC
+    if (battle_force_end_hook != NULL && battle_force_end_hook() != 0) {
+        return 0;
+    }
+#endif
     for (side = 0; side < 2; side++) {
         alive = 0;
         if (b->side[side].fled) {
@@ -7056,7 +7101,11 @@ void battle_draw_hud(void)
             battle_draw_image_u8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
         }
     } else {
+#ifdef TARGET_PC
+        if (b->phase >= 0x13 && b->phase <= 0x16 && battle_menu_shown(b->acting)) {
+#else
         if (b->phase >= 0x13 && b->phase <= 0x16) {
+#endif
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (battle_mask_pop(&mask, &side, &mon) != 0) {
@@ -7085,6 +7134,9 @@ void battle_draw_hud(void)
             } else if (b->hud_40E != 0) {
                 battle_menu_row_build(block, side2, mon2, 2, 1, b->hud_40E);
             }
+#ifdef TARGET_PC
+            if (battle_menu_shown(b->menu_actor))
+#endif
             ui_text_block_draw(block, 0x1D0, 0x80, 0, 1);
         }
         if (b->hud_40E != 0 || b->hud_40F != 0) {
@@ -8028,6 +8080,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     s32 px;
     s32 py;
     s32 i;
+#ifdef TARGET_PC
+    s32 shown = battle_menu_shown(b->menu_actor);
+#endif
 
     row = battle_hud_slot[b->unk3F8];
     mon = b->side[b->unk3F4].monster;
@@ -8048,6 +8103,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
             tmp.monster[i].id = MONSTER_NONE;
         }
     }
+#ifdef TARGET_PC
+    if (shown)
+#endif
     hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
     cmenu_monster_msgs(&tmp.monster[row], b->unk3FC, b->info_row, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_MENU) {
@@ -8060,9 +8118,15 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         b->marker_fade = v > 0 ? v : 0;
     }
     fade_alpha = (b->marker_fade * fade_alpha) / 128;
+#ifdef TARGET_PC
+    if (shown)
+#endif
     if (b->marker_fade != 0) {
         cmenu_draw_info_window(b->unk3FC, b->info_row, px, py, fade_alpha);
     }
+#ifdef TARGET_PC
+    if (shown)
+#endif
     if (b->phase == BATTLE_PHASE_MENU) {
         hud_draw_tile_cursor(0, 0x18, 0x102, 0x18, 0x50, alpha);
     } else {
@@ -8076,6 +8140,12 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         s32 h;
 
         color = alpha | (b->unk3F4 == 0 ? 0x808000 : 0x80008000);
+#ifdef TARGET_PC
+        /* hidden: the frame still slides (ui_box_moving gates the menus), drawn with alpha 0 */
+        if (!shown) {
+            color &= ~0xFF;
+        }
+#endif
         y = 0x15A;
         w = 0x50;
         h = 0x50;
