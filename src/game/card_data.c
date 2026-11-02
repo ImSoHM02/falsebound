@@ -7,17 +7,15 @@
  */
 #include <game/card_data.h>
 #include <stdlib.h>
+#include <game/asset_path.h>
+#include <game/battle.h>
+#include <game/sound_if.h>
+#include <game/unit_8009C110.h>
+#include <sound/driver.h>
 
-/* From game/asset_path.c and the scene state (unit_8009C110); move to their headers when those units are matched. */
-void game_memset(void* ptr, u8 value, u32 size); /* memset */
-int dbg_var_set(int var, int value);             /* GameSysState.debug_var[var] = value */
-int dbg_var_get(int var);                        /* GameSysState.debug_var[var] */
-/* From game/ui.c / battle.c, sound_if.c and the sound driver. */
-s32 battle_side_set_army_slot(s32 a, s32 b);
-int snd_is_active(void);
-int sd_get_volume_a(void);
-int sd_get_volume_b(void);
-int HSD_Rand(void);
+/* HSD_Rand (sysdolphin/baselib/random.c): random.h is not included because it brings Runtime/platform.h, whose MIN, MAX and
+   ABS clash with this file's (its ABS tests x < 0 first). */
+s32 HSD_Rand(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))

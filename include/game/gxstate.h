@@ -300,6 +300,7 @@ void gfx_set_2d_state(void);                                           /* put th
 void gfx_begin_frame(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
 s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
 s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
+u8* mem_copy_words(u8* dst, u8* src, u32 words);                     /* copies `words` 32-bit words, returns the end of dst */
 
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b);
 GameBlend game_blend_get(s32 mode);

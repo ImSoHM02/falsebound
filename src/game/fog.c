@@ -2,12 +2,8 @@
 #include <game/fog.h>
 #include <game/card.h> /* GAME_OFFSETOF */
 #include <sysdolphin/baselib/fog.h>
-
-/* From game/camera.c and game/asset_path.c; move to their headers when those units are matched. */
-void cam_get_projection_mtx44(Mtx44 mtx);             /* reads the current GX projection into mtx */
-void game_obj_destroy(void* obj);             /* class release + destroy of an HSD object */
-int game_obj_ref_dec(void* obj);              /* drops one reference, returns 1 when it was the last */
-void game_memset(void* p, u8 v, u32 n);  /* memset */
+#include <game/asset_path.h>
+#include <game/camera.h>
 
 GameFogState game_fog;
 

@@ -12,23 +12,11 @@
 #include <game/save.h>
 #include <game/sound_if.h>
 #include <string.h>
-
-/* From game/text.c (matched by another worker); move to text.h when that header lands. */
-s32 text_get_message(s32 max_chars, u16* buf, s32 msg);
-s32 text_measure(s32 count, u16* buf, f32* width, f32* height, f32 scale_x, f32 scale_y, f32 spacing);
-void text_draw_codes_at(GXColor* color, s32 count, u16* buf, f32 x, f32 y);
-void text_draw_codes_alpha_at(u8 alpha, s32 count, u16* buf, f32 x, f32 y);
-void text_draw_msg_at(GXColor* color, s32 msg, f32 x, f32 y);
-void text_draw_msg_alpha_at(u8 alpha, s32 msg, f32 x, f32 y);
-
-/* Other callees (units not matched yet). */
-u32 sys_frame_count_get(void);                                                 /* GameSysState.frame_count */
-void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);     /* sprite */
-void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);   /* message window frame */
-void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color);              /* filled rectangle */
-void* save_get_ctx(void);                                              /* SaveCtx of the arena */
-void* game_get_save_payload(u32* size);                                         /* GameData* and the size to save */
-int game_get_story(void);                                                 /* GameData.story */
+#include <game/card_data.h>
+#include <game/hud.h>
+#include <game/text.h>
+#include <game/ui.h>
+#include <game/unit_8009C110.h>
 
 void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
@@ -69,7 +57,7 @@ void save_msg_draw(void)
     SaveCtx* ctx = save_get_ctx();
     int msg = ctx->shown_message;
     u32 anim = (sys_frame_count_get() / 10) % 3;
-    s32 count;
+    int count;
     int arrow = 0;
     u16 buf[0x12C];
     f32 text_w;

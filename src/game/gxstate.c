@@ -3,6 +3,8 @@
 #include <game/sys_init.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/state.h>
+#include <game/asset_path.h>
+#include <game/camera.h>
 #ifdef TARGET_PC
 #include <dolphin/os.h> /* PC: 32-bit handle, see port/docs/prim-handles.md (OSPanic, OSReport) */
 #endif
@@ -37,13 +39,8 @@ const GfxUV s_screen_copy_uv0 = { 0.0f, 0.0f };
 const GfxUV s_screen_copy_uv1 = { 1.0f, 1.0f };
 const GXColor s_gx_copy_clear_color = { 0, 0, 0, 0 };
 
-/* Functions of units that are not matched yet. */
-f32 cam_hud_depth(u32 layer);
-void asset_reset_tex_maps(void);
-s32 asset_bind_texture(GameTexBuf* tex, s32 map, GfxNib* nib);
-void gfx_draw_prim(GfxPrim* prim);
-
 /* Functions of this unit used before their definition. */
+void gfx_draw_prim(GfxPrim* prim);
 void gxcache_z_mode(s32 mode);
 void gxcache_dither(s32 dither);
 void gxcache_line_width(s32 width, s32 offs);
@@ -1105,7 +1102,7 @@ void gfx_draw_prim(GfxPrim* prim)
                 }
             }
             gxcache_tex_count(ntex);
-            asset_bind_texture(tex, 0, nib);
+            asset_bind_texture((TplDescriptor*) tex, 0, (AssetTexMode*) nib);
             gxcache_tev_stage(0, tev);
             gxcache_tev_order(0, mtx, 0);
             cur = extra;
@@ -1118,10 +1115,10 @@ void gfx_draw_prim(GfxPrim* prim)
                         gfx_tex_missing(i);
                         return;
                     }
-                    asset_bind_texture(ltex, i, nib);
+                    asset_bind_texture((TplDescriptor*) ltex, i, (AssetTexMode*) nib);
                 }
 #else
-                asset_bind_texture(*(GameTexBuf**)cur, i, nib);
+                asset_bind_texture((TplDescriptor*) *(GameTexBuf**)cur, i, (AssetTexMode*) nib);
 #endif
                 gxcache_tev_stage(i, (GameTevIn*)(cur + 4));
                 gxcache_tev_order(i, mtx, i);

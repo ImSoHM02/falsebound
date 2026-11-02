@@ -5,6 +5,7 @@
  * frame present/wait functions that main() calls once per frame.
  * See docs/game-structs.md, section 2 and 3.
  */
+#include <stdlib.h>
 #include <dolphin/mtx.h>
 #include <dolphin/vi.h>
 #include <game/asset_path.h>
@@ -26,6 +27,13 @@
 #include <game/hub.h>
 #include <game/ui.h>
 #include <game/unit_8009C110.h>
+#include <game/battle.h>
+#include <game/card_menu.h>
+#include <game/effect_module.h>
+#include <game/event.h>
+#include <game/map.h>
+#include <game/thp.h>
+#include <game/title.h>
 #include <game/fade.h>
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/random.h>
@@ -34,8 +42,6 @@
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
-
-int rand(void);
 
 /* One row of the debug menu: the value slot it edits (also the scene id for rows 0..10) and its Shift-JIS name. */
 typedef struct DebugMenuEntry {
@@ -129,67 +135,12 @@ int card_screen_draw(void);
 void scene_neg_update(void);
 void sys_core_init(void);
 
-/* Functions of units that are not matched yet; move to their headers later. */
-void game_memset(void* ptr, u8 value, u32 size);
-void effect_update(s32 a, s32 b);
-void effect_free_slots(s32 a, s32 b);
-void effect_module_mark_idle(s32 a, s32 b);
-void effect_module_unload(s32 a, s32 b);
-void ui_dash_step(void);
-void ui_boxes_reset(void);
-s32 evt_no_shadow(void);
-s32 evt_is_running(void);
-s32 evt_draw_2d(void);
-s32 evt_draw_3d(void);
-void evt_update(void);
-s32 evt_run(void);
-int evt_stop(void);
-int evt_start(int index);
-void battle_side_set_army_slot(s32 a, s32 b);
-u16 mission_get_required_mask(void);
-
-void map_draw_3d(void);
-void map_exit(void);
-void map_update(void);
-void map_draw_hud(void);
-void hub_exit(void);
-void hub_update(void);
-void hub_draw_hud(void);
-void hub_draw_3d(void);
-void map_enter(s32 arg);
-void battle_popups_draw(void);
-void battle_draw_hud(void);
-void battle_draw_3d(void);
-void battle_update(void);
-void battle_exit(void);
 /* Kind of battle that battle_enter sets up (the first argument). */
 typedef enum BattleKind {
     BATTLE_FROM_MAP = 0xC,
     BATTLE_FROM_MENU = 0xD,
     BATTLE_DEBUG = 0x11
 } BattleKind;
-void battle_enter(BattleKind kind, s32 b, s32 c);
-void cmenu_draw_hud(void);
-void cmenu_draw_3d(void);
-void cmenu_update(void);
-void cmenu_exit(void);
-void cmenu_enter(s32 arg);
-s32 movie_draw(s32 arg);
-s32 movie_get_frame_count(void);
-s32 movie_get_cur_frame(void);
-void movie_update(void);
-void movie_set_audio_on(s32 a);
-void movie_set_paused(s32 a);
-void movie_restart(void);
-void movie_stop(void);
-void movie_shutdown(void);
-void title_draw_hud(void);
-void title_draw_3d(void);
-void title_update(void);
-void title_exit(void);
-void title_enter(s32 arg);
-void movie_init(s32 arg);
-void movie_open(s32 a, s32 b);
 
 void sys_core_init(void)
 {

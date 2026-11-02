@@ -3828,7 +3828,6 @@ done_cfec:
 /* @@BLOCK_8001B0B4@@ map_draw_menu_panels..map_cam_cycle and their file-scope helpers go below this line, highest address first. */
 
 #include <game/fog.h>
-void* map_get_terrain_file(void);
 double fmod(double x, double y);
 
 /* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and

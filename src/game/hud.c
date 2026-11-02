@@ -14,8 +14,13 @@
  */
 #ifndef TARGET_PC
 #define text_draw_codes text_draw_codes_hdr
+#define UI_TEXT_FLOAT_FIRST /* ui_num_printf_alpha: the console view below */
 #endif
 #include <game/hud.h>
+#include <game/asset_path.h>
+#include <game/card_data.h>
+#include <game/ui.h>
+#include <game/unit_8009C110.h>
 #ifdef TARGET_PC
 #define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) text_draw_codes(color, count, codes, x, y, sx, sy, sp)
 #else
@@ -24,7 +29,6 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #define TEXT_CODES text_draw_codes
 #endif
 
-/* Functions of other units (not matched yet). */
 /*
  * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only so).
  * The alpha of ui_num_printf_alpha is an int in its definition; it is declared u8 here because the original call sites pass the
@@ -34,18 +38,9 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
  * declares it with the floats first (same registers: floats in f1-f5, alpha in r4, format in r5) and the calls are
  * written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt, ...). On PC the int prototypes are used: x64 doesn't extend
  * a u8 argument, so the callee would read undefined upper bits of the register; HUD_TEXT then puts the arguments back
- * in the definition's order.
+ * in the definition's order (ui.h's prototype).
  */
-GameTexImage** asset_get_image(u8 group, AssetSub index, int sub);
-void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
-void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
-void ui_draw_frame(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
-u32 sys_frame_count_get(void);
-SkillDef* skill_def_get(int id);
-Formation* formation_get(int side, int formation);
-void ui_draw_icon(int id, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 #ifdef TARGET_PC
-int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 #define HUD_TEXT(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #else
 int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 alpha, const char* fmt, ...);
@@ -1934,7 +1929,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     HudQuad4 q;
     int size;
     int half;
-    GameTexImage** img;
+    TplDescriptor* img;
     f32 ua;
     f32 va;
     f32 ub;
@@ -1955,8 +1950,8 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     }
     half = size / 2;
     img = asset_get_image(0, 0, 7);
-    tw = (f32) (*img)->width;
-    th = (f32) (*img)->height;
+    tw = (f32) img->image->width;
+    th = (f32) img->image->height;
     ua = 144.0f / tw;
     va = 48.0f / th;
     ub = 160.0f / tw;
@@ -2079,7 +2074,7 @@ void hud_draw_picture_framed(int a, u8 group, AssetSub index, int x, int y, int 
 void hud_draw_system_icon(int x, int y, u8 alpha)
 {
     Sprite2D s;
-    GameTexImage** img;
+    TplDescriptor* img;
     f32 w;
     f32 h;
 
@@ -2088,8 +2083,8 @@ void hud_draw_system_icon(int x, int y, u8 alpha)
     s.blend = 0;
     img = asset_get_image(0, 0, 7);
     s.image = img;
-    w = (f32) (*img)->width;
-    h = (f32) (*img)->height;
+    w = (f32) img->image->width;
+    h = (f32) img->image->height;
     s.u0 = 144.0f / w;
     s.v0 = 224.0f / h;
     s.u1 = 96.0f / w;
