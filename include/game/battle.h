@@ -257,6 +257,7 @@ extern u32 (*battle_pad_mask_hook)(void);     /* pad ports (bit n = port n) that
 extern s32 (*battle_force_end_hook)(void);    /* nonzero: battle_can_continue returns 0, so the battle ends and is decided by score (NULL: never) */
 extern s32 (*battle_hide_menu_hook)(s32 side); /* nonzero: side's command menu rows, target markers and formation window are not drawn; their state still updates (NULL: shown) */
 extern s32 (*battle_turn_timeout_hook)(s32 side); /* asked each frame side's command menu waits for input (turn phase 5); nonzero: the monster takes Wait as from the menu (NULL: no limit) */
+extern s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase); /* asked each frame a computer side (BattleSide.cpu set) is in battle_turn_step; nonzero: that frame's buttons read as B (0x200, back) for it; meant for the sub-menu phases 8, 0x13-0x16, 0x7D, 0x7E (NULL: never) */
 #endif
 
 #endif /* GAME_BATTLE_H */
