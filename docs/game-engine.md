@@ -99,7 +99,10 @@ never below 1 HP.
 Third, the draw passes are not pure drawing. The map's HUD pass (`map_draw_hud`) advances the map clock (`map_clock_tick`) and HUD state
 machines. The 3D pass and `cam_update_model_cam` advance camera animations, and `fade_draw` advances the fade. Model animation
 (`model_tick_anim`) runs from both the tick and the draw path, and the 3D pass animates placeholder wall quads for slots with model id
-`0x2710`. Drawing a frame twice would change game state.
+`0x2710`. Drawing a frame twice would change game state. The battle HUD draw keeps logic state too (2026-11-02): `battle_draw_hud` calls
+`battle_menu_row_build`, which sets the command menu's enabled flags (and, for the card group, the skill text and
+`battle_menu_skill_codes`), and `ui_boxes_draw(-1)` counts down the sliding selection frame that `ui_box_moving(-1)` gates phases
+0x7D and 0x7E on; `battle_draw_action_hud` updates `marker_fade` and `hud_rect`.
 
 Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `vi_retrace_callback`,
 so random outcomes depend on elapsed retraces, not on ticks. Neither is ever seeded (both start at 1); `game_init` draws 1,377 values of `HSD_Rand` for the start rosters, so the main loop's first
