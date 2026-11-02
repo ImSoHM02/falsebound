@@ -1265,6 +1265,26 @@ Experience, level-ups, affinity drift and marshal experience are applied to side
 windows and the win or lose jingle are side 0's view. `battle_attach_all` recomputes the stats (`army_slot_refresh(..., -1, 0)`) after
 `battle_enter` has set the arena's terrain.
 
+#### Random draws and timing
+
+Measured 2026-11-02 (per-tick hashes of the battle state and both generators; AI against AI at level 30 on arena 3, a 5,022-tick
+battle). `HSD_Rand` advances 2 times per battle tick at baseline (the two retraces, 1.4), 3 times while an attack runs (phase 0x1A:
+`battle_mon_anim` rolls an idle frame every tick) and 4 to 9 times at turn starts and decisions; building the two teams' stat rolls
+plus the load drew 524. So every tick a human spends in the command menu moves the stream on by two, and the same command on the same
+target taken later rolls different damage (A pressed every 8, 20 or 45 ticks: the first attack left 1,415, 1,400 and 1,392 HP).
+With the same start state and the same pad input on every tick, the battle is identical tick for tick.
+
+The effect modules draw only libc `rand` (981 call sites), never `HSD_Rand`; in the battles measured the `rand` stream did not reach
+the battle logic (a title-demo battle in which effects drew `rand` up to 1,198 times a tick kept every other value identical). The
+modules do decide how long each action lasts: with modules that end at once, a battle diverges from the first attack.
+
+The intro (`battle_update`, `fl.wait_load`) waits until no DVD request is queued, every living monster's sound group is loaded and
+every monster's model alpha has reached 0x80. The monsters fade in one after the other, 8 alpha a tick (16 ticks each). A second
+battle in the same run skips the fade-in, so its intro is about 97 ticks shorter; a battle requested in the first ~100 ticks after
+boot takes 105 ticks to reach scene 3 instead of 30, because the boot's own loads are still running. The game pauses only on the map
+(scene 6, START), never in a battle. The computer switch changes timing too: the HUD fade holds 10 ticks only when the acting side is
+the computer (`hud_hold = 0xA` when `ai != 0`), and phase 0x17 places the camera only for a human side.
+
 #### The computer player
 
 Who decides a side's turns is that side's `BattleSide.cpu` bit (`battle_side_set_cpu`, `battle_side_is_cpu`). Only title.c writes it:
