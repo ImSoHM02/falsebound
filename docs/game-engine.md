@@ -1283,10 +1283,17 @@ modules do decide how long each action lasts: with modules that end at once, a b
 
 The intro (`battle_update`, `fl.wait_load`) waits until no DVD request is queued, every living monster's sound group is loaded and
 every monster's model alpha has reached 0x80. The monsters fade in one after the other, 8 alpha a tick (16 ticks each). A second
-battle in the same run skips the fade-in, so its intro is about 97 ticks shorter; a battle requested in the first ~100 ticks after
+battle in the same run skips the fade-in, so its intro is about 97 ticks shorter (`battle_setup_models` reloads a model only when
+the slot's id differs, so a model still resident from the last battle keeps its finished fade; emptying the six slots with
+`model_empty(slot, MODEL_ID_NONE)` between battles gives every battle the first one's timing exactly); a battle requested in the first ~100 ticks after
 boot takes 105 ticks to reach scene 3 instead of 30, because the boot's own loads are still running. The game pauses only on the map
 (scene 6, START), never in a battle. The computer switch changes timing too: the HUD fade holds 10 ticks only when the acting side is
 the computer (`hud_hold = 0xA` when `ai != 0`), and phase 0x17 places the camera only for a human side.
+
+Battle bookkeeping (2026-11-02): `BattleState.order_head` counts the queue rounds started (0 at `battle_enter`, 1 once the first
+queue is built). `battle_enter` sets `order_pos = 6` but does not clear `order[]`, so the last battle's queue stays there until the
+first rebuild. `roster_before`, `exp_step`, `BattleSide.marshal` and `exp_step_marshal` are written only at the result (phase 0x80 to
+0x81), so before that they hold the previous battle's values.
 
 #### The computer player
 
@@ -2348,7 +2355,8 @@ picks the battle phase `0x45 + effect`: 0 heal (`battle_fx_heal`), 1 revive (`ba
 (`battle_fx_skill_status`), 4 ATK up (`battle_fx_buff`), 5 ATK and energy down (`battle_fx_debuff`), 6 combination, 7 summon (the God
 cards), 8-10 map-only (details and the cards of each code below). The rest of the record is
 `sub_effect`, `value`, `value2`, a start-stock bit, `price` (15 bits), `refill_price` and `max_uses` (3 bits), and an effect module id.
-512 cards can be carried (`GameData.skill_cards`), three equipped per monster.
+512 cards can be carried (`GameData.skill_cards`), three equipped per monster. No retail card has a required level of 0, and the only category-3
+(map-use) cards are 0x3A and 0x3B, the two `--DUMMY--` entries (2026-11-02).
 
 The category says who may carry a card (`cmenu_list_usable_skills`, the card menu's list for one monster): 1-3 anyone (1 the healing and
 revival cards, 2 the other battle items, 3 the map-use cards, of which only the two `--DUMMY--` entries 0x3A and 0x3B exist, see below), 4 a transformation item for the monsters of the 7-rule table `cmenu_fusion_rules` (monster,
