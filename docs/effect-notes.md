@@ -480,6 +480,14 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
   zero; the console gives quotient 0/-1, remainder = dividend). `divscan.py` lists the original's `divw`.
 - **Pointer members** of effect structs are `T* FX_P32 p` (4 bytes on PC, so every view keeps the console layout). Texture
   pointers (`GameTexBuf*`) are handled by the PC build itself. Avoid other pointer members.
+- **Chained work-area parts** (`(FxMotes256bWork*)((u8*)w + 0x2214)`, 28 sites; FXPARTS, 2026-11-02): every part struct has the
+  console size on PC too, so a console offset K places the next part right there as well; nothing to change. Of the 28, 21 use
+  K = sizeof of the part before (`w + 1` would also do), 7 do not (b045, z132, z299, rib, osb (z257), fnp's and ra's second
+  steps): the type before is a shorter view of a longer part, so K must stay. Measure PC sizes the way the PC build
+  compiles a module (its texture-pointer prelude included): without it each `GameTexBuf*` counts 8 bytes and every part looks
+  0x4-0x1C too big. The only effect structs whose PC size differs from the console's are four stack-only argument blocks
+  of inline helpers (`B041Arch`, `B104Arch`, `B131Arch`, `FxBoltPath`: a trailing `Vec* pp` to a stack array), never in a
+  work area.
 - **Scratch sizes:** a body that hands a stack scratch to callees declares it at least as big as the largest callee view. When
   the console frame is smaller (callees write into its padding), pad under `TARGET_PC` only (`FxZ30UpdBScratch`,
   `fx_fn_update`). An undersized scratch crashed the PC self test (`fx_fnp_update`, run 18).
