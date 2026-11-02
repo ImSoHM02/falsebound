@@ -1457,7 +1457,7 @@ pointer (arenas 0-18; arena 19's archive is empty). `battle_build_arena` tints i
 hud_dim, 0, 0x80))`), moves it to (0, 100000, 0) and hides it. Every tick (`battle_update`, not in scene 8) it is shown unless a model
 camera plays or the load wait runs, then put 5 units above the top of the recorded bounds of the first monster of `acting_latch` (else
 `acting`), and hidden when that monster has no centre or bounds; so it points at whoever acts, the computer's monsters included. At the
-result (0x7F) it plays animation set 1 when side 0 won, set 2 when side 0 lost (nothing on a draw), where it last stood. Only the
+result (0x7F) it plays animation set 1 when side 0 won, set 2 when side 0 lost (an open palm, seen in the PC build 2026-11-03; nothing on a draw), where it last stood. Only the
 model's draw, its `model_update` (the main loop updates visible slots only, so a hidden hand does not animate, as in the original under
 a model camera) and `model_is_in_view` read its visible flag; no battle logic reads slot 0x27. The PC build hides it with
 `battle_hide_menu_hook` (the side of the monster it points at) and from 0x7F on with `battle_skip_results_hook`.
