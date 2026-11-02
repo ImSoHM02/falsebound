@@ -1265,7 +1265,7 @@ to back. Waiting costs no energy: `battle_can_continue` needs only one monster w
 is a wait never ends (the computer player waits 1 turn in 12). Low-level battles tend to end on score: at levels 1-5 (the y01 army
 against its enemy unit 0, both sides played by the computer) every test battle ended out of energy with every monster alive.
 Experience, level-ups, affinity drift and marshal experience are applied to side 0 only (result phases 0x81-0x82); the experience
-windows and the win or lose jingle are side 0's view. `battle_attach_all` recomputes the stats (`army_slot_refresh(..., -1, 0)`) after
+windows and the win or lose jingle are side 0's view. `battle_queue_next` calls `battle_can_continue` on every call, before it picks the next actor (and again when a new queue round starts), so anything that ends the battle takes effect before the next turn, not at the end of the round of turns. `battle_attach_all` recomputes the stats (`army_slot_refresh(..., -1, 0)`) after
 `battle_enter` has set the arena's terrain.
 
 #### Random draws and timing
@@ -1301,7 +1301,7 @@ Who decides a side's turns is that side's `BattleSide.cpu` bit (`battle_side_set
 `title_enter` sets 0 for side 0 and 1 for side 1, the title's demo 1 and 1; `battle_enter` leaves it as it is, and it is 0 for both
 sides at boot (`.bss`). With side 1's bit off, side 1's monsters get the full command menu: every menu phase works relative to the
 acting side (target masks `side ^ t`, the card list, info, flee, guard, wait, the status-6 limits) and the HUD draws the menu for
-whichever side acts; the buttons are still read from pad port 0 (2.7).
+whichever side acts; the buttons are still read from pad port 0 (2.7). The bit is read at every turn start (`battle_update`'s acting-side block) and on every tick of the command menu (phase 5), so a side switched to the computer during a battle is taken over from its next menu tick; a side already inside a sub-menu (cards, targets) stays there until it returns to the command menu. `menu_actor` is set only for a human side (phases 2-5, no popups), a few ticks after `acting` changes; with two computer sides it keeps its value from `battle_enter` (0).
 
 The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both demo sides) works through a priority list, and the first
 rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-8 and only attacks (rule 9; rule 10 when no enemy is alive). All
