@@ -2,11 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <game/text.h>
-
-/* From other game units (not matched yet); move to their headers later. */
-u16** asset_get_image(u8 kind, AssetSub sub, int index);                 /* asset_path.c: image entry (first word points at a {height, width} header) */
-int asset_register(u8 kind, AssetSub sub, u8* name, void* table);       /* asset_path.c: registers an asset table */
-f32 cam_hud_depth(int slot);                                      /* camera.c: depth of the slot's camera */
+#include <game/asset_path.h>
+#include <game/camera.h>
 
 /* Message index and text blob (rodata of a data-only unit, see text.h). */
 extern const u32 text_msg_index[];
@@ -54,7 +51,7 @@ u16 text_space_code(void)
 
 void text_register_font(void)
 {
-    asset_register(8, 0, 0, font_image);
+    asset_register(8, 0, 0, (TplPalette*) font_image);
 }
 
 void text_set_depth(int arg)
@@ -208,9 +205,9 @@ int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 
         } else {
             int col = (code % 10) * 24;
             int row = (code / 10 % 10) * 24;
-            u16** image = asset_get_image(8, 0, code / 100);
-            f32 tw = (f32) (*image)[1];
-            f32 th = (f32) (*image)[0];
+            TplDescriptor* image = asset_get_image(8, 0, code / 100);
+            f32 tw = (f32) image->image->width;
+            f32 th = (f32) image->image->height;
 
             cell = 24.0f;
             prim_set_tex_keep_mode((GfxPrim*) &q, (GameTexBuf*) image, 0);

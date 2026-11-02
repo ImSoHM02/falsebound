@@ -82,7 +82,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     static Vec zero = { 0.0f, 0.0f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxFnPWork_z088* fw = (FxFnPWork_z088*)((u8*)ctl + 0x30C);
+    FxFnPWork_z088* fw = (FxFnPWork_z088*)(ctl + 1);
     FxFnUpd2bWork* bw = (FxFnUpd2bWork*)((u8*)fw + 0x254);
     Vec dir;
     s32 i;

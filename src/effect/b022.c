@@ -1091,7 +1091,6 @@ static s32 fx_trail_init_b022(void* unused0, s32 unused1, FxTrailWork* w);
 /* The controller of b022: the wave controller, the effect at +0x30C and the trail work area after it. */
 typedef struct B022Ctl {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ B022Fx fx;
 } B022Ctl;
 

@@ -18,7 +18,6 @@
  */
 typedef struct FxVortexMainWork {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxVortexWork top1;
     /* 0x870 */ FxFnInit2Work top2;
 } FxVortexMainWork;

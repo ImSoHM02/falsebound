@@ -52,7 +52,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec zero = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxFnPWork* fw = (FxFnPWork*)((u8*)ctl + 0x30C);
+    FxFnPWork* fw = (FxFnPWork*)(ctl + 1);
     FxOrbs64UpdWork* ow = (FxOrbs64UpdWork*)((u8*)fw + 0x228);
     FxOrbSet* dw = (FxOrbSet*)((u8*)ow + 0x798);
 #ifdef FNP_MEAN

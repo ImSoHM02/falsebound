@@ -6,6 +6,11 @@
 #include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/lobj.h>
 #include <sysdolphin/baselib/shadow.h>
+#include <game/asset_path.h>
+#include <game/camera.h>
+#include <game/gxstate.h>
+#include <game/math.h>
+#include <game/model.h>
 
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
@@ -17,8 +22,8 @@ typedef enum ShadowProjection {
 } ShadowProjection;
 
 /*
- * Texture descriptor and quad command of the 2D draw layer (game/gxstate.c,
- * not matched yet). light_shadow_prepass fills a Draw2DTex from the shadow map's
+ * Texture descriptor and quad command of the 2D draw layer (GameTexImage and a
+ * GfxPrim with its vertices, gxstate.h). light_shadow_prepass fills a Draw2DTex from the shadow map's
  * HSD_ImageDesc and draws it back over itself as blurred quads.
  */
 typedef struct Draw2DTex {
@@ -63,23 +68,6 @@ typedef struct Draw2DQuad {
     /* 0x38 */ f32 z1;
     /* 0x40 */ f64 unk40;
 } Draw2DQuad; /* size 0x48 */
-
-/* Functions of units that are not matched yet; move to their headers later. */
-HSD_CObj* cam_get_cobj(int slot);
-void game_memset(void* ptr, u8 value, u32 size);
-int model_get_user_flag(int model);
-int model_get_center(int model, Vec3* position);
-HSD_JObj* model_get_joint(int model, int index);
-int model_get_alpha(int model);
-f32 model_get_radius_bounds(int model);
-int model_is_in_view(int model, Vec3* offset, MtxPtr view, f32 scale);
-void gfx_begin_frame(int init);
-void gfx_end_frame(int release);
-int prim_set_blend_mode(Draw2DQuad* quad, int mode);
-int prim_set_tex_keep_mode(Draw2DQuad* quad, Draw2DTex** textures, int index);
-int prim_set_mtx(Draw2DQuad* quad, int count);
-void gfx_draw_prim(Draw2DQuad* quad);
-int math_world_to_view(Vec3* position, MtxPtr view, Vec3* out, f32* depth);
 
 static f32 light_shadow_cull_dist = 0;
 static s32 light_shadow_result = 0;
@@ -900,9 +888,9 @@ int light_shadow_prepass(void)
             quad.vtx_prog_hi = 0;
             quad.next = 0;
             quad.flags |= 0x40000;
-            prim_set_blend_mode(&quad, 0);
-            prim_set_tex_keep_mode(&quad, texlist, 0);
-            prim_set_mtx(&quad, 1);
+            prim_set_blend_mode((GfxPrim*) &quad, 0);
+            prim_set_tex_keep_mode((GfxPrim*) &quad, (GameTexBuf*) texlist, 0);
+            prim_set_mtx((GfxPrim*) &quad, 1);
             quad.color = (GXColor) { 0x80, 0x80, 0x80, 0x08 };
             for (q = 0; q < 40; q++) {
                 f32 half;
@@ -945,22 +933,22 @@ int light_shadow_prepass(void)
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - half;
-                    gfx_draw_prim(&quad);
+                    gfx_draw_prim((GfxPrim*) &quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + prev;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - half;
-                    gfx_draw_prim(&quad);
+                    gfx_draw_prim((GfxPrim*) &quad);
                     quad.x0 = view.x - half;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + prev;
                     quad.y1 = view.y - prev;
-                    gfx_draw_prim(&quad);
+                    gfx_draw_prim((GfxPrim*) &quad);
                     quad.x0 = view.x - prev;
                     quad.y0 = view.y + half;
                     quad.x1 = view.x + half;
                     quad.y1 = view.y - prev;
-                    gfx_draw_prim(&quad);
+                    gfx_draw_prim((GfxPrim*) &quad);
                 }
             }
             gfx_end_frame(0);

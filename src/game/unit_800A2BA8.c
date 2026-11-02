@@ -3,10 +3,9 @@
 #include <sysdolphin/baselib/jobj.h>
 #include <sysdolphin/baselib/particle.h>
 #include <sysdolphin/baselib/psappsrt.h>
-
-/* Functions of units that are not matched yet; move to their headers later. */
-void game_memset(void* ptr, u8 value, u32 size);
-HSD_CObj* cam_get_cobj(s32 slot);
+#include <game/asset_path.h>
+#include <game/camera.h>
+#include <game/unit_800A2BA8.h>
 
 /* 0x620 bytes of particle-system state; nothing else in main.dll refers to it (the REL modules might). */
 u8 particle_work[0x620];

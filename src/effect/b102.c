@@ -38,7 +38,6 @@
 
 typedef struct B102Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxVgWork102 v;
 } B102Work;
 

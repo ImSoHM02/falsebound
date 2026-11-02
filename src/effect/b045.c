@@ -49,7 +49,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxGr45Work* w = (FxGr45Work*)((u8*)ctl + 0x30C);
+    FxGr45Work* w = (FxGr45Work*)(ctl + 1);
     FxMotes256Work* m = (FxMotes256Work*)((u8*)w + 0x373C);
     Vec dir;
     s32 a;

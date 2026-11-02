@@ -43,7 +43,6 @@ static s32 fx_motes256_init_p3(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w);
 
 typedef struct FxG128Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxGrid128Work grid;
 } FxG128Work;
 

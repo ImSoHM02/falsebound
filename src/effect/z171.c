@@ -2019,7 +2019,7 @@ static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 static s32 fx_z171_init_models(void* arg, s32 cmd)
 {
     Z171Ctl* ctl = (Z171Ctl*)arg;
-    Z171Work* w = (Z171Work*)((u8*)ctl + 0x30C);
+    Z171Work* w = (Z171Work*)(ctl + 1);
     s32 used[3] = { 0, 0, 0 };
     s32 mask_a;
     s32 mask_b;
@@ -2100,7 +2100,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec zero = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Z171Ctl* ctl = (Z171Ctl*)arg;
-    Z171Work* w = (Z171Work*)((u8*)ctl + 0x30C);
+    Z171Work* w = (Z171Work*)(ctl + 1);
     Vec p[4];
     Vec dir;
     Vec pos;

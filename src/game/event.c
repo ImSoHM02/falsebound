@@ -56,9 +56,6 @@ int text_newline_code(void); /* TextState.newline_code */
 extern u8 evt_commands[];
 extern u16 evt_offsets[];
 
-/* From other game units (not matched yet); move to their headers later. */
-int sys_scene_get(int which); /* unit_8009C110.c: scene getter (1: current scene) */
-
 /* The script commands (the handler table evt_cmd_table is indexed by the first byte of a command). */
 u8* evt_cmd_no_shadow(u8* pc, int* wait);
 u8* evt_cmd_mark(u8* pc, int* wait);

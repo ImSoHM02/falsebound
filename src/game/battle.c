@@ -9,6 +9,8 @@
 #define UI_TEXT_FLOAT_FIRST
 /* battle_cam_place passes its frame count to cam_fx_start as a full int (camera.h says u16): the console build sees an s32 view, see below. */
 #define cam_fx_start cam_fx_start_hdr
+/* game_pad_get_stick returns s8 (pad.h); the console build sees an int view, see below. */
+#define game_pad_get_stick game_pad_get_stick_hdr
 #endif
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
@@ -37,6 +39,7 @@
 #include <game/fade.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
+#include <game/pad.h>
 #ifdef TARGET_PC
 #define BATTLE_NUM_C(flags, x, y, w, h, sp, color, fmt, ...) ui_num_printf(flags, color, fmt, x, y, w, h, sp, ##__VA_ARGS__)
 #define BATTLE_NUM_A(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
@@ -50,12 +53,13 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
    behave the same. */
 #undef cam_fx_start
 int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
+/* Console view of game_pad_get_stick (pad.c) returning int: the battle code reads the stick as a plain int and sign-extends it at
+   the use, so pad.h's s8 prototype (an extsb right after the call) does not match here. The value is the same: pad.c returns the
+   s8 already sign-extended in r3. On PC pad.h's prototype is used (x64 does not extend a returned s8). */
+#undef game_pad_get_stick
+int game_pad_get_stick(s32 port, s32 kind);
 #endif
 
-/* Pad queries (defined in pad.c, see game/pad.h). The battle code reads the stick as a plain int and sign-extends at the use, so a pad.h s8 prototype
-   (extsb right after the call) would not match here. */
-int game_pad_get_stick(s32 port, s32 kind);
-u32 game_pad_query(s32 port, s32 kind, u32 bits);
 #ifdef TARGET_PC
 /* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
@@ -423,19 +427,19 @@ void battle_build_arena(s32 arena_id, s32 story)
             light_set_ambient(i, lf, &l->color);
             break;
         case 2:
-            light_set_infinite(i, lf, &l->color, (Vec3*) &l->pos);
+            light_set_infinite(i, lf, &l->color, &l->pos);
             break;
         case 3:
-            light_set_point(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightPointDesc*) l->desc);
+            light_set_point(i, lf, &l->color, &l->pos, (HSD_LightPointDesc*) l->desc);
             break;
         case 4:
-            light_set_point_attn(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightAttn*) l->desc);
+            light_set_point_attn(i, lf, &l->color, &l->pos, (HSD_LightAttn*) l->desc);
             break;
         case 5:
-            light_set_spot(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightSpotDesc*) l->desc);
+            light_set_spot(i, lf, &l->color, &l->pos, &l->interest, (HSD_LightSpotDesc*) l->desc);
             break;
         case 6:
-            light_set_spot_attn(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightAttn*) l->desc);
+            light_set_spot_attn(i, lf, &l->color, &l->pos, &l->interest, (HSD_LightAttn*) l->desc);
             break;
         }
     }

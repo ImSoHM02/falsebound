@@ -41,7 +41,6 @@
 /* The controller and b023's work area (+0x30C). */
 typedef struct FxB023Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxScr23Top b;
 } FxB023Work;
 

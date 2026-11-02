@@ -6,13 +6,10 @@
 #include <game/dvd_file.h>
 #include <game/sound_if.h>
 #include <sound/driver.h>
+#include <game/card_data.h>
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
-
-/* From game/card_data.c (not matched yet): store the volume options in the save state. */
-int game_set_sound_a(u8 volume);
-int game_set_sound_b(u8 volume);
 
 /* Cue file name stems by kind (snd_load_cues builds "sd_intr/<stem>%03d.bin"). */
 char* snd_cue_stems[4] = { "m", "item", "etc", NULL };

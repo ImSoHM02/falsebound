@@ -211,7 +211,6 @@ typedef struct FxS80BScratch {
 /* b027's controller and its two work areas. */
 typedef struct FxB027Top {
     /* 0x0000 */ FxWaveCtl ctl;
-    /* 0x02D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x030C */ FxScr80Top beam;
     /* 0x41B4 */ FxS80BWork part;
 } FxB027Top;

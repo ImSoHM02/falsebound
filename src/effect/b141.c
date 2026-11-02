@@ -45,7 +45,6 @@ static s32 fx_dp1b_init(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w);
  */
 typedef struct FxB141Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxDP1Work dp;
     /* 0x2EE8 */ FxDP1bWork dpb;
 } FxB141Work;

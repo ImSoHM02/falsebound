@@ -1,19 +1,17 @@
 #include <game/math.h>
 
 #include <dolphin/mtx.h>
+#include <game/camera.h>
 
 /*
  * The game calls these libm functions through plain externs. <math.h> would
  * pull in an inline sqrtf (math_ppc.h) that is C++-mangled, which the original
- * does not have, so they are declared here, together with the camera functions
- * from camera.c.
+ * does not have, so they are declared here.
  */
 float sinf(float x);
 float cosf(float x);
 float atan2f(float y, float x);
 double __frsqrte(double x);
-MtxPtr cam_get_view_mtx_ptr(void);
-void cam_copy_inv_view_mtx(Mtx out);
 
 /*
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so

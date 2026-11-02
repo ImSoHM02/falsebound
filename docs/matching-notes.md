@@ -92,6 +92,7 @@ Full text: MN5; 8.2.
 ## 6. Headers and shared types
 
 - Game types are in `include/game/<unit>.h`, evidence in `docs/game-structs.md`. A prototype's types affect callers, so change a shared prototype only with the orchestrator and re-check dependents.
+- Cross-file prototypes come from the defining unit's header (DECLTIDY, 2026-11-02: 248 local copies removed, no match lost). What moved codegen: a `void`/`int` return or an `int`/`s32` parameter difference did not; an `s32` local that takes an `int` return did (`save_msg_draw`: `s32 count = text_get_message(...)` 99.41 until `count` became `int`, the s32-versus-int copy kind); a returned `s8` against an `int` view adds an `extsb` after the call (`battle_turn_step` keeps a console-only view). `<sysdolphin/baselib/random.h>` brings `Runtime/platform.h`'s `MIN`/`MAX`/`ABS`, which clash with a unit's own macros (card_data.c declares `HSD_Rand` itself).
 - `include/game/hsd/jobj.h` (keep the file name) wraps Melee's header with this game's assert lines (2 lower than Melee's); add other accessors there. HSD asserts take explicit line numbers that differ from Melee's in every file; assert strings in `.data` reveal original identifiers.
 - Use array shapes the code shows (`MapUnit units[3][8]`); a colour used as `u32` and `GXColor` is a union; Shift-JIS text is written as hex escapes.
 - Archive and file-image structs: mark them, add `DAT_*` annotations (PC rules 3, 4).

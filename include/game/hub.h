@@ -26,6 +26,7 @@
 #include <game/card.h>
 #include <game/dvd_file.h>
 #include <game/gxstate.h>
+#include <game/hud_types.h>
 
 /* Bits of HubScene.flags (tested with TestBit). */
 #define HUBFLAG_START_MISSION 0x00000001 /* bit 0: push the map scene for the selected mission */
@@ -51,31 +52,6 @@ typedef struct HubFade {
     /* 0x0C */ u8 step;   /* alpha change per frame */
     /* 0x0D */ u8 pad[3];
 } HubFade;                /* size 0x10 */
-
-/*
- * Sprite2D (hud_types.h) with the three byte fields at +0xE..+0x13 named: the
- * arguments of the image lookup asset_get_image(group, index, sub).
- */
-typedef struct HubSprite {
-    /* 0x00 */ u32 flags;
-    /* 0x04 */ u32 draw_count;
-    /* 0x08 */ GameTexImage** image;
-    /* 0x0C */ u8 unkC;
-    /* 0x0D */ u8 blend;
-    /* 0x0E */ u8 group;
-    /* 0x0F */ u8 index;
-    /* 0x10 */ s32 sub;
-    /* 0x14 */ f32 u0;
-    /* 0x18 */ f32 v0;
-    /* 0x1C */ f32 u1;
-    /* 0x20 */ f32 v1;
-    /* 0x24 */ u8 color[4];
-    /* 0x28 */ f32 x;
-    /* 0x2C */ f32 y;
-    /* 0x30 */ f32 unk30;
-    /* 0x34 */ f32 w;
-    /* 0x38 */ f32 h;
-} HubSprite; /* size 0x3C */
 
 /* Gradient bar of the sound options window: four coloured vertices (the volume gauge). */
 typedef struct HubBar {
@@ -150,14 +126,14 @@ typedef struct HubScene {
     /* 0x022 */ u8 ui_alpha;    /* fade level of the screen frame and labels */
     /* 0x023 */ u8 text_alpha;  /* fade level of the intro text */
     /* 0x024 */ HubFade fade;
-    /* 0x034 */ HubSprite bg;   /* background picture */
+    /* 0x034 */ Sprite2D bg;    /* background picture */
     /* 0x070 */ u8 pad70[4];
     /* 0x074 */ s32 unk74;
     /* 0x078 */ s32 unk78;
     /* 0x07C */ u32 icon_mask;  /* which of the 20 location icons are shown (script opcodes 37 and 38) */
     /* 0x080 */ u8 blink;       /* alpha of the location icons, pulses with the frame counter */
     /* 0x081 */ u8 pad81[3];
-    /* 0x084 */ HubSprite icon; /* the sprite drawn once for every shown location icon */
+    /* 0x084 */ Sprite2D icon;  /* the sprite drawn once for every shown location icon */
     /* 0x0C0 */ u8 padC0[4];
     /* 0x0C4 */ u32 info_flags; /* info window (message 0x583) */
     /* 0x0C8 */ u32 unkC8;

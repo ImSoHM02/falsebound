@@ -20,82 +20,13 @@
 #include <game/pad.h>
 #include <game/text.h>
 #include <game/hub.h>
-
-
-/*
- * Functions of other units (not matched yet). ui_draw_frame_alpha and ui_draw_icon_alpha take the
- * alpha last: the call sites only match when the alpha is evaluated after the floats.
- */
-int TestBit(u32 flags, int bit);
-int step_up_u8(u8* p, u8 limit, u8 step);
-int step_down_u8(u8* p, u8 limit, u8 step);
-f32 hud_draw_msg_centered(int x, int y, int a, int b, GXColor* color, int msg);
-void hud_draw_msg_wrapped(int x, int y, int a, int b, int c, GXColor* color, int msg);
-void hud_draw_sprite(HubSprite* s);
-void hud_draw_bar(HubBar* bar, void* arg);
-void hud_draw_fade(HubFade* fade);
-void hud_panel_draw(HudPanel* panel);
-void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg);
-void hud_panel_init(HudPanel* panel, int x, int y, int alpha);
-int map_script_fetch(HubScript* s);
-int map_script_offset_to_index(u16 offset);
-HubCmd* map_script_cmd(int index);
-MissionScript* map_get_script(void);
-void* map_get_world_file(void);
-void* map_get_terrain_file(void);
-void dbg_format_flags(int a, int b, u32 flags);
-void hud_draw_tile_cursor(int layer, int x, int y, int w, int h, u8 alpha);
-void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
-void ui_draw_icon_alpha(int id, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
-void ui_frame_set_palette(int a, int b, int c, int d, int e);
-void ui_font_set_palette(int a, int b, int c, int d);
-GameTexImage** asset_get_image(u8 group, AssetSub index, int sub);
-int asset_release(u8 kind, AssetSub sub);
-s32 asset_load(u8 kind, AssetSub sub, int id);
-void snd_play(int id);
-int snd_get_vol_a(void);
-void snd_set_vol_a(int v);
-int snd_get_vol_b(void);
-void snd_set_vol_b(int v);
-int snd_get_stereo(void);
-void snd_set_stereo(int v);
-u8 fn_800A6D40(void);
-int game_set_unk25B(u8 v);
-int game_get_story_clear(void);
-int game_set_story_clear(u8 v);
-u32 game_get_flags(void);
-int game_set_flags(u32 v);
-int game_get_story(void);
-int game_get_mission(void);
-int mission_get_stage(void);
-ArmySlot* army_slot_get(s32 side, int slot);
-Formation* formation_get(int side, int formation);
-void dbg_var_set(int scene, int value);
-void scene_request_replace(int scene, int arg);
-void scene_request_push(int scene, int arg);
-void card_screen_start(int mode);
-int card_screen_step(void);
-void card_screen_draw(void);
-void evt_start_id(u32 id);
-int evt_is_running(void);
-void evt_talk(int a, int b, int c, int d, int e);
-int evt_window_busy(int a);
-int evt_portrait_selected(void);
-int evt_start(int index);
-int evt_stop(void);
-void roster_init_from_def(int level, const MonsterDef* def, MonsterRoster* roster);
-const MonsterDef* monster_def_get(int id);
-MonsterRoster* roster_get(int side, int id);
-void monster_set_owned(int side, int id, int flag);
-void skill_card_add(int id);
-void start_unit_give(int id);
-void marshal_set_army_slot(int side, int id, int v);
-void marshal_set_unlocked(int side, int id, int v);
-void roster_set_formation(int side, int id, int v);
-int monster_card_number(int id);
-void mission_setup_player(void);
-void mission_setup_enemy(void);
-u32 sys_frame_count_get(void);
+#include <game/asset_path.h>
+#include <game/card_data.h>
+#include <game/event.h>
+#include <game/hud.h>
+#include <game/sound_if.h>
+#include <game/ui.h>
+#include <game/unit_8009C110.h>
 
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
@@ -389,12 +320,12 @@ static void hub_draw_icons(HubScene* hh)
     i = 0;
     for (; i < HUB_ICON_COUNT; i++, ic++) {
         if (TestBit(hh->icon_mask, i)) {
-            GameTexImage** img = asset_get_image(0, 2, ic->image);
+            TplDescriptor* img = asset_get_image(0, 2, ic->image);
             f32 fw;
             f32 fh;
             hh->icon.image = img;
-            fw = (f32)(*img)->width;
-            fh = (f32)(*img)->height;
+            fw = (f32)img->image->width;
+            fh = (f32)img->image->height;
             hh->icon.x = -320.0f + (f32)ic->x;
             hh->icon.y = -240.0f + (f32)ic->y;
             hh->icon.w = fw;
@@ -512,13 +443,13 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
             g_hub_script.pc = 0;
             g_hub_script.mode = 0;
             g_hub_script.sp = 0;
-            g_hub_script.cmd = map_script_cmd(0);
+            g_hub_script.cmd = (HubCmd*) map_script_cmd(0);
             game_set_flags(game_get_flags() | 1);
         } else {
             g_hub_script.mode = 2;
             g_hub_script.pc = g_hub_script.entry_a;
             g_hub_script.sp = 0;
-            g_hub_script.cmd = map_script_cmd(g_hub_script.pc);
+            g_hub_script.cmd = (HubCmd*) map_script_cmd(g_hub_script.pc);
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
     }
@@ -536,7 +467,7 @@ void hub_script_step(void)
     int story;
     int mission;
 
-    op = map_script_fetch(&g_hub_script);
+    op = map_script_fetch((MapScriptCtx*) &g_hub_script);
     dbg_format_flags(0x19, 0xC, game_get_flags());
     g_hub.flags2 &= ~1;
     switch (op) {
@@ -712,9 +643,9 @@ void hub_script_step(void)
     case 43: {
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
-            asset_load(5, (AssetSub)c->arg.w[0], c->arg.w[0]);
+            asset_load(5, c->arg.w[0], c->arg.w[0]);
         } else {
-            asset_load(1, (AssetSub)c->arg.w[0], monster_card_number(c->arg.w[0]));
+            asset_load(1, c->arg.w[0], monster_card_number(c->arg.w[0]));
         }
         g_hub_script.pc++;
         break;

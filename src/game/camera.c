@@ -4,21 +4,12 @@
 #include <math.h>
 #include <sysdolphin/baselib/aobj.h>
 #include <sysdolphin/baselib/wobj.h>
-
-/* Functions of units that are not matched yet; move to their headers later. */
-void math_mtx_look_dir(Vec* dir, Mtx out);
-void math_dir_to_euler(Vec* dir, Vec* out);
-s32 sys_frame_retraces_get(void);
-HSD_CObj* model_get_cobj(s32 model);
-s32 model_stop_cam_anim(s32 model);
-HSD_CObj* model_start_cam_anim(s32 model, s32 anim_set, f32 start, f32 rate);
-void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* rot2);
-s32 light_end(s32 light);
-s32 light_begin(s32 light);
-s32 light_restore(s32 light, CamLightSave* saved);
-void* light_get(s32 light);
-f32 math_sin(s32 angle);
-void game_memset(void* ptr, u8 value, u32 size);
+#include <game/asset_path.h>
+#include <game/light.h>
+#include <game/math.h>
+#include <game/model.h>
+#include <game/sin.h>
+#include <game/unit_8009C110.h>
 
 /* Default descriptors; the camera slots are built from copies of these (cam_init and the two slot builders). */
 static const HSD_WObjDesc cam_eye_3d = { NULL, { 150.0f, 15.0f, 0.0f }, NULL };
@@ -488,7 +479,7 @@ int cam_pop(void)
     HSD_CObjSetViewportf(cobj, &save->viewport);
     light_end(-1);
     for (i = 0; i < CAM_LIGHT_COUNT; i++) {
-        light_restore(i, &save->lights[i]);
+        light_restore(i, (GameLight*) &save->lights[i]);
     }
     light_begin(-1);
     ok = 0;

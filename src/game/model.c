@@ -36,23 +36,16 @@
 #include <sysdolphin/baselib/mtx.h>
 #include <sysdolphin/baselib/pobj.h>
 #include <sysdolphin/baselib/tobj.h>
-
-/* Functions of units that are not matched yet; move to their headers later. */
-void game_memset(void* dst, u8 value, u32 size);
-f32 math_sin(s32 angle); /* sine of a 16 bit angle */
-s32 monster_get_size(s32 model_index, Vec* out);
-s32 monster_slot_mask_bit(s32 model_index, s32 kind);
-s32 sys_frame_retraces_get(void); /* retraces per logic frame */
+#include <game/asset_path.h>
+#include <game/card_data.h>
+#include <game/sin.h>
+#include <game/unit_8009C110.h>
 
 /* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse address order, see the top. */
 HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
 int model_mobj0_load(HSD_MObj* mobj, HSD_MObjDesc* desc);
 
 extern ModelSlot* g_model_building;
-extern s32 asset_load_mode; /* loader mode of model_load / model_load_scene (0 = one file per model, 1 and 2 = bundled) */
-s32 monster_from_card_number(s32 model_id);
-const ArenaDef* arena_def_get(s32 arena);
-const StageDef* stage_def_get(s32 stage);
 extern u32* g_arena_scene_offsets[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
 extern u32* g_stage_scene_offsets[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
 extern s32 g_model_pass_active;
@@ -413,7 +406,7 @@ s32 model_load(s32 slot, s32 model_id)
     switch (m->category) {
     case 0:
         dest = (void*) ((uintptr_t) game_arena_base + 0x170000 + (uintptr_t) (slot << 19) - 0x8000);
-        switch (asset_load_mode) {
+        switch (asset_load_mode.mode) {
         case 0:
             snprintf(name, sizeof(name), "m%03d.dat", model_id);
             break;
@@ -437,7 +430,7 @@ s32 model_load(s32 slot, s32 model_id)
         }
         break;
     case 1:
-        switch (asset_load_mode) {
+        switch (asset_load_mode.mode) {
         case 1:
             model_empty(slot, MODEL_ID_NONE);
             return 0;
@@ -2880,7 +2873,7 @@ s32 model_get_bounds(s32 slot, Vec* out)
     if (m == NULL) {
         return 0;
     }
-    if (model_get_center(slot, &center) != 0 && monster_get_size(m->model_index, &half) != 0) {
+    if (model_get_center(slot, &center) != 0 && monster_get_size(m->model_index, &half.x) != 0) {
         half.x *= 0.5f;
         half.y *= 0.5f;
         half.z *= 0.5f;
@@ -2955,7 +2948,7 @@ f32 model_get_radius(s32 slot)
     if (m == NULL) {
         return -1.0f;
     }
-    if (monster_get_size(m->model_index, &size) != 0) {
+    if (monster_get_size(m->model_index, &size.x) != 0) {
         radius = 1.0f;
         size.x *= 0.5f;
         size.y *= 0.5f;

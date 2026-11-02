@@ -59,6 +59,12 @@ typedef struct PushEntry {
 } PushEntry;
 
 /* Prototypes of this unit (names are the symbols.txt names). */
+/* The map scene's entry points (the scene dispatch in unit_8009C110.c calls them). */
+void map_enter(int resume);
+void map_exit(void);
+void map_update(void);
+void map_draw_3d(void);
+void map_draw_hud(void);
 int map_push_units_apart(void);
 void map_fx_update(void);
 void map_dust_init(void);

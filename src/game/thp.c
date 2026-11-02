@@ -2,9 +2,6 @@
  * The movie (THP) player, 0x800CAF74-0x800CCF1C. Built with -inline off,deferred
  * and the functions in descending address order (docs/matching-notes.md).
  * include/game/thp.h describes the state and what each function does.
- *
- * Functions of other units are declared here, not through their headers, so this
- * file does not depend on them.
  */
 #include <dolphin/ai.h>
 #include <dolphin/gx.h>
@@ -15,20 +12,14 @@
 #include <game/sys_init.h>
 #include <game/thp.h>
 #include <string.h>
+#include <game/asset_path.h>
+#include <game/gxstate.h>
+#include <game/model.h>
+#include <game/sound_if.h>
+#include <game/text.h>
 
 #define MOVIE() ((MoviePlayer*) (game_arena_base + MOVIE_ARENA_OFFSET))
 
-int tex_slot_capture(s32 slot, u8 clear, u8 sync);
-void gfx_set_z_mode(s32 mode);
-void gfx_cmd_alpha_update(uintptr_t alpha);
-void gfx_cmd_color_update(uintptr_t color);
-void gfx_invalidate_hsd_state(void);
-void gfx_set_2d_state(void);
-u8* mem_copy_words(u8* dst, u8* src, u32 words);
-int snd_get_stereo(void);
-void game_memset(void* dst, u8 value, u32 size);
-void game_fill_words(u32* dst, u32 value, u32 count);
-void mem_copy_bytes(void* dst, void* src, u32 size);
 void movie_on_frame_read(DvdRequest* req, int ok);
 void movie_on_header_read(DvdRequest* req, int ok);
 int movie_queue_reads(int n);
@@ -641,7 +632,7 @@ int movie_set_volume(int fade, f32 volume)
     s->fade_left = ((fade > 0 ? fade : 0) < 60000) ? (fade > 0 ? fade : 0) : 60000;
     if (s->fade_left != 0) {
         s->fade_left = s->fade_left << 5;
-        s->vol_step = (s->vol_target - s->vol_cur) / (f32) (s32) s->fade_left;
+        s->vol_step = (s->vol_target - s->vol_cur) / (f32) s->fade_left;
     } else {
         s->vol_cur = s->vol_target;
     }

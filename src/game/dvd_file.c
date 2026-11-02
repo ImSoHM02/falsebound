@@ -8,9 +8,7 @@
 #include <game/dvd_file.h>
 #include <game/sys_init.h>
 #include <string.h>
-
-/* From game/asset_path.c; move to its header when that unit is matched. */
-void game_memset(void* ptr, u8 value, u32 size); /* memset */
+#include <game/asset_path.h>
 
 int dvd_file_exists(const char* path)
 {

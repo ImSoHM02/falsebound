@@ -48,7 +48,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxBurstP2* p = (FxBurstP2*)((u8*)ctl + 0x30C);
+    FxBurstP2* p = (FxBurstP2*)(ctl + 1);
     FxBurstQ* q = (FxBurstQ*)((u8*)p + 0x1648);
     Vec dir;
     s32 ha;

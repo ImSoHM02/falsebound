@@ -87,7 +87,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxChainTop* c = (FxChainTop*)((u8*)ctl + 0x30C);
+    FxChainTop* c = (FxChainTop*)(ctl + 1);
     FxCh125Work* w = (FxCh125Work*)((u8*)c + 0x2A50);
     Vec dir;
     s32 t0;

@@ -13,9 +13,7 @@
 #include <game/dvd_file.h>
 #include <game/sys_init.h>
 #include <string.h>
-
-/* From game/card_data.c (not matched yet): picture id to archive member index (0xBB when unknown). */
-int monster_from_card_number(int id);
+#include <game/card_data.h>
 
 /*
  * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the

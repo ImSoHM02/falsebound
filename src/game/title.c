@@ -26,10 +26,6 @@
 #include <game/sin.h>
 #include <sysdolphin/baselib/random.h>
 
-/* From other game units (not matched yet); move to their headers later. */
-int sys_scene_get(int which);                      /* unit_8009C110.c: scene getter (1: current scene) */
-u8* mem_copy_words(u8* dst, u8* src, u32 words);   /* gxstate.c: copies words */
-
 #ifdef TARGET_PC
 TitleState title_state; /* not static on PC: the mouse selects the menu item under the pointer (port/src/port_mouse_game.c, port/docs/mouse.md) */
 #else
@@ -671,7 +667,7 @@ void title_update(void)
                         break;
                     }
                     model_set_color_b(slot, 0, &c);
-                    model_set_pos(slot, (Vec*) &pos);
+                    model_set_pos(slot, &pos);
                     if (c.r == 0) {
                         model_set_visible(slot, 0);
                     }

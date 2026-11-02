@@ -8,32 +8,21 @@
 #include <sysdolphin/baselib/initialize.h>
 #include <sysdolphin/baselib/memory.h>
 #include <sysdolphin/baselib/video.h>
-
-/* Functions of units that are not matched yet; move to their headers later. */
-void movie_shutdown(void);
-void snd_shutdown(void);
-void dvd_loader_shutdown(void);
-void text_init(void);
-void snd_reset_state(void);
-void game_data_init(void);
-void rank_clear(void);
-void dvd_loader_init(void);
-void asset_init(void);
-void game_pad_init(void);
-void cam_init(void);
-void light_init(void);
-void fog_init(void);
-void model_init_all(void);
-void particle_init(void);
-void effect_module_init(void);
-void sys_core_init(void);
-void text_register_font(void);
-void model_create(s32 index);
-void tex_slot_main_init(s32 arg);
-void tex_slots_init_scratch(void);
-void snd_init(void);
-s32 asset_load(u8 kind, AssetSub sub, int id);
-void scene_switch(s32 a, s32 b);
+#include <game/asset_path.h>
+#include <game/camera.h>
+#include <game/card_data.h>
+#include <game/dvd_file.h>
+#include <game/effect_module.h>
+#include <game/fog.h>
+#include <game/gxstate.h>
+#include <game/light.h>
+#include <game/model.h>
+#include <game/pad.h>
+#include <game/sound_if.h>
+#include <game/text.h>
+#include <game/thp.h>
+#include <game/unit_8009C110.h>
+#include <game/unit_800A2BA8.h>
 
 void game_shutdown(void)
 {

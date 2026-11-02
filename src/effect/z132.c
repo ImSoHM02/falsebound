@@ -1496,7 +1496,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec zero = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Z132Ctl* ctl = (Z132Ctl*)arg;
-    Z132Beam* w = (Z132Beam*)((u8*)ctl + 0x30C);
+    Z132Beam* w = (Z132Beam*)(ctl + 1);
     Z132Col* w2 = (Z132Col*)((u8*)w + 0x3584);
     Vec pt[2];
     Vec dir;
