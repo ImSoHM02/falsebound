@@ -142,6 +142,7 @@ Full text: MN7 (debugger: MN4b).
 The seven PC port rules in `docs/contributing.md` apply to all new code; matching wins. Full text: MN8.
 - `uintptr_t` is `unsigned int`, `u32` `unsigned long` under CodeWarrior: after a swap check objdiff and cast each operand (`(uintptr_t)base + K + (uintptr_t)(slot << 19)`).
 - A copy of a struct with pointers must not be a console-sized byte blob (`CamLightSave` dropped the map's lights on 64-bit): type it with the source's members under `#ifdef TARGET_PC`, keep the blob in `#else`, check the offsets in a self test.
+- Effect structs keep the console layout on PC (`FX_P32`, the PC build's texture-pointer prelude), so console byte offsets into a work area (`(u8*)w + 0x2214`) are right there too; measure effect struct sizes with that prelude (`docs/effect-notes.md` section 7, FXPARTS).
 - Division or remainder by a variable that can be 0 traps on x64: `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` (`include/game/gdiv.h`; effects `FX_DIV`/`FX_MOD`), byte-identical on CodeWarrior; sites in `docs/game-engine.md` 7.1.
 
 ## 9. Library phase (done; log: library sections)
