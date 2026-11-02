@@ -73,6 +73,7 @@ s32 (*battle_turn_timeout_hook)(s32 side);
 s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase);
 s32 (*battle_skip_results_hook)(void);
 s32 (*battle_view_side_hook)(void);
+MtxPtr (*battle_screen_view_hook)(MtxPtr view);
 
 /* 1 when the hook skips the result phases' side-0 view (jingle, experience windows, the hand's result animation). */
 static s32 battle_skip_results(void)
@@ -7155,6 +7156,11 @@ void battle_draw_hud(void)
         if (b->phase >= 0x13 && b->phase <= 0x16) {
 #endif
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
+#ifdef TARGET_PC
+            if (battle_screen_view_hook != NULL) {
+                view = battle_screen_view_hook(view);
+            }
+#endif
             mask = b->unk3F4;
             while (battle_mask_pop(&mask, &side, &mon) != 0) {
                 if (model_get_center(battle_mon_model_slot(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
@@ -8785,6 +8791,11 @@ void battle_popups_draw(void)
     Vec pos;
 
     view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
+#ifdef TARGET_PC
+    if (battle_screen_view_hook != NULL) {
+        view = battle_screen_view_hook(view);
+    }
+#endif
     n = 0;
     for (i = 0; i < BATTLE_POPUPS; i++, p++) {
         if (p->kind != BATTLE_POPUP_FREE && model_get_center(p->model_slot, &pos) != 0

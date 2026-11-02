@@ -260,6 +260,7 @@ extern s32 (*battle_turn_timeout_hook)(s32 side); /* asked each frame side's com
 extern s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase); /* asked each frame a computer side (BattleSide.cpu set) is in battle_turn_step; nonzero: that frame's buttons read as B (0x200, back) for it; meant for the sub-menu phases 8, 0x13-0x16, 0x7D, 0x7E (NULL: never) */
 extern s32 (*battle_skip_results_hook)(void); /* nonzero: no side-0 result view: phase 0x81 goes to 0x83 once the result popups end (no win/lose jingle, no experience windows, no level-ups), and the pointing hand is hidden from 0x7F on; must answer the same on both machines (NULL: shown) */
 extern s32 (*battle_view_side_hook)(void);    /* the side (0 or 1) drawn as the player's: its HP plates, status icons and command banners at the bottom, its score on the left of the START summary (NULL: side 0) */
+extern MtxPtr (*battle_screen_view_hook)(MtxPtr view); /* draw only: the view matrix the battle projects its 2D popups and target markers with; returns view or a replacement (NULL: view) */
 #endif
 
 #endif /* GAME_BATTLE_H */
