@@ -667,7 +667,7 @@ void title_update(void)
                         break;
                     }
                     model_set_color_b(slot, 0, &c);
-                    model_set_pos(slot, (Vec*) &pos);
+                    model_set_pos(slot, &pos);
                     if (c.r == 0) {
                         model_set_visible(slot, 0);
                     }

@@ -643,9 +643,9 @@ void hub_script_step(void)
     case 43: {
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
-            asset_load(5, (AssetSub)c->arg.w[0], c->arg.w[0]);
+            asset_load(5, c->arg.w[0], c->arg.w[0]);
         } else {
-            asset_load(1, (AssetSub)c->arg.w[0], monster_card_number(c->arg.w[0]));
+            asset_load(1, c->arg.w[0], monster_card_number(c->arg.w[0]));
         }
         g_hub_script.pc++;
         break;

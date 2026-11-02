@@ -1306,7 +1306,7 @@ void map_clock_tick(void)
                 }
             }
         }
-        if ((u32) g->time_left != 0) {
+        if (g->time_left != 0) {
             g->time_left -= 1;
         }
     }
@@ -5503,7 +5503,7 @@ void map_hover_update(u8 hi, u8 lo, u8 out_step, u8 step)
                 } else {
                     model_set_color_b(s * 8 + i, 1, &c);
                 }
-                if (vec_circles_touch((Vec*) &g->pointer.pos, (Vec*) &g_map_units[s][i].x, g->pointer.margin, g_map_units[s][i].radius) != 0) {
+                if (vec_circles_touch(&g->pointer.pos, (Vec*) &g_map_units[s][i].x, g->pointer.margin, g_map_units[s][i].radius) != 0) {
                     if (!TestBit(g_map_units[s][i].flags, 11)) {
                         g_map_units[s][i].flags |= 0x800;
                     } else if (!TestBit(g_map_units[s][i].flags, 12)) {
@@ -5852,7 +5852,7 @@ void map_pointer_init(void)
     g_map.pointer.fx_attn[3] = 0.0f;
     g_map.pointer.fx_attn[4] = 0.0f;
     g_map.pointer.fx_attn[5] = 0.0002f;
-    light_set_point_attn(3, 4, &g_map.pointer.fx_color, (Vec3*) &g_map.pointer.fx_pos, (HSD_LightAttn*) g_map.pointer.fx_attn);
+    light_set_point_attn(3, 4, &g_map.pointer.fx_color, &g_map.pointer.fx_pos, (HSD_LightAttn*) g_map.pointer.fx_attn);
     g_map.pointer.ring_flags = 0;
     g_map.pointer.ring_draw_count = 0;
     g_map.pointer.ring_width = 0x18;
@@ -6044,7 +6044,7 @@ void map_pointer_update(void)
     g->pointer.fx_pos.x = g->pointer.pos.x;
     g->pointer.fx_pos.z = g->pointer.pos.z;
     g->pointer.fx_pos.y = 40.0f + (g->pointer.pos.y + g->pointer.height);
-    light_set_point_attn(3, g->pointer.fx_flags, &g->pointer.fx_color, (Vec3*) &g->pointer.fx_pos, (HSD_LightAttn*) g->pointer.fx_attn);
+    light_set_point_attn(3, g->pointer.fx_flags, &g->pointer.fx_color, &g->pointer.fx_pos, (HSD_LightAttn*) g->pointer.fx_attn);
 }
 
 /* Draws the arrow marker of the pointer: two crossed triangles standing on the ground, turning around their axis (t is the view). */
@@ -9671,7 +9671,7 @@ static void push_step(void)
             p = &g_map_units[grp][i];
             if (p->push_timer != 0) {
                 save = *(Vec*) &p->x;
-                vec_step_toward((Vec*) &p->x, (Vec*) &p->push_x, (s32*) &p->push_timer);
+                vec_step_toward((Vec*) &p->x, (Vec*) &p->push_x, &p->push_timer);
                 t = map_terrain_at((Vec*) &p->x);
                 if (t != 0x63) {
                     p->terrain = t;

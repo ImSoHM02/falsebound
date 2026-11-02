@@ -427,19 +427,19 @@ void battle_build_arena(s32 arena_id, s32 story)
             light_set_ambient(i, lf, &l->color);
             break;
         case 2:
-            light_set_infinite(i, lf, &l->color, (Vec3*) &l->pos);
+            light_set_infinite(i, lf, &l->color, &l->pos);
             break;
         case 3:
-            light_set_point(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightPointDesc*) l->desc);
+            light_set_point(i, lf, &l->color, &l->pos, (HSD_LightPointDesc*) l->desc);
             break;
         case 4:
-            light_set_point_attn(i, lf, &l->color, (Vec3*) &l->pos, (HSD_LightAttn*) l->desc);
+            light_set_point_attn(i, lf, &l->color, &l->pos, (HSD_LightAttn*) l->desc);
             break;
         case 5:
-            light_set_spot(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightSpotDesc*) l->desc);
+            light_set_spot(i, lf, &l->color, &l->pos, &l->interest, (HSD_LightSpotDesc*) l->desc);
             break;
         case 6:
-            light_set_spot_attn(i, lf, &l->color, (Vec3*) &l->pos, (Vec3*) &l->interest, (HSD_LightAttn*) l->desc);
+            light_set_spot_attn(i, lf, &l->color, &l->pos, &l->interest, (HSD_LightAttn*) l->desc);
             break;
         }
     }

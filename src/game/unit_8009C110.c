@@ -1186,7 +1186,7 @@ void scene_register_assets(int scene)
         for (side = 0; side < 2; side++) {
             for (j = 0; j < ARMY_SLOTS; j++) {
                 ArmySlot* a = army_slot_get(side, j);
-                Formation* f = formation_get((s32)side, a->id & 0xF);
+                Formation* f = formation_get(side, a->id & 0xF);
 
                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
                     asset_load(5, f->marshal, f->marshal);

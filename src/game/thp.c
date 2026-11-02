@@ -632,7 +632,7 @@ int movie_set_volume(int fade, f32 volume)
     s->fade_left = ((fade > 0 ? fade : 0) < 60000) ? (fade > 0 ? fade : 0) : 60000;
     if (s->fade_left != 0) {
         s->fade_left = s->fade_left << 5;
-        s->vol_step = (s->vol_target - s->vol_cur) / (f32) (s32) s->fade_left;
+        s->vol_step = (s->vol_target - s->vol_cur) / (f32) s->fade_left;
     } else {
         s->vol_cur = s->vol_target;
     }

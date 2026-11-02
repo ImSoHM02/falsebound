@@ -2613,7 +2613,7 @@ void cmenu_draw_skill_help(u8 alpha)
     if (id < 0 || id >= SKILL_COUNT) {
         return;
     }
-    cmenu_draw_msg_wrapped(0x18, id + 0x819, (u8) alpha | 0x60606000, (u8) alpha | 0x3000, 312.0f, 240.0f, 22.0f, 22.0f, 0.0f, 260.0f,
+    cmenu_draw_msg_wrapped(0x18, id + 0x819, alpha | 0x60606000, alpha | 0x3000, 312.0f, 240.0f, 22.0f, 22.0f, 0.0f, 260.0f,
                 110.0f);
 }
 
@@ -3460,7 +3460,7 @@ void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha)
     }
     switch (kind) {
     case 0:
-        cmenu_draw_msg_wrapped(0x80, msg_a, (u8) alpha | 0x80808000, (u8) alpha | 0x3000, 328.0f, 100.0f, 24.0f, 24.0f, 0.0f, 272.0f, 120.0f);
+        cmenu_draw_msg_wrapped(0x80, msg_a, alpha | 0x80808000, alpha | 0x3000, 328.0f, 100.0f, 24.0f, 24.0f, 0.0f, 272.0f, 120.0f);
         break;
     case 1: {
         int icon = 0x35;
@@ -3468,12 +3468,12 @@ void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha)
             icon = 0x36;
         }
         ui_draw_icon_alpha(icon, 329.0f, 113.0f, 26.0f, 26.0f, alpha);
-        cmenu_draw_msg_wrapped(0x80, msg_a, (u8) alpha | 0x80808000, (u8) alpha | 0x3000, 342.0f, 100.0f, 24.0f, 24.0f, 0.0f, 272.0f, 120.0f);
+        cmenu_draw_msg_wrapped(0x80, msg_a, alpha | 0x80808000, alpha | 0x3000, 342.0f, 100.0f, 24.0f, 24.0f, 0.0f, 272.0f, 120.0f);
         break;
     }
     case 2:
-        cmenu_draw_skill(msg_a, 0x13C, 0x65, 0x1A, 0x1A, (u8) alpha | 0x80808000, 0);
+        cmenu_draw_skill(msg_a, 0x13C, 0x65, 0x1A, 0x1A, alpha | 0x80808000, 0);
         break;
     }
-    cmenu_draw_msg_wrapped(0x18, msg_b, (u8) alpha | 0x60606000, (u8) alpha | 0x3000, 316.0f, 132.0f, 24.0f, 24.0f, 0.0f, 296.0f, 104.0f);
+    cmenu_draw_msg_wrapped(0x18, msg_b, alpha | 0x60606000, alpha | 0x3000, 316.0f, 132.0f, 24.0f, 24.0f, 0.0f, 296.0f, 104.0f);
 }
