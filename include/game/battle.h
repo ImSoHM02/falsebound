@@ -255,6 +255,8 @@ s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref); /* monster fil
 extern s32 (*battle_pad_port_hook)(s32 side); /* pad port that side's commands are read from (NULL: port 0) */
 extern u32 (*battle_pad_mask_hook)(void);     /* pad ports (bit n = port n) that battle_update's shared reads (plate toggle, START summary) OR together (NULL: port 0 only) */
 extern s32 (*battle_force_end_hook)(void);    /* nonzero: battle_can_continue returns 0, so the battle ends and is decided by score (NULL: never) */
+extern s32 (*battle_hide_menu_hook)(s32 side); /* nonzero: side's command menu rows, target markers and formation window are not drawn; their state still updates (NULL: shown) */
+extern s32 (*battle_turn_timeout_hook)(s32 side); /* asked each frame side's command menu waits for input (turn phase 5); nonzero: the monster takes Wait as from the menu (NULL: no limit) */
 #endif
 
 #endif /* GAME_BATTLE_H */

@@ -68,6 +68,20 @@ void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
 s32 (*battle_pad_port_hook)(s32 side);
 u32 (*battle_pad_mask_hook)(void);
 s32 (*battle_force_end_hook)(void);
+s32 (*battle_hide_menu_hook)(s32 side);
+s32 (*battle_turn_timeout_hook)(s32 side);
+
+/* 1 unless the hide hook hides the command menu of the side of the first monster in actor (a side*8 + monster bit mask). */
+static s32 battle_menu_shown(s32 actor)
+{
+    s32 side;
+    s32 mon;
+
+    if (battle_hide_menu_hook == NULL || battle_mask_pop(&actor, &side, &mon) == 0) {
+        return 1;
+    }
+    return battle_hide_menu_hook(side) == 0;
+}
 
 /* The pad port side's commands are read from (port 0 without a hook). */
 #define BATTLE_PAD(side) (battle_pad_port_hook != NULL ? battle_pad_port_hook(side) : 0)
@@ -1558,6 +1572,19 @@ void battle_turn_step(s32 side, s32 mon)
                 e = battle_menu[0].e;
                 handled = 0;
                 battle_menu_row_build(NULL, side, mon, 0, 0, 0);
+#ifdef TARGET_PC
+                /* turn time limit: take Wait (entry 6, button 0x200) as the menu does; when Wait is disabled (status 6), the computer's choice */
+                if (battle_turn_timeout_hook != NULL && battle_turn_timeout_hook(side) != 0) {
+                    if (battle_menu[0].e[6].enabled) {
+                        b->phase = 0xC;
+                        snd_play(0x9002);
+                    } else {
+                        b->phase = 0x10;
+                        b->timer = 0;
+                    }
+                    return;
+                }
+#endif
                 for (i = 0; i < 7; i++, e++) {
                     if (e->name != NULL && (pressed & e->button) != 0) {
                         if (e->enabled) {
@@ -7074,7 +7101,11 @@ void battle_draw_hud(void)
             battle_draw_image_u8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
         }
     } else {
+#ifdef TARGET_PC
+        if (b->phase >= 0x13 && b->phase <= 0x16 && battle_menu_shown(b->acting)) {
+#else
         if (b->phase >= 0x13 && b->phase <= 0x16) {
+#endif
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
             mask = b->unk3F4;
             while (battle_mask_pop(&mask, &side, &mon) != 0) {
@@ -7103,6 +7134,9 @@ void battle_draw_hud(void)
             } else if (b->hud_40E != 0) {
                 battle_menu_row_build(block, side2, mon2, 2, 1, b->hud_40E);
             }
+#ifdef TARGET_PC
+            if (battle_menu_shown(b->menu_actor))
+#endif
             ui_text_block_draw(block, 0x1D0, 0x80, 0, 1);
         }
         if (b->hud_40E != 0 || b->hud_40F != 0) {
@@ -8046,6 +8080,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     s32 px;
     s32 py;
     s32 i;
+#ifdef TARGET_PC
+    s32 shown = battle_menu_shown(b->menu_actor);
+#endif
 
     row = battle_hud_slot[b->unk3F8];
     mon = b->side[b->unk3F4].monster;
@@ -8066,6 +8103,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
             tmp.monster[i].id = MONSTER_NONE;
         }
     }
+#ifdef TARGET_PC
+    if (shown)
+#endif
     hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
     cmenu_monster_msgs(&tmp.monster[row], b->unk3FC, b->info_row, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_MENU) {
@@ -8078,9 +8118,15 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         b->marker_fade = v > 0 ? v : 0;
     }
     fade_alpha = (b->marker_fade * fade_alpha) / 128;
+#ifdef TARGET_PC
+    if (shown)
+#endif
     if (b->marker_fade != 0) {
         cmenu_draw_info_window(b->unk3FC, b->info_row, px, py, fade_alpha);
     }
+#ifdef TARGET_PC
+    if (shown)
+#endif
     if (b->phase == BATTLE_PHASE_MENU) {
         hud_draw_tile_cursor(0, 0x18, 0x102, 0x18, 0x50, alpha);
     } else {
@@ -8094,6 +8140,12 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         s32 h;
 
         color = alpha | (b->unk3F4 == 0 ? 0x808000 : 0x80008000);
+#ifdef TARGET_PC
+        /* hidden: the frame still slides (ui_box_moving gates the menus), drawn with alpha 0 */
+        if (!shown) {
+            color &= ~0xFF;
+        }
+#endif
         y = 0x15A;
         w = 0x50;
         h = 0x50;
