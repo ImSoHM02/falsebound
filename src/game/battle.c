@@ -63,6 +63,19 @@ int game_pad_get_stick(s32 port, s32 kind);
 #ifdef TARGET_PC
 /* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
+
+/* Optional hooks (battle.h); NULL keeps the original behaviour. */
+s32 (*battle_pad_port_hook)(s32 side);
+u32 (*battle_pad_mask_hook)(void);
+s32 (*battle_force_end_hook)(void);
+
+/* The pad port side's commands are read from (port 0 without a hook). */
+#define BATTLE_PAD(side) (battle_pad_port_hook != NULL ? battle_pad_port_hook(side) : 0)
+/* battle_update's shared reads: the OR over the hook's ports (port 0 only without a hook). */
+#define BATTLE_PAD_SHARED(kind) game_pad_query_ports(battle_pad_mask_hook != NULL ? battle_pad_mask_hook() : 1u, kind, -1)
+#else
+#define BATTLE_PAD(side) 0
+#define BATTLE_PAD_SHARED(kind) game_pad_query(0, kind, -1)
 #endif
 
 /* One popup that passed the visibility test in battle_popups_draw: its index and its position in camera space. */
@@ -1068,9 +1081,9 @@ void battle_update(void)
     ArmySlot* as1;
     u8 u;
 
-    pressed = game_pad_query(0, 1, -1);
-    game_pad_query(0, 2, -1);
-    held = game_pad_query(0, 0, -1);
+    pressed = BATTLE_PAD_SHARED(1);
+    BATTLE_PAD_SHARED(2);
+    held = BATTLE_PAD_SHARED(0);
     if (scene == 8) {
         if ((pressed & 0x1000) || b->order_head > 2) {
             scene_request_pop();
@@ -1505,8 +1518,8 @@ void battle_turn_step(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = battle_side_is_cpu(side);
-    u32 pressed = game_pad_query(0, 1, -1);
-    u32 rep = game_pad_query(0, 2, -1);
+    u32 pressed = game_pad_query(BATTLE_PAD(side), 1, -1);
+    u32 rep = game_pad_query(BATTLE_PAD(side), 2, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;
@@ -1580,7 +1593,7 @@ void battle_turn_step(s32 side, s32 mon)
                     }
                 }
                 if (handled == 0 && dbg_overlay_get() == 0) {
-                    stick = game_pad_get_stick(0, 1);
+                    stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                     dx = 0;
                     dy = 0;
                     if (rep & 2) {
@@ -2289,7 +2302,7 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             if (handled == 0 && dbg_overlay_get() == 0) {
-                stick = game_pad_get_stick(0, 1);
+                stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                 dx = 0;
                 dy = 0;
                 if (rep & 2) {
@@ -4473,6 +4486,11 @@ s32 battle_can_continue(void)
     s32 mon;
     s32 alive;
 
+#ifdef TARGET_PC
+    if (battle_force_end_hook != NULL && battle_force_end_hook() != 0) {
+        return 0;
+    }
+#endif
     for (side = 0; side < 2; side++) {
         alive = 0;
         if (b->side[side].fled) {

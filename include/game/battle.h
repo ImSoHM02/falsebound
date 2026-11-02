@@ -250,4 +250,11 @@ void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from); /* reset a battl
 void battle_load_mon_assets(s32 mask); /* battle start: load the sound banks and queue the effect modules of the monsters in mask (their id and the special attack's module) */
 s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref); /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status effects (the number of each active status), 5 energy) passes battle_compare(op, stat, ref); with mode bit 7 only the single best one (ref follows) */
 
+#ifdef TARGET_PC
+/* Optional hooks for two-player battles; each is NULL by default, which keeps the original behaviour. */
+extern s32 (*battle_pad_port_hook)(s32 side); /* pad port that side's commands are read from (NULL: port 0) */
+extern u32 (*battle_pad_mask_hook)(void);     /* pad ports (bit n = port n) that battle_update's shared reads (plate toggle, START summary) OR together (NULL: port 0 only) */
+extern s32 (*battle_force_end_hook)(void);    /* nonzero: battle_can_continue returns 0, so the battle ends and is decided by score (NULL: never) */
+#endif
+
 #endif /* GAME_BATTLE_H */
