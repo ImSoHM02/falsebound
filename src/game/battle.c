@@ -70,6 +70,7 @@ u32 (*battle_pad_mask_hook)(void);
 s32 (*battle_force_end_hook)(void);
 s32 (*battle_hide_menu_hook)(s32 side);
 s32 (*battle_turn_timeout_hook)(s32 side);
+s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase);
 
 /* 1 unless the hide hook hides the command menu of the side of the first monster in actor (a side*8 + monster bit mask). */
 static s32 battle_menu_shown(s32 actor)
@@ -1553,6 +1554,16 @@ void battle_turn_step(s32 side, s32 mon)
     s32 mask;
     s32 tside;
     s32 bit;
+
+#ifdef TARGET_PC
+    /* A side handed to the computer while inside a command sub-menu (8 cards, 0x13-0x16 targets, 0x7D/0x7E info) would wait there
+       on a pad nobody presses: the hook makes the frame read as B, which each sub-menu's own handler takes back towards phase 5,
+       where the computer branch takes over. A computer side never reads the pad in phase 5 or in its own phases (0x10-0x12). */
+    if (ai != 0 && battle_cpu_menu_back_hook != NULL && battle_cpu_menu_back_hook(side, b->phase) != 0) {
+        pressed = 0x200;
+        rep = 0;
+    }
+#endif
 
     if (bm->slot != NULL) {
         def = bm->slot->def;

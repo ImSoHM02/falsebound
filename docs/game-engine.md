@@ -1303,6 +1303,16 @@ sides at boot (`.bss`). With side 1's bit off, side 1's monsters get the full co
 acting side (target masks `side ^ t`, the card list, info, flee, guard, wait, the status-6 limits) and the HUD draws the menu for
 whichever side acts; the buttons are still read from pad port 0 (2.7). The bit is read at every turn start (`battle_update`'s acting-side block) and on every tick of the command menu (phase 5), so a side switched to the computer during a battle is taken over from its next menu tick; a side already inside a sub-menu (cards, targets) stays there until it returns to the command menu. `menu_actor` is set only for a human side (phases 2-5, no popups), a few ticks after `acting` changes; with two computer sides it keeps its value from `battle_enter` (0).
 
+Where `battle_turn_step` reads the bit (2026-11-02): once per call into the local `ai` (used by the attack phases' human-only camera and HUD steps), and again in phase 5 itself. In phase 5 a human side gets the command menu; a computer side is sent to phase 0x10 with `timer = 0` and never reads the pad; 0x10 waits out the timer, becomes 0x11 and calls `battle_ai_choose` the same tick, which sets the decided phase: 0x12 (banner, then `next_phase`: attack, special or card), 0xB (guard) or 0xC (wait). The computer's path never enters the sub-menu phases. In phase 5, B (0x200, entry 6) is Wait: phase 0xC, which costs 50 score (`battle_add_score(side, -0x32)`) and ends the turn.
+
+The sub-menus that wait on the pad, all reading only `battle_turn_step`'s `pressed`/`rep` (plus the stick for camera zoom in phase 8 when no button was taken), and their B (0x200) paths, each with sound 0x9001:
+
+- phase 8 (item list, menu row 1; 0xD re-places the camera and falls into 8 the same tick): B (entry 3, always enabled) goes to 5;
+- phases 0x13/0x14 (place the target cursor on own/enemy side) fall into 0x15/0x16 the same tick; 0x15/0x16 (choose a target): B goes to `after_phase`, which is 4 for attack and special (phase 4 re-places the camera and goes to 5 the next tick) and 0xD for an item card (back into the item list, so a second B reaches 5);
+- phase 0x7D (information window, menu row 2, entered from 9): B (entry 6, always enabled) goes to 5 and sets `fl.hud4`; phase 0x7E (its detail page, row 3): B (entry 6) goes to 0x7D. Both read buttons only while no UI box is moving (`ui_box_moving(-1) == 0`).
+
+So repeated B frames take any sub-menu back to phase 5 by the game's own handlers (at most three: 0x7E, 0x7D, 5 or 0x16, 0xD/8, 5), with no change to the battle state other than the phase, the cursor camera, `fl.hud4` and the cancel sound.
+
 The computer player (`battle_ai_choose`, battle phase 0x11; every enemy and both demo sides) works through a priority list, and the first
 rule that fires decides the turn. A monster under status 6 (`battle_mon_status_mask` bit 0x40) skips rules 1-8 and only attacks (rule 9; rule 10 when no enemy is alive). All
 "1 in N" rolls are `(s32)(N * (HSD_Rand() / 65536.0f)) == 0` with `HSD_Rand` in 0..65535. "Own side" means the acting monster's side,
