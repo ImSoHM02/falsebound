@@ -129,7 +129,6 @@ typedef struct FxDuetWork {
 /* The controller and the duet's work area (the module's _unresolved argument). */
 typedef struct FxDuetTop {
     /* 0x0000 */ FxWaveCtl ctl;
-    /* 0x02D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x030C */ FxDuetWork d;
 } FxDuetTop;
 

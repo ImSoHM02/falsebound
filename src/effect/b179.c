@@ -1394,7 +1394,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B179Fx* w = (B179Fx*)((u8*)ctl + 0x30C);
+    B179Fx* w = (B179Fx*)(ctl + 1);
     FxFadeWork* fd = (FxFadeWork*)(w + 1);
     Vec dir;
     s32 ha;

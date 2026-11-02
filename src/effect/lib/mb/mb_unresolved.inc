@@ -20,7 +20,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxMbWork* w = (FxMbWork*)((u8*)ctl + 0x30C);
+    FxMbWork* w = (FxMbWork*)(ctl + 1);
     FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0x27AC);
     FxMcWork* mc = (FxMcWork*)((u8*)fl + 0xB4);
     FxFlareScratch sc;

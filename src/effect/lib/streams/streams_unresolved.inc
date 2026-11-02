@@ -29,7 +29,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxStreamsWork* w = (FxStreamsWork*)((u8*)ctl + 0x30C);
+    FxStreamsWork* w = (FxStreamsWork*)(ctl + 1);
     Vec dir;
     s32 a;
     s32 b;

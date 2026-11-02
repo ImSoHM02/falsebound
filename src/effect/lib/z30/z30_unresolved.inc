@@ -42,7 +42,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec zero = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxZ30UpdWork* fw = (FxZ30UpdWork*)((u8*)ctl + 0x30C);
+    FxZ30UpdWork* fw = (FxZ30UpdWork*)(ctl + 1);
     FxZ30UpdBWork* w2 = (FxZ30UpdBWork*)((u8*)fw + 0x3F4);
     FxOrbSet* dw = (FxOrbSet*)((u8*)w2 + 0x1350);
     Vec pt[2];

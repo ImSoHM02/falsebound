@@ -14,7 +14,6 @@ static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, struct FxFnInit2Work_fxfn
 
 typedef struct FxFn2MainWork {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxFnUpdbWork top1;
 } FxFn2MainWork;
 

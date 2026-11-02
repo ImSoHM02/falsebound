@@ -57,7 +57,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxFlareWork* fl = (FxFlareWork*)((u8*)ctl + 0x30C);
+    FxFlareWork* fl = (FxFlareWork*)(ctl + 1);
     FxVortexWork* w = (FxVortexWork*)((u8*)fl + 0xB4);
     s32 b;
     Vec dir;

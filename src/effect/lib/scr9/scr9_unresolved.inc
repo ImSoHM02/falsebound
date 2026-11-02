@@ -26,7 +26,6 @@
  */
 typedef struct FxScr9Main {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxScr9Work top;
 } FxScr9Main;
 

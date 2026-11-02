@@ -47,7 +47,6 @@ static s32 fx_volley_init_p1(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w);
 /* The controller, the surge's work area (+0x30C) and the volley's (after it). */
 typedef struct FxB123Top {
     /* 0x0000 */ FxWaveCtl ctl;
-    /* 0x02D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x030C */ FxSurgeWork s;
     /* 0x23A0 */ FxVolleyWork v;
 } FxB123Top;

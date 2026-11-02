@@ -15,7 +15,6 @@
 #endif
 typedef struct FxBmWork {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ BM_TOP beam;
 } FxBmWork;
 

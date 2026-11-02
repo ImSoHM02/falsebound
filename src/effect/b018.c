@@ -71,7 +71,6 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
  */
 typedef struct B018Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxWaveWork wave;
 } B018Work;
 

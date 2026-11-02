@@ -44,7 +44,6 @@
 /* The controller, the stream's work area (+0x30C) and the dual orb rings that follow it. */
 typedef struct FxB031Work {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x2D0 */ u8 pad2d0[0x30C - 0x2D0];
     /* 0x30C */ FxPb31Work s;
 } FxB031Work;
 
