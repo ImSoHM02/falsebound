@@ -71,6 +71,20 @@ s32 (*battle_force_end_hook)(void);
 s32 (*battle_hide_menu_hook)(s32 side);
 s32 (*battle_turn_timeout_hook)(s32 side);
 s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase);
+s32 (*battle_skip_results_hook)(void);
+s32 (*battle_view_side_hook)(void);
+
+/* 1 when the hook skips the result phases' side-0 view (jingle, experience windows, the hand's result animation). */
+static s32 battle_skip_results(void)
+{
+    return battle_skip_results_hook != NULL && battle_skip_results_hook() != 0;
+}
+
+/* The side drawn as the player's (bottom plates): 0 without a hook. */
+static s32 battle_view_side(void)
+{
+    return battle_view_side_hook != NULL ? (battle_view_side_hook() & 1) : 0;
+}
 
 /* 1 unless the hide hook hides the command menu of the side of the first monster in actor (a side*8 + monster bit mask). */
 static s32 battle_menu_shown(s32 actor)
@@ -88,9 +102,12 @@ static s32 battle_menu_shown(s32 actor)
 #define BATTLE_PAD(side) (battle_pad_port_hook != NULL ? battle_pad_port_hook(side) : 0)
 /* battle_update's shared reads: the OR over the hook's ports (port 0 only without a hook). */
 #define BATTLE_PAD_SHARED(kind) game_pad_query_ports(battle_pad_mask_hook != NULL ? battle_pad_mask_hook() : 1u, kind, -1)
+/* The screen position of side's HUD pieces: side 0's place (bottom plates, left summary column) holds the view side. */
+#define BATTLE_VIEW_SIDE(side) ((side) ^ battle_view_side())
 #else
 #define BATTLE_PAD(side) 0
 #define BATTLE_PAD_SHARED(kind) game_pad_query(0, kind, -1)
+#define BATTLE_VIEW_SIDE(side) (side)
 #endif
 
 /* One popup that passed the visibility test in battle_popups_draw: its index and its position in camera space. */
@@ -1112,6 +1129,12 @@ void battle_update(void)
         if (b->fl.wait_load) {
             t = 0;
         }
+#ifdef TARGET_PC
+        /* the hand's win or lose animation (sets 1, 2 from phase 0x7F) is side 0's view */
+        if (b->phase >= 0x7F && battle_skip_results()) {
+            t = 0;
+        }
+#endif
         model_set_visible(0x27, t);
     }
     ui_dash_step();
@@ -1163,6 +1186,12 @@ void battle_update(void)
             } else {
                 model_set_visible(0x27, 0);
             }
+#ifdef TARGET_PC
+            /* the pointing hand over the acting monster is hidden with its side's menu (only its draw reads the flag) */
+            if (battle_hide_menu_hook != NULL && battle_hide_menu_hook(side) != 0) {
+                model_set_visible(0x27, 0);
+            }
+#endif
             ai = battle_side_is_cpu(side);
         }
     }
@@ -1458,6 +1487,14 @@ void battle_update(void)
         return;
     case 0x81:
         if (popups == 0) {
+#ifdef TARGET_PC
+            /* no side-0 view: straight to 0x83's hold and scene pop, as when 0x82's windows have counted out */
+            if (battle_skip_results()) {
+                b->phase = 0x83;
+                b->timer = 0x3C;
+                return;
+            }
+#endif
             if (b->unk3F4 != 0) {
                 snd_play(0x8700);
                 snd_play(0x8701);
@@ -7157,12 +7194,12 @@ void battle_draw_hud(void)
             battle_draw_command_banner(b->banner_fade);
         }
         if (b->hud_407 != 0) {
-            battle_draw_status_plate(0xE0, 0x178, 0, 0, b->hud_407);
-            battle_draw_status_plate(0x10, 0x178, 0, 1, b->hud_407);
-            battle_draw_status_plate(0x1B0, 0x178, 0, 2, b->hud_407);
-            battle_draw_status_plate(0xE0, y1, 1, 0, b->hud_407);
-            battle_draw_status_plate(0x10, y1, 1, 1, b->hud_407);
-            battle_draw_status_plate(0x1B0, y1, 1, 2, b->hud_407);
+            battle_draw_status_plate(0xE0, 0x178, BATTLE_VIEW_SIDE(0), 0, b->hud_407);
+            battle_draw_status_plate(0x10, 0x178, BATTLE_VIEW_SIDE(0), 1, b->hud_407);
+            battle_draw_status_plate(0x1B0, 0x178, BATTLE_VIEW_SIDE(0), 2, b->hud_407);
+            battle_draw_status_plate(0xE0, y1, BATTLE_VIEW_SIDE(1), 0, b->hud_407);
+            battle_draw_status_plate(0x10, y1, BATTLE_VIEW_SIDE(1), 1, b->hud_407);
+            battle_draw_status_plate(0x1B0, y1, BATTLE_VIEW_SIDE(1), 2, b->hud_407);
         }
         if (b->hud_40A != 0) {
             battle_draw_marshal_result(0xE0, 0x54, 0, b->hud_40A);
@@ -7342,7 +7379,7 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         c2 = c;
         mask = battle_mon_status_mask(side, mon);
         count = 0;
-        y2 = y + (side == 0 ? -0x1C : 0x50);
+        y2 = y + (BATTLE_VIEW_SIDE(side) == 0 ? -0x1C : 0x50); /* the icons above a bottom plate, below a top one */
         a2 = alpha;
         for (i = 0; i < 8; i++) {
             if (mask & (1 << i)) {
@@ -7579,14 +7616,14 @@ void battle_draw_summary(s32 x, s32 y, u8 alpha)
 
         sx = 24.0f;
         spacing = 0.0f;
-        if (battle_draw_marshal_portrait(i, x + 0x10 + i * 0xA0, y + 0x10, 0x80, 0x60, alpha) == 0) {
+        if (battle_draw_marshal_portrait(i, x + 0x10 + BATTLE_VIEW_SIDE(i) * 0xA0, y + 0x10, 0x80, 0x60, alpha) == 0) {
             GXColor c = { 0x80, 0x80, 0, 0 };
 
             c.a = alpha;
             c2 = c;
-            ui_draw_frame(2, &c2, (f32) (x + 0x10 + i * 0xA0), (f32) (y + 0x10), 128.0f, 96.0f);
+            ui_draw_frame(2, &c2, (f32) (x + 0x10 + BATTLE_VIEW_SIDE(i) * 0xA0), (f32) (y + 0x10), 128.0f, 96.0f);
             for (j = 0; j < BATTLE_MONSTERS; j++) {
-                if (battle_draw_mon_portrait(i, j, x + 0x20 + i * 0xA0, y + 0x10, 0x60, 0x60, &c2) != 0) {
+                if (battle_draw_mon_portrait(i, j, x + 0x20 + BATTLE_VIEW_SIDE(i) * 0xA0, y + 0x10, 0x60, 0x60, &c2) != 0) {
                     break;
                 }
             }
@@ -7600,7 +7637,7 @@ void battle_draw_summary(s32 x, s32 y, u8 alpha)
             sx *= k;
             spacing *= k;
         }
-        text_draw_codes_alpha(alpha, n, codes, (f32) (x + 0x12 + i * 0xA0), (f32) (y + 0x80), sx, -1.0f, spacing);
+        text_draw_codes_alpha(alpha, n, codes, (f32) (x + 0x12 + BATTLE_VIEW_SIDE(i) * 0xA0), (f32) (y + 0x80), sx, -1.0f, spacing);
     }
     ui_draw_icon_alpha(0x47, (f32) (x + 0xA0), (f32) (y + 0x40), -1.0f, -1.0f, alpha);
 }
@@ -8204,7 +8241,7 @@ void battle_draw_command_banner(u8 alpha)
     w = 0;
     if (!(flags & 0x80)) {
         w = 0x80;
-        if (side) {
+        if (BATTLE_VIEW_SIDE(side)) {
             w -= b->hud_408;
         }
         w = (w * b->hud_407) / 128;
@@ -8221,7 +8258,7 @@ void battle_draw_command_banner(u8 alpha)
     }
     y = (w * 0x50) / 128;
     y += 0x18;
-    if (!side) {
+    if (!BATTLE_VIEW_SIDE(side)) {
         y = 0x1C0 - y;
     }
     switch (flags & 0x7F) {

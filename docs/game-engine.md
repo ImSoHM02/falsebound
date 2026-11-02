@@ -1262,7 +1262,39 @@ The result stays readable after the battle (2026-11-02): `g_battle.winner` (`bat
 `unk3F4` (0 a side was wiped out, 1 both sides alive and decided by score, -1 no monster alive), and each side's `fled` and `score` hold
 until the next `battle_enter`. Phase 0x83 pops the scene; battles pushed one after another from the debug menu's root (scene -1) run back
 to back. Waiting costs no energy: `battle_can_continue` needs only one monster with energy of at least 1, so a battle in which every turn
-is a wait never ends (the computer player waits 1 turn in 12). Low-level battles tend to end on score: at levels 1-5 (the y01 army
+is a wait never ends (the computer player waits 1 turn in 12).
+
+**The result phases** (`battle_update`, read from the code 2026-11-03):
+
+- **0x7F** (one tick): in scene 8 (the debug preview) it pops the scene at once. Otherwise `battle_result` sets `winner` and `out`
+  (stored in `unk3F4` at the end of the tick), then side 0's bookkeeping, all on the army-slot copies: on a side-0 win marshal
+  experience +20, +10 more and a 30-tick longer wait on a wipe-out, +20 when every side-0 monster has full HP, +20 on a win by score
+  with side 0's score at least half side 1's, energy left * 5, the enemy marshal's level lead, and (enemy rating sum - own) / 50;
+  `battle_affinity_drift(0, i, 1, 1)` for the living monsters (this one writes the `MonsterRoster` and `MarshalRec` affinities
+  directly); bonus experience 6 (wipe-out) or 4 (score); the score bonuses in challenge mode (scene 2); the hand (below) to animation set
+  1. A draw gives marshal +5 and bonus 2. A side-0 loss by wipe-out runs `battle_affinity_drift(0, i, 0, -1)` and also waits 30
+  ticks longer; the hand to set 2. The bonus goes to every living side-0 monster through `battle_add_exp` (which adds 6, 4 or 2 more
+  when the monster's affinities are within 5, 11 or 21 of the marshal's on average). Then `acting_latch = 0`, phase 0x80 with a
+  30-tick (or 60-tick) wait.
+- **0x80**: after the wait, a result popup on every living monster of both sides, each from its own side's view (kind 0xB won, 0xC
+  lost, 0xD draw); `battle_exp_catch_up` for both sides; the counters' start values for both sides (`roster_before`, `marshal`, the
+  90-step `exp_step`s, 3.6 "Battle bookkeeping"); sound `0x1039` (fades the battle music out); phase 0x81.
+- **0x81**: waits until no popup is running, then the jingle, always from side 0's view: `0x8700` + `0x8701` + `0x103A` when the
+  battle was decided by score or no monster is alive (`unk3F4` not 0, whoever won), `0x8704` + `0x8705` + `0x1041` when side 0 won by
+  wiping the enemy out (the pair the map plays for a won mission), `0x8702` + `0x8703` + `0x103A` when side 0 lost that way; then
+  0x82 in the same tick.
+- **0x82**: side 0's experience windows (`battle_draw_hud` draws them while `hud_40A` is not 0: the marshal's at (0xE0, 0x54), the
+  monsters' at y 0x100). `hud_40A` fades in by 16 a tick, then every tick moves the displayed experience (the copies in
+  `BattleSide.marshal` and `roster_before`) one counter step towards the new value, and `marshal_grow`/`roster_grow` apply the
+  levels it passes: they write the `MarshalRec` and `MonsterRoster` experience and grow their stats (`roster_grow` draws `HSD_Rand`
+  three times per level gained), sound `0x9007` per level-up. This is where the battle's experience reaches the save records;
+  0x7F only raised the army-slot copies. When nothing moved, phase 0x83 with 60 ticks.
+- **0x83**: waits 60 ticks, then `scene_request_pop`. It is the only phase that leaves the battle.
+
+So skipping 0x82 (the PC build's `battle_skip_results_hook`, which goes from 0x81 to 0x83 once the popups are done) leaves the
+winner, `unk3F4`, the scores, the music fade and the popups as they are, and the battle ends the normal way 60 ticks later. It drops
+the jingle, the windows, the save records' new experience and level-ups (with their `HSD_Rand` draws) and the hand's result
+animation; the army-slot experience and the 0x7F affinity drift are still applied. Low-level battles tend to end on score: at levels 1-5 (the y01 army
 against its enemy unit 0, both sides played by the computer) every test battle ended out of energy with every monster alive.
 Experience, level-ups, affinity drift and marshal experience are applied to side 0 only (result phases 0x81-0x82); the experience
 windows and the win or lose jingle are side 0's view. `battle_queue_next` calls `battle_can_continue` on every call, before it picks the next actor (and again when a new queue round starts), and `battle_update` calls it on every tick: while the phase is 2-5, a 0 result sets phase 0x7F at once (the result windows 0x80-0x83 follow). So anything that ends the battle takes effect on the first tick the phase is 2-5, not at the end of the round of turns: a turn waiting in the command menu ends on the next tick, a running attack (0x17 on) finishes and returns to 2 first, and a sub-menu keeps running on `acting_latch` until its B takes it back to 4 or 5. A side switched to the computer in a battle that is being ended therefore never reaches 0x10 (seen in the PC port's versus tests, 2026-11-02). `battle_attach_all` recomputes the stats (`army_slot_refresh(..., -1, 0)`) after
@@ -1404,6 +1436,40 @@ the page's rows (up and down pick one, `info_row`), B goes back. A lunge follows
 (`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. At the
 result (`battle_update` phase 0x80) every living monster gets a result popup of kind 0xB (its side won), 0xC (lost) or 0xD (draw). Sound cue slots and banks (id + 1)
 are prepared at the start, and the battle waits until every monster's sound group has loaded.
+
+**Where the HUD puts each side** (`battle_draw_hud`, 2026-11-03). The HP plates (`battle_draw_status_plate`, 192 by 80, while
+`hud_407` is not 0) are side 0's at the bottom (y 0x178) and side 1's at the top (y `0x18 - hud_408`: pad bits 0x100000/0x200000 slide
+the top row off the screen and back, `hud_408_step`), monster 0 in the middle (x 0xE0), 1 on the left (0x10), 2 on the right (0x1B0),
+the same for both sides. Each plate holds the portrait, the HP numbers and bar and the energy icons (two rows of six); its status
+icons sit in a 28-pixel strip that the plate's `side` places above the plate for side 0 (y - 0x1C) and below it for side 1
+(y + 0x50), and a monster in `acting_latch` gets a highlight. The command banner (`battle_draw_command_banner`, the acting monster's
+name, special attack, card or message 0x43) is centred over the acting monster's plate column (x 0x140, 0x70, 0x210 for monsters 0, 1,
+2) and also placed by side: `y = 0x18 + 80 * w / 128`, mirrored to `0x1C0 - y` for side 0, and for side 1 `w` loses `hud_408` so the
+banner follows the top row's slide. The score is drawn only in the START summary (`battle_draw_summary`, while START is held): side 0
+in the left column, side 1 in the right (`x + side * 0xA0`), each with its marshal's portrait (or the first monster's) and `score_shown`,
+emblem 0x47 between them. The other HUD pieces have fixed places (the command rows at (0x1D0, 0x80), the info view) or follow the 3D
+view (target markers, popups); the info view's selection frame is coloured by the side shown (`unk3F4`), not placed by it. None of
+these draw functions writes battle state. The PC build's `battle_view_side_hook` swaps the two sides' places in all of them (plates,
+status strip, banner, summary columns), so the second player sees its own plates at the bottom.
+
+**The pointing hand** is model slot `0x27`, placement 19 of the arena's `BATTLEnn.MRG`: the same 0x14E20-byte glove piece as the map's
+pointer (arenas 0-18; arena 19's archive is empty). `battle_build_arena` tints it yellow (`model_set_color_b(0x27, 1, (hud_dim,
+hud_dim, 0, 0x80))`), moves it to (0, 100000, 0) and hides it. Every tick (`battle_update`, not in scene 8) it is shown unless a model
+camera plays or the load wait runs, then put 5 units above the top of the recorded bounds of the first monster of `acting_latch` (else
+`acting`), and hidden when that monster has no centre or bounds; so it points at whoever acts, the computer's monsters included. At the
+result (0x7F) it plays animation set 1 when side 0 won, set 2 when side 0 lost (an open palm, seen in the PC build 2026-11-03; nothing on a draw), where it last stood. Only the
+model's draw, its `model_update` (the main loop updates visible slots only, so a hidden hand does not animate, as in the original under
+a model camera) and `model_is_in_view` read its visible flag; no battle logic reads slot 0x27. The PC build hides it with
+`battle_hide_menu_hook` (the side of the monster it points at) and from 0x7F on with `battle_skip_results_hook`.
+
+**Names on the battle screen.** The battle scene draws a marshal's name (message `0x172 + Formation.marshal`, read with
+`text_get_message` into 16-bit glyph codes and drawn with `text_draw_codes`) only in side 0's experience window
+(`battle_draw_marshal_result`, phase 0x82). The intro's team plates (`battle_draw_team_plate`: the marshal's portrait and name, side 0
+in green at the top left, side 1 in red at the bottom right, with the three monster portraits) are drawn by the scene that starts the
+battle, the map (`map.c`) or challenge mode (`card_menu.c`), through `battle_intro_draw`, not by scene 3; a battle pushed straight onto
+scene 3 (the debug menu's BATTLE row) has no intro. The other texts are monsters' (banner: passive ability `0x1AB + id`, special
+attack `0x266 + id`, card `0x552 + id`), the popups' fixed messages 0x41-0x4C, and the info view, which shows only the monster pages
+(`battle_hud_slot` gives `hud_draw_unit_panel` modes 0-2, never the marshal page 3). The summary shows the marshals' portraits but no names.
 
 Details: [battle_types.h](../include/game/battle_types.h), [game-structs.md](game-structs.md) 4.6.
 
