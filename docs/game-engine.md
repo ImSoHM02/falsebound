@@ -3379,8 +3379,8 @@ jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 
 another version of the common bank `0xBC` (that it is the older one is probable, from the quieter and partly longer masters below,
 but nothing on the disc dates it; corrected 2026-11-03). 26 of its sounds are byte-identical to grp.pac sounds, all of them sounds of
 the common bank (sys 27, 28, 62 and 63 = common 27, 28, 63 and 64, which also sit in monster banks); sounds 2 and 20 are other
-masters of grp.pac sounds (waveform cross-correlation 0.983 with common sound 2 and 0.965 with monster bank `0x7F` sound 2); and its 22 kHz voice clips (32-61) are earlier,
-quieter masters of bank `0xBC`'s voice block (33-62, 6.6): they line up one to one and in order; 17 have the same length, 13 are longer
+masters of grp.pac sounds (waveform cross-correlation 0.983 with common sound 2 and 0.965 with monster bank `0x7F` sound 2); and its 22 kHz voice clips (32-61) are
+quieter masters (probably earlier ones) of bank `0xBC`'s voice block (33-62, 6.6): they line up one to one and in order; 17 have the same length, 13 are longer
 (by 2 to about 45 percent).
 
 What the code reads (2026-10-28, lane SL293). The driver opens only two files, both by `sd_path_entry`: `/sd_intr/grp.pac`
