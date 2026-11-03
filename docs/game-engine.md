@@ -432,6 +432,8 @@ scenes not counted); the HUD's line helpers (`hud_draw_trail`, `battle_draw_line
 sparks, show as parallelograms. On the console (Dolphin frame dumps, 2026-10-30) the rocket sparks are short solid orange-yellow
 dashes about 2.3 to 2.5 pixels wide at 640 x 480 (median over a few hundred streaks of b120 and z175), with a brighter head.
 
+**The prims' matrix slots (2026-11-03).** `gfx_begin_frame` fills eight position-matrix slots (`gfx_load_pos_mtx`): slot 0 the current camera's viewing matrix (world-space prims), slot 1 identity (view-space prims), slot 2 identity with y and z negated (screen-space prims: the full-screen quads at the HUD bounds, such as `gfx_fill_backdrop` and the EFB copies drawn back), slots 3-7 identity; the eight texture-matrix slots are identity. `gfx_set_2d_state` loads all sixteen into GX each time it runs, under whatever camera is current. A prim picks its slot with `prim_set_mtx` (flag bits 4-6). At a battle's start, while the monsters come in, `model_pass_capture` (model.c) copies the picture and the depth into textures and draws the copy back through slot 2 on most ticks (15 of every 16 in arena 3), so a wrong slot 2 shows as an arena gone black behind the HUD and the entering monsters.
+
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
 ### 2.5 Cameras, lights, fog, shadows, fades
