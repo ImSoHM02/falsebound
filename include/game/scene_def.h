@@ -132,7 +132,7 @@ GAME_STATIC_ASSERT(assert_SceneEnv_light, GAME_OFFSETOF(SceneEnv, light) == 0x10
 /* Static table of stages, 27 entries at 0x80167170 (.rodata, 0x7A0 bytes each); stage_def_get(stage). */
 typedef struct StageDef {
     /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG (model_load_scene) */
-    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* time-of-day presets (morning, day, night) read by map_env_unpack */
+    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* time-of-day presets (day, evening, night) read by map_env_unpack */
 } StageDef;                                             /* size 0x7A0 */
 GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
 #define STAGE_DEF_COUNT 27
