@@ -203,7 +203,7 @@ typedef struct MonsterDef {
     } fx;
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
-        u8 kind;                  /* trait kind 0..15, see stats_compute */
+        u8 kind;                  /* trait kind 0..21 (the table uses 0-4 and 7-21), see stats_compute */
         u16 value;                /* argument of the trait: battle_apply_traits adds it to the attack (kind 3), or passes it to battle_apply_status (kind 1) */
     } trait[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */

@@ -1138,7 +1138,7 @@ Two independent things, both shown with toy compiles (`build/wt/toys/`, copied t
   an uncalled `static inline` helper create nothing, but the initialiser template of a local aggregate is created at parse time even when
   the local is unused and gets no code. The 0x1C-byte block `00FF00FF 0 0 0 0 0.1 0` is three such templates: `GXColor {0, 0xFF, 0, 0xFF}`,
   `Vec {0, 0, 0}`, `Vec {0, 0.1, 0}`, unused locals at the top of `_unresolved` (created at parse, so before `_unresolved`'s own 65536.0).
-  It is in **all 157 pool-prefix modules and in none of the 76 `pool_head_a` modules**, with any epilog (`blkcorr.py`), so it belongs to the
+  It is in **all 157 pool-prefix modules and in none of the 75 `pool_head_a` modules**, with any epilog (`blkcorr.py`), so it belongs to the
   family's `_unresolved` skeleton, not to a library body. Whether the three locals sat in `_unresolved` or in `_prolog`/`_epilog` (also
   parsed just before) cannot be told; `_unresolved` is used here. They are written as plain unused locals with a comment
   (`GXColor col`, `Vec pos`, `Vec up`).

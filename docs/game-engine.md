@@ -105,8 +105,10 @@ machines. The 3D pass and `cam_update_model_cam` advance camera animations, and 
 0x7D and 0x7E on; `battle_draw_action_hud` updates `marker_fade` and `hud_rect`.
 
 Fourth, both random generators (`HSD_Rand` and libc `rand`) are advanced once per vertical retrace by the VI callback `vi_retrace_callback`,
-so random outcomes depend on elapsed retraces, not on ticks. Neither is ever seeded (both start at 1); `game_init` draws 1,377 values of `HSD_Rand` for the start rosters, so the main loop's first
-frame sees `0xC8A65D63`, and from then on the state is a function of the frame count and the game's own draws (7.4, [speedrun-notes.md](speedrun-notes.md)
+so random outcomes depend on elapsed retraces, not on ticks. Neither is ever seeded (both start at 1); the main loop's first
+frame sees `0xC8A65D63`, which is 1,378 steps of the generator from 1 (counted back from that state; corrected 2026-11-03 from "1,377 draws"): `game_init`'s
+draws for the start rosters plus the retrace callback's steps during start-up (`sys_core_init` installs it inside `game_init`); how
+the 1,378 split between the two is not shown by the code. From then on the state is a function of the frame count and the game's own draws (7.4, [speedrun-notes.md](speedrun-notes.md)
 section 4: the state's address, every consumer, draws per frame).
 
 Details: [game-structs.md](game-structs.md) section 2, [game.h](../include/game/game.h).
@@ -150,7 +152,8 @@ mode). The developer build must have switched to -1 there instead: changing that
 starts the game in the menu, and the menu then works as the root of the scene stack (every scene it starts pops back to it). Tested in Dolphin (2026-10-22) in three forms, all booting into the menu: the Gecko code `0408F6FC 3860FFFF`,
 the Dolphin patch `0x8008F6FC:dword:0x3860FFFF` and the hex edit of `main.dol` (offset `0x8C17C`, `38 60 00 08` -> `38 60 FF FF`)
 in a disc image; Dolphin refuses the code and patch while RetroAchievements hardcore mode is on. Not tried on a real console.
-Flag 0x04 of `GameSysState`+0xC5 (`flag_fatal_error`) is set by scene -1's enter and read nowhere.
+Flag 0x04 of `GameSysState`+0xC5 (named `flag_fatal_error` in the decomp, a guessed name: nothing shows what it was for) is cleared
+by `sys_core_init`, set by scene -1's enter and read nowhere.
 
 **How it works.** `scene_neg_update` is the update of both -2 and -1; `dbg_menu_draw` is scene -1's HUD pass. It draws one page of
 16 rows (a 0x14-row page stride, but only page 0 exists; the stick's left/right page change always lands on page 0): each row's
@@ -171,7 +174,7 @@ it: it was the root. Defaults come from `sys_core_init` (`debug_max`, `debug_dig
 | 4 ROUTE | story (0 Yugi, 1 Kaiba, 2 Joey) | 0..2 | `game_set_story(var)` every frame; A sets up the player's armies for the current mission: terrain 7, time 0, every marshal of the mission's marshal mask (`MissionDef.required`; all ten with R held or when the mask is 0) gets its start units and an army slot (`start_unit_give`, `marshal_set_army_slot`, `army_slot_refresh`), the rest empty, `mission_setup_enemy` |
 | 5 WORLD-MAP | mission | 0..22 | `game_set_mission(var)` (mission index, rejected above the story's count); A: the same army set-up, then pushes the hub (scene 5) |
 | 6 LOCAL-MAP | map stage | 0..29 | A: the army set-up, then pushes the map (scene 6). Started this way (no story flag 2 in `game_get_flags`), the map loads the developers' mission script `dbg.lsc`, which is not on the disc: the read fails, the start callback `map_on_script_loaded` still runs on an empty script buffer (entry `(0 - 0x130) / 16`, pc -22) and the map runs without a mission, with 5,730 gold and a 1,000-tick time limit (3.5). A disc with a `dbg.lsc` (any mission script) makes the row a working mission test |
-| 7 TIME | time of day | 0..3 | `game_set_time_of_day(var)` (0 day, 1 evening, 2 night: the map's clock keys 07:00, 17:00, 19:00, 4.6; 3 is kept in `debug_var[7]` only: the map's 12:00 start with map mode `0x3E7`, see 3.5) |
+| 7 TIME | time of day | 0..3 | `game_set_time_of_day(var)` (0 day, 1 evening, 2 night: the map's clock keys 07:00, 17:00, 19:00, 4.6; `game_set_time_of_day` refuses 3, which stays in `debug_var[7]` only). PREVIEW and BATTLE use it (`% 3`, so 3 lights as 0). The map code would take its start hour from it too (3: 12:00 with map mode `0x3E7`, see 3.5), but ROUTE, WORLD-MAP and LOCAL-MAP call `game_set_time_of_day(0)` when A is pressed (`scene_neg_update`, rows 4-6), so a map started from the menu always opens at 07:00 and mode `0x3E7` cannot be reached from any row (2026-11-03) |
 | 8 TITLE | title argument | 0..1 (default 1) | pushes the title (scene 8): 1 = the title's start as at boot (state 0), 0 = straight to the title screen with its jingle `0x1001` (state 2; `title_enter`) |
 | 9 EVENT | cut-scene index | 0..99 | plays event script `var` over the menu (`evt_start`, when none is running) |
 | 10 MOVIE | movie | 0..2 | pushes the movie viewer (scene 10, `movie_open(var, 1)`, looped); START pops back. The movie table has one entry (`fka_opmv.thp`, the opening movie with the company logos), so 1 and 2 show an empty viewer |
@@ -952,8 +955,10 @@ past the handler table. Script -1 makes the 3D pass read `evt_ids[255]`, past th
 so a mission's `event` with an id that is not there plays nothing and the mission goes on. Started by number: -1 (hub opcode 40 and the
 map: close the portrait window after A), 0 and 1 (the map: a base facility of kind 1 / 2 engages a unit, `evt_start(facility - 1)`).
 By id from code: 35-37 (8010/0, 8010/10, 8010/20: the story hub's three endings), 45-50 (9000/0..5: a battle's god card, `value - 0xA1 +
-side * 3`, Obelisk, Slifer, Ra for the player then the enemy; 48-50 also from the last missions). The hub's mode 7 asks for 0x04A19BA0
-(7770/0), which is not in the table: a leftover that plays nothing. All other ids come from mission scripts (opcode 12). The 3D pass
+side * 3`, Obelisk, Slifer, Ra for the player then the enemy; 48-50 also from the last missions). The hub's mode 7 would ask for 0x04A19BA0
+(7770/0) and then go to the title as the endings' mode 9 does, but nothing sets the hub to mode 7 (`HubScene.mode` is written only in
+`hub.c`, with 0, 1, 2, 4 and 9; checked 2026-11-03), so the request is never made; 0x04A19BA0 is not in the table either, so it would
+play nothing. Why the branch is there is not known. All other ids come from mission scripts (opcode 12). The 3D pass
 lights the six god scenes with their own light sets, chosen by `evt_ids[script]`.
 
 **Where the code reads the tables** (what moving the block or adding scripts would have to change): the offset table only in
@@ -1012,8 +1017,11 @@ drawn with the kana icon font (`SYSTEM.MRG` icon.tpl image 6). Bit 13 is set onl
 state 0), and cleared only at `0x80017094` (the end of state 3, with bit 0); state 0 is entered only at the start. So **Lock-on! can never
 show**, and Damage! shows for about one second (the 30-frame wait of state 2 plus the hit frame) after the cut-scene.
 
-The clock runs from the script's start time to its end time, which is the TIME LIMIT gauge. For debug and challenge starts,
-`debug_var[7]` selects the start: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7`. A map started without story flag 2 (the debug
+The clock runs from the script's start time to its end time, which is the TIME LIMIT gauge. For a map started without story flag 2,
+`map_enter` takes the start from `debug_var[7]`: 07:00, 17:00, 19:00 or 12:00 plus map mode `0x3E7` for 0-3. **In practice always
+07:00** (2026-11-03): the debug menu's ROUTE, WORLD-MAP and LOCAL-MAP rows call `game_set_time_of_day(0)` when A is pressed (1.5.1),
+so mode `0x3E7` and its 12:00 start are unreachable; the other writers of `debug_var[7]` (`game_set_time_of_day`, which refuses 3,
+and the map's own `dbg_var_set(7, g_map_lights[0].key)`) never store 3. A map started without story flag 2 (the debug
 menu's LOCAL-MAP) also gets 5,730 gold (`0x1662`) and a time limit of 1,000 ticks (`time_total` and `time_left` `0x3E8`; asm
 `0x80025A34`-`0x80025AB0` in `map_enter`). A start in mode `0x3E7` also sets `flags2` bit 0, which skips `map_engage_step` (the engagement
 and post-battle step) every frame. Reaching the end time runs the script's lost branch. Fog and lights blend three keys (day from 07:00, evening at 17:00, night from 19:00; 4.6) of the stage's fog and first three lights as the hours pass.
@@ -1205,14 +1213,23 @@ and starts at the monster's cap. A monster acts only with at least 1, and a spec
 A basic attack (`battle_fx_attack_basic`) starts from `power = ATK` plus passive and permanent-card bonuses, capped at 12,000. A critical hit
 doubles it. Its probability is `luck * 10 / 2` in 1,000 (`MonsterStats.luck`, 0..99), or it is certain when an equipped card matches
 the target's class. Then `dmg = power * r / 10000 + (power - guardDEF) / 10`, with `r` uniform in [-100, +100]. DEF counts only
-while the target is guarding (otherwise it is 0), so damage is about 10 percent of ATK +-10 percent. A guard halves it and is
-cleared by a damaging hit. The "reduced damage" trait takes 80 percent, and status bits on the target alter it: status 1 lowers
+while the target is guarding (otherwise it is 0), so damage is about 10 percent of ATK +- 1 percent of ATK (the `power * r / 10000`
+term; that is +-10 percent of the damage; corrected 2026-11-03). A guard halves it. It is cleared only by a basic attack that does
+damage (`if (dmg > 0) guard = 0` in `battle_fx_attack_basic`) and at the start of the guarding monster's own next turn
+(`battle_queue_next` -> `battle_mon_clear_guard`); special attacks do not clear it. The "reduced damage" trait takes 80 percent, and status bits on the target alter it: status 1 lowers
 the attacker's ATK by 100, 2 triggers a counter and 3 halves the damage. A kill gives experience (4, or 8 if the victim out-levels
 the killer, plus a rating share to each living winner) and score.
+**The share can divide by zero in normal play** (2026-11-03). The share is `rating / alive`, `alive` counted over the attacking side
+after the hit. In `battle_fx_attack_basic` a target with the counter status (2, which Mirror Force (39) and Destruction Punch (49)
+give) strikes back (`battle_fx_counter`) before the attack's own damage is applied, so the counter can knock out the attacking
+side's last monster and the attack then knocks out the target: `alive` is 0. No harm follows: the console's quotient is 0 (7.1, division
+sites) and nobody is left to receive the share.
 
-The special attack (`battle_fx_special_attack_weaken`) uses `ATK +- fx.eff_val`. A damage card (`battle_fx_damage`, effect 2) takes its `value` (plus
+The special attack (`battle_fx_special_attack_weaken`) uses `ATK +- fx.eff_val`. Both special-attack functions
+(`battle_fx_special_attack_weaken`, and `battle_fx_special_attack` for special kind 1, the combined attack with the linked allies, 4.2) use the basic
+attack's DEF rule: `guardDEF` only while the target guards, then halved for the guard. A damage card (`battle_fx_damage`, effect 2) takes its `value` (plus
 `BattleMonster.power` for categories 5-9), capped at 12,000, and deals `dmg = base / 10 +- 1 percent of base`, halved when the target
-guards. `sub_effect` 0 also applies a status (`value2` high byte = status, low byte = its argument) and 6 drains `value2` energy; the
+guards; DEF never counts for a damage card. `sub_effect` 0 also applies a status (`value2` high byte = status, low byte = its argument) and 6 drains `value2` energy; the
 ATK card (`battle_fx_buff`, effect 4) uses `sub_effect` 0 the same way, 5 to sacrifice ally HP into the boost and 6 to give energy.
 What every effect code does, and which cards use it: 4.4 "What the effects do in battle". `BattleMonster.power` is the sum of the
 monster's active Magic Craft traits (kind 3, `battle_apply_traits`; "It amplifies the effects of magic!").
@@ -1498,7 +1515,7 @@ Two module families (b149/b157/b130 and b015/z039) follow a list of path points 
 
 | Item | Detail |
 |---|---|
-| Archives | `effect/B_MODULE.MRG` (183 slots, kind 0: monster *n*'s basic-attack effect is slot *n*) and `Z_MODULE.MRG` (311 slots, 50 valid; slots 165 and 176 hold 46 and 129 stray non-zero bytes, no module, kind 1: special attacks and skills via `fxm.fx_module`, 12 bits, 0xFFF none). Module `(kind, id)` is at offset `id << 15` (0x8000-byte slots, no table of contents); names `b002`, `z310`. Kind 2 has no file. Skill card 50 (Electro-Whip, category 0) names `z306`, a slot that is all zeros on the disc; no other monster or card names an empty slot. |
+| Archives | `effect/B_MODULE.MRG` (183 slots, kind 0: monster *n*'s basic-attack effect is slot *n*) and `Z_MODULE.MRG` (311 slots, 50 valid; slots 165 and 176 hold 46 and 129 stray non-zero bytes (in the first 118 and 288 bytes of the slot), no module, and no monster or skill card names either slot (checked 2026-11-03), kind 1: special attacks and skills via `fxm.fx_module`, 12 bits, 0xFFF none). Module `(kind, id)` is at offset `id << 15` (0x8000-byte slots, no table of contents); names `b002`, `z310`. Kind 2 has no file. Skill card 50 (Electro-Whip, category 0) names `z306`, a slot that is all zeros on the disc; no other monster or card names an empty slot. |
 | Who an attack effect is for | The battle starts a monster's basic attack with `effect_start_simple(0, id, 0, targets, acting_latch)` (phase 0x19 of `battle_update`) and its special attack with `effect_start_simple(1, def->fxm.fx_module, fx_arg, targets, mask)` (phases 0x26, 0x2A and their variants; a linked special attack's mask holds the attacker in the upper 16 bits as well): the fifth argument, published to the module as `effect_get_arg_c`, is the attacker's bit (`side * 8 + monster`), and `BattleState.acting_latch` keeps it while the effect runs. Skill cards start kind 1 with the card's own module. |
 | Special attack phases of `battle_turn_step` | Phase 0x31 waits for the module to load, 0x32 starts the effect and rolls each target (`battle_special_lands` into `roll_mask`), then falls straight through into 0x33 (`battle_run_special_status`) in the same frame instead of returning (lane SL209; the basic attack's 0x19 returns after setting 0x1A). |
 | Support and healing auras (z261, z273) | Drawn round every target of the second mask in turn (`ctl->nb` targets), each time moved onto that target's attachment point on the ground and scaled by its model size (`monster_get_size`: the larger of width and depth, / 30 for z261 with three times that upwards, / 20 for z273). z261 is a ground disc of four coloured bands, eight rings that sink from 50 units down to the ground one after the other, a textured dome of 8 x 10 quads and 60 sparkles spiralling up; z273 a disc, a textured wall rising out of a ring, 48 sparkles and 32 two-point streaks. The start argument only picks colours (4.4). Both modules also start a double 256-mote cloud (`fx_dual256_init_z261`) that no function runs or draws (only its source point is kept on the first target), and their sparkles twinkle by drawing 1.5 times larger at half alpha on odd frames. Timeline (frames of the entry function): aura from frame 10, stage 1 at 0x3C, closing at 0x78 (z261: rings stop at 0xFFFE, then 0xFFFF at 0x96; z273: 0xFFFF at 0x78), fade-out by 0x300 per frame, end at 0x12C at the latest. |
@@ -2131,11 +2148,14 @@ Details: [card_menu.h](../include/game/card_menu.h), [save.h](../include/game/sa
 ### 3.9 Movie playback
 
 The game plays one THP movie, `Movie/fka_opmv.thp` (640x480, 1,024 frames, 32 kHz stereo ADPCM), after the title jingle, and START
-skips it from movie frame 240. One video frame is decoded per 30 Hz tick, not at the file's rate, and decoding stalls while the
+skips it from movie frame 240. One video frame is decoded per game tick (two retraces); the header's frame rate (29.97 fps in
+both files) is never read, and decoding stalls while the
 6-slot audio ring holds unplayed samples. A detached thread (priority 9) opens the file and DVD callbacks prefetch up to 20
 frames. The picture is a quad from Y/U/V planes (4:2:0, `GX_TF_I8`) through a four-stage TEV. The audio is mixed into the sound
 driver's DMA buffers by the AI callback (every 5 ms). Scene 10 is a viewer for the same table. `fka_trial.thp` is on the disc, named
-by nothing. It is the game's Japanese trailer (identified by the project owner, 2026-10-22), 2 min 8 s (640x480, about 30 fps, stereo ADPCM, 3,840 frames): Konami and KCEJ logos, the story pitch ("Yugi & friends are lured into a virtual reality experiment & trapped in an imaginary world field with monsters"), "It's up to you", "Escape from alternate reality", "A wildly expansive field and monsters so realistic", "The best VFX", "Combo attack", anime portraits of Kaiba, Yugi, Joey and Marik, and the title logo. Several gameplay shots still show Japanese interface text (katakana skill names and button labels), as expected of the Japanese trailer; the shipped game never plays it (the title would stop it at frame 880 anyway).
+by nothing and opened by nothing (`movie_names` has the one entry and `movie_open` refuses index 1 and up; the name is in no string
+of `main.dol`). It is a trailer (identified by the project owner, 2026-10-22; corrected 2026-11-03: its captions are English and it
+ends on the title logo with "COMING IN WINTER 2003", so it is not a Japanese trailer), 2 min 8 s (640x480, 29.97 fps in the header, stereo ADPCM, 3,840 frames): Konami and KCEJ logos, the story pitch ("Yugi & friends are lured into a virtual reality experiment & trapped in an imaginary world field with monsters"), "It's up to you", "Escape from alternate reality", "A wildly expansive field and monsters so realistic", "The best VFX", "Combo attack", anime portraits of Kaiba, Yugi, Joey and Marik, and the title logo. Several gameplay shots still show Japanese interface text (katakana skill names and button labels); the shipped game never plays it (the title would stop it at frame 880 anyway).
 
 Details: [thp.h](../include/game/thp.h); the file format is in 5.3.
 
@@ -2798,7 +2818,9 @@ script starts it (its sound opcode). The map gives the 20 scenery slots fixed jo
 The minimap is a TPL with one 90 x 90 CMPR image (a 96 x 96 block area, 0x1240 bytes), one pixel per terrain cell, pixel row = the
 cell row in z and column = the cell in x; `asset_load` takes ids 0 to 0x16 only, the 23 records of `MINIMAP.MRG`, so stages 23 and up
 have none. The text bank has names and descriptions for stages 0-22 (184 messages each): for stage 23 the name formula gives `0x90E`, the
-first description, and from there names and descriptions run into other stages' descriptions and then dialogue. A terrain or world
+first description, so the names of stages 23-26 land on the descriptions of stages 0-3 (and those of 27-29, the debug menu's
+last rows, on stages 4-6). The description formula of stage 23 gives `0x9C6`: the seven facility descriptions (`0x9C6`-`0x9CC`), then
+other text (`0x9CD`, and dialogue from `0x9CE` on), where the descriptions of stages 24 and up land too (corrected 2026-11-03). A terrain or world
 file that is not on the disc (stage 26) only fails its read: the buffer keeps what the previous read put there.
 
 **Stages 23-26** (lane NEWMAP, 2026-10-30, played with Yugi's first mission pointed at each): none is a playable map as it stands.
@@ -3353,8 +3375,11 @@ the six music layers of group 7 (`0x8700-0x8705`), `1..0xBB` are monster id + 1 
 
 `sd_strm/str.pac` (171,233,472 bytes) starts with a 0x160-byte header of stream offsets, followed by the streams (music and
 jingles), each with a 0xE0-byte header (two sound entries). `SECTL.MRG` (0xF800 bytes) holds the cue slots (6.4). `sd_intr/system.grp`
-(3,299,456 bytes) is one bank in the same layout (64 sounds) that `main.dol` never names (no string, no path built from parts): an
-older copy of the common bank. 26 of its sounds are byte-identical to grp.pac sounds and its 22 kHz voice clips (32-61) are earlier,
+(3,299,456 bytes) is one bank in the same layout (64 sounds) that `main.dol` never names (no string, no path built from parts):
+another version of the common bank `0xBC` (that it is the older one is probable, from the quieter and partly longer masters below,
+but nothing on the disc dates it; corrected 2026-11-03). 26 of its sounds are byte-identical to grp.pac sounds, all of them sounds of
+the common bank (sys 27, 28, 62 and 63 = common 27, 28, 63 and 64, which also sit in monster banks); sounds 2 and 20 are other
+masters of grp.pac sounds (waveform cross-correlation 0.983 with common sound 2 and 0.965 with monster bank `0x7F` sound 2); and its 22 kHz voice clips (32-61) are earlier,
 quieter masters of bank `0xBC`'s voice block (33-62, 6.6): they line up one to one and in order; 17 have the same length, 13 are longer
 (by 2 to about 45 percent).
 
@@ -3369,7 +3394,7 @@ region. While it loads, the bank's sound `count` is held at 0 and restored at th
 report the bank only once all of it is in ARAM. The game itself reads one more sound file: `snd_load_cues` reads the cue slots
 from `sd_intr/SECTL.MRG` (load modes 1 and 2, retail) or from loose files `sd_intr/m%03d.bin`, `item%03d.bin`, `etc%03d.bin` (mode 0,
 the development layout; `snd_cue_stems`). No code path builds `system.grp`: it is neither opened nor reachable through a bank number,
-because banks are only offsets inside grp.pac. Why the disc still carries this older copy of the common bank is not in the code.
+because banks are only offsets inside grp.pac. Why the disc still carries this other version of the common bank is not in the code.
 
 ### 6.3 Sound ids
 
@@ -3434,7 +3459,7 @@ operands as commands; with a bad `type`, 16 and 17 still start the ramp, with no
 
 `SECTL.MRG` holds 248 cue slots: monsters `0..0xBA`, then 61 item (skill card) slots, cards 0-60. 23 item slots hold no cues (all
 `0xFF`: cards 0, 2, 3, 4, 6, 8, 9, 25, 26, 31, 34, 35, 44, 48, 50 and 53-60), and neither do monster slots `0xB7-0xBA`. Each slot has 64 four-byte
-`SndCue`s: `type` (4 bits; files use 1 and 3; `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
+`SndCue`s: `type` (4 bits; the monster slots use 1 and 3, the item slots 0 and 3 (86 cues of type 0, 3 of type 3); `0xF` ends the list), `mode` (2 bits: 1/2 restrict the cue to one value of a battle
 flag), `anim` (10 bits, a tick of the attack effect, below) and `sound` (`0x9000 | index in the actor's bank`). While an attack
 effect runs, battle and cut-scene code walk the actor's slot and play the cues for that tick (`battle_skill_cues`, `battle_mon_cues`,
 `evt_run_cues`). The value compared with `anim` is the running effect slot's tick count (`effect_slot_age`), so a cue is a sound at a given tick of the
@@ -3450,9 +3475,11 @@ read whole by kind 3 in the retail load modes), and no code loads kind 2, so tho
 The AX formats are ADPCM (0), PCM16 (10) and PCM8 (25). Each `SndSound` has a sample rate, loop flag, start/loop/end nibble
 addresses, 16 ADPCM coefficients, predictor/scale and history, priority, volume, pan (0 left .. `0x80` right) and surround.
 
-Streams play out of an ARAM ring of two 256 KiB pieces that the driver refills. The loop context at each wrap is built from raw
-bytes of the data just read, which causes the click described in 7.1. The title jingle is a looping pair of mono streams (left
-voice mixer L `0x7F00`/R `0x100`, right the reverse) of about 31 s, with a fade over 2-3 s. The console's real sample rate is
+Streams play out of an ARAM ring of two 256 KiB pieces that the driver refills. A stream plays on a stream-type voice
+(`pb.type` 1): at each wrap the DSP (as Dolphin emulates it) keeps its own previous samples and takes only the first block's predictor/scale from the
+voice's loop context, and the driver hands that context over one wrap late (zero at the first wrap), which causes the click
+described in 7.1 (corrected 2026-11-03). The title jingle is a looping pair of mono streams (left voice mixer L `0x7F00`/R `0x100`,
+right the reverse; str.pac entries 2/3, 55.6 s long, not about 31 s as noted before), with a fade over 2-3 s. The console's real sample rate is
 32,028 Hz.
 
 Details: [sound-splits.md](sound-splits.md), [driver_state.h](../include/sound/driver_state.h), [driver.h](../include/sound/driver.h), [game-structs.md](game-structs.md) 4.14.
@@ -3485,10 +3512,9 @@ What exists but nothing reaches (`docs/labels.toml` marks them `unused`; `tools/
 
 `tools/sound_extract.py` (decomp side) reads the disc or its extracted files and writes WAV files: DSP-ADPCM with each sound's
 coefficients, predictor/scale and history, the sample count as the length (a bank sound's end address is one nibble past its last
-sample, a stream's is not its data end), loop points as a `smpl` chunk, streams as stereo pairs. Checked against the PC port's
-mix (`--check --compare <dump> --stream 2 --stereo`): the title theme (entries 2/3) at waveform correlations of 0.996 to 0.9997
-over several 4 s windows and gain 0.497 (the voice volume 64), and a skill-card cue (bank `0xBC` sound 63) inside the battle demo's
-mix at 0.987.
+sample, a stream's is not its data end), loop points as a `smpl` chunk, streams as stereo pairs. Checked against Dolphin's
+audio output (`--check --compare <dump> --stream 2 --stereo`, 2026-11-03): the title theme (entries 2/3) at a waveform correlation
+of 0.9997 over a 4 s window.
 
 ---
 
@@ -3507,7 +3533,7 @@ The last column says whether a player can see the effect.
 | effect module b166 `_unresolved` (frame 0x1E spawn) | each of the five debris pieces per ring is spawned after `if (i >= 0)` on the ring loop index instead of the slot returned by the free-slot search, so with all 80 debris busy it would write `debris[-1]` (inside the work area, before the array). Only 50 are spawned, so it never happens in play (link lane 15, 2026-10-24) | no |
 | `pad.c` `game_pad_adjust_sticks` | calls the SDK's `PADClamp` on one `PADStatus` local; the SDK function walks four records, so it reads and rewrites the stick fields of up to three records past the local (only records whose error byte is 0). | no, harmless on the console in practice (inferred) |
 | sound driver `sd_event_post` | queues a stream event with `f3C = (f3C + 1) % f30`; `f30` is only set when the stream's header is parsed, after the first "start" event. On the PowerPC a divide by zero does not trap and the parse overwrites the result. | no |
-| sound driver, streams (`sd_stream_loader_step`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). The ADPCM loop context at the wrap is built from three raw bytes of the data just read, not from decoded samples, and the first wrap uses a zero context. Only two of those three bytes are sample history (`loop_yn2`, `loop_yn1`); the third is the predictor/scale byte. Streams run at 44.1 kHz; in a simulation the decoder recovers within about 50-400 samples, with errors of about 2,700-17,000 LSB (open: whether AX reloads `yn1`/`yn2` for stream voices at a loop at all). A real console and an emulator's accurate AX produce the same samples. | yes, a faint tick in long music |
+| sound driver, streams (`sd_stream_loader_step`) | a click at every wrap of a streamed track's ARAM ring (about every 20.8 s for the title jingle). **Cause corrected 2026-11-03:** the voice is a stream-type voice (`pb.type` 1, `sd_stream.cpp`), and at a wrap the DSP (as Dolphin's AX emulation does it, `HLEAccelerator`'s `is_stream` case) keeps its own previous samples and takes only the first block's predictor/scale from the voice's loop context. The driver hands that context over one wrap late: `sd_stream_loader_step` saves it (state `0x190`, after the ring's last piece, bytes `0x1E`-`0x20` of the piece's tail) and the stream update in `sd_ax_callback` pushes it (`AXSetVoiceAdpcmLoop`) only after it sees the wrap (`pos < pos_prev`), so the first block after a wrap decodes with the previous wrap's scale and predictor, and at the first wrap with 0. The two raw bytes stored as `loop_yn2`/`loop_yn1` are not read for a stream voice. That answers the old open question (whether AX reloads `yn1`/`yn2` for stream voices): Dolphin's AX does not, and a Dolphin dump of the title theme's first wrap matches this model, max residual 448 against 1,425 for the raw-byte model and 3,058 for a clean decode). Streams run at 44.1 kHz; simulated on str.pac entries 2, 3, 4 and 28 the error reaches about 3,500-26,000 LSB and lasts 3-9 ms per wrap; a wrap is clean when the old and new predictor/scale bytes agree. A real console is expected to give the same samples (not tested). | yes, a faint tick in long music |
 | map script interpreter `map_script_step` | opcode 22 reads `kind` uninitialised when argument byte 5 is neither 0 nor 1; opcode 41 writes 0xBB back into the loaded script where a monster byte was 0xFF (a second run of the same command in one mission would then take the "monster present" path for an empty slot and write its three skill slots through the slot's NULL roster pointer; no retail script is known to run one command twice); opcode 54 keeps scanning after a hit, and with `taken` = 0 advances `pc` once per matching unit and still runs `not_taken` afterwards (`S07.lsc` command 43 is such a command); (opcode 41's double `pc` step on its finish path is not a slip: the command spans two 16-byte slots, its argument bytes run up to 0x14); opcode 61 ignores its test when `taken` = 0 (it then always runs `not_taken`), and when the test holds and `not_taken` = 0 it steps `pc` past the first command of the `taken` block (the two scripts that use it, `S12.lsc` and `y09.lsc`, start that block with a marker), and with both set it calls both; opcodes 13/14 divide 0x80 by the frame count (0 divides by zero, guarded in the PC build); a call made with four calls open writes into the script flags. `map_enter` indexes the unit groups with the scale loop's leftover counter (0x27, out of range) in its mode-9 branch (row below). | not known to be hit |
 | map HUD (`map_draw_unit_info`, `map_draw_monster_status`, `map_draw_base_status`) | `page` read uninitialised when the phase is 0xC-0xE and `info_kind != 2`; side 1 writes the colour to `d` but draws the name with `c`; a leftover loop counter in a threshold. | possible small HUD glitches (unconfirmed) |
 | map scene enter `map_enter` | on a return from a battle (`MapScene.mode` 9) it refreshes the player units' `move_kind` and `speed_class` through `g_map_units[n][k]`, where `n` is the counter of the model-scale loop just before (`li r20,0x14` ... `cmpwi r20,0x27` at 0x80026288-0x800262A0, calling `model_set_scale`), left at 39 (the asm: `mulli r0, r20, 0x1900` at 0x8002641C). So the two byte stores per player unit land at `0x801CDCA8 + 0x1B/0x1C + k * 0x320`, inside `snd_if`'s cue table (`snd_if` at `0x801C1060`, `SndIfState.cues`, 0x100 bytes per slot), and the player units keep the speed classes they had. Units 1-5 and 7-8 hit unused cue words (0xFFFFFFFF in the slots of skill cards 17, 20, 23, 26, 29, 36 and 39); the sixth player unit (`k` = 5) hits slot 0xDC, skill card 33 (Dian Keto the Cure Master): the low byte of its cue 0 sound `0x903F` becomes `move_kind` (sound `0x9000 + move_kind`) and the first byte of cue 1 (type, mode and the top of the animation id) becomes the speed class. The cue table is loaded once at boot, so the change lasts until a reset. The PC build skips the stores. | yes: with six or more player units on a map, a battle return changes the sound (and cue 1's animation match) of Dian Keto's card until reset |
@@ -3539,7 +3565,7 @@ the verdicts per source site (the "console" column says what the original does w
 | `battle.c` `battle_popup_draw` | `p->target` | already guarded (`target != 0`) |
 | `battle.c` `battle_popup_spawn` | `d`, set to 1 or the duration | proven: clamped to at least 1 |
 | `battle.c` `battle_fx_summon`, `battle_fx_summon_targets` | `n`, count of the summoned monsters | already guarded (`n != 0`) |
-| `battle.c` `battle_fx_damage`, `battle_fx_special_attack`, `battle_fx_special_attack_weaken`, `battle_fx_counter`, `battle_fx_attack_basic` | `alive`, the monsters of the attacking side with hit points left (`battle_mon_is_alive`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands; console `share = 0`, nobody gets the share |
+| `battle.c` `battle_fx_damage`, `battle_fx_special_attack`, `battle_fx_special_attack_weaken`, `battle_fx_counter`, `battle_fx_attack_basic` | `alive`, the monsters of the attacking side with hit points left (`battle_mon_is_alive`), who share the defeated monster's rating | `GAME_DIV`: 0 only if no monster of that side is standing when the blow lands, which happens in normal play when a counter status kills the attacking side's last monster before a basic attack's hit kills the target (3.6, "Damage"); console `share = 0`, nobody gets the share |
 | `battle.c` `battle_exp_catch_up` | `count` | already guarded (`count != 0`) |
 | `battle.c` `battle_mask_filter_stat` | `hp_max` of a battle monster (energy percentage) | `GAME_DIV`: a record with `hp_max == 0` gives 0 on the console |
 | `model.c` `model_draw_afterimages` (four colour channels) | `life` of an aux model (u16) | `GAME_DIV`: an entry whose life is 0 gives colour 0 on the console |
@@ -3658,7 +3684,7 @@ What a speedrunner can use or must avoid, ranked by likely value (lane GLITCH1, 
 trigger it, what it saves and how it was checked are in [speedrun-notes.md](speedrun-notes.md); the status says where it was seen:
 theory (read in the code or the scripts), PC (the PC build), console (Dolphin).
 
-1. **The outcome RNG is frame-deterministic** (console, PC). `HSD_Rand` starts at 1, `game_init` draws 1,377 values, and from then on
+1. **The outcome RNG is frame-deterministic** (console, PC). `HSD_Rand` starts at 1, is 1,378 steps on at the first frame (`0xC8A65D63`: start-up draws plus retrace steps, 1.4), and from then on
    it steps twice a frame (once per retrace) plus once per draw; no frame took more than 2 retraces in the logged console runs
    (boot, title, demo battle, a map load). The map draws nothing while idle; hovering a base that has a cannon draws 3 values a
    frame (`map_draw_range_ring`). So waiting, pausing or hovering before an action re-rolls it, and identical inputs replay
@@ -4322,7 +4348,7 @@ These are things the code and the disc do not tell us yet.
    scripts' explicit arena bytes are answered in 4.6: opcode 33's byte is 0xFF (none: the cell decides), 10 or 14 in the 56 retail
    scripts.)
 3. (Answered 2026-10-28, see 3.3 "Operands of opcodes 12, 22, 23 and 24" and the node row.) Opcode 12's `w2 * 10000 + w4` is an event script id (category `w2`, number `w4`); opcode 22's `b4` is the window (3 = close all), `b5` the portrait group (marshal / monster) and `w6` the portrait; opcode 24 reads x, y, z and the frame count, and its bytes 8-13 and 15 are never read (the u16 at 8 is always 400, 450 or 600, probably a camera distance the game ignores); node bytes +0xB..+0xF are read by nothing and zero on the disc. Still open: header bytes 1, 8 and 0x10 and the four bytes at 0x12C have no reader, so their meaning (if any) is the authoring tool's (byte 8 is 3 to 8 and does not match the number of used nodes). (`MissionDef` `deploy_max/allowed/required` are answered in 4.5.)
-4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is an older copy of the common bank that no code can open: the driver
+4. (Answered 2026-10-28, see 6.2 and 6.3.) `sd_intr/system.grp` is another (probably older) version of the common bank that no code can open: the driver
    opens only `grp.pac` and `str.pac`, the game only `SECTL.MRG` or the loose development cue files. The "35 command kinds" are the 35
    entries of a jump table spanning -1..33, and only 11 of those values are commands (table in 6.3). `0x3000`, `0x5000` and `0xA000` are
    `case` labels of `sd_command` that do what its `default` does (nothing), and no code passes them. Still open: why the disc keeps
@@ -4336,7 +4362,7 @@ These are things the code and the disc do not tell us yet.
    of their grids). Its purpose is unknown; the game has no route or path data.
 6. (Answered 2026-10-28, see 3.2.) The extra script per story (23 / 22 / 11 files against 22 / 21 / 10 `MissionDef`s) is the ending: the hub treats mission index 22 / 21 / 10 as the story's end (story-clear bit, card save, ending event 8010/x, title). Its `entry_a`/`entry_b` (`0xFFF0` and 0) are converted and never used, because the end branch never sets `GameData.flags` value 2 (bit 1), so neither the resume point nor the map is ever reached.
 7. (`debug_var` slots answered 2026-10-21: every slot is a row of the debug menu, table in 1.5.1. `BattleState+0x324..0x3AB` answered 2026-10-28, see 3.6 "Presentation": the info view's selection frame `hud_rect` and the camera depth per grid viewpoint `cam[10][3]`. `MapScene.flags` and the map HUD widgets answered 2026-10-28, see 3.5: bits 0, 1, 10-13, 20, 24, 29-31 are used, bit 1 is toggled by START and read by nothing, and the HUD's message window is never opened.)
-8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is the Japanese trailer, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
+8. (Answered 2026-10-21, see 1.5.1.) Scene 0 and the debug menu are not reachable in retail: no code writes -1 into the scene fields and there is no button, save or console check; the boot's `li r3, 0x8` at `0x8008F6FC` changed to `li r3, -1` starts the game in the menu, which still works completely. (`fka_trial.thp` is an English-captioned trailer nothing opens, see 3.9, and `opening.bnr` is the disc banner the GameCube menu shows, so neither is game content left unused by mistake in the sense of a cut feature).
 9. (Answered 2026-10-28, see 3.6.) The computer player's rules (`battle_ai_choose`: revive, heal, combination, cure without a roll; special and each skill card 1 in 3; guard 1 in 6; wait 1 in 10; then attack) and the flee chance `clamp(50 + 20 * energy + sum(255 - initiative) of own living monsters - the same of the enemy's, 0, 100)` percent. The `target_kind` and `SkillDef.effect` codes it left open are answered with question 2 (4.2, 4.4).
 10. (Answered 2026-10-28, see 4.6 "The empty ids".) The getters and offset tables cover 20 arenas and 30 stages. The empty files and
     their all-zero offset tables fill the ids without scenery, and loading one leaves the scenery slots empty without error (stages
