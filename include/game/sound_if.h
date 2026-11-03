@@ -43,7 +43,7 @@
  * the cue's sound (its low byte indexes the monster's bank).
  */
 typedef struct SndCue {
-    /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against battle_mon_cues's first argument; the files use 1 and 3), 0xF = unused */
+    /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against battle_mon_cues's first argument; monster slots use 1 and 3, item slots 0 and 3), 0xF = unused */
     /* 0x0 */ u16 mode : 2;  /* 1 / 2 restrict the cue to one value of a battle flag; 0 and 3 always fire */
     /* 0x0 */ u16 anim : 10; /* animation (motion) id */
     /* 0x2 */ u16 sound;     /* 0x9000 | index of the sound in the actor's bank (the files hold 0x9000 to 0x9004); argument of snd_play_in_group */
