@@ -377,7 +377,8 @@ for ghost trails.
 `model_draw` draws a model now, and `model_draw_request` queues a `ModelDrawReq` as a type-8 command in the ordering table (priority =
 depth * 4). A model is drawn in two `HSD_JObjDispAll` passes (masks 5 and 2). One with a blend effect, a non-neutral colour or a
 callback goes through a capture pass (an EFB copy plus a compositing quad). `model_is_in_view` culls with a sphere test against a
-640x480 screen, focal constant 633. Units without a shadow map get a blob shadow (a 32-step fan). Loading is described in 4.2 and
+640x480 screen, focal constant 633. It and `math_view_depth` (the depth-sort key) use the current CObj's view matrix when given
+none, and are called only from the draw paths of model.c and light.c, never from battle logic (2026-11-05). Units without a shadow map get a blob shadow (a 32-step fan). Loading is described in 4.2 and
 5.1.
 
 ### 2.4 The 2D layer: prims and ordering tables
@@ -435,7 +436,7 @@ scenes not counted); the HUD's line helpers (`hud_draw_trail`, `battle_draw_line
 sparks, show as parallelograms. On the console (Dolphin frame dumps, 2026-10-30) the rocket sparks are short solid orange-yellow
 dashes about 2.3 to 2.5 pixels wide at 640 x 480 (median over a few hundred streaks of b120 and z175), with a brighter head.
 
-**The prims' matrix slots (2026-11-03).** `gfx_begin_frame` fills eight position-matrix slots (`gfx_load_pos_mtx`): slot 0 the current camera's viewing matrix (world-space prims), slot 1 identity (view-space prims), slot 2 identity with y and z negated (screen-space prims: the full-screen quads at the HUD bounds, such as `gfx_fill_backdrop` and the EFB copies drawn back), slots 3-7 identity; the eight texture-matrix slots are identity. `gfx_set_2d_state` loads all sixteen into GX each time it runs, under whatever camera is current. A prim picks its slot with `prim_set_mtx` (flag bits 4-6). At a battle's start, while the monsters come in, `model_pass_capture` (model.c) copies the picture and the depth into textures and draws the copy back through slot 2 on most ticks (15 of every 16 in arena 3), so a wrong slot 2 shows as an arena gone black behind the HUD and the entering monsters.
+**The prims' matrix slots (2026-11-03).** `gfx_begin_frame` fills eight position-matrix slots (`gfx_load_pos_mtx`): slot 0 the current camera's viewing matrix (world-space prims), slot 1 identity (view-space prims), slot 2 identity with y and z negated (screen-space prims: the full-screen quads at the HUD bounds, such as `gfx_fill_backdrop` and the EFB copies drawn back), slots 3-7 identity; the eight texture-matrix slots are identity. `gfx_set_2d_state` loads all sixteen into GX each time it runs, under whatever camera is current. A prim picks its slot with `prim_set_mtx` (flag bits 4-6). At a battle's start, while the monsters come in, `model_pass_capture` (model.c) copies the picture and the depth into textures and draws the copy back through slot 2 on most ticks (15 of every 16 in arena 3), so a wrong slot 2 shows as an arena gone black behind the HUD and the entering monsters. The effect modules pick slot 1 (view space) at 869 prim sites and slot 2 at 56; z298's whirl and the flares put their quads on the plane z = -633 in slot 1, the focal plane, so they lie on the screen whatever the camera (2026-11-05).
 
 Details: [game-structs.md](game-structs.md) 4.8, [gxstate.h](../include/game/gxstate.h), [ui.h](../include/game/ui.h).
 
@@ -544,7 +545,7 @@ Details: [text.h](../include/game/text.h), [text.c](../src/game/text.c).
 1/2/4/8 = left/right/down/up, Z 0x10, R 0x20, L 0x40, A 0x100, B 0x200, X 0x400, Y 0x800, START 0x1000) plus the game's
 stick-as-digital bits (`0x10000-0x80000` main stick up/down/left/right, `0x100000-0x800000` C-stick). Almost all code reads pad
 port 0 only ([pad.h](../include/game/pad.h)). So does the battle: `battle_update` reads pressed, repeat and held at its top, and
-`battle_turn_step` reads pressed and repeat and, in phases 5 and 8, the main stick (`game_pad_get_stick`). The card menu reads port 0 too.
+`battle_turn_step` reads pressed and repeat and, in phases 5 and 8, the main stick (`game_pad_get_stick`). The card menu reads port 0 too. The battle never reads Z or the C-stick's left and right (2026-11-05): its C-stick use is up/down sliding the top row of HP plates (3.6, "Where the HUD puts each side"), and L and R page the info window.
 
 The analog sticks pass two clamps each frame (2026-10-31). `HSD_PadRenewStatus` first runs HSD's own `HSD_PadClamp` with the defaults
 of `HSD_PadInit` (`default_libinfo_data`: type 0, no shift, maximum 127, minimum 0), a radial clamp: a stick pair longer than 127 is
@@ -1442,7 +1443,15 @@ reaches past a plane `depth` units along the camera's view axis, the plane built
 grid cell's eye stands on the line from `cam_center` towards its `cam_pos_a`, 160 units from the centre (140 + 20; 240 in arenas 14
 and 17, 520 in 18, never past `ArenaDef.cam_max`); the stored distance is used only for the first picture after `battle_cam_setup`.
 A copy of arena 1 with the cursor masks cut to cell (3, 1) starts at that cell with a depth of 160.00 (arena 1's `cam_max` is 240). The
-B and C positions (target choice) keep their stored eye, which `battle_cam_frame` then moves to frame the targets.
+B and C positions (target choice) keep their stored eye, which `battle_cam_frame` then moves to frame the targets. `battle_cam_frame` keeps the eye within `ArenaDef.cam_max` of `cam_center`.
+
+**The battle camera is game state, and it never cuts** (2026-11-05, read from the code and measured). Logic reads it: `battle_cam_push_out`
+reads the camera's inverse view matrix and writes `BattleState.cam`, `battle_cam_place` (27 call sites, eased moves or an instant set) reads
+the eye vector for a move's length, `battle_cam_setup` picks the start cell with two `HSD_Rand` draws, and 20 effect modules shake or move
+the camera (4 of them push the camera stack or start a model camera) and copy its view into their state. So any picture drawn from
+another viewpoint must leave the camera itself untouched. In more than 60,000 battle ticks on arenas 1, 3, 5, 6, 7, 13 and 17 every
+framing move was eased and no model camera started: model cameras come only from event scripts, the title and the effect modules
+z008, z020, z168 and z171 plus the bgd/hrp portrait parts.
 
 **Where the monsters stand** (`battle_mon_place`, at the battle's set-up and after each change of a monster): side 0 at +z, side 1
 mirrored through the centre (x and z negated); monster 0 at (0, 0, 40 + size_z / 20), monster 1 at (size_x0 / 20 + size_x1 / 20, 0,
