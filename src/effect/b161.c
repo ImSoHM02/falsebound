@@ -1,9 +1,4 @@
-/*
- * Effect module b161. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b161: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxrkt.h>
@@ -20,11 +15,7 @@
 #include "effect/lib/ring/fx_rings_step.inc" /* uncalled library body: its uv templates sit here in the pool */
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x3BD8 */
 #include "effect/lib/prim/fx_blur_step.inc" /* @text 0x4234 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -104,9 +95,8 @@ static inline s16 fx_find_free_rkt_beam(FxRktBeam* p, s32 n)
 static B161Work* fx_b161_last;
 
 /*
- * Initialised statics go to .rodata: the colour tables of _unresolved are writable (not const) objects that the
- * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only. The pragma also sends
- * uninitialised statics to .rodata, which is why it comes after fx_b161_last.
+ * The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). The pragma also sends uninitialised statics to .rodata, which is why it comes after fx_b161_last.
  */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

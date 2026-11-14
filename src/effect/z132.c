@@ -1,8 +1,5 @@
 /*
- * Effect module z132. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
+ * Effect module z132: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset.
  *
  * Skull Knight's special attack. Two parts after the controller: the beam (Z132Beam, a relative of the scr80
  * family's screen effect with 32 bands and two strand lines per target set instead of the swarms) and a short
@@ -1468,11 +1465,7 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     }
 }
 
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif

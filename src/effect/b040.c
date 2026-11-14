@@ -1,9 +1,4 @@
-/*
- * Effect module b040. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b040: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -26,11 +21,7 @@
 #include "effect/lib/orb/fx_helix64b_draw_r2.inc" /* @text 0x3B1C */
 #include "effect/lib/ring/fx_disc33_place.inc" /* @text 0x3E30 */
 #include "effect/lib/ring/fx_halo33_draw_r2.inc" /* @text 0x3FF4 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif

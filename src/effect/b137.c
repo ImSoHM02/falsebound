@@ -1,9 +1,4 @@
-/*
- * Effect module b137. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b137: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb7.h>
@@ -57,11 +52,7 @@ typedef struct FxWaveTblScratch {
 #include "effect/lib/arc/fx_arc_step.inc" /* @text 0x4E18 */
 #include "effect/lib/arc/fx_arc_place.inc" /* @text 0x5404 */
 #include "effect/lib/arc/fx_arc_draw.inc" /* @text 0x569C */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif

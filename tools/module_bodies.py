@@ -455,12 +455,9 @@ ENTRY_POINTS = ("_prolog", "_epilog", "_unresolved")
 
 def module_c_template(name: str, head: str) -> List[str]:
     lines = [
-        "/*",
-        f" * Effect module {name}. Protocol and naming: effect/effect.h; the shared bodies are",
-        " * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the",
-        " * function at that .text offset, in address order; tools/module_bodies.py --sync turns",
-        " * it into an #include once the body exists in the library.",
-        " */",
+        # `--sync` turns each @text line into an #include once its body exists in src/effect/lib.
+        f"/* Effect module {name}: see effect/effect.h and docs/effect-lib.md."
+        " Each @text line is the function at that .text offset. */",
         "#include <effect/effect.h>",
         "#include <effect/lib/fxlib.h>",
         "",
