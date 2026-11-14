@@ -58,7 +58,7 @@ static inline s32 fx_flare_init_p3(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
     w->col[2] = 0xFF;
     w->alpha_max = 0x80;
     w->alpha = 0;
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->tex != NULL) {
         ret = 0;
     }

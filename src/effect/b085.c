@@ -153,7 +153,7 @@ static int fx_tr48_init_b085(B085Work* w, int cmd, B085Fx* fx)
     if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->unk218[0] = 1.0f;
     w->unk218[1] = 1.0f;
@@ -904,7 +904,7 @@ int _unresolved(B085Work* w, int cmd)
     if (w->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->finished != 0x10000) {
         ret = 0;
     }

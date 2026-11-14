@@ -235,7 +235,7 @@ static s32 fx_b179_init(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->k48 = 0;
     w->frame = 0;
@@ -1453,7 +1453,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }

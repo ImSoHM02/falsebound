@@ -1636,7 +1636,7 @@ s32 _unresolved(B017Host* w, s32 cmd)
     if (w->ctl.running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }
@@ -1674,7 +1674,7 @@ static s32 fx_b017_init_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -1789,7 +1789,7 @@ static s32 fx_b017_init_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->frame = 0;
     w->stage = 0;

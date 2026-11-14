@@ -167,7 +167,7 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         w->tex[5] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->eye.x = 60.0f;
     w->eye.y = 30.3f;
@@ -1406,7 +1406,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }
