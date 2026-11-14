@@ -50,6 +50,8 @@ extern MapPadSnap g_map_pad;
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
 #define MAPUNIT_TARGET 1       /* bit 1: has a target (moving), player and enemy units alike */
+#define MAPUNIT_REAIM 2        /* bit 2 (0x4): turn toward the target again; set by every order and step, cleared by map_units_move */
+#define MAPUNIT_AT_BASE 3      /* bit 3 (0x8): reached a base (enter_node), waits for map_unit_arrive; such a unit can't be picked */
 #define MAPUNIT_DEFEATED 4     /* bit 4 (0x10): defeated (script condition 60); set when all three of its monsters are at 0 HP */
 #define MAPUNIT_PARKED 5       /* bit 5 (0x20): sent while garrisoned; queued_group/queued_index wait for map_unit_leave_base */
 #define MAPUNIT_IN_QUEUE 9     /* bit 9 (0x200): in the selection panel's send queue (MapScene.sel_queue) */

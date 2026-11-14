@@ -29,6 +29,9 @@
 
 #define MAP_UNITS_PER_SIDE 8
 #define MAP_SIDES 2        /* group 0 = player units, group 1 = enemy units; group 2 = bases */
+#define MAP_SIDE_PLAYER 0  /* the groups of g_map_units[group][index] */
+#define MAP_SIDE_ENEMY 1
+#define MAP_SIDE_BASES 2
 #define MAP_GROUP_STRIDE 0x1900
 #define MAP_UNIT_SIZE 0x320
 #define MAP_NODE_COUNT 8
