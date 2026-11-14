@@ -31,7 +31,7 @@ void movie_mix_audio(s16* dst, s16* src, u32 n);
 int movie_decode_audio(u8* frame);
 int movie_decode_video(void* data);
 #ifdef TARGET_PC
-uintptr_t port_AIGetDMAStartPtr(void); /* port/src/snd_ai.cpp */
+uintptr_t port_AIGetDMAStartPtr(void); /* PC build: host pointer of the audio DMA buffer */
 #endif
 
 /* [0]: the player is up (movie_init set it, movie_shutdown clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
@@ -124,7 +124,7 @@ void movie_ai_dma_cb(void)
             }
 #ifdef TARGET_PC
             /* AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive the round trip.
-               The port's AI (port/src/snd_ai.cpp) hands out the pointer of the buffer that was programmed last. */
+               The PC build's audio layer hands out the pointer of the buffer that was programmed last. */
             p->prev_buf = port_AIGetDMAStartPtr();
 #else
             /* PC: AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive
@@ -887,8 +887,7 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 
 int movie_draw(s32 slot)
 {
-    /* v[] is a permuter finding: it keeps the three -1 restore arguments from being one shared constant,
-       which made the compiler copy the call result through r0 (fakematch class, see docs/matching-notes.md). */
+    /* Written this way to match the original build; see docs/hard-functions.md, movie_draw. */
     int v[2];
     if (!movie_draw_frame(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;
