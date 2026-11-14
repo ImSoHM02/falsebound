@@ -28,12 +28,6 @@ int port_save_image_in(SaveCtx* ctx, u8* header, u8* data);
 void save_card_cb(s32 chan, s32 result);
 void save_card_detach_cb(s32 chan, s32 result);
 
-#define SE_CANCEL 0x9001
-#define SE_DECIDE 0x9002
-#define SE_DONE 0x9005
-#define SE_CURSOR 0x9006
-#define SE_ERROR 0x900A
-
 /* Fixed strings of the memory card file; save_ctx_init copies them to the stack before strcpy. */
 typedef struct SaveName {
     char s[0x20];

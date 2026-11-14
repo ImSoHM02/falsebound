@@ -280,7 +280,7 @@ void title_update(void)
         }
         if (s->timer >= 0x104 && (trig & 0x1000)) {
             s->state = 4;
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         break;
     }
@@ -335,7 +335,7 @@ void title_update(void)
                     s->state = 6;
                     break;
                 }
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[0];
@@ -345,7 +345,7 @@ void title_update(void)
                 }
                 cur += d;
                 s->sel[0] = (cur + 2) % 2;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         }
         break;
@@ -380,14 +380,14 @@ void title_update(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 4;
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
             } else if (trig & 0x100) {
                 if (s->sel[1] == 0) {
                     s->state = 9;
                 } else {
                     s->state = 0xD;
                 }
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[1];
@@ -397,7 +397,7 @@ void title_update(void)
                 }
                 cur += d;
                 s->sel[1] = (cur + 2) % 2;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         }
         break;
@@ -457,14 +457,14 @@ void title_update(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 4;
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
             } else if (trig & 0x100) {
                 if (s->sel[1] == 0) {
                     s->state = 0x13;
                 } else {
                     s->state = 0xE;
                 }
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[1];
@@ -474,7 +474,7 @@ void title_update(void)
                 }
                 cur += d;
                 s->sel[1] = (cur + 2) % 2;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         }
         break;
@@ -531,10 +531,10 @@ void title_update(void)
         if (done) {
             if (trig & 0x200) {
                 s->state = 5;
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
             } else if (trig & 0x100) {
                 s->state = 0xE;
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
             } else if (rep & 0x3000C) {
                 int d = 1;
                 int cur = s->sel[3];
@@ -543,7 +543,7 @@ void title_update(void)
                     d = -1;
                 }
                 s->sel[3] = (cur + 5 + d) % 5;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         }
         break;
@@ -606,11 +606,11 @@ void title_update(void)
                         s->state = 4;
                     }
                 }
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
             } else if (trig & 0x100) {
                 s->camera_on = 0;
                 s->state = 0xF;
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
             } else if (rep & 0xC0003) {
                 int d = 1;
                 int n;
@@ -623,7 +623,7 @@ void title_update(void)
                     n = 2;
                 }
                 s->sel[2] = (s->sel[2] + n + d) % n;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         }
         break;
@@ -682,13 +682,13 @@ void title_update(void)
         model_set_dir(s->sel[2] + 0x11, 1);
         switch (s->sel[2]) {
         case 0:
-            snd_play(0x900E);
+            snd_play(SE_UI_0E);
             break;
         case 1:
-            snd_play(0x900D);
+            snd_play(SE_UI_0D);
             break;
         case 2:
-            snd_play(0x900F);
+            snd_play(SE_UI_0F);
             break;
         }
         s->state = 0x10;

@@ -1156,7 +1156,7 @@ void battle_update(void)
         } else {
             b->hud_408_step = -0x10;
         }
-        snd_play(0x9004);
+        snd_play(SE_SCROLL);
     }
     if (held & 0x1000) {
         held_start = 1;
@@ -1518,14 +1518,14 @@ void battle_update(void)
             }
             if (battle_marshal_exp_display_step(0) != 0) {
                 if (battle_marshal_regrow(0) != 0) {
-                    snd_play(0x9007);
+                    snd_play(SE_REWARD);
                 }
                 delay = 1;
             }
             for (i = 0; i < 3; i++) {
                 if (battle_exp_display_step(0, i) != 0) {
                     if (battle_mon_regrow(0, i) != 0) {
-                        snd_play(0x9007);
+                        snd_play(SE_REWARD);
                     }
                     delay = 1;
                 }
@@ -1626,7 +1626,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_turn_timeout_hook != NULL && battle_turn_timeout_hook(side) != 0) {
                     if (battle_menu[0].e[6].enabled) {
                         b->phase = 0xC;
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                     } else {
                         b->phase = 0x10;
                         b->timer = 0;
@@ -1660,9 +1660,9 @@ void battle_turn_step(s32 side, s32 mon)
                                 b->phase = 9;
                                 break;
                             }
-                            snd_play(0x9002);
+                            snd_play(SE_DECIDE);
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
@@ -1685,7 +1685,7 @@ void battle_turn_step(s32 side, s32 mon)
                     if (dx != 0 || dy != 0) {
                         battle_cam_cursor_step(0, dx, dy);
                         b->phase = 4;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
                     if ((s8) stick != 0) {
@@ -1730,13 +1730,13 @@ void battle_turn_step(s32 side, s32 mon)
             tside = side ^ t;
             if (pressed & 0x200) {
                 b->phase = b->after_phase;
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
                 return;
             }
             if (dbg_overlay_get() == 0 && (rep & 3)) {
                 battle_cam_cursor_step(t + 1, (rep & 1) ? 1 : -1, 0);
                 b->phase = t + 0x13;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 return;
             }
             if (pressed & 0x100) {
@@ -1751,12 +1751,12 @@ void battle_turn_step(s32 side, s32 mon)
                 v = 2;
             select_target:
                 if (!(b->unk3F4 & (bit = (1 << v) << (tside * 8)))) {
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                     return;
                 }
                 b->targets = bit;
                 b->phase = b->next_phase;
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
                 return;
             }
             break;
@@ -2363,15 +2363,15 @@ void battle_turn_step(s32 side, s32 mon)
                         case 0x100:
                             b->skill_slot = i;
                             b->phase = 0xF;
-                            snd_play(0x9002);
+                            snd_play(SE_DECIDE);
                             break;
                         case 0x200:
                             b->phase = 5;
-                            snd_play(0x9001);
+                            snd_play(SE_CANCEL);
                             break;
                         }
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     handled = 1;
                     break;
@@ -2394,7 +2394,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (dx != 0 || dy != 0) {
                     battle_cam_cursor_step(0, dx, dy);
                     b->phase = 0xD;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     return;
                 }
                 if ((s8) stick != 0) {
@@ -2995,20 +2995,20 @@ void battle_turn_step(s32 side, s32 mon)
                             case 0x100:
                                 b->phase = 0x7E;
                                 b->marker_fade = 0;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x800:
                                 b->unk3F4 = (b->unk3F4 + 1) % 2;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x200:
                                 b->phase = 5;
                                 b->fl.hud4 = 1;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
@@ -3024,7 +3024,7 @@ void battle_turn_step(s32 side, s32 mon)
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3F8 = t;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
                     if (rep & 0x60) {
@@ -3036,7 +3036,7 @@ void battle_turn_step(s32 side, s32 mon)
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3FC = t;
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                         return;
                     }
                 }
@@ -3053,11 +3053,11 @@ void battle_turn_step(s32 side, s32 mon)
                             switch (e->button) {
                             case 0x200:
                                 b->phase = 0x7D;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
@@ -3073,7 +3073,7 @@ void battle_turn_step(s32 side, s32 mon)
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->info_row = t;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
                     if (rep & 0x60) {
@@ -3085,7 +3085,7 @@ void battle_turn_step(s32 side, s32 mon)
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3FC = t;
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                         return;
                     }
                 }
@@ -8409,7 +8409,7 @@ s32 battle_intro_update(void)
     }
     if (b->intro_frame < 0x32) {
         if (b->intro_frame == 0) {
-            snd_play(0x9009);
+            snd_play(SE_BATTLE_START);
         }
         b->intro_frame++;
         return 1;

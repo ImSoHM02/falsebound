@@ -338,13 +338,13 @@ void scene_neg_update(void)
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
                 s->debug_digit_sel = s->debug_digits[id] - 1;
             }
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
         }
     } else if (repeat & 0xC0000) {
         old = s->debug_page;
         s->debug_page = 0;
         if (s->debug_page != old) {
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         }
     } else if (s->debug_max[id] != 0) {
         max = s->debug_max[id];
@@ -357,7 +357,7 @@ void scene_neg_update(void)
             }
             s->debug_digit_sel = GAME_MOD((old + digits + dir), digits);
             if (s->debug_digit_sel != old) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         } else if (repeat & 0xC00000) {
             cur = s->debug_var[id];
@@ -367,7 +367,7 @@ void scene_neg_update(void)
             }
             s->debug_var[id] = (cur + max + dir) % max;
             if (s->debug_var[id] != cur) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
         } else if (repeat & 0x300000) {
             digits = s->debug_digits[id];
@@ -402,7 +402,7 @@ void scene_neg_update(void)
             }
             rest += nd * mul;
             if (cur != rest) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
             s->debug_var[id] = rest;
         }
@@ -413,15 +413,15 @@ done:
         value = s->debug_var[id];
         if (pressed & 0x100) {
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         if (pressed & 0x800) {
             battle_side_set_army_slot(0, value);
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         if (pressed & 0x400) {
             battle_side_set_army_slot(1, value);
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         break;
     case 4:
@@ -453,7 +453,7 @@ done:
                 found++;
             }
             mission_setup_enemy();
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         break;
     case 5:
@@ -488,7 +488,7 @@ done:
             }
             mission_setup_enemy();
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 7:
@@ -497,7 +497,7 @@ done:
     case 9:
         if (evt_is_running() == 0 && (pressed & 0x100)) {
             evt_start(s->debug_var[id]);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 11:
@@ -517,19 +517,19 @@ done:
     case 14:
         if (pressed & 0x100) {
             card_screen_start(2);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 15:
         if (pressed & 0x100) {
             card_screen_start(3);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     default:
         if (pressed & 0x100) {
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     }

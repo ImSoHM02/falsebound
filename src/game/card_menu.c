@@ -440,7 +440,7 @@ void cmenu_update(void)
                         m->cur = rw + col * 5;
                     } while (marshal_is_unlocked(m->side, m->cur) == 0 || (f = formation_get(m->side, m->cur)) == NULL || f->marshal >= MARSHAL_COUNT);
                     if (m->cur != old) {
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                     }
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
@@ -453,7 +453,7 @@ void cmenu_update(void)
                                 if (cmenu_select_formation(m->cur) != 0) {
                                     m->mode[0] = 3;
                                 }
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x400: {
                                 int bit = 1 << m->cur;
@@ -463,7 +463,7 @@ void cmenu_update(void)
                                 } else {
                                     m->formations_picked |= bit;
                                 }
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             }
                             case 0x1000:
@@ -478,15 +478,15 @@ void cmenu_update(void)
                             case 0x800:
                                 m->unit_view = 1;
                                 m->mode[0] = 1;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x200:
                                 scene_request_pop();
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -505,7 +505,7 @@ void cmenu_update(void)
                         d = -1;
                     }
                     m->sel = (t + 3 + d) % 3;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else if (rep & 0x60) {
                     int t = m->detail_page;
                     int d = 1;
@@ -516,7 +516,7 @@ void cmenu_update(void)
                     t += d;
                     t += 3;
                     m->detail_page = t % 3;
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -526,7 +526,7 @@ void cmenu_update(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 4;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x400: {
                                 Formation* f = formation_get(m->side, m->cur);
@@ -537,25 +537,25 @@ void cmenu_update(void)
                                     roster_set_formation(m->side, f->monster[slot], ROSTER_UNASSIGNED);
                                     f->monster[slot] = MONSTER_NONE;
                                     cmenu_load_preview(m->cur, slot);
-                                    snd_play(0x9002);
+                                    snd_play(SE_DECIDE);
                                 } else {
-                                    snd_play(0x900A);
+                                    snd_play(SE_ERROR);
                                 }
                                 break;
                             }
                             case 0x10:
                                 if (cmenu_list_usable_skills(m->cur, cmenu_slot_order[m->sel]) != 0) {
                                     m->mode[0] = 6;
-                                    snd_play(0x9002);
+                                    snd_play(SE_DECIDE);
                                 }
                                 break;
                             case 0x200:
                                 m->mode[0] = 0;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -580,7 +580,7 @@ void cmenu_update(void)
                         m->grid_top = t < CARD_GRID_LAST ? t : CARD_GRID_LAST;
                     }
                     if (m->grid_top != old) {
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                     }
                 } else if (rep & 0xF) {
                     int x = m->grid_col;
@@ -628,7 +628,7 @@ void cmenu_update(void)
                     }
                     m->grid_col = (x + 3) % 3;
                     m->grid_row = (y + 4) % 4;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else if (rep & 0x60) {
                     int d = (rep & 0x40) ? -1 : 1;
 
@@ -636,7 +636,7 @@ void cmenu_update(void)
 
                     m->sort_key[fast] = (t + 9 + d) % 9;
                     cmenu_sort_list();
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -657,23 +657,23 @@ void cmenu_update(void)
                                     roster_set_formation(m->side, f->monster[slot], m->cur);
                                     cmenu_load_preview(m->cur, slot);
                                     m->mode[0] = 3;
-                                    snd_play(0x9002);
+                                    snd_play(SE_DECIDE);
                                 } else {
-                                    snd_play(0x900A);
+                                    snd_play(SE_ERROR);
                                 }
                                 break;
                             }
                             case 0x800:
                                 m->mode[0] = 5;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x200:
                                 m->mode[0] = 3;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -692,7 +692,7 @@ void cmenu_update(void)
                         d = -1;
                     }
                     m->sel = (t + 3 + d) % 3;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else if (rep & 0x60) {
                     int t = m->detail_page;
                     int d = 1;
@@ -703,7 +703,7 @@ void cmenu_update(void)
                     t += d;
                     t += 3;
                     m->detail_page = t % 3;
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -713,16 +713,16 @@ void cmenu_update(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 2;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x200:
                                 m->unit_view = 0;
                                 m->mode[0] = 0;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -741,7 +741,7 @@ void cmenu_update(void)
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else if (rep & 0x60) {
                     int t = m->detail_page;
                     int d = 1;
@@ -752,7 +752,7 @@ void cmenu_update(void)
                     t += d;
                     t += 3;
                     m->detail_page = t % 3;
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -762,11 +762,11 @@ void cmenu_update(void)
                             switch (row->mask) {
                             case 0x200:
                                 m->mode[0] = 1;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -785,7 +785,7 @@ void cmenu_update(void)
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else if (rep & 0x60) {
                     int t = m->detail_page;
                     int d = 1;
@@ -796,7 +796,7 @@ void cmenu_update(void)
                     t += d;
                     t += 3;
                     m->detail_page = t % 3;
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -806,11 +806,11 @@ void cmenu_update(void)
                             switch (row->mask) {
                             case 0x200:
                                 m->mode[0] = 4;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -829,7 +829,7 @@ void cmenu_update(void)
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -839,19 +839,19 @@ void cmenu_update(void)
                             switch (row->mask) {
                             case 0x100:
                                 m->mode[0] = 7;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x400:
                                 cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, -1);
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x200:
                                 m->mode[0] = 3;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -873,7 +873,7 @@ void cmenu_update(void)
                         m->skill_top = CARD_MIN(m->skill_top + 0xF, CARD_MAX0(skill_card_count() - 0xF));
                     }
                     if (m->skill_top != old) {
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                     }
                 } else if (rep & 0xC) {
                     int r = m->skill_row;
@@ -895,7 +895,7 @@ void cmenu_update(void)
                         r = 0xE;
                     }
                     m->skill_row = r;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                 } else {
                     for (k = 0; k < CARD_MENU_ROWS; k++, row++) {
                         if (row->name == NULL || !(trig & row->mask)) {
@@ -906,19 +906,19 @@ void cmenu_update(void)
                             case 0x100:
                                 cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, m->skill_top + m->skill_row);
                                 m->mode[0] = 6;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
                             case 0x400:
                                 cmenu_fuse_monster(m->cur, cmenu_slot_order[m->sel], m->skill_top + m->skill_row);
-                                snd_play(0x9010);
+                                snd_play(SE_FUSE);
                                 break;
                             case 0x200:
                                 m->mode[0] = 6;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         break;
                     }
@@ -932,7 +932,7 @@ void cmenu_update(void)
                 } else {
                     m->formations_picked = 0;
                     m->mode[0] = 0;
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                 }
                 break;
             case 9:
@@ -990,13 +990,13 @@ void cmenu_update(void)
                     } else {
                         m->mode[0] = 0;
                     }
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                 }
                 break;
             case 12:
                 if ((trig & 0x100) || (trig & 0x200)) {
                     m->mode[0] = 0;
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                 }
                 break;
             }

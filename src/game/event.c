@@ -523,7 +523,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         if (game_pad_query(0, 1, 0x100) != 0) {
             g->sel = 0xFF;
             *wait = 1;
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         } else {
             g->sel = arg;
             *wait = 2;
@@ -564,7 +564,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
 
             evt_talk(g->sel, 0xFFFF, w->kind, w->face, w->wide);
             g->sel = 0xFF;
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         }
         break;
     }

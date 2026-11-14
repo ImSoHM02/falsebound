@@ -2753,7 +2753,7 @@ void map_input(void)
             }
             /* tip window of a marshal's skill rows: up and down */
             if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
                 g->tip_skill--;
@@ -2763,7 +2763,7 @@ void map_input(void)
                 goto done_cfec;
             }
             if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
                 g->tip_skill++;
@@ -2775,7 +2775,7 @@ void map_input(void)
             /* left and right: the monster of the tip window or of the skill page */
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xB) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->tip_mon--;
@@ -2785,7 +2785,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xD) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->info_mon--;
@@ -2797,7 +2797,7 @@ void map_input(void)
             }
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xB) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->tip_mon++;
@@ -2807,7 +2807,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xD) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->info_mon++;
@@ -2818,7 +2818,7 @@ void map_input(void)
                 }
             }
             if (PAD_cfec(1, 0x40) != 0 && g->phase == 0xB) {
-                snd_play(0x9004);
+                snd_play(SE_SCROLL);
                 g->info_kind--;
                 if (g->info_kind == 0xFF) {
                     g->info_kind = 2;
@@ -2826,7 +2826,7 @@ void map_input(void)
                 goto done_cfec;
             }
             if (PAD_cfec(1, 0x20) != 0 && g->phase == 0xB) {
-                snd_play(0x9004);
+                snd_play(SE_SCROLL);
                 g->info_kind++;
                 if (g->info_kind == 3) {
                     g->info_kind = 0;
@@ -2853,12 +2853,12 @@ void map_input(void)
             /* B button */
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 1) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->phase = 0;
                     goto done_cfec;
                 }
                 if (g->phase == 10) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->phase = 0;
                     g->info_state |= 0x8000;
                     g->input_guard++;
@@ -2868,20 +2868,20 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 11) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->phase = 10;
                     g->tip_mon = 1;
                     goto done_cfec;
                 }
                 if (g->phase == 12) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = 11;
                     goto done_cfec;
                 }
                 if (g->phase == 13) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->info_flags = 0;
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
@@ -2889,14 +2889,14 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 21) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = 11;
                     goto done_cfec;
                 }
                 if (g->phase == 22) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = 11;
@@ -2908,7 +2908,7 @@ void map_input(void)
                 if (g->phase == 0) {
                     PAD_CLEAR_cfec();
                     if (g->hover_count == 1 && g->hover_side == 2) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->menu_state |= 1;
                         g->menu_state |= 0x400;
                         g->input_guard++;
@@ -2923,7 +2923,7 @@ void map_input(void)
                     }
                     if (g->hover_count == 1 && (g->hover_side == 0 || g->hover_side == 1)) {
                         if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                            snd_play(0x9002);
+                            snd_play(SE_DECIDE);
                             g->pick_side = g->hover_side;
                             g->pick_unit = g->hover_unit;
                             g->pointer.flags |= 0x400;
@@ -2934,12 +2934,12 @@ void map_input(void)
                             g->input_guard++;
                             g->phase = 0xA;
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         goto done_cfec;
                     }
                 } else if (g->phase == 0xA) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = 0xB;
@@ -2954,7 +2954,7 @@ void map_input(void)
                 PAD_CLEAR_cfec();
                 if (g->hover_count == 1 && g->hover_side == 0) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->phase = 1;
                         g->pick_side = g->hover_side;
                         g->pick_unit = g->hover_unit;
@@ -2965,13 +2965,13 @@ void map_input(void)
                             model_set_default_set(g->pick_unit, 0);
                         }
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->hover_count == 1 && g->hover_side == 1) {
                     if (!TestBit(g_map_units[g->hover_side][g->hover_unit].flags, 3)) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->pick_side = g->hover_side;
                         g->pick_unit = g->hover_unit;
                         g->pointer.flags |= 0x400;
@@ -2982,12 +2982,12 @@ void map_input(void)
                         g->input_guard++;
                         g->phase = 0xA;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->hover_count == 1 && g->hover_side == 2) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->menu_state |= 1;
                     g->menu_state |= 0x400;
                     g->input_guard++;
@@ -3001,7 +3001,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             } else if (g->phase == 1) {
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
                 g_map_units[0][g->pick_unit].flags |= 2;
                 model_play_set(g->pick_unit, 4);
                 model_set_default_set(g->pick_unit, 4);
@@ -3015,65 +3015,65 @@ void map_input(void)
             } else if (g->phase == 0xB) {
                 if (g->info_kind == 2 && g->pick_side == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
                         g->phase = 0xC;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                 } else if (g->info_kind == 0 && g->pick_side == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
                         g->phase = 0x15;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                 } else if (g->info_kind == 1 && g->pick_side == 0) {
                     if (MON_ID_cfec() != MONSTER_NONE) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
                         g->phase = 0x16;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                 }
             } else if (g->phase == 0xC) {
                 if (map_item_usable(g->pick_unit, g->tip_mon, g->tip_skill) != 0) {
                     if (map_item_use(g->pick_unit, g->tip_mon, g->tip_skill) == 1) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         FRAME_SNAP_cfec(g->info_cursor);
                         g->input_guard++;
                         g->info_flags |= 1 << g->tip_skill;
                         g->phase = 0xD;
                     } else if (map_item_use(g->pick_unit, g->tip_mon, g->tip_skill) == 2) {
-                        snd_play(0x900B);
+                        snd_play(SE_UI_0B);
                         g->info_flags |= 1 << g->tip_skill;
                         map_item_apply(g->pick_unit, g->tip_mon, g->tip_skill, g->info_mon);
                         g->phase = 0xE;
                         g->info_timer = 0x1E;
                     }
                 } else {
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                 }
             } else if (g->phase == 0xD) {
                 if (map_item_apply(g->pick_unit, g->tip_mon, g->tip_skill, g->info_mon) == 1) {
-                    snd_play(0x900B);
+                    snd_play(SE_UI_0B);
                     FRAME_SNAP_cfec(g->info_cursor);
                     g->input_guard++;
                     g->phase = 0xE;
                     g->info_timer = 0x1E;
                 } else {
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                 }
             }
             goto done_cfec;
         case 1:
             if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && g->phase != 0xB) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 g->sel_unit--;
                 if (g->sel_unit == 0xFF) {
                     g->sel_unit = g->sel_last;
@@ -3081,7 +3081,7 @@ void map_input(void)
                 goto done_cfec;
             }
             if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && g->phase != 0xB) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 g->sel_unit++;
                 if (g->sel_unit == g->sel_last + 1) {
                     g->sel_unit = 0;
@@ -3090,13 +3090,13 @@ void map_input(void)
             }
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xB) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     g->stat_mon--;
                     if (g->stat_mon == 0xFF) {
                         g->stat_mon = 2;
                     }
                 } else {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     g->sel_unit = 0;
                     g->sel_side--;
                     if (g->sel_side == 0xFF) {
@@ -3107,13 +3107,13 @@ void map_input(void)
             }
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xB) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     g->stat_mon++;
                     if (g->stat_mon == 3) {
                         g->stat_mon = 0;
                     }
                 } else {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     g->sel_unit = 0;
                     g->sel_side++;
                     if (g->sel_side == 3) {
@@ -3125,7 +3125,7 @@ void map_input(void)
             if (PAD_cfec(1, 0x100) != 0) {
                 if (g->phase == 0 || g->phase == 1) {
                     if (g->sel_side == 0 && !TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->phase = 2;
                         if (g->sel_count == 0) {
                             g->sel_state |= 0x100000;
@@ -3139,10 +3139,10 @@ void map_input(void)
                         g->sel_side = 2;
                         g->sel_unit = 0;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                 } else if (g->phase == 2) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->phase = 0;
                     map_send_queue();
                 }
@@ -3152,7 +3152,7 @@ void map_input(void)
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
                     if (!TestBit(g_map_units[0][g->sel_unit].flags, 9)) {
                         if (g->sel_count < 8) {
-                            snd_play(0x9003);
+                            snd_play(SE_PAGE);
                             g->phase = 1;
                             g->sel_state |= 0x100000;
                             g->sel_drag.x = 62.0f;
@@ -3168,7 +3168,7 @@ void map_input(void)
                         }
                     } else {
                         if (g->sel_count == 1) {
-                            snd_play(0x9003);
+                            snd_play(SE_PAGE);
                             g->phase = 0;
                         }
                         g->sel_state |= 0x200000;
@@ -3179,13 +3179,13 @@ void map_input(void)
                         goto done_cfec;
                     }
                 } else {
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                     goto done_cfec;
                 }
             }
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 2) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     if (g->sel_count != 0) {
                         g->sel_state |= 0x200000;
                         g->sel_drag.x = 205.0f;
@@ -3196,7 +3196,7 @@ void map_input(void)
                     g->phase = 0;
                 }
                 if (g->phase == 0xA) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->phase = 0;
                     g->stat_flags |= 0x2000;
                     g->input_guard++;
@@ -3205,7 +3205,7 @@ void map_input(void)
                     g->input_guard++;
                 }
                 if (g->phase == 0xB) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->phase = 0xA;
                 }
                 goto done_cfec;
@@ -3213,12 +3213,12 @@ void map_input(void)
             if (PAD_cfec(1, 0x800) != 0) {
                 int ph = g->phase;
                 if (ph == 0xA && g->sel_side != 2) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->phase = 0xB;
                     goto done_cfec;
                 }
                 if (((u32) ph <= 1 || ph == 2) && TestBit(g->radar_flags, 0)) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->phase = 0xA;
                     g->stat_flags |= 0x1000;
                     g->input_guard++;
@@ -3235,7 +3235,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xB) {
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                     g->stat_side--;
                     if (g->stat_side == 0xFF) {
                         g->stat_side = 2;
@@ -3249,7 +3249,7 @@ void map_input(void)
                     g_map_camera.timer = 0x1E;
                     g_map_camera.cycle_index = g->sel_unit + g->sel_side * 8 + 1;
                 } else if (g->phase == 0xB) {
-                    snd_play(0x9004);
+                    snd_play(SE_SCROLL);
                     g->stat_side++;
                     if (g->stat_side == 3) {
                         g->stat_side = 0;
@@ -3261,7 +3261,7 @@ void map_input(void)
             /* up */
             if (PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_kind--;
@@ -3271,7 +3271,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     if (g->menu_slot > 3) {
@@ -3280,7 +3280,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_slot--;
@@ -3290,7 +3290,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_item--;
@@ -3303,7 +3303,7 @@ void map_input(void)
             /* down */
             if (PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_kind++;
@@ -3313,7 +3313,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     if (g->menu_slot < 4) {
@@ -3325,7 +3325,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_slot++;
@@ -3335,7 +3335,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x20 || g->phase == 0x28) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_item++;
@@ -3348,7 +3348,7 @@ void map_input(void)
             /* left */
             if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_slot--;
@@ -3358,7 +3358,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_item--;
@@ -3368,7 +3368,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_mon--;
@@ -3381,7 +3381,7 @@ void map_input(void)
             /* right */
             if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_slot++;
@@ -3391,7 +3391,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x14) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_item++;
@@ -3401,7 +3401,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F || g->phase == 0x33) {
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_mon++;
@@ -3418,48 +3418,48 @@ void map_input(void)
                     if (node->owner == 0) {
                         if (g->menu_kind == 0) {
                             if (node->garrison_count != 0) {
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0xA;
                             } else {
-                                snd_play(0x900A);
+                                snd_play(SE_ERROR);
                             }
                         } else if (g->menu_kind == 1) {
                             if (node->garrison_count != 0 && g->mission != 0) {
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x14;
                             } else {
-                                snd_play(0x900A);
+                                snd_play(SE_ERROR);
                             }
                         } else if (g->menu_kind == 2) {
                             if (node->garrison_count != 0 && (node->facility[0] == 7 || node->facility[1] == 7)) {
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x1E;
                             } else {
-                                snd_play(0x900A);
+                                snd_play(SE_ERROR);
                             }
                         } else if (g->menu_kind == 3) {
                             if (node->garrison_count != 0 && (node->event != 0 || node->facility[0] == 6 || node->facility[1] == 6)) {
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x28;
                             } else {
-                                snd_play(0x900A);
+                                snd_play(SE_ERROR);
                             }
                         } else if (g->menu_kind == 4) {
                             if (node->garrison_count != 0 && (node->facility[0] == 4 || node->facility[1] == 4)) {
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
                                 g->menu_state |= 0x100000;
                                 g->phase = 0x32;
                             } else {
-                                snd_play(0x900A);
+                                snd_play(SE_ERROR);
                             }
                         }
                         goto done_cfec;
@@ -3471,7 +3471,7 @@ void map_input(void)
                     if (TestBit(g_map_units[0][gunit].flags, 5)) {
                         g_map_units[0][gunit].flags &= ~0x20;
                     }
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->menu_alpha_a = 0;
                     g->focus_pos = g_map_units[2][g->menu_base].pos;
                     g->phase = 0xB;
@@ -3480,7 +3480,7 @@ void map_input(void)
                 if (g->phase == 0xB) {
                     nd = MENU_NODE_cfec();
                     gunit = nd->garrison[g->menu_slot];
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     map_send_unit(gunit);
                     PAD_CLEAR_cfec();
                     g->phase = 0xA;
@@ -3488,23 +3488,23 @@ void map_input(void)
                 }
                 if (g->phase == 0x14) {
                     if (map_facility_affordable() != 0) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->menu_alpha_a = 0;
                         g->phase = 0x16;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x16) {
-                    snd_play(0x9020);
+                    snd_play(SE_UI_20);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x1D;
                     goto done_cfec;
                 }
                 if (g->phase == 0x1D) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->menu_alpha_a = 0;
@@ -3512,7 +3512,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1E) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
@@ -3520,7 +3520,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x1F) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
@@ -3529,24 +3529,24 @@ void map_input(void)
                 }
                 if (g->phase == 0x20) {
                     if (TestBit(g->menu_flags, g->menu_item) != 0 || map_refill_affordable(g->menu_item) != 0) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->menu_flags |= 1 << g->menu_item;
                         g->menu_alpha_a = 0;
                         g->phase = 0x21;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x21) {
-                    snd_play(0x901E);
+                    snd_play(SE_UI_1E);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x27;
                     goto done_cfec;
                 }
                 if (g->phase == 0x27) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
@@ -3554,26 +3554,26 @@ void map_input(void)
                 }
                 if (g->phase == 0x28) {
                     if (TestBit(g->menu_flags, g->menu_item) != 0 || map_shop_affordable(g->menu_item) != 0) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->menu_flags |= 1 << g->menu_item;
                         g->menu_alpha_a = 0;
                         FRAME_SNAP_cfec(g->cursor);
                         g->input_guard++;
                         g->phase = 0x29;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x29) {
-                    snd_play(0x901F);
+                    snd_play(SE_UI_1F);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x31;
                     goto done_cfec;
                 }
                 if (g->phase == 0x31) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->menu_state |= 0x8000000;
@@ -3581,7 +3581,7 @@ void map_input(void)
                     goto done_cfec;
                 }
                 if (g->phase == 0x32) {
-                    snd_play(0x9002);
+                    snd_play(SE_DECIDE);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
@@ -3590,24 +3590,24 @@ void map_input(void)
                 }
                 if (g->phase == 0x33) {
                     if (TestBit(g->menu_flags, g->menu_mon) != 0 || map_heal_affordable(g->menu_mon) != 0) {
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                         g->menu_flags |= 1 << g->menu_mon;
                         g->menu_alpha_a = 0;
                         g->phase = 0x34;
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     goto done_cfec;
                 }
                 if (g->phase == 0x34) {
-                    snd_play(0x900B);
+                    snd_play(SE_UI_0B);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x4000000;
                     g->phase = 0x3B;
                     goto done_cfec;
                 }
                 if (g->phase == 0x3B) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
@@ -3618,81 +3618,81 @@ void map_input(void)
             /* B button */
             if (PAD_cfec(1, 0x200) != 0) {
                 if (g->phase == 0) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_state |= 0x800;
                     g->mode = 0;
                     g->input_guard++;
                 } else if (g->phase == 0xB) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     PAD_CLEAR_cfec();
                     g->menu_state |= 0x100000;
                     g->phase = 0xA;
                 } else if (g->phase == 0xA) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x14) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x16) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->phase = 0x14;
                 } else if (g->phase == 0x1E) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x1F) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->phase = 0x1E;
                 } else if (g->phase == 0x20) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->phase = 0x1F;
                 } else if (g->phase == 0x21) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->phase = 0x20;
                 } else if (g->phase == 0x28) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x29) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->phase = 0x28;
                 } else if (g->phase == 0x32) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_state |= 0x100000;
                     g->phase = 0;
                 } else if (g->phase == 0x33) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->menu_flags = 0;
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->phase = 0x32;
                 } else if (g->phase == 0x34) {
-                    snd_play(0x9001);
+                    snd_play(SE_CANCEL);
                     g->menu_alpha_a = 0;
                     g->phase = 0x33;
                 }
@@ -3730,35 +3730,35 @@ done_cfec:
     if (PAD_cfec(1, 0x400) != 0 && g->mode == 2) {
         if (g->phase == 0x20) {
             if (TestBit(g->menu_flags, g->menu_item)) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags &= ~(1 << g->menu_item);
             } else if (map_refill_affordable(g->menu_item) != 0) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags |= 1 << g->menu_item;
             } else {
-                snd_play(0x900A);
+                snd_play(SE_ERROR);
             }
         }
         if (g->phase == 0x28) {
             if (TestBit(g->menu_flags, g->menu_item)) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags &= ~(1 << g->menu_item);
             } else if (map_shop_affordable(g->menu_item) != 0) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags |= 1 << g->menu_item;
             } else {
-                snd_play(0x900A);
+                snd_play(SE_ERROR);
             }
         }
         if (g->phase == 0x33) {
             if (TestBit(g->menu_flags, g->menu_mon)) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags &= ~(1 << g->menu_mon);
             } else if (map_heal_affordable(g->menu_mon) != 0) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 g->menu_flags |= 1 << g->menu_mon;
             } else {
-                snd_play(0x900A);
+                snd_play(SE_ERROR);
             }
         }
     }
@@ -5396,7 +5396,7 @@ int map_base_event(int kind, int base)
     MapScene* g = &g_map;
 
     if (kind == 1) {
-        snd_play(0x9008);
+        snd_play(SE_UI_08);
         g->flags |= 1;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
@@ -5404,7 +5404,7 @@ int map_base_event(int kind, int base)
         g->popup[1].mode = 3;
         g->popup[1].id[2] = base;
     } else if (!TestBit(g->player_node_mask, base)) {
-        snd_play(0x9007);
+        snd_play(SE_REWARD);
         g->flags |= 1;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
@@ -5420,7 +5420,7 @@ int map_base_event(int kind, int base)
         g->player_node_mask |= 1 << base;
         return 1;
     } else {
-        snd_play(0x9007);
+        snd_play(SE_REWARD);
         g->flags |= 1;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
@@ -7841,7 +7841,7 @@ void map_draw_unit_info(void)
             g->info_timer--;
         }
         if (g->info_timer == 0) {
-            snd_play(0x9001);
+            snd_play(SE_CANCEL);
             g->info_cursor.flags |= 2;
             g->info_cursor.ix = g->info_cursor.jx;
             g->info_cursor.iy = g->info_cursor.jy;
@@ -9705,7 +9705,7 @@ int map_engage_step(void)
             battle_side_set_army_slot(0, g->sel_player);
             battle_side_set_army_slot(1, g->sel_enemy);
             battle_intro_reset(0);
-            snd_play(0x9009);
+            snd_play(SE_BATTLE_START);
         }
         if (g->engage_frame >= 5) {
             battle_intro_update();

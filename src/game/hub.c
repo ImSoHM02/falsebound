@@ -722,15 +722,15 @@ void hub_update_menu(void)
     if (h->mode == 0 && (game_get_flags() & 2) && !(game_get_flags() & 0x80)) {
         if (game_pad_query(0, 1, 0x100)) {
             if (TestBit(h->info_flags, 0)) {
-                snd_play(0x9003);
+                snd_play(SE_PAGE);
                 h->info_flags |= 0x8000;
             } else {
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
                 h->flags |= HUBFLAG_OPEN_CARDS;
             }
         }
         if (game_pad_query(0, 1, 0x800) && !TestBit(h->info_flags, 0)) {
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
             h->mode = 2;
             h->opt_flags |= 1;
             h->opt_flags &= ~0x8000;
@@ -739,17 +739,17 @@ void hub_update_menu(void)
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x10) && !TestBit(h->info_flags, 0)) {
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
             h->mode = 1;
             h->flags |= HUBFLAG_SAVE_A;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x1000)) {
             if (hub_army_ready()) {
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
                 h->flags |= HUBFLAG_START_MISSION;
             } else {
-                snd_play(0x900A);
+                snd_play(SE_ERROR);
                 h->info_flags |= 1;
                 h->info_flags &= ~0x8000;
                 h->info_flags |= 0x4000;
@@ -758,14 +758,14 @@ void hub_update_menu(void)
     }
     if (h->mode == 2) {
         if (game_pad_query(0, 2, 8)) {
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
             h->opt_row--;
             if (h->opt_row == 0xFF) {
                 h->opt_row = 3;
             }
         }
         if (game_pad_query(0, 2, 4)) {
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
             h->opt_row++;
             if (h->opt_row == 4) {
                 h->opt_row = 0;
@@ -773,7 +773,7 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, 2, 1)) {
             int v;
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
             if (h->opt_row == 0) {
                 h->opt_stereo--;
                 if (h->opt_stereo == 0xFF) {
@@ -800,7 +800,7 @@ void hub_update_menu(void)
         }
         if (game_pad_query(0, 2, 2)) {
             int v;
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
             if (h->opt_row == 0) {
                 h->opt_stereo++;
                 if (h->opt_stereo == 2) {
@@ -826,14 +826,14 @@ void hub_update_menu(void)
             }
         }
         if (game_pad_query(0, 1, 0x100)) {
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
             h->mode = 0;
             h->opt_flags |= 0x8000;
             h->opt_flags &= ~0x4000;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
         }
         if (game_pad_query(0, 1, 0x200)) {
-            snd_play(0x9001);
+            snd_play(SE_CANCEL);
             h->mode = 0;
             h->opt_flags |= 0x8000;
             h->opt_flags &= ~0x4000;
