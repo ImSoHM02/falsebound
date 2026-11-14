@@ -148,8 +148,7 @@ static s32 __THPAudioGetNewSample(THPAudioDecodeInfo* info)
     if (info->offsetNibbles & 1) {
         sample = (s32) ((*info->ptr << 28) >> 28);
         info->ptr++;
-        // Dead read after the increment: it keeps the pointer store ahead of
-        // the shift in the scheduler (found with the permuter), no code is emitted.
+        // Written this way to match the original build; see docs/hard-functions.md, __THPAudioGetNewSample.
         (void) *info->ptr;
     } else {
         sample = (s32) (((*info->ptr & 0xF0) << 24) >> 28);

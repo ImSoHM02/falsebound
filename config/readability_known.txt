@@ -1,11 +1,49 @@
 # Known exceptions for tools/readability_check.py: path-glob:pattern-id:reason
-# Imported library source (Melee's SDK/HSD/runtime, MSL, TRK) keeps its upstream comments.
-src/MSL/*:*:imported library source, upstream comments
-src/MetroTRK/*:*:imported library source, upstream comments
-src/Runtime/*:*:imported library source, upstream comments
-src/dolphin/*:*:imported SDK source, upstream comments
-src/sysdolphin/*:*:imported HSD source, upstream comments
-include/dolphin/*:*:imported SDK headers, upstream comments
+# Imported library source (Melee's SDK/HSD/runtime, MSL, TRK, fdlibm) keeps its upstream comments. Our own notes
+# there were moved out (RD3); only the files and patterns that still carry upstream comments are listed.
+include/dolphin/dvd.h:register:upstream register comments
+src/MSL/e_log.c:bare-address:fdlibm coefficient comments
+src/MSL/k_tan.c:bare-address:fdlibm coefficient comments
+src/MetroTRK/dispatch.c:bare-address:upstream address comments
+src/MetroTRK/dispatch.h:bare-address:upstream address comments
+src/MetroTRK/dolphin_trk.c:register:upstream register comments
+src/MetroTRK/mpc_7xx_603e.h:bare-address:upstream address comments
+src/MetroTRK/msgbuf.c:register:upstream register comments
+src/MetroTRK/msgbuf.h:bare-address:upstream address comments
+src/MetroTRK/targimpl.c:register:upstream register comments
+src/dolphin/card/CARDRead.c:allocator:upstream (Melee) matching remark
+src/dolphin/card/CARDRead.c:codegen:upstream (Melee) matching remark
+src/dolphin/gx/GXAttr.c:to-match:upstream (Melee) matching remark
+src/dolphin/gx/GXDisplayList.c:to-match:upstream (Melee) matching remark
+src/dolphin/gx/GXFifo.c:register:upstream register comments
+src/dolphin/gx/GXLight.c:register:upstream register comments
+src/dolphin/gx/GXMisc.c:to-match:upstream (Melee) matching remark
+src/dolphin/gx/GXTev.c:to-match:upstream (Melee) matching remark
+src/dolphin/gx/GXTexture.c:to-match:upstream (Melee) matching remark
+src/dolphin/mtx/vec.c:register:upstream register comments
+src/dolphin/os/OS.c:register:upstream register comments
+src/dolphin/os/OSCache.c:register:upstream register comments
+src/dolphin/os/OSSerial.c:register:upstream register comments
+src/sysdolphin/baselib/axdriver.h:bare-address:upstream address comments
+src/sysdolphin/baselib/card.h:bare-address:upstream address comments
+src/sysdolphin/baselib/cobj.c:register:upstream register comments
+src/sysdolphin/baselib/debugconsole_main.h:bare-address:upstream address comments
+src/sysdolphin/baselib/gobj.h:bare-address:upstream address comments
+src/sysdolphin/baselib/gobjproc.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_3915.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_3924.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_392A.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_392C.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_3933.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_393C.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_397E.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_3982.h:bare-address:upstream address comments
+src/sysdolphin/baselib/hsd_3B34.h:bare-address:upstream address comments
+src/sysdolphin/baselib/mtx.c:fakematch:upstream (Melee) matching remark
+src/sysdolphin/baselib/sislib_font.h:bare-address:upstream address comments
+src/sysdolphin/baselib/sobjlib.h:bare-address:upstream address comments
+src/sysdolphin/baselib/synth.h:bare-address:upstream address comments
+src/sysdolphin/baselib/texpdag.h:bare-address:upstream address comments
 include/m2c_macros.h:m2c:the header is named after the tool whose output it supports
 # Game meanings of flagged words.
 src/game/asset_path.c:allocator:the game's texture-map slot allocator

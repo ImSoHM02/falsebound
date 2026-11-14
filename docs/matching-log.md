@@ -1856,3 +1856,5 @@ Process notes taken out of source comments by the readability pass (RD1); the fa
 - GameData (include/game/save.h): Confidence: high for the layout and sizes, medium for names.
 - TextState (include/game/text.h): Confidence: high for the offsets.
 - fx_find_free_sprite (include/effect/lib/fxlib.h): Pool helpers inlined by the library bodies: the early exit of the search jumps past the `li r3, -1` and the bool is materialised.
+- THPDec.c (src/dolphin/thp): compiled with GC/1.2.5, not 1.2.5n, whose scheduler fix changes epilogues. Physical registers named in an asm block are reserved for the whole function, so __THPDecompressYUV saves the old GQRs through register variables. __THPMCUBuffer is a global (declared extern before its definition) so that __THPSetupBuffers addresses it through its own symbol (RD3).
+- HSD_LObjGetActiveByIndex (src/sysdolphin/baselib/lobj.c): the index is `int`, not `s32` (= long under MWCC): with a `long` index the address of `active_lights` is not shared with the clear loop in HSD_LObjSetupInit (RD3).
