@@ -1737,3 +1737,30 @@ The seven PC port rules in `docs/contributing.md` apply to all new code; matchin
 - A struct that holds a copy of (part of) another struct with pointers must not be a byte blob sized for the console: on 64-bit the source is larger and its fields move. `CamLightSave` (`camera.h`, `u8 data[0x5C]; u8 type`) took the first 0x60 bytes of a `GameLight` and was read back as a `GameLight*`, so the restore read `type` 0x28 bytes into the next record (the low byte of a pointer into the light table) and dropped the map's lights, differently per link layout. Type such a copy with the source's members (or the source type) under `#ifdef TARGET_PC`, keep the console's blob in `#else`, and check the offsets in a port self test (the PC lighting notes, cause 4).
 
 - Integer division or remainder by a variable that can be 0 (a data byte, a count, a list length) is `divw`/`divwu` on the console and silent there (quotient 0 or -1, remainder = dividend), but traps on x64. Write it with `GAME_DIV`/`GAME_MOD`/`GAME_DIVU`/`GAME_MODU` from `include/game/gdiv.h` (effects: `FX_DIV`/`FX_MOD`): plain operators on CodeWarrior, so the object is byte-identical; pick the unsigned pair where the compiled instruction is `divwu`. Sites and verdicts: `docs/game-engine.md` 7.1.
+
+## Moved from source comments (RD1, 2026-11-15)
+
+Process notes taken out of source comments by the readability pass (RD1); the facts that were already in `docs/hard-functions.md` or this log were deleted instead. The "Confidence" lines are the old header ratings of how well each struct is understood.
+
+- map_menu_panel_clear (game/map.c): Near miss: the target loads the panel index first and folds the low half of its address into the lwz.
+- evt_draw_msg_wrapped (game/event.c): `n` holds the punctuation count, then the line's y offset: the original reuses one variable; its second live range becomes a compiler temp, which lets MWCC copy the zero from `i`.
+- dvd_group_find (game/dvd_file.c): The counting-down index (31 to 0) with the pointer bumped first is the loop shape the original compiled from: the dead index update (`subi r5,r5,3`) survives in the unrolled body.
+- BattleMonster, BattleSide, BattleState (include/game/battle_types.h): Confidence: layouts of BattleMonster and the head of BattleSide high, BattleState control fields medium.
+- MonsterDef (include/game/card.h): Confidence: sizes and the offsets listed high, meanings medium.
+- GrowthRec (include/game/card.h): Confidence: high.
+- MarshalDef (include/game/card.h): Confidence: medium.
+- SkillCard (include/game/card.h): Confidence: field offsets high, meanings medium.
+- MonsterRoster (include/game/card.h): Confidence: high for offsets/widths, medium for meanings.
+- CardMenuState (include/game/card_menu.h): Confidence: offsets and widths high (seen in several functions), meanings low.
+- GameFogState (include/game/fog.h): Confidence: high.
+- GameState (include/game/game.h): Confidence: high for the scene stack, frame timing, flags and frame counter; medium for the debug tables.
+- GameBlend/GameTevIn bit-field structs (include/game/gxstate.h): Confidence: high for offsets and widths, medium for the meanings.
+- Sprite2D (include/game/hud_types.h): Confidence: medium.
+- MapUnit, MapNode, MapCamera, MapScene (include/game/map_types.h): Confidence: layout of MapUnit/MapNode/MapCamera medium to high, MapScene medium, HUD widgets low.
+- MapUnit (include/game/map_types.h): Confidence: medium.
+- ScriptHeader (include/game/map_types.h): Confidence: high for the offsets listed.
+- ArmySlot (include/game/marshal.h): Confidence: high.
+- Model (include/game/model.h): Confidence: high for the HSD members, the transform vectors and the flag bytes used by the accessors, unknown elsewhere.
+- GameData (include/game/save.h): Confidence: high for the layout and sizes, medium for names.
+- TextState (include/game/text.h): Confidence: high for the offsets.
+- fx_find_free_sprite (include/effect/lib/fxlib.h): Pool helpers inlined by the library bodies: the early exit of the search jumps past the `li r3, -1` and the bool is materialised.

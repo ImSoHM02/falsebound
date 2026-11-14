@@ -38,6 +38,11 @@ to it.
   flags likely behaviour differences.
 - `docs/game-engine.md` is the one place that explains how the game works (engine layers, systems, data, file formats, the sound driver,
   the original's own quirks and bugs, compiler facts that shape the code). Anything new about the game goes there in the same change.
+- Comments: source comments describe the game and the code. How a function was matched (lane ids, tools, compiler and register
+  commentary, dates, confidence ratings) goes to `docs/hard-functions.md` or `docs/matching-log.md`. A function whose shape is a listed
+  fakematch or an odd but accepted form may carry one line, `/* Written this way to match the original build; see
+  docs/hard-functions.md, <name>. */`, when it has a row there. The decomp names no port files; a `TARGET_PC` block may say
+  "PC build: ..." without paths. `tools/readability_check.py` is a gate (0 HIT; known exceptions in `config/readability_known.txt`).
 - Names proposed while matching go into `docs/proposed-names.md` for a batch rename.
 
 ## PC port rules
