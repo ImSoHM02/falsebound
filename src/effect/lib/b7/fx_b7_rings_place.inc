@@ -87,7 +87,7 @@ static void fx_b7_rings_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
             {
                 amp = w->ring[2].amp;
                 base = w->ring[2].base;
-                /* the third ring reuses the two locals the other way round (it matches; the plain names do not) */
+                /* Written this way to match the original build; see docs/hard-functions.md, fx_b7_rings_place. */
                 base2 = w->ring[2].amp2;
                 amp2 = w->ring[2].base2;
                 ang = ph * 0x9358 + (ke + kj) * 0x4635;

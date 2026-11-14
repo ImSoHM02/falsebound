@@ -8,13 +8,10 @@
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.
  *
- * Shape notes (from the registers of the original): the ring delay and the
- * spark angle are products of the loop counter (j * 3, j * 6 - 90), not
- * running variables; one scratch int `k` holds the spark slot of the ring
- * variant and the spark delay of the other variant. The ring colours are
- * compound literals (anonymous `.rodata` objects that MWCC treats as
- * writable, so their loads stay behind the colour_a store; lane SL126).
- * Modules linked earlier still define FX_BURST_COLOR_QUAL (no longer used).
+ * The ring delay and the spark angle are products of the loop counter
+ * (j * 3, j * 6 - 90); one scratch int `k` holds the spark slot of the ring
+ * variant and the spark delay of the other variant. Some modules still
+ * define FX_BURST_COLOR_QUAL (no longer used).
  */
 
 static s32 fx_burst_step(FxBurst* b, GfxOT* ot, s32 frame)

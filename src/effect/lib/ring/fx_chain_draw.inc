@@ -7,7 +7,7 @@
  * table (centre, middle, rim) with the per-point alpha values (layer k uses colours and alphas k and k + 1: the
  * ring's alphas are the point's second and third); depth is sorted by the point's depth minus its second width
  * (truncated). `view3d` supplies the view matrix (+0x230). The colour stores read the tables again for each
- * vertex (no locals: MWCC shares the loads).
+ * vertex.
  */
 static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
 {

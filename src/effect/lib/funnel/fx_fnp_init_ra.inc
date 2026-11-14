@@ -2,8 +2,7 @@
  * Start state of the path funnel of the Ra effects (z164; fx_fnp_init_p1's fields with other textures, rates, sizes and
  * colours; the second helix takes fixed sizes 64, 2, 3 instead of the first one's times fE4). Parameters (z164's are the defaults):
  * RA_FA_* (z182 gives the second helix the first one's sizes). z182's start sets the two segments' nF8/f104 in a loop
- * over i with an `i == 0` if/else (equal values there): MWCC unrolls it, keeps the first test on a loaded 0 and folds
- * the second to a branch (the target's two equal-branch tests); z164's start sets them straight.
+ * over i with an `i == 0` if/else (equal values there); z164's start sets them straight.
  */
 #ifndef RA_FA_F104
 #define RA_FA_F104 10.0f

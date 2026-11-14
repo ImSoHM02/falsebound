@@ -1,4 +1,4 @@
-/* Callees of b117's swirl update (the cylinder and ring draws and the ring placers are b117's own retargeted copies,
+/* Callees of b117's swirl update (the cylinder and ring draws and the ring placers are b117's own copies,
  * defined after the update: they see the areas through their own views). */
 struct FxSwirlWork_fxswirlcyldrawr1;
 struct FxSwirlScratch_fxswirlcyldrawr1;

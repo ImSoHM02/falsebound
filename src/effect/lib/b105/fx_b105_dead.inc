@@ -1,10 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for a stripped start state of b105: the run of literals
- * 16, 12, 2, 6, 10, 40, 1.5, 43107, 8, 3, 16384, 4, 0.6, 0.3, 8192, 30838, 37238, 24, 20, 0.2 right after the common
- * pool prefix interleaves the values of five live functions (fx_b105_init, fx_b7_part_init_b105,
- * fx_b105_streams_place, fx_b105_sparks_place, fx_b105_sparks_draw) and holds two (24, 0.2) no live code reads, so it
- * belongs to a body the linker stripped. Nothing calls this copy; the linker drops it, only the pool stays.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_b105_dead. */
 static void fx_b105_dead(f32* out)
 {
     out[0] = 16.0f;

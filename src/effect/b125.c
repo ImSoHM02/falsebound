@@ -57,8 +57,7 @@
 
 /*
  * The start's attachment points: point 0x66 of the first target and point 1 of the second. An inline helper in the
- * original, as in b128: its two values are frontend temporaries (the arg_b result copy is coalesced into its variable),
- * while the frame part's t0/t1 are the function's named locals.
+ * original, as in b128.
  */
 static inline void fx_b125_attach_points(void)
 {

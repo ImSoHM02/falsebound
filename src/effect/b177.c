@@ -71,7 +71,7 @@ s32 _unresolved(void* arg, s32 cmd)
     u8 delay;
     u8* np;
 #ifdef TARGET_PC
-    s32 i = 0; /* frames 0x104..0x149 read it uninitialised on the console (the caller's r28): see the tumble delay below */
+    s32 i = 0; /* frames 0x104..0x149 read it uninitialised on the console (a leftover register value of the caller): see the tumble delay below */
 #else
     s32 i;
 #endif

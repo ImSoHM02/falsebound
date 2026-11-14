@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the start state of the second-kind path stream library that
- * the linker stripped: z037 and z048 carry the literals 32, 4, 8, 16, 2, 2.5, 20 at the head of the pool (before
- * fx_path2_update's), whichever start values the module's own init (compiled after `_unresolved`) uses.
- * Nothing calls this function; the linker drops it.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_path2_init_dead. */
 static void fx_path2_init_dead(f32* k)
 {
     k[0] = 32.0f;

@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for a stripped start state of b045's spark grid: the pool carries
- * 20, 16, 2, 48, 32, 10, 12, 4, 0.4 ahead of the grid bodies' own literals, a library copy of the grid start with other
- * values than b045's own (fx_gr45_init, compiled after _unresolved: 20, 12, 16, 48, 32, 6). Nothing calls this
- * function; the linker drops it.
- */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_gr45_init_dead). */
 static void fx_gr45_init_dead(f32* k)
 {
     k[0] = 20.0f;

@@ -9,11 +9,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/*
- * Uncalled library body (fakematch row, docs/hard-functions.md): b035's start fx_mb_init_p1, whose literals
- * 24 16 2 1.05 22 60 40 5 6 4 64 are this module's run between the pool prefix and fx_mb_update's; the module's own
- * start fx_mb_init (the same literals) is compiled after _unresolved in .init. The linker drops this copy.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_mb_init_p1. */
 #include "effect/lib/mb/fx_mb_init_p1.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x104C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11E8 */

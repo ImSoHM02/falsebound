@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for a stripped body of the spray modules (b004, b005, b016,
- * b088, b122): their retail pools carry 30.0, 0.8, 12.0, 64.0 and 80.0 between fx_spray_a_draw48's 1.2 and part B's
- * light literals, and no function of the module loads them (most likely the library's own part B start, whose values
- * the modules' starts replace). Nothing calls this function; the linker drops it, only the pool entries stay.
- */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_spray_dead_b). */
 static void fx_spray_dead_b(f32* k)
 {
     k[0] = 30.0f;

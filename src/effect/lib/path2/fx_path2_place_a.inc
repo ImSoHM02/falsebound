@@ -1,6 +1,6 @@
 /*
  * Places the 128 motes of ring A of a path stream of the second kind: the same as fx_motes128f_place_n1, but the
- * start sphere is an ellipsoid (r0 high, r1 wide) and the end shell is that ellipsoid grown by r2 plus a wobble.
+ * start sphere is an ellipsoid (radii r0 high, r1 wide) and the end shell is that ellipsoid grown by r2 plus a wobble.
  */
 static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
 {

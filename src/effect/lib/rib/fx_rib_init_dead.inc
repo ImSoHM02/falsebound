@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the stripped library start state of the ribbon (b073, b146):
- * the pool carries the ribbon start's literals with 1.5 where the modules' own starts (fx_rib_init, fx_rib_init_p1,
- * compiled after _unresolved) store 1.4, ahead of the step, place and draw bodies' literals. No existing ribbon start
- * stores 1.5. Nothing calls this function; the linker drops it.
- */
+/* Uncalled: keeps the literals of a body the original's linker stripped (docs/matching-log.md, fx_rib_init_dead). */
 static void fx_rib_init_dead(f32* k)
 {
     k[0] = 24.0f;

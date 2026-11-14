@@ -15,7 +15,7 @@
 #include "effect/lib/orb64/fx_orbs64_draw_a.inc" /* @text 0x11E8 */
 #include "effect/lib/orb64/fx_orbs64_place_b.inc" /* @text 0x1720 */
 #include "effect/lib/orb64/fx_orbs64_draw_b.inc" /* @text 0x19AC */
-#include "effect/lib/orb64/fx_orb64_dead.inc" /* not called: stand-in for a stripped body, its literals stay */
+#include "effect/lib/orb64/fx_orb64_dead.inc" /* Written this way to match the original build; see docs/hard-functions.md, fx_orb64_dead. */
 /*
  * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
  * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section

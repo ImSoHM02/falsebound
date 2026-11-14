@@ -1,10 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the library start state of b117's swirl variant (FxSwirl4Work:
- * one more float at 0x48), which the linker stripped: b117's pool carries 30, 2.5, 10, 8, 6, 15, 4, 2, 5, 24, 16, 48,
- * 32, 20 right after the common pool prefix, the run of fx_swirl_init_dead.inc with the 8 of the extra float early.
- * The module's own init (fx_swirl_init_p4) is compiled after `_unresolved` (its new literals 3.5 and 0.8 end the pool).
- * Nothing calls this function; the linker drops it, only the pool entries stay.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_swirl4_init_dead. */
 static void fx_swirl4_init_dead(f32* k)
 {
     k[0] = 30.0f;

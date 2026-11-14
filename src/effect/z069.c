@@ -28,8 +28,8 @@
 #include "effect/lib/orb/fx_orbs100_draw_r1.inc" /* @text 0x3DC4 */
 #include "effect/lib/vz/fx_vz069_water_place.inc" /* @text 0x410C */
 #include "effect/lib/vz/fx_vz069_water_draw.inc" /* @text 0x4484 */
-/* The flare part's start and draw, stripped by the linker: their literals 14, -10, 5, 320, 240, -320, -240 sit
- * here in the pool (uncalled real library body; the start values through the b048 stand-in). */
+/* The flare part's start and draw, uncalled (the linker strips them): their literals 14, -10, 5, 320, 240, -320,
+ * -240 sit here in the pool. */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc"
 /*

@@ -15,7 +15,7 @@
 typedef struct FxVortexScratch {
     /* 0x000 */ Vec dir;
     /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0x7B74 - 0x10]; /* asm: addi r29, r31, 0x118; stwu -0x7cc0 (the parts' views reach 0x7B14) */
+    /* 0x010 */ u8 pad10[0x7B74 - 0x10]; /* the original frame: the scratch at +0x118 of a 0x7CC0-byte frame (the parts' views reach 0x7B14) */
 } FxVortexScratch;
 
 struct FxBand32Work;

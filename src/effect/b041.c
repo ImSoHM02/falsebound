@@ -131,8 +131,7 @@ static inline void fx_b041_arch(B041Arch* hx)
 
 #include "effect/lib/common/light_step_c.inc"
 /*
- * The 256 random bytes of the beams' and tails' noise table. An inline helper in the original: its cursor and counter
- * are allocated when it is inlined, which gives the cursor the target's register (b041, b131).
+ * The 256 random bytes of the beams' and tails' noise table. An inline helper in the original (b041, b131).
  */
 static inline void fx_noise_fill(u8* np)
 {

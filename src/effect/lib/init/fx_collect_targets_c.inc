@@ -5,8 +5,7 @@
  * arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of them
  * to use the joint set 0 (model_set_attach_joint with value 1). Returns 0.
  *
- * Variant with the command as an unused second parameter (z042): its caller passes (arg, cmd), which keeps r4 live
- * across the entry (the retail pool anchor takes r5).
+ * Variant with the command as an unused second parameter (z042): its caller passes (arg, cmd).
  */
 static s32 fx_collect_targets(void* arg, s32 cmd)
 {

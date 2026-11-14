@@ -2,7 +2,7 @@
  * The stream drawing of fx_orbit64b_draw for the scr80 family (fx_orbit64b_place_r2): 80 streams of 8 segments,
  * width at +0x24D8 (odd frames 0.3 times that), colour at +0x24DC, alpha at +0x4260 of the scratch; every strip is
  * sorted with key 0.
- * Body in the fx_orbit64b_draw / fx_orbit64c_draw form (lane SL57).
+ * Body in the fx_orbit64b_draw / fx_orbit64c_draw form.
  */
 typedef struct FxScr80OrbitDrawWork {
     /* 0x000 */ u8 pad0[0x10];

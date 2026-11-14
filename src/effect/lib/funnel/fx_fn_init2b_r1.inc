@@ -102,7 +102,7 @@ static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2br
     s32 ang;
     f32 r;
     f32 zero;
-    s32 ret; /* never set: as in fx_fn_init2b, the original returns whatever r30 holds (the caller ignores it) */
+    s32 ret; /* never set: as in fx_fn_init2b, the original returns a leftover register value (the caller ignores it) */
 
     w->k38 = 0;
     w->k3c = 0;

@@ -112,7 +112,7 @@ static inline void fx_b104_arch(B104Arch* hx)
     stepdeg = 180.0f / (f32)hx->n;
     fx_aim_mtx(m, &d);
     for (k = 1; k < hx->n + 1; k++) {
-        /* mag now holds the point's distance from the line (variable reuse; its split web gives the target's FPRs) */
+        /* mag now holds the point's distance from the line */
         mag = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
         ang = 3.14159274f * (hx->a0 + (f32)k * hx->da) / 180.0f;
         lp.x = mag * (f32)cos(ang);

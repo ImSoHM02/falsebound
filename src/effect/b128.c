@@ -40,9 +40,7 @@ typedef struct FxVolleyTop {
 
 /*
  * The start's attachment points: shots 0..11 start at points 0x3B, 0x44, 0x3C, 0x45, 0x3D, 0x46, 0x3F, 0x47, 0x40,
- * 0x39, 0x41, 0x3A of the first target, the impact at point 1 of the second. An inline helper in the original: its two
- * values are frontend temporaries (the arg_b result copy is coalesced into its variable, which MWCC only does for
- * temporaries), while the frame part's t0/t1 are the function's named locals (no coalescing there).
+ * 0x39, 0x41, 0x3A of the first target, the impact at point 1 of the second. An inline helper in the original.
  */
 static inline void fx_b128_attach_points(void)
 {

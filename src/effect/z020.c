@@ -16,7 +16,7 @@
  *
  * The work area (FxZ020Work, +0x30C of the controller FxSlfCtl) and the update's scratch (FxZ020Scratch) are built at
  * run time (not file images). Only the fields the module's own bodies use are named; the shared bodies (the *_z020
- * retargets, fx_model8_mtx_r5, fx_rings2_pair_place, fx_sphere32_place_r2) see the same areas through their own views.
+ * copies, fx_model8_mtx_r5, fx_rings2_pair_place, fx_sphere32_place_r2) see the same areas through their own views.
  */
 typedef struct FxZ020Work {
     /* 0x0000 */ s32 h[3];             /* model slots: Dark Magician Girl, the first and the second partner */
@@ -157,7 +157,7 @@ typedef struct FxZ020Work {
     /* 0x4258 */ Vec light_pos;
 } FxZ020Work; /* size 0x4264 */
 
-/* The update's scratch (r1 + 0x140 of its frame): the beam length and the trail head, then the parts' own areas. */
+/* The update's scratch (at +0x140 of its stack frame): the beam length and the trail head, then the parts' own areas. */
 typedef struct FxZ020Scratch {
     /* 0x0000 */ f32 len;
     /* 0x0004 */ Vec head;

@@ -5,7 +5,7 @@
  * size factors (scaled by 1 - fade).
  * Same N = 1 library form as fx_helix64b_place (helix loop `sel`, running point counter `n` from 7 driving
  * both angle seeds, radius computed inside the point loop) at this family's offsets, without the progress
- * clamp: progress is read into `p` right after the amplitude test (lane SL57).
+ * clamp: progress is read into `p` right after the amplitude test.
  */
 typedef struct FxHelix64Work {
     /* 0x00 */ u8 pad0[0x24];

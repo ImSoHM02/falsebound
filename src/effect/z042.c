@@ -98,7 +98,7 @@ typedef struct FxZ042Work {
     /* 0x311 */ u8 c311;
 } FxZ042Work; /* size 0x314 */
 
-/* The update's scratch (r1 + 0x10 of its frame). */
+/* The update's scratch (at +0x10 of its stack frame). */
 typedef struct FxZ042Scratch {
     /* 0x0000 */ Vec grid[17][17];     /* the water surface (fx_vz069_water_place_z042) */
     /* 0x0D8C */ Vec grid2[17][17];

@@ -49,10 +49,10 @@ static s32 fx_blur_step(FxBlur* b, GfxOT* ot, s32 count)
         if (battle_mask_pop(&mask, &side, &mon) == 0) {
             continue;
         }
-        if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) { /* the original passes the model slot that battle_mon_model_slot leaves in r3 */
+        if (model_capture_simple(battle_mon_model_slot(side, mon), 0) != NULL) { /* the original passes the model slot that battle_mon_model_slot returned (still in the return register) */
             model_capture_end();
         }
-        efb_tex_capture(fx_tex_slot_get(3), 0, 1); /* the original calls efb_tex_capture with the texture of slot 3 that fx_tex_slot_get leaves in r3 (it was written as a call with NULL, which crashes the host) */
+        efb_tex_capture(fx_tex_slot_get(3), 0, 1); /* the original calls efb_tex_capture with the texture of slot 3 that fx_tex_slot_get returned (still in the return register) */
         gfx_cmd_color_update(1);
         gfx_cmd_alpha_update(1);
         gfx_set_z_mode(3);

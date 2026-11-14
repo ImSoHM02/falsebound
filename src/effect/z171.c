@@ -220,7 +220,7 @@ typedef struct Z171Scratch {
     /* 0x3FD4 */ u8 rest[0x3FD8 - 0x3FD4];
 } Z171Scratch;
 
-/* fx_beam_mtx written out (the inline helper inside a loop makes MWCC hoist the field addresses; docs/effect-notes.md). */
+/* fx_beam_mtx written out (docs/effect-notes.md). */
 #define Z171_BEAM_MTX(ctl, m1, m2, m3, m4, rot)                                              \
     if ((ctl)->flags & 1) {                                                                  \
         PSMTXCopy((ctl)->base, m1);                                                          \

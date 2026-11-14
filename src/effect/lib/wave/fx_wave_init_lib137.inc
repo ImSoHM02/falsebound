@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md): b137's wave start with amp_r 40.0 instead of 32.0, included
- * uncalled at the top of b137. b137's pool opens (after the shared prefix) with the run 2.5 2 24 40 4 16 64 1.1 80 8 3
- * 10 1.05 that this body produces, and its own start (after _unresolved) adds the lone 32.0 at the pool's end. The
- * values are inferred from the pool; the code is fx_wave_init_b137's. Nothing calls it; the linker drops it.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_wave_init_lib137. */
 static s32 fx_wave_init_lib137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
 {
     s32 ret;

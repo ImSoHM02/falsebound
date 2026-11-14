@@ -93,8 +93,7 @@ static inline s16 fx_find_free_rkt_flake(FxRktFlake* p, s32 n)
 
 s32 _unresolved(void* arg, s32 cmd)
 {
-    /* ot declared before w gives w the target's register (lane SL303); an exact match needs w first again
-       (docs/hard-functions.md, z175 rows) */
+    /* see docs/hard-functions.md, z175 rows */
     GfxOT* ot;
     Z175Work* w = arg;
     Vec p1;

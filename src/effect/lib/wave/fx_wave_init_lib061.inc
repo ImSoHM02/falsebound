@@ -1,9 +1,4 @@
-/*
- * STAND-IN (unlinked, Fakematches table of docs/hard-functions.md): a dead wave start in z061, uncalled, placed
- * after _unresolved. z061's pool carries an unloaded run 30 5 20 1.5 50 (0xBC-0xCC) between _unresolved's 65536
- * and the trail start's 0.4 0.1; this is b021's fx_wave_init_b_p1 (ab0 30, rbase0 5, amp2 20, swb0 1.5, ka 50)
- * with k240 1.0 (a duplicate) instead of 0.2. Inferred from the pool only.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_wave_init_lib061. */
 static s32 fx_wave_init_lib061(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
 {
     s32 ret;

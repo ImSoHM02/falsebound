@@ -105,8 +105,8 @@ static B161Work* fx_b161_last;
 
 /*
  * Initialised statics go to .rodata: the colour tables of _unresolved are writable (not const) objects that the
- * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). The pragma also sends
- * uninitialised statics to .rodata, which is why it comes after fx_b161_last. MWCC only.
+ * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only. The pragma also sends
+ * uninitialised statics to .rodata, which is why it comes after fx_b161_last.
  */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
