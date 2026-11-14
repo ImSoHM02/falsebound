@@ -15,8 +15,7 @@
  * The addresses of the sub-objects relative to the start of MapScene are what
  * the compiled code uses (g_map + 0x2B28 is the unit array), so they
  * are listed as constants; the structure below only spells out the regions
- * that were identified. Confidence: layout of MapUnit/MapNode/MapCamera
- * medium to high, MapScene medium, HUD widgets low (offsets only).
+ * that were identified; of the HUD widgets only the offsets are known.
  */
 #ifndef GAME_MAP_TYPES_H
 #define GAME_MAP_TYPES_H
@@ -205,7 +204,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  * The position block (+0x24..+0x64) is shared by both kinds. +0x68..+0x30F is
  * drawing state: three HudXform records (ground ring, spark emitter, dust and
  * marker point), the ring's HudLineStrip and the projected screen point
- * (lane SL296; every byte is mapped in docs/game-structs.md). Confidence: medium.
+ * (every byte is mapped in docs/game-structs.md).
  */
 typedef struct MapUnit {
     /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; `MAPUNIT_TARGET`),
@@ -654,7 +653,7 @@ GAME_STATIC_ASSERT(assert_MapScene_engage_state, GAME_OFFSETOF(MapScene, engage_
  * 0x4130 bytes, loaded into the arena (map_get_script returns its address).
  * Header, eight node records, sixteen unit placements and 0x400 commands.
  * Read by map_enter (header), map_build_bases (nodes), map_spawn_units (placements)
- * and map_script_step (commands). Confidence: high for the offsets listed.
+ * and map_script_step (commands).
  */
 typedef struct ScriptHeader {
     /* 0x00 */ u8 unk0[2];

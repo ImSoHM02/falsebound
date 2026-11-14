@@ -13,8 +13,7 @@
  * monsters are referenced, not copied: BattleMonster.slot points into
  * GameData, so damage and healing persist after the battle.
  *
- * Confidence: layouts of BattleMonster and the head of BattleSide high,
- * BattleState control fields medium, everything marked unk is unidentified.
+ * Everything marked unk is unidentified.
  */
 #ifndef GAME_BATTLE_TYPES_H
 #define GAME_BATTLE_TYPES_H
@@ -54,8 +53,8 @@ typedef struct BattleMonster {
             u8 unused : 3;
 #else
             /* PC: the same bits in the same places of the byte. The code reads these bytes both through the bit-fields and as
-               numbers ((flags29 >> 3) & 1 = guard, status_b & 1 = active, ...); MWCC gives the first bit-field the top bit, clang
-               the bottom one, so the members are declared in reverse (checked by port_selftest_battle_bits.c). */
+               numbers ((flags29 >> 3) & 1 = guard, status_b & 1 = active, ...); CodeWarrior gives the first bit-field the top bit, clang
+               the bottom one, so the members are declared in reverse (checked by a PC self test). */
             u8 unused : 3;
             u8 guard : 1;
             u8 link_b : 2;

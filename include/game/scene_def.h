@@ -27,7 +27,7 @@
 
 /*
  * Console builds see the flag bytes of ModelPlacement and SceneLight also as bit-fields (unions over the same bytes),
- * because battle_build_arena reads them as bit-fields. Big-endian MSB-first bit order only: everything else (the PC port,
+ * because battle_build_arena reads them as bit-fields. Big-endian MSB-first bit order only: everything else (the PC build,
  * other compilers, tools) sees the plain byte members, and code that must build both ways uses the accessor macros.
  */
 #if defined(__MWERKS__) && !defined(TARGET_PC)

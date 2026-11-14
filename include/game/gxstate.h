@@ -22,7 +22,7 @@
  * TEV combiner inputs of one stage (colour a..d, alpha a..d) packed in 32
  * bits, the layout of the entries of the table at 0x800EC934. Colour inputs
  * are GXTevColorArg (0xA = GX_CC_RASC), alpha inputs GXTevAlphaArg
- * (5 = GX_CA_RASA). Returned by value in r3.
+ * (5 = GX_CA_RASA). Returned by value.
  */
 typedef struct GameTevIn {
     u32 c_op : 2; /* GXTevOp of the colour stage */
@@ -74,7 +74,7 @@ typedef struct GameTexBuf {
 
 #ifdef TARGET_PC
 /*
- * PC: 32-bit handle, see port/docs/prim-handles.md. The prim buffer is a byte stream with hand-computed
+ * PC build: 32-bit handle. The prim buffer is a byte stream with hand-computed
  * offsets, so its records keep the GameCube layout on the host: every pointer slot in the stream is a
  * 32-bit handle. A link between prims is a byte offset from game_arena_base plus GFX_LINK_BIAS (0 is
  * GFX_LINK_NULL, the end of a walk is GFX_LINK_END, the (GfxPrim*)-1 of the console). The one record with
@@ -119,7 +119,7 @@ typedef struct GfxPrim {
     u32 tex_layers : 2;     /* extra texture layers (0..2) */
     u32 flags : 20;
 #ifdef TARGET_PC
-    /* 0x04 */ GfxLink next; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* 0x04 */ GfxLink next; /* PC build: 32-bit handle */
 #else
     /* 0x04 */ struct GfxPrim* next; /* next prim of the same ordering table bucket */
 #endif
@@ -179,7 +179,7 @@ typedef struct GfxPrimTex {
     /* 0x02 */ GfxNib nib0;
     /* 0x03 */ GfxNib nib1;
 #ifdef TARGET_PC
-    /* 0x04 */ GfxTexRef tex; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* 0x04 */ GfxTexRef tex; /* PC build: 32-bit handle */
 #else
     /* 0x04 */ GameTexBuf* tex;
 #endif
@@ -193,7 +193,7 @@ typedef struct GfxPrimTex {
  */
 typedef struct GfxRectLayer {
 #ifdef TARGET_PC
-    /* 0x00 */ GfxTexRef tex; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* 0x00 */ GfxTexRef tex; /* PC build: 32-bit handle */
 #else
     /* 0x00 */ GameTexBuf* tex;
 #endif
@@ -212,7 +212,7 @@ typedef struct GfxRectLayer {
 typedef struct GfxBucket {
     u32 hdr;
 #ifdef TARGET_PC
-    GfxLink next; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    GfxLink next; /* PC build: 32-bit handle */
 #else
     GfxPrim* next;
 #endif
@@ -225,7 +225,7 @@ typedef struct GfxOT {
 } GfxOT; /* size 0xC, one instance at 0x801BC08C */
 
 #ifdef TARGET_PC
-/* PC: 32-bit handle, see port/docs/prim-handles.md. Defined in gxstate.c. */
+/* PC build: 32-bit handle. Defined in gxstate.c. */
 GfxLink gfx_link_encode(const GfxPrim* prim);  /* NULL -> GFX_LINK_NULL; a prim must lie inside the arena */
 GfxPrim* gfx_link_decode(GfxLink link);        /* GFX_LINK_NULL -> NULL; GFX_LINK_END is not a prim */
 GfxTexRef gfx_tex_ref(const void* tex);        /* intern a texture pointer for the frame; NULL -> 0 */
@@ -356,9 +356,8 @@ typedef struct DrawQuadUV {
  * set (the first word selects the vertex layout, so the struct is really a
  * variable-length record). The first word is a bit field set by assignment
  * (the compiler emits one rlwimi/stb per member), most significant member
- * first. Confidence: high for offsets and widths (identical set-up code in
- * main, pause_overlay_draw, disc_error_draw, gfx_draw_screen_copy and gfx_draw_main_tex_fullscreen), medium for
- * the meanings.
+ * first. The same set-up code is in main, pause_overlay_draw, disc_error_draw, gfx_draw_screen_copy and
+ * gfx_draw_main_tex_fullscreen.
  */
 typedef struct DrawQuad {
     /* 0x00 */ u32 tag : 8;      /* 0x48 from main, 0x30 from the scene helpers (draw order / owner id) */

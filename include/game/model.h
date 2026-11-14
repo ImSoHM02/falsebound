@@ -58,8 +58,8 @@ typedef struct SceneCamera {
 } SceneCamera;
 
 /*
- * One light set of the archive: the light descriptions (a chain) and an animation list. Archive-resident (PC port
- * rule 4); nothing in the game reads it, the port's archive loader converts it for completeness. 83 of the 1,277
+ * One light set of the archive: the light descriptions (a chain) and an animation list. Archive-resident (DAT_*
+ * annotations); nothing in the game reads it, the PC build's archive loader converts it for completeness. 83 of the 1,277
  * light sets on the disc have an animation list, whose type has not been worked out. No code reads the light sets at all
  * (every light is built in RAM; handbook 2.5).
  */
@@ -77,8 +77,8 @@ typedef struct SceneFogSet {
 /*
  * The "scene_data" public symbol of a model archive (HSD_ArchiveGetPublicAddress(archive, "scene_data")): four root
  * pointers in all 601 archives on the disc. The game's code reads `models` and `camera` only; `lights` and `fog` are
- * declared so that the archive loader of the PC port can account for every relocation (docs/game-structs.md 4.16).
- * Archive-resident: the struct is 0x10 bytes in the file (PC port rule 3).
+ * declared so that the archive loader of the PC build can account for every relocation (docs/game-structs.md 4.16).
+ * Archive-resident: the struct is 0x10 bytes in the file (a file image).
  */
 typedef struct SceneData {
     /* 0x00 */ ModelSetDesc** models DAT_TERMINATED(0); /* NULL terminated, one entry per joint tree set */
@@ -121,9 +121,8 @@ typedef struct ModelXform {
  * One model instance, 0x214 bytes, allocated by model_create (HSD_MemAlloc) and
  * stored in the pointer table at 0x801BBBC8 (40 entries, NULL = free).
  * Model files come from Model/MONSTER.MRG, Model/BATTLE%02d.MRG, Model/LOCAL%02d.MRG
- * and Model/SCENE.MRG, loaded asynchronously. Confidence: high for the HSD
- * members, the transform vectors and the flag bytes used by the accessors
- * (model_set_scale..model_is_in_view), unknown elsewhere.
+ * and Model/SCENE.MRG, loaded asynchronously. The meaning of the bytes not used by the
+ * accessors (model_set_scale..model_is_in_view) is unknown.
  */
 typedef struct ModelSlot {
     /* 0x000 */ u32* file;               /* loaded archive buffer, word 0 = size */
@@ -153,8 +152,8 @@ typedef struct ModelSlot {
     /* 0x20E */ s16 model_index;         /* index of model_id in the card-number table (monster_from_card_number) */
     /*
      * Flag bits 0x210..0x213 (roles recovered from the functions that set and test them; names of bits
-     * never used keep their byte and mask). The first declared member takes the most significant bits (MWCC). The
-     * halfword at 0x210 is one u16 bit field group: MWCC narrows the access of a
+     * never used keep their byte and mask). The first declared member takes the most significant bits (CodeWarrior). The
+     * halfword at 0x210 is one u16 bit field group: CodeWarrior narrows the access of a
      * field that sits inside one byte to lbz/stb (blend_a, loading, ...) and uses
      * lhz/sth only for blend_b_cur, which straddles the two bytes. u8 fields after a
      * u16 field would start a new storage unit at 0x212, which is what the byte

@@ -47,8 +47,7 @@ typedef struct CardMenuRect {
 
 /*
  * The state of the card menu, one object at 0x801BFC00 (.bss, 0x1460 bytes). Only the fields
- * recovered so far are named; the rest is padding. Confidence: offsets and widths high (seen in
- * several functions), meanings low.
+ * recovered so far are named; the rest is padding.
  */
 #ifdef TARGET_PC
 /* PC: room of the grid's list: every roster id up to ROSTER_CAP, and empty cells to the end of the last row and of the first four rows */
@@ -163,7 +162,7 @@ void cmenu_draw_monster_detail(int id, u8 alpha);
 int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 color);
 void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color);
 void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color);
-/* The colour is the last parameter (it still travels in r6, after the three ints): callers evaluate the float
+/* The colour is the last parameter: callers evaluate the float
  * arguments before a colour expression with a branch (cmenu_draw_monster_grid) or many temporaries (cmenu_draw_monster_card). */
 void cmenu_draw_image(u8 kind, AssetSub sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color);
 int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1);

@@ -9,7 +9,7 @@
  * roster entry. The tables themselves live in .rodata and are accessed through
  * range-checked getters (monster_def_get, marshal_def_get, skill_def_get, ...).
  *
- * Bitfields follow MWCC rules: the first declared member takes the most
+ * Bitfields follow CodeWarrior rules: the first declared member takes the most
  * significant bits.
  */
 #ifndef GAME_CARD_H
@@ -44,7 +44,7 @@
  *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the console
  *   MON_FOR_ROSTER(i)   the loop over every roster id
  *
- * The PC build (PC-native saves, user decisions 2026-10-08, 2026-10-16 and 2026-10-31) stores ids in 16 bits (MonId below) and moves
+ * The PC build (PC-native saves) stores ids in 16 bits (MonId below) and moves
  * MONSTER_NONE to 0xFFFF, so ids 0xBB..MONSTER_CAP - 1 can hold new monsters that the port defines at start-up from mod data. The tests
  * then ask the port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console, and 0xFF, 0x1B7, 0x212 and 0x213
  * are never defined (the byte-wide "none" of scripts, rankings, unit tables and the asset wildcard; three ids whose text formulas collide).
@@ -67,7 +67,7 @@
 #define ROSTER_CAP MONSTER_CAP
 #define MON_FLAG_ROSTER 1 /* a roster monster: 0..0xB0, or a defined new id */
 #define MON_FLAG_DEF 2    /* has a definition: 0..0xBA, or a defined new id */
-/* Filled by the port (port/src/port_monsters.c) before the game reads a table; retail ids are set from the start. */
+/* PC build: filled at start-up before the game reads a table; retail ids are set from the start. */
 extern u8 port_mon_flags[0x10000]; /* every 16-bit value, MONSTER_NONE included: no bound to forget */
 /* The message of monster `id` that the formula value `msg` stands for (retail ids: `msg` itself). */
 int port_mon_msg(int id, int msg);
@@ -143,8 +143,7 @@ int port_script_mon(const void* cmd, int off, int byte);
 /*
  * One entry of the static monster table, 0xBB entries at 0x80175540
  * (.rodata, 0x2A5E bytes). Read with monster_def_get(id) (returns NULL when id is
- * out of range). Confidence: sizes and the offsets listed are high, meanings
- * are medium; everything not listed is unknown (the first entries show the
+ * out of range). Everything not listed is unknown (the first entries show the
  * rest is mostly zero, with sparse values at +0x20..+0x39).
  */
 typedef struct MonsterDef {
@@ -215,7 +214,7 @@ GAME_STATIC_ASSERT(assert_MonsterDef_trait, GAME_OFFSETOF(MonsterDef, trait) == 
 /*
  * One entry of the monster level-up table (12 growth classes x 20 level groups of 5 levels, 0x801782A0, 0x4B0
  * bytes): per level reached in the group, atk and def grow by a random value in [min, max], hp by hp + a random
- * value in [min, max], and every 5th level energy by energy (roster_grow). Confidence: high.
+ * value in [min, max], and every 5th level energy by energy (roster_grow).
  */
 typedef struct GrowthRec {
     /* 0x00 */ u8 min;
@@ -227,7 +226,7 @@ typedef struct GrowthRec {
 
 /*
  * Marshal ("leader") static table, 0x39 entries at 0x80177F9E (0x23A bytes).
- * Read with marshal_def_get(id). Confidence: medium.
+ * Read with marshal_def_get(id).
  */
 typedef struct MarshalDef {
     /* 0x00 */ u8 growth_class : 4; /* high nibble: row of the level-up table at 0x80178750 (3 bytes per row) */
@@ -247,9 +246,8 @@ GAME_STATIC_ASSERT(assert_sizeof_MarshalDef, sizeof(MarshalDef) == 0xA);
  * 0x356 bytes; dtk's symbol is larger because other tables follow). Read with
  * skill_def_get(id).
  * Players carry up to 0x200 skill cards (GameData.skill_cards) and equip up
- * to three per monster (MonsterRoster.skill[]). Confidence: field offsets
- * high, meanings medium (derived from map_item_apply healing items and the stat
- * code in stats_compute).
+ * to three per monster (MonsterRoster.skill[]). Meanings derived from
+ * the map_item_apply healing items and the stat code in stats_compute.
  */
 typedef struct SkillDef {
     /* 0x00 */ u8 req_level;       /* level a monster needs to carry the card, 0 = never (cmenu_list_usable_skills) */
@@ -280,8 +278,7 @@ GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
 /*
  * One monster of one player, GameData.army[side].roster[id]. 0x14 bytes.
  * Created from the static MonsterDef by roster_init_from_def and levelled by
- * roster_grow (random growth per level, HSD_Rand). Confidence: high for
- * offsets/widths, medium for meanings.
+ * roster_grow (random growth per level, HSD_Rand).
  */
 typedef struct MonsterRoster {
     /* 0x00 */ u8 owned : 1;

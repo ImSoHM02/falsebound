@@ -102,7 +102,7 @@ typedef struct MarshalStats {
 /*
  * Runtime unit definition: a marshal and up to three monsters. 0x80 bytes,
  * GameData.army[side].slot[8]. Built by army_slot_build(slot, side, formation, flag).
- * Users: map scene (MapUnit.army), battle scene (BattleSide). Confidence: high.
+ * Users: map scene (MapUnit.army), battle scene (BattleSide).
  */
 typedef struct ArmySlot {
     /* 0x00 */ const MarshalDef* marshal_def;
