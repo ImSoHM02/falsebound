@@ -274,9 +274,9 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     b->excluded = 0;
     b->roll_mask = 0;
     b->fx_slot = -1;
-    b->unk3F4 = 0;
-    b->unk3F8 = 0;
-    b->unk3FC = 0;
+    b->phase_scratch = 0;
+    b->phase_arg = 0;
+    b->phase_mode = 0;
     b->info_row = 0;
     b->arena = arena;
     b->story = story;
@@ -1430,7 +1430,7 @@ void battle_update(void)
         b->phase = BATTLE_PHASE_RESULT_WAIT;
         b->timer = delay + 0x1E;
         b->fl.hud4 = 0;
-        b->unk3F4 = out;
+        b->phase_scratch = out;
         return;
     case BATTLE_PHASE_RESULT_WAIT:
         delay = 0xD;
@@ -1496,7 +1496,7 @@ void battle_update(void)
                 return;
             }
 #endif
-            if (b->unk3F4 != 0) {
+            if (b->phase_scratch != 0) {
                 snd_play(0x8700);
                 snd_play(0x8701);
                 snd_play(0x103A);
@@ -1717,11 +1717,11 @@ void battle_turn_step(s32 side, s32 mon)
         case BATTLE_PHASE_TARGET_OWN_CAMERA:
         case BATTLE_PHASE_TARGET_FOE_CAMERA:
             t = b->phase != BATTLE_PHASE_TARGET_OWN_CAMERA;
-            b->unk3F4 = battle_mask_filter(b->unk3FC, 0xFF << ((side ^ t) * 8));
-            if (b->unk3FC & 4) {
-                b->unk3F4 = b->unk3F4 & ~((1 << mon) << (side * 8));
+            b->phase_scratch = battle_mask_filter(b->phase_mode, 0xFF << ((side ^ t) * 8));
+            if (b->phase_mode & BATTLE_FILTER_NOT_USER) {
+                b->phase_scratch = b->phase_scratch & ~((1 << mon) << (side * 8));
             }
-            battle_cam_place(t + 1, b->unk3F4, 1);
+            battle_cam_place(t + 1, b->phase_scratch, 1);
             b->phase = t + BATTLE_PHASE_TARGET_OWN;
             /* fallthrough */
         case BATTLE_PHASE_TARGET_OWN:
@@ -1750,7 +1750,7 @@ void battle_turn_step(s32 side, s32 mon)
             if (pressed & PAD_BUTTON_X) {
                 v = 2;
             select_target:
-                if (!(b->unk3F4 & (bit = (1 << v) << (tside * 8)))) {
+                if (!(b->phase_scratch & (bit = (1 << v) << (tside * 8)))) {
                     snd_play(SE_ERROR);
                     return;
                 }
@@ -1761,10 +1761,10 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case BATTLE_PHASE_CMD_ATTACK:
-            b->unk3F4 = 0;
-            b->unk3F8 = 0;
+            b->phase_scratch = 0;
+            b->phase_arg = 0;
             b->banner = 0;
-            b->unk3FC = 1;
+            b->phase_mode = BATTLE_FILTER_ALIVE;
             b->phase = BATTLE_PHASE_TARGET_FOE_CAMERA;
             b->next_phase = BATTLE_PHASE_ATTACK;
             b->after_phase = BATTLE_PHASE_MENU_CAMERA;
@@ -1842,16 +1842,16 @@ void battle_turn_step(s32 side, s32 mon)
             if (kind == 8) {
                 kind = 0;
             }
-            b->unk3F4 = 0;
-            b->unk3F8 = 0;
+            b->phase_scratch = 0;
+            b->phase_arg = 0;
             b->banner = 1;
             b->excluded = 0;
             tm = def->fx.target_mode;
             switch (tm) {
             case 0:
-                b->unk3FC = 1;
+                b->phase_mode = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    b->unk3FC = 2;
+                    b->phase_mode = BATTLE_FILTER_DOWN;
                 }
                 b->phase = BATTLE_PHASE_TARGET_OWN_CAMERA;
                 b->next_phase = kind + BATTLE_PHASE_SPECIAL;
@@ -1860,9 +1860,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 1: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFF << (side * 8));
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
@@ -1874,9 +1874,9 @@ void battle_turn_step(s32 side, s32 mon)
                 b->targets = v;
                 return;
             case 3:
-                b->unk3FC = 1;
+                b->phase_mode = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    b->unk3FC = 2;
+                    b->phase_mode = BATTLE_FILTER_DOWN;
                 }
                 b->phase = BATTLE_PHASE_TARGET_FOE_CAMERA;
                 b->next_phase = kind + BATTLE_PHASE_SPECIAL;
@@ -1885,9 +1885,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 4: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
@@ -1896,9 +1896,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 5: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFFFF);
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
@@ -1913,9 +1913,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 12: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
                 filt |= 1 << (tm - 3);
@@ -1928,12 +1928,12 @@ void battle_turn_step(s32 side, s32 mon)
             case 13: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 4) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
-                v = battle_mask_filter(filt | 0x400, 0xFFFF);
+                v = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
                 b->targets = v;
                 b->excluded = b->excluded & ~v;
                 b->phase = kind + BATTLE_PHASE_SPECIAL;
@@ -2349,8 +2349,8 @@ void battle_turn_step(s32 side, s32 mon)
             s32 dy;
 
             e = battle_menu[1].e;
-            b->unk3F4 = 0;
-            b->unk3F8 = 0;
+            b->phase_scratch = 0;
+            b->phase_arg = 0;
             handled = 0;
             b->banner = 2;
             battle_menu_row_build(NULL, side, mon, 1, 0, 0);
@@ -2416,9 +2416,9 @@ void battle_turn_step(s32 side, s32 mon)
                 combo = battle_side_combo(side);
                 if (combo >= 0) {
                     b->excluded = 0;
-                    b->unk3F4 = b->targets = 0xFF << (side * 8);
-                    b->unk3F8 = combo;
-                    b->unk3FC = 0;
+                    b->phase_scratch = b->targets = 0xFF << (side * 8);
+                    b->phase_arg = combo;
+                    b->phase_mode = 0;
                     b->phase = BATTLE_PHASE_SK_COMBO_SET;
                     return;
                 }
@@ -2427,12 +2427,12 @@ void battle_turn_step(s32 side, s32 mon)
             tm = sk->target_mode;
             switch (tm) {
             case 0:
-                b->unk3FC = 1;
+                b->phase_mode = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    b->unk3FC = 2;
+                    b->phase_mode = BATTLE_FILTER_DOWN;
                 }
                 if (kind == 6) {
-                    b->unk3FC = b->unk3FC | 4;
+                    b->phase_mode = b->phase_mode | BATTLE_FILTER_NOT_USER;
                 }
                 b->phase = BATTLE_PHASE_TARGET_OWN_CAMERA;
                 b->next_phase = kind + BATTLE_PHASE_SKILL;
@@ -2441,9 +2441,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 1: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFF << (side * 8));
                 b->phase = kind + BATTLE_PHASE_SKILL;
@@ -2455,9 +2455,9 @@ void battle_turn_step(s32 side, s32 mon)
                 b->targets = v;
                 return;
             case 3:
-                b->unk3FC = 1;
+                b->phase_mode = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    b->unk3FC = 2;
+                    b->phase_mode = BATTLE_FILTER_DOWN;
                 }
                 b->phase = BATTLE_PHASE_TARGET_FOE_CAMERA;
                 b->next_phase = kind + BATTLE_PHASE_SKILL;
@@ -2466,9 +2466,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 4: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
                 b->phase = kind + BATTLE_PHASE_SKILL;
@@ -2477,9 +2477,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 5: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->targets = battle_mask_filter(filt, 0xFFFF);
                 b->phase = kind + BATTLE_PHASE_SKILL;
@@ -2494,9 +2494,9 @@ void battle_turn_step(s32 side, s32 mon)
             case 12: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
                 filt |= 1 << (tm - 3);
@@ -2509,12 +2509,12 @@ void battle_turn_step(s32 side, s32 mon)
             case 13: {
                 s32 filt;
 
-                filt = 1;
+                filt = BATTLE_FILTER_ALIVE;
                 if (kind == 1) {
-                    filt = 2;
+                    filt = BATTLE_FILTER_DOWN;
                 }
                 b->excluded = battle_mask_filter(filt, 0xFFFF);
-                v = battle_mask_filter(filt | 0x400, 0xFFFF);
+                v = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
                 b->targets = v;
                 b->excluded = b->excluded & ~v;
                 b->phase = kind + BATTLE_PHASE_SKILL;
@@ -2832,9 +2832,9 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
-            b->unk3F8 = combo;
-            b->unk3F4 = b->acting_latch | ((1 << m) << (s * 8));
-            b->unk3FC = mon;
+            b->phase_arg = combo;
+            b->phase_scratch = b->acting_latch | ((1 << m) << (s * 8));
+            b->phase_mode = mon;
             b->phase = BATTLE_PHASE_SK_COMBO_LOAD;
             b->timer = 0;
             b->fl.hud4 = 0;
@@ -2865,17 +2865,17 @@ void battle_turn_step(s32 side, s32 mon)
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SK_COMBO_RUN;
         case BATTLE_PHASE_SK_COMBO_RUN:
-                if (battle_run_summon_targets(side, mon, b->unk3FC) != 0) {
-                    t = 1 << b->unk3FC;
+                if (battle_run_summon_targets(side, mon, b->phase_mode) != 0) {
+                    t = 1 << b->phase_mode;
                     b->acting_latch = t << (side * 8);
-                    battle_queue_reset(side, b->unk3FC);
+                    battle_queue_reset(side, b->phase_mode);
                     b->phase = BATTLE_PHASE_SK_COMBO_SWAP;
                     return;
                 }
             }
             break;
         case BATTLE_PHASE_SK_COMBO_SWAP:
-            if (snd_group_loaded(b->unk3FC + side * 3 + 1) != 0 && dvd_any_pending() == 0) {
+            if (snd_group_loaded(b->phase_mode + side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 effect_slot_set_pause(b->fx_slot, 0);
                 battle_cam_fit_positions();
                 battle_cam_place(0, 0, 0);
@@ -2921,8 +2921,8 @@ void battle_turn_step(s32 side, s32 mon)
             battle_note_event(side, mon, sk->value + 7);
             effect_module_load(1, sk->fxm.w.fx_module, 0, 0);
             v = sk->value;
-            b->unk3F4 = v;
-            b->unk3F8 = v - 0xA1 + side * 3;
+            b->phase_scratch = v;
+            b->phase_arg = v - 0xA1 + side * 3;
             b->phase = BATTLE_PHASE_SK_SUMMON_LOAD;
             b->timer = 0;
             b->fl.hud4 = 0;
@@ -2948,7 +2948,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         case BATTLE_PHASE_SK_SUMMON_ARENA:
             if (snd_group_loaded(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
-                battle_build_arena(b->arena, b->unk3F8);
+                battle_build_arena(b->arena, b->phase_arg);
                 b->phase = BATTLE_PHASE_SK_SUMMON_SCENE;
                 return;
             }
@@ -2956,7 +2956,7 @@ void battle_turn_step(s32 side, s32 mon)
         case BATTLE_PHASE_SK_SUMMON_SCENE:
             if (dvd_any_pending() == 0) {
                 battle_cam_setup();
-                evt_start_id(b->unk3F8 + 0x055D4A80);
+                evt_start_id(b->phase_arg + 0x055D4A80);
                 b->phase = BATTLE_PHASE_SK_SUMMON_END;
                 b->timer = 0;
                 return;
@@ -2973,9 +2973,9 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         case BATTLE_PHASE_CMD_INFO:
             v = battle_hud_slot[mon];
-            b->unk3F4 = side;
-            b->unk3F8 = v;
-            b->unk3FC = 2;
+            b->phase_scratch = side;
+            b->phase_arg = v;
+            b->phase_mode = 2;
             b->hud_rect[0] = v * 0x57 + 0x1D;
             b->hud_rect[1] = 0x15A;
             b->hud_rect[2] = 0x50;
@@ -2998,7 +2998,7 @@ void battle_turn_step(s32 side, s32 mon)
                                 snd_play(SE_DECIDE);
                                 break;
                             case PAD_BUTTON_Y:
-                                b->unk3F4 = (b->unk3F4 + 1) % 2;
+                                b->phase_scratch = (b->phase_scratch + 1) % 2;
                                 snd_play(SE_DECIDE);
                                 break;
                             case PAD_BUTTON_B:
@@ -3016,26 +3016,26 @@ void battle_turn_step(s32 side, s32 mon)
                 }
                 if (handled == 0) {
                     if (rep & PAD_DIR_LEFT_RIGHT) {
-                        cur = b->unk3F8;
+                        cur = b->phase_arg;
                         v = 1;
                         if (rep & PAD_DIR_LEFT) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
-                        b->unk3F8 = t;
+                        b->phase_arg = t;
                         snd_play(SE_CURSOR);
                         return;
                     }
                     if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                        cur = b->unk3FC;
+                        cur = b->phase_mode;
                         v = 1;
                         if (rep & PAD_TRIGGER_L) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
-                        b->unk3FC = t;
+                        b->phase_mode = t;
                         snd_play(SE_SCROLL);
                         return;
                     }
@@ -3077,14 +3077,14 @@ void battle_turn_step(s32 side, s32 mon)
                         return;
                     }
                     if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
-                        cur = b->unk3FC;
+                        cur = b->phase_mode;
                         v = 1;
                         if (rep & PAD_TRIGGER_L) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
-                        b->unk3FC = t;
+                        b->phase_mode = t;
                         snd_play(SE_SCROLL);
                         return;
                     }
@@ -3092,8 +3092,8 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         case BATTLE_PHASE_CMD_FLEE:
-            b->unk3F4 = bm->energy * 0x14 + 0x32;
-            b->unk3F8 = 0;
+            b->phase_scratch = bm->energy * 0x14 + 0x32;
+            b->phase_arg = 0;
             b->banner = 3;
             bm->energy = 0;
             b->phase = BATTLE_PHASE_FLEE_WAIT;
@@ -3103,15 +3103,15 @@ void battle_turn_step(s32 side, s32 mon)
             BC_WAIT();
             b->phase = BATTLE_PHASE_FLEE_ROLL;
         case BATTLE_PHASE_FLEE_ROLL:
-            b->unk3FC = 0;
+            b->phase_mode = 0;
             if (battle_flee_roll(side) != 0) {
-                b->unk3FC = 1;
+                b->phase_mode = 1;
             }
             b->phase = BATTLE_PHASE_FLEE_3;
         case BATTLE_PHASE_FLEE_3:
             b->phase = BATTLE_PHASE_FLEE_END;
         case BATTLE_PHASE_FLEE_END:
-            if (b->unk3FC != 0) {
+            if (b->phase_mode != 0) {
                 bs->fled = 1;
                 battle_popup_spawn(2, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
             } else {
@@ -3201,7 +3201,7 @@ s32 battle_ai_revive(s32 side, s32 mon)
     s32 pick;
     s32 i;
 
-    targets = battle_mask_filter(2, 0xFF << (side * 8));
+    targets = battle_mask_filter(BATTLE_FILTER_DOWN, 0xFF << (side * 8));
     if (targets == 0) {
         return 0;
     }
@@ -3248,7 +3248,7 @@ s32 battle_ai_heal(s32 side, s32 mon)
     s32 excluded;
     s32 i;
 
-    alive = battle_mask_filter(1, sm);
+    alive = battle_mask_filter(BATTLE_FILTER_ALIVE, sm);
     if ((alive & battle_mask_filter_stat(sm, 0, 0, 0x32)) == 0) {
         return 0;
     }
@@ -3322,11 +3322,11 @@ s32 battle_ai_combo(s32 side, s32 mon)
         if (sk != NULL && st->skill[i].uses != 0 && sk->effect == 6) {
             combo = battle_side_combo(side);
             if (combo >= 0) {
-                b->unk3F8 = combo;
+                b->phase_arg = combo;
                 b->excluded = 0;
                 b->targets = sm;
-                b->unk3F4 = sm;
-                b->unk3FC = 0;
+                b->phase_scratch = sm;
+                b->phase_mode = 0;
                 b->skill_slot = i;
                 b->banner = 2;
                 b->timer = 0xA;
@@ -3337,11 +3337,11 @@ s32 battle_ai_combo(s32 side, s32 mon)
             if (battle_mon_is_alive(side, n1) != 0) {
                 combo = battle_pair_combo(side, mon, side, n1);
                 if (combo >= 0) {
-                    b->unk3F8 = combo;
+                    b->phase_arg = combo;
                     b->excluded = 0;
                     b->targets = (1 << n1) << sh;
-                    b->unk3F4 = b->acting_latch | b->targets;
-                    b->unk3FC = mon;
+                    b->phase_scratch = b->acting_latch | b->targets;
+                    b->phase_mode = mon;
                     b->skill_slot = i;
                     b->banner = 2;
                     b->timer = 0xA;
@@ -3353,11 +3353,11 @@ s32 battle_ai_combo(s32 side, s32 mon)
             if (battle_mon_is_alive(side, n2) != 0) {
                 combo = battle_pair_combo(side, mon, side, n2);
                 if (combo >= 0) {
-                    b->unk3F8 = combo;
+                    b->phase_arg = combo;
                     b->excluded = 0;
                     b->targets = (1 << n2) << sh;
-                    b->unk3F4 = b->acting_latch | b->targets;
-                    b->unk3FC = mon;
+                    b->phase_scratch = b->acting_latch | b->targets;
+                    b->phase_mode = mon;
                     b->skill_slot = i;
                     b->banner = 2;
                     b->timer = 0xA;
@@ -3432,7 +3432,7 @@ s32 battle_ai_attack(s32 side, s32 mon)
             pick = battle_mask_filter_stat(enemies, 0x81, 5, 0);
         }
         if (pick == 0) {
-            pick = battle_mask_filter(1, enemies);
+            pick = battle_mask_filter(BATTLE_FILTER_ALIVE, enemies);
             pick = battle_pick_target(side, mon, 3, pick);
             if (pick == 0) {
                 return 0;
@@ -4073,7 +4073,7 @@ s32 battle_result(s32* out)
 }
 
 /* @fn battle_flee_roll */
-/* Flee chance in percent: unk3F4 = energy * 20 + 50 (battle_turn_step phase 0xA), plus 255 - initiative of each living own monster,
+/* Flee chance in percent: phase_scratch = energy * 20 + 50 (battle_turn_step phase 0xA), plus 255 - initiative of each living own monster,
    minus the same for each living enemy, clamped to 0..100, against a roll of 0..99. */
 s32 battle_flee_roll(s32 side)
 {
@@ -4087,17 +4087,17 @@ s32 battle_flee_roll(s32 side)
     m = b->side[side].monster;
     for (i = 0; i < 3; i++, m++) {
         if (battle_mon_is_alive(side, i) != 0) {
-            b->unk3F4 = b->unk3F4 + (0xFF - m->slot->stats.initiative);
+            b->phase_scratch = b->phase_scratch + (0xFF - m->slot->stats.initiative);
         }
     }
     for (i = 0, m = mb; i < 3; i++, m++) {
         if (battle_mon_is_alive(other, i) != 0) {
-            b->unk3F4 = b->unk3F4 - (0xFF - m->slot->stats.initiative);
+            b->phase_scratch = b->phase_scratch - (0xFF - m->slot->stats.initiative);
         }
     }
-    t = b->unk3F4;
-    b->unk3F4 = EFFECT_MAX0(t) < 100 ? EFFECT_MAX0(t) : 100;
-    return b->unk3F4 > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
+    t = b->phase_scratch;
+    b->phase_scratch = EFFECT_MAX0(t) < 100 ? EFFECT_MAX0(t) : 100;
+    return b->phase_scratch > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
 }
 
 /* @fn battle_pair_combo */
@@ -4273,7 +4273,7 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
 
     switch (mode) {
     case 0:
-        battle_mask_filter(1, 0xFFFF);
+        battle_mask_filter(BATTLE_FILTER_ALIVE, 0xFFFF);
         eye = arena->cam_pos_a[b->cam_pos_idx[0]][b->cam_pos_idx[1]];
         PSVECSubtract(&center, &eye, &eye);
         PSVECNormalize(&eye, &eye);
@@ -4281,8 +4281,8 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
         PSVECSubtract(&center, &eye, &eye);
         break;
     case 1:
-        mask_a = battle_mask_filter(1, 0xFF);
-        mask_b = battle_mask_filter(1, 0xFF00);
+        mask_a = battle_mask_filter(BATTLE_FILTER_ALIVE, 0xFF);
+        mask_b = battle_mask_filter(BATTLE_FILTER_ALIVE, 0xFF00);
         eye = arena->cam_pos_b[b->cam_pos_idx[2]];
         if (target_mask != 0) {
             battle_mask_center(target_mask, &center);
@@ -4290,8 +4290,8 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
         }
         break;
     case 2: {
-        s32 mb = battle_mask_filter(1, 0xFF00);
-        s32 ma = battle_mask_filter(1, 0xFF);
+        s32 mb = battle_mask_filter(BATTLE_FILTER_ALIVE, 0xFF00);
+        s32 ma = battle_mask_filter(BATTLE_FILTER_ALIVE, 0xFF);
         eye = arena->cam_pos_c[b->cam_pos_idx[3]];
         if (target_mask != 0) {
             battle_mask_center(target_mask, &center);
@@ -5052,9 +5052,9 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
         switch (mode) {
         case 0:
         case 1:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (kind == 4) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             result = battle_mask_filter(filt, 0xFF << (side * 8));
             break;
@@ -5063,16 +5063,16 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
             break;
         case 3:
         case 4:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (kind == 4) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             result = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
             break;
         case 5:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (kind == 4) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             result = battle_mask_filter(filt, 0xFFFF);
             break;
@@ -5085,9 +5085,9 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
         case 12: {
             s32 filt;
 
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (kind == 4) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             all = battle_mask_filter(filt, 0xFFFF);
             filt |= 1 << (mode - 3);
@@ -5098,12 +5098,12 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
         case 13: {
             s32 filt;
 
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (kind == 4) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             all = battle_mask_filter(filt, 0xFFFF);
-            result = battle_mask_filter(filt | 0x400, 0xFFFF);
+            result = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -5179,9 +5179,9 @@ s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
         switch (mode) {
         case 0:
         case 1:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (eff == 1) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             sh = side * 8;
             result = battle_mask_filter(filt, 0xFF << sh);
@@ -5194,16 +5194,16 @@ s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
             break;
         case 3:
         case 4:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (eff == 1) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             result = battle_mask_filter(filt, 0xFF << ((side ^ 1) * 8));
             break;
         case 5:
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (eff == 1) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             result = battle_mask_filter(filt, 0xFFFF);
             break;
@@ -5216,9 +5216,9 @@ s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
         case 12: {
             s32 filt;
 
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (eff == 1) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             all = battle_mask_filter(filt, 0xFFFF);
             filt |= 1 << (mode - 3);
@@ -5229,12 +5229,12 @@ s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
         case 13: {
             s32 filt;
 
-            filt = 1;
+            filt = BATTLE_FILTER_ALIVE;
             if (eff == 1) {
-                filt = 2;
+                filt = BATTLE_FILTER_DOWN;
             }
             all = battle_mask_filter(filt, 0xFFFF);
-            result = battle_mask_filter(filt | 0x400, 0xFFFF);
+            result = battle_mask_filter(filt | BATTLE_FILTER_NIGHT_ADEPT, 0xFFFF);
             other = all & ~result;
             break;
         }
@@ -6745,8 +6745,8 @@ void battle_fx_summon_targets(int side, s32 mon)
     s32 a;
 
     as = army_slot_get(side, sd->army_slot);
-    id = b->unk3F8;
-    mask = b->unk3F4;
+    id = b->phase_arg;
+    mask = b->phase_scratch;
     sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
     n = 0;
@@ -6770,7 +6770,7 @@ void battle_fx_summon_targets(int side, s32 mon)
         sm->id = id;
         battle_mon_init(bm, sm);
         monster_set_seen(side, id, 1);
-        sd->merged_mask = b->unk3F4 >> (side * 8);
+        sd->merged_mask = b->phase_scratch >> (side * 8);
         sd->merged_into = mon;
         battle_attach_mask(0xA, bit);
         battle_load_assets(4);
@@ -6818,7 +6818,7 @@ void battle_fx_summon(int side, s32 mon)
     mask = 0xFF << (side * 8);
     sm = &sd->summon;
     bit = (1 << mon) << (side * 8);
-    id = b->unk3F4;
+    id = b->phase_scratch;
     n = 0;
     sum = 0;
     while (battle_mask_pop(&mask, &side2, &mon2) != 0) {
@@ -7156,7 +7156,7 @@ void battle_draw_hud(void)
                 view = battle_screen_view_hook(view);
             }
 #endif
-            mask = b->unk3F4;
+            mask = b->phase_scratch;
             while (battle_mask_pop(&mask, &side, &mon) != 0) {
                 if (model_get_center(battle_mon_model_slot(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
                     battle_draw_portrait_cell(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
@@ -7278,7 +7278,7 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
     case 2:
         for (i = 0; i < 7; i++, e++) {
             if (e->name != NULL) {
-                if (e->kind == 0 && battle_mon_present(b->unk3F4, battle_hud_slot[b->unk3F8]) != 0) {
+                if (e->kind == 0 && battle_mon_present(b->phase_scratch, battle_hud_slot[b->phase_arg]) != 0) {
                     mask |= 1 << i;
                 }
                 if (e->kind == 3 || e->kind == 1) {
@@ -8133,9 +8133,9 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     s32 shown = battle_menu_shown(b->menu_actor);
 #endif
 
-    row = battle_hud_slot[b->unk3F8];
-    mon = b->side[b->unk3F4].monster;
-    slot = army_slot_get(b->unk3F4, b->side[b->unk3F4].army_slot);
+    row = battle_hud_slot[b->phase_arg];
+    mon = b->side[b->phase_scratch].monster;
+    slot = army_slot_get(b->phase_scratch, b->side[b->phase_scratch].army_slot);
     px = -1;
     py = -1;
     tmp.marshal_def = slot->marshal_def;
@@ -8155,8 +8155,8 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 #ifdef TARGET_PC
     if (shown)
 #endif
-    hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->unk3FC, alpha);
-    cmenu_monster_msgs(&tmp.monster[row], b->unk3FC, b->info_row, &px, &py);
+    hud_draw_unit_panel(&tmp, 0x10, 0x10, row, b->phase_mode, alpha);
+    cmenu_monster_msgs(&tmp.monster[row], b->phase_mode, b->info_row, &px, &py);
     if (px >= 0 && py >= 0 && b->phase == BATTLE_PHASE_INFO_DETAIL) {
         s32 v = b->marker_fade + 0x10;
 
@@ -8171,7 +8171,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     if (shown)
 #endif
     if (b->marker_fade != 0) {
-        cmenu_draw_info_window(b->unk3FC, b->info_row, px, py, fade_alpha);
+        cmenu_draw_info_window(b->phase_mode, b->info_row, px, py, fade_alpha);
     }
 #ifdef TARGET_PC
     if (shown)
@@ -8188,7 +8188,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         s32 w;
         s32 h;
 
-        color = alpha | (b->unk3F4 == 0 ? 0x808000 : 0x80008000);
+        color = alpha | (b->phase_scratch == 0 ? 0x808000 : 0x80008000);
 #ifdef TARGET_PC
         /* hidden: the frame still slides (ui_box_moving gates the menus), drawn with alpha 0 */
         if (!shown) {
@@ -8198,7 +8198,7 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
         y = 0x15A;
         w = 0x50;
         h = 0x50;
-        x = b->unk3F8 * 0x57 + 0x1D;
+        x = b->phase_arg * 0x57 + 0x1D;
         if (b->phase == BATTLE_PHASE_INFO_DETAIL) {
             x = 0x16;
             w = 0x10C;
@@ -8647,18 +8647,18 @@ s32 battle_mon_filter(s32 flags, s32 side, s32 mon)
 {
     s32 i;
 
-    if ((flags & 1) && battle_mon_is_alive(side, mon) == 0) {
+    if ((flags & BATTLE_FILTER_ALIVE) && battle_mon_is_alive(side, mon) == 0) {
         return 0;
     }
-    if ((flags & 2) && battle_mon_is_down(side, mon) == 0) {
+    if ((flags & BATTLE_FILTER_DOWN) && battle_mon_is_down(side, mon) == 0) {
         return 0;
     }
     for (i = 0; i < 7; i++) {
-        if ((flags & (1 << (i + 3))) && battle_mon_is_class(side, mon, i) == 0) {
+        if ((flags & BATTLE_FILTER_CLASS(i)) && battle_mon_is_class(side, mon, i) == 0) {
             return 0;
         }
     }
-    if ((flags & 0x400) && battle_mon_has_night_adept(side, mon) == 0) {
+    if ((flags & BATTLE_FILTER_NIGHT_ADEPT) && battle_mon_has_night_adept(side, mon) == 0) {
         return 0;
     }
     return 1;

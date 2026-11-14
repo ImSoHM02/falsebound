@@ -171,6 +171,13 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 #define BATTLE_POPUPS 18
 #define BATTLE_POPUP_FREE 0xE
 
+/* Flags of battle_mon_filter / battle_mask_filter: every set condition must hold. */
+#define BATTLE_FILTER_ALIVE 0x1
+#define BATTLE_FILTER_DOWN 0x2         /* fallen (hp 0) */
+#define BATTLE_FILTER_NOT_USER 0x4     /* target phases only: the acting monster is left out */
+#define BATTLE_FILTER_CLASS(c) (1 << ((c) + 3)) /* of class c (0..6) */
+#define BATTLE_FILTER_NIGHT_ADEPT 0x400
+
 /*
  * Values of BattleState.phase (+0x403), the state machine of battle_update and battle_turn_step.
  * An action runs its start phase, LOAD (waits for its effect module), FX (starts the effect, rolls
@@ -335,11 +342,14 @@ typedef struct BattleState {
     /* 0x3E8 */ s32 excluded;         /* monsters the target filter allowed but not picked (ORed with acting_latch and targets for the camera framing) */
     /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result; effect_slot_status / _result poll it); -1 at init */
-    /* 0x3F4 */ s32 unk3F4;           /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases, the side whose
-                                       command window is open (battle_draw_action_hud), the flee chance in percent (battle_flee_roll) */
-    /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
-    /* 0x3FC */ u8 unk3FC;
-    /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (phase 0x7E, up and down; cmenu_monster_msgs idx) */
+    /* 0x3F4 */ s32 phase_scratch;     /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases,
+                                         the side whose information window is open (INFO), the flee chance in percent (battle_flee_roll),
+                                         battle_result's *out from RESULT on (1 both sides stand, -1 neither, 0 one) */
+    /* 0x3F8 */ s32 phase_arg;         /* per-phase argument: the information window's monster 0..2, the Polymerization result
+                                         (battle_side_combo / battle_pair_combo), the God summon's index god - 0xA1 + side * 3 */
+    /* 0x3FC */ u8 phase_mode;         /* per-phase byte: the target filter (BATTLE_FILTER_*) of the target phases, the ally
+                                         of a Polymerization, the information window's page 0..2, the flee result (1 = fled) */
+    /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (BATTLE_PHASE_INFO_DETAIL, up and down; cmenu_monster_msgs idx) */
     /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of battle_enter */
     /* 0x3FF */ u8 story;             /* 0..2, argument 2 of battle_enter */
     /* 0x400 */ u8 order_head;
@@ -347,7 +357,7 @@ typedef struct BattleState {
     /* 0x402 */ u8 timer;
     /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
     /* 0x404 */ u8 next_phase;        /* the phase to enter next (set before the HUD fade; battle_turn_step) */
-    /* 0x405 */ u8 after_phase;       /* the phase after that (4 or 0xD) */
+    /* 0x405 */ u8 after_phase;       /* where B in a target choice goes (MENU_CAMERA or ITEM_CAMERA) */
     /* 0x406 */ u8 hud_hold;          /* hold timer of the HUD fade */
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, battle_draw_command_banner) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */
