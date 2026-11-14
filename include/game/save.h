@@ -142,6 +142,7 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_ICON_OFFSET 0x0040
 #define SAVEFILE_ICON_SIZE 0x4000
 #define SAVEFILE_HEADER_OFFSET 0x4200
+#define SAVEFILE_HEADER_AREA_SIZE 0x0200 /* the header padded to 0x200; the data follows it */
 #define SAVEFILE_DATA_OFFSET 0x4400
 #define SAVEFILE_CHECKSUM_KEY 0x4C6B
 #ifdef TARGET_PC
@@ -150,6 +151,40 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_VERSION 1
 #endif
 #define SAVEFILE_SIZE 0x6000
+
+/* Results of the UI flows save_flow_check, save_flow_load and save_flow_save (0 while running). */
+#define SAVE_FLOW_DONE 0x100
+#define SAVE_FLOW_CANCELLED 0x200 /* left with "Continue without saving" or No */
+#define SAVE_FLOW_ERASED 0x300    /* load flow: the corrupt file was deleted */
+
+/* Text ids of the memory card messages (SaveCtx.message, shown_message; docs/game-engine.md, "The card flows and their messages"). */
+#define SAVE_MSG_FATAL             0x5EF /* CARD_RESULT_FATAL_ERROR */
+#define SAVE_MSG_NO_CARD           0x639 /* "NO MEMORY CARD IN SLOT A." */
+#define SAVE_MSG_START_ANYWAY      0x63A /* "GAME PROGRESS CANNOT BE SAVED. START GAME ANYWAY?" (NEW GAME check, Yes / No) */
+#define SAVE_MSG_NEEDS_FORMAT      0x63B /* "... IS CORRUPTED AND NEEDS TO BE FORMATTED." (Format / Continue) */
+#define SAVE_MSG_DAMAGED           0x63C /* "... IS DAMAGED AND CANNOT BE USED." (IOERROR) */
+#define SAVE_MSG_FORMAT_ASK        0x63D /* A to begin formatting */
+#define SAVE_MSG_FORMATTING        0x63E /* while CARDFormatAsync runs */
+#define SAVE_MSG_BAD_SECTOR        0x63F /* sector size other than 0x2000 */
+#define SAVE_MSG_NO_SPACE          0x641 /* "THERE IS NOT ENOUGH FREE SPACE ..." */
+#define SAVE_MSG_DATA_EXISTS       0x643 /* "DATA FOR THIS GAME ALREADY EXISTS. ..." (NEW GAME check) */
+#define SAVE_MSG_OVERWRITE_ASK     0x644 /* overwrite the existing file? (No selected) */
+#define SAVE_MSG_SAVE_ASK          0x645 /* "PRESS THE A BUTTON TO BEGIN SAVING DATA" */
+#define SAVE_MSG_SAVING            0x646 /* while CARDWriteAsync runs */
+#define SAVE_MSG_SAVED             0x647 /* "SAVE SUCCESSFUL." */
+#define SAVE_MSG_SAVE_FAILED       0x648 /* "SAVE FAILED." */
+#define SAVE_MSG_CHECKING          0x64A /* while the free space is checked (save_card_check_space) */
+#define SAVE_MSG_LOADING           0x64B /* while CARDReadAsync runs */
+#define SAVE_MSG_FORMATTED         0x64C /* "FORMAT SUCCESSFUL." */
+#define SAVE_MSG_NO_DATA           0x64D /* no save file on the card */
+#define SAVE_MSG_LOADED            0x64E /* a good file was read */
+#define SAVE_MSG_LOAD_FAILED       0x64F /* "LOAD FAILED." */
+#define SAVE_MSG_DATA_CORRUPT      0x651 /* "THE ... DATA ... IS CORRUPT AND MUST BE DELETED." (Delete / Continue) */
+#define SAVE_MSG_NEEDS_FORMAT_LOAD 0x652 /* the load flow shows it instead of SAVE_MSG_NEEDS_FORMAT */
+#define SAVE_MSG_WRONG_DEVICE      0x653 /* CARD_RESULT_WRONGDEVICE from the mount */
+#define SAVE_MSG_DELETE_ASK        0x654 /* A to begin deleting */
+#define SAVE_MSG_DELETING          0x655 /* while CARDDeleteAsync runs */
+#define SAVE_MSG_DELETED           0x656 /* "DELETE SUCCESSFUL." */
 
 /*
  * Save/load work context (save_get_ctx returns its address inside the arena),

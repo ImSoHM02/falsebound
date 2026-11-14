@@ -2118,18 +2118,18 @@ int hud_konami_step(u8* state)
 {
     u32 held;
 
-    held = game_pad_query(0, 1, 8);
-    held |= game_pad_query(0, 1, 4);
-    held |= game_pad_query(0, 1, 1);
-    held |= game_pad_query(0, 1, 2);
-    held |= game_pad_query(0, 1, 0x100);
-    held |= game_pad_query(0, 1, 0x200);
-    held |= game_pad_query(0, 1, 0x400);
-    held |= game_pad_query(0, 1, 0x800);
-    held |= game_pad_query(0, 1, 0x10);
-    held |= game_pad_query(0, 1, 0x40);
-    held |= game_pad_query(0, 1, 0x20);
-    held |= game_pad_query(0, 1, 0x1000);
+    held = game_pad_query(0, 1, PAD_BUTTON_UP);
+    held |= game_pad_query(0, 1, PAD_BUTTON_DOWN);
+    held |= game_pad_query(0, 1, PAD_BUTTON_LEFT);
+    held |= game_pad_query(0, 1, PAD_BUTTON_RIGHT);
+    held |= game_pad_query(0, 1, PAD_BUTTON_A);
+    held |= game_pad_query(0, 1, PAD_BUTTON_B);
+    held |= game_pad_query(0, 1, PAD_BUTTON_X);
+    held |= game_pad_query(0, 1, PAD_BUTTON_Y);
+    held |= game_pad_query(0, 1, PAD_TRIGGER_Z);
+    held |= game_pad_query(0, 1, PAD_TRIGGER_L);
+    held |= game_pad_query(0, 1, PAD_TRIGGER_R);
+    held |= game_pad_query(0, 1, PAD_BUTTON_START);
     if (held != 0) {
         switch (*state) {
         case 0:

@@ -208,7 +208,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  */
 typedef struct MapUnit {
     /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target (moving; `MAPUNIT_TARGET`),
-                                    * bit 4: defeated, bit 10 (0x400): cursor highlight */
+                                    * bit 4: defeated, bit 10 (0x400): cursor highlight; the MAPUNIT_* bit numbers in map.h */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
     /* 0x00C */ void* data;        /* ArmySlot* for units, MapNode* for bases */

@@ -13,10 +13,20 @@
 #define GAME_PAD_H
 
 #include <dolphin/types.h>
+#include <dolphin/pad.h> /* PAD_BUTTON_*, PAD_TRIGGER_*, PAD_STICK_*: the bits of the button words game_pad_query returns */
 #include <sysdolphin/baselib/controller.h>
 
 /* Number of controller ports the game reads. */
 #define GAME_PAD_COUNT 4
+
+/* A direction on the D-pad or the main stick (menus accept either). */
+#define PAD_DIR_LEFT (PAD_BUTTON_LEFT | PAD_STICK_LEFT)     /* 0x40001 */
+#define PAD_DIR_RIGHT (PAD_BUTTON_RIGHT | PAD_STICK_RIGHT)  /* 0x80002 */
+#define PAD_DIR_UP (PAD_BUTTON_UP | PAD_STICK_UP)           /* 0x10008 */
+#define PAD_DIR_DOWN (PAD_BUTTON_DOWN | PAD_STICK_DOWN)     /* 0x20004 */
+#define PAD_DIR_LEFT_RIGHT (PAD_DIR_LEFT | PAD_DIR_RIGHT)  /* 0xC0003 */
+#define PAD_DIR_UP_DOWN (PAD_DIR_UP | PAD_DIR_DOWN)        /* 0x3000C */
+#define PAD_DIR_ANY (PAD_DIR_LEFT_RIGHT | PAD_DIR_UP_DOWN) /* 0xF000F */
 
 /*
  * Game pad state, one instance at 0x801B99E8 (.bss, 0x108 bytes). The raw

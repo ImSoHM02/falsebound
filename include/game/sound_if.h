@@ -28,6 +28,28 @@
 /* Number of sound groups (banks) the driver holds at once. */
 #define SND_GROUP_COUNT 8
 
+/* UI sounds: sound ids 0x9000-0x9020 of group 0's bank, played with snd_play. Names from where the game uses them;
+ * SE_UI_nn where the use does not say what the sound is. */
+#define SE_SET 0x9000          /* set a value (title screen, debug menu) */
+#define SE_CANCEL 0x9001       /* B, back out of a menu */
+#define SE_DECIDE 0x9002       /* A, confirm */
+#define SE_PAGE 0x9003         /* switch page or side */
+#define SE_SCROLL 0x9004       /* scroll a list by a page of rows, slide a panel */
+#define SE_DONE 0x9005         /* an action finished (save written) */
+#define SE_CURSOR 0x9006       /* cursor move */
+#define SE_REWARD 0x9007       /* level-up, base prize paid out */
+#define SE_UI_08 0x9008        /* map base event kind 1 */
+#define SE_BATTLE_START 0x9009 /* battle intro, map engage */
+#define SE_ERROR 0x900A        /* refused input */
+#define SE_UI_0B 0x900B
+#define SE_UI_0D 0x900D
+#define SE_UI_0E 0x900E
+#define SE_UI_0F 0x900F
+#define SE_FUSE 0x9010         /* card menu: fuse a monster */
+#define SE_UI_1E 0x901E
+#define SE_UI_1F 0x901F
+#define SE_UI_20 0x9020
+
 /* Kinds accepted by snd_get_cues and snd_load_cues. */
 #define SND_KIND_MONSTER 0
 #define SND_KIND_ITEM 1

@@ -520,10 +520,10 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         }
         break;
     case 5:
-        if (game_pad_query(0, 1, 0x100) != 0) {
+        if (game_pad_query(0, 1, PAD_BUTTON_A) != 0) {
             g->sel = 0xFF;
             *wait = 1;
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         } else {
             g->sel = arg;
             *wait = 2;
@@ -559,12 +559,12 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         break;
     case 8:
         *wait = 2;
-        if (g->sel < 3 && evt_window_busy(g->sel) == 0 && game_pad_query(0, 1, 0x100) != 0) {
+        if (g->sel < 3 && evt_window_busy(g->sel) == 0 && game_pad_query(0, 1, PAD_BUTTON_A) != 0) {
             EvtWindow* w = &g->win[g->sel];
 
             evt_talk(g->sel, 0xFFFF, w->kind, w->face, w->wide);
             g->sel = 0xFF;
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         }
         break;
     }

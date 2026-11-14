@@ -2239,14 +2239,14 @@ blocks, and the context with the image after it sits in a fixed arena region wit
 (The PC build's saves are PC-native: its `GameData` has a roster of `ROSTER_CAP` records, 16-bit monster ids and a key table of new
 monsters before `player.slot`, and it writes version 3; it widens the checksum counter, asks for the file's real size in the space check
 and keeps the context outside the arena: [save.h](../include/game/save.h), `save.c` and `hud.c` under `TARGET_PC`.) The UI
-flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
+flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased (`SAVE_FLOW_*` in save.h), and `save_busy` blocks the soft reset.
 
 **The card flows and their messages (2026-10-30).** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
 changes it, so a card in slot B is never looked at. `card_screen_start(mode)` starts one of three flows: 1 the card check of NEW GAME
 (title, NEW GAME, STORY: `save_flow_check`), 2 LOAD GAME (`save_flow_load`), 3-5 a save (`save_flow_save(mode - 3)`; 3 and 4 from
 the hub (`HUBFLAG_SAVE_A`, `HUBFLAG_SAVE_B`), 5 from the title's state 0xB, which it enters when Joey's story is cleared and a ranking
 exists; the debug menu starts modes 2 and 3 too). Every step stores the text id it wants in `SaveCtx.message` and the flow copies the
-one to show into `shown_message`, which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
+one to show into `shown_message` (the ids are named `SAVE_MSG_*` in save.h), which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
 
 * Save: mount (`CARDProbeEx`, a sector size other than 0x2000 gives 0x63F; `CARDMountAsync`; `CARDCheckAsync`), `CARDOpen` (found:
   the overwrite question 0x644 with No selected; not found: the space check), `CARDFreeBlocks` (at least 0x6000 bytes and 1 free file,
@@ -3415,7 +3415,7 @@ because banks are only offsets inside grp.pac. Why the disc still carries this o
 | Ids | Meaning |
 |---|---|
 | `0x1nnn`, `0x2nnn` (`nnn <= 0x44`) | run sound event script `nnn` (both ranges, `sd_command`) (music and jingles streamed from `str.pac`; `0x1001` title jingle; see below for what the scripts do). The range picks the volume class of the started streams: `sd_command` passes `nnn | 0x90000` or `nnn | 0xA0000` and `sd_script_run` keeps `(id & 0x70000) | 0x80000`, so `0x1nnn` streams follow master volume B (`SND_VF_VOL_B`, like the `0x8nbb` music layers) and `0x2nnn` streams volume A (like the `0x9nbb` sounds). No game code constant uses `0x2nnn` |
-| `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9001` cancel, `0x9002` decide, `0x9005` done, `0x9006` cursor, `0x900A` error) |
+| `0x9nbb` | sound `bb` of group `n`'s bank, volume A (UI sounds `0x9000-0x9020` in group 0, `0x9021` is voice clip 33: `0x9000` set, `0x9001` cancel, `0x9002` decide, `0x9003` page, `0x9004` scroll (a list by a page of rows, a sliding panel), `0x9005` done, `0x9006` cursor, `0x9007` reward (level-up, base prize), `0x9009` battle start (battle intro, map engage), `0x900A` error, `0x9010` fuse; the `SE_*` names in `include/game/sound_if.h`) |
 | `0x8nbb` | the same with volume B (looping music layers `0x8700-0x8705` in group 7) |
 | `0xFnnn` | timed random sequences (stepped every 16 frames) |
 | `0x3000`, `0x5000`, `0xA000` | ignored: `sd_command` has a `case` label of its own for each that returns 0, which is what its `default` does for `0x0nnn`, `0x4nnn`, `0x6nnn`, `0x7nnn` and `0xBnnn-0xEnnn` too. No game code passes such an id, and `sd_sound_fade` only fades ids from `0x8000` up. The labels look like command kinds reserved, or left empty, in this build of the driver; what they were for is not in the code |

@@ -316,11 +316,11 @@ void scene_neg_update(void)
         }
         return;
     }
-    if (repeat & 0x3000C) {
+    if (repeat & PAD_DIR_UP_DOWN) {
         wrap = 16;
         dir = 1;
         old = s->debug_row;
-        if (repeat & 0x10008) {
+        if (repeat & PAD_DIR_UP) {
             dir = -1;
         }
         if (s->debug_page + 1 < 1) {
@@ -338,38 +338,38 @@ void scene_neg_update(void)
             if (s->debug_max[id] != 0 && s->debug_digit_sel >= s->debug_digits[id]) {
                 s->debug_digit_sel = s->debug_digits[id] - 1;
             }
-            snd_play(0x9006);
+            snd_play(SE_CURSOR);
         }
-    } else if (repeat & 0xC0000) {
+    } else if (repeat & (PAD_STICK_LEFT | PAD_STICK_RIGHT)) {
         old = s->debug_page;
         s->debug_page = 0;
         if (s->debug_page != old) {
-            snd_play(0x9003);
+            snd_play(SE_PAGE);
         }
     } else if (s->debug_max[id] != 0) {
         max = s->debug_max[id];
-        if (repeat & 3) {
+        if (repeat & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
             digits = s->debug_digits[id];
             old = s->debug_digit_sel;
             dir = 1;
-            if (repeat & 1) {
+            if (repeat & PAD_BUTTON_LEFT) {
                 dir = -1;
             }
             s->debug_digit_sel = GAME_MOD((old + digits + dir), digits);
             if (s->debug_digit_sel != old) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
-        } else if (repeat & 0xC00000) {
+        } else if (repeat & (PAD_SUBSTICK_LEFT | PAD_SUBSTICK_RIGHT)) {
             cur = s->debug_var[id];
             dir = 1;
-            if (repeat & 0x400000) {
+            if (repeat & PAD_SUBSTICK_LEFT) {
                 dir = -1;
             }
             s->debug_var[id] = (cur + max + dir) % max;
             if (s->debug_var[id] != cur) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
-        } else if (repeat & 0x300000) {
+        } else if (repeat & (PAD_SUBSTICK_UP | PAD_SUBSTICK_DOWN)) {
             digits = s->debug_digits[id];
             cur = s->debug_var[id];
             base = s->debug_base[id];
@@ -389,7 +389,7 @@ void scene_neg_update(void)
             q = GAME_DIVU(cur, mul);
             digit = GAME_MOD(q, base);
             rest = cur - digit * mul;
-            if (repeat & 0x100000) {
+            if (repeat & PAD_SUBSTICK_UP) {
                 nd = GAME_MOD((digit + base + 1), base);
             } else {
                 nd = GAME_MOD((digit + base - 1), base);
@@ -402,7 +402,7 @@ void scene_neg_update(void)
             }
             rest += nd * mul;
             if (cur != rest) {
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
             }
             s->debug_var[id] = rest;
         }
@@ -411,22 +411,22 @@ done:
     switch (id) {
     case 3:
         value = s->debug_var[id];
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
-        if (pressed & 0x800) {
+        if (pressed & PAD_BUTTON_Y) {
             battle_side_set_army_slot(0, value);
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
-        if (pressed & 0x400) {
+        if (pressed & PAD_BUTTON_X) {
             battle_side_set_army_slot(1, value);
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         break;
     case 4:
         game_set_story(s->debug_var[id]);
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             found = 0;
             game_set_terrain(7);
             game_set_terrain_bonus(7);
@@ -437,7 +437,7 @@ done:
                 formation_set(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
             mask = mission_get_required_mask();
-            if ((held & 0x20) || mask == 0) {
+            if ((held & PAD_TRIGGER_R) || mask == 0) {
                 mask = 0xFFFF;
             }
             for (j = 0; j < 10; j++) {
@@ -453,14 +453,14 @@ done:
                 found++;
             }
             mission_setup_enemy();
-            snd_play(0x9000);
+            snd_play(SE_SET);
         }
         break;
     case 5:
         game_set_mission(s->debug_var[id]);
         /* fall through */
     case 6:
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             found = 0;
             game_set_terrain(7);
             game_set_terrain_bonus(7);
@@ -471,7 +471,7 @@ done:
                 formation_set(0, i, 0x39, MONSTER_NONE, MONSTER_NONE, MONSTER_NONE);
             }
             mask = mission_get_required_mask();
-            if ((held & 0x20) || mask == 0) {
+            if ((held & PAD_TRIGGER_R) || mask == 0) {
                 mask = 0xFFFF;
             }
             for (j = 0; j < 10; j++) {
@@ -488,48 +488,48 @@ done:
             }
             mission_setup_enemy();
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 7:
         game_set_time_of_day(s->debug_var[id]);
         break;
     case 9:
-        if (evt_is_running() == 0 && (pressed & 0x100)) {
+        if (evt_is_running() == 0 && (pressed & PAD_BUTTON_A)) {
             evt_start(s->debug_var[id]);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 11:
     case 12:
         break;
     case 13:
-        if (pressed & 0x800) {
+        if (pressed & PAD_BUTTON_Y) {
             snd_set_group_bank(0, 0xBC, 1);
         }
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             snd_play((u16)s->debug_var[id]);
         }
-        if (pressed & 0x200) {
+        if (pressed & PAD_BUTTON_B) {
             snd_play(0x1000);
         }
         break;
     case 14:
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             card_screen_start(2);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     case 15:
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             card_screen_start(3);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     default:
-        if (pressed & 0x100) {
+        if (pressed & PAD_BUTTON_A) {
             scene_request_push(id, 0);
-            snd_play(0x9002);
+            snd_play(SE_DECIDE);
         }
         break;
     }
@@ -554,10 +554,10 @@ int card_screen_step(void)
     switch (g_sys.save_busy) {
     case 1:
         switch (save_flow_check(0)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             s->save_busy = 0;
             return 2;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:
@@ -565,17 +565,17 @@ int card_screen_step(void)
         }
     case 2:
         switch (save_flow_load(0)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             snd_set_vol_b(game_get_sound_b());
             snd_set_vol_a(game_get_sound_a());
             dbg_var_set(4, game_get_story());
             dbg_var_set(5, game_get_mission());
             s->save_busy = 0;
             return 2;
-        case 0x300:
+        case SAVE_FLOW_ERASED:
             s->save_busy = 0;
             return 4;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:
@@ -585,10 +585,10 @@ int card_screen_step(void)
     case 4:
     case 5:
         switch (save_flow_save(s->save_busy - 3)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             s->save_busy = 0;
             return 2;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:
@@ -1633,7 +1633,7 @@ void scene_update(void)
             hub_update();
             break;
         case 6:
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START) != 0) {
                 sys_paused_set(1);
                 sys_disc_error_set(1);
             }
@@ -1643,22 +1643,22 @@ void scene_update(void)
             title_update();
             break;
         case 10:
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x1000) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START) != 0) {
                 scene_request_pop();
             }
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x100) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0) {
                 movie_restart();
             }
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x200) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_B) != 0) {
                 movie_stop();
             }
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x800) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_Y) != 0) {
                 movie_set_paused(1);
             }
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x400) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_X) != 0) {
                 movie_set_paused(0);
             }
-            if (game_pad_query(0, PAD_Q_TRIGGER, 0x10) != 0) {
+            if (game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_Z) != 0) {
                 Vec eye = { 0.0f, 0.0f, 633.0f };
                 Vec interest = { 0.0f, 0.0f, 0.0f };
                 cam_set_eye_interest(-1, &eye, &interest);

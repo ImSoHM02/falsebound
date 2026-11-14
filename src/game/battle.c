@@ -204,40 +204,40 @@ extern u16 battle_menu_skill_codes[3][0x28];
 #define effect_menu_str(off) ((void*) &effect_rodata_head[off])
 static BattleMenuRow battle_menu[4] = {
     { {
-        { 0x0100, 1, 0, 0x00, effect_menu_str(0x00), 0x0035, 0x0000 },
-        { 0x0010, 1, 4, 0x00, effect_menu_str(0x0C), 0x0036, 0x0000 },
-        { 0x0400, 1, 2, 0x00, effect_menu_str(0x18), 0x0037, 0x0000 },
-        { 0x0800, 1, 3, 0x00, effect_menu_str(0x24), 0x0038, 0x0000 },
-        { 0x0040, 1, 5, 0x00, effect_menu_str(0x30), 0x0039, 0x0000 },
-        { 0x0020, 1, 6, 0x00, effect_menu_str(0x38), 0x003A, 0x0000 },
-        { 0x0200, 1, 1, 0x00, effect_menu_str(0x44), 0x003B, 0x0000 },
+        { PAD_BUTTON_A, 1, 0, 0x00, effect_menu_str(0x00), 0x0035, 0x0000 },
+        { PAD_TRIGGER_Z, 1, 4, 0x00, effect_menu_str(0x0C), 0x0036, 0x0000 },
+        { PAD_BUTTON_X, 1, 2, 0x00, effect_menu_str(0x18), 0x0037, 0x0000 },
+        { PAD_BUTTON_Y, 1, 3, 0x00, effect_menu_str(0x24), 0x0038, 0x0000 },
+        { PAD_TRIGGER_L, 1, 5, 0x00, effect_menu_str(0x30), 0x0039, 0x0000 },
+        { PAD_TRIGGER_R, 1, 6, 0x00, effect_menu_str(0x38), 0x003A, 0x0000 },
+        { PAD_BUTTON_B, 1, 1, 0x00, effect_menu_str(0x44), 0x003B, 0x0000 },
     } },
     { {
-        { 0x0100, 1, 0, 0x00, (u16*)battle_menu_skill_codes[0], 0x4000, 0x0000 },
-        { 0x0800, 1, 3, 0x00, (u16*)battle_menu_skill_codes[1], 0x4000, 0x0000 },
-        { 0x0400, 1, 2, 0x00, (u16*)battle_menu_skill_codes[2], 0x4000, 0x0000 },
-        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x003C, 0x0000 },
+        { PAD_BUTTON_A, 1, 0, 0x00, (u16*)battle_menu_skill_codes[0], 0x4000, 0x0000 },
+        { PAD_BUTTON_Y, 1, 3, 0x00, (u16*)battle_menu_skill_codes[1], 0x4000, 0x0000 },
+        { PAD_BUTTON_X, 1, 2, 0x00, (u16*)battle_menu_skill_codes[2], 0x4000, 0x0000 },
+        { PAD_BUTTON_B, 1, 1, 0x00, effect_menu_str(0x50), 0x003C, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-    } },
-    { {
-        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-        { 0x0100, 1, 0, 0x00, effect_menu_str(0x58), 0x003D, 0x0000 },
-        { 0x0800, 1, 3, 0x00, effect_menu_str(0x60), 0x003E, 0x0000 },
-        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x003F, 0x0000 },
     } },
     { {
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { PAD_BUTTON_A, 1, 0, 0x00, effect_menu_str(0x58), 0x003D, 0x0000 },
+        { PAD_BUTTON_Y, 1, 3, 0x00, effect_menu_str(0x60), 0x003E, 0x0000 },
+        { PAD_BUTTON_B, 1, 1, 0x00, effect_menu_str(0x50), 0x003F, 0x0000 },
+    } },
+    { {
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
         { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
-        { 0x0200, 1, 1, 0x00, effect_menu_str(0x50), 0x0040, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { 0x0000, 1, 0, 0x00, NULL, 0x8000, 0x0000 },
+        { PAD_BUTTON_B, 1, 1, 0x00, effect_menu_str(0x50), 0x0040, 0x0000 },
     } },
 };
 #undef effect_menu_str
@@ -1118,7 +1118,7 @@ void battle_update(void)
     BATTLE_PAD_SHARED(2);
     held = BATTLE_PAD_SHARED(0);
     if (scene == 8) {
-        if ((pressed & 0x1000) || b->order_head > 2) {
+        if ((pressed & PAD_BUTTON_START) || b->order_head > 2) {
             scene_request_pop();
             return;
         }
@@ -1150,15 +1150,15 @@ void battle_update(void)
     } else {
         b->fl.slow = 0;
     }
-    if (b->hud_407 != 0 && (pressed & 0x300000)) {
-        if (pressed & 0x100000) {
+    if (b->hud_407 != 0 && (pressed & (PAD_SUBSTICK_UP | PAD_SUBSTICK_DOWN))) {
+        if (pressed & PAD_SUBSTICK_UP) {
             b->hud_408_step = 0x10;
         } else {
             b->hud_408_step = -0x10;
         }
-        snd_play(0x9004);
+        snd_play(SE_SCROLL);
     }
-    if (held & 0x1000) {
+    if (held & PAD_BUTTON_START) {
         held_start = 1;
     }
     if (b->hud_dim <= 0x40 || b->hud_dim >= 0x80) {
@@ -1518,14 +1518,14 @@ void battle_update(void)
             }
             if (battle_marshal_exp_display_step(0) != 0) {
                 if (battle_marshal_regrow(0) != 0) {
-                    snd_play(0x9007);
+                    snd_play(SE_REWARD);
                 }
                 delay = 1;
             }
             for (i = 0; i < 3; i++) {
                 if (battle_exp_display_step(0, i) != 0) {
                     if (battle_mon_regrow(0, i) != 0) {
-                        snd_play(0x9007);
+                        snd_play(SE_REWARD);
                     }
                     delay = 1;
                 }
@@ -1598,7 +1598,7 @@ void battle_turn_step(s32 side, s32 mon)
        on a pad nobody presses: the hook makes the frame read as B, which each sub-menu's own handler takes back towards phase 5,
        where the computer branch takes over. A computer side never reads the pad in phase 5 or in its own phases (0x10-0x12). */
     if (ai != 0 && battle_cpu_menu_back_hook != NULL && battle_cpu_menu_back_hook(side, b->phase) != 0) {
-        pressed = 0x200;
+        pressed = PAD_BUTTON_B;
         rep = 0;
     }
 #endif
@@ -1626,7 +1626,7 @@ void battle_turn_step(s32 side, s32 mon)
                 if (battle_turn_timeout_hook != NULL && battle_turn_timeout_hook(side) != 0) {
                     if (battle_menu[0].e[6].enabled) {
                         b->phase = 0xC;
-                        snd_play(0x9002);
+                        snd_play(SE_DECIDE);
                     } else {
                         b->phase = 0x10;
                         b->timer = 0;
@@ -1638,31 +1638,31 @@ void battle_turn_step(s32 side, s32 mon)
                     if (e->name != NULL && (pressed & e->button) != 0) {
                         if (e->enabled) {
                             switch (e->button) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 b->phase = 6;
                                 break;
-                            case 0x10:
+                            case PAD_TRIGGER_Z:
                                 b->phase = 7;
                                 break;
-                            case 0x400:
+                            case PAD_BUTTON_X:
                                 b->phase = 8;
                                 break;
-                            case 0x40:
+                            case PAD_TRIGGER_L:
                                 b->phase = 0xA;
                                 break;
-                            case 0x20:
+                            case PAD_TRIGGER_R:
                                 b->phase = 0xB;
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 b->phase = 0xC;
                                 break;
-                            case 0x800:
+                            case PAD_BUTTON_Y:
                                 b->phase = 9;
                                 break;
                             }
-                            snd_play(0x9002);
+                            snd_play(SE_DECIDE);
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
@@ -1672,20 +1672,20 @@ void battle_turn_step(s32 side, s32 mon)
                     stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                     dx = 0;
                     dy = 0;
-                    if (rep & 2) {
+                    if (rep & PAD_BUTTON_RIGHT) {
                         dx = -1;
-                    } else if (rep & 1) {
+                    } else if (rep & PAD_BUTTON_LEFT) {
                         dx = 1;
                     }
-                    if (rep & 8) {
+                    if (rep & PAD_BUTTON_UP) {
                         dy = 1;
-                    } else if (rep & 4) {
+                    } else if (rep & PAD_BUTTON_DOWN) {
                         dy = -1;
                     }
                     if (dx != 0 || dy != 0) {
                         battle_cam_cursor_step(0, dx, dy);
                         b->phase = 4;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
                     if ((s8) stick != 0) {
@@ -1728,35 +1728,35 @@ void battle_turn_step(s32 side, s32 mon)
         case 0x16:
             t = b->phase != 0x15;
             tside = side ^ t;
-            if (pressed & 0x200) {
+            if (pressed & PAD_BUTTON_B) {
                 b->phase = b->after_phase;
-                snd_play(0x9001);
+                snd_play(SE_CANCEL);
                 return;
             }
-            if (dbg_overlay_get() == 0 && (rep & 3)) {
-                battle_cam_cursor_step(t + 1, (rep & 1) ? 1 : -1, 0);
+            if (dbg_overlay_get() == 0 && (rep & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT))) {
+                battle_cam_cursor_step(t + 1, (rep & PAD_BUTTON_LEFT) ? 1 : -1, 0);
                 b->phase = t + 0x13;
-                snd_play(0x9006);
+                snd_play(SE_CURSOR);
                 return;
             }
-            if (pressed & 0x100) {
+            if (pressed & PAD_BUTTON_A) {
                 v = 0;
                 goto select_target;
             }
-            if (pressed & 0x800) {
+            if (pressed & PAD_BUTTON_Y) {
                 v = 1;
                 goto select_target;
             }
-            if (pressed & 0x400) {
+            if (pressed & PAD_BUTTON_X) {
                 v = 2;
             select_target:
                 if (!(b->unk3F4 & (bit = (1 << v) << (tside * 8)))) {
-                    snd_play(0x900A);
+                    snd_play(SE_ERROR);
                     return;
                 }
                 b->targets = bit;
                 b->phase = b->next_phase;
-                snd_play(0x9002);
+                snd_play(SE_DECIDE);
                 return;
             }
             break;
@@ -2358,20 +2358,20 @@ void battle_turn_step(s32 side, s32 mon)
                 if (e->name != NULL && (pressed & e->button) != 0) {
                     if (e->enabled) {
                         switch (e->button) {
-                        case 0x400:
-                        case 0x800:
-                        case 0x100:
+                        case PAD_BUTTON_X:
+                        case PAD_BUTTON_Y:
+                        case PAD_BUTTON_A:
                             b->skill_slot = i;
                             b->phase = 0xF;
-                            snd_play(0x9002);
+                            snd_play(SE_DECIDE);
                             break;
-                        case 0x200:
+                        case PAD_BUTTON_B:
                             b->phase = 5;
-                            snd_play(0x9001);
+                            snd_play(SE_CANCEL);
                             break;
                         }
                     } else {
-                        snd_play(0x900A);
+                        snd_play(SE_ERROR);
                     }
                     handled = 1;
                     break;
@@ -2381,20 +2381,20 @@ void battle_turn_step(s32 side, s32 mon)
                 stick = game_pad_get_stick(BATTLE_PAD(side), 1);
                 dx = 0;
                 dy = 0;
-                if (rep & 2) {
+                if (rep & PAD_BUTTON_RIGHT) {
                     dx = -1;
-                } else if (rep & 1) {
+                } else if (rep & PAD_BUTTON_LEFT) {
                     dx = 1;
                 }
-                if (rep & 8) {
+                if (rep & PAD_BUTTON_UP) {
                     dy = 1;
-                } else if (rep & 4) {
+                } else if (rep & PAD_BUTTON_DOWN) {
                     dy = -1;
                 }
                 if (dx != 0 || dy != 0) {
                     battle_cam_cursor_step(0, dx, dy);
                     b->phase = 0xD;
-                    snd_play(0x9006);
+                    snd_play(SE_CURSOR);
                     return;
                 }
                 if ((s8) stick != 0) {
@@ -2992,51 +2992,51 @@ void battle_turn_step(s32 side, s32 mon)
                     if (e->name != NULL && (pressed & e->button) != 0) {
                         if (e->enabled) {
                             switch (e->button) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 b->phase = 0x7E;
                                 b->marker_fade = 0;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
-                            case 0x800:
+                            case PAD_BUTTON_Y:
                                 b->unk3F4 = (b->unk3F4 + 1) % 2;
-                                snd_play(0x9002);
+                                snd_play(SE_DECIDE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 b->phase = 5;
                                 b->fl.hud4 = 1;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
                     }
                 }
                 if (handled == 0) {
-                    if (rep & 0xC0003) {
+                    if (rep & PAD_DIR_LEFT_RIGHT) {
                         cur = b->unk3F8;
                         v = 1;
-                        if (rep & 0x40001) {
+                        if (rep & PAD_DIR_LEFT) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3F8 = t;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
-                    if (rep & 0x60) {
+                    if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                         cur = b->unk3FC;
                         v = 1;
-                        if (rep & 0x40) {
+                        if (rep & PAD_TRIGGER_L) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3FC = t;
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                         return;
                     }
                 }
@@ -3051,41 +3051,41 @@ void battle_turn_step(s32 side, s32 mon)
                     if (e->name != NULL && (pressed & e->button) != 0) {
                         if (e->enabled) {
                             switch (e->button) {
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 b->phase = 0x7D;
-                                snd_play(0x9001);
+                                snd_play(SE_CANCEL);
                                 break;
                             }
                         } else {
-                            snd_play(0x900A);
+                            snd_play(SE_ERROR);
                         }
                         handled = 1;
                         break;
                     }
                 }
                 if (handled == 0) {
-                    if (rep & 0x3000C) {
+                    if (rep & PAD_DIR_UP_DOWN) {
                         cur = b->info_row;
                         v = 1;
-                        if (rep & 0x10008) {
+                        if (rep & PAD_DIR_UP) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->info_row = t;
-                        snd_play(0x9006);
+                        snd_play(SE_CURSOR);
                         return;
                     }
-                    if (rep & 0x60) {
+                    if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                         cur = b->unk3FC;
                         v = 1;
-                        if (rep & 0x40) {
+                        if (rep & PAD_TRIGGER_L) {
                             v = -1;
                         }
                         t = cur + v;
                         t = (t + 3) % 3;
                         b->unk3FC = t;
-                        snd_play(0x9004);
+                        snd_play(SE_SCROLL);
                         return;
                     }
                 }
@@ -8409,7 +8409,7 @@ s32 battle_intro_update(void)
     }
     if (b->intro_frame < 0x32) {
         if (b->intro_frame == 0) {
-            snd_play(0x9009);
+            snd_play(SE_BATTLE_START);
         }
         b->intro_frame++;
         return 1;
