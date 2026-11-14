@@ -38,6 +38,8 @@ typedef struct SaveComments {
 static const SaveName save_name = { "Yu_Gi_Oh_FK" };
 static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingdom" } };
 
+/* Round a pointer up to the next 32-byte boundary (the CARD calls need 32-byte aligned buffers). */
+#define ROUND_UP32(p) (((uintptr_t)(p) + 0x1F) & ~0x1F)
 #define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
 int save_is_busy(void)
@@ -206,10 +208,10 @@ int save_checksum(SaveCtx* ctx)
     u16 old;
     u16* p;
     int n;
-    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
+    image = (u8*)ROUND_UP32(ctx + 1);
     area = image + ctx->icon_area_size;
-    header = (u16*)(((uintptr_t)area + 0x1F) & ~0x1F);
-    p = (u16*)(area + 0x200);
+    header = (u16*)ROUND_UP32(area);
+    p = (u16*)(area + SAVEFILE_HEADER_AREA_SIZE);
     n = ctx->data_size >> 1;
     sum = 0;
     old = *header;
@@ -236,12 +238,12 @@ int save_write(SaveCtx* ctx)
     u32 size;
     DvdRequest* req;
 
-    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
-    comment2 = (u8*)(((uintptr_t)image + 0x20 + 0x1F) & ~0x1F);
-    banner = (u8*)(((uintptr_t)image + 0x40 + 0x1F) & ~0x1F);
+    image = (u8*)ROUND_UP32(ctx + 1);
+    comment2 = (u8*)ROUND_UP32(image + 0x20);
+    banner = (u8*)ROUND_UP32(image + SAVEFILE_ICON_OFFSET);
     area = image + ctx->icon_area_size;
-    header = (u8*)(((uintptr_t)area + 0x1F) & ~0x1F);
-    data = area + 0x200;
+    header = (u8*)ROUND_UP32(area);
+    data = area + SAVEFILE_HEADER_AREA_SIZE;
     ctx->message = 0x646;
     if (ctx->step == 0 && ctx->substep == 0) {
         prev = dvd_loader_pause(1);
@@ -287,7 +289,7 @@ int save_write(SaveCtx* ctx)
     }
     if (ctx->step == 2) {
         CARDSetCommentAddr(&ctx->stat, 0);
-        CARDSetIconAddr(&ctx->stat, 0x40);
+        CARDSetIconAddr(&ctx->stat, SAVEFILE_ICON_OFFSET);
         CARDSetBannerFormat(&ctx->stat, CARD_STAT_BANNER_RGB5A3);
         CARDSetIconFormat(&ctx->stat, 0, CARD_STAT_ICON_RGB5A3);
         CARDSetIconFormat(&ctx->stat, 1, CARD_STAT_ICON_RGB5A3);
@@ -704,16 +706,16 @@ int save_read(SaveCtx* ctx)
     u8* header;
     u8* data;
 
-    image = (u8*)(((uintptr_t)(ctx + 1) + 0x1F) & ~0x1F);
+    image = (u8*)ROUND_UP32(ctx + 1);
     area = image + ctx->icon_area_size;
-    header = (u8*)(((uintptr_t)area + 0x1F) & ~0x1F);
-    data = area + 0x200;
+    header = (u8*)ROUND_UP32(area);
+    data = area + SAVEFILE_HEADER_AREA_SIZE;
     ctx->message = 0x64B;
     if (ctx->step == 0) {
         if (ctx->substep == 0) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
-            ctx->async_result = CARDReadAsync(&ctx->file, header, ctx->data_size_aligned + 0x200,
+            ctx->async_result = CARDReadAsync(&ctx->file, header, ctx->data_size_aligned + SAVEFILE_HEADER_AREA_SIZE,
                                               ctx->icon_area_size, save_card_cb);
             if (ctx->async_result == 0) {
                 ctx->substep = 1;
@@ -2012,11 +2014,11 @@ int save_ctx_init(void)
     ctx->chan = 0;
     ctx->mem_size = 0;
     ctx->sector_size = 0;
-    ctx->icon_area_size = 0x4040;
+    ctx->icon_area_size = SAVEFILE_ICON_OFFSET + SAVEFILE_ICON_SIZE;
     ctx->icon_area_size = (ctx->icon_area_size + 0x1FF) & ~0x1FF;
     ctx->data = game_get_save_payload(&ctx->data_size);
     ctx->data_size_aligned = (ctx->data_size + 0x1FF) & ~0x1FF;
-    ctx->file_size = ctx->icon_area_size + ctx->data_size_aligned + 0x200;
+    ctx->file_size = ctx->icon_area_size + ctx->data_size_aligned + SAVEFILE_HEADER_AREA_SIZE;
     ctx->free_bytes = 0;
     ctx->free_files = 0;
     ctx->detach_result = 0;

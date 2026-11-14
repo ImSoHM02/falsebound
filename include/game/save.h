@@ -142,6 +142,7 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_ICON_OFFSET 0x0040
 #define SAVEFILE_ICON_SIZE 0x4000
 #define SAVEFILE_HEADER_OFFSET 0x4200
+#define SAVEFILE_HEADER_AREA_SIZE 0x0200 /* the header padded to 0x200; the data follows it */
 #define SAVEFILE_DATA_OFFSET 0x4400
 #define SAVEFILE_CHECKSUM_KEY 0x4C6B
 #ifdef TARGET_PC
