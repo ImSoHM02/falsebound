@@ -53,52 +53,52 @@ static const u8 cmenu_slot_order[4] = { 1, 0, 2, 0 };
 /* The menu pages (.data, 0x8018C950): four rows each, the label strings are Shift-JIS. */
 CardMenuRow cmenu_rows[CARD_MENU_PAGES][CARD_MENU_ROWS] = {
     {
-        { 0x0100, 1, 0, 0, "\x82\xD6\x82\xF1\x82\xB9\x82\xA2", 0x4D, 0 },
-        { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 },
-        { 0x0800, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x4F, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x50, 0 },
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xD6\x82\xF1\x82\xB9\x82\xA2", 0x4D, 0 },
+        { PAD_BUTTON_X, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 },
+        { PAD_BUTTON_Y, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x4F, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x50, 0 },
     },
     {
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0100, 1, 0, 0, "\x82\xDD\x82\xE9", 0x52, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x53, 0 },
-    },
-    {
-        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x54, 0 },
-    },
-    {
-        { 0x0100, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x55, 0 },
-        { 0x0400, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x56, 0 },
-        { 0x0010, 1, 4, 0, "\x83\x41\x83\x43\x83\x65\x83\x80", 0x57, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x58, 0 },
-    },
-    {
-        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0100, 1, 0, 0, "\x82\xAF\x82\xC1\x82\xC4\x82\xA2", 0x59, 0 },
-        { 0x0800, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x5A, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5B, 0 },
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xDD\x82\xE9", 0x52, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x53, 0 },
     },
     {
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5C, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x54, 0 },
+    },
+    {
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x55, 0 },
+        { PAD_BUTTON_X, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x56, 0 },
+        { PAD_TRIGGER_Z, 1, 4, 0, "\x83\x41\x83\x43\x83\x65\x83\x80", 0x57, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x58, 0 },
     },
     {
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0100, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x5D, 0 },
-        { 0x0400, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x5E, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5F, 0 },
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xAF\x82\xC1\x82\xC4\x82\xA2", 0x59, 0 },
+        { PAD_BUTTON_Y, 1, 3, 0, "\x82\xB6\x82\xE5\x82\xA4\x82\xD9\x82\xA4", 0x5A, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5B, 0 },
     },
     {
         { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
-        { 0x0100, 1, 0, 0, "\x82\xBB\x82\xA4\x82\xD1", 0x60, 0 },
-        { 0x0400, 1, 2, 0, "\x82\xC2\x82\xA9\x82\xA4", 0x61, 0 },
-        { 0x0200, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x62, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5C, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xA2\x82\xEA\x82\xA9\x82\xA6", 0x5D, 0 },
+        { PAD_BUTTON_X, 1, 2, 0, "\x82\xCD\x82\xB8\x82\xB7", 0x5E, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x5F, 0 },
+    },
+    {
+        { 0x0000, 1, 0, 0, NULL, 0x8000, 0 },
+        { PAD_BUTTON_A, 1, 0, 0, "\x82\xBB\x82\xA4\x82\xD1", 0x60, 0 },
+        { PAD_BUTTON_X, 1, 2, 0, "\x82\xC2\x82\xA9\x82\xA4", 0x61, 0 },
+        { PAD_BUTTON_B, 1, 1, 0, "\x82\xE0\x82\xC7\x82\xE9", 0x62, 0 },
     },
 };
 
@@ -196,11 +196,11 @@ void cmenu_enter(int arg)
         m->cam_pitch = 0x1000;
         m->cam_yaw = 0;
         if (rank_mode != 0) {
-            CardMenuRow r = { 0x1000, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
+            CardMenuRow r = { PAD_BUTTON_START, 1, 0xA, 0, "\x83\x60\x83\x83\x83\x8C\x83\x93\x83\x57", 0x51, 0 };
 
             cmenu_rows[0][1] = r;
         } else {
-            CardMenuRow r = { 0x0400, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 };
+            CardMenuRow r = { PAD_BUTTON_X, 1, 2, 0, "\x82\xB5\x82\xE3\x82\xC2\x82\xB0\x82\xAB", 0x4E, 0 };
 
             cmenu_rows[0][1] = r;
         }
@@ -394,7 +394,7 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0xF000F) {
+                if (rep & PAD_DIR_ANY) {
                     int old = m->cur;
                     int col = old / 5;
                     int rw = old % 5;
@@ -402,15 +402,15 @@ void cmenu_update(void)
                     int dy = 0;
                     Formation* f;
 
-                    if (rep & 0xC0003) {
-                        if (rep & 0x40001) {
+                    if (rep & PAD_DIR_LEFT_RIGHT) {
+                        if (rep & PAD_DIR_LEFT) {
                             dx = -1;
                         } else {
                             dx = 1;
                         }
                     }
-                    if (rep & 0x3000C) {
-                        if (rep & 0x10008) {
+                    if (rep & PAD_DIR_UP_DOWN) {
+                        if (rep & PAD_DIR_UP) {
                             dy = -1;
                         } else {
                             dy = 1;
@@ -449,13 +449,13 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 if (cmenu_select_formation(m->cur) != 0) {
                                     m->mode[0] = 3;
                                 }
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x400: {
+                            case PAD_BUTTON_X: {
                                 int bit = 1 << m->cur;
 
                                 if (m->formations_picked & bit) {
@@ -466,7 +466,7 @@ void cmenu_update(void)
                                 snd_play(SE_DECIDE);
                                 break;
                             }
-                            case 0x1000:
+                            case PAD_BUTTON_START:
                                 m->rounds_played = 0;
                                 m->hint_view = 0;
                                 m->rank_place = 0xFF;
@@ -475,12 +475,12 @@ void cmenu_update(void)
                                 m->round_points[10] = 0;
                                 m->mode[0] = 8;
                                 break;
-                            case 0x800:
+                            case PAD_BUTTON_Y:
                                 m->unit_view = 1;
                                 m->mode[0] = 1;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 scene_request_pop();
                                 snd_play(SE_CANCEL);
                                 break;
@@ -497,20 +497,20 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0xC0003) {
+                if (rep & PAD_DIR_LEFT_RIGHT) {
                     int t = m->sel;
                     int d = 1;
 
-                    if (rep & 0x40001) {
+                    if (rep & PAD_DIR_LEFT) {
                         d = -1;
                     }
                     m->sel = (t + 3 + d) % 3;
                     snd_play(SE_CURSOR);
-                } else if (rep & 0x60) {
+                } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                     int t = m->detail_page;
                     int d = 1;
 
-                    if (rep & 0x40) {
+                    if (rep & PAD_TRIGGER_L) {
                         d = -1;
                     }
                     t += d;
@@ -524,11 +524,11 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 m->mode[0] = 4;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x400: {
+                            case PAD_BUTTON_X: {
                                 Formation* f = formation_get(m->side, m->cur);
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
@@ -543,13 +543,13 @@ void cmenu_update(void)
                                 }
                                 break;
                             }
-                            case 0x10:
+                            case PAD_TRIGGER_Z:
                                 if (cmenu_list_usable_skills(m->cur, cmenu_slot_order[m->sel]) != 0) {
                                     m->mode[0] = 6;
                                     snd_play(SE_DECIDE);
                                 }
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 0;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -564,13 +564,13 @@ void cmenu_update(void)
             }
             case 4: {
                 CardMenuRow* row = cmenu_rows[mode];
-                int fast = (held & 0x400) != 0;
+                int fast = (held & PAD_BUTTON_X) != 0;
                 int k;
 
-                if (rep & 0x30000) {
+                if (rep & (PAD_STICK_UP | PAD_STICK_DOWN)) {
                     int old = m->grid_top;
 
-                    if (rep & 0x10000) {
+                    if (rep & PAD_STICK_UP) {
                         int t = old - 4;
 
                         m->grid_top = CARD_MAX0(t);
@@ -582,21 +582,21 @@ void cmenu_update(void)
                     if (m->grid_top != old) {
                         snd_play(SE_SCROLL);
                     }
-                } else if (rep & 0xF) {
+                } else if (rep & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT | PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                     int x = m->grid_col;
                     int y = m->grid_row;
                     int dx = 0;
                     int dy = 0;
 
-                    if (rep & 3) {
-                        if (rep & 1) {
+                    if (rep & (PAD_BUTTON_LEFT | PAD_BUTTON_RIGHT)) {
+                        if (rep & PAD_BUTTON_LEFT) {
                             dx = -1;
                         } else {
                             dx = 1;
                         }
                     }
-                    if (rep & 0xC) {
-                        if (rep & 8) {
+                    if (rep & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
+                        if (rep & PAD_BUTTON_UP) {
                             dy = -1;
                         } else {
                             dy = 1;
@@ -629,8 +629,8 @@ void cmenu_update(void)
                     m->grid_col = (x + 3) % 3;
                     m->grid_row = (y + 4) % 4;
                     snd_play(SE_CURSOR);
-                } else if (rep & 0x60) {
-                    int d = (rep & 0x40) ? -1 : 1;
+                } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
+                    int d = (rep & PAD_TRIGGER_L) ? -1 : 1;
 
                     int t = m->sort_key[fast];
 
@@ -644,7 +644,7 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100: {
+                            case PAD_BUTTON_A: {
                                 Formation* f = formation_get(m->side, m->cur);
 
                                 if (f != NULL && f->marshal < MARSHAL_COUNT) {
@@ -663,11 +663,11 @@ void cmenu_update(void)
                                 }
                                 break;
                             }
-                            case 0x800:
+                            case PAD_BUTTON_Y:
                                 m->mode[0] = 5;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 3;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -684,20 +684,20 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0xC0003) {
+                if (rep & PAD_DIR_LEFT_RIGHT) {
                     int t = m->sel;
                     int d = 1;
 
-                    if (rep & 0x40001) {
+                    if (rep & PAD_DIR_LEFT) {
                         d = -1;
                     }
                     m->sel = (t + 3 + d) % 3;
                     snd_play(SE_CURSOR);
-                } else if (rep & 0x60) {
+                } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                     int t = m->detail_page;
                     int d = 1;
 
-                    if (rep & 0x40) {
+                    if (rep & PAD_TRIGGER_L) {
                         d = -1;
                     }
                     t += d;
@@ -711,11 +711,11 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 m->mode[0] = 2;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->unit_view = 0;
                                 m->mode[0] = 0;
                                 snd_play(SE_CANCEL);
@@ -733,20 +733,20 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0x3000C) {
+                if (rep & PAD_DIR_UP_DOWN) {
                     int t = m->skill_slot;
                     int d = 1;
 
-                    if (rep & 0x10008) {
+                    if (rep & PAD_DIR_UP) {
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
                     snd_play(SE_CURSOR);
-                } else if (rep & 0x60) {
+                } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                     int t = m->detail_page;
                     int d = 1;
 
-                    if (rep & 0x40) {
+                    if (rep & PAD_TRIGGER_L) {
                         d = -1;
                     }
                     t += d;
@@ -760,7 +760,7 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 1;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -777,20 +777,20 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0x3000C) {
+                if (rep & PAD_DIR_UP_DOWN) {
                     int t = m->skill_slot;
                     int d = 1;
 
-                    if (rep & 0x10008) {
+                    if (rep & PAD_DIR_UP) {
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
                     snd_play(SE_CURSOR);
-                } else if (rep & 0x60) {
+                } else if (rep & (PAD_TRIGGER_R | PAD_TRIGGER_L)) {
                     int t = m->detail_page;
                     int d = 1;
 
-                    if (rep & 0x40) {
+                    if (rep & PAD_TRIGGER_L) {
                         d = -1;
                     }
                     t += d;
@@ -804,7 +804,7 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 4;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -821,11 +821,11 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0x3000C) {
+                if (rep & PAD_DIR_UP_DOWN) {
                     int t = m->skill_slot;
                     int d = 1;
 
-                    if (rep & 0x10008) {
+                    if (rep & PAD_DIR_UP) {
                         d = -1;
                     }
                     m->skill_slot = (t + 3 + d) % 3;
@@ -837,15 +837,15 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 m->mode[0] = 7;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x400:
+                            case PAD_BUTTON_X:
                                 cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, -1);
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 3;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -862,10 +862,10 @@ void cmenu_update(void)
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
-                if (rep & 0x30000) {
+                if (rep & (PAD_STICK_UP | PAD_STICK_DOWN)) {
                     int old = m->skill_top;
 
-                    if (rep & 0x10000) {
+                    if (rep & PAD_STICK_UP) {
                         int t = old - 0xF;
 
                         m->skill_top = CARD_MAX0(t);
@@ -875,10 +875,10 @@ void cmenu_update(void)
                     if (m->skill_top != old) {
                         snd_play(SE_SCROLL);
                     }
-                } else if (rep & 0xC) {
+                } else if (rep & (PAD_BUTTON_DOWN | PAD_BUTTON_UP)) {
                     int r = m->skill_row;
 
-                    if (rep & 8) {
+                    if (rep & PAD_BUTTON_UP) {
                         r--;
                     } else {
                         r++;
@@ -903,16 +903,16 @@ void cmenu_update(void)
                         }
                         if (row->enabled) {
                             switch (row->mask) {
-                            case 0x100:
+                            case PAD_BUTTON_A:
                                 cmenu_equip_skill(m->cur, cmenu_slot_order[m->sel], m->skill_slot, m->skill_top + m->skill_row);
                                 m->mode[0] = 6;
                                 snd_play(SE_DECIDE);
                                 break;
-                            case 0x400:
+                            case PAD_BUTTON_X:
                                 cmenu_fuse_monster(m->cur, cmenu_slot_order[m->sel], m->skill_top + m->skill_row);
                                 snd_play(SE_FUSE);
                                 break;
-                            case 0x200:
+                            case PAD_BUTTON_B:
                                 m->mode[0] = 6;
                                 snd_play(SE_CANCEL);
                                 break;
@@ -984,7 +984,7 @@ void cmenu_update(void)
                 break;
             }
             case 11:
-                if ((trig & 0x100) || (trig & 0x200)) {
+                if ((trig & PAD_BUTTON_A) || (trig & PAD_BUTTON_B)) {
                     if (m->hint_b3) {
                         m->mode[0] = 12;
                     } else {
@@ -994,7 +994,7 @@ void cmenu_update(void)
                 }
                 break;
             case 12:
-                if ((trig & 0x100) || (trig & 0x200)) {
+                if ((trig & PAD_BUTTON_A) || (trig & PAD_BUTTON_B)) {
                     m->mode[0] = 0;
                     snd_play(SE_DECIDE);
                 }
@@ -2417,7 +2417,7 @@ void cmenu_draw_monster_grid(u8 alpha)
     rec = marshal_rec_get(m->side, m->cur);
     col_sel = color;
     col_dim = a | 0x20202000;
-    held = game_pad_query(0, 0, 0x400) != 0;
+    held = game_pad_query(0, 0, PAD_BUTTON_X) != 0;
     if (rec != NULL) {
         col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
         col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
@@ -2925,7 +2925,7 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
 int cmenu_draw_monster_card_known(int id, int x, int y, u32 color)
 {
     CardMenu* m = &g_cmenu;
-    int held = game_pad_query(0, 0, 0x400) ? 1 : 0;
+    int held = game_pad_query(0, 0, PAD_BUTTON_X) ? 1 : 0;
 
     if (monster_is_owned(m->side, id) == 0 && monster_is_seen(m->side, id) == 0) {
         return 0;

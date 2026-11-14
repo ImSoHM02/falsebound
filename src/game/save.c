@@ -1192,12 +1192,12 @@ int save_flow_save(int mode)
                 ctx->substep = 0;
                 snd_play(SE_ERROR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->sub = 1;
                 ctx->step = 0;
                 ctx->substep = 0;
                 snd_play(SE_DECIDE);
-            } else if (TRIGGER(0x200)) {
+            } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1255,7 +1255,7 @@ int save_flow_save(int mode)
             }
         } else {
             r = save_card_mount(ctx);
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->state = 6;
                 ctx->step = 0;
                 ctx->substep = 0;
@@ -1281,14 +1281,14 @@ int save_flow_save(int mode)
             ctx->sub = 1;
         } else if (ctx->sub == 1) {
             msg = 0x63B;
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
@@ -1301,7 +1301,7 @@ int save_flow_save(int mode)
                 }
                 ctx->choice = 0;
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1311,13 +1311,13 @@ int save_flow_save(int mode)
             }
         } else if (ctx->sub == 2) {
             msg = 0x63D;
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->state = 5;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
                 snd_play(SE_DECIDE);
-            } else if (TRIGGER(0x200)) {
+            } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1359,14 +1359,14 @@ int save_flow_save(int mode)
             ctx->step = 0;
             ctx->substep = 0;
         } else {
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->state = 8;
                     snd_play(SE_DECIDE);
@@ -1379,7 +1379,7 @@ int save_flow_save(int mode)
                 ctx->substep = 0;
                 ctx->choice = 0;
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1415,14 +1415,14 @@ int save_flow_save(int mode)
             ctx->step = 0;
             ctx->substep = 0;
         }
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xB;
             ctx->step = 0;
             ctx->substep = 0;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;
@@ -1434,14 +1434,14 @@ int save_flow_save(int mode)
             ctx->choice = -1;
             ctx->sub = 1;
         } else {
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 0;
                     ret = 0x100;
@@ -1459,7 +1459,7 @@ int save_flow_save(int mode)
                     snd_play(SE_CANCEL);
                 }
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 1;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1576,14 +1576,14 @@ int save_flow_load(int unused)
             ctx->sub = 1;
         } else if (ctx->sub == 1) {
             msg = 0x651;
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
@@ -1596,7 +1596,7 @@ int save_flow_load(int unused)
                 }
                 ctx->choice = 0;
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1606,13 +1606,13 @@ int save_flow_load(int unused)
             }
         } else if (ctx->sub == 2) {
             msg = 0x654;
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->state = 0x29;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
                 snd_play(SE_DECIDE);
-            } else if (TRIGGER(0x200)) {
+            } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1676,14 +1676,14 @@ int save_flow_load(int unused)
             ctx->step = 0;
             ctx->substep = 0;
         }
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xB;
             ctx->step = 0;
             ctx->substep = 0;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;
@@ -1831,14 +1831,14 @@ int save_flow_check(int unused)
             ctx->sub = 1;
         } else if (ctx->sub == 1) {
             msg = 0x63B;
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->sub = 2;
                     snd_play(SE_DECIDE);
@@ -1851,7 +1851,7 @@ int save_flow_check(int unused)
                 }
                 ctx->choice = 0;
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0x16;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1861,13 +1861,13 @@ int save_flow_check(int unused)
             }
         } else if (ctx->sub == 2) {
             msg = 0x63D;
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->state = 5;
                 ctx->sub = 0;
                 ctx->step = 0;
                 ctx->substep = 0;
                 snd_play(SE_DECIDE);
-            } else if (TRIGGER(0x200)) {
+            } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0x16;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1915,7 +1915,7 @@ int save_flow_check(int unused)
             ctx->step = 0;
             ctx->substep = 0;
         }
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0x16;
             ctx->step = 0;
             ctx->substep = 0;
@@ -1934,10 +1934,10 @@ int save_flow_check(int unused)
             ctx->substep = 0;
             snd_play(SE_ERROR);
         }
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             snd_play(SE_DECIDE);
-        } else if (TRIGGER(0x200)) {
+        } else if (TRIGGER(PAD_BUTTON_B)) {
             ctx->state = 0xB;
             snd_play(SE_CANCEL);
         }
@@ -1947,14 +1947,14 @@ int save_flow_check(int unused)
             ctx->choice = -1;
             ctx->sub = 1;
         } else {
-            if (TRIGGER(1) || TRIGGER(0x40000)) {
+            if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
                 snd_play(SE_CURSOR);
-            } else if (TRIGGER(2) || TRIGGER(0x80000)) {
+            } else if (TRIGGER(PAD_BUTTON_RIGHT) || TRIGGER(PAD_STICK_RIGHT)) {
                 ctx->choice = -1;
                 snd_play(SE_CURSOR);
             }
-            if (TRIGGER(0x100)) {
+            if (TRIGGER(PAD_BUTTON_A)) {
                 if (ctx->choice == 1) {
                     ctx->state = 0xA;
                     snd_play(SE_DECIDE);
@@ -1967,7 +1967,7 @@ int save_flow_check(int unused)
                 ctx->substep = 0;
                 ctx->choice = 0;
             }
-            if (TRIGGER(0x200)) {
+            if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
@@ -1977,7 +1977,7 @@ int save_flow_check(int unused)
             }
         }
     } else if (ctx->state == 0x19) {
-        if (TRIGGER(0x100)) {
+        if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
             ctx->substep = 0;

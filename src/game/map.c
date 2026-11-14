@@ -1245,7 +1245,7 @@ void map_update(void)
         return;
     }
     if (TestBit(g->flags, 0)) {
-        if (game_pad_query(0, 1, 0x100) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
+        if (game_pad_query(0, 1, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
             g->popup[1].flags |= 0x8000;
         }
     } else {
@@ -2714,7 +2714,7 @@ void map_input(void)
         g->unk1244[3] += step;
     }
     slot = army_slot_get(0, g->hover_unit);
-    if (g->mode == 0x3E7 && PAD_cfec(1, 0x100) != 0 && g->hover_count == 1 && g->hover_side == 0) {
+    if (g->mode == 0x3E7 && PAD_cfec(1, PAD_BUTTON_A) != 0 && g->hover_count == 1 && g->hover_side == 0) {
         if (TestBit(g_map_units[0][g->hover_unit].flags, 1)) {
             g_map_units[0][g->hover_unit].flags &= ~2;
             model_play_set(g->hover_unit, 0);
@@ -2730,12 +2730,12 @@ void map_input(void)
         }
     }
     if (g->input_guard == 0) {
-        if (PAD_cfec(1, 8) != 0 || PAD_cfec(1, 4) != 0 || PAD_cfec(1, 1) != 0 || PAD_cfec(1, 2) != 0 || PAD_cfec(1, 0x10000) != 0
-            || PAD_cfec(1, 0x20000) != 0 || PAD_cfec(1, 0x40000) != 0 || PAD_cfec(1, 0x80000) != 0 || PAD_cfec(1, 0x100) != 0
-            || PAD_cfec(1, 0x200) != 0 || PAD_cfec(1, 0x400) != 0 || PAD_cfec(1, 0x800) != 0 || PAD_cfec(1, 0x10) != 0
-            || PAD_cfec(1, 0x40) != 0 || PAD_cfec(1, 0x20) != 0 || PAD_cfec(1, 0x1000) != 0 || PAD_cfec(2, 8) != 0
-            || PAD_cfec(2, 4) != 0 || PAD_cfec(2, 1) != 0 || PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x10000) != 0
-            || PAD_cfec(2, 0x20000) != 0 || PAD_cfec(2, 0x40000) != 0 || PAD_cfec(2, 0x80000) != 0) {
+        if (PAD_cfec(1, PAD_BUTTON_UP) != 0 || PAD_cfec(1, PAD_BUTTON_DOWN) != 0 || PAD_cfec(1, PAD_BUTTON_LEFT) != 0 || PAD_cfec(1, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(1, PAD_STICK_UP) != 0
+            || PAD_cfec(1, PAD_STICK_DOWN) != 0 || PAD_cfec(1, PAD_STICK_LEFT) != 0 || PAD_cfec(1, PAD_STICK_RIGHT) != 0 || PAD_cfec(1, PAD_BUTTON_A) != 0
+            || PAD_cfec(1, PAD_BUTTON_B) != 0 || PAD_cfec(1, PAD_BUTTON_X) != 0 || PAD_cfec(1, PAD_BUTTON_Y) != 0 || PAD_cfec(1, PAD_TRIGGER_Z) != 0
+            || PAD_cfec(1, PAD_TRIGGER_L) != 0 || PAD_cfec(1, PAD_TRIGGER_R) != 0 || PAD_cfec(1, PAD_BUTTON_START) != 0 || PAD_cfec(2, PAD_BUTTON_UP) != 0
+            || PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_BUTTON_LEFT) != 0 || PAD_cfec(2, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0
+            || PAD_cfec(2, PAD_STICK_DOWN) != 0 || PAD_cfec(2, PAD_STICK_LEFT) != 0 || PAD_cfec(2, PAD_STICK_RIGHT) != 0) {
             map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         }
         switch (g->mode) {
@@ -2752,7 +2752,7 @@ void map_input(void)
                 g->gold += 0x23D;
             }
             /* tip window of a marshal's skill rows: up and down */
-            if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
+            if ((PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
                 snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
@@ -2762,7 +2762,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
+            if ((PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) && (g->phase == 0xC || g->phase == 0x15 || g->phase == 0x16)) {
                 snd_play(SE_CURSOR);
                 FRAME_SNAP_cfec(g->info_cursor);
                 g->input_guard++;
@@ -2773,7 +2773,7 @@ void map_input(void)
                 goto done_cfec;
             }
             /* left and right: the monster of the tip window or of the skill page */
-            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_LEFT) != 0 || PAD_cfec(2, PAD_STICK_LEFT) != 0) {
                 if (g->phase == 0xB) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
@@ -2795,7 +2795,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             }
-            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(2, PAD_STICK_RIGHT) != 0) {
                 if (g->phase == 0xB) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->info_cursor);
@@ -2817,7 +2817,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             }
-            if (PAD_cfec(1, 0x40) != 0 && g->phase == 0xB) {
+            if (PAD_cfec(1, PAD_TRIGGER_L) != 0 && g->phase == 0xB) {
                 snd_play(SE_SCROLL);
                 g->info_kind--;
                 if (g->info_kind == 0xFF) {
@@ -2825,7 +2825,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(1, 0x20) != 0 && g->phase == 0xB) {
+            if (PAD_cfec(1, PAD_TRIGGER_R) != 0 && g->phase == 0xB) {
                 snd_play(SE_SCROLL);
                 g->info_kind++;
                 if (g->info_kind == 3) {
@@ -2833,7 +2833,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(0, 0x400) != 0 && g->phase == 0) {
+            if (PAD_cfec(0, PAD_BUTTON_X) != 0 && g->phase == 0) {
                 if (TestBit(g->pointer.flags, 8)) {
                     g->pointer.margin -= 4.0f;
                     if (g->pointer.margin < 4.0f) {
@@ -2851,7 +2851,7 @@ void map_input(void)
                 }
             }
             /* B button */
-            if (PAD_cfec(1, 0x200) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_B) != 0) {
                 if (g->phase == 1) {
                     snd_play(SE_CANCEL);
                     g->phase = 0;
@@ -2904,7 +2904,7 @@ void map_input(void)
                 }
             }
             /* Y button */
-            if (PAD_cfec(1, 0x800) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_Y) != 0) {
                 if (g->phase == 0) {
                     PAD_CLEAR_cfec();
                     if (g->hover_count == 1 && g->hover_side == 2) {
@@ -2947,7 +2947,7 @@ void map_input(void)
                 }
             }
             /* A button */
-            if (PAD_cfec(1, 0x100) == 0) {
+            if (PAD_cfec(1, PAD_BUTTON_A) == 0) {
                 goto done_cfec;
             }
             if (g->phase == 0) {
@@ -3072,7 +3072,7 @@ void map_input(void)
             }
             goto done_cfec;
         case 1:
-            if ((PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) && g->phase != 0xB) {
+            if ((PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) && g->phase != 0xB) {
                 snd_play(SE_CURSOR);
                 g->sel_unit--;
                 if (g->sel_unit == 0xFF) {
@@ -3080,7 +3080,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if ((PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) && g->phase != 0xB) {
+            if ((PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) && g->phase != 0xB) {
                 snd_play(SE_CURSOR);
                 g->sel_unit++;
                 if (g->sel_unit == g->sel_last + 1) {
@@ -3088,7 +3088,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_LEFT) != 0 || PAD_cfec(2, PAD_STICK_LEFT) != 0) {
                 if (g->phase == 0xB) {
                     snd_play(SE_CURSOR);
                     g->stat_mon--;
@@ -3105,7 +3105,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(2, PAD_STICK_RIGHT) != 0) {
                 if (g->phase == 0xB) {
                     snd_play(SE_CURSOR);
                     g->stat_mon++;
@@ -3122,7 +3122,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(1, 0x100) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if (g->phase == 0 || g->phase == 1) {
                     if (g->sel_side == 0 && !TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
                         snd_play(SE_DECIDE);
@@ -3148,7 +3148,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (g->sel_side == 0 && PAD_cfec(1, 0x400) != 0 && (g->phase == 0 || g->phase == 1)) {
+            if (g->sel_side == 0 && PAD_cfec(1, PAD_BUTTON_X) != 0 && (g->phase == 0 || g->phase == 1)) {
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4)) {
                     if (!TestBit(g_map_units[0][g->sel_unit].flags, 9)) {
                         if (g->sel_count < 8) {
@@ -3183,7 +3183,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             }
-            if (PAD_cfec(1, 0x200) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_B) != 0) {
                 if (g->phase == 2) {
                     snd_play(SE_CANCEL);
                     if (g->sel_count != 0) {
@@ -3210,7 +3210,7 @@ void map_input(void)
                 }
                 goto done_cfec;
             }
-            if (PAD_cfec(1, 0x800) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_Y) != 0) {
                 int ph = g->phase;
                 if (ph == 0xA && g->sel_side != 2) {
                     snd_play(SE_DECIDE);
@@ -3227,7 +3227,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             }
-            if (PAD_cfec(1, 0x40) != 0) {
+            if (PAD_cfec(1, PAD_TRIGGER_L) != 0) {
                 if (g->phase == 0) {
                     g->pointer.flags &= ~0x400;
                     g_map_camera.timer = 0;
@@ -3243,7 +3243,7 @@ void map_input(void)
                     goto done_cfec;
                 }
             }
-            if (PAD_cfec(1, 0x20) != 0) {
+            if (PAD_cfec(1, PAD_TRIGGER_R) != 0) {
                 if (!TestBit(g_map_units[g->sel_side][g->sel_unit].flags, 4) && g->phase == 0) {
                     g->pointer.flags |= 0x400;
                     g_map_camera.timer = 0x1E;
@@ -3259,7 +3259,7 @@ void map_input(void)
             goto done_cfec;
         case 2:
             /* up */
-            if (PAD_cfec(2, 8) != 0 || PAD_cfec(2, 0x10000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
@@ -3301,7 +3301,7 @@ void map_input(void)
                 }
             }
             /* down */
-            if (PAD_cfec(2, 4) != 0 || PAD_cfec(2, 0x20000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) {
                 if (g->phase == 0 && MENU_NODE_cfec()->owner == 0) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
@@ -3346,7 +3346,7 @@ void map_input(void)
                 }
             }
             /* left */
-            if (PAD_cfec(2, 1) != 0 || PAD_cfec(2, 0x40000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_LEFT) != 0 || PAD_cfec(2, PAD_STICK_LEFT) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
@@ -3379,7 +3379,7 @@ void map_input(void)
                 }
             }
             /* right */
-            if (PAD_cfec(2, 2) != 0 || PAD_cfec(2, 0x80000) != 0) {
+            if (PAD_cfec(2, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(2, PAD_STICK_RIGHT) != 0) {
                 if (g->phase == 0xA || g->phase == 0x1E || g->phase == 0x32) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
@@ -3412,7 +3412,7 @@ void map_input(void)
                 }
             }
             /* A button */
-            if (PAD_cfec(1, 0x100) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if (g->phase == 0) {
                     MapNode* node = MENU_NODE_cfec();
                     if (node->owner == 0) {
@@ -3616,7 +3616,7 @@ void map_input(void)
                 }
             }
             /* B button */
-            if (PAD_cfec(1, 0x200) != 0) {
+            if (PAD_cfec(1, PAD_BUTTON_B) != 0) {
                 if (g->phase == 0) {
                     snd_play(SE_CANCEL);
                     g->menu_state |= 0x800;
@@ -3700,14 +3700,14 @@ void map_input(void)
             goto done_cfec;
         case 3:
             PAD_CLEAR_cfec();
-            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, 0x100) != 0 && TestBit(g->popup[0].flags, 0)) {
+            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, 0)) {
                 g->popup[0].flags |= 0x8000;
                 game_set_flags(game_get_flags() & ~0x100);
                 ctx->pc++;
             }
             goto done_cfec;
         case 4:
-            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, 0x100) != 0) {
+            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if ((u32) g->popup[0].timer > 0x50) {
                     if (!((g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                           || (g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1 || g->mission == 0xF || g->mission == 0x14))
@@ -3727,7 +3727,7 @@ void map_input(void)
         }
     }
 done_cfec:
-    if (PAD_cfec(1, 0x400) != 0 && g->mode == 2) {
+    if (PAD_cfec(1, PAD_BUTTON_X) != 0 && g->mode == 2) {
         if (g->phase == 0x20) {
             if (TestBit(g->menu_flags, g->menu_item)) {
                 snd_play(SE_PAGE);
@@ -3764,7 +3764,7 @@ done_cfec:
     }
     if (g->input_guard == 0) {
         hub_get_script();
-        if (PAD_cfec(1, 0x1000) != 0) {
+        if (PAD_cfec(1, PAD_BUTTON_START) != 0) {
             /* START toggles MapScene.flags bit 1, which no code reads. */
             if (TestBit(g->flags, 1)) {
                 g->flags &= ~2;
@@ -3772,7 +3772,7 @@ done_cfec:
                 g->flags |= 2;
             }
         }
-        if (PAD_cfec(1, 0x10) != 0) {
+        if (PAD_cfec(1, PAD_TRIGGER_Z) != 0) {
             if (g->mode == 0) {
                 PAD_CLEAR_cfec();
                 if (g->phase == 0) {
