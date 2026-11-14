@@ -72,7 +72,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B049Work));
@@ -187,7 +187,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beam.drot.y = 0.017453292f;
         break;
     case 0x50:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x20 && w->frame < 0x38) {
         battle_model_front_point(w->source, &v);

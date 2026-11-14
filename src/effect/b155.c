@@ -53,7 +53,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B155Work));
@@ -138,7 +138,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
         break;
     case 0x64:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0xC && w->frame < 0x58) {
         battle_model_attach_pos(w->target, 0, &v);

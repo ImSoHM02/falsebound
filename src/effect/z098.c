@@ -71,7 +71,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(Z098Work));
@@ -306,7 +306,7 @@ s32 _unresolved(Z098Work* w, s32 cmd)
         a.z = 0.0f;
         a.x = 0.0f;
         battle_model_set_rot(w->target, &a);
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 4 && w->frame <= 0x24) {
         a.z = 0.0f;

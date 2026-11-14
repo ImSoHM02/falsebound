@@ -80,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(Z168Work));
@@ -330,7 +330,7 @@ s32 _unresolved(void* arg, s32 cmd)
         cam_stop_model_cam();
         break;
     case 0x1A2:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->sglow.life != 0) {
         w->sglow.color2.a = w->sglow.color2.a + 0xF;

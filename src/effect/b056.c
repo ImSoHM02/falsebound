@@ -70,7 +70,7 @@ s32 _unresolved(B056Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B056Work));
@@ -197,7 +197,7 @@ s32 _unresolved(B056Work* w, s32 cmd)
         break;
     }
     case 0x4E:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->light.life == 0) {
         tick = 0;

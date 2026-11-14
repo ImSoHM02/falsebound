@@ -69,7 +69,7 @@ s32 _unresolved(void* arg, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B177Work));
@@ -407,7 +407,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->zoom.color = (GXColor){ 0x80, 0x80, 0x80, 0x0C };
         break;
     case 0x14A:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x124) {
         w->zoom.count++;

@@ -165,7 +165,7 @@ s32 _unresolved(void* arg, s32 cmd)
     counts = counts_tpl;
     ret = 0;
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B104Work));
@@ -276,7 +276,7 @@ s32 _unresolved(void* arg, s32 cmd)
         battle_model_front_point(w->source, &w->light.pos);
         break;
     case 0x8C:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x46 && w->frame < 0x66) {
         k = w->frame - 0x46;

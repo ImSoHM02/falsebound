@@ -75,7 +75,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(Z162Work));
@@ -167,7 +167,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         model_play_anim(0x16, 2);
         break;
     case 0xAA:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame < 0x62 && (w->frame & 1) && w->blur.count < 8) {
         w->blur.count++;

@@ -66,7 +66,7 @@ s32 _unresolved(void* arg, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B160Work));
@@ -232,7 +232,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.factor = 0.600000024f;
         break;
     case 0xB4:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x5E && w->frame < 0x88) {
         hgt = 120.0f + (f32)((rand() >> 4) % 40 * 200 - 0xFA0) / 100.0f;

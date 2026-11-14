@@ -86,7 +86,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(Z180Work));
@@ -255,7 +255,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.factor = 0.7f;
         break;
     case 0xB4:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame < 0x64 && (w->frame & 1) && w->blur[1].count < 8) {
         w->blur[1].count++;

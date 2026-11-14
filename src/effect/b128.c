@@ -154,7 +154,7 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.frame > 0xFA) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
         return 3;

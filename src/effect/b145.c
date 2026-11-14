@@ -89,7 +89,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B145Work));
@@ -235,7 +235,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.pos = p;
         break;
     case 0x96:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame > 0x10 && w->frame < 0x78) {
         battle_model_center(w->target, &p);

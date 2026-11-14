@@ -110,7 +110,7 @@ s32 _unresolved(void* arg, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(Z008Work));
@@ -434,7 +434,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->fade.delay = 0;
         break;
     case 0xC2:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->flash.life != 0) {
         w->flash.color.a = w->flash.color.a + 0xA;

@@ -80,7 +80,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B111Work));
@@ -255,7 +255,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
         w->light.pos = v;
         break;
     case 0x4E:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 1 && w->frame < 0x11 && (w->frame & 1)) {
         w->blur[0].count++;

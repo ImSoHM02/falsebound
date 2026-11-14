@@ -162,7 +162,7 @@ s32 _unresolved(B041Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B041Work));
@@ -297,7 +297,7 @@ s32 _unresolved(B041Work* w, s32 cmd)
         w->light.pos = v;
         break;
     case 0x96:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x54 && w->frame < 0x68) {
         idx = w->frame - 0x54;

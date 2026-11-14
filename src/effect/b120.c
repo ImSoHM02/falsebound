@@ -73,7 +73,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B120Work));
@@ -191,7 +191,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
         w->shake.factor = 0.600000024f;
         break;
     case 0x8C:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x23 && w->frame < 0x4C) {
         slot = fx_find_free_beam(w->beams, 16);

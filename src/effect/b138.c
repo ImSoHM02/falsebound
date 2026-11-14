@@ -79,7 +79,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B138Work));
@@ -211,7 +211,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
         }
         break;
     case 0x5C:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 1 && w->frame < 0xF) {
         w->prisms[0].half += 0.200000003f;

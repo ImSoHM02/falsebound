@@ -68,7 +68,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B176Work));
@@ -235,7 +235,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
         w->light.pos = v;
         break;
     case 0x98:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);

@@ -82,7 +82,7 @@ s32 _unresolved(u8* np, s32 cmd)
     w = (B059Work*)np;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(np, 0, sizeof(B059Work));
@@ -253,7 +253,7 @@ s32 _unresolved(u8* np, s32 cmd)
         w->light.pos = v;
         break;
     case 0x64:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     fx_light_step_c(&w->light, &col);
     fx_discs_step(w->discs, ot, 4);

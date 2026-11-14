@@ -148,7 +148,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
     if (ctl->frame >= 0x12C) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
         return 3;

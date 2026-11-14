@@ -93,7 +93,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B097Work));
@@ -280,7 +280,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.factor = 0.600000024f;
         break;
     case 0xA0:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 1 && w->frame < 0x18) {
         w->ribbon[0].width += 0.0500000007f;

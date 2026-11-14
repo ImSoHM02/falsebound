@@ -82,7 +82,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B077Work));
@@ -235,7 +235,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.pos = v;
         break;
     case 0x67:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     fx_light_step(&w->light);
     fx_burst_step(&w->burst, ot, w->frame);

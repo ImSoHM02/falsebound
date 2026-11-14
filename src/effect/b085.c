@@ -899,7 +899,7 @@ int _unresolved(B085Work* w, int cmd)
     w->frame = w->frame + 1;
     w->frame = w->frame % 0x1000000;
     if (w->frame >= 0x12C) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->running != 0) {
         return 3;

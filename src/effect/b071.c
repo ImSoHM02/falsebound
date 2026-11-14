@@ -80,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B071Work));
@@ -226,7 +226,7 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x52:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->light.life == 0) {
         tick = 0;
