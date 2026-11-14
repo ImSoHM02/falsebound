@@ -37,8 +37,7 @@ static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u1
 {
     int v;
 
-    /* one expression: the class volume (master, then curve 0) is held across the second curve call and multiplied as
-       the right operand (mullw rD,r3,a) */
+    /* the group's volume: the master volume through fade curve 0, then through fade curve 1 */
     v = sd_volume_curve(g_sd->group[group].fade[1].cur) *
         ((g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(g_sd->group[group].fade[0].cur) / 1024) / 1024;
     return sd_play_check(group, slot, 0x10220000, key, id, v, vol, pan);
@@ -87,10 +86,8 @@ static inline int snd_seq_run(u16* p, int key)
 
 /*
  * Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
- * the entries whose probability hits. An inline helper in the original too: its locals are coloured ahead of the caller's
- * parameter and loop constants (en, p, key, time take r31..r28), and the entry loop walks `p` in place, which a call to
- * snd_seq_run(p + 2, key) does not give. The slot-free loop and the voice-fade loop share `i`: the frontend splits the
- * second live range into a late temp, which is what colours the fade counter with the caller's locals.
+ * the entries whose probability hits.
+ * Written this way to match the original build; see docs/hard-functions.md, snd_seq_begin.
  */
 static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 {

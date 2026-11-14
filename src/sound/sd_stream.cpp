@@ -307,10 +307,7 @@ int sd_stream_start_checked(int bank, int sound)
 }
 
 /*
- * Restart the voices of the selected streams that are still playing and not busy (state 0x7F0). One helper for both
- * loops in the original: the stream pointer `s` is shared, so the frontend splits its second live range into a late temp
- * (the start loop's pointer is coloured after the induction value and the g_sd load), and `s` declared first gives the
- * ready loop's address its register.
+ * Restart the voices of the selected streams that are still playing and not busy (state 0x7F0).
  */
 static inline void snd_streams_restart(u32 m)
 {

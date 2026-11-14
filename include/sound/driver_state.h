@@ -56,7 +56,7 @@ typedef struct SndFade {
 
 /*
  * One sound entry of a bank (0x60 bytes). The bytes come straight from the pack file (grp.pac or str.pac, big
- * endian, PC port rule 3): they are copied into the bank, not parsed.
+ * endian; a file image): they are copied into the bank, not parsed.
  */
 typedef struct SndSound {
     /* 0x00 */ u8 pad0[8];

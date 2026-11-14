@@ -29,7 +29,7 @@ int sprintf(char* s, const char* fmt, ...);
 #include <sound/driver.h>
 #include <sound/driver_state.h>
 
-/* DAF34 unit */
+/* sd_stream.cpp */
 int sd_set_volume_c(int volume);                    /* master volume C (0x325BC) */
 int sd_fade_finish(u32 kind, int index, int slot, int cmd);
 u32 sd_owner_volume(u32 flags, int owner);          /* effective volume of a voice owner */
@@ -47,7 +47,7 @@ void sd_update_voices(void);                         /* per-frame voice update *
 void sd_update_pitch(void);
 int sd_stream_reset(int stream);                    /* reset a stream record */
 
-/* DDB3C unit */
+/* sd_group.cpp */
 int sd_streams_pause_script(u32 mask);                      /* pause streams */
 int sd_streams_resume(u32 mask);                      /* resume streams */
 int sd_streams_pause(u32 mask);                      /* pause streams (soft) */
