@@ -1319,7 +1319,7 @@ void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
     int flush;
     int j;
     int k;
-    int n; /* the punctuation count first, then the line's y offset (the original reuses one variable: its second live range becomes a compiler temp, which lets MWCC copy the zero from i) */
+    int n; /* the punctuation count first, then the line's y offset (the original reuses one variable) */
 
     nl = text_newline_code();
     sp = text_space_code();

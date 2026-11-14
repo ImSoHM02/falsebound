@@ -150,7 +150,7 @@ typedef struct FxB19Work {
 } FxB19Work;
 
 /*
- * The per-frame scratch of fx_b19_step on its stack (r1 + 0x1F0): the source, the destination, their difference and
+ * The per-frame scratch of fx_b19_step on its stack (frame offset 0x1F0): the source, the destination, their difference and
  * its length, then the views of the place and draw bodies. The original frame has 0x43C8 bytes from the scratch to the
  * int-to-float temporaries (0x45B8).
  */

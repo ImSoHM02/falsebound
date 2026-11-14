@@ -3109,7 +3109,7 @@ int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y,
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -3146,7 +3146,7 @@ int cmenu_draw_capture(int x, int y, int w, int h, u32 color)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -3186,7 +3186,7 @@ void cmenu_fill_rect(int x, int y, int w, int h, u32 color)
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     p.hdr.next = NULL;
 #endif
@@ -3219,7 +3219,7 @@ void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color)
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     p.hdr.next = NULL;
 #endif

@@ -53,8 +53,6 @@ DvdGroup* dvd_group_find(s32 key, int by_category)
     level = OSDisableInterrupts();
     g = game_dvd.groups;
     shift = by_category ? 28 : 0;
-    /* The counting-down index (31 to 0) with the pointer bumped first is the loop shape the
-       original compiled from: the dead index update (subi r5,r5,3) survives in the unrolled body. */
     for (i = DVD_GROUP_COUNT - 1; i >= 0; g++, i--) {
         if (g->id >= 0 && (key < 0 || key == (g->id >> shift))) {
             OSRestoreInterrupts(level);

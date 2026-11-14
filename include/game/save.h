@@ -52,7 +52,7 @@ typedef struct PlayerData {
     /* 0xEC4 */ Formation formation[MARSHAL_SLOTS];
 #ifdef TARGET_PC
     /* PC save v2 and v3 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT, so a load can
-     * find each monster again when the mods change (port/src/port_monsters.c). Part of the saved payload, which ends at `slot`. */
+     * find each monster again when the mods change. Part of the saved payload, which ends at `slot`. */
     u8 mon_key[ROSTER_CAP - MONSTER_COUNT][8];
 #endif
     /* 0xEEC */ ArmySlot slot[ARMY_SLOTS];
@@ -74,8 +74,7 @@ typedef struct OpponentData {
 /*
  * Global progress / save state, one instance at 0x801BCA80 (.bss, 0x27A0).
  * Persistent part: bytes [0, GAMEDATA_SAVE_SIZE). Initialised by game_data_init.
- * Confidence: high for the layout and sizes (every region is addressed by
- * range-checked accessors in rank_get..game_next_hero_setup), medium for names.
+ * Every region is addressed by range-checked accessors in rank_get..game_next_hero_setup.
  */
 typedef struct GameData {
     /* 0x000 */ RankEntry ranking[RANK_ENTRIES];

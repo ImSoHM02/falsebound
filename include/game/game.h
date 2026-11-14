@@ -28,7 +28,7 @@ typedef enum GameScene {
     SCENE_BATTLE_DEBUG = 0, /* arena battle started from the debug menu (enter battle_enter, flags 0x11) */
     SCENE_CARD_MENU_A = 1,  /* monster/card list menu, entered from the mission hub */
     SCENE_CARD_MENU_B = 2,  /* same update (cmenu_update) as 1, entered from the title menu */
-    SCENE_BATTLE = 3,       /* real-time arena battle, pushed by the map scene (801BF7E0 state) */
+    SCENE_BATTLE = 3,       /* real-time arena battle, pushed by the map scene (state in g_battle) */
     SCENE_HUB = 5,          /* mission/stage select hub (state at 0x80195DC8) */
     SCENE_MAP = 6,          /* real-time map ("RTS layer"): marshals, units, game clock */
     SCENE_TITLE = 8,        /* title / main menu (first scene after boot) */
@@ -57,8 +57,7 @@ typedef enum SceneOp {
 
 /*
  * Global system/scene state, one instance at 0x801BBC70 (.bss, 0xC8 bytes).
- * Cleared and initialised by sys_core_init. Confidence: high for the scene
- * stack, frame timing, flags and frame counter; medium for the debug tables.
+ * Cleared and initialised by sys_core_init.
  *
  * Frame timing. The retail main loop (main @ 0x80005BA0) runs one iteration
  * per displayed frame. It samples VIGetRetraceCount() at the top and, after

@@ -138,7 +138,7 @@ void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha);
 int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot);
 void ui_draw_icon_layer(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 void ui_draw_icon(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
-/* 0x800ABB84: icon with a neutral colour of the given alpha (alpha is last in the prototype, it travels in r4). */
+/* 0x800ABB84: icon with a neutral colour of the given alpha (alpha is last in the prototype). */
 void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 
 /* 0x800ABBC4: formats (fmt, ...) and converts the text to cells of the icon font; returns the cell count (bit 0x8000 of flags selects the second digit row). */
@@ -160,13 +160,13 @@ int ui_font_set_palette(int flags, int c0, int c14, int c15);
 /* 0x800AC6F8: nine-patch window frame of the style (0..2) with the corner at (x, y). */
 int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h);
 void ui_draw_frame(int style, GXColor* color, f32 x, f32 y, f32 w, f32 h);
-/* 0x800ACB0C: window frame with a neutral colour of the given alpha (alpha is last in the prototype, it travels in r4). */
+/* 0x800ACB0C: window frame with a neutral colour of the given alpha (alpha is last in the prototype). */
 void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha);
 /* 0x800ACB4C: palette entries 0..3 of the window image `style`; returns the palette format or -1. */
 int ui_frame_get_palette(int style, u16* c3, u16* c0, u16* c1, u16* c2);
 /* 0x800ACC30: sets palette entries 0..3 of the window image (< 0: default); returns 0 when the image is missing. */
 int ui_frame_set_palette(int style, int c3, int c0, int c1, int c2);
 /* 0x800ACD48: 1 when the images the clock and the windows use are loaded. */
-int ui_images_loaded(void); /* takes no arguments: the only caller (scene_switch) passes none, r3/r4 hold its store constants */
+int ui_images_loaded(void); /* takes no arguments: the only caller (scene_switch) passes none */
 
 #endif /* GAME_UI_H */

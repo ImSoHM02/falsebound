@@ -42,8 +42,9 @@ extern inline float sqrtf(float x)
  * with a zeroed 0x30-byte aggregate and the literals 0.0, the signed int-to-float constant,
  * 320, 10, 633, 0.1, 16383.999 and the unsigned int-to-float constant before any of the
  * functions below loads a literal, so the original file had unreferenced code in front of
- * them. These stand-ins only recreate those literals in that order (the compiler puts the
- * conversion constants of a function after its other literals, hence two functions).
+ * them. These placeholders only recreate those literals in that order (the conversion constants
+ * of a function come after its other literals, hence two functions).
+ * Written this way to match the original build; see docs/hard-functions.md, math_dead_a.
  */
 f32 math_dead_a(int n, Mtx out)
 {

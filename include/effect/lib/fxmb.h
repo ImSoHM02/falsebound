@@ -136,7 +136,7 @@ typedef struct FxMcWork {
 } FxMcWork; /* size 0x12D8 */
 
 /* fx_mc_init (lib/mb/fx_mc_init.inc) has no prototype here: the modules declare it after their .init pragma, since it
- * is compiled after _unresolved in .init (MWCC binds a function's section at its first declaration). */
+ * is compiled after _unresolved in .init (CodeWarrior binds a function's section at its first declaration). */
 
 /* The per-frame scratch of the update: the beam length, the position of the first band, the origin of the shell (+0x124),
  * then whatever the swarm and band bodies put in it (the callees see it through their own types). */

@@ -225,7 +225,7 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, struct FxWaveWork_fxwaveri
 static void fx_halo33_draw_r4(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr4* w, struct FxHalo33Scratch_fxhalo33drawr4* s);
 static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch* s);
 static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch* s);
-/* fx_wave_init_b137 is declared in b137.c after the .init pragma (MWCC uses the section current at the first
+/* fx_wave_init_b137 is declared in b137.c after the .init pragma (CodeWarrior uses the section current at the first
  * declaration). */
 static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w);
 

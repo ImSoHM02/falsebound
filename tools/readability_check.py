@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Readability gate: source comments describe the game, not the matching process.
+
+Scans the comments of every C/C++ source and header under src/ and include/
+and reports "process talk": lane ids, references to the PC port's files, and
+matching vocabulary (objdiff, permuter, allocator, register commentary...).
+How a function was matched belongs in docs/hard-functions.md or
+docs/matching-log.md, not in the source.
+
+One comment form is accepted on purpose, for functions with a row in
+docs/hard-functions.md:
+
+    /* Written this way to match the original build; see docs/hard-functions.md, <name>. */
+
+Known exceptions: config/readability_known.txt, one per line,
+    path-glob:pattern-id:reason
+(path relative to the repository root, '/' separators; '#' starts a comment).
+
+Usage:
+    python tools/readability_check.py [--detail] [--skip-effect] [paths...]
+    python tools/readability_check.py --selftest
+Exit status 1 when any HIT remains.
+"""
+
+import argparse
+import fnmatch
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+KNOWN_FILE = os.path.join(ROOT, "config", "readability_known.txt")
+EXTS = (".c", ".h", ".cpp", ".hpp", ".inc", ".cp")
+
+# (id, regex). Case-insensitive unless the pattern sets (?-i) itself.
+PATTERNS = [
+    # Lane ids and the word "lane".
+    ("lane-id", r"(?-i:\bSL\d+[a-z]?\b)"),
+    ("lane", r"\blanes?\b"),
+    # References to the PC port's files.
+    ("port-path", r"\bport/"),
+    ("port-file", r"\bport_\w+\.(?:c|h|cpp)\b"),
+    ("pc-port", r"\bPC[- ]port\b"),
+    # Matching vocabulary.
+    ("objdiff", r"\bobjdiff\b"),
+    ("fuzzy", r"\bfuzzy\b"),
+    ("permuter", r"\bpermut(?:er|ed|ing)\b"),
+    ("m2c", r"\bm2c\b"),
+    ("ncperm", r"\bncperm\b"),
+    ("allocator", r"\b(?:regalloc|register alloc\w*|allocator)\b"),
+    ("coalesce", r"\bcoalesc\w*"),
+    ("web", r"\bwebs?\b"),
+    ("stand-in", r"\bstand-?ins?\b"),
+    ("fakematch", r"\bfake-?match\w*"),
+    ("to-match", r"\bto match\b"),
+    ("matches-target", r"\bmatch(?:es|ed|ing)? the (?:target|original|retail)\b"),
+    ("target-binary",
+     r"\b(?:the )?target(?:'s)? (?:binary|build|object|asm|assembly|code|pool|"
+     r"order|instruction|has|shows|emits|uses|keeps|needs|reads|does|loads|"
+     r"stores|computes|tests|compares|wants|schedules)\b"),
+    ("codegen", r"\bcode-?gen\w*"),
+    ("scheduling", r"\b(?:instruction )?schedul(?:er|ing)\b"),
+    ("register", r"(?-i:\b(?:r(?:[0-9]|[12][0-9]|3[01])|f(?:[0-9]|[12][0-9]|3[01]))\b)"),
+    ("mwcc", r"\bmwcc\w*"),
+    ("compiler", r"\b(?:frontend|front end|CSE|copy propagation|peephole)\b"),
+    ("dump", r"\b(?:compiler )?dumps?\b"),
+    # Process history: dates, confidence ratings, our tools as findings.
+    ("date", r"\b20\d\d-\d\d-\d\d\b"),
+    ("confidence", r"\bconfidence:"),
+    ("tool-finding", r"\btools/\w+\.py\b|\bour (?:C|code|source|version)\b"),
+    # Bare addresses used as names (D797C), not 0x-prefixed numbers or fn_ symbols.
+    ("bare-address", r"(?-i:(?<![\w.])(?=[0-9A-F]*[A-F])(?=[0-9A-F]*[0-9])[0-9A-F]{5,8}\b)"),
+]
+COMPILED = [(pid, re.compile(rx, re.I)) for pid, rx in PATTERNS]
+
+ACCEPTED_LINE = re.compile(
+    r"^\s*Written this way to match the original build; see\s+"
+    r"docs/hard-functions\.md,\s+[A-Za-z_][A-Za-z0-9_]*\.\s*$")
+
+
+def extract_comments(text):
+    """Yield (line_number, comment_text_line) for every line of every comment."""
+    i, n, line = 0, len(text), 1
+    while i < n:
+        c = text[i]
+        if c == "\n":
+            line += 1
+            i += 1
+        elif c in "\"'":
+            q = c
+            i += 1
+            while i < n and text[i] != q:
+                if text[i] == "\\":
+                    i += 1
+                elif text[i] == "\n":
+                    line += 1
+                    break
+                i += 1
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            if j < 0:
+                j = n
+            yield line, text[i + 2:j]
+            i = j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            if j < 0:
+                j = n
+            body = text[i + 2:j]
+            # The accepted one-line form counts as a whole comment.
+            if ACCEPTED_LINE.match(body.replace("\n", " ")):
+                line += body.count("\n")
+                i = j + 2
+                continue
+            for k, part in enumerate(body.split("\n")):
+                yield line + k, part
+            line += body.count("\n")
+            i = j + 2
+        else:
+            i += 1
+
+
+def scan_text(text):
+    """Return a list of (line, pattern_id, comment line) hits."""
+    hits = []
+    for ln, part in extract_comments(text):
+        stripped = part.strip().lstrip("*").strip()
+        if not stripped or ACCEPTED_LINE.match(stripped):
+            continue
+        for pid, rx in COMPILED:
+            if rx.search(part):
+                hits.append((ln, pid, stripped))
+    return hits
+
+
+def load_known(path):
+    known = []
+    if not os.path.exists(path):
+        return known
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            s = raw.split("#", 1)[0].strip()
+            if not s:
+                continue
+            parts = s.split(":", 2)
+            if len(parts) < 3:
+                print(f"readability_known.txt: bad line: {raw.rstrip()}", file=sys.stderr)
+                continue
+            known.append((parts[0].strip(), parts[1].strip()))
+    return known
+
+
+def is_known(known, rel, pid):
+    return any(fnmatch.fnmatch(rel, g) and (p == pid or p == "*") for g, p in known)
+
+
+def iter_files(paths, skip_effect):
+    for p in paths:
+        full = os.path.join(ROOT, p)
+        if os.path.isfile(full):
+            yield full
+            continue
+        for dirpath, dirnames, filenames in os.walk(full):
+            dirnames.sort()
+            rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+            if skip_effect and (rel_dir == "src/effect" or rel_dir.startswith("src/effect/")):
+                dirnames[:] = []
+                continue
+            for fn in sorted(filenames):
+                if fn.endswith(EXTS):
+                    yield os.path.join(dirpath, fn)
+
+
+def selftest():
+    cases = [
+        ("/* SL123: moved the load */", {"lane-id"}),
+        ("// lane X3 found this", {"lane"}),
+        ("/* see port/src/port_gx.c */", {"port-path", "port-file"}),
+        ("/* the PC port reads this */", {"pc-port"}),
+        ("/* objdiff 99%, fuzzy */", {"objdiff", "fuzzy"}),
+        ("/* keeps r31 live for the allocator */", {"register", "allocator"}),
+        ("/* the target has the extsb here */", {"target-binary"}),
+        ("/* written so to match */", {"to-match"}),
+        ("/* the unit's attack target */", set()),
+        ("/* 0x10 */", set()),
+        ("/* Written this way to match the original build; see docs/hard-functions.md, map_draw_base_list. */", set()),
+        ("/* Written this way to match the original build; see docs/hard-functions.md,\n   map_draw_base_list. */", set()),
+        ('const char* s = "/* SL1 */"; /* fine */', set()),
+        ("/* line one\n * stand-in body\n */", {"stand-in"}),
+        ("x = 1; /* r = radius, f = frame */", set()),
+        ("/* added 2026-11-05. Confidence: medium */", {"date", "confidence"}),
+        ("/* found by tools/behav_check.py: our C had them swapped */", {"tool-finding"}),
+        ("/* D797C copies them; 0x800D797C and fn_800D797C are fine */", {"bare-address"}),
+    ]
+    ok = 0
+    for src, want in cases:
+        got = {pid for _, pid, _ in scan_text(src)}
+        if got == want:
+            ok += 1
+        else:
+            print(f"FAIL: {src!r}: want {sorted(want)}, got {sorted(got)}")
+    # Line numbers survive multi-line comments.
+    lines = [ln for ln, _, _ in scan_text("int a;\n/* one\n two\n SL5 */\n")]
+    if lines == [4]:
+        ok += 1
+    else:
+        print(f"FAIL: line numbers {lines}, want [4]")
+    total = len(cases) + 1
+    print(f"selftest {ok}/{total}")
+    return 0 if ok == total else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("paths", nargs="*", default=["src", "include"])
+    ap.add_argument("--detail", action="store_true", help="list file:line, pattern and text")
+    ap.add_argument("--skip-effect", action="store_true", help="skip src/effect/")
+    ap.add_argument("--selftest", action="store_true")
+    args = ap.parse_args()
+    if args.selftest:
+        return selftest()
+
+    known = load_known(KNOWN_FILE)
+    total = known_n = 0
+    for full in iter_files(args.paths, args.skip_effect):
+        rel = os.path.relpath(full, ROOT).replace("\\", "/")
+        with open(full, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        hits = []
+        for ln, pid, s in scan_text(text):
+            if is_known(known, rel, pid):
+                known_n += 1
+            else:
+                hits.append((ln, pid, s))
+        if hits:
+            print(f"{rel}: {len(hits)} HIT")
+            if args.detail:
+                for ln, pid, s in hits:
+                    print(f"  {rel}:{ln}: [{pid}] {s[:120]}")
+        total += len(hits)
+    print(f"TOTAL {total} HIT, {known_n} KNOWN")
+    return 1 if total else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

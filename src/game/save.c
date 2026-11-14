@@ -20,7 +20,7 @@
 
 void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
-/* PC-native saves (port/src/port_monsters.c): the key table of new monsters goes into the image before the checksum; a load checks
+/* PC build, PC-native saves: the key table of new monsters goes into the image before the checksum; a load checks
  * the image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what save_checksum would. */
 void port_save_image_out(u8* data, u32 size);
 int port_save_image_in(SaveCtx* ctx, u8* header, u8* data);
@@ -34,7 +34,7 @@ void save_card_detach_cb(s32 chan, s32 result);
 #define SE_CURSOR 0x9006
 #define SE_ERROR 0x900A
 
-/* Fixed strings of the memory card file; D797C copies them to the stack before strcpy. */
+/* Fixed strings of the memory card file; save_ctx_init copies them to the stack before strcpy. */
 typedef struct SaveName {
     char s[0x20];
 } SaveName;

@@ -14,7 +14,7 @@
 
 /*
  * The screen halo state (the fx_init_tex23 part, FxTexInit, with the fields the halo bodies use): the model texture of
- * the target (taken every frame from the first monster of the target mask at +0x20), the halo growth f30, four ring
+ * the target (taken every frame from the first monster of the target mask at +0x20), the halo growth (+0x30), four ring
  * progress values and four alpha levels.
  */
 typedef struct FxSlfHalo {

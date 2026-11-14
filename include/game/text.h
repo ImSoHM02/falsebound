@@ -67,8 +67,7 @@ typedef struct DrawRect {
 /*
  * State of the text layer, one instance at 0x801B74A0 (.bss, 0x60 bytes).
  * Only the fields below are touched by the unit; the rest is never accessed
- * (confidence: high for the offsets, the first 0x38 bytes and the tail are
- * unused).
+ * (the first 0x38 bytes and the tail are unused).
  */
 typedef struct TextState {
     /* 0x00 */ u8 unused0[0x38];

@@ -32,7 +32,7 @@
  * calls the draw primitive gfx_draw_prim. Only the fields read by the draw
  * function are listed. Widgets embed it at the start (their first word, bit 0,
  * is tested as "active" everywhere) and add their own state after +0x3C.
- * Confidence: medium (field meaning inferred from the single consumer).
+ * Field meanings are inferred from the single consumer.
  */
 typedef struct Sprite2D {
     /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit 0 on widgets: active */

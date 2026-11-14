@@ -711,8 +711,8 @@ void map_enter(int resume)
     } else {
         map_lights_update();
         map_fog_update();
-        /* The original indexes the unit group with the stale counter of the scale loop above (39, as in the asm: li r20,0x14 ...
-         * cmpwi r20,0x27, then mulli r0, r20, 0x1900 at 0x8002641C), not a side 0-2. On the console the two stores below land at
+        /* The original indexes the unit group with the stale counter of the scale loop above (it ends at 39; the
+         * indexing is at 0x8002641C), not a side 0-2. On the console the two stores below land at
          * 0x801CDCA8 + 0x1B/0x1C + k * 0x320, inside snd_if's cue table (snd_if 0x801C1060, SndIfState.cues): k = 0-4 and 6-7 hit
          * unused cues, k = 5 (the sixth player unit) overwrites the low byte of skill card 33's (Dian Keto) cue 0 sound 0x903F with
          * move_kind (0x9000 + move_kind) and the first byte of its cue 1 with the speed class, until the next reset (the cue table is
@@ -806,8 +806,8 @@ void map_enter(int resume)
     }
 }
 
-/* Drops each visible unit's range ring onto the terrain and draws it (inlined into map_draw_3d: its counters are
- * the helper's own locals, which the allocator numbers above the caller's loops). */
+/* Drops each visible unit's range ring onto the terrain and draws it (inlined into map_draw_3d).
+ * Written this way to match the original build; see docs/hard-functions.md, unit_rings_draw. */
 static void unit_rings_draw(void)
 {
     int side;
@@ -834,7 +834,8 @@ static void unit_rings_draw(void)
 }
 
 /* Builds the pointer's ground ring (32 points on the terrain) and draws it with the pointer arrow; inlined into
- * map_draw_3d with its own scene pointer (the mid-function `addi rX,r30,0`). */
+ * map_draw_3d with its own scene pointer.
+ * Written this way to match the original build; see docs/hard-functions.md, pointer_ring_draw. */
 static void pointer_ring_draw(void)
 {
     MapScene* q;
@@ -1176,7 +1177,7 @@ void map_draw_hud(void)
 }
 
 /* Sends out every garrisoned unit whose flag 5 is set, toward the target it was given (unk14 kind, unk15 index).
- * Inlined into map_update: the original's own helper (its `g` is a fresh &g_map in the caller and its counter takes r31). */
+ * Inlined into map_update. */
 static void garrison_send_marked(void)
 {
     MapScene* g = &g_map;
@@ -1353,8 +1354,7 @@ void map_script_step(void)
     MissionScript* script;
     HubScript* ctx;
     HubCmd* cmd;
-    int op; /* the opcode, then the counter of the loops in cases 29, 32, 33, 36, 45 and 61 (the original's register colouring:
-               these counters' webs are numbered with op's, above the command pointers', and the other loops' with i's below them) */
+    int op; /* the opcode, then the counter of the loops in cases 29, 32, 33, 36, 45 and 61 */
     int i;
 
     script = map_get_script();
@@ -2223,8 +2223,7 @@ void map_script_step(void)
         CU_066c.ring_blend = 0;
         CU_066c.ring_color = col[CB_066c(2)];
         CU_066c.ring_radius = CU_066c.radius;
-        /* The ring loop counts with op (dead after the dispatch; its later web is numbered above the command pointers'), and the angle is
-         * written at both uses as in range_ring_init (one frontend CSE temp, coloured before the unit address of the second point). */
+        /* The ring loop counts with op (dead after the dispatch), and the angle is written at both uses as in range_ring_init. */
         for (op = 0; op < 0x20; op++) {
             CU_066c.ring[op].x = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f));
             CU_066c.ring[op].z = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f) + 0x4000);
@@ -4286,8 +4285,7 @@ u8 map_terrain_at(Vec* pos)
     return id;
 }
 
-/* Clears the six rows (icon, glyph count, message) of the hidden menu panel. Near miss: the target loads the panel index first and
- * folds the low half of its address into the lwz. */
+/* Clears the six rows (icon, glyph count, message) of the hidden menu panel. */
 void map_menu_panel_clear(void)
 {
     int i;
@@ -4527,7 +4525,7 @@ void map_spawn_units(void)
     }
     g->node_count = 8;
     /* The "first free node found" flag lives in `unit` here, and the side loop's "sides done" count in `b`: the original reuses
-     * the counters (the register allocation shows it). */
+     * the counters. */
     unit = 0;
     for (b = 0; b < 8; b++) {
         g_map_units[2][b].data = &g_map_nodes.node[b];
@@ -5915,8 +5913,8 @@ void map_rings_init(void)
 }
 
 #ifdef TARGET_PC
-/* The pointer's box on screen: on PC it is a variable that the port sets before each call (port/src/port_mouse_game.c): wider on a
- * widescreen display, and the whole screen while the mouse moves the pointer (port/docs/mouse.md). */
+/* The pointer's box on screen: in the PC build it is a variable set before each call: wider on a
+ * widescreen display, and the whole screen while the mouse moves the pointer. */
 extern f32 g_port_map_x_max, g_port_map_x_min, g_port_map_y_max, g_port_map_y_min;
 void port_map_pointer_begin(void);
 int port_map_mouse_pointer(f32* screen_x, f32* screen_y, f32* prev_x, f32* prev_y);
@@ -10338,9 +10336,10 @@ void map_fx_update(void)
     g->fx.spark_c.draw_count++;
 }
 
-/* Stand-in (unlinked, see docs/hard-functions.md): the original had a stripped function here whose literals -1440.0, 32.0 and the
+/* Placeholder: the original had a stripped function here whose literals -1440.0, 32.0 and the
  * signed int-to-float constant sit between map_push_units_apart's and map_fx_update's in .rodata. The map grid is 90 cells of 32 units from
- * -1440 (map_terrain_at is the inverse). Nothing calls it; the linker drops it. */
+ * -1440 (map_terrain_at is the inverse). Nothing calls it; the linker drops it.
+ * Written this way to match the original build; see docs/hard-functions.md, map_dead_cell_pos. */
 void map_dead_cell_pos(Vec* out, int gx, int gz)
 {
     out->x = -1440.0f + 32.0f * (f32) gx;

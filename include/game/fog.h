@@ -23,8 +23,7 @@
  * bytes at boot; the unit's .bss range is 0x80 bytes and the next unit's .bss
  * (card_data) starts at 0x801BCA80, so the tail is explicit padding that keeps
  * that address (an `align:32` hint on card_data's .bss in splits.txt would give
- * the same layout). Confidence: high (every field is written by fog_set and
- * read by fog_apply).
+ * the same layout). Every field is written by fog_set and read by fog_apply.
  */
 typedef struct GameFogState {
     /* 0x00 */ HSD_FogDesc desc;      /* type (GXFogType, mapped from the stage's 0..5), adj pointer or NULL, start, end, colour */

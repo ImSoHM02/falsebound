@@ -9,7 +9,7 @@
  * sits behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
  * signed int-to-float double, then a double 0.0). With the table defined in
  * the same file, either the table comes first in .rodata (defined before the
- * function) or MWCC puts it in .data (referenced before its definition), and
+ * function) or the compiler puts it in .data (referenced before its definition), and
  * the code addresses it through the pool anchor.
  */
 #include <game/sin.h>
@@ -47,7 +47,8 @@ f32 math_sin(s32 angle)
  * Not referenced by the retail binary (the linker dropped it). Recreates the
  * double 0.0 that ends the unit's .rodata pool (0x80179278), 8 bytes that
  * nothing in main.dol loads. Without it the table would not land at
- * 0x80179280 (fakematch class, docs/hard-functions.md).
+ * 0x80179280.
+ * Written this way to match the original build; see docs/hard-functions.md, sin16_dead.
  */
 s32 sin16_dead(f32 a)
 {

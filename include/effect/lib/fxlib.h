@@ -5,7 +5,7 @@
  * own code (docs/rel-modules.md and docs/effect-lib.md list the evidence).
  *
  * Shared declarations of the effect library: the function bodies that many
- * effect REL modules carry in identical form (found by tools/module_bodies.py).
+ * effect REL modules carry in identical form.
  * Each body is written once in src/effect/lib/<group>/<name>.inc and every
  * module that has it includes the file at the position where the module's
  * .text has it (the module's .rodata pool order follows the include order),
@@ -116,7 +116,7 @@ typedef struct FxQuad1C {
     u8 pad[0xC];
 } FxQuad1C;
 
-/* Rectangle prim with one colour and two textured corners (tag 0x48, count 2, vertex program 9D9DB). */
+/* Rectangle prim with one colour and two textured corners (tag 0x48, count 2, vertex program 0x9D9DB). */
 typedef struct FxRect1C {
     GfxPrim hdr;
     GXColor color;
@@ -150,7 +150,7 @@ typedef struct FxProjSlot24 {
  * The one-vertex "dead" prim of the draw bodies (tag 0x28: header, colour, position, uv; vertex program 0x9B). The body
  * sets up its header, hands it to prim_set_mtx and never draws it; the funnel draws project their points into its vertex
  * position. That is where the FxProjSlot pattern comes from: the "pre" float is this vertex's colour, the "post" floats
- * its uv, and the 0x10-byte header sits right below (2026-10-16, fx_fnhelix_draw and fx_fnline_draw).
+ * its uv, and the 0x10-byte header sits right below (fx_fnhelix_draw and fx_fnline_draw).
  */
 typedef struct FxPrim1 {
     GfxPrim hdr;
@@ -325,8 +325,7 @@ typedef struct FxTrailScratch {
 } FxTrailScratch;
 
 /*
- * Pool helpers the library bodies inline (the originals were compiled with inlining on, so the early exit of
- * the search jumps past the `li r3, -1` and the bool is materialised, see docs/effect-lib.md).
+ * Pool helpers the library bodies inline (the originals were compiled with inlining on; see docs/effect-lib.md).
  */
 static inline s16 fx_find_free_sprite(FxSprite* p, s32 n)
 {
@@ -377,15 +376,14 @@ static inline f32 fx_sqrtf(f32 x)
     return x;
 }
 
-/* fabs through an inline wrapper: the call's return value is its own double temporary, so an f32 result is rounded
- * from a scratch register (`fabs f0,f0; frsp fN,f0`) instead of in place (fx_orbs64_place_a's ring height). */
+/* fabs through an inline wrapper, returning a double (fx_orbs64_place_a's ring height).
+ * Written this way to match the original build; see docs/hard-functions.md, fx_fabs. */
 static inline f64 fx_fabs(f64 x)
 {
     return __fabs(x);
 }
 
-/* Start status of an effect that needs a texture: 0 when it loaded, 5 (finished) when not. An inline helper in the original: its
- * result variable is a temporary of its own, so the 0 is a copy of the caller's zero register (`mr r3,r10` in fx_init_tex23). */
+/* Start status of an effect that needs a texture: 0 when it loaded, 5 (finished) when not. An inline helper in the original. */
 static inline s32 fx_tex_status(GameTexBuf* t)
 {
     s32 r = 5;
@@ -403,9 +401,7 @@ static inline f32 fx_atan2f(f32 y, f32 x)
 
 /*
  * atan2(y, x) with the x == 0 case handled (+-pi/2): the body of math_atan2 (which returns atan2f(y, x)), inlined
- * into the library bodies. The nested inline's return is a copy into this one's return value that copy propagation
- * cannot remove (it is a join); the allocator coalesces it, and its node still counts as a neighbour of every value
- * live across it (fx_line_quads needs that edge).
+ * into the library bodies.
  */
 static inline f32 fx_atan2(f32 y, f32 x)
 {
@@ -1736,7 +1732,7 @@ static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
-/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: MWCC puts a function in the section
+/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: CodeWarrior puts a function in the section
  * current at its first declaration. */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
@@ -1834,7 +1830,7 @@ static void fx_band2_draw_r1(FxWaveHost230* host, struct FxBand2DrawWork_fxband2
 static void fx_discs16_draw_r1(FxWaveHost230* host, struct FxDiscs16DrawWork_fxdiscs16drawr1* w, struct FxDiscs16Scratch_fxdiscs16drawr1* s);
 static void fx_helix64b_draw_r3(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr3* w, struct FxHelix64bScratch_fxhelix64bdrawr3* s);
 /* fx_streams_init (b082's and b100's start) is declared where it is defined or used: in b082 it follows the .init
- * pragma (MWCC puts a function in the section current at its first declaration). */
+ * pragma (CodeWarrior puts a function in the section current at its first declaration). */
 static s32 fx_streams_init_p1(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w);
 static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s);

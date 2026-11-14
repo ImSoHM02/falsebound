@@ -68,7 +68,7 @@ typedef struct FxArcScratch {
     /* 0xA9C */ u8 pada9c[4];
 } FxArcScratch; /* size 0xAA0 */
 
-/* fx_arc_init is declared in b082.c after the .init pragma (MWCC puts a function in the section current at its
+/* fx_arc_init is declared in b082.c after the .init pragma (CodeWarrior puts a function in the section current at its
  * first declaration). */
 static void fx_arc_place(FxWaveCtl* ctl, FxArcWork* w, FxArcScratch* s);
 static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s);

@@ -1827,3 +1827,30 @@ Notes on why effect bodies have their shape, moved out of the source comments of
 - b179 zero template (effect/b179.c): Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool has at .rodata 0xEC, after the orbit draw's literals and before fx_b179_glow_draw's 320.0f; which function declared it is unknown. Nothing calls this; the linker drops it, only the template stays.
 - z069/z121 flare bodies (effect/z069.c, effect/z121.c): The flare part's start and draw, stripped by the linker: their literals 14, -10, 5, 320, 240, -320, -240 sit here in the pool (uncalled real library body; the start values through the b048 stand-in).
 - z168 fade colour (effect/z168.c): The fade quad's colour (_unresolved): the target's pool has it between fx_discs_step's and fx_screenglow_step's constants, so it is defined here (a compound literal or a static inside _unresolved lands at the pool's end).
+
+## Moved from source comments (RD1, 2026-11-15)
+
+Process notes taken out of source comments by the readability pass (RD1); the facts that were already in `docs/hard-functions.md` or this log were deleted instead. The "Confidence" lines are the old header ratings of how well each struct is understood.
+
+- map_menu_panel_clear (game/map.c): Near miss: the target loads the panel index first and folds the low half of its address into the lwz.
+- evt_draw_msg_wrapped (game/event.c): `n` holds the punctuation count, then the line's y offset: the original reuses one variable; its second live range becomes a compiler temp, which lets MWCC copy the zero from `i`.
+- dvd_group_find (game/dvd_file.c): The counting-down index (31 to 0) with the pointer bumped first is the loop shape the original compiled from: the dead index update (`subi r5,r5,3`) survives in the unrolled body.
+- BattleMonster, BattleSide, BattleState (include/game/battle_types.h): Confidence: layouts of BattleMonster and the head of BattleSide high, BattleState control fields medium.
+- MonsterDef (include/game/card.h): Confidence: sizes and the offsets listed high, meanings medium.
+- GrowthRec (include/game/card.h): Confidence: high.
+- MarshalDef (include/game/card.h): Confidence: medium.
+- SkillCard (include/game/card.h): Confidence: field offsets high, meanings medium.
+- MonsterRoster (include/game/card.h): Confidence: high for offsets/widths, medium for meanings.
+- CardMenuState (include/game/card_menu.h): Confidence: offsets and widths high (seen in several functions), meanings low.
+- GameFogState (include/game/fog.h): Confidence: high.
+- GameState (include/game/game.h): Confidence: high for the scene stack, frame timing, flags and frame counter; medium for the debug tables.
+- GameBlend/GameTevIn bit-field structs (include/game/gxstate.h): Confidence: high for offsets and widths, medium for the meanings.
+- Sprite2D (include/game/hud_types.h): Confidence: medium.
+- MapUnit, MapNode, MapCamera, MapScene (include/game/map_types.h): Confidence: layout of MapUnit/MapNode/MapCamera medium to high, MapScene medium, HUD widgets low.
+- MapUnit (include/game/map_types.h): Confidence: medium.
+- ScriptHeader (include/game/map_types.h): Confidence: high for the offsets listed.
+- ArmySlot (include/game/marshal.h): Confidence: high.
+- Model (include/game/model.h): Confidence: high for the HSD members, the transform vectors and the flag bytes used by the accessors, unknown elsewhere.
+- GameData (include/game/save.h): Confidence: high for the layout and sizes, medium for names.
+- TextState (include/game/text.h): Confidence: high for the offsets.
+- fx_find_free_sprite (include/effect/lib/fxlib.h): Pool helpers inlined by the library bodies: the early exit of the search jumps past the `li r3, -1` and the bool is materialised.
