@@ -56,7 +56,7 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

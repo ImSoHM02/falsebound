@@ -85,7 +85,7 @@ s32 _unresolved(FxGmWork* w, s32 cmd)
     if (w->ctl.running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }

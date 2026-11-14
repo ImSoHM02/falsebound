@@ -66,7 +66,7 @@ int _unresolved(FxTr48Work* w, int cmd)
     if (w->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->finished != 0x10000) {
         ret = 0;
     }

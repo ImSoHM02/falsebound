@@ -18,7 +18,7 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

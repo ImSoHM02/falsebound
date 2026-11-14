@@ -17,7 +17,7 @@ static s32 fx_wave_init_b_p5(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     if (w->tex_a != NULL && w->tex != NULL && w->tex_c != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

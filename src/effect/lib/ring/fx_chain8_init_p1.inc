@@ -111,7 +111,7 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
         && w->tex[5] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->w18 = 0;
     w->tick = 0;

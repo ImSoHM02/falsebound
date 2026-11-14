@@ -164,7 +164,7 @@ static s32 fx_fnp_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxFnPInitWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     wc->scale.x = 1.0f;
     wc->scale.y = 1.0f;

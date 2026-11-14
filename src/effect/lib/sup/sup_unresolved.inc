@@ -84,7 +84,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }

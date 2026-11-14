@@ -14,7 +14,7 @@ static s32 fx_swirl2_init(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     if (w->tex0 != NULL && w->tex1 != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->flags |= 0x10;
     w->stage = 0;

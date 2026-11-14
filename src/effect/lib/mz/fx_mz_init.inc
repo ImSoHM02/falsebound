@@ -19,7 +19,7 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->w38 = 0;
     w->frame = 0;

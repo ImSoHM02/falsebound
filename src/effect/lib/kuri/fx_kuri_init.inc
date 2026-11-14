@@ -27,7 +27,7 @@ static s32 fx_kuri_init(FxSlfCtl* ctl, s32 cmd, FxKuriWork* w)
         && w->tex[5] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->w18 = 0;
     w->tick = 0;
