@@ -64,6 +64,12 @@ PATTERNS = [
     ("mwcc", r"\bmwcc\w*"),
     ("compiler", r"\b(?:frontend|front end|CSE|copy propagation|peephole)\b"),
     ("dump", r"\b(?:compiler )?dumps?\b"),
+    # Process history: dates, confidence ratings, our tools as findings.
+    ("date", r"\b20\d\d-\d\d-\d\d\b"),
+    ("confidence", r"\bconfidence:"),
+    ("tool-finding", r"\btools/\w+\.py\b|\bour (?:C|code|source|version)\b"),
+    # Bare addresses used as names (D797C), not 0x-prefixed numbers or fn_ symbols.
+    ("bare-address", r"(?-i:(?<![\w.])(?=[0-9A-F]*[A-F])(?=[0-9A-F]*[0-9])[0-9A-F]{5,8}\b)"),
 ]
 COMPILED = [(pid, re.compile(rx, re.I)) for pid, rx in PATTERNS]
 
@@ -183,6 +189,9 @@ def selftest():
         ('const char* s = "/* SL1 */"; /* fine */', set()),
         ("/* line one\n * stand-in body\n */", {"stand-in"}),
         ("x = 1; /* r = radius, f = frame */", set()),
+        ("/* added 2026-11-05. Confidence: medium */", {"date", "confidence"}),
+        ("/* found by tools/behav_check.py: our C had them swapped */", {"tool-finding"}),
+        ("/* D797C copies them; 0x800D797C and fn_800D797C are fine */", {"bare-address"}),
     ]
     ok = 0
     for src, want in cases:
