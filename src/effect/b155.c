@@ -1,9 +1,4 @@
-/*
- * Effect module b155. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b155: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -18,11 +13,7 @@
 #include "effect/lib/common/light_step.inc"
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x3BA4 */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x41C0 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -62,7 +53,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B155Work));
@@ -147,7 +138,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
         break;
     case 0x64:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0xC && w->frame < 0x58) {
         battle_model_attach_pos(w->target, 0, &v);

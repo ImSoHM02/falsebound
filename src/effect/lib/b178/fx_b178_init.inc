@@ -22,7 +22,7 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
         w->tex[5] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->k4c = 0;
     w->frame = 0;

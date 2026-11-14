@@ -1,9 +1,4 @@
-/*
- * Effect module b027. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b027: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxscr80.h>
@@ -37,11 +32,7 @@
 #include "effect/lib/scr80/fx_s80b_place.inc" /* @text 0x5698 */
 #include "effect/lib/scr80/fx_s80b_draw.inc" /* @text 0x5A64 */
 #include "effect/lib/scr80/fx_s80b_dead.inc"
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -58,7 +49,7 @@
 static s32 fx_scr80_init_p1(void* unused0, s32 unused1, FxScr80Top* w);
 s32 _unresolved(FxB027Top* w, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -158,12 +149,12 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.frame >= 0x12C) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }

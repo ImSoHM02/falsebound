@@ -5,15 +5,6 @@
 // Melee's: the decoder state lives in file-scope statics (__THPInfo and friends)
 // instead of being passed around, the file info is 0x6BC bytes, and the three MCU
 // row decoders are specialised for 512x448, 640x480 and any other width.
-// Compiled with GC/1.2.5 (not 1.2.5n, whose scheduler fix changes epilogues).
-//
-// Matching notes:
-// - Physical registers named in an asm block are reserved for the whole function,
-//   so __THPDecompressYUV saves the old GQRs through register variables.
-// - __THPMCUBuffer is a global (declared extern before its definition) so that
-//   __THPSetupBuffers addresses it through its own symbol.
-// - __THPAudioGetNewSample and THPAudioDecode (the audio tail, probably THPAudio.c in
-//   the SDK) are still a few register choices away from the original.
 #include <dolphin.h>
 
 #include <dolphin/thp/thp.h>

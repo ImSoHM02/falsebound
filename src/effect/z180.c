@@ -1,9 +1,4 @@
-/*
- * Effect module z180. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module z180: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -19,11 +14,7 @@
 #include "effect/lib/beam/fx_beams2_step.inc" /* @text 0x1BD4 */
 #include "effect/lib/bolt/fx_streaks_step_n1.inc" /* @text 0x21F4 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x2780 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -95,7 +86,7 @@ s32 _unresolved(void* arg, s32 cmd)
     w = arg;
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(arg, 0, sizeof(Z180Work));
@@ -264,7 +255,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.factor = 0.7f;
         break;
     case 0xB4:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->frame < 0x64 && (w->frame & 1) && w->blur[1].count < 8) {
         w->blur[1].count++;

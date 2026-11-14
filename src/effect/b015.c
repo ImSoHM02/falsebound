@@ -1,9 +1,4 @@
-/*
- * Effect module b015. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b015: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -22,11 +17,7 @@
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A8 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2790 */
 #include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A1C */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -45,11 +36,11 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work
  * results are ignored: a missing texture only hides that part). Each frame updates the end points, runs the whirl
  * from frame 18 (its origin is the middle of the first target's slots 1 and 3), takes the first target's three
  * attachment points as the sparks' path and runs the sparks from frame 90; stage pushes: whirl fade-out at 50, grid at
- * 122, sparks' fade-out at 155; it ends after 193 frames.
+ * 122, sparks' fade-out at 155; it ends on frame 194.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -97,7 +88,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(a, 2, &ctl->v8c);
     battle_model_attach_pos(a, 3, &ctl->v14c);
-    if (ctl->frame >= 0x12 && m->mode < 0x10000) {
+    if (ctl->frame >= 18 && m->mode < 0x10000) {
         battle_model_attach_pos(a, 3, &v[0]);
         battle_model_attach_pos(a, 1, &v[1]);
         PSVECAdd(&v[0], &v[1], &ctl->src);
@@ -109,16 +100,16 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     battle_model_attach_pos(a, 2, &w->path[2]);
     battle_model_attach_pos(a, 0, &w->path[0]);
     battle_model_attach_pos(a, 1, &w->path[1]);
-    if (ctl->frame >= 0x5A) {
+    if (ctl->frame >= 90) {
         fx_gi24_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x32 && m->mode < 0xFFFF) {
+    if (ctl->frame >= 50 && m->mode < 0xFFFF) {
         m->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x7A && w->k54 == 0) {
+    if (ctl->frame >= 122 && w->k54 == 0) {
         w->k54 = 1;
     }
-    if (ctl->frame >= 0x9B && w->stage < 0xFFFF) {
+    if (ctl->frame >= 155 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
@@ -126,13 +117,13 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame >= 0xC2) {
-        return 5;
+    if (ctl->frame >= 194) {
+        return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }

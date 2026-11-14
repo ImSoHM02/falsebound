@@ -1,9 +1,4 @@
-/*
- * Effect module z110. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module z110: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxslf.h>
@@ -29,11 +24,7 @@
 #include "effect/lib/trail/fx_streams80_draw_r1.inc" /* @text 0x4298 */
 #include "effect/lib/slf/fx_discs10_place_z110.inc" /* @text 0x4638 */
 #include "effect/lib/slf/fx_discs10_draw_z110.inc" /* @text 0x48B8 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -50,7 +41,7 @@
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -104,19 +95,19 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 10 && w->stage < 1) {
         w->stage = 1;
     }
-    if (ctl->frame >= 0x14 && w->stage < 2) {
+    if (ctl->frame >= 20 && w->stage < 2) {
         w->stage = 2;
     }
-    if (ctl->frame >= 0x36 && w->stage < 3) {
+    if (ctl->frame >= 54 && w->stage < 3) {
         w->stage = 3;
     }
-    if (ctl->frame >= 0x3C && w->stage < 4) {
+    if (ctl->frame >= 60 && w->stage < 4) {
         w->stage = 4;
     }
-    if (ctl->frame >= 0x48 && w->stage < 5) {
+    if (ctl->frame >= 72 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0x96 && w->stage < 0xFFFF) {
+    if (ctl->frame >= 150 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
@@ -124,13 +115,13 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame >= 0xFA) {
-        return 5;
+    if (ctl->frame >= 250) {
+        return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }

@@ -12,7 +12,7 @@
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -57,10 +57,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
         ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
         ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-        if (ctl->frame >= 0xA && w->stage < 0x10000) {
+        if (ctl->frame >= 10 && w->stage < 0x10000) {
             SPIRE_UPD(ctl, cmd, w);
         }
-        if (ctl->frame >= 0xA && w->stage < 1) {
+        if (ctl->frame >= 10 && w->stage < 1) {
             w->stage = 1;
         }
         if (ctl->frame >= SPIRE_T_S2 && w->stage < 2) {
@@ -88,12 +88,12 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->frame++;
         ctl->frame = ctl->frame % 0x1000000;
         if (ctl->frame >= SPIRE_T_END) {
-            return 5;
+            return EFFECT_RESULT_DONE;
         }
         if (ctl->running != 0) {
             return 3;
         }
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
         if (ctl->done != 0x10000) {
             ret = 0;
         }

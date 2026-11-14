@@ -1,9 +1,4 @@
-/*
- * Effect module b017. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b017: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -1535,11 +1530,7 @@ static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
         }
     }
 }
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -1551,7 +1542,7 @@ static s32 fx_b017_init_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
 /* @text 0x30 _unresolved (size 0x418) */
 s32 _unresolved(B017Host* w, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -1645,7 +1636,7 @@ s32 _unresolved(B017Host* w, s32 cmd)
     if (w->ctl.running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }
@@ -1683,7 +1674,7 @@ static s32 fx_b017_init_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -1798,7 +1789,7 @@ static s32 fx_b017_init_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->frame = 0;
     w->stage = 0;

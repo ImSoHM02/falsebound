@@ -7,7 +7,7 @@
  * a few path points towards the target with a wobble (like fx_motes64_place, but three times as many and with a
  * stage machine), and the 24 x 16 grid of the b036 family (fx_grid24_place_r1 / fx_grid24_draw_r1 see the same
  * area through their own views). FxGi24Work is that part's work area (at +0x30C of the controller; the 256-mote
- * whirl of fx_motes256_step follows it at +0x2514).
+ * whirl of fx_motes256_step follows its 0x2214 bytes, at +0x2520 of the controller).
  */
 #ifndef EFFECT_LIB_FXGI24_H
 #define EFFECT_LIB_FXGI24_H

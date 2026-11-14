@@ -1,9 +1,4 @@
-/*
- * Effect module b176. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b176: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -20,11 +15,7 @@
 #include "effect/lib/strip/fx_strips_step.inc" /* not called: stripped; its uv table stays in the pool */
 #include "effect/lib/common/light_step_c.inc"
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x309C */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -77,7 +68,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (cmd >= 0) {
         memset(w, 0, sizeof(B176Work));
@@ -244,7 +235,7 @@ s32 _unresolved(B176Work* w, s32 cmd)
         w->light.pos = v;
         break;
     case 0x98:
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     fx_light_step_c(&w->light, &col);
     fx_burst_step(&w->burst, ot, w->frame);

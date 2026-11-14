@@ -106,8 +106,6 @@ HSD_LObj* HSD_LObjGetActiveByID(GXLightID id)
     }
 }
 
-/// `int`, not `s32` (= long under MWCC): with a `long` index the address of
-/// `active_lights` is not shared with the clear loop in HSD_LObjSetupInit.
 HSD_LObj* HSD_LObjGetActiveByIndex(int idx)
 {
     if (0 <= idx && idx < MAX_GXLIGHT - 1) {

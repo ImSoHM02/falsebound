@@ -1,9 +1,4 @@
-/*
- * Effect module z042. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module z042: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxslf.h>
@@ -172,7 +167,7 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         w->tex[5] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->eye.x = 60.0f;
     w->eye.y = 30.3f;
@@ -1299,11 +1294,7 @@ static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratc
     }
 }
 #include "effect/lib/vz/fx_vz069_water_draw_z042.inc" /* @text 0x40A0 */
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -1321,7 +1312,7 @@ static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratc
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -1393,7 +1384,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_z042_step(arg, cmd, w);
     }
-    if (ctl->frame >= 0x1E && w->stage < 1) {
+    if (ctl->frame >= 30 && w->stage < 1) {
         w->stage = 1;
     }
     if (ctl->frame >= 0x91 && w->stage < 5) {
@@ -1410,12 +1401,12 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
     if (ctl->frame >= 0x12C) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {
         ret = 0;
     }

@@ -1,9 +1,4 @@
-/*
- * Effect module b152. Protocol and naming: effect/effect.h; the shared bodies are
- * included from src/effect/lib (docs/effect-lib.md): each `@text` line stands for the
- * function at that .text offset, in address order; tools/module_bodies.py --sync turns
- * it into an #include once the body exists in the library.
- */
+/* Effect module b152: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -187,7 +182,7 @@ static s32 fx_rite_init_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -1204,11 +1199,7 @@ static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 /* The trail start as an uncalled library copy (its literals 0.8 and 0.3 sit here in the pool); the module's own
  * trail start is defined after _unresolved. */
 #include "effect/lib/trail/fx_trail_init_lib.inc"
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -1231,7 +1222,7 @@ typedef struct B152Ctl {
  */
 s32 _unresolved(B152Ctl* w, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -1310,7 +1301,7 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     if (w->ctl.running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->ctl.done != 0x10000) {
         ret = 0;
     }

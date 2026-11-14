@@ -13,7 +13,7 @@ static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ((FxWaveCtl*)ctl)->scale.x = 1.0f;
     ((FxWaveCtl*)ctl)->scale.y = 1.0f;

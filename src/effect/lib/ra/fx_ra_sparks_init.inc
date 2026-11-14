@@ -18,7 +18,7 @@ static s32 fx_ra_sparks_init(FxWaveCtl* ctl, s32 cmd, FxRaSparkWork* w)
     if (NULL != w->tex[0]) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

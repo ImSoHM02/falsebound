@@ -1827,6 +1827,8 @@ Notes on why effect bodies have their shape, moved out of the source comments of
 - b179 zero template (effect/b179.c): Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool has at .rodata 0xEC, after the orbit draw's literals and before fx_b179_glow_draw's 320.0f; which function declared it is unknown. Nothing calls this; the linker drops it, only the template stays.
 - z069/z121 flare bodies (effect/z069.c, effect/z121.c): The flare part's start and draw, stripped by the linker: their literals 14, -10, 5, 320, 240, -320, -240 sit here in the pool (uncalled real library body; the start values through the b048 stand-in).
 - z168 fade colour (effect/z168.c): The fade quad's colour (_unresolved): the target's pool has it between fx_discs_step's and fx_screenglow_step's constants, so it is defined here (a compound literal or a static inside _unresolved lands at the pool's end).
+- The `*_burst_reset` helpers (fx_slf_burst_reset, fx_slf271_burst_reset, fx_z110_burst_reset, fx_streams_burst_reset and its _p1/_p2 copies in effect/lib/slf, z110, streams; fx_beam_burst_reset in effect/lib/funnel): inlined, their `s32 zero` is a frontend temp, so the phase compare reuses the zero register of the store loop before it (RD3).
+- The ring colour reloads in fx_mb_draw, fx_mb_draw_r2, fx_mb_draw_r3, fx_mz_draw (first ring) and fx_scrgrid_draw, _r1, _r3 (fan row): the `if (r == 0)` / `if (i == 0)` branch loads the three colour bytes again; the frontend then shares all three loads with the loop top (RD3).
 
 ## Moved from source comments (RD1, 2026-11-15)
 
@@ -1854,3 +1856,5 @@ Process notes taken out of source comments by the readability pass (RD1); the fa
 - GameData (include/game/save.h): Confidence: high for the layout and sizes, medium for names.
 - TextState (include/game/text.h): Confidence: high for the offsets.
 - fx_find_free_sprite (include/effect/lib/fxlib.h): Pool helpers inlined by the library bodies: the early exit of the search jumps past the `li r3, -1` and the bool is materialised.
+- THPDec.c (src/dolphin/thp): compiled with GC/1.2.5, not 1.2.5n, whose scheduler fix changes epilogues. Physical registers named in an asm block are reserved for the whole function, so __THPDecompressYUV saves the old GQRs through register variables. __THPMCUBuffer is a global (declared extern before its definition) so that __THPSetupBuffers addresses it through its own symbol (RD3).
+- HSD_LObjGetActiveByIndex (src/sysdolphin/baselib/lobj.c): the index is `int`, not `s32` (= long under MWCC): with a `long` index the address of `active_lights` is not shared with the clear loop in HSD_LObjSetupInit (RD3).

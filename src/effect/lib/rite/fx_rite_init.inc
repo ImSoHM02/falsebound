@@ -17,7 +17,7 @@ static s32 fx_rite_init(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     if (w->tex0 != NULL && w->tex != NULL && w->tex2 != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

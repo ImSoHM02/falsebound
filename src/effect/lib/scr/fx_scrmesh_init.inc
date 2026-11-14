@@ -27,7 +27,7 @@ static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->w3c = 0;
     w->tick = 0;

@@ -33,7 +33,7 @@ typedef struct HSD_TExpDag {
 /* 386470 */ int SimplifySrc(HSD_TExp*);
 /* 38687C */ int SimplifyThis(HSD_TExp*);
 /* 3870E4 */ int SimplifyByMerge(HSD_TExp*);
-/* 8008E014 */ void CalcRange(HSD_TExp* texp);
+/* 0x8008E014 */ void CalcRange(HSD_TExp* texp);
 /* 387B1C */ int HSD_TExpSimplify(HSD_TExp* texp);
 /* 387BA4 */ int HSD_TExpSimplify2(HSD_TExp* texp);
 

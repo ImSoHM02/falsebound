@@ -19,7 +19,7 @@ static s32 fx_path3_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->w9c = w->w9c | 0x10;
     w->stage = 0;

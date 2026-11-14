@@ -87,7 +87,7 @@ static s32 fx_z30_init_b(FxWaveCtl* ctl, s32 cmd, FxZ30InitBWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL && w->tex[4] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->k38 = 0;
     w->k3c = 0;

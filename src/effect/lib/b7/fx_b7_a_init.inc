@@ -17,7 +17,7 @@ static s32 fx_b7_a_init(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->flags |= 0x10;
     w->stage = 0;

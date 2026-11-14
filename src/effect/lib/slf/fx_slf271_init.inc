@@ -1,7 +1,6 @@
 /*
  * Resets the effect's burst phase (level, flag and fade-out counter 0) and sets its size: the base size, or the
- * base size times the controller-wide factor at 0x2C when the phase is on. Inlined: the zero is a frontend temp, so
- * the compare reuses the zero register of the store loop before it.
+ * base size times the controller-wide factor at 0x2C when the phase is on.
  */
 static inline void fx_slf271_burst_reset(FxSlf271Work* w)
 {
@@ -37,7 +36,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     if (w->tex[0] != NULL && w->tex[1] != NULL && w->tex[2] != NULL && w->tex[3] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

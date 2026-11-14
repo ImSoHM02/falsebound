@@ -153,7 +153,7 @@ static int fx_tr48_init_b085(B085Work* w, int cmd, B085Fx* fx)
     if (fx->tex[0] != NULL && fx->tex[1] != NULL && fx->tex[2] != NULL) {
         ret = 0;
     } else {
-        ret = 5;
+        ret = EFFECT_RESULT_DONE;
     }
     w->unk218[0] = 1.0f;
     w->unk218[1] = 1.0f;
@@ -824,11 +824,7 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     }
 }
 
-/*
- * The entry points come first in the retail .text but last in the literal pool: they are compiled into .init,
- * which the module link script (config/GYFEA4/module_init.lcf) puts in front of .text in the one code section
- * (docs/effect-lib.md, "Entry points in .init"). MWCC only.
- */
+/* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
 #endif
@@ -840,7 +836,7 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
  */
 int _unresolved(B085Work* w, int cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
@@ -903,12 +899,12 @@ int _unresolved(B085Work* w, int cmd)
     w->frame = w->frame + 1;
     w->frame = w->frame % 0x1000000;
     if (w->frame >= 0x12C) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->running != 0) {
         return 3;
     }
-    ret = 5;
+    ret = EFFECT_RESULT_DONE;
     if (w->finished != 0x10000) {
         ret = 0;
     }

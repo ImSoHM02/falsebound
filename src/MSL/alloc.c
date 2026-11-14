@@ -1,5 +1,5 @@
 // Reconstructed from the GYFEA4 binary (Metrowerks MSL C alloc.c). Only free() and what it needs is part of the
-// game, the rest of the library's allocator was not linked in.
+// game, the rest of the library's heap code was not linked in.
 #include <stddef.h>
 #include <string.h>
 
