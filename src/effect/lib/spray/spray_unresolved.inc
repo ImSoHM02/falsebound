@@ -18,7 +18,7 @@ static s32 SPR_INIT_B(FxWaveCtl* ctl, s32 unused, FxSprayB* w);
 
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block before this function's own literals
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block before this function's own literals
      * (docs/effect-lib.md, "Float literals are pooled when a function is compiled"), as in the burst modules. */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };

@@ -2087,7 +2087,7 @@ static s32 fx_z171_init_models(void* arg, s32 cmd)
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec zero = { 0.0f, 0.0f, 0.0f };

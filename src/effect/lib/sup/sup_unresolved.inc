@@ -13,7 +13,7 @@
  */
 s32 _unresolved(void* arg, s32 cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block of the pool (docs/effect-lib.md,
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block of the pool (docs/effect-lib.md,
      * "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };

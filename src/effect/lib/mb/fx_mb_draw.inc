@@ -46,7 +46,6 @@ static void fx_mb_draw(void* unused, FxMbWork* w, FxMbScratch* s)
         cg = w->shell_col[1];
         cb = w->shell_col[2];
         if (r == 0) {
-            /* The first ring reloads the colour (the frontend then shares all three loads with the loop top). */
             cr = w->shell_col[0];
             cg = w->shell_col[1];
             cb = w->shell_col[2];

@@ -1,7 +1,7 @@
 /* _unresolved of the 48-particle trail: the module #defines TR48_JOINT0..7 (joints of the source model the particles head for) and TR48_FRAME_RUN/TR48_FRAME_END (first frame of the step, frame that stops new particles). */
 int _unresolved(FxTr48Work* w, int cmd)
 {
-    /* Unused (no code): their initialiser templates are the 00FF00FF block that ends the pool before this function's
+    /* Unused (no code): their initialiser templates are the 0x00FF00FF block that ends the pool before this function's
      * own literals (docs/effect-lib.md, "The pool-prefix family's tail"). */
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
