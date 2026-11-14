@@ -63,7 +63,7 @@ typedef struct FxGr45Work {
     /* 0x3739 */ u8 g_ca[3];
 } FxGr45Work; /* size 0x373C */
 
-/* The scratch of the update (the original frame holds exactly this: 0x3618 bytes at r1 + 8). */
+/* The scratch of the update (the original frame holds exactly this: 0x3618 bytes at frame offset 8). */
 typedef struct FxGr45Scratch {
     /* 0x0000 */ Vec pts[384];
     /* 0x1200 */ f32 size[384];

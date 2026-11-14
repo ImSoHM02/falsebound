@@ -8,7 +8,7 @@
  * Common ground of the effect REL modules (src/effect/<b|z><slot>.c, one file
  * per module; the loader is src/game/effect_module.c, its types are in
  * game/effect_module.h). Module names are <archive letter><slot, 3 digits>
- * (tools/slice_modules.py); the REL header id is in docs/rel-modules.md.
+ * (as the build slices them); the REL header id is in docs/rel-modules.md.
  *
  * Every module exports three functions that the loader finds through the REL
  * header (so they are named exactly like this in the object file):

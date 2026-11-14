@@ -111,7 +111,7 @@ typedef struct FxCh125Work {
     /* 0x32C3 */ u8 pad32c3;
 } FxCh125Work; /* size 0x32C4 */
 
-/* The step's scratch (r1 + 0x38 in the original frame). */
+/* The step's scratch (frame offset 0x38 in the original). */
 typedef struct FxCh125Scratch {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ Vec origin;          /* the work's p24 */

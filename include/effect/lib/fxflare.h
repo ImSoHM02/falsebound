@@ -94,7 +94,7 @@ typedef struct FxFlareScratch {
 } FxFlareScratch;
 
 /* fx_flare_init (b048), fx_flare_init_p1 (b096), fx_flare_init_p2 (b151) and fx_flare_init_p7 (z270) are declared by their modules after the
- * .init pragma: MWCC binds a function's section at its first declaration, and they follow _unresolved in .init. */
+ * .init pragma: CodeWarrior binds a function's section at its first declaration, and they follow _unresolved in .init. */
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s);
 
