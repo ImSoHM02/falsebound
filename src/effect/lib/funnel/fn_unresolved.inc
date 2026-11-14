@@ -123,7 +123,7 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.frame > FNU_END) {
-        return 5;
+        return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
         return 3;
