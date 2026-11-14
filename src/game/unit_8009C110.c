@@ -554,10 +554,10 @@ int card_screen_step(void)
     switch (g_sys.save_busy) {
     case 1:
         switch (save_flow_check(0)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             s->save_busy = 0;
             return 2;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:
@@ -565,17 +565,17 @@ int card_screen_step(void)
         }
     case 2:
         switch (save_flow_load(0)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             snd_set_vol_b(game_get_sound_b());
             snd_set_vol_a(game_get_sound_a());
             dbg_var_set(4, game_get_story());
             dbg_var_set(5, game_get_mission());
             s->save_busy = 0;
             return 2;
-        case 0x300:
+        case SAVE_FLOW_ERASED:
             s->save_busy = 0;
             return 4;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:
@@ -585,10 +585,10 @@ int card_screen_step(void)
     case 4:
     case 5:
         switch (save_flow_save(s->save_busy - 3)) {
-        case 0x100:
+        case SAVE_FLOW_DONE:
             s->save_busy = 0;
             return 2;
-        case 0x200:
+        case SAVE_FLOW_CANCELLED:
             s->save_busy = 0;
             return 3;
         default:

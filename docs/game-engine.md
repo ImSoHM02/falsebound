@@ -2239,14 +2239,14 @@ blocks, and the context with the image after it sits in a fixed arena region wit
 (The PC build's saves are PC-native: its `GameData` has a roster of `ROSTER_CAP` records, 16-bit monster ids and a key table of new
 monsters before `player.slot`, and it writes version 3; it widens the checksum counter, asks for the file's real size in the space check
 and keeps the context outside the arena: [save.h](../include/game/save.h), `save.c` and `hud.c` under `TARGET_PC`.) The UI
-flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased, and `save_busy` blocks the soft reset.
+flows return 0 running, 0x100 done, 0x200 cancelled and 0x300 card erased (`SAVE_FLOW_*` in save.h), and `save_busy` blocks the soft reset.
 
 **The card flows and their messages (2026-10-30).** The game uses **slot A only**: `save_ctx_init` sets `SaveCtx.chan` to 0 and nothing
 changes it, so a card in slot B is never looked at. `card_screen_start(mode)` starts one of three flows: 1 the card check of NEW GAME
 (title, NEW GAME, STORY: `save_flow_check`), 2 LOAD GAME (`save_flow_load`), 3-5 a save (`save_flow_save(mode - 3)`; 3 and 4 from
 the hub (`HUBFLAG_SAVE_A`, `HUBFLAG_SAVE_B`), 5 from the title's state 0xB, which it enters when Joey's story is cleared and a ranking
 exists; the debug menu starts modes 2 and 3 too). Every step stores the text id it wants in `SaveCtx.message` and the flow copies the
-one to show into `shown_message`, which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
+one to show into `shown_message` (the ids are named `SAVE_MSG_*` in save.h), which `save_msg_draw` draws (the load flow shows 0x652 instead of 0x63B).
 
 * Save: mount (`CARDProbeEx`, a sector size other than 0x2000 gives 0x63F; `CARDMountAsync`; `CARDCheckAsync`), `CARDOpen` (found:
   the overwrite question 0x644 with No selected; not found: the space check), `CARDFreeBlocks` (at least 0x6000 bytes and 1 free file,
