@@ -1,4 +1,4 @@
-/* Retargeted from fx_part_draw (same code at other offsets and constants). */
+/* Same code as fx_part_draw, with other field offsets and constants. */
 /*
  * Draws the live particles of the swarm (fx_part_place): each is a textured square round its position (moved
  * to view space), turned by an angle that grows with the tick, the particle number and its place in a

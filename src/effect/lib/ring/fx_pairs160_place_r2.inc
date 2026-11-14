@@ -1,4 +1,4 @@
-/* Retargeted from fx_pairs160_place (same code at other offsets and constants). */
+/* Same code as fx_pairs160_place, with other field offsets and constants. */
 /*
  * Places the 160 spark pairs of the b078 family: spark i has the time left r = 0x4000 - progress (progress
  * clamped to 0..0x4000); its two points are on the XZ plane round the work-area position, the radius being

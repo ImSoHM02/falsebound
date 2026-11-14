@@ -3,7 +3,7 @@
  * of 13 points (the tables x[2][13] / y[2][13]: ring [0] and ring [1], written by fx_band2b_place_r3), the anchor
  * at +0x210 of the work area and a draw priority taken from the scratch (4 * (depth - 8 * zr)). Pass 0 draws 6 quads that share the
  * first corner at the anchor, pass 1 draws 12 quads whose corners come from the two rings. The one-pass m loop indexes
- * the rings (x[m], x[m + 1]); with m in the address the k walkers start from one copy of s, as in the target.
+ * the rings (x[m], x[m + 1]).
  */
 typedef struct FxScrBand2Work {
     /* 0x000 */ u8 pad0[0x210];

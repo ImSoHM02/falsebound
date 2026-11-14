@@ -1,11 +1,11 @@
-/* Retargeted from fx_collect_targets_n2 (same code at other offsets and constants). */
+/* Same code as fx_collect_targets_n2, with other field offsets and constants. */
 /*
  * Create-time setup of the effects that animate battle models: clears the
  * frame counter and the effect's scalars (three scales of 1.0), then lists
  * the model slots of the two target masks the effect was started with (the
  * arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of them
  * to use the joint set 0 (model_set_attach_joint with value 1). Returns 0. This variant does not clear the running flag, and the
- * first model starts with another value. `cmd` is unused (z154's call passes it: the start keeps r4 live).
+ * first model starts with another value. `cmd` is unused (z154's call passes it).
  */
 static s32 fx_collect_targets_n2_r1(void* arg, s32 cmd)
 {

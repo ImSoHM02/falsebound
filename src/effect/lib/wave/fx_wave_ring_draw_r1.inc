@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_ring_draw (same code at other offsets and constants). */
+/* Same code as fx_wave_ring_draw, with other field offsets and constants. */
 /*
  * Draws the helix of the wave ring (fx_wave_ring placed its 64 points) while it is live: the ring's origin
  * is moved to view space and every point becomes a textured strip from the origin to the point

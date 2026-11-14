@@ -5,9 +5,8 @@
  * the centre, scaled by the point's progress. Progress counters that are
  * negative restart from the row's counter. The sine table is math_sin (the
  * angle runs 0x10000 to a turn; + 0x4000 gives the cosine).
- * Match notes: the row and point angles are products of the loop index (`a`, `b`, `g` are set from `i` / `j`, which makes
- * them strength-reduced induction variables in the order the original has), and each position's y product goes through a
- * float temp before the three stores.
+ * The row and point angles are products of the loop index (`a`, `b`, `g` are set from `i` / `j`), and each
+ * position's y product goes through a float temp before the three stores.
  */
 #define FX_ABS(x) ((x) >= 0.0f ? (x) : -(x))
 

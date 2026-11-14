@@ -1,4 +1,4 @@
-/* Retargeted from fx_surge_sparks_place (same code at other offsets and constants). */
+/* Same code as fx_surge_sparks_place, with other field offsets and constants. */
 /*
  * Places the 128 sparks of the surge effects: spark i at progress q (clamped to 0..0x4000; at 0 it waits at the
  * source) circles its start point on a radius that swells with sin(q) (rad1, or rad2 for the second kind, which also

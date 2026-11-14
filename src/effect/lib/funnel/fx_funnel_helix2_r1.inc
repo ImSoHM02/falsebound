@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_helix2 (same code at other offsets and constants). */
+/* Same code as fx_funnel_helix2, with other field offsets and constants. */
 /*
  * Two helices of 64 points for the funnel effect (like fx_wave_ring): helix j
  * has the radius amp[j] * n[j] / 16384 (n clamped at 0, amp scaled by 1.05 on

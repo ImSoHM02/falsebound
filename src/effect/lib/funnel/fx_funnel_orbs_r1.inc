@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_orbs (same code at other offsets and constants). */
+/* Same code as fx_funnel_orbs, with other field offsets and constants. */
 /*
  * Positions of the 128 orbs of the funnel effect (the state at +0xC6C of the
  * work area; the same spiral as fx_orbs_place_a/b). The progress prog[e] is

@@ -93,7 +93,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         }
     }
     if (w->stage >= 1) {
-        /* a one-pass loop whose counter is the floor of the clamp (as in fx_mb_update, lane SL19) */
+        /* Written this way to match the original build; see docs/hard-functions.md, fx_mz_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
                 w->tF8 += w->rFC;

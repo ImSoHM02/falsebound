@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64c_draw (same code at other offsets and constants). */
+/* Same code as fx_orbit64c_draw, with other field offsets and constants. */
 /*
  * The stream drawing of fx_orbit64_draw at the offsets of the b008 family (one width k244, colour at +0x248,
  * texture at +8).

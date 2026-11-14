@@ -1,4 +1,4 @@
-/* Retargeted from fx_grid4x96_place (same code at other offsets and constants). */
+/* Same code as fx_grid4x96_place, with other field offsets and constants. */
 /*
  * Places the 4 x 96 motes of the b001 family's sprays: mote j of group g has the progress prog[g][j] (a mote at
  * 0 restarts at the group's source point), flies on a sphere round its start point (radius k1D88 + wobble) with

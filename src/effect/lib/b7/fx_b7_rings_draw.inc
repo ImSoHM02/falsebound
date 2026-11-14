@@ -6,8 +6,7 @@
 
 /*
  * Sets the four corners of a ring square around the projected point c: half-diagonal sz turned by ang. A module-local
- * inline helper (lane SL113): the spin angle must be the helper's parameter temp, created at inline time before the
- * induction temps, for the original's callee-saved colouring; a named `ang` local cannot give it.
+ * inline helper in the original.
  */
 static inline void fx_b7_ring_quad(FxQuad1C* q, Vec* c, f32 sz, s32 ang)
 {

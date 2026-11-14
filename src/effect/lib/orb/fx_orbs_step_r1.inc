@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbs_step (same code at other offsets and constants). */
+/* Same code as fx_orbs_step, with other field offsets and constants. */
 /*
  * One frame of the two orb rings of an effect (128 orbs each, see the place and draw functions): copies the
  * gathering point into the ring state, places and draws both rings, then advances every orb's progress by

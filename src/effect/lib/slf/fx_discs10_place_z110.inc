@@ -1,4 +1,4 @@
-/* Retargeted from fx_discs10_place_slf (same code at other offsets and constants). */
+/* Same code as fx_discs10_place_slf, with other field offsets and constants. */
 /*
  * fx_discs16_place for the 10 discs of the Slifer effects (z163, z181): circles of 13 points, and each disc's offset
  * (radius 24 round the lap angle) is relative (the draw adds the target point).

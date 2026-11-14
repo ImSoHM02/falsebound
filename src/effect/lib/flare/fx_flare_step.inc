@@ -2,9 +2,7 @@
  * One frame of the flare part (FxFlareWork) behind a funnel or vortex effect: pops the first target's attachment mask,
  * sets the scratch position to the source point, the alpha at the current fade and each quad's alpha (dimmed over the
  * last quarter of its progress), draws the ten flares, and advances the wobble phase and the fade (in, or out once the
- * stage is 0xFFFF; 0x10000 when it reaches 0). An inline helper in the original: its counter and the clamped values
- * are numbered as the inlined helper's temporaries, above the loop's pointer induction variables, which locals of the
- * effect function do not give (lane L4).
+ * stage is 0xFFFF; 0x10000 when it reaches 0). An inline helper in the original.
  */
 #ifndef FX_FLARE_STEP_INC
 #define FX_FLARE_STEP_INC

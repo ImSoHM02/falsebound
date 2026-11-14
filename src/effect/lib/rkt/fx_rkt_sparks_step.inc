@@ -3,9 +3,7 @@
  * spark moves by vel; unless flag 0x02 is set it stops at the ground (y = 0) and with flag 0x01 bounces back with
  * 0.7 of its speed. Each spark is drawn as a textured line strip through its next, current and previous position,
  * yellow at the head fading to dark red at the tail. The line width is the first entry's `width`; the strips are
- * submitted between two cursor marks of the prim buffer. The two colours are assigned from compound literals: each
- * literal is a stack temporary, and with the frontend's CSE temps they are the five 4-byte stack objects of the
- * original (lane SL133).
+ * submitted between two cursor marks of the prim buffer. The two colours are assigned from compound literals.
  */
 static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
 {

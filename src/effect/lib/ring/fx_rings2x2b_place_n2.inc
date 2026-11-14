@@ -1,4 +1,4 @@
-/* Retargeted from fx_rings2x2b_place (same code at other offsets and constants). */
+/* Same code as fx_rings2x2b_place, with other field offsets and constants. */
 /*
  * Like fx_rings2x2_place (2 groups of 2 concentric circles of 17 points), but the groups' origins are the two end
  * points kept at the start of the scratch (the first group takes the first, the second group the second).

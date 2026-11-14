@@ -1,4 +1,4 @@
-/* Retargeted from fx_rings2x2_draw_slf (same code at other offsets and constants). */
+/* Same code as fx_rings2x2_draw_slf, with other field offsets and constants. */
 /*
  * Draws the two double rings of the Slifer effects (z163, z181; fx_rings2x2b_place_n1 placed the tables): ring 0 once at
  * its own centre, ring 1 once at every target point (its centre is set to the point first). Each ring is the inner

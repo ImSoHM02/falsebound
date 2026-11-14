@@ -1,4 +1,4 @@
-/* Retargeted from fx_streams80_draw (same code at other offsets and constants). */
+/* Same code as fx_streams80_draw, with other field offsets and constants. */
 /*
  * Draws the 80 streams of the b048 family: stream t is a ribbon through its 7 points (s->pts[t][0..6]) while its
  * progress is inside [0, 0x4000), drawn as six textured strips (fx_strip_quad between neighbouring points, the

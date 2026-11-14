@@ -1,4 +1,4 @@
-/* Retargeted from fx_model8_mtx (same code at other offsets and constants). */
+/* Same code as fx_model8_mtx, with other field offsets and constants. */
 /*
  * Builds the eight model matrices of a model-chain effect (the b032 family): model i is turned by fixed
  * angle steps per model, scaled by its progress / 16384 and placed at its origin (reset to the effect's end

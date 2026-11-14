@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for a stripped library start state of the rite effect: all five
- * rite modules (b046 b087 b089 b121 b175) carry 2.5, 6, 4, 10, 24, 1.05, 12, 2, 40, 5, 64 ahead of the update's light
- * template, the values of fx_rite_init with 5.0 in the helix widths and no 3.0 (each module's own start, compiled
- * after _unresolved, adds only its missing values). Nothing calls this function; the linker drops it.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_rite_init_dead. */
 static void fx_rite_init_dead(f32* k)
 {
     k[0] = 2.5f;

@@ -1,4 +1,4 @@
-/* Retargeted from fx_grid4x96_draw (same code at other offsets and constants). */
+/* Same code as fx_grid4x96_draw, with other field offsets and constants. */
 /*
  * Draws the 4 x 96 motes placed by fx_grid4x96_place while their progress is inside (0, 0x4000): every mote is
  * moved to view space and drawn as a square of its stored size in the work colour and alpha, turned by an

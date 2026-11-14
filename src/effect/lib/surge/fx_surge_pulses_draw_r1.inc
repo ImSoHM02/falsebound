@@ -1,4 +1,4 @@
-/* Retargeted from fx_surge_pulses_draw (same code at other offsets and constants). */
+/* Same code as fx_surge_pulses_draw, with other field offsets and constants. */
 /*
  * Draws the four pulses of the surge effects (advanced by fx_pulses4_step) while they travel: pulse i at progress p
  * (limit lim = plap + 0x4000) is a two-piece strip along its segment from the point at p / lim back to the points

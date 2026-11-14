@@ -4,7 +4,7 @@
  * widths ka / kb of the scratch), the colour running from colour A (with the helix alpha) at the origin to
  * colour B (alpha 0) at the point. (The scr80 family's copy: every quad is
  * sorted with key 0; otherwise the body of fx_helix64_draw, with its FxPrim1 projection slot and the
- * vp/zp pointer locals, lane SL57.)
+ * vp/zp pointer locals.)
  */
 typedef struct FxScr80HelixDrawWork {
     /* 0x00 */ u8 pad0[4];

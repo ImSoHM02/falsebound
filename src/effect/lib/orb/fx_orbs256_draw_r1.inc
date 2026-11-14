@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbs256_draw (same code at other offsets and constants). */
+/* Same code as fx_orbs256_draw, with other field offsets and constants. */
 /*
  * Draws the 256 orbs of the b091 family as rotated textured squares while their progress is inside
  * (0, 0x4000): the same drawing as fx_orbs_draw (one texture rectangle for all, size and alpha from the scratch,

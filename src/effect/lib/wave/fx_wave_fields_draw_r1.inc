@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_fields_draw (same code at other offsets and constants). */
+/* Same code as fx_wave_fields_draw, with other field offsets and constants. */
 /*
  * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress prog58c is in
  * (0, 0x4000): the ring's position is moved to view space and the band between the two radii is drawn as 32

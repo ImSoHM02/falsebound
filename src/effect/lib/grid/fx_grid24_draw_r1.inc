@@ -1,4 +1,4 @@
-/* Retargeted from fx_grid24_draw (same code at other offsets and constants). */
+/* Same code as fx_grid24_draw, with other field offsets and constants. */
 /*
  * Draws the 24 x 16 grid effect (placed by fx_grid24_place) as rotated
  * textured squares: first the 24 ring points of the rows that are running, then

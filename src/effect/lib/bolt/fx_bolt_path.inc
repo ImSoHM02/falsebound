@@ -4,8 +4,7 @@
  * The jagged path of a bolt: n points from a to b, the inner ones offset at random by up to amp times the segment
  * length (in hundredths), written to pp. An inline helper on a block passed by pointer in the original: n, amp and
  * pp are read back from the block (the stores through pp may alias it). `n` first holds the segment count and then
- * the random range (the original's reuse, lane SL255: only then is the range a late split web, which gives the draw
- * loops of every bolt body their registers).
+ * the random range.
  */
 typedef struct FxBoltPath {
     s32 n;

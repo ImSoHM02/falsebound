@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl2_update (same code at other offsets and constants). */
+/* Same code as fx_swirl2_update, with other field offsets and constants. */
 /*
  * One frame of the second part of effect b118: until stage 2 the height of the squares follows the source point;
  * places and draws the 64 squares, then advances them (progress += rate; a square past one lap restarts at the

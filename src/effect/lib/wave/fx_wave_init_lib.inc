@@ -1,11 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md): the library's default wave start, included uncalled at the
- * top of the wave modules. Every module of the family (b018, b020, b021, b024, b029, b030, b098, b101, b153, b158)
- * opens its pool after the shared prefix with the same run 2.5 24 40 5 4 16 64 1.1 80 8 3 10 1.05, which no
- * module's own start produces: the start values below are inferred from that run (b153's head, b137's rest), the
- * code is fx_wave_init's. Nothing calls it; the linker drops it, only the pool entries stay. The module's own
- * start follows `_unresolved`.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_wave_init_lib. */
 /*
  * Start state of the wave effect (b018 and its nine siblings): loads the three textures (the result is 5
  * when one is missing, else 0), resets the scale of the controller and fills the work area with the start

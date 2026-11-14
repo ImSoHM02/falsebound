@@ -1,12 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the swirl family's library start state, which the linker
- * stripped: every swirl module (b037, b114, b116, b117, b118, b140, b142) carries the same run of start-value literals
- * 30, 2.5, 10, 6, 15, 4, 2, 5, 24, 16, 48, 32, 20, 8 (b117: 30, 2.5, 10, 8, 6, 15, ...) right after the common pool
- * prefix, whichever start values the module's own init uses; values its init does not use (6, 5 or 8) are in it too.
- * The module's own init is compiled after `_unresolved` (its new literals end the pool), so these literals belong to
- * a library default init that nothing calls. Nothing calls this function either; the linker drops it, only the pool
- * entries stay (docs/effect-lib.md, "Swirl family pool").
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_swirl_init_dead. */
 static void fx_swirl_init_dead(f32* k)
 {
     k[0] = 30.0f;

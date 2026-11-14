@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_table_draw (same code at other offsets and constants). */
+/* Same code as fx_wave_table_draw, with other field offsets and constants. */
 /*
  * Draws the disc of the wave ring (fx_wave_table filled the two 17-entry sine/cosine tables): its centre
  * (center2) is moved to view space; the n radius is drawn as eight quads (the centre in colour 0 and the

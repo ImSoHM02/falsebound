@@ -1,4 +1,4 @@
-/* Retargeted from fx_cyls16_place (other offsets and constants; z269: 10 cylinders, columns over 0x8000). */
+/* Same code as fx_cyls16_place, with other field offsets and constants (10 cylinders, columns over 0x8000). */
 /*
  * Places 16 cylinders of 9 x 2 points (a ring of 9 columns, each with a bottom and a top point): cylinder i has the
  * time left r = 0x4000 - progress[i]; the bottom ring has the radius k278 * r / 16384, the top ring r * (k278 + 0.3 *

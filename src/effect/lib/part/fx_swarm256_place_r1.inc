@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm256_place (same code at other offsets and constants). */
+/* Same code as fx_swarm256_place, with other field offsets and constants. */
 /*
  * Places the 256 sparks of a swarm: spark i lies on a sphere-like shell of radius k24cc * sin(progress), at
  * angles that advance by fixed steps per spark, lifted by a wobble of the progress, and is moved to its own

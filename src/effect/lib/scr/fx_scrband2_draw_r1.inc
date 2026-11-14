@@ -1,4 +1,4 @@
-/* Retargeted from fx_scrband2_draw (same code at other offsets and constants). */
+/* Same code as fx_scrband2_draw, with other field offsets and constants. */
 /* z269: 17 points per ring (x[2][17] / y[2][17]), 16 segments. */
 /*
  * Screen-space ribbon of the z299 family (fn_50_1E74, z299 and z257): fx_scrband_draw with 12 segments over two rings

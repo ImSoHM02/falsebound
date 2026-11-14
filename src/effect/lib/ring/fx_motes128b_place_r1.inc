@@ -1,4 +1,4 @@
-/* Retargeted from fx_motes128b_place (same code at other offsets and constants). */
+/* Same code as fx_motes128b_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b001 family's burst: mote i has the progress prog[i] (clamped to 0..0x4000); the
  * point is on a sphere around the work-area origin (radius k2A18 * sin(progress), two angle seeds advancing by

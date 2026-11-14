@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_ring (same code at other offsets and constants). */
+/* Same code as fx_wave_ring, with other field offsets and constants. */
 /*
  * The 64 points of the wave ring's helix: the point k lies on a circle of
  * radius amp * n / 16384 at angles that advance by fixed steps per point

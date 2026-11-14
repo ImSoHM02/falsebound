@@ -3,7 +3,7 @@
  * first point as a rotated textured square of its glow size (texture +0x8, colour 1, blend mode from +0x6C), and
  * on odd sparks the second point as a square 1.5 times as big (texture +0x10, colour 2, blend mode 1); the angle is
  * 0x48F0 per spark plus 0x850 per spark modulo 3. The original adds an angle base that nothing sets (an
- * uninitialised register, r21): 0 on the PC.
+ * uninitialised register); this C uses 0.
  */
 typedef struct FxPairs160DrawWork {
     /* 0x000 */ u8 pad0[0x8];

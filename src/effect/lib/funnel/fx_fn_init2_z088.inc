@@ -2,7 +2,7 @@
  * z088's copy of b002's fx_fn_init2_r1 (fn_24_6D0): the start of the funnel's second part, with other settings for the
  * 40 orbs and 128 motes in mode 0 (rate 0x280, radius 32, colours 0x28/0x20/0x18, the motes at rate 0x487 and sizes
  * 8/48/8) and b002's otherwise. The mode is a fourth parameter: _unresolved passes 0 at the start and 1 when it
- * restarts the part at frame 0x37 (run 32 read the command in r4 instead; fixed in run 37).
+ * restarts the part at frame 0x37.
  */
 /*
  * Start state of the second part of the funnel effect (b000, b172, b173; the part fx_fn_update2 runs): loads five

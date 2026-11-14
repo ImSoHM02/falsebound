@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbs_draw_a (same code at other offsets and constants). */
+/* Same code as fx_orbs_draw_a, with other field offsets and constants. */
 /*
  * Draws the 128 orbs of the large orb ring (FxOrbWorkA / FxOrbScratchA, placed
  * by fx_orbs_place_a) as rotated squares with the whole texture: like

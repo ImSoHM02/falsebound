@@ -1,4 +1,4 @@
-/* Retargeted from fx_discs10_draw_slf (same code at other offsets and constants). */
+/* Same code as fx_discs10_draw_slf, with other field offsets and constants. */
 /*
  * fx_discs16_draw for the 10 discs of the Slifer effects (z163, z181): every disc is drawn once around every target
  * point (the disc offsets are relative), circles of 12 segments.

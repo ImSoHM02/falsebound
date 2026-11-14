@@ -1,4 +1,4 @@
-/* Retargeted from fx_cyls16_draw (same code at other offsets and constants). */
+/* Same code as fx_cyls16_draw, with other field offsets and constants. */
 /*
  * Draws the 16 cylinders of fx_cyls16_place: each of the 8 sides is a textured quad between two columns (bottom
  * and top point), the texture spread once round the cylinder (u in eighths, v from 0 to 0.95), all four vertices in

@@ -1,4 +1,4 @@
-/* Retargeted from fx_pulses4_step (same code at other offsets and constants). */
+/* Same code as fx_pulses4_step, with other field offsets and constants. */
 /*
  * Advances the 4 travelling pulses of the b123 family: pulse i has a 16-bit progress that grows by `rate` per frame; a
  * pulse at or below 0 (or past its limit, lap + 0x4000) restarts: its start and end points are the work area's two

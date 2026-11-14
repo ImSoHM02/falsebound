@@ -1,4 +1,4 @@
-/* Retargeted from fx_band2b_place (same code at other offsets and constants). */
+/* Same code as fx_band2b_place, with other field offsets and constants. */
 /*
  * Places the two circles of a ring effect: both are 17 points on a circle (a full turn in 16 steps, turned by
  * k74 on odd frames) of the radii k6c * k7c / 16384 and that times k70, both scaled by `amp` (k78) on odd

@@ -1,4 +1,4 @@
-/* Retargeted from fx_grid24_place (same code at other offsets and constants). */
+/* Same code as fx_grid24_place, with other field offsets and constants. */
 /*
  * Places the points of the 24 x 16 grid effect. Each of the 24 rows has a
  * ring position (an ellipse of semi-axes `k` and `m`, scaled by the sine of the

@@ -1,10 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the stripped library copy of the part A start of the b007
- * family: b007, b010 and b011 all hold the run 2, 6, 10, 24, 1.2, 3, 16, 5, 8, 32 right after the common pool prefix,
- * which is fx_b7_a_init's literals in first-use order without its last one (0.2, pooled later by fx_part_place), so the
- * library's copy of that start had another value there. The modules' own starts are compiled after _unresolved and
- * reuse these entries. Nothing calls this copy; the linker drops it, only the pool stays.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_b7_a_dead. */
 static void fx_b7_a_dead(f32* out)
 {
     out[0] = 2.0f;

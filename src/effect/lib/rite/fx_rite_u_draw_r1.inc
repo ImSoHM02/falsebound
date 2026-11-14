@@ -1,4 +1,4 @@
-/* Retargeted from fx_rite_u_draw (same code at other offsets and constants). */
+/* Same code as fx_rite_u_draw, with other field offsets and constants. */
 /*
  * Draws the nine stacked rings of the rite (fx_rite_u_place): 8 x 16 textured quads between neighbouring
  * rings, scrolled with the frame counter, coloured from colour 1 on the lower ring to colour 2 on the upper

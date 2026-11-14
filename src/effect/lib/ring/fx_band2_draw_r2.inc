@@ -1,4 +1,4 @@
-/* Retargeted from fx_band2_draw (same code at other offsets and constants). */
+/* Same code as fx_band2_draw, with other field offsets and constants. */
 /*
  * Draws the two bands of fx_band2_place: each band origin is moved to view space; the first circle is drawn as
  * eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as sixteen quads

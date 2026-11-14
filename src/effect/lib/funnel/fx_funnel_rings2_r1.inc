@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_rings2 (same code at other offsets and constants). */
+/* Same code as fx_funnel_rings2, with other field offsets and constants. */
 /*
  * Two pairs of 17-point circles of the funnel effect: for each of the two
  * stages j, the base height is s->unit * t / 16384 (t = t84 for stage 0 and t7c

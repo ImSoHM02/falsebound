@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm40_draw (same code at other offsets and constants). */
+/* Same code as fx_swarm40_draw, with other field offsets and constants. */
 /*
  * Draws the 40 sparks of a funnel (fx_funnel_orbs40 placed them) whose progress is in (0, 0x4000): each is a
  * textured square (blend 1) round its projected position, turned by an angle that grows with the tick, the spark

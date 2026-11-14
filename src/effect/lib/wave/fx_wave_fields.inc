@@ -7,8 +7,7 @@
  * shifted by phase588 on odd frames). The alpha ramps down once t reaches
  * 0x2000.
  * The two radii come from a two-pass loop (ra + i * rb, i = 0, 1) inside the
- * point loop: MWCC unrolls it, which leaves the float constants 0.0 and 1.0
- * in the pool and the row base apart from the point offset.
+ * point loop.
  */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {

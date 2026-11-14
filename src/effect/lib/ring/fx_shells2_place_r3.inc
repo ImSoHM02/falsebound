@@ -1,4 +1,4 @@
-/* Retargeted from fx_shells2_place (same code at other offsets and constants). */
+/* Same code as fx_shells2_place, with other field offsets and constants. */
 /*
  * Places up to 2 shells of 64 points (like fx_sphere64_place): shell g has the progress prog[g] (negative counts as
  * 0), the radius kr[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha

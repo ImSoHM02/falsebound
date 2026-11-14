@@ -1,4 +1,4 @@
-/* Retargeted from fx_halo33_place (same code at other offsets and constants). */
+/* Same code as fx_halo33_place, with other field offsets and constants. */
 /*
  * Places a glowing halo: the centre sits at the effect centre; 33 angles of a turn give two radii
  * (kA + 0 * kB and kA + 1 * kB, scaled by the progress) as x / y offsets of the inner and the outer circle.

@@ -1,4 +1,4 @@
-/* Retargeted from fx_mb_place_r1 (same code at other offsets and constants). */
+/* Same code as fx_mb_place_r1, with other field offsets and constants. */
 #include <effect/lib/fxmb2.h>
 
 /*

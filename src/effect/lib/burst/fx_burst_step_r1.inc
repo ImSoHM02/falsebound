@@ -1,4 +1,4 @@
-/* Retargeted from fx_burst_step (same code at other offsets and constants). */
+/* Same code as fx_burst_step, with other field offsets and constants. */
 /*
  * Spawns and runs the bursts of an explosion effect (FxBurst). Up to 8
  * bursts fire when the frame counter reaches their trigger frame: each

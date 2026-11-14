@@ -8,9 +8,8 @@
 #include <effect/lib/fxlib.h>
 
 /*
- * The colours of _unresolved are compound literals at their use (anonymous objects MWCC treats as writable, so each
- * is loaded right after the store before it, as in the retail spawn blocks); no data pragma, so the kite switch's
- * jump table stays in .data as in the original (docs/effect-notes.md section 4).
+ * The colours of _unresolved are compound literals at their use; no data pragma, so the kite switch's jump table
+ * stays in .data as in the original (docs/effect-notes.md section 4).
  */
 #include "effect/lib/pool_head_a.inc"
 #include "effect/lib/common/light_step_c.inc"

@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64e_place_slf (same code at other offsets and constants). */
+/* Same code as fx_orbit64e_place_slf, with other field offsets and constants. */
 /*
  * The 64 orbiting streams of the Slifer effects (z163, z181; fx_orbit24_place with 5 points per stream): the points
  * stay relative to the origin (no centre added).

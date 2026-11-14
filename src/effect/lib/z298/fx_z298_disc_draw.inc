@@ -2,7 +2,7 @@
  * Draws z298's disc: the inner ring as eight fans of three rim points round the centre (centre in dcol0, rim in
  * dcol1), then the band between the inner and the outer ring as 16 quads that fade to alpha 0 outwards. A one-vertex
  * prim is set up and never drawn. The one-pass n loop is a loop over the bands between consecutive rings (dsn[n],
- * dsn[n + 1]; one band here); with n in the address the j walkers start from one copy of s, as in the target.
+ * dsn[n + 1]; one band here).
  */
 static void fx_z298_disc_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {

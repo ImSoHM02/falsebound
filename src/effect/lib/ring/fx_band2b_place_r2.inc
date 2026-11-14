@@ -1,7 +1,6 @@
 /*
  * The 13-point variant of fx_band2b_place (z270, z299): both circles have 13 points (a full turn in 12 steps).
- * A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10 form):
- * the loop's code motion puts the pool loads in the target's order.
+ * A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10 form).
  */
 typedef struct FxBand2bWork_fxband2bplacer2 {
     /* 0x000 */ u8 pad0[0x3C];

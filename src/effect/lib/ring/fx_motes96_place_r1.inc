@@ -1,4 +1,4 @@
-/* Retargeted from fx_motes96_place (same code at other offsets and constants). */
+/* Same code as fx_motes96_place, with other field offsets and constants. */
 /*
  * Places the 96 motes of the b115 family's burst: like fx_motes128b_place (point on a sphere round the start
  * point, radius k2558 * sin(progress), glow size k255C + sin(progress) * (k2560 + k2564 * sin(seed)), two alphas

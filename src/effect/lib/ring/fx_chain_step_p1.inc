@@ -1,4 +1,4 @@
-/* Patched from fx_chain_step: the same code with the retargeted pairs draw. */
+/* Same code as fx_chain_step, calling its own copy of the pairs draw. */
 /*
  * One frame of the chain effect of the b001 family: moves the end point to the host's, restarts every idle
  * chain at the source, places and draws the chains, the 4 x 96 mote grid and (from stage 5) the 128 pairs, the

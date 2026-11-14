@@ -1,4 +1,4 @@
-/* Retargeted from fx_fnband_draw (same code at other offsets and constants). */
+/* Same code as fx_fnband_draw, with other field offsets and constants. */
 /*
  * Draws the mesh of a funnel (fx_funnel_mesh placed the 9 x 9 grid) as 8 x 8 textured quads, scrolled with the
  * frame counter, coloured from colour 1 (row above) to colour 2; every quad is drawn twice, the second time with

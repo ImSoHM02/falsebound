@@ -4,8 +4,7 @@
  * texture slots asked for), WRU_SRC_END (frames in which the source follows the mean), WRU_CALLS_IN_IF when the
  * two attachment lookups happen only in those frames, WRU_TR_START/WRU_WV_START, WRU_TR_END, WRU_S1, WRU_S2,
  * WRU_S3 (+ WRU_S3_LT) and WRU_END as in wave/wr_unresolved.inc; FXTI_NAME names its trail init.
- * WRU_PT_COUNT sizes the attachment-point array (b158's has a third, unused point: the frame's int-to-float
- * temps sit 8 bytes higher, lane SL77).
+ * WRU_PT_COUNT sizes the attachment-point array (b158's has a third, unused point).
  */
 #ifndef WRU_PT_COUNT
 #define WRU_PT_COUNT 2

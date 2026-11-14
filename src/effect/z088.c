@@ -8,9 +8,8 @@
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxfnp88.h>
 /*
- * Initialised statics go to .rodata, as writable objects: _unresolved's zero template is not const (a const static's
- * copy is loaded in another order), yet it sits in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
- * statics"). MWCC only.
+ * Initialised statics go to .rodata: _unresolved's zero template is a writable (not const) object that the
+ * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
  */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

@@ -52,7 +52,7 @@ typedef struct FxFnUpdScratch {
 #ifdef TARGET_PC
     /* 0x010 */ u8 pad10[0x14D4]; /* PC: the callees' views (FxFnLatticeScratch is 0x14C0 bytes) reach that far; the console frame has the room as padding */
 #else
-    /* 0x010 */ u8 pad10[0x14B4]; /* asm: addi r30, r1, 0x10c; stwu -0x1600; the conversion temps follow at 0x15d0 */
+    /* 0x010 */ u8 pad10[0x14B4]; /* the original frame: the scratch at +0x10C of a 0x1600-byte frame, the conversion temps at 0x15D0 */
 #endif
 } FxFnUpdScratch;
 

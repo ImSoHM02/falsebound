@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_lattice (same code at other offsets and constants). */
+/* Same code as fx_funnel_lattice, with other field offsets and constants. */
 /*
  * Lattice of the funnel's shell: 5 rows of 25 points. Row r has the progress
  * prog[r], from which two radii are derived (k0 * t / 16384 and the same plus

@@ -1,4 +1,4 @@
-/* Retargeted from fx_fn_init2b (same code at other offsets and constants). */
+/* Same code as fx_fn_init2b, with other field offsets and constants. */
 /*
  * Restart of the second part of the funnel effect (frame 0x37 of b000, b172, b173): the same fields as
  * fx_fn_init2 without the textures, with the larger sparks and the faster streams of the second phase.
@@ -102,7 +102,7 @@ static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2br
     s32 ang;
     f32 r;
     f32 zero;
-    s32 ret; /* never set: as in fx_fn_init2b, the original returns whatever r30 holds (the caller ignores it) */
+    s32 ret; /* never set: as in fx_fn_init2b, the original returns a leftover register value (the caller ignores it) */
 
     w->k38 = 0;
     w->k3c = 0;

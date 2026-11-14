@@ -1,8 +1,6 @@
 /*
  * fx_flare_step (fx_flare_step.inc) for the one-flare-set work (FxFlareWorkC) drawn by fx_flare_draw_n1: the same
- * frame of the flare part, line for line. An inline helper in the original, as fx_flare_step: its clamped fade is a
- * temporary of the inlined helper, numbered above the loop's pointer induction variables, so the fade and the dead
- * loop counter share the lowest register (z257 `_unresolved`, lane SL89).
+ * frame of the flare part, line for line. An inline helper in the original, as fx_flare_step (z257 `_unresolved`).
  */
 #ifndef FX_FLARE_STEP_N1_INC
 #define FX_FLARE_STEP_N1_INC

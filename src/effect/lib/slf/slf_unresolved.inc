@@ -12,7 +12,7 @@
  */
 /*
  * The halo's per-frame step (its four levels grow by 0x100 to 0x4000 in stage 1, fall by 0x100 in stage 2, then the
- * frame count). An inline helper in the original: its loop counter is created before the level pointer (lane SL72).
+ * frame count). An inline helper in the original.
  */
 static inline void fx_slf_halo_step(FxSlfHalo* halo)
 {

@@ -1,4 +1,4 @@
-/* Retargeted from fx_helix64b_place (same code at other offsets and constants). */
+/* Same code as fx_helix64b_place, with other field offsets and constants. */
 /*
  * The 64-point helix of fx_helix64_place at the offsets of the b008 family: the helix origin is the effect
  * position (+0x674; a never-taken alternative takes the scratch end point), the helix is live from progress 0

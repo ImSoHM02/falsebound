@@ -179,7 +179,7 @@ typedef struct B179Fx {
     /* 0x4380 */ Vec light_pos;
 } B179Fx;
 
-/* The step's scratch (r1 + 0x38 in the original frame; its size is what the frame leaves for it). */
+/* The step's scratch (at +0x38 of the original stack frame; its size is what the frame leaves for it). */
 typedef struct B179Sc {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ Vec origin;                  /* p24, moved by d3c * k144 */
@@ -947,12 +947,7 @@ static void fx_b179_rays_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
  * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the literals of a stripped body ahead of the orbit streams'
- * place and draw: the unsigned int-to-float constant (0x43300000 00000000), -320.0f and 0.03125f at .rodata 0xC8..0xD4.
- * Two functions: the conversion constant is pooled after the literals of its own function. Nothing calls them; the
- * linker drops them, only the pool entries stay.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fn_162_orbit_dead_a. */
 static void fn_162_orbit_dead_a(f32* k, u32 u)
 {
     k[0] = (f32)u;
@@ -1138,11 +1133,7 @@ static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */
-/*
- * Stand-in (fakematch class, docs/hard-functions.md): a 12-byte zero initialiser template (a Vec) that the original pool
- * has at .rodata 0xEC, after the orbit draw's literals and before fx_b179_glow_draw's 320.0f; which function declared it is
- * unknown. Nothing calls this; the linker drops it, only the template stays.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fn_162_glow_dead. */
 static void fn_162_glow_dead(Vec* out)
 {
     Vec zero = { 0.0f, 0.0f, 0.0f };

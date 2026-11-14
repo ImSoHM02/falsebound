@@ -1,4 +1,4 @@
-/* Retargeted from fx_rite_v_place (same code at other offsets and constants). */
+/* Same code as fx_rite_v_place, with other field offsets and constants. */
 /*
  * Places the eight columns of the rite: column e is six rings of 17 points at the height base * progress[e]
  * / 16384; the radii of the six rings are the column radius plus -dv1, -dv0, 0, +dv0, +dv1 and a sixth

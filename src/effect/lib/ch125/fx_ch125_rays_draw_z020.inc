@@ -1,4 +1,4 @@
-/* Retargeted from fx_ch125_rays_draw (same code at other offsets and constants). */
+/* Same code as fx_ch125_rays_draw, with other field offsets and constants. */
 /*
  * Draws the rays of b125's second part (fn_127_5AD4; fx_helix64b_draw_r4 on the sphere scratch of fx_sphere32_place):
  * while the sphere runs (sphere_prog > 0), one textured strip from the projected sphere origin to each of its 32

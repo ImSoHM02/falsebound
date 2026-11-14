@@ -1,4 +1,4 @@
-/* Retargeted from fx_motes128d_place (same code at other offsets and constants). */
+/* Same code as fx_motes128d_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b009 family's cloud: like fx_motes256_place, but a mote that restarts takes the one
  * source point of the work area, the glow size has a base (k2F2C + sin(progress) * (k2F30 + k2F34 * sin(seed))) and

@@ -2,8 +2,8 @@
  * Draws the 10 x 10 orbs of the b164 family as rotated textured squares: row i is drawn while its progress
  * counter is inside (0, 0x4000), with the row's alpha and the work colour; every orb is moved to view space and
  * drawn at its stored size, turned by an angle of 0x1850 per orb number (continuing from row to row, 3 per row
- * offset 0x850 per number modulo 3), sorted by depth. The original adds an angle base that nothing sets (the
- * register r14 of the caller): it is 0 on the PC. `view3d` supplies the view matrix (+0x230).
+ * offset 0x850 per number modulo 3), sorted by depth. The original adds an angle base that nothing sets (a
+ * leftover register value of the caller); this C uses 0. `view3d` supplies the view matrix (+0x230).
  */
 typedef struct FxOrbs100Work {
     /* 0x000 */ u8 pad0[0x10];

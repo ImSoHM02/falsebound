@@ -19,8 +19,8 @@
 #include "effect/lib/hrp/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
-/* The fade quad's colour (_unresolved): the target's pool has it between fx_discs_step's and fx_screenglow_step's
- * constants, so it is defined here (a compound literal or a static inside _unresolved lands at the pool's end). */
+/* The fade quad's colour (_unresolved): the original pool has it between fx_discs_step's and fx_screenglow_step's
+ * constants, so it is defined here. */
 static const GXColor c_fade = { 0x80, 0x80, 0x80, 0x00 };
 #include "effect/lib/prim/fx_screenglow_step.inc" /* @text 0x5E08 */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x6464 */

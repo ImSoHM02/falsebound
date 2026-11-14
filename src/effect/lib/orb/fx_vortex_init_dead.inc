@@ -1,9 +1,4 @@
-/*
- * Stand-in (fakematch class, docs/hard-functions.md) for the vortex family's library start state, which the linker
- * stripped: b078, b106 and b164 carry 1.5, 1.1, 20, 8, 10, 150, 4, 2, 12, 16, 64 right after the common pool prefix,
- * whichever start values the module's own init uses (fx_vortex_init, _p1, _p2 are compiled after `_unresolved`; their
- * new literals end the pool). Nothing calls this function; the linker drops it, only the pool entries stay.
- */
+/* Written this way to match the original build; see docs/hard-functions.md, fx_vortex_init_dead. */
 static void fx_vortex_init_dead(f32* k)
 {
     k[0] = 1.5f;

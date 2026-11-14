@@ -2,7 +2,7 @@
  * Draws the 16 x 16 orbs of the b078 family (fx_orbrings16_place): fx_orbs100_draw for sixteen rings of sixteen,
  * with the blend mode chosen by the work's +0x6C (0: prim_set_blend_mode mode 0, else 1). Every orb is a rotated textured
  * square at its stored size, turned by 0x1850 per orb number (3 numbers per ring) plus 0x850 per orb modulo 3.
- * The original adds an angle base that nothing sets (an uninitialised register, r14): 0 on the PC.
+ * The original adds an angle base that nothing sets (an uninitialised register); this C uses 0.
  */
 typedef struct FxOrbRings16DWork {
     /* 0x000 */ u8 pad0[0x8];
