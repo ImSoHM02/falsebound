@@ -16,7 +16,7 @@
 /*
  * text_draw_codes (text.c) takes the colour, the code count and the codes first, but ui_text_block_draw's calls evaluate every float
  * argument before the count (the count is loaded right before the call), so the console build sees it with the floats
- * first (same registers: count r4, codes r5, floats f1-f5) and the calls are written TEXT_CODES(color, x, y, sx, sy,
+ * first (the same argument registers either way) and the calls are written TEXT_CODES(color, x, y, sx, sy,
  * spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
  * ui_text_block_draw is the only caller in this unit.
  */
@@ -33,9 +33,8 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #include <game/math.h>
 /*
  * ui_draw_frame (defined below) takes the style and the colour first, but ui_text_block_draw's calls evaluate every float
- * argument before the colour pointer (the `&tint[k]` index is numbered after the float conversions in the original
- * register allocation), so the console build defines and calls it with the colour last (same registers: style r3,
- * colour r4, floats f1-f4, so other units' int-first declaration still matches the ABI). The calls are written
+ * argument before the colour pointer, so the console build defines and calls it with the colour last (the same
+ * argument registers either way, so other units' int-first declaration still fits the calling convention). The calls are written
  * FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
@@ -101,7 +100,8 @@ static const u8 kana_sjis[] =
  * Not referenced by the retail binary (the linker dropped it). Recreates the
  * float 2.0 that ends the unit's .rodata pool (0x8017A6BC): nothing in
  * main.dol loads it, so the original file held code around the visible
- * functions that the linker stripped (fakematch class, docs/hard-functions.md).
+ * functions that the linker stripped.
+ * Written this way to match the original build; see docs/hard-functions.md, hud_dead_two.
  */
 f32 hud_dead_two(f32 v)
 {
@@ -686,7 +686,7 @@ int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, 
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x9D9D9D9DBULL;
 #ifdef TARGET_PC
-    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     p.hdr.next = NULL;
 #endif
@@ -770,7 +770,7 @@ int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DBULL;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -798,7 +798,7 @@ int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
     p.hdr.tex_layers = 0;
     p.hdr.vtx_prog = 0x9D9D9D9DBULL;
 #ifdef TARGET_PC
-    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     p.hdr.next = NULL;
 #endif
@@ -913,7 +913,7 @@ void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int st
 }
 
 #ifdef TARGET_PC
-/* Prompt rows of the text block, for the mouse (port/src/port_mouse_ui.c): row `slot` of page k (0 = page_a) was laid out with its frame at (x, y), width w (pixels), icon style, lit and alpha. */
+/* PC build: prompt rows of the text block, for the mouse: row `slot` of page k (0 = page_a) was laid out with its frame at (x, y), width w (pixels), icon style, lit and alpha. */
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
 
 #endif
