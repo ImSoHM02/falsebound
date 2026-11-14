@@ -59,13 +59,58 @@
  * opcode 39 (end of mission), 9 while an engagement is staged before the
  * battle (map_unit_arrive, map_engage_step), 0x3E7 for the debug start. In 3, 4, 9 and
  * 0x3E7 the interactive AI/camera/HUD updates of map_update are skipped.
- * Modes 1 and 2 are set by script commands.
+ * Modes 1 and 2 are set by map_input: Z opens the unit list, A or Y on a base
+ * opens the base menu.
  */
 #define MAPMODE_PLAY 0
+#define MAPMODE_UNIT_LIST 1
+#define MAPMODE_BASE_MENU 2
 #define MAPMODE_INTRO 3
 #define MAPMODE_END 4
 #define MAPMODE_ENGAGE 9
 #define MAPMODE_DEBUG 0x3E7
+
+/*
+ * Map phase (MapScene.phase, +0x18): the step inside the mode. The values
+ * belong to a mode: 0xA is the unit info window in mode 0, the status window
+ * in mode 1 and the garrison list in mode 2. Every mode starts at 0.
+ */
+#define MAP_PHASE_TOP 0                 /* mode 0 free pointer, mode 1 browsing the list, mode 2 the command list */
+
+/* Mode 0 (MAPMODE_PLAY). */
+#define MAP_PHASE_MOVE 1                /* A on a player unit: choose its destination with the pointer */
+#define MAP_PHASE_INFO 0xA              /* unit info window, marshal page */
+#define MAP_PHASE_INFO_MONSTERS 0xB     /* choose one of the three monsters; L and R change info_kind */
+#define MAP_PHASE_CARD_ROWS 0xC         /* card page (info_kind 2): choose a card to use */
+#define MAP_PHASE_CARD_TARGET 0xD       /* choose the monster the card is used on */
+#define MAP_PHASE_CARD_USED 0xE         /* the card was used; back to the card rows when info_timer runs out */
+#define MAP_PHASE_TRAIT_ROWS 0x15       /* trait rows (info_kind 0) */
+#define MAP_PHASE_SPECIAL_ROWS 0x16     /* the two special rows (info_kind 1) */
+
+/* Mode 1 (MAPMODE_UNIT_LIST). */
+#define MAP_PHASE_LIST_QUEUE 1          /* X queued units to send together */
+#define MAP_PHASE_LIST_SEND 2           /* choose the destination of the queue; A sends it */
+#define MAP_PHASE_LIST_STATUS 0xA       /* status window of the listed unit */
+#define MAP_PHASE_LIST_STATUS_MONSTERS 0xB /* browse its three monsters */
+
+/* Mode 2 (MAPMODE_BASE_MENU), one block of phases per command (menu_kind). */
+#define MAP_PHASE_BASE_TEAM 0xA         /* TEAM COMMAND: the garrison tiles */
+#define MAP_PHASE_BASE_TEAM_DEST 0xB    /* choose where the garrison unit goes */
+#define MAP_PHASE_BASE_BUILD 0x14       /* EQUIPMENT: choose a facility and a slot */
+#define MAP_PHASE_BASE_BUILD_ASK 0x16
+#define MAP_PHASE_BASE_BUILD_DONE 0x1D
+#define MAP_PHASE_BASE_REFILL_UNIT 0x1E /* REPLENISH: the garrison */
+#define MAP_PHASE_BASE_REFILL_MONSTER 0x1F
+#define MAP_PHASE_BASE_REFILL_CARDS 0x20 /* the monster's three card rows */
+#define MAP_PHASE_BASE_REFILL_ASK 0x21
+#define MAP_PHASE_BASE_REFILL_DONE 0x27
+#define MAP_PHASE_BASE_SHOP 0x28        /* TRADER: the three shop rows */
+#define MAP_PHASE_BASE_SHOP_ASK 0x29
+#define MAP_PHASE_BASE_SHOP_DONE 0x31
+#define MAP_PHASE_BASE_HEAL_UNIT 0x32   /* HEALING: the garrison */
+#define MAP_PHASE_BASE_HEAL_MONSTER 0x33
+#define MAP_PHASE_BASE_HEAL_ASK 0x34
+#define MAP_PHASE_BASE_HEAL_DONE 0x3B
 
 /* One base of the static stage geometry table (map_stage_nodes[25][8] in .data, 0x10 bytes each) that map_build_bases copies into the nodes. */
 typedef struct MapStageNode {
@@ -523,7 +568,7 @@ typedef struct MapScene {
     /* 0x924 */ Vec stat_trail_pts[2];
     /* 0x93C */ Vec stat_trail2_pts[5];
     /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
-    /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (map_draw_unit_info, phase 0xE) */
+    /* 0x97C */ u32 info_timer;    /* frames left of MAP_PHASE_CARD_USED before the card rows return (map_draw_unit_info) */
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
     /* 0x984 */ u8 info_kind;      /* 2 = skill page */
     /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by hud_mon_order) the info box describes */
