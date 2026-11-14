@@ -79,9 +79,9 @@
 /// is relocated.
 #define DAT_TYPE(type) DAT_TAG("type(" #type ")")
 
-/** @name Additions for the PC port's descriptor generator
- * port/tools/gen_dat_types.py turns these annotations into the tables the
- * port's archive loader runs on. The four below mean nothing to the console
+/** @name Additions for the PC build's descriptor generator
+ * A generator turns these annotations into the tables the PC build's
+ * archive loader runs on. The four below mean nothing to the console
  * build (like every DAT_ macro they expand to nothing there).
  * @{
  */
