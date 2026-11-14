@@ -36,7 +36,7 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work
  * results are ignored: a missing texture only hides that part). Each frame updates the end points, runs the whirl
  * from frame 18 (its origin is the middle of the first target's slots 1 and 3), takes the first target's three
  * attachment points as the sparks' path and runs the sparks from frame 90; stage pushes: whirl fade-out at 50, grid at
- * 122, sparks' fade-out at 155; it ends after 193 frames.
+ * 122, sparks' fade-out at 155; it ends on frame 194.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {
@@ -88,7 +88,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(a, 2, &ctl->v8c);
     battle_model_attach_pos(a, 3, &ctl->v14c);
-    if (ctl->frame >= 0x12 && m->mode < 0x10000) {
+    if (ctl->frame >= 18 && m->mode < 0x10000) {
         battle_model_attach_pos(a, 3, &v[0]);
         battle_model_attach_pos(a, 1, &v[1]);
         PSVECAdd(&v[0], &v[1], &ctl->src);
@@ -100,16 +100,16 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     battle_model_attach_pos(a, 2, &w->path[2]);
     battle_model_attach_pos(a, 0, &w->path[0]);
     battle_model_attach_pos(a, 1, &w->path[1]);
-    if (ctl->frame >= 0x5A) {
+    if (ctl->frame >= 90) {
         fx_gi24_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x32 && m->mode < 0xFFFF) {
+    if (ctl->frame >= 50 && m->mode < 0xFFFF) {
         m->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x7A && w->k54 == 0) {
+    if (ctl->frame >= 122 && w->k54 == 0) {
         w->k54 = 1;
     }
-    if (ctl->frame >= 0x9B && w->stage < 0xFFFF) {
+    if (ctl->frame >= 155 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
@@ -117,7 +117,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame >= 0xC2) {
+    if (ctl->frame >= 194) {
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
