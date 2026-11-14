@@ -6,13 +6,14 @@
 #include <game/asset_path.h>
 #include <game/camera.h>
 #ifdef TARGET_PC
-#include <dolphin/os.h> /* PC: 32-bit handle, see port/docs/prim-handles.md (OSPanic, OSReport) */
+#include <dolphin/os.h> /* PC build: 32-bit handle (OSPanic, OSReport) */
 #endif
 
 /* Development-build debug print, compiled out of the retail game: `if (c) GX_DPRINT((...));` leaves an empty
- * `if` behind (lane SL304; the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
+ * `if` behind (the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
  * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main). Reconstructed: the original's macro name, message and
- * exact condition are unknown (docs/hard-functions.md Fakematches). */
+ * exact condition are unknown.
+ * Written this way to match the original build; see docs/hard-functions.md, prim_set_blend. */
 #define GX_DPRINT(args)
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
@@ -55,7 +56,7 @@ f32 (*gfx_get_tex_mtx(s32 i))[4];
 u8* mem_copy_words(u8* dst, u8* src, u32 words);
 f32 (*gfx_get_pos_mtx(s32 i))[4];
 #ifdef TARGET_PC
-static void gfx_tex_missing(int layer); /* PC: 32-bit handle, see port/docs/prim-handles.md */
+static void gfx_tex_missing(int layer); /* PC build: 32-bit handle */
 #endif
 
 /* Shadow copies of GX state. */
@@ -369,7 +370,7 @@ s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, 
     ((GfxNib*)q)[1].hi = c;
     ((GfxNib*)q)[1].lo = d;
 #ifdef TARGET_PC
-    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* PC build: 32-bit handle */
     *(GfxTexRef*)(q + 2) = gfx_tex_ref(tex);
 #else
     *(GameTexBuf**)(q + 2) = tex;
@@ -402,7 +403,7 @@ s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
         return 0;
     }
 #ifdef TARGET_PC
-    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* PC build: 32-bit handle */
     *(GfxTexRef*)q = gfx_tex_ref(tex);
 #else
     *(GameTexBuf**)q = tex;
@@ -492,7 +493,7 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
     w.q.hdr.tex_layers = 0;
     w.q.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
-    w.q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    w.q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     w.q.hdr.next = NULL;
 #endif
@@ -542,7 +543,7 @@ s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -582,7 +583,7 @@ void gfx_fill_backdrop(void)
     q.hdr.vtx_prog = 0x99B;
     q.hdr.flags |= 0x50000;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -700,7 +701,7 @@ u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 pr
     cmd.hdr.tex_layers = 0;
     cmd.hdr.vtx_prog = 0;
 #ifdef TARGET_PC
-    cmd.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    cmd.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     cmd.hdr.next = NULL;
 #endif
@@ -743,7 +744,7 @@ u8* gfx_cmd_alpha_update_record(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
     cmd.hdr.tag = 0x18;
     cmd.hdr.vtx_prog = 0;
 #ifdef TARGET_PC
-    cmd.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    cmd.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     cmd.hdr.next = NULL;
 #endif
@@ -786,7 +787,7 @@ u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio)
     cmd.hdr.tag = 0x18;
     cmd.hdr.vtx_prog = 0;
 #ifdef TARGET_PC
-    cmd.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    cmd.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     cmd.hdr.next = NULL;
 #endif
@@ -854,7 +855,7 @@ u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
     cmd.hdr.tag = 0x18;
     cmd.hdr.vtx_prog = 0;
 #ifdef TARGET_PC
-    cmd.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    cmd.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     cmd.hdr.next = NULL;
 #endif
@@ -886,7 +887,7 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         }
         off = prio * 8 + 4;
 #ifdef TARGET_PC
-        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        /* PC build: 32-bit handle */
         prim->next = *(GfxLink*)((u8*)ot->buckets + off);
         *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode(prim);
 #else
@@ -900,7 +901,7 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     empty->tex_layers = 0;
     empty->vtx_prog = 0;
 #ifdef TARGET_PC
-    empty->next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    empty->next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     empty->next = NULL;
 #endif
@@ -925,7 +926,7 @@ u8* gfx_group_begin_at(u8* cursor)
     p->tex_layers = 0;
     p->vtx_prog = 0;
 #ifdef TARGET_PC
-    p->next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p->next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     p->next = NULL;
 #endif
@@ -949,7 +950,7 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 
     size = prim->tag;
 #ifdef TARGET_PC
-    /* PC: 32-bit handle, see port/docs/prim-handles.md. A GfxCmd (type 8, 9) holds host pointers: 0x20 bytes, not the 0x18 of its tag. */
+    /* PC build: 32-bit handle. A GfxCmd (type 8, 9) holds host pointers: 0x20 bytes, not the 0x18 of its tag. */
     if ((flags & 0xE) == 8) {
         size = sizeof(GfxCmd);
     }
@@ -985,7 +986,7 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
         }
         off = prio * 8 + 4;
 #ifdef TARGET_PC
-        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        /* PC build: 32-bit handle */
         dst->next = *(GfxLink*)((u8*)ot->buckets + off);
         *(GfxLink*)((u8*)ot->buckets + off) = gfx_link_encode(dst);
 #else
@@ -1070,7 +1071,7 @@ void gfx_draw_prim(GfxPrim* prim)
             p = (u8*)(nib + 2);
             mtx = (flags >> 8) & 7;
 #ifdef TARGET_PC
-            /* PC: 32-bit handle, see port/docs/prim-handles.md */
+            /* PC build: 32-bit handle */
             tex = gfx_tex_deref(*(GfxTexRef*)p);
             img = (tex != NULL) ? tex->image : NULL;
             if (img == NULL) {
@@ -1429,7 +1430,7 @@ void gfx_replay_ot(GfxOT* ot)
 {
     GfxPrim* node = (GfxPrim*)((u8*)ot->buckets + (((1 << ot->shift) - 1) << 3));
 #ifdef TARGET_PC
-    /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    /* PC build: 32-bit handle */
     GfxLink next;
 
     do {
@@ -1469,7 +1470,7 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
         p->count_m1 = 0;
         p->tex_layers = 0;
 #ifdef TARGET_PC
-        /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        /* PC build: 32-bit handle */
         p->next = gfx_link_encode((GfxPrim*)(b - 8));
 #else
         p->next = (GfxPrim*)(b - 8);
@@ -1482,7 +1483,7 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
     p->count_m1 = 0;
     p->tex_layers = 0;
 #ifdef TARGET_PC
-    p->next = GFX_LINK_END; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    p->next = GFX_LINK_END; /* PC build: 32-bit handle */
 #else
     p->next = (GfxPrim*)-1;
 #endif
@@ -1615,7 +1616,7 @@ void gfx_begin_frame(s32 init)
         game_cmdbuf_init(game_arena_base, game_arena_base + 0xC0000);
         gfx_ot_init(&g_gfx_ot, (GfxBucket*)(game_arena_base + 0xC0000), 12);
 #ifdef TARGET_PC
-        gfx_tex_table_reset(); /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        gfx_tex_table_reset(); /* PC build: 32-bit handle */
 #endif
     }
     asset_reset_tex_maps();
@@ -1642,7 +1643,7 @@ void gfx_begin_frame(s32 init)
 #ifdef TARGET_PC
 
 /*
- * PC: 32-bit handle, see port/docs/prim-handles.md.
+ * PC build: 32-bit handle.
  *
  * The records of the prim buffer keep the GameCube layout (the callers hard-code tags and offsets), so a
  * pointer slot in them is 32 bits wide. Links between prims are byte offsets from game_arena_base (every
