@@ -1,4 +1,4 @@
-/* Retargeted from fx_surge_streak_draw (same code at other offsets and constants). */
+/* Same code as fx_surge_streak_draw, with other field offsets and constants. */
 /*
  * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width k98 at the start point,
  * turned by spinA0 per frame, and a strip from the start to the end point of width k90 (both times k9C on odd frames),

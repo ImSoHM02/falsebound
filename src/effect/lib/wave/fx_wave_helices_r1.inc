@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_helices (same code at other offsets and constants). */
+/* Same code as fx_wave_helices, with other field offsets and constants. */
 /*
  * Sixteen copies of the wave ring's helix (see fx_wave_ring) of 32 points
  * each: first the position of every live source (active[e] == 1) is copied

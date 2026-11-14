@@ -1,4 +1,4 @@
-/* Retargeted from fx_discs16_draw (same code at other offsets and constants). */
+/* Same code as fx_discs16_draw, with other field offsets and constants. */
 /*
  * Draws the 16 small discs of fx_discs16_place: each disc origin is moved to view space; the first circle is
  * drawn as eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as

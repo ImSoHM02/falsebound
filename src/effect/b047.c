@@ -7,9 +7,8 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 /*
- * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
- * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
- * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
+ * Initialised statics go to .rodata: the colour tables of _unresolved are writable (not const) objects that the
+ * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). MWCC only.
  */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"

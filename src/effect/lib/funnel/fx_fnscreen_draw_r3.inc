@@ -1,4 +1,4 @@
-/* Retargeted from fx_fnscreen_draw (same code at other offsets and constants). */
+/* Same code as fx_fnscreen_draw, with other field offsets and constants. */
 /*
  * Draws the eight model shells of a funnel (fx_funnel_orbs placed the sparks, fx_model matrices built by the
  * builder): like fx_model8_draw with the grids at +0x4BC / +0x714 and the matrices at +0x2DC; every quad is

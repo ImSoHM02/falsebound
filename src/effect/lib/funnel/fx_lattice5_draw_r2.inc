@@ -1,4 +1,4 @@
-/* Retargeted from fx_lattice5_draw (same code at other offsets and constants). */
+/* Same code as fx_lattice5_draw, with other field offsets and constants. */
 /*
  * Draws the five glowing helices of a funnel lattice (fx_funnel_lattice placed them) whose progress is above
  * 0: the helix centre is moved to view space and a band of 24 quads between the two radii is drawn, from

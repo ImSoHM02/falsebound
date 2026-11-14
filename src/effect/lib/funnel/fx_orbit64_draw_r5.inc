@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64_draw (same code at other offsets and constants). */
+/* Same code as fx_orbit64_draw, with other field offsets and constants. */
 /*
  * Draws the 64 orbiting streams of a funnel (fx_orbit64_place): every stream is six textured strips between
  * its seven points (fx_strip_quad, one width kd0, 0.3 times that on odd frames), the texture scrolling along

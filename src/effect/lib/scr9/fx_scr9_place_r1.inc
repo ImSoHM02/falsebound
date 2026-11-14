@@ -1,4 +1,4 @@
-/* Retargeted from fx_scr9_place (same code at other offsets and constants). */
+/* Same code as fx_scr9_place, with other field offsets and constants. */
 #include <effect/lib/fxscr9.h>
 
 /*

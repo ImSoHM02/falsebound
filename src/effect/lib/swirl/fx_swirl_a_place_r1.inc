@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl_a_place (same code at other offsets and constants). */
+/* Same code as fx_swirl_a_place, with other field offsets and constants. */
 /*
  * Places the two rings of 48 points of the swirl (ring A): ring 1 lies higher by span * phase / 16384; the
  * point k of a ring is at the radius sin(progress[k]) * (ka1 + |ka0 * sin(a2)|) round the axis, with

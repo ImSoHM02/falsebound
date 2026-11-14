@@ -1,4 +1,4 @@
-/* Retargeted from fx_rite_w_draw (same code at other offsets and constants). */
+/* Same code as fx_rite_w_draw, with other field offsets and constants. */
 /*
  * Draws the two spiral helices of the rite (fx_rite_w_place) that are live: the helix origin is moved to
  * view space and every one of its 64 points becomes a textured strip from the origin to the point

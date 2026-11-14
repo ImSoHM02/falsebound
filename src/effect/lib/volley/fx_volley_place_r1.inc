@@ -1,4 +1,4 @@
-/* Retargeted from fx_volley_place (same code at other offsets and constants). */
+/* Same code as fx_volley_place, with other field offsets and constants. */
 /*
  * Places the disc of every shot of the volley family in the shot's own frame (the aim matrix looks along the line to
  * the target): over the flight (progress 0..0x4000) the disc travels the shot's length along y as 1 - cos, swings

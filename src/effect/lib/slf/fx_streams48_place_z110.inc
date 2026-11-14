@@ -1,4 +1,4 @@
-/* Retargeted from fx_streams48_place_slf (same code at other offsets and constants). */
+/* Same code as fx_streams48_place_slf, with other field offsets and constants. */
 /*
  * fx_streams80_place for the 48 streams of the Slifer effects (z163, z181): the streams are centred on the scratch's
  * source point instead of a work-area origin.

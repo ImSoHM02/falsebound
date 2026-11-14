@@ -1,4 +1,4 @@
-/* Retargeted from fx_model8_draw (same code at other offsets and constants). */
+/* Same code as fx_model8_draw, with other field offsets and constants. */
 /*
  * Draws the eight model shells of a model-chain effect (fx_model8_mtx built the matrices): for every model
  * whose progress is in (0, 0x4000) 24 quads, each taking its texture coordinates from the screen copy at the

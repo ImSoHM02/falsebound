@@ -1,4 +1,4 @@
-/* Retargeted from fx_fnline_draw (same code at other offsets and constants). */
+/* Same code as fx_fnline_draw, with other field offsets and constants. */
 /*
  * Draws the guide line of a funnel (fx_funnel_line placed the nine points): the points are moved to view space,
  * and every segment is drawn as four bands (fx_ribbon_quads; width kE0, 1.05-fold factor k5C on odd frames,

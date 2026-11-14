@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64c_place (same code at other offsets and constants). */
+/* Same code as fx_orbit64c_place, with other field offsets and constants. */
 /*
  * The 64 orbiting streams of fx_orbit64_place at the offsets of the b008 family: the shell scale is k240, the
  * centre and the direction vector sit at the start of the scratch (the points are first set to the direction

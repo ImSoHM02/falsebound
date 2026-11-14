@@ -1,4 +1,4 @@
-/* Retargeted from fx_pairs128_draw (same code at other offsets and constants). */
+/* Same code as fx_pairs128_draw, with other field offsets and constants. */
 /*
  * Draws the 128 spark pairs of fx_pairs128_place while their progress is inside (0, 0x4000): both points are moved
  * to view space and the pair becomes one textured strip between them (fx_strip_quad, widths size and 0.7 * size);

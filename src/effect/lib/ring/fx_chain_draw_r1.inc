@@ -1,4 +1,4 @@
-/* Retargeted from fx_chain_draw (same code at other offsets and constants). */
+/* Same code as fx_chain_draw, with other field offsets and constants. */
 /*
  * Draws the chain effect (placed by fx_chain_place): every point of a chain that is growing (progress inside
  * (0, 0x4000), the first point up to 0x8000) is a flat disc facing the camera, made of two layers of coloured

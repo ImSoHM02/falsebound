@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm128f_draw (same code at other offsets and constants). */
+/* Same code as fx_swarm128f_draw, with other field offsets and constants. */
 /*
  * The 128-spark swarm drawing of fx_swarm128_draw at the offsets of a funnel: the sparks' progress, the cell
  * table, the colour and the scratch tables sit elsewhere; the depth is reduced by the glow size.

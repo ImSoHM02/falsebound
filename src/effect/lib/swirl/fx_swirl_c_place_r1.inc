@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl_c_place (same code at other offsets and constants). */
+/* Same code as fx_swirl_c_place, with other field offsets and constants. */
 /*
  * Places the 16 rings of 16 points of the swirl (ring C): point k of ring j lies on a circle round the axis at
  * the radius sin(p) * (kc1 + |kc0 * sin(a2)|), at a height that adds a wave of the progress p, and is

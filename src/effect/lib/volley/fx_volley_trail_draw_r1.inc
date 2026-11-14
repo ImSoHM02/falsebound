@@ -1,4 +1,4 @@
-/* Retargeted from fx_volley_trail_draw (same code at other offsets and constants). */
+/* Same code as fx_volley_trail_draw, with other field offsets and constants. */
 /*
  * Draws the trail sprites of the volley family (placed by fx_volley_trail_place) as turned squares of tex[1], each
  * projected with its shot's aim matrix; a shot's sprites share a base angle (i * 0x1850 + (i % 3) * 0x850) that turns

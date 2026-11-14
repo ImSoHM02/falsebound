@@ -1,4 +1,4 @@
-/* Retargeted from fx_vz069_water_draw (same code at other offsets and constants). */
+/* Same code as fx_vz069_water_draw, with other field offsets and constants. */
 /*
  * Draws z069's water surface (fx_vz069_water_place): 16 x 16 quads, each first as a textured quad (tex[3], blend
  * mode 1, colour wcol with the corner alphas, the texture tiled twice and scrolled by 0.01 per frame), then as a

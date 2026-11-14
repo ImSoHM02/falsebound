@@ -1,4 +1,4 @@
-/* Retargeted from fx_sprites64_draw (same code at other offsets and constants). */
+/* Same code as fx_sprites64_draw, with other field offsets and constants. */
 /*
  * Draws the 64 glow sprites of fx_motes64_place while their progress is inside (0, 0x4000): the point is moved
  * to view space and the quad is a square of the stored glow size turned by an angle that depends on the mote

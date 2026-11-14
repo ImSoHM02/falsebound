@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl_c_draw (same code at other offsets and constants). */
+/* Same code as fx_swirl_c_draw, with other field offsets and constants. */
 /*
  * Draws the points of the 16 C rings of the swirl whose progress is in (0, 0x4000): like ring B, but the
  * colour is the ring colour C with the ring's own alpha and only quads farther than zmin are drawn.

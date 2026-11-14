@@ -1,4 +1,4 @@
-/* Retargeted from fx_fnhelix_draw (same code at other offsets and constants). */
+/* Same code as fx_fnhelix_draw, with other field offsets and constants. */
 /*
  * z088 variant: the second helix is left out while ke4 + 1 < ke8 (the original's loop count).
  * Draws the two helices of a funnel (fx_funnel_helix2 placed the 64 points each) while the first one is live:

@@ -1,4 +1,4 @@
-/* Retargeted from fx_scrgrid_draw (same code at other offsets and constants). */
+/* Same code as fx_scrgrid_draw, with other field offsets and constants. */
 /* z171: matrix at +0x4C0 and tables at +0x508 (the object's g[4][16][33]), texture mode 8. */
 /*
  * Screen-space grid of the b032 family (fn_82_23C8, 5 modules): a 16 x 32 mesh of textured quads round the

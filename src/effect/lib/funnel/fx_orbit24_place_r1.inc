@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit24_place (same code at other offsets and constants). */
+/* Same code as fx_orbit24_place, with other field offsets and constants. */
 /*
  * The 24 orbiting streams of fx_orbit64b_place_r5 at the layout of z299 and z257: 11 points per stream, each shifted by
  * the work area's centre (PSVECAdd), the glow size always 4 (stored before the point), the radius scale a work field.

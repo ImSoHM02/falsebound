@@ -1,4 +1,4 @@
-/* Retargeted from fx_volley_disc_draw (same code at other offsets and constants). */
+/* Same code as fx_volley_disc_draw, with other field offsets and constants. */
 /*
  * Draws the disc of every shot of the volley family while the shot runs (progress inside (0, 0x8000)): the disc
  * centre is projected with the shot's aim matrix, then two rings of 17 points (radius size[0] and size[1], turned by

@@ -104,9 +104,8 @@ static inline s16 fx_find_free_rkt_beam(FxRktBeam* p, s32 n)
 static B161Work* fx_b161_last;
 
 /*
- * Initialised statics go to .rodata, as writable objects: the colour tables of _unresolved are not const (a const
- * static's load would be moved above the field stores before it; the retail spawn blocks keep it behind them), yet
- * they sit in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). The pragma also sends
+ * Initialised statics go to .rodata: the colour tables of _unresolved are writable (not const) objects that the
+ * original build keeps in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). The pragma also sends
  * uninitialised statics to .rodata, which is why it comes after fx_b161_last. MWCC only.
  */
 #ifdef __MWERKS__

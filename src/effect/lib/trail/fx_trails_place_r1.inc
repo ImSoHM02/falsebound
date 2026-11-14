@@ -1,4 +1,4 @@
-/* Retargeted from fx_trails_place (same code at other offsets and constants). */
+/* Same code as fx_trails_place, with other field offsets and constants. */
 /*
  * Positions of the 5 points of each of the 128 trails (FxTrailWork /
  * FxTrailScratch). Trail e has a progress value prog[e]; point k lags behind

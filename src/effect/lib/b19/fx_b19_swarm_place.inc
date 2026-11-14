@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm128b_place (same code at other offsets and constants). */
+/* Same code as fx_swarm128b_place, with other field offsets and constants. */
 /*
  * The 128-spark swarm of fx_swarm128_place with the sparks' origins reset to a point of the work area (+0x138, the
  * attachment point FxB19Work.tip; the library body takes the scratch's +4)

@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl_b_draw (same code at other offsets and constants). */
+/* Same code as fx_swirl_b_draw, with other field offsets and constants. */
 /*
  * Draws the points of the 32 B rings of the swirl whose progress is in (0, 0x4000): every point is a textured
  * square (one of three cells of the texture, by point and ring number), moved to view space, turned by an

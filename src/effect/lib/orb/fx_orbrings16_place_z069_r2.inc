@@ -1,5 +1,5 @@
-/* Retargeted from fx_orbrings16_place_z069 (same code at other offsets and constants). */
-/* Retargeted from fx_orbrings16_place (same code at other offsets and constants). */
+/* Same code as fx_orbrings16_place_z069, with other field offsets and constants. */
+/* Same code as fx_orbrings16_place, with other field offsets and constants. */
 /*
  * Places the 16 rings of 16 orbs of the b078 family (b078, b106, b164): ring i has the progress prog[i]
  * (clamped to 0..0x4000); its centre is moved off the effect position by kB4 * kB8 / 16384 in the direction

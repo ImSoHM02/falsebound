@@ -1,4 +1,4 @@
-/* Retargeted from fx_helix64b_draw (same code at other offsets and constants). */
+/* Same code as fx_helix64b_draw, with other field offsets and constants. */
 /*
  * Draws the helix of fx_helix64b_place while it is live: the helix origin is moved to view space and every
  * one of the 64 points becomes a textured strip from the origin to the point (fx_strip_quad, widths ka / kb of

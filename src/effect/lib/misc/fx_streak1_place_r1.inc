@@ -1,4 +1,4 @@
-/* Retargeted from fx_streak1_place (same code at other offsets and constants). */
+/* Same code as fx_streak1_place, with other field offsets and constants. */
 /*
  * Places the single streak of a streak effect: the start is the effect position, the end the start plus the
  * vector from point a (0x60) to point b (0x6C) scaled by k94 (times k9c on odd frames).

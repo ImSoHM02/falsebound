@@ -1,5 +1,5 @@
-/* Retargeted from fx_wave_shape_n1 (same code at other offsets and constants). */
-/* Retargeted from fx_wave_shape (same code at other offsets and constants). */
+/* Same code as fx_wave_shape_n1, with other field offsets and constants. */
+/* Same code as fx_wave_shape, with other field offsets and constants. */
 /*
  * Cross-section of the wave ring: 33 points round a circle (angle step
  * 0x800, shifted by phase2 on odd frames). With the progress t (0..0x4000)

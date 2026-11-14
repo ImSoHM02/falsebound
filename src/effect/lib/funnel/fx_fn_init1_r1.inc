@@ -1,4 +1,4 @@
-/* Retargeted from fx_fn_init1 (same code at other offsets and constants). */
+/* Same code as fx_fn_init1, with other field offsets and constants. */
 /*
  * Start state of the first part of the funnel effect (b000, b172, b173; the part fx_fn_update runs): loads three
  * textures (the result is 5 when one is missing, else 0), resets the effect scale, and sets the constants of the

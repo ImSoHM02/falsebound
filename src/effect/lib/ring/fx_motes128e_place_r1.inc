@@ -1,4 +1,4 @@
-/* Retargeted from fx_motes128e_place (same code at other offsets and constants). */
+/* Same code as fx_motes128e_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b035 family's fountain: mote i has the time left r = 0x4000 - progress (progress
  * clamped to 0..0x4000); the radius is k2738 * (1 - cos(r)), the point is on the sphere round the scratch's origin

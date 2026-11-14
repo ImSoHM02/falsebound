@@ -1,4 +1,4 @@
-/* Retargeted from fx_fn_init2b (same code at other offsets and constants). */
+/* Same code as fx_fn_init2b, with other field offsets and constants. */
 /*
  * Restart of the second part of the funnel effect (frame 0x37 of b000, b172, b173): the same fields as
  * fx_fn_init2 without the textures, with the larger sparks and the faster streams of the second phase.

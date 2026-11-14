@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64b_place (same code at other offsets and constants). */
+/* Same code as fx_orbit64b_place, with other field offsets and constants. */
 /*
  * The 64 orbiting streams of fx_orbit64_place at the offsets of the b032 family: the shell scale is
  * k2454 * k2218 / k2224, every point is also moved by the vector k30 / k34 / k38 scaled by kfc / 16384, the

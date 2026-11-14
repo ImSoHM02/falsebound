@@ -1,4 +1,4 @@
-/* Retargeted from fx_pairs128_place (same code at other offsets and constants). */
+/* Same code as fx_pairs128_place, with other field offsets and constants. */
 /*
  * Places the 128 spark pairs of the b001 family's burst: spark i has the progress prog[i] (a spark at 0 restarts
  * at the work area's source point); its two points are on a sphere round the start (radius k26E4 * progress /

@@ -1,4 +1,4 @@
-/* Retargeted from fx_sparks128_draw (same code at other offsets and constants). */
+/* Same code as fx_sparks128_draw, with other field offsets and constants. */
 /*
  * Draws the 128 glow sprites of a spark swarm while their progress is inside (0, 0x4000): every spark is a square of
  * its stored glow size turned by an angle that depends on its number (modulo 3), its index and the spin * frame

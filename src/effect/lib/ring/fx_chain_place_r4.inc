@@ -1,4 +1,4 @@
-/* Retargeted from fx_chain_place (same code at other offsets and constants). */
+/* Same code as fx_chain_place, with other field offsets and constants. */
 /*
  * Places the points of the chain effect: point j of chain i lies on the line from the chain's start point to the
  * end point at the fraction prog / 0x4000 (progress clamped to 0..0x4000). The two ribbon widths of a point are

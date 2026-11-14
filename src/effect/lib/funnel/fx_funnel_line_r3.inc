@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_line (same code at other offsets and constants). */
+/* Same code as fx_funnel_line, with other field offsets and constants. */
 /*
  * The 9 points of the funnel's axis: start = p60 + dir * t84 / 16384
  * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *

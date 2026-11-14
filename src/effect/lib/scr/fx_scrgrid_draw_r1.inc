@@ -1,4 +1,4 @@
-/* Retargeted from fx_scrgrid_draw (same code at other offsets and constants). */
+/* Same code as fx_scrgrid_draw, with other field offsets and constants. */
 /*
  * Screen-space grid of the b032 family (fn_82_23C8, 5 modules): a 16 x 32 mesh of textured quads round the
  * projected anchor point (s->pt). The offsets are four tables of 16 rows x 33 columns (g[0]/g[1]: x and y of

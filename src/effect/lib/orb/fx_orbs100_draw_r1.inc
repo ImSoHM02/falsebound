@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbs100_draw (same code at other offsets and constants). */
+/* Same code as fx_orbs100_draw, with other field offsets and constants. */
 /*
  * Draws the 10 x 10 orbs of the b164 family as rotated textured squares: row i is drawn while its progress
  * counter is inside (0, 0x4000), with the row's alpha and the work colour; every orb is moved to view space and

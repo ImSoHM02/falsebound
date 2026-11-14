@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_rings16 (same code at other offsets and constants). */
+/* Same code as fx_wave_rings16, with other field offsets and constants. */
 /* z061: the copied point sits at +0x78 of each 0xCC-byte record (b018: +0x34). */
 /*
  * The 16 rings of the wave field: ring e copies a position from its scratch

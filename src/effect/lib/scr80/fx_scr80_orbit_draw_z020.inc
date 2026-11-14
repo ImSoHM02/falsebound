@@ -1,4 +1,4 @@
-/* Retargeted from fx_scr80_orbit_draw (same code at other offsets and constants). */
+/* Same code as fx_scr80_orbit_draw, with other field offsets and constants. */
 /*
  * The stream drawing of fx_orbit64b_draw for the scr80 family (fx_orbit64b_place_r2): 80 streams of 8 segments,
  * width at +0x24D8 (odd frames 0.3 times that), colour at +0x24DC, alpha at +0x4260 of the scratch; every strip is

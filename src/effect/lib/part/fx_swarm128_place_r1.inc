@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm128_place (same code at other offsets and constants). */
+/* Same code as fx_swarm128_place, with other field offsets and constants. */
 /*
  * Places the 128 sparks of a swarm (the b032 family; like fx_swarm256_place): spark i lies on a shell of
  * radius k3468 * sin(progress) at angles that advance by fixed steps per spark, lifted by a wobble, and is

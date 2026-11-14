@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_mesh (same code at other offsets and constants). */
+/* Same code as fx_funnel_mesh, with other field offsets and constants. */
 /*
  * The 9 x 9 grid of the funnel mesh: row m lies at the height y0 + m * dy / 8
  * where y0 = origin.z * t84 / 16384 (t84 clamped to 0..0x4000) and dy = origin.z *

@@ -1,4 +1,4 @@
-/* Retargeted from fx_rings2_pair_place (same code at other offsets and constants). */
+/* Same code as fx_rings2_pair_place, with other field offsets and constants. */
 /*
  * Places one group of 2 concentric circles of 17 points (as x and z): the origin is the scratch's end point
  * (+4), the radius is kA * tab[idx] / 16384, the second circle is k20C times larger (its radius is stored) and both

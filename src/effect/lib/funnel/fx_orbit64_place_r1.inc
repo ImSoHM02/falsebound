@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbit64_place (same code at other offsets and constants). */
+/* Same code as fx_orbit64_place, with other field offsets and constants. */
 /*
  * Places the 64 orbiting streams of a funnel (7 points each): stream i has the lap count laps[i] and the
  * progress prog[i] (the points lag the progress by `rate` each); the point is on a shell whose radius and

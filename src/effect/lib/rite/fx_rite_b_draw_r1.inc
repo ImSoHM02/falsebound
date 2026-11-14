@@ -1,4 +1,4 @@
-/* Retargeted from fx_rite_b_draw (same code at other offsets and constants). */
+/* Same code as fx_rite_b_draw, with other field offsets and constants. */
 /*
  * Draws the two spiralling bands of the rite (fx_rite_b_place): each band origin is moved to view space; the
  * first circle is drawn as eight quads (the origin in colour 1, the rim in colour 2), the ring between the two

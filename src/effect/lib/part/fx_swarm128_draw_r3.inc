@@ -1,4 +1,4 @@
-/* Retargeted from fx_swarm128_draw (same code at other offsets and constants). */
+/* Same code as fx_swarm128_draw, with other field offsets and constants. */
 /*
  * Draws the live sparks of the 128-spark swarm (fx_swarm128_place): each is a textured square round its
  * projected position, turned by an angle that grows with the tick, the spark number and its place in a group of

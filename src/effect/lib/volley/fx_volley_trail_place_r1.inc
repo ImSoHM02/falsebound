@@ -1,4 +1,4 @@
-/* Retargeted from fx_volley_trail_place (same code at other offsets and constants). */
+/* Same code as fx_volley_trail_place, with other field offsets and constants. */
 /*
  * Places the 32 trail sprites of every shot of the volley family: sprite j of shot i drifts out of the point where
  * the shot's disc was when the sprite (re)started (org) on a sphere whose radius grows with its progress; its size

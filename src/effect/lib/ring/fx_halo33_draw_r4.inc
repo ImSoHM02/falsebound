@@ -1,4 +1,4 @@
-/* Retargeted from fx_halo33_draw (same code at other offsets and constants). */
+/* Same code as fx_halo33_draw, with other field offsets and constants. */
 /*
  * Draws the halo of fx_halo33_place while its progress (0x7F0) is in (0, 0x4000): the halo centre is moved to
  * view space and a band of 32 quads between the two circles is drawn, from nothing on the outer circle to

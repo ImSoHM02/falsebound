@@ -1,4 +1,4 @@
-/* Retargeted from fx_mb_draw (same code at other offsets and constants). */
+/* Same code as fx_mb_draw, with other field offsets and constants. */
 /*
  * Draws the shell of the motes burst (FxMbWork): 16 rings of 32 segments round the projected origin (`s->org`) as
  * textured quads. Ring 0 is a fan: 16 quads of two segments each (the origin and points i, i + 1, i + 2 of the ring);

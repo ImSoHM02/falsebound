@@ -1,4 +1,4 @@
-/* Retargeted from fx_fn_init2 (same code at other offsets and constants). */
+/* Same code as fx_fn_init2, with other field offsets and constants. */
 /*
  * Start state of the second part of the funnel effect (b000, b172, b173; the part fx_fn_update2 runs): loads five
  * textures (the result is 5 when one is missing, else 0), sets the stage, the sizes, rates and colours of the

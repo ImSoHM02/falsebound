@@ -1,4 +1,4 @@
-/* Retargeted from fx_sphere32_place (same code at other offsets and constants). */
+/* Same code as fx_sphere32_place, with other field offsets and constants. */
 /*
  * Places the 32 points of a shell round the start point (like fx_sphere64_place): radius kBAC * progress / 16384
  * (1.2 times larger on even frames), two angle seeds that advance by fixed steps per point; while w->mode is

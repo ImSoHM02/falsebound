@@ -1,6 +1,6 @@
-/* Retargeted from fx_fnhelix_draw_n4 (same code at other offsets and constants). */
-/* Retargeted from fx_fnhelix_draw_n3 (same code at other offsets and constants). */
-/* Retargeted from fx_fnhelix_draw (same code at other offsets and constants). */
+/* Same code as fx_fnhelix_draw_n4, with other field offsets and constants. */
+/* Same code as fx_fnhelix_draw_n3, with other field offsets and constants. */
+/* Same code as fx_fnhelix_draw, with other field offsets and constants. */
 /*
  * Draws the two helices of a funnel (fx_funnel_helix2 placed the 64 points each) while the first one is live:
  * the helix origin is moved to view space and every point becomes a textured strip from the origin to the point

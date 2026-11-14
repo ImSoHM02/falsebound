@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_fields (same code at other offsets and constants). */
+/* Same code as fx_wave_fields, with other field offsets and constants. */
 /*
  * The 16 shape rings of the wave field: first copies the position of every
  * live source (active[e] == 1) from its scratch record and marks it valid;

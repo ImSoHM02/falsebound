@@ -1,4 +1,4 @@
-/* Retargeted from fx_swirl_cyl_draw (same code at other offsets and constants). */
+/* Same code as fx_swirl_cyl_draw, with other field offsets and constants. */
 /*
  * Draws the two cylinders of the swirl (fx_swirl_cyl_place) once the phase is above 0: 32 x 12 quads of the
  * outer cylinder, textured with the scrolling texture and coloured top (A) to bottom (B) with the first and

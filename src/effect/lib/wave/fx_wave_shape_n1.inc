@@ -1,4 +1,4 @@
-/* Retargeted from fx_wave_shape; unlike it, the fade is written 0x2000 - (t - 0x2000) (addi + subfic) and k, rb are declared before base, ra. */
+/* Same code as fx_wave_shape, with other field offsets and constants; the fade is written 0x2000 - (t - 0x2000). */
 /*
  * Cross-section of the wave ring: 33 points round a circle (angle step
  * 0x800, shifted by phase2 on odd frames). With the progress t (0..0x4000)

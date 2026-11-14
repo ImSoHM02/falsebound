@@ -1,4 +1,4 @@
-/* Retargeted from fx_funnel_orbs40 (same code at other offsets and constants). */
+/* Same code as fx_funnel_orbs40, with other field offsets and constants. */
 /*
  * The 40-orb variant of the funnel orbs (state at +0xB78 of the work area):
  * like fx_funnel_orbs, each orb gets two positions: the spiral point and a

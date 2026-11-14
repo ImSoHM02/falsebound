@@ -1,4 +1,4 @@
-/* Retargeted from fx_orbs3_draw (same code at other offsets and constants). */
+/* Same code as fx_orbs3_draw, with other field offsets and constants. */
 /*
  * Draws the 128 orbs of the two-layer orb effect (FxOrbs3Work / FxOrbs3Scratch) while their progress is inside
  * (0, 0x4000). Every live orb is moved to view space; the first layer (alpha1) is a square of the orb's size in

@@ -1,4 +1,4 @@
-/* Retargeted from fx_collect_targets_n (same code at other offsets and constants). */
+/* Same code as fx_collect_targets_n, with other field offsets and constants. */
 /*
  * Create-time setup of the effects that animate battle models: clears the
  * frame counter and the effect's scalars (three scales of 1.0), then lists

@@ -1,5 +1,5 @@
-/* Retargeted from fx_disc_draw_r1 (same code at other offsets and constants). */
-/* Retargeted from fx_disc_draw (same code at other offsets and constants). */
+/* Same code as fx_disc_draw_r1, with other field offsets and constants. */
+/* Same code as fx_disc_draw, with other field offsets and constants. */
 /*
  * Draws the glowing disc of the b027 family: a fan of eight quads from the projected centre to a circle of 16
  * corners (colour A in the centre, colour B at the rim) and a ring of sixteen quads from that circle to a
