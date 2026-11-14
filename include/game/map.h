@@ -50,6 +50,12 @@ extern MapPadSnap g_map_pad;
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
 #define MAPUNIT_TARGET 1       /* bit 1: has a target (moving), player and enemy units alike */
+#define MAPUNIT_DEFEATED 4     /* bit 4 (0x10): defeated (script condition 60); set when all three of its monsters are at 0 HP */
+#define MAPUNIT_PARKED 5       /* bit 5 (0x20): sent while garrisoned; queued_group/queued_index wait for map_unit_leave_base */
+#define MAPUNIT_IN_QUEUE 9     /* bit 9 (0x200): in the selection panel's send queue (MapScene.sel_queue) */
+#define MAPUNIT_CURSOR 10      /* bit 10 (0x400): highlighted by the camera's unit cycle */
+#define MAPUNIT_HOVER 11       /* bit 11 (0x800): under the pointer (map_hover_update counts these) */
+#define MAPUNIT_HILITE_UP 12   /* bit 12 (0x1000): the hover highlight pulse is brightening (cleared at the top, set at the bottom) */
 #define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
 
 /* One entry of the work stack of the collision push-out (map_push_units_apart): which unit (side, index) is being pushed. 0xFF = empty. */
