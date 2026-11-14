@@ -1384,7 +1384,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_z042_step(arg, cmd, w);
     }
-    if (ctl->frame >= 0x1E && w->stage < 1) {
+    if (ctl->frame >= 30 && w->stage < 1) {
         w->stage = 1;
     }
     if (ctl->frame >= 0x91 && w->stage < 5) {

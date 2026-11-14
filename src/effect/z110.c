@@ -95,19 +95,19 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 10 && w->stage < 1) {
         w->stage = 1;
     }
-    if (ctl->frame >= 0x14 && w->stage < 2) {
+    if (ctl->frame >= 20 && w->stage < 2) {
         w->stage = 2;
     }
-    if (ctl->frame >= 0x36 && w->stage < 3) {
+    if (ctl->frame >= 54 && w->stage < 3) {
         w->stage = 3;
     }
-    if (ctl->frame >= 0x3C && w->stage < 4) {
+    if (ctl->frame >= 60 && w->stage < 4) {
         w->stage = 4;
     }
-    if (ctl->frame >= 0x48 && w->stage < 5) {
+    if (ctl->frame >= 72 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0x96 && w->stage < 0xFFFF) {
+    if (ctl->frame >= 150 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
@@ -115,7 +115,7 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
-    if (ctl->frame >= 0xFA) {
+    if (ctl->frame >= 250) {
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {

@@ -98,7 +98,7 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0xA && o->mode < 0x10000) {
+    if (w->ctl.frame >= 10 && o->mode < 0x10000) {
         battle_model_attach_pos(t0, 0, &w->ctl.src);
         fx_orbs_step((FxOrbView*)w, cmd, o);
     }

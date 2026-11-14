@@ -109,7 +109,7 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     if (w->ctl.frame >= 0x43 && d->on[0] < 13) {
         d->on[0]++;
     }
-    if (w->ctl.frame >= 0x32 && d->stage < 0x10000) {
+    if (w->ctl.frame >= 50 && d->stage < 0x10000) {
         fx_duet_step(&w->ctl, cmd, d);
     }
     if (w->ctl.frame >= 0x47 && d->stage < 5) {

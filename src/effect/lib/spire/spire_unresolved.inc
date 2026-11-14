@@ -57,10 +57,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
         ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
         ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-        if (ctl->frame >= 0xA && w->stage < 0x10000) {
+        if (ctl->frame >= 10 && w->stage < 0x10000) {
             SPIRE_UPD(ctl, cmd, w);
         }
-        if (ctl->frame >= 0xA && w->stage < 1) {
+        if (ctl->frame >= 10 && w->stage < 1) {
             w->stage = 1;
         }
         if (ctl->frame >= SPIRE_T_S2 && w->stage < 2) {

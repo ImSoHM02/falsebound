@@ -126,25 +126,25 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0xA && tr->mode < 0x10000) {
+    if (ctl->frame >= 10 && tr->mode < 0x10000) {
         fx_trails_step((FxTrailHost*)ctl, cmd, tr);
     }
-    if (ctl->frame >= 0xF && wv->stage < 0x10000) {
+    if (ctl->frame >= 15 && wv->stage < 0x10000) {
         fx_wave_update_z061((FxWaveCtl*)ctl, cmd, wv);
     }
-    if (ctl->frame >= 0x28 && tr->mode < 0xFFFF) {
+    if (ctl->frame >= 40 && tr->mode < 0xFFFF) {
         tr->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x32 && wv->stage < 1) {
+    if (ctl->frame >= 50 && wv->stage < 1) {
         wv->stage = 1;
     }
-    if (ctl->frame >= 0x3A && wv->stage < 2) {
+    if (ctl->frame >= 58 && wv->stage < 2) {
         wv->stage = 2;
     }
-    if (ctl->frame >= 0x3E && wv->stage < 3) {
+    if (ctl->frame >= 62 && wv->stage < 3) {
         wv->stage = 4;
     }
-    if (ctl->frame >= 0x7A && wv->stage < 0xFFFF) {
+    if (ctl->frame >= 122 && wv->stage < 0xFFFF) {
         wv->stage = 0xFFFF;
     }
     if (wv->stage == 0xFFFF) {

@@ -122,22 +122,22 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0 && ar->stage < 0x10000) {
         fx_arc_step(arg, cmd, ar);
     }
-    if (ctl->frame >= 0x19 && wv->stage < 0x10000) {
+    if (ctl->frame >= 25 && wv->stage < 0x10000) {
         fx_wave_update_b137(arg, cmd, wv);
     }
-    if (ctl->frame >= 0x78 && ar->stage < 0xFFFF) {
+    if (ctl->frame >= 120 && ar->stage < 0xFFFF) {
         ar->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x36 && wv->stage < 1) {
+    if (ctl->frame >= 54 && wv->stage < 1) {
         wv->stage = 1;
     }
-    if (ctl->frame >= 0x37 && wv->stage < 2) {
+    if (ctl->frame >= 55 && wv->stage < 2) {
         wv->stage = 2;
     }
-    if (ctl->frame >= 0x38 && wv->stage < 4) {
+    if (ctl->frame >= 56 && wv->stage < 4) {
         wv->stage = 4;
     }
-    if (ctl->frame >= 0x78 && wv->stage < 0xFFFF) {
+    if (ctl->frame >= 120 && wv->stage < 0xFFFF) {
         wv->stage = 0xFFFF;
     }
     if (wv->stage == 0xFFFF) {
