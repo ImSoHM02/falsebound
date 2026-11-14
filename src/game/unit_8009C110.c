@@ -758,7 +758,7 @@ void disc_error_draw(int disc)
         q.hdr.tex_layers = 0;
         q.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-        q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+        q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
         q.hdr.next = NULL;
 #endif
@@ -817,7 +817,7 @@ void pause_overlay_draw(void)
     q.hdr.tex_layers = 0;
     q.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-    q.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     q.hdr.next = NULL;
 #endif
@@ -1389,7 +1389,7 @@ void scene_draw_3d(void)
                         p.hdr.tex_layers = 0;
                         p.hdr.vtx_prog = 0x9D9D9D9DBULL;
 #ifdef TARGET_PC
-                        p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+                        p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
                         p.hdr.next = NULL;
 #endif
@@ -1444,7 +1444,7 @@ void scene_draw_3d(void)
                     p.hdr.tex_layers = 0;
                     p.hdr.vtx_prog = 0x9D9D9D9DBULL;
 #ifdef TARGET_PC
-                    p.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+                    p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
                     p.hdr.next = NULL;
 #endif
