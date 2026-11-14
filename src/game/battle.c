@@ -1,8 +1,8 @@
 /*
  * The number helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format before the floats in their
  * definitions (ui.h), but the original's calls evaluate the float arguments first: their literals enter the .rodata pool before
- * the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build declares them with the floats first (same registers:
- * floats in f1-f5, colour/alpha in r4, format in r5) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...),
+ * the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build declares them with the floats first (the same
+ * argument registers either way: floats and integers are passed separately) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...),
  * like HUD_TEXT in hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
@@ -54,14 +54,14 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
 #undef cam_fx_start
 int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
 /* Console view of game_pad_get_stick (pad.c) returning int: the battle code reads the stick as a plain int and sign-extends it at
-   the use, so pad.h's s8 prototype (an extsb right after the call) does not match here. The value is the same: pad.c returns the
-   s8 already sign-extended in r3. On PC pad.h's prototype is used (x64 does not extend a returned s8). */
+   the use, without the sign extension right after the call that pad.h's s8 prototype implies. The value is the same: pad.c
+   returns the s8 already sign-extended. The PC build uses pad.h's prototype (x64 does not extend a returned s8). */
 #undef game_pad_get_stick
 int game_pad_get_stick(s32 port, s32 kind);
 #endif
 
 #ifdef TARGET_PC
-/* PC: where the target marker of monster `mon` of `side` was drawn (prim units, port/src/port_mouse_ui.c). */
+/* PC build: where the target marker of monster `mon` of `side` was drawn (prim units), for the mouse. */
 void port_battle_marker_note(s32 side, s32 mon, s32 x, s32 y);
 
 /* Optional hooks (battle.h); NULL keeps the original behaviour. */
@@ -3773,9 +3773,8 @@ void battle_exp_catch_up(s32 side)
 }
 
 /* @fn battle_affinity_drift */
-/* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (the original expanded this inline six times,
-   on the caller's function-scope t_/c_/r_/m_/u_: their webs share registers across the expansions; the upward sum has its own
-   u_, declared last, so the first expansion's sum keeps that name and is numbered below t_). */
+/* The affinity value aff[i] of dst moves towards the one of src by step, but not past it (expanded six times, on the caller's
+   function-scope locals t_/c_/r_/m_/u_). */
 #define BOND_MOVE(dst, src, i, step)                          \
     do {                                                      \
         t_ = (src)->aff[i];                                       \
@@ -4324,10 +4323,6 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     b->fl.slow = slow;
 }
 
-/* The scaled extents w1/w2 are the first webs of their own locals (dx/dy hold the raw
-   differences): a reused local's later web is an @ temp the allocator coalesces with the
-   max select's result, which drops one fmr. The box is padded in place (`+=`), so the adds
-   keep the field as their first operand. */
 /* @fn battle_cam_frame */
 void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
@@ -7166,7 +7161,7 @@ void battle_draw_hud(void)
                 if (model_get_center(battle_mon_model_slot(side, mon), &pos) != 0 && math_world_to_view(&pos, view, &pos, NULL) != 0) {
                     battle_draw_portrait_cell(mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z), (u8) ((b->hud_dim * 3) / 4));
 #ifdef TARGET_PC
-                    /* the mouse clicks a target marker (port/src/port_mouse_ui.c) */
+                    /* PC build: the mouse clicks a target marker */
                     port_battle_marker_note(side, mon, (s32) (633.0f * pos.x / -pos.z), (s32) (633.0f * pos.y / pos.z));
 #endif
                 }
@@ -7333,7 +7328,7 @@ s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -7731,7 +7726,7 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x9B9B9B9B;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -7788,7 +7783,7 @@ void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -7834,7 +7829,7 @@ void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x99B;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -7898,7 +7893,7 @@ s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f
     y -= 240.0f;
     prim.hdr.vtx_prog = 0x9D9DB;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -7975,7 +7970,7 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     prim.hdr.tex_layers = 0;
     prim.hdr.vtx_prog = 0x00009DB9DB9DB9DBULL;
 #ifdef TARGET_PC
-    prim.hdr.next = GFX_LINK_NULL; /* PC: 32-bit handle, see port/docs/prim-handles.md */
+    prim.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     prim.hdr.next = NULL;
 #endif
@@ -9116,8 +9111,9 @@ s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out)
 }
 
 /* @fn effect_dead_neg_one */
-/* Stand-in (fakematch class): the pool of the original has -1.0f between pi (battle_model_front_point) and 0.5f (battle_mon_edge_point), from
- * code the linker dropped or that the compiler removed. Unreferenced here; the linker drops it as well. */
+/* The original's constant pool has -1.0f between pi (battle_model_front_point) and 0.5f (battle_mon_edge_point), from code
+ * the linker dropped. Unreferenced here; the linker drops it as well.
+ * Written this way to match the original build; see docs/hard-functions.md, effect_dead_neg_one. */
 f32 effect_dead_neg_one(f32 x);
 f32 effect_dead_neg_one(f32 x)
 {

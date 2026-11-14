@@ -204,7 +204,8 @@ typedef struct BattleState {
     /* 0x3E8 */ s32 excluded;         /* monsters the target filter allowed but not picked (ORed with acting_latch and targets for the camera framing) */
     /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result; effect_slot_status / _result poll it); -1 at init */
-    /* 0x3F4 */ s32 unk3F4;           /* side of the monster whose command window is open (battle_draw_action_hud) */
+    /* 0x3F4 */ s32 unk3F4;           /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases, the side whose
+                                       command window is open (battle_draw_action_hud), the flee chance in percent (battle_flee_roll) */
     /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
     /* 0x3FC */ u8 unk3FC;
     /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (phase 0x7E, up and down; cmenu_monster_msgs idx) */
