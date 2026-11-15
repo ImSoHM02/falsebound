@@ -39,7 +39,7 @@
 #include <game/asset_path.h>
 #include <game/card_data.h>
 #include <game/sin.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 /* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse address order, see the top. */
 HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);

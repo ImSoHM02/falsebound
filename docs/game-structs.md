@@ -128,7 +128,7 @@ Decoupling update from render (for uncapped FPS):
   interpolating renderer should blend `ModelSlot` transforms (`pos/rot/scale`)
   and the HSD animation frame, not re-run logic.
 
-### Confirmed by the matched `unit_8009C110.c` (2026-10-05)
+### Confirmed by the matched `scene.c` (2026-10-05)
 
 * **`frame_retraces` is effectively constant.** `sys_core_init` boots with `flag 0x80 = 1`, `lockstep = 0`, `step = 1`; every frame ends with `sys_lockstep_set(sys_flag80_get())`, so lockstep is on from the second frame and `frame_retraces` is always `min_retraces` (2), even when a frame really took longer. A slow frame slows the game down instead of raising dt. A fixed 30 Hz tick with dt = 2 retraces is therefore faithful. Consumers: `cam_update_model_cam`, `cam_fx_update` (camera), `model_tick_anim` (model animation), `fade_update_slot` (fade).
 * **The wait** `vi_wait_frame`: `VIWaitForRetrace` until `elapsed >= min_retraces` and, under lockstep, `elapsed % min_retraces == 0` (a 3-retrace frame waits for 4). It is the only frame limiter; the port replaces it with its own pacing plus a 30 Hz tick accumulator.

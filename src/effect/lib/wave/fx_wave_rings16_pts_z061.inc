@@ -3,7 +3,7 @@
  * record, and the height scale taken from the beam length of the ring's target (s->u.hdr.mag[tg], the target index read first
  * in each ring) instead of the first record's k24. Otherwise fx_wave_rings16_pts' body (a0 = e * 0x9235, t3 = tt * 3).
  */
-typedef struct FxWaveWork_z061pts {
+typedef struct FxWaveRings16PtsZ061Work {
     /* 0x000 */ u8 pad0[0x198];
     /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
     /* 0x1D8 */ u8 pad1D8[0x1E0 - 0x1D8];
@@ -15,9 +15,9 @@ typedef struct FxWaveWork_z061pts {
     /* 0x3EC */ u8 pad3EC[0x3F8 - 0x3EC];
     /* 0x3F8 */ f32 rr;
     /* 0x3FC */ f32 amp_r;
-} FxWaveWork_z061pts;
+} FxWaveRings16PtsZ061Work;
 
-typedef struct FxWaveScratch_z061pts {
+typedef struct FxWaveRings16PtsZ061Scratch {
     union {
         struct {
             /* 0x00 */ u8 pad0[0x54];
@@ -29,9 +29,9 @@ typedef struct FxWaveScratch_z061pts {
             /* 0x84 */ u8 pad84[0xCC - 0x84];
         } rec[16];
     } u;
-} FxWaveScratch_z061pts;
+} FxWaveRings16PtsZ061Scratch;
 
-static void fx_wave_rings16_pts_z061(void* unused, FxWaveWork_z061pts* w, FxWaveScratch_z061pts* s)
+static void fx_wave_rings16_pts_z061(void* unused, FxWaveRings16PtsZ061Work* w, FxWaveRings16PtsZ061Scratch* s)
 {
     f32 y;
     f32 x;

@@ -63,7 +63,7 @@ typedef struct FxWaveTblScratch {
 /* The module's own starts (fx_arc_init_b137 at @text 0x410, fx_wave_init_b137 at @text 0x7F8) are compiled after
  * _unresolved: the wave start's 32.0 ends the pool. */
 static s32 fx_arc_init_b137(FxWaveCtl* ctl, s32 cmd, FxArcWork* w);
-static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w);
+static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w);
 
 /*
  * The effect function of b137: the start runs the wave start (fx_wave_init_b137) and the arc start
@@ -80,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
-    FxWaveWork_b137* wv = (FxWaveWork_b137*)(ctl + 1);
+    FxWaveB137Work* wv = (FxWaveB137Work*)(ctl + 1);
     FxArcWork* ar = (FxArcWork*)(wv + 1);
     Vec dir;
     s32 t0;

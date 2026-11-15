@@ -21,8 +21,8 @@
 #include <game/sound_if.h>
 #include <game/text.h>
 #include <game/thp.h>
-#include <game/unit_8009C110.h>
-#include <game/unit_800A2BA8.h>
+#include <game/scene.h>
+#include <game/particle_init.h>
 
 /* Quiets audio and video before a reset: stream volume 0, GX drawn out, a black screen, one retrace. */
 void game_shutdown(void)

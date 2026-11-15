@@ -2,7 +2,7 @@
  * b137's copy of fx_wave_fields: twelve fields at b137's offsets; a source position is copied only once (while its
  * valid flag is still 0).
  */
-typedef struct FxWaveWork_b137f {
+typedef struct FxWaveFieldsB137Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x38 - 0x24];
@@ -16,9 +16,9 @@ typedef struct FxWaveWork_b137f {
     /* 0x448 */ u8 al578[12];
     /* 0x454 */ s32 phase588;
     /* 0x458 */ s32 prog58c[12];
-} FxWaveWork_b137f;
+} FxWaveFieldsB137Work;
 
-typedef struct FxWaveScratch_b137f {
+typedef struct FxWaveFieldsB137Scratch {
     /* 0x0000 */ struct {
         u8 pad0[0x34];
         Vec v34;
@@ -28,9 +28,9 @@ typedef struct FxWaveScratch_b137f {
     /* 0x1684 */ f32 shape_sin[12][2][33];
     /* 0x22E4 */ f32 shape_cos[12][2][33];
     /* 0x2F44 */ u8 shape_alpha16[12];
-} FxWaveScratch_b137f;
+} FxWaveFieldsB137Scratch;
 
-static void fx_wave_fields_b137(void* unused, FxWaveWork_b137f* w, FxWaveScratch_b137f* s)
+static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFieldsB137Scratch* s)
 {
     s32 base;
     s32 e;

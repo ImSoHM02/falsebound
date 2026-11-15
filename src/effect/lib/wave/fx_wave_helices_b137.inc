@@ -3,7 +3,7 @@
  * mark is still 0), and each helix records in the scratch whether it is live (progress not negative). One point counter from 7 runs
  * on across the helices, as in fx_wave_helices.
  */
-typedef struct FxWaveWork_b137h {
+typedef struct FxWaveHelicesB137Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x38 - 0x24];
@@ -18,9 +18,9 @@ typedef struct FxWaveWork_b137h {
     /* 0x578 */ f32 amp16[12];
     /* 0x5A8 */ u8 pad5A8[0x65D - 0x5A8];
     /* 0x65D */ u8 alpha31;
-} FxWaveWork_b137h;
+} FxWaveHelicesB137Work;
 
-typedef struct FxWaveScratch_b137h {
+typedef struct FxWaveHelicesB137Scratch {
     /* 0x0000 */ struct {
         u8 pad0[0x34];
         Vec v34;
@@ -30,9 +30,9 @@ typedef struct FxWaveScratch_b137h {
     /* 0x2F50 */ Vec helix[12][32];
     /* 0x4150 */ s32 live[12];
     /* 0x4180 */ u8 helix_alpha[12];
-} FxWaveScratch_b137h;
+} FxWaveHelicesB137Scratch;
 
-static void fx_wave_helices_b137(void* unused, FxWaveWork_b137h* w, FxWaveScratch_b137h* s)
+static void fx_wave_helices_b137(void* unused, FxWaveHelicesB137Work* w, FxWaveHelicesB137Scratch* s)
 {
     s32 spin;
     s32 e;

@@ -115,7 +115,7 @@ GAME_STATIC_ASSERT(assert_GameSysState_min_retraces, GAME_OFFSETOF(GameSysState,
 GAME_STATIC_ASSERT(assert_GameSysState_fade_level, GAME_OFFSETOF(GameSysState, fade_level) == 0xC4);
 
 /*
- * The system state (0x801BBC70). Defined in game/unit_8009C110.c.
+ * The system state (0x801BBC70). Defined in game/scene.c.
  */
 extern GameSysState g_sys;
 

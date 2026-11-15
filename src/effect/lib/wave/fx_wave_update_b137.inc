@@ -4,10 +4,10 @@
  * (life - step) instead of restarting at 0; a ring turns its field on when its life first passes 0x4000, and its helix
  * on the next time; at the end only the rings and the fields are counted (fin == 2), the helices stop by themselves.
  */
-static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
+static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
-    FxWaveScratch_b137 sc;
+    FxWaveB137Scratch sc;
     Vec delta;
     HSD_LightPointDesc desc;
     Mtx m4;
@@ -65,9 +65,9 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
     }
     ctl->flags = 0;
     fx_wave_twist12_b137(ctl, w, (FxWaveScratch*)&sc);
-    fx_wave_rings12_b137(ctl, (struct FxWaveWork_b137r*)w, (struct FxWaveScratch_b137r*)&sc);
-    fx_wave_fields_b137(ctl, (struct FxWaveWork_b137f*)w, (struct FxWaveScratch_b137f*)&sc);
-    fx_wave_helices_b137(ctl, (struct FxWaveWork_b137h*)w, (struct FxWaveScratch_b137h*)&sc);
+    fx_wave_rings12_b137(ctl, (struct FxWaveRings12B137Work*)w, (struct FxWaveRings12B137Scratch*)&sc);
+    fx_wave_fields_b137(ctl, (struct FxWaveFieldsB137Work*)w, (struct FxWaveFieldsB137Scratch*)&sc);
+    fx_wave_helices_b137(ctl, (struct FxWaveHelicesB137Work*)w, (struct FxWaveHelicesB137Scratch*)&sc);
     fx_wave_table_v((s32)ctl, (struct FxWaveTblWork*)w, (struct FxWaveTblScratch*)&sc);
     fx_wave_ring_r1((FxWaveOuter*)ctl, (struct FxWaveRingR1Work*)w, (struct FxWaveRingR1Scratch*)&sc);
     fx_halo33_place_r3(ctl, (struct FxHalo33PlaceR3Work*)w, (struct FxHalo33PlaceR3Scratch*)&sc);

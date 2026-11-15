@@ -452,6 +452,10 @@ MARK_RE = re.compile(r"^(?:#include \"effect/lib/[^\"]+\" )?/\* @text 0x([0-9A-F
 
 ENTRY_POINTS = ("_prolog", "_epilog", "_unresolved")
 
+# Modules whose source places some bodies away from their @text line by hand (a body included later in the
+# file, or a module-specific .inc at a shared body's offset, for pool or source order): --sync leaves them alone.
+SYNC_SKIP = frozenset({"z034", "z042", "z069", "z121", "z151", "z163", "z181", "z271"})
+
 
 def module_c_template(name: str, head: str) -> List[str]:
     lines = [
@@ -493,6 +497,8 @@ def sync_module(name: str, funcs, lib_of: Dict[str, str], init: bool) -> bool:
         text += [want[o] for o in sorted(entry)]
         path.write_bytes(("\n".join(text) + "\n").encode())
         return True
+    if name in SYNC_SKIP:
+        return False
     old = path.read_text().replace("\r", "")
     out = []
     seen = set()

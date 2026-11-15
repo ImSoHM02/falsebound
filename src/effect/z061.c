@@ -89,7 +89,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
-    FxWaveWork_z061* wv = (FxWaveWork_z061*)(ctl + 1);
+    FxWaveZ061Work* wv = (FxWaveZ061Work*)(ctl + 1);
     FxTrailWork* tr = (FxTrailWork*)(wv + 1);
     Vec dir;
     s32 i;

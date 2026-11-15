@@ -7,10 +7,11 @@
  */
 #include <game/card_data.h>
 #include <stdlib.h>
+#include <game/align.h>
 #include <game/asset_path.h>
 #include <game/battle.h>
 #include <game/sound_if.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <sound/driver.h>
 
 /* HSD_Rand (sysdolphin/baselib/random.c): random.h is not included because it brings Runtime/platform.h, whose MIN, MAX and
@@ -86,7 +87,7 @@ u8* game_get_backup_block(u32* size)
     GameData* g = &g_game;
 
     if (size != NULL) {
-        *size = ((u8*) g->player.slot - (u8*) g->skill_cards + 0x1F) & ~0x1F;
+        *size = ALIGN32((u8*) g->player.slot - (u8*) g->skill_cards);
     }
     return g->skill_cards;
 }
@@ -96,7 +97,7 @@ GameData* game_get_save_payload(u32* size)
     GameData* g = &g_game;
 
     if (size != NULL) {
-        *size = ((u8*) g->player.slot - (u8*) g + 0x1F) & ~0x1F;
+        *size = ALIGN32((u8*) g->player.slot - (u8*) g);
     }
     return g;
 }

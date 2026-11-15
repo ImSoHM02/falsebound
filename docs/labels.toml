@@ -24,7 +24,7 @@ schema = 1
 id = 0x1000
 label = "Stop all music (fade 0.5 s)"
 source = "code"
-note = "fades stream voices 0-5 out over 500 ms and stops them; scene switch to -1/-2; code unit_8009C110.c"
+note = "fades stream voices 0-5 out over 500 ms and stops them; scene switch to -1/-2; code scene.c"
 
 [[sound_event]]
 id = 0x1001
@@ -45,7 +45,7 @@ id = 0x1003
 label = "Hub and Team Make Up theme"
 source = "code"
 streams = [6, 7]
-note = "hub_enter and the switch to scene 2; research title \"World Map Menu\"; missions 53 scripts; code hub.c,unit_8009C110.c"
+note = "hub_enter and the switch to scene 2; research title \"World Map Menu\"; missions 53 scripts; code hub.c,scene.c"
 
 [[sound_event]]
 id = 0x1004
@@ -388,7 +388,7 @@ note = "cut-scenes 2,32"
 id = 0x1036
 label = "Fade out music (2 s)"
 source = "code"
-note = "voices 4-5 to 0 over 2 s, then stop; missions 26 scripts; cut-scenes 2,4,7,8,9,15,16,17,20,22,23,24,25,31,32,34,35,36,37,38,39,40,41,43,44; code hub.c,unit_8009C110.c,title.c"
+note = "voices 4-5 to 0 over 2 s, then stop; missions 26 scripts; cut-scenes 2,4,7,8,9,15,16,17,20,22,23,24,25,31,32,34,35,36,37,38,39,40,41,43,44; code hub.c,scene.c,title.c"
 
 [[sound_event]]
 id = 0x1037

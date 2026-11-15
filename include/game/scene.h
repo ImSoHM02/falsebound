@@ -3,7 +3,7 @@
  *
  * Original work for this project (docs/game-structs.md).
  *
- * Functions of game/unit_8009C110.c (0x8009C110-0x8009F10C): the scene
+ * Functions of game/scene.c (0x8009C110-0x8009F10C): the scene
  * switcher and its per-scene dispatchers, the system flag accessors, the debug
  * menu, the pause and disc error screens and the frame present/wait functions
  * that main() calls every frame. GameSysState (the state these functions read
@@ -16,8 +16,8 @@
  * GameSysState.min_retraces vertical retraces and sys_frame_retraces_set records how many
  * actually passed (GameSysState.frame_retraces).
  */
-#ifndef GAME_UNIT_8009C110_H
-#define GAME_UNIT_8009C110_H
+#ifndef GAME_SCENE_H
+#define GAME_SCENE_H
 
 #include <dolphin/types.h>
 
@@ -113,4 +113,4 @@ void dbg_format_value(int index, int size, char* buf); /* formats debug_var[inde
 void dbg_menu_draw(void);                /* scene -1 HUD pass: draws the debug menu */
 void sys_core_init(void);                /* initialises the system state and installs the VI retrace callback */
 
-#endif /* GAME_UNIT_8009C110_H */
+#endif /* GAME_SCENE_H */

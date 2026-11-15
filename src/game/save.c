@@ -7,6 +7,7 @@
 #include <dolphin/card.h>
 #include <dolphin/gx/GXStruct.h>
 #include <game/dvd_file.h>
+#include <game/align.h>
 #include <game/game.h>
 #include <game/pad.h>
 #include <game/save.h>
@@ -16,7 +17,7 @@
 #include <game/hud.h>
 #include <game/text.h>
 #include <game/ui.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
@@ -38,8 +39,6 @@ typedef struct SaveComments {
 static const SaveName save_name = { "Yu_Gi_Oh_FK" };
 static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingdom" } };
 
-/* Round a pointer up to the next 32-byte boundary (the CARD calls need 32-byte aligned buffers). */
-#define ROUND_UP32(p) (((uintptr_t)(p) + 0x1F) & ~0x1F)
 #define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
 /* Non-zero while the card is being created or written; main then blocks the soft reset. */

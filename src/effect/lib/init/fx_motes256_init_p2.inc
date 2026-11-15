@@ -5,7 +5,7 @@
  * mote its start progress (-i * 0x4000 / 256: the motes follow each other), lap counter 0 and alpha 0, then sets
  * the group's constants (rates, sizes, colour).
  */
-typedef struct FxMotes256Work_p2 {
+typedef struct FxMotes256InitP2Work {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ u8 pad4[0xC];
     /* 0x010 */ s32 prog[256];
@@ -26,9 +26,9 @@ typedef struct FxMotes256Work_p2 {
     /* 0x1240 */ f32 f1240;
     /* 0x1244 */ u8 col[4];
     /* 0x1248 */ u8 alpha[256];
-} FxMotes256Work_p2;
+} FxMotes256InitP2Work;
 
-static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256Work_p2* w)
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, FxMotes256InitP2Work* w)
 {
     int i;
 

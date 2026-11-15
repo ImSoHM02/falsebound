@@ -137,11 +137,11 @@ Ids 4, 7 and 9 have no handlers. The game starts in scene 8. From there, story m
 challenge mode pushes scene 2. The hub pushes 1 (card menu), pushes 6 (start a mission) or replaces itself with 8. The map pushes
 3 and ends by popping back to the hub. Scene 2 pushes 3 and pops back for the next round, and scene 3 pops.
 
-Details: [game-structs.md](game-structs.md) section 3, [unit_8009C110.h](../include/game/unit_8009C110.h).
+Details: [game-structs.md](game-structs.md) section 3, [scene.h](../include/game/scene.h).
 
 #### 1.5.1 The debug menu (scene -1) and how it is reached
 
-**Retail cannot reach it** (checked 2026-10-21 against the original asm). `g_sys` is referenced only by `unit_8009C110.c`, and the
+**Retail cannot reach it** (checked 2026-10-21 against the original asm). `g_sys` is referenced only by `scene.c`, and the
 only stores to its scene fields (`cur_scene` +0xB9, `next_scene` +0xBA, `next_op` +0xBB, `scene_stack` +0xA8) are in
 `scene_switch`, the three `scene_request_*` functions and `sys_core_init` (which writes -3). Every caller passes a constant (1, 2,
 3, 5, 6 or 8) except the menu itself (`scene_request_push(id, 0)` with its own row id), and `scene_request_pop` takes its target from
@@ -414,7 +414,7 @@ stores four RGB5A3 entries into the frame's palette data in place (and sets its 
 entries 0, 14 and 15 of the font's. The defaults (an argument of -1) are entry 0 = 0 (transparent), 1 = `0x386C` (a purple, alpha 3 of 7:
 the windows are translucent and the scene shows through), 2 = `0xDAFA` (a light lavender), 3 = `0xFFFF` (white); the font's 14 = `0x800C`
 (dark navy, the text's outline) and 15 = `0xFFFF`. The hub, the map, the battle, the card menu and the event layer all set these same
-values on entry; `unit_8009C110.c` saves the entries with the `get` functions, changes the font's 15 to `0xF800` (red) for a while and
+values on entry; `scene.c` saves the entries with the `get` functions, changes the font's 15 to `0xF800` (red) for a while and
 puts the saved values back.
 
 **The HUD's ruled lines and selection frames are textured GX lines (2026-10-30).** `hud_draw_trail` draws a `HudTrail` as line segments
@@ -2208,7 +2208,7 @@ missions' scripts gave and took away (opcodes 35, 36 and 42), what their rewards
 
 **`GameData.flags` (+0x254; every set, clear and test in the game, sound and effect code; 2026-10-28).** It is read and written
 only through `game_get_flags` / `game_set_flags` ([card_data.c](../src/game/card_data.c)); the callers are all in `hub.c`, `map.c`,
-`card_data.c` and the debug menu (`unit_8009C110.c`); no sound or effect code touches it. The whole word is cleared
+`card_data.c` and the debug menu (`scene.c`); no sound or effect code touches it. The whole word is cleared
 (`game_set_flags(0)`) by `game_data_init` (new game), `game_next_hero_setup` (the next hero's story), `map_update` when a won
 mission advances (bit 29 of `MapScene.flags`, 3.5) and `scene_neg_update` (debug rows 4, 5 and 6 when A starts a test set-up). A lost
 mission pops the map without clearing it. The word is inside the saved part (`0x000`-`0x114C`), so a save keeps it: hub saves (Z)
@@ -2783,7 +2783,7 @@ The three `MissionDef` fields after `stage` drive the unit screen before a missi
 |---|---|---|
 | `unk1` (u8) | `mission_get_deploy_max` | how many of the player's units may go (the "n/max" counter, `CardMenu.deploy_max`, when the menu is the player's own pre-mission screen) |
 | `unk2` (u16) | `mission_get_allowed_mask` | the units that may be picked: bit n = the player's unit (formation) n; units without the bit are drawn dimmed and cannot be marked; `0xFFFF` = all (the retail data also has masks such as `0xFF75` with the high bits set) |
-| `required` (u16) | `mission_get_required_mask` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`unit_8009C110.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
+| `required` (u16) | `mission_get_required_mask` | the units that always go: preselected (their "GO" is drawn red), and their row in the unit menu is disabled so they cannot be taken off; the debug mission start (`scene.c`, cases 4 to 6) deploys exactly these units (all ten when the mask is 0 or the button with mask `0x20` is held) |
 
 Unit records (`UnitSetup`, also the debug duels' `BattleSetup.foe`) use these values: a marshal byte of `0x39` or more leaves the slot
 empty (the retail tables use 99 in the start units and 255 in the enemy armies; the readers only test `marshal < MARSHAL_COUNT`), and a
@@ -3147,7 +3147,7 @@ DEF; 4: -5, +200; 5-7 nothing; with the Barricade flag another +500 ATK and DEF.
 garrisoned enemy base: tier = the base's node type, side = the base's owner (the defenders), Barricade = facility 3 in either slot of
 the base. So the defenders of a base of type 0 get the largest bonus, and a Barricade adds +500 to any of them; type 5 and 6 bases give
 no tier bonus. `map_status_update` sets it the same way for the garrison base of the selected unit (with that unit's side) so that the
-status window's stats include it; `game_data_init`, the debug set-ups (`unit_8009C110.c`) and the card menu (`cmenu_load_assets`) set tier 7 (none).
+status window's stats include it; `game_data_init`, the debug set-ups (`scene.c`) and the card menu (`cmenu_load_assets`) set tier 7 (none).
 
 **How the readers use the records.** The battle (`battle.c`, the arena set-up before `battle_setup_models`) and the map (`map_stage_setup`,
 `map_env_unpack`, `map_lights_init`) read the same layout differently:
@@ -3185,7 +3185,7 @@ status window's stats include it; `game_data_init`, the debug set-ups (`unit_800
 - Every arena has scenery at all three times of day (the placements of arenas 4, 5 and 7 to 10 show their ground and buildings by
   day too). Arena 19 has none: its table entry places nothing and has no lights or fog, and `Model/BATTLE19.MRG` is empty.
 
-**Draw order of a battle.** The battle's 3D pass (`unit_8009C110.c`, the battle case before `model_blob_shadow`) queues the scenery slots
+**Draw order of a battle.** The battle's 3D pass (`scene.c`, the battle case before `model_blob_shadow`) queues the scenery slots
 0x14 to 0x27 unsorted (`model_draw_request_default(slot, 0)`, flag `0x20000`, priority -1: the ordering table's last bucket) and then the
 monster slots 0 to 0x13 sorted by the view depth of their bounds' centre times 4 (`model_draw_queue`). `gfx_replay_ot` draws the buckets
 from the last to the first and `gfx_submit_at` puts each prim at the head of its bucket, so the scenery is drawn first and in the reverse
@@ -3334,7 +3334,7 @@ envelope PObjs of up to ten envelopes; a vertex's `TEX0MTXIDX` is `30 + PNMTXIDX
 (Robotic Knight: 46 joints, 55 DObjs) have no skeleton root and hang each piece on its joint. Textures can share texel data between
 image descriptors (the title Obelisk, 0xB8: one 768x384 texel block behind seven descriptors), and non-power-of-two sizes occur on
 clamped layers. The game can hide parts of a model with a 256-bit mask over its PObjs in visiting order (`model_set_cull_flags`, masks from
-battle placements in `battle.c`, event scripts and `unit_8009C110.c`), so PObj order is part of a model's contract with the game.
+battle placements in `battle.c`, event scripts and `scene.c`), so PObj order is part of a model's contract with the game.
 
 ### 5.2 HSD archives and TPL textures
 
@@ -3596,8 +3596,8 @@ the verdicts per source site (the "console" column says what the original does w
 | `hub.c` `hub_draw_intro_text` | `0x288 / n` | proven: only under `n > 0x12` |
 | `hud.c` `hud_draw_msg2_wrapped`, `hud_draw_msg_wrapped` | `n + 1`, `n` the line count from 0 | proven: at least 1 |
 | `fade.c` `fade_update_slot` (fade alpha) | `f->max` (u8) | `GAME_DIV`: a fade slot of length 0 gives alpha 0 on the console |
-| `unit_8009C110.c` `vi_wait_frame` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
-| `unit_8009C110.c` `scene_neg_update` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
+| `scene.c` `vi_wait_frame` (frame wait) | `% min_retraces` with the lockstep flag | `GAME_MODU`: `min_retraces` is 2 by default; 0 would give remainder = elapsed and the wait would never end on the console either |
+| `scene.c` `scene_neg_update` (debug menu) | `digits`, `base`, `mul` (product of bases) of the selected variable | `GAME_MOD`/`GAME_DIVU`/`GAME_MODU` at all six; `% wrap` (always 16) and `% max` (guarded by `debug_max[id] != 0`) are left |
 | `ui.c` `ui_draw_clock` (clock) | `mb[]`, `ma[]` local arrays of 60, 3600, 43200, 12 | proven: constants kept in arrays |
 | `title.c` `title_update` | `% n`, `n` is 2 or 3 | proven |
 | `card_data.c` `marshal_grow` | `grow[k]` | already guarded (`!= 0`) |
@@ -3755,7 +3755,7 @@ Each part was built with Metrowerks CodeWarrior, a different version per library
 
 ### 8.2 What shapes the source
 
-Inline modes differ per file. Region D is mostly `-inline off`. `light.c` and `unit_8009C110.c` use `deferred`. `model.c`, `thp.c`,
+Inline modes differ per file. Region D is mostly `-inline off`. `light.c` and `scene.c` use `deferred`. `model.c`, `thp.c`,
 `ui.c`, `battle.c`, `card_menu.c` and `event.c` use `off,deferred`, which emits functions in reverse source
 order, so those files list their functions from the highest address down. All of region A uses `deferred,auto`, and the effect
 modules use `noauto` (only functions declared `inline` are inlined). The mode explains where a helper was inlined and in which

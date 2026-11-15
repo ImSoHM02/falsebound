@@ -9,7 +9,7 @@
 #include <game/gdiv.h>
 #include <game/gxstate.h>
 #include <game/text.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 /* The whole HUD screen (HUD camera: 640 x 480, origin in the middle): x0, y0, x1, y1. */
 static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };

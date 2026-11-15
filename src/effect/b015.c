@@ -27,8 +27,8 @@
 
 /* The two starts are defined after _unresolved. */
 static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w);
-struct FxMotes256Work_p2;
-static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work_p2* w);
+struct FxMotes256InitP2Work;
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256InitP2Work* w);
 
 /*
  * The effect function of b015 (z039 has the same): the controller with the two end points, the 192-spark grid part
@@ -55,7 +55,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 
     if (cmd >= 0) {
         fx_gi24_init(ctl, cmd, w);
-        fx_motes256_init_p2(ctl, cmd, (struct FxMotes256Work_p2*)m);
+        fx_motes256_init_p2(ctl, cmd, (struct FxMotes256InitP2Work*)m);
         ctl->done = 0;
         ctl->running = 0;
         ctl->frame = 0;

@@ -74,7 +74,7 @@ monster id (u8)
 Two consequences that shape the design:
 
 1. `monster_from_card_number` returns the first table entry with that card number, so duplicate card numbers are harmless for lookups.
-   The code compares loaded-model ids with `monster_card_number(id)` (battle.c:2518,2705; unit_8009C110.c:1364; card_menu.c:1399),
+   The code compares loaded-model ids with `monster_card_number(id)` (battle.c:2518,2705; scene.c:1364; card_menu.c:1399),
    which stays consistent.
 2. `ModelSlot.model_index` (s16, model.h:152) is the id of the first table entry with the loaded card number; size and
    animation-set gates read *that* entry's `MonsterDef` (`monster_get_size(m->model_index)` model.c:2873,2948;
@@ -112,7 +112,7 @@ Classes: (a) data a PC loader can extend with no decomp edit (once the groundwor
 | T15 | `Texture/PICTURE.MRG` | 0xBC members x 0x1240 (878,336 bytes), 96x96 CMPR TPL, member 0xBB = blank | `index * 0x1240`; the preload callback registers subs `0..0xB0` from members `0..0xB0` and sub 0xB1 from member 0xBB (asset_path.c:516-527) | `index > 0xBB` returns 0 (asset_path.c:364) | b |
 | T16 | message table `text_msg_index` + blob `text_bank` | `u32[4791]` (0x4ADC) + `u16` blob (0x57940); a message is a run of glyph codes; references carry a 14-bit index (text.h) | message index `int`; HUD rows store `u16` (hud.h:41); 0x8000 marks an unused row | none: `text_get_message` (text.c:176) trusts the index | a |
 | T17 | `sd_intr/SECTL.MRG` | 0xF800 = 248 slots x 0x100 (64 cues of 4 bytes); `0..0xBA` monsters, `0xBB..0xF7` items | slot = id (`snd_get_cues`, sound_if.c:166) | `index < SND_SLOT_MONSTER_COUNT` (0xBB, sound_if.c:176,210); memory is `cues[256][64]` (sound_if.h:54), monsters + 0x3D items + 8 etc = 256 exactly | b |
-| T18 | `sd_intr/grp.pac` | header `u32[192]` read as 0x300 bytes (`sd_grp_header[0xC0]`, sd_init.cpp:166, sd_loader.cpp:82), entries 0..188 used; 60,596,544 bytes | bank = id + 1 (battle.c:3977, event.c:333); common bank 0xBC (sound_if.c:308, unit_8009C110.c:555) | `sd_group_load_bank` reads `sd_grp_header[bank]` unbounded (sd_group.cpp:530): bank `>= 0xC0` is an out-of-bounds read, id 0xBB maps onto the common bank | c |
+| T18 | `sd_intr/grp.pac` | header `u32[192]` read as 0x300 bytes (`sd_grp_header[0xC0]`, sd_init.cpp:166, sd_loader.cpp:82), entries 0..188 used; 60,596,544 bytes | bank = id + 1 (battle.c:3977, event.c:333); common bank 0xBC (sound_if.c:308, scene.c:555) | `sd_group_load_bank` reads `sd_grp_header[bank]` unbounded (sd_group.cpp:530): bank `>= 0xC0` is an out-of-bounds read, id 0xBB maps onto the common bank | c |
 | T19 | `effect/B_MODULE.MRG` | 183 slots x 0x8000 (5,996,544 bytes), all valid REL | slot = monster id (kind 0); ids `0xB7..0xBA` have none | offset `id << 15` (effect_module.c:414-421); the PC host stubs every module (effect_module_host.c:56-60) | a |
 | T20 | `effect/Z_MODULE.MRG` | 311 slots, 50 valid | slot = `fx_module` (12 bits) of `MonsterDef` / `SkillDef` | `0xFFF` = none | a |
 | T21 | asset registry | `AssetEntry` list keyed (kind, sub: `u8`); pictures: sub = monster id | | `sub >= 0xFF` is rejected (asset_path.c:159,251,636,658); `ASSET_ANY` = 0xFF | a |
@@ -143,14 +143,14 @@ Every grep hit for `0xBB`, `0xB1`, `0xB4`..`0xB6`, `0xBC`, `187`, `177` and the 
 |---|---|---|---|
 | L01 | "slot holds a roster monster": `id < 0xB1` (13) | map.c:677,679,681 (`map_enter`), 4622,4624,4626 (`map_spawn_units`), 4735,4739,4743,4762,4766,4770,4784 (`map_units_upkeep`) | b |
 | L02 | "slot is not empty": `id != 0xBB` (7) and `id < 0xBB` (5 + 7) | map.c:1467,1496,2049 (`map_script_step` opcodes 20, 21, 42), 2992,3001,3010 (`map_input`), 5775 (`map_cannon_update`), 5822, 5846, 8208, 8229, 8757; battle.c:2343,2517,2770,2780,2794,2810,8002 | b |
-| L03 | writes of the sentinel `0xBB` | map.c:1853,1856,1859 (opcode 36), 1970,1986,2002 (opcode 41 turns the script byte `0xFF` into `0xBB`); unit_8009C110.c:484,518 (`formation_set(0, i, 0x39, 0xBB, 0xBB, 0xBB)`) | b |
+| L03 | writes of the sentinel `0xBB` | map.c:1853,1856,1859 (opcode 36), 1970,1986,2002 (opcode 41 turns the script byte `0xFF` into `0xBB`); scene.c:484,518 (`formation_set(0, i, 0x39, 0xBB, 0xBB, 0xBB)`) | b |
 | L04 | `MONSTER_NONE` by name (no edit if its value changes) | map.c:7001,7153,7436-7541 (14); hud.c:1553,1558,1563,1586,1597,1716 (6); hub.c:683,686,689,780,781; battle.c:7779; card_menu.c:520,2883; card_data.c (13) | a |
-| L05 | `ROSTER_COUNT` as a bound (value change only) | card_menu.c:132,311,1145,1286,1367,1421,2126,2215,2449,2510,3288,3298; unit_8009C110.c:1234,1363; card_data.c (8 accessors, :741, 8 loops) | a |
+| L05 | `ROSTER_COUNT` as a bound (value change only) | card_menu.c:132,311,1145,1286,1367,1421,2126,2215,2449,2510,3288,3298; scene.c:1234,1363; card_data.c (8 accessors, :741, 8 loops) | a |
 | L06 | blank picture sub (`ROSTER_COUNT` in loose mode, literal `0xB1` in archive mode) and the none-picture skip | card_menu.c:314 (`asset_load(1, i, 0x378)` after the loop), :3040 (`id = ROSTER_COUNT`); asset_path.c:518,526; hud.c:1962 | b |
 | L07 | `MONSTER_COUNT` bounds | card_data.c:183,201,227,266,280; sound_if.c:176,210; model.c:419; asset_path.c:364 | b |
-| L08 | common sound bank `0xBC` | sound_if.c:308; unit_8009C110.c:555 | a |
+| L08 | common sound bank `0xBC` | sound_if.c:308; scene.c:555 | a |
 | L09 | card-grid scroll limits | card_menu.c:562,606,2457 | b |
-| L10 | loops over all monsters | card_data.c:1357,1431,1531,1543,1546,1577,1631,1675; card_menu.c:132,311,1367; unit_8009C110.c scene preload (:1234,1363); port asset_host.c:207 | b |
+| L10 | loops over all monsters | card_data.c:1357,1431,1531,1543,1546,1577,1631,1675; card_menu.c:132,311,1367; scene.c scene preload (:1234,1363); port asset_host.c:207 | b |
 | L11 | bit arrays sized for the monster count | **none found.** The only bit array is `CardMenu.skill_seen[8]` (skills). "Seen" and "owned" are two bits of each `MonsterRoster` (flag6, flag7). | - |
 | L12 | menus that page through monsters | one: the card-menu grid (`cmenu_draw_monster_grid`), 3 columns x 4 rows, `list[]` sorted by `qsort` with 9 comparators `cmenu_comparators` (`cmenu_cmp_affinity`..`cmenu_cmp_keys`; keys unkA, unkB, class, level, hp, atk, def, energy, affinity; unowned sort last at `0x7FFFFFFF`) | b |
 | L13 | the "none" card number 9999 / `MODEL_ID_NONE` 0x270F | scene_def.h:26; card_data.c:183,196; asset_path.c:326 | a |
@@ -340,7 +340,7 @@ Estimates from the grep sites above; "macro/literal" lines compile to the same c
 | `src/game/card_menu.c` (+ header) | 15 | 2 | `CardMenu` struct and raw offsets, list build, scroll limits, blank sub, 7 text ids |
 | `src/game/battle.c` | 17 | 0 | 7 literal sites, 3 text ids, art-id hooks (sound 3, B module 4) |
 | `src/game/hud.c` | 5 | 0 | 4 text ids, none-picture skip |
-| `src/game/unit_8009C110.c` | 2 | 0 | sentinel arguments |
+| `src/game/scene.c` | 2 | 0 | sentinel arguments |
 | `src/game/asset_path.c` | 2 | 2 | picture bound, preload loop |
 | `src/game/model.c` | 0 | 1 | model bound |
 | `src/game/sound_if.c` (+ header) | 0 | 3 | cue slot layout for ids >= 0xBB (`snd_get_cues`, `snd_load_cues`, `snd_reset_state`) |
@@ -464,7 +464,7 @@ objects before the change; `equiv_check` 109 WARNs as before). Under `TARGET_PC`
 | | 2427, 2517, 3406, 3413, 3414, 3418, 3419 | `MON_MSG` | T24, T25, T27, T28 |
 | `src/game/hud.c` | 1814, 1850, 1871, 1878 | `MON_MSG` | T24, T25, T27, T28 |
 | | 2066 | `MONSTER_NONE` | L06 (the none-picture skip) |
-| `src/game/unit_8009C110.c` | 486, 520 | `MONSTER_NONE` | L03 |
+| `src/game/scene.c` | 486, 520 | `MONSTER_NONE` | L03 |
 | | 1236, 1365 | `MON_IS_ROSTER` | L05 |
 | `src/game/model.c` | 423 | `MON_NOT_DEF` | the model bound (T14) |
 | `src/game/asset_path.c` | 10-12, 367-378 | `TARGET_PC`: the picture record from the PC table (blank picture for `MONSTER_NONE`, a new monster's own record after it) | T15 (S-row B8) |
@@ -529,7 +529,7 @@ documentation. On the GameCube build every change below must stay a type name or
 | `CardMenu.list[]` | `u8` | card_menu.h:59-67 | sorted with `qsort` element size 1 and nine comparators that read `*(const u8*)` (12.4) |
 | `CardMenu.grid_top` | `u8`, first visible grid row | card_menu.h:81; stores card_menu.c:576, 580, 619-625 | a grid of more than 255 + 4 rows (777 monsters) overflows it |
 | `CardMenu.stats[]` | indexed by id, unbounded, also by raw offset `id * 0x1A + 8 / 0xA / 0xC` | card_menu.c:1117, 1552-1632, 2960-2968 | needs an entry for every id the list can hold, including the empty-cell value |
-| `AssetEntry.sub` (the registry key; pictures use sub = monster id) | `u8`; `0xFF` = none and the release wildcard `ASSET_ANY` | asset_path.h:30, 106; bounds `sub >= 0xFF` asset_path.c:162, 254, 648, 670; init :610-611 | the nine `asset_release(kind, 0xFF)` calls (card_menu.c, unit_8009C110.c) mean "every sub" |
+| `AssetEntry.sub` (the registry key; pictures use sub = monster id) | `u8`; `0xFF` = none and the release wildcard `ASSET_ANY` | asset_path.h:30, 106; bounds `sub >= 0xFF` asset_path.c:162, 254, 648, 670; init :610-611 | the nine `asset_release(kind, 0xFF)` calls (card_menu.c, scene.c) mean "every sub" |
 | `ModelSlot.model_id` / `model_index` | `s16` (card number / id of the first table entry with it) | model.h:151-152, model.c:218, 403-405 | holds ids up to 32,767 and card numbers up to 9,998 (`model_id >= 0x270F` releases the slot, model.c:409) |
 | card number | `u16`, 9999 = none | card_data.c:179-205 | the model key: `model_load` takes a card number and finds the record through `monster_from_card_number`, so a monster with a model of its own needs a card number nobody else has (4.1, 12.6) |
 | `MapPopup.value` | `u16` | map.c:1833 | holds the given monster's id (opcode 35) |
@@ -551,7 +551,7 @@ documentation. On the GameCube build every change below must stay a type name or
 | hub.c | 715, 717 | explicit `(u8)c->arg.w[0]` of hub opcode 43 (load the picture of marshal / monster `w[0]`) |
 
 Calls whose id is already an `int` and reaches one of the sinks above (found by the reverse difference): card_menu.c:332-334 (loose-file
-picture loop), :3010, :3053; map.c:2092-2094 (opcode 43); unit_8009C110.c:1230-1233. They need no edit once the parameter is wide.
+picture loop), :3010, :3053; map.c:2092-2094 (opcode 43); scene.c:1230-1233. They need no edit once the parameter is wide.
 
 ### 12.4 What the compiler does not see
 

@@ -55,7 +55,7 @@
 #include <game/gxstate.h>
 #include <game/light.h>
 #include <game/model.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/sin.h>
 #include <game/math.h>
 

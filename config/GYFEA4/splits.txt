@@ -1045,7 +1045,7 @@ game/model.c:
 	.data       start:0x8018AEA0 end:0x8018C140
 	.bss        start:0x801BA9A8 end:0x801BBC68
 
-game/unit_8009C110.c:
+game/scene.c:
 	.text       start:0x8009C110 end:0x8009F10C
 	.rodata     start:0x800EC640 end:0x800EC928
 	.data       start:0x8018C140 end:0x8018C338
@@ -1061,7 +1061,7 @@ game/math.c:
 	.text       start:0x800A1FB8 end:0x800A2BA8
 	.rodata     start:0x800ECA08 end:0x800ECAA0
 
-game/unit_800A2BA8.c:
+game/particle_init.c:
 	.text       start:0x800A2BA8 end:0x800A2C24
 	.bss        start:0x801BC098 end:0x801BC6B8
 

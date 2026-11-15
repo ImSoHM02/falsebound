@@ -8,7 +8,7 @@ typedef struct FxRiteWDrawB137Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x484];
-    /* 0x48C */ Vec org_w[12]; /* helix origins (b137 keeps them in the work area: FxWaveWork_b137.pos5d0) */
+    /* 0x48C */ Vec org_w[12]; /* helix origins (b137 keeps them in the work area: FxWaveB137Work.pos5d0) */
     /* 0x51C */ u8 pad51C[0x8C];
     /* 0x5A8 */ f32 wa_w[12];
     /* 0x5D8 */ f32 wb_w[12];

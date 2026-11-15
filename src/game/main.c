@@ -23,7 +23,7 @@
 #include <game/sound_if.h>
 #include <game/sys_init.h>
 #include <game/fade.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 /* Colour of the debug overlay quad (the alpha is filled in from the debug level). */
 static const GXColor overlay_color = { 0x80, 0x80, 0x80, 0x00 };

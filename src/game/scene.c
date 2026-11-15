@@ -26,7 +26,7 @@
 #include <game/text.h>
 #include <game/hub.h>
 #include <game/ui.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/battle.h>
 #include <game/card_menu.h>
 #include <game/effect_module.h>
@@ -109,7 +109,7 @@ typedef struct QuadTexTemplate {
 
 static inline Vec rotation_y(f32 angle);
 
-/* Functions of this unit (see also game/unit_8009C110.h). */
+/* Functions of this unit (see also game/scene.h). */
 void scene_exit(int scene);
 void scene_exit_sound(int scene, int unused);
 void map_stage_setup(int arg);

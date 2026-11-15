@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <game/text.h>
+#include <game/align.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
 
@@ -67,8 +68,8 @@ void text_set_depth(int arg)
 /* Sets the screen size of the text layer, rounded up to a multiple of 32. */
 void text_set_screen_size(int w, int h)
 {
-    text_state.screen_w = (w + 0x1F) & ~0x1F;
-    text_state.screen_h = (h + 0x1F) & ~0x1F;
+    text_state.screen_w = ALIGN32(w);
+    text_state.screen_h = ALIGN32(h);
 }
 
 /* Fills count words at dst with value. */

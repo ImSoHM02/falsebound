@@ -6,7 +6,7 @@ Names are proposals inferred from the code; they can be refined later. Use `snak
 
 **The entries applied by the batch renames of 2026-10-18 and 2026-10-26 moved to `docs/renamed-symbols.md`** (old name, new name, unit; the second batch also renamed the anonymous units: `battle.c` -> `battle.c`, `map.c` -> `map.c`, ...). What is left: the prototype notes, and lane N1's `?` rows and ambiguous pairs below.
 
-`unit_800A2BA8.c` is the particle-system init (`particle_init`); the evidence favours keeping it as its own unit (not renamed).
+`particle_init.c` (formerly `unit_800A2BA8.c`, renamed by RD13) is the particle-system init (`particle_init`); the evidence favours keeping it as its own unit rather than folding it into `math.c` or `light.c`.
 
 ## Prototype notes
 

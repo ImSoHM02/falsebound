@@ -87,7 +87,7 @@ static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
                           (struct FxRings2x2DrawZ110Scratch*)&sc);
     fx_discs10_draw_z110((FxOrb64Ctl*)ctl, (struct FxDiscs10DrawZ110Work*)w,
                          (struct FxDiscs10DrawZ110Scratch*)&sc);
-    fx_orbit64e_draw_z110((FxOrb64Ctl*)ctl, (struct FxOrbitWork_z110*)w, (struct FxOrbitScratch_z110*)&sc);
+    fx_orbit64e_draw_z110((FxOrb64Ctl*)ctl, (struct FxOrbit64eDrawZ110Work*)w, (struct FxOrbit64eDrawZ110Scratch*)&sc);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = sc.src;

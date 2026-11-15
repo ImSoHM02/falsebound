@@ -4,11 +4,11 @@
  * it (written out as in fx_beam_aim and fx_beam_mtx) to w->mtx[i]; the ring draws use the matrix of each ring's
  * target. The rest (light, ring life, helices, closing fade, automatic stages) is fx_wave_update's.
  */
-static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
+static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveZ061Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
-    FxWaveScratch_z061 sc;
-    FxWaveScratch_z061* s;
+    FxWaveZ061Scratch sc;
+    FxWaveZ061Scratch* s;
     Vec delta;
     HSD_LightPointDesc desc;
     Mtx m4;
@@ -69,14 +69,14 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
     }
-    fx_wave_rings16_pts_z061(ctl, (struct FxWaveWork_z061pts*)w, (struct FxWaveScratch_z061pts*)&sc);
+    fx_wave_rings16_pts_z061(ctl, (struct FxWaveRings16PtsZ061Work*)w, (struct FxWaveRings16PtsZ061Scratch*)&sc);
     fx_wave_rings16_r1(ctl, (struct FxWaveRings16R1Work*)w, (struct FxWaveRings16R1Scratch*)&sc);
     fx_wave_fields_r1(ctl, (struct FxWaveFieldsR1Work*)w, (struct FxWaveFieldsR1Scratch*)&sc);
     fx_wave_helices_r1(ctl, (struct FxWaveHelicesR1Work*)w, (struct FxWaveHelicesR1Scratch*)&sc);
     fx_wave_table_v((s32)ctl, (struct FxWaveTblWork*)w, (struct FxWaveTblScratch*)&sc);
-    fx_wave_ring_z061((FxWaveOuter*)ctl, (struct FxWaveWork_z061ring*)w, (struct FxWaveScratch_z061ring*)&sc);
+    fx_wave_ring_z061((FxWaveOuter*)ctl, (struct FxWaveRingZ061Work*)w, (struct FxWaveRingZ061Scratch*)&sc);
     fx_halo33_place_r4(ctl, (struct FxHalo33PlaceR4Work*)w, (struct FxHalo33PlaceR4Scratch*)&sc);
-    fx_wave_rings16_draw_z061((FxWaveHost*)ctl, (struct FxWaveWork_z061rd*)w, (struct FxWaveScratch_z061rd*)&sc);
+    fx_wave_rings16_draw_z061((FxWaveHost*)ctl, (struct FxWaveRings16DrawZ061Work*)w, (struct FxWaveRings16DrawZ061Scratch*)&sc);
     fx_wave_discs_draw_z061((FxWaveHost*)ctl, (struct FxWaveDiscsDrawZ061Work*)w,
                             (struct FxWaveDiscsDrawZ061Scratch*)&sc);
     fx_wave_fields_draw_z061((FxWaveHost*)ctl, (struct FxWaveFieldsDrawZ061Work*)w,

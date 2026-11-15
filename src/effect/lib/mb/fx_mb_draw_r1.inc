@@ -7,7 +7,7 @@
  */
 
 
-static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbWork_r1* w, void* unused)
+static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbR1Work* w, void* unused)
 {
     f32 depth;
     GfxPrim dead;

@@ -18,7 +18,7 @@
 /* Size of the update's scratch (the original frame's scratch area). */
 #define FX_WZ061_SCRATCH 0x5E00
 
-typedef struct FxWaveWork_z061 {
+typedef struct FxWaveZ061Work {
     /* 0x000 */ GameTexBuf* tex_a;
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ GameTexBuf* tex_c;
@@ -169,10 +169,10 @@ typedef struct FxWaveWork_z061 {
     /* 0xA7E */ u8 lb;
     /* 0xA7F */ u8 pad8d3;
     /* 0xA80 */ Vec light_pos;
-} FxWaveWork_z061;
+} FxWaveZ061Work;
 
 /* The update's scratch: the source, per target the beam direction and length, then the b018 scratch at +0x44. */
-typedef struct FxWaveScratch_z061 {
+typedef struct FxWaveZ061Scratch {
     union {
         struct {
             /* 0x00 */ Vec src;
@@ -185,11 +185,11 @@ typedef struct FxWaveScratch_z061 {
         } b;
         u8 all[FX_WZ061_SCRATCH];
     } u;
-} FxWaveScratch_z061;
+} FxWaveZ061Scratch;
 
 /* The callees of fx_wave_update_z061 (defined later in z061.c, each with its own view of the work area). */
-struct FxWaveWork_z061pts;
-struct FxWaveScratch_z061pts;
+struct FxWaveRings16PtsZ061Work;
+struct FxWaveRings16PtsZ061Scratch;
 struct FxWaveRings16R1Work;
 struct FxWaveRings16R1Scratch;
 struct FxWaveFieldsR1Work;
@@ -198,12 +198,12 @@ struct FxWaveHelicesR1Work;
 struct FxWaveHelicesR1Scratch;
 struct FxWaveTblWork;
 struct FxWaveTblScratch;
-struct FxWaveWork_z061ring;
-struct FxWaveScratch_z061ring;
+struct FxWaveRingZ061Work;
+struct FxWaveRingZ061Scratch;
 struct FxHalo33PlaceR4Work;
 struct FxHalo33PlaceR4Scratch;
-struct FxWaveWork_z061rd;
-struct FxWaveScratch_z061rd;
+struct FxWaveRings16DrawZ061Work;
+struct FxWaveRings16DrawZ061Scratch;
 struct FxWaveDiscsDrawZ061Work;
 struct FxWaveDiscsDrawZ061Scratch;
 struct FxWaveFieldsDrawZ061Work;
@@ -217,21 +217,21 @@ struct FxWaveRingDrawR1Scratch;
 struct FxHalo33DrawR5Work;
 struct FxHalo33DrawR5Scratch;
 
-static void fx_wave_rings16_pts_z061(void* unused, struct FxWaveWork_z061pts* w, struct FxWaveScratch_z061pts* s);
+static void fx_wave_rings16_pts_z061(void* unused, struct FxWaveRings16PtsZ061Work* w, struct FxWaveRings16PtsZ061Scratch* s);
 static void fx_wave_rings16_r1(void* unused, struct FxWaveRings16R1Work* w, struct FxWaveRings16R1Scratch* s);
 static void fx_wave_fields_r1(void* unused, struct FxWaveFieldsR1Work* w, struct FxWaveFieldsR1Scratch* s);
 static void fx_wave_helices_r1(void* unused, struct FxWaveHelicesR1Work* w, struct FxWaveHelicesR1Scratch* s);
 static void fx_wave_table_v(s32 unused, struct FxWaveTblWork* w, struct FxWaveTblScratch* s);
-static void fx_wave_ring_z061(FxWaveOuter* a, struct FxWaveWork_z061ring* w, struct FxWaveScratch_z061ring* s);
+static void fx_wave_ring_z061(FxWaveOuter* a, struct FxWaveRingZ061Work* w, struct FxWaveRingZ061Scratch* s);
 static void fx_halo33_place_r4(void* unused, struct FxHalo33PlaceR4Work* w, struct FxHalo33PlaceR4Scratch* s);
-static void fx_wave_rings16_draw_z061(FxWaveHost* host, struct FxWaveWork_z061rd* w, struct FxWaveScratch_z061rd* s);
+static void fx_wave_rings16_draw_z061(FxWaveHost* host, struct FxWaveRings16DrawZ061Work* w, struct FxWaveRings16DrawZ061Scratch* s);
 static void fx_wave_discs_draw_z061(FxWaveHost* host, struct FxWaveDiscsDrawZ061Work* w, struct FxWaveDiscsDrawZ061Scratch* s);
 static void fx_wave_fields_draw_z061(FxWaveHost* host, struct FxWaveFieldsDrawZ061Work* w, struct FxWaveFieldsDrawZ061Scratch* s);
 static void fx_wave_helices_draw_z061(FxWaveHost* host, struct FxWaveHelicesDrawZ061Work* w, struct FxWaveHelicesDrawZ061Scratch* s);
 static void fx_wave_table_draw_r1(FxWaveHost230* host, struct FxWaveTableDrawR1Work* w, struct FxWaveTableDrawR1Scratch* s);
 static void fx_wave_ring_draw_r1(FxWaveHost230* host, struct FxWaveRingDrawR1Work* w, struct FxWaveRingDrawR1Scratch* s);
 static void fx_halo33_draw_r5(FxWaveHost230* host, struct FxHalo33DrawR5Work* w, struct FxHalo33DrawR5Scratch* s);
-static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
-static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
+static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveZ061Work* w);
+static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveZ061Work* w);
 
 #endif /* EFFECT_LIB_FXWZ061_H */
