@@ -32,58 +32,58 @@ typedef struct FxOrbs48Scratch {
 static void fx_orbs48_place(void* unused, FxOrbs48Work* w, FxOrbs48Scratch* s)
 {
     s32 i;
-    s32 t;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 x;
-    f32 r;
-    f32 k;
+    s32 progress;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 wob_seed = 0x5423;
+    f32 pt_xz;
+    f32 wob_rate;
+    f32 reach;
     f32 zero = 0.0f;
-    f32 v;
-    f64 cs;
-    f32 h;
-    Vec d;
-    Vec e;
+    f32 sin_v;
+    f64 wobble;
+    f32 pt_y;
+    Vec to_tgt;
+    Vec path_pt;
 
     for (i = 0; i < 48; i++) {
-        t = w->prog[i];
-        if (t <= 0) {
-            t = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->org[i] = w->src;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        PSVECSubtract(&w->tgt, &w->org[i], &d);
-        e.x = (d.x * (f32)t) / 12288.0f;
-        e.y = (d.y * (f32)t) / 12288.0f;
-        e.z = (d.z * (f32)t) / 12288.0f;
-        PSVECAdd(&w->org[i], &e, &e);
-        k = w->amp * math_sin(t);
-        v = math_sin(a);
-        h = v * k;
-        h = w->base + h;
-        k = w->amp * math_sin(t);
-        v = math_sin(a);
-        x = v * k;
-        x = w->base + x;
-        cs = __fabs(w->re * math_sin(c));
-        v = math_sin(t);
-        r = w->rd + (f32)cs;
-        v = v * r;
-        s->scale[i] = w->rc + v;
-        s->pos[i].x = x * math_sin(b);
-        s->pos[i].y = h;
-        s->pos[i].z = x * math_sin(b + 0x4000);
-        PSVECAdd(&s->pos[i], &e, &s->pos[i]);
-        s->trail[i].x = 1.2f * (x * math_sin(b + 0x4853));
-        s->trail[i].y = 1.2f * h;
-        s->trail[i].z = 1.2f * (x * math_sin(b + 0x8853));
-        PSVECAdd(&s->trail[i], &e, &s->trail[i]);
-        if (t < 0x3000) {
+        PSVECSubtract(&w->tgt, &w->org[i], &to_tgt);
+        path_pt.x = (to_tgt.x * (f32)progress) / 12288.0f;
+        path_pt.y = (to_tgt.y * (f32)progress) / 12288.0f;
+        path_pt.z = (to_tgt.z * (f32)progress) / 12288.0f;
+        PSVECAdd(&w->org[i], &path_pt, &path_pt);
+        reach = w->amp * math_sin(progress);
+        sin_v = math_sin(elev_seed);
+        pt_y = sin_v * reach;
+        pt_y = w->base + pt_y;
+        reach = w->amp * math_sin(progress);
+        sin_v = math_sin(elev_seed);
+        pt_xz = sin_v * reach;
+        pt_xz = w->base + pt_xz;
+        wobble = __fabs(w->re * math_sin(wob_seed));
+        sin_v = math_sin(progress);
+        wob_rate = w->rd + (f32)wobble;
+        sin_v = sin_v * wob_rate;
+        s->scale[i] = w->rc + sin_v;
+        s->pos[i].x = pt_xz * math_sin(turn_seed);
+        s->pos[i].y = pt_y;
+        s->pos[i].z = pt_xz * math_sin(turn_seed + 0x4000);
+        PSVECAdd(&s->pos[i], &path_pt, &s->pos[i]);
+        s->trail[i].x = 1.2f * (pt_xz * math_sin(turn_seed + 0x4853));
+        s->trail[i].y = 1.2f * pt_y;
+        s->trail[i].z = 1.2f * (pt_xz * math_sin(turn_seed + 0x8853));
+        PSVECAdd(&s->trail[i], &path_pt, &s->trail[i]);
+        if (progress < 0x3000) {
             s->alpha[i] = w->col[3];
         } else {
-            s->alpha[i] = w->col[3] * (0x4000 - t) / 4096;
+            s->alpha[i] = w->col[3] * (0x4000 - progress) / 4096;
         }
         if (w->flick != zero) {
             if (w->frame % 2 != 0) {
@@ -91,8 +91,8 @@ static void fx_orbs48_place(void* unused, FxOrbs48Work* w, FxOrbs48Scratch* s)
                 s->alpha[i] *= 0.7f;
             }
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        wob_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

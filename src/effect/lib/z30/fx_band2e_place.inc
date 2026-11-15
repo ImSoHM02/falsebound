@@ -31,56 +31,56 @@ typedef struct FxBand2eScratch {
 
 static void fx_band2e_place(void* unused, FxBand2eWork* w, FxBand2eScratch* s)
 {
-    s32 t;
+    s32 progress;
     s32 off = 0;
     s32 j;
     s32 k;
-    s32 u;
-    f32 f;
-    f32 f0;
+    s32 angle;
+    f32 radius;
+    f32 base_r;
 
     if (w->frame % 2 != 0) {
         off = w->off;
     }
-    t = w->prog;
-    if (t < 0) {
-        t = 0;
+    progress = w->prog;
+    if (progress < 0) {
+        progress = 0;
     }
-    if (t <= 0) {
+    if (progress <= 0) {
         w->org2 = w->org;
-    } else if (t > 0x4000) {
+    } else if (progress > 0x4000) {
         w->org2 = w->org;
     }
-    f0 = (w->k3b4 * (f32)t) / 16384.0f;
+    base_r = (w->k3b4 * (f32)progress) / 16384.0f;
     for (j = 0; j <= 1; j++) {
         switch (j) {
         case 0:
-            f = f0;
+            radius = base_r;
             break;
         case 1:
-            f = f0 - w->k3b8;
+            radius = base_r - w->k3b8;
             break;
         case 2:
-            f = f0 + w->k3b8;
+            radius = base_r + w->k3b8;
             break;
         case 3:
-            f = f0 - w->k3bc;
+            radius = base_r - w->k3bc;
             break;
         default:
-            f = f0 + w->k3bc;
+            radius = base_r + w->k3bc;
             break;
         }
         for (k = 0; k <= 16; k++) {
-            u = off + (k * 0x10000) / 16;
-            s->sin_t[j][k] = f * math_sin(u);
-            s->cos_t[j][k] = f * math_sin(u + 0x4000);
+            angle = off + (k * 0x10000) / 16;
+            s->sin_t[j][k] = radius * math_sin(angle);
+            s->cos_t[j][k] = radius * math_sin(angle + 0x4000);
         }
     }
-    if (t < 0x2000) {
+    if (progress < 0x2000) {
         s->alpha[0] = w->ca;
         s->alpha[1] = w->cb;
     } else {
-        s->alpha[0] = w->ca * (0x4000 - t) / 8192;
-        s->alpha[1] = w->cb * (0x4000 - t) / 8192;
+        s->alpha[0] = w->ca * (0x4000 - progress) / 8192;
+        s->alpha[1] = w->cb * (0x4000 - progress) / 8192;
     }
 }

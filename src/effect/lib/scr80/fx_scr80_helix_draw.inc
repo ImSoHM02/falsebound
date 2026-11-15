@@ -23,24 +23,24 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     FxQuadT q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space ends: origin, point */
-    Vec a;
-    Vec b;
-    f32 wa;
-    f32 wb;
-    Vec* vp; /* out-parameter of the origin's projection */
-    f32* zp; /* depth out of the points' projections */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space ends: origin, point */
+    Vec end_a;
+    Vec end_b;
+    f32 width_a;
+    f32 width_b;
+    Vec* view_out; /* out-parameter of the origin's projection */
+    f32* depth_out; /* depth out of the points' projections */
     GfxOT* ot;
     s32 k;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    u8 cr2;
-    u8 cg2;
-    u8 cb2;
-    u8 ca2;
+    u8 tail_r;
+    u8 tail_g;
+    u8 tail_b;
+    u8 tail_a;
 
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
@@ -68,22 +68,22 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    vp = &dead.pos;
-    zp = &zr[1];
+    view_out = &dead.pos;
+    depth_out = &seg_depth[1];
     if (w->k90 > 0) {
-        wa = s->ka;
-        wb = s->kb;
-        math_world_to_view(&s->org[0], host->view, vp, &zr[0]);
-        pe[0] = dead.pos;
+        width_a = s->ka;
+        width_b = s->kb;
+        math_world_to_view(&s->org[0], host->view, view_out, &seg_depth[0]);
+        seg_view[0] = dead.pos;
         for (k = 0; k < 64; k++) {
             cr = w->ca[0];
             cg = w->ca[1];
             cb = w->ca[2];
             ca = s->alpha;
-            cr2 = w->cb[0];
-            cg2 = w->cb[1];
-            cb2 = w->cb[2];
-            ca2 = 0;
+            tail_r = w->cb[0];
+            tail_g = w->cb[1];
+            tail_b = w->cb[2];
+            tail_a = 0;
             q.q.v[0].color.r = cr;
             q.q.v[0].color.g = cg;
             q.q.v[0].color.b = cb;
@@ -92,19 +92,19 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
             q.q.v[1].color.g = cg;
             q.q.v[1].color.b = cb;
             q.q.v[1].color.a = ca;
-            q.q.v[2].color.r = cr2;
-            q.q.v[2].color.g = cg2;
-            q.q.v[2].color.b = cb2;
-            q.q.v[2].color.a = ca2;
-            q.q.v[3].color.r = cr2;
-            q.q.v[3].color.g = cg2;
-            q.q.v[3].color.b = cb2;
-            q.q.v[3].color.a = ca2;
-            math_world_to_view(&s->pts[0][k], host->view, &dead.pos, zp);
-            pe[1] = dead.pos;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wa, wb);
+            q.q.v[2].color.r = tail_r;
+            q.q.v[2].color.g = tail_g;
+            q.q.v[2].color.b = tail_b;
+            q.q.v[2].color.a = tail_a;
+            q.q.v[3].color.r = tail_r;
+            q.q.v[3].color.g = tail_g;
+            q.q.v[3].color.b = tail_b;
+            q.q.v[3].color.a = tail_a;
+            math_world_to_view(&s->pts[0][k], host->view, &dead.pos, depth_out);
+            seg_view[1] = dead.pos;
+            end_b = seg_view[1];
+            end_a = seg_view[0];
+            fx_strip_quad(out, end_a, end_b, seg_depth, width_a, width_b);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];

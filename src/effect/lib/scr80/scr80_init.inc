@@ -7,11 +7,11 @@
  */
 static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
 {
-    u32 u;
+    u32 part;
     s32 i;
     s32 j;
     s32 ret;
-    f32 r;
+    f32 radius;
     f32 zero;
     s32 ang;
 
@@ -94,15 +94,15 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
         if (i < 8) {
             w->alpha[i] = w->rgb[3];
         } else {
-            u8 a = w->rgb[3];
+            u8 base_a = w->rgb[3];
 
-            w->alpha[i] = a - (s32)(a * (i - 8)) / 8;
+            w->alpha[i] = base_a - (s32)(base_a * (i - 8)) / 8;
         }
     }
     w->k2450 = 0x300;
-    for (u = 0; u < 80; u++) {
-        w->pb[u] = ((s32)(u * -0x4000)) / 80;
-        w->lapb[u] = 0;
+    for (part = 0; part < 80; part++) {
+        w->pb[part] = ((s32)(part * -0x4000)) / 80;
+        w->lapb[part] = 0;
     }
     w->rate_b = 0x600;
     w->k2454 = 60.0f;
@@ -113,20 +113,20 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
     w->c245c[2] = 0x40;
     w->c245c[3] = 0x60;
     for (i = 0; i < 2; i++) {
-        r = 64.0f + 20.0f * (f32)i;
+        radius = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].x = radius * math_sin(ang);
             w->tb1[i][j].y = zero;
-            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            w->tb1[i][j].z = radius * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].x = 1.3f * (radius * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 1.3f * (radius * math_sin(ang + 0x4000));
             } else {
-                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].x = 0.7f * (radius * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 0.7f * (radius * math_sin(ang + 0x4000));
             }
         }
     }
@@ -160,9 +160,9 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
     w->ce[5] = 0x40;
     w->ce[6] = 0x20;
     w->ce[7] = 0xFF;
-    for (u = 0; u < 128; u++) {
-        w->pa[u] = ((s32)(u * -0x4000)) / 128;
-        w->lapa[u] = 0;
+    for (part = 0; part < 128; part++) {
+        w->pa[part] = ((s32)(part * -0x4000)) / 128;
+        w->lapa[part] = 0;
     }
     w->f3450 = 1.0f;
     w->flag_a = 0;
@@ -197,9 +197,9 @@ static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
     w->h3488[7] = 0x20;
     w->h3488[11] = 0x20;
     w->h3488[15] = 0x20;
-    for (u = 0; u < 128; u++) {
-        w->pc[u] = ((s32)(u * -0x4000)) / 128;
-        w->lapc[u] = 0;
+    for (part = 0; part < 128; part++) {
+        w->pc[part] = ((s32)(part * -0x4000)) / 128;
+        w->lapc[part] = 0;
     }
     w->f3da8 = 0.0f;
     w->flag_c = 0;

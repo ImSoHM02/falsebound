@@ -31,50 +31,50 @@ typedef struct FxBand2dScratch {
 static void fx_band2d_place(FxWaveCtl* ctl, FxBand2dWork* w, FxBand2dScratch* s)
 {
     s32 off = 0;
-    s32 u;
+    s32 size_c;
     s32 j;
     s32 k;
-    s32 t;
-    s32 v;
+    s32 progress;
+    s32 angle;
     f32 amp = 1.0f;
-    f32 f;
-    Vec e;
-    Vec d;
+    f32 radius;
+    Vec step;
+    Vec to_dst;
 
-    u = w->size;
+    size_c = w->size;
     if (w->frame % 2 != 0) {
         off = w->off;
         amp = w->amp;
     }
-    t = w->prog;
-    if (t <= 0) {
+    progress = w->prog;
+    if (progress <= 0) {
         w->org2 = w->org;
-    } else if (t > 0x4000) {
+    } else if (progress > 0x4000) {
         w->org2 = w->org;
     }
-    if (u <= 0) {
-        u = 0;
-    } else if (u > 0x4000) {
-        u = 0x4000;
+    if (size_c <= 0) {
+        size_c = 0;
+    } else if (size_c > 0x4000) {
+        size_c = 0x4000;
     }
-    PSVECSubtract(&ctl->dst, &w->org2, &d);
-    e.x = (d.x * (f32)t) / 16384.0f;
-    e.y = (d.y * (f32)t) / 16384.0f;
-    e.z = (d.z * (f32)t) / 16384.0f;
-    PSVECAdd(&w->org2, &e, &s->pos);
+    PSVECSubtract(&ctl->dst, &w->org2, &to_dst);
+    step.x = (to_dst.x * (f32)progress) / 16384.0f;
+    step.y = (to_dst.y * (f32)progress) / 16384.0f;
+    step.z = (to_dst.z * (f32)progress) / 16384.0f;
+    PSVECAdd(&w->org2, &step, &s->pos);
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            f = amp * ((w->r0 * (f32)u) / 16384.0f);
+            radius = amp * ((w->r0 * (f32)size_c) / 16384.0f);
         } else {
-            f = amp * ((w->r1 * (f32)u) / 16384.0f);
+            radius = amp * ((w->r1 * (f32)size_c) / 16384.0f);
         }
         if (w->mode == 1) {
-            f *= 4.0f;
+            radius *= 4.0f;
         }
         for (k = 0; k <= 16; k++) {
-            v = off + (k * 0x10000) / 16;
-            s->sin_t[j][k] = f * math_sin(v);
-            s->cos_t[j][k] = f * math_sin(v + 0x4000);
+            angle = off + (k * 0x10000) / 16;
+            s->sin_t[j][k] = radius * math_sin(angle);
+            s->cos_t[j][k] = radius * math_sin(angle + 0x4000);
         }
     }
 }
