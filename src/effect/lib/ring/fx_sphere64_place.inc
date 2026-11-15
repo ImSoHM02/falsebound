@@ -38,31 +38,31 @@ typedef struct FxSphere64Scratch {
 
 static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch* s)
 {
-    f32 kr;
-    f32 f;
-    f32 g;
-    f32 rad;
-    s32 c1;
-    s32 c2;
-    s32 b1;
-    s32 b2;
+    f32 radius_k;
+    f32 lift;
+    f32 flat;
+    f32 radius;
+    s32 tilt_seed;
+    s32 turn_seed;
+    s32 tilt;
+    s32 turn;
     s32 i;
     s32 n;
     s32 sel;
-    s32 q;
+    s32 progress;
 
-    c2 = w->seed / 4 * w->frame;
-    c1 = w->seed * w->frame;
+    turn_seed = w->seed / 4 * w->frame;
+    tilt_seed = w->seed * w->frame;
     n = 7;
     for (sel = 0; sel < 1; sel++) {
         if (w->frame % 2 != 0) {
-            kr = w->k9CC;
+            radius_k = w->k9CC;
         } else {
-            kr = 1.05f * w->k9CC;
+            radius_k = 1.05f * w->k9CC;
         }
-        q = w->prog;
-        if (q < 0) {
-            q = 0;
+        progress = w->prog;
+        if (progress < 0) {
+            progress = 0;
             s->running = 0;
         } else {
             s->running = 1;
@@ -73,14 +73,14 @@ static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch
             s->org[sel] = s->alt;
         }
         for (i = 0; i < 64; i++) {
-            b1 = c1 + n * 0x6385;
-            b2 = c2 + n * 0x9364;
-            rad = (kr * (f32)q) / 16384.0f;
-            f = rad * math_sin(b1);
-            g = rad * math_sin(b1 + 0x4000);
-            s->pts[sel][i].x = g * math_sin(b2);
-            s->pts[sel][i].y = f;
-            s->pts[sel][i].z = g * math_sin(b2 + 0x4000);
+            tilt = tilt_seed + n * 0x6385;
+            turn = turn_seed + n * 0x9364;
+            radius = (radius_k * (f32)progress) / 16384.0f;
+            lift = radius * math_sin(tilt);
+            flat = radius * math_sin(tilt + 0x4000);
+            s->pts[sel][i].x = flat * math_sin(turn);
+            s->pts[sel][i].y = lift;
+            s->pts[sel][i].z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&s->org[sel], &s->pts[sel][i], &s->pts[sel][i]);
             n++;
         }

@@ -21,38 +21,38 @@ typedef struct FxLattice9Scratch {
 
 static void fx_lattice9_place(void* unused, FxLattice9Work* w, FxLattice9Scratch* s)
 {
-    s32 q;
-    s32 r;
+    s32 progress;
+    s32 remain;
     s32 row;
     s32 k;
-    s32 t;
-    f32 rad;
+    s32 angle;
+    f32 radius;
     f32 y;
-    f32 kb;
-    f32 ka;
+    f32 height;
+    f32 bottom;
 
-    q = w->prog;
-    if (q < 0) {
-        q = 0;
-    } else if (q > 0x4000) {
-        q = 0x4000;
+    progress = w->prog;
+    if (progress < 0) {
+        progress = 0;
+    } else if (progress > 0x4000) {
+        progress = 0x4000;
     }
-    r = w->life - w->prog;
-    ka = (s->size * (f32)q) / 16384.0f;
-    if (r < 0) {
-        r = 0;
-    } else if (r > 0x4000) {
-        r = 0x4000;
+    remain = w->life - w->prog;
+    bottom = (s->size * (f32)progress) / 16384.0f;
+    if (remain < 0) {
+        remain = 0;
+    } else if (remain > 0x4000) {
+        remain = 0x4000;
     }
-    rad = w->kE4;
-    kb = (s->size * (f32)r) / 16384.0f;
+    radius = w->kE4;
+    height = (s->size * (f32)remain) / 16384.0f;
     for (row = 0; row <= 8; row++) {
-        y = ka + (kb * (f32)row) / 8.0f;
+        y = bottom + (height * (f32)row) / 8.0f;
         for (k = 0; k <= 8; k++) {
-            t = (k * 0x10000) / 8;
-            s->pts[row][k].x = rad * math_sin(t);
+            angle = (k * 0x10000) / 8;
+            s->pts[row][k].x = radius * math_sin(angle);
             s->pts[row][k].y = y;
-            s->pts[row][k].z = rad * math_sin(t + 0x4000);
+            s->pts[row][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }

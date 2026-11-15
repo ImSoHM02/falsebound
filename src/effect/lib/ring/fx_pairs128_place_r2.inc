@@ -37,56 +37,56 @@ static void fx_pairs128_place_r2(void* unused, FxPairs128PlaceR2Work* w, FxPairs
     f32 zero = 0.0f;
     s32 i;
     s32 k;
-    s32 q;
-    s32 qq;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 trail_prog;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
+    f32 glow_span;
 
     for (i = 0; i < 128; i++) {
-        q = w->prog[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->start[i] = w->src;
         }
-        m = w->k26F0 * math_sin(c1);
-        m = w->k26EC + m;
-        f = math_sin(q);
-        f = f * m;
-        qq = q;
-        s->size[i] = w->k26E8 + f;
-        for (k = 0; k < 2; k++, qq -= 0xD00) {
-            f = (w->k26E4 * (f32)qq) / 16384.0f;
-            if (qq < 0) {
-                qq = 0;
-            } else if (qq > 0x4000) {
-                qq = 0x4000;
+        glow_span = w->k26F0 * math_sin(size_seed);
+        glow_span = w->k26EC + glow_span;
+        tmp = math_sin(progress);
+        tmp = tmp * glow_span;
+        trail_prog = progress;
+        s->size[i] = w->k26E8 + tmp;
+        for (k = 0; k < 2; k++, trail_prog -= 0xD00) {
+            tmp = (w->k26E4 * (f32)trail_prog) / 16384.0f;
+            if (trail_prog < 0) {
+                trail_prog = 0;
+            } else if (trail_prog > 0x4000) {
+                trail_prog = 0x4000;
             }
-            g = f * math_sin(c3 + 0x4000);
-            h = f * math_sin(c3);
-            s->pts[i][k].x = h * math_sin(c2);
-            s->pts[i][k].y = g;
-            s->pts[i][k].z = h * math_sin(c2 + 0x4000);
+            lift = tmp * math_sin(tilt_seed + 0x4000);
+            flat = tmp * math_sin(tilt_seed);
+            s->pts[i][k].x = flat * math_sin(turn_seed);
+            s->pts[i][k].y = lift;
+            s->pts[i][k].z = flat * math_sin(turn_seed + 0x4000);
             PSVECAdd(&w->start[i], &s->pts[i][k], &s->pts[i][k]);
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - q)) / 8192;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
         if (w->k26D0 != zero) {
             if (w->frame % 2 != 0) {
                 s->alpha[i] *= 0.5f;
             }
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

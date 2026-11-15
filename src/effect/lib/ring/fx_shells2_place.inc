@@ -36,49 +36,49 @@ typedef struct FxShells2Scratch {
 
 static void fx_shells2_place(void* unused, FxShells2Work* w, FxShells2Scratch* s)
 {
-    s32 base = w->seed * w->frame;
-    s32 q;
-    s32 c2;
-    s32 c1;
+    s32 seed_base = w->seed * w->frame;
+    s32 progress;
+    s32 turn_seed;
+    s32 tilt_seed;
     s32 n = 2;
-    s32 g;
+    s32 shell;
     s32 k;
-    s32 m;
-    f32 kr;
-    f32 f;
-    f32 h;
-    f32 rad;
+    s32 seed_idx;
+    f32 radius_k;
+    f32 lift;
+    f32 flat;
+    f32 radius;
 
     if (w->k60 + 1 < w->k64) {
         n = 1;
     }
-    c1 = base + 0x2B8A3;
-    c2 = base + 0x407BC;
-    m = 0;
-    for (g = 0; g < n; g++) {
-        q = w->prog[g];
-        if (q < 0) {
-            q = 0;
+    tilt_seed = seed_base + 0x2B8A3;
+    turn_seed = seed_base + 0x407BC;
+    seed_idx = 0;
+    for (shell = 0; shell < n; shell++) {
+        progress = w->prog[shell];
+        if (progress < 0) {
+            progress = 0;
         }
-        kr = w->kr[g];
+        radius_k = w->kr[shell];
         if (w->frame % 2 != 0) {
-            kr = 1.05f * kr;
+            radius_k = 1.05f * radius_k;
         }
-        if (g == 0) {
-            s->org[g] = w->start0;
+        if (shell == 0) {
+            s->org[shell] = w->start0;
         } else {
-            s->org[g] = w->start1;
+            s->org[shell] = w->start1;
         }
         for (k = 0; k < 64; k++) {
-            rad = (kr * (f32)q) / 16384.0f;
-            f = rad * math_sin(c1 + m * 0x6385);
-            h = rad * math_sin(c1 + m * 0x6385 + 0x4000);
-            s->pts[g][k].x = h * math_sin(c2 + m * 0x9364);
-            s->pts[g][k].y = f;
-            s->pts[g][k].z = h * math_sin(c2 + m * 0x9364 + 0x4000);
-            PSVECAdd(&s->org[g], &s->pts[g][k], &s->pts[g][k]);
-            m++;
+            radius = (radius_k * (f32)progress) / 16384.0f;
+            lift = radius * math_sin(tilt_seed + seed_idx * 0x6385);
+            flat = radius * math_sin(tilt_seed + seed_idx * 0x6385 + 0x4000);
+            s->pts[shell][k].x = flat * math_sin(turn_seed + seed_idx * 0x9364);
+            s->pts[shell][k].y = lift;
+            s->pts[shell][k].z = flat * math_sin(turn_seed + seed_idx * 0x9364 + 0x4000);
+            PSVECAdd(&s->org[shell], &s->pts[shell][k], &s->pts[shell][k]);
+            seed_idx++;
         }
-        s->alpha[g] = (w->amax * w->left[g]) / 16384;
+        s->alpha[shell] = (w->amax * w->left[shell]) / 16384;
     }
 }

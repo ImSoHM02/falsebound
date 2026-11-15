@@ -27,45 +27,45 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
     s32 i;
     s32 k;
     s32 n = 7;
-    s32 q;
-    s32 qq;
-    s32 t2;
-    s32 t1;
-    f32 f;
-    f32 g;
-    f32 h;
+    s32 progress;
+    s32 trail_prog;
+    s32 turn;
+    s32 tilt;
+    f32 radius;
+    f32 lift;
+    f32 flat;
 
     for (i = 0; i < 192; i++, n++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (q > 0x4000) {
-            q = 0x4000;
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        qq = q;
-        t1 = n * 0x2953 + (n % 3) * 0x2556;
-        t2 = n * 0x6232 + (n % 5) * 0x1235;
-        for (k = 0; k < 2; k++, qq -= 0x1000) {
-            if (qq < 0) {
-                qq = 0;
+        trail_prog = progress;
+        tilt = n * 0x2953 + (n % 3) * 0x2556;
+        turn = n * 0x6232 + (n % 5) * 0x1235;
+        for (k = 0; k < 2; k++, trail_prog -= 0x1000) {
+            if (trail_prog < 0) {
+                trail_prog = 0;
             }
-            if (qq > 0x4000) {
-                qq = 0x4000;
+            if (trail_prog > 0x4000) {
+                trail_prog = 0x4000;
             }
-            f = w->k7CC * math_sin(qq);
-            g = f * math_sin(t1);
-            h = f * math_sin(t1 + 0x4000);
-            s->pts[i][k].x = h * math_sin(t2);
-            s->pts[i][k].y = g;
-            s->pts[i][k].z = h * math_sin(t2 + 0x4000);
+            radius = w->k7CC * math_sin(trail_prog);
+            lift = radius * math_sin(tilt);
+            flat = radius * math_sin(tilt + 0x4000);
+            s->pts[i][k].x = flat * math_sin(turn);
+            s->pts[i][k].y = lift;
+            s->pts[i][k].z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&w->pos, &s->pts[i][k], &s->pts[i][k]);
         }
         s->size[i] = 1.0f;
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - q)) / 16384;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 16384;
         }
     }
 }

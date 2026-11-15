@@ -39,40 +39,40 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
     f32 one = 1.0f;
     f32 zero = 0.0f;
     s32 i;
-    s32 q;
-    s32 r;
-    s32 c1 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c3 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 remain;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
+    f32 glow_span;
 
     for (i = 0; i < 128; i++) {
-        q = w->prog[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
         }
-        r = 0x4000 - q;
-        f = one - math_sin(r + 0x4000);
-        f = w->k2738 * f;
-        g = f * math_sin(c1 + 0x4000);
-        h = f * math_sin(c1);
-        m = w->k2744 + w->k2748 * math_sin(c3) + w->k2754 * math_sin(w->k274C + c3);
-        f = math_sin(r);
-        f = f * m;
-        s->size[i] = w->k2740 + f;
-        s->pts[i].x = h * math_sin(c2);
-        s->pts[i].y = g;
-        s->pts[i].z = h * math_sin(c2 + 0x4000);
+        remain = 0x4000 - progress;
+        tmp = one - math_sin(remain + 0x4000);
+        tmp = w->k2738 * tmp;
+        lift = tmp * math_sin(tilt_seed + 0x4000);
+        flat = tmp * math_sin(tilt_seed);
+        glow_span = w->k2744 + w->k2748 * math_sin(size_seed) + w->k2754 * math_sin(w->k274C + size_seed);
+        tmp = math_sin(remain);
+        tmp = tmp * glow_span;
+        s->size[i] = w->k2740 + tmp;
+        s->pts[i].x = flat * math_sin(turn_seed);
+        s->pts[i].y = lift;
+        s->pts[i].z = flat * math_sin(turn_seed + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
-        if (r < 0x2000) {
+        if (remain < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - r)) / 8192;
+            s->alpha[i] = (w->amax * (0x4000 - remain)) / 8192;
         }
         if (w->k2720 != zero) {
             if (w->frame % 2 != 0) {
@@ -80,8 +80,8 @@ static void fx_motes128e_place(void* unused, FxMotes128eWork* w, FxMotes128eScra
                 s->alpha[i] *= 0.7f;
             }
         }
-        c3 += 0x5853;
-        c1 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

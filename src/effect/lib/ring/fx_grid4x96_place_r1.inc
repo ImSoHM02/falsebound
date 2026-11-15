@@ -29,49 +29,49 @@ typedef struct FxGrid4x96PlaceR1Scratch {
 
 static void fx_grid4x96_place_r1(void* unused, FxGrid4x96PlaceR1Work* w, FxGrid4x96PlaceR1Scratch* s)
 {
-    s32 g;
+    s32 group;
     s32 j;
-    s32 q;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f64 fa;
-    f32 a;
-    f32 b;
-    f32 k;
-    f32 m;
+    s32 progress;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 wobble_seed = 0x5423;
+    f64 wobble;
+    f32 lift;
+    f32 flat;
+    f32 radius;
+    f32 grow;
 
-    for (g = 0; g < 8; g++) {
+    for (group = 0; group < 8; group++) {
         for (j = 0; j < 32; j++) {
-            q = w->prog[g][j];
-            if (q > 0x4000) {
-                q = 0x4000;
-            } else if (q <= 0) {
-                q = 0;
-                w->start[g][j] = *(Vec*)((u8*)s + g * 0x60 + 0x20);
+            progress = w->prog[group][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
+                w->start[group][j] = *(Vec*)((u8*)s + group * 0x60 + 0x20);
             }
-            fa = __fabs(w->k1D90 * math_sin(c1));
-            k = math_sin(q);
-            k = k * (w->k1D8C + (f32)fa);
-            k = w->k1D88 + k;
-            a = k * math_sin(c3 + 0x4000);
-            b = k * math_sin(c3);
-            fa = __fabs(w->k1D9C * math_sin(c1));
-            m = math_sin(q);
-            m = m * (w->k1D98 + (f32)fa);
-            s->size[g][j] = w->k1D94 + m;
-            s->pts[g][j].x = b * math_sin(c2);
-            s->pts[g][j].y = a;
-            s->pts[g][j].z = b * math_sin(c2 + 0x4000);
-            PSVECAdd(&w->start[g][j], &s->pts[g][j], &s->pts[g][j]);
-            if (q < 0x2000) {
-                s->alpha[g][j] = w->amax;
+            wobble = __fabs(w->k1D90 * math_sin(wobble_seed));
+            radius = math_sin(progress);
+            radius = radius * (w->k1D8C + (f32)wobble);
+            radius = w->k1D88 + radius;
+            lift = radius * math_sin(tilt_seed + 0x4000);
+            flat = radius * math_sin(tilt_seed);
+            wobble = __fabs(w->k1D9C * math_sin(wobble_seed));
+            grow = math_sin(progress);
+            grow = grow * (w->k1D98 + (f32)wobble);
+            s->size[group][j] = w->k1D94 + grow;
+            s->pts[group][j].x = flat * math_sin(turn_seed);
+            s->pts[group][j].y = lift;
+            s->pts[group][j].z = flat * math_sin(turn_seed + 0x4000);
+            PSVECAdd(&w->start[group][j], &s->pts[group][j], &s->pts[group][j]);
+            if (progress < 0x2000) {
+                s->alpha[group][j] = w->amax;
             } else {
-                s->alpha[g][j] = (w->amax * (0x4000 - q)) / 8192;
+                s->alpha[group][j] = (w->amax * (0x4000 - progress)) / 8192;
             }
-            c1 += 0x5853;
-            c3 += 0x2358;
-            c2 += 0x5358;
+            wobble_seed += 0x5853;
+            tilt_seed += 0x2358;
+            turn_seed += 0x5358;
         }
     }
 }

@@ -9,54 +9,54 @@
 static void fx_motes64_place(FxMotes64Host* host, FxMotes64Work* w, FxMotes64Scratch* s)
 {
     s32 i;
-    s32 q;
-    f32 rb;
+    s32 progress;
+    f32 grow;
     f32 half;
-    f32 rad;
+    f32 radius;
     f32 wob;
-    Vec d;
-    Vec off;
+    Vec path;
+    Vec offset;
 
     for (i = 0; i < 64; i++) {
         half = 0.5f * w->kC;
-        q = w->prog[i];
+        progress = w->prog[i];
         if (w->mode == 0) {
-            rb = w->kB * (1.0f - math_sin(q + 0x4000));
-            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
+            grow = w->kB * (1.0f - math_sin(progress + 0x4000));
+            radius = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            rb = w->kB * math_sin(q);
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = w->kB * math_sin(progress);
+            radius = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         } else {
-            rb = (w->kB * (f32)q) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = (w->kB * (f32)progress) / 16384.0f;
+            radius = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         }
-        off.x = rad * math_sin(i * 0x865);
-        wob = rad * math_sin(i * 0x865 + 0x4000);
-        off.z = 0.0f;
-        off.y = wob;
-        if (q <= 0) {
+        offset.x = radius * math_sin(i * 0x865);
+        wob = radius * math_sin(i * 0x865 + 0x4000);
+        offset.z = 0.0f;
+        offset.y = wob;
+        if (progress <= 0) {
             w->start[i] = host->src;
             w->end[i] = host->p2;
         }
-        PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &d);
-        s->pts[i].x = (d.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (d.y * (f32)q) / 12288.0f;
-        s->pts[i].z = (d.z * (f32)q) / 12288.0f;
+        PSVECAdd(&w->end[i], &offset, &offset);
+        PSVECSubtract(&offset, &w->start[i], &path);
+        s->pts[i].x = (path.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (path.y * (f32)progress) / 12288.0f;
+        s->pts[i].z = (path.z * (f32)progress) / 12288.0f;
         wob = half * math_sin(i * 0x7500);
-        s->size[i] = (w->kC + rb) + (f32)__fabs(wob);
+        s->size[i] = (w->kC + grow) + (f32)__fabs(wob);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
+            s->alpha1[i] = (w->amax1 * (0x4000 - progress)) / 4096;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = w->amax2;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
     }
 }

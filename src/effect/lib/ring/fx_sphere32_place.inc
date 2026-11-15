@@ -36,40 +36,40 @@ typedef struct FxSphere32Scratch {
 
 static void fx_sphere32_place(void* unused, FxSphere32Work* w, FxSphere32Scratch* s)
 {
-    s32 ca;
-    f32 kr;
-    int cb;
+    s32 tilt_seed;
+    f32 radius_k;
+    int turn_seed;
     s32 i;
-    s32 a1;
-    s32 a2;
-    f32 f;
-    f32 g;
-    f32 rad;
+    s32 tilt;
+    s32 turn;
+    f32 lift;
+    f32 flat;
+    f32 radius;
     Vec pt;
 
-    ca = w->frame;
-    ca = w->seed * ca;
-    cb = ca;
+    tilt_seed = w->frame;
+    tilt_seed = w->seed * tilt_seed;
+    turn_seed = tilt_seed;
     if (w->frame % 2 != 0) {
-        kr = w->k2BAC;
+        radius_k = w->k2BAC;
     } else {
-        kr = 1.2f * w->k2BAC;
+        radius_k = 1.2f * w->k2BAC;
     }
-    rad = (kr * (f32)w->prog) / 16384.0f;
+    radius = (radius_k * (f32)w->prog) / 16384.0f;
     s->org = w->start;
     for (i = 0; i < 32; i++) {
         if (w->mode < 0) {
-            a2 = 0;
-            a1 = (i * 0x10000) / 32;
+            turn = 0;
+            tilt = (i * 0x10000) / 32;
         } else {
-            a1 = ca + i * 0x7682;
-            a2 = cb + i * 0x3585;
+            tilt = tilt_seed + i * 0x7682;
+            turn = turn_seed + i * 0x3585;
         }
-        f = rad * math_sin(a1);
-        g = rad * math_sin(a1 + 0x4000);
-        s->pts[i].x = g * math_sin(a2);
-        s->pts[i].y = f;
-        s->pts[i].z = g * math_sin(a2 + 0x4000);
+        lift = radius * math_sin(tilt);
+        flat = radius * math_sin(tilt + 0x4000);
+        s->pts[i].x = flat * math_sin(turn);
+        s->pts[i].y = lift;
+        s->pts[i].z = flat * math_sin(turn + 0x4000);
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
     }
     s->alpha = w->alpha;

@@ -32,39 +32,39 @@ typedef struct FxMotes128cScratch {
 static void fx_motes128c_place(void* unused, FxMotes128cWork* w, FxMotes128cScratch* s)
 {
     s32 i;
-    s32 c4 = w->seed * w->frame;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    s32 ang;
-    f32 f;
-    f32 g;
-    Vec v;
-    Vec u;
-    Vec cam;
+    s32 wobble_seed = w->seed * w->frame;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 seed_step = 0x5423;
+    s32 face_angle;
+    f32 radius;
+    f32 tmp;
+    Vec ring_pt;
+    Vec wobble;
+    Vec eye_angles;
 
-    cam_get_eye_angles(&cam);
-    ang = -(s32)((32768.0f * cam.y) / 3.1415927f);
+    cam_get_eye_angles(&eye_angles);
+    face_angle = -(s32)((32768.0f * eye_angles.y) / 3.1415927f);
     for (i = 0; i < 128; i++) {
-        f = w->k78;
-        math_sin(c3 + 0x4000);
-        f = f * math_sin(c3);
-        v.x = f * math_sin(c2);
-        v.y = w->k68 * (f32)i / 128.0f;
-        v.z = f * math_sin(c2 + 0x4000);
-        g = w->k7C * math_sin(c4);
-        u.x = g * math_sin(ang + 0x4000);
-        u.y = g * math_sin(ang);
-        u.z = 0.0f;
-        PSVECAdd(&v, &u, &s->pts[i]);
-        g = w->k84 * math_sin(c3);
-        s->size1[i] = w->k80 + (f32)__fabs(g);
-        g = w->k8C * math_sin(c2);
-        s->size2[i] = w->k88 + (f32)__fabs(g);
+        radius = w->k78;
+        math_sin(tilt_seed + 0x4000);
+        radius = radius * math_sin(tilt_seed);
+        ring_pt.x = radius * math_sin(turn_seed);
+        ring_pt.y = w->k68 * (f32)i / 128.0f;
+        ring_pt.z = radius * math_sin(turn_seed + 0x4000);
+        tmp = w->k7C * math_sin(wobble_seed);
+        wobble.x = tmp * math_sin(face_angle + 0x4000);
+        wobble.y = tmp * math_sin(face_angle);
+        wobble.z = 0.0f;
+        PSVECAdd(&ring_pt, &wobble, &s->pts[i]);
+        tmp = w->k84 * math_sin(tilt_seed);
+        s->size1[i] = w->k80 + (f32)__fabs(tmp);
+        tmp = w->k8C * math_sin(turn_seed);
+        s->size2[i] = w->k88 + (f32)__fabs(tmp);
         s->alpha[i] = (w->amax * w->k70) / 16384;
-        c1 += 0x5853;
-        c4 -= c1;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        seed_step += 0x5853;
+        wobble_seed -= seed_step;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

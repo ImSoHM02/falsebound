@@ -30,51 +30,51 @@ typedef struct FxCyls16Scratch {
 
 static void fx_cyls16_place(void* unused, FxCyls16Work* w, FxCyls16Scratch* s)
 {
-    f32 ka;
-    s32 r;
+    f32 radius_lo;
+    s32 remain;
     s32 i;
     s32 m;
     s32 j;
-    s32 t;
-    s32 q;
-    s32 c = 0x8533;
-    s32 base = w->k274 * w->k60;
-    f32 kb;
+    s32 angle;
+    s32 progress;
+    s32 turn_seed = 0x8533;
+    s32 turn_base = w->k274 * w->k60;
+    f32 radius_hi;
     f32 top = 0.3f * w->k278;
-    s32 al = (w->amax * w->k98) / 16384;
+    s32 alpha_full = (w->amax * w->k98) / 16384;
 
     for (i = 0; i < 16; i++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = 0x4000 - q;
-        ka = (w->k278 * (f32)r) / 16384.0f;
-        kb = ((f32)r * (w->k278 + top)) / 16384.0f;
+        remain = 0x4000 - progress;
+        radius_lo = (w->k278 * (f32)remain) / 16384.0f;
+        radius_hi = ((f32)remain * (w->k278 + top)) / 16384.0f;
         for (j = 0; j <= 8; j++) {
-            t = c + ((j * 0x4000) / 8) + base;
+            angle = turn_seed + ((j * 0x4000) / 8) + turn_base;
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
-                    s->pts[i][j][m].x = ka * math_sin(t);
+                    s->pts[i][j][m].x = radius_lo * math_sin(angle);
                     s->pts[i][j][m].y = (f32)m * w->k27C;
-                    s->pts[i][j][m].z = ka * math_sin(t + 0x4000);
+                    s->pts[i][j][m].z = radius_lo * math_sin(angle + 0x4000);
                 } else {
-                    s->pts[i][j][m].x = kb * math_sin(t);
+                    s->pts[i][j][m].x = radius_hi * math_sin(angle);
                     s->pts[i][j][m].y = (f32)m * w->k27C;
-                    s->pts[i][j][m].z = kb * math_sin(t + 0x4000);
+                    s->pts[i][j][m].z = radius_hi * math_sin(angle + 0x4000);
                 }
                 PSVECAdd(&w->pos, &s->pts[i][j][m], &s->pts[i][j][m]);
             }
         }
-        if (r < 0x1000) {
-            s->alpha[i] = (al * r) / 4096;
-        } else if (r < 0x3000) {
-            s->alpha[i] = al;
+        if (remain < 0x1000) {
+            s->alpha[i] = (alpha_full * remain) / 4096;
+        } else if (remain < 0x3000) {
+            s->alpha[i] = alpha_full;
         } else {
-            s->alpha[i] = (al * (0x4000 - r)) / 4096;
+            s->alpha[i] = (alpha_full * (0x4000 - remain)) / 4096;
         }
-        c += 0x6533;
+        turn_seed += 0x6533;
     }
 }
