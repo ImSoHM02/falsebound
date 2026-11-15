@@ -9,24 +9,24 @@
  * in from stage 2 and out from stage 0xFFFF) and advances the progress of everything. The effect is over when the
  * model shells and the sparks have run out.
  */
-struct FxHelix64bDrawWork_fxhelix64bdrawn1;
-struct FxHelix64bScratch_fxhelix64bdrawn1;
-struct FxBand2DrawWork_fxband2drawr2;
-struct FxBand2Scratch_fxband2drawr2;
+struct FxHelix64bDrawN1Work;
+struct FxHelix64bDrawN1Scratch;
+struct FxBand2DrawR2Work;
+struct FxBand2DrawR2Scratch;
 struct FxMbWork_r1_fxmbplacer2;
-struct FxScr9Work_fxscr9placer2;
-struct FxScr9Scratch_fxscr9placer2;
-struct FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9;
-struct FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9;
-struct FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9;
+struct FxScr9PlaceR2Work;
+struct FxScr9PlaceR2Scratch;
+struct FxModel8MtxR8R9Ctl;
+struct FxModel8MtxR8R9Work;
+struct FxModel8MtxR8R9Scratch;
 static void fx_rings2x2_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s);
 static void fx_helix32_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s);
 static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s);
 static void fx_mb_place_r2(void* unused, struct FxMbWork_r1_fxmbplacer2* w, void* s);
-static void fx_scr9_place_r2(void* unused, struct FxScr9Work_fxscr9placer2* w, struct FxScr9Scratch_fxscr9placer2* s);
-static void fx_model8_mtx_r9(struct FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9* ctl, struct FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9* w, struct FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9* s);
-static void fx_band2_draw_r2(FxWaveHost230* host, struct FxBand2DrawWork_fxband2drawr2* w, struct FxBand2Scratch_fxband2drawr2* s);
-static void fx_helix64b_draw_n1(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawn1* w, struct FxHelix64bScratch_fxhelix64bdrawn1* s);
+static void fx_scr9_place_r2(void* unused, struct FxScr9PlaceR2Work* w, struct FxScr9PlaceR2Scratch* s);
+static void fx_model8_mtx_r9(struct FxModel8MtxR8R9Ctl* ctl, struct FxModel8MtxR8R9Work* w, struct FxModel8MtxR8R9Scratch* s);
+static void fx_band2_draw_r2(FxWaveHost230* host, struct FxBand2DrawR2Work* w, struct FxBand2DrawR2Scratch* s);
+static void fx_helix64b_draw_n1(FxWaveHost230* host, struct FxHelix64bDrawN1Work* w, struct FxHelix64bDrawN1Scratch* s);
 static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s);
 static void fx_mb_draw_z267(FxWaveCtl* ctl, FxZ267Work* w, void* unused);
 static void fx_scr9_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s);
@@ -119,11 +119,11 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     fx_helix32_place_z267(ctl, w, &sc);
     fx_motes64_place_z267(ctl, w, &sc);
     fx_mb_place_r2(ctl, (struct FxMbWork_r1_fxmbplacer2*)w, &sc);
-    fx_scr9_place_r2(ctl, (struct FxScr9Work_fxscr9placer2*)w, (struct FxScr9Scratch_fxscr9placer2*)&sc);
-    fx_model8_mtx_r9((struct FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9*)ctl, (struct FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9*)w,
-                     (struct FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9*)&sc);
-    fx_band2_draw_r2((FxWaveHost230*)ctl, (struct FxBand2DrawWork_fxband2drawr2*)w, (struct FxBand2Scratch_fxband2drawr2*)&sc);
-    fx_helix64b_draw_n1((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork_fxhelix64bdrawn1*)w, (struct FxHelix64bScratch_fxhelix64bdrawn1*)&sc);
+    fx_scr9_place_r2(ctl, (struct FxScr9PlaceR2Work*)w, (struct FxScr9PlaceR2Scratch*)&sc);
+    fx_model8_mtx_r9((struct FxModel8MtxR8R9Ctl*)ctl, (struct FxModel8MtxR8R9Work*)w,
+                     (struct FxModel8MtxR8R9Scratch*)&sc);
+    fx_band2_draw_r2((FxWaveHost230*)ctl, (struct FxBand2DrawR2Work*)w, (struct FxBand2DrawR2Scratch*)&sc);
+    fx_helix64b_draw_n1((FxWaveHost230*)ctl, (struct FxHelix64bDrawN1Work*)w, (struct FxHelix64bDrawN1Scratch*)&sc);
     for (i = 0; i < ctl->nb; i++) {
         w->cur = i;
         ctl->pos = w->bpos[i];

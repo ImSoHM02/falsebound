@@ -7,7 +7,7 @@
  * colour and the rim in the second), the band between the two radii as sixteen quads (second colour on the
  * inner rim, nothing on the outer). The depth is biased by the ring's second radius for e > 0.
  */
-typedef struct FxWaveWork_fxwavediscsdrawz061 {
+typedef struct FxWaveDiscsDrawZ061Work {
     /* 0x000 */ u8 pad0[0x78];
     /* 0x078 */ Mtx mtx[6];
     /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
@@ -27,16 +27,16 @@ typedef struct FxWaveWork_fxwavediscsdrawz061 {
     /* 0x56B */ u8 c3b;
     /* 0x56C */ u8 pad56C[0xC];
     /* 0x578 */ s32 prog16[16];
-} FxWaveWork_fxwavediscsdrawz061;
+} FxWaveDiscsDrawZ061Work;
 
-typedef struct FxWaveScratch_fxwavediscsdrawz061 {
+typedef struct FxWaveDiscsDrawZ061Scratch {
     /* 0x000 */ u8 pad0[0xD38];
     /* 0xD38 */ f32 sin16[16][2][17];
     /* 0x15B8 */ f32 cos16[16][2][17];
     /* 0x1E38 */ u8 alpha16[16][2];
-} FxWaveScratch_fxwavediscsdrawz061;
+} FxWaveDiscsDrawZ061Scratch;
 
-static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveWork_fxwavediscsdrawz061* w, FxWaveScratch_fxwavediscsdrawz061* s)
+static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveDiscsDrawZ061Work* w, FxWaveDiscsDrawZ061Scratch* s)
 {
     f32 depth;
     FxProjSlot vpx;

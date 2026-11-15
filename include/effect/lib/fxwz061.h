@@ -131,7 +131,7 @@ typedef struct FxWaveWork_z061 {
     /* 0xA14 */ s32 rate_a;
     /* 0xA18 */ s32 n;            /* ring progress, clamped at 0 (fx_wave_ring) */
     /* 0xA1C */ s32 rate_n;
-    /* 0xA20 */ s16 done_n;      /* a halfword (sth in the init and the update; fxwave.h says s32) */
+    /* 0xA20 */ s16 done_n;      /* a halfword (stored as one in the init and the update; fxwave.h says s32) */
     /* 0xA22 */ u8 padA22[2];
     /* 0xA24 */ s32 spin;
     /* 0xA28 */ f32 amp2_base;
@@ -190,47 +190,47 @@ typedef struct FxWaveScratch_z061 {
 /* The callees of fx_wave_update_z061 (defined later in z061.c, each with its own view of the work area). */
 struct FxWaveWork_z061pts;
 struct FxWaveScratch_z061pts;
-struct FxWaveWork_fxwaverings16r1;
-struct FxWaveScratch_fxwaverings16r1;
-struct FxWaveWork_fxwavefieldsr1;
-struct FxWaveScratch_fxwavefieldsr1;
-struct FxWaveWork_fxwavehelicesr1;
-struct FxWaveScratch_fxwavehelicesr1;
+struct FxWaveRings16R1Work;
+struct FxWaveRings16R1Scratch;
+struct FxWaveFieldsR1Work;
+struct FxWaveFieldsR1Scratch;
+struct FxWaveHelicesR1Work;
+struct FxWaveHelicesR1Scratch;
 struct FxWaveTblWork;
 struct FxWaveTblScratch;
 struct FxWaveWork_z061ring;
 struct FxWaveScratch_z061ring;
-struct FxHalo33Work_fxhalo33placer4;
-struct FxHalo33Scratch_fxhalo33placer4;
+struct FxHalo33PlaceR4Work;
+struct FxHalo33PlaceR4Scratch;
 struct FxWaveWork_z061rd;
 struct FxWaveScratch_z061rd;
-struct FxWaveWork_fxwavediscsdrawz061;
-struct FxWaveScratch_fxwavediscsdrawz061;
-struct FxWaveWork_fxwavefieldsdrawz061;
-struct FxWaveScratch_fxwavefieldsdrawz061;
-struct FxWaveWork_fxwavehelicesdrawz061;
-struct FxWaveScratch_fxwavehelicesdrawz061;
-struct FxWaveWork_fxwavetabledrawr1;
-struct FxWaveScratch_fxwavetabledrawr1;
-struct FxWaveWork_fxwaveringdrawr1;
-struct FxWaveScratch_fxwaveringdrawr1;
-struct FxHalo33DrawWork_fxhalo33drawr5;
-struct FxHalo33Scratch_fxhalo33drawr5;
+struct FxWaveDiscsDrawZ061Work;
+struct FxWaveDiscsDrawZ061Scratch;
+struct FxWaveFieldsDrawZ061Work;
+struct FxWaveFieldsDrawZ061Scratch;
+struct FxWaveHelicesDrawZ061Work;
+struct FxWaveHelicesDrawZ061Scratch;
+struct FxWaveTableDrawR1Work;
+struct FxWaveTableDrawR1Scratch;
+struct FxWaveRingDrawR1Work;
+struct FxWaveRingDrawR1Scratch;
+struct FxHalo33DrawR5Work;
+struct FxHalo33DrawR5Scratch;
 
 static void fx_wave_rings16_pts_z061(void* unused, struct FxWaveWork_z061pts* w, struct FxWaveScratch_z061pts* s);
-static void fx_wave_rings16_r1(void* unused, struct FxWaveWork_fxwaverings16r1* w, struct FxWaveScratch_fxwaverings16r1* s);
-static void fx_wave_fields_r1(void* unused, struct FxWaveWork_fxwavefieldsr1* w, struct FxWaveScratch_fxwavefieldsr1* s);
-static void fx_wave_helices_r1(void* unused, struct FxWaveWork_fxwavehelicesr1* w, struct FxWaveScratch_fxwavehelicesr1* s);
+static void fx_wave_rings16_r1(void* unused, struct FxWaveRings16R1Work* w, struct FxWaveRings16R1Scratch* s);
+static void fx_wave_fields_r1(void* unused, struct FxWaveFieldsR1Work* w, struct FxWaveFieldsR1Scratch* s);
+static void fx_wave_helices_r1(void* unused, struct FxWaveHelicesR1Work* w, struct FxWaveHelicesR1Scratch* s);
 static void fx_wave_table_v(s32 unused, struct FxWaveTblWork* w, struct FxWaveTblScratch* s);
 static void fx_wave_ring_z061(FxWaveOuter* a, struct FxWaveWork_z061ring* w, struct FxWaveScratch_z061ring* s);
-static void fx_halo33_place_r4(void* unused, struct FxHalo33Work_fxhalo33placer4* w, struct FxHalo33Scratch_fxhalo33placer4* s);
+static void fx_halo33_place_r4(void* unused, struct FxHalo33PlaceR4Work* w, struct FxHalo33PlaceR4Scratch* s);
 static void fx_wave_rings16_draw_z061(FxWaveHost* host, struct FxWaveWork_z061rd* w, struct FxWaveScratch_z061rd* s);
-static void fx_wave_discs_draw_z061(FxWaveHost* host, struct FxWaveWork_fxwavediscsdrawz061* w, struct FxWaveScratch_fxwavediscsdrawz061* s);
-static void fx_wave_fields_draw_z061(FxWaveHost* host, struct FxWaveWork_fxwavefieldsdrawz061* w, struct FxWaveScratch_fxwavefieldsdrawz061* s);
-static void fx_wave_helices_draw_z061(FxWaveHost* host, struct FxWaveWork_fxwavehelicesdrawz061* w, struct FxWaveScratch_fxwavehelicesdrawz061* s);
-static void fx_wave_table_draw_r1(FxWaveHost230* host, struct FxWaveWork_fxwavetabledrawr1* w, struct FxWaveScratch_fxwavetabledrawr1* s);
-static void fx_wave_ring_draw_r1(FxWaveHost230* host, struct FxWaveWork_fxwaveringdrawr1* w, struct FxWaveScratch_fxwaveringdrawr1* s);
-static void fx_halo33_draw_r5(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr5* w, struct FxHalo33Scratch_fxhalo33drawr5* s);
+static void fx_wave_discs_draw_z061(FxWaveHost* host, struct FxWaveDiscsDrawZ061Work* w, struct FxWaveDiscsDrawZ061Scratch* s);
+static void fx_wave_fields_draw_z061(FxWaveHost* host, struct FxWaveFieldsDrawZ061Work* w, struct FxWaveFieldsDrawZ061Scratch* s);
+static void fx_wave_helices_draw_z061(FxWaveHost* host, struct FxWaveHelicesDrawZ061Work* w, struct FxWaveHelicesDrawZ061Scratch* s);
+static void fx_wave_table_draw_r1(FxWaveHost230* host, struct FxWaveTableDrawR1Work* w, struct FxWaveTableDrawR1Scratch* s);
+static void fx_wave_ring_draw_r1(FxWaveHost230* host, struct FxWaveRingDrawR1Work* w, struct FxWaveRingDrawR1Scratch* s);
+static void fx_halo33_draw_r5(FxWaveHost230* host, struct FxHalo33DrawR5Work* w, struct FxHalo33DrawR5Scratch* s);
 static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
 static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w);
 

@@ -5,7 +5,7 @@
  * circles as sixteen quads (colour 2 inside, nothing outside). The depth of the second band is biased by its
  * second radius.
  */
-typedef struct FxRiteWork_fxritebdrawr1 {
+typedef struct FxRiteBDrawR1Work {
     /* 0x000 */ u8 pad0[0x60];
     /* 0x060 */ Vec org[2];
     /* 0x078 */ u8 pad78[0x8];
@@ -14,15 +14,15 @@ typedef struct FxRiteWork_fxritebdrawr1 {
     /* 0x090 */ u8 cb1[4];
     /* 0x094 */ u8 pad94;
     /* 0x095 */ u8 cb2[4];
-} FxRiteWork_fxritebdrawr1;
+} FxRiteBDrawR1Work;
 
-typedef struct FxRiteScratch_fxritebdrawr1 {
+typedef struct FxRiteBDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x5E8];
     /* 0x5E8 */ f32 sin_b[2][2][25];
     /* 0x778 */ f32 cos_b[2][2][25];
-} FxRiteScratch_fxritebdrawr1;
+} FxRiteBDrawR1Scratch;
 
-static void fx_rite_b_draw_r1(FxWaveHost230* host, FxRiteWork_fxritebdrawr1* w, FxRiteScratch_fxritebdrawr1* s)
+static void fx_rite_b_draw_r1(FxWaveHost230* host, FxRiteBDrawR1Work* w, FxRiteBDrawR1Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;

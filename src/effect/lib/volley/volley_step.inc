@@ -54,13 +54,13 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
     fx_volley_trail_place(ctl, w, &sc);
     if (w->stage >= 5) {
         fx_volley_sparks_place(ctl, w, &sc);
-        fx_motes96_place_r1(ctl, (struct FxMotes96Work_fxmotes96placer1*)w, (struct FxMotes96Scratch_fxmotes96placer1*)&sc);
+        fx_motes96_place_r1(ctl, (struct FxMotes96PlaceR1Work*)w, (struct FxMotes96PlaceR1Scratch*)&sc);
     }
     fx_volley_disc_draw(ctl, w, &sc);
     fx_volley_trail_draw(ctl, w, &sc);
     if (w->stage >= 5) {
         VLY_PAIRS_DRAW((FxWaveHost230*)ctl, (void*)w, (void*)&sc);
-        fx_orbs3_draw_r3((FxOrbView*)ctl, (struct FxOrbs3Work_fxorbs3drawr3*)w, (struct FxOrbs3Scratch_fxorbs3drawr3*)&sc);
+        fx_orbs3_draw_r3((FxOrbView*)ctl, (struct FxOrbs3DrawR3Work*)w, (struct FxOrbs3DrawR3Scratch*)&sc);
     }
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };

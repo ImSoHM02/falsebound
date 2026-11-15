@@ -7,7 +7,7 @@
  * angle that depends on its row, sorted by depth. `view3d` supplies the view
  * matrix (+0x230) of the effect's work area.
  */
-typedef struct FxGridWork_fxgrid24drawr2 {
+typedef struct FxGrid24DrawR2Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x790];
@@ -18,9 +18,9 @@ typedef struct FxGridWork_fxgrid24drawr2 {
     /* 0xE10 */ s32 prog_b[24][16];
     /* 0x1410 */ u8 pad1410[0xC];
     /* 0x141C */ u8 g_color[3];
-} FxGridWork_fxgrid24drawr2;
+} FxGrid24DrawR2Work;
 
-typedef struct FxGridScratch_fxgrid24drawr2 {
+typedef struct FxGrid24DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x49C];
     /* 0x49C */ Vec row_pos[24];
     /* 0x5BC */ f32 row_y[24];
@@ -28,9 +28,9 @@ typedef struct FxGridScratch_fxgrid24drawr2 {
     /* 0x634 */ Vec pos[24][16];
     /* 0x1834 */ f32 y[24][16];
     /* 0x1E34 */ u8 alpha[24][16];
-} FxGridScratch_fxgrid24drawr2;
+} FxGrid24DrawR2Scratch;
 
-static void fx_grid24_draw_r2(FxOrbView* view3d, FxGridWork_fxgrid24drawr2* w, FxGridScratch_fxgrid24drawr2* s)
+static void fx_grid24_draw_r2(FxOrbView* view3d, FxGrid24DrawR2Work* w, FxGrid24DrawR2Scratch* s)
 {
     s32 acc;
     GfxOT* ot;

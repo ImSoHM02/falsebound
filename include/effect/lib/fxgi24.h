@@ -67,15 +67,15 @@ typedef struct FxGi24Scratch {
 } FxGi24Scratch;
 
 /* Callees of the update, defined after it. */
-struct FxSprites64Work_fxsprites64drawr1;
-struct FxSprites64Scratch_fxsprites64drawr1;
-struct FxGridWork_fxgrid24placer1;
-struct FxGridScratch_fxgrid24placer1;
-struct FxGridWork_fxgrid24drawr1;
-struct FxGridScratch_fxgrid24drawr1;
+struct FxSprites64DrawR1Work;
+struct FxSprites64DrawR1Scratch;
+struct FxGrid24PlaceR1Work;
+struct FxGrid24PlaceR1Scratch;
+struct FxGrid24DrawR1Work;
+struct FxGrid24DrawR1Scratch;
 static void fx_gi24_place(FxWaveCtl* ctl, FxGi24Work* w, FxGi24Scratch* s);
-static void fx_sprites64_draw_r1(FxWaveHost230* host, struct FxSprites64Work_fxsprites64drawr1* w, struct FxSprites64Scratch_fxsprites64drawr1* s);
-static void fx_grid24_place_r1(FxGridTop* top, struct FxGridWork_fxgrid24placer1* w, struct FxGridScratch_fxgrid24placer1* s);
-static void fx_grid24_draw_r1(struct FxOrbView* view3d, struct FxGridWork_fxgrid24drawr1* w, struct FxGridScratch_fxgrid24drawr1* s);
+static void fx_sprites64_draw_r1(FxWaveHost230* host, struct FxSprites64DrawR1Work* w, struct FxSprites64DrawR1Scratch* s);
+static void fx_grid24_place_r1(FxGridTop* top, struct FxGrid24PlaceR1Work* w, struct FxGrid24PlaceR1Scratch* s);
+static void fx_grid24_draw_r1(struct FxOrbView* view3d, struct FxGrid24DrawR1Work* w, struct FxGrid24DrawR1Scratch* s);
 
 #endif /* EFFECT_LIB_FXGI24_H */

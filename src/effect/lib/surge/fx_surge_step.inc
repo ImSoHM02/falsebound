@@ -11,12 +11,12 @@
 struct FxStreak1Work;
 struct FxStreak1Scratch;
 struct FxPulses4Work;
-struct FxSparks128Work_fxsparks128drawr1;
-struct FxSparks128Scratch_fxsparks128drawr1;
+struct FxSparks128DrawR1Work;
+struct FxSparks128DrawR1Scratch;
 static void fx_streak1_place(void* unused, struct FxStreak1Work* w, struct FxStreak1Scratch* s);
 static void fx_pulses4_step(void* unused, struct FxPulses4Work* w, void* scratch);
-static void fx_sparks128_draw_r1(FxWaveHost230* host, struct FxSparks128Work_fxsparks128drawr1* w,
-                                 struct FxSparks128Scratch_fxsparks128drawr1* s);
+static void fx_sparks128_draw_r1(FxWaveHost230* host, struct FxSparks128DrawR1Work* w,
+                                 struct FxSparks128DrawR1Scratch* s);
 static void fx_surge_sparks_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch* s);
 static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScratch* s);
 static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch* s);
@@ -45,7 +45,7 @@ static void fx_surge_step(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     if (w->stage < 0xFFFE) {
         fx_surge_streak_draw((FxWaveHost230*)ctl, w, &sc);
     }
-    fx_sparks128_draw_r1((FxWaveHost230*)ctl, (struct FxSparks128Work_fxsparks128drawr1*)w, (struct FxSparks128Scratch_fxsparks128drawr1*)&sc);
+    fx_sparks128_draw_r1((FxWaveHost230*)ctl, (struct FxSparks128DrawR1Work*)w, (struct FxSparks128DrawR1Scratch*)&sc);
     fx_surge_pulses_draw((FxWaveHost230*)ctl, w, &sc);
     fx_surge_bursts_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage < 0x10000) {

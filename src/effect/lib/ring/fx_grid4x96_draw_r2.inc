@@ -6,7 +6,7 @@
  * by depth minus the size. The texture rectangle (a cell of the work area's table, chosen by the group number)
  * is looked up for every mote. `view3d` supplies the view matrix (+0x230).
  */
-typedef struct FxGrid4Work_fxgrid4x96drawr2 {
+typedef struct FxGrid4x96DrawR2Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ GameTexBuf* tex;
     /* 0x018 */ u8 pad18[0x4];
@@ -25,16 +25,16 @@ typedef struct FxGrid4Work_fxgrid4x96drawr2 {
     /* 0x1534 */ s16 ty[4];
     /* 0x153C */ s16 tw[4];
     /* 0x1544 */ s16 th[4];
-} FxGrid4Work_fxgrid4x96drawr2;
+} FxGrid4x96DrawR2Work;
 
-typedef struct FxGrid4Scratch_fxgrid4x96drawr2 {
+typedef struct FxGrid4x96DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x5E0];
     /* 0x5E0 */ Vec pts[8][32];
     /* 0x11E0 */ f32 size[8][32];
     /* 0x15E0 */ u8 alpha[8][32];
-} FxGrid4Scratch_fxgrid4x96drawr2;
+} FxGrid4x96DrawR2Scratch;
 
-static void fx_grid4x96_draw_r2(FxOrbView* view3d, FxGrid4Work_fxgrid4x96drawr2* w, FxGrid4Scratch_fxgrid4x96drawr2* s)
+static void fx_grid4x96_draw_r2(FxOrbView* view3d, FxGrid4x96DrawR2Work* w, FxGrid4x96DrawR2Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;

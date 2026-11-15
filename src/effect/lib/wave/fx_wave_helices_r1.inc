@@ -8,7 +8,7 @@
  * starts at 7 and runs on across the helices (helix e starts at point
  * 7 + 32 e). The alpha (alpha31) fades out from n = 0x3000.
  */
-typedef struct FxWaveWork_fxwavehelicesr1 {
+typedef struct FxWaveHelicesR1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x1C0];
@@ -23,9 +23,9 @@ typedef struct FxWaveWork_fxwavehelicesr1 {
     /* 0x8B0 */ f32 amp16[16];
     /* 0x8F0 */ u8 pad8F0[0xED];
     /* 0x9DD */ u8 alpha31;
-} FxWaveWork_fxwavehelicesr1;
+} FxWaveHelicesR1Work;
 
-typedef struct FxWaveScratch_fxwavehelicesr1 {
+typedef struct FxWaveHelicesR1Scratch {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ struct {
         Vec src;
@@ -40,9 +40,9 @@ typedef struct FxWaveScratch_fxwavehelicesr1 {
     /* 0x3F68 */ Vec helix[16][32];
     /* 0x5768 */ u8 pad5768[0x40];
     /* 0x57A8 */ u8 helix_alpha[16];
-} FxWaveScratch_fxwavehelicesr1;
+} FxWaveHelicesR1Scratch;
 
-static void fx_wave_helices_r1(void* unused, FxWaveWork_fxwavehelicesr1* w, FxWaveScratch_fxwavehelicesr1* s)
+static void fx_wave_helices_r1(void* unused, FxWaveHelicesR1Work* w, FxWaveHelicesR1Scratch* s)
 {
     s32 spin;
     s32 e;

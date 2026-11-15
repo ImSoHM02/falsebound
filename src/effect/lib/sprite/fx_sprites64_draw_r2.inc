@@ -5,7 +5,7 @@
  * number and the mote's running seed (0x6580 per mote, 0x6983 per number modulo 5). The second textured prim
  * (texture at +8) is set up but never drawn.
  */
-typedef struct FxSprites64Work_fxsprites64drawr2 {
+typedef struct FxSprites64DrawR2Work {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ u8 pad4[0x4];
     /* 0x008 */ GameTexBuf* tex1;
@@ -13,15 +13,15 @@ typedef struct FxSprites64Work_fxsprites64drawr2 {
     /* 0x12B0 */ s32 prog[192];
     /* 0x15B0 */ u8 pad15B0[0x1C];
     /* 0x15CC */ u8 col[3];
-} FxSprites64Work_fxsprites64drawr2;
+} FxSprites64DrawR2Work;
 
-typedef struct FxSprites64Scratch_fxsprites64drawr2 {
+typedef struct FxSprites64DrawR2Scratch {
     /* 0x000 */ Vec pts[192];
     /* 0x900 */ f32 size[192];
     /* 0xC00 */ u8 alpha[192];
-} FxSprites64Scratch_fxsprites64drawr2;
+} FxSprites64DrawR2Scratch;
 
-static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64Work_fxsprites64drawr2* w, FxSprites64Scratch_fxsprites64drawr2* s)
+static void fx_sprites64_draw_r2(FxWaveHost230* host, FxSprites64DrawR2Work* w, FxSprites64DrawR2Scratch* s)
 {
     FxQuad1C q;
     f32 sn;

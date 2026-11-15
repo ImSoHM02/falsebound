@@ -6,7 +6,7 @@
  * the work area. The two alphas of model i ramp up over the first quarter of the progress and down over
  * the last quarter.
  */
-typedef struct FxModel8Work_fxmodel8mtxr3 {
+typedef struct FxModel8MtxR3Work {
     /* 0x000 */ u8 pad0[0x24E4];
     /* 0x24E4 */ Mtx mtx[8];
     /* 0x2664 */ Vec org[8];
@@ -15,14 +15,14 @@ typedef struct FxModel8Work_fxmodel8mtxr3 {
     /* 0x2B94 */ u8 pad2B94[0xA];
     /* 0x2B9E */ u8 c2b1e;
     /* 0x2B9F */ u8 c2b1f;
-} FxModel8Work_fxmodel8mtxr3;
+} FxModel8MtxR3Work;
 
-typedef struct FxModel8Scratch_fxmodel8mtxr3 {
+typedef struct FxModel8MtxR3Scratch {
     /* 0x000 */ u8 pad0[0x42B0];
     /* 0x42B0 */ u8 alpha[8][2];
-} FxModel8Scratch_fxmodel8mtxr3;
+} FxModel8MtxR3Scratch;
 
-static void fx_model8_mtx_r3(FxWaveCtl* ctl, FxModel8Work_fxmodel8mtxr3* w, FxModel8Scratch_fxmodel8mtxr3* s)
+static void fx_model8_mtx_r3(FxWaveCtl* ctl, FxModel8MtxR3Work* w, FxModel8MtxR3Scratch* s)
 {
     Mtx m4;
     Mtx m3;

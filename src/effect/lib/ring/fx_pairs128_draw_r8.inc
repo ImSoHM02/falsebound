@@ -5,7 +5,7 @@
  * the texture cell (x, y, w, h in texels of a tw x th atlas) is set once, the colour is the work colour with the
  * spark alpha on the first end and alpha 0 on the second.
  */
-typedef struct FxPairs128DrawWork_fxpairs128drawr8 {
+typedef struct FxPairs128DrawR8Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x2238];
@@ -19,16 +19,16 @@ typedef struct FxPairs128DrawWork_fxpairs128drawr8 {
     /* 0x257E */ s16 cy;
     /* 0x2580 */ s16 cw;
     /* 0x2582 */ s16 ch;
-} FxPairs128DrawWork_fxpairs128drawr8;
+} FxPairs128DrawR8Work;
 
-typedef struct FxPairs128DrawScratch_fxpairs128drawr8 {
+typedef struct FxPairs128DrawR8Scratch {
     /* 0x000 */ u8 pad0[0x1F50];
     /* 0x1F50 */ Vec pts[128][2];
     /* 0x2B50 */ f32 size[128];
     /* 0x2D50 */ u8 alpha[128];
-} FxPairs128DrawScratch_fxpairs128drawr8;
+} FxPairs128DrawR8Scratch;
 
-static void fx_pairs128_draw_r8(FxWaveHost230* host, FxPairs128DrawWork_fxpairs128drawr8* w, FxPairs128DrawScratch_fxpairs128drawr8* s)
+static void fx_pairs128_draw_r8(FxWaveHost230* host, FxPairs128DrawR8Work* w, FxPairs128DrawR8Scratch* s)
 {
     FxQuadT q;
     Vec out[4];

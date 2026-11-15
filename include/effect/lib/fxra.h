@@ -15,11 +15,11 @@
 
 struct FxBands5Scratch;
 struct FxBands5Work;
-struct FxFnBandDrawWork_fxfnbanddrawr1;
-struct FxFnHelixDrawWork_fxfnhelixdrawr1;
-struct FxFnHelixWork_fxfunnelhelix2r1;
+struct FxFnbandDrawR1Work;
+struct FxFnhelixDrawR1Work;
+struct FxFunnelHelix2R1Work;
 struct FxFnHelixScratch;
-struct FxFnLineDrawWork_fxfnlinedrawn3;
+struct FxFnlineDrawN3Work;
 struct FxFnLineScratch;
 struct FxFnScratch;
 struct FxFnRingsScratch;
@@ -36,11 +36,11 @@ static void fx_rings2_place(void* unused, struct FxRings2Work* w, struct FxRings
 static void fx_rings2_draw_z164(void* unused, struct FxRings2DrawWork_z164* w, struct FxFnRingsScratch* s);
 static void fx_line9_place(void* unused, struct FxLine9Work* w, struct FxLine9Scratch* s);
 static void fx_grid9_place(void* unused, struct FxGrid9Work* w, struct FxGrid9Scratch* s);
-static void fx_funnel_helix2_r1(void* unused, struct FxFnHelixWork_fxfunnelhelix2r1* w, struct FxFnHelixScratch* s);
+static void fx_funnel_helix2_r1(void* unused, struct FxFunnelHelix2R1Work* w, struct FxFnHelixScratch* s);
 static void fx_lattice5_place(void* unused, struct FxLattice5Work* w, struct FxLattice5Scratch* s);
-static void fx_fnline_draw_n3(FxWaveHost230* host, struct FxFnLineDrawWork_fxfnlinedrawn3* w, struct FxFnLineScratch* s);
-static void fx_fnband_draw_r1(void* unused, struct FxFnBandDrawWork_fxfnbanddrawr1* w, struct FxFnScratch* s);
-static void fx_fnhelix_draw_r1(FxWaveHost230* host, struct FxFnHelixDrawWork_fxfnhelixdrawr1* w, struct FxFnHelixScratch* s);
+static void fx_fnline_draw_n3(FxWaveHost230* host, struct FxFnlineDrawN3Work* w, struct FxFnLineScratch* s);
+static void fx_fnband_draw_r1(void* unused, struct FxFnbandDrawR1Work* w, struct FxFnScratch* s);
+static void fx_fnhelix_draw_r1(FxWaveHost230* host, struct FxFnhelixDrawR1Work* w, struct FxFnHelixScratch* s);
 static void fx_bands5_draw(FxWaveHost230* host, struct FxBands5Work* w, struct FxBands5Scratch* s);
 
 /*

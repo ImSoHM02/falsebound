@@ -1,8 +1,7 @@
 /*
  * z061's copy of fx_wave_ring_r1 (b137): the 64-point wobbling ring at z061's offsets. The unused branch of the
  * origin choice reads the point of the ring's target (w->pts30[w->tgt16[sel]]). Same library body for N = 1 as
- * fx_wave_ring (the sel loop, the point counter from 7); the target index is read at the top of the ring body
- * (the original hoists that load into the preheader).
+ * fx_wave_ring (the sel loop, the point counter from 7); the target index is read at the top of the ring body.
  */
 typedef struct FxWaveWork_z061ring {
     /* 0x000 */ u8 pad0[0x20];

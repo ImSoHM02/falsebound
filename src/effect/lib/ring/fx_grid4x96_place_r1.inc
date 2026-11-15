@@ -5,7 +5,7 @@
  * two angle seeds that advance by fixed steps per mote (continuing from group to group), a glow size k1D94 +
  * wobble and an alpha that fades over the second half of the progress.
  */
-typedef struct FxGrid4Work_fxgrid4x96placer1 {
+typedef struct FxGrid4x96PlaceR1Work {
     /* 0x000 */ u8 pad0[0x298];
     /* 0x298 */ Vec start[8][32];
     /* 0xE98 */ s32 prog[8][32];
@@ -18,16 +18,16 @@ typedef struct FxGrid4Work_fxgrid4x96placer1 {
     /* 0x14B8 */ f32 k1D9C;
     /* 0x14BC */ u8 pad14BC[0x3];
     /* 0x14BF */ u8 amax;
-} FxGrid4Work_fxgrid4x96placer1;
+} FxGrid4x96PlaceR1Work;
 
-typedef struct FxGrid4Scratch_fxgrid4x96placer1 {
+typedef struct FxGrid4x96PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x5E0];
     /* 0x5E0 */ Vec pts[8][32];
     /* 0x11E0 */ f32 size[8][32];
     /* 0x15E0 */ u8 alpha[8][32];
-} FxGrid4Scratch_fxgrid4x96placer1;
+} FxGrid4x96PlaceR1Scratch;
 
-static void fx_grid4x96_place_r1(void* unused, FxGrid4Work_fxgrid4x96placer1* w, FxGrid4Scratch_fxgrid4x96placer1* s)
+static void fx_grid4x96_place_r1(void* unused, FxGrid4x96PlaceR1Work* w, FxGrid4x96PlaceR1Scratch* s)
 {
     s32 g;
     s32 j;

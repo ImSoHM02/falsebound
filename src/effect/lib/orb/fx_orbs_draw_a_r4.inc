@@ -6,7 +6,7 @@
  * from the work area, the per-orb alpha from the scratch, and an orb is drawn
  * only while its progress is strictly between 0 and 0x4000.
  */
-typedef struct FxOrbWorkA_fxorbsdrawar4 {
+typedef struct FxOrbsDrawAR4Work {
     /* 0x000 */ u8 pad0[0x8];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padC[0x34];
@@ -17,17 +17,17 @@ typedef struct FxOrbWorkA_fxorbsdrawar4 {
     /* 0x2BC4 */ s32 spin;
     /* 0x2BC8 */ u8 pad2BC8[0x10];
     /* 0x2BD8 */ u8 color[3];
-} FxOrbWorkA_fxorbsdrawar4;
+} FxOrbsDrawAR4Work;
 
-typedef struct FxOrbScratchA_fxorbsdrawar4 {
+typedef struct FxOrbsDrawAR4Scratch {
     /* 0x000 */ u8 pad0[0x1C80];
     /* 0x1C80 */ Vec pos[256];
     /* 0x2880 */ f32 scale[256];
     /* 0x2C80 */ u8 pad2C80[0x400];
     /* 0x3080 */ u8 alpha[256];
-} FxOrbScratchA_fxorbsdrawar4;
+} FxOrbsDrawAR4Scratch;
 
-static void fx_orbs_draw_a_r4(FxOrbView* view3d, FxOrbWorkA_fxorbsdrawar4* w, FxOrbScratchA_fxorbsdrawar4* sc)
+static void fx_orbs_draw_a_r4(FxOrbView* view3d, FxOrbsDrawAR4Work* w, FxOrbsDrawAR4Scratch* sc)
 {
     FxQuad1C q;
     FxProjSlot vpx;

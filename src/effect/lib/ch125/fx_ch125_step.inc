@@ -45,13 +45,13 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     if (w->stage >= 5) {
         fx_sphere32_place(ctl, (struct FxSphere32Work*)w, (struct FxSphere32Scratch*)&sc);
         fx_ch125_mb_place(ctl, w, &sc);
-        fx_model8_mtx_r4((struct FxWaveCtl_fxmodel8mtxr4*)ctl, (struct FxModel8Work_fxmodel8mtxr4*)w, (struct FxModel8Scratch_fxmodel8mtxr4*)&sc);
+        fx_model8_mtx_r4((struct FxModel8MtxR4Ctl*)ctl, (struct FxModel8MtxR4Work*)w, (struct FxModel8MtxR4Scratch*)&sc);
     }
     fx_ch125_sparks_draw(ctl, w, &sc);
     if (w->stage >= 5) {
         fx_ch125_rays_draw(ctl, w, &sc);
         fx_ch125_shell_draw(ctl, w, &sc);
-        fx_model8_draw_r2(ctl, (struct FxModel8DrawWork_fxmodel8drawr2*)w, (struct FxModel8Scratch_fxmodel8drawr2*)&sc);
+        fx_model8_draw_r2(ctl, (struct FxModel8DrawR2Work*)w, (struct FxModel8DrawR2Scratch*)&sc);
     }
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->depth));
     if (w->stage >= 0) {

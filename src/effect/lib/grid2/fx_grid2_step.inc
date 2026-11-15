@@ -27,7 +27,7 @@ static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
     }
     fx_grid2_motes_place(ctl, w, &sc);
     fx_grid2_place(ctl, w, &sc);
-    fx_sprites64_draw_r2((FxWaveHost230*)ctl, (struct FxSprites64Work_fxsprites64drawr2*)w, (struct FxSprites64Scratch_fxsprites64drawr2*)&sc);
+    fx_sprites64_draw_r2((FxWaveHost230*)ctl, (struct FxSprites64DrawR2Work*)w, (struct FxSprites64DrawR2Scratch*)&sc);
     for (n = 0; n < ctl->nb; n++) {
         w->cur = n;
         fx_grid2_draw(ctl, w, &sc);

@@ -3,7 +3,7 @@
  * Restart of the second part of the funnel effect (frame 0x37 of b000, b172, b173): the same fields as
  * fx_fn_init2 without the textures, with the larger sparks and the faster streams of the second phase.
  */
-typedef struct FxFnInit2Work_fxfninit2br1 {
+typedef struct FxFnInit2bR1Work {
     /* 0x000 */ u8 pad0[0x60];
     /* 0x060 */ s32 k38;
     /* 0x064 */ s32 k3c;
@@ -92,9 +92,9 @@ typedef struct FxFnInit2Work_fxfninit2br1 {
     /* 0x15F4 */ s32 k15cc;
     /* 0x15F8 */ s32 k15d0;
     /* 0x15FC */ u8 c15d4[3];
-} FxFnInit2Work_fxfninit2br1;
+} FxFnInit2bR1Work;
 
-static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2br1* w)
+static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, FxFnInit2bR1Work* w)
 {
     u32 u;
     s32 g;

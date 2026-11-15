@@ -1,4 +1,4 @@
-/* _epilog that does nothing (a bare blr). */
+/* _epilog that does nothing (an empty function). */
 void _epilog(void)
 {
 }

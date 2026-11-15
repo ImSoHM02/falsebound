@@ -4,7 +4,7 @@
  * rings, scrolled with the frame counter, coloured from colour 1 on the lower ring to colour 2 on the upper
  * ring; every quad is drawn twice, the second time with the texture mirrored.
  */
-typedef struct FxRiteWork_fxriteudrawr1 {
+typedef struct FxRiteUDrawR1Work {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ u8 pad4[0x1C];
     /* 0x020 */ s32 frame;
@@ -17,14 +17,14 @@ typedef struct FxRiteWork_fxriteudrawr1 {
     /* 0x05A */ s16 dv;
     /* 0x05C */ u8 cu1[4];
     /* 0x060 */ u8 cu2[4];
-} FxRiteWork_fxriteudrawr1;
+} FxRiteUDrawR1Work;
 
-typedef struct FxRiteScratch_fxriteudrawr1 {
+typedef struct FxRiteUDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x1C4C];
     /* 0x1C4C */ Vec ring_u[9][17];
-} FxRiteScratch_fxriteudrawr1;
+} FxRiteUDrawR1Scratch;
 
-static void fx_rite_u_draw_r1(FxWaveHost* host, FxRiteWork_fxriteudrawr1* w, FxRiteScratch_fxriteudrawr1* s)
+static void fx_rite_u_draw_r1(FxWaveHost* host, FxRiteUDrawR1Work* w, FxRiteUDrawR1Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

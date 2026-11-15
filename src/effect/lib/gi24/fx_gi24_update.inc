@@ -27,9 +27,9 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
         w->npts = 1;
     }
     fx_gi24_place(ctl, w, &sc);
-    fx_grid24_place_r1((FxGridTop*)ctl, (struct FxGridWork_fxgrid24placer1*)w, (struct FxGridScratch_fxgrid24placer1*)&sc);
-    fx_sprites64_draw_r1((FxWaveHost230*)ctl, (struct FxSprites64Work_fxsprites64drawr1*)w, (struct FxSprites64Scratch_fxsprites64drawr1*)&sc);
-    fx_grid24_draw_r1((FxOrbView*)ctl, (struct FxGridWork_fxgrid24drawr1*)w, (struct FxGridScratch_fxgrid24drawr1*)&sc);
+    fx_grid24_place_r1((FxGridTop*)ctl, (struct FxGrid24PlaceR1Work*)w, (struct FxGrid24PlaceR1Scratch*)&sc);
+    fx_sprites64_draw_r1((FxWaveHost230*)ctl, (struct FxSprites64DrawR1Work*)w, (struct FxSprites64DrawR1Scratch*)&sc);
+    fx_grid24_draw_r1((FxOrbView*)ctl, (struct FxGrid24DrawR1Work*)w, (struct FxGrid24DrawR1Scratch*)&sc);
     done = 0;
     for (n = 0; n < 192; n++) {
         if (0xFFFF <= w->stage && w->prog[n] < 0) {

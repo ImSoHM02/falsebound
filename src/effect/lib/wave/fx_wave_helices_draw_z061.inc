@@ -6,7 +6,7 @@
  * strip from the helix position to the point (fx_strip_quad, widths wa16/wb16 of the helix), the colour
  * running from the helix colour A (with the helix alpha) at the position to colour B (alpha 0) at the point.
  */
-typedef struct FxWaveWork_fxwavehelicesdrawz061 {
+typedef struct FxWaveHelicesDrawZ061Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x70];
@@ -25,16 +25,16 @@ typedef struct FxWaveWork_fxwavehelicesdrawz061 {
     /* 0x9AC */ u8 helb_r[16];
     /* 0x9BC */ u8 helb_g[16];
     /* 0x9CC */ u8 helb_b[16];
-} FxWaveWork_fxwavehelicesdrawz061;
+} FxWaveHelicesDrawZ061Work;
 
-typedef struct FxWaveScratch_fxwavehelicesdrawz061 {
+typedef struct FxWaveHelicesDrawZ061Scratch {
     /* 0x000 */ u8 pad0[0x3F68];
     /* 0x3F68 */ Vec helix[16][32];
     /* 0x5768 */ u8 pad5768[0x40];
     /* 0x57A8 */ u8 helix_alpha[16];
-} FxWaveScratch_fxwavehelicesdrawz061;
+} FxWaveHelicesDrawZ061Scratch;
 
-static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveWork_fxwavehelicesdrawz061* w, FxWaveScratch_fxwavehelicesdrawz061* s)
+static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveHelicesDrawZ061Work* w, FxWaveHelicesDrawZ061Scratch* s)
 {
     FxQuadT q;
     Vec out[4];

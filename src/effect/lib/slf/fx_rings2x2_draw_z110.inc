@@ -5,7 +5,7 @@
  * circle as eight quads (centre in colour A, rim in colour B) and the band to the outer circle as sixteen quads
  * (colour B inside, transparent outside); the depth is reduced by twice the ring's outer radius.
  */
-typedef struct FxSlfRingsWork_fxrings2x2drawz110 {
+typedef struct FxRings2x2DrawZ110Work {
     /* 0x000 */ u8 pad0[0x3C];
     /* 0x03C */ Vec path[6];
     /* 0x084 */ u8 pad84[0x3C8];
@@ -13,16 +13,16 @@ typedef struct FxSlfRingsWork_fxrings2x2drawz110 {
     /* 0x464 */ u8 pad464[0x20];
     /* 0x484 */ u8 col_a[4];
     /* 0x488 */ u8 col_b[4];
-} FxSlfRingsWork_fxrings2x2drawz110;
+} FxRings2x2DrawZ110Work;
 
-typedef struct FxSlfRingsScratch_fxrings2x2drawz110 {
+typedef struct FxRings2x2DrawZ110Scratch {
     /* 0x000 */ u8 pad0[0x23D4];
     /* 0x23D4 */ f32 zr[2];
     /* 0x23DC */ f32 sin_t[2][2][17];
     /* 0x24EC */ f32 cos_t[2][2][17];
-} FxSlfRingsScratch_fxrings2x2drawz110;
+} FxRings2x2DrawZ110Scratch;
 
-static void fx_rings2x2_draw_z110(FxOrb64Ctl* host, FxSlfRingsWork_fxrings2x2drawz110* w, FxSlfRingsScratch_fxrings2x2drawz110* s)
+static void fx_rings2x2_draw_z110(FxOrb64Ctl* host, FxRings2x2DrawZ110Work* w, FxRings2x2DrawZ110Scratch* s)
 {
     FxQuadCP q;
     FxPrim1 dead;

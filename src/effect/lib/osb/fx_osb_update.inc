@@ -27,10 +27,10 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     fx_orbit16_place(ctl, (struct FxOrbit16Work*)w, (struct FxOrbit16Scratch*)&sc);
     fx_sphere13_place(ctl, (struct FxSphere13Work*)w, (struct FxSphere13Scratch*)&sc);
     fx_orbit24_place(ctl, (struct FxOrbit24Work*)w, (struct FxOrbit24Scratch*)&sc);
-    fx_band2b_place_r3(ctl, (struct FxBand2bWork_fxband2bplacer2_fxband2bplacer3*)w, (struct FxBand2bScratch_fxband2bplacer2_fxband2bplacer3*)&sc);
+    fx_band2b_place_r3(ctl, (struct FxBand2bPlaceR2R3Work*)w, (struct FxBand2bPlaceR2R3Scratch*)&sc);
     fx_orbit16_draw((FxWaveHost230*)ctl, (struct FxOrbit16DrawWork*)w, (struct FxOrbit16DrawScratch*)&sc);
     fx_sphere13_draw((FxWaveHost230*)ctl, (struct FxSphere13DrawWork*)w, (struct FxSphere13DrawScratch*)&sc);
-    fx_orbit64_draw_r3((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawr3*)w, (struct FxOrbit64Scratch_fxorbit64drawr3*)&sc);
+    fx_orbit64_draw_r3((FxWaveHost230*)ctl, (struct FxOrbit64DrawR3Work*)w, (struct FxOrbit64DrawR3Scratch*)&sc);
     fx_scrband2_draw((FxWaveHost230*)ctl, (struct FxScrBand2Work*)w, (struct FxScrBand2Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {

@@ -5,7 +5,7 @@
  * sideways by arc_r sin(2p) round a per-shot angle and rises by arc_h sin(2p); over the impact (0x4000..0x8000) both
  * rings widen by `grow` and fade out over the last quarter. On odd frames the rings are scaled by `flicker`.
  */
-typedef struct FxVolleyWork_fxvolleyplacer1 {
+typedef struct FxVolleyPlaceR1Work {
     /* 0x000 */ u8 pad0[0x390];
     /* 0x390 */ s32 frame;
     /* 0x394 */ u8 pad394[0x4];
@@ -21,9 +21,9 @@ typedef struct FxVolleyWork_fxvolleyplacer1 {
     /* 0x47C */ f32 flicker;
     /* 0x480 */ u8 col_in[4];
     /* 0x484 */ u8 col_mid[4];
-} FxVolleyWork_fxvolleyplacer1;
+} FxVolleyPlaceR1Work;
 
-static void fx_volley_place_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleyplacer1* w, FxVolleyScratch* sc)
+static void fx_volley_place_r1(FxWaveCtl* ctl, FxVolleyPlaceR1Work* w, FxVolleyScratch* sc)
 {
     Vec off;
     s32 n;

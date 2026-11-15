@@ -4,7 +4,7 @@
  * its stored glow size turned by an angle that depends on its number (modulo 3), its index and the spin * frame
  * base, in the work colour with the spark's alpha, and sorted by its depth minus the glow size.
  */
-typedef struct FxSparks128Work_fxsparks128drawr2 {
+typedef struct FxSparks128DrawR2Work {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ GameTexBuf* tex;
     /* 0x010 */ u8 pad10[0x2C];
@@ -15,16 +15,16 @@ typedef struct FxSparks128Work_fxsparks128drawr2 {
     /* 0x2F24 */ s32 spin;
     /* 0x2F28 */ u8 pad2F28[0x10];
     /* 0x2F38 */ u8 col[3];
-} FxSparks128Work_fxsparks128drawr2;
+} FxSparks128DrawR2Work;
 
-typedef struct FxSparks128Scratch_fxsparks128drawr2 {
+typedef struct FxSparks128DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec pts[128];
     /* 0x618 */ f32 size[128];
     /* 0x818 */ u8 alpha[128];
-} FxSparks128Scratch_fxsparks128drawr2;
+} FxSparks128DrawR2Scratch;
 
-static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128Work_fxsparks128drawr2* w, FxSparks128Scratch_fxsparks128drawr2* s)
+static void fx_sparks128_draw_r2(FxWaveHost230* host, FxSparks128DrawR2Work* w, FxSparks128DrawR2Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;

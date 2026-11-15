@@ -57,17 +57,17 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
         w->prio = 0.0f;
     }
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbit64b_place_r1(ctl, (struct FxOrbit64bWork_fxorbit64bplacer1*)w, (struct FxOrbit64bScratch_fxorbit64bplacer1*)&sc);
+    fx_orbit64b_place_r1(ctl, (struct FxOrbit64bPlaceR1Work*)w, (struct FxOrbit64bPlaceR1Scratch*)&sc);
     fx_scr23_sparks_place(ctl, w, &sc);
-    fx_disc_tables_place_r1(ctl, (struct FxDiscTabWork_fxdisctablesplacer1*)w, (struct FxDiscTabScratch_fxdisctablesplacer1*)&sc);
+    fx_disc_tables_place_r1(ctl, (struct FxDiscTablesPlaceR1Work*)w, (struct FxDiscTablesPlaceR1Scratch*)&sc);
     fx_scr23_motes_place(ctl, w, &sc);
-    fx_model8_mtx_r2(ctl, (struct FxModel8Work_fxmodel8mtxr2*)w, (struct FxModel8Scratch_fxmodel8mtxr2*)&sc);
-    fx_scr9_place_r1(ctl, (struct FxScr9Work_fxscr9placer1*)w, (struct FxScr9Scratch_fxscr9placer1*)&sc);
-    fx_orbit64b_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64bDrawWork_fxorbit64bdrawr1*)w, (struct FxOrbit64bScratch_fxorbit64bdrawr1*)&sc);
-    fx_orbs256_draw_n2((FxOrbView*)ctl, (struct FxOrbs256Work_fxorbs256drawn2*)w, (struct FxOrbs256Scratch_fxorbs256drawn2*)&sc);
+    fx_model8_mtx_r2(ctl, (struct FxModel8MtxR2Work*)w, (struct FxModel8MtxR2Scratch*)&sc);
+    fx_scr9_place_r1(ctl, (struct FxScr9PlaceR1Work*)w, (struct FxScr9PlaceR1Scratch*)&sc);
+    fx_orbit64b_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64bDrawR1Work*)w, (struct FxOrbit64bDrawR1Scratch*)&sc);
+    fx_orbs256_draw_n2((FxOrbView*)ctl, (struct FxOrbs256DrawN2Work*)w, (struct FxOrbs256DrawN2Scratch*)&sc);
     fx_scr23_sparks_draw((FxOrbView*)ctl, w, &sc);
-    fx_scrgrid_draw_r1(ctl, (struct FxScrGridWork_fxscrgriddrawr1*)w, (struct FxScrGridScratch_fxscrgriddrawr1*)&sc);
-    fx_model8_draw_r1(ctl, (struct FxModel8DrawWork_fxmodel8drawr1*)w, (struct FxModel8Scratch_fxmodel8drawr1*)&sc);
+    fx_scrgrid_draw_r1(ctl, (struct FxScrgridDrawR1Work*)w, (struct FxScrgridDrawR1Scratch*)&sc);
+    fx_model8_draw_r1(ctl, (struct FxModel8DrawR1Work*)w, (struct FxModel8DrawR1Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->prio));
     if (w->stage >= 0) {
         for (i = 0; i < 128; i++) {

@@ -6,7 +6,7 @@
  * band of 16 quads between the rings (col_mid inside, col_out outside). Everything is sorted by depth minus the outer
  * radius (as an integer). The projection goes through the vertex of a one-vertex prim that is set up and never drawn.
  */
-typedef struct FxVolleyWork_fxvolleydiscdrawr1 {
+typedef struct FxVolleyDiscDrawR1Work {
     /* 0x000 */ u8 pad0[0xE0];
     /* 0x0E0 */ Mtx mtx[12];
     /* 0x320 */ u8 pad320[0x70];
@@ -18,9 +18,9 @@ typedef struct FxVolleyWork_fxvolleydiscdrawr1 {
     /* 0x480 */ u8 col_in[4];
     /* 0x484 */ u8 col_mid[4];
     /* 0x488 */ u8 col_out[4];
-} FxVolleyWork_fxvolleydiscdrawr1;
+} FxVolleyDiscDrawR1Work;
 
-static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleydiscdrawr1* w, FxVolleyScratch* sc)
+static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyDiscDrawR1Work* w, FxVolleyScratch* sc)
 {
     FxPrim1 p2;
     FxQuadCP q;

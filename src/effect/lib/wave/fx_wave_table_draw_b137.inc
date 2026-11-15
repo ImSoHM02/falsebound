@@ -6,7 +6,7 @@
  * (colour 1 on the inner rim, nothing on the outer). The one-pass n loop is a loop over the bands between
  * consecutive rings (sin_tab[n], sin_tab[n + 1]; one band here); this copy always biases the depth.
  */
-typedef struct FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137 {
+typedef struct FxWaveTableDrawR1B137Work {
     /* 0x000 */ u8 pad0[0x660];
     /* 0x660 */ Vec center2;
     /* 0x66C */ u8 pad66C[0x4];
@@ -21,15 +21,15 @@ typedef struct FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137 {
     /* 0x682 */ u8 d1g;
     /* 0x683 */ u8 d1b;
     /* 0x684 */ u8 d1a;
-} FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137;
+} FxWaveTableDrawR1B137Work;
 
-typedef struct FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137 {
+typedef struct FxWaveTableDrawR1B137Scratch {
     /* 0x000 */ u8 pad0[0x418C];
     /* 0x418C */ f32 sin_tab[2][17];
     /* 0x4214 */ f32 cos_tab[2][17];
-} FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137;
+} FxWaveTableDrawR1B137Scratch;
 
-static void fx_wave_table_draw_b137(FxWaveHost230* host, FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137* w, FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137* s)
+static void fx_wave_table_draw_b137(FxWaveHost230* host, FxWaveTableDrawR1B137Work* w, FxWaveTableDrawR1B137Scratch* s)
 {
     f32 depth;
     FxProjSlot vpx;

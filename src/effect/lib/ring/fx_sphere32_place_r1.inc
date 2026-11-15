@@ -5,7 +5,7 @@
  * negative the points lie on one circle instead (the second seed 0, the first the index in 32nds of a turn).
  * The shell's alpha and its two sizes (scaled by the time left) are copied for the draw.
  */
-typedef struct FxSphere32Work_fxsphere32placer1 {
+typedef struct FxSphere32PlaceR1Work {
     /* 0x000 */ u8 pad0[0x30];
     /* 0x030 */ Vec start;
     /* 0x03C */ u8 pad3C[0x10];
@@ -22,9 +22,9 @@ typedef struct FxSphere32Work_fxsphere32placer1 {
     /* 0x32E0 */ f32 k2BAC;
     /* 0x32E4 */ u8 pad32E4[0x12];
     /* 0x32F6 */ u8 alpha;
-} FxSphere32Work_fxsphere32placer1;
+} FxSphere32PlaceR1Work;
 
-typedef struct FxSphere32Scratch_fxsphere32placer1 {
+typedef struct FxSphere32PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x12C];
     /* 0x12C */ Vec org;
     /* 0x138 */ Vec pts[32];
@@ -33,9 +33,9 @@ typedef struct FxSphere32Scratch_fxsphere32placer1 {
     /* 0x2BD */ u8 pad2BD[0x3];
     /* 0x2C0 */ f32 size_a;
     /* 0x2C4 */ f32 size_b;
-} FxSphere32Scratch_fxsphere32placer1;
+} FxSphere32PlaceR1Scratch;
 
-static void fx_sphere32_place_r1(void* unused, FxSphere32Work_fxsphere32placer1* w, FxSphere32Scratch_fxsphere32placer1* s)
+static void fx_sphere32_place_r1(void* unused, FxSphere32PlaceR1Work* w, FxSphere32PlaceR1Scratch* s)
 {
     s32 ca;
     f32 kr;

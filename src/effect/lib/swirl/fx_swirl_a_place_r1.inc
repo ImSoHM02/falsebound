@@ -5,25 +5,25 @@
  * its glow size ka3 + |ka2 * sin(a)|; the angles advance by fixed steps per point (a2 keeps counting over the
  * second ring).
  */
-typedef struct FxSwirlWork_fxswirlaplacer1 {
+typedef struct FxSwirlAPlaceR1Work {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ s32 phase;
     /* 0x044 */ u8 pad44[0x188];
     /* 0x1CC */ s32 progA[48];
     /* 0x28C */ u8 pad28C[0x4];
     /* 0x290 */ f32 ka[4];
-} FxSwirlWork_fxswirlaplacer1;
+} FxSwirlAPlaceR1Work;
 
-typedef struct FxSwirlScratch_fxswirlaplacer1 {
+typedef struct FxSwirlAPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ f32 k24;
     /* 0x028 */ f32 k28;
     /* 0x02C */ u8 pad2C[0x44D4];
     /* 0x4500 */ Vec ringA[2][48];
     /* 0x4980 */ f32 sizeA[2][48];
-} FxSwirlScratch_fxswirlaplacer1;
+} FxSwirlAPlaceR1Scratch;
 
-static void fx_swirl_a_place_r1(void* unused, FxSwirlWork_fxswirlaplacer1* w, FxSwirlScratch_fxswirlaplacer1* s)
+static void fx_swirl_a_place_r1(void* unused, FxSwirlAPlaceR1Work* w, FxSwirlAPlaceR1Scratch* s)
 {
     s32 j;
     s32 a;

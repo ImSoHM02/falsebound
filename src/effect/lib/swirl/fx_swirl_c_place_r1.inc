@@ -5,16 +5,16 @@
  * pushed in z by kc5 * sin(1.7 p); the glow size is kc3 + |kc2 * sin(a)|. The ring's alpha is full until
  * p reaches 0x3000, then fades out.
  */
-typedef struct FxSwirlWork_fxswirlcplacer1 {
+typedef struct FxSwirlCPlaceR1Work {
     /* 0x000 */ u8 pad0[0x11C];
     /* 0x11C */ s32 progC[16];
     /* 0x15C */ u8 pad15C[0x44];
     /* 0x1A0 */ f32 kc[6];
     /* 0x1B8 */ u8 pad1B8[0xF];
     /* 0x1C7 */ u8 amaxC;
-} FxSwirlWork_fxswirlcplacer1;
+} FxSwirlCPlaceR1Work;
 
-typedef struct FxSwirlScratch_fxswirlcplacer1 {
+typedef struct FxSwirlCPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ f32 k24;
     /* 0x028 */ f32 k28;
@@ -22,9 +22,9 @@ typedef struct FxSwirlScratch_fxswirlcplacer1 {
     /* 0x34F0 */ Vec ringC[16][16];
     /* 0x40F0 */ f32 sizeC[16][16];
     /* 0x44F0 */ u8 alphaC[16];
-} FxSwirlScratch_fxswirlcplacer1;
+} FxSwirlCPlaceR1Scratch;
 
-static void fx_swirl_c_place_r1(void* unused, FxSwirlWork_fxswirlcplacer1* w, FxSwirlScratch_fxswirlcplacer1* s)
+static void fx_swirl_c_place_r1(void* unused, FxSwirlCPlaceR1Work* w, FxSwirlCPlaceR1Scratch* s)
 {
     s32 j;
     s32 k;

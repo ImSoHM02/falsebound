@@ -14,7 +14,7 @@ typedef struct FxScr80OrbitDrawWork {
     /* 0x24DC */ u8 col[3];
 } FxScr80OrbitDrawWork;
 
-static void fx_scr80_orbit_draw(FxWaveHost230* host, FxScr80OrbitDrawWork* w, FxOrbit64bScratch_fxorbit64bplacer2* s)
+static void fx_scr80_orbit_draw(FxWaveHost230* host, FxScr80OrbitDrawWork* w, FxOrbit64bPlaceR2Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

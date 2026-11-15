@@ -6,22 +6,22 @@
  * work area and a draw priority taken from the scratch (4 * (depth - 8 * zr)). Pass 0 draws 6 quads that share the
  * first corner at the anchor, pass 1 draws 12 quads whose corners come from the two rings.
  */
-typedef struct FxScrBand2Work_fxscrband2drawr1 {
+typedef struct FxScrband2DrawR1Work {
     /* 0x000 */ u8 pad0[0x3E0];
     /* 0x3E0 */ Vec pt;
     /* 0x3EC */ u8 pad3EC[0x18];
     /* 0x404 */ u8 ca[4];
     /* 0x408 */ u8 cb[4];
-} FxScrBand2Work_fxscrband2drawr1;
+} FxScrband2DrawR1Work;
 
-typedef struct FxScrBand2Scratch_fxscrband2drawr1 {
+typedef struct FxScrband2DrawR1Scratch {
     /* 0x000 */ u8 pad0[0x4E44];
     /* 0x4E44 */ f32 zr;
     /* 0x4E48 */ f32 x[2][17];
     /* 0x4ED0 */ f32 y[2][17];
-} FxScrBand2Scratch_fxscrband2drawr1;
+} FxScrband2DrawR1Scratch;
 
-static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrBand2Work_fxscrband2drawr1* w, FxScrBand2Scratch_fxscrband2drawr1* s)
+static void fx_scrband2_draw_r1(FxWaveHost230* host, FxScrband2DrawR1Work* w, FxScrband2DrawR1Scratch* s)
 {
     FxQuadCP q;
     FxProjSlot vpx;

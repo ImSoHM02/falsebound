@@ -6,7 +6,7 @@
  * of fx_mb_place (ta/tb: the polygon, tc/td: the texture window source through fx_quad_screen_uv), the vertex
  * alphas from the ramp (ring r: ramp[r] on the inner side and ramp[r + 1] on the outer).
  */
-typedef struct FxMbWork_fxmbdrawr2 {
+typedef struct FxMbDrawR2Work {
     /* 0x000 */ GameTexBuf* tex[5];
     /* 0x014 */ u8 pad14[0xB8];
     /* 0x0CC */ Mtx view;
@@ -20,14 +20,14 @@ typedef struct FxMbWork_fxmbdrawr2 {
     /* 0x2238 */ u8 ramp[17];
     /* 0x2249 */ u8 pad2249[0x297];
     /* 0x24E0 */ s32 mode;
-} FxMbWork_fxmbdrawr2;
+} FxMbDrawR2Work;
 
-typedef struct FxMbScratch_fxmbdrawr2 {
+typedef struct FxMbDrawR2Scratch {
     /* 0x000 */ u8 pad0[0x440];
     /* 0x440 */ Vec org;
-} FxMbScratch_fxmbdrawr2;
+} FxMbDrawR2Scratch;
 
-static void fx_mb_draw_r2(void* unused, FxMbWork_fxmbdrawr2* w, FxMbScratch_fxmbdrawr2* s)
+static void fx_mb_draw_r2(void* unused, FxMbDrawR2Work* w, FxMbDrawR2Scratch* s)
 {
     f32 depth;
     Vec pts[4];

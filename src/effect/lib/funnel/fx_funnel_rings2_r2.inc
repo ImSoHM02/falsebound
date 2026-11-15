@@ -8,7 +8,7 @@
  * (shifted by phase on odd frames). The stage alphas are the work area's
  * two alphas scaled by `fade` / 16384.
  */
-typedef struct FxFnRingsWork_fxfunnelrings2r2 {
+typedef struct FxFunnelRings2R2Work {
     /* 0x000 */ u8 pad0[0x50];
     /* 0x050 */ s32 frame;
     /* 0x054 */ u8 pad54[0x8];
@@ -28,9 +28,9 @@ typedef struct FxFnRingsWork_fxfunnelrings2r2 {
     /* 0x0D0 */ s32 fade;
     /* 0x0D4 */ u8 padD4[0x4];
     /* 0x0D8 */ s32 phase;
-} FxFnRingsWork_fxfunnelrings2r2;
+} FxFunnelRings2R2Work;
 
-typedef struct FxFnRingsScratch_fxfunnelrings2r2 {
+typedef struct FxFunnelRings2R2Scratch {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ f32 unit;
     /* 0x01C */ u8 pad1C[0xD14];
@@ -38,9 +38,9 @@ typedef struct FxFnRingsScratch_fxfunnelrings2r2 {
     /* 0xD48 */ f32 sin_tab[2][2][17];
     /* 0xE58 */ f32 cos_tab[2][2][17];
     /* 0xF68 */ u8 alpha[2][2];
-} FxFnRingsScratch_fxfunnelrings2r2;
+} FxFunnelRings2R2Scratch;
 
-static void fx_funnel_rings2_r2(void* unused, FxFnRingsWork_fxfunnelrings2r2* w, FxFnRingsScratch_fxfunnelrings2r2* s)
+static void fx_funnel_rings2_r2(void* unused, FxFunnelRings2R2Work* w, FxFunnelRings2R2Scratch* s)
 {
     s32 j;
     s32 i;

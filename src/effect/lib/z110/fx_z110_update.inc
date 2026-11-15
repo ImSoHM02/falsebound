@@ -63,30 +63,30 @@ static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
     }
-    fx_streams48_place_z110(ctl, (struct FxSlfStreamsWork_fxstreams48placez110*)w,
-                            (struct FxSlfStreamsScratch_fxstreams48placez110*)&sc);
-    fx_rings2x2b_place_n2(ctl, (struct FxRings2x2bWork_fxrings2x2bplacen2*)w,
-                          (struct FxRings2x2bScratch_fxrings2x2bplacen2*)&sc);
+    fx_streams48_place_z110(ctl, (struct FxStreams48PlaceZ110Work*)w,
+                            (struct FxStreams48PlaceZ110Scratch*)&sc);
+    fx_rings2x2b_place_n2(ctl, (struct FxRings2x2bPlaceN2Work*)w,
+                          (struct FxRings2x2bPlaceN2Scratch*)&sc);
     fx_strands32_place_z110((FxOrb64Ctl*)ctl, (FxZ110StrandsWork*)w, (FxZ110StrandsScratch*)&sc);
-    fx_helix64b_place_n2(ctl, (struct FxHelix64bWork_fxhelix64bplacen2*)w,
-                         (struct FxHelix64bScratch_fxhelix64bplacen2*)&sc);
-    fx_wave_shape_n1_r1(ctl, (struct FxWaveWork_fxwaveshapen1_fxwaveshapen1r1*)w,
-                        (struct FxWaveScratch_fxwaveshapen1_fxwaveshapen1r1*)&sc);
-    fx_discs10_place_z110(ctl, (struct FxSlfDiscsWork_fxdiscs10placez110*)w,
-                          (struct FxSlfDiscsScratch_fxdiscs10placez110*)&sc);
-    fx_orbit64e_place_z110(ctl, (struct FxSlfOrbitWork_fxorbit64eplacez110*)w,
-                           (struct FxSlfOrbitScratch_fxorbit64eplacez110*)&sc);
-    fx_streams80_draw_r1((FxWaveHost230*)ctl, (struct FxStreams80Work_fxstreams80drawr1*)w,
-                         (struct FxStreams80Scratch_fxstreams80drawr1*)&sc);
+    fx_helix64b_place_n2(ctl, (struct FxHelix64bPlaceN2Work*)w,
+                         (struct FxHelix64bPlaceN2Scratch*)&sc);
+    fx_wave_shape_n1_r1(ctl, (struct FxWaveShapeN1R1Work*)w,
+                        (struct FxWaveShapeN1R1Scratch*)&sc);
+    fx_discs10_place_z110(ctl, (struct FxDiscs10PlaceZ110Work*)w,
+                          (struct FxDiscs10PlaceZ110Scratch*)&sc);
+    fx_orbit64e_place_z110(ctl, (struct FxOrbit64ePlaceZ110Work*)w,
+                           (struct FxOrbit64ePlaceZ110Scratch*)&sc);
+    fx_streams80_draw_r1((FxWaveHost230*)ctl, (struct FxStreams80DrawR1Work*)w,
+                         (struct FxStreams80DrawR1Scratch*)&sc);
     fx_streams32_draw_z110((FxOrb64Ctl*)ctl, (FxZ110StrandsWork*)w, (FxZ110StrandsScratch*)&sc);
-    fx_halo33_draw_r6((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr6*)w,
-                      (struct FxHalo33Scratch_fxhalo33drawr6*)&sc);
-    fx_helix64b_draw_r4((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork_fxhelix64bdrawr4*)w,
-                        (struct FxHelix64bScratch_fxhelix64bdrawr4*)&sc);
-    fx_rings2x2_draw_z110((FxOrb64Ctl*)ctl, (struct FxSlfRingsWork_fxrings2x2drawz110*)w,
-                          (struct FxSlfRingsScratch_fxrings2x2drawz110*)&sc);
-    fx_discs10_draw_z110((FxOrb64Ctl*)ctl, (struct FxSlfDiscsWork_fxdiscs10drawz110*)w,
-                         (struct FxSlfDiscsScratch_fxdiscs10drawz110*)&sc);
+    fx_halo33_draw_r6((FxWaveHost230*)ctl, (struct FxHalo33DrawR6Work*)w,
+                      (struct FxHalo33DrawR6Scratch*)&sc);
+    fx_helix64b_draw_r4((FxWaveHost230*)ctl, (struct FxHelix64bDrawR4Work*)w,
+                        (struct FxHelix64bDrawR4Scratch*)&sc);
+    fx_rings2x2_draw_z110((FxOrb64Ctl*)ctl, (struct FxRings2x2DrawZ110Work*)w,
+                          (struct FxRings2x2DrawZ110Scratch*)&sc);
+    fx_discs10_draw_z110((FxOrb64Ctl*)ctl, (struct FxDiscs10DrawZ110Work*)w,
+                         (struct FxDiscs10DrawZ110Scratch*)&sc);
     fx_orbit64e_draw_z110((FxOrb64Ctl*)ctl, (struct FxOrbitWork_z110*)w, (struct FxOrbitScratch_z110*)&sc);
     if (w->stage < 0x10000) {
         desc = desc_tpl;

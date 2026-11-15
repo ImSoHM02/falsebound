@@ -5,7 +5,7 @@
  * rises by rise2 * q / 16384), on three running angles; its glow size is size0 + sin(q) * (size + wob * sin(angle)) and
  * its alpha fades over the second half of the flight.
  */
-typedef struct FxSurgeWork_fxsurgesparksplacer1 {
+typedef struct FxSurgeSparksPlaceR1Work {
     /* 0x000 */ u8 pad0[0xCC];
     /* 0x0CC */ Vec src;
     /* 0x0D8 */ u8 padD8[0x48];
@@ -26,9 +26,9 @@ typedef struct FxSurgeWork_fxsurgesparksplacer1 {
     /* 0xA5C */ f32 size2;
     /* 0xA60 */ u8 padA60[0x3];
     /* 0xA63 */ u8 amax2;
-} FxSurgeWork_fxsurgesparksplacer1;
+} FxSurgeSparksPlaceR1Work;
 
-static void fx_surge_sparks_place_r1(FxWaveCtl* ctl, FxSurgeWork_fxsurgesparksplacer1* w, FxSurgeScratch* s)
+static void fx_surge_sparks_place_r1(FxWaveCtl* ctl, FxSurgeSparksPlaceR1Work* w, FxSurgeScratch* s)
 {
     s32 i;
     s32 q;

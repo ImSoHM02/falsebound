@@ -31,7 +31,7 @@
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
 static void hub_draw_info(HubScene* hw);
-static void hub_init_icons(HubScene* p);
+static void hub_init_icons(HubScene* hub);
 
 /*
  * .bss: -inline deferred lays the objects out in reverse order of definition.
@@ -52,6 +52,9 @@ HubIcon g_hub_icons[HUB_ICON_COUNT] = {
     { 0x149, 0xB1, 9 },   { 0x162, 0xEC, 0xF }, { 0x13B, 0x3B, 7 },   { 0x140, 0xDE, 0xA },
 };
 
+/* Enters the story hub (scene 5): queues the stage's terrain files and the mission's script (y/s/jNN.lsc of mission + 1), sets up
+ * the picture, icons, panels and windows, and starts black on a fresh entry (GameData.flags bit 1 clear). After a story's last
+ * mission it skips the mission title (mode 0 at once instead of 4). */
 void hub_enter(s32 arg)
 {
     HubScene* h = &g_hub;
@@ -136,10 +139,13 @@ void hub_enter(s32 arg)
     h->timer = 0;
 }
 
+/* The hub has no 3D pass. */
 void hub_draw_3d(void)
 {
 }
 
+/* Draws the hub every frame: the picture and icons, the button plates (rebuilt for the mode when flagged), the bottom plate shown in
+ * the options, the info and options windows, the fade, the mission title (mode 4) and the card screen (mode 1). */
 void hub_draw_hud(void)
 {
     HubScene* h = &g_hub;
@@ -282,26 +288,26 @@ static void hub_draw_bg(HubScene* hh)
 }
 
 /* Clears the icon mask and sets up the sprite the location icons are drawn with. */
-static void hub_init_icons(HubScene* p)
+static void hub_init_icons(HubScene* hub)
 {
-    p->unk74 = 0;
-    p->unk78 = 0;
-    p->icon_mask = 0;
-    p->blink = 0;
-    p->icon.flags = 0x80000;
-    p->icon.draw_count = 0;
-    p->icon.blend = 0;
-    p->icon.group = 0;
-    p->icon.index = 2;
-    p->icon.sub = 1;
-    p->icon.u0 = 0.0f;
-    p->icon.v0 = 0.0f;
-    p->icon.u1 = 1.0f;
-    p->icon.v1 = 1.0f;
-    p->icon.color[0] = 0x10;
-    p->icon.color[1] = 0x80;
-    p->icon.color[2] = 0x10;
-    p->icon.color[3] = 0x40;
+    hub->unk74 = 0;
+    hub->unk78 = 0;
+    hub->icon_mask = 0;
+    hub->blink = 0;
+    hub->icon.flags = 0x80000;
+    hub->icon.draw_count = 0;
+    hub->icon.blend = 0;
+    hub->icon.group = 0;
+    hub->icon.index = 2;
+    hub->icon.sub = 1;
+    hub->icon.u0 = 0.0f;
+    hub->icon.v0 = 0.0f;
+    hub->icon.u1 = 1.0f;
+    hub->icon.v1 = 1.0f;
+    hub->icon.color[0] = 0x10;
+    hub->icon.color[1] = 0x80;
+    hub->icon.color[2] = 0x10;
+    hub->icon.color[3] = 0x40;
 }
 
 /* Pulses the location icons and draws the ones the story has switched on. */
@@ -335,6 +341,9 @@ static void hub_draw_icons(HubScene* hh)
     }
 }
 
+/* The hub's update, every frame. Carries out a requested scene change (title, card menu, the mission's map), then by mode: the
+ * options (2), the card save screen (1), the ending event (9) or the unused mode 7 event, and otherwise runs the story script until a
+ * command yields, then the menu input. */
 void hub_update(void)
 {
     HubScene* h = &g_hub;
@@ -421,16 +430,20 @@ void hub_update(void)
     }
 }
 
+/* Releases the hub's picture set. */
 void hub_exit(void)
 {
     asset_release(0, 2);
 }
 
+/* The mission script context shared by the hub and the map interpreters. */
 HubScript* hub_get_script(void)
 {
     return &g_hub_script;
 }
 
+/* Called when the mission script has loaded: converts the two entry words to command indices, and starts the script at command 0
+ * on a fresh entry, or at entry_a (the hub's resume point) when GameData.flags bit 1 is set. */
 void hub_on_script_loaded(DvdRequest* req, int ok)
 {
     MissionScript* script;
@@ -475,7 +488,7 @@ void hub_script_step(void)
         g_hub_script.mode = g_hub_script.cmd->arg.w[0];
         g_hub_script.pc++;
         break;
-    case 12: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
+    case SCRIPT_OP_CUTSCENE: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
         HubCmd* c = g_hub_script.cmd;
         if (!(game_get_flags() & 0x80)) {
             evt_start_id(c->arg.w[1] + c->arg.w[0] * 0x2710);
@@ -489,7 +502,7 @@ void hub_script_step(void)
         }
         break;
     }
-    case 13: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
+    case SCRIPT_OP_FADE_BLACK: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
         HubCmd* c = g_hub_script.cmd;
         if (!(game_get_flags() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
@@ -508,7 +521,7 @@ void hub_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         break;
     }
-    case 14: { /* the same fade to white */
+    case SCRIPT_OP_FADE_WHITE: { /* the same fade to white */
         HubCmd* c = g_hub_script.cmd;
         if (!(game_get_flags() & 0x80)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
@@ -527,7 +540,7 @@ void hub_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         break;
     }
-    case 22: { /* dialogue: window b[2], message w[0] (0xFFFF none), portrait group b[3] (0 marshal, 1 monster), portrait w[2]; waits */
+    case SCRIPT_OP_DIALOGUE: { /* dialogue: window b[2], message w[0] (0xFFFF none), portrait group b[3] (0 marshal, 1 monster), portrait w[2]; waits */
         HubCmd* c = g_hub_script.cmd;
         int v;
         if (!(game_get_flags() & 0x80)) {
@@ -547,7 +560,7 @@ void hub_script_step(void)
         }
         break;
     }
-    case 25: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
+    case SCRIPT_OP_WAIT: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.w[0] == 0) {
             if (dvd_request_find(3, 1) == 0) {
@@ -568,24 +581,24 @@ void hub_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         break;
     }
-    case 27: /* jump to the command at offset w[0] */
+    case SCRIPT_OP_GOTO: /* jump to the command at offset w[0] */
         g_hub_script.pc = map_script_offset_to_index(g_hub_script.cmd->arg.w[0]);
         break;
-    case 28: /* script flag b[0] = b[1] */
+    case SCRIPT_OP_SET_FLAG: /* script flag b[0] = b[1] */
         g_hub_script.flag[g_hub_script.cmd->arg.b[0]] = g_hub_script.cmd->arg.b[1];
         g_hub_script.pc++;
         break;
-    case 30: /* return from a subroutine */
+    case SCRIPT_OP_RETURN: /* return from a subroutine */
         if (g_hub_script.sp != 0) {
             g_hub_script.sp--;
         }
         g_hub_script.pc = map_script_offset_to_index(g_hub_script.stack[g_hub_script.sp]);
         break;
-    case 31: /* restart at the first return-stack entry */
+    case SCRIPT_OP_RETURN_ALL: /* restart at the first return-stack entry */
         g_hub_script.sp = 0;
         g_hub_script.pc = map_script_offset_to_index(g_hub_script.stack[g_hub_script.sp]);
         break;
-    case 35: { /* b[2] 0: monster w[0] at level b[3] (owned and seen; no popup here), 1: skill card w[0], else: the story's start unit w[0] */
+    case SCRIPT_OP_GIVE: { /* b[2] 0: monster w[0] at level b[3] (owned and seen; no popup here), 1: skill card w[0], else: the story's start unit w[0] */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
             roster_init_from_def(c->arg.b[3], monster_def_get(c->arg.w[0]), roster_get(0, c->arg.w[0]));
@@ -598,7 +611,7 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     }
-    case 36: { /* b[0] 0: take marshal b[1] out of the army and lock it; else take monster b[1] out of every formation and clear its owned flag */
+    case SCRIPT_OP_REMOVE: { /* b[0] 0: take marshal b[1] out of the army and lock it; else take monster b[1] out of every formation and clear its owned flag */
         HubCmd* c = g_hub_script.cmd;
         int i;
         Formation* f;
@@ -624,15 +637,15 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     }
-    case 37: /* show location icon b[0] (the map interpreter does not handle 37/38) */
+    case SCRIPT_OP_ICON_SHOW: /* show location icon b[0] (the map interpreter does not handle 37/38) */
         h->icon_mask |= 1 << g_hub_script.cmd->arg.b[0];
         g_hub_script.pc++;
         break;
-    case 38: /* hide location icon b[0] */
+    case SCRIPT_OP_ICON_HIDE: /* hide location icon b[0] */
         h->icon_mask &= ~(1 << g_hub_script.cmd->arg.b[0]);
         g_hub_script.pc++;
         break;
-    case 40:
+    case SCRIPT_OP_SCENE: /* b[0] nonzero starts the dialogue host (event script -1, which evt_talk needs), 0 stops it */
         if (g_hub_script.cmd->arg.b[0] != 0) {
             evt_start(-1);
         } else {
@@ -640,7 +653,7 @@ void hub_script_step(void)
         }
         g_hub_script.pc++;
         break;
-    case 43: {
+    case SCRIPT_OP_LOAD_PICTURE: { /* b[2] 0: load marshal portrait w[0], else the card picture of monster w[0] */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.b[2] == 0) {
             asset_load(5, c->arg.w[0], c->arg.w[0]);
@@ -650,7 +663,7 @@ void hub_script_step(void)
         g_hub_script.pc++;
         break;
     }
-    case 64: /* play sound w[0] */
+    case SCRIPT_OP_SOUND: /* play sound w[0] */
         snd_play(g_hub_script.cmd->arg.w[0]);
         g_hub_script.pc++;
         break;
@@ -689,13 +702,14 @@ void hub_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         break;
-    case 29:
+    case SCRIPT_OP_SET_FACILITIES: /* map-only opcodes and unknown ones only yield */
     default:
         game_set_flags(game_get_flags() | 0x400);
         break;
     }
 }
 
+/* 1 when every deployed marshal still has at least one monster: no army slot with a valid marshal and no monsters. */
 static inline int hub_army_ready(void)
 {
     int i;
@@ -715,6 +729,9 @@ static inline int hub_army_ready(void)
     return 1;
 }
 
+/* The hub menu's input on controller 1. In mode 0, once the intro has passed (GameData.flags bit 1): A opens the card menu or closes
+ * the info window, Y the options, Z the save screen and START the mission (refused with the info window when a marshal has no
+ * monsters). In mode 2 the options: up and down pick a row, left and right change it, A keeps it and B restores the saved values. */
 void hub_update_menu(void)
 {
     HubScene* h = &g_hub;
@@ -843,6 +860,7 @@ void hub_update_menu(void)
     }
 }
 
+/* Sets up the options window (closed) and its two volume bars at hub entry. */
 void hub_init_options(void)
 {
     HubScene* h = &g_hub;
@@ -890,8 +908,8 @@ void hub_init_options(void)
     }
 }
 
-/* 1 when every deployed marshal still has at least one monster: no army slot with a valid marshal and no monsters. */
-
+/* Draws the options window: stereo or mono, the two volume bars, the option byte read by fn_800A6D40 (two choices) and the row
+ * cursor. Saves the settings when it opens and puts them back when B cancels. */
 void hub_draw_options(void)
 {
     HubScene* h = &g_hub;
@@ -996,6 +1014,8 @@ void hub_draw_options(void)
     }
 }
 
+/* Draws the mission title in mode 4 and fades it in for 60 frames, then out. It switches the hub to mode 0 after 120 frames on a fresh
+ * entry (centred title) or 90 on a resume (title at the bottom left). */
 void hub_draw_intro_text(void)
 {
     HubScene* h = &g_hub;

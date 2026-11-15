@@ -3,7 +3,7 @@
  * The 24 orbiting streams of fx_orbit64b_place_r5 at the layout of z299 and z257: 11 points per stream, each shifted by
  * the work area's centre (PSVECAdd), the glow size always 4 (stored before the point), the radius scale a work field.
  */
-typedef struct FxOrbit24Work_fxorbit24placer1 {
+typedef struct FxOrbit24PlaceR1Work {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec center;
     /* 0x024 */ u8 pad24[0x1A8];
@@ -14,16 +14,16 @@ typedef struct FxOrbit24Work_fxorbit24placer1 {
     /* 0x3D4 */ f32 ksc;
     /* 0x3D8 */ u8 pad3D8[0x7];
     /* 0x3DF */ u8 amax;
-} FxOrbit24Work_fxorbit24placer1;
+} FxOrbit24PlaceR1Work;
 
-typedef struct FxOrbit24Scratch_fxorbit24placer1 {
+typedef struct FxOrbit24PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x3204];
     /* 0x3204 */ Vec pts[64][7];
     /* 0x4704 */ f32 size[64][7];
     /* 0x4E04 */ u8 alpha[64];
-} FxOrbit24Scratch_fxorbit24placer1;
+} FxOrbit24PlaceR1Scratch;
 
-static void fx_orbit24_place_r1(void* unused, FxOrbit24Work_fxorbit24placer1* w, FxOrbit24Scratch_fxorbit24placer1* s)
+static void fx_orbit24_place_r1(void* unused, FxOrbit24PlaceR1Work* w, FxOrbit24PlaceR1Scratch* s)
 {
     f32 sc = w->ksc;
     s32 i;

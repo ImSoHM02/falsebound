@@ -7,10 +7,10 @@
  * 0x96, 0xA0, 0xAA; the effect closes at 0xAF and ends after 0xC8 frames.
  */
 /* The module's own inits are defined after _unresolved (their new literals end the pool). */
-struct FxFnInit2Work_fxfninit2r1;
-struct FxFnInit2Work_fxfninit2br1;
-static s32 fx_fn_init2_r1(void* unused0, s32 unused1, struct FxFnInit2Work_fxfninit2r1* w);
-static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, struct FxFnInit2Work_fxfninit2br1* w);
+struct FxFnInit2R1Work;
+struct FxFnInit2bR1Work;
+static s32 fx_fn_init2_r1(void* unused0, s32 unused1, struct FxFnInit2R1Work* w);
+static s32 fx_fn_init2b_r1(void* unused0, s32 unused1, struct FxFnInit2bR1Work* w);
 
 typedef struct FxFn2MainWork {
     /* 0x000 */ FxWaveCtl ctl;
@@ -42,9 +42,9 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
         w->ctl.ry = 0;
         w->ctl.rz = 0;
         fx_set_target_joints3(0x30, 0x38, 0x42, 1);
-        ret = fx_fn_init1_r1(&w->ctl, cmd, (FxFnInit1Work_fxfninit1r1*)t1);
+        ret = fx_fn_init1_r1(&w->ctl, cmd, (FxFnInit1R1Work*)t1);
         if (ret == 0) {
-            return fx_fn_init2_r1(&w->ctl, cmd, (struct FxFnInit2Work_fxfninit2r1*)t2);
+            return fx_fn_init2_r1(&w->ctl, cmd, (struct FxFnInit2R1Work*)t2);
         }
         return ret;
     }
@@ -91,7 +91,7 @@ s32 _unresolved(FxFn2MainWork* w, s32 cmd)
         t1->stage = 4;
     }
     if (w->ctl.frame >= 0x37 && t2->stage < 2) {
-        fx_fn_init2b_r1(&w->ctl, cmd, (struct FxFnInit2Work_fxfninit2br1*)t2);
+        fx_fn_init2b_r1(&w->ctl, cmd, (struct FxFnInit2bR1Work*)t2);
         t2->stage = 2;
     }
     if (w->ctl.frame >= 0x8C && t1->stage < 0xFFFD) {

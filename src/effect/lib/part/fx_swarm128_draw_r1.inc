@@ -5,7 +5,7 @@
  * three, of the glow size in the scratch, using one of up to 8 texture cells (by the spark number modulo
  * k347c) and the swarm colour with the spark's alpha. The depth is reduced by the glow size.
  */
-typedef struct FxSwarm128DrawWork_fxswarm128drawr1 {
+typedef struct FxSwarm128DrawR1Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x10];
@@ -21,16 +21,16 @@ typedef struct FxSwarm128DrawWork_fxswarm128drawr1 {
     /* 0xA7C */ f32 tw;
     /* 0xA80 */ f32 th;
     /* 0xA84 */ struct { s16 u[4]; s16 v[4]; s16 du[4]; s16 dv[4]; } cells; /* texture cells in texels */
-} FxSwarm128DrawWork_fxswarm128drawr1;
+} FxSwarm128DrawR1Work;
 
-typedef struct FxSwarm128Scratch_fxswarm128drawr1 {
+typedef struct FxSwarm128DrawR1Scratch {
     /* 0x000 */ u8 pad0[0x86C];
     /* 0x86C */ Vec pts[128];
     /* 0xE6C */ f32 size[128];
     /* 0x106C */ u8 alpha[128];
-} FxSwarm128Scratch_fxswarm128drawr1;
+} FxSwarm128DrawR1Scratch;
 
-static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawWork_fxswarm128drawr1* w, FxSwarm128Scratch_fxswarm128drawr1* s)
+static void fx_swarm128_draw_r1(FxWaveHost230* host, FxSwarm128DrawR1Work* w, FxSwarm128DrawR1Scratch* s)
 {
     FxQuad1C q;
     GfxPrim dead;

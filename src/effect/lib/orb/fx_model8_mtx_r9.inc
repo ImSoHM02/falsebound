@@ -6,7 +6,7 @@
  * the work area. The two alphas of model i stay at their maximum over the first three quarters of the progress and fade out over
  * the last quarter (in this variant both stay at their maximum until 0x3000).
  */
-typedef struct FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9 {
+typedef struct FxModel8MtxR8R9Ctl {
     /* 0x000 */ u8 pad0[0x38];
     /* 0x038 */ Vec p2;
     /* 0x044 */ u8 pad44[0x1C8];
@@ -20,9 +20,9 @@ typedef struct FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9 {
     /* 0x290 */ Mtx full;
     /* 0x2C0 */ u8 pad2C0[0x4];
     /* 0x2C4 */ u32 flags;
-} FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9;
+} FxModel8MtxR8R9Ctl;
 
-typedef struct FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9 {
+typedef struct FxModel8MtxR8R9Work {
     /* 0x000 */ u8 pad0[0x2268];
     /* 0x2268 */ Mtx mtx[12];
     /* 0x24A8 */ Vec org[12];
@@ -31,14 +31,14 @@ typedef struct FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9 {
     /* 0x27C0 */ u8 pad27C0[0xA];
     /* 0x27CA */ u8 c2b1e;
     /* 0x27CB */ u8 c2b1f;
-} FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9;
+} FxModel8MtxR8R9Work;
 
-typedef struct FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9 {
+typedef struct FxModel8MtxR8R9Scratch {
     /* 0x000 */ u8 pad0[0x81C];
     /* 0x81C */ u8 alpha[12][2];
-} FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9;
+} FxModel8MtxR8R9Scratch;
 
-static void fx_model8_mtx_r9(FxWaveCtl_fxmodel8mtxr8_fxmodel8mtxr9* ctl, FxModel8Work_fxmodel8mtxr8_fxmodel8mtxr9* w, FxModel8Scratch_fxmodel8mtxr8_fxmodel8mtxr9* s)
+static void fx_model8_mtx_r9(FxModel8MtxR8R9Ctl* ctl, FxModel8MtxR8R9Work* w, FxModel8MtxR8R9Scratch* s)
 {
     Mtx m4;
     Mtx m3;

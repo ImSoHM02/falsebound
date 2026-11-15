@@ -15,7 +15,7 @@ typedef struct FxModel8DrawWork_r4 {
     /* 0x25F4 */ u8 col[3][2];
 } FxModel8DrawWork_r4;
 
-static void fx_model8_draw_r4(void* unused, FxModel8DrawWork_r4* w, FxModel8Scratch_fxmodel8mtxr8* s)
+static void fx_model8_draw_r4(void* unused, FxModel8DrawWork_r4* w, FxModel8MtxR8Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

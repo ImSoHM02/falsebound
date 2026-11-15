@@ -4,16 +4,16 @@
  * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
  * (t7c - t84, clamped the same way) / 16384; point k is start + step * k / 8.
  */
-typedef struct FxFnLineWork_fxfunnelliner1 {
+typedef struct FxFunnelLineR1Work {
     /* 0x000 */ u8 pad0[0x8C];
     /* 0x08C */ Vec p60;
     /* 0x098 */ u8 pad98[0x10];
     /* 0x0A8 */ s32 t7c;
     /* 0x0AC */ u8 padAC[0x4];
     /* 0x0B0 */ s32 t84;
-} FxFnLineWork_fxfunnelliner1;
+} FxFunnelLineR1Work;
 
-static void fx_funnel_line_r1(void* unused, FxFnLineWork_fxfunnelliner1* w, FxFnLineScratch* s)
+static void fx_funnel_line_r1(void* unused, FxFunnelLineR1Work* w, FxFnLineScratch* s)
 {
     Vec v;
     s32 t;

@@ -11,18 +11,18 @@
  */
 struct FxMotes128dWork;
 struct FxMotes128dScratch;
-struct FxSparks128Work_fxsparks128drawr2;
-struct FxSparks128Scratch_fxsparks128drawr2;
+struct FxSparks128DrawR2Work;
+struct FxSparks128DrawR2Scratch;
 static void fx_motes128d_place(void* unused, struct FxMotes128dWork* w, struct FxMotes128dScratch* s);
-static void fx_sparks128_draw_r2(FxWaveHost230* host, struct FxSparks128Work_fxsparks128drawr2* w, struct FxSparks128Scratch_fxsparks128drawr2* s);
+static void fx_sparks128_draw_r2(FxWaveHost230* host, struct FxSparks128DrawR2Work* w, struct FxSparks128DrawR2Scratch* s);
 static void fx_mb_place_r1(void* unused, FxMbWork_r1* w, void* s);
 static void fx_mb_draw_r1(FxWaveCtl* ctl, FxMbWork_r1* w, void* unused);
-struct FxWaveCtl_fxmodel8mtxr8;
-struct FxModel8Work_fxmodel8mtxr8;
-struct FxModel8Scratch_fxmodel8mtxr8;
+struct FxModel8MtxR8Ctl;
+struct FxModel8MtxR8Work;
+struct FxModel8MtxR8Scratch;
 struct FxModel8DrawWork_r4;
-static void fx_model8_mtx_r8(struct FxWaveCtl_fxmodel8mtxr8* ctl, struct FxModel8Work_fxmodel8mtxr8* w, struct FxModel8Scratch_fxmodel8mtxr8* s);
-static void fx_model8_draw_r4(void* unused, struct FxModel8DrawWork_r4* w, struct FxModel8Scratch_fxmodel8mtxr8* s);
+static void fx_model8_mtx_r8(struct FxModel8MtxR8Ctl* ctl, struct FxModel8MtxR8Work* w, struct FxModel8MtxR8Scratch* s);
+static void fx_model8_draw_r4(void* unused, struct FxModel8DrawWork_r4* w, struct FxModel8MtxR8Scratch* s);
 static void fx_scr9_place(void* unused, FxScr9Work* w, FxScr9Scratch* s);
 static void fx_scr9_draw(void* unused, FxScr9Work* w, FxScr9Scratch* s);
 
@@ -90,11 +90,11 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     gfx_queue_tex_capture(3, ot, -1);
     fx_motes128d_place(ctl, (struct FxMotes128dWork*)w, (struct FxMotes128dScratch*)&sc);
     fx_mb_place_r1(ctl, (FxMbWork_r1*)w, &sc);
-    fx_model8_mtx_r8((struct FxWaveCtl_fxmodel8mtxr8*)ctl, (struct FxModel8Work_fxmodel8mtxr8*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
+    fx_model8_mtx_r8((struct FxModel8MtxR8Ctl*)ctl, (struct FxModel8MtxR8Work*)w, (struct FxModel8MtxR8Scratch*)&sc);
     fx_scr9_place(ctl, w, &sc);
-    fx_sparks128_draw_r2((FxWaveHost230*)ctl, (struct FxSparks128Work_fxsparks128drawr2*)w, (struct FxSparks128Scratch_fxsparks128drawr2*)&sc);
+    fx_sparks128_draw_r2((FxWaveHost230*)ctl, (struct FxSparks128DrawR2Work*)w, (struct FxSparks128DrawR2Scratch*)&sc);
     fx_mb_draw_r1(ctl, (FxMbWork_r1*)w, &sc);
-    fx_model8_draw_r4(ctl, (struct FxModel8DrawWork_r4*)w, (struct FxModel8Scratch_fxmodel8mtxr8*)&sc);
+    fx_model8_draw_r4(ctl, (struct FxModel8DrawWork_r4*)w, (struct FxModel8MtxR8Scratch*)&sc);
     fx_scr9_draw(ctl, w, &sc);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {

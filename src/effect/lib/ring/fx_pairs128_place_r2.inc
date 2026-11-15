@@ -6,7 +6,7 @@
  * spark, the glow size is k26E8 + sin(progress) * (k26EC + k26F0 * sin(seed)) and the alpha fades over the second
  * half (halved on odd frames while k26D0 is set).
  */
-typedef struct FxPairs128Work_fxpairs128placer2 {
+typedef struct FxPairs128PlaceR2Work {
     /* 0x000 */ u8 pad0[0x74];
     /* 0x074 */ Vec src;
     /* 0x080 */ u8 pad80[0xD0];
@@ -23,16 +23,16 @@ typedef struct FxPairs128Work_fxpairs128placer2 {
     /* 0x1E70 */ f32 k26F0;
     /* 0x1E74 */ u8 pad1E74[0x3];
     /* 0x1E77 */ u8 amax;
-} FxPairs128Work_fxpairs128placer2;
+} FxPairs128PlaceR2Work;
 
-typedef struct FxPairs128Scratch_fxpairs128placer2 {
+typedef struct FxPairs128PlaceR2Scratch {
     /* 0x000 */ u8 pad0[0x125C];
     /* 0x125C */ Vec pts[128][2];
     /* 0x1E5C */ f32 size[128];
     /* 0x205C */ u8 alpha[128];
-} FxPairs128Scratch_fxpairs128placer2;
+} FxPairs128PlaceR2Scratch;
 
-static void fx_pairs128_place_r2(void* unused, FxPairs128Work_fxpairs128placer2* w, FxPairs128Scratch_fxpairs128placer2* s)
+static void fx_pairs128_place_r2(void* unused, FxPairs128PlaceR2Work* w, FxPairs128PlaceR2Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;

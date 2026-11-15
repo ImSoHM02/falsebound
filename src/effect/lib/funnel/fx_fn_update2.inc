@@ -110,8 +110,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
         }
     }
     if (w->stage >= 2) {
-        /* a one-pass loop: the original loads 0x4000, 0xFFFF and 0 above the stage test, as a loop preheader does
-           (probably a loop over a part count that is 1 in this library) */
+        /* a one-pass loop (probably a loop over a part count that is 1 in this library) */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
                 w->t7c = 0x4000;

@@ -7,14 +7,14 @@
  * and otherwise stops there and counts as done. The effect is over when the three phases (motes, rows, grid) are:
  * mode 0x10000, `running` 0. The rows and the grid run from mode 1 on (the controller sets it).
  */
-struct FxGridWork_fxgrid24placer3;
-struct FxGridScratch_fxgrid24placer3;
-struct FxGridWork_fxgrid24drawr2;
-struct FxGridScratch_fxgrid24drawr2;
+struct FxGrid24PlaceR3Work;
+struct FxGrid24PlaceR3Scratch;
+struct FxGrid24DrawR2Work;
+struct FxGrid24DrawR2Scratch;
 static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scratch* s);
 static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150Scratch* s);
-static void fx_grid24_place_r3(FxGridTop* top, struct FxGridWork_fxgrid24placer3* w, struct FxGridScratch_fxgrid24placer3* s);
-static void fx_grid24_draw_r2(struct FxOrbView* view3d, struct FxGridWork_fxgrid24drawr2* w, struct FxGridScratch_fxgrid24drawr2* s);
+static void fx_grid24_place_r3(FxGridTop* top, struct FxGrid24PlaceR3Work* w, struct FxGrid24PlaceR3Scratch* s);
+static void fx_grid24_draw_r2(struct FxOrbView* view3d, struct FxGrid24DrawR2Work* w, struct FxGrid24DrawR2Scratch* s);
 
 static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
 {
@@ -51,9 +51,9 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
         }
     }
     fx_grid150_motes_place(top, w, &sc);
-    fx_grid24_place_r3(top, (struct FxGridWork_fxgrid24placer3*)w, (struct FxGridScratch_fxgrid24placer3*)&sc);
+    fx_grid24_place_r3(top, (struct FxGrid24PlaceR3Work*)w, (struct FxGrid24PlaceR3Scratch*)&sc);
     fx_grid150_sprites_draw((FxWaveHost230*)top, w, &sc);
-    fx_grid24_draw_r2((struct FxOrbView*)top, (struct FxGridWork_fxgrid24drawr2*)w, (struct FxGridScratch_fxgrid24drawr2*)&sc);
+    fx_grid24_draw_r2((struct FxOrbView*)top, (struct FxGrid24DrawR2Work*)w, (struct FxGrid24DrawR2Scratch*)&sc);
     done = 0;
     for (i = 0; i < 64; i++) {
         if (0xFFFF <= w->mode && w->prog[i] < 0) {

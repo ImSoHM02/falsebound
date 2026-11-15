@@ -6,7 +6,7 @@
  * (fx_strip_quad; widths k12c[j] / k134[j] times the helix progress), the colour running from colour A (with the
  * helix alpha) at the origin to colour B (alpha 0) at the point.
  */
-typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3 {
+typedef struct FxFnhelixDrawN3Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0xDC];
@@ -20,9 +20,9 @@ typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3 {
     /* 0x1C4 */ f32 k12c[2];
     /* 0x1CC */ f32 k134[2];
     /* 0x1D4 */ u8 cw[6][2];
-} FxFnHelixDrawWork_fxfnhelixdrawn3;
+} FxFnhelixDrawN3Work;
 
-static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawn3* w, FxFnHelixScratch* s)
+static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnhelixDrawN3Work* w, FxFnHelixScratch* s)
 {
     FxQuadT q;
     f32 zr[2];

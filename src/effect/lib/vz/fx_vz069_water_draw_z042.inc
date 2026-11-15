@@ -6,7 +6,7 @@
  * the second layer's points (fx_quad_screen_uv2) and whose positions are the surface quad's; both sorted by the
  * surface quad's depth.
  */
-typedef struct FxVz069Work_fxvz069waterdrawz042 {
+typedef struct FxVz069WaterDrawZ042Work {
     /* 0x000 */ GameTexBuf* tex[6];
     /* 0x018 */ u8 pad18[0x88];
     /* 0x0A0 */ s32 frame;
@@ -14,16 +14,16 @@ typedef struct FxVz069Work_fxvz069waterdrawz042 {
     /* 0x0C4 */ u8 wcol[4];
     /* 0x0C8 */ u8 padC8;
     /* 0x0C9 */ u8 wcol2[3];
-} FxVz069Work_fxvz069waterdrawz042;
+} FxVz069WaterDrawZ042Work;
 
-typedef struct FxVz069Scratch_fxvz069waterdrawz042 {
+typedef struct FxVz069WaterDrawZ042Scratch {
     /* 0x000 */ Vec grid[17][17];
     /* 0xD8C */ Vec grid2[17][17];
     /* 0x1B18 */ u8 galpha[17][17];
     /* 0x1C39 */ u8 galpha2[17][17];
-} FxVz069Scratch_fxvz069waterdrawz042;
+} FxVz069WaterDrawZ042Scratch;
 
-static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069Work_fxvz069waterdrawz042* w, FxVz069Scratch_fxvz069waterdrawz042* s)
+static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069WaterDrawZ042Work* w, FxVz069WaterDrawZ042Scratch* s)
 {
     FxQuadT q;
     FxQuadT qs;

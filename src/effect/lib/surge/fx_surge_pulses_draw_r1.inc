@@ -6,7 +6,7 @@
  * 0x40), the tail piece narrows from pw0 to pw1 and fades out to green; both are sorted by the head's depth
  * (z151's colours; the b123 family's are blue).
  */
-typedef struct FxSurgeWork_fxsurgepulsesdrawr1 {
+typedef struct FxSurgePulsesDrawR1Work {
     /* 0x000 */ u8 pad0[0x27A8];
     /* 0x27A8 */ s16 pprog[4];
     /* 0x27B0 */ Vec pstart[4];
@@ -16,9 +16,9 @@ typedef struct FxSurgeWork_fxsurgepulsesdrawr1 {
     /* 0x2818 */ f32 pw1;
     /* 0x281C */ u8 pad281C[0x6];
     /* 0x2822 */ s16 plap;
-} FxSurgeWork_fxsurgepulsesdrawr1;
+} FxSurgePulsesDrawR1Work;
 
-static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgepulsesdrawr1* w, FxSurgeScratch* s)
+static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgePulsesDrawR1Work* w, FxSurgeScratch* s)
 {
     GfxOT* ot;
     FxQuadCP q;

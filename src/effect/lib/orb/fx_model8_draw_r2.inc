@@ -5,7 +5,7 @@
  * outer grid (fx_quad_screen_uv) and its geometry from the inner grid, in the model's matrix, tinted with
  * the two shell colours. The depth of every quad is the work area's k14.
  */
-typedef struct FxModel8DrawWork_fxmodel8drawr2 {
+typedef struct FxModel8DrawR2Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x4C];
@@ -19,14 +19,14 @@ typedef struct FxModel8DrawWork_fxmodel8drawr2 {
     /* 0x3284 */ s32 prog[8];
     /* 0x32A4 */ u8 pad32A4[0x4];
     /* 0x32A8 */ u8 col[3][2];
-} FxModel8DrawWork_fxmodel8drawr2;
+} FxModel8DrawR2Work;
 
-typedef struct FxModel8Scratch_fxmodel8drawr2 {
+typedef struct FxModel8DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x2A74];
     /* 0x2A74 */ u8 alpha[8][2];
-} FxModel8Scratch_fxmodel8drawr2;
+} FxModel8DrawR2Scratch;
 
-static void fx_model8_draw_r2(void* unused, FxModel8DrawWork_fxmodel8drawr2* w, FxModel8Scratch_fxmodel8drawr2* s)
+static void fx_model8_draw_r2(void* unused, FxModel8DrawR2Work* w, FxModel8DrawR2Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

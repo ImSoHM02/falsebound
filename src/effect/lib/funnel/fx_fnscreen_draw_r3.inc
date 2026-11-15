@@ -4,7 +4,7 @@
  * builder): like fx_model8_draw with the grids at +0x4BC / +0x714 and the matrices at +0x2DC; every quad is
  * drawn at depth 0.
  */
-typedef struct FxFnScreenDrawWork_fxfnscreendrawr3 {
+typedef struct FxFnscreenDrawR3Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x253C];
@@ -16,14 +16,14 @@ typedef struct FxFnScreenDrawWork_fxfnscreendrawr3 {
     /* 0x2BD8 */ s32 prog[8];
     /* 0x2BF8 */ u8 pad2BF8[0x4];
     /* 0x2BFC */ u8 col[3][2];
-} FxFnScreenDrawWork_fxfnscreendrawr3;
+} FxFnscreenDrawR3Work;
 
-typedef struct FxFnScreenScratch_fxfnscreendrawr3 {
+typedef struct FxFnscreenDrawR3Scratch {
     /* 0x000 */ u8 pad0[0x2E04];
     /* 0x2E04 */ u8 alpha[8][2];
-} FxFnScreenScratch_fxfnscreendrawr3;
+} FxFnscreenDrawR3Scratch;
 
-static void fx_fnscreen_draw_r3(void* unused, FxFnScreenDrawWork_fxfnscreendrawr3* w, FxFnScreenScratch_fxfnscreendrawr3* s)
+static void fx_fnscreen_draw_r3(void* unused, FxFnscreenDrawR3Work* w, FxFnscreenDrawR3Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

@@ -4,7 +4,7 @@
  * k2454 * k2218 / k2224, every point is also moved by the vector k30 / k34 / k38 scaled by kfc / 16384, the
  * effect centre is at +0x18 and the stream alpha fades over 4096 like the other.
  */
-typedef struct FxOrbit64bWork_fxorbit64bplacer1 {
+typedef struct FxOrbit64bPlaceR1Work {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec center;
     /* 0x024 */ u8 pad24[0xC];
@@ -25,16 +25,16 @@ typedef struct FxOrbit64bWork_fxorbit64bplacer1 {
     /* 0x2604 */ f32 k2454;
     /* 0x2608 */ u8 pad2608[0x7];
     /* 0x260F */ u8 amax;
-} FxOrbit64bWork_fxorbit64bplacer1;
+} FxOrbit64bPlaceR1Work;
 
-typedef struct FxOrbit64bScratch_fxorbit64bplacer1 {
+typedef struct FxOrbit64bPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x1084];
     /* 0x1084 */ Vec pts[48][7];
     /* 0x2044 */ f32 size[48][7];
     /* 0x2584 */ u8 alpha[48];
-} FxOrbit64bScratch_fxorbit64bplacer1;
+} FxOrbit64bPlaceR1Scratch;
 
-static void fx_orbit64b_place_r1(void* unused, FxOrbit64bWork_fxorbit64bplacer1* w, FxOrbit64bScratch_fxorbit64bplacer1* s)
+static void fx_orbit64b_place_r1(void* unused, FxOrbit64bPlaceR1Work* w, FxOrbit64bPlaceR1Scratch* s)
 {
     f32 sc = (w->k2454 * (f32)w->k2218) / (f32)w->k2224;
     s32 i;

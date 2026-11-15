@@ -6,7 +6,7 @@
  * at -k * 0x4000 / 64), two rings of 25 points (radius 64 and 84; the second table pair is 1.3 and 0.7 times
  * larger), eight shells, 40 streams and 128 motes.
  */
-typedef struct FxFnInit2Work_fxfninit2r1 {
+typedef struct FxFnInit2R1Work {
     /* 0x000 */ GameTexBuf* tex[5];
     /* 0x014 */ u8 pad14[0x4C];
     /* 0x060 */ s32 k38;
@@ -96,9 +96,9 @@ typedef struct FxFnInit2Work_fxfninit2r1 {
     /* 0x15F4 */ s32 k15cc;
     /* 0x15F8 */ s32 k15d0;
     /* 0x15FC */ u8 c15d4[3];
-} FxFnInit2Work_fxfninit2r1;
+} FxFnInit2R1Work;
 
-static s32 fx_fn_init2_r1(void* unused0, s32 unused1, FxFnInit2Work_fxfninit2r1* w)
+static s32 fx_fn_init2_r1(void* unused0, s32 unused1, FxFnInit2R1Work* w)
 {
     u32 u;
     s32 g;

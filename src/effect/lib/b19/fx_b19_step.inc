@@ -15,38 +15,38 @@ struct FxB19OrbitWork;
 struct FxB19OrbitScratch;
 struct FxRings2x2bWork;
 struct FxRings2x2bScratch;
-struct FxHelix64bWork_fxhelix64bplacer1;
-struct FxHelix64bScratch_fxhelix64bplacer1;
-struct FxHalo33Work_fxhalo33placer2;
-struct FxHalo33Scratch_fxhalo33placer2;
-struct FxSwarm128bWork_fxb19swarmplace;
-struct FxSwarm128bScratch_fxb19swarmplace;
-struct FxOrbit64cDrawWork_fxorbit64cdrawr1;
-struct FxOrbit64cScratch_fxorbit64cdrawr1;
-struct FxHalo33DrawWork_fxhalo33drawr1;
-struct FxHalo33Scratch_fxhalo33drawr1;
+struct FxHelix64bPlaceR1Work;
+struct FxHelix64bPlaceR1Scratch;
+struct FxHalo33PlaceR2Work;
+struct FxHalo33PlaceR2Scratch;
+struct FxB19SwarmPlaceWork;
+struct FxB19SwarmPlaceScratch;
+struct FxOrbit64cDrawR1Work;
+struct FxOrbit64cDrawR1Scratch;
+struct FxHalo33DrawR1Work;
+struct FxHalo33DrawR1Scratch;
 struct FxB19RingsWork;
 struct FxB19RingsScratch;
-struct FxHelix64bDrawWork_fxhelix64bdrawr1;
-struct FxHelix64bScratch_fxhelix64bdrawr1;
-struct FxSwarm128DrawWork_fxswarm128drawr1;
-struct FxSwarm128Scratch_fxswarm128drawr1;
+struct FxHelix64bDrawR1Work;
+struct FxHelix64bDrawR1Scratch;
+struct FxSwarm128DrawR1Work;
+struct FxSwarm128DrawR1Scratch;
 static void fx_b19_grid_place(void* unused, struct FxB19GridWork* w, struct FxB19GridScratch* s);
 static void fx_b19_orbit_place(void* unused, struct FxB19OrbitWork* w, struct FxB19OrbitScratch* s);
 static void fx_rings2x2b_place(void* unused, struct FxRings2x2bWork* w, struct FxRings2x2bScratch* s);
-static void fx_helix64b_place_r1(void* unused, struct FxHelix64bWork_fxhelix64bplacer1* w,
-                                 struct FxHelix64bScratch_fxhelix64bplacer1* s);
-static void fx_halo33_place_r2(void* unused, struct FxHalo33Work_fxhalo33placer2* w, struct FxHalo33Scratch_fxhalo33placer2* s);
-static void fx_b19_swarm_place(void* unused, struct FxSwarm128bWork_fxb19swarmplace* w,
-                               struct FxSwarm128bScratch_fxb19swarmplace* s);
-static void fx_orbit64c_draw_r1(FxWaveHost230* host, struct FxOrbit64cDrawWork_fxorbit64cdrawr1* w,
-                                struct FxOrbit64cScratch_fxorbit64cdrawr1* s);
-static void fx_halo33_draw_r1(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr1* w, struct FxHalo33Scratch_fxhalo33drawr1* s);
+static void fx_helix64b_place_r1(void* unused, struct FxHelix64bPlaceR1Work* w,
+                                 struct FxHelix64bPlaceR1Scratch* s);
+static void fx_halo33_place_r2(void* unused, struct FxHalo33PlaceR2Work* w, struct FxHalo33PlaceR2Scratch* s);
+static void fx_b19_swarm_place(void* unused, struct FxB19SwarmPlaceWork* w,
+                               struct FxB19SwarmPlaceScratch* s);
+static void fx_orbit64c_draw_r1(FxWaveHost230* host, struct FxOrbit64cDrawR1Work* w,
+                                struct FxOrbit64cDrawR1Scratch* s);
+static void fx_halo33_draw_r1(FxWaveHost230* host, struct FxHalo33DrawR1Work* w, struct FxHalo33DrawR1Scratch* s);
 static void fx_b19_rings_draw(FxWaveHost230* host, struct FxB19RingsWork* w, struct FxB19RingsScratch* s);
-static void fx_helix64b_draw_r1(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr1* w,
-                                struct FxHelix64bScratch_fxhelix64bdrawr1* s);
-static void fx_swarm128_draw_r1(FxWaveHost230* host, struct FxSwarm128DrawWork_fxswarm128drawr1* w,
-                                struct FxSwarm128Scratch_fxswarm128drawr1* s);
+static void fx_helix64b_draw_r1(FxWaveHost230* host, struct FxHelix64bDrawR1Work* w,
+                                struct FxHelix64bDrawR1Scratch* s);
+static void fx_swarm128_draw_r1(FxWaveHost230* host, struct FxSwarm128DrawR1Work* w,
+                                struct FxSwarm128DrawR1Scratch* s);
 
 static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
 {
@@ -87,19 +87,19 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     fx_b19_grid_place(ctl, (struct FxB19GridWork*)w, (struct FxB19GridScratch*)&sc);
     fx_b19_orbit_place(ctl, (struct FxB19OrbitWork*)w, (struct FxB19OrbitScratch*)&sc);
     fx_rings2x2b_place(ctl, (struct FxRings2x2bWork*)w, (struct FxRings2x2bScratch*)&sc);
-    fx_helix64b_place_r1(ctl, (struct FxHelix64bWork_fxhelix64bplacer1*)w, (struct FxHelix64bScratch_fxhelix64bplacer1*)&sc);
-    fx_halo33_place_r2(ctl, (struct FxHalo33Work_fxhalo33placer2*)w, (struct FxHalo33Scratch_fxhalo33placer2*)&sc);
-    fx_b19_swarm_place(ctl, (struct FxSwarm128bWork_fxb19swarmplace*)w, (struct FxSwarm128bScratch_fxb19swarmplace*)&sc);
+    fx_helix64b_place_r1(ctl, (struct FxHelix64bPlaceR1Work*)w, (struct FxHelix64bPlaceR1Scratch*)&sc);
+    fx_halo33_place_r2(ctl, (struct FxHalo33PlaceR2Work*)w, (struct FxHalo33PlaceR2Scratch*)&sc);
+    fx_b19_swarm_place(ctl, (struct FxB19SwarmPlaceWork*)w, (struct FxB19SwarmPlaceScratch*)&sc);
     fx_b19_hands_draw((FxWaveHost230*)ctl, w, &sc);
     fx_b19_grid_draw((FxWaveHost230*)ctl, w, &sc);
-    fx_orbit64c_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64cDrawWork_fxorbit64cdrawr1*)w,
-                        (struct FxOrbit64cScratch_fxorbit64cdrawr1*)&sc);
-    fx_halo33_draw_r1((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr1*)w, (struct FxHalo33Scratch_fxhalo33drawr1*)&sc);
+    fx_orbit64c_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64cDrawR1Work*)w,
+                        (struct FxOrbit64cDrawR1Scratch*)&sc);
+    fx_halo33_draw_r1((FxWaveHost230*)ctl, (struct FxHalo33DrawR1Work*)w, (struct FxHalo33DrawR1Scratch*)&sc);
     fx_b19_rings_draw((FxWaveHost230*)ctl, (struct FxB19RingsWork*)w, (struct FxB19RingsScratch*)&sc);
-    fx_helix64b_draw_r1((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork_fxhelix64bdrawr1*)w,
-                        (struct FxHelix64bScratch_fxhelix64bdrawr1*)&sc);
-    fx_swarm128_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork_fxswarm128drawr1*)w,
-                        (struct FxSwarm128Scratch_fxswarm128drawr1*)&sc);
+    fx_helix64b_draw_r1((FxWaveHost230*)ctl, (struct FxHelix64bDrawR1Work*)w,
+                        (struct FxHelix64bDrawR1Scratch*)&sc);
+    fx_swarm128_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128DrawR1Work*)w,
+                        (struct FxSwarm128DrawR1Scratch*)&sc);
     if (w->stage >= 0) {
         for (i = 0; i < 128; i++) {
             if (w->stop != 0 && w->sprog[i] < 0) {

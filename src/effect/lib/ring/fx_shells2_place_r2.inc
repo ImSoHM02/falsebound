@@ -3,7 +3,7 @@
  * 0 is a sphere of 64 points round the near end of the funnel, shell 1 (round the far end) is flattened - its height
  * is the absolute value of the sphere's and its radius in the plane is halved.
  */
-typedef struct FxShells2Work_fxshells2placer2 {
+typedef struct FxShells2PlaceR2Work {
     /* 0x000 */ u8 pad0[0x5C];
     /* 0x05C */ Vec start1;
     /* 0x068 */ u8 pad68[0x80 - 0x68];
@@ -21,16 +21,16 @@ typedef struct FxShells2Work_fxshells2placer2 {
     /* 0x198 */ u8 pad198[0x1B4 - 0x198];
     /* 0x1B4 */ u8 amax;           /* read as a byte by the original */
     /* 0x1B5 */ u8 amax_pad[3];
-} FxShells2Work_fxshells2placer2;
+} FxShells2PlaceR2Work;
 
-typedef struct FxShells2Scratch_fxshells2placer2 {
+typedef struct FxShells2PlaceR2Scratch {
     /* 0x000 */ u8 pad0[0x690];
     /* 0x690 */ Vec org[2];
     /* 0x6A8 */ Vec pts[2][64];
     /* 0xCA8 */ u8 alpha[2];
-} FxShells2Scratch_fxshells2placer2;
+} FxShells2PlaceR2Scratch;
 
-static void fx_shells2_place_r2(void* unused, FxShells2Work_fxshells2placer2* w, FxShells2Scratch_fxshells2placer2* s)
+static void fx_shells2_place_r2(void* unused, FxShells2PlaceR2Work* w, FxShells2PlaceR2Scratch* s)
 {
     s32 base = w->seed * w->frame;
     s32 g;

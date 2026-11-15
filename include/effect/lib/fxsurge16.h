@@ -126,17 +126,17 @@ typedef struct FxSurge16Scratch {
 } FxSurge16Scratch; /* size 0xCA98 */
 
 /* Bodies the step calls that sit after it in the module (file-scope tags: see fxosb.h). */
-struct FxSurgeWork_fxsurgesparksplacer1;
-struct FxStreak1Work_fxstreak1placer1;
-struct FxStreak1Scratch_fxstreak1placer1;
-struct FxSurgeWork_fxsurgestreakdrawr1;
-struct FxPulses4Work_fxpulses4stepr1;
-struct FxSurgeWork_fxsurgepulsesdrawr1;
-static void fx_surge_sparks_place_r1(FxWaveCtl* ctl, struct FxSurgeWork_fxsurgesparksplacer1* w, FxSurgeScratch* s);
-static void fx_streak1_place_r1(void* unused, struct FxStreak1Work_fxstreak1placer1* w, struct FxStreak1Scratch_fxstreak1placer1* s);
-static void fx_surge_streak_draw_r1(FxWaveHost230* host, struct FxSurgeWork_fxsurgestreakdrawr1* w, FxSurgeScratch* s);
-static void fx_pulses4_step_r1(void* unused, struct FxPulses4Work_fxpulses4stepr1* w, void* scratch);
-static void fx_surge_pulses_draw_r1(FxWaveHost230* host, struct FxSurgeWork_fxsurgepulsesdrawr1* w, FxSurgeScratch* s);
+struct FxSurgeSparksPlaceR1Work;
+struct FxStreak1PlaceR1Work;
+struct FxStreak1PlaceR1Scratch;
+struct FxSurgeStreakDrawR1Work;
+struct FxPulses4StepR1Work;
+struct FxSurgePulsesDrawR1Work;
+static void fx_surge_sparks_place_r1(FxWaveCtl* ctl, struct FxSurgeSparksPlaceR1Work* w, FxSurgeScratch* s);
+static void fx_streak1_place_r1(void* unused, struct FxStreak1PlaceR1Work* w, struct FxStreak1PlaceR1Scratch* s);
+static void fx_surge_streak_draw_r1(FxWaveHost230* host, struct FxSurgeStreakDrawR1Work* w, FxSurgeScratch* s);
+static void fx_pulses4_step_r1(void* unused, struct FxPulses4StepR1Work* w, void* scratch);
+static void fx_surge_pulses_draw_r1(FxWaveHost230* host, struct FxSurgePulsesDrawR1Work* w, FxSurgeScratch* s);
 static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurge16Scratch* s);
 static void fx_surge16_bursts_place(FxWaveCtl* ctl, FxSurge16Work* w, FxSurge16Scratch* s);
 static void fx_surge16_bursts_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurge16Scratch* s);

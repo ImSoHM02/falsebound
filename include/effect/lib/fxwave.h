@@ -122,7 +122,7 @@ typedef struct FxWaveWork {
     /* 0x868 */ s32 rate_a;
     /* 0x86C */ s32 n;            /* ring progress, clamped at 0 (fx_wave_ring) */
     /* 0x870 */ s32 rate_n;
-    /* 0x874 */ s16 done_n;       /* a halfword (sth in the init and the update) */
+    /* 0x874 */ s16 done_n;       /* a halfword (stored as one in the init and the update) */
     /* 0x876 */ u8 pad876[2];
     /* 0x878 */ s32 spin;
     /* 0x87C */ f32 amp2_base;
