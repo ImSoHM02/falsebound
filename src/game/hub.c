@@ -31,7 +31,7 @@
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);
 static void hub_draw_info(HubScene* hw);
-static void hub_init_icons(HubScene* p);
+static void hub_init_icons(HubScene* hub);
 
 /*
  * .bss: -inline deferred lays the objects out in reverse order of definition.
@@ -288,26 +288,26 @@ static void hub_draw_bg(HubScene* hh)
 }
 
 /* Clears the icon mask and sets up the sprite the location icons are drawn with. */
-static void hub_init_icons(HubScene* p)
+static void hub_init_icons(HubScene* hub)
 {
-    p->unk74 = 0;
-    p->unk78 = 0;
-    p->icon_mask = 0;
-    p->blink = 0;
-    p->icon.flags = 0x80000;
-    p->icon.draw_count = 0;
-    p->icon.blend = 0;
-    p->icon.group = 0;
-    p->icon.index = 2;
-    p->icon.sub = 1;
-    p->icon.u0 = 0.0f;
-    p->icon.v0 = 0.0f;
-    p->icon.u1 = 1.0f;
-    p->icon.v1 = 1.0f;
-    p->icon.color[0] = 0x10;
-    p->icon.color[1] = 0x80;
-    p->icon.color[2] = 0x10;
-    p->icon.color[3] = 0x40;
+    hub->unk74 = 0;
+    hub->unk78 = 0;
+    hub->icon_mask = 0;
+    hub->blink = 0;
+    hub->icon.flags = 0x80000;
+    hub->icon.draw_count = 0;
+    hub->icon.blend = 0;
+    hub->icon.group = 0;
+    hub->icon.index = 2;
+    hub->icon.sub = 1;
+    hub->icon.u0 = 0.0f;
+    hub->icon.v0 = 0.0f;
+    hub->icon.u1 = 1.0f;
+    hub->icon.v1 = 1.0f;
+    hub->icon.color[0] = 0x10;
+    hub->icon.color[1] = 0x80;
+    hub->icon.color[2] = 0x10;
+    hub->icon.color[3] = 0x40;
 }
 
 /* Pulses the location icons and draws the ones the story has switched on. */

@@ -365,14 +365,14 @@ static MapNode* node_of(MapUnit* base);
 #define INFO_TILE_Y 334
 #define INFO_TILE_SIZE 76
 
-static int move_blocked(MapUnit* p, int slot, int side, s32 self);
+static int move_blocked(MapUnit* unit, int slot, int side, s32 self);
 
 double atan2(double y, double x);
 static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx);
 static void engage_overlay(void);
-static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1);
+static void set_box(Vec* pts, f32 x0, f32 x1, f32 y0, f32 y1);
 static void sel_outline_update(void);
-static void timer_bar(int x, int off, int y, u16 t, u8 alpha);
+static void timer_bar(int x, int off, int y, u16 timer, u8 alpha);
 static void spark_a_update(void);
 static void spark_b_update(void);
 static void spark_c_update(void);
@@ -9558,7 +9558,7 @@ int map_heal_affordable(u8 mon)
 
 /* Glides a cursor frame from its start rectangle (i values) to its target (j values) by a fifth of the distance a frame. Returns
  * nonzero while any edge is still moving. */
-int map_frame_step(HudFrame* f)
+int map_frame_step(HudFrame* frame)
 {
     int n;
     f32 dx;
@@ -9567,49 +9567,49 @@ int map_frame_step(HudFrame* f)
     f32 dh;
 
     n = 0;
-    dx = (f32) (f->jx - f->ix);
-    dy = (f32) (f->jy - f->iy);
-    dw = (f32) (f->jw - f->iw);
-    dh = (f32) (f->jh - f->ih);
+    dx = (f32) (frame->jx - frame->ix);
+    dy = (f32) (frame->jy - frame->iy);
+    dw = (f32) (frame->jw - frame->iw);
+    dh = (f32) (frame->jh - frame->ih);
     if (dx > 0.0f) {
-        if (step_up_f32(&f->x, -320.0f + (f32) f->jx, dx / 5.0f) == 0) {
+        if (step_up_f32(&frame->x, -320.0f + (f32) frame->jx, dx / 5.0f) == 0) {
             n = 1;
         }
     } else if (dx < 0.0f) {
-        if (step_down_f32(&f->x, -320.0f + (f32) f->jx, -dx / 5.0f) == 0) {
+        if (step_down_f32(&frame->x, -320.0f + (f32) frame->jx, -dx / 5.0f) == 0) {
             n = 1;
         }
     } else {
         n = 1;
     }
     if (dy > 0.0f) {
-        if (step_up_f32(&f->y, -240.0f + (f32) f->jy, dy / 5.0f) == 0) {
+        if (step_up_f32(&frame->y, -240.0f + (f32) frame->jy, dy / 5.0f) == 0) {
             n += 1;
         }
     } else if (dy < 0.0f) {
-        if (step_down_f32(&f->y, -240.0f + (f32) f->jy, -dy / 5.0f) == 0) {
+        if (step_down_f32(&frame->y, -240.0f + (f32) frame->jy, -dy / 5.0f) == 0) {
             n += 1;
         }
     } else {
         n += 1;
     }
     if (dw > 0.0f) {
-        if (step_up_f32(&f->w, (f32) f->jw, dw / 5.0f) == 0) {
+        if (step_up_f32(&frame->w, (f32) frame->jw, dw / 5.0f) == 0) {
             n += 1;
         }
     } else if (dw < 0.0f) {
-        if (step_down_f32(&f->w, (f32) f->jw, -dw / 5.0f) == 0) {
+        if (step_down_f32(&frame->w, (f32) frame->jw, -dw / 5.0f) == 0) {
             n += 1;
         }
     } else {
         n += 1;
     }
     if (dh > 0.0f) {
-        if (step_up_f32(&f->h, (f32) f->jh, dh / 5.0f) == 0) {
+        if (step_up_f32(&frame->h, (f32) frame->jh, dh / 5.0f) == 0) {
             n += 1;
         }
     } else if (dh < 0.0f) {
-        if (step_down_f32(&f->h, (f32) f->jh, -dh / 5.0f) == 0) {
+        if (step_down_f32(&frame->h, (f32) frame->jh, -dh / 5.0f) == 0) {
             n += 1;
         }
     } else {
@@ -9728,7 +9728,7 @@ void map_engage_init(void)
 
 /* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
  * when it would overlap another live unit of the same group. */
-static int move_blocked(MapUnit* p, int slot, int side, s32 self)
+static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
 {
     MapScene* g = &g_map;
     int n;
@@ -9739,7 +9739,7 @@ static int move_blocked(MapUnit* p, int slot, int side, s32 self)
     } else if (side == MAP_SIDE_ENEMY) {
         n = g->enemy_units;
     }
-    if (map_terrain_at((Vec*) &p->x) == 0x63) {
+    if (map_terrain_at((Vec*) &unit->x) == 0x63) {
         return 1;
     }
     if (bounds_fail(side, self)) {
@@ -9747,7 +9747,7 @@ static int move_blocked(MapUnit* p, int slot, int side, s32 self)
     }
     for (j = 0; j < n; j++) {
         if (!TestBit(g_map_units[side][j].flags, MAPUNIT_DEFEATED) && TestBit(g_map_units[side][j].flags, MAPUNIT_ACTIVE) && j != self
-            && vec_circles_touch((Vec*) &p->x, (Vec*) &g_map_units[side][j].x, 1.2f * p->radius, 1.2f * g_map_units[side][j].radius) != 0) {
+            && vec_circles_touch((Vec*) &unit->x, (Vec*) &g_map_units[side][j].x, 1.2f * unit->radius, 1.2f * g_map_units[side][j].radius) != 0) {
             return 1;
         }
     }
@@ -10013,7 +10013,7 @@ int map_engage_step(void)
 }
 
 /* The build timer bar of a facility cell (base status window and base menu): 72 units long for a full hour (3600 frames). */
-static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
+static void timer_bar(int x, int off, int y, u16 timer, u8 alpha)
 {
     HubBar bar;
     int k;
@@ -10030,8 +10030,8 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
     }
     bar.v[0].y = bar.v[1].y = 4.0f + (-240.0f + (f32) (y + 0x1A2));
     bar.v[2].y = bar.v[3].y = 4.0f + bar.v[0].y;
-    if (t <= 0xE10) {
-        f32 len = 72.0f * ((f32) (0xE10 - t) / 3600.0f);
+    if (timer <= 0xE10) {
+        f32 len = 72.0f * ((f32) (0xE10 - timer) / 3600.0f);
         bar.v[0].x = bar.v[3].x = 4.0f + (-320.0f + (f32) (x + 0xD + off));
         bar.v[1].x = bar.v[2].x = bar.v[0].x + len;
         if (len > 0.0f) {
@@ -10042,18 +10042,18 @@ static void timer_bar(int x, int off, int y, u16 t, u8 alpha)
 }
 
 /* Sets the five corner points (closed outline) of a rectangle. */
-static void set_box(Vec* p, f32 x0, f32 x1, f32 y0, f32 y1)
+static void set_box(Vec* pts, f32 x0, f32 x1, f32 y0, f32 y1)
 {
-    p[0].x = x0;
-    p[1].x = x1;
-    p[2].x = x1;
-    p[3].x = x0;
-    p[4].x = x0;
-    p[0].y = y0;
-    p[1].y = y0;
-    p[2].y = y1;
-    p[3].y = y1;
-    p[4].y = y0;
+    pts[0].x = x0;
+    pts[1].x = x1;
+    pts[2].x = x1;
+    pts[3].x = x0;
+    pts[4].x = x0;
+    pts[0].y = y0;
+    pts[1].y = y0;
+    pts[2].y = y1;
+    pts[3].y = y1;
+    pts[4].y = y0;
 }
 
 /* The engagement overlay (map mode 9): the screen frame and, during the approach, the battle start flash. */
