@@ -30,51 +30,51 @@ static void fx_rings12_place(void* unused, FxRings12Work* w, FxRings12Scratch* s
     s32 i;
     s32 k;
     s32 j;
-    s32 q;
-    s32 t;
-    s32 base = 0;
-    f32 r0;
-    f32 r2;
-    f32 r;
-    f32 r1;
-    f32 d;
+    s32 progress;
+    s32 angle;
+    s32 phase = 0;
+    f32 r_in;
+    f32 r_out;
+    f32 radius;
+    f32 r_mid;
+    f32 half_width;
 
     if (w->frame % 2 != 0) {
-        base = 0x800;
+        phase = 0x800;
     }
     for (i = 0; i < 12; i++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (q > 0x4000) {
-            q = 0x4000;
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
         s->seed1[i] = i * 0x4820;
         s->seed2[i] = i * 0x1320;
-        d = (w->kDC * (f32)q) / 16384.0f;
-        r1 = (w->kD8 * (f32)q) / 16384.0f;
-        r0 = r1 - d;
-        r2 = r1 + d;
+        half_width = (w->kDC * (f32)progress) / 16384.0f;
+        r_mid = (w->kD8 * (f32)progress) / 16384.0f;
+        r_in = r_mid - half_width;
+        r_out = r_mid + half_width;
         for (j = 0; j <= 2; j++) {
             if (j == 0) {
-                r = r0;
+                radius = r_in;
             } else if (j == 1) {
-                r = r1;
+                radius = r_mid;
             } else {
-                r = r2;
+                radius = r_out;
             }
             for (k = 0; k <= 16; k++) {
-                t = base + (k * 0x10000) / 16;
-                s->pts[i][j][k].x = r * math_sin(t);
+                angle = phase + (k * 0x10000) / 16;
+                s->pts[i][j][k].x = radius * math_sin(angle);
                 s->pts[i][j][k].y = 0.0f;
-                s->pts[i][j][k].z = r * math_sin(t + 0x4000);
+                s->pts[i][j][k].z = radius * math_sin(angle + 0x4000);
             }
         }
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - q)) / 4096;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 4096;
         }
     }
 }

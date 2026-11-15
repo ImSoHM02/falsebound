@@ -30,45 +30,45 @@ typedef struct FxLattice5Scratch {
 static void fx_lattice5_place(void* unused, FxLattice5Work* w, FxLattice5Scratch* s)
 {
     s32 k;
-    s32 off;
+    s32 turn_phase;
     s32 i;
-    s32 p;
-    s32 a;
-    f32 sn;
-    f32 cs;
-    f32 f3;
-    f32 f4;
-    f32 z0 = 0.0f;
-    f32 z1 = 1.0f;
+    s32 progress;
+    s32 angle;
+    f32 sin_a;
+    f32 cos_a;
+    f32 width;
+    f32 radius;
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
 
     if (w->frame % 2 != 0) {
-        off = w->phase;
+        turn_phase = w->phase;
     } else {
-        off = 0;
+        turn_phase = 0;
     }
     for (i = 0; i < 5; i++) {
-        s->org[i].x = z0;
-        s->org[i].y = z0;
-        s->org[i].z = z0;
+        s->org[i].x = zero;
+        s->org[i].y = zero;
+        s->org[i].z = zero;
         PSVECAdd(&w->pos, &s->org[i], &s->org[i]);
     }
     for (k = 0; k <= 24; k++) {
-        a = off + (k * 0x10000) / 24;
-        sn = math_sin(a);
-        cs = math_sin(a + 0x4000);
+        angle = turn_phase + (k * 0x10000) / 24;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
         for (i = 0; i < 5; i++) {
-            p = w->prog[i];
-            f3 = (w->k1 * (f32)p) / 16384.0f;
-            f4 = (w->k0 * (f32)p) / 16384.0f;
-            if (p < 0x2000) {
+            progress = w->prog[i];
+            width = (w->k1 * (f32)progress) / 16384.0f;
+            radius = (w->k0 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 s->alpha[i] = w->al[i];
             } else {
-                s->alpha[i] = (w->al[i] * (0x2000 - (p - 0x2000))) / 8192;
+                s->alpha[i] = (w->al[i] * (0x2000 - (progress - 0x2000))) / 8192;
             }
-            s->sin_tab[i][0][k] = sn * (f4 + z0 * f3);
-            s->cos_tab[i][0][k] = cs * (f4 + z0 * f3);
-            s->sin_tab[i][1][k] = sn * (f4 + z1 * f3);
-            s->cos_tab[i][1][k] = cs * (f4 + z1 * f3);
+            s->sin_tab[i][0][k] = sin_a * (radius + zero * width);
+            s->cos_tab[i][0][k] = cos_a * (radius + zero * width);
+            s->sin_tab[i][1][k] = sin_a * (radius + one * width);
+            s->cos_tab[i][1][k] = cos_a * (radius + one * width);
         }
     }
 }

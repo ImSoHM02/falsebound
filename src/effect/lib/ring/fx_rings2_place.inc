@@ -40,45 +40,45 @@ typedef struct FxRings2Scratch {
 static void fx_rings2_place(void* unused, FxRings2Work* w, FxRings2Scratch* s)
 {
     s32 j;
-    s32 r;
+    s32 circle;
     s32 k;
-    s32 off = 0;
-    s32 t;
-    s32 m;
-    s32 a;
-    f32 z0 = 0.0f;
-    f32 f;
+    s32 phase = 0;
+    s32 rise;
+    s32 grow;
+    s32 angle;
+    f32 zero = 0.0f;
+    f32 radius;
 
     if (w->frame % 2 != 0) {
-        off = w->ph;
+        phase = w->ph;
     }
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            t = w->kf0;
+            rise = w->kf0;
         } else {
-            t = w->ke8;
+            rise = w->ke8;
         }
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        if (rise < 0) {
+            rise = 0;
+        } else if (rise > 0x4000) {
+            rise = 0x4000;
         }
-        m = w->kf8[j];
-        if (m < 0) {
-            m = 0;
+        grow = w->kf8[j];
+        if (grow < 0) {
+            grow = 0;
         }
-        s->cen[j].x = z0;
-        s->cen[j].y = (s->scale * (f32)t) / 16384.0f;
-        s->cen[j].z = z0;
-        for (r = 0; r < 2; r++) {
-            f = (w->rad[j][r] * (f32)m) / 16384.0f;
+        s->cen[j].x = zero;
+        s->cen[j].y = (s->scale * (f32)rise) / 16384.0f;
+        s->cen[j].z = zero;
+        for (circle = 0; circle < 2; circle++) {
+            radius = (w->rad[j][circle] * (f32)grow) / 16384.0f;
             if (w->frame % 2 != 0) {
-                f *= w->ke0;
+                radius *= w->ke0;
             }
             for (k = 0; k <= 16; k++) {
-                a = off + (k * 0x10000) / 16;
-                s->sin_t[j][r][k] = f * math_sin(a);
-                s->cos_t[j][r][k] = f * math_sin(a + 0x4000);
+                angle = phase + (k * 0x10000) / 16;
+                s->sin_t[j][circle][k] = radius * math_sin(angle);
+                s->cos_t[j][circle][k] = radius * math_sin(angle + 0x4000);
             }
         }
         s->alpha_a[j] = (w->c117 * w->k11c) / 16384;

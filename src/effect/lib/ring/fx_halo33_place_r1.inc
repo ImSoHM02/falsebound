@@ -29,40 +29,40 @@ typedef struct FxHalo33PlaceR1Scratch {
 static void fx_halo33_place_r1(void* unused, FxHalo33PlaceR1Work* w, FxHalo33PlaceR1Scratch* s)
 {
     s32 k;
-    s32 off;
-    s32 a;
-    s32 p;
-    f32 sn;
-    f32 cs;
-    f32 f3;
-    f32 f4;
-    f32 z0 = 0.0f;
-    f32 z1 = 1.0f;
+    s32 phase;
+    s32 angle;
+    s32 progress;
+    f32 sin_a;
+    f32 cos_a;
+    f32 width;
+    f32 radius;
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
 
     if (w->frame % 2 != 0) {
-        off = w->ph;
+        phase = w->ph;
     } else {
-        off = 0;
+        phase = 0;
     }
-    s->cen.x = z0;
-    s->cen.y = z0;
-    s->cen.z = z0;
+    s->cen.x = zero;
+    s->cen.y = zero;
+    s->cen.z = zero;
     PSVECAdd(&w->center, &s->cen, &s->cen);
     for (k = 0; k <= 32; k++) {
-        a = off + (k * 0x10000) / 32;
-        sn = math_sin(a);
-        cs = math_sin(a + 0x4000);
-        p = w->prog;
-        f3 = (w->kb * (f32)p) / 16384.0f;
-        f4 = (w->ka * (f32)p) / 16384.0f;
-        if (p < 0x2000) {
+        angle = phase + (k * 0x10000) / 32;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
+        progress = w->prog;
+        width = (w->kb * (f32)progress) / 16384.0f;
+        radius = (w->ka * (f32)progress) / 16384.0f;
+        if (progress < 0x2000) {
             s->alpha = w->amax;
         } else {
-            s->alpha = (w->amax * (0x2000 - (p - 0x2000))) / 8192;
+            s->alpha = (w->amax * (0x2000 - (progress - 0x2000))) / 8192;
         }
-        s->x[0][k] = sn * (f4 + z0 * f3);
-        s->y[0][k] = cs * (f4 + z0 * f3);
-        s->x[1][k] = sn * (f4 + z1 * f3);
-        s->y[1][k] = cs * (f4 + z1 * f3);
+        s->x[0][k] = sin_a * (radius + zero * width);
+        s->y[0][k] = cos_a * (radius + zero * width);
+        s->x[1][k] = sin_a * (radius + one * width);
+        s->y[1][k] = cos_a * (radius + one * width);
     }
 }

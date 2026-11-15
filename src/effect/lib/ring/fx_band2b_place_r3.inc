@@ -26,31 +26,31 @@ typedef struct FxBand2bPlaceR2R3Scratch {
 
 static void fx_band2b_place_r3(void* unused, FxBand2bPlaceR2R3Work* w, FxBand2bPlaceR2R3Scratch* s)
 {
-    s32 off = 0;
+    s32 phase = 0;
     s32 j;
     s32 k;
-    s32 t;
+    s32 angle;
     s32 i;
-    f32 f;
+    f32 radius;
     f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
-        off = w->k74;
+        phase = w->k74;
         amp = w->k78;
     }
     for (i = 0; i < 1; i++) {
         w->org[i] = w->pos[i];
-        f = (w->k6c[i] * (f32)w->k7c[i]) / 16384.0f;
+        radius = (w->k6c[i] * (f32)w->k7c[i]) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                f *= w->k70;
-                s->zr[i] = f;
+                radius *= w->k70;
+                s->zr[i] = radius;
             }
-            f *= amp;
+            radius *= amp;
             for (k = 0; k <= 12; k++) {
-                t = off + (k * 0x10000) / 12;
-                s->sin_t[i][j][k] = f * math_sin(t);
-                s->cos_t[i][j][k] = f * math_sin(t + 0x4000);
+                angle = phase + (k * 0x10000) / 12;
+                s->sin_t[i][j][k] = radius * math_sin(angle);
+                s->cos_t[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }

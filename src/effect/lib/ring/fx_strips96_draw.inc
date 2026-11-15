@@ -23,10 +23,10 @@ typedef struct FxStrips96Scratch {
 
 static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96Scratch* s)
 {
-    FxQuadT q;
-    f32 zr[2];
-    Vec pp[2];
-    Vec out[4];
+    FxQuadT quad;
+    f32 depth[2];
+    Vec ends[2];
+    Vec corners[4];
     FxPrim1 dead;
     s32 i;
     GfxOT* ot;
@@ -46,24 +46,24 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
-    q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    q.q.hdr.next = NULL;
-    prim_set_mtx(&q.q.hdr, 1);
-    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
-    q.q.v[0].uv.u = 0.0f;
-    q.q.v[0].uv.v = 0.0f;
-    q.q.v[1].uv.u = 1.0f;
-    q.q.v[1].uv.v = 0.0f;
-    q.q.v[2].uv.u = 1.0f;
-    q.q.v[2].uv.v = 1.0f;
-    q.q.v[3].uv.u = 0.0f;
-    q.q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.q.hdr, 1);
-    prim_set_flag_bits(&q.q.hdr, 0x40000);
+    quad.q.hdr.flags = 0x886;
+    quad.q.hdr.count_m1 = 3;
+    quad.q.hdr.tag = 0x78;
+    quad.q.hdr.tex_layers = 0;
+    quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    quad.q.hdr.next = NULL;
+    prim_set_mtx(&quad.q.hdr, 1);
+    prim_set_tex_keep_mode(&quad.q.hdr, w->tex, 0);
+    quad.q.v[0].uv.u = 0.0f;
+    quad.q.v[0].uv.v = 0.0f;
+    quad.q.v[1].uv.u = 1.0f;
+    quad.q.v[1].uv.v = 0.0f;
+    quad.q.v[2].uv.u = 1.0f;
+    quad.q.v[2].uv.v = 1.0f;
+    quad.q.v[3].uv.u = 0.0f;
+    quad.q.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&quad.q.hdr, 1);
+    prim_set_flag_bits(&quad.q.hdr, 0x40000);
     for (i = 0; i < 96; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             ar = w->ca[0];
@@ -73,33 +73,33 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
             bg = w->cb[1];
             bb = w->cb[2];
             al = s->alpha[i];
-            q.q.v[0].color.r = br;
-            q.q.v[0].color.g = bg;
-            q.q.v[0].color.b = bb;
-            q.q.v[0].color.a = 0;
-            q.q.v[1].color.r = br;
-            q.q.v[1].color.g = bg;
-            q.q.v[1].color.b = bb;
-            q.q.v[1].color.a = 0;
-            q.q.v[2].color.r = ar;
-            q.q.v[2].color.g = ag;
-            q.q.v[2].color.b = ab;
-            q.q.v[2].color.a = al;
-            q.q.v[3].color.r = ar;
-            q.q.v[3].color.g = ag;
-            q.q.v[3].color.b = ab;
-            q.q.v[3].color.a = al;
-            math_world_to_view(&s->seg[i][0], host->view, &dead.pos, &zr[0]);
-            pp[0] = dead.pos;
-            math_world_to_view(&s->seg[i][1], host->view, &dead.pos, &zr[1]);
-            pp[1] = dead.pos;
-            fx_strip_quad(out, pp[0], pp[1], zr, w->wd, w->wd);
-            q.q.v[0].pos = out[0];
-            q.q.v[1].pos = out[1];
-            q.q.v[2].pos = out[2];
-            q.q.v[3].pos = out[3];
-            if (20.0f < zr[0]) {
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (zr[0] - 1.0f)));
+            quad.q.v[0].color.r = br;
+            quad.q.v[0].color.g = bg;
+            quad.q.v[0].color.b = bb;
+            quad.q.v[0].color.a = 0;
+            quad.q.v[1].color.r = br;
+            quad.q.v[1].color.g = bg;
+            quad.q.v[1].color.b = bb;
+            quad.q.v[1].color.a = 0;
+            quad.q.v[2].color.r = ar;
+            quad.q.v[2].color.g = ag;
+            quad.q.v[2].color.b = ab;
+            quad.q.v[2].color.a = al;
+            quad.q.v[3].color.r = ar;
+            quad.q.v[3].color.g = ag;
+            quad.q.v[3].color.b = ab;
+            quad.q.v[3].color.a = al;
+            math_world_to_view(&s->seg[i][0], host->view, &dead.pos, &depth[0]);
+            ends[0] = dead.pos;
+            math_world_to_view(&s->seg[i][1], host->view, &dead.pos, &depth[1]);
+            ends[1] = dead.pos;
+            fx_strip_quad(corners, ends[0], ends[1], depth, w->wd, w->wd);
+            quad.q.v[0].pos = corners[0];
+            quad.q.v[1].pos = corners[1];
+            quad.q.v[2].pos = corners[2];
+            quad.q.v[3].pos = corners[3];
+            if (20.0f < depth[0]) {
+                gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * (depth[0] - 1.0f)));
             }
         }
     }

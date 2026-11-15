@@ -15,9 +15,9 @@ typedef struct FxDiscs16DrawWork {
 
 static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16Scratch* s)
 {
-    FxQuadCP q;
+    FxQuadCP quad;
     GfxPrim dead;
-    FxProjSlot vpx;
+    FxProjSlot org_proj;
     f32 depth;
     f32 bias;
     s32 j;
@@ -33,80 +33,80 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     for (j = 0; j < 16; j++) {
-        math_world_to_view(&w->org[j], host->view, &vpx.pos, &depth);
+        math_world_to_view(&w->org[j], host->view, &org_proj.pos, &depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                q.v[0].color.r = w->ca[0];
-                q.v[0].color.g = w->ca[1];
-                q.v[0].color.b = w->ca[2];
-                q.v[0].color.a = s->alpha_a[j];
-                q.v[1].color.r = w->cb[0];
-                q.v[1].color.g = w->cb[1];
-                q.v[1].color.b = w->cb[2];
-                q.v[1].color.a = s->alpha_b[j];
-                q.v[2].color.r = w->cb[0];
-                q.v[2].color.g = w->cb[1];
-                q.v[2].color.b = w->cb[2];
-                q.v[2].color.a = s->alpha_b[j];
-                q.v[3].color.r = w->cb[0];
-                q.v[3].color.g = w->cb[1];
-                q.v[3].color.b = w->cb[2];
-                q.v[3].color.a = s->alpha_b[j];
+                quad.v[0].color.r = w->ca[0];
+                quad.v[0].color.g = w->ca[1];
+                quad.v[0].color.b = w->ca[2];
+                quad.v[0].color.a = s->alpha_a[j];
+                quad.v[1].color.r = w->cb[0];
+                quad.v[1].color.g = w->cb[1];
+                quad.v[1].color.b = w->cb[2];
+                quad.v[1].color.a = s->alpha_b[j];
+                quad.v[2].color.r = w->cb[0];
+                quad.v[2].color.g = w->cb[1];
+                quad.v[2].color.b = w->cb[2];
+                quad.v[2].color.a = s->alpha_b[j];
+                quad.v[3].color.r = w->cb[0];
+                quad.v[3].color.g = w->cb[1];
+                quad.v[3].color.b = w->cb[2];
+                quad.v[3].color.a = s->alpha_b[j];
                 for (i = 0; i < 16; i += 2) {
-                    q.v[0].pos = vpx.pos;
-                    q.v[1].pos = vpx.pos;
-                    q.v[2].pos = vpx.pos;
-                    q.v[3].pos = vpx.pos;
-                    q.v[1].pos.x += s->sin_t[j][0][i];
-                    q.v[1].pos.y += s->cos_t[j][0][i];
-                    q.v[2].pos.x += s->sin_t[j][0][i + 1];
-                    q.v[2].pos.y += s->cos_t[j][0][i + 1];
-                    q.v[3].pos.x += s->sin_t[j][0][i + 2];
-                    q.v[3].pos.y += s->cos_t[j][0][i + 2];
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                    quad.v[0].pos = org_proj.pos;
+                    quad.v[1].pos = org_proj.pos;
+                    quad.v[2].pos = org_proj.pos;
+                    quad.v[3].pos = org_proj.pos;
+                    quad.v[1].pos.x += s->sin_t[j][0][i];
+                    quad.v[1].pos.y += s->cos_t[j][0][i];
+                    quad.v[2].pos.x += s->sin_t[j][0][i + 1];
+                    quad.v[2].pos.y += s->cos_t[j][0][i + 1];
+                    quad.v[3].pos.x += s->sin_t[j][0][i + 2];
+                    quad.v[3].pos.y += s->cos_t[j][0][i + 2];
+                    gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - bias)));
                 }
             } else {
-                q.v[0].color.r = w->cb[0];
-                q.v[0].color.g = w->cb[1];
-                q.v[0].color.b = w->cb[2];
-                q.v[0].color.a = s->alpha_b[j];
-                q.v[1].color.r = w->cb[0];
-                q.v[1].color.g = w->cb[1];
-                q.v[1].color.b = w->cb[2];
-                q.v[1].color.a = s->alpha_b[j];
-                q.v[2].color.r = w->cb[0];
-                q.v[2].color.g = w->cb[1];
-                q.v[2].color.b = w->cb[2];
-                q.v[2].color.a = 0;
-                q.v[3].color.r = w->cb[0];
-                q.v[3].color.g = w->cb[1];
-                q.v[3].color.b = w->cb[2];
-                q.v[3].color.a = 0;
+                quad.v[0].color.r = w->cb[0];
+                quad.v[0].color.g = w->cb[1];
+                quad.v[0].color.b = w->cb[2];
+                quad.v[0].color.a = s->alpha_b[j];
+                quad.v[1].color.r = w->cb[0];
+                quad.v[1].color.g = w->cb[1];
+                quad.v[1].color.b = w->cb[2];
+                quad.v[1].color.a = s->alpha_b[j];
+                quad.v[2].color.r = w->cb[0];
+                quad.v[2].color.g = w->cb[1];
+                quad.v[2].color.b = w->cb[2];
+                quad.v[2].color.a = 0;
+                quad.v[3].color.r = w->cb[0];
+                quad.v[3].color.g = w->cb[1];
+                quad.v[3].color.b = w->cb[2];
+                quad.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
-                    q.v[0].pos = vpx.pos;
-                    q.v[1].pos = vpx.pos;
-                    q.v[2].pos = vpx.pos;
-                    q.v[3].pos = vpx.pos;
-                    q.v[0].pos.x += s->sin_t[j][0][i];
-                    q.v[0].pos.y += s->cos_t[j][0][i];
-                    q.v[1].pos.x += s->sin_t[j][0][i + 1];
-                    q.v[1].pos.y += s->cos_t[j][0][i + 1];
-                    q.v[2].pos.x += s->sin_t[j][1][i + 1];
-                    q.v[2].pos.y += s->cos_t[j][1][i + 1];
-                    q.v[3].pos.x += s->sin_t[j][1][i];
-                    q.v[3].pos.y += s->cos_t[j][1][i];
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
+                    quad.v[0].pos = org_proj.pos;
+                    quad.v[1].pos = org_proj.pos;
+                    quad.v[2].pos = org_proj.pos;
+                    quad.v[3].pos = org_proj.pos;
+                    quad.v[0].pos.x += s->sin_t[j][0][i];
+                    quad.v[0].pos.y += s->cos_t[j][0][i];
+                    quad.v[1].pos.x += s->sin_t[j][0][i + 1];
+                    quad.v[1].pos.y += s->cos_t[j][0][i + 1];
+                    quad.v[2].pos.x += s->sin_t[j][1][i + 1];
+                    quad.v[2].pos.y += s->cos_t[j][1][i + 1];
+                    quad.v[3].pos.x += s->sin_t[j][1][i];
+                    quad.v[3].pos.y += s->cos_t[j][1][i];
+                    gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - bias)));
                 }
             }
         }

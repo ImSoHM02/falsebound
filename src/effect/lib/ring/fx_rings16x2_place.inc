@@ -39,55 +39,55 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
     s32 i;
     s32 j;
     s32 k;
-    s32 q;
-    s32 ta;
-    s32 tb;
-    s32 t;
-    s32 base = 0;
+    s32 progress;
+    s32 tilt;
+    s32 turn;
+    s32 angle;
+    s32 phase = 0;
     f32 mul = 1.0f;
-    f32 a;
-    f32 b;
-    f32 r;
+    f32 lift;
+    f32 flat;
+    f32 radius;
 
     if (w->frame % 2 != 0) {
-        base = w->odd_base;
+        phase = w->odd_base;
         mul = w->odd_mul;
     }
     for (i = 0; i < 16; i++) {
-        q = w->prog[i];
-        ta = i * 0x5863 + w->lap[i] * 0x7863;
-        tb = i * 0x2356 + w->lap[i] * 0x7956;
-        if (q <= 0) {
-            q = 0;
-        } else if (q >= 0x4000) {
-            q = 0x4000;
+        progress = w->prog[i];
+        tilt = i * 0x5863 + w->lap[i] * 0x7863;
+        turn = i * 0x2356 + w->lap[i] * 0x7956;
+        if (progress <= 0) {
+            progress = 0;
+        } else if (progress >= 0x4000) {
+            progress = 0x4000;
         }
         w->org[i] = s->alt;
-        a = 24.0f * math_sin(ta + 0x4000);
-        b = 24.0f * math_sin(ta);
-        w->org[i].x = w->org[i].x + b * math_sin(tb);
-        w->org[i].y = w->org[i].y + a;
-        w->org[i].z = w->org[i].z + b * math_sin(tb + 0x4000);
-        r = (w->ka[i] * (f32)q) / 16384.0f;
+        lift = 24.0f * math_sin(tilt + 0x4000);
+        flat = 24.0f * math_sin(tilt);
+        w->org[i].x = w->org[i].x + flat * math_sin(turn);
+        w->org[i].y = w->org[i].y + lift;
+        w->org[i].z = w->org[i].z + flat * math_sin(turn + 0x4000);
+        radius = (w->ka[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                r *= w->k750;
-                s->rad[i] = r;
+                radius *= w->k750;
+                s->rad[i] = radius;
             }
-            r *= mul;
+            radius *= mul;
             for (k = 0; k <= 16; k++) {
-                t = base + (k * 0x10000) / 16;
-                s->x[i][j][k] = r * math_sin(t);
-                s->z[i][j][k] = r * math_sin(t + 0x4000);
+                angle = phase + (k * 0x10000) / 16;
+                s->x[i][j][k] = radius * math_sin(angle);
+                s->z[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
             s->alpha2[i] = w->amax2;
         } else {
-            q = 0x4000 - q;
-            s->alpha1[i] = (w->amax1 * q) / 4096;
-            s->alpha2[i] = (w->amax2 * q) / 4096;
+            progress = 0x4000 - progress;
+            s->alpha1[i] = (w->amax1 * progress) / 4096;
+            s->alpha2[i] = (w->amax2 * progress) / 4096;
         }
     }
 }
