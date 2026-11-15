@@ -543,6 +543,7 @@ void map_enter(int resume)
     g->stage = dbg_var_get(6);
     asset_release(2, 0);
     asset_load(2, 0, g->stage);
+    /* A map started without the hub (GameData.flags bit 1 clear, the debug menu): load the stage files and dbg.lsc. */
     if (!(game_get_flags() & 2) && g->mode != MAPMODE_ENGAGE) {
         g->mode = MAPMODE_INTRO;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
@@ -551,6 +552,7 @@ void map_enter(int resume)
         dvd_request_queue_simple(0x40000000, buf, map_get_world_file(), -1, NULL, 0);
         dvd_request_queue_simple(0x40000000, "dbg.lsc", map_get_script(), -1, (DvdRequestCallback) map_on_script_loaded, 0);
     }
+    /* Back from a battle (mode 9): load the stage files and the script again. */
     if (g->mode == MAPMODE_ENGAGE) {
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
         dvd_request_queue_simple(0x40000000, buf, map_get_terrain_file(), -1, NULL, 0);
@@ -569,6 +571,8 @@ void map_enter(int resume)
             dvd_request_queue_simple(0x40000000, buf, map_get_script(), -1, NULL, 0);
         }
     }
+    /* Fresh entry: the clock, gold and prices (fixed values without the hub, else from the script header), the bases and units,
+     * the fade, the camera and every HUD widget. */
     if (resume == 0) {
         g->flags = 0;
         g->konami_state = 0;
@@ -645,6 +649,7 @@ void map_enter(int resume)
         if (!(game_get_flags() & 1)) {
             g->fade_a = 0;
         }
+        /* Debug mode: only player unit 0 stays, every other model is hidden. */
         if (TestBit(g->flags2, 0)) {
             for (k = 0, row = g_map_units[MAP_SIDE_PLAYER]; k < 3; k++, row += 8) {
                 row[0].flags &= ~1;
@@ -699,6 +704,7 @@ void map_enter(int resume)
         map_spark_c_init();
         map_dust_init();
     }
+    /* Resume after a battle: the loser's unit (both after a draw) loses its target. */
     if (resume != 0) {
         g->flags &= ~0x400;
         g->radar_flags |= 1;
@@ -712,6 +718,8 @@ void map_enter(int resume)
             g_map_units[MAP_SIDE_ENEMY][g->sel_enemy].flags &= ~(1 << MAPUNIT_TARGET);
         }
     }
+    /* Both: resync the sky and the animation sets, place the models, the lights and fog (set from the clock unless back from a
+     * battle), the camera, the pointer and the remaining HUD sprites. */
     g->flags |= 0x40000000;
     g->flags |= 0x80000000;
     place_models();
@@ -962,6 +970,7 @@ void map_draw_hud(void)
     int count;
     int n;
 
+    /* Markers: the cannon's target label, then the seconds left over each pushed-back unit. */
     if (TestBit(g->flags, 0xD)) {
         switch (g->engage_state) {
         case 0:
@@ -987,6 +996,7 @@ void map_draw_hud(void)
             }
         }
     }
+    /* The radar slides out in the info pages, the base menu and the non-interactive modes, and in otherwise. */
     if (TestBit(g->radar_flags, 0)) {
         if ((g->mode == MAPMODE_PLAY && g->phase >= MAP_PHASE_INFO) || (g->mode == MAPMODE_BASE_MENU && g->phase != MAP_PHASE_BASE_TEAM_DEST) || g->mode == MAPMODE_ENGAGE || g->mode == MAPMODE_INTRO || g->mode == MAPMODE_END) {
             g->radar_flags |= 0x8000;
@@ -1012,6 +1022,7 @@ void map_draw_hud(void)
     if (TestBit(g->msg_window_flags, 0)) { /* never true: no code sets bit 0 (map_script_step clears it) */
         hud_draw_msg_window((HudMsgRef*) &g->msg_window_flags);
     }
+    /* The button plates: refill the hidden panel for the mode, phase and hovered thing, then swap the two. */
     if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0x1F)) {
         map_menu_panel_clear();
         if (!TestBit(g->flags, 0)) {
@@ -1178,6 +1189,7 @@ void map_draw_hud(void)
         map_menu_panels[map_menu_panel_cur = 1 - map_menu_panel_cur].flags &= 0x7FFFFFFF;
         map_menu_panels[map_menu_panel_cur].flags |= 1;
     }
+    /* The rest, bottom to top: plates, the engagement overlay, gauges, the clock, popups, the fade and the briefing. */
     map_draw_menu_panels();
     engage_overlay();
     map_draw_gauges();
@@ -7638,6 +7650,7 @@ void map_draw_sel_panel(void)
     int i;
     int j;
 
+    /* The open and close animations (rows sliding, panel fading); each finished one releases input_guard. */
     frame = sys_frame_count_get();
     if (TestBit(g->sel_state, 12) && step_up_s32(&g->sel_step, 0x30, 5) == 0) {
         g->sel_state &= ~0x1000;
@@ -7664,6 +7677,7 @@ void map_draw_sel_panel(void)
         }
         g->sel_count = 0;
     }
+    /* The send queue: a unit's picture flies into the queue (bit 20) or out of it (bit 21). */
     if (TestBit(g->sel_state, 20)) {
         step_down_f32(&g->sel_drag.w, 80.0f, 9.6f);
         step_down_f32(&g->sel_drag.h, 60.0f, 7.2f);
@@ -7720,6 +7734,7 @@ void map_draw_sel_panel(void)
         g->sel_drag.image = asset_get_image(5, g_map_units[MAP_SIDE_PLAYER][g->sel_queue[0]].id, 0);
         hud_draw_sprite(&g->sel_drag);
     }
+    /* The picture of the selected unit or base, and its line to the radar. */
     ui_draw_frame_alpha(1, (f32) (g->sel_x + 0x4B), (f32) (g->sel_y + 0x3B), 138.0f, 106.0f, g->sel_alpha);
     g->sel_side_icon.color[0] = g->sel_side_icon.color[1] = g->sel_side_icon.color[2] = 0x80;
     g->sel_side_icon.color[3] = g->sel_alpha;
@@ -7735,6 +7750,7 @@ void map_draw_sel_panel(void)
             sel_outline_update();
         }
     }
+    /* The three tabs (P, E, C) and one row per unit of the chosen tab. */
     for (i = 0; i < 3; i++) {
         ui_draw_frame_alpha(1, (f32) (i * g->sel_step + 0x17A), 72.0f, 48.0f, 48.0f, g->sel_alpha);
         if (i == 0) {
@@ -7805,6 +7821,7 @@ void map_draw_sel_panel(void)
             }
         }
     }
+    /* The cursors on the tab and on the unit. */
     if (g->input_guard == 0 && (g->phase == MAP_PHASE_TOP || (u32) (g->phase - MAP_PHASE_LIST_QUEUE) <= 1U || g->phase == MAP_PHASE_LIST_STATUS)) {
         hud_draw_tile_cursor(1, 0x17A, 0x48, 0x90, 0x30, g->sel_alpha);
         hud_draw_tile_cursor(0, 0x12E, 0x50, 0x40, (g->sel_last + 1) * 0x30, g->sel_alpha);
