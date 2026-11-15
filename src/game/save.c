@@ -42,12 +42,14 @@ static const SaveComments save_comments = { { "Yu-Gi-Oh!", "The Falsebound Kingd
 #define ROUND_UP32(p) (((uintptr_t)(p) + 0x1F) & ~0x1F)
 #define TRIGGER(bits) game_pad_query(0, PAD_Q_TRIGGER, (bits))
 
+/* Non-zero while the card is being created or written; main then blocks the soft reset. */
 int save_is_busy(void)
 {
     SaveCtx* ctx = save_get_ctx();
     return ctx->writing;
 }
 
+/* Draws the message window of the running card screen: the text, the two choice buttons or the single OK button, the dashed cursor and the blinking arrow. */
 void save_msg_draw(void)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -194,6 +196,7 @@ void save_msg_draw(void)
     }
 }
 
+/* Writes the payload's checksum into the file header and returns whether it equals the value the header held before. */
 int save_checksum(SaveCtx* ctx)
 {
     u8* image;
@@ -224,6 +227,7 @@ int save_checksum(SaveCtx* ctx)
     return (u16)(sum ^ SAVEFILE_CHECKSUM_KEY) == old;
 }
 
+/* Builds the file image (comments, the story's banner and icons, header, payload) and writes it with its card status. Steps once per frame: 0 pending, 1 saved, 2 failed. */
 int save_write(SaveCtx* ctx)
 {
     int ret = 0;
@@ -434,6 +438,7 @@ int save_write(SaveCtx* ctx)
     return ret;
 }
 
+/* DVD callback of the banner and icon file: moves save_write on to its card step, or back to the request on a failed load. */
 void save_on_icon_loaded(DvdRequest* req, int ok)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -446,6 +451,7 @@ void save_on_icon_loaded(DvdRequest* req, int ok)
     }
 }
 
+/* Closes the open file and unmounts the card. A missing card counts as done. */
 int save_card_close(SaveCtx* ctx)
 {
     int ret = 0;
@@ -493,6 +499,7 @@ int save_card_close(SaveCtx* ctx)
     return ret;
 }
 
+/* Deletes the save file. */
 int save_card_delete(SaveCtx* ctx)
 {
     int ret = 0;
@@ -536,6 +543,7 @@ int save_card_delete(SaveCtx* ctx)
     return ret;
 }
 
+/* Creates the save file at the file size rounded up to the card's sector size. */
 int save_card_create(SaveCtx* ctx)
 {
     int ret = 0;
@@ -618,6 +626,7 @@ int save_card_create(SaveCtx* ctx)
     return ret;
 }
 
+/* Formats the card. */
 int save_card_format(SaveCtx* ctx)
 {
     int ret = 0;
@@ -661,6 +670,7 @@ int save_card_format(SaveCtx* ctx)
     return ret;
 }
 
+/* Checks the card has room for a new file: three blocks and one free file entry. */
 int save_card_check_space(SaveCtx* ctx)
 {
     int ret = 0;
@@ -698,6 +708,7 @@ int save_card_check_space(SaveCtx* ctx)
     return ret;
 }
 
+/* Reads the header and payload, checks the checksum and version and copies a good payload into GameData. */
 int save_read(SaveCtx* ctx)
 {
     int ret = 0;
@@ -779,6 +790,7 @@ int save_read(SaveCtx* ctx)
     return ret;
 }
 
+/* Opens the save file; on success the file stays open until save_card_close. */
 int save_card_open(SaveCtx* ctx)
 {
     int ret = 0;
@@ -816,6 +828,7 @@ int save_card_open(SaveCtx* ctx)
     return ret;
 }
 
+/* Probes, mounts and checks the card again while a dialog shows. Sets retry to 1 when the card is gone and to 2 once one is back, which sends the flow back to its first mount. */
 int save_card_mount(SaveCtx* ctx)
 {
     int ret = 0;
@@ -961,6 +974,7 @@ int save_card_mount(SaveCtx* ctx)
     return ret;
 }
 
+/* First mount of a flow: probes the card, mounts it and checks its file system. */
 int save_card_mount_first(SaveCtx* ctx)
 {
     int ret = 0;
@@ -1096,6 +1110,7 @@ int save_card_mount_first(SaveCtx* ctx)
     return ret;
 }
 
+/* Save screen. mode 0 leaves after an error or a cancel; modes 1 and 2 ask first whether to go on without saving (texts 0x650 and 0x649). */
 int save_flow_save(int mode)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -1111,6 +1126,7 @@ int save_flow_save(int mode)
     }
     ctx->writing = 0;
     if (ctx->state == 1) {
+        /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1132,6 +1148,7 @@ int save_flow_save(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
+        /* Open the file: an existing one asks to overwrite, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1158,6 +1175,7 @@ int save_flow_save(int mode)
             ctx->substep = 0;
         }
     } else if (ctx->state == 4) {
+        /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1181,6 +1199,7 @@ int save_flow_save(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 6) {
+        /* "Press A to begin saving", then create the file. */
         if (ctx->sub == 0) {
             msg = SAVE_MSG_SAVE_ASK;
             r = save_card_mount(ctx);
@@ -1224,6 +1243,7 @@ int save_flow_save(int mode)
             }
         }
     } else if (ctx->state == 8) {
+        /* Write the image. */
         ctx->writing = 1;
         r = save_write(ctx);
         msg = ctx->message;
@@ -1241,6 +1261,7 @@ int save_flow_save(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 5) {
+        /* Format, then wait for A on the result before the save goes on. */
         if (ctx->sub == 0) {
             r = save_card_format(ctx);
             msg = ctx->message;
@@ -1276,6 +1297,7 @@ int save_flow_save(int mode)
             }
         }
     } else if (ctx->state == 0x14) {
+        /* The card needs formatting: Format or Continue without saving, then the format question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
@@ -1353,6 +1375,7 @@ int save_flow_save(int mode)
             }
         }
     } else if (ctx->state == 0x15) {
+        /* Overwrite the existing file? */
         msg = SAVE_MSG_OVERWRITE_ASK;
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
@@ -1403,6 +1426,7 @@ int save_flow_save(int mode)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
+        /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
@@ -1424,6 +1448,7 @@ int save_flow_save(int mode)
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
+        /* Saved: A leaves. */
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
@@ -1431,6 +1456,7 @@ int save_flow_save(int mode)
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x16) {
+        /* After a cancel or error: leave, or start over. */
         msg = mode == 1 ? 0x650 : 0x649;
         if (ctx->sub == 0) {
             ctx->choice = -1;
@@ -1471,6 +1497,7 @@ int save_flow_save(int mode)
             }
         }
     }
+    /* Close the card and finish, or ask the leave question first in modes 1 and 2. */
     if (ctx->state == 0xA || ctx->state == 0xB) {
         r = save_card_close(ctx);
         if (r == 1) {
@@ -1513,6 +1540,7 @@ int save_flow_save(int mode)
     return ret;
 }
 
+/* Load screen. A corrupt file offers to delete it. */
 int save_flow_load(int unused)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -1527,6 +1555,7 @@ int save_flow_load(int unused)
         ctx->state = 1;
     }
     if (ctx->state == 1) {
+        /* Mount the card. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1540,6 +1569,7 @@ int save_flow_load(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
+        /* Open the save file. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1553,6 +1583,7 @@ int save_flow_load(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 3) {
+        /* Read and check the file. */
         r = save_read(ctx);
         if (r == 1) {
             ctx->state = 0x19;
@@ -1571,6 +1602,7 @@ int save_flow_load(int unused)
         }
         msg = ctx->message;
     } else if (ctx->state == 0x28) {
+        /* The file is corrupt: Delete or Continue without saving, then the delete question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
@@ -1648,6 +1680,7 @@ int save_flow_load(int unused)
             }
         }
     } else if (ctx->state == 0x29) {
+        /* Delete the file. */
         r = save_card_delete(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1664,6 +1697,7 @@ int save_flow_load(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
+        /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
@@ -1685,6 +1719,7 @@ int save_flow_load(int unused)
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
+        /* Loaded: A leaves. */
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
@@ -1692,6 +1727,7 @@ int save_flow_load(int unused)
             snd_play(SE_DECIDE);
         }
     }
+    /* Close the card and report done, cancelled or erased. */
     if (ctx->state == 0xA || ctx->state == 0xB || ctx->state == 0xC) {
         r = save_card_close(ctx);
         if (r == 1) {
@@ -1726,6 +1762,7 @@ int save_flow_load(int unused)
     return ret;
 }
 
+/* Card check of NEW GAME: warns when a save file exists already, or asks whether to start anyway when the game cannot be saved. */
 int save_flow_check(int unused)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -1740,6 +1777,7 @@ int save_flow_check(int unused)
         ctx->state = 1;
     }
     if (ctx->state == 1) {
+        /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1761,6 +1799,7 @@ int save_flow_check(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 2) {
+        /* Open the file: an existing one shows the overwrite warning, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1787,6 +1826,7 @@ int save_flow_check(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 4) {
+        /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1812,6 +1852,7 @@ int save_flow_check(int unused)
             ctx->substep = 0;
         }
     } else if (ctx->state == 5) {
+        /* Format the card. */
         r = save_card_format(ctx);
         msg = ctx->message;
         if (r == 1) {
@@ -1826,6 +1867,7 @@ int save_flow_check(int unused)
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x14) {
+        /* The card needs formatting: Format or Continue without saving, then the format question. */
         r = save_card_mount(ctx);
         if (ctx->sub == 0) {
             ctx->choice = -1;
@@ -1903,6 +1945,7 @@ int save_flow_check(int unused)
             }
         }
     } else if (ctx->state == 0x17) {
+        /* An error message: A goes on to the start-anyway question. */
         r = save_card_mount(ctx);
         if (r == 1) {
             ctx->step = 0;
@@ -1924,6 +1967,7 @@ int save_flow_check(int unused)
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x18) {
+        /* Save data exists already: A starts the game, B cancels. */
         msg = SAVE_MSG_DATA_EXISTS;
         r = save_card_mount(ctx);
         if (r == 1) {
@@ -1944,6 +1988,7 @@ int save_flow_check(int unused)
             snd_play(SE_CANCEL);
         }
     } else if (ctx->state == 0x16) {
+        /* "Start game anyway?" Yes or No. */
         msg = SAVE_MSG_START_ANYWAY;
         if (ctx->sub == 0) {
             ctx->choice = -1;
@@ -1979,6 +2024,7 @@ int save_flow_check(int unused)
             }
         }
     } else if (ctx->state == 0x19) {
+        /* Formatted: A starts the game. */
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
@@ -1986,6 +2032,7 @@ int save_flow_check(int unused)
             snd_play(SE_DECIDE);
         }
     }
+    /* Close the card and report done or cancelled. */
     if (ctx->state == 0xA || ctx->state == 0xB) {
         r = save_card_close(ctx);
         if (r == 1) {
@@ -2043,6 +2090,7 @@ int save_ctx_init(void)
     return 0;
 }
 
+/* CARD callback of the async calls: records the result for the slot in use. */
 void save_card_cb(s32 chan, s32 result)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -2052,6 +2100,7 @@ void save_card_cb(s32 chan, s32 result)
     }
 }
 
+/* CARD detach callback of the mount: records a card pulled out while mounted. */
 void save_card_detach_cb(s32 chan, s32 result)
 {
     SaveCtx* ctx = save_get_ctx();

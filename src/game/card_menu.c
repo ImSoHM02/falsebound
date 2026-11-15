@@ -13,7 +13,7 @@
 #include <game/marshal.h>
 #include <game/pad.h>
 #ifndef TARGET_PC
-/* Console-only int views of the text-code getters (the definitions return a u16 from an lhz, so the value is the
+/* Console-only int views of the text-code getters (the definitions return a zero-extended u16, so the value is the
  * same); cmenu_draw_msg_wrapped masks the returns itself, as with event.c's views. The PC build uses text.h. */
 #define text_space_code text_space_code_hdr
 #define text_newline_code text_newline_code_hdr
@@ -115,6 +115,7 @@ int (*cmenu_comparators[9])(const void*, const void*) = {
 #define CARD_MIN(a, b) ((a) < (b) ? (a) : (b))
 
 
+/* Opens the menu. arg bit 7 selects ranking (challenge) mode and arg & 0xF the side; a negative arg comes back from a challenge battle and only marks the set-up as pending. */
 void cmenu_enter(int arg)
 {
     CardMenu* m = &g_cmenu;
@@ -216,6 +217,7 @@ void cmenu_enter(int arg)
     battle_intro_reset(0);
 }
 
+/* Works out which formations may be fielded and preselects up to the mission's deploy limit; outside ranking mode it also clears every army slot. */
 void cmenu_preselect_units(void)
 {
     CardMenu* m = &g_cmenu;
@@ -275,6 +277,7 @@ void cmenu_preselect_units(void)
     }
 }
 
+/* Puts the picked formations into the army slots in formation order and empties the rest. */
 void cmenu_deploy_selected(void)
 {
     CardMenu* m = &g_cmenu;
@@ -294,6 +297,7 @@ void cmenu_deploy_selected(void)
     }
 }
 
+/* Sets the menu's terrain and lights and loads the marshal portraits, the monster pictures and the menu's system images. */
 void cmenu_load_assets(void)
 {
     CardMenu* m = &g_cmenu;
@@ -342,6 +346,7 @@ void cmenu_load_assets(void)
     ui_boxes_reset();
 }
 
+/* Releases the menu's images and, outside ranking mode, deploys the picked formations. */
 void cmenu_exit(void)
 {
     asset_release(0, 2);
@@ -353,6 +358,7 @@ void cmenu_exit(void)
     }
 }
 
+/* Per-frame update: the selection glow, the C-stick camera of the 3D preview and the input of the page shown (CardMenu.mode[0]). */
 void cmenu_update(void)
 {
     CardMenu* m = &g_cmenu;
@@ -361,6 +367,7 @@ void cmenu_update(void)
     u32 rep = game_pad_query(0, PAD_Q_REPEAT, -1);
     u8 mode = m->mode[0];
 
+    /* Pulse the selection glow between 0 and 0x80. */
     if (m->glow == 0 || m->glow >= 0x80) {
         m->glow_step = m->glow_step * 0xFFFFFFFF;
     }
@@ -371,6 +378,7 @@ void cmenu_update(void)
     }
     ui_dash_step();
     if (m->page_fade >= 0x80) {
+        /* The C stick turns the preview camera in the formation pages. */
         if (mode >= 3 && mode < 8) {
             s8 a = game_pad_get_stick(0, 2);
             s8 b = game_pad_get_stick(0, 3);
@@ -391,6 +399,7 @@ void cmenu_update(void)
             cmenu_build_text_page(NULL, 0, 0);
             switch (mode) {
             case 0: {
+                /* Formation list: A edits a formation, X picks it for deployment or drops it, START begins the challenge in ranking mode, Y opens the unit view, B leaves. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -494,6 +503,7 @@ void cmenu_update(void)
                 break;
             }
             case 3: {
+                /* Formation editor: pick a monster slot; A opens the grid, X removes the monster, Z its skill cards, B goes back. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -563,6 +573,7 @@ void cmenu_update(void)
                 break;
             }
             case 4: {
+                /* Monster grid: move, page and re-sort; A places the monster in the slot, Y shows its details. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int fast = (held & PAD_BUTTON_X) != 0;
                 int k;
@@ -681,6 +692,7 @@ void cmenu_update(void)
                 break;
             }
             case 1: {
+                /* Unit view of the formation: pick a monster; A opens its details. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -730,6 +742,7 @@ void cmenu_update(void)
                 break;
             }
             case 2: {
+                /* Unit view details: pick a trait, ability or skill to describe. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -774,6 +787,7 @@ void cmenu_update(void)
                 break;
             }
             case 5: {
+                /* Details of a monster from the grid. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -818,6 +832,7 @@ void cmenu_update(void)
                 break;
             }
             case 6: {
+                /* Equipped skill cards: A opens the card list, X takes the card off. */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -859,6 +874,7 @@ void cmenu_update(void)
                 break;
             }
             case 7: {
+                /* Skill card list: scroll and equip or use a card (fusion cards transform the monster). */
                 CardMenuRow* row = cmenu_rows[mode];
                 int k;
 
@@ -926,6 +942,7 @@ void cmenu_update(void)
                 break;
             }
             case 8:
+                /* Challenge: set up the next duel. */
                 if (debug_duel_setup(m->hint_b3, m->rounds_played) != 0) {
                     battle_intro_reset(1);
                     m->mode[0] = 9;
@@ -936,12 +953,14 @@ void cmenu_update(void)
                 }
                 break;
             case 9:
+                /* Challenge: play the battle intro, then push the battle scene. */
                 if (battle_intro_update() == 0) {
                     m->mode[0] = 10;
                     scene_request_push(3, 0);
                 }
                 break;
             case 10: {
+                /* Challenge: score the battle; after the last round or a loss, enter the ranking and rebuild the menu. */
                 int lim = m->hint_b3 ? 10 : 7;
                 int idx;
 
@@ -984,6 +1003,7 @@ void cmenu_update(void)
                 break;
             }
             case 11:
+                /* Challenge results; A or B goes on to the ranking or the formation list. */
                 if ((trig & PAD_BUTTON_A) || (trig & PAD_BUTTON_B)) {
                     if (m->hint_b3) {
                         m->mode[0] = 12;
@@ -994,6 +1014,7 @@ void cmenu_update(void)
                 }
                 break;
             case 12:
+                /* Ranking; A or B returns to the formation list. */
                 if ((trig & PAD_BUTTON_A) || (trig & PAD_BUTTON_B)) {
                     m->mode[0] = 0;
                     snd_play(SE_DECIDE);
@@ -1008,6 +1029,7 @@ void cmenu_update(void)
     }
 }
 
+/* Sets the menu's lights: a white ambient light and a white point light at the camera, all other slots off. */
 void cmenu_setup_lights(void)
 {
     int i;
@@ -1030,6 +1052,7 @@ void cmenu_setup_lights(void)
     }
 }
 
+/* Places the camera around the three preview models from cam_pitch and cam_yaw and moves the point light with it. */
 void cmenu_update_camera(void)
 {
     CardMenu* m = &g_cmenu;
@@ -1058,6 +1081,7 @@ void cmenu_update_camera(void)
     light_set_position(1, &eye);
 }
 
+/* Equips skill card `inv` of the inventory into skill slot `slot` of monster `mon` of a formation, putting the old card back. A negative inv only takes the card off. Recomputes the monster's stats; returns 0 when nothing changed. */
 int cmenu_equip_skill(int formation, int mon, int slot, int inv)
 {
     CardMenu* m = &g_cmenu;
@@ -1119,6 +1143,7 @@ int cmenu_equip_skill(int formation, int mon, int slot, int inv)
     return 1;
 }
 
+/* Whether skill slot `skill` of a formation's monster holds a card. */
 int cmenu_skill_slot_used(int formation, int mon, int skill)
 {
     CardMenu* m = &g_cmenu;
@@ -1141,6 +1166,7 @@ int cmenu_skill_slot_used(int formation, int mon, int skill)
     return r->skill[skill].id < SKILL_COUNT;
 }
 
+/* Sum of the ratings of a formation's monsters, the "G" value. */
 int cmenu_formation_rating(int formation)
 {
     ArmySlot as;
@@ -1157,6 +1183,7 @@ int cmenu_formation_rating(int formation)
     return sum;
 }
 
+/* Marks in CardMenu.skill_seen every skill card that monster `slot` of a formation may use, by level, class, monster, fusion rule and trait tier. Returns 0 when the formation cannot be built. */
 int cmenu_list_usable_skills(int formation, int slot)
 {
     CardMenu* m = &g_cmenu;
@@ -1281,6 +1308,7 @@ int cmenu_list_usable_skills(int formation, int slot)
     return 1;
 }
 
+/* Whether a formation has a marshal and at least one monster. */
 int cmenu_formation_has_monster(int formation)
 {
     Formation* f = formation_get(g_cmenu.side, formation);
@@ -1300,6 +1328,7 @@ int cmenu_formation_has_monster(int formation)
     return 1;
 }
 
+/* Uses fusion card `inv` on monster `slot` of a formation: the monster becomes the rule's result, keeps its experience and drops its skill cards. Returns 0 when no rule fits. */
 int cmenu_fuse_monster(int formation, int slot, int inv)
 {
     CardMenu* m = &g_cmenu;
@@ -1362,6 +1391,7 @@ int cmenu_fuse_monster(int formation, int slot, int inv)
     return cmenu_list_usable_skills(formation, slot);
 }
 
+/* Makes a formation the current one: computes every monster's stats for its marshal, re-sorts the grid and loads the three previews. */
 int cmenu_select_formation(int formation)
 {
     CardMenu* m = &g_cmenu;
@@ -1402,6 +1432,7 @@ int cmenu_select_formation(int formation)
     return 1;
 }
 
+/* Loads the 3D model of monster `slot` of a formation into its preview slot, scaled down to fit. */
 void cmenu_load_preview(int formation, int slot)
 {
     CardMenu* m = &g_cmenu;
@@ -1434,11 +1465,13 @@ void cmenu_load_preview(int formation, int slot)
     model_set_pos(mslot, (Vec*) &cmenu_preview_offsets[slot]);
 }
 
+/* Sorts the monster grid by the three sort keys. */
 void cmenu_sort_list(void)
 {
     qsort(g_cmenu.list, CARD_LIST_COUNT, sizeof(MonId), cmenu_cmp_keys);
 }
 
+/* qsort comparator: applies each distinct sort key in turn until one tells the monsters apart. */
 int cmenu_cmp_keys(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1466,6 +1499,7 @@ int cmenu_cmp_keys(const void* pa, const void* pb)
     return r;
 }
 
+/* Sort comparators, one per sort key (cmenu_comparators). By card book number. */
 int cmenu_cmp_book(const void* pa, const void* pb)
 {
     int b = CARD_LIST_ELEM(pb);
@@ -1490,6 +1524,7 @@ int cmenu_cmp_book(const void* pa, const void* pb)
     return ka < kb ? -1 : 0;
 }
 
+/* By name order; monsters not seen last. */
 int cmenu_cmp_alpha(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1524,6 +1559,7 @@ int cmenu_cmp_alpha(const void* pa, const void* pb)
     return ka < kb ? -1 : 0;
 }
 
+/* By class; monsters not seen last. */
 int cmenu_cmp_class(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1558,6 +1594,7 @@ int cmenu_cmp_class(const void* pa, const void* pb)
     return ka < kb ? -1 : 0;
 }
 
+/* By level, lowest first; monsters not seen last. */
 int cmenu_cmp_level(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1584,6 +1621,7 @@ int cmenu_cmp_level(const void* pa, const void* pb)
     return ka < kb ? -1 : 0;
 }
 
+/* By maximum HP, highest first; monsters not seen last. */
 int cmenu_cmp_hp(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1610,6 +1648,7 @@ int cmenu_cmp_hp(const void* pa, const void* pb)
     return ka > kb ? -1 : 0;
 }
 
+/* By ATK, highest first; monsters not seen last. */
 int cmenu_cmp_atk(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1636,6 +1675,7 @@ int cmenu_cmp_atk(const void* pa, const void* pb)
     return ka > kb ? -1 : 0;
 }
 
+/* By DEF, highest first; monsters not seen last. */
 int cmenu_cmp_def(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1662,6 +1702,7 @@ int cmenu_cmp_def(const void* pa, const void* pb)
     return ka > kb ? -1 : 0;
 }
 
+/* By energy, highest first; monsters not seen last. */
 int cmenu_cmp_energy(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1688,6 +1729,7 @@ int cmenu_cmp_energy(const void* pa, const void* pb)
     return ka > kb ? -1 : 0;
 }
 
+/* By how close the affinities are to the current marshal's; monsters not seen last. */
 int cmenu_cmp_affinity(const void* pa, const void* pb)
 {
     CardMenu* m = &g_cmenu;
@@ -1716,6 +1758,7 @@ int cmenu_cmp_affinity(const void* pa, const void* pb)
     return key[0] < key[1] ? -1 : 0;
 }
 
+/* Draws the preview shadows and lights up the selected monster with the glow. */
 void cmenu_draw_3d(void)
 {
     CardMenu* m = &g_cmenu;
@@ -1737,6 +1780,7 @@ void cmenu_draw_3d(void)
     }
 }
 
+/* Draws the ground shadow under preview model `idx`. */
 int cmenu_draw_preview_shadow(int idx, u8 alpha)
 {
     HudQuad4 q;
@@ -1804,6 +1848,7 @@ int cmenu_draw_preview_shadow(int idx, u8 alpha)
     return 1;
 }
 
+/* Draws the menu's 2D layer: background, the deploy total and count, the pages, the text rows and, in ranking mode, the battle intro. */
 void cmenu_draw_hud(void)
 {
     CardMenu* m = &g_cmenu;
@@ -1887,6 +1932,7 @@ void cmenu_draw_hud(void)
     }
 }
 
+/* Draws the page windows, cross-fading between the old and the new page. */
 void cmenu_draw_views(void)
 {
     CardMenu* m = &g_cmenu;
@@ -2065,6 +2111,7 @@ void cmenu_draw_views(void)
     }
 }
 
+/* Draws the challenge results: the team, the points of every round and the total. */
 void cmenu_draw_challenge_scores(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2148,6 +2195,7 @@ void cmenu_draw_challenge_scores(u8 alpha)
     }
 }
 
+/* Draws one score row of the challenge results; kind 10 is the total. */
 void cmenu_draw_score_row(int x, int y, int row, int kind, u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2179,6 +2227,7 @@ void cmenu_draw_score_row(int x, int y, int row, int kind, u8 alpha)
     ui_cells_draw_alpha(0, alpha, n, cells, (f32) (x + 0x104), (f32) (y + 0x28 + row * 0x1C), sx, -1.0f, spacing);
 }
 
+/* Draws the ranking table: each entry's marshal, monsters with levels and score. */
 void cmenu_draw_ranking(u8 alpha)
 {
     GXColor c1;
@@ -2245,6 +2294,7 @@ void cmenu_draw_ranking(u8 alpha)
     }
 }
 
+/* Draws the formation tiles and the status window of the current formation, with the info window in the unit view. */
 void cmenu_draw_formations(u8 alpha, u8 gray)
 {
     CardMenu* m = &g_cmenu;
@@ -2348,6 +2398,7 @@ void cmenu_draw_formations(u8 alpha, u8 gray)
     }
 }
 
+/* Draws the monster grid window: the marshal, the sort key header, the selected monster's name, the visible rows and the scroll bar. */
 void cmenu_draw_monster_grid(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2489,6 +2540,7 @@ void cmenu_draw_monster_grid(u8 alpha)
     }
 }
 
+/* Draws the equipped skill cards of the selected monster. */
 void cmenu_draw_equipped_skills(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2555,6 +2607,7 @@ void cmenu_draw_equipped_skills(u8 alpha)
     }
 }
 
+/* Draws the visible page of the skill card list; cards the monster cannot use are dimmed. */
 void cmenu_draw_skill_list(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2591,6 +2644,7 @@ void cmenu_draw_skill_list(u8 alpha)
     ui_draw_frame_alpha(2, 29.0f, 440.0f, 254.0f, -1.0f, alpha);
 }
 
+/* Draws the help text of the selected skill card. */
 void cmenu_draw_skill_help(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2753,6 +2807,7 @@ int cmenu_draw_codes_fit(int count, u16* codes, u32 color, u32 shadow, f32 x, f3
     return 1;
 }
 
+/* Draws the dashed cursor on the equipped cards and moves the selection box. */
 void cmenu_draw_skill_cursor(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2778,6 +2833,7 @@ void cmenu_draw_skill_cursor(u8 alpha)
     }
 }
 
+/* Draws a skill card's icon and name, with its uses when with_uses is set. */
 int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_uses)
 {
     static const u8 category_icon[10] = { 0x36, 0x41, 0x41, 0x41, 0x42, 0x43, 0x43, 0x43, 0x43, 0x43 };
@@ -2840,6 +2896,7 @@ int cmenu_draw_skill(int skill, int x, int y, int w, int h, u32 color, int with_
     return 1;
 }
 
+/* Draws the status window of the current formation's selected monster. */
 void cmenu_draw_unit_view(u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2861,6 +2918,7 @@ void cmenu_draw_unit_view(u8 alpha)
     }
 }
 
+/* Draws the status window of monster `id` from the grid and its info window. */
 void cmenu_draw_monster_detail(int id, u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -2922,6 +2980,7 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
     }
 }
 
+/* Draws a grid cell's sort value, only for monsters owned or seen. */
 int cmenu_draw_monster_card_known(int id, int x, int y, u32 color)
 {
     CardMenu* m = &g_cmenu;
@@ -2933,6 +2992,7 @@ int cmenu_draw_monster_card_known(int id, int x, int y, u32 color)
     return cmenu_draw_monster_card(id, held, x, y, 0x50, 0x50, color);
 }
 
+/* Draws the value of sort key `page` in a grid cell. */
 int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 color)
 {
     CardMenu* m = &g_cmenu;
@@ -2995,6 +3055,7 @@ int cmenu_draw_monster_card(int id, int page, int x, int y, int w, int h, u32 co
     return 1;
 }
 
+/* Draws a formation's marshal tile when the marshal is unlocked. */
 void cmenu_draw_formation_marshal(int slot, int x, int y, int w, int h, u32 color)
 {
     CardMenu* m = &g_cmenu;
@@ -3009,6 +3070,7 @@ void cmenu_draw_formation_marshal(int slot, int x, int y, int w, int h, u32 colo
     }
 }
 
+/* Draws marshal portrait `sub` in a framed tile. */
 void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color)
 {
     GXColor col;
@@ -3025,6 +3087,7 @@ void cmenu_draw_marshal_tile(int sub, int x, int y, int w, int h, u32 color)
     ui_draw_frame(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
 }
 
+/* Draws a grid cell's monster picture, coloured by whether it is owned and in a formation. */
 void cmenu_draw_roster_tile(int id, int x, int y, int w, int h, u32 color)
 {
     CardMenu* m = &g_cmenu;
@@ -3052,6 +3115,7 @@ void cmenu_draw_roster_tile(int id, int x, int y, int w, int h, u32 color)
     cmenu_draw_picture_tile(id, x, y, w, h, color);
 }
 
+/* Draws monster picture `sub` in a framed tile. */
 void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color)
 {
     GXColor col;
@@ -3067,11 +3131,13 @@ void cmenu_draw_picture_tile(int sub, int x, int y, int w, int h, u32 color)
     ui_draw_frame(2, &col, (f32) x, (f32) y, (f32) w, (f32) h);
 }
 
+/* Draws a whole image of an asset group; negative sizes take the image's own. */
 void cmenu_draw_image(u8 kind, AssetSub sub, int idx, f32 x, f32 y, f32 w, f32 h, u32 color)
 {
     cmenu_draw_image_uv(kind, sub, idx, color, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
+/* Draws part of an image; negative UVs or sizes take defaults from the image. Returns 0 when the image is missing. */
 int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1)
 {
     HudQuad2Prim q;
@@ -3134,6 +3200,7 @@ int cmenu_draw_image_uv(u8 kind, AssetSub sub, int idx, u32 color, f32 x, f32 y,
     return 1;
 }
 
+/* Draws texture slot 3 as a screen rectangle tinted by color. */
 int cmenu_draw_capture(int x, int y, int w, int h, u32 color)
 {
     HudQuad2Prim q;
@@ -3174,6 +3241,7 @@ int cmenu_draw_capture(int x, int y, int w, int h, u32 color)
     return 1;
 }
 
+/* Fills a screen rectangle with a colour. */
 void cmenu_fill_rect(int x, int y, int w, int h, u32 color)
 {
     GfxRectPrim p;
@@ -3205,6 +3273,7 @@ void cmenu_fill_rect(int x, int y, int w, int h, u32 color)
     gfx_draw_prim(&p.hdr);
 }
 
+/* Draws a screen line of the given width. */
 void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color)
 {
     GfxRectPrim p;
@@ -3239,6 +3308,7 @@ void cmenu_draw_line(int width, int x0, int y0, int x1, int y1, u32 color)
     gfx_set_line_width(-1, -1);
 }
 
+/* Draws the button rows, cross-fading the old page's rows into the new page's. */
 void cmenu_draw_text(void)
 {
     CardMenu* m = &g_cmenu;
@@ -3254,6 +3324,7 @@ void cmenu_draw_text(void)
     ui_text_block_draw(tb, 0x1D0, 0x150, 0, 1);
 }
 
+/* Enables or disables each button row of the page shown by the menu's state and hands the rows to the text block. */
 void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
 {
     CardMenu* m = &g_cmenu;
@@ -3362,6 +3433,7 @@ void cmenu_build_text_page(TextBlock* block, int page, u8 alpha)
     }
 }
 
+/* Loads the marshal and monster pictures of the ranking entries. */
 void cmenu_load_ranking_pictures(void)
 {
     int i;
@@ -3379,6 +3451,7 @@ void cmenu_load_ranking_pictures(void)
     }
 }
 
+/* Draws the ranking when it has an entry. Returns whether it did. */
 int cmenu_draw_ranking_if_any(void)
 {
     int found = 0;
@@ -3397,6 +3470,7 @@ int cmenu_draw_ranking_if_any(void)
     return found;
 }
 
+/* Gets the name and description messages of a monster's trait (kind 0), ability (kind 1) or skill card (kind 2) number idx; -1 when it has none. */
 void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* desc)
 {
     const MonsterDef* def;
@@ -3452,6 +3526,7 @@ void cmenu_monster_msgs(ArmySlotMonster* m, int kind, int idx, s32* name, s32* d
     }
 }
 
+/* Draws the info window of a trait, ability or skill card. */
 void cmenu_draw_info_window(int kind, int flag, int msg_a, int msg_b, u8 alpha)
 {
     ui_draw_frame_alpha(1, 304.0f, 88.0f, 320.0f, 156.0f, alpha);

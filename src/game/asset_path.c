@@ -19,7 +19,7 @@
  * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the
  * six objects below are NOT addressed through the .data pool: the compiler's `pool_data` pass puts a function
  * that references three or more objects already defined in this unit behind one `...data.0` base register, and
- * the original addresses every table by its own symbol (`lis`/`addi asset_system_offsets`, `lwzx`). Putting the
+ * the original addresses every table by its own symbol (asset_system_offsets and the others). Putting the
  * definitions after the functions gives the symbol form (but moves the table strings and the .data objects
  * behind the code's .rodata and jump tables, which does not match the unit's layout), and so does marking the
  * six definitions `__declspec(weak)` (layout stays right, full link matches; rejected as a hack). What makes
@@ -72,6 +72,7 @@ u32 asset_effect_offsets[2] = {
 
 AssetState asset_state;
 
+/* Binds an image on a texture map (a free one when map < 0) with its palette and LOD settings; mode overrides its wrap and filter modes. Returns the map used, or -1 without an image. */
 s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode)
 {
     GXTexObj tex_ci;
@@ -117,6 +118,7 @@ s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode)
     return map;
 }
 
+/* The texture map that already holds desc, else a free one, else one evicted round-robin. */
 s32 asset_alloc_tex_map(TplDescriptor* desc)
 {
     AssetState* st = &asset_state;
@@ -138,6 +140,7 @@ s32 asset_alloc_tex_map(TplDescriptor* desc)
     return st->next_victim;
 }
 
+/* Forgets every texture map binding and invalidates the texture cache. */
 void asset_reset_tex_maps(void)
 {
     AssetState* st = &asset_state;
@@ -150,6 +153,7 @@ void asset_reset_tex_maps(void)
     GXInvalidateTexAll();
 }
 
+/* Image `index` of a loaded asset; NULL when the asset is missing or still loading or the index is out of range. */
 TplDescriptor* asset_get_image(u8 kind, AssetSub sub, int index)
 {
     AssetEntry* entry;
@@ -170,6 +174,7 @@ TplDescriptor* asset_get_image(u8 kind, AssetSub sub, int index)
     return &entry->palette->descriptors[index];
 }
 
+/* Releases every loaded asset whose kind and sub match (0xFF matches any). Returns 1 when one was released. */
 int asset_release(u8 kind, AssetSub sub)
 {
     BOOL enabled;
@@ -191,6 +196,7 @@ int asset_release(u8 kind, AssetSub sub)
     return removed;
 }
 
+/* Relocates a freshly loaded TPL, turning its offsets into pointers. Returns 0 when the magic is wrong. */
 int tpl_unpack(TplPalette* tpl)
 {
     u32 i;
@@ -223,6 +229,7 @@ int tpl_unpack(TplPalette* tpl)
     return 1;
 }
 
+/* Load callback: binds the loaded TPL to its entry, or drops the entry on failure. */
 void asset_on_loaded(DvdRequest* req, int ok)
 {
     AssetEntry* entry = (AssetEntry*)req->user;
@@ -240,6 +247,7 @@ void asset_on_loaded(DvdRequest* req, int ok)
     }
 }
 
+/* Queues loading a TPL file, or a byte range of an archive, as asset (kind, sub); a NULL dest lets the loader allocate. Returns 0 when the asset exists already or the request failed. */
 int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32 offset)
 {
     BOOL enabled;
@@ -279,6 +287,7 @@ int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32
     return 1;
 }
 
+/* Loads asset (kind, sub): from the kind's .MRG archive member in archive mode (asset_load_mode.mode), else from the loose file. `id` picks the file or member. Returns 0 for an unknown kind, sub or id. */
 s32 asset_load(u8 kind, AssetSub sub, int id)
 {
     s32 size = -1;
@@ -288,6 +297,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
 
     switch (kind) {
     case 0:
+        /* System images. */
         if (asset_load_mode.mode != 0) {
             if (sub >= 7) {
                 return 0;
@@ -324,6 +334,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 1:
+        /* Monster and card pictures; ids 0x372..0x37C reuse pictures 0x360..0x362. */
         if (id < 0 || id >= 9999) {
             return 0;
         }
@@ -383,6 +394,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 2:
+        /* Minimaps. */
         if (id < 0 || id >= 0x17) {
             return 0;
         }
@@ -396,6 +408,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 3:
+        /* Event images, nine members. */
         if (asset_load_mode.mode != 0) {
             int index;
 
@@ -439,6 +452,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 4:
+        /* Battle effect textures. */
         if (asset_load_mode.mode != 0) {
             if (sub >= 1) {
                 return 0;
@@ -457,6 +471,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 5:
+        /* Portraits (general). */
         if (id < 0 || id >= 0x39) {
             return 0;
         }
@@ -470,6 +485,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     case 6:
+        /* Base images. */
         if (asset_load_mode.mode != 0) {
             size = 0x1840;
             if (sub >= 10) {
@@ -500,6 +516,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
         }
         break;
     default:
+        /* Other kinds: a loose file from the kind's path format. */
         if (kind >= ASSET_KIND_COUNT) {
             return 0;
         }
@@ -516,6 +533,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
     return 0;
 }
 
+/* Load callback of PICTURE.MRG: registers its 178 images as picture assets 0..177. */
 void asset_on_picture_archive_loaded(DvdRequest* req, int ok)
 {
     u8 kind = (u8)(uintptr_t)req->user;
@@ -540,6 +558,7 @@ void asset_on_picture_archive_loaded(DvdRequest* req, int ok)
     }
 }
 
+/* Reads the whole PICTURE.MRG into dest. Only kind 0 does anything. Returns 1 when queued. */
 int asset_load_picture_archive(u8 kind, void* dest)
 {
     switch (kind) {
@@ -553,6 +572,7 @@ int asset_load_picture_archive(u8 kind, void* dest)
     return 0;
 }
 
+/* Unlinks and frees an asset entry, and its buffer when the entry owns it. Returns 1 on success. */
 int asset_free(AssetEntry* entry)
 {
     AssetState* st = &asset_state;
@@ -584,6 +604,7 @@ int asset_free(AssetEntry* entry)
     return 0;
 }
 
+/* Allocates a zeroed entry at the end of the list. NULL when out of memory. */
 AssetEntry* asset_new_entry(void)
 {
     AssetState* st = &asset_state;
@@ -610,6 +631,7 @@ AssetEntry* asset_new_entry(void)
     return entry;
 }
 
+/* memset. */
 void game_memset(void* dst, u8 value, u32 size)
 {
     u8* p = dst;
@@ -619,6 +641,7 @@ void game_memset(void* dst, u8 value, u32 size)
     }
 }
 
+/* The entry (kind, sub) when it is loaded, not still loading; else NULL. */
 AssetEntry* asset_find_loaded(u8 kind, AssetSub sub)
 {
     BOOL enabled;
@@ -634,6 +657,7 @@ AssetEntry* asset_find_loaded(u8 kind, AssetSub sub)
     return NULL;
 }
 
+/* The entry (kind, sub), loaded or not; else NULL. */
 AssetEntry* asset_find(u8 kind, AssetSub sub)
 {
     AssetState* st = &asset_state;
@@ -657,6 +681,7 @@ AssetEntry* asset_find(u8 kind, AssetSub sub)
     return NULL;
 }
 
+/* Registers a TPL already in memory as asset (kind, sub); name is only a label. Returns 0 when the asset exists or the arguments are bad. */
 int asset_register(u8 kind, AssetSub sub, char* name, TplPalette* table)
 {
     BOOL enabled;
@@ -689,6 +714,7 @@ int asset_register(u8 kind, AssetSub sub, char* name, TplPalette* table)
     return 1;
 }
 
+/* Zeroes the asset registry at boot. */
 void asset_init(void)
 {
     game_memset(&asset_state, 0, sizeof(AssetState));

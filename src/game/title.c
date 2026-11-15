@@ -35,6 +35,7 @@ static s32 title_demo_running;
 static s32 title_movie_ready;
 static u8* title_game_backup;
 
+/* Enter handler of the title scene. arg < 0 comes back from a sub menu and restores the saved skill cards; an odd arg skips the jingle. */
 void title_enter(int arg)
 {
     static const u16 title_models[3] = { 0x37B, 0x37A, 0x37C };
@@ -103,6 +104,7 @@ void title_enter(int arg)
     battle_side_set_army_slot(1, 0);
 }
 
+/* Sets the two title lights, a spot and a point light, and turns the other slots off. */
 void title_setup_lights(void)
 {
     int i = 0;
@@ -127,6 +129,7 @@ void title_setup_lights(void)
     }
 }
 
+/* Exit handler: frees the skill card backup unless the challenge menu (scene 2) comes next, stops the movie and empties the three title models. */
 void title_exit(void)
 {
     int scene;
@@ -149,6 +152,7 @@ void title_exit(void)
     cam_stop_model_cam();
 }
 
+/* Update pass of the title scene: the attract movie, START skipping the logo, and the menu state machine (TitleStep). */
 void title_update(void)
 {
     TitleState* s = &title_state;
@@ -158,6 +162,7 @@ void title_update(void)
     game_pad_query(0, 0, -1);
     trig = game_pad_query(0, 1, -1);
     rep = game_pad_query(0, 2, -1);
+    /* The attract movie: fade it out when it is being stopped; START after frame 0xF0 stops it. */
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
         movie_update();
         if (s->movie_stopping) {
@@ -192,6 +197,7 @@ void title_update(void)
             return;
         }
     }
+    /* START during the logo jumps to the end of the logo animation. */
     if (s->state >= 2 && s->state <= 3 && (trig & PAD_BUTTON_START) && s->timer < 0xE6) {
         snd_play(0x1001);
         s->timer = 0xE6;
@@ -202,6 +208,7 @@ void title_update(void)
     }
     switch (s->state) {
     case 0:
+        /* Start the jingle and wait for it. */
         snd_play(0x103D);
         s->state = 1;
         /* fallthrough */
@@ -217,6 +224,7 @@ void title_update(void)
         }
         break;
     case 2: {
+        /* Fade the models in. */
         u8 v = s->alpha[0xF];
         int done = 1;
 
@@ -233,6 +241,7 @@ void title_update(void)
     }
         /* fallthrough */
     case 3: {
+        /* The logo animation. */
         static const TitleKey keys[15] = {
             { 0x00, 0x1E, 0x00, 0x80, 2 }, { 0x1E, 0x64, 0x80, 0x00, 2 }, { 0x14, 0x3C, 0x00, 0x80, 0 }, { 0x64, 0x82, 0x00, 0x80, 3 },
             { 0x78, 0x96, 0x00, 0x80, 4 }, { 0x82, 0x92, 0x00, 0x80, 5 }, { 0x93, 0x94, 0x78, 0x80, 5 }, { 0x92, 0xA6, 0x00, 0x80, 6 },
@@ -285,6 +294,7 @@ void title_update(void)
         break;
     }
     case 4: {
+        /* Main menu: NEW GAME or CONTINUE. */
         int i;
         int done;
 
@@ -351,6 +361,7 @@ void title_update(void)
         break;
     }
     case 5: {
+        /* Second level of NEW GAME. */
         int done = 1;
 
         if (s->alpha[0xB] != 0) {
@@ -403,6 +414,7 @@ void title_update(void)
         break;
     }
     case 6:
+        /* Open the memory card load screen and wait for its result. */
         card_screen_start(2);
         s->state = 7;
         /* fallthrough */
@@ -428,6 +440,7 @@ void title_update(void)
         }
         break;
     case 8: {
+        /* Second level of CONTINUE. */
         int done = 1;
 
         if (s->alpha[0xB] != 0) {
@@ -480,6 +493,7 @@ void title_update(void)
         break;
     }
     case 9:
+        /* Card check (the NEW GAME check), then wait for its result. */
         card_screen_start(1);
         s->state = 0xA;
         /* fallthrough */
@@ -494,6 +508,7 @@ void title_update(void)
         }
         break;
     case 11:
+        /* Save screen in mode 5, then wait for its result. */
         card_screen_start(5);
         s->state = 0xC;
         /* fallthrough */
@@ -508,6 +523,7 @@ void title_update(void)
         }
         break;
     case 13: {
+        /* Story and difficulty list. */
         int done = 1;
 
         if (s->alpha[0xC] != 0) {
@@ -549,6 +565,7 @@ void title_update(void)
         break;
     }
     case 14: {
+        /* Selection screen of the three title models. */
         int t;
         int done = 1;
 
@@ -629,6 +646,7 @@ void title_update(void)
         break;
     }
     case 15: {
+        /* Picked: fade out the screen and the models not picked. */
         int done = 1;
 
         if (s->alpha[1] < 0x80) {
@@ -695,6 +713,7 @@ void title_update(void)
     }
         /* fallthrough */
     case 16: {
+        /* Wait for the picked model's animation, then fade out. */
         int slot = s->sel[2] + 0x11;
         int cur = (int) model_get_frame0(slot);
         int total = model_get_anim_length(slot, -1) - 0x1D;
@@ -724,6 +743,7 @@ void title_update(void)
         break;
     }
     case 18:
+        /* New game or next hero: set up the story and go to the hub. */
         dbg_overlay_set(0);
         if (s->sel[0] == 0) {
             game_data_init();
@@ -737,6 +757,7 @@ void title_update(void)
         snd_play(0x1036);
         break;
     case 19:
+        /* Continue a loaded game at the hub, or go back to the pick when it cannot be set up. */
         if (mission_setup_player() != 0) {
             scene_request_replace(5, 0);
             snd_play(0x1036);
@@ -747,6 +768,7 @@ void title_update(void)
         }
         break;
     case 20:
+        /* Open the challenge menu (scene 2) at the picked level. */
         dbg_overlay_set(0);
         if (s->sel[0] == 1) {
             u32 size;
@@ -768,6 +790,7 @@ void title_update(void)
         s->state = 0xE;
         break;
     case 21: {
+        /* Attract mode: fade out, then start a random CPU against CPU demo battle, or come back from it. */
         int done = 1;
 
         if (s->alpha[0xF] < 0x80) {
@@ -809,6 +832,7 @@ void title_update(void)
     }
 }
 
+/* Whether the ranking has an entry, which means a game was cleared. */
 int title_has_ranking(void)
 {
     int found = 0;
@@ -824,6 +848,7 @@ int title_has_ranking(void)
     return found;
 }
 
+/* Shows or hides the three title models; does nothing when they already are. */
 void title_show_models(s32 on)
 {
     TitleState* s = &title_state;
@@ -838,6 +863,7 @@ void title_show_models(s32 on)
     s->models_on = on != 0;
 }
 
+/* Starts the model camera of the selected model once. */
 void title_start_model_cam(void)
 {
     TitleState* s = &title_state;
@@ -849,10 +875,12 @@ void title_start_model_cam(void)
     }
 }
 
+/* The 3D pass of the title scene; empty. */
 void title_draw_3d(void)
 {
 }
 
+/* HUD pass of the title scene: the movie, the logo layers, the menus and the fades, each drawn while its alpha level is non-zero. */
 void title_draw_hud(void)
 {
     TitleState* s;
@@ -860,10 +888,12 @@ void title_draw_hud(void)
     u32 c2;
 
     s = &title_state;
+    /* Fade from black. */
     if (s->alpha[0] < 0x80) {
         u8 a = 0x80 - s->alpha[0];
         title_fill_rect(game_blend_get(0), a, 0.0f, 0.0f, 640.0f, 480.0f);
     }
+    /* The attract movie. */
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
         int t = movie_get_cur_frame();
         int total = movie_get_frame_count() - 1;
@@ -917,6 +947,7 @@ void title_draw_hud(void)
             return;
         }
     }
+    /* Background and logo layers. */
     {
         if (s->alpha[1] < 0x80) {
             u8 v = 0x80 - s->alpha[1];
@@ -999,9 +1030,11 @@ void title_draw_hud(void)
             title_draw_image(11, game_blend_get(0), a | 0x80808000, 220.0f, 360.5f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f, -1.0f);
         }
     }
+    /* The press-start message. */
     if (s->alpha[0xA] != 0) {
         title_draw_msg_shadow(0x15, s->alpha[0xA] | 0x80606000, 320.0f, 380.0f);
     }
+    /* Main menu. */
     {
         u8 a = s->alpha[0xB];
 
@@ -1023,6 +1056,7 @@ void title_draw_hud(void)
             }
         }
     }
+    /* Model selection screen. */
     {
         u8 a = s->alpha[0xD];
 
@@ -1070,6 +1104,7 @@ void title_draw_hud(void)
             title_draw_msg_shadow(msg, a | 0x60602000, 320.0f, 48.0f);
         }
     }
+    /* Second-level menu. */
     {
         u8 a = s->alpha[0xC];
 
@@ -1090,6 +1125,7 @@ void title_draw_hud(void)
             }
         }
     }
+    /* Story and difficulty list. */
     {
         u8 a = s->alpha[0xE];
 
@@ -1113,6 +1149,7 @@ void title_draw_hud(void)
             title_draw_msg_shadow(0x1C, a | 0x60602000, 320.0f, 48.0f);
         }
     }
+    /* Black and white full-screen fades. */
     {
         u8 a = s->alpha[0xF];
 
@@ -1127,11 +1164,13 @@ void title_draw_hud(void)
             title_fill_rect(game_blend_get(1), a | 0x80808000, 0.0f, 0.0f, 640.0f, 480.0f);
         }
     }
+    /* The memory card screen while one runs. */
     if (s->state == 7 || s->state == 10 || s->state == 12) {
         card_screen_draw();
     }
 }
 
+/* Draws message msg centred at (x, y) with a shadow; see title_draw_codes_shadow. */
 void title_draw_msg_shadow(int msg, u32 color, f32 x, f32 y)
 {
     u16 buf[0x80];
@@ -1140,6 +1179,7 @@ void title_draw_msg_shadow(int msg, u32 color, f32 x, f32 y)
     title_draw_codes_shadow(count, buf, color, x, y);
 }
 
+/* Draws count glyphs centred at (x, y) with a dark shadow, squeezed to fit 180 pixels. */
 void title_draw_codes_shadow(int count, u16* codes, u32 color, f32 x, f32 y)
 {
     GXColor sh2;
@@ -1170,6 +1210,7 @@ void title_draw_codes_shadow(int count, u16* codes, u32 color, f32 x, f32 y)
     text_draw_codes_layer(0, &c2, count, codes, x - w / 2.0f, y - h / 2.0f, size, -1.0f, spacing);
 }
 
+/* Fills a screen rectangle with an RGBA colour. Returns 1. */
 int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 {
     DrawRect r;
@@ -1202,6 +1243,7 @@ int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
     return 1;
 }
 
+/* Draws part of title image `index`; negative sizes take the image's own. Returns 0 when the image is missing. */
 int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1, f32 sy1)
 {
     TplDescriptor* tex = asset_get_image(0, 5, index);

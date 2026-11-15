@@ -603,6 +603,7 @@ u8 model_dead_lobj(HSD_LObj* lobj)
     return HSD_LObjGetPriority(lobj);
 }
 
+/* Loads the archive's camera; NULL when it has none. */
 HSD_CObj* model_load_camera(SceneData* scene_data)
 {
     HSD_CObj* cobj = NULL;
@@ -1441,6 +1442,7 @@ void model_bounds_joint_cb(s32 depth, HSD_JObj* jobj)
     }
 }
 
+/* Starts the colour and blend capture pass when EFB copy texture 1 exists. Returns 1 when the pass is active. */
 s32 model_pass_begin(void)
 {
     if (g_model_pass_active == 0 && tex_slot_get(1) != NULL) {
@@ -1603,6 +1605,7 @@ void model_pass_clear_quad(s32 restore)
     }
 }
 
+/* Ends the capture pass. */
 void model_pass_end(void)
 {
     if (g_model_pass_active != 0) {
@@ -1742,6 +1745,7 @@ void model_tick_anim(ModelSlot* m, ModelAnim* a, s32 advance)
     }
 }
 
+/* Switches the model to animation `set`, restarting it unless it is already the current one. */
 s32 model_select_anim(ModelSlot* m, s32 set, f32 frame, f32 rate)
 {
     if (set < 0 || set >= 9) {
@@ -1833,16 +1837,19 @@ s32 model_attach_anim(HSD_JObj* jobj, SceneData* scene_data, s32 set, f32 frame,
     return 0;
 }
 
+/* Sets the animation rate of every AObj of the model's joint tree. */
 void model_set_anim_rate(ModelSlot* m, f32 rate)
 {
     model_anim_set_rate(JOBJ_TYPE, m->jobj, rate);
 }
 
+/* Sets the rate of every AObj under an HSD object. */
 void model_anim_set_rate(HSD_Type type, void* obj, f32 rate)
 {
     HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, HSD_AObjSetRate, AOBJ_ARG_AF, rate);
 }
 
+/* Per-AObj callback of model_anim_set_frames: args holds rewind, end, current frame and rate; negative values are left alone. */
 void model_aobj_set_frames_cb(HSD_AObj* aobj, f32* args)
 {
     f32 value;
@@ -1870,6 +1877,7 @@ void model_aobj_set_frames_cb(HSD_AObj* aobj, f32* args)
     }
 }
 
+/* Sets the rewind, end and current frame and the rate of every AObj of the joint tree. */
 void model_set_anim_frames(ModelSlot* m, f32 rewind, f32 end, f32 frame, f32 rate)
 {
     model_anim_set_frames(JOBJ_TYPE, m->jobj, rewind, end, frame, rate);
@@ -1887,17 +1895,20 @@ void model_anim_set_frames(HSD_Type type, void* obj, f32 rewind, f32 end, f32 fr
     HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, model_aobj_set_frames_cb, AOBJ_ARG_AV, args);
 }
 
+/* Applies the current animation frame to the whole joint tree. Returns 1. */
 s32 model_jobj_anim_all(ModelSlot* m)
 {
     HSD_JObjAnimAll(m->jobj);
     return 1;
 }
 
+/* Weighted sum a * wa + b * wb. */
 f32 model_lerp2(f32 a, f32 wa, f32 b, f32 wb)
 {
     return a * wa + b * wb;
 }
 
+/* Weighted blend of two angles in radians, taking the short way round. */
 f32 model_blend_angle(f32 a, f32 wa, f32 b, f32 wb)
 {
     s32 ai;
@@ -1949,6 +1960,7 @@ void model_jobj_blend_tree(HSD_JObj* a, HSD_JObj* b, f32 wa, f32 wb)
     }
 }
 
+/* Animation sets 3 and 4 fall back to 1 and 0 when the model lacks them. */
 s32 model_resolve_set(ModelSlot* m, s32 set)
 {
     if (set == 3 && monster_slot_mask_bit(m->model_index, 1) == 0) {
@@ -2032,6 +2044,7 @@ s32 model_blob_shadow(s32 slot)
     return 1;
 }
 
+/* Draws a model now with its own pose and transform. */
 void* model_capture_simple(s32 slot, s32 flag)
 {
     return model_capture(slot, NULL, NULL, 4, 0, NULL, NULL, 0, flag);
@@ -2066,16 +2079,19 @@ void* model_capture(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_b, G
     return NULL;
 }
 
+/* The texture of texture slot `index`. */
 void* fx_tex_slot_get(s32 index)
 {
     return tex_slot_get(index);
 }
 
+/* Ends the capture pass (model_pass_end). */
 void model_capture_end(void)
 {
     model_pass_end();
 }
 
+/* Starts an afterimage of a model that fades from one colour to another over `life` frames. */
 s32 model_spawn_afterimage(s32 slot, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* mask, s32 flag)
 {
     ModelAux* aux;
@@ -2154,6 +2170,7 @@ s32 model_spawn_afterimage(s32 slot, u16 life, s32 blend, GXColor* color_from, G
     return 0;
 }
 
+/* Draws and ages the afterimages of a model (all of them when slot < 0), then flushes the draw. */
 void model_draw_afterimages(s32 slot)
 {
     ModelAux* aux;
@@ -2212,6 +2229,7 @@ void model_draw_afterimages(s32 slot)
     }
 }
 
+/* Whether a sphere around the model lies between the near and far planes and on the 640 by 480 screen. */
 s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale)
 {
     ModelSlot* m;
@@ -2265,6 +2283,7 @@ s32 model_is_in_view(s32 slot, Vec* offset, Mtx view, f32 scale)
     return 1;
 }
 
+/* Whether the slot holds a model (state >= 0). */
 s32 model_is_loaded(s32 slot)
 {
     ModelSlot* m;
@@ -2279,6 +2298,7 @@ s32 model_is_loaded(s32 slot)
     return m->state >= 0;
 }
 
+/* Whether the slot's archive is still loading. */
 s32 model_is_loading(s32 slot)
 {
     ModelSlot* m;
@@ -2293,6 +2313,7 @@ s32 model_is_loading(s32 slot)
     return m->loading != 0;
 }
 
+/* Whether the model is loaded, not loading and visible. */
 s32 model_is_visible(s32 slot)
 {
     ModelSlot* m;
@@ -2313,6 +2334,7 @@ s32 model_is_visible(s32 slot)
     return m->visible != 0;
 }
 
+/* Shows or hides the model. The flag setters below return 1, or 0 for an empty or invalid slot. */
 s32 model_set_visible(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2328,6 +2350,7 @@ s32 model_set_visible(s32 slot, s32 on)
     return 1;
 }
 
+/* The visible flag alone. */
 s32 model_get_visible_flag(s32 slot)
 {
     ModelSlot* m;
@@ -2342,6 +2365,7 @@ s32 model_get_visible_flag(s32 slot)
     return m->visible != 0;
 }
 
+/* Makes model_update record the bounds corners every update. */
 s32 model_set_track_bounds(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2357,6 +2381,7 @@ s32 model_set_track_bounds(s32 slot, s32 on)
     return 1;
 }
 
+/* Makes the model take part in the visibility test. */
 s32 model_set_cull(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2372,6 +2397,7 @@ s32 model_set_cull(s32 slot, s32 on)
     return 1;
 }
 
+/* Draws the ground blob shadow under the model. */
 s32 model_set_blob_shadow(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2387,6 +2413,7 @@ s32 model_set_blob_shadow(s32 slot, s32 on)
     return 1;
 }
 
+/* Marks the model as a shadow caster for light_shadow_prepass. */
 s32 model_set_user_flag(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2402,6 +2429,7 @@ s32 model_set_user_flag(s32 slot, s32 on)
     return 1;
 }
 
+/* Whether the model is a shadow caster. */
 s32 model_get_user_flag(s32 slot)
 {
     ModelSlot* m;
@@ -2416,6 +2444,7 @@ s32 model_get_user_flag(s32 slot)
     return m->user_flag != 0;
 }
 
+/* Marks the model's materials for the shadow pass while it runs. */
 s32 model_set_shadow_pass(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2431,6 +2460,7 @@ s32 model_set_shadow_pass(s32 slot, s32 on)
     return 1;
 }
 
+/* Draws the model with fog. */
 s32 model_set_fog(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2446,6 +2476,7 @@ s32 model_set_fog(s32 slot, s32 on)
     return 1;
 }
 
+/* Stops model_update from stepping the animation. */
 s32 model_set_paused(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2461,6 +2492,7 @@ s32 model_set_paused(s32 slot, s32 on)
     return 1;
 }
 
+/* Resets an animation state to idle: set 0, speed 0.5, a 10-frame fade. */
 s32 model_anim_init(ModelAnim* anim)
 {
     if (anim == NULL) {
@@ -2482,11 +2514,13 @@ s32 model_anim_init(ModelAnim* anim)
     return 1;
 }
 
+/* Animation set of channel 0. */
 s32 model_get_set0(s32 slot)
 {
     return model_get_set(slot, 0);
 }
 
+/* Animation set of channel 0, 1 or 2; -1 on error. */
 s32 model_get_set(s32 slot, s32 channel)
 {
     ModelSlot* m;
@@ -2504,6 +2538,7 @@ s32 model_get_set(s32 slot, s32 channel)
     return m->anim.set[channel];
 }
 
+/* Sets the set the model returns to when an animation ends. Returns 0 when the model has no such animation. */
 s32 model_set_default_set(s32 slot, s32 set)
 {
     ModelSlot* m;
@@ -2526,11 +2561,13 @@ s32 model_set_default_set(s32 slot, s32 set)
     return 1;
 }
 
+/* Cross-fades to animation `set` over 10 frames. */
 s32 model_play_set(s32 slot, s32 set)
 {
     return model_cross_fade(slot, set, 10);
 }
 
+/* Cross-fades to animation `set` over `duration` frames. */
 s32 model_cross_fade(s32 slot, s32 set, s32 duration)
 {
     ModelSlot* m;
@@ -2583,11 +2620,13 @@ s32 model_cross_fade(s32 slot, s32 set, s32 duration)
     return 1;
 }
 
+/* Swaps the two animation channels with a 10-frame fade. */
 s32 model_swap_anim_default(s32 slot)
 {
     return model_swap_anim(slot, 10);
 }
 
+/* Swaps the two animation channels, fading over `duration` frames. */
 s32 model_swap_anim(s32 slot, s32 duration)
 {
     ModelSlot* m;
@@ -2630,6 +2669,7 @@ s32 model_swap_anim(s32 slot, s32 duration)
     return 1;
 }
 
+/* Plays animation `set` at once, without a fade. */
 s32 model_play_anim(s32 slot, s32 set)
 {
     ModelSlot* m;
@@ -2676,6 +2716,7 @@ s32 model_play_anim(s32 slot, s32 set)
     return 1;
 }
 
+/* Playback direction: 1 forward, -1 backward, 0 stop at the ends; -1 on error. */
 s32 model_get_dir(s32 slot)
 {
     ModelSlot* m;
@@ -2690,6 +2731,7 @@ s32 model_get_dir(s32 slot)
     return m->anim.dir;
 }
 
+/* Sets the playback direction. */
 s32 model_set_dir(s32 slot, s32 dir)
 {
     ModelSlot* m;
@@ -2705,11 +2747,13 @@ s32 model_set_dir(s32 slot, s32 dir)
     return 1;
 }
 
+/* Sets the speed of channel 0. */
 s32 model_set_speed0(s32 slot, f32 speed)
 {
     return model_set_speed(slot, 0, speed);
 }
 
+/* Sets the per-tick speed of a channel; a negative speed means 0.5. */
 s32 model_set_speed(s32 slot, s32 channel, f32 speed)
 {
     ModelSlot* m;
@@ -2734,6 +2778,7 @@ s32 model_set_speed(s32 slot, s32 channel, f32 speed)
     return 1;
 }
 
+/* Frame count of animation `set` (the current set when negative); -1 on error. */
 s32 model_get_anim_length(s32 slot, s32 set)
 {
     ModelSlot* m;
@@ -2754,11 +2799,13 @@ s32 model_get_anim_length(s32 slot, s32 set)
     return m->anim_length[set];
 }
 
+/* Current frame of channel 0. */
 f32 model_get_frame0(s32 slot)
 {
     return model_get_frame(slot, 0);
 }
 
+/* Current frame of a channel; -1.0 when the channel is empty. */
 f32 model_get_frame(s32 slot, s32 channel)
 {
     ModelSlot* m;
@@ -2779,11 +2826,13 @@ f32 model_get_frame(s32 slot, s32 channel)
     return m->anim.chan[channel].frame;
 }
 
+/* Sets the frame of channel 0. */
 s32 model_set_frame0(s32 slot, f32 frame)
 {
     return model_set_frame(slot, 0, frame);
 }
 
+/* Sets a channel's frame, clamped to the animation's length. */
 s32 model_set_frame(s32 slot, s32 channel, f32 frame)
 {
     ModelSlot* m;
@@ -2826,6 +2875,7 @@ s32 model_set_frame(s32 slot, s32 channel, f32 frame)
     return 1;
 }
 
+/* Copies the model's transform. */
 s32 model_get_xform(s32 slot, ModelXform* out)
 {
     ModelSlot* m;
@@ -2843,6 +2893,7 @@ s32 model_get_xform(s32 slot, ModelXform* out)
     return 1;
 }
 
+/* The bounds corners recorded by track_bounds when valid, else model_get_bounds. */
 s32 model_get_bounds_recorded(s32 slot, Vec* out)
 {
     ModelSlot* m;
@@ -2862,6 +2913,7 @@ s32 model_get_bounds_recorded(s32 slot, Vec* out)
     return model_get_bounds(slot, out);
 }
 
+/* Min and max corners from the model's centre and static size. */
 s32 model_get_bounds(s32 slot, Vec* out)
 {
     ModelSlot* m;
@@ -2893,6 +2945,7 @@ s32 model_get_bounds(s32 slot, Vec* out)
     return 0;
 }
 
+/* Radius from the recorded bounds when valid, else model_get_radius. */
 f32 model_get_radius_bounds(s32 slot)
 {
     ModelSlot* m;
@@ -2937,6 +2990,7 @@ f32 model_get_radius_bounds(s32 slot)
     return model_get_radius(slot);
 }
 
+/* Radius from the model's static size and scale, at least 1.0; -1.0 on error. */
 f32 model_get_radius(s32 slot)
 {
     ModelSlot* m;
@@ -2992,6 +3046,7 @@ f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)
     return HSD_JObjGetTranslationX(jobj);
 }
 
+/* The model's position. */
 s32 model_get_pos(s32 slot, Vec* out)
 {
     ModelSlot* m;
@@ -3009,6 +3064,7 @@ s32 model_get_pos(s32 slot, Vec* out)
     return 1;
 }
 
+/* Centre of the model's bounds; fails while the bounds are not valid. */
 s32 model_get_center(s32 slot, Vec* out)
 {
     ModelSlot* m;
@@ -3029,6 +3085,7 @@ s32 model_get_center(s32 slot, Vec* out)
     return 1;
 }
 
+/* Sets the position; NULL means the origin. */
 s32 model_set_pos(s32 slot, Vec* pos)
 {
     ModelSlot* m;
@@ -3049,6 +3106,7 @@ s32 model_set_pos(s32 slot, Vec* pos)
     return 1;
 }
 
+/* The model's rotation in radians. */
 s32 model_get_rot(s32 slot, Vec* out)
 {
     ModelSlot* m;
@@ -3066,6 +3124,7 @@ s32 model_get_rot(s32 slot, Vec* out)
     return 1;
 }
 
+/* Sets the rotation in radians; NULL means none. */
 s32 model_set_rot(s32 slot, Vec* rot)
 {
     ModelSlot* m;
@@ -3086,6 +3145,7 @@ s32 model_set_rot(s32 slot, Vec* rot)
     return 1;
 }
 
+/* Sets the transform's vector at +0xC0; NULL means zero. */
 s32 model_set_unk_c0(s32 slot, Vec* v)
 {
     ModelSlot* m;
@@ -3106,6 +3166,7 @@ s32 model_set_unk_c0(s32 slot, Vec* v)
     return 1;
 }
 
+/* Sets the scale; NULL means 1.0. */
 s32 model_set_scale(s32 slot, Vec* scale)
 {
     ModelSlot* m;
@@ -3126,6 +3187,7 @@ s32 model_set_scale(s32 slot, Vec* scale)
     return 1;
 }
 
+/* Sets colour effect A (blend mode 0..3) and its colour; NULL means grey 0x80808080. */
 s32 model_set_color_a(s32 slot, s32 blend, GXColor* color)
 {
     ModelSlot* m;
@@ -3149,6 +3211,7 @@ s32 model_set_color_a(s32 slot, s32 blend, GXColor* color)
     return 1;
 }
 
+/* Alpha of colour A; -1 on error. */
 s32 model_get_alpha(s32 slot)
 {
     ModelSlot* m;
@@ -3163,6 +3226,7 @@ s32 model_get_alpha(s32 slot)
     return m->color_a.a;
 }
 
+/* Sets the alpha of colour A. */
 s32 model_set_alpha(s32 slot, u8 alpha)
 {
     ModelSlot* m;
@@ -3178,6 +3242,7 @@ s32 model_set_alpha(s32 slot, u8 alpha)
     return 1;
 }
 
+/* Sets colour effect B (blend mode 0..4) and its colour; NULL means black. */
 s32 model_set_color_b(s32 slot, s32 blend, GXColor* color)
 {
     ModelSlot* m;
@@ -3201,6 +3266,7 @@ s32 model_set_color_b(s32 slot, s32 blend, GXColor* color)
     return 1;
 }
 
+/* Sets the joint of attachment point `index`. */
 s32 model_set_attach_joint(s32 slot, s32 index, s32 value)
 {
     ModelSlot* m;
@@ -3225,6 +3291,7 @@ s32 model_set_attach_joint(s32 slot, s32 index, s32 value)
     return 1;
 }
 
+/* World position of attachment point 0..15, valid when bit 0x8000 of its joint entry is set. */
 s32 model_get_attach_pos(s32 slot, s32 index, Vec* out)
 {
     ModelSlot* m;
@@ -3251,6 +3318,7 @@ s32 model_get_attach_pos(s32 slot, s32 index, Vec* out)
     return 1;
 }
 
+/* Joint number `index` in traversal order. */
 HSD_JObj* model_get_joint(s32 slot, s32 index)
 {
     ModelSlot* m;
@@ -3272,6 +3340,7 @@ HSD_JObj* model_get_joint(s32 slot, s32 index)
     return model_find_joint(m->jobj != NULL ? m->jobj->child : NULL, index, &counter, NULL);
 }
 
+/* World translation of joint number `index`. */
 s32 model_get_joint_pos(s32 slot, s32 index, Vec* out)
 {
     HSD_JObj* jobj;
@@ -3288,6 +3357,7 @@ s32 model_get_joint_pos(s32 slot, s32 index, Vec* out)
     return 1;
 }
 
+/* Stores the 32-byte pobj culling mask; NULL clears it. */
 s32 model_set_pobj_mask(s32 slot, u8* mask)
 {
     ModelSlot* m;
@@ -3309,6 +3379,7 @@ s32 model_set_pobj_mask(s32 slot, u8* mask)
     return 1;
 }
 
+/* Byte copy. */
 void mem_copy_bytes(void* dst, void* src, u32 size)
 {
     u8* d = dst;
@@ -3320,6 +3391,7 @@ void mem_copy_bytes(void* dst, void* src, u32 size)
     }
 }
 
+/* Copies the culling mask to out. Returns whether a mask is set. */
 s32 model_get_pobj_mask(s32 slot, u8* out)
 {
     ModelSlot* m;
@@ -3337,6 +3409,7 @@ s32 model_get_pobj_mask(s32 slot, u8* out)
     return m->has_mask != 0;
 }
 
+/* Saves the culling bits of the pobjs the mask selects, or sets the saved bits when set_flags is set. */
 s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags)
 {
     ModelSlot* m;
@@ -3359,6 +3432,7 @@ s32 model_set_cull_flags(s32 slot, u8* mask, s32 set_flags)
     return model_for_each_pobj(m->jobj != NULL ? m->jobj->child : NULL, mask, &index, cb);
 }
 
+/* Sets the saved culling bits (0xC000) of a pobj. */
 void model_pobj_set_saved_cull(s32 index, HSD_PObj* pobj)
 {
     if (pobj != NULL) {
@@ -3438,6 +3512,7 @@ s32 model_for_each_pobj(HSD_JObj* jobj, u8* mask, s32* index, void (*cb)(s32, HS
     return 0;
 }
 
+/* Loads the archive's camera if needed and starts its camera animation `set` (0..8). */
 HSD_CObj* model_start_cam_anim(s32 slot, s32 set, f32 frame, f32 rate)
 {
     ModelSlot* m;
@@ -3464,6 +3539,7 @@ HSD_CObj* model_start_cam_anim(s32 slot, s32 set, f32 frame, f32 rate)
     return m->cobj;
 }
 
+/* The archive's camera, or NULL. */
 HSD_CObj* model_get_cobj(s32 slot)
 {
     ModelSlot* m;
@@ -3484,6 +3560,7 @@ HSD_CObj* model_get_cobj(s32 slot)
     return m->cobj;
 }
 
+/* Removes the camera animation. Returns 1 when done. */
 s32 model_stop_cam_anim(s32 slot)
 {
     ModelSlot* m;

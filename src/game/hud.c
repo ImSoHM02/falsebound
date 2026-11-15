@@ -32,7 +32,7 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 /*
  * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only so).
  * The alpha of ui_num_printf_alpha is an int in its definition; it is declared u8 here because the original call sites pass the
- * byte without re-extending it (an int prototype adds a clrlwi per call).
+ * byte without re-extending it (an int prototype adds a narrowing per call).
  * ui_num_printf_alpha takes the alpha second in its definition (ui), but the original's calls evaluate the float
  * arguments before alpha and the format (the float literals enter the pool before the string), so the console build
  * declares it with the floats first (the same argument registers either way) and the calls are
@@ -71,11 +71,13 @@ f32 hud_dead_halfpi(f32 v)
     return v;
 }
 
+/* Returns whether bit `bit` of `flags` is set. */
 int TestBit(u32 flags, int bit)
 {
     return (flags & (1 << bit)) != 0;
 }
 
+/* Debug helper: writes `flags` as four groups of eight O/X characters into a local buffer that nothing reads. `a` and `b` are not read. */
 void dbg_format_flags(int a, int b, u32 flags)
 {
     char bits[32];
@@ -135,6 +137,7 @@ void dbg_format_flags(int a, int b, u32 flags)
     }
 }
 
+/* Sets the transform to unit scale, no rotation and the origin. */
 void hud_xform_reset(HudXform* t)
 {
     t->scale.x = t->scale.y = t->scale.z = 1.0f;
@@ -142,6 +145,7 @@ void hud_xform_reset(HudXform* t)
     t->pos.x = t->pos.y = t->pos.z = 0.0f;
 }
 
+/* Builds the transform's matrix: the camera view times its scale, rotation and position. */
 void hud_xform_build(HudXform* t)
 {
     Mtx tmp;
@@ -151,6 +155,7 @@ void hud_xform_build(HudXform* t)
     PSMTXConcat(t->m, tmp, t->m);
 }
 
+/* Projects a world point to screen coordinates around the screen centre with camera 0. Returns the view depth. */
 f32 map_world_to_screen(Vec* world, Vec* out)
 {
     Mtx view;
@@ -163,6 +168,7 @@ f32 map_world_to_screen(Vec* world, Vec* out)
     return depth;
 }
 
+/* Distance between two points. */
 f32 vec_distance(Vec* a, Vec* b)
 {
     f32 sx;
@@ -181,6 +187,7 @@ f32 vec_distance(Vec* a, Vec* b)
     return sqrtf(d);
 }
 
+/* Point halfway between a and b. */
 void vec_midpoint(Vec* a, Vec* b, Vec* out)
 {
     Vec d;
@@ -196,6 +203,7 @@ void vec_midpoint(Vec* a, Vec* b, Vec* out)
     out->z = a->z + d.z;
 }
 
+/* Whether two circles on the ground plane (x and z) with the given radii overlap. */
 int vec_circles_touch(Vec* a, Vec* b, f32 r1, f32 r2)
 {
     f32 dz = b->z - a->z;
@@ -210,6 +218,7 @@ int vec_circles_touch(Vec* a, Vec* b, f32 r1, f32 r2)
     return 0;
 }
 
+/* Places out on the ground plane at `dist` from b, in the direction of a. Leaves out alone when a and b coincide. */
 void vec_place_at_dist(Vec* a, Vec* b, Vec* out, f32 dist)
 {
     f32 dx = a->x - b->x;
@@ -222,6 +231,7 @@ void vec_place_at_dist(Vec* a, Vec* b, Vec* out, f32 dist)
     }
 }
 
+/* Whether the centre or any of five points at `radius` around it (left, right, front, back, above) falls on screen. */
 int map_sphere_visible(Vec* center, f32 radius)
 {
     f32 depth;
@@ -267,6 +277,7 @@ int map_sphere_visible(Vec* center, f32 radius)
     return 0;
 }
 
+/* Swaps 0 and 1: the display order of an army's monsters puts monster 1 first. */
 int hud_mon_order(int x)
 {
     if (x == 0) {
@@ -278,6 +289,7 @@ int hud_mon_order(int x)
     return x;
 }
 
+/* Moves a one n-th of the way to b and counts *n down; at 0 it snaps a onto b. Returns 1 while still moving. */
 int vec_step_toward(Vec* a, Vec* b, s32* n)
 {
     s32 c = *n;
@@ -301,6 +313,7 @@ int vec_step_toward(Vec* a, Vec* b, s32* n)
     return 0;
 }
 
+/* Raises *p by step without passing limit. Returns 0 once it stops at the limit. The five siblings below do the same for other types or downwards. */
 int step_up_u8(u8* p, u8 limit, u8 step)
 {
     if (*p <= limit - step) {
@@ -361,7 +374,8 @@ int step_down_f32(f32* p, f32 limit, f32 step)
     return 0;
 }
 
-void hud_draw_msg_fit(int x, int y, int half, int h, GXColor* color, int msg)
+/* Draws a message with a shadow, squeezed sideways when it is longer than max_chars characters of `size` pixels. */
+void hud_draw_msg_fit(int x, int y, int max_chars, int size, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x64];
@@ -379,16 +393,17 @@ void hud_draw_msg_fit(int x, int y, int half, int h, GXColor* color, int msg)
             buf[i] = ft[1];
         }
     }
-    if (len > half * 2) {
-        scale = (f32) (h * half * 2) / (f32) len;
+    if (len > max_chars * 2) {
+        scale = (f32) (size * max_chars * 2) / (f32) len;
     } else {
-        scale = (f32) h;
+        scale = (f32) size;
     }
-    TEXT_CODES(&shadow, (f32) (x + 2), (f32) (y + 2), scale, (f32) h, 0.0f, len, buf);
-    TEXT_CODES(color, (f32) x, (f32) y, scale, (f32) h, 0.0f, len, buf);
+    TEXT_CODES(&shadow, (f32) (x + 2), (f32) (y + 2), scale, (f32) size, 0.0f, len, buf);
+    TEXT_CODES(color, (f32) x, (f32) y, scale, (f32) size, 0.0f, len, buf);
 }
 
-f32 hud_draw_msg_centered(int x, int y, int a, int b, GXColor* color, int msg)
+/* Draws a message centred on x, squeezed like hud_draw_msg_fit. Returns half the drawn width. */
+f32 hud_draw_msg_centered(int x, int y, int max_chars, int size, GXColor* color, int msg)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
     u16 buf[0x28];
@@ -398,18 +413,19 @@ f32 hud_draw_msg_centered(int x, int y, int a, int b, GXColor* color, int msg)
 
     shadow.a = color->a;
     len = text_get_message(0x28, buf, msg);
-    if (len > a * 2) {
-        scale = (f32) (b * a * 2) / (f32) len;
-        off = (f32) (b * a) / 2.0f;
+    if (len > max_chars * 2) {
+        scale = (f32) (size * max_chars * 2) / (f32) len;
+        off = (f32) (size * max_chars) / 2.0f;
     } else {
-        scale = (f32) b;
-        off = (f32) b / 2.0f * (f32) len / 2.0f;
+        scale = (f32) size;
+        off = (f32) size / 2.0f * (f32) len / 2.0f;
     }
-    TEXT_CODES(&shadow, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) b, 0.0f, len, buf);
-    TEXT_CODES(color, (f32) x - off, (f32) y, scale, (f32) b, 0.0f, len, buf);
+    TEXT_CODES(&shadow, (f32) (x + 2) - off, (f32) (y + 2), scale, (f32) size, 0.0f, len, buf);
+    TEXT_CODES(color, (f32) x - off, (f32) y, scale, (f32) size, 0.0f, len, buf);
     return off;
 }
 
+/* Draws a message word-wrapped at w characters, with a shadow. When it needs more than maxlines lines, the line height shrinks to fit. */
 void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
 {
     u16 buf[0x100];
@@ -521,6 +537,7 @@ int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f
     return TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
 }
 
+/* Same as hud_draw_msg_wrapped for two messages drawn one after the other. */
 void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* color, int msg1, int msg2)
 {
     u16 buf[0x100];
@@ -620,6 +637,7 @@ void hud_draw_msg2_wrapped(int x, int y, int maxlines, int w, int h, GXColor* co
     }
 }
 
+/* Draws msg1, a number and msg2 on one line with a shadow. A msg1 that is a single space is left out. */
 void hud_draw_msg_value(int x, int y, int size, GXColor* color, int msg1, int value, int msg2)
 {
     GXColor shadow = { 0, 0, 0x30, 0 };
@@ -639,6 +657,7 @@ void hud_draw_msg_value(int x, int y, int size, GXColor* color, int msg1, int va
     TEXT_CODES(color, (f32) x, (f32) y, (f32) size, (f32) size, 0.0f, len, buf);
 }
 
+/* Empties the six rows of a panel and sets its position and alpha. */
 void hud_panel_init(HudPanel* panel, int x, int y, int alpha)
 {
     int i;
@@ -660,6 +679,7 @@ void hud_panel_init(HudPanel* panel, int x, int y, int alpha)
     }
 }
 
+/* Sets a panel row's icon and message and measures its length. */
 void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg)
 {
     u16 buf[0x14];
@@ -685,6 +705,7 @@ f32 hud_dead_span(f32 v)
     return v + 442.0f;
 }
 
+/* Draws each non-empty panel row as a frame sized to its text, with the icon at the left. */
 void hud_panel_draw(HudPanel* p)
 {
     GXColor color = { 0x80, 0x80, 0x80, 0x80 };
@@ -705,6 +726,7 @@ void hud_panel_draw(HudPanel* p)
     }
 }
 
+/* Arena addresses of the loaded map files: the terrain, the world file and the mission script. */
 void* map_get_terrain_file(void)
 {
     return game_arena_base + 0x148000;
@@ -720,11 +742,13 @@ MissionScript* map_get_script(void)
     return (MissionScript*) ((((uintptr_t) game_arena_base + 0x15213F) & ~0x1F) + 0x61F & ~0x1F);
 }
 
+/* Command `index` of the loaded mission script. */
 ScriptCmd* map_script_cmd(int index)
 {
     return (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + index * sizeof(ScriptCmd));
 }
 
+/* The memory card work context, in the arena after the map files. */
 void* save_get_ctx(void)
 {
 #ifdef TARGET_PC
@@ -735,6 +759,7 @@ void* save_get_ctx(void)
 #endif
 }
 
+/* Converts between a script command's index and its byte offset in the script. */
 u16 map_script_index_to_offset(int index)
 {
     return index * sizeof(ScriptCmd) + GAME_OFFSETOF(MissionScript, cmd);
@@ -745,6 +770,7 @@ int map_script_offset_to_index(u16 offset)
     return (offset - 0x130) / 16; /* x64-safe: MissionScript is a pointer-free file image (0x130 = cmd, 16 = sizeof(ScriptCmd)) */
 }
 
+/* Loads the command at the script context's pc. Returns its opcode, SCRIPT_FETCH_MARKER for a block marker, SCRIPT_FETCH_SKIP for a skip record and 0 for any other kind. */
 int map_script_fetch(MapScriptCtx* s)
 {
     u8 kind;
@@ -766,6 +792,7 @@ int map_script_fetch(MapScriptCtx* s)
     return kind == SCRIPT_KIND_SKIP ? SCRIPT_FETCH_SKIP : 0;
 }
 
+/* System icon of a skill by its category. Ids from 0x3D up get the default icon. */
 int skill_icon(u8 id)
 {
     if (id < 0x3D) {
@@ -791,6 +818,7 @@ int skill_icon(u8 id)
     return 0x41;
 }
 
+/* Draws the 31 segments of a 3D line strip. */
 void hud_draw_line_strip(HudLineStrip* ls, MtxPtr view)
 {
     HudLineQ q;
@@ -824,6 +852,7 @@ void hud_draw_line_strip(HudLineStrip* ls, MtxPtr view)
     gfx_group_end((GfxPrim*) cursor, ot, -1);
 }
 
+/* Draws a four-colour quad: in screen space with an optional mirrored copy below it (flag 0x100000), or in 3D through the view matrix. */
 void hud_draw_bar(HubBar* bar, MtxPtr view)
 {
     HudQuadC q;
@@ -882,6 +911,7 @@ void hud_draw_bar(HubBar* bar, MtxPtr view)
     bar->draw_count++;
 }
 
+/* Draws a 2D sprite, its image or the slot texture when it has none. Flag 0x80000 draws it at once instead of queueing it. */
 void hud_draw_sprite(Sprite2D* s)
 {
     HudQuad2 q;
@@ -924,6 +954,7 @@ void hud_draw_sprite(Sprite2D* s)
     s->draw_count++;
 }
 
+/* Draws a 2D sprite turned by its angle around its centre. */
 void hud_draw_rot_sprite(HudRotSprite* r)
 {
     HudQuad4 q;
@@ -1002,6 +1033,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     r->s.draw_count++;
 }
 
+/* Steps a full-screen fade in or out and draws it. */
 void hud_draw_fade(HubFade* fade)
 {
     DrawRect r;
@@ -1040,6 +1072,7 @@ void hud_draw_fade(HubFade* fade)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
+/* Tints the whole screen with a colour, then draws texture slot 3 over it. */
 void hud_draw_tint(GXColor* color)
 {
     DrawRect r;
@@ -1094,6 +1127,7 @@ void hud_draw_tint(GXColor* color)
     gfx_draw_prim((GfxPrim*) &q);
 }
 
+/* Draws a cloud of 3D sprite particles, optionally rotated once by the effect's rotation and growing with age. */
 void hud_draw_sparks(HudSparks* w, MtxPtr view)
 {
     HudQuad2 q;
@@ -1168,6 +1202,7 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
     }
 }
 
+/* Draws a 2D polyline with two end colours. */
 void hud_draw_polyline(HudPolyline* pl)
 {
     HudLineC q;
@@ -1203,6 +1238,7 @@ void hud_draw_polyline(HudPolyline* pl)
     gfx_group_end((GfxPrim*) cursor, ot, -1);
 }
 
+/* Draws a textured 3D trail; with flag 0x10000000 the texture scrolls along it. */
 void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
 {
     HudQuad2 q;
@@ -1276,6 +1312,7 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
     gfx_group_end((GfxPrim*) cursor, ot, -1);
 }
 
+/* Draws a textured 2D trail; with flag 0x10000000 the texture scrolls along it. */
 void hud_draw_trail(HudTrail* t)
 {
     HudQuad2 q;
@@ -1354,6 +1391,7 @@ void hud_draw_trail(HudTrail* t)
     gfx_group_end((GfxPrim*) cursor, ot, -1);
 }
 
+/* Draws textured 3D quads, each turned by its own rotation. */
 void hud_draw_billboards(HudBillboards* w, MtxPtr view)
 {
     HudQuadCT q;
@@ -1399,6 +1437,7 @@ void hud_draw_billboards(HudBillboards* w, MtxPtr view)
     }
 }
 
+/* Sets up a rectangular frame drawn as a scrolling gold trail around the given screen rectangle. */
 void hud_frame_init(HudFrame* f, int x, int y, int w, int h)
 {
     f->flags = 0;
@@ -1443,6 +1482,7 @@ void hud_frame_init(HudFrame* f, int x, int y, int w, int h)
     f->pts[4].y = f->y;
 }
 
+/* Draws the frame's trail around its current rectangle. */
 void hud_frame_draw(HudFrame* f)
 {
     f->pts[0].x = f->x;
@@ -1458,7 +1498,8 @@ void hud_frame_draw(HudFrame* f)
     hud_draw_trail(&f->trail);
 }
 
-int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
+/* Draws the unit status window: the marshal portrait, separator lines, the page of monster `mon` (3: the marshal), the three monster pictures and their HP bars and levels. Page 3 leaves out the pictures. Always returns 0. */
+int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
 {
     HubBar bar;
     HudRotSprite spr;
@@ -1481,6 +1522,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     f32 by0;
     f32 by1;
 
+    /* Templates of the sprite, the separator trail and the HP bar. */
     spr.s.flags = 0x88000;
     spr.s.draw_count = 0;
     spr.s.blend = 0;
@@ -1548,6 +1590,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     bar.c[3][3] = alpha;
     bar.v[3].x = 0.0f;
     bar.v[3].y = 0.0f;
+    /* The window and the faded marshal portrait behind it. */
     ui_draw_frame_alpha(1, (f32) x, (f32) y, 280.0f, 448.0f, alpha);
     fm = formation_get(a->id >> 4, a->id & 0xF);
     if (fm == NULL) {
@@ -1567,6 +1610,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     spr.s.color[3] = alpha;
     spr.s.u0 = 0.0f;
     spr.s.u1 = 1.0f;
+    /* Five separator lines, the lower three coloured by page. */
     ys[0] = -240.0f + (f32) (y + 0x2C);
     ys[1] = -240.0f + (f32) (y + 0x50);
     ys[2] = -240.0f + (f32) (y + 0xE2);
@@ -1574,7 +1618,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
     ys[4] = -240.0f + (f32) (y + 0xE8);
     for (cx0 = 0; cx0 < 5; cx0++) {
         pts[0].y = pts[1].y = ys[cx0];
-        if (cx0 > 1 && mode != 3) {
+        if (cx0 > 1 && mon != 3) {
             if (page == 0) {
                 tr.color.r = 0x10;
                 tr.color.g = 0x80;
@@ -1599,13 +1643,15 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
         tr.color.g = 0x80;
         tr.color.b = 0x80;
     }
-    if (mode < 3) {
-        hud_draw_unit_monster(a, x, y, mode, page, alpha, &spr.s);
-    } else if (mode == 3) {
+    /* The monster's or the marshal's details. */
+    if (mon < 3) {
+        hud_draw_unit_monster(a, x, y, mon, page, alpha, &spr.s);
+    } else if (mon == 3) {
         hud_draw_unit_marshal(a, x, y, alpha, &spr.s);
     } else {
         return 0;
     }
+    /* Pictures of the three monsters. */
     if (page != 3) {
         spr.s.color[0] = 0x80;
         spr.s.color[1] = 0x80;
@@ -1630,6 +1676,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mode, int page, u8 alpha)
             hud_draw_sprite(&spr.s);
         }
     }
+    /* HP bars and levels of the three monsters, in display order. */
     ty = y + 0x1A2;
     cx0 = x + 0xD;
     cx1 = x + 0x3F;
@@ -1687,6 +1734,7 @@ void hud_dead_uv(f32* out)
     memcpy(out + 24, d, sizeof(d));
 }
 
+/* Written this way to match the original build; see docs/hard-functions.md, hud_dead_wws. */
 int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
     GXColor icon = { 0x80, 0x80, 0x80, 0 };
@@ -1701,6 +1749,7 @@ int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alph
     return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
+/* Draws the marshal part of the status window: name, level, experience, the three ratings out of ten, the blinking affinity mark and the ability once the marshal's level reaches it. */
 int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 {
     GXColor cell = { 0x80, 0x80, 0x80, 0 };
@@ -1804,6 +1853,7 @@ int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha
     return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
+/* Draws a monster's part of the status window: name, stats, class and the blinking affinity mark, then page 0 its traits, page 1 its battle abilities, page 2 its skills. */
 int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
 {
     GXColor white = { 0x80, 0x80, 0x80, 0 };
@@ -1930,6 +1980,7 @@ int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size,
     return TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
 }
 
+/* Draws a pulsing pair of arrows from the system texture: above and below the rectangle (mode 0) or left and right of it (mode 1). */
 void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
 {
     HudQuad4 q;
@@ -2051,7 +2102,8 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     }
 }
 
-void hud_draw_picture_framed(int a, u8 group, AssetSub index, int x, int y, int w, int h, GXColor* color)
+/* Draws a monster (group 1) or marshal (group 5) picture inside a frame of style `frame`. Empty ids draw only the frame. */
+void hud_draw_picture_framed(int frame, u8 group, AssetSub index, int x, int y, int w, int h, GXColor* color)
 {
     Sprite2D s;
 
@@ -2071,12 +2123,13 @@ void hud_draw_picture_framed(int a, u8 group, AssetSub index, int x, int y, int 
     s.y = -240.0f + (f32) (y + 4);
     s.w = (f32) (w - 8);
     s.h = (f32) (h - 8);
-    ui_draw_frame(a, color, (f32) x, (f32) y, (f32) w, (f32) h);
+    ui_draw_frame(frame, color, (f32) x, (f32) y, (f32) w, (f32) h);
     if ((group == 5 && index != 0x39) || (group == 1 && index != MONSTER_NONE)) {
         hud_draw_sprite(&s);
     }
 }
 
+/* Draws a 48 by 32 icon cut from the system texture. */
 void hud_draw_system_icon(int x, int y, u8 alpha)
 {
     Sprite2D s;
@@ -2106,6 +2159,7 @@ void hud_draw_system_icon(int x, int y, u8 alpha)
     hud_draw_sprite(&s);
 }
 
+/* Draws the three-line caption box of a message. */
 void hud_draw_msg_window(HudMsgRef* w)
 {
     GXColor color = { 0x80, 0x80, 0x80, 0x80 };
@@ -2114,6 +2168,7 @@ void hud_draw_msg_window(HudMsgRef* w)
     hud_draw_msg_wrapped(0x50, 0xCA, 3, 0x14, 0x18, &color, w->msg);
 }
 
+/* One step of the button code (Up Up Down Down Left Right Left Right B A) on controller 1, kept in *state. Returns 1 once it is complete. */
 int hud_konami_step(u8* state)
 {
     u32 held;

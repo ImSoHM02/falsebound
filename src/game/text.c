@@ -30,6 +30,7 @@ static const u8 sjis_ascii[] =
 static const GXColor col_c0 = { 0x80, 0x80, 0x80, 0x80 };
 static const u8 zeros_c4[0x80] = { 0 };
 
+/* Sets up the text layer: depth of camera 0, a 640 by 480 screen and the newline and space codes from messages 0 and 1. Returns 0. */
 int text_init(void)
 {
     text_set_depth(0);
@@ -39,32 +40,38 @@ int text_init(void)
     return 0;
 }
 
+/* Glyph code of a line break (from message 0). */
 u16 text_newline_code(void)
 {
     return text_state.newline_code;
 }
 
+/* Glyph code of a space (from message 1). */
 u16 text_space_code(void)
 {
     return text_state.space_code;
 }
 
+/* Registers the font image as asset kind 8. */
 void text_register_font(void)
 {
     asset_register(8, 0, 0, (TplPalette*) font_image);
 }
 
+/* Sets the depth of the text quads to the HUD depth of camera `arg`. */
 void text_set_depth(int arg)
 {
     text_state.depth = cam_hud_depth(arg);
 }
 
+/* Sets the screen size of the text layer, rounded up to a multiple of 32. */
 void text_set_screen_size(int w, int h)
 {
     text_state.screen_w = (w + 0x1F) & ~0x1F;
     text_state.screen_h = (h + 0x1F) & ~0x1F;
 }
 
+/* Fills count words at dst with value. */
 void game_fill_words(u32* dst, u32 value, u32 count)
 {
     while (count--) {
@@ -72,6 +79,7 @@ void game_fill_words(u32* dst, u32 value, u32 count)
     }
 }
 
+/* Draws a message in white with the given alpha, at natural glyph size. */
 int text_draw_msg_alpha_at(u8 alpha, int msg, f32 x, f32 y)
 {
     GXColor color;
@@ -82,6 +90,7 @@ int text_draw_msg_alpha_at(u8 alpha, int msg, f32 x, f32 y)
     return text_draw_msg_layer(0, &color, msg, x, y, -1.0f, -1.0f, 0.0f);
 }
 
+/* Draws a message in a colour at natural glyph size. */
 int text_draw_msg_at(GXColor* color, int msg, f32 x, f32 y)
 {
     return text_draw_msg_layer(0, color, msg, x, y, -1.0f, -1.0f, 0.0f);
@@ -103,11 +112,13 @@ int text_msg_alpha_dead(u8 alpha, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spa
     return text_draw_msg_layer(0, &color, msg, x, y, sx, sy, spacing);
 }
 
+/* Draws a message on layer 0. */
 int text_draw_msg(GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     return text_draw_msg_layer(0, color, msg, x, y, sx, sy, spacing);
 }
 
+/* Draws a message (up to 256 glyphs) on a blend layer. */
 int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     u16 codes[0x100];
@@ -116,6 +127,7 @@ int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx
     return text_draw_codes_layer(layer, color, count, codes, x, y, sx, sy, spacing);
 }
 
+/* Draws glyph codes in white with the given alpha, at natural size. */
 int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y)
 {
     GXColor color;
@@ -126,11 +138,13 @@ int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y)
     return text_draw_codes_layer(0, &color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
+/* Draws glyph codes in a colour at natural size. */
 int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y)
 {
     return text_draw_codes_layer(0, color, count, codes, x, y, -1.0f, -1.0f, 0.0f);
 }
 
+/* Draws glyph codes in white with the given alpha. */
 int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor color;
@@ -141,11 +155,13 @@ int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx,
     return text_draw_codes_layer(0, &color, count, codes, x, y, sx, sy, spacing);
 }
 
+/* Draws glyph codes on layer 0. */
 int text_draw_codes(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     return text_draw_codes_layer(0, color, count, codes, x, y, sx, sy, spacing);
 }
 
+/* Draws count glyph codes at (x, y) in screen pixels; negative sx and sy take the natural size, and spacing is taken off every advance. Returns 0 when there is nothing to draw. */
 int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     TextState* ts = &text_state;
@@ -233,6 +249,7 @@ int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 
     return 1;
 }
 
+/* Measures count glyph codes into *w and *h with the same size rules as the draw. Returns 0 when there is nothing to measure. */
 int text_measure(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
 {
     int gw;
@@ -301,6 +318,7 @@ int text_measure(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spac
     return 1;
 }
 
+/* Expands message `index` into at most max glyph codes. Returns the number written. */
 int text_get_message(int max, u16* out, int index)
 {
     u32 off = text_msg_index[index];
@@ -317,6 +335,7 @@ int text_get_message(int max, u16* out, int index)
     return count;
 }
 
+/* Expands one node of a message into glyph codes. Returns the number of halfwords the node takes. */
 int text_expand_node(u16* node, int max, int* count, u16* out)
 {
     int c;
@@ -347,6 +366,7 @@ int text_expand_node(u16* node, int max, int* count, u16* out)
     return used;
 }
 
+/* printf to the screen: formats into glyph codes and draws them in white with the given alpha. Returns 0 for a NULL format. */
 int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
 {
     char buf[0x100];
@@ -361,6 +381,7 @@ int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
     return text_draw_codes_alpha_at(alpha, text_format_codes(0x100, codes, style, buf), codes, x, y);
 }
 
+/* printf into glyph codes. ASCII and Shift-JIS convert to the font's glyphs; style 0 uses the half-width glyphs. Returns the number of codes. */
 int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
 {
     int base_a = (text_bank[text_msg_index[2]] & 0x1FFF) | 0x2000;
@@ -423,6 +444,7 @@ int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
     return n;
 }
 
+/* Fills a screen rectangle; a NULL colour uses the default dark colour. Returns 1. */
 int text_draw_box(int x, int y, int w, int h, GXColor* color)
 {
     static const GXColor col_default = { 0x40, 0x20, 0x20, 0x80 };

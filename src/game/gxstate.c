@@ -122,6 +122,7 @@ void gxstate_bss_order(void)
     g_gfx_state.pos_mode = 0;
 }
 
+/* TEV stage inputs of preset `mode` (0..4, anything else 4). `a` and `b` replace the colour input 10 and the alpha input 5 by 0. */
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b)
 {
     GameTevIn t;
@@ -161,6 +162,7 @@ GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b)
     return t;
 }
 
+/* Blend preset `mode` (0..4, anything else 4). */
 GameBlend game_blend_get(s32 mode)
 {
     if (mode < 0 || mode >= 5) {
@@ -169,6 +171,7 @@ GameBlend game_blend_get(s32 mode)
     return s_blend_modes[mode];
 }
 
+/* Copies the EFB into a texture buffer of its size and format, optionally clearing the EFB; `sync` waits for the copy and invalidates the texture cache. */
 void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync)
 {
     u8* pix = (u8*)buf + 0x40;
@@ -195,11 +198,13 @@ void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync)
     }
 }
 
+/* Frees a texture buffer. */
 void tex_buf_free(GameTexBuf* buf)
 {
     game_free(buf);
 }
 
+/* Allocates a texture buffer: a 0x40-byte header, then the pixels. a..d are the wrap modes and filters. */
 GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
 {
     /* x64-safe: the header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels */
@@ -225,21 +230,25 @@ GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c
     return buf;
 }
 
+/* Allocates a 640 by 480 texture buffer. */
 GameTexBuf* tex_buf_alloc_screen(u32 format)
 {
     return tex_buf_alloc(format, 640, 480, 0, 0, 0, 0);
 }
 
+/* Textures a prim with texture slot `slot` (see prim_set_tex). */
 s32 prim_set_slot_tex(GfxPrim* prim, s32 slot, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
     return prim_set_tex(prim, tex_slot_get(slot), mode, a, b, c, d);
 }
 
+/* Textures a prim with texture slot `slot`, keeping the texture's own wrap and filter settings. */
 s32 prim_set_slot_tex_keep_mode(GfxPrim* prim, s32 slot, u32 arg)
 {
     return prim_set_tex_keep_mode(prim, tex_slot_get(slot), arg);
 }
 
+/* Texture slot 0..3: 0 the main screen copy, 1..3 the scratch copies; NULL when out of range. */
 GameTexBuf* tex_slot_get(s32 slot)
 {
     if (slot < 0 || slot >= 4) {
@@ -248,6 +257,7 @@ GameTexBuf* tex_slot_get(s32 slot)
     return g_efb_tex_slots[slot];
 }
 
+/* Copies the EFB into a texture slot. Returns 0 when the slot is empty. */
 s32 tex_slot_capture(s32 slot, u8 clear, u8 sync)
 {
     GameTexBuf* buf = tex_slot_get(slot);
@@ -259,6 +269,7 @@ s32 tex_slot_capture(s32 slot, u8 clear, u8 sync)
     return 1;
 }
 
+/* Frees the scratch texture slots 1..3. */
 void tex_slots_free_scratch(void)
 {
     if (g_efb_tex_slots[1] != NULL) {
@@ -275,6 +286,7 @@ void tex_slots_free_scratch(void)
     }
 }
 
+/* Allocates the three scratch screen copies (slots 1..3), all or none. Returns 0 when they exist already or memory runs out. */
 s32 tex_slots_init_scratch(void)
 {
     s32 ok = 0;
@@ -298,16 +310,19 @@ done:
     return ok;
 }
 
+/* Textures a prim with the main screen copy (slot 0). */
 s32 prim_set_main_tex(GfxPrim* prim, u32 arg)
 {
     return prim_set_tex_keep_mode(prim, g_efb_tex_slots[0], arg);
 }
 
+/* The main screen copy (slot 0). */
 GameTexBuf* tex_slot_main_get(void)
 {
     return g_efb_tex_slots[0];
 }
 
+/* Copies the EFB into the main screen copy. Returns 0 when it does not exist. */
 s32 tex_slot_main_capture(u8 clear, u8 sync)
 {
     if (g_efb_tex_slots[0] == NULL) {
@@ -317,6 +332,7 @@ s32 tex_slot_main_capture(u8 clear, u8 sync)
     return 1;
 }
 
+/* Allocates the main screen copy in a texture format. Returns 0 when it exists already. */
 s32 tex_slot_main_init(u32 format)
 {
     if (g_efb_tex_slots[0] != NULL) {
@@ -326,6 +342,7 @@ s32 tex_slot_main_init(u32 format)
     return g_efb_tex_slots[0] != NULL;
 }
 
+/* Sets the texture layer count (0..2) of a multi-layer textured prim. */
 s32 prim_set_layers(GfxPrim* prim, s32 n)
 {
     u32 flags = prim->flags;
@@ -346,6 +363,7 @@ s32 prim_set_layers(GfxPrim* prim, s32 n)
     return 1;
 }
 
+/* Textures a prim, setting the texture mode and the wrap and filter nibbles a..d. Returns 0 for an empty or untextured prim or a NULL texture. */
 s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
     u32 tm;
@@ -383,6 +401,7 @@ s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, 
     return 1;
 }
 
+/* Textures a prim, keeping the wrap and filter nibbles. */
 s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
 {
     u32 tm;
@@ -416,6 +435,7 @@ s32 prim_set_tex_keep_mode(GfxPrim* prim, GameTexBuf* tex, u32 mode)
     return 1;
 }
 
+/* Stores a blend mode in a prim and turns blending on for it. */
 s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
 {
     u8* data = GFX_PRIM_DATA(prim);
@@ -438,6 +458,7 @@ s32 prim_set_blend(GfxPrim* prim, GameBlend* blend)
     return 1;
 }
 
+/* Sets a blend preset on a prim; mode 4 turns blending off. */
 s32 prim_set_blend_mode(GfxPrim* prim, s32 mode)
 {
     if (mode == 4) {
@@ -449,6 +470,7 @@ s32 prim_set_blend_mode(GfxPrim* prim, s32 mode)
     }
 }
 
+/* Selects position matrix 0..7 for a prim (gfx_begin_frame loads 0 the camera view, 1 the identity for points already in view space, 2 the screen flip). */
 s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
 {
     u32 flags = prim->flags;
@@ -464,6 +486,7 @@ s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
     return 1;
 }
 
+/* Sets flag bits of a prim; a negative value clears the bits 0xF7000. */
 s32 prim_set_flag_bits(GfxPrim* prim, s32 bits)
 {
     if ((prim->flags & 0xF) == 0xF) {
@@ -477,6 +500,7 @@ s32 prim_set_flag_bits(GfxPrim* prim, s32 bits)
     return 1;
 }
 
+/* Draws the screen copy in texture slot 3 full screen, shifted by (x, y); a NULL colour takes the default. */
 s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
 {
     struct {
@@ -517,6 +541,7 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
     return 1;
 }
 
+/* Draws the main screen copy over the whole screen with a blend preset. Returns 0 when it does not exist. */
 s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
 {
 #ifdef TARGET_PC
@@ -569,6 +594,7 @@ s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
     return 1;
 }
 
+/* Fills the screen with the backdrop colour. */
 void gfx_fill_backdrop(void)
 {
     GfxRectPrim q;
@@ -598,11 +624,13 @@ void gfx_fill_backdrop(void)
     gfx_draw_prim(&q.hdr);
 }
 
+/* Sets the depth mode through the cache. */
 void gfx_set_z_mode(s32 mode)
 {
     gxcache_z_mode(mode);
 }
 
+/* Depth mode, cached: bit 0 update, bit 1 no test; negative resets it. The other gxcache_* functions below also skip the GX call when the value is unchanged. */
 void gxcache_z_mode(s32 mode)
 {
     if (g_gxcache_z_mode != mode) {
@@ -617,6 +645,7 @@ void gxcache_z_mode(s32 mode)
     }
 }
 
+/* Destination alpha, cached. */
 void gxcache_dst_alpha(s32 enable, s32 alpha)
 {
     if (g_gxcache_dst_alpha_enable != enable || g_gxcache_dst_alpha != alpha) {
@@ -632,11 +661,13 @@ void gxcache_dst_alpha(s32 enable, s32 alpha)
     }
 }
 
+/* Sets dithering through the cache. */
 void gfx_set_dither(s32 dither)
 {
     gxcache_dither(dither);
 }
 
+/* Dithering, cached. */
 void gxcache_dither(s32 dither)
 {
     if (g_gxcache_dither != dither) {
@@ -648,6 +679,7 @@ void gxcache_dither(s32 dither)
     }
 }
 
+/* Point size, cached. */
 void gxcache_point_size(s32 size, s32 offs)
 {
     if (g_gxcache_point_size != size || gxcache_point_offs != offs) {
@@ -663,11 +695,13 @@ void gxcache_point_size(s32 size, s32 offs)
     }
 }
 
+/* Sets the line width through the cache. */
 void gfx_set_line_width(s32 width, s32 offs)
 {
     gxcache_line_width(width, offs);
 }
 
+/* Line width, cached. */
 void gxcache_line_width(s32 width, s32 offs)
 {
     if (g_gxcache_line_width != width || gxcache_line_offs != offs) {
@@ -683,11 +717,13 @@ void gxcache_line_width(s32 width, s32 offs)
     }
 }
 
+/* Queued command: sets the line width packed as offs << 16 | width. */
 void gfx_cmd_line_width(uintptr_t packed)
 {
     gxcache_line_width((s16)(packed & 0xFFFF), (s16)(packed >> 16));
 }
 
+/* Records a line width command in the command buffer and links it into the ordering table. The record functions below do the same for their state. */
 u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
@@ -710,16 +746,19 @@ u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 pr
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
+/* Queues a line width change at a priority of the ordering table. */
 void gfx_queue_line_width(s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_cmd_line_width_record(game_cmdbuf_get_cursor(), width, offs, ot, prio));
 }
 
+/* Queued command: alpha update. */
 void gfx_cmd_alpha_update(uintptr_t alpha)
 {
     gxcache_alpha_update(alpha);
 }
 
+/* Alpha update, cached. */
 void gxcache_alpha_update(s32 alpha)
 {
     if (g_gxcache_alpha_update != alpha) {
@@ -731,6 +770,7 @@ void gxcache_alpha_update(s32 alpha)
     }
 }
 
+/* Records an alpha update command. */
 u8* gfx_cmd_alpha_update_record(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
@@ -753,16 +793,19 @@ u8* gfx_cmd_alpha_update_record(u8* cursor, u32 alpha, GfxOT* ot, u32 prio)
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
+/* Queues an alpha update change. */
 void gfx_queue_alpha_update(u32 alpha, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_cmd_alpha_update_record(game_cmdbuf_get_cursor(), alpha, ot, prio));
 }
 
+/* Queued command: colour update. */
 void gfx_cmd_color_update(uintptr_t color)
 {
     gxcache_color_update(color);
 }
 
+/* Colour update, cached. */
 void gxcache_color_update(s32 color)
 {
     if (g_gxcache_color_update != color) {
@@ -774,6 +817,7 @@ void gxcache_color_update(s32 color)
     }
 }
 
+/* Records a colour update command. */
 u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
@@ -796,11 +840,13 @@ u8* gfx_cmd_color_update_record(u8* cursor, u32 color, GfxOT* ot, u32 prio)
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
+/* Queues a colour update change. */
 void gfx_queue_color_update(u32 color, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_cmd_color_update_record(game_cmdbuf_get_cursor(), color, ot, prio));
 }
 
+/* TEV swap mode of a stage, cached; negative takes the stage's own table. */
 void gxcache_tev_swap_mode(s32 stage, s32 ras, s32 tex)
 {
     if (g_gxcache_swap_ras[stage] != ras || g_gxcache_swap_tex[stage] != tex) {
@@ -816,6 +862,7 @@ void gxcache_tev_swap_mode(s32 stage, s32 ras, s32 tex)
     }
 }
 
+/* TEV swap table, cached; NULL is the identity. */
 void gxcache_tev_swap_table(s32 table, GameSwap* sel)
 {
     GameSwap* cache = &g_gxcache_swap_table[table];
@@ -834,11 +881,13 @@ void gxcache_tev_swap_table(s32 table, GameSwap* sel)
     GXSetTevSwapModeTable(table, cache->r, cache->g, cache->b, cache->a);
 }
 
+/* Queued command: copies the EFB into a texture slot. */
 void gfx_cmd_tex_capture(uintptr_t slot)
 {
     tex_slot_capture(slot, 0, 1);
 }
 
+/* Records an EFB copy into texture slot 0..3. */
 u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
@@ -864,11 +913,13 @@ u8* gfx_cmd_tex_capture_record(u8* cursor, s32 slot, GfxOT* ot, u32 prio)
     return gfx_submit_at(game_cmdbuf_get_cursor(), &cmd.hdr, ot, prio);
 }
 
+/* Queues an EFB copy into a texture slot. */
 void gfx_queue_tex_capture(s32 slot, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_cmd_tex_capture_record(game_cmdbuf_get_cursor(), slot, ot, prio));
 }
 
+/* Closes a group: links it into the ordering table at prio and writes the end marker. */
 u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     GfxPrim* empty = (GfxPrim*)cursor;
@@ -908,11 +959,13 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     return GFX_PRIM_DATA(empty);
 }
 
+/* Closes the group started by gfx_group_begin. */
 void gfx_group_end(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_group_end_at(game_cmdbuf_get_cursor(), prim, ot, prio));
 }
 
+/* Writes a group header; prims submitted after it without an ordering table belong to the group. */
 u8* gfx_group_begin_at(u8* cursor)
 {
     GfxPrim* p = (GfxPrim*)cursor;
@@ -934,6 +987,7 @@ u8* gfx_group_begin_at(u8* cursor)
     return GFX_PRIM_DATA(p);
 }
 
+/* Starts a group in the command buffer. Returns its header for gfx_group_end. */
 u8* gfx_group_begin(void)
 {
     u8* cursor = game_cmdbuf_get_cursor();
@@ -942,6 +996,7 @@ u8* gfx_group_begin(void)
     return cursor;
 }
 
+/* Copies a prim into the command buffer at cursor and links it into a bucket of the ordering table (flag 0x20000: the two overlay buckets). Returns the new cursor. */
 u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     GfxPrim* dst = (GfxPrim*)cursor;
@@ -997,6 +1052,7 @@ u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio)
     return cursor;
 }
 
+/* Copies n halfwords. Returns the end of dst. */
 u8* mem_copy_halfwords(u8* dst, u8* src, u32 n)
 {
     u16* d = (u16*)dst;
@@ -1007,6 +1063,7 @@ u8* mem_copy_halfwords(u8* dst, u8* src, u32 n)
     return (u8*)d;
 }
 
+/* Copies a prim into the command buffer and links it into the ordering table. */
 void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio)
 {
     game_cmdbuf_set_cursor(gfx_submit_at(game_cmdbuf_get_cursor(), prim, ot, prio));
@@ -1246,6 +1303,7 @@ void gfx_draw_prim(GfxPrim* prim)
     }
 }
 
+/* Blend mode, cached; NULL is blend preset 1. */
 void gxcache_blend_mode(GameBlend* blend)
 {
     if (blend != NULL) {
@@ -1259,6 +1317,7 @@ void gxcache_blend_mode(GameBlend* blend)
     GXSetBlendMode(g_gxcache_blend.type, g_gxcache_blend.src, g_gxcache_blend.dst, g_gxcache_blend.op);
 }
 
+/* Alpha compare, cached: bit 0 alpha test, bit 1 early depth off. */
 void gxcache_alpha_compare(s32 mode)
 {
     if (g_gxcache_alpha_compare != mode) {
@@ -1275,6 +1334,7 @@ void gxcache_alpha_compare(s32 mode)
     }
 }
 
+/* TEV order and texture coordinate generation of a stage, cached; -1 is none. */
 void gxcache_tev_order(s32 stage, s32 coord, s32 map)
 {
     if (g_gxcache_tex_coord[stage] != coord || g_gxcache_tex_map[stage] != map) {
@@ -1295,11 +1355,13 @@ void gxcache_tev_order(s32 stage, s32 coord, s32 map)
     }
 }
 
+/* GXSetTexCoordGen2 with the default normalisation and post matrix. */
 void gfx_set_tex_coord_gen(GXTexCoordID coord, GXTexGenType type, GXTexGenSrc src, u32 mtx)
 {
     GXSetTexCoordGen2(coord, type, src, mtx, 0, 0x7D);
 }
 
+/* TEV stage inputs, cached; NULL is vertex colour only. */
 void gxcache_tev_stage(s32 stage, GameTevIn* in)
 {
     GameTevIn* cache = &g_gxcache_tev_in[stage];
@@ -1322,6 +1384,7 @@ void gxcache_tev_stage(s32 stage, GameTevIn* in)
     GXSetTevAlphaIn(stage, cache->a_a, cache->a_b, cache->a_c, cache->a_d);
 }
 
+/* Texture count, cached: texture coordinate descriptors, TEV stages and texture generations. */
 void gxcache_tex_count(s32 count)
 {
     if (g_gxcache_tex_count != count) {
@@ -1342,6 +1405,7 @@ void gxcache_tex_count(s32 count)
     }
 }
 
+/* Current position matrix 0..7, cached. */
 void gxcache_current_mtx(s32 mtx)
 {
     if (g_gxcache_current_mtx != mtx) {
@@ -1353,6 +1417,7 @@ void gxcache_current_mtx(s32 mtx)
     }
 }
 
+/* Channel material colour, cached; NULL is the default. */
 void gxcache_chan_mat_color(GXColor* color)
 {
     if (color != NULL) {
@@ -1366,6 +1431,7 @@ void gxcache_chan_mat_color(GXColor* color)
     GXSetChanMatColor(GX_COLOR0A0, g_gxcache_mat_color);
 }
 
+/* Vertex colour on or off, cached. */
 void gxcache_vtx_color(s32 vtxColor)
 {
     if (g_gxcache_vtx_color != vtxColor) {
@@ -1379,6 +1445,7 @@ void gxcache_vtx_color(s32 vtxColor)
     }
 }
 
+/* Replays one node of the ordering table: a group, a 3D command (HSD state), a 2D command or a prim, switching the GX state between 3D and 2D as needed. */
 void gfx_replay_node(GfxPrim* node)
 {
     GfxState* st = &g_gfx_state;
@@ -1426,6 +1493,7 @@ void gfx_replay_node(GfxPrim* node)
     }
 }
 
+/* Replays the ordering table from the last bucket to the first. */
 void gfx_replay_ot(GfxOT* ot)
 {
     GfxPrim* node = (GfxPrim*)((u8*)ot->buckets + (((1 << ot->shift) - 1) << 3));
@@ -1449,11 +1517,13 @@ void gfx_replay_ot(GfxOT* ot)
 #endif
 }
 
+/* The frame's ordering table. */
 GfxOT* gfx_get_ot(void)
 {
     return &g_gfx_ot;
 }
 
+/* Sets up an ordering table of 2^shift empty buckets linked in a chain. */
 void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
 {
     s32 n = 1 << shift;
@@ -1489,6 +1559,7 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift)
 #endif
 }
 
+/* End of the frame's 2D layer: replays the ordering table when `flush` is set, then invalidates the HSD state. */
 void gfx_end_frame(s32 flush)
 {
     if (flush != 0) {
@@ -1497,11 +1568,13 @@ void gfx_end_frame(s32 flush)
     gfx_invalidate_hsd_state();
 }
 
+/* Invalidates the cached HSD GX state. */
 void gfx_invalidate_hsd_state(void)
 {
     HSD_StateInvalidate(-1);
 }
 
+/* Puts the GX state of the 2D layer in place and resets every gxstate cache. */
 void gfx_set_2d_state(void)
 {
     s32 i;
@@ -1555,6 +1628,7 @@ f32 (*gfx_get_tex_mtx(s32 i))[4]
     return st->tex[i];
 }
 
+/* Stores texture matrix i (0..7), loading it into GX when `load` is set. */
 s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load)
 {
     GfxState* st = &g_gfx_state;
@@ -1569,6 +1643,7 @@ s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load)
     return 1;
 }
 
+/* Copies 32-bit words. Returns the end of dst. */
 u8* mem_copy_words(u8* dst, u8* src, u32 words)
 {
     u32* d = (u32*)dst;
@@ -1590,6 +1665,7 @@ f32 (*gfx_get_pos_mtx(s32 i))[4]
     return st->pos[i];
 }
 
+/* Stores position matrix i (0..7), loading it into GX when `load` is set. */
 s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load)
 {
     GfxState* st = &g_gfx_state;
@@ -1604,6 +1680,7 @@ s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load)
     return 1;
 }
 
+/* Begins the frame's 2D layer: init (re)creates the command buffer and the 4096-bucket ordering table; then the texture maps are reset and the standard position and texture matrices stored. */
 void gfx_begin_frame(s32 init)
 {
     Mtx ident;
@@ -1655,6 +1732,7 @@ void gfx_begin_frame(s32 init)
 static void* gfx_tex_table[GFX_TEX_TABLE_SIZE];
 static u32 gfx_tex_count;
 
+/* PC build: a prim's 32-bit link, its offset in the arena; NULL is GFX_LINK_NULL. */
 GfxLink gfx_link_encode(const GfxPrim* prim)
 {
     uintptr_t off;
@@ -1669,6 +1747,7 @@ GfxLink gfx_link_encode(const GfxPrim* prim)
     return (GfxLink)off + GFX_LINK_BIAS;
 }
 
+/* PC build: the prim of a 32-bit link; GFX_LINK_NULL is NULL. */
 GfxPrim* gfx_link_decode(GfxLink link)
 {
     if (link == GFX_LINK_NULL || link == GFX_LINK_END) {
@@ -1677,6 +1756,7 @@ GfxPrim* gfx_link_decode(GfxLink link)
     return (GfxPrim*)(game_arena_base + (link - GFX_LINK_BIAS));
 }
 
+/* PC build: a 32-bit reference to a texture, interned for the frame; NULL is 0. */
 GfxTexRef gfx_tex_ref(const void* tex)
 {
     u32 i;
@@ -1696,6 +1776,7 @@ GfxTexRef gfx_tex_ref(const void* tex)
     return ++gfx_tex_count;
 }
 
+/* PC build: the texture of a reference; 0 or an unknown reference is NULL. */
 GameTexBuf* gfx_tex_deref(GfxTexRef ref)
 {
     if (ref == 0 || ref > gfx_tex_count) {
@@ -1704,6 +1785,7 @@ GameTexBuf* gfx_tex_deref(GfxTexRef ref)
     return (GameTexBuf*)gfx_tex_table[ref - 1];
 }
 
+/* PC build: empties the texture reference table at frame begin. */
 void gfx_tex_table_reset(void)
 {
     gfx_tex_count = 0;

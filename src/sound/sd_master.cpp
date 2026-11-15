@@ -50,6 +50,7 @@ int sd_stream_reset(int stream)
     return 1;
 }
 
+// Cancels the events, requests and voices of the volume classes in mask.
 static inline void snd_cancel_class(u32 mask)
 {
     int i;
@@ -287,6 +288,7 @@ void sd_update_voices(void)
     }
 }
 
+// Ages every voice that is not paused by one tick (saturating).
 static inline void snd_age_voices(void)
 {
     int i;
@@ -302,6 +304,7 @@ static inline void snd_age_voices(void)
     }
 }
 
+// Counts down the stream timers and stops a stream whose timer runs out.
 static inline void snd_stream_timers(void)
 {
     int i;
@@ -319,6 +322,7 @@ static inline void snd_stream_timers(void)
     }
 }
 
+// Stops voices that reached the end of their ARAM data and frees releasing voices once they are quiet.
 static inline void snd_voice_ends(void)
 {
     SndVoice* v;
@@ -339,6 +343,7 @@ static inline void snd_voice_ends(void)
     }
 }
 
+// Tracks each stream's play position: re-arms the ADPCM loop on a wrap and posts a position event when the block changes.
 static inline void snd_stream_pos(void)
 {
     SndState* sd;

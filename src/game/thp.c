@@ -56,6 +56,7 @@ u16 movie_volume_table[128] = {
 /* Movie files by index (movie_open); there is only the opening movie. */
 char* movie_names[1] = { "Movie/fka_opmv.thp" };
 
+/* Fills count halfwords with value. */
 void movie_fill_s16(s16* dst, s16 value, u32 count)
 {
     while (count--) {
@@ -63,6 +64,7 @@ void movie_fill_s16(s16* dst, s16 value, u32 count)
     }
 }
 
+/* Brings the movie player up: THPInit, the AI DMA hook and the player thread. Mode 0 drives its own audio DMA, 1 and 2 mix with the sound driver. Returns 0 on failure. */
 int movie_init(int mode)
 {
     MoviePlayer* p = MOVIE();
@@ -102,6 +104,7 @@ int movie_init(int mode)
     return 1;
 }
 
+/* AI DMA callback: queues the next audio buffer and mixes the movie's audio into it (in modes 1 and 2 over the sound driver's output). */
 void movie_ai_dma_cb(void)
 {
     MoviePlayer* p = MOVIE();
@@ -153,6 +156,7 @@ void movie_ai_dma_cb(void)
     }
 }
 
+/* Mixes n stereo samples of the decoded movie audio, at the current volume, into dst over src (NULL: silence). */
 void movie_mix_audio(s16* dst, s16* src, u32 n)
 {
     MovieState* s = &MOVIE()->st;
@@ -233,6 +237,7 @@ void movie_mix_audio(s16* dst, s16* src, u32 n)
     }
 }
 
+/* Shuts the player down: restores the driver's DMA callback, cancels the thread and disables the locked cache. Returns 0 when it was not up. */
 int movie_shutdown(void)
 {
     MoviePlayer* p = MOVIE();
@@ -252,6 +257,7 @@ int movie_shutdown(void)
     return 1;
 }
 
+/* Opens movie `index` of the file table; the only entry is the opening movie. */
 int movie_open(int index, int loop)
 {
     if (index < 0 || index >= 1) {
@@ -260,6 +266,7 @@ int movie_open(int index, int loop)
     return movie_open_path(movie_names[index], loop);
 }
 
+/* Opens a THP file by DVD path. Returns 0 when the path does not resolve; the player thread then runs through the open stages. */
 int movie_open_path(char* path, int loop)
 {
     MoviePlayer* p = MOVIE();
@@ -287,6 +294,7 @@ int movie_open_path(char* path, int loop)
     return 1;
 }
 
+/* Body of the player thread: steps until a step asks to wait, then sleeps. */
 void* movie_thread_main(void* arg)
 {
     MoviePlayer* p = MOVIE();
@@ -298,6 +306,7 @@ void* movie_thread_main(void* arg)
     }
 }
 
+/* Wakes the player thread; nothing from the thread itself, or when the player is down or in error. */
 int movie_wake_thread(void)
 {
     MoviePlayer* p = MOVIE();
@@ -316,6 +325,7 @@ int movie_wake_thread(void)
     return 1;
 }
 
+/* One step of the opening state machine: wait for the disc, read and check the header, set up the buffers, then prefetch the first frames. Returns 0 when it should step again. */
 int movie_player_step(void)
 {
     MoviePlayer* p = MOVIE();
@@ -452,6 +462,7 @@ int movie_player_step(void)
     return 1;
 }
 
+/* DVD callback of the header read: moves the player to its next stage. */
 void movie_on_header_read(DvdRequest* req, int ok)
 {
     MovieState* s = &MOVIE()->st;
@@ -470,6 +481,7 @@ void movie_on_header_read(DvdRequest* req, int ok)
     }
 }
 
+/* Queues reads of the next n frames into free ring buffers. */
 int movie_queue_reads(int n)
 {
     MoviePlayer* p = MOVIE();
@@ -501,6 +513,7 @@ int movie_queue_reads(int n)
     return 1;
 }
 
+/* DVD callback of a frame read: stores its frame number and sets up the next read, wrapping to frame 0 when looping. */
 void movie_on_frame_read(DvdRequest* req, int ok)
 {
     int n = (int) (uintptr_t) req->user;
@@ -535,6 +548,7 @@ void movie_on_frame_read(DvdRequest* req, int ok)
     }
 }
 
+/* Stops the movie: playing becomes stopped, an opening movie goes idle. */
 int movie_stop(void)
 {
     MovieState* s = &MOVIE()->st;
@@ -553,6 +567,7 @@ int movie_stop(void)
     return 1;
 }
 
+/* Restarts the movie from frame 0, or from the header read when it was not playing or stopped. */
 int movie_restart(void)
 {
     MovieState* s = &MOVIE()->st;
@@ -569,6 +584,7 @@ int movie_restart(void)
     return 1;
 }
 
+/* Pauses (1) or resumes (0) decoding and audio. */
 int movie_set_paused(int pause)
 {
     MovieState* s = &MOVIE()->st;
@@ -589,6 +605,7 @@ int movie_set_paused(int pause)
     return 1;
 }
 
+/* Turns the movie audio on or off while playing; it is off after open. */
 int movie_set_audio_on(int on)
 {
     MovieState* s = &MOVIE()->st;
@@ -612,6 +629,7 @@ int movie_set_audio_on(int on)
     return 1;
 }
 
+/* Sets the volume (0..127) with a linear fade over `fade` milliseconds. Returns 0 when the movie has no audio. */
 int movie_set_volume(int fade, f32 volume)
 {
     MoviePlayer* p = MOVIE();
@@ -640,6 +658,7 @@ int movie_set_volume(int fade, f32 volume)
     return 1;
 }
 
+/* Per logic tick: decodes the next frame of the ring (video, and audio when its ring has room) and queues the next read. Returns 1 when a frame was consumed. */
 int movie_update(void)
 {
     MovieState* s = &MOVIE()->st;
@@ -701,6 +720,7 @@ int movie_update(void)
     }
 }
 
+/* Decodes a frame's video into the planes. Returns 0 on a decode error. */
 int movie_decode_video(void* data)
 {
     MovieState* s = &MOVIE()->st;
@@ -712,6 +732,7 @@ int movie_decode_video(void* data)
     return 1;
 }
 
+/* Decodes a frame's audio into the next audio buffer. */
 int movie_decode_audio(u8* frame)
 {
     MoviePlayer* p = MOVIE();
@@ -729,6 +750,7 @@ int movie_decode_audio(u8* frame)
     return 1;
 }
 
+/* Number of the frame in the planes; -1 unless playing. */
 int movie_get_cur_frame(void)
 {
     MoviePlayer* p = MOVIE();
@@ -743,6 +765,7 @@ int movie_get_cur_frame(void)
     return pl->cur_frame;
 }
 
+/* Frame count of the open movie; -1 until the header is read. */
 int movie_get_frame_count(void)
 {
     MoviePlayer* p = MOVIE();
@@ -756,6 +779,7 @@ int movie_get_frame_count(void)
     return p->st.hdr.num_frames;
 }
 
+/* Draws the current frame as a quad at (x, y, z) of size w by h with the YUV to RGB TEV. Returns 0 unless a frame was decoded. */
 int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 {
     MovieState* s = &MOVIE()->st;
@@ -885,6 +909,7 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
     return 1;
 }
 
+/* Draws the current frame over the whole screen and copies the EFB into texture slot `slot`. Returns 0 when there is nothing to draw. */
 int movie_draw(s32 slot)
 {
     /* Written this way to match the original build; see docs/hard-functions.md, movie_draw. */

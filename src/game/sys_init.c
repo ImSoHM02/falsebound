@@ -24,6 +24,7 @@
 #include <game/unit_8009C110.h>
 #include <game/unit_800A2BA8.h>
 
+/* Quiets audio and video before a reset: stream volume 0, GX drawn out, a black screen, one retrace. */
 void game_shutdown(void)
 {
     movie_shutdown();
@@ -38,6 +39,7 @@ void game_shutdown(void)
     VIWaitForRetrace();
 }
 
+/* One-time game and HSD start-up; builds the first scene. */
 void game_init(void)
 {
     int i;
@@ -86,11 +88,13 @@ void game_init(void)
     fade_set_paused(1, 1);
 }
 
+/* Sets the clear colour of the frame. */
 void game_set_clear_color(GXColor* color)
 {
     HSD_VIData.current.vi.clear_clr = *color;
 }
 
+/* Sets the write position of the 2D command buffer, with interrupts off. */
 void game_cmdbuf_set_cursor(u8* cursor)
 {
     BOOL enabled = OSDisableInterrupts();
@@ -99,11 +103,13 @@ void game_cmdbuf_set_cursor(u8* cursor)
     OSRestoreInterrupts(enabled);
 }
 
+/* Write position of the 2D command buffer. */
 u8* game_cmdbuf_get_cursor(void)
 {
     return game_cmdbuf.cursor;
 }
 
+/* Sets up the 2D command buffer between base and end, with interrupts off. */
 void game_cmdbuf_init(u8* base, u8* end)
 {
     BOOL enabled = OSDisableInterrupts();
@@ -114,6 +120,7 @@ void game_cmdbuf_init(u8* base, u8* end)
     OSRestoreInterrupts(enabled);
 }
 
+/* Frees heap memory with interrupts off. */
 void game_free(void* ptr)
 {
     BOOL enabled = OSDisableInterrupts();
@@ -122,6 +129,7 @@ void game_free(void* ptr)
     OSRestoreInterrupts(enabled);
 }
 
+/* Allocates heap memory with interrupts off. */
 void* game_alloc(s32 size)
 {
     BOOL enabled = OSDisableInterrupts();
@@ -131,6 +139,7 @@ void* game_alloc(s32 size)
     return ptr;
 }
 
+/* Reserves the game's fixed 0xD38000-byte region at the start of the arena (game_arena_base) and moves the arena past it. */
 void game_arena_reserve(void)
 {
     u8* base = (u8*) OSRoundUp32B(OSGetArenaLo());

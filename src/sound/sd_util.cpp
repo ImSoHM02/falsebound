@@ -4,6 +4,7 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 extern "C" {
+// Byte copy.
 void sd_memcpy(u8* d, u8* s, int n)
 {
     while (n--) {
@@ -11,6 +12,7 @@ void sd_memcpy(u8* d, u8* s, int n)
     }
 }
 
+// Halfword copy.
 void sd_copy_halfwords(u16* d, u16* s, int n)
 {
     while (n--) {
@@ -18,6 +20,7 @@ void sd_copy_halfwords(u16* d, u16* s, int n)
     }
 }
 
+// Byte fill.
 void sd_memset(u8* p, int v, int n)
 {
     while (n--) {

@@ -68,6 +68,7 @@ int cam_get_billboard_mtx(Mtx out)
     return 1;
 }
 
+/* Pitch and yaw of the current camera's eye vector (z is 0). Returns 0 when out is NULL. */
 int cam_get_eye_angles(Vec* out)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -81,6 +82,7 @@ int cam_get_eye_angles(Vec* out)
     return 1;
 }
 
+/* The current GX projection as a Mtx44. */
 void cam_get_projection_mtx44(Mtx44 out)
 {
     f32* p = (f32*) out;
@@ -113,31 +115,37 @@ void cam_get_projection_mtx44(Mtx44 out)
     }
 }
 
+/* Inverse view matrix of the current HSD camera. */
 MtxPtr cam_get_inv_view_mtx_ptr(void)
 {
     return HSD_CObjGetInvViewingMtxPtrDirect(HSD_CObjGetCurrent());
 }
 
+/* Copies the current camera's inverse view matrix. */
 void cam_copy_inv_view_mtx(Mtx out)
 {
     cam_cobj_copy_inv_view_mtx(HSD_CObjGetCurrent(), out);
 }
 
+/* Copies a camera's inverse view matrix. */
 void cam_cobj_copy_inv_view_mtx(HSD_CObj* cobj, Mtx out)
 {
     PSMTXCopy(HSD_CObjGetInvViewingMtxPtr(cobj), out);
 }
 
+/* View matrix of the current HSD camera. */
 MtxPtr cam_get_view_mtx_ptr(void)
 {
     return HSD_CObjGetViewingMtxPtrDirect(HSD_CObjGetCurrent());
 }
 
+/* Copies the current camera's view matrix. */
 void cam_copy_view_mtx(Mtx out)
 {
     HSD_CObjGetViewingMtx(HSD_CObjGetCurrent(), out);
 }
 
+/* Copies a slot camera's view matrix. Returns 0 when the slot has no camera. */
 int cam_copy_slot_view_mtx(s32 slot, Mtx out)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -149,6 +157,7 @@ int cam_copy_slot_view_mtx(s32 slot, Mtx out)
     return 1;
 }
 
+/* Aspect ratio of a camera's projection; 4/3 when unknown. */
 f32 cam_get_aspect(s32 slot)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -172,6 +181,7 @@ f32 cam_get_aspect(s32 slot)
     return aspect;
 }
 
+/* Focal length in pixels for a 640 by 480 screen; 633 when unknown. */
 f32 cam_get_focal_length(s32 slot)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -194,6 +204,7 @@ f32 cam_get_focal_length(s32 slot)
     return focal;
 }
 
+/* Distance from the eye to the interest, and the normalised eye vector when eye_vector is given. */
 f32 cam_get_eye_distance(s32 slot, Vec* eye_vector)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -207,6 +218,7 @@ f32 cam_get_eye_distance(s32 slot, Vec* eye_vector)
     return HSD_CObjGetEyeDistance(cobj);
 }
 
+/* Stops the model camera. Returns 0 when none was playing. */
 int cam_stop_model_cam(void)
 {
     if (g_cur_model_cam < 0) {
@@ -217,6 +229,7 @@ int cam_stop_model_cam(void)
     return 1;
 }
 
+/* Whether a model camera is playing. */
 int cam_is_model_cam_playing(void)
 {
     return g_cur_model_cam >= 0;
@@ -231,6 +244,7 @@ static inline void cobj_set_viewing_mtx(HSD_CObj* cobj, Mtx mtx)
     PSMTXCopy(mtx, cobj->view_mtx);
 }
 
+/* Per-frame update of the model camera: steps its animation, follows the model's transform and makes the camera current. */
 int cam_update_model_cam(void)
 {
     HSD_CObj* cobj;
@@ -288,6 +302,7 @@ int cam_update_model_cam(void)
     return 1;
 }
 
+/* Starts the camera animation of a model slot. */
 int cam_start_model_cam(s32 model, s32 anim_set, f32 start, f32 rate)
 {
     if (g_cur_model_cam >= 0) {
@@ -300,6 +315,7 @@ int cam_start_model_cam(s32 model, s32 anim_set, f32 start, f32 rate)
     return 1;
 }
 
+/* Cancels the timed camera moves of a slot and tag (-1: any). Returns 1 when one was active. */
 int cam_fx_cancel(s32 slot, s32 tag)
 {
     CamEffect* e = g_cam_effects;
@@ -315,6 +331,7 @@ int cam_fx_cancel(s32 slot, s32 tag)
     return found;
 }
 
+/* Advances the timed camera moves of a slot and tag and applies them. Returns 1 while any is active. */
 int cam_fx_update(s32 slot, s32 tag)
 {
     CamEffect* e = g_cam_effects;
@@ -392,6 +409,7 @@ f32 cam_dead_consts(f32 a)
     return r * 0.017453292f;
 }
 
+/* First free timed camera move; NULL when all eight run. */
 CamEffect* cam_fx_find_free(void)
 {
     CamEffect* e = g_cam_effects;
@@ -405,6 +423,7 @@ CamEffect* cam_fx_find_free(void)
     return NULL;
 }
 
+/* Starts a timed move of the eye, the interest or their offset towards target over `frames` retraces. The start value is always read from camera slot 0. Returns 0 when no move is free. */
 int cam_fx_start(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
 {
     CamEffect* e = cam_fx_find_free();
@@ -448,6 +467,7 @@ int cam_fx_start(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
     return 1;
 }
 
+/* Stops every timed camera move. */
 void cam_fx_clear_all(void)
 {
     CamEffect* e = g_cam_effects;
@@ -458,6 +478,7 @@ void cam_fx_clear_all(void)
     }
 }
 
+/* Pops the camera stack, restoring eye, interest, scissor, viewport and lights. */
 int cam_pop(void)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -489,6 +510,7 @@ int cam_pop(void)
     return ok;
 }
 
+/* Pushes the camera stack, then applies the overrides that are not NULL. */
 int cam_push(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport)
 {
     HSD_CObj* cobj = HSD_CObjGetCurrent();
@@ -535,6 +557,7 @@ int cam_push(Vec* eye, Vec* interest, Scissor* scissor, HSD_RectS16* viewport)
     return ok;
 }
 
+/* Sets eye and interest; NULL takes the slot's start-up value. */
 int cam_set_eye_interest(s32 slot, Vec* eye, Vec* interest)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -554,6 +577,7 @@ int cam_set_eye_interest(s32 slot, Vec* eye, Vec* interest)
     return 1;
 }
 
+/* Puts the interest at eye + offset. */
 int cam_set_interest_rel(s32 slot, Vec* offset)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -572,6 +596,7 @@ int cam_set_interest_rel(s32 slot, Vec* offset)
     return 1;
 }
 
+/* Sets the interest; NULL takes the slot's start-up value. */
 int cam_set_interest(s32 slot, Vec* interest)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -587,6 +612,7 @@ int cam_set_interest(s32 slot, Vec* interest)
     return 1;
 }
 
+/* The interest point of a slot's camera. */
 int cam_get_interest(s32 slot, Vec* out)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -601,6 +627,7 @@ int cam_get_interest(s32 slot, Vec* out)
     return 1;
 }
 
+/* Puts the eye at interest - offset. */
 int cam_set_eye_rel(s32 slot, Vec* offset)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -619,6 +646,7 @@ int cam_set_eye_rel(s32 slot, Vec* offset)
     return 1;
 }
 
+/* Sets the eye; NULL takes the slot's start-up value. */
 int cam_set_eye(s32 slot, Vec* eye)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -634,6 +662,7 @@ int cam_set_eye(s32 slot, Vec* eye)
     return 1;
 }
 
+/* The eye position of a slot's camera. */
 int cam_get_eye(s32 slot, Vec* out)
 {
     HSD_CObj* cobj = cam_get_cobj(slot);
@@ -648,11 +677,13 @@ int cam_get_eye(s32 slot, Vec* out)
     return 1;
 }
 
+/* Ends the current HSD camera. */
 void cam_end_current(void)
 {
     HSD_CObjEndCurrent();
 }
 
+/* Selects a slot and makes its camera current. */
 int cam_select(s32 slot)
 {
     CamSlot* cam;
@@ -665,6 +696,7 @@ int cam_select(s32 slot)
     return HSD_CObjSetCurrent(cam->cobj);
 }
 
+/* Camera of a slot; negative takes the one in use. */
 HSD_CObj* cam_get_cobj(s32 slot)
 {
     CamSlot* cam;
@@ -685,6 +717,7 @@ HSD_CObj* cam_get_cobj(s32 slot)
     return cam->cobj;
 }
 
+/* Record of a slot; negative takes the selected one. NULL when out of range. */
 CamSlot* cam_get_slot(s32 slot)
 {
     if (slot < 0) {
@@ -696,6 +729,7 @@ CamSlot* cam_get_slot(s32 slot)
     return &g_cam_slots[slot];
 }
 
+/* Builds slot 1, the orthographic 640 by 480 HUD camera. */
 int cam_init_hud_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 {
     CamSlot* cam = &g_cam_slots[CAM_SLOT_HUD];
@@ -719,6 +753,7 @@ int cam_init_hud_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     return 1;
 }
 
+/* Drops a reference to an HSD object and destroys it when it was the last. */
 void game_obj_unref(void* obj)
 {
     if (obj != NULL) {
@@ -728,6 +763,7 @@ void game_obj_unref(void* obj)
     }
 }
 
+/* Releases and destroys an HSD object through its class methods. */
 void game_obj_destroy(void* obj)
 {
     if (obj != NULL) {
@@ -736,6 +772,7 @@ void game_obj_destroy(void* obj)
     }
 }
 
+/* Drops a reference. Returns 1 when it was the last one or the object is not reference counted. */
 int game_obj_ref_dec(void* obj)
 {
     bool ret;
@@ -746,6 +783,7 @@ int game_obj_ref_dec(void* obj)
     return HSD_OBJ(obj)->ref_count-- == 0;
 }
 
+/* Builds slot 0, the 3D camera. */
 int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
 {
     CamSlot* cam = &g_cam_slots[CAM_SLOT_3D];
@@ -774,6 +812,7 @@ int cam_init_3d_slot(HSD_WObjDesc* eye, HSD_WObjDesc* interest)
     return 1;
 }
 
+/* Camera init: both slots, an empty stack and no model camera. */
 int cam_init(void)
 {
     game_memset(g_cam_slots, 0, sizeof(g_cam_slots));

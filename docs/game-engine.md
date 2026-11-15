@@ -458,7 +458,7 @@ fade their own lights (3.7).
 
 Shadows use `HSD_Shadow` render-to-texture, 512x512 by default. Spot and point lights use a frustum camera, infinite lights an
 orthographic one. The pre-pass `light_shadow_prepass` renders each light's casters, copies with `GXCopyTex` and can blur with offset quads
-(passes <= 10; off in normal play). Casters are culled by distance from camera 0.
+(passes <= 10; off in normal play). The casters are the model slots 0..39 whose user flag is set (`model_set_user_flag`, `ModelSlot` +0x212 bit 0x80) and whose bounds centre is valid. Casters are culled by distance from camera 0.
 
 The pass, step by step (`HSD_ShadowInit`, `HSD_ShadowStartRender`, `light_shadow_prepass`, `HSD_ShadowEndRender`):
 - It runs at the start of the frame (`frame_begin`, unless an event script turns shadows off) in HSD's offscreen render pass

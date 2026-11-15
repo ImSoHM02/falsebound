@@ -22,26 +22,31 @@ typedef struct ArenaSlot {
 
 EffectModuleState g_effect_modules;
 
+/* The current effect's third argument, read by the modules. */
 s32 effect_get_arg_c(void)
 {
     return g_effect_modules.cur_arg_c;
 }
 
+/* Sets the current effect's third argument. */
 void effect_set_arg_c(s32 value)
 {
     g_effect_modules.cur_arg_c = value;
 }
 
+/* The current effect's second argument, read by the modules. */
 s32 effect_get_arg_b(void)
 {
     return g_effect_modules.cur_arg_b;
 }
 
+/* Sets the current effect's second argument. */
 void effect_set_arg_b(s32 value)
 {
     g_effect_modules.cur_arg_b = value;
 }
 
+/* Sets the delay (0 to 255 frames) of a running slot. Returns 0 for an invalid or free slot. */
 int effect_set_delay(int slot, int delay)
 {
     BOOL level;
@@ -60,6 +65,7 @@ int effect_set_delay(int slot, int delay)
     return 1;
 }
 
+/* How many times a slot's entry function was called; -1 for an invalid or free slot. */
 int effect_slot_age(int slot)
 {
     EffectSlot* s = &g_effect_modules.slots[slot];
@@ -73,6 +79,7 @@ int effect_slot_age(int slot)
     return s->count;
 }
 
+/* The last result of a slot's entry function; -1 for an invalid or free slot. */
 int effect_slot_result(int slot)
 {
     EffectSlot* s = &g_effect_modules.slots[slot];
@@ -86,6 +93,7 @@ int effect_slot_result(int slot)
     return s->result;
 }
 
+/* Summary of the slots of (kind, id), negative matching any: bit 0 running, 1 waiting, 2 pause requested, 3 stop requested. */
 int effect_slots_status(int kind, int id)
 {
     EffectSlot* s = g_effect_modules.slots;
@@ -118,6 +126,7 @@ int effect_slots_status(int kind, int id)
     return flags;
 }
 
+/* The same summary for one slot. */
 int effect_slot_status(int slot)
 {
     EffectSlot* s = &g_effect_modules.slots[slot];
@@ -144,6 +153,7 @@ int effect_slot_status(int slot)
     return flags;
 }
 
+/* Wakes a waiting slot or sets its pause request. Returns 0 when the slot cannot take it. */
 int effect_slot_set_pause(int slot, int pause)
 {
     EffectSlot* s = &g_effect_modules.slots[slot];
@@ -167,6 +177,7 @@ int effect_slot_set_pause(int slot, int pause)
     return 1;
 }
 
+/* Frees every slot of (kind, id). */
 int effect_free_slots(int kind, int id)
 {
     EffectSlot* s = g_effect_modules.slots;
@@ -185,6 +196,7 @@ int effect_free_slots(int kind, int id)
     return freed;
 }
 
+/* Frees one slot: runs its end callback, and the module's epilog when it was the last user. Returns 1 when it was in use. */
 int effect_slot_free(int slot)
 {
     BOOL level;
@@ -217,6 +229,7 @@ int effect_slot_free(int slot)
     return 1;
 }
 
+/* Starts an effect of a loaded module in the last free slot. Returns the slot, or -1 when there is no module or free slot or the entry function finished at once. */
 int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -276,11 +289,13 @@ int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback
     return -1;
 }
 
+/* effect_start without an end callback. */
 int effect_start_simple(int kind, int id, int arg, s32 arg_b, s32 arg_c)
 {
     return effect_start(kind, id, arg, arg_b, arg_c, NULL, NULL);
 }
 
+/* Per-frame update of the running slots of (kind, id), negative matching any. */
 void effect_update(int kind, int id)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -325,6 +340,7 @@ void effect_update(int kind, int id)
     }
 }
 
+/* DVD callback: links the module that was read. */
 void effect_module_read_done(DvdRequest* req, int ok)
 {
     EffectModule* m = req->user;
@@ -352,6 +368,7 @@ void effect_module_read_done(DvdRequest* req, int ok)
     }
 }
 
+/* Loads module (kind, id) at a priority (negative or above 255 keeps the old one); force reloads it. Returns 1 when it is loaded or queued. */
 int effect_module_load(int kind, int id, int priority, int force)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -448,6 +465,7 @@ int effect_module_dead_str(char* buf)
     return snprintf(buf, DVD_PATH_MAX, "%sduel2.str", g_effect_modules.dir);
 }
 
+/* Marks linked modules of (kind, id) that no slot uses as idle. Returns how many. */
 int effect_module_mark_idle(int kind, int id)
 {
     BOOL level;
@@ -475,6 +493,7 @@ int effect_module_mark_idle(int kind, int id)
     return count;
 }
 
+/* Brings idle modules of (kind, id) back to linked. Returns how many. */
 int effect_module_revive(int kind, int id)
 {
     BOOL level;
@@ -495,6 +514,7 @@ int effect_module_revive(int kind, int id)
     return count;
 }
 
+/* The linked module (kind, id), reviving an idle one; NULL when it is not loaded. */
 EffectModule* effect_module_find(int kind, int id)
 {
     BOOL level;
@@ -522,6 +542,7 @@ EffectModule* effect_module_find(int kind, int id)
     return NULL;
 }
 
+/* Frees the slots and unlinks every module of (kind, id). Returns 1 when one was. */
 int effect_module_unload(int kind, int id)
 {
     BOOL level;
@@ -560,6 +581,7 @@ int effect_module_unload(int kind, int id)
     return ret;
 }
 
+/* The module entry of kind, id and state (negative matching any) with the lowest priority. */
 EffectModule* effect_module_search(int kind, int id, int state)
 {
     BOOL level;
@@ -591,6 +613,7 @@ EffectModule* effect_module_search(int kind, int id, int state)
     return best;
 }
 
+/* Sets the directory of loose module files; NULL for none. */
 void effect_module_set_dir(const char* dir)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -607,6 +630,7 @@ void effect_module_set_dir(const char* dir)
     }
 }
 
+/* Boot-time init: frees every entry and slot and sets the directory "effect/org/". */
 void effect_module_init(void)
 {
     EffectModuleState* g = &g_effect_modules;

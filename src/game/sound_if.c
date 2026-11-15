@@ -16,6 +16,7 @@ char* snd_cue_stems[4] = { "m", "item", "etc", NULL };
 
 SndIfState snd_if;
 
+/* Un-pauses the sound driver if it was paused here. Returns 0 when the driver is not running. */
 int snd_resume(void)
 {
     SndIfState* s = &snd_if;
@@ -31,6 +32,7 @@ int snd_resume(void)
     return 1;
 }
 
+/* Pauses the sound driver unless it already is. Returns 0 when the driver is not running. */
 int snd_pause(void)
 {
     SndIfState* s = &snd_if;
@@ -46,6 +48,7 @@ int snd_pause(void)
     return 1;
 }
 
+/* Volume A of the driver (0..0x7F); -1 when the driver is down. */
 int snd_get_vol_a(void)
 {
     if (snd_if.active) {
@@ -54,6 +57,7 @@ int snd_get_vol_a(void)
     return -1;
 }
 
+/* Sets volume A, clamped to 0..0x7F, and keeps it in GameData.sound_a for the save. Returns 0 when the driver is down. */
 int snd_set_vol_a(int volume)
 {
     SndIfState* s = &snd_if;
@@ -67,6 +71,7 @@ int snd_set_vol_a(int volume)
     return 1;
 }
 
+/* Volume B of the driver, the options menu's second volume bar; -1 when the driver is down. */
 int snd_get_vol_b(void)
 {
     if (snd_if.active) {
@@ -75,6 +80,7 @@ int snd_get_vol_b(void)
     return -1;
 }
 
+/* Sets volume B, clamped to 0..0x7F, and keeps it in GameData.sound_b. Returns 0 when the driver is down. */
 int snd_set_vol_b(int volume)
 {
     SndIfState* s = &snd_if;
@@ -88,6 +94,7 @@ int snd_set_vol_b(int volume)
     return 1;
 }
 
+/* Output mode: 1 stereo, 0 mono. */
 int snd_get_stereo(void)
 {
     if (snd_if.active) {
@@ -96,6 +103,7 @@ int snd_get_stereo(void)
     return 0;
 }
 
+/* Sets the output mode. */
 int snd_set_stereo(int stereo)
 {
     if (!snd_if.active) {
@@ -105,6 +113,7 @@ int snd_set_stereo(int stereo)
     return 1;
 }
 
+/* Fades a sound started by an 0x8nbb or 0x9nbb id to `volume` over `time`; flags 0x8000 stops it at the end. */
 int snd_fade(int id, int time, int volume, int flags)
 {
     SndIfState* s = &snd_if;
@@ -116,6 +125,7 @@ int snd_fade(int id, int time, int volume, int flags)
     return 1;
 }
 
+/* Plays a sound or music id, dispatched by id & 0xF000. Returns 0 when the driver is not ready. */
 int snd_play(int id)
 {
     SndIfState* s = &snd_if;
@@ -127,6 +137,7 @@ int snd_play(int id)
     return 1;
 }
 
+/* Whether sound `id` has finished (also when the driver is not ready). */
 int snd_is_done(int id)
 {
     SndIfState* s = &snd_if;
@@ -137,6 +148,7 @@ int snd_is_done(int id)
     return sd_sound_ready(id) != 0;
 }
 
+/* Plays sound `sound` (its low byte) of the bank group `group` holds. Returns 0 when the group is not loaded. */
 int snd_play_in_group(int group, int sound)
 {
     if (!snd_group_loaded(group)) {
@@ -146,6 +158,7 @@ int snd_play_in_group(int group, int sound)
     return 1;
 }
 
+/* Whether the driver is ready and group (0..7) is loaded. */
 int snd_group_loaded(int group)
 {
     if (!(snd_if.active && snd_if.loaded)) {
@@ -160,6 +173,7 @@ int snd_group_loaded(int group)
     return sd_group_has_bank(group);
 }
 
+/* The 0x100-byte cue slot of (kind, index); NULL when the driver is not ready or the index is out of range. */
 SndCue* snd_get_cues(int kind, int index)
 {
     SndIfState* s = &snd_if;
@@ -191,6 +205,7 @@ SndCue* snd_get_cues(int kind, int index)
     return s->cues[slot];
 }
 
+/* Queues loading a cue file, or the whole table with SND_KIND_ALL, through the DVD loader. Returns 1 when queued. */
 int snd_load_cues(int kind, int index, int unused)
 {
     SndIfState* s = &snd_if;
@@ -241,11 +256,13 @@ int snd_load_cues(int kind, int index, int unused)
     return dvd_request_queue(0x20000000, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
 }
 
+/* Starts loading sound bank `bank` into a group. */
 int snd_load_bank(int group, int bank)
 {
     return sd_group_load_bank(group, bank);
 }
 
+/* Assigns bank 0..0xFFFE to group 0..7; force reloads a bank that is already assigned. */
 int snd_set_group_bank(int group, int bank, int force)
 {
     if (!(snd_if.active && snd_if.loaded)) {
@@ -268,11 +285,13 @@ int snd_set_group_bank(int group, int bank, int force)
     return snd_load_bank(group, bank);
 }
 
+/* Whether the sound interface is initialised. */
 int snd_is_active(void)
 {
     return snd_if.active != 0;
 }
 
+/* Shuts the driver down and clears the state flags. */
 void snd_shutdown(void)
 {
     SndIfState* s = &snd_if;
@@ -285,6 +304,7 @@ void snd_shutdown(void)
     }
 }
 
+/* Per-frame poll: once the driver has read its headers it queues the first bank and the cue files. Returns 1 when everything is ready. */
 int snd_poll(void)
 {
     SndIfState* s = &snd_if;
@@ -315,6 +335,7 @@ int snd_poll(void)
     return 0;
 }
 
+/* Initialises the sound driver unless it already runs. */
 void snd_init(void)
 {
     SndIfState* s = &snd_if;
@@ -327,6 +348,7 @@ void snd_init(void)
     }
 }
 
+/* Resets the cue tables and the group banks at boot, before snd_init. */
 void snd_reset_state(void)
 {
     SndIfState* s = &snd_if;

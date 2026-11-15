@@ -2,6 +2,7 @@
 #include <game/pad.h>
 #include <sysdolphin/baselib/controller.h>
 
+/* Analog value of a port by kind: 0 A, 1 B, 2 L, 3 R. */
 u8 game_pad_get_analog(s32 port, s32 kind)
 {
     if (port < 0 || port >= 4) {
@@ -21,26 +22,31 @@ u8 game_pad_get_analog(s32 port, s32 kind)
     }
 }
 
+/* Analog R trigger of a port. */
 u8 game_pad_analog_r(u8 port)
 {
     return HSD_PadCopyStatus[port].analogR;
 }
 
+/* Analog L trigger. */
 u8 game_pad_analog_l(u8 port)
 {
     return HSD_PadCopyStatus[port].analogL;
 }
 
+/* Analog B button. */
 u8 game_pad_analog_b(u8 port)
 {
     return HSD_PadCopyStatus[port].analogB;
 }
 
+/* Analog A button. */
 u8 game_pad_analog_a(u8 port)
 {
     return HSD_PadCopyStatus[port].analogA;
 }
 
+/* Stick value of a port by kind: 0 main stick x, 1 main stick y, 2 C-stick x, 3 C-stick y. */
 s8 game_pad_get_stick(s32 port, s32 kind)
 {
     if (port < 0 || port >= 4) {
@@ -60,26 +66,31 @@ s8 game_pad_get_stick(s32 port, s32 kind)
     }
 }
 
+/* C-stick y of a port. */
 u8 game_pad_substick_y(u8 port)
 {
     return HSD_PadCopyStatus[port].subStickY;
 }
 
+/* C-stick x. */
 u8 game_pad_substick_x(u8 port)
 {
     return HSD_PadCopyStatus[port].subStickX;
 }
 
+/* Main stick y. */
 u8 game_pad_stick_y(u8 port)
 {
     return HSD_PadCopyStatus[port].stickY;
 }
 
+/* Main stick x. */
 u8 game_pad_stick_x(u8 port)
 {
     return HSD_PadCopyStatus[port].stickX;
 }
 
+/* OR of game_pad_query over the ports set in port_mask. */
 u32 game_pad_query_ports(u32 port_mask, s32 kind, u32 bits)
 {
     u32 result = 0;
@@ -93,6 +104,7 @@ u32 game_pad_query_ports(u32 port_mask, s32 kind, u32 bits)
     return result;
 }
 
+/* The buttons among `bits` of a port by kind: 0 held, 1 newly pressed, 2 repeat, 3 released. */
 u32 game_pad_query(s32 port, s32 kind, u32 bits)
 {
     if (port < 0 || port >= 4) {
@@ -112,26 +124,31 @@ u32 game_pad_query(s32 port, s32 kind, u32 bits)
     }
 }
 
+/* Buttons released this frame. */
 u32 game_pad_released(u8 port)
 {
     return HSD_PadCopyStatus[port].release;
 }
 
+/* Buttons repeating this frame. */
 u32 game_pad_repeat(u8 port)
 {
     return HSD_PadCopyStatus[port].repeat;
 }
 
+/* Buttons newly pressed this frame. */
 u32 game_pad_trigger(u8 port)
 {
     return HSD_PadCopyStatus[port].trigger;
 }
 
+/* Buttons held. */
 u32 game_pad_held(u8 port)
 {
     return HSD_PadCopyStatus[port].button;
 }
 
+/* Sets the stick mode (0 raw, 1 clamped and pushed outwards, 2 clamped). Returns 0 when out of range. */
 int game_pad_set_stick_mode(s32 mode)
 {
     GamePadState* pad = &game_pad;
@@ -143,6 +160,7 @@ int game_pad_set_stick_mode(s32 mode)
     return 1;
 }
 
+/* Clamps the sticks and triggers of all four ports with PADClamp; mode 1 then pushes them away from the centre. */
 void game_pad_adjust_sticks(void)
 {
     PADStatus status;
@@ -213,6 +231,7 @@ void game_pad_adjust_sticks(void)
     }
 }
 
+/* Per-frame pad update. Returns the reset switch state. */
 s32 game_pad_update(void)
 {
     HSD_PadRenewStatus();
@@ -220,17 +239,20 @@ s32 game_pad_update(void)
     return HSD_PadGetResetSwitch();
 }
 
+/* Sets the button repeat delay and interval in frames. */
 void game_pad_set_repeat(s32 start, s32 interval)
 {
     game_pad_set_repeat_raw(start, interval);
 }
 
+/* Stores the button repeat delay and interval. */
 void game_pad_set_repeat_raw(s32 start, s32 interval)
 {
     HSD_PadLibData.repeat_start = start;
     HSD_PadLibData.repeat_interval = interval;
 }
 
+/* Pad init: five-frame queue, repeat after 10 frames every 2, clamped sticks. */
 void game_pad_init(void)
 {
     HSD_PadInit(5, game_pad.queue, 0, NULL);
