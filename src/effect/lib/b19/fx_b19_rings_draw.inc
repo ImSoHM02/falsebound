@@ -22,7 +22,7 @@ typedef struct FxB19RingsScratch {
 
 static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19RingsScratch* s)
 {
-    FxQuadCP q;
+    FxQuadCP quad;
     FxPrim1 dead;
     f32 depth;
     s32 i;
@@ -39,80 +39,80 @@ static void fx_b19_rings_draw(FxWaveHost230* host, FxB19RingsWork* w, FxB19Rings
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     for (i = 0; i < 2; i++) {
         math_world_to_view(&w->org[i], host->view, &dead.pos, &depth);
         n = (s32)(2.0f * s->rad[i]);
         for (j = 0; j < 2; j++) {
             if (j == 0) {
-                q.v[0].color.r = w->col_ca[0];
-                q.v[0].color.g = w->col_ca[1];
-                q.v[0].color.b = w->col_ca[2];
-                q.v[0].color.a = w->col_ca[3];
-                q.v[1].color.r = w->col_cb[0];
-                q.v[1].color.g = w->col_cb[1];
-                q.v[1].color.b = w->col_cb[2];
-                q.v[1].color.a = w->col_cb[3];
-                q.v[2].color.r = w->col_cb[0];
-                q.v[2].color.g = w->col_cb[1];
-                q.v[2].color.b = w->col_cb[2];
-                q.v[2].color.a = w->col_cb[3];
-                q.v[3].color.r = w->col_cb[0];
-                q.v[3].color.g = w->col_cb[1];
-                q.v[3].color.b = w->col_cb[2];
-                q.v[3].color.a = w->col_cb[3];
+                quad.v[0].color.r = w->col_ca[0];
+                quad.v[0].color.g = w->col_ca[1];
+                quad.v[0].color.b = w->col_ca[2];
+                quad.v[0].color.a = w->col_ca[3];
+                quad.v[1].color.r = w->col_cb[0];
+                quad.v[1].color.g = w->col_cb[1];
+                quad.v[1].color.b = w->col_cb[2];
+                quad.v[1].color.a = w->col_cb[3];
+                quad.v[2].color.r = w->col_cb[0];
+                quad.v[2].color.g = w->col_cb[1];
+                quad.v[2].color.b = w->col_cb[2];
+                quad.v[2].color.a = w->col_cb[3];
+                quad.v[3].color.r = w->col_cb[0];
+                quad.v[3].color.g = w->col_cb[1];
+                quad.v[3].color.b = w->col_cb[2];
+                quad.v[3].color.a = w->col_cb[3];
                 for (k = 0; k < 16; k += 2) {
-                    q.v[0].pos = dead.pos;
-                    q.v[1].pos = dead.pos;
-                    q.v[2].pos = dead.pos;
-                    q.v[3].pos = dead.pos;
-                    q.v[1].pos.x += s->x[i][0][k];
-                    q.v[1].pos.y += s->z[i][0][k];
-                    q.v[2].pos.x += s->x[i][0][k + 1];
-                    q.v[2].pos.y += s->z[i][0][k + 1];
-                    q.v[3].pos.x += s->x[i][0][k + 2];
-                    q.v[3].pos.y += s->z[i][0][k + 2];
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
+                    quad.v[0].pos = dead.pos;
+                    quad.v[1].pos = dead.pos;
+                    quad.v[2].pos = dead.pos;
+                    quad.v[3].pos = dead.pos;
+                    quad.v[1].pos.x += s->x[i][0][k];
+                    quad.v[1].pos.y += s->z[i][0][k];
+                    quad.v[2].pos.x += s->x[i][0][k + 1];
+                    quad.v[2].pos.y += s->z[i][0][k + 1];
+                    quad.v[3].pos.x += s->x[i][0][k + 2];
+                    quad.v[3].pos.y += s->z[i][0][k + 2];
+                    gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
                 }
             } else {
-                q.v[0].color.r = w->col_cb[0];
-                q.v[0].color.g = w->col_cb[1];
-                q.v[0].color.b = w->col_cb[2];
-                q.v[0].color.a = w->col_cb[3];
-                q.v[1].color.r = w->col_cb[0];
-                q.v[1].color.g = w->col_cb[1];
-                q.v[1].color.b = w->col_cb[2];
-                q.v[1].color.a = w->col_cb[3];
-                q.v[2].color.r = w->col_cb[0];
-                q.v[2].color.g = w->col_cb[1];
-                q.v[2].color.b = w->col_cb[2];
-                q.v[2].color.a = 0;
-                q.v[3].color.r = w->col_cb[0];
-                q.v[3].color.g = w->col_cb[1];
-                q.v[3].color.b = w->col_cb[2];
-                q.v[3].color.a = 0;
+                quad.v[0].color.r = w->col_cb[0];
+                quad.v[0].color.g = w->col_cb[1];
+                quad.v[0].color.b = w->col_cb[2];
+                quad.v[0].color.a = w->col_cb[3];
+                quad.v[1].color.r = w->col_cb[0];
+                quad.v[1].color.g = w->col_cb[1];
+                quad.v[1].color.b = w->col_cb[2];
+                quad.v[1].color.a = w->col_cb[3];
+                quad.v[2].color.r = w->col_cb[0];
+                quad.v[2].color.g = w->col_cb[1];
+                quad.v[2].color.b = w->col_cb[2];
+                quad.v[2].color.a = 0;
+                quad.v[3].color.r = w->col_cb[0];
+                quad.v[3].color.g = w->col_cb[1];
+                quad.v[3].color.b = w->col_cb[2];
+                quad.v[3].color.a = 0;
                 for (k = 0; k < 16; k++) {
-                    q.v[0].pos = dead.pos;
-                    q.v[1].pos = dead.pos;
-                    q.v[2].pos = dead.pos;
-                    q.v[3].pos = dead.pos;
-                    q.v[0].pos.x += s->x[i][0][k];
-                    q.v[0].pos.y += s->z[i][0][k];
-                    q.v[1].pos.x += s->x[i][0][k + 1];
-                    q.v[1].pos.y += s->z[i][0][k + 1];
-                    q.v[2].pos.x += s->x[i][1][k + 1];
-                    q.v[2].pos.y += s->z[i][1][k + 1];
-                    q.v[3].pos.x += s->x[i][1][k];
-                    q.v[3].pos.y += s->z[i][1][k];
-                    gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
+                    quad.v[0].pos = dead.pos;
+                    quad.v[1].pos = dead.pos;
+                    quad.v[2].pos = dead.pos;
+                    quad.v[3].pos = dead.pos;
+                    quad.v[0].pos.x += s->x[i][0][k];
+                    quad.v[0].pos.y += s->z[i][0][k];
+                    quad.v[1].pos.x += s->x[i][0][k + 1];
+                    quad.v[1].pos.y += s->z[i][0][k + 1];
+                    quad.v[2].pos.x += s->x[i][1][k + 1];
+                    quad.v[2].pos.y += s->z[i][1][k + 1];
+                    quad.v[3].pos.x += s->x[i][1][k];
+                    quad.v[3].pos.y += s->z[i][1][k];
+                    gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - (f32)n)));
                 }
             }
         }

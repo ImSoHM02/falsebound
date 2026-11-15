@@ -9,21 +9,21 @@
 static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
 {
     s32 i;
-    s32 c1;
-    s32 c2;
-    f32 r;
-    f32 a;
-    f32 b;
-    Vec d;
-    s32 t;
+    s32 tilt;
+    s32 turn;
+    f32 radius;
+    f32 lift;
+    f32 flat;
+    Vec offset;
+    s32 day_sec;
 
-    r = 0.8f * (w->amp * math_sin(w->k_fc));
-    c1 = 0x5863;
-    c2 = 0x2356;
-    t = w->time % 86400;
-    w->sec = t % 60;
-    w->min = t / 60 % 60;
-    w->hour = t / 60 / 12 % 1440;
+    radius = 0.8f * (w->amp * math_sin(w->k_fc));
+    tilt = 0x5863;
+    turn = 0x2356;
+    day_sec = w->time % 86400;
+    w->sec = day_sec % 60;
+    w->min = day_sec / 60 % 60;
+    w->hour = day_sec / 60 / 12 % 1440;
     if (w->end_time - w->time <= 0) {
         if (w->mode == 0) {
             w->mode = 1;
@@ -67,15 +67,15 @@ static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
         }
         if (w->mode > 1) {
             w->hand[i] += w->spin;
-            a = r * math_sin(c1 + 0x4000);
-            b = r * math_sin(c1);
-            d.x = b * math_sin(c2);
-            d.y = a;
-            d.z = b * math_sin(c2 + 0x4000);
+            lift = radius * math_sin(tilt + 0x4000);
+            flat = radius * math_sin(tilt);
+            offset.x = flat * math_sin(turn);
+            offset.y = lift;
+            offset.z = flat * math_sin(turn + 0x4000);
             s->hpos[i] = w->org;
-            PSVECAdd(&d, &s->hpos[i], &s->hpos[i]);
-            c1 += 0x6358;
-            c2 += 0x5358;
+            PSVECAdd(&offset, &s->hpos[i], &s->hpos[i]);
+            tilt += 0x6358;
+            turn += 0x5358;
         } else {
             s->hpos[i] = w->org;
         }

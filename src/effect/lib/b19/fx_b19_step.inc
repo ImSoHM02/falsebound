@@ -52,12 +52,12 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
 {
     FxB19Scratch sc;
     FxB19Scratch* sp = &sc;
-    Vec b;
-    Vec a;
-    Vec b2;
-    Vec a2;
+    Vec to;
+    Vec from;
+    Vec to2;
+    Vec from2;
     s32 i;
-    s32 st;
+    s32 cur_stage;
 
     w->center = ctl->src;
     sc.src = ctl->src;
@@ -65,9 +65,9 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     ctl->pos = sc.src;
     PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
     sc.len = PSVECMag(&sp->dir);
-    a = sc.src;
-    b = sc.dst;
-    fx_beam_aim(ctl, &a, &b);
+    from = sc.src;
+    to = sc.dst;
+    fx_beam_aim(ctl, &from, &to);
     fx_beam_mtx(ctl);
     w->org.x = sp->dst.x;
     w->org.y = sp->dst.y;
@@ -78,9 +78,9 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     ctl->pos = w->p;
     PSVECSubtract(&ctl->dst, &w->p, &w->d);
     w->dlen = PSVECMag(&w->d);
-    a2 = w->p;
-    b2 = ctl->dst;
-    fx_beam_aim(ctl, &a2, &b2);
+    from2 = w->p;
+    to2 = ctl->dst;
+    fx_beam_aim(ctl, &from2, &to2);
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
     fx_b19_clock_place(ctl, w, &sc);
@@ -161,9 +161,9 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
             }
         }
     }
-    st = w->stage;
-    if (st >= 2) {
-        if (st < 3) {
+    cur_stage = w->stage;
+    if (cur_stage >= 2) {
+        if (cur_stage < 3) {
             w->rprog += w->rrate;
             if (w->rprog >= 0x4000) {
                 w->rprog = 0x4000;
@@ -202,9 +202,9 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
             }
         }
     }
-    st = w->stage;
-    if (st >= 2) {
-        if (st < 3) {
+    cur_stage = w->stage;
+    if (cur_stage >= 2) {
+        if (cur_stage < 3) {
             w->hprog += w->hrate;
             if (w->hprog > 0x4000) {
                 w->hprog = 0x4000;
