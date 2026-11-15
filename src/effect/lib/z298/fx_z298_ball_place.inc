@@ -16,7 +16,7 @@ static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
     s32 spin_rate;
     s32 turn;
     s32 point;
-    s32 p;
+    s32 progress;
     int j;
     int i;
 
@@ -33,10 +33,10 @@ static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
         } else {
             radius = 1.05f * w->brad;
         }
-        p = w->bprog;
+        progress = w->bprog;
         s->bcenter[j] = s->org;
         for (i = 0; i < 48; i++) {
-            ray_r = (radius * (f32)p) / 16384.0f;
+            ray_r = (radius * (f32)progress) / 16384.0f;
             y = ray_r * math_sin(tilt + point * 0x6385);
             flat = ray_r * math_sin(tilt + point * 0x6385 + 0x4000);
             s->bpts[j][i].x = flat * math_sin(turn + point * 0x9364);
