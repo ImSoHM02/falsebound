@@ -8,14 +8,14 @@
 static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
 {
     FxGr45Scratch sc;
-    s32 fin;
+    s32 finished;
     s32 i;
     s32 j;
     s32 n;
     s32 done;
 
     gfx_get_ot();
-    fin = 0;
+    finished = 0;
     if (w->npts == 0) {
         w->npts = 1;
     }
@@ -45,7 +45,7 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
         w->grid_on = 1;
     }
     if (done >= 384) {
-        fin = 1;
+        finished = 1;
     }
     if (w->grid_on >= 1) {
         n = 0;
@@ -61,14 +61,14 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
             }
         }
         if (n >= 24) {
-            fin++;
+            finished++;
         }
         n = 0;
         for (i = 0; i < 24; i++) {
             for (j = 0; j < 16; j++) {
                 w->prog_b[i][j] += w->grid_rate;
                 if (w->prog_b[i][j] > 0x4000) {
-                    if (fin < 2) {
+                    if (finished < 2) {
                         w->prog_b[i][j] -= 0x4000;
                     } else {
                         w->prog_b[i][j] = 0x4000;
@@ -79,7 +79,7 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
             }
         }
         if (n >= 384) {
-            fin++;
+            finished++;
         }
     }
     w->frame++;
@@ -89,7 +89,7 @@ static void fx_gr45_update(FxWaveCtl* ctl, s32 unused, FxGr45Work* w)
     if (w->frame >= 200) {
         w->stage = 0xFFFF;
     }
-    if (fin == 3) {
+    if (finished == 3) {
         w->stage = 0x10000;
         ctl->running = 0;
     }

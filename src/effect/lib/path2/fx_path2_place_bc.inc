@@ -8,84 +8,84 @@
 static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* sc)
 {
     s32 i;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
     s32 j;
     s32 k;
-    s32 p;
-    s32 q;
-    s32 al;
-    f32 hy;
-    f32 r;
-    f32 cr;
-    f32 cy;
-    f32 x;
-    f64 h;
+    s32 progress;
+    s32 progress_c;
+    s32 base_alpha;
+    f32 lift_r;
+    f32 radius;
+    f32 ring_r;
+    f32 lift;
+    f32 flat;
+    f64 lift_abs;
     Vec pt;
 
     for (j = 0; j < ctl->nb; j++) {
         for (k = 0; k < 18; k++) {
-            p = w->prog_b[j][k];
-            if (p < 0) {
-                p = 0;
-            } else if (p > 0x4000) {
-                p = 0x4000;
+            progress = w->prog_b[j][k];
+            if (progress < 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            hy = w->b1 * (f32)p / 16384.0f;
-            r = w->b0 * (f32)p / 16384.0f;
-            h = __fabs(hy * math_sin(a + 0x4000));
-            x = r * math_sin(a);
-            pt.x = x * math_sin(b);
-            pt.y = (f32)h;
-            pt.z = x * math_sin(b + 0x4000);
+            lift_r = w->b1 * (f32)progress / 16384.0f;
+            radius = w->b0 * (f32)progress / 16384.0f;
+            lift_abs = __fabs(lift_r * math_sin(tilt + 0x4000));
+            flat = radius * math_sin(tilt);
+            pt.x = flat * math_sin(turn);
+            pt.y = (f32)lift_abs;
+            pt.z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&pt, &w->bpos[j], &sc->pos_b[j][k]);
-            sc->size_b[j][k] = w->b2 + (w->b3 * (f32)p) / 16384.0f;
-            if (p < 0x2000) {
+            sc->size_b[j][k] = w->b2 + (w->b3 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 sc->alpha_b[j][k] = w->col_b[3];
             } else {
-                sc->alpha_b[j][k] = w->col_b[3] * (0x4000 - p) / 8192;
+                sc->alpha_b[j][k] = w->col_b[3] * (0x4000 - progress) / 8192;
             }
-            a += 0x2358;
-            b += 0x5358;
+            tilt += 0x2358;
+            turn += 0x5358;
         }
     }
     for (j = 0; j < ctl->nb; j++) {
         for (k = 0; k < 18; k++) {
-            al = w->col_c[3];
+            base_alpha = w->col_c[3];
             for (i = 0; i < 6; i++) {
-                q = w->prog_c[j][k][i];
-                if (q <= 0) {
-                    q = 0;
+                progress_c = w->prog_c[j][k][i];
+                if (progress_c <= 0) {
+                    progress_c = 0;
                     w->live_c[j][k][i] = 0;
-                } else if (q > 0x4000) {
-                    q = 0x4000;
+                } else if (progress_c > 0x4000) {
+                    progress_c = 0x4000;
                 }
                 if (w->live_c[j][k][i] == 0) {
                     w->org_c[j][k][i] = sc->pos_b[j][k];
                     w->live_c[j][k][i] = 1;
                 }
-                cr = w->c0 + (w->c1 * (f32)q) / 16384.0f;
-                cy = cr * math_sin(a + 0x4000);
-                cr = cr * math_sin(a);
-                pt.x = cr * math_sin(b);
-                pt.y = cy;
-                pt.z = cr * math_sin(b + 0x4000);
+                ring_r = w->c0 + (w->c1 * (f32)progress_c) / 16384.0f;
+                lift = ring_r * math_sin(tilt + 0x4000);
+                ring_r = ring_r * math_sin(tilt);
+                pt.x = ring_r * math_sin(turn);
+                pt.y = lift;
+                pt.z = ring_r * math_sin(turn + 0x4000);
                 PSVECAdd(&pt, &w->org_c[j][k][i], &sc->pos_c[j][k][i]);
-                sc->size_c[j][k][i] = w->c2 + (w->c3 * (f32)q) / 16384.0f;
-                if (q < 0x2000) {
-                    sc->alpha_c[j][k][i] = al;
+                sc->size_c[j][k][i] = w->c2 + (w->c3 * (f32)progress_c) / 16384.0f;
+                if (progress_c < 0x2000) {
+                    sc->alpha_c[j][k][i] = base_alpha;
                 } else {
-                    sc->alpha_c[j][k][i] = al * (0x4000 - q) / 8192;
+                    sc->alpha_c[j][k][i] = base_alpha * (0x4000 - progress_c) / 8192;
                 }
-                a += 0x2358;
-                b += 0x5358;
+                tilt += 0x2358;
+                turn += 0x5358;
                 sc->pos_d[j][k][i] = sc->pos_c[j][k][i];
-                sc->pos_d[j][k][i].y = sc->pos_d[j][k][i].y + 15.0f * math_sin(q);
-                sc->size_d[j][k][i] = w->d0 + (w->d1 * (f32)q) / 16384.0f;
-                if (q < 0x2000) {
+                sc->pos_d[j][k][i].y = sc->pos_d[j][k][i].y + 15.0f * math_sin(progress_c);
+                sc->size_d[j][k][i] = w->d0 + (w->d1 * (f32)progress_c) / 16384.0f;
+                if (progress_c < 0x2000) {
                     sc->alpha_d[j][k][i] = w->col_d[3];
                 } else {
-                    sc->alpha_d[j][k][i] = w->col_d[3] * (0x4000 - q) / 8192;
+                    sc->alpha_d[j][k][i] = w->col_d[3] * (0x4000 - progress_c) / 8192;
                 }
             }
         }

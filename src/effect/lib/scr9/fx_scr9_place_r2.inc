@@ -34,49 +34,49 @@ static void fx_scr9_place_r2(void* unused, FxScr9PlaceR2Work* w, FxScr9PlaceR2Sc
 {
     s32 j;
     s32 i;
-    Vec a;
-    Vec b;
-    s32 u1;
-    s32 ph1;
-    s32 ph2;
-    s32 u2;
+    Vec wave_a;
+    Vec wave_b;
+    s32 spin_x;
+    s32 phase_x;
+    s32 phase_y;
+    s32 spin_y;
 
-    ph1 = 0x3583;
-    u1 = w->spin1 * w->frame;
-    u2 = w->spin2 * w->frame;
-    ph2 = 0x7886;
+    phase_x = 0x3583;
+    spin_x = w->spin1 * w->frame;
+    spin_y = w->spin2 * w->frame;
+    phase_y = 0x7886;
     for (i = 0; i <= 32; i++) {
         for (j = 0; j <= 2; j++) {
             if (j == 0 || j == 2) {
-                a.x = 0.0f;
-                a.y = 8.0f * math_sin(u2 + ph2);
-                a.z = 0.0f;
-                b.x = 0.0f;
-                b.y = 8.0f * math_sin(u2 + ph2 + 0x4000);
-                b.z = 0.0f;
+                wave_a.x = 0.0f;
+                wave_a.y = 8.0f * math_sin(spin_y + phase_y);
+                wave_a.z = 0.0f;
+                wave_b.x = 0.0f;
+                wave_b.y = 8.0f * math_sin(spin_y + phase_y + 0x4000);
+                wave_b.z = 0.0f;
             } else if (i == 0 || i == 32) {
-                a.x = 8.0f * math_sin(u1 + ph1);
-                a.y = 0.0f;
-                a.z = 0.0f;
-                b.x = 8.0f * math_sin(u1 + ph1 + 0x4000);
-                b.y = 0.0f;
-                b.z = 0.0f;
+                wave_a.x = 8.0f * math_sin(spin_x + phase_x);
+                wave_a.y = 0.0f;
+                wave_a.z = 0.0f;
+                wave_b.x = 8.0f * math_sin(spin_x + phase_x + 0x4000);
+                wave_b.y = 0.0f;
+                wave_b.z = 0.0f;
             } else {
-                a.x = 8.0f * math_sin(u1 + ph1);
-                a.y = 8.0f * math_sin(u2 + ph2);
-                a.z = 0.0f;
-                b.x = 8.0f * math_sin(u1 + ph1 + 0x4000);
-                b.y = 8.0f * math_sin(u2 + ph2 + 0x4000);
-                b.z = 0.0f;
+                wave_a.x = 8.0f * math_sin(spin_x + phase_x);
+                wave_a.y = 8.0f * math_sin(spin_y + phase_y);
+                wave_a.z = 0.0f;
+                wave_b.x = 8.0f * math_sin(spin_x + phase_x + 0x4000);
+                wave_b.y = 8.0f * math_sin(spin_y + phase_y + 0x4000);
+                wave_b.z = 0.0f;
             }
             s->p0[j][i].x = -320.0f + (640.0f * (f32)j) / 2.0f;
             s->p0[j][i].y = 240.0f - (480.0f * (f32)i) / 32.0f;
             s->p0[j][i].z = -633.0f;
-            PSVECAdd(&a, &s->p0[j][i], &s->p1[j][i]);
-            PSVECAdd(&b, &s->p0[j][i], &s->p2[j][i]);
+            PSVECAdd(&wave_a, &s->p0[j][i], &s->p1[j][i]);
+            PSVECAdd(&wave_b, &s->p0[j][i], &s->p2[j][i]);
         }
-        ph1 += 0x2353;
-        ph2 += 0x1353;
+        phase_x += 0x2353;
+        phase_y += 0x1353;
     }
     s->alpha_a = (w->amax_a * w->fade) / 16384;
     s->alpha_b = (w->amax_b * w->fade) / 16384;
