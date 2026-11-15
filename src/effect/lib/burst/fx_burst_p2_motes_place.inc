@@ -8,11 +8,11 @@ static void fx_burst_p2_motes_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scrat
 {
     s32 l;
     s32 i;
-    s32 q;
+    s32 progress;
     s32 a;
     f32 k161C;
-    f32 k;
-    f32 kw;
+    f32 size_grow;
+    f32 wobble_amp;
     f32 c0;
     f32 c16384;
 
@@ -21,31 +21,31 @@ static void fx_burst_p2_motes_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scrat
     c16384 = 16384.0f;
     for (l = 0; l < 2; l++) {
         for (i = 0; i < 64; i++) {
-            q = w->prog64[i];
-            if (q <= 0) {
-                q = 0;
+            progress = w->prog64[i];
+            if (progress <= 0) {
+                progress = 0;
                 w->start64[l][i] = w->path[l];
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
                 w->prog64[i] -= 0x4000;
                 w->start64[l][i] = w->path[l];
             }
             s->pts64[l][i].x = c0;
-            s->pts64[l][i].y = s->bob * math_sin(q);
+            s->pts64[l][i].y = s->bob * math_sin(progress);
             s->pts64[l][i].z = c0;
             if (w->kind[i] == 0) {
-                k = w->k1614;
-                kw = 0.2f * w->k1614;
+                size_grow = w->k1614;
+                wobble_amp = 0.2f * w->k1614;
             } else {
-                k = w->k1618;
-                kw = 0.2f * w->k1618;
+                size_grow = w->k1618;
+                wobble_amp = 0.2f * w->k1618;
             }
-            s->size64[i] = k161C + ((f32)q * (k + (f32)fx_fabs(kw * math_sin(i * 0x3268)))) / c16384;
+            s->size64[i] = k161C + ((f32)progress * (size_grow + (f32)fx_fabs(wobble_amp * math_sin(i * 0x3268)))) / c16384;
             PSVECAdd(&w->start64[l][i], &s->pts64[l][i], &s->pts64[l][i]);
-            if (q < 0x2000) {
+            if (progress < 0x2000) {
                 s->alpha64[i] = w->amax64;
             } else {
-                s->alpha64[i] = (w->amax64 * (0x4000 - q)) / 8192;
+                s->alpha64[i] = (w->amax64 * (0x4000 - progress)) / 8192;
             }
         }
     }

@@ -7,18 +7,18 @@
 static void fx_burst_q_pairs_draw(FxWaveHost230* host, FxBurstQ* w, FxBurstQScratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pp[2];
+    f32 seg_depth[2];
+    Vec seg_view[2];
     Vec out[4];
     FxPrim1 dead;
     s32 i;
-    u8 ar;
-    u8 ag;
-    u8 ab;
-    u8 br;
-    u8 bg;
-    u8 bb;
-    u8 aa;
+    u8 cola_r;
+    u8 cola_g;
+    u8 cola_b;
+    u8 colb_r;
+    u8 colb_g;
+    u8 colb_b;
+    u8 pair_a;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -49,39 +49,39 @@ static void fx_burst_q_pairs_draw(FxWaveHost230* host, FxBurstQ* w, FxBurstQScra
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 192; i++) {
         if (w->prog192[i] > 0 && w->prog192[i] < 0x4000) {
-            ar = w->ca[0];
-            ag = w->ca[1];
-            ab = w->ca[2];
-            br = w->cb[0];
-            bg = w->cb[1];
-            bb = w->cb[2];
-            aa = s->palpha[i];
-            q.q.v[0].color.r = br;
-            q.q.v[0].color.g = bg;
-            q.q.v[0].color.b = bb;
+            cola_r = w->ca[0];
+            cola_g = w->ca[1];
+            cola_b = w->ca[2];
+            colb_r = w->cb[0];
+            colb_g = w->cb[1];
+            colb_b = w->cb[2];
+            pair_a = s->palpha[i];
+            q.q.v[0].color.r = colb_r;
+            q.q.v[0].color.g = colb_g;
+            q.q.v[0].color.b = colb_b;
             q.q.v[0].color.a = 0;
-            q.q.v[1].color.r = br;
-            q.q.v[1].color.g = bg;
-            q.q.v[1].color.b = bb;
+            q.q.v[1].color.r = colb_r;
+            q.q.v[1].color.g = colb_g;
+            q.q.v[1].color.b = colb_b;
             q.q.v[1].color.a = 0;
-            q.q.v[2].color.r = ar;
-            q.q.v[2].color.g = ag;
-            q.q.v[2].color.b = ab;
-            q.q.v[2].color.a = aa;
-            q.q.v[3].color.r = ar;
-            q.q.v[3].color.g = ag;
-            q.q.v[3].color.b = ab;
-            q.q.v[3].color.a = aa;
-            math_world_to_view(&s->pairs[i][0], host->view, &dead.pos, &zr[0]);
-            pp[0] = dead.pos;
-            math_world_to_view(&s->pairs[i][1], host->view, &dead.pos, &zr[1]);
-            pp[1] = dead.pos;
-            fx_strip_quad(out, pp[0], pp[1], zr, 4.0f, 4.0f);
+            q.q.v[2].color.r = cola_r;
+            q.q.v[2].color.g = cola_g;
+            q.q.v[2].color.b = cola_b;
+            q.q.v[2].color.a = pair_a;
+            q.q.v[3].color.r = cola_r;
+            q.q.v[3].color.g = cola_g;
+            q.q.v[3].color.b = cola_b;
+            q.q.v[3].color.a = pair_a;
+            math_world_to_view(&s->pairs[i][0], host->view, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
+            math_world_to_view(&s->pairs[i][1], host->view, &dead.pos, &seg_depth[1]);
+            seg_view[1] = dead.pos;
+            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 4.0f, 4.0f);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]) - 1);
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]) - 1);
         }
     }
 }
