@@ -17,7 +17,7 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
     s32 remaining;
     f32 scale_f;
     s32 on;
-    s32 c;
+    s32 alpha_c;
 
     for (i = 0; i < 8; i++) {
         progress = w->prog[i];
@@ -59,11 +59,11 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
         remaining = 0x4000 - progress;
         on = 0;
         if (progress < 0x1000) {
-            c = 0;
+            alpha_c = 0;
             if (on != 0) {
-                c = 0x80;
+                alpha_c = 0x80;
             }
-            s->alpha[i][0] = (c * progress) / 4096;
+            s->alpha[i][0] = (alpha_c * progress) / 4096;
         } else if (progress < 0x3000) {
             if (on == 0) {
                 s->alpha[i][0] = 0;
@@ -71,19 +71,19 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
                 s->alpha[i][0] = 0x80;
             }
         } else {
-            c = 0;
+            alpha_c = 0;
             if (on != 0) {
-                c = 0x80;
+                alpha_c = 0x80;
             }
-            s->alpha[i][0] = (c * remaining) / 4096;
+            s->alpha[i][0] = (alpha_c * remaining) / 4096;
         }
         on = 1;
         if (progress < 0x1000) {
-            c = 0;
+            alpha_c = 0;
             if (on != 0) {
-                c = 0x80;
+                alpha_c = 0x80;
             }
-            s->alpha[i][1] = (c * progress) / 4096;
+            s->alpha[i][1] = (alpha_c * progress) / 4096;
         } else if (progress < 0x3000) {
             if (on == 0) {
                 s->alpha[i][1] = 0;
@@ -91,11 +91,11 @@ static void fx_fnmodel8_mtx_ra(FxWaveCtl* ctl, FxFnModel8Work_ra* w, FxFnModel8S
                 s->alpha[i][1] = 0x80;
             }
         } else {
-            c = 0;
+            alpha_c = 0;
             if (on != 0) {
-                c = 0x80;
+                alpha_c = 0x80;
             }
-            s->alpha[i][1] = (c * remaining) / 4096;
+            s->alpha[i][1] = (alpha_c * remaining) / 4096;
         }
         rot_x += 0x2358;
         rot_y += 0x5358;

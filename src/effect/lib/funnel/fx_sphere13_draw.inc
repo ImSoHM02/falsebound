@@ -37,7 +37,7 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     s32 i;
     GfxOT* ot = gfx_get_ot();
     s32 j;
-    s32 c;
+    s32 seg;
     s16 v_start = w->v0;
     s32 v_scroll = FX_MOD(w->frame, w->th);
     s32 u_scroll = FX_MOD(w->frame, w->tw);
@@ -73,14 +73,14 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 12; i++) {
-        for (c = 0; c < 12; c++) {
-            pts[0] = s->pts[i][c];
-            pts[1] = s->pts[i][c + 1];
-            pts[2] = s->pts[i + 1][c + 1];
-            pts[3] = s->pts[i + 1][c];
+        for (seg = 0; seg < 12; seg++) {
+            pts[0] = s->pts[i][seg];
+            pts[1] = s->pts[i][seg + 1];
+            pts[2] = s->pts[i + 1][seg + 1];
+            pts[3] = s->pts[i + 1][seg];
             math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
-                s16 u_col = (c * 0x40) / 12;
+                s16 u_col = (seg * 0x40) / 12;
                 q.q.v[0].color.r = w->cr[j];
                 q.q.v[0].color.g = w->cg[j];
                 q.q.v[0].color.b = w->cb[j];
