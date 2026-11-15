@@ -16,69 +16,69 @@ typedef struct FxRibScratch {
 
 static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
 {
-    s32 p26;
-    s32 a;
-    s32 b;
-    s32 t;
-    s32 t4;
+    s32 dead_ang;
+    s32 rise;
+    s32 spread;
+    s32 progress;
+    s32 fade_left;
     s32 i;
-    s32 p22;
-    s32 p21;
-    s32 p20;
-    f32 fa;
-    f32 fb;
-    f32 k;
+    s32 wob_seed;
+    s32 elev_seed;
+    s32 turn_seed;
+    f32 lift;
+    f32 pt_xz;
+    f32 wobble;
 
-    p22 = 0x5423;
-    p21 = 0x5863;
-    p20 = 0x2356;
-    for (i = 0, p26 = 0; i < 32; i++, p26 += 0x3832) {
-        t = w->prog[i];
-        a = t;
-        b = t - 0x4000;
-        if (t > 0x4000) {
-            a = 0x4000;
-        } else if (t <= 0) {
-            a = 0;
+    wob_seed = 0x5423;
+    elev_seed = 0x5863;
+    turn_seed = 0x2356;
+    for (i = 0, dead_ang = 0; i < 32; i++, dead_ang += 0x3832) {
+        progress = w->prog[i];
+        rise = progress;
+        spread = progress - 0x4000;
+        if (progress > 0x4000) {
+            rise = 0x4000;
+        } else if (progress <= 0) {
+            rise = 0;
         }
-        if (b > 0x4000) {
-            b = 0x4000;
-        } else if (b <= 0) {
-            b = 0;
+        if (spread > 0x4000) {
+            spread = 0x4000;
+        } else if (spread <= 0) {
+            spread = 0;
         }
-        if (a < 0x4000) {
+        if (rise < 0x4000) {
             s->pts[i].x = 0.0f;
-            s->pts[i].y = (s->len * (f32)a) / 16384.0f;
-            s->pts[i].z = -w->kd8 * math_sin(a * 4);
+            s->pts[i].y = (s->len * (f32)rise) / 16384.0f;
+            s->pts[i].z = -w->kd8 * math_sin(rise * 4);
         } else {
-            fa = (w->kf4 * (f32)b / 16384.0f) * math_sin(p21 + 0x4000);
-            fb = (w->kf4 * (f32)b / 16384.0f) * math_sin(p21);
-            s->pts[i].x = fb * math_sin(p20);
-            s->pts[i].y = s->len + fa;
-            s->pts[i].z = fb * math_sin(p20 + 0x4000);
+            lift = (w->kf4 * (f32)spread / 16384.0f) * math_sin(elev_seed + 0x4000);
+            pt_xz = (w->kf4 * (f32)spread / 16384.0f) * math_sin(elev_seed);
+            s->pts[i].x = pt_xz * math_sin(turn_seed);
+            s->pts[i].y = s->len + lift;
+            s->pts[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         }
-        k = ((f32)a * (w->kdc * math_sin(p22))) / 16384.0f;
-        if (a < 0x4000) {
-            s->rad[i][0] = k + (w->ke0 + ((w->ke8 * (f32)a) / 16384.0f));
-            s->rad[i][1] = k + (w->ke4 + ((w->kec * (f32)a) / 16384.0f));
+        wobble = ((f32)rise * (w->kdc * math_sin(wob_seed))) / 16384.0f;
+        if (rise < 0x4000) {
+            s->rad[i][0] = wobble + (w->ke0 + ((w->ke8 * (f32)rise) / 16384.0f));
+            s->rad[i][1] = wobble + (w->ke4 + ((w->kec * (f32)rise) / 16384.0f));
         } else {
-            s->rad[i][0] = k + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
-            s->rad[i][1] = k + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)b) / 16384.0f))));
+            s->rad[i][0] = wobble + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)spread) / 16384.0f))));
+            s->rad[i][1] = wobble + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)spread) / 16384.0f))));
         }
-        math_sin(p26);
-        math_sin(p26 + 0x4000);
-        if (b < 0x2000) {
+        math_sin(dead_ang);
+        math_sin(dead_ang + 0x4000);
+        if (spread < 0x2000) {
             s->ca[i] = w->col[3];
             s->cb[i] = w->col[7];
             s->cc[i] = w->col[11];
         } else {
-            t4 = 0x4000 - b;
-            s->ca[i] = (w->col[3] * t4) / 8192;
-            s->cb[i] = (w->col[7] * t4) / 8192;
-            s->cc[i] = (w->col[11] * t4) / 8192;
+            fade_left = 0x4000 - spread;
+            s->ca[i] = (w->col[3] * fade_left) / 8192;
+            s->cb[i] = (w->col[7] * fade_left) / 8192;
+            s->cc[i] = (w->col[11] * fade_left) / 8192;
         }
-        p22 += 0x5853;
-        p21 += 0x2358;
-        p20 += 0x5358;
+        wob_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

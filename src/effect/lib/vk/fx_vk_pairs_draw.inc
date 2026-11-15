@@ -4,17 +4,17 @@
  */
 static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
 {
-    s32 tc;
+    s32 slot;
     FxQuadT q;
     Vec out[4];
     FxPrim1 dead;
     GfxOT* ot;
-    f32 zr[2];
-    Vec pp[2];
-    f32 v1;
-    f32 u1;
-    f32 v0;
-    f32 u0;
+    f32 seg_depth[2];
+    Vec seg_view[2];
+    f32 v_bot;
+    f32 u_right;
+    f32 v_top;
+    f32 u_left;
     s32 i;
     u8 cr;
     u8 cg;
@@ -22,7 +22,7 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     u8 ca;
 
     ot = gfx_get_ot();
-    tc = w->cur;
+    slot = w->cur;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -37,19 +37,19 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    v1 = (f32)(w->cy2 + w->ch2) / w->th2;
-    u0 = (f32)w->cx2 / w->tw2;
-    u1 = (f32)(w->cx2 + w->cw2) / w->tw2;
-    v0 = (f32)w->cy2 / w->th2;
+    v_bot = (f32)(w->cy2 + w->ch2) / w->th2;
+    u_left = (f32)w->cx2 / w->tw2;
+    u_right = (f32)(w->cx2 + w->cw2) / w->tw2;
+    v_top = (f32)w->cy2 / w->th2;
     prim_set_tex_keep_mode(&q.q.hdr, w->tex[4], 0);
-    q.q.v[0].uv.u = u0;
-    q.q.v[0].uv.v = v0;
-    q.q.v[1].uv.u = u1;
-    q.q.v[1].uv.v = v0;
-    q.q.v[2].uv.u = u1;
-    q.q.v[2].uv.v = v1;
-    q.q.v[3].uv.u = u0;
-    q.q.v[3].uv.v = v1;
+    q.q.v[0].uv.u = u_left;
+    q.q.v[0].uv.v = v_top;
+    q.q.v[1].uv.u = u_right;
+    q.q.v[1].uv.v = v_top;
+    q.q.v[2].uv.u = u_right;
+    q.q.v[2].uv.v = v_bot;
+    q.q.v[3].uv.u = u_left;
+    q.q.v[3].uv.v = v_bot;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
@@ -86,16 +86,16 @@ static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = ca;
-            math_world_to_view(&s->pair[i][0], w->mtx[tc], &dead.pos, &zr[0]);
-            pp[0] = dead.pos;
-            math_world_to_view(&s->pair[i][1], w->mtx[tc], &dead.pos, &zr[1]);
-            pp[1] = dead.pos;
-            fx_strip_quad(out, pp[0], pp[1], zr, s->pair_size[i], 0.7f * s->pair_size[i]);
+            math_world_to_view(&s->pair[i][0], w->mtx[slot], &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
+            math_world_to_view(&s->pair[i][1], w->mtx[slot], &dead.pos, &seg_depth[1]);
+            seg_view[1] = dead.pos;
+            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, s->pair_size[i], 0.7f * s->pair_size[i]);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

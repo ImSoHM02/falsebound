@@ -9,14 +9,14 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxArcScratch sc;
-    Vec d0;
+    Vec span;
     HSD_LightPointDesc desc;
-    Vec b;
-    Vec a;
+    Vec beam_dst;
+    Vec beam_src;
     GXColor col;
     s32 j;
     s32 slot;
-    s32 h;
+    s32 model;
     s32 k;
     s32 n;
     s32 m;
@@ -24,25 +24,25 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
     sc.src = ctl->src;
     ctl->pos = ctl->src;
     sc.dst = ctl->dst;
-    PSVECSubtract(&ctl->dst, &ctl->src, &d0);
+    PSVECSubtract(&ctl->dst, &ctl->src, &span);
     PSVECSubtract(&ctl->dst, &ctl->pos, &sc.dir);
     w->p0 = ctl->pos;
     sc.len = PSVECMag(&sc.dir);
-    a = sc.src;
-    b = sc.dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_src = sc.src;
+    beam_dst = sc.dst;
+    fx_beam_aim(ctl, &beam_src, &beam_dst);
     fx_beam_mtx(ctl);
-    h = effect_get_arg_c();
+    model = effect_get_arg_c();
     for (j = 0, n = 1; j < 6; j++, n += 2) {
-        battle_model_attach_pos(h, n, &w->a[j]);
-        battle_model_attach_pos(h, n + 1, &w->b[j]);
+        battle_model_attach_pos(model, n, &w->a[j]);
+        battle_model_attach_pos(model, n + 1, &w->b[j]);
     }
     fx_arc_place(ctl, w, &sc);
     slot = 1;
     for (j = 0; j < w->nids; j++) {
         m = FX_MOD(w->frame + (j + 7) * 0x11, w->nids);
         for (k = 0; k < 2; k++, slot++) {
-            battle_model_set_attach_joint(h, slot, w->ids[m][k]);
+            battle_model_set_attach_joint(model, slot, w->ids[m][k]);
             if (slot == 0xC) {
                 break;
             }

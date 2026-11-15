@@ -11,7 +11,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
 {
     FxCh125Scratch sc;
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 d[2];
+    f32 end_depth[2];
     GfxOT* ot;
     s32 fin;
     s32 n;
@@ -30,10 +30,10 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &d[0]);
-    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &d[1]);
-    if (d[0] < d[1]) {
-        w->depth = d[0];
+    math_world_to_view(&ctl->src, ctl->view, &dead.pos, &end_depth[0]);
+    math_world_to_view(&ctl->dst, ctl->view, &dead.pos, &end_depth[1]);
+    if (end_depth[0] < end_depth[1]) {
+        w->depth = end_depth[0];
     } else {
         w->depth = 0.0f;
     }

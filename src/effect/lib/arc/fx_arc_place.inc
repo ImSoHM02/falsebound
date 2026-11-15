@@ -7,38 +7,38 @@
  */
 static void fx_arc_place(FxWaveCtl* ctl, FxArcWork* w, FxArcScratch* s)
 {
-    Vec d;
-    Vec v1;
-    Vec v2;
+    Vec span;
+    Vec wob1;
+    Vec wob2;
     s32 j;
     s32 i;
-    s32 p;
+    s32 wob_seed;
 
     for (j = 0; j < 6; j++) {
-        PSVECSubtract(&w->b[j], &w->a[j], &d);
-        p = j * 0x9235 + w->frame * 0x3553;
+        PSVECSubtract(&w->b[j], &w->a[j], &span);
+        wob_seed = j * 0x9235 + w->frame * 0x3553;
         for (i = 0; i <= 24; i++) {
-            s->pts[j][i].x = d.x * (f32)i / 24.0f;
-            s->pts[j][i].y = d.y * (f32)i / 24.0f;
-            s->pts[j][i].z = d.z * (f32)i / 24.0f;
+            s->pts[j][i].x = span.x * (f32)i / 24.0f;
+            s->pts[j][i].y = span.y * (f32)i / 24.0f;
+            s->pts[j][i].z = span.z * (f32)i / 24.0f;
             PSVECAdd(&w->a[j], &s->pts[j][i], &s->pts[j][i]);
             if (j % 2 != 0) {
-                v1.x = 1.5f * math_sin(-(p + i * 0x1C86));
-                v1.y = 1.5f * math_sin(-(p + i * 0x2186));
-                v1.z = 1.5f * math_sin(-(p + i * 0x1D87));
-                v2.x = 0.6f * math_sin(-(p + i * 0x6850));
-                v2.y = 0.6f * math_sin(-(p + i * 0x5730));
-                v2.z = 0.6f * math_sin(-(p + i * 0x7820));
+                wob1.x = 1.5f * math_sin(-(wob_seed + i * 0x1C86));
+                wob1.y = 1.5f * math_sin(-(wob_seed + i * 0x2186));
+                wob1.z = 1.5f * math_sin(-(wob_seed + i * 0x1D87));
+                wob2.x = 0.6f * math_sin(-(wob_seed + i * 0x6850));
+                wob2.y = 0.6f * math_sin(-(wob_seed + i * 0x5730));
+                wob2.z = 0.6f * math_sin(-(wob_seed + i * 0x7820));
             } else {
-                v1.x = 1.5f * math_sin(p + i * 0x1C86);
-                v1.y = 1.5f * math_sin(p + i * 0x2186);
-                v1.z = 1.5f * math_sin(p + i * 0x1D87);
-                v2.x = 0.6f * math_sin(p + i * 0x6850);
-                v2.y = 0.6f * math_sin(p + i * 0x6850);
-                v2.z = 0.6f * math_sin(p + i * 0x7820);
+                wob1.x = 1.5f * math_sin(wob_seed + i * 0x1C86);
+                wob1.y = 1.5f * math_sin(wob_seed + i * 0x2186);
+                wob1.z = 1.5f * math_sin(wob_seed + i * 0x1D87);
+                wob2.x = 0.6f * math_sin(wob_seed + i * 0x6850);
+                wob2.y = 0.6f * math_sin(wob_seed + i * 0x6850);
+                wob2.z = 0.6f * math_sin(wob_seed + i * 0x7820);
             }
-            PSVECAdd(&v1, &s->pts[j][i], &s->pts[j][i]);
-            PSVECAdd(&v2, &s->pts[j][i], &s->pts[j][i]);
+            PSVECAdd(&wob1, &s->pts[j][i], &s->pts[j][i]);
+            PSVECAdd(&wob2, &s->pts[j][i], &s->pts[j][i]);
         }
     }
 }

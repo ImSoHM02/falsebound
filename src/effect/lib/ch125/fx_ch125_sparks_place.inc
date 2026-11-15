@@ -8,67 +8,67 @@
  */
 static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s)
 {
-    s32 t;
+    s32 progress;
     s32 e;
-    s32 r;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    s32 tk;
+    s32 ramp;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    s32 spin;
     s32 boost;
     s32 ang;
     f32 rad;
-    f32 sy;
-    f32 sx;
-    f32 sx2;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 pt_xz2;
 
-    tk = w->place_spin * w->frame;
+    spin = w->place_spin * w->frame;
     boost = ((0x80 - w->scol[3]) * w->boost) / 16384;
     for (e = 0; e < 100; e++) {
-        t = w->sprog[e];
-        if (t <= 0) {
-            t = 0;
+        progress = w->sprog[e];
+        if (progress <= 0) {
+            progress = 0;
             w->spos[e] = ctl->src;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
         if (w->stage < 2) {
-            r = 0x4000 - t;
+            ramp = 0x4000 - progress;
             w->spos[e] = ctl->src;
         } else {
-            r = t;
+            ramp = progress;
         }
         if (w->sflag[e] != 0) {
-            rad = w->k2b3c + w->k2b40 * w->k2b44 * math_sin(r);
+            rad = w->k2b3c + w->k2b40 * w->k2b44 * math_sin(ramp);
         } else {
-            rad = w->k2b3c + w->k2b40 * math_sin(r);
+            rad = w->k2b3c + w->k2b40 * math_sin(ramp);
         }
         if (w->stage >= 2) {
-            sy = 10.0f * math_sin(t);
+            pt_y = 10.0f * math_sin(progress);
         } else {
-            sy = rad * math_sin(a + 0x4000);
+            pt_y = rad * math_sin(elev_seed + 0x4000);
         }
-        sx = rad * math_sin(a);
-        s->sscale[e] = w->k2b48 + math_sin(r) * (w->k2b4c + w->k2b50 * math_sin(c));
-        ang = b + tk;
-        s->spos[e].x = sx * math_sin(ang);
-        s->spos[e].y = sy;
-        s->spos[e].z = sx * math_sin(ang + 0x4000);
+        pt_xz = rad * math_sin(elev_seed);
+        s->sscale[e] = w->k2b48 + math_sin(ramp) * (w->k2b4c + w->k2b50 * math_sin(size_seed));
+        ang = turn_seed + spin;
+        s->spos[e].x = pt_xz * math_sin(ang);
+        s->spos[e].y = pt_y;
+        s->spos[e].z = pt_xz * math_sin(ang + 0x4000);
         PSVECAdd(&w->spos[e], &s->spos[e], &s->spos[e]);
         if (e % 2 != 0) {
-            sx2 = 1.5f * sx;
-            s->spos2[e].x = sx2 * math_sin(ang + 0x6563);
-            s->spos2[e].y = 1.5f * sy;
-            s->spos2[e].z = sx2 * math_sin(ang + 0xA563);
+            pt_xz2 = 1.5f * pt_xz;
+            s->spos2[e].x = pt_xz2 * math_sin(ang + 0x6563);
+            s->spos2[e].y = 1.5f * pt_y;
+            s->spos2[e].z = pt_xz2 * math_sin(ang + 0xA563);
             PSVECAdd(&w->spos[e], &s->spos2[e], &s->spos2[e]);
         }
-        if (r < 0x2000) {
+        if (ramp < 0x2000) {
             s->salpha[e] = w->scol[3] + boost;
         } else {
-            s->salpha[e] = ((0x4000 - r) * (w->scol[3] + boost)) / 8192;
+            s->salpha[e] = ((0x4000 - ramp) * (w->scol[3] + boost)) / 8192;
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }
