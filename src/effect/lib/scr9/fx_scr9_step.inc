@@ -31,21 +31,21 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxScr9Scratch sc;
     HSD_LightPointDesc desc;
-    Vec pb;
-    Vec pa;
-    Vec d;
+    Vec to;
+    Vec from;
+    Vec path;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx base_mtx;
+    Mtx rot_mtx;
     GXColor col;
-    f32 len;
+    f32 flat_len;
     GfxOT* ot;
     s32 done;
     s32 cnt;
     s32 i;
-    s32 fin;
+    s32 finished;
 
     ot = gfx_get_ot();
     done = 0;
@@ -56,35 +56,35 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     }
     PSVECSubtract(&w->b, &w->a, &w->dir);
     sc.len = PSVECMag(&w->dir);
-    pa = w->a;
-    pb = w->b;
-    PSVECSubtract(&pb, &pa, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    from = w->a;
+    to = w->b;
+    PSVECSubtract(&to, &from, &path);
+    flat_len = fx_sqrtf(path.x * path.x + path.z * path.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(flat_len, path.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(path.x, path.z) / 3.1415927f);
     ctl->rz = 0;
     ctl->pos = w->a;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
     if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
+        PSMTXCopy(ctl->base, base_mtx);
         if (ctl->flags & 2) {
-            math_mtx_scale_apply(m1, &ctl->scale);
+            math_mtx_scale_apply(base_mtx, &ctl->scale);
         }
-        math_mtx_translate_apply(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
+        math_mtx_translate_apply(base_mtx, &ctl->pos);
+        PSMTXConcat(ctl->view, base_mtx, ctl->full);
         if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
+            MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, rot_mtx, ctl->full);
         }
     } else {
-        PSMTXCopy(ctl->view, m3);
+        PSMTXCopy(ctl->view, view_mtx);
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
+        math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(view_mtx, srt_mtx, ctl->full);
     }
     ctl->flags = 0;
     gfx_queue_tex_capture(3, ot, -1);
@@ -151,7 +151,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
             }
         }
     }
-    fin = 0;
+    finished = 0;
     if (w->stage >= 1) {
         for (i = 0; i < 8; i++) {
             w->prog8[i] += w->rate8;
@@ -160,12 +160,12 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
                     w->prog8[i] -= 0x4000;
                     w->org8[i] = ctl->src;
                 } else {
-                    fin++;
+                    finished++;
                     w->prog8[i] = 0x4000;
                 }
             }
         }
-        if (fin == 8) {
+        if (finished == 8) {
             done = 1;
         }
     }

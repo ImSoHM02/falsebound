@@ -7,8 +7,8 @@
  */
 static inline void fx_cam_shake_step(FxCamShake* s)
 {
-    Vec sv;
-    f32 d;
+    Vec shifted;
+    f32 shift;
     s32 tick;
 
     if (s->life == 0) {
@@ -29,16 +29,16 @@ static inline void fx_cam_shake_step(FxCamShake* s)
                 if (s->factor != 0.0f) {
                     s->amp = s->amp * s->factor;
                 }
-                d = -s->amp;
+                shift = -s->amp;
             } else {
-                d = s->amp;
+                shift = s->amp;
             }
-            sv = s->eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = s->interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            shifted = s->eye;
+            shifted.y += shift;
+            cam_set_eye(-1, &shifted);
+            shifted = s->interest;
+            shifted.y += shift;
+            cam_set_interest(-1, &shifted);
         }
     }
 }

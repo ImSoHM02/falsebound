@@ -42,45 +42,45 @@ static void fx_b19_grid_place(void* unused, FxB19GridWork* w, FxB19GridScratch* 
     f32 x0 = -hx;
     f32 sx = 2.0f * hx;
     f32 sy = 2.0f * hy;
-    f32 a = w->amp * math_sin(w->k_fc);
+    f32 shake_r = w->amp * math_sin(w->k_fc);
     s32 i;
-    s32 c1 = 0x5863;
-    s32 c2 = 0x2356;
-    f32 b;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    f32 wave_amp;
     f32 y;
-    f32 f;
+    f32 flat;
     s32 j;
-    s32 c3;
-    Vec d;
-    Vec e;
+    s32 wave_angle;
+    Vec shake;
+    Vec wave_off;
 
-    b = w->amp2 * math_sin(w->prog + 0x4000);
+    wave_amp = w->amp2 * math_sin(w->prog + 0x4000);
     s->org = w->org;
     s->hx = w->hx;
     s->hy = w->hy;
     s->alpha = (w->amax * w->prog) / 16384;
     for (i = 0; i <= 12; i++) {
-        c3 = w->seed + 0x5358;
-        for (j = 0; j <= 12; j++, c3 += 0x3869) {
+        wave_angle = w->seed + 0x5358;
+        for (j = 0; j <= 12; j++, wave_angle += 0x3869) {
             s->pts[i][j].x = x0 + (sx * (f32)i) / 12.0f;
             s->pts[i][j].y = hy - (sy * (f32)j) / 12.0f;
             s->pts[i][j].z = 0.0f;
             if (w->mode > 1) {
-                y = a * math_sin(c1 + 0x4000);
-                f = a * math_sin(c1);
-                d.x = f * math_sin(c2);
-                d.y = y;
-                d.z = f * math_sin(c2 + 0x4000);
-                PSVECAdd(&d, &s->pts[i][j], &s->pts[i][j]);
+                y = shake_r * math_sin(tilt + 0x4000);
+                flat = shake_r * math_sin(tilt);
+                shake.x = flat * math_sin(turn);
+                shake.y = y;
+                shake.z = flat * math_sin(turn + 0x4000);
+                PSVECAdd(&shake, &s->pts[i][j], &s->pts[i][j]);
             }
             if (w->wave != 0) {
-                e.x = 0.0f;
-                e.y = b * math_sin(c3);
-                e.z = 0.0f;
-                PSVECAdd(&e, &s->pts[i][j], &s->pts[i][j]);
+                wave_off.x = 0.0f;
+                wave_off.y = wave_amp * math_sin(wave_angle);
+                wave_off.z = 0.0f;
+                PSVECAdd(&wave_off, &s->pts[i][j], &s->pts[i][j]);
             }
-            c1 += 0x2358;
-            c2 += 0x5358;
+            tilt += 0x2358;
+            turn += 0x5358;
         }
     }
     w->cell.x = sx / 12.0f;

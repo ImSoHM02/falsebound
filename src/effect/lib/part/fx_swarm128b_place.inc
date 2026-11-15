@@ -34,47 +34,47 @@ static void fx_swarm128b_place(void* unused, FxSwarm128bWork* w, FxSwarm128bScra
 {
     f32 zero = 0.0f;
     s32 i;
-    s32 p;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    f32 r;
+    s32 progress;
+    s32 tilt;
+    s32 turn;
+    s32 wob_angle;
+    f32 radius;
     f32 y;
     f32 x;
-    f32 f1;
-    f32 f2;
+    f32 swell;
+    f32 glow_size;
 
-    a1 = 0x5863;
-    a2 = 0x2356;
-    a3 = 0x5423;
+    tilt = 0x5863;
+    turn = 0x2356;
+    wob_angle = 0x5423;
     for (i = 0; i < 128; i++) {
-        p = w->prog[i];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p <= 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->org[i] = s->start;
         }
         if (w->flag[i] != 0) {
-            r = w->k3dc0 + (w->k3dc4 * w->k3dc8 * math_sin(p));
+            radius = w->k3dc0 + (w->k3dc4 * w->k3dc8 * math_sin(progress));
         } else {
-            r = w->k3dc0 + (w->k3dc4 * math_sin(p));
+            radius = w->k3dc0 + (w->k3dc4 * math_sin(progress));
         }
-        y = r * math_sin(a1 + 0x4000);
-        x = r * math_sin(a1);
-        f2 = w->k3dd4 * math_sin(a3);
-        f2 = w->k3dd0 + f2;
-        f1 = math_sin(p);
-        f1 = f1 * f2;
-        s->size[i] = w->k3dcc + f1;
-        s->pts[i].x = x * math_sin(a2);
+        y = radius * math_sin(tilt + 0x4000);
+        x = radius * math_sin(tilt);
+        glow_size = w->k3dd4 * math_sin(wob_angle);
+        glow_size = w->k3dd0 + glow_size;
+        swell = math_sin(progress);
+        swell = swell * glow_size;
+        s->size[i] = w->k3dcc + swell;
+        s->pts[i].x = x * math_sin(turn);
         s->pts[i].y = y;
-        s->pts[i].z = x * math_sin(a2 + 0x4000);
+        s->pts[i].z = x * math_sin(turn + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
-        if (p < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - p)) / 8192;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
         if (w->k3da8 != zero) {
             if (w->frame % 2 != 0) {
@@ -82,8 +82,8 @@ static void fx_swarm128b_place(void* unused, FxSwarm128bWork* w, FxSwarm128bScra
                 s->alpha[i] *= 0.7f;
             }
         }
-        a3 += 0x5853;
-        a1 += 0x2358;
-        a2 += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }

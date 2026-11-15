@@ -28,16 +28,16 @@ static void fx_pulses4_step_r1(void* unused, FxPulses4StepR1Work* w, void* scrat
     f32 zero = 0.0f;
     s32 lim = w->lap + 0x4000;
     s32 i;
-    Vec off;
+    Vec offset;
 
     for (i = 0; i < 4; i++) {
-        off.x = w->k * math_sin(i * 0x5357);
-        off.y = w->k * math_sin(i * 0x3862 + 0x4000);
-        off.z = zero;
+        offset.x = w->k * math_sin(i * 0x5357);
+        offset.y = w->k * math_sin(i * 0x3862 + 0x4000);
+        offset.z = zero;
         if (w->prog[i] <= 0) {
             w->start[i] = w->src;
             w->end[i] = w->dst;
-            PSVECAdd(&w->end[i], &off, &w->end[i]);
+            PSVECAdd(&w->end[i], &offset, &w->end[i]);
             w->prog[i] = w->prog[i] + w->rate;
         } else if (w->prog[i] < lim) {
             w->prog[i] = w->prog[i] + w->rate;
@@ -52,7 +52,7 @@ static void fx_pulses4_step_r1(void* unused, FxPulses4StepR1Work* w, void* scrat
             }
             w->start[i] = w->src;
             w->end[i] = w->dst;
-            PSVECAdd(&w->end[i], &off, &w->end[i]);
+            PSVECAdd(&w->end[i], &offset, &w->end[i]);
         }
     }
 }

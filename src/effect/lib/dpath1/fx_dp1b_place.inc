@@ -7,47 +7,47 @@ static void fx_dp1b_place(void* unused, FxDP1bWork* w, FxDP1bScratch* s)
 {
     f32 zero = 0.0f;
     s32 i;
-    s32 q;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 wob_angle = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
+    f32 glow_span;
 
     for (i = 0; i < 128; i++) {
-        q = w->prog[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->org[i] = w->src;
         }
-        f = w->kA * math_sin(q);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        m = w->kB * math_sin(c1);
-        m = w->kC + m;
-        f = math_sin(q);
-        f = f * m;
-        s->size[i] = f;
-        s->pts[i].x = h * math_sin(c2);
-        s->pts[i].y = g;
-        s->pts[i].z = h * math_sin(c2 + 0x4000);
+        tmp = w->kA * math_sin(progress);
+        lift = tmp * math_sin(tilt + 0x4000);
+        flat = tmp * math_sin(tilt);
+        glow_span = w->kB * math_sin(wob_angle);
+        glow_span = w->kC + glow_span;
+        tmp = math_sin(progress);
+        tmp = tmp * glow_span;
+        s->size[i] = tmp;
+        s->pts[i].x = flat * math_sin(turn);
+        s->pts[i].y = lift;
+        s->pts[i].z = flat * math_sin(turn + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->col[3];
         } else {
-            s->alpha[i] = (w->col[3] * (0x4000 - q)) / 8192;
+            s->alpha[i] = (w->col[3] * (0x4000 - progress)) / 8192;
         }
         if (w->flicker != zero) {
             if (w->frame % 2 != 0) {
                 s->size[i] *= 1.4f;
             }
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }

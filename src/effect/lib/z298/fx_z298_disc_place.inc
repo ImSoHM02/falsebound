@@ -5,31 +5,31 @@
  */
 static void fx_z298_disc_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
-    f32 r;
-    f32 sc = 1.0f;
-    s32 ofs = 0;
+    f32 ring_r;
+    f32 wob_scale = 1.0f;
+    s32 phase = 0;
     int n;
     int k;
     int j;
-    s32 a;
+    s32 angle;
 
     if (w->frame % 2 != 0) {
-        ofs = w->dphase;
-        sc = w->dwob;
+        phase = w->dphase;
+        wob_scale = w->dwob;
     }
     w->dcenter = s->org;
     for (n = 0; n < 1; n++) {
-        r = (w->drad * (f32)w->dprog) / 16384.0f;
+        ring_r = (w->drad * (f32)w->dprog) / 16384.0f;
         for (k = 0; k < 2; k++) {
             if (k != 0) {
-                r *= w->dscale;
-                s->drad2[n] = r;
+                ring_r *= w->dscale;
+                s->drad2[n] = ring_r;
             }
-            r *= sc;
+            ring_r *= wob_scale;
             for (j = 0; j <= 0x10; j++) {
-                a = ofs + (j * 0x10000) / 16;
-                s->dsn[k][j] = r * math_sin(a);
-                s->dcs[k][j] = r * math_sin(a + 0x4000);
+                angle = phase + (j * 0x10000) / 16;
+                s->dsn[k][j] = ring_r * math_sin(angle);
+                s->dcs[k][j] = ring_r * math_sin(angle + 0x4000);
             }
         }
     }

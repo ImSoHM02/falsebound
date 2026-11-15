@@ -6,18 +6,18 @@
  */
 static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
 {
-    f32 r0;
-    f32 r1;
-    f32 ra;
-    f32 rb;
-    u32 ph;
+    f32 poly_max;
+    f32 tex_max;
+    f32 poly_r;
+    f32 tex_r;
+    u32 phase;
     s32 j; /* the shell alpha, then the ring counter */
     s32 i;
-    s32 ang2;
+    s32 tex_angle;
     s32 k; /* the ramp counter, then the point's angle */
 
-    r0 = (w->f21dc * (f32)w->s21e4) / 16384.0f;
-    r1 = (w->f21e0 * (f32)w->s21e4) / 16384.0f;
+    poly_max = (w->f21dc * (f32)w->s21e4) / 16384.0f;
+    tex_max = (w->f21e0 * (f32)w->s21e4) / 16384.0f;
     for (k = 0; k < 17; k++) {
         if (k < 8) {
             w->ramp[k] = (w->shell_col[3] * w->tc8) / 16384;
@@ -27,16 +27,16 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
         }
     }
     for (j = 0; j < 16; j++) {
-        ph = j * 0x1435;
-        ra = r0 * (f32)(j + 1) / 16.0f;
-        rb = r1 * (f32)(j + 1) / 16.0f;
+        phase = j * 0x1435;
+        poly_r = poly_max * (f32)(j + 1) / 16.0f;
+        tex_r = tex_max * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             k = (i << 16) / 32;
-            ang2 = (s32)((f32)k + (f32)w->s21d0 * math_sin(ph));
-            w->ta[j][i] = ra * math_sin(k + 0x4000);
-            w->tb[j][i] = ra * math_sin(k);
-            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
-            w->td[j][i] = rb * math_sin(ang2);
+            tex_angle = (s32)((f32)k + (f32)w->s21d0 * math_sin(phase));
+            w->ta[j][i] = poly_r * math_sin(k + 0x4000);
+            w->tb[j][i] = poly_r * math_sin(k);
+            w->tc[j][i] = tex_r * math_sin(tex_angle + 0x4000);
+            w->td[j][i] = tex_r * math_sin(tex_angle);
         }
     }
     s->org.x = 0.0f;

@@ -7,66 +7,66 @@
  */
 static void fx_fs9_c_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)
 {
-    Vec d;
-    Vec off;
+    Vec line;
+    Vec offset;
     Vec base;
     s32 j;
     s32 i;
-    s32 c1 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 q;
-    s32 g;
-    f32 r;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 progress;
+    s32 grow;
+    f32 radius;
     f32 y;
-    f32 h;
+    f32 flat;
 
-    PSVECSubtract(&w->p1, &w->p0, &d);
+    PSVECSubtract(&w->p1, &w->p0, &line);
     for (i = 0; i < 16; i++) {
-        g = w->c_grow - (i * 0x4000) / 16;
-        if (g < 0) {
-            g = 0;
-        } else if (g > 0x4000) {
-            g = 0x4000;
+        grow = w->c_grow - (i * 0x4000) / 16;
+        if (grow < 0) {
+            grow = 0;
+        } else if (grow > 0x4000) {
+            grow = 0x4000;
         }
-        off.x = (d.x * (f32)g) / 16384.0f;
-        off.y = (d.y * (f32)g) / 16384.0f;
-        off.z = (d.z * (f32)g) / 16384.0f;
-        PSVECAdd(&off, &w->p0, &base);
+        offset.x = (line.x * (f32)grow) / 16384.0f;
+        offset.y = (line.y * (f32)grow) / 16384.0f;
+        offset.z = (line.z * (f32)grow) / 16384.0f;
+        PSVECAdd(&offset, &w->p0, &base);
         for (j = 0; j < 10; j++) {
-            q = w->c_prog[i][j];
-            if (q <= 0) {
-                q = 0;
+            progress = w->c_prog[i][j];
+            if (progress <= 0) {
+                progress = 0;
                 w->c_live[i][j] = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
             if (w->c_live[i][j] == 0) {
                 w->c_start[i][j] = base;
                 w->c_live[i][j] = 1;
             }
-            r = w->c_wob0 + (w->c_wob1 * (f32)q) / 16384.0f;
-            y = r * math_sin(c1 + 0x4000);
-            h = r * math_sin(c1);
-            off.x = h * math_sin(c2);
-            off.y = y;
-            off.z = h * math_sin(c2 + 0x4000);
-            PSVECAdd(&off, &w->c_start[i][j], &s->c_pos[i][j]);
-            s->c_pos[i][j].y = s->c_pos[i][j].y + 4.0f * math_sin(q);
-            s->c_size[i][j] = w->c_size0 + (w->c_size1 * (f32)q) / 16384.0f;
-            if (q < 0x2000) {
+            radius = w->c_wob0 + (w->c_wob1 * (f32)progress) / 16384.0f;
+            y = radius * math_sin(tilt + 0x4000);
+            flat = radius * math_sin(tilt);
+            offset.x = flat * math_sin(turn);
+            offset.y = y;
+            offset.z = flat * math_sin(turn + 0x4000);
+            PSVECAdd(&offset, &w->c_start[i][j], &s->c_pos[i][j]);
+            s->c_pos[i][j].y = s->c_pos[i][j].y + 4.0f * math_sin(progress);
+            s->c_size[i][j] = w->c_size0 + (w->c_size1 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 s->c_alpha[i][j] = w->c_col[3];
             } else {
-                s->c_alpha[i][j] = (w->c_col[3] * (0x4000 - q)) / 8192;
+                s->c_alpha[i][j] = (w->c_col[3] * (0x4000 - progress)) / 8192;
             }
-            c1 += 0x2358;
-            c2 += 0x5358;
+            tilt += 0x2358;
+            turn += 0x5358;
             s->c2_pos[i][j] = s->c_pos[i][j];
-            s->c2_pos[i][j].y = s->c2_pos[i][j].y + 8.0f * math_sin(q);
-            s->c2_size[i][j] = w->c2_size0 + (w->c2_size1 * (f32)q) / 16384.0f;
-            if (q < 0x2000) {
+            s->c2_pos[i][j].y = s->c2_pos[i][j].y + 8.0f * math_sin(progress);
+            s->c2_size[i][j] = w->c2_size0 + (w->c2_size1 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 s->c2_alpha[i][j] = w->c2_col[3];
             } else {
-                s->c2_alpha[i][j] = (w->c2_col[3] * (0x4000 - q)) / 8192;
+                s->c2_alpha[i][j] = (w->c2_col[3] * (0x4000 - progress)) / 8192;
             }
         }
     }

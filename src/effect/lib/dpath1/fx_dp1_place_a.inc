@@ -6,49 +6,49 @@
  */
 static void fx_dp1_place_a(FxOrb64Ctl* host, FxDP1Work* w, FxDPathScratch* s)
 {
-    s32 q;
+    s32 progress;
     s32 i;
-    s32 k;
-    f32 rb;
-    f32 rad;
-    f32 g;
-    f32 ku;
-    Vec d;
-    Vec off;
+    s32 wob_angle;
+    f32 swell;
+    f32 spread;
+    f32 glow_span;
+    f32 wob_k;
+    Vec path;
+    Vec target;
 
-    ku = w->kU;
-    k = 0x5423;
+    wob_k = w->kU;
+    wob_angle = 0x5423;
     for (i = 0; i < 256; i++) {
-        q = w->prog[i];
+        progress = w->prog[i];
         if (w->mode == 0) {
-            g = w->kT + ku * math_sin(k);
-            rb = math_sin(q + 0x4000);
-            rb = (1.0f - rb) * g;
-            rad = math_sin(i * 0x3358) * (w->kR * (1.0f - math_sin(q + 0x4000)));
+            glow_span = w->kT + wob_k * math_sin(wob_angle);
+            swell = math_sin(progress + 0x4000);
+            swell = (1.0f - swell) * glow_span;
+            spread = math_sin(i * 0x3358) * (w->kR * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            g = w->kT + ku * math_sin(k);
-            rb = math_sin(q);
-            rb *= g;
-            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
+            glow_span = w->kT + wob_k * math_sin(wob_angle);
+            swell = math_sin(progress);
+            swell *= glow_span;
+            spread = math_sin(i * 0x3358) * (w->kR * math_sin(progress));
         } else {
-            g = w->kT + ku * math_sin(k);
-            rb = ((f32)q * g) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
+            glow_span = w->kT + wob_k * math_sin(wob_angle);
+            swell = ((f32)progress * glow_span) / 16384.0f;
+            spread = math_sin(i * 0x3358) * (w->kR * math_sin(progress));
         }
-        off.x = rad * math_sin(i * 0x865);
-        off.y = rad * math_sin(i * 0x865 + 0x4000);
-        off.z = 0.0f;
-        if (q <= 0) {
+        target.x = spread * math_sin(i * 0x865);
+        target.y = spread * math_sin(i * 0x865 + 0x4000);
+        target.z = 0.0f;
+        if (progress <= 0) {
             w->start[i] = host->src;
         }
-        PSVECAdd(&w->end, &off, &off);
-        PSVECSubtract(&off, &w->start[i], &d);
-        s->pts[i].x = (d.x * (f32)q) / 16384.0f;
-        s->pts[i].y = (d.y * (f32)q) / 16384.0f;
-        s->pts[i].z = (d.z * (f32)q) / 16384.0f;
-        s->size[i] = w->kS + rb;
+        PSVECAdd(&w->end, &target, &target);
+        PSVECSubtract(&target, &w->start[i], &path);
+        s->pts[i].x = (path.x * (f32)progress) / 16384.0f;
+        s->pts[i].y = (path.y * (f32)progress) / 16384.0f;
+        s->pts[i].z = (path.z * (f32)progress) / 16384.0f;
+        s->size[i] = w->kS + swell;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         s->alpha[i] = w->col[3];
-        k += 0x5853;
+        wob_angle += 0x5853;
     }
 }

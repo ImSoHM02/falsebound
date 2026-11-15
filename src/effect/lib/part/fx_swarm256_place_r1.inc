@@ -30,45 +30,45 @@ typedef struct FxSwarm256PlaceR1Scratch {
 static void fx_swarm256_place_r1(void* unused, FxSwarm256PlaceR1Work* w, FxSwarm256PlaceR1Scratch* s)
 {
     s32 i;
-    s32 p;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    f32 r;
+    s32 progress;
+    s32 tilt;
+    s32 turn;
+    s32 wob_angle;
+    f32 radius;
     f32 y;
     f32 x;
-    f32 f1;
-    f32 f2;
+    f32 swell;
+    f32 glow_size;
 
-    a1 = 0x5863;
-    a2 = 0x2356;
-    a3 = 0x5423;
+    tilt = 0x5863;
+    turn = 0x2356;
+    wob_angle = 0x5423;
     for (i = 0; i < 128; i++) {
-        p = w->prog[i];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p <= 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->out[i] = w->pos;
         }
-        r = w->k24cc * math_sin(p);
-        y = r * math_sin(a1 + 0x4000);
-        x = r * math_sin(a1);
-        f2 = w->k24d0 * math_sin(a3);
-        f2 = w->k24d4 + f2;
-        f1 = math_sin(p);
-        s->size[i] = f1 * f2;
-        s->pts[i].x = x * math_sin(a2);
+        radius = w->k24cc * math_sin(progress);
+        y = radius * math_sin(tilt + 0x4000);
+        x = radius * math_sin(tilt);
+        glow_size = w->k24d0 * math_sin(wob_angle);
+        glow_size = w->k24d4 + glow_size;
+        swell = math_sin(progress);
+        s->size[i] = swell * glow_size;
+        s->pts[i].x = x * math_sin(turn);
         s->pts[i].y = y;
-        s->pts[i].z = x * math_sin(a2 + 0x4000);
+        s->pts[i].z = x * math_sin(turn + 0x4000);
         PSVECAdd(&w->out[i], &s->pts[i], &s->pts[i]);
-        if (p < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - p)) / 8192;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
-        a3 += 0x5853;
-        a1 += 0x2358;
-        a2 += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }

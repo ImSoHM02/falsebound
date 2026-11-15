@@ -8,13 +8,13 @@
  */
 static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
 {
-    FxMbScratch sc;
-    Vec b;
-    Vec a;
+    FxMbScratch scratch;
+    Vec to;
+    Vec from;
     GfxOT* ot;
     s32 i;
-    s32 l;
-    f32 fa;
+    s32 light_lv;
+    f32 step_x;
 
     ot = gfx_get_ot();
     w->src = ctl->src;
@@ -23,47 +23,47 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
         w->a = ctl->src;
     }
     PSVECSubtract(&w->b, &w->a, &w->dir);
-    sc.len = PSVECMag(&w->dir);
-    a = w->a;
-    b = w->b;
-    fx_beam_aim(ctl, &a, &b);
+    scratch.len = PSVECMag(&w->dir);
+    from = w->a;
+    to = w->b;
+    fx_beam_aim(ctl, &from, &to);
     ctl->pos = w->b;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->view);
-    fa = (w->dir.x * (f32)w->tc0) / 16384.0f;
-    sc.pos.x = w->a.x + fa;
-    sc.pos.y = w->a.y + ((w->dir.y * (f32)w->tc0) / 16384.0f) + w->f273c * math_sin(w->tc0 * 4);
-    sc.pos.z = w->a.z + ((w->dir.z * (f32)w->tc0) / 16384.0f);
-    fx_band2b_place(ctl, (struct FxBand2bWork*)w, (struct FxBand2bScratch*)&sc);
-    fx_orbit64b_place_r3(ctl, (struct FxOrbit64bPlaceR3Work*)w, (struct FxOrbit64bPlaceR3Scratch*)&sc);
-    fx_mb_place(ctl, w, &sc);
-    fx_motes128e_place(ctl, (struct FxMotes128eWork*)w, (struct FxMotes128eScratch*)&sc);
-    fx_disc_draw_r1((struct FxOrbView*)ctl, (struct FxDiscDrawR1Work*)w, (struct FxDiscDrawR1Scratch*)&sc);
-    fx_orbit64_draw_r2((FxWaveHost230*)ctl, (struct FxOrbit64DrawR2Work*)w, (struct FxOrbit64DrawR2Scratch*)&sc);
-    fx_swarm128g_draw((FxWaveHost230*)ctl, (struct FxSwarm128gDrawWork*)w, (struct FxSwarm128gDrawScratch*)&sc);
-    fx_mb_draw(ctl, w, &sc);
+    step_x = (w->dir.x * (f32)w->tc0) / 16384.0f;
+    scratch.pos.x = w->a.x + step_x;
+    scratch.pos.y = w->a.y + ((w->dir.y * (f32)w->tc0) / 16384.0f) + w->f273c * math_sin(w->tc0 * 4);
+    scratch.pos.z = w->a.z + ((w->dir.z * (f32)w->tc0) / 16384.0f);
+    fx_band2b_place(ctl, (struct FxBand2bWork*)w, (struct FxBand2bScratch*)&scratch);
+    fx_orbit64b_place_r3(ctl, (struct FxOrbit64bPlaceR3Work*)w, (struct FxOrbit64bPlaceR3Scratch*)&scratch);
+    fx_mb_place(ctl, w, &scratch);
+    fx_motes128e_place(ctl, (struct FxMotes128eWork*)w, (struct FxMotes128eScratch*)&scratch);
+    fx_disc_draw_r1((struct FxOrbView*)ctl, (struct FxDiscDrawR1Work*)w, (struct FxDiscDrawR1Scratch*)&scratch);
+    fx_orbit64_draw_r2((FxWaveHost230*)ctl, (struct FxOrbit64DrawR2Work*)w, (struct FxOrbit64DrawR2Scratch*)&scratch);
+    fx_swarm128g_draw((FxWaveHost230*)ctl, (struct FxSwarm128gDrawWork*)w, (struct FxSwarm128gDrawScratch*)&scratch);
+    fx_mb_draw(ctl, w, &scratch);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
-        l = w->light;
+        light_lv = w->light;
         if (w->stage >= 5) {
             ctl->running = 1;
         }
         if (w->stage < 5) {
-            l += w->light_rate;
-            if (w->light_max <= l) {
-                l = w->light_max;
+            light_lv += w->light_rate;
+            if (w->light_max <= light_lv) {
+                light_lv = w->light_max;
             }
         } else if (0xFFFF <= w->stage) {
-            l -= w->light_rate;
-            if (l <= 0) {
-                l = 0;
+            light_lv -= w->light_rate;
+            if (light_lv <= 0) {
+                light_lv = 0;
                 ctl->running = 0;
             }
         }
-        w->light = l;
+        w->light = light_lv;
         if (w->stage >= 2) {
             w->s274c += w->r2750;
         }

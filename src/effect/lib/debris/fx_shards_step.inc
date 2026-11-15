@@ -9,8 +9,8 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
     Mtx mvp;
     Mtx view;
     Mtx m;
-    FxTriC q;
-    Vec c[4];
+    FxTriC tri;
+    Vec corners[4];
     f32 depth[4];
     s32 i;
     s32 tick;
@@ -43,45 +43,45 @@ static s32 fx_shards_step(FxShard* f, GfxOT* ot, s32 count)
         math_mtx_euler(m, &f->rot);
         math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
-        q.hdr.flags = 3;
-        q.hdr.tag = 0x40;
-        q.hdr.count_m1 = 2;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x999B;
-        q.hdr.next = NULL;
-        prim_set_blend_mode(&q.hdr, f->blend);
-        prim_set_mtx(&q.hdr, 1);
+        tri.hdr.flags = 3;
+        tri.hdr.tag = 0x40;
+        tri.hdr.count_m1 = 2;
+        tri.hdr.tex_layers = 0;
+        tri.hdr.vtx_prog = 0x999B;
+        tri.hdr.next = NULL;
+        prim_set_blend_mode(&tri.hdr, f->blend);
+        prim_set_mtx(&tri.hdr, 1);
         s = s / 5.0f;
-        q.color = f->color;
-        c[0].x = 0.0f;
-        c[0].y = 5.0f * s;
-        c[1].x = 4.0f * s;
-        c[1].y = -3.0f * s;
-        c[2].x = -4.0f * s;
-        c[2].y = -3.0f * s;
-        c[3].z = 0.0f;
-        c[2].z = 0.0f;
-        c[1].z = 0.0f;
-        c[0].z = 0.0f;
-        if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
-            q.color = f->color;
-            if ((q.pos[0].x - q.pos[2].x) * (q.pos[1].y - q.pos[2].y) - (q.pos[1].x - q.pos[2].x) * (q.pos[0].y - q.pos[2].y) > 0.0f) {
+        tri.color = f->color;
+        corners[0].x = 0.0f;
+        corners[0].y = 5.0f * s;
+        corners[1].x = 4.0f * s;
+        corners[1].y = -3.0f * s;
+        corners[2].x = -4.0f * s;
+        corners[2].y = -3.0f * s;
+        corners[3].z = 0.0f;
+        corners[2].z = 0.0f;
+        corners[1].z = 0.0f;
+        corners[0].z = 0.0f;
+        if (math_prim_to_view(corners, mvp, &tri.hdr, depth) != 0) {
+            tri.color = f->color;
+            if ((tri.pos[0].x - tri.pos[2].x) * (tri.pos[1].y - tri.pos[2].y) - (tri.pos[1].x - tri.pos[2].x) * (tri.pos[0].y - tri.pos[2].y) > 0.0f) {
                 if (f->blend == 2) {
-                    q.color.r = q.color.r >> 2;
-                    q.color.g = q.color.g >> 2;
-                    q.color.b = q.color.b >> 2;
-                    q.color.a = q.color.a >> 2;
+                    tri.color.r = tri.color.r >> 2;
+                    tri.color.g = tri.color.g >> 2;
+                    tri.color.b = tri.color.b >> 2;
+                    tri.color.a = tri.color.a >> 2;
                 } else {
-                    q.color.r = (q.color.r & 0x7F) << 1;
-                    q.color.g = (q.color.g & 0x7F) << 1;
-                    q.color.b = (q.color.b & 0x7F) << 1;
-                    q.color.a = (q.color.a & 0x7F) << 1;
+                    tri.color.r = (tri.color.r & 0x7F) << 1;
+                    tri.color.g = (tri.color.g & 0x7F) << 1;
+                    tri.color.b = (tri.color.b & 0x7F) << 1;
+                    tri.color.a = (tri.color.a & 0x7F) << 1;
                 }
             }
             if (f->flags & 0x80) {
-                gfx_submit(&q.hdr, ot, 0);
+                gfx_submit(&tri.hdr, ot, 0);
             } else {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&tri.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

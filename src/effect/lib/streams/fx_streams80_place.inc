@@ -9,87 +9,87 @@ static void fx_streams80_place(void* unused, FxStreamsWork* w, FxStreamsScratch*
 {
     f32 k = w->k_s;
     s32 i;
-    s32 n;
+    s32 lap;
     s32 j;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 b1;
-    s32 b2;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 ang;
-    s32 a;
-    s32 q;
-    s32 p0;
-    s32 r;
-    f32 f;
-    f32 g;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 wave_d;
+    s32 turn_base;
+    s32 angle;
+    s32 progress;
+    s32 head_prog;
+    s32 remain;
+    f32 tmp;
+    f32 lift;
     Vec pt;
-    Vec cam;
+    Vec eye_ang;
 
-    cam_get_eye_angles(&cam);
+    cam_get_eye_angles(&eye_ang);
     for (i = 0; i < 80; i++) {
-        n = w->laps_s[i];
-        q = w->prog_s[i];
-        t24 = i * 0x5863 + n * 0x7863;
-        t23 = i * 0x2356 + n * 0x7956;
-        t22 = i * 0x5423 + n * 0x7623;
-        p0 = w->prog_s[i];
-        if (p0 <= 0) {
-            p0 = 0;
-        } else if (p0 > 0x4000) {
-            p0 = 0x4000;
+        lap = w->laps_s[i];
+        progress = w->prog_s[i];
+        turn_seed = i * 0x5863 + lap * 0x7863;
+        tilt_seed = i * 0x2356 + lap * 0x7956;
+        wave_seed = i * 0x5423 + lap * 0x7623;
+        head_prog = w->prog_s[i];
+        if (head_prog <= 0) {
+            head_prog = 0;
+        } else if (head_prog > 0x4000) {
+            head_prog = 0x4000;
         }
         for (j = 0; j <= 6; j++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            r = 0x4000 - q;
-            f = (w->k_s * (f32)r) / 16384.0f;
-            b1 = t22 + q * 6;
-            v1 = (s32)(1792.0f * math_sin(b1));
-            b2 = t22 + (q << 5);
-            v2 = (s32)(336.0f * math_sin(b2));
-            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
-            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
+            remain = 0x4000 - progress;
+            tmp = (w->k_s * (f32)remain) / 16384.0f;
+            wave_ang1 = wave_seed + progress * 6;
+            wave_a = (s32)(1792.0f * math_sin(wave_ang1));
+            wave_ang2 = wave_seed + (progress << 5);
+            wave_b = (s32)(336.0f * math_sin(wave_ang2));
+            wave_c = (s32)(1536.0f * math_sin(wave_ang1 + 0x4000));
+            wave_d = (s32)(336.0f * math_sin(wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
-                v4 = -v4;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
+                wave_d = -wave_d;
             }
-            if (t24 % 0x10000 <= 0x1000) {
-                ang = t24 + t23 % 0x3000;
-            } else if (t24 % 0x10000 > 0x7000 && t24 % 0x10000 < 0x9000) {
-                ang = t24 + t23 % 0x3000;
+            if (turn_seed % 0x10000 <= 0x1000) {
+                turn_base = turn_seed + tilt_seed % 0x3000;
+            } else if (turn_seed % 0x10000 > 0x7000 && turn_seed % 0x10000 < 0x9000) {
+                turn_base = turn_seed + tilt_seed % 0x3000;
             } else {
-                ang = t24;
+                turn_base = turn_seed;
             }
-            a = ang + v1 + v2;
-            g = f * math_sin(a + 0x4000);
-            f = f * math_sin(a);
-            a = t23 + v3 + v4;
-            pt.x = f * math_sin(a);
-            pt.y = g;
-            pt.z = f * math_sin(a + 0x4000);
-            s->pts_s[i][j].x = (s->dir.x * (f32)r) / 16384.0f;
-            s->pts_s[i][j].y = (s->dir.y * (f32)r) / 16384.0f;
-            s->pts_s[i][j].z = (s->dir.z * (f32)r) / 16384.0f;
+            angle = turn_base + wave_a + wave_b;
+            lift = tmp * math_sin(angle + 0x4000);
+            tmp = tmp * math_sin(angle);
+            angle = tilt_seed + wave_c + wave_d;
+            pt.x = tmp * math_sin(angle);
+            pt.y = lift;
+            pt.z = tmp * math_sin(angle + 0x4000);
+            s->pts_s[i][j].x = (s->dir.x * (f32)remain) / 16384.0f;
+            s->pts_s[i][j].y = (s->dir.y * (f32)remain) / 16384.0f;
+            s->pts_s[i][j].z = (s->dir.z * (f32)remain) / 16384.0f;
             s->lag_s[i][j] = 4.0f;
             PSVECAdd(&w->org_s, &pt, &s->pts_s[i][j]);
-            q -= w->lag_s;
+            progress -= w->lag_s;
         }
-        if (p0 < 0x800) {
-            s->alpha_s[i] = w->col_s[3] * p0 / 2048;
-        } else if (p0 < 0x3000) {
+        if (head_prog < 0x800) {
+            s->alpha_s[i] = w->col_s[3] * head_prog / 2048;
+        } else if (head_prog < 0x3000) {
             s->alpha_s[i] = w->col_s[3];
         } else {
-            s->alpha_s[i] = w->col_s[3] * (0x4000 - p0) / 4096;
+            s->alpha_s[i] = w->col_s[3] * (0x4000 - head_prog) / 4096;
         }
     }
 }

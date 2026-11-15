@@ -14,8 +14,8 @@ static s32 fx_z267_init(void* unused0, s32 unused1, FxZ267Work* w)
     s32 k;
     s32 j;
     u32 i;
-    f32 r;
-    u8 c;
+    f32 ring_r;
+    u8 shell_a;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -89,19 +89,19 @@ static s32 fx_z267_init(void* unused0, s32 unused1, FxZ267Work* w)
         if (k < 8) {
             w->ramp[k] = w->shell_col[3];
         } else {
-            c = w->shell_col[3];
-            w->ramp[k] = c - (c * (k - 8)) / 8;
+            shell_a = w->shell_col[3];
+            w->ramp[k] = shell_a - (shell_a * (k - 8)) / 8;
         }
     }
     w->fade_c = 0;
     w->rate_c = 0x400;
     for (k = 0; k < 2; k++) {
-        r = 150.0f + 32.0f * (f32)k;
+        ring_r = 150.0f + 32.0f * (f32)k;
         for (j = 0; j <= 24; j++) {
             s32 a = (j << 16) / 24;
-            w->outer[k][j].x = r * math_sin(a);
+            w->outer[k][j].x = ring_r * math_sin(a);
             w->outer[k][j].y = 0.0f;
-            w->outer[k][j].z = r * math_sin(a + 0x4000);
+            w->outer[k][j].z = ring_r * math_sin(a + 0x4000);
         }
     }
     for (i = 0; i < 12; i++) {

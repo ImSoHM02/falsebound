@@ -7,49 +7,49 @@
 static void fx_b178_sparks_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {
     int i;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 wob_angle = 0x5423;
     s32 spin;
     s32 boost;
-    s32 p;
-    s32 bb;
-    s32 q;
-    f32 r;
+    s32 progress;
+    s32 spun_turn;
+    s32 remain;
+    f32 radius;
     f32 y;
-    f32 h;
+    f32 flat;
 
     spin = w->sturn * w->frame;
     boost = ((0x80 - w->scol[3]) * w->sfade) / 16384;
     for (i = 0; i < 192; i++) {
-        p = w->sprog[i];
-        if (p <= 0) {
-            p = 0;
+        progress = w->sprog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->spos[i] = w->src;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        q = 0x4000 - p;
+        remain = 0x4000 - progress;
         if (w->sflag[i] != 0) {
-            r = w->srad0 + w->srad1 * w->srad3 * math_sin(q);
+            radius = w->srad0 + w->srad1 * w->srad3 * math_sin(remain);
         } else {
-            r = w->srad0 + w->srad1 * math_sin(q);
+            radius = w->srad0 + w->srad1 * math_sin(remain);
         }
-        y = r * math_sin(a + 0x4000);
-        h = r * math_sin(a);
-        s->ssize[i] = w->ssize0 + math_sin(q) * (w->ssize1 + w->ssize2 * math_sin(c));
-        bb = b + spin;
-        s->spos[i].x = h * math_sin(bb);
-        s->spos[i].y = h * math_sin(bb + 0x4000);
+        y = radius * math_sin(tilt + 0x4000);
+        flat = radius * math_sin(tilt);
+        s->ssize[i] = w->ssize0 + math_sin(remain) * (w->ssize1 + w->ssize2 * math_sin(wob_angle));
+        spun_turn = turn + spin;
+        s->spos[i].x = flat * math_sin(spun_turn);
+        s->spos[i].y = flat * math_sin(spun_turn + 0x4000);
         s->spos[i].z = y;
         PSVECAdd(&w->spos[i], &s->spos[i], &s->spos[i]);
-        if (q < 0x2000) {
+        if (remain < 0x2000) {
             s->salpha[i] = w->scol[3] + boost;
         } else {
-            s->salpha[i] = ((0x4000 - q) * (w->scol[3] + boost)) / 8192;
+            s->salpha[i] = ((0x4000 - remain) * (w->scol[3] + boost)) / 8192;
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }

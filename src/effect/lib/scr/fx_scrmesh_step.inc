@@ -57,14 +57,14 @@ static void fx_scrgrid_draw(void* unused, struct FxScrGridWork* w, struct FxScrG
 
 static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
 {
-    FxScrMeshScratch sc;
-    Vec b;
-    Vec a;
+    FxScrMeshScratch scratch;
+    Vec to;
+    Vec from;
     FxPrim1 dead;
-    f32 d[2];
+    f32 depth[2];
     GfxOT* ot;
     s32 i;
-    s32 fin;
+    s32 finished;
     s32 done;
 
     ot = gfx_get_ot();
@@ -75,19 +75,19 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
         w->src = ctl->src;
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
-    sc.len = PSVECMag(&w->dir);
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    scratch.len = PSVECMag(&w->dir);
+    from = w->src;
+    to = w->dst;
+    fx_beam_aim(ctl, &from, &to);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
-    sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
-    sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
-    sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
+    scratch.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
+    scratch.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
+    scratch.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -95,29 +95,29 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&w->src, ctl->view, &dead.pos, &d[0]);
-    math_world_to_view(&w->dst, ctl->view, &dead.pos, &d[1]);
-    if (d[0] < d[1]) {
-        w->prio = d[0];
+    math_world_to_view(&w->src, ctl->view, &dead.pos, &depth[0]);
+    math_world_to_view(&w->dst, ctl->view, &dead.pos, &depth[1]);
+    if (depth[0] < depth[1]) {
+        w->prio = depth[0];
     } else {
         w->prio = 0.0f;
     }
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbit64b_place(ctl, (struct FxOrbit64bWork*)w, (struct FxOrbit64bScratch*)&sc);
-    fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&sc);
-    fx_wave_pair(ctl, (struct FxWavePairWork*)w, (struct FxWavePairScratch*)&sc);
-    fx_helix64_place(ctl, (struct FxHelix64Work*)w, (struct FxHelix64Scratch*)&sc);
-    fx_swarm128_place(ctl, (struct FxSwarm128Work*)w, (struct FxSwarm128Scratch*)&sc);
-    fx_swarm128b_place(ctl, (struct FxSwarm128bWork*)w, (struct FxSwarm128bScratch*)&sc);
-    fx_model8_mtx(ctl, (struct FxModel8Work*)w, (struct FxModel8Scratch*)&sc);
-    fx_scrband_draw((FxWaveHost230*)ctl, (struct FxScrBandWork*)w, (struct FxScrBandScratch*)&sc);
-    fx_helix64_draw((FxWaveHost230*)ctl, (struct FxHelix64DrawWork*)w, (struct FxHelix64Scratch*)&sc);
-    fx_orbit64b_draw((FxWaveHost230*)ctl, (struct FxOrbit64bDrawWork*)w, (struct FxOrbit64bScratch*)&sc);
-    fx_swarm128_draw((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork*)w, (struct FxSwarm128Scratch*)&sc);
+    fx_orbit64b_place(ctl, (struct FxOrbit64bWork*)w, (struct FxOrbit64bScratch*)&scratch);
+    fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&scratch);
+    fx_wave_pair(ctl, (struct FxWavePairWork*)w, (struct FxWavePairScratch*)&scratch);
+    fx_helix64_place(ctl, (struct FxHelix64Work*)w, (struct FxHelix64Scratch*)&scratch);
+    fx_swarm128_place(ctl, (struct FxSwarm128Work*)w, (struct FxSwarm128Scratch*)&scratch);
+    fx_swarm128b_place(ctl, (struct FxSwarm128bWork*)w, (struct FxSwarm128bScratch*)&scratch);
+    fx_model8_mtx(ctl, (struct FxModel8Work*)w, (struct FxModel8Scratch*)&scratch);
+    fx_scrband_draw((FxWaveHost230*)ctl, (struct FxScrBandWork*)w, (struct FxScrBandScratch*)&scratch);
+    fx_helix64_draw((FxWaveHost230*)ctl, (struct FxHelix64DrawWork*)w, (struct FxHelix64Scratch*)&scratch);
+    fx_orbit64b_draw((FxWaveHost230*)ctl, (struct FxOrbit64bDrawWork*)w, (struct FxOrbit64bScratch*)&scratch);
+    fx_swarm128_draw((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork*)w, (struct FxSwarm128Scratch*)&scratch);
     fx_swarm128_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128DrawR3Work*)w,
-                        (struct FxSwarm128DrawR3Scratch*)&sc);
-    fx_model8_draw(ctl, (struct FxModel8DrawWork*)w, (struct FxModel8Scratch*)&sc);
-    fx_scrgrid_draw(ctl, (struct FxScrGridWork*)w, (struct FxScrGridScratch*)&sc);
+                        (struct FxSwarm128DrawR3Scratch*)&scratch);
+    fx_model8_draw(ctl, (struct FxModel8DrawWork*)w, (struct FxModel8Scratch*)&scratch);
+    fx_scrgrid_draw(ctl, (struct FxScrGridWork*)w, (struct FxScrGridScratch*)&scratch);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->prio));
     if (w->stage >= 0) {
         for (i = 0; i < 128; i++) {
@@ -206,7 +206,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
             if (w->pc[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
                     w->pc[i] -= 0x4000;
-                    w->posc[i] = sc.head;
+                    w->posc[i] = scratch.head;
                     if (w->stage >= 5) {
                         w->lapc[i] = 1;
                     }
@@ -231,7 +231,7 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
             }
         }
     }
-    fin = 0;
+    finished = 0;
     if (w->stage >= 5) {
         if (w->stage < 0xFFFF) {
             ctl->running = 1;
@@ -243,12 +243,12 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
                     w->pd[i] -= 0x4000;
                     w->posd[i] = ctl->p2;
                 } else {
-                    fin++;
+                    finished++;
                     w->pd[i] = 0x4000;
                 }
             }
         }
-        if (fin == 8) {
+        if (finished == 8) {
             done = 1;
         }
     }

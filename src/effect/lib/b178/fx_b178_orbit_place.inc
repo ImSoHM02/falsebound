@@ -8,74 +8,74 @@ static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {
     f32 orad = w->orad;
     Vec pt;
-    Vec c;
-    Vec cam;
+    Vec center;
+    Vec eye_ang;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 b1;
-    s32 b2;
-    s32 v4;
-    s32 q;
-    s32 n;
-    s32 ang;
-    s32 a;
-    s32 ca;
-    f32 f;
-    f32 g;
-    f32 r;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 wave_d;
+    s32 progress;
+    s32 lap;
+    s32 turn_base;
+    s32 angle;
+    s32 place_ang;
+    f32 flat;
+    f32 lift;
+    f32 radius;
 
-    cam_get_eye_angles(&cam);
+    cam_get_eye_angles(&eye_ang);
     for (i = 0; i < 40; i++) {
-        q = w->oprog[i];
-        n = w->olaps[i];
-        r = 1000.0f + 5000.0f * math_sin(i * 0x3368);
-        t24 = i * 0x5863 + n * 0x7863;
-        t23 = i * 0x2356 + n * 0x7956;
-        t22 = i * 0x5423 + n * 0x7623;
-        ca = t23 + n;
-        c.x = w->dst.x + r * math_sin(ca);
-        c.y = w->dst.y;
-        c.z = w->dst.z + r * math_sin(ca + 0x4000);
+        progress = w->oprog[i];
+        lap = w->olaps[i];
+        radius = 1000.0f + 5000.0f * math_sin(i * 0x3368);
+        turn_seed = i * 0x5863 + lap * 0x7863;
+        tilt_seed = i * 0x2356 + lap * 0x7956;
+        wave_seed = i * 0x5423 + lap * 0x7623;
+        place_ang = tilt_seed + lap;
+        center.x = w->dst.x + radius * math_sin(place_ang);
+        center.y = w->dst.y;
+        center.z = w->dst.z + radius * math_sin(place_ang + 0x4000);
         for (k = 0; k <= 6; k++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            r = (orad * (f32)q) / 16384.0f;
-            b1 = t22 + q * 6;
-            v1 = (s32)(1792.0f * math_sin(b1));
-            b2 = t22 + (q << 5);
-            v2 = (s32)(336.0f * math_sin(b2));
-            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
-            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
+            radius = (orad * (f32)progress) / 16384.0f;
+            wave_ang1 = wave_seed + progress * 6;
+            wave_a = (s32)(1792.0f * math_sin(wave_ang1));
+            wave_ang2 = wave_seed + (progress << 5);
+            wave_b = (s32)(336.0f * math_sin(wave_ang2));
+            wave_c = (s32)(1536.0f * math_sin(wave_ang1 + 0x4000));
+            wave_d = (s32)(336.0f * math_sin(wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
-                v4 = -v4;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
+                wave_d = -wave_d;
             }
-            if (t24 % 0x8000 != 0) {
-                ang = t24 + t23 % 0x3000;
+            if (turn_seed % 0x8000 != 0) {
+                turn_base = turn_seed + tilt_seed % 0x3000;
             } else {
-                ang = t24;
+                turn_base = turn_seed;
             }
-            a = ang + v1 + v2;
-            g = r * math_sin(a);
-            f = r * math_sin(a + 0x4000);
-            a = t23 + v3 + v4;
-            pt.x = f * math_sin(a);
-            pt.y = g;
-            pt.z = f * math_sin(a + 0x4000);
+            angle = turn_base + wave_a + wave_b;
+            lift = radius * math_sin(angle);
+            flat = radius * math_sin(angle + 0x4000);
+            angle = tilt_seed + wave_c + wave_d;
+            pt.x = flat * math_sin(angle);
+            pt.y = lift;
+            pt.z = flat * math_sin(angle + 0x4000);
             s->osize[i][k] = 4.0f;
-            PSVECAdd(&c, &pt, &s->opts[i][k]);
-            q -= w->olag;
+            PSVECAdd(&center, &pt, &s->opts[i][k]);
+            progress -= w->olag;
         }
         if (w->oprog[i] < 0x3000) {
             s->oalpha[i] = w->ocol[3];

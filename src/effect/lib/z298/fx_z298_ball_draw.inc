@@ -6,48 +6,48 @@
  */
 static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
-    FxQuadT q;
+    FxQuadT quad;
     Vec out[4];
-    FxPrim1 p2;
-    Vec pv[2];
-    f32 zr[2];
+    FxPrim1 dead;
+    Vec ends[2];
+    f32 depth[2];
     GfxOT* ot;
-    f32 w1;
-    f32 w2;
+    f32 width0;
+    f32 width1;
     int i;
     int j;
 
     ot = gfx_get_ot();
-    p2.hdr.flags = 0;
-    p2.hdr.tag = 0x28;
-    p2.hdr.count_m1 = 0;
-    p2.hdr.tex_layers = 0;
-    p2.hdr.vtx_prog = 0x9B;
-    p2.hdr.next = NULL;
-    prim_set_mtx(&p2.hdr, 1);
-    q.q.hdr.flags = 0x886;
-    q.q.hdr.tag = 0x78;
-    q.q.hdr.count_m1 = 3;
-    q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    q.q.hdr.next = NULL;
-    prim_set_mtx(&q.q.hdr, 1);
-    prim_set_tex_keep_mode(&q.q.hdr, w->tex[1], 0);
-    q.q.v[0].uv.u = 0.0f;
-    q.q.v[0].uv.v = 0.0f;
-    q.q.v[1].uv.u = 1.0f;
-    q.q.v[1].uv.v = 0.0f;
-    q.q.v[2].uv.u = 1.0f;
-    q.q.v[2].uv.v = 1.0f;
-    q.q.v[3].uv.u = 0.0f;
-    q.q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.q.hdr, 1);
-    prim_set_flag_bits(&q.q.hdr, 0x40000);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
+    quad.q.hdr.flags = 0x886;
+    quad.q.hdr.tag = 0x78;
+    quad.q.hdr.count_m1 = 3;
+    quad.q.hdr.tex_layers = 0;
+    quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    quad.q.hdr.next = NULL;
+    prim_set_mtx(&quad.q.hdr, 1);
+    prim_set_tex_keep_mode(&quad.q.hdr, w->tex[1], 0);
+    quad.q.v[0].uv.u = 0.0f;
+    quad.q.v[0].uv.v = 0.0f;
+    quad.q.v[1].uv.u = 1.0f;
+    quad.q.v[1].uv.v = 0.0f;
+    quad.q.v[2].uv.u = 1.0f;
+    quad.q.v[2].uv.v = 1.0f;
+    quad.q.v[3].uv.u = 0.0f;
+    quad.q.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&quad.q.hdr, 1);
+    prim_set_flag_bits(&quad.q.hdr, 0x40000);
     for (j = 0; j < 1; j++) {
         if (w->bprog > 0) {
-            pv[0] = s->bcenter[j];
-            w1 = s->bw1;
-            w2 = s->bw2;
+            ends[0] = s->bcenter[j];
+            width0 = s->bw1;
+            width1 = s->bw2;
             for (i = 0; i < 48; i++) {
                 u8 r0 = w->bcol0[0];
                 u8 g0 = w->bcol0[1];
@@ -57,29 +57,29 @@ static void fx_z298_ball_draw(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
                 u8 g1 = w->bcol1[1];
                 u8 b1 = w->bcol1[2];
 
-                q.q.v[0].color.r = r0;
-                q.q.v[0].color.g = g0;
-                q.q.v[0].color.b = b0;
-                q.q.v[0].color.a = a0;
-                q.q.v[1].color.r = r0;
-                q.q.v[1].color.g = g0;
-                q.q.v[1].color.b = b0;
-                q.q.v[1].color.a = a0;
-                q.q.v[2].color.r = r1;
-                q.q.v[2].color.g = g1;
-                q.q.v[2].color.b = b1;
-                q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = r1;
-                q.q.v[3].color.g = g1;
-                q.q.v[3].color.b = b1;
-                q.q.v[3].color.a = 0;
-                pv[1] = s->bpts[j][i];
-                fx_strip_quad(out, pv[0], pv[1], zr, w1, w2);
-                q.q.v[0].pos = out[0];
-                q.q.v[1].pos = out[1];
-                q.q.v[2].pos = out[2];
-                q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, 0);
+                quad.q.v[0].color.r = r0;
+                quad.q.v[0].color.g = g0;
+                quad.q.v[0].color.b = b0;
+                quad.q.v[0].color.a = a0;
+                quad.q.v[1].color.r = r0;
+                quad.q.v[1].color.g = g0;
+                quad.q.v[1].color.b = b0;
+                quad.q.v[1].color.a = a0;
+                quad.q.v[2].color.r = r1;
+                quad.q.v[2].color.g = g1;
+                quad.q.v[2].color.b = b1;
+                quad.q.v[2].color.a = 0;
+                quad.q.v[3].color.r = r1;
+                quad.q.v[3].color.g = g1;
+                quad.q.v[3].color.b = b1;
+                quad.q.v[3].color.a = 0;
+                ends[1] = s->bpts[j][i];
+                fx_strip_quad(out, ends[0], ends[1], depth, width0, width1);
+                quad.q.v[0].pos = out[0];
+                quad.q.v[1].pos = out[1];
+                quad.q.v[2].pos = out[2];
+                quad.q.v[3].pos = out[3];
+                gfx_submit(&quad.q.hdr, ot, 0);
             }
         }
     }

@@ -9,34 +9,34 @@
 static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w)
 {
     FxPath2Scratch sc;
-    Vec d;
+    Vec seg_dir;
     s32 i;
     s32 j;
     s32 k;
     s32 q;
-    s32 t;
+    s32 seg_t;
     s32 seg;
-    s32 fin;
+    s32 finished;
     s32 done;
 
     gfx_get_ot();
-    t = w->t;
-    fin = 0;
+    seg_t = w->t;
+    finished = 0;
     seg = w->seg;
     w->v7c = ctl->src;
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    if (seg_t < 0) {
+        seg_t = 0;
+    } else if (seg_t > 0x4000) {
+        seg_t = 0x4000;
     }
     if (ctl->nb <= 1) {
         w->cur = w->bpos[0];
         w->nseg = 1;
     } else {
-        PSVECSubtract(&w->bpos[seg + 1], &w->bpos[seg], &d);
-        w->cur.x = d.x * (f32)t / 16384.0f;
-        w->cur.y = d.y * (f32)t / 16384.0f;
-        w->cur.z = d.z * (f32)t / 16384.0f;
+        PSVECSubtract(&w->bpos[seg + 1], &w->bpos[seg], &seg_dir);
+        w->cur.x = seg_dir.x * (f32)seg_t / 16384.0f;
+        w->cur.y = seg_dir.y * (f32)seg_t / 16384.0f;
+        w->cur.z = seg_dir.z * (f32)seg_t / 16384.0f;
         PSVECAdd(&w->bpos[seg], &w->cur, &w->cur);
         if (w->moving != 0) {
             w->t += w->rate;
@@ -88,7 +88,7 @@ static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w)
         w->sub = 1;
     }
     if (done >= 0x80) {
-        fin = 1;
+        finished = 1;
         w->sub = 2;
     }
     if (w->sub >= 1) {
@@ -107,7 +107,7 @@ static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w)
             }
         }
         if (ctl->nb * 0x12 <= done) {
-            fin++;
+            finished++;
             w->sub = 3;
         }
         done = 0;
@@ -119,7 +119,7 @@ static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w)
                 for (q = 0; q < 6; q++) {
                     w->prog_c[j][k][q] += w->rate_c;
                     if (w->prog_c[j][k][q] >= 0x4000) {
-                        if (fin < 2) {
+                        if (finished < 2) {
                             w->prog_c[j][k][q] -= 0x4000;
                             w->live_c[j][k][q] = 0;
                         } else {
@@ -131,11 +131,11 @@ static void fx_path2_update(FxOrb64Ctl* ctl, s32 cmd, FxPath2Work* w)
             }
         }
         if (ctl->nb * 0x6C <= done) {
-            fin++;
+            finished++;
         }
     }
     w->frame++;
-    if (fin == 3) {
+    if (finished == 3) {
         w->stage = 0x10000;
         ctl->running = 0;
     }

@@ -12,15 +12,15 @@ static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
     FxKuriScratch* scp = &sc;
     GfxOT* ot;
     s32 i;
-    s32 g;
+    s32 chain;
     s32 k;
-    s32 fin;
+    s32 finished;
     s32 done;
     s32 fin3;
     u32 u;
 
     ot = gfx_get_ot();
-    fin = 0;
+    finished = 0;
     done = 0;
     w->dst = ctl->dst;
     fx_kuri_chain_place((FxSlfCtl*)ctl, w, scp);
@@ -81,40 +81,40 @@ static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
             w->grow[i] -= 0x8000;
         }
     }
-    for (g = 0; g < w->count; g++) {
-        if (w->prog_c[g][0] > 0) {
+    for (chain = 0; chain < w->count; chain++) {
+        if (w->prog_c[chain][0] > 0) {
             for (u = 0; u < 32; u++) {
-                w->prog[g][u] += w->rate_g;
-                if (w->prog[g][u] >= 0x4000) {
-                    if (w->prog_c[g][0] >= 0x4000) {
-                        w->prog[g][u] = 0x4000;
+                w->prog[chain][u] += w->rate_g;
+                if (w->prog[chain][u] >= 0x4000) {
+                    if (w->prog_c[chain][0] >= 0x4000) {
+                        w->prog[chain][u] = 0x4000;
                     } else {
-                        w->prog[g][u] -= 0x4000;
+                        w->prog[chain][u] -= 0x4000;
                     }
-                    w->start[g][u] = scp->pts[g][(s32)u % 4];
+                    w->start[chain][u] = scp->pts[chain][(s32)u % 4];
                 }
             }
         }
     }
-    for (g = 0; g < w->count; g++) {
+    for (chain = 0; chain < w->count; chain++) {
         for (k = 0; k < 8; k++) {
-            w->prog_c[g][k] += w->rate_c;
+            w->prog_c[chain][k] += w->rate_c;
             if (k == 0) {
-                if (0x8000 <= w->prog_c[g][k]) {
-                    w->prog_c[g][k] = 0x8000;
+                if (0x8000 <= w->prog_c[chain][k]) {
+                    w->prog_c[chain][k] = 0x8000;
                 }
-            } else if (0x4000 <= w->prog_c[g][k]) {
-                w->prog_c[g][k] = 0x4000;
+            } else if (0x4000 <= w->prog_c[chain][k]) {
+                w->prog_c[chain][k] = 0x4000;
             }
         }
-        if (w->stage < 0xFFFE && 0x8000 <= w->prog_c[g][0]) {
-            w->from[g] = ctl->src;
-            w->prog_c[g][0] = 0;
+        if (w->stage < 0xFFFE && 0x8000 <= w->prog_c[chain][0]) {
+            w->from[chain] = ctl->src;
+            w->prog_c[chain][0] = 0;
             for (k = 1; k < 8; k++) {
-                w->prog_c[g][k] = (k * -w->ring_step) / 8;
+                w->prog_c[chain][k] = (k * -w->ring_step) / 8;
             }
             for (u = 0; u < 32; u++) {
-                w->prog[g][u] = ((s32)(u * -0x4000)) / 32;
+                w->prog[chain][u] = ((s32)(u * -0x4000)) / 32;
             }
         }
     }
@@ -140,12 +140,12 @@ static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
                     w->start2[i] = w->dst;
                     w->lap2[i] += 1;
                 } else {
-                    fin++;
+                    finished++;
                     w->prog2[i] = 0x4000;
                 }
             }
         }
-        if (fin == 80) {
+        if (finished == 80) {
             done = 1;
         }
         fin3 = 0;

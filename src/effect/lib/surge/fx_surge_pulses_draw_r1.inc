@@ -21,29 +21,29 @@ typedef struct FxSurgePulsesDrawR1Work {
 static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgePulsesDrawR1Work* w, FxSurgeScratch* s)
 {
     GfxOT* ot;
-    FxQuadCP q;
+    FxQuadCP quad;
     Vec out[4];
     Vec pt[3];
     FxPrim1 dead;
     f32 z[4];
-    Vec d;
-    s32 p;
-    s32 p1;
-    s32 p2;
-    s32 lim;
+    Vec path;
+    s32 head;
+    s32 mid;
+    s32 tail;
+    s32 limit;
     s32 i;
 
     ot = gfx_get_ot();
-    lim = w->plap + 0x4000;
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    limit = w->plap + 0x4000;
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -52,31 +52,31 @@ static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgePulsesDrawR1Work
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 4; i++) {
-        p = w->pprog[i];
-        if (p <= 0) {
-            p = 0;
-        } else if (lim <= p) {
-            p = lim;
+        head = w->pprog[i];
+        if (head <= 0) {
+            head = 0;
+        } else if (limit <= head) {
+            head = limit;
         }
-        p1 = p - w->plap / 8;
-        if (p1 < 0) {
-            p1 = 0;
+        mid = head - w->plap / 8;
+        if (mid < 0) {
+            mid = 0;
         }
-        p2 = p - w->plap;
-        if (p2 < 0) {
-            p2 = 0;
+        tail = head - w->plap;
+        if (tail < 0) {
+            tail = 0;
         }
-        if (p > 0 && p < lim) {
-            PSVECSubtract(&w->pend[i], &w->pstart[i], &d);
-            pt[0].x = (d.x * (f32)p) / (f32)lim;
-            pt[0].y = (d.y * (f32)p) / (f32)lim;
-            pt[0].z = (d.z * (f32)p) / (f32)lim;
-            pt[1].x = (d.x * (f32)p1) / (f32)lim;
-            pt[1].y = (d.y * (f32)p1) / (f32)lim;
-            pt[1].z = (d.z * (f32)p1) / (f32)lim;
-            pt[2].x = (d.x * (f32)p2) / (f32)lim;
-            pt[2].y = (d.y * (f32)p2) / (f32)lim;
-            pt[2].z = (d.z * (f32)p2) / (f32)lim;
+        if (head > 0 && head < limit) {
+            PSVECSubtract(&w->pend[i], &w->pstart[i], &path);
+            pt[0].x = (path.x * (f32)head) / (f32)limit;
+            pt[0].y = (path.y * (f32)head) / (f32)limit;
+            pt[0].z = (path.z * (f32)head) / (f32)limit;
+            pt[1].x = (path.x * (f32)mid) / (f32)limit;
+            pt[1].y = (path.y * (f32)mid) / (f32)limit;
+            pt[1].z = (path.z * (f32)mid) / (f32)limit;
+            pt[2].x = (path.x * (f32)tail) / (f32)limit;
+            pt[2].y = (path.y * (f32)tail) / (f32)limit;
+            pt[2].z = (path.z * (f32)tail) / (f32)limit;
             PSVECAdd(&w->pstart[i], &pt[0], &pt[0]);
             PSVECAdd(&w->pstart[i], &pt[1], &pt[1]);
             PSVECAdd(&w->pstart[i], &pt[2], &pt[2]);
@@ -87,49 +87,49 @@ static void fx_surge_pulses_draw_r1(FxWaveHost230* host, FxSurgePulsesDrawR1Work
             math_world_to_view(&pt[2], host->view, &dead.pos, &z[2]);
             pt[2] = dead.pos;
             fx_strip_quad(out, pt[0], pt[1], &z[0], 0.0f, w->pw0);
-            q.v[0].pos = out[0];
-            q.v[1].pos = out[1];
-            q.v[2].pos = out[2];
-            q.v[3].pos = out[3];
-            q.v[0].color.r = 0;
-            q.v[0].color.g = 0xFF;
-            q.v[0].color.b = 0;
-            q.v[0].color.a = 0x80;
-            q.v[1].color.r = 0;
-            q.v[1].color.g = 0xFF;
-            q.v[1].color.b = 0;
-            q.v[1].color.a = 0x80;
-            q.v[2].color.r = 0x20;
-            q.v[2].color.g = 0xFF;
-            q.v[2].color.b = 0x40;
-            q.v[2].color.a = 0x80;
-            q.v[3].color.r = 0x20;
-            q.v[3].color.g = 0xFF;
-            q.v[3].color.b = 0x40;
-            q.v[3].color.a = 0x80;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
+            quad.v[0].pos = out[0];
+            quad.v[1].pos = out[1];
+            quad.v[2].pos = out[2];
+            quad.v[3].pos = out[3];
+            quad.v[0].color.r = 0;
+            quad.v[0].color.g = 0xFF;
+            quad.v[0].color.b = 0;
+            quad.v[0].color.a = 0x80;
+            quad.v[1].color.r = 0;
+            quad.v[1].color.g = 0xFF;
+            quad.v[1].color.b = 0;
+            quad.v[1].color.a = 0x80;
+            quad.v[2].color.r = 0x20;
+            quad.v[2].color.g = 0xFF;
+            quad.v[2].color.b = 0x40;
+            quad.v[2].color.a = 0x80;
+            quad.v[3].color.r = 0x20;
+            quad.v[3].color.g = 0xFF;
+            quad.v[3].color.b = 0x40;
+            quad.v[3].color.a = 0x80;
+            gfx_submit(&quad.hdr, ot, (u32)(4.0f * z[0]));
             fx_strip_quad(out, pt[1], pt[2], &z[1], w->pw0, w->pw1);
-            q.v[0].pos = out[0];
-            q.v[1].pos = out[1];
-            q.v[2].pos = out[2];
-            q.v[3].pos = out[3];
-            q.v[0].color.r = 0x20;
-            q.v[0].color.g = 0xFF;
-            q.v[0].color.b = 0x40;
-            q.v[0].color.a = 0x80;
-            q.v[1].color.r = 0x20;
-            q.v[1].color.g = 0xFF;
-            q.v[1].color.b = 0x40;
-            q.v[1].color.a = 0x80;
-            q.v[2].color.r = 0;
-            q.v[2].color.g = 0xFF;
-            q.v[2].color.b = 0;
-            q.v[2].color.a = 0;
-            q.v[3].color.r = 0;
-            q.v[3].color.g = 0xFF;
-            q.v[3].color.b = 0;
-            q.v[3].color.a = 0;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * z[0]));
+            quad.v[0].pos = out[0];
+            quad.v[1].pos = out[1];
+            quad.v[2].pos = out[2];
+            quad.v[3].pos = out[3];
+            quad.v[0].color.r = 0x20;
+            quad.v[0].color.g = 0xFF;
+            quad.v[0].color.b = 0x40;
+            quad.v[0].color.a = 0x80;
+            quad.v[1].color.r = 0x20;
+            quad.v[1].color.g = 0xFF;
+            quad.v[1].color.b = 0x40;
+            quad.v[1].color.a = 0x80;
+            quad.v[2].color.r = 0;
+            quad.v[2].color.g = 0xFF;
+            quad.v[2].color.b = 0;
+            quad.v[2].color.a = 0;
+            quad.v[3].color.r = 0;
+            quad.v[3].color.g = 0xFF;
+            quad.v[3].color.b = 0;
+            quad.v[3].color.a = 0;
+            gfx_submit(&quad.hdr, ot, (u32)(4.0f * z[0]));
         }
     }
 }

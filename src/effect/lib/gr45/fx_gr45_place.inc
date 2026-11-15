@@ -7,49 +7,49 @@
 static void fx_gr45_place(FxWaveCtl* ctl, FxGr45Work* w, FxGr45Scratch* s)
 {
     s32 i;
-    s32 q;
-    f32 kb;
-    f32 rb;
-    f32 rad;
+    s32 progress;
+    f32 size_k;
+    f32 swell;
+    f32 spread;
     f32 wob;
-    f32 kw;
-    Vec e;
-    Vec off;
+    f32 wob_k;
+    Vec span;
+    Vec target;
 
     for (i = 0; i < 384; i++) {
-        kb = w->kB;
-        kw = 0.4f * kb;
-        q = w->prog[i];
+        size_k = w->kB;
+        wob_k = 0.4f * size_k;
+        progress = w->prog[i];
         if (w->mode == 0) {
-            rb = w->kB * (1.0f - math_sin(q + 0x4000));
-            rad = math_sin(i * 0x7358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
+            swell = w->kB * (1.0f - math_sin(progress + 0x4000));
+            spread = math_sin(i * 0x7358) * (w->kA * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            rb = w->kB * math_sin(q);
-            rad = math_sin(i * 0x7358) * (w->kA * math_sin(q));
+            swell = w->kB * math_sin(progress);
+            spread = math_sin(i * 0x7358) * (w->kA * math_sin(progress));
         } else {
-            rb = (kb * (f32)q) / 16384.0f;
-            rad = math_sin(i * 0x7358) * (w->kA * math_sin(q));
+            swell = (size_k * (f32)progress) / 16384.0f;
+            spread = math_sin(i * 0x7358) * (w->kA * math_sin(progress));
         }
-        off.x = rad * math_sin(i * 0x865);
-        wob = rad * math_sin(i * 0x865 + 0x4000);
-        off.z = 0.0f;
-        off.y = wob;
-        if (q <= 0) {
+        target.x = spread * math_sin(i * 0x865);
+        wob = spread * math_sin(i * 0x865 + 0x4000);
+        target.z = 0.0f;
+        target.y = wob;
+        if (progress <= 0) {
             w->start[i] = w->path[FX_MOD(i, w->npts)];
             w->end[i] = ctl->p2;
         }
-        PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &e);
-        s->pts[i].x = (e.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (e.y * (f32)q) / 12288.0f;
-        s->pts[i].z = (e.z * (f32)q) / 12288.0f;
-        wob = kw * math_sin(i * 0x7500);
-        s->size[i] = (w->kC + rb) + (f32)fx_fabs(wob);
+        PSVECAdd(&w->end[i], &target, &target);
+        PSVECSubtract(&target, &w->start[i], &span);
+        s->pts[i].x = (span.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (span.y * (f32)progress) / 12288.0f;
+        s->pts[i].z = (span.z * (f32)progress) / 12288.0f;
+        wob = wob_k * math_sin(i * 0x7500);
+        s->size[i] = (w->kC + swell) + (f32)fx_fabs(wob);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha[i] = w->ca[i % 3];
         } else {
-            s->alpha[i] = (w->ca[i % 3] * (0x4000 - q)) / 4096;
+            s->alpha[i] = (w->ca[i % 3] * (0x4000 - progress)) / 4096;
         }
     }
 }

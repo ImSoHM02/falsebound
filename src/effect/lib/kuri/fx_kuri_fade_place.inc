@@ -6,39 +6,39 @@
 static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratch* s)
 {
     s32 i;
-    u8 a;
-    s32 p;
-    f32 hw;
-    f32 hh;
-    f32 f;
+    u8 base_alpha;
+    s32 grow_prog;
+    f32 half_w;
+    f32 half_h;
+    f32 grow;
     f32 x;
     f32 y;
 
-    hw = 320.0f;
-    hh = 240.0f;
+    half_w = 320.0f;
+    half_h = 240.0f;
     for (i = 0; i < 1; i++) {
-        a = (w->col[3] * w->w30) / 16384;
-        p = w->w24;
-        if (p < 0) {
-            p = 0;
+        base_alpha = (w->col[3] * w->w30) / 16384;
+        grow_prog = w->w24;
+        if (grow_prog < 0) {
+            grow_prog = 0;
         }
-        x = hw;
-        y = hh;
-        s->screen[0].x = -hw;
+        x = half_w;
+        y = half_h;
+        s->screen[0].x = -half_w;
         s->screen[0].y = y;
         s->screen[0].z = -633.0f;
         s->screen[1].x = x;
         s->screen[1].y = y;
         s->screen[1].z = -633.0f;
         s->screen[2].x = x;
-        s->screen[2].y = -hh;
+        s->screen[2].y = -half_h;
         s->screen[2].z = -633.0f;
-        s->screen[3].x = -hw;
-        s->screen[3].y = -hh;
+        s->screen[3].x = -half_w;
+        s->screen[3].y = -half_h;
         s->screen[3].z = -633.0f;
-        f = (w->f20 * (f32)p) / 16384.0f;
-        y += f;
-        x += f;
+        grow = (w->f20 * (f32)grow_prog) / 16384.0f;
+        y += grow;
+        x += grow;
         s->grown[0].x = -x;
         s->grown[0].y = y;
         s->grown[0].z = -633.0f;
@@ -51,6 +51,6 @@ static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratc
         s->grown[3].x = -x;
         s->grown[3].y = -y;
         s->grown[3].z = -633.0f;
-        s->alpha = a * w->w38 / 16384;
+        s->alpha = base_alpha * w->w38 / 16384;
     }
 }

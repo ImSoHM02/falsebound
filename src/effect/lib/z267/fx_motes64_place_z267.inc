@@ -10,46 +10,46 @@ static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;
-    s32 q;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
+    s32 progress;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
     f32 m;
 
     for (i = 0; i < 64; i++) {
-        q = w->prog64[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog64[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->pos64[i] = w->b;
         }
-        f = w->f2d98 * math_sin(q);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        m = w->f2da4 * math_sin(c1);
+        tmp = w->f2d98 * math_sin(progress);
+        lift = tmp * math_sin(tilt_seed + 0x4000);
+        flat = tmp * math_sin(tilt_seed);
+        m = w->f2da4 * math_sin(size_seed);
         m = w->f2da0 + m;
-        f = math_sin(q);
-        f = f * m;
-        s->size64[i] = w->f2d9c + f;
-        s->pts64[i].x = h * math_sin(c2);
-        s->pts64[i].y = g;
-        s->pts64[i].z = h * math_sin(c2 + 0x4000);
-        if (q < 0x2000) {
+        tmp = math_sin(progress);
+        tmp = tmp * m;
+        s->size64[i] = w->f2d9c + tmp;
+        s->pts64[i].x = flat * math_sin(turn_seed);
+        s->pts64[i].y = lift;
+        s->pts64[i].z = flat * math_sin(turn_seed + 0x4000);
+        if (progress < 0x2000) {
             s->alpha64[i] = w->c2da8[3];
         } else {
-            s->alpha64[i] = (w->c2da8[3] * (0x4000 - q)) / 8192;
+            s->alpha64[i] = (w->c2da8[3] * (0x4000 - progress)) / 8192;
         }
         if (w->f2d84 != zero) {
             if (w->frame % 2 != 0) {
                 s->size64[i] *= 1.4f;
             }
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

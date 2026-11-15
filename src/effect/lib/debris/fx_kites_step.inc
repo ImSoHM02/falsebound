@@ -8,17 +8,17 @@
  */
 static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
 {
-    FxQuadPos qc;
-    FxTri qa;
-    Mtx mm;
+    FxQuadPos quad;
+    FxTri tri;
+    Mtx model_view;
     Mtx view;
-    Mtx cam;
-    Vec c[4];
+    Mtx bill_mtx;
+    Vec corners[4];
     f32 depth[4];
-    f32 sb;
-    f32 sa;
-    f32 ang;
-    f32 f;
+    f32 half_b;
+    f32 half_a;
+    f32 angle;
+    f32 shrink;
     s32 i;
     s32 j;
     s32 tick;
@@ -47,85 +47,85 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
             k->size_a = k->size_a + k->dsize_a;
         }
         if ((k->flags & 2) && !(age < k->flat)) {
-            f = k->size_a / (f32)(k->life_max - k->flat);
-            sa = f * (f32)k->life;
+            shrink = k->size_a / (f32)(k->life_max - k->flat);
+            half_a = shrink * (f32)k->life;
         } else {
-            sa = k->size_a;
+            half_a = k->size_a;
         }
         if ((k->flags & 1) && !(age < k->flat)) {
-            f = k->size_b / (f32)(k->life_max - k->flat);
-            sb = f * (f32)k->life;
+            shrink = k->size_b / (f32)(k->life_max - k->flat);
+            half_b = shrink * (f32)k->life;
         } else {
-            sb = k->size_b;
+            half_b = k->size_b;
         }
-        ang = k->ang;
-        c[0].x = 2.0f * sa * (f32)cos(3.14159274f * ang / 180.0f);
-        c[0].y = 2.0f * sa * (f32)sin(3.14159274f * ang / 180.0f);
-        c[1].x = 2.0f * sb * (f32)cos(3.14159274f * (90.0f + ang) / 180.0f);
-        c[1].y = 2.0f * sb * (f32)sin(3.14159274f * (90.0f + ang) / 180.0f);
-        c[2].x = 2.0f * sa * (f32)cos(3.14159274f * (180.0f + ang) / 180.0f);
-        c[2].y = 2.0f * sa * (f32)sin(3.14159274f * (180.0f + ang) / 180.0f);
-        c[3].x = 2.0f * sb * (f32)cos(3.14159274f * (270.0f + ang) / 180.0f);
-        c[3].y = 2.0f * sb * (f32)sin(3.14159274f * (270.0f + ang) / 180.0f);
-        c[3].z = 0.0f;
-        c[2].z = 0.0f;
-        c[1].z = 0.0f;
-        c[0].z = 0.0f;
-        cam_get_billboard_mtx(cam);
-        math_mtx_translate_apply(cam, &k->pos);
-        PSMTXConcat(view, cam, mm);
-        qc.hdr.flags = 6;
-        qc.hdr.tag = 0x48;
-        qc.hdr.count_m1 = 3;
-        qc.hdr.tex_layers = 0;
-        qc.hdr.vtx_prog = 0x9999Bull;
-        qc.hdr.next = NULL;
-        prim_set_mtx(&qc.hdr, 1);
-        qc.hdr.flags |= 0x40000;
-        if (math_prim_to_view(c, mm, &qc.hdr, depth) != 0) {
-            qa.hdr.flags = 0x83;
-            qa.hdr.tag = 0x48;
-            qa.hdr.count_m1 = 2;
-            qa.hdr.tex_layers = 0;
-            qa.hdr.vtx_prog = 0x9B9B9Bull;
-            qa.hdr.next = NULL;
-            prim_set_blend_mode(&qa.hdr, 1);
-            prim_set_mtx(&qa.hdr, 1);
-            qa.hdr.flags |= 0x40000;
-            qa.v[0].color = k->color_a;
-            qa.v[1].color = qa.v[2].color = k->color_b;
+        angle = k->ang;
+        corners[0].x = 2.0f * half_a * (f32)cos(3.14159274f * angle / 180.0f);
+        corners[0].y = 2.0f * half_a * (f32)sin(3.14159274f * angle / 180.0f);
+        corners[1].x = 2.0f * half_b * (f32)cos(3.14159274f * (90.0f + angle) / 180.0f);
+        corners[1].y = 2.0f * half_b * (f32)sin(3.14159274f * (90.0f + angle) / 180.0f);
+        corners[2].x = 2.0f * half_a * (f32)cos(3.14159274f * (180.0f + angle) / 180.0f);
+        corners[2].y = 2.0f * half_a * (f32)sin(3.14159274f * (180.0f + angle) / 180.0f);
+        corners[3].x = 2.0f * half_b * (f32)cos(3.14159274f * (270.0f + angle) / 180.0f);
+        corners[3].y = 2.0f * half_b * (f32)sin(3.14159274f * (270.0f + angle) / 180.0f);
+        corners[3].z = 0.0f;
+        corners[2].z = 0.0f;
+        corners[1].z = 0.0f;
+        corners[0].z = 0.0f;
+        cam_get_billboard_mtx(bill_mtx);
+        math_mtx_translate_apply(bill_mtx, &k->pos);
+        PSMTXConcat(view, bill_mtx, model_view);
+        quad.hdr.flags = 6;
+        quad.hdr.tag = 0x48;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9999Bull;
+        quad.hdr.next = NULL;
+        prim_set_mtx(&quad.hdr, 1);
+        quad.hdr.flags |= 0x40000;
+        if (math_prim_to_view(corners, model_view, &quad.hdr, depth) != 0) {
+            tri.hdr.flags = 0x83;
+            tri.hdr.tag = 0x48;
+            tri.hdr.count_m1 = 2;
+            tri.hdr.tex_layers = 0;
+            tri.hdr.vtx_prog = 0x9B9B9Bull;
+            tri.hdr.next = NULL;
+            prim_set_blend_mode(&tri.hdr, 1);
+            prim_set_mtx(&tri.hdr, 1);
+            tri.hdr.flags |= 0x40000;
+            tri.v[0].color = k->color_a;
+            tri.v[1].color = tri.v[2].color = k->color_b;
             if (!(k->flags & 0x40)) {
                 if (k->life < 0x10) {
-                    qa.v[0].color.a = (k->color_a.a >> 4) * k->life;
-                    qa.v[1].color.a = qa.v[2].color.a = (k->color_b.a >> 4) * k->life;
+                    tri.v[0].color.a = (k->color_a.a >> 4) * k->life;
+                    tri.v[1].color.a = tri.v[2].color.a = (k->color_b.a >> 4) * k->life;
                 }
             }
-            qa.v[0].pos.x = qc.pos[0].x + 0.5f * (qc.pos[2].x - qc.pos[0].x);
-            qa.v[0].pos.y = qc.pos[0].y + 0.5f * (qc.pos[2].y - qc.pos[0].y);
-            qa.v[0].pos.z = qc.pos[0].z;
+            tri.v[0].pos.x = quad.pos[0].x + 0.5f * (quad.pos[2].x - quad.pos[0].x);
+            tri.v[0].pos.y = quad.pos[0].y + 0.5f * (quad.pos[2].y - quad.pos[0].y);
+            tri.v[0].pos.z = quad.pos[0].z;
             for (j = 0; j < 4; j++) {
                 switch (j) {
                 case 0:
-                    qa.v[1].pos = qc.pos[0];
-                    qa.v[2].pos = qc.pos[1];
+                    tri.v[1].pos = quad.pos[0];
+                    tri.v[2].pos = quad.pos[1];
                     break;
                 case 1:
-                    qa.v[1].pos = qc.pos[1];
-                    qa.v[2].pos = qc.pos[2];
+                    tri.v[1].pos = quad.pos[1];
+                    tri.v[2].pos = quad.pos[2];
                     break;
                 case 2:
-                    qa.v[1].pos = qc.pos[2];
-                    qa.v[2].pos = qc.pos[3];
+                    tri.v[1].pos = quad.pos[2];
+                    tri.v[2].pos = quad.pos[3];
                     break;
                 case 3:
-                    qa.v[1].pos = qc.pos[3];
-                    qa.v[2].pos = qc.pos[0];
+                    tri.v[1].pos = quad.pos[3];
+                    tri.v[2].pos = quad.pos[0];
                     break;
                 }
                 if (k->flags & 0x80) {
-                    gfx_submit(&qa.hdr, ot, 1);
+                    gfx_submit(&tri.hdr, ot, 1);
                 } else {
-                    gfx_submit(&qa.hdr, ot, (u32)(4.0f * depth[0]));
+                    gfx_submit(&tri.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
         }

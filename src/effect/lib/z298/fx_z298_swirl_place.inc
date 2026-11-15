@@ -5,28 +5,28 @@
  */
 static void fx_z298_swirl_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
-    f32 tw;
-    f32 r;
+    f32 twist_off;
+    f32 ring_r;
     f32 x;
     f32 y;
-    s32 a;
-    s32 b;
+    s32 angle;
+    s32 twisted_angle;
     int i;
     int j;
 
     for (i = 0; i <= 0x40; i++) {
-        r = (f32)((i * 400) / 64);
-        tw = (f32)w->twist * (1.0f - math_sin((i * 0x4000) / 64));
+        ring_r = (f32)((i * 400) / 64);
+        twist_off = (f32)w->twist * (1.0f - math_sin((i * 0x4000) / 64));
         for (j = 0; j <= 0x20; j++) {
-            a = (j * 0x18000) / 32;
-            x = r * math_sin(a);
-            y = r * math_sin(a + 0x4000);
+            angle = (j * 0x18000) / 32;
+            x = ring_r * math_sin(angle);
+            y = ring_r * math_sin(angle + 0x4000);
             s->plain[i][j].x = x;
             s->plain[i][j].y = y;
             s->plain[i][j].z = -633.0f;
-            b = (s32)((f32)a - tw);
-            x = r * math_sin(b);
-            y = r * math_sin(b + 0x4000);
+            twisted_angle = (s32)((f32)angle - twist_off);
+            x = ring_r * math_sin(twisted_angle);
+            y = ring_r * math_sin(twisted_angle + 0x4000);
             s->twisted[i][j].x = x;
             s->twisted[i][j].y = y;
             s->twisted[i][j].z = -633.0f;

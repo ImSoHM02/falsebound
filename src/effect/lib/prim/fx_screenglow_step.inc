@@ -6,19 +6,19 @@
  */
 static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
 {
-    f32 c;
-    FxQuadT q;
+    f32 far_uv;
+    FxQuadT quad;
     Mtx view;
-    Vec vp;
+    Vec cen_screen;
     f32 depth;
     s32 i;
     s32 k;
     s32 tex;
     s32 tick;
-    f32 u1;
-    f32 v1;
-    f32 su;
-    f32 a;
+    f32 mid_u;
+    f32 mid_v;
+    f32 persp;
+    f32 inset_uv;
     GXColor c2;
     GXColor c1;
 
@@ -39,25 +39,25 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
         if (tick == 0) {
             continue;
         }
-        math_world_to_view(&b->pos, view, &vp, &depth);
-        su = 633.0f / depth;
-        vp.x = vp.x * su;
-        vp.y = -vp.y * su;
+        math_world_to_view(&b->pos, view, &cen_screen, &depth);
+        persp = 633.0f / depth;
+        cen_screen.x = cen_screen.x * persp;
+        cen_screen.y = -cen_screen.y * persp;
         tex = (s32)fx_tex_slot_get(0);
-        q.q.hdr.flags = 0x886;
-        q.q.hdr.count_m1 = 3;
-        q.q.hdr.tag = 0x78;
-        q.q.hdr.tex_layers = 0;
-        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-        q.q.hdr.next = NULL;
-        q.q.hdr.flags |= 0x40000;
-        prim_set_mtx(&q.q.hdr, 2);
-        prim_set_blend_mode(&q.q.hdr, b->blend);
-        prim_set_tex(&q.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
-        q.q.v[3].pos.z = 633.0f;
-        q.q.v[2].pos.z = 633.0f;
-        q.q.v[1].pos.z = 633.0f;
-        q.q.v[0].pos.z = 633.0f;
+        quad.q.hdr.flags = 0x886;
+        quad.q.hdr.count_m1 = 3;
+        quad.q.hdr.tag = 0x78;
+        quad.q.hdr.tex_layers = 0;
+        quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.q.hdr.next = NULL;
+        quad.q.hdr.flags |= 0x40000;
+        prim_set_mtx(&quad.q.hdr, 2);
+        prim_set_blend_mode(&quad.q.hdr, b->blend);
+        prim_set_tex(&quad.q.hdr, (GameTexBuf*)tex, 0, 0, 0, 1, 1);
+        quad.q.v[3].pos.z = 633.0f;
+        quad.q.v[2].pos.z = 633.0f;
+        quad.q.v[1].pos.z = 633.0f;
+        quad.q.v[0].pos.z = 633.0f;
         c1 = b->color1;
         c2 = b->color2;
         if (b->flags & 1) {
@@ -66,10 +66,10 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 c2.a = (c2.a >> 4) * b->life;
             }
         }
-        u1 = (320.0f + vp.x) / 640.0f;
-        v1 = (240.0f + vp.y) / 480.0f;
-        a = b->inset;
-        c = 1.0f - a;
+        mid_u = (320.0f + cen_screen.x) / 640.0f;
+        mid_v = (240.0f + cen_screen.y) / 480.0f;
+        inset_uv = b->inset;
+        far_uv = 1.0f - inset_uv;
         for (k = 0; k < 4; k++) {
             switch (k) {
             case 0: {
@@ -78,30 +78,30 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 GfxUV t2 = { 0.0f, 0.0f };
                 GfxUV t3 = { 0.0f, 0.0f };
 
-                t0.u = a;
-                t0.v = a;
-                t1.u = u1;
-                t1.v = a;
-                t2.u = u1;
-                t2.v = v1;
-                t3.u = a;
-                t3.v = v1;
-                q.q.v[3].color = c2;
-                q.q.v[1].color = c2;
-                q.q.v[0].color = c2;
-                q.q.v[2].color = c1;
-                q.q.v[3].pos.x = -320.0f;
-                q.q.v[0].pos.x = -320.0f;
-                q.q.v[2].pos.x = vp.x;
-                q.q.v[1].pos.x = vp.x;
-                q.q.v[1].pos.y = -240.0f;
-                q.q.v[0].pos.y = -240.0f;
-                q.q.v[3].pos.y = vp.y;
-                q.q.v[2].pos.y = vp.y;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                t0.u = inset_uv;
+                t0.v = inset_uv;
+                t1.u = mid_u;
+                t1.v = inset_uv;
+                t2.u = mid_u;
+                t2.v = mid_v;
+                t3.u = inset_uv;
+                t3.v = mid_v;
+                quad.q.v[3].color = c2;
+                quad.q.v[1].color = c2;
+                quad.q.v[0].color = c2;
+                quad.q.v[2].color = c1;
+                quad.q.v[3].pos.x = -320.0f;
+                quad.q.v[0].pos.x = -320.0f;
+                quad.q.v[2].pos.x = cen_screen.x;
+                quad.q.v[1].pos.x = cen_screen.x;
+                quad.q.v[1].pos.y = -240.0f;
+                quad.q.v[0].pos.y = -240.0f;
+                quad.q.v[3].pos.y = cen_screen.y;
+                quad.q.v[2].pos.y = cen_screen.y;
+                quad.q.v[0].uv = t0;
+                quad.q.v[1].uv = t1;
+                quad.q.v[2].uv = t2;
+                quad.q.v[3].uv = t3;
                 break;
             }
             case 1: {
@@ -110,30 +110,30 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 GfxUV t2 = { 0.0f, 0.0f };
                 GfxUV t3 = { 0.0f, 0.0f };
 
-                t0.u = u1;
-                t0.v = a;
-                t1.u = c;
-                t1.v = a;
-                t2.u = c;
-                t2.v = v1;
-                t3.u = u1;
-                t3.v = v1;
-                q.q.v[2].color = c2;
-                q.q.v[1].color = c2;
-                q.q.v[0].color = c2;
-                q.q.v[3].color = c1;
-                q.q.v[2].pos.x = 320.0f;
-                q.q.v[1].pos.x = 320.0f;
-                q.q.v[3].pos.x = vp.x;
-                q.q.v[0].pos.x = vp.x;
-                q.q.v[1].pos.y = -240.0f;
-                q.q.v[0].pos.y = -240.0f;
-                q.q.v[3].pos.y = vp.y;
-                q.q.v[2].pos.y = vp.y;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                t0.u = mid_u;
+                t0.v = inset_uv;
+                t1.u = far_uv;
+                t1.v = inset_uv;
+                t2.u = far_uv;
+                t2.v = mid_v;
+                t3.u = mid_u;
+                t3.v = mid_v;
+                quad.q.v[2].color = c2;
+                quad.q.v[1].color = c2;
+                quad.q.v[0].color = c2;
+                quad.q.v[3].color = c1;
+                quad.q.v[2].pos.x = 320.0f;
+                quad.q.v[1].pos.x = 320.0f;
+                quad.q.v[3].pos.x = cen_screen.x;
+                quad.q.v[0].pos.x = cen_screen.x;
+                quad.q.v[1].pos.y = -240.0f;
+                quad.q.v[0].pos.y = -240.0f;
+                quad.q.v[3].pos.y = cen_screen.y;
+                quad.q.v[2].pos.y = cen_screen.y;
+                quad.q.v[0].uv = t0;
+                quad.q.v[1].uv = t1;
+                quad.q.v[2].uv = t2;
+                quad.q.v[3].uv = t3;
                 break;
             }
             case 2: {
@@ -142,30 +142,30 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 GfxUV t2 = { 0.0f, 0.0f };
                 GfxUV t3 = { 0.0f, 0.0f };
 
-                t0.u = a;
-                t0.v = v1;
-                t1.u = u1;
-                t1.v = v1;
-                t2.u = u1;
-                t2.v = c;
-                t3.u = a;
-                t3.v = c;
-                q.q.v[3].color = c2;
-                q.q.v[2].color = c2;
-                q.q.v[0].color = c2;
-                q.q.v[1].color = c1;
-                q.q.v[3].pos.x = -320.0f;
-                q.q.v[0].pos.x = -320.0f;
-                q.q.v[2].pos.x = vp.x;
-                q.q.v[1].pos.x = vp.x;
-                q.q.v[3].pos.y = 240.0f;
-                q.q.v[2].pos.y = 240.0f;
-                q.q.v[1].pos.y = vp.y;
-                q.q.v[0].pos.y = vp.y;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                t0.u = inset_uv;
+                t0.v = mid_v;
+                t1.u = mid_u;
+                t1.v = mid_v;
+                t2.u = mid_u;
+                t2.v = far_uv;
+                t3.u = inset_uv;
+                t3.v = far_uv;
+                quad.q.v[3].color = c2;
+                quad.q.v[2].color = c2;
+                quad.q.v[0].color = c2;
+                quad.q.v[1].color = c1;
+                quad.q.v[3].pos.x = -320.0f;
+                quad.q.v[0].pos.x = -320.0f;
+                quad.q.v[2].pos.x = cen_screen.x;
+                quad.q.v[1].pos.x = cen_screen.x;
+                quad.q.v[3].pos.y = 240.0f;
+                quad.q.v[2].pos.y = 240.0f;
+                quad.q.v[1].pos.y = cen_screen.y;
+                quad.q.v[0].pos.y = cen_screen.y;
+                quad.q.v[0].uv = t0;
+                quad.q.v[1].uv = t1;
+                quad.q.v[2].uv = t2;
+                quad.q.v[3].uv = t3;
                 break;
             }
             case 3: {
@@ -174,34 +174,34 @@ static s32 fx_screenglow_step(FxScreenGlow* b, GfxOT* ot, s32 count)
                 GfxUV t2 = { 0.0f, 0.0f };
                 GfxUV t3 = { 0.0f, 0.0f };
 
-                t0.u = u1;
-                t0.v = v1;
-                t1.u = c;
-                t1.v = v1;
-                t2.u = c;
-                t2.v = c;
-                t3.u = u1;
-                t3.v = c;
-                q.q.v[3].color = c2;
-                q.q.v[2].color = c2;
-                q.q.v[1].color = c2;
-                q.q.v[0].color = c1;
-                q.q.v[3].pos.x = vp.x;
-                q.q.v[0].pos.x = vp.x;
-                q.q.v[2].pos.x = 320.0f;
-                q.q.v[1].pos.x = 320.0f;
-                q.q.v[1].pos.y = vp.y;
-                q.q.v[0].pos.y = vp.y;
-                q.q.v[3].pos.y = 240.0f;
-                q.q.v[2].pos.y = 240.0f;
-                q.q.v[0].uv = t0;
-                q.q.v[1].uv = t1;
-                q.q.v[2].uv = t2;
-                q.q.v[3].uv = t3;
+                t0.u = mid_u;
+                t0.v = mid_v;
+                t1.u = far_uv;
+                t1.v = mid_v;
+                t2.u = far_uv;
+                t2.v = far_uv;
+                t3.u = mid_u;
+                t3.v = far_uv;
+                quad.q.v[3].color = c2;
+                quad.q.v[2].color = c2;
+                quad.q.v[1].color = c2;
+                quad.q.v[0].color = c1;
+                quad.q.v[3].pos.x = cen_screen.x;
+                quad.q.v[0].pos.x = cen_screen.x;
+                quad.q.v[2].pos.x = 320.0f;
+                quad.q.v[1].pos.x = 320.0f;
+                quad.q.v[1].pos.y = cen_screen.y;
+                quad.q.v[0].pos.y = cen_screen.y;
+                quad.q.v[3].pos.y = 240.0f;
+                quad.q.v[2].pos.y = 240.0f;
+                quad.q.v[0].uv = t0;
+                quad.q.v[1].uv = t1;
+                quad.q.v[2].uv = t2;
+                quad.q.v[3].uv = t3;
                 break;
             }
             }
-            gfx_submit(&q.q.hdr, ot, 1);
+            gfx_submit(&quad.q.hdr, ot, 1);
         }
     }
     return 1;
