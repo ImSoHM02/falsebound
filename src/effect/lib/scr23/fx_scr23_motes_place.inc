@@ -7,47 +7,47 @@ static void fx_scr23_motes_place(void* unused, FxScr23Top* w, FxScr23Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;
-    s32 q;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 grow;
 
     for (i = 0; i < 128; i++) {
-        q = w->pm[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->pm[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->posm[i] = w->sel[i % 2];
         }
-        f = w->rad_m * math_sin(q);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        m = w->wob_m * math_sin(c1);
-        m = w->size_m1 + m;
-        f = math_sin(q);
-        f = f * m;
-        s->size_m[i] = w->size_m0 + f;
-        s->pts_m[i].x = h * math_sin(c2);
-        s->pts_m[i].y = g;
-        s->pts_m[i].z = h * math_sin(c2 + 0x4000);
+        radius = w->rad_m * math_sin(progress);
+        pt_y = radius * math_sin(elev_seed + 0x4000);
+        pt_xz = radius * math_sin(elev_seed);
+        grow = w->wob_m * math_sin(size_seed);
+        grow = w->size_m1 + grow;
+        radius = math_sin(progress);
+        radius = radius * grow;
+        s->size_m[i] = w->size_m0 + radius;
+        s->pts_m[i].x = pt_xz * math_sin(turn_seed);
+        s->pts_m[i].y = pt_y;
+        s->pts_m[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->posm[i], &s->pts_m[i], &s->pts_m[i]);
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha_m[i] = w->col_m[3];
         } else {
-            s->alpha_m[i] = (w->col_m[3] * (0x4000 - q)) / 8192;
+            s->alpha_m[i] = (w->col_m[3] * (0x4000 - progress)) / 8192;
         }
         if (w->pulse != zero) {
             if (w->tick % 2 != 0) {
                 s->size_m[i] *= 1.4f;
             }
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

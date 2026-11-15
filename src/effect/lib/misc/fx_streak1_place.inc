@@ -22,17 +22,17 @@ typedef struct FxStreak1Scratch {
 
 static void fx_streak1_place(void* unused, FxStreak1Work* w, FxStreak1Scratch* s)
 {
-    f32 f;
-    Vec d;
+    f32 reach;
+    Vec span;
 
-    f = w->k94;
-    PSVECSubtract(&w->b, &w->a, &d);
+    reach = w->k94;
+    PSVECSubtract(&w->b, &w->a, &span);
     if (w->frame % 2 != 0) {
-        f = w->k94 * w->k9c;
+        reach = w->k94 * w->k9c;
     }
     s->p = w->pos;
-    s->v.x = d.x * f;
-    s->v.y = d.y * f;
-    s->v.z = d.z * f;
+    s->v.x = span.x * reach;
+    s->v.y = span.y * reach;
+    s->v.z = span.z * reach;
     PSVECAdd(&w->pos, &s->v, &s->v);
 }

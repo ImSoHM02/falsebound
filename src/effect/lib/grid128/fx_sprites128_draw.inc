@@ -7,17 +7,17 @@
 static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128Scratch* s)
 {
     FxQuad1C q;
-    f32 sn;
+    f32 off_a;
     FxQuad1C q2;
-    FxProjSlot tmpx;
+    FxProjSlot proj;
     GfxPrim dead;
     s32 i;
-    Vec c;
-    f32 zr;
+    Vec pt_view;
+    f32 depth;
     GfxOT* ot;
-    f32 sz;
-    f32 cs;
-    s32 t;
+    f32 pt_size;
+    f32 off_b;
+    s32 spin_angle;
     s32 seed;
     u8 cr;
     u8 cg;
@@ -71,7 +71,7 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
     for (i = 0; i < 128; i++) {
         if (w->mote_prog[i] > 0 && w->mote_prog[i] < 0x4000) {
             seed = i * 0x6580;
-            t = seed + (i % 5) * 0x6983;
+            spin_angle = seed + (i % 5) * 0x6983;
             cg = FX_DIV(w->col[1] * s->alpha1[i], w->amax1);
             cb = FX_DIV(w->col[2] * s->alpha1[i], w->amax1);
             cr = FX_DIV(w->col[0] * s->alpha1[i], w->amax1);
@@ -80,24 +80,24 @@ static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128S
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            math_world_to_view(&s->pts[i], host->view, &tmpx.pos, &zr);
-            c = tmpx.pos;
-            sz = s->size[i];
-            sn = sz * math_sin(t - 0x2000);
-            cs = sz * math_sin(t + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
-            q.v[0].pos.x += sn;
-            q.v[0].pos.y += cs;
-            q.v[1].pos.x -= cs;
-            q.v[1].pos.y += sn;
-            q.v[2].pos.x -= sn;
-            q.v[2].pos.y -= cs;
-            q.v[3].pos.x += cs;
-            q.v[3].pos.y -= sn;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
+            math_world_to_view(&s->pts[i], host->view, &proj.pos, &depth);
+            pt_view = proj.pos;
+            pt_size = s->size[i];
+            off_a = pt_size * math_sin(spin_angle - 0x2000);
+            off_b = pt_size * math_sin(spin_angle + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x += off_a;
+            q.v[0].pos.y += off_b;
+            q.v[1].pos.x -= off_b;
+            q.v[1].pos.y += off_a;
+            q.v[2].pos.x -= off_a;
+            q.v[2].pos.y -= off_b;
+            q.v[3].pos.x += off_b;
+            q.v[3].pos.y -= off_a;
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
 }

@@ -5,9 +5,9 @@
  */
 static s32 fx_grid_init_p8(FxWaveCtl* ctl, s32 unused, FxGB150Work* w)
 {
-    u32 u;
+    u32 mote;
     u32 k;
-    s32 g;
+    s32 row;
     s32 ret;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x12);
@@ -28,10 +28,10 @@ static s32 fx_grid_init_p8(FxWaveCtl* ctl, s32 unused, FxGB150Work* w)
     if (w->n > 0x40) {
         w->n = 0x40;
     }
-    for (u = 0; u < 64; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 64;
-        w->a[u] = ctl->src;
-        w->b[u] = ctl->p2;
+    for (mote = 0; mote < 64; mote++) {
+        w->prog[mote] = ((s32)(mote * -0x4000)) / 64;
+        w->a[mote] = ctl->src;
+        w->b[mote] = ctl->p2;
     }
     w->w4c = 3;
     w->w64 = 1;
@@ -54,11 +54,11 @@ static s32 fx_grid_init_p8(FxWaveCtl* ctl, s32 unused, FxGB150Work* w)
     w->c776 = 0x20;
     w->c777 = 4;
     w->f778 = 16.0f;
-    for (g = 0; g < 24; g++) {
-        w->start[g] = (g * -0x4000) / 24;
+    for (row = 0; row < 24; row++) {
+        w->start[row] = (row * -0x4000) / 24;
         for (k = 0; k < 16; k++) {
-            w->lap[g][k] = 0;
-            w->cell[g][k] = w->start[g] - ((s32)(k << 14)) / 16;
+            w->lap[row][k] = 0;
+            w->cell[row][k] = w->start[row] - ((s32)(k << 14)) / 16;
         }
     }
     w->row_rate = 0x180;

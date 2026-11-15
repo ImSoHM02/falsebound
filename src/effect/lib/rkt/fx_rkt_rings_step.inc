@@ -8,7 +8,7 @@
 static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
 {
     FxQuadT q;
-    Mtx mv;
+    Mtx model_view;
     Mtx view;
     Mtx rot;
     Vec corner[4];
@@ -17,17 +17,17 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
     s32 j;
     s32 n;
     s32 tick;
-    f32 pix;
-    f32 piy;
-    f32 pox;
-    f32 poy;
-    f32 ix;
-    f32 ox;
-    f32 iy;
-    f32 oy;
+    f32 in_x;
+    f32 out_x;
+    f32 in_y;
+    f32 out_y;
+    f32 prev_in_x;
+    f32 prev_in_y;
+    f32 prev_out_x;
+    f32 prev_out_y;
     f32 ang;
     f32 rate;
-    f32 u0;
+    f32 u_left;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -56,7 +56,7 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
         rate = 90.0f / n;
         cam_get_billboard_mtx(rot);
         math_mtx_translate_apply(rot, &ring->pos);
-        PSMTXConcat(view, rot, mv);
+        PSMTXConcat(view, rot, model_view);
         q.q.hdr.flags = 0x886;
         q.q.hdr.count_m1 = 3;
         q.q.hdr.tag = 0x78;
@@ -77,59 +77,59 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
             q.q.v[2].color.a = q.q.v[3].color.a = (ring->color_b.a >> 3) * ring->life;
         }
         prim_set_tex(&q.q.hdr, ring->tex, 0, 1, 0, 1, 1);
-        pix = ring->inner * (f32)cos(0.0);
-        piy = ring->outer * (f32)cos(0.0);
-        pox = ring->inner * (f32)sin(0.0);
-        poy = ring->outer * (f32)sin(0.0);
+        in_x = ring->inner * (f32)cos(0.0);
+        out_x = ring->outer * (f32)cos(0.0);
+        in_y = ring->inner * (f32)sin(0.0);
+        out_y = ring->outer * (f32)sin(0.0);
         for (j = 1; j < n * 4 + 1; j++) {
-            ix = pix;
-            ox = pox;
-            iy = piy;
-            oy = poy;
+            prev_in_x = in_x;
+            prev_in_y = in_y;
+            prev_out_x = out_x;
+            prev_out_y = out_y;
             ang = 3.1415927f * (rate * j) / 180.0f;
-            pix = ring->inner * (f32)cos(ang);
-            piy = ring->outer * (f32)cos(ang);
-            pox = ring->inner * (f32)sin(ang);
-            poy = ring->outer * (f32)sin(ang);
-            u0 = (j - 1) * ring->du;
+            in_x = ring->inner * (f32)cos(ang);
+            out_x = ring->outer * (f32)cos(ang);
+            in_y = ring->inner * (f32)sin(ang);
+            out_y = ring->outer * (f32)sin(ang);
+            u_left = (j - 1) * ring->du;
             {
                 {
                     GfxUV uv = { 0.0f, 0.0f };
 
-                    uv.u = u0;
+                    uv.u = u_left;
                     q.q.v[0].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 0.0f };
 
-                    uv.u = u0 + ring->du;
+                    uv.u = u_left + ring->du;
                     q.q.v[1].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 0.5f };
 
-                    uv.u = u0 + ring->du;
+                    uv.u = u_left + ring->du;
                     q.q.v[2].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 0.5f };
 
-                    uv.u = u0;
+                    uv.u = u_left;
                     q.q.v[3].uv = uv;
                 }
-                corner[0].x = ix;
+                corner[0].x = prev_in_x;
                 corner[0].z = 0.0f;
-                corner[0].y = ox;
-                corner[1].x = pix;
+                corner[0].y = prev_in_y;
+                corner[1].x = in_x;
                 corner[1].z = 0.0f;
-                corner[1].y = pox;
-                corner[2].x = piy + 0.5f * (pix - piy);
+                corner[1].y = in_y;
+                corner[2].x = out_x + 0.5f * (in_x - out_x);
                 corner[2].z = 0.0f;
-                corner[2].y = poy + 0.5f * (pox - poy);
-                corner[3].x = iy + 0.5f * (ix - iy);
+                corner[2].y = out_y + 0.5f * (in_y - out_y);
+                corner[3].x = prev_out_x + 0.5f * (prev_in_x - prev_out_x);
                 corner[3].z = 0.0f;
-                corner[3].y = oy + 0.5f * (ox - oy);
-                if (math_prim_to_view(corner, mv, &q.q.hdr, depth) != 0) {
+                corner[3].y = prev_out_y + 0.5f * (prev_in_y - prev_out_y);
+                if (math_prim_to_view(corner, model_view, &q.q.hdr, depth) != 0) {
                     if (ring->flags & 0x80) {
                         gfx_submit(&q.q.hdr, ot, 1);
                     } else {
@@ -141,34 +141,34 @@ static s32 fx_rkt_rings_step(FxRktRing* ring, GfxOT* ot, s32 count)
                 {
                     GfxUV uv = { 0.0f, 1.0f };
 
-                    uv.u = u0;
+                    uv.u = u_left;
                     q.q.v[0].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 1.0f };
 
-                    uv.u = u0 + ring->du;
+                    uv.u = u_left + ring->du;
                     q.q.v[1].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 0.5f };
 
-                    uv.u = u0 + ring->du;
+                    uv.u = u_left + ring->du;
                     q.q.v[2].uv = uv;
                 }
                 {
                     GfxUV uv = { 0.0f, 0.5f };
 
-                    uv.u = u0;
+                    uv.u = u_left;
                     q.q.v[3].uv = uv;
                 }
-                corner[1].x = piy;
+                corner[1].x = out_x;
                 corner[1].z = 0.0f;
-                corner[1].y = poy;
-                corner[0].x = iy;
+                corner[1].y = out_y;
+                corner[0].x = prev_out_x;
                 corner[0].z = 0.0f;
-                corner[0].y = oy;
-                if (math_prim_to_view(corner, mv, &q.q.hdr, depth) != 0) {
+                corner[0].y = prev_out_y;
+                if (math_prim_to_view(corner, model_view, &q.q.hdr, depth) != 0) {
                     if (ring->flags & 0x80) {
                         gfx_submit(&q.q.hdr, ot, 1);
                     } else {

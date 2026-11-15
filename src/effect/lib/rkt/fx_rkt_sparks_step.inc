@@ -70,13 +70,13 @@ static s32 fx_rkt_sparks_step(FxRktSpark* s, GfxOT* ot, s32 count)
         }
         prim_set_tex(&q.hdr, tex, 0, 2, 0, 0, 0);
         {
-            GfxUV t0 = { 0.0f, 0.5f };
-            GfxUV t1 = { 0.0f, 0.5f };
-            GfxUV t2 = { 0.0f, 0.5f };
+            GfxUV uv0 = { 0.0f, 0.5f };
+            GfxUV uv1 = { 0.0f, 0.5f };
+            GfxUV uv2 = { 0.0f, 0.5f };
 
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
+            q.v[0].uv = uv0;
+            q.v[1].uv = uv1;
+            q.v[2].uv = uv2;
         }
         p[1] = s->pos;
         p[0].x = p[1].x + s->vel.x;

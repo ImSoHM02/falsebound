@@ -7,51 +7,51 @@
 static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scratch* s)
 {
     s32 i;
-    s32 q;
-    f32 rb;
+    s32 progress;
+    f32 grow;
     f32 rad;
     f32 half;
-    Vec d;
+    Vec span;
     Vec off;
 
     for (i = 0; i < 128; i++) {
         half = 0.4f * w->kB;
-        q = w->mote_prog[i];
+        progress = w->mote_prog[i];
         if (w->pmode == 0) {
-            rb = w->kB * (1.0f - math_sin(q + 0x4000));
-            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
+            grow = w->kB * (1.0f - math_sin(progress + 0x4000));
+            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->pmode == 1) {
-            rb = w->kB * math_sin(q);
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = w->kB * math_sin(progress);
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         } else {
-            rb = (w->kB * (f32)q) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = (w->kB * (f32)progress) / 16384.0f;
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         }
         off.x = rad * math_sin(i * 0x865);
         off.y = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
-        if (q <= 0) {
+        if (progress <= 0) {
             w->start[i] = host->src;
             w->end[i] = host->p2;
         }
         PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &d);
-        s->pts[i].x = (d.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (d.y * (f32)q) / 12288.0f;
-        s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = w->kC + (((f32)q * (rb + (f32)fx_fabs(half * math_sin(i * 0x7500)))) / 12288.0f);
+        PSVECSubtract(&off, &w->start[i], &span);
+        s->pts[i].x = (span.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (span.y * (f32)progress) / 12288.0f;
+        s->pts[i].z = (span.z * (f32)progress) / 12288.0f;
+        s->size[i] = w->kC + (((f32)progress * (grow + (f32)fx_fabs(half * math_sin(i * 0x7500)))) / 12288.0f);
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
+            s->alpha1[i] = (w->amax1 * (0x4000 - progress)) / 4096;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = w->amax2;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
     }
 }

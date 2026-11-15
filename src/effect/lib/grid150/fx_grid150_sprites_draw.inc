@@ -7,23 +7,23 @@
 static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150Scratch* s)
 {
     FxQuad1C q;
-    f32 sn;
+    f32 off_a;
     FxQuad1C q2;
     FxPrim1 dead; /* the projected points go into its vertex */
     s32 i;
-    Vec c;
-    f32 zr;
-    f32 sz;
-    f32 cs;
-    s32 t;
+    Vec pt_view;
+    f32 depth;
+    f32 pt_size;
+    f32 off_b;
+    s32 spin_angle;
     GfxOT* ot;
     s32 seed;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    f32 sn2;
-    f32 cs2;
+    f32 off_a2;
+    f32 off_b2;
 
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
@@ -72,7 +72,7 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             seed = i * 0x6580;
-            t = seed + (i % 5) * 0x6983;
+            spin_angle = seed + (i % 5) * 0x6983;
             cg = w->c771;
             cb = w->c772;
             ca = s->alpha1[i];
@@ -81,24 +81,24 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
-            c = dead.pos;
-            sz = s->size[i];
-            sn = sz * math_sin(t - 0x2000);
-            cs = sz * math_sin(t + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
-            q.v[0].pos.x += sn;
-            q.v[0].pos.y += cs;
-            q.v[1].pos.x -= cs;
-            q.v[1].pos.y += sn;
-            q.v[2].pos.x -= sn;
-            q.v[2].pos.y -= cs;
-            q.v[3].pos.x += cs;
-            q.v[3].pos.y -= sn;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr));
+            math_world_to_view(&s->pts[i], host->view, &dead.pos, &depth);
+            pt_view = dead.pos;
+            pt_size = s->size[i];
+            off_a = pt_size * math_sin(spin_angle - 0x2000);
+            off_b = pt_size * math_sin(spin_angle + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x += off_a;
+            q.v[0].pos.y += off_b;
+            q.v[1].pos.x -= off_b;
+            q.v[1].pos.y += off_a;
+            q.v[2].pos.x -= off_a;
+            q.v[2].pos.y -= off_b;
+            q.v[3].pos.x += off_b;
+            q.v[3].pos.y -= off_a;
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             if (w->w64 != 0) {
                 cg = w->c775;
                 cb = w->c776;
@@ -108,23 +108,23 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
                 q2.color.g = cg;
                 q2.color.b = cb;
                 q2.color.a = ca;
-                c = dead.pos;
-                sz = s->size[i];
-                sn2 = sz * math_sin(t - 0x2000);
-                cs2 = sz * math_sin(t + 0x2000);
-                q2.v[0].pos = c;
-                q2.v[1].pos = c;
-                q2.v[2].pos = c;
-                q2.v[3].pos = c;
-                q2.v[0].pos.x += sn2;
-                q2.v[0].pos.y += cs2;
-                q2.v[1].pos.x -= cs2;
-                q2.v[1].pos.y += sn2;
-                q2.v[2].pos.x -= sn2;
-                q2.v[2].pos.y -= cs2;
-                q2.v[3].pos.x += cs2;
-                q2.v[3].pos.y -= sn2;
-                gfx_submit(&q2.hdr, ot, (u32)(4.0f * zr));
+                pt_view = dead.pos;
+                pt_size = s->size[i];
+                off_a2 = pt_size * math_sin(spin_angle - 0x2000);
+                off_b2 = pt_size * math_sin(spin_angle + 0x2000);
+                q2.v[0].pos = pt_view;
+                q2.v[1].pos = pt_view;
+                q2.v[2].pos = pt_view;
+                q2.v[3].pos = pt_view;
+                q2.v[0].pos.x += off_a2;
+                q2.v[0].pos.y += off_b2;
+                q2.v[1].pos.x -= off_b2;
+                q2.v[1].pos.y += off_a2;
+                q2.v[2].pos.x -= off_a2;
+                q2.v[2].pos.y -= off_b2;
+                q2.v[3].pos.x += off_b2;
+                q2.v[3].pos.y -= off_a2;
+                gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
             }
         }
     }

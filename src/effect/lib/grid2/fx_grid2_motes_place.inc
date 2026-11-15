@@ -7,67 +7,67 @@
 static void fx_grid2_motes_place(FxOrb64Ctl* host, FxGrid2Work* w, FxGrid2Scratch* s)
 {
     s32 i;
-    s32 q;
-    f32 rb;
+    s32 progress;
+    f32 grow;
     f32 half;
     f32 rad;
     f32 wob;
-    f32 m1;
-    f32 m2;
+    f32 far_len;
+    f32 ratio;
     Vec off;
-    Vec d2;
-    Vec t1;
-    Vec t0;
-    Vec d1;
+    Vec span;
+    Vec far;
+    Vec base;
+    Vec far_span;
 
     for (i = 0; i < 192; i++) {
         half = 0.4f * w->kB;
-        q = w->prog[i];
+        progress = w->prog[i];
         if (w->mode == 0) {
-            rb = w->kB * (1.0f - math_sin(q + 0x4000));
-            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
+            grow = w->kB * (1.0f - math_sin(progress + 0x4000));
+            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            rb = w->kB * math_sin(q);
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = w->kB * math_sin(progress);
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         } else {
-            rb = (w->kB * (f32)q) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = (w->kB * (f32)progress) / 16384.0f;
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         }
         off.x = rad * math_sin(i * 0x865);
         wob = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
         off.y = wob;
-        if (q <= 0) {
+        if (progress <= 0) {
             w->start[i] = w->bpos[FX_MOD(i, w->nbpos)];
-            t1 = w->far_pos;
-            t0 = w->bpos[FX_MOD(i, w->nbpos)];
-            PSVECSubtract(&t0, &t1, &d1);
-            m1 = PSVECMag(&d1);
-            PSVECSubtract(&host->p20, &w->bpos[FX_MOD(i, w->nbpos)], &d2);
-            m2 = PSVECMag(&d2) / m1;
-            w->end[i].x = d1.x * m2;
-            w->end[i].y = d2.y;
-            w->end[i].z = d1.z * m2;
+            far = w->far_pos;
+            base = w->bpos[FX_MOD(i, w->nbpos)];
+            PSVECSubtract(&base, &far, &far_span);
+            far_len = PSVECMag(&far_span);
+            PSVECSubtract(&host->p20, &w->bpos[FX_MOD(i, w->nbpos)], &span);
+            ratio = PSVECMag(&span) / far_len;
+            w->end[i].x = far_span.x * ratio;
+            w->end[i].y = span.y;
+            w->end[i].z = far_span.z * ratio;
             PSVECAdd(&w->start[i], &w->end[i], &w->end[i]);
         }
         PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &d2);
-        s->pts[i].x = (d2.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (d2.y * (f32)q) / 12288.0f;
-        s->pts[i].z = (d2.z * (f32)q) / 12288.0f;
-        s->size[i] = w->kC + rb + (half + half * math_sin(i * 0x7500));
+        PSVECSubtract(&off, &w->start[i], &span);
+        s->pts[i].x = (span.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (span.y * (f32)progress) / 12288.0f;
+        s->pts[i].z = (span.z * (f32)progress) / 12288.0f;
+        s->size[i] = w->kC + grow + (half + half * math_sin(i * 0x7500));
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
+            s->alpha1[i] = (w->amax1 * (0x4000 - progress)) / 4096;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = w->amax2;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
     }
 }

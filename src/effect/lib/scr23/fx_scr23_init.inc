@@ -9,12 +9,12 @@
 #endif
 static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
 {
-    u32 u;
+    u32 slot;
     u32 k;
     s32 i;
     s32 j;
     s32 ret;
-    f32 r;
+    f32 ring_r;
     f32 zero;
     s32 ang;
 
@@ -58,15 +58,15 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
         if (i < 8) {
             w->alpha[i] = w->rgb[3];
         } else {
-            u8 a = w->rgb[3];
+            u8 base_a = w->rgb[3];
 
-            w->alpha[i] = a - (s32)(a * (i - 8)) / 8;
+            w->alpha[i] = base_a - (s32)(base_a * (i - 8)) / 8;
         }
     }
     w->k2600 = 0x300;
-    for (u = 0; u < 48; u++) {
-        w->pb[u] = ((s32)(u * -0x4000)) / 48;
-        w->lapb[u] = 0;
+    for (slot = 0; slot < 48; slot++) {
+        w->pb[slot] = ((s32)(slot * -0x4000)) / 48;
+        w->lapb[slot] = 0;
     }
     w->rate_b = 0x480;
     w->k2604 = 48.0f;
@@ -109,20 +109,20 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->cellb[2] = 0x20;
     w->cellb[3] = 0x20;
     for (i = 0; i < 2; i++) {
-        r = 96.0f + FX_SCR23_RSTEP * (f32)i;
+        ring_r = 96.0f + FX_SCR23_RSTEP * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].x = ring_r * math_sin(ang);
             w->tb1[i][j].y = zero;
-            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            w->tb1[i][j].z = ring_r * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].x = 1.3f * (ring_r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 1.3f * (ring_r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].x = 0.7f * (ring_r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 0.7f * (ring_r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -156,9 +156,9 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->ce[5] = 0x40;
     w->ce[6] = 0x20;
     w->ce[7] = 0xFF;
-    for (u = 0; u < 128; u++) {
-        w->pm[u] = ((s32)(u * -0x4000)) / 128;
-        w->lapm[u] = 0;
+    for (slot = 0; slot < 128; slot++) {
+        w->pm[slot] = ((s32)(slot * -0x4000)) / 128;
+        w->lapm[slot] = 0;
     }
     w->pulse = 0.0f;
     w->flag_m = 0;

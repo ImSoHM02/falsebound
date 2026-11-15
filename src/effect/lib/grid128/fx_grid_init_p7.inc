@@ -6,9 +6,9 @@
  */
 static s32 fx_grid_init_p7(FxWaveCtl* ctl, s32 unused, FxGrid128Work* w)
 {
-    u32 u;
+    u32 mote;
     u32 k;
-    s32 g;
+    s32 row;
     s32 ret;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -29,10 +29,10 @@ static s32 fx_grid_init_p7(FxWaveCtl* ctl, s32 unused, FxGrid128Work* w)
     if (w->n > 0x80) {
         w->n = 0x80;
     }
-    for (u = 0; u < 128; u++) {
-        w->mote_prog[u] = ((s32)(u * -0x4000)) / 128;
-        w->start[u] = ctl->src;
-        w->end[u] = ctl->p2;
+    for (mote = 0; mote < 128; mote++) {
+        w->mote_prog[mote] = ((s32)(mote * -0x4000)) / 128;
+        w->start[mote] = ctl->src;
+        w->end[mote] = ctl->p2;
     }
     w->pmode = 0;
     w->mote_rate = 0x379;
@@ -54,11 +54,11 @@ static s32 fx_grid_init_p7(FxWaveCtl* ctl, s32 unused, FxGrid128Work* w)
     w->c2[2] = 8;
     w->amax2 = 0x60;
     w->f778 = 16.0f;
-    for (g = 0; g < 24; g++) {
-        w->row_prog[g] = (g * -0x4000) / 24;
+    for (row = 0; row < 24; row++) {
+        w->row_prog[row] = (row * -0x4000) / 24;
         for (k = 0; k < 16; k++) {
-            w->prog_a[g][k] = 0;
-            w->prog_b[g][k] = w->row_prog[g] - ((s32)(k << 14)) / 16;
+            w->prog_a[row][k] = 0;
+            w->prog_b[row][k] = w->row_prog[row] - ((s32)(k << 14)) / 16;
         }
     }
     w->row_rate = 0x180;

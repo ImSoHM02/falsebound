@@ -36,31 +36,31 @@ static void fx_streaks_place(void* unused, FxStreaksWork* w, FxStreaksScratch* s
 {
     s32 n;
     s32 i;
-    s32 r;
-    Vec d;
-    f32 f;
+    s32 fade_left;
+    Vec span;
+    f32 reach;
 
     n = w->n;
     for (i = 0; i < n; i++) {
-        PSVECSubtract(&w->b[i], &w->a[i], &d);
+        PSVECSubtract(&w->b[i], &w->a[i], &span);
         if (w->stage[i] < 2) {
-            f = w->k208;
+            reach = w->k208;
         } else {
-            f = w->k208 * w->k210;
+            reach = w->k208 * w->k210;
         }
         s->rec[i].p = w->pos[i];
-        s->rec[i].v.x = d.x * f;
-        s->rec[i].v.y = d.y * f;
-        s->rec[i].v.z = d.z * f;
+        s->rec[i].v.x = span.x * reach;
+        s->rec[i].v.y = span.y * reach;
+        s->rec[i].v.z = span.z * reach;
         PSVECAdd(&w->pos[i], &s->rec[i].v, &s->rec[i].v);
         if (w->stage[i] < 3) {
             s->alpha[i] = w->amax;
         } else {
-            r = 7 - w->stage[i];
-            if (r < 0) {
-                r = 0;
+            fade_left = 7 - w->stage[i];
+            if (fade_left < 0) {
+                fade_left = 0;
             }
-            s->alpha[i] = (w->amax * r) / 10;
+            s->alpha[i] = (w->amax * fade_left) / 10;
         }
     }
 }

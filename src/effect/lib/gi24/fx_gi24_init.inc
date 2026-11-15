@@ -7,9 +7,9 @@
 static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
 {
     s32 ret;
-    u32 u;
+    u32 cell;
     s32 i;
-    u32 v;
+    u32 mote;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -30,9 +30,9 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     if (w->nspark > 0xC0) {
         w->nspark = 0xC0;
     }
-    for (v = 0; v < 192; v++) {
-        w->prog[v] = ((s32)(v * -0x4000)) / 192;
-        w->start[v] = ctl->src;
+    for (mote = 0; mote < 192; mote++) {
+        w->prog[mote] = ((s32)(mote * -0x4000)) / 192;
+        w->start[mote] = ctl->src;
     }
     w->mode = 3;
     w->rate = 0x280;
@@ -56,9 +56,9 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     w->k1588 = 16.0f;
     for (i = 0; i < 24; i++) {
         w->row_prog[i] = ((s32)(i * -0x4000)) / 24;
-        for (u = 0; u < 16; u++) {
-            w->prog_a[i][u] = 0;
-            w->prog_b[i][u] = w->row_prog[i] - ((s32)(u << 14)) / 16;
+        for (cell = 0; cell < 16; cell++) {
+            w->prog_a[i][cell] = 0;
+            w->prog_b[i][cell] = w->row_prog[i] - ((s32)(cell << 14)) / 16;
         }
     }
     w->row_rate = 0x280;

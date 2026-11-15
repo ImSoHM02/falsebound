@@ -9,11 +9,11 @@
 static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
 {
     FxGi24Scratch sc;
-    Vec e;
-    Vec b;
-    Vec a;
-    Vec d;
-    f32 t;
+    Vec end_span;
+    Vec far;
+    Vec base;
+    Vec far_span;
+    f32 ratio;
     f32 mag;
     s32 i;
     s32 j;
@@ -45,15 +45,15 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
                 w->prog[n] = 0x4000;
             }
             w->start[n] = w->path[FX_MOD(n, w->npts)];
-            b = w->path[2];
-            a = w->path[FX_MOD(n, w->npts)];
-            PSVECSubtract(&a, &b, &d);
-            mag = PSVECMag(&d);
-            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(n, w->npts)], &e);
-            t = PSVECMag(&e) / mag;
-            w->end[n].x = d.x * t;
-            w->end[n].y = e.y;
-            w->end[n].z = d.z * t;
+            far = w->path[2];
+            base = w->path[FX_MOD(n, w->npts)];
+            PSVECSubtract(&base, &far, &far_span);
+            mag = PSVECMag(&far_span);
+            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(n, w->npts)], &end_span);
+            ratio = PSVECMag(&end_span) / mag;
+            w->end[n].x = far_span.x * ratio;
+            w->end[n].y = end_span.y;
+            w->end[n].z = far_span.z * ratio;
             PSVECAdd(&w->start[n], &w->end[n], &w->end[n]);
         }
     }

@@ -6,52 +6,52 @@
  */
 static void fx_scr23_sparks_place(void* unused, FxScr23Top* w, FxScr23Scratch* s)
 {
-    Vec c;
+    Vec centre;
     s32 i;
-    s32 q;
-    s32 qq;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 fall;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 grow;
 
-    c.x = (w->dir.x * (f32)w->fc) / 16384.0f;
-    c.y = (w->dir.y * (f32)w->fc) / 16384.0f;
-    c.z = (w->dir.z * (f32)w->fc) / 16384.0f;
-    PSVECAdd(&w->ctr, &c, &c);
+    centre.x = (w->dir.x * (f32)w->fc) / 16384.0f;
+    centre.y = (w->dir.y * (f32)w->fc) / 16384.0f;
+    centre.z = (w->dir.z * (f32)w->fc) / 16384.0f;
+    PSVECAdd(&w->ctr, &centre, &centre);
     for (i = 0; i < 96; i++) {
-        q = w->pa[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q < 0) {
-            q = 0;
+        progress = w->pa[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress < 0) {
+            progress = 0;
         }
-        qq = 0x4000 - q;
-        f = w->rad_a * math_sin(qq);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        m = w->wob_a * math_sin(c1);
-        m = w->size_a1 + m;
-        f = math_sin(qq);
-        f = f * m;
-        s->size_a[i] = w->size_a0 + f;
-        s->pts_a[i].x = h * math_sin(c2);
-        s->pts_a[i].y = g;
-        s->pts_a[i].z = h * math_sin(c2 + 0x4000);
-        PSVECAdd(&c, &s->pts_a[i], &s->pts_a[i]);
-        if (q < 0x800) {
-            s->alpha_a[i] = (w->col_a[3] * q) / 2048;
+        fall = 0x4000 - progress;
+        radius = w->rad_a * math_sin(fall);
+        pt_y = radius * math_sin(elev_seed + 0x4000);
+        pt_xz = radius * math_sin(elev_seed);
+        grow = w->wob_a * math_sin(size_seed);
+        grow = w->size_a1 + grow;
+        radius = math_sin(fall);
+        radius = radius * grow;
+        s->size_a[i] = w->size_a0 + radius;
+        s->pts_a[i].x = pt_xz * math_sin(turn_seed);
+        s->pts_a[i].y = pt_y;
+        s->pts_a[i].z = pt_xz * math_sin(turn_seed + 0x4000);
+        PSVECAdd(&centre, &s->pts_a[i], &s->pts_a[i]);
+        if (progress < 0x800) {
+            s->alpha_a[i] = (w->col_a[3] * progress) / 2048;
         } else {
             s->alpha_a[i] = w->col_a[3];
         }
         if (w->tick % 2 != 0) {
             s->size_a[i] *= 1.4f;
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }
