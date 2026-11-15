@@ -374,9 +374,9 @@ int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec
 }
 
 /* Creates a 512 by 512 shadow map. */
-HSD_Shadow* light_shadow_create_default(int active, int ortho, u8* rgb)
+HSD_Shadow* light_shadow_create_default(int active, int frustum, u8* rgb)
 {
-    return light_shadow_create(active, ortho, rgb, 0x200, 0x200);
+    return light_shadow_create(active, frustum, rgb, 0x200, 0x200);
 }
 
 static void light_shadow_set_intensity(HSD_Shadow* shadow, u8 intensity)
@@ -387,8 +387,8 @@ static void light_shadow_set_intensity(HSD_Shadow* shadow, u8 intensity)
     shadow->intensity = intensity;
 }
 
-/* Creates a shadow map; its intensity is 255 times one minus the brightness of rgb (0 without rgb). */
-HSD_Shadow* light_shadow_create(int active, int ortho, u8* rgb, u16 width, u16 height)
+/* Creates a shadow map; its camera is a perspective frustum when frustum is non-zero (the point and spot lights) and orthographic otherwise (the infinite light); its intensity is 255 times one minus the brightness of rgb (0 without rgb). */
+HSD_Shadow* light_shadow_create(int active, int frustum, u8* rgb, u16 width, u16 height)
 {
     HSD_Shadow* shadow;
     f32 luma;
@@ -402,7 +402,7 @@ HSD_Shadow* light_shadow_create(int active, int ortho, u8* rgb, u16 width, u16 h
                 luma = 1.0f;
             }
         }
-        HSD_CObjSetProjectionType(shadow->camera, ortho ? SHADOW_PROJ_FRUSTUM : SHADOW_PROJ_ORTHO);
+        HSD_CObjSetProjectionType(shadow->camera, frustum ? SHADOW_PROJ_FRUSTUM : SHADOW_PROJ_ORTHO);
         HSD_CObjSetNear(shadow->camera, 0.1f);
         HSD_CObjSetFar(shadow->camera, 16384.0f);
         HSD_ShadowSetSize(shadow, width, height);

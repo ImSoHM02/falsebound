@@ -79,8 +79,8 @@ int light_set_color(int slot, GXColor* color);             /* any used slot */
 int light_set_flags(int slot, int flags);                  /* diffuse/specular/alpha flags */
 int light_restore(int slot, GameLight* src);             /* set a slot from a description, rebuilding it when the type changes */
 GameLight* light_get(int slot);                      /* the slot when it is in use, else NULL */
-HSD_Shadow* light_shadow_create(int active, int ortho, u8* rgb, u16 width, u16 height); /* allocate a shadow map */
-HSD_Shadow* light_shadow_create_default(int active, int ortho, u8* rgb);                        /* same, 512 x 512 */
+HSD_Shadow* light_shadow_create(int active, int frustum, u8* rgb, u16 width, u16 height); /* allocate a shadow map */
+HSD_Shadow* light_shadow_create_default(int active, int frustum, u8* rgb);                        /* same, 512 x 512 */
 int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 6 */
 int light_set_spot(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot); /* type 5 */
 int light_set_point_attn(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn);                 /* type 4 */

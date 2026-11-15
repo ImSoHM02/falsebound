@@ -9726,7 +9726,7 @@ void map_engage_init(void)
     g_map.sprite[3].s.h = 96.0f;
 }
 
-/* A unit step is blocked when the ground there is off the map (terrain 0x63), when it would leave the map (the unit is then reset), or
+/* A unit step is blocked when the ground there is a wall cell (terrain 0x63), when it would leave the map (the unit is then reset), or
  * when it would overlap another live unit of the same group. */
 static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
 {
@@ -9755,7 +9755,7 @@ static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
 }
 
 /* After the battle of an engagement when the option byte is 0 (mode type 0, map_engage_step from frame 110): every unit pushed
- * aside steps toward its push target; a step onto terrain 0x63 is undone and ends the push. */
+ * aside steps toward its push target; a step onto a wall cell (terrain 0x63) is undone and ends the push. */
 static void push_step(void)
 {
     MapScene* g = &g_map;

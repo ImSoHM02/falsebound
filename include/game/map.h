@@ -83,7 +83,7 @@ void map_draw_gauges(void);
 int map_engage_step(void);
 void map_draw_base_menu(void);
 void map_engage_init(void);
-int map_frame_step(HudFrame* f);
+int map_frame_step(HudFrame* frame);
 int map_heal_affordable(u8 mon);
 int map_shop_affordable(u8 slot);
 int map_refill_affordable(u8 slot);
@@ -142,7 +142,7 @@ void map_draw_range_ring(void);
 int evt_is_running(void);
 int evt_stop(void);
 int evt_start(int index);
-u8 map_terrain_at(Vec* pos);    /* terrain id at the position, 0x63 = outside the map; stores the height in pos->y */
+u8 map_terrain_at(Vec* pos);    /* terrain id at the position, 0x63 = a wall cell (the grid clamps positions past its edge); stores the height in pos->y */
 s32 battle_side_set_army_slot(s32 side, s32 slot); /* defined in battle.c: 1 if set, 0 if out of range */
 s32 battle_intro_reset(s32 load);
 s32 battle_intro_update(void);

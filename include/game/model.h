@@ -169,7 +169,7 @@ typedef struct ModelSlot {
                 u16 track_bounds : 1;   /* 0x04: model_update records the bounds corners (bounds) every update */
                 u16 cull : 1;           /* 0x02: model takes part in the visibility test (model_is_in_view) */
                 u16 blob_shadow : 1;    /* 0x01: draws the ground blob shadow (model_blob_shadow) */
-    /* 0x212 */ u8 user_flag : 1;         /* 0x80: plain flag with a getter and setter, unused in this unit */
+    /* 0x212 */ u8 user_flag : 1;         /* 0x80: shadow caster, set by battle.c and read by light_shadow_prepass (light.c); this unit only clears and stores it */
                 u8 shadow_pass : 1;     /* 0x40: marks the mobjs RENDER_SHADOW while the shadow pass is active (model_draw) */
                 u8 fog : 1;             /* 0x20: the draw runs between fog_apply and fog_disable (fog) */
                 u8 paused : 1;          /* 0x10: model_update does not step the animation */
