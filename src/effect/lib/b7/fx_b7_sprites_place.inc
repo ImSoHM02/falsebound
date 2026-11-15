@@ -14,77 +14,77 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     s32 j;
     s32 k;
     s32 n;
-    s32 q;
+    s32 progress;
     s32 m;
-    s32 b2;
-    s32 a2;
-    s32 a;
-    s32 b;
-    f32 sz;
-    f32 k7c;
-    f32 k88;
-    f32 kk;
-    f32 k8c;
-    f32 fy;
-    f32 fx;
-    f32 r1;
-    f32 r2;
-    f32 k30;
-    f32 oy;
-    f32 ox;
-    s32 t;
+    s32 off_tilt;
+    s32 off_turn;
+    s32 cen_turn;
+    s32 cen_tilt;
+    f32 pt_size;
+    f32 cen_amp;
+    f32 size_grow;
+    f32 off_amp;
+    f32 size_base;
+    f32 cen_out;
+    f32 cen_up;
+    f32 cen_r;
+    f32 off_r;
+    f32 size_wob;
+    f32 off_out;
+    f32 off_up;
+    s32 spin;
 
     gfx_get_ot();
-    t = w->frame * w->spin_a;
-    k7c = w->k7c;
-    kk = k7c * w->k84;
-    k88 = w->k88;
-    k30 = 0.3f * k88;
-    k8c = w->k8c;
+    spin = w->frame * w->spin_a;
+    cen_amp = w->k7c;
+    off_amp = cen_amp * w->k84;
+    size_grow = w->k88;
+    size_wob = 0.3f * size_grow;
+    size_base = w->k8c;
     n = 7;
     m = 7;
     for (i = 0; i < 5; i++) {
-        q = w->prog_a[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q < 0) {
-            q = 0;
+        progress = w->prog_a[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress < 0) {
+            progress = 0;
         }
         for (j = 0; j < 10; j++, n++) {
-            a = n * 0x4953;
-            b = n * 0x9932;
-            r1 = w->k80 + (f32)fx_fabs(k7c * math_sin(q));
-            fx = r1 * math_sin(a);
-            fy = r1 * math_sin(a + 0x4000);
-            cen.x = fy * math_sin(b);
-            cen.y = fx;
-            cen.z = fy * math_sin(b + 0x4000);
+            cen_turn = n * 0x4953;
+            cen_tilt = n * 0x9932;
+            cen_r = w->k80 + (f32)fx_fabs(cen_amp * math_sin(progress));
+            cen_up = cen_r * math_sin(cen_turn);
+            cen_out = cen_r * math_sin(cen_turn + 0x4000);
+            cen.x = cen_out * math_sin(cen_tilt);
+            cen.y = cen_up;
+            cen.z = cen_out * math_sin(cen_tilt + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
-            r2 = w->k80 + (f32)fx_fabs(kk * math_sin(q));
-            sz = k8c + (k88 * (f32)q) / 16384.0f;
+            off_r = w->k80 + (f32)fx_fabs(off_amp * math_sin(progress));
+            pt_size = size_base + (size_grow * (f32)progress) / 16384.0f;
             for (k = 0; k < 5; k++, m++) {
-                a2 = t + n * (m * 0x9253);
-                b2 = t + n * (m * 0x6432);
-                ox = r2 * math_sin(a2);
-                oy = r2 * math_sin(a2 + 0x4000);
-                off.x = oy * math_sin(b2);
-                off.y = ox;
-                off.z = oy * math_sin(b2 + 0x4000);
+                off_turn = spin + n * (m * 0x9253);
+                off_tilt = spin + n * (m * 0x6432);
+                off_up = off_r * math_sin(off_turn);
+                off_out = off_r * math_sin(off_turn + 0x4000);
+                off.x = off_out * math_sin(off_tilt);
+                off.y = off_up;
+                off.z = off_out * math_sin(off_tilt + 0x4000);
                 PSVECAdd(&cen, &off, &s->pts[i][j][k]);
-                s->size[i][j][k] = sz + (f32)__fabs(k30 * math_sin(a2));
+                s->size[i][j][k] = pt_size + (f32)__fabs(size_wob * math_sin(off_turn));
             }
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha1[i] = w->col_a[3];
         } else {
-            s->alpha1[i] = (w->col_a[3] * (0x4000 - q)) / 8192;
+            s->alpha1[i] = (w->col_a[3] * (0x4000 - progress)) / 8192;
         }
-        if (q < 0x1000) {
+        if (progress < 0x1000) {
             s->alpha2[i] = 0;
-        } else if (q < 0x2000) {
-            s->alpha2[i] = (w->col_b[3] * (q - 0x1000)) / 4096;
+        } else if (progress < 0x2000) {
+            s->alpha2[i] = (w->col_b[3] * (progress - 0x1000)) / 4096;
         } else {
-            s->alpha2[i] = (w->col_b[3] * (0x4000 - q)) / 8192;
+            s->alpha2[i] = (w->col_b[3] * (0x4000 - progress)) / 8192;
         }
     }
 }

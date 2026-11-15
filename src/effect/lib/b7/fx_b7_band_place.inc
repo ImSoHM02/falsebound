@@ -6,59 +6,59 @@
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 {
     s32 e;
-    s32 t;
+    s32 progress;
     s32 off = 0;
     s32 j;
     s32 k;
-    s32 u;
-    f32 f;
-    f32 f0;
+    s32 angle;
+    f32 radius;
+    f32 base_r;
 
     if (w->frame % 2 != 0) {
         off = w->bspin;
     }
     for (e = 0; e < 10; e++) {
-        t = w->prog3[e];
-        if (t < 0) {
-            t = 0;
+        progress = w->prog3[e];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (t <= 0) {
+        if (progress <= 0) {
             w->org3[e] = w->src;
-        } else if (t > 0x4000) {
+        } else if (progress > 0x4000) {
             w->org3[e] = w->src;
         }
-        f0 = (w->rad3 * (f32)t) / 16384.0f;
+        base_r = (w->rad3 * (f32)progress) / 16384.0f;
         for (j = 0; j <= 4; j++) {
             switch (j) {
             case 0:
-                f = f0;
+                radius = base_r;
                 break;
             case 1:
-                f = f0 - w->off3a;
+                radius = base_r - w->off3a;
                 break;
             case 2:
-                f = f0 + w->off3a;
+                radius = base_r + w->off3a;
                 break;
             case 3:
-                f = f0 - w->off3b;
+                radius = base_r - w->off3b;
                 break;
             default:
-                f = f0 + w->off3b;
+                radius = base_r + w->off3b;
                 break;
             }
             for (k = 0; k <= 32; k++) {
-                u = off + (k * 0x10000) / 32;
-                s->bsn[e][j][k] = f * math_sin(u);
-                s->bcs[e][j][k] = f * math_sin(u + 0x4000);
+                angle = off + (k * 0x10000) / 32;
+                s->bsn[e][j][k] = radius * math_sin(angle);
+                s->bcs[e][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
-        if (t < 0x2000) {
+        if (progress < 0x2000) {
             s->balpha[0][e] = w->bc0.amax;
             s->balpha[1][e] = w->bc1.amax;
         } else {
-            t = 0x4000 - t;
-            s->balpha[0][e] = w->bc0.amax * t / 8192;
-            s->balpha[1][e] = w->bc1.amax * t / 8192;
+            progress = 0x4000 - progress;
+            s->balpha[0][e] = w->bc0.amax * progress / 8192;
+            s->balpha[1][e] = w->bc1.amax * progress / 8192;
         }
     }
 }
