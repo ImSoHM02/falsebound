@@ -8,11 +8,11 @@
  */
 static void fx_vz069_water_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
 {
-    Vec p;
+    Vec pt;
     Vec off;
-    s32 nt;
+    s32 wave_b;
     s32 j;
-    s32 v;
+    s32 level;
     s32 i;
     s32 seed;
     s32 k;
@@ -21,33 +21,33 @@ static void fx_vz069_water_place(void* unused, FxVz069Work* w, FxVz069Scratch* s
     for (i = 0; i <= 16; i++) {
         for (j = 0; j <= 16; j++) {
             k = ((j + i) * 0x3563) % 17240;
-            p.x = -384.0f + (768.0f * (f32)j) / 16.0f;
-            p.y = 0.0f;
-            p.z = -384.0f + (768.0f * (f32)i) / 16.0f;
-            s->grid[j][i] = p;
-            s->grid2[j][i] = p;
+            pt.x = -384.0f + (768.0f * (f32)j) / 16.0f;
+            pt.y = 0.0f;
+            pt.z = -384.0f + (768.0f * (f32)i) / 16.0f;
+            s->grid[j][i] = pt;
+            s->grid2[j][i] = pt;
             off.x = 2.0f * math_sin((seed + 0x10000 + k) - 0x4ADD);
             off.y = 5.0f + 3.0f * math_sin(seed + k);
             off.z = 2.0f * math_sin((seed + 0x9533) - k);
             PSVECAdd(&off, &s->grid[j][i], &s->grid[j][i]);
             off.x = 3.0f * math_sin((0x7523 - seed) + k);
-            off.y = 5.0f + 3.0f * math_sin(nt = -(seed + k));
+            off.y = 5.0f + 3.0f * math_sin(wave_b = -(seed + k));
             off.z = 3.0f * math_sin((0xD533 - seed) - k);
             PSVECAdd(&off, &s->grid2[j][i], &s->grid2[j][i]);
-            v = (f32)s->lv[0] + (f32)s->lv[1] * math_sin(seed + k);
-            if (v > 0xFF) {
-                v = 0xFF;
-            } else if (v < 0) {
-                v = 0;
+            level = (f32)s->lv[0] + (f32)s->lv[1] * math_sin(seed + k);
+            if (level > 0xFF) {
+                level = 0xFF;
+            } else if (level < 0) {
+                level = 0;
             }
-            s->galpha[j][i] = v;
-            v = (f32)s->lv[2] + (f32)s->lv[3] * math_sin(nt);
-            if (v > 0xFF) {
-                v = 0xFF;
-            } else if (v < 0) {
-                v = 0;
+            s->galpha[j][i] = level;
+            level = (f32)s->lv[2] + (f32)s->lv[3] * math_sin(wave_b);
+            if (level > 0xFF) {
+                level = 0xFF;
+            } else if (level < 0) {
+                level = 0;
             }
-            s->galpha2[j][i] = v;
+            s->galpha2[j][i] = level;
             seed += w->wseed_x;
         }
         seed += w->wseed_z;

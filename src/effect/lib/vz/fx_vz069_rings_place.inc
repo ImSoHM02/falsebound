@@ -9,46 +9,46 @@
  */
 static void fx_vz069_rings_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
 {
-    s32 q;
+    s32 progress;
     Vec off;
     s32 i;
     s32 j;
-    s32 t;
-    s32 a;
+    s32 drift_ang;
+    s32 angle;
     s32 base = w->spin16 * w->frame;
-    s32 c = 0x5423;
-    s32 al = (w->col16[3] * w->level) / 16384;
-    f32 r;
-    f32 y;
-    f32 d = (w->kB4 * (f32)w->kB8) / 16384.0f;
+    s32 wob_seed = 0x5423;
+    s32 alpha_max = (w->col16[3] * w->level) / 16384;
+    f32 radius;
+    f32 ring_y;
+    f32 drift = (w->kB4 * (f32)w->kB8) / 16384.0f;
 
     for (i = 0; i < 16; i++) {
-        q = w->rings16[i];
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        progress = w->rings16[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = w->r16[0] + ((f32)q * (w->r16[1] + (f32)fx_fabs(w->r16[2] * math_sin(c)))) / 16384.0f;
-        t = w->kAC + (w->kA0 * q) / 16384;
-        y = (w->rise * (f32)q) / 16384.0f;
-        off.x = d * math_sin(t);
+        radius = w->r16[0] + ((f32)progress * (w->r16[1] + (f32)fx_fabs(w->r16[2] * math_sin(wob_seed)))) / 16384.0f;
+        drift_ang = w->kAC + (w->kA0 * progress) / 16384;
+        ring_y = (w->rise * (f32)progress) / 16384.0f;
+        off.x = drift * math_sin(drift_ang);
         off.y = 0.0f;
-        off.z = d * math_sin(t + 0x4000);
+        off.z = drift * math_sin(drift_ang + 0x4000);
         for (j = 0; j < 12; j++) {
-            a = base + (j * 0x10000) / 12;
-            s->r16pos[i][j].x = r * math_sin(a);
-            s->r16pos[i][j].y = y;
-            s->r16pos[i][j].z = r * math_sin(a + 0x4000);
+            angle = base + (j * 0x10000) / 12;
+            s->r16pos[i][j].x = radius * math_sin(angle);
+            s->r16pos[i][j].y = ring_y;
+            s->r16pos[i][j].z = radius * math_sin(angle + 0x4000);
             PSVECAdd(&off, &s->r16pos[i][j], &s->r16pos[i][j]);
             PSVECAdd(&w->centre, &s->r16pos[i][j], &s->r16pos[i][j]);
-            s->r16size[i][j] = w->s16k[0] + ((f32)q * (w->s16k[1] + (f32)fx_fabs(w->s16k[2] * math_sin(c)))) / 16384.0f;
-            c += 0x5853;
+            s->r16size[i][j] = w->s16k[0] + ((f32)progress * (w->s16k[1] + (f32)fx_fabs(w->s16k[2] * math_sin(wob_seed)))) / 16384.0f;
+            wob_seed += 0x5853;
         }
-        if (q < 0x3000) {
-            s->r16alpha[i] = al;
+        if (progress < 0x3000) {
+            s->r16alpha[i] = alpha_max;
         } else {
-            s->r16alpha[i] = (al * (0x4000 - q)) / 4096;
+            s->r16alpha[i] = (alpha_max * (0x4000 - progress)) / 4096;
         }
     }
 }
