@@ -55,6 +55,7 @@ f32 math_dead_a(int n, Mtx out)
     return (f32) n;
 }
 
+/* Written this way to match the original build; see docs/hard-functions.md, math_dead_a. */
 f32 math_dead_b(u32 u, f32 depth)
 {
     depth = depth * 320.0f;
@@ -67,6 +68,7 @@ f32 math_dead_b(u32 u, f32 depth)
     return depth + (f32) u;
 }
 
+/* Intersection of the line a to b with the plane, not clamped to the segment. Returns 0 when the line is parallel to it. */
 s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
 {
     f32 num = -plane->d - (plane->normal.x * a->x + plane->normal.y * a->y + plane->normal.z * a->z);
@@ -84,6 +86,7 @@ s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
     return 1;
 }
 
+/* Signed distance of p from the plane; 0.0 for a degenerate plane. */
 f32 math_plane_distance(GamePlane* plane, Vec* p)
 {
     f32 len = plane->len;
@@ -94,6 +97,7 @@ f32 math_plane_distance(GamePlane* plane, Vec* p)
     return (plane->d + (plane->normal.x * p->x + plane->normal.y * p->y + plane->normal.z * p->z)) / len;
 }
 
+/* Plane through three points. */
 void math_plane_from_points(Vec* a, Vec* b, Vec* c, GamePlane* out)
 {
     out->normal.x = a->y * (b->z - c->z) + b->y * (c->z - a->z) + c->y * (a->z - b->z);
@@ -103,6 +107,7 @@ void math_plane_from_points(Vec* a, Vec* b, Vec* c, GamePlane* out)
     out->len = sqrtf(out->normal.x * out->normal.x + out->normal.y * out->normal.y + out->normal.z * out->normal.z);
 }
 
+/* Intersection of the 2D segments p0 to p1 and q0 to q1. Returns 0 when they are parallel or do not meet. */
 s32 math_segment_intersect_2d(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
 {
     f32 dpx = p1->x - p0->x;
@@ -128,6 +133,7 @@ s32 math_segment_intersect_2d(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out)
     return 1;
 }
 
+/* Centroid of count points. Returns 0 when count is 0. */
 s32 math_centroid(s32 count, Vec* points, Vec* out)
 {
     s32 n;
@@ -150,6 +156,7 @@ s32 math_centroid(s32 count, Vec* points, Vec* out)
     return 1;
 }
 
+/* Depth of v in view space (-z after the view matrix); a NULL view takes the current camera's. */
 f32 math_view_depth(MtxPtr view, Vec* v)
 {
     Vec p;
@@ -161,6 +168,7 @@ f32 math_view_depth(MtxPtr view, Vec* v)
     return -p.z;
 }
 
+/* Turns a camera-space point into world space with the current camera's inverse view matrix. Returns 0 when out is NULL. */
 s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z)
 {
     Mtx m;
@@ -176,11 +184,13 @@ s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z)
     return 1;
 }
 
+/* Turns a point of the image plane (z = -633, the focal length of the 640 by 480 screen) into world space. */
 s32 math_image_plane_to_world(Vec* out, f32 x, f32 y)
 {
     return math_cam_to_world(out, x, y, -633.0f);
 }
 
+/* Transforms count_m1 + 1 vertices of src through view into the position slots of prim. Returns whether their average depth is at least 0.1, which goes to *depth when given. */
 s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* depth)
 {
     register f32* out = (f32*) GFX_PRIM_DATA(prim);
@@ -243,6 +253,7 @@ s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f3
     return 1;
 }
 
+/* Transforms pos through view; *depth gets -z. Returns 1 when the depth is at least 0.1. */
 s32 math_world_to_view(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
 {
     f32 d;
@@ -261,6 +272,7 @@ s32 math_world_to_view(Vec* pos, MtxPtr view, Vec* view_pos, f32* depth)
     return 1;
 }
 
+/* Builds scale, then rotation, then translation into out; each part is optional. */
 void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* trans)
 {
     Mtx m;
@@ -280,16 +292,19 @@ void math_build_srt(Mtx out, Vec* scale, Vec* rot, Vec* trans)
     }
 }
 
+/* m = translate(t) * m. */
 void math_mtx_translate_apply(Mtx m, Vec* t)
 {
     PSMTXTransApply(m, m, t->x, t->y, t->z);
 }
 
+/* m = translate(t). */
 void math_mtx_translate(Mtx m, Vec* t)
 {
     PSMTXTrans(m, t->x, t->y, t->z);
 }
 
+/* m = Rz(rot.z) * Ry(rot.y) * Rx(rot.x), no translation. */
 void math_mtx_euler(Mtx m, Vec* rot)
 {
     f32 sx = sinf(rot->x);
@@ -313,16 +328,19 @@ void math_mtx_euler(Mtx m, Vec* rot)
     m[2][3] = 0.0f;
 }
 
+/* m = scale(s) * m. */
 void math_mtx_scale_apply(Mtx m, Vec* s)
 {
     PSMTXScaleApply(m, m, s->x, s->y, s->z);
 }
 
+/* m = scale(s). */
 void math_mtx_scale(Mtx m, Vec* s)
 {
     PSMTXScale(m, s->x, s->y, s->z);
 }
 
+/* Rotation matrix that looks along dir. */
 void math_mtx_look_dir(Vec* dir, Mtx out)
 {
     Vec angles;
@@ -331,6 +349,7 @@ void math_mtx_look_dir(Vec* dir, Mtx out)
     math_mtx_euler(out, &angles);
 }
 
+/* Pitch and yaw (z 0) of a direction. */
 void math_dir_to_euler(Vec* dir, Vec* out)
 {
     f32 hyp = sqrtf(dir->x * dir->x + dir->z * dir->z);
@@ -340,6 +359,7 @@ void math_dir_to_euler(Vec* dir, Vec* out)
     out->z = 0.0f;
 }
 
+/* atan2f(y, x) with x == 0 answered as +-pi/2. */
 f32 math_atan2(f32 y, f32 x)
 {
     if (x == 0.0f) {

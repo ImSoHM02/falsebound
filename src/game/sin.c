@@ -14,6 +14,7 @@
  */
 #include <game/sin.h>
 
+/* Fast table sine of a 16-bit angle (0x10000 a full turn, 0x4000 a right angle). */
 f32 math_sin(s32 angle)
 {
     s16 x = angle;
