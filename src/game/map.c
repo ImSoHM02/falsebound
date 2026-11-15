@@ -407,8 +407,8 @@ void map_env_unpack(void);
  * further in (the pointer mark and link at 0x1048 / 0x1098, the info cursor trail) are named members now. */
 #define XFORM_4008(p, off) ((HudXform*) ((u8*) (p) + (off)))
 
-/* Places the unit and base models (the same loop runs on a fresh entry and on every resume). */
-/* Shows the models of the units on the map and of the bases, placed at their positions. */
+/* Shows the models of the units on the map and of the bases at their positions (the same loop runs on a fresh entry and on every
+ * resume). Units not on the map are hidden. */
 static void place_models(void)
 {
     s32 side;
@@ -432,7 +432,8 @@ static void place_models(void)
     }
 }
 
-
+/* Picks the fog key (day, evening, night) whose time span holds the current hour, key 2 when none does, and sets the fog from it at
+ * once with no blend in progress. */
 static void fog_init_from_clock(void)
 {
     MapScene* g = &g_map;
@@ -874,6 +875,8 @@ static void pointer_ring_draw(void)
     map_draw_pointer_arrow(XFORM_4008(q, 0x308));
 }
 
+/* The map's 3D pass, every draw: rebuilds the transforms of the camera, the pointer and every unit and base ring, sets the sky model's
+ * frame from the clock when flags bit 30 asks for it, and draws the rings, the sparks and the pointer's link line. */
 void map_draw_3d(void)
 {
     MapScene* g = &g_map;
@@ -947,6 +950,8 @@ void map_draw_3d(void)
     }
 }
 
+/* Draws the map HUD every draw, in order: unit markers, the open windows, the button plates (rebuilt for the current mode, phase
+ * and hovered thing when flagged), the bottom plates, the clock (which also ticks here), popups, the fade and the briefing. */
 void map_draw_hud(void)
 {
     char buf[8];
@@ -1215,6 +1220,10 @@ static void garrison_send_marked(void)
     }
 }
 
+/* The map scene's update, every frame. Plays the dawn and dusk cues, runs the engagement step and pushes the battle when it asks,
+ * leaves for the hub when the mission ended (bit 12), and otherwise runs the script until a command yields, then input, enemy AI,
+ * movement, lights, camera, pointer and garrison upkeep, the cannons and the ground effects. While flags bit 0 holds the map, only
+ * A on the event popup is read. */
 void map_update(void)
 {
     HubScript* ctx;
@@ -1297,10 +1306,13 @@ void map_update(void)
     dust_update();
 }
 
+/* Leaving the map scene needs no clean-up. */
 void map_exit(void)
 {
 }
 
+/* Advances the map clock by 2 game seconds unless flags bit 0 holds the map, and counts down the time limit. Each new day drifts the
+ * affinities of the player's units. */
 void map_clock_tick(void)
 {
     MapScene* g = &g_map;
@@ -1379,6 +1391,7 @@ void map_script_step(void)
     dbg_format_flags(0x19, 0xC, game_get_flags());
     g->msg_window_flags &= ~1;
     switch (op) {
+    /* Block marker: takes its script mode (until the main loop's mode is reached) and steps on in the same frame. */
     case SCRIPT_FETCH_MARKER:
         cmd = ctx->cmd;
         if (ctx->mode < SCRIPT_MODE_LOOP) {
@@ -1459,6 +1472,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
+    /* Opcodes 15-17 do nothing. */
     case SCRIPT_OP_NOP_15:
         ctx->pc++;
         return;
@@ -1718,6 +1732,7 @@ void map_script_step(void)
         ctx->sp = 0;
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
+    /* Scripted engagements: each stages a battle and calls a block on its result. */
     case SCRIPT_OP_ENGAGE_MARSHAL: {
         /* Engagement as soon as the player unit of marshal id b3 is out on the map (no distance test): enemy unit b5 is moved to its
          * header placement. In any engagement it waits for frame 100, then calls w6 (won) or w8 (lost). */
@@ -1859,6 +1874,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
+    /* Army changes (give, remove), the end of the mission and the switch of the map mode (opcode 40). */
     case SCRIPT_OP_GIVE:
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
@@ -1986,6 +2002,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
+    /* Setting up units: enemy squads, player units, pictures, placement on the map, removal and enemy AI. */
     case SCRIPT_OP_ENEMY_SQUAD: {
 
         cmd = ctx->cmd;
@@ -2275,6 +2292,7 @@ void map_script_step(void)
         g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_target = CB_066c(5);
         ctx->pc++;
         return;
+    /* Conditions: most call target w2 when true and w4 when false; 0 steps on, 0xFFFF returns. */
     case SCRIPT_COND_MIDNIGHT:
         cmd = ctx->cmd;
         if (g->hour == 0 && g->minute == 0 && g->second == 0) {
@@ -2635,6 +2653,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
+    /* End-of-section skip: in the main loop it jumps back to the loop entry, else it steps on; either way the frame ends. */
     case SCRIPT_FETCH_SKIP:
         if (ctx->mode == SCRIPT_MODE_LOOP) {
             ctx->pc = ctx->entry_b;
@@ -2644,6 +2663,7 @@ void map_script_step(void)
         g->flags &= ~0x800;
         game_set_flags(game_get_flags() | 0x400);
         return;
+    /* Unhandled opcodes yield without stepping on. */
     default:
         game_set_flags(game_get_flags() | 0x400);
         return;
@@ -2699,6 +2719,9 @@ void map_script_call(u16 target)
 /* The base the menu is opened at, as the node record. */
 #define MENU_NODE_cfec() ((MapNode*) g_map_units[MAP_SIDE_BASES][g->menu_base].data)
 
+/* The map's input handler, called from map_update every frame the map is not held. It reads controller 1 by map mode and phase
+ * (the free pointer, the unit list, the base menu, the intro and results windows), does nothing while a HUD animation runs
+ * (input_guard), and copies the sticks and triggers for the pointer and camera when they may move. */
 void map_input(void)
 {
     MapScene* g = &g_map;
@@ -2712,6 +2735,7 @@ void map_input(void)
     u8 gunit;
     int row;
 
+    /* Debug start (flags2 bit 0): the stick's vertical axis steps unk1244[3] up or down, held between 0 and 255. */
     if (TestBit(g->flags2, 0)) {
         step = game_pad_get_stick(0, 1);
         if (step > 0) {
@@ -2729,6 +2753,7 @@ void map_input(void)
         }
         g->unk1244[3] += step;
     }
+    /* Debug mode: A toggles a hovered player unit between standing and walking to a random point. */
     slot = army_slot_get(0, g->hover_unit);
     if (g->mode == MAPMODE_DEBUG && PAD_cfec(1, PAD_BUTTON_A) != 0 && g->hover_count == 1 && g->hover_side == MAP_SIDE_PLAYER) {
         if (TestBit(g_map_units[MAP_SIDE_PLAYER][g->hover_unit].flags, MAPUNIT_TARGET)) {
@@ -2745,6 +2770,7 @@ void map_input(void)
             g_map_units[MAP_SIDE_PLAYER][g->hover_unit].speed_class = slot->monster[0].stats.speed;
         }
     }
+    /* Any new press asks for the button plates to be rebuilt. */
     if (g->input_guard == 0) {
         if (PAD_cfec(1, PAD_BUTTON_UP) != 0 || PAD_cfec(1, PAD_BUTTON_DOWN) != 0 || PAD_cfec(1, PAD_BUTTON_LEFT) != 0 || PAD_cfec(1, PAD_BUTTON_RIGHT) != 0 || PAD_cfec(1, PAD_STICK_UP) != 0
             || PAD_cfec(1, PAD_STICK_DOWN) != 0 || PAD_cfec(1, PAD_STICK_LEFT) != 0 || PAD_cfec(1, PAD_STICK_RIGHT) != 0 || PAD_cfec(1, PAD_BUTTON_A) != 0
@@ -2755,6 +2781,7 @@ void map_input(void)
             map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         }
         switch (g->mode) {
+        /* Mode 0: the free pointer, the unit info window and its skill rows. Phase 0 also feeds the button code. */
         case MAPMODE_PLAY:
             if (g->phase == MAP_PHASE_TOP && hud_konami_step(&g->konami_state) != 0) {
                 if (g->story == 0) {
@@ -3087,6 +3114,7 @@ void map_input(void)
                 }
             }
             goto done_cfec;
+        /* Mode 1: the unit list (tabs, units, the send queue and the status window). */
         case MAPMODE_UNIT_LIST:
             if ((PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) && g->phase != MAP_PHASE_LIST_STATUS_MONSTERS) {
                 snd_play(SE_CURSOR);
@@ -3273,6 +3301,7 @@ void map_input(void)
                 }
             }
             goto done_cfec;
+        /* Mode 2: the base menu and its five commands. */
         case MAPMODE_BASE_MENU:
             /* up */
             if (PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) {
@@ -3714,6 +3743,7 @@ void map_input(void)
                 }
             }
             goto done_cfec;
+        /* Mode 3: A closes the briefing once the script waits for it (GameData.flags 0x100). */
         case MAPMODE_INTRO:
             PAD_CLEAR_cfec();
             if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, 0)) {
@@ -3722,6 +3752,7 @@ void map_input(void)
                 ctx->pc++;
             }
             goto done_cfec;
+        /* Mode 4: A after the results window's frame 80 leaves the map (bit 12); earlier it skips the timer to 80. */
         case MAPMODE_END:
             if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if ((u32) g->popup[0].timer > 0x50) {
@@ -3743,6 +3774,7 @@ void map_input(void)
         }
     }
 done_cfec:
+    /* X marks or unmarks a row in the REPLENISH, TRADER and HEALING lists when it is affordable. */
     if (PAD_cfec(1, PAD_BUTTON_X) != 0 && g->mode == MAPMODE_BASE_MENU) {
         if (g->phase == MAP_PHASE_BASE_REFILL_CARDS) {
             if (TestBit(g->menu_flags, g->menu_item)) {
@@ -3778,6 +3810,7 @@ done_cfec:
             }
         }
     }
+    /* START flips an unused flag; Z opens or closes the unit list with the status window. */
     if (g->input_guard == 0) {
         hub_get_script();
         if (PAD_cfec(1, PAD_BUTTON_START) != 0) {
@@ -3825,6 +3858,7 @@ done_cfec:
             }
         }
     }
+    /* The sticks and triggers that move the pointer and the camera (only the camera's in debug mode). */
     if ((g->mode == MAPMODE_PLAY && g->phase < MAP_PHASE_INFO) || (g->mode == MAPMODE_BASE_MENU && g->phase == MAP_PHASE_BASE_TEAM_DEST)) {
         g_map_pad.stick_x = game_pad_get_stick(0, 0);
         g_map_pad.stick_y = game_pad_get_stick(0, 1);
@@ -3845,9 +3879,6 @@ done_cfec:
 #include <game/fog.h>
 double fmod(double x, double y);
 
-/* Map camera input: L/R-style cycle requests step the camera through the units (0..0x18: player units, enemy units, bases) and
- * highlight the unit it is on, the pointer follows the cycled unit while the pointer flag is set, and the C stick turns the camera
- * (yaw, pitch) while the analog triggers zoom it. Finally the camera interest and eye are read back. */
 /* Moves the map camera's focus toward pos (vec_step_toward steps it while the camera timer runs). Inlined into map_cam_cycle:
  * the original's own helper (it copies its camera pointer before each call). */
 static void cam_track(Vec* pos)
@@ -3857,6 +3888,9 @@ static void cam_track(Vec* pos)
     vec_step_toward((Vec*) c->focus, pos, (s32*) &c->timer);
 }
 
+/* Map camera input, every frame from map_update. Cycle requests step the camera through the units (0..0x18: player units, enemy
+ * units, bases) and highlight the unit it is on, and the camera follows that unit while the pointer flag is set. The C stick turns
+ * the camera (yaw, pitch) and the analog triggers zoom it. Finally the camera interest and eye are read back. */
 void map_cam_cycle(void)
 {
     MapScene* g = &g_map;
@@ -4011,6 +4045,8 @@ void map_cam_update(void)
     cam_set_eye(0, (Vec*) g_map_camera.eye);
 }
 
+/* Picks the key (day, evening, night) of each of the first three lights from the hour, key 2 when none fits, and sets the ambient,
+ * directional and point lights from it with no blend running. Light slots 4-7 are removed. */
 void map_lights_init(void)
 {
     MapScene* g = &g_map;
@@ -4052,7 +4088,7 @@ void map_lights_init(void)
 
 /* Same as map_fog_update for the first three lights of the map (ambient, directional, point): the key the light runs through is
  * picked by the clock, its colour, position and the point light parameters step toward the following key during the last
- * hours of a key, and finally the three lights are rebuilt and the other five slots removed. */
+ * hours of a key, and finally the three lights are rebuilt and light slots 4-7 removed. */
 void map_lights_update(void)
 {
     MapScene* g = &g_map;
@@ -5050,18 +5086,20 @@ void map_enemy_ai(void)
     }
 }
 
-static void enter_node(MapUnit* p, int slot)
+/* Called for each unit after its step in map_units_move: when the unit's circle touches a base it stops there (flag bit 3, base
+ * index kept for map_unit_arrive) and its model (model_slot) switches to the standing set. */
+static void enter_node(MapUnit* unit, int model_slot)
 {
     MapScene* g = &g_map;
     int k;
 
     for (k = 0; k < g->node_count; k++) {
-        if (vec_circles_touch((Vec*) &p->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k].x, p->radius, g_map_units[MAP_SIDE_BASES][k].radius) != 0) {
-            p->flags &= ~2;
-            p->flags |= 1 << MAPUNIT_AT_BASE;
-            p->base = k;
-            model_play_set(slot, 0);
-            model_set_default_set(slot, 0);
+        if (vec_circles_touch((Vec*) &unit->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k].x, unit->radius, g_map_units[MAP_SIDE_BASES][k].radius) != 0) {
+            unit->flags &= ~2;
+            unit->flags |= 1 << MAPUNIT_AT_BASE;
+            unit->base = k;
+            model_play_set(model_slot, 0);
+            model_set_default_set(model_slot, 0);
             break;
         }
     }
@@ -8149,6 +8187,8 @@ void map_menu_outline_init(void)
     g_map.outline_pts[6].z = 0.0f;
 }
 
+/* Draws the unit list's leader line, from the selected unit's spot on the radar (its map position / 10.7) to the panel; a beaten
+ * unit's line collapses to the panel end. Called from map_draw_sel_panel while the radar is open. */
 static void sel_outline_update(void)
 {
     MapScene* g = &g_map;
