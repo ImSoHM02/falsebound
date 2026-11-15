@@ -13,17 +13,17 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
     GfxOT* ot = gfx_get_ot();
     s32 j;
     s32 c;
-    s16 v0 = w->v0;
-    s32 fw = FX_MOD(w->frame, w->tw);
-    s32 fm = FX_MOD(w->frame, w->th);
-    s16 vv = v0 - fm;
-    const s16 du = w->du;
-    const s16 dv = w->dv;
-    s32 a;
-    s16 b;
-    s16 uu;
-    s32 e;
-    s32 g;
+    s16 v_base = w->v0;
+    s32 scroll_u = FX_MOD(w->frame, w->tw);
+    s32 scroll_v = FX_MOD(w->frame, w->th);
+    s16 v_start = v_base - scroll_v;
+    const s16 cell_u = w->du;
+    const s16 cell_v = w->dv;
+    s32 u_pos;
+    s16 v_pos;
+    s16 u_start;
+    s32 u_end;
+    s32 v_end;
 
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
@@ -55,7 +55,7 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
             pts[3].y += s->h[i + 1];
             math_prim_to_view(pts, ctl->full, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
-                s16 cu = (c * 0x40) / 16;
+                s16 col_u = (c * 0x40) / 16;
                 if (i + 1 == 2) {
                     q.q.v[0].color.r = w->cr[j];
                     q.q.v[0].color.g = w->cg[j];
@@ -92,25 +92,25 @@ static void fx_heal_wall_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
                     q.q.v[3].color.a = s->wa[j];
                 }
                 if (j == 0) {
-                    b = vv;
-                    uu = w->u0 + fw;
+                    v_pos = v_start;
+                    u_start = w->u0 + scroll_u;
                 } else {
-                    b = vv + 4;
-                    uu = w->u0 - fw;
+                    v_pos = v_start + 4;
+                    u_start = w->u0 - scroll_u;
                 }
-                q.q.v[0].uv.u = (f32)(a = cu + uu) / (f32)w->tw;
-                e = du + a;
-                g = b + dv;
-                q.q.v[0].uv.v = (f32)b / (f32)w->th;
-                q.q.v[1].uv.u = (f32)e / (f32)w->tw;
-                q.q.v[1].uv.v = (f32)b / (f32)w->th;
-                q.q.v[2].uv.u = (f32)e / (f32)w->tw;
-                q.q.v[2].uv.v = (f32)g / (f32)w->th;
-                q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-                q.q.v[3].uv.v = (f32)g / (f32)w->th;
+                q.q.v[0].uv.u = (f32)(u_pos = col_u + u_start) / (f32)w->tw;
+                u_end = cell_u + u_pos;
+                v_end = v_pos + cell_v;
+                q.q.v[0].uv.v = (f32)v_pos / (f32)w->th;
+                q.q.v[1].uv.u = (f32)u_end / (f32)w->tw;
+                q.q.v[1].uv.v = (f32)v_pos / (f32)w->th;
+                q.q.v[2].uv.u = (f32)u_end / (f32)w->tw;
+                q.q.v[2].uv.v = (f32)v_end / (f32)w->th;
+                q.q.v[3].uv.u = (f32)u_pos / (f32)w->tw;
+                q.q.v[3].uv.v = (f32)v_end / (f32)w->th;
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        vv += w->dv;
+        v_start += w->dv;
     }
 }

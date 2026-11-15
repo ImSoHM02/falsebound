@@ -6,39 +6,39 @@
  */
 static void fx_sup_rings_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
 {
-    Vec v;
-    f32 r;
-    f32 h;
-    s32 a;
-    s32 p;
+    Vec pt;
+    f32 radius;
+    f32 height;
+    s32 angle;
+    s32 progress;
     s32 i;
     s32 j;
     s32 n;
     s32 k;
-    u8 a0;
-    u8 a1;
+    u8 alpha0;
+    u8 alpha1;
 
-    a0 = w->rc0[3] * w->level / 16384;
-    a1 = w->rc1[3] * w->level / 16384;
+    alpha0 = w->rc0[3] * w->level / 16384;
+    alpha1 = w->rc1[3] * w->level / 16384;
     for (i = 0; i < 8; i++) {
-        p = w->rprog[i];
-        if (p <= 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        progress = w->rprog[i];
+        if (progress <= 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        h = (w->rheight * (f32)(0x4000 - p)) / 16384.0f;
+        height = (w->rheight * (f32)(0x4000 - progress)) / 16384.0f;
         for (j = 0, n = -1; j <= 2; j++, n++) {
-            r = w->rradius + (f32)n * w->rstep;
+            radius = w->rradius + (f32)n * w->rstep;
             for (k = 0; k <= 16; k++) {
-                a = (k * 0x10000) / 16;
-                v.x = r * math_sin(a);
-                v.y = h;
-                v.z = r * math_sin(a + 0x4000);
-                s->rings[i][j][k] = v;
+                angle = (k * 0x10000) / 16;
+                pt.x = radius * math_sin(angle);
+                pt.y = height;
+                pt.z = radius * math_sin(angle + 0x4000);
+                s->rings[i][j][k] = pt;
             }
         }
     }
-    s->ra[0] = a0;
-    s->ra[1] = a1;
+    s->ra[0] = alpha0;
+    s->ra[1] = alpha1;
 }

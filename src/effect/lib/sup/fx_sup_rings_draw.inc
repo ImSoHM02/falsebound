@@ -11,12 +11,12 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     s32 i;
     s32 j;
     s32 k;
-    u8 r0;
-    u8 g0;
-    u8 b0;
-    u8 r1;
-    u8 g1;
-    u8 b1;
+    u8 col0_r;
+    u8 col0_g;
+    u8 col0_b;
+    u8 col1_r;
+    u8 col1_g;
+    u8 col1_b;
 
     ot = gfx_get_ot();
     q.hdr.flags = 0x86;
@@ -31,45 +31,45 @@ static void fx_sup_rings_draw(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
     for (i = 0; i < 8; i++) {
         if (w->rprog[i] > 0 && w->rprog[i] < 0x4000) {
             for (j = 0; j < 2; j++) {
-                r0 = FX_DIV(w->rc0[0] * s->ra[0], w->rc0[3]);
-                g0 = FX_DIV(w->rc0[1] * s->ra[0], w->rc0[3]);
-                b0 = FX_DIV(w->rc0[2] * s->ra[0], w->rc0[3]);
-                r1 = FX_DIV(w->rc1[0] * s->ra[1], w->rc1[3]);
-                g1 = FX_DIV(w->rc1[1] * s->ra[1], w->rc1[3]);
-                b1 = FX_DIV(w->rc1[2] * s->ra[1], w->rc1[3]);
+                col0_r = FX_DIV(w->rc0[0] * s->ra[0], w->rc0[3]);
+                col0_g = FX_DIV(w->rc0[1] * s->ra[0], w->rc0[3]);
+                col0_b = FX_DIV(w->rc0[2] * s->ra[0], w->rc0[3]);
+                col1_r = FX_DIV(w->rc1[0] * s->ra[1], w->rc1[3]);
+                col1_g = FX_DIV(w->rc1[1] * s->ra[1], w->rc1[3]);
+                col1_b = FX_DIV(w->rc1[2] * s->ra[1], w->rc1[3]);
                 if (j == 0) {
-                    q.v[0].color.r = r1;
-                    q.v[0].color.g = g1;
-                    q.v[0].color.b = b1;
+                    q.v[0].color.r = col1_r;
+                    q.v[0].color.g = col1_g;
+                    q.v[0].color.b = col1_b;
                     q.v[0].color.a = s->ra[1];
-                    q.v[1].color.r = r1;
-                    q.v[1].color.g = g1;
-                    q.v[1].color.b = b1;
+                    q.v[1].color.r = col1_r;
+                    q.v[1].color.g = col1_g;
+                    q.v[1].color.b = col1_b;
                     q.v[1].color.a = s->ra[1];
-                    q.v[2].color.r = r0;
-                    q.v[2].color.g = g0;
-                    q.v[2].color.b = b0;
+                    q.v[2].color.r = col0_r;
+                    q.v[2].color.g = col0_g;
+                    q.v[2].color.b = col0_b;
                     q.v[2].color.a = s->ra[0];
-                    q.v[3].color.r = r0;
-                    q.v[3].color.g = g0;
-                    q.v[3].color.b = b0;
+                    q.v[3].color.r = col0_r;
+                    q.v[3].color.g = col0_g;
+                    q.v[3].color.b = col0_b;
                     q.v[3].color.a = s->ra[0];
                 } else {
-                    q.v[0].color.r = r0;
-                    q.v[0].color.g = g0;
-                    q.v[0].color.b = b0;
+                    q.v[0].color.r = col0_r;
+                    q.v[0].color.g = col0_g;
+                    q.v[0].color.b = col0_b;
                     q.v[0].color.a = s->ra[0];
-                    q.v[1].color.r = r0;
-                    q.v[1].color.g = g0;
-                    q.v[1].color.b = b0;
+                    q.v[1].color.r = col0_r;
+                    q.v[1].color.g = col0_g;
+                    q.v[1].color.b = col0_b;
                     q.v[1].color.a = s->ra[0];
-                    q.v[2].color.r = r1;
-                    q.v[2].color.g = g1;
-                    q.v[2].color.b = b1;
+                    q.v[2].color.r = col1_r;
+                    q.v[2].color.g = col1_g;
+                    q.v[2].color.b = col1_b;
                     q.v[2].color.a = s->ra[1];
-                    q.v[3].color.r = r1;
-                    q.v[3].color.g = g1;
-                    q.v[3].color.b = b1;
+                    q.v[3].color.r = col1_r;
+                    q.v[3].color.g = col1_g;
+                    q.v[3].color.b = col1_b;
                     q.v[3].color.a = s->ra[1];
                 }
                 for (k = 0; k < 16; k++) {
