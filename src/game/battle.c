@@ -253,6 +253,9 @@ static BattleMenuRow battle_menu[4] = {
 BattleState g_battle;
 u16 battle_menu_skill_codes[3][0x28];
 
+/* Starts a battle in `arena` with lighting set `story` (0-2): resets the battle state and both sides, sets the arena's terrain,
+   attaches the army-slot monsters, loads the assets, builds the arena, sets up the camera and starts the music. `flags` choose
+   the set-up steps (4 load the monsters' assets, 8 hide unloaded models for their fade-in, 0x10 set up the monster models). */
 void battle_enter(s32 flags, s32 arena, s32 story)
 {
     BattleState* b = &g_battle;
@@ -391,6 +394,8 @@ void battle_enter(s32 flags, s32 arena, s32 story)
     battle_start_music();
 }
 
+/* Loads the battle's common assets (and the ranking pictures in the title demo); with flags bit 4 also each side's marshal and
+   every monster's card assets. */
 void battle_load_assets(s32 flags)
 {
     BattleState* b = &g_battle;
@@ -427,6 +432,9 @@ void battle_load_assets(s32 flags)
     }
 }
 
+/* Sets up the arena for lighting set `story`: its eight lights and fog, and its 20 scenery placements in model slots 0x14-0x27
+   (visibility, fog, shadow pass, joint masks, position, rotation). The God arenas get their tints; the pointing hand (slot 0x27)
+   is tinted, moved far away and hidden. */
 void battle_build_arena(s32 arena_id, s32 story)
 {
     ArenaDef* arena = (ArenaDef*) arena_def_get(arena_id);
@@ -580,6 +588,8 @@ void battle_build_arena(s32 arena_id, s32 story)
     model_set_visible(0x27, 0);
 }
 
+/* Loads and shows every battle monster's model (side 0 turned to face side 1) at a random start frame, empties unused slots and
+   puts each monster in place; with flags bit 4 also loads their sounds and effect modules. */
 void battle_setup_models(s32 flags)
 {
     Vec rot = { 0.0f, 3.14159274f, 0.0f };
@@ -621,6 +631,8 @@ void battle_setup_models(s32 flags)
     }
 }
 
+/* Sets up the battle camera: the centre and minimum distance (larger in the God arenas), each grid cell's distance from the
+   arena's positions, then a random start cell, and places the camera there. */
 void battle_cam_setup(void)
 {
     BattleState* b = &g_battle;
@@ -681,6 +693,8 @@ void battle_cam_setup(void)
     battle_cam_place(0, 0, 0);
 }
 
+/* Pushes every camera grid cell out until the monsters fit the view (passes at depths -1000 and 20); the camera's eye is restored
+   afterwards. */
 void battle_cam_fit_positions(void)
 {
     const ArenaDef* arena = arena_def_get(g_battle.arena);
@@ -701,6 +715,8 @@ void battle_cam_fit_positions(void)
     cam_set_eye(0, &eye);
 }
 
+/* Starts the battle music: the theme follows the story and whether side 1 is its army's first slot, with special themes for some
+   enemy marshals and in challenge mode. The title demo plays none. */
 void battle_start_music(void)
 {
     static const u16 battle_bgm[3][2] = { { 0x1016, 0x1019 }, { 0x1020, 0x1022 }, { 0x1029, 0x102B } };
@@ -756,10 +772,13 @@ void battle_start_music(void)
     }
 }
 
+/* Empty in the retail game: the battle calls it with an event number at many points (attacks, specials, results). */
 void battle_note_event(s32 side, s32 mon, s32 v)
 {
 }
 
+/* Links both sides' monsters to their army-slot monsters (stats recomputed); with flags bit 8 hides models that are not loaded or
+   belong to a dead monster, then applies every monster's traits. */
 void battle_attach_all(s32 flags)
 {
     BattleSide* bs;
@@ -803,6 +822,8 @@ void battle_attach_all(s32 flags)
     }
 }
 
+/* Re-links the monsters in `mask` (bit side * 8 + monster) to their army slots (flags bit 2 resets them in place), reapplies
+   their traits with bit 8 and loads their assets with bit 4. */
 void battle_attach_mask(s32 flags, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -837,6 +858,7 @@ void battle_attach_mask(s32 flags, s32 mask)
     }
 }
 
+/* Loads the sound groups of the monsters in `mask`, then revives and loads their attack and special-attack effect modules. */
 void battle_load_mon_assets(s32 mask)
 {
     BattleState* b = &g_battle;
@@ -871,6 +893,7 @@ void battle_load_mon_assets(s32 mask)
     }
 }
 
+/* Clears a battle monster and links it to army-slot monster `from`, with full energy and its current HP shown. */
 void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
@@ -885,6 +908,8 @@ void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
     }
 }
 
+/* Re-links a battle monster to `from` (when given) and clears its battle-only state: power, links, guard, statuses and trait
+   bits. */
 void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
 {
     if (m != NULL) {
@@ -914,6 +939,7 @@ void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
     }
 }
 
+/* Sets the side's marshal_active flag when its marshal has reached the level of ability 4 (the one God cards need). */
 void battle_marshal_ability(s32 side)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -937,6 +963,8 @@ void battle_marshal_ability(s32 side)
     }
 }
 
+/* Applies a monster's traits (flags bit 1: regeneration, immunity, Magic Craft power, reduced damage) and checks its special
+   attack (bit 2): sets the special-ready bit and, for a combined special, links the partner allies. */
 void battle_apply_traits(s32 flags, s32 side, s32 mon)
 {
     s32 i;
@@ -1033,6 +1061,7 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
     }
 }
 
+/* Returns 1 if one of the monster's three equipped cards is a category 0 card with sub_effect 2. */
 s32 battle_has_special_card(MonsterStats* st)
 {
     const SkillDef* sk;
@@ -1050,6 +1079,7 @@ s32 battle_has_special_card(MonsterStats* st)
     return 0;
 }
 
+/* Leaves the battle: releases its assets and restores the debug overlay and step setting saved by battle_enter. */
 void battle_exit(void)
 {
     BattleState* b = &g_battle;
@@ -1063,6 +1093,8 @@ void battle_exit(void)
     sys_step_set(b->fl.hud6);
 }
 
+/* The battle scene's update, once per tick: the pad, the pointing hand, the HUD fades, the intro's load wait and the phase
+   machine. The result phases (0x7F-0x83) run here; every other phase goes to battle_turn_step. */
 void battle_update(void)
 {
     s32 count;
@@ -1104,6 +1136,7 @@ void battle_update(void)
     ArmySlot* as1;
     u8 u;
 
+    /* In the title demo START, or the start of a third queue round, ends the battle; in phase 5 the camera keeps stepping. */
     pressed = BATTLE_PAD_SHARED(1);
     BATTLE_PAD_SHARED(2);
     held = BATTLE_PAD_SHARED(0);
@@ -1128,6 +1161,7 @@ void battle_update(void)
 #endif
         model_set_visible(0x27, t);
     }
+    /* While a camera effect runs with fl.slow set, the debug overlay level rises step by step; afterwards it falls back. */
     ui_dash_step();
     anyfx = cam_fx_update(0, 0);
     anyfx = anyfx | cam_fx_update(0, 1);
@@ -1140,6 +1174,7 @@ void battle_update(void)
     } else {
         b->fl.slow = 0;
     }
+    /* The C-stick slides the top row of HP plates off the screen and back. */
     if (b->hud_407 != 0 && (pressed & (PAD_SUBSTICK_UP | PAD_SUBSTICK_DOWN))) {
         if (pressed & PAD_SUBSTICK_UP) {
             b->hud_408_step = 0x10;
@@ -1155,6 +1190,7 @@ void battle_update(void)
         b->icon_style *= -1;
     }
     b->hud_dim = EFFECT_MIN(EFFECT_MAX(b->hud_dim + b->icon_style, 0x40), 0x80);
+    /* Who acts; in phases 2-5 the battle ends (phase 0x7F) as soon as nobody can. */
     b->acting = battle_queue_next();
     if (b->phase >= BATTLE_PHASE_TURN_FIRST && b->phase <= BATTLE_PHASE_TURN_LAST) {
         if (b->acting <= 0) {
@@ -1162,6 +1198,7 @@ void battle_update(void)
         }
         b->acting_latch = b->acting;
     }
+    /* Put the pointing hand over the acting monster and note whether its side is the computer. */
     t = b->acting_latch;
     if (t > 0 || b->acting > 0) {
         if (t > 0) {
@@ -1186,6 +1223,7 @@ void battle_update(void)
             ai = battle_side_is_cpu(side);
         }
     }
+    /* Choose which HUD parts are shown this tick, then step their fades. */
     if (0 < b->acting) {
         if (ai == 0) {
             if (b->phase >= BATTLE_PHASE_TURN_FIRST && b->phase <= BATTLE_PHASE_TURN_LAST) {
@@ -1274,6 +1312,7 @@ void battle_update(void)
     if (b->hud_407 >= 0x80) {
         battle_hp_display_update();
     }
+    /* The intro waits for the loads, every living monster's sound group and the models' fade-in. */
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
             if (dvd_request_find(0, 1) != NULL) {
@@ -1301,6 +1340,7 @@ void battle_update(void)
         b->fl.wait_load = 0;
     }
     switch (b->phase) {
+    /* Entry: wait for the HUD to fade in, then the first turn. */
     case BATTLE_PHASE_INIT:
         b->phase = BATTLE_PHASE_ENTER;
         b->timer = 0;
@@ -1314,6 +1354,8 @@ void battle_update(void)
             b->phase = BATTLE_PHASE_MENU_ENTER;
         }
         return;
+    /* 0x7F: decide the winner and give side 0 its marshal experience, affinity drift, bonus experience and challenge-mode score;
+       the hand plays its win or lose animation. */
     case BATTLE_PHASE_RESULT:
         delay = 0;
         bonus = -1;
@@ -1422,6 +1464,8 @@ void battle_update(void)
         b->fl.hud4 = 0;
         b->phase_scratch = out;
         return;
+    /* 0x80: after the wait, the result popups, the combinations' experience catch-up and the start values of the experience
+       counters. */
     case BATTLE_PHASE_RESULT_WAIT:
         delay = 0xD;
         if (b->timer != 0) {
@@ -1476,6 +1520,7 @@ void battle_update(void)
         snd_play(0x1039);
         b->phase = BATTLE_PHASE_RESULT_POPUPS;
         return;
+    /* 0x81: when the popups are done, the jingle for a win, a loss or a result by score. */
     case BATTLE_PHASE_RESULT_POPUPS:
         if (popups == 0) {
 #ifdef TARGET_PC
@@ -1500,6 +1545,7 @@ void battle_update(void)
                 snd_play(0x103A);
             }
             b->phase = BATTLE_PHASE_RESULT_EXP;
+    /* 0x82: fade in side 0's experience windows, then count the experience up and apply the level-ups. */
     case BATTLE_PHASE_RESULT_EXP:
             delay = 0;
             if (b->hud_40A < 0x80) {
@@ -1527,6 +1573,7 @@ void battle_update(void)
             }
         }
         break;
+    /* 0x83: wait 60 ticks and leave the battle. */
     case BATTLE_PHASE_RESULT_EXIT:
         if (b->timer != 0) {
             b->timer = b->timer - 1;
@@ -1534,6 +1581,7 @@ void battle_update(void)
         }
         scene_request_pop();
         return;
+    /* Every other phase: run the turn once the popups, camera moves and HUD fades it waits for have settled. */
     default:
         if ((b->phase != BATTLE_PHASE_COMMAND || popups == 0) && (b->phase < BATTLE_PHASE_ATTACK || (popups == 0 && anyfx == 0)) && (b->hud_40E == 0 || b->hud_40E >= 0x80)
             && (ai != 1
@@ -1554,6 +1602,8 @@ void battle_update(void)
         }                        \
     } while (0)
 
+/* Runs one tick of the acting monster's turn (`side`, `mon`) in the current phase: the command menu and its sub-menus, the
+   computer's choice, and the start, load, effect, run and end steps of every action. */
 void battle_turn_step(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -1597,6 +1647,7 @@ void battle_turn_step(s32 side, s32 mon)
         st = &bm->slot->stats;
         battle_note_event(side, mon, 0xA);
         switch (b->phase) {
+        /* Turn start: frame the acting monster, then open the command menu. */
         case BATTLE_PHASE_TURN:
         case BATTLE_PHASE_MENU_CAMERA:
             battle_cam_place(0, b->acting, b->phase == BATTLE_PHASE_MENU_CAMERA);
@@ -1605,6 +1656,8 @@ void battle_turn_step(s32 side, s32 mon)
         case BATTLE_PHASE_MENU_ENTER:
             b->phase = BATTLE_PHASE_COMMAND;
             return;
+        /* Phase 5, the command menu. A human side picks an entry by its button, or steps and zooms the camera; a computer side
+           goes to CPU_DELAY. */
         case BATTLE_PHASE_COMMAND:
             if (battle_side_is_cpu(side) == 0) {
                 e = battle_menu[0].e;
@@ -1689,6 +1742,7 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        /* The computer's turn: wait, choose (battle_ai_choose sets the next phase), then show the banner until next_phase. */
         case BATTLE_PHASE_CPU_DELAY:
             BC_WAIT();
             b->phase = BATTLE_PHASE_CPU_CHOOSE;
@@ -1703,6 +1757,8 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        /* Target choice on the own (0x13, 0x15) or the enemy side (0x14, 0x16): frame the pickable monsters; A, Y and X pick
+           monster 0, 1 or 2, left and right move the camera, B goes back to after_phase. */
         case BATTLE_PHASE_TARGET_OWN_CAMERA:
         case BATTLE_PHASE_TARGET_FOE_CAMERA:
             t = b->phase != BATTLE_PHASE_TARGET_OWN_CAMERA;
@@ -1749,6 +1805,7 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        /* Basic attack (A): choose a living enemy, then phase 0x17. */
         case BATTLE_PHASE_CMD_ATTACK:
             b->phase_scratch = 0;
             b->phase_arg = 0;
@@ -1758,6 +1815,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->next_phase = BATTLE_PHASE_ATTACK;
             b->after_phase = BATTLE_PHASE_MENU_CAMERA;
             return;
+        /* 0x17: face the target, pay 1 energy, gain 4 experience and 100 score, load the attack's effect module. */
         case BATTLE_PHASE_ATTACK: {
             Vec va;
             Vec vb;
@@ -1783,6 +1841,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->fl.hud4 = 0;
             return;
         }
+        /* Turn towards the target while the module loads, then start the effect and roll each target's dodge. */
         case BATTLE_PHASE_ATTACK_LOAD:
             battle_mon_turn(side, mon, EFFECT_MIN((f32) (6 - b->timer) / 4.0f, 1.0f));
             BC_WAIT();
@@ -1808,6 +1867,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             }
             break;
+        /* Run the attack until it is done, then turn back and end the turn. */
         case BATTLE_PHASE_ATTACK_RUN:
             if (battle_run_attack_basic(side, mon, b->targets, b->roll_mask) != 0) {
                 b->phase = BATTLE_PHASE_ATTACK_END;
@@ -1823,6 +1883,8 @@ void battle_turn_step(s32 side, s32 mon)
             b->phase = BATTLE_PHASE_TURN;
             return;
 
+        /* Special attack (Z): set the targets by the special's target mode (a choice on one side, or a fixed group), then phase
+           0x1C + kind. */
         case BATTLE_PHASE_CMD_SPECIAL: {
             s32 kind;
             s32 tm;
@@ -1934,6 +1996,9 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         }
+        /* Special kind 0, damage. Every special starts the same way: 2 energy, 6 experience and 500 score (100 more for target
+           mode 4), then its module loads; the steps after it are LOAD, FX (start the effect, roll the targets where the kind
+           rolls), RUN and END. */
         case BATTLE_PHASE_SP_DAMAGE:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -1990,6 +2055,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 1, the combined attack: the linked allies pay 2 energy too, gain the same, and lose their turn this round. */
         case BATTLE_PHASE_SP_COMBO:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2062,6 +2128,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 2, healing by percent. */
         case BATTLE_PHASE_SP_HEAL:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2104,6 +2171,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 3, statuses (rolled per target). */
         case BATTLE_PHASE_SP_STATUS:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2160,6 +2228,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 4, revival. */
         case BATTLE_PHASE_SP_REVIVE:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2202,6 +2271,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 5, ATK. */
         case BATTLE_PHASE_SP_ATK:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2244,6 +2314,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 6, initiative. */
         case BATTLE_PHASE_SP_INITIATIVE:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2286,6 +2357,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Special kind 7, energy. */
         case BATTLE_PHASE_SP_ENERGY:
             all = b->excluded | (b->acting_latch | b->targets);
             if (ai == 0) {
@@ -2328,6 +2400,8 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* The card list (X): A, Y and X pick card slot 0, 1 or 2, B goes back to the menu; the D-pad and the stick move the
+           camera as in phase 5. */
         case BATTLE_PHASE_ITEM_CAMERA:
             battle_cam_place(0, b->acting_latch, 1);
             b->phase = BATTLE_PHASE_ITEM_LIST;
@@ -2394,6 +2468,8 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         }
+        /* A card was picked. A combination card with a trio on the side goes straight to SK_COMBO_SET; otherwise the targets come
+           from the card's target mode as for a special, then phase 0x45 + effect. */
         case BATTLE_PHASE_ITEM_CHOSEN: {
             s32 kind;
             s32 tm;
@@ -2515,6 +2591,8 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         }
+        /* Card effect 0, healing. Every card starts the same way: 1 energy, one use of the card and 150 score (100 more for
+           target mode 4), then its module loads; LOAD, FX, RUN and END follow. */
         case BATTLE_PHASE_SK_HEAL:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2558,6 +2636,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 1, revival. */
         case BATTLE_PHASE_SK_REVIVE:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2601,6 +2680,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 2, damage. */
         case BATTLE_PHASE_SK_DAMAGE:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2644,6 +2724,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 3, statuses. */
         case BATTLE_PHASE_SK_STATUS:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2687,6 +2768,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 4, ATK; with sub_effect 5 the effect also plays on the living allies. */
         case BATTLE_PHASE_SK_BUFF:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2744,6 +2826,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 5. */
         case BATTLE_PHASE_SK_DEBUFF:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2787,6 +2870,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Card effect 6, Polymerization on a picked ally: without a matching pair it only shows popups and ends the turn. */
         case BATTLE_PHASE_SK_COMBO:
             {
             s32 all;
@@ -2829,6 +2913,7 @@ void battle_turn_step(s32 side, s32 mon)
             b->fl.hud4 = 0;
             return;
             }
+        /* Polymerization whose combination is already known (a trio, or the computer's choice). */
         case BATTLE_PHASE_SK_COMBO_SET:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -2863,6 +2948,7 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             break;
+        /* Wait for the combined monster's sound group, then resume the effect and re-fit the camera. */
         case BATTLE_PHASE_SK_COMBO_SWAP:
             if (snd_group_loaded(b->phase_mode + side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 effect_slot_set_pause(b->fx_slot, 0);
@@ -2882,6 +2968,8 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        /* Card effect 7, a God card: it works only while the side's marshal ability is active, otherwise popups and the end of
+           the turn. */
         case BATTLE_PHASE_SK_SUMMON:
             {
             s32 s;
@@ -2935,6 +3023,7 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             break;
+        /* After the summon: rebuild the arena with lighting set phase_arg, reset the camera and start the summon's cut-scene. */
         case BATTLE_PHASE_SK_SUMMON_ARENA:
             if (snd_group_loaded(side * 3 + 1) != 0 && dvd_any_pending() == 0) {
                 battle_build_arena(b->arena, b->phase_arg);
@@ -2960,6 +3049,8 @@ void battle_turn_step(s32 side, s32 mon)
                 return;
             }
             break;
+        /* Information (Y): 0x7D shows the monster tiles (left and right pick one, Y switches sides, L and R change the page, A
+           opens 0x7E); 0x7E steps through the page's rows with up and down. B goes back. */
         case BATTLE_PHASE_CMD_INFO:
             v = battle_hud_slot[mon];
             b->phase_scratch = side;
@@ -3080,6 +3171,8 @@ void battle_turn_step(s32 side, s32 mon)
                 }
             }
             break;
+        /* Flee (L): the chance is 50 + 20 per energy, and all energy is spent. After 30 ticks roll it, mark the side as fled on
+           success, drift the affinities and end the turn. */
         case BATTLE_PHASE_CMD_FLEE:
             b->phase_scratch = bm->energy * 0x14 + 0x32;
             b->phase_arg = 0;
@@ -3112,6 +3205,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Guard (R): 1 energy and 300 score, then the guard bit and its popup. */
         case BATTLE_PHASE_CMD_GUARD:
             v = bm->energy;
             v--;
@@ -3133,6 +3227,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
+        /* Wait (B): 50 score off, then a popup. */
         case BATTLE_PHASE_CMD_WAIT:
             battle_add_score(side, -0x32);
             b->phase = BATTLE_PHASE_WAIT_WAIT;
@@ -3176,6 +3271,8 @@ set_phase:
     b->phase = BATTLE_PHASE_CMD_WAIT;
 }
 
+/* Computer rule 1: when an own monster is down, uses a ready revive special or the first revive card that reaches it. Returns 1
+   when it chose. */
 s32 battle_ai_revive(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3222,6 +3319,8 @@ s32 battle_ai_revive(s32 side, s32 mon)
     return 0;
 }
 
+/* Computer rule 2: when a living own monster is below 50 percent HP, uses a ready heal special or the first heal card. Returns 1
+   when it chose. */
 s32 battle_ai_heal(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3274,6 +3373,8 @@ s32 battle_ai_heal(s32 side, s32 mon)
     return 0;
 }
 
+/* Computer rule 3: when the acting monster is below 30 percent HP or has at most 1 energy, uses a combination card for the side's
+   trio or a pair with an ally. Returns 1 when it chose. */
 s32 battle_ai_combo(s32 side, s32 mon)
 {
     s32 sh;
@@ -3356,6 +3457,8 @@ s32 battle_ai_combo(s32 side, s32 mon)
     return 0;
 }
 
+/* Computer rule 4: when an own monster has one of statuses 4-7, uses a ready cure special or the first cure card. Returns 1 when
+   it chose. */
 s32 battle_ai_cure(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3403,6 +3506,8 @@ s32 battle_ai_cure(s32 side, s32 mon)
     return 0;
 }
 
+/* The computer's basic attack: the weakest enemy below 30 percent HP, else 1 in 3 the enemy with the highest ATK, else a random
+   living enemy. Returns 0 when no enemy is alive. */
 s32 battle_ai_attack(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3430,6 +3535,8 @@ s32 battle_ai_attack(s32 side, s32 mon)
     return 1;
 }
 
+/* Computer rule 5: uses the special attack 1 in 3 when it is ready, but never a heal or revive special and no cure that reaches
+   an own monster. Returns 1 when it chose. */
 s32 battle_ai_special(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3516,6 +3623,7 @@ s32 battle_ai_skill_card(s32 side, s32 mon)
     return 0;
 }
 
+/* Computer rule 7: guards 1 in 6. Returns 1 when it chose. */
 s32 battle_ai_maybe_guard(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3527,6 +3635,7 @@ s32 battle_ai_maybe_guard(s32 side, s32 mon)
     return 0;
 }
 
+/* Computer rule 8: waits 1 in 10. Returns 1 when it chose. */
 s32 battle_ai_maybe_wait(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3538,6 +3647,9 @@ s32 battle_ai_maybe_wait(s32 side, s32 mon)
     return 0;
 }
 
+/* Returns the living monsters of `mask` whose value passes battle_compare(op, value, ref). The value by mode: 0 HP percent, 1
+   ATK, 2 DEF, 3 rating, 4 each status number set, 5 energy. With mode bit 0x80 only the best match is returned (each match
+   becomes the new ref). */
 s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref)
 {
     BattleState* b = &g_battle;
@@ -3645,6 +3757,7 @@ s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref)
     return result;
 }
 
+/* Compares a with b by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always true; any other op is false. */
 s32 battle_compare(s32 op, s32 a, s32 b)
 {
     switch (op) {
@@ -3667,6 +3780,8 @@ s32 battle_compare(s32 op, s32 a, s32 b)
     }
 }
 
+/* Picks the computer's target from `mask` by target mode: 0 the user itself 1 in 2 when allowed, else a random own monster in the
+   mask; 3 a random enemy in the mask; any other mode the whole mask. */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask)
 {
     s32 bit;
@@ -3697,6 +3812,8 @@ s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask)
     }
 }
 
+/* At the result, undoes a side's combination: re-links its monsters, drops the merged monsters to 0 HP if the result monster
+   died, and gives them experience towards the result's. */
 void battle_exp_catch_up(s32 side)
 {
     BattleState* b = &g_battle;
@@ -3773,6 +3890,8 @@ void battle_exp_catch_up(s32 side)
         }                                                     \
     } while (0)
 
+/* Moves the affinities of side 0's monster `mon` (its roster record) and its marshal towards each other, by monster_step and
+   marshal_step per value. Other sides are left alone. */
 void battle_affinity_drift(s32 side, s32 mon, s32 marshal_step, s32 monster_step)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -3809,6 +3928,7 @@ void battle_affinity_drift(s32 side, s32 mon, s32 marshal_step, s32 monster_step
     }
 }
 
+/* Applies the levels the marshal's displayed experience has passed to its record; returns nonzero on a level-up. */
 s32 battle_marshal_regrow(s32 side)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -3821,6 +3941,7 @@ s32 battle_marshal_regrow(s32 side)
     return 0;
 }
 
+/* Adds experience to the side's marshal (army-slot copy), capped at 0xFFFF. */
 void battle_add_marshal_exp(s32 side, s32 add)
 {
     ArmySlot* as = army_slot_get(side, g_battle.side[side].army_slot);
@@ -3837,6 +3958,7 @@ void battle_add_marshal_exp(s32 side, s32 add)
     }
 }
 
+/* Moves the marshal's displayed experience one counter step towards the new value; returns 1 while it moves. */
 s32 battle_marshal_exp_display_step(s32 side)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -3849,6 +3971,7 @@ s32 battle_marshal_exp_display_step(s32 side)
     return 0;
 }
 
+/* Applies the levels a monster's displayed experience has passed to its roster record; returns nonzero on a level-up. */
 s32 battle_mon_regrow(s32 side, s32 mon)
 {
     ArmySlotMonster* sl;
@@ -3865,6 +3988,8 @@ s32 battle_mon_regrow(s32 side, s32 mon)
     return 0;
 }
 
+/* Adds experience to a monster (army-slot copy), plus 6, 4 or 2 when its affinities are within 5, 11 or 21 of its marshal's on
+   average; capped at 0xFFFF. */
 void battle_add_exp(s32 side, s32 mon, s32 bonus)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -3900,6 +4025,7 @@ void battle_add_exp(s32 side, s32 mon, s32 bonus)
     }
 }
 
+/* Moves a monster's displayed experience one counter step towards the new value; returns 1 while it moves. */
 s32 battle_exp_display_step(s32 side, s32 mon)
 {
     ArmySlotMonster* sl;
@@ -3916,6 +4042,8 @@ s32 battle_exp_display_step(s32 side, s32 mon)
     return 0;
 }
 
+/* Adds `v` (negative to subtract) to a side's battle score, kept within 0 and 0xFFFFFFFF. In challenge mode the score of a side
+   whose first monster's model is a God or a God form does not change. */
 void battle_add_score(s32 side, s32 v)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -3945,6 +4073,7 @@ void battle_add_score(s32 side, s32 v)
     }
 }
 
+/* Moves each side's shown score towards its score, up to 10 a tick. */
 void battle_score_display_update(void)
 {
     BattleSide* s = g_battle.side;
@@ -3964,6 +4093,7 @@ void battle_score_display_update(void)
     }
 }
 
+/* Moves every monster's shown HP towards its HP, by 1/32 of its maximum a tick. */
 void battle_hp_display_update(void)
 {
     BattleState* b = &g_battle;
@@ -3981,6 +4111,7 @@ void battle_hp_display_update(void)
     }
 }
 
+/* Moves *cur towards *target by `step` without passing it; returns 1 if it moved. */
 s32 battle_count_toward(s32 step, u16* target, u16* cur)
 {
     u32 c = *cur;
@@ -4001,6 +4132,8 @@ s32 battle_count_toward(s32 step, u16* target, u16* cur)
     return 0;
 }
 
+/* Returns the winner (0 or 1, 2 for a draw). A side that fled loses; otherwise the side with living monsters wins. With both or
+   neither alive the higher score wins and *out is set to 1 or -1 (else 0). */
 s32 battle_result(s32* out)
 {
     BattleSide* bs;
@@ -4062,6 +4195,7 @@ s32 battle_flee_roll(s32 side)
     return b->phase_scratch > (s32) (100.0f * ((f32) HSD_Rand() / 65536.0f));
 }
 
+/* Returns the result monster of the combination of two living monsters (battle_combo_pair), or -1. */
 s32 battle_pair_combo(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
 {
     BattleMonster* ma = &g_battle.side[side_a].monster[mon_a];
@@ -4090,6 +4224,7 @@ s32 battle_pair_combo(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     return -1;
 }
 
+/* Returns the result monster of the side's trio combination (battle_combo_trio) when all three monsters live, or -1. */
 s32 battle_side_combo(s32 side)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -4124,6 +4259,8 @@ s32 battle_side_combo(s32 side)
     return -1;
 }
 
+/* Selects the monster's sound bank for its sound group (side * 3 + mon + 1) and loads its sound cues; returns 0 for an empty
+   slot. */
 s32 battle_mon_load_sounds(s32 side, s32 mon, int force)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -4141,6 +4278,8 @@ s32 battle_mon_load_sounds(s32 side, s32 mon, int force)
     return 1;
 }
 
+/* Plays the sound cues of type `trigger` for the monster's attack animation that fire on the current effect frame; returns 0 if
+   its sound group isn't loaded. */
 s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -4186,6 +4325,8 @@ s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
     return 1;
 }
 
+/* Plays the sound cues of the monster's card `skill` that fire on the current effect frame; returns 0 if sound group 0 isn't
+   loaded. */
 s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
 {
     BattleState* b = &g_battle;
@@ -4213,6 +4354,8 @@ s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
     return 1;
 }
 
+/* Moves the camera: mode 0 to the grid cell under the cursor, 1 and 2 to the target-choice positions framing `target_mask`. With
+   a mask the move is eased over 20 or more frames, otherwise it is instant; `slow` is stored in fl.slow. */
 void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
 {
     BattleState* b = &g_battle;
