@@ -1,7 +1,7 @@
 /*
  * The effect function of the beam modules (b008, b133, b134, b135, b156): the controller with the two end points,
  * the beam effect's work area (FxBeamTop, at +0x30C). The module defines BM_INIT (its init body), BM_STEP (its
- * step), BM_TEXS (the statements that ask for the model textures, with src_model the first target and dst_model the second),
+ * step), BM_TEXS (the statements that ask for the model textures, with t0 the first target and t1 the second),
  * BM_POS (the statements that find the source point once the destination is known; the beam starts at the middle
  * of two attachment points of the first target and keeps a third one in the work area) and BM_STAGES (the
  * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0), BM_SRCSUB
@@ -22,7 +22,7 @@ typedef struct FxBmWork {
 #define BM_START 0
 #endif
 #ifndef BM_SRCSUB
-#define BM_SRCSUB     battle_model_attach_pos(src_model, 0, &w->ctl.src);     battle_model_attach_pos(dst_model, 0, &w->ctl.p2);     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
+#define BM_SRCSUB     battle_model_attach_pos(t0, 0, &w->ctl.src);     battle_model_attach_pos(t1, 0, &w->ctl.p2);     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
 #endif
 
 s32 _unresolved(FxBmWork* w, s32 cmd)
@@ -35,8 +35,8 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
     BM_TOP* b = &w->beam;
     BM_LOCALS
     Vec dir;
-    s32 src_model;
-    s32 dst_model;
+    s32 t0;
+    s32 t1;
     s32 ret;
 
     if (cmd >= 0) {
@@ -74,8 +74,8 @@ s32 _unresolved(FxBmWork* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    src_model = effect_get_arg_c();
-    dst_model = effect_get_arg_b();
+    t0 = effect_get_arg_c();
+    t1 = effect_get_arg_b();
     BM_SRCSUB
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
