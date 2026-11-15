@@ -10,48 +10,48 @@ static void VG_PLACE(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
     s32 n;
     s32 i;
     s32 j;
-    s32 p;
-    s32 q;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 r;
-    f32 y;
+    s32 progress;
+    s32 shot_prog;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 wob_seed = 0x5423;
+    f32 radius;
+    f32 pt_y;
 
     n = w->count;
     for (i = 0; i < n; i++) {
-        q = w->hit[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q < 0) {
-            q = 0;
+        shot_prog = w->hit[i];
+        if (shot_prog > 0x4000) {
+            shot_prog = 0x4000;
+        } else if (shot_prog < 0) {
+            shot_prog = 0;
         }
         w->disc[i].x = 0.0f;
-        w->disc[i].y = ((f32)q * sc->len[i]) / 16384.0f;
-        w->disc[i].z = -w->arc_h * math_sin(q * 2);
+        w->disc[i].y = ((f32)shot_prog * sc->len[i]) / 16384.0f;
+        w->disc[i].z = -w->arc_h * math_sin(shot_prog * 2);
         for (j = 0; j < 32; j++) {
-            p = w->prog1[i][j];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
+            progress = w->prog1[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
             }
-            r = w->u0 + (w->u1 * (f32)p) / 16384.0f;
-            y = r * math_sin(a + 0x4000);
-            r = r * math_sin(a);
-            sc->size1[i][j] = w->u2 + ((f32)p * (w->u3 + w->u4 * math_sin(c))) / 16384.0f;
-            sc->pos1[i][j].x = r * math_sin(b);
-            sc->pos1[i][j].y = y;
-            sc->pos1[i][j].z = r * math_sin(b + 0x4000);
+            radius = w->u0 + (w->u1 * (f32)progress) / 16384.0f;
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            radius = radius * math_sin(elev_seed);
+            sc->size1[i][j] = w->u2 + ((f32)progress * (w->u3 + w->u4 * math_sin(wob_seed))) / 16384.0f;
+            sc->pos1[i][j].x = radius * math_sin(turn_seed);
+            sc->pos1[i][j].y = pt_y;
+            sc->pos1[i][j].z = radius * math_sin(turn_seed + 0x4000);
             PSVECAdd(&w->disc[i], &sc->pos1[i][j], &sc->pos1[i][j]);
-            if (p < 0x2000) {
+            if (progress < 0x2000) {
                 sc->alpha1[i][j] = w->col1[3];
             } else {
-                sc->alpha1[i][j] = (u8)((w->col1[3] * (0x4000 - p)) / 8192);
+                sc->alpha1[i][j] = (u8)((w->col1[3] * (0x4000 - progress)) / 8192);
             }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
+            wob_seed += 0x5853;
+            elev_seed += 0x2358;
+            turn_seed += 0x5358;
         }
     }
 }

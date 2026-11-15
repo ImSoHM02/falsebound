@@ -28,15 +28,15 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069WaterDrawZ042Work
     FxQuadT q;
     FxQuadT qs;
     Vec pts[4];
-    f32 d1;
-    f32 d0;
+    f32 depth_a;
+    f32 depth_b;
     s32 i;
     s32 j;
     GfxOT* ot;
-    f32 u0;
+    f32 u_start;
     f32 scroll;
-    f32 u1;
-    f32 z = 0.0f;
+    f32 u_end;
+    f32 zero = 0.0f;
 
     scroll = 0.01f * (f32)w->frame;
     ot = gfx_get_ot();
@@ -56,8 +56,8 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069WaterDrawZ042Work
     prim_set_mtx(&qs.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[3], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     fx_quad_texture(&qs.q, w->tex[3], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    u0 = z + scroll;
-    u1 = 2.0f + scroll;
+    u_start = zero + scroll;
+    u_end = 2.0f + scroll;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
             q.q.v[0].color.r = w->wcol[0];
@@ -80,16 +80,16 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069WaterDrawZ042Work
             pts[1] = s->grid[i + 1][j];
             pts[2] = s->grid[i + 1][j + 1];
             pts[3] = s->grid[i][j + 1];
-            math_prim_to_view(pts, view3d->view, &q.q.hdr, &d1);
-            q.q.v[0].uv.u = u0;
-            q.q.v[0].uv.v = u1;
-            q.q.v[1].uv.u = u1;
-            q.q.v[1].uv.v = u1;
-            q.q.v[2].uv.u = u1;
-            q.q.v[2].uv.v = u0;
-            q.q.v[3].uv.u = u0;
-            q.q.v[3].uv.v = u0;
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * d1));
+            math_prim_to_view(pts, view3d->view, &q.q.hdr, &depth_a);
+            q.q.v[0].uv.u = u_start;
+            q.q.v[0].uv.v = u_end;
+            q.q.v[1].uv.u = u_end;
+            q.q.v[1].uv.v = u_end;
+            q.q.v[2].uv.u = u_end;
+            q.q.v[2].uv.v = u_start;
+            q.q.v[3].uv.u = u_start;
+            q.q.v[3].uv.v = u_start;
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth_a));
             qs.q.v[0].color.r = w->wcol2[0];
             qs.q.v[0].color.g = w->wcol2[1];
             qs.q.v[0].color.b = w->wcol2[2];
@@ -110,13 +110,13 @@ static void fx_vz069_water_draw_z042(FxOrbView* view3d, FxVz069WaterDrawZ042Work
             pts[1] = s->grid2[i + 1][j];
             pts[2] = s->grid2[i + 1][j + 1];
             pts[3] = s->grid2[i][j + 1];
-            math_prim_to_view(pts, view3d->view, &qs.q.hdr, &d0);
+            math_prim_to_view(pts, view3d->view, &qs.q.hdr, &depth_b);
             fx_quad_screen_uv2(&qs.q, 0, 0.0f);
             qs.q.v[0].pos = q.q.v[0].pos;
             qs.q.v[1].pos = q.q.v[1].pos;
             qs.q.v[2].pos = q.q.v[2].pos;
             qs.q.v[3].pos = q.q.v[3].pos;
-            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * d1));
+            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * depth_a));
         }
     }
 }

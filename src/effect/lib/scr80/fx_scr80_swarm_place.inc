@@ -35,57 +35,57 @@ static void fx_scr80_swarm_place(void* unused, FxScr80SwarmWork* w, FxScr80Swarm
 {
     f32 zero = 0.0f;
     s32 i;
-    s32 p;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    f32 r;
-    f32 y;
-    f32 f1;
-    f32 x;
-    f32 f2;
+    s32 progress;
+    s32 elev_seed;
+    s32 turn_seed;
+    s32 wob_seed;
+    f32 radius;
+    f32 pt_y;
+    f32 tmp_f;
+    f32 pt_xz;
+    f32 size_rate;
 
-    a1 = 0x5863;
-    a2 = 0x2356;
-    a3 = 0x5423;
+    elev_seed = 0x5863;
+    turn_seed = 0x2356;
+    wob_seed = 0x5423;
     for (i = 0; i < 128; i++) {
-        p = w->prog[i];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p <= 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->org[i] = s->start;
         }
         if (w->flag[i] != 0) {
-            f1 = w->k3dc4 * w->k3dc8 * math_sin(p);
-            r = w->k3dc0 + f1;
+            tmp_f = w->k3dc4 * w->k3dc8 * math_sin(progress);
+            radius = w->k3dc0 + tmp_f;
         } else {
-            f1 = w->k3dc4 * math_sin(p);
-            r = w->k3dc0 + f1;
+            tmp_f = w->k3dc4 * math_sin(progress);
+            radius = w->k3dc0 + tmp_f;
         }
-        y = r * math_sin(a1 + 0x4000);
-        x = r * math_sin(a1);
+        pt_y = radius * math_sin(elev_seed + 0x4000);
+        pt_xz = radius * math_sin(elev_seed);
         if (w->flag[i] != 0) {
-            f2 = w->k3dd4 * math_sin(a3);
-            f2 = 2.0f * w->k3dd0 + f2;
-            f1 = math_sin(p);
-            f1 = f1 * f2;
-            s->size[i] = w->k3dcc + f1;
+            size_rate = w->k3dd4 * math_sin(wob_seed);
+            size_rate = 2.0f * w->k3dd0 + size_rate;
+            tmp_f = math_sin(progress);
+            tmp_f = tmp_f * size_rate;
+            s->size[i] = w->k3dcc + tmp_f;
         } else {
-            f2 = w->k3dd4 * math_sin(a3);
-            f2 = w->k3dd0 + f2;
-            f1 = math_sin(p);
-            f1 = f1 * f2;
-            s->size[i] = w->k3dcc + f1;
+            size_rate = w->k3dd4 * math_sin(wob_seed);
+            size_rate = w->k3dd0 + size_rate;
+            tmp_f = math_sin(progress);
+            tmp_f = tmp_f * size_rate;
+            s->size[i] = w->k3dcc + tmp_f;
         }
-        s->pts[i].x = x * math_sin(a2);
-        s->pts[i].y = y;
-        s->pts[i].z = x * math_sin(a2 + 0x4000);
+        s->pts[i].x = pt_xz * math_sin(turn_seed);
+        s->pts[i].y = pt_y;
+        s->pts[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
-        if (p < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - p)) / 8192;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
         if (w->k3da8 != zero) {
             if (w->frame % 2 != 0) {
@@ -93,8 +93,8 @@ static void fx_scr80_swarm_place(void* unused, FxScr80SwarmWork* w, FxScr80Swarm
                 s->alpha[i] *= 0.7f;
             }
         }
-        a3 += 0x5853;
-        a1 += 0x2358;
-        a2 += 0x5358;
+        wob_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

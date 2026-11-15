@@ -6,65 +6,65 @@
  */
 static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
 {
-    Vec d;
-    Vec v;
-    Vec c;
-    s32 p;
+    Vec line;
+    Vec step;
+    Vec row_pt;
+    s32 rise_prog;
     s32 j;
     s32 i;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 q;
-    f32 r;
-    f32 y;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 progress;
+    f32 radius;
+    f32 pt_y;
 
-    PSVECSubtract(&w->p38, &w->p2C, &d);
+    PSVECSubtract(&w->p38, &w->p2C, &line);
     for (i = 0; i < 16; i++) {
-        p = w->rise - (i * 0x4000) / 16;
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        rise_prog = w->rise - (i * 0x4000) / 16;
+        if (rise_prog < 0) {
+            rise_prog = 0;
+        } else if (rise_prog > 0x4000) {
+            rise_prog = 0x4000;
         }
-        v.x = (d.x * (f32)p) / 16384.0f;
-        v.y = (d.y * (f32)p) / 16384.0f;
-        v.z = (d.z * (f32)p) / 16384.0f;
-        PSVECAdd(&v, &w->p2C, &c);
+        step.x = (line.x * (f32)rise_prog) / 16384.0f;
+        step.y = (line.y * (f32)rise_prog) / 16384.0f;
+        step.z = (line.z * (f32)rise_prog) / 16384.0f;
+        PSVECAdd(&step, &w->p2C, &row_pt);
         for (j = 0; j < 10; j++) {
-            q = w->prog_c[i][j];
-            if (q <= 0) {
-                q = 0;
+            progress = w->prog_c[i][j];
+            if (progress <= 0) {
+                progress = 0;
                 w->live_c[i][j] = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
             if (w->live_c[i][j] == 0) {
-                w->org_c[i][j] = c;
+                w->org_c[i][j] = row_pt;
                 w->live_c[i][j] = 1;
             }
-            r = w->c0 + (w->c1 * (f32)q) / 16384.0f;
-            y = r * math_sin(a + 0x4000);
-            r = r * math_sin(a);
-            v.x = r * math_sin(b);
-            v.y = y;
-            v.z = r * math_sin(b + 0x4000);
-            PSVECAdd(&v, &w->org_c[i][j], &sc->pos_c[i][j]);
-            sc->pos_c[i][j].y = sc->pos_c[i][j].y + 4.0f * math_sin(q);
-            sc->size_c[i][j] = w->c2 + (w->c3 * (f32)q) / 16384.0f;
-            if (q < 0x2000) {
+            radius = w->c0 + (w->c1 * (f32)progress) / 16384.0f;
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            radius = radius * math_sin(elev_seed);
+            step.x = radius * math_sin(turn_seed);
+            step.y = pt_y;
+            step.z = radius * math_sin(turn_seed + 0x4000);
+            PSVECAdd(&step, &w->org_c[i][j], &sc->pos_c[i][j]);
+            sc->pos_c[i][j].y = sc->pos_c[i][j].y + 4.0f * math_sin(progress);
+            sc->size_c[i][j] = w->c2 + (w->c3 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 sc->alpha_c[i][j] = w->col_c[3];
             } else {
-                sc->alpha_c[i][j] = (w->col_c[3] * (0x4000 - q)) / 8192;
+                sc->alpha_c[i][j] = (w->col_c[3] * (0x4000 - progress)) / 8192;
             }
-            a += 0x2358;
-            b += 0x5358;
+            elev_seed += 0x2358;
+            turn_seed += 0x5358;
             sc->pos_d[i][j] = sc->pos_c[i][j];
-            sc->pos_d[i][j].y = sc->pos_d[i][j].y + 8.0f * math_sin(q);
-            sc->size_d[i][j] = w->d0 + (w->d1 * (f32)q) / 16384.0f;
-            if (q < 0x2000) {
+            sc->pos_d[i][j].y = sc->pos_d[i][j].y + 8.0f * math_sin(progress);
+            sc->size_d[i][j] = w->d0 + (w->d1 * (f32)progress) / 16384.0f;
+            if (progress < 0x2000) {
                 sc->alpha_d[i][j] = w->col_d[3];
             } else {
-                sc->alpha_d[i][j] = (w->col_d[3] * (0x4000 - q)) / 8192;
+                sc->alpha_d[i][j] = (w->col_d[3] * (0x4000 - progress)) / 8192;
             }
         }
     }

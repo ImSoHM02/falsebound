@@ -31,42 +31,42 @@ typedef struct FxOrbs16Scratch {
 static void fx_orbs16_place(void* unused, FxOrbs16Work* w, FxOrbs16Scratch* s)
 {
     s32 i;
-    s32 t;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 r;
-    f32 v;
-    f32 k;
-    f32 y;
-    f32 x;
+    s32 progress;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 wob_seed = 0x5423;
+    f32 wob_rate;
+    f32 sin_v;
+    f32 reach;
+    f32 pt_y;
+    f32 pt_xz;
     f32 zero = 0.0f;
 
     for (i = 0; i < 16; i++) {
-        t = w->prog[i];
-        if (t > 0x4000) {
-            t = 0x4000;
-        } else if (t <= 0) {
-            t = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->org[i] = s->org;
         }
-        k = w->ra * math_sin(t);
-        v = math_sin(a + 0x4000);
-        y = v * k;
-        k = w->rb * math_sin(t);
-        v = math_sin(a);
-        x = v * k;
-        r = w->rd + w->re * math_sin(c);
-        v = math_sin(t);
-        s->scale[i] = w->rc + (f32)__fabs(v * r);
-        s->pos[i].x = x * math_sin(b);
-        s->pos[i].y = y;
-        s->pos[i].z = x * math_sin(b + 0x4000);
+        reach = w->ra * math_sin(progress);
+        sin_v = math_sin(elev_seed + 0x4000);
+        pt_y = sin_v * reach;
+        reach = w->rb * math_sin(progress);
+        sin_v = math_sin(elev_seed);
+        pt_xz = sin_v * reach;
+        wob_rate = w->rd + w->re * math_sin(wob_seed);
+        sin_v = math_sin(progress);
+        s->scale[i] = w->rc + (f32)__fabs(sin_v * wob_rate);
+        s->pos[i].x = pt_xz * math_sin(turn_seed);
+        s->pos[i].y = pt_y;
+        s->pos[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->org[i], &s->pos[i], &s->pos[i]);
-        if (t < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->col[3];
         } else {
-            s->alpha[i] = w->col[3] * (0x4000 - t) / 8192;
+            s->alpha[i] = w->col[3] * (0x4000 - progress) / 8192;
         }
         if (w->flick != zero) {
             if (w->frame % 2 != 0) {
@@ -74,8 +74,8 @@ static void fx_orbs16_place(void* unused, FxOrbs16Work* w, FxOrbs16Scratch* s)
                 s->alpha[i] *= 0.7f;
             }
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        wob_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

@@ -11,8 +11,8 @@ static void fx_discs10_draw_slf(FxOrb64Ctl* host, FxSlfDiscsWork* w, FxSlfDiscsS
     s32 j;
     s32 m;
     s32 i;
-    s32 t;
-    Vec c;
+    s32 tgt;
+    Vec disc_ctr;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -33,9 +33,9 @@ static void fx_discs10_draw_slf(FxOrb64Ctl* host, FxSlfDiscsWork* w, FxSlfDiscsS
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (j = 0; j < 10; j++) {
-        for (t = 0; t < host->nb; t++) {
-        PSVECAdd(&w->path[t], &w->org[j], &c);
-        math_world_to_view(&c, host->view, &dead.pos, depth);
+        for (tgt = 0; tgt < host->nb; tgt++) {
+        PSVECAdd(&w->path[tgt], &w->org[j], &disc_ctr);
+        math_world_to_view(&disc_ctr, host->view, &dead.pos, depth);
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {

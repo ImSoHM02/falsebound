@@ -7,7 +7,7 @@
  */
 static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s)
 {
-    s32 a;
+    s32 spin;
     GfxOT* ot;
     FxQuad1C q;
     u8 cr;
@@ -16,13 +16,13 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
     u8 ca;
     FxQuad1C q2;
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec vp;
-    Vec vp2;
+    Vec pt_view;
+    Vec pt_view2;
     f32 depth;
     s32 i;
-    f32 sz;
-    f32 su;
-    f32 sv;
+    f32 pt_size;
+    f32 off_a;
+    f32 off_b;
     s32 blend;
 
     ot = gfx_get_ot();
@@ -84,24 +84,24 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            a = (i % 3) * 0x850 + i * 0x48F0 + base;
+            spin = (i % 3) * 0x850 + i * 0x48F0 + base;
             math_world_to_view(&s->pair1[i], view3d->view, &dead.pos, &depth);
-            vp = dead.pos;
-            sz = s->pair_size[i];
-            su = sz * math_sin(a - 0x2000);
-            sv = sz * math_sin(a + 0x2000);
-            q.v[0].pos = vp;
-            q.v[1].pos = vp;
-            q.v[2].pos = vp;
-            q.v[3].pos = vp;
-            q.v[0].pos.x += su;
-            q.v[0].pos.y += sv;
-            q.v[1].pos.x -= sv;
-            q.v[1].pos.y += su;
-            q.v[2].pos.x -= su;
-            q.v[2].pos.y -= sv;
-            q.v[3].pos.x += sv;
-            q.v[3].pos.y -= su;
+            pt_view = dead.pos;
+            pt_size = s->pair_size[i];
+            off_a = pt_size * math_sin(spin - 0x2000);
+            off_b = pt_size * math_sin(spin + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x += off_a;
+            q.v[0].pos.y += off_b;
+            q.v[1].pos.x -= off_b;
+            q.v[1].pos.y += off_a;
+            q.v[2].pos.x -= off_a;
+            q.v[2].pos.y -= off_b;
+            q.v[3].pos.x += off_b;
+            q.v[3].pos.y -= off_a;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
             if (i % 2 != 0) {
                 cr = w->spark_c2[0];
@@ -113,22 +113,22 @@ static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratc
                 q2.color.b = cb;
                 q2.color.a = ca;
                 math_world_to_view(&s->pair2[i], view3d->view, &dead.pos, &depth);
-                vp2 = dead.pos;
-                sz = 1.5f * s->pair_size[i];
-                su = sz * math_sin(a - 0x2000);
-                sv = sz * math_sin(a + 0x2000);
-                q2.v[0].pos = vp2;
-                q2.v[1].pos = vp2;
-                q2.v[2].pos = vp2;
-                q2.v[3].pos = vp2;
-                q2.v[0].pos.x += su;
-                q2.v[0].pos.y += sv;
-                q2.v[1].pos.x -= sv;
-                q2.v[1].pos.y += su;
-                q2.v[2].pos.x -= su;
-                q2.v[2].pos.y -= sv;
-                q2.v[3].pos.x += sv;
-                q2.v[3].pos.y -= su;
+                pt_view2 = dead.pos;
+                pt_size = 1.5f * s->pair_size[i];
+                off_a = pt_size * math_sin(spin - 0x2000);
+                off_b = pt_size * math_sin(spin + 0x2000);
+                q2.v[0].pos = pt_view2;
+                q2.v[1].pos = pt_view2;
+                q2.v[2].pos = pt_view2;
+                q2.v[3].pos = pt_view2;
+                q2.v[0].pos.x += off_a;
+                q2.v[0].pos.y += off_b;
+                q2.v[1].pos.x -= off_b;
+                q2.v[1].pos.y += off_a;
+                q2.v[2].pos.x -= off_a;
+                q2.v[2].pos.y -= off_b;
+                q2.v[3].pos.x += off_b;
+                q2.v[3].pos.y -= off_a;
                 gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
             }
         }

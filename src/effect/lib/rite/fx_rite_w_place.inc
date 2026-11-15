@@ -6,31 +6,31 @@
  */
 static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
 {
-    s32 tt;
-    s32 a1;
-    s32 a2;
+    s32 spin;
+    s32 turn_a;
+    s32 turn_b;
     s32 i;
     s32 k;
-    s32 p;
-    s32 n;
-    f32 rr;
-    f32 y;
-    f32 x;
-    f32 f;
+    s32 progress;
+    s32 pt_seed;
+    f32 radius_w;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 radius;
 
-    tt = w->spin_w * w->frame;
-    a1 = tt + 0x2B8A3;
-    a2 = tt + 0x407BC;
-    n = 0;
+    spin = w->spin_w * w->frame;
+    turn_a = spin + 0x2B8A3;
+    turn_b = spin + 0x407BC;
+    pt_seed = 0;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
-            rr = w->rad_w[i];
+            radius_w = w->rad_w[i];
         } else {
-            rr = 1.05f * w->rad_w[i];
+            radius_w = 1.05f * w->rad_w[i];
         }
-        p = w->prog_w[i];
-        if (p < 0) {
-            p = 0;
+        progress = w->prog_w[i];
+        if (progress < 0) {
+            progress = 0;
             s->live_w[i] = 0;
         } else {
             s->live_w[i] = 1;
@@ -41,14 +41,14 @@ static void fx_rite_w_place(FxWaveCtl* ctl, FxRiteWork* w, FxRiteScratch* s)
             s->org_w[i] = s->dst;
         }
         for (k = 0; k < 64; k++) {
-            f = (rr * (f32)p) / 16384.0f;
-            y = f * math_sin(a1 + n * 0x6385);
-            x = f * math_sin(a1 + n * 0x6385 + 0x4000);
-            s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
-            s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * math_sin(a2 + n * 0x9364 + 0x4000);
+            radius = (radius_w * (f32)progress) / 16384.0f;
+            pt_y = radius * math_sin(turn_a + pt_seed * 0x6385);
+            pt_xz = radius * math_sin(turn_a + pt_seed * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = pt_xz * math_sin(turn_b + pt_seed * 0x9364);
+            s->helix_w[i][k].y = pt_y;
+            s->helix_w[i][k].z = pt_xz * math_sin(turn_b + pt_seed * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            n++;
+            pt_seed++;
         }
         s->alpha_w[i] = w->amax_w;
     }

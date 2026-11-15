@@ -59,8 +59,8 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     HSD_LightPointDesc desc;
     FxScr80Scratch sc;
-    Vec b;
-    Vec a;
+    Vec beam_b;
+    Vec beam_a;
     GfxOT* ot;
     s32 i;
     s32 fin;
@@ -75,9 +75,9 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
     sc.len = PSVECMag(&w->dir);
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_a = w->src;
+    beam_b = w->dst;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

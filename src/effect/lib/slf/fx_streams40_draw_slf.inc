@@ -8,16 +8,16 @@ static void fx_streams40_draw_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfStr
     Vec out[4];
     Vec prev[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec pe[2]; /* view-space ends of the segment */
-    f32 zr[2];
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    Vec seg_view[2]; /* view-space ends of the segment */
+    f32 seg_depth[2];
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
-    f32 u0;
-    f32 u1;
+    f32 v_top;
+    f32 v_bot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -61,37 +61,37 @@ static void fx_streams40_draw_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfStr
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 15; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts_i[i][k], w->mtx[lap][FX_MOD(i, ctl->nb)], vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->pts_i[i][k + 1], w->mtx[lap][FX_MOD(i, ctl->nb)], vp, zp);
-            pe[1] = *vp;
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts_i[i][k], w->mtx[lap][FX_MOD(i, ctl->nb)], view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->pts_i[i][k + 1], w->mtx[lap][FX_MOD(i, ctl->nb)], view_out, depth_out);
+            seg_view[1] = *view_out;
             if (k == 0) {
-                fx_strip_quad(out, pe[0], pe[1], zr, 0.0f, w->width_i);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 0.0f, w->width_i);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else if (k + 1 == 15) {
-                fx_strip_quad(out, pe[0], pe[1], zr, w->width_i, 0.0f);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width_i, 0.0f);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else {
-                fx_strip_quad(out, pe[0], pe[1], zr, w->width_i, w->width_i);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width_i, w->width_i);
                 q.v[0].pos = prev[3];
                 q.v[1].pos = prev[2];
                 q.v[2].pos = out[2];
@@ -101,7 +101,7 @@ static void fx_streams40_draw_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfStr
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

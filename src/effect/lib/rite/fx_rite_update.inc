@@ -12,17 +12,17 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     FxRiteScratch sc;
     Vec delta;
     HSD_LightPointDesc desc;
-    Vec b;
-    Vec a;
-    Vec d;
+    Vec beam_b;
+    Vec beam_a;
+    Vec beam_dir;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     GXColor col;
-    s32 t;
-    s32 t2;
+    s32 fade_c;
+    s32 fade_t;
     s32 i;
     f32 len;
 
@@ -31,42 +31,42 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     sc.dst = ctl->dst;
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
     if (0xFFFF <= w->stage) {
-        t = w->fade;
-        if (t > 0x4000) {
-            t = 0x4000;
+        fade_c = w->fade;
+        if (fade_c > 0x4000) {
+            fade_c = 0x4000;
         }
-        ctl->pos.x = ctl->src.x + (delta.x * (f32)t) / 16384.0f;
-        ctl->pos.y = ctl->src.y + (delta.y * (f32)t) / 16384.0f;
-        ctl->pos.z = ctl->src.z + (delta.z * (f32)t) / 16384.0f;
+        ctl->pos.x = ctl->src.x + (delta.x * (f32)fade_c) / 16384.0f;
+        ctl->pos.y = ctl->src.y + (delta.y * (f32)fade_c) / 16384.0f;
+        ctl->pos.z = ctl->src.z + (delta.z * (f32)fade_c) / 16384.0f;
     }
     PSVECSubtract(&ctl->dst, &ctl->pos, &sc.dir);
     w->center = ctl->pos;
     sc.k24 = PSVECMag(&sc.src + 2);
-    a = sc.src;
-    b = sc.dst;
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    beam_a = sc.src;
+    beam_b = sc.dst;
+    PSVECSubtract(&beam_b, &beam_a, &beam_dir);
+    len = fx_sqrtf(beam_dir.x * beam_dir.x + beam_dir.z * beam_dir.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, beam_dir.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(beam_dir.x, beam_dir.z) / 3.1415927f);
     ctl->rz = 0;
     if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
+        PSMTXCopy(ctl->base, local_mtx);
         if (ctl->flags & 2) {
-            math_mtx_scale_apply(m1, &ctl->scale);
+            math_mtx_scale_apply(local_mtx, &ctl->scale);
         }
-        math_mtx_translate_apply(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
+        math_mtx_translate_apply(local_mtx, &ctl->pos);
+        PSMTXConcat(ctl->view, local_mtx, ctl->full);
         if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
+            MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, rot_mtx, ctl->full);
         }
     } else {
-        PSMTXCopy(ctl->view, m3);
+        PSMTXCopy(ctl->view, view_mtx);
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
+        math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(view_mtx, srt_mtx, ctl->full);
     }
     ctl->flags = 0;
     fx_rite_u_place(ctl, w, &sc);
@@ -188,35 +188,35 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         }
     }
     if (0xFFFF <= w->stage) {
-        t = w->fade;
-        t2 = w->fade;
-        if (0x4000 <= t) {
-            t = 0x4000;
+        fade_c = w->fade;
+        fade_t = w->fade;
+        if (0x4000 <= fade_c) {
+            fade_c = 0x4000;
         }
-        if (0x7000 <= t2) {
-            t2 = 0x7000;
+        if (0x7000 <= fade_t) {
+            fade_t = 0x7000;
         }
-        i = 0x4000 - t;
+        i = 0x4000 - fade_c;
         w->ra[0] = (w->ra_max * (f32)i) / 16384.0f;
         w->rb[0] = (w->rb_max * (f32)i) / 16384.0f;
-        w->ra[1] = w->size * ((w->ra_max * (f32)(t + 0x4000)) / 16384.0f);
-        w->rb[1] = w->size * ((w->rb_max * (f32)(t + 0x4000)) / 16384.0f);
+        w->ra[1] = w->size * ((w->ra_max * (f32)(fade_c + 0x4000)) / 16384.0f);
+        w->rb[1] = w->size * ((w->rb_max * (f32)(fade_c + 0x4000)) / 16384.0f);
         w->wa_w[0] = (w->wamax_w * (f32)i) / 16384.0f;
         w->wb_w[0] = (w->wbmax_w * (f32)i) / 16384.0f;
-        w->rad_w[1] = w->size * ((w->rmax_w * (f32)(t + 0x4000)) / 16384.0f);
-        w->wa_w[1] = w->size * ((w->wamax_w * (f32)(t + 0x4000)) / 16384.0f);
-        w->wb_w[1] = w->size * ((w->wbmax_w * (f32)(t + 0x4000)) / 16384.0f);
+        w->rad_w[1] = w->size * ((w->rmax_w * (f32)(fade_c + 0x4000)) / 16384.0f);
+        w->wa_w[1] = w->size * ((w->wamax_w * (f32)(fade_c + 0x4000)) / 16384.0f);
+        w->wb_w[1] = w->size * ((w->wbmax_w * (f32)(fade_c + 0x4000)) / 16384.0f);
         w->wl = (w->wlmax * (f32)i) / 16384.0f;
         w->radius_u = (w->rmax_u * (f32)i) / 16384.0f;
         w->dv0 = (w->dvmax0 * (f32)i) / 16384.0f;
         w->dv1 = (w->dvmax1 * (f32)i) / 16384.0f;
         if (w->fade >= 0x4000) {
-            t = 0x4000 - (w->fade - 0x4000);
-            w->amax_w = (w->amax_w_max * (0x3000 - (t2 - 0x4000))) / 12288;
-            w->cb1[3] = (w->cb1_max * t) / 16384;
-            w->cb2[3] = (w->cb2_max * t) / 16384;
-            w->cv1[3] = (w->cv1[4] * t) / 16384;
-            w->cv2[3] = (w->cv2[4] * t) / 16384;
+            fade_c = 0x4000 - (w->fade - 0x4000);
+            w->amax_w = (w->amax_w_max * (0x3000 - (fade_t - 0x4000))) / 12288;
+            w->cb1[3] = (w->cb1_max * fade_c) / 16384;
+            w->cb2[3] = (w->cb2_max * fade_c) / 16384;
+            w->cv1[3] = (w->cv1[4] * fade_c) / 16384;
+            w->cv2[3] = (w->cv2[4] * fade_c) / 16384;
         }
     }
     if (w->stage >= 5 && w->stage <= 0xFFFF) {

@@ -7,7 +7,7 @@
 static s32 fx_swirl2_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
 {
     s32 ret;
-    u32 u;
+    u32 sq;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2C);
     w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x12);
@@ -23,9 +23,9 @@ static s32 fx_swirl2_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     w->a = ctl->src;
     w->b = ctl->dir;
     w->k48 = 2.0f;
-    for (u = 0; u < 64; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 64;
-        w->hit[u] = 0;
+    for (sq = 0; sq < 64; sq++) {
+        w->prog[sq] = ((s32)(sq * -0x4000)) / 64;
+        w->hit[sq] = 0;
     }
     w->rate = 0x300;
     w->k4d0 = 5.0f;

@@ -7,7 +7,7 @@
 static s32 fx_spray_a_init(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
 {
     s32 ret;
-    u32 u;
+    u32 part;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x12);
@@ -23,10 +23,10 @@ static s32 fx_spray_a_init(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     w->center = ctl->src;
     w->dirv = ctl->dir;
     w->k48 = 10.0f;
-    for (u = 0; u < 128; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 128;
-        w->start[u] = ctl->src;
-        w->end[u] = ctl->p2;
+    for (part = 0; part < 128; part++) {
+        w->prog[part] = ((s32)(part * -0x4000)) / 128;
+        w->start[part] = ctl->src;
+        w->end[part] = ctl->p2;
     }
     w->near_z = 20.0f;
     w->rate = 0x280;
@@ -50,9 +50,9 @@ static s32 fx_spray_a_init(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     w->cb[2] = 8;
     w->amax2 = 0x60;
     w->kE7C = 16.0f;
-    for (u = 0; u < 48; u++) {
-        w->prog48[u] = ((s32)(u * -0x4000)) / 48;
-        w->kind[u] = 0;
+    for (part = 0; part < 48; part++) {
+        w->prog48[part] = ((s32)(part * -0x4000)) / 48;
+        w->kind[part] = 0;
     }
     w->rate48 = 0x150;
     w->k11E4 = 10.0f;

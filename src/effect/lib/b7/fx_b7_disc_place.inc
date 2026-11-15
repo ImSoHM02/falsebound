@@ -11,44 +11,44 @@ static void fx_b7_disc_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     s32 spin = 0;
     s32 m;
     s32 k;
-    s32 t;
-    s32 u;
-    f32 r;
-    Vec o;
-    Vec d;
+    s32 progress;
+    s32 angle;
+    f32 radius;
+    Vec step;
+    Vec to_dst;
 
     if (w->frame % 2 != 0) {
         spin = w->dspin;
         wob = w->dwob;
     }
     for (e = 0; e < 10; e++) {
-        t = w->prog[e];
-        if (t < 0) {
-            t = 0;
+        progress = w->prog[e];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (t <= 0) {
+        if (progress <= 0) {
             w->org[e] = w->src;
-        } else if (t > 0x4000) {
+        } else if (progress > 0x4000) {
             w->org[e] = w->src;
         }
-        PSVECSubtract(&ctl->dst, &w->org[e], &d);
-        o.x = (d.x * (f32)t) / 16384.0f;
-        o.y = (d.y * (f32)t) / 16384.0f;
-        o.z = (d.z * (f32)t) / 16384.0f;
-        PSVECAdd(&w->org[e], &o, &s->pos[e]);
+        PSVECSubtract(&ctl->dst, &w->org[e], &to_dst);
+        step.x = (to_dst.x * (f32)progress) / 16384.0f;
+        step.y = (to_dst.y * (f32)progress) / 16384.0f;
+        step.z = (to_dst.z * (f32)progress) / 16384.0f;
+        PSVECAdd(&w->org[e], &step, &s->pos[e]);
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                r = w->r1[e] * wob;
+                radius = w->r1[e] * wob;
             } else {
-                r = w->r2[e] * wob;
+                radius = w->r2[e] * wob;
             }
             if (w->sub[e] == 1) {
-                r *= 4.0f;
+                radius *= 4.0f;
             }
             for (k = 0; k <= 16; k++) {
-                u = spin + (k * 0x10000) / 16;
-                s->sn[e][m][k] = r * math_sin(u);
-                s->cs[e][m][k] = r * math_sin(u + 0x4000);
+                angle = spin + (k * 0x10000) / 16;
+                s->sn[e][m][k] = radius * math_sin(angle);
+                s->cs[e][m][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }

@@ -10,23 +10,23 @@
  */
 static inline void fx_b7_ring_quad(FxQuad1C* q, Vec* c, f32 sz, s32 ang)
 {
-    f32 su;
-    f32 sv;
+    f32 off_a;
+    f32 off_b;
 
-    su = sz * math_sin(ang - 0x2000);
-    sv = sz * math_sin(ang + 0x2000);
+    off_a = sz * math_sin(ang - 0x2000);
+    off_b = sz * math_sin(ang + 0x2000);
     q->v[0].pos = *c;
     q->v[1].pos = *c;
     q->v[2].pos = *c;
     q->v[3].pos = *c;
-    q->v[0].pos.x = q->v[0].pos.x + su;
-    q->v[0].pos.y = q->v[0].pos.y + sv;
-    q->v[1].pos.x = q->v[1].pos.x - sv;
-    q->v[1].pos.y = q->v[1].pos.y + su;
-    q->v[2].pos.x = q->v[2].pos.x - su;
-    q->v[2].pos.y = q->v[2].pos.y - sv;
-    q->v[3].pos.x = q->v[3].pos.x + sv;
-    q->v[3].pos.y = q->v[3].pos.y - su;
+    q->v[0].pos.x = q->v[0].pos.x + off_a;
+    q->v[0].pos.y = q->v[0].pos.y + off_b;
+    q->v[1].pos.x = q->v[1].pos.x - off_b;
+    q->v[1].pos.y = q->v[1].pos.y + off_a;
+    q->v[2].pos.x = q->v[2].pos.x - off_a;
+    q->v[2].pos.y = q->v[2].pos.y - off_b;
+    q->v[3].pos.x = q->v[3].pos.x + off_b;
+    q->v[3].pos.y = q->v[3].pos.y - off_a;
 }
 
 static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
@@ -34,31 +34,31 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     FxQuad1C q;
     FxQuad1C q2;
     FxQuad1C q3;
-    FxProjSlot vpx;
-    GfxPrim p2;
-    Vec va;
-    Vec vb;
-    Vec vc;
+    FxProjSlot proj;
+    GfxPrim dead;
+    Vec pos_a;
+    Vec pos_b;
+    Vec pos_c;
     f32 depth;
     s32 e;
     s32 i;
     s32 j;
-    s32 a;
+    s32 turn;
     GfxOT* ot;
     u8 cr;
     u8 cg;
     u8 cb;
-    u8 al;
+    u8 ca;
     s32 amax;
 
     ot = gfx_get_ot();
-    p2.flags = 0;
-    p2.tag = 0x28;
-    p2.count_m1 = 0;
-    p2.tex_layers = 0;
-    p2.vtx_prog = 0x9B;
-    p2.next = NULL;
-    prim_set_mtx(&p2, 1);
+    dead.flags = 0;
+    dead.tag = 0x28;
+    dead.count_m1 = 0;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -116,46 +116,46 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
     for (e = 0, j = 7; e < 10; e++, j++) {
         for (i = 0; i < 24; i++, j++) {
         if (w->prog2[e][i] > 0 && w->prog2[e][i] < 0x4000) {
-            a = j * 0x9580 + j % 5 * 0x1383;
+            turn = j * 0x9580 + j % 5 * 0x1383;
             cr = w->ring[0].col[0];
             cg = w->ring[0].col[1];
             cb = w->ring[0].col[2];
-            al = s->out[0].alpha[e][i];
+            ca = s->out[0].alpha[e][i];
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;
-            q.color.a = al;
-            math_world_to_view(&s->out[0].pos[e][i], ctl->view, &vpx.pos, &depth);
-            va = vpx.pos;
-            fx_b7_ring_quad(&q, &va, s->out[0].scale[e][i], (s32)((f32)a + w->ring[0].spin));
+            q.color.a = ca;
+            math_world_to_view(&s->out[0].pos[e][i], ctl->view, &proj.pos, &depth);
+            pos_a = proj.pos;
+            fx_b7_ring_quad(&q, &pos_a, s->out[0].scale[e][i], (s32)((f32)turn + w->ring[0].spin));
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
 
             cr = w->ring[1].col[0];
             cg = w->ring[1].col[1];
             cb = w->ring[1].col[2];
-            al = s->out[1].alpha[e][i];
+            ca = s->out[1].alpha[e][i];
             q2.color.r = cr;
             q2.color.g = cg;
             q2.color.b = cb;
-            q2.color.a = al;
-            math_world_to_view(&s->out[1].pos[e][i], ctl->view, &vpx.pos, &depth);
-            vb = vpx.pos;
-            fx_b7_ring_quad(&q2, &vb, s->out[1].scale[e][i], (s32)((f32)a + w->ring[1].spin));
+            q2.color.a = ca;
+            math_world_to_view(&s->out[1].pos[e][i], ctl->view, &proj.pos, &depth);
+            pos_b = proj.pos;
+            fx_b7_ring_quad(&q2, &pos_b, s->out[1].scale[e][i], (s32)((f32)turn + w->ring[1].spin));
             gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
 
-            al = s->out[2].alpha[e][i];
-            if (al != 0) {
+            ca = s->out[2].alpha[e][i];
+            if (ca != 0) {
                 amax = w->ring[2].col[3];
-                cr = FX_DIV(w->ring[2].col[0] * al, amax);
-                cg = FX_DIV(w->ring[2].col[1] * al, amax);
-                cb = FX_DIV(w->ring[2].col[2] * al, amax);
-                q3.color.a = al;
+                cr = FX_DIV(w->ring[2].col[0] * ca, amax);
+                cg = FX_DIV(w->ring[2].col[1] * ca, amax);
+                cb = FX_DIV(w->ring[2].col[2] * ca, amax);
+                q3.color.a = ca;
                 q3.color.r = cr;
                 q3.color.g = cg;
                 q3.color.b = cb;
-                math_world_to_view(&s->out[2].pos[e][i], ctl->view, &vpx.pos, &depth);
-                vc = vpx.pos;
-                fx_b7_ring_quad(&q3, &vc, s->out[2].scale[e][i], a);
+                math_world_to_view(&s->out[2].pos[e][i], ctl->view, &proj.pos, &depth);
+                pos_c = proj.pos;
+                fx_b7_ring_quad(&q3, &pos_c, s->out[2].scale[e][i], turn);
                 gfx_submit(&q3.hdr, ot, (u32)(4.0f * depth));
             }
         }

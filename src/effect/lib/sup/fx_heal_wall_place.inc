@@ -5,32 +5,32 @@
  */
 static void fx_heal_wall_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {
-    f32 r0;
-    f32 hh;
-    f32 y;
-    s32 g;
+    f32 base_r;
+    f32 height;
+    f32 ring_y;
+    s32 wall_c;
     s32 k;
-    s32 a;
+    s32 angle;
     s32 i;
 
-    g = w->wall;
-    if (g < 0) {
-        g = 0;
-    } else if (g > 0x4000) {
-        g = 0x4000;
+    wall_c = w->wall;
+    if (wall_c < 0) {
+        wall_c = 0;
+    } else if (wall_c > 0x4000) {
+        wall_c = 0x4000;
     }
-    r0 = w->wall_r;
-    y = 0.0f;
-    hh = w->wall_h * math_sin(g);
+    base_r = w->wall_r;
+    ring_y = 0.0f;
+    height = w->wall_h * math_sin(wall_c);
     for (k = 0; k <= 16; k++) {
-        a = (k * 0x10000) / 16;
-        s->ring[k].x = r0 * math_sin(a);
-        s->ring[k].y = y;
-        s->ring[k].z = r0 * math_sin(a + 0x4000);
+        angle = (k * 0x10000) / 16;
+        s->ring[k].x = base_r * math_sin(angle);
+        s->ring[k].y = ring_y;
+        s->ring[k].z = base_r * math_sin(angle + 0x4000);
     }
     s->wa[0] = w->ca[0] * w->level / 16384;
     s->wa[1] = w->ca[1] * w->level / 16384;
     for (i = 0; i < 3; i++) {
-        s->h[i] = hh * (f32)i / 2.0f;
+        s->h[i] = height * (f32)i / 2.0f;
     }
 }

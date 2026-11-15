@@ -26,11 +26,11 @@ static s32 fx_burst_step_r1(FxBurst* b, GfxOT* ot, s32 frame)
     s16 slot;
     f32 side;
     f32 amt;
-    f32 ka;
-    f32 kb;
-    f32 kc;
+    f32 ring_inner;
+    f32 ring_grow;
+    f32 grow_rate;
     f32 rad;
-    f32 sp;
+    f32 speed;
 
     if (fx_type_hidden((u8)b->mode) != 0) {
         return 0;
@@ -64,85 +64,85 @@ static s32 fx_burst_step_r1(FxBurst* b, GfxOT* ot, s32 frame)
             break;
         }
         if (b->mode == 2) {
-            ka = 4.0f * amt;
-            kb = 0.8f * amt;
+            ring_inner = 4.0f * amt;
+            ring_grow = 0.8f * amt;
             delay = 0;
             for (lap = 0; lap < 3; lap++) {
                 slot = fx_find_free_ring(b->rings, 9);
                 if (slot >= 0) {
-                    FxRing* r = &b->rings[slot];
+                    FxRing* ring = &b->rings[slot];
 
-                    r->life = 0x18;
-                    r->delay = delay;
-                    r->pad2 = 0x18;
-                    r->flags = 0;
-                    r->tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
-                    r->segs = 9;
-                    r->color_a = fx_ring_colors.a;
-                    r->color_b = fx_ring_colors.b;
-                    r->inner = ka;
-                    r->outer = r->inner - 4.0f;
-                    r->d_inner = kb;
-                    r->d_outer = 0.2f;
-                    r->du = 0.5f;
-                    r->pos = pos;
-                    r->pos.y = r->pos.y + 0.5f;
-                    r->rot.y = 0.13f * lap;
+                    ring->life = 0x18;
+                    ring->delay = delay;
+                    ring->pad2 = 0x18;
+                    ring->flags = 0;
+                    ring->tex = (GameTexBuf*)asset_get_image(4, 0, 0x34);
+                    ring->segs = 9;
+                    ring->color_a = fx_ring_colors.a;
+                    ring->color_b = fx_ring_colors.b;
+                    ring->inner = ring_inner;
+                    ring->outer = ring->inner - 4.0f;
+                    ring->d_inner = ring_grow;
+                    ring->d_outer = 0.2f;
+                    ring->du = 0.5f;
+                    ring->pos = pos;
+                    ring->pos.y = ring->pos.y + 0.5f;
+                    ring->rot.y = 0.13f * lap;
                 }
                 delay += 3;
             }
-            kc = 0.4f * amt;
+            grow_rate = 0.4f * amt;
             ang = -90;
             for (j = 0; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
-                    FxSprite* s = &b->sprites[slot];
+                    FxSprite* spr = &b->sprites[slot];
 
-                    s->life_max = 0x18;
-                    s->life = 0x18;
-                    s->delay = (rand() >> 4) & 7;
-                    s->flags = rand() & 0x30;
-                    s->type = b->mode;
-                    s->spin = 0xF;
-                    s->tint = 0;
-                    s->alpha = (rand() >> 4) & 0xF;
-                    s->size = 2.0f;
-                    s->size_rate = kc;
-                    s->pos = pos;
-                    s->pos.y = s->pos.y + 0.1f;
+                    spr->life_max = 0x18;
+                    spr->life = 0x18;
+                    spr->delay = (rand() >> 4) & 7;
+                    spr->flags = rand() & 0x30;
+                    spr->type = b->mode;
+                    spr->spin = 0xF;
+                    spr->tint = 0;
+                    spr->alpha = (rand() >> 4) & 0xF;
+                    spr->size = 2.0f;
+                    spr->size_rate = grow_rate;
+                    spr->pos = pos;
+                    spr->pos.y = spr->pos.y + 0.1f;
                     rad = 3.1415927f * ang / 180.0f;
-                    sp = amt * (1.0f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    s->vel.x = sp * (f32)sin(rad);
-                    s->vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
-                    s->vel.z = side * (sp * (f32)cos(rad));
+                    speed = amt * (1.0f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
+                    spr->vel.x = speed * (f32)sin(rad);
+                    spr->vel.y = 1.4f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
+                    spr->vel.z = side * (speed * (f32)cos(rad));
                 }
                 ang += 6;
             }
         } else {
-            kc = 0.3f * amt;
+            grow_rate = 0.3f * amt;
             ang = -90;
             for (j = 0; j < n; j++) {
                 slot = fx_find_free_sprite(b->sprites, 100);
                 if (slot >= 0) {
-                    FxSprite* s = &b->sprites[slot];
-                    s32 d;
+                    FxSprite* spr = &b->sprites[slot];
+                    s32 rnd_delay;
 
-                    d = (rand() >> 4) & 7;
-                    s->life_max = s->life = ((rand() >> 4) & 0xF) + 0x12;
-                    s->delay = d;
-                    s->flags = rand() & 0x30;
-                    s->type = b->mode;
-                    s->spin = 0;
-                    s->tint = (rand() >> 4) & 0xF;
-                    s->alpha = (rand() >> 4) & 0xF;
-                    s->size = 0.2f;
-                    s->size_rate = kc;
-                    s->pos = pos;
+                    rnd_delay = (rand() >> 4) & 7;
+                    spr->life_max = spr->life = ((rand() >> 4) & 0xF) + 0x12;
+                    spr->delay = rnd_delay;
+                    spr->flags = rand() & 0x30;
+                    spr->type = b->mode;
+                    spr->spin = 0;
+                    spr->tint = (rand() >> 4) & 0xF;
+                    spr->alpha = (rand() >> 4) & 0xF;
+                    spr->size = 0.2f;
+                    spr->size_rate = grow_rate;
+                    spr->pos = pos;
                     rad = 3.1415927f * ang / 180.0f;
-                    sp = amt * (1.3f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
-                    s->vel.x = sp * (f32)sin(rad);
-                    s->vel.y = 0.02f;
-                    s->vel.z = side * (sp * (f32)cos(rad));
+                    speed = amt * (1.3f + (f32)((rand() >> 4) % 30 - 15) / 100.0f);
+                    spr->vel.x = speed * (f32)sin(rad);
+                    spr->vel.y = 0.02f;
+                    spr->vel.z = side * (speed * (f32)cos(rad));
                 }
                 ang += 6;
             }

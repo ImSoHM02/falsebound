@@ -26,14 +26,14 @@ typedef struct FxRiteWDrawB137Scratch {
 static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWDrawB137Work* w, FxRiteWDrawB137Scratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pp[2];
-    Vec a;
-    Vec b;
+    f32 seg_depth[2];
+    Vec seg_view[2];
+    Vec end_a;
+    Vec end_b;
     Vec out[4];
     FxPrim1 dead;
-    f32 wa;
-    f32 wb;
+    f32 width_a;
+    f32 width_b;
     GfxOT* ot;
     s32 k;
     s32 i;
@@ -41,9 +41,9 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWDrawB137Work* w, FxRite
     u8 cg;
     u8 cb;
     u8 ca;
-    u8 cr2;
-    u8 cg2;
-    u8 cb2;
+    u8 tail_r;
+    u8 tail_g;
+    u8 tail_b;
 
     ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
@@ -73,18 +73,18 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWDrawB137Work* w, FxRite
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 12; i++) {
         if (s->live_w[i] != 0) {
-            wa = w->wa_w[i];
-            wb = w->wb_w[i];
-            math_world_to_view(&w->org_w[i], host->view, &dead.pos, &zr[0]);
-            pp[0] = dead.pos;
+            width_a = w->wa_w[i];
+            width_b = w->wb_w[i];
+            math_world_to_view(&w->org_w[i], host->view, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
             for (k = 0; k < 32; k++) {
                 cr = w->cw[0][i];
                 cg = w->cw[1][i];
                 cb = w->cw[2][i];
                 ca = s->alpha_w[i];
-                cr2 = w->cw[3][i];
-                cg2 = w->cw[4][i];
-                cb2 = w->cw[5][i];
+                tail_r = w->cw[3][i];
+                tail_g = w->cw[4][i];
+                tail_b = w->cw[5][i];
                 q.q.v[0].color.r = cr;
                 q.q.v[0].color.g = cg;
                 q.q.v[0].color.b = cb;
@@ -93,24 +93,24 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, FxRiteWDrawB137Work* w, FxRite
                 q.q.v[1].color.g = cg;
                 q.q.v[1].color.b = cb;
                 q.q.v[1].color.a = ca;
-                q.q.v[2].color.r = cr2;
-                q.q.v[2].color.g = cg2;
-                q.q.v[2].color.b = cb2;
+                q.q.v[2].color.r = tail_r;
+                q.q.v[2].color.g = tail_g;
+                q.q.v[2].color.b = tail_b;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = cr2;
-                q.q.v[3].color.g = cg2;
-                q.q.v[3].color.b = cb2;
+                q.q.v[3].color.r = tail_r;
+                q.q.v[3].color.g = tail_g;
+                q.q.v[3].color.b = tail_b;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->helix_w[i][k], host->view, &dead.pos, &zr[1]);
-                pp[1] = dead.pos;
-                b = dead.pos;
-                a = pp[0];
-                fx_strip_quad(out, a, b, zr, wa, wb);
+                math_world_to_view(&s->helix_w[i][k], host->view, &dead.pos, &seg_depth[1]);
+                seg_view[1] = dead.pos;
+                end_b = dead.pos;
+                end_a = seg_view[0];
+                fx_strip_quad(out, end_a, end_b, seg_depth, width_a, width_b);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }

@@ -33,35 +33,35 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
 {
     FxVz121Scratch sc;
     FxVz121Scratch* sp = &sc;
-    Vec d;
+    Vec step;
     Vec* p;
     GfxOT* ot;
     f32 wob;
-    s32 t;
-    s32 q;
+    s32 sweep;
+    s32 progress;
     s32 seg;
     s32 i;
 
     ot = gfx_get_ot();
     seg = w->seg;
-    q = w->prog;
+    progress = w->prog;
     if (w->stage < 0xFFFF) {
         w->a = ctl->src;
     }
     w->a = ctl->src;
-    if (q < 0) {
-        q = 0;
-    } else if (q > 0x4000) {
-        q = 0x4000;
+    if (progress < 0) {
+        progress = 0;
+    } else if (progress > 0x4000) {
+        progress = 0x4000;
     }
     if (ctl->nb <= 1) {
         w->cur = w->tgt[0];
         w->reached = 1;
     } else {
-        PSVECSubtract(&w->tgt[seg + 1], p = &w->tgt[seg], &d);
-        w->cur.x = (d.x * (f32)q) / 16384.0f;
-        w->cur.y = (d.y * (f32)q) / 16384.0f;
-        w->cur.z = (d.z * (f32)q) / 16384.0f;
+        PSVECSubtract(&w->tgt[seg + 1], p = &w->tgt[seg], &step);
+        w->cur.x = (step.x * (f32)progress) / 16384.0f;
+        w->cur.y = (step.y * (f32)progress) / 16384.0f;
+        w->cur.z = (step.z * (f32)progress) / 16384.0f;
         PSVECAdd(p, &w->cur, &w->cur);
         if (w->moving != 0) {
             w->prog += w->seg_rate;
@@ -91,10 +91,10 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
     PSVECSubtract(&w->cur, &w->a, &sp->dir);
     sp->unit = PSVECMag(&sp->dir);
     wob = w->wobble * math_sin(w->phase * 2);
-    t = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
-    w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)t) / 32768.0f);
+    sweep = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
+    w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)sweep) / 32768.0f);
     w->centre.y = 0.0f;
-    w->centre.z = w->a.z + (sp->dir.z * (f32)t) / 32768.0f;
+    w->centre.z = w->a.z + (sp->dir.z * (f32)sweep) / 32768.0f;
     gfx_queue_tex_capture(3, ot, -1);
     fx_vz121_band_place(ctl, w, sp);
     fx_vz121_rings_place(ctl, w, sp);

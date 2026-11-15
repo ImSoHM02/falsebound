@@ -22,29 +22,29 @@ typedef struct FxVolleyDiscDrawR1Work {
 
 static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyDiscDrawR1Work* w, FxVolleyScratch* sc)
 {
-    FxPrim1 p2;
+    FxPrim1 dead;
     FxQuadCP q;
-    f32 s[2][17];
-    f32 c[2][17];
+    f32 sin_t[2][17];
+    f32 cos_t[2][17];
     f32 depth;
     f32 bias;
     s32 n;
     s32 i;
     s32 k;
     s32 j;
-    s32 a;
+    s32 angle;
     s32 base;
     GfxOT* ot;
 
     n = w->count;
     ot = gfx_get_ot();
-    p2.hdr.flags = 0;
-    p2.hdr.tag = 0x28;
-    p2.hdr.count_m1 = 0;
-    p2.hdr.tex_layers = 0;
-    p2.hdr.vtx_prog = 0x9B;
-    p2.hdr.next = NULL;
-    prim_set_mtx(&p2.hdr, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x86;
     q.hdr.tag = 0x58;
     q.hdr.count_m1 = 3;
@@ -57,13 +57,13 @@ static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyDiscDrawR1Work* w, Fx
     base = (w->frame % 2 != 0) ? 0x800 : 0;
     for (i = 0; i < n; i++) {
         if (w->hit[i] > 0 && w->hit[i] < 0x8000) {
-            math_world_to_view(&sc->pos[i], w->mtx[i], &p2.pos, &depth);
+            math_world_to_view(&sc->pos[i], w->mtx[i], &dead.pos, &depth);
             bias = (s32)sc->size[i][1];
             for (k = 0; k < 2; k++) {
                 for (j = 0; j <= 16; j++) {
-                    a = base + (j * 0x10000) / 16;
-                    s[k][j] = sc->size[i][k] * math_sin(a);
-                    c[k][j] = sc->size[i][k] * math_sin(a + 0x4000);
+                    angle = base + (j * 0x10000) / 16;
+                    sin_t[k][j] = sc->size[i][k] * math_sin(angle);
+                    cos_t[k][j] = sc->size[i][k] * math_sin(angle + 0x4000);
                 }
             }
             for (k = 0; k < 2; k++) {
@@ -85,16 +85,16 @@ static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyDiscDrawR1Work* w, Fx
                     q.v[3].color.b = w->col_mid[2];
                     q.v[3].color.a = sc->alpha_rim[i][k];
                     for (j = 0; j < 16; j += 2) {
-                        q.v[0].pos = p2.pos;
-                        q.v[1].pos = p2.pos;
-                        q.v[2].pos = p2.pos;
-                        q.v[3].pos = p2.pos;
-                        q.v[1].pos.x = q.v[1].pos.x + s[0][j];
-                        q.v[1].pos.y = q.v[1].pos.y + c[0][j];
-                        q.v[2].pos.x = q.v[2].pos.x + s[0][j + 1];
-                        q.v[2].pos.y = q.v[2].pos.y + c[0][j + 1];
-                        q.v[3].pos.x = q.v[3].pos.x + s[0][j + 2];
-                        q.v[3].pos.y = q.v[3].pos.y + c[0][j + 2];
+                        q.v[0].pos = dead.pos;
+                        q.v[1].pos = dead.pos;
+                        q.v[2].pos = dead.pos;
+                        q.v[3].pos = dead.pos;
+                        q.v[1].pos.x = q.v[1].pos.x + sin_t[0][j];
+                        q.v[1].pos.y = q.v[1].pos.y + cos_t[0][j];
+                        q.v[2].pos.x = q.v[2].pos.x + sin_t[0][j + 1];
+                        q.v[2].pos.y = q.v[2].pos.y + cos_t[0][j + 1];
+                        q.v[3].pos.x = q.v[3].pos.x + sin_t[0][j + 2];
+                        q.v[3].pos.y = q.v[3].pos.y + cos_t[0][j + 2];
                         gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
                     }
                 } else {
@@ -115,18 +115,18 @@ static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, FxVolleyDiscDrawR1Work* w, Fx
                     q.v[3].color.b = w->col_out[2];
                     q.v[3].color.a = w->col_out[3];
                     for (j = 0; j < 16; j++) {
-                        q.v[0].pos = p2.pos;
-                        q.v[1].pos = p2.pos;
-                        q.v[2].pos = p2.pos;
-                        q.v[3].pos = p2.pos;
-                        q.v[0].pos.x = q.v[0].pos.x + s[0][j];
-                        q.v[0].pos.y = q.v[0].pos.y + c[0][j];
-                        q.v[1].pos.x = q.v[1].pos.x + s[0][j + 1];
-                        q.v[1].pos.y = q.v[1].pos.y + c[0][j + 1];
-                        q.v[2].pos.x = q.v[2].pos.x + s[1][j + 1];
-                        q.v[2].pos.y = q.v[2].pos.y + c[1][j + 1];
-                        q.v[3].pos.x = q.v[3].pos.x + s[1][j];
-                        q.v[3].pos.y = q.v[3].pos.y + c[1][j];
+                        q.v[0].pos = dead.pos;
+                        q.v[1].pos = dead.pos;
+                        q.v[2].pos = dead.pos;
+                        q.v[3].pos = dead.pos;
+                        q.v[0].pos.x = q.v[0].pos.x + sin_t[0][j];
+                        q.v[0].pos.y = q.v[0].pos.y + cos_t[0][j];
+                        q.v[1].pos.x = q.v[1].pos.x + sin_t[0][j + 1];
+                        q.v[1].pos.y = q.v[1].pos.y + cos_t[0][j + 1];
+                        q.v[2].pos.x = q.v[2].pos.x + sin_t[1][j + 1];
+                        q.v[2].pos.y = q.v[2].pos.y + cos_t[1][j + 1];
+                        q.v[3].pos.x = q.v[3].pos.x + sin_t[1][j];
+                        q.v[3].pos.y = q.v[3].pos.y + cos_t[1][j];
                         gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - bias)));
                     }
                 }

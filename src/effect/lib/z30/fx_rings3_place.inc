@@ -39,13 +39,13 @@ typedef struct FxRings3Scratch {
 static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
 {
     s32 i;
-    s32 a1;
+    s32 wobble_ang;
     s32 j;
     f32 y;
     s32 ang;
-    s32 t;
+    s32 progress;
     s32 over;
-    f64 cs;
+    f64 wobble;
     f32 fb;
     s32 ph;
     f32 fc;
@@ -53,14 +53,14 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
     f32 fd;
 
     for (i = 0, j = 7; i < 16; i++, j++) {
-        t = w->prog[i];
+        progress = w->prog[i];
         ph = w->phase[i];
-        if (t <= 0) {
-            t = 0;
+        if (progress <= 0) {
+            progress = 0;
             w->org[i] = s->org;
-        } else if (t > 0x4000) {
-            over = t;
-            t = 0x4000;
+        } else if (progress > 0x4000) {
+            over = progress;
+            progress = 0x4000;
             w->prog[i] = over - 0x4000;
             w->org[i] = s->org;
         }
@@ -70,20 +70,20 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fc = w->cfg[0].amp2;
             fd = w->cfg[0].base2;
             ang = ph * 0x4358 + (j + 7) * 0x6635;
-            a1 = ph * 0x7358 + (j + 7) * 0x5865;
-            fb = fb + (f32)__fabs(fa * math_sin(a1));
+            wobble_ang = ph * 0x7358 + (j + 7) * 0x5865;
+            fb = fb + (f32)__fabs(fa * math_sin(wobble_ang));
             math_sin(ang);
             y = fb * math_sin(ang + 0x4000);
             s->out[0].pos[i].x = fb * math_sin(ang);
             s->out[0].pos[i].y = y;
             s->out[0].pos[i].z = fb * math_sin(ang + 0x4000);
-            cs = __fabs(0.4f * fc * math_sin(i * 0x3268));
-            s->out[0].scale[i] = fd + ((f32)t * (fc + (f32)cs)) / 16384.0f;
+            wobble = __fabs(0.4f * fc * math_sin(i * 0x3268));
+            s->out[0].scale[i] = fd + ((f32)progress * (fc + (f32)wobble)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[0].pos[i], &s->out[0].pos[i]);
-            if (t < 0x2000) {
+            if (progress < 0x2000) {
                 s->out[0].alpha[i] = w->cfg[0].col[3];
             } else {
-                s->out[0].alpha[i] = w->cfg[0].col[3] * (0x4000 - t) / 8192;
+                s->out[0].alpha[i] = w->cfg[0].col[3] * (0x4000 - progress) / 8192;
             }
         }
         {
@@ -92,20 +92,20 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fa = w->cfg[1].amp2;
             fd = w->cfg[1].base2;
             ang = ph * 0x6358 + (j + 7) * 0x4635;
-            a1 = ph * 0x9358 + (j + 7) * 0x6865;
-            fc = fc + (f32)__fabs(fb * math_sin(a1));
+            wobble_ang = ph * 0x9358 + (j + 7) * 0x6865;
+            fc = fc + (f32)__fabs(fb * math_sin(wobble_ang));
             math_sin(ang);
             y = fc * math_sin(ang + 0x4000);
             s->out[1].pos[i].x = fc * math_sin(ang);
             s->out[1].pos[i].y = y;
             s->out[1].pos[i].z = fc * math_sin(ang + 0x4000);
-            cs = __fabs(0.4f * fa * math_sin(i * 0x3268));
-            s->out[1].scale[i] = fd + ((f32)t * (fa + (f32)cs)) / 16384.0f;
+            wobble = __fabs(0.4f * fa * math_sin(i * 0x3268));
+            s->out[1].scale[i] = fd + ((f32)progress * (fa + (f32)wobble)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[1].pos[i], &s->out[1].pos[i]);
-            if (t < 0x2000) {
+            if (progress < 0x2000) {
                 s->out[1].alpha[i] = w->cfg[1].col[3];
             } else {
-                s->out[1].alpha[i] = w->cfg[1].col[3] * (0x4000 - t) / 8192;
+                s->out[1].alpha[i] = w->cfg[1].col[3] * (0x4000 - progress) / 8192;
             }
         }
         {
@@ -114,22 +114,22 @@ static void fx_rings3_place(void* unused, FxRings3Work* w, FxRings3Scratch* s)
             fa = w->cfg[2].amp2;
             fd = w->cfg[2].base2;
             ang = ph * 0x9358 + (j + 7) * 0x4635;
-            a1 = ph * 0x7358 + (j + 7) * 0x6865;
-            fc = fc + (f32)__fabs(fb * math_sin(a1));
+            wobble_ang = ph * 0x7358 + (j + 7) * 0x6865;
+            fc = fc + (f32)__fabs(fb * math_sin(wobble_ang));
             math_sin(ang);
             y = fc * math_sin(ang + 0x4000);
             s->out[2].pos[i].x = fc * math_sin(ang);
             s->out[2].pos[i].y = y;
             s->out[2].pos[i].z = fc * math_sin(ang + 0x4000);
-            cs = __fabs(0.4f * fa * math_sin(i * 0x3268));
-            s->out[2].scale[i] = fd + ((f32)t * (fa + (f32)cs)) / 16384.0f;
+            wobble = __fabs(0.4f * fa * math_sin(i * 0x3268));
+            s->out[2].scale[i] = fd + ((f32)progress * (fa + (f32)wobble)) / 16384.0f;
             PSVECAdd(&w->org[i], &s->out[2].pos[i], &s->out[2].pos[i]);
-            if (t < 0x1000) {
+            if (progress < 0x1000) {
                 s->out[2].alpha[i] = 0;
-            } else if (t < 0x3000) {
-                s->out[2].alpha[i] = w->cfg[2].col[3] * (t - 0x1000) / 8192;
+            } else if (progress < 0x3000) {
+                s->out[2].alpha[i] = w->cfg[2].col[3] * (progress - 0x1000) / 8192;
             } else {
-                s->out[2].alpha[i] = w->cfg[2].col[3] * (0x4000 - t) / 4096;
+                s->out[2].alpha[i] = w->cfg[2].col[3] * (0x4000 - progress) / 4096;
             }
         }
     }

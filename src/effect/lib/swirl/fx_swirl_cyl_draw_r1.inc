@@ -41,18 +41,18 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlCylDrawR1Work* w, FxSw
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s16 a;
-    s32 b;
-    s16 c;
-    s32 d;
-    s16 du;
-    s16 dv;
+    s16 u_pos;
+    s32 u_end;
+    s16 v_pos;
+    s32 v_end;
+    s16 cell_u;
+    s16 cell_v;
 
     ot = gfx_get_ot();
     tsu = (s16)(w->su * w->k20);
     tsv = (s16)(w->sv * w->k20);
-    du = w->du;
-    dv = w->dv;
+    cell_u = w->du;
+    cell_v = w->dv;
     qa.q.hdr.flags = 0x886;
     qa.q.hdr.count_m1 = 3;
     qa.q.hdr.tag = 0x78;
@@ -82,7 +82,7 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlCylDrawR1Work* w, FxSw
     prim_set_flag_bits(&qb.q.hdr, 0x40000);
     if (w->phase > 0) {
         for (j = 0; j < 16; j++) {
-            c = j * w->dv - tsv;
+            v_pos = j * w->dv - tsv;
             if (j == 0) {
                 qa.q.v[0].color.r = w->cA[0];
                 qa.q.v[0].color.g = w->cA[1];
@@ -183,18 +183,18 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlCylDrawR1Work* w, FxSw
                 qb.q.v[3].color.b = 0xA0;
                 qb.q.v[3].color.a = 0x60;
             }
-            d = c + dv;
+            v_end = v_pos + cell_v;
             for (k = 0; k < 12; k++) {
-                a = tsu + k * w->du;
-                b = a + du;
-                qa.q.v[0].uv.u = (f32)a / (f32)w->tw;
-                qa.q.v[0].uv.v = (f32)c / (f32)w->th;
-                qa.q.v[1].uv.u = (f32)b / (f32)w->tw;
-                qa.q.v[1].uv.v = (f32)c / (f32)w->th;
-                qa.q.v[2].uv.u = (f32)b / (f32)w->tw;
-                qa.q.v[2].uv.v = (f32)d / (f32)w->th;
-                qa.q.v[3].uv.u = (f32)a / (f32)w->tw;
-                qa.q.v[3].uv.v = (f32)d / (f32)w->th;
+                u_pos = tsu + k * w->du;
+                u_end = u_pos + cell_u;
+                qa.q.v[0].uv.u = (f32)u_pos / (f32)w->tw;
+                qa.q.v[0].uv.v = (f32)v_pos / (f32)w->th;
+                qa.q.v[1].uv.u = (f32)u_end / (f32)w->tw;
+                qa.q.v[1].uv.v = (f32)v_pos / (f32)w->th;
+                qa.q.v[2].uv.u = (f32)u_end / (f32)w->tw;
+                qa.q.v[2].uv.v = (f32)v_end / (f32)w->th;
+                qa.q.v[3].uv.u = (f32)u_pos / (f32)w->tw;
+                qa.q.v[3].uv.v = (f32)v_end / (f32)w->th;
                 pts[0] = s->cylA[j][k];
                 pts[1] = s->cylA[j][k + 1];
                 pts[2] = s->cylA[j + 1][k + 1];

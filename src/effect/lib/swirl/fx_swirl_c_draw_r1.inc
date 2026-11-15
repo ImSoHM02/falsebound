@@ -24,26 +24,26 @@ typedef struct FxSwirlCDrawR1Scratch {
 static void fx_swirl_c_draw_r1(FxWaveHost* host, FxSwirlCDrawR1Work* w, FxSwirlCDrawR1Scratch* s)
 {
     FxQuad1C q;
-    FxProjSlot vp;
+    FxProjSlot proj;
     GfxPrim dead;
     Vec tmp;
     GfxOT* ot;
     f32 depth;
     f32 dx;
     f32 dy;
-    f32 sz;
-    f32 u0;
-    f32 u1;
+    f32 size;
+    f32 u_left;
+    f32 u_right;
     s32 j;
     s32 k;
-    s16 r;
-    s32 a;
+    s16 cell_x;
+    s32 spin;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    s32 jj;
-    s32 kk;
+    s32 ring_seed;
+    s32 point_seed;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -71,7 +71,7 @@ static void fx_swirl_c_draw_r1(FxWaveHost* host, FxSwirlCDrawR1Work* w, FxSwirlC
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    for (j = 0, jj = 7; j < 16; j++, jj++) {
+    for (j = 0, ring_seed = 7; j < 16; j++, ring_seed++) {
         if (w->progC[j] > 0 && w->progC[j] < 0x4000) {
             cr = w->colC[0];
             cg = w->colC[1];
@@ -81,24 +81,24 @@ static void fx_swirl_c_draw_r1(FxWaveHost* host, FxSwirlCDrawR1Work* w, FxSwirlC
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            for (k = 0, kk = 7; k < 16; k++, kk++) {
-                a = (k % 3) * 0x850 + (jj + kk) * 0x4850;
-                r = (((jj + kk) % 3) << 5) + 0x20;
-                u0 = (f32)(r + 0x00) / 128.0f;
-                u1 = (f32)(r + 0x20) / 128.0f;
+            for (k = 0, point_seed = 7; k < 16; k++, point_seed++) {
+                spin = (k % 3) * 0x850 + (ring_seed + point_seed) * 0x4850;
+                cell_x = (((ring_seed + point_seed) % 3) << 5) + 0x20;
+                u_left = (f32)(cell_x + 0x00) / 128.0f;
+                u_right = (f32)(cell_x + 0x20) / 128.0f;
                 q.v[0].uv.v = 0.0f;
                 q.v[1].uv.v = 0.0f;
                 q.v[2].uv.v = 1.0f;
                 q.v[3].uv.v = 1.0f;
-                q.v[0].uv.u = u0;
-                q.v[1].uv.u = u1;
-                q.v[2].uv.u = u1;
-                q.v[3].uv.u = u0;
-                math_world_to_view(&s->ringC[j][k], host->view, &vp.pos, &depth);
-                tmp = vp.pos;
-                sz = s->sizeC[j][k];
-                dx = sz * math_sin(a - 0x2000);
-                dy = sz * math_sin(a + 0x2000);
+                q.v[0].uv.u = u_left;
+                q.v[1].uv.u = u_right;
+                q.v[2].uv.u = u_right;
+                q.v[3].uv.u = u_left;
+                math_world_to_view(&s->ringC[j][k], host->view, &proj.pos, &depth);
+                tmp = proj.pos;
+                size = s->sizeC[j][k];
+                dx = size * math_sin(spin - 0x2000);
+                dy = size * math_sin(spin + 0x2000);
                 q.v[0].pos = tmp;
                 q.v[1].pos = tmp;
                 q.v[2].pos = tmp;

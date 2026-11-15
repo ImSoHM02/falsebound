@@ -6,51 +6,51 @@
  */
 static void fx_heal_streaks_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {
-    f32 r;
-    s32 p;
-    s32 pp;
+    f32 radius;
+    s32 progress;
+    s32 tail_prog;
     s32 i;
     s32 j;
-    s32 ta;
-    s32 tb;
-    u8 a0;
+    s32 turn;
+    s32 wob_seed;
+    u8 alpha0;
 
-    a0 = w->sc[3] * w->level / 16384;
-    ta = 0x2356;
-    tb = 0x5423;
+    alpha0 = w->sc[3] * w->level / 16384;
+    turn = 0x2356;
+    wob_seed = 0x5423;
     for (i = 0; i < 32; i++) {
-        p = w->sprog[i];
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        progress = w->sprog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = w->srad + (f32)fx_fabs(w->swob * math_sin(tb));
-        pp = p;
+        radius = w->srad + (f32)fx_fabs(w->swob * math_sin(wob_seed));
+        tail_prog = progress;
         for (j = 0; j < 2; j++) {
-            if (pp < 0) {
-                pp = 0;
-            } else if (pp > 0x4000) {
-                pp = 0x4000;
+            if (tail_prog < 0) {
+                tail_prog = 0;
+            } else if (tail_prog > 0x4000) {
+                tail_prog = 0x4000;
             }
             if (j == 0) {
-                s->spos[i][j].x = r * math_sin(ta);
-                s->spos[i][j].y = w->sheight * math_sin(pp);
-                s->spos[i][j].z = r * math_sin(ta + 0x4000);
+                s->spos[i][j].x = radius * math_sin(turn);
+                s->spos[i][j].y = w->sheight * math_sin(tail_prog);
+                s->spos[i][j].z = radius * math_sin(turn + 0x4000);
             } else {
-                s->spos[i][j].x = r * math_sin(ta);
-                s->spos[i][j].y = w->sheight * math_sin(pp);
-                s->spos[i][j].z = r * math_sin(ta + 0x4000);
+                s->spos[i][j].x = radius * math_sin(turn);
+                s->spos[i][j].y = w->sheight * math_sin(tail_prog);
+                s->spos[i][j].z = radius * math_sin(turn + 0x4000);
             }
-            pp -= w->slen;
+            tail_prog -= w->slen;
         }
-        s->ssz[i] = w->ssize + (f32)fx_fabs(w->swsize * math_sin(tb));
-        if (p < 0x2000) {
-            s->sa[i] = a0;
+        s->ssz[i] = w->ssize + (f32)fx_fabs(w->swsize * math_sin(wob_seed));
+        if (progress < 0x2000) {
+            s->sa[i] = alpha0;
         } else {
-            s->sa[i] = a0 * (0x4000 - p) / 8192;
+            s->sa[i] = alpha0 * (0x4000 - progress) / 8192;
         }
-        tb += 0x5853;
-        ta += 0x6358;
+        wob_seed += 0x5853;
+        turn += 0x6358;
     }
 }

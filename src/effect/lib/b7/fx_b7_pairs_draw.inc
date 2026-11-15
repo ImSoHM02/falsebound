@@ -7,20 +7,20 @@
 static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pv[2];
+    f32 seg_depth[2];
+    Vec seg_view[2];
     Vec out[4];
     FxPrim1 dead;
     s32 i;
     s32 j;
     GfxOT* ot;
-    u8 r1;
-    u8 g1;
-    u8 b1;
-    u8 r2;
-    u8 g2;
-    u8 b2;
-    u8 al;
+    u8 col1_r;
+    u8 col1_g;
+    u8 col1_b;
+    u8 col2_r;
+    u8 col2_g;
+    u8 col2_b;
+    u8 alpha;
 
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
@@ -50,40 +50,40 @@ static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 5; i++) {
         if (w->prog_c[i] > 0 && w->prog_c[i] < 0x4000) {
-            r1 = w->col_c1[0];
-            g1 = w->col_c1[1];
-            b1 = w->col_c1[2];
-            r2 = w->col_c2[0];
-            g2 = w->col_c2[1];
-            b2 = w->col_c2[2];
-            al = s->calpha[i];
-            q.q.v[0].color.r = r2;
-            q.q.v[0].color.g = g2;
-            q.q.v[0].color.b = b2;
+            col1_r = w->col_c1[0];
+            col1_g = w->col_c1[1];
+            col1_b = w->col_c1[2];
+            col2_r = w->col_c2[0];
+            col2_g = w->col_c2[1];
+            col2_b = w->col_c2[2];
+            alpha = s->calpha[i];
+            q.q.v[0].color.r = col2_r;
+            q.q.v[0].color.g = col2_g;
+            q.q.v[0].color.b = col2_b;
             q.q.v[0].color.a = 0;
-            q.q.v[1].color.r = r2;
-            q.q.v[1].color.g = g2;
-            q.q.v[1].color.b = b2;
+            q.q.v[1].color.r = col2_r;
+            q.q.v[1].color.g = col2_g;
+            q.q.v[1].color.b = col2_b;
             q.q.v[1].color.a = 0;
-            q.q.v[2].color.r = r1;
-            q.q.v[2].color.g = g1;
-            q.q.v[2].color.b = b1;
-            q.q.v[2].color.a = al;
-            q.q.v[3].color.r = r1;
-            q.q.v[3].color.g = g1;
-            q.q.v[3].color.b = b1;
-            q.q.v[3].color.a = al;
+            q.q.v[2].color.r = col1_r;
+            q.q.v[2].color.g = col1_g;
+            q.q.v[2].color.b = col1_b;
+            q.q.v[2].color.a = alpha;
+            q.q.v[3].color.r = col1_r;
+            q.q.v[3].color.g = col1_g;
+            q.q.v[3].color.b = col1_b;
+            q.q.v[3].color.a = alpha;
             for (j = 0; j < 40; j++) {
-                math_world_to_view(&s->pairs[i][j][0], ctl->view, &dead.pos, &zr[0]);
-                pv[0] = dead.pos;
-                math_world_to_view(&s->pairs[i][j][1], ctl->view, &dead.pos, &zr[1]);
-                pv[1] = dead.pos;
-                fx_strip_quad(out, pv[0], pv[1], zr, w->width_c, w->width_c / 2.0f);
+                math_world_to_view(&s->pairs[i][j][0], ctl->view, &dead.pos, &seg_depth[0]);
+                seg_view[0] = dead.pos;
+                math_world_to_view(&s->pairs[i][j][1], ctl->view, &dead.pos, &seg_depth[1]);
+                seg_view[1] = dead.pos;
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width_c, w->width_c / 2.0f);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]) - 1);
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]) - 1);
             }
         }
     }

@@ -9,39 +9,39 @@ static void fx_volley_trail_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScrat
     s32 n;
     s32 i;
     s32 j;
-    s32 p;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 r;
-    f32 y;
+    s32 progress;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 wob_seed = 0x5423;
+    f32 radius;
+    f32 pt_y;
 
     n = w->count;
     for (i = 0; i < n; i++) {
         for (j = 0; j < 32; j++) {
-            p = w->prog_t[i][j];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
+            progress = w->prog_t[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
                 w->org[i][j] = sc->pos[i];
             }
-            r = w->t0 + (w->t1 * (f32)p) / 16384.0f;
-            y = r * math_sin(a + 0x4000);
-            r = r * math_sin(a);
-            sc->size_t[i][j] = w->t2 + ((f32)p * (w->t3 + w->t4 * math_sin(c))) / 16384.0f;
-            sc->pos_t[i][j].x = r * math_sin(b);
-            sc->pos_t[i][j].y = y;
-            sc->pos_t[i][j].z = r * math_sin(b + 0x4000);
+            radius = w->t0 + (w->t1 * (f32)progress) / 16384.0f;
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            radius = radius * math_sin(elev_seed);
+            sc->size_t[i][j] = w->t2 + ((f32)progress * (w->t3 + w->t4 * math_sin(wob_seed))) / 16384.0f;
+            sc->pos_t[i][j].x = radius * math_sin(turn_seed);
+            sc->pos_t[i][j].y = pt_y;
+            sc->pos_t[i][j].z = radius * math_sin(turn_seed + 0x4000);
             PSVECAdd(&w->org[i][j], &sc->pos_t[i][j], &sc->pos_t[i][j]);
-            if (p < 0x2000) {
+            if (progress < 0x2000) {
                 sc->alpha_t[i][j] = w->col_t[3];
             } else {
-                sc->alpha_t[i][j] = (u8)((w->col_t[3] * (0x4000 - p)) / 8192);
+                sc->alpha_t[i][j] = (u8)((w->col_t[3] * (0x4000 - progress)) / 8192);
             }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
+            wob_seed += 0x5853;
+            elev_seed += 0x2358;
+            turn_seed += 0x5358;
         }
     }
 }

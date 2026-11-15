@@ -11,8 +11,8 @@ static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
     s32 i;
     s32 j;
     GfxOT* ot;
-    f32 u1;
-    f32 u;
+    f32 u_right;
+    f32 u_left;
 
     ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
@@ -50,16 +50,16 @@ static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch
         q.q.v[3].color.b = w->cyl_col[2];
         q.q.v[3].color.a = s->cyl_alpha[i];
         for (j = 0; j < 8; j++) {
-            u = (f32)j / 8.0f;
-            u1 = u;
-            u1 += 0.125f;
-            q.q.v[0].uv.u = u;
+            u_left = (f32)j / 8.0f;
+            u_right = u_left;
+            u_right += 0.125f;
+            q.q.v[0].uv.u = u_left;
             q.q.v[0].uv.v = 0.0f;
-            q.q.v[1].uv.u = u1;
+            q.q.v[1].uv.u = u_right;
             q.q.v[1].uv.v = 0.0f;
-            q.q.v[2].uv.u = u1;
+            q.q.v[2].uv.u = u_right;
             q.q.v[2].uv.v = 0.95f;
-            q.q.v[3].uv.u = u;
+            q.q.v[3].uv.u = u_left;
             q.q.v[3].uv.v = 0.95f;
             pts[0] = s->cyl[i][j][0];
             pts[1] = s->cyl[i][j + 1][0];

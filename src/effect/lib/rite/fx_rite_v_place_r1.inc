@@ -28,43 +28,43 @@ typedef struct FxRiteVPlaceR1Scratch {
 static void fx_rite_v_place_r1(void* unused, FxRiteVPlaceR1Work* w, FxRiteVPlaceR1Scratch* s)
 {
     s32 off = 0;
-    s32 e;
-    s32 c;
+    s32 ring;
+    s32 band;
     s32 k;
-    s32 t;
-    s32 a;
-    f32 r;
-    f32 h;
+    s32 progress;
+    s32 angle;
+    f32 radius;
+    f32 height;
 
     if (w->frame % 2 != 0) {
         off = w->ph_v;
     }
-    for (e = 0; e < 16; e++) {
-        t = w->prog_v[e];
-        if (t < 0) {
-            t = 0;
+    for (ring = 0; ring < 16; ring++) {
+        progress = w->prog_v[ring];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (t > 0x4000) {
-            t = 0x4000;
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        h = (s->k24 * (f32)t) / 16384.0f;
-        for (c = 0; c <= 5; c++) {
-            if (c == 0) {
-                r = w->rad_v[e] - w->dv1;
-            } else if (c == 1) {
-                r = w->rad_v[e] - w->dv0;
-            } else if (c == 2) {
-                r = w->rad_v[e];
-            } else if (c == 3) {
-                r = w->rad_v[e] + w->dv0;
-            } else if (c == 4) {
-                r = w->rad_v[e] + w->dv1;
+        height = (s->k24 * (f32)progress) / 16384.0f;
+        for (band = 0; band <= 5; band++) {
+            if (band == 0) {
+                radius = w->rad_v[ring] - w->dv1;
+            } else if (band == 1) {
+                radius = w->rad_v[ring] - w->dv0;
+            } else if (band == 2) {
+                radius = w->rad_v[ring];
+            } else if (band == 3) {
+                radius = w->rad_v[ring] + w->dv0;
+            } else if (band == 4) {
+                radius = w->rad_v[ring] + w->dv1;
             }
             for (k = 0; k <= 16; k++) {
-                a = off + (k * 0x10000) / 16;
-                s->ring_v[e][c][k].x = r * math_sin(a);
-                s->ring_v[e][c][k].y = h;
-                s->ring_v[e][c][k].z = r * math_sin(a + 0x4000);
+                angle = off + (k * 0x10000) / 16;
+                s->ring_v[ring][band][k].x = radius * math_sin(angle);
+                s->ring_v[ring][band][k].y = height;
+                s->ring_v[ring][band][k].z = radius * math_sin(angle + 0x4000);
             }
         }
     }

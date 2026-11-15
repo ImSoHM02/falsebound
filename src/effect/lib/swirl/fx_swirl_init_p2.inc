@@ -7,8 +7,8 @@
  */
 static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
 {
-    u32 u;
-    u32 v;
+    u32 ring;
+    u32 point;
     s32 ret;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x31);
@@ -51,8 +51,8 @@ static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     w->cB[2] = 0x80;
     w->cB[3] = 0x80;
     w->zoff2 = 10.0f;
-    for (u = 0; u < 32; u++) {
-        w->progB[u] = ((s32)(u * -0x4000)) / 32;
+    for (ring = 0; ring < 32; ring++) {
+        w->progB[ring] = ((s32)(ring * -0x4000)) / 32;
     }
     w->rate_b = w->rate_cyl;
     w->kb[1] = 1.0f;
@@ -69,9 +69,9 @@ static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     w->colB[1] = 0x75;
     w->colB[2] = 0x80;
     w->colB[3] = 0x10;
-    for (u = 0; u < 16; u++) {
-        w->progC[u] = ((s32)(u * -0x4000)) / 16;
-        w->doneC[u] = 0;
+    for (ring = 0; ring < 16; ring++) {
+        w->progC[ring] = ((s32)(ring * -0x4000)) / 16;
+        w->doneC[ring] = 0;
     }
     w->rate_c = 0x300;
     w->kc[1] = 16.0f;
@@ -91,8 +91,8 @@ static s32 fx_swirl_init_p2(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     w->colC[2] = 0x80;
     w->amaxC = 0x40;
     w->zoffA = 2.0f;
-    for (v = 0; v < 48; v++) {
-        w->progA[v] = ((s32)(v * -0x4000)) / 48;
+    for (point = 0; point < 48; point++) {
+        w->progA[point] = ((s32)(point * -0x4000)) / 48;
     }
     w->rate_a = 0x400;
     w->ka[1] = 2.0f;

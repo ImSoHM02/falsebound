@@ -5,38 +5,38 @@
  */
 static void fx_sup_dome_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
 {
-    f32 r0;
-    f32 hh;
-    f32 rr;
-    f32 y;
+    f32 base_r;
+    f32 height;
+    f32 ring_r;
+    f32 ring_y;
     s32 i;
     s32 k;
-    s32 j;
-    s32 g;
-    s32 a;
+    s32 row_prog;
+    s32 dome_c;
+    s32 angle;
 
-    g = w->dome;
-    if (g < 0) {
-        g = 0;
-    } else if (g > 0x4000) {
-        g = 0x4000;
+    dome_c = w->dome;
+    if (dome_c < 0) {
+        dome_c = 0;
+    } else if (dome_c > 0x4000) {
+        dome_c = 0x4000;
     }
-    r0 = w->dome_r;
-    hh = w->dome_h * math_sin(g);
+    base_r = w->dome_r;
+    height = w->dome_h * math_sin(dome_c);
     for (i = 0; i <= 8; i++) {
-        j = g - (i * 0x4000) / 8;
-        if (j < 0) {
-            j = 0;
-        } else if (j > 0x4000) {
-            j = 0x4000;
+        row_prog = dome_c - (i * 0x4000) / 8;
+        if (row_prog < 0) {
+            row_prog = 0;
+        } else if (row_prog > 0x4000) {
+            row_prog = 0x4000;
         }
-        y = hh * math_sin(j);
-        rr = r0 * math_sin(j + 0x4000);
+        ring_y = height * math_sin(row_prog);
+        ring_r = base_r * math_sin(row_prog + 0x4000);
         for (k = 0; k <= 10; k++) {
-            a = (k * 0x10000) / 10;
-            s->dome[i][k].x = rr * math_sin(a);
-            s->dome[i][k].y = y;
-            s->dome[i][k].z = rr * math_sin(a + 0x4000);
+            angle = (k * 0x10000) / 10;
+            s->dome[i][k].x = ring_r * math_sin(angle);
+            s->dome[i][k].y = ring_y;
+            s->dome[i][k].z = ring_r * math_sin(angle + 0x4000);
         }
     }
     s->doa[0] = w->ca[0] * w->level / 16384;

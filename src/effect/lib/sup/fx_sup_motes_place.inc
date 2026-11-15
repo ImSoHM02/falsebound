@@ -9,57 +9,57 @@
  */
 static void fx_sup_motes_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
 {
-    f64 ay;
-    f64 aw;
-    f32 r;
-    s32 sp;
-    s32 p;
-    s32 d3;
-    s32 d1;
-    s32 d2;
+    f64 mote_y;
+    f64 size_wob;
+    f32 radius;
+    s32 spin;
+    s32 progress;
+    s32 wob_step;
+    s32 elev_step;
+    s32 turn_step;
     s32 i;
-    s32 q;
-    s32 t1;
-    s32 t2;
-    s32 t3;
-    u8 a0;
+    s32 remaining;
+    s32 elev_seed;
+    s32 turn_seed;
+    s32 wob_seed;
+    u8 alpha0;
 
-    a0 = w->mc[3] * w->level / 16384;
-    t1 = (w->cur + 1) * 0x5863;
-    t2 = (w->cur + 5) * 0x2356;
-    t3 = (w->cur + 7) * 0x5423;
-    for (i = 0, d3 = 0x5853, d1 = 0x2358, d2 = 0x5358; i < 60; i++, d3 += 0x3358, d1 += 0x2358, d2 += 0x1358) {
-        p = w->mprog[i];
-        if (p < 0) {
-            p = 0;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+    alpha0 = w->mc[3] * w->level / 16384;
+    elev_seed = (w->cur + 1) * 0x5863;
+    turn_seed = (w->cur + 5) * 0x2356;
+    wob_seed = (w->cur + 7) * 0x5423;
+    for (i = 0, wob_step = 0x5853, elev_step = 0x2358, turn_step = 0x5358; i < 60; i++, wob_step += 0x3358, elev_step += 0x2358, turn_step += 0x1358) {
+        progress = w->mprog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        q = 0x4000 - p;
-        sp = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * math_sin(t3)));
-        r = 10.0f + w->mrad * math_sin(q);
-        ay = fx_fabs(r * math_sin(t1));
-        r = (r + w->mrad2) * math_sin(t1 + 0x4000);
-        sp = t2 + sp;
-        s->mpos[i].x = r * math_sin(sp);
-        s->mpos[i].y = ay;
-        s->mpos[i].z = r * math_sin(sp + 0x4000);
-        aw = fx_fabs(w->mwsize * math_sin(t3));
-        r = math_sin(q);
-        r = r * (w->mgrow + (f32)aw);
-        s->msz[i] = w->msize + r;
+        remaining = 0x4000 - progress;
+        spin = (s32)((f32)(w->mspin * w->frame) + (f32)w->frame * (f32)fx_fabs((f32)w->mwob * math_sin(wob_seed)));
+        radius = 10.0f + w->mrad * math_sin(remaining);
+        mote_y = fx_fabs(radius * math_sin(elev_seed));
+        radius = (radius + w->mrad2) * math_sin(elev_seed + 0x4000);
+        spin = turn_seed + spin;
+        s->mpos[i].x = radius * math_sin(spin);
+        s->mpos[i].y = mote_y;
+        s->mpos[i].z = radius * math_sin(spin + 0x4000);
+        size_wob = fx_fabs(w->mwsize * math_sin(wob_seed));
+        radius = math_sin(remaining);
+        radius = radius * (w->mgrow + (f32)size_wob);
+        s->msz[i] = w->msize + radius;
         s->msz[i] = s->msz[i] * w->size;
-        if (q < 0x2000) {
+        if (remaining < 0x2000) {
             s->ma[i] = w->mc[3];
         } else {
-            s->ma[i] = a0 * (0x4000 - q) / 8192;
+            s->ma[i] = alpha0 * (0x4000 - remaining) / 8192;
         }
         if (w->frame % 2 != 0) {
             s->msz[i] *= 1.5f;
             s->ma[i] /= 2;
         }
-        t3 += d3;
-        t1 += d1;
-        t2 += d2;
+        wob_seed += wob_step;
+        elev_seed += elev_step;
+        turn_seed += turn_step;
     }
 }

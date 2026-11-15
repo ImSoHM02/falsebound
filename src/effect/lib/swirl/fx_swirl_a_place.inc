@@ -7,37 +7,37 @@
 static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
 {
     s32 j;
-    s32 a;
+    s32 angle;
     s32 k;
-    s32 a2;
-    s32 p;
-    f32 y;
-    f64 f;
-    f32 r;
+    s32 wobble_ang;
+    s32 progress;
+    f32 ring_y;
+    f64 wobble;
+    f32 radius;
 
-    a2 = 0x423;
+    wobble_ang = 0x423;
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            y = s->k24;
+            ring_y = s->k24;
         } else {
-            y = s->k24 + (s->k28 * (f32)w->phase) / 16384.0f;
+            ring_y = s->k24 + (s->k28 * (f32)w->phase) / 16384.0f;
         }
-        for (k = 0; k < 48; k++, a2 += 0x1853) {
-            p = w->progA[k];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p < 0) {
-                p = 0;
+        for (k = 0; k < 48; k++, wobble_ang += 0x1853) {
+            progress = w->progA[k];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress < 0) {
+                progress = 0;
             }
-            a = j * 0x7538 + k * 0x6983;
-            f = __fabs(w->ka[2] * math_sin(a));
-            s->sizeA[j][k] = w->ka[3] + (f32)f;
-            f = __fabs(w->ka[0] * math_sin(a2));
-            r = math_sin(p);
-            r = r * (w->ka[1] + (f32)f);
-            s->ringA[j][k].x = r * math_sin(a);
-            s->ringA[j][k].y = y;
-            s->ringA[j][k].z = r * math_sin(a + 0x4000);
+            angle = j * 0x7538 + k * 0x6983;
+            wobble = __fabs(w->ka[2] * math_sin(angle));
+            s->sizeA[j][k] = w->ka[3] + (f32)wobble;
+            wobble = __fabs(w->ka[0] * math_sin(wobble_ang));
+            radius = math_sin(progress);
+            radius = radius * (w->ka[1] + (f32)wobble);
+            s->ringA[j][k].x = radius * math_sin(angle);
+            s->ringA[j][k].y = ring_y;
+            s->ringA[j][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }
