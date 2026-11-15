@@ -89,14 +89,14 @@ static s32 fx_chain_init(void* unused0, s32 unused1, FxChainTop* w)
     s32 ret;
     s32 i;
     s32 k;
-    s32 ch;
+    s32 layer;
     s32 a;
     u32 u;
     u32 v;
-    u8 r;
-    u8 gg;
-    u8 b;
-    u8 al;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -131,32 +131,32 @@ static s32 fx_chain_init(void* unused0, s32 unused1, FxChainTop* w)
     for (v = 0; v < 16; v++) {
         w->fade[v] = 1.0f - 0.3f * (f32)(s32)v / 16.0f;
     }
-    for (ch = 0; ch <= 2; ch++) {
-        switch (ch) {
+    for (layer = 0; layer <= 2; layer++) {
+        switch (layer) {
         case 0:
-            r = 0x80;
-            gg = 0x80;
-            b = 0x80;
-            al = 0xFF;
+            cr = 0x80;
+            cg = 0x80;
+            cb = 0x80;
+            ca = 0xFF;
             break;
         case 1:
-            r = 0xFF;
-            gg = 0x20;
-            b = 0;
-            al = 0x80;
+            cr = 0xFF;
+            cg = 0x20;
+            cb = 0;
+            ca = 0x80;
             break;
         case 2:
-            r = 0xFF;
-            gg = 0x20;
-            b = 0;
-            al = 0;
+            cr = 0xFF;
+            cg = 0x20;
+            cb = 0;
+            ca = 0;
             break;
         }
-        w->col[0][ch] = r;
-        w->col[1][ch] = gg;
-        w->col[2][ch] = b;
+        w->col[0][layer] = cr;
+        w->col[1][layer] = cg;
+        w->col[2][layer] = cb;
         for (u = 0; u < 16; u++) {
-            w->col[3 + u][ch] = al - ((s32)(al * u)) / 16;
+            w->col[3 + u][layer] = ca - ((s32)(ca * u)) / 16;
         }
     }
     for (a = 0; a < 4; a++) {

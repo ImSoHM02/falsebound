@@ -8,27 +8,27 @@
  */
 static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
 {
-    FxQuadCP q;
-    Mtx rm;
+    FxQuadCP quad;
+    Mtx seg_mtx;
     Mtx view;
-    Mtx mm;
-    Vec p;
-    Vec d;
+    Mtx model_view;
+    Vec seg_start;
+    Vec seg_dir;
     Vec v[8];
     Vec pa[8];
     Vec pb[8];
     Vec fa[8];
     Vec fb[8];
     f32 depth[4];
-    Vec rot;
+    Vec seg_rot;
     f32 rate;
-    f32 ang;
+    f32 angle;
     f32 x;
     f32 z;
-    f32 ox;
-    f32 oz;
+    f32 prev_x;
+    f32 prev_z;
     f32 len;
-    f32 w;
+    f32 edge;
     s32 i;
     s32 j;
     s32 k;
@@ -62,71 +62,71 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
         n = t->nseg;
         n = n > 9 ? 9 : n;
         rate = 90.0f / n;
-        math_mtx_euler(mm, &t->rot);
-        math_mtx_translate_apply(mm, &t->pos);
-        PSMTXConcat(view, mm, mm);
-        q.hdr.flags = 0x86;
-        q.hdr.tag = 0x58;
-        q.hdr.count_m1 = 3;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9B9B9B9Bull;
-        q.hdr.next = NULL;
-        prim_set_blend_mode(&q.hdr, 1);
-        prim_set_mtx(&q.hdr, 1);
+        math_mtx_euler(model_view, &t->rot);
+        math_mtx_translate_apply(model_view, &t->pos);
+        PSMTXConcat(view, model_view, model_view);
+        quad.hdr.flags = 0x86;
+        quad.hdr.tag = 0x58;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+        quad.hdr.next = NULL;
+        prim_set_blend_mode(&quad.hdr, 1);
+        prim_set_mtx(&quad.hdr, 1);
         if (t->flags & 1) {
-            q.hdr.flags |= 0x40000;
+            quad.hdr.flags |= 0x40000;
         }
-        q.v[1].color = t->color_b;
-        q.v[0].color = t->color_b;
-        q.v[3].color = t->color_a;
-        q.v[2].color = t->color_a;
+        quad.v[1].color = t->color_b;
+        quad.v[0].color = t->color_b;
+        quad.v[3].color = t->color_a;
+        quad.v[2].color = t->color_a;
         if (t->life < 0x10 && !(t->flags & 0x40)) {
-            q.v[0].color.a = q.v[1].color.a = (t->color_b.a >> 4) * t->life;
-            q.v[2].color.a = q.v[3].color.a = (t->color_a.a >> 4) * t->life;
+            quad.v[0].color.a = quad.v[1].color.a = (t->color_b.a >> 4) * t->life;
+            quad.v[2].color.a = quad.v[3].color.a = (t->color_a.a >> 4) * t->life;
         }
         x = t->radius * (f32)cos(0.0);
         z = t->radius * (f32)sin(0.0);
         for (j = 0; j < n * 4 + 1; j++) {
-            ox = x;
-            oz = z;
-            ang = 3.1415927f * (rate * (f32)(j + 1)) / 180.0f;
-            x = t->radius * (f32)cos(ang);
-            z = t->radius * (f32)sin(ang);
-            d.x = x - ox;
-            d.y = 0.0f;
-            d.z = z - oz;
-            p.x = ox;
-            p.y = 0.0f;
-            p.z = oz;
-            len = fx_sqrtf(d.x * d.x + d.z * d.z);
-            rot.x = fx_atan2(len, d.y);
-            rot.y = fx_atan2(d.x, d.z);
-            rot.z = 0.0f;
-            math_mtx_euler(rm, &rot);
-            math_mtx_translate_apply(rm, &p);
+            prev_x = x;
+            prev_z = z;
+            angle = 3.1415927f * (rate * (f32)(j + 1)) / 180.0f;
+            x = t->radius * (f32)cos(angle);
+            z = t->radius * (f32)sin(angle);
+            seg_dir.x = x - prev_x;
+            seg_dir.y = 0.0f;
+            seg_dir.z = z - prev_z;
+            seg_start.x = prev_x;
+            seg_start.y = 0.0f;
+            seg_start.z = prev_z;
+            len = fx_sqrtf(seg_dir.x * seg_dir.x + seg_dir.z * seg_dir.z);
+            seg_rot.x = fx_atan2(len, seg_dir.y);
+            seg_rot.y = fx_atan2(seg_dir.x, seg_dir.z);
+            seg_rot.z = 0.0f;
+            math_mtx_euler(seg_mtx, &seg_rot);
+            math_mtx_translate_apply(seg_mtx, &seg_start);
 
-            w = -t->half;
-            v[0].x = w;
+            edge = -t->half;
+            v[0].x = edge;
             v[0].y = 0.0f;
             v[0].z = 0.0f;
-            v[1].x = w;
-            v[1].y = PSVECMag(&d);
+            v[1].x = edge;
+            v[1].y = PSVECMag(&seg_dir);
             v[1].z = 0.0f;
             v[2].x = 0.0f;
-            v[2].y = PSVECMag(&d);
+            v[2].y = PSVECMag(&seg_dir);
             v[2].z = 0.0f;
             v[3].x = v[3].y = v[3].z = 0.0f;
-            w = t->half;
-            v[4].x = w;
+            edge = t->half;
+            v[4].x = edge;
             v[4].y = 0.0f;
             v[4].z = 0.0f;
-            v[5].x = w;
-            v[5].y = PSVECMag(&d);
+            v[5].x = edge;
+            v[5].y = PSVECMag(&seg_dir);
             v[5].z = 0.0f;
             v[6] = v[2];
             v[7] = v[3];
             for (k = 0; k < 8; k++) {
-                PSMTXMultVec(rm, &v[k], &v[k]);
+                PSMTXMultVec(seg_mtx, &v[k], &v[k]);
             }
             if (j != 0) {
                 v[0] = pa[1];
@@ -148,37 +148,37 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 fa[3] = v[3];
                 fa[4] = v[4];
             }
-            if (math_prim_to_view(&v[0], mm, &q.hdr, depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(&v[0], model_view, &quad.hdr, depth) != 0) {
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            if (math_prim_to_view(&v[4], mm, &q.hdr, depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(&v[4], model_view, &quad.hdr, depth) != 0) {
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
 
-            w = -t->half;
-            v[0].z = w;
+            edge = -t->half;
+            v[0].z = edge;
             v[0].y = 0.0f;
             v[0].x = 0.0f;
-            v[1].z = w;
-            v[1].y = PSVECMag(&d);
+            v[1].z = edge;
+            v[1].y = PSVECMag(&seg_dir);
             v[1].x = 0.0f;
             v[2].z = 0.0f;
-            v[2].y = PSVECMag(&d);
+            v[2].y = PSVECMag(&seg_dir);
             v[2].x = 0.0f;
             v[3].z = 0.0f;
             v[3].y = 0.0f;
             v[3].x = 0.0f;
-            w = t->half;
-            v[4].z = w;
+            edge = t->half;
+            v[4].z = edge;
             v[4].y = 0.0f;
             v[4].x = 0.0f;
-            v[5].z = w;
-            v[5].y = PSVECMag(&d);
+            v[5].z = edge;
+            v[5].y = PSVECMag(&seg_dir);
             v[5].x = 0.0f;
             v[6] = v[2];
             v[7] = v[3];
             for (k = 0; k < 8; k++) {
-                PSMTXMultVec(rm, &v[k], &v[k]);
+                PSMTXMultVec(seg_mtx, &v[k], &v[k]);
             }
             if (j != 0) {
                 v[0] = pb[1];
@@ -200,11 +200,11 @@ static s32 fx_tubes_step(FxTube* t, GfxOT* ot, s32 count)
                 fb[3] = v[3];
                 fb[4] = v[4];
             }
-            if (math_prim_to_view(&v[0], mm, &q.hdr, depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(&v[0], model_view, &quad.hdr, depth) != 0) {
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            if (math_prim_to_view(&v[4], mm, &q.hdr, depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(&v[4], model_view, &quad.hdr, depth) != 0) {
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

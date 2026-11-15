@@ -9,20 +9,20 @@
  */
 static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
 {
-    FxQuad78 q;
+    FxQuad78 quad;
     Mtx view;
-    Mtx mm;
-    Mtx cam;
+    Mtx model_view;
+    Mtx model_mtx;
     Vec pt[4];
     f32 depth[4];
     s32 n;
     s32 segs;
     s32 i;
     s32 j;
-    s32 n4;
+    s32 seg_total;
     s32 tick;
     s32 age;
-    f32 ang;
+    f32 angle;
     f32 rate;
     f32 radius;
     f32 step;
@@ -63,74 +63,74 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
             n = c->nseg;
         }
         rate = 90.0f / n;
-        math_mtx_euler(cam, &c->rot);
-        math_mtx_translate_apply(cam, &pt[0]);
-        PSMTXConcat(view, cam, mm);
-        q.hdr.flags = 0x886;
-        q.hdr.count_m1 = 3;
-        q.hdr.tag = 0x78;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-        q.hdr.next = NULL;
-        prim_set_mtx(&q.hdr, 1);
-        prim_set_blend_mode(&q.hdr, 1);
+        math_mtx_euler(model_mtx, &c->rot);
+        math_mtx_translate_apply(model_mtx, &pt[0]);
+        PSMTXConcat(view, model_mtx, model_view);
+        quad.hdr.flags = 0x886;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tag = 0x78;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.hdr.next = NULL;
+        prim_set_mtx(&quad.hdr, 1);
+        prim_set_blend_mode(&quad.hdr, 1);
         if (c->flags & 1) {
-            q.hdr.flags |= 0x40000;
+            quad.hdr.flags |= 0x40000;
         }
-        q.v[1].color = c->color_b;
-        q.v[0].color = c->color_b;
-        q.v[3].color = c->color_a;
-        q.v[2].color = c->color_a;
+        quad.v[1].color = c->color_b;
+        quad.v[0].color = c->color_b;
+        quad.v[3].color = c->color_a;
+        quad.v[2].color = c->color_a;
         if (!(c->flags & 0x40)) {
             if (c->life < 8) {
-                q.v[0].color.a = q.v[1].color.a = (c->color_b.a >> 3) * c->life;
-                q.v[2].color.a = q.v[3].color.a = (c->color_a.a >> 3) * c->life;
+                quad.v[0].color.a = quad.v[1].color.a = (c->color_b.a >> 3) * c->life;
+                quad.v[2].color.a = quad.v[3].color.a = (c->color_a.a >> 3) * c->life;
             }
         }
-        prim_set_tex(&q.hdr, c->tex, 0, 1, 1, 1, 1);
+        prim_set_tex(&quad.hdr, c->tex, 0, 1, 1, 1, 1);
         base = c->vrate * (f32)(c->life_max - c->life);
         pt[1].x = pt[2].x = radius * (f32)cos(0.0);
         pt[1].y = 0.0f;
         pt[2].y = rise;
         pt[1].z = pt[2].z = radius * (f32)sin(0.0);
-        n4 = n * 4;
-        segs = n4 + 1;
-        step = c->len / (f32)n4;
+        seg_total = n * 4;
+        segs = seg_total + 1;
+        step = c->len / (f32)seg_total;
         for (j = 1; j < segs; j++) {
             {
-                GfxUV t = { 0.0f, 0.0f };
+                GfxUV tex_uv = { 0.0f, 0.0f };
 
-                t.u = base + step * (f32)(j - 1);
-                q.v[0].uv = t;
+                tex_uv.u = base + step * (f32)(j - 1);
+                quad.v[0].uv = tex_uv;
             }
             {
-                GfxUV t = { 0.0f, 0.0f };
+                GfxUV tex_uv = { 0.0f, 0.0f };
 
-                t.u = base + step * (f32)j;
-                q.v[1].uv = t;
+                tex_uv.u = base + step * (f32)j;
+                quad.v[1].uv = tex_uv;
             }
             {
-                GfxUV t = { 0.0f, 1.0f };
+                GfxUV tex_uv = { 0.0f, 1.0f };
 
-                t.u = base + step * (f32)j;
-                q.v[2].uv = t;
+                tex_uv.u = base + step * (f32)j;
+                quad.v[2].uv = tex_uv;
             }
             {
-                GfxUV t = { 0.0f, 1.0f };
+                GfxUV tex_uv = { 0.0f, 1.0f };
 
-                t.u = base + step * (f32)(j - 1);
-                q.v[3].uv = t;
+                tex_uv.u = base + step * (f32)(j - 1);
+                quad.v[3].uv = tex_uv;
             }
-            ang = rate * (f32)j;
-            ang = 3.14159274f * ang / 180.0f;
+            angle = rate * (f32)j;
+            angle = 3.14159274f * angle / 180.0f;
             pt[0] = pt[1];
             pt[3] = pt[2];
-            pt[1].x = pt[2].x = radius * (f32)cos(ang);
+            pt[1].x = pt[2].x = radius * (f32)cos(angle);
             pt[1].y = 0.0f;
             pt[2].y = rise;
-            pt[1].z = pt[2].z = radius * (f32)sin(ang);
-            math_prim_to_view(pt, mm, &q.hdr, depth);
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            pt[1].z = pt[2].z = radius * (f32)sin(angle);
+            math_prim_to_view(pt, model_view, &quad.hdr, depth);
+            gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;
