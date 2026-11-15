@@ -5,7 +5,7 @@
  * math_sin. The 4 KB table it reads is defined in game/sin_table.c.
  *
  * Why two files: the function reaches the table through its own symbol
- * (lis/addi math_sin_table), not through the unit's pool anchor, and the table
+ * (math_sin_table), not through the unit's pool anchor, and the table
  * sits behind this unit's float pool in .rodata (1.0, -1.0, 0.0, 0.0625, the
  * signed int-to-float double, then a double 0.0). With the table defined in
  * the same file, either the table comes first in .rodata (defined before the

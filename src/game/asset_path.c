@@ -19,7 +19,7 @@
  * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the
  * six objects below are NOT addressed through the .data pool: the compiler's `pool_data` pass puts a function
  * that references three or more objects already defined in this unit behind one `...data.0` base register, and
- * the original addresses every table by its own symbol (`lis`/`addi asset_system_offsets`, `lwzx`). Putting the
+ * the original addresses every table by its own symbol (asset_system_offsets and the others). Putting the
  * definitions after the functions gives the symbol form (but moves the table strings and the .data objects
  * behind the code's .rodata and jump tables, which does not match the unit's layout), and so does marking the
  * six definitions `__declspec(weak)` (layout stays right, full link matches; rejected as a hack). What makes

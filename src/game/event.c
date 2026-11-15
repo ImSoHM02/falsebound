@@ -11,10 +11,10 @@
 #include <game/event.h>
 
 /*
- * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load with no
- * clrlwi of their own and use the returns of text_newline_code / text_space_code without one, so this unit saw an int first
+ * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load without
+ * narrowing it themselves and use the returns of text_newline_code / text_space_code unextended, so this unit saw an int first
  * parameter and int returns (the definitions take a u8 and return a u16; both narrow or zero-extend inside the callee:
- * asset_path.c clrlwi's its kind on entry, text.c returns an lhz). The values are the same: the kinds passed are
+ * asset_path.c narrows its kind on entry, text.c returns a zero-extended halfword). The values are the same: the kinds passed are
  * 0..5 and the text codes are zero-extended halfwords. The header declarations are renamed while they are read so
  * the int views can be declared below; the PC build uses the headers' own prototypes.
  */

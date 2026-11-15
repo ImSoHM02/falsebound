@@ -874,7 +874,7 @@ int game_set_story_clear(u8 v)
     return 1;
 }
 
-/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in this file reproduce the original's clrlwi. */
+/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in this file narrow it as the original does. */
 int game_get_story_clear(void)
 {
     return g_game.story_clear;

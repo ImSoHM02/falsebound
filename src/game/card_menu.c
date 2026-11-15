@@ -13,7 +13,7 @@
 #include <game/marshal.h>
 #include <game/pad.h>
 #ifndef TARGET_PC
-/* Console-only int views of the text-code getters (the definitions return a u16 from an lhz, so the value is the
+/* Console-only int views of the text-code getters (the definitions return a zero-extended u16, so the value is the
  * same); cmenu_draw_msg_wrapped masks the returns itself, as with event.c's views. The PC build uses text.h. */
 #define text_space_code text_space_code_hdr
 #define text_newline_code text_newline_code_hdr
