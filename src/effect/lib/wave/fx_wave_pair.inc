@@ -7,31 +7,31 @@
  */
 static void fx_wave_pair(void* unused, FxWavePairWork* w, FxWavePairScratch* s)
 {
-    f32 rad;
+    f32 radius;
     f32 amp;
-    s32 base;
+    s32 ang_base;
     s32 j;
     s32 k;
-    s32 a;
+    s32 angle;
 
-    base = 0;
+    ang_base = 0;
     amp = 1.0f;
     if (w->frame % 2 != 0) {
-        base = w->phase;
+        ang_base = w->phase;
         amp = w->amp;
     }
     w->pos = s->v;
-    rad = w->r0 * (f32)w->t / 16384.0f;
+    radius = w->r0 * (f32)w->t / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {
-            rad = rad * w->rscale;
-            s->rad1 = rad;
+            radius = radius * w->rscale;
+            s->rad1 = radius;
         }
-        rad = rad * amp;
+        radius = radius * amp;
         for (k = 0; k <= 16; k++) {
-            a = base + (k << 16) / 16;
-            s->sin_tab[j][k] = rad * math_sin(a);
-            s->cos_tab[j][k] = rad * math_sin(a + 0x4000);
+            angle = ang_base + (k << 16) / 16;
+            s->sin_tab[j][k] = radius * math_sin(angle);
+            s->cos_tab[j][k] = radius * math_sin(angle + 0x4000);
         }
     }
 }

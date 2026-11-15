@@ -33,12 +33,12 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveRingDrawR2Work* w, F
     FxQuadT q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space origin and point */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space origin and point */
     Vec a;
     Vec b;
-    f32 wa;
-    f32 wb;
+    f32 width_a;
+    f32 width_b;
     Vec* vp; /* out-parameter of the projections */
     f32* zp; /* depth out of the second projection */
     GfxOT* ot;
@@ -78,12 +78,12 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveRingDrawR2Work* w, F
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     vp = &dead.pos;
-    zp = &zr[1];
+    zp = &seg_depth[1];
     if (s->live != 0) {
-        wa = w->swa;
-        wb = w->swb;
-        math_world_to_view(&s->origin, host->view, vp, &zr[0]);
-        pe[0] = *vp;
+        width_a = w->swa;
+        width_b = w->swb;
+        math_world_to_view(&s->origin, host->view, vp, &seg_depth[0]);
+        seg_view[0] = *vp;
         for (k = 0; k < 64; k++) {
             vp = &dead.pos;
             cr = w->sar;
@@ -110,15 +110,15 @@ static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveRingDrawR2Work* w, F
             q.q.v[3].color.b = cb2;
             q.q.v[3].color.a = 0;
             math_world_to_view(&s->ring[k], host->view, vp, zp);
-            pe[1] = *vp;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wa, wb);
+            seg_view[1] = *vp;
+            b = seg_view[1];
+            a = seg_view[0];
+            fx_strip_quad(out, a, b, seg_depth, width_a, width_b);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

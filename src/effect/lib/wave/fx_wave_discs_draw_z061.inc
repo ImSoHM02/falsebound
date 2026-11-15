@@ -47,7 +47,7 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveDiscsDrawZ061Work* w
     s32 i;
     GfxOT* ot;
     s32 bias;
-    s32 tg;
+    s32 target;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -67,9 +67,9 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveDiscsDrawZ061Work* w
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
-        tg = w->tgt16[e];
+        target = w->tgt16[e];
         if (w->life16[e] > 0 && w->prog16[e] < 0x4000) {
-            math_world_to_view(&w->v414[e], w->mtx[tg], &vpx.pos, &depth);
+            math_world_to_view(&w->v414[e], w->mtx[target], &vpx.pos, &depth);
             if (e == 0) {
                 bias = 0;
             } else {
