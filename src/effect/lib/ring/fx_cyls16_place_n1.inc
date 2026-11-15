@@ -6,7 +6,7 @@
  * (z269; 0x4000 elsewhere) plus a seed that advances per cylinder. The alpha rises over the first 0x1000 of the time left and fades over the
  * last 0x1000.
  */
-typedef struct FxCyls16Work_fxcyls16placen1 {
+typedef struct FxCyls16PlaceN1Work {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ Vec pos;
     /* 0x030 */ u8 pad30[0x1C];
@@ -21,15 +21,15 @@ typedef struct FxCyls16Work_fxcyls16placen1 {
     /* 0x444 */ f32 k27C;
     /* 0x448 */ u8 pad448[0x3];
     /* 0x44B */ u8 amax;
-} FxCyls16Work_fxcyls16placen1;
+} FxCyls16PlaceN1Work;
 
-typedef struct FxCyls16Scratch_fxcyls16placen1 {
+typedef struct FxCyls16PlaceN1Scratch {
     /* 0x000 */ u8 pad0[0x4F58];
     /* 0x4F58 */ Vec pts[10][9][2];
     /* 0x57C8 */ u8 alpha[10];
-} FxCyls16Scratch_fxcyls16placen1;
+} FxCyls16PlaceN1Scratch;
 
-static void fx_cyls16_place_n1(void* unused, FxCyls16Work_fxcyls16placen1* w, FxCyls16Scratch_fxcyls16placen1* s)
+static void fx_cyls16_place_n1(void* unused, FxCyls16PlaceN1Work* w, FxCyls16PlaceN1Scratch* s)
 {
     f32 ka;
     s32 r;

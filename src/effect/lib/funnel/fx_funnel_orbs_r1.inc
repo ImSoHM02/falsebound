@@ -8,7 +8,7 @@
  * the alpha ramps up over the first half. With `flicker` set, odd frames
  * enlarge the scale by 1.2 and dim the alpha to 0.7.
  */
-typedef struct FxFnWork_fxfunnelorbsr1 {
+typedef struct FxFunnelOrbsR1Work {
     /* 0x000 */ u8 pad0[0x64];
     /* 0x064 */ s32 frame;
     /* 0x068 */ s32 mode;
@@ -26,9 +26,9 @@ typedef struct FxFnWork_fxfunnelorbsr1 {
     /* 0x15B8 */ f32 kh2;
     /* 0x15BC */ u8 pad15BC[0x3];
     /* 0x15BF */ u8 alpha;
-} FxFnWork_fxfunnelorbsr1;
+} FxFunnelOrbsR1Work;
 
-static void fx_funnel_orbs_r1(void* unused, FxFnWork_fxfunnelorbsr1* w, FxFnScratch* s)
+static void fx_funnel_orbs_r1(void* unused, FxFunnelOrbsR1Work* w, FxFnScratch* s)
 {
     s32 e;
     s32 t;

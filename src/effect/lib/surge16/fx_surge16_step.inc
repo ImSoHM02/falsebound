@@ -62,15 +62,15 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
         }
     }
     if (w->stage < 0xFFFE) {
-        fx_streak1_place_r1(ctl, (struct FxStreak1Work_fxstreak1placer1*)w, (struct FxStreak1Scratch_fxstreak1placer1*)&sc);
+        fx_streak1_place_r1(ctl, (struct FxStreak1PlaceR1Work*)w, (struct FxStreak1PlaceR1Scratch*)&sc);
     }
-    fx_pulses4_step_r1(ctl, (struct FxPulses4Work_fxpulses4stepr1*)w, &sc);
-    fx_surge_sparks_place_r1((FxWaveCtl*)ctl, (struct FxSurgeWork_fxsurgesparksplacer1*)w, (FxSurgeScratch*)&sc);
+    fx_pulses4_step_r1(ctl, (struct FxPulses4StepR1Work*)w, &sc);
+    fx_surge_sparks_place_r1((FxWaveCtl*)ctl, (struct FxSurgeSparksPlaceR1Work*)w, (FxSurgeScratch*)&sc);
     fx_surge16_bursts_place((FxWaveCtl*)ctl, w, &sc);
     if (w->stage < 0xFFFE) {
-        fx_surge_streak_draw_r1((FxWaveHost230*)ctl, (struct FxSurgeWork_fxsurgestreakdrawr1*)w, (FxSurgeScratch*)&sc);
+        fx_surge_streak_draw_r1((FxWaveHost230*)ctl, (struct FxSurgeStreakDrawR1Work*)w, (FxSurgeScratch*)&sc);
     }
-    fx_surge_pulses_draw_r1((FxWaveHost230*)ctl, (struct FxSurgeWork_fxsurgepulsesdrawr1*)w, (FxSurgeScratch*)&sc);
+    fx_surge_pulses_draw_r1((FxWaveHost230*)ctl, (struct FxSurgePulsesDrawR1Work*)w, (FxSurgeScratch*)&sc);
     fx_surge16_sparks_draw((FxWaveHost230*)ctl, w, &sc);
     fx_surge16_bursts_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage < 0x10000) {

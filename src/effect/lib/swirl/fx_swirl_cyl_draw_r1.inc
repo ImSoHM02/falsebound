@@ -5,7 +5,7 @@
  * last ring fading out; then the same quads again sampling the screen copy (the coordinates come from the
  * inner cylinder), tinted grey-blue. The deepest depth drawn is kept in zmax.
  */
-typedef struct FxSwirlWork_fxswirlcyldrawr1 {
+typedef struct FxSwirlCylDrawR1Work {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ u8 pad4[0x1C];
     /* 0x020 */ s32 k20;
@@ -22,15 +22,15 @@ typedef struct FxSwirlWork_fxswirlcyldrawr1 {
     /* 0x06A */ s16 dv;
     /* 0x06C */ u8 cA[4];
     /* 0x070 */ u8 cB[4];
-} FxSwirlWork_fxswirlcyldrawr1;
+} FxSwirlCylDrawR1Work;
 
-typedef struct FxSwirlScratch_fxswirlcyldrawr1 {
+typedef struct FxSwirlCylDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x38];
     /* 0x038 */ Vec cylA[17][13];
     /* 0xA94 */ Vec cylB[17][13];
-} FxSwirlScratch_fxswirlcyldrawr1;
+} FxSwirlCylDrawR1Scratch;
 
-static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlWork_fxswirlcyldrawr1* w, FxSwirlScratch_fxswirlcyldrawr1* s)
+static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlCylDrawR1Work* w, FxSwirlCylDrawR1Scratch* s)
 {
     FxQuadT qa;
     FxQuadT qb;

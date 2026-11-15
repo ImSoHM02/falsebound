@@ -5,7 +5,7 @@
  * by spin_t per frame. A sprite is drawn only while its progress is strictly between 0 and 0x4000, sorted by depth
  * minus its size. The projection goes through the vertex of a one-vertex prim that is set up and never drawn.
  */
-typedef struct FxVolleyWork_fxvolleytraildrawr1 {
+typedef struct FxVolleyTrailDrawR1Work {
     /* 0x000 */ GameTexBuf* tex[5];
     /* 0x014 */ u8 pad14[0xCC];
     /* 0x0E0 */ Mtx mtx[12];
@@ -19,9 +19,9 @@ typedef struct FxVolleyWork_fxvolleytraildrawr1 {
     /* 0x1C90 */ s32 spin_t;
     /* 0x1C94 */ u8 pad1C94[0x14];
     /* 0x1CA8 */ u8 col_t[4];
-} FxVolleyWork_fxvolleytraildrawr1;
+} FxVolleyTrailDrawR1Work;
 
-static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyWork_fxvolleytraildrawr1* w, FxVolleyScratch* sc)
+static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyTrailDrawR1Work* w, FxVolleyScratch* sc)
 {
     FxQuad1C q;
     FxPrim1 p2;

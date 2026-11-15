@@ -6,7 +6,7 @@
  * steps per point (continuing from the previous helix); its alpha is alpha *
  * fade[j] / 16384.
  */
-typedef struct FxFnHelixWork_fxfunnelhelix2r1 {
+typedef struct FxFunnelHelix2R1Work {
     /* 0x000 */ u8 pad0[0x5C];
     /* 0x05C */ Vec pos1;
     /* 0x068 */ u8 pad68[0x18];
@@ -23,9 +23,9 @@ typedef struct FxFnHelixWork_fxfunnelhelix2r1 {
     /* 0x190 */ f32 amp[2];
     /* 0x198 */ u8 pad198[0x1C];
     /* 0x1B4 */ u8 alpha;
-} FxFnHelixWork_fxfunnelhelix2r1;
+} FxFunnelHelix2R1Work;
 
-static void fx_funnel_helix2_r1(void* unused, FxFnHelixWork_fxfunnelhelix2r1* w, FxFnHelixScratch* s)
+static void fx_funnel_helix2_r1(void* unused, FxFunnelHelix2R1Work* w, FxFnHelixScratch* s)
 {
     s32 spin;
     s32 a1;

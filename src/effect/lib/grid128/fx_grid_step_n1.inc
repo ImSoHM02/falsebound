@@ -29,7 +29,7 @@ static void fx_grid_step_n1(FxGridTop* top, s32 unused, FxGrid128Work* w)
         }
     }
     fx_motes128n_place(top, w, &sc);
-    fx_grid24_place_r2(top, (struct FxGridWork_fxgrid24placer2*)w, (struct FxGridScratch_fxgrid24placer2*)&sc);
+    fx_grid24_place_r2(top, (struct FxGrid24PlaceR2Work*)w, (struct FxGrid24PlaceR2Scratch*)&sc);
     fx_sprites128_draw((FxWaveHost230*)top, w, &sc);
     fx_grid24_draw_n1((struct FxOrbView*)top, w, &sc);
     done = 0;

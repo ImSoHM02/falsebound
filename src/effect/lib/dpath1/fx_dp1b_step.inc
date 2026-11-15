@@ -5,16 +5,16 @@
  * and counts a lap while the effect runs (stage below 0xFFFF) and otherwise stops there and counts as done; with all
  * motes of a cloud done the cloud is over, and with both over the effect is (stage 0x10000).
  */
-struct FxSwarm256Work_fxswarm256placer1;
-struct FxSwarm256Scratch_fxswarm256placer1;
-struct FxOrbs256Work_fxorbs256drawr1;
-struct FxOrbs256Scratch_fxorbs256drawr1;
-struct FxOrbWorkA_fxorbsdrawar3;
-struct FxOrbScratchA_fxorbsdrawar3;
+struct FxSwarm256PlaceR1Work;
+struct FxSwarm256PlaceR1Scratch;
+struct FxOrbs256DrawR1Work;
+struct FxOrbs256DrawR1Scratch;
+struct FxOrbsDrawAR3Work;
+struct FxOrbsDrawAR3Scratch;
 static void fx_dp1b_place(void* unused, FxDP1bWork* w, FxDP1bScratch* s);
-static void fx_swarm256_place_r1(void* unused, struct FxSwarm256Work_fxswarm256placer1* w, struct FxSwarm256Scratch_fxswarm256placer1* s);
-static void fx_orbs256_draw_r1(struct FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawr1* w, struct FxOrbs256Scratch_fxorbs256drawr1* sc);
-static void fx_orbs_draw_a_r3(struct FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar3* w, struct FxOrbScratchA_fxorbsdrawar3* sc);
+static void fx_swarm256_place_r1(void* unused, struct FxSwarm256PlaceR1Work* w, struct FxSwarm256PlaceR1Scratch* s);
+static void fx_orbs256_draw_r1(struct FxOrbView* view3d, struct FxOrbs256DrawR1Work* w, struct FxOrbs256DrawR1Scratch* sc);
+static void fx_orbs_draw_a_r3(struct FxOrbView* view3d, struct FxOrbsDrawAR3Work* w, struct FxOrbsDrawAR3Scratch* sc);
 
 static void fx_dp1b_step(FxGridTop* top, s32 unused, FxDP1bWork* w)
 {
@@ -27,9 +27,9 @@ static void fx_dp1b_step(FxGridTop* top, s32 unused, FxDP1bWork* w)
     phase = 0;
     w->src = top->src;
     fx_dp1b_place(top, w, &sc);
-    fx_swarm256_place_r1(top, (struct FxSwarm256Work_fxswarm256placer1*)w, (struct FxSwarm256Scratch_fxswarm256placer1*)&sc);
-    fx_orbs256_draw_r1((struct FxOrbView*)top, (struct FxOrbs256Work_fxorbs256drawr1*)w, (struct FxOrbs256Scratch_fxorbs256drawr1*)&sc);
-    fx_orbs_draw_a_r3((struct FxOrbView*)top, (struct FxOrbWorkA_fxorbsdrawar3*)w, (struct FxOrbScratchA_fxorbsdrawar3*)&sc);
+    fx_swarm256_place_r1(top, (struct FxSwarm256PlaceR1Work*)w, (struct FxSwarm256PlaceR1Scratch*)&sc);
+    fx_orbs256_draw_r1((struct FxOrbView*)top, (struct FxOrbs256DrawR1Work*)w, (struct FxOrbs256DrawR1Scratch*)&sc);
+    fx_orbs_draw_a_r3((struct FxOrbView*)top, (struct FxOrbsDrawAR3Work*)w, (struct FxOrbsDrawAR3Scratch*)&sc);
     for (i = 0; i < 128; i++) {
         if (0xFFFF <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;

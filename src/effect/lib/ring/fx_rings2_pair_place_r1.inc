@@ -5,7 +5,7 @@
  * are scaled by the odd-frame factor; the point angle is the point index in sixteenths of a turn, advanced by a base
  * angle on odd frames.
  */
-typedef struct FxRings2PairWork_fxrings2pairplacer1 {
+typedef struct FxRings2PairPlaceR1Work {
     /* 0x000 */ u8 pad0[0xAC];
     /* 0x0AC */ s32 idx;
     /* 0x0B0 */ u8 padB0[0x58];
@@ -17,18 +17,18 @@ typedef struct FxRings2PairWork_fxrings2pairplacer1 {
     /* 0x1D4 */ s32 odd_base;
     /* 0x1D8 */ f32 odd_mul;
     /* 0x1DC */ s32 tab[8];
-} FxRings2PairWork_fxrings2pairplacer1;
+} FxRings2PairPlaceR1Work;
 
-typedef struct FxRings2PairScratch_fxrings2pairplacer1 {
+typedef struct FxRings2PairPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec end;
     /* 0x010 */ u8 pad10[0x1A20];
     /* 0x1A30 */ f32 rad;
     /* 0x1A34 */ f32 x[2][17];
     /* 0x1ABC */ f32 z[2][17];
-} FxRings2PairScratch_fxrings2pairplacer1;
+} FxRings2PairPlaceR1Scratch;
 
-static void fx_rings2_pair_place_r1(void* unused, FxRings2PairWork_fxrings2pairplacer1* w, FxRings2PairScratch_fxrings2pairplacer1* s)
+static void fx_rings2_pair_place_r1(void* unused, FxRings2PairPlaceR1Work* w, FxRings2PairPlaceR1Scratch* s)
 {
     s32 idx = w->idx;
     s32 base = 0;

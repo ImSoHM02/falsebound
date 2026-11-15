@@ -159,22 +159,22 @@ struct B017R1Work;
 struct B017R1Scratch;
 struct B017R2Work;
 struct B017R2Scratch;
-struct FxHalo33Work_fxhalo33placer1;
-struct FxHalo33Scratch_fxhalo33placer1;
-struct FxHalo33DrawWork_fxhalo33drawn4;
-struct FxHalo33Scratch_fxhalo33drawn4;
-struct FxRiteWork_fxritebdrawr1;
-struct FxRiteScratch_fxritebdrawr1;
-struct FxRiteWork_fxritewdrawr1;
-struct FxRiteScratch_fxritewdrawr1;
+struct FxHalo33PlaceR1Work;
+struct FxHalo33PlaceR1Scratch;
+struct FxHalo33DrawN4Work;
+struct FxHalo33DrawN4Scratch;
+struct FxRiteBDrawR1Work;
+struct FxRiteBDrawR1Scratch;
+struct FxRiteWDrawR1Work;
+struct FxRiteWDrawR1Scratch;
 static void fx_b017_line_place(void* unused, struct B017LPlaceWork* w, struct B017LPlaceScratch* s);
 static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s);
 static void fx_b017_band_place(void* unused, struct B017BPlaceWork* w, struct B017BPlaceScratch* s);
-static void fx_rite_b_draw_r1(FxWaveHost230* host, struct FxRiteWork_fxritebdrawr1* w, struct FxRiteScratch_fxritebdrawr1* s);
+static void fx_rite_b_draw_r1(FxWaveHost230* host, struct FxRiteBDrawR1Work* w, struct FxRiteBDrawR1Scratch* s);
 static void fx_b017_helix_place(void* unused, struct B017WPlaceWork* w, struct B017WPlaceScratch* s);
-static void fx_rite_w_draw_r1(FxWaveHost230* host, struct FxRiteWork_fxritewdrawr1* w, struct FxRiteScratch_fxritewdrawr1* s);
-static void fx_halo33_place_r1(void* unused, struct FxHalo33Work_fxhalo33placer1* w, struct FxHalo33Scratch_fxhalo33placer1* s);
-static void fx_halo33_draw_n4(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawn4* w, struct FxHalo33Scratch_fxhalo33drawn4* s);
+static void fx_rite_w_draw_r1(FxWaveHost230* host, struct FxRiteWDrawR1Work* w, struct FxRiteWDrawR1Scratch* s);
+static void fx_halo33_place_r1(void* unused, struct FxHalo33PlaceR1Work* w, struct FxHalo33PlaceR1Scratch* s);
+static void fx_halo33_draw_n4(FxWaveHost230* host, struct FxHalo33DrawN4Work* w, struct FxHalo33DrawN4Scratch* s);
 static void fx_trails2p_step(FxTrailHost* host, s32 unused, FxTrailWork* w);
 static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w);
 static void fx_b017_dome_place(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s);
@@ -267,12 +267,12 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     fx_b017_line_place(ctl, (struct B017LPlaceWork*)w, (struct B017LPlaceScratch*)sp);
     fx_b017_band_place(ctl, (struct B017BPlaceWork*)w, (struct B017BPlaceScratch*)sp);
     fx_b017_helix_place(ctl, (struct B017WPlaceWork*)w, (struct B017WPlaceScratch*)sp);
-    fx_halo33_place_r1(ctl, (struct FxHalo33Work_fxhalo33placer1*)w, (struct FxHalo33Scratch_fxhalo33placer1*)sp);
+    fx_halo33_place_r1(ctl, (struct FxHalo33PlaceR1Work*)w, (struct FxHalo33PlaceR1Scratch*)sp);
     fx_b017_line_draw((FxWaveHost230*)ctl, w, sp);
-    fx_rite_b_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWork_fxritebdrawr1*)w, (struct FxRiteScratch_fxritebdrawr1*)sp);
-    fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWork_fxritewdrawr1*)w, (struct FxRiteScratch_fxritewdrawr1*)sp);
-    fx_halo33_draw_n4((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawn4*)w,
-                      (struct FxHalo33Scratch_fxhalo33drawn4*)sp);
+    fx_rite_b_draw_r1((FxWaveHost230*)ctl, (struct FxRiteBDrawR1Work*)w, (struct FxRiteBDrawR1Scratch*)sp);
+    fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWDrawR1Work*)w, (struct FxRiteWDrawR1Scratch*)sp);
+    fx_halo33_draw_n4((FxWaveHost230*)ctl, (struct FxHalo33DrawN4Work*)w,
+                      (struct FxHalo33DrawN4Scratch*)sp);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
@@ -738,8 +738,8 @@ typedef struct B017TrailScratch {
     /* 0x1400 */ u8 alpha[128][2];
 } B017TrailScratch;
 
-struct FxTrailScratch_fxtrailsplacer1;
-static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, struct FxTrailScratch_fxtrailsplacer1* s);
+struct FxTrailsPlaceR1Scratch;
+static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, struct FxTrailsPlaceR1Scratch* s);
 static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch* sc);
 
 #include "effect/lib/trail/fx_trail_init_lib.inc"
@@ -756,7 +756,7 @@ static void fx_trails2p_step(FxTrailHost* host, s32 unused, FxTrailWork* w)
     done = 0;
     end = w->step + 0x4000;
     w->center = host->pos;
-    fx_trails_place_r1(host, w, (struct FxTrailScratch_fxtrailsplacer1*)&sc);
+    fx_trails_place_r1(host, w, (struct FxTrailsPlaceR1Scratch*)&sc);
     fx_trails2p_draw(host, w, &sc);
     for (i = 0; i < 128; i++) {
         w->prog[i] += w->tick * w->speed + w->base;

@@ -5,23 +5,23 @@
  * view space and a band of 32 quads between the two circles is drawn, from nothing on the outer circle to
  * colour 1 (with the halo alpha) on the inner. The depth is biased by 1.
  */
-typedef struct FxHalo33DrawWork_fxhalo33drawn4 {
+typedef struct FxHalo33DrawN4Work {
     /* 0x000 */ u8 pad0[0x10C];
     /* 0x10C */ u8 c1[3];
     /* 0x10F */ u8 c2[3];
     /* 0x112 */ u8 pad112[0x6];
     /* 0x118 */ s32 prog;
-} FxHalo33DrawWork_fxhalo33drawn4;
+} FxHalo33DrawN4Work;
 
-typedef struct FxHalo33Scratch_fxhalo33drawn4 {
+typedef struct FxHalo33DrawN4Scratch {
     /* 0x000 */ u8 pad0[0x908];
     /* 0x908 */ Vec cen;
     /* 0x914 */ f32 x[2][33]; /* [0] outer circle, [1] inner circle */
     /* 0xA1C */ f32 y[2][33];
     /* 0xB24 */ u8 alpha;
-} FxHalo33Scratch_fxhalo33drawn4;
+} FxHalo33DrawN4Scratch;
 
-static void fx_halo33_draw_n4(FxWaveHost230* host, FxHalo33DrawWork_fxhalo33drawn4* w, FxHalo33Scratch_fxhalo33drawn4* s)
+static void fx_halo33_draw_n4(FxWaveHost230* host, FxHalo33DrawN4Work* w, FxHalo33DrawN4Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;

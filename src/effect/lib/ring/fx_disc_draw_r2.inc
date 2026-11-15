@@ -5,23 +5,23 @@
  * second one (colour B fading to transparent). The circles are the scratch's two 17-point tables (x offsets
  * then y offsets); the sort depth is 0. `view3d` supplies the view matrix (+0x230).
  */
-typedef struct FxDiscDrawWork_fxdiscdrawr2 {
+typedef struct FxDiscDrawR2Work {
     /* 0x000 */ u8 pad0[0xBC];
     /* 0x0BC */ Vec pos;
     /* 0x0C8 */ u8 padC8[0x18];
     /* 0x0E0 */ u8 ca[4];
     /* 0x0E4 */ u8 cb[4];
-} FxDiscDrawWork_fxdiscdrawr2;
+} FxDiscDrawR2Work;
 
-typedef struct FxDiscDrawScratch_fxdiscdrawr2 {
+typedef struct FxDiscDrawR2Scratch {
     /* 0x000 */ u8 pad0[0x1234];
     /* 0x1234 */ f32 tx[2][17];
     /* 0x12BC */ f32 ty[2][17];
-} FxDiscDrawScratch_fxdiscdrawr2;
+} FxDiscDrawR2Scratch;
 
-static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawWork_fxdiscdrawr2* w, void* sv)
+static void fx_disc_draw_r2(FxOrbView* view3d, FxDiscDrawR2Work* w, void* sv)
 {
-    FxDiscDrawScratch_fxdiscdrawr2* s = sv;
+    FxDiscDrawR2Scratch* s = sv;
     FxQuadCP q;
     FxPrim1 p2;
     f32 depth;

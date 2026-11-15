@@ -4,7 +4,7 @@
  * position (+0x674; a never-taken alternative takes the scratch end point), the helix is live from progress 0
  * and the alpha and size factors are copied from the work area.
  */
-typedef struct FxHelix64bWork_fxhelix64bplacen2 {
+typedef struct FxHelix64bPlaceN2Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x650];
@@ -20,9 +20,9 @@ typedef struct FxHelix64bWork_fxhelix64bplacen2 {
     /* 0x778 */ f32 amp;
     /* 0x77C */ u8 pad77C[0x12];
     /* 0x78E */ u8 alpha;
-} FxHelix64bWork_fxhelix64bplacen2;
+} FxHelix64bPlaceN2Work;
 
-typedef struct FxHelix64bScratch_fxhelix64bplacen2 {
+typedef struct FxHelix64bPlaceN2Scratch {
     /* 0x000 */ Vec src;
     /* 0x00C */ Vec dst;
     /* 0x018 */ u8 pad18[0x4460];
@@ -33,9 +33,9 @@ typedef struct FxHelix64bScratch_fxhelix64bplacen2 {
     /* 0x46C9 */ u8 pad46C9[0x3];
     /* 0x46CC */ f32 ka;
     /* 0x46D0 */ f32 kb;
-} FxHelix64bScratch_fxhelix64bplacen2;
+} FxHelix64bPlaceN2Scratch;
 
-static void fx_helix64b_place_n2(void* unused, FxHelix64bWork_fxhelix64bplacen2* w, FxHelix64bScratch_fxhelix64bplacen2* s)
+static void fx_helix64b_place_n2(void* unused, FxHelix64bPlaceN2Work* w, FxHelix64bPlaceN2Scratch* s)
 {
     f32 amp;
     f32 sb;

@@ -4,7 +4,7 @@
  * its seven points (fx_strip_quad, one width kd0, 0.3 times that on odd frames), the texture scrolling along
  * the stream by a quarter per segment, in the stream colour with the stream's alpha.
  */
-typedef struct FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5 {
+typedef struct FxOrbit64DrawR2R5Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x28];
@@ -14,16 +14,16 @@ typedef struct FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5 {
     /* 0x0CC */ u8 padCC[0xA7C];
     /* 0xB48 */ f32 kd0;
     /* 0xB4C */ u8 col[3];
-} FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5;
+} FxOrbit64DrawR2R5Work;
 
-typedef struct FxOrbit64Scratch_fxorbit64drawr2_fxorbit64drawr5 {
+typedef struct FxOrbit64DrawR2R5Scratch {
     /* 0x000 */ u8 pad0[0x42C];
     /* 0x42C */ Vec pts[40][7];
     /* 0x114C */ u8 pad114C[0x460];
     /* 0x15AC */ u8 alpha[40];
-} FxOrbit64Scratch_fxorbit64drawr2_fxorbit64drawr5;
+} FxOrbit64DrawR2R5Scratch;
 
-static void fx_orbit64_draw_r5(FxWaveHost230* host, FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5* w, FxOrbit64Scratch_fxorbit64drawr2_fxorbit64drawr5* s)
+static void fx_orbit64_draw_r5(FxWaveHost230* host, FxOrbit64DrawR2R5Work* w, FxOrbit64DrawR2R5Scratch* s)
 {
     FxQuad1C q;
     GfxOT* ot;

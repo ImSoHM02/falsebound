@@ -8,7 +8,7 @@
  * Same library body for N = 1 as fx_wave_ring (the sel loop, the point
  * counter from 7).
  */
-typedef struct FxWaveWork_fxwaveringr1 {
+typedef struct FxWaveRingR1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x674];
@@ -19,9 +19,9 @@ typedef struct FxWaveWork_fxwaveringr1 {
     /* 0x6B4 */ f32 amp2;
     /* 0x6B8 */ u8 pad6B8[0x1A];
     /* 0x6D2 */ u8 flag;
-} FxWaveWork_fxwaveringr1;
+} FxWaveRingR1Work;
 
-typedef struct FxWaveScratch_fxwaveringr1 {
+typedef struct FxWaveRingR1Scratch {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ Vec dst;
     /* 0x018 */ u8 pad18[0x429C - 0x18];
@@ -29,9 +29,9 @@ typedef struct FxWaveScratch_fxwaveringr1 {
     /* 0x42A8 */ Vec ring[1][64];
     /* 0x45A8 */ s32 live;
     /* 0x45AC */ u8 flag;
-} FxWaveScratch_fxwaveringr1;
+} FxWaveRingR1Scratch;
 
-static void fx_wave_ring_r1(FxWaveOuter* a, FxWaveWork_fxwaveringr1* w, FxWaveScratch_fxwaveringr1* s)
+static void fx_wave_ring_r1(FxWaveOuter* a, FxWaveRingR1Work* w, FxWaveRingR1Scratch* s)
 {
     f32 amp;
     f32 sb;

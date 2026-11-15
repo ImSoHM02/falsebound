@@ -3,7 +3,7 @@
  * A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10 form).
  * The position is copied from the work area's +0x14 (fx_band2b_place_r2 copies the scratch's).
  */
-typedef struct FxBand2bWork_fxband2bplacer2_fxband2bplacer3 {
+typedef struct FxBand2bPlaceR2R3Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Vec pos[1];            /* the effect position (the original copies this, not the scratch's) */
     /* 0x020 */ u8 pad20[0x1C];
@@ -15,16 +15,16 @@ typedef struct FxBand2bWork_fxband2bplacer2_fxband2bplacer3 {
     /* 0x224 */ s32 k74;
     /* 0x228 */ f32 k78;
     /* 0x22C */ s32 k7c[1];
-} FxBand2bWork_fxband2bplacer2_fxband2bplacer3;
+} FxBand2bPlaceR2R3Work;
 
-typedef struct FxBand2bScratch_fxband2bplacer2_fxband2bplacer3 {
+typedef struct FxBand2bPlaceR2R3Scratch {
     /* 0x000 */ u8 pad0[0x247C];
     /* 0x247C */ f32 zr[1];
     /* 0x2480 */ f32 sin_t[1][2][13];
     /* 0x24E8 */ f32 cos_t[1][2][13];
-} FxBand2bScratch_fxband2bplacer2_fxband2bplacer3;
+} FxBand2bPlaceR2R3Scratch;
 
-static void fx_band2b_place_r3(void* unused, FxBand2bWork_fxband2bplacer2_fxband2bplacer3* w, FxBand2bScratch_fxband2bplacer2_fxband2bplacer3* s)
+static void fx_band2b_place_r3(void* unused, FxBand2bPlaceR2R3Work* w, FxBand2bPlaceR2R3Scratch* s)
 {
     s32 off = 0;
     s32 j;

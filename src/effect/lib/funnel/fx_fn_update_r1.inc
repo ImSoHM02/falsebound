@@ -4,28 +4,28 @@
  * everything behind sits that much higher), and the whole aim, matrix and draw sequence of the first part runs
  * once per point of the list (the end point is the target). The light and the progress counters advance once.
  */
-struct FxFnRingsWork_fxfunnelrings2r1;
-struct FxFnLineWork_fxfunnelliner1;
-struct FxFnWork_fxfunnelmeshr1;
-struct FxFnLatticeWork_fxfunnellatticer1;
-struct FxFnLineDrawWork_fxfnlinedrawn4;
-struct FxFnBandDrawWork_fxfnbanddrawn3;
-struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5;
-struct FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5;
-struct FxLat5DrawWork_fxlattice5drawr1;
+struct FxFunnelRings2R1Work;
+struct FxFunnelLineR1Work;
+struct FxFunnelMeshR1Work;
+struct FxFunnelLatticeR1Work;
+struct FxFnlineDrawN4Work;
+struct FxFnbandDrawN3Work;
+struct FxFnhelixDrawN3N4N5Work;
+struct FxFnhelixDrawN4N5Scratch;
+struct FxLattice5DrawR1Work;
 struct FxShells2Work;
 struct FxShells2Scratch;
 struct FxFnRingsDrawWork_r1;
 static void fx_shells2_place(void* unused, struct FxShells2Work* w, struct FxShells2Scratch* s);
 static void fx_fnfl_rings_draw_r1(void* unused, struct FxFnRingsDrawWork_r1* w, FxFnRingsScratch* s);
-static void fx_funnel_rings2_r1(void* unused, struct FxFnRingsWork_fxfunnelrings2r1* w, FxFnRingsScratch* s);
-static void fx_funnel_line_r1(void* unused, struct FxFnLineWork_fxfunnelliner1* w, FxFnLineScratch* s);
-static void fx_funnel_mesh_r1(void* unused, struct FxFnWork_fxfunnelmeshr1* w, FxFnScratch* s);
-static void fx_funnel_lattice_r1(void* unused, struct FxFnLatticeWork_fxfunnellatticer1* w, FxFnLatticeScratch* s);
-static void fx_fnline_draw_n4(FxWaveHost230* host, struct FxFnLineDrawWork_fxfnlinedrawn4* w, FxFnLineScratch* s);
-static void fx_fnband_draw_n3(void* unused, struct FxFnBandDrawWork_fxfnbanddrawn3* w, FxFnScratch* s);
-static void fx_fnhelix_draw_n5(FxWaveHost230* host, struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5* w, struct FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5* s);
-static void fx_lattice5_draw_r1(FxWaveHost230* host, struct FxLat5DrawWork_fxlattice5drawr1* w, FxFnLatticeScratch* s);
+static void fx_funnel_rings2_r1(void* unused, struct FxFunnelRings2R1Work* w, FxFnRingsScratch* s);
+static void fx_funnel_line_r1(void* unused, struct FxFunnelLineR1Work* w, FxFnLineScratch* s);
+static void fx_funnel_mesh_r1(void* unused, struct FxFunnelMeshR1Work* w, FxFnScratch* s);
+static void fx_funnel_lattice_r1(void* unused, struct FxFunnelLatticeR1Work* w, FxFnLatticeScratch* s);
+static void fx_fnline_draw_n4(FxWaveHost230* host, struct FxFnlineDrawN4Work* w, FxFnLineScratch* s);
+static void fx_fnband_draw_n3(void* unused, struct FxFnbandDrawN3Work* w, FxFnScratch* s);
+static void fx_fnhelix_draw_n5(FxWaveHost230* host, struct FxFnhelixDrawN3N4N5Work* w, struct FxFnhelixDrawN4N5Scratch* s);
+static void fx_lattice5_draw_r1(FxWaveHost230* host, struct FxLattice5DrawR1Work* w, FxFnLatticeScratch* s);
 typedef struct FxFnUpdbWork {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Mtx view;
@@ -137,16 +137,16 @@ static void fx_fn_update_r1(FxWaveCtl* ctl, s32 unused, FxFnUpdbWork* w)
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->view);
-        fx_funnel_rings2_r1(ctl, (struct FxFnRingsWork_fxfunnelrings2r1*)w, (FxFnRingsScratch*)sp);
-        fx_funnel_line_r1(ctl, (struct FxFnLineWork_fxfunnelliner1*)w, (FxFnLineScratch*)sp);
-        fx_funnel_mesh_r1(ctl, (struct FxFnWork_fxfunnelmeshr1*)w, (FxFnScratch*)sp);
+        fx_funnel_rings2_r1(ctl, (struct FxFunnelRings2R1Work*)w, (FxFnRingsScratch*)sp);
+        fx_funnel_line_r1(ctl, (struct FxFunnelLineR1Work*)w, (FxFnLineScratch*)sp);
+        fx_funnel_mesh_r1(ctl, (struct FxFunnelMeshR1Work*)w, (FxFnScratch*)sp);
         fx_shells2_place(ctl, (struct FxShells2Work*)w, (struct FxShells2Scratch*)sp);
-        fx_funnel_lattice_r1(ctl, (struct FxFnLatticeWork_fxfunnellatticer1*)w, (FxFnLatticeScratch*)sp);
+        fx_funnel_lattice_r1(ctl, (struct FxFunnelLatticeR1Work*)w, (FxFnLatticeScratch*)sp);
         fx_fnfl_rings_draw_r1(ctl, (struct FxFnRingsDrawWork_r1*)w, (FxFnRingsScratch*)sp);
-        fx_fnline_draw_n4((FxWaveHost230*)ctl, (struct FxFnLineDrawWork_fxfnlinedrawn4*)w, (FxFnLineScratch*)sp);
-        fx_fnband_draw_n3(ctl, (struct FxFnBandDrawWork_fxfnbanddrawn3*)w, (FxFnScratch*)sp);
-        fx_fnhelix_draw_n5((FxWaveHost230*)ctl, (struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5*)w, (struct FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5*)sp);
-        fx_lattice5_draw_r1((FxWaveHost230*)ctl, (struct FxLat5DrawWork_fxlattice5drawr1*)w, (FxFnLatticeScratch*)sp);
+        fx_fnline_draw_n4((FxWaveHost230*)ctl, (struct FxFnlineDrawN4Work*)w, (FxFnLineScratch*)sp);
+        fx_fnband_draw_n3(ctl, (struct FxFnbandDrawN3Work*)w, (FxFnScratch*)sp);
+        fx_fnhelix_draw_n5((FxWaveHost230*)ctl, (struct FxFnhelixDrawN3N4N5Work*)w, (struct FxFnhelixDrawN4N5Scratch*)sp);
+        fx_lattice5_draw_r1((FxWaveHost230*)ctl, (struct FxLattice5DrawR1Work*)w, (FxFnLatticeScratch*)sp);
     }
     if (w->stage < 0x10000) {
         desc = desc_tpl;

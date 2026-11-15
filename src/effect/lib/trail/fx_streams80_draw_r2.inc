@@ -5,7 +5,7 @@
  * texture v runs down the stream by 32/128 per segment). The colour and the per-stream alpha are the same for
  * the whole stream; the sort depth is 4 times the depth of the strip's first point.
  */
-typedef struct FxStreams80Work_fxstreams80drawr2 {
+typedef struct FxStreams80DrawR2Work {
     /* 0x000 */ u8 pad0[0x8];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padC[0x4CC];
@@ -13,16 +13,16 @@ typedef struct FxStreams80Work_fxstreams80drawr2 {
     /* 0x598 */ u8 pad598[0xCC];
     /* 0x664 */ f32 width;
     /* 0x668 */ u8 col[3];
-} FxStreams80Work_fxstreams80drawr2;
+} FxStreams80DrawR2Work;
 
-typedef struct FxStreams80Scratch_fxstreams80drawr2 {
+typedef struct FxStreams80DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x1524];
     /* 0x1524 */ Vec pts[48][7];
     /* 0x24E4 */ u8 pad24E4[0x540];
     /* 0x2A24 */ u8 alpha[48];
-} FxStreams80Scratch_fxstreams80drawr2;
+} FxStreams80DrawR2Scratch;
 
-static void fx_streams80_draw_r2(FxWaveHost230* host, FxStreams80Work_fxstreams80drawr2* w, FxStreams80Scratch_fxstreams80drawr2* s)
+static void fx_streams80_draw_r2(FxWaveHost230* host, FxStreams80DrawR2Work* w, FxStreams80DrawR2Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

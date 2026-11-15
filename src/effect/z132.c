@@ -211,35 +211,35 @@ typedef struct Z132ColScratch {
     /* 0x1B64 */ u8 rest[0x1B68 - 0x1B64];
 } Z132ColScratch;
 
-struct FxOrbit64bWork_fxorbit64bplacer4;
-struct FxOrbit64bScratch_fxorbit64bplacer4;
-struct FxDiscTabWork_fxdisctablesplacer2;
-struct FxDiscTabScratch_fxdisctablesplacer2;
-struct FxBand2bWork_fxband2bplacer1;
-struct FxBand2bScratch_fxband2bplacer1;
-struct FxModel8Work_fxmodel8mtxr6;
-struct FxModel8Scratch_fxmodel8mtxr6;
-struct FxDiscDrawWork_fxdiscdrawr2;
-struct FxDiscDrawScratch_fxdiscdrawr2;
-struct FxFnScreenDrawWork_fxfnscreendrawr3;
-struct FxFnScreenScratch_fxfnscreendrawr3;
-struct FxMbWork_fxmbdrawr3;
-struct FxMbScratch_fxmbdrawr3;
-struct FxOrbit64cWork_fxorbit64cplacer3;
-struct FxOrbit64cScratch_fxorbit64cplacer3;
-static void fx_orbit64b_place_r4(void* unused, struct FxOrbit64bWork_fxorbit64bplacer4* w,
-                                 struct FxOrbit64bScratch_fxorbit64bplacer4* s);
-static void fx_disc_tables_place_r2(void* unused, struct FxDiscTabWork_fxdisctablesplacer2* w,
-                                    struct FxDiscTabScratch_fxdisctablesplacer2* s);
-static void fx_band2b_place_r1(void* unused, struct FxBand2bWork_fxband2bplacer1* w,
-                               struct FxBand2bScratch_fxband2bplacer1* s);
-static void fx_model8_mtx_r6(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr6* w, struct FxModel8Scratch_fxmodel8mtxr6* s);
-static void fx_disc_draw_r2(FxOrbView* view3d, struct FxDiscDrawWork_fxdiscdrawr2* w, void* sv);
-static void fx_fnscreen_draw_r3(void* unused, struct FxFnScreenDrawWork_fxfnscreendrawr3* w,
-                                struct FxFnScreenScratch_fxfnscreendrawr3* s);
-static void fx_mb_draw_r3(void* unused, struct FxMbWork_fxmbdrawr3* w, struct FxMbScratch_fxmbdrawr3* s);
-static void fx_orbit64c_place_r3(void* unused, struct FxOrbit64cWork_fxorbit64cplacer3* w,
-                                 struct FxOrbit64cScratch_fxorbit64cplacer3* s);
+struct FxOrbit64bPlaceR4Work;
+struct FxOrbit64bPlaceR4Scratch;
+struct FxDiscTablesPlaceR2Work;
+struct FxDiscTablesPlaceR2Scratch;
+struct FxBand2bPlaceR1Work;
+struct FxBand2bPlaceR1Scratch;
+struct FxModel8MtxR6Work;
+struct FxModel8MtxR6Scratch;
+struct FxDiscDrawR2Work;
+struct FxDiscDrawR2Scratch;
+struct FxFnscreenDrawR3Work;
+struct FxFnscreenDrawR3Scratch;
+struct FxMbDrawR3Work;
+struct FxMbDrawR3Scratch;
+struct FxOrbit64cPlaceR3Work;
+struct FxOrbit64cPlaceR3Scratch;
+static void fx_orbit64b_place_r4(void* unused, struct FxOrbit64bPlaceR4Work* w,
+                                 struct FxOrbit64bPlaceR4Scratch* s);
+static void fx_disc_tables_place_r2(void* unused, struct FxDiscTablesPlaceR2Work* w,
+                                    struct FxDiscTablesPlaceR2Scratch* s);
+static void fx_band2b_place_r1(void* unused, struct FxBand2bPlaceR1Work* w,
+                               struct FxBand2bPlaceR1Scratch* s);
+static void fx_model8_mtx_r6(FxWaveCtl* ctl, struct FxModel8MtxR6Work* w, struct FxModel8MtxR6Scratch* s);
+static void fx_disc_draw_r2(FxOrbView* view3d, struct FxDiscDrawR2Work* w, void* sv);
+static void fx_fnscreen_draw_r3(void* unused, struct FxFnscreenDrawR3Work* w,
+                                struct FxFnscreenDrawR3Scratch* s);
+static void fx_mb_draw_r3(void* unused, struct FxMbDrawR3Work* w, struct FxMbDrawR3Scratch* s);
+static void fx_orbit64c_place_r3(void* unused, struct FxOrbit64cPlaceR3Work* w,
+                                 struct FxOrbit64cPlaceR3Scratch* s);
 static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
 static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
 static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s);
@@ -490,14 +490,14 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbit64b_place_r4((Z132Ctl*)ctl, (struct FxOrbit64bWork_fxorbit64bplacer4*)w, (struct FxOrbit64bScratch_fxorbit64bplacer4*)&sc);
-    fx_disc_tables_place_r2((Z132Ctl*)ctl, (struct FxDiscTabWork_fxdisctablesplacer2*)w, (struct FxDiscTabScratch_fxdisctablesplacer2*)&sc);
-    fx_band2b_place_r1((Z132Ctl*)ctl, (struct FxBand2bWork_fxband2bplacer1*)w, (struct FxBand2bScratch_fxband2bplacer1*)&sc);
-    fx_model8_mtx_r6(ctl, (struct FxModel8Work_fxmodel8mtxr6*)w, (struct FxModel8Scratch_fxmodel8mtxr6*)&sc);
-    fx_disc_draw_r2((FxOrbView*)ctl, (struct FxDiscDrawWork_fxdiscdrawr2*)w, (struct FxDiscDrawScratch_fxdiscdrawr2*)&sc);
+    fx_orbit64b_place_r4((Z132Ctl*)ctl, (struct FxOrbit64bPlaceR4Work*)w, (struct FxOrbit64bPlaceR4Scratch*)&sc);
+    fx_disc_tables_place_r2((Z132Ctl*)ctl, (struct FxDiscTablesPlaceR2Work*)w, (struct FxDiscTablesPlaceR2Scratch*)&sc);
+    fx_band2b_place_r1((Z132Ctl*)ctl, (struct FxBand2bPlaceR1Work*)w, (struct FxBand2bPlaceR1Scratch*)&sc);
+    fx_model8_mtx_r6(ctl, (struct FxModel8MtxR6Work*)w, (struct FxModel8MtxR6Scratch*)&sc);
+    fx_disc_draw_r2((FxOrbView*)ctl, (struct FxDiscDrawR2Work*)w, (struct FxDiscDrawR2Scratch*)&sc);
     fx_orbit64b_draw_z132((Z132Ctl*)ctl, w, &sc);
-    fx_fnscreen_draw_r3((Z132Ctl*)ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr3*)w, (struct FxFnScreenScratch_fxfnscreendrawr3*)&sc);
-    fx_mb_draw_r3((Z132Ctl*)ctl, (struct FxMbWork_fxmbdrawr3*)w, (struct FxMbScratch_fxmbdrawr3*)&sc);
+    fx_fnscreen_draw_r3((Z132Ctl*)ctl, (struct FxFnscreenDrawR3Work*)w, (struct FxFnscreenDrawR3Scratch*)&sc);
+    fx_mb_draw_r3((Z132Ctl*)ctl, (struct FxMbDrawR3Work*)w, (struct FxMbDrawR3Scratch*)&sc);
     w->src = ctl->dst;
     for (k = 0; k < 2; k++) {
         w->line = k;
@@ -709,7 +709,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 /* fx_scr80_orbit_draw at the beam's offsets: 32 streams of 8 segments (fx_orbit64b_place_r4), every strip sorted with key 0. */
 static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
 {
-    FxOrbit64bScratch_fxorbit64bplacer4* s = (FxOrbit64bScratch_fxorbit64bplacer4*)sv;
+    FxOrbit64bPlaceR4Scratch* s = (FxOrbit64bPlaceR4Scratch*)sv;
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
@@ -1124,7 +1124,7 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
     }
-    fx_orbit64c_place_r3((Z132Ctl*)ctl, (struct FxOrbit64cWork_fxorbit64cplacer3*)w, (struct FxOrbit64cScratch_fxorbit64cplacer3*)&sc);
+    fx_orbit64c_place_r3((Z132Ctl*)ctl, (struct FxOrbit64cPlaceR3Work*)w, (struct FxOrbit64cPlaceR3Scratch*)&sc);
     fx_strands32_place_z132b((Z132Ctl*)ctl, w, &sc);
     fx_orbit64b_draw_z132b((Z132Ctl*)ctl, w, &sc);
     fx_streams32_draw_z132b((Z132Ctl*)ctl, w, &sc);

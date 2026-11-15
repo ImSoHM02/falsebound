@@ -5,7 +5,7 @@
  * ends, the end moved by a wobble offset (radius k on two fixed angle steps per pulse). A pulse beyond 0x3000 sets the
  * flag. Past the limit the pulse wraps (or, once the effect time passes 0xFFFD, stays at the limit).
  */
-typedef struct FxPulses4Work_fxpulses4stepr1 {
+typedef struct FxPulses4StepR1Work {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ s32 frame;
     /* 0x010 */ u8 pad10[0x80];
@@ -21,9 +21,9 @@ typedef struct FxPulses4Work_fxpulses4stepr1 {
     /* 0x281C */ f32 k;
     /* 0x2820 */ s16 rate;
     /* 0x2822 */ s16 lap;
-} FxPulses4Work_fxpulses4stepr1;
+} FxPulses4StepR1Work;
 
-static void fx_pulses4_step_r1(void* unused, FxPulses4Work_fxpulses4stepr1* w, void* scratch)
+static void fx_pulses4_step_r1(void* unused, FxPulses4StepR1Work* w, void* scratch)
 {
     f32 zero = 0.0f;
     s32 lim = w->lap + 0x4000;

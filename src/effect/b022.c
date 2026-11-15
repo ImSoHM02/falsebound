@@ -115,14 +115,14 @@ typedef struct B022Scratch {
     /* 0x4738 */ f32 w_r[6];
 } B022Scratch;
 
-struct FxRiteWork_fxriteudrawr1;
-struct FxRiteScratch_fxriteudrawr1;
-struct FxWaveHost230_fxlattice5drawr2;
-struct FxLat5DrawWork_fxlattice5drawr2;
-struct FxFnLatticeScratch_fxlattice5drawr2;
-static void fx_rite_u_draw_r1(FxWaveHost* host, struct FxRiteWork_fxriteudrawr1* w, struct FxRiteScratch_fxriteudrawr1* s);
-static void fx_lattice5_draw_r2(struct FxWaveHost230_fxlattice5drawr2* host, struct FxLat5DrawWork_fxlattice5drawr2* w,
-                                struct FxFnLatticeScratch_fxlattice5drawr2* s);
+struct FxRiteUDrawR1Work;
+struct FxRiteUDrawR1Scratch;
+struct FxLattice5DrawR2Host;
+struct FxLattice5DrawR2Work;
+struct FxLattice5DrawR2Scratch;
+static void fx_rite_u_draw_r1(FxWaveHost* host, struct FxRiteUDrawR1Work* w, struct FxRiteUDrawR1Scratch* s);
+static void fx_lattice5_draw_r2(struct FxLattice5DrawR2Host* host, struct FxLattice5DrawR2Work* w,
+                                struct FxLattice5DrawR2Scratch* s);
 static void fx_b022_u_place(void* unused, B022Fx* w, B022Scratch* s);
 static void fx_b022_column_place(void* unused, B022Fx* w, B022Scratch* s);
 static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s);
@@ -176,11 +176,11 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     fx_b022_lattice_place(ctl, w, &sc);
     fx_b022_ring_place(ctl, w, &sc);
     fx_b022_helix_place(ctl, w, &sc);
-    fx_rite_u_draw_r1((FxWaveHost*)ctl, (struct FxRiteWork_fxriteudrawr1*)w, (struct FxRiteScratch_fxriteudrawr1*)&sc);
+    fx_rite_u_draw_r1((FxWaveHost*)ctl, (struct FxRiteUDrawR1Work*)w, (struct FxRiteUDrawR1Scratch*)&sc);
     fx_b022_column_draw(ctl, w, &sc);
     fx_b022_disc_draw(ctl, w, &sc);
-    fx_lattice5_draw_r2((struct FxWaveHost230_fxlattice5drawr2*)ctl, (struct FxLat5DrawWork_fxlattice5drawr2*)w,
-                        (struct FxFnLatticeScratch_fxlattice5drawr2*)&sc);
+    fx_lattice5_draw_r2((struct FxLattice5DrawR2Host*)ctl, (struct FxLattice5DrawR2Work*)w,
+                        (struct FxLattice5DrawR2Scratch*)&sc);
     fx_b022_ring_draw(ctl, w, &sc);
     fx_b022_helix_draw(ctl, w, &sc);
     if (w->stage >= 0) {

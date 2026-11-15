@@ -9,7 +9,7 @@
  */
 #define FX_ABS(x) ((x) >= 0.0f ? (x) : -(x))
 
-typedef struct FxGridWork_fxgrid24placen2 {
+typedef struct FxGrid24PlaceN2Work {
     /* 0x000 */ u8 pad0[0xB2C];
     /* 0xB2C */ s32 row_prog[24];
     /* 0xB8C */ u8 padB8C[0x4];
@@ -26,9 +26,9 @@ typedef struct FxGridWork_fxgrid24placen2 {
     /* 0x17AC */ f32 g_y;
     /* 0x17B0 */ u8 pad17B0[0x3];
     /* 0x17B3 */ u8 g_alpha;
-} FxGridWork_fxgrid24placen2;
+} FxGrid24PlaceN2Work;
 
-typedef struct FxGridScratch_fxgrid24placen2 {
+typedef struct FxGrid24PlaceN2Scratch {
     /* 0x000 */ u8 pad0[0xF08];
     /* 0xF08 */ Vec row_pos[24];
     /* 0x1028 */ f32 row_y[24];
@@ -36,9 +36,9 @@ typedef struct FxGridScratch_fxgrid24placen2 {
     /* 0x10A0 */ Vec pos[24][16];
     /* 0x22A0 */ f32 y[24][16];
     /* 0x28A0 */ u8 alpha[24][16];
-} FxGridScratch_fxgrid24placen2;
+} FxGrid24PlaceN2Scratch;
 
-static void fx_grid24_place_n2(FxGridTop* top, FxGridWork_fxgrid24placen2* w, FxGridScratch_fxgrid24placen2* s)
+static void fx_grid24_place_n2(FxGridTop* top, FxGrid24PlaceN2Work* w, FxGrid24PlaceN2Scratch* s)
 {
     Vec c;
     Vec off;

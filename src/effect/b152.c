@@ -155,13 +155,13 @@ static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s);
 static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
 static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s);
 
-struct FxRiteWork_fxritevplacer1;
-struct FxRiteScratch_fxritevplacer1;
-struct FxFnLatticeWork_fxfunnellatticer3;
-struct FxFnLatticeScratch_fxfunnellatticer3;
-static void fx_rite_v_place_r1(void* unused, struct FxRiteWork_fxritevplacer1* w, struct FxRiteScratch_fxritevplacer1* s);
-static void fx_funnel_lattice_r3(void* unused, struct FxFnLatticeWork_fxfunnellatticer3* w,
-                                 struct FxFnLatticeScratch_fxfunnellatticer3* s);
+struct FxRiteVPlaceR1Work;
+struct FxRiteVPlaceR1Scratch;
+struct FxFunnelLatticeR3Work;
+struct FxFunnelLatticeR3Scratch;
+static void fx_rite_v_place_r1(void* unused, struct FxRiteVPlaceR1Work* w, struct FxRiteVPlaceR1Scratch* s);
+static void fx_funnel_lattice_r3(void* unused, struct FxFunnelLatticeR3Work* w,
+                                 struct FxFunnelLatticeR3Scratch* s);
 
 /*
  * Start state (fx_rite_init_b152): loads three textures (5 when one is missing, else 0), resets the
@@ -378,9 +378,9 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     fx_rite_u_place_b152(ctl, w, &sc);
     fx_rite_l_place_b152(ctl, w, &sc);
     fx_rite_b_place_b152(ctl, w, &sc);
-    fx_rite_v_place_r1(ctl, (struct FxRiteWork_fxritevplacer1*)w, (struct FxRiteScratch_fxritevplacer1*)&sc);
+    fx_rite_v_place_r1(ctl, (struct FxRiteVPlaceR1Work*)w, (struct FxRiteVPlaceR1Scratch*)&sc);
     fx_rite_w_place_b152(ctl, w, &sc);
-    fx_funnel_lattice_r3(ctl, (struct FxFnLatticeWork_fxfunnellatticer3*)w, (struct FxFnLatticeScratch_fxfunnellatticer3*)&sc);
+    fx_funnel_lattice_r3(ctl, (struct FxFunnelLatticeR3Work*)w, (struct FxFunnelLatticeR3Scratch*)&sc);
     if (0.0f < w->rmax_u && w->prog_u > 0 && w->prog_u < 0x8000) {
         fx_rite_u_draw_b152(ctl, w, &sc);
     }

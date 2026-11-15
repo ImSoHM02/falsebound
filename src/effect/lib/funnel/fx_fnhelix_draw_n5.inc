@@ -7,7 +7,7 @@
  * (fx_strip_quad; widths k12c[j] / k134[j] times the helix progress), the colour running from colour A (with the
  * helix alpha) at the origin to colour B (alpha 0) at the point.
  */
-typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5 {
+typedef struct FxFnhelixDrawN3N4N5Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x58];
@@ -21,16 +21,16 @@ typedef struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5
     /* 0x158 */ f32 k12c[2];
     /* 0x160 */ f32 k134[2];
     /* 0x168 */ u8 cw[6][2];
-} FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5;
+} FxFnhelixDrawN3N4N5Work;
 
-typedef struct FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5 {
+typedef struct FxFnhelixDrawN4N5Scratch {
     /* 0x000 */ u8 pad0[0x690];
     /* 0x690 */ Vec org[2];
     /* 0x6A8 */ Vec pts[2][64];
     /* 0xCA8 */ u8 alpha[2];
-} FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5;
+} FxFnhelixDrawN4N5Scratch;
 
-static void fx_fnhelix_draw_n5(FxWaveHost230* host, FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4_fxfnhelixdrawn5* w, FxFnHelixScratch_fxfnhelixdrawn4_fxfnhelixdrawn5* s)
+static void fx_fnhelix_draw_n5(FxWaveHost230* host, FxFnhelixDrawN3N4N5Work* w, FxFnhelixDrawN4N5Scratch* s)
 {
     FxQuadT q;
     f32 zr[2];

@@ -3,7 +3,7 @@
  * vector (the seven points of a stream are the offsets themselves), 40 streams (the work area's tables sit at
  * +0x9FC and +0xA9C), the glow size is always 4.
  */
-typedef struct FxOrbit64bWork_fxorbit64bplacer5 {
+typedef struct FxOrbit64bPlaceR5Work {
     /* 0x000 */ u8 pad0[0x9E0];
     /* 0x9E0 */ s32 k2218;
     /* 0x9E4 */ s32 k2224;
@@ -15,16 +15,16 @@ typedef struct FxOrbit64bWork_fxorbit64bplacer5 {
     /* 0xB44 */ f32 k2454;
     /* 0xB48 */ u8 padB48[7];
     /* 0xB4F */ u8 amax;
-} FxOrbit64bWork_fxorbit64bplacer5;
+} FxOrbit64bPlaceR5Work;
 
-typedef struct FxOrbit64bScratch_fxorbit64bplacer5 {
+typedef struct FxOrbit64bPlaceR5Scratch {
     /* 0x000 */ u8 pad0[0x42C];
     /* 0x42C */ Vec pts[40][7];
     /* 0x114C */ f32 size[40][7];
     /* 0x15AC */ u8 alpha[40];
-} FxOrbit64bScratch_fxorbit64bplacer5;
+} FxOrbit64bPlaceR5Scratch;
 
-static void fx_orbit64b_place_r5(void* unused, FxOrbit64bWork_fxorbit64bplacer5* w, FxOrbit64bScratch_fxorbit64bplacer5* s)
+static void fx_orbit64b_place_r5(void* unused, FxOrbit64bPlaceR5Work* w, FxOrbit64bPlaceR5Scratch* s)
 {
     f32 sc = (w->k2454 * (f32)w->k2218) / (f32)w->k2224;
     s32 i;

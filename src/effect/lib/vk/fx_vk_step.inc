@@ -24,14 +24,14 @@ static inline void fx_vk_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
     ctl->rz = 0;
 }
 
-struct FxVolleyWork_fxvolleyplacer1;
-struct FxVolleyWork_fxvolleytrailplacer1;
-struct FxVolleyWork_fxvolleydiscdrawr1;
-struct FxVolleyWork_fxvolleytraildrawr1;
-static void fx_volley_place_r1(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleyplacer1* w, FxVolleyScratch* sc);
-static void fx_volley_trail_place_r1(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleytrailplacer1* w, FxVolleyScratch* sc);
-static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleydiscdrawr1* w, FxVolleyScratch* sc);
-static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleytraildrawr1* w, FxVolleyScratch* sc);
+struct FxVolleyPlaceR1Work;
+struct FxVolleyTrailPlaceR1Work;
+struct FxVolleyDiscDrawR1Work;
+struct FxVolleyTrailDrawR1Work;
+static void fx_volley_place_r1(FxWaveCtl* ctl, struct FxVolleyPlaceR1Work* w, FxVolleyScratch* sc);
+static void fx_volley_trail_place_r1(FxWaveCtl* ctl, struct FxVolleyTrailPlaceR1Work* w, FxVolleyScratch* sc);
+static void fx_volley_disc_draw_r1(FxWaveCtl* ctl, struct FxVolleyDiscDrawR1Work* w, FxVolleyScratch* sc);
+static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, struct FxVolleyTrailDrawR1Work* w, FxVolleyScratch* sc);
 static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc);
 static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s);
 static void fx_vk_pairs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s);

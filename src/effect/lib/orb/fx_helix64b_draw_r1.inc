@@ -5,15 +5,15 @@
  * the scratch), the colour running from colour A (with the helix alpha) at the origin to colour B (alpha 0) at
  * the point.
  */
-typedef struct FxHelix64bDrawWork_fxhelix64bdrawr1 {
+typedef struct FxHelix64bDrawR1Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0xE88];
     /* 0xE90 */ u8 ca[3];
     /* 0xE93 */ u8 cb[3];
-} FxHelix64bDrawWork_fxhelix64bdrawr1;
+} FxHelix64bDrawR1Work;
 
-typedef struct FxHelix64bScratch_fxhelix64bdrawr1 {
+typedef struct FxHelix64bDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x3E88];
     /* 0x3E88 */ Vec org;
     /* 0x3E94 */ Vec pts[64];
@@ -22,9 +22,9 @@ typedef struct FxHelix64bScratch_fxhelix64bdrawr1 {
     /* 0x4199 */ u8 pad4199[0x3];
     /* 0x419C */ f32 ka;
     /* 0x41A0 */ f32 kb;
-} FxHelix64bScratch_fxhelix64bdrawr1;
+} FxHelix64bDrawR1Scratch;
 
-static void fx_helix64b_draw_r1(FxWaveHost230* host, FxHelix64bDrawWork_fxhelix64bdrawr1* w, FxHelix64bScratch_fxhelix64bdrawr1* s)
+static void fx_helix64b_draw_r1(FxWaveHost230* host, FxHelix64bDrawR1Work* w, FxHelix64bDrawR1Scratch* s)
 {
     FxQuadT q;
     Vec out[4];

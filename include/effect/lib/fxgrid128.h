@@ -70,11 +70,11 @@ typedef struct FxGrid128Scratch {
 } FxGrid128Scratch;
 
 /* Callees of the update, defined after it (the grid's place body keeps its own views of the areas). */
-struct FxGridWork_fxgrid24placer2;
-struct FxGridScratch_fxgrid24placer2;
+struct FxGrid24PlaceR2Work;
+struct FxGrid24PlaceR2Scratch;
 static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scratch* s);
 static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128Scratch* s);
-static void fx_grid24_place_r2(FxGridTop* top, struct FxGridWork_fxgrid24placer2* w, struct FxGridScratch_fxgrid24placer2* s);
+static void fx_grid24_place_r2(FxGridTop* top, struct FxGrid24PlaceR2Work* w, struct FxGrid24PlaceR2Scratch* s);
 static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid128Scratch* s);
 
 

@@ -4,12 +4,12 @@
  * 0: the helix centre is moved to view space and a band of 24 quads between the two radii is drawn, from
  * nothing outside to colour A (with the helix alpha) inside. The depth is biased by 1.
  */
-typedef struct FxWaveHost230_fxlattice5drawr2 {
+typedef struct FxLattice5DrawR2Host {
     /* 0x000 */ u8 pad0[0x290];
     /* 0x290 */ Mtx view;
-} FxWaveHost230_fxlattice5drawr2;
+} FxLattice5DrawR2Host;
 
-typedef struct FxLat5DrawWork_fxlattice5drawr2 {
+typedef struct FxLattice5DrawR2Work {
     /* 0x000 */ u8 pad0[0x134];
     /* 0x134 */ u8 c1[6];
     /* 0x13A */ u8 c2[6];
@@ -19,17 +19,17 @@ typedef struct FxLat5DrawWork_fxlattice5drawr2 {
     /* 0x152 */ u8 c6[6];
     /* 0x158 */ u8 pad158[0xC];
     /* 0x164 */ s32 prog[6];
-} FxLat5DrawWork_fxlattice5drawr2;
+} FxLattice5DrawR2Work;
 
-typedef struct FxFnLatticeScratch_fxlattice5drawr2 {
+typedef struct FxLattice5DrawR2Scratch {
     /* 0x000 */ u8 pad0[0x34];
     /* 0x034 */ Vec org[6];
     /* 0x07C */ f32 sin_tab[6][2][25];
     /* 0x52C */ f32 cos_tab[6][2][25];
     /* 0x9DC */ u8 alpha[6];
-} FxFnLatticeScratch_fxlattice5drawr2;
+} FxLattice5DrawR2Scratch;
 
-static void fx_lattice5_draw_r2(FxWaveHost230_fxlattice5drawr2* host, FxLat5DrawWork_fxlattice5drawr2* w, FxFnLatticeScratch_fxlattice5drawr2* s)
+static void fx_lattice5_draw_r2(FxLattice5DrawR2Host* host, FxLattice5DrawR2Work* w, FxLattice5DrawR2Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;

@@ -55,8 +55,8 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
     fx_orbs64_place_a_r1(ctl, (struct FxOrbs64WorkR1*)w, (struct FxOrbs64ScratchR1*)sp);
     fx_orbs64_place_b_r1(ctl, (struct FxOrbs64WorkR2*)w, (struct FxOrbs64ScratchR2*)sp);
     fx_trail_place_p1(ctl, (struct FxTrailPlaceWork*)w, (struct FxTrailPlaceScratch*)sp);
-    fx_swarm40_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm40DrawWork_fxswarm40drawr2*)w, (struct FxFn40Scratch_fxswarm40drawr2*)sp);
-    fx_swarm128f_draw_t1((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawt1*)w, (struct FxSwarm128fScratch_fxswarm128fdrawt1*)sp);
+    fx_swarm40_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm40DrawR2Work*)w, (struct FxSwarm40DrawR2Scratch*)sp);
+    fx_swarm128f_draw_t1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawT1Work*)w, (struct FxSwarm128fDrawT1Scratch*)sp);
     fx_trail_draw_p1((FxWaveHost230*)ctl, (struct FxTrailDrawWork*)w, (struct FxTrailDrawScratch*)sp);
     gfx_queue_tex_capture(3, ot, 0);
     for (i = 0; i < 32; i++) {

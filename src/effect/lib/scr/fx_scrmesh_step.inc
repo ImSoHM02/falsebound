@@ -33,8 +33,8 @@ struct FxSwarm128bScratch;
 struct FxModel8Work;
 struct FxModel8Scratch;
 struct FxModel8DrawWork;
-struct FxSwarm128DrawWork_fxswarm128drawr3;
-struct FxSwarm128Scratch_fxswarm128drawr3;
+struct FxSwarm128DrawR3Work;
+struct FxSwarm128DrawR3Scratch;
 struct FxScrBandWork;
 struct FxScrBandScratch;
 struct FxScrGridWork;
@@ -50,8 +50,8 @@ static void fx_scrband_draw(FxWaveHost230* host, struct FxScrBandWork* w, struct
 static void fx_helix64_draw(FxWaveHost230* host, struct FxHelix64DrawWork* w, struct FxHelix64Scratch* s);
 static void fx_orbit64b_draw(FxWaveHost230* host, struct FxOrbit64bDrawWork* w, struct FxOrbit64bScratch* s);
 static void fx_swarm128_draw(FxWaveHost230* host, struct FxSwarm128DrawWork* w, struct FxSwarm128Scratch* s);
-static void fx_swarm128_draw_r3(FxWaveHost230* host, struct FxSwarm128DrawWork_fxswarm128drawr3* w,
-                                struct FxSwarm128Scratch_fxswarm128drawr3* s);
+static void fx_swarm128_draw_r3(FxWaveHost230* host, struct FxSwarm128DrawR3Work* w,
+                                struct FxSwarm128DrawR3Scratch* s);
 static void fx_model8_draw(void* unused, struct FxModel8DrawWork* w, struct FxModel8Scratch* s);
 static void fx_scrgrid_draw(void* unused, struct FxScrGridWork* w, struct FxScrGridScratch* s);
 
@@ -114,8 +114,8 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     fx_helix64_draw((FxWaveHost230*)ctl, (struct FxHelix64DrawWork*)w, (struct FxHelix64Scratch*)&sc);
     fx_orbit64b_draw((FxWaveHost230*)ctl, (struct FxOrbit64bDrawWork*)w, (struct FxOrbit64bScratch*)&sc);
     fx_swarm128_draw((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork*)w, (struct FxSwarm128Scratch*)&sc);
-    fx_swarm128_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork_fxswarm128drawr3*)w,
-                        (struct FxSwarm128Scratch_fxswarm128drawr3*)&sc);
+    fx_swarm128_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128DrawR3Work*)w,
+                        (struct FxSwarm128DrawR3Scratch*)&sc);
     fx_model8_draw(ctl, (struct FxModel8DrawWork*)w, (struct FxModel8Scratch*)&sc);
     fx_scrgrid_draw(ctl, (struct FxScrGridWork*)w, (struct FxScrGridScratch*)&sc);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->prio));

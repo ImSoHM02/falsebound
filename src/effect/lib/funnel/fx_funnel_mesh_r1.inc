@@ -5,16 +5,16 @@
  * (t7c - t84) / 16384 (clamped the same way); the points of a row are
  * on a circle of radius rc4, 8 steps of 45 degrees (the last repeats the first).
  */
-typedef struct FxFnWork_fxfunnelmeshr1 {
+typedef struct FxFunnelMeshR1Work {
     /* 0x000 */ u8 pad0[0xA8];
     /* 0x0A8 */ s32 t7c;
     /* 0x0AC */ u8 padAC[0x4];
     /* 0x0B0 */ s32 t84;
     /* 0x0B4 */ u8 padB4[0x3C];
     /* 0x0F0 */ f32 rc4;
-} FxFnWork_fxfunnelmeshr1;
+} FxFunnelMeshR1Work;
 
-static void fx_funnel_mesh_r1(void* unused, FxFnWork_fxfunnelmeshr1* w, FxFnScratch* s)
+static void fx_funnel_mesh_r1(void* unused, FxFunnelMeshR1Work* w, FxFnScratch* s)
 {
     s32 t;
     s32 u;

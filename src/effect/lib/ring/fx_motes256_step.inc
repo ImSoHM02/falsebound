@@ -6,9 +6,9 @@
  * source and counts a lap while the effect runs (mode below 0xFFFF) and otherwise stops there and counts as
  * done; with all 256 done the effect is over (mode 0x10000).
  */
-struct FxWaveHost230_fxpartdrawr1;
-struct FxPartWork_fxpartdrawr1;
-static void fx_part_draw_r1(struct FxWaveHost230_fxpartdrawr1* host, struct FxPartWork_fxpartdrawr1* w, FxPartScratch* s);
+struct FxPartDrawR1Host;
+struct FxPartDrawR1Work;
+static void fx_part_draw_r1(struct FxPartDrawR1Host* host, struct FxPartDrawR1Work* w, FxPartScratch* s);
 
 static inline void fx_motes256_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
 {
@@ -47,7 +47,7 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
     }
     fx_beam_mtx(ctl);
     fx_motes256b_place((FxMotes256bHost*)ctl, w, &sc);
-    fx_part_draw_r1((struct FxWaveHost230_fxpartdrawr1*)ctl, (struct FxPartWork_fxpartdrawr1*)w, (FxPartScratch*)&sc);
+    fx_part_draw_r1((struct FxPartDrawR1Host*)ctl, (struct FxPartDrawR1Work*)w, (FxPartScratch*)&sc);
     for (i = 0; i < 256; i++) {
         if (0xFFFF <= w->mode && w->prog[i] < 0) {
             w->prog[i] = 0x4000;

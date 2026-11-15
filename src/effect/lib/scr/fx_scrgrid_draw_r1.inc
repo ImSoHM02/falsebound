@@ -7,7 +7,7 @@
  * lookup coordinates from fx_quad_screen_uv; the colour is w->rgb with the alpha of w->alpha[i] (inner edge)
  * and w->alpha[i + 1] (outer edge).
  */
-typedef struct FxScrGridWork_fxscrgriddrawr1 {
+typedef struct FxScrgridDrawR1Work {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ GameTexBuf* tex;
     /* 0x0008 */ u8 pad8[0x14 - 0x8];
@@ -22,14 +22,14 @@ typedef struct FxScrGridWork_fxscrgriddrawr1 {
     /* 0x21D4 */ u8 alpha[17];
     /* 0x21E5 */ u8 pad21E5[0x2610 - 0x21E5];
     /* 0x2610 */ s32 flag;
-} FxScrGridWork_fxscrgriddrawr1;
+} FxScrgridDrawR1Work;
 
-typedef struct FxScrGridScratch_fxscrgriddrawr1 {
+typedef struct FxScrgridDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec pt;
-} FxScrGridScratch_fxscrgriddrawr1;
+} FxScrgridDrawR1Scratch;
 
-static void fx_scrgrid_draw_r1(void* unused, FxScrGridWork_fxscrgriddrawr1* w, FxScrGridScratch_fxscrgriddrawr1* s)
+static void fx_scrgrid_draw_r1(void* unused, FxScrgridDrawR1Work* w, FxScrgridDrawR1Scratch* s)
 {
     FxQuadT q;
     GfxPrim dead;

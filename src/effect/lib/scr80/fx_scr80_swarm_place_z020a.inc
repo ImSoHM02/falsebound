@@ -8,7 +8,7 @@
  * to a point in the scratch (offset 4); a per-spark flag widens the shell radius (k3dc0 + k3dc4 * k3dc8 * sin instead
  * of k3dc0 + k3dc4 * sin) and doubles the base of the size wobble (2 k3dd0 instead of k3dd0).
  */
-typedef struct FxScr80SwarmWork_fxscr80swarmplacez020a {
+typedef struct FxScr80SwarmPlaceZ020aWork {
     /* 0x000 */ u8 pad0[0xC4];
     /* 0x0C4 */ Vec dst;
     /* 0x0D0 */ u8 padD0[0x74];
@@ -27,9 +27,9 @@ typedef struct FxScr80SwarmWork_fxscr80swarmplacez020a {
     /* 0x4210 */ f32 k3dd4;
     /* 0x4214 */ u8 pad4214[0x3];
     /* 0x4217 */ u8 amax;
-} FxScr80SwarmWork_fxscr80swarmplacez020a;
+} FxScr80SwarmPlaceZ020aWork;
 
-typedef struct FxScr80SwarmScratch_fxscr80swarmplacez020a {
+typedef struct FxScr80SwarmPlaceZ020aScratch {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec start;
     /* 0x010 */ u8 pad10[0x2240];
@@ -37,9 +37,9 @@ typedef struct FxScr80SwarmScratch_fxscr80swarmplacez020a {
     /* 0x26D0 */ Vec pts2[96];
     /* 0x2B50 */ f32 size[96];
     /* 0x2CD0 */ u8 alpha[96];
-} FxScr80SwarmScratch_fxscr80swarmplacez020a;
+} FxScr80SwarmPlaceZ020aScratch;
 
-static void fx_scr80_swarm_place_z020a(void* unused, FxScr80SwarmWork_fxscr80swarmplacez020a* w, FxScr80SwarmScratch_fxscr80swarmplacez020a* s)
+static void fx_scr80_swarm_place_z020a(void* unused, FxScr80SwarmPlaceZ020aWork* w, FxScr80SwarmPlaceZ020aScratch* s)
 {
     f32 zero = 0.0f;
     s32 i;

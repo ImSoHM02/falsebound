@@ -6,7 +6,7 @@
  * 0x8358 further round), the glow size is k518 + k51C * sin(r) and the alpha is constant until r reaches 0x2000,
  * then fades.
  */
-typedef struct FxPairs160Work_fxpairs160placer1 {
+typedef struct FxPairs160PlaceR1Work {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ Vec pos;
     /* 0x030 */ u8 pad30[0x1C];
@@ -24,17 +24,17 @@ typedef struct FxPairs160Work_fxpairs160placer1 {
     /* 0x5E4 */ f32 k51C;
     /* 0x5E8 */ u8 pad5E8[0x7];
     /* 0x5EF */ u8 amax;
-} FxPairs160Work_fxpairs160placer1;
+} FxPairs160PlaceR1Work;
 
-typedef struct FxPairs160Scratch_fxpairs160placer1 {
+typedef struct FxPairs160PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x57D4];
     /* 0x57D4 */ Vec pts1[96];
     /* 0x5C54 */ f32 size[96];
     /* 0x5DD4 */ u8 alpha[96];
     /* 0x5E34 */ Vec pts2[96];
-} FxPairs160Scratch_fxpairs160placer1;
+} FxPairs160PlaceR1Scratch;
 
-static void fx_pairs160_place_r1(void* unused, FxPairs160Work_fxpairs160placer1* w, FxPairs160Scratch_fxpairs160placer1* s)
+static void fx_pairs160_place_r1(void* unused, FxPairs160PlaceR1Work* w, FxPairs160PlaceR1Scratch* s)
 {
     s32 d;
     s32 t;

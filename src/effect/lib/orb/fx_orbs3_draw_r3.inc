@@ -7,7 +7,7 @@
  * depends on the orb number and the frame, and sorted by depth minus the size. `view3d` supplies the view
  * matrix (+0x230).
  */
-typedef struct FxOrbs3Work_fxorbs3drawr3 {
+typedef struct FxOrbs3DrawR3Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex0;
     /* 0x008 */ GameTexBuf* tex1;
@@ -22,17 +22,17 @@ typedef struct FxOrbs3Work_fxorbs3drawr3 {
     /* 0x2C67 */ u8 pad2C67;
     /* 0x2C68 */ u8 col2[3];
     /* 0x2C6B */ u8 col2_max;
-} FxOrbs3Work_fxorbs3drawr3;
+} FxOrbs3DrawR3Work;
 
-typedef struct FxOrbs3Scratch_fxorbs3drawr3 {
+typedef struct FxOrbs3DrawR3Scratch {
     /* 0x000 */ u8 pad0[0x2DD0];
     /* 0x2DD0 */ Vec pos[96];
     /* 0x3250 */ f32 size[96];
     /* 0x33D0 */ u8 alpha1[96];
     /* 0x3430 */ u8 alpha2[96];
-} FxOrbs3Scratch_fxorbs3drawr3;
+} FxOrbs3DrawR3Scratch;
 
-static void fx_orbs3_draw_r3(FxOrbView* view3d, FxOrbs3Work_fxorbs3drawr3* w, FxOrbs3Scratch_fxorbs3drawr3* s)
+static void fx_orbs3_draw_r3(FxOrbView* view3d, FxOrbs3DrawR3Work* w, FxOrbs3DrawR3Scratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;

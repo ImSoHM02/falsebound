@@ -4,7 +4,7 @@
  * centre and the direction vector sit at the start of the scratch (the points are first set to the direction
  * scaled by the progress, then overwritten by centre plus offset), the stream alpha fades over 4096.
  */
-typedef struct FxOrbit64cWork_fxorbit64cplacer1 {
+typedef struct FxOrbit64cPlaceR1Work {
     /* 0x000 */ u8 pad0[0xC0];
     /* 0x0C0 */ s32 prog[96];
     /* 0x240 */ s32 laps[96];
@@ -13,9 +13,9 @@ typedef struct FxOrbit64cWork_fxorbit64cplacer1 {
     /* 0x3C8 */ f32 k240;
     /* 0x3CC */ u8 pad3CC[0x7];
     /* 0x3D3 */ u8 amax;
-} FxOrbit64cWork_fxorbit64cplacer1;
+} FxOrbit64cPlaceR1Work;
 
-typedef struct FxOrbit64cScratch_fxorbit64cplacer1 {
+typedef struct FxOrbit64cPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ Vec center;
     /* 0x018 */ Vec dir;
@@ -23,9 +23,9 @@ typedef struct FxOrbit64cScratch_fxorbit64cplacer1 {
     /* 0xACC */ Vec pts[96][7];
     /* 0x2A4C */ f32 size[96][7];
     /* 0x34CC */ u8 alpha[96];
-} FxOrbit64cScratch_fxorbit64cplacer1;
+} FxOrbit64cPlaceR1Scratch;
 
-static void fx_orbit64c_place_r1(void* unused, FxOrbit64cWork_fxorbit64cplacer1* w, FxOrbit64cScratch_fxorbit64cplacer1* s)
+static void fx_orbit64c_place_r1(void* unused, FxOrbit64cPlaceR1Work* w, FxOrbit64cPlaceR1Scratch* s)
 {
     s32 i;
     s32 n;

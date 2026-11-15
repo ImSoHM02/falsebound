@@ -106,11 +106,11 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         }
     }
     fx_dpath_place_a(ctl, w, &sc);
-    fx_motes128d_place_r1(ctl, (struct FxMotes128dWork_fxmotes128dplacer1*)w, (struct FxMotes128dScratch_fxmotes128dplacer1*)&sc);
+    fx_motes128d_place_r1(ctl, (struct FxMotes128dPlaceR1Work*)w, (struct FxMotes128dPlaceR1Scratch*)&sc);
     fx_dpath_swarm_place(ctl, w, &sc);
     fx_dpath_draw_a(ctl, w, &sc);
-    fx_orbs256_draw_n4((FxOrbView*)ctl, (struct FxOrbs256Work_fxorbs256drawn4*)w, (struct FxOrbs256Scratch_fxorbs256drawn4*)&sc);
-    fx_orbs_draw_a_r2((FxOrbView*)ctl, (struct FxOrbWorkA_fxorbsdrawar2*)w, (struct FxOrbScratchA_fxorbsdrawar2*)&sc);
+    fx_orbs256_draw_n4((FxOrbView*)ctl, (struct FxOrbs256DrawN4Work*)w, (struct FxOrbs256DrawN4Scratch*)&sc);
+    fx_orbs_draw_a_r2((FxOrbView*)ctl, (struct FxOrbsDrawAR2Work*)w, (struct FxOrbsDrawAR2Scratch*)&sc);
     done = 0;
     for (i = 0; i < 256; i++) {
         if (0xFFFF <= w->stage && w->prog[i] < 0) {

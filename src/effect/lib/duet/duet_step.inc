@@ -60,17 +60,17 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     fx_duet_place(ctl, w, &sc);
     fx_duet_rings_place(ctl, w, &sc);
     if (w->stage >= 5) {
-        fx_pairs128_place_r2(ctl, (struct FxPairs128Work_fxpairs128placer2*)w, (struct FxPairs128Scratch_fxpairs128placer2*)&sc);
+        fx_pairs128_place_r2(ctl, (struct FxPairs128PlaceR2Work*)w, (struct FxPairs128PlaceR2Scratch*)&sc);
         fx_motes96_place(ctl, (struct FxMotes96Work*)w, (struct FxMotes96Scratch*)&sc);
     }
     if (w->stage < 0xFFFE) {
         fx_duet_streaks_draw(ctl, w, &sc);
     }
     fx_duet_motes_draw(ctl, w, &sc);
-    fx_volley_disc_draw_r2(ctl, (struct FxVolleyWork_fxvolleydiscdrawr2*)w, (struct FxVolleyScratch_fxvolleydiscdrawr2*)&sc);
+    fx_volley_disc_draw_r2(ctl, (struct FxVolleyDiscDrawR2Work*)w, (struct FxVolleyDiscDrawR2Scratch*)&sc);
     if (w->stage >= 5) {
         DUET_PAIRS_DRAW((FxWaveHost230*)ctl, (void*)w, (void*)&sc);
-        fx_orbs3_draw_r2((FxOrbView*)ctl, (struct FxOrbs3Work_fxorbs3drawr2*)w, (struct FxOrbs3Scratch_fxorbs3drawr2*)&sc);
+        fx_orbs3_draw_r2((FxOrbView*)ctl, (struct FxOrbs3DrawR2Work*)w, (struct FxOrbs3DrawR2Scratch*)&sc);
     }
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };

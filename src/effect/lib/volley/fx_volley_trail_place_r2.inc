@@ -5,7 +5,7 @@
  * grows with the progress and a wobble, its alpha fades over the second half. The angle seeds run on through all the
  * sprites of all the shots.
  */
-typedef struct FxVolleyWork_fxvolleytrailplacer2 {
+typedef struct FxVolleyTrailPlaceR2Work {
     /* 0x000 */ u8 pad0[0xB0];
     /* 0x0B0 */ s32 count;
     /* 0x0B4 */ u8 padB4[0x20];
@@ -20,16 +20,16 @@ typedef struct FxVolleyWork_fxvolleytrailplacer2 {
     /* 0xB20 */ f32 t3;
     /* 0xB24 */ f32 t4;
     /* 0xB28 */ u8 col_t[4];
-} FxVolleyWork_fxvolleytrailplacer2;
+} FxVolleyTrailPlaceR2Work;
 
-typedef struct FxVolleyScratch_fxvolleytrailplacer2 {
+typedef struct FxVolleyTrailPlaceR2Scratch {
     /* 0x000 */ u8 pad0[0x508];
     /* 0x508 */ Vec pos_t[2][64];
     /* 0xB08 */ f32 size_t[2][64];
     /* 0xD08 */ f32 alpha_t[2][64];
-} FxVolleyScratch_fxvolleytrailplacer2;
+} FxVolleyTrailPlaceR2Scratch;
 
-static void fx_volley_trail_place_r2(FxWaveCtl* ctl, FxVolleyWork_fxvolleytrailplacer2* w, FxVolleyScratch_fxvolleytrailplacer2* sc)
+static void fx_volley_trail_place_r2(FxWaveCtl* ctl, FxVolleyTrailPlaceR2Work* w, FxVolleyTrailPlaceR2Scratch* sc)
 {
     s32 n;
     s32 i;

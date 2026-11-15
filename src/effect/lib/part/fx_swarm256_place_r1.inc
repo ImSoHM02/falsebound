@@ -5,7 +5,7 @@
  * origin (reset to the effect position while the progress is 0 or less); its glow size and its alpha follow
  * the progress.
  */
-typedef struct FxSwarm256Work_fxswarm256placer1 {
+typedef struct FxSwarm256PlaceR1Work {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec pos;
     /* 0x024 */ u8 pad24[0x934];
@@ -17,17 +17,17 @@ typedef struct FxSwarm256Work_fxswarm256placer1 {
     /* 0x1270 */ f32 k24d4;
     /* 0x1274 */ u8 pad1274[0x3];
     /* 0x1277 */ u8 amax;
-} FxSwarm256Work_fxswarm256placer1;
+} FxSwarm256PlaceR1Work;
 
-typedef struct FxSwarm256Scratch_fxswarm256placer1 {
+typedef struct FxSwarm256PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0xA80];
     /* 0xA80 */ Vec pts[128];
     /* 0x1080 */ f32 size[128];
     /* 0x1280 */ u8 pad1280[0x200];
     /* 0x1480 */ u8 alpha[128];
-} FxSwarm256Scratch_fxswarm256placer1;
+} FxSwarm256PlaceR1Scratch;
 
-static void fx_swarm256_place_r1(void* unused, FxSwarm256Work_fxswarm256placer1* w, FxSwarm256Scratch_fxswarm256placer1* s)
+static void fx_swarm256_place_r1(void* unused, FxSwarm256PlaceR1Work* w, FxSwarm256PlaceR1Scratch* s)
 {
     s32 i;
     s32 p;

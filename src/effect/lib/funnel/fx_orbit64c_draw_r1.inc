@@ -3,22 +3,22 @@
  * The stream drawing of fx_orbit64_draw at the offsets of the b008 family (one width k244, colour at +0x248,
  * texture at +8).
  */
-typedef struct FxOrbit64cDrawWork_fxorbit64cdrawr1 {
+typedef struct FxOrbit64cDrawR1Work {
     /* 0x000 */ u8 pad0[0x8];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padC[0xDA4];
     /* 0xDB0 */ f32 k244;
     /* 0xDB4 */ u8 col[3];
-} FxOrbit64cDrawWork_fxorbit64cdrawr1;
+} FxOrbit64cDrawR1Work;
 
-typedef struct FxOrbit64cScratch_fxorbit64cdrawr1 {
+typedef struct FxOrbit64cDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x10EC];
     /* 0x10EC */ Vec pts[96][7];
     /* 0x306C */ u8 pad306C[0xA80];
     /* 0x3AEC */ u8 alpha[96];
-} FxOrbit64cScratch_fxorbit64cdrawr1;
+} FxOrbit64cDrawR1Scratch;
 
-static void fx_orbit64c_draw_r1(FxWaveHost230* host, FxOrbit64cDrawWork_fxorbit64cdrawr1* w, FxOrbit64cScratch_fxorbit64cdrawr1* s)
+static void fx_orbit64c_draw_r1(FxWaveHost230* host, FxOrbit64cDrawR1Work* w, FxOrbit64cDrawR1Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

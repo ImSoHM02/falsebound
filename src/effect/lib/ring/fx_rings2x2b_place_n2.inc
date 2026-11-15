@@ -3,7 +3,7 @@
  * Like fx_rings2x2_place (2 groups of 2 concentric circles of 17 points), but the groups' origins are the two end
  * points kept at the start of the scratch (the first group takes the first, the second group the second).
  */
-typedef struct FxRings2x2bWork_fxrings2x2bplacen2 {
+typedef struct FxRings2x2bPlaceN2Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x428];
@@ -13,18 +13,18 @@ typedef struct FxRings2x2bWork_fxrings2x2bplacen2 {
     /* 0x470 */ s32 odd_base;
     /* 0x474 */ f32 odd_mul;
     /* 0x478 */ s32 kb[2];
-} FxRings2x2bWork_fxrings2x2bplacen2;
+} FxRings2x2bPlaceN2Work;
 
-typedef struct FxRings2x2bScratch_fxrings2x2bplacen2 {
+typedef struct FxRings2x2bPlaceN2Scratch {
     /* 0x000 */ Vec p0;
     /* 0x00C */ Vec p1;
     /* 0x018 */ u8 pad18[0x23BC];
     /* 0x23D4 */ f32 rad[2];
     /* 0x23DC */ f32 x[2][2][17];
     /* 0x24EC */ f32 z[2][2][17];
-} FxRings2x2bScratch_fxrings2x2bplacen2;
+} FxRings2x2bPlaceN2Scratch;
 
-static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bWork_fxrings2x2bplacen2* w, FxRings2x2bScratch_fxrings2x2bplacen2* s)
+static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bPlaceN2Work* w, FxRings2x2bPlaceN2Scratch* s)
 {
     s32 i;
     s32 base = 0;

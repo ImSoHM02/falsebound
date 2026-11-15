@@ -1,13 +1,13 @@
 /* b107's vgrid step: vg_step.inc with its own callees. */
-struct FxVolleyWork_fxvolleytrailplacer2;
-struct FxVolleyScratch_fxvolleytrailplacer2;
-struct FxGridWork_fxgrid24placen2;
-struct FxGridScratch_fxgrid24placen2;
-static void fx_volley_trail_place_r2(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleytrailplacer2* w, struct FxVolleyScratch_fxvolleytrailplacer2* sc);
-static void fx_grid24_place_n2(FxGridTop* top, struct FxGridWork_fxgrid24placen2* w, struct FxGridScratch_fxgrid24placen2* s);
-struct FxSparks128Work_fxsparks128drawr3;
-struct FxSparks128Scratch_fxsparks128drawr3;
-static void fx_sparks128_draw_r3(FxWaveHost230* host, struct FxSparks128Work_fxsparks128drawr3* w, struct FxSparks128Scratch_fxsparks128drawr3* s);
+struct FxVolleyTrailPlaceR2Work;
+struct FxVolleyTrailPlaceR2Scratch;
+struct FxGrid24PlaceN2Work;
+struct FxGrid24PlaceN2Scratch;
+static void fx_volley_trail_place_r2(FxWaveCtl* ctl, struct FxVolleyTrailPlaceR2Work* w, struct FxVolleyTrailPlaceR2Scratch* sc);
+static void fx_grid24_place_n2(FxGridTop* top, struct FxGrid24PlaceN2Work* w, struct FxGrid24PlaceN2Scratch* s);
+struct FxSparks128DrawR3Work;
+struct FxSparks128DrawR3Scratch;
+static void fx_sparks128_draw_r3(FxWaveHost230* host, struct FxSparks128DrawR3Work* w, struct FxSparks128DrawR3Scratch* s);
 static void fx_vgrid_place_b107(FxWaveCtl* ctl, FxVgWork107* w, FxVgScratch107* sc);
 static void fx_vgrid_trail1_draw_b107(FxWaveCtl* ctl, FxVgWork107* w, FxVgScratch107* sc);
 static void fx_vgrid_trail2_draw_b107(FxWaveCtl* ctl, FxVgWork107* w, FxVgScratch107* sc);

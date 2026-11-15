@@ -69,19 +69,19 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
     fx_wave_fields_b137(ctl, (struct FxWaveWork_b137f*)w, (struct FxWaveScratch_b137f*)&sc);
     fx_wave_helices_b137(ctl, (struct FxWaveWork_b137h*)w, (struct FxWaveScratch_b137h*)&sc);
     fx_wave_table_v((s32)ctl, (struct FxWaveTblWork*)w, (struct FxWaveTblScratch*)&sc);
-    fx_wave_ring_r1((FxWaveOuter*)ctl, (struct FxWaveWork_fxwaveringr1*)w, (struct FxWaveScratch_fxwaveringr1*)&sc);
-    fx_halo33_place_r3(ctl, (struct FxHalo33Work_fxhalo33placer3*)w, (struct FxHalo33Scratch_fxhalo33placer3*)&sc);
+    fx_wave_ring_r1((FxWaveOuter*)ctl, (struct FxWaveRingR1Work*)w, (struct FxWaveRingR1Scratch*)&sc);
+    fx_halo33_place_r3(ctl, (struct FxHalo33PlaceR3Work*)w, (struct FxHalo33PlaceR3Scratch*)&sc);
     fx_arc_draw_b137((FxWaveHost*)ctl, w, (FxWaveScratch*)&sc);
     fx_b7_disc_draw_b137((FxWaveHost*)ctl, (struct FxB137DiscWork*)w, (struct FxB137DiscScratch*)&sc);
-    fx_wave_fields_draw_r1((FxWaveHost*)ctl, (struct FxWaveWork_fxwavefieldsdrawr1*)w,
-                           (struct FxWaveScratch_fxwavefieldsdrawr1*)&sc);
-    fx_rite_w_draw_b137((FxWaveHost*)ctl, (struct FxRiteWork_fxritewdrawb137*)w, (struct FxRiteScratch_fxritewdrawb137*)&sc);
-    fx_wave_table_draw_b137((FxWaveHost230*)ctl, (struct FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137*)w,
-                            (struct FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137*)&sc);
-    fx_wave_ring_draw_r2((FxWaveHost230*)ctl, (struct FxWaveWork_fxwaveringdrawr2*)w,
-                         (struct FxWaveScratch_fxwaveringdrawr2*)&sc);
-    fx_halo33_draw_r4((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr4*)w,
-                      (struct FxHalo33Scratch_fxhalo33drawr4*)&sc);
+    fx_wave_fields_draw_r1((FxWaveHost*)ctl, (struct FxWaveFieldsDrawR1Work*)w,
+                           (struct FxWaveFieldsDrawR1Scratch*)&sc);
+    fx_rite_w_draw_b137((FxWaveHost*)ctl, (struct FxRiteWDrawB137Work*)w, (struct FxRiteWDrawB137Scratch*)&sc);
+    fx_wave_table_draw_b137((FxWaveHost230*)ctl, (struct FxWaveTableDrawR1B137Work*)w,
+                            (struct FxWaveTableDrawR1B137Scratch*)&sc);
+    fx_wave_ring_draw_r2((FxWaveHost230*)ctl, (struct FxWaveRingDrawR2Work*)w,
+                         (struct FxWaveRingDrawR2Scratch*)&sc);
+    fx_halo33_draw_r4((FxWaveHost230*)ctl, (struct FxHalo33DrawR4Work*)w,
+                      (struct FxHalo33DrawR4Scratch*)&sc);
     if (w->stage < 0x10000) {
         GXColor col;
 

@@ -3,7 +3,7 @@
  * fx_discs16_draw for the 10 discs of the Slifer effects (z163, z181): every disc is drawn once around every target
  * point (the disc offsets are relative), circles of 12 segments.
  */
-typedef struct FxSlfDiscsWork_fxdiscs10drawz110 {
+typedef struct FxDiscs10DrawZ110Work {
     /* 0x000 */ u8 pad0[0x3C];
     /* 0x03C */ Vec path[6];
     /* 0x084 */ u8 pad84[0x408];
@@ -11,18 +11,18 @@ typedef struct FxSlfDiscsWork_fxdiscs10drawz110 {
     /* 0x504 */ u8 pad504[0x88];
     /* 0x58C */ u8 col_a[4];
     /* 0x590 */ u8 col_b[4];
-} FxSlfDiscsWork_fxdiscs10drawz110;
+} FxDiscs10DrawZ110Work;
 
-typedef struct FxSlfDiscsScratch_fxdiscs10drawz110 {
+typedef struct FxDiscs10DrawZ110Scratch {
     /* 0x000 */ u8 pad0[0x25FC];
     /* 0x25FC */ f32 zr[10];
     /* 0x2624 */ f32 sin_t[10][2][13];
     /* 0x2A34 */ f32 cos_t[10][2][13];
     /* 0x2E44 */ u8 alpha_a[10];
     /* 0x2E4E */ u8 alpha_b[10];
-} FxSlfDiscsScratch_fxdiscs10drawz110;
+} FxDiscs10DrawZ110Scratch;
 
-static void fx_discs10_draw_z110(FxOrb64Ctl* host, FxSlfDiscsWork_fxdiscs10drawz110* w, FxSlfDiscsScratch_fxdiscs10drawz110* s)
+static void fx_discs10_draw_z110(FxOrb64Ctl* host, FxDiscs10DrawZ110Work* w, FxDiscs10DrawZ110Scratch* s)
 {
     FxQuadCP q;
     FxPrim1 dead;

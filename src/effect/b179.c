@@ -195,10 +195,10 @@ typedef struct B179Sc {
     /* 0x32BC */ u8 pad32bc[0x5D00 - 0x32BC];
 } B179Sc;
 
-struct FxSphere32Work_fxsphere32placer1;
-struct FxSphere32Scratch_fxsphere32placer1;
-static void fx_sphere32_place_r1(void* unused, struct FxSphere32Work_fxsphere32placer1* w,
-                                 struct FxSphere32Scratch_fxsphere32placer1* s);
+struct FxSphere32PlaceR1Work;
+struct FxSphere32PlaceR1Scratch;
+static void fx_sphere32_place_r1(void* unused, struct FxSphere32PlaceR1Work* w,
+                                 struct FxSphere32PlaceR1Scratch* s);
 static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w);
 static void fx_b179_shell_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
 static void fx_b179_shell_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s);
@@ -540,7 +540,7 @@ static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     sc.origin.z = w->p24.z + (w->d3c.z * (f32)w->k144) / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
     if (w->stage >= 5) {
-        fx_sphere32_place_r1(ctl, (struct FxSphere32Work_fxsphere32placer1*)w, (struct FxSphere32Scratch_fxsphere32placer1*)&sc);
+        fx_sphere32_place_r1(ctl, (struct FxSphere32PlaceR1Work*)w, (struct FxSphere32PlaceR1Scratch*)&sc);
     }
     fx_b179_sparks_place(ctl, w, &sc);
     fx_b179_glow_place(ctl, w, &sc);

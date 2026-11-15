@@ -6,7 +6,7 @@
  * (colour 1 on the inner rim, nothing on the outer). The depth is biased by the second radius unless the
  * disc is the n one (always, here).
  */
-typedef struct FxWaveWork_fxwavetabledrawr1 {
+typedef struct FxWaveTableDrawR1Work {
     /* 0x000 */ u8 pad0[0x9E0];
     /* 0x9E0 */ Vec center2;
     /* 0x9EC */ u8 pad9EC[0x4];
@@ -21,15 +21,15 @@ typedef struct FxWaveWork_fxwavetabledrawr1 {
     /* 0xA02 */ u8 d1g;
     /* 0xA03 */ u8 d1b;
     /* 0xA04 */ u8 d1a;
-} FxWaveWork_fxwavetabledrawr1;
+} FxWaveTableDrawR1Work;
 
-typedef struct FxWaveScratch_fxwavetabledrawr1 {
+typedef struct FxWaveTableDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x57B8];
     /* 0x57B8 */ f32 sin_tab[2][17];
     /* 0x5840 */ f32 cos_tab[2][17];
-} FxWaveScratch_fxwavetabledrawr1;
+} FxWaveTableDrawR1Scratch;
 
-static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveWork_fxwavetabledrawr1* w, FxWaveScratch_fxwavetabledrawr1* s)
+static void fx_wave_table_draw_r1(FxWaveHost230* host, FxWaveTableDrawR1Work* w, FxWaveTableDrawR1Scratch* s)
 {
     f32 depth;
     FxProjSlot vpx;

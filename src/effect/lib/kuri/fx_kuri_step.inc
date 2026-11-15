@@ -24,13 +24,13 @@ static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
     done = 0;
     w->dst = ctl->dst;
     fx_kuri_chain_place((FxSlfCtl*)ctl, w, scp);
-    fx_grid4x96_place_r2(ctl, (struct FxGrid4Work_fxgrid4x96placer2*)w, (struct FxGrid4Scratch_fxgrid4x96placer2*)scp);
+    fx_grid4x96_place_r2(ctl, (struct FxGrid4x96PlaceR2Work*)w, (struct FxGrid4x96PlaceR2Scratch*)scp);
     if (w->stage >= 5) {
         fx_kuri_pairs_place((FxSlfCtl*)ctl, w, scp);
         fx_kuri_motes_place((FxSlfCtl*)ctl, w, scp);
     }
-    fx_chain_draw_r2((FxOrbView*)ctl, (struct FxChainWork_fxchaindrawr2*)w, (struct FxChainScratch_fxchaindrawr2*)&sc);
-    fx_grid4x96_draw_r2((FxOrbView*)ctl, (struct FxGrid4Work_fxgrid4x96drawr2*)w, (struct FxGrid4Scratch_fxgrid4x96drawr2*)&sc);
+    fx_chain_draw_r2((FxOrbView*)ctl, (struct FxChainDrawR2Work*)w, (struct FxChainDrawR2Scratch*)&sc);
+    fx_grid4x96_draw_r2((FxOrbView*)ctl, (struct FxGrid4x96DrawR2Work*)w, (struct FxGrid4x96DrawR2Scratch*)&sc);
     if (w->stage >= 5) {
         for (i = 0; i < ((FxSlfCtl*)ctl)->nb; i++) {
             w->cur = i;

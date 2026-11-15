@@ -6,7 +6,7 @@
  * grows by `grow` per 0x4000 of the excess, and on odd frames it is multiplied by 1.1. The colour is the point's
  * table colour, faded to black over the last quarter of the excess (from 0x3000 on).
  */
-typedef struct FxChainWork_fxchainplacer4 {
+typedef struct FxChainPlaceR4Work {
     /* 0x000 */ u8 pad0[0x1C];
     /* 0x01C */ s32 step;
     /* 0x020 */ u8 pad20[0x4];
@@ -21,18 +21,18 @@ typedef struct FxChainWork_fxchainplacer4 {
     /* 0x270 */ f32 grow;
     /* 0x274 */ u8 pad274[0x9];
     /* 0x27D */ u8 col[8][3];
-} FxChainWork_fxchainplacer4;
+} FxChainPlaceR4Work;
 
-typedef struct FxChainScratch_fxchainplacer4 {
+typedef struct FxChainPlaceR4Scratch {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ Vec pts[4][8];
     /* 0x1A0 */ u8 pad1A0[0x180];
     /* 0x320 */ f32 size[4][8][2];
     /* 0x420 */ u8 pad420[0x100];
     /* 0x520 */ u8 col[4][8][3];
-} FxChainScratch_fxchainplacer4;
+} FxChainPlaceR4Scratch;
 
-static void fx_chain_place_r4(void* unused, FxChainWork_fxchainplacer4* w, FxChainScratch_fxchainplacer4* s)
+static void fx_chain_place_r4(void* unused, FxChainPlaceR4Work* w, FxChainPlaceR4Scratch* s)
 {
     Vec d;
     f32 k;

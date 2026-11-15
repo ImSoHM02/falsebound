@@ -4,7 +4,7 @@
  * / 16384; the radii of the six rings are the column radius plus -dv1, -dv0, 0, +dv0, +dv1 and a sixth
  * ring of the same radius as the fifth. The circles are turned by `ph_v` on odd frames.
  */
-typedef struct FxRiteWork_fxritevplacer1 {
+typedef struct FxRiteVPlaceR1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x138];
@@ -16,16 +16,16 @@ typedef struct FxRiteWork_fxritevplacer1 {
     /* 0x1F0 */ f32 dv1;
     /* 0x1F4 */ u8 pad1F4[0x34];
     /* 0x228 */ s32 ph_v;
-} FxRiteWork_fxritevplacer1;
+} FxRiteVPlaceR1Work;
 
-typedef struct FxRiteScratch_fxritevplacer1 {
+typedef struct FxRiteVPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ f32 k24;
     /* 0x010 */ u8 pad10[0xC80];
     /* 0xC90 */ Vec ring_v[16][6][17];
-} FxRiteScratch_fxritevplacer1;
+} FxRiteVPlaceR1Scratch;
 
-static void fx_rite_v_place_r1(void* unused, FxRiteWork_fxritevplacer1* w, FxRiteScratch_fxritevplacer1* s)
+static void fx_rite_v_place_r1(void* unused, FxRiteVPlaceR1Work* w, FxRiteVPlaceR1Scratch* s)
 {
     s32 off = 0;
     s32 e;

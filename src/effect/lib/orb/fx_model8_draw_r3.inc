@@ -6,7 +6,7 @@
  * the two shell colours. The depth of every quad is the work area's k14. z171's copy binds its own texture
  * (fx_quad_texture mode 8, w->tex) where the library body takes the screen copy (mode 2).
  */
-typedef struct FxModel8DrawWork_fxmodel8drawr3 {
+typedef struct FxModel8DrawR3Work {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ GameTexBuf* tex;
     /* 0x044 */ u8 pad44[0x18];
@@ -20,14 +20,14 @@ typedef struct FxModel8DrawWork_fxmodel8drawr3 {
     /* 0x2EE4 */ s32 prog[8];
     /* 0x2F04 */ u8 pad2F04[0x4];
     /* 0x2F08 */ u8 col[3][2];
-} FxModel8DrawWork_fxmodel8drawr3;
+} FxModel8DrawR3Work;
 
-typedef struct FxModel8Scratch_fxmodel8drawr3 {
+typedef struct FxModel8DrawR3Scratch {
     /* 0x000 */ u8 pad0[0x3FC4];
     /* 0x3FC4 */ u8 alpha[8][2];
-} FxModel8Scratch_fxmodel8drawr3;
+} FxModel8DrawR3Scratch;
 
-static void fx_model8_draw_r3(void* unused, FxModel8DrawWork_fxmodel8drawr3* w, FxModel8Scratch_fxmodel8drawr3* s)
+static void fx_model8_draw_r3(void* unused, FxModel8DrawR3Work* w, FxModel8DrawR3Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

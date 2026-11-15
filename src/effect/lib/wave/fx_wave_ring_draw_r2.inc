@@ -5,7 +5,7 @@
  * (fx_strip_quad, widths swa/swb), the colour running from A (alpha = the ring's flag) at the origin to B
  * (alpha 0) at the point.
  */
-typedef struct FxWaveWork_fxwaveringdrawr2 {
+typedef struct FxWaveRingDrawR2Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x6B0];
@@ -18,17 +18,17 @@ typedef struct FxWaveWork_fxwaveringdrawr2 {
     /* 0x6CF */ u8 sbr;
     /* 0x6D0 */ u8 sbg;
     /* 0x6D1 */ u8 sbb;
-} FxWaveWork_fxwaveringdrawr2;
+} FxWaveRingDrawR2Work;
 
-typedef struct FxWaveScratch_fxwaveringdrawr2 {
+typedef struct FxWaveRingDrawR2Scratch {
     /* 0x000 */ u8 pad0[0x429C];
     /* 0x429C */ Vec origin;
     /* 0x42A8 */ Vec ring[64];
     /* 0x45A8 */ s32 live;
     /* 0x45AC */ u8 flag;
-} FxWaveScratch_fxwaveringdrawr2;
+} FxWaveRingDrawR2Scratch;
 
-static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveWork_fxwaveringdrawr2* w, FxWaveScratch_fxwaveringdrawr2* s)
+static void fx_wave_ring_draw_r2(FxWaveHost230* host, FxWaveRingDrawR2Work* w, FxWaveRingDrawR2Scratch* s)
 {
     FxQuadT q;
     Vec out[4];

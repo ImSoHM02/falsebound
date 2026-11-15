@@ -5,7 +5,7 @@
  * sorted with key 0.
  * Body in the fx_orbit64b_draw / fx_orbit64c_draw form.
  */
-typedef struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020 {
+typedef struct FxScr80OrbitDrawZ020Work {
     /* 0x000 */ u8 pad0[0x4C];
     /* 0x04C */ GameTexBuf* tex;
     /* 0x050 */ u8 pad50[0xF4];
@@ -13,16 +13,16 @@ typedef struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020 {
     /* 0x148 */ u8 pad148[0x273C];
     /* 0x2884 */ f32 k2458;
     /* 0x2888 */ u8 col[3];
-} FxScr80OrbitDrawWork_fxscr80orbitdrawz020;
+} FxScr80OrbitDrawZ020Work;
 
-typedef struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020 {
+typedef struct FxOrbit64bPlaceR2Scr80Scratch {
     /* 0x000 */ u8 pad0[0x2D30];
     /* 0x2D30 */ Vec pts[32][9];
     /* 0x3AB0 */ u8 pad3AB0[0x480];
     /* 0x3F30 */ u8 alpha[32];
-} FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020;
+} FxOrbit64bPlaceR2Scr80Scratch;
 
-static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, FxScr80OrbitDrawWork_fxscr80orbitdrawz020* w, FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020* s)
+static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, FxScr80OrbitDrawZ020Work* w, FxOrbit64bPlaceR2Scr80Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

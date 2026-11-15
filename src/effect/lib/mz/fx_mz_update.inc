@@ -20,10 +20,10 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     sc.pos.x = 0.0f;
     sc.pos.y = 0.0f;
     sc.pos.z = 0.0f;
-    fx_band2b_place_r2(ctl, (struct FxBand2bWork_fxband2bplacer2*)w, (struct FxBand2bScratch_fxband2bplacer2*)&sc);
-    fx_orbit64b_place_r5(ctl, (struct FxOrbit64bWork_fxorbit64bplacer5*)w, (struct FxOrbit64bScratch_fxorbit64bplacer5*)&sc);
+    fx_band2b_place_r2(ctl, (struct FxBand2bPlaceR2Work*)w, (struct FxBand2bPlaceR2Scratch*)&sc);
+    fx_orbit64b_place_r5(ctl, (struct FxOrbit64bPlaceR5Work*)w, (struct FxOrbit64bPlaceR5Scratch*)&sc);
     fx_mz_place(ctl, w, &sc);
-    fx_motes128e_place_r1(ctl, (struct FxMotes128eWork_fxmotes128eplacer1*)w, (struct FxMotes128eScratch_fxmotes128eplacer1*)&sc);
+    fx_motes128e_place_r1(ctl, (struct FxMotes128ePlaceR1Work*)w, (struct FxMotes128ePlaceR1Scratch*)&sc);
     for (i = 0; i < ((FxTargets*)arg)->nb; i++) {
         w->idx = i;
         w->cur = w->tgt[i];
@@ -42,9 +42,9 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         ctl->scale.z = f;
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->view);
-        fx_disc_draw_n1(ctl, (struct FxDiscDrawWork_fxdiscdrawr1_fxdiscdrawn1*)w, (struct FxDiscDrawScratch_fxdiscdrawr1_fxdiscdrawn1*)&sc);
-        fx_orbit64_draw_r5((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawr2_fxorbit64drawr5*)w, (struct FxOrbit64Scratch_fxorbit64drawr2_fxorbit64drawr5*)&sc);
-        fx_swarm128f_draw_r4((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr4*)w, (struct FxSwarm128fScratch_fxswarm128fdrawr4*)&sc);
+        fx_disc_draw_n1(ctl, (struct FxDiscDrawR1N1Work*)w, (struct FxDiscDrawR1N1Scratch*)&sc);
+        fx_orbit64_draw_r5((FxWaveHost230*)ctl, (struct FxOrbit64DrawR2R5Work*)w, (struct FxOrbit64DrawR2R5Scratch*)&sc);
+        fx_swarm128f_draw_r4((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR4Work*)w, (struct FxSwarm128fDrawR4Scratch*)&sc);
         fx_mz_draw(ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);

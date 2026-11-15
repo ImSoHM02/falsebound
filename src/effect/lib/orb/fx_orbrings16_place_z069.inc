@@ -7,7 +7,7 @@
  * and has the size k1D0 + progress * (k1D4 + |k1D8 * sine of the seed|) / 16384 (the seed advances by 0x5853 per
  * orb). The ring alpha is amax * k98 / 16384 until the progress reaches 0x3000, then it fades.
  */
-typedef struct FxOrbRings16Work_fxorbrings16placez069 {
+typedef struct FxOrbrings16PlaceZ069Work {
     /* 0x000 */ u8 pad0[0x48];
     /* 0x048 */ Vec pos;
     /* 0x054 */ u8 pad54[0x10];
@@ -35,16 +35,16 @@ typedef struct FxOrbRings16Work_fxorbrings16placez069 {
     /* 0x268 */ f32 k1D8;
     /* 0x26C */ u8 pad26C[0x3];
     /* 0x26F */ u8 amax;
-} FxOrbRings16Work_fxorbrings16placez069;
+} FxOrbrings16PlaceZ069Work;
 
-typedef struct FxOrbRings16Scratch_fxorbrings16placez069 {
+typedef struct FxOrbrings16PlaceZ069Scratch {
     /* 0x000 */ u8 pad0[0x5320];
     /* 0x5320 */ Vec pos[8][8];
     /* 0x5620 */ f32 size[8][8];
     /* 0x5720 */ u8 alpha[8];
-} FxOrbRings16Scratch_fxorbrings16placez069;
+} FxOrbrings16PlaceZ069Scratch;
 
-static void fx_orbrings16_place_z069(void* unused, FxOrbRings16Work_fxorbrings16placez069* w, FxOrbRings16Scratch_fxorbrings16placez069* s)
+static void fx_orbrings16_place_z069(void* unused, FxOrbrings16PlaceZ069Work* w, FxOrbrings16PlaceZ069Scratch* s)
 {
     s32 q;
     Vec off;

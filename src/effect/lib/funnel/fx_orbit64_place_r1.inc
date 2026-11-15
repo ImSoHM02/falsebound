@@ -6,7 +6,7 @@
  * negated on odd streams), scaled by k2cc * progress / 16384, and is moved to the effect centre. The glow size is
  * 4 for every point; the stream alpha is full until the progress reaches 0x3000, then fades.
  */
-typedef struct FxOrbit64Work_fxorbit64placer1 {
+typedef struct FxOrbit64PlaceR1Work {
     /* 0x000 */ u8 pad0[0xEC];
     /* 0x0EC */ s32 prog[64];
     /* 0x1EC */ s32 laps[64];
@@ -15,9 +15,9 @@ typedef struct FxOrbit64Work_fxorbit64placer1 {
     /* 0x2F4 */ f32 k2cc;
     /* 0x2F8 */ u8 pad2F8[0x7];
     /* 0x2FF */ u8 amax;
-} FxOrbit64Work_fxorbit64placer1;
+} FxOrbit64PlaceR1Work;
 
-static void fx_orbit64_place_r1(void* unused, FxOrbit64Work_fxorbit64placer1* w, FxOrbit64Scratch* s)
+static void fx_orbit64_place_r1(void* unused, FxOrbit64PlaceR1Work* w, FxOrbit64Scratch* s)
 {
     f32 k2cc = w->k2cc;
     s32 t28;

@@ -28,8 +28,8 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
     fx_band2e_place(ctl, (struct FxBand2eWork*)w, (struct FxBand2eScratch*)&sb);
     fx_band2f_draw((FxWaveHost230*)ctl, (struct FxBand2fDrawWork*)w, (struct FxBand2fDrawScratch*)&sb);
     fx_rings3_draw((struct FxOrbView*)ctl, (struct FxRings3DrawWork*)w, (struct FxRings3DrawScratch*)&sb);
-    fx_swarm128f_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr2*)w,
-                         (struct FxSwarm128fScratch_fxswarm128fdrawr2*)&sb);
+    fx_swarm128f_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR2Work*)w,
+                         (struct FxSwarm128fDrawR2Scratch*)&sb);
     fx_band3_draw((FxWaveHost230*)ctl, (struct FxBand3DrawWork*)w, (struct FxBand3DrawScratch*)&sb);
     w->size = w->size + w->size_rate;
     if (w->size > 0x4000) {
