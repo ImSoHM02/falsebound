@@ -46,7 +46,7 @@ typedef struct FxDual128Work {
 
 static s32 fx_dual128_init_p12(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
 {
-    u32 u;
+    u32 part;
     s32 ret;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
@@ -62,9 +62,9 @@ static s32 fx_dual128_init_p12(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
     w->w0c = 0;
     w->w10 = 0;
     w->w14 = 0;
-    for (u = 0; u < 128; u++) {
-        w->prog1[u] = ((s32)(u * -0x4000)) / 128;
-        w->laps1[u] = 0;
+    for (part = 0; part < 128; part++) {
+        w->prog1[part] = ((s32)(part * -0x4000)) / 128;
+        w->laps1[part] = 0;
     }
     w->col0[0] = 0x80;
     w->col0[1] = 0x80;
@@ -83,9 +83,9 @@ static s32 fx_dual128_init_p12(FxWaveCtl* ctl, s32 unused, FxDual128Work* w)
     w->h34e = 0x10;
     w->h350 = 0x10;
     w->h352 = 0x10;
-    for (u = 0; u < 128; u++) {
-        w->prog2[u] = ((s32)(u * -0x4000)) / 128;
-        w->laps2[u] = 0;
+    for (part = 0; part < 128; part++) {
+        w->prog2[part] = ((s32)(part * -0x4000)) / 128;
+        w->laps2[part] = 0;
     }
     w->col1[0] = 0x60;
     w->col1[1] = 0x50;

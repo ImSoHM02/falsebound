@@ -61,9 +61,9 @@ typedef struct FxGridInitWork {
 
 static s32 fx_grid_init_p6(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
 {
-    u32 u;
+    u32 mote;
     u32 k;
-    s32 g;
+    s32 column;
     s32 ret;
 
     w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -84,10 +84,10 @@ static s32 fx_grid_init_p6(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
     if (w->n > 0x40) {
         w->n = 0x40;
     }
-    for (u = 0; u < 64; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 64;
-        w->a[u] = ctl->src;
-        w->b[u] = ctl->p2;
+    for (mote = 0; mote < 64; mote++) {
+        w->prog[mote] = ((s32)(mote * -0x4000)) / 64;
+        w->a[mote] = ctl->src;
+        w->b[mote] = ctl->p2;
     }
     w->w4c = 0;
     w->mote_rate = 0x400;
@@ -109,11 +109,11 @@ static s32 fx_grid_init_p6(FxWaveCtl* ctl, s32 unused, FxGridInitWork* w)
     w->c776 = 8;
     w->c777 = 0x60;
     w->f778 = 16.0f;
-    for (g = 0; g < 24; g++) {
-        w->start[g] = (g * -0x4000) / 24;
+    for (column = 0; column < 24; column++) {
+        w->start[column] = (column * -0x4000) / 24;
         for (k = 0; k < 16; k++) {
-            w->lap[g][k] = 0;
-            w->cell[g][k] = w->start[g] - ((s32)(k << 14)) / 16;
+            w->lap[column][k] = 0;
+            w->cell[column][k] = w->start[column] - ((s32)(k << 14)) / 16;
         }
     }
     w->row_rate = 0x180;
