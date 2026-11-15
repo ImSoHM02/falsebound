@@ -108,6 +108,7 @@ f32 hud_dead_two(f32 v)
     return v * 2.0f;
 }
 
+/* Whether the images of the clock and the window frames are loaded. */
 int ui_images_loaded(void)
 {
     int i;
@@ -120,6 +121,7 @@ int ui_images_loaded(void)
     return asset_get_image(0, 0, 10) != NULL;
 }
 
+/* Sets palette entries 0..3 of a window frame image (negative: the default). Returns 0 when the image is missing. */
 int ui_frame_set_palette(int style, int a, int b, int c, int d)
 {
     TplDescriptor* desc;
@@ -159,6 +161,7 @@ int ui_frame_set_palette(int style, int a, int b, int c, int d)
     return 1;
 }
 
+/* Reads palette entries 0..3 of a window frame image. Returns the palette format, or -1. */
 int ui_frame_get_palette(int style, u16* p0, u16* p1, u16* p2, u16* p3)
 {
     TplDescriptor* desc;
@@ -190,6 +193,7 @@ int ui_frame_get_palette(int style, u16* p0, u16* p1, u16* p2, u16* p3)
     return -1;
 }
 
+/* Draws a window frame in the neutral colour with the given alpha. */
 void ui_draw_frame_alpha(int style, f32 x, f32 y, f32 w, f32 h, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
@@ -210,6 +214,7 @@ void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color)
     ui_draw_frame_layer(style, 0, color, x, y, w, h);
 }
 
+/* Draws a nine-patch window frame of style 0..2 with its corner at (x, y). */
 int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 w, f32 h)
 {
     static const FrameStyle styles[3] = { { { 0x20, 8, 8 }, { 0x10, 8, 0x10 } }, { { 8, 8, 8 }, { 8, 8, 8 } }, { { 8, 8, 8 }, { 8, 8, 8 } } };
@@ -291,6 +296,7 @@ int ui_draw_frame_layer(int style, int layer, GXColor* color, f32 x, f32 y, f32 
     return 1;
 }
 
+/* Sets palette entries 0, 14 and 15 of a font image (negative: the default). Returns 0 when the image is missing. */
 int ui_font_set_palette(int flags, int c0, int c14, int c15)
 {
     int idx = flags & ~0x8000;
@@ -328,6 +334,7 @@ int ui_font_set_palette(int flags, int c0, int c14, int c15)
     return 1;
 }
 
+/* Reads palette entries 0, 14 and 15 of the font image `flags & 0x7FFF`. Returns the palette format, or -1. */
 int ui_font_get_palette(int flags, u16* c0, u16* c14, u16* c15)
 {
     int idx = flags & ~0x8000;
@@ -357,6 +364,7 @@ int ui_font_get_palette(int flags, u16* c0, u16* c14, u16* c15)
     return -1;
 }
 
+/* printf in the icon font, in the neutral colour with the given alpha. */
 int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
 {
     static const GXColor tc0 = { 0x80, 0x80, 0x80, 0 };
@@ -378,6 +386,7 @@ int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32
     return ui_cells_draw_layer(flags, 0, &color, ui_cells_format(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
 }
 
+/* printf in the icon font: formats into font cells and draws them. */
 int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...)
 {
     char buf[0x100];
@@ -392,6 +401,7 @@ int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 
     return ui_cells_draw_layer(flags, 0, color, ui_cells_format(flags, 0x100, cells, buf), cells, x, y, w, h, spacing);
 }
 
+/* Draws font cells in the neutral colour with the given alpha. */
 void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     GXColor color;
@@ -402,11 +412,13 @@ void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y
     ui_cells_draw_layer(flags, 0, &color, count, cells, x, y, w, h, spacing);
 }
 
+/* Draws font cells on layer 0. */
 void ui_cells_draw(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     ui_cells_draw_layer(flags, 0, color, count, cells, x, y, w, h, spacing);
 }
 
+/* Draws count font cells of the icon font, right to left. */
 int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing)
 {
     f32 bottom;
@@ -475,6 +487,7 @@ int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cel
     return 1;
 }
 
+/* Formats (fmt, ...) into cells of the icon font. Bit 0x8000 of flags selects the second digit row. Returns the cell count. */
 int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
 {
     int base = 210;
@@ -560,6 +573,7 @@ int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
     return n;
 }
 
+/* Draws an icon in the neutral colour with the given alpha. */
 void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
@@ -571,16 +585,19 @@ void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha)
     ui_draw_icon_layer(icon, 0, &color, x, y, sx, sy);
 }
 
+/* Draws an icon on layer 0. */
 void ui_draw_icon(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
 {
     ui_draw_icon_layer(icon, 0, color, x, y, sx, sy);
 }
 
+/* Draws an icon without rotation. */
 void ui_draw_icon_layer(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy)
 {
     ui_draw_icon_rot(icon, layer, color, x, y, sx, sy, 0.0f);
 }
 
+/* Draws icon 0..0x4C of the icon atlas centred at (x, y), scaled by sx and sy (negative: natural size) and turned by rot radians. */
 int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot)
 {
     static const u8 icon_cells[0x4D][4] = {
@@ -718,6 +735,7 @@ int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, 
     return 1;
 }
 
+/* Draws the clock in the neutral colour with the given alpha. */
 void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha)
 {
     static const GXColor tc = { 0x80, 0x80, 0x80, 0 };
@@ -729,6 +747,7 @@ void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha)
     ui_draw_clock(secs, x, y, &color);
 }
 
+/* Draws an analog clock of secs (modulo 12 hours) with hour and minute hands, centred at (x, y). Returns 0 when an image is missing. */
 int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
 {
     HudQuad4Prim p;
@@ -857,6 +876,7 @@ int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
     return 1;
 }
 
+/* Marks all 32 slots of a text block unused. */
 void ui_text_block_clear(TextBlock* block)
 {
     TextSlot* s = block->slot[0];
@@ -872,6 +892,7 @@ void ui_text_block_clear(TextBlock* block)
     }
 }
 
+/* Fills a text block slot with a text pointer; slot_len packs the slot and the length (length 0: a string). */
 void ui_text_block_set_text(TextBlock* block, int page, int slot_len, void* text, int style, int lit, u8 color)
 {
     TextSlot* s;
@@ -893,6 +914,7 @@ void ui_text_block_set_text(TextBlock* block, int page, int slot_len, void* text
     s->valid = 1;
 }
 
+/* Fills a text block slot with a message. */
 void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int style, int lit, u8 color)
 {
     TextSlot* s;
@@ -917,6 +939,7 @@ void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int st
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
 
 #endif
+/* Draws the lines of two pages of a text block with frames and shadows, cross-fading slot by slot. */
 void ui_text_block_draw(TextBlock* block, int x, int y, int page_a, int page_b)
 {
     GXColor shade = { 0, 0, 0x30, 0x80 };
@@ -1060,6 +1083,7 @@ void ui_text_block_draw(TextBlock* block, int x, int y, int page_a, int page_b)
     }
 }
 
+/* Frees every moving-box entry and resets the dash phase. */
 void ui_boxes_reset(void)
 {
     SelRectState* s = &ui_boxes;
@@ -1072,6 +1096,7 @@ void ui_boxes_reset(void)
     s->phase = 0;
 }
 
+/* Advances the dash phase (0..3) of the dashed rectangles. */
 void ui_dash_step(void)
 {
     ui_boxes.phase++;
@@ -1080,11 +1105,13 @@ void ui_dash_step(void)
     }
 }
 
+/* Queues a box that moves from one rectangle to another (ui_box_queue with now 0). */
 void ui_box_queue_now(int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
     ui_box_queue(0, group, x0, y0, w0, h0, x1, y1, w1, h1, color);
 }
 
+/* Queues a box that moves from one rectangle to another; with now 0 and equal rectangles it is drawn at once. Returns 0 when all 32 entries are in use. */
 int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
     SelRect* r;
@@ -1114,6 +1141,7 @@ int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int
     return 0;
 }
 
+/* Draws and ages every box of a group (negative: all), oldest first. Returns 1 when something was drawn. */
 int ui_boxes_draw(int group)
 {
     int j;
@@ -1167,6 +1195,7 @@ int ui_boxes_draw(int group)
     return ret;
 }
 
+/* Whether a box of the group (negative: any) is still moving. */
 int ui_box_moving(int group)
 {
     SelRect* r = ui_boxes.rect;
@@ -1181,6 +1210,7 @@ int ui_box_moving(int group)
     return 0;
 }
 
+/* Draws a dashed rectangle outline whose dashes scroll with the dash phase. */
 void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color)
 {
     int x1;

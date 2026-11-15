@@ -16,6 +16,7 @@ static const f32 fade_rect[4] = { -320.0f, -240.0f, 320.0f, 240.0f };
 
 FadeSlot g_fade[FADE_SLOT_COUNT];
 
+/* Whether a fade slot runs; with `unfinished` set, only one that still has frames left counts. */
 int fade_is_active(int unfinished)
 {
     int want = unfinished != 0;
@@ -29,6 +30,7 @@ int fade_is_active(int unfinished)
     return 0;
 }
 
+/* Frames left (max - cur) of a slot; -1 for an idle or invalid slot. */
 int fade_frames_left(int slot)
 {
     FadeSlot* f;
@@ -43,6 +45,7 @@ int fade_frames_left(int slot)
     return f->max - f->cur;
 }
 
+/* Freezes (pause != 0) or resumes a slot. Returns 0 for an idle or invalid slot. */
 int fade_set_paused(int slot, int pause)
 {
     FadeSlot* f;
@@ -58,6 +61,7 @@ int fade_set_paused(int slot, int pause)
     return 1;
 }
 
+/* Makes the slot go idle once it reaches its end. Returns 0 for an idle or invalid slot. */
 int fade_set_auto_idle(int slot)
 {
     FadeSlot* f;
@@ -73,6 +77,7 @@ int fade_set_auto_idle(int slot)
     return 1;
 }
 
+/* Draws one full-screen rectangle in a colour and blend mode at the HUD depth of layer `priority`. */
 void fade_draw_rect(int blend, GXColor* color, u32 priority)
 {
     const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the original does */
@@ -98,6 +103,7 @@ void fade_draw_rect(int blend, GXColor* color, u32 priority)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
+/* Draws one slot and advances it by one tick. Returns 0 for an idle or invalid slot. */
 int fade_update_slot(int slot)
 {
     FadeSlot* f;
@@ -138,6 +144,7 @@ int fade_update_slot(int slot)
     return 1;
 }
 
+/* Draws and advances both fade slots; the last thing of the HUD pass. */
 void fade_draw(void)
 {
     int i = 0;
@@ -148,12 +155,14 @@ void fade_draw(void)
     } while (i < FADE_SLOT_COUNT);
 }
 
+/* Makes a slot idle, without a range check. Returns 1. */
 int fade_clear(int slot)
 {
     g_fade[slot].idle = 1;
     return 1;
 }
 
+/* Starts a fade on an idle slot: mode 0 fades the alpha down, else up; speed 0 steps by the frame's retraces. A NULL colour is opaque black. Returns 0 when the slot is busy. */
 int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color)
 {
     FadeSlot* f = &g_fade[slot];
@@ -179,6 +188,7 @@ int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color)
     return 1;
 }
 
+/* Makes both slots idle. */
 void fade_init(void)
 {
     FadeSlot* f = g_fade;
