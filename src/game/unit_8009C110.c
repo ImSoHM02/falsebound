@@ -142,6 +142,7 @@ typedef enum BattleKind {
     BATTLE_DEBUG = 0x11
 } BattleKind;
 
+/* Initialises the system state (debug option ranges and defaults included) and installs the VI retrace callback. */
 void sys_core_init(void)
 {
     GameSysState* s = &g_sys;
@@ -212,6 +213,7 @@ void sys_core_init(void)
     VIWaitForRetrace();
 }
 
+/* HUD pass of the debug menu (scene -1). */
 void dbg_menu_draw(void)
 {
     int width;
@@ -251,6 +253,7 @@ void dbg_menu_draw(void)
     ui_boxes_draw(-1);
 }
 
+/* Formats debug_var[index] into buf in the row's base and digit count. */
 void dbg_format_value(int index, int size, char* buf)
 {
     GameSysState* s = &g_sys;
@@ -271,6 +274,7 @@ void dbg_format_value(int index, int size, char* buf)
     }
 }
 
+/* Update of scenes -1 and -2: the debug menu's input, and the hand-over to the requested scene once the fade is done. */
 void scene_neg_update(void)
 {
     GameSysState* s = &g_sys;
@@ -302,9 +306,11 @@ void scene_neg_update(void)
     held = game_pad_query_ports(5, 0, -1);
     pressed = game_pad_query_ports(5, 1, -1);
     repeat = game_pad_query_ports(5, 2, -1);
+    /* The memory card screen takes the input while it runs. */
     if (card_screen_step() >= 1) {
         return;
     }
+    /* Fade finished and nothing loading: switch to the requested scene and fade in. */
     if (fade_frames_left(0) == 0) {
         if (dvd_any_pending() == 0) {
             scene_switch(s->next_scene, s->next_op);
@@ -316,6 +322,7 @@ void scene_neg_update(void)
         }
         return;
     }
+    /* Move between rows and pages, and edit the selected row's value digit by digit. */
     if (repeat & PAD_DIR_UP_DOWN) {
         wrap = 16;
         dir = 1;
@@ -408,6 +415,7 @@ void scene_neg_update(void)
         }
     }
 done:
+    /* What A (and Y, X or B) does on the selected row. */
     switch (id) {
     case 3:
         value = s->debug_var[id];
@@ -535,6 +543,7 @@ done:
     }
 }
 
+/* Starts a memory card screen: 1 the NEW GAME check, 2 load, 3 to 5 save. */
 void card_screen_start(int mode)
 {
     g_sys.save_busy = mode;
@@ -546,6 +555,7 @@ void card_screen_start(int mode)
     save_ctx_init();
 }
 
+/* Steps the running memory card screen once. Returns 0 when none runs, 1 while busy and 2 to 4 when it finished. */
 int card_screen_step(void)
 {
     GameSysState* s = &g_sys;
@@ -599,6 +609,7 @@ int card_screen_step(void)
     }
 }
 
+/* Draws the memory card screen while one runs. Returns whether it did. */
 int card_screen_draw(void)
 {
     if (g_sys.save_busy == 0) {
@@ -608,11 +619,13 @@ int card_screen_draw(void)
     return 1;
 }
 
+/* GameSysState.save_busy: non-zero while a memory card screen runs. */
 int sys_save_busy(void)
 {
     return g_sys.save_busy;
 }
 
+/* debug_var[index]; -1 when the index is out of range. */
 int dbg_var_get(int index)
 {
     GameSysState* s = &g_sys;
@@ -623,6 +636,7 @@ int dbg_var_get(int index)
     return s->debug_var[index];
 }
 
+/* Sets debug_var[index] (index 0..15). Returns 0 when out of range. */
 int dbg_var_set(int index, int value)
 {
     GameSysState* s = &g_sys;
@@ -634,11 +648,13 @@ int dbg_var_set(int index, int value)
     return 1;
 }
 
+/* The AUTOBLUR level (debug_var[11]). */
 int dbg_overlay_get(void)
 {
     return g_sys.debug_var[11];
 }
 
+/* Sets the AUTOBLUR level when it is within its range. */
 void dbg_overlay_set(int level)
 {
     GameSysState* s = &g_sys;
@@ -648,11 +664,13 @@ void dbg_overlay_set(int level)
     }
 }
 
+/* Whether SOFTFOCUS (debug_var[12]) is on. */
 int dbg_rect_enabled(void)
 {
     return g_sys.debug_var[12] != 0;
 }
 
+/* Begins a frame: the shadow pre-pass when allowed, then HSD_StartRender. */
 void frame_begin(void)
 {
     int run;
@@ -667,11 +685,13 @@ void frame_begin(void)
     HSD_StartRender(0);
 }
 
+/* End of frame on the HSD side. */
 void frame_end_hsd(void)
 {
     HSD_Init_803755A8();
 }
 
+/* End of frame: invalidates the HSD GX state and copies the frame to the XFB. */
 void frame_end_xfb(void)
 {
     HSD_StateInvalidate(-1);
@@ -679,6 +699,7 @@ void frame_end_xfb(void)
     HSD_VIFinishXFBCopy();
 }
 
+/* Waits until at least min_retraces retraces passed since `start` (with SYSFLAG_LOCKSTEP, a multiple of it). Returns how many passed. */
 u32 vi_wait_frame(u32 start)
 {
     u32 elapsed;
@@ -690,6 +711,7 @@ u32 vi_wait_frame(u32 start)
     return elapsed;
 }
 
+/* Maps the DVD drive status to the disc error screen to show; 0 when the disc is ready. */
 int disc_status_map(void)
 {
     int status;
@@ -723,6 +745,7 @@ int disc_status_map(void)
     return r;
 }
 
+/* Draws the disc error screen for disc_status_map's result. */
 void disc_error_draw(int disc)
 {
     u16 buf[0x100];
@@ -795,6 +818,7 @@ void disc_error_draw(int disc)
     }
 }
 
+/* Draws the pause overlay. */
 void pause_overlay_draw(void)
 {
     u16 buf[0x100];
@@ -843,6 +867,7 @@ void pause_overlay_draw(void)
     ui_font_set_palette(0, saved_b[0], saved_b[1], saved_b[2]);
 }
 
+/* Draws the logo or loading text over the screen while a scene switch fades. */
 void fade_screen_text(void)
 {
     GameSysState* s = &g_sys;
@@ -875,18 +900,22 @@ void fade_screen_text(void)
     }
 }
 
+/* Empty debug hooks; the retail build stripped their code. */
 void dbg_nop3(void)
 {
 }
 
+/* Another empty debug hook. */
 void dbg_nop2(void)
 {
 }
 
+/* Another empty debug hook. */
 void dbg_nop1(void)
 {
 }
 
+/* VI post-retrace callback: stores the retrace count and advances HSD_Rand and rand once per retrace. */
 void vi_retrace_callback(u32 retrace)
 {
     g_sys.vi_stamp = retrace;
@@ -894,16 +923,19 @@ void vi_retrace_callback(u32 retrace)
     rand();
 }
 
+/* Frame counter, one tick per game frame. */
 u32 sys_frame_count_get(void)
 {
     return g_sys.frame_count;
 }
 
+/* Advances the frame counter. Returns the new value. */
 u32 sys_frame_count_inc(void)
 {
     return ++g_sys.frame_count;
 }
 
+/* Stores the retraces the last frame took, at least min_retraces. Returns it. */
 int sys_frame_retraces_set(int elapsed)
 {
     GameSysState* s = &g_sys;
@@ -913,16 +945,19 @@ int sys_frame_retraces_set(int elapsed)
     return v;
 }
 
+/* Retraces the last frame took. */
 s32 sys_frame_retraces_get(void)
 {
     return g_sys.frame_retraces;
 }
 
+/* GameSysState.flags bit 0x80. The getters and setters below test or set one SYSFLAG_* bit each. */
 int sys_flag80_get(void)
 {
     return g_sys.flag_unk80 != 0;
 }
 
+/* SYSFLAG_LOCKSTEP: frames last a multiple of min_retraces. */
 void sys_lockstep_set(int on)
 {
     GameSysState* s = &g_sys;
@@ -935,6 +970,7 @@ int sys_lockstep_get(void)
     return g_sys.flag_lockstep != 0;
 }
 
+/* SYSFLAG_STEP. */
 void sys_step_set(int on)
 {
     GameSysState* s = &g_sys;
@@ -947,6 +983,7 @@ int sys_step_get(void)
     return g_sys.flag_step != 0;
 }
 
+/* SYSFLAG_DISC_ERROR: the disc error screen is up. */
 void sys_disc_error_set(int on)
 {
     GameSysState* s = &g_sys;
@@ -959,6 +996,7 @@ int sys_disc_error_get(void)
     return g_sys.flag_disc_error != 0;
 }
 
+/* SYSFLAG_PAUSED. */
 void sys_paused_set(int on)
 {
     GameSysState* s = &g_sys;
@@ -971,6 +1009,7 @@ int sys_paused_get(void)
     return g_sys.flag_paused != 0;
 }
 
+/* Requests replacing the current scene (arg < 0 keeps the level's argument). */
 void scene_request_replace(int scene, int arg)
 {
     GameSysState* s = &g_sys;
@@ -984,6 +1023,7 @@ void scene_request_replace(int scene, int arg)
     }
 }
 
+/* Requests pushing a scene; its argument is stored one level up. */
 void scene_request_push(int scene, int arg)
 {
     GameSysState* s = &g_sys;
@@ -997,6 +1037,7 @@ void scene_request_push(int scene, int arg)
     }
 }
 
+/* Requests popping back to the scene below. */
 void scene_request_pop(void)
 {
     GameSysState* s = &g_sys;
@@ -1009,6 +1050,7 @@ void scene_request_pop(void)
     }
 }
 
+/* Switches scenes; op is the change of stack depth (1 push, 0 replace, -1 pop). Runs the old scene's exit, the common reset and the new scene's enter; the stored level arguments skip the exit or the enter in some push and pop cases. */
 void scene_switch(int scene, int op)
 {
     GameSysState* s = &g_sys;
@@ -1048,6 +1090,7 @@ void scene_switch(int scene, int op)
     scene_exit_sound(scene, 1);
 }
 
+/* Common scene reset: camera, lights and every model slot back to their defaults. */
 void scene_reset_common(void)
 {
     int i;
@@ -1082,6 +1125,7 @@ void scene_reset_common(void)
     evt_stop();
 }
 
+/* Calls the enter handler of a scene. */
 void scene_enter(int scene)
 {
     GameSysState* s = &g_sys;
@@ -1158,6 +1202,7 @@ void scene_enter(int scene)
     }
 }
 
+/* Loads a scene's asset groups; only the map (scene 6) has any: its picture groups and the portraits and pictures of both sides' armies. */
 void scene_register_assets(int scene)
 {
     int i;
@@ -1206,6 +1251,7 @@ void scene_register_assets(int scene)
     }
 }
 
+/* Releases the map scene's asset groups; the other scenes have none here. */
 void scene_unload_assets(int scene)
 {
     switch (scene) {
@@ -1233,6 +1279,7 @@ void scene_unload_assets(int scene)
     }
 }
 
+/* Stage set-up of the map scene: loads the scenery models into slots 0x14 and up and the units into slots 0 to 0xF. */
 void map_stage_setup(int arg)
 {
     int skip_units;
@@ -1336,6 +1383,7 @@ void map_stage_setup(int arg)
     }
 }
 
+/* 3D pass of the current scene; also the movie frame of scene 10 and a placeholder for empty stage slots. */
 void scene_draw_3d(void)
 {
     int i;
@@ -1482,6 +1530,7 @@ void scene_draw_3d(void)
     }
 }
 
+/* Second 3D pass with the HUD camera. */
 void scene_draw_3d_hudcam(void)
 {
     sys_scene_get(1);
@@ -1503,6 +1552,7 @@ static inline Vec rotation_y(f32 angle)
     return v;
 }
 
+/* HUD pass of the current scene. */
 void scene_draw_hud(void)
 {
     int scene;
@@ -1558,6 +1608,7 @@ void scene_draw_hud(void)
     }
 }
 
+/* One logic tick: the fade state machine, the scene's update handler, then the model slot update. */
 void scene_update(void)
 {
     GameSysState* s = &g_sys;
@@ -1674,6 +1725,7 @@ void scene_update(void)
     }
 }
 
+/* Plays the sound that goes with leaving a scene. */
 void scene_exit_sound(int scene, int unused)
 {
     switch (scene) {
@@ -1692,6 +1744,7 @@ void scene_exit_sound(int scene, int unused)
     }
 }
 
+/* Scene exit: releases the second group of model slots, then runs the scene's own exit handler. */
 void scene_exit(int scene)
 {
     int i;
@@ -1733,6 +1786,7 @@ void scene_exit(int scene)
     }
 }
 
+/* A scene id: which > 0 the scene shown, which < 0 the scene the last switch left, 0 the scene being updated. */
 int sys_scene_get(int which)
 {
     GameSysState* s = &g_sys;
