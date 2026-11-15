@@ -39,20 +39,20 @@ typedef struct FxHelix64Scratch {
 static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s)
 {
     f32 amp;
-    f32 sb;
-    f32 sa;
-    f32 f;
-    s32 a1;
-    s32 a2;
-    s32 b1;
-    s32 b2;
+    f32 lift;
+    f32 flat;
+    f32 radius;
+    s32 tilt_seed;
+    s32 turn_seed;
+    s32 tilt;
+    s32 turn;
     s32 k;
     s32 n;
     s32 sel;
-    s32 p;
+    s32 progress;
 
-    a2 = w->spin / 4 * w->frame;
-    a1 = w->spin * w->frame;
+    turn_seed = w->spin / 4 * w->frame;
+    tilt_seed = w->spin * w->frame;
     n = 7;
     for (sel = 0; sel < 1; sel++) {
         if (w->frame % 2 != 0) {
@@ -60,17 +60,17 @@ static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s
         } else {
             amp = 1.05f * w->amp;
         }
-        p = w->prog;
+        progress = w->prog;
         s->org[sel] = w->org;
         for (k = 0; k < 64; k++) {
-            b1 = a1 + n * 0x6385;
-            b2 = a2 + n * 0x9364;
-            f = (amp * (f32)p) / 16384.0f;
-            sb = f * math_sin(b1);
-            sa = f * math_sin(b1 + 0x4000);
-            s->pts[sel][k].x = sa * math_sin(b2);
-            s->pts[sel][k].y = sb;
-            s->pts[sel][k].z = sa * math_sin(b2 + 0x4000);
+            tilt = tilt_seed + n * 0x6385;
+            turn = turn_seed + n * 0x9364;
+            radius = (amp * (f32)progress) / 16384.0f;
+            lift = radius * math_sin(tilt);
+            flat = radius * math_sin(tilt + 0x4000);
+            s->pts[sel][k].x = flat * math_sin(turn);
+            s->pts[sel][k].y = lift;
+            s->pts[sel][k].z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&s->org[sel], &s->pts[sel][k], &s->pts[sel][k]);
             n++;
         }

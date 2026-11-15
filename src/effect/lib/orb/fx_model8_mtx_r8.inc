@@ -39,64 +39,64 @@ typedef struct FxModel8MtxR8Scratch {
 
 static void fx_model8_mtx_r8(FxModel8MtxR8Ctl* ctl, FxModel8MtxR8Work* w, FxModel8MtxR8Scratch* s)
 {
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt;
+    Mtx view_mtx;
+    Mtx billboard;
+    Mtx roll;
     Vec rot;
-    s32 p;
+    s32 progress;
     s32 i;
-    s32 a1 = 0x5863;
-    s32 a2 = 0x2356;
-    s32 q;
-    f32 f;
+    s32 spin_x = 0x5863;
+    s32 spin_y = 0x2356;
+    s32 remain;
+    f32 grow;
 
     for (i = 0; i < 8; i++) {
-        p = w->prog[i];
-        if (p <= 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->org[i] = ctl->p2;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        ctl->rx = a1;
-        ctl->ry = a2;
+        ctl->rx = spin_x;
+        ctl->ry = spin_y;
         ctl->rz = 0;
-        f = (f32)p / 16384.0f;
+        grow = (f32)progress / 16384.0f;
         ctl->pos = w->org[i];
-        ctl->scale.x = f;
-        ctl->scale.y = f;
-        ctl->scale.z = f;
+        ctl->scale.x = grow;
+        ctl->scale.y = grow;
+        ctl->scale.z = grow;
         if (ctl->flags & 1) {
-            PSMTXCopy(ctl->base, m1);
+            PSMTXCopy(ctl->base, billboard);
             if (ctl->flags & 2) {
-                math_mtx_scale_apply(m1, &ctl->scale);
+                math_mtx_scale_apply(billboard, &ctl->scale);
             }
-            math_mtx_translate_apply(m1, &ctl->pos);
-            PSMTXConcat(ctl->view, m1, ctl->full);
+            math_mtx_translate_apply(billboard, &ctl->pos);
+            PSMTXConcat(ctl->view, billboard, ctl->full);
             if (ctl->flags & 4) {
-                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                PSMTXConcat(ctl->full, m2, ctl->full);
+                MTXRotRad(roll, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, roll, ctl->full);
             }
         } else {
-            PSMTXCopy(ctl->view, m3);
+            PSMTXCopy(ctl->view, view_mtx);
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-            PSMTXConcat(m3, m4, ctl->full);
+            math_build_srt(srt, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(view_mtx, srt, ctl->full);
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
-        q = 0x4000 - p;
-        if (p < 0x3000) {
+        remain = 0x4000 - progress;
+        if (progress < 0x3000) {
             s->alpha[i][0] = w->c2b1e;
             s->alpha[i][1] = w->c2b1f;
         } else {
-            s->alpha[i][0] = (w->c2b1e * q) / 4096;
-            s->alpha[i][1] = (w->c2b1f * q) / 4096;
+            s->alpha[i][0] = (w->c2b1e * remain) / 4096;
+            s->alpha[i][1] = (w->c2b1f * remain) / 4096;
         }
-        a1 += 0x2358;
-        a2 += 0x5358;
+        spin_x += 0x2358;
+        spin_y += 0x5358;
     }
 }

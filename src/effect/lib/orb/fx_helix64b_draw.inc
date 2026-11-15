@@ -14,15 +14,15 @@ typedef struct FxHelix64bDrawWork {
 
 static void fx_helix64b_draw(FxWaveHost230* host, FxHelix64bDrawWork* w, FxHelix64bScratch* s)
 {
-    FxQuadT q;
+    FxQuadT quad;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
+    f32 depth[2];
     Vec pe[2]; /* view-space ends: origin, point */
-    Vec a;
-    Vec b;
-    f32 wa;
-    f32 wb;
+    Vec end_a;
+    Vec end_b;
+    f32 width_a;
+    f32 width_b;
     Vec* vp; /* out-parameter of the origin's projection */
     f32* zp; /* depth out of the points' projections */
     GfxOT* ot;
@@ -44,30 +44,30 @@ static void fx_helix64b_draw(FxWaveHost230* host, FxHelix64bDrawWork* w, FxHelix
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.q.hdr.flags = 0x886;
-    q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
-    q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    q.q.hdr.next = NULL;
-    prim_set_mtx(&q.q.hdr, 1);
-    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
-    q.q.v[0].uv.u = 0.0f;
-    q.q.v[0].uv.v = 0.0f;
-    q.q.v[1].uv.u = 1.0f;
-    q.q.v[1].uv.v = 0.0f;
-    q.q.v[2].uv.u = 1.0f;
-    q.q.v[2].uv.v = 1.0f;
-    q.q.v[3].uv.u = 0.0f;
-    q.q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.q.hdr, 1);
-    prim_set_flag_bits(&q.q.hdr, 0x40000);
+    quad.q.hdr.flags = 0x886;
+    quad.q.hdr.count_m1 = 3;
+    quad.q.hdr.tag = 0x78;
+    quad.q.hdr.tex_layers = 0;
+    quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    quad.q.hdr.next = NULL;
+    prim_set_mtx(&quad.q.hdr, 1);
+    prim_set_tex_keep_mode(&quad.q.hdr, w->tex, 0);
+    quad.q.v[0].uv.u = 0.0f;
+    quad.q.v[0].uv.v = 0.0f;
+    quad.q.v[1].uv.u = 1.0f;
+    quad.q.v[1].uv.v = 0.0f;
+    quad.q.v[2].uv.u = 1.0f;
+    quad.q.v[2].uv.v = 1.0f;
+    quad.q.v[3].uv.u = 0.0f;
+    quad.q.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&quad.q.hdr, 1);
+    prim_set_flag_bits(&quad.q.hdr, 0x40000);
     vp = &dead.pos;
-    zp = &zr[1];
+    zp = &depth[1];
     if (s->live != 0) {
-        wa = s->ka;
-        wb = s->kb;
-        math_world_to_view(&s->org[0], host->view, vp, &zr[0]);
+        width_a = s->ka;
+        width_b = s->kb;
+        math_world_to_view(&s->org[0], host->view, vp, &depth[0]);
         pe[0] = dead.pos;
         for (k = 0; k < 64; k++) {
             cr = w->ca[0];
@@ -78,32 +78,32 @@ static void fx_helix64b_draw(FxWaveHost230* host, FxHelix64bDrawWork* w, FxHelix
             cg2 = w->cb[1];
             cb2 = w->cb[2];
             ca2 = 0;
-            q.q.v[0].color.r = cr;
-            q.q.v[0].color.g = cg;
-            q.q.v[0].color.b = cb;
-            q.q.v[0].color.a = ca;
-            q.q.v[1].color.r = cr;
-            q.q.v[1].color.g = cg;
-            q.q.v[1].color.b = cb;
-            q.q.v[1].color.a = ca;
-            q.q.v[2].color.r = cr2;
-            q.q.v[2].color.g = cg2;
-            q.q.v[2].color.b = cb2;
-            q.q.v[2].color.a = ca2;
-            q.q.v[3].color.r = cr2;
-            q.q.v[3].color.g = cg2;
-            q.q.v[3].color.b = cb2;
-            q.q.v[3].color.a = ca2;
+            quad.q.v[0].color.r = cr;
+            quad.q.v[0].color.g = cg;
+            quad.q.v[0].color.b = cb;
+            quad.q.v[0].color.a = ca;
+            quad.q.v[1].color.r = cr;
+            quad.q.v[1].color.g = cg;
+            quad.q.v[1].color.b = cb;
+            quad.q.v[1].color.a = ca;
+            quad.q.v[2].color.r = cr2;
+            quad.q.v[2].color.g = cg2;
+            quad.q.v[2].color.b = cb2;
+            quad.q.v[2].color.a = ca2;
+            quad.q.v[3].color.r = cr2;
+            quad.q.v[3].color.g = cg2;
+            quad.q.v[3].color.b = cb2;
+            quad.q.v[3].color.a = ca2;
             math_world_to_view(&s->pts[0][k], host->view, &dead.pos, zp);
             pe[1] = dead.pos;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wa, wb);
-            q.q.v[0].pos = out[0];
-            q.q.v[1].pos = out[1];
-            q.q.v[2].pos = out[2];
-            q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            end_b = pe[1];
+            end_a = pe[0];
+            fx_strip_quad(out, end_a, end_b, depth, width_a, width_b);
+            quad.q.v[0].pos = out[0];
+            quad.q.v[1].pos = out[1];
+            quad.q.v[2].pos = out[2];
+            quad.q.v[3].pos = out[3];
+            gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }

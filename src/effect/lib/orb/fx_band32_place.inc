@@ -39,64 +39,64 @@ typedef struct FxBand32Scratch {
 
 static void fx_band32_place(void* unused, FxBand32Work* w, FxBand32Scratch* s)
 {
-    Vec off;
+    Vec offset;
     s32 j;
-    s32 q;
+    s32 progress;
     s32 i;
-    s32 q2;
-    s32 t;
-    s32 al = (w->amax * w->k98) / 16384;
-    f32 r;
-    f32 d = (w->kB4 * (f32)w->kB8) / 16384.0f;
+    s32 angle;
+    s32 shift_angle;
+    s32 alpha_full = (w->amax * w->k98) / 16384;
+    f32 radius;
+    f32 shift = (w->kB4 * (f32)w->kB8) / 16384.0f;
     f32 y;
 
     for (i = 0; i < 32; i++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = w->kC8 + (w->kCC * (f32)q) / 16384.0f;
-        t = w->kAC + (w->kA0 * q) / 16384;
-        y = (w->k154 * (f32)q) / 16384.0f;
-        off.x = d * math_sin(t);
-        off.y = 0.0f;
-        off.z = d * math_sin(t + 0x4000);
+        radius = w->kC8 + (w->kCC * (f32)progress) / 16384.0f;
+        shift_angle = w->kAC + (w->kA0 * progress) / 16384;
+        y = (w->k154 * (f32)progress) / 16384.0f;
+        offset.x = shift * math_sin(shift_angle);
+        offset.y = 0.0f;
+        offset.z = shift * math_sin(shift_angle + 0x4000);
         for (j = 0; j <= 16; j++) {
-            q2 = (j * 0x10000) / 16;
-            s->pts[i][j][0].x = r * math_sin(q2);
+            angle = (j * 0x10000) / 16;
+            s->pts[i][j][0].x = radius * math_sin(angle);
             s->pts[i][j][0].y = y;
-            s->pts[i][j][0].z = r * math_sin(q2 + 0x4000);
-            PSVECAdd(&off, &s->pts[i][j][0], &s->pts[i][j][0]);
+            s->pts[i][j][0].z = radius * math_sin(angle + 0x4000);
+            PSVECAdd(&offset, &s->pts[i][j][0], &s->pts[i][j][0]);
             PSVECAdd(&w->pos, &s->pts[i][j][0], &s->pts[i][j][0]);
         }
         if (w->k158 == 0 && i == 0) {
             s->alpha[i][0] = 0;
-        } else if (q < 0x3000) {
-            s->alpha[i][0] = al;
+        } else if (progress < 0x3000) {
+            s->alpha[i][0] = alpha_full;
         } else {
-            s->alpha[i][0] = (al * (0x4000 - q)) / 16384;
+            s->alpha[i][0] = (alpha_full * (0x4000 - progress)) / 16384;
         }
     }
     for (i = 0; i < 32; i++) {
-        t = w->prog[i];
+        shift_angle = w->prog[i];
         if (i + 1 == 32) {
-            q = w->prog[0];
+            progress = w->prog[0];
         } else {
-            q = w->prog[i + 1];
+            progress = w->prog[i + 1];
         }
-        if (t < q) {
-            q -= 0x4000;
+        if (shift_angle < progress) {
+            progress -= 0x4000;
         }
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        y = (w->k154 * (f32)q) / 16384.0f;
+        y = (w->k154 * (f32)progress) / 16384.0f;
         for (j = 0; j <= 16; j++) {
-            if (q <= 0) {
+            if (progress <= 0) {
                 s->pts[i][j][1] = s->pts[i][j][0];
                 s->pts[i][j][1].y = y;
             } else if (i + 1 == 32) {
@@ -107,10 +107,10 @@ static void fx_band32_place(void* unused, FxBand32Work* w, FxBand32Scratch* s)
                 s->pts[i][j][1].y = y;
             }
         }
-        if (q < 0x3000) {
-            s->alpha[i][1] = al;
+        if (progress < 0x3000) {
+            s->alpha[i][1] = alpha_full;
         } else {
-            s->alpha[i][1] = (al * (0x4000 - q)) / 16384;
+            s->alpha[i][1] = (alpha_full * (0x4000 - progress)) / 16384;
         }
     }
 }

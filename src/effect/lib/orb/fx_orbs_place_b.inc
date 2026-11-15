@@ -6,42 +6,42 @@
 static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s)
 {
     s32 i;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    s32 t;
-    s32 r;
-    f32 k;
-    f32 ky;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    s32 progress;
+    s32 remain;
+    f32 dist;
+    f32 lift;
     f32 h;
-    f32 kx;
+    f32 flat;
 
     for (i = 0; i < 128; i++) {
-        t = w->prog[i];
-        if (t > 0x4000) {
-            t = 0x4000;
-        } else if (t < 0) {
-            t = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress < 0) {
+            progress = 0;
         }
-        r = 0x4000 - t;
-        k = w->radius * math_sin(r);
-        ky = k * math_sin(a + 0x4000);
-        kx = k * math_sin(a);
-        s->scale[i] = math_sin(r) * (w->height + w->wobble * math_sin(c));
-        s->pos[i].x = kx * math_sin(b);
-        s->pos[i].y = ky;
-        s->pos[i].z = kx * math_sin(b + 0x4000);
+        remain = 0x4000 - progress;
+        dist = w->radius * math_sin(remain);
+        lift = dist * math_sin(tilt_seed + 0x4000);
+        flat = dist * math_sin(tilt_seed);
+        s->scale[i] = math_sin(remain) * (w->height + w->wobble * math_sin(size_seed));
+        s->pos[i].x = flat * math_sin(turn_seed);
+        s->pos[i].y = lift;
+        s->pos[i].z = flat * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->center, &s->pos[i], &s->pos[i]);
-        if (t < 0x2000) {
-            s->alpha[i] = w->alpha * t / 8192;
+        if (progress < 0x2000) {
+            s->alpha[i] = w->alpha * progress / 8192;
         } else {
             s->alpha[i] = w->alpha;
         }
         if (w->frame % 2 != 0) {
             s->scale[i] *= 1.4f;
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        size_seed += 0x5853;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

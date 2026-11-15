@@ -48,74 +48,74 @@ static void fx_pairs160_draw(FxOrbView* view3d, struct FxPairs160DrawWork* w, st
 
 static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
 {
-    FxVortexScratch sc;
-    FxVortexScratch* sp = &sc;
-    Vec pb;
-    Vec pa;
-    Vec d;
+    FxVortexScratch scratch;
+    FxVortexScratch* scratch_p = &scratch;
+    Vec to;
+    Vec from;
+    Vec delta;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt;
+    Mtx view_mtx;
+    Mtx billboard;
+    Mtx roll;
     f32 len;
-    f32 wob;
-    s32 t;
+    f32 sway;
+    s32 travel;
     s32 i;
 
     if (w->stage < 0xFFFF) {
         w->a = ctl->src;
         w->b = ctl->dst;
     }
-    PSVECSubtract(&w->b, &w->a, &sp->dir);
-    sp->unit = PSVECMag(&sp->dir);
+    PSVECSubtract(&w->b, &w->a, &scratch_p->dir);
+    scratch_p->unit = PSVECMag(&scratch_p->dir);
     ctl->pos = w->a;
-    pa = w->a;
-    pb = w->b;
-    PSVECSubtract(&pb, &pa, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    from = w->a;
+    to = w->b;
+    PSVECSubtract(&to, &from, &delta);
+    len = fx_sqrtf(delta.x * delta.x + delta.z * delta.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, delta.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(delta.x, delta.z) / 3.1415927f);
     ctl->rz = 0;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
     if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
+        PSMTXCopy(ctl->base, billboard);
         if (ctl->flags & 2) {
-            math_mtx_scale_apply(m1, &ctl->scale);
+            math_mtx_scale_apply(billboard, &ctl->scale);
         }
-        math_mtx_translate_apply(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
+        math_mtx_translate_apply(billboard, &ctl->pos);
+        PSMTXConcat(ctl->view, billboard, ctl->full);
         if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
+            MTXRotRad(roll, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, roll, ctl->full);
         }
     } else {
-        PSMTXCopy(ctl->view, m3);
+        PSMTXCopy(ctl->view, view_mtx);
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
+        math_build_srt(srt, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(view_mtx, srt, ctl->full);
     }
     ctl->flags = 0;
     PSMTXCopy(ctl->full, w->view);
-    wob = w->wobble * math_sin(w->phase * 2);
-    t = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
-    w->centre.x = wob + (w->a.x + (sp->dir.x * (f32)t) / 32768.0f);
+    sway = w->wobble * math_sin(w->phase * 2);
+    travel = (s32)(16384.0f * (1.0f - math_sin(w->phase + 0x4000)));
+    w->centre.x = sway + (w->a.x + (scratch_p->dir.x * (f32)travel) / 32768.0f);
     w->centre.y = 0.0f;
-    w->centre.z = w->a.z + (sp->dir.z * (f32)t) / 32768.0f;
-    fx_band32_place(ctl, (struct FxBand32Work*)w, (struct FxBand32Scratch*)sp);
-    fx_orbrings16_place(ctl, (struct FxOrbRings16Work*)w, (struct FxOrbRings16Scratch*)sp);
-    fx_orbrings10_place(ctl, (struct FxOrbRings10Work*)w, (struct FxOrbRings10Scratch*)sp);
-    fx_cyls16_place(ctl, (struct FxCyls16Work*)w, (struct FxCyls16Scratch*)sp);
-    fx_pairs160_place(ctl, (struct FxPairs160Work*)w, (struct FxPairs160Scratch*)sp);
-    fx_band32_draw((FxOrbView*)ctl, (struct FxBand32DrawWork*)w, (struct FxBand32Scratch*)sp);
-    fx_orbrings16_draw((FxOrbView*)ctl, (struct FxOrbRings16DWork*)w, (struct FxOrbRings16DScratch*)sp);
-    fx_orbs100_draw((FxOrbView*)ctl, (struct FxOrbs100Work*)w, (struct FxOrbs100Scratch*)sp);
-    VX_CYLDRAW((FxOrbView*)ctl, (struct FxCyls16DrawWork*)w, (struct FxCyls16Scratch*)sp);
-    fx_pairs160_draw((FxOrbView*)ctl, (struct FxPairs160DrawWork*)w, (struct FxPairs160Scratch*)sp);
+    w->centre.z = w->a.z + (scratch_p->dir.z * (f32)travel) / 32768.0f;
+    fx_band32_place(ctl, (struct FxBand32Work*)w, (struct FxBand32Scratch*)scratch_p);
+    fx_orbrings16_place(ctl, (struct FxOrbRings16Work*)w, (struct FxOrbRings16Scratch*)scratch_p);
+    fx_orbrings10_place(ctl, (struct FxOrbRings10Work*)w, (struct FxOrbRings10Scratch*)scratch_p);
+    fx_cyls16_place(ctl, (struct FxCyls16Work*)w, (struct FxCyls16Scratch*)scratch_p);
+    fx_pairs160_place(ctl, (struct FxPairs160Work*)w, (struct FxPairs160Scratch*)scratch_p);
+    fx_band32_draw((FxOrbView*)ctl, (struct FxBand32DrawWork*)w, (struct FxBand32Scratch*)scratch_p);
+    fx_orbrings16_draw((FxOrbView*)ctl, (struct FxOrbRings16DWork*)w, (struct FxOrbRings16DScratch*)scratch_p);
+    fx_orbs100_draw((FxOrbView*)ctl, (struct FxOrbs100Work*)w, (struct FxOrbs100Scratch*)scratch_p);
+    VX_CYLDRAW((FxOrbView*)ctl, (struct FxCyls16DrawWork*)w, (struct FxCyls16Scratch*)scratch_p);
+    fx_pairs160_draw((FxOrbView*)ctl, (struct FxPairs160DrawWork*)w, (struct FxPairs160Scratch*)scratch_p);
     if (w->stage1 >= 1) {
         w->phase += w->phase_rate;
         if (0x8000 <= w->phase) {

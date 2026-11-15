@@ -7,17 +7,17 @@
  */
 static void fx_orbs_step(FxOrbView* view3d, s32 unused, FxOrbSet* w)
 {
-    FxOrbScratchA sc;
+    FxOrbScratchA scratch;
     s32 i;
     s32 stopped_b = 0;
     s32 done = 0;
     s32 stopped_a;
 
     w->center = view3d->center;
-    fx_orbs_place_b(view3d, (FxOrbWorkB*)w, (FxOrbScratchB*)&sc);
-    fx_orbs_place_a(view3d, (FxOrbWorkA*)w, &sc);
-    fx_orbs_draw(view3d, (FxOrbWorkB*)w, (FxOrbScratchB*)&sc);
-    fx_orbs_draw_a(view3d, (FxOrbWorkA*)w, &sc);
+    fx_orbs_place_b(view3d, (FxOrbWorkB*)w, (FxOrbScratchB*)&scratch);
+    fx_orbs_place_a(view3d, (FxOrbWorkA*)w, &scratch);
+    fx_orbs_draw(view3d, (FxOrbWorkB*)w, (FxOrbScratchB*)&scratch);
+    fx_orbs_draw_a(view3d, (FxOrbWorkA*)w, &scratch);
     for (i = 0; i < 128; i++) {
         if (0xFFFF <= w->mode && w->prog_b[i] < 0) {
             w->prog_b[i] = 0x4000;
