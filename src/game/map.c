@@ -10711,7 +10711,7 @@ int map_push_units_apart(void)
 }
 
 /* Sends unit u to entry idx of the side array `side` (the bases for kind 2, the player units for kind 0): the target position,
- * and for a base its radius. The index is a byte: the callers' int indices are truncated (`clrlwi`) for the address only. */
+ * and for a base its radius. The index is a byte: the callers pass int indices, which are cut to a byte only for the address. */
 static void set_target(MapUnit* u, MapUnit* side, int kind, u8 idx)
 {
     MapUnit* t = &side[idx];
