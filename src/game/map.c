@@ -8846,6 +8846,8 @@ void map_draw_base_list(void)
 
 #define MENU_NODE(base) ((MapNode*) (base)->data)
 
+/* Draws the base menu's window beside the garrison list of a player base (from map_draw_base_list): the five commands at the top phase, then the page of the
+ * chosen command (team, build, replenish, trader, healing), its question and done windows, and the card count and gold boxes. */
 void map_draw_base_menu(void)
 {
     MapScene* g = &g_map;
@@ -8866,6 +8868,7 @@ void map_draw_base_menu(void)
 
     base = &g_map_units[MAP_SIDE_BASES][g->menu_base];
     d.a = c.a = g->menu_alpha_a;
+    /* Opening a command (state bit 20): reset the rows and start the window's resize. */
     if (TestBit(g->menu_state, 20)) {
         g->cursor.flags |= 2;
         g->cursor.ix = g->cursor.jx;
@@ -8898,6 +8901,7 @@ void map_draw_base_menu(void)
         g->menu_state &= ~0x100000;
     }
     ui_draw_frame_alpha(1, (f32) g->win_x, (f32) g->win_y, (f32) g->win_w, (f32) g->win_h, 0x80);
+    /* The five commands, greyed when the base cannot offer them. */
     if (g->phase == MAP_PHASE_TOP) {
         if (TestBit(g->menu_state, 21)) {
             if (step_down_f32(&g->win_anim_x, 136.0f, 36.8f) == 0) {
@@ -8929,6 +8933,7 @@ void map_draw_base_menu(void)
             }
             hud_draw_msg_fit(g->win_x + 8, g->win_y + 8 + k * 0x1C, 5, 0x18, &c, k + 0x58F);
         }
+        /* TEAM COMMAND: the garrison tiles. */
     } else if (g->phase == MAP_PHASE_BASE_TEAM || g->phase == MAP_PHASE_BASE_TEAM_DEST) {
         if (TestBit(g->menu_state, 21)) {
             if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
@@ -8949,6 +8954,7 @@ void map_draw_base_menu(void)
                 hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A7);
             }
         }
+        /* EQUIPMENT: the seven facilities, the base's two slots and the question. */
     } else if (g->phase == MAP_PHASE_BASE_BUILD || g->phase == MAP_PHASE_BASE_BUILD_ASK) {
         if (TestBit(g->menu_state, 21)) {
             if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
@@ -9047,6 +9053,7 @@ void map_draw_base_menu(void)
                 MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price());
             }
         }
+        /* A facility was built: its picture, name and message. */
     } else if (g->phase == MAP_PHASE_BASE_BUILD_DONE) {
         d.r = d.g = d.b = 0x80;
         g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
@@ -9069,6 +9076,7 @@ void map_draw_base_menu(void)
         c.b = 0x80;
         hud_draw_msg_wrapped(g->win_x + 0x9D, g->win_y + 0x75, 1, 8, 0x16, &c, 0x5BA);
     } else {
+        /* REPLENISH, TRADER and HEALING pages; menu_amount is the gold left after the marked rows. */
         if ((u32) (g->phase - MAP_PHASE_BASE_REFILL_UNIT) <= 2U || g->phase == MAP_PHASE_BASE_REFILL_ASK) {
             total = 0;
             if (TestBit(g->menu_state, 21)) {
@@ -9287,6 +9295,7 @@ void map_draw_base_menu(void)
             }
         }
     }
+    /* The card count box (trader) and the gold box (the commands that cost gold), faded in away from the top phase. */
     if (g->menu_kind == BASE_MENU_TRADER) {
         ui_draw_frame_alpha(1, 304.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_d);
         ui_draw_icon_alpha(0x41, 328.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_d);
@@ -9329,6 +9338,8 @@ void map_draw_base_menu(void)
     }
 }
 
+/* Returns 1 when the facility under the build cursor (menu_slot + 1) is not already in one of the base's slots and the gold covers
+ * its price. */
 int map_facility_affordable(void)
 {
     MapScene* g = &g_map;
@@ -9343,6 +9354,8 @@ int map_facility_affordable(void)
     return 0;
 }
 
+/* Returns 1 when skill card `slot` of monster `mon` of player unit `unit` can be used on the map: an item card (category 1 or 3)
+ * with uses left. */
 int map_item_usable(u8 unit, u8 mon, u8 slot)
 {
     MapUnit* u;
@@ -9362,6 +9375,8 @@ int map_item_usable(u8 unit, u8 mon, u8 slot)
     return 0;
 }
 
+/* Returns how a map card picks its target, from its target mode: 1 one monster, 2 the whole team, 3 mode 2 (revive cards);
+ * 0 for no card. */
 int map_item_use(u8 unit, u8 mon, u8 slot)
 {
     MapUnit* u;
@@ -9383,6 +9398,9 @@ int map_item_use(u8 unit, u8 mon, u8 slot)
     return 0;
 }
 
+/* Uses skill card `slot` of monster `mon` of player unit `unit` on monster `target`, or on all three: a heal adds value percent of
+ * the maximum HP to living monsters, a revive brings a beaten monster back at half. Spends one use and returns 1 (one target) or
+ * 2 (all), 0 when nothing happened. */
 int map_item_apply(u8 unit, u8 mon, u8 slot, u8 target)
 {
     MapUnit* u;
@@ -9443,6 +9461,8 @@ int map_item_apply(u8 unit, u8 mon, u8 slot, u8 target)
     return 0;
 }
 
+/* REPLENISH: returns 1 when card `slot` of the selected garrison monster has uses missing and the refill price for them fits in
+ * menu_amount (the gold not yet spent on marked rows). */
 int map_refill_affordable(u8 slot)
 {
     MapScene* g = &g_map;
@@ -9469,6 +9489,8 @@ int map_refill_affordable(u8 slot)
     return 0;
 }
 
+/* TRADER: returns 1 when shop row `slot`'s price fits in menu_amount and the card box (512) has room for it beside the rows already
+ * marked. */
 int map_shop_affordable(u8 slot)
 {
     MapScene* g = &g_map;
@@ -9491,6 +9513,7 @@ int map_shop_affordable(u8 slot)
     return 0;
 }
 
+/* HEALING: returns 1 when monster `mon` of the selected garrison unit is missing HP and one gold a missing point fits in menu_amount. */
 int map_heal_affordable(u8 mon)
 {
     MapScene* g = &g_map;
@@ -9512,6 +9535,8 @@ int map_heal_affordable(u8 mon)
     return 0;
 }
 
+/* Glides a cursor frame from its start rectangle (i values) to its target (j values) by a fifth of the distance a frame. Returns
+ * nonzero while any edge is still moving. */
 int map_frame_step(HudFrame* f)
 {
     int n;
@@ -9572,6 +9597,8 @@ int map_frame_step(HudFrame* f)
     return n != 4;
 }
 
+/* Sets up the engagement overlay's sprites at map entry, all transparent: the slanted band (sprite 4) and the green player
+ * and red enemy panels (sprites 0-3). */
 void map_engage_init(void)
 {
     MapScene* g = &g_map;
@@ -9744,6 +9771,10 @@ static void push_step(void)
     }
 }
 
+/* The engagement and post-battle step, every frame from map_update while the map is in mode 9. Runs the battle intro, asks for the
+ * battle at frame 90 (flags bit 10), and after the battle (frame 110) removes beaten units, hands over a base whose garrison is gone,
+ * and moves the units apart: map_push_units_apart when the option byte (fn_800A6D40) is 0, else the two units back off from each
+ * other. Returns 1 when it puts the map back into play. */
 int map_engage_step(void)
 {
     MapScene* g = &g_map;
@@ -9779,6 +9810,8 @@ int map_engage_step(void)
         if (g->engage_frame == 0x5A) {
             g->flags |= 0x400;
         }
+        /* Frame 110, back from the battle: a unit whose three monsters are beaten leaves its base (an emptied base changes owner) and
+         * waits to respawn. */
         if (g->engage_frame == 0x6E && (sa = (ArmySlot*) a->data) != NULL && b->data != NULL) {
             if (g->sel_player < g->player_units && SLOT_DEAD(sa)) {
                 if (TestBit(a->flags, 0) == 0) {
@@ -9827,6 +9860,7 @@ int map_engage_step(void)
                     g->retreat_b_timer = 0;
                 }
             }
+            /* Then the survivors are pushed apart or set to back off (150-frame timer). */
             if (mode_type == 0) {
                 map_push_units_apart();
             } else {
@@ -9860,6 +9894,7 @@ int map_engage_step(void)
                 }
             }
         }
+        /* From frame 110: step the push or the back-off; a step into another unit, a wall cell or the border ends it. */
         if (g->engage_frame >= 0x6E) {
             if (mode_type == 0) {
                 push_step();
@@ -9928,6 +9963,7 @@ int map_engage_step(void)
             }
         }
     done_b:
+        /* The end (frame 120, or once both back-offs ended): units walk on and the map returns to play. */
         if ((mode_type == 0 && g->engage_frame == 0x78)
             || (mode_type == 1
                 && (g->engage_frame == 0x78 || (g->engage_frame >= 0x6E && g->retreat_a_timer == 0 && g->retreat_b_timer == 0)))) {
@@ -10015,6 +10051,8 @@ static void engage_overlay(void)
     }
 }
 
+/* Draws the three bottom plates (messages 0xA6-0xA8 with their icons) and fades each in or out by the map mode and phase; all
+ * three fade out while flags bit 0 holds the map. */
 void map_draw_gauges(void)
 {
     MapScene* g = &g_map;
@@ -10085,6 +10123,8 @@ void map_draw_gauges(void)
     }
 }
 
+/* Sets up spark emitter a (64 dim sparks, used on terrain 5) at map entry: random points on a circle of radius 10 on the ground,
+ * each starting after a random delay of up to 7 frames. */
 void map_spark_a_init(void)
 {
     MapScene* g = &g_map;
@@ -10129,6 +10169,7 @@ void map_spark_a_init(void)
     }
 }
 
+/* Sets up spark emitter b (128 bright sparks, used on terrain 2 and 3) at map entry, the same way as emitter a. */
 void map_spark_b_init(void)
 {
     MapScene* g = &g_map;
@@ -10173,6 +10214,7 @@ void map_spark_b_init(void)
     }
 }
 
+/* Sets up spark emitter c (128 small sparks, used on terrain 1) at map entry: points on circles of radius 5 to 9 at height 20. */
 void map_spark_c_init(void)
 {
     MapScene* g = &g_map;
@@ -10218,6 +10260,7 @@ void map_spark_c_init(void)
     }
 }
 
+/* Sets up the dust puff drawn under a unit that has stopped (map_fx_update): 64 billboards with random rotations. */
 void map_dust_init(void)
 {
     MapScene* g = &g_map;
@@ -10278,6 +10321,7 @@ static void spark_a_update(void)
     }
 }
 
+/* Emitter b: like emitter a, fading four times as fast. */
 static void spark_b_update(void)
 {
     MapScene* g = &g_map;
@@ -10295,6 +10339,7 @@ static void spark_b_update(void)
     }
 }
 
+/* Emitter c: the sparks spread outward and upward and respawn on their circle when they have faded. */
 static void spark_c_update(void)
 {
     MapScene* g = &g_map;
@@ -10323,6 +10368,7 @@ static void spark_c_update(void)
     }
 }
 
+/* Turns every dust billboard a little each frame. */
 static void dust_update(void)
 {
     MapScene* g = &g_map;
@@ -10335,6 +10381,8 @@ static void dust_update(void)
     }
 }
 
+/* Draws the ground effects of every unit from the 3D pass: the dust puff of a unit with no target (growing and fading), and
+ * the spark emitter of the terrain under it, faded in through spark_alpha. Then ages every spark. */
 void map_fx_update(void)
 {
     MapScene* g = &g_map;
@@ -10405,6 +10453,10 @@ void map_dead_cell_pos(Vec* out, int gx, int gz)
     out->z = -1440.0f + 32.0f * (f32) gz;
 }
 
+/* Sets the push targets that separate the two units of an engagement after the battle (map_engage_step at frame 110 when the
+ * option byte is 0; push_step then moves them). At a base the attacker is pushed out to the base's edge; in the field each unit
+ * is pushed away from the other, and the larger one leads. Units the pushed one would land on are pushed on in a chain, and the
+ * whole group is shifted off any base it would overlap. A moved unit that did not win gets the 150-frame timer. Always returns 0. */
 int map_push_units_apart(void)
 {
     /*D1*/
@@ -10447,6 +10499,7 @@ int map_push_units_apart(void)
     if (g->sel_enemy != 0xFF) {
         b = &g_map_units[MAP_SIDE_ENEMY][g->sel_enemy];
     }
+    /* At a base: only the attacking unit moves, out of the base's circle. */
     if (g->sel_node != 0xFF) {
         owner = ((MapNode*) g_map_units[MAP_SIDE_BASES][g->sel_node].data)->owner;
         switch (owner) {
@@ -10493,6 +10546,7 @@ int map_push_units_apart(void)
         }
         printf("type %d\nb %x\np %f\ne %f\n", owner, g->sel_node, a->radius, b->radius);
     }
+    /* In the field: both units move apart; the larger one starts the chain below (none when they are the same size). */
     if (g->sel_node == 0xFF) {
         dz = b->z - a->z;
         dx = b->x - a->x;
@@ -10534,6 +10588,7 @@ int map_push_units_apart(void)
         }
     }
     if ((g->sel_node == 0xFF && a->radius != b->radius) || g->sel_node != 0xFF) {
+        /* The chain: each unit the current one would land on is pushed beyond it, depth first on a 16-entry stack. */
         n = 0;
         while (stack[0].side != 0xFF && stack[0].idx != 0xFF) {
             top = &stack[n];
@@ -10572,6 +10627,7 @@ int map_push_units_apart(void)
                 n--;
             }
         }
+        /* Sum the overlap of every pushed unit with the bases (with development printfs) ... */
         {
             for (s2 = 0; s2 < 2; s2++) {
                 if (s2 == 0) {
@@ -10599,6 +10655,7 @@ int map_push_units_apart(void)
                 }
             }
         }
+        /* ... and shift every pushed unit by that sum. */
         {
             for (s3 = 0; s3 < 2; s3++) {
                 if (s3 == 0) {
@@ -10668,7 +10725,8 @@ static void clamp_push(MapUnit* u)
     }
 }
 
-/* After an engagement retreat: true when the unit would end up outside the map; it is then put back to its idle animation. */
+/* True when the unit stands outside the map (1408 minus its radius from the centre); it then loses its target and stands. Used by
+ * the movement step and by the post-battle back-off. */
 static int bounds_fail(int side, s32 unit)
 {
     f32 lim = 1408.0f - g_map_units[side][unit].radius;
@@ -10681,6 +10739,8 @@ static int bounds_fail(int side, s32 unit)
     return 0;
 }
 
+/* The price of the facility under the build cursor (menu_slot): the mission's price, three quarters when a marshal with ability 1
+ * is in the base's garrison. */
 static u16 facility_price(void)
 {
     MapScene* g = &g_map;
@@ -10699,6 +10759,7 @@ static u16 facility_price(void)
     return g->facility_price[g->menu_slot];
 }
 
+/* The price of shop row `slot` of base `node`, three quarters when a marshal with ability 2 is in its garrison. */
 static u16 shop_price(MapNode* node, u8 slot)
 {
     int cheap = 0;
@@ -10715,6 +10776,8 @@ static u16 shop_price(MapNode* node, u8 slot)
     return node->shop[slot].price;
 }
 
+/* The price to refill skill card `slot` of the selected garrison monster: the skill's refill price times the uses missing (0 when
+ * none are). */
 static u16 refill_cost(u8 slot)
 {
     MapScene* g = &g_map;
