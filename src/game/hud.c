@@ -758,12 +758,12 @@ int map_script_fetch(MapScriptCtx* s)
 #endif
     kind = s->cmd->kind;
     if (kind == 0x4C) {
-        return 0x4C6B;
+        return SCRIPT_FETCH_MARKER;
     }
     if (kind == 0) {
         return s->cmd->op;
     }
-    return kind == 0xFF ? -1 : 0;
+    return kind == 0xFF ? SCRIPT_FETCH_SKIP : 0;
 }
 
 int skill_icon(u8 id)

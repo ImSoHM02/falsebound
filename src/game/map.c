@@ -1363,9 +1363,9 @@ void map_script_step(void)
     dbg_format_flags(0x19, 0xC, game_get_flags());
     g->msg_window_flags &= ~1;
     switch (op) {
-    case 0x4C6B:
+    case SCRIPT_FETCH_MARKER:
         cmd = ctx->cmd;
-        if (ctx->mode < 4) {
+        if (ctx->mode < SCRIPT_MODE_LOOP) {
             ctx->mode = cmd->arg.w[0];
         }
         ctx->pc++;
@@ -1636,7 +1636,7 @@ void map_script_step(void)
         return;
     case 27:
         cmd = ctx->cmd;
-        if (ctx->mode == 3) {
+        if (ctx->mode == SCRIPT_MODE_SETUP) {
             game_set_flags(game_get_flags() | 4);
             map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         }
@@ -2619,8 +2619,8 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case -1:
-        if (ctx->mode == 4) {
+    case SCRIPT_FETCH_SKIP:
+        if (ctx->mode == SCRIPT_MODE_LOOP) {
             ctx->pc = ctx->entry_b;
         } else {
             ctx->pc++;
@@ -4377,7 +4377,7 @@ void map_on_script_loaded(void)
     int k;
 
     ctx->entry_b = map_script_offset_to_index(script->start_cmd);
-    ctx->mode = 3;
+    ctx->mode = SCRIPT_MODE_SETUP;
     ctx->sp = 0;
     ctx->pc = ctx->entry_b - 3;
     ctx->cmd = (HubCmd*) map_script_cmd(ctx->pc);

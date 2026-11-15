@@ -95,10 +95,16 @@ typedef struct HubCmd {
     } arg;
 } HubCmd; /* size 0x10 */
 
+/* Script mode (HubScript.mode): set by the block markers while it is below 4 in the map (handbook 3.3 "How a script runs"). */
+#define SCRIPT_MODE_START 0     /* the hub's first entry for a mission, from command 0 */
+#define SCRIPT_MODE_HUB 2       /* the hub intro; later hub entries resume here */
+#define SCRIPT_MODE_SETUP 3     /* the map set-up part */
+#define SCRIPT_MODE_LOOP 4      /* the map's main loop; the blocks it calls carry 5 and up */
+
 /* Script interpreter context (MapScriptCtx of map_types.h): the same object is used by the map scene. */
 typedef struct HubScript {
     /* 0x00 */ u32 wait;       /* frames left for the wait opcode */
-    /* 0x04 */ s32 mode;       /* 2 while a story event runs */
+    /* 0x04 */ s32 mode;       /* SCRIPT_MODE_*: 2 while a story event runs */
     /* 0x08 */ u32 pc;         /* index of the current command */
     /* 0x0C */ s32 sp;         /* depth of the return stack */
     /* 0x10 */ HubCmd* cmd;    /* current command */
