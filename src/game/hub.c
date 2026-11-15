@@ -441,12 +441,12 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
         g_hub_script.entry_b = map_script_offset_to_index(*(u16*)&script->pad128[2]);
         if (!(game_get_flags() & 2)) {
             g_hub_script.pc = 0;
-            g_hub_script.mode = 0;
+            g_hub_script.mode = SCRIPT_MODE_START;
             g_hub_script.sp = 0;
             g_hub_script.cmd = (HubCmd*) map_script_cmd(0);
             game_set_flags(game_get_flags() | 1);
         } else {
-            g_hub_script.mode = 2;
+            g_hub_script.mode = SCRIPT_MODE_HUB;
             g_hub_script.pc = g_hub_script.entry_a;
             g_hub_script.sp = 0;
             g_hub_script.cmd = (HubCmd*) map_script_cmd(g_hub_script.pc);
@@ -471,7 +471,7 @@ void hub_script_step(void)
     dbg_format_flags(0x19, 0xC, game_get_flags());
     g_hub.flags2 &= ~1;
     switch (op) {
-    case 0x4C6B: /* block marker (kind 0x4C): the script mode becomes w[0] (always here; the map's copy only below mode 4) */
+    case SCRIPT_FETCH_MARKER: /* block marker (kind 0x4C): the script mode becomes w[0] (always here; the map's copy only below mode 4) */
         g_hub_script.mode = g_hub_script.cmd->arg.w[0];
         g_hub_script.pc++;
         break;
@@ -654,11 +654,11 @@ void hub_script_step(void)
         snd_play(g_hub_script.cmd->arg.w[0]);
         g_hub_script.pc++;
         break;
-    case -1: /* skip record that ends a section: after the last mission of a story save and play the ending, else open the card menu once */
+    case SCRIPT_FETCH_SKIP: /* skip record that ends a section: after the last mission of a story save and play the ending, else open the card menu once */
         story = game_get_story();
         mission = game_get_mission();
         if ((story == 0 && mission == 0x16) || (story == 1 && mission == 0x15) || (story == 2 && mission == 0xA)) {
-            if (g_hub_script.mode == 2) {
+            if (g_hub_script.mode == SCRIPT_MODE_HUB) {
                 h->mode = 1;
                 game_set_story_clear((1 << story) | game_get_story_clear());
                 h->flags |= HUBFLAG_SAVE_B;
@@ -667,7 +667,7 @@ void hub_script_step(void)
                 return;
             }
             g_hub_script.pc++;
-        } else if (g_hub_script.mode == 2) {
+        } else if (g_hub_script.mode == SCRIPT_MODE_HUB) {
             if (!(game_get_flags() & 8)) {
                 game_set_flags(game_get_flags() | 8);
                 h->flags |= HUBFLAG_OPEN_CARDS;

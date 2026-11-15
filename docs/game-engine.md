@@ -865,7 +865,7 @@ The 56 scripts give monsters through opcode 35 at 110 places. The idiom for "run
 rank, turn count, choice or random roll. The map interpreter `map_script_step` ([map.c](../src/game/map.c), case 39) does it
 on the first frame of `end_mission` with `b2` nonzero: gold = node record 7's last byte (file `0x98`) x 10 minus `map_army_rating()` (the summed
 `stats.rating` of every monster in the player's units below the unit count, whether on the map or in a base and whether alive or not, / 10; floored at 0), added to `MapScene.gold` (written to `GameData.gold` through
-`game_set_gold` when the scene ends); then for each of the three bytes at `0x99` (`MissionScript.pad99`) that is not 0xFF it calls
+`game_set_gold` when the scene ends); then for each of the three bytes at `0x99` (`MissionScript.reward_cards`) that is not 0xFF it calls
 `skill_card_add(id)`, which puts the card into the first empty slot (0xFF) of `GameData.skill_cards[0x200]`. A listed id is one card: the
 same id twice is two copies (`y01`: Monster Reborn 0x1B, Blue Medicine 0x11 twice). `skill_card_add` ignores ids outside 0..0x3C and
 drops the card when the 512 slots are full. The same three bytes are copied to `popup[0].id[]` for the results window (`map_draw_briefing`,
@@ -1146,7 +1146,7 @@ Before `map_draw_hud` the 3D pass draws the pointer's link line to its destinati
 | 11 | `0x800` | a script block runs for the current engagement: set when an engagement opcode (32, 33, 34) calls its "won" block (`battle_get_winner() == 0`; the "lost" call leaves it clear) or a condition (51, 53) calls its "yes" block; cleared by opcodes 30 and 31 and by every end-of-section skip. While set `map_engage_step` stops counting `engage_frame` (the post-battle step waits for the block) and opcode 40 leaves `MapScene.mode` alone |
 | 12 | `0x1000` | leave the map: set by opcode 39 on a loss at once, on a win by `map_input` (mode 4) when A is pressed on the results window after its frame 80 (also fading out the fanfare; a press before frame 80 only skips the window's timer to 80); `map_update` then saves the gold, clears the script's flag bytes, plays `0x1037` and pops to the hub |
 | 13 | `0x2000` | a cannon's target label is shown (see "Cannons": set at the end of cannon state 0, cleared at the end of state 3) |
-| 20 | `0x100000` | it is night: set by `map_enter` when the start time is from 18:45 to 06:15, cleared at 06:15 and set at 18:45 by `map_update` (only in scripts whose header byte 0 is nonzero), so the dawn and dusk cues play once each |
+| 20 | `0x100000` | it is night: set by `map_enter` when the start time is from 18:45 to 06:15, cleared at 06:15 and set at 18:45 by `map_update` (only in scripts whose header byte 0, `ScriptHeader.day_cues`, is nonzero), so the dawn and dusk cues play once each |
 | 24 | `0x1000000` | a script camera move runs (opcodes 23, 24): `map_pointer_update` recomputes the pointer's screen position every frame while set |
 | 29 | `0x20000000` | the mission was won: set by opcode 39 on a win; at bit 12 `map_update` then drifts the affinities, clears `GameData.flags`, advances `GameData.mission` and clears the bit |
 | 30 | `0x40000000` | resync the clock model: set by `map_enter`, by opcode 12 after its cut-scene and by cannon state 1 after its cut-scene; the next `map_draw_3d` sets the animation frame of model slot `0x1D` (the stage's sky, placement 9, which `map_enter` scales by (2, 3, 2), playing only in the interactive modes; 4.6) to the clock (one frame per 2 game seconds from 05:00) and clears it |
@@ -1161,7 +1161,7 @@ enemy units 128, 16, 16 and bases 128, 96, 16, each times `hilite / 128`. While 
 0x20 and 0x80; off it, it fades to 0. A mission's map opens with the pointer on the player's base, so that base model starts
 visibly tinted (a fort's walls by day about +85, +64, +10).
 
-The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
+The modes and phases below have names in `map_types.h` (`MAPMODE_*`, `MAP_PHASE_*`; a phase value belongs to its mode). The controls. Mode 0 phase 0 is the free cursor: the stick moves the pointer (the camera scrolls when it pushes past the box), the C
 stick turns the camera (0.002 radians a unit of yaw, 0.0025 of pitch), the analog triggers zoom it (distance 100 to 700, 0.1 a unit),
 A acts on the unit or base under the pointer (a player unit: the move order, phase 1; an enemy unit: its info; a base: the base menu,
 mode 2), Y opens the info window of that unit (phase 0xA, Y again 0xB the three monsters, 0xC, 0x15 and 0x16 the skill rows) and Z

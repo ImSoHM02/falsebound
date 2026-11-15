@@ -29,6 +29,9 @@
 
 #define MAP_UNITS_PER_SIDE 8
 #define MAP_SIDES 2        /* group 0 = player units, group 1 = enemy units; group 2 = bases */
+#define MAP_SIDE_PLAYER 0  /* the groups of g_map_units[group][index] */
+#define MAP_SIDE_ENEMY 1
+#define MAP_SIDE_BASES 2
 #define MAP_GROUP_STRIDE 0x1900
 #define MAP_UNIT_SIZE 0x320
 #define MAP_NODE_COUNT 8
@@ -59,13 +62,58 @@
  * opcode 39 (end of mission), 9 while an engagement is staged before the
  * battle (map_unit_arrive, map_engage_step), 0x3E7 for the debug start. In 3, 4, 9 and
  * 0x3E7 the interactive AI/camera/HUD updates of map_update are skipped.
- * Modes 1 and 2 are set by script commands.
+ * Modes 1 and 2 are set by map_input: Z opens the unit list, A or Y on a base
+ * opens the base menu.
  */
 #define MAPMODE_PLAY 0
+#define MAPMODE_UNIT_LIST 1
+#define MAPMODE_BASE_MENU 2
 #define MAPMODE_INTRO 3
 #define MAPMODE_END 4
 #define MAPMODE_ENGAGE 9
 #define MAPMODE_DEBUG 0x3E7
+
+/*
+ * Map phase (MapScene.phase, +0x18): the step inside the mode. The values
+ * belong to a mode: 0xA is the unit info window in mode 0, the status window
+ * in mode 1 and the garrison list in mode 2. Every mode starts at 0.
+ */
+#define MAP_PHASE_TOP 0                 /* mode 0 free pointer, mode 1 browsing the list, mode 2 the command list */
+
+/* Mode 0 (MAPMODE_PLAY). */
+#define MAP_PHASE_MOVE 1                /* A on a player unit: choose its destination with the pointer */
+#define MAP_PHASE_INFO 0xA              /* unit info window, marshal page */
+#define MAP_PHASE_INFO_MONSTERS 0xB     /* choose one of the three monsters; L and R change info_kind */
+#define MAP_PHASE_CARD_ROWS 0xC         /* card page (info_kind 2): choose a card to use */
+#define MAP_PHASE_CARD_TARGET 0xD       /* choose the monster the card is used on */
+#define MAP_PHASE_CARD_USED 0xE         /* the card was used; back to the card rows when info_timer runs out */
+#define MAP_PHASE_TRAIT_ROWS 0x15       /* trait rows (info_kind 0) */
+#define MAP_PHASE_SPECIAL_ROWS 0x16     /* the two special rows (info_kind 1) */
+
+/* Mode 1 (MAPMODE_UNIT_LIST). */
+#define MAP_PHASE_LIST_QUEUE 1          /* X queued units to send together */
+#define MAP_PHASE_LIST_SEND 2           /* choose the destination of the queue; A sends it */
+#define MAP_PHASE_LIST_STATUS 0xA       /* status window of the listed unit */
+#define MAP_PHASE_LIST_STATUS_MONSTERS 0xB /* browse its three monsters */
+
+/* Mode 2 (MAPMODE_BASE_MENU), one block of phases per command (menu_kind). */
+#define MAP_PHASE_BASE_TEAM 0xA         /* TEAM COMMAND: the garrison tiles */
+#define MAP_PHASE_BASE_TEAM_DEST 0xB    /* choose where the garrison unit goes */
+#define MAP_PHASE_BASE_BUILD 0x14       /* EQUIPMENT: choose a facility and a slot */
+#define MAP_PHASE_BASE_BUILD_ASK 0x16
+#define MAP_PHASE_BASE_BUILD_DONE 0x1D
+#define MAP_PHASE_BASE_REFILL_UNIT 0x1E /* REPLENISH: the garrison */
+#define MAP_PHASE_BASE_REFILL_MONSTER 0x1F
+#define MAP_PHASE_BASE_REFILL_CARDS 0x20 /* the monster's three card rows */
+#define MAP_PHASE_BASE_REFILL_ASK 0x21
+#define MAP_PHASE_BASE_REFILL_DONE 0x27
+#define MAP_PHASE_BASE_SHOP 0x28        /* TRADER: the three shop rows */
+#define MAP_PHASE_BASE_SHOP_ASK 0x29
+#define MAP_PHASE_BASE_SHOP_DONE 0x31
+#define MAP_PHASE_BASE_HEAL_UNIT 0x32   /* HEALING: the garrison */
+#define MAP_PHASE_BASE_HEAL_MONSTER 0x33
+#define MAP_PHASE_BASE_HEAL_ASK 0x34
+#define MAP_PHASE_BASE_HEAL_DONE 0x3B
 
 /* One base of the static stage geometry table (map_stage_nodes[25][8] in .data, 0x10 bytes each) that map_build_bases copies into the nodes. */
 typedef struct MapStageNode {
@@ -523,7 +571,7 @@ typedef struct MapScene {
     /* 0x924 */ Vec stat_trail_pts[2];
     /* 0x93C */ Vec stat_trail2_pts[5];
     /* 0x978 */ u32 info_state;    /* animation bits of the unit info window (bit 14 fade in, 15 fade out, 19 set up the frame) */
-    /* 0x97C */ u32 info_timer;    /* frames left of the switch to the skill page (map_draw_unit_info, phase 0xE) */
+    /* 0x97C */ u32 info_timer;    /* frames left of MAP_PHASE_CARD_USED before the card rows return (map_draw_unit_info) */
     /* 0x980 */ u32 info_flags;    /* bits 0..2: skill rows marked as used */
     /* 0x984 */ u8 info_kind;      /* 2 = skill page */
     /* 0x985 */ u8 tip_mon;        /* monster (0..2, mapped by hud_mon_order) the info box describes */
@@ -656,7 +704,8 @@ GAME_STATIC_ASSERT(assert_MapScene_engage_state, GAME_OFFSETOF(MapScene, engage_
  * and map_script_step (commands).
  */
 typedef struct ScriptHeader {
-    /* 0x00 */ u8 unk0[2];
+    /* 0x00 */ u8 day_cues;         /* nonzero: map_update plays the dawn and dusk cues and switches the night flag */
+    /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 start_day;        /* initial game clock (MapScene.day/hour/minute) */
     /* 0x03 */ u8 start_hour;
     /* 0x04 */ u8 start_minute;
@@ -689,7 +738,11 @@ typedef struct ScriptPlacement {
     /* 0x06 */ s16 z;
 } ScriptPlacement;                  /* size 8, index = side * 8 + unit */
 
-/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the script mode; map_script_fetch returns 0x4C6B), 0xFF = skip record that ends a section (fetch returns -1); any other kind acts as opcode 0. */
+/* What map_script_fetch returns besides an opcode. */
+#define SCRIPT_FETCH_MARKER 0x4C6B  /* a block marker (kind 0x4C) */
+#define SCRIPT_FETCH_SKIP (-1)      /* a skip record (kind 0xFF) */
+
+/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the script mode; map_script_fetch returns SCRIPT_FETCH_MARKER), 0xFF = skip record that ends a section (SCRIPT_FETCH_SKIP); any other kind acts as opcode 0. */
 typedef struct ScriptCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;               /* opcode of a kind-0 command: 0-65 in map_script_step (every one in handbook 3.3), e.g. 39 = end of mission */
@@ -699,7 +752,7 @@ typedef struct ScriptCmd {
 typedef struct MissionScript {
     /* 0x000 */ ScriptHeader header;
     /* 0x011 */ ScriptNode node[MAP_NODE_COUNT];
-    /* 0x099 */ u8 pad99[3];
+    /* 0x099 */ u8 reward_cards[3];  /* skill ids given when the mission is won (opcode 39), 0xFF = none */
     /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (map_draw_briefing) */
     /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
