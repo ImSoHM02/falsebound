@@ -6,18 +6,18 @@
  * counts as done. Ring A finishing starts the effect's end; the other two rings only count once the stage is 1. With
  * all three done the effect is over (stage 0x10000, `running` 0); frame 0xC8 starts the stop (stage 0xFFFF).
  */
-struct FxMotes128dWork_fxmotes128dplacer2;
-struct FxMotes128dScratch_fxmotes128dplacer2;
-struct FxOrbs256Work_fxorbs256drawn3;
-struct FxOrbs256Scratch_fxorbs256drawn3;
-struct FxOrbWorkA_fxorbsdrawar4;
-struct FxOrbScratchA_fxorbsdrawar4;
+struct FxMotes128dPlaceR2Work;
+struct FxMotes128dPlaceR2Scratch;
+struct FxOrbs256DrawN3Work;
+struct FxOrbs256DrawN3Scratch;
+struct FxOrbsDrawAR4Work;
+struct FxOrbsDrawAR4Scratch;
 static void fx_dp1_place_a(FxOrb64Ctl* host, FxDP1Work* w, FxDPathScratch* s);
 static void fx_dp1_draw_a(FxOrb64Ctl* ctl, FxDP1Work* w, FxDPathScratch* sc);
 static void fx_dp1_swarm_place(void* unused, FxDP1Work* w, FxDPathScratch* s);
-static void fx_motes128d_place_r2(void* unused, struct FxMotes128dWork_fxmotes128dplacer2* w, struct FxMotes128dScratch_fxmotes128dplacer2* s);
-static void fx_orbs256_draw_n3(struct FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawn3* w, struct FxOrbs256Scratch_fxorbs256drawn3* sc);
-static void fx_orbs_draw_a_r4(struct FxOrbView* view3d, struct FxOrbWorkA_fxorbsdrawar4* w, struct FxOrbScratchA_fxorbsdrawar4* sc);
+static void fx_motes128d_place_r2(void* unused, struct FxMotes128dPlaceR2Work* w, struct FxMotes128dPlaceR2Scratch* s);
+static void fx_orbs256_draw_n3(struct FxOrbView* view3d, struct FxOrbs256DrawN3Work* w, struct FxOrbs256DrawN3Scratch* sc);
+static void fx_orbs_draw_a_r4(struct FxOrbView* view3d, struct FxOrbsDrawAR4Work* w, struct FxOrbsDrawAR4Scratch* sc);
 
 static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
 {
@@ -33,11 +33,11 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
     flag = phase = 0;
     w->end = top->center;
     fx_dp1_place_a((FxOrb64Ctl*)top, w, &sc);
-    fx_motes128d_place_r2(top, (struct FxMotes128dWork_fxmotes128dplacer2*)w, (struct FxMotes128dScratch_fxmotes128dplacer2*)&sc);
+    fx_motes128d_place_r2(top, (struct FxMotes128dPlaceR2Work*)w, (struct FxMotes128dPlaceR2Scratch*)&sc);
     fx_dp1_swarm_place(top, w, &sc);
     fx_dp1_draw_a((FxOrb64Ctl*)top, w, &sc);
-    fx_orbs256_draw_n3((struct FxOrbView*)top, (struct FxOrbs256Work_fxorbs256drawn3*)w, (struct FxOrbs256Scratch_fxorbs256drawn3*)&sc);
-    fx_orbs_draw_a_r4((struct FxOrbView*)top, (struct FxOrbWorkA_fxorbsdrawar4*)w, (struct FxOrbScratchA_fxorbsdrawar4*)&sc);
+    fx_orbs256_draw_n3((struct FxOrbView*)top, (struct FxOrbs256DrawN3Work*)w, (struct FxOrbs256DrawN3Scratch*)&sc);
+    fx_orbs_draw_a_r4((struct FxOrbView*)top, (struct FxOrbsDrawAR4Work*)w, (struct FxOrbsDrawAR4Scratch*)&sc);
     done = 0;
     for (i = 0; i < 256; i++) {
         if (0xFFFF <= w->stage && w->prog[i] < 0) {

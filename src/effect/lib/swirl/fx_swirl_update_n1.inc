@@ -1,23 +1,23 @@
 /* Callees of b117's swirl update (the cylinder and ring draws and the ring placers are b117's own copies,
  * defined after the update: they see the areas through their own views). */
-struct FxSwirlWork_fxswirlcyldrawr1;
-struct FxSwirlScratch_fxswirlcyldrawr1;
-struct FxSwirlWork_fxswirlbdrawr1;
-struct FxSwirlScratch_fxswirlbdrawr1;
-struct FxSwirlWork_fxswirlcdrawr1;
-struct FxSwirlScratch_fxswirlcdrawr1;
-struct FxSwirlWork_fxswirlaplacer1;
-struct FxSwirlScratch_fxswirlaplacer1;
-struct FxSwirlWork_fxswirlcplacer1;
-struct FxSwirlScratch_fxswirlcplacer1;
+struct FxSwirlCylDrawR1Work;
+struct FxSwirlCylDrawR1Scratch;
+struct FxSwirlBDrawR1Work;
+struct FxSwirlBDrawR1Scratch;
+struct FxSwirlCDrawR1Work;
+struct FxSwirlCDrawR1Scratch;
+struct FxSwirlAPlaceR1Work;
+struct FxSwirlAPlaceR1Scratch;
+struct FxSwirlCPlaceR1Work;
+struct FxSwirlCPlaceR1Scratch;
 static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch* s);
 static void fx_swirl_b_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch* s);
 static void fx_swirl_a_draw_n1(FxWaveHost* host, FxSwirl4Work* w, FxSwirl4Scratch* s);
-static void fx_swirl_cyl_draw_r1(FxWaveHost* host, struct FxSwirlWork_fxswirlcyldrawr1* w, struct FxSwirlScratch_fxswirlcyldrawr1* s);
-static void fx_swirl_b_draw_r1(FxWaveHost* host, struct FxSwirlWork_fxswirlbdrawr1* w, struct FxSwirlScratch_fxswirlbdrawr1* s);
-static void fx_swirl_c_draw_r1(FxWaveHost* host, struct FxSwirlWork_fxswirlcdrawr1* w, struct FxSwirlScratch_fxswirlcdrawr1* s);
-static void fx_swirl_a_place_r1(void* unused, struct FxSwirlWork_fxswirlaplacer1* w, struct FxSwirlScratch_fxswirlaplacer1* s);
-static void fx_swirl_c_place_r1(void* unused, struct FxSwirlWork_fxswirlcplacer1* w, struct FxSwirlScratch_fxswirlcplacer1* s);
+static void fx_swirl_cyl_draw_r1(FxWaveHost* host, struct FxSwirlCylDrawR1Work* w, struct FxSwirlCylDrawR1Scratch* s);
+static void fx_swirl_b_draw_r1(FxWaveHost* host, struct FxSwirlBDrawR1Work* w, struct FxSwirlBDrawR1Scratch* s);
+static void fx_swirl_c_draw_r1(FxWaveHost* host, struct FxSwirlCDrawR1Work* w, struct FxSwirlCDrawR1Scratch* s);
+static void fx_swirl_a_place_r1(void* unused, struct FxSwirlAPlaceR1Work* w, struct FxSwirlAPlaceR1Scratch* s);
+static void fx_swirl_c_place_r1(void* unused, struct FxSwirlCPlaceR1Work* w, struct FxSwirlCPlaceR1Scratch* s);
 
 /*
  * One frame of the swirl effect (b037 and five siblings): follows the source point (until the effect closes,
@@ -79,14 +79,14 @@ static void fx_swirl_update_n1(FxWaveCtl* ctl, s32 unused, FxSwirl4Work* w)
     w->zmax = 0.0f;
     fx_swirl_cyl_place_n1(ctl, w, &sc);
     fx_swirl_b_place_n1(ctl, w, &sc);
-    fx_swirl_a_place_r1(ctl, (struct FxSwirlWork_fxswirlaplacer1*)w, (struct FxSwirlScratch_fxswirlaplacer1*)&sc);
-    fx_swirl_c_place_r1(ctl, (struct FxSwirlWork_fxswirlcplacer1*)w, (struct FxSwirlScratch_fxswirlcplacer1*)&sc);
+    fx_swirl_a_place_r1(ctl, (struct FxSwirlAPlaceR1Work*)w, (struct FxSwirlAPlaceR1Scratch*)&sc);
+    fx_swirl_c_place_r1(ctl, (struct FxSwirlCPlaceR1Work*)w, (struct FxSwirlCPlaceR1Scratch*)&sc);
     if (hide == 0) {
-        fx_swirl_cyl_draw_r1((FxWaveHost*)ctl, (struct FxSwirlWork_fxswirlcyldrawr1*)w, (struct FxSwirlScratch_fxswirlcyldrawr1*)&sc);
-        fx_swirl_b_draw_r1((FxWaveHost*)ctl, (struct FxSwirlWork_fxswirlbdrawr1*)w, (struct FxSwirlScratch_fxswirlbdrawr1*)&sc);
+        fx_swirl_cyl_draw_r1((FxWaveHost*)ctl, (struct FxSwirlCylDrawR1Work*)w, (struct FxSwirlCylDrawR1Scratch*)&sc);
+        fx_swirl_b_draw_r1((FxWaveHost*)ctl, (struct FxSwirlBDrawR1Work*)w, (struct FxSwirlBDrawR1Scratch*)&sc);
         fx_swirl_a_draw_n1((FxWaveHost*)ctl, w, &sc);
     }
-    fx_swirl_c_draw_r1((FxWaveHost*)ctl, (struct FxSwirlWork_fxswirlcdrawr1*)w, (struct FxSwirlScratch_fxswirlcdrawr1*)&sc);
+    fx_swirl_c_draw_r1((FxWaveHost*)ctl, (struct FxSwirlCDrawR1Work*)w, (struct FxSwirlCDrawR1Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * (w->zmax - w->zoff)));
     if (w->stage < 0x10000) {
         desc = desc_tpl;

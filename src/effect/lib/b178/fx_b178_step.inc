@@ -21,8 +21,8 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     fx_b178_orbit_place(ctl, w, &sc);
     fx_b178_field_draw(ctl, w, &sc);
     fx_b178_sparks_draw(ctl, w, &sc);
-    fx_orbit64_draw_n1((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawn1*)w,
-                       (struct FxOrbit64Scratch_fxorbit64drawn1*)&sc);
+    fx_orbit64_draw_n1((FxWaveHost230*)ctl, (struct FxOrbit64DrawN1Work*)w,
+                       (struct FxOrbit64DrawN1Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
         w->sfade -= w->sfrate;

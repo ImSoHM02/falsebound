@@ -7,7 +7,7 @@
  * sine wobble. The alpha ramps like in fx_funnel_orbs; `flicker` makes odd
  * frames enlarge the scale by 1.2 and dim the alpha to 0.7.
  */
-typedef struct FxFn40Work_fxfunnelorbs40r1 {
+typedef struct FxFunnelOrbs40R1Work {
     /* 0x000 */ u8 pad0[0x64];
     /* 0x064 */ s32 frame;
     /* 0x068 */ s32 mode;
@@ -22,9 +22,9 @@ typedef struct FxFn40Work_fxfunnelorbs40r1 {
     /* 0xC5C */ f32 kw;
     /* 0xC60 */ u8 padC60[0x3];
     /* 0xC63 */ u8 alpha;
-} FxFn40Work_fxfunnelorbs40r1;
+} FxFunnelOrbs40R1Work;
 
-static void fx_funnel_orbs40_r1(void* unused, FxFn40Work_fxfunnelorbs40r1* w, FxFn40Scratch* s)
+static void fx_funnel_orbs40_r1(void* unused, FxFunnelOrbs40R1Work* w, FxFn40Scratch* s)
 {
     s32 e;
     s32 t;

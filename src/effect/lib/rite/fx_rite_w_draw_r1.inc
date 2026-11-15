@@ -4,7 +4,7 @@
  * view space and every one of its 64 points becomes a textured strip from the origin to the point
  * (fx_strip_quad, widths wa_w / wb_w), coloured from the first colour (with the helix alpha) to the second.
  */
-typedef struct FxRiteWork_fxritewdrawr1 {
+typedef struct FxRiteWDrawR1Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0xD0];
@@ -12,17 +12,17 @@ typedef struct FxRiteWork_fxritewdrawr1 {
     /* 0x0E0 */ f32 wb_w[2];
     /* 0x0E8 */ u8 padE8[0xC];
     /* 0x0F4 */ u8 cw[6][2];
-} FxRiteWork_fxritewdrawr1;
+} FxRiteWDrawR1Work;
 
-typedef struct FxRiteScratch_fxritewdrawr1 {
+typedef struct FxRiteWDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x144];
     /* 0x144 */ Vec org_w[2];
     /* 0x15C */ Vec helix_w[2][48];
     /* 0x5DC */ s32 live_w[2];
     /* 0x5E4 */ u8 alpha_w[2];
-} FxRiteScratch_fxritewdrawr1;
+} FxRiteWDrawR1Scratch;
 
-static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWork_fxritewdrawr1* w, FxRiteScratch_fxritewdrawr1* s)
+static void fx_rite_w_draw_r1(FxWaveHost230* host, FxRiteWDrawR1Work* w, FxRiteWDrawR1Scratch* s)
 {
     FxQuadT q;
     f32 zr[2];

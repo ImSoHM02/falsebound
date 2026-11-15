@@ -5,7 +5,7 @@
  * fixed steps per mote), the glow size is k2A1C + (k2A20 + k2A24 * sin(seed)) * sin(progress), and the two alphas
  * fade in and out over the progress.
  */
-typedef struct FxMotes128bWork_fxmotes128bplacer1 {
+typedef struct FxMotes128bPlaceR1Work {
     /* 0x000 */ u8 pad0[0x88];
     /* 0x088 */ Vec origin;
     /* 0x094 */ u8 pad94[0x1D90];
@@ -19,17 +19,17 @@ typedef struct FxMotes128bWork_fxmotes128bplacer1 {
     /* 0x2147 */ u8 amax1;
     /* 0x2148 */ u8 pad2148[0x3];
     /* 0x214B */ u8 amax2;
-} FxMotes128bWork_fxmotes128bplacer1;
+} FxMotes128bPlaceR1Work;
 
-typedef struct FxMotes128bScratch_fxmotes128bplacer1 {
+typedef struct FxMotes128bPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x2560];
     /* 0x2560 */ Vec pts[128];
     /* 0x2B60 */ f32 size[128];
     /* 0x2D60 */ u8 alpha1[128];
     /* 0x2DE0 */ u8 alpha2[128];
-} FxMotes128bScratch_fxmotes128bplacer1;
+} FxMotes128bPlaceR1Scratch;
 
-static void fx_motes128b_place_r1(void* unused, FxMotes128bWork_fxmotes128bplacer1* w, FxMotes128bScratch_fxmotes128bplacer1* s)
+static void fx_motes128b_place_r1(void* unused, FxMotes128bPlaceR1Work* w, FxMotes128bPlaceR1Scratch* s)
 {
     s32 i;
     s32 q;

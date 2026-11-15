@@ -59,12 +59,12 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
         sp->org[m] = sp->pos0;
         fx_orbs64_place_c(ctl, (struct FxOrbs64WorkC*)w, (struct FxOrbs64ScratchC*)sp);
         fx_orbs64_place_d(ctl, (struct FxOrbs64WorkD*)w, (struct FxOrbs64ScratchD*)sp);
-        fx_swarm40_draw_r4((FxWaveHost230*)ctl, (struct FxSwarm40DrawWork_fxswarm40drawr4*)w,
-                           (struct FxFn40Scratch_fxswarm40drawr4*)sp);
-        fx_swarm40_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm40DrawWork_fxswarm40drawr3*)w,
-                           (struct FxFn40Scratch_fxswarm40drawr3*)sp);
-        fx_swarm128f_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr3*)w,
-                             (struct FxSwarm128fScratch_fxswarm128fdrawr3*)sp);
+        fx_swarm40_draw_r4((FxWaveHost230*)ctl, (struct FxSwarm40DrawR4Work*)w,
+                           (struct FxSwarm40DrawR4Scratch*)sp);
+        fx_swarm40_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm40DrawR3Work*)w,
+                           (struct FxSwarm40DrawR3Scratch*)sp);
+        fx_swarm128f_draw_r3((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR3Work*)w,
+                             (struct FxSwarm128fDrawR3Scratch*)sp);
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {

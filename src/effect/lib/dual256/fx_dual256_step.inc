@@ -18,7 +18,7 @@ static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     fx_motes256_place(ctl, (struct FxMotes256Work*)w, (struct FxMotes256Scratch*)sc);
     fx_swarm256_place(ctl, (struct FxSwarm256Work*)w, (struct FxSwarm256Scratch*)sc);
     fx_orbs256_draw((FxOrbView*)ctl, (struct FxOrbs256Work*)w, (struct FxOrbs256Scratch*)sc);
-    fx_orbs_draw_a_r1((FxOrbView*)ctl, (struct FxOrbWorkA_fxorbsdrawar1*)w, (struct FxOrbScratchA_fxorbsdrawar1*)sc);
+    fx_orbs_draw_a_r1((FxOrbView*)ctl, (struct FxOrbsDrawAR1Work*)w, (struct FxOrbsDrawAR1Scratch*)sc);
     for (i = 0; i < 256; i++) {
         if (0xFFFF <= w->stage && w->prog_a[i] < 0) {
             w->prog_a[i] = 0x4000;

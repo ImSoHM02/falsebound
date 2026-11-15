@@ -5,7 +5,7 @@
  * five parts (rings, line, mesh, helices, lattice): sizes, rates, colours and texture cells, with the two ring
  * records (+0xFC / +0x108 and the paired floats and colour bytes) filled in a loop.
  */
-typedef struct FxFnInit1Work_fxfninit1r1 {
+typedef struct FxFnInit1R1Work {
     /* 0x000 */ GameTexBuf* tex[3];
     /* 0x00C */ u8 padC[0x44];
     /* 0x050 */ s32 k50;
@@ -77,9 +77,9 @@ typedef struct FxFnInit1Work_fxfninit1r1 {
     /* 0x1D0 */ s32 k1a4;
     /* 0x1D4 */ s32 k1a8;
     /* 0x1D8 */ u8 c1ac[3];
-} FxFnInit1Work_fxfninit1r1;
+} FxFnInit1R1Work;
 
-static s32 fx_fn_init1_r1(FxWaveCtl* ctl, s32 unused1, FxFnInit1Work_fxfninit1r1* w)
+static s32 fx_fn_init1_r1(FxWaveCtl* ctl, s32 unused1, FxFnInit1R1Work* w)
 {
     s32 i;
     s32 ret;

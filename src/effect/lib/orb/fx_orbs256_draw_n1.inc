@@ -5,7 +5,7 @@
  * angle from the orb number and the frame, sorted by depth), with the liveness taken from the work area's
  * progress counters. `view3d` supplies the view matrix (+0x230).
  */
-typedef struct FxOrbs256Work_fxorbs256drawn1 {
+typedef struct FxOrbs256DrawN1Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x28];
@@ -23,16 +23,16 @@ typedef struct FxOrbs256Work_fxorbs256drawn1 {
     /* 0x1336 */ s16 ty;
     /* 0x1338 */ s16 tw;
     /* 0x133A */ s16 th;
-} FxOrbs256Work_fxorbs256drawn1;
+} FxOrbs256DrawN1Work;
 
-typedef struct FxOrbs256Scratch_fxorbs256drawn1 {
+typedef struct FxOrbs256DrawN1Scratch {
     /* 0x000 */ u8 pad0[0x2E4];
     /* 0x2E4 */ Vec pos[256];
     /* 0xEE4 */ f32 scale[256];
     /* 0x12E4 */ u8 alpha[256];
-} FxOrbs256Scratch_fxorbs256drawn1;
+} FxOrbs256DrawN1Scratch;
 
-static void fx_orbs256_draw_n1(FxOrbView* view3d, FxOrbs256Work_fxorbs256drawn1* w, FxOrbs256Scratch_fxorbs256drawn1* sc)
+static void fx_orbs256_draw_n1(FxOrbView* view3d, FxOrbs256DrawN1Work* w, FxOrbs256DrawN1Scratch* sc)
 {
     GfxOT* ot;
     FxQuad1C q;

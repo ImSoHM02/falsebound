@@ -240,23 +240,23 @@ typedef struct Z171Scratch {
     }                                                                                        \
     (ctl)->flags = 0
 
-struct FxScrGridWork_fxscrgriddrawr3;
-struct FxScrGridScratch_fxscrgriddrawr3;
-struct FxModel8Work_fxmodel8mtxr7;
-struct FxModel8Scratch_fxmodel8mtxr7;
-struct FxModel8DrawWork_fxmodel8drawr3;
-struct FxModel8Scratch_fxmodel8drawr3;
-struct FxRings2PairWork_fxrings2pairplacer1;
-struct FxRings2PairScratch_fxrings2pairplacer1;
-struct FxSphere32Work_fxsphere32placer3;
-struct FxSphere32Scratch_fxsphere32placer3;
-static void fx_scrgrid_draw_r3(void* unused, struct FxScrGridWork_fxscrgriddrawr3* w, struct FxScrGridScratch_fxscrgriddrawr3* s);
-static void fx_model8_mtx_r7(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr7* w, struct FxModel8Scratch_fxmodel8mtxr7* s);
-static void fx_model8_draw_r3(void* unused, struct FxModel8DrawWork_fxmodel8drawr3* w, struct FxModel8Scratch_fxmodel8drawr3* s);
-static void fx_rings2_pair_place_r1(void* unused, struct FxRings2PairWork_fxrings2pairplacer1* w,
-                                    struct FxRings2PairScratch_fxrings2pairplacer1* s);
-static void fx_sphere32_place_r3(void* unused, struct FxSphere32Work_fxsphere32placer3* w,
-                                 struct FxSphere32Scratch_fxsphere32placer3* s);
+struct FxScrgridDrawR3Work;
+struct FxScrgridDrawR3Scratch;
+struct FxModel8MtxR7Work;
+struct FxModel8MtxR7Scratch;
+struct FxModel8DrawR3Work;
+struct FxModel8DrawR3Scratch;
+struct FxRings2PairPlaceR1Work;
+struct FxRings2PairPlaceR1Scratch;
+struct FxSphere32PlaceR3Work;
+struct FxSphere32PlaceR3Scratch;
+static void fx_scrgrid_draw_r3(void* unused, struct FxScrgridDrawR3Work* w, struct FxScrgridDrawR3Scratch* s);
+static void fx_model8_mtx_r7(FxWaveCtl* ctl, struct FxModel8MtxR7Work* w, struct FxModel8MtxR7Scratch* s);
+static void fx_model8_draw_r3(void* unused, struct FxModel8DrawR3Work* w, struct FxModel8DrawR3Scratch* s);
+static void fx_rings2_pair_place_r1(void* unused, struct FxRings2PairPlaceR1Work* w,
+                                    struct FxRings2PairPlaceR1Scratch* s);
+static void fx_sphere32_place_r3(void* unused, struct FxSphere32PlaceR3Work* w,
+                                 struct FxSphere32PlaceR3Scratch* s);
 static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
 static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s);
@@ -724,22 +724,22 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
             fx_picture_halves_draw_z171(ctl, w, &sc);
         }
         fx_sparks80_place_z171(ctl, w, &sc);
-        fx_rings2_pair_place_r1(ctl, (struct FxRings2PairWork_fxrings2pairplacer1*)w, (struct FxRings2PairScratch_fxrings2pairplacer1*)&sc);
+        fx_rings2_pair_place_r1(ctl, (struct FxRings2PairPlaceR1Work*)w, (struct FxRings2PairPlaceR1Scratch*)&sc);
         fx_scr80_orbit_place_z171(ctl, w, &sc);
         if (k == 0) {
             fx_mb_place_z171(ctl, w, &sc);
             fx_dst_sparks_place_z171(ctl, w, &sc);
-            fx_sphere32_place_r3(ctl, (struct FxSphere32Work_fxsphere32placer3*)w, (struct FxSphere32Scratch_fxsphere32placer3*)&sc);
-            fx_model8_mtx_r7((FxWaveCtl*)ctl, (struct FxModel8Work_fxmodel8mtxr7*)w, (struct FxModel8Scratch_fxmodel8mtxr7*)&sc);
+            fx_sphere32_place_r3(ctl, (struct FxSphere32PlaceR3Work*)w, (struct FxSphere32PlaceR3Scratch*)&sc);
+            fx_model8_mtx_r7((FxWaveCtl*)ctl, (struct FxModel8MtxR7Work*)w, (struct FxModel8MtxR7Scratch*)&sc);
         }
         if (w->stage < 0xFFFF) {
             if (k == 0) {
                 fx_dst_sparks_draw_z171(ctl, w, &sc);
-                fx_model8_draw_r3(ctl, (struct FxModel8DrawWork_fxmodel8drawr3*)w, (struct FxModel8Scratch_fxmodel8drawr3*)&sc);
+                fx_model8_draw_r3(ctl, (struct FxModel8DrawR3Work*)w, (struct FxModel8DrawR3Scratch*)&sc);
                 fx_ch125_rays_draw_z171(ctl, w, &sc);
             }
             fx_disc_draw_z171(ctl, w, &sc);
-            fx_scrgrid_draw_r3(ctl, (struct FxScrGridWork_fxscrgriddrawr3*)w, (struct FxScrGridScratch_fxscrgriddrawr3*)&sc);
+            fx_scrgrid_draw_r3(ctl, (struct FxScrgridDrawR3Work*)w, (struct FxScrgridDrawR3Scratch*)&sc);
             fx_scr80_orbit_draw_z171(ctl, w, &sc);
             fx_sparks80_draw_z171(ctl, w, &sc);
         }

@@ -4,7 +4,7 @@
  * that, colour at +0x245C, alpha at +0x3160); the depth of every strip is the work area's k14.
  * Written like fx_orbit64c_draw: FxPrim1 projection slot, `/ 128.0f`, `vp`/`zp` set at the top of the segment loop.
  */
-typedef struct FxOrbit64bDrawWork_fxorbit64bdrawr1 {
+typedef struct FxOrbit64bDrawR1Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ f32 k14;
@@ -13,16 +13,16 @@ typedef struct FxOrbit64bDrawWork_fxorbit64bdrawr1 {
     /* 0x044 */ u8 pad44[0x25C4];
     /* 0x2608 */ f32 k2458;
     /* 0x260C */ u8 col[3];
-} FxOrbit64bDrawWork_fxorbit64bdrawr1;
+} FxOrbit64bDrawR1Work;
 
-typedef struct FxOrbit64bScratch_fxorbit64bdrawr1 {
+typedef struct FxOrbit64bDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x1084];
     /* 0x1084 */ Vec pts[48][7];
     /* 0x2044 */ u8 pad2044[0x540];
     /* 0x2584 */ u8 alpha[48];
-} FxOrbit64bScratch_fxorbit64bdrawr1;
+} FxOrbit64bDrawR1Scratch;
 
-static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawWork_fxorbit64bdrawr1* w, FxOrbit64bScratch_fxorbit64bdrawr1* s)
+static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, FxOrbit64bDrawR1Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

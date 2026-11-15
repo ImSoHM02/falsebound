@@ -124,8 +124,8 @@ typedef struct FxZ042Scratch {
     /* 0x7B28 */ u8 pad7b28[0x7B88 - 0x7B28];
 } FxZ042Scratch;
 
-struct FxVz069Work_fxvz069waterdrawz042;
-struct FxVz069Scratch_fxvz069waterdrawz042;
+struct FxVz069WaterDrawZ042Work;
+struct FxVz069WaterDrawZ042Scratch;
 
 static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
 static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w);
@@ -138,8 +138,8 @@ static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
 static void fx_z042_rise_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
 static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
 static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s);
-static void fx_vz069_water_draw_z042(FxOrbView* view3d, struct FxVz069Work_fxvz069waterdrawz042* w,
-                                     struct FxVz069Scratch_fxvz069waterdrawz042* s);
+static void fx_vz069_water_draw_z042(FxOrbView* view3d, struct FxVz069WaterDrawZ042Work* w,
+                                     struct FxVz069WaterDrawZ042Scratch* s);
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -383,8 +383,8 @@ static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
         fx_z042_wall_draw(ctl, w, &sc);
     }
     if (w->stage < 6) {
-        fx_vz069_water_draw_z042((FxOrbView*)ctl, (struct FxVz069Work_fxvz069waterdrawz042*)w,
-                                 (struct FxVz069Scratch_fxvz069waterdrawz042*)sp);
+        fx_vz069_water_draw_z042((FxOrbView*)ctl, (struct FxVz069WaterDrawZ042Work*)w,
+                                 (struct FxVz069WaterDrawZ042Scratch*)sp);
         fx_z042_drop_rings_draw(ctl, w, &sc);
         fx_z042_sheet_draw(ctl, w, &sc);
     }

@@ -2,7 +2,7 @@
  * The 13-point variant of fx_band2b_place (z270, z299): both circles have 13 points (a full turn in 12 steps).
  * A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10 form).
  */
-typedef struct FxBand2bWork_fxband2bplacer2 {
+typedef struct FxBand2bPlaceR2Work {
     /* 0x000 */ u8 pad0[0x3C];
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0xDC - 0x40];
@@ -12,17 +12,17 @@ typedef struct FxBand2bWork_fxband2bplacer2 {
     /* 0x0F0 */ s32 k74;
     /* 0x0F4 */ f32 k78;
     /* 0x0F8 */ s32 k7c[1];
-} FxBand2bWork_fxband2bplacer2;
+} FxBand2bPlaceR2Work;
 
-typedef struct FxBand2bScratch_fxband2bplacer2 {
+typedef struct FxBand2bPlaceR2Scratch {
     /* 0x000 */ u8 pad0[4];
     /* 0x004 */ Vec org[1];
     /* 0x010 */ f32 zr[1];
     /* 0x014 */ f32 sin_t[1][2][13];
     /* 0x07C */ f32 cos_t[1][2][13];
-} FxBand2bScratch_fxband2bplacer2;
+} FxBand2bPlaceR2Scratch;
 
-static void fx_band2b_place_r2(void* unused, FxBand2bWork_fxband2bplacer2* w, FxBand2bScratch_fxband2bplacer2* s)
+static void fx_band2b_place_r2(void* unused, FxBand2bPlaceR2Work* w, FxBand2bPlaceR2Scratch* s)
 {
     s32 off = 0;
     s32 j;

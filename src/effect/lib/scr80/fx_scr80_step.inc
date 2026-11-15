@@ -8,51 +8,51 @@
  * from level 0, so it stays dark). Then the progress of every part advances as in fx_scrmesh_step (80 bands instead
  * of 64). (The final test `done == 2` can never be true, as in the b032 family.)
  */
-struct FxOrbit64bWork_fxorbit64bplacer2;
-struct FxOrbit64bScratch_fxorbit64bplacer2;
+struct FxOrbit64bPlaceR2Work;
+struct FxOrbit64bPlaceR2Scratch;
 struct FxDiscTabWork;
 struct FxDiscTabScratch;
 struct FxWavePairWork;
 struct FxWavePairScratch;
 struct FxHelix64Work;
 struct FxHelix64Scratch;
-struct FxSwarm128Work_fxswarm128placer1;
-struct FxSwarm128Scratch_fxswarm128placer1;
+struct FxSwarm128PlaceR1Work;
+struct FxSwarm128PlaceR1Scratch;
 struct FxScr80SwarmWork;
 struct FxScr80SwarmScratch;
-struct FxModel8Work_fxmodel8mtxr3;
-struct FxModel8Scratch_fxmodel8mtxr3;
+struct FxModel8MtxR3Work;
+struct FxModel8MtxR3Scratch;
 struct FxDiscDrawWork;
 struct FxDiscDrawScratch;
 struct FxScr80HelixDrawWork;
 struct FxScr80OrbitDrawWork;
-struct FxSwarm128DrawWork_fxswarm128drawr2;
-struct FxSwarm128Scratch_fxswarm128drawr2;
+struct FxSwarm128DrawR2Work;
+struct FxSwarm128DrawR2Scratch;
 struct FxSparks128Work;
 struct FxSparks128Scratch;
-struct FxFnScreenDrawWork_fxfnscreendrawr2;
-struct FxFnScreenScratch_fxfnscreendrawr2;
-struct FxMbWork_fxmbdrawr2;
-struct FxMbScratch_fxmbdrawr2;
-static void fx_orbit64b_place_r2(void* unused, struct FxOrbit64bWork_fxorbit64bplacer2* w,
-                                 struct FxOrbit64bScratch_fxorbit64bplacer2* s);
+struct FxFnscreenDrawR2Work;
+struct FxFnscreenDrawR2Scratch;
+struct FxMbDrawR2Work;
+struct FxMbDrawR2Scratch;
+static void fx_orbit64b_place_r2(void* unused, struct FxOrbit64bPlaceR2Work* w,
+                                 struct FxOrbit64bPlaceR2Scratch* s);
 static void fx_disc_tables_place(void* unused, struct FxDiscTabWork* w, struct FxDiscTabScratch* s);
 static void fx_wave_pair(void* unused, struct FxWavePairWork* w, struct FxWavePairScratch* s);
 static void fx_helix64_place(void* unused, struct FxHelix64Work* w, struct FxHelix64Scratch* s);
-static void fx_swarm128_place_r1(void* unused, struct FxSwarm128Work_fxswarm128placer1* w,
-                                 struct FxSwarm128Scratch_fxswarm128placer1* s);
+static void fx_swarm128_place_r1(void* unused, struct FxSwarm128PlaceR1Work* w,
+                                 struct FxSwarm128PlaceR1Scratch* s);
 static void fx_scr80_swarm_place(void* unused, struct FxScr80SwarmWork* w, struct FxScr80SwarmScratch* s);
-static void fx_model8_mtx_r3(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr3* w, struct FxModel8Scratch_fxmodel8mtxr3* s);
+static void fx_model8_mtx_r3(FxWaveCtl* ctl, struct FxModel8MtxR3Work* w, struct FxModel8MtxR3Scratch* s);
 static void fx_disc_draw(FxOrbView* view3d, struct FxDiscDrawWork* w, void* sv);
 static void fx_scr80_helix_draw(FxWaveHost230* host, struct FxScr80HelixDrawWork* w, struct FxHelix64Scratch* s);
 static void fx_scr80_orbit_draw(FxWaveHost230* host, struct FxScr80OrbitDrawWork* w,
-                                struct FxOrbit64bScratch_fxorbit64bplacer2* s);
-static void fx_swarm128_draw_r2(FxWaveHost230* host, struct FxSwarm128DrawWork_fxswarm128drawr2* w,
-                                struct FxSwarm128Scratch_fxswarm128drawr2* s);
+                                struct FxOrbit64bPlaceR2Scratch* s);
+static void fx_swarm128_draw_r2(FxWaveHost230* host, struct FxSwarm128DrawR2Work* w,
+                                struct FxSwarm128DrawR2Scratch* s);
 static void fx_sparks128_draw(FxWaveHost230* host, struct FxSparks128Work* w, struct FxSparks128Scratch* s);
-static void fx_fnscreen_draw_r2(void* unused, struct FxFnScreenDrawWork_fxfnscreendrawr2* w,
-                                struct FxFnScreenScratch_fxfnscreendrawr2* s);
-static void fx_mb_draw_r2(void* unused, struct FxMbWork_fxmbdrawr2* w, struct FxMbScratch_fxmbdrawr2* s);
+static void fx_fnscreen_draw_r2(void* unused, struct FxFnscreenDrawR2Work* w,
+                                struct FxFnscreenDrawR2Scratch* s);
+static void fx_mb_draw_r2(void* unused, struct FxMbDrawR2Work* w, struct FxMbDrawR2Scratch* s);
 
 static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
 {
@@ -88,21 +88,21 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
     sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbit64b_place_r2(ctl, (struct FxOrbit64bWork_fxorbit64bplacer2*)w, (struct FxOrbit64bScratch_fxorbit64bplacer2*)&sc);
+    fx_orbit64b_place_r2(ctl, (struct FxOrbit64bPlaceR2Work*)w, (struct FxOrbit64bPlaceR2Scratch*)&sc);
     fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&sc);
     fx_wave_pair(ctl, (struct FxWavePairWork*)w, (struct FxWavePairScratch*)&sc);
     fx_helix64_place(ctl, (struct FxHelix64Work*)w, (struct FxHelix64Scratch*)&sc);
-    fx_swarm128_place_r1(ctl, (struct FxSwarm128Work_fxswarm128placer1*)w, (struct FxSwarm128Scratch_fxswarm128placer1*)&sc);
+    fx_swarm128_place_r1(ctl, (struct FxSwarm128PlaceR1Work*)w, (struct FxSwarm128PlaceR1Scratch*)&sc);
     fx_scr80_swarm_place(ctl, (struct FxScr80SwarmWork*)w, (struct FxScr80SwarmScratch*)&sc);
-    fx_model8_mtx_r3(ctl, (struct FxModel8Work_fxmodel8mtxr3*)w, (struct FxModel8Scratch_fxmodel8mtxr3*)&sc);
+    fx_model8_mtx_r3(ctl, (struct FxModel8MtxR3Work*)w, (struct FxModel8MtxR3Scratch*)&sc);
     fx_disc_draw((FxOrbView*)ctl, (struct FxDiscDrawWork*)w, (struct FxDiscDrawScratch*)&sc);
     fx_scr80_helix_draw((FxWaveHost230*)ctl, (struct FxScr80HelixDrawWork*)w, (struct FxHelix64Scratch*)&sc);
-    fx_scr80_orbit_draw((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawWork*)w, (struct FxOrbit64bScratch_fxorbit64bplacer2*)&sc);
-    fx_swarm128_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm128DrawWork_fxswarm128drawr2*)w,
-                        (struct FxSwarm128Scratch_fxswarm128drawr2*)&sc);
+    fx_scr80_orbit_draw((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawWork*)w, (struct FxOrbit64bPlaceR2Scratch*)&sc);
+    fx_swarm128_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm128DrawR2Work*)w,
+                        (struct FxSwarm128DrawR2Scratch*)&sc);
     fx_sparks128_draw((FxWaveHost230*)ctl, (struct FxSparks128Work*)w, (struct FxSparks128Scratch*)&sc);
-    fx_fnscreen_draw_r2(ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr2*)w, (struct FxFnScreenScratch_fxfnscreendrawr2*)&sc);
-    fx_mb_draw_r2(ctl, (struct FxMbWork_fxmbdrawr2*)w, (struct FxMbScratch_fxmbdrawr2*)&sc);
+    fx_fnscreen_draw_r2(ctl, (struct FxFnscreenDrawR2Work*)w, (struct FxFnscreenDrawR2Scratch*)&sc);
+    fx_mb_draw_r2(ctl, (struct FxMbDrawR2Work*)w, (struct FxMbDrawR2Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage < 0x10000) {
         GXColor col;

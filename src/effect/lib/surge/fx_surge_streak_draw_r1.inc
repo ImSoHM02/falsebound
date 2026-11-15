@@ -4,7 +4,7 @@
  * turned by spinA0 per frame, and a strip from the start to the end point of width k90 (both times k9C on odd frames),
  * in the colour colA4, texture 0.
  */
-typedef struct FxSurgeWork_fxsurgestreakdrawr1 {
+typedef struct FxSurgeStreakDrawR1Work {
     /* 0x000 */ GameTexBuf* tex[3];
     /* 0x00C */ u8 padC[0x8];
     /* 0x014 */ s32 frame;
@@ -15,9 +15,9 @@ typedef struct FxSurgeWork_fxsurgestreakdrawr1 {
     /* 0x114 */ f32 k9C;
     /* 0x118 */ s32 spinA0;
     /* 0x11C */ u8 colA4[4];
-} FxSurgeWork_fxsurgestreakdrawr1;
+} FxSurgeStreakDrawR1Work;
 
-static void fx_surge_streak_draw_r1(FxWaveHost230* host, FxSurgeWork_fxsurgestreakdrawr1* w, FxSurgeScratch* s)
+static void fx_surge_streak_draw_r1(FxWaveHost230* host, FxSurgeStreakDrawR1Work* w, FxSurgeScratch* s)
 {
     GfxOT* ot;
     FxQuad1C q;

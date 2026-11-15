@@ -303,30 +303,30 @@ typedef struct FxSlfScratch {
     /* 0x00D8 */ u8 padd8[0x6180 - 0xD8];
 } FxSlfScratch;
 
-struct FxRings2x2bWork_fxrings2x2bplacen1;
-struct FxRings2x2bScratch_fxrings2x2bplacen1;
-struct FxHelix64bWork_fxhelix64bplacen1;
-struct FxHelix64bScratch_fxhelix64bplacen1;
-struct FxHelix64bDrawWork_fxhelix64bdrawr5;
-struct FxHelix64bScratch_fxhelix64bdrawr5;
-struct FxWaveWork_fxwaveshapen1;
-struct FxWaveScratch_fxwaveshapen1;
-struct FxHalo33DrawWork_fxhalo33drawr7;
-struct FxHalo33Scratch_fxhalo33drawr7;
-struct FxStreams80Work_fxstreams80drawr2;
-struct FxStreams80Scratch_fxstreams80drawr2;
+struct FxRings2x2bPlaceN1Work;
+struct FxRings2x2bPlaceN1Scratch;
+struct FxHelix64bPlaceN1Work;
+struct FxHelix64bPlaceN1Scratch;
+struct FxHelix64bDrawR5Work;
+struct FxHelix64bDrawR5Scratch;
+struct FxWaveShapeN1Work;
+struct FxWaveShapeN1Scratch;
+struct FxHalo33DrawR7Work;
+struct FxHalo33DrawR7Scratch;
+struct FxStreams80DrawR2Work;
+struct FxStreams80DrawR2Scratch;
 
-static void fx_rings2x2b_place_n1(void* unused, struct FxRings2x2bWork_fxrings2x2bplacen1* w,
-                                  struct FxRings2x2bScratch_fxrings2x2bplacen1* s);
-static void fx_helix64b_place_n1(void* unused, struct FxHelix64bWork_fxhelix64bplacen1* w,
-                                 struct FxHelix64bScratch_fxhelix64bplacen1* s);
-static void fx_helix64b_draw_r5(FxWaveHost230* host, struct FxHelix64bDrawWork_fxhelix64bdrawr5* w,
-                                struct FxHelix64bScratch_fxhelix64bdrawr5* s);
-static void fx_wave_shape_n1(void* unused, struct FxWaveWork_fxwaveshapen1* w, struct FxWaveScratch_fxwaveshapen1* s);
-static void fx_halo33_draw_r7(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr7* w,
-                              struct FxHalo33Scratch_fxhalo33drawr7* s);
-static void fx_streams80_draw_r2(FxWaveHost230* host, struct FxStreams80Work_fxstreams80drawr2* w,
-                                 struct FxStreams80Scratch_fxstreams80drawr2* s);
+static void fx_rings2x2b_place_n1(void* unused, struct FxRings2x2bPlaceN1Work* w,
+                                  struct FxRings2x2bPlaceN1Scratch* s);
+static void fx_helix64b_place_n1(void* unused, struct FxHelix64bPlaceN1Work* w,
+                                 struct FxHelix64bPlaceN1Scratch* s);
+static void fx_helix64b_draw_r5(FxWaveHost230* host, struct FxHelix64bDrawR5Work* w,
+                                struct FxHelix64bDrawR5Scratch* s);
+static void fx_wave_shape_n1(void* unused, struct FxWaveShapeN1Work* w, struct FxWaveShapeN1Scratch* s);
+static void fx_halo33_draw_r7(FxWaveHost230* host, struct FxHalo33DrawR7Work* w,
+                              struct FxHalo33DrawR7Scratch* s);
+static void fx_streams80_draw_r2(FxWaveHost230* host, struct FxStreams80DrawR2Work* w,
+                                 struct FxStreams80DrawR2Scratch* s);
 /* fx_slf_init (the start) is declared in z163.c and z181.c after their .init pragma, so that it goes into .init. */
 static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w);
 static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRingsScratch* s);

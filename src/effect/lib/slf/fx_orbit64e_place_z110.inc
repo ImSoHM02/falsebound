@@ -3,7 +3,7 @@
  * The 64 orbiting streams of the Slifer effects (z163, z181; fx_orbit24_place with 5 points per stream): the points
  * stay relative to the origin (no centre added).
  */
-typedef struct FxSlfOrbitWork_fxorbit64eplacez110 {
+typedef struct FxOrbit64ePlaceZ110Work {
     /* 0x000 */ u8 pad0[0x1A4];
     /* 0x1A4 */ s32 prog[32];
     /* 0x224 */ s32 laps[32];
@@ -12,16 +12,16 @@ typedef struct FxSlfOrbitWork_fxorbit64eplacez110 {
     /* 0x2AC */ f32 ksc;
     /* 0x2B0 */ u8 pad2B0[0x4];
     /* 0x2B4 */ u8 col[4];
-} FxSlfOrbitWork_fxorbit64eplacez110;
+} FxOrbit64ePlaceZ110Work;
 
-typedef struct FxSlfOrbitScratch_fxorbit64eplacez110 {
+typedef struct FxOrbit64ePlaceZ110Scratch {
     /* 0x000 */ u8 pad0[0x84];
     /* 0x084 */ Vec pts[32][7];
     /* 0xB04 */ f32 size[32][7];
     /* 0xE84 */ u8 alpha[32];
-} FxSlfOrbitScratch_fxorbit64eplacez110;
+} FxOrbit64ePlaceZ110Scratch;
 
-static void fx_orbit64e_place_z110(void* unused, FxSlfOrbitWork_fxorbit64eplacez110* w, FxSlfOrbitScratch_fxorbit64eplacez110* s)
+static void fx_orbit64e_place_z110(void* unused, FxOrbit64ePlaceZ110Work* w, FxOrbit64ePlaceZ110Scratch* s)
 {
     s32 n;
     s32 i;

@@ -12,16 +12,16 @@ typedef struct FxRibStepScratch {
 } FxRibStepScratch;
 
 struct FxRibScratch;
-struct FxMotes128dWork_fxmotes128dplacen1;
-struct FxMotes128dScratch_fxmotes128dplacen1;
-struct FxOrbs256Work_fxorbs256drawn1;
-struct FxOrbs256Scratch_fxorbs256drawn1;
+struct FxMotes128dPlaceN1Work;
+struct FxMotes128dPlaceN1Scratch;
+struct FxOrbs256DrawN1Work;
+struct FxOrbs256DrawN1Scratch;
 static void fx_rib_place(void* unused, FxRibTop* w, struct FxRibScratch* s);
 static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, struct FxRibScratch* s);
-static void fx_motes128d_place_n1(void* unused, struct FxMotes128dWork_fxmotes128dplacen1* w,
-                                  struct FxMotes128dScratch_fxmotes128dplacen1* s);
-static void fx_orbs256_draw_n1(FxOrbView* view3d, struct FxOrbs256Work_fxorbs256drawn1* w,
-                               struct FxOrbs256Scratch_fxorbs256drawn1* sc);
+static void fx_motes128d_place_n1(void* unused, struct FxMotes128dPlaceN1Work* w,
+                                  struct FxMotes128dPlaceN1Scratch* s);
+static void fx_orbs256_draw_n1(FxOrbView* view3d, struct FxOrbs256DrawN1Work* w,
+                               struct FxOrbs256DrawN1Scratch* sc);
 
 static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
 {
@@ -55,13 +55,13 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     fx_beam_mtx(ctl);
     fx_rib_place(ctl, w, (struct FxRibScratch*)&sc);
     if (w->stage >= 5) {
-        fx_motes128d_place_n1(ctl, (struct FxMotes128dWork_fxmotes128dplacen1*)w,
-                              (struct FxMotes128dScratch_fxmotes128dplacen1*)&sc);
+        fx_motes128d_place_n1(ctl, (struct FxMotes128dPlaceN1Work*)w,
+                              (struct FxMotes128dPlaceN1Scratch*)&sc);
     }
     fx_rib_draw(ctl, w, (struct FxRibScratch*)&sc);
     if (w->stage >= 5) {
-        fx_orbs256_draw_n1((FxOrbView*)ctl, (struct FxOrbs256Work_fxorbs256drawn1*)w,
-                           (struct FxOrbs256Scratch_fxorbs256drawn1*)&sc);
+        fx_orbs256_draw_n1((FxOrbView*)ctl, (struct FxOrbs256DrawN1Work*)w,
+                           (struct FxOrbs256DrawN1Scratch*)&sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
     fin = 0;

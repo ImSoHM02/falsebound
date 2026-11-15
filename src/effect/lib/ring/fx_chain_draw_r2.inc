@@ -8,7 +8,7 @@
  * table (centre, middle, rim) with the per-point alpha values; depth is sorted by the point's depth minus its
  * second width (truncated). `view3d` supplies the view matrix (+0x230).
  */
-typedef struct FxChainWork_fxchaindrawr2 {
+typedef struct FxChainDrawR2Work {
     /* 0x000 */ u8 pad0[0x1C];
     /* 0x01C */ s32 step;
     /* 0x020 */ u8 pad20[0x4];
@@ -17,18 +17,18 @@ typedef struct FxChainWork_fxchaindrawr2 {
     /* 0x144 */ s32 prog[4][8];
     /* 0x1C4 */ u8 pad1C4[0x110];
     /* 0x2D4 */ u8 rgb[3][3];
-} FxChainWork_fxchaindrawr2;
+} FxChainDrawR2Work;
 
-typedef struct FxChainScratch_fxchaindrawr2 {
+typedef struct FxChainDrawR2Scratch {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ Vec pts[4][8]; /* (the place bodies, fx_chain_place_r4 and fx_kuri_chain_place, write them here) */
     /* 0x1A0 */ u8 pad1A0[0x180];
     /* 0x320 */ f32 size[4][8][2];
     /* 0x420 */ u8 pad420[0x100];
     /* 0x520 */ u8 col[4][8][3];
-} FxChainScratch_fxchaindrawr2;
+} FxChainDrawR2Scratch;
 
-static void fx_chain_draw_r2(FxOrbView* view3d, FxChainWork_fxchaindrawr2* w, FxChainScratch_fxchaindrawr2* s)
+static void fx_chain_draw_r2(FxOrbView* view3d, FxChainDrawR2Work* w, FxChainDrawR2Scratch* s)
 {
     f32 tx[2][17];
     f32 ty[2][17];

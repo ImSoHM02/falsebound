@@ -15,7 +15,7 @@
  *   void _prolog(void)               at text +0, run when the first effect of the module starts
  *   void _epilog(void)               at text +4, run when the last effect of the module ended
  *   int  _unresolved(void*, int)     the effect entry: (work, cmd) = EffectEntry
- * In the retail build _prolog is a bare `blr`; _epilog is a `blr` or releases
+ * In the retail build _prolog is an empty function; _epilog is empty or releases
  * what the effect allocated.
  *
  * Protocol of the entry function (docs/rel-modules.md, "Runtime behaviour"):

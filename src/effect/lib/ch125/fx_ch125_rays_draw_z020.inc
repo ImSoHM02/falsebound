@@ -5,7 +5,7 @@
  * points, widths size_a/size_b (1.2 times on odd frames), in the colour ray_col with the sphere's alpha at the origin
  * and 0 at the point; the texture's middle row (v = 0.5) is used. A plain quad prim is set up but never drawn.
  */
-typedef struct FxCh125Work_fxch125raysdrawz020 {
+typedef struct FxCh125RaysDrawZ020Work {
     /* 0x000 */ u8 pad0[0x48];
     /* 0x048 */ GameTexBuf* tex[5];
     /* 0x05C */ u8 pad5C[0xE8];
@@ -14,9 +14,9 @@ typedef struct FxCh125Work_fxch125raysdrawz020 {
     /* 0x3AEC */ s32 sphere_prog;
     /* 0x3AF0 */ u8 pad3AF0[0x2C];
     /* 0x3B1C */ u8 ray_col[3];
-} FxCh125Work_fxch125raysdrawz020;
+} FxCh125RaysDrawZ020Work;
 
-typedef struct FxCh125Scratch_fxch125raysdrawz020 {
+typedef struct FxCh125RaysDrawZ020Scratch {
     /* 0x0000 */ u8 pad0[0x1B44];
     /* 0x1B44 */ Vec sph_org;
     /* 0x1B50 */ Vec sph_pts[32];
@@ -25,9 +25,9 @@ typedef struct FxCh125Scratch_fxch125raysdrawz020 {
     /* 0x1CD5 */ u8 pad1CD5[0x3];
     /* 0x1CD8 */ f32 size_a;
     /* 0x1CDC */ f32 size_b;
-} FxCh125Scratch_fxch125raysdrawz020;
+} FxCh125RaysDrawZ020Scratch;
 
-static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125Work_fxch125raysdrawz020* w, FxCh125Scratch_fxch125raysdrawz020* s)
+static void fx_ch125_rays_draw_z020(FxWaveCtl* host, FxCh125RaysDrawZ020Work* w, FxCh125RaysDrawZ020Scratch* s)
 {
     FxQuadT q;
     FxQuadCP p3;

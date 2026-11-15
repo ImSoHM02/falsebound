@@ -5,7 +5,7 @@
  * the effect still moves along its path (idx + 1 < npts from stage 5), and the second fan's depth is reduced by
  * its second radius itself (not three times it).
  */
-typedef struct FxFnFlWork_fxfnflringsdrawn1 {
+typedef struct FxFnflRingsDrawN1Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Mtx view;
     /* 0x044 */ u8 pad44[0x4];
@@ -17,17 +17,17 @@ typedef struct FxFnFlWork_fxfnflringsdrawn1 {
     /* 0x130 */ f32 k[2][2];
     /* 0x140 */ u8 ca[4];
     /* 0x144 */ u8 cb[4];
-} FxFnFlWork_fxfnflringsdrawn1;
+} FxFnflRingsDrawN1Work;
 
-typedef struct FxFnFlRingsScratch_fxfnflringsdrawn1 {
+typedef struct FxFnflRingsDrawN1Scratch {
     /* 0x000 */ u8 pad0[0x1C];
     /* 0x01C */ Vec stage[2];
     /* 0x034 */ f32 sin_tab[2][2][17];
     /* 0x144 */ f32 cos_tab[2][2][17];
     /* 0x254 */ u8 alpha[2][2];
-} FxFnFlRingsScratch_fxfnflringsdrawn1;
+} FxFnflRingsDrawN1Scratch;
 
-static void fx_fnfl_rings_draw_n1(void* unused, FxFnFlWork_fxfnflringsdrawn1* w, FxFnFlRingsScratch_fxfnflringsdrawn1* s)
+static void fx_fnfl_rings_draw_n1(void* unused, FxFnflRingsDrawN1Work* w, FxFnflRingsDrawN1Scratch* s)
 {
     FxQuadCP q;
     GfxPrim dead;

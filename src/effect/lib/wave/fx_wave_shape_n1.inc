@@ -6,7 +6,7 @@
  * 16384; the tables hold radius * sin / radius * cos of each angle. The
  * alpha follows t: ramps up over the first half, down over the second.
  */
-typedef struct FxWaveWork_fxwaveshapen1 {
+typedef struct FxWaveShapeN1Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
@@ -18,9 +18,9 @@ typedef struct FxWaveWork_fxwaveshapen1 {
     /* 0x9FF */ u8 pad9FF;
     /* 0xA00 */ s32 phase2;
     /* 0xA04 */ s32 t;
-} FxWaveWork_fxwaveshapen1;
+} FxWaveShapeN1Work;
 
-typedef struct FxWaveScratch_fxwaveshapen1 {
+typedef struct FxWaveShapeN1Scratch {
     /* 0x000 */ Vec org;             /* the shape's centre (the original adds this, not the work's +0x14) */
     /* 0x00C */ u8 pad0c[0x5F50];
     /* 0x5F5C */ Vec point0;
@@ -29,9 +29,9 @@ typedef struct FxWaveScratch_fxwaveshapen1 {
     /* 0x6070 */ f32 out_cos[33];
     /* 0x60F4 */ f32 in_cos[33];
     /* 0x6178 */ u8 shape_alpha;
-} FxWaveScratch_fxwaveshapen1;
+} FxWaveShapeN1Scratch;
 
-static void fx_wave_shape_n1(void* unused, FxWaveWork_fxwaveshapen1* w, FxWaveScratch_fxwaveshapen1* s)
+static void fx_wave_shape_n1(void* unused, FxWaveShapeN1Work* w, FxWaveShapeN1Scratch* s)
 {
     s32 k;
     s32 base;

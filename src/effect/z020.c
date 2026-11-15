@@ -177,44 +177,44 @@ typedef struct FxZ020Scratch {
 } FxZ020Scratch;
 
 /* The views of the shared bodies (defined in their .inc files). */
-struct FxModel8Work_fxmodel8mtxr5;
-struct FxModel8Scratch_fxmodel8mtxr5;
-struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020;
-struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020;
-struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020;
-struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020;
+struct FxModel8MtxR5Work;
+struct FxModel8MtxR5Scratch;
+struct FxModel8DrawR3Z020Work;
+struct FxModel8DrawR3Z020Scratch;
+struct FxScr80OrbitDrawZ020Work;
+struct FxOrbit64bPlaceR2Scr80Scratch;
 struct FxRings2PairWork;
 struct FxRings2PairScratch;
-struct FxScr80SwarmWork_fxscr80swarmplacez020a;
-struct FxScr80SwarmScratch_fxscr80swarmplacez020a;
-struct FxSphere32Work_fxsphere32placer2;
-struct FxSphere32Scratch_fxsphere32placer2;
-struct FxCh125Work_fxch125raysdrawz020;
-struct FxCh125Scratch_fxch125raysdrawz020;
+struct FxScr80SwarmPlaceZ020aWork;
+struct FxScr80SwarmPlaceZ020aScratch;
+struct FxSphere32PlaceR2Work;
+struct FxSphere32PlaceR2Scratch;
+struct FxCh125RaysDrawZ020Work;
+struct FxCh125RaysDrawZ020Scratch;
 
 static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w);
 static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fx_model8_mtx_r5(FxWaveCtl* ctl, struct FxModel8Work_fxmodel8mtxr5* w, struct FxModel8Scratch_fxmodel8mtxr5* s);
-static void fx_model8_draw_z020(void* unused, struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020* w,
-                                struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020* s);
+static void fx_model8_mtx_r5(FxWaveCtl* ctl, struct FxModel8MtxR5Work* w, struct FxModel8MtxR5Scratch* s);
+static void fx_model8_draw_z020(void* unused, struct FxModel8DrawR3Z020Work* w,
+                                struct FxModel8DrawR3Z020Scratch* s);
 static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020* w,
-                                     struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020* s);
+static void fx_scr80_orbit_draw_z020(FxWaveHost230* host, struct FxScr80OrbitDrawZ020Work* w,
+                                     struct FxOrbit64bPlaceR2Scr80Scratch* s);
 static void fx_rings2_pair_place(void* unused, struct FxRings2PairWork* w, struct FxRings2PairScratch* s);
 static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
 static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fx_scr80_swarm_place_z020a(void* unused, struct FxScr80SwarmWork_fxscr80swarmplacez020a* w,
-                                       struct FxScr80SwarmScratch_fxscr80swarmplacez020a* s);
+static void fx_scr80_swarm_place_z020a(void* unused, struct FxScr80SwarmPlaceZ020aWork* w,
+                                       struct FxScr80SwarmPlaceZ020aScratch* s);
 static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s);
-static void fx_sphere32_place_r2(void* unused, struct FxSphere32Work_fxsphere32placer2* w,
-                                 struct FxSphere32Scratch_fxsphere32placer2* s);
-static void fx_ch125_rays_draw_z020(FxWaveCtl* host, struct FxCh125Work_fxch125raysdrawz020* w,
-                                    struct FxCh125Scratch_fxch125raysdrawz020* s);
+static void fx_sphere32_place_r2(void* unused, struct FxSphere32PlaceR2Work* w,
+                                 struct FxSphere32PlaceR2Scratch* s);
+static void fx_ch125_rays_draw_z020(FxWaveCtl* host, struct FxCh125RaysDrawZ020Work* w,
+                                    struct FxCh125RaysDrawZ020Scratch* s);
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -673,30 +673,30 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         }
         fx_hand_sparks_place_z020(ctl, w, &sc);
         if (b == 0) {
-            fx_scr80_swarm_place_z020a(ctl, (struct FxScr80SwarmWork_fxscr80swarmplacez020a*)w,
-                                       (struct FxScr80SwarmScratch_fxscr80swarmplacez020a*)&sc);
+            fx_scr80_swarm_place_z020a(ctl, (struct FxScr80SwarmPlaceZ020aWork*)w,
+                                       (struct FxScr80SwarmPlaceZ020aScratch*)&sc);
             fx_mb_place_z020(ctl, w, &sc);
             fx_rings2_pair_place(ctl, (struct FxRings2PairWork*)w, (struct FxRings2PairScratch*)&sc);
             fx_scr80_orbit_place_z020(ctl, w, &sc);
-            fx_sphere32_place_r2(ctl, (struct FxSphere32Work_fxsphere32placer2*)w,
-                                 (struct FxSphere32Scratch_fxsphere32placer2*)&sc);
+            fx_sphere32_place_r2(ctl, (struct FxSphere32PlaceR2Work*)w,
+                                 (struct FxSphere32PlaceR2Scratch*)&sc);
         }
         if (b == 0) {
-            fx_model8_mtx_r5((FxWaveCtl*)ctl, (struct FxModel8Work_fxmodel8mtxr5*)w,
-                             (struct FxModel8Scratch_fxmodel8mtxr5*)&sc);
+            fx_model8_mtx_r5((FxWaveCtl*)ctl, (struct FxModel8MtxR5Work*)w,
+                             (struct FxModel8MtxR5Scratch*)&sc);
         }
         if (w->stage < 0xFFFF) {
             fx_hand_sparks_draw_z020(ctl, w, &sc);
             if (b == 0) {
-                fx_ch125_rays_draw_z020((FxWaveCtl*)ctl, (struct FxCh125Work_fxch125raysdrawz020*)w,
-                                        (struct FxCh125Scratch_fxch125raysdrawz020*)&sc);
+                fx_ch125_rays_draw_z020((FxWaveCtl*)ctl, (struct FxCh125RaysDrawZ020Work*)w,
+                                        (struct FxCh125RaysDrawZ020Scratch*)&sc);
                 fx_dst_sparks_draw_z020(ctl, w, &sc);
                 fx_rings2_draw_z020(ctl, w, &sc);
-                fx_scr80_orbit_draw_z020((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawWork_fxscr80orbitdrawz020*)w,
-                                         (struct FxOrbit64bScratch_fxorbit64bplacer2_fxscr80orbitdrawz020*)&sc);
+                fx_scr80_orbit_draw_z020((FxWaveHost230*)ctl, (struct FxScr80OrbitDrawZ020Work*)w,
+                                         (struct FxOrbit64bPlaceR2Scr80Scratch*)&sc);
                 fx_mb_draw_z020(ctl, w, &sc);
-                fx_model8_draw_z020(ctl, (struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020*)w,
-                                    (struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020*)&sc);
+                fx_model8_draw_z020(ctl, (struct FxModel8DrawR3Z020Work*)w,
+                                    (struct FxModel8DrawR3Z020Scratch*)&sc);
             }
         }
     }

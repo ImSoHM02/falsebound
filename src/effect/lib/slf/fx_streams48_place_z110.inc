@@ -3,7 +3,7 @@
  * fx_streams80_place for the 48 streams of the Slifer effects (z163, z181): the streams are centred on the scratch's
  * source point instead of a work-area origin.
  */
-typedef struct FxSlfStreamsWork_fxstreams48placez110 {
+typedef struct FxStreams48PlaceZ110Work {
     /* 0x000 */ u8 pad0[0x2B8];
     /* 0x2B8 */ s32 prog_s[48];
     /* 0x378 */ s32 laps_s[48];
@@ -12,9 +12,9 @@ typedef struct FxSlfStreamsWork_fxstreams48placez110 {
     /* 0x440 */ f32 k_s;
     /* 0x444 */ u8 pad444[0x4];
     /* 0x448 */ u8 col_s[4];
-} FxSlfStreamsWork_fxstreams48placez110;
+} FxStreams48PlaceZ110Work;
 
-typedef struct FxSlfStreamsScratch_fxstreams48placez110 {
+typedef struct FxStreams48PlaceZ110Scratch {
     /* 0x000 */ Vec src;
     /* 0x00C */ u8 padC[0xC];
     /* 0x018 */ Vec dir;
@@ -22,9 +22,9 @@ typedef struct FxSlfStreamsScratch_fxstreams48placez110 {
     /* 0xEA4 */ Vec pts_s[48][7];
     /* 0x1E64 */ f32 lag_s[48][7];
     /* 0x23A4 */ u8 alpha_s[48];
-} FxSlfStreamsScratch_fxstreams48placez110;
+} FxStreams48PlaceZ110Scratch;
 
-static void fx_streams48_place_z110(void* unused, FxSlfStreamsWork_fxstreams48placez110* w, FxSlfStreamsScratch_fxstreams48placez110* s)
+static void fx_streams48_place_z110(void* unused, FxStreams48PlaceZ110Work* w, FxStreams48PlaceZ110Scratch* s)
 {
     f32 k = w->k_s;
     s32 i;

@@ -8,7 +8,7 @@
  * units times a sine of a phase that runs along the rows and with the frame (the second copy is a quarter turn
  * ahead). The two layer alphas follow the fade.
  */
-typedef struct FxScr9Work_fxscr9placer2 {
+typedef struct FxScr9PlaceR2Work {
     /* 0x000 */ u8 pad0[0x8C];
     /* 0x08C */ s32 frame;
     /* 0x090 */ u8 pad90[0x273C];
@@ -19,18 +19,18 @@ typedef struct FxScr9Work_fxscr9placer2 {
     /* 0x27DF */ u8 amax_a;
     /* 0x27E0 */ u8 pad27E0[0x3];
     /* 0x27E3 */ u8 amax_b;
-} FxScr9Work_fxscr9placer2;
+} FxScr9PlaceR2Work;
 
-typedef struct FxScr9Scratch_fxscr9placer2 {
+typedef struct FxScr9PlaceR2Scratch {
     /* 0x000 */ u8 pad0[0x834];
     /* 0x834 */ Vec p0[3][33];
     /* 0xCD8 */ Vec p1[3][33];
     /* 0x117C */ Vec p2[3][33];
     /* 0x1620 */ u8 alpha_a;
     /* 0x1621 */ u8 alpha_b;
-} FxScr9Scratch_fxscr9placer2;
+} FxScr9PlaceR2Scratch;
 
-static void fx_scr9_place_r2(void* unused, FxScr9Work_fxscr9placer2* w, FxScr9Scratch_fxscr9placer2* s)
+static void fx_scr9_place_r2(void* unused, FxScr9PlaceR2Work* w, FxScr9PlaceR2Scratch* s)
 {
     s32 j;
     s32 i;

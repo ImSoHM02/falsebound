@@ -6,7 +6,7 @@
  * sin(seed) + k2754 * sin(seed + k274C)) and the alpha fades over the second half of r. While k2720 is set, odd
  * frames make the glow 1.2 times larger and the alpha 0.7 times.
  */
-typedef struct FxMotes128eWork_fxmotes128eplacer1 {
+typedef struct FxMotes128ePlaceR1Work {
     /* 0x000 */ u8 pad0[0x3C];
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0xB14];
@@ -24,18 +24,18 @@ typedef struct FxMotes128eWork_fxmotes128eplacer1 {
     /* 0xCA8 */ f32 k2754;
     /* 0xCAC */ u8 padCAC[0x3];
     /* 0xCAF */ u8 amax;
-} FxMotes128eWork_fxmotes128eplacer1;
+} FxMotes128ePlaceR1Work;
 
-typedef struct FxMotes128eScratch_fxmotes128eplacer1 {
+typedef struct FxMotes128ePlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec org;
     /* 0x010 */ u8 pad10[0xEC];
     /* 0x0FC */ Vec pts[48];
     /* 0x33C */ f32 size[48];
     /* 0x3FC */ u8 alpha[48];
-} FxMotes128eScratch_fxmotes128eplacer1;
+} FxMotes128ePlaceR1Scratch;
 
-static void fx_motes128e_place_r1(void* unused, FxMotes128eWork_fxmotes128eplacer1* w, FxMotes128eScratch_fxmotes128eplacer1* s)
+static void fx_motes128e_place_r1(void* unused, FxMotes128ePlaceR1Work* w, FxMotes128ePlaceR1Scratch* s)
 {
     f32 one = 1.0f;
     f32 zero = 0.0f;

@@ -4,24 +4,24 @@
  * sparks, streams, swarms and the first part of the draws run three times, once per point of the list
  * (the origin is that point), and only the four draws that do not need the model run in the loop.
  */
-struct FxFn40Work_fxfunnelorbs40r1;
-struct FxFnWork_fxfunnelorbsr1;
-struct FxOrbit64Work_fxorbit64placer1;
-struct FxModel8Work_fxmodel8mtxr1;
-struct FxModel8Scratch_fxmodel8mtxr1;
-struct FxWaveCtl_fxmodel8mtxr1;
-struct FxSwarm40DrawWork_fxswarm40drawr1;
-struct FxSwarm128fWork_fxswarm128fdrawr1;
-struct FxOrbit64DrawWork_fxorbit64drawr1;
-struct FxFnScreenDrawWork_fxfnscreendrawr1;
-static void fx_funnel_orbs40_r1(void* unused, struct FxFn40Work_fxfunnelorbs40r1* w, FxFn40Scratch* s);
-static void fx_funnel_orbs_r1(void* unused, struct FxFnWork_fxfunnelorbsr1* w, FxFnScratch* s);
-static void fx_orbit64_place_r1(void* unused, struct FxOrbit64Work_fxorbit64placer1* w, FxOrbit64Scratch* s);
-static void fx_model8_mtx_r1(struct FxWaveCtl_fxmodel8mtxr1* ctl, struct FxModel8Work_fxmodel8mtxr1* w, struct FxModel8Scratch_fxmodel8mtxr1* s);
-static void fx_swarm40_draw_r1(FxWaveHost230* host, struct FxSwarm40DrawWork_fxswarm40drawr1* w, FxFn40Scratch* s);
-static void fx_swarm128f_draw_r1(FxWaveHost230* host, struct FxSwarm128fWork_fxswarm128fdrawr1* w, FxSwarm128fScratch* s);
-static void fx_orbit64_draw_r1(FxWaveHost230* host, struct FxOrbit64DrawWork_fxorbit64drawr1* w, FxOrbit64Scratch* s);
-static void fx_fnscreen_draw_r1(void* unused, struct FxFnScreenDrawWork_fxfnscreendrawr1* w, FxFnScreenScratch* s);
+struct FxFunnelOrbs40R1Work;
+struct FxFunnelOrbsR1Work;
+struct FxOrbit64PlaceR1Work;
+struct FxModel8MtxR1Work;
+struct FxModel8MtxR1Scratch;
+struct FxModel8MtxR1Ctl;
+struct FxSwarm40DrawR1Work;
+struct FxSwarm128fDrawR1Work;
+struct FxOrbit64DrawR1Work;
+struct FxFnscreenDrawR1Work;
+static void fx_funnel_orbs40_r1(void* unused, struct FxFunnelOrbs40R1Work* w, FxFn40Scratch* s);
+static void fx_funnel_orbs_r1(void* unused, struct FxFunnelOrbsR1Work* w, FxFnScratch* s);
+static void fx_orbit64_place_r1(void* unused, struct FxOrbit64PlaceR1Work* w, FxOrbit64Scratch* s);
+static void fx_model8_mtx_r1(struct FxModel8MtxR1Ctl* ctl, struct FxModel8MtxR1Work* w, struct FxModel8MtxR1Scratch* s);
+static void fx_swarm40_draw_r1(FxWaveHost230* host, struct FxSwarm40DrawR1Work* w, FxFn40Scratch* s);
+static void fx_swarm128f_draw_r1(FxWaveHost230* host, struct FxSwarm128fDrawR1Work* w, FxSwarm128fScratch* s);
+static void fx_orbit64_draw_r1(FxWaveHost230* host, struct FxOrbit64DrawR1Work* w, FxOrbit64Scratch* s);
+static void fx_fnscreen_draw_r1(void* unused, struct FxFnscreenDrawR1Work* w, FxFnScreenScratch* s);
 
 typedef struct FxFnUpd2bWork {
     /* 0x0000 */ u8 pad0[0x14];
@@ -91,10 +91,10 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
             w->dst = ctl->dst;
             sp->origin = w->pt[w->j];
             gfx_queue_tex_capture(3, ot, -1);
-            fx_funnel_orbs40_r1(ctl, (struct FxFn40Work_fxfunnelorbs40r1*)w, (FxFn40Scratch*)sp);
-            fx_funnel_orbs_r1(ctl, (struct FxFnWork_fxfunnelorbsr1*)w, (FxFnScratch*)sp);
-            fx_swarm40_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm40DrawWork_fxswarm40drawr1*)w, (FxFn40Scratch*)sp);
-            fx_swarm128f_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr1*)w, (FxSwarm128fScratch*)sp);
+            fx_funnel_orbs40_r1(ctl, (struct FxFunnelOrbs40R1Work*)w, (FxFn40Scratch*)sp);
+            fx_funnel_orbs_r1(ctl, (struct FxFunnelOrbsR1Work*)w, (FxFnScratch*)sp);
+            fx_swarm40_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm40DrawR1Work*)w, (FxFn40Scratch*)sp);
+            fx_swarm128f_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR1Work*)w, (FxSwarm128fScratch*)sp);
         }
     } else {
         w->p44 = ctl->src;
@@ -102,14 +102,14 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
         w->dst = ctl->dst;
         sp->origin = w->dst;
         gfx_queue_tex_capture(3, ot, -1);
-        fx_funnel_orbs40_r1(ctl, (struct FxFn40Work_fxfunnelorbs40r1*)w, (FxFn40Scratch*)sp);
-        fx_funnel_orbs_r1(ctl, (struct FxFnWork_fxfunnelorbsr1*)w, (FxFnScratch*)sp);
-        fx_orbit64_place_r1(ctl, (struct FxOrbit64Work_fxorbit64placer1*)w, (FxOrbit64Scratch*)sp);
-        fx_model8_mtx_r1((struct FxWaveCtl_fxmodel8mtxr1*)ctl, (struct FxModel8Work_fxmodel8mtxr1*)w, (struct FxModel8Scratch_fxmodel8mtxr1*)sp);
-        fx_swarm40_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm40DrawWork_fxswarm40drawr1*)w, (FxFn40Scratch*)sp);
-        fx_swarm128f_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128fWork_fxswarm128fdrawr1*)w, (FxSwarm128fScratch*)sp);
-        fx_orbit64_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64DrawWork_fxorbit64drawr1*)w, (FxOrbit64Scratch*)sp);
-        fx_fnscreen_draw_r1(ctl, (struct FxFnScreenDrawWork_fxfnscreendrawr1*)w, (FxFnScreenScratch*)sp);
+        fx_funnel_orbs40_r1(ctl, (struct FxFunnelOrbs40R1Work*)w, (FxFn40Scratch*)sp);
+        fx_funnel_orbs_r1(ctl, (struct FxFunnelOrbsR1Work*)w, (FxFnScratch*)sp);
+        fx_orbit64_place_r1(ctl, (struct FxOrbit64PlaceR1Work*)w, (FxOrbit64Scratch*)sp);
+        fx_model8_mtx_r1((struct FxModel8MtxR1Ctl*)ctl, (struct FxModel8MtxR1Work*)w, (struct FxModel8MtxR1Scratch*)sp);
+        fx_swarm40_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm40DrawR1Work*)w, (FxFn40Scratch*)sp);
+        fx_swarm128f_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR1Work*)w, (FxSwarm128fScratch*)sp);
+        fx_orbit64_draw_r1((FxWaveHost230*)ctl, (struct FxOrbit64DrawR1Work*)w, (FxOrbit64Scratch*)sp);
+        fx_fnscreen_draw_r1(ctl, (struct FxFnscreenDrawR1Work*)w, (FxFnScreenScratch*)sp);
     }
     gfx_queue_tex_capture(3, ot, 0);
     for (i = 0; i < 40; i++) {

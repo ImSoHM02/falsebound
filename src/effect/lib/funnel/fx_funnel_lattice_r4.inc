@@ -7,7 +7,7 @@
  * frames) for the outer and the inner radius. The five row origins are
  * set to the work area's position first.
  */
-typedef struct FxFnLatticeWork_fxfunnellatticer4 {
+typedef struct FxFunnelLatticeR4Work {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ s32 frame;
     /* 0x048 */ u8 pad48[0x78];
@@ -20,9 +20,9 @@ typedef struct FxFnLatticeWork_fxfunnellatticer4 {
     /* 0x21B */ u8 pad21B;
     /* 0x21C */ s32 phase;
     /* 0x220 */ s32 prog[5];
-} FxFnLatticeWork_fxfunnellatticer4;
+} FxFunnelLatticeR4Work;
 
-static void fx_funnel_lattice_r4(void* unused, FxFnLatticeWork_fxfunnellatticer4* w, FxFnLatticeScratch* s)
+static void fx_funnel_lattice_r4(void* unused, FxFunnelLatticeR4Work* w, FxFnLatticeScratch* s)
 {
     s32 i;
     s32 c;

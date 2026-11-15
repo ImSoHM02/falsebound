@@ -8,7 +8,7 @@
  * shifted by phase588 on odd frames). The alpha ramps down once t reaches
  * 0x2000.
  */
-typedef struct FxWaveWork_fxwavefieldsr1 {
+typedef struct FxWaveFieldsR1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x1C0];
@@ -22,9 +22,9 @@ typedef struct FxWaveWork_fxwavefieldsr1 {
     /* 0x724 */ u8 al578[16];
     /* 0x734 */ s32 phase588;
     /* 0x738 */ s32 prog58c[16];
-} FxWaveWork_fxwavefieldsr1;
+} FxWaveFieldsR1Work;
 
-typedef struct FxWaveScratch_fxwavefieldsr1 {
+typedef struct FxWaveFieldsR1Scratch {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ struct {
         Vec src;
@@ -39,9 +39,9 @@ typedef struct FxWaveScratch_fxwavefieldsr1 {
     /* 0x1E58 */ f32 shape_sin[16][2][33];
     /* 0x2ED8 */ f32 shape_cos[16][2][33];
     /* 0x3F58 */ u8 shape_alpha16[16];
-} FxWaveScratch_fxwavefieldsr1;
+} FxWaveFieldsR1Scratch;
 
-static void fx_wave_fields_r1(void* unused, FxWaveWork_fxwavefieldsr1* w, FxWaveScratch_fxwavefieldsr1* s)
+static void fx_wave_fields_r1(void* unused, FxWaveFieldsR1Work* w, FxWaveFieldsR1Scratch* s)
 {
     s32 base;
     s32 e;

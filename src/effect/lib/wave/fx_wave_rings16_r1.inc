@@ -7,7 +7,7 @@
  * points per radius (angle step 0x1000, shifted by ph and scaled by phamp on
  * odd frames). The two alpha values fade out once t reaches 0x3000.
  */
-typedef struct FxWaveWork_fxwaverings16r1 {
+typedef struct FxWaveRings16R1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x3F0];
@@ -26,9 +26,9 @@ typedef struct FxWaveWork_fxwaverings16r1 {
     /* 0x570 */ s32 ph;
     /* 0x574 */ f32 phamp;
     /* 0x578 */ s32 prog16[16];
-} FxWaveWork_fxwaverings16r1;
+} FxWaveRings16R1Work;
 
-typedef struct FxWaveScratch_fxwaverings16r1 {
+typedef struct FxWaveRings16R1Scratch {
     /* 0x000 */ struct {
         Vec src;
         Vec dst;
@@ -42,9 +42,9 @@ typedef struct FxWaveScratch_fxwaverings16r1 {
     /* 0xD38 */ f32 sin16[16][2][17];
     /* 0x15B8 */ f32 cos16[16][2][17];
     /* 0x1E38 */ u8 alpha16[16][2];
-} FxWaveScratch_fxwaverings16r1;
+} FxWaveRings16R1Scratch;
 
-static void fx_wave_rings16_r1(void* unused, FxWaveWork_fxwaverings16r1* w, FxWaveScratch_fxwaverings16r1* s)
+static void fx_wave_rings16_r1(void* unused, FxWaveRings16R1Work* w, FxWaveRings16R1Scratch* s)
 {
     f32 amp;
     s32 e;

@@ -63,6 +63,22 @@ PATTERNS = [
     ("register", r"(?-i:\b(?:r(?:[0-9]|[12][0-9]|3[01])|f(?:[0-9]|[12][0-9]|3[01]))\b)"),
     ("mwcc", r"\bmwcc\w*"),
     ("compiler", r"\b(?:frontend|front end|CSE|copy propagation|peephole)\b"),
+    # Compiler passes. "backend" means the compiler's, not an audio or graphics backend.
+    ("backend", r"(?<!audio )(?<!sound )(?<!graphics )\bback-?end\b"),
+    ("reassociate", r"\breassociat\w*"),
+    ("hoist", r"\bhoist\w*"),
+    ("preheader", r"\bpre-?headers?\b"),
+    ("loop-invariant", r"\bloop[- ]invariant\w*"),
+    ("colouring", r"\bcolou?ring\b|\b(?:graph|register|vreg|node)s? colou?r\w*|"
+     r"\bcolou?r(?:s|ed)? (?:the )?(?:graph|registers?|vregs?|nodes?)\b"),
+    ("cse", r"\bcommon sub-?expressions?\b"),
+    # Instruction names used as commentary (case-sensitive).
+    ("mnemonic",
+     r"(?-i:\b(?:li|lis|addi|addis|addic|mr|fmr|rlwinm|rlwimi|clrlwi|clrrwi|slwi|srwi|srawi|"
+     r"stw|stwu|stwx|sth|sthx|stb|stbx|lwz|lwzx|lhz|lha|lbz|lbzx|lfs|lfd|lfsx|stfs|stfd|lmw|stmw|"
+     r"extsb|extsh|cmpw|cmplw|cmpwi|cmplwi|fcmpu|fcmpo|mullw|mulli|mulhw|divw|divwu|subf|subfic|neg|"
+     r"cntlzw|blr|bctr|bctrl|mtctr|mflr|mtlr|fmadds|fmsubs|fnmsubs|fmuls|fadds|fsubs|fdivs|frsp|"
+     r"fctiwz|fneg|xoris|oris|andi|crxor|srw|slw|sraw|bdnz|extrwi)\b)"),
     ("dump", r"\b(?:compiler )?dumps?\b"),
     # Process history: dates, confidence ratings, our tools as findings.
     ("date", r"\b20\d\d-\d\d-\d\d\b"),
@@ -180,7 +196,17 @@ def selftest():
         ("/* the PC port reads this */", {"pc-port"}),
         ("/* objdiff 99%, fuzzy */", {"objdiff", "fuzzy"}),
         ("/* keeps r31 live for the allocator */", {"register", "allocator"}),
-        ("/* the target has the extsb here */", {"target-binary"}),
+        ("/* the target has the extsb here */", {"target-binary", "mnemonic"}),
+        ("/* the constant written first keeps the backend from */", {"backend"}),
+        ("/* reassociating the sum and hoisting d + n out of the loop */", {"reassociate", "hoist"}),
+        ("/* the 1 stored below lands in the loop preheader */", {"preheader"}),
+        ("/* a loop-invariant load */", {"loop-invariant"}),
+        ("/* a compiler temp (register colouring) */", {"colouring"}),
+        ("/* common subexpression of both arms */", {"cse"}),
+        ("/* loaded with a plain lbz, so u8; a bare blr */", {"mnemonic"}),
+        ("/* the audio backend replaces this call */", set()),
+        ("/* the ring colour fades; coloured light */", set()),
+        ("/* fabs through an inline wrapper */", set()),
         ("/* written so to match */", {"to-match"}),
         ("/* the unit's attack target */", set()),
         ("/* 0x10 */", set()),

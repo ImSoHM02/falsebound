@@ -113,17 +113,17 @@ typedef struct FxVolleyScratch {
     /* 0x3490 */ u8 pad3490[0x3494 - 0x3490];
 } FxVolleyScratch; /* size 0x3494 (the step keeps its float conversion temporaries right after it) */
 
-struct FxMotes96Work_fxmotes96placer1;
-struct FxMotes96Scratch_fxmotes96placer1;
-struct FxOrbs3Work_fxorbs3drawr3;
-struct FxOrbs3Scratch_fxorbs3drawr3;
+struct FxMotes96PlaceR1Work;
+struct FxMotes96PlaceR1Scratch;
+struct FxOrbs3DrawR3Work;
+struct FxOrbs3DrawR3Scratch;
 
 static void fx_volley_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc);
 static void fx_volley_disc_draw(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc);
 static void fx_volley_trail_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc);
 static void fx_volley_trail_draw(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc);
 static void fx_volley_sparks_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc);
-static void fx_motes96_place_r1(void* unused, struct FxMotes96Work_fxmotes96placer1* w, struct FxMotes96Scratch_fxmotes96placer1* s);
-static void fx_orbs3_draw_r3(FxOrbView* view3d, struct FxOrbs3Work_fxorbs3drawr3* w, struct FxOrbs3Scratch_fxorbs3drawr3* s);
+static void fx_motes96_place_r1(void* unused, struct FxMotes96PlaceR1Work* w, struct FxMotes96PlaceR1Scratch* s);
+static void fx_orbs3_draw_r3(FxOrbView* view3d, struct FxOrbs3DrawR3Work* w, struct FxOrbs3DrawR3Scratch* s);
 
 #endif /* EFFECT_LIB_FXVOLLEY_H */

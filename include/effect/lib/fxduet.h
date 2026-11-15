@@ -162,18 +162,18 @@ typedef struct FxDuetScratch {
 
 struct FxStreaksWork;
 struct FxStreaksScratch;
-struct FxPairs128Work_fxpairs128placer2;
-struct FxPairs128Scratch_fxpairs128placer2;
+struct FxPairs128PlaceR2Work;
+struct FxPairs128PlaceR2Scratch;
 struct FxMotes96Work;
 struct FxMotes96Scratch;
-struct FxVolleyWork_fxvolleydiscdrawr2;
-struct FxVolleyScratch_fxvolleydiscdrawr2;
-struct FxPairs128DrawWork_fxpairs128drawr4;
-struct FxPairs128DrawScratch_fxpairs128drawr4;
-struct FxPairs128DrawWork_fxpairs128drawr7;
-struct FxPairs128DrawScratch_fxpairs128drawr7;
-struct FxOrbs3Work_fxorbs3drawr2;
-struct FxOrbs3Scratch_fxorbs3drawr2;
+struct FxVolleyDiscDrawR2Work;
+struct FxVolleyDiscDrawR2Scratch;
+struct FxPairs128DrawR4Work;
+struct FxPairs128DrawR4Scratch;
+struct FxPairs128DrawR7Work;
+struct FxPairs128DrawR7Scratch;
+struct FxOrbs3DrawR2Work;
+struct FxOrbs3DrawR2Scratch;
 
 static void fx_duet_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc);
 static void fx_duet_rings_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc);
@@ -181,11 +181,11 @@ static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
 static void fx_duet_motes_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc);
 static void fx_duet_streaks_draw(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc);
 static void fx_streaks_place(void* unused, struct FxStreaksWork* w, struct FxStreaksScratch* s);
-static void fx_pairs128_place_r2(void* unused, struct FxPairs128Work_fxpairs128placer2* w,
-    struct FxPairs128Scratch_fxpairs128placer2* s);
+static void fx_pairs128_place_r2(void* unused, struct FxPairs128PlaceR2Work* w,
+    struct FxPairs128PlaceR2Scratch* s);
 static void fx_motes96_place(void* unused, struct FxMotes96Work* w, struct FxMotes96Scratch* s);
-static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, struct FxVolleyWork_fxvolleydiscdrawr2* w,
-    struct FxVolleyScratch_fxvolleydiscdrawr2* sc);
-static void fx_orbs3_draw_r2(FxOrbView* view3d, struct FxOrbs3Work_fxorbs3drawr2* w, struct FxOrbs3Scratch_fxorbs3drawr2* s);
+static void fx_volley_disc_draw_r2(FxWaveCtl* ctl, struct FxVolleyDiscDrawR2Work* w,
+    struct FxVolleyDiscDrawR2Scratch* sc);
+static void fx_orbs3_draw_r2(FxOrbView* view3d, struct FxOrbs3DrawR2Work* w, struct FxOrbs3DrawR2Scratch* s);
 
 #endif /* EFFECT_LIB_FXDUET_H */

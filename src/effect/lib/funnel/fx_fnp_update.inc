@@ -163,12 +163,12 @@ static void fx_fnp_update(FxOrb64Ctl* ctl, s32 unused, FxFnPWork* w)
     fx_rings2_place(ctl, (struct FxRings2Work*)w, (struct FxRings2Scratch*)sp);
     fx_line9_place(ctl, (struct FxLine9Work*)w, (struct FxLine9Scratch*)sp);
     fx_grid9_place(ctl, (struct FxGrid9Work*)w, (struct FxGrid9Scratch*)sp);
-    fx_shells2_place_r2(ctl, (struct FxShells2Work_fxshells2placer2*)w, (struct FxShells2Scratch_fxshells2placer2*)sp);
+    fx_shells2_place_r2(ctl, (struct FxShells2PlaceR2Work*)w, (struct FxShells2PlaceR2Scratch*)sp);
     fx_lattice5_place(ctl, (struct FxLattice5Work*)w, (struct FxLattice5Scratch*)sp);
     fx_rings2_draw_r1(ctl, (struct FxRings2DrawWorkR1*)w, (struct FxRings2ScratchR1*)sp);
-    fx_fnline_draw_n2((FxWaveHost230*)ctl, (struct FxFnLineDrawWork_fxfnlinedrawn2*)w, (struct FxFnLineScratch*)sp);
-    fx_fnband_draw_n2(ctl, (struct FxFnBandDrawWork_fxfnbanddrawn2*)w, (struct FxFnScratch*)sp);
-    fx_fnhelix_draw_r1((FxWaveHost230*)ctl, (struct FxFnHelixDrawWork_fxfnhelixdrawr1*)w, (struct FxFnHelixScratch*)sp);
+    fx_fnline_draw_n2((FxWaveHost230*)ctl, (struct FxFnlineDrawN2Work*)w, (struct FxFnLineScratch*)sp);
+    fx_fnband_draw_n2(ctl, (struct FxFnbandDrawN2Work*)w, (struct FxFnScratch*)sp);
+    fx_fnhelix_draw_r1((FxWaveHost230*)ctl, (struct FxFnhelixDrawR1Work*)w, (struct FxFnHelixScratch*)sp);
     fx_bands5_draw((FxWaveHost230*)ctl, (struct FxBands5Work*)w, (struct FxBands5Scratch*)sp);
     if (w->stage < 0x10000) {
         desc = desc_tpl;

@@ -5,7 +5,7 @@
  * that rise and fall over the progress), but a mote at progress 0 restarts at the work area's source point and the
  * first alpha fades out at 0x3200 (down to 0 over 3584 steps).
  */
-typedef struct FxMotes96Work_fxmotes96placer1 {
+typedef struct FxMotes96PlaceR1Work {
     /* 0x000 */ u8 pad0[0xD4];
     /* 0x0D4 */ Vec src;
     /* 0x0E0 */ u8 padE0[0x24A4];
@@ -20,17 +20,17 @@ typedef struct FxMotes96Work_fxmotes96placer1 {
     /* 0x2C67 */ u8 amax1;
     /* 0x2C68 */ u8 pad2C68[0x3];
     /* 0x2C6B */ u8 amax2;
-} FxMotes96Work_fxmotes96placer1;
+} FxMotes96PlaceR1Work;
 
-typedef struct FxMotes96Scratch_fxmotes96placer1 {
+typedef struct FxMotes96PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x2DD0];
     /* 0x2DD0 */ Vec pts[96];
     /* 0x3250 */ f32 size[96];
     /* 0x33D0 */ u8 alpha1[96];
     /* 0x3430 */ u8 alpha2[96];
-} FxMotes96Scratch_fxmotes96placer1;
+} FxMotes96PlaceR1Scratch;
 
-static void fx_motes96_place_r1(void* unused, FxMotes96Work_fxmotes96placer1* w, FxMotes96Scratch_fxmotes96placer1* s)
+static void fx_motes96_place_r1(void* unused, FxMotes96PlaceR1Work* w, FxMotes96PlaceR1Scratch* s)
 {
     s32 i;
     s32 q;

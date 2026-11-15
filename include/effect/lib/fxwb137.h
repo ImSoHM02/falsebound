@@ -127,7 +127,7 @@ typedef struct FxWaveWork_b137 {
     /* 0x694 */ s32 rate_a;
     /* 0x698 */ s32 n;            /* ring progress, clamped at 0 (fx_wave_ring) */
     /* 0x69C */ s32 rate_n;
-    /* 0x6A0 */ s16 done_n;      /* a halfword (sth; fxwave.h says s32) */
+    /* 0x6A0 */ s16 done_n;      /* a halfword (stored as one; fxwave.h says s32) */
     /* 0x6A2 */ u8 pad6a2[2];
     /* 0x6A4 */ s32 spin;
     /* 0x6A8 */ f32 amp2_base;
@@ -194,35 +194,35 @@ struct FxWaveWork_b137h;
 struct FxWaveScratch_b137h;
 struct FxWaveTblWork;
 struct FxWaveTblScratch;
-struct FxWaveWork_fxwaveringr1;
-struct FxWaveScratch_fxwaveringr1;
-struct FxHalo33Work_fxhalo33placer3;
-struct FxHalo33Scratch_fxhalo33placer3;
+struct FxWaveRingR1Work;
+struct FxWaveRingR1Scratch;
+struct FxHalo33PlaceR3Work;
+struct FxHalo33PlaceR3Scratch;
 struct FxB137DiscWork;
 struct FxB137DiscScratch;
-struct FxWaveWork_fxwavefieldsdrawr1;
-struct FxWaveScratch_fxwavefieldsdrawr1;
-struct FxRiteWork_fxritewdrawb137;
-struct FxRiteScratch_fxritewdrawb137;
-struct FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137;
-struct FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137;
-struct FxWaveWork_fxwaveringdrawr2;
-struct FxWaveScratch_fxwaveringdrawr2;
-struct FxHalo33DrawWork_fxhalo33drawr4;
-struct FxHalo33Scratch_fxhalo33drawr4;
+struct FxWaveFieldsDrawR1Work;
+struct FxWaveFieldsDrawR1Scratch;
+struct FxRiteWDrawB137Work;
+struct FxRiteWDrawB137Scratch;
+struct FxWaveTableDrawR1B137Work;
+struct FxWaveTableDrawR1B137Scratch;
+struct FxWaveRingDrawR2Work;
+struct FxWaveRingDrawR2Scratch;
+struct FxHalo33DrawR4Work;
+struct FxHalo33DrawR4Scratch;
 
 static void fx_wave_rings12_b137(void* unused, struct FxWaveWork_b137r* w, struct FxWaveScratch_b137r* s);
 static void fx_wave_fields_b137(void* unused, struct FxWaveWork_b137f* w, struct FxWaveScratch_b137f* s);
 static void fx_wave_helices_b137(void* unused, struct FxWaveWork_b137h* w, struct FxWaveScratch_b137h* s);
 static void fx_wave_table_v(s32 unused, struct FxWaveTblWork* w, struct FxWaveTblScratch* s);
-static void fx_wave_ring_r1(FxWaveOuter* a, struct FxWaveWork_fxwaveringr1* w, struct FxWaveScratch_fxwaveringr1* s);
-static void fx_halo33_place_r3(void* unused, struct FxHalo33Work_fxhalo33placer3* w, struct FxHalo33Scratch_fxhalo33placer3* s);
+static void fx_wave_ring_r1(FxWaveOuter* a, struct FxWaveRingR1Work* w, struct FxWaveRingR1Scratch* s);
+static void fx_halo33_place_r3(void* unused, struct FxHalo33PlaceR3Work* w, struct FxHalo33PlaceR3Scratch* s);
 static void fx_b7_disc_draw_b137(FxWaveHost* host, struct FxB137DiscWork* w, struct FxB137DiscScratch* s);
-static void fx_wave_fields_draw_r1(FxWaveHost* host, struct FxWaveWork_fxwavefieldsdrawr1* w, struct FxWaveScratch_fxwavefieldsdrawr1* s);
-static void fx_rite_w_draw_b137(FxWaveHost* host, struct FxRiteWork_fxritewdrawb137* w, struct FxRiteScratch_fxritewdrawb137* s);
-static void fx_wave_table_draw_b137(FxWaveHost230* host, struct FxWaveWork_fxwavetabledrawr1_fxwavetabledrawb137* w, struct FxWaveScratch_fxwavetabledrawr1_fxwavetabledrawb137* s);
-static void fx_wave_ring_draw_r2(FxWaveHost230* host, struct FxWaveWork_fxwaveringdrawr2* w, struct FxWaveScratch_fxwaveringdrawr2* s);
-static void fx_halo33_draw_r4(FxWaveHost230* host, struct FxHalo33DrawWork_fxhalo33drawr4* w, struct FxHalo33Scratch_fxhalo33drawr4* s);
+static void fx_wave_fields_draw_r1(FxWaveHost* host, struct FxWaveFieldsDrawR1Work* w, struct FxWaveFieldsDrawR1Scratch* s);
+static void fx_rite_w_draw_b137(FxWaveHost* host, struct FxRiteWDrawB137Work* w, struct FxRiteWDrawB137Scratch* s);
+static void fx_wave_table_draw_b137(FxWaveHost230* host, struct FxWaveTableDrawR1B137Work* w, struct FxWaveTableDrawR1B137Scratch* s);
+static void fx_wave_ring_draw_r2(FxWaveHost230* host, struct FxWaveRingDrawR2Work* w, struct FxWaveRingDrawR2Scratch* s);
+static void fx_halo33_draw_r4(FxWaveHost230* host, struct FxHalo33DrawR4Work* w, struct FxHalo33DrawR4Scratch* s);
 static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch* s);
 static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch* s);
 /* fx_wave_init_b137 is declared in b137.c after the .init pragma (CodeWarrior uses the section current at the first

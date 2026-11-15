@@ -152,9 +152,9 @@ static void fx_b178_field_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s);
 static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s);
 
 /* The library draw of the streams (src/effect/lib/funnel/fx_orbit64_draw_n1.inc, which defines its view types). */
-struct FxOrbit64DrawWork_fxorbit64drawn1;
-struct FxOrbit64Scratch_fxorbit64drawn1;
-static void fx_orbit64_draw_n1(FxWaveHost230* host, struct FxOrbit64DrawWork_fxorbit64drawn1* w,
-                               struct FxOrbit64Scratch_fxorbit64drawn1* s);
+struct FxOrbit64DrawN1Work;
+struct FxOrbit64DrawN1Scratch;
+static void fx_orbit64_draw_n1(FxWaveHost230* host, struct FxOrbit64DrawN1Work* w,
+                               struct FxOrbit64DrawN1Scratch* s);
 
 #endif /* EFFECT_LIB_FXB178_H */

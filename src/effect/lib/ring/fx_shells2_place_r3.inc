@@ -5,7 +5,7 @@
  * is amax * left[g] / 16384. The second shell is skipped when the shell count (k60 + 1 against k64) says so; the angle
  * seeds carry over from the first shell to the second.
  */
-typedef struct FxShells2Work_fxshells2placer3 {
+typedef struct FxShells2PlaceR3Work {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ s32 frame;
     /* 0x048 */ u8 pad48[0x54];
@@ -25,16 +25,16 @@ typedef struct FxShells2Work_fxshells2placer3 {
     /* 0x1BC */ f32 kr[2];
     /* 0x1C4 */ u8 pad1C4[0x1C];
     /* 0x1E0 */ u8 amax;
-} FxShells2Work_fxshells2placer3;
+} FxShells2PlaceR3Work;
 
-typedef struct FxShells2Scratch_fxshells2placer3 {
+typedef struct FxShells2PlaceR3Scratch {
     /* 0x000 */ u8 pad0[0x690];
     /* 0x690 */ Vec org[2];
     /* 0x6A8 */ Vec pts[2][64];
     /* 0xCA8 */ u8 alpha[2];
-} FxShells2Scratch_fxshells2placer3;
+} FxShells2PlaceR3Scratch;
 
-static void fx_shells2_place_r3(void* unused, FxShells2Work_fxshells2placer3* w, FxShells2Scratch_fxshells2placer3* s)
+static void fx_shells2_place_r3(void* unused, FxShells2PlaceR3Work* w, FxShells2PlaceR3Scratch* s)
 {
     s32 base = w->seed * w->frame;
     s32 q;

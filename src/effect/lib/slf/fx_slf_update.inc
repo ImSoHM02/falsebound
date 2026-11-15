@@ -91,21 +91,21 @@ static void fx_slf_update(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
         }
     }
     fx_streams48_place_slf(ctl, (FxSlfStreamsWork*)w, (FxSlfStreamsScratch*)&sc);
-    fx_rings2x2b_place_n1(ctl, (struct FxRings2x2bWork_fxrings2x2bplacen1*)w,
-                          (struct FxRings2x2bScratch_fxrings2x2bplacen1*)&sc);
+    fx_rings2x2b_place_n1(ctl, (struct FxRings2x2bPlaceN1Work*)w,
+                          (struct FxRings2x2bPlaceN1Scratch*)&sc);
     fx_strands40_place_slf((FxOrb64Ctl*)ctl, (FxSlfStrandsWork*)w, (FxSlfStrandsScratch*)&sc);
-    fx_helix64b_place_n1(ctl, (struct FxHelix64bWork_fxhelix64bplacen1*)w,
-                         (struct FxHelix64bScratch_fxhelix64bplacen1*)&sc);
-    fx_wave_shape_n1(ctl, (struct FxWaveWork_fxwaveshapen1*)w, (struct FxWaveScratch_fxwaveshapen1*)&sc);
+    fx_helix64b_place_n1(ctl, (struct FxHelix64bPlaceN1Work*)w,
+                         (struct FxHelix64bPlaceN1Scratch*)&sc);
+    fx_wave_shape_n1(ctl, (struct FxWaveShapeN1Work*)w, (struct FxWaveShapeN1Scratch*)&sc);
     fx_discs10_place_slf(ctl, (FxSlfDiscsWork*)w, (FxSlfDiscsScratch*)&sc);
     fx_orbit64e_place_slf(ctl, (FxSlfOrbitWork*)w, (FxSlfOrbitScratch*)&sc);
-    fx_streams80_draw_r2((FxWaveHost230*)ctl, (struct FxStreams80Work_fxstreams80drawr2*)w,
-                         (struct FxStreams80Scratch_fxstreams80drawr2*)&sc);
+    fx_streams80_draw_r2((FxWaveHost230*)ctl, (struct FxStreams80DrawR2Work*)w,
+                         (struct FxStreams80DrawR2Scratch*)&sc);
     fx_streams40_draw_slf((FxOrb64Ctl*)ctl, (FxSlfStrandsWork*)w, (FxSlfStrandsScratch*)&sc);
-    fx_halo33_draw_r7((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr7*)w,
-                      (struct FxHalo33Scratch_fxhalo33drawr7*)&sc);
-    fx_helix64b_draw_r5((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork_fxhelix64bdrawr5*)w,
-                        (struct FxHelix64bScratch_fxhelix64bdrawr5*)&sc);
+    fx_halo33_draw_r7((FxWaveHost230*)ctl, (struct FxHalo33DrawR7Work*)w,
+                      (struct FxHalo33DrawR7Scratch*)&sc);
+    fx_helix64b_draw_r5((FxWaveHost230*)ctl, (struct FxHelix64bDrawR5Work*)w,
+                        (struct FxHelix64bDrawR5Scratch*)&sc);
     fx_rings2x2_draw_slf((FxOrb64Ctl*)ctl, (FxSlfRingsWork*)w, (FxSlfRingsScratch*)&sc);
     fx_discs10_draw_slf((FxOrb64Ctl*)ctl, (FxSlfDiscsWork*)w, (FxSlfDiscsScratch*)&sc);
     fx_orbit64e_draw_slf((FxOrb64Ctl*)ctl, (FxSlfOrbitWork*)w, (FxSlfOrbitScratch*)&sc);

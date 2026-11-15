@@ -11,21 +11,21 @@
  */
 static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s);
 static void fx_vz121_rings_place(void* unused, FxVz121Work* w, FxVz121Scratch* s);
-struct FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2;
-struct FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2;
-struct FxCyls16Work_fxcyls16placer2;
-struct FxCyls16Scratch_fxcyls16placer2;
-struct FxPairs160Work_fxpairs160placer3;
-struct FxPairs160Scratch_fxpairs160placer3;
-struct FxOrbs100Work_fxorbs100drawr2;
-struct FxOrbs100Scratch_fxorbs100drawr2;
-static void fx_orbrings16_place_z069_r2(void* unused, struct FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2* w,
-                                        struct FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2* s);
-static void fx_cyls16_place_r2(void* unused, struct FxCyls16Work_fxcyls16placer2* w, struct FxCyls16Scratch_fxcyls16placer2* s);
-static void fx_pairs160_place_r3(void* unused, struct FxPairs160Work_fxpairs160placer3* w, struct FxPairs160Scratch_fxpairs160placer3* s);
+struct FxOrbrings16PlaceZ069R2Work;
+struct FxOrbrings16PlaceZ069R2Scratch;
+struct FxCyls16PlaceR2Work;
+struct FxCyls16PlaceR2Scratch;
+struct FxPairs160PlaceR3Work;
+struct FxPairs160PlaceR3Scratch;
+struct FxOrbs100DrawR2Work;
+struct FxOrbs100DrawR2Scratch;
+static void fx_orbrings16_place_z069_r2(void* unused, struct FxOrbrings16PlaceZ069R2Work* w,
+                                        struct FxOrbrings16PlaceZ069R2Scratch* s);
+static void fx_cyls16_place_r2(void* unused, struct FxCyls16PlaceR2Work* w, struct FxCyls16PlaceR2Scratch* s);
+static void fx_pairs160_place_r3(void* unused, struct FxPairs160PlaceR3Work* w, struct FxPairs160PlaceR3Scratch* s);
 static void fx_vz121_band_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s);
 static void fx_vz121_rings_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s);
-static void fx_orbs100_draw_r2(FxOrbView* view3d, struct FxOrbs100Work_fxorbs100drawr2* w, struct FxOrbs100Scratch_fxorbs100drawr2* s);
+static void fx_orbs100_draw_r2(FxOrbView* view3d, struct FxOrbs100DrawR2Work* w, struct FxOrbs100DrawR2Scratch* s);
 static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s);
 static void fx_vz121_pairs_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s);
 
@@ -98,13 +98,13 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
     gfx_queue_tex_capture(3, ot, -1);
     fx_vz121_band_place(ctl, w, sp);
     fx_vz121_rings_place(ctl, w, sp);
-    fx_orbrings16_place_z069_r2(ctl, (struct FxOrbRings16Work_fxorbrings16placez069_fxorbrings16placez069r2*)w,
-                                (struct FxOrbRings16Scratch_fxorbrings16placez069_fxorbrings16placez069r2*)sp);
-    fx_cyls16_place_r2(ctl, (struct FxCyls16Work_fxcyls16placer2*)w, (struct FxCyls16Scratch_fxcyls16placer2*)sp);
-    fx_pairs160_place_r3(ctl, (struct FxPairs160Work_fxpairs160placer3*)w, (struct FxPairs160Scratch_fxpairs160placer3*)sp);
+    fx_orbrings16_place_z069_r2(ctl, (struct FxOrbrings16PlaceZ069R2Work*)w,
+                                (struct FxOrbrings16PlaceZ069R2Scratch*)sp);
+    fx_cyls16_place_r2(ctl, (struct FxCyls16PlaceR2Work*)w, (struct FxCyls16PlaceR2Scratch*)sp);
+    fx_pairs160_place_r3(ctl, (struct FxPairs160PlaceR3Work*)w, (struct FxPairs160PlaceR3Scratch*)sp);
     fx_vz121_band_draw((FxOrbView*)ctl, w, sp);
     fx_vz121_rings_draw((FxOrbView*)ctl, w, sp);
-    fx_orbs100_draw_r2((FxOrbView*)ctl, (struct FxOrbs100Work_fxorbs100drawr2*)w, (struct FxOrbs100Scratch_fxorbs100drawr2*)sp);
+    fx_orbs100_draw_r2((FxOrbView*)ctl, (struct FxOrbs100DrawR2Work*)w, (struct FxOrbs100DrawR2Scratch*)sp);
     fx_vz121_cyls_draw((FxOrbView*)ctl, w, sp);
     fx_vz121_pairs_draw((FxOrbView*)ctl, w, sp);
     if (w->stage1 >= 1) {

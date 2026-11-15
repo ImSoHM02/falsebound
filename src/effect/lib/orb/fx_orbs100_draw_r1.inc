@@ -6,23 +6,23 @@
  * offset 0x850 per number modulo 3), sorted by depth. The original adds an angle base that nothing sets (a
  * leftover register value of the caller); this C uses 0. `view3d` supplies the view matrix (+0x230).
  */
-typedef struct FxOrbs100Work_fxorbs100drawr1 {
+typedef struct FxOrbs100DrawR1Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
     /* 0x014 */ u8 pad14[0x218];
     /* 0x22C */ s32 prog[8];
     /* 0x24C */ u8 pad24C[0x20];
     /* 0x26C */ u8 col[3];
-} FxOrbs100Work_fxorbs100drawr1;
+} FxOrbs100DrawR1Work;
 
-typedef struct FxOrbs100Scratch_fxorbs100drawr1 {
+typedef struct FxOrbs100DrawR1Scratch {
     /* 0x000 */ u8 pad0[0x5320];
     /* 0x5320 */ Vec pos[8][8];
     /* 0x5620 */ f32 size[8][8];
     /* 0x5720 */ u8 alpha[8];
-} FxOrbs100Scratch_fxorbs100drawr1;
+} FxOrbs100DrawR1Scratch;
 
-static void fx_orbs100_draw_r1(FxOrbView* view3d, FxOrbs100Work_fxorbs100drawr1* w, FxOrbs100Scratch_fxorbs100drawr1* s)
+static void fx_orbs100_draw_r1(FxOrbView* view3d, FxOrbs100DrawR1Work* w, FxOrbs100DrawR1Scratch* s)
 {
     u8 cr;
     u8 cg;

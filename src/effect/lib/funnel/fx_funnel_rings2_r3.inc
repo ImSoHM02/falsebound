@@ -8,7 +8,7 @@
  * (shifted by phase on odd frames). The stage alphas are the work area's
  * two alphas scaled by `fade` / 16384.
  */
-typedef struct FxFnRingsWork_fxfunnelrings2r3 {
+typedef struct FxFunnelRings2R3Work {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ s32 frame;
     /* 0x048 */ u8 pad48[0x8];
@@ -28,9 +28,9 @@ typedef struct FxFnRingsWork_fxfunnelrings2r3 {
     /* 0x148 */ s32 fade;
     /* 0x14C */ u8 pad14C[0x4];
     /* 0x150 */ s32 phase;
-} FxFnRingsWork_fxfunnelrings2r3;
+} FxFunnelRings2R3Work;
 
-static void fx_funnel_rings2_r3(void* unused, FxFnRingsWork_fxfunnelrings2r3* w, FxFnRingsScratch* s)
+static void fx_funnel_rings2_r3(void* unused, FxFunnelRings2R3Work* w, FxFnRingsScratch* s)
 {
     s32 j;
     s32 i;

@@ -8,14 +8,14 @@
  * advance by fixed steps per trail. live[e][k] is 0 for a point that has
  * reached the end of its path.
  */
-typedef struct FxTrailScratch_fxtrailsplacer1 {
+typedef struct FxTrailsPlaceR1Scratch {
     /* 0x000 */ Vec pos[128][2];
     /* 0xC00 */ u8 padC00[0x400];
     /* 0x1000 */ s32 live[128][2];
     /* 0x1400 */ u8 alpha[128][2];
-} FxTrailScratch_fxtrailsplacer1;
+} FxTrailsPlaceR1Scratch;
 
-static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, FxTrailScratch_fxtrailsplacer1* s)
+static void fx_trails_place_r1(FxTrailHost* host, FxTrailWork* w, FxTrailsPlaceR1Scratch* s)
 {
     s32 a;
     s32 b;

@@ -6,7 +6,7 @@
  * the two shell colours. The depth of every quad is the work area's k14. z020 keeps the smallest depth of the inner
  * grid in k14c.
  */
-typedef struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020 {
+typedef struct FxModel8DrawR3Z020Work {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ GameTexBuf* tex;
     /* 0x044 */ u8 pad44[0x18];
@@ -22,14 +22,14 @@ typedef struct FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020 {
     /* 0x2F20 */ s32 prog[8];
     /* 0x2F40 */ u8 pad2F40[0x4];
     /* 0x2F44 */ u8 col[3][2];
-} FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020;
+} FxModel8DrawR3Z020Work;
 
-typedef struct FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020 {
+typedef struct FxModel8DrawR3Z020Scratch {
     /* 0x000 */ u8 pad0[0x3F50];
     /* 0x3F50 */ u8 alpha[8][2];
-} FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020;
+} FxModel8DrawR3Z020Scratch;
 
-static void fx_model8_draw_z020(void* unused, FxModel8DrawWork_fxmodel8drawr3_fxmodel8drawz020* w, FxModel8Scratch_fxmodel8drawr3_fxmodel8drawz020* s)
+static void fx_model8_draw_z020(void* unused, FxModel8DrawR3Z020Work* w, FxModel8DrawR3Z020Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

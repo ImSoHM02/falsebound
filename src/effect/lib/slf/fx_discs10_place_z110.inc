@@ -7,7 +7,7 @@
 #define SLF_DISC_R 24.0f /* z181: 240 */
 #endif
 
-typedef struct FxSlfDiscsWork_fxdiscs10placez110 {
+typedef struct FxDiscs10PlaceZ110Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x468];
@@ -21,18 +21,18 @@ typedef struct FxSlfDiscsWork_fxdiscs10placez110 {
     /* 0x564 */ s32 laps[10];
     /* 0x58C */ u8 col_a[4];
     /* 0x590 */ u8 col_b[4];
-} FxSlfDiscsWork_fxdiscs10placez110;
+} FxDiscs10PlaceZ110Work;
 
-typedef struct FxSlfDiscsScratch_fxdiscs10placez110 {
+typedef struct FxDiscs10PlaceZ110Scratch {
     /* 0x000 */ u8 pad0[0x25FC];
     /* 0x25FC */ f32 zr[10];
     /* 0x2624 */ f32 sin_t[10][2][13];
     /* 0x2A34 */ f32 cos_t[10][2][13];
     /* 0x2E44 */ u8 alpha_a[10];
     /* 0x2E4E */ u8 alpha_b[10];
-} FxSlfDiscsScratch_fxdiscs10placez110;
+} FxDiscs10PlaceZ110Scratch;
 
-static void fx_discs10_place_z110(void* unused, FxSlfDiscsWork_fxdiscs10placez110* w, FxSlfDiscsScratch_fxdiscs10placez110* s)
+static void fx_discs10_place_z110(void* unused, FxDiscs10PlaceZ110Work* w, FxDiscs10PlaceZ110Scratch* s)
 {
     s32 i;
     s32 j;

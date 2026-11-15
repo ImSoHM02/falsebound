@@ -134,18 +134,18 @@ typedef struct FxKuriFadeScratch {
 
 struct FxFadeWork;
 struct FxSlfCtl;
-struct FxChainWork_fxchaindrawr2;
-struct FxChainScratch_fxchaindrawr2;
-struct FxGrid4Work_fxgrid4x96placer2;
-struct FxGrid4Scratch_fxgrid4x96placer2;
-struct FxGrid4Work_fxgrid4x96drawr2;
-struct FxGrid4Scratch_fxgrid4x96drawr2;
+struct FxChainDrawR2Work;
+struct FxChainDrawR2Scratch;
+struct FxGrid4x96PlaceR2Work;
+struct FxGrid4x96PlaceR2Scratch;
+struct FxGrid4x96DrawR2Work;
+struct FxGrid4x96DrawR2Scratch;
 
-static void fx_chain_draw_r2(FxOrbView* view3d, struct FxChainWork_fxchaindrawr2* w, struct FxChainScratch_fxchaindrawr2* s);
-static void fx_grid4x96_place_r2(void* unused, struct FxGrid4Work_fxgrid4x96placer2* w,
-                                 struct FxGrid4Scratch_fxgrid4x96placer2* s);
-static void fx_grid4x96_draw_r2(FxOrbView* view3d, struct FxGrid4Work_fxgrid4x96drawr2* w,
-                                struct FxGrid4Scratch_fxgrid4x96drawr2* s);
+static void fx_chain_draw_r2(FxOrbView* view3d, struct FxChainDrawR2Work* w, struct FxChainDrawR2Scratch* s);
+static void fx_grid4x96_place_r2(void* unused, struct FxGrid4x96PlaceR2Work* w,
+                                 struct FxGrid4x96PlaceR2Scratch* s);
+static void fx_grid4x96_draw_r2(FxOrbView* view3d, struct FxGrid4x96DrawR2Work* w,
+                                struct FxGrid4x96DrawR2Scratch* s);
 
 static void fx_kuri_step(struct FxWaveCtl* ctl, s32 cmd, FxKuriWork* w);
 static void fx_kuri_chain_place(struct FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s);

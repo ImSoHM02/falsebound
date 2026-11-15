@@ -56,20 +56,20 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->mat[k]);
     }
-    fx_orbit64c_place_r2(ctl, (struct FxOrbit64cWork_fxorbit64cplacer2*)w, (struct FxOrbit64cScratch_fxorbit64cplacer2*)&sc);
+    fx_orbit64c_place_r2(ctl, (struct FxOrbit64cPlaceR2Work*)w, (struct FxOrbit64cPlaceR2Scratch*)&sc);
     fx_streams80_place(ctl, w, &sc);
     fx_band2c_place(ctl, (struct FxBand2cWork*)w, (struct FxBand2cScratch*)&sc);
     fx_rings16x2_place(ctl, (struct FxRings16x2Work*)w, (struct FxRings16x2Scratch*)&sc);
     fx_streams32_place(ctl, w, &sc);
     fx_sphere64_place(ctl, (struct FxSphere64Work*)w, (struct FxSphere64Scratch*)&sc);
     fx_halo33b_place(ctl, (struct FxHalo33bWork*)w, (struct FxHalo33bScratch*)&sc);
-    fx_orbit64c_draw_r3((FxWaveHost230*)ctl, (struct FxOrbit64cDrawWork_fxorbit64cdrawr3*)w, (struct FxOrbit64cScratch_fxorbit64cdrawr3*)&sc);
+    fx_orbit64c_draw_r3((FxWaveHost230*)ctl, (struct FxOrbit64cDrawR3Work*)w, (struct FxOrbit64cDrawR3Scratch*)&sc);
     fx_streams80_draw((FxWaveHost230*)ctl, (struct FxStreams80Work*)w, (struct FxStreams80Scratch*)&sc);
     fx_streams32_draw(ctl, w, &sc);
-    fx_halo33_draw_r3((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr3*)w, (struct FxHalo33Scratch_fxhalo33drawr3*)&sc);
-    fx_band2_draw_r1((FxWaveHost230*)ctl, (struct FxBand2DrawWork_fxband2drawr1*)w, (struct FxBand2Scratch_fxband2drawr1*)&sc);
-    fx_discs16_draw_r1((FxWaveHost230*)ctl, (struct FxDiscs16DrawWork_fxdiscs16drawr1*)w, (struct FxDiscs16Scratch_fxdiscs16drawr1*)&sc);
-    fx_helix64b_draw_r3((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork_fxhelix64bdrawr3*)w, (struct FxHelix64bScratch_fxhelix64bdrawr3*)&sc);
+    fx_halo33_draw_r3((FxWaveHost230*)ctl, (struct FxHalo33DrawR3Work*)w, (struct FxHalo33DrawR3Scratch*)&sc);
+    fx_band2_draw_r1((FxWaveHost230*)ctl, (struct FxBand2DrawR1Work*)w, (struct FxBand2DrawR1Scratch*)&sc);
+    fx_discs16_draw_r1((FxWaveHost230*)ctl, (struct FxDiscs16DrawR1Work*)w, (struct FxDiscs16DrawR1Scratch*)&sc);
+    fx_helix64b_draw_r3((FxWaveHost230*)ctl, (struct FxHelix64bDrawR3Work*)w, (struct FxHelix64bDrawR3Scratch*)&sc);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = sp->src;

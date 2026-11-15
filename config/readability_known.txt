@@ -57,3 +57,11 @@ src/effect/lib/kuri/fx_kuri_fade_place.inc:register:f20 is a work-area member na
 src/effect/lib/path2/fx_path2_place_a.inc:register:r0/r1/r2 are the ellipsoid's radius members
 src/effect/lib/vz/fx_vz*_rings_place.inc:register:r16 is the ring radius member array
 src/effect/lib/wave/fx_wave_pair.inc:register:r0 is the wave's radius member
+src/MetroTRK/targimpl.c:mnemonic:upstream instruction comments
+src/dolphin/gx/GXTransform.c:mnemonic:upstream (Melee) matching remark
+src/dolphin/mtx/vec.c:mnemonic:upstream (Melee) matching remark
+src/sysdolphin/baselib/cobj.c:mnemonic:upstream instruction comments
+# The divide macros model the console's divide instruction, which does not trap: a hardware fact, not matching talk.
+include/game/gdiv.h:mnemonic:console divide semantics the macros model
+include/effect/lib/fxdiv.h:mnemonic:console divide semantics the macros model
+include/sound/driver_internal.h:mnemonic:console divide semantics the macros model

@@ -50,7 +50,7 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
 #define BATTLE_NUM_C ui_num_printf
 #define BATTLE_NUM_A ui_num_printf_alpha
 /* Console view of cam_fx_start with the frame count as s32: the original passes battle_cam_place's count without the u16 truncation the
-   camera.h prototype would add (no clrlwi before the call); camera.c truncates it itself (clrlwi where it stores it), so both views
+   camera.h prototype would add; camera.c truncates it itself where it stores it, so both views
    behave the same. */
 #undef cam_fx_start
 int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
@@ -950,8 +950,7 @@ void battle_marshal_ability(s32 side)
     if (as == NULL || as->marshal_def == NULL) {
         return;
     }
-    /* One marshal ability, walked as a list of one as in the HUD's marshal panel (hud.c);
-       the 1 stored below is hoisted into the loop preheader ahead of the level test. */
+    /* One marshal ability, walked as a list of one as in the HUD's marshal panel (hud.c). */
     for (i = 0; i < 1; i++) {
         if (as->marshal_def->ability_level != 0 && as->marshal_def->ability_level <= as->marshal.level) {
             switch (as->marshal_def->ability) {
@@ -4565,8 +4564,7 @@ void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
     }
 }
 
-/* Each cursor wraps as (n + pos + d) % n: the constant written first keeps the backend from
-   reassociating the sum into pos + (d + n) and hoisting d + n out of the loop. */
+/* Each cursor wraps as (n + pos + d) % n. */
 void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
 {
     BattleState* b = &g_battle;

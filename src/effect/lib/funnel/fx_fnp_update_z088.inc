@@ -118,16 +118,16 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
         }
         wc->flags = 0;
         PSMTXCopy(wc->full, w->view);
-        fx_funnel_rings2_r3(ctl, (struct FxFnRingsWork_fxfunnelrings2r3*)w, (struct FxFnRingsScratch*)sp);
-        fx_funnel_line_r3(ctl, (struct FxFnLineWork_fxfunnelliner3*)w, (struct FxFnLineScratch*)sp);
-        fx_funnel_mesh_r2(ctl, (struct FxFnWork_fxfunnelmeshr2*)w, (struct FxFnScratch*)sp);
-        fx_shells2_place_r3(ctl, (struct FxShells2Work_fxshells2placer3*)w, (struct FxShells2Scratch_fxshells2placer3*)sp);
-        fx_funnel_lattice_r4(ctl, (struct FxFnLatticeWork_fxfunnellatticer4*)w, (struct FxFnLatticeScratch*)sp);
-        fx_fnfl_rings_draw_n1(ctl, (struct FxFnFlWork_fxfnflringsdrawn1*)w, (struct FxFnFlRingsScratch_fxfnflringsdrawn1*)sp);
-        fx_fnline_draw_n5((FxWaveHost230*)ctl, (struct FxFnLineDrawWork_fxfnlinedrawn5*)w, (struct FxFnLineScratch*)sp);
-        fx_fnband_draw_n4(ctl, (struct FxFnBandDrawWork_fxfnbanddrawn4*)w, (struct FxFnScratch*)sp);
-        fx_fnhelix_draw_n3((FxWaveHost230*)ctl, (struct FxFnHelixDrawWork_fxfnhelixdrawn3*)w, (struct FxFnHelixScratch*)sp);
-        fx_lattice5_draw_r4((FxWaveHost230*)ctl, (struct FxLat5DrawWork_fxlattice5drawr4*)w, (struct FxFnLatticeScratch*)sp);
+        fx_funnel_rings2_r3(ctl, (struct FxFunnelRings2R3Work*)w, (struct FxFnRingsScratch*)sp);
+        fx_funnel_line_r3(ctl, (struct FxFunnelLineR3Work*)w, (struct FxFnLineScratch*)sp);
+        fx_funnel_mesh_r2(ctl, (struct FxFunnelMeshR2Work*)w, (struct FxFnScratch*)sp);
+        fx_shells2_place_r3(ctl, (struct FxShells2PlaceR3Work*)w, (struct FxShells2PlaceR3Scratch*)sp);
+        fx_funnel_lattice_r4(ctl, (struct FxFunnelLatticeR4Work*)w, (struct FxFnLatticeScratch*)sp);
+        fx_fnfl_rings_draw_n1(ctl, (struct FxFnflRingsDrawN1Work*)w, (struct FxFnflRingsDrawN1Scratch*)sp);
+        fx_fnline_draw_n5((FxWaveHost230*)ctl, (struct FxFnlineDrawN5Work*)w, (struct FxFnLineScratch*)sp);
+        fx_fnband_draw_n4(ctl, (struct FxFnbandDrawN4Work*)w, (struct FxFnScratch*)sp);
+        fx_fnhelix_draw_n3((FxWaveHost230*)ctl, (struct FxFnhelixDrawN3Work*)w, (struct FxFnHelixScratch*)sp);
+        fx_lattice5_draw_r4((FxWaveHost230*)ctl, (struct FxLattice5DrawR4Work*)w, (struct FxFnLatticeScratch*)sp);
     }
     if (w->stage < 0x10000) {
         desc = desc_tpl;

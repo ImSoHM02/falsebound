@@ -134,35 +134,35 @@ typedef struct FxFnFlRingsScratch {
 } FxFnFlRingsScratch;
 
 /* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list would be local to it). */
-struct FxFnBandDrawWork_fxfnbanddrawn1;
-struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4;
-struct FxFnHelixScratch_fxfnhelixdrawn4;
-struct FxFnLatticeScratch_fxfunnellatticer2;
-struct FxFnLatticeScratch_fxlattice5drawr3;
-struct FxFnLatticeWork_fxfunnellatticer2;
-struct FxFnLineDrawWork_fxfnlinedrawn1;
-struct FxFnLineScratch_fxfnlinedrawn1;
-struct FxFnLineScratch_fxfunnelliner2;
-struct FxFnLineWork_fxfunnelliner2;
-struct FxFnRingsScratch_fxfunnelrings2r2;
-struct FxFnRingsWork_fxfunnelrings2r2;
-struct FxFnScratch_fxfnbanddrawn1;
-struct FxLat5DrawWork_fxlattice5drawr3;
+struct FxFnbandDrawN1Work;
+struct FxFnhelixDrawN3N4Work;
+struct FxFnhelixDrawN4Scratch;
+struct FxFunnelLatticeR2Scratch;
+struct FxLattice5DrawR3Scratch;
+struct FxFunnelLatticeR2Work;
+struct FxFnlineDrawN1Work;
+struct FxFnlineDrawN1Scratch;
+struct FxFunnelLineR2Scratch;
+struct FxFunnelLineR2Work;
+struct FxFunnelRings2R2Scratch;
+struct FxFunnelRings2R2Work;
+struct FxFnbandDrawN1Scratch;
+struct FxLattice5DrawR3Work;
 struct FxLattice9Scratch;
 struct FxLattice9Work;
-struct FxShells2Scratch_fxshells2placer1;
-struct FxShells2Work_fxshells2placer1;
+struct FxShells2PlaceR1Scratch;
+struct FxShells2PlaceR1Work;
 
 /* Callees of the update, defined after it (their views are the retargeted ones of the funnel family). */
-static void fx_funnel_rings2_r2(void* unused, struct FxFnRingsWork_fxfunnelrings2r2* w, struct FxFnRingsScratch_fxfunnelrings2r2* s);
-static void fx_funnel_line_r2(void* unused, struct FxFnLineWork_fxfunnelliner2* w, struct FxFnLineScratch_fxfunnelliner2* s);
+static void fx_funnel_rings2_r2(void* unused, struct FxFunnelRings2R2Work* w, struct FxFunnelRings2R2Scratch* s);
+static void fx_funnel_line_r2(void* unused, struct FxFunnelLineR2Work* w, struct FxFunnelLineR2Scratch* s);
 static void fx_lattice9_place(void* unused, struct FxLattice9Work* w, struct FxLattice9Scratch* s);
-static void fx_shells2_place_r1(void* unused, struct FxShells2Work_fxshells2placer1* w, struct FxShells2Scratch_fxshells2placer1* s);
-static void fx_funnel_lattice_r2(void* unused, struct FxFnLatticeWork_fxfunnellatticer2* w, struct FxFnLatticeScratch_fxfunnellatticer2* s);
+static void fx_shells2_place_r1(void* unused, struct FxShells2PlaceR1Work* w, struct FxShells2PlaceR1Scratch* s);
+static void fx_funnel_lattice_r2(void* unused, struct FxFunnelLatticeR2Work* w, struct FxFunnelLatticeR2Scratch* s);
 static void fx_fnfl_rings_draw(void* unused, FxFnFlWork* w, FxFnFlRingsScratch* s);
-static void fx_fnline_draw_n1(FxWaveHost230* host, struct FxFnLineDrawWork_fxfnlinedrawn1* w, struct FxFnLineScratch_fxfnlinedrawn1* s);
-static void fx_fnband_draw_n1(void* unused, struct FxFnBandDrawWork_fxfnbanddrawn1* w, struct FxFnScratch_fxfnbanddrawn1* s);
-static void fx_fnhelix_draw_n4(FxWaveHost230* host, struct FxFnHelixDrawWork_fxfnhelixdrawn3_fxfnhelixdrawn4* w, struct FxFnHelixScratch_fxfnhelixdrawn4* s);
-static void fx_lattice5_draw_r3(FxWaveHost230* host, struct FxLat5DrawWork_fxlattice5drawr3* w, struct FxFnLatticeScratch_fxlattice5drawr3* s);
+static void fx_fnline_draw_n1(FxWaveHost230* host, struct FxFnlineDrawN1Work* w, struct FxFnlineDrawN1Scratch* s);
+static void fx_fnband_draw_n1(void* unused, struct FxFnbandDrawN1Work* w, struct FxFnbandDrawN1Scratch* s);
+static void fx_fnhelix_draw_n4(FxWaveHost230* host, struct FxFnhelixDrawN3N4Work* w, struct FxFnhelixDrawN4Scratch* s);
+static void fx_lattice5_draw_r3(FxWaveHost230* host, struct FxLattice5DrawR3Work* w, struct FxLattice5DrawR3Scratch* s);
 
 #endif /* EFFECT_LIB_FXFNFL_H */

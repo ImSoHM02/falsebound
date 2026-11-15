@@ -6,7 +6,7 @@
  * 16384 * sin(spin angle)). Also fills the 17 alphas of the layers (full for the first 8, then fading
  * out) and the three scratch values.
  */
-typedef struct FxDiscTabWork_fxdisctablesplacer2 {
+typedef struct FxDiscTablesPlaceR2Work {
     /* 0x000 */ u8 pad0[0x2E0];
     /* 0x2E0 */ s32 kfc;
     /* 0x2E4 */ u8 pad2E4[0x4];
@@ -16,17 +16,17 @@ typedef struct FxDiscTabWork_fxdisctablesplacer2 {
     /* 0xB30 */ f32 tb[16][33];
     /* 0x1370 */ f32 tc[16][33];
     /* 0x1BB0 */ f32 td[16][33];
-} FxDiscTabWork_fxdisctablesplacer2;
+} FxDiscTablesPlaceR2Work;
 
-typedef struct FxDiscTabScratch_fxdisctablesplacer2 {
+typedef struct FxDiscTablesPlaceR2Scratch {
     /* 0x000 */ f32 k0;
     /* 0x004 */ u8 pad4[0x1340];
     /* 0x1344 */ f32 k440;
     /* 0x1348 */ f32 k444;
     /* 0x134C */ f32 k448;
-} FxDiscTabScratch_fxdisctablesplacer2;
+} FxDiscTablesPlaceR2Scratch;
 
-typedef struct FxDiscTabView_fxdisctablesplacer2 {
+typedef struct FxDiscTablesPlaceR2TabView {
     /* 0x000 */ u8 pad0[0x98];
     /* 0x098 */ s32 frame;
     /* 0x09C */ s32 stage;
@@ -38,11 +38,11 @@ typedef struct FxDiscTabView_fxdisctablesplacer2 {
     /* 0x2400 */ u8 pad2400[0x1B];
     /* 0x241B */ u8 amax;
     /* 0x241C */ u8 alpha[17];
-} FxDiscTabView_fxdisctablesplacer2;
+} FxDiscTablesPlaceR2TabView;
 
-static void fx_disc_tables_place_r2(void* unused, FxDiscTabWork_fxdisctablesplacer2* w, FxDiscTabScratch_fxdisctablesplacer2* s)
+static void fx_disc_tables_place_r2(void* unused, FxDiscTablesPlaceR2Work* w, FxDiscTablesPlaceR2Scratch* s)
 {
-    FxDiscTabView_fxdisctablesplacer2* v = (FxDiscTabView_fxdisctablesplacer2*)w;
+    FxDiscTablesPlaceR2TabView* v = (FxDiscTablesPlaceR2TabView*)w;
     f32 fz;
     f32 fy;
     f32 f1;

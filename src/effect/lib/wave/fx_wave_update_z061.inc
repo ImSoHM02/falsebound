@@ -70,25 +70,25 @@ static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
         PSMTXCopy(ctl->full, w->mtx[i]);
     }
     fx_wave_rings16_pts_z061(ctl, (struct FxWaveWork_z061pts*)w, (struct FxWaveScratch_z061pts*)&sc);
-    fx_wave_rings16_r1(ctl, (struct FxWaveWork_fxwaverings16r1*)w, (struct FxWaveScratch_fxwaverings16r1*)&sc);
-    fx_wave_fields_r1(ctl, (struct FxWaveWork_fxwavefieldsr1*)w, (struct FxWaveScratch_fxwavefieldsr1*)&sc);
-    fx_wave_helices_r1(ctl, (struct FxWaveWork_fxwavehelicesr1*)w, (struct FxWaveScratch_fxwavehelicesr1*)&sc);
+    fx_wave_rings16_r1(ctl, (struct FxWaveRings16R1Work*)w, (struct FxWaveRings16R1Scratch*)&sc);
+    fx_wave_fields_r1(ctl, (struct FxWaveFieldsR1Work*)w, (struct FxWaveFieldsR1Scratch*)&sc);
+    fx_wave_helices_r1(ctl, (struct FxWaveHelicesR1Work*)w, (struct FxWaveHelicesR1Scratch*)&sc);
     fx_wave_table_v((s32)ctl, (struct FxWaveTblWork*)w, (struct FxWaveTblScratch*)&sc);
     fx_wave_ring_z061((FxWaveOuter*)ctl, (struct FxWaveWork_z061ring*)w, (struct FxWaveScratch_z061ring*)&sc);
-    fx_halo33_place_r4(ctl, (struct FxHalo33Work_fxhalo33placer4*)w, (struct FxHalo33Scratch_fxhalo33placer4*)&sc);
+    fx_halo33_place_r4(ctl, (struct FxHalo33PlaceR4Work*)w, (struct FxHalo33PlaceR4Scratch*)&sc);
     fx_wave_rings16_draw_z061((FxWaveHost*)ctl, (struct FxWaveWork_z061rd*)w, (struct FxWaveScratch_z061rd*)&sc);
-    fx_wave_discs_draw_z061((FxWaveHost*)ctl, (struct FxWaveWork_fxwavediscsdrawz061*)w,
-                            (struct FxWaveScratch_fxwavediscsdrawz061*)&sc);
-    fx_wave_fields_draw_z061((FxWaveHost*)ctl, (struct FxWaveWork_fxwavefieldsdrawz061*)w,
-                             (struct FxWaveScratch_fxwavefieldsdrawz061*)&sc);
-    fx_wave_helices_draw_z061((FxWaveHost*)ctl, (struct FxWaveWork_fxwavehelicesdrawz061*)w,
-                              (struct FxWaveScratch_fxwavehelicesdrawz061*)&sc);
-    fx_wave_table_draw_r1((FxWaveHost230*)ctl, (struct FxWaveWork_fxwavetabledrawr1*)w,
-                          (struct FxWaveScratch_fxwavetabledrawr1*)&sc);
-    fx_wave_ring_draw_r1((FxWaveHost230*)ctl, (struct FxWaveWork_fxwaveringdrawr1*)w,
-                         (struct FxWaveScratch_fxwaveringdrawr1*)&sc);
-    fx_halo33_draw_r5((FxWaveHost230*)ctl, (struct FxHalo33DrawWork_fxhalo33drawr5*)w,
-                      (struct FxHalo33Scratch_fxhalo33drawr5*)&sc);
+    fx_wave_discs_draw_z061((FxWaveHost*)ctl, (struct FxWaveDiscsDrawZ061Work*)w,
+                            (struct FxWaveDiscsDrawZ061Scratch*)&sc);
+    fx_wave_fields_draw_z061((FxWaveHost*)ctl, (struct FxWaveFieldsDrawZ061Work*)w,
+                             (struct FxWaveFieldsDrawZ061Scratch*)&sc);
+    fx_wave_helices_draw_z061((FxWaveHost*)ctl, (struct FxWaveHelicesDrawZ061Work*)w,
+                              (struct FxWaveHelicesDrawZ061Scratch*)&sc);
+    fx_wave_table_draw_r1((FxWaveHost230*)ctl, (struct FxWaveTableDrawR1Work*)w,
+                          (struct FxWaveTableDrawR1Scratch*)&sc);
+    fx_wave_ring_draw_r1((FxWaveHost230*)ctl, (struct FxWaveRingDrawR1Work*)w,
+                         (struct FxWaveRingDrawR1Scratch*)&sc);
+    fx_halo33_draw_r5((FxWaveHost230*)ctl, (struct FxHalo33DrawR5Work*)w,
+                      (struct FxHalo33DrawR5Scratch*)&sc);
     if (w->stage < 0x10000) {
         GXColor col;
 

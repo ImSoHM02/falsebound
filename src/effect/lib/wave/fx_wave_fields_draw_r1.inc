@@ -4,7 +4,7 @@
  * (0, 0x4000): the ring's position is moved to view space and the band between the two radii is drawn as 32
  * quads, fading from nothing at the outer rim to the ring's alpha at the inner one. The depth is biased by 1.
  */
-typedef struct FxWaveWork_fxwavefieldsdrawr1 {
+typedef struct FxWaveFieldsDrawR1Work {
     /* 0x000 */ u8 pad0[0x340];
     /* 0x340 */ Vec pos418[12];
     /* 0x3D0 */ u8 pad3D0[0x30];
@@ -16,16 +16,16 @@ typedef struct FxWaveWork_fxwavefieldsdrawr1 {
     /* 0x43C */ u8 colb_b[12];
     /* 0x448 */ u8 pad448[0x10];
     /* 0x458 */ s32 prog58c[12];
-} FxWaveWork_fxwavefieldsdrawr1;
+} FxWaveFieldsDrawR1Work;
 
-typedef struct FxWaveScratch_fxwavefieldsdrawr1 {
+typedef struct FxWaveFieldsDrawR1Scratch {
     /* 0x000 */ u8 pad0[0x1684];
     /* 0x1684 */ f32 shape_sin[12][2][33];
     /* 0x22E4 */ f32 shape_cos[12][2][33];
     /* 0x2F44 */ u8 shape_alpha16[12];
-} FxWaveScratch_fxwavefieldsdrawr1;
+} FxWaveFieldsDrawR1Scratch;
 
-static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveWork_fxwavefieldsdrawr1* w, FxWaveScratch_fxwavefieldsdrawr1* s)
+static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveFieldsDrawR1Work* w, FxWaveFieldsDrawR1Scratch* s)
 {
     f32 depth;
     FxProjSlot vpx;

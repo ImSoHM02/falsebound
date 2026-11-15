@@ -3,7 +3,7 @@
  * The 128-spark swarm drawing of fx_swarm128_draw at the offsets of a funnel: the sparks' progress, the cell
  * table, the colour and the scratch tables sit elsewhere; the depth is reduced by the glow size.
  */
-typedef struct FxSwarm128fWork_fxswarm128fdrawr4 {
+typedef struct FxSwarm128fDrawR4Work {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ GameTexBuf* tex;
     /* 0x010 */ u8 pad10[0x2C];
@@ -22,16 +22,16 @@ typedef struct FxSwarm128fWork_fxswarm128fdrawr4 {
     /* 0xCBC */ f32 th;
     /* 0xCC0 */ s16 cx[8];
     /* 0xCD0 */ s16 cw[8];
-} FxSwarm128fWork_fxswarm128fdrawr4;
+} FxSwarm128fDrawR4Work;
 
-typedef struct FxSwarm128fScratch_fxswarm128fdrawr4 {
+typedef struct FxSwarm128fDrawR4Scratch {
     /* 0x000 */ u8 pad0[0xFC];
     /* 0x0FC */ Vec pts[48];
     /* 0x33C */ f32 size[48];
     /* 0x3FC */ u8 alpha[48];
-} FxSwarm128fScratch_fxswarm128fdrawr4;
+} FxSwarm128fDrawR4Scratch;
 
-static void fx_swarm128f_draw_r4(FxWaveHost230* host, FxSwarm128fWork_fxswarm128fdrawr4* w, FxSwarm128fScratch_fxswarm128fdrawr4* s)
+static void fx_swarm128f_draw_r4(FxWaveHost230* host, FxSwarm128fDrawR4Work* w, FxSwarm128fDrawR4Scratch* s)
 {
     FxQuad1C q;
     FxPrim1 dead; /* the projected points go into its vertex */

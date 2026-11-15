@@ -3,7 +3,7 @@
  * Places the single streak of a streak effect: the start is the effect position, the end the start plus the
  * vector from point a (0x60) to point b (0x6C) scaled by k94 (times k9c on odd frames).
  */
-typedef struct FxStreak1Work_fxstreak1placer1 {
+typedef struct FxStreak1PlaceR1Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ s32 frame;
     /* 0x018 */ u8 pad18[0xB4];
@@ -14,14 +14,14 @@ typedef struct FxStreak1Work_fxstreak1placer1 {
     /* 0x10C */ f32 k94;
     /* 0x110 */ u8 pad110[0x4];
     /* 0x114 */ f32 k9c;
-} FxStreak1Work_fxstreak1placer1;
+} FxStreak1PlaceR1Work;
 
-typedef struct FxStreak1Scratch_fxstreak1placer1 {
+typedef struct FxStreak1PlaceR1Scratch {
     /* 0x000 */ Vec p;
     /* 0x00C */ Vec v;
-} FxStreak1Scratch_fxstreak1placer1;
+} FxStreak1PlaceR1Scratch;
 
-static void fx_streak1_place_r1(void* unused, FxStreak1Work_fxstreak1placer1* w, FxStreak1Scratch_fxstreak1placer1* s)
+static void fx_streak1_place_r1(void* unused, FxStreak1PlaceR1Work* w, FxStreak1PlaceR1Scratch* s)
 {
     f32 f;
     Vec d;

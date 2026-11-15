@@ -137,18 +137,18 @@ typedef struct FxCh125Scratch {
 /* Callees of the step, defined after it. */
 struct FxSphere32Work;
 struct FxSphere32Scratch;
-struct FxWaveCtl_fxmodel8mtxr4;
-struct FxModel8Work_fxmodel8mtxr4;
-struct FxModel8Scratch_fxmodel8mtxr4;
-struct FxModel8DrawWork_fxmodel8drawr2;
-struct FxModel8Scratch_fxmodel8drawr2;
+struct FxModel8MtxR4Ctl;
+struct FxModel8MtxR4Work;
+struct FxModel8MtxR4Scratch;
+struct FxModel8DrawR2Work;
+struct FxModel8DrawR2Scratch;
 static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s);
 static void fx_ch125_mb_place(void* unused, FxCh125Work* w, FxCh125Scratch* s);
 static void fx_ch125_sparks_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* s);
 static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* s);
 static void fx_ch125_shell_draw(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s);
 static void fx_sphere32_place(void* unused, struct FxSphere32Work* w, struct FxSphere32Scratch* s);
-static void fx_model8_mtx_r4(struct FxWaveCtl_fxmodel8mtxr4* ctl, struct FxModel8Work_fxmodel8mtxr4* w, struct FxModel8Scratch_fxmodel8mtxr4* s);
-static void fx_model8_draw_r2(void* unused, struct FxModel8DrawWork_fxmodel8drawr2* w, struct FxModel8Scratch_fxmodel8drawr2* s);
+static void fx_model8_mtx_r4(struct FxModel8MtxR4Ctl* ctl, struct FxModel8MtxR4Work* w, struct FxModel8MtxR4Scratch* s);
+static void fx_model8_draw_r2(void* unused, struct FxModel8DrawR2Work* w, struct FxModel8DrawR2Scratch* s);
 
 #endif /* EFFECT_LIB_FXCH125_H */

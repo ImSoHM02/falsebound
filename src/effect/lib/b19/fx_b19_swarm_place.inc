@@ -4,7 +4,7 @@
  * attachment point FxB19Work.tip; the library body takes the scratch's +4)
  * and a per-spark flag that widens the shell radius (k3dc0 + k3dc4 * k3dc8 * sin instead of k3dc0 + k3dc4 * sin).
  */
-typedef struct FxSwarm128bWork_fxb19swarmplace {
+typedef struct FxB19SwarmPlaceWork {
     /* 0x000 */ u8 pad0[0x24];
     /* 0x024 */ s32 frame;
     /* 0x028 */ u8 pad28[0x110];
@@ -22,16 +22,16 @@ typedef struct FxSwarm128bWork_fxb19swarmplace {
     /* 0xA70 */ f32 k3dd4;
     /* 0xA74 */ u8 padA74[0x3];
     /* 0xA77 */ u8 amax;
-} FxSwarm128bWork_fxb19swarmplace;
+} FxB19SwarmPlaceWork;
 
-typedef struct FxSwarm128bScratch_fxb19swarmplace {
+typedef struct FxB19SwarmPlaceScratch {
     /* 0x000 */ u8 pad0[0x86C];
     /* 0x86C */ Vec pts[128];
     /* 0xE6C */ f32 size[128];
     /* 0x106C */ u8 alpha[128];
-} FxSwarm128bScratch_fxb19swarmplace;
+} FxB19SwarmPlaceScratch;
 
-static void fx_b19_swarm_place(void* unused, FxSwarm128bWork_fxb19swarmplace* w, FxSwarm128bScratch_fxb19swarmplace* s)
+static void fx_b19_swarm_place(void* unused, FxB19SwarmPlaceWork* w, FxB19SwarmPlaceScratch* s)
 {
     f32 zero = 0.0f;
     s32 i;

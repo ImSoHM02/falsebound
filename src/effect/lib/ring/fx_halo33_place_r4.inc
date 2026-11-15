@@ -4,7 +4,7 @@
  * (kA + 0 * kB and kA + 1 * kB, scaled by the progress) as x / y offsets of the inner and the outer circle.
  * The alpha is full until the progress reaches 0x2000, then fades.
  */
-typedef struct FxHalo33Work_fxhalo33placer4 {
+typedef struct FxHalo33PlaceR4Work {
     /* 0x000 */ u8 pad0[0x14];
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
@@ -16,17 +16,17 @@ typedef struct FxHalo33Work_fxhalo33placer4 {
     /* 0xA63 */ u8 padA63;
     /* 0xA64 */ s32 ph;
     /* 0xA68 */ s32 prog;
-} FxHalo33Work_fxhalo33placer4;
+} FxHalo33PlaceR4Work;
 
-typedef struct FxHalo33Scratch_fxhalo33placer4 {
+typedef struct FxHalo33PlaceR4Scratch {
     /* 0x000 */ u8 pad0[0x5BDC];
     /* 0x5BDC */ Vec cen;
     /* 0x5BE8 */ f32 x[2][33]; /* [0] outer circle, [1] inner circle */
     /* 0x5CF0 */ f32 y[2][33];
     /* 0x5DF8 */ u8 alpha;
-} FxHalo33Scratch_fxhalo33placer4;
+} FxHalo33PlaceR4Scratch;
 
-static void fx_halo33_place_r4(void* unused, FxHalo33Work_fxhalo33placer4* w, FxHalo33Scratch_fxhalo33placer4* s)
+static void fx_halo33_place_r4(void* unused, FxHalo33PlaceR4Work* w, FxHalo33PlaceR4Scratch* s)
 {
     s32 k;
     s32 off;

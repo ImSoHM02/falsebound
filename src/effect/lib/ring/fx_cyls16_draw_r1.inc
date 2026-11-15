@@ -4,20 +4,20 @@
  * and top point), the texture spread once round the cylinder (u in eighths, v from 0 to 0.95), all four vertices in
  * the work colour with the cylinder's alpha.
  */
-typedef struct FxCyls16DrawWork_fxcyls16drawr1 {
+typedef struct FxCyls16DrawR1Work {
     /* 0x000 */ u8 pad0[0xC];
     /* 0x00C */ GameTexBuf* tex;
     /* 0x010 */ u8 pad10[0x438];
     /* 0x448 */ u8 col[3];
-} FxCyls16DrawWork_fxcyls16drawr1;
+} FxCyls16DrawR1Work;
 
-typedef struct FxCyls16Scratch_fxcyls16drawr1 {
+typedef struct FxCyls16DrawR1Scratch {
     /* 0x000 */ u8 pad0[0x4F58];
     /* 0x4F58 */ Vec pts[10][9][2];
     /* 0x57C8 */ u8 alpha[10];
-} FxCyls16Scratch_fxcyls16drawr1;
+} FxCyls16DrawR1Scratch;
 
-static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawWork_fxcyls16drawr1* w, FxCyls16Scratch_fxcyls16drawr1* s)
+static void fx_cyls16_draw_r1(FxOrbView* view3d, FxCyls16DrawR1Work* w, FxCyls16DrawR1Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

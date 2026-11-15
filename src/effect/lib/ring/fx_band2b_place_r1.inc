@@ -4,7 +4,7 @@
  * k74 on odd frames) of the radii k6c * k7c / 16384 and that times k70, both scaled by `amp` (k78) on odd
  * frames, as sine and cosine tables. The effect position is copied from the scratch.
  */
-typedef struct FxBand2bWork_fxband2bplacer1 {
+typedef struct FxBand2bPlaceR1Work {
     /* 0x000 */ u8 pad0[0x98];
     /* 0x098 */ s32 frame;
     /* 0x09C */ u8 pad9C[0x20];
@@ -14,18 +14,18 @@ typedef struct FxBand2bWork_fxband2bplacer1 {
     /* 0x0D0 */ s32 k74;
     /* 0x0D4 */ f32 k78;
     /* 0x0D8 */ s32 k7c;
-} FxBand2bWork_fxband2bplacer1;
+} FxBand2bPlaceR1Work;
 
-typedef struct FxBand2bScratch_fxband2bplacer1 {
+typedef struct FxBand2bPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ Vec org;
     /* 0x010 */ u8 pad10[0x1220];
     /* 0x1230 */ f32 zr;
     /* 0x1234 */ f32 sin_t[2][17];
     /* 0x12BC */ f32 cos_t[2][17];
-} FxBand2bScratch_fxband2bplacer1;
+} FxBand2bPlaceR1Scratch;
 
-static void fx_band2b_place_r1(void* unused, FxBand2bWork_fxband2bplacer1* w, FxBand2bScratch_fxband2bplacer1* s)
+static void fx_band2b_place_r1(void* unused, FxBand2bPlaceR1Work* w, FxBand2bPlaceR1Scratch* s)
 {
     s32 off = 0;
     s32 j;

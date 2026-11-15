@@ -4,7 +4,7 @@
  * source point of the work area, the glow size has a base (k2F2C + sin(progress) * (k2F30 + k2F34 * sin(seed))) and
  * the angle seeds advance by one step per mote.
  */
-typedef struct FxMotes128dWork_fxmotes128dplacer2 {
+typedef struct FxMotes128dPlaceR2Work {
     /* 0x000 */ u8 pad0[0x18];
     /* 0x018 */ Vec src;
     /* 0x024 */ u8 pad24[0x1C];
@@ -21,17 +21,17 @@ typedef struct FxMotes128dWork_fxmotes128dplacer2 {
     /* 0x19A0 */ f32 k2F34;
     /* 0x19A4 */ u8 pad19A4[0x3];
     /* 0x19A7 */ u8 amax;
-} FxMotes128dWork_fxmotes128dplacer2;
+} FxMotes128dPlaceR2Work;
 
-typedef struct FxMotes128dScratch_fxmotes128dplacer2 {
+typedef struct FxMotes128dPlaceR2Scratch {
     /* 0x000 */ u8 pad0[0x1200];
     /* 0x1200 */ Vec pts[128];
     /* 0x1800 */ f32 size[128];
     /* 0x1A00 */ u8 pad1A00[0x200];
     /* 0x1C00 */ u8 alpha[128];
-} FxMotes128dScratch_fxmotes128dplacer2;
+} FxMotes128dPlaceR2Scratch;
 
-static void fx_motes128d_place_r2(void* unused, FxMotes128dWork_fxmotes128dplacer2* w, FxMotes128dScratch_fxmotes128dplacer2* s)
+static void fx_motes128d_place_r2(void* unused, FxMotes128dPlaceR2Work* w, FxMotes128dPlaceR2Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;

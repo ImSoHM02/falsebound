@@ -46,7 +46,7 @@ typedef struct ModelPlacement {
 #ifdef SCENE_DEF_BITFIELD_VIEW
     /*
      * Console-only view of the two flag bytes as one big-endian u16 with bit-fields (MSB first). battle_build_arena reads the
-     * fog bits with one lhz across both bytes, which only a u16 bit-field gives. Same bytes as flags_e/flags_f: the
+     * fog bits with one halfword load across both bytes, which only a u16 bit-field gives. Same bytes as flags_e/flags_f: the
      * card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two byte members (bit-field
      * order differs on x64; the port and its data readers use the byte names).
      */

@@ -6,30 +6,30 @@
  * chain growth (it wraps), the progress of every ring and of the mote grid, and the finale's two 128-mote groups.
  * At stage 0xFFFF the effect closes; with both groups done the stage is 0x10000 and the effect is over.
  */
-struct FxChainWork_fxchainplacer4;
-struct FxChainScratch_fxchainplacer4;
-struct FxGrid4Work_fxgrid4x96placer1;
-struct FxGrid4Scratch_fxgrid4x96placer1;
-struct FxPairs128Work_fxpairs128placer1;
-struct FxPairs128Scratch_fxpairs128placer1;
-struct FxMotes128bWork_fxmotes128bplacer1;
-struct FxMotes128bScratch_fxmotes128bplacer1;
-struct FxChainWork_fxchaindrawr1;
-struct FxChainScratch_fxchaindrawr1;
-struct FxGrid4Work_fxgrid4x96drawr1;
-struct FxGrid4Scratch_fxgrid4x96drawr1;
-struct FxPairs128DrawWork_fxpairs128drawr2;
-struct FxPairs128DrawScratch_fxpairs128drawr2;
-struct FxOrbs3Work_fxorbs3drawr1;
-struct FxOrbs3Scratch_fxorbs3drawr1;
-static void fx_chain_place_r4(void* unused, struct FxChainWork_fxchainplacer4* w, struct FxChainScratch_fxchainplacer4* s);
-static void fx_grid4x96_place_r1(void* unused, struct FxGrid4Work_fxgrid4x96placer1* w, struct FxGrid4Scratch_fxgrid4x96placer1* s);
-static void fx_pairs128_place_r1(void* unused, struct FxPairs128Work_fxpairs128placer1* w, struct FxPairs128Scratch_fxpairs128placer1* s);
-static void fx_motes128b_place_r1(void* unused, struct FxMotes128bWork_fxmotes128bplacer1* w, struct FxMotes128bScratch_fxmotes128bplacer1* s);
-static void fx_chain_draw_r1(FxOrbView* view3d, struct FxChainWork_fxchaindrawr1* w, struct FxChainScratch_fxchaindrawr1* s);
-static void fx_grid4x96_draw_r1(FxOrbView* view3d, struct FxGrid4Work_fxgrid4x96drawr1* w, struct FxGrid4Scratch_fxgrid4x96drawr1* s);
-static void fx_pairs128_draw_r2(FxWaveHost230* host, struct FxPairs128DrawWork_fxpairs128drawr2* w, struct FxPairs128DrawScratch_fxpairs128drawr2* s);
-static void fx_orbs3_draw_r1(FxOrbView* view3d, struct FxOrbs3Work_fxorbs3drawr1* w, struct FxOrbs3Scratch_fxorbs3drawr1* s);
+struct FxChainPlaceR4Work;
+struct FxChainPlaceR4Scratch;
+struct FxGrid4x96PlaceR1Work;
+struct FxGrid4x96PlaceR1Scratch;
+struct FxPairs128PlaceR1Work;
+struct FxPairs128PlaceR1Scratch;
+struct FxMotes128bPlaceR1Work;
+struct FxMotes128bPlaceR1Scratch;
+struct FxChainDrawR1Work;
+struct FxChainDrawR1Scratch;
+struct FxGrid4x96DrawR1Work;
+struct FxGrid4x96DrawR1Scratch;
+struct FxPairs128DrawR2Work;
+struct FxPairs128DrawR2Scratch;
+struct FxOrbs3DrawR1Work;
+struct FxOrbs3DrawR1Scratch;
+static void fx_chain_place_r4(void* unused, struct FxChainPlaceR4Work* w, struct FxChainPlaceR4Scratch* s);
+static void fx_grid4x96_place_r1(void* unused, struct FxGrid4x96PlaceR1Work* w, struct FxGrid4x96PlaceR1Scratch* s);
+static void fx_pairs128_place_r1(void* unused, struct FxPairs128PlaceR1Work* w, struct FxPairs128PlaceR1Scratch* s);
+static void fx_motes128b_place_r1(void* unused, struct FxMotes128bPlaceR1Work* w, struct FxMotes128bPlaceR1Scratch* s);
+static void fx_chain_draw_r1(FxOrbView* view3d, struct FxChainDrawR1Work* w, struct FxChainDrawR1Scratch* s);
+static void fx_grid4x96_draw_r1(FxOrbView* view3d, struct FxGrid4x96DrawR1Work* w, struct FxGrid4x96DrawR1Scratch* s);
+static void fx_pairs128_draw_r2(FxWaveHost230* host, struct FxPairs128DrawR2Work* w, struct FxPairs128DrawR2Scratch* s);
+static void fx_orbs3_draw_r1(FxOrbView* view3d, struct FxOrbs3DrawR1Work* w, struct FxOrbs3DrawR1Scratch* s);
 
 /* the start points of the chain bodies' scratch area (8 chains of 8 points at +0x20) */
 typedef struct FxChain8Scr {
@@ -60,17 +60,17 @@ static void fx_chain8_step(FxWaveCtl* ctl, s32 unused, FxChain8Top* w)
         }
         PSVECSubtract(&w->dst, &w->org[i], &w->dir);
     }
-    fx_chain_place_r4(ctl, (struct FxChainWork_fxchainplacer4*)w, (struct FxChainScratch_fxchainplacer4*)sc);
-    fx_grid4x96_place_r1(ctl, (struct FxGrid4Work_fxgrid4x96placer1*)w, (struct FxGrid4Scratch_fxgrid4x96placer1*)sc);
+    fx_chain_place_r4(ctl, (struct FxChainPlaceR4Work*)w, (struct FxChainPlaceR4Scratch*)sc);
+    fx_grid4x96_place_r1(ctl, (struct FxGrid4x96PlaceR1Work*)w, (struct FxGrid4x96PlaceR1Scratch*)sc);
     if (w->stage >= 5) {
-        fx_pairs128_place_r1(ctl, (struct FxPairs128Work_fxpairs128placer1*)w, (struct FxPairs128Scratch_fxpairs128placer1*)sc);
-        fx_motes128b_place_r1(ctl, (struct FxMotes128bWork_fxmotes128bplacer1*)w, (struct FxMotes128bScratch_fxmotes128bplacer1*)sc);
+        fx_pairs128_place_r1(ctl, (struct FxPairs128PlaceR1Work*)w, (struct FxPairs128PlaceR1Scratch*)sc);
+        fx_motes128b_place_r1(ctl, (struct FxMotes128bPlaceR1Work*)w, (struct FxMotes128bPlaceR1Scratch*)sc);
     }
-    fx_chain_draw_r1((FxOrbView*)ctl, (struct FxChainWork_fxchaindrawr1*)w, (struct FxChainScratch_fxchaindrawr1*)sc);
-    fx_grid4x96_draw_r1((FxOrbView*)ctl, (struct FxGrid4Work_fxgrid4x96drawr1*)w, (struct FxGrid4Scratch_fxgrid4x96drawr1*)sc);
+    fx_chain_draw_r1((FxOrbView*)ctl, (struct FxChainDrawR1Work*)w, (struct FxChainDrawR1Scratch*)sc);
+    fx_grid4x96_draw_r1((FxOrbView*)ctl, (struct FxGrid4x96DrawR1Work*)w, (struct FxGrid4x96DrawR1Scratch*)sc);
     if (w->stage >= 5) {
-        fx_pairs128_draw_r2((FxWaveHost230*)ctl, (struct FxPairs128DrawWork_fxpairs128drawr2*)w, (struct FxPairs128DrawScratch_fxpairs128drawr2*)sc);
-        fx_orbs3_draw_r1((FxOrbView*)ctl, (struct FxOrbs3Work_fxorbs3drawr1*)w, (struct FxOrbs3Scratch_fxorbs3drawr1*)sc);
+        fx_pairs128_draw_r2((FxWaveHost230*)ctl, (struct FxPairs128DrawR2Work*)w, (struct FxPairs128DrawR2Scratch*)sc);
+        fx_orbs3_draw_r1((FxOrbView*)ctl, (struct FxOrbs3DrawR1Work*)w, (struct FxOrbs3DrawR1Scratch*)sc);
     }
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };

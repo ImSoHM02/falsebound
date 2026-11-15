@@ -449,7 +449,7 @@ shell count, an extra call).
   reproduces the original's `addi r31, r1, 0x18` kept across the calls of `fx_chain_step`; the place and draw bodies get `(T*)sc`.
   Bodies defined later in the module are declared by their `struct Tag;` names
   (`static void fx_pairs128_place(void*, struct FxPairs128Work*, ...)`) and called with casts; the later `typedef struct Tag {...} Tag;` is
-  compatible. A retargeted body has suffixed tags (`struct FxPairs128DrawWork_fxpairs128drawr1`): the module's copy of the step names them.
+  compatible. A retargeted body has suffixed tags (`struct FxPairs128DrawR1Work`): the module's copy of the step names them.
 - **Compare operand order.** The original's `v >= 0x4000` is `cmpw const, v; bgt` when the constant register is shared with a store: write
   `0x4000 <= v` (fx_chain_step); `stage < 0xFFFF` stays as written. Sum order decides which operand is loaded first
   (`(prog + step * tick) + rate`). `x + 0.0f` is folded unless the zero is a local (`f32 zero = 0.0f;`, b127). A light description
@@ -623,7 +623,7 @@ register and passes later (that is an ordinary variable in C).
 * **Eight-chain family, b006/b013.** `ring/fx_chain8_init.inc` (also defines `FxChain8Top`, 0x216C bytes) and `fx_chain8_step.inc`. The
   step is exact in instructions (the constant compares are written `0x8000 <= x`, the light colour assigns `col.b` before `col.a`, the
   prog2/prog3 sums are `a + (step * tick + rate)`; `run7/tryvar.py` finds such spellings in a few minutes); the init is one `mr`/`li` away. The
-  step needs forward declarations of the suffixed view tags of the retargeted draws (`struct FxChainWork_fxchainplacer4;` and a
+  step needs forward declarations of the suffixed view tags of the retargeted draws (`struct FxChainPlaceR4Work;` and a
   prototype) because it comes before them in the module; the scratch is `u8 sc[0x2E68]` (frame 0x2EA0). The retargeted draws still
   have 4 chains in their `from[4]`/`prog[4][8]` views while the module has 8: the loops use `w->count`, so only the declared dimension is
   wrong (the machine code is right, `effect_views` does not look at array extents). `chain_unresolved.inc` got `CH_TOP`; b013's
@@ -3137,7 +3137,7 @@ path-funnel update `fn_24_21A8` and `_unresolved` are left); b045 was not starte
 build: 5 rose, 0 dropped; `equiv_check` total WARN 113 (unchanged; 0 WARN in the four modules); `fcheck2.py` 0 H hits on all 18 new bodies;
 `constchk.py` clean except register leftovers before a one-argument call (`fn_800A99F4`); `pcchk.py` clean for z269, z151, b023, z088; every
 original `divw` of the new bodies is an `FX_DIV`/`FX_MOD`. Scratch sizes checked against every callee's declared scratch type (z269 0x62C0 >=
-`FxPairs160Scratch_fxpairs160placer1` 0x62B4; z151 0xCA98 >= `FxSurgeScratch` 0x9A18; b023 0x33B8 >= `FxScr9Scratch_fxscr9placer1` 0x33B4).
+`FxPairs160PlaceR1Scratch` 0x62B4; z151 0xCA98 >= `FxSurgeScratch` 0x9A18; b023 0x33B8 >= `FxScr9PlaceR1Scratch` 0x33B4).
 No stand-ins, no new pragmas, no shared `.inc` changed.
 
 ### New files
@@ -3363,7 +3363,7 @@ lane changed. Every body was written by hand (copies of the nearest sibling with
   `fx_ch125_sparks_place` (99.0%, a 100-spark `fx_funnel_orbs40` relative with a boost of the alpha towards 0x80), `fx_ch125_sparks_draw`
   (98.7%, `fx_swarm40_draw_r1` with 100 sparks; the second square's texture and blend depend on `stage < 500`). `_unresolved` (in `b125.c`,
   97.6%): the chain template's frame part with the second part first (frame 0xF), the chain from 0x50, the spark restart table at 0x44.
-* `ring/fx_chain_step_b125.inc` (b125's own copy) gained file-scope `struct FxPairs128DrawWork_fxpairs128drawr6;` and `..Scratch..;`: its
+* `ring/fx_chain_step_b125.inc` (b125's own copy) gained file-scope `struct FxPairs128DrawR6Work;` and `..Scratch..;`: its
   prototype named them first inside the parameter list, which clang rejects (the PC build had not compiled b125 before it was complete).
 
 ### Stand-ins needed before linking (`data_check.py --modules`)
@@ -5095,7 +5095,7 @@ final one, T1's b084/b119 changes left out).
 **Exact, with the lever:**
 * **`fx_disc_draw_r1`** (b035, b096, b151): the anonymous padded prim plus `FxProjSlot` is one `FxPrim1 p2` (`&p2.pos` is the
   projected centre; stack offsets right); then the scratch parameter as `void* sv` copied into a typed local declared first
-  (`FxDiscDrawScratch_fxdiscdrawr1* s = sv;`) and `GfxOT* ot` declared last. The dump showed `ot` coloured before the parameter
+  (`FxDiscDrawR1Scratch* s = sv;`) and `GfxOT* ot` declared last. The dump showed `ot` coloured before the parameter
   `s` (both in the top sweep, `ot` numbered higher); as the first-declared local the copy is numbered above `ot`. Prototype in
   `fxmb.h` changed to `void* sv`. The FxPrim1 step was also applied to `fx_disc_draw` (b027, b028), `_r2` (z132) and `_n1` (z270,
   z299): they are at the same 6 register words and take the `void*` copy too, which needs their prototypes changed in

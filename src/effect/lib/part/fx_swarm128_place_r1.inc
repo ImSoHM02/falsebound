@@ -6,7 +6,7 @@
  * Glow size and alpha follow the progress; when k3450 is set, odd frames enlarge the glow by 1.2 and dim the
  * alpha by 0.7.
  */
-typedef struct FxSwarm128Work_fxswarm128placer1 {
+typedef struct FxSwarm128PlaceR1Work {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ s32 frame;
     /* 0x044 */ u8 pad44[0x2B74];
@@ -22,16 +22,16 @@ typedef struct FxSwarm128Work_fxswarm128placer1 {
     /* 0x34F4 */ f32 k3474;
     /* 0x34F8 */ u8 pad34F8[0x3];
     /* 0x34FB */ u8 amax;
-} FxSwarm128Work_fxswarm128placer1;
+} FxSwarm128PlaceR1Work;
 
-typedef struct FxSwarm128Scratch_fxswarm128placer1 {
+typedef struct FxSwarm128PlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x460];
     /* 0x460 */ Vec pts[128];
     /* 0xA60 */ f32 size[128];
     /* 0xC60 */ u8 alpha[128];
-} FxSwarm128Scratch_fxswarm128placer1;
+} FxSwarm128PlaceR1Scratch;
 
-static void fx_swarm128_place_r1(void* unused, FxSwarm128Work_fxswarm128placer1* w, FxSwarm128Scratch_fxswarm128placer1* s)
+static void fx_swarm128_place_r1(void* unused, FxSwarm128PlaceR1Work* w, FxSwarm128PlaceR1Scratch* s)
 {
     f32 zero = 0.0f;
     s32 i;

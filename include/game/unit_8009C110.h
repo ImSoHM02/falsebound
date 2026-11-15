@@ -70,7 +70,7 @@ u32 sys_frame_count_inc(void);          /* GameSysState.frame_count++, returns t
 u32 sys_frame_count_get(void);          /* GameSysState.frame_count */
 void vi_retrace_callback(u32 retrace);  /* VI post-retrace callback: stores the retrace count, advances HSD_Rand and rand once per retrace */
 
-/* Empty hooks (a single blr each): debug code that the retail build stripped. */
+/* Empty hooks (each an empty function): debug code that the retail build stripped. */
 void dbg_nop1(void);
 void dbg_nop2(void);
 void dbg_nop3(void);
