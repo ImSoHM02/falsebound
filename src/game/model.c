@@ -2413,7 +2413,7 @@ s32 model_set_blob_shadow(s32 slot, s32 on)
     return 1;
 }
 
-/* A plain flag with no use in this unit. */
+/* Marks the model as a shadow caster for light_shadow_prepass. */
 s32 model_set_user_flag(s32 slot, s32 on)
 {
     ModelSlot* m;
@@ -2429,7 +2429,7 @@ s32 model_set_user_flag(s32 slot, s32 on)
     return 1;
 }
 
-/* Reads that flag. */
+/* Whether the model is a shadow caster. */
 s32 model_get_user_flag(s32 slot)
 {
     ModelSlot* m;

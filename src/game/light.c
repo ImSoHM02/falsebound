@@ -76,6 +76,7 @@ static GameLight g_lights[LIGHT_SLOT_COUNT];
 static s32 light_shadow_blur_passes = 2;
 static f32 light_shadow_blur = 0.5f;
 
+/* Clears the light slots and sets the default lights: a white ambient light in slot 0 and a grey infinite light in slot 1. Returns 1. */
 int light_init(void)
 {
 
@@ -96,6 +97,7 @@ int light_init(void)
     return 1;
 }
 
+/* Removes the light of a slot. */
 int light_remove(int slot)
 {
     GameLight* light;
@@ -117,6 +119,7 @@ int light_remove(int slot)
     return 1;
 }
 
+/* Makes the slot an ambient light (type 1). */
 int light_set_ambient(int slot, int flags, GXColor* color)
 {
     GameLight* light;
@@ -148,6 +151,7 @@ int light_set_ambient(int slot, int flags, GXColor* color)
     return 1;
 }
 
+/* Makes the slot an infinite light at `position` (type 2). */
 int light_set_infinite(int slot, int flags, GXColor* color, Vec3* position)
 {
     int has_shadow = (flags >> 15) & 1;
@@ -187,6 +191,7 @@ int light_set_infinite(int slot, int flags, GXColor* color, Vec3* position)
     return 1;
 }
 
+/* Makes the slot a point light (type 3). */
 int light_set_point(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPointDesc* point)
 {
     int has_shadow = (flags >> 15) & 1;
@@ -228,6 +233,7 @@ int light_set_point(int slot, int flags, GXColor* color, Vec3* position, HSD_Lig
     return 1;
 }
 
+/* Makes the slot a point light with explicit attenuation (type 4). */
 int light_set_point_attn(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn)
 {
     int has_shadow = (flags >> 15) & 1;
@@ -269,6 +275,7 @@ int light_set_point_attn(int slot, int flags, GXColor* color, Vec3* position, HS
     return 1;
 }
 
+/* Makes the slot a spot light aimed at `interest` (type 5). */
 int light_set_spot(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot)
 {
     int has_shadow = (flags >> 15) & 1;
@@ -317,6 +324,7 @@ int light_set_spot(int slot, int flags, GXColor* color, Vec3* position, Vec3* in
     return 1;
 }
 
+/* Makes the slot a spot light with explicit attenuation (type 6). */
 int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn)
 {
     int has_shadow = (flags >> 15) & 1;
@@ -365,6 +373,7 @@ int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec
     return 1;
 }
 
+/* Creates a 512 by 512 shadow map. */
 HSD_Shadow* light_shadow_create_default(int active, int ortho, u8* rgb)
 {
     return light_shadow_create(active, ortho, rgb, 0x200, 0x200);
@@ -378,6 +387,7 @@ static void light_shadow_set_intensity(HSD_Shadow* shadow, u8 intensity)
     shadow->intensity = intensity;
 }
 
+/* Creates a shadow map; its intensity is 255 times one minus the brightness of rgb (0 without rgb). */
 HSD_Shadow* light_shadow_create(int active, int ortho, u8* rgb, u16 width, u16 height)
 {
     HSD_Shadow* shadow;
@@ -404,6 +414,7 @@ HSD_Shadow* light_shadow_create(int active, int ortho, u8* rgb, u16 width, u16 h
     return shadow;
 }
 
+/* The live record of a slot; NULL when out of range. */
 GameLight* light_get(int slot)
 {
     GameLight* light;
@@ -418,6 +429,7 @@ GameLight* light_get(int slot)
     return light;
 }
 
+/* Sets a slot from a saved light description, rebuilding it when the type changes. */
 int light_restore(int slot, GameLight* src)
 {
     GameLight* light;
@@ -508,6 +520,7 @@ int light_restore(int slot, GameLight* src)
     }
 }
 
+/* Sets the diffuse, specular and alpha flags of a slot's light. */
 int light_set_flags(int slot, int flags)
 {
     GameLight* light;
@@ -529,6 +542,7 @@ int light_set_flags(int slot, int flags)
     return 1;
 }
 
+/* Sets the colour of any used slot. */
 int light_set_color(int slot, GXColor* color)
 {
     if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
@@ -544,6 +558,7 @@ int light_set_color(int slot, GXColor* color)
     return 1;
 }
 
+/* Sets the position of an infinite, point or spot light. */
 int light_set_position(int slot, Vec3* position)
 {
     if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
@@ -559,6 +574,7 @@ int light_set_position(int slot, Vec3* position)
     return 1;
 }
 
+/* Sets the interest of a spot light. */
 int light_set_interest(int slot, Vec3* interest)
 {
     GameLight* light;
@@ -577,6 +593,7 @@ int light_set_interest(int slot, Vec3* interest)
     return 1;
 }
 
+/* Sets the point light description of a type 3 slot. */
 int light_set_point_desc(int slot, HSD_LightPointDesc* point)
 {
     if (slot < 0 || slot >= LIGHT_SLOT_COUNT) {
@@ -592,6 +609,7 @@ int light_set_point_desc(int slot, HSD_LightPointDesc* point)
     return 1;
 }
 
+/* Sets the spot light description of a type 5 slot. */
 int light_set_spot_desc(int slot, HSD_LightSpotDesc* spot)
 {
     GameLight* light;
@@ -611,6 +629,7 @@ int light_set_spot_desc(int slot, HSD_LightSpotDesc* spot)
     return 1;
 }
 
+/* Sets the attenuation of a type 4 or 6 slot from six floats. */
 int light_set_attn(int slot, f32* attn)
 {
     GameLight* light;
@@ -629,6 +648,7 @@ int light_set_attn(int slot, f32* attn)
     return 1;
 }
 
+/* Adds a slot's light to the current light set (an invalid slot adds every light) and rebuilds the set-up. */
 int light_begin(int slot)
 {
     GameLight* light;
@@ -652,6 +672,7 @@ int light_begin(int slot)
     return light_lobj_add_current(light->lobj);
 }
 
+/* Adds an HSD light to the current light set and rebuilds the set-up. */
 int light_lobj_add_current(HSD_LObj* lobj)
 {
     if (lobj != NULL) {
@@ -661,6 +682,7 @@ int light_lobj_add_current(HSD_LObj* lobj)
     return 1;
 }
 
+/* Removes a slot's light from the current light set (an invalid slot clears the whole set). */
 int light_end(int slot)
 {
     GameLight* light;
@@ -674,6 +696,7 @@ int light_end(int slot)
     return light_lobj_remove_current(light->lobj);
 }
 
+/* Removes an HSD light from the current light set and rebuilds the set-up. */
 int light_lobj_remove_current(HSD_LObj* lobj)
 {
     if (lobj != NULL) {
@@ -683,21 +706,25 @@ int light_lobj_remove_current(HSD_LObj* lobj)
     return 1;
 }
 
+/* Camera distance limit for shadow casters (0: none). */
 void light_set_shadow_cull_dist(f32 distance)
 {
     light_shadow_cull_dist = distance;
 }
 
+/* Number of shadow blur passes, clamped to 0..10. */
 void light_set_shadow_blur_passes(int passes)
 {
     light_shadow_blur_passes = MIN(MAX(passes, 0), 10);
 }
 
+/* Shadow blur strength, clamped to 0..10. */
 void light_set_shadow_blur(f32 strength)
 {
     light_shadow_blur = MIN(MAX(strength, 0.0f), 10.0f);
 }
 
+/* Render-to-texture pre-pass: renders the shadow map of every light that has one, from the models flagged as shadow casters (model_set_user_flag). Returns 1 when a map was rendered. */
 int light_shadow_prepass(void)
 {
     Vec3 pos[40];
@@ -731,6 +758,7 @@ int light_shadow_prepass(void)
     light_shadow_result = 0;
     j = 0;
     result = 0;
+    /* Count the lights with a shadow map. */
     for (n = 0; n < LIGHT_SLOT_COUNT; n++, lp++) {
         if (lp->lobj != NULL && lp->shadow != NULL) {
             j++;
@@ -739,6 +767,7 @@ int light_shadow_prepass(void)
     if (j == 0) {
         return 0;
     }
+    /* Collect the shadow casters whose centre is known. */
     for (q = 0; q < 40; q++) {
         flags[q] = 0;
         if (model_get_user_flag(q) != 0 && model_get_center(q, &pos[q]) != 0) {
@@ -751,6 +780,7 @@ int light_shadow_prepass(void)
     }
     HSD_CObjGetEyePosition(camera, &eye);
     light = g_lights;
+    /* For each light: aim its shadow camera at the casters' centre, fit the casters into its view, render and blur the map. */
     for (k = 0; k < LIGHT_SLOT_COUNT; k++, light++) {
         if (light->lobj == NULL || light->shadow == NULL) {
             continue;
@@ -962,6 +992,7 @@ int light_shadow_prepass(void)
     return result;
 }
 
+/* Whether the last pre-pass rendered a shadow map. */
 int light_shadow_drawn(void)
 {
     return light_shadow_result != 0;
