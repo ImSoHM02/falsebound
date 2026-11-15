@@ -355,7 +355,7 @@ typedef struct DrawQuadUV {
  * gfx_draw_prim reads other layouts from the same bytes when other flag bits are
  * set (the first word selects the vertex layout, so the struct is really a
  * variable-length record). The first word is a bit field set by assignment
- * (the compiler emits one rlwimi/stb per member), most significant member
+ * (the compiler writes each member separately), most significant member
  * first. The same set-up code is in main, pause_overlay_draw, disc_error_draw, gfx_draw_screen_copy and
  * gfx_draw_main_tex_fullscreen.
  */

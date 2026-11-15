@@ -6,7 +6,7 @@
  * fade[j] / 16384. The angles come from one running point counter m over both
  * helices (`a + m * step`: the original's form, which gives its registers; a
  * copy stepped per helix or `t + k * step` colour differently), and the radius
- * is assigned inside the point loop (hoisted by the compiler).
+ * is assigned inside the point loop.
  */
 static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s)
 {

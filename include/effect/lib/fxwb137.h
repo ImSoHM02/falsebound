@@ -127,7 +127,7 @@ typedef struct FxWaveWork_b137 {
     /* 0x694 */ s32 rate_a;
     /* 0x698 */ s32 n;            /* ring progress, clamped at 0 (fx_wave_ring) */
     /* 0x69C */ s32 rate_n;
-    /* 0x6A0 */ s16 done_n;      /* a halfword (sth; fxwave.h says s32) */
+    /* 0x6A0 */ s16 done_n;      /* a halfword (stored as one; fxwave.h says s32) */
     /* 0x6A2 */ u8 pad6a2[2];
     /* 0x6A4 */ s32 spin;
     /* 0x6A8 */ f32 amp2_base;

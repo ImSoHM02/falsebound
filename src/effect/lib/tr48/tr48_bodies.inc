@@ -462,7 +462,7 @@ static void fx_tr48_sparks_draw(FxTr48Work* w, FxTr48Fx* fx, FxTr48Scratch* s)
                 q.color.a = ca;
                 math_world_to_view(&s->spark_pos[i][j][0], w->view, &pt.pos, &depth);
                 v = pt.pos;
-                /* u0 is reused for the spark size: as a second job of a variable it is a compiler temp (register colouring) */
+                /* u0 is reused for the spark size */
                 u0 = s->spark_scale[i][j];
                 c = u0 * math_sin(ang - 0x2000);
                 d = u0 * math_sin(ang + 0x2000);

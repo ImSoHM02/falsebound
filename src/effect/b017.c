@@ -673,7 +673,7 @@ typedef struct B017WPlaceScratch {
  * Places the two helices of b017: 48 points each, round the far end of the line
  * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
  * The fx_helix64_place form: running point counter `n` from 7 over both helices, radius computed inside the
- * point loop (hoisted by the compiler).
+ * point loop.
  */
 static void fx_b017_helix_place(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 {

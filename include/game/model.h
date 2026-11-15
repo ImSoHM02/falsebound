@@ -154,8 +154,8 @@ typedef struct ModelSlot {
      * Flag bits 0x210..0x213 (roles recovered from the functions that set and test them; names of bits
      * never used keep their byte and mask). The first declared member takes the most significant bits (CodeWarrior). The
      * halfword at 0x210 is one u16 bit field group: CodeWarrior narrows the access of a
-     * field that sits inside one byte to lbz/stb (blend_a, loading, ...) and uses
-     * lhz/sth only for blend_b_cur, which straddles the two bytes. u8 fields after a
+     * field that sits inside one byte to a byte access (blend_a, loading, ...) and uses
+     * a halfword access only for blend_b_cur, which straddles the two bytes. u8 fields after a
      * u16 field would start a new storage unit at 0x212, which is what the byte
      * group below relies on.
      */
