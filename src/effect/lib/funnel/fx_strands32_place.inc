@@ -25,72 +25,72 @@ typedef struct FxStrands32Scratch {
 
 static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scratch* s)
 {
-    s32 n;
-    s32 t28;
-    s32 t27;
-    s32 a;
+    s32 lap;
+    s32 turn_phase;
+    s32 turn_alt;
+    s32 angle;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 b1;
-    s32 b2;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 ang;
-    s32 q;
-    f32 f;
-    f32 g;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wobble_seed;
+    s32 wobble_a;
+    s32 wobble_b;
+    s32 turn_wob_a;
+    s32 turn_wob_b;
+    s32 tilt_wob;
+    s32 turn;
+    s32 progress;
+    f32 radius;
+    f32 ring;
     f32 z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        n = w->laps[i];
-        q = w->prog[i];
-        t24 = i * 0x5863 + n * 0x863;
-        t23 = i * 0x2356 + n * 0x956;
-        t22 = i * 0x5423 + n * 0x623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
+        lap = w->laps[i];
+        progress = w->prog[i];
+        turn_seed = i * 0x5863 + lap * 0x863;
+        tilt_seed = i * 0x2356 + lap * 0x956;
+        wobble_seed = i * 0x5423 + lap * 0x623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + tilt_seed % 0x3000;
         for (k = 0; k <= 8; k++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            f = w->k798 * math_sin((s32)(1.8f * (f32)q));
-            b1 = q * 8;
-            v1 = (s32)(2816.0f * math_sin(t22 + b1));
-            b2 = q * 0x17;
-            v2 = (s32)(768.0f * math_sin(t22 + b2));
-            math_sin(t23 + b1 + 0x4000);
-            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
+            radius = w->k798 * math_sin((s32)(1.8f * (f32)progress));
+            wobble_a = progress * 8;
+            turn_wob_a = (s32)(2816.0f * math_sin(wobble_seed + wobble_a));
+            wobble_b = progress * 0x17;
+            turn_wob_b = (s32)(768.0f * math_sin(wobble_seed + wobble_b));
+            math_sin(tilt_seed + wobble_a + 0x4000);
+            tilt_wob = (s32)(768.0f * math_sin(tilt_seed + wobble_b + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
+                turn_wob_a = -turn_wob_a;
+                turn_wob_b = -turn_wob_b;
+                tilt_wob = -tilt_wob;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (turn_phase <= 0x1000) {
+                turn = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn = turn_alt;
             } else {
-                ang = t24;
+                turn = turn_seed;
             }
-            a = ang + v1 + v2;
-            math_sin(a + 0x4000);
-            g = f * math_sin(a);
-            a = t23 + v1;
-            f = g * math_sin(v2 + a);
-            z = g * math_sin(v3 + a + 0x4000);
-            s->pts[i][k].x = f;
-            s->pts[i][k].y = (1.2f * w->k68C * (f32)q) / 16384.0f;
+            angle = turn + turn_wob_a + turn_wob_b;
+            math_sin(angle + 0x4000);
+            ring = radius * math_sin(angle);
+            angle = tilt_seed + turn_wob_a;
+            radius = ring * math_sin(turn_wob_b + angle);
+            z = ring * math_sin(tilt_wob + angle + 0x4000);
+            s->pts[i][k].x = radius;
+            s->pts[i][k].y = (1.2f * w->k68C * (f32)progress) / 16384.0f;
             s->pts[i][k].z = z;
             s->size[i][k] = 4.0f;
-            q -= w->rate;
+            progress -= w->rate;
         }
         if (w->prog[i] < 0x3000) {
             s->alpha[i] = w->amax;

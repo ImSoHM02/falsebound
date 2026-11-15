@@ -9,10 +9,10 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     FxLineOut out;
     f32 depth[9]; /* the projection loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 dp[2];
-    Vec pa;
-    Vec pb;
-    f32 wl;
+    f32 seg_depth[2];
+    Vec end_a;
+    Vec end_b;
+    f32 width;
     s32 i;
     s32 m;
     GfxOT* ot;
@@ -40,15 +40,15 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     depth[8] = depth[7]; /* PC: the console reads stack garbage here (only a sort key of the last segment) */
 #endif
     for (i = 0; i < 8; i++) {
-        wl = w->ke0;
+        width = w->ke0;
         if (w->frame % 2 != 0) {
-            wl *= w->k5c;
+            width *= w->k5c;
         }
-        dp[0] = depth[i];
-        dp[1] = depth[i + 1];
-        pb = s->pt[i + 1];
-        pa = s->pt[i];
-        fx_ribbon_quads(out.v, &pa, &pb, dp, wl, wl, w->ke4);
+        seg_depth[0] = depth[i];
+        seg_depth[1] = depth[i + 1];
+        end_b = s->pt[i + 1];
+        end_a = s->pt[i];
+        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->ke4);
         for (m = 0; m < 4; m++) {
             switch (m) {
             case 0:
@@ -94,8 +94,8 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
             q.v[1].pos = out.v[m * 4 + 1];
             q.v[2].pos = out.v[m * 4 + 2];
             q.v[3].pos = out.v[m * 4 + 3];
-            dp[0] = (depth[i] < depth[i + 1]) ? depth[i + 1] : depth[i];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
+            seg_depth[0] = (depth[i] < depth[i + 1]) ? depth[i + 1] : depth[i];
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

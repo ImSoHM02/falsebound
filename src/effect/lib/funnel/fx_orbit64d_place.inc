@@ -28,74 +28,74 @@ typedef struct FxOrbit64dScratch {
 static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch* s)
 {
     s32 i;
-    s32 n;
-    s32 t28;
-    s32 t27;
+    s32 lap;
+    s32 turn_phase;
+    s32 turn_alt;
     s32 k;
-    s32 t24;
-    s32 ang;
-    s32 t23;
-    s32 t22;
-    s32 b1;
-    s32 b2;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 v4;
-    s32 q;
-    s32 r;
-    f32 f;
-    f32 g;
+    s32 turn_seed;
+    s32 turn;
+    s32 tilt_seed;
+    s32 wobble_seed;
+    s32 wobble_a;
+    s32 wobble_b;
+    s32 turn_wob_a;
+    s32 turn_wob_b;
+    s32 tilt_wob_a;
+    s32 tilt_wob_b;
+    s32 progress;
+    s32 remaining;
+    f32 radius;
+    f32 height;
     Vec pt;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 64; i++) {
-        n = w->laps[i];
-        q = w->prog[i];
-        t24 = i * 0x5863 + n * 0x7863;
-        t23 = i * 0x2356 + n * 0x7956;
-        t22 = i * 0x5423 + n * 0x7623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
+        lap = w->laps[i];
+        progress = w->prog[i];
+        turn_seed = i * 0x5863 + lap * 0x7863;
+        tilt_seed = i * 0x2356 + lap * 0x7956;
+        wobble_seed = i * 0x5423 + lap * 0x7623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + tilt_seed % 0x3000;
         for (k = 0; k <= 6; k++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            r = 0x4000 - q;
-            f = (w->k460 * (f32)r) / 16384.0f;
-            b1 = t22 + q * 7;
-            v1 = (s32)(1024.0f * math_sin(b1));
-            b2 = t22 + q * 0x1D;
-            v2 = (s32)(336.0f * math_sin(b2));
-            v3 = (s32)(1024.0f * math_sin(b1 + 0x4000));
-            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
+            remaining = 0x4000 - progress;
+            radius = (w->k460 * (f32)remaining) / 16384.0f;
+            wobble_a = wobble_seed + progress * 7;
+            turn_wob_a = (s32)(1024.0f * math_sin(wobble_a));
+            wobble_b = wobble_seed + progress * 0x1D;
+            turn_wob_b = (s32)(336.0f * math_sin(wobble_b));
+            tilt_wob_a = (s32)(1024.0f * math_sin(wobble_a + 0x4000));
+            tilt_wob_b = (s32)(336.0f * math_sin(wobble_b + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
-                v4 = -v4;
+                turn_wob_a = -turn_wob_a;
+                turn_wob_b = -turn_wob_b;
+                tilt_wob_a = -tilt_wob_a;
+                tilt_wob_b = -tilt_wob_b;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (turn_phase <= 0x1000) {
+                turn = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn = turn_alt;
             } else {
-                ang = t24;
+                turn = turn_seed;
             }
-            g = f * math_sin(ang + v1 + v2 + 0x4000);
-            f = f * math_sin(ang + v3 + v4);
-            pt.x = f * math_sin(t23 + v1 + v2);
-            pt.y = g;
-            pt.z = f * math_sin(t23 + v3 + v4 + 0x4000);
-            s->pts[i][k].x = (s->dir.x * (f32)r) / 16384.0f;
-            s->pts[i][k].y = (s->dir.y * (f32)r) / 16384.0f;
-            s->pts[i][k].z = (s->dir.z * (f32)r) / 16384.0f;
+            height = radius * math_sin(turn + turn_wob_a + turn_wob_b + 0x4000);
+            radius = radius * math_sin(turn + tilt_wob_a + tilt_wob_b);
+            pt.x = radius * math_sin(tilt_seed + turn_wob_a + turn_wob_b);
+            pt.y = height;
+            pt.z = radius * math_sin(tilt_seed + tilt_wob_a + tilt_wob_b + 0x4000);
+            s->pts[i][k].x = (s->dir.x * (f32)remaining) / 16384.0f;
+            s->pts[i][k].y = (s->dir.y * (f32)remaining) / 16384.0f;
+            s->pts[i][k].z = (s->dir.z * (f32)remaining) / 16384.0f;
             s->size[i][k] = 4.0f;
             PSVECAdd(&w->center, &pt, &s->pts[i][k]);
-            q -= w->rate;
+            progress -= w->rate;
         }
         if (w->prog[i] < 0x3000) {
             s->alpha[i] = w->amax;
