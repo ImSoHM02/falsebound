@@ -1176,7 +1176,7 @@ void map_draw_hud(void)
     g->draw_count++;
 }
 
-/* Sends out every garrisoned unit whose flag 5 is set, toward the target it was given (unk14 kind, unk15 index).
+/* Sends out every garrisoned unit whose flag 5 is set, toward the target it was given (queued_group, queued_index).
  * Inlined into map_update. */
 static void garrison_send_marked(void)
 {
@@ -1206,7 +1206,7 @@ void map_update(void)
     int i;
 
     ctx = hub_get_script();
-    if (map_get_script()->header.unk0[0] != 0) {
+    if (map_get_script()->header.day_cues != 0) {
         if (g->hour == 6 && g->minute == 0xF && TestBit(g->flags, 0x14)) {
             snd_play(0x100C);
             g->flags &= ~0x100000;
@@ -1919,7 +1919,7 @@ void map_script_step(void)
                 }
                 g->gold = g->gold + g->popup[0].value;
                 for (i = 0; i < 3; i++) {
-                    g->popup[0].id[i] = script->pad99[i];
+                    g->popup[0].id[i] = script->reward_cards[i];
                     if (g->popup[0].id[i] != 0xFF) {
                         skill_card_add(g->popup[0].id[i]);
                     }
@@ -2565,7 +2565,7 @@ void map_script_step(void)
         return;
     }
     case 62:
-        /* An enemy base's cannon fired at a player unit since the last test (unk90 bit 11, set by map_cannon_update): w2 yes, w4 no. */
+        /* An enemy base's cannon fired at a player unit since the last test (cannon_flags bit 11, set by map_cannon_update): w2 yes, w4 no. */
         cmd = ctx->cmd;
         if (TestBit(g->cannon_flags, 0xB) != 0) {
             g->cannon_flags &= ~0x800;

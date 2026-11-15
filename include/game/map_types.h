@@ -704,7 +704,8 @@ GAME_STATIC_ASSERT(assert_MapScene_engage_state, GAME_OFFSETOF(MapScene, engage_
  * and map_script_step (commands).
  */
 typedef struct ScriptHeader {
-    /* 0x00 */ u8 unk0[2];
+    /* 0x00 */ u8 day_cues;         /* nonzero: map_update plays the dawn and dusk cues and switches the night flag */
+    /* 0x01 */ u8 unk1;
     /* 0x02 */ u8 start_day;        /* initial game clock (MapScene.day/hour/minute) */
     /* 0x03 */ u8 start_hour;
     /* 0x04 */ u8 start_minute;
@@ -751,7 +752,7 @@ typedef struct ScriptCmd {
 typedef struct MissionScript {
     /* 0x000 */ ScriptHeader header;
     /* 0x011 */ ScriptNode node[MAP_NODE_COUNT];
-    /* 0x099 */ u8 pad99[3];
+    /* 0x099 */ u8 reward_cards[3];  /* skill ids given when the mission is won (opcode 39), 0xFF = none */
     /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (map_draw_briefing) */
     /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
