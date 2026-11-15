@@ -1483,8 +1483,8 @@ are prepared at the start, and the battle waits until every monster's sound grou
 the top row off the screen and back, `hud_408_step`), monster 0 in the middle (x 0xE0), 1 on the left (0x10), 2 on the right (0x1B0),
 the same for both sides. Each plate holds the portrait, the HP numbers and bar and the energy icons (two rows of six); its status
 icons sit in a 28-pixel strip that the plate's `side` places above the plate for side 0 (y - 0x1C) and below it for side 1
-(y + 0x50), and a monster in `acting_latch` gets a highlight. The command banner (`battle_draw_command_banner`, the acting monster's
-name, special attack, card or message 0x43) is centred over the acting monster's plate column (x 0x140, 0x70, 0x210 for monsters 0, 1,
+(y + 0x50), and a monster in `acting_latch` gets a highlight. The command banner (`battle_draw_command_banner`: for a basic attack the acting monster's
+passive ability (Battle Art) name, message `0x1AB + id`, not its own name; else the special attack, the card or message 0x43) is centred over the acting monster's plate column (x 0x140, 0x70, 0x210 for monsters 0, 1,
 2) and also placed by side: `y = 0x18 + 80 * w / 128`, mirrored to `0x1C0 - y` for side 0, and for side 1 `w` loses `hud_408` so the
 banner follows the top row's slide. The score is drawn only in the START summary (`battle_draw_summary`, while START is held): side 0
 in the left column, side 1 in the right (`x + side * 0xA0`), each with its marshal's portrait (or the first monster's) and `score_shown`,
