@@ -7,20 +7,20 @@
  */
 static void fx_spire_bolts_draw(void* unused, FxSpire* w, FxSpireScratch* s)
 {
-    FxQuad1C q;
+    FxQuad1C quad;
     Vec out[4];
-    Vec pe[2];
+    Vec ends[2];
     Vec prev[4];
     FxPrim1 dead;
-    f32 zr[2];
+    f32 depth[2];
     GfxOT* ot;
     f32 v0;
     f32 v1;
-    s16 t;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
+    s16 v_px;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     s32 i;
     s32 j;
 
@@ -32,66 +32,66 @@ static void fx_spire_bolts_draw(void* unused, FxSpire* w, FxSpireScratch* s)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
-    q.hdr.tag = 0x70;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
-    q.v[0].uv.u = 0.0f;
-    q.v[0].uv.v = 0.0f;
-    q.v[1].uv.u = 1.0f;
-    q.v[1].uv.v = 0.0f;
-    q.v[2].uv.u = 1.0f;
-    q.v[2].uv.v = 1.0f;
-    q.v[3].uv.u = 0.0f;
-    q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    quad.hdr.flags = 0x806;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tag = 0x70;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_tex_keep_mode(&quad.hdr, w->tex[2], 0);
+    quad.v[0].uv.u = 0.0f;
+    quad.v[0].uv.v = 0.0f;
+    quad.v[1].uv.u = 1.0f;
+    quad.v[1].uv.v = 0.0f;
+    quad.v[2].uv.u = 1.0f;
+    quad.v[2].uv.v = 1.0f;
+    quad.v[3].uv.u = 0.0f;
+    quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     for (i = 0; i < 32; i++) {
-        r = w->col32[0];
-        g = w->col32[1];
-        b = w->col32[2];
-        a = s->boltalpha[i];
-        q.color.r = r;
-        q.color.g = g;
-        q.color.b = b;
-        q.color.a = a;
+        cr = w->col32[0];
+        cg = w->col32[1];
+        cb = w->col32[2];
+        ca = s->boltalpha[i];
+        quad.color.r = cr;
+        quad.color.g = cg;
+        quad.color.b = cb;
+        quad.color.a = ca;
         for (j = 0; j < 10; j++) {
-            q.v[0].uv.u = 0.0f;
-            t = j * 0x20;
-            v0 = (f32)t / 128.0f;
-            v1 = (f32)(t + 0x20) / 128.0f;
-            q.v[0].uv.v = v0;
-            q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = v0;
-            q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = v1;
-            q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = v1;
-            math_world_to_view(&s->bolt[i][j], w->mtx2, &dead.pos, &zr[0]);
-            pe[0] = dead.pos;
-            math_world_to_view(&s->bolt[i][j + 1], w->mtx2, &dead.pos, &zr[1]);
-            pe[1] = dead.pos;
-            fx_strip_quad(out, pe[0], pe[1], zr, w->wd, w->wd);
+            quad.v[0].uv.u = 0.0f;
+            v_px = j * 0x20;
+            v0 = (f32)v_px / 128.0f;
+            v1 = (f32)(v_px + 0x20) / 128.0f;
+            quad.v[0].uv.v = v0;
+            quad.v[1].uv.u = 1.0f;
+            quad.v[1].uv.v = v0;
+            quad.v[2].uv.u = 1.0f;
+            quad.v[2].uv.v = v1;
+            quad.v[3].uv.u = 0.0f;
+            quad.v[3].uv.v = v1;
+            math_world_to_view(&s->bolt[i][j], w->mtx2, &dead.pos, &depth[0]);
+            ends[0] = dead.pos;
+            math_world_to_view(&s->bolt[i][j + 1], w->mtx2, &dead.pos, &depth[1]);
+            ends[1] = dead.pos;
+            fx_strip_quad(out, ends[0], ends[1], depth, w->wd, w->wd);
             if (j == 0) {
-                q.v[0].pos = out[0];
-                q.v[1].pos = out[1];
-                q.v[2].pos = out[2];
-                q.v[3].pos = out[3];
+                quad.v[0].pos = out[0];
+                quad.v[1].pos = out[1];
+                quad.v[2].pos = out[2];
+                quad.v[3].pos = out[3];
             } else {
-                q.v[0].pos = prev[3];
-                q.v[1].pos = prev[2];
-                q.v[2].pos = out[2];
-                q.v[3].pos = out[3];
+                quad.v[0].pos = prev[3];
+                quad.v[1].pos = prev[2];
+                quad.v[2].pos = out[2];
+                quad.v[3].pos = out[3];
             }
             prev[0] = out[0];
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }

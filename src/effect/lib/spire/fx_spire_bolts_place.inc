@@ -7,75 +7,75 @@
  */
 static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
 {
-    Vec cam;
-    s32 v;
-    s32 u;
+    Vec eye_ang;
+    s32 turn_phase;
+    s32 turn_alt;
     s32 i;
     s32 j;
     s32 lap;
-    s32 m2;
-    s32 m1;
-    s32 m3;
-    s32 base;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 t;
-    s32 t2;
-    s32 a1;
-    s32 a2;
-    s32 q;
-    f32 f23;
-    f32 f22;
-    f32 f1;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 turn_base;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 wave_d;
+    s32 turn;
+    s32 tilt;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 progress;
+    f32 tmp;
+    f32 flat;
+    f32 bolt_z;
 
-    cam_get_eye_angles(&cam);
+    cam_get_eye_angles(&eye_ang);
     for (i = 0; i < 32; i++) {
-        q = w->prog32[i];
+        progress = w->prog32[i];
         lap = w->lap32[i];
-        m2 = i * 0x5863 + lap * 0x863;
-        m1 = i * 0x2356 + lap * 0x956;
-        m3 = i * 0x5423 + lap * 0x623;
-        v = m2 % 0x10000;
-        u = m2 + (m1 % 0x3000);
+        turn_seed = i * 0x5863 + lap * 0x863;
+        tilt_seed = i * 0x2356 + lap * 0x956;
+        wave_seed = i * 0x5423 + lap * 0x623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + (tilt_seed % 0x3000);
         for (j = 0; j <= 10; j++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            f23 = w->k568 * math_sin((s32)(1.5f * (f32)q));
-            a1 = m3 + q * 6;
-            a = (s32)(1792.0f * math_sin(a1));
-            a2 = m3 + q * 32;
-            b = (s32)(336.0f * math_sin(a2));
-            c = (s32)(1536.0f * math_sin(a1 + 0x4000));
-            d = (s32)(336.0f * math_sin(a2 + 0x4000));
+            tmp = w->k568 * math_sin((s32)(1.5f * (f32)progress));
+            wave_ang1 = wave_seed + progress * 6;
+            wave_a = (s32)(1792.0f * math_sin(wave_ang1));
+            wave_ang2 = wave_seed + progress * 32;
+            wave_b = (s32)(336.0f * math_sin(wave_ang2));
+            wave_c = (s32)(1536.0f * math_sin(wave_ang1 + 0x4000));
+            wave_d = (s32)(336.0f * math_sin(wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                a = -a;
-                b = -b;
-                c = -c;
-                d = -d;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
+                wave_d = -wave_d;
             }
-            if (v <= 0x1000) {
-                base = u;
-            } else if (v > 0x7000 && v < 0x9000) {
-                base = u;
+            if (turn_phase <= 0x1000) {
+                turn_base = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn_base = turn_alt;
             } else {
-                base = m2;
+                turn_base = turn_seed;
             }
-            t = base + a + b;
-            math_sin(t + 0x4000);
-            f22 = f23 * math_sin(t);
-            t2 = m1 + c + d;
-            f23 = f22 * math_sin(t2);
-            f1 = f22 * math_sin(t2 + 0x4000);
-            s->bolt[i][j].x = f23;
-            s->bolt[i][j].y = (1.3f * w->len45c * (f32)q) / 16384.0f;
-            s->bolt[i][j].z = f1;
+            turn = turn_base + wave_a + wave_b;
+            math_sin(turn + 0x4000);
+            flat = tmp * math_sin(turn);
+            tilt = tilt_seed + wave_c + wave_d;
+            tmp = flat * math_sin(tilt);
+            bolt_z = flat * math_sin(tilt + 0x4000);
+            s->bolt[i][j].x = tmp;
+            s->bolt[i][j].y = (1.3f * w->len45c * (f32)progress) / 16384.0f;
+            s->bolt[i][j].z = bolt_z;
             s->boltsize[i][j] = 4.0f;
-            q -= w->step32;
+            progress -= w->step32;
         }
         if (w->prog32[i] < 0x3000) {
             s->boltalpha[i] = w->amax32;
