@@ -13,18 +13,18 @@
 /* The volley step's aim (fx_volley_aim): the controller's two angles of the line from pa to pb. */
 static inline void fx_duet_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec d;
-    Vec a;
-    Vec b;
-    f32 len;
+    Vec path;
+    Vec from;
+    Vec to;
+    f32 flat_len;
 
-    a = *pa;
-    b = *pb;
+    from = *pa;
+    to = *pb;
 
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    PSVECSubtract(&to, &from, &path);
+    flat_len = fx_sqrtf(path.x * path.x + path.z * path.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(flat_len, path.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(path.x, path.z) / 3.1415927f);
     ctl->rz = 0;
 }
 #endif
@@ -36,11 +36,11 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     s32 i;
     s32 j;
     s32 done;
-    s32 fin;
+    s32 finished;
 
     gfx_get_ot();
     done = 0;
-    fin = 0;
+    finished = 0;
     for (i = 0; i < w->count; i++) {
         w->dst = ctl->dst;
         PSVECSubtract(&w->dst, &w->pos[i], &w->dir);
@@ -127,7 +127,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         }
     }
     if (done == 0x40) {
-        fin = 1;
+        finished = 1;
     }
     done = 0;
     for (i = 0; i < w->count; i++) {
@@ -185,7 +185,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
             }
         }
         if (done == 0x80) {
-            fin++;
+            finished++;
         }
         done = 0;
         for (i = 0; i < 96; i++) {
@@ -206,11 +206,11 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
             }
         }
         if (done == 0x60) {
-            fin++;
+            finished++;
         }
     }
     w->frame++;
-    if (fin == 2) {
+    if (finished == 2) {
         w->stage = 0x10000;
         ctl->running = 0;
     }

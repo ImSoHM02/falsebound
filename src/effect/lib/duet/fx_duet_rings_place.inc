@@ -9,39 +9,39 @@ static void fx_duet_rings_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc
     s32 n;
     s32 i;
     s32 j;
-    s32 p;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 r;
+    s32 progress;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 wob_angle = 0x5423;
+    f32 radius;
     f32 y;
 
     n = w->count;
     for (i = 0; i < n; i++) {
         for (j = 0; j < 2; j++) {
-            p = w->prog_r[i][j];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
+            progress = w->prog_r[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
                 w->org_r[i][j] = sc->pos[i];
             }
-            r = w->r0 + (w->r1 * (f32)p) / 16384.0f;
-            y = r * math_sin(a + 0x4000);
-            r = r * math_sin(a);
-            sc->size_r[i][j] = w->r2 + ((f32)p * (w->r3 + w->r4 * math_sin(c))) / 16384.0f;
-            sc->pos_r[i][j].x = r * math_sin(b);
+            radius = w->r0 + (w->r1 * (f32)progress) / 16384.0f;
+            y = radius * math_sin(tilt + 0x4000);
+            radius = radius * math_sin(tilt);
+            sc->size_r[i][j] = w->r2 + ((f32)progress * (w->r3 + w->r4 * math_sin(wob_angle))) / 16384.0f;
+            sc->pos_r[i][j].x = radius * math_sin(turn);
             sc->pos_r[i][j].y = y;
-            sc->pos_r[i][j].z = r * math_sin(b + 0x4000);
+            sc->pos_r[i][j].z = radius * math_sin(turn + 0x4000);
             PSVECAdd(&w->org_r[i][j], &sc->pos_r[i][j], &sc->pos_r[i][j]);
-            if (p < 0x2000) {
+            if (progress < 0x2000) {
                 sc->alpha_r[i][j] = w->col_r[3];
             } else {
-                sc->alpha_r[i][j] = (w->col_r[3] * (0x4000 - p)) / 8192;
+                sc->alpha_r[i][j] = (w->col_r[3] * (0x4000 - progress)) / 8192;
             }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
+            wob_angle += 0x5853;
+            tilt += 0x2358;
+            turn += 0x5358;
         }
     }
 }
