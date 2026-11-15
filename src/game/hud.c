@@ -757,13 +757,13 @@ int map_script_fetch(MapScriptCtx* s)
     s->cmd = (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + s->pc * sizeof(ScriptCmd));
 #endif
     kind = s->cmd->kind;
-    if (kind == 0x4C) {
+    if (kind == SCRIPT_KIND_MARKER) {
         return SCRIPT_FETCH_MARKER;
     }
-    if (kind == 0) {
+    if (kind == SCRIPT_KIND_CMD) {
         return s->cmd->op;
     }
-    return kind == 0xFF ? SCRIPT_FETCH_SKIP : 0;
+    return kind == SCRIPT_KIND_SKIP ? SCRIPT_FETCH_SKIP : 0;
 }
 
 int skill_icon(u8 id)

@@ -1386,7 +1386,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 12:
+    case SCRIPT_OP_CUTSCENE:
         /* Cut-scene: event script id w2 * 10000 + w4 (category, number; evt_start_id), waits until it ends, then puts the base
          * models (slots 0x1E..0x25) and the pointer model (0x27) back. Bytes 6-15 are not read. */
         /* cmd is read before the scale templates are copied: the block's initialisers come after it. */
@@ -1417,7 +1417,7 @@ void map_script_step(void)
             game_set_flags(game_get_flags() | 0x400);
             return;
         }
-    case 13:
+    case SCRIPT_OP_FADE_BLACK:
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             g->fade_r = g->fade_g = g->fade_b = 0;
@@ -1438,7 +1438,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 14:
+    case SCRIPT_OP_FADE_WHITE:
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             g->fade_r = g->fade_g = g->fade_b = 0x80;
@@ -1459,21 +1459,21 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 15:
+    case SCRIPT_OP_NOP_15:
         ctx->pc++;
         return;
-    case 16:
+    case SCRIPT_OP_NOP_16:
         ctx->pc++;
         return;
-    case 17:
+    case SCRIPT_OP_NOP_17:
         ctx->pc++;
         return;
-    case 18:
+    case SCRIPT_OP_FLAG_RANDOM:
         cmd = ctx->cmd;
         ctx->flag[CB_066c(2)] = HSD_Rand() % (CB_066c(3) + 1);
         ctx->pc++;
         return;
-    case 19: {
+    case SCRIPT_OP_CLOCK_BACK: {
         int now;
         int sub;
         int left;
@@ -1493,7 +1493,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 20: {
+    case SCRIPT_OP_DAMAGE_SLOT: {
         ArmySlot* slot;
         f32 frac;
 
@@ -1516,7 +1516,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 21: {
+    case SCRIPT_OP_DAMAGE_BASE: {
         MapNode* node;
         ArmySlot* slot;
         f32 frac;
@@ -1546,7 +1546,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 22: {
+    case SCRIPT_OP_DIALOGUE: {
         int kind;
 
         /* Dialogue: window b4 (0-2, else all windows are emptied), message w2 (0xFFFF none), portrait group b5 (0 -> image group 5,
@@ -1570,7 +1570,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 23:
+    case SCRIPT_OP_CAMERA_BASE:
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
             game_set_flags(game_get_flags() | 0x80);
@@ -1588,7 +1588,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 24: {
+    case SCRIPT_OP_CAMERA_POINT: {
         Vec target;
 
         /* Camera focus to the point (s16 w2, w4, w6) in b14 frames. Bytes 8-13 and 15 are not read (case 23: bytes 2-7 and 10-15). */
@@ -1613,7 +1613,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 25:
+    case SCRIPT_OP_WAIT:
         cmd = ctx->cmd;
         if (CW_066c(2) == 0) {
             if (dvd_request_find(3, 1) == 0) {
@@ -1633,7 +1633,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 26:
+    case SCRIPT_OP_BRIEFING:
         cmd = ctx->cmd;
         if (TestBit(g->popup[0].flags, 0) == 0) {
             g->popup[0].flags |= 1;
@@ -1650,7 +1650,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 27:
+    case SCRIPT_OP_GOTO:
         cmd = ctx->cmd;
         if (ctx->mode == SCRIPT_MODE_SETUP) {
             game_set_flags(game_get_flags() | 4);
@@ -1658,12 +1658,12 @@ void map_script_step(void)
         }
         ctx->pc = map_script_offset_to_index(CW_066c(2));
         return;
-    case 28:
+    case SCRIPT_OP_SET_FLAG:
         cmd = ctx->cmd;
         ctx->flag[CB_066c(2)] = CB_066c(3);
         ctx->pc++;
         return;
-    case 29: {
+    case SCRIPT_OP_SET_FACILITIES: {
 
         cmd = ctx->cmd;
         if (CB_066c(3) > 6) {
@@ -1686,7 +1686,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 30:
+    case SCRIPT_OP_RETURN:
         g->flags &= ~0x800;
         if (g->mode == MAPMODE_ENGAGE) {
             if (g->engage_frame < 0x5A) {
@@ -1704,7 +1704,7 @@ void map_script_step(void)
         }
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
-    case 31:
+    case SCRIPT_OP_RETURN_ALL:
         g->flags &= ~0x800;
         if (g->mode == MAPMODE_ENGAGE) {
             if (g->engage_frame < 0x5A) {
@@ -1718,7 +1718,7 @@ void map_script_step(void)
         ctx->sp = 0;
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
-    case 32: {
+    case SCRIPT_OP_ENGAGE_MARSHAL: {
         /* Engagement as soon as the player unit of marshal id b3 is out on the map (no distance test): enemy unit b5 is moved to its
          * header placement. In any engagement it waits for frame 100, then calls w6 (won) or w8 (lost). */
         cmd = ctx->cmd;
@@ -1767,7 +1767,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 33: {
+    case SCRIPT_OP_ENGAGE_POINT: {
         Vec p;
 
         cmd = ctx->cmd;
@@ -1820,7 +1820,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 34:
+    case SCRIPT_OP_ENGAGE_BASE:
         cmd = ctx->cmd;
         if (g->mode != MAPMODE_ENGAGE) {
             u8 first = ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->garrison[0];
@@ -1859,7 +1859,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 35:
+    case SCRIPT_OP_GIVE:
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
             roster_init_from_def(CB_066c(5), monster_def_get(CW_066c(2)), roster_get(0, CW_066c(2)));
@@ -1880,7 +1880,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 36:
+    case SCRIPT_OP_REMOVE:
         cmd = ctx->cmd;
         if (CB_066c(2) == 0) {
             marshal_set_army_slot(0, CB_066c(3), 8);
@@ -1905,7 +1905,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 39:
+    case SCRIPT_OP_END_MISSION:
         cmd = ctx->cmd;
         g->mode = MAPMODE_END;
         if (CB_066c(2) == 0) {
@@ -1952,7 +1952,7 @@ void map_script_step(void)
         }
         game_set_flags(game_get_flags() | 0x400);
         return;
-    case 40:
+    case SCRIPT_OP_SCENE:
         cmd = ctx->cmd;
         if (CB_066c(2) != 0) {
             g->input_guard = 0;
@@ -1986,7 +1986,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 41: {
+    case SCRIPT_OP_ENEMY_SQUAD: {
 
         cmd = ctx->cmd;
         if (!(game_get_flags() & 0x80)) {
@@ -2068,7 +2068,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 42: {
+    case SCRIPT_OP_PLAYER_UNIT: {
         Formation* f;
         ArmySlot* slot;
 
@@ -2101,7 +2101,7 @@ void map_script_step(void)
         game_set_flags(game_get_flags() | 0x400);
         return;
     }
-    case 43:
+    case SCRIPT_OP_LOAD_PICTURE:
         cmd = ctx->cmd;
         if (CB_066c(4) == 0) {
             u16 id = CW_066c(2);
@@ -2111,7 +2111,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 44:
+    case SCRIPT_OP_UNIT_ON:
         cmd = ctx->cmd;
         g_map_units[CB_066c(2)][CB_066c(3)].flags |= 1 << MAPUNIT_ACTIVE;
         if (CB_066c(2) == 0) {
@@ -2121,7 +2121,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 45: {
+    case SCRIPT_OP_UNIT_PLACE: {
         GXColor col[3] = { { 0x10, 0x80, 0x10, 0x20 }, { 0x80, 0x10, 0x10, 0x20 }, { 0x80, 0x60, 0x10, 0x20 } };
         int found_idx;
         int found;
@@ -2249,7 +2249,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 46:
+    case SCRIPT_OP_UNIT_REMOVE:
         cmd = ctx->cmd;
         CU_066c.flags = 0;
         CU_066c.data = NULL;
@@ -2268,14 +2268,14 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 47:
+    case SCRIPT_OP_ENEMY_AI:
         cmd = ctx->cmd;
         g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_kind = CB_066c(3);
         g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_state = CB_066c(4);
         g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_target = CB_066c(5);
         ctx->pc++;
         return;
-    case 48:
+    case SCRIPT_COND_MIDNIGHT:
         cmd = ctx->cmd;
         if (g->hour == 0 && g->minute == 0 && g->second == 0) {
             if (CW_066c(2) != 0) {
@@ -2291,7 +2291,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 49:
+    case SCRIPT_COND_TIME_UP:
         cmd = ctx->cmd;
         if (g->day == g->end_day && g->hour == g->end_hour && g->minute == g->end_minute) {
             if (CW_066c(2) != 0) {
@@ -2307,7 +2307,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 50:
+    case SCRIPT_COND_BASE_OWNER:
         cmd = ctx->cmd;
         if (NODE_066c(CB_066c(2))->owner == CB_066c(3)) {
             if (CW_066c(4) != 0) {
@@ -2323,7 +2323,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 51:
+    case SCRIPT_COND_ENGAGE_AT_BASE:
         cmd = ctx->cmd;
         if (g->mode == MAPMODE_ENGAGE && g->sel_node == CB_066c(6)) {
             if (CW_066c(2) != 0) {
@@ -2340,7 +2340,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 52:
+    case SCRIPT_COND_FLAG_EQ:
         cmd = ctx->cmd;
         if (ctx->flag[CB_066c(2)] == CB_066c(3)) {
             if (CW_066c(4) != 0) {
@@ -2356,7 +2356,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 53:
+    case SCRIPT_COND_ENGAGE_UNITS:
         cmd = ctx->cmd;
         if (g->mode == MAPMODE_ENGAGE) {
             Formation* f;
@@ -2380,7 +2380,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 54: {
+    case SCRIPT_COND_UNIT_NEAR: {
         Vec p;
         int s;
         int j;
@@ -2417,7 +2417,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 55: {
+    case SCRIPT_COND_UNIT_IN_BASE: {
         MapNode* n;
 
         cmd = ctx->cmd;
@@ -2439,7 +2439,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 56: {
+    case SCRIPT_COND_BASE_COUNT: {
         s32 counts[3] = { 0, 0, 0 };
 
         cmd = ctx->cmd;
@@ -2467,7 +2467,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 57:
+    case SCRIPT_COND_CLOCK:
         cmd = ctx->cmd;
         if ((CB_066c(2) == 0xF || CB_066c(2) == g->day) && CB_066c(3) == g->hour && CB_066c(4) == g->minute) {
             if (CW_066c(6) != 0) {
@@ -2483,7 +2483,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 58:
+    case SCRIPT_COND_MARSHAL_UNLOCKED:
         cmd = ctx->cmd;
         if (marshal_is_unlocked(0, CB_066c(2)) != 0) {
             if (CW_066c(4) != 0) {
@@ -2499,7 +2499,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 59:
+    case SCRIPT_COND_MONSTER_OWNED:
         cmd = ctx->cmd;
         if (monster_is_owned(0, CW_066c(2)) != 0) {
             if (CW_066c(4) != 0) {
@@ -2515,7 +2515,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 60: {
+    case SCRIPT_COND_UNIT_DEFEATED: {
 
         cmd = ctx->cmd;
         if (CB_066c(2) == 0) {
@@ -2556,7 +2556,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 61: {
+    case SCRIPT_COND_UNIT_HAS_MONSTER: {
 
         cmd = ctx->cmd;
         for (op = 0; op < g->player_units; op++) {
@@ -2580,7 +2580,7 @@ void map_script_step(void)
         ctx->pc++;
         return;
     }
-    case 62:
+    case SCRIPT_COND_CANNON_FIRED:
         /* An enemy base's cannon fired at a player unit since the last test (cannon_flags bit 11, set by map_cannon_update): w2 yes, w4 no. */
         cmd = ctx->cmd;
         if (TestBit(g->cannon_flags, 0xB) != 0) {
@@ -2598,7 +2598,7 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 63:
+    case SCRIPT_COND_STORY_CLEARED:
         cmd = ctx->cmd;
         if ((u8) game_get_story_clear() != 0) {
             if (CW_066c(4) != 0) {
@@ -2614,11 +2614,11 @@ void map_script_step(void)
         }
         ctx->pc++;
         return;
-    case 64:
+    case SCRIPT_OP_SOUND:
         snd_play(ctx->cmd->arg.w[0]);
         ctx->pc++;
         return;
-    case 65: {
+    case SCRIPT_OP_COPY_HP: {
 
         cmd = ctx->cmd;
         if (g_map_units[CB_066c(2)][CB_066c(3)].data != NULL && g_map_units[CB_066c(4)][CB_066c(5)].data != NULL) {

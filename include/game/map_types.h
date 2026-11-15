@@ -738,6 +738,10 @@ typedef struct ScriptPlacement {
     /* 0x06 */ s16 z;
 } ScriptPlacement;                  /* size 8, index = side * 8 + unit */
 
+/* ScriptCmd.kind. */
+#define SCRIPT_KIND_CMD 0          /* a command: opcode in `op` (SCRIPT_OP_*, SCRIPT_COND_*) */
+#define SCRIPT_KIND_MARKER 0x4C    /* a block marker */
+#define SCRIPT_KIND_SKIP 0xFF      /* a skip record that ends a section */
 /* What map_script_fetch returns besides an opcode. */
 #define SCRIPT_FETCH_MARKER 0x4C6B  /* a block marker (kind 0x4C) */
 #define SCRIPT_FETCH_SKIP (-1)      /* a skip record (kind 0xFF) */

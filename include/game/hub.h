@@ -101,6 +101,64 @@ typedef struct HubCmd {
 #define SCRIPT_MODE_SETUP 3     /* the map set-up part */
 #define SCRIPT_MODE_LOOP 4      /* the map's main loop; the blocks it calls carry 5 and up */
 
+/* Script opcodes (ScriptCmd.op of a kind-0 command; handbook 3.3 command reference). 0-11 and 66 up are not handled. */
+#define SCRIPT_OP_CUTSCENE 12           /* run an event script and wait for its end */
+#define SCRIPT_OP_FADE_BLACK 13         /* fade out to black or back in */
+#define SCRIPT_OP_FADE_WHITE 14         /* the same with white */
+#define SCRIPT_OP_NOP_15 15             /* no-op */
+#define SCRIPT_OP_NOP_16 16             /* no-op */
+#define SCRIPT_OP_NOP_17 17             /* no-op */
+#define SCRIPT_OP_FLAG_RANDOM 18        /* flag = random 0..max */
+#define SCRIPT_OP_CLOCK_BACK 19         /* set the clock back (the time limit grows) */
+#define SCRIPT_OP_DAMAGE_SLOT 20        /* an army slot's monsters lose a percentage of max HP */
+#define SCRIPT_OP_DAMAGE_BASE 21        /* the same for every unit in a base */
+#define SCRIPT_OP_DIALOGUE 22           /* a dialogue window; waits for A */
+#define SCRIPT_OP_CAMERA_BASE 23        /* move the camera to a base */
+#define SCRIPT_OP_CAMERA_POINT 24       /* move the camera to a point */
+#define SCRIPT_OP_WAIT 25               /* wait frames, or for loading to finish */
+#define SCRIPT_OP_BRIEFING 26           /* open the briefing window and wait */
+#define SCRIPT_OP_GOTO 27               /* jump, no stack */
+#define SCRIPT_OP_SET_FLAG 28           /* flag = value */
+#define SCRIPT_OP_SET_FACILITIES 29     /* set a base's two facility slots */
+#define SCRIPT_OP_RETURN 30             /* return from a call */
+#define SCRIPT_OP_RETURN_ALL 31         /* return to the first call site */
+#define SCRIPT_OP_ENGAGE_MARSHAL 32     /* battle: a marshal's unit against an enemy unit */
+#define SCRIPT_OP_ENGAGE_POINT 33       /* battle: a player unit near a point against an enemy unit */
+#define SCRIPT_OP_ENGAGE_BASE 34        /* battle: a base's garrison against an enemy unit */
+#define SCRIPT_OP_GIVE 35               /* give a monster, a skill card or a start unit */
+#define SCRIPT_OP_REMOVE 36             /* take away a marshal or a monster */
+#define SCRIPT_OP_ICON_SHOW 37          /* show a hub location icon */
+#define SCRIPT_OP_ICON_HIDE 38          /* hide a hub location icon */
+#define SCRIPT_OP_END_MISSION 39        /* mission lost or won */
+#define SCRIPT_OP_SCENE 40              /* script scene on/off */
+#define SCRIPT_OP_ENEMY_SQUAD 41        /* build an enemy unit (two records) */
+#define SCRIPT_OP_PLAYER_UNIT 42        /* build a player unit from a formation */
+#define SCRIPT_OP_LOAD_PICTURE 43       /* load a marshal portrait or a card picture */
+#define SCRIPT_OP_UNIT_ON 44            /* switch a unit on */
+#define SCRIPT_OP_UNIT_PLACE 45         /* place a unit in a base or on the map */
+#define SCRIPT_OP_UNIT_REMOVE 46        /* remove a unit */
+#define SCRIPT_OP_ENEMY_AI 47           /* set an enemy unit's AI */
+/* Conditions: each calls its "taken" or "not taken" target (0 falls through, 0xFFFF returns). */
+#define SCRIPT_COND_MIDNIGHT 48         /* the clock is at 00:00:00 */
+#define SCRIPT_COND_TIME_UP 49          /* the clock is at the time limit */
+#define SCRIPT_COND_BASE_OWNER 50       /* a base is owned by a side */
+#define SCRIPT_COND_ENGAGE_AT_BASE 51   /* an engagement at a base runs */
+#define SCRIPT_COND_FLAG_EQ 52          /* flag equals value */
+#define SCRIPT_COND_ENGAGE_UNITS 53     /* an engagement of a marshal and an enemy unit runs */
+#define SCRIPT_COND_UNIT_NEAR 54        /* a side's unit is near a point */
+#define SCRIPT_COND_UNIT_IN_BASE 55     /* a unit is in the garrison of a side's base */
+#define SCRIPT_COND_BASE_COUNT 56       /* a side owns this many bases */
+#define SCRIPT_COND_CLOCK 57            /* the clock is at day, hour, minute */
+#define SCRIPT_COND_MARSHAL_UNLOCKED 58 /* a player marshal slot is unlocked */
+#define SCRIPT_COND_MONSTER_OWNED 59    /* the player owns a monster */
+#define SCRIPT_COND_UNIT_DEFEATED 60    /* a unit is defeated */
+#define SCRIPT_COND_UNIT_HAS_MONSTER 61 /* a marshal's unit holds a monster */
+#define SCRIPT_COND_CANNON_FIRED 62     /* an enemy cannon fired since the last test */
+#define SCRIPT_COND_STORY_CLEARED 63    /* a story is cleared (targets reversed) */
+/* Commands again. */
+#define SCRIPT_OP_SOUND 64              /* play a sound */
+#define SCRIPT_OP_COPY_HP 65            /* copy a unit's HP to another */
+
 /* Script interpreter context (MapScriptCtx of map_types.h): the same object is used by the map scene. */
 typedef struct HubScript {
     /* 0x00 */ u32 wait;       /* frames left for the wait opcode */
