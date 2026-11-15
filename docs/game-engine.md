@@ -1295,7 +1295,7 @@ is a wait never ends (the computer player waits 1 turn in 12).
 
 **The result phases** (`battle_update`, read from the code 2026-11-03):
 
-- **0x7F** (one tick): in scene 8 (the debug preview) it pops the scene at once. Otherwise `battle_result` sets `winner` and `out`
+- **0x7F** (one tick): in a battle pushed by the title (scene 8, `SCENE_TITLE`: the attract demo) it pops the scene at once. Otherwise `battle_result` sets `winner` and `out`
   (stored in `phase_scratch` at the end of the tick), then side 0's bookkeeping, all on the army-slot copies: on a side-0 win marshal
   experience +20, +10 more and a 30-tick longer wait on a wipe-out, +20 when every side-0 monster has full HP, +20 on a win by score
   with side 0's score at least half side 1's, energy left * 5, the enemy marshal's level lead, and (enemy rating sum - own) / 50;

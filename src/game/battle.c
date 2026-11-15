@@ -37,6 +37,7 @@
 #include <game/sin.h>
 #include <game/unit_8009C110.h>
 #include <game/fade.h>
+#include <game/game.h>
 #include <sysdolphin/baselib/cobj.h>
 #include <sysdolphin/baselib/random.h>
 #include <game/pad.h>
@@ -403,7 +404,7 @@ void battle_load_assets(s32 flags)
 
     scene = sys_scene_get(-1);
     asset_load(4, 0, 0);
-    if (scene == 8) {
+    if (scene == SCENE_TITLE) {
         asset_load(0, 6, 0);
         cmenu_load_ranking_pictures();
     }
@@ -717,9 +718,9 @@ void battle_start_music(void)
     const u16* row = battle_bgm[game_get_story()];
     s32 cue = row[b->side[1].army_slot == 0];
 
-    if (scene != 8) {
+    if (scene != SCENE_TITLE) {
         if (f != NULL) {
-            if (scene == 2) {
+            if (scene == SCENE_CARD_MENU_B) {
                 if (dbg_var_get(2) >= 5) {
                     cue = row[0];
                     switch (f->marshal) {
@@ -1072,7 +1073,7 @@ void battle_exit(void)
     s32 scene = sys_scene_get(-1);
 
     asset_release(4, 0);
-    if (scene == 8) {
+    if (scene == SCENE_TITLE) {
         asset_release(0, 6);
     }
     dbg_overlay_set(b->dbg_overlay_saved);
@@ -1124,7 +1125,7 @@ void battle_update(void)
     pressed = BATTLE_PAD_SHARED(1);
     BATTLE_PAD_SHARED(2);
     held = BATTLE_PAD_SHARED(0);
-    if (scene == 8) {
+    if (scene == SCENE_TITLE) {
         if ((pressed & PAD_BUTTON_START) || b->order_head > 2) {
             scene_request_pop();
             return;
@@ -1334,7 +1335,7 @@ void battle_update(void)
     case BATTLE_PHASE_RESULT:
         delay = 0;
         bonus = -1;
-        if (scene == 8) {
+        if (scene == SCENE_TITLE) {
             scene_request_pop();
             return;
         }
@@ -1394,7 +1395,7 @@ void battle_update(void)
                 }
             }
             bonus = out != 0 ? 4 : 6;
-            if (scene == 2) {
+            if (scene == SCENE_CARD_MENU_B) {
                 if (out != 0) {
                     battle_add_score(0, 0x1F4);
                 } else {
@@ -7147,7 +7148,7 @@ void battle_draw_hud(void)
     scene = sys_scene_get(-1);
 
     y1 = 0x18 - ((s32) (g_battle.hud_408 << 7) / 128);
-    if (scene == 8) {
+    if (scene == SCENE_TITLE) {
         if (cmenu_draw_ranking_if_any() == 0) {
             battle_draw_image_u8(0, 6, 0, 0x80, 16.0f, 16.0f, 192.0f, 117.0f);
             battle_draw_image_u8(0, 6, 0, 0x80, 432.0f, 347.0f, 192.0f, 117.0f);
