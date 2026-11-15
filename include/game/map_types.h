@@ -32,6 +32,13 @@
 #define MAP_SIDE_PLAYER 0  /* the groups of g_map_units[group][index] */
 #define MAP_SIDE_ENEMY 1
 #define MAP_SIDE_BASES 2
+
+/* MapNode.owner: the side that holds a base; 0 and 1 are also the unit groups of its garrison. */
+#define MAP_OWNER_PLAYER 0
+#define MAP_OWNER_ENEMY 1
+#define MAP_OWNER_NEUTRAL 2 /* a third party: yellow ring, counted apart by SCRIPT_COND_BASE_COUNT */
+#define MAP_OWNER_NONE 0xFF /* node record unused (script file) */
+
 #define MAP_GROUP_STRIDE 0x1900
 #define MAP_UNIT_SIZE 0x320
 #define MAP_NODE_COUNT 8
@@ -96,6 +103,13 @@
 #define MAP_PHASE_LIST_STATUS 0xA       /* status window of the listed unit */
 #define MAP_PHASE_LIST_STATUS_MONSTERS 0xB /* browse its three monsters */
 
+/* MapScene.menu_kind: the base menu's commands, top to bottom. */
+#define BASE_MENU_TEAM 0        /* TEAM COMMAND */
+#define BASE_MENU_EQUIPMENT 1   /* EQUIPMENT: build facilities */
+#define BASE_MENU_REPLENISH 2   /* REPLENISH: needs a Supply Unit */
+#define BASE_MENU_TRADER 3      /* TRADER: needs an event or a Trade Union */
+#define BASE_MENU_HEALING 4     /* HEALING: needs a Healer */
+
 /* Mode 2 (MAPMODE_BASE_MENU), one block of phases per command (menu_kind). */
 #define MAP_PHASE_BASE_TEAM 0xA         /* TEAM COMMAND: the garrison tiles */
 #define MAP_PHASE_BASE_TEAM_DEST 0xB    /* choose where the garrison unit goes */
@@ -140,7 +154,7 @@ typedef struct MapNode {
     /* 0x0C */ s16 heading;        /* degrees; map_build_bases turns it into MapUnit.heading (pi * heading / 180) */
     /* 0x0E */ u8 radius;          /* base radius index (MapUnit.radius) */
     /* 0x0F */ u8 type;            /* 0xFF = node unused, otherwise terrain/arena type (switch in map_unit_arrive) */
-    /* 0x10 */ u8 owner;           /* side that owns the base (0 player, 1 enemy), script byte 0x11 */
+    /* 0x10 */ u8 owner;           /* MAP_OWNER_*: side that owns the base, script byte 0x11 */
     /* 0x11 */ u8 attitude;        /* base attitude 0..5 (SUBJUGATED .. REBELLIOUS, message 0x5B4 + attitude); decides how often a garrison heals */
     /* 0x12 */ u8 kind : 4;        /* high nibble: base kind from the script, 1 = headquarters (MapScene.hq_player/hq_enemy) */
     /* 0x12 */ u8 event : 4;       /* low nibble: 1 if a random roll (script chance) succeeded or facility 6 */
@@ -621,7 +635,7 @@ typedef struct MapScene {
     /* 0xC3C */ u32 menu_flags;    /* bits 0..2 of the item/shop menu (map_shop_affordable counts them) */
     /* 0xC40 */ s32 menu_amount;   /* amount of money/healing available to the item menu (the predicates compare against it) */
     /* 0xC44 */ u8 menu_base;      /* base (units[2][..]) the menu is opened at */
-    /* 0xC45 */ u8 menu_kind;     /* 0 base menu, 1..4 other command windows: selects what map_draw_base_menu shows and which counters are drawn */
+    /* 0xC45 */ u8 menu_kind;     /* BASE_MENU_*: selects what map_draw_base_menu shows and which counters are drawn */
     /* 0xC46 */ u8 menu_slot;      /* garrison slot of that base (MapNode.garrison[]) */
     /* 0xC47 */ u8 menu_item;      /* cursor row 0..2 of the base menu window: facility slot, refill or shop entry (menu_flags bit, node facility[]/shop[] index) */
     /* 0xC48 */ u8 menu_mon;       /* monster (0..2) of the selected unit, mapped by hud_mon_order */

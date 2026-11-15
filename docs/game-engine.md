@@ -687,7 +687,7 @@ returns, and anything else is a call.
   calls that offset (the next command's offset is pushed; 3.3 "How a script runs").
 - **Unit** `(group, index)`: `g_map_units[group][index]`, group 0 = player units, 1 = enemy units, 2 = bases; index 0-7. A unit's index
   is also its army slot (`ArmySlot`), and units occupy model slots `group * 8 + index`. **Side**: 0 player, 1 enemy, 2 third party (base
-  owners only). **Base**: node index 0-7 of the header's node records.
+  owners only; `MAP_OWNER_*`). **Base**: node index 0-7 of the header's node records.
 - **Marshal id**: the marshal type (0..0x38, `Formation.marshal`, `MapUnit.id`; for example Yugi 55, Kaiba 27, Joey 1). **Marshal slot**:
   the index 0-9 of a player formation and of its marshal record in the current story (`GameData.player.marshals[story][slot]`). The
   story's start units (4.5) are numbered by marshal slot.

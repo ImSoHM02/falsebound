@@ -1019,7 +1019,7 @@ void map_draw_hud(void)
                         } else if (g->hover_side == MAP_SIDE_ENEMY) {
                             map_menu_panel_set_row(2, 3, 0x7C);
                         } else if (g->hover_side == MAP_SIDE_BASES) {
-                            if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->hover_unit].data)->owner == 0) {
+                            if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->hover_unit].data)->owner == MAP_OWNER_PLAYER) {
                                 map_menu_panel_set_row(2, 0, 0x77);
                             } else if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->hover_unit].data)->type < 4) {
                                 map_menu_panel_set_row(2, 3, 0x73);
@@ -1116,7 +1116,7 @@ void map_draw_hud(void)
             } else if (g->mode == MAPMODE_BASE_MENU) {
                 switch (g->phase) {
                 case MAP_PHASE_TOP:
-                    if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->menu_base].data)->owner == 0) {
+                    if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->menu_base].data)->owner == MAP_OWNER_PLAYER) {
                         map_menu_panel_set_row(2, 0, 0x75);
                     }
                     map_menu_panel_set_row(4, 1, 0x82);
@@ -2444,11 +2444,11 @@ void map_script_step(void)
 
         cmd = ctx->cmd;
         for (i = 0; i < g->node_count; i++) {
-            if (NODE_066c(i)->owner == 0) {
+            if (NODE_066c(i)->owner == MAP_OWNER_PLAYER) {
                 counts[0]++;
-            } else if (NODE_066c(i)->owner == 1) {
+            } else if (NODE_066c(i)->owner == MAP_OWNER_ENEMY) {
                 counts[1]++;
-            } else if (NODE_066c(i)->owner == 2) {
+            } else if (NODE_066c(i)->owner == MAP_OWNER_NEUTRAL) {
                 counts[2]++;
             }
         }
@@ -3276,13 +3276,13 @@ void map_input(void)
         case MAPMODE_BASE_MENU:
             /* up */
             if (PAD_cfec(2, PAD_BUTTON_UP) != 0 || PAD_cfec(2, PAD_STICK_UP) != 0) {
-                if (g->phase == MAP_PHASE_TOP && MENU_NODE_cfec()->owner == 0) {
+                if (g->phase == MAP_PHASE_TOP && MENU_NODE_cfec()->owner == MAP_OWNER_PLAYER) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_kind--;
                     if (g->menu_kind == 0xFF) {
-                        g->menu_kind = 4;
+                        g->menu_kind = BASE_MENU_HEALING;
                     }
                     goto done_cfec;
                 }
@@ -3318,13 +3318,13 @@ void map_input(void)
             }
             /* down */
             if (PAD_cfec(2, PAD_BUTTON_DOWN) != 0 || PAD_cfec(2, PAD_STICK_DOWN) != 0) {
-                if (g->phase == MAP_PHASE_TOP && MENU_NODE_cfec()->owner == 0) {
+                if (g->phase == MAP_PHASE_TOP && MENU_NODE_cfec()->owner == MAP_OWNER_PLAYER) {
                     snd_play(SE_CURSOR);
                     FRAME_SNAP_cfec(g->cursor);
                     g->input_guard++;
                     g->menu_kind++;
-                    if (g->menu_kind > 4) {
-                        g->menu_kind = 0;
+                    if (g->menu_kind > BASE_MENU_HEALING) {
+                        g->menu_kind = BASE_MENU_TEAM;
                     }
                     goto done_cfec;
                 }
@@ -3431,8 +3431,8 @@ void map_input(void)
             if (PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if (g->phase == MAP_PHASE_TOP) {
                     MapNode* node = MENU_NODE_cfec();
-                    if (node->owner == 0) {
-                        if (g->menu_kind == 0) {
+                    if (node->owner == MAP_OWNER_PLAYER) {
+                        if (g->menu_kind == BASE_MENU_TEAM) {
                             if (node->garrison_count != 0) {
                                 snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
@@ -3441,7 +3441,7 @@ void map_input(void)
                             } else {
                                 snd_play(SE_ERROR);
                             }
-                        } else if (g->menu_kind == 1) {
+                        } else if (g->menu_kind == BASE_MENU_EQUIPMENT) {
                             if (node->garrison_count != 0 && g->mission != 0) {
                                 snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
@@ -3450,7 +3450,7 @@ void map_input(void)
                             } else {
                                 snd_play(SE_ERROR);
                             }
-                        } else if (g->menu_kind == 2) {
+                        } else if (g->menu_kind == BASE_MENU_REPLENISH) {
                             if (node->garrison_count != 0 && (node->facility[0] == 7 || node->facility[1] == 7)) {
                                 snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
@@ -3459,7 +3459,7 @@ void map_input(void)
                             } else {
                                 snd_play(SE_ERROR);
                             }
-                        } else if (g->menu_kind == 3) {
+                        } else if (g->menu_kind == BASE_MENU_TRADER) {
                             if (node->garrison_count != 0 && (node->event != 0 || node->facility[0] == 6 || node->facility[1] == 6)) {
                                 snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
@@ -3468,7 +3468,7 @@ void map_input(void)
                             } else {
                                 snd_play(SE_ERROR);
                             }
-                        } else if (g->menu_kind == 4) {
+                        } else if (g->menu_kind == BASE_MENU_HEALING) {
                             if (node->garrison_count != 0 && (node->facility[0] == 4 || node->facility[1] == 4)) {
                                 snd_play(SE_DECIDE);
                                 g->menu_alpha_a = 0;
@@ -4440,7 +4440,7 @@ void map_build_bases(void)
         g_map_nodes.node[i].heading = map_stage_nodes[g->stage][i].heading;
         g_map_nodes.node[i].type = map_stage_nodes[g->stage][i].type;
         g_map_nodes.node[i].owner = script->node[i].owner;
-        if (g_map_nodes.node[i].owner == 0) {
+        if (g_map_nodes.node[i].owner == MAP_OWNER_PLAYER) {
             g->player_node_mask |= 1 << i;
         }
         g_map_nodes.node[i].attitude = script->node[i].attitude;
@@ -4491,9 +4491,9 @@ void map_build_bases(void)
     g->hq_enemy = 0xFF;
     for (i = 0; i < 8; i++) {
         if (g_map_nodes.node[i].kind == 1) {
-            if (g_map_nodes.node[i].owner == 0) {
+            if (g_map_nodes.node[i].owner == MAP_OWNER_PLAYER) {
                 g->hq_player = i;
-            } else if (g_map_nodes.node[i].owner == 1) {
+            } else if (g_map_nodes.node[i].owner == MAP_OWNER_ENEMY) {
                 g->hq_enemy = i;
             }
         }
@@ -4709,7 +4709,7 @@ void map_units_upkeep(void)
                 if (g_map_units[s][i].respawn_timer != 0) {
                     g_map_units[s][i].respawn_timer--;
                 } else if (s == 0 && g->hq_player != 0xFF) {
-                    if (node_of(&g_map_units[MAP_SIDE_BASES][g->hq_player])->owner == 0) {
+                    if (node_of(&g_map_units[MAP_SIDE_BASES][g->hq_player])->owner == MAP_OWNER_PLAYER) {
                         g_map_units[s][i].base = g->hq_player;
                         map_unit_enter_base(s, i);
                         for (k = 0; k < 3; k++) {
@@ -4719,7 +4719,7 @@ void map_units_upkeep(void)
                         }
                         g_map_units[s][i].flags &= ~(1 << MAPUNIT_DEFEATED);
                     }
-                } else if (s == 1 && g->hq_enemy != 0xFF && node_of(&g_map_units[MAP_SIDE_BASES][g->hq_enemy])->owner == 1) {
+                } else if (s == 1 && g->hq_enemy != 0xFF && node_of(&g_map_units[MAP_SIDE_BASES][g->hq_enemy])->owner == MAP_OWNER_ENEMY) {
                     g_map_units[s][i].base = g->hq_enemy;
                     map_unit_enter_base(s, i);
                     for (k = 0; k < 3; k++) {
@@ -4934,7 +4934,7 @@ void map_enemy_ai(void)
                         idx = 0;
                         if (u->ai_state == 0) {
                             for (k = 0; k < g->node_count; k++) {
-                                if (node_of(&g_map_units[MAP_SIDE_BASES][k])->owner == 0) {
+                                if (node_of(&g_map_units[MAP_SIDE_BASES][k])->owner == MAP_OWNER_PLAYER) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k].x);
                                     if (best > d) {
                                         best = d;
@@ -4964,11 +4964,11 @@ void map_enemy_ai(void)
                         best = 10000.0f;
                         idx2 = 0;
                         if (u->ai_state == 0) {
-                            if (node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != 2) {
+                            if (node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != MAP_OWNER_NEUTRAL) {
                                 set_target(u, g_map_units[MAP_SIDE_BASES], 2, u->ai_target);
                             } else {
                                 for (k2 = 0; k2 < g->node_count; k2++) {
-                                    if (node_of(&g_map_units[MAP_SIDE_BASES][k2])->owner == 0) {
+                                    if (node_of(&g_map_units[MAP_SIDE_BASES][k2])->owner == MAP_OWNER_PLAYER) {
                                         d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k2].x);
                                         if (best > d) {
                                             best = d;
@@ -4998,9 +4998,9 @@ void map_enemy_ai(void)
                     best = 10000.0f;
                     idx3 = 0;
                     if (u->ai_state == 0) {
-                        if (node_of(&g_map_units[MAP_SIDE_BASES][u->base])->garrison_count > 1 && node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != 2) {
+                        if (node_of(&g_map_units[MAP_SIDE_BASES][u->base])->garrison_count > 1 && node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != MAP_OWNER_NEUTRAL) {
                             for (k3 = 0; k3 < g->node_count; k3++) {
-                                if (node_of(&g_map_units[MAP_SIDE_BASES][k3])->owner == 0) {
+                                if (node_of(&g_map_units[MAP_SIDE_BASES][k3])->owner == MAP_OWNER_PLAYER) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k3].x);
                                     if (best > d) {
                                         best = d;
@@ -5022,12 +5022,12 @@ void map_enemy_ai(void)
                     k2 = 0;
                     if (u->ai_state == 0) {
                         if (u->ai_target != u->base) {
-                            if (node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != 2) {
+                            if (node_of(&g_map_units[MAP_SIDE_BASES][u->ai_target])->owner != MAP_OWNER_NEUTRAL) {
                                 map_unit_leave_base(1, i, 2, u->ai_target);
                             }
                         } else {
                             for (k5 = 0; k5 < g->node_count; k5++) {
-                                if (node_of(&g_map_units[MAP_SIDE_BASES][k5])->owner == 0) {
+                                if (node_of(&g_map_units[MAP_SIDE_BASES][k5])->owner == MAP_OWNER_PLAYER) {
                                     d = vec_distance((Vec*) &u->x, (Vec*) &g_map_units[MAP_SIDE_BASES][k5].x);
                                     if (best > d) {
                                         best = d;
@@ -5621,9 +5621,9 @@ void map_cannon_update(void)
                         node_of(&g_map_units[MAP_SIDE_BASES][b])->timer[k]--;
                     } else {
                         owner = node_of(&g_map_units[MAP_SIDE_BASES][b])->owner;
-                        if (owner == 0) {
+                        if (owner == MAP_OWNER_PLAYER) {
                             n = g->enemy_units;
-                        } else if (owner == 1) {
+                        } else if (owner == MAP_OWNER_ENEMY) {
                             n = g->player_units;
                         }
                         for (i = 0; i < n; i++) {
@@ -5647,7 +5647,7 @@ void map_cannon_update(void)
                                     g->engage_side = 1 - owner;
                                     g->engage_target = i;
                                     g->flags |= 1;
-                                    if (owner == 1) {
+                                    if (owner == MAP_OWNER_ENEMY) {
                                         g->cannon_flags |= 0x800;
                                     }
                                     goto done;
@@ -7097,11 +7097,11 @@ void map_draw_base_status(u8 alpha)
             hud_draw_trail(&g->stat_trail);
         }
     }
-    if (MENU_NODE(base)->owner == 0) {
+    if (MENU_NODE(base)->owner == MAP_OWNER_PLAYER) {
         d.r = 0x10;
         d.g = 0x80;
         d.b = 0x10;
-    } else if (MENU_NODE(base)->owner == 1) {
+    } else if (MENU_NODE(base)->owner == MAP_OWNER_ENEMY) {
         d.r = 0x80;
         d.g = 0x10;
         d.b = 0x10;
@@ -8179,7 +8179,7 @@ void map_base_menu_init(void)
     g_map.menu_state = 0;
     g_map.unkC38 = 0;
     g_map.menu_flags = 0;
-    g_map.menu_kind = 0;
+    g_map.menu_kind = BASE_MENU_TEAM;
     g_map.menu_slot = 0;
     g_map.menu_item = 0;
     g_map.menu_mon = 1;
@@ -8470,11 +8470,11 @@ void map_draw_base_list(void)
     }
 
     /* owner colour of the header icon */
-    if (MENU_NODE(base)->owner == 0) {
+    if (MENU_NODE(base)->owner == MAP_OWNER_PLAYER) {
         d.r = 0x10;
         d.g = 0x80;
         d.b = 0x10;
-    } else if (MENU_NODE(base)->owner == 1) {
+    } else if (MENU_NODE(base)->owner == MAP_OWNER_ENEMY) {
         d.r = 0x80;
         d.g = 0x10;
         d.b = 0x10;
@@ -8717,7 +8717,7 @@ void map_draw_base_list(void)
         MAP_NUM_A(0, (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＣＯＭＭＥＮＴ");
         hud_draw_msg_wrapped(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->menu_base);
     }
-    if (MENU_NODE(base)->owner == 0) {
+    if (MENU_NODE(base)->owner == MAP_OWNER_PLAYER) {
         map_draw_base_menu();
         if (g->phase == MAP_PHASE_BASE_TEAM || g->phase == MAP_PHASE_BASE_REFILL_UNIT || g->phase == MAP_PHASE_BASE_HEAL_UNIT) {
             hud_draw_tile_cursor(1, g->list_x + 0xD, g->list_y + 0x60, 0x100, 0x60, g->list_alpha);
@@ -8837,21 +8837,21 @@ void map_draw_base_menu(void)
         g->menu_item = 0;
         g->menu_mon = 1;
         switch (g->menu_kind) {
-        case 0:
+        case BASE_MENU_TEAM:
             g->menu_state |= 0x200000;
             g->menu_state |= 0x400000;
             break;
-        case 1:
+        case BASE_MENU_EQUIPMENT:
             g->menu_state |= 0x200000;
             break;
-        case 2:
+        case BASE_MENU_REPLENISH:
             g->menu_state |= 0x200000;
             break;
-        case 3:
+        case BASE_MENU_TRADER:
             g->cursor.trail.color.a = 0;
             g->menu_state |= 0x200000;
             break;
-        case 4:
+        case BASE_MENU_HEALING:
             g->menu_state |= 0x200000;
             break;
         }
@@ -9247,7 +9247,7 @@ void map_draw_base_menu(void)
             }
         }
     }
-    if (g->menu_kind == 3) {
+    if (g->menu_kind == BASE_MENU_TRADER) {
         ui_draw_frame_alpha(1, 304.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_d);
         ui_draw_icon_alpha(0x41, 328.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_d);
         c.r = 0x80;
@@ -9262,7 +9262,7 @@ void map_draw_base_menu(void)
     } else {
         step_up_u8(&g->menu_alpha_d, 0x80, 0x10);
     }
-    if (g->menu_kind == 1 || (u8) (g->menu_kind - 2) <= 1 || g->menu_kind == 4) {
+    if (g->menu_kind == BASE_MENU_EQUIPMENT || (u8) (g->menu_kind - BASE_MENU_REPLENISH) <= 1 || g->menu_kind == BASE_MENU_HEALING) {
         ui_draw_frame_alpha(1, 464.0f, (f32) (g->win_y + 0xA4), 160.0f, 48.0f, g->menu_alpha_c);
         ui_draw_icon_alpha(0x49, 488.0f, (f32) (g->win_y + 0xBC), 32.0f, 32.0f, g->menu_alpha_c);
         gold = g->gold;
@@ -9746,7 +9746,7 @@ int map_engage_step(void)
                     BASE_NODE(a)->garrison_count--;
                     node = BASE_NODE(a);
                     if (node->garrison_count == 0) {
-                        node->owner = 1;
+                        node->owner = MAP_OWNER_ENEMY;
                         g_map_units[MAP_SIDE_BASES][a->base].ring_color = colors[1];
                         map_unit_enter_base(1, g->sel_enemy);
                         map_base_event(1, a->base);
@@ -9767,7 +9767,7 @@ int map_engage_step(void)
                         BASE_NODE(b)->garrison_count--;
                         node = BASE_NODE(b);
                         if (node->garrison_count == 0) {
-                            node->owner = 0;
+                            node->owner = MAP_OWNER_PLAYER;
                             g_map_units[MAP_SIDE_BASES][b->base].ring_color = colors[0];
                             map_unit_enter_base(0, g->sel_player);
                             map_base_event(0, b->base);
@@ -10027,7 +10027,7 @@ void map_draw_gauges(void)
         } else {
             step_down_u8(&g->gauge[0], 0, 0x10);
             step_down_u8(&g->gauge[1], 0, 0x10);
-            if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->pick_unit].data)->owner != 0) {
+            if (((MapNode*) g_map_units[MAP_SIDE_BASES][g->pick_unit].data)->owner != MAP_OWNER_PLAYER) {
                 step_down_u8(&g->gauge[2], 0, 0x10);
             } else {
                 step_up_u8(&g->gauge[2], 0x80, 0x10);
@@ -10410,7 +10410,7 @@ int map_push_units_apart(void)
     if (g->sel_node != 0xFF) {
         owner = ((MapNode*) g_map_units[MAP_SIDE_BASES][g->sel_node].data)->owner;
         switch (owner) {
-        case 0:
+        case MAP_OWNER_PLAYER:
             a = &g_map_units[MAP_SIDE_BASES][g->sel_node];
             dz = b->z - a->z;
             dx = b->x - a->x;
@@ -10429,7 +10429,7 @@ int map_push_units_apart(void)
             stack[0].side = MAP_SIDE_ENEMY;
             stack[0].idx = g->sel_enemy;
             break;
-        case 1:
+        case MAP_OWNER_ENEMY:
             b = &g_map_units[MAP_SIDE_BASES][g->sel_node];
             dz = a->z - b->z;
             dx = a->x - b->x;
