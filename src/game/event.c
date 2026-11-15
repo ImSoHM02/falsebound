@@ -1080,7 +1080,7 @@ int evt_run_cues(int i)
             return 0;
         }
         for (n = 0; n < 0x40; n++, cue++) {
-            if (cue->type == 0xF) {
+            if (cue->type == SND_CUE_END) {
                 break;
             }
             if (cue->anim == anim) {

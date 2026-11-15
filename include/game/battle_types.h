@@ -343,11 +343,11 @@ typedef struct BattleState {
     /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result; effect_slot_status / _result poll it); -1 at init */
     /* 0x3F4 */ s32 phase_scratch;     /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases,
-                                         the side whose information window is open (INFO), the flee chance in percent (battle_flee_roll),
+                                         the side whose information window is open (INFO), the flee chance in percent (battle_flee_roll), the God id of a summon (SK_SUMMON),
                                          battle_result's *out from RESULT on (1 both sides stand, -1 neither, 0 one) */
     /* 0x3F8 */ s32 phase_arg;         /* per-phase argument: the information window's monster 0..2, the Polymerization result
                                          (battle_side_combo / battle_pair_combo), the God summon's index god - 0xA1 + side * 3 */
-    /* 0x3FC */ u8 phase_mode;         /* per-phase byte: the target filter (BATTLE_FILTER_*) of the target phases, the ally
+    /* 0x3FC */ u8 phase_mode;         /* per-phase byte: the target filter (BATTLE_FILTER_*) of the target phases, the user
                                          of a Polymerization, the information window's page 0..2, the flee result (1 = fled) */
     /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (BATTLE_PHASE_INFO_DETAIL, up and down; cmenu_monster_msgs idx) */
     /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of battle_enter */

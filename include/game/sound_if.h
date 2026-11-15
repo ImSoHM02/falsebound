@@ -66,10 +66,13 @@
  */
 typedef struct SndCue {
     /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against battle_mon_cues's first argument; monster slots use 1 and 3, item slots 0 and 3), 0xF = unused */
-    /* 0x0 */ u16 mode : 2;  /* 1 / 2 restrict the cue to one value of a battle flag; 0 and 3 always fire */
+    /* 0x0 */ u16 mode : 2;  /* SND_CUE_MODE_*: 1 / 2 restrict the cue by arena; 0 and 3 always fire */
     /* 0x0 */ u16 anim : 10; /* animation (motion) id */
     /* 0x2 */ u16 sound;     /* 0x9000 | index of the sound in the actor's bank (the files hold 0x9000 to 0x9004); argument of snd_play_in_group */
 } SndCue;                    /* size 4 */
+#define SND_CUE_END 0xF              /* SndCue.type after the last cue of a slot */
+#define SND_CUE_MODE_NOT_SHORE 1     /* battle_mon_cues: plays in every arena but ARENA_SEA_SHORE */
+#define SND_CUE_MODE_SHORE 2         /* plays only in ARENA_SEA_SHORE */
 
 /* State of the interface layer, one instance at 0x801C1060 (.bss, 0x10018 bytes with the alignment padding). */
 typedef struct SndIfState {

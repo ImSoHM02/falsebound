@@ -1200,7 +1200,13 @@ A round starts with `battle_queue_build` building a turn queue (`order[6]`, entr
 sorted by an initiative value (`MonsterStats.initiative`, lower first; derived from the roster's `unk2`, lowered by terrain traits)
 jittered by +-25 percent. `battle_queue_next` hands out the next monster after ticking its status effects and clearing its guard. The
 master state machine is `battle_update`, driven by `BattleState.phase`: 0 init, 1 enter, 2-5 acting, 6-0xC command execution,
-0x10-0x12 computer player, 0x13-0x16 target choice, 0x17+ attack, 0x7E list open, 0x7F results, 0x80-0x83 result windows.
+0x10-0x12 computer player, 0x13-0x16 target choice, 0x17+ attack, 0x7D-0x7E information window, 0x7F results, 0x80-0x83 result windows
+(every value is named `BATTLE_PHASE_*` in `battle_types.h`). An action runs a start phase, then four or more steps: LOAD waits for
+its effect module, FX starts the effect and rolls the targets, RUN runs until the action's run function returns 1, END hands the turn on
+(back to phase 2). Special attack kind k starts at `0x1C + k` with its steps at `0x25 + 4k`; skill card effect e at `0x45 + e`, steps at
+`0x4E + 4e` (effects 6 and 7 have five and six steps from 0x66 and 0x6B). Flee, guard and wait (0xA-0xC) run four steps each from
+0x71, 0x75 and 0x79 (the middle ones pass straight on). `BattleState.phase_scratch`, `phase_arg` and `phase_mode` hold a different
+value in each phase group (their comments list them).
 
 The commands are in the table `battle_menu` (`0x8018C3E8`): A attack (costs 1 energy), Z special attack (2), X item (an equipped skill
 card, up to three), Y information, L flee, R guard and B wait. Each entry holds a Japanese name (strings from `0x8017A6EC`: こうげき,
@@ -1263,7 +1269,7 @@ the combiners. The three Egyptian Gods (`0xA1-0xA3`) are summoned the same way (
 `chance = clamp(50 + 20 * E + sum over own living monsters of (255 - initiative) - sum over enemy living monsters of (255 - initiative), 0, 100)`
 
 where `E` is the fleeing monster's energy (0..12). The 50 and 20 are literals in `battle_turn_step` phase 0xA (`bm->energy * 0x14 + 0x32`
-into `unk3F4`; the same step then sets that monster's energy to 0, so fleeing uses up all of it), the 255 is a literal in
+into `phase_scratch`; the same step then sets that monster's energy to 0, so fleeing uses up all of it), the 255 is a literal in
 `battle_flee_roll`, and `initiative` is `MonsterStats.initiative` (lower is faster, so faster monsters count more). "Living" is
 `battle_mon_is_alive` (hp not 0); energy does not matter for the other monsters. The roll is `chance > (s32)(100 * HSD_Rand() / 65536)`, a
 number 0..99, so the chance is exactly `chance` percent and 100 always succeeds. With equal monsters on both sides, 3 or more energy
@@ -1282,7 +1288,7 @@ so a battle can end with the foe still alive. Score and experience are collected
 (90-step counters). A monster's rating, `((roster ATK + DEF) / 50) * (level * 8 + 100) / 100`, feeds both.
 
 The result stays readable after the battle (2026-11-02): `g_battle.winner` (`battle_get_winner`: side 0, side 1, or 2 for a draw),
-`unk3F4` (0 a side was wiped out, 1 both sides alive and decided by score, -1 no monster alive), and each side's `fled` and `score` hold
+`phase_scratch` (0 a side was wiped out, 1 both sides alive and decided by score, -1 no monster alive), and each side's `fled` and `score` hold
 until the next `battle_enter`. Phase 0x83 pops the scene; battles pushed one after another from the debug menu's root (scene -1) run back
 to back. Waiting costs no energy: `battle_can_continue` needs only one monster with energy of at least 1, so a battle in which every turn
 is a wait never ends (the computer player waits 1 turn in 12).
@@ -1290,7 +1296,7 @@ is a wait never ends (the computer player waits 1 turn in 12).
 **The result phases** (`battle_update`, read from the code 2026-11-03):
 
 - **0x7F** (one tick): in scene 8 (the debug preview) it pops the scene at once. Otherwise `battle_result` sets `winner` and `out`
-  (stored in `unk3F4` at the end of the tick), then side 0's bookkeeping, all on the army-slot copies: on a side-0 win marshal
+  (stored in `phase_scratch` at the end of the tick), then side 0's bookkeeping, all on the army-slot copies: on a side-0 win marshal
   experience +20, +10 more and a 30-tick longer wait on a wipe-out, +20 when every side-0 monster has full HP, +20 on a win by score
   with side 0's score at least half side 1's, energy left * 5, the enemy marshal's level lead, and (enemy rating sum - own) / 50;
   `battle_affinity_drift(0, i, 1, 1)` for the living monsters (this one writes the `MonsterRoster` and `MarshalRec` affinities
@@ -1303,7 +1309,7 @@ is a wait never ends (the computer player waits 1 turn in 12).
   lost, 0xD draw); `battle_exp_catch_up` for both sides; the counters' start values for both sides (`roster_before`, `marshal`, the
   90-step `exp_step`s, 3.6 "Battle bookkeeping"); sound `0x1039` (fades the battle music out); phase 0x81.
 - **0x81**: waits until no popup is running, then the jingle, always from side 0's view: `0x8700` + `0x8701` + `0x103A` when the
-  battle was decided by score or no monster is alive (`unk3F4` not 0, whoever won), `0x8704` + `0x8705` + `0x1041` when side 0 won by
+  battle was decided by score or no monster is alive (`phase_scratch` not 0, whoever won), `0x8704` + `0x8705` + `0x1041` when side 0 won by
   wiping the enemy out (the pair the map plays for a won mission), `0x8702` + `0x8703` + `0x103A` when side 0 lost that way; then
   0x82 in the same tick.
 - **0x82**: side 0's experience windows (`battle_draw_hud` draws them while `hud_40A` is not 0: the marshal's at (0xE0, 0x54), the
@@ -1315,7 +1321,7 @@ is a wait never ends (the computer player waits 1 turn in 12).
 - **0x83**: waits 60 ticks, then `scene_request_pop`. It is the only phase that leaves the battle.
 
 So skipping 0x82 (the PC build's `battle_skip_results_hook`, which goes from 0x81 to 0x83 once the popups are done) leaves the
-winner, `unk3F4`, the scores, the music fade and the popups as they are, and the battle ends the normal way 60 ticks later. It drops
+winner, `phase_scratch`, the scores, the music fade and the popups as they are, and the battle ends the normal way 60 ticks later. It drops
 the jingle, the windows, the save records' new experience and level-ups (with their `HSD_Rand` draws) and the hand's result
 animation; the army-slot experience and the 0x7F affinity drift are still applied. The fixed parts of the result phases' length (code): 0x7F one tick, 0x80 a 30-tick wait (60 after a wipe-out) plus its own tick, 0x83 60 ticks plus the tick that pops the scene; 0x81 lasts as long as the result popups (spawned with a 30-tick delay, 10 ticks of age and 10 of hold), and 0x82 as long as the experience counters (an 8-tick fade-in, then up to 90 steps). Low-level battles tend to end on score: at levels 1-5 (the y01 army
 against its enemy unit 0, both sides played by the computer) every test battle ended out of energy with every monster alive.
@@ -1464,7 +1470,7 @@ view: each draw queues a box that moves from `hud_rect` to the new frame (a mons
 `battle_turn_step` seeds it with the tile of the monster whose info opens. While a target is chosen (phases 0x15 and
 0x16) left and right step the camera through the groups of pickable monsters (`cam_pos_idx[2]`, `cam_pos_idx[3]`). Y in the command menu opens
 the monsters' info (phase 9, then 0x7D): the Team Make Up detail window on the left, the three monsters of one side in tiles at the
-bottom (left and right pick one, `unk3F8`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
+bottom (left and right pick one, `phase_arg`; Y flips to the other side; L and R change the window's page, `unk3FC`), A in 0x7E shows
 the page's rows (up and down pick one, `info_row`), B goes back. A lunge follows the monster's animation window
 (`MonsterDef.anim_win`, `battle_mon_lunge`). Damage numbers (18 `BattlePopup`s) count up and fade. At the
 result (`battle_update` phase 0x80) every living monster gets a result popup of kind 0xB (its side won), 0xC (lost) or 0xD (draw). Sound cue slots and banks (id + 1)
@@ -1481,7 +1487,7 @@ name, special attack, card or message 0x43) is centred over the acting monster's
 banner follows the top row's slide. The score is drawn only in the START summary (`battle_draw_summary`, while START is held): side 0
 in the left column, side 1 in the right (`x + side * 0xA0`), each with its marshal's portrait (or the first monster's) and `score_shown`,
 emblem 0x47 between them. The other HUD pieces have fixed places (the command rows at (0x1D0, 0x80), the info view) or follow the 3D
-view (target markers, popups); the info view's selection frame is coloured by the side shown (`unk3F4`), not placed by it. None of
+view (target markers, popups); the info view's selection frame is coloured by the side shown (`phase_scratch`), not placed by it. None of
 these draw functions writes battle state. The PC build's `battle_view_side_hook` swaps the two sides' places in all of them (plates,
 status strip, banner, summary columns), so the second player sees its own plates at the bottom.
 

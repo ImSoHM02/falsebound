@@ -170,15 +170,22 @@ static const u8 battle_hud_slot[4] = { 1, 0, 2, 0 };
 
 /* Monster pairs that make a combination (two monster ids, the combination that results), battle_pair_combo. */
 static const u8 battle_combo_pair[9][3] = {
-    { 0x0C, 0x13, 0x0F }, { 0x52, 0x06, 0x07 }, { 0x06, 0x0B, 0x09 }, { 0x35, 0x05, 0x0E }, { 0x41, 0x4A, 0x45 },
-    { 0x86, 0x6E, 0x87 }, { 0x50, 0x4F, 0x4E }, { 0x12, 0x1E, 0x1C }, { 0x4C, 0xB0, 0x4D },
+    { 0x0C, 0x13, 0x0F }, /* Baby Dragon + Time Wizard: Thousand Dragon */
+    { 0x52, 0x06, 0x07 }, /* Summoned Skull + Red-Eyes B. Dragon: B. Skull Dragon */
+    { 0x06, 0x0B, 0x09 }, /* Red-Eyes B. Dragon + Meteor Dragon: Meteor B. Dragon */
+    { 0x35, 0x05, 0x0E }, /* Gaia The Fierce Knight + Curse of Dragon: Gaia the Dragon Champion */
+    { 0x41, 0x4A, 0x45 }, /* Battle Ox + Mystic Horseman: Rabid Horseman */
+    { 0x86, 0x6E, 0x87 }, /* Thunder Dragon + Two-Headed King Rex: Twin-Headed Thunder Dragon */
+    { 0x50, 0x4F, 0x4E }, /* Wing Eagle + Mavelus: Crimson Sunbird */
+    { 0x12, 0x1E, 0x1C }, /* Mystical Elf + Dark Elf: Cosmo Queen */
+    { 0x4C, 0xB0, 0x4D }, /* Gazelle the King of Mythical Beasts + Berfomet: Chimera the Flying Mythical Beast */
 };
 
 /* Monster trios that make a combination (three monster ids, the combination that results), battle_side_combo. */
 static const u8 battle_combo_trio[3][4] = {
-    { 0x00, 0xAC, 0xAD, 0x02 },
-    { 0x85, 0x24, 0x8C, 0x30 },
-    { 0x9A, 0x9B, 0x9C, 0xA0 },
+    { 0x00, 0xAC, 0xAD, 0x02 }, /* the three Blue-Eyes White Dragons: Blue-Eyes Ultimate Dragon */
+    { 0x85, 0x24, 0x8C, 0x30 }, /* Sanga of the Thunder, Kazejin, Suijin: Gate Guardian */
+    { 0x9A, 0x9B, 0x9C, 0xA0 }, /* Alpha, Beta, Gamma The Magnet Warrior: Valkyrion the Magna Warrior */
 };
 
 static const u8 effect_rodata_head[0x6C] = {
@@ -552,7 +559,7 @@ void battle_build_arena(s32 arena_id, s32 story)
         model_set_fog(i, has_a);
         model_set_user_flag(i, has_b);
     }
-    if (arena_id == 0xE || arena_id == 0x11 || arena_id == 0x12) {
+    if (arena_id == ARENA_GOD_ENEMY || arena_id == ARENA_GOD_PLAYER || arena_id == ARENA_GOD_BOTH) {
         static const BattleStatusTint tint[2][3][2] = {
             {
                 { { 4, { 0, 0, 0 }, 0 }, { 4, { 0, 0, 0 }, 0 } },
@@ -566,7 +573,7 @@ void battle_build_arena(s32 arena_id, s32 story)
             },
         };
         for (i = 0; i < 2; i++) {
-            tp = &tint[arena_id == 0x12][story][i];
+            tp = &tint[arena_id == ARENA_GOD_BOTH][story][i];
             model_set_color_b(i + 0x14, tp->blend, (GXColor*) tp->rgb);
         }
     }
@@ -636,23 +643,23 @@ void battle_cam_setup(void)
         Vec c = { 0.0f, 15.0f, 0.0f };
         b->cam_center = c;
     }
-    if (b->arena == 0xE || b->arena == 0x11 || b->arena == 0x12) {
+    if (b->arena == ARENA_GOD_ENEMY || b->arena == ARENA_GOD_PLAYER || b->arena == ARENA_GOD_BOTH) {
         switch (b->arena) {
-        case 0xE:
+        case ARENA_GOD_ENEMY:
             b->cam_min = 220.0f;
             {
                 Vec c = { 0.0f, 60.0f, -60.0f };
                 b->cam_center = c;
             }
             break;
-        case 0x11:
+        case ARENA_GOD_PLAYER:
             b->cam_min = 220.0f;
             {
                 Vec c = { 0.0f, 60.0f, 60.0f };
                 b->cam_center = c;
             }
             break;
-        case 0x12:
+        case ARENA_GOD_BOTH:
             b->cam_min = 500.0f;
             {
                 Vec c = { 0.0f, 95.0f, 0.0f };
@@ -4206,18 +4213,18 @@ s32 battle_mon_cues(s32 trigger, s32 side, s32 mon)
         return 0;
     }
     for (i = 0; i < 0x40; i++, cue++) {
-        if (cue->type == 0xF) {
+        if (cue->type == SND_CUE_END) {
             break;
         }
         if (cue->type == trigger && cue->anim == anim) {
             switch (cue->mode) {
-            case 1:
-                if (b->arena == 2) {
+            case SND_CUE_MODE_NOT_SHORE:
+                if (b->arena == ARENA_SEA_SHORE) {
                     continue;
                 }
                 break;
-            case 2:
-                if (b->arena != 2) {
+            case SND_CUE_MODE_SHORE:
+                if (b->arena != ARENA_SEA_SHORE) {
                     continue;
                 }
                 break;
@@ -4246,7 +4253,7 @@ s32 battle_skill_cues(s32 side, s32 mon, s32 skill)
         return 0;
     }
     for (i = 0; i < 0x40; i++, cue++) {
-        if (cue->type == 0xF) {
+        if (cue->type == SND_CUE_END) {
             break;
         }
         if (cue->anim == anim) {
@@ -6831,10 +6838,11 @@ void battle_fx_summon(int side, s32 mon)
         model_set_alpha(battle_mon_model_slot(side2, mon2), (u8) a);
     }
     if (n != 0) {
-        b->arena = (side == 0) ? 0x11 : 0xE;
+        b->arena = (side == 0) ? ARENA_GOD_PLAYER : ARENA_GOD_ENEMY;
         if (b->side[side ^ 1].monster[mon].slot != NULL) {
+            /* the other side has a God (0xA1-0xA3): it takes its alternate form, id + 0x13 */
             if (b->side[side ^ 1].monster[mon].slot->id >= 0xA1 && b->side[side ^ 1].monster[mon].slot->id <= 0xA3) {
-                b->arena = 0x12;
+                b->arena = ARENA_GOD_BOTH;
                 b->side[side ^ 1].monster[mon].slot->id = b->side[side ^ 1].monster[mon].slot->id + 0x13;
                 b->side[side ^ 1].monster[mon].slot->def = monster_def_get(b->side[side ^ 1].monster[mon].slot->id);
                 id += 0x13;
