@@ -13,19 +13,19 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
     static const GfxUV uv1 = { 1.0f, 0.0f };
     static const GfxUV uv2 = { 1.0f, 1.0f };
     static const GfxUV uv3 = { 0.0f, 1.0f };
-    FxQuad1C q;
-    Mtx mv;
+    FxQuad1C quad;
+    Mtx model_view;
     Mtx view;
-    Mtx cam;
+    Mtx bill_mtx;
     Vec tv;
-    Vec c[4];
+    Vec corners[4];
     f32 depth[4];
     Vec t3;
     s32 i;
     s32 tick;
     f32 sz;
     f32 k;
-    f32 f;
+    f32 ease;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -47,11 +47,11 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
         d->vel.y = d->vel.y + d->accel;
         if (d->flags & 2) {
             k = 180.0f / (f32)d->life_max;
-            f = (f32)cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f);
-            f = 0.5f * (d->wave + f);
-            d->pos.x = d->pos.x + d->vel.x * f;
-            d->pos.y = d->pos.y + d->vel.y * f;
-            d->pos.z = d->pos.z + d->vel.z * f;
+            ease = (f32)cos(3.14159274f * (k * (f32)(d->life_max - d->life)) / 180.0f);
+            ease = 0.5f * (d->wave + ease);
+            d->pos.x = d->pos.x + d->vel.x * ease;
+            d->pos.y = d->pos.y + d->vel.y * ease;
+            d->pos.z = d->pos.z + d->vel.z * ease;
         } else {
             d->pos.x = d->pos.x + d->vel.x;
             d->pos.y = d->pos.y + d->vel.y;
@@ -75,69 +75,69 @@ static s32 fx_bounce_step(FxBounce* d, GfxOT* ot, s32 count)
         }
         sz = d->size;
         d->size = sz + d->dsize;
-        cam_get_billboard_mtx(cam);
-        math_mtx_translate_apply(cam, &d->pos);
-        PSMTXConcat(view, cam, mv);
-        q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
-        q.hdr.tag = 0x70;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9D9D9D9DBull;
-        q.hdr.next = NULL;
-        prim_set_tex(&q.hdr, d->tex, 0, 0, 0, 1, 1);
-        q.v[0].uv = uv0;
-        q.v[1].uv = uv1;
-        q.v[2].uv = uv2;
-        q.v[3].uv = uv3;
-        prim_set_blend_mode(&q.hdr, d->blend);
-        prim_set_mtx(&q.hdr, 1);
-        q.hdr.flags |= 0x40000;
-        q.color = d->color;
+        cam_get_billboard_mtx(bill_mtx);
+        math_mtx_translate_apply(bill_mtx, &d->pos);
+        PSMTXConcat(view, bill_mtx, model_view);
+        quad.hdr.flags = 0x806;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tag = 0x70;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+        quad.hdr.next = NULL;
+        prim_set_tex(&quad.hdr, d->tex, 0, 0, 0, 1, 1);
+        quad.v[0].uv = uv0;
+        quad.v[1].uv = uv1;
+        quad.v[2].uv = uv2;
+        quad.v[3].uv = uv3;
+        prim_set_blend_mode(&quad.hdr, d->blend);
+        prim_set_mtx(&quad.hdr, 1);
+        quad.hdr.flags |= 0x40000;
+        quad.color = d->color;
         if (!(d->flags & 0x40)) {
             if (d->life < 4) {
-                q.color.a = (d->color.a >> 2) * d->life;
+                quad.color.a = (d->color.a >> 2) * d->life;
             }
         }
         sz = d->size;
-        c[1].x = c[2].x = sz;
-        c[0].x = c[3].x = -sz;
-        c[0].y = c[1].y = sz;
-        c[2].y = c[3].y = -sz;
-        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (math_prim_to_view(c, mv, &q.hdr, depth) == 0) {
+        corners[1].x = corners[2].x = sz;
+        corners[0].x = corners[3].x = -sz;
+        corners[0].y = corners[1].y = sz;
+        corners[2].y = corners[3].y = -sz;
+        corners[0].z = corners[1].z = corners[2].z = corners[3].z = 0.0f;
+        if (math_prim_to_view(corners, model_view, &quad.hdr, depth) == 0) {
             continue;
         }
         switch ((d->flags >> 4) & 3) {
         case 1: {
-            tv = q.v[3].pos;
-            q.v[3].pos = q.v[2].pos;
-            q.v[2].pos = q.v[1].pos;
-            q.v[1].pos = q.v[0].pos;
-            q.v[0].pos = tv;
+            tv = quad.v[3].pos;
+            quad.v[3].pos = quad.v[2].pos;
+            quad.v[2].pos = quad.v[1].pos;
+            quad.v[1].pos = quad.v[0].pos;
+            quad.v[0].pos = tv;
             break;
         }
         case 2: {
             Vec t1;
             Vec t0;
 
-            t0 = q.v[0].pos;
-            q.v[0].pos = q.v[2].pos;
-            q.v[2].pos = t0;
-            t1 = q.v[1].pos;
-            q.v[1].pos = q.v[3].pos;
-            q.v[3].pos = t1;
+            t0 = quad.v[0].pos;
+            quad.v[0].pos = quad.v[2].pos;
+            quad.v[2].pos = t0;
+            t1 = quad.v[1].pos;
+            quad.v[1].pos = quad.v[3].pos;
+            quad.v[3].pos = t1;
             break;
         }
         case 3: {
-            t3 = q.v[0].pos;
-            q.v[0].pos = q.v[1].pos;
-            q.v[1].pos = q.v[2].pos;
-            q.v[2].pos = q.v[3].pos;
-            q.v[3].pos = t3;
+            t3 = quad.v[0].pos;
+            quad.v[0].pos = quad.v[1].pos;
+            quad.v[1].pos = quad.v[2].pos;
+            quad.v[2].pos = quad.v[3].pos;
+            quad.v[3].pos = t3;
             break;
         }
         }
-        gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+        gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
     }
     return 1;
 }

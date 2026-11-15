@@ -23,11 +23,11 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     static const GfxUV d1 = { 1.0f, 0.0f };
     static const GfxUV d2 = { 1.0f, 0.5f };
     static const GfxUV d3 = { 0.75f, 0.5f };
-    FxQuad1C q;
-    Mtx mm;
+    FxQuad1C quad;
+    Mtx model_view;
     Mtx view;
-    Mtx cam;
-    Vec c[4];
+    Mtx bill_mtx;
+    Vec corners[4];
     Vec t;
     f32 depth[4];
     Vec t3;
@@ -39,8 +39,8 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
     s32 age;
     f32 sz;
     f32 k;
-    f32 w;
-    f32 cv;
+    f32 ease;
+    f32 wave_cos;
 
     cam_copy_view_mtx(view);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x37);
@@ -63,11 +63,11 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         f->vel.y = f->vel.y + f->accel;
         if (f->flags & 8) {
             k = 180.0f / (f32)f->life_max;
-            cv = cos(3.14159274f * (k * (f32)(f->life_max - f->life)) / 180.0f);
-            w = 0.5f * (f->wave + cv);
-            f->pos.x = f->pos.x + f->vel.x * w;
-            f->pos.y = f->pos.y + f->vel.y * w;
-            f->pos.z = f->pos.z + f->vel.z * w;
+            wave_cos = cos(3.14159274f * (k * (f32)(f->life_max - f->life)) / 180.0f);
+            ease = 0.5f * (f->wave + wave_cos);
+            f->pos.x = f->pos.x + f->vel.x * ease;
+            f->pos.y = f->pos.y + f->vel.y * ease;
+            f->pos.z = f->pos.z + f->vel.z * ease;
         } else {
             f->pos.x = f->pos.x + f->vel.x;
             f->pos.y = f->pos.y + f->vel.y;
@@ -84,87 +84,87 @@ static s32 fx_flips_step(FxFlip* f, GfxOT* ot, s32 count)
         }
         sz = f->size;
         f->size = sz + f->dsize;
-        cam_get_billboard_mtx(cam);
-        math_mtx_translate_apply(cam, &f->pos);
-        PSMTXConcat(view, cam, mm);
+        cam_get_billboard_mtx(bill_mtx);
+        math_mtx_translate_apply(bill_mtx, &f->pos);
+        PSMTXConcat(view, bill_mtx, model_view);
         age = f->life_max - f->life;
-        q.hdr.flags = 0x806;
-        q.hdr.count_m1 = 3;
-        q.hdr.tag = 0x70;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9D9D9D9DBull;
-        q.hdr.next = NULL;
-        prim_set_mtx(&q.hdr, 1);
-        q.hdr.flags |= 0x40000;
-        prim_set_blend_mode(&q.hdr, 1);
-        prim_set_tex(&q.hdr, tex, 0, 0, 0, 1, 1);
+        quad.hdr.flags = 0x806;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tag = 0x70;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+        quad.hdr.next = NULL;
+        prim_set_mtx(&quad.hdr, 1);
+        quad.hdr.flags |= 0x40000;
+        prim_set_blend_mode(&quad.hdr, 1);
+        prim_set_tex(&quad.hdr, tex, 0, 0, 0, 1, 1);
         switch (age & 3) {
         case 0:
-            q.v[0].uv = a0;
-            q.v[1].uv = a1;
-            q.v[2].uv = a2;
-            q.v[3].uv = a3;
+            quad.v[0].uv = a0;
+            quad.v[1].uv = a1;
+            quad.v[2].uv = a2;
+            quad.v[3].uv = a3;
             break;
         case 1:
-            q.v[0].uv = b0;
-            q.v[1].uv = b1;
-            q.v[2].uv = b2;
-            q.v[3].uv = b3;
+            quad.v[0].uv = b0;
+            quad.v[1].uv = b1;
+            quad.v[2].uv = b2;
+            quad.v[3].uv = b3;
             break;
         case 2:
-            q.v[0].uv = c0;
-            q.v[1].uv = c1;
-            q.v[2].uv = c2;
-            q.v[3].uv = c3;
+            quad.v[0].uv = c0;
+            quad.v[1].uv = c1;
+            quad.v[2].uv = c2;
+            quad.v[3].uv = c3;
             break;
         case 3:
-            q.v[0].uv = d0;
-            q.v[1].uv = d1;
-            q.v[2].uv = d2;
-            q.v[3].uv = d3;
+            quad.v[0].uv = d0;
+            quad.v[1].uv = d1;
+            quad.v[2].uv = d2;
+            quad.v[3].uv = d3;
             break;
         }
-        q.color = f->color;
+        quad.color = f->color;
         if (!(f->flags & 0x40)) {
             if (f->life < 4) {
-                q.color.a = (f->color.a >> 2) * f->life;
+                quad.color.a = (f->color.a >> 2) * f->life;
             }
         }
         if ((f->flags & 4) && (f->life & 1)) {
-            q.color.a = f->color.a >> 1;
+            quad.color.a = f->color.a >> 1;
         }
         sz = f->size;
-        c[1].x = c[2].x = sz;
-        c[0].x = c[3].x = -sz;
-        c[0].y = c[1].y = sz;
-        c[2].y = c[3].y = -sz;
-        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
+        corners[1].x = corners[2].x = sz;
+        corners[0].x = corners[3].x = -sz;
+        corners[0].y = corners[1].y = sz;
+        corners[2].y = corners[3].y = -sz;
+        corners[0].z = corners[1].z = corners[2].z = corners[3].z = 0.0f;
+        if (math_prim_to_view(corners, model_view, &quad.hdr, depth) != 0) {
             switch ((f->flags >> 4) & 3) {
             case 1:
-                t = q.v[3].pos;
-                q.v[3].pos = q.v[2].pos;
-                q.v[2].pos = q.v[1].pos;
-                q.v[1].pos = q.v[0].pos;
-                q.v[0].pos = t;
+                t = quad.v[3].pos;
+                quad.v[3].pos = quad.v[2].pos;
+                quad.v[2].pos = quad.v[1].pos;
+                quad.v[1].pos = quad.v[0].pos;
+                quad.v[0].pos = t;
                 break;
             case 2:
-                t0 = q.v[0].pos;
-                q.v[0].pos = q.v[2].pos;
-                q.v[2].pos = t0;
-                t1 = q.v[1].pos;
-                q.v[1].pos = q.v[3].pos;
-                q.v[3].pos = t1;
+                t0 = quad.v[0].pos;
+                quad.v[0].pos = quad.v[2].pos;
+                quad.v[2].pos = t0;
+                t1 = quad.v[1].pos;
+                quad.v[1].pos = quad.v[3].pos;
+                quad.v[3].pos = t1;
                 break;
             case 3:
-                t3 = q.v[0].pos;
-                q.v[0].pos = q.v[1].pos;
-                q.v[1].pos = q.v[2].pos;
-                q.v[2].pos = q.v[3].pos;
-                q.v[3].pos = t3;
+                t3 = quad.v[0].pos;
+                quad.v[0].pos = quad.v[1].pos;
+                quad.v[1].pos = quad.v[2].pos;
+                quad.v[2].pos = quad.v[3].pos;
+                quad.v[3].pos = t3;
                 break;
             }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
     return 1;
