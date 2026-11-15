@@ -20,77 +20,77 @@ typedef struct FxTrailDrawScratch {
 
 static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDrawScratch* s)
 {
-    FxQuadCP q;
+    FxQuadCP quad;
     Vec sv[4][4];
     Vec out[16];
-    Vec a;
-    Vec b;
+    Vec end_a;
+    Vec end_b;
     f32 depth[2];
     s32 j;
     s32 i;
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     for (i = 0; i < 32; i++) {
-        b = w->h[i + 1];
-        a = w->h[i];
-        w->ok[i] = fx_ribbon_quads_n1(out, &a, &b, s->width[i], s->width[i + 1], w->kr);
+        end_b = w->h[i + 1];
+        end_a = w->h[i];
+        w->ok[i] = fx_ribbon_quads_n1(out, &end_a, &end_b, s->width[i], s->width[i + 1], w->kr);
         for (j = 0; j < 4; j++) {
             if (j < 2) {
-                q.v[0].color.r = w->col[0][1];
-                q.v[0].color.g = w->col[1][1];
-                q.v[0].color.b = w->col[2][1];
-                q.v[0].color.a = w->col[3][1];
-                q.v[1].color.r = w->col[0][0];
-                q.v[1].color.g = w->col[1][0];
-                q.v[1].color.b = w->col[2][0];
-                q.v[1].color.a = w->col[3][0];
-                q.v[2].color.r = w->col[0][0];
-                q.v[2].color.g = w->col[1][0];
-                q.v[2].color.b = w->col[2][0];
-                q.v[2].color.a = w->col[3][0];
-                q.v[3].color.r = w->col[0][1];
-                q.v[3].color.g = w->col[1][1];
-                q.v[3].color.b = w->col[2][1];
-                q.v[3].color.a = w->col[3][1];
+                quad.v[0].color.r = w->col[0][1];
+                quad.v[0].color.g = w->col[1][1];
+                quad.v[0].color.b = w->col[2][1];
+                quad.v[0].color.a = w->col[3][1];
+                quad.v[1].color.r = w->col[0][0];
+                quad.v[1].color.g = w->col[1][0];
+                quad.v[1].color.b = w->col[2][0];
+                quad.v[1].color.a = w->col[3][0];
+                quad.v[2].color.r = w->col[0][0];
+                quad.v[2].color.g = w->col[1][0];
+                quad.v[2].color.b = w->col[2][0];
+                quad.v[2].color.a = w->col[3][0];
+                quad.v[3].color.r = w->col[0][1];
+                quad.v[3].color.g = w->col[1][1];
+                quad.v[3].color.b = w->col[2][1];
+                quad.v[3].color.a = w->col[3][1];
             } else {
-                q.v[0].color.r = w->col[0][1];
-                q.v[0].color.g = w->col[1][1];
-                q.v[0].color.b = w->col[2][1];
-                q.v[0].color.a = 0;
-                q.v[1].color.r = w->col[0][1];
-                q.v[1].color.g = w->col[1][1];
-                q.v[1].color.b = w->col[2][1];
-                q.v[1].color.a = w->col[3][1];
-                q.v[2].color.r = w->col[0][1];
-                q.v[2].color.g = w->col[1][1];
-                q.v[2].color.b = w->col[2][1];
-                q.v[2].color.a = w->col[3][1];
-                q.v[3].color.r = w->col[0][1];
-                q.v[3].color.g = w->col[1][1];
-                q.v[3].color.b = w->col[2][1];
-                q.v[3].color.a = 0;
+                quad.v[0].color.r = w->col[0][1];
+                quad.v[0].color.g = w->col[1][1];
+                quad.v[0].color.b = w->col[2][1];
+                quad.v[0].color.a = 0;
+                quad.v[1].color.r = w->col[0][1];
+                quad.v[1].color.g = w->col[1][1];
+                quad.v[1].color.b = w->col[2][1];
+                quad.v[1].color.a = w->col[3][1];
+                quad.v[2].color.r = w->col[0][1];
+                quad.v[2].color.g = w->col[1][1];
+                quad.v[2].color.b = w->col[2][1];
+                quad.v[2].color.a = w->col[3][1];
+                quad.v[3].color.r = w->col[0][1];
+                quad.v[3].color.g = w->col[1][1];
+                quad.v[3].color.b = w->col[2][1];
+                quad.v[3].color.a = 0;
             }
-            math_prim_to_view(&out[j * 4], host->view, &q.hdr, depth);
+            math_prim_to_view(&out[j * 4], host->view, &quad.hdr, depth);
             if (i > 0 && w->ok[i - 1] != 0) {
-                q.v[0].pos = sv[j][3];
-                q.v[1].pos = sv[j][2];
+                quad.v[0].pos = sv[j][3];
+                quad.v[1].pos = sv[j][2];
             }
-            sv[j][0] = q.v[0].pos;
-            sv[j][1] = q.v[1].pos;
-            sv[j][2] = q.v[2].pos;
-            sv[j][3] = q.v[3].pos;
+            sv[j][0] = quad.v[0].pos;
+            sv[j][1] = quad.v[1].pos;
+            sv[j][2] = quad.v[2].pos;
+            sv[j][3] = quad.v[3].pos;
             if (w->ok[i] != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

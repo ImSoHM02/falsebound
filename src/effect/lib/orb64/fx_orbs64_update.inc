@@ -8,8 +8,8 @@
 static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
-    FxOrb64Scratch sb;
-    FxOrb64Scratch* sp = &sb;
+    FxOrb64Scratch scratch;
+    FxOrb64Scratch* scratch_p = &scratch;
     HSD_LightPointDesc desc;
     GXColor col;
     s32 i;
@@ -19,21 +19,21 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
     w->c14 = ctl->src;
     w->c2c = ctl->p20;
     if (w->stage < 2) {
-        sb.org = w->c14;
-        sb.org2 = w->c20;
+        scratch.org = w->c14;
+        scratch.org2 = w->c20;
     } else {
-        sb.org = w->c2c;
-        sb.org2 = w->c2c;
+        scratch.org = w->c2c;
+        scratch.org2 = w->c2c;
     }
-    sb.org = w->c2c;
-    sb.org.y = 0.0f;
-    fx_orbs64_place_a(ctl, w, sp);
-    fx_orbs64_place_b(ctl, w, sp);
+    scratch.org = w->c2c;
+    scratch.org.y = 0.0f;
+    fx_orbs64_place_a(ctl, w, scratch_p);
+    fx_orbs64_place_b(ctl, w, scratch_p);
     for (i = 0; i < ctl->nb; i++) {
-        sb.org = w->bpos[i];
-        sb.org.y = 0.0f;
-        fx_orbs64_draw_a(ctl, w, sp);
-        fx_orbs64_draw_b(ctl, w, sp);
+        scratch.org = w->bpos[i];
+        scratch.org.y = 0.0f;
+        fx_orbs64_draw_a(ctl, w, scratch_p);
+        fx_orbs64_draw_b(ctl, w, scratch_p);
     }
     if (w->stage < 0x10000) {
         desc = desc_tpl;
@@ -74,7 +74,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         if (w->prog1[i] >= 0x4000) {
             if (w->stage < 0xFFFF) {
                 w->prog1[i] -= 0x4000;
-                w->org1[i] = sb.org;
+                w->org1[i] = scratch.org;
             } else {
                 w->prog1[i] = 0x4000;
             }
@@ -85,7 +85,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         if (w->prog2[i] >= 0x4000) {
             if (w->stage < 0xFFFF) {
                 w->prog2[i] -= 0x4000;
-                w->org2[i] = sb.org;
+                w->org2[i] = scratch.org;
             } else {
                 w->prog2[i] = 0x4000;
             }
