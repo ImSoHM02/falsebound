@@ -9,8 +9,8 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     Vec pts[4];
     FxPrim1 dead;
     f32 depth;
-    s32 e;
-    s32 r;
+    s32 ring;
+    s32 band;
     s32 k;
     GfxOT* ot;
 
@@ -31,10 +31,10 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    for (e = 0; e < 8; e++) {
-        for (r = 0; r < 5; r++) {
-            if (w->prog_v[e] > 0 && w->prog_v[e] < 0x4000) {
-                if (r == 0) {
+    for (ring = 0; ring < 8; ring++) {
+        for (band = 0; band < 5; band++) {
+            if (w->prog_v[ring] > 0 && w->prog_v[ring] < 0x4000) {
+                if (band == 0) {
                     q.v[0].color.r = 0;
                     q.v[0].color.g = 0;
                     q.v[0].color.b = 0;
@@ -51,7 +51,7 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
                     q.v[3].color.g = w->cv2[1];
                     q.v[3].color.b = w->cv2[2];
                     q.v[3].color.a = w->cv2[3];
-                } else if (r == 1) {
+                } else if (band == 1) {
                     q.v[0].color.r = w->cv2[0];
                     q.v[0].color.g = w->cv2[1];
                     q.v[0].color.b = w->cv2[2];
@@ -68,7 +68,7 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
                     q.v[3].color.g = w->cv1[1];
                     q.v[3].color.b = w->cv1[2];
                     q.v[3].color.a = w->cv1[3];
-                } else if (r == 2) {
+                } else if (band == 2) {
                     q.v[0].color.r = w->cv1[0];
                     q.v[0].color.g = w->cv1[1];
                     q.v[0].color.b = w->cv1[2];
@@ -104,10 +104,10 @@ static void fx_rite_v_draw(FxWaveHost* host, FxRiteWork* w, FxRiteScratch* s)
                     q.v[3].color.a = 0;
                 }
                 for (k = 0; k < 16; k++) {
-                    pts[0] = s->ring_v[e][r][k];
-                    pts[1] = s->ring_v[e][r][k + 1];
-                    pts[2] = s->ring_v[e][r + 1][k + 1];
-                    pts[3] = s->ring_v[e][r + 1][k];
+                    pts[0] = s->ring_v[ring][band][k];
+                    pts[1] = s->ring_v[ring][band][k + 1];
+                    pts[2] = s->ring_v[ring][band + 1][k + 1];
+                    pts[3] = s->ring_v[ring][band + 1][k];
                     math_prim_to_view(pts, host->view, &q.hdr, &depth);
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
                 }

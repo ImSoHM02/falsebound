@@ -28,42 +28,42 @@ static void fx_swirl_c_place_r1(void* unused, FxSwirlCPlaceR1Work* w, FxSwirlCPl
 {
     s32 j;
     s32 k;
-    s32 q;
-    s32 a;
-    s32 p;
-    s32 a2 = 0x423;
-    f32 k17 = 1.7f;
-    f64 f;
-    f32 r;
-    f32 zz;
-    f32 h;
+    s32 tilt_ang;
+    s32 angle;
+    s32 progress;
+    s32 wobble_ang = 0x423;
+    f32 tilt_rate = 1.7f;
+    f64 wobble;
+    f32 radius;
+    f32 tilt_z;
+    f32 lift;
 
     for (j = 0; j < 16; j++) {
-        p = w->progC[j];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p < 0) {
-            p = 0;
+        progress = w->progC[j];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress < 0) {
+            progress = 0;
         }
-        q = (s32)(k17 * (f32)p);
+        tilt_ang = (s32)(tilt_rate * (f32)progress);
         for (k = 0; k < 16; k++) {
-            a = (k * 0x10000) / 16 + j * 0x7538;
-            f = __fabs(w->kc[2] * math_sin(a));
-            s->sizeC[j][k] = w->kc[3] + (f32)f;
-            f = __fabs(w->kc[0] * math_sin(a2));
-            r = math_sin(p);
-            r = r * (w->kc[1] + (f32)f);
-            h = w->kc[0] * math_sin(p);
-            s->ringC[j][k].x = r * math_sin(a);
-            s->ringC[j][k].y = s->k24 + (s->k28 + (h * math_sin(a2) + w->kc[4] * math_sin(p)));
-            zz = w->kc[5] * math_sin(q);
-            s->ringC[j][k].z = r * math_sin(a + 0x4000) - zz;
-            a2 += 0x1853;
+            angle = (k * 0x10000) / 16 + j * 0x7538;
+            wobble = __fabs(w->kc[2] * math_sin(angle));
+            s->sizeC[j][k] = w->kc[3] + (f32)wobble;
+            wobble = __fabs(w->kc[0] * math_sin(wobble_ang));
+            radius = math_sin(progress);
+            radius = radius * (w->kc[1] + (f32)wobble);
+            lift = w->kc[0] * math_sin(progress);
+            s->ringC[j][k].x = radius * math_sin(angle);
+            s->ringC[j][k].y = s->k24 + (s->k28 + (lift * math_sin(wobble_ang) + w->kc[4] * math_sin(progress)));
+            tilt_z = w->kc[5] * math_sin(tilt_ang);
+            s->ringC[j][k].z = radius * math_sin(angle + 0x4000) - tilt_z;
+            wobble_ang += 0x1853;
         }
-        if (p < 0x3000) {
+        if (progress < 0x3000) {
             s->alphaC[j] = w->amaxC;
         } else {
-            s->alphaC[j] = (w->amaxC * (0x4000 - p)) / 4096;
+            s->alphaC[j] = (w->amaxC * (0x4000 - progress)) / 4096;
         }
     }
 }

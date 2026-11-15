@@ -11,16 +11,16 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxSwirlScratch sc;
     FxSwirlScratch* s;
-    Vec d;
+    Vec delta;
     HSD_LightPointDesc desc;
-    Vec b;
-    Vec a;
+    Vec beam_b;
+    Vec beam_a;
     GXColor col;
     s32 hide = 0;
     s32 fin = 0;
     GfxOT* ot;
     s32 i;
-    s32 t;
+    s32 tmp_val;
 
     s = &sc;
     ot = gfx_get_ot();
@@ -31,27 +31,27 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     s->dst = ctl->dst;
     PSVECSubtract(&s->dst, &s->src, &s->dir);
     s->k28 = PSVECMag(&s->dir);
-    a = s->src;
-    b = s->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_a = s->src;
+    beam_b = s->dst;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     ctl->pos = w->center;
     fx_beam_mtx(ctl);
     if (0xFFFF <= w->stage) {
-        t = w->fade;
-        if (t >= 0x4000) {
-            t = 0x4000;
+        tmp_val = w->fade;
+        if (tmp_val >= 0x4000) {
+            tmp_val = 0x4000;
             hide = 1;
-        } else if (t < 0) {
-            t = 0;
+        } else if (tmp_val < 0) {
+            tmp_val = 0;
         }
-        PSVECSubtract(&s->dst, &w->center, &d);
-        s->src.x = w->center.x + d.x * (f32)t / 16384.0f;
-        s->src.y = w->center.y + d.y * (f32)t / 16384.0f;
-        s->src.z = w->center.z + (d.z * (f32)t / 16384.0f);
-        PSVECSubtract(&s->src, &w->center, &d);
-        s->k24 = PSVECMag(&d);
-        PSVECSubtract(&s->dst, &s->src, &d);
-        s->k28 = PSVECMag(&d);
+        PSVECSubtract(&s->dst, &w->center, &delta);
+        s->src.x = w->center.x + delta.x * (f32)tmp_val / 16384.0f;
+        s->src.y = w->center.y + delta.y * (f32)tmp_val / 16384.0f;
+        s->src.z = w->center.z + (delta.z * (f32)tmp_val / 16384.0f);
+        PSVECSubtract(&s->src, &w->center, &delta);
+        s->k24 = PSVECMag(&delta);
+        PSVECSubtract(&s->dst, &s->src, &delta);
+        s->k28 = PSVECMag(&delta);
     } else {
         s->k24 = 0.0f;
     }
@@ -117,13 +117,13 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
                 }
             }
         }
-        t = 0;
+        tmp_val = 0;
         for (i = 0; i < 16; i++) {
             if (w->doneC[i] == 1) {
-                t++;
+                tmp_val++;
             }
         }
-        if (t == 16) {
+        if (tmp_val == 16) {
             fin = 1;
         }
     }

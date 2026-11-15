@@ -4,26 +4,26 @@
  */
 static void fx_rite_l_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
 {
-    s32 t;
+    s32 progress;
     s32 j;
-    f32 fx;
-    f32 fy;
-    f32 fz;
+    f32 span_x;
+    f32 span_y;
+    f32 span_z;
 
-    t = w->prog_l;
-    if (t > 0x4000) {
-        t = 0x4000;
+    progress = w->prog_l;
+    if (progress > 0x4000) {
+        progress = 0x4000;
     }
-    if (t < 0) {
-        t = 0;
+    if (progress < 0) {
+        progress = 0;
     }
-    fx = (s->dir.x * (f32)t) / 16384.0f;
-    fy = (s->dir.y * (f32)t) / 16384.0f;
-    fz = (s->dir.z * (f32)t) / 16384.0f;
+    span_x = (s->dir.x * (f32)progress) / 16384.0f;
+    span_y = (s->dir.y * (f32)progress) / 16384.0f;
+    span_z = (s->dir.z * (f32)progress) / 16384.0f;
     for (j = 0; j <= 8; j++) {
-        s->line_l[j].x = fx * (f32)j / 8.0f;
-        s->line_l[j].y = fy * (f32)j / 8.0f;
-        s->line_l[j].z = fz * (f32)j / 8.0f;
+        s->line_l[j].x = span_x * (f32)j / 8.0f;
+        s->line_l[j].y = span_y * (f32)j / 8.0f;
+        s->line_l[j].z = span_z * (f32)j / 8.0f;
         PSVECAdd(&w->center, &s->line_l[j], &s->line_l[j]);
     }
 }

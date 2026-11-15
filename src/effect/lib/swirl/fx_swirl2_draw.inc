@@ -6,21 +6,21 @@
 static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
 {
     FxQuad1C q;
-    FxProjSlot vp;
+    FxProjSlot proj;
     GfxPrim dead;
     Vec tmp;
     f32 depth;
     f32 dx;
     f32 dy;
-    f32 sz;
-    f32 kv;
-    f32 vv;
-    f32 ku;
-    f32 v0;
-    f32 u1;
-    f32 u0;
-    s32 a;
-    s32 b;
+    f32 size;
+    f32 cell_v;
+    f32 v_bot;
+    f32 cell_u;
+    f32 v_top;
+    f32 u_right;
+    f32 u_left;
+    s32 spin_base;
+    s32 spin;
     s32 i;
     GfxOT* ot;
     u8 cr;
@@ -28,8 +28,8 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
     u8 ca;
     u8 cb;
 
-    ku = (f32)w->tw / w->tex_w;
-    kv = (f32)w->th / w->tex_h;
+    cell_u = (f32)w->tw / w->tex_w;
+    cell_v = (f32)w->th / w->tex_h;
     ot = gfx_get_ot();
     dead.flags = 0;
     dead.count_m1 = 0;
@@ -56,20 +56,20 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    v0 = 0.0f;
-    vv = v0 + kv;
+    v_top = 0.0f;
+    v_bot = v_top + cell_v;
     for (i = 0; i < 64; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            u0 = ku + (f32)(i % 3) * ku;
-            u1 = u0 + ku;
-            q.v[0].uv.u = u0;
-            q.v[3].uv.u = u0;
-            q.v[1].uv.u = u1;
-            q.v[2].uv.u = u1;
-            q.v[0].uv.v = v0;
-            q.v[1].uv.v = v0;
-            q.v[2].uv.v = vv;
-            q.v[3].uv.v = vv;
+            u_left = cell_u + (f32)(i % 3) * cell_u;
+            u_right = u_left + cell_u;
+            q.v[0].uv.u = u_left;
+            q.v[3].uv.u = u_left;
+            q.v[1].uv.u = u_right;
+            q.v[2].uv.u = u_right;
+            q.v[0].uv.v = v_top;
+            q.v[1].uv.v = v_top;
+            q.v[2].uv.v = v_bot;
+            q.v[3].uv.v = v_bot;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -78,13 +78,13 @@ static void fx_swirl2_draw(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            a = i * 0x9580;
-            b = a + (i % 5) * 0x1383;
-            math_world_to_view(&s->pos[i], ctl->view, &vp.pos, &depth);
-            tmp = vp.pos;
-            sz = s->scale[i];
-            dx = sz * math_sin(b - 0x2000);
-            dy = sz * math_sin(b + 0x2000);
+            spin_base = i * 0x9580;
+            spin = spin_base + (i % 5) * 0x1383;
+            math_world_to_view(&s->pos[i], ctl->view, &proj.pos, &depth);
+            tmp = proj.pos;
+            size = s->scale[i];
+            dx = size * math_sin(spin - 0x2000);
+            dy = size * math_sin(spin + 0x2000);
             q.v[0].pos = tmp;
             q.v[1].pos = tmp;
             q.v[2].pos = tmp;

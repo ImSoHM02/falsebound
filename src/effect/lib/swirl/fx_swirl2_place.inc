@@ -6,38 +6,38 @@
  */
 static void fx_swirl2_place(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
 {
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 k;
-    f64 fa;
+    f32 grow_k;
+    f32 base_size;
+    f32 wobble_amp;
+    f32 grow_size;
+    f64 wobble;
     s32 i;
-    s32 t;
+    s32 progress;
 
-    a = w->k4d8;
-    b = w->k4dc;
-    c = w->k4e0;
+    grow_k = w->k4d8;
+    base_size = w->k4dc;
+    wobble_amp = w->k4e0;
     for (i = 0; i < 64; i++) {
-        t = w->prog[i];
-        if (t <= 0) {
-            t = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->pos[i] = ctl->src;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
             w->prog[i] -= 0x4000;
             w->pos[i] = ctl->src;
         }
         s->pos[i].x = 0.0f;
-        s->pos[i].y = -s->k * math_sin(t);
+        s->pos[i].y = -s->k * math_sin(progress);
         s->pos[i].z = 0.0f;
-        fa = __fabs(c * math_sin(i * 0x3268));
-        k = (a * (f32)t) / 16384.0f;
-        s->scale[i] = k + (b + (f32)fa);
+        wobble = __fabs(wobble_amp * math_sin(i * 0x3268));
+        grow_size = (grow_k * (f32)progress) / 16384.0f;
+        s->scale[i] = grow_size + (base_size + (f32)wobble);
         PSVECAdd(&w->pos[i], &s->pos[i], &s->pos[i]);
-        if (t < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->alpha;
         } else {
-            s->alpha[i] = w->alpha * (0x4000 - t) / 8192;
+            s->alpha[i] = w->alpha * (0x4000 - progress) / 8192;
         }
     }
 }

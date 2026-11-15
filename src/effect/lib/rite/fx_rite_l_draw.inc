@@ -9,15 +9,15 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
     FxLineOut out;
     f32 depth[9];
     FxPrim1 dead;
-    f32 dp[2];
-    Vec pa;
-    Vec pb;
-    f32 wl;
+    f32 seg_depth[2];
+    Vec end_a;
+    Vec end_b;
+    f32 width;
     s32 i;
     s32 m;
     GfxOT* ot;
 
-    wl = w->wl;
+    width = w->wl;
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -38,14 +38,14 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
         math_world_to_view(&s->line_l[i], host->view, &dead.pos, &depth[i]);
     }
     if (w->frame % 2 != 0) {
-        wl *= 1.05f;
+        width *= 1.05f;
     }
     for (i = 0; i < 8; i++) {
-        dp[0] = depth[i];
-        dp[1] = depth[i + 1];
-        pb = s->line_l[i + 1];
-        pa = s->line_l[i];
-        fx_ribbon_quads(out.v, &pa, &pb, dp, wl, wl, w->kl);
+        seg_depth[0] = depth[i];
+        seg_depth[1] = depth[i + 1];
+        end_b = s->line_l[i + 1];
+        end_a = s->line_l[i];
+        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->kl);
         for (m = 0; m < 4; m++) {
             switch (m) {
             case 0:
@@ -91,7 +91,7 @@ static void fx_rite_l_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)
             q.v[1].pos = out.v[m * 4 + 1];
             q.v[2].pos = out.v[m * 4 + 2];
             q.v[3].pos = out.v[m * 4 + 3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }
