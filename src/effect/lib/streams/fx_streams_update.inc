@@ -16,15 +16,15 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     HSD_LightPointDesc desc;
     FxStreamsScratch sc;
     FxStreamsScratch* sp;
-    Vec b;
-    Vec a;
-    Vec b2;
-    Vec a2;
+    Vec to;
+    Vec from;
+    Vec to2;
+    Vec from2;
     GXColor col;
     s32 i;
     s32 k;
     s32 t;
-    s32 st;
+    s32 cur_stage;
 
     sp = &sc;
     w->src = ctl->src;
@@ -33,9 +33,9 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     ctl->pos = sc.src;
     PSVECSubtract(&sc.dst, &sc.src, &sc.dir);
     sc.len = PSVECMag(&sc.dir);
-    a = sc.src;
-    b = sc.dst;
-    fx_beam_aim(ctl, &a, &b);
+    from = sc.src;
+    to = sc.dst;
+    fx_beam_aim(ctl, &from, &to);
     fx_beam_mtx(ctl);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
@@ -50,9 +50,9 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         ctl->pos = w->a[k];
         PSVECSubtract(&w->b[k], &w->a[k], &w->dir[k]);
         w->len[k] = PSVECMag(&w->dir[k]);
-        a2 = w->a[k];
-        b2 = w->b[k];
-        fx_beam_aim(ctl, &a2, &b2);
+        from2 = w->a[k];
+        to2 = w->b[k];
+        fx_beam_aim(ctl, &from2, &to2);
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->mat[k]);
     }
@@ -73,18 +73,18 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = sp->src;
-        st = w->stage;
-        if (st < 3) {
+        cur_stage = w->stage;
+        if (cur_stage < 3) {
             w->light_level += 0x100;
             if (w->light_level > 0x100) {
                 w->light_level = 0x100;
             }
-        } else if (st < 4) {
+        } else if (cur_stage < 4) {
             w->light_level += 0x800;
             if (w->light_level > 0x2000) {
                 w->light_level = 0x2000;
             }
-        } else if (st < 5) {
+        } else if (cur_stage < 5) {
             w->wa04 += w->rate_i;
             t = w->wa04;
             if (t < 0) {
@@ -97,7 +97,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
             w->light_pos.y = sp->src.y + (d2.y * (f32)t) / 32768.0f;
             w->light_pos.z = sp->src.z + (d2.z * (f32)t) / 32768.0f;
             w->light_level = 0x4000;
-        } else if (st < 0xFFFF) {
+        } else if (cur_stage < 0xFFFF) {
             w->light_pos = sp->dst;
             w->light_level = 0x4000;
         } else {

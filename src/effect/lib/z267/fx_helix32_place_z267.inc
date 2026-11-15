@@ -8,44 +8,44 @@
 static void fx_helix32_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {
     f32 amp;
-    f32 sb;
-    f32 sa;
-    f32 f;
-    s32 a2;
-    s32 a1;
+    f32 lift;
+    f32 flat;
+    f32 radius;
+    s32 turn;
+    s32 tilt;
     s32 k;
-    s32 p;
+    s32 progress;
     s32 spin;
-    s32 b1; /* angle bases; the angles of point k are b + k * step */
-    s32 b2;
+    s32 tilt_seed; /* angle bases; the angles of point k are b + k * step */
+    s32 turn_seed;
 
     spin = w->hx_spin;
-    b2 = spin / 4 * w->frame;
-    b1 = spin * w->frame;
+    turn_seed = spin / 4 * w->frame;
+    tilt_seed = spin * w->frame;
     if (w->frame % 2 != 0) {
         amp = w->hx_r;
     } else {
         amp = 1.05f * w->hx_r;
     }
-    p = w->hx_prog;
-    if (p < 0) {
-        p = 0;
+    progress = w->hx_prog;
+    if (progress < 0) {
+        progress = 0;
         s->hx_live = 0;
     } else {
         s->hx_live = 1;
     }
     s->hx_org = w->a;
-    f = (amp * (f32)p) / 16384.0f;
-    b1 += 0x2B8A3;
-    b2 += 0x407BC;
+    radius = (amp * (f32)progress) / 16384.0f;
+    tilt_seed += 0x2B8A3;
+    turn_seed += 0x407BC;
     for (k = 0; k < 32; k++) {
-        a1 = b1 + k * 0x6385;
-        sb = f * math_sin(a1);
-        sa = f * math_sin(a1 + 0x4000);
-        a2 = b2 + k * 0x9364;
-        s->hx_pts[k].x = sa * math_sin(a2);
-        s->hx_pts[k].y = sb;
-        s->hx_pts[k].z = sa * math_sin(a2 + 0x4000);
+        tilt = tilt_seed + k * 0x6385;
+        lift = radius * math_sin(tilt);
+        flat = radius * math_sin(tilt + 0x4000);
+        turn = turn_seed + k * 0x9364;
+        s->hx_pts[k].x = flat * math_sin(turn);
+        s->hx_pts[k].y = lift;
+        s->hx_pts[k].z = flat * math_sin(turn + 0x4000);
         PSVECAdd(&s->hx_org, &s->hx_pts[k], &s->hx_pts[k]);
     }
     s->hx_alpha = w->hx_ca[3];
