@@ -4422,6 +4422,8 @@ void battle_cam_place(s32 mode, s32 target_mask, s32 slow)
     b->fl.slow = slow;
 }
 
+/* Moves `eye` along its line to `target` until the living monsters of mask_a fit the screen (plus `margin`), keeps it within the
+   arena's cam_max of the centre and not below its start height, and raises it over any monster of mask_b in the way. */
 void battle_cam_frame(s32 mask_a, s32 mask_b, Vec* eye, Vec* target, f32 margin)
 {
     BattleState* b = &g_battle;
@@ -4596,11 +4598,14 @@ void battle_cam_cursor_step(s32 which, s32 d0, s32 d1)
     }
 }
 
+/* Changes the depth of the camera grid cell under the cursor by `depth` (the stick zoom). */
 void battle_cam_push_out_cur(f32 depth)
 {
     battle_cam_push_out(g_battle.cam_pos_idx[0], g_battle.cam_pos_idx[1], depth);
 }
 
+/* Sets the depth of camera grid cell (a, c) to its depth plus `depth`, pushed out so no living monster crosses the plane `depth`
+   units along the view, clamped to cam_min..cam_max. Gods and their forms are left out. */
 void battle_cam_push_out(s32 a, s32 c, f32 depth)
 {
     BattleState* b = &g_battle;
@@ -4643,6 +4648,7 @@ void battle_cam_push_out(s32 a, s32 c, f32 depth)
     b->cam[a][c] = EFFECT_MIN(EFFECT_MAX(maxd, b->cam_min), arena->cam_max);
 }
 
+/* Returns 1 while the battle goes on: no side fled, both sides have a living monster, and at least one monster has energy to act. */
 s32 battle_can_continue(void)
 {
     BattleState* b = &g_battle;
@@ -4676,6 +4682,8 @@ s32 battle_can_continue(void)
     return ready != 0;
 }
 
+/* Builds a new turn queue: the living monsters sorted by initiative, each jittered by up to 25 percent, lowest first. Returns 0
+   when nobody lives. */
 s32 battle_queue_build(void)
 {
     BattleState* b = &g_battle;
@@ -4733,6 +4741,9 @@ s32 battle_queue_build(void)
     return 1;
 }
 
+/* Returns the mask bit of the monster whose turn it is, or 0 when the battle can't continue. A monster's first call in a round
+   ticks its statuses and clears its guard; it is skipped without energy or while paralysed (status 5), and new rounds are built
+   as needed. */
 s32 battle_queue_next(void)
 {
     BattleState* b = &g_battle;
@@ -4780,6 +4791,8 @@ done:
     return 0;
 }
 
+/* Takes monster `mon` of `side` out of the rest of this round's queue (the partners of a combined attack); returns 1 if it was
+   there. */
 s32 battle_queue_remove(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -4798,6 +4811,7 @@ s32 battle_queue_remove(s32 side, s32 mon)
     return 1;
 }
 
+/* Ends the current turn: the queue moves on to the next entry. */
 void battle_queue_advance(void)
 {
     if (g_battle.order_pos < 6) {
@@ -4805,6 +4819,8 @@ void battle_queue_advance(void)
     }
 }
 
+/* Empties the queue except for monster `mon` of `side`, already started, so the turn goes on with it and a new round follows
+   (after a combination or a summon). */
 void battle_queue_reset(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -4818,6 +4834,7 @@ void battle_queue_reset(s32 side, s32 mon)
     b->order[b->order_pos] = v | 0x80;
 }
 
+/* Clears a monster's guard at the start of its turn. */
 void battle_mon_clear_guard(s32 side, s32 mon)
 {
     BattleMonster* am = &g_battle.side[side].monster[mon];
@@ -4827,6 +4844,7 @@ void battle_mon_clear_guard(s32 side, s32 mon)
     }
 }
 
+/* Ticks each status the monster carries (battle_status_tick) at the start of its turn; nothing after the battle has ended. */
 void battle_statuses_tick(s32 side, s32 mon)
 {
     BattleMonster* am = &g_battle.side[side].monster[mon];
@@ -4861,6 +4879,9 @@ void battle_statuses_tick(s32 side, s32 mon)
     }
 }
 
+/* Ticks status `which` of a monster (model slot `slot` for the popup): it ends with a chance in 1,000 of 40 per turn it has
+   lasted plus chance_tbl (times luck for 4-7). Otherwise regeneration (0) heals and poison (4) hurts 10 * strength +- strength.
+   Returns 1 if it ended. */
 s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
 {
     /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.luck). */
@@ -4948,6 +4969,8 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
     return recovered;
 }
 
+/* Sets status `which` to `value` (a strength 0-15 for 0 and 4, on or off for the others) and restarts its duration; statuses 4-7
+   are refused on an immune monster. A number outside 0-7 applies `value` to all eight. Returns how many were set. */
 s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
 {
     s32 r = 0;
@@ -5008,6 +5031,7 @@ s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
     return r;
 }
 
+/* Returns the monster's statuses as a mask (bit n for status n); 0 for an empty slot or a dead monster. */
 s32 battle_mon_status_mask(s32 side, s32 mon)
 {
     BattleMonster* am;
@@ -5047,6 +5071,7 @@ s32 battle_mon_status_mask(s32 side, s32 mon)
     return r;
 }
 
+/* Returns 1 if the monster lives and has at least 1 energy. */
 s32 battle_mon_can_act(s32 side, s32 mon)
 {
     BattleMonster* am = &g_battle.side[side].monster[mon];
@@ -5060,6 +5085,8 @@ s32 battle_mon_can_act(s32 side, s32 mon)
     return am->energy >= 1;
 }
 
+/* Returns the targets of the monster's special attack if it can use it now (ready, 2 energy, not confused, and the linked allies
+   alive with 2 energy and not confused), else 0. *out gets the monsters its group target mode leaves out. */
 s32 battle_special_ready(s32 side, s32 mon, s32* out)
 {
     BattleSide* bs = &g_battle.side[side];
@@ -5108,6 +5135,8 @@ s32 battle_special_ready(s32 side, s32 mon, s32* out)
     return battle_special_targets(side, mon, out);
 }
 
+/* Returns the monsters the special attack's target mode can reach (down monsters for a revive special); *out gets the living
+   monsters a group mode leaves out. */
 s32 battle_special_targets(s32 side, s32 mon, s32* out)
 {
     BattleState* b = &g_battle;
@@ -5196,6 +5225,8 @@ s32 battle_special_targets(s32 side, s32 mon, s32* out)
     return result;
 }
 
+/* Returns a mask of the monster's card slots (bit 0-2) with uses left and a target; *out marks the slots whose target mode leaves
+   monsters out. 0 for a confused monster. */
 s32 battle_usable_skills(s32 side, s32 mon, s32* out)
 {
     BattleState* b = &g_battle;
@@ -5234,6 +5265,8 @@ s32 battle_usable_skills(s32 side, s32 mon, s32* out)
     return result;
 }
 
+/* Returns the monsters card `skill` can reach by its target mode (down monsters for a revive card; a combination card leaves out
+   its user); only categories 1, 2, 5-9 have targets. *out as for battle_special_targets. */
 s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
 {
     BattleState* b = &g_battle;
@@ -5325,11 +5358,13 @@ s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
     return result;
 }
 
+/* Returns 1 if the side has a monster in slot `row`. */
 s32 battle_mon_present(s32 side, s32 row)
 {
     return g_battle.side[side].monster[row].slot != NULL;
 }
 
+/* Returns 1 if the slot holds a monster with HP left. */
 s32 battle_mon_is_alive(s32 side, s32 mon)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5340,6 +5375,7 @@ s32 battle_mon_is_alive(s32 side, s32 mon)
     return 0;
 }
 
+/* Returns 1 if the slot holds a monster at 0 HP. */
 s32 battle_mon_is_down(s32 side, s32 mon)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5350,6 +5386,7 @@ s32 battle_mon_is_down(s32 side, s32 mon)
     return 0;
 }
 
+/* Returns 1 if the monster's class is `cls`. */
 s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5360,6 +5397,7 @@ s32 battle_mon_is_class(s32 side, s32 mon, s32 cls)
     return 0;
 }
 
+/* Returns 1 if the monster has reached the level of a trait of kind 0xE. */
 s32 battle_mon_has_night_adept(s32 side, s32 mon)
 {
     ArmySlotMonster* as = g_battle.side[side].monster[mon].slot;
@@ -5379,6 +5417,9 @@ s32 battle_mon_has_night_adept(s32 side, s32 mon)
     return 0;
 }
 
+/* Rolls whether a hit from (side, mon) lands on (tside, tmon); returns 1 if it lands. The target evades with a chance in 1,000 of
+   luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind; the attacker's passive kind 10 or a category 0 card
+   with sub_effect 3 makes the hit certain. */
 s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b;
@@ -5430,6 +5471,9 @@ s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
+/* RUN step of a basic attack, once a tick: the lunge, the target's reaction and the sound cues while the effect runs. When it and
+   the attacker's animation are over, applies the hit, or on a miss a popup and 2 experience and 500 score for the target. Returns
+   1 when done. */
 s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
 {
     BattleState* b = &g_battle;
@@ -5473,6 +5517,9 @@ s32 battle_run_attack_basic(s32 side, s32 mon, s32 mask_a, s32 mask_b)
     return 0;
 }
 
+/* Applies a basic attack that landed: power from ATK, the passive and the equipped cards, a critical hit, the DEF and guard
+   rules, statuses from the passive and the cards, the target's statuses 1-3 and traits, then the damage, score and, on a kill,
+   experience and affinity drift. */
 void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     s32 dmg;
@@ -5691,6 +5738,8 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* The counter-attack of a target under status 2: (side, mon) strikes (tside, tmon) for half its ATK, / 10 +- 1 percent with only
+   the reduced-damage trait, and the score and kill rewards of a normal hit. */
 void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     ArmySlotMonster* ts;
@@ -5753,6 +5802,8 @@ void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* Rolls whether a damage special lands on (tside, tmon); returns 1 if it does. Same evasion chance as a basic attack, but nothing
+   makes it certain. */
 s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am = &g_battle.side[side].monster[mon];
@@ -5774,6 +5825,9 @@ s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
+/* RUN step of special kind 0: the targets' reactions and cues while the effect runs, then the damage on the targets it landed on
+   (`mask`); the others and the excluded monsters show a miss, and missed targets gain 2 experience and 500 score. Returns 1 when
+   done. */
 s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -5817,6 +5871,9 @@ s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask
     return 0;
 }
 
+/* Applies special kind 0 to one target: damage from ATK +- fx.eff_val (minus with eff_up 2) with the critical, DEF and guard
+   rules of a basic attack; eff_up 1 also lowers the target's ATK by eff_val2. Then the target's statuses 1-3, its traits and the
+   rewards. */
 void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     MonsterStats* ts;
@@ -5926,6 +5983,8 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of the combined attack (special kind 1): reactions and cues while the effect runs, then the damage on every target.
+   Returns 1 when done. */
 s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -5957,6 +6016,8 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
     return 0;
 }
 
+/* Applies the combined attack to one target: power is the user's ATK + fx.eff_val plus the linked allies' ATK, with the critical,
+   DEF and guard rules; the target's statuses 1-3 and traits do not count. */
 void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* bs;
@@ -6056,6 +6117,8 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of special kind 2: when the effect is over, heals every target; the excluded monsters show a miss. Returns 1 when
+   done. */
 s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
@@ -6076,6 +6139,7 @@ s32 battle_run_heal_percent(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Heals one target by fx.eff_val + level / 2 percent of its maximum HP, with a popup. */
 void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6092,6 +6156,8 @@ void battle_fx_heal_percent(s32 side, s32 mon, s32 tside, s32 tmon)
     o->stats.hp = EFFECT_MIN(o->stats.hp + heal, o->stats.hp_max);
 }
 
+/* Rolls whether a status special lands on (tside, tmon); returns 1 if it does. It always lands on the own side and when fx.eff_up
+   is 0; otherwise the evasion chance of a basic attack. */
 s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6121,6 +6187,8 @@ s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
+/* RUN step of special kind 3: when the effect is over, applies the statuses to the targets it landed on (`mask_b`); the others
+   and the excluded monsters show a miss, and missed targets gain 2 experience and 500 score. */
 s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
 {
     s32 mask2;
@@ -6150,6 +6218,7 @@ s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
     return 1;
 }
 
+/* Applies the special's status (fx.eff_val, argument eff_val2) to one target; 250 score for one set on an enemy. */
 void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6176,6 +6245,8 @@ void battle_fx_special_status(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of special kind 4: when the effect is over, revives every target; the excluded monsters show a miss. Returns 1 when
+   done. */
 s32 battle_run_revive_plain(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
@@ -6196,6 +6267,7 @@ s32 battle_run_revive_plain(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Revives a down target with half its maximum HP: statuses cured, stats recomputed, 500 score. */
 void battle_fx_revive_plain(s32 side, s32 mon, int tside, s32 tmon)
 {
     BattleSide* tsd;
@@ -6225,6 +6297,8 @@ void battle_fx_revive_plain(s32 side, s32 mon, int tside, s32 tmon)
     }
 }
 
+/* RUN step of special kind 5: when the effect is over, changes every target's ATK; the excluded monsters show a miss. Returns 1
+   when done. */
 s32 battle_run_attack(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
@@ -6245,6 +6319,7 @@ s32 battle_run_attack(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Raises one target's ATK by fx.eff_val (to 9,999 at most) when fx.eff_up is set, otherwise lowers it. */
 void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6263,6 +6338,8 @@ void battle_fx_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     ts->atk = EFFECT_MAX0(v);
 }
 
+/* RUN step of special kind 6: when the effect is over, changes every target's initiative; the excluded monsters show a miss.
+   Returns 1 when done. */
 s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
@@ -6283,6 +6360,8 @@ s32 battle_run_initiative(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* With fx.eff_up set lowers one target's initiative by fx.eff_val (it acts earlier; 1 at least), otherwise raises it (255 at
+   most). */
 void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6299,6 +6378,8 @@ void battle_fx_initiative(s32 side, s32 mon, s32 tside, s32 tmon)
     ts->initiative = EFFECT_MIN(ts->initiative + fx->eff_val, 0xFF);
 }
 
+/* RUN step of special kind 7: when the effect is over, changes every target's energy; the excluded monsters show a miss. Returns
+   1 when done. */
 s32 battle_run_energy(s32 side, s32 mon, s32 mask)
 {
     s32 mask2;
@@ -6319,6 +6400,7 @@ s32 battle_run_energy(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Gives one target fx.eff_val energy (12 at most) when fx.eff_up is set, otherwise takes it away. */
 void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6334,6 +6416,8 @@ void battle_fx_energy(s32 side, s32 mon, s32 tside, s32 tmon)
     tm->energy = EFFECT_MAX0(v);
 }
 
+/* RUN step of card effect 0: the card's sound cues while the effect runs, then heals every target; the excluded monsters show a
+   miss. Returns 1 when done. */
 s32 battle_run_heal(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6355,6 +6439,8 @@ s32 battle_run_heal(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Heals one target by the card's value in percent of its maximum HP (plus the user's power for categories 5-9); with a sub_effect
+   it also cures every status. */
 void battle_fx_heal(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6378,6 +6464,8 @@ void battle_fx_heal(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of card effect 1: the card's cues while the effect runs, then revives every target; the excluded monsters show a miss.
+   Returns 1 when done. */
 s32 battle_run_revive(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6399,6 +6487,8 @@ s32 battle_run_revive(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Revives a down target with half its maximum HP (plus the user's power for categories 5-9): statuses cured, stats recomputed,
+   500 score. */
 void battle_fx_revive(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6434,6 +6524,8 @@ void battle_fx_revive(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of card effect 2: the targets' reactions and the card's cues while the effect runs, then the damage on every target;
+   the excluded monsters show a miss. Returns 1 when done. */
 s32 battle_run_damage(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6462,6 +6554,8 @@ s32 battle_run_damage(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Applies a damage card to one target: its value (plus the user's power for categories 5-9) / 10 +- 1 percent, halved by a guard;
+   sub_effect 0 also sets a status, 6 drains energy. Then the score and the kill rewards. */
 void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6563,6 +6657,8 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of card effect 3: the card's cues while the effect runs, then the status on every target; the excluded monsters show a
+   miss. Returns 1 when done. */
 s32 battle_run_skill_status(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6584,6 +6680,7 @@ s32 battle_run_skill_status(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Applies a status card's status (value, argument value2) to one target; 250 score for one set on an enemy. */
 void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6611,6 +6708,8 @@ void battle_fx_skill_status(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of card effect 4: the card's cues while the effect runs, then the ATK boost on every target; the excluded monsters
+   show a miss. Returns 1 when done. */
 s32 battle_run_buff(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6632,6 +6731,8 @@ s32 battle_run_buff(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Raises one target's ATK by the card's value (plus the user's power for categories 5-9; 9,999 at most). sub_effect 0 also sets a
+   status, 5 adds half of the HP it takes from the living allies, 6 gives energy. */
 void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleMonster* am;
@@ -6703,6 +6804,8 @@ void battle_fx_buff(s32 side, s32 mon, s32 tside, s32 tmon)
     }
 }
 
+/* RUN step of card effect 5: the card's cues while the effect runs, then the debuff on every target; the excluded monsters show a
+   miss. Returns 1 when done. */
 s32 battle_run_debuff(s32 side, s32 mon, s32 mask)
 {
     BattleState* b = &g_battle;
@@ -6724,6 +6827,7 @@ s32 battle_run_debuff(s32 side, s32 mon, s32 mask)
     return 1;
 }
 
+/* Lowers one target's ATK by the card's value (plus the user's power for categories 5-9) and its energy by value2. */
 void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleState* b = &g_battle;
@@ -6747,6 +6851,8 @@ void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
     tm->energy = v & ((-v & ~v) >> 31);
 }
 
+/* RUN step of a combination card used by `arg`: the card's cues while the effect runs; when the effect signals (result 1), or is
+   over, merges the monsters into slot `mon` and pauses the effect. Returns 1 then. */
 s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -6766,6 +6872,8 @@ s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
     return 1;
 }
 
+/* Merges the monsters in phase_scratch into combination result phase_arg in slot `mon` of `side`: the others are emptied, the
+   result is built from their average experience, the merge is recorded on the side, and the new monster is loaded. */
 void battle_fx_summon_targets(int side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -6816,6 +6924,8 @@ void battle_fx_summon_targets(int side, s32 mon)
     }
 }
 
+/* RUN step of a God card used by `arg`: the card's cues while the effect runs; when the effect signals (result 1), or is over,
+   summons the God into slot `mon`. Returns 1 then. */
 s32 battle_run_summon(s32 side, s32 arg, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -6834,6 +6944,8 @@ s32 battle_run_summon(s32 side, s32 arg, s32 mon)
     return 1;
 }
 
+/* Summons God phase_scratch into slot `mon` of `side` from the side's average experience: the other monsters are emptied, the
+   arena becomes a God arena, and a God in the same slot on the other side takes its alternate form. */
 void battle_fx_summon(int side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -6896,6 +7008,8 @@ void battle_fx_summon(int side, s32 mon)
     }
 }
 
+/* Drives a target's hit reaction from the effect's result `mode`: 1-3 start the hit animation (set 2), and 3 while it plays holds
+   it near frames 11-16; 4 blends back to the idle animation. */
 void battle_mon_anim(s32 side, s32 mon, s32 mode)
 {
     s32 model;
@@ -6945,6 +7059,7 @@ void battle_mon_anim(s32 side, s32 mon, s32 mode)
     }
 }
 
+/* Turns a monster from facing the other side (t = 0) towards look_dir (t = 1), eased; Gods and their forms stay as they are. */
 void battle_mon_turn(s32 side, s32 mon, f32 t)
 {
     BattleState* b = &g_battle;
@@ -6973,6 +7088,7 @@ void battle_mon_turn(s32 side, s32 mon, f32 t)
     }
 }
 
+/* During the two windows of the attacker's animation (MonsterDef.anim_win) moves it towards the target and back. */
 void battle_mon_lunge(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
 {
     BattleState* b = &g_battle;
@@ -6999,6 +7115,7 @@ void battle_mon_lunge(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b)
     }
 }
 
+/* Places monster a at fraction `t` of the way from its own place to 40 units short of monster b. */
 void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
 {
     BattleState* b = &g_battle;
@@ -7024,6 +7141,8 @@ void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
     }
 }
 
+/* The battle's 3D pass, once a frame: the first call sets up the models and starts the intro's load wait; once the loads are done
+   the camera grid is fitted and the camera placed; then the monsters' fades. */
 void battle_draw_3d(void)
 {
     BattleState* b = &g_battle;
@@ -7042,6 +7161,7 @@ void battle_draw_3d(void)
     battle_mons_fade();
 }
 
+/* Fades the monsters in, or dead ones out, one after the other: only the first one still fading moves. */
 void battle_mons_fade(void)
 {
     s32 fade = 1;
@@ -7057,6 +7177,8 @@ void battle_mons_fade(void)
     }
 }
 
+/* Fades a monster in by 8 alpha a tick, or a dead one out, when `fade` is set, and tints a living one by its status
+   (battle_status_tint). Returns 1 while it is fading. */
 s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
 {
     /* Tint of the model while a status effect is active, indexed by BattleMonster status (8 entries of 5 bytes): the blend
