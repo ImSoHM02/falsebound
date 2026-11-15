@@ -5562,6 +5562,8 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     pas = &as->def->pas;
     fx_mask = 0;
     cls = ts->def->class_id;
+    /* Power: ATK plus the passive's class bonus and every category 0 card's value; note the passive's status, initiative and
+       drain kinds. */
     if (pas->req_level != 0 && pas->req_level <= st->level) {
         switch (pas->kind) {
         case 0:
@@ -5611,6 +5613,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
     }
+    /* Cap at 12,000; a critical hit (certain with a card matching the target's class) doubles it. */
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
@@ -5623,6 +5626,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         dmg *= 2;
         battle_note_event(tside, tmon, 3);
     }
+    /* Damage: (power - DEF) / 10 +- 1 percent of the power; DEF counts only while the target guards. */
     if (tm->f29.guard) {
         helper = ts->stats.def;
     } else {
@@ -5633,6 +5637,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
+    /* Statuses from the passive and the cards, each rolled like a hit. */
     if (hit_status != 0 && battle_target_dodges(side, mon, tside, tmon) != 0) {
         v = pas->value;
         hi = v >> 8;
@@ -5664,6 +5669,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
     }
+    /* Passive kinds 8 and 9: raise the target's initiative, or drain 1 energy with a chance of luck percent. */
     if (boost_unk4 != 0) {
         r = ts->stats.initiative + pas->value;
         ts->stats.initiative = EFFECT_MIN(r, 0xFF);
@@ -5672,6 +5678,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         r = tm->energy - 1;
         tm->energy = EFFECT_MAX0(r);
     }
+    /* The target's guard, statuses 1-3 and reduced-damage trait. */
     if (tm->f29.guard) {
         dmg = dmg / 2;
     }
@@ -5695,6 +5702,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         }
         battle_add_score(tside, 0x32);
     }
+    /* Apply the damage; a kill rewards the attacking side with experience and score. */
     battle_popup_spawn(kind, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
     r = ts->stats.hp - dmg;
     ts->stats.hp = EFFECT_MAX0(r);
@@ -5731,6 +5739,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg > 0) {
         tm->f29.guard = 0;
     }
+    /* Show the names of the bad statuses the hit set. */
     for (i = 4; i < 8; i++) {
         if (fx_mask & (1 << i)) {
             battle_popup_spawn(i + 3, battle_mon_model_slot(tside, tmon), 0, 0, 0xA, 0xA, 0xA);
@@ -8379,8 +8388,8 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     }
 }
 
-/* Draws the command banner over the acting monster's plate column, by BattleState.banner: the attack (message 0x1AB + monster),
-   the special attack's name, the card's name or the flee message 0x43. */
+/* Draws the command banner over the acting monster's plate column, by BattleState.banner: for a basic attack the monster's
+   passive ability (Battle Art) name, message 0x1AB + id; else the special attack's name, the card's name or the flee message 0x43. */
 void battle_draw_command_banner(u8 alpha)
 {
     ArmySlotMonster* m;
