@@ -37,19 +37,19 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     s32 i;
     GfxOT* ot = gfx_get_ot();
     s32 j;
-    s32 c;
-    s16 v0 = w->v0;
-    s32 fm = FX_MOD(w->frame, w->th);
-    s32 fw = FX_MOD(w->frame, w->tw);
-    s16 vv = v0 - fm;
-    const s16 du = w->du;
-    const s16 dv = w->dv;
+    s32 seg;
+    s16 v_start = w->v0;
+    s32 v_scroll = FX_MOD(w->frame, w->th);
+    s32 u_scroll = FX_MOD(w->frame, w->tw);
+    s16 v_row = v_start - v_scroll;
+    const s16 cell_u = w->du;
+    const s16 cell_v = w->dv;
     s32 blend;
-    s32 a;
-    s16 b;
-    s16 uu;
-    s32 e;
-    s32 g;
+    s32 u_left;
+    s16 v_top;
+    s16 u_off;
+    s32 u_right;
+    s32 v_bot;
 
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
@@ -73,14 +73,14 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     }
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 12; i++) {
-        for (c = 0; c < 12; c++) {
-            pts[0] = s->pts[i][c];
-            pts[1] = s->pts[i][c + 1];
-            pts[2] = s->pts[i + 1][c + 1];
-            pts[3] = s->pts[i + 1][c];
+        for (seg = 0; seg < 12; seg++) {
+            pts[0] = s->pts[i][seg];
+            pts[1] = s->pts[i][seg + 1];
+            pts[2] = s->pts[i + 1][seg + 1];
+            pts[3] = s->pts[i + 1][seg];
             math_prim_to_view(pts, host->view, &q.q.hdr, &depth);
             for (j = 0; j < 2; j++) {
-                s16 cu = (c * 0x40) / 12;
+                s16 u_col = (seg * 0x40) / 12;
                 q.q.v[0].color.r = w->cr[j];
                 q.q.v[0].color.g = w->cg[j];
                 q.q.v[0].color.b = w->cb[j];
@@ -98,25 +98,25 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
                 q.q.v[3].color.b = w->cb[j];
                 q.q.v[3].color.a = s->alpha[j];
                 if (j == 0) {
-                    b = vv;
-                    uu = w->u0 + fw;
+                    v_top = v_row;
+                    u_off = w->u0 + u_scroll;
                 } else {
-                    b = vv + 4;
-                    uu = w->u0 - fw;
+                    v_top = v_row + 4;
+                    u_off = w->u0 - u_scroll;
                 }
-                q.q.v[0].uv.u = (f32)(a = cu + uu) / (f32)w->tw;
-                e = du + a;
-                g = b + dv;
-                q.q.v[0].uv.v = (f32)b / (f32)w->th;
-                q.q.v[1].uv.u = (f32)e / (f32)w->tw;
-                q.q.v[1].uv.v = (f32)b / (f32)w->th;
-                q.q.v[2].uv.u = (f32)e / (f32)w->tw;
-                q.q.v[2].uv.v = (f32)g / (f32)w->th;
-                q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-                q.q.v[3].uv.v = (f32)g / (f32)w->th;
+                q.q.v[0].uv.u = (f32)(u_left = u_col + u_off) / (f32)w->tw;
+                u_right = cell_u + u_left;
+                v_bot = v_top + cell_v;
+                q.q.v[0].uv.v = (f32)v_top / (f32)w->th;
+                q.q.v[1].uv.u = (f32)u_right / (f32)w->tw;
+                q.q.v[1].uv.v = (f32)v_top / (f32)w->th;
+                q.q.v[2].uv.u = (f32)u_right / (f32)w->tw;
+                q.q.v[2].uv.v = (f32)v_bot / (f32)w->th;
+                q.q.v[3].uv.u = (f32)u_left / (f32)w->tw;
+                q.q.v[3].uv.v = (f32)v_bot / (f32)w->th;
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth));
             }
         }
-        vv += w->dv;
+        v_row += w->dv;
     }
 }

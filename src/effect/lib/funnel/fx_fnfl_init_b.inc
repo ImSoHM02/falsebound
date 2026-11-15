@@ -8,7 +8,7 @@
  */
 static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
 {
-    int u;
+    int part;
     s32 k;
     s32 ret;
 
@@ -89,24 +89,24 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->k138 = 40.0f;
     w->k13c = 1.0f;
     w->k140 = 2.0f;
-    for (u = 0; u < 2; u++) {
-        w->fade[u] = 0x4000;
-        w->n[u] = 0;
-        if (u == 0) {
-            w->kx[u] = w->k138;
-            w->ky[u] = w->k13c;
-            w->kz[u] = w->k140;
+    for (part = 0; part < 2; part++) {
+        w->fade[part] = 0x4000;
+        w->n[part] = 0;
+        if (part == 0) {
+            w->kx[part] = w->k138;
+            w->ky[part] = w->k13c;
+            w->kz[part] = w->k140;
         } else {
-            w->kx[u] = w->k138 * w->k98;
-            w->ky[u] = w->k13c * w->k98;
-            w->kz[u] = w->k140 * w->k98;
+            w->kx[part] = w->k138 * w->k98;
+            w->ky[part] = w->k13c * w->k98;
+            w->kz[part] = w->k140 * w->k98;
         }
-        w->cw[0][u] = 0x80;
-        w->cw[1][u] = 0x70;
-        w->cw[2][u] = 0x60;
-        w->cw[3][u] = 0x80;
-        w->cw[4][u] = 0x20;
-        w->cw[5][u] = 0;
+        w->cw[0][part] = 0x80;
+        w->cw[1][part] = 0x70;
+        w->cw[2][part] = 0x60;
+        w->cw[3][part] = 0x80;
+        w->cw[4][part] = 0x20;
+        w->cw[5][part] = 0;
     }
     w->k169 = 0x80;
     w->k168 = w->k169;
@@ -133,8 +133,8 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->k17c = 10.0f;
     w->k1a4 = 0x555;
     w->k1bc = 0x300;
-    for (u = 0; u < 40; u++) {
-        w->prog40[u] = ((s32)(u * -0x4000)) / 40;
+    for (part = 0; part < 40; part++) {
+        w->prog40[part] = ((s32)(part * -0x4000)) / 40;
     }
     w->k440 = 0.0f;
     w->c460[0] = 0x80;
@@ -171,8 +171,8 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->h474[7] = 0x20;
     w->h474[11] = 0x20;
     w->h474[15] = 0x20;
-    for (u = 0; u < 128; u++) {
-        w->prog128[u] = ((s32)(u * -0x4000)) / 128;
+    for (part = 0; part < 128; part++) {
+        w->prog128[part] = ((s32)(part * -0x4000)) / 128;
     }
     w->kd94 = 1.0f;
     w->cdbc[0] = 0x80;

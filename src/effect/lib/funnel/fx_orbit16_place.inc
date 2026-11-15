@@ -29,83 +29,83 @@ typedef struct FxOrbit16Scratch {
 
 static void fx_orbit16_place(void* unused, FxOrbit16Work* w, FxOrbit16Scratch* s)
 {
-    f32 sc = w->ksc;
+    f32 scale = w->ksc;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 c4 = 0x5423;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 fr = w->frame << 9;
-    s32 b1;
-    s32 b2;
-    s32 v4;
-    s32 q;
-    s32 p;
-    s32 n;
-    s32 ang;
-    s32 a;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wobble_seed;
+    s32 wobble_b_seed = 0x5423;
+    s32 turn_wob_a;
+    s32 turn_wob_b;
+    s32 tilt_wob_a;
+    s32 frame_ang = w->frame << 9;
+    s32 wobble_a;
+    s32 wobble_b;
+    s32 tilt_wob_b;
+    s32 progress;
+    s32 progress_c;
+    s32 lap;
+    s32 turn;
+    s32 angle;
     Vec pt;
     Vec cam;
-    f32 f;
-    f32 g;
+    f32 radius;
+    f32 height;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 16; i++) {
-        n = w->laps[i];
-        t24 = i * 0x5863 + n * 0x7863;
-        t23 = i * 0x2356 + n * 0x7956;
-        q = 0x4000 - w->prog[i];
-        t22 = i * 0x5423 + n * 0x7623;
+        lap = w->laps[i];
+        turn_seed = i * 0x5863 + lap * 0x7863;
+        tilt_seed = i * 0x2356 + lap * 0x7956;
+        progress = 0x4000 - w->prog[i];
+        wobble_seed = i * 0x5423 + lap * 0x7623;
         for (k = 0; k <= 10; k++) {
-            p = q;
-            if (q <= 0) {
-                p = 0;
-            } else if (q > 0x4000) {
-                p = 0x4000;
+            progress_c = progress;
+            if (progress <= 0) {
+                progress_c = 0;
+            } else if (progress > 0x4000) {
+                progress_c = 0x4000;
             }
-            f = (sc * (f32)p) / 16384.0f;
-            b1 = t22 + p * 5;
-            v1 = (s32)(1280.0f * math_sin(b1));
-            b2 = c4 + fr;
-            v2 = (s32)(512.0f * math_sin(b2));
-            v3 = (s32)(1280.0f * math_sin(b1 + 0x4000));
-            v4 = (s32)(512.0f * math_sin(b2 + 0x4000));
+            radius = (scale * (f32)progress_c) / 16384.0f;
+            wobble_a = wobble_seed + progress_c * 5;
+            turn_wob_a = (s32)(1280.0f * math_sin(wobble_a));
+            wobble_b = wobble_b_seed + frame_ang;
+            turn_wob_b = (s32)(512.0f * math_sin(wobble_b));
+            tilt_wob_a = (s32)(1280.0f * math_sin(wobble_a + 0x4000));
+            tilt_wob_b = (s32)(512.0f * math_sin(wobble_b + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
-                v4 = -v4;
+                turn_wob_a = -turn_wob_a;
+                turn_wob_b = -turn_wob_b;
+                tilt_wob_a = -tilt_wob_a;
+                tilt_wob_b = -tilt_wob_b;
             }
-            if ((t24 % 0x10000) <= 0x1000) {
-                ang = (t24 + t23 % 0x3000);
-            } else if ((t24 % 0x10000) > 0x7000 && (t24 % 0x10000) < 0x9000) {
-                ang = (t24 + t23 % 0x3000);
+            if ((turn_seed % 0x10000) <= 0x1000) {
+                turn = (turn_seed + tilt_seed % 0x3000);
+            } else if ((turn_seed % 0x10000) > 0x7000 && (turn_seed % 0x10000) < 0x9000) {
+                turn = (turn_seed + tilt_seed % 0x3000);
             } else {
-                ang = t24;
+                turn = turn_seed;
             }
-            a = ang + v1 + v2;
-            g = f * math_sin(a + 0x4000);
-            f = f * math_sin(a);
-            a = t23 + v3 + v4;
-            pt.x = f * math_sin(a);
-            pt.y = g;
-            pt.z = f * math_sin(a + 0x4000);
-            s->size[i][k] = (w->ksz * (f32)p) / 16384.0f;
+            angle = turn + turn_wob_a + turn_wob_b;
+            height = radius * math_sin(angle + 0x4000);
+            radius = radius * math_sin(angle);
+            angle = tilt_seed + tilt_wob_a + tilt_wob_b;
+            pt.x = radius * math_sin(angle);
+            pt.y = height;
+            pt.z = radius * math_sin(angle + 0x4000);
+            s->size[i][k] = (w->ksz * (f32)progress_c) / 16384.0f;
             PSVECAdd(&w->center, &pt, &s->pts[i][k]);
-            if (p < 0x3000) {
+            if (progress_c < 0x3000) {
                 s->alpha[i][k] = w->amax;
             } else {
-                s->alpha[i][k] = (w->amax * (0x4000 - p)) / 4096;
+                s->alpha[i][k] = (w->amax * (0x4000 - progress_c)) / 4096;
             }
             if (k == 0 || k == 10) {
                 s->alpha[i][k] = 0;
             }
-            q += w->rate;
-            c4 += 0x1350;
+            progress += w->rate;
+            wobble_b_seed += 0x1350;
         }
     }
 }

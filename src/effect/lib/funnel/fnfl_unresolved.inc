@@ -44,8 +44,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0xE08);
     FxFlareScratch sc;
     Vec dir;
-    s32 a;
-    s32 b;
+    s32 src_model;
+    s32 dst_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -72,10 +72,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
-    b = effect_get_arg_b();
-    battle_model_attach_pos(a, 0, &ctl->src);
-    battle_model_attach_pos(b, 0, &ctl->p2);
+    src_model = effect_get_arg_c();
+    dst_model = effect_get_arg_b();
+    battle_model_attach_pos(src_model, 0, &ctl->src);
+    battle_model_attach_pos(dst_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -86,14 +86,14 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    battle_model_attach_pos(a, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->src);
     if (ctl->frame >= 10 && fl->stage < 0x10000) {
-        fx_flare_step(ctl, fl, &sc, a);
+        fx_flare_step(ctl, fl, &sc, src_model);
     }
     if (ctl->frame >= 10) {
-        battle_model_attach_pos(a, 1, &w->path[0]);
+        battle_model_attach_pos(src_model, 1, &w->path[0]);
 #if FNFL_PATH2
-        battle_model_attach_pos(a, 2, &w->path[1]);
+        battle_model_attach_pos(src_model, 2, &w->path[1]);
 #endif
         fx_fnfl_update(ctl, cmd, w);
     }

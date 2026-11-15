@@ -35,22 +35,22 @@ static void fx_swarm40_draw_r4(FxWaveHost230* host, FxSwarm40DrawR4Work* w, FxSw
     FxQuad1C q2;
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    Vec c1;
-    Vec c2;
+    Vec center;
+    Vec center2;
     f32 depth;
     f32 dy;
-    f32 sz;
+    f32 glow_size;
     f32 dx;
     s32 i;
-    s32 a;
-    s32 tk;
+    s32 spin_ang;
+    s32 spin_step;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    tk = w->spin * w->frame;
+    spin_step = w->spin * w->frame;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -96,7 +96,7 @@ static void fx_swarm40_draw_r4(FxWaveHost230* host, FxSwarm40DrawR4Work* w, FxSw
     prim_set_flag_bits(&q2.hdr, 0x40000);
     for (i = 0; i < 48; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+            spin_ang = (i * 0x1850 + (i % 3) * 0x850) + spin_step;
             cr = w->ca[0];
             cg = w->ca[1];
             cb = w->ca[2];
@@ -106,14 +106,14 @@ static void fx_swarm40_draw_r4(FxWaveHost230* host, FxSwarm40DrawR4Work* w, FxSw
             q1.color.b = cb;
             q1.color.a = ca;
             math_world_to_view(&s->pos2[i], host->view, &dead.pos, &depth);
-            c1 = dead.pos;
-            sz = s->scale[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q1.v[0].pos = c1;
-            q1.v[1].pos = c1;
-            q1.v[2].pos = c1;
-            q1.v[3].pos = c1;
+            center = dead.pos;
+            glow_size = s->scale[i];
+            dx = glow_size * math_sin(spin_ang - 0x2000);
+            dy = glow_size * math_sin(spin_ang + 0x2000);
+            q1.v[0].pos = center;
+            q1.v[1].pos = center;
+            q1.v[2].pos = center;
+            q1.v[3].pos = center;
             q1.v[0].pos.x += dx;
             q1.v[0].pos.y += dy;
             q1.v[1].pos.x -= dy;
@@ -133,14 +133,14 @@ static void fx_swarm40_draw_r4(FxWaveHost230* host, FxSwarm40DrawR4Work* w, FxSw
                 q2.color.b = cb;
                 q2.color.a = ca;
                 math_world_to_view(&s->pos3[i], host->view, &dead.pos, &depth);
-                c2 = dead.pos;
-                sz = s->scale[i];
-                dx = sz * math_sin(a - 0x2000);
-                dy = sz * math_sin(a + 0x2000);
-                q2.v[0].pos = c2;
-                q2.v[1].pos = c2;
-                q2.v[2].pos = c2;
-                q2.v[3].pos = c2;
+                center2 = dead.pos;
+                glow_size = s->scale[i];
+                dx = glow_size * math_sin(spin_ang - 0x2000);
+                dy = glow_size * math_sin(spin_ang + 0x2000);
+                q2.v[0].pos = center2;
+                q2.v[1].pos = center2;
+                q2.v[2].pos = center2;
+                q2.v[3].pos = center2;
                 q2.v[0].pos.x += dx;
                 q2.v[0].pos.y += dy;
                 q2.v[1].pos.x -= dy;

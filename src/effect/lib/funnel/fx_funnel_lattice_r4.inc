@@ -25,19 +25,19 @@ typedef struct FxFunnelLatticeR4Work {
 static void fx_funnel_lattice_r4(void* unused, FxFunnelLatticeR4Work* w, FxFnLatticeScratch* s)
 {
     s32 i;
-    s32 c;
+    s32 spoke;
     s32 base;
-    s32 r;
-    s32 a;
-    s32 t;
-    f32 sn;
-    f32 cs;
-    f32 rb;
-    f32 ra;
+    s32 ring;
+    s32 angle;
+    s32 progress;
+    f32 sin_a;
+    f32 cos_a;
+    f32 width;
+    f32 radius;
     f32 r_out;
     f32 r_in;
-    f32 fz = 0.0f;
-    f32 fo = 1.0f;
+    f32 frac_out = 0.0f;
+    f32 frac_in = 1.0f;
 
     if (w->frame % 2 != 0) {
         base = w->phase;
@@ -50,25 +50,25 @@ static void fx_funnel_lattice_r4(void* unused, FxFunnelLatticeR4Work* w, FxFnLat
         s->org[i].z = 0.0f;
         PSVECAdd(&w->pos, &s->org[i], &s->org[i]);
     }
-    for (c = 0; c <= 24; c++) {
-        a = base + (c << 16) / 24;
-        sn = math_sin(a);
-        cs = math_sin(a + 0x4000);
-        for (r = 0; r < 5; r++) {
-            t = w->prog[r];
-            rb = w->k1 * (f32)t / 16384.0f;
-            ra = w->k0 * (f32)t / 16384.0f;
-            if (t < 0x2000) {
-                s->alpha[r] = w->al[r];
+    for (spoke = 0; spoke <= 24; spoke++) {
+        angle = base + (spoke << 16) / 24;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
+        for (ring = 0; ring < 5; ring++) {
+            progress = w->prog[ring];
+            width = w->k1 * (f32)progress / 16384.0f;
+            radius = w->k0 * (f32)progress / 16384.0f;
+            if (progress < 0x2000) {
+                s->alpha[ring] = w->al[ring];
             } else {
-                s->alpha[r] = w->al[r] * (0x2000 - (t - 0x2000)) / 8192;
+                s->alpha[ring] = w->al[ring] * (0x2000 - (progress - 0x2000)) / 8192;
             }
-            r_out = ra + fz * rb;
-            r_in = ra + fo * rb;
-            s->sin_tab[r][0][c] = sn * r_out;
-            s->cos_tab[r][0][c] = cs * r_out;
-            s->sin_tab[r][1][c] = sn * r_in;
-            s->cos_tab[r][1][c] = cs * r_in;
+            r_out = radius + frac_out * width;
+            r_in = radius + frac_in * width;
+            s->sin_tab[ring][0][spoke] = sin_a * r_out;
+            s->cos_tab[ring][0][spoke] = cos_a * r_out;
+            s->sin_tab[ring][1][spoke] = sin_a * r_in;
+            s->cos_tab[ring][1][spoke] = cos_a * r_in;
         }
     }
 }

@@ -16,38 +16,38 @@ typedef struct FxFunnelMeshR1Work {
 
 static void fx_funnel_mesh_r1(void* unused, FxFunnelMeshR1Work* w, FxFnScratch* s)
 {
-    s32 t;
-    s32 u;
+    s32 start_prog;
+    s32 span_prog;
     s32 row;
     s32 k;
-    s32 a;
-    f32 r;
-    f32 y;
-    f32 dy;
-    f32 y0;
+    s32 angle;
+    f32 radius;
+    f32 row_y;
+    f32 span_y;
+    f32 start_y;
 
-    t = w->t84;
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    start_prog = w->t84;
+    if (start_prog < 0) {
+        start_prog = 0;
+    } else if (start_prog > 0x4000) {
+        start_prog = 0x4000;
     }
-    y0 = s->origin.z * (f32)t / 16384.0f;
-    u = w->t7c - w->t84;
-    if (u < 0) {
-        u = 0;
-    } else if (u > 0x4000) {
-        u = 0x4000;
+    start_y = s->origin.z * (f32)start_prog / 16384.0f;
+    span_prog = w->t7c - w->t84;
+    if (span_prog < 0) {
+        span_prog = 0;
+    } else if (span_prog > 0x4000) {
+        span_prog = 0x4000;
     }
-    dy = s->origin.z * (f32)u / 16384.0f;
-    r = w->rc4;
+    span_y = s->origin.z * (f32)span_prog / 16384.0f;
+    radius = w->rc4;
     for (row = 0; row <= 8; row++) {
-        y = y0 + dy * (f32)row / 8.0f;
+        row_y = start_y + span_y * (f32)row / 8.0f;
         for (k = 0; k <= 8; k++) {
-            a = (k << 16) / 8;
-            s->grid[row][k].x = r * math_sin(a);
-            s->grid[row][k].y = y;
-            s->grid[row][k].z = r * math_sin(a + 0x4000);
+            angle = (k << 16) / 8;
+            s->grid[row][k].x = radius * math_sin(angle);
+            s->grid[row][k].y = row_y;
+            s->grid[row][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }

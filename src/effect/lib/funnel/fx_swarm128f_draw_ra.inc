@@ -7,21 +7,21 @@ static void fx_swarm128f_draw_ra(FxWaveHost230* host, FxSwarm128fWork_ra* w, FxS
     FxQuad1C q;
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    Vec c1;
+    Vec center;
     f32 depth;
     f32 dx;
     f32 dy;
-    f32 sz;
+    f32 glow_size;
     s32 i;
-    s32 a;
-    s32 tk;
+    s32 spin_ang;
+    s32 spin_step;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    tk = w->frame * 0x100;
+    spin_step = w->frame * 0x100;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -49,7 +49,7 @@ static void fx_swarm128f_draw_ra(FxWaveHost230* host, FxSwarm128fWork_ra* w, FxS
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+            spin_ang = (i * 0x1850 + (i % 3) * 0x850) + spin_step;
             q.v[0].uv.u = 0.75f;
             q.v[0].uv.v = 0.0f;
             q.v[1].uv.u = 1.0f;
@@ -67,14 +67,14 @@ static void fx_swarm128f_draw_ra(FxWaveHost230* host, FxSwarm128fWork_ra* w, FxS
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->pts[i], host->view, &dead.pos, &depth);
-            c1 = dead.pos;
-            sz = s->size[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q.v[0].pos = c1;
-            q.v[1].pos = c1;
-            q.v[2].pos = c1;
-            q.v[3].pos = c1;
+            center = dead.pos;
+            glow_size = s->size[i];
+            dx = glow_size * math_sin(spin_ang - 0x2000);
+            dy = glow_size * math_sin(spin_ang + 0x2000);
+            q.v[0].pos = center;
+            q.v[1].pos = center;
+            q.v[2].pos = center;
+            q.v[3].pos = center;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;

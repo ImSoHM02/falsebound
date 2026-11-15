@@ -27,26 +27,26 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space ends of the segment */
-    Vec a;
-    Vec b;
-    f32 wd;
-    f32 u0;
-    f32 u1;
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space ends of the segment */
+    Vec end_a;
+    Vec end_b;
+    f32 width;
+    f32 v_top;
+    f32 v_bot;
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    wd = w->k2458;
+    width = w->k2458;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -73,7 +73,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
-        wd = 0.3f * w->k2458;
+        width = 0.3f * w->k2458;
     }
     for (i = 0; i < 48; i++) {
         cr = w->col[0];
@@ -85,26 +85,26 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 6; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], host->view, vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->pts[i][k + 1], host->view, vp, zp);
-            pe[1] = *vp;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wd, wd);
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts[i][k], host->view, view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->pts[i][k + 1], host->view, view_out, depth_out);
+            seg_view[1] = *view_out;
+            end_b = seg_view[1];
+            end_a = seg_view[0];
+            fx_strip_quad(out, end_a, end_b, seg_depth, width, width);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];

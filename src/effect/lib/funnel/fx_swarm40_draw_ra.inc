@@ -8,18 +8,18 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
     FxQuad1C q2;
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    Vec c1;
-    Vec c2;
+    Vec center;
+    Vec center2;
     f32 depth;
     f32 dy;
-    f32 sz;
+    f32 glow_size;
     f32 dx;
     s32 i;
-    s32 a;
-    s32 tk;
+    s32 spin_ang;
+    s32 spin_step;
 
     ot = gfx_get_ot();
-    tk = w->frame * 0x50;
+    spin_step = w->frame * 0x50;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -65,20 +65,20 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
     prim_set_flag_bits(&q2.hdr, 0x40000);
     for (i = 0; i < 40; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+            spin_ang = (i * 0x1850 + (i % 3) * 0x850) + spin_step;
             q1.color.r = 0x80;
             q1.color.g = 0x60;
             q1.color.b = 0x30;
             q1.color.a = s->alpha[i];
             math_world_to_view(&s->pos2[i], host->view, &dead.pos, &depth);
-            c1 = dead.pos;
-            sz = s->scale[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q1.v[0].pos = c1;
-            q1.v[1].pos = c1;
-            q1.v[2].pos = c1;
-            q1.v[3].pos = c1;
+            center = dead.pos;
+            glow_size = s->scale[i];
+            dx = glow_size * math_sin(spin_ang - 0x2000);
+            dy = glow_size * math_sin(spin_ang + 0x2000);
+            q1.v[0].pos = center;
+            q1.v[1].pos = center;
+            q1.v[2].pos = center;
+            q1.v[3].pos = center;
             q1.v[0].pos.x += dx;
             q1.v[0].pos.y += dy;
             q1.v[1].pos.x -= dy;
@@ -94,14 +94,14 @@ static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxF
                 q2.color.b = 0x10;
                 q2.color.a = s->alpha[i];
                 math_world_to_view(&s->pos3[i], host->view, &dead.pos, &depth);
-                c2 = dead.pos;
-                sz = s->scale[i];
-                dx = sz * math_sin(a - 0x2000);
-                dy = sz * math_sin(a + 0x2000);
-                q2.v[0].pos = c2;
-                q2.v[1].pos = c2;
-                q2.v[2].pos = c2;
-                q2.v[3].pos = c2;
+                center2 = dead.pos;
+                glow_size = s->scale[i];
+                dx = glow_size * math_sin(spin_ang - 0x2000);
+                dy = glow_size * math_sin(spin_ang + 0x2000);
+                q2.v[0].pos = center2;
+                q2.v[1].pos = center2;
+                q2.v[2].pos = center2;
+                q2.v[3].pos = center2;
                 q2.v[0].pos.x += dx;
                 q2.v[0].pos.y += dy;
                 q2.v[1].pos.x -= dy;

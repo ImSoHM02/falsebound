@@ -13,44 +13,44 @@ static void fx_fnp_update_z164(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z164* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99000001f, 3.5f, 2 };
     FxFnPScratch_z164 sc;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
-    Vec dl;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
+    Vec seg_dir;
     HSD_LightPointDesc desc;
-    Vec pb;
-    Vec pa;
-    Vec d;
+    Vec dst_pt;
+    Vec src_pt;
+    Vec aim;
     Vec rot;
     GXColor col;
     f32 len;
-    f32 f1;
+    f32 limit;
     s32 seg;
-    s32 t;
+    s32 seg_prog;
     FxWaveCtl* wc;
     FxFnPScratch_z164* sp;
 
     sp = &sc;
     wc = (FxWaveCtl*)ctl;
     seg = w->seg;
-    t = w->t;
+    seg_prog = w->t;
     if (w->stage < 0xFFFF) {
         w->a = ctl->src;
     }
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    if (seg_prog < 0) {
+        seg_prog = 0;
+    } else if (seg_prog > 0x4000) {
+        seg_prog = 0x4000;
     }
     if (ctl->nb <= 1) {
         w->b = w->path[0];
         w->cnt = 1;
     } else {
-        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &dl);
-        w->b.x = (dl.x * (f32)t) / 16384.0f;
-        w->b.y = (dl.y * (f32)t) / 16384.0f;
-        w->b.z = (dl.z * (f32)t) / 16384.0f;
+        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &seg_dir);
+        w->b.x = (seg_dir.x * (f32)seg_prog) / 16384.0f;
+        w->b.y = (seg_dir.y * (f32)seg_prog) / 16384.0f;
+        w->b.z = (seg_dir.z * (f32)seg_prog) / 16384.0f;
         PSVECAdd(&w->path[seg], &w->b, &w->b);
         if (w->moving != 0) {
             w->t += w->rate;
@@ -80,34 +80,34 @@ static void fx_fnp_update_z164(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z164* w)
     PSVECSubtract(&w->b, &w->a, &sp->dir);
     sp->unit = PSVECMag(&sp->dir);
     wc->pos = w->a;
-    pa = w->a;
-    pb = w->b;
-    PSVECSubtract(&pb, &pa, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    wc->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    wc->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    src_pt = w->a;
+    dst_pt = w->b;
+    PSVECSubtract(&dst_pt, &src_pt, &aim);
+    len = fx_sqrtf(aim.x * aim.x + aim.z * aim.z);
+    wc->rx = (s32)(32768.0f * fx_atan2(len, aim.y) / 3.1415927f);
+    wc->ry = (s32)(32768.0f * fx_atan2(aim.x, aim.z) / 3.1415927f);
     wc->rz = 0;
     wc->scale.x = 1.0f;
     wc->scale.y = 1.0f;
     wc->scale.z = 1.0f;
     if (wc->flags & 1) {
-        PSMTXCopy(wc->base, m1);
+        PSMTXCopy(wc->base, local_mtx);
         if (wc->flags & 2) {
-            math_mtx_scale_apply(m1, &wc->scale);
+            math_mtx_scale_apply(local_mtx, &wc->scale);
         }
-        math_mtx_translate_apply(m1, &wc->pos);
-        PSMTXConcat(wc->view, m1, wc->full);
+        math_mtx_translate_apply(local_mtx, &wc->pos);
+        PSMTXConcat(wc->view, local_mtx, wc->full);
         if (wc->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)wc->rz / 32768.0f);
-            PSMTXConcat(wc->full, m2, wc->full);
+            MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)wc->rz / 32768.0f);
+            PSMTXConcat(wc->full, rot_mtx, wc->full);
         }
     } else {
-        PSMTXCopy(wc->view, m3);
+        PSMTXCopy(wc->view, view_mtx);
         rot.x = 3.1415927f * (f32)wc->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)wc->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)wc->rz / 32768.0f;
-        math_build_srt(m4, &wc->scale, &rot, &wc->pos);
-        PSMTXConcat(m3, m4, wc->full);
+        math_build_srt(srt_mtx, &wc->scale, &rot, &wc->pos);
+        PSMTXConcat(view_mtx, srt_mtx, wc->full);
     }
     wc->flags = 0;
     PSMTXCopy(wc->full, w->view);
@@ -191,9 +191,9 @@ static void fx_fnp_update_z164(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z164* w)
             w->t8c = 0;
         }
         w->t90 = (s32)((f32)w->t90 + (f32)w->r94 * w->f78);
-        f1 = 32768.0f * w->f78;
-        if (f1 <= (f32)w->t90) {
-            w->t90 = (s32)f1;
+        limit = 32768.0f * w->f78;
+        if (limit <= (f32)w->t90) {
+            w->t90 = (s32)limit;
         }
         w->tb0 -= w->rb4;
         if (w->tb0 < 0) {

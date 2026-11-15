@@ -58,14 +58,14 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     HSD_LightPointDesc desc;
     FxBeamScratch sc;
     FxBeamScratch* sp = &sc;
-    Vec b;
-    Vec a;
-    Vec b2;
-    Vec a2;
+    Vec aim_dst;
+    Vec aim_src;
+    Vec aim_dst2;
+    Vec aim_src2;
     GXColor col;
     s32 i;
-    s32 t;
-    s32 st;
+    s32 light_prog;
+    s32 cur_stage;
 
     w->center = ctl->src;
     sc.src = ctl->src;
@@ -73,17 +73,17 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     ctl->pos = sc.src;
     PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
     sc.len = PSVECMag(&sp->dir);
-    a = sc.src;
-    b = sc.dst;
-    fx_beam_aim(ctl, &a, &b);
+    aim_src = sc.src;
+    aim_dst = sc.dst;
+    fx_beam_aim(ctl, &aim_src, &aim_dst);
     fx_beam_mtx(ctl);
     w->p674 = sp->src;
     ctl->pos = w->p674;
     PSVECSubtract(&ctl->dst, &w->p674, &w->d680);
     w->len68c = PSVECMag(&w->d680);
-    a2 = w->p674;
-    b2 = ctl->dst;
-    fx_beam_aim(ctl, &a2, &b2);
+    aim_src2 = w->p674;
+    aim_dst2 = ctl->dst;
+    fx_beam_aim(ctl, &aim_src2, &aim_dst2);
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
     fx_orbit64c_place(ctl, (struct FxOrbit64cWork*)w, (struct FxOrbit64cScratch*)&sc);
@@ -103,30 +103,30 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = sc.src;
-        st = w->stage;
-        if (st < 3) {
+        cur_stage = w->stage;
+        if (cur_stage < 3) {
             w->light_lv += 0x100;
             if (w->light_lv > 0x100) {
                 w->light_lv = 0x100;
             }
-        } else if (st < 4) {
+        } else if (cur_stage < 4) {
             w->light_lv += 0x800;
             if (w->light_lv > 0x2000) {
                 w->light_lv = 0x2000;
             }
-        } else if (st < 5) {
+        } else if (cur_stage < 5) {
             w->k7fc += w->rate2;
-            t = w->k7fc;
-            if (t < 0) {
-                t = 0;
-            } else if (t >= 0x4000) {
-                t = 0x4000;
+            light_prog = w->k7fc;
+            if (light_prog < 0) {
+                light_prog = 0;
+            } else if (light_prog >= 0x4000) {
+                light_prog = 0x4000;
             }
-            w->light_pos.x = sc.src.x + w->d680.x * (f32)t / 16384.0f;
-            w->light_pos.y = sc.src.y + w->d680.y * (f32)t / 16384.0f;
-            w->light_pos.z = sc.src.z + w->d680.z * (f32)t / 16384.0f;
+            w->light_pos.x = sc.src.x + w->d680.x * (f32)light_prog / 16384.0f;
+            w->light_pos.y = sc.src.y + w->d680.y * (f32)light_prog / 16384.0f;
+            w->light_pos.z = sc.src.z + w->d680.z * (f32)light_prog / 16384.0f;
             w->light_lv = 0x4000;
-        } else if (st < 0xFFFF) {
+        } else if (cur_stage < 0xFFFF) {
             w->light_pos = sc.dst;
             w->light_lv = 0x4000;
         } else {

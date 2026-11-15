@@ -9,9 +9,9 @@
  */
 static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
 {
-    u32 u;
+    u32 idx;
     s32 ret;
-    u32 v;
+    u32 idx16;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 1);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -32,9 +32,9 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->size = 2.5f;
     w->w30 = 0;
     w->w23c = 0x300;
-    for (u = 0; u < 64; u++) {
-        w->prog3[u] = ((s32)(u * -0x4000)) / 64;
-        w->lap3[u] = 0;
+    for (idx = 0; idx < 64; idx++) {
+        w->prog3[idx] = ((s32)(idx * -0x4000)) / 64;
+        w->lap3[idx] = 0;
     }
     w->rate3 = 0x480;
     w->f240 = 80.0f;
@@ -44,9 +44,9 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->c248[2] = 0x80;
     w->c248[3] = 0x60;
     w->w45c = 0x350;
-    for (u = 0; u < 64; u++) {
-        w->prog1[u] = ((s32)(u * -0x4000)) / 64;
-        w->lap1[u] = 0;
+    for (idx = 0; idx < 64; idx++) {
+        w->prog1[idx] = ((s32)(idx * -0x4000)) / 64;
+        w->lap1[idx] = 0;
     }
     w->rate1 = 0x480;
     w->f460 = 40.0f;
@@ -71,10 +71,10 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->c4a4[7] = 0x80;
     w->w490 = 0x800;
     w->f494 = 1.05f;
-    for (v = 0; v < 16; v++) {
-        w->prog4[v] = ((s32)(v * -0x4000)) / 16;
-        w->f56c[v] = 16.0f;
-        w->lap4[v] = 0;
+    for (idx16 = 0; idx16 < 16; idx16++) {
+        w->prog4[idx16] = ((s32)(idx16 * -0x4000)) / 16;
+        w->f56c[idx16] = 16.0f;
+        w->lap4[idx16] = 0;
     }
     w->rate4 = 0x500;
     w->f5ac = 2.0f;
@@ -89,9 +89,9 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->w5b0 = 0x800;
     w->f5b4 = 1.05f;
     w->w794 = 0x400;
-    for (u = 0; u < 32; u++) {
-        w->prog2[u] = ((s32)(u * -0x4000)) / 32;
-        w->lap2[u] = 0;
+    for (idx = 0; idx < 32; idx++) {
+        w->prog2[idx] = ((s32)(idx * -0x4000)) / 32;
+        w->lap2[idx] = 0;
     }
     w->rate2 = 0x420;
     w->f798 = 32.0f;

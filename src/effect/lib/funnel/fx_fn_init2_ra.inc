@@ -49,11 +49,11 @@ typedef struct FxFnInit2Work_ra {
 
 static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
 {
-    u32 u;
-    s32 g;
+    u32 stream;
+    s32 ring;
     s32 j;
     s32 ang;
-    f32 r;
+    f32 radius;
     f32 zero;
     s32 ret;
 
@@ -83,26 +83,26 @@ static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
     w->c7c[5] = 0x10;
     w->c7c[7] = 0x60;
     w->c7c[6] = w->c7c[7];
-    for (u = 0; u < 64; u++) {
-        w->prog64[u] = ((s32)(u * -0x4000)) / 64;
-        w->lap64[u] = 0;
+    for (stream = 0; stream < 64; stream++) {
+        w->prog64[stream] = ((s32)(stream * -0x4000)) / 64;
+        w->lap64[stream] = 0;
     }
     zero = 0.0f;
-    for (g = 0; g < 2; g++) {
-        r = RA_FI_R0 + RA_FI_RD * (f32)g;
+    for (ring = 0; ring < 2; ring++) {
+        radius = RA_FI_R0 + RA_FI_RD * (f32)ring;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[g][j].x = r * math_sin(ang);
-            w->tb1[g][j].y = zero;
-            w->tb1[g][j].z = r * math_sin(ang + 0x4000);
-            if (g == 0) {
-                w->tb2[g][j].x = 1.3f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+            w->tb1[ring][j].x = radius * math_sin(ang);
+            w->tb1[ring][j].y = zero;
+            w->tb1[ring][j].z = radius * math_sin(ang + 0x4000);
+            if (ring == 0) {
+                w->tb2[ring][j].x = 1.3f * (radius * math_sin(ang));
+                w->tb2[ring][j].y = 0.0f;
+                w->tb2[ring][j].z = 1.3f * (radius * math_sin(ang + 0x4000));
             } else {
-                w->tb2[g][j].x = 0.7f * (r * math_sin(ang));
-                w->tb2[g][j].y = 0.0f;
-                w->tb2[g][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[ring][j].x = 0.7f * (radius * math_sin(ang));
+                w->tb2[ring][j].y = 0.0f;
+                w->tb2[ring][j].z = 0.7f * (radius * math_sin(ang + 0x4000));
             }
         }
     }
@@ -114,12 +114,12 @@ static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
     w->prog8[5] = -0x2800;
     w->prog8[6] = -0x3000;
     w->prog8[7] = -0x3800;
-    for (u = 0; u < 40; u++) {
-        w->prog40[u] = ((s32)(u * -0x4000)) / 40;
+    for (stream = 0; stream < 40; stream++) {
+        w->prog40[stream] = ((s32)(stream * -0x4000)) / 40;
     }
     w->flicker = 0.0f;
-    for (u = 0; u < 128; u++) {
-        w->prog128[u] = ((s32)(u * -0x4000)) / 128;
+    for (stream = 0; stream < 128; stream++) {
+        w->prog128[stream] = ((s32)(stream * -0x4000)) / 128;
     }
     w->k14bc = 0;
     w->k14c0 = 0;

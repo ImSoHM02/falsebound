@@ -28,21 +28,21 @@ typedef struct FxFunnelHelix2R1Work {
 static void fx_funnel_helix2_r1(void* unused, FxFunnelHelix2R1Work* w, FxFnHelixScratch* s)
 {
     s32 spin;
-    s32 a1;
-    s32 a2;
+    s32 tilt0;
+    s32 turn0;
     s32 j;
     s32 n;
     s32 k;
-    s32 m;
+    s32 step;
     f32 amp;
-    f32 sb;
-    f32 sa;
-    f32 rad;
+    f32 height;
+    f32 ring_r;
+    f32 radius;
 
     spin = w->spin * w->frame;
-    a1 = spin + 0x2B8A3;
-    a2 = spin + 0x407BC;
-    m = 0;
+    tilt0 = spin + 0x2B8A3;
+    turn0 = spin + 0x407BC;
+    step = 0;
     for (j = 0; j < 2; j++) {
         n = w->n[j];
         if (n < 0) {
@@ -58,14 +58,14 @@ static void fx_funnel_helix2_r1(void* unused, FxFunnelHelix2R1Work* w, FxFnHelix
             s->org[j] = w->pos1;
         }
         for (k = 0; k < 64; k++) {
-            rad = amp * (f32)n / 16384.0f;
-            sb = rad * math_sin(a1 + m * 0x6385);
-            sa = rad * math_sin(a1 + m * 0x6385 + 0x4000);
-            s->pts[j][k].x = sa * math_sin(a2 + m * 0x9364);
-            s->pts[j][k].y = sb;
-            s->pts[j][k].z = sa * math_sin(a2 + m * 0x9364 + 0x4000);
+            radius = amp * (f32)n / 16384.0f;
+            height = radius * math_sin(tilt0 + step * 0x6385);
+            ring_r = radius * math_sin(tilt0 + step * 0x6385 + 0x4000);
+            s->pts[j][k].x = ring_r * math_sin(turn0 + step * 0x9364);
+            s->pts[j][k].y = height;
+            s->pts[j][k].z = ring_r * math_sin(turn0 + step * 0x9364 + 0x4000);
             PSVECAdd(&s->org[j], &s->pts[j][k], &s->pts[j][k]);
-            m++;
+            step++;
         }
         s->alpha[j] = w->alpha * w->fade[j] / 16384;
     }

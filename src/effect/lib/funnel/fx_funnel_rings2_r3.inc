@@ -36,10 +36,10 @@ static void fx_funnel_rings2_r3(void* unused, FxFunnelRings2R3Work* w, FxFnRings
     s32 i;
     s32 k;
     s32 base;
-    s32 a;
-    s32 t;
-    s32 m;
-    f32 r;
+    s32 angle;
+    s32 rise;
+    s32 grow;
+    f32 radius;
 
     base = 0;
     if (w->frame % 2 != 0) {
@@ -47,31 +47,31 @@ static void fx_funnel_rings2_r3(void* unused, FxFunnelRings2R3Work* w, FxFnRings
     }
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            t = w->t84;
+            rise = w->t84;
         } else {
-            t = w->t7c;
+            rise = w->t7c;
         }
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        if (rise < 0) {
+            rise = 0;
+        } else if (rise > 0x4000) {
+            rise = 0x4000;
         }
-        m = w->m[j];
-        if (m < 0) {
-            m = 0;
+        grow = w->m[j];
+        if (grow < 0) {
+            grow = 0;
         }
         s->stage[j].x = 0.0f;
-        s->stage[j].y = s->unit * (f32)t / 16384.0f;
+        s->stage[j].y = s->unit * (f32)rise / 16384.0f;
         s->stage[j].z = 0.0f;
         for (i = 0; i < 2; i++) {
-            r = w->k[j][i] * (f32)m / 16384.0f;
+            radius = w->k[j][i] * (f32)grow / 16384.0f;
             if (w->frame % 2 != 0) {
-                r = r * w->kodd;
+                radius = radius * w->kodd;
             }
             for (k = 0; k <= 16; k++) {
-                a = base + (k << 16) / 16;
-                s->sin_tab[j][i][k] = r * math_sin(a);
-                s->cos_tab[j][i][k] = r * math_sin(a + 0x4000);
+                angle = base + (k << 16) / 16;
+                s->sin_tab[j][i][k] = radius * math_sin(angle);
+                s->cos_tab[j][i][k] = radius * math_sin(angle + 0x4000);
             }
         }
         s->alpha[0][j] = w->alpha_a * w->fade / 16384;

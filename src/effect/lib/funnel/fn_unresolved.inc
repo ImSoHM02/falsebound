@@ -45,8 +45,8 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     FxFnUpdWork* t1 = &w->top1;
     FxFnUpd2Work* t2 = (FxFnUpd2Work*)(t1 + 1);
     Vec dir;
-    s32 a;
-    s32 b;
+    s32 src_model;
+    s32 dst_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -69,10 +69,10 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    a = effect_get_arg_c();
-    b = effect_get_arg_b();
-    battle_model_attach_pos(a, 0, &w->ctl.src);
-    battle_model_attach_pos(b, 0, &w->ctl.p2);
+    src_model = effect_get_arg_c();
+    dst_model = effect_get_arg_b();
+    battle_model_attach_pos(src_model, 0, &w->ctl.src);
+    battle_model_attach_pos(dst_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
