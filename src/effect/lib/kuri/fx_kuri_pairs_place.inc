@@ -9,55 +9,55 @@ static void fx_kuri_pairs_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
     f32 zero = 0.0f;
     s32 i;
     s32 k;
-    s32 q;
-    s32 qq;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 m;
+    s32 progress;
+    s32 lag_prog;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 wob_angle = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
+    f32 glow_span;
 
     for (i = 0; i < 80; i++) {
-        q = w->prog2[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog2[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
             w->start2[i] = w->bpos[FX_MOD(i, ctl->nb)];
         }
-        m = w->k1b0c * math_sin(c1);
-        m = w->k1b08 + m;
-        f = math_sin(q);
-        f = f * m;
-        qq = q;
-        s->pair_size[i] = w->size2 + f;
-        for (k = 0; k < 2; k++, qq -= 0xD00) {
-            f = (w->r2 * (f32)qq) / 16384.0f;
-            if (qq < 0) {
-                qq = 0;
-            } else if (qq > 0x4000) {
-                qq = 0x4000;
+        glow_span = w->k1b0c * math_sin(wob_angle);
+        glow_span = w->k1b08 + glow_span;
+        tmp = math_sin(progress);
+        tmp = tmp * glow_span;
+        lag_prog = progress;
+        s->pair_size[i] = w->size2 + tmp;
+        for (k = 0; k < 2; k++, lag_prog -= 0xD00) {
+            tmp = (w->r2 * (f32)lag_prog) / 16384.0f;
+            if (lag_prog < 0) {
+                lag_prog = 0;
+            } else if (lag_prog > 0x4000) {
+                lag_prog = 0x4000;
             }
-            g = f * math_sin(c3 + 0x4000);
-            h = f * math_sin(c3);
-            s->pair[i][k].x = h * math_sin(c2);
-            s->pair[i][k].y = g;
-            s->pair[i][k].z = h * math_sin(c2 + 0x4000);
+            lift = tmp * math_sin(tilt + 0x4000);
+            flat = tmp * math_sin(tilt);
+            s->pair[i][k].x = flat * math_sin(turn);
+            s->pair[i][k].y = lift;
+            s->pair[i][k].z = flat * math_sin(turn + 0x4000);
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->pair_alpha[i] = w->col2[3];
         } else {
-            s->pair_alpha[i] = (w->col2[3] * (0x4000 - q)) / 8192;
+            s->pair_alpha[i] = (w->col2[3] * (0x4000 - progress)) / 8192;
         }
         if (w->flick2 != zero) {
             if (w->tick % 2 != 0) {
                 s->pair_alpha[i] *= 0.5f;
             }
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }

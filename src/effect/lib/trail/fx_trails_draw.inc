@@ -15,36 +15,36 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
         FxVtx v[4];
         u8 pad[8];
     } q;
-    FxVec4 c;
-    FxVec4 prev;
-    FxPrim1 p0;
-    Vec cp[2];
-    Vec pa;
-    Vec pb;
-    Vec ab;
-    Vec v2;
-    Vec v1;
-    Vec s2;
-    Vec s1;
-    Vec db;
-    Vec da;
+    FxVec4 corners;
+    FxVec4 prev_corners;
+    FxPrim1 dead;
+    Vec ends[2];
+    Vec end_a;
+    Vec end_b;
+    Vec seg;
+    Vec side_b;
+    Vec side_a;
+    Vec dir_b;
+    Vec dir_a;
+    Vec eye_b;
+    Vec eye_a;
     Vec eye;
-    f32 zd[2];
+    f32 depth[2];
     s32 e;
     s32 k;
-    f32 ta;
-    f32 tb;
+    f32 u_a;
+    f32 u_b;
     f32 width;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
     ot = gfx_get_ot();
-    p0.hdr.flags = 0;
-    p0.hdr.tag = 0x28;
-    p0.hdr.count_m1 = 0;
-    p0.hdr.tex_layers = 0;
-    p0.hdr.vtx_prog = 0x9B;
-    p0.hdr.next = NULL;
-    prim_set_mtx(&p0.hdr, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
@@ -67,17 +67,17 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             if (sc->live[e][k + 1] == 0) {
                 continue;
             }
-            ta = 0.25f * (f32)k;
-            tb = ta;
-            tb += 0.25f;
+            u_a = 0.25f * (f32)k;
+            u_b = u_a;
+            u_b += 0.25f;
             q.v[0].uv.u = 0.0f;
-            q.v[0].uv.v = ta;
+            q.v[0].uv.v = u_a;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = ta;
+            q.v[1].uv.v = u_a;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = tb;
+            q.v[2].uv.v = u_b;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = tb;
+            q.v[3].uv.v = u_b;
             r0 = w->col_a[0];
             g0 = w->col_a[1];
             b0 = w->col_a[2];
@@ -102,48 +102,48 @@ static void fx_trails_draw(FxTrailHost* host, FxTrailWork* w, FxTrailScratch* sc
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            math_world_to_view(&sc->pos[e][k], host->view, &p0.pos, &zd[0]);
-            cp[0] = sc->pos[e][k];
-            math_world_to_view(&sc->pos[e][k + 1], host->view, &p0.pos, &zd[1]);
-            cp[1] = sc->pos[e][k + 1];
+            math_world_to_view(&sc->pos[e][k], host->view, &dead.pos, &depth[0]);
+            ends[0] = sc->pos[e][k];
+            math_world_to_view(&sc->pos[e][k + 1], host->view, &dead.pos, &depth[1]);
+            ends[1] = sc->pos[e][k + 1];
             width = w->width;
-            prev = c;
-            pb = cp[1];
-            pa = cp[0];
+            prev_corners = corners;
+            end_b = ends[1];
+            end_a = ends[0];
             cam_get_eye(-1, &eye);
-            PSVECSubtract(&pa, &eye, &da);
-            PSVECSubtract(&pb, &eye, &db);
-            PSVECSubtract(&pa, &pb, &ab);
-            PSVECCrossProduct(&da, &ab, &s1);
-            PSVECNormalize(&s1, &s1);
-            PSVECCrossProduct(&db, &ab, &s2);
-            PSVECNormalize(&s2, &s2);
-            PSVECScale(&s1, &v1, width);
-            PSVECScale(&s2, &v2, width);
-            PSVECAdd(&pa, &v1, &c.v[0]);
-            PSVECSubtract(&pa, &v1, &c.v[1]);
-            PSVECSubtract(&pb, &v2, &c.v[2]);
-            PSVECAdd(&pb, &v2, &c.v[3]);
-            if (zd[1] > zd[0]) {
-                zd[0] = zd[1];
+            PSVECSubtract(&end_a, &eye, &eye_a);
+            PSVECSubtract(&end_b, &eye, &eye_b);
+            PSVECSubtract(&end_a, &end_b, &seg);
+            PSVECCrossProduct(&eye_a, &seg, &dir_a);
+            PSVECNormalize(&dir_a, &dir_a);
+            PSVECCrossProduct(&eye_b, &seg, &dir_b);
+            PSVECNormalize(&dir_b, &dir_b);
+            PSVECScale(&dir_a, &side_a, width);
+            PSVECScale(&dir_b, &side_b, width);
+            PSVECAdd(&end_a, &side_a, &corners.v[0]);
+            PSVECSubtract(&end_a, &side_a, &corners.v[1]);
+            PSVECSubtract(&end_b, &side_b, &corners.v[2]);
+            PSVECAdd(&end_b, &side_b, &corners.v[3]);
+            if (depth[1] > depth[0]) {
+                depth[0] = depth[1];
             }
             if (k == 0) {
-                q.v[0].pos = c.v[0];
-                q.v[1].pos = c.v[1];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = corners.v[0];
+                q.v[1].pos = corners.v[1];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             } else if (sc->live[e][k - 1] == 0) {
-                q.v[0].pos = c.v[0];
-                q.v[1].pos = c.v[1];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = corners.v[0];
+                q.v[1].pos = corners.v[1];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             } else {
-                q.v[0].pos = prev.v[3];
-                q.v[1].pos = prev.v[2];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = prev_corners.v[3];
+                q.v[1].pos = prev_corners.v[2];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zd[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }

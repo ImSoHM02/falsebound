@@ -24,13 +24,13 @@ typedef struct FxStreams80DrawR1Scratch {
 
 static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80DrawR1Work* w, FxStreams80DrawR1Scratch* s)
 {
-    FxQuad1C q;
+    FxQuad1C quad;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
+    f32 depth[2];
     Vec pe[2]; /* view-space ends of the segment */
-    Vec a;
-    Vec b;
+    Vec end_a;
+    Vec end_b;
     f32 u0;
     f32 u1;
     Vec* vp; /* out-parameter of the projections */
@@ -38,7 +38,7 @@ static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80DrawR1Work* w, 
     GfxOT* ot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 u_px;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -52,60 +52,60 @@ static void fx_streams80_draw_r1(FxWaveHost230* host, FxStreams80DrawR1Work* w, 
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.count_m1 = 3;
-    q.hdr.tag = 0x70;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_tex_keep_mode(&q.hdr, w->tex, 0);
-    q.v[0].uv.u = 0.0f;
-    q.v[0].uv.v = 0.0f;
-    q.v[1].uv.u = 1.0f;
-    q.v[1].uv.v = 0.0f;
-    q.v[2].uv.u = 1.0f;
-    q.v[2].uv.v = 1.0f;
-    q.v[3].uv.u = 0.0f;
-    q.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
+    quad.hdr.flags = 0x806;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tag = 0x70;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_tex_keep_mode(&quad.hdr, w->tex, 0);
+    quad.v[0].uv.u = 0.0f;
+    quad.v[0].uv.v = 0.0f;
+    quad.v[1].uv.u = 1.0f;
+    quad.v[1].uv.v = 0.0f;
+    quad.v[2].uv.u = 1.0f;
+    quad.v[2].uv.v = 1.0f;
+    quad.v[3].uv.u = 0.0f;
+    quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
     for (i = 0; i < 48; i++) {
         if (w->prog[i] >= 0 && w->prog[i] < 0x4000) {
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
             ca = s->alpha[i];
-            q.color.r = cr;
-            q.color.g = cg;
-            q.color.b = cb;
-            q.color.a = ca;
+            quad.color.r = cr;
+            quad.color.g = cg;
+            quad.color.b = cb;
+            quad.color.a = ca;
             for (k = 0; k < 6; k++) {
                 vp = &dead.pos;
-                zp = &zr[1];
-                q.v[0].uv.u = 0.0f;
-                v = k * 0x20;
-                u0 = (f32)v / 128.0f;
-                u1 = (f32)(v + 0x20) / 128.0f;
-                q.v[0].uv.v = u0;
-                q.v[1].uv.u = 1.0f;
-                q.v[1].uv.v = u0;
-                q.v[2].uv.u = 1.0f;
-                q.v[2].uv.v = u1;
-                q.v[3].uv.u = 0.0f;
-                q.v[3].uv.v = u1;
-                math_world_to_view(&s->pts[i][k], host->view, vp, &zr[0]);
+                zp = &depth[1];
+                quad.v[0].uv.u = 0.0f;
+                u_px = k * 0x20;
+                u0 = (f32)u_px / 128.0f;
+                u1 = (f32)(u_px + 0x20) / 128.0f;
+                quad.v[0].uv.v = u0;
+                quad.v[1].uv.u = 1.0f;
+                quad.v[1].uv.v = u0;
+                quad.v[2].uv.u = 1.0f;
+                quad.v[2].uv.v = u1;
+                quad.v[3].uv.u = 0.0f;
+                quad.v[3].uv.v = u1;
+                math_world_to_view(&s->pts[i][k], host->view, vp, &depth[0]);
                 pe[0] = *vp;
                 math_world_to_view(&s->pts[i][k + 1], host->view, vp, zp);
                 pe[1] = *vp;
-                b = pe[1];
-                a = pe[0];
-                fx_strip_quad(out, a, b, zr, w->width, w->width);
-                q.v[0].pos = out[0];
-                q.v[1].pos = out[1];
-                q.v[2].pos = out[2];
-                q.v[3].pos = out[3];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+                end_b = pe[1];
+                end_a = pe[0];
+                fx_strip_quad(out, end_a, end_b, depth, w->width, w->width);
+                quad.v[0].pos = out[0];
+                quad.v[1].pos = out[1];
+                quad.v[2].pos = out[2];
+                quad.v[3].pos = out[3];
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
