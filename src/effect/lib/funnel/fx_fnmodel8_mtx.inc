@@ -7,71 +7,71 @@
  */
 static void fx_fnmodel8_mtx(FxWaveCtl* ctl, FxFnModel8Work* w, FxFnModel8Scratch* s)
 {
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     Vec rot;
-    s32 p;
+    s32 progress;
     s32 i;
-    s32 a1 = 0x5863;
-    s32 a2 = 0x2356;
-    s32 q;
-    f32 f;
+    s32 rot_x = 0x5863;
+    s32 rot_y = 0x2356;
+    s32 remaining;
+    f32 scale_f;
 
     for (i = 0; i < 8; i++) {
-        p = w->prog[i];
-        if (p <= 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->org[i] = w->src;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        ctl->rx = a1;
-        ctl->ry = a2;
+        ctl->rx = rot_x;
+        ctl->ry = rot_y;
         ctl->rz = 0;
-        f = (f32)p / 16384.0f;
+        scale_f = (f32)progress / 16384.0f;
         ctl->pos = w->org[i];
-        ctl->scale.x = f;
-        ctl->scale.y = f;
-        ctl->scale.z = f;
+        ctl->scale.x = scale_f;
+        ctl->scale.y = scale_f;
+        ctl->scale.z = scale_f;
         if (ctl->flags & 1) {
-            PSMTXCopy(ctl->base, m1);
+            PSMTXCopy(ctl->base, local_mtx);
             if (ctl->flags & 2) {
-                math_mtx_scale_apply(m1, &ctl->scale);
+                math_mtx_scale_apply(local_mtx, &ctl->scale);
             }
-            math_mtx_translate_apply(m1, &ctl->pos);
-            PSMTXConcat(ctl->view, m1, ctl->full);
+            math_mtx_translate_apply(local_mtx, &ctl->pos);
+            PSMTXConcat(ctl->view, local_mtx, ctl->full);
             if (ctl->flags & 4) {
-                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                PSMTXConcat(ctl->full, m2, ctl->full);
+                MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, rot_mtx, ctl->full);
             }
         } else {
-            PSMTXCopy(ctl->view, m3);
+            PSMTXCopy(ctl->view, view_mtx);
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-            PSMTXConcat(m3, m4, ctl->full);
+            math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(view_mtx, srt_mtx, ctl->full);
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
-        q = 0x4000 - p;
-        if (p < 0x1000) {
-            s->alpha[i][0] = (w->c996 * p) / 4096;
-        } else if (p < 0x3000) {
+        remaining = 0x4000 - progress;
+        if (progress < 0x1000) {
+            s->alpha[i][0] = (w->c996 * progress) / 4096;
+        } else if (progress < 0x3000) {
             s->alpha[i][0] = w->c996;
         } else {
-            s->alpha[i][0] = (w->c996 * q) / 4096;
+            s->alpha[i][0] = (w->c996 * remaining) / 4096;
         }
-        if (p < 0x1000) {
-            s->alpha[i][1] = (w->c997 * p) / 4096;
-        } else if (p < 0x3000) {
+        if (progress < 0x1000) {
+            s->alpha[i][1] = (w->c997 * progress) / 4096;
+        } else if (progress < 0x3000) {
             s->alpha[i][1] = w->c997;
         } else {
-            s->alpha[i][1] = (w->c997 * q) / 4096;
+            s->alpha[i][1] = (w->c997 * remaining) / 4096;
         }
-        a1 += 0x2358;
-        a2 += 0x5358;
+        rot_x += 0x2358;
+        rot_y += 0x5358;
     }
 }

@@ -8,54 +8,54 @@
  */
 static void fx_funnel_orbs40(void* unused, FxFn40Work* w, FxFn40Scratch* s)
 {
-    s32 e;
-    s32 t;
-    s32 r;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 rad;
-    f32 sy;
-    f32 sx;
+    s32 orb;
+    s32 progress;
+    s32 phase;
+    s32 turn = 0x5863;
+    s32 tilt = 0x2356;
+    s32 size_ang = 0x5423;
+    f32 radius;
+    f32 height;
+    f32 ring_r;
     f32 k = 1.2f;
 
-    for (e = 0; e < 40; e++) {
-        t = w->prog[e];
-        if (t <= 0) {
-            w->pos[e] = s->origin;
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+    for (orb = 0; orb < 40; orb++) {
+        progress = w->prog[orb];
+        if (progress <= 0) {
+            w->pos[orb] = s->origin;
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
         if (w->mode < 2) {
-            w->pos[e] = s->origin;
-            r = 0x4000 - t;
+            w->pos[orb] = s->origin;
+            phase = 0x4000 - progress;
         } else {
-            r = t;
+            phase = progress;
         }
-        rad = w->kr * math_sin(r);
-        sy = rad * math_sin(a + 0x4000);
-        sx = rad * math_sin(a);
-        s->scale[e] = w->kh0 + math_sin(r) * (w->kh1 + (f32)fx_fabs(w->kw * math_sin(c)));
-        s->pos2[e].x = sx * math_sin(b);
-        s->pos2[e].y = sy;
-        s->pos2[e].z = sx * math_sin(b + 0x4000);
-        PSVECAdd(&w->pos[e], &s->pos2[e], &s->pos2[e]);
-        s->pos3[e].x = k * (sx * math_sin(b + 0x4853));
-        s->pos3[e].y = k * sy;
-        s->pos3[e].z = k * (sx * math_sin(b + 0x10000 - 0x77AD));
-        PSVECAdd(&w->pos[e], &s->pos3[e], &s->pos3[e]);
-        if (r < 0x2000) {
-            s->alpha[e] = w->alpha;
+        radius = w->kr * math_sin(phase);
+        height = radius * math_sin(turn + 0x4000);
+        ring_r = radius * math_sin(turn);
+        s->scale[orb] = w->kh0 + math_sin(phase) * (w->kh1 + (f32)fx_fabs(w->kw * math_sin(size_ang)));
+        s->pos2[orb].x = ring_r * math_sin(tilt);
+        s->pos2[orb].y = height;
+        s->pos2[orb].z = ring_r * math_sin(tilt + 0x4000);
+        PSVECAdd(&w->pos[orb], &s->pos2[orb], &s->pos2[orb]);
+        s->pos3[orb].x = k * (ring_r * math_sin(tilt + 0x4853));
+        s->pos3[orb].y = k * height;
+        s->pos3[orb].z = k * (ring_r * math_sin(tilt + 0x10000 - 0x77AD));
+        PSVECAdd(&w->pos[orb], &s->pos3[orb], &s->pos3[orb]);
+        if (phase < 0x2000) {
+            s->alpha[orb] = w->alpha;
         } else {
-            s->alpha[e] = w->alpha * (0x4000 - r) / 8192;
+            s->alpha[orb] = w->alpha * (0x4000 - phase) / 8192;
         }
         if (w->flicker && w->frame % 2 != 0) {
-            s->scale[e] *= 1.2f;
-            s->alpha[e] *= 0.7f;
+            s->scale[orb] *= 1.2f;
+            s->alpha[orb] *= 0.7f;
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        size_ang += 0x5853;
+        turn += 0x2358;
+        tilt += 0x5358;
     }
 }

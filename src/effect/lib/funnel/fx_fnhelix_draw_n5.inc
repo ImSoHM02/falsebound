@@ -33,19 +33,19 @@ typedef struct FxFnhelixDrawN4N5Scratch {
 static void fx_fnhelix_draw_n5(FxWaveHost230* host, FxFnhelixDrawN3N4N5Work* w, FxFnhelixDrawN4N5Scratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pv[2];
+    f32 seg_depth[2];
+    Vec seg_view[2];
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 wa;
-    f32 wb;
-    u8 c0;
-    u8 c1;
-    u8 c2;
-    u8 al;
-    u8 c3;
-    u8 c4;
-    u8 c5;
+    f32 width_a;
+    f32 width_b;
+    u8 head_r;
+    u8 head_g;
+    u8 head_b;
+    u8 head_a;
+    u8 tail_r;
+    u8 tail_g;
+    u8 tail_b;
     GfxOT* ot;
     s32 k;
     s32 j;
@@ -83,42 +83,42 @@ static void fx_fnhelix_draw_n5(FxWaveHost230* host, FxFnhelixDrawN3N4N5Work* w, 
     }
     for (j = 0; j < cnt; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
-            wa = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
-            wb = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
-            math_world_to_view(&s->org[j], host->view, &dead.pos, &zr[0]);
-            pv[0] = dead.pos;
+            width_a = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
+            width_b = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
+            math_world_to_view(&s->org[j], host->view, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
             for (k = 0; k < 64; k++) {
-                c0 = w->cw[0][j];
-                c1 = w->cw[1][j];
-                c2 = w->cw[2][j];
-                al = s->alpha[j];
-                c3 = w->cw[3][j];
-                c4 = w->cw[4][j];
-                c5 = w->cw[5][j];
-                q.q.v[0].color.r = c0;
-                q.q.v[0].color.g = c1;
-                q.q.v[0].color.b = c2;
-                q.q.v[0].color.a = al;
-                q.q.v[1].color.r = c0;
-                q.q.v[1].color.g = c1;
-                q.q.v[1].color.b = c2;
-                q.q.v[1].color.a = al;
-                q.q.v[2].color.r = c3;
-                q.q.v[2].color.g = c4;
-                q.q.v[2].color.b = c5;
+                head_r = w->cw[0][j];
+                head_g = w->cw[1][j];
+                head_b = w->cw[2][j];
+                head_a = s->alpha[j];
+                tail_r = w->cw[3][j];
+                tail_g = w->cw[4][j];
+                tail_b = w->cw[5][j];
+                q.q.v[0].color.r = head_r;
+                q.q.v[0].color.g = head_g;
+                q.q.v[0].color.b = head_b;
+                q.q.v[0].color.a = head_a;
+                q.q.v[1].color.r = head_r;
+                q.q.v[1].color.g = head_g;
+                q.q.v[1].color.b = head_b;
+                q.q.v[1].color.a = head_a;
+                q.q.v[2].color.r = tail_r;
+                q.q.v[2].color.g = tail_g;
+                q.q.v[2].color.b = tail_b;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = c3;
-                q.q.v[3].color.g = c4;
-                q.q.v[3].color.b = c5;
+                q.q.v[3].color.r = tail_r;
+                q.q.v[3].color.g = tail_g;
+                q.q.v[3].color.b = tail_b;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->pts[j][k], host->view, &dead.pos, &zr[1]);
-                pv[1] = dead.pos;
-                fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
+                math_world_to_view(&s->pts[j][k], host->view, &dead.pos, &seg_depth[1]);
+                seg_view[1] = dead.pos;
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width_a, width_b);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }

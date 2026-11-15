@@ -15,37 +15,37 @@ typedef struct FxFunnelLineR1Work {
 
 static void fx_funnel_line_r1(void* unused, FxFunnelLineR1Work* w, FxFnLineScratch* s)
 {
-    Vec v;
-    s32 t;
-    s32 u;
+    Vec start;
+    s32 start_prog;
+    s32 span_prog;
     s32 k;
     f32 dx;
     f32 dy;
     f32 dz;
 
-    t = w->t84;
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    start_prog = w->t84;
+    if (start_prog < 0) {
+        start_prog = 0;
+    } else if (start_prog > 0x4000) {
+        start_prog = 0x4000;
     }
-    v.x = s->dir.x * (f32)t / 16384.0f;
-    v.y = s->dir.y * (f32)t / 16384.0f;
-    v.z = s->dir.z * (f32)t / 16384.0f;
-    PSVECAdd(&w->p60, &v, &v);
-    u = w->t7c - w->t84;
-    if (u < 0) {
-        u = 0;
-    } else if (u > 0x4000) {
-        u = 0x4000;
+    start.x = s->dir.x * (f32)start_prog / 16384.0f;
+    start.y = s->dir.y * (f32)start_prog / 16384.0f;
+    start.z = s->dir.z * (f32)start_prog / 16384.0f;
+    PSVECAdd(&w->p60, &start, &start);
+    span_prog = w->t7c - w->t84;
+    if (span_prog < 0) {
+        span_prog = 0;
+    } else if (span_prog > 0x4000) {
+        span_prog = 0x4000;
     }
-    dx = s->dir.x * (f32)u / 16384.0f;
-    dy = s->dir.y * (f32)u / 16384.0f;
-    dz = s->dir.z * (f32)u / 16384.0f;
+    dx = s->dir.x * (f32)span_prog / 16384.0f;
+    dy = s->dir.y * (f32)span_prog / 16384.0f;
+    dz = s->dir.z * (f32)span_prog / 16384.0f;
     for (k = 0; k <= 8; k++) {
         s->pt[k].x = dx * (f32)k / 8.0f;
         s->pt[k].y = dy * (f32)k / 8.0f;
         s->pt[k].z = dz * (f32)k / 8.0f;
-        PSVECAdd(&v, &s->pt[k], &s->pt[k]);
+        PSVECAdd(&start, &s->pt[k], &s->pt[k]);
     }
 }

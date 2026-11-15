@@ -23,16 +23,16 @@ static void fx_orbit64c_draw_r2(FxWaveHost230* host, FxOrbit64cDrawR2Work* w, Fx
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead;
-    Vec pe[2];
-    f32 zr[2];
+    Vec seg_view[2];
+    f32 seg_depth[2];
     GfxOT* ot;
-    f32 u0;
-    f32 u1;
-    s16 v;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
+    f32 v_top;
+    f32 v_bot;
+    s16 v_row;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
     s32 i;
     s32 k;
 
@@ -63,36 +63,36 @@ static void fx_orbit64c_draw_r2(FxWaveHost230* host, FxOrbit64cDrawR2Work* w, Fx
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 96; i++) {
-        r = w->col[0];
-        g = w->col[1];
-        b = w->col[2];
-        a = s->alpha[i];
-        q.color.r = r;
-        q.color.g = g;
-        q.color.b = b;
-        q.color.a = a;
+        cr = w->col[0];
+        cg = w->col[1];
+        cb = w->col[2];
+        ca = s->alpha[i];
+        q.color.r = cr;
+        q.color.g = cg;
+        q.color.b = cb;
+        q.color.a = ca;
         for (k = 0; k < 6; k++) {
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], host->view, &dead.pos, &zr[0]);
-            pe[0] = dead.pos;
-            math_world_to_view(&s->pts[i][k + 1], host->view, &dead.pos, &zr[1]);
-            pe[1] = dead.pos;
-            fx_strip_quad(out, pe[0], pe[1], zr, w->k244, w->k244);
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts[i][k], host->view, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
+            math_world_to_view(&s->pts[i][k + 1], host->view, &dead.pos, &seg_depth[1]);
+            seg_view[1] = dead.pos;
+            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->k244, w->k244);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

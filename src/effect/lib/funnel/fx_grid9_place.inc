@@ -21,38 +21,38 @@ typedef struct FxGrid9Scratch {
 
 static void fx_grid9_place(void* unused, FxGrid9Work* w, FxGrid9Scratch* s)
 {
-    s32 t;
-    s32 u;
+    s32 start_prog;
+    s32 span_prog;
     s32 j;
     s32 k;
-    s32 a;
-    f32 r;
-    f32 y;
-    f32 dy;
-    f32 y0;
+    s32 angle;
+    f32 radius;
+    f32 row_y;
+    f32 span_y;
+    f32 start_y;
 
-    t = w->kf0;
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    start_prog = w->kf0;
+    if (start_prog < 0) {
+        start_prog = 0;
+    } else if (start_prog > 0x4000) {
+        start_prog = 0x4000;
     }
-    y0 = (s->scale * (f32)t) / 16384.0f;
-    u = w->ke8 - w->kf0;
-    if (u < 0) {
-        u = 0;
-    } else if (u > 0x4000) {
-        u = 0x4000;
+    start_y = (s->scale * (f32)start_prog) / 16384.0f;
+    span_prog = w->ke8 - w->kf0;
+    if (span_prog < 0) {
+        span_prog = 0;
+    } else if (span_prog > 0x4000) {
+        span_prog = 0x4000;
     }
-    dy = (s->scale * (f32)u) / 16384.0f;
-    r = w->k130;
+    span_y = (s->scale * (f32)span_prog) / 16384.0f;
+    radius = w->k130;
     for (j = 0; j <= 8; j++) {
-        y = y0 + dy * (f32)j / 8.0f;
+        row_y = start_y + span_y * (f32)j / 8.0f;
         for (k = 0; k <= 8; k++) {
-            a = (k * 0x10000) / 8;
-            s->grid[j][k].x = r * math_sin(a);
-            s->grid[j][k].y = y;
-            s->grid[j][k].z = r * math_sin(a + 0x4000);
+            angle = (k * 0x10000) / 8;
+            s->grid[j][k].x = radius * math_sin(angle);
+            s->grid[j][k].y = row_y;
+            s->grid[j][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }
