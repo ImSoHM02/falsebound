@@ -349,6 +349,22 @@ static MapNode* node_of(MapUnit* base);
  * x64-safe: pointer-free (MapNode has no pointer field). */
 #define NODE_AT(n, off) ((MapNode*) ((u8*) (n) + (off)))
 
+/* Layout of the unit info window and its tip box, in screen pixels. */
+#define INFO_X 16
+#define INFO_Y 16
+#define INFO_W 280
+#define INFO_H 448
+#define TIP_X 304
+#define TIP_Y 88
+#define TIP_W 320
+#define TIP_H 156
+/* The three monster tiles of the status windows are MON_TILE_STEP apart; the info cursor over tile i is at
+ * (info_x + INFO_TILE_X + i * MON_TILE_STEP, info_y + INFO_TILE_Y), INFO_TILE_SIZE square. */
+#define MON_TILE_STEP 87
+#define INFO_TILE_X 15
+#define INFO_TILE_Y 334
+#define INFO_TILE_SIZE 76
+
 static int move_blocked(MapUnit* p, int slot, int side, s32 self);
 
 double atan2(double y, double x);
@@ -5222,16 +5238,16 @@ int map_unit_check_contact(int unit)
             g_map.tip_skill = 0;
             g_map.info_mon = 1;
             g_map.info_alpha = 0;
-            g_map.info_x = 0x10;
-            g_map.info_y = 0x10;
-            g_map.info_w = 0x118;
-            g_map.info_h = 0x1C0;
-            g_map.tip_x = 0x130;
-            g_map.tip_y = 0x58;
-            g_map.tip_w = 0x140;
-            g_map.tip_h = 0x9C;
+            g_map.info_x = INFO_X;
+            g_map.info_y = INFO_Y;
+            g_map.info_w = INFO_W;
+            g_map.info_h = INFO_H;
+            g_map.tip_x = TIP_X;
+            g_map.tip_y = TIP_Y;
+            g_map.tip_w = TIP_W;
+            g_map.tip_h = TIP_H;
             g_map.tip_alpha = 0;
-            hud_frame_init(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+            hud_frame_init(&g_map.info_cursor, INFO_X + INFO_TILE_X + MON_TILE_STEP, INFO_Y + INFO_TILE_Y, INFO_TILE_SIZE, INFO_TILE_SIZE);
             g_map.info_cursor.trail.blend = 1;
             g->info_state &= ~1;
             map_base_menu_init();
@@ -5311,16 +5327,16 @@ int map_unit_arrive(int side, s32 unit)
             g_map.tip_skill = 0;
             g_map.info_mon = 1;
             g_map.info_alpha = 0;
-            g_map.info_x = 0x10;
-            g_map.info_y = 0x10;
-            g_map.info_w = 0x118;
-            g_map.info_h = 0x1C0;
-            g_map.tip_x = 0x130;
-            g_map.tip_y = 0x58;
-            g_map.tip_w = 0x140;
-            g_map.tip_h = 0x9C;
+            g_map.info_x = INFO_X;
+            g_map.info_y = INFO_Y;
+            g_map.info_w = INFO_W;
+            g_map.info_h = INFO_H;
+            g_map.tip_x = TIP_X;
+            g_map.tip_y = TIP_Y;
+            g_map.tip_w = TIP_W;
+            g_map.tip_h = TIP_H;
             g_map.tip_alpha = 0;
-            hud_frame_init(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+            hud_frame_init(&g_map.info_cursor, INFO_X + INFO_TILE_X + MON_TILE_STEP, INFO_Y + INFO_TILE_Y, INFO_TILE_SIZE, INFO_TILE_SIZE);
             g_map.info_cursor.trail.blend = 1;
             g->info_state &= ~1;
             map_base_menu_init();
@@ -6941,13 +6957,13 @@ void map_draw_status_portraits(u8 alpha)
                 f32 len;
                 f32 q;
                 g->stat_sprite.image = asset_get_image(1, ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id, 0);
-                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * 0x57);
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * MON_TILE_STEP);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
                 hpm = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp_max;
                 q = (f32) ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.hp / hpm;
                 len = 72.0f * q;
-                bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + i * 0x57));
+                bx = 4.0f + (-320.0f + (f32) (g->stat_x + 0xD + i * MON_TILE_STEP));
                 g->stat_bar.v[3].x = bx;
                 g->stat_bar.v[0].x = bx;
                 g->stat_bar.v[2].x = bx + len;
@@ -6956,8 +6972,8 @@ void map_draw_status_portraits(u8 alpha)
                     hud_draw_bar(&g->stat_bar, NULL);
                 }
             }
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x1E), 80.0f, 16.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * MON_TILE_STEP), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * MON_TILE_STEP), (f32) (g->stat_y + g->stat_prog - 0x1E), 80.0f, 16.0f, alpha);
             i++;
         } while (i < 3);
     }
@@ -6966,7 +6982,7 @@ void map_draw_status_portraits(u8 alpha)
         do {
             if (node_of(base)->facility[i] != 0) {
                 if (node_of(base)->facility[i] == 1 || node_of(base)->facility[i] == 2) {
-                    timer_bar(g->stat_x, i * 0x57, g->stat_y, MENU_NODE(base)->timer[i], alpha);
+                    timer_bar(g->stat_x, i * MON_TILE_STEP, g->stat_y, MENU_NODE(base)->timer[i], alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x80;
@@ -6974,11 +6990,11 @@ void map_draw_status_portraits(u8 alpha)
                     g->stat_sprite.color[0] = g->stat_sprite.color[1] = g->stat_sprite.color[2] = 0x40;
                 }
                 g->stat_sprite.image = asset_get_image(6, (u8) (node_of(base)->facility[i] + 0xA), 0);
-                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * 0x57);
+                g->stat_sprite.x = -320.0f + (f32) (g->stat_x + 0x11 + i * MON_TILE_STEP);
                 g->stat_sprite.y = -240.0f + (f32) (g->stat_y + g->stat_prog - 0x72);
                 hud_draw_sprite(&g->stat_sprite);
             }
-            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
+            ui_draw_frame_alpha(2, (f32) (g->stat_x + 0xD + i * MON_TILE_STEP), (f32) (g->stat_y + g->stat_prog - 0x76), 80.0f, 80.0f, alpha);
             i++;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
@@ -7030,7 +7046,7 @@ void map_draw_status_portraits(u8 alpha)
         i = 0;
         do {
             if (ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).id != MONSTER_NONE) {
-                MAP_NUM_A(0, (f32) (g->stat_x + 0x3F + i * 0x57), (f32) (g->stat_y + g->stat_prog - 0x3A), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
+                MAP_NUM_A(0, (f32) (g->stat_x + 0x3F + i * MON_TILE_STEP), (f32) (g->stat_y + g->stat_prog - 0x3A), 16.0f, 16.0f, 6.0f, 0x80, "%2d", ARMY_MON(g_map_units[g->sel_side][g->sel_unit].data, hud_mon_order(i)).stats.level);
             }
             i++;
         } while (i < 3);
@@ -7792,16 +7808,16 @@ void map_unit_info_init(void)
     g_map.tip_skill = 0;
     g_map.info_mon = 1;
     g_map.info_alpha = 0;
-    g_map.info_x = 0x10;
-    g_map.info_y = 0x10;
-    g_map.info_w = 0x118;
-    g_map.info_h = 0x1C0;
-    g_map.tip_x = 0x130;
-    g_map.tip_y = 0x58;
-    g_map.tip_w = 0x140;
-    g_map.tip_h = 0x9C;
+    g_map.info_x = INFO_X;
+    g_map.info_y = INFO_Y;
+    g_map.info_w = INFO_W;
+    g_map.info_h = INFO_H;
+    g_map.tip_x = TIP_X;
+    g_map.tip_y = TIP_Y;
+    g_map.tip_w = TIP_W;
+    g_map.tip_h = TIP_H;
     g_map.tip_alpha = 0;
-    hud_frame_init(&g_map.info_cursor, 0x76, 0x15E, 0x4C, 0x4C);
+    hud_frame_init(&g_map.info_cursor, INFO_X + INFO_TILE_X + MON_TILE_STEP, INFO_Y + INFO_TILE_Y, INFO_TILE_SIZE, INFO_TILE_SIZE);
     g_map.info_cursor.trail.blend = 1;
 }
 
@@ -7830,7 +7846,7 @@ void map_draw_unit_info(void)
         g->input_guard--;
     }
     if (TestBit(g->info_state, 19)) {
-        hud_frame_init(&g->info_cursor, g->info_x + 0x66, g->info_y + 0x14E, 0x4C, 0x4C);
+        hud_frame_init(&g->info_cursor, g->info_x + INFO_TILE_X + MON_TILE_STEP, g->info_y + INFO_TILE_Y, INFO_TILE_SIZE, INFO_TILE_SIZE);
         g->info_cursor.trail.blend = 1;
         g->info_cursor.trail.color.a = 0;
         g->info_state &= ~0x80000;
@@ -7912,7 +7928,7 @@ void map_draw_unit_info(void)
         }
         i = 0;
         do {
-            hud_draw_picture_framed(2, 1, ARMY_MON(a, hud_mon_order(i)).id, g->info_x + 0xD + i * 0x57, g->info_y + g->info_h - 0x76, 0x50, 0x50,
+            hud_draw_picture_framed(2, 1, ARMY_MON(a, hud_mon_order(i)).id, g->info_x + 0xD + i * MON_TILE_STEP, g->info_y + g->info_h - 0x76, 0x50, 0x50,
                         &icon_col);
             i++;
         } while (i < 3);
@@ -7926,10 +7942,10 @@ void map_draw_unit_info(void)
     }
     if (TestBit(g->info_cursor.flags, 1)) {
         if (g->phase == MAP_PHASE_INFO_MONSTERS) {
-            g->info_cursor.jx = g->info_x + 0xF + g->tip_mon * 0x57;
-            g->info_cursor.jy = g->info_y + 0x14E;
-            g->info_cursor.jw = 0x4C;
-            g->info_cursor.jh = 0x4C;
+            g->info_cursor.jx = g->info_x + INFO_TILE_X + g->tip_mon * MON_TILE_STEP;
+            g->info_cursor.jy = g->info_y + INFO_TILE_Y;
+            g->info_cursor.jw = INFO_TILE_SIZE;
+            g->info_cursor.jh = INFO_TILE_SIZE;
         }
         if (g->phase == MAP_PHASE_CARD_ROWS) {
             g->info_cursor.jx = g->info_x + 8;
@@ -7938,10 +7954,10 @@ void map_draw_unit_info(void)
             g->info_cursor.jh = 0x18;
         }
         if (g->phase == MAP_PHASE_CARD_TARGET) {
-            g->info_cursor.jx = g->info_x + 0xF + g->info_mon * 0x57;
-            g->info_cursor.jy = g->info_y + 0x14E;
-            g->info_cursor.jw = 0x4C;
-            g->info_cursor.jh = 0x4C;
+            g->info_cursor.jx = g->info_x + INFO_TILE_X + g->info_mon * MON_TILE_STEP;
+            g->info_cursor.jy = g->info_y + INFO_TILE_Y;
+            g->info_cursor.jw = INFO_TILE_SIZE;
+            g->info_cursor.jh = INFO_TILE_SIZE;
         }
         if (g->phase == MAP_PHASE_TRAIT_ROWS) {
             g->info_cursor.jx = g->info_x + 8;
@@ -8540,7 +8556,7 @@ void map_draw_base_list(void)
             ArmySlot* a = (ArmySlot*) g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data;
             if (a != NULL) {
                 g->portrait.image = asset_get_image(1, ARMY_MON(a, hud_mon_order(i)).id, 0);
-                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * 0x57);
+                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * MON_TILE_STEP);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 if (g->phase == MAP_PHASE_BASE_HEAL_MONSTER || g->phase == MAP_PHASE_BASE_HEAL_ASK) {
                     if (TestBit(g->menu_flags, i)) {
@@ -8601,15 +8617,15 @@ void map_draw_base_list(void)
                     c.b = 0x10;
                 }
                 if (missing != 0) {
-                    MAP_NUM_C(0, (f32) (g->list_x + 0x19 + i * 0x57), (f32) (g->list_y + g->list_h - 0x3A), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
+                    MAP_NUM_C(0, (f32) (g->list_x + 0x19 + i * MON_TILE_STEP), (f32) (g->list_y + g->list_h - 0x3A), 16.0f, 16.0f, 4.0f, &c, "%4d\x82\x66", missing);
                 }
                 c.r = c.g = c.b = 0x80;
             }
-            ui_draw_frame(2, (GXColor*) g->portrait.color, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f);
+            ui_draw_frame(2, (GXColor*) g->portrait.color, (f32) (g->list_x + 0xD + i * MON_TILE_STEP), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f);
             g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
             {
                 f32 len = 72.0f * ((f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp / (f32) ARMY_MON(g_map_units[MENU_NODE(base)->owner][MENU_NODE(base)->garrison[g->menu_slot]].data, hud_mon_order(i)).stats.hp_max);
-                g->hp_bar.v[3].x = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + i * 0x57));
+                g->hp_bar.v[3].x = 4.0f + (-320.0f + (f32) (g->list_x + 0xD + i * MON_TILE_STEP));
                 g->hp_bar.v[0].x = g->hp_bar.v[3].x;
                 g->hp_bar.v[2].x = g->hp_bar.v[3].x + len;
                 g->hp_bar.v[1].x = g->hp_bar.v[3].x + len;
@@ -8617,14 +8633,14 @@ void map_draw_base_list(void)
                     hud_draw_bar(&g->hp_bar, NULL);
                 }
             }
-            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x1E), 80.0f, 16.0f, 0x80);
+            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * MON_TILE_STEP), (f32) (g->list_y + g->list_h - 0x1E), 80.0f, 16.0f, 0x80);
         }
     } else {
         i = 0;
         do {
             if (node_of(base)->facility[i] != 0) {
                 if (node_of(base)->facility[i] == 1 || node_of(base)->facility[i] == 2) {
-                    timer_bar(g->list_x, i * 0x57, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
+                    timer_bar(g->list_x, i * MON_TILE_STEP, g->list_y, MENU_NODE(base)->timer[i], g->list_alpha);
                 }
                 if (MENU_NODE(base)->timer[i] == 0) {
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x80;
@@ -8632,11 +8648,11 @@ void map_draw_base_list(void)
                     g->portrait.color[0] = g->portrait.color[1] = g->portrait.color[2] = 0x40;
                 }
                 g->portrait.image = asset_get_image(6, (u8) (node_of(base)->facility[i] + 0xA), 0);
-                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * 0x57);
+                g->portrait.x = -320.0f + (f32) (g->list_x + 0x11 + i * MON_TILE_STEP);
                 g->portrait.y = -240.0f + (f32) (g->list_y + g->list_h - 0x72);
                 hud_draw_sprite(&g->portrait);
             }
-            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * 0x57), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f, g->list_alpha);
+            ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * MON_TILE_STEP), (f32) (g->list_y + g->list_h - 0x76), 80.0f, 80.0f, g->list_alpha);
             i++;
         } while (i < 2);
         c.r = c.g = c.b = 0x80;
@@ -8727,7 +8743,7 @@ void map_draw_base_list(void)
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
             } else if (g->phase == MAP_PHASE_BASE_BUILD) {
-                g->cursor.jx = g->list_x + 0xF + g->menu_item * 0x57;
+                g->cursor.jx = g->list_x + 0xF + g->menu_item * MON_TILE_STEP;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
@@ -8737,7 +8753,7 @@ void map_draw_base_list(void)
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
             } else if (g->phase == MAP_PHASE_BASE_REFILL_MONSTER) {
-                g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
+                g->cursor.jx = g->list_x + 0xF + g->menu_mon * MON_TILE_STEP;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
@@ -8757,7 +8773,7 @@ void map_draw_base_list(void)
                 g->cursor.jw = 0x3C;
                 g->cursor.jh = 0x2C;
             } else if (g->phase == MAP_PHASE_BASE_HEAL_MONSTER) {
-                g->cursor.jx = g->list_x + 0xF + g->menu_mon * 0x57;
+                g->cursor.jx = g->list_x + 0xF + g->menu_mon * MON_TILE_STEP;
                 g->cursor.jy = g->list_y + g->list_h - 0x74;
                 g->cursor.jw = 0x4C;
                 g->cursor.jh = 0x4C;
