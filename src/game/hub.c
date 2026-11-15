@@ -26,7 +26,7 @@
 #include <game/hud.h>
 #include <game/sound_if.h>
 #include <game/ui.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 static void hub_draw_icons(HubScene* hh);
 static void hub_draw_bg(HubScene* hh);

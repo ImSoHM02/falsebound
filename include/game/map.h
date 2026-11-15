@@ -67,7 +67,7 @@ typedef struct PushEntry {
 } PushEntry;
 
 /* Prototypes of this unit (names are the symbols.txt names). */
-/* The map scene's entry points (the scene dispatch in unit_8009C110.c calls them). */
+/* The map scene's entry points (the scene dispatch in scene.c calls them). */
 void map_enter(int resume);
 void map_exit(void);
 void map_update(void);
@@ -147,6 +147,6 @@ s32 battle_side_set_army_slot(s32 side, s32 slot); /* defined in battle.c: 1 if 
 s32 battle_intro_reset(s32 load);
 s32 battle_intro_update(void);
 s32 battle_get_winner(void);
-u32 sys_frame_count_get(void);   /* GameSysState.frame_count (unit_8009C110.h) */
+u32 sys_frame_count_get(void);   /* GameSysState.frame_count (scene.h) */
 
 #endif /* GAME_MAP_H */

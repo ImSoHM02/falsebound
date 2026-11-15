@@ -35,7 +35,7 @@
 #include <game/hud.h>
 #include <game/ui.h>
 #include <game/sin.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/fade.h>
 #include <game/game.h>
 #include <sysdolphin/baselib/cobj.h>

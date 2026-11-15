@@ -20,7 +20,7 @@
 #include <game/asset_path.h>
 #include <game/card_data.h>
 #include <game/ui.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #ifdef TARGET_PC
 #define TEXT_CODES(color, x, y, sx, sy, sp, count, codes) text_draw_codes(color, count, codes, x, y, sx, sy, sp)
 #else

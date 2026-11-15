@@ -16,10 +16,10 @@ The game code has no small data, so every unit owns `.text` and, where it has an
 | 6 | game/camera.c | 80093064-80094AD8 | 42 | 0x1A74 | 800EC298-800EC430 | 8018AE98-8018AEA0 | 801B9AF0-801BA990 | Medium |
 | 7 | game/fade.c | 80094AD8-80094F68 | 10 | 0x490 | 800EC430-800EC440 | - | 801BA990-801BA9A8 | Medium |
 | 8 | game/model.c | 80094F68-8009C110 | 125 | 0x71A8 | 800EC440-800EC640 | 8018AEA0-8018C140 | 801BA9A8-801BBC68 | High |
-| 9 | game/unit_8009C110.c | 8009C110-8009F10C | 54 | 0x2FFC | 800EC640-800EC928 | 8018C140-8018C338 | 801BBC68-801BBD38 | High |
+| 9 | game/scene.c | 8009C110-8009F10C | 54 | 0x2FFC | 800EC640-800EC928 | 8018C140-8018C338 | 801BBC68-801BBD38 | High |
 | 10 | game/gxstate.c | 8009F10C-800A1FB8 | 84 | 0x2EAC | 800EC928-800ECA08 | 8018C338-8018C340 | 801BBD38-801BC098 | High |
 | 11 | game/math.c | 800A1FB8-800A2BA8 | 19 | 0xBF0 | 800ECA08-800ECAA0 | - | - | High |
-| 12 | game/unit_800A2BA8.c | 800A2BA8-800A2C24 | 1 | 0x7C | - | - | 801BC098-801BC6B8 | Low |
+| 12 | game/particle_init.c | 800A2BA8-800A2C24 | 1 | 0x7C | - | - | 801BC098-801BC6B8 | Low |
 | 13 | game/light.c | 800A2C24-800A4CB0 | 29 | 0x208C | 80158F40-80159100 | 8018C340-8018C380 | 801BC6B8-801BCA00 | Medium |
 | 14 | game/fog.c | 800A4CB0-800A4F74 | 6 | 0x2C4 | 80159100-80159118 | - | 801BCA00-801BCA80 | Medium |
 | 15 | game/card_data.c | 800A4F74-800A8684 | 81 | 0x3710 | 80159118-80179210 | 8018C380-8018C3E8 | 801BCA80-801BF220 | High |
@@ -48,10 +48,10 @@ The game code has no small data, so every unit owns `.text` and, where it has an
 | camera | Anchor `800EC298`; `HSD_CObj*` wrappers. |
 | fade | 640x480 rect array at `800EC430`, bss `801BA990` (7 users). Delimited by the init functions at 136 and 146. |
 | model | Anchor `800EC440`; bss `801BBBC8` (66 users, 147..271); `custom_class_library`, `custom_hsd_mobj0/1`, `Model/BATTLE%02d.MRG`, `Model/LOCAL%02d.MRG`; JObj/AObj wrappers. |
-| unit_8009C110 | Anchor `800EC640`; bss `801BBC70` (39 users); five `.data` tables whose handlers pair with region A functions (`hub_exit`/`map_exit`, ...); VI/render glue. |
+| scene (unit_8009C110) | Anchor `800EC640`; bss `801BBC70` (39 users); five `.data` tables whose handlers pair with region A functions (`hub_exit`/`map_exit`, ...); VI/render glue. |
 | gxstate | Anchor `800EC928`; GX state-cache wrappers (`GXSetZMode`, `GXSetBlendMode`, ... with one byte flag each in bss `801BBD38`). |
 | math | Anchor `800ECA08`; `PSMTX*`/`PSVEC*` wrappers, `sinf`/`cosf`/`sqrtf`/`atan2f`. |
-| unit_800A2BA8 | One function: zeroes bss `801BC098` (0x620), `psInitParticle`/`psInitGenerator`/`psInitAppSRT`, particle callbacks. |
+| particle_init (unit_800A2BA8) | One function: zeroes bss `801BC098` (0x620), `psInitParticle`/`psInitGenerator`/`psInitAppSRT`, particle callbacks. |
 | light | Anchor `80158F40`; `HSD_LObj*` and `HSD_Shadow*` wrappers, `shadow.h` assert. |
 | fog | `HSD_FogSet`/`HSD_FogLoadDesc`; its own object at `80159100` lies before `card_data`'s anchor, so it cannot belong to `card_data`. |
 | card_data | Anchor `80159118`; bss `801BCA80` (0x27A0, 46 users, 465..545); item/spell name strings (`Legendary Sword` ... `Cocoon of Evolution`) and pointer tables; many 0x10-byte getters. |
@@ -83,7 +83,7 @@ Checks on the final partition: the first-use order of the 360 pool literals is m
 - **9** (`sys_init` | `asset_path`): only init-function placement supports the cut. May be one 27-function unit.
 - **49, 73, 95**: `dvd_file`, `pad` and `camera` are separated by no hard evidence except that the 22 tiny pad functions (73..94, no data except bss `801B99E8`) could belong to `camera` (the anchor window allows the camera unit to start anywhere from 73 to 95) and `dvd_file`/`text` could merge.
 - **137, 147**: at least one cut exists in 137..147; `fade` could belong to `camera` (call from 141 to 95) or to `model`.
-- **429 and 430**: a cut exists at 429 or 430; the one-function unit `unit_800A2BA8` could belong to `math` (as its last function) or to `light`.
+- **429 and 430**: a cut exists at 429 or 430; the one-function unit `particle_init` (`unit_800A2BA8`) could belong to `math` (as its last function) or to `light`.
 - **459**: `fog` could be the tail of `light`.
 - **546, 570**: `effect_module` could absorb 570, and `card_data` could absorb `effect_module`.
 - **602**: the `ui` | `battle` cut can be anywhere in 599..607. 602 was chosen because 602..608 form one family (same three callees) and 599..601 mirror 594..596.
@@ -93,7 +93,7 @@ Checks on the final partition: the first-use order of the 360 pool literals is m
 
 ## Data left in auto splits
 
-- `.rodata` `800ECAA0`-`80158F40` (0x6C4A0 bytes): message index (`800ECAA0`, 0x4ADC), text blob (`800F157C`, 16-bit codes, about 350 KB), a struct of buffer pointers (`80148EBC`) and two 32 KB zero buffers (`80148F40`, `80150F40`). Only `text` (functions 28, 30, 31, 48 and 45) reads them, through `addi` of their own addresses, so they are defined in another unit that sits between `math` (ends `800ECAA0`) and `light` (starts `80158F40`). It is either a data-only unit or the tail of `math`/`unit_800A2BA8`; no function evidence decides.
+- `.rodata` `800ECAA0`-`80158F40` (0x6C4A0 bytes): message index (`800ECAA0`, 0x4ADC), text blob (`800F157C`, 16-bit codes, about 350 KB), a struct of buffer pointers (`80148EBC`) and two 32 KB zero buffers (`80148F40`, `80150F40`). Only `text` (functions 28, 30, 31, 48 and 45) reads them, through `addi` of their own addresses, so they are defined in another unit that sits between `math` (ends `800ECAA0`) and `light` (starts `80158F40`). It is either a data-only unit or the tail of `math`/`particle_init`; no function evidence decides.
 - `.rodata` from `80181438` (`%s%s`, `/sd_strm/`, `str.pac`, `/sd_intr/`, `grp.pac`, ...) is the sound driver's, not `save`'s. `save` ends there; the sound split owns the rest.
 - `title`'s rodata window includes the pointer table `8017AFE8` (0x60D0) and `8017AF80`, which only `event` reads. The anchor logic says they are defined in `title`; treat as cross-unit data if matching disagrees.
 

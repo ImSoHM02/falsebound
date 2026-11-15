@@ -22,7 +22,7 @@
 #include <game/sys_init.h>
 #include <game/text.h>
 #include <game/thp.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/sin.h>
 #include <sysdolphin/baselib/random.h>
 

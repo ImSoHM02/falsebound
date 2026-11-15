@@ -382,7 +382,7 @@ void map_dead_cell_pos(Vec* out, int gx, int gz);
 
 /* @@BLOCK_80024008@@ map_clock_tick..map_enter and their file-scope helpers go below this line, highest address first. */
 
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/fog.h>
 void map_input(void);
 void map_script_step(void);

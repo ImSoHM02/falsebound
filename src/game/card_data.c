@@ -10,7 +10,7 @@
 #include <game/asset_path.h>
 #include <game/battle.h>
 #include <game/sound_if.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <sound/driver.h>
 
 /* HSD_Rand (sysdolphin/baselib/random.c): random.h is not included because it brings Runtime/platform.h, whose MIN, MAX and

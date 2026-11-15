@@ -9,7 +9,7 @@
 #include <game/math.h>
 #include <game/model.h>
 #include <game/sin.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 /* Default descriptors; the camera slots are built from copies of these (cam_init and the two slot builders). */
 static const HSD_WObjDesc cam_eye_3d = { NULL, { 150.0f, 15.0f, 0.0f }, NULL };

@@ -49,7 +49,7 @@ s32 asset_load(int kind, AssetSub sub, int id);
 int text_space_code(void); /* TextState.space_code */
 int text_newline_code(void); /* TextState.newline_code */
 #endif
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 #include <game/ui.h>
 
 /* The script bytes and the table of script offsets: rodata of the neighbouring unit (see the header). */

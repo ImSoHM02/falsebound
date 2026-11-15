@@ -37,7 +37,7 @@ int text_newline_code(void); /* TextState.newline_code */
 #include <game/game.h>
 #include <game/sys_init.h>
 #include <game/sound_if.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 CardMenu g_cmenu;
 

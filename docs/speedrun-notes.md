@@ -38,7 +38,7 @@ step in `S07.lsc` (section 3).
 See section 4 for the generator. Facts that make it usable:
 - No code seeds `HSD_Rand`; it starts at 1. `game_init` makes 1,377 draws (the start rosters), so the first frame of the main
   loop sees the state `0xC8A65D63` (1,378 steps from 1) on both Dolphin and the PC build.
-- `vi_retrace_callback` (`unit_8009C110.c:940`) steps it once per retrace, and the main loop waits until the retrace count is a
+- `vi_retrace_callback` (`scene.c:940`) steps it once per retrace, and the main loop waits until the retrace count is a
   multiple of 2. In 3,316 logged frames of Dolphin (boot, opening movie, title, a battle demo) and 2,519 (developer-menu start of
   stage 16, including the map load) every frame took exactly 2 retraces: the loads run in the background, so no load adds
   retraces. The PC build gave the same seed as Dolphin on each of the first 2,097 frames (the title and the opening movie);

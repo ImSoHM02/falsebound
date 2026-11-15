@@ -5,7 +5,7 @@
 #include <sysdolphin/baselib/psappsrt.h>
 #include <game/asset_path.h>
 #include <game/camera.h>
-#include <game/unit_800A2BA8.h>
+#include <game/particle_init.h>
 
 /* 0x620 bytes of particle-system state; nothing else in main.dll refers to it (the REL modules might). */
 u8 particle_work[0x620];

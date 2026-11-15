@@ -16,7 +16,7 @@
 #include <game/hud.h>
 #include <game/text.h>
 #include <game/ui.h>
-#include <game/unit_8009C110.h>
+#include <game/scene.h>
 
 void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
