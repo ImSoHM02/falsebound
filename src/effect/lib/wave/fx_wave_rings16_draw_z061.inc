@@ -3,7 +3,7 @@
  * record, and each ring drawn through the matrix of its target (w->mtx[w->tgt16[e]]) instead of the host's view
  * (the host is unused; the target index is read first in each ring). Otherwise fx_wave_rings16_draw's body.
  */
-typedef struct FxWaveWork_z061rd {
+typedef struct FxWaveRings16DrawZ061Work {
     /* 0x000 */ u8 pad0[0x78];
     /* 0x078 */ Mtx mtx[6];
     /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
@@ -13,17 +13,17 @@ typedef struct FxWaveWork_z061rd {
     /* 0x3F8 */ u8 pad3F8[0x40C - 0x3F8];
     /* 0x40C */ GXColor col0;
     /* 0x410 */ GXColor col1;
-} FxWaveWork_z061rd;
+} FxWaveRings16DrawZ061Work;
 
-typedef struct FxWaveScratch_z061rd {
+typedef struct FxWaveRings16DrawZ061Scratch {
     struct {
         /* 0x00 */ u8 pad0[0x78];
         /* 0x78 */ Vec v78; /* the first of 17 points, running on past the record */
         /* 0x84 */ u8 pad84[0xCC - 0x84];
     } rec[16];
-} FxWaveScratch_z061rd;
+} FxWaveRings16DrawZ061Scratch;
 
-static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveWork_z061rd* w, FxWaveScratch_z061rd* s)
+static void fx_wave_rings16_draw_z061(FxWaveHost* host, FxWaveRings16DrawZ061Work* w, FxWaveRings16DrawZ061Scratch* s)
 {
     f32 depth[16][17];
     FxLineOut cur;

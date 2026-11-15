@@ -3,7 +3,7 @@
  * more circles that grow with the point's progress (radius 6 at frequency e % 3 + 5 / e % 2 + 4, radius 3 at
  * 0x1F8 / 0x1B0), turning one way on odd rings and the other on even ones.
  */
-static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch* s)
+static void fx_wave_twist12_b137(void* unused, FxWaveB137Work* w, FxWaveScratch* s)
 {
     f32 y;
     f32 x;

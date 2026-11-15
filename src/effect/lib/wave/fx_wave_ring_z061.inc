@@ -3,7 +3,7 @@
  * origin choice reads the point of the ring's target (w->pts30[w->tgt16[sel]]). Same library body for N = 1 as
  * fx_wave_ring (the sel loop, the point counter from 7); the target index is read at the top of the ring body.
  */
-typedef struct FxWaveWork_z061ring {
+typedef struct FxWaveRingZ061Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x30 - 0x24];
@@ -18,17 +18,17 @@ typedef struct FxWaveWork_z061ring {
     /* 0xA34 */ f32 amp2;
     /* 0xA38 */ u8 padA38[0xA52 - 0xA38];
     /* 0xA52 */ u8 flag;
-} FxWaveWork_z061ring;
+} FxWaveRingZ061Work;
 
-typedef struct FxWaveScratch_z061ring {
+typedef struct FxWaveRingZ061Scratch {
     /* 0x0000 */ u8 pad0[0x58C8];
     /* 0x58C8 */ Vec origin[1];
     /* 0x58D4 */ Vec ring[1][64];
     /* 0x5BD4 */ s32 live;
     /* 0x5BD8 */ u8 flag;
-} FxWaveScratch_z061ring;
+} FxWaveRingZ061Scratch;
 
-static void fx_wave_ring_z061(FxWaveOuter* a, FxWaveWork_z061ring* w, FxWaveScratch_z061ring* s)
+static void fx_wave_ring_z061(FxWaveOuter* a, FxWaveRingZ061Work* w, FxWaveRingZ061Scratch* s)
 {
     f32 amp;
     f32 sb;

@@ -2,7 +2,7 @@
  * b137's twelve rings (fx_wave_rings16_r1 without the alpha fade): ring e copies its position from its scratch
  * record, derives its two radii from its progress and fills the sine and cosine tables of 17 points per radius.
  */
-typedef struct FxWaveWork_b137r {
+typedef struct FxWaveRings12B137Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x1F0 - 0x24];
@@ -17,9 +17,9 @@ typedef struct FxWaveWork_b137r {
     /* 0x2FC */ s32 ph;
     /* 0x300 */ f32 phamp;
     /* 0x304 */ s32 prog16[12];
-} FxWaveWork_b137r;
+} FxWaveRings12B137Work;
 
-typedef struct FxWaveScratch_b137r {
+typedef struct FxWaveRings12B137Scratch {
     /* 0x0000 */ struct {
         u8 pad0[0x34];
         Vec v34;
@@ -28,9 +28,9 @@ typedef struct FxWaveScratch_b137r {
     /* 0x0990 */ u8 pad990[0x9C4 - 0x990];
     /* 0x09C4 */ f32 sin16[12][2][17];
     /* 0x1024 */ f32 cos16[12][2][17];
-} FxWaveScratch_b137r;
+} FxWaveRings12B137Scratch;
 
-static void fx_wave_rings12_b137(void* unused, FxWaveWork_b137r* w, FxWaveScratch_b137r* s)
+static void fx_wave_rings12_b137(void* unused, FxWaveRings12B137Work* w, FxWaveRings12B137Scratch* s)
 {
     f32 amp;
     s32 e;

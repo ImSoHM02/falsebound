@@ -3,7 +3,7 @@
  * parts) for twelve rings at b137's offsets, with its own sizes and colours and the arc part's texture window
  * (h1e8..h1ec).
  */
-static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w)
+static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
 {
     s32 ret;
     int e;

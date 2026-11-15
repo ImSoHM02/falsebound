@@ -14,7 +14,7 @@
 #include <dolphin/mtx.h>
 #include <effect/lib/fxwave.h>
 
-typedef struct FxWaveWork_b137 {
+typedef struct FxWaveB137Work {
     /* 0x000 */ GameTexBuf* tex_a;
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ GameTexBuf* tex_c;
@@ -166,10 +166,10 @@ typedef struct FxWaveWork_b137 {
     /* 0x6FE */ u8 lb;
     /* 0x6FF */ u8 pad8d3;
     /* 0x700 */ Vec light_pos;
-} FxWaveWork_b137; /* size 0x70C */
+} FxWaveB137Work; /* size 0x70C */
 
 /* The update's scratch: the b018 scratch layout (records of 0xCC bytes) sized like the original frame's area. */
-typedef struct FxWaveScratch_b137 {
+typedef struct FxWaveB137Scratch {
     union {
         struct {
             /* 0x00 */ Vec src;
@@ -183,15 +183,15 @@ typedef struct FxWaveScratch_b137 {
         u8 all[0x47D0];
 #endif
     } u;
-} FxWaveScratch_b137;
+} FxWaveB137Scratch;
 
 /* The callees of fx_wave_update_b137 (defined later in b137.c, each with its own view of the work area). */
-struct FxWaveWork_b137r;
-struct FxWaveScratch_b137r;
-struct FxWaveWork_b137f;
-struct FxWaveScratch_b137f;
-struct FxWaveWork_b137h;
-struct FxWaveScratch_b137h;
+struct FxWaveRings12B137Work;
+struct FxWaveRings12B137Scratch;
+struct FxWaveFieldsB137Work;
+struct FxWaveFieldsB137Scratch;
+struct FxWaveHelicesB137Work;
+struct FxWaveHelicesB137Scratch;
 struct FxWaveTblWork;
 struct FxWaveTblScratch;
 struct FxWaveRingR1Work;
@@ -211,9 +211,9 @@ struct FxWaveRingDrawR2Scratch;
 struct FxHalo33DrawR4Work;
 struct FxHalo33DrawR4Scratch;
 
-static void fx_wave_rings12_b137(void* unused, struct FxWaveWork_b137r* w, struct FxWaveScratch_b137r* s);
-static void fx_wave_fields_b137(void* unused, struct FxWaveWork_b137f* w, struct FxWaveScratch_b137f* s);
-static void fx_wave_helices_b137(void* unused, struct FxWaveWork_b137h* w, struct FxWaveScratch_b137h* s);
+static void fx_wave_rings12_b137(void* unused, struct FxWaveRings12B137Work* w, struct FxWaveRings12B137Scratch* s);
+static void fx_wave_fields_b137(void* unused, struct FxWaveFieldsB137Work* w, struct FxWaveFieldsB137Scratch* s);
+static void fx_wave_helices_b137(void* unused, struct FxWaveHelicesB137Work* w, struct FxWaveHelicesB137Scratch* s);
 static void fx_wave_table_v(s32 unused, struct FxWaveTblWork* w, struct FxWaveTblScratch* s);
 static void fx_wave_ring_r1(FxWaveOuter* a, struct FxWaveRingR1Work* w, struct FxWaveRingR1Scratch* s);
 static void fx_halo33_place_r3(void* unused, struct FxHalo33PlaceR3Work* w, struct FxHalo33PlaceR3Scratch* s);
@@ -223,10 +223,10 @@ static void fx_rite_w_draw_b137(FxWaveHost* host, struct FxRiteWDrawB137Work* w,
 static void fx_wave_table_draw_b137(FxWaveHost230* host, struct FxWaveTableDrawR1B137Work* w, struct FxWaveTableDrawR1B137Scratch* s);
 static void fx_wave_ring_draw_r2(FxWaveHost230* host, struct FxWaveRingDrawR2Work* w, struct FxWaveRingDrawR2Scratch* s);
 static void fx_halo33_draw_r4(FxWaveHost230* host, struct FxHalo33DrawR4Work* w, struct FxHalo33DrawR4Scratch* s);
-static void fx_wave_twist12_b137(void* unused, FxWaveWork_b137* w, FxWaveScratch* s);
-static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch* s);
+static void fx_wave_twist12_b137(void* unused, FxWaveB137Work* w, FxWaveScratch* s);
+static void fx_arc_draw_b137(FxWaveHost* host, FxWaveB137Work* w, FxWaveScratch* s);
 /* fx_wave_init_b137 is declared in b137.c after the .init pragma (CodeWarrior uses the section current at the first
  * declaration). */
-static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveWork_b137* w);
+static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w);
 
 #endif /* EFFECT_LIB_FXWB137_H */

@@ -2,7 +2,7 @@
  * Start state of z061's wave effect (fn_18_D68): fx_wave_init_p7 at z061's offsets, with the automatic stages on
  * (autop -1), ring shape 2, and the target of ring e set to e % (number of targets).
  */
-static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveWork_z061* w)
+static s32 fx_wave_init_z061(FxWaveCtl* ctl, s32 unused, FxWaveZ061Work* w)
 {
     s32 ret;
     int e;

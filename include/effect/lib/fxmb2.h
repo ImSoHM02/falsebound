@@ -13,7 +13,7 @@
 #include <dolphin/types.h>
 #include <dolphin/mtx.h>
 
-typedef struct FxMbWork_r1 {
+typedef struct FxMbR1Work {
     /* 0x0000 */ GameTexBuf* tex[5];
     /* 0x0014 */ u8 pad14[0x3C - 0x14];
     /* 0x003C */ s32 frame;
@@ -34,6 +34,6 @@ typedef struct FxMbWork_r1 {
     /* 0x217C */ u8 pad217c[4];
     /* 0x2180 */ u8 shell_col[4];
     /* 0x2184 */ u8 ramp[17];
-} FxMbWork_r1;
+} FxMbR1Work;
 
 #endif /* EFFECT_LIB_FXMB2_H */

@@ -493,7 +493,7 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
   `fx_fn_update`). An undersized scratch crashed the PC self test (`fx_fnp_update`, run 18).
   "Callee view" includes a callee that takes a generic family type (`FxWaveScratch` is 0x5DB8 bytes): casting a smaller module
   scratch to it counts, even if the callee only touches the start. Run 31 missed two (`FxZ110Scratch` 4 bytes short: a stack-cookie
-  crash in the PC self test; `FxWaveScratch_b137` against the generic view), padded under `TARGET_PC` by the orchestrator.
+  crash in the PC self test; `FxWaveB137Scratch` against the generic view), padded under `TARGET_PC` by the orchestrator.
   Size every scratch against each callee prototype's pointer type, not only the fields it reads.
 - **Prototypes before use**, always: the PC build compiles effect sources with `-Werror=implicit-function-declaration`.
   Intrinsics too (`extern f64 __frsqrte(f64)` is in `fxlib.h`; without it every `fx_sqrtf` was infinite on PC and every aim

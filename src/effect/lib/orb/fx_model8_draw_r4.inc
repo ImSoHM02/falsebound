@@ -3,7 +3,7 @@
  * the quads' texture window taken from the screen copy at 0.6 of the full scale; the depth key of every quad is 0.
  * The work area is the one fx_model8_mtx_r1 builds (matrices at +0x2198, progress at +0x25D0).
  */
-typedef struct FxModel8DrawWork_r4 {
+typedef struct FxModel8DrawR4Work {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ GameTexBuf* tex;
     /* 0x0008 */ u8 pad8[0x2198 - 0x8];
@@ -13,9 +13,9 @@ typedef struct FxModel8DrawWork_r4 {
     /* 0x25D0 */ s32 prog[8];
     /* 0x25F0 */ u8 pad25f0[4];
     /* 0x25F4 */ u8 col[3][2];
-} FxModel8DrawWork_r4;
+} FxModel8DrawR4Work;
 
-static void fx_model8_draw_r4(void* unused, FxModel8DrawWork_r4* w, FxModel8MtxR8Scratch* s)
+static void fx_model8_draw_r4(void* unused, FxModel8DrawR4Work* w, FxModel8MtxR8Scratch* s)
 {
     FxQuadT q;
     Vec pts[4];

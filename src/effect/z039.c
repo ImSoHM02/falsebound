@@ -28,8 +28,8 @@
 
 /* The two starts are defined after _unresolved. */
 static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w);
-struct FxMotes256Work_p2;
-static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Work_p2* w);
+struct FxMotes256InitP2Work;
+static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256InitP2Work* w);
 
 /*
  * The effect function of z039 (the mote grid): the controller, the grid's work area (+0x30C) and the 256-mote whirl's

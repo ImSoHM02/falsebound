@@ -3,7 +3,7 @@
  * all three bands of each segment (the textured band and the two outer ones), the texture window from the work area
  * (step 1/4, offset h1ec / h1e8) and no depth bias.
  */
-static void fx_arc_draw_b137(FxWaveHost* host, FxWaveWork_b137* w, FxWaveScratch* s)
+static void fx_arc_draw_b137(FxWaveHost* host, FxWaveB137Work* w, FxWaveScratch* s)
 {
     GfxPrim dead;
     f32 dp[2];

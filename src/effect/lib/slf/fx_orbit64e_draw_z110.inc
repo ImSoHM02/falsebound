@@ -1,21 +1,21 @@
 /* z110's copy of fx_orbit64e_draw_slf: 32 streams of 7 points (six strips each) at the z110 offsets. */
-typedef struct FxOrbitWork_z110 {
+typedef struct FxOrbit64eDrawZ110Work {
     /* 0x000 */ GameTexBuf* tex[3];
     /* 0x00C */ u8 padc[0x3C - 0xC];
     /* 0x03C */ Vec path[6];
     /* 0x084 */ u8 pad84[0x2B0 - 0x84];
     /* 0x2B0 */ f32 width;
     /* 0x2B4 */ u8 col[4];
-} FxOrbitWork_z110;
+} FxOrbit64eDrawZ110Work;
 
-typedef struct FxOrbitScratch_z110 {
+typedef struct FxOrbit64eDrawZ110Scratch {
     /* 0x000 */ u8 pad0[0x84];
     /* 0x084 */ Vec pts[32][7];
     /* 0xB04 */ f32 size[32][7];
     /* 0xE84 */ u8 alpha[32];
-} FxOrbitScratch_z110;
+} FxOrbit64eDrawZ110Scratch;
 
-static void fx_orbit64e_draw_z110(FxOrb64Ctl* host, FxOrbitWork_z110* w, FxOrbitScratch_z110* s)
+static void fx_orbit64e_draw_z110(FxOrb64Ctl* host, FxOrbit64eDrawZ110Work* w, FxOrbit64eDrawZ110Scratch* s)
 {
     FxQuad1C q;
     Vec out[4];

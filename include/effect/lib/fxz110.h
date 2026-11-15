@@ -177,8 +177,8 @@ struct FxRings2x2DrawZ110Work;
 struct FxRings2x2DrawZ110Scratch;
 struct FxOrbit64ePlaceZ110Work;
 struct FxOrbit64ePlaceZ110Scratch;
-struct FxOrbitWork_z110;
-struct FxOrbitScratch_z110;
+struct FxOrbit64eDrawZ110Work;
+struct FxOrbit64eDrawZ110Scratch;
 
 static void fx_rings2x2b_place_n2(void* unused, struct FxRings2x2bPlaceN2Work* w, struct FxRings2x2bPlaceN2Scratch* s);
 static void fx_helix64b_place_n2(void* unused, struct FxHelix64bPlaceN2Work* w, struct FxHelix64bPlaceN2Scratch* s);
@@ -191,7 +191,7 @@ static void fx_discs10_place_z110(void* unused, struct FxDiscs10PlaceZ110Work* w
 static void fx_discs10_draw_z110(FxOrb64Ctl* host, struct FxDiscs10DrawZ110Work* w, struct FxDiscs10DrawZ110Scratch* s);
 static void fx_rings2x2_draw_z110(FxOrb64Ctl* host, struct FxRings2x2DrawZ110Work* w, struct FxRings2x2DrawZ110Scratch* s);
 static void fx_orbit64e_place_z110(void* unused, struct FxOrbit64ePlaceZ110Work* w, struct FxOrbit64ePlaceZ110Scratch* s);
-static void fx_orbit64e_draw_z110(FxOrb64Ctl* host, struct FxOrbitWork_z110* w, struct FxOrbitScratch_z110* s);
+static void fx_orbit64e_draw_z110(FxOrb64Ctl* host, struct FxOrbit64eDrawZ110Work* w, struct FxOrbit64eDrawZ110Scratch* s);
 static void fx_strands32_place_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ110StrandsScratch* s);
 static void fx_streams32_draw_z110(FxOrb64Ctl* ctl, FxZ110StrandsWork* w, FxZ110StrandsScratch* s);
 static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w);
