@@ -28,43 +28,43 @@ typedef struct FxMbWork_r1_fxmbplacer2 {
 
 static void fx_mb_place_r2(void* unused, FxMbWork_r1_fxmbplacer2* w, void* s)
 {
-    f32 r0;
-    f32 r1;
-    f32 ra;
-    f32 rb;
+    f32 poly_max;
+    f32 tex_max;
+    f32 poly_r;
+    f32 tex_r;
     s32 k;
-    u32 ph;
-    s32 ang;
+    u32 phase;
+    s32 angle;
     s32 j;
     s32 i;
-    s32 ang2;
-    u8 c;
+    s32 tex_angle;
+    u8 shell_a;
     s32 tmpph;
 
     tmpph = w->spin * w->frame;
-    r0 = w->k216c * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
-    r1 = w->k2170 * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
+    poly_max = w->k216c * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
+    tex_max = w->k2170 * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
     for (k = 0; k < 17; k++) {
         if (k < 8) {
             w->ramp[k] = (w->shell_col[3] * w->fade) / 16384;
         } else {
-            c = w->shell_col[3];
-            w->ramp[k] = (w->fade * (c - (c * (k - 8)) / 8)) / 16384;
+            shell_a = w->shell_col[3];
+            w->ramp[k] = (w->fade * (shell_a - (shell_a * (k - 8)) / 8)) / 16384;
         }
     }
-    ph = tmpph;
+    phase = tmpph;
 
     for (j = 0; j < 16; j++) {
-        ra = (r0 * (f32)(j + 1)) / 16.0f;
-        rb = (r1 * (f32)(j + 1)) / 16.0f;
+        poly_r = (poly_max * (f32)(j + 1)) / 16.0f;
+        tex_r = (tex_max * (f32)(j + 1)) / 16.0f;
         for (i = 0; i <= 32; i++) {
-            ang = (i << 16) / 32;
-            ang2 = (s32)((f32)ang + 16384.0f * math_sin(ph));
-            w->ta[j][i] = ra * math_sin(ang + 0x4000);
-            w->tb[j][i] = ra * math_sin(ang);
-            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
-            w->td[j][i] = rb * math_sin(ang2);
+            angle = (i << 16) / 32;
+            tex_angle = (s32)((f32)angle + 16384.0f * math_sin(phase));
+            w->ta[j][i] = poly_r * math_sin(angle + 0x4000);
+            w->tb[j][i] = poly_r * math_sin(angle);
+            w->tc[j][i] = tex_r * math_sin(tex_angle + 0x4000);
+            w->td[j][i] = tex_r * math_sin(tex_angle);
         }
-        ph += 0x2453;
+        phase += 0x2453;
     }
 }

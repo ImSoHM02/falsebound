@@ -26,45 +26,45 @@ static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s
     s32 i;
     s32 j;
     s32 n = 7;
-    s32 p;
-    s32 q;
-    s32 b2;
-    s32 b1;
-    f32 f;
+    s32 progress;
+    s32 lag_prog;
+    s32 turn;
+    s32 tilt;
+    f32 radius;
     f32 y;
     f32 x;
 
     for (i = 0; i < 96; i++, n++) {
-        p = w->prog[i];
-        if (p < 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
         }
-        if (p > 0x4000) {
-            p = 0x4000;
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        q = p;
-        b1 = n * 0x2A53 + (n % 3) * 0x2356;
-        b2 = n * 0x6232 + (n % 5) * 0x1235;
-        for (j = 0; j < 2; j++, q -= 0xA00) {
-            if (q < 0) {
-                q = 0;
+        lag_prog = progress;
+        tilt = n * 0x2A53 + (n % 3) * 0x2356;
+        turn = n * 0x6232 + (n % 5) * 0x1235;
+        for (j = 0; j < 2; j++, lag_prog -= 0xA00) {
+            if (lag_prog < 0) {
+                lag_prog = 0;
             }
-            if (q > 0x4000) {
-                q = 0x4000;
+            if (lag_prog > 0x4000) {
+                lag_prog = 0x4000;
             }
-            f = w->k3ec * math_sin(q);
-            y = f * math_sin(b1);
-            x = f * math_sin(b1 + 0x4000);
-            s->pts[i][j].x = x * math_sin(b2);
+            radius = w->k3ec * math_sin(lag_prog);
+            y = radius * math_sin(tilt);
+            x = radius * math_sin(tilt + 0x4000);
+            s->pts[i][j].x = x * math_sin(turn);
             s->pts[i][j].y = y;
-            s->pts[i][j].z = x * math_sin(b2 + 0x4000);
+            s->pts[i][j].z = x * math_sin(turn + 0x4000);
             PSVECAdd(&w->center, &s->pts[i][j], &s->pts[i][j]);
         }
         s->size[i] = 1.0f;
-        if (p < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i] = w->amax;
         } else {
-            s->alpha[i] = (w->amax * (0x4000 - p)) / 16384;
+            s->alpha[i] = (w->amax * (0x4000 - progress)) / 16384;
         }
     }
 }

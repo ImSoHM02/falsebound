@@ -12,28 +12,28 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
     f32 radius = w->radius;
     f32 hgt = w->hgt;
     f32 k = 0.2f * scale;
-    s32 t;
+    s32 progress;
     s32 i;
-    s32 tk = w->spin2 * w->tick;
+    s32 spin_base = w->spin2 * w->tick;
     s32 done = 0;
-    s32 a0;
-    s32 a1;
-    s32 p;
-    s32 q;
-    s32 ang;
-    f32 r;
+    s32 turn;
+    s32 tilt;
+    s32 wrapped;
+    s32 remain;
+    s32 arc_angle;
+    f32 ring_r;
     f32 y;
     f32 x;
     f32 z;
-    f32 sz;
-    Vec d;
+    f32 lift;
+    Vec path;
 
     for (i = 0; i < 256; i++) {
-        a0 = i * 0x3850 + w->laps[i] * 0x3586 + tk;
-        a1 = i * 0xA235 + w->laps[i] * 0x1503;
-        t = w->prog[i];
-        if (t <= 0 || t > 0x4000) {
-            if (t > 0x4000) {
+        turn = i * 0x3850 + w->laps[i] * 0x3586 + spin_base;
+        tilt = i * 0xA235 + w->laps[i] * 0x1503;
+        progress = w->prog[i];
+        if (progress <= 0 || progress > 0x4000) {
+            if (progress > 0x4000) {
                 if (w->mode < 0xFFFF) {
                     w->prog[i] -= 0x4000;
                     w->laps[i]++;
@@ -42,48 +42,48 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
                     w->prog[i] = 0x4000;
                 }
             }
-            p = w->prog[i];
-            ang = (p * 0x6000) / 16384 + 0x2000;
-            if (p >= 0 && p < 0x4000) {
+            wrapped = w->prog[i];
+            arc_angle = (wrapped * 0x6000) / 16384 + 0x2000;
+            if (wrapped >= 0 && wrapped < 0x4000) {
                 s->live[i] = 1;
             } else {
                 s->live[i] = 0;
             }
-            if (p <= 0) {
-                p = 0;
-            } else if (p >= 0x4000) {
-                p = 0x4000;
+            if (wrapped <= 0) {
+                wrapped = 0;
+            } else if (wrapped >= 0x4000) {
+                wrapped = 0x4000;
             }
-            if (p <= 0x2000) {
-                w->alpha[i] = (w->amax * p) / 8192;
+            if (wrapped <= 0x2000) {
+                w->alpha[i] = (w->amax * wrapped) / 8192;
             } else {
                 w->alpha[i] = w->amax;
             }
-            q = 0x4000 - p;
-            r = radius * math_sin(q);
-            y = r * math_sin(a1 + 0x4000);
-            x = r * math_sin(a1);
-            z = w->k1254 * math_sin(q + 0x4000);
-            sz = w->k1258 * math_sin(ang);
-            s->size[i] = hgt + scale * math_sin(q) + k * math_sin(a0);
-            w->out[i].x = x * math_sin(a0);
-            w->out[i].y = y + sz;
-            w->out[i].z = z + x * math_sin(a0 + 0x4000);
+            remain = 0x4000 - wrapped;
+            ring_r = radius * math_sin(remain);
+            y = ring_r * math_sin(tilt + 0x4000);
+            x = ring_r * math_sin(tilt);
+            z = w->k1254 * math_sin(remain + 0x4000);
+            lift = w->k1258 * math_sin(arc_angle);
+            s->size[i] = hgt + scale * math_sin(remain) + k * math_sin(turn);
+            w->out[i].x = x * math_sin(turn);
+            w->out[i].y = y + lift;
+            w->out[i].z = z + x * math_sin(turn + 0x4000);
             PSVECAdd(&w->center, &w->out[i], &w->out[i]);
             s->pos[i] = w->out[i];
         } else {
             s->live[i] = 1;
-            if (t <= 0x2000) {
-                w->alpha[i] = (w->amax * t) / 8192;
+            if (progress <= 0x2000) {
+                w->alpha[i] = (w->amax * progress) / 8192;
             } else {
                 w->alpha[i] = w->amax;
             }
-            PSVECSubtract(&w->center, &w->out[i], &d);
-            d.x = d.x * (f32)t / 16384.0f;
-            d.y = d.y * (f32)t / 16384.0f;
-            d.z = d.z * (f32)t / 16384.0f;
-            PSVECAdd(&d, &w->out[i], &s->pos[i]);
-            s->size[i] = hgt + scale * math_sin(0x4000 - t) + k * math_sin(a0);
+            PSVECSubtract(&w->center, &w->out[i], &path);
+            path.x = path.x * (f32)progress / 16384.0f;
+            path.y = path.y * (f32)progress / 16384.0f;
+            path.z = path.z * (f32)progress / 16384.0f;
+            PSVECAdd(&path, &w->out[i], &s->pos[i]);
+            s->size[i] = hgt + scale * math_sin(0x4000 - progress) + k * math_sin(turn);
         }
     }
     if (done == 256) {

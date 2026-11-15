@@ -11,118 +11,118 @@ static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch
     s32 i;
     s32 j;
     s32 k;
-    s32 q;
-    s32 qq;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    s32 c1;
-    s32 c2;
-    f32 r;
+    s32 progress;
+    s32 lag_prog;
+    s32 tilt;
+    s32 turn;
+    s32 wob_angle;
+    s32 burst_tilt;
+    s32 burst_turn;
+    f32 radius;
     f32 y;
-    f32 h;
-    Vec off;
+    f32 flat;
+    Vec offset;
 
-    a1 = 0x4863;
-    a2 = 0x3356;
-    a3 = 0x5423;
-    c1 = 0x4863;
-    c2 = 0x1856;
+    tilt = 0x4863;
+    turn = 0x3356;
+    wob_angle = 0x5423;
+    burst_tilt = 0x4863;
+    burst_turn = 0x1856;
     for (i = 0; i < 12; i++) {
-        r = w->rrad;
-        y = r * math_sin(c1 + w->seed[i] + 0x4000);
-        h = r * math_sin(c1 + w->seed[i]);
-        off.x = h * math_sin(c2 + w->seed[i]);
-        off.y = y;
-        off.z = h * math_sin(c2 + w->seed[i] + 0x4000);
+        radius = w->rrad;
+        y = radius * math_sin(burst_tilt + w->seed[i] + 0x4000);
+        flat = radius * math_sin(burst_tilt + w->seed[i]);
+        offset.x = flat * math_sin(burst_turn + w->seed[i]);
+        offset.y = y;
+        offset.z = flat * math_sin(burst_turn + w->seed[i] + 0x4000);
         for (j = 0; j < 16; j++) {
-            q = w->rprog[i][j];
-            if (q > 0x4000) {
-                q = 0x4000;
-            } else if (q <= 0) {
-                q = 0;
+            progress = w->rprog[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
                 if (j == 0) {
                     w->ctr[i] = w->dst;
                 }
             }
-            r = w->rrad2 * math_sin(q);
-            y = r * math_sin(a1 + 0x4000);
-            h = r * math_sin(a1);
-            s->rsize[i][j] = math_sin(q) * (w->rsize + w->rwob * math_sin(a3));
-            s->rpts[i][j].x = h * math_sin(a2);
+            radius = w->rrad2 * math_sin(progress);
+            y = radius * math_sin(tilt + 0x4000);
+            flat = radius * math_sin(tilt);
+            s->rsize[i][j] = math_sin(progress) * (w->rsize + w->rwob * math_sin(wob_angle));
+            s->rpts[i][j].x = flat * math_sin(turn);
             s->rpts[i][j].y = y;
-            s->rpts[i][j].z = h * math_sin(a2 + 0x4000);
-            PSVECAdd(&off, &s->rpts[i][j], &s->rpts[i][j]);
+            s->rpts[i][j].z = flat * math_sin(turn + 0x4000);
+            PSVECAdd(&offset, &s->rpts[i][j], &s->rpts[i][j]);
             PSVECAdd(&w->ctr[i], &s->rpts[i][j], &s->rpts[i][j]);
-            if (q < 0x2000) {
+            if (progress < 0x2000) {
                 s->ralpha[i][j] = w->ramax;
             } else {
-                s->ralpha[i][j] = (w->ramax * (0x4000 - q)) / 8192;
+                s->ralpha[i][j] = (w->ramax * (0x4000 - progress)) / 8192;
             }
-            if (q < 0x2000) {
+            if (progress < 0x2000) {
                 s->ralpha2[i][j] = 0;
-            } else if (q < 0x3000) {
-                s->ralpha2[i][j] = (w->ramax2 * (q - 0x2000)) / 4096;
+            } else if (progress < 0x3000) {
+                s->ralpha2[i][j] = (w->ramax2 * (progress - 0x2000)) / 4096;
             } else {
-                s->ralpha2[i][j] = (w->ramax2 * (0x4000 - q)) / 4096;
+                s->ralpha2[i][j] = (w->ramax2 * (0x4000 - progress)) / 4096;
             }
-            a3 += 0x4853;
-            a1 += 0x3258;
-            a2 += 0x5358;
+            wob_angle += 0x4853;
+            tilt += 0x3258;
+            turn += 0x5358;
         }
-        c1 += 0x2958;
-        c2 += 0x4858;
+        burst_tilt += 0x2958;
+        burst_turn += 0x4858;
     }
-    a1 = 0x4863;
-    c1 = 0x4863;
-    a2 = 0x3356;
-    a3 = 0x5423;
-    c2 = 0x1856;
+    tilt = 0x4863;
+    burst_tilt = 0x4863;
+    turn = 0x3356;
+    wob_angle = 0x5423;
+    burst_turn = 0x1856;
     for (i = 0; i < 12; i++) {
-        r = w->rrad;
-        y = r * math_sin(c1 + w->seed[i] + 0x4000);
-        h = r * math_sin(c1 + w->seed[i]);
-        off.x = h * math_sin(c2 + w->seed[i]);
-        off.y = y;
-        off.z = h * math_sin(c2 + w->seed[i] + 0x4000);
+        radius = w->rrad;
+        y = radius * math_sin(burst_tilt + w->seed[i] + 0x4000);
+        flat = radius * math_sin(burst_tilt + w->seed[i]);
+        offset.x = flat * math_sin(burst_turn + w->seed[i]);
+        offset.y = y;
+        offset.z = flat * math_sin(burst_turn + w->seed[i] + 0x4000);
         for (j = 0; j < 96; j++) {
-            q = w->gprog[i][j];
-            if (q > 0x4000) {
-                q = 0x4000;
-            } else if (q <= 0) {
-                q = 0;
+            progress = w->gprog[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
                 if (j == 0) {
                     w->ctr[i] = w->dst;
                 }
             }
-            s->gsize[i][j] = math_sin(q) * (w->gsize + w->gwob * math_sin(a3));
-            qq = q;
+            s->gsize[i][j] = math_sin(progress) * (w->gsize + w->gwob * math_sin(wob_angle));
+            lag_prog = progress;
             for (k = 0; k < 2; k++) {
-                if (qq > 0x4000) {
-                    qq = 0x4000;
-                } else if (qq <= 0) {
-                    qq = 0;
+                if (lag_prog > 0x4000) {
+                    lag_prog = 0x4000;
+                } else if (lag_prog <= 0) {
+                    lag_prog = 0;
                 }
-                r = (w->grad * (f32)qq) / 16384.0f;
-                y = r * math_sin(a1 + 0x4000);
-                h = r * math_sin(a1);
-                s->gpts[i][j][k].x = h * math_sin(a2);
+                radius = (w->grad * (f32)lag_prog) / 16384.0f;
+                y = radius * math_sin(tilt + 0x4000);
+                flat = radius * math_sin(tilt);
+                s->gpts[i][j][k].x = flat * math_sin(turn);
                 s->gpts[i][j][k].y = y;
-                s->gpts[i][j][k].z = h * math_sin(a2 + 0x4000);
-                PSVECAdd(&off, &s->gpts[i][j][k], &s->gpts[i][j][k]);
+                s->gpts[i][j][k].z = flat * math_sin(turn + 0x4000);
+                PSVECAdd(&offset, &s->gpts[i][j][k], &s->gpts[i][j][k]);
                 PSVECAdd(&w->ctr[i], &s->gpts[i][j][k], &s->gpts[i][j][k]);
-                qq -= w->glag;
+                lag_prog -= w->glag;
             }
-            if (q < 0x3000) {
+            if (progress < 0x3000) {
                 s->galpha[i][j] = w->gamax;
             } else {
-                s->galpha[i][j] = (w->gamax * (0x4000 - q)) / 8192;
+                s->galpha[i][j] = (w->gamax * (0x4000 - progress)) / 8192;
             }
-            a3 += 0x4853;
-            a1 += 0x3258;
-            a2 += 0x5358;
+            wob_angle += 0x4853;
+            tilt += 0x3258;
+            turn += 0x5358;
         }
-        c1 += 0x2958;
-        c2 += 0x4858;
+        burst_tilt += 0x2958;
+        burst_turn += 0x4858;
     }
 }
