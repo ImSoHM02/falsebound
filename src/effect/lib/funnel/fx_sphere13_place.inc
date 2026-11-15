@@ -34,38 +34,38 @@ static void fx_sphere13_place(void* unused, FxSphere13Work* w, FxSphere13Scratch
 {
     s32 i;
     s32 j;
-    s32 p;
-    s32 a2;
-    s32 a1;
-    f32 fa;
-    f32 fb;
-    f32 r;
-    f32 h;
-    f32 t;
+    s32 progress;
+    s32 lon;
+    s32 lat;
+    f32 radius_full;
+    f32 height_full;
+    f32 ring_r;
+    f32 height;
+    f32 radius_odd;
 
-    p = w->prog;
-    if (p < 0) {
-        p = 0;
-    } else if (p > 0x4000) {
-        p = 0x4000;
+    progress = w->prog;
+    if (progress < 0) {
+        progress = 0;
+    } else if (progress > 0x4000) {
+        progress = 0x4000;
     }
     if (w->frame % 2 != 0) {
-        t = w->kr * math_sin(p);
-        fa = w->kf * t;
-        fb = w->kf * (w->kh * math_sin(p));
+        radius_odd = w->kr * math_sin(progress);
+        radius_full = w->kf * radius_odd;
+        height_full = w->kf * (w->kh * math_sin(progress));
     } else {
-        fa = w->kr * math_sin(p);
-        fb = w->kh * math_sin(p);
+        radius_full = w->kr * math_sin(progress);
+        height_full = w->kh * math_sin(progress);
     }
     for (i = 0; i <= 12; i++) {
-        a1 = (i * 0x8000) / 12;
-        h = fb * math_sin(a1 + 0x4000);
-        r = fa * math_sin(a1);
+        lat = (i * 0x8000) / 12;
+        height = height_full * math_sin(lat + 0x4000);
+        ring_r = radius_full * math_sin(lat);
         for (j = 0; j <= 12; j++) {
-            a2 = (j * 0x10000) / 12;
-            s->pts[i][j].x = r * math_sin(a2);
-            s->pts[i][j].y = h;
-            s->pts[i][j].z = r * math_sin(a2 + 0x4000);
+            lon = (j * 0x10000) / 12;
+            s->pts[i][j].x = ring_r * math_sin(lon);
+            s->pts[i][j].y = height;
+            s->pts[i][j].z = ring_r * math_sin(lon + 0x4000);
             PSVECAdd(&w->center, &s->pts[i][j], &s->pts[i][j]);
         }
     }

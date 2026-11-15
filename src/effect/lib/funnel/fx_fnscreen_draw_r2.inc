@@ -27,7 +27,7 @@ static void fx_fnscreen_draw_r2(void* unused, FxFnscreenDrawR2Work* w, FxFnscree
 {
     FxQuadT q;
     Vec pts[4];
-    Vec p[4];
+    Vec corners[4];
     f32 depth[2];
     s32 i;
     s32 k;
@@ -71,11 +71,11 @@ static void fx_fnscreen_draw_r2(void* unused, FxFnscreenDrawR2Work* w, FxFnscree
                 pts[2] = w->outer[1][k + 1];
                 pts[3] = w->outer[1][k];
                 math_prim_to_view(pts, w->mtx[i], &q.q.hdr, depth);
-                p[0] = q.q.v[0].pos;
-                p[1] = q.q.v[1].pos;
-                p[2] = q.q.v[2].pos;
-                p[3] = q.q.v[3].pos;
-                fx_quad_screen_uv(&q.q, p, 1.0f);
+                corners[0] = q.q.v[0].pos;
+                corners[1] = q.q.v[1].pos;
+                corners[2] = q.q.v[2].pos;
+                corners[3] = q.q.v[3].pos;
+                fx_quad_screen_uv(&q.q, corners, 1.0f);
                 pts[0] = w->inner[0][k];
                 pts[1] = w->inner[0][k + 1];
                 pts[2] = w->inner[1][k + 1];
