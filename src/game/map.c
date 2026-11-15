@@ -8388,6 +8388,7 @@ void map_draw_base_list(void)
     unit = &g_map_units[node0->owner][node0->garrison[g_map.menu_slot]];
     mon = &((ArmySlot*) unit->data)->monster[hud_mon_order(g_map.menu_mon)];
 
+    /* The open and close animations of the list and its cursor frame. */
     if (TestBit(g->menu_state, 10)) {
         if (step_up_f32(&g->list_anim, 16.0f, 26.4f) == 0) {
             g->menu_state &= ~0x400;
@@ -8693,6 +8694,7 @@ void map_draw_base_list(void)
             ui_draw_frame_alpha(2, (f32) (g->list_x + 0xD + i * MON_TILE_STEP), (f32) (g->list_y + g->list_h - 0x1E), 80.0f, 16.0f, 0x80);
         }
     } else {
+        /* Otherwise the base's two facilities with their build timers. */
         i = 0;
         do {
             if (node_of(base)->facility[i] != 0) {
@@ -8730,6 +8732,7 @@ void map_draw_base_list(void)
         ui_draw_frame_alpha(2, (f32) (g->list_x + 0xC3), (f32) (g->list_y + g->list_h - 0x76), 64.0f, 64.0f, g->list_alpha);
     }
     c.r = c.g = c.b = 0x60;
+    /* The lower box: the monster's cards (REPLENISH), the shop item (TRADER) or the base's comment. */
     if (g->phase == MAP_PHASE_BASE_REFILL_MONSTER || g->phase == MAP_PHASE_BASE_REFILL_CARDS || g->phase == MAP_PHASE_BASE_REFILL_ASK) {
         MAP_NUM_A(0, (f32) (g->list_x + 0x74), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＩＴＥＭ");
         i = 0;
@@ -8774,6 +8777,7 @@ void map_draw_base_list(void)
         MAP_NUM_A(0, (f32) (g->list_x + 0x59), (f32) (g->list_y + 0xC1), 18.0f, 18.0f, 4.0f, g->list_alpha, "ＣＯＭＭＥＮＴ");
         hud_draw_msg_wrapped(g->list_x + 9, g->list_y + 0xD4, 4, 0xB, 0x18, &c, g->stage * 8 + 0x90E + g->menu_base);
     }
+    /* A player base also gets the command window and the tile cursors. */
     if (MENU_NODE(base)->owner == MAP_OWNER_PLAYER) {
         map_draw_base_menu();
         if (g->phase == MAP_PHASE_BASE_TEAM || g->phase == MAP_PHASE_BASE_REFILL_UNIT || g->phase == MAP_PHASE_BASE_HEAL_UNIT) {
@@ -8950,8 +8954,8 @@ void map_draw_base_menu(void)
             }
             hud_draw_msg_fit(g->win_x + 8, g->win_y + 8 + k * 0x1C, 5, 0x18, &c, k + 0x58F);
         }
-        /* TEAM COMMAND: the garrison tiles. */
     } else if (g->phase == MAP_PHASE_BASE_TEAM || g->phase == MAP_PHASE_BASE_TEAM_DEST) {
+        /* TEAM COMMAND: the garrison tiles. */
         if (TestBit(g->menu_state, 21)) {
             if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
                 g->menu_state &= ~0x200000;
@@ -8971,8 +8975,8 @@ void map_draw_base_menu(void)
                 hud_draw_msg_centered(g->win_x + g->win_w / 2, g->win_y + 8, 0xC, 0x18, &c, 0x5A7);
             }
         }
-        /* EQUIPMENT: the seven facilities, the base's two slots and the question. */
     } else if (g->phase == MAP_PHASE_BASE_BUILD || g->phase == MAP_PHASE_BASE_BUILD_ASK) {
+        /* EQUIPMENT: the seven facilities, the base's two slots and the question. */
         if (TestBit(g->menu_state, 21)) {
             if (step_up_f32(&g->win_anim_x, 320.0f, 36.8f) == 0) {
                 g->menu_state &= ~0x200000;
@@ -9070,8 +9074,8 @@ void map_draw_base_menu(void)
                 MAP_NUM_C(0, (f32) (g->win_x + 0xD0), (f32) (g->win_y + 0x68), 24.0f, 24.0f, 4.0f, &c, "%4d\x82\x66", facility_price());
             }
         }
-        /* A facility was built: its picture, name and message. */
     } else if (g->phase == MAP_PHASE_BASE_BUILD_DONE) {
+        /* A facility was built: its picture, name and message. */
         d.r = d.g = d.b = 0x80;
         g->menu_sprite.image = asset_get_image(6, g->menu_slot + 0xB, 0);
         g->menu_sprite.x = -320.0f + (f32) (g->win_x + 0xC);
