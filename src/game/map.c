@@ -9754,8 +9754,8 @@ static int move_blocked(MapUnit* unit, int slot, int side, s32 self)
     return 0;
 }
 
-/* After an engagement without a battle (mode type 0): every unit pushed aside steps toward its push target; a step onto
- * ground off the map (terrain 0x63) is undone and ends the push. */
+/* After the battle of an engagement when the option byte is 0 (mode type 0, map_engage_step from frame 110): every unit pushed
+ * aside steps toward its push target; a step onto terrain 0x63 is undone and ends the push. */
 static void push_step(void)
 {
     MapScene* g = &g_map;
