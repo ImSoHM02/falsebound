@@ -7,43 +7,43 @@
  */
 static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)
 {
-    f32 rad;
+    f32 radius;
     f32 y;
-    f32 h;
-    f32 r;
-    s32 a;
-    s32 fr;
-    s32 sp;
-    s32 b;
-    s32 m;
+    f32 flat;
+    f32 ray_r;
+    s32 tilt;
+    s32 frame_n;
+    s32 spin_rate;
+    s32 turn;
+    s32 point;
     s32 p;
     int j;
     int i;
 
-    sp = w->bspin;
-    fr = w->frame;
-    a = sp / 4;
-    b = a * fr;
-    b += 0x407BC;
-    a = sp * fr + 0x2B8A3;
-    m = 0;
+    spin_rate = w->bspin;
+    frame_n = w->frame;
+    tilt = spin_rate / 4;
+    turn = tilt * frame_n;
+    turn += 0x407BC;
+    tilt = spin_rate * frame_n + 0x2B8A3;
+    point = 0;
     for (j = 0; j < 1; j++) {
         if (w->frame % 2 != 0) {
-            rad = w->brad;
+            radius = w->brad;
         } else {
-            rad = 1.05f * w->brad;
+            radius = 1.05f * w->brad;
         }
         p = w->bprog;
         s->bcenter[j] = s->org;
         for (i = 0; i < 48; i++) {
-            r = (rad * (f32)p) / 16384.0f;
-            y = r * math_sin(a + m * 0x6385);
-            h = r * math_sin(a + m * 0x6385 + 0x4000);
-            s->bpts[j][i].x = h * math_sin(b + m * 0x9364);
+            ray_r = (radius * (f32)p) / 16384.0f;
+            y = ray_r * math_sin(tilt + point * 0x6385);
+            flat = ray_r * math_sin(tilt + point * 0x6385 + 0x4000);
+            s->bpts[j][i].x = flat * math_sin(turn + point * 0x9364);
             s->bpts[j][i].y = y;
-            s->bpts[j][i].z = h * math_sin(b + m * 0x9364 + 0x4000);
+            s->bpts[j][i].z = flat * math_sin(turn + point * 0x9364 + 0x4000);
             PSVECAdd(&s->bcenter[j], &s->bpts[j][i], &s->bpts[j][i]);
-            m++;
+            point++;
         }
         s->balpha[j] = w->balpha;
         s->bw1 = (w->bw1 * (f32)(0x4000 - w->bfade)) / 16384.0f;
