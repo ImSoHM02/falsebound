@@ -21,7 +21,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
 {
     FxSprayScratchA sc;
     s32 i;
-    s32 q;
+    s32 progress;
     s32 fin;
     s32 done;
     s32 glow;
@@ -102,8 +102,8 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     fin = 0;
     if (w->stage >= 2) {
         for (i = 0; i < 128; i++) {
-            q = w->prog[i];
-            if (q >= 0x3000 && q < 0x4000) {
+            progress = w->prog[i];
+            if (progress >= 0x3000 && progress < 0x4000) {
                 glow = 1;
                 if (w->stage < 3) {
                     w->stage = 4;

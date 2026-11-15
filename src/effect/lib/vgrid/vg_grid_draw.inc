@@ -12,28 +12,28 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
     FxQuad1C q;
     FxQuad1C q2;
     FxProjSlot vpx;
-    GfxPrim p2;
-    Vec vp2;
+    GfxPrim dead;
+    Vec pt_view2;
     f32 depth;
     s32 i;
     s32 j;
-    s32 a;
-    f32 sz;
-    f32 su;
-    f32 sv;
+    s32 turn;
+    f32 pt_size;
+    f32 off_a;
+    f32 off_b;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    p2.flags = 0;
-    p2.count_m1 = 0;
-    p2.tag = 0x28;
-    p2.tex_layers = 0;
-    p2.vtx_prog = 0x9B;
-    p2.next = NULL;
-    prim_set_mtx(&p2, 1);
+    dead.flags = 0;
+    dead.count_m1 = 0;
+    dead.tag = 0x28;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.count_m1 = 3;
     q.hdr.tag = 0x70;
@@ -72,7 +72,7 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
     for (i = 0; i < 24; i++) {
         if (w->row_prog[i] > 0) {
             acc = i * 0x6580;
-            a = acc + (i % 5) * 0x6983;
+            turn = acc + (i % 5) * 0x6983;
             cr = w->row_col[0];
             cg = w->row_col[1];
             cb = w->row_col[2];
@@ -82,29 +82,29 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->row_pos[i], ctl->view, &vpx.pos, &depth);
-            vp2 = vpx.pos;
-            sz = s->row_y[i];
-            su = sz * math_sin(a - 0x2000);
-            sv = sz * math_sin(a + 0x2000);
-            q.v[0].pos = vp2;
-            q.v[1].pos = vp2;
-            q.v[2].pos = vp2;
-            q.v[3].pos = vp2;
-            q.v[0].pos.x = q.v[0].pos.x + su;
-            q.v[0].pos.y = q.v[0].pos.y + sv;
-            q.v[1].pos.x = q.v[1].pos.x - sv;
-            q.v[1].pos.y = q.v[1].pos.y + su;
-            q.v[2].pos.x = q.v[2].pos.x - su;
-            q.v[2].pos.y = q.v[2].pos.y - sv;
-            q.v[3].pos.x = q.v[3].pos.x + sv;
-            q.v[3].pos.y = q.v[3].pos.y - su;
+            pt_view2 = vpx.pos;
+            pt_size = s->row_y[i];
+            off_a = pt_size * math_sin(turn - 0x2000);
+            off_b = pt_size * math_sin(turn + 0x2000);
+            q.v[0].pos = pt_view2;
+            q.v[1].pos = pt_view2;
+            q.v[2].pos = pt_view2;
+            q.v[3].pos = pt_view2;
+            q.v[0].pos.x = q.v[0].pos.x + off_a;
+            q.v[0].pos.y = q.v[0].pos.y + off_b;
+            q.v[1].pos.x = q.v[1].pos.x - off_b;
+            q.v[1].pos.y = q.v[1].pos.y + off_a;
+            q.v[2].pos.x = q.v[2].pos.x - off_a;
+            q.v[2].pos.y = q.v[2].pos.y - off_b;
+            q.v[3].pos.x = q.v[3].pos.x + off_b;
+            q.v[3].pos.y = q.v[3].pos.y - off_a;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }
     for (i = 0; i < 24; i++) {
         for (j = 0; j < 16; j++) {
             if (w->prog_b[i][j] > 0 && w->prog_b[i][j] < 0x4000) {
-                a = i * 0x6580 + (i % 5) * 0x6983;
+                turn = i * 0x6580 + (i % 5) * 0x6983;
                 cr = w->g_col[0];
                 cg = w->g_col[1];
                 cb = w->g_col[2];
@@ -114,22 +114,22 @@ static void VG_GD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* s)
                 q2.color.b = cb;
                 q2.color.a = ca;
                 math_world_to_view(&s->gpos[i][j], ctl->view, &vpx.pos, &depth);
-                vp2 = vpx.pos;
-                sz = s->gy[i][j];
-                su = sz * math_sin(a - 0x2000);
-                sv = sz * math_sin(a + 0x2000);
-                q2.v[0].pos = vp2;
-                q2.v[1].pos = vp2;
-                q2.v[2].pos = vp2;
-                q2.v[3].pos = vp2;
-                q2.v[0].pos.x = q2.v[0].pos.x + su;
-                q2.v[0].pos.y = q2.v[0].pos.y + sv;
-                q2.v[1].pos.x = q2.v[1].pos.x - sv;
-                q2.v[1].pos.y = q2.v[1].pos.y + su;
-                q2.v[2].pos.x = q2.v[2].pos.x - su;
-                q2.v[2].pos.y = q2.v[2].pos.y - sv;
-                q2.v[3].pos.x = q2.v[3].pos.x + sv;
-                q2.v[3].pos.y = q2.v[3].pos.y - su;
+                pt_view2 = vpx.pos;
+                pt_size = s->gy[i][j];
+                off_a = pt_size * math_sin(turn - 0x2000);
+                off_b = pt_size * math_sin(turn + 0x2000);
+                q2.v[0].pos = pt_view2;
+                q2.v[1].pos = pt_view2;
+                q2.v[2].pos = pt_view2;
+                q2.v[3].pos = pt_view2;
+                q2.v[0].pos.x = q2.v[0].pos.x + off_a;
+                q2.v[0].pos.y = q2.v[0].pos.y + off_b;
+                q2.v[1].pos.x = q2.v[1].pos.x - off_b;
+                q2.v[1].pos.y = q2.v[1].pos.y + off_a;
+                q2.v[2].pos.x = q2.v[2].pos.x - off_a;
+                q2.v[2].pos.y = q2.v[2].pos.y - off_b;
+                q2.v[3].pos.x = q2.v[3].pos.x + off_b;
+                q2.v[3].pos.y = q2.v[3].pos.y - off_a;
                 gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth));
             }
         }

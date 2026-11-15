@@ -24,19 +24,19 @@ typedef struct FxVolleyTrailDrawR1Work {
 static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyTrailDrawR1Work* w, FxVolleyScratch* sc)
 {
     FxQuad1C q;
-    FxPrim1 p2;
-    Vec vp;
+    FxPrim1 dead;
+    Vec pt_view;
     f32 depth;
     GfxOT* ot;
     s32 n;
     s32 i;
     s32 j;
-    s32 a;
+    s32 turn;
     s32 spin;
-    f32 sz;
-    f32 zb;
-    f32 su;
-    f32 sv;
+    f32 pt_size;
+    f32 depth_bias;
+    f32 off_a;
+    f32 off_b;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -63,17 +63,17 @@ static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyTrailDrawR1Work* w, 
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    p2.hdr.flags = 0;
-    p2.hdr.tag = 0x28;
-    p2.hdr.count_m1 = 0;
-    p2.hdr.tex_layers = 0;
-    p2.hdr.vtx_prog = 0x9B;
-    p2.hdr.next = NULL;
-    prim_set_mtx(&p2.hdr, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < n; i++) {
         for (j = 0; j < 32; j++) {
             if (w->prog_t[i][j] > 0 && w->prog_t[i][j] < 0x4000) {
-                zb = sc->size_t[i][j];
+                depth_bias = sc->size_t[i][j];
                 cr = w->col_t[0];
                 cg = w->col_t[1];
                 cb = w->col_t[2];
@@ -82,25 +82,25 @@ static void fx_volley_trail_draw_r1(FxWaveCtl* ctl, FxVolleyTrailDrawR1Work* w, 
                 q.color.g = cg;
                 q.color.b = cb;
                 q.color.a = ca;
-                a = i * 0x1850 + (i % 3) * 0x850 + spin;
-                math_world_to_view(&sc->pos_t[i][j], w->mtx[i], &p2.pos, &depth);
-                vp = p2.pos;
-                sz = sc->size_t[i][j];
-                su = sz * math_sin(a - 0x2000);
-                sv = sz * math_sin(a + 0x2000);
-                q.v[0].pos = vp;
-                q.v[1].pos = vp;
-                q.v[2].pos = vp;
-                q.v[3].pos = vp;
-                q.v[0].pos.x = q.v[0].pos.x + su;
-                q.v[0].pos.y = q.v[0].pos.y + sv;
-                q.v[1].pos.x = q.v[1].pos.x - sv;
-                q.v[1].pos.y = q.v[1].pos.y + su;
-                q.v[2].pos.x = q.v[2].pos.x - su;
-                q.v[2].pos.y = q.v[2].pos.y - sv;
-                q.v[3].pos.x = q.v[3].pos.x + sv;
-                q.v[3].pos.y = q.v[3].pos.y - su;
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
+                turn = i * 0x1850 + (i % 3) * 0x850 + spin;
+                math_world_to_view(&sc->pos_t[i][j], w->mtx[i], &dead.pos, &depth);
+                pt_view = dead.pos;
+                pt_size = sc->size_t[i][j];
+                off_a = pt_size * math_sin(turn - 0x2000);
+                off_b = pt_size * math_sin(turn + 0x2000);
+                q.v[0].pos = pt_view;
+                q.v[1].pos = pt_view;
+                q.v[2].pos = pt_view;
+                q.v[3].pos = pt_view;
+                q.v[0].pos.x = q.v[0].pos.x + off_a;
+                q.v[0].pos.y = q.v[0].pos.y + off_b;
+                q.v[1].pos.x = q.v[1].pos.x - off_b;
+                q.v[1].pos.y = q.v[1].pos.y + off_a;
+                q.v[2].pos.x = q.v[2].pos.x - off_a;
+                q.v[2].pos.y = q.v[2].pos.y - off_b;
+                q.v[3].pos.x = q.v[3].pos.x + off_b;
+                q.v[3].pos.y = q.v[3].pos.y - off_a;
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - depth_bias)));
             }
         }
     }

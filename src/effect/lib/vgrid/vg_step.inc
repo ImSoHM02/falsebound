@@ -10,18 +10,18 @@
  */
 static inline void fx_vgrid_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec d;
-    Vec a;
-    Vec b;
+    Vec beam_dir;
+    Vec beam_a;
+    Vec beam_b;
     f32 len;
 
-    a = *pa;
-    b = *pb;
+    beam_a = *pa;
+    beam_b = *pb;
 
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    PSVECSubtract(&beam_b, &beam_a, &beam_dir);
+    len = fx_sqrtf(beam_dir.x * beam_dir.x + beam_dir.z * beam_dir.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, beam_dir.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(beam_dir.x, beam_dir.z) / 3.1415927f);
     ctl->rz = 0;
 }
 
