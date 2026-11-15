@@ -14,7 +14,7 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
     s32 j;
     s32 m;
     s32 i;
-    s32 t;
+    s32 tgt;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -40,9 +40,9 @@ static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRings
         } else {
             n = host->nb;
         }
-        for (t = 0; t < n; t++) {
+        for (tgt = 0; tgt < n; tgt++) {
             if (j != 0) {
-                w->ctr[j] = w->path[t];
+                w->ctr[j] = w->path[tgt];
             }
             math_world_to_view(&w->ctr[j], host->view, &dead.pos, depth);
             bias = 2.0f * s->zr[j];

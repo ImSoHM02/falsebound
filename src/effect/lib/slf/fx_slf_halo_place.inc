@@ -5,48 +5,48 @@
 static void fx_slf_halo_place(void* unused, FxSlfHalo* w, FxSlfHaloScratch* s)
 {
     s32 i;
-    s32 p;
-    f32 hw;
-    f32 hh;
-    f32 f;
-    f32 x;
-    f32 y;
+    s32 progress;
+    f32 half_w;
+    f32 half_h;
+    f32 grow_by;
+    f32 grown_x;
+    f32 grown_y;
 
-    hw = 320.0f;
-    hh = 240.0f;
+    half_w = 320.0f;
+    half_h = 240.0f;
     for (i = 0; i < 4; i++) {
-        p = w->prog[i];
-        if (p < 0) {
-            p = 0;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
         }
-        x = hw;
-        y = hh;
-        s->screen[i][0].x = -hw;
-        s->screen[i][0].y = y;
+        grown_x = half_w;
+        grown_y = half_h;
+        s->screen[i][0].x = -half_w;
+        s->screen[i][0].y = grown_y;
         s->screen[i][0].z = -633.0f;
-        s->screen[i][1].x = x;
-        s->screen[i][1].y = y;
+        s->screen[i][1].x = grown_x;
+        s->screen[i][1].y = grown_y;
         s->screen[i][1].z = -633.0f;
-        s->screen[i][2].x = x;
-        s->screen[i][2].y = -hh;
+        s->screen[i][2].x = grown_x;
+        s->screen[i][2].y = -half_h;
         s->screen[i][2].z = -633.0f;
-        s->screen[i][3].x = -hw;
-        s->screen[i][3].y = -hh;
+        s->screen[i][3].x = -half_w;
+        s->screen[i][3].y = -half_h;
         s->screen[i][3].z = -633.0f;
-        f = (w->grow * (f32)p) / 16384.0f;
-        y += f;
-        x += f;
-        s->grown[i][0].x = -x;
-        s->grown[i][0].y = y;
+        grow_by = (w->grow * (f32)progress) / 16384.0f;
+        grown_y += grow_by;
+        grown_x += grow_by;
+        s->grown[i][0].x = -grown_x;
+        s->grown[i][0].y = grown_y;
         s->grown[i][0].z = -633.0f;
-        s->grown[i][1].x = x;
-        s->grown[i][1].y = y;
+        s->grown[i][1].x = grown_x;
+        s->grown[i][1].y = grown_y;
         s->grown[i][1].z = -633.0f;
-        s->grown[i][2].x = x;
-        s->grown[i][2].y = -y;
+        s->grown[i][2].x = grown_x;
+        s->grown[i][2].y = -grown_y;
         s->grown[i][2].z = -633.0f;
-        s->grown[i][3].x = -x;
-        s->grown[i][3].y = -y;
+        s->grown[i][3].x = -grown_x;
+        s->grown[i][3].y = -grown_y;
         s->grown[i][3].z = -633.0f;
         s->alpha[i] = (w->color.a * w->level[i]) / 16384;
     }

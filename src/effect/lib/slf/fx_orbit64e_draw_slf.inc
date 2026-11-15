@@ -7,20 +7,20 @@ static void fx_orbit64e_draw_slf(FxOrb64Ctl* host, FxSlfOrbitWork* w, FxSlfOrbit
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead;
-    f32 zr[2];
-    Vec pv[2];
-    Vec* vp;
-    f32* zp;
+    f32 seg_depth[2];
+    Vec seg_view[2];
+    Vec* view_out;
+    f32* depth_out;
     GfxOT* ot;
-    f32 u0;
-    f32 u1;
+    f32 v_top;
+    f32 v_bot;
     s16 off;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
     s32 i;
-    s32 t;
+    s32 tgt;
     s32 k;
 
     ot = gfx_get_ot();
@@ -50,7 +50,7 @@ static void fx_orbit64e_draw_slf(FxOrb64Ctl* host, FxSlfOrbitWork* w, FxSlfOrbit
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 64; i++) {
-        for (t = 0; t < host->nb; t++) {
+        for (tgt = 0; tgt < host->nb; tgt++) {
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -61,30 +61,30 @@ static void fx_orbit64e_draw_slf(FxOrb64Ctl* host, FxSlfOrbitWork* w, FxSlfOrbit
             q.color.a = ca;
             for (k = 0; k < 4; k++) {
                 off = k * 0x20;
-                PSVECAdd(&w->path[t], &s->pts[i][k], &pv[0]);
-                PSVECAdd(&w->path[t], &s->pts[i][k + 1], &pv[1]);
+                PSVECAdd(&w->path[tgt], &s->pts[i][k], &seg_view[0]);
+                PSVECAdd(&w->path[tgt], &s->pts[i][k + 1], &seg_view[1]);
                 q.v[0].uv.u = 0.0f;
-                u0 = (f32)off / 128.0f;
-                u1 = (f32)(off + 0x20) / 128.0f;
-                q.v[0].uv.v = u0;
+                v_top = (f32)off / 128.0f;
+                v_bot = (f32)(off + 0x20) / 128.0f;
+                q.v[0].uv.v = v_top;
                 q.v[1].uv.u = 1.0f;
-                q.v[1].uv.v = u0;
+                q.v[1].uv.v = v_top;
                 q.v[2].uv.u = 1.0f;
-                q.v[2].uv.v = u1;
+                q.v[2].uv.v = v_bot;
                 q.v[3].uv.u = 0.0f;
-                q.v[3].uv.v = u1;
-                vp = &dead.pos;
-                zp = &zr[1];
-                math_world_to_view(&pv[0], host->view, vp, &zr[0]);
-                pv[0] = *vp;
-                math_world_to_view(&pv[1], host->view, vp, zp);
-                pv[1] = *vp;
-                fx_strip_quad(out, pv[0], pv[1], zr, w->width, w->width);
+                q.v[3].uv.v = v_bot;
+                view_out = &dead.pos;
+                depth_out = &seg_depth[1];
+                math_world_to_view(&seg_view[0], host->view, view_out, &seg_depth[0]);
+                seg_view[0] = *view_out;
+                math_world_to_view(&seg_view[1], host->view, view_out, depth_out);
+                seg_view[1] = *view_out;
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width, w->width);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }
