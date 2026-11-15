@@ -5613,7 +5613,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
             }
         }
     }
-    /* Cap at 12,000; a critical hit (certain with a card matching the target's class) doubles it. */
+    /* Cap at 12,000; a critical hit (certain with an equipped card for the target's class) doubles it. */
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
     } else {
