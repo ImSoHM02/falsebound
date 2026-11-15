@@ -171,13 +171,152 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 #define BATTLE_POPUPS 18
 #define BATTLE_POPUP_FREE 0xE
 
-/* Values of BattleState.phase (+0x403), the state machine of battle_update. */
+/* Flags of battle_mon_filter / battle_mask_filter: every set condition must hold. */
+#define BATTLE_FILTER_ALIVE 0x1
+#define BATTLE_FILTER_DOWN 0x2         /* fallen (hp 0) */
+#define BATTLE_FILTER_NOT_USER 0x4     /* target phases only: the acting monster is left out */
+#define BATTLE_FILTER_CLASS(c) (1 << ((c) + 3)) /* of class c (0..6) */
+#define BATTLE_FILTER_NIGHT_ADEPT 0x400
+
+/*
+ * Values of BattleState.phase (+0x403), the state machine of battle_update and battle_turn_step.
+ * An action runs its start phase, LOAD (waits for its effect module), FX (starts the effect, rolls
+ * the targets), RUN (until its run function returns 1) and END, then goes back to TURN.
+ */
 #define BATTLE_PHASE_INIT 0x00
-#define BATTLE_PHASE_ENTER 0x01
-#define BATTLE_PHASE_ACTION_FIRST 0x02 /* 2..5: an action is being performed */
-#define BATTLE_PHASE_ACTION_LAST 0x05
-#define BATTLE_PHASE_MENU 0x7E   /* a command/skill list is open (battle_draw_action_hud draws the list layout) */
-#define BATTLE_PHASE_RESULT 0x7F       /* battle over, results/score and exit */
+#define BATTLE_PHASE_ENTER 0x01             /* waits for the HUD fade, then MENU_ENTER */
+#define BATTLE_PHASE_TURN_FIRST 0x02        /* 2..5: a turn waits for its command; battle_update ends the battle here */
+#define BATTLE_PHASE_TURN_LAST 0x05
+#define BATTLE_PHASE_TURN 0x02              /* next turn: frame the acting monster, then COMMAND */
+#define BATTLE_PHASE_MENU_ENTER 0x03        /* straight to COMMAND */
+#define BATTLE_PHASE_MENU_CAMERA 0x04       /* re-place the camera (cursor moved, or a target choice backed out), then COMMAND */
+#define BATTLE_PHASE_COMMAND 0x05           /* the command menu (a computer side goes to CPU_DELAY) */
+#define BATTLE_PHASE_CMD_ATTACK 0x06        /* A */
+#define BATTLE_PHASE_CMD_SPECIAL 0x07       /* Z */
+#define BATTLE_PHASE_ITEM_LIST 0x08         /* X: the equipped card list */
+#define BATTLE_PHASE_CMD_INFO 0x09          /* Y */
+#define BATTLE_PHASE_CMD_FLEE 0x0A          /* L */
+#define BATTLE_PHASE_CMD_GUARD 0x0B         /* R */
+#define BATTLE_PHASE_CMD_WAIT 0x0C          /* B */
+#define BATTLE_PHASE_ITEM_CAMERA 0x0D       /* re-place the camera, then ITEM_LIST */
+#define BATTLE_PHASE_ITEM_CHOSEN 0x0F       /* a card was picked: set up its targets */
+#define BATTLE_PHASE_CPU_DELAY 0x10         /* the computer's turn: waits out the timer */
+#define BATTLE_PHASE_CPU_CHOOSE 0x11        /* battle_ai_choose */
+#define BATTLE_PHASE_CPU_BANNER 0x12        /* the command banner, then next_phase */
+#define BATTLE_PHASE_TARGET_OWN_CAMERA 0x13 /* frame the own side, then TARGET_OWN */
+#define BATTLE_PHASE_TARGET_FOE_CAMERA 0x14 /* frame the enemy side, then TARGET_FOE */
+#define BATTLE_PHASE_TARGET_OWN 0x15        /* choose an own monster (A: next_phase, B: after_phase) */
+#define BATTLE_PHASE_TARGET_FOE 0x16        /* choose an enemy monster */
+#define BATTLE_PHASE_ATTACK 0x17            /* basic attack */
+#define BATTLE_PHASE_ATTACK_LOAD 0x18
+#define BATTLE_PHASE_ATTACK_FX 0x19
+#define BATTLE_PHASE_ATTACK_RUN 0x1A
+#define BATTLE_PHASE_ATTACK_END 0x1B
+#define BATTLE_PHASE_SPECIAL 0x1C           /* + MonsterDef.fx.target_kind: the special attack kinds 0..7 */
+#define BATTLE_PHASE_SP_DAMAGE 0x1C
+#define BATTLE_PHASE_SP_COMBO 0x1D
+#define BATTLE_PHASE_SP_HEAL 0x1E
+#define BATTLE_PHASE_SP_STATUS 0x1F
+#define BATTLE_PHASE_SP_REVIVE 0x20
+#define BATTLE_PHASE_SP_ATK 0x21
+#define BATTLE_PHASE_SP_INITIATIVE 0x22
+#define BATTLE_PHASE_SP_ENERGY 0x23
+#define BATTLE_PHASE_SP_DAMAGE_LOAD 0x25
+#define BATTLE_PHASE_SP_DAMAGE_FX 0x26
+#define BATTLE_PHASE_SP_DAMAGE_RUN 0x27
+#define BATTLE_PHASE_SP_DAMAGE_END 0x28
+#define BATTLE_PHASE_SP_COMBO_LOAD 0x29
+#define BATTLE_PHASE_SP_COMBO_FX 0x2A
+#define BATTLE_PHASE_SP_COMBO_RUN 0x2B
+#define BATTLE_PHASE_SP_COMBO_END 0x2C
+#define BATTLE_PHASE_SP_HEAL_LOAD 0x2D
+#define BATTLE_PHASE_SP_HEAL_FX 0x2E
+#define BATTLE_PHASE_SP_HEAL_RUN 0x2F
+#define BATTLE_PHASE_SP_HEAL_END 0x30
+#define BATTLE_PHASE_SP_STATUS_LOAD 0x31
+#define BATTLE_PHASE_SP_STATUS_FX 0x32
+#define BATTLE_PHASE_SP_STATUS_RUN 0x33
+#define BATTLE_PHASE_SP_STATUS_END 0x34
+#define BATTLE_PHASE_SP_REVIVE_LOAD 0x35
+#define BATTLE_PHASE_SP_REVIVE_FX 0x36
+#define BATTLE_PHASE_SP_REVIVE_RUN 0x37
+#define BATTLE_PHASE_SP_REVIVE_END 0x38
+#define BATTLE_PHASE_SP_ATK_LOAD 0x39
+#define BATTLE_PHASE_SP_ATK_FX 0x3A
+#define BATTLE_PHASE_SP_ATK_RUN 0x3B
+#define BATTLE_PHASE_SP_ATK_END 0x3C
+#define BATTLE_PHASE_SP_INITIATIVE_LOAD 0x3D
+#define BATTLE_PHASE_SP_INITIATIVE_FX 0x3E
+#define BATTLE_PHASE_SP_INITIATIVE_RUN 0x3F
+#define BATTLE_PHASE_SP_INITIATIVE_END 0x40
+#define BATTLE_PHASE_SP_ENERGY_LOAD 0x41
+#define BATTLE_PHASE_SP_ENERGY_FX 0x42
+#define BATTLE_PHASE_SP_ENERGY_RUN 0x43
+#define BATTLE_PHASE_SP_ENERGY_END 0x44
+#define BATTLE_PHASE_SKILL 0x45             /* + SkillDef.effect: the skill card effects 0..7 */
+#define BATTLE_PHASE_SK_HEAL 0x45
+#define BATTLE_PHASE_SK_REVIVE 0x46
+#define BATTLE_PHASE_SK_DAMAGE 0x47
+#define BATTLE_PHASE_SK_STATUS 0x48
+#define BATTLE_PHASE_SK_BUFF 0x49
+#define BATTLE_PHASE_SK_DEBUFF 0x4A
+#define BATTLE_PHASE_SK_COMBO 0x4B          /* Polymerization on a picked ally */
+#define BATTLE_PHASE_SK_SUMMON 0x4C         /* a God card */
+#define BATTLE_PHASE_SK_COMBO_SET 0x4D      /* Polymerization whose combination is already chosen */
+#define BATTLE_PHASE_SK_HEAL_LOAD 0x4E
+#define BATTLE_PHASE_SK_HEAL_FX 0x4F
+#define BATTLE_PHASE_SK_HEAL_RUN 0x50
+#define BATTLE_PHASE_SK_HEAL_END 0x51
+#define BATTLE_PHASE_SK_REVIVE_LOAD 0x52
+#define BATTLE_PHASE_SK_REVIVE_FX 0x53
+#define BATTLE_PHASE_SK_REVIVE_RUN 0x54
+#define BATTLE_PHASE_SK_REVIVE_END 0x55
+#define BATTLE_PHASE_SK_DAMAGE_LOAD 0x56
+#define BATTLE_PHASE_SK_DAMAGE_FX 0x57
+#define BATTLE_PHASE_SK_DAMAGE_RUN 0x58
+#define BATTLE_PHASE_SK_DAMAGE_END 0x59
+#define BATTLE_PHASE_SK_STATUS_LOAD 0x5A
+#define BATTLE_PHASE_SK_STATUS_FX 0x5B
+#define BATTLE_PHASE_SK_STATUS_RUN 0x5C
+#define BATTLE_PHASE_SK_STATUS_END 0x5D
+#define BATTLE_PHASE_SK_BUFF_LOAD 0x5E
+#define BATTLE_PHASE_SK_BUFF_FX 0x5F
+#define BATTLE_PHASE_SK_BUFF_RUN 0x60
+#define BATTLE_PHASE_SK_BUFF_END 0x61
+#define BATTLE_PHASE_SK_DEBUFF_LOAD 0x62
+#define BATTLE_PHASE_SK_DEBUFF_FX 0x63
+#define BATTLE_PHASE_SK_DEBUFF_RUN 0x64
+#define BATTLE_PHASE_SK_DEBUFF_END 0x65
+#define BATTLE_PHASE_SK_COMBO_LOAD 0x66
+#define BATTLE_PHASE_SK_COMBO_FX 0x67
+#define BATTLE_PHASE_SK_COMBO_RUN 0x68
+#define BATTLE_PHASE_SK_COMBO_SWAP 0x69     /* waits for the combined monster's sounds, re-fits the camera */
+#define BATTLE_PHASE_SK_COMBO_END 0x6A
+#define BATTLE_PHASE_SK_SUMMON_LOAD 0x6B
+#define BATTLE_PHASE_SK_SUMMON_FX 0x6C
+#define BATTLE_PHASE_SK_SUMMON_RUN 0x6D
+#define BATTLE_PHASE_SK_SUMMON_ARENA 0x6E   /* builds the God's arena */
+#define BATTLE_PHASE_SK_SUMMON_SCENE 0x6F   /* starts the summon cut-scene */
+#define BATTLE_PHASE_SK_SUMMON_END 0x70
+#define BATTLE_PHASE_FLEE_WAIT 0x71
+#define BATTLE_PHASE_FLEE_ROLL 0x72
+#define BATTLE_PHASE_FLEE_3 0x73            /* passes straight on */
+#define BATTLE_PHASE_FLEE_END 0x74
+#define BATTLE_PHASE_GUARD_WAIT 0x75
+#define BATTLE_PHASE_GUARD_2 0x76           /* 0x76 and 0x77 pass straight on */
+#define BATTLE_PHASE_GUARD_3 0x77
+#define BATTLE_PHASE_GUARD_END 0x78
+#define BATTLE_PHASE_WAIT_WAIT 0x79
+#define BATTLE_PHASE_WAIT_2 0x7A            /* 0x7A and 0x7B pass straight on */
+#define BATTLE_PHASE_WAIT_3 0x7B
+#define BATTLE_PHASE_WAIT_END 0x7C
+#define BATTLE_PHASE_INFO 0x7D              /* the information window (menu row 2) */
+#define BATTLE_PHASE_INFO_DETAIL 0x7E       /* its detail page (row 3; battle_draw_action_hud draws the page rows) */
+#define BATTLE_PHASE_RESULT 0x7F            /* battle over: battle_result and side 0's bookkeeping (one tick) */
+#define BATTLE_PHASE_RESULT_WAIT 0x80       /* waits, then the result popups and the experience copies */
+#define BATTLE_PHASE_RESULT_POPUPS 0x81     /* waits for the popups, then the jingle */
+#define BATTLE_PHASE_RESULT_EXP 0x82        /* the experience windows count up */
+#define BATTLE_PHASE_RESULT_EXIT 0x83       /* waits 60 ticks, then pops the scene */
 
 /*
  * Battle state, one instance at 0x801BF7E0 (.bss, 0x420 bytes).
@@ -203,11 +342,14 @@ typedef struct BattleState {
     /* 0x3E8 */ s32 excluded;         /* monsters the target filter allowed but not picked (ORed with acting_latch and targets for the camera framing) */
     /* 0x3EC */ s32 roll_mask;        /* targets whose per-target roll came out true: battle_target_dodges (basic attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result; effect_slot_status / _result poll it); -1 at init */
-    /* 0x3F4 */ s32 unk3F4;           /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases, the side whose
-                                       command window is open (battle_draw_action_hud), the flee chance in percent (battle_flee_roll) */
-    /* 0x3F8 */ s32 unk3F8;           /* its monster index 0..2 */
-    /* 0x3FC */ u8 unk3FC;
-    /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (phase 0x7E, up and down; cmenu_monster_msgs idx) */
+    /* 0x3F4 */ s32 phase_scratch;     /* per-phase scratch: a monster bit mask (8 bits per side) in the target and action phases,
+                                         the side whose information window is open (INFO), the flee chance in percent (battle_flee_roll), the God id of a summon (SK_SUMMON),
+                                         battle_result's *out from RESULT on (1 both sides stand, -1 neither, 0 one) */
+    /* 0x3F8 */ s32 phase_arg;         /* per-phase argument: the information window's monster 0..2, the Polymerization result
+                                         (battle_side_combo / battle_pair_combo), the God summon's index god - 0xA1 + side * 3 */
+    /* 0x3FC */ u8 phase_mode;         /* per-phase byte: the target filter (BATTLE_FILTER_*) of the target phases, the user
+                                         of a Polymerization, the information window's page 0..2, the flee result (1 = fled) */
+    /* 0x3FD */ u8 info_row;          /* row 0..2 of the battle info window (BATTLE_PHASE_INFO_DETAIL, up and down; cmenu_monster_msgs idx) */
     /* 0x3FE */ u8 arena;             /* Model/BATTLE%02d.MRG index, argument 1 of battle_enter */
     /* 0x3FF */ u8 story;             /* 0..2, argument 2 of battle_enter */
     /* 0x400 */ u8 order_head;
@@ -215,7 +357,7 @@ typedef struct BattleState {
     /* 0x402 */ u8 timer;
     /* 0x403 */ u8 phase;             /* BATTLE_PHASE_* */
     /* 0x404 */ u8 next_phase;        /* the phase to enter next (set before the HUD fade; battle_turn_step) */
-    /* 0x405 */ u8 after_phase;       /* the phase after that (4 or 0xD) */
+    /* 0x405 */ u8 after_phase;       /* where B in a target choice goes (MENU_CAMERA or ITEM_CAMERA) */
     /* 0x406 */ u8 hud_hold;          /* hold timer of the HUD fade */
     /* 0x407 */ u8 hud_407;           /* HUD fade level 0..0x80 (scales the command banner position, battle_draw_command_banner) */
     /* 0x408 */ u8 hud_408;           /* 0x80 - this is the factor for side 1 */

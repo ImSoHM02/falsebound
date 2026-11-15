@@ -185,5 +185,9 @@ GAME_STATIC_ASSERT(assert_ArenaDef_cam_pos_a, GAME_OFFSETOF(ArenaDef, cam_pos_a)
 GAME_STATIC_ASSERT(assert_ArenaDef_cursor_mask, GAME_OFFSETOF(ArenaDef, cursor_mask) == 0x980);
 GAME_STATIC_ASSERT(assert_ArenaDef_cam_max, GAME_OFFSETOF(ArenaDef, cam_max) == 0x98C);
 #define ARENA_DEF_COUNT 20
+#define ARENA_SEA_SHORE 2       /* battle_mon_cues picks its sound cues by it */
+#define ARENA_GOD_ENEMY 0x0E    /* the God-summon arenas: the enemy summoned */
+#define ARENA_GOD_PLAYER 0x11   /* the player summoned */
+#define ARENA_GOD_BOTH 0x12     /* a summon while the other side has a God too */
 
 #endif /* GAME_SCENE_DEF_H */

@@ -148,7 +148,7 @@ void battle_attach_mask(s32 a, s32 mask);
 void battle_load_assets(s32 a);
 void battle_fx_summon(int side, s32 mon); /* skill effect: replace the monster with a newly built one (summon/transform) */
 s32 battle_run_summon(s32 side, s32 arg, s32 mon); /* run the skill's effect module step, then the summon of battle_fx_summon once it reports done (1 = finished) */
-void battle_fx_summon_targets(int side, s32 mon); /* summon variant of battle_fx_summon for the targets in BattleState.unk3F4 */
+void battle_fx_summon_targets(int side, s32 mon); /* summon variant of battle_fx_summon for the targets in BattleState.phase_scratch */
 s32 battle_skill_cues(s32 side, s32 mon, s32 skill); /* play the sound cues of the skill card's item slot that match the current animation */
 s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon); /* battle_run_summon for the summon variant battle_fx_summon_targets */
 void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon); /* debuff: lower the target's attack and energy by the skill's values */
