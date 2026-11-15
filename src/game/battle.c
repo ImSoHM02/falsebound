@@ -7272,6 +7272,8 @@ s32 battle_mon_fade(s32 side, s32 mon, s32 fade)
     return ret;
 }
 
+/* Draws the battle's 2D HUD each frame: the target markers, the command menu rows, the info view, the command banner, the six HP
+   plates, side 0's experience windows and the START summary. The title demo draws only its ranking pictures. */
 void battle_draw_hud(void)
 {
     BattleState* b = &g_battle;
@@ -7301,6 +7303,7 @@ void battle_draw_hud(void)
 #else
         if (b->phase >= BATTLE_PHASE_TARGET_OWN_CAMERA && b->phase <= BATTLE_PHASE_TARGET_FOE) {
 #endif
+            /* Target choice: a marker over each pickable monster, projected with camera 0's view. */
             view = HSD_CObjGetViewingMtxPtrDirect(cam_get_cobj(0));
 #ifdef TARGET_PC
             if (battle_screen_view_hook != NULL) {
@@ -7318,6 +7321,7 @@ void battle_draw_hud(void)
                 }
             }
         }
+        /* The command menu rows of the human side's acting monster. */
         mask2 = b->menu_actor;
         if (battle_mask_pop(&mask2, &side2, &mon2) != 0 && b->side[side2].monster[mon2].slot != NULL) {
             block = (TextBlock*) game_arena_base;
@@ -7339,6 +7343,7 @@ void battle_draw_hud(void)
 #endif
             ui_text_block_draw(block, 0x1D0, 0x80, 0, 1);
         }
+        /* The info view, the banner, the HP plates (side 0 at the bottom), the experience windows and the summary. */
         if (b->hud_40E != 0 || b->hud_40F != 0) {
             battle_draw_action_hud(b->hud_40E, b->hud_40F);
         }
@@ -7366,6 +7371,9 @@ void battle_draw_hud(void)
     }
 }
 
+/* Enables the entries of command-menu row `group` for the acting monster (`side`, `mon`) and adds them to text `block` (NULL for
+   the turn's button check) on `page` with alpha `color`. Row 0 is the command menu, 1 the card list (whose names it fills in), 2
+   the information window and 3 its detail page. */
 void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int page, u8 color)
 {
     BattleState* b = &g_battle;
@@ -7457,6 +7465,7 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
     }
 }
 
+/* Draws target marker `frame` (0-2, a 64-pixel cell of HUD image 8) centred on screen point (x, y). */
 s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
 {
     TplDescriptor* desc;
@@ -7504,6 +7513,8 @@ s32 battle_draw_portrait_cell(s32 frame, s32 x, s32 y, u8 alpha)
     return 1;
 }
 
+/* Draws the HP plate of monster `mon` of `side` at (x, y): portrait, HP numbers and bar, energy icons and the strip of status
+   icons; the acting monster is highlighted. */
 void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b;
@@ -7568,6 +7579,8 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
     }
 }
 
+/* Draws the marshal's experience window of `side` at (x, y): name, level and experience as they count up, each stat that grew
+   with its old and new value, and a level-up badge. */
 void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7654,6 +7667,8 @@ void battle_draw_marshal_result(s32 x, s32 y, int side, u8 alpha)
     }
 }
 
+/* Draws monster `mon`'s experience window of `side` at (x, y): name, level and experience as they count up, each stat that grew
+   with its old and new value, and a level-up badge. */
 void battle_draw_mon_result(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7744,6 +7759,7 @@ void battle_draw_mon_result(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
     }
 }
 
+/* Draws the START summary at (x, y): each side's marshal portrait (or its first monster's) and shown score in its own column. */
 void battle_draw_summary(s32 x, s32 y, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7788,6 +7804,7 @@ void battle_draw_summary(s32 x, s32 y, u8 alpha)
     ui_draw_icon_alpha(0x47, (f32) (x + 0xA0), (f32) (y + 0x40), -1.0f, -1.0f, alpha);
 }
 
+/* Draws the side's marshal portrait in a frame at (x, y, w, h); returns 0 when there is none or it isn't loaded. */
 s32 battle_draw_marshal_portrait(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7812,6 +7829,7 @@ s32 battle_draw_marshal_portrait(int side, s32 x, s32 y, s32 w, s32 h, u8 alpha)
     return r;
 }
 
+/* Draws a monster's card portrait in a frame at (x, y, w, h) with `alpha`; returns 0 for an empty slot or a missing image. */
 s32 battle_draw_mon_portrait_alpha(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, u8 alpha)
 {
     BattleState* b = &g_battle;
@@ -7827,6 +7845,7 @@ s32 battle_draw_mon_portrait_alpha(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h
     return r;
 }
 
+/* Draws a monster's card portrait in a frame of colour `color` at (x, y, w, h); returns 0 for an empty slot or a missing image. */
 s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXColor* color)
 {
     BattleMonster* bm = &g_battle.side[side].monster[mon];
@@ -7845,6 +7864,8 @@ s32 battle_draw_mon_portrait(s32 side, s32 mon, s32 x, s32 y, s32 w, s32 h, GXCo
     return r;
 }
 
+/* Draws a bar of width w * scale at (x, y) in `color` (0xRRGGBBAA), bright in the middle and dark at the edges; `dim` scales it
+   by hud_dim (the full HP bar's pulse). */
 void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f32 scale)
 {
     BattleState* b = &g_battle;
@@ -7912,6 +7933,7 @@ void battle_draw_highlight_bar(s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim, f
     gfx_draw_prim(&prim.hdr);
 }
 
+/* Fills a screen rectangle with `color` (0xRRGGBBAA) in blend `mode`; `dim` scales it by hud_dim. */
 void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
 {
     BattleState* b = &g_battle;
@@ -7953,6 +7975,7 @@ void battle_fill_rect(s32 mode, s32 x, s32 y, s32 w, s32 h, u32 color, s32 dim)
     gfx_draw_prim(&prim.hdr);
 }
 
+/* Draws a screen line of `width` from (x0, y0) to (x1, y1) in `color` (0xRRGGBBAA). */
 void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
 {
     GfxRectPrim prim;
@@ -7988,11 +8011,14 @@ void battle_draw_line(s32 width, s32 x0, s32 y0, s32 x1, s32 y1, u32 color)
     gfx_set_line_width(-1, -1);
 }
 
+/* Draws image `index` of asset (kind, sub) whole at (x, y, w, h); returns 0 if it isn't loaded. */
 s32 battle_draw_image_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return battle_draw_image_ex_u8(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
+/* Draws the part (ox, oy)-(ex, ey) of image `index` of asset (kind, sub) at (x, y, w, h); negative values mean the whole image or
+   its own size. Returns 0 if it isn't loaded. */
 s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc;
@@ -8057,11 +8083,14 @@ s32 battle_draw_image_ex_u8(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f
     return 1;
 }
 
+/* Draws image `index` of asset (kind, sub) whole at (x, y, w, h) with feathered edges; returns 0 if it isn't loaded. */
 s32 battle_draw_image(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h)
 {
     return battle_draw_image_ex(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
+/* Draws the part (ox, oy)-(ex, ey) of an image at (x, y, w, h) with its outer 15 percent fading out on every side; negative
+   values mean the whole image or its own size. */
 s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc = asset_get_image(kind, sub, index);
@@ -8253,6 +8282,8 @@ s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 
     return 1;
 }
 
+/* Draws the information view (phases 0x7D, 0x7E) for side phase_scratch: the Team Make Up panel of the chosen monster, the detail
+   window of the chosen row, the tile cursor and the moving selection frame (hud_rect). */
 void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
 {
     BattleState* b = &g_battle;
@@ -8348,6 +8379,8 @@ void battle_draw_action_hud(u8 alpha, u8 fade_alpha)
     }
 }
 
+/* Draws the command banner over the acting monster's plate column, by BattleState.banner: the attack (message 0x1AB + monster),
+   the special attack's name, the card's name or the flee message 0x43. */
 void battle_draw_command_banner(u8 alpha)
 {
     ArmySlotMonster* m;
@@ -8503,6 +8536,8 @@ void battle_draw_command_banner(u8 alpha)
     }
 }
 
+/* Restarts the pre-battle intro; with `load` also loads both marshals' portraits and their monsters' card pictures. Called by the
+   map and challenge mode before they push the battle. */
 s32 battle_intro_reset(s32 load)
 {
     BattleState* b = &g_battle;
@@ -8531,6 +8566,7 @@ s32 battle_intro_reset(s32 load)
     return 1;
 }
 
+/* Steps the pre-battle intro (50 frames, the start sound on the first) once the loads are done; returns 1 while it runs. */
 s32 battle_intro_update(void)
 {
     BattleState* b = &g_battle;
@@ -8548,6 +8584,7 @@ s32 battle_intro_update(void)
     return 0;
 }
 
+/* Draws the pre-battle intro if it has started; returns 0 otherwise. */
 s32 battle_intro_draw(void)
 {
     BattleState* b = &g_battle;
@@ -8559,6 +8596,8 @@ s32 battle_intro_draw(void)
     return 1;
 }
 
+/* Draws intro frame `t`: the screen darkens, the two team plates slide in and later fade out growing, and the emblem spins in at
+   the centre. */
 void battle_draw_intro(u8 t)
 {
     GXColor c2;
@@ -8588,6 +8627,8 @@ void battle_draw_intro(u8 t)
     ui_draw_icon_rot(0x47, 0, &c2, 320.0f, 240.0f, 48.0f + size, 40.0f + size, (3.1415927f * (f32) -spin) / 32768.0f);
 }
 
+/* Draws a side's intro plate around (x, y) at `scale`: the marshal's portrait and name (green for side 0, red for side 1) and the
+   three monster pictures. */
 void battle_draw_team_plate(s32 side, s32 x, s32 y, u8 alpha, f32 scale)
 {
     ArmySlot* as = army_slot_get(side, battle_side_army_slot(side));
@@ -8627,6 +8668,7 @@ void battle_draw_team_plate(s32 side, s32 x, s32 y, u8 alpha, f32 scale)
     }
 }
 
+/* Sets which army slot (0-7) fights for `side`; returns 0 for a bad argument. */
 s32 battle_side_set_army_slot(s32 side, s32 slot)
 {
     BattleState* b = &g_battle;
@@ -8641,6 +8683,7 @@ s32 battle_side_set_army_slot(s32 side, s32 slot)
     return 1;
 }
 
+/* Returns the army slot fighting for `side`, or -1 for a bad side. */
 s32 battle_side_army_slot(s32 side)
 {
     BattleState* b = &g_battle;
@@ -8651,6 +8694,7 @@ s32 battle_side_army_slot(s32 side)
     return b->side[side].army_slot;
 }
 
+/* Returns a side's battle score. */
 s32 battle_side_score(s32 side)
 {
     BattleState* b = &g_battle;
@@ -8661,11 +8705,13 @@ s32 battle_side_score(s32 side)
     return b->side[side].score;
 }
 
+/* Returns the last battle's winner: 0, 1, or 2 for a draw. */
 s32 battle_get_winner(void)
 {
     return g_battle.winner;
 }
 
+/* Sets whether the computer plays `side` (`value` 0 or 1); returns 0 for a bad argument. */
 s32 battle_side_set_cpu(s32 side, s32 value)
 {
     BattleState* b = &g_battle;
@@ -8680,6 +8726,7 @@ s32 battle_side_set_cpu(s32 side, s32 value)
     return 1;
 }
 
+/* Returns 1 if the computer plays `side`, or -1 for a bad side. */
 s32 battle_side_is_cpu(s32 side)
 {
     BattleState* b = &g_battle;
@@ -8690,6 +8737,8 @@ s32 battle_side_is_cpu(s32 side)
     return b->side[side].cpu != 0;
 }
 
+/* Assigns the six battle monsters their model slots: 0-5 with flags bit 0x10; otherwise monster 0 uses slot army_slot (army_slot
+   + 8 for side 1) and monsters 1 and 2 use 0x10-0x13. */
 void battle_assign_model_slots(s32 flags)
 {
     BattleState* b = &g_battle;
@@ -8714,6 +8763,7 @@ void battle_assign_model_slots(s32 flags)
     b->side[1].model_slot[2] = 0x13;
 }
 
+/* Returns the model slot of monster `mon` of `side`, or -1 for a bad argument. */
 s32 battle_mon_model_slot(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -8727,6 +8777,7 @@ s32 battle_mon_model_slot(s32 side, s32 mon)
     return b->side[side].model_slot[mon];
 }
 
+/* Takes the lowest monster bit (side 0 first) out of *mask and returns its side and monster; returns 0 when the mask is empty. */
 s32 battle_mask_pop(s32* mask, s32* side, s32* mon)
 {
     s32 shift;
@@ -8761,6 +8812,7 @@ s32 battle_mask_pop(s32* mask, s32* side, s32* mon)
     return 0;
 }
 
+/* Returns 1 if the monster passes every BATTLE_FILTER_* test in `flags` (alive, down, class, night adept). */
 s32 battle_mon_filter(s32 flags, s32 side, s32 mon)
 {
     s32 i;
@@ -8782,6 +8834,7 @@ s32 battle_mon_filter(s32 flags, s32 side, s32 mon)
     return 1;
 }
 
+/* Returns the monsters of `mask` that pass battle_mon_filter(flags). */
 s32 battle_mask_filter(s32 flags, s32 mask)
 {
     s32 side;
@@ -8796,6 +8849,8 @@ s32 battle_mask_filter(s32 flags, s32 mask)
     return result;
 }
 
+/* Starts a popup of `kind` over model slot `slot`. A number counts up to `target` in `duration` ticks; the popup fades in over
+   age_max ticks, waits `delay`, then fades out over `hold`. Returns 0 when all 18 are in use. */
 s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, s32 age_max, s32 hold)
 {
     BattlePopup* p = g_battle.popup;
@@ -8831,6 +8886,8 @@ s32 battle_popup_spawn(s32 kind, s32 slot, s32 target, s32 duration, s32 delay, 
     return 0;
 }
 
+/* Returns how many rows the running popups over model slot `slot` take (a critical hit takes two), so a new one stacks above
+   them. */
 s32 battle_popup_rows(s32 slot)
 {
     BattlePopup* p = g_battle.popup;
@@ -8848,6 +8905,7 @@ s32 battle_popup_rows(s32 slot)
     return count;
 }
 
+/* Steps every running popup once a tick and frees the finished ones; returns 1 while any is running. */
 s32 battle_popups_update(void)
 {
     s32 active = 0;
@@ -8885,6 +8943,7 @@ s32 battle_popups_update(void)
     return active;
 }
 
+/* Draws the running popups over their monsters, projected with camera 0's view and sorted back to front. */
 void battle_popups_draw(void)
 {
     BattleState* b = &g_battle;
@@ -8933,6 +8992,8 @@ void battle_popups_draw(void)
     }
 }
 
+/* Draws one popup at view position `pos`: a number (damage 4, critical 5, healing 6), a fixed message (kinds 0-3), a status name
+   with its icon (7-10) or a result (11-13). */
 void battle_popup_draw(BattlePopup* p, Vec* pos)
 {
     BattleState* b = &g_battle;
@@ -9105,6 +9166,7 @@ void battle_popup_draw(BattlePopup* p, Vec* pos)
     text_draw_codes(&col, count, buf, (f32) n, (f32) y, -1.0f, -1.0f, 0.0f);
 }
 
+/* Moves a monster's model to its standing place (battle_mon_place). */
 s32 battle_mon_put_in_place(s32 side, s32 mon)
 {
     Vec pos;
@@ -9115,6 +9177,8 @@ s32 battle_mon_put_in_place(s32 side, s32 mon)
     return 0;
 }
 
+/* Writes a monster's standing place to *out: side 0 at +z, side 1 mirrored, monster 0 in the middle and 1, 2 to either side,
+   spaced by the models' sizes. Returns 0 for a bad argument. */
 s32 battle_mon_place(s32 side, s32 mon, Vec* out)
 {
     const MonsterDef* d0;
@@ -9182,6 +9246,8 @@ s32 battle_mon_place(s32 side, s32 mon, Vec* out)
     return 1;
 }
 
+/* Writes the point half the model's height up and half its depth in front of a monster's standing place to *out, turned by `rot`
+   (the model's own rotation if NULL). */
 s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out)
 {
     Mtx m;
@@ -9228,6 +9294,7 @@ f32 effect_dead_neg_one(f32 x)
     return x * -1.0f;
 }
 
+/* Writes the front point of the first monster of `mask`, facing back along look_dir, to *out. */
 s32 battle_model_front_point(s32 mask, Vec* out)
 {
     Vec v;
@@ -9242,6 +9309,7 @@ s32 battle_model_front_point(s32 mask, Vec* out)
     return 1;
 }
 
+/* Writes the model centre of the first monster of `mask` to *out; returns 0 if there is none. */
 s32 battle_model_center(s32 mask, Vec* out)
 {
     s32 side;
@@ -9253,6 +9321,7 @@ s32 battle_model_center(s32 mask, Vec* out)
     return 0;
 }
 
+/* Writes the average model centre of the monsters of `mask` to *out; returns 0 if none has one. */
 s32 battle_mask_center(s32 mask, Vec* out)
 {
     Vec v;
@@ -9281,6 +9350,7 @@ s32 battle_mask_center(s32 mask, Vec* out)
     return 1;
 }
 
+/* Reads the rotation of the first monster of `mask` into *out. */
 s32 battle_model_get_rot(s32 mask, Vec* out)
 {
     s32 side;
@@ -9292,6 +9362,7 @@ s32 battle_model_get_rot(s32 mask, Vec* out)
     return 0;
 }
 
+/* Sets the rotation of the first monster of `mask`. */
 s32 battle_model_set_rot(s32 mask, Vec* rot)
 {
     s32 side;
@@ -9303,6 +9374,7 @@ s32 battle_model_set_rot(s32 mask, Vec* rot)
     return 0;
 }
 
+/* Sets attach point `index` of the first monster of `mask` to joint `value`. */
 s32 battle_model_set_attach_joint(s32 mask, s32 index, s32 value)
 {
     s32 side;
@@ -9314,6 +9386,7 @@ s32 battle_model_set_attach_joint(s32 mask, s32 index, s32 value)
     return 0;
 }
 
+/* Reads the world position of attach point `index` of the first monster of `mask` into *out. */
 s32 battle_model_attach_pos(s32 mask, s32 index, Vec* out)
 {
     s32 side;
@@ -9325,6 +9398,7 @@ s32 battle_model_attach_pos(s32 mask, s32 index, Vec* out)
     return 0;
 }
 
+/* Starts an afterimage trail on the model of the first monster of `mask`. */
 s32 battle_model_afterimage(s32 mask, u16 life, s32 blend, GXColor* color_from, GXColor* color_to, u8* part_mask, s32 flag)
 {
     s32 side;
