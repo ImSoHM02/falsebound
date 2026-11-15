@@ -12,31 +12,31 @@
 static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s)
 {
     f32 amp;
-    f32 sb;
-    f32 sa;
-    f32 f;
-    s32 a1;
-    s32 a2;
-    s32 b1;
-    s32 b2;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 radius;
+    s32 turn_a;
+    s32 turn_b;
+    s32 ang_a;
+    s32 ang_b;
     s32 k;
-    s32 n;
+    s32 pt_seed;
     s32 sel;
-    s32 p;
+    s32 prog;
 
-    a2 = w->spin / 4 * w->frame;
-    a1 = w->spin * w->frame;
-    n = 7;
+    turn_b = w->spin / 4 * w->frame;
+    turn_a = w->spin * w->frame;
+    pt_seed = 7;
     for (sel = 0; sel < 1; sel++) {
         if (w->frame % 2 != 0) {
             amp = w->amp2;
         } else {
             amp = 1.05f * w->amp2;
         }
-        p = w->n;
-        if (p < 0) {
+        prog = w->n;
+        if (prog < 0) {
             s->live = 0;
-            p = 0;
+            prog = 0;
         } else {
             s->live = 1;
         }
@@ -46,16 +46,16 @@ static void fx_wave_ring(FxWaveOuter* a, FxWaveWork* w, FxWaveScratch* s)
             s->origin[sel] = s->rec[0].dst;
         }
         for (k = 0; k < 64; k++) {
-            b1 = a1 + n * 0x6385;
-            b2 = a2 + n * 0x9364;
-            f = (amp * (f32)p) / 16384.0f;
-            sb = f * math_sin(b1);
-            sa = f * math_sin(b1 + 0x4000);
-            s->ring[sel][k].x = sa * math_sin(b2);
-            s->ring[sel][k].y = sb;
-            s->ring[sel][k].z = sa * math_sin(b2 + 0x4000);
+            ang_a = turn_a + pt_seed * 0x6385;
+            ang_b = turn_b + pt_seed * 0x9364;
+            radius = (amp * (f32)prog) / 16384.0f;
+            pt_y = radius * math_sin(ang_a);
+            pt_xz = radius * math_sin(ang_a + 0x4000);
+            s->ring[sel][k].x = pt_xz * math_sin(ang_b);
+            s->ring[sel][k].y = pt_y;
+            s->ring[sel][k].z = pt_xz * math_sin(ang_b + 0x4000);
             PSVECAdd(&s->origin[sel], &s->ring[sel][k], &s->ring[sel][k]);
-            n++;
+            pt_seed++;
         }
         s->flag = w->flag;
     }

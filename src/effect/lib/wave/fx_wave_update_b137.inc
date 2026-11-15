@@ -2,7 +2,7 @@
  * One frame of b137's wave part (fn_138_1530): fx_wave_update for twelve rings with b137's parts (the sprite place
  * fn_138_2160 and the arc draw fn_138_2584 instead of the ring points and the ring draw). The rings' life wraps
  * (life - step) instead of restarting at 0; a ring turns its field on when its life first passes 0x4000, and its helix
- * on the next time; at the end only the rings and the fields are counted (fin == 2), the helices stop by themselves.
+ * on the next time; at the end only the rings and the fields are counted (finished == 2), the helices stop by themselves.
  */
 static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
 {
@@ -10,58 +10,58 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
     FxWaveB137Scratch sc;
     Vec delta;
     HSD_LightPointDesc desc;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
-    Vec b;
-    Vec a;
-    Vec d;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx base_mtx;
+    Mtx rotz_mtx;
+    Vec dst_pt;
+    Vec src_pt;
+    Vec line_dir;
     Vec rot;
-    s32 step16;
-    s32 fin;
+    s32 life_reset;
+    s32 finished;
     s32 e;
-    s32 cnt;
-    s32 st;
-    s32 f;
-    s32 g;
-    s32 h;
-    f32 len;
+    s32 done_cnt;
+    s32 cur_stage;
+    s32 fade_c;
+    s32 scale_left;
+    s32 alpha_left;
+    f32 horiz_len;
 
-    step16 = w->step * 16 + 0x4000;
+    life_reset = w->step * 16 + 0x4000;
     sc.u.r0.src = ctl->src;
-    fin = 0;
+    finished = 0;
     ctl->pos = ctl->src;
     sc.u.r0.dst = ctl->dst;
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
     PSVECSubtract(&ctl->dst, &ctl->pos, &sc.u.r0.dir);
     w->center = ctl->pos;
     sc.u.r0.k24 = PSVECMag(&sc.u.r0.dir);
-    a = sc.u.r0.src;
-    b = sc.u.r0.dst;
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    src_pt = sc.u.r0.src;
+    dst_pt = sc.u.r0.dst;
+    PSVECSubtract(&dst_pt, &src_pt, &line_dir);
+    horiz_len = fx_sqrtf(line_dir.x * line_dir.x + line_dir.z * line_dir.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(horiz_len, line_dir.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(line_dir.x, line_dir.z) / 3.1415927f);
     ctl->rz = 0;
     if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
+        PSMTXCopy(ctl->base, base_mtx);
         if (ctl->flags & 2) {
-            math_mtx_scale_apply(m1, &ctl->scale);
+            math_mtx_scale_apply(base_mtx, &ctl->scale);
         }
-        math_mtx_translate_apply(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
+        math_mtx_translate_apply(base_mtx, &ctl->pos);
+        PSMTXConcat(ctl->view, base_mtx, ctl->full);
         if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
+            MTXRotRad(rotz_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, rotz_mtx, ctl->full);
         }
     } else {
-        PSMTXCopy(ctl->view, m3);
+        PSMTXCopy(ctl->view, view_mtx);
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
+        math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(view_mtx, srt_mtx, ctl->full);
     }
     ctl->flags = 0;
     fx_wave_twist12_b137(ctl, w, (FxWaveScratch*)&sc);
@@ -87,22 +87,22 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
 
         desc = desc_tpl;
         w->light_pos = ctl->src;
-        st = w->stage;
-        if (st < 1) {
+        cur_stage = w->stage;
+        if (cur_stage < 1) {
             if (w->light_lv < 0x1000) {
                 w->light_lv += 0x400;
                 if (w->light_lv > 0x1000) {
                     w->light_lv = 0x1000;
                 }
             }
-        } else if (st < 4) {
+        } else if (cur_stage < 4) {
             if (w->light_lv < 0x1800) {
                 w->light_lv += 0x800;
                 if (w->light_lv > 0x1800) {
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (st < 0xFFFF) {
+        } else if (cur_stage < 0xFFFF) {
             w->light_pos = *(Vec*)&w->radius0;
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
@@ -147,10 +147,10 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
         }
     }
     if (w->stage >= 4) {
-        cnt = 0;
+        done_cnt = 0;
         for (e = 0; e < 12; e++) {
             if (0xFFFF <= w->stage && w->life16[e] < 0) {
-                w->life16[e] = step16;
+                w->life16[e] = life_reset;
             } else {
                 w->life16[e] += w->rate_life;
             }
@@ -170,22 +170,22 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
                     w->prog16[e] = 0x4000;
                 }
             }
-            if (step16 <= w->life16[e]) {
+            if (life_reset <= w->life16[e]) {
                 if (0xFFFF <= w->stage) {
-                    w->life16[e] = step16;
-                    cnt++;
+                    w->life16[e] = life_reset;
+                    done_cnt++;
                     w->prog16[e] = 0x4000;
                 } else {
-                    w->life16[e] -= step16;
+                    w->life16[e] -= life_reset;
                     w->active[e] = 0;
                     w->prog16[e] = 0;
                 }
             }
         }
-        if (cnt == 12) {
-            fin = 1;
+        if (done_cnt == 12) {
+            finished = 1;
         }
-        cnt = 0;
+        done_cnt = 0;
         for (e = 0; e < 12; e++) {
             if (w->valid[e] == 1) {
                 w->prog58c[e] += w->rate_val;
@@ -195,11 +195,11 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
                 }
             }
             if (0xFFFF <= w->stage && w->valid[e] == 2) {
-                cnt++;
+                done_cnt++;
             }
         }
-        if (cnt == 12) {
-            fin++;
+        if (done_cnt == 12) {
+            finished++;
         }
         for (e = 0; e < 12; e++) {
             if (w->mark[e] == 1) {
@@ -216,20 +216,20 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
         }
     }
     if (0xFFFF <= w->stage) {
-        f = w->fade;
-        if (f >= 0x4000) {
-            f = 0x4000;
+        fade_c = w->fade;
+        if (fade_c >= 0x4000) {
+            fade_c = 0x4000;
         }
-        g = 0x4000 - f;
-        w->radius0 = w->rbase0 * (f32)g / 16384.0f;
-        w->radius1 = w->rbase1 * (f32)g / 16384.0f;
-        w->swa = w->swa0 * (f32)g / 16384.0f;
-        w->swb = w->swb0 * (f32)g / 16384.0f;
+        scale_left = 0x4000 - fade_c;
+        w->radius0 = w->rbase0 * (f32)scale_left / 16384.0f;
+        w->radius1 = w->rbase1 * (f32)scale_left / 16384.0f;
+        w->swa = w->swa0 * (f32)scale_left / 16384.0f;
+        w->swb = w->swb0 * (f32)scale_left / 16384.0f;
         if (w->fade >= 0x4000) {
-            h = 0x4000 - (w->fade - 0x4000);
-            w->flag = (w->flag_max * h) / 16384;
-            w->d0a = (w->d0a_max * h) / 16384;
-            w->d1a = (w->d1a_max * h) / 16384;
+            alpha_left = 0x4000 - (w->fade - 0x4000);
+            w->flag = (w->flag_max * alpha_left) / 16384;
+            w->d0a = (w->d0a_max * alpha_left) / 16384;
+            w->d1a = (w->d1a_max * alpha_left) / 16384;
         }
     }
     if (w->stage >= 5 && w->stage <= 0xFFFF) {
@@ -252,7 +252,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
             w->fade += 0x400;
         }
     }
-    if (0x8000 <= w->fade && fin == 2) {
+    if (0x8000 <= w->fade && finished == 2) {
         w->fade = 0x8000;
         w->stage = 0x10000;
         ctl->running = 0;

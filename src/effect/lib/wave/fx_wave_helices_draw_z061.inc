@@ -39,19 +39,19 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveHelicesDrawZ061Wor
     FxQuadT q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space centre and point */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space centre and point */
     Vec a;
     Vec b;
-    f32 wa;
-    f32 wb;
+    f32 width_a;
+    f32 width_b;
     Vec* vp; /* out-parameter of the projections */
     f32* zp; /* depth out of the second projection */
-    MtxPtr mt;
+    MtxPtr view_mtx;
     GfxOT* ot;
     s32 k;
     s32 e;
-    s32 tg;
+    s32 target;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -88,16 +88,16 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveHelicesDrawZ061Wor
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         vp = &dead.pos;
-        tg = w->tgt16[e];
+        target = w->tgt16[e];
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
-            mt = w->mtx[tg];
-            wa = w->wa16[e];
-            wb = w->wb16[e];
-            math_world_to_view(&w->pos77c[e], mt, vp, &zr[0]);
-            pe[0] = *vp;
+            view_mtx = w->mtx[target];
+            width_a = w->wa16[e];
+            width_b = w->wb16[e];
+            math_world_to_view(&w->pos77c[e], view_mtx, vp, &seg_depth[0]);
+            seg_view[0] = *vp;
             for (k = 0; k < 32; k++) {
                 vp = &dead.pos;
-                zp = &zr[1];
+                zp = &seg_depth[1];
                 cr = w->hela_r[e];
                 cg = w->hela_g[e];
                 cb = w->hela_b[e];
@@ -121,16 +121,16 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveHelicesDrawZ061Wor
                 q.q.v[3].color.g = cg2;
                 q.q.v[3].color.b = cb2;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->helix[e][k], mt, vp, zp);
-                pe[1] = *vp;
-                b = pe[1];
-                a = pe[0];
-                fx_strip_quad(out, a, b, zr, wa, wb);
+                math_world_to_view(&s->helix[e][k], view_mtx, vp, zp);
+                seg_view[1] = *vp;
+                b = seg_view[1];
+                a = seg_view[0];
+                fx_strip_quad(out, a, b, seg_depth, width_a, width_b);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }

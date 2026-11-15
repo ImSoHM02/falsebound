@@ -35,15 +35,15 @@ static void fx_wave_rings12_b137(void* unused, FxWaveRings12B137Work* w, FxWaveR
     f32 amp;
     s32 e;
     s32 m;
-    s32 base;
+    s32 phase;
     s32 k;
-    s32 a;
-    f32 r;
+    s32 angle;
+    f32 radius;
 
-    base = 0;
+    phase = 0;
     amp = 1.0f;
     if (w->frame % 2 != 0) {
-        base = w->ph;
+        phase = w->ph;
         amp = w->phamp;
     }
     for (e = 0; e < 12; e++) {
@@ -52,14 +52,14 @@ static void fx_wave_rings12_b137(void* unused, FxWaveRings12B137Work* w, FxWaveR
         w->rb16[e] = w->k1 + w->k3 * (f32)w->prog16[e] / 16384.0f;
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                r = w->ra16[e] * amp;
+                radius = w->ra16[e] * amp;
             } else {
-                r = w->rb16[e] * amp;
+                radius = w->rb16[e] * amp;
             }
             for (k = 0; k <= 16; k++) {
-                a = base + (k << 16) / 16;
-                s->sin16[e][m][k] = r * math_sin(a);
-                s->cos16[e][m][k] = r * math_sin(a + 0x4000);
+                angle = phase + (k << 16) / 16;
+                s->sin16[e][m][k] = radius * math_sin(angle);
+                s->cos16[e][m][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }

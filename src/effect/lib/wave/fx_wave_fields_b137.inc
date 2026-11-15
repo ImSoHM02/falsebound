@@ -32,22 +32,22 @@ typedef struct FxWaveFieldsB137Scratch {
 
 static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFieldsB137Scratch* s)
 {
-    s32 base;
+    s32 phase;
     s32 e;
     s32 i;
     s32 k;
-    s32 a;
-    s32 t;
-    f32 sn;
-    f32 cs;
-    f32 rb;
-    f32 ra;
-    f32 r;
+    s32 angle;
+    s32 prog;
+    f32 sin_a;
+    f32 cos_a;
+    f32 width;
+    f32 radius;
+    f32 ring_r;
 
     if (w->frame % 2 != 0) {
-        base = w->phase588;
+        phase = w->phase588;
     } else {
-        base = 0;
+        phase = 0;
     }
     for (e = 0; e < 12; e++) {
         if (w->active[e] == 1 && w->valid[e] == 0) {
@@ -56,22 +56,22 @@ static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFie
         }
     }
     for (e = 0; e < 12; e++) {
-        t = w->prog58c[e];
-        rb = w->ky * (f32)t / 16384.0f;
-        ra = w->kx * (f32)t / 16384.0f;
-        if (t < 0x2000) {
+        prog = w->prog58c[e];
+        width = w->ky * (f32)prog / 16384.0f;
+        radius = w->kx * (f32)prog / 16384.0f;
+        if (prog < 0x2000) {
             s->shape_alpha16[e] = w->al578[e];
         } else {
-            s->shape_alpha16[e] = w->al578[e] * (0x2000 - (t - 0x2000)) / 8192;
+            s->shape_alpha16[e] = w->al578[e] * (0x2000 - (prog - 0x2000)) / 8192;
         }
         for (k = 0; k <= 32; k++) {
-            a = base + (k << 16) / 32;
-            sn = math_sin(a);
-            cs = math_sin(a + 0x4000);
+            angle = phase + (k << 16) / 32;
+            sin_a = math_sin(angle);
+            cos_a = math_sin(angle + 0x4000);
             for (i = 0; i < 2; i++) {
-                r = ra + (f32)i * rb;
-                s->shape_sin[e][i][k] = sn * r;
-                s->shape_cos[e][i][k] = cs * r;
+                ring_r = radius + (f32)i * width;
+                s->shape_sin[e][i][k] = sin_a * ring_r;
+                s->shape_cos[e][i][k] = cos_a * ring_r;
             }
         }
     }
