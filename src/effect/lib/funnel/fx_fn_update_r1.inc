@@ -86,17 +86,17 @@ static void fx_fn_update_r1(FxWaveCtl* ctl, s32 unused, FxFnUpdbWork* w)
     FxFnUpdbScratch sc;
     FxFnUpdbScratch* sp = &sc;
     HSD_LightPointDesc desc;
-    Vec pb;
-    Vec pa;
-    Vec d;
+    Vec dst_pt;
+    Vec src_pt;
+    Vec aim;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     GXColor col;
     f32 len;
-    f32 f1;
+    f32 limit;
 
     for (w->j = 0; w->j < w->n; w->j++) {
         if (w->stage < 0x10000) {
@@ -106,34 +106,34 @@ static void fx_fn_update_r1(FxWaveCtl* ctl, s32 unused, FxFnUpdbWork* w)
         PSVECSubtract(&w->b, &w->a, &sp->dir);
         sp->unit = PSVECMag(&sp->dir);
         ctl->pos = w->a;
-        pa = w->a;
-        pb = w->b;
-        PSVECSubtract(&pb, &pa, &d);
-        len = fx_sqrtf(d.x * d.x + d.z * d.z);
-        ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-        ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        src_pt = w->a;
+        dst_pt = w->b;
+        PSVECSubtract(&dst_pt, &src_pt, &aim);
+        len = fx_sqrtf(aim.x * aim.x + aim.z * aim.z);
+        ctl->rx = (s32)(32768.0f * fx_atan2(len, aim.y) / 3.1415927f);
+        ctl->ry = (s32)(32768.0f * fx_atan2(aim.x, aim.z) / 3.1415927f);
         ctl->rz = 0;
         ctl->scale.x = 1.0f;
         ctl->scale.y = 1.0f;
         ctl->scale.z = 1.0f;
         if (ctl->flags & 1) {
-            PSMTXCopy(ctl->base, m1);
+            PSMTXCopy(ctl->base, local_mtx);
             if (ctl->flags & 2) {
-                math_mtx_scale_apply(m1, &ctl->scale);
+                math_mtx_scale_apply(local_mtx, &ctl->scale);
             }
-            math_mtx_translate_apply(m1, &ctl->pos);
-            PSMTXConcat(ctl->view, m1, ctl->full);
+            math_mtx_translate_apply(local_mtx, &ctl->pos);
+            PSMTXConcat(ctl->view, local_mtx, ctl->full);
             if (ctl->flags & 4) {
-                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                PSMTXConcat(ctl->full, m2, ctl->full);
+                MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, rot_mtx, ctl->full);
             }
         } else {
-            PSMTXCopy(ctl->view, m3);
+            PSMTXCopy(ctl->view, view_mtx);
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-            PSMTXConcat(m3, m4, ctl->full);
+            math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(view_mtx, srt_mtx, ctl->full);
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->view);
@@ -218,9 +218,9 @@ static void fx_fn_update_r1(FxWaveCtl* ctl, s32 unused, FxFnUpdbWork* w)
             w->t8c = 0;
         }
         w->t90 = (s32)((f32)w->t90 + (f32)w->r94 * w->f78);
-        f1 = 32768.0f * w->f78;
-        if (f1 <= (f32)w->t90) {
-            w->t90 = (s32)f1;
+        limit = 32768.0f * w->f78;
+        if (limit <= (f32)w->t90) {
+            w->t90 = (s32)limit;
         }
         w->tb0 -= w->rb4;
         if (w->tb0 < 0) {
