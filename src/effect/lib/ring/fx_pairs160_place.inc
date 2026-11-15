@@ -35,43 +35,43 @@ typedef struct FxPairs160Scratch {
 
 static void fx_pairs160_place(void* unused, FxPairs160Work* w, FxPairs160Scratch* s)
 {
-    s32 d;
-    s32 t;
+    s32 seed_step;
+    s32 angle;
     s32 i;
-    s32 r;
-    s32 c = 0x8352;
-    s32 base = w->k508 * w->k60;
-    s32 q;
-    s32 al = (w->amax * w->k98) / 16384;
-    f32 f;
-    f32 g;
+    s32 remain;
+    s32 turn_seed = 0x8352;
+    s32 turn_base = w->k508 * w->k60;
+    s32 progress;
+    s32 alpha_full = (w->amax * w->k98) / 16384;
+    f32 grow;
+    f32 radius;
 
-    for (i = 0, d = 0; i < 160; i++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+    for (i = 0, seed_step = 0; i < 160; i++) {
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = 0x4000 - q;
-        f = w->k510 * math_sin(r);
-        t = c + base;
-        g = w->k50C + f;
-        s->pts1[i].x = g * math_sin(t);
+        remain = 0x4000 - progress;
+        grow = w->k510 * math_sin(remain);
+        angle = turn_seed + turn_base;
+        radius = w->k50C + grow;
+        s->pts1[i].x = radius * math_sin(angle);
         s->pts1[i].y = 4.0f;
-        s->pts1[i].z = g * math_sin(t + 0x4000);
+        s->pts1[i].z = radius * math_sin(angle + 0x4000);
         PSVECAdd(&w->pos, &s->pts1[i], &s->pts1[i]);
-        s->pts2[i].x = g * math_sin(t + 0x4358);
+        s->pts2[i].x = radius * math_sin(angle + 0x4358);
         s->pts2[i].y = 4.0f;
-        s->pts2[i].z = g * math_sin(t + 0x8358);
+        s->pts2[i].z = radius * math_sin(angle + 0x8358);
         PSVECAdd(&w->pos, &s->pts2[i], &s->pts2[i]);
-        s->size[i] = w->k518 + w->k51C * math_sin(r);
-        if (r < 0x2000) {
-            s->alpha[i] = al;
+        s->size[i] = w->k518 + w->k51C * math_sin(remain);
+        if (remain < 0x2000) {
+            s->alpha[i] = alpha_full;
         } else {
-            s->alpha[i] = (al * (0x4000 - r)) / 8192;
+            s->alpha[i] = (alpha_full * (0x4000 - remain)) / 8192;
         }
-        c += d;
-        d += 0x075CA41F;
+        turn_seed += seed_step;
+        seed_step += 0x075CA41F;
     }
 }

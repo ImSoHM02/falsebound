@@ -44,46 +44,46 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
     f32 kE5C = w->kE5C;
     f32 kE58 = w->kE58;
     s32 i;
-    s32 q;
-    f32 r;
-    f32 h;
-    f32 oy;
-    Vec d;
-    Vec off;
+    s32 progress;
+    f32 radius;
+    f32 sag;
+    f32 offset_y;
+    Vec path;
+    Vec offset;
 
     for (i = 0; i < 128; i++) {
-        q = w->prog[i];
-        if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->start[i] = host->src;
             w->end[i] = host->dst;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = kE5C + (kE58 * (f32)q) / 16384.0f;
-        h = w->k48 * math_sin(q * 2);
-        off.x = r * math_sin(i * 0x2387);
-        oy = r * math_sin(i * 0x6893 + 0x4000);
-        off.z = 0.0f;
-        off.y = oy;
-        PSVECSubtract(&w->end[i], &w->start[i], &d);
-        s->pts[i].x = (d.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (d.y * (f32)q) / 12288.0f - h;
-        s->pts[i].z = (d.z * (f32)q) / 12288.0f;
-        s->size[i] = kE64 + ((f32)q * (kE60 + (f32)fx_fabs(half * math_sin(i * 0x3268)))) / 16384.0f;
+        radius = kE5C + (kE58 * (f32)progress) / 16384.0f;
+        sag = w->k48 * math_sin(progress * 2);
+        offset.x = radius * math_sin(i * 0x2387);
+        offset_y = radius * math_sin(i * 0x6893 + 0x4000);
+        offset.z = 0.0f;
+        offset.y = offset_y;
+        PSVECSubtract(&w->end[i], &w->start[i], &path);
+        s->pts[i].x = (path.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (path.y * (f32)progress) / 12288.0f - sag;
+        s->pts[i].z = (path.z * (f32)progress) / 12288.0f;
+        s->size[i] = kE64 + ((f32)progress * (kE60 + (f32)fx_fabs(half * math_sin(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        PSVECAdd(&off, &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        PSVECAdd(&offset, &s->pts[i], &s->pts[i]);
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
+            s->alpha1[i] = (w->amax1 * (0x4000 - progress)) / 4096;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = w->amax2;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
     }
 }

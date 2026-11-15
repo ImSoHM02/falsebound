@@ -30,15 +30,15 @@ typedef struct FxBand2Scratch {
 static void fx_band2_place(void* unused, FxBand2Work* w, FxBand2Scratch* s)
 {
     s32 j;
-    s32 off = 0;
-    s32 rr;
+    s32 phase = 0;
+    s32 circle;
     s32 k;
-    s32 t;
-    f32 f;
+    s32 angle;
+    f32 radius;
     f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
-        off = w->ph;
+        phase = w->ph;
         amp = w->amp;
     }
     for (j = 0; j < 2; j++) {
@@ -47,17 +47,17 @@ static void fx_band2_place(void* unused, FxBand2Work* w, FxBand2Scratch* s)
         } else {
             w->org[j] = s->dst;
         }
-        f = (w->r[j] * (f32)w->prog[j]) / 16384.0f;
-        for (rr = 0; rr < 2; rr++) {
-            if (rr != 0) {
-                f *= w->k48c;
-                s->zr[j] = f;
+        radius = (w->r[j] * (f32)w->prog[j]) / 16384.0f;
+        for (circle = 0; circle < 2; circle++) {
+            if (circle != 0) {
+                radius *= w->k48c;
+                s->zr[j] = radius;
             }
-            f *= amp;
+            radius *= amp;
             for (k = 0; k <= 16; k++) {
-                t = off + (k * 0x10000) / 16;
-                s->sin_t[j][rr][k] = f * math_sin(t);
-                s->cos_t[j][rr][k] = f * math_sin(t + 0x4000);
+                angle = phase + (k * 0x10000) / 16;
+                s->sin_t[j][circle][k] = radius * math_sin(angle);
+                s->cos_t[j][circle][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }

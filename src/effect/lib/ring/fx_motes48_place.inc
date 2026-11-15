@@ -38,10 +38,10 @@ static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scr
 {
     f32 ksize = w->k11F4;
     s32 i;
-    s32 q;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 r;
+    s32 progress;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 remain;
     f32 rad;
     f32 wob;
     f32 amp;
@@ -49,43 +49,43 @@ static void fx_motes48_place(FxMotes48Host* host, FxMotes48Work* w, FxMotes48Scr
     f32 h;
 
     for (i = 0; i < 48; i++) {
-        q = w->prog[i];
-        if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress <= 0) {
+            progress = 0;
             w->start[i] = host->pos;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
             w->start[i] = host->pos;
         }
         if (w->kind[i] == 0) {
             s->pts[i].x = 0.0f;
-            s->pts[i].y = s->k * math_sin(q);
+            s->pts[i].y = s->k * math_sin(progress);
             s->pts[i].z = 0.0f;
             g = w->k11EC;
             rad = g;
             wob = 0.2f * g;
         } else {
-            amp = w->k11F0 * math_sin(q);
-            rad = amp * math_sin(c3 + 0x4000);
-            amp = amp * math_sin(c3);
-            s->pts[i].x = amp * math_sin(c2);
+            amp = w->k11F0 * math_sin(progress);
+            rad = amp * math_sin(tilt_seed + 0x4000);
+            amp = amp * math_sin(tilt_seed);
+            s->pts[i].x = amp * math_sin(turn_seed);
             s->pts[i].y = rad;
-            s->pts[i].z = amp * math_sin(c2 + 0x4000);
+            s->pts[i].z = amp * math_sin(turn_seed + 0x4000);
             h = w->k11F0;
             rad = h;
             wob = 0.2f * h;
         }
-        s->size[i] = ksize + ((f32)q * (rad + (f32)fx_fabs(wob * math_sin(i * 0x3268)))) / 16384.0f;
+        s->size[i] = ksize + ((f32)progress * (rad + (f32)fx_fabs(wob * math_sin(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha1[i] = w->amax1;
             s->alpha2[i] = w->amax2;
         } else {
-            r = 0x4000 - q;
-            s->alpha1[i] = (w->amax1 * r) / 8192;
-            s->alpha2[i] = (w->amax2 * r) / 8192;
+            remain = 0x4000 - progress;
+            s->alpha1[i] = (w->amax1 * remain) / 8192;
+            s->alpha2[i] = (w->amax2 * remain) / 8192;
         }
-        c3 += 0x2358;
-        c2 += 0x5358;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

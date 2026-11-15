@@ -93,13 +93,13 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
     s32 ret;
     s32 i;
     s32 k;
-    s32 ch;
+    s32 layer;
     u32 u;
     u32 v;
-    u8 r;
-    u8 gg;
-    u8 b;
-    u8 al;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 5);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x29);
@@ -136,40 +136,40 @@ static s32 fx_chain8_init_p1(void* unused0, s32 unused1, FxChain8Top* w)
     for (u = 0; u < 8; u++) {
         w->fade[u] = 1.0f - 0.3f * (f32)(s32)u / 8.0f;
     }
-    for (ch = 0; ch <= 2; ch++) {
-        switch (ch) {
+    for (layer = 0; layer <= 2; layer++) {
+        switch (layer) {
         case 0:
-            r = 0x80;
-            gg = 0x80;
-            b = 0x80;
-            al = 0xFF;
+            cr = 0x80;
+            cg = 0x80;
+            cb = 0x80;
+            ca = 0xFF;
             break;
         case 1:
-            r = 0xFF;
-            gg = 0x20;
-            b = 0;
-            al = 0x80;
+            cr = 0xFF;
+            cg = 0x20;
+            cb = 0;
+            ca = 0x80;
             break;
         case 2:
-            r = 0xFF;
-            gg = 0x20;
-            b = 0;
-            al = 0;
+            cr = 0xFF;
+            cg = 0x20;
+            cb = 0;
+            ca = 0;
             break;
         }
-        w->col[0][ch] = r;
-        w->col[1][ch] = gg;
-        w->col[2][ch] = b;
-        w->col[3][ch] = al;
+        w->col[0][layer] = cr;
+        w->col[1][layer] = cg;
+        w->col[2][layer] = cb;
+        w->col[3][layer] = ca;
         for (u = 1; u < 8; u++) {
-            v = al - ((s32)(al * u)) / 8;
-            w->col[3 + u][ch] = v;
+            v = ca - ((s32)(ca * u)) / 8;
+            w->col[3 + u][layer] = v;
         }
     }
-    for (ch = 0; ch < 8; ch++) {
+    for (layer = 0; layer < 8; layer++) {
         for (v = 0; v < 32; v++) {
-            w->prog[ch][v] = ((s32)(v * -0x4000)) / 32;
-            w->lap[ch][v] = 0;
+            w->prog[layer][v] = ((s32)(v * -0x4000)) / 32;
+            w->lap[layer][v] = 0;
         }
     }
     w->col_g[0] = 0xFF;

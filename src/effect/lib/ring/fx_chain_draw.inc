@@ -13,121 +13,121 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
 {
     f32 tx[2][17];
     f32 ty[2][17];
-    FxQuadCP q;
-    FxPrim1 p2;
+    FxQuadCP quad;
+    FxPrim1 link_prim;
     f32 depth;
     s32 n;
     s32 i;
     s32 j;
     s32 k;
     s32 m;
-    s32 lim;
-    s32 ang;
-    s32 ang0;
+    s32 prog_end;
+    s32 angle;
+    s32 phase;
     GfxOT* ot;
-    f32 wd;
-    f32 dk;
+    f32 depth_scale;
+    f32 depth_bias;
 
     n = w->count;
     ot = gfx_get_ot();
-    p2.hdr.flags = 0;
-    p2.hdr.tag = 0x28;
-    p2.hdr.count_m1 = 0;
-    p2.hdr.tex_layers = 0;
-    p2.hdr.vtx_prog = 0x9B;
-    p2.hdr.next = NULL;
-    prim_set_mtx(&p2.hdr, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
-    ang0 = w->step % 2 != 0 ? 0x800 : 0;
+    link_prim.hdr.flags = 0;
+    link_prim.hdr.tag = 0x28;
+    link_prim.hdr.count_m1 = 0;
+    link_prim.hdr.tex_layers = 0;
+    link_prim.hdr.vtx_prog = 0x9B;
+    link_prim.hdr.next = NULL;
+    prim_set_mtx(&link_prim.hdr, 1);
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
+    phase = w->step % 2 != 0 ? 0x800 : 0;
     for (i = 0; i < n; i++) {
         for (j = 0; j < 16; j++) {
-            lim = 0x4000;
+            prog_end = 0x4000;
             if (j == 0) {
-                lim = 0x8000;
+                prog_end = 0x8000;
             }
-            if (w->prog[i][j] > 0 && w->prog[i][j] < lim) {
-                dk = (f32)(s32)s->size[i][j][1];
+            if (w->prog[i][j] > 0 && w->prog[i][j] < prog_end) {
+                depth_bias = (f32)(s32)s->size[i][j][1];
                 for (k = 0; k < 2; k++) {
                     for (m = 0; m <= 16; m++) {
-                        ang = ang0 + (m << 16) / 16;
-                        tx[k][m] = s->size[i][j][k] * math_sin(ang);
-                        ty[k][m] = s->size[i][j][k] * math_sin(ang + 0x4000);
+                        angle = phase + (m << 16) / 16;
+                        tx[k][m] = s->size[i][j][k] * math_sin(angle);
+                        ty[k][m] = s->size[i][j][k] * math_sin(angle + 0x4000);
                     }
                 }
-                math_world_to_view(&s->pts[i][j], view3d->view, &p2.pos, &depth);
+                math_world_to_view(&s->pts[i][j], view3d->view, &link_prim.pos, &depth);
                 for (k = 0; k < 2; k++) {
                     if (k == 0) {
-                        wd = 4.0f;
-                        q.v[0].color.r = w->rgb[0][k];
-                        q.v[0].color.g = w->rgb[1][k];
-                        q.v[0].color.b = w->rgb[2][k];
-                        q.v[0].color.a = s->col[i][j][k];
-                        q.v[1].color.r = w->rgb[0][k + 1];
-                        q.v[1].color.g = w->rgb[1][k + 1];
-                        q.v[1].color.b = w->rgb[2][k + 1];
-                        q.v[1].color.a = s->col[i][j][k + 1];
-                        q.v[2].color.r = w->rgb[0][k + 1];
-                        q.v[2].color.g = w->rgb[1][k + 1];
-                        q.v[2].color.b = w->rgb[2][k + 1];
-                        q.v[2].color.a = s->col[i][j][k + 1];
-                        q.v[3].color.r = w->rgb[0][k + 1];
-                        q.v[3].color.g = w->rgb[1][k + 1];
-                        q.v[3].color.b = w->rgb[2][k + 1];
-                        q.v[3].color.a = s->col[i][j][k + 1];
+                        depth_scale = 4.0f;
+                        quad.v[0].color.r = w->rgb[0][k];
+                        quad.v[0].color.g = w->rgb[1][k];
+                        quad.v[0].color.b = w->rgb[2][k];
+                        quad.v[0].color.a = s->col[i][j][k];
+                        quad.v[1].color.r = w->rgb[0][k + 1];
+                        quad.v[1].color.g = w->rgb[1][k + 1];
+                        quad.v[1].color.b = w->rgb[2][k + 1];
+                        quad.v[1].color.a = s->col[i][j][k + 1];
+                        quad.v[2].color.r = w->rgb[0][k + 1];
+                        quad.v[2].color.g = w->rgb[1][k + 1];
+                        quad.v[2].color.b = w->rgb[2][k + 1];
+                        quad.v[2].color.a = s->col[i][j][k + 1];
+                        quad.v[3].color.r = w->rgb[0][k + 1];
+                        quad.v[3].color.g = w->rgb[1][k + 1];
+                        quad.v[3].color.b = w->rgb[2][k + 1];
+                        quad.v[3].color.a = s->col[i][j][k + 1];
                         for (m = 0; m < 16; m += 2) {
-                            q.v[0].pos = p2.pos;
-                            q.v[1].pos = p2.pos;
-                            q.v[2].pos = p2.pos;
-                            q.v[3].pos = p2.pos;
-                            q.v[1].pos.x = q.v[1].pos.x + tx[0][m];
-                            q.v[1].pos.y = q.v[1].pos.y + ty[0][m];
-                            q.v[2].pos.x = q.v[2].pos.x + tx[0][m + 1];
-                            q.v[2].pos.y = q.v[2].pos.y + ty[0][m + 1];
-                            q.v[3].pos.x = q.v[3].pos.x + tx[0][m + 2];
-                            q.v[3].pos.y = q.v[3].pos.y + ty[0][m + 2];
-                            gfx_submit(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                            quad.v[0].pos = link_prim.pos;
+                            quad.v[1].pos = link_prim.pos;
+                            quad.v[2].pos = link_prim.pos;
+                            quad.v[3].pos = link_prim.pos;
+                            quad.v[1].pos.x = quad.v[1].pos.x + tx[0][m];
+                            quad.v[1].pos.y = quad.v[1].pos.y + ty[0][m];
+                            quad.v[2].pos.x = quad.v[2].pos.x + tx[0][m + 1];
+                            quad.v[2].pos.y = quad.v[2].pos.y + ty[0][m + 1];
+                            quad.v[3].pos.x = quad.v[3].pos.x + tx[0][m + 2];
+                            quad.v[3].pos.y = quad.v[3].pos.y + ty[0][m + 2];
+                            gfx_submit(&quad.hdr, ot, (u32)(depth_scale * (depth - depth_bias)));
                         }
                     } else {
-                        wd = 4.0f;
+                        depth_scale = 4.0f;
                         /* layer k reads colours and alphas k and k + 1: the ring uses the middle colour inside and the rim colour outside */
-                        q.v[0].color.r = w->rgb[0][k];
-                        q.v[0].color.g = w->rgb[1][k];
-                        q.v[0].color.b = w->rgb[2][k];
-                        q.v[0].color.a = s->col[i][j][k];
-                        q.v[1].color.r = w->rgb[0][k];
-                        q.v[1].color.g = w->rgb[1][k];
-                        q.v[1].color.b = w->rgb[2][k];
-                        q.v[1].color.a = s->col[i][j][k];
-                        q.v[2].color.r = w->rgb[0][k + 1];
-                        q.v[2].color.g = w->rgb[1][k + 1];
-                        q.v[2].color.b = w->rgb[2][k + 1];
-                        q.v[2].color.a = s->col[i][j][k + 1];
-                        q.v[3].color.r = w->rgb[0][k + 1];
-                        q.v[3].color.g = w->rgb[1][k + 1];
-                        q.v[3].color.b = w->rgb[2][k + 1];
-                        q.v[3].color.a = s->col[i][j][k + 1];
+                        quad.v[0].color.r = w->rgb[0][k];
+                        quad.v[0].color.g = w->rgb[1][k];
+                        quad.v[0].color.b = w->rgb[2][k];
+                        quad.v[0].color.a = s->col[i][j][k];
+                        quad.v[1].color.r = w->rgb[0][k];
+                        quad.v[1].color.g = w->rgb[1][k];
+                        quad.v[1].color.b = w->rgb[2][k];
+                        quad.v[1].color.a = s->col[i][j][k];
+                        quad.v[2].color.r = w->rgb[0][k + 1];
+                        quad.v[2].color.g = w->rgb[1][k + 1];
+                        quad.v[2].color.b = w->rgb[2][k + 1];
+                        quad.v[2].color.a = s->col[i][j][k + 1];
+                        quad.v[3].color.r = w->rgb[0][k + 1];
+                        quad.v[3].color.g = w->rgb[1][k + 1];
+                        quad.v[3].color.b = w->rgb[2][k + 1];
+                        quad.v[3].color.a = s->col[i][j][k + 1];
                         for (m = 0; m < 16; m++) {
-                            q.v[0].pos = p2.pos;
-                            q.v[1].pos = p2.pos;
-                            q.v[2].pos = p2.pos;
-                            q.v[3].pos = p2.pos;
-                            q.v[0].pos.x = q.v[0].pos.x + tx[0][m];
-                            q.v[0].pos.y = q.v[0].pos.y + ty[0][m];
-                            q.v[1].pos.x = q.v[1].pos.x + tx[0][m + 1];
-                            q.v[1].pos.y = q.v[1].pos.y + ty[0][m + 1];
-                            q.v[2].pos.x = q.v[2].pos.x + tx[1][m + 1];
-                            q.v[2].pos.y = q.v[2].pos.y + ty[1][m + 1];
-                            q.v[3].pos.x = q.v[3].pos.x + tx[1][m];
-                            q.v[3].pos.y = q.v[3].pos.y + ty[1][m];
-                            gfx_submit(&q.hdr, ot, (u32)(wd * (depth - dk)));
+                            quad.v[0].pos = link_prim.pos;
+                            quad.v[1].pos = link_prim.pos;
+                            quad.v[2].pos = link_prim.pos;
+                            quad.v[3].pos = link_prim.pos;
+                            quad.v[0].pos.x = quad.v[0].pos.x + tx[0][m];
+                            quad.v[0].pos.y = quad.v[0].pos.y + ty[0][m];
+                            quad.v[1].pos.x = quad.v[1].pos.x + tx[0][m + 1];
+                            quad.v[1].pos.y = quad.v[1].pos.y + ty[0][m + 1];
+                            quad.v[2].pos.x = quad.v[2].pos.x + tx[1][m + 1];
+                            quad.v[2].pos.y = quad.v[2].pos.y + ty[1][m + 1];
+                            quad.v[3].pos.x = quad.v[3].pos.x + tx[1][m];
+                            quad.v[3].pos.y = quad.v[3].pos.y + ty[1][m];
+                            gfx_submit(&quad.hdr, ot, (u32)(depth_scale * (depth - depth_bias)));
                         }
                     }
                 }

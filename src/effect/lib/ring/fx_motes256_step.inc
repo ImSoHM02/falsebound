@@ -10,12 +10,12 @@ struct FxPartDrawR1Host;
 struct FxPartDrawR1Work;
 static void fx_part_draw_r1(struct FxPartDrawR1Host* host, struct FxPartDrawR1Work* w, FxPartScratch* s);
 
-static inline void fx_motes256_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
+static inline void fx_motes256_aim(FxWaveCtl* ctl, Vec* from, Vec* to)
 {
     Vec d;
     f32 len;
 
-    PSVECSubtract(b, a, &d);
+    PSVECSubtract(to, from, &d);
     len = fx_sqrtf(d.x * d.x + d.z * d.z);
     ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
     ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
@@ -24,30 +24,30 @@ static inline void fx_motes256_aim(FxWaveCtl* ctl, Vec* a, Vec* b)
 
 static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
 {
-    FxMotes256bScratch sc;
-    Vec b;
-    Vec a;
-    Vec b2;
-    Vec a2;
+    FxMotes256bScratch scratch;
+    Vec to;
+    Vec from;
+    Vec to2;
+    Vec from2;
     s32 i;
-    s32 fin;
+    s32 finished;
 
-    fin = 0;
+    finished = 0;
     w->center = ctl->src;
     if (w->flag == 0) {
         ctl->pos = ctl->src;
-        a = ctl->pos;
-        b = ctl->dst;
-        fx_motes256_aim(ctl, &a, &b);
+        from = ctl->pos;
+        to = ctl->dst;
+        fx_motes256_aim(ctl, &from, &to);
     } else {
         ctl->pos = ctl->src;
-        a2 = ctl->v8c;
-        b2 = ctl->v14c;
-        fx_motes256_aim(ctl, &a2, &b2);
+        from2 = ctl->v8c;
+        to2 = ctl->v14c;
+        fx_motes256_aim(ctl, &from2, &to2);
     }
     fx_beam_mtx(ctl);
-    fx_motes256b_place((FxMotes256bHost*)ctl, w, &sc);
-    fx_part_draw_r1((struct FxPartDrawR1Host*)ctl, (struct FxPartDrawR1Work*)w, (FxPartScratch*)&sc);
+    fx_motes256b_place((FxMotes256bHost*)ctl, w, &scratch);
+    fx_part_draw_r1((struct FxPartDrawR1Host*)ctl, (struct FxPartDrawR1Work*)w, (FxPartScratch*)&scratch);
     for (i = 0; i < 256; i++) {
         if (0xFFFF <= w->mode && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
@@ -60,12 +60,12 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
                 w->prog[i] -= 0x4000;
                 w->lap[i] += 1;
             } else {
-                fin++;
+                finished++;
                 w->prog[i] = 0x4000;
             }
         }
     }
-    if (fin == 256) {
+    if (finished == 256) {
         w->mode = 0x10000;
     }
     w->k1218++;

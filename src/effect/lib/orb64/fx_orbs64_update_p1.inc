@@ -34,8 +34,8 @@ typedef struct FxOrbs64UpdScratch {
 
 static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
 {
-    FxOrbs64UpdScratch sb;
-    FxOrbs64UpdScratch* sp = &sb;
+    FxOrbs64UpdScratch scratch;
+    FxOrbs64UpdScratch* scratch_p = &scratch;
     GfxOT* ot;
     s32 i;
 
@@ -44,27 +44,27 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
     w->c14 = ctl->src;
     w->c2c = ctl->p20;
     if (w->stage < 2) {
-        sb.org = w->c14;
-        sb.org2 = w->c20;
+        scratch.org = w->c14;
+        scratch.org2 = w->c20;
     } else {
-        sb.org = w->c2c;
-        sb.org2 = w->c2c;
+        scratch.org = w->c2c;
+        scratch.org2 = w->c2c;
     }
-    sb.org = w->c2c;
+    scratch.org = w->c2c;
     gfx_queue_tex_capture(3, ot, -1);
-    fx_orbs64_place_a_r1(ctl, (struct FxOrbs64WorkR1*)w, (struct FxOrbs64ScratchR1*)sp);
-    fx_orbs64_place_b_r1(ctl, (struct FxOrbs64WorkR2*)w, (struct FxOrbs64ScratchR2*)sp);
-    fx_trail_place_p1(ctl, (struct FxTrailPlaceWork*)w, (struct FxTrailPlaceScratch*)sp);
-    fx_swarm40_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm40DrawR2Work*)w, (struct FxSwarm40DrawR2Scratch*)sp);
-    fx_swarm128f_draw_t1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawT1Work*)w, (struct FxSwarm128fDrawT1Scratch*)sp);
-    fx_trail_draw_p1((FxWaveHost230*)ctl, (struct FxTrailDrawWork*)w, (struct FxTrailDrawScratch*)sp);
+    fx_orbs64_place_a_r1(ctl, (struct FxOrbs64WorkR1*)w, (struct FxOrbs64ScratchR1*)scratch_p);
+    fx_orbs64_place_b_r1(ctl, (struct FxOrbs64WorkR2*)w, (struct FxOrbs64ScratchR2*)scratch_p);
+    fx_trail_place_p1(ctl, (struct FxTrailPlaceWork*)w, (struct FxTrailPlaceScratch*)scratch_p);
+    fx_swarm40_draw_r2((FxWaveHost230*)ctl, (struct FxSwarm40DrawR2Work*)w, (struct FxSwarm40DrawR2Scratch*)scratch_p);
+    fx_swarm128f_draw_t1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawT1Work*)w, (struct FxSwarm128fDrawT1Scratch*)scratch_p);
+    fx_trail_draw_p1((FxWaveHost230*)ctl, (struct FxTrailDrawWork*)w, (struct FxTrailDrawScratch*)scratch_p);
     gfx_queue_tex_capture(3, ot, 0);
     for (i = 0; i < 32; i++) {
         w->prog1[i] += w->rate1;
         if (w->prog1[i] >= 0x4000) {
             if (w->stage < 0xFFFF) {
                 w->prog1[i] -= 0x4000;
-                w->org1[i] = sb.org;
+                w->org1[i] = scratch.org;
             } else {
                 w->prog1[i] = 0x4000;
             }
@@ -75,7 +75,7 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
         if (w->prog2[i] >= 0x4000) {
             if (w->stage < 0xFFFF) {
                 w->prog2[i] -= 0x4000;
-                w->org2[i] = sb.org;
+                w->org2[i] = scratch.org;
             } else {
                 w->prog2[i] = 0x4000;
             }

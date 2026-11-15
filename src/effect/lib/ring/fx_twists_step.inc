@@ -10,13 +10,13 @@
  */
 static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
 {
-    FxQuadT q;
-    Mtx mm;
+    FxQuadT quad;
+    Mtx model_view;
     Mtx view;
     s32 i;
     s32 j;
     s32 n;
-    s32 n2;
+    s32 seg_total;
     s32 tick;
     GameTexBuf* tex;
     f32 ox;
@@ -29,7 +29,7 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
     f32 piy;
     f32 rate;
     f32 step;
-    f32 ang;
+    f32 angle;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -58,44 +58,44 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
 
             math_mtx_euler(cam, &tw->rot);
             math_mtx_translate_apply(cam, &tw->pos);
-            PSMTXConcat(view, cam, mm);
+            PSMTXConcat(view, cam, model_view);
         }
         tex = (GameTexBuf*)asset_get_image(4, 0, tw->tex);
-        q.q.hdr.flags = 0x886;
-        q.q.hdr.tag = 0x78;
-        q.q.hdr.count_m1 = 3;
-        q.q.hdr.tex_layers = 0;
-        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-        q.q.hdr.next = NULL;
-        prim_set_blend_mode(&q.q.hdr, tw->blend);
-        prim_set_mtx(&q.q.hdr, 1);
+        quad.q.hdr.flags = 0x886;
+        quad.q.hdr.tag = 0x78;
+        quad.q.hdr.count_m1 = 3;
+        quad.q.hdr.tex_layers = 0;
+        quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.q.hdr.next = NULL;
+        prim_set_blend_mode(&quad.q.hdr, tw->blend);
+        prim_set_mtx(&quad.q.hdr, 1);
         if (tw->flags & 1) {
-            q.q.hdr.flags |= 0x40000;
+            quad.q.hdr.flags |= 0x40000;
         }
-        q.q.v[1].color = q.q.v[2].color = tw->color_b;
-        q.q.v[0].color = q.q.v[3].color = tw->color_a;
+        quad.q.v[1].color = quad.q.v[2].color = tw->color_b;
+        quad.q.v[0].color = quad.q.v[3].color = tw->color_a;
         if (!(tw->flags & 0x40)) {
             if (tw->flags & 4) {
                 if (tw->life < 4) {
-                    q.q.v[1].color.a = q.q.v[2].color.a = (tw->color_b.a >> 2) * tw->life;
-                    q.q.v[0].color.a = q.q.v[3].color.a = (tw->color_a.a >> 2) * tw->life;
+                    quad.q.v[1].color.a = quad.q.v[2].color.a = (tw->color_b.a >> 2) * tw->life;
+                    quad.q.v[0].color.a = quad.q.v[3].color.a = (tw->color_a.a >> 2) * tw->life;
                 }
             } else if (tw->life < 8) {
-                q.q.v[1].color.a = q.q.v[2].color.a = (tw->color_b.a >> 3) * tw->life;
-                q.q.v[0].color.a = q.q.v[3].color.a = (tw->color_a.a >> 3) * tw->life;
+                quad.q.v[1].color.a = quad.q.v[2].color.a = (tw->color_b.a >> 3) * tw->life;
+                quad.q.v[0].color.a = quad.q.v[3].color.a = (tw->color_a.a >> 3) * tw->life;
             }
         }
-        prim_set_tex(&q.q.hdr, tex, 0, 0, 2, 1, 1);
+        prim_set_tex(&quad.q.hdr, tex, 0, 0, 2, 1, 1);
         ox = tw->rx * (f32)cos(3.14159274f * tw->phase / 180.0f);
         oy = tw->ry * (f32)cos(3.14159274f * tw->phase / 180.0f);
         ix = tw->rx * (f32)sin(3.14159274f * tw->phase / 180.0f);
         iy = tw->ry * (f32)sin(3.14159274f * tw->phase / 180.0f);
-        n2 = n * 4;
+        seg_total = n * 4;
         if (tw->flags & 2) {
-            n2 = n * 2;
+            seg_total = n * 2;
         }
-        step = tw->len / (f32)n2;
-        for (j = 1; j < n2 + 1; j++) {
+        step = tw->len / (f32)seg_total;
+        for (j = 1; j < seg_total + 1; j++) {
 #ifdef TARGET_PC
             Vec c[4];
 #else
@@ -112,31 +112,31 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
                 GfxUV uv = { 0.0f, 0.0f };
 
                 uv.v = 1.0f + step * (f32)(j - 1);
-                q.q.v[0].uv = uv;
+                quad.q.v[0].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
 
                 uv.v = 1.0f + step * (f32)(j - 1);
-                q.q.v[1].uv = uv;
+                quad.q.v[1].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
 
                 uv.v = 1.0f + step * (f32)j;
-                q.q.v[2].uv = uv;
+                quad.q.v[2].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
                 uv.v = 1.0f + step * (f32)j;
-                q.q.v[3].uv = uv;
+                quad.q.v[3].uv = uv;
             }
-            ang = rate * (f32)j;
-            ox = tw->rx * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
-            oy = tw->ry * (f32)cos(3.14159274f * (tw->phase + ang) / 180.0f);
-            ix = tw->rx * (f32)sin(3.14159274f * (tw->phase + ang) / 180.0f);
-            iy = tw->ry * (f32)sin(3.14159274f * (tw->phase + ang) / 180.0f);
+            angle = rate * (f32)j;
+            ox = tw->rx * (f32)cos(3.14159274f * (tw->phase + angle) / 180.0f);
+            oy = tw->ry * (f32)cos(3.14159274f * (tw->phase + angle) / 180.0f);
+            ix = tw->rx * (f32)sin(3.14159274f * (tw->phase + angle) / 180.0f);
+            iy = tw->ry * (f32)sin(3.14159274f * (tw->phase + angle) / 180.0f);
             c[0].x = poy * (f32)cos(3.14159274f * tw->twist / 180.0f);
             c[0].z = poy * (f32)sin(3.14159274f * tw->twist / 180.0f);
             c[0].y = piy;
@@ -149,8 +149,8 @@ static s32 fx_twists_step(FxTwist* tw, GfxOT* ot, s32 count)
             c[3].x = oy * (f32)cos(3.14159274f * tw->twist / 180.0f);
             c[3].z = oy * (f32)sin(3.14159274f * tw->twist / 180.0f);
             c[3].y = iy;
-            if (math_prim_to_view(c, mm, &q.q.hdr, depth) != 0) {
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(c, model_view, &quad.q.hdr, depth) != 0) {
+                gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

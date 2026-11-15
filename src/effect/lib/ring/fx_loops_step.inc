@@ -9,8 +9,8 @@
  */
 static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
 {
-    FxQuadCP q;
-    Mtx mm;
+    FxQuadCP quad;
+    Mtx model_view;
     Mtx view;
     Mtx cam;
 #ifdef TARGET_PC
@@ -33,8 +33,8 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
     f32 rate;
     f32 ix;
     f32 iy;
-    f32 ang;
-    f32 t;
+    f32 angle;
+    f32 trig;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -66,25 +66,25 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
         rate = 90.0f / n;
         math_mtx_euler(cam, &lp->rot);
         math_mtx_translate_apply(cam, &lp->pos);
-        PSMTXConcat(view, cam, mm);
-        q.hdr.flags = 0x86;
-        q.hdr.tag = 0x58;
-        q.hdr.count_m1 = 3;
-        q.hdr.tex_layers = 0;
-        q.hdr.vtx_prog = 0x9B9B9B9Bull;
-        q.hdr.next = NULL;
-        prim_set_blend_mode(&q.hdr, 1);
-        prim_set_mtx(&q.hdr, 1);
+        PSMTXConcat(view, cam, model_view);
+        quad.hdr.flags = 0x86;
+        quad.hdr.tag = 0x58;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+        quad.hdr.next = NULL;
+        prim_set_blend_mode(&quad.hdr, 1);
+        prim_set_mtx(&quad.hdr, 1);
         if (lp->flags & 1) {
-            q.hdr.flags |= 0x40000;
+            quad.hdr.flags |= 0x40000;
         }
-        q.v[1].color = lp->color_b;
-        q.v[0].color = lp->color_b;
-        q.v[3].color = lp->color_a;
-        q.v[2].color = lp->color_a;
+        quad.v[1].color = lp->color_b;
+        quad.v[0].color = lp->color_b;
+        quad.v[3].color = lp->color_a;
+        quad.v[2].color = lp->color_a;
         if (lp->life < 8 && !(lp->flags & 0x40)) {
-            q.v[0].color.a = q.v[1].color.a = (lp->color_b.a >> 3) * lp->life;
-            q.v[2].color.a = q.v[3].color.a = (lp->color_a.a >> 3) * lp->life;
+            quad.v[0].color.a = quad.v[1].color.a = (lp->color_b.a >> 3) * lp->life;
+            quad.v[2].color.a = quad.v[3].color.a = (lp->color_a.a >> 3) * lp->life;
         }
         ox = lp->rx * (f32)cos(0.0);
         oy = lp->ry * (f32)cos(0.0);
@@ -96,15 +96,15 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             pix = ix;
             poy = oy;
             piy = iy;
-            ang = 3.1415927f * (rate * j) / 180.0f;
-            t = cos(ang);
-            ox = lp->rx * t;
-            t = cos(ang);
-            oy = lp->ry * t;
-            t = sin(ang);
-            ix = lp->rx * t;
-            t = sin(ang);
-            iy = lp->ry * t;
+            angle = 3.1415927f * (rate * j) / 180.0f;
+            trig = cos(angle);
+            ox = lp->rx * trig;
+            trig = cos(angle);
+            oy = lp->ry * trig;
+            trig = sin(angle);
+            ix = lp->rx * trig;
+            trig = sin(angle);
+            iy = lp->ry * trig;
             c[0].x = pox;
             c[0].z = pix;
             c[0].y = 0.0f;
@@ -117,8 +117,8 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
             c[3].x = poy;
             c[3].z = piy;
             c[3].y = 0.0f;
-            if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(c, model_view, &quad.hdr, depth) != 0) {
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

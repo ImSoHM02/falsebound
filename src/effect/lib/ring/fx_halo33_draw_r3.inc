@@ -22,12 +22,12 @@ typedef struct FxHalo33DrawR3Scratch {
 
 static void fx_halo33_draw_r3(FxWaveHost230* host, FxHalo33DrawR3Work* w, FxHalo33DrawR3Scratch* s)
 {
-    FxQuadCP q;
+    FxQuadCP quad;
     GfxPrim dead;
     GfxOT* ot;
-    FxProjSlot vpx;
+    FxProjSlot cen_proj;
     f32 depth;
-    Vec* vp;
+    Vec* cen_view;
     s32 m;
     s32 k;
 
@@ -39,68 +39,68 @@ static void fx_halo33_draw_r3(FxWaveHost230* host, FxHalo33DrawR3Work* w, FxHalo
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
-    q.hdr.count_m1 = 3;
-    q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q.hdr.next = NULL;
-    prim_set_mtx(&q.hdr, 1);
-    prim_set_blend_mode(&q.hdr, 1);
-    prim_set_flag_bits(&q.hdr, 0x40000);
-    vp = &vpx.pos;
+    quad.hdr.flags = 0x86;
+    quad.hdr.tag = 0x58;
+    quad.hdr.count_m1 = 3;
+    quad.hdr.tex_layers = 0;
+    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.next = NULL;
+    prim_set_mtx(&quad.hdr, 1);
+    prim_set_blend_mode(&quad.hdr, 1);
+    prim_set_flag_bits(&quad.hdr, 0x40000);
+    cen_view = &cen_proj.pos;
     if (w->prog > 0 && w->prog < 0x4000) {
-        math_world_to_view(&s->cen, host->view, vp, &depth);
+        math_world_to_view(&s->cen, host->view, cen_view, &depth);
         for (m = 0; m < 1; m++) {
             if (m == 0) {
-                q.v[0].color.r = w->c2[0];
-                q.v[0].color.g = w->c2[1];
-                q.v[0].color.b = w->c2[2];
-                q.v[0].color.a = 0;
-                q.v[1].color.r = w->c2[0];
-                q.v[1].color.g = w->c2[1];
-                q.v[1].color.b = w->c2[2];
-                q.v[1].color.a = 0;
-                q.v[2].color.r = w->c1[0];
-                q.v[2].color.g = w->c1[1];
-                q.v[2].color.b = w->c1[2];
-                q.v[2].color.a = s->alpha;
-                q.v[3].color.r = w->c1[0];
-                q.v[3].color.g = w->c1[1];
-                q.v[3].color.b = w->c1[2];
-                q.v[3].color.a = s->alpha;
+                quad.v[0].color.r = w->c2[0];
+                quad.v[0].color.g = w->c2[1];
+                quad.v[0].color.b = w->c2[2];
+                quad.v[0].color.a = 0;
+                quad.v[1].color.r = w->c2[0];
+                quad.v[1].color.g = w->c2[1];
+                quad.v[1].color.b = w->c2[2];
+                quad.v[1].color.a = 0;
+                quad.v[2].color.r = w->c1[0];
+                quad.v[2].color.g = w->c1[1];
+                quad.v[2].color.b = w->c1[2];
+                quad.v[2].color.a = s->alpha;
+                quad.v[3].color.r = w->c1[0];
+                quad.v[3].color.g = w->c1[1];
+                quad.v[3].color.b = w->c1[2];
+                quad.v[3].color.a = s->alpha;
             } else {
-                q.v[0].color.r = w->c1[0];
-                q.v[0].color.g = w->c1[1];
-                q.v[0].color.b = w->c1[2];
-                q.v[0].color.a = s->alpha;
-                q.v[1].color.r = w->c1[0];
-                q.v[1].color.g = w->c1[1];
-                q.v[1].color.b = w->c1[2];
-                q.v[1].color.a = s->alpha;
-                q.v[2].color.r = w->c2[0];
-                q.v[2].color.g = w->c2[1];
-                q.v[2].color.b = w->c2[2];
-                q.v[2].color.a = 0;
-                q.v[3].color.r = w->c2[0];
-                q.v[3].color.g = w->c2[1];
-                q.v[3].color.b = w->c2[2];
-                q.v[3].color.a = 0;
+                quad.v[0].color.r = w->c1[0];
+                quad.v[0].color.g = w->c1[1];
+                quad.v[0].color.b = w->c1[2];
+                quad.v[0].color.a = s->alpha;
+                quad.v[1].color.r = w->c1[0];
+                quad.v[1].color.g = w->c1[1];
+                quad.v[1].color.b = w->c1[2];
+                quad.v[1].color.a = s->alpha;
+                quad.v[2].color.r = w->c2[0];
+                quad.v[2].color.g = w->c2[1];
+                quad.v[2].color.b = w->c2[2];
+                quad.v[2].color.a = 0;
+                quad.v[3].color.r = w->c2[0];
+                quad.v[3].color.g = w->c2[1];
+                quad.v[3].color.b = w->c2[2];
+                quad.v[3].color.a = 0;
             }
             for (k = 0; k < 32; k++) {
-                q.v[0].pos = vpx.pos;
-                q.v[1].pos = vpx.pos;
-                q.v[2].pos = vpx.pos;
-                q.v[3].pos = vpx.pos;
-                q.v[0].pos.x += s->x[m][k];
-                q.v[0].pos.y += s->y[m][k];
-                q.v[1].pos.x += s->x[m][k + 1];
-                q.v[1].pos.y += s->y[m][k + 1];
-                q.v[2].pos.x += s->x[m + 1][k + 1];
-                q.v[2].pos.y += s->y[m + 1][k + 1];
-                q.v[3].pos.x += s->x[m + 1][k];
-                q.v[3].pos.y += s->y[m + 1][k];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth) - 1);
+                quad.v[0].pos = cen_proj.pos;
+                quad.v[1].pos = cen_proj.pos;
+                quad.v[2].pos = cen_proj.pos;
+                quad.v[3].pos = cen_proj.pos;
+                quad.v[0].pos.x += s->x[m][k];
+                quad.v[0].pos.y += s->y[m][k];
+                quad.v[1].pos.x += s->x[m][k + 1];
+                quad.v[1].pos.y += s->y[m][k + 1];
+                quad.v[2].pos.x += s->x[m + 1][k + 1];
+                quad.v[2].pos.y += s->y[m + 1][k + 1];
+                quad.v[3].pos.x += s->x[m + 1][k];
+                quad.v[3].pos.y += s->y[m + 1][k];
+                gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth) - 1);
             }
         }
     }

@@ -38,55 +38,55 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
     s32 i;
     s32 j;
     s32 k;
-    s32 p;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 off = 0;
+    s32 progress;
+    s32 tilt;
+    s32 turn;
+    s32 angle;
+    s32 phase = 0;
     f32 amp = 1.0f;
-    f32 fa;
-    f32 fb;
-    f32 f;
+    f32 lift;
+    f32 flat;
+    f32 radius;
 
     if (w->frame % 2 != 0) {
-        off = w->ph;
+        phase = w->ph;
         amp = w->amp;
     }
     for (i = 0; i < 16; i++) {
-        p = w->prog[i];
-        a = i * 0x5863 + w->laps[i] * 0x7863;
-        b = i * 0x2356 + w->laps[i] * 0x7956;
-        if (p <= 0) {
-            p = 0;
-        } else if (p >= 0x4000) {
-            p = 0x4000;
+        progress = w->prog[i];
+        tilt = i * 0x5863 + w->laps[i] * 0x7863;
+        turn = i * 0x2356 + w->laps[i] * 0x7956;
+        if (progress <= 0) {
+            progress = 0;
+        } else if (progress >= 0x4000) {
+            progress = 0x4000;
         }
         w->org[i] = s->dst;
-        fa = 24.0f * math_sin(a + 0x4000);
-        fb = 24.0f * math_sin(a);
-        w->org[i].x = w->org[i].x + fb * math_sin(b);
-        w->org[i].y = w->org[i].y + fa;
-        w->org[i].z = w->org[i].z + fb * math_sin(b + 0x4000);
-        f = (w->r[i] * (f32)p) / 16384.0f;
+        lift = 24.0f * math_sin(tilt + 0x4000);
+        flat = 24.0f * math_sin(tilt);
+        w->org[i].x = w->org[i].x + flat * math_sin(turn);
+        w->org[i].y = w->org[i].y + lift;
+        w->org[i].z = w->org[i].z + flat * math_sin(turn + 0x4000);
+        radius = (w->r[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                f *= w->k5ac;
-                s->zr[i] = f;
+                radius *= w->k5ac;
+                s->zr[i] = radius;
             }
-            f *= amp;
+            radius *= amp;
             for (k = 0; k <= 16; k++) {
-                c = off + (k * 0x10000) / 16;
-                s->sin_t[i][j][k] = f * math_sin(c);
-                s->cos_t[i][j][k] = f * math_sin(c + 0x4000);
+                angle = phase + (k * 0x10000) / 16;
+                s->sin_t[i][j][k] = radius * math_sin(angle);
+                s->cos_t[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
-        if (p < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha_a[i] = w->c63f;
             s->alpha_b[i] = w->c643;
         } else {
-            p = 0x4000 - p;
-            s->alpha_a[i] = (w->c63f * p) / 4096;
-            s->alpha_b[i] = (w->c643 * p) / 4096;
+            progress = 0x4000 - progress;
+            s->alpha_a[i] = (w->c63f * progress) / 4096;
+            s->alpha_b[i] = (w->c643 * progress) / 4096;
         }
     }
 }

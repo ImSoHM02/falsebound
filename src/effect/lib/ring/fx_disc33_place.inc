@@ -32,42 +32,42 @@ typedef struct FxDisc33Scratch {
 static void fx_disc33_place(void* unused, FxDisc33Work* w, FxDisc33Scratch* s)
 {
     s32 k;
-    s32 base;
-    s32 t;
-    f32 sn;
-    f32 cs;
-    f32 ri;
-    f32 ro;
-    f32 ko;
-    f32 ki;
+    s32 phase;
+    s32 angle;
+    f32 sin_a;
+    f32 cos_a;
+    f32 r_inner;
+    f32 r_outer;
+    f32 width;
+    f32 radius;
     f32 zero = 0.0f;
     f32 one = 1.0f;
 
     if (w->frame % 2 != 0) {
-        base = w->odd_base;
+        phase = w->odd_base;
     } else {
-        base = 0;
+        phase = 0;
     }
     s->centre.x = 0.0f;
     s->centre.y = 0.0f;
     s->centre.z = 0.0f;
     PSVECAdd(&w->start, &s->centre, &s->centre);
     for (k = 0; k <= 32; k++) {
-        t = base + (k * 0x10000) / 32;
-        sn = math_sin(t);
-        cs = math_sin(t + 0x4000);
-        ko = (w->kB * (f32)w->prog) / 16384.0f;
-        ki = (w->kA * (f32)w->prog) / 16384.0f;
+        angle = phase + (k * 0x10000) / 32;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
+        width = (w->kB * (f32)w->prog) / 16384.0f;
+        radius = (w->kA * (f32)w->prog) / 16384.0f;
         if (w->prog < 0x2000) {
             s->alpha = w->amax;
         } else {
             s->alpha = (w->amax * (0x2000 - (w->prog - 0x2000))) / 8192;
         }
-        ri = ki + zero * ko;
-        ro = ki + one * ko;
-        s->xi[k] = sn * ri;
-        s->zi[k] = cs * ri;
-        s->xo[k] = sn * ro;
-        s->zo[k] = cs * ro;
+        r_inner = radius + zero * width;
+        r_outer = radius + one * width;
+        s->xi[k] = sin_a * r_inner;
+        s->zi[k] = cos_a * r_inner;
+        s->xo[k] = sin_a * r_outer;
+        s->zo[k] = cos_a * r_outer;
     }
 }

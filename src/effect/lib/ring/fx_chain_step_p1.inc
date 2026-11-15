@@ -23,18 +23,18 @@ static void fx_grid4x96_draw(FxOrbView* view3d, struct FxGrid4Work* w, struct Fx
 
 static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
 {
-    u8 sc[0x36D8];
-    u8* scp = sc;
+    u8 scratch[0x36D8];
+    u8* scratch_p = scratch;
     GfxOT* ot;
     s32 i;
-    s32 g;
+    s32 chain;
     s32 k;
-    s32 fin;
+    s32 finished;
     s32 done;
     s32 fin3;
 
     ot = gfx_get_ot();
-    fin = 0;
+    finished = 0;
     done = 0;
     w->dst = ctl->dst;
     for (i = 0; i < 4; i++) {
@@ -43,17 +43,17 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
         }
         PSVECSubtract(&w->dst, &w->org[i], &w->dir);
     }
-    fx_chain_place(ctl, (FxChainWork*)w, (FxChainScratch*)sc);
-    fx_grid4x96_place(ctl, (struct FxGrid4Work*)w, (struct FxGrid4Scratch*)sc);
+    fx_chain_place(ctl, (FxChainWork*)w, (FxChainScratch*)scratch);
+    fx_grid4x96_place(ctl, (struct FxGrid4Work*)w, (struct FxGrid4Scratch*)scratch);
     if (w->stage >= 5) {
-        fx_pairs128_place(ctl, (struct FxPairs128Work*)w, (struct FxPairs128Scratch*)sc);
-        fx_motes128b_place(ctl, (struct FxMotes128bWork*)w, (struct FxMotes128bScratch*)sc);
+        fx_pairs128_place(ctl, (struct FxPairs128Work*)w, (struct FxPairs128Scratch*)scratch);
+        fx_motes128b_place(ctl, (struct FxMotes128bWork*)w, (struct FxMotes128bScratch*)scratch);
     }
-    fx_chain_draw((FxOrbView*)ctl, (FxChainWork*)w, (FxChainScratch*)sc);
-    fx_grid4x96_draw((FxOrbView*)ctl, (struct FxGrid4Work*)w, (struct FxGrid4Scratch*)sc);
+    fx_chain_draw((FxOrbView*)ctl, (FxChainWork*)w, (FxChainScratch*)scratch);
+    fx_grid4x96_draw((FxOrbView*)ctl, (struct FxGrid4Work*)w, (struct FxGrid4Scratch*)scratch);
     if (w->stage >= 5) {
-        fx_pairs128_draw_r1((FxWaveHost230*)ctl, (struct FxPairs128DrawR1Work*)w, (struct FxPairs128DrawR1Scratch*)sc);
-        fx_orbs3_draw((FxOrbView*)ctl, (FxOrbs3Work*)w, (FxOrbs3Scratch*)sc);
+        fx_pairs128_draw_r1((FxWaveHost230*)ctl, (struct FxPairs128DrawR1Work*)w, (struct FxPairs128DrawR1Scratch*)scratch);
+        fx_orbs3_draw((FxOrbView*)ctl, (FxOrbs3Work*)w, (FxOrbs3Scratch*)scratch);
     }
     if (w->stage < 0x10000) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
@@ -91,31 +91,31 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
             }
         }
     }
-    for (g = 0; g < w->count; g++) {
-        if (w->on[g] != 0) {
+    for (chain = 0; chain < w->count; chain++) {
+        if (w->on[chain] != 0) {
             for (k = 0; k < 16; k++) {
-                w->prog_c[g][k] += w->rate_c;
+                w->prog_c[chain][k] += w->rate_c;
                 if (k == 0) {
-                    if (0x8000 <= w->prog_c[g][k]) {
-                        w->prog_c[g][k] = 0x8000;
+                    if (0x8000 <= w->prog_c[chain][k]) {
+                        w->prog_c[chain][k] = 0x8000;
                     }
-                } else if (0x4000 <= w->prog_c[g][k]) {
-                    w->prog_c[g][k] = 0x4000;
+                } else if (0x4000 <= w->prog_c[chain][k]) {
+                    w->prog_c[chain][k] = 0x4000;
                 }
             }
         }
     }
-    for (g = 0; g < w->count; g++) {
-        if (w->on[g] != 0) {
+    for (chain = 0; chain < w->count; chain++) {
+        if (w->on[chain] != 0) {
             for (k = 0; k < 96; k++) {
-                w->prog[g][k] += w->rate_g;
-                if (0x4000 <= w->prog[g][k]) {
-                    if (0x4000 <= w->prog_c[g][0]) {
-                        w->prog[g][k] = 0x4000;
+                w->prog[chain][k] += w->rate_g;
+                if (0x4000 <= w->prog[chain][k]) {
+                    if (0x4000 <= w->prog_c[chain][0]) {
+                        w->prog[chain][k] = 0x4000;
                     } else {
-                        w->prog[g][k] -= 0x4000;
+                        w->prog[chain][k] -= 0x4000;
                     }
-                    w->start[g][k] = ((FxChainScratch*)scp)->pts[g][0];
+                    w->start[chain][k] = ((FxChainScratch*)scratch_p)->pts[chain][0];
                 }
             }
         }
@@ -142,12 +142,12 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
                     w->start2[i] = w->dst;
                     w->lap2[i] += 1;
                 } else {
-                    fin++;
+                    finished++;
                     w->prog2[i] = 0x4000;
                 }
             }
         }
-        if (fin == 128) {
+        if (finished == 128) {
             done = 1;
         }
         fin3 = 0;

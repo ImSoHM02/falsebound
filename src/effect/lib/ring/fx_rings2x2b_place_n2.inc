@@ -27,15 +27,15 @@ typedef struct FxRings2x2bPlaceN2Scratch {
 static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bPlaceN2Work* w, FxRings2x2bPlaceN2Scratch* s)
 {
     s32 i;
-    s32 base = 0;
+    s32 phase = 0;
     s32 j;
     s32 k;
-    s32 t;
-    f32 r;
+    s32 angle;
+    f32 radius;
     f32 mul = 1.0f;
 
     if (w->frame % 2 != 0) {
-        base = w->odd_base;
+        phase = w->odd_base;
         mul = w->odd_mul;
     }
     for (i = 0; i < 2; i++) {
@@ -44,17 +44,17 @@ static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bPlaceN2Work* w, FxRin
         } else {
             w->org[i] = s->p1;
         }
-        r = (w->ka[i] * (f32)w->kb[i]) / 16384.0f;
+        radius = (w->ka[i] * (f32)w->kb[i]) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                r = r * w->k3F4;
-                s->rad[i] = r;
+                radius = radius * w->k3F4;
+                s->rad[i] = radius;
             }
-            r = r * mul;
+            radius = radius * mul;
             for (k = 0; k <= 16; k++) {
-                t = base + (k * 0x10000) / 16;
-                s->x[i][j][k] = r * math_sin(t);
-                s->z[i][j][k] = r * math_sin(t + 0x4000);
+                angle = phase + (k * 0x10000) / 16;
+                s->x[i][j][k] = radius * math_sin(angle);
+                s->z[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }

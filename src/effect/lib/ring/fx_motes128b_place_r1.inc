@@ -32,53 +32,53 @@ typedef struct FxMotes128bPlaceR1Scratch {
 static void fx_motes128b_place_r1(void* unused, FxMotes128bPlaceR1Work* w, FxMotes128bPlaceR1Scratch* s)
 {
     s32 i;
-    s32 q;
-    s32 r;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 k;
+    s32 progress;
+    s32 fade_left;
+    s32 tilt_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 tmp;
+    f32 lift;
+    f32 flat;
+    f32 glow_span;
 
     for (i = 0; i < 128; i++) {
-        q = w->prog[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
         }
-        f = w->k2A18 * math_sin(q);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        k = w->k2A24 * math_sin(c1);
-        k = w->k2A20 + k;
-        f = math_sin(q);
-        f = f * k;
-        s->size[i] = w->k2A1C + f;
-        s->pts[i].x = h * math_sin(c2);
-        s->pts[i].y = g;
-        s->pts[i].z = h * math_sin(c2 + 0x4000);
+        tmp = w->k2A18 * math_sin(progress);
+        lift = tmp * math_sin(tilt_seed + 0x4000);
+        flat = tmp * math_sin(tilt_seed);
+        glow_span = w->k2A24 * math_sin(size_seed);
+        glow_span = w->k2A20 + glow_span;
+        tmp = math_sin(progress);
+        tmp = tmp * glow_span;
+        s->size[i] = w->k2A1C + tmp;
+        s->pts[i].x = flat * math_sin(turn_seed);
+        s->pts[i].y = lift;
+        s->pts[i].z = flat * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->origin, &s->pts[i], &s->pts[i]);
-        if (q < 0x2200) {
+        if (progress < 0x2200) {
             s->alpha1[i] = w->amax1;
         } else {
-            r = 0x3200 - q;
-            if (r < 0) {
-                r = 0;
+            fade_left = 0x3200 - progress;
+            if (fade_left < 0) {
+                fade_left = 0;
             }
-            s->alpha1[i] = (w->amax1 * r) / 3584;
+            s->alpha1[i] = (w->amax1 * fade_left) / 3584;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = 0;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        tilt_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

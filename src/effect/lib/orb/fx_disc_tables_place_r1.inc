@@ -42,28 +42,28 @@ typedef struct FxDiscTablesPlaceR1TabView {
 static void fx_disc_tables_place_r1(void* unused, FxDiscTablesPlaceR1Work* w, FxDiscTablesPlaceR1Scratch* s)
 {
     FxDiscTablesPlaceR1TabView* v = (FxDiscTablesPlaceR1TabView*)w;
-    f32 fz;
-    f32 fy;
-    f32 f1;
-    f32 ra;
-    f32 rb;
+    f32 ring_a;
+    f32 ring_b;
+    f32 warp;
+    f32 rad_a;
+    f32 rad_b;
     s32 i;
-    s32 a;
+    s32 angle;
     s32 j;
     s32 k;
-    s32 b;
-    s32 a3;
-    s32 t;
-    s32 a0;
+    s32 warped_angle;
+    s32 warp_seed;
+    s32 progress;
+    s32 spin_base;
 
-    t = v->prog;
-    ra = (v->ra * (f32)t) / 16384.0f;
-    rb = (v->rb * (f32)t) / 16384.0f;
-    a0 = v->spin * v->frame;
+    progress = v->prog;
+    rad_a = (v->ra * (f32)progress) / 16384.0f;
+    rad_b = (v->rb * (f32)progress) / 16384.0f;
+    spin_base = v->spin * v->frame;
     if (v->stage >= 5) {
         if (v->frame % 2 != 0) {
-            ra *= 1.05f;
-            rb *= 1.05f;
+            rad_a *= 1.05f;
+            rad_b *= 1.05f;
         }
     }
     for (i = 0; i < 17; i++) {
@@ -74,17 +74,17 @@ static void fx_disc_tables_place_r1(void* unused, FxDiscTablesPlaceR1Work* w, Fx
         }
     }
     for (j = 0; j < 16; j++) {
-        a3 = a0 + j * 0x2453;
-        fz = ra * (f32)(j + 1) / 16.0f;
-        fy = rb * (f32)(j + 1) / 16.0f;
+        warp_seed = spin_base + j * 0x2453;
+        ring_a = rad_a * (f32)(j + 1) / 16.0f;
+        ring_b = rad_b * (f32)(j + 1) / 16.0f;
         for (k = 0; k <= 32; k++) {
-            a = (k * 0x10000) / 32;
-            f1 = 16384.0f * math_sin(a3);
-            b = (s32)((f32)a + f1);
-            w->ta[j][k] = fz * math_sin(a + 0x4000);
-            w->tb[j][k] = fz * math_sin(a);
-            w->tc[j][k] = fy * math_sin(b + 0x4000);
-            w->td[j][k] = fy * math_sin(b);
+            angle = (k * 0x10000) / 32;
+            warp = 16384.0f * math_sin(warp_seed);
+            warped_angle = (s32)((f32)angle + warp);
+            w->ta[j][k] = ring_a * math_sin(angle + 0x4000);
+            w->tb[j][k] = ring_a * math_sin(angle);
+            w->tc[j][k] = ring_b * math_sin(warped_angle + 0x4000);
+            w->td[j][k] = ring_b * math_sin(warped_angle);
         }
     }
     s->k440 = 0.0f;

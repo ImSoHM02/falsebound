@@ -7,57 +7,57 @@
  */
 static void fx_chain_place(void* unused, FxChainWork* w, FxChainScratch* s)
 {
-    Vec d;
+    Vec path;
     f32 k;
     s32 n;
     s32 i;
-    s32 k2;
-    s32 p;
-    s32 u;
+    s32 layer;
+    s32 progress;
+    s32 grow_prog;
     s32 j;
-    s32 t;
-    s32 m;
+    s32 raw_prog;
+    s32 fade_left;
 
     n = w->count;
     k = 16384.0f;
     for (i = 0; i < n; i++) {
-        PSVECSubtract(&w->to, &w->from[i], &d);
+        PSVECSubtract(&w->to, &w->from[i], &path);
         for (j = 0; j < 16; j++) {
-            t = w->prog[i][j];
-            p = t;
-            u = t - 0x4000;
-            if (t > 0x4000) {
-                p = 0x4000;
-            } else if (t <= 0) {
-                p = 0;
+            raw_prog = w->prog[i][j];
+            progress = raw_prog;
+            grow_prog = raw_prog - 0x4000;
+            if (raw_prog > 0x4000) {
+                progress = 0x4000;
+            } else if (raw_prog <= 0) {
+                progress = 0;
             }
-            if (u > 0x4000) {
-                u = 0x4000;
-            } else if (u <= 0) {
-                u = 0;
+            if (grow_prog > 0x4000) {
+                grow_prog = 0x4000;
+            } else if (grow_prog <= 0) {
+                grow_prog = 0;
             }
-            s->pts[i][j].x = w->from[i].x + (d.x * (f32)p) / k;
-            s->pts[i][j].y = w->from[i].y + (d.y * (f32)p) / k;
-            s->pts[i][j].z = w->from[i].z + (d.z * (f32)p) / k;
-            for (k2 = 0; k2 < 2; k2++) {
-                if (p < 0x4000) {
-                    s->size[i][j][k2] = w->width[k2] * w->taper[j];
+            s->pts[i][j].x = w->from[i].x + (path.x * (f32)progress) / k;
+            s->pts[i][j].y = w->from[i].y + (path.y * (f32)progress) / k;
+            s->pts[i][j].z = w->from[i].z + (path.z * (f32)progress) / k;
+            for (layer = 0; layer < 2; layer++) {
+                if (progress < 0x4000) {
+                    s->size[i][j][layer] = w->width[layer] * w->taper[j];
                 } else {
-                    s->size[i][j][k2] = w->width[k2] * w->taper[j] * (1.0f + (w->grow * (f32)u) / 16384.0f);
+                    s->size[i][j][layer] = w->width[layer] * w->taper[j] * (1.0f + (w->grow * (f32)grow_prog) / 16384.0f);
                 }
                 if (w->step % 2 != 0) {
-                    s->size[i][j][k2] *= 1.1f;
+                    s->size[i][j][layer] *= 1.1f;
                 }
             }
-            m = 0x4000 - u;
-            if (u < 0x3000) {
+            fade_left = 0x4000 - grow_prog;
+            if (grow_prog < 0x3000) {
                 s->col[i][j][0] = w->col[j][0];
                 s->col[i][j][1] = w->col[j][1];
                 s->col[i][j][2] = w->col[j][2];
             } else {
-                s->col[i][j][0] = w->col[j][0] * m / 4096;
-                s->col[i][j][1] = w->col[j][1] * m / 4096;
-                s->col[i][j][2] = w->col[j][2] * m / 4096;
+                s->col[i][j][0] = w->col[j][0] * fade_left / 4096;
+                s->col[i][j][1] = w->col[j][1] * fade_left / 4096;
+                s->col[i][j][2] = w->col[j][2] * fade_left / 4096;
             }
         }
     }

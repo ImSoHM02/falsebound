@@ -31,29 +31,29 @@ typedef struct FxRings2PairPlaceR1Scratch {
 static void fx_rings2_pair_place_r1(void* unused, FxRings2PairPlaceR1Work* w, FxRings2PairPlaceR1Scratch* s)
 {
     s32 idx = w->idx;
-    s32 base = 0;
-    f32 r;
+    s32 phase = 0;
+    f32 radius;
     s32 j;
     s32 k;
-    s32 t;
+    s32 angle;
     f32 mul = 1.0f;
 
     if (w->frame % 2 != 0) {
-        base = w->odd_base;
+        phase = w->odd_base;
         mul = w->odd_mul;
     }
     w->org = s->end;
-    r = (w->kA * (f32)w->tab[idx]) / 16384.0f;
+    radius = (w->kA * (f32)w->tab[idx]) / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {
-            r = r * w->k20C;
-            s->rad = r;
+            radius = radius * w->k20C;
+            s->rad = radius;
         }
-        r = r * mul;
+        radius = radius * mul;
         for (k = 0; k <= 16; k++) {
-            t = base + (k * 0x10000) / 16;
-            s->x[j][k] = r * math_sin(t);
-            s->z[j][k] = r * math_sin(t + 0x4000);
+            angle = phase + (k * 0x10000) / 16;
+            s->x[j][k] = radius * math_sin(angle);
+            s->z[j][k] = radius * math_sin(angle + 0x4000);
         }
     }
 }

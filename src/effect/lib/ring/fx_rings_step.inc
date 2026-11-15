@@ -8,10 +8,10 @@
  */
 static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
 {
-    FxQuadT q;
-    Mtx mv;
+    FxQuadT quad;
+    Mtx model_view;
     Mtx view;
-    Mtx rot;
+    Mtx model_mtx;
     Vec corner[4];
     f32 depth[4];
     s32 n;
@@ -27,11 +27,11 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
     f32 oy;
     f32 pox;
     f32 poy;
-    f32 ang;
+    f32 angle;
     f32 rate;
     f32 u1;
     f32 u0;
-    f32 t;
+    f32 trig;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -63,27 +63,27 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
             n = ring->segs;
         }
         rate = 90.0f / n;
-        math_mtx_euler(rot, &ring->rot);
-        math_mtx_translate_apply(rot, &ring->pos);
-        PSMTXConcat(view, rot, mv);
-        q.q.hdr.flags = 0x886;
-        q.q.hdr.count_m1 = 3;
-        q.q.hdr.tag = 0x78;
-        q.q.hdr.tex_layers = 0;
-        q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-        q.q.hdr.next = NULL;
-        prim_set_blend_mode(&q.q.hdr, 1);
-        prim_set_mtx(&q.q.hdr, 1);
+        math_mtx_euler(model_mtx, &ring->rot);
+        math_mtx_translate_apply(model_mtx, &ring->pos);
+        PSMTXConcat(view, model_mtx, model_view);
+        quad.q.hdr.flags = 0x886;
+        quad.q.hdr.count_m1 = 3;
+        quad.q.hdr.tag = 0x78;
+        quad.q.hdr.tex_layers = 0;
+        quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.q.hdr.next = NULL;
+        prim_set_blend_mode(&quad.q.hdr, 1);
+        prim_set_mtx(&quad.q.hdr, 1);
         if (ring->flags & 1) {
-            q.q.hdr.flags |= 0x40000;
+            quad.q.hdr.flags |= 0x40000;
         }
-        q.q.v[0].color = q.q.v[1].color = ring->color_a;
-        q.q.v[2].color = q.q.v[3].color = ring->color_b;
+        quad.q.v[0].color = quad.q.v[1].color = ring->color_a;
+        quad.q.v[2].color = quad.q.v[3].color = ring->color_b;
         if (ring->life < 8 && !(ring->flags & 0x40)) {
-            q.q.v[0].color.a = q.q.v[1].color.a = (ring->color_a.a >> 3) * ring->life;
-            q.q.v[2].color.a = q.q.v[3].color.a = (ring->color_b.a >> 3) * ring->life;
+            quad.q.v[0].color.a = quad.q.v[1].color.a = (ring->color_a.a >> 3) * ring->life;
+            quad.q.v[2].color.a = quad.q.v[3].color.a = (ring->color_b.a >> 3) * ring->life;
         }
-        prim_set_tex(&q.q.hdr, ring->tex, 0, 1, 0, 1, 1);
+        prim_set_tex(&quad.q.hdr, ring->tex, 0, 1, 0, 1, 1);
         pix = ring->inner * (f32)cos(0.0);
         piy = ring->outer * (f32)cos(0.0);
         pox = ring->inner * (f32)sin(0.0);
@@ -96,39 +96,39 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
             oy = poy;
             u0 = (j - 1) * ring->du;
             u1 = u0 + ring->du;
-            ang = 3.1415927f * (rate * j) / 180.0f;
+            angle = 3.1415927f * (rate * j) / 180.0f;
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
                 uv.u = u0;
-                q.q.v[0].uv = uv;
+                quad.q.v[0].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
                 uv.u = u1;
-                q.q.v[1].uv = uv;
+                quad.q.v[1].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 1.0f };
 
                 uv.u = u1;
-                q.q.v[2].uv = uv;
+                quad.q.v[2].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 1.0f };
 
                 uv.u = u0;
-                q.q.v[3].uv = uv;
+                quad.q.v[3].uv = uv;
             }
-            t = cos(ang);
-            pix = ring->inner * t;
-            t = cos(ang);
-            piy = ring->outer * t;
-            t = sin(ang);
-            pox = ring->inner * t;
-            t = sin(ang);
-            poy = ring->outer * t;
+            trig = cos(angle);
+            pix = ring->inner * trig;
+            trig = cos(angle);
+            piy = ring->outer * trig;
+            trig = sin(angle);
+            pox = ring->inner * trig;
+            trig = sin(angle);
+            poy = ring->outer * trig;
             corner[0].x = ix;
             corner[0].y = 0.0f;
             corner[0].z = ox;
@@ -141,8 +141,8 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
             corner[3].x = iy;
             corner[3].y = 0.0f;
             corner[3].z = oy;
-            if (math_prim_to_view(corner, mv, &q.q.hdr, depth) != 0) {
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
+            if (math_prim_to_view(corner, model_view, &quad.q.hdr, depth) != 0) {
+                gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }

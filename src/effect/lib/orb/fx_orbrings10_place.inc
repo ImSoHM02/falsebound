@@ -41,46 +41,46 @@ typedef struct FxOrbRings10Scratch {
 
 static void fx_orbrings10_place(void* unused, FxOrbRings10Work* w, FxOrbRings10Scratch* s)
 {
-    Vec off;
-    s32 q;
+    Vec offset;
+    s32 progress;
     s32 i;
     s32 j;
-    s32 u;
-    s32 t;
+    s32 angle;
+    s32 shift_angle;
     s32 base = w->spin * w->frame;
-    s32 c = 0x5423;
-    s32 al = (w->amax * w->k98) / 16384;
-    f32 r;
+    s32 size_seed = 0x5423;
+    s32 alpha_full = (w->amax * w->k98) / 16384;
+    f32 radius;
     f32 y;
-    f32 d = (w->kB4 * (f32)w->kB8) / 16384.0f;
+    f32 shift = (w->kB4 * (f32)w->kB8) / 16384.0f;
 
     for (i = 0; i < 10; i++) {
-        q = w->prog[i];
-        if (q < 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        progress = w->prog[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = w->k1C4 + ((f32)q * (w->k1C8 + (f32)fx_fabs(w->k1CC * math_sin(c)))) / 16384.0f;
-        t = w->kAC + (w->kA0 * q) / 16384;
-        y = (w->k154 * (f32)q) / 16384.0f;
-        off.x = d * math_sin(t);
-        off.y = 0.0f;
-        off.z = d * math_sin(t + 0x4000);
+        radius = w->k1C4 + ((f32)progress * (w->k1C8 + (f32)fx_fabs(w->k1CC * math_sin(size_seed)))) / 16384.0f;
+        shift_angle = w->kAC + (w->kA0 * progress) / 16384;
+        y = (w->k154 * (f32)progress) / 16384.0f;
+        offset.x = shift * math_sin(shift_angle);
+        offset.y = 0.0f;
+        offset.z = shift * math_sin(shift_angle + 0x4000);
         for (j = 0; j < 10; j++) {
-            u = base + (j * 0x10000) / 10;
-            s->pos[i][j].x = r * math_sin(u);
+            angle = base + (j * 0x10000) / 10;
+            s->pos[i][j].x = radius * math_sin(angle);
             s->pos[i][j].y = y;
-            s->pos[i][j].z = r * math_sin(u + 0x4000);
-            PSVECAdd(&off, &s->pos[i][j], &s->pos[i][j]);
+            s->pos[i][j].z = radius * math_sin(angle + 0x4000);
+            PSVECAdd(&offset, &s->pos[i][j], &s->pos[i][j]);
             PSVECAdd(&w->pos, &s->pos[i][j], &s->pos[i][j]);
-            s->size[i][j] = w->k1D0 + ((f32)q * (w->k1D4 + (f32)fx_fabs(w->k1D8 * math_sin(c)))) / 16384.0f;
-            c += 0x5853;
+            s->size[i][j] = w->k1D0 + ((f32)progress * (w->k1D4 + (f32)fx_fabs(w->k1D8 * math_sin(size_seed)))) / 16384.0f;
+            size_seed += 0x5853;
         }
-        if (q < 0x3000) {
-            s->alpha[i] = al;
+        if (progress < 0x3000) {
+            s->alpha[i] = alpha_full;
         } else {
-            s->alpha[i] = (al * (0x4000 - q)) / 4096;
+            s->alpha[i] = (alpha_full * (0x4000 - progress)) / 4096;
         }
     }
 }

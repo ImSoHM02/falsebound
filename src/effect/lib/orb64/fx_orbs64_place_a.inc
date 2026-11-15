@@ -8,46 +8,46 @@
 static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
 {
     s32 i;
-    s32 a = 0x4863;
+    s32 shape_seed = 0x4863;
     f32 zero = 0.0f;
-    f32 r;
-    f32 h;
-    f64 cs;
-    s32 t;
-    s32 b = 0x3356;
-    s32 c = 0x5423;
-    f32 cx;
-    f32 k;
+    f32 tmp;
+    f32 lift;
+    f64 wobble;
+    s32 progress;
+    s32 turn_seed = 0x3356;
+    s32 size_seed = 0x5423;
+    f32 flat;
+    f32 tmp2;
 
     for (i = 0; i < 64; i++) {
-        t = w->prog1[i];
-        if (t <= 0) {
-            t = 0;
+        progress = w->prog1[i];
+        if (progress <= 0) {
+            progress = 0;
             w->org1[i] = s->org;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        r = w->r1a + w->r1b * math_sin(a);
-        k = math_sin(t);
-        h = fx_fabs(k * r);
-        r = w->r1b * math_sin(t);
-        k = math_sin(a);
-        k = k * r;
-        cx = w->r1c + k;
-        cs = __fabs(w->r1f * math_sin(c));
-        r = math_sin(t);
-        r = r * (w->r1e + (f32)cs);
-        s->scale1[i] = w->r1d + r;
-        s->pos1[i].x = cx * math_sin(b);
-        s->pos1[i].y = h;
-        s->pos1[i].z = cx * math_sin(b + 0x4000);
-        s->trail1[i].x = 1.2f * (cx * math_sin(b + 0x4853));
-        s->trail1[i].y = 1.2f * h;
-        s->trail1[i].z = 1.2f * (cx * math_sin(b + 0x8853));
-        if (t < 0x2000) {
+        tmp = w->r1a + w->r1b * math_sin(shape_seed);
+        tmp2 = math_sin(progress);
+        lift = fx_fabs(tmp2 * tmp);
+        tmp = w->r1b * math_sin(progress);
+        tmp2 = math_sin(shape_seed);
+        tmp2 = tmp2 * tmp;
+        flat = w->r1c + tmp2;
+        wobble = __fabs(w->r1f * math_sin(size_seed));
+        tmp = math_sin(progress);
+        tmp = tmp * (w->r1e + (f32)wobble);
+        s->scale1[i] = w->r1d + tmp;
+        s->pos1[i].x = flat * math_sin(turn_seed);
+        s->pos1[i].y = lift;
+        s->pos1[i].z = flat * math_sin(turn_seed + 0x4000);
+        s->trail1[i].x = 1.2f * (flat * math_sin(turn_seed + 0x4853));
+        s->trail1[i].y = 1.2f * lift;
+        s->trail1[i].z = 1.2f * (flat * math_sin(turn_seed + 0x8853));
+        if (progress < 0x2000) {
             s->alpha1[i] = w->col1[3];
         } else {
-            s->alpha1[i] = w->col1[3] * (0x4000 - t) / 8192;
+            s->alpha1[i] = w->col1[3] * (0x4000 - progress) / 8192;
         }
         if (w->flick1 != zero) {
             if (w->frame % 2 != 0) {
@@ -55,8 +55,8 @@ static void fx_orbs64_place_a(void* unused, FxOrb64Work* w, FxOrb64Scratch* s)
                 s->alpha1[i] *= 0.7f;
             }
         }
-        c += 0x4853;
-        a += 0x3358;
-        b += 0x5358;
+        size_seed += 0x4853;
+        shape_seed += 0x3358;
+        turn_seed += 0x5358;
     }
 }
