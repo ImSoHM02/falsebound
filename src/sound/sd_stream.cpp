@@ -126,6 +126,7 @@ int sd_event_post(int stream, int id, int code, u32 flags)
     return 1;
 }
 
+// Frees the lowest-priority, oldest group voice when all 64 voices are in use.
 static inline void snd_stream_room(void)
 {
     int best;
@@ -160,6 +161,7 @@ static inline void snd_stream_room(void)
     }
 }
 
+// Sets state bit 0x20 on the streams in mask and on their voices.
 static inline void snd_stream_mark(u32 mask)
 {
     int en = OSDisableInterrupts();
@@ -379,6 +381,7 @@ static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
     OSRestoreInterrupts(en);
 }
 
+// Resumes the paused streams in mask (-1: every paused stream) and restarts them.
 static inline void resumePaused(u32 mask)
 {
     int en = OSDisableInterrupts();

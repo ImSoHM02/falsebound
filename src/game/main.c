@@ -31,6 +31,7 @@ static const GXColor overlay_color = { 0x80, 0x80, 0x80, 0x00 };
 static const DrawQuadTex snapshot_tex0 = { { 0x80, 0x80, 0x80, 0x80 }, 0.0f, 0.0f };
 static const DrawQuadUV snapshot_uv1 = { 1.0f, 1.0f };
 
+/* Colour of the AUTOBLUR overlay quad for a debug level: alpha level * 8 + 0x30. */
 static inline GXColor overlay_color_for(int level) {
     GXColor color = overlay_color;
     color.a = level * 8 + 0x30;
@@ -61,6 +62,7 @@ static inline void draw_snapshot_quad(void) {
     gfx_draw_prim((GfxPrim*)&q);
 }
 
+/* Entry point: game start-up, then the frame loop (soft reset, disc error and pause screens, one logic tick and the 3D and HUD passes, frame wait). Never returns. */
 void main(void) {
     volatile int snapshot_valid = 0; /* the previous frame was captured into the snapshot texture */
     volatile int disc_error = 0;     /* the disc error screen is up (sound paused) */
