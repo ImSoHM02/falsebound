@@ -156,6 +156,7 @@ u32 evt_texture_mrg_offsets[10] = {
     0x0012C200, 0x001D5140,
 };
 
+/* Starts the script whose id is `id`. Returns 0 when no script has that id. */
 int evt_start_id(u32 id)
 {
     int i;
@@ -171,6 +172,7 @@ int evt_start_id(u32 id)
     return evt_start(i);
 }
 
+/* Starts script `index` (a negative index plays entry 0). Returns 0 when the index is out of range. */
 int evt_start(int index)
 {
     EvtState* g = &evt_state;
@@ -227,6 +229,7 @@ int evt_start(int index)
     return evt_run();
 }
 
+/* Stops the script. Returns 1 when one was running. */
 int evt_stop(void)
 {
     if (evt_state.pc == NULL) {
@@ -236,6 +239,7 @@ int evt_stop(void)
     return 1;
 }
 
+/* Runs the script's commands until one waits or the script ends. */
 int evt_run(void)
 {
     EvtState* g = &evt_state;
@@ -262,6 +266,7 @@ int evt_run(void)
     }
 }
 
+/* Command 0, load: a model slot, a member of Model/SCENE.MRG into the scene arena, an image group or an effect module. */
 u8* evt_cmd_load(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -397,6 +402,7 @@ u8* evt_cmd_load(u8* pc, int* wait)
     return pc + 4;
 }
 
+/* Command 1, unload: empties a model slot or releases an image group. */
 u8* evt_cmd_unload(u8* pc, int* wait)
 {
     u8 a = EVT_U8(pc, 0);
@@ -420,6 +426,7 @@ u8* evt_cmd_unload(u8* pc, int* wait)
     return next;
 }
 
+/* Command 2, wait: one frame, loads, curtain, picture, window, button A, model animation, n frames or the portrait window closing. */
 u8* evt_cmd_wait(u8* pc, int* wait)
 {
     int i;
@@ -571,6 +578,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
     return pc;
 }
 
+/* Command 3, picture: shows an image in a picture slot, or puts a model slot in the scene's draw list. */
 u8* evt_cmd_picture(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -607,6 +615,7 @@ u8* evt_cmd_picture(u8* pc, int* wait)
     return next;
 }
 
+/* Command 4, anim: plays, cross-fades or sets the default animation of a model slot. */
 u8* evt_cmd_anim(u8* pc, int* wait)
 {
     int slot = EVT_NEXT8(pc);
@@ -636,6 +645,7 @@ u8* evt_cmd_anim(u8* pc, int* wait)
     return pc;
 }
 
+/* Command 5, joint mask: turns one joint bit (or all) of a model slot on or off. */
 u8* evt_cmd_joint_mask(u8* pc, int* wait)
 {
     int idx;
@@ -668,6 +678,7 @@ u8* evt_cmd_joint_mask(u8* pc, int* wait)
     return next;
 }
 
+/* Command 6, camera: starts the camera animation of a model slot. */
 u8* evt_cmd_camera(u8* pc, int* wait)
 {
     u8 a = *pc++;
@@ -678,6 +689,7 @@ u8* evt_cmd_camera(u8* pc, int* wait)
     return pc;
 }
 
+/* Command 7, effect: starts an effect at a place, or stops one place (or all) with arg 0xFF. */
 u8* evt_cmd_effect(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -720,6 +732,7 @@ u8* evt_cmd_effect(u8* pc, int* wait)
     return pc + 8;
 }
 
+/* Command 8, talk: shows a message and a face in a window. */
 u8* evt_cmd_talk(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -768,6 +781,7 @@ u8* evt_cmd_talk(u8* pc, int* wait)
     return pc + 4;
 }
 
+/* Command 9, window: sets a window's flags, colour and position. */
 u8* evt_cmd_window(u8* pc, int* wait)
 {
     u8 cg;
@@ -844,6 +858,7 @@ u8* evt_cmd_window(u8* pc, int* wait)
     return pc + 9;
 }
 
+/* Command 10: the curtain alpha and its goal. */
 u8* evt_cmd_curtain_alpha(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -860,6 +875,7 @@ u8* evt_cmd_curtain_alpha(u8* pc, int* wait)
     return next;
 }
 
+/* Command 11: the curtain colour. */
 u8* evt_cmd_curtain_color(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -876,6 +892,7 @@ u8* evt_cmd_curtain_color(u8* pc, int* wait)
     return next;
 }
 
+/* Command 12: a picture's alpha and its goal. */
 u8* evt_cmd_picture_alpha(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -892,6 +909,7 @@ u8* evt_cmd_picture_alpha(u8* pc, int* wait)
     return next;
 }
 
+/* Command 13: plays a sound. */
 u8* evt_cmd_sound(u8* pc, int* wait)
 {
     u16 id = EVT_U16(pc, 0);
@@ -901,6 +919,7 @@ u8* evt_cmd_sound(u8* pc, int* wait)
     return pc + 2;
 }
 
+/* Command 14: fades a sound's volume over time, optionally stopping it at the end. */
 u8* evt_cmd_sound_fade(u8* pc, int* wait)
 {
     int vol = EVT_U8(pc, 0);
@@ -913,6 +932,7 @@ u8* evt_cmd_sound_fade(u8* pc, int* wait)
     return pc + 6;
 }
 
+/* Command 15: jumps to an offset in the command block. */
 u8* evt_cmd_jump(u8* pc, int* wait)
 {
     u8* next = evt_commands + EVT_U16(pc, 0);
@@ -921,6 +941,7 @@ u8* evt_cmd_jump(u8* pc, int* wait)
     return next;
 }
 
+/* Command 16: calls a subroutine; a fifth nested call is skipped. */
 u8* evt_cmd_call(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -937,6 +958,7 @@ u8* evt_cmd_call(u8* pc, int* wait)
     return next;
 }
 
+/* Command 17: returns from a call; outside a call it does nothing. */
 u8* evt_cmd_return(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -949,12 +971,14 @@ u8* evt_cmd_return(u8* pc, int* wait)
     return pc;
 }
 
+/* Command 18: ends the script. */
 u8* evt_cmd_end(u8* pc, int* wait)
 {
     *wait = 3;
     return pc;
 }
 
+/* Command 19: stores a mark that nothing reads. */
 u8* evt_cmd_mark(u8* pc, int* wait)
 {
     evt_state.mark = evt_commands + EVT_U16(pc, 0);
@@ -962,6 +986,7 @@ u8* evt_cmd_mark(u8* pc, int* wait)
     return pc + 2;
 }
 
+/* Command 20: sets the flag that skips the shadow pre-pass. */
 u8* evt_cmd_no_shadow(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -972,6 +997,7 @@ u8* evt_cmd_no_shadow(u8* pc, int* wait)
     return next;
 }
 
+/* Per-frame update: fades the curtains, pictures and window faces and texts, steps the models and runs the sound cues. Always returns 0. */
 int evt_update(void)
 {
     EvtState* g = &evt_state;
@@ -1062,6 +1088,7 @@ int evt_update(void)
     return 0;
 }
 
+/* Plays the sound cues due at the current age of started effect i (EvtState.model[i]). */
 int evt_run_cues(int i)
 {
     EvtModel* m = &evt_state.model[i];
@@ -1092,6 +1119,7 @@ int evt_run_cues(int i)
     return 0;
 }
 
+/* 3D pass: the scene's lights and the models the script put on screen. Returns 0 when no script runs. */
 int evt_draw_3d(void)
 {
     EvtState* g = &evt_state;
@@ -1201,6 +1229,7 @@ int evt_draw_3d(void)
     return 1;
 }
 
+/* 2D pass: curtains, pictures and windows. Returns 0 when no script runs. */
 int evt_draw_2d(void)
 {
     EvtState* g;
@@ -1303,6 +1332,7 @@ int evt_draw_2d(void)
     return 1;
 }
 
+/* Draws a message word-wrapped to 40 glyphs a line; framed draws it left aligned, else centred. */
 void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
 {
     u16 punct[0x100];
@@ -1385,6 +1415,7 @@ void evt_draw_msg_wrapped(int framed, int msg, GXColor* color, f32 x, f32 y)
     }
 }
 
+/* Draws a message on one line; framed draws it left aligned, else centred. */
 void evt_draw_msg_line(int framed, int msg, GXColor* color, f32 x, f32 y)
 {
     u16 buf[0x100];
@@ -1397,6 +1428,7 @@ void evt_draw_msg_line(int framed, int msg, GXColor* color, f32 x, f32 y)
     }
 }
 
+/* Draws a left-aligned line with a dark shadow, squeezed to fit 440 pixels. */
 int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
@@ -1421,6 +1453,7 @@ int evt_draw_codes_left(int count, u16* codes, GXColor* color, f32 x, f32 y, f32
     return 1;
 }
 
+/* Draws glyphs centred at x with a dark shadow. Returns 0 when there is nothing to draw. */
 int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     GXColor shadow2;
@@ -1443,6 +1476,7 @@ int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, 
     return 1;
 }
 
+/* Draws part of an asset image centred at (x, y); a negative source rectangle takes the whole image. */
 int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color)
 {
     TplDescriptor* tex = asset_get_image(kind, sub, index);
@@ -1502,6 +1536,7 @@ int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h,
     return 1;
 }
 
+/* Fills the whole 640 by 480 screen with an RGBA colour. */
 void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
 {
     DrawRect r;
@@ -1531,11 +1566,13 @@ void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h)
     gfx_draw_prim((GfxPrim*) &r);
 }
 
+/* Whether a script runs. */
 int evt_is_running(void)
 {
     return evt_state.pc != NULL;
 }
 
+/* Whether a script runs with its no-shadow flag set. */
 int evt_no_shadow(void)
 {
     if (evt_state.pc == NULL) {
@@ -1544,6 +1581,7 @@ int evt_no_shadow(void)
     return evt_state.no_shadow != 0;
 }
 
+/* Shows message text with a portrait face in window slot 0..2; another slot clears all windows. Returns 0 when no script runs. */
 int evt_talk(int slot, int text, int kind, int face, int wide)
 {
     EvtState* g = &evt_state;
@@ -1592,6 +1630,7 @@ int evt_talk(int slot, int text, int kind, int face, int wide)
     return 1;
 }
 
+/* Whether a script runs and window sel (16 or more: any) is still showing or fading something. */
 int evt_window_busy(int sel)
 {
     EvtState* g = &evt_state;
@@ -1624,6 +1663,7 @@ int evt_window_busy(int sel)
     return busy;
 }
 
+/* Whether a script runs and the selected window is a portrait window. */
 int evt_portrait_selected(void)
 {
     if (evt_state.pc == NULL) {
