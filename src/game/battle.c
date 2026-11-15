@@ -1589,8 +1589,8 @@ void battle_turn_step(s32 side, s32 mon)
     s32 dx;
     s32 dy;
     s32 stick;
-    u32 lk;
-    s32 ms;
+    u32 ally;
+    s32 user_slot;
     SkillSlot* ent;
     s32 t;
     s32 cur;
@@ -1598,7 +1598,7 @@ void battle_turn_step(s32 side, s32 mon)
     s32 all;
     s32 mask;
     s32 tside;
-    s32 bit;
+    s32 target_bit;
 
 #ifdef TARGET_PC
     /* A side handed to the computer while inside a command sub-menu (8 cards, 0x13-0x16 targets, 0x7D/0x7E info) would wait there
@@ -1757,11 +1757,11 @@ void battle_turn_step(s32 side, s32 mon)
             if (pressed & PAD_BUTTON_X) {
                 v = 2;
             select_target:
-                if (!(b->phase_scratch & (bit = (1 << v) << (tside * 8)))) {
+                if (!(b->phase_scratch & (target_bit = (1 << v) << (tside * 8)))) {
                     snd_play(SE_ERROR);
                     return;
                 }
-                b->targets = bit;
+                b->targets = target_bit;
                 b->phase = b->next_phase;
                 snd_play(SE_DECIDE);
                 return;
@@ -1810,9 +1810,9 @@ void battle_turn_step(s32 side, s32 mon)
                 s32 sel;
                 s32 s;
                 s32 m;
-                ms = battle_mon_model_slot(side, mon);
+                user_slot = battle_mon_model_slot(side, mon);
                 sel = b->targets;
-                model_play_set(ms, 1);
+                model_play_set(user_slot, 1);
                 b->fx_slot = effect_start_simple(0, MON_FX_B(bm->slot->id), 0, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->roll_mask = 0;
@@ -1979,9 +1979,9 @@ void battle_turn_step(s32 side, s32 mon)
                     s32 all;
                     s32 s;
                     s32 m;
-                    ms = battle_mon_model_slot(side, mon);
+                    user_slot = battle_mon_model_slot(side, mon);
                     all = b->targets;
-                    model_play_set(ms, 3);
+                    model_play_set(user_slot, 3);
                     b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                     effect_set_delay(b->fx_slot, 1);
                     b->roll_mask = 0;
@@ -2021,10 +2021,10 @@ void battle_turn_step(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 battle_add_score(side, 0x64);
             }
-            lk = bm->f29.link_a;
-            if (lk < 3) {
-                v = bs->monster[lk].energy - 2;
-                bs->monster[lk].energy = EFFECT_MAX0(v);
+            ally = bm->f29.link_a;
+            if (ally < 3) {
+                v = bs->monster[ally].energy - 2;
+                bs->monster[ally].energy = EFFECT_MAX0(v);
                 battle_add_exp(side, bm->f29.link_a, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
@@ -2032,10 +2032,10 @@ void battle_turn_step(s32 side, s32 mon)
                 }
                 battle_queue_remove(side, bm->f29.link_a);
             }
-            lk = bm->f29.link_b;
-            if (lk < 3) {
-                v = bs->monster[lk].energy - 2;
-                bs->monster[lk].energy = EFFECT_MAX0(v);
+            ally = bm->f29.link_b;
+            if (ally < 3) {
+                v = bs->monster[ally].energy - 2;
+                bs->monster[ally].energy = EFFECT_MAX0(v);
                 battle_add_exp(side, bm->f29.link_b, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
@@ -2054,14 +2054,14 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = BATTLE_PHASE_SP_COMBO_FX;
         case BATTLE_PHASE_SP_COMBO_FX:
                 battle_mon_model_slot(side, mon);
-                lk = bm->f29.link_a;
+                ally = bm->f29.link_a;
                 mask = b->acting_latch | (b->acting_latch << 16);
-                if (lk < 3) {
-                    mask |= (1 << lk) << (side * 8);
+                if (ally < 3) {
+                    mask |= (1 << ally) << (side * 8);
                 }
-                lk = bm->f29.link_b;
-                if (lk < 3) {
-                    mask |= (1 << lk) << (side * 8);
+                ally = bm->f29.link_b;
+                if (ally < 3) {
+                    mask |= (1 << ally) << (side * 8);
                 }
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, mask);
                 effect_set_delay(b->fx_slot, 1);
@@ -2103,8 +2103,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = BATTLE_PHASE_SP_HEAL_FX;
         case BATTLE_PHASE_SP_HEAL_FX:
-                ms = battle_mon_model_slot(side, mon);
-                model_play_set(ms, 3);
+                user_slot = battle_mon_model_slot(side, mon);
+                model_play_set(user_slot, 3);
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SP_HEAL_RUN;
@@ -2151,9 +2151,9 @@ void battle_turn_step(s32 side, s32 mon)
             s32 all;
             s32 s;
             s32 m;
-            ms = battle_mon_model_slot(side, mon);
+            user_slot = battle_mon_model_slot(side, mon);
             all = b->targets;
-            model_play_set(ms, 3);
+            model_play_set(user_slot, 3);
             b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
             effect_set_delay(b->fx_slot, 1);
             b->roll_mask = 0;
@@ -2201,8 +2201,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = BATTLE_PHASE_SP_REVIVE_FX;
         case BATTLE_PHASE_SP_REVIVE_FX:
-                ms = battle_mon_model_slot(side, mon);
-                model_play_set(ms, 3);
+                user_slot = battle_mon_model_slot(side, mon);
+                model_play_set(user_slot, 3);
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SP_REVIVE_RUN;
@@ -2243,8 +2243,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = BATTLE_PHASE_SP_ATK_FX;
         case BATTLE_PHASE_SP_ATK_FX:
-                ms = battle_mon_model_slot(side, mon);
-                model_play_set(ms, 3);
+                user_slot = battle_mon_model_slot(side, mon);
+                model_play_set(user_slot, 3);
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SP_ATK_RUN;
@@ -2285,8 +2285,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = BATTLE_PHASE_SP_INITIATIVE_FX;
         case BATTLE_PHASE_SP_INITIATIVE_FX:
-                ms = battle_mon_model_slot(side, mon);
-                model_play_set(ms, 3);
+                user_slot = battle_mon_model_slot(side, mon);
+                model_play_set(user_slot, 3);
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SP_INITIATIVE_RUN;
@@ -2327,8 +2327,8 @@ void battle_turn_step(s32 side, s32 mon)
             if (effect_module_search(-1, -1, 1) == NULL) {
                 b->phase = BATTLE_PHASE_SP_ENERGY_FX;
         case BATTLE_PHASE_SP_ENERGY_FX:
-                ms = battle_mon_model_slot(side, mon);
-                model_play_set(ms, 3);
+                user_slot = battle_mon_model_slot(side, mon);
+                model_play_set(user_slot, 3);
                 b->fx_slot = effect_start_simple(1, def->fxm.w.fx_module, def->fxm.b.fx_arg, b->targets, b->acting_latch);
                 effect_set_delay(b->fx_slot, 1);
                 b->phase = BATTLE_PHASE_SP_ENERGY_RUN;
