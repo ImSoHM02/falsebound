@@ -266,7 +266,7 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
     s32 i;
     s32 j;
     s32 ret;
-    f32 r;
+    f32 ring_r;
     f32 zero;
     s32 ang;
 
@@ -339,9 +339,9 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
         if (i < 8) {
             w->alpha[i] = w->rgb[3];
         } else {
-            u8 a = w->rgb[3];
+            u8 shell_alpha = w->rgb[3];
 
-            w->alpha[i] = a - (s32)(a * (i - 8)) / 8;
+            w->alpha[i] = shell_alpha - (s32)(shell_alpha * (i - 8)) / 8;
         }
     }
     w->k2450 = 0x300;
@@ -358,20 +358,20 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
     w->c245c[2] = 0xFF;
     w->c245c[3] = 0x60;
     for (i = 0; i < 2; i++) {
-        r = 64.0f + 20.0f * (f32)i;
+        ring_r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[i][j].x = r * math_sin(ang);
+            w->tb1[i][j].x = ring_r * math_sin(ang);
             w->tb1[i][j].y = zero;
-            w->tb1[i][j].z = r * math_sin(ang + 0x4000);
+            w->tb1[i][j].z = ring_r * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->tb2[i][j].x = 1.3f * (r * math_sin(ang));
+                w->tb2[i][j].x = 1.3f * (ring_r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 1.3f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 1.3f * (ring_r * math_sin(ang + 0x4000));
             } else {
-                w->tb2[i][j].x = 0.7f * (r * math_sin(ang));
+                w->tb2[i][j].x = 0.7f * (ring_r * math_sin(ang));
                 w->tb2[i][j].y = 0.0f;
-                w->tb2[i][j].z = 0.7f * (r * math_sin(ang + 0x4000));
+                w->tb2[i][j].z = 0.7f * (ring_r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -457,8 +457,8 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     HSD_LightPointDesc desc;
     Z132BeamScratch sc;
-    Vec b;
-    Vec a;
+    Vec beam_b;
+    Vec beam_a;
     GfxOT* ot;
     s32 i;
     s32 k;
@@ -477,9 +477,9 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
     sc.len = PSVECMag(&w->dir);
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_a = w->src;
+    beam_b = w->dst;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -530,12 +530,12 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         PSVECSubtract(&w->lb[k], &w->la[k], &w->ld[k]);
         w->llen[k] = PSVECMag(&w->ld[k]);
         {
-            Vec b;
-            Vec a;
+            Vec beam_b;
+            Vec beam_a;
 
-            a = w->la[k];
-            b = w->lb[k];
-            fx_beam_aim(ctl, &a, &b);
+            beam_a = w->la[k];
+            beam_b = w->lb[k];
+            fx_beam_aim(ctl, &beam_a, &beam_b);
         }
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
@@ -713,26 +713,26 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space ends of the segment */
-    Vec a;
-    Vec b;
-    f32 wd;
-    f32 u0;
-    f32 u1;
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space ends of the segment */
+    Vec end_a;
+    Vec end_b;
+    f32 width;
+    f32 v_top;
+    f32 v_bot;
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    wd = w->k2458;
+    width = w->k2458;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -759,7 +759,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->tick % 2 != 0) {
-        wd = 0.3f * w->k2458;
+        width = 0.3f * w->k2458;
     }
     for (i = 0; i < 32; i++) {
         cr = w->c245c[0];
@@ -771,26 +771,26 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 8; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], ctl->view, vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->pts[i][k + 1], ctl->view, vp, zp);
-            pe[1] = *vp;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wd, wd);
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts[i][k], ctl->view, view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->pts[i][k + 1], ctl->view, view_out, depth_out);
+            seg_view[1] = *view_out;
+            end_b = seg_view[1];
+            end_a = seg_view[0];
+            fx_strip_quad(out, end_a, end_b, seg_depth, width, width);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
@@ -813,86 +813,86 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
 static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
 {
     s32 line = w->line;
-    s32 n;
-    s32 t28;
-    s32 t27;
-    s32 a;
+    s32 lap;
+    s32 turn_phase;
+    s32 turn_alt;
+    s32 angle;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 b1;
-    s32 b2;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 ang;
-    s32 q;
-    s32 p0;
-    s32 p;
-    f32 f;
-    f32 g;
-    f32 z;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 turn_base;
+    s32 lag_prog;
+    s32 head_prog;
+    s32 progress;
+    f32 tmp;
+    f32 spread;
+    f32 pt_z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        p0 = w->pb[i];
-        if (p0 < 0) {
-            p0 = 0;
-        } else if (p0 > 0x4000) {
-            p0 = 0x4000;
+        head_prog = w->pb[i];
+        if (head_prog < 0) {
+            head_prog = 0;
+        } else if (head_prog > 0x4000) {
+            head_prog = 0x4000;
         }
-        q = w->pb[i];
-        n = w->lapb[i];
-        t24 = i * 0x5863 + n * 0x863;
-        t23 = i * 0x2356 + n * 0x956;
-        t22 = i * 0x5423 + n * 0x623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
+        lag_prog = w->pb[i];
+        lap = w->lapb[i];
+        turn_seed = i * 0x5863 + lap * 0x863;
+        tilt_seed = i * 0x2356 + lap * 0x956;
+        wave_seed = i * 0x5423 + lap * 0x623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + tilt_seed % 0x3000;
         for (k = 0; k <= 8; k++) {
-            p = q;
-            if (q <= 0) {
-                p = 0;
-            } else if (q > 0x4000) {
-                p = 0x4000;
+            progress = lag_prog;
+            if (lag_prog <= 0) {
+                progress = 0;
+            } else if (lag_prog > 0x4000) {
+                progress = 0x4000;
             }
-            f = w->f2a0 * math_sin((s32)((f32)t22 + 1.8f * (f32)p));
-            b1 = p * 8;
-            v1 = (s32)(2816.0f * math_sin(t22 + b1));
-            b2 = p * 0x17;
-            v2 = (s32)(768.0f * math_sin(t22 + b2));
-            math_sin(t23 + b1 + 0x4000);
-            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
+            tmp = w->f2a0 * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
+            wave_ang1 = progress * 8;
+            wave_a = (s32)(2816.0f * math_sin(wave_seed + wave_ang1));
+            wave_ang2 = progress * 0x17;
+            wave_b = (s32)(768.0f * math_sin(wave_seed + wave_ang2));
+            math_sin(tilt_seed + wave_ang1 + 0x4000);
+            wave_c = (s32)(768.0f * math_sin(tilt_seed + wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (turn_phase <= 0x1000) {
+                turn_base = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn_base = turn_alt;
             } else {
-                ang = t24;
+                turn_base = turn_seed;
             }
-            a = ang + v1 + v2;
-            math_sin(a + 0x4000);
-            g = f * math_sin(a);
-            a = t23 + v1;
-            f = g * math_sin(v2 + a);
-            z = g * math_sin(v3 + a + 0x4000);
-            s->pts[i][k].x = f;
-            s->pts[i][k].y = (2.0f * w->llen[line] * (f32)p) / 16384.0f;
-            s->pts[i][k].z = z;
+            angle = turn_base + wave_a + wave_b;
+            math_sin(angle + 0x4000);
+            spread = tmp * math_sin(angle);
+            angle = tilt_seed + wave_a;
+            tmp = spread * math_sin(wave_b + angle);
+            pt_z = spread * math_sin(wave_c + angle + 0x4000);
+            s->pts[i][k].x = tmp;
+            s->pts[i][k].y = (2.0f * w->llen[line] * (f32)progress) / 16384.0f;
+            s->pts[i][k].z = pt_z;
             s->size[i][k] = 4.0f;
-            q -= w->span_b;
+            lag_prog -= w->span_b;
         }
-        if (p0 < 0x3000) {
+        if (head_prog < 0x3000) {
             s->alpha[i] = w->cs[3];
         } else {
-            s->alpha[i] = (w->cs[3] * (0x4000 - p0)) / 4096;
+            s->alpha[i] = (w->cs[3] * (0x4000 - head_prog)) / 4096;
         }
     }
 }
@@ -909,18 +909,18 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
     Vec out[4];
     Vec prev[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec pe[2]; /* view-space ends of the segment */
-    f32 zr[2];
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    Vec seg_view[2]; /* view-space ends of the segment */
+    f32 seg_depth[2];
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
     s32 line;
-    f32 wd;
-    f32 u0;
-    f32 u1;
+    f32 width;
+    f32 v_top;
+    f32 v_bot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -953,9 +953,9 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     line = w->line;
-    wd = w->f2a4;
+    width = w->f2a4;
     if (w->tick % 2 != 0) {
-        wd *= 0.5f;
+        width *= 0.5f;
     }
     for (i = 0; i < 32; i++) {
         cr = w->cs[0];
@@ -970,37 +970,37 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 8; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], w->lmtx[line], vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->pts[i][k + 1], w->lmtx[line], vp, zp);
-            pe[1] = *vp;
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts[i][k], w->lmtx[line], view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->pts[i][k + 1], w->lmtx[line], view_out, depth_out);
+            seg_view[1] = *view_out;
             if (k == 0) {
-                fx_strip_quad(out, pe[0], pe[1], zr, 0.0f, wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 0.0f, width);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else if (k + 1 == 8) {
-                fx_strip_quad(out, pe[0], pe[1], zr, wd, 0.0f);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width, 0.0f);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else {
-                fx_strip_quad(out, pe[0], pe[1], zr, wd, wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width, width);
                 q.v[0].pos = prev[3];
                 q.v[1].pos = prev[2];
                 q.v[2].pos = out[2];
@@ -1010,7 +1010,7 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }
@@ -1087,14 +1087,14 @@ static s32 fx_z132_col_init(Z132Ctl* ctl, s32 cmd, Z132Col* w)
 static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 {
     Z132ColScratch sc;
-    Z132ColScratch* sp;
-    Vec b;
-    Vec a;
+    Z132ColScratch* sc_ptr;
+    Vec beam_b;
+    Vec beam_a;
     s32 i;
     s32 k;
     s32 span;
 
-    sp = &sc;
+    sc_ptr = &sc;
     sc.a = w->p2C;
     sc.b = w->p38;
     ctl->pos = sc.a;
@@ -1103,23 +1103,23 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
     ctl->scale.z = 1.0f;
     PSVECSubtract(&sc.b, &sc.a, &sc.dir);
     sc.len = PSVECMag(&sc.dir);
-    a = sc.a;
-    b = sc.b;
-    fx_beam_aim(ctl, &a, &b);
+    beam_a = sc.a;
+    beam_b = sc.b;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     fx_beam_mtx(ctl);
     for (k = 0; k < 2; k++) {
-        w->la[k] = sp->a;
-        w->lb[k] = sp->b;
+        w->la[k] = sc_ptr->a;
+        w->lb[k] = sc_ptr->b;
         ctl->pos = w->la[k];
         PSVECSubtract(&w->lb[k], &w->la[k], &w->ld[k]);
         w->llen[k] = PSVECMag(&w->ld[k]);
         {
-            Vec b;
-            Vec a;
+            Vec beam_b;
+            Vec beam_a;
 
-            a = w->la[k];
-            b = w->lb[k];
-            fx_beam_aim(ctl, &a, &b);
+            beam_a = w->la[k];
+            beam_b = w->lb[k];
+            fx_beam_aim(ctl, &beam_a, &beam_b);
         }
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->lmtx[k]);
@@ -1174,19 +1174,19 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     FxQuad1C q;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pe[2]; /* view-space ends of the segment */
-    Vec a;
-    Vec b;
-    f32 wd;
-    f32 u0;
-    f32 u1;
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    f32 seg_depth[2];
+    Vec seg_view[2]; /* view-space ends of the segment */
+    Vec end_a;
+    Vec end_b;
+    f32 width;
+    f32 v_top;
+    f32 v_bot;
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -1218,9 +1218,9 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    wd = w->fe0;
+    width = w->fe0;
     if (w->frame % 2 != 0) {
-        wd *= 0.5f;
+        width *= 0.5f;
     }
     for (i = 0; i < 16; i++) {
         cr = w->ca[0];
@@ -1235,31 +1235,31 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 8; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->opts[i][k], ctl->view, vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->opts[i][k + 1], ctl->view, vp, zp);
-            pe[1] = *vp;
-            b = pe[1];
-            a = pe[0];
-            fx_strip_quad(out, a, b, zr, wd, wd);
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->opts[i][k], ctl->view, view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->opts[i][k + 1], ctl->view, view_out, depth_out);
+            seg_view[1] = *view_out;
+            end_b = seg_view[1];
+            end_a = seg_view[0];
+            fx_strip_quad(out, end_a, end_b, seg_depth, width, width);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }
@@ -1268,86 +1268,86 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 /* fx_strands32_place_z132 for the column: strand line 0 only, the height 1.2 times its length. */
 static void fx_strands32_place_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
-    s32 n;
-    s32 t28;
-    s32 t27;
-    s32 a;
+    s32 lap;
+    s32 turn_phase;
+    s32 turn_alt;
+    s32 angle;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 b1;
-    s32 b2;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 ang;
-    s32 q;
-    s32 p0;
-    s32 p;
-    f32 f;
-    f32 g;
-    f32 z;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 turn_base;
+    s32 lag_prog;
+    s32 head_prog;
+    s32 progress;
+    f32 tmp;
+    f32 spread;
+    f32 pt_z;
     Vec cam;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        p0 = w->pb[i];
-        if (p0 < 0) {
-            p0 = 0;
-        } else if (p0 > 0x4000) {
-            p0 = 0x4000;
+        head_prog = w->pb[i];
+        if (head_prog < 0) {
+            head_prog = 0;
+        } else if (head_prog > 0x4000) {
+            head_prog = 0x4000;
         }
-        q = w->pb[i];
-        n = w->lapb[i];
-        t24 = i * 0x5863 + n * 0x863;
-        t23 = i * 0x2356 + n * 0x956;
-        t22 = i * 0x5423 + n * 0x623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
+        lag_prog = w->pb[i];
+        lap = w->lapb[i];
+        turn_seed = i * 0x5863 + lap * 0x863;
+        tilt_seed = i * 0x2356 + lap * 0x956;
+        wave_seed = i * 0x5423 + lap * 0x623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + tilt_seed % 0x3000;
         for (k = 0; k <= 8; k++) {
-            p = q;
-            if (q <= 0) {
-                p = 0;
-            } else if (q > 0x4000) {
-                p = 0x4000;
+            progress = lag_prog;
+            if (lag_prog <= 0) {
+                progress = 0;
+            } else if (lag_prog > 0x4000) {
+                progress = 0x4000;
             }
-            f = w->f2a0 * math_sin((s32)((f32)t22 + 1.8f * (f32)p));
-            b1 = p * 8;
-            v1 = (s32)(2816.0f * math_sin(t22 + b1));
-            b2 = p * 0x17;
-            v2 = (s32)(768.0f * math_sin(t22 + b2));
-            math_sin(t23 + b1 + 0x4000);
-            v3 = (s32)(768.0f * math_sin(t23 + b2 + 0x4000));
+            tmp = w->f2a0 * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
+            wave_ang1 = progress * 8;
+            wave_a = (s32)(2816.0f * math_sin(wave_seed + wave_ang1));
+            wave_ang2 = progress * 0x17;
+            wave_b = (s32)(768.0f * math_sin(wave_seed + wave_ang2));
+            math_sin(tilt_seed + wave_ang1 + 0x4000);
+            wave_c = (s32)(768.0f * math_sin(tilt_seed + wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (turn_phase <= 0x1000) {
+                turn_base = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn_base = turn_alt;
             } else {
-                ang = t24;
+                turn_base = turn_seed;
             }
-            a = ang + v1 + v2;
-            math_sin(a + 0x4000);
-            g = f * math_sin(a);
-            a = t23 + v1;
-            f = g * math_sin(v2 + a);
-            z = g * math_sin(v3 + a + 0x4000);
-            s->pts[i][k].x = f;
-            s->pts[i][k].y = (1.2f * w->llen[0] * (f32)p) / 16384.0f;
-            s->pts[i][k].z = z;
+            angle = turn_base + wave_a + wave_b;
+            math_sin(angle + 0x4000);
+            spread = tmp * math_sin(angle);
+            angle = tilt_seed + wave_a;
+            tmp = spread * math_sin(wave_b + angle);
+            pt_z = spread * math_sin(wave_c + angle + 0x4000);
+            s->pts[i][k].x = tmp;
+            s->pts[i][k].y = (1.2f * w->llen[0] * (f32)progress) / 16384.0f;
+            s->pts[i][k].z = pt_z;
             s->size[i][k] = 4.0f;
-            q -= w->span_b;
+            lag_prog -= w->span_b;
         }
-        if (p0 < 0x3000) {
+        if (head_prog < 0x3000) {
             s->alpha[i] = w->cs[3];
         } else {
-            s->alpha[i] = (w->cs[3] * (0x4000 - p0)) / 4096;
+            s->alpha[i] = (w->cs[3] * (0x4000 - head_prog)) / 4096;
         }
     }
 }
@@ -1359,18 +1359,18 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     Vec out[4];
     Vec prev[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec pe[2]; /* view-space ends of the segment */
-    f32 zr[2];
-    Vec* vp; /* out-parameter of the projections */
-    f32* zp; /* depth out of the second projection */
+    Vec seg_view[2]; /* view-space ends of the segment */
+    f32 seg_depth[2];
+    Vec* view_out; /* out-parameter of the projections */
+    f32* depth_out; /* depth out of the second projection */
     GfxOT* ot;
     s32 line;
-    f32 wd;
-    f32 u0;
-    f32 u1;
+    f32 width;
+    f32 v_top;
+    f32 v_bot;
     s32 i;
     s32 k;
-    s16 v;
+    s16 v_row;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -1403,9 +1403,9 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     line = 0;
-    wd = w->f2a4;
+    width = w->f2a4;
     if (w->frame % 2 != 0) {
-        wd *= 0.5f;
+        width *= 0.5f;
     }
     for (i = 0; i < 32; i++) {
         cr = w->cs[0];
@@ -1420,37 +1420,37 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
         q.color.b = cb;
         q.color.a = ca;
         for (k = 0; k < 8; k++) {
-            vp = &dead.pos;
-            zp = &zr[1];
+            view_out = &dead.pos;
+            depth_out = &seg_depth[1];
             q.v[0].uv.u = 0.0f;
-            v = k * 0x20;
-            u0 = (f32)v / 128.0f;
-            u1 = (f32)(v + 0x20) / 128.0f;
-            q.v[0].uv.v = u0;
+            v_row = k * 0x20;
+            v_top = (f32)v_row / 128.0f;
+            v_bot = (f32)(v_row + 0x20) / 128.0f;
+            q.v[0].uv.v = v_top;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = u0;
+            q.v[1].uv.v = v_top;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = u1;
+            q.v[2].uv.v = v_bot;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = u1;
-            math_world_to_view(&s->pts[i][k], w->lmtx[line], vp, &zr[0]);
-            pe[0] = *vp;
-            math_world_to_view(&s->pts[i][k + 1], w->lmtx[line], vp, zp);
-            pe[1] = *vp;
+            q.v[3].uv.v = v_bot;
+            math_world_to_view(&s->pts[i][k], w->lmtx[line], view_out, &seg_depth[0]);
+            seg_view[0] = *view_out;
+            math_world_to_view(&s->pts[i][k + 1], w->lmtx[line], view_out, depth_out);
+            seg_view[1] = *view_out;
             if (k == 0) {
-                fx_strip_quad(out, pe[0], pe[1], zr, 0.0f, wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 0.0f, width);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else if (k + 1 == 8) {
-                fx_strip_quad(out, pe[0], pe[1], zr, wd, 0.0f);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width, 0.0f);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else {
-                fx_strip_quad(out, pe[0], pe[1], zr, wd, wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width, width);
                 q.v[0].pos = prev[3];
                 q.v[1].pos = prev[2];
                 q.v[2].pos = out[2];
@@ -1460,7 +1460,7 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
             prev[1] = out[1];
             prev[2] = out[2];
             prev[3] = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }
@@ -1490,14 +1490,14 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     Z132Ctl* ctl = (Z132Ctl*)arg;
     Z132Beam* w = (Z132Beam*)(ctl + 1);
-    Z132Col* w2 = (Z132Col*)((u8*)w + 0x3584);
+    Z132Col* col_work = (Z132Col*)((u8*)w + 0x3584);
     Vec pt[2];
     Vec dir;
     s32 i;
     s32 ret;
 
     if (cmd >= 0) {
-        if (fx_z132_col_init(ctl, cmd, w2) == 0) {
+        if (fx_z132_col_init(ctl, cmd, col_work) == 0) {
             fx_z132_beam_init(ctl, cmd, w);
         }
         return fx_collect_targets_n2(ctl, cmd);
@@ -1531,17 +1531,17 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && w2->stage < 0x10000) {
-        model_get_attach_pos(ctl->a[0], 1, &w2->p2C);
-        model_get_attach_pos(ctl->a[0], 0, &w2->p38);
-        fx_z132_col_step((FxWaveCtl*)ctl, cmd, w2);
+    if (ctl->frame >= 0 && col_work->stage < 0x10000) {
+        model_get_attach_pos(ctl->a[0], 1, &col_work->p2C);
+        model_get_attach_pos(ctl->a[0], 0, &col_work->p38);
+        fx_z132_col_step((FxWaveCtl*)ctl, cmd, col_work);
     }
     if (ctl->frame >= 0x1E && w->stage < 0x10000) {
         model_get_attach_pos(ctl->a[0], 0, &ctl->src);
         fx_z132_beam_step((FxWaveCtl*)ctl, cmd, w);
     }
-    if (ctl->frame >= 0x6E && w2->stage < 0xFFFF) {
-        w2->stage = 0xFFFF;
+    if (ctl->frame >= 0x6E && col_work->stage < 0xFFFF) {
+        col_work->stage = 0xFFFF;
     }
     if (ctl->frame >= 0x28 && w->stage < 1) {
         w->stage = 1;
