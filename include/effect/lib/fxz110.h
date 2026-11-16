@@ -149,7 +149,7 @@ typedef struct FxZ110Scratch {
     /* 0x0018 */ Vec dir[6];
     /* 0x0060 */ f32 mag[6];
 #ifdef TARGET_PC
-    /* 0x0078 */ u8 pad78[0x4800 - 0x78]; /* PC: a callee's view (the wave shape draw's scratch) reaches 0x47F4; the console frame has that room */
+    /* 0x0078 */ u8 pad78[0x4800 - 0x78]; /* PC: room for the wave shape draw's scratch view (up to 0x47F4). */
 #else
     /* 0x0078 */ u8 pad78[FX_Z110_SCRATCH - 0x78];
 #endif

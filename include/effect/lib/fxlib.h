@@ -59,12 +59,7 @@
 #include <game/sin.h>
 #include <game/math.h>
 
-/*
- * PC: a pointer member of an effect struct stays 4 bytes wide (clang's __ptr32 __uptr), so that every view of a work area
- * has the console's layout; a 64-bit layout would move the fields behind a pointer differently in each view. Texture
- * pointers get the same through the PC build's own prelude. The pointees are in the work area, which the PC build keeps
- * in the low 4 GB. Nothing on the console.
- */
+/* PC: pointer members stay 4 bytes wide (__ptr32 __uptr), so every view of a work area keeps the console's layout. */
 #ifdef TARGET_PC
 #define FX_P32 __ptr32 __uptr
 #else
@@ -126,8 +121,8 @@ typedef struct FxRect1C {
 
 /*
  * Stack slot of a projected point in the draw bodies: the original keeps a float on each side of the Vec (0x14 bytes in
- * all; the meaning of the two floats is unknown). Declaring the point as a bare Vec leaves the frame 0x10 bytes short and
- * the address of the point is not kept in a register across the loop. Only the Vec is used.
+ * all; the meaning of the two floats is unknown). Declaring the point as a bare Vec leaves the frame 0x10 bytes short
+ * and the address of the point is not kept in a register across the loop. Only the Vec is used.
  */
 typedef struct FxProjSlot {
     f32 pre;
@@ -148,9 +143,9 @@ typedef struct FxProjSlot24 {
 
 /*
  * The one-vertex "dead" prim of the draw bodies (tag 0x28: header, colour, position, uv; vertex program 0x9B). The body
- * sets up its header, hands it to prim_set_mtx and never draws it; the funnel draws project their points into its vertex
- * position. That is where the FxProjSlot pattern comes from: the "pre" float is this vertex's colour, the "post" floats
- * its uv, and the 0x10-byte header sits right below (fx_fnhelix_draw and fx_fnline_draw).
+ * sets up its header, hands it to prim_set_mtx and never draws it; the funnel draws project their points into its
+ * vertex position. That is where the FxProjSlot pattern comes from: the "pre" float is this vertex's colour, the "post"
+ * floats its uv, and the 0x10-byte header sits right below (fx_fnhelix_draw and fx_fnline_draw).
  */
 typedef struct FxPrim1 {
     GfxPrim hdr;
@@ -354,8 +349,7 @@ static inline s16 fx_find_free_ring(FxRing* p, s32 n)
 extern f64 atan2(f64 y, f64 x);
 extern f64 sin(f64 x);
 extern f64 cos(f64 x);
-/* CodeWarrior intrinsic (the frsqrte instruction). Without a prototype the host compiler assumes `int __frsqrte()`, reads the result
- * from the wrong register and fx_sqrtf returns garbage (infinity) on the PC. src/game/math.c declares it the same way. */
+/* CodeWarrior intrinsic (the frsqrte instruction), declared as in src/game/math.c; PC compilers need the prototype. */
 extern f64 __frsqrte(f64 x);
 
 /* sqrtf with the frsqrte refinement (the libc extern inline body, instantiated where it is first used). */
@@ -383,7 +377,8 @@ static inline f64 fx_fabs(f64 x)
     return __fabs(x);
 }
 
-/* Start status of an effect that needs a texture: 0 when it loaded, 5 (finished) when not. An inline helper in the original. */
+/* Start status of an effect that needs a texture: 0 when it loaded, 5 (finished) when not. An inline helper in the
+ * original. */
 static inline s32 fx_tex_status(GameTexBuf* t)
 {
     s32 r = 5;
@@ -415,8 +410,8 @@ static inline f32 fx_atan2(f32 y, f32 x)
 }
 
 /*
- * Sets attachment point 0 of the first target (effect_get_arg_c) to `va` and of the second (effect_get_arg_b) to `vb`. An
- * inlined helper in the original: the swirl modules' start keeps both results in fresh registers (the second in the
+ * Sets attachment point 0 of the first target (effect_get_arg_c) to `va` and of the second (effect_get_arg_b) to `vb`.
+ * An inlined helper in the original: the swirl modules' start keeps both results in fresh registers (the second in the
  * dead work pointer's register), which locals of _unresolved itself do not give (docs/effect-lib.md, "Inline helpers").
  */
 static inline void fx_set_target_joints(s32 va, s32 vb)
@@ -1655,7 +1650,7 @@ typedef struct FxPartWork {
     /* 0x028 */ s32 prog[256];
     /* 0x428 */ s16 laps[256];
     /* 0x628 */ Vec out[256];       /* the particle positions of the last frame */
-    /* 0x1228 */ s32 mode;          /* 0xFFFF: the particles stop at the end, else they wrap; 0x10000 when all stopped */
+    /* 0x1228 */ s32 mode;          /* 0xFFFF: particles stop at the end, else wrap; 0x10000 when all stopped */
     /* 0x122C */ u8 pad122c[4];
     /* 0x1230 */ s32 tick;
     /* 0x1234 */ u8 pad1234[4];
@@ -1732,8 +1727,8 @@ static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_rings16_pts(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w);
-/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: CodeWarrior puts a function in the section
- * current at its first declaration. */
+/* fx_wave_init (b018's own start) is declared in b018.c after the .init pragma: CodeWarrior puts a function in the
+ * section current at its first declaration. */
 static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_discs_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
 static void fx_wave_fields_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch* s);
@@ -1778,7 +1773,8 @@ struct FxDiscs16DrawR1Work;
 struct FxDiscs16DrawR1Scratch;
 struct FxHelix64bDrawR3Work;
 struct FxHelix64bDrawR3Scratch;
-/* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list would be local to it). */
+/* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list
+ * would be local to it). */
 struct FxBand2DrawR1Work;
 struct FxBand2DrawR1Scratch;
 struct FxBand2cScratch;

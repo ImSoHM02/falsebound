@@ -118,8 +118,8 @@ typedef struct FxBurstQScratch {
 
 /*
  * Part P of b110 (FxBurstP2, at +0x30C; part Q follows at +0x1954): part P of the b091 family cut to 128 motes on two
- * fixed lines, plus 64 small spray motes (two lines as well, two kinds: kind 1 is set when a mote restarts after stage 2)
- * that rise and fall on a sine round their start point, with their own rate, sizes, colours and light.
+ * fixed lines, plus 64 small spray motes (two lines as well, two kinds: kind 1 is set when a mote restarts after stage
+ * 2) that rise and fall on a sine round their start point, with their own rate, sizes, colours and light.
  */
 typedef struct FxBurstP2 {
     /* 0x000 */ GameTexBuf* tex[3];  /* big glow, small glow, spray glow */

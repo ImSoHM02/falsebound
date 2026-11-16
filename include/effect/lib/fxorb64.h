@@ -129,7 +129,8 @@ typedef struct FxOrb64Scratch {
     /* 0xB9C */ u8 padb9c[0x10]; /* the original's scratch is 0x10 bytes longer than the fields the bodies use */
 } FxOrb64Scratch; /* size 0xBAC */
 
-/* The state fx_init_tex23 sets up for these effects (a halo texture): only the stage counter and the target are used. */
+/* The state fx_init_tex23 sets up for these effects (a halo texture): only the stage counter and the target are
+ * used. */
 typedef struct FxOrb64Tex {
     /* 0x00 */ u8 pad0[0x1C];
     /* 0x1C */ s32 v1c;     /* below 0x10000 while the halo is wanted */

@@ -109,7 +109,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 
-/* Part B: five groups of a spray (ten sprite clusters of five), five expanding three-row rings and forty strip pairs each. */
+/* Part B: five groups of a spray (ten sprite clusters of five), five expanding three-row rings and forty strip pairs
+ * each. */
 typedef struct FxB7BWork {
     /* 0x000 */ GameTexBuf* tex[3];  /* sprite, ring, strip */
     /* 0x00C */ u8 pad0C[8];
@@ -185,7 +186,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 
-/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not read. */
+/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not
+ * read. */
 typedef struct FxB7PartInitWork {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ Vec center;        /* the source */

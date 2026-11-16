@@ -77,9 +77,9 @@ typedef struct FxPath2Work {
 } FxPath2Work; /* size 0x27DC */
 
 /*
- * The third layout of the path stream (z071 and z047): FxPath2Work without the fourth ring A radius (r3), so every member
- * from the sprite sizes on sits 4 bytes lower. Ring A is a sphere again (fx_path3_place_a is fx_motes128f_place_n1 on
- * this layout), the scratch is FxPath2Scratch.
+ * The third layout of the path stream (z071 and z047): FxPath2Work without the fourth ring A radius (r3), so every
+ * member from the sprite sizes on sits 4 bytes lower. Ring A is a sphere again (fx_path3_place_a is
+ * fx_motes128f_place_n1 on this layout), the scratch is FxPath2Scratch.
  */
 typedef struct FxPath3Work {
     /* 0x0000 */ GameTexBuf* tex[4]; /* ring A sprite, ring B/C atlas sprite, glint sprite, atlas of ring C */

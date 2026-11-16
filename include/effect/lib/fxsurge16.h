@@ -3,9 +3,9 @@
  *
  * Original work for this project: types recovered from the game's own code.
  *
- * The surge of z151 (src/effect/lib/surge16/): the b123 family's surge (fxsurge.h) with a longer head (the camera copies,
- * the attachment points of the second mask as a path, a point that walks along that path) and 16 bursts instead of 12.
- * From `start` on the work area is FxSurgeWork's moved by 0x78, the burst arrays grown to 16.
+ * The surge of z151 (src/effect/lib/surge16/): the b123 family's surge (fxsurge.h) with a longer head (the camera
+ * copies, the attachment points of the second mask as a path, a point that walks along that path) and 16 bursts instead
+ * of 12. From `start` on the work area is FxSurgeWork's moved by 0x78, the burst arrays grown to 16.
  */
 #ifndef EFFECT_LIB_FXSURGE16_H
 #define EFFECT_LIB_FXSURGE16_H

@@ -79,8 +79,8 @@ typedef struct FxScr9Work {
     /* 0x2F60 */ Vec light_pos;
 } FxScr9Work;
 
-/* Per-frame scratch: three screen-space point tables of 3 columns x 33 rows (the base ribbon and two jittered copies that
- * serve as texture look-up points) and the two layer alphas. The first words are the length of the line. */
+/* Per-frame scratch: three screen-space point tables of 3 columns x 33 rows (the base ribbon and two jittered copies
+ * that serve as texture look-up points) and the two layer alphas. The first words are the length of the line. */
 typedef struct FxScr9Scratch {
     /* 0x0000 */ f32 len;
     /* 0x0004 */ u8 pad4[0x8A8 - 0x4];

@@ -4,9 +4,9 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The orbit-and-sphere burst of z269 (src/effect/lib/osb17/): the z257 family's burst (fxosb.h) with 32 streams of the
- * first kind, a 17 x 17 point sphere, 64 streams of the second kind, the band, ten cylinders, 96 spark pairs and a point
- * light. The work area sits at +0x30C of the controller (FxOrb64Ctl), the flares of fx_flare_draw_n1 behind it (+0x614).
- * Every body of the family names the fields it uses in its own view; the init and the update use this one.
+ * first kind, a 17 x 17 point sphere, 64 streams of the second kind, the band, ten cylinders, 96 spark pairs and a
+ * point light. The work area sits at +0x30C of the controller (FxOrb64Ctl), the flares of fx_flare_draw_n1 behind it
+ * (+0x614). Every body of the family names the fields it uses in its own view; the init and the update use this one.
  */
 #ifndef EFFECT_LIB_FXOSB17_H
 #define EFFECT_LIB_FXOSB17_H

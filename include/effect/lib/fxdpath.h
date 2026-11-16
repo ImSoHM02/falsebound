@@ -36,7 +36,7 @@ typedef struct FxDPathWork {
     /* 0x00BC */ s32 rate_pb;
     /* 0x00C0 */ s32 flags;
     /* 0x00C4 */ s32 frame;
-    /* 0x00C8 */ s32 stage;           /* 0: waiting, 1: running, grows to 0xFFFF while the effect stops, 0x10000 when it is over */
+    /* 0x00C8 */ s32 stage;           /* 0: waiting, 1: running, up to 0xFFFF while stopping, 0x10000 when over */
     /* 0x00CC */ s32 wcc;
     /* 0x00D0 */ s32 mode;            /* radius profile of the motes, as in fx_motes64_place */
     /* 0x00D4 */ s32 count;
