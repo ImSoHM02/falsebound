@@ -70,9 +70,9 @@ s32 _unresolved(B090Work* w, s32 cmd)
     static GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
     GfxOT* ot;
     Vec va;
-    Vec v;
-    Vec tv;
-    Vec rv;
+    Vec src_front;
+    Vec tgt_centre;
+    Vec tmp_vec;
     Vec pts[2];
     Vec* p;
     Mtx m;
@@ -85,7 +85,7 @@ s32 _unresolved(B090Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -95,16 +95,16 @@ s32 _unresolved(B090Work* w, s32 cmd)
         memset(w, 0, sizeof(B090Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -161,15 +161,15 @@ s32 _unresolved(B090Work* w, s32 cmd)
         }
         break;
     case 0x5E:
-        battle_model_front_point(w->source, &v);
+        battle_model_front_point(w->source, &src_front);
         battle_model_center(w->target, &va);
-        dx = v.x - va.x;
-        dz = v.z - va.z;
+        dx = src_front.x - va.x;
+        dz = src_front.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
-        rv.x = fx_atan2(len, 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        tmp_vec.x = fx_atan2(len, 0.0f);
+        tmp_vec.y = fx_atan2(dx, dz);
+        tmp_vec.z = 0.0f;
+        math_mtx_euler(m, &tmp_vec);
         pts[1].z = 0.0f;
         pts[0].z = 0.0f;
         pts[1].y = 0.0f;
@@ -178,12 +178,12 @@ s32 _unresolved(B090Work* w, s32 cmd)
         pts[1].x = -6.0f;
         PSMTXMultVec(m, &pts[0], &pts[0]);
         PSMTXMultVec(m, &pts[1], &pts[1]);
-        pts[0].x += v.x;
+        pts[0].x += src_front.x;
         pts[0].y += 12.0f;
-        pts[0].z += v.z;
-        pts[1].x += v.x;
+        pts[0].z += src_front.z;
+        pts[1].x += src_front.x;
         pts[1].y += 12.0f;
-        pts[1].z += v.z;
+        pts[1].z += src_front.z;
         for (i = 0; i < 2; i++) {
             p = &pts[i];
             slot = fx_find_free_beam(w->beams, 2);

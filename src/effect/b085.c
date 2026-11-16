@@ -842,8 +842,8 @@ int _unresolved(B085Work* w, int cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     B085Fx* fx = &w->fx;
-    s32 h0;
-    s32 h1;
+    s32 tgt_model;
+    s32 src_model;
     int i;
     int ret;
     Vec t;
@@ -866,10 +866,10 @@ int _unresolved(B085Work* w, int cmd)
     w->running = 0;
     cam_copy_view_mtx(w->view);
     cam_get_billboard_mtx(w->facing);
-    h0 = effect_get_arg_c();
-    h1 = effect_get_arg_b();
-    battle_model_attach_pos(h0, 0, &w->a);
-    battle_model_attach_pos(h1, 0, &w->b);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &w->a);
+    battle_model_attach_pos(src_model, 0, &w->b);
     PSVECSubtract(&w->b, &w->a, &w->d);
     if (w->frame == 0) {
         w->a0 = w->a;

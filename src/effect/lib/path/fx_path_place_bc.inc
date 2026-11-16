@@ -6,19 +6,19 @@
  */
 static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
 {
-    s32 a = 0x5863;
-    s32 b = 0x2356;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
     s32 i;
     s32 j;
     s32 k;
-    s32 pc;
+    s32 cprog;
     s32 p;
-    s32 q;
-    s32 al;
-    f64 h;
-    f32 y;
-    f32 r;
-    f32 x;
+    s32 fade_left;
+    s32 c_alpha;
+    f64 lift;
+    f32 height;
+    f32 radius;
+    f32 pt_y;
     Vec pt;
 
     for (i = 0; i < ctl->nb; i++) {
@@ -29,55 +29,55 @@ static void fx_path_place_bc(FxOrb64Ctl* ctl, FxPathWork* w, FxPathScratch* sc)
             } else if (p > 0x4000) {
                 p = 0x4000;
             }
-            y = w->b1 * (f32)p / 16384.0f;
-            r = w->b0 * (f32)p / 16384.0f;
-            h = __fabs(y * math_sin(a + 0x4000));
-            r = r * math_sin(a);
-            pt.x = r * math_sin(b);
-            pt.y = (f32)h;
-            pt.z = r * math_sin(b + 0x4000);
+            height = w->b1 * (f32)p / 16384.0f;
+            radius = w->b0 * (f32)p / 16384.0f;
+            lift = __fabs(height * math_sin(elev_seed + 0x4000));
+            radius = radius * math_sin(elev_seed);
+            pt.x = radius * math_sin(turn_seed);
+            pt.y = (f32)lift;
+            pt.z = radius * math_sin(turn_seed + 0x4000);
             PSVECAdd(&pt, &w->bpos[i], &sc->pos_b[i][j]);
-            q = 0x4000 - p;
-            sc->size_b[i][j] = w->b2 + (w->b3 * (f32)q) / 16384.0f;
+            fade_left = 0x4000 - p;
+            sc->size_b[i][j] = w->b2 + (w->b3 * (f32)fade_left) / 16384.0f;
             if (p < 0x2000) {
                 sc->alpha_b[i][j] = w->col_b[3];
             } else {
-                sc->alpha_b[i][j] = w->col_b[3] * q / 4096;
+                sc->alpha_b[i][j] = w->col_b[3] * fade_left / 4096;
             }
-            a += 0x2358;
-            b += 0x5358;
+            elev_seed += 0x2358;
+            turn_seed += 0x5358;
         }
     }
     for (k = 0; k < ctl->nb; k++) {
         for (i = 0; i < 24; i++) {
-            al = w->col_c[3];
+            c_alpha = w->col_c[3];
             for (j = 0; j < 10; j++) {
-                pc = w->prog_c[k][i][j];
-                if (pc <= 0) {
-                    pc = 0;
+                cprog = w->prog_c[k][i][j];
+                if (cprog <= 0) {
+                    cprog = 0;
                     w->live_c[k][i][j] = 0;
-                } else if (pc > 0x4000) {
-                    pc = 0x4000;
+                } else if (cprog > 0x4000) {
+                    cprog = 0x4000;
                 }
                 if (w->live_c[k][i][j] == 0) {
                     w->org_c[k][i][j] = sc->pos_b[k][i];
                     w->live_c[k][i][j] = 1;
                 }
-                r = w->c0 + (w->c1 * (f32)pc) / 16384.0f;
-                x = r * math_sin(a + 0x4000);
-                r = r * math_sin(a);
-                pt.x = r * math_sin(b);
-                pt.y = x;
-                pt.z = r * math_sin(b + 0x4000);
+                radius = w->c0 + (w->c1 * (f32)cprog) / 16384.0f;
+                pt_y = radius * math_sin(elev_seed + 0x4000);
+                radius = radius * math_sin(elev_seed);
+                pt.x = radius * math_sin(turn_seed);
+                pt.y = pt_y;
+                pt.z = radius * math_sin(turn_seed + 0x4000);
                 PSVECAdd(&pt, &w->org_c[k][i][j], &sc->pos_c[k][i][j]);
-                sc->size_c[k][i][j] = w->c2 + (w->c3 * (f32)pc) / 16384.0f;
-                if (pc < 0x3000) {
-                    sc->alpha_c[k][i][j] = al;
+                sc->size_c[k][i][j] = w->c2 + (w->c3 * (f32)cprog) / 16384.0f;
+                if (cprog < 0x3000) {
+                    sc->alpha_c[k][i][j] = c_alpha;
                 } else {
-                    sc->alpha_c[k][i][j] = al * (0x4000 - pc) / 4096;
+                    sc->alpha_c[k][i][j] = c_alpha * (0x4000 - cprog) / 4096;
                 }
-                a += 0x2358;
-                b += 0x5358;
+                elev_seed += 0x2358;
+                turn_seed += 0x5358;
             }
         }
     }

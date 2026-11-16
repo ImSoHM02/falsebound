@@ -53,8 +53,8 @@ s32 _unresolved(B107Work* w, s32 cmd)
     Vec dir;
     Vec j[3]; /* j[2] unused: the retail frame has the third element (conversion slots from 0x38) */
     FxVgWork107* v = &w->v;
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     u32 u;
     u32 i;
     s32 ret;
@@ -77,10 +77,10 @@ s32 _unresolved(B107Work* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &w->ctl.src);
-    battle_model_attach_pos(t1, 0, &w->ctl.p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
+    battle_model_attach_pos(src_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -91,8 +91,8 @@ s32 _unresolved(B107Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    battle_model_attach_pos(t0, 0, &j[0]);
-    battle_model_attach_pos(t0, 1, &j[1]);
+    battle_model_attach_pos(tgt_model, 0, &j[0]);
+    battle_model_attach_pos(tgt_model, 1, &j[1]);
     PSVECAdd(&j[0], &j[1], &w->ctl.src);
     w->ctl.src.x = w->ctl.src.x / 2.0f;
     w->ctl.src.y = w->ctl.src.y / 2.0f;

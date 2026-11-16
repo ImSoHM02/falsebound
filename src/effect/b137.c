@@ -83,8 +83,8 @@ s32 _unresolved(void* arg, s32 cmd)
     FxWaveB137Work* wv = (FxWaveB137Work*)(ctl + 1);
     FxArcWork* ar = (FxArcWork*)(wv + 1);
     Vec dir;
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -105,10 +105,10 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &ctl->src);
-    battle_model_attach_pos(t1, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->src0 = ctl->src;

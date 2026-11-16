@@ -58,12 +58,12 @@ s32 _unresolved(B072Work* w, s32 cmd)
     GXColor col;
     s32 tick;
     GfxOT* ot;
-    Vec rv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     s32 dly;
     s32 g;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -73,16 +73,16 @@ s32 _unresolved(B072Work* w, s32 cmd)
         memset(w, 0, sizeof(B072Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv);
-        if (rv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (g = 0; g < 256; g++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -105,8 +105,8 @@ s32 _unresolved(B072Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x1D:
-        battle_model_front_point(w->source, &v);
-        v.y = 15.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 15.0f;
         slot = fx_find_free_disc(w->discs, 2);
         if (slot >= 0) {
             w->discs[slot].life_max = 9;
@@ -119,17 +119,17 @@ s32 _unresolved(B072Work* w, s32 cmd)
             w->discs[slot].radius = 28.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (g = 0; g < 4; g++) {
             s32 tslot = fx_find_free_tail(w->tails, 8);
 
             if (tslot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
-                lf = ((rand() >> 4) & 7) + 0x12;
-                w->tails[tslot].life_max = lf;
-                w->tails[tslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x12;
+                w->tails[tslot].life_max = lifetime;
+                w->tails[tslot].life = lifetime;
                 w->tails[tslot].delay = 0;
                 w->tails[tslot].flags = 2;
                 w->tails[tslot].tex = w->tex[1];
@@ -145,18 +145,18 @@ s32 _unresolved(B072Work* w, s32 cmd)
                 w->tails[tslot].color_a.r += (rand() >> 4) & 0x3F;
                 w->tails[tslot].color_a.g += (rand() >> 4) & 0x3F;
                 w->tails[tslot].color_b = c_tail_b;
-                w->tails[tslot].pos = v;
+                w->tails[tslot].pos = src_front;
             }
         }
         for (g = 0; g < 0x1E; g++) {
             slot = fx_find_free_mote(w->motes, 0x1E);
             if (slot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1A;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1A;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex[3];
@@ -165,7 +165,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
                 w->motes[slot].color = c_mote;
                 w->motes[slot].size = 0.3f;
                 w->motes[slot].dsize = 0.35f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = src_front;
                 w->motes[slot].vel.x = (f32)((rand() >> 4) % 170 - 85) / 100.0f;
                 w->motes[slot].vel.y = (f32)((rand() >> 4) % 170 - 85) / 100.0f;
                 w->motes[slot].vel.z = (f32)((rand() >> 4) % 170 - 85) / 100.0f;
@@ -175,12 +175,12 @@ s32 _unresolved(B072Work* w, s32 cmd)
             s32 fslot = fx_find_free_flip(w->flips, 0x50);
 
             if (fslot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x14;
-                w->flips[fslot].life_max = lf;
-                w->flips[fslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x14;
+                w->flips[fslot].life_max = lifetime;
+                w->flips[fslot].life = lifetime;
                 w->flips[fslot].delay = dly;
                 w->flips[fslot].flags = 9;
                 w->flips[fslot].color = c_flip;
@@ -188,7 +188,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
                 w->flips[fslot].dsize = 0.0f;
                 w->flips[fslot].accel = 0.0f;
                 w->flips[fslot].wave = 1.3f;
-                w->flips[fslot].pos = v;
+                w->flips[fslot].pos = src_front;
                 w->flips[fslot].vel.x = (f32)((rand() >> 4) % 410 - 205) / 100.0f;
                 w->flips[fslot].vel.y = (f32)((rand() >> 4) % 410 - 205) / 100.0f;
                 w->flips[fslot].vel.z = (f32)((rand() >> 4) % 410 - 205) / 100.0f;
@@ -201,7 +201,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     case 0x4E:
         return EFFECT_RESULT_DONE;

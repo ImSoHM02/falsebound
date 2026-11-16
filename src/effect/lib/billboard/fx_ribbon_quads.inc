@@ -9,42 +9,42 @@
 static f32 fx_ribbon_quads(Vec* out, Vec* a, Vec* b, f32* zr, f32 wa, f32 wb, f32 k)
 {
     Vec eye;
-    Vec da;
-    Vec db;
-    Vec s1;
-    Vec s2;
-    Vec v1;
-    Vec v2;
-    Vec ab;
+    Vec eye_a;
+    Vec eye_b;
+    Vec side_a;
+    Vec side_b;
+    Vec off_a;
+    Vec off_b;
+    Vec axis;
 
     cam_get_eye(-1, &eye);
-    PSVECSubtract(a, &eye, &da);
-    PSVECSubtract(b, &eye, &db);
-    PSVECSubtract(a, b, &ab);
-    PSVECCrossProduct(&da, &ab, &s1);
-    PSVECNormalize(&s1, &s1);
-    PSVECCrossProduct(&db, &ab, &s2);
-    PSVECNormalize(&s2, &s2);
-    PSVECScale(&s1, &v1, wa);
-    PSVECScale(&s2, &v2, wb);
-    PSVECAdd(a, &v1, &out[0]);
+    PSVECSubtract(a, &eye, &eye_a);
+    PSVECSubtract(b, &eye, &eye_b);
+    PSVECSubtract(a, b, &axis);
+    PSVECCrossProduct(&eye_a, &axis, &side_a);
+    PSVECNormalize(&side_a, &side_a);
+    PSVECCrossProduct(&eye_b, &axis, &side_b);
+    PSVECNormalize(&side_b, &side_b);
+    PSVECScale(&side_a, &off_a, wa);
+    PSVECScale(&side_b, &off_b, wb);
+    PSVECAdd(a, &off_a, &out[0]);
     out[1] = *a;
     out[2] = *b;
-    PSVECAdd(b, &v2, &out[3]);
-    PSVECSubtract(a, &v1, &out[4]);
+    PSVECAdd(b, &off_b, &out[3]);
+    PSVECSubtract(a, &off_a, &out[4]);
     out[5] = *a;
     out[6] = *b;
-    PSVECSubtract(b, &v2, &out[7]);
-    PSVECScale(&s1, &v1, wa * k);
-    PSVECScale(&s2, &v2, wb * k);
-    PSVECAdd(a, &v1, &out[8]);
+    PSVECSubtract(b, &off_b, &out[7]);
+    PSVECScale(&side_a, &off_a, wa * k);
+    PSVECScale(&side_b, &off_b, wb * k);
+    PSVECAdd(a, &off_a, &out[8]);
     out[9] = out[0];
     out[10] = out[3];
-    PSVECAdd(b, &v2, &out[11]);
-    PSVECSubtract(a, &v1, &out[12]);
+    PSVECAdd(b, &off_b, &out[11]);
+    PSVECSubtract(a, &off_a, &out[12]);
     out[13] = out[4];
     out[14] = out[7];
-    PSVECSubtract(b, &v2, &out[15]);
+    PSVECSubtract(b, &off_b, &out[15]);
     if (zr[1] > zr[0]) {
         zr[0] = zr[1];
     }

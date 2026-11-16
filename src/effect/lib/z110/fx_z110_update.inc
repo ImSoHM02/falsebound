@@ -7,23 +7,23 @@
 static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
-    Vec d2;
+    Vec span;
     HSD_LightPointDesc desc;
     FxZ110Scratch sc;
     FxZ110Scratch* sp;
-    Vec b2;
-    Vec a2;
-    Vec d;
+    Vec to;
+    Vec from;
+    Vec aim_dir;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     GXColor col;
     f32 len;
     s32 i;
-    s32 t;
-    s32 st;
+    s32 light_prog;
+    s32 cur_stage;
     s32 lim;
 
     sp = &sc;
@@ -34,31 +34,31 @@ static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     for (i = 0; i < ctl->nb; i++) {
         PSVECSubtract(&w->path[i], &sp->src, &sp->dir[i]);
         sp->mag[i] = PSVECMag(&sp->dir[i]);
-        a2 = sp->src;
-        b2 = w->path[i];
-        PSVECSubtract(&b2, &a2, &d);
-        len = fx_sqrtf(d.x * d.x + d.z * d.z);
-        ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-        ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        from = sp->src;
+        to = w->path[i];
+        PSVECSubtract(&to, &from, &aim_dir);
+        len = fx_sqrtf(aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z);
+        ctl->rx = (s32)(32768.0f * fx_atan2(len, aim_dir.y) / 3.1415927f);
+        ctl->ry = (s32)(32768.0f * fx_atan2(aim_dir.x, aim_dir.z) / 3.1415927f);
         ctl->rz = 0;
         if (ctl->flags & 1) {
-            PSMTXCopy(ctl->base, m1);
+            PSMTXCopy(ctl->base, local_mtx);
             if (ctl->flags & 2) {
-                math_mtx_scale_apply(m1, &ctl->scale);
+                math_mtx_scale_apply(local_mtx, &ctl->scale);
             }
-            math_mtx_translate_apply(m1, &ctl->pos);
-            PSMTXConcat(ctl->view, m1, ctl->full);
+            math_mtx_translate_apply(local_mtx, &ctl->pos);
+            PSMTXConcat(ctl->view, local_mtx, ctl->full);
             if (ctl->flags & 4) {
-                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                PSMTXConcat(ctl->full, m2, ctl->full);
+                MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, rot_mtx, ctl->full);
             }
         } else {
-            PSMTXCopy(ctl->view, m3);
+            PSMTXCopy(ctl->view, view_mtx);
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-            PSMTXConcat(m3, m4, ctl->full);
+            math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(view_mtx, srt_mtx, ctl->full);
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx[i]);
@@ -91,31 +91,31 @@ static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = sc.src;
-        st = w->stage;
-        if (st < 3) {
+        cur_stage = w->stage;
+        if (cur_stage < 3) {
             w->light_level += 0x100;
             if (w->light_level > 0x100) {
                 w->light_level = 0x100;
             }
-        } else if (st < 4) {
+        } else if (cur_stage < 4) {
             w->light_level += 0x800;
             if (w->light_level > 0x2000) {
                 w->light_level = 0x2000;
             }
-        } else if (st < 5) {
+        } else if (cur_stage < 5) {
             w->light_t += w->rate_i;
-            t = w->light_t;
-            if (t < 0) {
-                t = 0;
-            } else if (0x8000 <= t) {
-                t = 0x8000;
+            light_prog = w->light_t;
+            if (light_prog < 0) {
+                light_prog = 0;
+            } else if (0x8000 <= light_prog) {
+                light_prog = 0x8000;
             }
-            PSVECSubtract(&sp->dst, &sp->src, &d2);
-            w->light_pos.x = sc.src.x + (d2.x * (f32)t) / 32768.0f;
-            w->light_pos.y = sc.src.y + (d2.y * (f32)t) / 32768.0f;
-            w->light_pos.z = sc.src.z + (d2.z * (f32)t) / 32768.0f;
+            PSVECSubtract(&sp->dst, &sp->src, &span);
+            w->light_pos.x = sc.src.x + (span.x * (f32)light_prog) / 32768.0f;
+            w->light_pos.y = sc.src.y + (span.y * (f32)light_prog) / 32768.0f;
+            w->light_pos.z = sc.src.z + (span.z * (f32)light_prog) / 32768.0f;
             w->light_level = 0x4000;
-        } else if (st < 0xFFFF) {
+        } else if (cur_stage < 0xFFFF) {
             w->light_pos = sc.dst;
             w->light_level = 0x4000;
         } else {

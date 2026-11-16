@@ -14,11 +14,11 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
     FxQuadPos q[2];
     Vec pts[10];
     FxQuadCP qa;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
-    FxBoltPath hx;
+    Vec corner[4];
+    FxBoltPath path;
     Vec mid;
     Vec prev;
     Vec dead;
@@ -28,7 +28,7 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
     s32 k;
     s32 nout;
     s32 tick;
-    Vec d;
+    Vec span;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -50,18 +50,18 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
         if ((s32)(u8)((u32)rand() >> 4) < (s32)b->chance) {
             continue;
         }
-        battle_model_attach_pos(b->handle, b->attach_a, &hx.a);
-        battle_model_attach_pos(b->handle, b->attach_b, &hx.b);
-        d.x = b->t * (hx.b.x - hx.a.x);
-        d.y = b->t * (hx.b.y - hx.a.y);
-        d.z = b->t * (hx.b.z - hx.a.z);
-        hx.b.x = hx.a.x + d.x;
-        hx.b.y = hx.a.y + d.y;
-        hx.b.z = hx.a.z + d.z;
-        hx.n = b->npts;
-        hx.amp = 0.9f + (f32)((((rand() >> 4)) % 100) - 50) / 100.0f;
-        hx.pp = pts;
-        fx_bolt_path(&hx);
+        battle_model_attach_pos(b->handle, b->attach_a, &path.a);
+        battle_model_attach_pos(b->handle, b->attach_b, &path.b);
+        span.x = b->t * (path.b.x - path.a.x);
+        span.y = b->t * (path.b.y - path.a.y);
+        span.z = b->t * (path.b.z - path.a.z);
+        path.b.x = path.a.x + span.x;
+        path.b.y = path.a.y + span.y;
+        path.b.z = path.a.z + span.z;
+        path.n = b->npts;
+        path.amp = 0.9f + (f32)((((rand() >> 4)) % 100) - 50) / 100.0f;
+        path.pp = pts;
+        fx_bolt_path(&path);
         nout = 0;
         if (b->mode == 0) {
             for (k = 0; k < b->npts; k++) {
@@ -99,15 +99,15 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
         sp.out[nout - 1].x = sp.x[sp.n - 1];
         sp.out[nout - 1].y = sp.y[sp.n - 1];
         sp.out[nout - 1].z = sp.z[sp.n - 1];
-        c[0].x = c[3].x = -b->width;
-        c[1].x = c[2].x = b->width;
-        c[0].y = c[1].y = -b->width;
-        c[2].y = c[3].y = b->width;
-        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+        corner[0].x = corner[3].x = -b->width;
+        corner[1].x = corner[2].x = b->width;
+        corner[0].y = corner[1].y = -b->width;
+        corner[2].y = corner[3].y = b->width;
+        corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &sp.out[0]);
-        PSMTXConcat(view, m, mm);
-        math_prim_to_view(c, mm, &q[1].hdr, depth);
+        PSMTXConcat(view, m, model_view);
+        math_prim_to_view(corner, model_view, &q[1].hdr, depth);
         mid.x = q[1].pos[0].x + 0.5f * (q[1].pos[1].x - q[1].pos[0].x);
         mid.y = q[1].pos[2].y + 0.5f * (q[1].pos[1].y - q[1].pos[2].y);
         mid.z = q[1].pos[0].z;
@@ -116,8 +116,8 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
             prev = mid;
             cam_get_billboard_mtx(m);
             math_mtx_translate_apply(m, &sp.out[k]);
-            PSMTXConcat(view, m, mm);
-            math_prim_to_view(c, mm, &q[1].hdr, depth);
+            PSMTXConcat(view, m, model_view);
+            math_prim_to_view(corner, model_view, &q[1].hdr, depth);
             mid.x = q[1].pos[0].x + 0.5f * (q[1].pos[1].x - q[1].pos[0].x);
             mid.y = q[1].pos[2].y + 0.5f * (q[1].pos[1].y - q[1].pos[2].y);
             mid.z = q[1].pos[0].z;

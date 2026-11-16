@@ -64,14 +64,14 @@ s32 _unresolved(B061Work* w, s32 cmd)
     static GXColor c_strip = { 0x80, 0x60, 0x30, 0x80 };
     static GXColor c_light = { 0xFF, 0xA0, 0x70, 0xFF };
     GfxOT* ot;
-    Vec tv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     GXColor col;
     s32 i;
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -81,16 +81,16 @@ s32 _unresolved(B061Work* w, s32 cmd)
         memset(w, 0, sizeof(B061Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (cmd = 0; cmd < 256; cmd++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -120,8 +120,8 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->ai.to = c_ai_to;
         break;
     case 0x1F: {
-        battle_model_front_point(w->source, &v);
-        v.y = 17.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 17.0f;
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;
         w->beam.delay = 0;
@@ -134,7 +134,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->beam.scale = 1.6f;
         w->beam.half = 0.8f;
         w->beam.zscale = 1.5f;
-        w->beam.pos = v;
+        w->beam.pos = src_front;
         w->beam.drot.y = 0.034906585f;
         w->discs[0].life_max = 0x18;
         w->discs[0].life = 0x18;
@@ -146,7 +146,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.8f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_front;
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
             w->discs[slot].life_max = 8;
@@ -159,19 +159,19 @@ s32 _unresolved(B061Work* w, s32 cmd)
             w->discs[slot].radius = 40.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (k = 0; k < 100; k++) {
             s32 dslot = fx_find_free_debris(w->debris, 100);
 
             if (dslot >= 0) {
                 s32 dly;
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->debris[dslot].life_max = lf;
-                w->debris[dslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->debris[dslot].life_max = lifetime;
+                w->debris[dslot].life = lifetime;
                 w->debris[dslot].delay = dly;
                 w->debris[dslot].flags = 0x41;
                 w->debris[dslot].tex = w->tex1;
@@ -181,7 +181,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
                 w->debris[dslot].size = 1.6f;
                 w->debris[dslot].dsize = -0.03f;
                 w->debris[dslot].accel = -0.05f;
-                w->debris[dslot].pos = v;
+                w->debris[dslot].pos = src_front;
                 w->debris[dslot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[dslot].vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[dslot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -200,7 +200,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->strip.scale_b = 2.5f;
         w->strip.half = 0.3f;
         w->strip.scale_a = 4.0f;
-        w->strip.pos = v;
+        w->strip.pos = src_front;
         w->strip.rot.z = 1.04719758f * w->scale;
         w->light.life_max = 0x1E;
         w->light.life = 0x1E;
@@ -209,7 +209,7 @@ s32 _unresolved(B061Work* w, s32 cmd)
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     }
     case 0x4E:

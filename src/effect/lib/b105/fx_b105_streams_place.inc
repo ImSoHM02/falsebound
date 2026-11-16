@@ -10,45 +10,45 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
     Vec* pt;
     Vec org;
     Vec dst;
-    Vec d;
+    Vec span;
     Vec off;
     f32 amp;
     f32 amp2;
-    f32 fb;
-    f32 fa;
-    f32 kb;
-    f32 ka;
-    f32 ra;
-    f32 rb;
-    f32 r;
-    f32 y;
-    f32 t;
+    f32 coil_turn;
+    f32 coil_elev;
+    f32 turn_rate;
+    f32 elev_rate;
+    f32 coil_r;
+    f32 coil_y;
+    f32 wob_r;
+    f32 lift;
+    f32 coil_xz;
     f32 ang;
     int i;
     int k;
     s32 p;
-    s32 p2;
-    s32 q;
-    s32 b;
-    s32 a;
-    s32 c;
+    s32 lift_prog;
+    s32 coil_prog;
+    s32 turn_base;
+    s32 elev_base;
+    s32 wob_seed;
 
-    r = w->coil;
-    amp = r;
-    kb = 0.0f;
-    amp2 = 1.5f * r;
-    ka = kb;
-    ang = kb;
-    b = 0;
-    a = 0;
+    wob_r = w->coil;
+    amp = wob_r;
+    turn_rate = 0.0f;
+    amp2 = 1.5f * wob_r;
+    elev_rate = turn_rate;
+    ang = turn_rate;
+    turn_base = 0;
+    elev_base = 0;
     for (i = 0; i < 64; i++) {
         p = w->prog[i];
-        c = i * 0x7635;
+        wob_seed = i * 0x7635;
         if (p < 0) {
             p = 0;
         }
         ang += 43107.0f;
-        p2 = p * 2;
+        lift_prog = p * 2;
         if (p <= 0) {
             w->org[i] = ctl->src;
         }
@@ -56,39 +56,39 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             pt = &s->pts[i][k];
             org = w->org[i];
             dst = ctl->dst;
-            PSVECSubtract(&dst, &org, &d);
+            PSVECSubtract(&dst, &org, &span);
             if (p < 0x4000) {
-                r = math_sin(p) * (8.0f + 3.0f * math_sin((s32)ang));
-                y = 16.0f * math_sin(p2);
-                off.x = r * math_sin(c);
-                off.y = y + r * math_sin(c + 0x4000);
+                wob_r = math_sin(p) * (8.0f + 3.0f * math_sin((s32)ang));
+                lift = 16.0f * math_sin(lift_prog);
+                off.x = wob_r * math_sin(wob_seed);
+                off.y = lift + wob_r * math_sin(wob_seed + 0x4000);
                 off.z = 0.0f;
-                pt->x = d.x * (f32)p / 16384.0f;
-                pt->y = d.y * (f32)p / 16384.0f;
-                pt->z = d.z * (f32)p / 16384.0f;
+                pt->x = span.x * (f32)p / 16384.0f;
+                pt->y = span.y * (f32)p / 16384.0f;
+                pt->z = span.z * (f32)p / 16384.0f;
                 PSVECAdd(&org, pt, pt);
                 PSVECAdd(&off, pt, pt);
             } else {
-                q = p - 0x4000;
-                if (q < 0x8000) {
-                    ra = amp * (f32)q / 32768.0f;
-                    rb = amp2 * (f32)q / 32768.0f;
+                coil_prog = p - 0x4000;
+                if (coil_prog < 0x8000) {
+                    coil_r = amp * (f32)coil_prog / 32768.0f;
+                    coil_y = amp2 * (f32)coil_prog / 32768.0f;
                 } else {
-                    ra = amp;
-                    rb = amp2;
+                    coil_r = amp;
+                    coil_y = amp2;
                 }
-                fa = (f32)a + (f32)q * ka;
-                fb = (f32)b + (f32)q * kb;
-                rb = rb * math_sin((s32)fa);
-                t = ra * math_sin((s32)(16384.0f + fa));
-                pt->x = t * math_sin((s32)fb);
-                pt->y = rb;
-                pt->z = t * math_sin((s32)(16384.0f + fb));
+                coil_elev = (f32)elev_base + (f32)coil_prog * elev_rate;
+                coil_turn = (f32)turn_base + (f32)coil_prog * turn_rate;
+                coil_y = coil_y * math_sin((s32)coil_elev);
+                coil_xz = coil_r * math_sin((s32)(16384.0f + coil_elev));
+                pt->x = coil_xz * math_sin((s32)coil_turn);
+                pt->y = coil_y;
+                pt->z = coil_xz * math_sin((s32)(16384.0f + coil_turn));
                 PSVECAdd(&dst, pt, pt);
                 if (p < 0x8000) {
-                    r = math_sin(p) * (8.0f + 3.0f * math_sin((s32)ang));
-                    off.x = r * math_sin(c);
-                    off.y = r * math_sin(c + 0x4000);
+                    wob_r = math_sin(p) * (8.0f + 3.0f * math_sin((s32)ang));
+                    off.x = wob_r * math_sin(wob_seed);
+                    off.y = wob_r * math_sin(wob_seed + 0x4000);
                     off.z = 0.0f;
                     PSVECAdd(&off, pt, pt);
                 }
@@ -97,11 +97,11 @@ static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
             if (p < 0) {
                 p = 0;
             }
-            p2 = p * 2;
+            lift_prog = p * 2;
         }
-        a += 0x4654;
-        b += 0xA876;
-        ka = 0.5f + (1.5f + 1.5f * math_sin(a));
-        kb = 1.0f + (3.0f + 3.0f * math_sin(b));
+        elev_base += 0x4654;
+        turn_base += 0xA876;
+        elev_rate = 0.5f + (1.5f + 1.5f * math_sin(elev_base));
+        turn_rate = 1.0f + (3.0f + 3.0f * math_sin(turn_base));
     }
 }

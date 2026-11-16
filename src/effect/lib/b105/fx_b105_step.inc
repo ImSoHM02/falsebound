@@ -9,7 +9,7 @@ static void fx_b105_step(FxWaveCtl* ctl, s32 cmd, B105Work* w)
     B105Scratch sc;
     int i;
     int j;
-    s32 a;
+    s32 fade_a;
 
     w->target = ctl->dst;
     w->target.y = 0.0f;
@@ -38,11 +38,11 @@ static void fx_b105_step(FxWaveCtl* ctl, s32 cmd, B105Work* w)
         }
     }
     if (w->stage >= 2 && w->col[3] != 0) {
-        a = w->col[3] - 4;
-        if (a < 0) {
-            a = 0;
+        fade_a = w->col[3] - 4;
+        if (fade_a < 0) {
+            fade_a = 0;
         }
-        w->col[3] = a;
+        w->col[3] = fade_a;
     }
     if (w->stage >= 1 && w->stage < 4) {
         ctl->running = 1;

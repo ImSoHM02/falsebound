@@ -11,17 +11,17 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
     static const GfxUV uv3 = { 0.0f, 1.0f };
     static const GXColor col = { 0x80, 0x80, 0x80, 0x80 };
     FxQuad1C q;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
+    Vec corner[4];
     f32 depth[4];
     s32 i;
     s32 age;
     s32 tick;
     GameTexBuf* tex;
-    f32 r;
-    f32 s;
+    f32 half;
+    f32 grow_k;
 
     cam_copy_view_mtx(view);
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x3F);
@@ -42,15 +42,15 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
             continue;
         }
         age = e->life_max - e->life;
-        s = 2.0f * e->size / (f32)e->life_max;
+        grow_k = 2.0f * e->size / (f32)e->life_max;
         if (age < e->life_max / 2) {
-            r = s * (f32)age;
+            half = grow_k * (f32)age;
         } else {
-            r = s * (f32)e->life;
+            half = grow_k * (f32)e->life;
         }
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &e->pos);
-        PSMTXConcat(view, m, mm);
+        PSMTXConcat(view, m, model_view);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
         q.hdr.count_m1 = 3;
@@ -69,12 +69,12 @@ static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
         if (!(e->flags & 0x40) && e->life < 0x10) {
             q.color.a = e->life * 8;
         }
-        c[0].x = c[3].x = -r;
-        c[1].x = c[2].x = r;
-        c[0].y = c[1].y = r;
-        c[2].y = c[3].y = -r;
-        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
+        corner[0].x = corner[3].x = -half;
+        corner[1].x = corner[2].x = half;
+        corner[0].y = corner[1].y = half;
+        corner[2].y = corner[3].y = -half;
+        corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
+        if (math_prim_to_view(corner, model_view, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
                 gfx_submit(&q.hdr, ot, 0);
             } else {

@@ -7,13 +7,13 @@
 static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* s)
 {
     FxQuadT q;
-    FxQuadCP p3;
+    FxQuadCP plain;
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 zr[2];
-    Vec pp[2];
-    f32 wa;
-    f32 wb;
+    f32 seg_depth[2];
+    Vec seg_view[2];
+    f32 width_a;
+    f32 width_b;
     GfxOT* ot;
     s32 k;
     u8 cr;
@@ -36,13 +36,13 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    p3.hdr.flags = 0x86;
-    p3.hdr.tag = 0x58;
-    p3.hdr.count_m1 = 3;
-    p3.hdr.tex_layers = 0;
-    p3.hdr.vtx_prog = 0x9B9B9B9Bull;
-    p3.hdr.next = NULL;
-    prim_set_mtx(&p3.hdr, 1);
+    plain.hdr.flags = 0x86;
+    plain.hdr.tag = 0x58;
+    plain.hdr.count_m1 = 3;
+    plain.hdr.tex_layers = 0;
+    plain.hdr.vtx_prog = 0x9B9B9B9Bull;
+    plain.hdr.next = NULL;
+    prim_set_mtx(&plain.hdr, 1);
     prim_set_tex_keep_mode(&q.q.hdr, w->tex[0], 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.5f;
@@ -53,17 +53,17 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
     q.q.v[3].uv.u = 0.0f;
     q.q.v[3].uv.v = 0.5f;
     prim_set_blend_mode(&q.q.hdr, 1);
-    prim_set_blend_mode(&p3.hdr, 1);
+    prim_set_blend_mode(&plain.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     if (w->sphere_prog > 0) {
-        wa = s->size_a;
-        wb = s->size_b;
+        width_a = s->size_a;
+        width_b = s->size_b;
         if (w->frame % 2 != 0) {
-            wa *= 1.2f;
-            wb *= 1.2f;
+            width_a *= 1.2f;
+            width_b *= 1.2f;
         }
-        math_world_to_view(&s->sph_org, host->view, &dead.pos, &zr[0]);
-        pp[0] = dead.pos;
+        math_world_to_view(&s->sph_org, host->view, &dead.pos, &seg_depth[0]);
+        seg_view[0] = dead.pos;
         for (k = 0; k < 32; k++) {
             cr = w->ray_col[0];
             cg = w->ray_col[1];
@@ -85,14 +85,14 @@ static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* 
             q.q.v[3].color.g = cg;
             q.q.v[3].color.b = cb;
             q.q.v[3].color.a = 0;
-            math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &zr[1]);
-            pp[1] = dead.pos;
-            fx_strip_quad(out, pp[0], pp[1], zr, wa, wb);
+            math_world_to_view(&s->sph_pts[k], host->view, &dead.pos, &seg_depth[1]);
+            seg_view[1] = dead.pos;
+            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width_a, width_b);
             q.q.v[0].pos = out[0];
             q.q.v[1].pos = out[1];
             q.q.v[2].pos = out[2];
             q.q.v[3].pos = out[3];
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
     }
 }

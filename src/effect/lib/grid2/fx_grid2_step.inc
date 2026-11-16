@@ -8,11 +8,11 @@
 static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
 {
     FxGrid2Scratch sc;
-    Vec e;
-    Vec b;
-    Vec a;
-    Vec d;
-    f32 t;
+    Vec end_span;
+    Vec far;
+    Vec base;
+    Vec far_span;
+    f32 ratio;
     f32 mag;
     s32 i;
     s32 j;
@@ -47,15 +47,15 @@ static void fx_grid2_step(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)
                 w->prog[n] = 0x4000;
             }
             w->start[n] = w->bpos[FX_MOD(n, w->nbpos)];
-            b = w->far_pos;
-            a = w->bpos[FX_MOD(n, w->nbpos)];
-            PSVECSubtract(&a, &b, &d);
-            mag = PSVECMag(&d);
-            PSVECSubtract(&ctl->p20, &w->bpos[FX_MOD(n, w->nbpos)], &e);
-            t = PSVECMag(&e) / mag;
-            w->end[n].x = d.x * t;
-            w->end[n].y = e.y;
-            w->end[n].z = d.z * t;
+            far = w->far_pos;
+            base = w->bpos[FX_MOD(n, w->nbpos)];
+            PSVECSubtract(&base, &far, &far_span);
+            mag = PSVECMag(&far_span);
+            PSVECSubtract(&ctl->p20, &w->bpos[FX_MOD(n, w->nbpos)], &end_span);
+            ratio = PSVECMag(&end_span) / mag;
+            w->end[n].x = far_span.x * ratio;
+            w->end[n].y = end_span.y;
+            w->end[n].z = far_span.z * ratio;
             PSVECAdd(&w->start[n], &w->end[n], &w->end[n]);
         }
     }

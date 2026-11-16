@@ -61,8 +61,8 @@ s32 _unresolved(B117Work* w, s32 cmd)
     Vec sum;
     FxSwirl4Work* sv = &w->sw;
     FxSwirl2Work* sv2 = (FxSwirl2Work*)(sv + 1);
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -83,19 +83,19 @@ s32 _unresolved(B117Work* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &pt[0]);
-    battle_model_attach_pos(t0, 1, &pt[1]);
-    battle_model_attach_pos(t0, 2, &pt[2]);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &pt[0]);
+    battle_model_attach_pos(tgt_model, 1, &pt[1]);
+    battle_model_attach_pos(tgt_model, 2, &pt[2]);
     PSVECAdd(&pt[0], &pt[1], &sum);
     PSVECAdd(&sum, &pt[2], &sum);
     sum.x = sum.x / 3.0f;
     sum.y = sum.y / 3.0f;
     sum.z = sum.z / 3.0f;
     w->ctl.src = sum;
-    battle_model_attach_pos(t0, 1, &w->ctl.src);
-    battle_model_attach_pos(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(tgt_model, 1, &w->ctl.src);
+    battle_model_attach_pos(src_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     w->ctl.src.y += 4.0f;
     if (w->ctl.frame == 0) {

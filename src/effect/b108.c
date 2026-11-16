@@ -66,8 +66,8 @@ s32 _unresolved(B108Work* w, s32 cmd)
     static GXColor c_beam1 = { 0x80, 0x80, 0x80, 0xC0 };
     static GXColor c_light = { 0xFF, 0x80, 0x90, 0xFF };
     Vec pt[2];
-    Vec tv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     GXColor col;
     f32 dx;
     f32 dz;
@@ -76,7 +76,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
     s32 tick;
     s32 slot;
     u8 dly;
-    u8* np;
+    u8* noise_p;
     GfxOT* ot;
     s32 k;
 
@@ -88,16 +88,16 @@ s32 _unresolved(B108Work* w, s32 cmd)
         memset(w, 0, sizeof(B108Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -120,8 +120,8 @@ s32 _unresolved(B108Work* w, s32 cmd)
     switch (w->frame) {
     case 0x2C:
     case 0x38:
-        battle_model_front_point(w->source, &v);
-        v.y = 13.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 13.0f;
         for (k = 0; k < 8; k++) {
             slot = fx_find_free_tail2(w->tails, 16);
             if (slot >= 0) {
@@ -141,7 +141,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
                 w->tails[slot].fade = 6;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[slot].pos = src_front;
                 battle_model_center(w->target, &pt[0]);
                 battle_model_center(w->source, &pt[1]);
                 dx = pt[0].x - pt[1].x;
@@ -169,7 +169,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
             w->discs[slot].radius = 40.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
@@ -183,7 +183,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
             w->discs[slot].radius = 2.0f;
             w->discs[slot].width = 2.0f;
             w->discs[slot].dradius = 1.20000005f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (k = 0; k < 50; k++) {
             slot = fx_find_free_debris(w->debris, 100);
@@ -200,7 +200,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
                 w->debris[slot].size = 1.60000002f;
                 w->debris[slot].dsize = -0.0299999993f;
                 w->debris[slot].accel = -0.0599999987f;
-                w->debris[slot].pos = v;
+                w->debris[slot].pos = src_front;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[slot].vel.y = 0.5f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -220,7 +220,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
             w->beams[slot].scale = 2.0f;
             w->beams[slot].half = 0.699999988f;
             w->beams[slot].zscale = 1.29999995f;
-            w->beams[slot].pos = v;
+            w->beams[slot].pos = src_front;
             w->beams[slot].drot.y = 0.0314159244f;
         }
         w->light.life_max = 0x12;
@@ -230,7 +230,7 @@ s32 _unresolved(B108Work* w, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     case 0x66:
         return EFFECT_RESULT_DONE;

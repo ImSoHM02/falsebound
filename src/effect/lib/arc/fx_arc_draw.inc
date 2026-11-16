@@ -10,25 +10,25 @@
 static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
 {
     GfxPrim dead;
-    f32 dp[2];
+    f32 seg_depth[2];
     FxProjSlot tmp;
-    FxQuadCP p3;
+    FxQuadCP plain;
     FxQuadT q;
     FxLineOut cur;
     FxLineOut prev;
     f32 depth[6][25];
     GfxOT* ot;
-    f32 dv;
+    f32 cell_dv;
     f32 base;
-    f32 vv;
+    f32 v_pos;
     s32 i;
     s32 j;
     s32 m;
-    u8 r0, g0, b0, a0;
-    u8 r1, g1, b1, a1;
+    u8 col0_r, col0_g, col0_b, col0_a;
+    u8 col1_r, col1_g, col1_b, col1_a;
 
     ot = gfx_get_ot();
-    dv = 1.0f / (f32)FX_DIV(w->tex_w, w->tex_cells);
+    cell_dv = 1.0f / (f32)FX_DIV(w->tex_w, w->tex_cells);
     base = (f32)w->scroll / (f32)w->tex_w;
     dead.flags = 0;
     dead.tag = 0x28;
@@ -37,13 +37,13 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     dead.vtx_prog = 0x9B;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    p3.hdr.flags = 0x86;
-    p3.hdr.tag = 0x58;
-    p3.hdr.count_m1 = 3;
-    p3.hdr.tex_layers = 0;
-    p3.hdr.vtx_prog = 0x9B9B9B9Bull;
-    p3.hdr.next = NULL;
-    prim_set_mtx(&p3.hdr, 1);
+    plain.hdr.flags = 0x86;
+    plain.hdr.tag = 0x58;
+    plain.hdr.count_m1 = 3;
+    plain.hdr.tex_layers = 0;
+    plain.hdr.vtx_prog = 0x9B9B9B9Bull;
+    plain.hdr.next = NULL;
+    prim_set_mtx(&plain.hdr, 1);
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -51,9 +51,9 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    prim_set_blend_mode(&p3.hdr, 1);
+    prim_set_blend_mode(&plain.hdr, 1);
     prim_set_blend_mode(&q.q.hdr, 1);
-    prim_set_flag_bits(&p3.hdr, 0x40000);
+    prim_set_flag_bits(&plain.hdr, 0x40000);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     prim_set_tex_keep_mode(&q.q.hdr, (GameTexBuf*)w->tex[2], 0);
     q.q.v[0].uv.u = 0.0f;
@@ -66,102 +66,102 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     for (j = 0; j < 6; j++) {
-        r0 = w->col0[0];
-        g0 = w->col0[1];
-        b0 = w->col0[2];
-        a0 = w->col0[3];
-        r1 = w->col1[0];
-        g1 = w->col1[1];
-        b1 = w->col1[2];
-        a1 = w->col1[3];
+        col0_r = w->col0[0];
+        col0_g = w->col0[1];
+        col0_b = w->col0[2];
+        col0_a = w->col0[3];
+        col1_r = w->col1[0];
+        col1_g = w->col1[1];
+        col1_b = w->col1[2];
+        col1_a = w->col1[3];
         for (i = 0; i <= 24; i++) {
             math_world_to_view(&s->pts[j][i], host->view, &tmp.pos, &depth[j][i]);
             s->pts[j][i] = tmp.pos;
         }
         for (i = 0; i < 24; i++) {
-            dp[0] = depth[j][i];
-            dp[1] = depth[j][i + 1];
-            vv = ((f32)i * dv + (f32)j * dv) - base;
-            fx_line_quads3(cur.v, s->pts[j][i], s->pts[j][i + 1], dp, w->width, w->width, w->outer_k);
+            seg_depth[0] = depth[j][i];
+            seg_depth[1] = depth[j][i + 1];
+            v_pos = ((f32)i * cell_dv + (f32)j * cell_dv) - base;
+            fx_line_quads3(cur.v, s->pts[j][i], s->pts[j][i + 1], seg_depth, w->width, w->width, w->outer_k);
             for (m = 0; m < 1; m++) {
                 if (i + 1 == 24) {
                     switch (m) {
                     case 0:
-                        q.q.v[0].color.r = r0;
-                        q.q.v[0].color.g = g0;
-                        q.q.v[0].color.b = b0;
-                        q.q.v[0].color.a = a0;
-                        q.q.v[1].color.r = r0;
-                        q.q.v[1].color.g = g0;
-                        q.q.v[1].color.b = b0;
-                        q.q.v[1].color.a = a0;
-                        q.q.v[2].color.r = r0;
-                        q.q.v[2].color.g = g0;
-                        q.q.v[2].color.b = b0;
+                        q.q.v[0].color.r = col0_r;
+                        q.q.v[0].color.g = col0_g;
+                        q.q.v[0].color.b = col0_b;
+                        q.q.v[0].color.a = col0_a;
+                        q.q.v[1].color.r = col0_r;
+                        q.q.v[1].color.g = col0_g;
+                        q.q.v[1].color.b = col0_b;
+                        q.q.v[1].color.a = col0_a;
+                        q.q.v[2].color.r = col0_r;
+                        q.q.v[2].color.g = col0_g;
+                        q.q.v[2].color.b = col0_b;
                         q.q.v[2].color.a = 0;
-                        q.q.v[3].color.r = r0;
-                        q.q.v[3].color.g = g0;
-                        q.q.v[3].color.b = b0;
+                        q.q.v[3].color.r = col0_r;
+                        q.q.v[3].color.g = col0_g;
+                        q.q.v[3].color.b = col0_b;
                         q.q.v[3].color.a = 0;
                         break;
                     case 1:
                     case 2:
-                        p3.v[0].color.r = r1;
-                        p3.v[0].color.g = g1;
-                        p3.v[0].color.b = b1;
-                        p3.v[0].color.a = 0;
-                        p3.v[1].color.r = r1;
-                        p3.v[1].color.g = g1;
-                        p3.v[1].color.b = b1;
-                        p3.v[1].color.a = a1;
-                        p3.v[2].color.r = r1;
-                        p3.v[2].color.g = g1;
-                        p3.v[2].color.b = b1;
-                        p3.v[2].color.a = 0;
-                        p3.v[3].color.r = r1;
-                        p3.v[3].color.g = g1;
-                        p3.v[3].color.b = b1;
-                        p3.v[3].color.a = 0;
+                        plain.v[0].color.r = col1_r;
+                        plain.v[0].color.g = col1_g;
+                        plain.v[0].color.b = col1_b;
+                        plain.v[0].color.a = 0;
+                        plain.v[1].color.r = col1_r;
+                        plain.v[1].color.g = col1_g;
+                        plain.v[1].color.b = col1_b;
+                        plain.v[1].color.a = col1_a;
+                        plain.v[2].color.r = col1_r;
+                        plain.v[2].color.g = col1_g;
+                        plain.v[2].color.b = col1_b;
+                        plain.v[2].color.a = 0;
+                        plain.v[3].color.r = col1_r;
+                        plain.v[3].color.g = col1_g;
+                        plain.v[3].color.b = col1_b;
+                        plain.v[3].color.a = 0;
                         break;
                     }
                 } else {
                     switch (m) {
                     case 0:
-                        q.q.v[0].color.r = r0;
-                        q.q.v[0].color.g = g0;
-                        q.q.v[0].color.b = b0;
-                        q.q.v[0].color.a = a0;
-                        q.q.v[1].color.r = r0;
-                        q.q.v[1].color.g = g0;
-                        q.q.v[1].color.b = b0;
-                        q.q.v[1].color.a = a0;
-                        q.q.v[2].color.r = r0;
-                        q.q.v[2].color.g = g0;
-                        q.q.v[2].color.b = b0;
-                        q.q.v[2].color.a = a0;
-                        q.q.v[3].color.r = r0;
-                        q.q.v[3].color.g = g0;
-                        q.q.v[3].color.b = b0;
-                        q.q.v[3].color.a = a0;
+                        q.q.v[0].color.r = col0_r;
+                        q.q.v[0].color.g = col0_g;
+                        q.q.v[0].color.b = col0_b;
+                        q.q.v[0].color.a = col0_a;
+                        q.q.v[1].color.r = col0_r;
+                        q.q.v[1].color.g = col0_g;
+                        q.q.v[1].color.b = col0_b;
+                        q.q.v[1].color.a = col0_a;
+                        q.q.v[2].color.r = col0_r;
+                        q.q.v[2].color.g = col0_g;
+                        q.q.v[2].color.b = col0_b;
+                        q.q.v[2].color.a = col0_a;
+                        q.q.v[3].color.r = col0_r;
+                        q.q.v[3].color.g = col0_g;
+                        q.q.v[3].color.b = col0_b;
+                        q.q.v[3].color.a = col0_a;
                         break;
                     case 1:
                     case 2:
-                        p3.v[0].color.r = r1;
-                        p3.v[0].color.g = g1;
-                        p3.v[0].color.b = b1;
-                        p3.v[0].color.a = 0;
-                        p3.v[1].color.r = r1;
-                        p3.v[1].color.g = g1;
-                        p3.v[1].color.b = b1;
-                        p3.v[1].color.a = a1;
-                        p3.v[2].color.r = r1;
-                        p3.v[2].color.g = g1;
-                        p3.v[2].color.b = b1;
-                        p3.v[2].color.a = a1;
-                        p3.v[3].color.r = r1;
-                        p3.v[3].color.g = g1;
-                        p3.v[3].color.b = b1;
-                        p3.v[3].color.a = 0;
+                        plain.v[0].color.r = col1_r;
+                        plain.v[0].color.g = col1_g;
+                        plain.v[0].color.b = col1_b;
+                        plain.v[0].color.a = 0;
+                        plain.v[1].color.r = col1_r;
+                        plain.v[1].color.g = col1_g;
+                        plain.v[1].color.b = col1_b;
+                        plain.v[1].color.a = col1_a;
+                        plain.v[2].color.r = col1_r;
+                        plain.v[2].color.g = col1_g;
+                        plain.v[2].color.b = col1_b;
+                        plain.v[2].color.a = col1_a;
+                        plain.v[3].color.r = col1_r;
+                        plain.v[3].color.g = col1_g;
+                        plain.v[3].color.b = col1_b;
+                        plain.v[3].color.a = 0;
                         break;
                     }
                 }
@@ -178,27 +178,27 @@ static void fx_arc_draw(FxWaveHost230* host, FxArcWork* w, FxArcScratch* s)
                         q.q.v[3].pos = cur.v[m * 4 + 3];
                     }
                     q.q.v[0].uv.u = 0.0f;
-                    q.q.v[0].uv.v = vv;
+                    q.q.v[0].uv.v = v_pos;
                     q.q.v[1].uv.u = 1.0f;
-                    q.q.v[1].uv.v = vv;
+                    q.q.v[1].uv.v = v_pos;
                     q.q.v[2].uv.u = 1.0f;
-                    q.q.v[2].uv.v = vv + dv;
+                    q.q.v[2].uv.v = v_pos + cell_dv;
                     q.q.v[3].uv.u = 0.0f;
-                    q.q.v[3].uv.v = vv + dv;
-                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
+                    q.q.v[3].uv.v = v_pos + cell_dv;
+                    gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (seg_depth[0] - 20.0f)));
                 } else {
                     if (i == 0) {
-                        p3.v[0].pos = cur.v[m * 4];
-                        p3.v[1].pos = cur.v[m * 4 + 1];
-                        p3.v[2].pos = cur.v[m * 4 + 2];
-                        p3.v[3].pos = cur.v[m * 4 + 3];
+                        plain.v[0].pos = cur.v[m * 4];
+                        plain.v[1].pos = cur.v[m * 4 + 1];
+                        plain.v[2].pos = cur.v[m * 4 + 2];
+                        plain.v[3].pos = cur.v[m * 4 + 3];
                     } else {
-                        p3.v[0].pos = prev.v[m * 4 + 3];
-                        p3.v[1].pos = prev.v[m * 4 + 2];
-                        p3.v[2].pos = cur.v[m * 4 + 2];
-                        p3.v[3].pos = cur.v[m * 4 + 3];
+                        plain.v[0].pos = prev.v[m * 4 + 3];
+                        plain.v[1].pos = prev.v[m * 4 + 2];
+                        plain.v[2].pos = cur.v[m * 4 + 2];
+                        plain.v[3].pos = cur.v[m * 4 + 3];
                     }
-                    gfx_submit(&p3.hdr, ot, (u32)(4.0f * (dp[0] - 20.0f)));
+                    gfx_submit(&plain.hdr, ot, (u32)(4.0f * (seg_depth[0] - 20.0f)));
                 }
             }
             prev = cur;

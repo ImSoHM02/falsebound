@@ -9,13 +9,13 @@ static void fx_osb17_sphere_place(void* unused, FxOsb17Work* w, FxOsb17Scratch* 
     s32 i;
     s32 j;
     s32 p;
-    s32 a2;
-    s32 a1;
-    f32 fa;
-    f32 fb;
-    f32 r;
-    f32 h;
-    f32 t;
+    s32 lon;
+    s32 lat;
+    f32 radius_xz;
+    f32 radius_y;
+    f32 ring_r;
+    f32 ring_y;
+    f32 tmp_r;
 
     p = w->sph_prog;
     if (p < 0) {
@@ -24,22 +24,22 @@ static void fx_osb17_sphere_place(void* unused, FxOsb17Work* w, FxOsb17Scratch* 
         p = 0x4000;
     }
     if (w->frame % 2 != 0) {
-        t = w->sph_kr * math_sin(p);
-        fa = w->sph_kf * t;
-        fb = w->sph_kf * (w->sph_kh * math_sin(p));
+        tmp_r = w->sph_kr * math_sin(p);
+        radius_xz = w->sph_kf * tmp_r;
+        radius_y = w->sph_kf * (w->sph_kh * math_sin(p));
     } else {
-        fa = w->sph_kr * math_sin(p);
-        fb = w->sph_kh * math_sin(p);
+        radius_xz = w->sph_kr * math_sin(p);
+        radius_y = w->sph_kh * math_sin(p);
     }
     for (i = 0; i <= 16; i++) {
-        a1 = (i * 0x8000) / 16;
-        h = fb * math_sin(a1 + 0x4000);
-        r = fa * math_sin(a1);
+        lat = (i * 0x8000) / 16;
+        ring_y = radius_y * math_sin(lat + 0x4000);
+        ring_r = radius_xz * math_sin(lat);
         for (j = 0; j <= 16; j++) {
-            a2 = (j * 0x10000) / 16;
-            s->sph[i][j].x = r * math_sin(a2);
-            s->sph[i][j].y = h;
-            s->sph[i][j].z = r * math_sin(a2 + 0x4000);
+            lon = (j * 0x10000) / 16;
+            s->sph[i][j].x = ring_r * math_sin(lon);
+            s->sph[i][j].y = ring_y;
+            s->sph[i][j].z = ring_r * math_sin(lon + 0x4000);
             PSVECAdd(&w->center, &s->sph[i][j], &s->sph[i][j]);
         }
     }

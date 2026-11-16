@@ -26,8 +26,8 @@ static void fx_orbs256_draw_n1(FxOrbView* view3d, struct FxOrbs256DrawN1Work* w,
 static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
 {
     FxRibStepScratch sc;
-    Vec b;
-    Vec a;
+    Vec beam_dst;
+    Vec beam_src;
     GfxOT* ot;
     s32 i;
     s32 done;
@@ -45,9 +45,9 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
     sc.len = PSVECMag(&w->dir);
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_src = w->src;
+    beam_dst = w->dst;
+    fx_beam_aim(ctl, &beam_src, &beam_dst);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;

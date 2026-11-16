@@ -7,57 +7,57 @@
  */
 static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s)
 {
-    f32 k2 = 1.2f;
-    f32 h2;
+    f32 out_k = 1.2f;
+    f32 pt_xz2;
     s32 i;
-    s32 q;
-    s32 r;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
-    f32 f;
-    f32 g;
-    f32 h;
-    f32 k;
+    s32 progress;
+    s32 fade_left;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 grow;
 
     for (i = 0; i < 64; i++) {
-        q = w->prog3[i];
-        if (q > 0x4000) {
-            q = 0x4000;
-        } else if (q <= 0) {
-            q = 0;
+        progress = w->prog3[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
         }
-        f = w->r3 * math_sin(q);
-        g = f * math_sin(c3 + 0x4000);
-        h = f * math_sin(c3);
-        k = w->k2210 * math_sin(c1);
-        k = w->k220c + k;
-        f = math_sin(q);
-        f = f * k;
-        s->mote_size[i] = w->size3 + f;
-        h2 = k2 * h;
-        s->mote[i].x = h * math_sin(c2);
-        s->mote[i].y = g;
-        s->mote[i].z = h * math_sin(c2 + 0x4000);
-        s->mote2[i].x = h2 * math_sin(c2 + 0x4358);
-        s->mote2[i].y = k2 * g;
-        s->mote2[i].z = h2 * math_sin(c2 - 0x358);
-        if (q < 0x2200) {
+        radius = w->r3 * math_sin(progress);
+        pt_y = radius * math_sin(elev_seed + 0x4000);
+        pt_xz = radius * math_sin(elev_seed);
+        grow = w->k2210 * math_sin(size_seed);
+        grow = w->k220c + grow;
+        radius = math_sin(progress);
+        radius = radius * grow;
+        s->mote_size[i] = w->size3 + radius;
+        pt_xz2 = out_k * pt_xz;
+        s->mote[i].x = pt_xz * math_sin(turn_seed);
+        s->mote[i].y = pt_y;
+        s->mote[i].z = pt_xz * math_sin(turn_seed + 0x4000);
+        s->mote2[i].x = pt_xz2 * math_sin(turn_seed + 0x4358);
+        s->mote2[i].y = out_k * pt_y;
+        s->mote2[i].z = pt_xz2 * math_sin(turn_seed - 0x358);
+        if (progress < 0x2200) {
             s->mote_a1[i] = w->col3[3];
         } else {
-            r = 0x3200 - q;
-            if (r < 0) {
-                r = 0;
+            fade_left = 0x3200 - progress;
+            if (fade_left < 0) {
+                fade_left = 0;
             }
-            s->mote_a1[i] = (w->col3[3] * r) / 3584;
+            s->mote_a1[i] = (w->col3[3] * fade_left) / 3584;
         }
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->mote_a2[i] = w->col3[7];
         } else {
-            s->mote_a2[i] = (w->col3[7] * (0x4000 - q)) / 4096;
+            s->mote_a2[i] = (w->col3[7] * (0x4000 - progress)) / 4096;
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

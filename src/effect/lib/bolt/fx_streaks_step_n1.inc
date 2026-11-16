@@ -11,13 +11,13 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
     static const GfxUV uv1 = { 1.0f, 0.0f };
     FxQuadT qa;
     FxQuad78 qb;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
-    Mtx rm;
+    Vec corner[4];
+    Mtx turn_mtx;
     f32 depth2[4];
-    Vec d;
+    Vec dir_step;
     f32 depth;
     s32 i;
     s32 tick;
@@ -25,7 +25,7 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
     s32 k;
     u8 life;
     u8 lmax;
-    f32 vm;
+    f32 v_max;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -78,64 +78,64 @@ static s32 fx_streaks_step_n1(FxStreak2* st, GfxOT* ot, s32 count)
         qa.q.v[0].uv = uv0;
         qa.q.v[1].uv = uv1;
         {
-            GfxUV t2 = { 1.0f, 0.0f };
+            GfxUV uv2 = { 1.0f, 0.0f };
 
-            vm = st->vmax;
-            t2.v = vm;
-            qa.q.v[2].uv = t2;
+            v_max = st->vmax;
+            uv2.v = v_max;
+            qa.q.v[2].uv = uv2;
             {
-                GfxUV t3 = { 0.0f, 0.0f };
+                GfxUV uv3 = { 0.0f, 0.0f };
 
-                t3.v = vm;
-                qa.q.v[3].uv = t3;
+                uv3.v = v_max;
+                qa.q.v[3].uv = uv3;
             }
         }
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &st->pos);
-        PSMTXConcat(view, m, mm);
-        c[0].x = c[0].y = c[0].z = 0.0f;
-        if (math_world_to_view(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
+        PSMTXConcat(view, m, model_view);
+        corner[0].x = corner[0].y = corner[0].z = 0.0f;
+        if (math_world_to_view(&corner[0], model_view, &qa.q.v[2].pos, &depth) != 0) {
             qa.q.v[3].pos = qa.q.v[2].pos;
             for (k = 0; k < 6; k++) {
-                d.x = d.y = d.z = 0.0f;
+                dir_step.x = dir_step.y = dir_step.z = 0.0f;
                 switch (k) {
                 case 0:
-                    d.x = st->speed;
+                    dir_step.x = st->speed;
                     break;
                 case 1:
-                    d.x = -st->speed;
+                    dir_step.x = -st->speed;
                     break;
                 case 2:
-                    d.y = st->speed;
+                    dir_step.y = st->speed;
                     break;
                 case 3:
-                    d.y = -st->speed;
+                    dir_step.y = -st->speed;
                     break;
                 case 4:
-                    d.z = st->speed;
+                    dir_step.z = st->speed;
                     break;
                 case 5:
-                    d.z = -st->speed;
+                    dir_step.z = -st->speed;
                     break;
                 }
-                math_mtx_euler(rm, &st->rot);
-                PSMTXMultVec(rm, &d, &d);
-                c[0].x = st->pos.x + d.x * (f32)(age + st->bias);
-                c[0].y = st->pos.y + d.y * (f32)(age + st->bias);
-                c[0].z = st->pos.z + d.z * (f32)(age + st->bias);
+                math_mtx_euler(turn_mtx, &st->rot);
+                PSMTXMultVec(turn_mtx, &dir_step, &dir_step);
+                corner[0].x = st->pos.x + dir_step.x * (f32)(age + st->bias);
+                corner[0].y = st->pos.y + dir_step.y * (f32)(age + st->bias);
+                corner[0].z = st->pos.z + dir_step.z * (f32)(age + st->bias);
                 cam_get_billboard_mtx(m);
-                math_mtx_translate_apply(m, &c[0]);
-                PSMTXConcat(view, m, mm);
-                c[0].x = -st->half;
-                c[0].y = 0.0f;
-                c[1].x = 0.0f;
-                c[1].y = st->half;
-                c[2].x = st->half;
-                c[2].y = 0.0f;
-                c[3].x = 0.0f;
-                c[3].y = -st->half;
-                c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-                if (math_prim_to_view(c, mm, &qb.hdr, depth2) != 0) {
+                math_mtx_translate_apply(m, &corner[0]);
+                PSMTXConcat(view, m, model_view);
+                corner[0].x = -st->half;
+                corner[0].y = 0.0f;
+                corner[1].x = 0.0f;
+                corner[1].y = st->half;
+                corner[2].x = st->half;
+                corner[2].y = 0.0f;
+                corner[3].x = 0.0f;
+                corner[3].y = -st->half;
+                corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
+                if (math_prim_to_view(corner, model_view, &qb.hdr, depth2) != 0) {
                     if ((f32)__fabs(qb.v[0].pos.x - qa.q.v[2].pos.x) > (f32)__fabs(qb.v[0].pos.y - qa.q.v[2].pos.y)) {
                         qa.q.v[0].pos = qb.v[1].pos;
                         qa.q.v[1].pos = qb.v[3].pos;

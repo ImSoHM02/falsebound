@@ -6,16 +6,16 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
 {
     s32 i;
     s32 p;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    f32 r;
-    f32 y;
-    f32 x;
+    s32 elev_seed;
+    s32 turn_seed;
+    s32 size_seed;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
 
-    a1 = 0x5863;
-    a2 = 0x2356;
-    a3 = 0x5423;
+    elev_seed = 0x5863;
+    turn_seed = 0x2356;
+    size_seed = 0x5423;
     for (i = 0; i < 256; i++) {
         p = w->prog[i];
         if (p > 0x4000) {
@@ -24,21 +24,21 @@ static void fx_ra_sparks_place(void* unused, FxRaSparkWork* w, FxRaSparkScratch*
             p = 0;
             w->org[i] = w->pts5[i % 5];
         }
-        r = w->c0 * math_sin(p);
-        y = r * math_sin(a1 + 0x4000);
-        x = r * math_sin(a1);
-        s->size[i] = w->c1 + math_sin(p) * (w->c2 + w->c3 * math_sin(a3));
-        s->pts[i].x = x * math_sin(a2);
-        s->pts[i].y = y;
-        s->pts[i].z = x * math_sin(a2 + 0x4000);
+        radius = w->c0 * math_sin(p);
+        pt_y = radius * math_sin(elev_seed + 0x4000);
+        pt_xz = radius * math_sin(elev_seed);
+        s->size[i] = w->c1 + math_sin(p) * (w->c2 + w->c3 * math_sin(size_seed));
+        s->pts[i].x = pt_xz * math_sin(turn_seed);
+        s->pts[i].y = pt_y;
+        s->pts[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         PSVECAdd(&w->org[i], &s->pts[i], &s->pts[i]);
         if (p < 0x2000) {
             s->alpha[i] = w->col[3];
         } else {
             s->alpha[i] = (w->col[3] * (0x4000 - p)) / 8192;
         }
-        a3 += 0x5853;
-        a1 += 0x2358;
-        a2 += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

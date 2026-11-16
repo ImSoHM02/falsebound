@@ -6,7 +6,7 @@
 static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w)
 {
     s32 ret;
-    u32 u;
+    u32 slot;
     s32 i;
     u32 j;
 
@@ -41,9 +41,9 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w)
     for (i = 0; i < 4; i++) {
         w->pprog[i] = (i * -(w->plap + 0x4000)) / 4;
     }
-    for (u = 0; u < 128; u++) {
-        w->prog[u] = ((s32)(u * -0x4000)) / 128;
-        w->kind[u] = 0;
+    for (slot = 0; slot < 128; slot++) {
+        w->prog[slot] = ((s32)(slot * -0x4000)) / 128;
+        w->kind[slot] = 0;
     }
     w->col1[0] = 0x60;
     w->col1[1] = 0x80;
@@ -70,8 +70,8 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w)
     w->wob2 = 0.2f;
     for (i = 0; i < 16; i++) {
         w->seed[i] = 0;
-        for (u = 0; u < 16; u++) {
-            w->rprog[i][u] = (s32)(i * -0x4000) / 16 + (s32)(u * -0x1000) / 16;
+        for (slot = 0; slot < 16; slot++) {
+            w->rprog[i][slot] = (s32)(i * -0x4000) / 16 + (s32)(slot * -0x1000) / 16;
         }
         for (j = 0; j < 96; j++) {
             w->gprog[i][j] = (s32)(i * -0x4000) / 16;

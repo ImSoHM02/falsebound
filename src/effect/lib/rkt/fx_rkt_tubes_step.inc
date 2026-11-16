@@ -9,25 +9,25 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
 {
     FxQuad78 q;
     Mtx view;
-    Mtx mm;
+    Mtx model_view;
     Vec pt[4];
     f32 depth[4];
-    Vec d;
+    Vec axis;
     Vec rot;
     s32 n;
     s32 i;
     s32 j;
     s32 tick;
     s32 age;
-    f32 rx;
-    f32 rz;
-    f32 vt;
+    f32 cur_rx;
+    f32 cur_rz;
+    f32 v_top;
     f32 rate;
-    f32 vs;
+    f32 v_scroll;
     f32 ang;
-    f32 h;
-    f32 z;
-    f32 c;
+    f32 axis_xz;
+    f32 seg_depth;
+    f32 trig;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -50,20 +50,20 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         rate = 90.0f / n;
         battle_model_attach_pos(t->target, t->joint_a, &pt[0]);
         if (t->flags & 2) {
-            d = t->dir;
+            axis = t->dir;
         } else {
             battle_model_attach_pos(t->target, t->joint_b, &pt[1]);
-            d.x = pt[1].x - pt[0].x;
-            d.y = pt[1].y - pt[0].y;
-            d.z = pt[1].z - pt[0].z;
+            axis.x = pt[1].x - pt[0].x;
+            axis.y = pt[1].y - pt[0].y;
+            axis.z = pt[1].z - pt[0].z;
         }
-        h = fx_sqrtf(d.x * d.x + d.z * d.z);
-        rot.x = fx_atan2(h, d.y);
-        rot.y = fx_atan2(d.x, d.z);
+        axis_xz = fx_sqrtf(axis.x * axis.x + axis.z * axis.z);
+        rot.x = fx_atan2(axis_xz, axis.y);
+        rot.y = fx_atan2(axis.x, axis.z);
         rot.z = 0.0f;
-        math_mtx_euler(mm, &rot);
-        math_mtx_translate_apply(mm, &pt[0]);
-        PSMTXConcat(view, mm, mm);
+        math_mtx_euler(model_view, &rot);
+        math_mtx_translate_apply(model_view, &pt[0]);
+        PSMTXConcat(view, model_view, model_view);
         q.hdr.flags = 0x886;
         q.hdr.count_m1 = 3;
         q.hdr.tag = 0x78;
@@ -78,77 +78,77 @@ static s32 fx_rkt_tubes_step(FxRktTube* t, GfxOT* ot, s32 count)
         q.v[2].color = t->color_a;
         prim_set_tex(&q.hdr, t->tex, 0, 1, 1, 1, 1);
         if (t->life & 1) {
-            vs = 0.0f;
+            v_scroll = 0.0f;
         } else {
-            vs = t->vscroll;
+            v_scroll = t->vscroll;
         }
-        rx = t->rad_x;
-        rz = t->rad_z;
+        cur_rx = t->rad_x;
+        cur_rz = t->rad_z;
         if (t->flags & 4) {
             age = t->life_max - t->life;
             if (age < 4) {
-                rx = t->rad_x / 4.0f * (f32)age;
-                rz = t->rad_z / 4.0f * (f32)age;
+                cur_rx = t->rad_x / 4.0f * (f32)age;
+                cur_rz = t->rad_z / 4.0f * (f32)age;
             }
             if (t->life < 4) {
-                rx = t->rad_x / 4.0f * (f32)t->life;
-                rz = t->rad_z / 4.0f * (f32)t->life;
+                cur_rx = t->rad_x / 4.0f * (f32)t->life;
+                cur_rz = t->rad_z / 4.0f * (f32)t->life;
             }
         }
-        c = cos(0.0);
-        pt[1].x = rx * c;
+        trig = cos(0.0);
+        pt[1].x = cur_rx * trig;
         pt[1].y = 0.0f;
-        c = sin(0.0);
-        pt[1].z = rx * c;
-        c = cos(0.0);
-        pt[2].x = rz * c;
+        trig = sin(0.0);
+        pt[1].z = cur_rx * trig;
+        trig = cos(0.0);
+        pt[2].x = cur_rz * trig;
         pt[2].y = t->len;
-        c = sin(0.0);
-        pt[2].z = rz * c;
-        vt = 1.0f + vs;
+        trig = sin(0.0);
+        pt[2].z = cur_rz * trig;
+        v_top = 1.0f + v_scroll;
         for (j = 1; j < n * 4 + 1; j++) {
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
-                uv.v = vt;
+                uv.v = v_top;
                 q.v[0].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
 
-                uv.v = vt;
+                uv.v = v_top;
                 q.v[1].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
 
-                uv.v = vs;
+                uv.v = v_scroll;
                 q.v[2].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 0.0f };
 
-                uv.v = vs;
+                uv.v = v_scroll;
                 q.v[3].uv = uv;
             }
             pt[0] = pt[1];
             pt[3] = pt[2];
             ang = 3.14159274f * (rate * (f32)j) / 180.0f;
-            c = cos(ang);
-            pt[1].x = rx * c;
+            trig = cos(ang);
+            pt[1].x = cur_rx * trig;
             pt[1].y = 0.0f;
-            c = sin(ang);
-            pt[1].z = rx * c;
-            c = cos(ang);
-            pt[2].x = rz * c;
+            trig = sin(ang);
+            pt[1].z = cur_rx * trig;
+            trig = cos(ang);
+            pt[2].x = cur_rz * trig;
             pt[2].y = t->len;
-            c = sin(ang);
-            pt[2].z = rz * c;
-            math_prim_to_view(pt, mm, &q.hdr, depth);
-            z = depth[0];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * z));
+            trig = sin(ang);
+            pt[2].z = cur_rz * trig;
+            math_prim_to_view(pt, model_view, &q.hdr, depth);
+            seg_depth = depth[0];
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth));
             if (t->flags & 1) {
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * z));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth));
             }
         }
     }

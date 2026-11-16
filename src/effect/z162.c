@@ -64,14 +64,14 @@ s32 _unresolved(Z162Work* w, s32 cmd)
     static GXColor c_beam0 = { 0x10, 0x10, 0x10, 0x10 };
     static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
     GfxOT* ot;
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     Vec sv;
     f32 d;
     s32 i;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -81,16 +81,16 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         memset(w, 0, sizeof(Z162Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (slot = 0; slot < 256; slot++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);

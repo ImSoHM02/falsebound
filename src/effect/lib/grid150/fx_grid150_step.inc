@@ -20,10 +20,10 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
 {
     s32 i;
     FxGB150Scratch sc;
-    Vec d2;
-    Vec b;
-    Vec a;
-    Vec dd;
+    Vec span;
+    Vec to;
+    Vec from;
+    Vec aim_dir;
     f32 len;
     f32 flight;
     s32 done;
@@ -31,23 +31,23 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
     s32 flag;
     s32 rows_done;
     s32 j;
-    u32 u;
+    u32 mote;
 
     gfx_get_ot();
     flag = phase = 0;
     PSVECSubtract(&w->bpos[1], &w->bpos[0], &sc.d);
     sc.flight = PSVECMag(&sc.d);
-    a = w->bpos[0];
-    b = w->bpos[1];
-    PSVECSubtract(&b, &a, &dd);
-    len = fx_sqrtf(dd.x * dd.x + dd.z * dd.z);
-    sc.rot[0] = (s32)(32768.0f * fx_atan2(len, dd.y) / 3.1415927f);
-    sc.rot[1] = (s32)(32768.0f * fx_atan2(dd.x, dd.z) / 3.1415927f);
+    from = w->bpos[0];
+    to = w->bpos[1];
+    PSVECSubtract(&to, &from, &aim_dir);
+    len = fx_sqrtf(aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z);
+    sc.rot[0] = (s32)(32768.0f * fx_atan2(len, aim_dir.y) / 3.1415927f);
+    sc.rot[1] = (s32)(32768.0f * fx_atan2(aim_dir.x, aim_dir.z) / 3.1415927f);
     sc.rot[2] = 0;
     if (w->frame == 0) {
-        for (u = 0; u < 64; u++) {
-            w->a[u] = top->src;
-            w->b[u] = top->p2;
+        for (mote = 0; mote < 64; mote++) {
+            w->a[mote] = top->src;
+            w->b[mote] = top->p2;
         }
     }
     fx_grid150_motes_place(top, w, &sc);
@@ -70,8 +70,8 @@ static void fx_grid150_step(FxGridTop* top, s32 unused, FxGB150Work* w)
             }
             w->a[i] = top->src;
             w->b[i] = top->p2;
-            PSVECSubtract(&w->b[i], &w->a[i], &d2);
-            flight = PSVECMag(&d2);
+            PSVECSubtract(&w->b[i], &w->a[i], &span);
+            flight = PSVECMag(&span);
             w->b[i].x = w->a[i].x + flight * math_sin(sc.rot[1]);
             w->b[i].z = w->a[i].z + flight * math_sin(sc.rot[1] + 0x4000);
         }

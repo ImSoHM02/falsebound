@@ -66,7 +66,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
     Vec tv;
     Vec v;
     Vec dv;
-    Vec rv;
+    Vec tmp_vec;
     f32 depth;
     GXColor col;
     f32 len;
@@ -75,7 +75,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -91,10 +91,10 @@ s32 _unresolved(B138Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -124,10 +124,10 @@ s32 _unresolved(B138Work* w, s32 cmd)
         w->dp.y = dv.y / 12.0f;
         w->dp.z = dv.z / 12.0f;
         len = fx_sqrtf(dv.x * dv.x + dv.z * dv.z);
-        rv.x = fx_atan2(len, dv.y);
-        rv.y = fx_atan2(dv.x, dv.z);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        tmp_vec.x = fx_atan2(len, dv.y);
+        tmp_vec.y = fx_atan2(dv.x, dv.z);
+        tmp_vec.z = 0.0f;
+        math_mtx_euler(m, &tmp_vec);
         dv.x = w->pa.x - w->pb.x;
         dv.y = w->pa.y - w->pb.y;
         dv.z = w->pa.z - w->pb.z;

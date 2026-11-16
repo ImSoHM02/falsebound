@@ -9,13 +9,13 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
     s32 i;
     s32 k;
     s32 p;
-    s32 q;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
-    f32 f;
-    f32 r;
-    f32 y;
+    s32 pt_prog;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
+    f32 grow;
+    f32 radius;
+    f32 pt_y;
 
     for (i = 0; i < 128; i++) {
         p = w->prog2[i];
@@ -24,32 +24,32 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
         } else if (p <= 0) {
             p = 0;
         }
-        f = w->k1fc8 + w->k1fcc * math_sin(c);
-        r = math_sin(p);
-        r = r * f;
-        sc->pair_size[i] = w->size2 + r;
-        q = p;
+        grow = w->k1fc8 + w->k1fcc * math_sin(size_seed);
+        radius = math_sin(p);
+        radius = radius * grow;
+        sc->pair_size[i] = w->size2 + radius;
+        pt_prog = p;
         for (k = 0; k < 2; k++) {
-            r = (w->r2 * (f32)q) / 16384.0f;
-            if (q < 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            radius = (w->r2 * (f32)pt_prog) / 16384.0f;
+            if (pt_prog < 0) {
+                pt_prog = 0;
+            } else if (pt_prog > 0x4000) {
+                pt_prog = 0x4000;
             }
-            y = r * math_sin(a + 0x4000);
-            r = r * math_sin(a);
-            sc->pair[i][k].x = r * math_sin(b);
-            sc->pair[i][k].y = y;
-            sc->pair[i][k].z = r * math_sin(b + 0x4000);
-            q -= 0xD00;
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            radius = radius * math_sin(elev_seed);
+            sc->pair[i][k].x = radius * math_sin(turn_seed);
+            sc->pair[i][k].y = pt_y;
+            sc->pair[i][k].z = radius * math_sin(turn_seed + 0x4000);
+            pt_prog -= 0xD00;
         }
         if (p < 0x2000) {
             sc->pair_alpha[i] = w->col2[3];
         } else {
             sc->pair_alpha[i] = (w->col2[3] * (0x4000 - p)) / 8192;
         }
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

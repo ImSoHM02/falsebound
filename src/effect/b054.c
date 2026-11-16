@@ -67,12 +67,12 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     GXColor col;
     s32 tick;
-    Vec rv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     s32 i;
     s32 k;
     s32 slot;
-    u8* np;
+    u8* noise_p;
     B054Work* w;
     GfxOT* ot;
 
@@ -85,16 +85,16 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B054Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv);
-        if (rv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -134,8 +134,8 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x21:
-        battle_model_front_point(w->source, &v);
-        v.y = 15.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 15.0f;
         w->streak.life_max = 0x18;
         w->streak.life = 0x18;
         w->streak.delay = 0;
@@ -149,7 +149,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->streak.table = w->noise;
         w->streak.scale = 1.5f;
         w->streak.half = 0.3f;
-        w->streak.pos = v;
+        w->streak.pos = src_front;
         w->discs[0].life_max = 0x1C;
         w->discs[0].life = 0x1C;
         w->discs[0].delay = 0;
@@ -160,7 +160,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 1.0f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_front;
         for (k = 0; k < 3; k++) {
             slot = fx_find_free_loop(w->loops, 4);
             if (slot >= 0) {
@@ -174,7 +174,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->loops[slot].ry = 0.0f;
                 w->loops[slot].drx = 1.2f;
                 w->loops[slot].dry = 1.0f;
-                w->loops[slot].pos = v;
+                w->loops[slot].pos = src_front;
                 switch (k) {
                 case 0:
                     w->loops[slot].rot.x = 0.7853982f;
@@ -208,7 +208,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->motes[slot].color = c_mote;
                 w->motes[slot].size = 0.6f;
                 w->motes[slot].dsize = 0.0f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = src_front;
                 w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 210 - 105) / 100.0f;
                 w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 210 - 105) / 100.0f;
                 if (i < 0x32) {
@@ -231,7 +231,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->strip.scale_b = 3.0f;
         w->strip.half = 0.4f;
         w->strip.scale_a = 2.2f;
-        w->strip.pos = v;
+        w->strip.pos = src_front;
         w->light.life_max = 0x1E;
         w->light.life = 0x1E;
         w->light.delay = 0;
@@ -239,7 +239,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.0f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     case 0x52:
         return EFFECT_RESULT_DONE;

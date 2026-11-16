@@ -6,31 +6,31 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
 {
     FxQuad1C q;
     FxProjSlot vpx;
-    GfxPrim p2;
-    Vec vp2;
+    GfxPrim dead;
+    Vec pt_view;
     f32 depth;
-    s32 t;
+    s32 progress;
     GfxOT* ot;
     s32 i;
     s32 base;
-    s32 a;
+    s32 spin_angle;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    f32 su;
-    f32 sz;
-    f32 sv;
+    f32 off_a;
+    f32 pt_size;
+    f32 off_b;
 
     ot = gfx_get_ot();
     base = w->spin * w->frame;
-    p2.flags = 0;
-    p2.tag = 0x28;
-    p2.count_m1 = 0;
-    p2.tex_layers = 0;
-    p2.vtx_prog = 0x9B;
-    p2.next = NULL;
-    prim_set_mtx(&p2, 1);
+    dead.flags = 0;
+    dead.tag = 0x28;
+    dead.count_m1 = 0;
+    dead.tex_layers = 0;
+    dead.vtx_prog = 0x9B;
+    dead.next = NULL;
+    prim_set_mtx(&dead, 1);
     q.hdr.flags = 0x806;
     q.hdr.tag = 0x70;
     q.hdr.count_m1 = 3;
@@ -49,9 +49,9 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     for (i = 0; i < 256; i++) {
-        t = w->prog[i];
-        if (t > 0 && t < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + base;
+        progress = w->prog[i];
+        if (progress > 0 && progress < 0x4000) {
+            spin_angle = (i * 0x1850 + (i % 3) * 0x850) + base;
             cr = w->col[0];
             cg = w->col[1];
             cb = w->col[2];
@@ -61,22 +61,22 @@ static void fx_ra_sparks_draw(FxOrbView* view3d, FxRaSparkWork* w, FxRaSparkScra
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&sc->pts[i], view3d->view, &vpx.pos, &depth);
-            vp2 = vpx.pos;
-            sz = sc->size[i];
-            su = sz * math_sin(a - 0x2000);
-            sv = sz * math_sin(a + 0x2000);
-            q.v[0].pos = vp2;
-            q.v[1].pos = vp2;
-            q.v[2].pos = vp2;
-            q.v[3].pos = vp2;
-            q.v[0].pos.x = q.v[0].pos.x + su;
-            q.v[0].pos.y = q.v[0].pos.y + sv;
-            q.v[1].pos.x = q.v[1].pos.x - sv;
-            q.v[1].pos.y = q.v[1].pos.y + su;
-            q.v[2].pos.x = q.v[2].pos.x - su;
-            q.v[2].pos.y = q.v[2].pos.y - sv;
-            q.v[3].pos.x = q.v[3].pos.x + sv;
-            q.v[3].pos.y = q.v[3].pos.y - su;
+            pt_view = vpx.pos;
+            pt_size = sc->size[i];
+            off_a = pt_size * math_sin(spin_angle - 0x2000);
+            off_b = pt_size * math_sin(spin_angle + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x = q.v[0].pos.x + off_a;
+            q.v[0].pos.y = q.v[0].pos.y + off_b;
+            q.v[1].pos.x = q.v[1].pos.x - off_b;
+            q.v[1].pos.y = q.v[1].pos.y + off_a;
+            q.v[2].pos.x = q.v[2].pos.x - off_a;
+            q.v[2].pos.y = q.v[2].pos.y - off_b;
+            q.v[3].pos.x = q.v[3].pos.x + off_b;
+            q.v[3].pos.y = q.v[3].pos.y - off_a;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }

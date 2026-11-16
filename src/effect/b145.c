@@ -66,9 +66,9 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
     Vec vb;
     Vec va;
-    Vec tv;
+    Vec tgt_centre;
     Vec p;
-    Vec rv;
+    Vec tmp_vec;
     Mtx m;
     GXColor col;
     f32 dx;
@@ -82,7 +82,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ang;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
     B145Work* w;
     GfxOT* ot;
 
@@ -95,16 +95,16 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B145Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -146,10 +146,10 @@ s32 _unresolved(void* arg, s32 cmd)
         dx = vb.x - va.x;
         dz = vb.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
-        rv.x = fx_atan2(len, 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        tmp_vec.x = fx_atan2(len, 0.0f);
+        tmp_vec.y = fx_atan2(dx, dz);
+        tmp_vec.z = 0.0f;
+        math_mtx_euler(m, &tmp_vec);
         p.z = 0.0f;
         p.y = 0.0f;
         p.x = 0.0f;
@@ -291,14 +291,14 @@ s32 _unresolved(void* arg, s32 cmd)
             for (j = 0; j < 3; j++) {
                 slot = fx_find_free_sprite(w->sprites, 60);
                 if (slot >= 0) {
-                    s8 lf;
+                    s8 lifetime;
                     s8 fl;
 
                     w->sprites[slot].type = w->mode;
                     w->sprites[slot].pos = p;
-                    lf = ((rand() >> 4) & 7) + 0x1A;
-                    w->sprites[slot].life_max = lf;
-                    w->sprites[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 7) + 0x1A;
+                    w->sprites[slot].life_max = lifetime;
+                    w->sprites[slot].life = lifetime;
                     w->sprites[slot].delay = 0;
                     fl = rand() & 0x30;
                     w->sprites[slot].flags = fl;

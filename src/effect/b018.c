@@ -77,8 +77,8 @@ s32 _unresolved(B018Work* w, s32 cmd)
     Vec p1;
     FxWaveWork* wv = &w->wave;
     FxTrailWork* tr = (FxTrailWork*)(wv + 1);
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -99,17 +99,17 @@ s32 _unresolved(B018Work* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &p0);
-    battle_model_attach_pos(t0, 1, &p1);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &p0);
+    battle_model_attach_pos(tgt_model, 1, &p1);
     if (w->ctl.frame < 0x3C) {
         PSVECAdd(&p0, &p1, &w->ctl.src);
         w->ctl.src.x = w->ctl.src.x / 2.0f;
         w->ctl.src.y = w->ctl.src.y / 2.0f;
         w->ctl.src.z = w->ctl.src.z / 2.0f;
     }
-    battle_model_attach_pos(t1, 0, &w->ctl.p2);
+    battle_model_attach_pos(src_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;

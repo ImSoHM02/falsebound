@@ -76,8 +76,8 @@ s32 _unresolved(void* arg, s32 cmd)
     GfxOT* ot;
     Vec p1;
     Vec p0;
-    Vec tv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     Vec dv;
     GXColor col;
     s32 i;
@@ -86,7 +86,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 tick;
     s32 slot;
     s32 idx;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -97,16 +97,16 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B050Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x3B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);
@@ -170,8 +170,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x1B:
-        battle_model_front_point(w->source, &v);
-        v.y = 17.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 17.0f;
         for (k = 0; k < 20; k++) {
             slot = fx_find_free_debris(w->debris, 20);
             if (slot >= 0) {
@@ -188,7 +188,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->debris[slot].size = 2.0f;
                 w->debris[slot].dsize = 0.400000006f;
                 w->debris[slot].accel = -0.00999999978f;
-                w->debris[slot].pos = v;
+                w->debris[slot].pos = src_front;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 110 - 0x37) / 100.0f;
                 w->debris[slot].vel.y = 0.200000003f + (f32)((rand() >> 4) % 150 - 0x4B) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 110 - 0x37) / 100.0f;
@@ -204,7 +204,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 4.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.400000006f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_front;
         w->discs[1].life_max = 6;
         w->discs[1].life = 6;
         w->discs[1].delay = 0;
@@ -215,7 +215,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[1].radius = 60.0f;
         w->discs[1].width = 0.0f;
         w->discs[1].dradius = 0.0f;
-        w->discs[1].pos = v;
+        w->discs[1].pos = src_front;
         w->beam.life_max = 0x28;
         w->beam.life = 0x28;
         w->beam.delay = 0;
@@ -227,15 +227,15 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 2.5f;
         w->beam.half = 1.0f;
-        w->beam.pos = v;
+        w->beam.pos = src_front;
         w->beam.drot.y = 0.0174532924f;
         break;
     case 0x50:
         return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0x1B && w->frame < 0x37) {
-        battle_model_front_point(w->source, &v);
-        v.y = 17.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 17.0f;
         for (j = 0; j < 3; j++) {
             slot = fx_find_free_halo(w->halos, 80);
             if (slot >= 0) {
@@ -251,7 +251,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->halos[slot].dr = 1.0f;
                 w->halos[slot].ang = 0.0f;
                 w->halos[slot].dang = (f32)((rand() >> 4) % 300 - 0x96) / 100.0f;
-                w->halos[slot].pos = v;
+                w->halos[slot].pos = src_front;
                 w->halos[slot].pos.x = w->halos[slot].pos.x + (f32)((rand() >> 4) % 12 * 200 - 0x4B0) / 100.0f;
                 w->halos[slot].pos.y = w->halos[slot].pos.y + (f32)((rand() >> 4) % 12 * 200 - 0x4B0) / 100.0f;
                 w->halos[slot].pos.z = w->halos[slot].pos.z + (f32)((rand() >> 4) % 12 * 200 - 0x4B0) / 100.0f;

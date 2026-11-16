@@ -10,7 +10,7 @@
 static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
 {
     FxSurge16Scratch sc;
-    Vec d;
+    Vec seg_dir;
     s32 fin = 0;
     s32 done = 0;
     s32 p = w->walk;
@@ -31,10 +31,10 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
         w->dst = w->path[0];
         w->seg_n = 1;
     } else {
-        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &d);
-        w->dst.x = (d.x * (f32)p) / 16384.0f;
-        w->dst.y = (d.y * (f32)p) / 16384.0f;
-        w->dst.z = (d.z * (f32)p) / 16384.0f;
+        PSVECSubtract(&w->path[seg + 1], &w->path[seg], &seg_dir);
+        w->dst.x = (seg_dir.x * (f32)p) / 16384.0f;
+        w->dst.y = (seg_dir.y * (f32)p) / 16384.0f;
+        w->dst.z = (seg_dir.z * (f32)p) / 16384.0f;
         PSVECAdd(&w->path[seg], &w->dst, &w->dst);
         if (w->moving != 0) {
             w->walk += w->walk_rate;

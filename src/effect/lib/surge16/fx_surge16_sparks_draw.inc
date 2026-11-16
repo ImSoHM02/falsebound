@@ -12,14 +12,14 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
     u8 cb;
     u8 ca;
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec c;
-    f32 zr;
+    Vec pt_view;
+    f32 depth;
     s32 i;
     s32 base;
-    s32 t;
-    f32 sn;
-    f32 cs;
-    f32 sz;
+    s32 spin_angle;
+    f32 off_a;
+    f32 off_b;
+    f32 pt_size;
 
     ot = gfx_get_ot();
     base = w->spin * w->frame;
@@ -50,7 +50,7 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 128; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
-            t = (i * 0x1850 + (i % 3) * 0x850) + base;
+            spin_angle = (i * 0x1850 + (i % 3) * 0x850) + base;
             cr = w->col1[0];
             cg = w->col1[1];
             cb = w->col1[2];
@@ -59,24 +59,24 @@ static void fx_surge16_sparks_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurg
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            math_world_to_view(&s->pts[i], host->view, &dead.pos, &zr);
-            sz = s->size[i];
-            c = dead.pos;
-            sn = sz * math_sin(t - 0x2000);
-            cs = sz * math_sin(t + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
-            q.v[0].pos.x += sn;
-            q.v[0].pos.y += cs;
-            q.v[1].pos.x -= cs;
-            q.v[1].pos.y += sn;
-            q.v[2].pos.x -= sn;
-            q.v[2].pos.y -= cs;
-            q.v[3].pos.x += cs;
-            q.v[3].pos.y -= sn;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - s->size[i])));
+            math_world_to_view(&s->pts[i], host->view, &dead.pos, &depth);
+            pt_size = s->size[i];
+            pt_view = dead.pos;
+            off_a = pt_size * math_sin(spin_angle - 0x2000);
+            off_b = pt_size * math_sin(spin_angle + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x += off_a;
+            q.v[0].pos.y += off_b;
+            q.v[1].pos.x -= off_b;
+            q.v[1].pos.y += off_a;
+            q.v[2].pos.x -= off_a;
+            q.v[2].pos.y -= off_b;
+            q.v[3].pos.x += off_b;
+            q.v[3].pos.y -= off_a;
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - s->size[i])));
         }
     }
 }

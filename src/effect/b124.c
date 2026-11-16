@@ -29,16 +29,16 @@ static s32 fx_duet_init(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w);
 /* The start's attachment points (an inline helper in the original, as in b123 and b128: its values are temporaries). */
 static inline void fx_b124_attach_points(void)
 {
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
 
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_set_attach_joint(t0, 0, 0x1B);
-    battle_model_set_attach_joint(t0, 1, 0x1A);
-    battle_model_set_attach_joint(t0, 2, 0x16);
-    battle_model_set_attach_joint(t0, 3, 0x15);
-    battle_model_set_attach_joint(t1, 0, 1);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_set_attach_joint(tgt_model, 0, 0x1B);
+    battle_model_set_attach_joint(tgt_model, 1, 0x1A);
+    battle_model_set_attach_joint(tgt_model, 2, 0x16);
+    battle_model_set_attach_joint(tgt_model, 3, 0x15);
+    battle_model_set_attach_joint(src_model, 0, 1);
 }
 
 /*
@@ -59,8 +59,8 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     FxDuetWork* d = &w->d;
     Vec dir;
     s32 f;
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -83,10 +83,10 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &w->ctl.src);
-    battle_model_attach_pos(t1, 0, &w->ctl.p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
+    battle_model_attach_pos(src_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -97,12 +97,12 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    battle_model_attach_pos(t0, 0, &d->b[0]);
-    battle_model_attach_pos(t0, 1, &d->a[0]);
-    battle_model_attach_pos(t0, 2, &d->b[1]);
-    battle_model_attach_pos(t0, 3, &d->a[1]);
-    battle_model_attach_pos(t0, 0, &d->pos[0]);
-    battle_model_attach_pos(t0, 2, &d->pos[1]);
+    battle_model_attach_pos(tgt_model, 0, &d->b[0]);
+    battle_model_attach_pos(tgt_model, 1, &d->a[0]);
+    battle_model_attach_pos(tgt_model, 2, &d->b[1]);
+    battle_model_attach_pos(tgt_model, 3, &d->a[1]);
+    battle_model_attach_pos(tgt_model, 0, &d->pos[0]);
+    battle_model_attach_pos(tgt_model, 2, &d->pos[1]);
     if (w->ctl.frame >= 0x3E && d->on[1] < 13) {
         d->on[1]++;
     }

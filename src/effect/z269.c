@@ -55,7 +55,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxFlareWorkC* fl;
     FxFlareScratch sc;
     Vec dir;
-    s32 a;
+    s32 tgt_model;
     s32 i;
     s32 ret;
 
@@ -74,7 +74,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
+    tgt_model = effect_get_arg_c();
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
@@ -94,7 +94,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_osb17_update(arg, cmd, ow);
     }
     if (ctl->frame >= 0x19 && fl->stage < 0x10000) {
-        fx_flare_step_n1(arg, fl, &sc, a);
+        fx_flare_step_n1(arg, fl, &sc, tgt_model);
     }
     if (ctl->frame >= 0x64 && fl->stage < 0xFFFF) {
         fl->stage = 0xFFFF;

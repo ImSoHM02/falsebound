@@ -49,8 +49,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxMotes256bWork* m = (FxMotes256bWork*)((u8*)w + 0x2214);
     Vec dir;
     Vec v[3];
-    s32 a;
-    s32 b;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -72,10 +72,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
-    b = effect_get_arg_b();
-    battle_model_attach_pos(a, 0, &ctl->src);
-    battle_model_attach_pos(b, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -86,20 +86,20 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    battle_model_attach_pos(a, 2, &ctl->v8c);
-    battle_model_attach_pos(a, 3, &ctl->v14c);
+    battle_model_attach_pos(tgt_model, 2, &ctl->v8c);
+    battle_model_attach_pos(tgt_model, 3, &ctl->v14c);
     if (ctl->frame >= 18 && m->mode < 0x10000) {
-        battle_model_attach_pos(a, 3, &v[0]);
-        battle_model_attach_pos(a, 1, &v[1]);
+        battle_model_attach_pos(tgt_model, 3, &v[0]);
+        battle_model_attach_pos(tgt_model, 1, &v[1]);
         PSVECAdd(&v[0], &v[1], &ctl->src);
         ctl->src.x = ctl->src.x / 2.0f;
         ctl->src.y = ctl->src.y / 2.0f;
         ctl->src.z = ctl->src.z / 2.0f;
         fx_motes256_step(ctl, cmd, m);
     }
-    battle_model_attach_pos(a, 2, &w->path[2]);
-    battle_model_attach_pos(a, 0, &w->path[0]);
-    battle_model_attach_pos(a, 1, &w->path[1]);
+    battle_model_attach_pos(tgt_model, 2, &w->path[2]);
+    battle_model_attach_pos(tgt_model, 0, &w->path[0]);
+    battle_model_attach_pos(tgt_model, 1, &w->path[1]);
     if (ctl->frame >= 90) {
         fx_gi24_update(ctl, cmd, w);
     }

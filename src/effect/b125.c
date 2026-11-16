@@ -52,13 +52,13 @@
  */
 static inline void fx_b125_attach_points(void)
 {
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
 
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_set_attach_joint(t0, 0, 0x66);
-    battle_model_set_attach_joint(t1, 0, 1);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_set_attach_joint(tgt_model, 0, 0x66);
+    battle_model_set_attach_joint(src_model, 0, 1);
 }
 
 /*
@@ -80,8 +80,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxChainTop* c = (FxChainTop*)(ctl + 1);
     FxCh125Work* w = (FxCh125Work*)((u8*)c + 0x2A50);
     Vec dir;
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     int i;
     s32 ret;
 
@@ -105,10 +105,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &ctl->src);
-    battle_model_attach_pos(t1, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;

@@ -18,14 +18,14 @@ static void fx_grid_step_n1(FxGridTop* top, s32 unused, FxGrid128Work* w)
     s32 rows_done;
     s32 i;
     s32 j;
-    u32 u;
+    u32 mote;
 
     gfx_get_ot();
     flag = phase = 0;
     if (w->frame == 0) {
-        for (u = 0; u < 128; u++) {
-            w->start[u] = top->src;
-            w->end[u] = top->p2;
+        for (mote = 0; mote < 128; mote++) {
+            w->start[mote] = top->src;
+            w->end[mote] = top->p2;
         }
     }
     fx_motes128n_place(top, w, &sc);

@@ -9,18 +9,18 @@
  */
 static inline void fx_vk_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {
-    Vec d;
-    Vec a;
-    Vec b;
+    Vec span;
+    Vec from;
+    Vec to;
     f32 len;
 
-    a = *pa;
-    b = *pb;
+    from = *pa;
+    to = *pb;
 
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    PSVECSubtract(&to, &from, &span);
+    len = fx_sqrtf(span.x * span.x + span.z * span.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, span.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(span.x, span.z) / 3.1415927f);
     ctl->rz = 0;
 }
 

@@ -10,18 +10,18 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
 {
     f32 k_pts;
     f32 k_size;
-    Vec d;
+    Vec span;
     Vec off;
-    f32 ra;
-    f64 fa;
-    f32 a;
-    f32 b;
-    f32 rb;
+    f32 radius;
+    f64 spread;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 unused_r;
     s32 i;
     s32 p;
-    s32 c3 = 0x5863;
-    s32 c2 = 0x2356;
-    s32 c1 = 0x5423;
+    s32 elev_seed = 0x5863;
+    s32 turn_seed = 0x2356;
+    s32 size_seed = 0x5423;
 
     k_pts = 14336.0f;
     k_size = 16384.0f;
@@ -37,37 +37,37 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
             p = 0;
             w->start[i] = w->v7c;
             w->end[i] = w->cur;
-            fa = __fabs(w->r2 * math_sin(-c1));
-            ra = w->r0;
-            a = ra * math_sin(c3 + 0x4000);
-            b = ra * math_sin(c3);
-            off.x = b * math_sin(c2);
-            off.y = a;
-            off.z = b * math_sin(c2 + 0x4000);
+            spread = __fabs(w->r2 * math_sin(-size_seed));
+            radius = w->r0;
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            pt_xz = radius * math_sin(elev_seed);
+            off.x = pt_xz * math_sin(turn_seed);
+            off.y = pt_y;
+            off.z = pt_xz * math_sin(turn_seed + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
-            ra = w->r0 + (w->r1 + (f32)fa);
-            a = ra * math_sin(c3 + 0x4000);
-            b = ra * math_sin(c3);
-            off.x = b * math_sin(c2);
-            off.y = a;
-            off.z = b * math_sin(c2 + 0x4000);
+            radius = w->r0 + (w->r1 + (f32)spread);
+            pt_y = radius * math_sin(elev_seed + 0x4000);
+            pt_xz = radius * math_sin(elev_seed);
+            off.x = pt_xz * math_sin(turn_seed);
+            off.y = pt_y;
+            off.z = pt_xz * math_sin(turn_seed + 0x4000);
             PSVECAdd(&off, &w->end[i], &w->end[i]);
             w->live_a[i] = 1;
         }
-        PSVECSubtract(&w->end[i], &w->start[i], &d);
-        s->pts_a[i].x = (d.x * (f32)p) / k_pts;
-        s->pts_a[i].y = (d.y * (f32)p) / k_pts;
-        s->pts_a[i].z = (d.z * (f32)p) / k_pts;
+        PSVECSubtract(&w->end[i], &w->start[i], &span);
+        s->pts_a[i].x = (span.x * (f32)p) / k_pts;
+        s->pts_a[i].y = (span.y * (f32)p) / k_pts;
+        s->pts_a[i].z = (span.z * (f32)p) / k_pts;
         PSVECAdd(&w->start[i], &s->pts_a[i], &s->pts_a[i]);
-        fa = __fabs(w->s2 * math_sin(c1));
-        s->size_a[i] = w->s0 + (((f32)p * (w->s1 + (f32)fa)) / k_size);
+        spread = __fabs(w->s2 * math_sin(size_seed));
+        s->size_a[i] = w->s0 + (((f32)p * (w->s1 + (f32)spread)) / k_size);
         if (p < 0x3000) {
             s->alpha_a[i] = w->col_a[3];
         } else {
             s->alpha_a[i] = (w->col_a[3] * (0x4000 - p)) / 4096;
         }
-        c1 += 0x5853;
-        c3 += 0x2358;
-        c2 += 0x5358;
+        size_seed += 0x5853;
+        elev_seed += 0x2358;
+        turn_seed += 0x5358;
     }
 }

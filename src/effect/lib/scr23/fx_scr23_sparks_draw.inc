@@ -12,15 +12,15 @@ static void fx_scr23_sparks_draw(FxOrbView* view3d, FxScr23Top* w, FxScr23Scratc
     u8 cb;
     u8 ca;
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec vp2;
+    Vec pt_view;
     f32 depth;
     s32 i;
     s32 base;
-    s32 a;
-    f32 su;
-    f32 sv;
-    f32 sz;
-    f32 v1, u1, v0, u0;
+    s32 spin_angle;
+    f32 off_a;
+    f32 off_b;
+    f32 pt_size;
+    f32 v_bot, u_right, v_top, u_left;
 
     ot = gfx_get_ot();
     base = w->spin_a * w->tick;
@@ -38,24 +38,24 @@ static void fx_scr23_sparks_draw(FxOrbView* view3d, FxScr23Top* w, FxScr23Scratc
     q.hdr.vtx_prog = 0x9D9D9D9DBull;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
-    v1 = (f32)(w->cell[1] + w->cell[3]) / w->tex_h;
-    u0 = (f32)w->cell[0] / w->tex_w;
-    u1 = (f32)(w->cell[0] + w->cell[2]) / w->tex_w;
-    v0 = (f32)w->cell[1] / w->tex_h;
+    v_bot = (f32)(w->cell[1] + w->cell[3]) / w->tex_h;
+    u_left = (f32)w->cell[0] / w->tex_w;
+    u_right = (f32)(w->cell[0] + w->cell[2]) / w->tex_w;
+    v_top = (f32)w->cell[1] / w->tex_h;
     prim_set_tex_keep_mode(&q.hdr, w->tex[0], 0);
-    q.v[0].uv.u = u0;
-    q.v[0].uv.v = v0;
-    q.v[1].uv.u = u1;
-    q.v[1].uv.v = v0;
-    q.v[2].uv.u = u1;
-    q.v[2].uv.v = v1;
-    q.v[3].uv.u = u0;
-    q.v[3].uv.v = v1;
+    q.v[0].uv.u = u_left;
+    q.v[0].uv.v = v_top;
+    q.v[1].uv.u = u_right;
+    q.v[1].uv.v = v_top;
+    q.v[2].uv.u = u_right;
+    q.v[2].uv.v = v_bot;
+    q.v[3].uv.u = u_left;
+    q.v[3].uv.v = v_bot;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (i = 0; i < 96; i++) {
         if (w->pa[i] > 0 && w->pa[i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + base;
+            spin_angle = (i * 0x1850 + (i % 3) * 0x850) + base;
             cr = w->col_a[0];
             cg = w->col_a[1];
             cb = w->col_a[2];
@@ -65,22 +65,22 @@ static void fx_scr23_sparks_draw(FxOrbView* view3d, FxScr23Top* w, FxScr23Scratc
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&sc->pts_a[i], view3d->view, &dead.pos, &depth);
-            vp2 = dead.pos;
-            sz = sc->size_a[i];
-            su = sz * math_sin(a - 0x2000);
-            sv = sz * math_sin(a + 0x2000);
-            q.v[0].pos = vp2;
-            q.v[1].pos = vp2;
-            q.v[2].pos = vp2;
-            q.v[3].pos = vp2;
-            q.v[0].pos.x += su;
-            q.v[0].pos.y += sv;
-            q.v[1].pos.x -= sv;
-            q.v[1].pos.y += su;
-            q.v[2].pos.x -= su;
-            q.v[2].pos.y -= sv;
-            q.v[3].pos.x += sv;
-            q.v[3].pos.y -= su;
+            pt_view = dead.pos;
+            pt_size = sc->size_a[i];
+            off_a = pt_size * math_sin(spin_angle - 0x2000);
+            off_b = pt_size * math_sin(spin_angle + 0x2000);
+            q.v[0].pos = pt_view;
+            q.v[1].pos = pt_view;
+            q.v[2].pos = pt_view;
+            q.v[3].pos = pt_view;
+            q.v[0].pos.x += off_a;
+            q.v[0].pos.y += off_b;
+            q.v[1].pos.x -= off_b;
+            q.v[1].pos.y += off_a;
+            q.v[2].pos.x -= off_a;
+            q.v[2].pos.y -= off_b;
+            q.v[3].pos.x += off_b;
+            q.v[3].pos.y -= off_a;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
         }
     }

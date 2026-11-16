@@ -50,7 +50,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxMzWork* w;
     FxFlareWork* fl;
     Vec dir;
-    s32 a;
+    s32 tgt_model;
     s32 i;
     s32 ret;
 
@@ -69,7 +69,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
+    tgt_model = effect_get_arg_c();
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     for (i = 0; i < ctl->nb; i++) {
@@ -87,7 +87,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && fl->stage < 0x10000) {
-        fl->mask = a;
+        fl->mask = tgt_model;
     }
     if (ctl->frame >= 10 && w->stage < 0x10000) {
         fx_mz_update((FxWaveCtl*)ctl, cmd, w);

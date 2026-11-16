@@ -12,10 +12,10 @@
 static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
 {
     FxScr23Scratch sc;
-    Vec b;
-    Vec a;
+    Vec beam_dst;
+    Vec beam_src;
     FxPrim1 dead;
-    f32 d[2];
+    f32 end_depth[2];
     GfxOT* ot;
     int i;
     int lim;
@@ -33,9 +33,9 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
     sc.len = PSVECMag(&w->dir);
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_src = w->src;
+    beam_dst = w->dst;
+    fx_beam_aim(ctl, &beam_src, &beam_dst);
     ctl->pos = w->src;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -49,10 +49,10 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    math_world_to_view(&w->src, ctl->view, &dead.pos, &d[0]);
-    math_world_to_view(&w->dst, ctl->view, &dead.pos, &d[1]);
-    if (d[0] < d[1]) {
-        w->prio = d[0];
+    math_world_to_view(&w->src, ctl->view, &dead.pos, &end_depth[0]);
+    math_world_to_view(&w->dst, ctl->view, &dead.pos, &end_depth[1]);
+    if (end_depth[0] < end_depth[1]) {
+        w->prio = end_depth[0];
     } else {
         w->prio = 0.0f;
     }

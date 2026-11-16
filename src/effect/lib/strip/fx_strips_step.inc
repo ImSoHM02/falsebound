@@ -12,15 +12,15 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
 {
     FxQuad1C q;
     Mtx view;
-    Mtx mv;
-    Vec c[4];
+    Mtx model_view;
+    Vec corner[4];
     f32 depth[4];
     s32 i;
     s32 m;
     s32 tick;
     u8 idx;
-    f32 fa, fb, fc;
-    f32 x, y, z;
+    f32 tab_a, tab_b, tab_c;
+    f32 len_y, ofs_x, ofs_z;
     s32 span;
 
     cam_copy_view_mtx(view);
@@ -41,9 +41,9 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
             continue;
         }
         idx = strip->seed;
-        math_mtx_euler(mv, &strip->rot);
-        math_mtx_translate_apply(mv, &strip->pos);
-        PSMTXConcat(view, mv, mv);
+        math_mtx_euler(model_view, &strip->rot);
+        math_mtx_translate_apply(model_view, &strip->pos);
+        PSMTXConcat(view, model_view, model_view);
         q.hdr.flags = 0x806;
         q.hdr.count_m1 = 3;
         q.hdr.tag = 0x70;
@@ -54,15 +54,15 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         if (strip->variant != 0) {
             fx_cell_uv1c(&q, strip->variant);
         } else {
-            GfxUV t0 = { 0.0f, 0.0f };
-            GfxUV t1 = { 1.0f, 0.0f };
-            GfxUV t2 = { 1.0f, 1.0f };
-            GfxUV t3 = { 0.0f, 1.0f };
+            GfxUV uv0 = { 0.0f, 0.0f };
+            GfxUV uv1 = { 1.0f, 0.0f };
+            GfxUV uv2 = { 1.0f, 1.0f };
+            GfxUV uv3 = { 0.0f, 1.0f };
 
-            q.v[0].uv = t0;
-            q.v[1].uv = t1;
-            q.v[2].uv = t2;
-            q.v[3].uv = t3;
+            q.v[0].uv = uv0;
+            q.v[1].uv = uv1;
+            q.v[2].uv = uv2;
+            q.v[3].uv = uv3;
         }
         prim_set_blend_mode(&q.hdr, 1);
         prim_set_mtx(&q.hdr, 1);
@@ -75,42 +75,42 @@ static s32 fx_strips_step(FxStrip* strip, GfxOT* ot, s32 count)
         }
         span = strip->life_max - strip->life + 1;
         for (m = 0; m < strip->nseg; m++) {
-            x = span * strip->scale_a;
-            fa = strip->table[idx] - strip->table[idx + 1];
-            fb = strip->table[idx + 2] - strip->table[idx + 3];
-            fc = strip->table[idx + 4] - strip->table[idx + 5];
+            len_y = span * strip->scale_a;
+            tab_a = strip->table[idx] - strip->table[idx + 1];
+            tab_b = strip->table[idx + 2] - strip->table[idx + 3];
+            tab_c = strip->table[idx + 4] - strip->table[idx + 5];
             idx += 6;
-            x = x * fa / 255.0f;
-            y = strip->scale_b * fb / 255.0f;
-            z = strip->scale_b * fc / 255.0f;
-            c[0].x = -strip->half + y;
-            c[0].y = x;
-            c[0].z = z;
-            c[1].x = strip->half + y;
-            c[1].y = x;
-            c[1].z = z;
-            c[2].x = strip->half + y;
-            c[2].y = -x;
-            c[2].z = z;
-            c[3].x = -strip->half + y;
-            c[3].y = -x;
-            c[3].z = z;
-            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+            len_y = len_y * tab_a / 255.0f;
+            ofs_x = strip->scale_b * tab_b / 255.0f;
+            ofs_z = strip->scale_b * tab_c / 255.0f;
+            corner[0].x = -strip->half + ofs_x;
+            corner[0].y = len_y;
+            corner[0].z = ofs_z;
+            corner[1].x = strip->half + ofs_x;
+            corner[1].y = len_y;
+            corner[1].z = ofs_z;
+            corner[2].x = strip->half + ofs_x;
+            corner[2].y = -len_y;
+            corner[2].z = ofs_z;
+            corner[3].x = -strip->half + ofs_x;
+            corner[3].y = -len_y;
+            corner[3].z = ofs_z;
+            if (math_prim_to_view(corner, model_view, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            c[0].z = -strip->half + z;
-            c[0].y = x;
-            c[0].x = y;
-            c[1].z = strip->half + z;
-            c[1].y = x;
-            c[1].x = y;
-            c[2].z = strip->half + z;
-            c[2].y = -x;
-            c[2].x = y;
-            c[3].z = -strip->half + z;
-            c[3].y = -x;
-            c[3].x = y;
-            if (math_prim_to_view(c, mv, &q.hdr, depth) != 0) {
+            corner[0].z = -strip->half + ofs_z;
+            corner[0].y = len_y;
+            corner[0].x = ofs_x;
+            corner[1].z = strip->half + ofs_z;
+            corner[1].y = len_y;
+            corner[1].x = ofs_x;
+            corner[2].z = strip->half + ofs_z;
+            corner[2].y = -len_y;
+            corner[2].x = ofs_x;
+            corner[3].z = -strip->half + ofs_z;
+            corner[3].y = -len_y;
+            corner[3].x = ofs_x;
+            if (math_prim_to_view(corner, model_view, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

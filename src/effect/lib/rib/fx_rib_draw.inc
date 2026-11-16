@@ -7,8 +7,8 @@
  */
 static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
 {
-    Vec ra[2][33];
-    Vec rb[2][33];
+    Vec ring_pts[2][33];
+    Vec edge_pts[2][33];
     FxQuadT q;
     FxQuadCP q2;
     Vec pts[4];
@@ -49,20 +49,20 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
             for (k = 0; k < 2; k++) {
                 for (j = 0; j <= 32; j++) {
                     ang = ang0 + (j << 16) / 32;
-                    ra[k][j].x = s->rad[m][k] * math_sin(ang);
-                    ra[k][j].y = zero;
-                    ra[k][j].z = s->rad[m][k] * math_sin(ang + 0x4000);
+                    ring_pts[k][j].x = s->rad[m][k] * math_sin(ang);
+                    ring_pts[k][j].y = zero;
+                    ring_pts[k][j].z = s->rad[m][k] * math_sin(ang + 0x4000);
                     if (k == 0) {
-                        rb[k][j].x = 0.7f * ra[k][j].x;
-                        rb[k][j].y = 0.0f;
-                        rb[k][j].z = 0.7f * ra[k][j].z;
+                        edge_pts[k][j].x = 0.7f * ring_pts[k][j].x;
+                        edge_pts[k][j].y = 0.0f;
+                        edge_pts[k][j].z = 0.7f * ring_pts[k][j].z;
                     } else {
-                        rb[k][j].x = 1.3f * ra[k][j].x;
-                        rb[k][j].y = 0.0f;
-                        rb[k][j].z = 1.3f * ra[k][j].z;
+                        edge_pts[k][j].x = 1.3f * ring_pts[k][j].x;
+                        edge_pts[k][j].y = 0.0f;
+                        edge_pts[k][j].z = 1.3f * ring_pts[k][j].z;
                     }
-                    PSVECAdd(&s->pts[m], &ra[k][j], &ra[k][j]);
-                    PSVECAdd(&s->pts[m], &rb[k][j], &rb[k][j]);
+                    PSVECAdd(&s->pts[m], &ring_pts[k][j], &ring_pts[k][j]);
+                    PSVECAdd(&s->pts[m], &edge_pts[k][j], &edge_pts[k][j]);
                 }
             }
             q.q.v[0].color.r = w->col[0];
@@ -82,20 +82,20 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
             q.q.v[3].color.b = w->col[6];
             q.q.v[3].color.a = s->cb[m];
             for (j = 0; j < 32; j++) {
-                pts[0] = rb[0][j];
-                pts[1] = rb[0][j + 1];
-                pts[2] = rb[1][j + 1];
-                pts[3] = rb[1][j];
+                pts[0] = edge_pts[0][j];
+                pts[1] = edge_pts[0][j + 1];
+                pts[2] = edge_pts[1][j + 1];
+                pts[3] = edge_pts[1][j];
                 math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
                 p[0] = q.q.v[0].pos;
                 p[1] = q.q.v[1].pos;
                 p[2] = q.q.v[2].pos;
                 p[3] = q.q.v[3].pos;
                 fx_quad_screen_uv(&q.q, p, 1.0f);
-                pts[0] = ra[0][j];
-                pts[1] = ra[0][j + 1];
-                pts[2] = ra[1][j + 1];
-                pts[3] = ra[1][j];
+                pts[0] = ring_pts[0][j];
+                pts[1] = ring_pts[0][j + 1];
+                pts[2] = ring_pts[1][j + 1];
+                pts[3] = ring_pts[1][j];
                 math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
                 gfx_submit(&q.q.hdr, ot, 0);
             }
@@ -116,10 +116,10 @@ static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
             q2.v[3].color.b = w->col[10];
             q2.v[3].color.a = s->cc[m];
             for (i = 0; i < 32; i += 3) {
-                pts[0] = ra[1][i % 32];
-                pts[1] = ra[1][(i + 1) % 32];
-                pts[2] = ra[1][(i + 2) % 32];
-                pts[3] = ra[1][(i + 3) % 32];
+                pts[0] = ring_pts[1][i % 32];
+                pts[1] = ring_pts[1][(i + 1) % 32];
+                pts[2] = ring_pts[1][(i + 2) % 32];
+                pts[3] = ring_pts[1][(i + 3) % 32];
                 math_prim_to_view(pts, ctl->full, &q2.hdr, depth);
                 gfx_submit(&q2.hdr, ot, (u32)(4.0f * depth[0]));
             }

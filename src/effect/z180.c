@@ -67,7 +67,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
     Z180Work* w;
     GfxOT* ot;
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     Vec e0;
     Vec i0;
@@ -81,7 +81,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 dl;
     s32 i;
     s32 lm;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -92,16 +92,16 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(Z180Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 7);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);

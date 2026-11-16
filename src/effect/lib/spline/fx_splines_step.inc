@@ -10,13 +10,13 @@
  */
 static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
 {
-    s32 e;
+    s32 seg;
     FxSpline sp[2];
     FxQuadT q;
     Mtx view;
-    Vec c[5];
+    Vec corner[5];
     f32 depth[4];
-    FxHist* h;
+    FxHist* entry;
     s32 i;
     FxHist* hist;
     s32 j;
@@ -46,16 +46,16 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         }
         switch (rb->mode) {
         case 1:
-            battle_model_attach_pos(rb->handle, rb->attach[0], &c[3]);
-            battle_model_attach_pos(rb->handle, rb->attach[1], &c[4]);
-            battle_model_attach_pos(rb->handle, rb->attach[2], &c[1]);
-            c[0].x = (c[3].x + c[4].x) / 2.0f;
-            c[0].y = (c[3].y + c[4].y) / 2.0f;
-            c[0].z = (c[3].z + c[4].z) / 2.0f;
+            battle_model_attach_pos(rb->handle, rb->attach[0], &corner[3]);
+            battle_model_attach_pos(rb->handle, rb->attach[1], &corner[4]);
+            battle_model_attach_pos(rb->handle, rb->attach[2], &corner[1]);
+            corner[0].x = (corner[3].x + corner[4].x) / 2.0f;
+            corner[0].y = (corner[3].y + corner[4].y) / 2.0f;
+            corner[0].z = (corner[3].z + corner[4].z) / 2.0f;
             break;
         default:
-            battle_model_attach_pos(rb->handle, rb->attach[0], &c[0]);
-            battle_model_attach_pos(rb->handle, rb->attach[1], &c[1]);
+            battle_model_attach_pos(rb->handle, rb->attach[0], &corner[0]);
+            battle_model_attach_pos(rb->handle, rb->attach[1], &corner[1]);
             break;
         }
         for (j = 0; j < 2; j++) {
@@ -76,24 +76,24 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         slot = fx_find_free_hist(hist, rb->hist_count);
         if (slot >= 0) {
             rb->ring[0][0] = slot;
-            h = &hist[rb->ring[0][0]];
-            h->life = h->life2 = rb->life;
-            h->zero = 0;
-            h->pos.x = c[0].x;
-            h->pos.y = c[0].y;
-            h->pos.z = c[0].z;
+            entry = &hist[rb->ring[0][0]];
+            entry->life = entry->life2 = rb->life;
+            entry->zero = 0;
+            entry->pos.x = corner[0].x;
+            entry->pos.y = corner[0].y;
+            entry->pos.z = corner[0].z;
         } else {
             rb->ring[0][0] = -1;
         }
         slot = fx_find_free_hist(hist, rb->hist_count);
         if (slot >= 0) {
             rb->ring[1][0] = slot;
-            h = &hist[rb->ring[1][0]];
-            h->life = h->life2 = rb->life;
-            h->zero = 0;
-            h->pos.x = c[1].x;
-            h->pos.y = c[1].y;
-            h->pos.z = c[1].z;
+            entry = &hist[rb->ring[1][0]];
+            entry->life = entry->life2 = rb->life;
+            entry->zero = 0;
+            entry->pos.x = corner[1].x;
+            entry->pos.y = corner[1].y;
+            entry->pos.z = corner[1].z;
         } else {
             rb->ring[1][0] = -1;
         }
@@ -102,10 +102,10 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
             sp[j].n = 0;
             for (k = 0; k < rb->n; k++) {
                 if (rb->ring[j][k] >= 0) {
-                    h = &hist[rb->ring[j][k]];
-                    sp[j].x[sp[j].n] = h->pos.x;
-                    sp[j].y[sp[j].n] = h->pos.y;
-                    sp[j].z[sp[j].n] = h->pos.z;
+                    entry = &hist[rb->ring[j][k]];
+                    sp[j].x[sp[j].n] = entry->pos.x;
+                    sp[j].y[sp[j].n] = entry->pos.y;
+                    sp[j].z[sp[j].n] = entry->pos.z;
                     sp[j].n++;
                 }
             }
@@ -134,36 +134,36 @@ static s32 fx_splines_step(FxRibbon2* rb, GfxOT* ot, s32 count)
         q.q.v[1].color = rb->color_a;
         prim_set_tex(&q.q.hdr, rb->tex, 0, 0, 0, 1, 1);
         step = 1.0f / (f32)(total - 1);
-        for (e = 0; e < total - 1; e++) {
+        for (seg = 0; seg < total - 1; seg++) {
             {
                 GfxUV uv = { 0.0f, 0.0f };
-                uv.v = step * (f32)e;
+                uv.v = step * (f32)seg;
                 q.q.v[0].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
-                uv.v = step * (f32)e;
+                uv.v = step * (f32)seg;
                 q.q.v[1].uv = uv;
             }
             {
                 GfxUV uv = { 1.0f, 0.0f };
-                uv.v = step * (f32)(e + 1);
+                uv.v = step * (f32)(seg + 1);
                 q.q.v[2].uv = uv;
             }
             {
                 GfxUV uv = { 0.0f, 0.0f };
-                uv.v = step * (f32)(e + 1);
+                uv.v = step * (f32)(seg + 1);
                 q.q.v[3].uv = uv;
             }
-            c[1].x = sp[1].out[e].x + rb->width * (sp[0].out[e].x - sp[1].out[e].x);
-            c[1].y = sp[1].out[e].y + rb->width * (sp[0].out[e].y - sp[1].out[e].y);
-            c[1].z = sp[1].out[e].z + rb->width * (sp[0].out[e].z - sp[1].out[e].z);
-            c[2].x = sp[1].out[e + 1].x + rb->width * (sp[0].out[e + 1].x - sp[1].out[e + 1].x);
-            c[2].y = sp[1].out[e + 1].y + rb->width * (sp[0].out[e + 1].y - sp[1].out[e + 1].y);
-            c[2].z = sp[1].out[e + 1].z + rb->width * (sp[0].out[e + 1].z - sp[1].out[e + 1].z);
-            c[0] = sp[1].out[e];
-            c[3] = sp[1].out[e + 1];
-            math_prim_to_view(c, view, &q.q.hdr, depth);
+            corner[1].x = sp[1].out[seg].x + rb->width * (sp[0].out[seg].x - sp[1].out[seg].x);
+            corner[1].y = sp[1].out[seg].y + rb->width * (sp[0].out[seg].y - sp[1].out[seg].y);
+            corner[1].z = sp[1].out[seg].z + rb->width * (sp[0].out[seg].z - sp[1].out[seg].z);
+            corner[2].x = sp[1].out[seg + 1].x + rb->width * (sp[0].out[seg + 1].x - sp[1].out[seg + 1].x);
+            corner[2].y = sp[1].out[seg + 1].y + rb->width * (sp[0].out[seg + 1].y - sp[1].out[seg + 1].y);
+            corner[2].z = sp[1].out[seg + 1].z + rb->width * (sp[0].out[seg + 1].z - sp[1].out[seg + 1].z);
+            corner[0] = sp[1].out[seg];
+            corner[3] = sp[1].out[seg + 1];
+            math_prim_to_view(corner, view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             if (rb->flags & 1) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));

@@ -7,67 +7,67 @@
 static void fx_gi24_place(FxWaveCtl* ctl, FxGi24Work* w, FxGi24Scratch* s)
 {
     s32 i;
-    s32 q;
-    f32 rb;
+    s32 progress;
+    f32 grow;
     f32 half;
     f32 rad;
     f32 wob;
     f32 mag;
-    f32 t;
+    f32 ratio;
     Vec off;
-    Vec e;
-    Vec b;
-    Vec a;
-    Vec d;
+    Vec tmp_span;
+    Vec far;
+    Vec base;
+    Vec far_span;
 
     for (i = 0; i < 192; i++) {
         half = 0.4f * w->kB;
-        q = w->prog[i];
+        progress = w->prog[i];
         if (w->mode == 0) {
-            rb = w->kB * (1.0f - math_sin(q + 0x4000));
-            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(q + 0x4000)));
+            grow = w->kB * (1.0f - math_sin(progress + 0x4000));
+            rad = math_sin(i * 0x3358) * (w->kA * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            rb = w->kB * math_sin(q);
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = w->kB * math_sin(progress);
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         } else {
-            rb = (w->kB * (f32)q) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kA * math_sin(q));
+            grow = (w->kB * (f32)progress) / 16384.0f;
+            rad = math_sin(i * 0x3358) * (w->kA * math_sin(progress));
         }
         off.x = rad * math_sin(i * 0x865);
         wob = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
         off.y = wob;
-        if (q <= 0) {
+        if (progress <= 0) {
             w->start[i] = w->path[FX_MOD(i, w->npts)];
-            b = w->path[2];
-            a = w->path[FX_MOD(i, w->npts)];
-            PSVECSubtract(&a, &b, &d);
-            mag = PSVECMag(&d);
-            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(i, w->npts)], &e);
-            t = PSVECMag(&e) / mag;
-            w->end[i].x = d.x * t;
-            w->end[i].y = e.y;
-            w->end[i].z = d.z * t;
+            far = w->path[2];
+            base = w->path[FX_MOD(i, w->npts)];
+            PSVECSubtract(&base, &far, &far_span);
+            mag = PSVECMag(&far_span);
+            PSVECSubtract(&ctl->dst, &w->path[FX_MOD(i, w->npts)], &tmp_span);
+            ratio = PSVECMag(&tmp_span) / mag;
+            w->end[i].x = far_span.x * ratio;
+            w->end[i].y = tmp_span.y;
+            w->end[i].z = far_span.z * ratio;
             PSVECAdd(&w->start[i], &w->end[i], &w->end[i]);
         }
         PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &e);
-        s->pts[i].x = (e.x * (f32)q) / 12288.0f;
-        s->pts[i].y = (e.y * (f32)q) / 12288.0f;
-        s->pts[i].z = (e.z * (f32)q) / 12288.0f;
-        s->size[i] = w->kC + rb + (half + half * math_sin(i * 0x7500));
+        PSVECSubtract(&off, &w->start[i], &tmp_span);
+        s->pts[i].x = (tmp_span.x * (f32)progress) / 12288.0f;
+        s->pts[i].y = (tmp_span.y * (f32)progress) / 12288.0f;
+        s->pts[i].z = (tmp_span.z * (f32)progress) / 12288.0f;
+        s->size[i] = w->kC + grow + (half + half * math_sin(i * 0x7500));
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
-        if (q < 0x3000) {
+        if (progress < 0x3000) {
             s->alpha1[i] = w->amax1;
         } else {
-            s->alpha1[i] = (w->amax1 * (0x4000 - q)) / 4096;
+            s->alpha1[i] = (w->amax1 * (0x4000 - progress)) / 4096;
         }
-        if (q < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha2[i] = w->amax2;
-        } else if (q < 0x3000) {
-            s->alpha2[i] = (w->amax2 * (q - 0x2000)) / 4096;
+        } else if (progress < 0x3000) {
+            s->alpha2[i] = (w->amax2 * (progress - 0x2000)) / 4096;
         } else {
-            s->alpha2[i] = (w->amax2 * (0x4000 - q)) / 4096;
+            s->alpha2[i] = (w->amax2 * (0x4000 - progress)) / 4096;
         }
     }
 }

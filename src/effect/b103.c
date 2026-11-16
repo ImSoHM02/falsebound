@@ -83,10 +83,10 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0x60, 0xFF, 0x60, 0xFF };
     B103Work* w;
     Vec va;
-    Vec v;
-    Vec tv;
+    Vec src_front;
+    Vec tgt_centre;
     Vec pts[2];
-    Vec rv;
+    Vec tmp_vec;
     GfxOT* ot;
     Vec* p;
     Mtx m;
@@ -110,8 +110,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B103Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -160,15 +160,15 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x20:
-        battle_model_front_point(w->source, &v);
+        battle_model_front_point(w->source, &src_front);
         battle_model_center(w->target, &va);
-        dx = v.x - va.x;
-        dz = v.z - va.z;
+        dx = src_front.x - va.x;
+        dz = src_front.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
-        rv.x = fx_atan2(len, 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        tmp_vec.x = fx_atan2(len, 0.0f);
+        tmp_vec.y = fx_atan2(dx, dz);
+        tmp_vec.z = 0.0f;
+        math_mtx_euler(m, &tmp_vec);
         pts[1].z = 0.0f;
         pts[0].z = 0.0f;
         pts[1].y = 0.0f;
@@ -177,12 +177,12 @@ s32 _unresolved(void* arg, s32 cmd)
         pts[1].x = -6.0f;
         PSMTXMultVec(m, &pts[0], &pts[0]);
         PSMTXMultVec(m, &pts[1], &pts[1]);
-        pts[0].x += v.x;
+        pts[0].x += src_front.x;
         pts[0].y += 17.0f;
-        pts[0].z += v.z;
-        pts[1].x += v.x;
+        pts[0].z += src_front.z;
+        pts[1].x += src_front.x;
         pts[1].y += 17.0f;
-        pts[1].z += v.z;
+        pts[1].z += src_front.z;
         for (k = 0; k < 2; k++) {
             p = &pts[k];
             slot = fx_find_free_beam(w->beams, 2);
@@ -245,11 +245,11 @@ s32 _unresolved(void* arg, s32 cmd)
             for (i = 0; i < 4; i++) {
                 slot = fx_find_free_tail(w->tails, 8);
                 if (slot >= 0) {
-                    s8 lf;
+                    s8 lifetime;
 
-                    lf = ((rand() >> 4) & 7) + 0x10;
-                    w->tails[slot].life_max = lf;
-                    w->tails[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 7) + 0x10;
+                    w->tails[slot].life_max = lifetime;
+                    w->tails[slot].life = lifetime;
                     w->tails[slot].delay = 0;
                     w->tails[slot].flags = 2;
                     w->tails[slot].tex = w->tex2;
@@ -286,8 +286,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].pos = *p;
             }
         }
-        battle_model_front_point(w->source, &v);
-        v.y = 17.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 17.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 8;
@@ -300,7 +300,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 45.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         w->light.life_max = 0x1E;
         w->light.life = 0x1E;
@@ -309,7 +309,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     case 0x51:
         return EFFECT_RESULT_DONE;

@@ -9,35 +9,35 @@
 static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
 {
     FxPathScratch sc;
-    Vec d;
+    Vec seg_dir;
     Vec* p;
     s32 m;
     s32 i;
     s32 j;
     s32 k;
-    s32 t;
+    s32 seg_t;
     s32 seg;
     s32 fin;
     s32 done;
 
     gfx_get_ot();
-    t = w->t;
+    seg_t = w->t;
     fin = 0;
     seg = w->seg;
     w->v78 = ctl->src;
-    if (t < 0) {
-        t = 0;
-    } else if (t > 0x4000) {
-        t = 0x4000;
+    if (seg_t < 0) {
+        seg_t = 0;
+    } else if (seg_t > 0x4000) {
+        seg_t = 0x4000;
     }
     if (ctl->nb <= 1) {
         w->cur = w->bpos[0];
         w->nseg = 1;
     } else {
-        PSVECSubtract(&w->bpos[seg + 1], &w->bpos[seg], &d);
-        w->cur.x = d.x * (f32)t / 16384.0f;
-        w->cur.y = d.y * (f32)t / 16384.0f;
-        w->cur.z = d.z * (f32)t / 16384.0f;
+        PSVECSubtract(&w->bpos[seg + 1], &w->bpos[seg], &seg_dir);
+        w->cur.x = seg_dir.x * (f32)seg_t / 16384.0f;
+        w->cur.y = seg_dir.y * (f32)seg_t / 16384.0f;
+        w->cur.z = seg_dir.z * (f32)seg_t / 16384.0f;
         PSVECAdd(&w->bpos[seg], &w->cur, &w->cur);
         if (w->moving != 0) {
             w->t += w->rate;

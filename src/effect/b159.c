@@ -48,11 +48,11 @@ s32 _unresolved(void* arg, s32 cmd)
     B159Work* w;
     GfxOT* ot;
     Mtx m;
-    Vec tv;
+    Vec tgt_centre;
     Vec a;
     Vec b;
     Vec v;
-    Vec rv;
+    Vec tmp_vec;
     Vec rot;
     GXColor col;
     Vec sv;
@@ -62,7 +62,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 t;
     s32 slot;
     s32 tick;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -73,16 +73,16 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B159Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -132,8 +132,8 @@ s32 _unresolved(void* arg, s32 cmd)
         dv.x = b.x - a.x;
         a.y = 0.1f;
         dv.z = b.z - a.z;
-        fx_b159_dir(&rv, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
-        math_mtx_euler(m, &rv);
+        fx_b159_dir(&tmp_vec, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
+        math_mtx_euler(m, &tmp_vec);
         v.y = 7.0f;
         v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);

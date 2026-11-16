@@ -54,7 +54,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxSlf271Work* w = (FxSlf271Work*)(ctl + 1);
     FxSlfHalo* halo = (FxSlfHalo*)(w + 1);
     Vec dir;
-    s32 a;
+    s32 tgt_model;
     s32 i;
     s32 ret;
 
@@ -71,7 +71,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
+    tgt_model = effect_get_arg_c();
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
@@ -100,7 +100,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     dbg_overlay_set(1);
     if (ctl->frame >= 0 && halo->stage < 0x10000) {
-        halo->mask = a;
+        halo->mask = tgt_model;
     }
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_slf271_update(ctl, cmd, w);

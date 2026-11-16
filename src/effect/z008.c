@@ -103,7 +103,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ib;
     s32 slot;
     s32 id;
-    u8* np;
+    u8* noise_p;
     s32 ia;
     FxQuadC fq;
     GXColor col;
@@ -122,10 +122,10 @@ s32 _unresolved(void* arg, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);

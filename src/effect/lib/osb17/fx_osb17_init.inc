@@ -6,7 +6,7 @@
 static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
 {
     s32 ret;
-    u32 u;
+    u32 slot;
     int i;
     s32 lim;
 
@@ -33,9 +33,9 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     w->fade_rate = 0x300;
     w->rate2 = 0x400;
     lim = w->rate2 * 16 + 0x4000;
-    for (u = 0; u < 32; u++) {
-        w->prog32[u] = (s32)(-lim * u) / 32;
-        w->laps32[u] = 0;
+    for (slot = 0; slot < 32; slot++) {
+        w->prog32[slot] = (s32)(-lim * slot) / 32;
+        w->laps32[slot] = 0;
     }
     w->rate1 = 0x300;
     w->ksc32 = 50.0f;
@@ -70,9 +70,9 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     w->sph_nu = 8;
     w->sph_nv = 8;
     w->rate64b = 0x400;
-    for (u = 0; u < 64; u++) {
-        w->prog64[u] = (s32)(u * -0x4000) / 64;
-        w->laps64[u] = 0;
+    for (slot = 0; slot < 64; slot++) {
+        w->prog64[slot] = (s32)(slot * -0x4000) / 64;
+        w->laps64[slot] = 0;
     }
     w->rate64 = 0x480;
     w->ksc64 = 80.0f;
@@ -107,8 +107,8 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     w->cyl_col[1] = 0x60;
     w->cyl_col[2] = 0x80;
     w->cyl_amax = 0x40;
-    for (u = 0; u < 96; u++) {
-        w->prog96[u] = (s32)(u * -0x4000) / 96;
+    for (slot = 0; slot < 96; slot++) {
+        w->prog96[slot] = (s32)(slot * -0x4000) / 96;
     }
     w->rate96 = 0x300;
     w->spin96 = 0x200;

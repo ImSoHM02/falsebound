@@ -6,42 +6,42 @@
  */
 static void fx_mz_place(FxWaveCtl* ctl, FxMzWork* w, FxMzScratch* s)
 {
-    f32 r0;
-    f32 r1;
-    f32 ra;
-    f32 rb;
+    f32 shell_r0;
+    f32 shell_r1;
+    f32 ring_ra;
+    f32 ring_rb;
     f32 wob;
     s32 ang;
     s32 i;
     s32 k;
-    s32 ph;
+    s32 phase;
     s32 ang2;
-    u8 c;
+    u8 shell_a;
 
     /* `ang` first holds the growth, then the point's angle (one variable, two jobs: the target's numbering) */
     ang = w->s21e4;
-    r0 = (w->f21dc * (f32)ang) / 16384.0f;
-    r1 = (w->f21e0 * (f32)ang) / 16384.0f;
+    shell_r0 = (w->f21dc * (f32)ang) / 16384.0f;
+    shell_r1 = (w->f21e0 * (f32)ang) / 16384.0f;
     for (k = 0; k < 9; k++) {
         if (k < 4) {
             w->ramp[k] = (w->shell_col[3] * w->tc8) / 16384;
         } else {
-            c = w->shell_col[3];
-            w->ramp[k] = (w->tc8 * (c - (c * (k - 4)) / 4)) / 16384;
+            shell_a = w->shell_col[3];
+            w->ramp[k] = (w->tc8 * (shell_a - (shell_a * (k - 4)) / 4)) / 16384;
         }
     }
     for (k = 0; k < 8; k++) {
-        ph = k * 0x1435;
-        ra = r0 * (f32)(k + 1) / 8.0f;
-        rb = r1 * (f32)(k + 1) / 8.0f;
+        phase = k * 0x1435;
+        ring_ra = shell_r0 * (f32)(k + 1) / 8.0f;
+        ring_rb = shell_r1 * (f32)(k + 1) / 8.0f;
         for (i = 0; i <= 16; i++) {
             ang = (i << 16) / 16;
-            wob = (f32)w->s21d0 * math_sin(ph);
+            wob = (f32)w->s21d0 * math_sin(phase);
             ang2 = (s32)((f32)ang + wob);
-            w->ta[k][i] = ra * math_sin(ang + 0x4000);
-            w->tb[k][i] = ra * math_sin(ang);
-            w->tc[k][i] = rb * math_sin(ang2 + 0x4000);
-            w->td[k][i] = rb * math_sin(ang2);
+            w->ta[k][i] = ring_ra * math_sin(ang + 0x4000);
+            w->tb[k][i] = ring_ra * math_sin(ang);
+            w->tc[k][i] = ring_rb * math_sin(ang2 + 0x4000);
+            w->td[k][i] = ring_rb * math_sin(ang2);
         }
     }
     s->org.x = 0.0f;

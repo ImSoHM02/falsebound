@@ -11,11 +11,11 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
     Mtx view;
     Mtx m;
     FxQuadC q;
-    Vec c[4];
+    Vec corner[4];
     f32 depth[4];
     s32 i;
     s32 tick;
-    f32 s;
+    f32 extent;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -41,7 +41,7 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         f->rot.x = f->rot.x + 3.1415927f * (f32)f->spin[0] / 180.0f;
         f->rot.y = f->rot.y + 3.1415927f * (f32)f->spin[1] / 180.0f;
         f->rot.z = f->rot.z + 3.1415927f * (f32)f->spin[2] / 180.0f;
-        s = (f32)f->life * (f->size / (f32)f->life_max);
+        extent = (f32)f->life * (f->size / (f32)f->life_max);
         math_mtx_euler(m, &f->rot);
         math_mtx_translate_apply(m, &f->pos);
         PSMTXConcat(view, m, mvp);
@@ -54,53 +54,53 @@ static s32 fx_rkt_flakes_step(FxRktFlake* f, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.hdr, 0);
         prim_set_mtx(&q.hdr, 1);
         q.hdr.flags |= 0x40000;
-        c[3].z = 0.0f;
-        c[2].z = 0.0f;
-        c[1].z = 0.0f;
-        c[0].z = 0.0f;
+        corner[3].z = 0.0f;
+        corner[2].z = 0.0f;
+        corner[1].z = 0.0f;
+        corner[0].z = 0.0f;
         switch (f->shape) {
         case 0:
-            s = s / 5.0f;
-            c[0].x = 0.0f;
-            c[1].x = 0.0f;
-            c[0].y = 5.0f * s;
-            c[1].y = 5.0f * s;
-            c[2].x = 4.0f * s;
-            c[2].y = -3.0f * s;
-            c[3].x = -4.0f * s;
-            c[3].y = -3.0f * s;
+            extent = extent / 5.0f;
+            corner[0].x = 0.0f;
+            corner[1].x = 0.0f;
+            corner[0].y = 5.0f * extent;
+            corner[1].y = 5.0f * extent;
+            corner[2].x = 4.0f * extent;
+            corner[2].y = -3.0f * extent;
+            corner[3].x = -4.0f * extent;
+            corner[3].y = -3.0f * extent;
             break;
         case 1:
-            s = s / 2.0f;
-            c[0].x = 0.0f;
-            c[1].x = 0.0f;
-            c[2].y = s;
-            c[3].y = s;
-            c[0].y = -s;
-            c[1].y = -s;
-            c[2].x = -s;
-            c[3].x = -s;
+            extent = extent / 2.0f;
+            corner[0].x = 0.0f;
+            corner[1].x = 0.0f;
+            corner[2].y = extent;
+            corner[3].y = extent;
+            corner[0].y = -extent;
+            corner[1].y = -extent;
+            corner[2].x = -extent;
+            corner[3].x = -extent;
             break;
         case 2:
-            s = s / 2.0f;
-            c[3].y = s;
-            c[2].y = s;
-            c[1].y = -s;
-            c[0].y = -s;
-            c[3].x = -s;
-            c[0].x = -s;
-            c[2].x = s;
-            c[1].x = s;
+            extent = extent / 2.0f;
+            corner[3].y = extent;
+            corner[2].y = extent;
+            corner[1].y = -extent;
+            corner[0].y = -extent;
+            corner[3].x = -extent;
+            corner[0].x = -extent;
+            corner[2].x = extent;
+            corner[1].x = extent;
             break;
         case 3:
-            c[2].x = s;
-            c[0].x = c[3].x = -s;
-            c[1].x = s;
-            c[0].y = c[1].y = -s / 2.0f;
-            c[2].y = c[3].y = s / 2.0f;
+            corner[2].x = extent;
+            corner[0].x = corner[3].x = -extent;
+            corner[1].x = extent;
+            corner[0].y = corner[1].y = -extent / 2.0f;
+            corner[2].y = corner[3].y = extent / 2.0f;
             break;
         }
-        if (math_prim_to_view(c, mvp, &q.hdr, depth) != 0) {
+        if (math_prim_to_view(corner, mvp, &q.hdr, depth) != 0) {
             GXColor black = { 0, 0, 0, 0x80 };
 
             q.color = black;

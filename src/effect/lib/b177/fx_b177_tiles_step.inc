@@ -12,18 +12,18 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
     static const GfxUV uv2 = { 1.0f, 1.0f };
     static const GfxUV uv3 = { 0.0f, 1.0f };
     FxQuad1C q;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
+    Vec corner[4];
     f32 depth[4];
     GameTexBuf* tex;
     s32 i;
     s32 tick;
     s32 age;
-    f32 k;
+    f32 ease;
     f32 ang;
-    f32 a;
+    f32 rad;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -44,17 +44,17 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
         }
         age = e->life_max - e->life;
         if (age < e->move) {
-            k = (f32)cos(3.1415927f * (180.0f / (f32)e->move * (f32)age) / 180.0f);
-            k = 0.5f * (1.0f + k);
-            e->pos.x = e->pos.x + e->vel.x * k;
-            e->pos.y = e->pos.y + e->vel.y * k;
-            e->pos.z = e->pos.z + e->vel.z * k;
+            ease = (f32)cos(3.1415927f * (180.0f / (f32)e->move * (f32)age) / 180.0f);
+            ease = 0.5f * (1.0f + ease);
+            e->pos.x = e->pos.x + e->vel.x * ease;
+            e->pos.y = e->pos.y + e->vel.y * ease;
+            e->pos.z = e->pos.z + e->vel.z * ease;
         }
         e->size = e->size + e->dsize;
         e->ang = e->ang + e->dang;
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &e->pos);
-        PSMTXConcat(view, m, mm);
+        PSMTXConcat(view, m, model_view);
         q.hdr.flags = 0x806;
         q.hdr.tag = 0x70;
         q.hdr.count_m1 = 3;
@@ -82,22 +82,22 @@ static s32 fx_b177_tiles_step(FxB177Tile* e, GfxOT* ot, s32 count)
             q.color.a = (e->color.a >> 4) * e->life;
         }
         ang = e->ang;
-        c[0].x = 2.0f * e->size * (f32)cos(3.1415927f * ang / 180.0f);
-        c[0].y = 2.0f * e->size * (f32)sin(3.1415927f * ang / 180.0f);
-        a = 3.1415927f * (90.0f + ang) / 180.0f;
-        c[1].x = 2.0f * e->size * (f32)cos(a);
-        c[1].y = 2.0f * e->size * (f32)sin(a);
-        a = 3.1415927f * (180.0f + ang) / 180.0f;
-        c[2].x = 2.0f * e->size * (f32)cos(a);
-        c[2].y = 2.0f * e->size * (f32)sin(a);
-        a = 3.1415927f * (270.0f + ang) / 180.0f;
-        c[3].x = 2.0f * e->size * (f32)cos(a);
-        c[3].y = 2.0f * e->size * (f32)sin(a);
-        c[3].z = 0.0f;
-        c[2].z = 0.0f;
-        c[1].z = 0.0f;
-        c[0].z = 0.0f;
-        if (math_prim_to_view(c, mm, &q.hdr, depth) != 0) {
+        corner[0].x = 2.0f * e->size * (f32)cos(3.1415927f * ang / 180.0f);
+        corner[0].y = 2.0f * e->size * (f32)sin(3.1415927f * ang / 180.0f);
+        rad = 3.1415927f * (90.0f + ang) / 180.0f;
+        corner[1].x = 2.0f * e->size * (f32)cos(rad);
+        corner[1].y = 2.0f * e->size * (f32)sin(rad);
+        rad = 3.1415927f * (180.0f + ang) / 180.0f;
+        corner[2].x = 2.0f * e->size * (f32)cos(rad);
+        corner[2].y = 2.0f * e->size * (f32)sin(rad);
+        rad = 3.1415927f * (270.0f + ang) / 180.0f;
+        corner[3].x = 2.0f * e->size * (f32)cos(rad);
+        corner[3].y = 2.0f * e->size * (f32)sin(rad);
+        corner[3].z = 0.0f;
+        corner[2].z = 0.0f;
+        corner[1].z = 0.0f;
+        corner[0].z = 0.0f;
+        if (math_prim_to_view(corner, model_view, &q.hdr, depth) != 0) {
             if (e->flags & 0x80) {
                 gfx_submit(&q.hdr, ot, 1);
             } else {

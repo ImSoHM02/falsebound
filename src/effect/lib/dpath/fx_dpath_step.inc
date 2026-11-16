@@ -9,34 +9,34 @@
 static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
 {
     FxDPathScratch sc;
-    Vec d;
+    Vec seg_dir;
     Vec* p;
     s32 i;
     s32 fin;
-    s32 sw;
+    s32 stopping;
     s32 done;
-    s32 ta;
-    s32 sa;
-    s32 sb;
-    s32 tb;
+    s32 seg_ta;
+    s32 seg_ia;
+    s32 seg_ib;
+    s32 seg_tb;
 
     gfx_get_ot();
-    ta = w->t_a;
+    seg_ta = w->t_a;
     fin = 0;
-    sa = w->seg_a;
-    sw = 0;
-    sb = w->seg_b;
-    tb = w->t_b;
+    seg_ia = w->seg_a;
+    stopping = 0;
+    seg_ib = w->seg_b;
+    seg_tb = w->t_b;
     w->v78 = ctl->src;
-    if (ta < 0) {
-        ta = 0;
-    } else if (ta > 0x4000) {
-        ta = 0x4000;
+    if (seg_ta < 0) {
+        seg_ta = 0;
+    } else if (seg_ta > 0x4000) {
+        seg_ta = 0x4000;
     }
-    if (tb < 0) {
-        tb = 0;
-    } else if (tb > 0x4000) {
-        tb = 0x4000;
+    if (seg_tb < 0) {
+        seg_tb = 0;
+    } else if (seg_tb > 0x4000) {
+        seg_tb = 0x4000;
     }
     if (ctl->nb <= 1) {
         w->cur_a = w->bpos[0];
@@ -44,11 +44,11 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         w->cur_b = w->bpos[0];
         w->nseg_b = 1;
     } else {
-        PSVECSubtract(&w->bpos[sa + 1], &w->bpos[sa], &d);
-        p = &w->bpos[sa];
-        w->cur_a.x = d.x * (f32)ta / 16384.0f;
-        w->cur_a.y = d.y * (f32)ta / 16384.0f;
-        w->cur_a.z = d.z * (f32)ta / 16384.0f;
+        PSVECSubtract(&w->bpos[seg_ia + 1], &w->bpos[seg_ia], &seg_dir);
+        p = &w->bpos[seg_ia];
+        w->cur_a.x = seg_dir.x * (f32)seg_ta / 16384.0f;
+        w->cur_a.y = seg_dir.y * (f32)seg_ta / 16384.0f;
+        w->cur_a.z = seg_dir.z * (f32)seg_ta / 16384.0f;
         PSVECAdd(p, &w->cur_a, &w->cur_a);
         if (w->moving_a != 0) {
             w->t_a += w->rate_pa;
@@ -74,11 +74,11 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
                 }
             }
         }
-        PSVECSubtract(&w->bpos[sb + 1], &w->bpos[sb], &d);
-        p = &w->bpos[sb];
-        w->cur_b.x = d.x * (f32)tb / 16384.0f;
-        w->cur_b.y = d.y * (f32)tb / 16384.0f;
-        w->cur_b.z = d.z * (f32)tb / 16384.0f;
+        PSVECSubtract(&w->bpos[seg_ib + 1], &w->bpos[seg_ib], &seg_dir);
+        p = &w->bpos[seg_ib];
+        w->cur_b.x = seg_dir.x * (f32)seg_tb / 16384.0f;
+        w->cur_b.y = seg_dir.y * (f32)seg_tb / 16384.0f;
+        w->cur_b.z = seg_dir.z * (f32)seg_tb / 16384.0f;
         PSVECAdd(p, &w->cur_b, &w->cur_b);
         if (w->moving_b != 0) {
             w->t_b += w->rate_pb;
@@ -131,18 +131,18 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     }
     if (done >= 0x100) {
         fin = 1;
-        sw = 1;
+        stopping = 1;
     }
     done = 0;
     if (w->stage >= 1) {
         for (i = 0; i < 128; i++) {
-            if (sw != 0 && w->prog_b[i] < 0) {
+            if (stopping != 0 && w->prog_b[i] < 0) {
                 w->prog_b[i] = 0x4000;
             } else {
                 w->prog_b[i] += w->rate_b + w->step_b * w->frame;
             }
             if (w->prog_b[i] >= 0x4000) {
-                if (sw == 0) {
+                if (stopping == 0) {
                     w->prog_b[i] -= 0x4000;
                     w->org_b[i] = w->cur_b;
                     w->live_b[i] = w->live_b[i] + 1;
@@ -157,13 +157,13 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         }
         done = 0;
         for (i = 0; i < 256; i++) {
-            if (sw != 0 && w->prog_c[i] < 0) {
+            if (stopping != 0 && w->prog_c[i] < 0) {
                 w->prog_c[i] = 0x4000;
             } else {
                 w->prog_c[i] += w->rate_c + w->step_c * w->frame;
             }
             if (w->prog_c[i] >= 0x4000) {
-                if (sw == 0) {
+                if (stopping == 0) {
                     w->prog_c[i] -= 0x4000;
                     w->org_c[i] = w->cur_b;
                     w->live_c[i] = w->live_c[i] + 1;
@@ -178,7 +178,7 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         }
     }
     w->frame++;
-    if (w->stage >= 1 && sw == 0) {
+    if (w->stage >= 1 && stopping == 0) {
         ctl->running = 1;
     }
     if (w->frame >= 0xC8) {

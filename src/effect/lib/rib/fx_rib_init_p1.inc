@@ -7,7 +7,7 @@
  */
 static s32 fx_rib_init_p1(void* unused0, s32 unused1, FxRibTop* w)
 {
-    u32 u;
+    u32 i;
     s32 ret;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2E);
@@ -27,8 +27,8 @@ static s32 fx_rib_init_p1(void* unused0, s32 unused1, FxRibTop* w)
     w->k48 = 0x800;
     w->k4c = 24.0f;
     w->k50 = 16.0f;
-    for (u = 0; u < 32; u++) {
-        w->prog[u] = ((s32)(u * -0x8000)) / 32;
+    for (i = 0; i < 32; i++) {
+        w->prog[i] = ((s32)(i * -0x8000)) / 32;
     }
     w->rate = 0x259;
     w->kd8 = 16.0f;
@@ -51,9 +51,9 @@ static s32 fx_rib_init_p1(void* unused0, s32 unused1, FxRibTop* w)
     w->col[9] = 0x20;
     w->col[10] = 0x80;
     w->col[11] = 0x30;
-    for (u = 0; u < 256; u++) {
-        w->progd[u] = ((s32)(u * -0x4000)) / 256;
-        w->lapd[u] = 0;
+    for (i = 0; i < 256; i++) {
+        w->progd[i] = ((s32)(i * -0x4000)) / 256;
+        w->lapd[i] = 0;
     }
     w->k1304 = 0.0f;
     w->c1328[0] = 0x80;
@@ -74,9 +74,9 @@ static s32 fx_rib_init_p1(void* unused0, s32 unused1, FxRibTop* w)
     w->h1334[1] = 0x20;
     w->h1334[2] = 0x20;
     w->h1334[3] = 0x20;
-    for (u = 0; u < 80; u++) {
-        w->proge[u] = ((s32)(u * -0x4000)) / 80;
-        w->lape[u] = 0;
+    for (i = 0; i < 80; i++) {
+        w->proge[i] = ((s32)(i * -0x4000)) / 80;
+        w->lape[i] = 0;
     }
     w->c18fc[0] = 0xFF;
     w->c18fc[1] = 0x40;

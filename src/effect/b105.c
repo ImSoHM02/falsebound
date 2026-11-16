@@ -43,8 +43,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     B105Work* w = (B105Work*)(ctl + 1);
     FxB7PartInitWork* c = (FxB7PartInitWork*)((u8*)w + 0xC9C);
     Vec dir;
-    s32 ha;
-    s32 hb;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -65,10 +65,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    ha = effect_get_arg_c();
-    hb = effect_get_arg_b();
-    battle_model_attach_pos(ha, 0, &ctl->src);
-    battle_model_attach_pos(hb, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -80,8 +80,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     c->center = ctl->src;
-    battle_model_attach_pos(ha, 0, &c->pb);
-    battle_model_attach_pos(ha, 1, &c->pa);
+    battle_model_attach_pos(tgt_model, 0, &c->pb);
+    battle_model_attach_pos(tgt_model, 1, &c->pa);
     if (ctl->done == 0) {
         fx_part_step((FxWaveHost230*)ctl, cmd, (FxPartWork*)c);
     }
