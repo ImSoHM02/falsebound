@@ -37,7 +37,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         w->lap3[idx] = 0;
     }
     w->rate3 = 0x480;
-    w->f240 = 80.0f;
+    w->shell3_r = 80.0f;
     w->f244 = 1.0f;
     w->c248[0] = 0x80;
     w->c248[1] = 0x80;
@@ -49,7 +49,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         w->lap1[idx] = 0;
     }
     w->rate1 = 0x480;
-    w->f460 = 40.0f;
+    w->shell1_r = 40.0f;
     w->f464 = 0.800000012f;
     w->c468[0] = 0x80;
     w->c468[1] = 0x80;
@@ -60,7 +60,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     w->band_rate = 0x400;
     w->band1_r = 6.0f;
     w->band2_r = 12.0f;
-    w->f48c = 2.0f;
+    w->band_outer_scale = 2.0f;
     w->band_col[0] = 0xDF;
     w->band_col[1] = 0xEF;
     w->band_col[2] = 0xFF;
@@ -77,7 +77,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         w->lap4[idx16] = 0;
     }
     w->rate4 = 0x500;
-    w->f5ac = 2.0f;
+    w->disc_outer_scale = 2.0f;
     w->disc_col[0] = 0xDF;
     w->disc_col[1] = 0xEF;
     w->disc_col[2] = 0xFF;
@@ -94,7 +94,7 @@ static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         w->lap2[idx] = 0;
     }
     w->rate2 = 0x420;
-    w->f798 = 32.0f;
+    w->strand_wobble_r = 32.0f;
     w->f79c = 6.0f;
     w->c7a0[0] = 0x80;
     w->c7a0[1] = 0x80;

@@ -49,21 +49,21 @@ static void fx_rib_place(void* unused, FxRibTop* w, FxRibScratch* s)
         if (rise < 0x4000) {
             s->pts[i].x = 0.0f;
             s->pts[i].y = (s->len * (f32)rise) / 16384.0f;
-            s->pts[i].z = -w->kd8 * math_sin(rise * 4);
+            s->pts[i].z = -w->arc_bow * math_sin(rise * 4);
         } else {
-            lift = (w->kf4 * (f32)spread / 16384.0f) * math_sin(elev_seed + 0x4000);
-            pt_xz = (w->kf4 * (f32)spread / 16384.0f) * math_sin(elev_seed);
+            lift = (w->spread_r * (f32)spread / 16384.0f) * math_sin(elev_seed + 0x4000);
+            pt_xz = (w->spread_r * (f32)spread / 16384.0f) * math_sin(elev_seed);
             s->pts[i].x = pt_xz * math_sin(turn_seed);
             s->pts[i].y = s->len + lift;
             s->pts[i].z = pt_xz * math_sin(turn_seed + 0x4000);
         }
-        wobble = ((f32)rise * (w->kdc * math_sin(wob_seed))) / 16384.0f;
+        wobble = ((f32)rise * (w->rad_wobble * math_sin(wob_seed))) / 16384.0f;
         if (rise < 0x4000) {
-            s->rad[i][0] = wobble + (w->ke0 + ((w->ke8 * (f32)rise) / 16384.0f));
-            s->rad[i][1] = wobble + (w->ke4 + ((w->kec * (f32)rise) / 16384.0f));
+            s->rad[i][0] = wobble + (w->inner_r + ((w->inner_grow * (f32)rise) / 16384.0f));
+            s->rad[i][1] = wobble + (w->outer_r + ((w->outer_grow * (f32)rise) / 16384.0f));
         } else {
-            s->rad[i][0] = wobble + (w->ke0 + (w->ke8 * (1.0f + ((w->kf0 * (f32)spread) / 16384.0f))));
-            s->rad[i][1] = wobble + (w->ke4 + (w->kec * (1.0f + ((w->kf0 * (f32)spread) / 16384.0f))));
+            s->rad[i][0] = wobble + (w->inner_r + (w->inner_grow * (1.0f + ((w->spread_grow * (f32)spread) / 16384.0f))));
+            s->rad[i][1] = wobble + (w->outer_r + (w->outer_grow * (1.0f + ((w->spread_grow * (f32)spread) / 16384.0f))));
         }
         math_sin(dead_ang);
         math_sin(dead_ang + 0x4000);
