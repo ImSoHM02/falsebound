@@ -1,10 +1,10 @@
 // Konami sound driver, unit 6: 0x800E25F4-0x800E2CC0 (docs/sound-splits.md).
-// The command dispatcher, the "pack headers loaded" check, the driver initialisation, and the data the driver owns: the
-// sound-effect script lists (read by the interpreter sd_script_run) and the global buffers. Written in descending address
-// order (-inline deferred,auto emits functions in reverse source order).
+// The command dispatcher, the "pack headers loaded" check, the driver initialisation, and the data the driver owns:
+// the sound-effect script lists (read by the interpreter sd_script_run) and the global buffers.
+// In descending address order: -inline deferred,auto emits functions in reverse source order.
 #include <sound/driver_internal.h>
 
-// Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, each list ends with -1.
+// Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, ending with -1.
 // sd_script_run walks them (11 commands; its jump table has 35 entries because it spans the values -1 to 33, see
 // sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
 // low bits of an event id to its list.
@@ -154,13 +154,13 @@ s32* sd_event_scripts[70] = {
     sd_evt_1044, 0,
 };
 
-// .bss in address order (this unit defines them, every other unit reaches them through the names): the str.pac header, the
-// pointers to the DVD read buffer and to the driver state (g_sd), the DVD read buffer (32 byte aligned for DVD reads), the
-// 0x32A28 byte driver state SndState and the grp.pac header.
+// .bss in address order; this unit defines them, the other units use the names. The str.pac header, the pointers
+// to the DVD read buffer and to the driver state (g_sd), the DVD read buffer (32 byte aligned for DVD reads),
+// the 0x32A28 byte driver state SndState and the grp.pac header.
 u8 sd_str_header[0x160] __attribute__((aligned(32)));        /* str.pac header */
 u8* g_sd_stream_buf;
 SndState* g_sd;
-u8 sd_dvd_buf[0x80040] __attribute__((aligned(32)));      /* DVD read buffer (0x20 header + data, bank header at +0x40040) */
+u8 sd_dvd_buf[0x80040] __attribute__((aligned(32))); /* DVD read buffer: 0x20 header + data; bank header at +0x40040 */
 SndState sd_state;
 u32 sd_grp_header[0xC0] __attribute__((aligned(32)));        /* grp.pac header (0x300 bytes) */
 

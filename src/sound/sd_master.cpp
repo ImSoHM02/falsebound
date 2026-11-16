@@ -21,11 +21,11 @@ int sd_stream_reset(int stream)
     s->state = 0;
     s->mask = 0;
     s->timer = 0;
-    s->f10 = SND_LOAD_END;
+    s->load_step = SND_LOAD_END;
     s->sound_id = 0;
     s->id = -1;
     s->key = -1;
-    s->f3C = 0;
+    s->fill_chunk = 0;
     s->fade[0].cmd = 0;
     s->fade[0].cur = 0;
     s->fade[0].delta = 0;
@@ -87,7 +87,7 @@ void sd_shutdown(void)
     en = OSDisableInterrupts();
     snd_cancel_class(SND_VF_VOL_A);
     for (i = 0; i < 4; i++) {
-        SndSlot08* p = &g_sd->f32A08[i];
+        SndSeqSlot* p = &g_sd->seq_slot[i];
         p->id = 0;
         p->key = 0;
     }
@@ -343,7 +343,7 @@ static inline void snd_voice_ends(void)
     }
 }
 
-// Tracks each stream's play position: re-arms the ADPCM loop on a wrap and posts a position event when the block changes.
+// Tracks each stream's play position: re-arms the ADPCM loop on a wrap, posts a position event when the block changes.
 static inline void snd_stream_pos(void)
 {
     SndState* sd;
@@ -371,7 +371,7 @@ static inline void snd_stream_pos(void)
                     }
                 }
                 s->play_chunk = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->chunk_size);
-                if (s->play_chunk != s->f3C && s->reading != 0) {
+                if (s->play_chunk != s->fill_chunk && s->reading != 0) {
                     sd_event_post(i, s->id, SND_LOAD_NEXT, s->flags);
                 }
             }
@@ -392,9 +392,9 @@ void sd_ax_callback(void)
     sd_stream_requests_run();
     if (g_sd->ev_head != g_sd->ev_tail && g_sd->ev_stream == -1) {
         g_sd->ev_stream = g_sd->event[g_sd->ev_head].stream;
-        g_sd->stream[g_sd->ev_stream].f10 = g_sd->event[g_sd->ev_head].code;
-    } else if (g_sd->f32440 != g_sd->f32444 && g_sd->f32448 == 0) {
-        g_sd->f32448 = 1;
+        g_sd->stream[g_sd->ev_stream].load_step = g_sd->event[g_sd->ev_head].code;
+    } else if (g_sd->greq_head != g_sd->greq_tail && g_sd->bank_load_step == 0) {
+        g_sd->bank_load_step = 1;
     }
     sd_poll();
 }
@@ -607,8 +607,8 @@ int sd_get_output_mode(void)
 // Store the voice limits: the second is the most one-shot voices playing at once
 void sd_set_voice_limits(int unused_limit, int one_shot_max)
 {
-    g_sd->f325AC = unused_limit;
-    g_sd->f325B0 = one_shot_max;
+    g_sd->unused_limit = unused_limit;
+    g_sd->one_shot_max = one_shot_max;
 }
 
 // The volume a voice owner (group or stream) contributes: the product of its three fades

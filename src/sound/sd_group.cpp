@@ -26,7 +26,7 @@ int sd_voice_fade_finish(SndVoice* v, int cmd)
 }
 
 // Make room for sound `slot` of group `group`: stop the group's one-shot voices of the same sound class, then free the
-// lowest-priority, oldest one-shot voice while the one-shot limit (f325B0) or all 64 voices are in use
+// lowest-priority, oldest one-shot voice while the one-shot limit (one_shot_max) or all 64 voices are in use
 void sd_make_room(int group, int slot)
 {
     int victim;
@@ -41,11 +41,11 @@ void sd_make_room(int group, int slot)
     age = 0;
     prio = 0x1E;
     done = 0;
-    cls = g_sd->group_bank[group].sound[slot].f4A;
+    cls = g_sd->group_bank[group].sound[slot].excl_class;
     if (cls > 0) {
         for (i = 0; i < 64; i++) {
-            SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
-            if (v->owner == group && v->f18 == cls) {
+            SndVoice* v = &SND_VIEW(SndVoiceView, i, 0x40)->voice;
+            if (v->owner == group && v->excl_class == cls) {
                 if ((v->flags & SND_VF_GROUP) && (v->flags & (SND_VF_VOL_A | SND_VF_VOL_C))) {
                     sd_voice_stop(v);
                 }
@@ -56,27 +56,27 @@ void sd_make_room(int group, int slot)
         total = 0;
         busy = 0;
         for (i = 0; i < 64; i++) {
-            SndVoiceTail* b = SND_TAIL(SndVoiceTail, i, 0x40);
-            if (b->v.flags != 0) {
+            SndVoiceHiView* b = SND_HI_VIEW(SndVoiceHiView, i, 0x40);
+            if (b->voice.flags != 0) {
                 total++;
-                if ((b->v.flags & SND_VF_GROUP) && (b->v.flags & (SND_VF_VOL_A | SND_VF_VOL_C))) {
+                if ((b->voice.flags & SND_VF_GROUP) && (b->voice.flags & (SND_VF_VOL_A | SND_VF_VOL_C))) {
                     busy++;
-                    if (prio > b->v.vpb->priority) {
-                        age = b->v.age;
+                    if (prio > b->voice.vpb->priority) {
+                        age = b->voice.age;
                         victim = i;
-                        prio = b->v.vpb->priority;
-                    } else if (prio == b->v.vpb->priority) {
-                        if (age <= b->v.age) {
+                        prio = b->voice.vpb->priority;
+                    } else if (prio == b->voice.vpb->priority) {
+                        if (age <= b->voice.age) {
                             victim = i;
-                            age = b->v.age;
+                            age = b->voice.age;
                         }
                     }
                 }
             }
         }
-        if (busy >= g_sd->f325B0 || total >= 0x40) {
+        if (busy >= g_sd->one_shot_max || total >= 0x40) {
             sd_voice_free(&g_sd->voice[victim]);
-            if (--busy < g_sd->f325B0 || --total < 0x40) {
+            if (--busy < g_sd->one_shot_max || --total < 0x40) {
                 done = 1;
             }
         } else {
@@ -115,7 +115,7 @@ int sd_play_voice(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16
     v->age = 0;
     v->owner = group;
     v->slot = slot;
-    v->f18 = snd->f4A;
+    v->excl_class = snd->excl_class;
     if (vol == 0xFFFF) {
         mv = snd->volume;
     } else {
@@ -260,8 +260,8 @@ int sd_play_b(int group, u8 slot)
     return ok;
 }
 
-// Fade command for one voice (inlined into sd_group_sound_fade; a static helper in the original too): clamp the target volume and
-// the time, set up the ramp and finish it at once when it needs no steps
+// Fade command for one voice (a static helper, inlined into sd_group_sound_fade). Clamps the target volume and
+// the time, sets up the ramp and finishes it at once when it needs no steps.
 static int snd_voice_fade(SndVoice* v, s32 time, int volume, int cmd)
 {
     int r = 1;
@@ -300,7 +300,7 @@ int sd_group_sound_fade(int group, int slot, s32 time, int volume, int cmd)
     slot &= 0xFF; // voices keep a byte slot; callers may pass a wider value (sd_seq passes a voice's slot as is)
     ok = 1;
     for (i = 0; i < 64; i++) {
-        v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+        v = &SND_VIEW(SndVoiceView, i, 0x40)->voice;
         u32 fl = v->flags;
         if (fl != 0 && v->slot == slot && v->owner == group && (fl & SND_VF_GROUP_MASK) && !(v->state & 1)) {
             if (snd_voice_fade(v, time, volume, cmd) == 0) {
@@ -335,7 +335,7 @@ void sd_group_stop_voices(int group)
 
     en = OSDisableInterrupts();
     for (i = 0; i < 64; i++) {
-        SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
+        SndVoice* v = &SND_VIEW(SndVoiceView, i, 0x40)->voice;
         if (v->flags & SND_VF_GROUP_MASK) {
             if (v->owner == group) {
                 sd_voice_stop(v);
@@ -469,7 +469,7 @@ int sd_group_reset(int group)
     if (group < 8) {
         g_sd->group_bank[group].count = 0;
         for (j = 0; j < 64; j++) {
-            SndVoice* v = &SND_ROW(SndVoiceRow, j, 0x40)->v;
+            SndVoice* v = &SND_VIEW(SndVoiceView, j, 0x40)->voice;
             if (v->flags & SND_VF_GROUP_MASK) {
                 if (v->owner == group) {
                     sd_voice_stop(v);
@@ -512,8 +512,8 @@ int sd_group_has_bank(int group)
 int sd_group_load_bank(int group, int bank)
 {
     SndGroup* gr = &g_sd->group[group];
-    u32 head = g_sd->f32440;
-    u32 tail = g_sd->f32444;
+    u32 head = g_sd->greq_head;
+    u32 tail = g_sd->greq_tail;
     u32 next = (tail + 1) & 0xF;
     int cur;
 
@@ -551,7 +551,7 @@ int sd_group_load_bank(int group, int bank)
         return 0;
     }
     g_sd->greq[tail].group = group;
-    g_sd->f32444 = next;
+    g_sd->greq_tail = next;
     return 1;
 }
 }
