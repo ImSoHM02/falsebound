@@ -34,7 +34,7 @@ typedef struct FxZ020Work {
     /* 0x0140 */ s32 k140;
     /* 0x0144 */ s32 frame;
     /* 0x0148 */ s32 stage;            /* 0: the picture slides in, 1..5 the attack, 0xFFFE/0xFFFF the end */
-    /* 0x014C */ f32 k14c;             /* the nearest depth of the model shells */
+    /* 0x014C */ f32 near_depth;             /* the nearest depth of the model shells */
     /* 0x0150 */ u8 pad150[0x15C - 0x150];
     /* 0x015C */ s32 k15c;
     /* 0x0160 */ s32 k160;
@@ -88,10 +88,10 @@ typedef struct FxZ020Work {
     /* 0x2778 */ s32 laps2[2][32];
     /* 0x2878 */ s32 rate2;
     /* 0x287C */ s32 lag2;
-    /* 0x2880 */ f32 k2880;
-    /* 0x2884 */ f32 k2884;
+    /* 0x2880 */ f32 orbit_radius;
+    /* 0x2884 */ f32 orbit_width;
     /* 0x2888 */ u8 col2[4];
-    /* 0x288C */ s32 k288c;            /* blend of the shell textures */
+    /* 0x288C */ s32 shell_blend;            /* blend of the shell textures */
     /* 0x2890 */ Mtx mmtx[8];          /* the model shells (fx_model8_mtx_r5) */
     /* 0x2A10 */ Vec morg[8];
     /* 0x2A70 */ Vec inner[2][25];
@@ -102,7 +102,7 @@ typedef struct FxZ020Work {
     /* 0x2F4C */ Vec orga[2][80];      /* the hand sparks of each beam (fx_hand_sparks_place_z020) */
     /* 0x36CC */ s32 proga[2][80];
     /* 0x394C */ s16 flaga[2][80];
-    /* 0x3A8C */ f32 k3a8c;
+    /* 0x3A8C */ f32 flick_a;
     /* 0x3A90 */ s32 k3a90;
     /* 0x3A94 */ s32 ratea;
     /* 0x3A98 */ s32 k3a98;
@@ -120,10 +120,10 @@ typedef struct FxZ020Work {
     /* 0x3AF6 */ u8 pad3af6[2];
     /* 0x3AF8 */ s32 sphere_left;
     /* 0x3AFC */ s32 sphere_seed;
-    /* 0x3B00 */ f32 k3b00;
-    /* 0x3B04 */ f32 k3b04;
-    /* 0x3B08 */ f32 k3b08;
-    /* 0x3B0C */ f32 k3b0c;
+    /* 0x3B00 */ f32 sph_rad_start;
+    /* 0x3B04 */ f32 sph_size_a;
+    /* 0x3B08 */ f32 sph_size_b;
+    /* 0x3B0C */ f32 sph_rad;
     /* 0x3B10 */ s16 h3b10[6];
     /* 0x3B1C */ u8 ray_col[3];
     /* 0x3B1F */ u8 c3b1f[3];
@@ -132,7 +132,7 @@ typedef struct FxZ020Work {
     /* 0x3B24 */ Vec orgb[96];         /* the sparks at the target (fx_scr80_swarm_place_z020a, fx_dst_sparks_draw_z020) */
     /* 0x3FA4 */ s32 progb[96];
     /* 0x4124 */ s16 flagb[96];
-    /* 0x41E4 */ f32 k41e4;
+    /* 0x41E4 */ f32 flick_b;
     /* 0x41E8 */ s32 k41e8;
     /* 0x41EC */ s32 rateb;
     /* 0x41F0 */ s32 k41f0;
@@ -255,7 +255,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->k140 = 0;
     w->frame = 0;
     w->stage = 0;
-    w->k14c = 0.0f;
+    w->near_depth = 0.0f;
     w->k15c = 0x150;
     w->k160 = 0x800;
     w->k164 = 24.0f;
@@ -317,13 +317,13 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->ring_cb[3][1] = 0x80;
     w->ring_odd_base = 0x800;
     w->ring_odd_mul = 1.05f;
-    w->k3b00 = 80.0f;
-    w->k3b04 = 2.0f;
-    w->k3b08 = 8.0f;
+    w->sph_rad_start = 80.0f;
+    w->sph_size_a = 2.0f;
+    w->sph_size_b = 8.0f;
     w->sphere_prog = 0;
     w->sphere_done = 0;
     w->sphere_left = 0;
-    w->k3b0c = w->k3b00;
+    w->sph_rad = w->sph_rad_start;
     w->ray_col[0] = 0x80;
     w->ray_col[1] = 0x60;
     w->ray_col[2] = 0x40;
@@ -374,8 +374,8 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         }
     }
     w->rate2 = 0x600;
-    w->k2880 = 40.0f;
-    w->k2884 = 0.5f;
+    w->orbit_radius = 40.0f;
+    w->orbit_width = 0.5f;
     w->col2[0] = 0x80;
     w->col2[1] = 0x80;
     w->col2[2] = 0xFF;
@@ -407,7 +407,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->mprog[6] = -0x3000;
     w->mprog[7] = -0x3800;
     w->mrate = 0x450;
-    w->k288c = 0;
+    w->shell_blend = 0;
     w->mcol[0][0] = 0xD0;
     w->mcol[1][0] = 0x80;
     w->mcol[2][0] = 0x80;
@@ -422,7 +422,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             w->flaga[t][k] = 0;
         }
     }
-    w->k3a8c = 0.0f;
+    w->flick_a = 0.0f;
     w->k3a90 = 0;
     w->cola[0] = 0;
     w->cola[1] = 0x60;
@@ -445,7 +445,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         w->progb[t] = (t * -0x4000) / 96;
         w->flagb[t] = 0;
     }
-    w->k41e4 = 0.0f;
+    w->flick_b = 0.0f;
     w->k41e8 = 0;
     w->colb[0] = 0x80;
     w->colb[1] = 0x50;
@@ -984,7 +984,7 @@ static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 /* @text 0x3374 */
 /*
  * The shell of z020 (fx_mb_draw_z267 for this work area): 16 rings of 32 segments around the scratch's shell origin,
- * projected with the beam matrix, texture tex[1] in mode 8 with the blend k288c, sorted by 4 times the depth.
+ * projected with the beam matrix, texture tex[1] in mode 8 with the blend shell_blend, sorted by 4 times the depth.
  */
 static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
@@ -1015,7 +1015,7 @@ static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    fx_quad_texture(&q.q, w->tex[1], 8, 0, w->k288c, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&q.q, w->tex[1], 8, 0, w->shell_blend, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     math_world_to_view(&s->mb_org, w->mtx, &tmp.pos, &depth);
     for (r = 0; r < 16; r++) {
@@ -1120,13 +1120,13 @@ static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 /* @text 0x3F38 */
 /*
  * The orbiting streams of the beam (fx_orbit64_place_r1 for this work area): 32 streams of 9 points with the beam's
- * progress and lap counts, the shell scaled by k2880 times the beam's grow level, around the trail head; glow size 4,
+ * progress and lap counts, the shell scaled by orbit_radius times the beam's grow level, around the trail head; glow size 4,
  * the stream alpha full until 0x3000, then fading.
  */
 static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
     s32 cur = w->beam;
-    f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
+    f32 k2cc = (w->orbit_radius * (f32)w->grow[cur]) / 16384.0f;
     s32 turn_phase;
     s32 turn_alt;
     s32 i;
@@ -1324,7 +1324,7 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 /*
  * The hand sparks of the beam (fx_scr80_swarm_place for this work area): 80 sparks per beam whose origins are reset to
  * the beam's hand point (attachment point 0 of Dark Magician Girl for beam 0, of the partner for beam 1); 1.5 times larger
- * and half as bright on odd frames when k3a8c is set.
+ * and half as bright on odd frames when flick_a is set.
  */
 static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
@@ -1386,7 +1386,7 @@ static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
         } else {
             s->alphaa[i] = (w->cola[3] * (0x4000 - progress)) / 8192;
         }
-        if (w->k3a8c != zero) {
+        if (w->flick_a != zero) {
             if (w->frame % 2 != 0) {
                 s->sizea[i] *= 1.5f;
                 s->alphaa[i] *= 0.5f;
