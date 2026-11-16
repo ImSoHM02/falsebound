@@ -68,8 +68,8 @@ s32 _unresolved(B111Work* w, s32 cmd)
     static GXColor c_debris = { 0xC0, 0x70, 0x40, 0x80 };
     static GXColor c_light = { 0xFF, 0xC0, 0x70, 0xFF };
     GfxOT* ot;
-    Vec tv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     Vec sv;
     f32 d;
     s32 i;
@@ -86,8 +86,8 @@ s32 _unresolved(B111Work* w, s32 cmd)
         memset(w, 0, sizeof(B111Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -129,8 +129,8 @@ s32 _unresolved(B111Work* w, s32 cmd)
         break;
     case 0x17:
         w->blur[0].flags |= 0x80;
-        battle_model_front_point(w->source, &v);
-        v.y = 18.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 18.0f;
         w->beam.life_max = 0x1C;
         w->beam.life = 0x1C;
         w->beam.delay = 0;
@@ -142,7 +142,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 3.0f;
         w->beam.half = 1.20000005f;
-        w->beam.pos = v;
+        w->beam.pos = src_front;
         w->beam.drot.y = 0.0349065848f;
         w->discs[0].life_max = 0x1C;
         w->discs[0].life = 0x1C;
@@ -154,7 +154,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
         w->discs[0].radius = 5.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 0.800000012f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_front;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 9;
@@ -167,7 +167,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
             w->discs[slot].radius = 45.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (k = 0; k < 4; k++) {
             slot = fx_find_free_tail(w->tails, 4);
@@ -187,7 +187,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
                 w->tails[slot].fade = 0x10;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[slot].pos = src_front;
             }
         }
         for (k = 0; k < 100; k++) {
@@ -207,7 +207,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
                 w->debris[slot].size = 1.5f;
                 w->debris[slot].dsize = -0.0299999993f;
                 w->debris[slot].accel = -0.0299999993f;
-                w->debris[slot].pos = v;
+                w->debris[slot].pos = src_front;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -217,12 +217,12 @@ s32 _unresolved(B111Work* w, s32 cmd)
             slot = fx_find_free_mote(w->motes, 30);
             if (slot >= 0) {
                 u8 mdly;
-                u8 lf;
+                u8 lifetime;
 
                 mdly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = mdly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex3;
@@ -234,7 +234,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
                 w->motes[slot].color.a = ((rand() >> 4) & 0x3F) + 0x50;
                 w->motes[slot].size = 0.200000003f;
                 w->motes[slot].dsize = 0.5f + (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = src_front;
                 w->motes[slot].vel.x = (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 w->motes[slot].vel.y = (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
                 w->motes[slot].vel.z = (f32)((rand() >> 4) % 240 - 0x78) / 100.0f;
@@ -252,7 +252,7 @@ s32 _unresolved(B111Work* w, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 4.0f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     case 0x4E:
         return EFFECT_RESULT_DONE;

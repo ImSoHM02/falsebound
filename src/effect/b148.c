@@ -76,7 +76,7 @@ s32 _unresolved(void* arg, s32 cmd)
     B148Work* w;
     GfxOT* ot;
     Vec va;
-    Vec v;
+    Vec src_front;
     Vec pts[2];
     Vec rv2;
     Vec rv;
@@ -158,10 +158,10 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x24:
-        battle_model_front_point(w->source, &v);
+        battle_model_front_point(w->source, &src_front);
         battle_model_center(w->target, &va);
-        dx = v.x - va.x;
-        dz = v.z - va.z;
+        dx = src_front.x - va.x;
+        dz = src_front.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
         rv.x = fx_atan2(len, 0.0f);
         rv.y = fx_atan2(dx, dz);
@@ -175,12 +175,12 @@ s32 _unresolved(void* arg, s32 cmd)
         pts[1].x = 8.0f;
         PSMTXMultVec(m, &pts[0], &pts[0]);
         PSMTXMultVec(m, &pts[1], &pts[1]);
-        pts[0].x += v.x;
+        pts[0].x += src_front.x;
         pts[0].y += 15.0f;
-        pts[0].z += v.z;
-        pts[1].x += v.x;
+        pts[0].z += src_front.z;
+        pts[1].x += src_front.x;
         pts[1].y += 15.0f;
-        pts[1].z += v.z;
+        pts[1].z += src_front.z;
         for (k = 0; k < 2; k++) {
             p = &pts[k];
             slot = fx_find_free_beam(w->beams, 2);

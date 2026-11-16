@@ -68,8 +68,8 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     B068Work* w;
     GfxOT* ot;
-    Vec tv;
-    Vec v;
+    Vec tgt_centre;
+    Vec src_front;
     GXColor col;
     s32 i;
     s32 k;
@@ -86,8 +86,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B068Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -135,8 +135,8 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     }
     case 0x21: {
-        battle_model_front_point(w->source, &v);
-        v.y = 17.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 17.0f;
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;
         w->beam.delay = 0;
@@ -148,7 +148,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 2.5f;
         w->beam.half = 0.5f;
-        w->beam.pos = v;
+        w->beam.pos = src_front;
         w->discs[0].life_max = 0x18;
         w->discs[0].life = 0x18;
         w->discs[0].delay = 0;
@@ -159,7 +159,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.2f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_front;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 9;
@@ -172,7 +172,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 45.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (k = 0; k < 100; k++) {
             s32 dslot = fx_find_free_debris(w->debris, 100);
@@ -192,7 +192,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->debris[dslot].size = 1.5f;
                 w->debris[dslot].dsize = -0.03f;
                 w->debris[dslot].accel = -0.04f;
-                w->debris[dslot].pos = v;
+                w->debris[dslot].pos = src_front;
                 w->debris[dslot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[dslot].vel.y = 0.3f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[dslot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -211,7 +211,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->strip.scale_b = 3.0f;
         w->strip.half = 0.3f;
         w->strip.scale_a = 3.0f;
-        w->strip.pos = v;
+        w->strip.pos = src_front;
         w->strip.rot.z = -1.7453293f * w->scale;
         w->light.life_max = 0x1E;
         w->light.life = 0x1E;
@@ -220,7 +220,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     }
     case 0x50:

@@ -44,7 +44,7 @@ typedef struct B155Work {
 s32 _unresolved(B155Work* w, s32 cmd)
 {
     GfxOT* ot;
-    Vec rv;
+    Vec tgt_centre;
     Vec v;
     s32 i;
     s32 g;
@@ -59,8 +59,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         memset(w, 0, sizeof(B155Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv);
-        if (rv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -115,11 +115,11 @@ s32 _unresolved(B155Work* w, s32 cmd)
             slot = fx_find_free_debris(w->debris, 0x50);
             if (slot >= 0) {
                 {
-                    u8 lf;
+                    u8 lifetime;
 
-                    lf = ((rand() >> 4) & 7) + 0x10;
-                    w->debris[slot].life_max = lf;
-                    w->debris[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 7) + 0x10;
+                    w->debris[slot].life_max = lifetime;
+                    w->debris[slot].life = lifetime;
                 }
                 w->debris[slot].delay = 0;
                 w->debris[slot].flags = 0x41;
@@ -208,11 +208,11 @@ s32 _unresolved(B155Work* w, s32 cmd)
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
                 {
-                    u8 lf;
+                    u8 lifetime;
 
-                    lf = ((rand() >> 4) & 0xF) + 8;
-                    w->bolts[slot].life_max = lf;
-                    w->bolts[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 0xF) + 8;
+                    w->bolts[slot].life_max = lifetime;
+                    w->bolts[slot].life = lifetime;
                 }
                 w->bolts[slot].delay = 0;
                 w->bolts[slot].flags = 6;

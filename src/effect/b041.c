@@ -146,7 +146,7 @@ s32 _unresolved(B041Work* w, s32 cmd)
     static GXColor c_tw_b = { 0x60, 0x60, 0x80, 0xC0 };
     static GXColor c_tw_a = { 0x80, 0x00, 0x00, 0x20 };
     s32 idx;
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     B041Arch hx;
     GXColor col;
@@ -168,8 +168,8 @@ s32 _unresolved(B041Work* w, s32 cmd)
         memset(w, 0, sizeof(B041Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;

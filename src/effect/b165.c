@@ -70,7 +70,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0xFF, 0xA0, 0x70, 0xFF };
     static GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
     static GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     f32 rad;
     f32 radial;
@@ -93,8 +93,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B165Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;

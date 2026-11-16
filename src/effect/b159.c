@@ -48,7 +48,7 @@ s32 _unresolved(void* arg, s32 cmd)
     B159Work* w;
     GfxOT* ot;
     Mtx m;
-    Vec tv;
+    Vec tgt_centre;
     Vec a;
     Vec b;
     Vec v;
@@ -73,8 +73,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B159Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;

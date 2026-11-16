@@ -61,7 +61,7 @@ s32 _unresolved(u8* np, s32 cmd)
     static GXColor c_beam2b = { 0x80, 0x80, 0x80, 0x30 };
     static GXColor c_disc2a = { 0x00, 0x00, 0x80, 0x00 };
     static GXColor c_disc2b = { 0x90, 0x90, 0x90, 0x50 };
-    Vec rv;
+    Vec tgt_centre;
     Vec v;
     FxLoop* lp;
     FxCone* cn;
@@ -81,8 +81,8 @@ s32 _unresolved(u8* np, s32 cmd)
         memset(np, 0, sizeof(B143Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv);
-        if (rv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->side = -1.0f;
         } else {
             w->side = 1.0f;

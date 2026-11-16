@@ -49,7 +49,7 @@ s32 _unresolved(B180Work* w, s32 cmd)
     static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
     static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
     GfxOT* ot;
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     Vec sv;
     f32 d;
@@ -69,8 +69,8 @@ s32 _unresolved(B180Work* w, s32 cmd)
         memset(w, 0, sizeof(B180Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;

@@ -74,7 +74,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
     GfxOT* ot;
     s32 frame;
     Vec rv;
-    Vec v;
+    Vec src_front;
     Mtx m;
     GXColor col;
     s32 i;
@@ -151,8 +151,8 @@ s32 _unresolved(B044Work* w, s32 cmd)
     }
     case 0x1E:
     case 0x31: {
-        battle_model_front_point(w->source, &v);
-        v.y = 15.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 15.0f;
         slot = fx_find_free_beam(w->beams, 2);
         if (slot >= 0) {
             w->beams[slot].life_max = 0x18;
@@ -167,7 +167,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
             w->beams[slot].scale = 1.5f;
             w->beams[slot].half = 0.5f;
             w->beams[slot].zscale = 1.5f;
-            w->beams[slot].pos = v;
+            w->beams[slot].pos = src_front;
             w->beams[slot].drot.y = 0.0314159244f;
         }
         slot = fx_find_free_disc(w->discs, 3);
@@ -182,7 +182,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
             w->discs[slot].radius = 2.0f;
             w->discs[slot].width = 2.0f;
             w->discs[slot].dradius = 1.20000005f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -196,7 +196,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
             w->discs[slot].radius = 60.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = src_front;
         }
         for (k = 0; k < 4; k++) {
             slot = fx_find_free_tail(w->tails, 8);
@@ -219,7 +219,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
                 w->tails[slot].fade = 0xC;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[slot].pos = src_front;
             }
         }
         rv.y = 0.0f;
@@ -245,7 +245,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
                 w->motes[slot].color = c_mote;
                 w->motes[slot].size = 1.39999998f;
                 w->motes[slot].dsize = -0.0500000007f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = src_front;
                 w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
                 w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 280 - 0x8C) / 100.0f;
                 w->motes[slot].vel.z = 0.0f;
@@ -273,7 +273,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
             w->strips[slot].scale_b = 1.0f;
             w->strips[slot].half = 3.0f;
             w->strips[slot].scale_a = 2.20000005f;
-            w->strips[slot].pos = v;
+            w->strips[slot].pos = src_front;
             if (w->frame == 0x1E) {
                 w->strips[slot].rot.z = 0.785398185f * w->scale;
             } else {
@@ -287,7 +287,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_front;
         break;
     }
     case 0x62:

@@ -67,7 +67,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
     Z180Work* w;
     GfxOT* ot;
-    Vec tv;
+    Vec tgt_centre;
     Vec v;
     Vec e0;
     Vec i0;
@@ -92,8 +92,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(Z180Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;

@@ -55,7 +55,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     Mtx m;
     Vec ab[2];
     Vec pts[2];
-    Vec tv;
+    Vec tgt_centre;
     Vec d;
     Vec rot;
     Vec* p;
@@ -79,8 +79,8 @@ s32 _unresolved(B120Work* w, s32 cmd)
         memset(w, 0, sizeof(B120Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tgt_centre);
+        if (tgt_centre.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -215,10 +215,10 @@ s32 _unresolved(B120Work* w, s32 cmd)
             slot = fx_find_free_rkt_spark(w->sparks, 200);
             if (slot >= 0) {
                 {
-                    u8 lf;
+                    u8 lifetime;
 
-                    lf = ((rand() >> 4) & 0xF) + 0x10;
-                    w->sparks[slot].life = w->sparks[slot].life_max = lf;
+                    lifetime = ((rand() >> 4) & 0xF) + 0x10;
+                    w->sparks[slot].life = w->sparks[slot].life_max = lifetime;
                 }
                 w->sparks[slot].delay = 0;
                 w->sparks[slot].flags = 1;
