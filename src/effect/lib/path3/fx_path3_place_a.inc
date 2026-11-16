@@ -35,17 +35,17 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
         }
         if (w->live_a[i] == 0) {
             p = 0;
-            w->start[i] = w->v7c;
+            w->start[i] = w->path_start;
             w->end[i] = w->cur;
-            spread = __fabs(w->r2 * math_sin(-size_seed));
-            radius = w->r0;
+            spread = __fabs(w->a_wobble * math_sin(-size_seed));
+            radius = w->a_radius;
             pt_y = radius * math_sin(elev_seed + 0x4000);
             pt_xz = radius * math_sin(elev_seed);
             off.x = pt_xz * math_sin(turn_seed);
             off.y = pt_y;
             off.z = pt_xz * math_sin(turn_seed + 0x4000);
             PSVECAdd(&off, &w->start[i], &w->start[i]);
-            radius = w->r0 + (w->r1 + (f32)spread);
+            radius = w->a_radius + (w->a_grow + (f32)spread);
             pt_y = radius * math_sin(elev_seed + 0x4000);
             pt_xz = radius * math_sin(elev_seed);
             off.x = pt_xz * math_sin(turn_seed);
@@ -59,8 +59,8 @@ static void fx_path3_place_a(void* unused, FxPath3Work* w, FxPath2Scratch* s)
         s->pts_a[i].y = (span.y * (f32)p) / k_pts;
         s->pts_a[i].z = (span.z * (f32)p) / k_pts;
         PSVECAdd(&w->start[i], &s->pts_a[i], &s->pts_a[i]);
-        spread = __fabs(w->s2 * math_sin(size_seed));
-        s->size_a[i] = w->s0 + (((f32)p * (w->s1 + (f32)spread)) / k_size);
+        spread = __fabs(w->a_size_wobble * math_sin(size_seed));
+        s->size_a[i] = w->a_size + (((f32)p * (w->a_size_grow + (f32)spread)) / k_size);
         if (p < 0x3000) {
             s->alpha_a[i] = w->col_a[3];
         } else {

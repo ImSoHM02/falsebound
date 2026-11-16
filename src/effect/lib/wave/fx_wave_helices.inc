@@ -28,7 +28,7 @@ static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
     turn_a = spin * w->frame;
     for (e = 0; e < 16; e++) {
         if (w->active[e] == 1) {
-            w->pos5d0[e] = s->rec[e].v34;
+            w->helix_pos[e] = s->rec[e].v34;
             w->mark[e] = 1;
         }
     }
@@ -52,7 +52,7 @@ static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
             s->helix[e][k].x = pt_xz * math_sin(ang_b);
             s->helix[e][k].y = pt_y;
             s->helix[e][k].z = pt_xz * math_sin(ang_b + 0x4000);
-            PSVECAdd(&w->pos5d0[e], &s->helix[e][k], &s->helix[e][k]);
+            PSVECAdd(&w->helix_pos[e], &s->helix[e][k], &s->helix[e][k]);
             pt_seed++;
         }
         if (prog < 0x3000) {

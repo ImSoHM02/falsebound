@@ -50,11 +50,11 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->famax = 0x40;
     w->kC8 = 300.0f;
     w->kCC = 300.0f;
-    w->kD0 = 0x100;
+    w->level_rate = 0x100;
     w->kFC = 0.5f;
     w->k100 = 0.5f;
-    w->k104 = 0;
-    w->k98 = 0x382;
+    w->turn_angle = 0;
+    w->turn_rate = 0x382;
     for (k = 0; k < 8; k++) {
         w->kDC[k] = ((k + 1) * 0x3800) / 8;
         w->kA8[k] = 10.0f;
@@ -64,7 +64,7 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     }
     w->kD4 = 1.0f;
     w->kD8 = 1.0f;
-    w->k110 = 0;
+    w->level = 0;
     w->k108[0] = 0x80;
     w->k108[1] = 0x60;
     w->k108[2] = 0x60;
@@ -112,12 +112,12 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k7818[2][3] = 0x20;
     w->k7818[3][3] = 0x20;
     w->k4770 = 1;
-    w->k47a4 = 0x4000;
-    w->k47a8 = 0x60;
-    w->k47ac = 0x4000;
-    w->k47b0 = 0x400;
-    w->k47b4 = 0;
-    w->k47b8 = 0x180;
+    w->fhold = 0x4000;
+    w->fhold_rate = 0x60;
+    w->ffade = 0x4000;
+    w->ffade_rate = 0x400;
+    w->fgrow = 0;
+    w->fgrow_rate = 0x180;
     w->k68bc = 0x600;
     w->k68c0 = 120.0f;
     w->k68c4 = 120.0f;
@@ -142,8 +142,8 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k784c = 1500.0f;
     w->k7850 = 40.0f;
     w->k7854 = 80.0f;
-    w->k7838 = 0;
-    w->k7840 = 0;
+    w->burst_prog = 0;
+    w->burst_full = 0;
     w->k7844 = 0;
     w->k7858 = w->k784c;
     w->k7868[0] = 0xFF;
@@ -154,7 +154,7 @@ static s32 fx_b178_init(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     w->k7868[5] = 0x40;
     w->k7868[7] = 0x80;
     w->k7868[6] = w->k7868[7];
-    w->k783c = 0x800;
+    w->burst_rate = 0x800;
     w->k7848 = 0x285;
     w->k785c[0] = 0x80;
     w->k785c[1] = 0x80;

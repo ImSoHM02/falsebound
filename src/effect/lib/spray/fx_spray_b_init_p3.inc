@@ -32,11 +32,11 @@ static s32 fx_spray_b_init_p3(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     w->rate10 = 0x300;
     w->spin_a = 0x50;
     w->spin_b = 0x80;
-    w->k90 = 24.0f;
-    w->k94 = 10.0f;
-    w->k98 = 0.8f;
-    w->kA0 = 8.0f;
-    w->k9C = 16.0f;
+    w->cen_amp = 24.0f;
+    w->base_r = 10.0f;
+    w->off_amp_scale = 0.8f;
+    w->size_base = 8.0f;
+    w->size_grow = 16.0f;
     w->col10[0] = 0x80;
     w->col10[1] = 0x58;
     w->col10[2] = 0x40;

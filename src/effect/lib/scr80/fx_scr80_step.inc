@@ -84,9 +84,9 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
-    sc.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
-    sc.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
-    sc.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
+    sc.head.x = w->src.x + w->dir.x * (f32)w->head_prog / 16384.0f;
+    sc.head.y = w->src.y + w->dir.y * (f32)w->head_prog / 16384.0f;
+    sc.head.z = w->src.z + w->dir.z * (f32)w->head_prog / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
     fx_orbit64b_place_r2(ctl, (struct FxOrbit64bPlaceR2Work*)w, (struct FxOrbit64bPlaceR2Scratch*)&sc);
     fx_disc_tables_place(ctl, (struct FxDiscTabWork*)w, (struct FxDiscTabScratch*)&sc);
@@ -158,47 +158,47 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     }
     if (w->stage >= 1) {
         if (w->stage < 0xFFFF) {
-            w->a80 += w->r84;
-            if (w->a80 >= 0x4000) {
-                w->a80 = 0x4000;
+            w->ramp += w->ramp_rate;
+            if (w->ramp >= 0x4000) {
+                w->ramp = 0x4000;
             }
             if (w->stage >= 5) {
-                w->a80 = 0x8000;
+                w->ramp = 0x8000;
             }
         } else {
-            w->a80 -= w->r84;
-            if (w->a80 < 0) {
-                w->a80 = 0;
+            w->ramp -= w->ramp_rate;
+            if (w->ramp < 0) {
+                w->ramp = 0;
             }
         }
     }
     if (w->stage >= 1) {
         if (w->stage < 5) {
-            w->a2218 += w->r2228;
-            if (w->lim221c <= w->a2218) {
-                w->a2218 = w->lim221c;
+            w->grow += w->grow_rate;
+            if (w->grow_max <= w->grow) {
+                w->grow = w->grow_max;
             }
         } else {
-            w->a2218 += w->r222c;
-            if (w->lim2220 <= w->a2218) {
-                w->a2218 = w->lim2220;
+            w->grow += w->grow_rate2;
+            if (w->grow_max2 <= w->grow) {
+                w->grow = w->grow_max2;
             }
         }
         if (w->stage >= 4) {
-            w->fc += w->rfc;
-            if (w->fc >= 0x4000) {
-                w->fc = 0x4000;
+            w->head_prog += w->head_rate;
+            if (w->head_prog >= 0x4000) {
+                w->head_prog = 0x4000;
                 if (w->stage < 5) {
                     w->stage = 5;
                 }
             }
         }
         if (w->stage < 0xFFFF) {
-            w->a104 = 0x4000;
+            w->fade = 0x4000;
         } else {
-            w->a104 -= w->r108;
-            if (w->a104 <= 0) {
-                w->a104 = 0;
+            w->fade -= w->fade_rate;
+            if (w->fade <= 0) {
+                w->fade = 0;
             }
         }
     }
@@ -237,16 +237,16 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     }
     if (w->stage >= 5) {
         if (w->stage < 0xFFFF) {
-            w->a90 += w->r94;
-            if (w->a90 > 0x4000) {
-                w->a90 = 0x4000;
-                w->f98 = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->a90 = 0x4000;
-            w->a9c += w->r94 / 4;
-            if (w->a9c >= 0x4000) {
-                w->a9c = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate / 4;
+            if (w->burst_fade >= 0x4000) {
+                w->burst_fade = 0x4000;
             }
         }
     }

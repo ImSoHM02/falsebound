@@ -36,35 +36,35 @@ typedef struct FxMzWork {
     /* 0x0EC */ f32 fEC;
     /* 0x0F0 */ s32 nF0;
     /* 0x0F4 */ f32 fF4;
-    /* 0x0F8 */ s32 tF8;         /* progress of the band (grows from stage 1) */
-    /* 0x0FC */ s32 rFC;
+    /* 0x0F8 */ s32 beam_prog;         /* progress of the band (grows from stage 1) */
+    /* 0x0FC */ s32 beam_rate;
     /* 0x100 */ u8 col100[4];
     /* 0x104 */ u8 col104[4];
     /* 0x108 */ s32 mode;        /* non-zero: the shell uses the additive blend */
     /* 0x10C */ u8 pad10C[0x13C - 0x10C];
-    /* 0x13C */ s32 tc0;
-    /* 0x140 */ s32 rc4;
-    /* 0x144 */ s32 tc8;         /* fade of the shell */
-    /* 0x148 */ s32 rcc;
+    /* 0x13C */ s32 band_prog;
+    /* 0x140 */ s32 band_rate;
+    /* 0x144 */ s32 shell_fade;         /* fade of the shell */
+    /* 0x148 */ s32 shell_fade_rate;
     /* 0x14C */ f32 ta[8][17];   /* the shell's ring points: x of the outer edge, y, x of the inner edge, y */
     /* 0x36C */ f32 tb[8][17];
     /* 0x58C */ f32 tc[8][17];
     /* 0x7AC */ f32 td[8][17];
-    /* 0x9CC */ s32 s21d0;       /* wobble phase of the shell */
-    /* 0x9D0 */ s32 m21d4;
-    /* 0x9D4 */ s32 r21d8;
-    /* 0x9D8 */ f32 f21dc;       /* radius of the shell at progress 1 */
-    /* 0x9DC */ f32 f21e0;
-    /* 0x9E0 */ s32 s21e4;       /* growth of the shell */
-    /* 0x9E4 */ s32 m21e8;
-    /* 0x9E8 */ s32 r21ec;
+    /* 0x9CC */ s32 shell_wobble;       /* wobble phase of the shell */
+    /* 0x9D0 */ s32 shell_wobble_max;
+    /* 0x9D4 */ s32 shell_wobble_rate;
+    /* 0x9D8 */ f32 shell_r;       /* radius of the shell at progress 1 */
+    /* 0x9DC */ f32 shell_tex_r;
+    /* 0x9E0 */ s32 shell_grow;       /* growth of the shell */
+    /* 0x9E4 */ s32 shell_grow_max;
+    /* 0x9E8 */ s32 shell_grow_rate;
     /* 0x9EC */ u8 shell_col[4]; /* the fourth byte is the largest alpha */
     /* 0x9F0 */ u8 ramp[9];      /* alpha of the 8 rings (and the one that closes them) */
     /* 0x9F9 */ u8 pad9F9[3];
     /* 0x9FC */ s32 p40[40];     /* progress of the 40 streams */
     /* 0xA9C */ s32 l40[40];     /* their laps */
-    /* 0xB3C */ s32 r2408;       /* rate of the streams */
-    /* 0xB40 */ s32 n240c;       /* step between the seven points of a stream */
+    /* 0xB3C */ s32 stream_rate;       /* rate of the streams */
+    /* 0xB40 */ s32 stream_step;       /* step between the seven points of a stream */
     /* 0xB44 */ f32 f2410;
     /* 0xB48 */ f32 f2414;
     /* 0xB4C */ u8 c2418[4];
@@ -72,13 +72,13 @@ typedef struct FxMzWork {
     /* 0xB54 */ s32 p48[48];     /* progress of the 48 motes */
     /* 0xC14 */ s16 l48[48];
     /* 0xC74 */ f32 f2720;
-    /* 0xC78 */ s32 s2724;
-    /* 0xC7C */ s32 r2728;
-    /* 0xC80 */ s32 r272c;
+    /* 0xC78 */ s32 swarm_flag;
+    /* 0xC7C */ s32 swarm_rate;
+    /* 0xC80 */ s32 swarm_step;
     /* 0xC84 */ s32 n2730;
     /* 0xC88 */ s32 n2734;
     /* 0xC8C */ f32 f2738;
-    /* 0xC90 */ f32 f273c;
+    /* 0xC90 */ f32 band_bob;
     /* 0xC94 */ f32 f2740;
     /* 0xC98 */ f32 f2744;
     /* 0xC9C */ f32 f2748;

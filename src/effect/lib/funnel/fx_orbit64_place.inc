@@ -2,12 +2,12 @@
  * Places the 64 orbiting streams of a funnel (7 points each): stream i has the lap count laps[i] and the
  * progress prog[i] (the points lag the progress by `rate` each); the point is on a shell whose radius and
  * height come from sines of angles built from the lap count and the progress (two stripe frequencies,
- * negated on odd streams), scaled by k2cc * progress / 16384, and is moved to the effect centre. The glow size is
+ * negated on odd streams), scaled by orbit_r * progress / 16384, and is moved to the effect centre. The glow size is
  * 4 for every point; the stream alpha is full until the progress reaches 0x3000, then fades.
  */
 static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s)
 {
-    f32 k2cc = w->k2cc;
+    f32 orbit_r = w->orbit_r;
     s32 turn_phase;
     s32 turn_alt;
     s32 i;
@@ -45,7 +45,7 @@ static void fx_orbit64_place(void* unused, FxOrbit64Work* w, FxOrbit64Scratch* s
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            radius = (k2cc * (f32)progress) / 16384.0f;
+            radius = (orbit_r * (f32)progress) / 16384.0f;
             wobble_a = wobble_seed + progress * 6;
             turn_wob_a = (s32)(1792.0f * math_sin(wobble_a));
             wobble_b = wobble_seed + (progress << 5);

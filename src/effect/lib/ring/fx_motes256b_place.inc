@@ -1,21 +1,21 @@
 /*
  * Places the 256 motes of the b015 family's whirl: mote i has the progress prog[i] (a negative one restarts at
  * the host source), its lap count lap[i] seeds three angles that advance by fixed steps per mote, the point is a
- * wobbling spiral (radius k1230 * sin(time left), height from two sines), the glow size is k1234 + k1238 *
- * sin(time left) + 0.2 * k1238 * sin(angle), the alpha rises over the first half of the progress and a flag says
+ * wobbling spiral (radius spiral_r * sin(time left), height from two sines), the glow size is glow_size + glow_amp *
+ * sin(time left) + 0.2 * glow_amp * sin(angle), the alpha rises over the first half of the progress and a flag says
  * that the mote is alive.
  */
 static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMotes256bScratch* s)
 {
-    f32 k38 = w->k1238;
-    f32 k30 = w->k1230;
+    f32 glow_amp = w->glow_amp;
+    f32 spiral_r = w->spiral_r;
     s32 remain;
     s32 lap;
     f32 radius;
-    f32 k34 = w->k1234;
-    f32 wobble_amp = 0.2f * k38;
+    f32 glow_size = w->glow_size;
+    f32 wobble_amp = 0.2f * glow_amp;
     s32 i;
-    s32 turn_base = w->k122C * w->k1218;
+    s32 turn_base = w->spin_rate * w->tick;
     s32 turn;
     s32 progress;
     s32 tilt;
@@ -50,12 +50,12 @@ static void fx_motes256b_place(FxMotes256bHost* host, FxMotes256bWork* w, FxMote
             w->alpha[i] = w->amax;
         }
         remain = 0x4000 - progress;
-        radius = k30 * math_sin(remain);
+        radius = spiral_r * math_sin(remain);
         lift = radius * math_sin(tilt + 0x4000);
         flat = radius * math_sin(tilt);
-        z_shift = w->k123C * math_sin(remain + 0x4000);
-        bob = w->k1240 * math_sin(bob_angle);
-        s->size[i] = k34 + k38 * math_sin(remain) + wobble_amp * math_sin(turn);
+        z_shift = w->rise_amp * math_sin(remain + 0x4000);
+        bob = w->bob_amp * math_sin(bob_angle);
+        s->size[i] = glow_size + glow_amp * math_sin(remain) + wobble_amp * math_sin(turn);
         s->pts[i].x = flat * math_sin(turn);
         s->pts[i].y = lift + bob;
         s->pts[i].z = z_shift + flat * math_sin(turn + 0x4000);

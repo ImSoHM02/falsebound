@@ -133,113 +133,113 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
-            if (w->n20C < 0x1000) {
-                w->n20C += 0x400;
-                if (w->n20C > 0x1000) {
-                    w->n20C = 0x1000;
+            if (w->light_lv < 0x1000) {
+                w->light_lv += 0x400;
+                if (w->light_lv > 0x1000) {
+                    w->light_lv = 0x1000;
                 }
             }
         } else if (w->stage < 4) {
-            if (w->n20C < 0x1800) {
-                w->n20C += 0x800;
-                if (w->n20C > 0x1800) {
-                    w->n20C = 0x1800;
+            if (w->light_lv < 0x1800) {
+                w->light_lv += 0x800;
+                if (w->light_lv > 0x1800) {
+                    w->light_lv = 0x1800;
                 }
             }
         } else if (w->stage < 0xFFFF) {
             if (w->stage < 5) {
-                w->n20C = 0x2000;
+                w->light_lv = 0x2000;
             } else {
-                w->n20C = 0x4000;
+                w->light_lv = 0x4000;
             }
-        } else if (w->n20C > 0) {
-            w->n20C -= 0x200;
-            if (w->n20C < 0) {
-                w->n20C = 0;
+        } else if (w->light_lv > 0) {
+            w->light_lv -= 0x200;
+            if (w->light_lv < 0) {
+                w->light_lv = 0;
             }
         }
-        col.r = (w->lcol[0] * w->n20C) / 16384;
-        col.g = (w->lcol[1] * w->n20C) / 16384;
-        col.b = (w->lcol[2] * w->n20C) / 16384;
+        col.r = (w->lcol[0] * w->light_lv) / 16384;
+        col.g = (w->lcol[1] * w->light_lv) / 16384;
+        col.b = (w->lcol[2] * w->light_lv) / 16384;
         col.a = 0xFF;
-        light_set_point(w->n210, w->n214, &col, &w->light_pos, &desc);
-        light_begin(w->n210);
+        light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
+        light_begin(w->light_slot);
     }
     if (w->stage >= 4) {
-        w->nE8 += w->nEC;
-        if (w->nE8 >= 0x4000) {
-            w->nE8 = 0x4000;
+        w->sweep_end += w->sweep_end_rate;
+        if (w->sweep_end >= 0x4000) {
+            w->sweep_end = 0x4000;
             if (w->stage < 5) {
                 w->stage = 5;
             }
         }
     }
     if (0xFFFE <= w->stage) {
-        w->nF0 += w->nF4;
-        if (w->nF0 >= 0x4000) {
-            w->nF0 = 0x4000;
+        w->sweep_start += w->sweep_start_rate;
+        if (w->sweep_start >= 0x4000) {
+            w->sweep_start = 0x4000;
         }
     }
     if (w->stage >= 0) {
-        w->nF8 += w->n100;
-        if (w->nF8 >= 0x4000) {
-            w->nF8 = 0x4000;
+        w->ring_grow0 += w->ring_grow_rate;
+        if (w->ring_grow0 >= 0x4000) {
+            w->ring_grow0 = 0x4000;
         }
     }
     if (w->stage >= 4) {
         if (w->stage < 5) {
-            w->nFC = 0x4000;
+            w->ring_grow1 = 0x4000;
         } else {
-            w->nFC = (s32)(16384.0f * w->fE4);
+            w->ring_grow1 = (s32)(16384.0f * w->outer_scale);
         }
     }
     if (0xFFFF <= w->stage) {
-        w->nF8 -= w->n100;
-        if (w->nF8 < 0) {
-            w->nF8 = 0;
+        w->ring_grow0 -= w->ring_grow_rate;
+        if (w->ring_grow0 < 0) {
+            w->ring_grow0 = 0;
         }
-        w->nFC = (s32)((f32)w->nFC + (f32)w->n100 * w->fE4);
-        limit = 32768.0f * w->fE4;
-        if (limit <= (f32)w->nFC) {
-            w->nFC = (s32)limit;
+        w->ring_grow1 = (s32)((f32)w->ring_grow1 + (f32)w->ring_grow_rate * w->outer_scale);
+        limit = 32768.0f * w->outer_scale;
+        if (limit <= (f32)w->ring_grow1) {
+            w->ring_grow1 = (s32)limit;
         }
-        w->n11C -= w->n120;
-        if (w->n11C < 0) {
-            w->n11C = 0;
+        w->ring_fade -= w->ring_fade_rate;
+        if (w->ring_fade < 0) {
+            w->ring_fade = 0;
         }
     }
     if (w->stage >= 1) {
-        w->n168[0] += w->n170;
-        if (w->n168[0] > 0x4000) {
-            w->n168[0] = 0x4000;
+        w->helix_grow[0] += w->helix_grow_rate;
+        if (w->helix_grow[0] > 0x4000) {
+            w->helix_grow[0] = 0x4000;
         }
     }
     if (0xFFFD <= w->stage) {
-        w->n174[0] -= w->n17C;
-        if (w->n174[0] < 0) {
-            w->n174[0] = 0;
+        w->helix_fade[0] -= w->helix_fade_rate;
+        if (w->helix_fade[0] < 0) {
+            w->helix_fade[0] = 0;
         }
     }
     if (w->stage >= 5) {
-        w->n168[1] += w->n170;
-        if (w->n168[1] > 0x4000) {
-            w->n168[1] = 0x4000;
+        w->helix_grow[1] += w->helix_grow_rate;
+        if (w->helix_grow[1] > 0x4000) {
+            w->helix_grow[1] = 0x4000;
         }
     }
     if (0xFFFF <= w->stage) {
-        w->n168[1] += w->n17C;
-        if (0x8000 <= w->n168[1]) {
-            w->n168[1] = 0x8000;
+        w->helix_grow[1] += w->helix_fade_rate;
+        if (0x8000 <= w->helix_grow[1]) {
+            w->helix_grow[1] = 0x8000;
         }
-        w->n174[1] -= w->n17C;
-        if (w->n174[1] < 0) {
-            w->n174[1] = 0;
+        w->helix_fade[1] -= w->helix_fade_rate;
+        if (w->helix_fade[1] < 0) {
+            w->helix_fade[1] = 0;
         }
     }
     if (w->stage >= 1) {
-        w->n1F4[0] += w->n208;
-        if (w->n1F4[0] > 0x4000) {
-            w->n1F4[0] = 0x4000;
+        w->lattice_prog[0] += w->lattice_rate;
+        if (w->lattice_prog[0] > 0x4000) {
+            w->lattice_prog[0] = 0x4000;
         }
     }
     if (w->stage >= 5 && w->stage <= 0xFFFF) {

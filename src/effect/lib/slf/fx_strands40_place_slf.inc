@@ -48,7 +48,7 @@ static void fx_strands40_place_slf(FxOrb64Ctl* ctl, FxSlfStrandsWork* w, FxSlfSt
             } else if (progress > 0x4000) {
                 point_prog = 0x4000;
             }
-            radius = w->k9ac * math_sin((s32)(1.8f * (f32)point_prog));
+            radius = w->strand_r * math_sin((s32)(1.8f * (f32)point_prog));
             wobble_a = point_prog * 9;
             turn_wob_a = (s32)(2816.0f * math_sin(wobble_seed + wobble_a));
             wobble_b = point_prog * 0x1B;

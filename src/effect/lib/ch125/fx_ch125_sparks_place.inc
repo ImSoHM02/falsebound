@@ -39,9 +39,9 @@ static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch
             ramp = progress;
         }
         if (w->sflag[e] != 0) {
-            rad = w->k2b3c + w->k2b40 * w->k2b44 * math_sin(ramp);
+            rad = w->srad0 + w->srad1 * w->srad3 * math_sin(ramp);
         } else {
-            rad = w->k2b3c + w->k2b40 * math_sin(ramp);
+            rad = w->srad0 + w->srad1 * math_sin(ramp);
         }
         if (w->stage >= 2) {
             pt_y = 10.0f * math_sin(progress);
@@ -49,7 +49,7 @@ static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch
             pt_y = rad * math_sin(elev_seed + 0x4000);
         }
         pt_xz = rad * math_sin(elev_seed);
-        s->sscale[e] = w->k2b48 + math_sin(ramp) * (w->k2b4c + w->k2b50 * math_sin(size_seed));
+        s->sscale[e] = w->ssize0 + math_sin(ramp) * (w->ssize1 + w->ssize2 * math_sin(size_seed));
         ang = turn_seed + spin;
         s->spos[e].x = pt_xz * math_sin(ang);
         s->spos[e].y = pt_y;

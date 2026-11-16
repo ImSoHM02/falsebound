@@ -20,14 +20,14 @@ typedef struct FxCh125Work {
     /* 0x0000 */ GameTexBuf* tex[5];  /* rays, shell and second sparks, sparks, ..., ... */
     /* 0x0014 */ u8 pad14[0x18 - 0x14];
     /* 0x0018 */ Vec center;          /* the controller's dst, every frame */
-    /* 0x0024 */ Vec p24;             /* the same (copied into the scratch's origin) */
+    /* 0x0024 */ Vec spark_org;             /* the same (copied into the scratch's origin) */
     /* 0x0030 */ Vec start;           /* the same (the sphere's origin) */
     /* 0x003C */ u8 pad3c[0x48 - 0x3C];
     /* 0x0048 */ s32 k48;
     /* 0x004C */ s32 frame;
     /* 0x0050 */ s32 stage;
     /* 0x0054 */ f32 depth;           /* view depth of the source point when it is nearer than dst, else 0 */
-    /* 0x0058 */ Vec p58;             /* the controller's dst, every frame */
+    /* 0x0058 */ Vec dst;             /* the controller's dst, every frame */
     /* 0x0064 */ s32 k64;
     /* 0x0068 */ s32 k68;
     /* 0x006C */ f32 k6c;
@@ -61,19 +61,19 @@ typedef struct FxCh125Work {
     /* 0x2205 */ u8 pad2205[0x241C - 0x2205];
     /* 0x241C */ Vec spos[100];       /* the sparks' origins */
     /* 0x28CC */ s32 sprog[100];
-    /* 0x2A5C */ s16 sflag[100];      /* non-zero: the spark's radius is scaled by k2b44 */
+    /* 0x2A5C */ s16 sflag[100];      /* non-zero: the spark's radius is scaled by srad3 */
     /* 0x2B24 */ f32 k2b24;
     /* 0x2B28 */ s32 k2b28;
     /* 0x2B2C */ s32 srate;
     /* 0x2B30 */ s32 k2b30;
     /* 0x2B34 */ s32 place_spin;
     /* 0x2B38 */ s32 draw_spin;
-    /* 0x2B3C */ f32 k2b3c;           /* sphere radius of the falling sparks: k2b3c + k2b40 * sin */
-    /* 0x2B40 */ f32 k2b40;
-    /* 0x2B44 */ f32 k2b44;
-    /* 0x2B48 */ f32 k2b48;           /* size: k2b48 + sin * (k2b4c + k2b50 * sin) */
-    /* 0x2B4C */ f32 k2b4c;
-    /* 0x2B50 */ f32 k2b50;
+    /* 0x2B3C */ f32 srad0;           /* sphere radius of the falling sparks: srad0 + srad1 * sin */
+    /* 0x2B40 */ f32 srad1;
+    /* 0x2B44 */ f32 srad3;
+    /* 0x2B48 */ f32 ssize0;           /* size: ssize0 + sin * (ssize1 + ssize2 * sin) */
+    /* 0x2B4C */ f32 ssize1;
+    /* 0x2B50 */ f32 ssize2;
     /* 0x2B54 */ u8 scol[4];          /* the sparks' colour and alpha */
     /* 0x2B58 */ s32 boost;           /* extra alpha towards 0x80, falls by boost_rate */
     /* 0x2B5C */ s32 boost_rate;
@@ -114,7 +114,7 @@ typedef struct FxCh125Work {
 /* The step's scratch (frame offset 0x38 in the original). */
 typedef struct FxCh125Scratch {
     /* 0x0000 */ u8 pad0[4];
-    /* 0x0004 */ Vec origin;          /* the work's p24 */
+    /* 0x0004 */ Vec origin;          /* the work's spark_org */
     /* 0x0010 */ u8 pad10[0x124 - 0x10];
     /* 0x0124 */ Vec sph_org;         /* fx_sphere32_place */
     /* 0x0130 */ Vec sph_pts[32];

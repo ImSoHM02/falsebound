@@ -1,7 +1,7 @@
 /*
- * The 9 points of the funnel's axis: start = p60 + dir * t84 / 16384
- * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
- * (t7c - t84, clamped the same way) / 16384; point k is start + step * k / 8.
+ * The 9 points of the funnel's axis: start = a + dir * sweep_start / 16384
+ * (sweep_start clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
+ * (sweep_end - sweep_start, clamped the same way) / 16384; point k is start + step * k / 8.
  */
 static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
 {
@@ -13,7 +13,7 @@ static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
     f32 dy;
     f32 dz;
 
-    start_prog = w->t84;
+    start_prog = w->sweep_start;
     if (start_prog < 0) {
         start_prog = 0;
     } else if (start_prog > 0x4000) {
@@ -22,8 +22,8 @@ static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
     start.x = s->dir.x * (f32)start_prog / 16384.0f;
     start.y = s->dir.y * (f32)start_prog / 16384.0f;
     start.z = s->dir.z * (f32)start_prog / 16384.0f;
-    PSVECAdd(&w->p60, &start, &start);
-    span_prog = w->t7c - w->t84;
+    PSVECAdd(&w->a, &start, &start);
+    span_prog = w->sweep_end - w->sweep_start;
     if (span_prog < 0) {
         span_prog = 0;
     } else if (span_prog > 0x4000) {

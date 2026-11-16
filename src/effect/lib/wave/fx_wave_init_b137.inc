@@ -84,7 +84,7 @@ static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
         w->colb_r[e] = 0;
         w->colb_g[e] = 0;
         w->colb_b[e] = 0x80;
-        w->al578[e] = 0x80;
+        w->field_alpha[e] = 0x80;
     }
     w->kx = 80.0f;
     w->ky = 8.0f;

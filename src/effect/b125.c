@@ -144,12 +144,12 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         w->k2b30 = 0;
         w->place_spin = 0;
         w->draw_spin = 0x60;
-        w->k2b3c = 1.0f;
-        w->k2b40 = 8.0f;
-        w->k2b44 = 1.0f;
-        w->k2b48 = 4.0f;
-        w->k2b4c = 6.0f;
-        w->k2b50 = 2.0f;
+        w->srad0 = 1.0f;
+        w->srad1 = 8.0f;
+        w->srad3 = 1.0f;
+        w->ssize0 = 4.0f;
+        w->ssize1 = 6.0f;
+        w->ssize2 = 2.0f;
     }
     if (ctl->frame >= 0x44 && w->stage < 3) {
         w->stage = 3;

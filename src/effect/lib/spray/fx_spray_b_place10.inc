@@ -36,11 +36,11 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
 
     gfx_get_ot();
     spin = w->frame * w->spin_a;
-    cen_amp = w->k90;
-    off_amp = cen_amp * w->k98;
-    size_grow = w->k9C;
+    cen_amp = w->cen_amp;
+    off_amp = cen_amp * w->off_amp_scale;
+    size_grow = w->size_grow;
     size_wob = 0.3f * size_grow;
-    size_base = w->kA0;
+    size_base = w->size_base;
     k = 7;
     n = 7;
     for (i = 0; i < 10; i++, n++) {
@@ -53,14 +53,14 @@ static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)
         lap = w->lap10[i];
         cen_turn = n * 0x4353 + lap * 0x6862;
         cen_tilt = n * 0x3932 + lap * 0x4225;
-        cen_r = w->k94 + (f32)fx_fabs(cen_amp * math_sin(progress));
+        cen_r = w->base_r + (f32)fx_fabs(cen_amp * math_sin(progress));
         cen_up = cen_r * math_sin(cen_turn);
         cen_out = cen_r * math_sin(cen_turn + 0x4000);
         cen.x = cen_out * math_sin(cen_tilt);
         cen.y = cen_up;
         cen.z = cen_out * math_sin(cen_tilt + 0x4000);
         PSVECAdd(&w->center, &cen, &cen);
-        off_r = w->k94 + (f32)fx_fabs(off_amp * math_sin(progress));
+        off_r = w->base_r + (f32)fx_fabs(off_amp * math_sin(progress));
         pt_size = size_base + (size_grow * (f32)progress) / 16384.0f;
         for (j = 0; j < 10; j++, k++) {
             off_turn = w->lap10[i] * 0x3583 + n * (k * 0x6253) + spin;

@@ -77,11 +77,11 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     aim_dst = sc.dst;
     fx_beam_aim(ctl, &aim_src, &aim_dst);
     fx_beam_mtx(ctl);
-    w->p674 = sp->src;
-    ctl->pos = w->p674;
-    PSVECSubtract(&ctl->dst, &w->p674, &w->d680);
-    w->len68c = PSVECMag(&w->d680);
-    aim_src2 = w->p674;
+    w->beam_src = sp->src;
+    ctl->pos = w->beam_src;
+    PSVECSubtract(&ctl->dst, &w->beam_src, &w->beam_dir);
+    w->beam_len = PSVECMag(&w->beam_dir);
+    aim_src2 = w->beam_src;
     aim_dst2 = ctl->dst;
     fx_beam_aim(ctl, &aim_src2, &aim_dst2);
     fx_beam_mtx(ctl);
@@ -115,16 +115,16 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
                 w->light_lv = 0x2000;
             }
         } else if (cur_stage < 5) {
-            w->k7fc += w->rate2;
-            light_prog = w->k7fc;
+            w->light_prog += w->rate2;
+            light_prog = w->light_prog;
             if (light_prog < 0) {
                 light_prog = 0;
             } else if (light_prog >= 0x4000) {
                 light_prog = 0x4000;
             }
-            w->light_pos.x = sc.src.x + w->d680.x * (f32)light_prog / 16384.0f;
-            w->light_pos.y = sc.src.y + w->d680.y * (f32)light_prog / 16384.0f;
-            w->light_pos.z = sc.src.z + w->d680.z * (f32)light_prog / 16384.0f;
+            w->light_pos.x = sc.src.x + w->beam_dir.x * (f32)light_prog / 16384.0f;
+            w->light_pos.y = sc.src.y + w->beam_dir.y * (f32)light_prog / 16384.0f;
+            w->light_pos.z = sc.src.z + w->beam_dir.z * (f32)light_prog / 16384.0f;
             w->light_lv = 0x4000;
         } else if (cur_stage < 0xFFFF) {
             w->light_pos = sc.dst;
@@ -161,14 +161,14 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     if (w->stage >= 2) {
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFE) {
-                w->k498 += w->k4a0;
-                if (w->k498 >= 0x4000) {
-                    w->k498 = 0x4000;
+                w->band1_prog += w->band_rate;
+                if (w->band1_prog >= 0x4000) {
+                    w->band1_prog = 0x4000;
                 }
             } else {
-                w->k498 -= 0x800;
-                if (w->k498 < 0) {
-                    w->k498 = 0;
+                w->band1_prog -= 0x800;
+                if (w->band1_prog < 0) {
+                    w->band1_prog = 0;
                 }
             }
         }
@@ -205,14 +205,14 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     if (w->stage >= 5) {
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
-                w->k49c += w->k4a0;
-                if (w->k49c >= 0x4000) {
-                    w->k49c = 0x4000;
+                w->band2_prog += w->band_rate;
+                if (w->band2_prog >= 0x4000) {
+                    w->band2_prog = 0x4000;
                 }
             } else {
-                w->k49c -= 0x800;
-                if (w->k49c < 0) {
-                    w->k49c = 0;
+                w->band2_prog -= 0x800;
+                if (w->band2_prog < 0) {
+                    w->band2_prog = 0;
                 }
             }
         }
@@ -232,23 +232,23 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     }
     if (w->stage >= 3) {
         if (w->stage < 0xFFFE) {
-            w->k7a4 += w->k7a8;
-            if (w->k7a4 > 0x4000) {
-                w->k7a4 = 0x4000;
-                w->k7ac = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->k7a4 = 0x4000;
-            w->k7b0 += w->k7a8;
-            if (w->k7b0 >= 0x4000) {
-                w->k7b0 = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate;
+            if (w->burst_fade >= 0x4000) {
+                w->burst_fade = 0x4000;
             }
         }
     }
     if (w->stage >= 3) {
-        w->k7f0 += w->k7f4;
-        if (w->k7f0 > 0x4000) {
-            w->k7f0 = 0x4000;
+        w->halo_prog += w->halo_rate;
+        if (w->halo_prog > 0x4000) {
+            w->halo_prog = 0x4000;
         }
     }
     w->frame += 1;

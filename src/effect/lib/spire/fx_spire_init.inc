@@ -46,7 +46,7 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->kA8 = 20.0f;
     w->kAC = 16.0f;
     w->kB0 = 24.0f;
-    w->kB4 = 12.0f;
+    w->tip_drop = 12.0f;
     w->col_b1[0] = 0x80;
     w->col_b1[1] = 0x80;
     w->col_b1[2] = 0x80;
@@ -89,7 +89,7 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         w->lap32[u] = 0;
     }
     w->rate32 = 0x480;
-    w->k568 = 16.0f;
+    w->bolt_wobble = 16.0f;
     w->wd = 2.0f;
     w->col32[0] = 0x80;
     w->col32[1] = 0x80;

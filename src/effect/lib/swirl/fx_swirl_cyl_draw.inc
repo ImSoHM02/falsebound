@@ -23,8 +23,8 @@ static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* 
     s16 cell_v;
 
     ot = gfx_get_ot();
-    tsu = (s16)(w->su * w->k20);
-    tsv = (s16)(w->sv * w->k20);
+    tsu = (s16)(w->su * w->frame);
+    tsv = (s16)(w->sv * w->frame);
     cell_u = w->du;
     cell_v = w->dv;
     qa.q.hdr.flags = 0x886;

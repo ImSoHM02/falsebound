@@ -39,13 +39,13 @@ typedef struct FxSpire {
     /* 0x08C */ f32 k8C;
     /* 0x090 */ u8 col_a[3];
     /* 0x093 */ u8 amax_a;
-    /* 0x094 */ Vec p94;
+    /* 0x094 */ Vec tip;
     /* 0x0A0 */ s32 prog_b;          /* growth of the tip sprites */
     /* 0x0A4 */ s32 rate_b;
     /* 0x0A8 */ f32 kA8;
     /* 0x0AC */ f32 kAC;
     /* 0x0B0 */ f32 kB0;
-    /* 0x0B4 */ f32 kB4;
+    /* 0x0B4 */ f32 tip_drop;
     /* 0x0B8 */ u8 col_b1[3];
     /* 0x0BB */ u8 amax_b1;
     /* 0x0BC */ u8 col_b2[3];
@@ -69,14 +69,14 @@ typedef struct FxSpire {
     /* 0x40C */ u8 col_ca[4];
     /* 0x410 */ u8 col_cb[4];
     /* 0x414 */ Mtx mtx2;            /* the transform aimed from the tip */
-    /* 0x444 */ Vec p444;
-    /* 0x450 */ Vec d450;
-    /* 0x45C */ f32 len45c;
+    /* 0x444 */ Vec aim_src;
+    /* 0x450 */ Vec aim_dir;
+    /* 0x45C */ f32 aim_len;
     /* 0x460 */ s32 prog32[32];
     /* 0x4E0 */ s32 lap32[32];
     /* 0x560 */ s32 rate32;
     /* 0x564 */ s32 step32;
-    /* 0x568 */ f32 k568;
+    /* 0x568 */ f32 bolt_wobble;
     /* 0x56C */ f32 wd;
     /* 0x570 */ u8 col32[3];
     /* 0x573 */ u8 amax32;
