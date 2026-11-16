@@ -82,15 +82,15 @@ s32 _unresolved(FxVortexMainWork* w, s32 cmd)
     if (w->ctl.frame >= VXU_T3 && t1->stage < 0xFFFF) {
         t1->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x14 && t2->k40 < 1) {
-        t2->k40 = 1;
+    if (w->ctl.frame >= 0x14 && t2->stage < 1) {
+        t2->stage = 1;
     }
-    if (w->ctl.frame >= 0x37 && t2->k40 < 2) {
+    if (w->ctl.frame >= 0x37 && t2->stage < 2) {
         fx_fn_init2b(&w->ctl, cmd, t2);
-        t2->k40 = 2;
+        t2->stage = 2;
     }
-    if (w->ctl.frame >= 0x8C && t2->k40 < 0xFFFF) {
-        t2->k40 = 0xFFFF;
+    if (w->ctl.frame >= 0x8C && t2->stage < 0xFFFF) {
+        t2->stage = 0xFFFF;
     }
     if (t1->stage == 0x10000) {
         w->ctl.done = 0x10000;
