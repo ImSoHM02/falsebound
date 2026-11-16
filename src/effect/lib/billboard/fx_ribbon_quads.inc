@@ -1,6 +1,6 @@
 /*
  * The 16 corners (four quads of four vertices) of a ribbon between the world
- * points a and b, facing the camera's eye: s1 and s2 are the directions
+ * points a and b, facing the camera's eye: side_a and side_b are the directions
  * perpendicular to the ribbon at a and b (cross product of the eye ray and
  * the ribbon axis). Quads A and B are the two halves at widths wa and wb,
  * quads C and D the outer edges at widths wa * k and wb * k. *zr keeps the

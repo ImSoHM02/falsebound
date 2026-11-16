@@ -1,6 +1,6 @@
 /*
  * Copy of fx_strips_step_b159 for z008 (the same code; its literals sit elsewhere in z008's pool). Variant of fx_strips_step for b159 (FxStripB, 0x34 bytes, the texture fixed to id 0x2D): the strips stand on the
- * ground (the segments run from 0 up to |x| instead of from -x to x), their length grows by scale_a per frame up to
+ * ground (the segments run from 0 up to |len_y| instead of from -len_y to len_y), their length grows by scale_a per frame up to
  * half the life and shrinks again after it, flag 0x02 halves the texture's v range and flag 0x01 sets the
  * screen-copy flag (fx_strips_step: clears it).
  */
