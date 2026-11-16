@@ -1,6 +1,6 @@
 /*
  * Places the two circles of a ring effect: both are 17 points on a circle (a full turn in 16 steps, turned by
- * k74 on odd frames) of the radii k6c * k7c / 16384 and that times k70, both scaled by `amp` (k78) on odd
+ * `phase` on odd frames) of the radii `radius` * `grow` / 16384 and that times `outer_scale`, both scaled by `amp` on odd
  * frames, as sine and cosine tables. The effect position is copied from the scratch.
  */
 typedef struct FxBand2bWork {
@@ -8,11 +8,11 @@ typedef struct FxBand2bWork {
     /* 0x3C */ s32 frame;
     /* 0x40 */ u8 pad40[0x60 - 0x40];
     /* 0x60 */ Vec org;
-    /* 0x6C */ f32 k6c;
-    /* 0x70 */ f32 k70;
-    /* 0x74 */ s32 k74;
-    /* 0x78 */ f32 k78;
-    /* 0x7C */ s32 k7c;
+    /* 0x6C */ f32 radius;
+    /* 0x70 */ f32 outer_scale;
+    /* 0x74 */ s32 phase;
+    /* 0x78 */ f32 amp;
+    /* 0x7C */ s32 grow;
 } FxBand2bWork;
 
 typedef struct FxBand2bScratch {
@@ -33,14 +33,14 @@ static void fx_band2b_place(void* unused, FxBand2bWork* w, FxBand2bScratch* s)
     f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
-        phase = w->k74;
-        amp = w->k78;
+        phase = w->phase;
+        amp = w->amp;
     }
     w->org = s->org;
-    radius = (w->k6c * (f32)w->k7c) / 16384.0f;
+    radius = (w->radius * (f32)w->grow) / 16384.0f;
     for (j = 0; j < 2; j++) {
         if (j != 0) {
-            radius *= w->k70;
+            radius *= w->outer_scale;
             s->zr = radius;
         }
         radius *= amp;

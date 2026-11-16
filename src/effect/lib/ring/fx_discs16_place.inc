@@ -1,7 +1,7 @@
 /*
  * Places the 16 small discs of a disc effect: disc i has an origin at the effect's end point, moved by a small
  * offset that circles with the lap count and the disc number (radius 24), and two circles of 17 points of the
- * radii k56c[i] * progress / 16384 (the second scaled by k5ac, both by `amp`; the angles turned by k5b0 on odd
+ * radii k56c[i] * progress / 16384 (the second scaled by `outer_scale`, both by `amp`; the angles turned by k5b0 on odd
  * frames) as sine and cosine tables. The two alphas are full until the progress reaches 0x3000, then fade.
  */
 typedef struct FxDiscs16Work {
@@ -10,16 +10,16 @@ typedef struct FxDiscs16Work {
     /* 0x024 */ u8 pad24[0x4AC - 0x24];
     /* 0x4AC */ Vec org[16];
     /* 0x56C */ f32 r[16];
-    /* 0x5AC */ f32 k5ac;
+    /* 0x5AC */ f32 outer_scale;
     /* 0x5B0 */ s32 ph;
     /* 0x5B4 */ f32 amp;
     /* 0x5B8 */ s32 prog[16];
     /* 0x5F8 */ u8 pad5f8[4];
     /* 0x5FC */ s32 laps[16];
     /* 0x63C */ u8 pad63c[3];
-    /* 0x63F */ u8 c63f;
+    /* 0x63F */ u8 alpha_a;
     /* 0x640 */ u8 pad640[3];
-    /* 0x643 */ u8 c643;
+    /* 0x643 */ u8 alpha_b;
 } FxDiscs16Work;
 
 typedef struct FxDiscs16Scratch {
@@ -70,7 +70,7 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
         radius = (w->r[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius *= w->k5ac;
+                radius *= w->outer_scale;
                 s->zr[i] = radius;
             }
             radius *= amp;
@@ -81,12 +81,12 @@ static void fx_discs16_place(void* unused, FxDiscs16Work* w, FxDiscs16Scratch* s
             }
         }
         if (progress < 0x3000) {
-            s->alpha_a[i] = w->c63f;
-            s->alpha_b[i] = w->c643;
+            s->alpha_a[i] = w->alpha_a;
+            s->alpha_b[i] = w->alpha_b;
         } else {
             progress = 0x4000 - progress;
-            s->alpha_a[i] = (w->c63f * progress) / 4096;
-            s->alpha_b[i] = (w->c643 * progress) / 4096;
+            s->alpha_a[i] = (w->alpha_a * progress) / 4096;
+            s->alpha_b[i] = (w->alpha_b * progress) / 4096;
         }
     }
 }

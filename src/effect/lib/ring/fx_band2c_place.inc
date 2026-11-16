@@ -1,7 +1,7 @@
 /*
  * The two-band placement of fx_band2_place at the offsets of the b048 family: band j has its origin at the
  * effect centre (the second one at the end point) and two circles of 17 points whose radii come from the band
- * radius and progress (the second circle scaled by k630, both by `amp`; the circle angles are turned by `ph`
+ * radius and progress (the second circle scaled by `outer_scale`, both by `amp`; the circle angles are turned by `ph`
  * on odd frames), as sine and cosine tables.
  */
 typedef struct FxBand2cWork {
@@ -10,7 +10,7 @@ typedef struct FxBand2cWork {
     /* 0x024 */ u8 pad24[0x610 - 0x24];
     /* 0x610 */ Vec org[2];
     /* 0x628 */ f32 r[2];
-    /* 0x630 */ f32 k630;
+    /* 0x630 */ f32 outer_scale;
     /* 0x634 */ s32 ph;
     /* 0x638 */ f32 amp;
     /* 0x63C */ s32 prog[2];
@@ -50,7 +50,7 @@ static void fx_band2c_place(void* unused, FxBand2cWork* w, FxBand2cScratch* s)
         radius = (w->r[j] * (f32)w->prog[j]) / 16384.0f;
         for (circle = 0; circle < 2; circle++) {
             if (circle != 0) {
-                radius *= w->k630;
+                radius *= w->outer_scale;
                 s->zr[j] = radius;
             }
             radius *= amp;

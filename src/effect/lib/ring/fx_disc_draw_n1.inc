@@ -12,8 +12,8 @@ typedef struct FxDiscDrawR1N1Work {
     /* 0x0CC */ u8 padCC[0xDC - 0xCC];
     /* 0x0DC */ Vec pos;
     /* 0x0E8 */ u8 padE8[0x100 - 0xE8];
-    /* 0x100 */ u8 ca[4];
-    /* 0x104 */ u8 cb[4];
+    /* 0x100 */ u8 centre_color[4];
+    /* 0x104 */ u8 rim_color[4];
 } FxDiscDrawR1N1Work;
 
 typedef struct FxDiscDrawR1N1Scratch {
@@ -52,22 +52,22 @@ static void fx_disc_draw_n1(void* unused, FxDiscDrawR1N1Work* w, void* sv)
     math_world_to_view(&w->pos, w->view, &cen_prim.pos, &depth);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
-            quad.v[0].color.r = w->ca[0];
-            quad.v[0].color.g = w->ca[1];
-            quad.v[0].color.b = w->ca[2];
-            quad.v[0].color.a = w->ca[3];
-            quad.v[1].color.r = w->cb[0];
-            quad.v[1].color.g = w->cb[1];
-            quad.v[1].color.b = w->cb[2];
-            quad.v[1].color.a = w->cb[3];
-            quad.v[2].color.r = w->cb[0];
-            quad.v[2].color.g = w->cb[1];
-            quad.v[2].color.b = w->cb[2];
-            quad.v[2].color.a = w->cb[3];
-            quad.v[3].color.r = w->cb[0];
-            quad.v[3].color.g = w->cb[1];
-            quad.v[3].color.b = w->cb[2];
-            quad.v[3].color.a = w->cb[3];
+            quad.v[0].color.r = w->centre_color[0];
+            quad.v[0].color.g = w->centre_color[1];
+            quad.v[0].color.b = w->centre_color[2];
+            quad.v[0].color.a = w->centre_color[3];
+            quad.v[1].color.r = w->rim_color[0];
+            quad.v[1].color.g = w->rim_color[1];
+            quad.v[1].color.b = w->rim_color[2];
+            quad.v[1].color.a = w->rim_color[3];
+            quad.v[2].color.r = w->rim_color[0];
+            quad.v[2].color.g = w->rim_color[1];
+            quad.v[2].color.b = w->rim_color[2];
+            quad.v[2].color.a = w->rim_color[3];
+            quad.v[3].color.r = w->rim_color[0];
+            quad.v[3].color.g = w->rim_color[1];
+            quad.v[3].color.b = w->rim_color[2];
+            quad.v[3].color.a = w->rim_color[3];
             for (m = 0; m < 12; m += 2) {
                 quad.v[0].pos = cen_prim.pos;
                 quad.v[1].pos = cen_prim.pos;
@@ -82,21 +82,21 @@ static void fx_disc_draw_n1(void* unused, FxDiscDrawR1N1Work* w, void* sv)
                 gfx_submit(&quad.hdr, ot, 0);
             }
         } else {
-            quad.v[0].color.r = w->cb[0];
-            quad.v[0].color.g = w->cb[1];
-            quad.v[0].color.b = w->cb[2];
-            quad.v[0].color.a = w->cb[3];
-            quad.v[1].color.r = w->cb[0];
-            quad.v[1].color.g = w->cb[1];
-            quad.v[1].color.b = w->cb[2];
-            quad.v[1].color.a = w->cb[3];
-            quad.v[2].color.r = w->cb[0];
-            quad.v[2].color.g = w->cb[1];
-            quad.v[2].color.b = w->cb[2];
+            quad.v[0].color.r = w->rim_color[0];
+            quad.v[0].color.g = w->rim_color[1];
+            quad.v[0].color.b = w->rim_color[2];
+            quad.v[0].color.a = w->rim_color[3];
+            quad.v[1].color.r = w->rim_color[0];
+            quad.v[1].color.g = w->rim_color[1];
+            quad.v[1].color.b = w->rim_color[2];
+            quad.v[1].color.a = w->rim_color[3];
+            quad.v[2].color.r = w->rim_color[0];
+            quad.v[2].color.g = w->rim_color[1];
+            quad.v[2].color.b = w->rim_color[2];
             quad.v[2].color.a = 0;
-            quad.v[3].color.r = w->cb[0];
-            quad.v[3].color.g = w->cb[1];
-            quad.v[3].color.b = w->cb[2];
+            quad.v[3].color.r = w->rim_color[0];
+            quad.v[3].color.g = w->rim_color[1];
+            quad.v[3].color.b = w->rim_color[2];
             quad.v[3].color.a = 0;
             for (m = 0; m < 12; m++) {
                 quad.v[0].pos = cen_prim.pos;

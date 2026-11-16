@@ -7,11 +7,11 @@ typedef struct FxBand2bPlaceR2Work {
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0xDC - 0x40];
     /* 0x0DC */ Vec org[1];
-    /* 0x0E8 */ f32 k6c[1];
-    /* 0x0EC */ f32 k70;
-    /* 0x0F0 */ s32 k74;
-    /* 0x0F4 */ f32 k78;
-    /* 0x0F8 */ s32 k7c[1];
+    /* 0x0E8 */ f32 radius[1];
+    /* 0x0EC */ f32 outer_scale;
+    /* 0x0F0 */ s32 phase;
+    /* 0x0F4 */ f32 amp;
+    /* 0x0F8 */ s32 grow[1];
 } FxBand2bPlaceR2Work;
 
 typedef struct FxBand2bPlaceR2Scratch {
@@ -33,15 +33,15 @@ static void fx_band2b_place_r2(void* unused, FxBand2bPlaceR2Work* w, FxBand2bPla
     f32 amp = 1.0f;
 
     if (w->frame % 2 != 0) {
-        phase = w->k74;
-        amp = w->k78;
+        phase = w->phase;
+        amp = w->amp;
     }
     for (i = 0; i < 1; i++) {
         w->org[i] = s->org[i];
-        radius = (w->k6c[i] * (f32)w->k7c[i]) / 16384.0f;
+        radius = (w->radius[i] * (f32)w->grow[i]) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius *= w->k70;
+                radius *= w->outer_scale;
                 s->zr[i] = radius;
             }
             radius *= amp;
