@@ -33,7 +33,7 @@ int sprintf(char* s, const char* fmt, ...);
 int sd_set_volume_c(int volume);                    /* master volume C (g_sd->volume_c) */
 int sd_fade_finish(u32 kind, int index, int slot, int cmd);
 u32 sd_owner_volume(u32 flags, int owner);          /* effective volume of a voice owner */
-void sd_set_voice_limits(int a, int b);
+void sd_set_voice_limits(int unused_limit, int one_shot_max);
 int sd_voice_stop(SndVoice* voice);               /* stop a voice (fade out if it is playing) */
 int sd_voice_free(SndVoice* voice);               /* free a voice */
 int sd_voice_alloc(u32 priority);                  /* acquire an AX voice and a table slot, -1 if none */

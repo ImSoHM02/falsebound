@@ -173,7 +173,7 @@ static inline void snd_stream_mark(u32 mask)
             if (t->flags != 0) {
                 t->state |= 0x20;
                 g_sd->voice[t->voice[0]].state |= 0x20;
-                if (t->flags & 0x20000000) {
+                if (t->flags & SND_SF_STEREO) {
                     g_sd->voice[t->voice[1]].state |= 0x20;
                 }
             }
@@ -275,7 +275,7 @@ int sd_stream_start(int bank, int sound)
     s->state &= 0x3FFFFFBF;
     s->state |= 0x80;
     g_sd->voice[s->voice[0]].state |= 0x80;
-    if (s->flags & 0x20000000) {
+    if (s->flags & SND_SF_STEREO) {
         g_sd->voice[s->voice[1]].state |= 0x80;
     }
     switch ((s32)prev) {
@@ -331,7 +331,7 @@ static inline void snd_streams_restart(u32 m)
             SndVoice* v = &g_sd->voice[s->voice[0]];
             v->vpb->pb.state = 1;
             v->vpb->sync |= 4;
-            if (s->flags & 0x20000000) {
+            if (s->flags & SND_SF_STEREO) {
                 v = &g_sd->voice[s->voice[1]];
                 v->vpb->pb.state = 1;
                 v->vpb->sync |= 4;
@@ -858,7 +858,7 @@ int sd_streams_pause(u32 mask)
                     v->state |= 0x200;
                     v->vpb->pb.state = 0;
                     v->vpb->sync |= 4;
-                    if (s->flags & 0x20000000) {
+                    if (s->flags & SND_SF_STEREO) {
                         v = &g_sd->voice[s->voice[1]];
                         v->state |= 0x200;
                         v->vpb->pb.state = 0;
@@ -972,7 +972,7 @@ int sd_streams_pause_script(u32 mask)
                 v->state |= 0x10;
                 v->vpb->pb.state = 0;
                 v->vpb->sync |= 4;
-                if (s->flags & 0x20000000) {
+                if (s->flags & SND_SF_STEREO) {
                     v = &g_sd->voice[s->voice[1]];
                     v->state |= 0x10;
                     v->vpb->pb.state = 0;

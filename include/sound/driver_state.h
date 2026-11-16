@@ -44,6 +44,9 @@ extern "C" {
 #define SND_VF_GROUP_B 0x400000
 #define SND_VF_GROUP_PLAY 0x10000000 /* set on every voice the one-shot players start (sd_play_a/_b, the sequences); never tested */
 
+/* Stream flag bits (SndStream.flags, copied to its voices): the header's flags word or-ed with the request's volume class. */
+#define SND_SF_STEREO 0x20000000 /* two voices: both sounds of the stream bank play */
+
 /* One fade/volume ramp (0x1C bytes). cur is the integer volume (0 to 0x7F), fixed the same in 16.16. */
 typedef struct SndFade {
     /* 0x00 */ u32 cmd;    /* pending command bits (0x1000, 0x2000, 0x4000, 0x8000) */
@@ -118,7 +121,7 @@ typedef struct SndVoice {
 
 /* A streamed sound (0xEC bytes). */
 typedef struct SndStream {
-    /* 0x00 */ u32 flags;      /* 0x20000000: two voices (stereo), 0x40000000 / 0x80000000: request kind */
+    /* 0x00 */ u32 flags;      /* SND_SF_STEREO, SND_VF_* volume class, 0x40000000 / 0x80000000: request kind */
     /* 0x04 */ u32 state;      /* 0x10 / 0x200 paused, 0x20, 0x80, 0x7F0, 0x80000000 / 0x40000000 */
     /* 0x08 */ s32 mask;  /* streams started together (bit n = stream n), handed to sd_streams_stop */
     /* 0x0C */ s32 timer;

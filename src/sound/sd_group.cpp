@@ -25,7 +25,8 @@ int sd_voice_fade_finish(SndVoice* v, int cmd)
     return 1;
 }
 
-// Make room for a new voice of sound `slot` of group `group`
+// Make room for sound `slot` of group `group`: stop the group's one-shot voices of the same sound class, then free the
+// lowest-priority, oldest one-shot voice while the one-shot limit (f325B0) or all 64 voices are in use
 void sd_make_room(int group, int slot)
 {
     int victim;
@@ -35,16 +36,16 @@ void sd_make_room(int group, int slot)
     u32 age;
     u32 prio;
     int done;
-    int id;
+    int cls;
 
     age = 0;
     prio = 0x1E;
     done = 0;
-    id = g_sd->group_bank[group].sound[slot].f4A;
-    if (id > 0) {
+    cls = g_sd->group_bank[group].sound[slot].f4A;
+    if (cls > 0) {
         for (i = 0; i < 64; i++) {
             SndVoice* v = &SND_ROW(SndVoiceRow, i, 0x40)->v;
-            if (v->owner == group && v->f18 == id) {
+            if (v->owner == group && v->f18 == cls) {
                 if ((v->flags & SND_VF_GROUP) && (v->flags & (SND_VF_VOL_A | SND_VF_VOL_C))) {
                     sd_voice_stop(v);
                 }

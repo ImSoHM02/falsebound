@@ -604,11 +604,11 @@ int sd_get_output_mode(void)
     return g_sd->stereo;
 }
 
-// Store two driver settings
-void sd_set_voice_limits(int a, int b)
+// Store the voice limits: the second is the most one-shot voices playing at once
+void sd_set_voice_limits(int unused_limit, int one_shot_max)
 {
-    g_sd->f325AC = a;
-    g_sd->f325B0 = b;
+    g_sd->f325AC = unused_limit;
+    g_sd->f325B0 = one_shot_max;
 }
 
 // The volume a voice owner (group or stream) contributes: the product of its three fades
