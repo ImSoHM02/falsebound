@@ -12,8 +12,8 @@ typedef struct FxModel8Work {
     /* 0x2644 */ u8 pad2644[0x2AF4 - 0x2644];
     /* 0x2AF4 */ s32 prog[8];
     /* 0x2B14 */ u8 pad2b14[0x2B1E - 0x2B14];
-    /* 0x2B1E */ u8 c2b1e;
-    /* 0x2B1F */ u8 c2b1f;
+    /* 0x2B1E */ u8 amax_a;
+    /* 0x2B1F */ u8 amax_b;
 } FxModel8Work;
 
 typedef struct FxModel8Scratch {
@@ -74,18 +74,18 @@ static void fx_model8_mtx(FxWaveCtl* ctl, FxModel8Work* w, FxModel8Scratch* s)
         PSMTXCopy(ctl->full, w->mtx[i]);
         remain = 0x4000 - progress;
         if (progress < 0x1000) {
-            s->alpha[i][0] = (w->c2b1e * progress) / 4096;
+            s->alpha[i][0] = (w->amax_a * progress) / 4096;
         } else if (progress < 0x3000) {
-            s->alpha[i][0] = w->c2b1e;
+            s->alpha[i][0] = w->amax_a;
         } else {
-            s->alpha[i][0] = (w->c2b1e * remain) / 4096;
+            s->alpha[i][0] = (w->amax_a * remain) / 4096;
         }
         if (progress < 0x1000) {
-            s->alpha[i][1] = (w->c2b1f * progress) / 4096;
+            s->alpha[i][1] = (w->amax_b * progress) / 4096;
         } else if (progress < 0x3000) {
-            s->alpha[i][1] = w->c2b1f;
+            s->alpha[i][1] = w->amax_b;
         } else {
-            s->alpha[i][1] = (w->c2b1f * remain) / 4096;
+            s->alpha[i][1] = (w->amax_b * remain) / 4096;
         }
         spin_x += 0x2358;
         spin_y += 0x5358;

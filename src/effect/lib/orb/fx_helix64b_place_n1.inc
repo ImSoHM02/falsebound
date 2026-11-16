@@ -15,8 +15,8 @@ typedef struct FxHelix64bPlaceN1Work {
     /* 0x9C4 */ s32 fade;
     /* 0x9C8 */ s32 spin;
     /* 0x9CC */ u8 pad9CC[0x4];
-    /* 0x9D0 */ f32 ka;
-    /* 0x9D4 */ f32 kb;
+    /* 0x9D0 */ f32 width_a;
+    /* 0x9D4 */ f32 width_b;
     /* 0x9D8 */ f32 amp;
     /* 0x9DC */ u8 pad9DC[0x12];
     /* 0x9EE */ u8 alpha;
@@ -31,8 +31,8 @@ typedef struct FxHelix64bPlaceN1Scratch {
     /* 0x5F4C */ s32 live;
     /* 0x5F50 */ u8 alpha;
     /* 0x5F51 */ u8 pad5F51[0x3];
-    /* 0x5F54 */ f32 ka;
-    /* 0x5F58 */ f32 kb;
+    /* 0x5F54 */ f32 width_a;
+    /* 0x5F58 */ f32 width_b;
 } FxHelix64bPlaceN1Scratch;
 
 static void fx_helix64b_place_n1(void* unused, FxHelix64bPlaceN1Work* w, FxHelix64bPlaceN1Scratch* s)
@@ -84,7 +84,7 @@ static void fx_helix64b_place_n1(void* unused, FxHelix64bPlaceN1Work* w, FxHelix
             n++;
         }
         s->alpha = w->alpha;
-        s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
-        s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->width_a = (w->width_a * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->width_b = (w->width_b * (f32)(0x4000 - w->fade)) / 16384.0f;
     }
 }

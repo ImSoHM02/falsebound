@@ -71,8 +71,8 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     view_out = &dead.pos;
     depth_out = &seg_depth[1];
     if (w->k90 > 0) {
-        width_a = s->ka;
-        width_b = s->kb;
+        width_a = s->width_a;
+        width_b = s->width_b;
         math_world_to_view(&s->org[0], host->view, view_out, &seg_depth[0]);
         seg_view[0] = dead.pos;
         for (k = 0; k < 64; k++) {

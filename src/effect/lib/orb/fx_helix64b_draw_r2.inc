@@ -9,8 +9,8 @@ typedef struct FxHelix64bDrawR2Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0x59C];
-    /* 0x5A4 */ u8 ca[3];
-    /* 0x5A7 */ u8 cb[3];
+    /* 0x5A4 */ u8 col_a[3];
+    /* 0x5A7 */ u8 col_b[3];
 } FxHelix64bDrawR2Work;
 
 typedef struct FxHelix64bDrawR2Scratch {
@@ -20,8 +20,8 @@ typedef struct FxHelix64bDrawR2Scratch {
     /* 0x5080 */ s32 live;
     /* 0x5084 */ u8 alpha;
     /* 0x5085 */ u8 pad5085[0x3];
-    /* 0x5088 */ f32 ka;
-    /* 0x508C */ f32 kb;
+    /* 0x5088 */ f32 width_a;
+    /* 0x508C */ f32 width_b;
 } FxHelix64bDrawR2Scratch;
 
 static void fx_helix64b_draw_r2(FxWaveHost230* host, FxHelix64bDrawR2Work* w, FxHelix64bDrawR2Scratch* s)
@@ -77,18 +77,18 @@ static void fx_helix64b_draw_r2(FxWaveHost230* host, FxHelix64bDrawR2Work* w, Fx
     vp = &dead.pos;
     zp = &depth[1];
     if (s->live != 0) {
-        width_a = s->ka;
-        width_b = s->kb;
+        width_a = s->width_a;
+        width_b = s->width_b;
         math_world_to_view(&s->org, host->view, vp, &depth[0]);
         pe[0] = dead.pos;
         for (k = 0; k < 64; k++) {
-            cr = w->ca[0];
-            cg = w->ca[1];
-            cb = w->ca[2];
+            cr = w->col_a[0];
+            cg = w->col_a[1];
+            cb = w->col_a[2];
             ca = s->alpha;
-            cr2 = w->cb[0];
-            cg2 = w->cb[1];
-            cb2 = w->cb[2];
+            cr2 = w->col_b[0];
+            cg2 = w->col_b[1];
+            cb2 = w->col_b[2];
             ca2 = 0;
             quad.q.v[0].color.r = cr;
             quad.q.v[0].color.g = cg;

@@ -29,8 +29,8 @@ typedef struct FxModel8MtxR8R9Work {
     /* 0x2538 */ u8 pad2538[0x258];
     /* 0x2790 */ s32 prog[12];
     /* 0x27C0 */ u8 pad27C0[0xA];
-    /* 0x27CA */ u8 c2b1e;
-    /* 0x27CB */ u8 c2b1f;
+    /* 0x27CA */ u8 amax_a;
+    /* 0x27CB */ u8 amax_b;
 } FxModel8MtxR8R9Work;
 
 typedef struct FxModel8MtxR8R9Scratch {
@@ -91,11 +91,11 @@ static void fx_model8_mtx_r9(FxModel8MtxR8R9Ctl* ctl, FxModel8MtxR8R9Work* w, Fx
         PSMTXCopy(ctl->full, w->mtx[i]);
         remain = 0x4000 - progress;
         if (progress < 0x3000) {
-            s->alpha[i][0] = w->c2b1e;
-            s->alpha[i][1] = w->c2b1f;
+            s->alpha[i][0] = w->amax_a;
+            s->alpha[i][1] = w->amax_b;
         } else {
-            s->alpha[i][0] = (w->c2b1e * remain) / 4096;
-            s->alpha[i][1] = (w->c2b1f * remain) / 4096;
+            s->alpha[i][0] = (w->amax_a * remain) / 4096;
+            s->alpha[i][1] = (w->amax_b * remain) / 4096;
         }
         spin_x += 0x2358;
         spin_y += 0x5358;

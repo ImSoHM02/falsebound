@@ -18,8 +18,8 @@ typedef struct FxHelix64Work {
     /* 0x9C */ s32 fade;
     /* 0xA0 */ s32 spin;
     /* 0xA4 */ u8 pada4[4];
-    /* 0xA8 */ f32 ka;
-    /* 0xAC */ f32 kb;
+    /* 0xA8 */ f32 width_a;
+    /* 0xAC */ f32 width_b;
     /* 0xB0 */ f32 amp;
     /* 0xB4 */ u8 padb4[0xC6 - 0xB4];
     /* 0xC6 */ u8 alpha;
@@ -32,8 +32,8 @@ typedef struct FxHelix64Scratch {
     /* 0x430 */ u8 pad430[4];
     /* 0x434 */ u8 alpha;
     /* 0x435 */ u8 pad435[3];
-    /* 0x438 */ f32 ka;
-    /* 0x43C */ f32 kb;
+    /* 0x438 */ f32 width_a;
+    /* 0x43C */ f32 width_b;
 } FxHelix64Scratch;
 
 static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s)
@@ -75,7 +75,7 @@ static void fx_helix64_place(void* unused, FxHelix64Work* w, FxHelix64Scratch* s
             n++;
         }
         s->alpha = w->alpha;
-        s->ka = (w->ka * (f32)(0x4000 - w->fade)) / 16384.0f;
-        s->kb = (w->kb * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->width_a = (w->width_a * (f32)(0x4000 - w->fade)) / 16384.0f;
+        s->width_b = (w->width_b * (f32)(0x4000 - w->fade)) / 16384.0f;
     }
 }
