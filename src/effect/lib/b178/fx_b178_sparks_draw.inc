@@ -1,7 +1,7 @@
 /*
  * Draws b178's sparks as turned squares of tex[2] (the fx_volley_trail_draw shape): a spark is drawn while its
  * progress is strictly between 0 and 0x4000, its colour scaled by its alpha over the colour's own alpha, its angle
- * i x 0x1850 + (i % 3) x 0x850 + frame x sspin; all at priority 0.
+ * i x 0x1850 + (i % 3) x 0x850 + frame x sspin. All at priority 0.
  */
 static void fx_b178_sparks_draw(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {

@@ -2,7 +2,7 @@
  * Two helices of 64 points for the funnel effect (like fx_wave_ring): helix j
  * has the radius amp[j] * n[j] / 16384 (n clamped at 0, amp scaled by 1.05 on
  * odd frames), starts at the position pos[j] and winds on with fixed angle
- * steps per point (continuing from the previous helix); its alpha is alpha *
+ * steps per point (continuing from the previous helix). Its alpha is alpha *
  * fade[j] / 16384. The angles come from one running point counter `step` over both
  * helices, and the radius is assigned inside the point loop.
  */

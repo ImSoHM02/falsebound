@@ -2,8 +2,8 @@
  * Places z009's set A: row i starts at the point i / 12 of the way along the attacker's line p0 -> p1. A flame that
  * (re)starts takes that point and a flight vector: 1.5 times its distance to the targets' centre, in the flame's
  * direction a_angle (turned half round when p0.z >= 0), at the height of the centre above it. Each frame it is at
- * start + vector * progress / 16384, drifting on a small sphere of radius a_wob0 + a_wob1 * progress / 16384; size
- * a_size0 + a_size1 * progress / 16384; alpha a_col[3] less a half of it over the rows, fading over the second half
+ * start + vector * progress / 16384, drifting on a small sphere of radius a_wob0 + a_wob1 * progress / 16384. Size
+ * a_size0 + a_size1 * progress / 16384. Alpha a_col[3] less a half of it over the rows, fading over the second half
  * of the progress.
  */
 static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s)

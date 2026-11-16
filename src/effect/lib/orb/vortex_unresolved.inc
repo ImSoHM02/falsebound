@@ -13,8 +13,8 @@
 /*
  * The effect function of the vortex modules: the controller with the two end points, the vortex (fx_vortex_update,
  * work area at +0x30C) and a second part (the funnel's fx_fn_init2 start state at +0x870) that is started and
- * restarted but never drawn. The vortex runs from frame 0x14; its travel starts at frame VXU_T1, its rings at VXU_T2,
- * it fades out from VXU_T3; the effect ends after 0x190 frames or when the vortex is done.
+ * restarted but never drawn. The vortex runs from frame 0x14. Its travel starts at frame VXU_T1, its rings at VXU_T2,
+ * it fades out from VXU_T3. The effect ends after 0x190 frames or when the vortex is done.
  */
 typedef struct FxVortexMainWork {
     /* 0x000 */ FxWaveCtl ctl;

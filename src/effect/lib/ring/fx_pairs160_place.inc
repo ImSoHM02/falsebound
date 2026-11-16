@@ -1,6 +1,6 @@
 /*
  * Places the 160 spark pairs of the b078 family: spark i has the time left remain = 0x4000 - progress (progress
- * clamped to 0..0x4000); its two points are on the XZ plane round the work-area position, the radius being
+ * clamped to 0..0x4000). Its two points are on the XZ plane round the work-area position, the radius being
  * radius_base + radius_swing * sin(remain) and the angle a seed that accelerates from spark to spark (the second point
  * 0x4358 and 0x8358 further round), the glow size is size_base + size_swing * sin(remain) and the alpha is constant
  * until r reaches 0x2000, then fades.

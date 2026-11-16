@@ -1,7 +1,7 @@
 /*
  * Moves and draws a pool of rising chips (FxBgdChip, 0x28 bytes; z008): each chip rises by `vy` per frame, turns by
  * `spin` degrees per frame about each axis and is drawn as one textured quad of grey 0x10101080: shapes 0 and 1 are
- * slivers (a triangle with a doubled corner), 2..4 squares and 5..7 rectangles of 2 : 3; the texture is id 0x16, 0x17,
+ * slivers (a triangle with a doubled corner), 2..4 squares and 5..7 rectangles of 2 : 3. The texture is id 0x16, 0x17,
  * 0x18 in turn (shapes 0, 2, 5: 0x16; 1, 3, 6: 0x17; 4, 7: 0x18). Flag 0x01 sets the screen-copy flag. Shapes above 7
  * would keep an unset texture (the start draws 0..7 only).
  */

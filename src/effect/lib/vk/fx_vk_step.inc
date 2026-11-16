@@ -4,8 +4,8 @@
  * own. Then the shots, their trails, the spark pairs and the motes are placed, the discs and trails drawn, and once the
  * shots have hit (stage 5) the pairs and motes are drawn once per target with a matrix at that target (w->cur selects
  * it). The point light at the last shot's target rises while the impact runs and fades when it ends. Progress rules as
- * in the volley step; the pairs and motes restart in place (their lap counters count the restarts) until the stage
- * reaches 0xFFFF and are counted afterwards; when both groups are over the stage becomes 0x10000.
+ * in the volley step. The pairs and motes restart in place (their lap counters count the restarts) until the stage
+ * reaches 0xFFFF and are counted afterwards. When both groups are over the stage becomes 0x10000.
  */
 static inline void fx_vk_aim(FxWaveCtl* ctl, Vec* pa, Vec* pb)
 {

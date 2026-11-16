@@ -6,7 +6,7 @@
  * runs fx_ten_init and the vortex start. Each frame takes the attachment point of the first target mask and, on the
  * first frame, of every model of the second mask (the chain the vortex walks), runs the vortex while it is not done
  * and pushes its stages at fixed frames (rings from 0x14, their spread from 0x32, the travel phase from 0x46, the
- * walk along the targets from 0x96, the closing stages at 0xDC and 0xF0); it finishes when the vortex is done and
+ * walk along the targets from 0x96, the closing stages at 0xDC and 0xF0). It finishes when the vortex is done and
  * gives up after 300 frames.
  */
 s32 _unresolved(void* arg, s32 cmd)

@@ -1,8 +1,8 @@
 /*
  * Places the ten beams of part A of the b007 family: a beam that has not started (or has passed its end) restarts at
- * the source; its point lies on the line from its start to the controller's target by its progress. The two rims of
+ * the source. Its point lies on the line from its start to the controller's target by its progress. The two rims of
  * its disc (radii r1 and r2, four times as large on the first frame of the flight) are tabulated as 17 sines and
- * cosines; on odd frames the angles are turned by dspin and the radii scaled by dwob.
+ * cosines. On odd frames the angles are turned by dspin and the radii scaled by dwob.
  */
 static void fx_b7_disc_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
 {

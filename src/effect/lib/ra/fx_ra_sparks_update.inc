@@ -1,6 +1,6 @@
 /*
  * One frame of the Ra sparks (fx_ra_sparks_init): follows the source point, places and draws the sparks, then
- * advances them; a spark past the end restarts at its attachment point and counts a lap, or stays at the end once
+ * advances them. A spark past the end restarts at its attachment point and counts a lap, or stays at the end once
  * the effect closes (stage 0xFFFF; sparks that had not started jump to the end). When all 256 are at the end the
  * part is over (stage 0x10000).
  */

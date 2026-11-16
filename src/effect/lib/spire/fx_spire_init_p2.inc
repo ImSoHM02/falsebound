@@ -3,7 +3,7 @@
  * Start state of the spire effects (b025 family): loads four textures (the result is 5 when one is missing, else 0),
  * resets the controller's scale and sets the constants of the parts: the 128 glow sprites, the tip sprites, the 96
  * orbiting sparks (progress -i * 0x4000 / 96), the two rings, the 32 wavy bolts (-i * 0x4000 / 32), the helix, the
- * disc and the halo, each with its colours; the light fields at the end are set but this effect never lights.
+ * disc and the halo, each with its colours. The light fields at the end are set but this effect never lights.
  */
 static s32 fx_spire_init_p2(FxWaveCtl* ctl, s32 unused, FxSpire* w)
 {

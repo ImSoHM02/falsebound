@@ -1,6 +1,6 @@
 /*
  * One frame of Kuriboh's screen fade (z034, fn_12_40F8): places it on the source point and draws it between two
- * flushes of draw slot 3 (the second only on the first frame); in stage 1 the levels level_a and level_b grow by their
+ * flushes of draw slot 3 (the second only on the first frame). In stage 1 the levels level_a and level_b grow by their
  * rates to 0x4000, from stage 0xFFFF they fall, and when level_a reaches 0 the stage becomes 0x10000 (over).
  */
 static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)

@@ -1,7 +1,7 @@
 /* Same code as fx_volley_trail_place, with other field offsets and constants. */
 /*
  * Places the 32 trail sprites of every shot of the volley family: sprite j of shot i drifts out of the point where
- * the shot's disc was when the sprite (re)started (org) on a sphere whose radius grows with its progress; its size
+ * the shot's disc was when the sprite (re)started (org) on a sphere whose radius grows with its progress. Its size
  * grows with the progress and a wobble, its alpha fades over the second half. The angle seeds run on through all the
  * sprites of all the shots.
  */

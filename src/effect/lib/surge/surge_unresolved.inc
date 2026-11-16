@@ -11,7 +11,7 @@
  * The effect function of the surge modules (b129, b132): the controller with the two end points and one work area
  * (FxSurgeWork, +0x30C). The start saves the camera's eye and interest and runs the init. Each frame takes the end
  * points and the streak's two attachment points, runs the effect from frame SRG_T_RUN until it is over, pushes the
- * stage on at fixed frames and writes the saved camera back until the effect is over; it ends after SRG_END frames.
+ * stage on at fixed frames and writes the saved camera back until the effect is over. It ends after SRG_END frames.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

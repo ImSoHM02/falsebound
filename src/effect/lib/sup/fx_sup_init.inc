@@ -3,7 +3,7 @@
  * and sets every part's start values. The start argument `cmd` (the module's fx_arg, 0-3) picks the colours of the
  * disc, the rings and the dome (0 orange-red, 1 yellow, 2 green, anything else violet) and the sparkle's cell in the
  * atlas. Two tests are left over from removed differences: the blend mode is 1 for every argument, and the sparkle
- * colour is the same; the cell test asks for argument 1 twice (an original slip: argument 2 gets the violet cell).
+ * colour is the same. The cell test asks for argument 1 twice (an original slip: argument 2 gets the violet cell).
  */
 static s32 fx_sup_init(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
 {

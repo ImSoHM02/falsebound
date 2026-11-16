@@ -1,6 +1,6 @@
 /*
  * Places the 64 spray motes of part P of b110 on both lines: a mote at progress 0 or less waits at the line's start
- * point, one past 0x4000 wraps round and restarts there; the mote bobs by `bob` times the sine of its progress above
+ * point, one past 0x4000 wraps round and restarts there. The mote bobs by `bob` times the sine of its progress above
  * its start point, has the glow size size_base + progress * (size_grow + |0.2 size_grow sin(angle)|) / 16384
  * (size_grow = size_grow64a for the first kind, size_grow64b for the second) and an alpha that fades over the second
  * half of its flight.

@@ -1,7 +1,7 @@
 /*
- * Draws the 16 small discs of fx_discs16_place: each disc origin is moved to view space; the first circle is
+ * Draws the 16 small discs of fx_discs16_place: each disc origin is moved to view space. The first circle is
  * drawn as eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as
- * sixteen quads (colour B inside, nothing outside); the colours carry the disc's own alphas. The depth is
+ * sixteen quads (colour B inside, nothing outside). The colours carry the disc's own alphas. The depth is
  * reduced by twice the second circle's radius.
  */
 typedef struct FxDiscs16DrawWork {

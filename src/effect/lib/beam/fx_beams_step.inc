@@ -2,7 +2,7 @@
  * Moves and draws a pool of beams (FxBeam, 0x44 bytes). A beam grows for
  * life_max - grow_end frames and then shrinks again. Its shape is a direction
  * vector that is built from a byte table (4 or 3 bytes per step, selected by
- * flag 0x01), scaled by the current length; it is drawn as two crossed
+ * flag 0x01), scaled by the current length. It is drawn as two crossed
  * triangles from the origin to the tip, turned to point along the vector.
  * The triangle's far vertex has the second colour and fades out over the
  * last 16 frames unless flag 0x40 is set; flag 0x02 sets the prim's

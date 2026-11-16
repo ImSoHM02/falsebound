@@ -1,7 +1,7 @@
 /*
  * Places the 6 expanding rings of fx_rings12 (each three concentric circles of 13 points): ring i has the
- * progress prog[i]; the circles have the radius `radius` * progress / 16384 minus, equal to and plus `half_width` *
- * progress / 16384; the point angle is the point index in sixteenths of a turn, advanced by 0x800 on odd frames. Two
+ * progress prog[i]. The circles have the radius `radius` * progress / 16384 minus, equal to and plus `half_width` *
+ * progress / 16384. The point angle is the point index in sixteenths of a turn, advanced by 0x800 on odd frames. Two
  * running seeds per ring are stored for the draw, the ring alpha is full until the progress reaches 0x3000, then fades.
  */
 typedef struct FxRings12Work {

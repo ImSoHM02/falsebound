@@ -1,7 +1,7 @@
 /*
  * Places the 64 squares of the second part of effect b118: square i, with progress progress (clamped to 0..0x4000; a
  * square past the end restarts at the source point one lap earlier), hangs at -grow_size * sin(progress) below the
- * source point; its size is grow_k * progress / 0x4000 plus a wobble (|wobble_amp * sin(i * 0x3268)|) on top of
+ * source point. Its size is grow_k * progress / 0x4000 plus a wobble (|wobble_amp * sin(i * 0x3268)|) on top of
  * base_size, and its alpha ramps up over the first half of the lap.
  */
 static void fx_swirl2_place(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)

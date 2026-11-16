@@ -4,7 +4,7 @@
  * the running cluster counter n (from 7) times two constants), its five sprites on a second sphere round it (radius
  * sphere_r + |cen_amp cluster_ratio sin(progress)|, angles n times the running sprite counter m (from 7) times two more
  * constants, plus the frame's spin). The glow size is size_base + size_grow progress / 16384 + |0.3 size_grow
- * sin(angle)|; the first alpha fades over the second half, the second fades in from 0x1000 and out again.
+ * sin(angle)|. The first alpha fades over the second half, the second fades in from 0x1000 and out again.
  */
 static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 {

@@ -3,7 +3,7 @@
  * 0x48 bytes). Every frame the two points are looked up (point A is the mean
  * of two attachment points in mode 1) and appended to two ring buffers of
  * history indices (up to n entries, the entries live in a shared table of
- * 16-byte records, 0 = free); the history of each side is then run through a
+ * 16-byte records, 0 = free). The history of each side is then run through a
  * cubic spline (fx_spline3, 6 samples per segment) and the ribbon is drawn as
  * one textured quad per sample pair, between the spline of side B and the
  * point between both sides given by `width`. Flag 0x01 draws everything twice.

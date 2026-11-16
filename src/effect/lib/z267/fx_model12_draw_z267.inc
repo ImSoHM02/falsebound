@@ -3,7 +3,7 @@
 
 /*
  * The twelve model shells of z267 (see fx_model8_draw_r4): one pass over the outer grid with the quads' texture window
- * taken from the screen copy at 0.6 of the full scale; every quad is sorted by 4 times the ribbon key (ribbon_k).
+ * taken from the screen copy at 0.6 of the full scale. Every quad is sorted by 4 times the ribbon key (ribbon_k).
  * The matrices are the ones fx_model8_mtx_r9 builds.
  */
 static void fx_model12_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)

@@ -1,7 +1,7 @@
 /*
  * The 256 sparks of the Ra effects (z164, z182; FxRaSparkWork): the start state, one frame, the placing and the
  * drawing. Each spark starts at one of five attachment points of the first target (spark i at point i % 5) and
- * spirals outwards (fx_dpath_swarm_place's spiral); the draw is fx_orbs_draw_a's rotated textured squares. When the
+ * spirals outwards (fx_dpath_swarm_place's spiral). The draw is fx_orbs_draw_a's rotated textured squares. When the
  * effect closes (stage 0xFFFF) sparks that have not started yet jump to the end; when all 256 are at the end the
  * part is over (stage 0x10000).
  */

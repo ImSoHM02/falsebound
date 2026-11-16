@@ -1,7 +1,7 @@
 /*
  * Builds the eight model matrices of a funnel (the funnel twin of fx_model8_mtx): model i is turned by fixed
  * angle steps per model, scaled by its progress / 16384 and placed at its origin (reset to the funnel's source
- * point, w + 0x20, while the progress is 0 or less); the matrix is built as the controller builds its own and
+ * point, w + 0x20, while the progress is 0 or less). The matrix is built as the controller builds its own and
  * copied to the work area (+0x2DC). The two alphas of model i ramp up over the first quarter of the progress and
  * down over the last quarter.
  */

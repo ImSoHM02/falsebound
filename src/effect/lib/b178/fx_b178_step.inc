@@ -2,7 +2,7 @@
  * The frame of b178: copies the end points, steps and draws the field, places the sparks and the orbiting streams,
  * draws the field, the sparks and the streams (under gfx_queue_tex_capture mode 3), then advances the parts by the
  * stage: the spark alpha boost fades, the sparks run until stage 10 (a spark that wraps restarts from the source), the
- * orbiting streams run from stage 0 (each wrap counts a lap), and from stage 10 level grows to 0x4000; once the stage
+ * orbiting streams run from stage 0 (each wrap counts a lap), and from stage 10 level grows to 0x4000. Once the stage
  * is 0xFFFF it shrinks back and the stage becomes 0x10000.
  */
 static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)

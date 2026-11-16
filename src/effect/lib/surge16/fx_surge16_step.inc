@@ -1,6 +1,6 @@
 /*
  * One frame of z151's surge (fn_33_E30; fx_surge_step with a walking target point and 16 bursts). The burst target
- * walks along the path of the second mask's attachment points: with one point it stays there; otherwise it sits
+ * walks along the path of the second mask's attachment points: with one point it stays there. Otherwise it sits
  * walk / 16384 of the way along the current segment, and once the module sets `moving` the walk advances by walk_rate
  * a frame, moving to the next segment at 0x4000 until the last one (a second counter, seg_n, counts the points
  * reached at the same rate). Then the streak, pulses, sparks and bursts are placed and drawn, the light alternates

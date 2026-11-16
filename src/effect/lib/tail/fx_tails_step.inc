@@ -2,7 +2,7 @@
  * Moves and draws a pool of oriented strip trails (FxTail, 0x38 bytes). Each
  * trail is a list of `nseg` segments whose offsets come from a byte table (4
  * bytes per step: two differences of byte pairs, then a third from one byte or
- * a pair, scaled to the trail's width and by the age); every segment is
+ * a pair, scaled to the trail's width and by the age). Every segment is
  * oriented along its own direction (two angles from the offset) and drawn as
  * two crossed quads of half length `length` that stretch from the segment's
  * start (offset minus `lim` steps, lim = age capped at `fade`) to its end. A

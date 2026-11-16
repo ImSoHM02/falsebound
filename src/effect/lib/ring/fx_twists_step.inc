@@ -2,7 +2,7 @@
  * Moves and draws a pool of twisted bands (FxTwist, 0x48 bytes each). A band
  * is an elliptic ribbon in the XZ plane of its own frame (pos/rot) whose two
  * edges follow ellipses of radii (rx, ry) at an angle that advances with the
- * phase; each of the 4 * n segments (2 * n with flag 0x02) is a textured quad
+ * phase. Each of the 4 * n segments (2 * n with flag 0x02) is a textured quad
  * (texture picked by id from asset kind 4) whose far edge is turned about the
  * Y axis by `twist` degrees. The texture v runs from 1.0 over `len`. The band
  * fades out over its last 8 frames (4 with flag 0x04) unless flag 0x40 is set;

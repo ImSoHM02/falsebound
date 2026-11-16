@@ -2,7 +2,7 @@
  * Builds the four quads (16 vertices, a thin band and a wide band on each side) of a
  * line drawn between two view-space points `a` and `b`. The points are projected
  * to the screen (633 / -z scale, 640 x 480 window) only to find the direction of the
- * line; the band offsets (width w0 at a, w1 at b; k times wider for the outer band)
+ * line. The band offsets (width w0 at a, w1 at b; k times wider for the outer band)
  * are applied in view space along the perpendicular, using the sine table
  * (math_sin, 0x8000 per half turn). depth[0] is raised to depth[1] when
  * depth[1] is larger. Returns depth[0].

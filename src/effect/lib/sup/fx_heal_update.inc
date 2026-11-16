@@ -3,7 +3,7 @@
  * for every target of the second mask moves the effect onto that target's point on the ground, scales it by the
  * target's model size (the larger of width and depth, / 20), builds the effect's matrix and draws the four parts. Then
  * the counters: the disc grows in stage 0, the wall rises from stage 1 until 0xFFFF, the sparkles and streaks run from
- * stage 1 (from 0xFFFF they stop at the top), and from stage 0xFFFF the alpha level falls; at 0 the stage becomes
+ * stage 1 (from 0xFFFF they stop at the top), and from stage 0xFFFF the alpha level falls. At 0 the stage becomes
  * 0x10000.
  */
 static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)

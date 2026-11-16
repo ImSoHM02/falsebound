@@ -1,6 +1,6 @@
 /*
  * Places the disc of every shot of the duet family in the shot's own frame: over the flight (progress 0..0x4000) the
- * disc travels the shot's length along y in proportion to the progress and dips by arc_h sin(2p); over the impact
+ * disc travels the shot's length along y in proportion to the progress and dips by arc_h sin(2p). Over the impact
  * (0x4000..0x8000) both rings widen by `grow` and fade out over the last quarter. On odd frames the rings are scaled by
  * `flicker`.
  */

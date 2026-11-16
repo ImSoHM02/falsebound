@@ -1,6 +1,6 @@
 /*
  * Draws the points of the swirl's two A rings (one while the phase is 0 or less): 48 textured squares per
- * ring for the points whose progress is in (0, 0x4000), like ring C but with the colour A; only quads farther
+ * ring for the points whose progress is in (0, 0x4000), like ring C but with the colour A. Only quads farther
  * than zmin are drawn, their depth shifted by zoffA.
  */
 static void fx_swirl_a_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)

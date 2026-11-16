@@ -1,5 +1,5 @@
 /*
- * Moves and draws a pool of streaks (FxStreak, 0x3C bytes): the entry's position moves by `vel` every frame; each
+ * Moves and draws a pool of streaks (FxStreak, 0x3C bytes): the entry's position moves by `vel` every frame. Each
  * of its `nseg` steps from the table (6 bytes: three pairs of bytes whose differences, scaled by `scale / 255`,
  * give the offset per frame of age) is placed at pos + offset * age, and a camera-facing cross of half width
  * `half` there is joined to the previous one by a quad. The alpha ramps in and out over the first 16 frames

@@ -29,7 +29,7 @@
  * first part of the effect (fx_fn_update, work area at +0x30C) and the second part (fx_fn_update2, +0x4C8). The
  * start runs the first init and, when it succeeds, the second one. Each frame takes both end points, advances the
  * two parts and their stages with the frame (the second part restarts at frame 0x37) and closes the effect at
- * frame 0x91; it ends after 0xB4 frames.
+ * frame 0x91. It ends after 0xB4 frames.
  */
 typedef struct FxFnMainWork {
     /* 0x000 */ FxWaveCtl ctl;

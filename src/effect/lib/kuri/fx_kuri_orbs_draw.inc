@@ -1,6 +1,6 @@
 /*
  * Draws Kuriboh's two-layer motes (z034, fn_12_337C): fx_orbs3_draw for the 80 motes of FxKuriWork with the current
- * target's matrix (w->mtx[w->cur]); the second layer (odd motes) is drawn at its own point (mote2, projected again)
+ * target's matrix (w->mtx[w->cur]). The second layer (odd motes) is drawn at its own point (mote2, projected again)
  * at 1.2 times the size, and every square of both layers is sorted by the depth of the last projected point.
  */
 static void fx_kuri_orbs_draw(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)

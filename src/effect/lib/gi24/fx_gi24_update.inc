@@ -2,7 +2,7 @@
  * One frame of the 192-spark grid effect (b015, z039): places the sparks (fx_gi24_place) and the grid, draws the
  * sparks and the grid, then advances the progress of everything. A spark that passes the end (0x4000) restarts
  * at the next path point (flying along the line from path[2], scaled to reach the target) while the effect runs
- * (stage below 0xFFFF) and otherwise stops there and counts as done; the grid's 24 rows and 384 points do the
+ * (stage below 0xFFFF) and otherwise stops there and counts as done. The grid's 24 rows and 384 points do the
  * same once grid_on is set. The effect ends (stage 0x10000) when the sparks, the rows and the points are all done, and
  * the fade-out starts after 200 frames.
  */

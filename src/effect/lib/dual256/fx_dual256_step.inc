@@ -2,7 +2,7 @@
  * One frame of the double 256-mote cloud (the b091 family's cloud twice, z111 and three more modules): places and draws
  * both clouds (fx_motes256_place + fx_swarm256_place, then the two draws) and advances the progress counters. Cloud 1
  * (motes) starts again at one of the nbpos source points (round robin), cloud 2 (swarm) at the effect position, while
- * the stage is below 0xFFFF; afterwards the counters stay at the end and are counted, and with both clouds done the
+ * the stage is below 0xFFFF. Afterwards the counters stay at the end and are counted, and with both clouds done the
  * effect is over (stage 0x10000).
  */
 static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)

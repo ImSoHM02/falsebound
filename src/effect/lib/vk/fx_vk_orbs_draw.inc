@@ -1,6 +1,6 @@
 /*
  * Draws z094's two-layer motes: fx_kuri_orbs_draw for the 64 motes of FxVkWork with the current
- * target's matrix (w->mtx[w->cur]); the second layer (odd motes) is drawn at its own point (mote2, projected again)
+ * target's matrix (w->mtx[w->cur]). The second layer (odd motes) is drawn at its own point (mote2, projected again)
  * at 1.5 times the size, and every square of both layers is sorted by the depth of the last projected point.
  */
 static void fx_vk_orbs_draw(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* s)

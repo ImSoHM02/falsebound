@@ -1,7 +1,7 @@
 /*
  * Start state of the mote grid (z039): loads three textures (the result is 5 when one is missing, else 0), takes the
  * target's start point and direction, and fills the rings: the progress of mote i is -i * 0x4000 / 192 (they follow
- * each other), of grid row i -i * 0x4000 / 24 and of the point k of a row that counter less k * 0x4000 / 16; the rest
+ * each other), of grid row i -i * 0x4000 / 24 and of the point k of a row that counter less k * 0x4000 / 16. The rest
  * are the effect's own constants (rates, radii, colours).
  */
 static s32 fx_grid2_init(FxOrb64Ctl* ctl, s32 cmd, FxGrid2Work* w)

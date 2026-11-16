@@ -1,5 +1,5 @@
 /*
- * Places the five glowing helices of the rite: the five centres sit at the centre of the effect; the 25
+ * Places the five glowing helices of the rite: the five centres sit at the centre of the effect. The 25
  * angles of a turn give, for every helix, three radii (kh0, kh0 + kh1, kh0 + 2 kh1, scaled by the
  * helix progress) as x and y offsets. The alpha of a helix is full until its progress reaches 0x2000, then
  * fades.

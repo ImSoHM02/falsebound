@@ -1,6 +1,6 @@
 /*
  * Places the shots and trail 1 of the vgrid family (template; the wrapper defines VG_PLACE, VG_WORK, VG_SCRATCH). A
- * shot's disc point moves along its line (len * progress) and dips on an arc (arc_h * sin(2 * progress)); the 32 trail
+ * shot's disc point moves along its line (len * progress) and dips on an arc (arc_h * sin(2 * progress)). The 32 trail
  * sprites of the shot sit round it on a sphere whose radius grows with their progress, their size grows with the
  * progress and a wobble, their alpha fades over the second half. The angle seeds run on through all the sprites of all
  * the shots.

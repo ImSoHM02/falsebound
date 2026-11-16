@@ -4,7 +4,7 @@
  * `flag` is set), builds the matrix the draws use, places and draws the motes on a scratch area on the stack and
  * advances every mote's progress by rate + tick * step. A mote that passes the end (0x4000) restarts at the
  * source and counts a lap while the effect runs (mode below 0xFFFF) and otherwise stops there and counts as
- * done; with all 256 done the effect is over (mode 0x10000).
+ * done. With all 256 done the effect is over (mode 0x10000).
  */
 struct FxPartDrawR1Host;
 struct FxPartDrawR1Work;

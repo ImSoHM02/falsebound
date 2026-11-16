@@ -1,7 +1,7 @@
 /*
  * Texture coordinates of a quad that samples the screen copy: the four camera-
  * space points p[0..3] are projected on the 640 x 480 screen (focal length
- * 633) and mapped to [0, 1] (y flipped); the coordinates are pulled towards
+ * 633) and mapped to [0, 1] (y flipped). The coordinates are pulled towards
  * their centroid by 1 - t, clamped, and the positions are copied into the quad.
  */
 static void fx_quad_screen_uv(FxQuad* q, Vec* p, f32 t)

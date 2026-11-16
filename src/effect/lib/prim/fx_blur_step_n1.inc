@@ -1,6 +1,6 @@
 /*
  * The blur of fx_blur_step (b080 family) for a pool of 0x20-byte entries (b180, z180): every entry takes the model
- * capture, but only the last entry of the pool draws; the centre is the world position stored in the entry (`pos`),
+ * capture, but only the last entry of the pool draws. The centre is the world position stored in the entry (`pos`),
  * the priority is the depth minus 10 (flag 0x80: first) and the alpha fades over the last 16 frames of life.
  */
 static s32 fx_blur_step_n1(FxBlur2* b, GfxOT* ot, s32 count)

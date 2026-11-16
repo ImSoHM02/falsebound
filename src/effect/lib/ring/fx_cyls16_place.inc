@@ -1,6 +1,6 @@
 /*
  * Places 16 cylinders of 9 x 2 points (a ring of 9 columns, each with a bottom and a top point): cylinder i has the
- * time left remain = 0x4000 - progress[i]; the bottom ring has the radius `radius` * remain / 16384, the top ring
+ * time left remain = 0x4000 - progress[i]. The bottom ring has the radius `radius` * remain / 16384, the top ring
  * remain * (`radius` + 0.3 * `radius`) / 16384, the height of the point is its row times `height`, the column angle is
  * the column in 8ths of 0x4000 plus a seed that advances per cylinder. The alpha rises over the first 0x1000 of the
  * time left and fades over the last 0x1000.

@@ -44,7 +44,7 @@ static s32 fx_dual128_init(FxWaveCtl* ctl, s32 unused, struct FxDual128Work* w);
  * (+0x798). The start collects the targets, then runs the funnel, ring and double-ring inits (each only while the
  * previous ones succeeded). Each frame takes the first attachment point of the first target mask and the attachment
  * points of the second mask (taken on the first frame, y cleared) as the funnel's path, runs the rings, the funnel and
- * the double ring, and pushes the stages with the frame number; it stops after 0xB4 frames or when the funnel is over.
+ * the double ring, and pushes the stages with the frame number. It stops after 0xB4 frames or when the funnel is over.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

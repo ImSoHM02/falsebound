@@ -2,7 +2,7 @@
  * The opening of effect z168, drawn in screen space for its first 0x30 frames (`frame` counts from 0): the screen
  * picture of texture slot 3 (fx_hrp_portrait_draw) is cut into three vertical strips that swing in one after another
  * from the left (frames 4, 12 and 20, eight frames each, as 213 * (1 + cos(90 + 11.25 k))) and drop off the bottom
- * or top from frame 32 (480 * (1 + cos(180 + 5.625 k))); behind them a black screen fades out over frames 28..43, and
+ * or top from frame 32 (480 * (1 + cos(180 + 5.625 k))). Behind them a black screen fades out over frames 28..43, and
  * three shaded bands of texture 0x3E (green, blue and red at their outer edges) are laid over the strips.
  */
 static void fx_hrp_split_draw(GfxOT* ot, s32 frame)

@@ -1,8 +1,8 @@
 /*
  * Positions of the sprites of rings B, C and D of b031's stream (fx_path3_place_bc on one segment): ring B is 20
- * sprites round the host's second point (dst), each on a flattened shell whose radius grows with its progress; ring C
+ * sprites round the host's second point (dst), each on a flattened shell whose radius grows with its progress. Ring C
  * is eight sprites per ring B sprite that stay behind where the ring B sprite was when the sprite (re)started (org_c)
- * and drift out of it by their own progress; ring D is a glint on every ring C sprite, lifted by 15 sin(progress). The
+ * and drift out of it by their own progress. Ring D is a glint on every ring C sprite, lifted by 15 sin(progress). The
  * angle seeds elev_seed and turn_seed run on through rings B and C. Sprite size and alpha follow the progress.
  */
 static void fx_pb31_place_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)

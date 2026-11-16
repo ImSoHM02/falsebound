@@ -2,7 +2,7 @@
  * One frame of part A of the spray effects (b004 family): places and draws the 128 big motes and the 48 small
  * ones on a scratch area on the stack, lights the scene (the light fades in over the first stages, stays up and
  * fades out when the effect closes) and advances the state. The small motes restart at the source until stage
- * 0xFFFE (from stage 2 on a restarted mote is of the second kind); the big ones move by a rate plus a sine of
+ * 0xFFFE (from stage 2 on a restarted mote is of the second kind). The big ones move by a rate plus a sine of
  * their number, restart at the source and target, and raise the controller's `running` flag while one is in the
  * last quarter of its flight. At stage 0xFFFF both groups run out; with both done the stage is 0x10000.
  */

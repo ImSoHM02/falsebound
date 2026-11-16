@@ -1,6 +1,6 @@
 /*
  * fx_line_quads with three quads (12 vertices): one band of width w0 at a and w1 at b on both sides of the line, and
- * the two outer edges (k times wider) as separate quads; the quads are drawn by the flat lightning effect (b082, b137).
+ * the two outer edges (k times wider) as separate quads. The quads are drawn by the flat lightning effect (b082, b137).
  * Same projection, angle and depth rule as fx_line_quads.
  */
 static f32 fx_line_quads3(Vec* out, Vec a, Vec b, f32* depth, f32 w0, f32 w1, f32 k)

@@ -1,7 +1,7 @@
 /*
  * Moves and draws a pool of glows (FxHrpGlow, 0x14 bytes; z168): a camera-facing square of texture 0x3F at `pos`
- * whose half size grows from 0 to `size` over the first half of the life and shrinks back over the second; grey
- * 0x80808080, faded over the last 16 frames unless flag 0x40 is set; flag 0x80 sorts at priority 0.
+ * whose half size grows from 0 to `size` over the first half of the life and shrinks back over the second. Grey
+ * 0x80808080, faded over the last 16 frames unless flag 0x40 is set. Flag 0x80 sorts at priority 0.
  */
 static s32 fx_hrp_glows_step(FxHrpGlow* e, GfxOT* ot, s32 count)
 {

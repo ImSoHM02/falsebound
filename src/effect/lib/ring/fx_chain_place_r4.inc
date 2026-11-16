@@ -2,7 +2,7 @@
 /*
  * Places the points of the chain effect: point j of chain i lies on the line from the chain's start point to the
  * end point at the fraction prog / 0x4000 (progress clamped to 0..0x4000). The two ribbon widths of a point are
- * the base width times the point's taper; once the point has reached the end (progress above 0x4000) the width
+ * the base width times the point's taper. Once the point has reached the end (progress above 0x4000) the width
  * grows by `grow` per 0x4000 of the excess, and on odd frames it is multiplied by 1.1. The colour is the point's
  * table colour, faded to black over the last quarter of the excess (from 0x3000 on).
  */

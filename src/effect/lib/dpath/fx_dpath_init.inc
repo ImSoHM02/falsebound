@@ -1,7 +1,7 @@
 /*
  * Start state of the double path (z111): loads three textures (the result is 5 when one is missing, else 0), takes the
  * target's start point and direction, and fills the three rings: the progress of mote i is -i * 0x4000 / 256 (ring A),
- * / 128 (ring B) and / 256 (ring C), they follow each other; the rest are the effect's own constants.
+ * / 128 (ring B) and / 256 (ring C), they follow each other. The rest are the effect's own constants.
  */
 static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
 {

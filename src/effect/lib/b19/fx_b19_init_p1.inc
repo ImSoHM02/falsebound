@@ -1,6 +1,6 @@
 /*
  * Start state of the b019 family's clock effect for z010: fx_b19_init with another clock. It starts at 18:00:00 and
- * runs 480 seconds per frame towards 24:00:00 with smooth hands, no plate and no second hand; everything else is the
+ * runs 480 seconds per frame towards 24:00:00 with smooth hands, no plate and no second hand. Everything else is the
  * same (five effect textures and the digit texture of bank 0, result 5 when one is missing, else 0).
  */
 static s32 fx_b19_init_p1(FxWaveCtl* ctl, s32 unused, FxB19Work* w)

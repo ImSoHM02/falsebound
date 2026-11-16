@@ -1,6 +1,6 @@
 /*
  * The same spiral placement for the 128 orbs of the small orb ring (variant
- * B: the state at +0x0 of the work area); when the frame counter is odd the
+ * B: the state at +0x0 of the work area). When the frame counter is odd the
  * scale is multiplied by a constant.
  */
 static void fx_orbs_place_b(void* unused, FxOrbWorkB* w, FxOrbScratchB* s)

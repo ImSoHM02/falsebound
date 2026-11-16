@@ -1,7 +1,7 @@
 /*
  * Places the rising rings of the support aura (z261, fn_41_1AE4): ring i (0..7) is three circles of 17 points
  * (radius `rradius + (j - 1) * rstep`) at the height `rheight * (1 - progress / 0x4000)`, so each ring starts at the
- * top and sinks to the ground as its progress counter (clamped to 0..0x4000) runs; plus the two alpha values of the
+ * top and sinks to the ground as its progress counter (clamped to 0..0x4000) runs. Plus the two alpha values of the
  * rings' colours at the current alpha level.
  */
 static void fx_sup_rings_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)

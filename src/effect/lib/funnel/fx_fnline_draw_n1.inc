@@ -2,7 +2,7 @@
 /*
  * Draws the guide line of a funnel (fx_funnel_line placed the nine points): the points are moved to view space,
  * and every segment is drawn as four bands (fx_ribbon_quads; width `width`, 1.05-fold factor flicker_scale on odd
- * frames, outer band factor edge_scale) in two colours; the depth of a segment is the depth of its first point (no
+ * frames, outer band factor edge_scale) in two colours. The depth of a segment is the depth of its first point (no
  * larger-of-two test, unlike fx_fnline_draw).
  */
 typedef struct FxFnlineDrawN1Work {

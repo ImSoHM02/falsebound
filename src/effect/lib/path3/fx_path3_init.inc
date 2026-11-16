@@ -1,7 +1,7 @@
 /*
  * Start state of a path stream of the third layout (z071): loads four textures (the result is 5 when one is missing,
  * else 0), takes the target's start and end points, and fills the rings: the progress of mote i of ring A is
- * -i * 0x4400 / 128, of sprite k of ring B -k * 0x4000 / 18 and of sprite m of ring C -m * 0x4000 / 6; the rest are
+ * -i * 0x4400 / 128, of sprite k of ring B -k * 0x4000 / 18 and of sprite m of ring C -m * 0x4000 / 6. The rest are
  * the effect's own constants (rates, radii, sprite sizes, texture windows, colours).
  */
 static s32 fx_path3_init(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)

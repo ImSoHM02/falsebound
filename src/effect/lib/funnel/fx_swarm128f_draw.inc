@@ -1,6 +1,6 @@
 /*
  * The 128-spark swarm drawing of fx_swarm128_draw at the offsets of a funnel: the sparks' progress, the cell
- * table, the colour and the scratch tables sit elsewhere; the depth is reduced by the glow size.
+ * table, the colour and the scratch tables sit elsewhere. The depth is reduced by the glow size.
  */
 static void fx_swarm128f_draw(FxWaveHost230* host, FxSwarm128fWork* w, FxSwarm128fScratch* s)
 {

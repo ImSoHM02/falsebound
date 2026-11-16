@@ -2,7 +2,7 @@
 /*
  * Start state of the flare part (FxFlareWork): loads the effect texture 0x17 (the result is 5 when it is missing,
  * else 0) and sets the ten quads: quad i has progress (i + 1) * 0x3800 / 10, so they follow each other, and a
- * priority bias of +10 (the first two -10, drawn in front); the size, wobble, fade rate and colour are constants.
+ * priority bias of +10 (the first two -10, drawn in front). The size, wobble, fade rate and colour are constants.
  */
 static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
 {

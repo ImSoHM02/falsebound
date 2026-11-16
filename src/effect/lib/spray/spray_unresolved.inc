@@ -11,7 +11,7 @@
  * The effect function of the spray modules: the controller with the two end points, part A (FxSprayA, +0x30C) and part
  * B (FxSprayB, +0x152C). The start runs both inits (their results are ignored: a missing texture only hides that
  * part). Each frame updates the end points, runs part A and part B from their first frames and pushes the stages on
- * at fixed frames; it ends when both parts are done, or after SPR_T_END frames at the latest.
+ * at fixed frames. It ends when both parts are done, or after SPR_T_END frames at the latest.
  */
 static s32 SPR_INIT_A(FxWaveCtl* ctl, s32 unused, FxSprayA* w);
 static s32 SPR_INIT_B(FxWaveCtl* ctl, s32 unused, FxSprayB* w);

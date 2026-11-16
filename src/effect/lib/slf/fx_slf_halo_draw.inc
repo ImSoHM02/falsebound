@@ -1,7 +1,7 @@
 /*
  * Draws the four screen halo rings (z163, z181): takes the first monster of the target mask, uses its model texture
  * (the screen copy of the model, texture mode 4) and draws each ring as two quads between the grown rectangle and the
- * projected source point; the texture coordinates come from the screen-sized rectangle (fx_quad_screen_uvc), the
+ * projected source point. The texture coordinates come from the screen-sized rectangle (fx_quad_screen_uvc), the
  * corner at the source point takes the source's own screen coordinates. Colour: the halo colour with the ring alpha.
  */
 static void fx_slf_halo_draw(FxWaveHost230* host, FxSlfHalo* w, FxSlfHaloScratch* s)

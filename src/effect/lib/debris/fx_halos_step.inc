@@ -3,7 +3,7 @@
  * camera-facing quad whose corners sit on a circle of radius `r` at the angles
  * a, a + 90, a + 180 and a + 270 degrees; `r` and `a` change by their rates
  * every frame. Flag 0x01 draws it with additive grey that ramps in and out over
- * 8 frames (scale 6); otherwise it is the plain texture, tinted by flags 0x02 /
+ * 8 frames (scale 6). Otherwise it is the plain texture, tinted by flags 0x02 /
  * 0x04, fading its alpha (and, for the tints, its green) in and out over 8
  * frames. Flag bits 4..5 rotate the corners.
  */

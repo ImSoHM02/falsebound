@@ -1,6 +1,6 @@
 /*
  * Places Kuriboh's screen fade (z034, fn_12_4280): one ring of fx_slf_halo_place: the screen rectangle (320 x 240 at
- * the screen plane, z = -633) and the rectangle grown by grow * grow_prog / 16384; the alpha is the colour alpha scaled
+ * the screen plane, z = -633) and the rectangle grown by grow * grow_prog / 16384. The alpha is the colour alpha scaled
  * by the two levels level_a and level_b.
  */
 static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratch* s)

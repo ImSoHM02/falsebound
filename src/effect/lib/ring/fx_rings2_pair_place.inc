@@ -1,7 +1,7 @@
 /*
  * Places one group of 2 concentric circles of 17 points (as x and z): the origin is the scratch's end point
  * (+4), the radius is `radius` * tab[idx] / 16384, the second circle is outer_scale times larger (its radius is stored)
- * and both are scaled by the odd-frame factor; the point angle is the point index in sixteenths of a turn, advanced by
+ * and both are scaled by the odd-frame factor. The point angle is the point index in sixteenths of a turn, advanced by
  * a phase angle on odd frames.
  */
 typedef struct FxRings2PairWork {

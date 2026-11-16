@@ -18,8 +18,8 @@ static inline void fx_z110_burst_reset(FxZ110Work* w)
 
 /*
  * Start state of z110 (fn_27_7C4): fx_slf_init (fxslf.h) for z110's sets: textures 1, 0x25, 0x24, 0x17 (the result is 5
- * when one is missing, else 0); progress i * -(lag * 0x4000 / 32 + 0x4000) / 32 for the 32 orbiting sprites and the
- * 32 strands, -i * 0x4000 / 48 for the streams and / 10 for the discs; blue ring and disc colours, the light off in
+ * when one is missing, else 0). Progress i * -(lag * 0x4000 / 32 + 0x4000) / 32 for the 32 orbiting sprites and the
+ * 32 strands, -i * 0x4000 / 48 for the streams and / 10 for the discs. Blue ring and disc colours, the light off in
  * slot 3, type 4.
  */
 static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)

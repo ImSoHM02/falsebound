@@ -11,7 +11,7 @@
  * and the orbit-and-sphere init. Each frame takes the first target attachment point and the attachment point of the
  * second mask, scales their difference by t / 65536, runs the orbit-and-sphere burst from the start and the flares
  * from frame 0x19 (their alphas: the fade times the quad alpha, dimmed over the last quarter of its progress), and
- * pushes the stages of both at fixed frames; it finishes when both stages reach 0x10000 and gives up after 300 frames.
+ * pushes the stages of both at fixed frames. It finishes when both stages reach 0x10000 and gives up after 300 frames.
  */
 #include "effect/lib/flare/fx_flare_step_n1.inc"
 

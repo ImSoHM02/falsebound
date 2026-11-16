@@ -3,7 +3,7 @@
 /*
  * Start state of the double 256 cloud (z111 and three more modules): loads two textures (the result is 5 when one is
  * missing, else 0), resets the controller's scale and fills both clouds: the progress of mote i is -i * 0x4000 / 256
- * (they follow each other), the lap counters are 0; the rest are the clouds' own constants (rates, sizes, colours).
+ * (they follow each other), the lap counters are 0. The rest are the clouds' own constants (rates, sizes, colours).
  */
 static s32 fx_dual256_init_p3(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
 {

@@ -1,6 +1,6 @@
 /*
  * Draws b105's sparks as turned squares of tex[0] (the fx_volley_trail_draw shape): a spark is drawn while its
- * progress is strictly between 0 and 0x4000; its angle is frame x sspin + row x 0x5368 + column x 0x6856. The
+ * progress is strictly between 0 and 0x4000. Its angle is frame x sspin + row x 0x5368 + column x 0x6856. The
  * projection goes through the vertex of a one-vertex prim that is set up and never drawn.
  */
 static void fx_b105_sparks_draw(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)

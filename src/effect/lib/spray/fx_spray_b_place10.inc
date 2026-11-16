@@ -1,9 +1,9 @@
 /*
  * Places the ten sprite groups of part B of the spray effects (b004 family), ten sprites each: group i has the
- * progress prog10[i] (clamped to 0..0x4000) and a lap count that turns its two angle seeds; its centre is on a
+ * progress prog10[i] (clamped to 0..0x4000) and a lap count that turns its two angle seeds. Its centre is on a
  * sphere round the effect centre (radius k94 + |cen_amp sin(progress)|) and its ten sprites lie on a second sphere
  * round that centre (radius k94 + |cen_amp k98 sin(progress)|, angles from a running pair of seeds). The glow size
- * is size_base + size_grow progress / 16384 + |0.3 size_grow sin(angle)|; both alphas ramp up over the first eighth of
+ * is size_base + size_grow progress / 16384 + |0.3 size_grow sin(angle)|. Both alphas ramp up over the first eighth of
  * the progress and fade over the last half (the second one over the last three quarters).
  */
 static void fx_spray_b_place10(void* unused, FxSprayB* w, FxSprayScratchB* s)

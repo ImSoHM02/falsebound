@@ -1,7 +1,7 @@
 /*
  * Start state of the orbit-and-sphere burst (z299 and z257, fn_50_CD8): five textures, 16 orbiting streams (two sets of
  * 11 points, fx_orbit16_place), 24 streams of the second kind (fx_orbit24_place), the sphere and the band ring. The
- * work area (+0x30C of the controller) is the same for all the bodies of the family; each body names the fields it
+ * work area (+0x30C of the controller) is the same for all the bodies of the family. Each body names the fields it
  * touches in its own view (see fx_orbit16_place, fx_orbit24_place, fx_sphere13_place, fx_sphere13_draw,
  * fx_scrband2_draw).
  */

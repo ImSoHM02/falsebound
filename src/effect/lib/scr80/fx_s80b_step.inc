@@ -1,7 +1,7 @@
 /*
  * One frame of b027's second part: takes the host's destination, places and draws the rising column, raises it by
  * rise_rate (to 0x4000) and advances every sprite of the rings that have started (a sprite that passes 0x4000 starts
- * over and is placed anew until the stage reaches 0xFFFF, then it is counted); from stage 1 the ring B timers run the
+ * over and is placed anew until the stage reaches 0xFFFF, then it is counted). From stage 1 the ring B timers run the
  * same way until stage 2. When all 160 column sprites and all 240 timers are over the stage becomes 0x10000.
  */
 static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)

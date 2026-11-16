@@ -2,9 +2,9 @@
  * One frame of the duet family (template; the module's thin wrapper defines DUET_STEP, its name, and DUET_PAIRS_DRAW,
  * the module's copy of the spark-pair draw). Every shot is aimed at the target as in the volley step (fx_volley_aim,
  * fx_beam_mtx). Then the streaks (until stage 0xFFFE), the motes, the discs and the rings are placed and drawn, and
- * from stage 5 the impact's sparks and orbs too; the point light at the target rises while the impact runs and fades
+ * from stage 5 the impact's sparks and orbs too. The point light at the target rises while the impact runs and fades
  * when it ends. A mote that arrives at 0x4000 restarts at its shot's start point while the shot's streak stage is below
- * 10; after that it restarts as a kind-1 mote until the stage reaches 0xFFFF and is counted afterwards. A ring restarts
+ * 10. After that it restarts as a kind-1 mote until the stage reaches 0xFFFF and is counted afterwards. A ring restarts
  * at its shot's disc unless the shot is over. When the motes and either the sparks or the orbs are over the stage
  * becomes 0x10000.
  */

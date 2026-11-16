@@ -1,5 +1,5 @@
 /*
- * Places the 128 motes of the b001 family's burst: mote i has the progress prog[i] (clamped to 0..0x4000); the
+ * Places the 128 motes of the b001 family's burst: mote i has the progress prog[i] (clamped to 0..0x4000). The
  * point is on a sphere around the work-area origin (radius `radius` * sin(progress), two angle seeds advancing by
  * fixed steps per mote), the glow size is size_base + (size_swing + size_wobble * sin(seed)) * sin(progress), and the
  * two alphas fade in and out over the progress.

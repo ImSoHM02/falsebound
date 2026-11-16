@@ -1,7 +1,7 @@
 /* Same code as fx_fnfl_rings_draw, with other field offsets and constants. */
 /*
  * Draws the two fans of the funnel-and-flare effect's rings (fx_funnel_rings2_r2 placed the tables) with the view
- * matrix kept in the work area (+0x14); as fx_rings2_draw (b000's funnel) but only the first fan is drawn while
+ * matrix kept in the work area (+0x14). As fx_rings2_draw (b000's funnel) but only the first fan is drawn while
  * the effect still moves along its path (idx + 1 < npts from stage 5), and the second fan's depth is reduced by
  * its second radius itself (not three times it).
  */

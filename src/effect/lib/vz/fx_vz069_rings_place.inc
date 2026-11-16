@@ -1,7 +1,7 @@
 /*
  * Places z069's first ring set (fx_orbrings16_place with 16 rings of 12 orbs): ring i has
  * the progress rings16[i] (clamped to 0..0x4000), the centre offset drift_r * drift_prog / 16384 in the direction
- * drift_ang + twist * progress / 16384; orb j sits at the angle spin16 * frame +
+ * drift_ang + twist * progress / 16384. Orb j sits at the angle spin16 * frame +
  * j / 12 of a turn on the radius r16[0] + progress * (r16[1] + |r16[2] * sin(seed)|) / 16384, at the height
  * rise * progress / 16384, with the size s16k[0] + progress * (s16k[1] + |s16k[2] * sin(seed)|) / 16384 (the seed
  * advances by 0x5853 per orb). The ring alpha is col16[3] * level / 16384 until the progress reaches 0x3000, then

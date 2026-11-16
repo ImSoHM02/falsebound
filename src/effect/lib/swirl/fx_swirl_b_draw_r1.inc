@@ -2,7 +2,7 @@
 /*
  * Draws the points of the 32 B rings of the swirl whose progress is in (0, 0x4000): every point is a textured
  * square (one of three cells of the texture, by point and ring number), moved to view space, turned by an
- * angle that grows with the point and ring number, of the point's glow size and the ring colour; the
+ * angle that grows with the point and ring number, of the point's glow size and the ring colour. The
  * depth is shifted by zoff and zoff2.
  */
 typedef struct FxSwirlBDrawR1Work {

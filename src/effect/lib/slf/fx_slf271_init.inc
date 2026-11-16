@@ -20,7 +20,7 @@ static inline void fx_slf271_burst_reset(FxSlf271Work* w)
  * Start state of effect z271 (fn_45_578; fx_slf_init with z271's sets and constants): loads four textures (1, 0x25,
  * 0x24, 0x17 of kind 4; the result is 5 when one is missing, else 0), sets the scale of the controller and fills the
  * sets: the progress of item i of a set of n is i * -(lag * k + 0x4000) / n (k = 32 for the orbiting streams, 6 for
- * set S, 64 with 0x8000 for the strands) and -i * 0x4000 / 12 for the discs; the lap counters are 0, and the rest are
+ * set S, 64 with 0x8000 for the strands) and -i * 0x4000 / 12 for the discs. The lap counters are 0, and the rest are
  * the effect's own constants and the light (off, slot 3, type 4).
  */
 static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)

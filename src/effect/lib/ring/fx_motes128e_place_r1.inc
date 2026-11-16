@@ -1,7 +1,7 @@
 /* Same code as fx_motes128e_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b035 family's fountain: mote i has the time left remain = 0x4000 - progress (progress
- * clamped to 0..0x4000); the radius is `radius` * (1 - cos(remain)), the point is on the sphere round the scratch's
+ * clamped to 0..0x4000). The radius is `radius` * (1 - cos(remain)), the point is on the sphere round the scratch's
  * origin (+4) with two angle seeds that advance by fixed steps per mote, the glow size is size_base + sin(remain) *
  * (size_swing + size_wobble * sin(seed) + size_wobble2 * sin(seed + wobble_phase)) and the alpha fades over the second
  * half of r. While flicker is set, odd frames make the glow 1.2 times larger and the alpha 0.7 times.

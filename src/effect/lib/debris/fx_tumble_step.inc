@@ -1,7 +1,7 @@
 /*
  * Moves and draws a pool of tumbling flat sprites (FxTumble, 0x28 bytes; b177, b180, z180): like fx_bounce_step
  * without the ground and the texture pointer. Flag 0x02 scales the step by a cosine wave over the sprite's life,
- * flag 0x04 pulls it down by 0.5 a frame; the texture is built-in texture 1 (flag 0x01) or 2 (repeated twice), the
+ * flag 0x04 pulls it down by 0.5 a frame. The texture is built-in texture 1 (flag 0x01) or 2 (repeated twice), the
  * sprite fades over its last 16 frames unless flag 0x40 is set, bits 4..5 rotate the corners and flag 0x80 sorts it at
  * depth 1.
  */

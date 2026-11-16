@@ -1,7 +1,7 @@
 /*
  * Start state of a path stream: loads three sprite textures (the result is 5 when one is missing, else 0), takes
  * the target's start and end points, and fills the rings: the progress of mote i of ring A is -i * 0x4000 / 128,
- * of sprite k of ring B -k * 0x4000 / 24 and of sprite m of ring C -m * 0x4000 / 10 (they follow each other); the
+ * of sprite k of ring B -k * 0x4000 / 24 and of sprite m of ring C -m * 0x4000 / 10 (they follow each other). The
  * rest are the effect's own constants (rates, radii, sprite sizes, colours).
  */
 static s32 fx_path_init(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)

@@ -1,6 +1,6 @@
 /*
  * Places b105's 12 x 16 sparks round the target's foot point: each row turns at its own angle, the radius is the
- * cone's base (pulsing with the row angle) plus `swob` x sin(progress); the spark rises to `shgt` over its progress and
+ * cone's base (pulsing with the row angle) plus `swob` x sin(progress). The spark rises to `shgt` over its progress and
  * wobbles on a small circle (0.6 x the radius, 0.3 x the height). The size grows with the progress and pulses; the
  * alpha fades in over the first 0x800, holds until 0x2000 and fades out until 0x4000.
  */

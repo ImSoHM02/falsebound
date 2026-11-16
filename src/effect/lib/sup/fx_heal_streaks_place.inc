@@ -1,7 +1,7 @@
 /*
  * Places the 32 streaks of the healing aura (z273, fn_46_25AC): streak i is two points on the circle of radius
  * `srad + |swob * sin(..)|` at its own angle, the upper at the height `sheight * sin(progress)` and the lower `slen` of
- * progress behind it (both clamped to 0..0x4000); its size is `ssize + |swsize * sin(..)|`, its alpha the streak
+ * progress behind it (both clamped to 0..0x4000). Its size is `ssize + |swsize * sin(..)|`, its alpha the streak
  * colour's alpha fading over the second half. (Both branches of the point test are the same code.)
  */
 static void fx_heal_streaks_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)

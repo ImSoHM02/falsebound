@@ -1,6 +1,6 @@
 /*
  * The model shells of b009's model-chain effect (see fx_model8_draw): one pass only, over the outer grid, with
- * the quads' texture window taken from the screen copy at 0.6 of the full scale; the depth key of every quad is 0.
+ * the quads' texture window taken from the screen copy at 0.6 of the full scale. The depth key of every quad is 0.
  * The work area is the one fx_model8_mtx_r1 builds (matrices at +0x2198, progress at +0x25D0).
  */
 typedef struct FxModel8DrawR4Work {

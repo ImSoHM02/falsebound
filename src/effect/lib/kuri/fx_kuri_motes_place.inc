@@ -1,7 +1,7 @@
 /*
  * Places Kuriboh's 80 two-layer motes (z034, fn_12_316C): fx_motes128b_place for FxKuriWork without the origin (the
  * draws use the current target's matrix), plus a second point per mote at 1.2 times the first's radius on angles
- * 0x4358 further (layer 2); layer 1's alpha fades from 0x2200 as in fx_motes128b_place, layer 2's is full up to
+ * 0x4358 further (layer 2). Layer 1's alpha fades from 0x2200 as in fx_motes128b_place, layer 2's is full up to
  * 0x3000 and fades over the last quarter.
  */
 static void fx_kuri_motes_place(FxSlfCtl* unused, FxKuriWork* w, FxKuriScratch* s)

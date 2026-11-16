@@ -1,6 +1,6 @@
 /*
  * Places b023's 128 motes (fn_73_30AC; fx_motes128d_place_r1 at this work area's offsets): a mote whose progress has
- * not started takes attachment point i % 2 of the first target as its start; glow size size_m0 + sin(progress) *
+ * not started takes attachment point i % 2 of the first target as its start. Glow size size_m0 + sin(progress) *
  * (size_m1 + wob_m * sin(seed)), 1.4 times as big on odd ticks while `pulse` is set.
  */
 static void fx_scr23_motes_place(void* unused, FxScr23Top* w, FxScr23Scratch* s)

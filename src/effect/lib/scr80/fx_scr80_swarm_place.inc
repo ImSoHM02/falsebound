@@ -1,6 +1,6 @@
 /*
  * fx_swarm128b_place for the scr80 family (fields 0x80 further on): the 128-spark swarm with the sparks' origins reset
- * to a point in the scratch (offset 4); a per-spark flag widens the shell radius (radius_base + radius_grow *
+ * to a point in the scratch (offset 4). A per-spark flag widens the shell radius (radius_base + radius_grow *
  * flag_scale * sin instead of radius_base + radius_grow * sin) and doubles the base of the size wobble (2 size_grow
  * instead of size_grow).
  */

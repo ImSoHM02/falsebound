@@ -2,7 +2,7 @@
  * The picture that z008 cuts in two (fx_bgd_split_draw): every monster of the first target mask that is Swamp
  * Battleguard (model id 0x229) or Lava Battleguard (0xB) is drawn once with its own camera into a scissored half of the
  * screen (0x229 the upper half, 0xB the lower), lit by a white point light at the eye, posed at frame 109 (0x229) or
- * 66 (0xB) of animation set 3; then the screen is copied into texture slot 3 and cleared. The table holds the model
+ * 66 (0xB) of animation set 3. Then the screen is copied into texture slot 3 and cleared. The table holds the model
  * ids of four other effects of the same family; only row 1 is read.
  */
 static void fx_bgd_portrait_draw(void)

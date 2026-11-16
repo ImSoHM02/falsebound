@@ -2,7 +2,7 @@
  * Draws z069's 128 spark pairs (fx_pairs160_place_r2; fx_pairs160_draw without the prim_set_flag_bits calls, every
  * square submitted at sort key 0): spark i is drawn while its progress is inside (0, 0x4000), its first point as a
  * rotated textured square of its size (tex[2], spark_c1, blend mode 0 when +0x70 is 0, else 1), on odd sparks the
- * second point as a square 1.5 times as big (tex[4], spark_c2, blend mode 1); the angle is 0x48F0 per spark plus 0x850
+ * second point as a square 1.5 times as big (tex[4], spark_c2, blend mode 1). The angle is 0x48F0 per spark plus 0x850
  * per spark modulo 3, plus an angle base that nothing sets in the original (this C uses 0).
  */
 static void fx_vz069_pairs_draw(FxOrbView* view3d, FxVz069Work* w, FxVz069Scratch* s)

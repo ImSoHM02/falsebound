@@ -1,7 +1,7 @@
 /* b137's copy of fx_wave_table_draw_r1: b137's offsets, and the depth is always biased by the second radius. */
 /*
  * Draws the disc of the wave ring (fx_wave_table filled the two 17-entry sine/cosine tables): its centre
- * (center2) is moved to view space; the first radius is drawn as eight quads (the centre in colour 0 and the
+ * (center2) is moved to view space. The first radius is drawn as eight quads (the centre in colour 0 and the
  * rim in colour 1, three consecutive rim points per quad), the band between the two radii as sixteen quads
  * (colour 1 on the inner rim, nothing on the outer). The one-pass n loop is a loop over the bands between
  * consecutive rings (sin_tab[n], sin_tab[n + 1]; one band here); this copy always biases the depth.

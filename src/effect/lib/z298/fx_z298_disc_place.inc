@@ -1,5 +1,5 @@
 /*
- * Places z298's disc at the screen centre: two rings of 17 points (a full turn in sixteenths); the inner one has radius
+ * Places z298's disc at the screen centre: two rings of 17 points (a full turn in sixteenths). The inner one has radius
  * drad x dprog / 0x4000, the outer one dscale times that (its radius is kept in drad2). On odd frames both turn by
  * dphase and scale by dwob. The body is a library body for N discs instantiated for one (`drad2[1]`, the n loop).
  */

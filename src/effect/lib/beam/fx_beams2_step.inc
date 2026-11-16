@@ -1,7 +1,7 @@
 /*
  * Variant of fx_beams_step with its own colour fade and priority rules (same FxBeam entries): flag 0x04 selects
  * texture mode 0 instead of 2 and, in the fade-out, makes the alpha of the base colours (and of the tip) shrink
- * by itself; without it all four channels of the base colour shrink and the tip keeps its colour. Flag 0x80
+ * by itself. Without it all four channels of the base colour shrink and the tip keeps its colour. Flag 0x80
  * draws the triangles at priority 0 instead of by depth.
  */
 static s32 fx_beams2_step(FxBeam* beam, GfxOT* ot, s32 count)

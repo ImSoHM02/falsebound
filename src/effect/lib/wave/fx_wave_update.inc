@@ -3,7 +3,7 @@
  * two end points (the direction of the line between them as two angles, the matrix the draws use), runs all
  * the placement functions and all the draw functions on a scratch area on the stack, lights the scene,
  * then advances the effect's state: phase 0 grows the first disc, phase 1 the table, phase 2 the shape,
- * phase 4 and up the rings, shape rings and helices (counting how many of each have finished); with
+ * phase 4 and up the rings, shape rings and helices (counting how many of each have finished). With
  * `autop` negative the phase follows the host's frame counter, at 0xFFFF the effect closes (fading
  * everything out) and at 0x10000 it is done.
  */

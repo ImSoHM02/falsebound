@@ -2,7 +2,7 @@
  * Places z094's 64 two-layer motes: fx_kuri_motes_place for FxVkWork (z axis of the second point at turn_seed - 0x358
  * where Kuriboh has turn + 0x8358). From fx_motes128b_place without the origin (the
  * draws use the current target's matrix), plus a second point per mote at 1.2 times the first's radius on angles
- * 0x4358 further (layer 2); layer 1's alpha fades from 0x2200 as in fx_motes128b_place, layer 2's is full up to
+ * 0x4358 further (layer 2). Layer 1's alpha fades from 0x2200 as in fx_motes128b_place, layer 2's is full up to
  * 0x3000 and fades over the last quarter.
  */
 static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s)

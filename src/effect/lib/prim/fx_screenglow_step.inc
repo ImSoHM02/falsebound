@@ -1,6 +1,6 @@
 /*
  * Draws a pool of screen-space glows (FxScreenGlow, 0x20 bytes each): the screen is cut into four quads that meet in
- * the projected screen position of `pos`; the corner at that position has colour 1, the other vertices colour 2 (a
+ * the projected screen position of `pos`. The corner at that position has colour 1, the other vertices colour 2 (a
  * radial blend over the whole screen). Like fx_blur_step the texture coordinates are pulled in by `inset` towards
  * the projected position. Flag 0x01 fades the colour alpha out over the last 16 frames of life.
  */

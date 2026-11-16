@@ -1,9 +1,9 @@
 /*
  * One frame of a path stream. The end of the path moves along the corners of the path (bpos) by `t` / 0x4000 of
- * the current segment (once `moving` is set; nseg counts the segments that rings B and C already cover); the three
+ * the current segment (once `moving` is set; nseg counts the segments that rings B and C already cover). The three
  * rings are placed into the scratch (ring A: fx_motes128f_place_n1, rings B and C: fx_path_place_bc) and drawn, then
  * every sprite's progress advances by its ring's rate. While the effect runs (stage below 0xFFFE/0xFFFF) a sprite
- * that arrives at 0x4000 starts again; afterwards it stays at the end and is counted, and the counts decide when
+ * that arrives at 0x4000 starts again. Afterwards it stays at the end and is counted, and the counts decide when
  * ring A (128 sprites), ring B (24 per segment) and ring C (240 per segment) are over (sub 2, 3 and stage 0x10000).
  */
 static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)

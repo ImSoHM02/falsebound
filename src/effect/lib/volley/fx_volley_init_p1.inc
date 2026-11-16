@@ -2,7 +2,7 @@
  * Start state of the volley in b123: fx_volley_init (b128) with 4 shots instead of 12 and blue and white colours
  * instead of green ones. Loads five textures (the result is 5 when one is missing, else 0), sets the shots that
  * start one after the other (shot i at -i * 0x1800 / 4) and fills the progress tables of the trails
- * (-j * 0x4000 / 32), the sparks (-i * 0x4000 / 128) and the orbs (-i * 0x4000 / 96); the rest are the effect's own
+ * (-j * 0x4000 / 32), the sparks (-i * 0x4000 / 128) and the orbs (-i * 0x4000 / 96). The rest are the effect's own
  * constants (rates, radii, sizes, colours, the spark texture cell and the light).
  */
 static s32 fx_volley_init_p1(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)

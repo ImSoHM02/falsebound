@@ -1,7 +1,7 @@
 /*
  * Draws the bursts of the surge effects (placed by fx_surge_bursts_place) while their elements fly: each of the 16
  * ring sprites is a glow square (texture 1) in the ring colour, turned by an angle from its number (0x1850 per sprite,
- * 0x850 per number modulo 3) and rspin * frame, sorted by its depth minus its size; sprites whose number is not a
+ * 0x850 per number modulo 3) and rspin * frame, sorted by its depth minus its size. Sprites whose number is not a
  * multiple of 3 get a second square (blend mode 2) in the second ring colour scaled by the second alpha. Of each
  * burst's 96 strips only the first 16 are drawn: a strip (a cell of texture 2) between the two points of the strip,
  * size times 1 and 0.7 at the ends, fading towards the second point.

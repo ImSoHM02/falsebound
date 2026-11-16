@@ -23,7 +23,7 @@
  * fx_scr9_step at +0x30C. The start runs the init and, when it succeeds, sets the controller up and asks the first
  * target for two attachment points (both id 1) and the second for one. Each frame takes both end points, aims the
  * controller's line, runs the step from frame SC9_T_STEP on while the effect is not over, pushes the stage on at
- * fixed frames and closes the effect when the step has finished; it ends at frame SC9_END.
+ * fixed frames and closes the effect when the step has finished. It ends at frame SC9_END.
  */
 typedef struct FxScr9Main {
     /* 0x000 */ FxWaveCtl ctl;

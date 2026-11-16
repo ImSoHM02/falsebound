@@ -1,7 +1,7 @@
 /*
  * Draws the two cylinders of the swirl (fx_swirl_cyl_place) once the phase is above 0: 32 x 12 quads of the
  * outer cylinder, textured with the scrolling texture and coloured top (A) to bottom (B) with the first and
- * last ring fading out; then the same quads again sampling the screen copy (the coordinates come from the
+ * last ring fading out. Then the same quads again sampling the screen copy (the coordinates come from the
  * inner cylinder), tinted grey-blue. The deepest depth drawn is kept in zmax.
  */
 static void fx_swirl_cyl_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)

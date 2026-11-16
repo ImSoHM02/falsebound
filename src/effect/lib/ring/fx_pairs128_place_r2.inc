@@ -1,7 +1,7 @@
 /* Same code as fx_pairs128_place, with other field offsets and constants. */
 /*
  * Places the 128 spark pairs of the b001 family's burst: spark i has the progress prog[i] (a spark at 0 restarts
- * at the work area's source point); its two points are on a sphere round the start (radius `radius` * progress /
+ * at the work area's source point). Its two points are on a sphere round the start (radius `radius` * progress /
  * 16384, the second point 0xD00 of progress behind the first) on two angle seeds that advance by fixed steps per
  * spark, the glow size is size_base + sin(progress) * (size_swing + size_wobble * sin(seed)) and the alpha fades over
  * the second half (halved on odd frames while flicker is set).

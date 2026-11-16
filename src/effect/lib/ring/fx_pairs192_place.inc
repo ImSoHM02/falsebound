@@ -1,5 +1,5 @@
 /*
- * Places the 192 spark pairs of the b091 family: spark i has the progress prog[i] (clamped to 0..0x4000); its
+ * Places the 192 spark pairs of the b091 family: spark i has the progress prog[i] (clamped to 0..0x4000). Its
  * two points are on a sphere around the work-area position (radius `radius` * sin(progress), angles n * 0x2953 and
  * n * 0x6232 plus (n % 3) * 0x2556 and (n % 5) * 0x1235 with n = i + 7, the second point 0x1000 of progress behind
  * the first), the glow size is 1 and the alpha is full until the progress reaches 0x2000, then fades over the rest.

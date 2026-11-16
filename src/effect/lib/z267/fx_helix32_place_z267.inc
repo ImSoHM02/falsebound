@@ -2,7 +2,7 @@
 #include <effect/lib/fxz267.h>
 
 /*
- * The helix of z267 at the source end a: 32 points (see fx_helix64b_place), live from progress 0; the alpha and the
+ * The helix of z267 at the source end a: 32 points (see fx_helix64b_place), live from progress 0. The alpha and the
  * two size factors (scaled down by the helix fade) go to the scratch for fx_helix64b_draw_n1.
  */
 static void fx_helix32_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)

@@ -1,6 +1,6 @@
 /*
  * One frame of the grid effect of the b012 family: on the first frame all 128
- * motes start at the two host points; then the motes, the 24 rows and the grid
+ * motes start at the two host points. Then the motes, the 24 rows and the grid
  * points are placed and drawn, and every progress counter advances by its
  * rate. A counter that passes the end (0x4000) starts over while the effect
  * runs (mode below 0xFFFF; the grid counters while fewer than two phases are

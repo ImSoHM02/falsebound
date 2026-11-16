@@ -1,7 +1,7 @@
 /*
  * Draws the three rings of fx_rings3_place (z030 family): for every point whose progress is inside (0, 0x4000) each
  * ring draws one textured square at the point's view-space position, turned by an angle that depends on the point's
- * number (rings 0 and 1 add their own spin), of the ring's own colour and alpha; the third ring skips points with
+ * number (rings 0 and 1 add their own spin), of the ring's own colour and alpha. The third ring skips points with
  * alpha 0 and scales its colour by the alpha over the ring's maximum, like the second layer of fx_orbs3_draw.
  */
 typedef struct FxRings3DrawCfg {

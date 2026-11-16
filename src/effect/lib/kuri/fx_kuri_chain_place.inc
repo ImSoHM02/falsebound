@@ -1,7 +1,7 @@
 /*
  * Places the points of Kuriboh's chains (z034, fn_12_21BC): fx_chain_place for FxKuriWork, where chain i starts at
  * the source again while its first ring has not started (progress 0 or less) and runs to target point i mod nb.
- * Point j of chain i lies on the line from the chain's start to its target at the fraction prog / 0x4000; the
+ * Point j of chain i lies on the line from the chain's start to its target at the fraction prog / 0x4000. The
  * widths, their growth past the end and the colour fade are those of fx_chain_place.
  */
 static void fx_kuri_chain_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)

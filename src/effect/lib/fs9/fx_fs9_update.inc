@@ -1,10 +1,10 @@
 /*
  * One frame of z009's flames (work area at +0x30C of the controller): takes the targets' first-frame centre,
  * places and draws the four particle sets and advances their counters. Set C grows row by row (c_grow) and its
- * flames restart at 0x4000 until stage 0xFFFF; set A runs from stage 1 and restarts until stage 2; the target
+ * flames restart at 0x4000 until stage 0xFFFF. Set A runs from stage 1 and restarts until stage 2. The target
  * sparks B and D run from stage 3 (keeping the effect running until stage 0xFFFF) with a rate that grows by
  * accel per frame. From stage 0xFFFF (A: from 2) a counter that reaches 0x4000 stays there, and one that has not
- * started yet jumps to the end; once all four sets are over the stage becomes 0x10000 (done).
+ * started yet jumps to the end. Once all four sets are over the stage becomes 0x10000 (done).
  */
 static void fx_fs9_c_place(void* unused, FxFs9Work* w, FxFs9Scratch* s);
 static void fx_fs9_a_place(void* unused, FxFs9Work* w, FxFs9Scratch* s);

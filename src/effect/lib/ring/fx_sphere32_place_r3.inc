@@ -1,7 +1,7 @@
 /* Same code as fx_sphere32_place, with other field offsets and constants. */
 /*
  * Places the 32 points of a shell round the start point (like fx_sphere64_place): radius `radius` * progress / 16384
- * (1.2 times larger on even frames), two angle seeds that advance by fixed steps per point; while w->mode is
+ * (1.2 times larger on even frames), two angle seeds that advance by fixed steps per point. While w->mode is
  * negative the points lie on one circle instead (the second seed 0, the first the index in 32nds of a turn).
  * The shell's alpha and its two sizes (scaled by the time left) are copied for the draw.
  */

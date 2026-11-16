@@ -7,7 +7,7 @@
  * t / 65536, draws the halo round the first target's model while its stage is below 0x10000 (its four levels grow by
  * 0x100 a frame to 0x4000 in stage 1 and fall by 0x100 in stage 2, where a level below 0 jumps back to 0x4000 (as in
  * the original)), runs the update, and pushes the stages with the frame number: the halo 1 at once and 2 at frame
- * 0xC8; the main part 1 at 0x28, 2 at 0x32, 3 and 4 at 0x78, 5 at 0xA5 and 0xFFFF at 0xC8. It stops after 0x12C
+ * 0xC8. The main part 1 at 0x28, 2 at 0x32, 3 and 4 at 0x78, 5 at 0xA5 and 0xFFFF at 0xC8. It stops after 0x12C
  * frames or when the main part is over.
  */
 /*

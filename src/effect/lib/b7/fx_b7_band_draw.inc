@@ -1,6 +1,6 @@
 /*
  * Draws the bands of part A of the b007 family round each band origin while its progress is inside (0, 0x4000): four
- * passes of 32 quads; the first two join the innermost row to rows 1 and 2 (inner corners in colour bc0, outer in bc1),
+ * passes of 32 quads. The first two join the innermost row to rows 1 and 2 (inner corners in colour bc0, outer in bc1),
  * the last two join rows 1 and 2 to rows 3 and 4 in colour bc1 fading to alpha 0.
  */
 static void fx_b7_band_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)

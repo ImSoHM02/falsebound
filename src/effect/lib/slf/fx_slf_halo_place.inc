@@ -1,6 +1,6 @@
 /*
  * Places the four screen halo rings (z163, z181): each ring is the screen rectangle (320 x 240 at the screen plane,
- * z = -633) and a rectangle grown by grow * progress / 16384; the ring's alpha is the colour alpha scaled by its level.
+ * z = -633) and a rectangle grown by grow * progress / 16384. The ring's alpha is the colour alpha scaled by its level.
  */
 static void fx_slf_halo_place(void* unused, FxSlfHalo* w, FxSlfHaloScratch* s)
 {

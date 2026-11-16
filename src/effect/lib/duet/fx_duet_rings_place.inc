@@ -1,7 +1,7 @@
 /*
  * Places the two rings of every shot of the duet family (fx_volley_trail_place with two sprites per shot): ring j of
  * shot i drifts out of the point where the shot's disc was when the ring (re)started on a sphere whose radius grows
- * with its progress; its size grows with the progress and a wobble, its alpha fades over the second half. The angle
+ * with its progress. Its size grows with the progress and a wobble, its alpha fades over the second half. The angle
  * seeds run on through the rings of all the shots.
  */
 static void fx_duet_rings_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)

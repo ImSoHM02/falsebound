@@ -5,7 +5,7 @@
  * scratch area on the stack whose first words are the start point, the target, their difference and its length,
  * and advances the progress of every part. The stage grows one step at a time (set by the effect function): the
  * sprites start at stage 1, the tip sprites at 2, the first ring and the helix at 3, the bolts at 4, the sparks at
- * 5; at 0xFFFF everything fades out. The effect never lights the scene.
+ * 5. At 0xFFFF everything fades out. The effect never lights the scene.
  */
 struct FxMotes128cWork;
 struct FxMotes128cScratch;

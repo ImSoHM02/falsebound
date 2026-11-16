@@ -10,7 +10,7 @@
  * The effect function of the burst modules: the controller with the two end points and the three parts: P (FxBurstP,
  * +0x30C), Q (FxBurstQ, after P) and R (FxDual256Work, after Q). The start runs the three inits (their results are
  * ignored). Each frame updates the end points, runs part R and part P from the start, part Q once part P has reached
- * stage 4, and pushes the stages on at fixed frames; it ends when the last part is over, or after frame 250.
+ * stage 4, and pushes the stages on at fixed frames. It ends when the last part is over, or after frame 250.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

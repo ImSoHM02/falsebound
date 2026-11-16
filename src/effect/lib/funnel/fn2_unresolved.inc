@@ -1,7 +1,7 @@
 /*
  * The effect function of b002: the funnel of b000 (fn_unresolved.inc) with the first part following a path of three
  * points. The start sets three attachment points of the first target (0x30, 0x38, 0x42) and one of the second, then
- * runs the two inits; each frame re-asks the target for the three path points (for the first part until stage
+ * runs the two inits. Each frame re-asks the target for the three path points (for the first part until stage
  * 0xFFFE, for the second part while the first part's stage is below it) before the two updates run (only while
  * their stage is below 0x10000). The stage steps come at frames 0x14, 0x1E, 0x31, 0x37 (second init), 0x8C,
  * 0x96, 0xA0, 0xAA; the effect closes at 0xAF and ends after 0xC8 frames.

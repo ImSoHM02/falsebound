@@ -1,6 +1,6 @@
 /*
  * Draws the mesh of a funnel (fx_funnel_mesh placed the 9 x 9 grid) as 8 x 8 textured quads, scrolled with the
- * frame counter, coloured from colour 1 (row above) to colour 2; every quad is drawn twice, the second time with
+ * frame counter, coloured from colour 1 (row above) to colour 2. Every quad is drawn twice, the second time with
  * the texture mirrored. The view matrix is the one kept in the work area (+0x14); the depth[0] is pushed back by 10.
  */
 static void fx_fnband_draw(void* unused, FxFnBandDrawWork* w, FxFnScratch* s)

@@ -1,5 +1,5 @@
 /*
- * Draws the two spiralling bands of the rite (fx_rite_b_place): each band origin is moved to view space; the
+ * Draws the two spiralling bands of the rite (fx_rite_b_place): each band origin is moved to view space. The
  * first circle is drawn as eight quads (the origin in colour 1, the rim in colour 2), the ring between the two
  * circles as sixteen quads (colour 2 inside, nothing outside). The depth of the second band is biased by its
  * second radius.

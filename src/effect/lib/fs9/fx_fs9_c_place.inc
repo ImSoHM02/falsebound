@@ -1,7 +1,7 @@
 /*
  * Places z009's set C: row i starts at the point c_grow - i * 0x4000 / 16 (clamped to 0..0x4000) of the way along
- * the attacker's line p0 -> p1; a flame takes that point when it (re)starts, then drifts on a small sphere of
- * radius c_wob0 + c_wob1 * progress / 16384 (direction from two running seeds) and rises by 4 sin(progress); its
+ * the attacker's line p0 -> p1. A flame takes that point when it (re)starts, then drifts on a small sphere of
+ * radius c_wob0 + c_wob1 * progress / 16384 (direction from two running seeds) and rises by 4 sin(progress). Its
  * second layer is the same point raised by another 8 sin(progress). Sizes c_size0/c2_size0 + c_size1/c2_size1 *
  * progress / 16384; alphas c_col[3] / c2_col[3], fading over the second half of the progress.
  */

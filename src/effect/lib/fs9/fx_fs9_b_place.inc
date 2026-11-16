@@ -1,5 +1,5 @@
 /*
- * Places z009's target sparks B: 80 per target; spark j sits on a sphere round the target's attachment point with
+ * Places z009's target sparks B: 80 per target. Spark j sits on a sphere round the target's attachment point with
  * the radius b_rad * sin(progress) (direction from two running seeds), its size is sin(progress) * (b_size0 +
  * b_size1 * sin(seed)) (1.4 times that on odd frames while b_flash is set), its alpha b_col[3], fading over the
  * second half of the progress.

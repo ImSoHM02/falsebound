@@ -2,7 +2,7 @@
 /*
  * Places the 16 rings of 16 points of the swirl (ring C): point k of ring j lies on a circle round the axis at
  * the radius sin(progress) * (kc1 + |kc0 * sin(wobble_ang)|), at a height that adds a wave of the progress progress,
- * and is pushed in z by kc5 * sin(1.7 progress); the glow size is kc3 + |kc2 * sin(angle)|. The ring's alpha is full
+ * and is pushed in z by kc5 * sin(1.7 progress). The glow size is kc3 + |kc2 * sin(angle)|. The ring's alpha is full
  * until p reaches 0x3000, then fades out.
  */
 typedef struct FxSwirlCPlaceR1Work {

@@ -2,7 +2,7 @@
  * Draws z269's 96 spark pairs of fx_pairs160_place_r1 (fn_43_3820; fx_pairs160_draw with 96 sparks): spark i is drawn
  * while its progress is inside (0, 0x4000), its first point as a rotated textured square of its glow size (texture
  * +0x8, colour 1, blend mode 0), and on sparks whose index is not a multiple of 3 the second point as a square 1.5
- * times as big (texture +0x14, colour 2, blend mode 1); the angle is 0x48F0 per spark plus 0x850 per spark modulo 3.
+ * times as big (texture +0x14, colour 2, blend mode 1). The angle is 0x48F0 per spark plus 0x850 per spark modulo 3.
  * As in fx_pairs160_draw the original adds an angle base that nothing sets; this C uses 0.
  */
 static void fx_osb17_pairs_draw(FxOrbView* view3d, FxOsb17Work* w, FxOsb17Scratch* s)

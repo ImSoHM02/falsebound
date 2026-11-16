@@ -3,7 +3,7 @@
  * stages j, the base height is s->unit * rise / 16384 (rise = t84 for stage 0 and t7c
  * for stage 1, clamped to 0..0x4000), and the two circles of the stage get
  * radii k[j][i] * grow[j] / 16384 (grow clamped at 0; scaled by kodd on odd
- * frames); the tables hold radius * sin / cos for angle steps of 0x1000
+ * frames). The tables hold radius * sin / cos for angle steps of 0x1000
  * (shifted by phase on odd frames). The stage alphas are the work area's
  * two alphas scaled by `fade` / 16384.
  */

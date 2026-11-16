@@ -1,6 +1,6 @@
 /*
  * Positions of the sprites of rings B and C of a path stream. Ring B: 24 sprites round every corner of the path
- * (bpos[j]), each on a flattened shell whose radius grows with its progress; ring C: 10 sprites per ring B sprite
+ * (bpos[j]), each on a flattened shell whose radius grows with its progress. Ring C: 10 sprites per ring B sprite
  * that stay behind where the ring B sprite was when the sprite (re)started (org_c) and drift out of it by their own
  * progress. The angle seeds elev_seed and turn_seed run on through both rings. Sprite size and alpha follow the
  * progress.

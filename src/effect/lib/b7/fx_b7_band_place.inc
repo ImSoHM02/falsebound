@@ -1,6 +1,6 @@
 /*
  * The five-row bands of part A of the b007 family (fx_band2e_place for ten beams, five rows of 33 points): row j's
- * circle radius is the progress radius moved by one of two offsets; on odd frames the angles are turned by bspin. A
+ * circle radius is the progress radius moved by one of two offsets. On odd frames the angles are turned by bspin. A
  * band that has not started or has ended takes the source as its origin. Its two alphas fade out over the second half.
  */
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)

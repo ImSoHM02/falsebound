@@ -1,7 +1,7 @@
 /*
  * Places the 32 rings of the b078 family's band (17 points each, a lower and an upper edge): ring i has the
  * progress prog[i] (clamped to 0..0x4000), the radius radius_base + radius_grow * progress / 16384, the height rise *
- * progress / 16384, and the same centre offset as fx_orbrings16_place; the lower edge is the ring itself, the upper
+ * progress / 16384, and the same centre offset as fx_orbrings16_place. The lower edge is the ring itself, the upper
  * edge is the next ring's lower edge (the last ring wraps to the first) at the next ring's height, or the ring's own
  * points when the next ring has not started (a next ring ahead of this one counts one cycle back). The alpha of both
  * edges is amax * fade / 16384, fading over the last quarter of the progress; the first ring is invisible while

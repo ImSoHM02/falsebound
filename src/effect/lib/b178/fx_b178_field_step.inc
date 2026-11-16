@@ -1,6 +1,6 @@
 /*
  * Steps b178's field: the fade-in progress grows to 0x4000, every sprite's phase turns by 0x125 and its size pulses
- * between 400 and 800; the field alpha (famax read signed) follows the fade-in.
+ * between 400 and 800. The field alpha (famax read signed) follows the fade-in.
  */
 static void fx_b178_field_step(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {

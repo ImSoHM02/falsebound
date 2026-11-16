@@ -3,7 +3,7 @@
  * FxTrailScratch). Trail e has a progress value prog[e]; point k lags behind
  * it by k * step. The progress (clamped to 0..0x4000) drives the radius
  * (sin of progress + 90 degrees), a height wobble (sin of twice the
- * progress), and the fade-in of the alpha over the first half; the angles
+ * progress), and the fade-in of the alpha over the first half. The angles
  * advance by fixed steps per trail. live[e][k] is 0 for a point that has
  * reached the end of its path.
  */

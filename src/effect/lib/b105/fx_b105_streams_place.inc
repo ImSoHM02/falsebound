@@ -3,7 +3,7 @@
  * (progress below 0x4000) a point lies on the line from the stream's start to the target, pushed sideways by a wobble
  * whose radius grows and shrinks with the progress (8 + 3 sin of the stream's angle, plus a lift of 16 sin(2p));
  * after it the points coil round the target on a sphere whose radius grows to `coil` (1.5 x coil vertically) over
- * the next 0x8000, each stream turning at its own speed; the wobble fades out until 0x8000.
+ * the next 0x8000, each stream turning at its own speed. The wobble fades out until 0x8000.
  */
 static void fx_b105_streams_place(FxWaveCtl* ctl, B105Work* w, B105Scratch* s)
 {

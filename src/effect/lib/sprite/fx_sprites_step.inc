@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of billboard sprites (FxSprite, 0x28 bytes each).
- * A sprite waits `delay` frames, then lives `life` frames; its size grows by
+ * A sprite waits `delay` frames, then lives `life` frames. Its size grows by
  * size_rate and it drifts along vel with a wobble (sin/cos of its age) except
  * for type 2, which falls straight. The quad is drawn facing the camera,
  * tinted from the per-type table below, fading in over its last 16 frames
