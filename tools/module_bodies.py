@@ -460,7 +460,7 @@ SYNC_SKIP = frozenset({"z034", "z042", "z069", "z121", "z151", "z163", "z181", "
 def module_c_template(name: str, head: str) -> List[str]:
     lines = [
         # `--sync` turns each @text line into an #include once its body exists in src/effect/lib.
-        f"/* Effect module {name}: see effect/effect.h and docs/effect-lib.md."
+        f"/* Effect module {name} (effect/effect.h, docs/effect-lib.md)."
         " Each @text line is the function at that .text offset. */",
         "#include <effect/effect.h>",
         "#include <effect/lib/fxlib.h>",
