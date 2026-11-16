@@ -51,9 +51,7 @@ HSD_ObjAllocData* HSD_ChanGetAllocData(void)
 }
 
 #ifdef TARGET_PC
-/* PC: the u32 view of a GXColor is 0xRRGGBBAA only on the console; on a little-endian host the mask below selects
- * g, b and a (and never r), so a change of the red component alone was not seen and the cache kept a stale red.
- * Same behaviour, by component. */
+/* PC: compares by component (the console's u32 mask would select the wrong bytes on a little-endian host). */
 static bool CompareRGB(GXColor* c0, GXColor* c1)
 {
     return c0->r != c1->r || c0->g != c1->g || c0->b != c1->b;

@@ -20,8 +20,8 @@ void __destroy_global_chain(void)
     }
 }
 
-// Nothing in the DOL references this, the compiler emits calls to it for global C++ objects with destructors. It is still
-// in the final link, so it was kept alive some other way (here via the pragma, or alternatively config.yml force_active).
+// Nothing in the DOL calls this; the compiler emits calls to it for global C++ objects with destructors. It is still
+// in the final link, so something kept it alive (here the pragma; config.yml force_active would also do).
 #pragma force_active on
 void* __register_global_object(void* object, void* destructor, void* regmem)
 {

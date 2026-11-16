@@ -528,9 +528,7 @@ static void setupShapeAnimVtxDesc(HSD_PObj* pobj)
 }
 
 #ifdef TARGET_PC
-/* PC: a shape set's vertex and normal arrays stay big-endian in memory, as the
- * console's GPU (Aurora on the PC) reads vertex arrays, but the three
- * get_shape_*_xyz functions below read them on the CPU: they decode here. */
+/* PC: the get_shape_*_xyz functions read the big-endian vertex and normal arrays on the CPU, so they decode here. */
 static f32 shape_be_f32(const u8* p)
 {
     union {

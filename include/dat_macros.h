@@ -153,11 +153,7 @@
 
 #if defined(__clang__) && defined(DAT_ANNOTATIONS) && !defined(TARGET_PC)
 /** @name Aurora console GX
- * The DWARF build compiles aurora's headers in their console layout, like
- * the game's. Their console branch of GXVert.h lacks most of the vertex
- * functions its TARGET_PC branch declares; these fill them in.
- *
- * @todo Upstream to aurora's GXVert.h and remove.
+ * Vertex functions missing from the console branch of Aurora's GXVert.h (DWARF build).
  * @{
  */
 #include <dolphin/gx/GXVert.h>

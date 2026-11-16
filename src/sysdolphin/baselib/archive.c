@@ -6,12 +6,9 @@
 #include <dolphin/os.h>
 
 /*
- * PC note: the archive body is a file image with 32-bit pointer slots
- * (relocated in place by adding the body's address). That cannot hold a
- * 64-bit address, so the port rebuilds structs at load from the DAT_*
- * descriptors and doesn't use this relocation or HSD_ArchiveLocateExtern
- * (the archives on the disc have no externs). The casts below only make the
- * 32-bit truncation explicit.
+ * The archive body is a file image with 32-bit pointer slots, relocated in place by adding the body's address (the
+ * archives on the disc have no externs).
+ * PC: the slots cannot hold a 64-bit address (not used there); the casts make the truncation explicit.
  */
 static inline void Locate(HSD_Archive* archive)
 {
