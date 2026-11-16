@@ -117,7 +117,7 @@ typedef struct FxRiteScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
-    /* 0x0024 */ f32 k24;
+    /* 0x0024 */ f32 height;
     /* 0x0028 */ f32 k28;
     /* 0x002C */ u8 pad2c[0x34 - 0x2C];
     /* 0x0034 */ Vec ring_u[9][17];

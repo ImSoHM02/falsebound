@@ -35,7 +35,7 @@ static void fx_swirl_c_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
             radius = radius * (w->kc[1] + (f32)wobble);
             lift = w->kc[0] * math_sin(progress);
             s->ringC[j][k].x = radius * math_sin(angle);
-            s->ringC[j][k].y = s->k24 + (s->k28 + (lift * math_sin(wobble_ang) + w->kc[4] * math_sin(progress)));
+            s->ringC[j][k].y = s->base_y + (s->span_y + (lift * math_sin(wobble_ang) + w->kc[4] * math_sin(progress)));
             tilt_z = w->kc[5] * math_sin(tilt_ang);
             s->ringC[j][k].z = radius * math_sin(angle + 0x4000) - tilt_z;
             wobble_ang += 0x1853;

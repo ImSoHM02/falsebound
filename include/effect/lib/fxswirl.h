@@ -144,8 +144,8 @@ typedef struct FxSwirl4Scratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
-    /* 0x0024 */ f32 k24;          /* base height */
-    /* 0x0028 */ f32 k28;          /* height span */
+    /* 0x0024 */ f32 base_y;          /* base height */
+    /* 0x0028 */ f32 span_y;          /* height span */
     /* 0x002C */ u8 pad2c[0x38 - 0x2C];
     /* 0x0038 */ Vec cylA[17][13];
     /* 0x0A94 */ Vec cylB[17][13];
@@ -162,8 +162,8 @@ typedef struct FxSwirlScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
-    /* 0x0024 */ f32 k24;          /* base height */
-    /* 0x0028 */ f32 k28;          /* height span */
+    /* 0x0024 */ f32 base_y;          /* base height */
+    /* 0x0028 */ f32 span_y;          /* height span */
     /* 0x002C */ u8 pad2c[0x38 - 0x2C];
     /* 0x0038 */ Vec cylA[33][13];
     /* 0x1454 */ Vec cylB[33][13];

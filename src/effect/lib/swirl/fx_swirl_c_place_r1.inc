@@ -16,8 +16,8 @@ typedef struct FxSwirlCPlaceR1Work {
 
 typedef struct FxSwirlCPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x24];
-    /* 0x024 */ f32 k24;
-    /* 0x028 */ f32 k28;
+    /* 0x024 */ f32 base_y;
+    /* 0x028 */ f32 span_y;
     /* 0x02C */ u8 pad2C[0x34C4];
     /* 0x34F0 */ Vec ringC[16][16];
     /* 0x40F0 */ f32 sizeC[16][16];
@@ -55,7 +55,7 @@ static void fx_swirl_c_place_r1(void* unused, FxSwirlCPlaceR1Work* w, FxSwirlCPl
             radius = radius * (w->kc[1] + (f32)wobble);
             lift = w->kc[0] * math_sin(progress);
             s->ringC[j][k].x = radius * math_sin(angle);
-            s->ringC[j][k].y = s->k24 + (s->k28 + (lift * math_sin(wobble_ang) + w->kc[4] * math_sin(progress)));
+            s->ringC[j][k].y = s->base_y + (s->span_y + (lift * math_sin(wobble_ang) + w->kc[4] * math_sin(progress)));
             tilt_z = w->kc[5] * math_sin(tilt_ang);
             s->ringC[j][k].z = radius * math_sin(angle + 0x4000) - tilt_z;
             wobble_ang += 0x1853;

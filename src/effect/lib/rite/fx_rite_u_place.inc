@@ -20,7 +20,7 @@ static void fx_rite_u_place(void* unused, FxRiteWork* w, FxRiteScratch* s)
         progress = 0;
     }
     radius = w->radius_u;
-    height = (s->k24 * (f32)progress) / 16384.0f;
+    height = (s->height * (f32)progress) / 16384.0f;
     for (j = 0; j <= 8; j++) {
         ring_y = height * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {

@@ -24,9 +24,9 @@ static void fx_swirl_cyl_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
     if (phase_c < 0) {
         phase_c = 0;
     }
-    span = (s->k28 * (f32)phase_c) / 16384.0f;
+    span = (s->span_y * (f32)phase_c) / 16384.0f;
     for (j = 0; j <= 32; j++) {
-        ring_y = s->k24 + span * (f32)j / 32.0f;
+        ring_y = s->base_y + span * (f32)j / 32.0f;
         ring_ang = j * 0x18000;
         ring_ang = ring_ang / 32 + scroll;
         outer_r = w->cr + w->wob * math_sin(ring_ang);
