@@ -25,7 +25,7 @@ typedef struct FxSprayA {
     /* 0x03C */ s32 flags;
     /* 0x040 */ s32 frame;
     /* 0x044 */ s32 stage;           /* 0xFFFF starts the fade-out, 0x10000 means over */
-    /* 0x048 */ f32 k48;
+    /* 0x048 */ f32 lift;
     /* 0x04C */ f32 near_z;
     /* 0x050 */ Vec start[128];
     /* 0x650 */ Vec end[128];

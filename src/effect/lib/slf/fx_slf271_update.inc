@@ -220,16 +220,16 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     }
     if (w->stage >= 3) {
         if (w->stage < 0xFFFE) {
-            w->w928 += w->w92c;
-            if (w->w928 > 0x4000) {
-                w->w928 = 0x4000;
-                w->w930 = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->w928 = 0x4000;
-            w->w934 += w->w92c / 4;
-            if (0x4000 <= w->w934) {
-                w->w934 = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate / 4;
+            if (0x4000 <= w->burst_fade) {
+                w->burst_fade = 0x4000;
             }
         }
     }

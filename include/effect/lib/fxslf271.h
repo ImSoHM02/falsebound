@@ -49,7 +49,7 @@ typedef struct FxSlf271StrandsWork {
     /* 0x814 */ s32 laps_i[64];
     /* 0x914 */ s32 speed_i;
     /* 0x918 */ s32 rate_i;
-    /* 0x91C */ f32 k91c;
+    /* 0x91C */ f32 strand_r;
     /* 0x920 */ f32 width_i;
     /* 0x924 */ u8 col_i[4];
 } FxSlf271StrandsWork;
@@ -73,7 +73,7 @@ typedef struct FxSlf271DiscsWork {
     /* 0x084 */ u8 pad84[0x52C - 0x84];
     /* 0x52C */ Vec org[12];
     /* 0x5BC */ f32 r[12];
-    /* 0x5EC */ f32 k5ec;
+    /* 0x5EC */ f32 disc_scale;
     /* 0x5F0 */ s32 ph;
     /* 0x5F4 */ f32 amp;
     /* 0x5F8 */ s32 prog[12];
@@ -103,7 +103,7 @@ typedef struct FxSlf271Work {
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;   /* 4..5 while the effect runs, 0xFFFE/0xFFFF while it ends, 0x10000 when it is over */
     /* 0x028 */ s32 w28;
-    /* 0x02C */ f32 w2c;
+    /* 0x02C */ f32 size;
     /* 0x030 */ s32 fade;    /* grows to 0x4000 at the end, which finishes the effect */
     /* 0x034 */ s32 rate_end;
     /* 0x038 */ s32 w38;
@@ -161,16 +161,16 @@ typedef struct FxSlf271Work {
     /* 0x920 */ f32 width_i;
     /* 0x924 */ u8 col_i[4];
     /* the helix and wave block (nothing draws it in z271) */
-    /* 0x928 */ s32 w928;
-    /* 0x92C */ s32 w92c;
-    /* 0x930 */ s16 w930;
+    /* 0x928 */ s32 burst_prog;
+    /* 0x92C */ s32 burst_rate;
+    /* 0x930 */ s16 burst_full;
     /* 0x932 */ u8 pad932[2];
-    /* 0x934 */ s32 w934;
-    /* 0x938 */ s32 w938;
-    /* 0x93C */ f32 w93c;
+    /* 0x934 */ s32 burst_fade;
+    /* 0x938 */ s32 helix_spin;
+    /* 0x93C */ f32 burst_base_size;
     /* 0x940 */ f32 w940;
     /* 0x944 */ f32 w944;
-    /* 0x948 */ f32 w948;
+    /* 0x948 */ f32 burst_size;
     /* 0x94C */ s16 w94c[6];
     /* 0x958 */ u8 w958[4];
     /* 0x95C */ u8 w95c[4];
