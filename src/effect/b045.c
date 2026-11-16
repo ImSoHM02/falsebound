@@ -105,7 +105,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->done = 0x10000;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
     if (ctl->done != 0x10000) {

@@ -207,7 +207,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
     fx_shards_step(w->shards, ot, 200);
     fx_screenglow_step(&w->glow, ot, 1);
     if (w->frame >= 0x62 && w->frame < 0x82) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

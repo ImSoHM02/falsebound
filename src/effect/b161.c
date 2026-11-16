@@ -443,7 +443,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fx_screenglow_step(&w->glow, ot, 1);
     fx_blur_step(&w->blur, ot, 1);
     if (w->frame >= 0x68 && w->frame < 0x98) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

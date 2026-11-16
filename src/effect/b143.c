@@ -275,7 +275,7 @@ s32 _unresolved(u8* np, s32 cmd)
     fx_beams_step(w->beams, ot, 0x22);
     fx_loops_step(w->loops, ot, 0x20);
     if (w->frame >= 0x6E && w->frame < 0x90) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

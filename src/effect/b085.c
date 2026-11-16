@@ -902,7 +902,7 @@ int _unresolved(B085Work* w, int cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
     if (w->finished != 0x10000) {

@@ -65,6 +65,10 @@ enum {
 /* The entry function returns this when the effect is finished. */
 #define EFFECT_RESULT_DONE 5
 
+/* Other results are kept in EffectSlot.result; battle code reads them as the targets' hit reaction (battle_mon_anim): 1-3 start the
+   hit animation, and 3 while it plays holds it near frames 11-16 (the effect is still striking). */
+#define EFFECT_RESULT_HIT_HOLD 3
+
 /* One module entry, 12 bytes, 16 of them at the start of the state. */
 typedef struct EffectModule {
     /* 0x0 */ u16 kind;     /* 0 to 2 = archive kind, 3 = free */

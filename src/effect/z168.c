@@ -557,7 +557,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fx_hrp_glows_step(w->glows, ot, 0x3C);
     fx_hrp_hprisms_step(w->hprisms, ot, 0x28, &w->center);
     if (w->frame >= 0xD2 && w->frame < 0x182) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

@@ -295,7 +295,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fx_rings_step(w->rings, ot, 10);
     fx_coils_step(w->coils, ot, 20);
     if (w->frame >= 0x32 && w->frame < 0x68) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }
