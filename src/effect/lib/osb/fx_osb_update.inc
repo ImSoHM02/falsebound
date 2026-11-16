@@ -19,10 +19,10 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
 
     ot = gfx_get_ot();
     done = 0;
-    w->c44 = ctl->src;
-    w->c20 = ctl->p20;
+    w->src = ctl->src;
+    w->point2 = ctl->p20;
     if (w->stage < 0xFFFF) {
-        w->c14 = ctl->src;
+        w->center = ctl->src;
     }
     fx_orbit16_place(ctl, (struct FxOrbit16Work*)w, (struct FxOrbit16Scratch*)&sc);
     fx_sphere13_place(ctl, (struct FxSphere13Work*)w, (struct FxSphere13Scratch*)&sc);

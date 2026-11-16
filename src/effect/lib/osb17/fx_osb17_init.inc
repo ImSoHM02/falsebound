@@ -76,16 +76,16 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     }
     w->rate64 = 0x480;
     w->ksc64 = 80.0f;
-    w->f3d8 = 1.5f;
+    w->width64 = 1.5f;
     w->col64[0] = 0x80;
     w->col64[1] = 0x80;
     w->col64[2] = 0x80;
     w->amax64 = 0x60;
     w->band_prog = 0;
     w->band_rate = 0x400;
-    w->band_k6c = 16.0f;
-    w->band_k70 = 16.0f;
-    w->band_k70 = 2.0f;
+    w->band_radius = 16.0f;
+    w->band_outer_scale = 16.0f;
+    w->band_outer_scale = 2.0f;
     w->sc_a[0] = 0xB0;
     w->sc_a[1] = 0xB0;
     w->sc_a[2] = 0xFF;
@@ -94,8 +94,8 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     w->sc_b[1] = 0x40;
     w->sc_b[2] = 0xFF;
     w->sc_b[3] = 0x80;
-    w->band_k74 = 0x800;
-    w->band_k78 = 1.05f;
+    w->band_phase = 0x800;
+    w->band_amp = 1.05f;
     for (i = 0; i < 10; i++) {
         w->prog10[i] = (i * -0x4000) / 10;
     }
@@ -112,11 +112,11 @@ static s32 fx_osb17_init(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     }
     w->rate96 = 0x300;
     w->spin96 = 0x200;
-    w->k5d4 = 1.0f;
-    w->k5d8 = 64.0f;
+    w->radius_base = 1.0f;
+    w->radius_swing = 64.0f;
     w->k5dc = 4.0f;
-    w->k5e0 = 10.0f;
-    w->k5e4 = 8.0f;
+    w->size_base = 10.0f;
+    w->size_swing = 8.0f;
     w->k5e8 = 0.0f;
     w->c1[0] = 0x70;
     w->c1[1] = 0x80;
