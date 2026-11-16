@@ -1314,7 +1314,7 @@ void battle_update(void)
     /* The intro waits for the loads, every living monster's sound group and the models' fade-in. */
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
-            if (dvd_request_find(0, 1) != NULL) {
+            if (dvd_request_find(DVD_CAT_MODEL, 1) != NULL) {
                 return;
             }
             b->fl.go_pending = 1;
@@ -8578,7 +8578,7 @@ s32 battle_intro_update(void)
 {
     BattleState* b = &g_battle;
 
-    if (dvd_request_find(3, 1) != NULL) {
+    if (dvd_request_find(DVD_CAT_ASSET, 1) != NULL) {
         return 1;
     }
     if (b->intro_frame < 0x32) {

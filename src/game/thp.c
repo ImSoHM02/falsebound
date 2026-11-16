@@ -345,7 +345,7 @@ int movie_player_step(void)
     }
     switch (s->stage) {
     case 2:
-        if (dvd_request_find(5, 1) != NULL) {
+        if (dvd_request_find(DVD_CAT_MOVIE, 1) != NULL) {
             break;
         }
         s->stage++;
@@ -405,7 +405,7 @@ int movie_player_step(void)
         s->stage++;
         break;
     case 9:
-        if (dvd_request_find(5, 1) != NULL) {
+        if (dvd_request_find(DVD_CAT_MOVIE, 1) != NULL) {
             break;
         }
         s->stage++;

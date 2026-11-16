@@ -37,6 +37,11 @@
 #define DVD_ID_CATEGORY(id) ((s32)(id) >> 28)
 #define DVD_ID_CATEGORY_STREAM 5
 
+/* Categories (dvd_request_find / dvd_group_find with by_category set). */
+#define DVD_CAT_MODEL 0
+#define DVD_CAT_ASSET 3
+#define DVD_CAT_MOVIE DVD_ID_CATEGORY_STREAM
+
 /* Request id bases of the categories above. */
 #define DVD_ID_EFFECT 0x10000000
 #define DVD_ID_SOUND  0x20000000

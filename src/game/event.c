@@ -448,7 +448,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
             if (sel < 0 || sel == i) {
                 switch (i) {
                 case 0:
-                    if (dvd_request_find(0, 1) != NULL) {
+                    if (dvd_request_find(DVD_CAT_MODEL, 1) != NULL) {
                         busy = 1;
                     }
                     break;
@@ -458,7 +458,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
                 case 4:
                 case 5:
                 case 6:
-                    if (dvd_request_find(3, 1) != NULL) {
+                    if (dvd_request_find(DVD_CAT_ASSET, 1) != NULL) {
                         busy = 1;
                     }
                     break;

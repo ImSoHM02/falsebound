@@ -563,7 +563,7 @@ void hub_script_step(void)
     case SCRIPT_OP_WAIT: { /* w[0] == 0: wait for the loading to finish, else wait w[0] frames */
         HubCmd* c = g_hub_script.cmd;
         if (c->arg.w[0] == 0) {
-            if (dvd_request_find(3, 1) == 0) {
+            if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
                 g_hub_script.pc++;
             }
         } else {

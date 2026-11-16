@@ -1637,7 +1637,7 @@ void map_script_step(void)
     case SCRIPT_OP_WAIT:
         cmd = ctx->cmd;
         if (ARG_W(2) == 0) {
-            if (dvd_request_find(3, 1) == 0) {
+            if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
                 ctx->pc++;
             }
         } else {
@@ -2083,7 +2083,7 @@ void map_script_step(void)
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             return;
         }
-        if (dvd_request_find(3, 1) == 0) {
+        if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
             ctx->pc++;
             ctx->pc++;
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
@@ -2117,7 +2117,7 @@ void map_script_step(void)
             game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             return;
         }
-        if (dvd_request_find(3, 1) == 0 && dvd_request_find(0, 1) == 0) {
+        if (dvd_request_find(DVD_CAT_ASSET, 1) == 0 && dvd_request_find(DVD_CAT_MODEL, 1) == 0) {
             ctx->pc++;
             game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             return;
