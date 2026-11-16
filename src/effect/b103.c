@@ -82,7 +82,7 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_disc1b = { 0xC0, 0xC0, 0xC0, 0xFF };
     static GXColor c_light = { 0x60, 0xFF, 0x60, 0xFF };
     B103Work* w;
-    Vec va;
+    Vec tgt_pos;
     Vec src_front;
     Vec tgt_centre;
     Vec pts[2];
@@ -99,7 +99,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -161,9 +161,9 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x20:
         battle_model_front_point(w->source, &src_front);
-        battle_model_center(w->target, &va);
-        dx = src_front.x - va.x;
-        dz = src_front.z - va.z;
+        battle_model_center(w->target, &tgt_pos);
+        dx = src_front.x - tgt_pos.x;
+        dz = src_front.z - tgt_pos.z;
         len = fx_sqrtf(dx * dx + dz * dz);
         tmp_vec.x = fx_atan2(len, 0.0f);
         tmp_vec.y = fx_atan2(dx, dz);

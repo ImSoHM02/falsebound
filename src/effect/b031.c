@@ -57,7 +57,7 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxPb31Work* s = &w->s;
-    FxOrbSet* o = (FxOrbSet*)(s + 1);
+    FxOrbSet* orbs = (FxOrbSet*)(s + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
@@ -77,7 +77,7 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
         fx_set_target_joints2(0x33, 0x7B, 1);
         ret = fx_pb31_init((FxOrb64Ctl*)w, cmd, s);
         if (ret == 0) {
-            ret = fx_dual128_init_p2(&w->ctl, cmd, (FxDual128Work*)o);
+            ret = fx_dual128_init_p2(&w->ctl, cmd, (FxDual128Work*)orbs);
         }
         return ret;
     }
@@ -98,16 +98,16 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 10 && o->mode < 0x10000) {
+    if (w->ctl.frame >= 10 && orbs->mode < 0x10000) {
         battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
-        fx_orbs_step((FxOrbView*)w, cmd, o);
+        fx_orbs_step((FxOrbView*)w, cmd, orbs);
     }
     if (w->ctl.frame >= 0x3C && s->stage < 0x10000) {
         battle_model_attach_pos(tgt_model, 1, &w->ctl.src);
         fx_pb31_update((FxOrb64Ctl*)w, cmd, s);
     }
-    if (w->ctl.frame >= 0x6E && o->mode < 0xFFFF) {
-        o->mode = 0xFFFF;
+    if (w->ctl.frame >= 0x6E && orbs->mode < 0xFFFF) {
+        orbs->mode = 0xFFFF;
     }
     if (w->ctl.frame >= 0x6E && s->stage < 0xFFFE) {
         s->stage = 0xFFFE;

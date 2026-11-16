@@ -75,10 +75,10 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     B148Work* w;
     GfxOT* ot;
-    Vec va;
+    Vec tgt_centre;
     Vec src_front;
     Vec pts[2];
-    Vec rv2;
+    Vec tmp_vec2;
     Vec tmp_vec;
     Vec* p;
     Mtx m;
@@ -102,8 +102,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B148Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv2);
-        if (rv2.z >= 0.0f) {
+        battle_model_center(w->target, &tmp_vec2);
+        if (tmp_vec2.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -159,9 +159,9 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x24:
         battle_model_front_point(w->source, &src_front);
-        battle_model_center(w->target, &va);
-        dx = src_front.x - va.x;
-        dz = src_front.z - va.z;
+        battle_model_center(w->target, &tgt_centre);
+        dx = src_front.x - tgt_centre.x;
+        dz = src_front.z - tgt_centre.z;
         len = fx_sqrtf(dx * dx + dz * dz);
         tmp_vec.x = fx_atan2(len, 0.0f);
         tmp_vec.y = fx_atan2(dx, dz);
@@ -213,14 +213,14 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->discs[slot].dradius = 1.0f;
                 w->discs[slot].pos = *p;
             }
-            rv2.y = 0.0f;
-            rv2.x = 0.0f;
+            tmp_vec2.y = 0.0f;
+            tmp_vec2.x = 0.0f;
             if (k != 0) {
-                rv2.z = -0.523598790f * w->scale;
+                tmp_vec2.z = -0.523598790f * w->scale;
             } else {
-                rv2.z = 0.523598790f * w->scale;
+                tmp_vec2.z = 0.523598790f * w->scale;
             }
-            math_mtx_euler(m, &rv2);
+            math_mtx_euler(m, &tmp_vec2);
             for (i = 0; i < 80; i++) {
                 slot = fx_find_free_mote(w->motes, 160);
                 if (slot >= 0) {

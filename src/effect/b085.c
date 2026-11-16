@@ -841,7 +841,7 @@ int _unresolved(B085Work* w, int cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B085Fx* fx = &w->fx;
+    B085Fx* part = &w->fx;
     s32 tgt_model;
     s32 src_model;
     int i;
@@ -849,7 +849,7 @@ int _unresolved(B085Work* w, int cmd)
     Vec dir;
 
     if (cmd >= 0) {
-        fx_tr48_init_b085(w, cmd, fx);
+        fx_tr48_init_b085(w, cmd, part);
         w->finished = 0;
         w->running = 0;
         w->frame = 0;
@@ -880,20 +880,20 @@ int _unresolved(B085Work* w, int cmd)
     w->e.x = dir.x * w->spread / 65536.0f;
     w->e.y = dir.y * w->spread / 65536.0f;
     w->e.z = dir.z * w->spread / 65536.0f;
-    if (w->frame >= 0x2A && fx->stage < 0x10000) {
-        fx_tr48_step_b085(w, cmd, fx);
+    if (w->frame >= 0x2A && part->stage < 0x10000) {
+        fx_tr48_step_b085(w, cmd, part);
     }
     if (w->frame >= 0x64) {
         for (i = 0; i < 64; i++) {
-            if (fx->state[i] == 1) {
-                fx->state[i] = 2;
+            if (part->state[i] == 1) {
+                part->state[i] = 2;
             }
         }
     }
-    if (w->frame >= 0xA5 && fx->stage < 0xFFFF) {
-        fx->stage = 0xFFFF;
+    if (w->frame >= 0xA5 && part->stage < 0xFFFF) {
+        part->stage = 0xFFFF;
     }
-    if (fx->stage == 0x10000) {
+    if (part->stage == 0x10000) {
         w->finished = 0x10000;
     }
     w->frame = w->frame + 1;

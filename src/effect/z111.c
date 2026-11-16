@@ -49,17 +49,17 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxDPathWork* w;
-    FxDual256Work* o;
+    FxDual256Work* dual;
     Vec dir;
     s32 i;
     s32 ret;
 
     w = (FxDPathWork*)(ctl + 1);
-    o = (FxDual256Work*)(w + 1);
+    dual = (FxDual256Work*)(w + 1);
     if (cmd >= 0) {
         ret = fx_dpath_init(ctl, cmd, w);
         if (ret == 0) {
-            ret = fx_dual256_init(ctl, cmd, o);
+            ret = fx_dual256_init(ctl, cmd, dual);
         }
         if (ret == 0) {
             ret = fx_collect_targets_2_r4((FxTargets*)ctl, cmd);
@@ -71,9 +71,9 @@ s32 _unresolved(void* arg, s32 cmd)
     cam_get_billboard_mtx(ctl->base);
     effect_get_arg_c();
     effect_get_arg_b();
-    model_get_attach_pos(ctl->a[0], 0, &o->src[0]);
-    model_get_attach_pos(ctl->a[0], 1, &o->src[1]);
-    PSVECAdd(&o->src[0], &o->src[1], &ctl->src);
+    model_get_attach_pos(ctl->a[0], 0, &dual->src[0]);
+    model_get_attach_pos(ctl->a[0], 1, &dual->src[1]);
+    PSVECAdd(&dual->src[0], &dual->src[1], &ctl->src);
     ctl->src.x = ctl->src.x / 2.0f;
     ctl->src.y = ctl->src.y / 2.0f;
     ctl->src.z = ctl->src.z / 2.0f;
@@ -90,14 +90,14 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && o->stage < 0x10000) {
-        fx_dual256_step(ctl, cmd, o);
+    if (ctl->frame >= 0 && dual->stage < 0x10000) {
+        fx_dual256_step(ctl, cmd, dual);
     }
     if (ctl->frame >= 0x23 && w->stage < 0x10000) {
         fx_dpath_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x5A && o->stage < 0xFFFF) {
-        o->stage = 0xFFFF;
+    if (ctl->frame >= 0x5A && dual->stage < 0xFFFF) {
+        dual->stage = 0xFFFF;
     }
     if (ctl->frame >= 0x2D && w->moving_a == 0) {
         w->moving_a = 1;

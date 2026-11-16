@@ -78,7 +78,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec p0;
     Vec tgt_centre;
     Vec src_front;
-    Vec dv;
+    Vec step;
     GXColor col;
     s32 i;
     s32 j;
@@ -261,9 +261,9 @@ s32 _unresolved(void* arg, s32 cmd)
     if (w->frame < 0x3C) {
         battle_model_attach_pos(w->target, 0, &p0);
         battle_model_attach_pos(w->target, 1, &p1);
-        dv.x = (p1.x - p0.x) / 9.0f;
-        dv.y = (p1.y - p0.y) / 9.0f;
-        dv.z = (p1.z - p0.z) / 9.0f;
+        step.x = (p1.x - p0.x) / 9.0f;
+        step.y = (p1.y - p0.y) / 9.0f;
+        step.z = (p1.z - p0.z) / 9.0f;
         for (i = 0; i < 8; i++) {
             slot = fx_find_free_spinquad(&w->quads[i * 8], 8);
             if (slot >= 0) {
@@ -286,13 +286,13 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         for (i = 0; i < 64; i++) {
             k = i / 8 + 1;
-            w->quads[i].pos.x = w->jitter[i].x + (p0.x + dv.x * (f32)k);
-            w->quads[i].pos.y = w->jitter[i].y + (p0.y + dv.y * (f32)k);
-            w->quads[i].pos.z = w->jitter[i].z + (p0.z + dv.z * (f32)k);
+            w->quads[i].pos.x = w->jitter[i].x + (p0.x + step.x * (f32)k);
+            w->quads[i].pos.y = w->jitter[i].y + (p0.y + step.y * (f32)k);
+            w->quads[i].pos.z = w->jitter[i].z + (p0.z + step.z * (f32)k);
         }
-        w->discs[2].pos.x = p0.x + 5.0f * dv.x;
-        w->discs[2].pos.y = p0.y + 5.0f * dv.y;
-        w->discs[2].pos.z = p0.z + 5.0f * dv.z;
+        w->discs[2].pos.x = p0.x + 5.0f * step.x;
+        w->discs[2].pos.y = p0.y + 5.0f * step.y;
+        w->discs[2].pos.z = p0.z + 5.0f * step.z;
     }
     if (w->light.life == 0) {
         tick = 0;

@@ -81,7 +81,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();

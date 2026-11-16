@@ -70,7 +70,7 @@ s32 _unresolved(B081Work* w, s32 cmd)
     f32 dz;
     s32 i;
     s32 j;
-    s32 r;
+    s32 step_i;
     s32 tick;
     s32 slot;
     u8* noise_p;
@@ -248,10 +248,10 @@ s32 _unresolved(B081Work* w, s32 cmd)
                     w->debris[slot].size = 0.800000012f;
                     w->debris[slot].dsize = -0.0299999993f;
                     w->debris[slot].accel = 0.0f;
-                    r = (rand() >> 4) & 0xF;
-                    w->debris[slot].pos.x = w->pb.x + dx * (f32)r;
-                    w->debris[slot].pos.y = w->pb.y + dy * (f32)r;
-                    w->debris[slot].pos.z = w->pb.z + dz * (f32)r;
+                    step_i = (rand() >> 4) & 0xF;
+                    w->debris[slot].pos.x = w->pb.x + dx * (f32)step_i;
+                    w->debris[slot].pos.y = w->pb.y + dy * (f32)step_i;
+                    w->debris[slot].pos.z = w->pb.z + dz * (f32)step_i;
                     w->debris[slot].vel.x = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
                     w->debris[slot].vel.y = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
                     w->debris[slot].vel.z = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
