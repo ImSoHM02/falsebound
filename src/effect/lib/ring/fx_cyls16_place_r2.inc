@@ -16,7 +16,7 @@ typedef struct FxCyls16PlaceR2Work {
     /* 0x10C */ u8 pad10C[0x150];
     /* 0x25C */ s32 prog[16];
     /* 0x29C */ u8 pad29C[0x8];
-    /* 0x2A4 */ s32 k274;
+    /* 0x2A4 */ s32 turn_rate;
     /* 0x2A8 */ f32 radius;
     /* 0x2AC */ f32 height;
     /* 0x2B0 */ u8 pad2B0[0x3];
@@ -39,7 +39,7 @@ static void fx_cyls16_place_r2(void* unused, FxCyls16PlaceR2Work* w, FxCyls16Pla
     s32 angle;
     s32 progress;
     s32 turn_seed = 0x8533;
-    s32 turn_base = w->k274 * w->k60;
+    s32 turn_base = w->turn_rate * w->k60;
     f32 radius_hi;
     f32 top = 0.3f * w->radius;
     s32 alpha_full = (w->amax * w->fade) / 16384;

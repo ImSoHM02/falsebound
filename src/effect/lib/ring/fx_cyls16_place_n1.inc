@@ -16,7 +16,7 @@ typedef struct FxCyls16PlaceN1Work {
     /* 0x074 */ u8 pad74[0x398];
     /* 0x40C */ s32 prog[10];
     /* 0x434 */ u8 pad434[0x8];
-    /* 0x43C */ s32 k274;
+    /* 0x43C */ s32 turn_rate;
     /* 0x440 */ f32 radius;
     /* 0x444 */ f32 height;
     /* 0x448 */ u8 pad448[0x3];
@@ -39,7 +39,7 @@ static void fx_cyls16_place_n1(void* unused, FxCyls16PlaceN1Work* w, FxCyls16Pla
     s32 angle;
     s32 progress;
     s32 turn_seed = 0x8533;
-    s32 turn_base = w->k274 * w->k60;
+    s32 turn_base = w->turn_rate * w->k60;
     f32 radius_hi;
     f32 top = 0.3f * w->radius;
     s32 alpha_full = (w->amax * w->fade) / 16384;

@@ -15,7 +15,7 @@ typedef struct FxPairs160Work {
     /* 0x09C */ u8 pad9c[0x284 - 0x9C];
     /* 0x284 */ s32 prog[160];
     /* 0x504 */ u8 pad504[4];
-    /* 0x508 */ s32 k508;
+    /* 0x508 */ s32 turn_rate;
     /* 0x50C */ f32 radius_base;
     /* 0x510 */ f32 radius_swing;
     /* 0x514 */ u8 pad514[4];
@@ -40,7 +40,7 @@ static void fx_pairs160_place(void* unused, FxPairs160Work* w, FxPairs160Scratch
     s32 i;
     s32 remain;
     s32 turn_seed = 0x8352;
-    s32 turn_base = w->k508 * w->k60;
+    s32 turn_base = w->turn_rate * w->k60;
     s32 progress;
     s32 alpha_full = (w->amax * w->fade) / 16384;
     f32 grow;

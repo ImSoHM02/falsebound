@@ -78,9 +78,9 @@ static void fx_chain_step_b125(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
                 }
             }
         }
-        col.r = (w->lr * w->light_lv) / 16384;
-        col.g = (w->lg * w->light_lv) / 16384;
-        col.b = (w->lb * w->light_lv) / 16384;
+        col.r = (w->light_r * w->light_lv) / 16384;
+        col.g = (w->light_g * w->light_lv) / 16384;
+        col.b = (w->light_b * w->light_lv) / 16384;
         col.a = 0xFF;
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
