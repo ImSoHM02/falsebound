@@ -78,10 +78,10 @@ typedef struct FxVolleyWork {
     /* 0x2C48 */ s32 acc_o;
     /* 0x2C4C */ s32 o2c4c;
     /* 0x2C50 */ s32 spin_o;
-    /* 0x2C54 */ f32 o2c54;
-    /* 0x2C58 */ f32 o2c58;
-    /* 0x2C5C */ f32 o2c5c;
-    /* 0x2C60 */ f32 o2c60;
+    /* 0x2C54 */ f32 radius;
+    /* 0x2C58 */ f32 size_base;
+    /* 0x2C5C */ f32 size_swing;
+    /* 0x2C60 */ f32 size_wobble;
     /* 0x2C64 */ u8 col_o1[4];
     /* 0x2C68 */ u8 col_o2[4];
     /* the light */

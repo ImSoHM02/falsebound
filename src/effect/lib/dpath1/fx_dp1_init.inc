@@ -56,7 +56,7 @@ static s32 fx_dp1_init(FxWaveCtl* ctl, s32 unused, FxDP1Work* w)
         w->prog_b[u] = ((s32)(u * -0x4000)) / 128;
         w->live_b[u] = 0;
     }
-    w->f1980 = 0.0f;
+    w->flicker = 0.0f;
     w->col_b[0] = 0x80;
     w->col_b[1] = 0x80;
     w->col_b[2] = 0x80;
@@ -64,13 +64,13 @@ static s32 fx_dp1_init(FxWaveCtl* ctl, s32 unused, FxDP1Work* w)
     w->rate_b = 0x313;
     w->step_b = 0;
     w->w198c = 0x152;
-    w->w1990 = 0x200;
-    w->f1994 = 32.0f;
-    w->f1998 = 4.0f;
-    w->f199c = 10.0f;
-    w->f19a0 = 3.0f;
-    w->f19a8 = 128.0f;
-    w->f19ac = 32.0f;
+    w->orbs256_spin = 0x200;
+    w->radius = 32.0f;
+    w->size_base = 4.0f;
+    w->size_swing = 10.0f;
+    w->size_wobble = 3.0f;
+    w->orbs256_tex_w = 128.0f;
+    w->orbs256_tex_h = 32.0f;
     w->atlas_b[0] = 0x40;
     w->atlas_b[1] = 0;
     w->atlas_b[2] = 0x20;
@@ -86,7 +86,7 @@ static s32 fx_dp1_init(FxWaveCtl* ctl, s32 unused, FxDP1Work* w)
     w->rate_c = 0x283;
     w->step_c = 0;
     w->w2bc0 = 0x152;
-    w->w2bc4 = 0;
+    w->orbs_spin = 0;
     w->c0 = 32.0f;
     w->c1 = 2.0f;
     w->c2 = 1.0f;

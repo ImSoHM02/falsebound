@@ -32,10 +32,10 @@ typedef struct FxSprayA {
     /* 0xC50 */ s32 prog[128];
     /* 0xE50 */ s32 rate;
     /* 0xE54 */ s32 rate_sin;
-    /* 0xE58 */ f32 kE58;
-    /* 0xE5C */ f32 kE5C;
-    /* 0xE60 */ f32 kE60;
-    /* 0xE64 */ f32 kE64;
+    /* 0xE58 */ f32 wobble_grow;
+    /* 0xE5C */ f32 wobble_radius;
+    /* 0xE60 */ f32 size_swing;
+    /* 0xE64 */ f32 size_base;
     /* 0xE68 */ s16 atlas[6];        /* width, height, first cell u, v, cell width, height (texels) */
     /* 0xE74 */ u8 col[3];
     /* 0xE77 */ u8 amax1;
@@ -101,8 +101,8 @@ typedef struct FxSprayB {
     /* 0x0A4 */ s32 prog6[6];
     /* 0x0BC */ s32 lap6[6];
     /* 0x0D4 */ s32 rate6;
-    /* 0x0D8 */ f32 kD8;
-    /* 0x0DC */ f32 kDC;
+    /* 0x0D8 */ f32 radius;
+    /* 0x0DC */ f32 half_width;
     /* 0x0E0 */ u8 col6a[3];
     /* 0x0E3 */ u8 col6b[3];
     /* 0x0E6 */ u8 amax6;
@@ -110,7 +110,7 @@ typedef struct FxSprayB {
     /* 0x0E8 */ s32 prog96[96];
     /* 0x268 */ s32 lap96[96];
     /* 0x3E8 */ s32 rate96;
-    /* 0x3EC */ f32 k3EC;
+    /* 0x3EC */ f32 radius_grow;
     /* 0x3F0 */ f32 wd;
     /* 0x3F4 */ u8 ca[3];
     /* 0x3F7 */ u8 cb[3];

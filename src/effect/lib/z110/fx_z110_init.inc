@@ -74,9 +74,9 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->grow_r1 = 0;
     w->grow_r2 = 0;
     w->rate_r = 0x200;
-    w->w464 = 6.0f;
+    w->radius = 6.0f;
     w->w468 = 12.0f;
-    w->w46c = 2.0f;
+    w->outer_scale = 2.0f;
     w->col_ra[0] = 0xDF;
     w->col_ra[1] = 0xEF;
     w->col_ra[2] = 0xFF;
@@ -85,8 +85,8 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->col_rb[1] = 0x20;
     w->col_rb[2] = 0xFF;
     w->col_rb[3] = 0x80;
-    w->w470 = 0x800;
-    w->w474 = 1.05f;
+    w->odd_base = 0x800;
+    w->odd_mul = 1.05f;
     for (j = 0; j < 10; j++) {
         w->prog_d[j] = ((s32)(j * -0x4000)) / 10;
         w->r_d[j] = 10.0f;
@@ -117,13 +117,13 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->col_i[2] = 0x80;
     w->col_i[3] = 0x60;
     w->burst_base_size = 30.0f;
-    w->w770 = 0.5f;
-    w->w774 = 1.0f;
+    w->width_a = 0.5f;
+    w->width_b = 1.0f;
     fx_z110_burst_reset(w);
-    w->w788[0] = 0x70;
-    w->w788[1] = 0x78;
-    w->w788[2] = 0x80;
-    w->w788[3] = 0x10;
+    w->col_a[0] = 0x70;
+    w->col_a[1] = 0x78;
+    w->col_a[2] = 0x80;
+    w->col_a[3] = 0x10;
     w->w78c[0] = 0x40;
     w->w78c[1] = 0xFF;
     w->w78c[3] = 0xFF;
@@ -146,7 +146,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->w79c[2] = 0x80;
     w->w790 = 80.0f;
     w->w794 = 8.0f;
-    w->w7a0 = 0x800;
+    w->phase2 = 0x800;
     w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;

@@ -86,16 +86,16 @@ typedef struct FxCh125Work {
     /* 0x2B98 */ s32 left;
     /* 0x2B9C */ s32 seed;
     /* 0x2BA0 */ f32 k2ba0;
-    /* 0x2BA4 */ f32 k2ba4;
-    /* 0x2BA8 */ f32 k2ba8;
-    /* 0x2BAC */ f32 k2bac;
+    /* 0x2BA4 */ f32 size_a;
+    /* 0x2BA8 */ f32 size_b;
+    /* 0x2BAC */ f32 radius;
     /* 0x2BB0 */ s16 h2bb0[6];
     /* 0x2BBC */ u8 ray_col[3];
     /* 0x2BBF */ u8 c2bbf[3];
     /* 0x2BC2 */ u8 sph_alpha;
     /* 0x2BC3 */ u8 sph_amax;
     /* 0x2BC4 */ u8 pad2bc4[0x2BF0 - 0x2BC4];
-    /* 0x2BF0 */ s32 k2bf0;
+    /* 0x2BF0 */ s32 tex_mode;
     /* 0x2BF4 */ Mtx mtx[8];          /* the model shells (fx_model8_mtx_r4) */
     /* 0x2D74 */ Vec morg[8];
     /* 0x2DD4 */ Vec inner[2][25];

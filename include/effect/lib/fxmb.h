@@ -28,14 +28,14 @@ typedef struct FxMbWork {
     /* 0x0058 */ f32 f58;
     /* 0x005C */ f32 f5c;
     /* 0x0060 */ u8 pad60[0x6C - 0x60];
-    /* 0x006C */ f32 f6c;
-    /* 0x0070 */ f32 f70;
-    /* 0x0074 */ s32 n74;
-    /* 0x0078 */ f32 f78;
+    /* 0x006C */ f32 band2b_radius;
+    /* 0x0070 */ f32 band2b_outer_scale;
+    /* 0x0074 */ s32 band2b_phase;
+    /* 0x0078 */ f32 band2b_amp;
     /* 0x007C */ s32 beam_prog;          /* end progress of the beam */
     /* 0x0080 */ s32 beam_rate;          /* its rate */
-    /* 0x0084 */ u8 col84[4];
-    /* 0x0088 */ u8 col88[4];
+    /* 0x0084 */ u8 centre_color[4];
+    /* 0x0088 */ u8 rim_color[4];
     /* 0x008C */ s32 mode;        /* non-zero: the shell uses the additive blend */
     /* 0x0090 */ Mtx view;         /* the controller's full matrix of this frame */
     /* 0x00C0 */ s32 band_prog;          /* progress of the first band */
@@ -57,40 +57,40 @@ typedef struct FxMbWork {
     /* 0x21F0 */ u8 shell_col[4];  /* the fourth byte is the largest alpha */
     /* 0x21F4 */ u8 ramp[17];      /* alpha of the 16 rings (and the one that closes them) */
     /* 0x2205 */ u8 pad2205[3];
-    /* 0x2208 */ s32 p64[64];
-    /* 0x2308 */ s32 l64[64];
+    /* 0x2208 */ s32 prog64[64];
+    /* 0x2308 */ s32 laps64[64];
     /* 0x2408 */ s32 stream_rate;
     /* 0x240C */ s32 stream_step;
-    /* 0x2410 */ f32 f2410;
-    /* 0x2414 */ f32 f2414;
-    /* 0x2418 */ u8 c2418[4];
+    /* 0x2410 */ f32 shell_radius;
+    /* 0x2414 */ f32 orbit64_width;
+    /* 0x2418 */ u8 orbit64_col[4];
     /* 0x241C */ s32 w241c;
-    /* 0x2420 */ s32 p128[128];
+    /* 0x2420 */ s32 motes128e_prog128[128];
     /* 0x2620 */ s16 l128[128];
-    /* 0x2720 */ f32 f2720;
+    /* 0x2720 */ f32 motes128e_flicker;
     /* 0x2724 */ s32 swarm_flag;
     /* 0x2728 */ s32 swarm_rate;
     /* 0x272C */ s32 swarm_step;
     /* 0x2730 */ s32 n2730;
-    /* 0x2734 */ s32 n2734;
-    /* 0x2738 */ f32 f2738;
+    /* 0x2734 */ s32 swarm128g_spin;
+    /* 0x2738 */ f32 motes128e_radius;
     /* 0x273C */ f32 band_bob;
-    /* 0x2740 */ f32 f2740;
-    /* 0x2744 */ f32 f2744;
-    /* 0x2748 */ f32 f2748;
+    /* 0x2740 */ f32 motes128e_size_base;
+    /* 0x2744 */ f32 motes128e_size_swing;
+    /* 0x2748 */ f32 motes128e_size_wobble;
     /* 0x274C */ s32 wobble_phase;
     /* 0x2750 */ s32 wobble_rate;
-    /* 0x2754 */ f32 f2754;
-    /* 0x2758 */ u8 b2758;
+    /* 0x2754 */ f32 motes128e_size_wobble2;
+    /* 0x2758 */ u8 swarm128g_col;
     /* 0x2759 */ u8 b2759;
     /* 0x275A */ u8 b275a;
     /* 0x275B */ u8 light;         /* current light level */
     /* 0x275C */ u8 light_max;
     /* 0x275D */ u8 light_rate;
     /* 0x275E */ u8 pad275e[2];
-    /* 0x2760 */ s32 n2760;
-    /* 0x2764 */ f32 f2764;
-    /* 0x2768 */ f32 f2768;
+    /* 0x2760 */ s32 swarm128g_ncell;
+    /* 0x2764 */ f32 swarm128g_tw;
+    /* 0x2768 */ f32 swarm128g_th;
     /* 0x276C */ s16 cx[8];        /* texture cells of the mote sprites: x0[4], y0[4] */
     /* 0x277C */ s16 cw[8];        /* and their widths and heights */
     /* 0x278C */ s32 n278c;

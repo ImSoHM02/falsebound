@@ -19,7 +19,7 @@ static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     ((FxWaveCtl*)ctl)->scale.y = 1.0f;
     ((FxWaveCtl*)ctl)->scale.z = 1.0f;
     w->stage = 0;
-    w->w10 = 0;
+    w->prog = 0;
     w->frame = 0;
     w->nbpos = 2;
     for (i = 0; i < 256; i++) {
@@ -34,12 +34,12 @@ static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     w->rate1 = 0x300;
     w->step1 = 0;
     w->w1294 = 0x152;
-    w->w1298 = 0x10;
+    w->orbs256_spin = 0x10;
     w->f129c = 12.0f;
     w->f12a4 = 6.0f;
     w->f12a0 = 3.0f;
-    w->f12ac = 128.0f;
-    w->f12b0 = 32.0f;
+    w->orbs256_tex_w = 128.0f;
+    w->orbs256_tex_h = 32.0f;
     w->atlas[0] = 0x40;
     w->atlas[1] = 0;
     w->atlas[2] = 0x20;
@@ -55,9 +55,9 @@ static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     w->rate2 = 0x300;
     w->step2 = 0;
     w->w24c4 = 0x152;
-    w->w24c8 = 0;
-    w->f24cc = 12.0f;
-    w->f24d4 = 3.0f;
-    w->f24d0 = 3.0f;
+    w->orbs_spin = 0;
+    w->radius_grow = 12.0f;
+    w->size_grow = 3.0f;
+    w->size_wobble = 3.0f;
     return ret;
 }

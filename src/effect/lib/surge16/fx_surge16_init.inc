@@ -103,10 +103,10 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w)
     w->gcol[1] = 0xFF;
     w->gcol[2] = 0x80;
     w->gamax = 0xFF;
-    w->k90 = 4.0f;
+    w->width = 4.0f;
     w->k94 = 2.0f;
-    w->k98 = 3.0f;
-    w->k9C = 1.2f;
+    w->glow_width = 3.0f;
+    w->flicker_scale = 1.2f;
     w->spinA0 = 0x7387;
     w->colA4[0] = 0;
     w->colA4[1] = 0xFF;

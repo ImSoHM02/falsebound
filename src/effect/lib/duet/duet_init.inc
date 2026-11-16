@@ -112,7 +112,7 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         w->prog_p[u] = ((s32)(u * -0x4000)) / 128;
         w->lap_p[u] = 0;
     }
-    w->f1e50 = 0.0f;
+    w->pairs128_flicker = 0.0f;
     w->col_p[0] = DUET_I_COL_P0;
     w->col_p[1] = DUET_I_COL_P1;
     w->col_p[2] = 0xFF;
@@ -121,10 +121,10 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     w->acc_p = 0;
     w->p1e5c = 0x152;
     w->p1e60 = 0x200;
-    w->p1e64 = 48.0f;
-    w->p1e68 = 0.5f;
-    w->p1e6c = 1.5f;
-    w->p1e70 = 0.2f;
+    w->pairs128_radius = 48.0f;
+    w->pairs128_size_base = 0.5f;
+    w->pairs128_size_swing = 1.5f;
+    w->pairs128_size_wobble = 0.2f;
     w->tex_w = 128.0f;
     w->tex_h = 64.0f;
     w->cell[0] = 0x10;
@@ -147,10 +147,10 @@ static s32 DUET_INIT(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     w->acc_o = 0;
     w->o2550 = 0x152;
     w->spin_o = 0;
-    w->o2558 = 32.0f;
-    w->o255c = 6.0f;
-    w->o2560 = 20.0f;
-    w->o2564 = 2.0f;
+    w->motes96_radius = 32.0f;
+    w->motes96_size_base = 6.0f;
+    w->motes96_size_swing = 20.0f;
+    w->motes96_size_wobble = 2.0f;
     w->light_ph = 0;
     w->light_lv = 0;
     w->light_slot = 3;

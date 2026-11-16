@@ -32,14 +32,14 @@ typedef struct FxMzWork {
     /* 0x0D4 */ f32 fD4;
     /* 0x0D8 */ f32 fD8;
     /* 0x0DC */ Vec org;         /* copy of the scratch's origin (fx_band2b_place_r2 writes it) */
-    /* 0x0E8 */ f32 fE8;
-    /* 0x0EC */ f32 fEC;
-    /* 0x0F0 */ s32 nF0;
-    /* 0x0F4 */ f32 fF4;
+    /* 0x0E8 */ f32 band2b_radius;
+    /* 0x0EC */ f32 band2b_outer_scale;
+    /* 0x0F0 */ s32 band2b_phase;
+    /* 0x0F4 */ f32 band2b_amp;
     /* 0x0F8 */ s32 beam_prog;         /* progress of the band (grows from stage 1) */
     /* 0x0FC */ s32 beam_rate;
-    /* 0x100 */ u8 col100[4];
-    /* 0x104 */ u8 col104[4];
+    /* 0x100 */ u8 centre_color[4];
+    /* 0x104 */ u8 rim_color[4];
     /* 0x108 */ s32 mode;        /* non-zero: the shell uses the additive blend */
     /* 0x10C */ u8 pad10C[0x13C - 0x10C];
     /* 0x13C */ s32 band_prog;
@@ -61,40 +61,40 @@ typedef struct FxMzWork {
     /* 0x9EC */ u8 shell_col[4]; /* the fourth byte is the largest alpha */
     /* 0x9F0 */ u8 ramp[9];      /* alpha of the 8 rings (and the one that closes them) */
     /* 0x9F9 */ u8 pad9F9[3];
-    /* 0x9FC */ s32 p40[40];     /* progress of the 40 streams */
-    /* 0xA9C */ s32 l40[40];     /* their laps */
+    /* 0x9FC */ s32 prog40[40];     /* progress of the 40 streams */
+    /* 0xA9C */ s32 laps40[40];     /* their laps */
     /* 0xB3C */ s32 stream_rate;       /* rate of the streams */
     /* 0xB40 */ s32 stream_step;       /* step between the seven points of a stream */
-    /* 0xB44 */ f32 f2410;
-    /* 0xB48 */ f32 f2414;
-    /* 0xB4C */ u8 c2418[4];
+    /* 0xB44 */ f32 shell_radius;
+    /* 0xB48 */ f32 orbit64_width;
+    /* 0xB4C */ u8 orbit64_col[4];
     /* 0xB50 */ s32 w241c;
-    /* 0xB54 */ s32 p48[48];     /* progress of the 48 motes */
+    /* 0xB54 */ s32 motes128e_prog48[48];     /* progress of the 48 motes */
     /* 0xC14 */ s16 l48[48];
-    /* 0xC74 */ f32 f2720;
+    /* 0xC74 */ f32 motes128e_flicker;
     /* 0xC78 */ s32 swarm_flag;
     /* 0xC7C */ s32 swarm_rate;
     /* 0xC80 */ s32 swarm_step;
     /* 0xC84 */ s32 n2730;
-    /* 0xC88 */ s32 n2734;
-    /* 0xC8C */ f32 f2738;
+    /* 0xC88 */ s32 swarm128f_spin;
+    /* 0xC8C */ f32 motes128e_radius;
     /* 0xC90 */ f32 band_bob;
-    /* 0xC94 */ f32 f2740;
-    /* 0xC98 */ f32 f2744;
-    /* 0xC9C */ f32 f2748;
+    /* 0xC94 */ f32 motes128e_size_base;
+    /* 0xC98 */ f32 motes128e_size_swing;
+    /* 0xC9C */ f32 motes128e_size_wobble;
     /* 0xCA0 */ s32 wobble_phase;
     /* 0xCA4 */ s32 wobble_rate;
-    /* 0xCA8 */ f32 f2754;
-    /* 0xCAC */ u8 b2758;
+    /* 0xCA8 */ f32 motes128e_size_wobble2;
+    /* 0xCAC */ u8 swarm128f_col;
     /* 0xCAD */ u8 b2759;
     /* 0xCAE */ u8 b275a;
     /* 0xCAF */ u8 light;        /* current light level */
     /* 0xCB0 */ u8 light_max;
     /* 0xCB1 */ u8 light_rate;
     /* 0xCB2 */ u8 padCB2[2];
-    /* 0xCB4 */ s32 n2760;
-    /* 0xCB8 */ f32 f2764;
-    /* 0xCBC */ f32 f2768;
+    /* 0xCB4 */ s32 swarm128f_ncell;
+    /* 0xCB8 */ f32 swarm128f_tw;
+    /* 0xCBC */ f32 swarm128f_th;
     /* 0xCC0 */ s16 cx[8];      /* texture cells of the mote sprites: x0[4], y0[4] */
     /* 0xCD0 */ s16 cw[8];      /* and their widths and heights */
     /* 0xCE0 */ s32 n278c;

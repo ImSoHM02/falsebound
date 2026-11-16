@@ -61,9 +61,9 @@ typedef struct FxOsb17Work {
     /* 0x1CC */ s32 prog64[64];
     /* 0x2CC */ s32 laps64[64];
     /* 0x3CC */ s32 rate64;
-    /* 0x3D0 */ s32 rate64b;
+    /* 0x3D0 */ s32 rate;
     /* 0x3D4 */ f32 ksc64;
-    /* 0x3D8 */ f32 f3d8;
+    /* 0x3D8 */ f32 width;
     /* 0x3DC */ u8 col64[3];
     /* 0x3DF */ u8 amax64;
     /* 0x3E0 */ Vec pt;
@@ -85,12 +85,12 @@ typedef struct FxOsb17Work {
     /* 0x44B */ u8 cyl_amax;
     /* 0x44C */ s32 prog96[96];  /* spark pairs */
     /* 0x5CC */ s32 rate96;
-    /* 0x5D0 */ s32 spin96;
-    /* 0x5D4 */ f32 k5d4;
-    /* 0x5D8 */ f32 k5d8;
+    /* 0x5D0 */ s32 turn_rate96;
+    /* 0x5D4 */ f32 radius_base;
+    /* 0x5D8 */ f32 radius_swing;
     /* 0x5DC */ f32 k5dc;
-    /* 0x5E0 */ f32 k5e0;
-    /* 0x5E4 */ f32 k5e4;
+    /* 0x5E0 */ f32 size_base;
+    /* 0x5E4 */ f32 size_swing;
     /* 0x5E8 */ f32 k5e8;
     /* 0x5EC */ u8 c1[4];
     /* 0x5F0 */ u8 c2[4];

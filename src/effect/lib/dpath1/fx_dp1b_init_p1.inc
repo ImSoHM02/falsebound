@@ -34,12 +34,12 @@ static s32 fx_dp1b_init_p1(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w)
     w->rate = 0x180;
     w->step = 0;
     w->w930 = 0x152;
-    w->w934 = 0;
+    w->orbs256_spin = 0;
     w->kA = 20.0f;
     w->kB = 5.0f;
     w->kC = 10.0f;
-    w->f948 = 64.0f;
-    w->f94c = 64.0f;
+    w->orbs256_tex_w = 64.0f;
+    w->orbs256_tex_h = 64.0f;
     w->atlas[0] = 0;
     w->atlas[1] = 0;
     w->atlas[2] = 0x40;
@@ -55,9 +55,9 @@ static s32 fx_dp1b_init_p1(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w)
     w->rate_e = 0x180;
     w->step_e = 0;
     w->w1260 = 0x152;
-    w->w1264 = 0;
-    w->f1268 = 16.0f;
-    w->f1270 = 10.0f;
-    w->f126c = 4.0f;
+    w->orbs_spin = 0;
+    w->radius_grow = 16.0f;
+    w->size_grow = 10.0f;
+    w->size_wobble = 4.0f;
     return ret;
 }

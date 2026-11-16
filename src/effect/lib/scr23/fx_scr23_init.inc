@@ -63,14 +63,14 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
             w->alpha[i] = base_a - (s32)(base_a * (i - 8)) / 8;
         }
     }
-    w->k2600 = 0x300;
+    w->rate = 0x300;
     for (slot = 0; slot < 48; slot++) {
         w->pb[slot] = ((s32)(slot * -0x4000)) / 48;
         w->lapb[slot] = 0;
     }
     w->rate_b = 0x480;
-    w->k2604 = 48.0f;
-    w->k2608 = 0.3f;
+    w->shell_radius = 48.0f;
+    w->width = 0.3f;
     w->col_b[0] = 0x80;
     w->col_b[1] = 0x80;
     w->col_b[2] = 0x80;
@@ -144,8 +144,8 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->cd[3] = 0x80;
     w->cd[5] = 0xD0;
     w->cd[7] = 0xFF;
-    w->k2cd0 = 0xD58;
-    w->k2cd4 = 0xA65;
+    w->spin1 = 0xD58;
+    w->spin2 = 0xA65;
     w->fade_e = 0;
     w->rfade_e = 0x400;
     w->ce[0] = 0xB0;

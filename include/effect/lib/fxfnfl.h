@@ -22,7 +22,7 @@ typedef struct FxFnFlWork {
     /* 0x0050 */ s32 frame;
     /* 0x0054 */ s32 stage;    /* 0xFFFF starts the fade-out, 0x10000 means over */
     /* 0x0058 */ s32 k58;
-    /* 0x005C */ f32 k5c;
+    /* 0x005C */ f32 fnline_flicker_scale;
     /* 0x0060 */ s32 idx;      /* path point being placed; the first helix is drawn alone while idx + 1 < npts */
     /* 0x0064 */ s32 npts;
     /* 0x0068 */ Vec path[2];
@@ -48,15 +48,15 @@ typedef struct FxFnFlWork {
     /* 0x00E8 */ s16 he8[6];
     /* 0x00F4 */ u8 cf4[8];
     /* 0x00FC */ f32 kfc;
-    /* 0x0100 */ f32 k100;
-    /* 0x0104 */ f32 k104;
+    /* 0x0100 */ f32 fnline_width;
+    /* 0x0104 */ f32 fnline_edge_scale;
     /* 0x0108 */ s16 h108[6];
-    /* 0x0114 */ u8 c114[8];
+    /* 0x0114 */ u8 fnline_core_color[8];
     /* 0x011C */ s32 n[2];    /* progress of the two helices */
     /* 0x0124 */ s32 helix_grow_rate;
     /* 0x0128 */ s32 fade[2];
     /* 0x0130 */ s32 helix_fade_rate;
-    /* 0x0134 */ s32 k134;
+    /* 0x0134 */ s32 seed;
     /* 0x0138 */ f32 k138;
     /* 0x013C */ f32 k13c;
     /* 0x0140 */ f32 k140;
@@ -64,15 +64,15 @@ typedef struct FxFnFlWork {
     /* 0x014C */ f32 ky[2];
     /* 0x0154 */ f32 kz[2];
     /* 0x015C */ u8 cw[6][2];
-    /* 0x0168 */ u8 k168;
+    /* 0x0168 */ u8 amax;
     /* 0x0169 */ u8 k169;
     /* 0x016A */ s16 h16a[6];
     /* 0x0176 */ u8 pad176[0x2];
-    /* 0x0178 */ f32 k178;
-    /* 0x017C */ f32 k17c;
+    /* 0x0178 */ f32 funnellatticer2_radius;
+    /* 0x017C */ f32 funnellatticer2_width;
     /* 0x0180 */ u8 cs[7][5];
     /* 0x01A3 */ u8 pad1a3[0x1];
-    /* 0x01A4 */ s32 k1a4;
+    /* 0x01A4 */ s32 funnellatticer2_phase;
     /* 0x01A8 */ s32 lattice_prog[5];
     /* 0x01BC */ s32 lattice_rate;
     /* 0x01C0 */ Vec org40[40];

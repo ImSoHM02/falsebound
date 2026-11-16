@@ -58,8 +58,8 @@ static s32 fx_spray_b_init_p3(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     w->prog6[5] = -0x3555;
     w->lap6[5] = 0;
     w->rate6 = 0x280;
-    w->kD8 = 64.0f;
-    w->kDC = 10.0f;
+    w->radius = 64.0f;
+    w->half_width = 10.0f;
     w->col6a[0] = 0x80;
     w->col6a[1] = 0x50;
     w->col6a[2] = 0x20;
@@ -72,7 +72,7 @@ static s32 fx_spray_b_init_p3(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
         w->lap96[j] = 0;
     }
     w->rate96 = 0x480;
-    w->k3EC = 80.0f;
+    w->radius_grow = 80.0f;
     w->wd = 1.5f;
     w->ca[0] = 0x80;
     w->ca[1] = 0x40;

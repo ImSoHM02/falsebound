@@ -90,9 +90,9 @@ typedef struct FxZ267Work {
     /* 0x11B8 */ f32 tc[16][33];
     /* 0x19F8 */ f32 td[16][33];
     /* 0x2238 */ s32 spin_m;
-    /* 0x223C */ f32 k223c;
-    /* 0x2240 */ f32 k2240;
-    /* 0x2244 */ f32 k2244;
+    /* 0x223C */ f32 shell_ra;
+    /* 0x2240 */ f32 shell_rb;
+    /* 0x2244 */ f32 radius_grow;
     /* 0x2248 */ s32 grow;           /* growth of the shell */
     /* 0x224C */ s32 rate_g;
     /* 0x2250 */ u8 shell_col[4];   /* the fourth byte is the largest alpha */

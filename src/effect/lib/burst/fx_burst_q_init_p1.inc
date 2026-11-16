@@ -49,8 +49,8 @@ static s32 fx_burst_q_init_p1(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
         w->lap12[j] = 0;
     }
     w->rate12 = 0x300;
-    w->kD8 = 50.0f;
-    w->kDC = 16.0f;
+    w->rings12_radius = 50.0f;
+    w->rings12_half_width = 16.0f;
     w->col12a[0] = 0x20;
     w->col12a[1] = 0x50;
     w->col12a[2] = 0xFF;
@@ -63,7 +63,7 @@ static s32 fx_burst_q_init_p1(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
         w->lap192[i] = 0;
     }
     w->rate192 = 0x300;
-    w->k7CC = 64.0f;
+    w->pairs192_radius = 64.0f;
     w->wd = 16.0f;
     w->ca[0] = 0x40;
     w->ca[1] = 0x60;

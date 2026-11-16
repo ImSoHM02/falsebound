@@ -89,15 +89,15 @@ typedef struct FxDuetWork {
     /* 0x1550 */ Vec start_p[128];
     /* 0x1B50 */ s32 prog_p[128];
     /* 0x1D50 */ s16 lap_p[128];
-    /* 0x1E50 */ f32 f1e50;
+    /* 0x1E50 */ f32 pairs128_flicker;
     /* 0x1E54 */ s32 rate_p;
     /* 0x1E58 */ s32 acc_p;
     /* 0x1E5C */ s32 p1e5c;
     /* 0x1E60 */ s32 p1e60;
-    /* 0x1E64 */ f32 p1e64;
-    /* 0x1E68 */ f32 p1e68;
-    /* 0x1E6C */ f32 p1e6c;
-    /* 0x1E70 */ f32 p1e70;
+    /* 0x1E64 */ f32 pairs128_radius;
+    /* 0x1E68 */ f32 pairs128_size_base;
+    /* 0x1E6C */ f32 pairs128_size_swing;
+    /* 0x1E70 */ f32 pairs128_size_wobble;
     /* 0x1E74 */ u8 col_p[4];
     /* 0x1E78 */ f32 tex_w;
     /* 0x1E7C */ f32 tex_h;
@@ -110,10 +110,10 @@ typedef struct FxDuetWork {
     /* 0x254C */ s32 acc_o;
     /* 0x2550 */ s32 o2550;
     /* 0x2554 */ s32 spin_o;
-    /* 0x2558 */ f32 o2558;
-    /* 0x255C */ f32 o255c;
-    /* 0x2560 */ f32 o2560;
-    /* 0x2564 */ f32 o2564;
+    /* 0x2558 */ f32 motes96_radius;
+    /* 0x255C */ f32 motes96_size_base;
+    /* 0x2560 */ f32 motes96_size_swing;
+    /* 0x2564 */ f32 motes96_size_wobble;
     /* 0x2568 */ u8 col_o1[4];
     /* 0x256C */ u8 col_o2[4];
     /* the light */

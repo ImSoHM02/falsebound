@@ -126,13 +126,13 @@ typedef struct FxGB150Work {
     /* 0x800 */ f32 f7e4;
     /* 0x804 */ f32 f7e8;
     /* 0x808 */ f32 f7ec;
-    /* 0x80C */ u8 c7f0[4];
+    /* 0x80C */ u8 row_color[4];
     /* 0x810 */ s32 lap[24][16];
     /* 0xE10 */ s32 cell[24][16];
     /* 0x1410 */ s32 grid_rate;
     /* 0x1414 */ f32 f13f8;
     /* 0x1418 */ f32 f13fc;
-    /* 0x141C */ u8 c1400[4];
+    /* 0x141C */ u8 g_color[4];
 } FxGB150Work;
 
 /* The scratch of b150's grid update (0x1FB4 bytes on its stack): the aim and the mote tables; the grid's own place and

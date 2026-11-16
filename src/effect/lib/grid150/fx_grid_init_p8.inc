@@ -67,15 +67,15 @@ static s32 fx_grid_init_p8(FxWaveCtl* ctl, s32 unused, FxGB150Work* w)
     w->f7e4 = 32.0f;
     w->f7e8 = 16.0f;
     w->f7ec = 10.0f;
-    w->c7f0[0] = 0x80;
-    w->c7f0[1] = 0x70;
-    w->c7f0[2] = 0x20;
-    w->c7f0[3] = 0x80;
+    w->row_color[0] = 0x80;
+    w->row_color[1] = 0x70;
+    w->row_color[2] = 0x20;
+    w->row_color[3] = 0x80;
     w->f13f8 = 12.0f;
     w->f13fc = 4.0f;
-    w->c1400[0] = 0x80;
-    w->c1400[1] = 0x70;
-    w->c1400[2] = 0x20;
-    w->c1400[3] = 0x80;
+    w->g_color[0] = 0x80;
+    w->g_color[1] = 0x70;
+    w->g_color[2] = 0x20;
+    w->g_color[3] = 0x80;
     return ret;
 }

@@ -95,9 +95,9 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->grow_r1 = 0;
     w->grow_r2 = 0;
     w->rate_r = 0x200;
-    w->w684 = 15.0f;
+    w->radius = 15.0f;
     w->w688 = 30.0f;
-    w->w68c = 2.0f;
+    w->outer_scale = 2.0f;
     w->col_ra[0] = 0xFF;
     w->col_ra[1] = 0xEF;
     w->col_ra[2] = 0xDF;
@@ -106,8 +106,8 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->col_rb[1] = 0x20;
     w->col_rb[2] = 0;
     w->col_rb[3] = 0x80;
-    w->w690 = 0x800;
-    w->w694 = 1.05f;
+    w->odd_base = 0x800;
+    w->odd_mul = 1.05f;
     for (j = 0; j < 10; j++) {
         w->prog_d[j] = ((s32)(j * -0x4000)) / 10;
         w->r_d[j] = SLF_D_R;
@@ -138,13 +138,13 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->col_i[2] = 0x80;
     w->col_i[3] = 0x60;
     w->burst_base_size = SLF_H_R;
-    w->w9d0 = SLF_H_W;
-    w->w9d4 = 20.0f;
+    w->width_a = SLF_H_W;
+    w->width_b = 20.0f;
     fx_slf_burst_reset(w);
-    w->w9e8[0] = 0x80;
-    w->w9e8[1] = 0x78;
-    w->w9e8[2] = 0x70;
-    w->w9e8[3] = 0xFF;
+    w->col_a[0] = 0x80;
+    w->col_a[1] = 0x78;
+    w->col_a[2] = 0x70;
+    w->col_a[3] = 0xFF;
     w->w9ec[0] = 0x40;
     w->w9ec[1] = 0x10;
     w->w9ec[3] = 0xFF;
@@ -167,7 +167,7 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->w9fc[2] = 0x80;
     w->w9f0 = 800.0f;
     w->w9f4 = 80.0f;
-    w->wa00 = 0x400;
+    w->phase2 = 0x400;
     w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;

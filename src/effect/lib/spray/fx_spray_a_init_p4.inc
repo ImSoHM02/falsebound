@@ -32,10 +32,10 @@ static s32 fx_spray_a_init_p4(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     w->near_z = 20.0f;
     w->rate = 0x223;
     w->rate_sin = 0xA;
-    w->kE58 = 10.0f;
-    w->kE5C = 0.2f;
-    w->kE60 = 16.0f;
-    w->kE64 = 3.0f;
+    w->wobble_grow = 10.0f;
+    w->wobble_radius = 0.2f;
+    w->size_swing = 16.0f;
+    w->size_base = 3.0f;
     w->atlas[0] = 0x80;
     w->atlas[1] = 0x40;
     w->atlas[2] = 0;

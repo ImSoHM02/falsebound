@@ -81,8 +81,8 @@ typedef struct FxBurstQ {
     /* 0x154 */ s32 prog12[12];
     /* 0x184 */ s32 lap12[12];
     /* 0x1B4 */ s32 rate12;
-    /* 0x1B8 */ f32 kD8;
-    /* 0x1BC */ f32 kDC;
+    /* 0x1B8 */ f32 rings12_radius;
+    /* 0x1BC */ f32 rings12_half_width;
     /* 0x1C0 */ u8 col12a[3];
     /* 0x1C3 */ u8 col12b[3];
     /* 0x1C6 */ u8 amax12;
@@ -90,7 +90,7 @@ typedef struct FxBurstQ {
     /* 0x1C8 */ s32 prog192[192];
     /* 0x4C8 */ s32 lap192[192];
     /* 0x7C8 */ s32 rate192;
-    /* 0x7CC */ f32 k7CC;
+    /* 0x7CC */ f32 pairs192_radius;
     /* 0x7D0 */ f32 wd;
     /* 0x7D4 */ u8 ca[3];
     /* 0x7D7 */ u8 cb[3];
