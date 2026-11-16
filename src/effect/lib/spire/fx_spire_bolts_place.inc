@@ -45,7 +45,7 @@ static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            tmp = w->k568 * math_sin((s32)(1.5f * (f32)progress));
+            tmp = w->bolt_wobble * math_sin((s32)(1.5f * (f32)progress));
             wave_ang1 = wave_seed + progress * 6;
             wave_a = (s32)(1792.0f * math_sin(wave_ang1));
             wave_ang2 = wave_seed + progress * 32;
@@ -72,7 +72,7 @@ static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
             tmp = flat * math_sin(tilt);
             bolt_z = flat * math_sin(tilt + 0x4000);
             s->bolt[i][j].x = tmp;
-            s->bolt[i][j].y = (1.3f * w->len45c * (f32)progress) / 16384.0f;
+            s->bolt[i][j].y = (1.3f * w->aim_len * (f32)progress) / 16384.0f;
             s->bolt[i][j].z = bolt_z;
             s->boltsize[i][j] = 4.0f;
             progress -= w->step32;

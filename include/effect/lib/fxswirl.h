@@ -20,7 +20,7 @@ typedef struct FxSwirlWork {
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padc[0x14 - 0xC];
     /* 0x014 */ Vec center;
-    /* 0x020 */ s32 k20;           /* frame counter */
+    /* 0x020 */ s32 frame;           /* frame counter */
     /* 0x024 */ s32 stage;         /* 4: rings, 5: all, 0xFFFF: closing, 0x10000: done */
     /* 0x028 */ s32 autop;         /* < 0: the stage follows the frame counter */
     /* 0x02C */ f32 k2c;
@@ -34,7 +34,7 @@ typedef struct FxSwirlWork {
     /* 0x04C */ f32 cr;            /* radius of the cylinders */
     /* 0x050 */ f32 wob;           /* wobble of the radius */
     /* 0x054 */ f32 k54;
-    /* 0x058 */ s32 k58;
+    /* 0x058 */ s32 scroll_rate;
     /* 0x05C */ s16 su;           /* texture scroll of the cylinders per frame (u, v) */
     /* 0x05E */ s16 sv;
     /* 0x060 */ s16 tw;           /* texture size */
@@ -84,7 +84,7 @@ typedef struct FxSwirl4Work {
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padc[0x14 - 0xC];
     /* 0x014 */ Vec center;
-    /* 0x020 */ s32 k20;           /* frame counter */
+    /* 0x020 */ s32 frame;           /* frame counter */
     /* 0x024 */ s32 stage;         /* 4: rings, 5: all, 0xFFFF: closing, 0x10000: done */
     /* 0x028 */ s32 autop;         /* < 0: the stage follows the frame counter */
     /* 0x02C */ f32 k2c;
@@ -99,7 +99,7 @@ typedef struct FxSwirl4Work {
     /* 0x050 */ f32 cr;            /* radius of the cylinders */
     /* 0x054 */ f32 wob;           /* wobble of the radius */
     /* 0x058 */ f32 k54;
-    /* 0x05C */ s32 k58;
+    /* 0x05C */ s32 scroll_rate;
     /* 0x060 */ s16 su;           /* texture scroll of the cylinders per frame (u, v) */
     /* 0x062 */ s16 sv;
     /* 0x064 */ s16 tw;           /* texture size */
