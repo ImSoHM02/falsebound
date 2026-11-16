@@ -28,21 +28,21 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->k58 = -1;
     w->idx = 0;
     w->npts = 2;
-    w->k98 = 1.5f;
-    w->t9c = 0;
-    w->ra0 = 0x800;
-    w->ta4 = 0;
-    w->ra8 = 0x800;
+    w->outer_scale = 1.5f;
+    w->sweep_end = 0;
+    w->sweep_end_rate = 0x800;
+    w->sweep_start = 0;
+    w->sweep_start_rate = 0x800;
     w->k5c = 1.1f;
-    w->tac = 0;
+    w->ring_grow0 = 0;
     w->k[0][0] = 5.0f;
     w->k[0][1] = 10.0f;
-    w->tb0 = 0;
+    w->ring_grow1 = 0;
     w->k[1][0] = 10.0f;
     w->k[1][1] = 20.0f;
-    w->rb4 = 0x300;
-    w->td0 = 0x4000;
-    w->rd4 = 0x400;
+    w->ring_grow_rate = 0x300;
+    w->ring_fade = 0x4000;
+    w->ring_fade_rate = 0x400;
     w->ca[0] = 0xFF;
     w->ca[1] = 0xC0;
     w->ca[2] = 0xA0;
@@ -97,9 +97,9 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
             w->ky[part] = w->k13c;
             w->kz[part] = w->k140;
         } else {
-            w->kx[part] = w->k138 * w->k98;
-            w->ky[part] = w->k13c * w->k98;
-            w->kz[part] = w->k140 * w->k98;
+            w->kx[part] = w->k138 * w->outer_scale;
+            w->ky[part] = w->k13c * w->outer_scale;
+            w->kz[part] = w->k140 * w->outer_scale;
         }
         w->cw[0][part] = 0x80;
         w->cw[1][part] = 0x70;
@@ -110,8 +110,8 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     }
     w->k169 = 0x80;
     w->k168 = w->k169;
-    w->k124 = 0x1000;
-    w->k130 = 0x400;
+    w->helix_grow_rate = 0x1000;
+    w->helix_fade_rate = 0x400;
     w->k134 = 0x200;
     w->h16a[0] = 0x80;
     w->h16a[1] = 0x80;
@@ -120,7 +120,7 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->h16a[4] = 0x20;
     w->h16a[5] = 0x20;
     for (k = 0; k < 5; k++) {
-        w->t1a8[k] = 0;
+        w->lattice_prog[k] = 0;
         w->cs[0][k] = 0x80;
         w->cs[1][k] = 0x60;
         w->cs[2][k] = 0x40;
@@ -132,7 +132,7 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->k178 = 64.0f;
     w->k17c = 10.0f;
     w->k1a4 = 0x555;
-    w->k1bc = 0x300;
+    w->lattice_rate = 0x300;
     for (part = 0; part < 40; part++) {
         w->prog40[part] = ((s32)(part * -0x4000)) / 40;
     }
