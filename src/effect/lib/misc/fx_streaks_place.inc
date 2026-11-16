@@ -1,6 +1,6 @@
 /*
  * Places the streaks of a streak effect: for each of the n streaks the start point is copied from the
- * work area and the end point is the start plus the streak vector (b - a) scaled by k208 (times k210 once the
+ * work area and the end point is the start plus the streak vector (b - a) scaled by reach_scale (times reach_mul once the
  * stage of the streak is 2 or more); the alpha stays full for the first 3 stages and then fades over 7
  * stages.
  */
@@ -14,9 +14,9 @@ typedef struct FxStreaksWork {
     /* 0x18C */ Vec a[4];
     /* 0x1BC */ Vec b[4];
     /* 0x1EC */ u8 pad1ec[0x208 - 0x1EC];
-    /* 0x208 */ f32 k208;
+    /* 0x208 */ f32 reach_scale;
     /* 0x20C */ u8 pad20c[4];
-    /* 0x210 */ f32 k210;
+    /* 0x210 */ f32 reach_mul;
     /* 0x214 */ u8 pad214[0x21B - 0x214];
     /* 0x21B */ u8 amax;
 } FxStreaksWork;
@@ -44,9 +44,9 @@ static void fx_streaks_place(void* unused, FxStreaksWork* w, FxStreaksScratch* s
     for (i = 0; i < n; i++) {
         PSVECSubtract(&w->b[i], &w->a[i], &span);
         if (w->stage[i] < 2) {
-            reach = w->k208;
+            reach = w->reach_scale;
         } else {
-            reach = w->k208 * w->k210;
+            reach = w->reach_scale * w->reach_mul;
         }
         s->rec[i].p = w->pos[i];
         s->rec[i].v.x = span.x * reach;

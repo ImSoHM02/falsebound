@@ -15,9 +15,9 @@ typedef struct B179Fx {
     /* 0x0000 */ GameTexBuf* tex[5];          /* bank 4: 0x25 (rays), 0x12 (shell), 0x3A (sparks), 0x2D, 0x24 */
     /* 0x0014 */ GameTexBuf* cap;             /* the screen copy of the glow (fx_tex_slot_get(3)) */
     /* 0x0018 */ Vec center;                  /* the target (the source from stage 10), every frame */
-    /* 0x0024 */ Vec p24;                     /* the same */
+    /* 0x0024 */ Vec anchor;                     /* the same */
     /* 0x0030 */ Vec start;                   /* the same (the sphere's and the glow's origin) */
-    /* 0x003C */ Vec d3c;
+    /* 0x003C */ Vec anchor_offset;
     /* 0x0048 */ s32 k48;
     /* 0x004C */ s32 frame;
     /* 0x0050 */ s32 stage;                   /* 2, 4, 5, 10 by frame; 0x10000 when done */
@@ -49,10 +49,10 @@ typedef struct B179Fx {
     /* 0x010C */ s32 glv;                     /* 0..0x4000 once the shell is gone; back to 0 at stage 0xFFFF, then done */
     /* 0x0110 */ s32 k110;
     /* 0x0114 */ u8 pad114[0x144 - 0x114];
-    /* 0x0144 */ s32 k144;                    /* falls by k148 from stage 4; the shell fades once it is 0 */
-    /* 0x0148 */ s32 k148;
-    /* 0x014C */ s32 shell_on;                /* the shell is placed and drawn while non-zero; falls by k150 */
-    /* 0x0150 */ s32 k150;
+    /* 0x0144 */ s32 hold;                    /* falls by hold_rate from stage 4; the shell fades once it is 0 */
+    /* 0x0148 */ s32 hold_rate;
+    /* 0x014C */ s32 shell_on;                /* the shell is placed and drawn while non-zero; falls by shell_fade */
+    /* 0x0150 */ s32 shell_fade;
     /* 0x0154 */ s32 shell_lv;                /* the shell's colour level, rises by shell_rate from stage 2 */
     /* 0x0158 */ s32 shell_rate;
     /* 0x015C */ f32 ta[16][33];              /* the shell's tables (fx_b179_shell_place) */
@@ -114,9 +114,9 @@ typedef struct B179Fx {
     /* 0x32CA */ u8 pad32ca[2];
     /* 0x32CC */ s32 left;
     /* 0x32D0 */ s32 seed;
-    /* 0x32D4 */ f32 k32d4;
-    /* 0x32D8 */ f32 k32d8;
-    /* 0x32DC */ f32 k32dc;
+    /* 0x32D4 */ f32 sph_rad_start;
+    /* 0x32D8 */ f32 sph_size_a;
+    /* 0x32DC */ f32 sph_size_b;
     /* 0x32E0 */ f32 sph_rad;
     /* 0x32E4 */ s16 h32e4[6];
     /* 0x32F0 */ u8 ray_col[3];
@@ -177,7 +177,7 @@ typedef struct B179Fx {
 /* The step's scratch (at +0x38 of the original stack frame; its size is what the frame leaves for it). */
 typedef struct B179Sc {
     /* 0x0000 */ u8 pad0[4];
-    /* 0x0004 */ Vec origin;                  /* p24, moved by d3c * k144 */
+    /* 0x0004 */ Vec origin;                  /* anchor, moved by anchor_offset * hold */
     /* 0x0010 */ u8 galpha[8];                /* glow quad alphas (fx_b179_glow_place) */
     /* 0x0018 */ u8 pad18[0x12C - 0x18];
     /* 0x012C */ Vec sph_org;                 /* fx_sphere32_place_r1 */
@@ -310,10 +310,10 @@ static s32 fx_b179_init(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     w->k3278[2][3] = 0x20;
     w->k3278[3][3] = 0x20;
     w->k110 = 1;
-    w->k144 = 0x4000;
-    w->k148 = 0x60;
+    w->hold = 0x4000;
+    w->hold_rate = 0x60;
     w->shell_on = 0x4000;
-    w->k150 = 0x400;
+    w->shell_fade = 0x400;
     w->shell_lv = 0;
     w->shell_rate = 0x180;
     w->spin = 0x600;
@@ -356,13 +356,13 @@ static s32 fx_b179_init(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
     w->h32b4[3] = 0;
     w->h32b4[4] = w->h32b4[0] / 32;
     w->h32b4[5] = w->h32b4[1] / 8;
-    w->k32d4 = 1500.0f;
-    w->k32d8 = 40.0f;
-    w->k32dc = 80.0f;
+    w->sph_rad_start = 1500.0f;
+    w->sph_size_a = 40.0f;
+    w->sph_size_b = 80.0f;
     w->sphere_prog = 0;
     w->sphere_done = 0;
     w->left = 0;
-    w->sph_rad = w->k32d4;
+    w->sph_rad = w->sph_rad_start;
     w->ray_col[0] = 0x80;
     w->ray_col[1] = 0x60;
     w->ray_col[2] = 0x40;
@@ -506,7 +506,7 @@ static s32 fx_b179_init(FxWaveCtl* ctl, s32 cmd, B179Fx* w)
  * One frame of b179 (fx_b179_step): the centre points follow the target (the source from stage 10);
  * the parts are placed, a dark full-screen layer is drawn in front of everything (screen-space quad of the camera's
  * aspect at the focal plane), then the parts are drawn. Then the spark boost falls, the sparks run (restarting at the
- * centre until closing), the shell grows from stage 2 and fades once k144 has run down from stage 4, the sphere opens
+ * centre until closing), the shell grows from stage 2 and fades once hold has run down from stage 4, the sphere opens
  * from stage 5, and once the shell is gone the glow rises, and falls again at stage 0xFFFF, after which b179 is done.
  */
 static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
@@ -527,17 +527,17 @@ static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
     if (w->stage < 10) {
         w->center = ctl->p2;
         w->start = ctl->p2;
-        w->p24 = ctl->p2;
+        w->anchor = ctl->p2;
         w->p54 = ctl->p2;
     } else {
         w->center = ctl->src;
         w->start = ctl->src;
-        w->p24 = ctl->src;
+        w->anchor = ctl->src;
         w->p54 = ctl->src;
     }
-    sc.origin.x = w->p24.x + (w->d3c.x * (f32)w->k144) / 16384.0f;
-    sc.origin.y = w->p24.y + (w->d3c.y * (f32)w->k144) / 16384.0f;
-    sc.origin.z = w->p24.z + (w->d3c.z * (f32)w->k144) / 16384.0f;
+    sc.origin.x = w->anchor.x + (w->anchor_offset.x * (f32)w->hold) / 16384.0f;
+    sc.origin.y = w->anchor.y + (w->anchor_offset.y * (f32)w->hold) / 16384.0f;
+    sc.origin.z = w->anchor.z + (w->anchor_offset.z * (f32)w->hold) / 16384.0f;
     gfx_queue_tex_capture(3, ot, -1);
     if (w->stage >= 5) {
         fx_sphere32_place_r1(ctl, (struct FxSphere32PlaceR1Work*)w, (struct FxSphere32PlaceR1Scratch*)&sc);
@@ -610,13 +610,13 @@ static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
             }
         }
         if (w->stage >= 4) {
-            w->k144 -= w->k148;
-            if (w->k144 < 0) {
-                w->k144 = 0;
+            w->hold -= w->hold_rate;
+            if (w->hold < 0) {
+                w->hold = 0;
             }
         }
-        if (w->k144 == 0) {
-            w->shell_on -= w->k150;
+        if (w->hold == 0) {
+            w->shell_on -= w->shell_fade;
             if (w->shell_on < 0) {
                 w->shell_on = 0;
             }
@@ -670,7 +670,7 @@ static void fx_b179_step(FxWaveCtl* ctl, s32 unused, B179Fx* w)
 /* @text 0x1E90 */
 /*
  * Places b179's shell (fx_b179_shell_place; the fx_ch125_mb_place shape): radii mb_r0 / mb_r1 times the
- * growth, the wobble a phase stepped 0x1853 per ring and scaled by 1 - cos(k144) (so it fades out as k144 runs down),
+ * growth, the wobble a phase stepped 0x1853 per ring and scaled by 1 - cos(hold) (so it fades out as hold runs down),
  * the alpha ramp the shell colour's alpha times shell_on. The origin is the centre.
  */
 static void fx_b179_shell_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
@@ -694,7 +694,7 @@ static void fx_b179_shell_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
     for (j = 0; j < 16; j++) {
         poly_r = poly_max * (f32)(j + 1) / 16.0f;
         tex_r = tex_max * (f32)(j + 1) / 16.0f;
-        wob = (s32)((f32)(j * 0x1853) * (1.0f - math_sin(w->k144 + 0x4000)));
+        wob = (s32)((f32)(j * 0x1853) * (1.0f - math_sin(w->hold + 0x4000)));
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
             tex_angle = (s32)((f32)ang + 16384.0f * math_sin(wob));
@@ -1435,8 +1435,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         w->stage = 10;
         w->gw = 300.0f;
         w->gh = 300.0f;
-        w->k32d8 = 20.0f;
-        w->k32dc = 40.0f;
+        w->sph_size_a = 20.0f;
+        w->sph_size_b = 40.0f;
         w->scol[3] = 0x10;
         if (ctl->frame >= 0 && fade->stage < 1) {
             fade->stage = 1;

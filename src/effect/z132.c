@@ -60,12 +60,12 @@ typedef struct Z132Beam {
     /* 0x00B4 */ f32 k5c;
     /* 0x00B8 */ f32 k60;
     /* 0x00BC */ u8 padbc[0xC8 - 0xBC];
-    /* 0x00C8 */ f32 k70;
-    /* 0x00CC */ f32 k74;
-    /* 0x00D0 */ s32 k78;
-    /* 0x00D4 */ f32 k7c;
-    /* 0x00D8 */ s32 a80;
-    /* 0x00DC */ s32 r84;
+    /* 0x00C8 */ f32 band_radius;
+    /* 0x00CC */ f32 band_outer_scale;
+    /* 0x00D0 */ s32 band_phase;
+    /* 0x00D4 */ f32 band_amp;
+    /* 0x00D8 */ s32 band_grow;
+    /* 0x00DC */ s32 band_rate;
     /* 0x00E0 */ u8 ca[4];
     /* 0x00E4 */ u8 cb[4];
     /* 0x00E8 */ Mtx lmtx[2];   /* frame of each strand line */
@@ -77,25 +77,25 @@ typedef struct Z132Beam {
     /* 0x0218 */ s32 lapb[32];
     /* 0x0298 */ s32 rate_b;
     /* 0x029C */ s32 span_b;    /* strand step (the progress wraps at span_b * 32 + 0x4000) */
-    /* 0x02A0 */ f32 f2a0;      /* strand radius */
-    /* 0x02A4 */ f32 f2a4;      /* strand width */
+    /* 0x02A0 */ f32 strand_radius;      /* strand radius */
+    /* 0x02A4 */ f32 strand_width;      /* strand width */
     /* 0x02A8 */ u8 cs[4];      /* strand colour */
     /* 0x02AC */ s32 kc8;
     /* 0x02B0 */ Mtx mtx;
     /* 0x02E0 */ s32 fc;
     /* 0x02E4 */ s32 rfc;
-    /* 0x02E8 */ s32 a104;
-    /* 0x02EC */ s32 r108;
+    /* 0x02E8 */ s32 disc_fade;
+    /* 0x02EC */ s32 disc_fade_rate;
     /* 0x02F0 */ f32 tab[4][16][33]; /* the disc tables (fx_disc_tables_place_r2) */
-    /* 0x23F0 */ s32 k220c;
-    /* 0x23F4 */ f32 k2210;
-    /* 0x23F8 */ f32 k2214;
-    /* 0x23FC */ s32 a2218;
-    /* 0x2400 */ s32 lim221c;
-    /* 0x2404 */ s32 lim2220;
-    /* 0x2408 */ s32 k2224;
-    /* 0x240C */ s32 r2228;
-    /* 0x2410 */ s32 r222c;
+    /* 0x23F0 */ s32 disc_spin;
+    /* 0x23F4 */ f32 disc_rad_a;
+    /* 0x23F8 */ f32 disc_rad_b;
+    /* 0x23FC */ s32 disc_prog;
+    /* 0x2400 */ s32 disc_lim1;
+    /* 0x2404 */ s32 disc_lim2;
+    /* 0x2408 */ s32 disc_prog_max;
+    /* 0x240C */ s32 disc_rate1;
+    /* 0x2410 */ s32 disc_rate2;
     /* 0x2414 */ s32 k2230;
     /* 0x2418 */ u8 rgb[4];
     /* 0x241C */ u8 alpha[17];
@@ -103,10 +103,10 @@ typedef struct Z132Beam {
     /* 0x2430 */ s32 po[32];    /* orbit stream progress */
     /* 0x24B0 */ s32 lapo[32];
     /* 0x2530 */ s32 rate_o;
-    /* 0x2534 */ s32 k2450;
-    /* 0x2538 */ f32 k2454;
-    /* 0x253C */ f32 k2458;
-    /* 0x2540 */ u8 c245c[4];
+    /* 0x2534 */ s32 trail_step;
+    /* 0x2538 */ f32 orbit_radius;
+    /* 0x253C */ f32 orbit_width;
+    /* 0x2540 */ u8 orbit_col[4];
     /* 0x2544 */ s32 flag;
     /* 0x2548 */ u8 pad2548[0x26C8 - 0x2548];
     /* 0x26C8 */ Vec posd[8];
@@ -164,8 +164,8 @@ typedef struct Z132Col {
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;
     /* 0x028 */ s32 sub;
-    /* 0x02C */ Vec p2C;        /* attachment point 1 of the first target */
-    /* 0x038 */ Vec p38;        /* attachment point 0 */
+    /* 0x02C */ Vec attach1;        /* attachment point 1 of the first target */
+    /* 0x038 */ Vec attach0;        /* attachment point 0 */
     /* 0x044 */ f32 f44;
     /* 0x048 */ s32 fade;
     /* 0x04C */ s32 fade_rate;
@@ -173,9 +173,9 @@ typedef struct Z132Col {
     /* 0x054 */ s32 pa[16];     /* orbit stream progress */
     /* 0x094 */ s32 lapa[16];
     /* 0x0D4 */ s32 rate_a;
-    /* 0x0D8 */ s32 kd8;
-    /* 0x0DC */ f32 fdc;
-    /* 0x0E0 */ f32 fe0;        /* orbit stream width */
+    /* 0x0D8 */ s32 trail_step;
+    /* 0x0DC */ f32 orbit_radius;
+    /* 0x0E0 */ f32 orbit_width;        /* orbit stream width */
     /* 0x0E4 */ u8 ca[4];       /* orbit stream colour */
     /* 0x0E8 */ Mtx lmtx[2];
     /* 0x148 */ Vec la[2];
@@ -186,8 +186,8 @@ typedef struct Z132Col {
     /* 0x218 */ s32 lapb[32];
     /* 0x298 */ s32 rate_b;
     /* 0x29C */ s32 span_b;
-    /* 0x2A0 */ f32 f2a0;
-    /* 0x2A4 */ f32 f2a4;
+    /* 0x2A0 */ f32 strand_radius;
+    /* 0x2A4 */ f32 strand_width;
     /* 0x2A8 */ u8 cs[4];
     /* 0x2AC */ s32 k2ac;
     /* 0x2B0 */ s32 k2b0;
@@ -295,17 +295,17 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
         w->lapb[u] = 0;
     }
     w->rate_b = 0x480;
-    w->f2a0 = 12.0f;
-    w->f2a4 = 3.5f;
+    w->strand_radius = 12.0f;
+    w->strand_width = 3.5f;
     w->cs[0] = 0x80;
     w->cs[1] = 0x80;
     w->cs[2] = 0x80;
     w->cs[3] = 0x60;
-    w->a80 = 0;
-    w->r84 = 0x400;
-    w->k70 = 4.0f;
-    w->k74 = 4.0f;
-    w->k74 = 2.0f;
+    w->band_grow = 0;
+    w->band_rate = 0x400;
+    w->band_radius = 4.0f;
+    w->band_outer_scale = 4.0f;
+    w->band_outer_scale = 2.0f;
     w->ca[0] = 0xA0;
     w->ca[1] = 0xA0;
     w->ca[2] = 0xFF;
@@ -314,23 +314,23 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
     w->cb[1] = 0x30;
     w->cb[2] = 0xFF;
     w->cb[3] = 0x80;
-    w->k78 = 0x800;
-    w->k7c = 1.05f;
+    w->band_phase = 0x800;
+    w->band_amp = 1.05f;
     w->kc8 = 1;
     w->fc = 0;
     w->rfc = 0x400;
-    w->a104 = 0;
-    w->r108 = 0x200;
-    w->k220c = 0x400;
-    w->k2210 = 16.0f;
-    w->k2214 = 14.0f;
-    w->a2218 = 0;
-    w->lim221c = 0x4000;
-    w->r2228 = 0x400;
-    w->lim2220 = 0x8000;
-    w->r222c = 0x2000;
-    w->k2224 = w->lim2220;
-    w->k2230 = w->lim2220;
+    w->disc_fade = 0;
+    w->disc_fade_rate = 0x200;
+    w->disc_spin = 0x400;
+    w->disc_rad_a = 16.0f;
+    w->disc_rad_b = 14.0f;
+    w->disc_prog = 0;
+    w->disc_lim1 = 0x4000;
+    w->disc_rate1 = 0x400;
+    w->disc_lim2 = 0x8000;
+    w->disc_rate2 = 0x2000;
+    w->disc_prog_max = w->disc_lim2;
+    w->k2230 = w->disc_lim2;
     w->rgb[0] = 0x10;
     w->rgb[1] = 0x40;
     w->rgb[2] = 0x80;
@@ -344,19 +344,19 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
             w->alpha[i] = shell_alpha - (s32)(shell_alpha * (i - 8)) / 8;
         }
     }
-    w->k2450 = 0x300;
+    w->trail_step = 0x300;
     for (u = 0; u < 32; u++) {
         w->po[u] = ((s32)(u * -0x4000)) / 32;
         w->lapo[u] = 0;
     }
     w->rate_o = 0x600;
-    w->k2454 = 60.0f;
+    w->orbit_radius = 60.0f;
     zero = 0.0f;
-    w->k2458 = 0.5f;
-    w->c245c[0] = 0x40;
-    w->c245c[1] = 0x60;
-    w->c245c[2] = 0xFF;
-    w->c245c[3] = 0x60;
+    w->orbit_width = 0.5f;
+    w->orbit_col[0] = 0x40;
+    w->orbit_col[1] = 0x60;
+    w->orbit_col[2] = 0xFF;
+    w->orbit_col[3] = 0x60;
     for (i = 0; i < 2; i++) {
         ring_r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
@@ -594,30 +594,30 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     }
     if (w->stage >= 1) {
         if (w->stage < 0xFFFF) {
-            w->a80 += w->r84;
-            if (w->a80 >= 0x4000) {
-                w->a80 = 0x4000;
+            w->band_grow += w->band_rate;
+            if (w->band_grow >= 0x4000) {
+                w->band_grow = 0x4000;
             }
             if (w->stage >= 5) {
-                w->a80 = 0x8000;
+                w->band_grow = 0x8000;
             }
         } else {
-            w->a80 -= w->r84;
-            if (w->a80 < 0) {
-                w->a80 = 0;
+            w->band_grow -= w->band_rate;
+            if (w->band_grow < 0) {
+                w->band_grow = 0;
             }
         }
     }
     if (w->stage >= 1) {
         if (w->stage < 5) {
-            w->a2218 += w->r2228;
-            if (w->lim221c <= w->a2218) {
-                w->a2218 = w->lim221c;
+            w->disc_prog += w->disc_rate1;
+            if (w->disc_lim1 <= w->disc_prog) {
+                w->disc_prog = w->disc_lim1;
             }
         } else {
-            w->a2218 += w->r222c;
-            if (w->lim2220 <= w->a2218) {
-                w->a2218 = w->lim2220;
+            w->disc_prog += w->disc_rate2;
+            if (w->disc_lim2 <= w->disc_prog) {
+                w->disc_prog = w->disc_lim2;
             }
         }
         if (w->stage >= 4) {
@@ -630,11 +630,11 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
             }
         }
         if (w->stage < 0xFFFF) {
-            w->a104 = 0x4000;
+            w->disc_fade = 0x4000;
         } else {
-            w->a104 -= w->r108;
-            if (w->a104 <= 0) {
-                w->a104 = 0;
+            w->disc_fade -= w->disc_fade_rate;
+            if (w->disc_fade <= 0) {
+                w->disc_fade = 0;
             }
         }
     }
@@ -732,7 +732,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->k2458;
+    width = w->orbit_width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -759,12 +759,12 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->tick % 2 != 0) {
-        width = 0.3f * w->k2458;
+        width = 0.3f * w->orbit_width;
     }
     for (i = 0; i < 32; i++) {
-        cr = w->c245c[0];
-        cg = w->c245c[1];
-        cb = w->c245c[2];
+        cr = w->orbit_col[0];
+        cg = w->orbit_col[1];
+        cb = w->orbit_col[2];
         ca = s->alpha[i];
         q.color.r = cr;
         q.color.g = cg;
@@ -807,7 +807,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
 /* @text 0x4228 */
 /*
  * The 32 strands of the current strand line (fx_strands32_place_z110's strands with 9 points): stripe frequencies 8
- * and 23 (amplitudes 2816 and 768), the radius f2a0 * sin(the strand's phase + 1.8 * progress), the height 2 times
+ * and 23 (amplitudes 2816 and 768), the radius strand_radius * sin(the strand's phase + 1.8 * progress), the height 2 times
  * the line's length scaled by the progress, the size 4; the alpha full up to 0x3000 of progress, then fading.
  */
 static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
@@ -858,7 +858,7 @@ static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* 
             } else if (lag_prog > 0x4000) {
                 progress = 0x4000;
             }
-            tmp = w->f2a0 * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
+            tmp = w->strand_radius * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
             wave_ang1 = progress * 8;
             wave_a = (s32)(2816.0f * math_sin(wave_seed + wave_ang1));
             wave_ang2 = progress * 0x17;
@@ -953,7 +953,7 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     line = w->line;
-    width = w->f2a4;
+    width = w->strand_width;
     if (w->tick % 2 != 0) {
         width *= 0.5f;
     }
@@ -1044,14 +1044,14 @@ static s32 fx_z132_col_init(Z132Ctl* ctl, s32 cmd, Z132Col* w)
     w->f44 = 2.5f;
     w->fade = 0;
     w->fade_rate = 0x400;
-    w->kd8 = 0x380;
+    w->trail_step = 0x380;
     for (u = 0; u < 16; u++) {
         w->pa[u] = ((s32)(u * -0x4000)) / 16;
         w->lapa[u] = 0;
     }
     w->rate_a = 0x580;
-    w->fdc = 10.0f;
-    w->fe0 = 0.2f;
+    w->orbit_radius = 10.0f;
+    w->orbit_width = 0.2f;
     w->ca[0] = 0x80;
     w->ca[1] = 0x80;
     w->ca[2] = 0x80;
@@ -1062,8 +1062,8 @@ static s32 fx_z132_col_init(Z132Ctl* ctl, s32 cmd, Z132Col* w)
         w->lapb[u] = 0;
     }
     w->rate_b = 0x480;
-    w->f2a0 = 2.5f;
-    w->f2a4 = 0.2f;
+    w->strand_radius = 2.5f;
+    w->strand_width = 0.2f;
     w->cs[0] = 0x80;
     w->cs[1] = 0x80;
     w->cs[2] = 0x80;
@@ -1095,8 +1095,8 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
     s32 span;
 
     sc_ptr = &sc;
-    sc.a = w->p2C;
-    sc.b = w->p38;
+    sc.a = w->attach1;
+    sc.b = w->attach0;
     ctl->pos = sc.a;
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
@@ -1218,7 +1218,7 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    width = w->fe0;
+    width = w->orbit_width;
     if (w->frame % 2 != 0) {
         width *= 0.5f;
     }
@@ -1313,7 +1313,7 @@ static void fx_strands32_place_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s
             } else if (lag_prog > 0x4000) {
                 progress = 0x4000;
             }
-            tmp = w->f2a0 * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
+            tmp = w->strand_radius * math_sin((s32)((f32)wave_seed + 1.8f * (f32)progress));
             wave_ang1 = progress * 8;
             wave_a = (s32)(2816.0f * math_sin(wave_seed + wave_ang1));
             wave_ang2 = progress * 0x17;
@@ -1403,7 +1403,7 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     line = 0;
-    width = w->f2a4;
+    width = w->strand_width;
     if (w->frame % 2 != 0) {
         width *= 0.5f;
     }
@@ -1532,8 +1532,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0 && col_work->stage < 0x10000) {
-        model_get_attach_pos(ctl->a[0], 1, &col_work->p2C);
-        model_get_attach_pos(ctl->a[0], 0, &col_work->p38);
+        model_get_attach_pos(ctl->a[0], 1, &col_work->attach1);
+        model_get_attach_pos(ctl->a[0], 0, &col_work->attach0);
         fx_z132_col_step((FxWaveCtl*)ctl, cmd, col_work);
     }
     if (ctl->frame >= 0x1E && w->stage < 0x10000) {

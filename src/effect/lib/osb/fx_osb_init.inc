@@ -6,13 +6,13 @@
  */
 typedef struct FxOsbWork {
     /* 0x000 */ GameTexBuf* tex[5];
-    /* 0x014 */ Vec c14;
-    /* 0x020 */ Vec c20;
+    /* 0x014 */ Vec center;
+    /* 0x020 */ Vec point2;
     /* 0x02C */ u8 pad2C[0x38 - 0x2C];
     /* 0x038 */ s32 w38;
     /* 0x03C */ s32 frame;
     /* 0x040 */ s32 stage;
-    /* 0x044 */ Vec c44;
+    /* 0x044 */ Vec src;
     /* 0x050 */ s32 w50;
     /* 0x054 */ s32 w54;
     /* 0x058 */ f32 f58;
@@ -53,14 +53,14 @@ typedef struct FxOsbWork {
     /* 0x1FC */ s32 rate24;
     /* 0x200 */ s32 rate24b;
     /* 0x204 */ f32 ksc24;
-    /* 0x208 */ f32 f208;
+    /* 0x208 */ f32 width24;
     /* 0x20C */ u8 col24[3];
     /* 0x20F */ u8 amax24;
     /* 0x210 */ Vec pt;
-    /* 0x21C */ f32 band_k6c;
-    /* 0x220 */ f32 band_k70;
-    /* 0x224 */ s32 band_k74;
-    /* 0x228 */ f32 band_k78;
+    /* 0x21C */ f32 band_radius;
+    /* 0x220 */ f32 band_outer_scale;
+    /* 0x224 */ s32 band_phase;
+    /* 0x228 */ f32 band_amp;
     /* 0x22C */ s32 band_prog;
     /* 0x230 */ s32 band_rate;
     /* 0x234 */ u8 sc_a[4];
@@ -144,16 +144,16 @@ static s32 fx_osb_init(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     }
     w->rate24 = 0x400;
     w->ksc24 = 40.0f;
-    w->f208 = 0.5f;
+    w->width24 = 0.5f;
     w->col24[0] = 0x80;
     w->col24[1] = 0x80;
     w->col24[2] = 0x80;
     w->amax24 = 0x60;
     w->band_prog = 0;
     w->band_rate = 0x400;
-    w->band_k6c = 3.0f;
-    w->band_k70 = 3.0f;
-    w->band_k70 = 2.0f;
+    w->band_radius = 3.0f;
+    w->band_outer_scale = 3.0f;
+    w->band_outer_scale = 2.0f;
     w->sc_a[0] = 0xFF;
     w->sc_a[1] = 0xB0;
     w->sc_a[2] = 0xFF;
@@ -162,8 +162,8 @@ static s32 fx_osb_init(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     w->sc_b[1] = 0x40;
     w->sc_b[2] = 0xFF;
     w->sc_b[3] = 0x80;
-    w->band_k74 = 0xAAA;
-    w->band_k78 = 1.05f;
+    w->band_phase = 0xAAA;
+    w->band_amp = 1.05f;
     w->w23c = 0;
     w->w240 = 0;
     w->w244 = 3;
