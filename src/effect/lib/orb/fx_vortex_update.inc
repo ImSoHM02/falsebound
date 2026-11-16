@@ -5,7 +5,7 @@
  * by 16384 * (1 - cos(phase)) / 32768 of its length with a sideways wobble of k5C * sin(2 * phase), places and
  * draws the parts (a band of 32 rising rings, 16 rings and 10 rings of orbs, 16 cylinders, 160 spark pairs) and
  * advances the counters: the phase runs from stage 1 of the first part on and ends the effect's run at 0x8000,
- * the ring progress counters wrap at 0x4000 (the band sets k158 when its first ring wraps), stage 0xFFFF fades the
+ * the ring progress counters wrap at 0x4000 (the band sets band_wrapped when its first ring wraps), stage 0xFFFF fades the
  * alpha level out and sets the stage to 0x10000 (done).
  */
 #ifndef VX_CYLDRAW
@@ -124,15 +124,15 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
         }
     }
     if (w->stage >= 1) {
-        w->kA0 += w->rA4;
-        if (w->maxA8 <= w->kA0) {
-            w->kA0 = w->maxA8;
+        w->twist += w->twist_rate;
+        if (w->twist_max <= w->twist) {
+            w->twist = w->twist_max;
         }
     }
     if (w->stage >= 1) {
-        w->kB8 += w->rBC;
-        if (w->kB8 >= 0x4000) {
-            w->kB8 = 0x4000;
+        w->drift_prog += w->drift_rate;
+        if (w->drift_prog >= 0x4000) {
+            w->drift_prog = 0x4000;
         }
     }
     if (w->stage >= 1) {
@@ -140,8 +140,8 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
             w->band[i] += w->band_rate;
             if (w->band[i] > 0x4000) {
                 w->band[i] -= 0x4000;
-                if (w->k158 == 0) {
-                    w->k158 = 1;
+                if (w->band_wrapped == 0) {
+                    w->band_wrapped = 1;
                 }
             }
         }
@@ -153,7 +153,7 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
         }
     }
     if (w->stage >= 1) {
-        w->kAC += w->rB0;
+        w->drift_ang += w->drift_spin;
     }
     if (w->stage >= 1) {
         for (i = 0; i < 16; i++) {
