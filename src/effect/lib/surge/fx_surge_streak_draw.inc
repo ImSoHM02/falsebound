@@ -1,6 +1,6 @@
 /*
- * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width k98 at the start point,
- * turned by spinA0 per frame, and a strip from the start to the end point of width k90 (both times k9C on odd frames),
+ * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width glow_width at the start point,
+ * turned by spinA0 per frame, and a strip from the start to the end point of width `width` (both times flicker_scale on odd frames),
  * in the colour colA4, texture 0.
  */
 static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScratch* s)
@@ -18,12 +18,12 @@ static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     s32 angle;
 
     ot = gfx_get_ot();
-    width = w->k90;
-    glow_w = w->k98;
+    width = w->width;
+    glow_w = w->glow_width;
     angle = w->spinA0 * w->frame;
     if (w->frame % 2 != 0) {
-        width = w->k90 * w->k9C;
-        glow_w = w->k98 * w->k9C;
+        width = w->width * w->flicker_scale;
+        glow_w = w->glow_width * w->flicker_scale;
     }
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;

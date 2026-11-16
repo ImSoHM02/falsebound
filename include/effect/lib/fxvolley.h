@@ -62,10 +62,10 @@ typedef struct FxVolleyWork {
     /* 0x2554 */ s32 acc_m;
     /* 0x2558 */ s32 m2558;
     /* 0x255C */ s32 m255c;
-    /* 0x2560 */ f32 m2560;
-    /* 0x2564 */ f32 m2564;
-    /* 0x2568 */ f32 m2568;
-    /* 0x256C */ f32 m256c;
+    /* 0x2560 */ f32 radius_m;
+    /* 0x2564 */ f32 size_base_m;
+    /* 0x2568 */ f32 size_swing_m;
+    /* 0x256C */ f32 size_wobble_m;
     /* 0x2570 */ u8 col_m[4];
     /* 0x2574 */ f32 tex_w;
     /* 0x2578 */ f32 tex_h;

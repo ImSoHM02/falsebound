@@ -23,7 +23,7 @@ typedef struct FxGi24Work {
     /* 0x0048 */ s32 flags;
     /* 0x004C */ s32 frame;
     /* 0x0050 */ s32 stage;     /* 0xFFFF starts the fade-out, 0x10000 means over */
-    /* 0x0054 */ s32 k54;       /* 1 and up: the grid runs */
+    /* 0x0054 */ s32 grid_on;       /* 1 and up: the grid runs */
     /* 0x0058 */ s32 npts;      /* number of path points in use */
     /* 0x005C */ s32 mode;      /* profile of the sparks' size and wobble (0: 1 - cos, 1: sin, else linear) */
     /* 0x0060 */ s32 nspark;

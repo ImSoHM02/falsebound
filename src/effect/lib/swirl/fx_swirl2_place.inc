@@ -14,9 +14,9 @@ static void fx_swirl2_place(FxWaveCtl* ctl, FxSwirl2Work* w, FxSwirl2Scratch* s)
     s32 i;
     s32 progress;
 
-    grow_k = w->k4d8;
-    base_size = w->k4dc;
-    wobble_amp = w->k4e0;
+    grow_k = w->size_grow;
+    base_size = w->size_base;
+    wobble_amp = w->size_wobble;
     for (i = 0; i < 64; i++) {
         progress = w->prog[i];
         if (progress <= 0) {

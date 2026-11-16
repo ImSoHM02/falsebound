@@ -24,7 +24,7 @@ typedef struct FxDPathWork {
     /* 0x006C */ s32 moving_a;
     /* 0x0070 */ s32 seg_a;
     /* 0x0074 */ s32 rate_pa;
-    /* 0x0078 */ Vec v78;             /* the controller's start point, every frame */
+    /* 0x0078 */ Vec origin;             /* the controller's start point, every frame */
     /* 0x0084 */ Vec v84;
     /* 0x0090 */ Vec v90;
     /* 0x009C */ Vec cur_b;           /* current end of the second stream */

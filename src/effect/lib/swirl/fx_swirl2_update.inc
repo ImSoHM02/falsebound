@@ -15,7 +15,7 @@ static void fx_swirl2_update(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     cnt = 0;
     fin = 0;
     if (w->stage <= 2) {
-        w->k48 = ctl->src.y;
+        w->src_y = ctl->src.y;
         if (w->stage == 2) {
             w->stage = 3;
         }

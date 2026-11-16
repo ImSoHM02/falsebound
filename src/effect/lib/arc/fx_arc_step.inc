@@ -80,7 +80,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
         if (w->fade > 0x4000) {
             w->fade = 0x4000;
         }
-        w->width = (w->w1fc * (f32)(0x4000 - w->fade)) / 16384.0f;
+        w->width = (w->width_max * (f32)(0x4000 - w->fade)) / 16384.0f;
     }
     w->frame++;
 }

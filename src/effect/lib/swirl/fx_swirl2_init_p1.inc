@@ -22,7 +22,7 @@ static s32 fx_swirl2_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     w->frame = 0;
     w->a = ctl->src;
     w->b = ctl->dir;
-    w->k48 = 2.0f;
+    w->src_y = 2.0f;
     for (sq = 0; sq < 64; sq++) {
         w->prog[sq] = ((s32)(sq * -0x4000)) / 64;
         w->hit[sq] = 0;
@@ -30,9 +30,9 @@ static s32 fx_swirl2_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     w->rate = 0x300;
     w->k4d0 = 5.0f;
     w->k4d4 = 0.0f;
-    w->k4dc = 3.0f;
-    w->k4e0 = 2.0f;
-    w->k4d8 = 3.0f;
+    w->size_base = 3.0f;
+    w->size_wobble = 2.0f;
+    w->size_grow = 3.0f;
     w->col[0] = 0x40;
     w->col[1] = 0x60;
     w->col[2] = 0x80;

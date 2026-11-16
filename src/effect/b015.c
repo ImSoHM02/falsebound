@@ -106,8 +106,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 50 && m->mode < 0xFFFF) {
         m->mode = 0xFFFF;
     }
-    if (ctl->frame >= 122 && w->k54 == 0) {
-        w->k54 = 1;
+    if (ctl->frame >= 122 && w->grid_on == 0) {
+        w->grid_on = 1;
     }
     if (ctl->frame >= 155 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;

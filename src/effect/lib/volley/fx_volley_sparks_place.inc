@@ -25,13 +25,13 @@ static void fx_volley_sparks_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScra
             progress = 0;
             w->start_m[i] = w->dst;
         }
-        wob_rate = w->m2568 + w->m256c * math_sin(wob_seed);
+        wob_rate = w->size_swing_m + w->size_wobble_m * math_sin(wob_seed);
         radius = math_sin(progress);
         radius = radius * wob_rate;
-        sc->size_m[i] = w->m2564 + radius;
+        sc->size_m[i] = w->size_base_m + radius;
         tail_prog = progress;
         for (k = 0; k < 2; k++, tail_prog -= 0xD00) {
-            radius = (w->m2560 * (f32)tail_prog) / 16384.0f;
+            radius = (w->radius_m * (f32)tail_prog) / 16384.0f;
             if (tail_prog < 0) {
                 tail_prog = 0;
             } else if (tail_prog > 0x4000) {

@@ -25,7 +25,7 @@ typedef struct FxZ110StrandsWork {
     /* 0x6C4 */ s32 laps_i[32];
     /* 0x744 */ s32 speed_i;
     /* 0x748 */ s32 rate_i;
-    /* 0x74C */ f32 k74c;
+    /* 0x74C */ f32 strand_r;
     /* 0x750 */ f32 width_i;
     /* 0x754 */ u8 col_i[4];
 } FxZ110StrandsWork;

@@ -27,7 +27,7 @@ static void fx_dpath_step(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     stopping = 0;
     seg_ib = w->seg_b;
     seg_tb = w->t_b;
-    w->v78 = ctl->src;
+    w->origin = ctl->src;
     if (seg_ta < 0) {
         seg_ta = 0;
     } else if (seg_ta > 0x4000) {

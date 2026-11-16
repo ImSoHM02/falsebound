@@ -197,7 +197,7 @@ static void fx_fnfl_update(FxWaveCtl* ctl, s32 unused, FxFnFlWork* w)
         }
     }
     for (i = 0; i < 40; i++) {
-        w->prog40[i] += w->k444;
+        w->prog40[i] += w->rate40;
         if (w->prog40[i] >= 0x4000) {
             if (w->stage == 1) {
                 w->prog40[i] = 0x4000;
@@ -210,7 +210,7 @@ static void fx_fnfl_update(FxWaveCtl* ctl, s32 unused, FxFnFlWork* w)
         }
     }
     for (i = 0; i < 128; i++) {
-        w->prog128[i] += w->kd98;
+        w->prog128[i] += w->rate128;
         if (w->prog128[i] >= 0x4000) {
             if (w->stage == 1) {
                 w->prog128[i] = 0x4000;

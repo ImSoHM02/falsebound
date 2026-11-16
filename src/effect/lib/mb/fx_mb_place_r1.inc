@@ -2,7 +2,7 @@
 
 /*
  * Places the shell of b009's motes burst (see fx_mb_place): the radii are the two shell radii times
- * (1 + k2174 * grow / 16384), the wobble is a fixed 16384 times the sine of a phase that starts at spin * frame and
+ * (1 + radius_grow * grow / 16384), the wobble is a fixed 16384 times the sine of a phase that starts at spin * frame and
  * advances 0x2453 per ring, and the alpha ramp falls from the fade (+0x60). The origin sits in the work area.
  */
 static void fx_mb_place_r1(void* unused, FxMbR1Work* w, void* s)
@@ -21,8 +21,8 @@ static void fx_mb_place_r1(void* unused, FxMbR1Work* w, void* s)
     s32 tmpph;
 
     tmpph = w->spin * w->frame;
-    poly_max = w->k216c * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
-    tex_max = w->k2170 * (1.0f + (w->k2174 * (f32)w->grow) / 16384.0f);
+    poly_max = w->shell_ra * (1.0f + (w->radius_grow * (f32)w->grow) / 16384.0f);
+    tex_max = w->shell_rb * (1.0f + (w->radius_grow * (f32)w->grow) / 16384.0f);
     for (k = 0; k < 17; k++) {
         if (k < 8) {
             w->ramp[k] = (w->shell_col[3] * w->fade) / 16384;

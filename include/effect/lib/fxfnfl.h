@@ -78,7 +78,7 @@ typedef struct FxFnFlWork {
     /* 0x01C0 */ Vec org40[40];
     /* 0x03A0 */ s32 prog40[40];
     /* 0x0440 */ f32 k440;
-    /* 0x0444 */ s32 k444;
+    /* 0x0444 */ s32 rate40;
     /* 0x0448 */ s32 k448;
     /* 0x044C */ s32 k44c;
     /* 0x0450 */ f32 k450;
@@ -94,7 +94,7 @@ typedef struct FxFnFlWork {
     /* 0x0A94 */ s32 prog128[128];
     /* 0x0C94 */ u8 padc94[0xD94 - 0xC94];
     /* 0x0D94 */ f32 kd94;
-    /* 0x0D98 */ s32 kd98;
+    /* 0x0D98 */ s32 rate128;
     /* 0x0D9C */ s32 kd9c;
     /* 0x0DA0 */ s32 kda0;
     /* 0x0DA4 */ f32 kda4;

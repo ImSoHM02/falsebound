@@ -3,7 +3,7 @@
  * sparks and the grid, then advances the progress of everything. A spark that passes the end (0x4000) restarts
  * at the next path point (flying along the line from path[2], scaled to reach the target) while the effect runs
  * (stage below 0xFFFF) and otherwise stops there and counts as done; the grid's 24 rows and 384 points do the
- * same once k54 is set. The effect ends (stage 0x10000) when the sparks, the rows and the points are all done, and
+ * same once grid_on is set. The effect ends (stage 0x10000) when the sparks, the rows and the points are all done, and
  * the fade-out starts after 200 frames.
  */
 static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
@@ -60,7 +60,7 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     if (done >= 192) {
         fin = 1;
     }
-    if (w->k54 >= 1) {
+    if (w->grid_on >= 1) {
         n = 0;
         for (i = 0; i < 24; i++) {
             w->row_prog[i] += w->row_rate;
@@ -96,7 +96,7 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
         }
     }
     w->frame++;
-    if (w->k54 >= 1) {
+    if (w->grid_on >= 1) {
         ctl->running = 1;
     }
     if (w->frame >= 200) {

@@ -76,8 +76,8 @@ typedef struct FxRiteWork {
     /* 0x13C */ s32 w13c;
     /* 0x140 */ s32 prog_w[2];
     /* 0x148 */ s32 rate_w;
-    /* 0x14C */ s16 f14c;
-    /* 0x14E */ s16 f14e;
+    /* 0x14C */ s16 wave0_full;
+    /* 0x14E */ s16 wave1_full;
     /* 0x150 */ s32 spin_w;
     /* 0x154 */ f32 rmax_w;
     /* 0x158 */ f32 wamax_w;

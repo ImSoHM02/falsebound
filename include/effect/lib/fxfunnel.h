@@ -22,7 +22,7 @@ typedef struct FxFnWork {
     /* 0x080 */ u8 pad80[4];
     /* 0x084 */ s32 sweep_start;      /* start progress of the sweep */
     /* 0x088 */ u8 pad88[0xC4 - 0x88];
-    /* 0x0C4 */ f32 rc4;      /* radius of the mesh */
+    /* 0x0C4 */ f32 mesh_radius;      /* radius of the mesh */
     /* 0x0C8 */ u8 padc8[0xC6C - 0xC8];
     /* 0xC6C */ Vec pos[128]; /* orb origins (fx_funnel_orbs) */
     /* 0x126C */ s32 prog[128];
@@ -191,8 +191,8 @@ typedef struct FxFnLineDrawWork {
     /* 0x054 */ u8 pad54[0x5C - 0x54];
     /* 0x05C */ f32 width_scale;
     /* 0x060 */ u8 pad60[0xE0 - 0x60];
-    /* 0x0E0 */ f32 ke0;
-    /* 0x0E4 */ f32 ke4;
+    /* 0x0E0 */ f32 width;
+    /* 0x0E4 */ f32 edge_scale;
     /* 0x0E8 */ u8 pade8[0xF4 - 0xE8];
     /* 0x0F4 */ u8 cl1[4];
     /* 0x0F8 */ u8 cl2[4];
@@ -348,7 +348,7 @@ typedef struct FxOrbit64DrawWork {
     /* 0x014 */ u8 pad14[0x3C - 0x14];
     /* 0x03C */ s32 frame;
     /* 0x040 */ u8 pad40[0x2D0 - 0x40];
-    /* 0x2D0 */ f32 kd0;
+    /* 0x2D0 */ f32 width;
     /* 0x2D4 */ u8 col[3];
 } FxOrbit64DrawWork;
 

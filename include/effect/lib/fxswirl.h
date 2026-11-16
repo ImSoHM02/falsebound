@@ -191,16 +191,16 @@ typedef struct FxSwirl2Work {
     /* 0x03C */ u32 flags;
     /* 0x040 */ s32 frame;
     /* 0x044 */ s32 stage;        /* 0xFFFF: closing, 0x10000: done */
-    /* 0x048 */ f32 k48;
+    /* 0x048 */ f32 src_y;
     /* 0x04C */ Vec pos[64];      /* where each square restarts */
     /* 0x34C */ s32 prog[64];
     /* 0x44C */ s32 rate;
     /* 0x450 */ s16 hit[64];
     /* 0x4D0 */ f32 k4d0;
     /* 0x4D4 */ f32 k4d4;
-    /* 0x4D8 */ f32 k4d8;
-    /* 0x4DC */ f32 k4dc;
-    /* 0x4E0 */ f32 k4e0;
+    /* 0x4D8 */ f32 size_grow;
+    /* 0x4DC */ f32 size_base;
+    /* 0x4E0 */ f32 size_wobble;
     /* 0x4E4 */ u8 col[3];
     /* 0x4E7 */ u8 alpha;
     /* 0x4E8 */ f32 tex_w;

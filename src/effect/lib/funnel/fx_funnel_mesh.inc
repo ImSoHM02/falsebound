@@ -30,7 +30,7 @@ static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s)
         span_prog = 0x4000;
     }
     span_y = s->origin.z * (f32)span_prog / 16384.0f;
-    radius = w->rc4;
+    radius = w->mesh_radius;
     for (row = 0; row <= 8; row++) {
         row_y = start_y + span_y * (f32)row / 8.0f;
         for (k = 0; k <= 8; k++) {
