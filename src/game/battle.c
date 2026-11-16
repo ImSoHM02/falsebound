@@ -1,10 +1,10 @@
 /*
  * The number helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the format
- * before the floats in their definitions (ui.h), but the original's calls evaluate the float arguments first: their
+ * before the floats in their definitions (ui.h). The original's calls evaluate the float arguments first: their
  * literals enter the .rodata pool before the format strings (4.0 before "%2d", 6.0 before "/%4d"). So the console build
- * declares them with the floats first (the same argument registers either way: floats and integers are passed
- * separately) and the calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...), like HUD_TEXT in
- * hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
+ * declares them with the floats first. The argument registers are the same either way, as floats and integers are
+ * passed separately. The calls are written BATTLE_NUM_C/_A(flags, x, y, w, h, spacing, colour, fmt, ...), like HUD_TEXT
+ * in hud.c. On PC the real prototypes are used and the macros put the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
 #define UI_TEXT_FLOAT_FIRST
@@ -167,7 +167,7 @@ typedef struct PopupSort {
  *    the command table's constants), then the aggregate templates of the functions after battle_popup_draw in reverse
  *    function order. Everything the code reaches through the unit's pool anchor (0x8017A6C0) has its offset from here.
  *  - .data 0x8018C3E8: a 0x150 byte table of 12 byte records {u16, u16, const char*, u16, u16} (command menu entries:
- *    bit mask, flags, name, message index); the first jump tables follow it. It is defined below (`battle_menu`) with
+ *    bit mask, flags, name, message index). The first jump tables follow it. It is defined below (`battle_menu`) with
  *    the original's contents.
  * Their bytes are the original's .rodata contents.
  */
@@ -208,7 +208,7 @@ static const u8 effect_rodata_head[0x6C] = {
  * The command menu: the original's .data table at 0x8018C3E8 (0x150 bytes on the console), 4 rows of 7 entries { button
  * mask, enabled, kind, pad, name, message index, pad }. `name` is the Shift-JIS label of the entry (a string of
  * effect_rodata_head; only its being non-NULL matters while a message index is set) or, in row 1, the glyph buffer of
- * the skill (battle_menu_skill_codes[i], filled by battle_menu_row_build); an unused entry has no name and the message
+ * the skill (battle_menu_skill_codes[i], filled by battle_menu_row_build). An unused entry has no name and the message
  * index 0x8000. The braces name the fields, so the bit-field byte (enabled, kind) is right under either bit order; the
  * console's table has 0x80 | kind in that byte. (A zero table never lets the player choose a command: battle_turn_step
  * takes a button only for entries with a name, so the battle would wait in phase 5 for ever.)
@@ -595,7 +595,7 @@ void battle_build_arena(s32 arena_id, s32 story)
 }
 
 /* Loads and shows every battle monster's model (side 0 turned to face side 1) at a random start frame, empties unused
-   slots and puts each monster in place; with flags bit 4 also loads their sounds and effect modules. */
+   slots and puts each monster in place. With flags bit 4 also loads their sounds and effect modules. */
 void battle_setup_models(s32 flags)
 {
     Vec rot = { 0.0f, 3.14159274f, 0.0f };
@@ -783,7 +783,7 @@ void battle_note_event(s32 side, s32 mon, s32 v)
 {
 }
 
-/* Links both sides' monsters to their army-slot monsters (stats recomputed); with flags bit 8 hides models that are not
+/* Links both sides' monsters to their army-slot monsters (stats recomputed). With flags bit 8 hides models that are not
    loaded or belong to a dead monster, then applies every monster's traits. */
 void battle_attach_all(s32 flags)
 {
@@ -2006,7 +2006,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         }
         /* Special kind 0, damage. Every special starts the same way: 2 energy, 6 experience and 500 score (100 more for
-           target mode 4), then its module loads; the steps after it are LOAD, FX (start the effect, roll the targets
+           target mode 4), then its module loads. The steps after it are LOAD, FX (start the effect, roll the targets
            where the kind rolls), RUN and END. */
         case BATTLE_PHASE_SP_DAMAGE:
             all = b->excluded | (b->acting_latch | b->targets);
@@ -2410,7 +2410,7 @@ void battle_turn_step(s32 side, s32 mon)
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
             return;
-        /* The card list (X): A, Y and X pick card slot 0, 1 or 2, B goes back to the menu; the D-pad and the stick move
+        /* The card list (X): A, Y and X pick card slot 0, 1 or 2, B goes back to the menu. The D-pad and the stick move
            the camera as in phase 5. */
         case BATTLE_PHASE_ITEM_CAMERA:
             battle_cam_place(0, b->acting_latch, 1);
@@ -2478,7 +2478,7 @@ void battle_turn_step(s32 side, s32 mon)
             }
             break;
         }
-        /* A card was picked. A combination card with a trio on the side goes straight to SK_COMBO_SET; otherwise the
+        /* A card was picked. A combination card with a trio on the side goes straight to SK_COMBO_SET. Otherwise the
            targets come from the card's target mode as for a special, then phase 0x45 + effect. */
         case BATTLE_PHASE_ITEM_CHOSEN: {
             s32 kind;
@@ -2602,7 +2602,7 @@ void battle_turn_step(s32 side, s32 mon)
             break;
         }
         /* Card effect 0, healing. Every card starts the same way: 1 energy, one use of the card and 150 score (100 more
-           for target mode 4), then its module loads; LOAD, FX, RUN and END follow. */
+           for target mode 4), then its module loads. LOAD, FX, RUN and END follow. */
         case BATTLE_PHASE_SK_HEAL:
             all = b->excluded | (b->acting_latch | b->targets);
             sk = skill_def_get(st->skill[b->skill_slot].id);
@@ -3261,7 +3261,7 @@ void battle_turn_step(s32 side, s32 mon)
 }
 
 /* The computer player's turn: the first rule that returns 1 wins (revive, heal, combination, cure: no roll; special 1
-   in 3; each skill card 1 in 3; guard 1 in 6; wait 1 in 10; attack); under status 6 it only attacks. No rule flees. */
+   in 3; each skill card 1 in 3; guard 1 in 6; wait 1 in 10; attack). Under status 6 it only attacks. No rule flees. */
 void battle_ai_choose(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
@@ -3588,7 +3588,7 @@ s32 battle_ai_special(s32 side, s32 mon)
 }
 
 /* Slots 0..2 in order; heal (0), revive (1), combination (6) and own-side cure (3 with value2 0) cards are left to the
-   other rules; every other usable card gets its own 1 in 3 roll. */
+   other rules. Every other usable card gets its own 1 in 3 roll. */
 s32 battle_ai_skill_card(s32 side, s32 mon)
 {
     const SkillDef* def;
@@ -3793,7 +3793,7 @@ s32 battle_compare(s32 op, s32 a, s32 b)
 }
 
 /* Picks the computer's target from `mask` by target mode: 0 the user itself 1 in 2 when allowed, else a random own
-   monster in the mask; 3 a random enemy in the mask; any other mode the whole mask. */
+   monster in the mask; 3 a random enemy in the mask. Any other mode the whole mask. */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask)
 {
     s32 bit;
@@ -4757,7 +4757,7 @@ s32 battle_queue_build(void)
 }
 
 /* Returns the mask bit of the monster whose turn it is, or 0 when the battle can't continue. A monster's first call in
-   a round ticks its statuses and clears its guard; it is skipped without energy or while paralysed (status 5), and new
+   a round ticks its statuses and clears its guard. It is skipped without energy or while paralysed (status 5), and new
    rounds are built as needed. */
 s32 battle_queue_next(void)
 {
@@ -5285,7 +5285,7 @@ s32 battle_usable_skills(s32 side, s32 mon, s32* out)
 }
 
 /* Returns the monsters card `skill` can reach by its target mode (down monsters for a revive card; a combination card
-   leaves out its user); only categories 1, 2, 5-9 have targets. *out as for battle_special_targets. */
+   leaves out its user). Only categories 1, 2, 5-9 have targets. *out as for battle_special_targets. */
 s32 battle_skill_targets(s32 side, s32 mon, s32 skill, s32* out)
 {
     BattleState* b = &g_battle;
@@ -5437,7 +5437,7 @@ s32 battle_mon_has_night_adept(s32 side, s32 mon)
 }
 
 /* Rolls whether a hit from (side, mon) lands on (tside, tmon); returns 1 if it lands. The target evades with a chance
-   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind; the attacker's passive kind 10
+   in 1,000 of luck * 5 (luck * 20 while guarding), 750 more when the attacker is blind. The attacker's passive kind 10
    or a category 0 card with sub_effect 3 makes the hit certain. */
 s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
 {
@@ -5854,7 +5854,7 @@ s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
 }
 
 /* RUN step of special kind 0: the targets' reactions and cues while the effect runs, then the damage on the targets it
-   landed on (`mask`); the others and the excluded monsters show a miss, and missed targets gain 2 experience and 500
+   landed on (`mask`). The others and the excluded monsters show a miss, and missed targets gain 2 experience and 500
    score. Returns 1 when done. */
 s32 battle_run_special_attack_weaken(s32 side, s32 mon, s32 mask_extra, s32 mask)
 {
@@ -6045,7 +6045,7 @@ s32 battle_run_special_attack(s32 side, s32 mon, s32 mask)
 }
 
 /* Applies the combined attack to one target: power is the user's ATK + fx.eff_val plus the linked allies' ATK, with the
-   critical, DEF and guard rules; the target's statuses 1-3 and traits do not count. */
+   critical, DEF and guard rules. The target's statuses 1-3 and traits do not count. */
 void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
 {
     BattleSide* bs;
@@ -6215,7 +6215,7 @@ s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     return 0;
 }
 
-/* RUN step of special kind 3: when the effect is over, applies the statuses to the targets it landed on (`mask_b`); the
+/* RUN step of special kind 3: when the effect is over, applies the statuses to the targets it landed on (`mask_b`). The
    others and the excluded monsters show a miss, and missed targets gain 2 experience and 500 score. */
 s32 battle_run_special_status(s32 side, s32 mon, s32 mask, s32 mask_b)
 {
@@ -6880,7 +6880,7 @@ void battle_fx_debuff(s32 side, s32 mon, s32 tside, s32 tmon)
     tm->energy = v & ((-v & ~v) >> 31);
 }
 
-/* RUN step of a combination card used by `arg`: the card's cues while the effect runs; when the effect signals (result
+/* RUN step of a combination card used by `arg`: the card's cues while the effect runs. When the effect signals (result
    1), or is over, merges the monsters into slot `mon` and pauses the effect. Returns 1 then. */
 s32 battle_run_summon_targets(s32 side, s32 arg, s32 mon)
 {
@@ -6954,7 +6954,7 @@ void battle_fx_summon_targets(int side, s32 mon)
     }
 }
 
-/* RUN step of a God card used by `arg`: the card's cues while the effect runs; when the effect signals (result 1), or
+/* RUN step of a God card used by `arg`: the card's cues while the effect runs. When the effect signals (result 1), or
    is over, summons the God into slot `mon`. Returns 1 then. */
 s32 battle_run_summon(s32 side, s32 arg, s32 mon)
 {
@@ -7172,7 +7172,7 @@ void battle_mon_move_toward(s32 side_a, s32 mon_a, s32 side_b, s32 mon_b, f32 t)
     }
 }
 
-/* The battle's 3D pass, once a frame: the first call sets up the models and starts the intro's load wait; once the
+/* The battle's 3D pass, once a frame: the first call sets up the models and starts the intro's load wait. Once the
    loads are done the camera grid is fitted and the camera placed; then the monsters' fades. */
 void battle_draw_3d(void)
 {
@@ -8124,8 +8124,8 @@ s32 battle_draw_image(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, 
     return battle_draw_image_ex(kind, sub, index, alpha, x, y, w, h, 0.0f, 0.0f, -1.0f, -1.0f);
 }
 
-/* Draws the part (ox, oy)-(ex, ey) of an image at (x, y, w, h) with its outer 15 percent fading out on every side;
-   negative values mean the whole image or its own size. */
+/* Draws the part (ox, oy)-(ex, ey) of an image at (x, y, w, h) with its outer 15 percent fading out on every side.
+   Negative values mean the whole image or its own size. */
 s32 battle_draw_image_ex(u8 kind, AssetSub sub, s32 index, u8 alpha, f32 x, f32 y, f32 w, f32 h, f32 ox, f32 oy, f32 ex, f32 ey)
 {
     TplDescriptor* desc = asset_get_image(kind, sub, index);
@@ -8774,7 +8774,7 @@ s32 battle_side_is_cpu(s32 side)
     return b->side[side].cpu != 0;
 }
 
-/* Assigns the six battle monsters their model slots: 0-5 with flags bit 0x10; otherwise monster 0 uses slot army_slot
+/* Assigns the six battle monsters their model slots: 0-5 with flags bit 0x10. Otherwise monster 0 uses slot army_slot
    (army_slot
    + 8 for side 1) and monsters 1 and 2 use 0x10-0x13. */
 void battle_assign_model_slots(s32 flags)

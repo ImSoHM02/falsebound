@@ -138,7 +138,7 @@ typedef struct DrawQuadLayered {
 /*
  * Struct parameters are passed by value (the EABI passes them by reference to a caller-made copy, which is why every
  * call site has its own stack slot for them). 0x800CCF1C: draws image `base` of the title asset (kind 0, sub 5) as a
- * rectangle and blends image `top` over it with the TEV inputs `tev`; the second image's texture coordinates follow the
+ * rectangle and blends image `top` over it with the TEV inputs `tev`. The second image's texture coordinates follow the
  * screen position and are shifted by (ox, oy). Position and size are screen pixels; a negative w / h / sx0 / sy0 / sx1
  * / sy1 selects the natural values (the image size). Does nothing when an image is missing.
  */

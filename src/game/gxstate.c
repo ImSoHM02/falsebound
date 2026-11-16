@@ -1724,7 +1724,7 @@ void gfx_begin_frame(s32 init)
  *
  * The records of the prim buffer keep the GameCube layout (the callers hard-code tags and offsets), so a
  * pointer slot in them is 32 bits wide. Links between prims are byte offsets from game_arena_base (every
- * linked prim lies in the 0xC0000-byte buffer or is an ordering table bucket after it); texture slots are
+ * linked prim lies in the 0xC0000-byte buffer or is an ordering table bucket after it). Texture slots are
  * indices into a small table that is emptied whenever the buffer is rewound.
  */
 #define GFX_TEX_TABLE_SIZE 256

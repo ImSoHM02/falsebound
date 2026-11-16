@@ -150,7 +150,7 @@ GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
  * at 0x80175540) with the same shape but 24 byte placements: every placement is the unused default (MODEL_ID_NONE,
  * flags 7, -1, -1) and every environment is empty. stage_def_get accepts ids up to 29, so ids 27 to 29 land inside this
  * block with the StageDef stride (27 at the start of blank[0], 28 at blank[1] + 0x50, 29 at blank[2] + 0xA0) and are
- * read with the StageDef layout; nothing reads the block by its own layout (handbook 4.6, "The empty ids").
+ * read with the StageDef layout. Nothing reads the block by its own layout (handbook 4.6, "The empty ids").
  */
 typedef struct BlankPlacement {
     /* 0x00 */ u16 model_id;

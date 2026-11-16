@@ -439,7 +439,7 @@ int stats_compute(int init, int side, const MarshalDef* mdef, const MarshalRec* 
                 move_kind = 0;
                 break;
             /*
-             * Kinds 5 and 6 change nothing here; their terrain tests only show up as
+             * Kinds 5 and 6 change nothing here. Their terrain tests only show up as
              * leftover branches (case 5: a lone branch, case 6: one compare with 5
              * whose two targets are the same). Any condition gives that shape, so the
              * constants other than case 6's first 5 are not recoverable.
@@ -875,7 +875,7 @@ int game_set_story_clear(u8 v)
     return 1;
 }
 
-/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in
+/* Declared int in the header (the callers in other units do not re-extend the byte). The (u8) casts at the two uses in
    this file narrow it as the original does. */
 int game_get_story_clear(void)
 {

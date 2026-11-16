@@ -6,7 +6,7 @@
  *
  * Build note: this unit only matches when the compiler inlines the two
  * `static inline` helpers below (-inline auto, or any mode that honours
- * `inline`); the rest of the game code is built with -inline off
+ * `inline`). The rest of the game code is built with -inline off
  * (docs/matching-notes.md). The seven volatile locals of main() stay in memory
  * in the original (they are reloaded after every call).
  */

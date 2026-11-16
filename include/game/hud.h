@@ -13,7 +13,7 @@
  * (map.c), the hub (hub.c) and region D (save.c).
  *
  * All coordinates are the virtual 640 x 480 screen of the HUD camera
- * (hud_types.h); the "centre origin" positions add -320 / -240 to the top-left
+ * (hud_types.h). The "centre origin" positions add -320 / -240 to the top-left
  * pixel coordinates the callers pass in.
  */
 #ifndef GAME_HUD_H

@@ -30,7 +30,7 @@
 #include <game/event.h>
 
 /* The number/text helpers ui_num_printf (colour) and ui_num_printf_alpha (alpha) take the colour or alpha and the
- * format before the floats in their definitions (ui.h), but this unit's calls evaluate the float arguments first: their
+ * format before the floats in their definitions (ui.h). This unit's calls evaluate the float arguments first: their
  * literals enter the .rodata pool before the format strings (306.0 before "\x82r", 18.0 before "%4d"). The console
  * build declares them with the floats first (same registers) and the calls are written MAP_NUM_C/_A(flags, x, y, w, h,
  * spacing, colour, fmt, ...), like HUD_TEXT in hud.c and BATTLE_NUM_C/_A in battle.c. On PC the real prototypes are
@@ -362,7 +362,7 @@ static MapNode* node_of(MapUnit* base);
 #define TIP_Y 88
 #define TIP_W 320
 #define TIP_H 156
-/* The three monster tiles of the status windows are MON_TILE_STEP apart; the info cursor over tile i is at
+/* The three monster tiles of the status windows are MON_TILE_STEP apart. The info cursor over tile i is at
  * (info_x + INFO_TILE_X + i * MON_TILE_STEP, info_y + INFO_TILE_Y), INFO_TILE_SIZE square. */
 #define MON_TILE_STEP 87
 #define INFO_TILE_X 15
@@ -519,7 +519,7 @@ static void range_ring_init(void)
 }
 
 /* Scene enter hook of the map scene: resume is 0 on a fresh entry (sets up the whole scene) and nonzero when the scene
- * is entered again from a pushed scene (battle, menu); in both cases the models and the lighting are placed again. */
+ * is entered again from a pushed scene (battle, menu). In both cases the models and the lighting are placed again. */
 void map_enter(int resume)
 {
     char buf[24];
@@ -739,11 +739,11 @@ void map_enter(int resume)
         map_fog_update();
         /* The original indexes the unit group with the stale counter of the scale loop above (it ends at 39; the
          * indexing is at 0x8002641C), not a side 0-2. On the console the two stores below land at 0x801CDCA8 +
-         * 0x1B/0x1C + k * 0x320, inside snd_if's cue table (snd_if 0x801C1060, SndIfState.cues): k = 0-4 and 6-7 hit
-         * unused cues, k = 5 (the sixth player unit) overwrites the low byte of skill card 33's (Dian Keto) cue 0 sound
-         * 0x903F with move_kind (0x9000 + move_kind) and the first byte of its cue 1 with the speed class, until the
-         * next reset (the cue table is loaded once at boot). On PC the same index points into unrelated memory: the
-         * stores are skipped there. */
+         * 0x1B/0x1C + k * 0x320, inside snd_if's cue table (snd_if 0x801C1060, SndIfState.cues). k = 0-4 and 6-7 hit
+         * unused cues. k = 5 (the sixth player unit) overwrites the low byte of skill card 33's (Dian Keto) cue 0 sound
+         * 0x903F with move_kind (0x9000 + move_kind), and the first byte of its cue 1 with the speed class. This lasts
+         * until the next reset (the cue table is loaded once at boot). On PC the same index points into unrelated
+         * memory: the stores are skipped there. */
 #ifndef TARGET_PC
         row = g_map_units[idx];
 #endif
@@ -4227,7 +4227,7 @@ void map_fog_update(void)
 }
 
 /* Unpacks the environment of the stage (fog and the first three lights of each of its three stories) into the keys the
- * map blends between as the game clock runs; the time triples are {hour the key starts, hours its blend takes, hour of
+ * map blends between as the game clock runs. The time triples are {hour the key starts, hours its blend takes, hour of
  * the next key}. */
 void map_env_unpack(void)
 {
@@ -4750,7 +4750,7 @@ void map_spawn_units(void)
 }
 
 /* Per-frame upkeep of the units: a defeated unit counts down and then reappears in its headquarters with half HP; a
- * unit resting in a base heals every few game seconds (more with the right facility or marshal); the move-wait timer
+ * unit resting in a base heals every few game seconds (more with the right facility or marshal). The move-wait timer
  * counts down. */
 void map_units_upkeep(void)
 {
@@ -5672,7 +5672,7 @@ void map_draw_range_ring(void)
 }
 
 /* Per-frame check for battles: a facility of a base (an arrow tower or a ground trap) that has a hostile unit in range
- * starts an engagement; and the staged sequence once one has started (camera moves to the target, the damage tick, the
+ * starts an engagement. And the staged sequence once one has started (camera moves to the target, the damage tick, the
  * camera moves back). */
 void map_cannon_update(void)
 {
@@ -10105,7 +10105,7 @@ static void engage_overlay(void)
 }
 
 /* Draws the three bottom plates (messages 0xA6-0xA8 with their icons) and fades each in or out by the map mode and
- * phase; all three fade out while flags bit 0 holds the map. */
+ * phase. All three fade out while flags bit 0 holds the map. */
 void map_draw_gauges(void)
 {
     MapScene* g = &g_map;

@@ -14,11 +14,11 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 /*
- * text_draw_codes (text.c) takes the colour, the code count and the codes first, but ui_text_block_draw's calls
- * evaluate every float argument before the count (the count is loaded right before the call), so the console build sees
- * it with the floats first (the same argument registers either way) and the calls are written TEXT_CODES(color, x, y,
- * sx, sy, spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's
- * order. ui_text_block_draw is the only caller in this unit.
+ * text_draw_codes (text.c) takes the colour, the code count and the codes first. ui_text_block_draw's calls evaluate
+ * every float argument before the count (the count is loaded right before the call). So the console build sees it with
+ * the floats first (the same argument registers either way), and the calls are written TEXT_CODES(color, x, y, sx, sy,
+ * spacing, count, codes). The PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
+ * ui_text_block_draw is the only caller in this unit.
  */
 #ifdef TARGET_PC
 #include <game/text.h>
@@ -32,10 +32,10 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #endif
 #include <game/math.h>
 /*
- * ui_draw_frame (defined below) takes the style and the colour first, but ui_text_block_draw's calls evaluate every
- * float argument before the colour pointer, so the console build defines and calls it with the colour last (the same
- * argument registers either way, so other units' int-first declaration still fits the calling convention). The calls
- * are written FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
+ * ui_draw_frame (defined below) takes the style and the colour first. ui_text_block_draw's calls evaluate every float
+ * argument before the colour pointer, so the console build defines and calls it with the colour last. The argument
+ * registers are the same either way, so other units' int-first declaration still fits the calling convention. The
+ * calls are written FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
 #include <game/ui.h>
@@ -50,7 +50,7 @@ void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
 
 /*
  * Palette entries (RGB5A3 halfwords) inside a TPL's palette data. On the console a halfword store is the data's own
- * byte order; the PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these
+ * byte order. The PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these
  * four functions store and read the entries as big-endian halfwords there (the console expansion is the plain store and
  * load).
  */

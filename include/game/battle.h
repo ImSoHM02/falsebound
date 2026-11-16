@@ -11,7 +11,7 @@
  *
  * Monster handle masks: many functions take (or build) a bit mask of monsters,
  * bit side * 8 + monster (side 0..1, monster 0..2). battle_mask_pop pops the lowest
- * set bit of a mask and says which monster it was; the "model" wrappers at the
+ * set bit of a mask and says which monster it was. The "model" wrappers at the
  * start of the unit apply a model.c function to every monster of a mask (the
  * mask is consumed: the wrappers only act on the first monster, except
  * battle_mask_center which averages over all of them).
@@ -332,7 +332,7 @@ s32 battle_marshal_regrow(s32 side); /* recompute the marshal record at its disp
    (BattleSide.merged_into), via battle_add_exp; they all drop to 0 hp if the lead is defeated */
 void battle_exp_catch_up(s32 side);
 /* pick one target out of mask: mode 0 = the monster itself half the time, else a random monster of the same side; 3 = a
-   random monster of the other side; other modes return mask unchanged; 0 if mask is empty */
+   random monster of the other side. Other modes return mask unchanged; 0 if mask is empty */
 s32 battle_pick_target(s32 side, s32 mon, s32 mode, s32 mask);
 s32 battle_compare(s32 op, s32 a, s32 b); /* comparison selected by op: 0 <, 1 <=, 2 ==, 3 !=, 4 >=, 5 >, 6 always */
 /* AI: 1 in 10 chance to switch BattleState.phase to 0xC (1 = done); the arguments are passed by battle_ai_choose but
@@ -397,7 +397,7 @@ void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from);
    attack's module) */
 void battle_load_mon_assets(s32 mask);
 /* monster filter: the monsters of mask whose stat (mode & 0x7F: 0 hp percent, 1 attack, 2 defence, 3 rating, 4 status
-   effects (the number of each active status), 5 energy) passes battle_compare(op, stat, ref); with mode bit 7 only the
+   effects (the number of each active status), 5 energy) passes battle_compare(op, stat, ref). With mode bit 7 only the
    single best one (ref follows) */
 s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref);
 
@@ -415,11 +415,11 @@ extern s32 (*battle_hide_menu_hook)(s32 side);
 /* asked each frame side's command menu waits for input (turn phase 5); nonzero: the monster takes Wait as from the menu
    (NULL: no limit) */
 extern s32 (*battle_turn_timeout_hook)(s32 side);
-/* asked each frame a computer side (BattleSide.cpu set) is in battle_turn_step; nonzero: that frame's buttons read as B
-   (0x200, back) for it; meant for the sub-menu phases 8, 0x13-0x16, 0x7D, 0x7E (NULL: never) */
+/* asked each frame a computer side (BattleSide.cpu set) is in battle_turn_step. Nonzero: that frame's buttons read as B
+   (0x200, back) for it. Meant for the sub-menu phases 8, 0x13-0x16, 0x7D, 0x7E (NULL: never) */
 extern s32 (*battle_cpu_menu_back_hook)(s32 side, s32 phase);
 /* nonzero: no side-0 result view: phase 0x81 goes to 0x83 once the result popups end (no win/lose jingle, no experience
-   windows, no level-ups), and the pointing hand is hidden from 0x7F on; must answer the same on both machines (NULL:
+   windows, no level-ups), and the pointing hand is hidden from 0x7F on. Must answer the same on both machines (NULL:
    shown) */
 extern s32 (*battle_skip_results_hook)(void);
 /* the side (0 or 1) drawn as the player's: its HP plates, status icons and command banners at the bottom, its score on

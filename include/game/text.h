@@ -12,7 +12,7 @@
  * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
  * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
  * row = code / 10 % 10, 10 x 10 cells per page, fetched with asset_get_image(8, 0,
- * page)); bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
+ * page)). Bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
  * code recorded by text_init as TextState.newline_code ends a line.
  *
  * Messages: text_msg_index is a table of u32 indices (in u16 units) into the
@@ -21,8 +21,8 @@
  *   bit 15 (0x8000)  last node of the message / of the sub-run
  *   bit 14 (0x4000)  reference node: bits 0..5 = number of u16 to expand,
  *                    bits 6..12 = start offset (in u16) inside the target,
- *                    next u16 (bits 0..13) = index of the target message;
- *                    the target is expanded recursively (text_expand_node)
+ *                    next u16 (bits 0..13) = index of the target message.
+ *                    The target is expanded recursively (text_expand_node)
  *   otherwise        glyph node, bits 0..13 = the glyph code
  * Messages 0 to 3 are special: the first glyph of 0 and 1 are the codes kept
  * in TextState, the first glyph of 2 and 3 are the base glyph codes for

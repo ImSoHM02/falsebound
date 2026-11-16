@@ -20,7 +20,7 @@
  * The fog the game is currently using, one instance at 0x801BCA00 (.bss). The
  * first member is the descriptor HSD_FogLoadDesc reads, the second the optional
  * screen-space range adjustment it points at. fog_init clears the first 0x64
- * bytes at boot; the unit's .bss range is 0x80 bytes and the next unit's .bss
+ * bytes at boot. The unit's .bss range is 0x80 bytes and the next unit's .bss
  * (card_data) starts at 0x801BCA80, so the tail is explicit padding that keeps
  * that address (an `align:32` hint on card_data's .bss in splits.txt would give
  * the same layout). Every field is written by fog_set and read by fog_apply.

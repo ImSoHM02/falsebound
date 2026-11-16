@@ -17,7 +17,7 @@ double __frsqrte(double x);
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so
  * the symbol is not mangled). With -inline off every call stays a bl and the
  * compiler emits the body as a weak function right after the first caller
- * (math_plane_from_points); the linker keeps MSL's strong sqrtf and drops this copy. Its
+ * (math_plane_from_points). The linker keeps MSL's strong sqrtf and drops this copy. Its
  * only trace in the retail binary is the pair of double literals 0.5 and 3.0
  * in this unit's .rodata, which this definition reproduces.
  */

@@ -19,7 +19,7 @@
  *
  * Users: the title scene (8) opens "Movie/fka_opmv.thp" once its jingle has
  * played (movie_open(0, 0)), calls movie_update every logic tick, draws with
- * movie_draw_frame and shuts down with movie_shutdown; scene 10 (SCENE_MOVIE, a debug
+ * movie_draw_frame and shuts down with movie_shutdown. Scene 10 (SCENE_MOVIE, a debug
  * viewer pushed from the debug menu) does the same with movie_draw in its HUD
  * pass and loops the movie. movie_init(mode) must run first: mode 0 starts the
  * movie's own AI DMA, 1 and 2 chain to the sound driver's DMA callback and mix

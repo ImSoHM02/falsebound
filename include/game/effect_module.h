@@ -66,7 +66,7 @@ enum {
 /* The entry function returns this when the effect is finished. */
 #define EFFECT_RESULT_DONE 5
 
-/* Other results are kept in EffectSlot.result; battle code reads them as the targets' hit reaction (battle_mon_anim):
+/* Other results are kept in EffectSlot.result. Battle code reads them as the targets' hit reaction (battle_mon_anim):
    1-3 start the hit animation, and 3 while it plays holds it near frames 11-16 (the effect is still striking). */
 #define EFFECT_RESULT_HIT_HOLD 3
 
@@ -138,7 +138,7 @@ int effect_free_slots(int kind, int id);
 /* 0x800A8A7C: free one slot (runs on_end, runs the module's epilog and marks it idle when it was the last user); 1 when
    it was in use. */
 int effect_slot_free(int slot);
-/* 0x800A8BA8: start an effect from a loaded module in the last free slot; returns the slot number, or -1 (no module, no
+/* 0x800A8BA8: start an effect from a loaded module in the last free slot. Returns the slot number, or -1 (no module, no
    free slot, or the entry function finished at once). */
 int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user);
 /* 0x800A8D74: effect_start without a callback. */

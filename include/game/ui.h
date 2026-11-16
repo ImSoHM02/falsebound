@@ -25,8 +25,8 @@
 
 /*
  * One animated selection rectangle. The animator keeps 32 of them
- * (SelRectState). frames counts down from 5 (a new entry) to 0 (free);
- * every draw interpolates from `from` to `to` by frames / 5 and, for a moving
+ * (SelRectState). frames counts down from 5 (a new entry) to 0 (free).
+ * Every draw interpolates from `from` to `to` by frames / 5 and, for a moving
  * rectangle, leaves a static copy behind that fades out the same way.
  */
 typedef struct SelRect {

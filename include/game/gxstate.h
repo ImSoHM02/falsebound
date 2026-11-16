@@ -199,7 +199,7 @@ typedef struct GfxRectLayer {
 /*
  * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
  * Every bucket starts like an empty prim (header word with type 0xF, then
- * the next pointer); the buckets are chained from the highest index down to
+ * the next pointer). The buckets are chained from the highest index down to
  * index 0 and a sentinel (next = -1) sits in front of bucket 0, so a walk
  * from the last bucket visits the prims of the highest bucket first.
  */
@@ -348,8 +348,8 @@ typedef struct DrawQuadUV {
 /*
  * Textured screen-space rectangle that the 2D layer draws (gfx_draw_prim), built
  * on the caller's stack. The layout is only fixed for the textured variant
- * with flags bit 11 set (the one used by every caller found so far);
- * gfx_draw_prim reads other layouts from the same bytes when other flag bits are
+ * with flags bit 11 set (the one used by every caller found so far).
+ * Gfx_draw_prim reads other layouts from the same bytes when other flag bits are
  * set (the first word selects the vertex layout, so the struct is really a
  * variable-length record). The first word is a bit field set by assignment
  * (the compiler writes each member separately), most significant member

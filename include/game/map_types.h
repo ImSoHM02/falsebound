@@ -14,8 +14,8 @@
  *
  * The addresses of the sub-objects relative to the start of MapScene are what
  * the compiled code uses (g_map + 0x2B28 is the unit array), so they
- * are listed as constants; the structure below only spells out the regions
- * that were identified; of the HUD widgets only the offsets are known.
+ * are listed as constants. The structure below only spells out the regions
+ * that were identified. Of the HUD widgets only the offsets are known.
  */
 #ifndef GAME_MAP_TYPES_H
 #define GAME_MAP_TYPES_H
@@ -223,7 +223,7 @@ typedef struct MapNodes {
 /*
  * Time-of-day environment of the map (map_env_unpack unpacks the stage record into it, map_fog_update,
  * map_lights_update and map_lights_init blend it as the game clock runs). The stage record (StageDef.env) has three
- * stories of 0x1D0 bytes, each a fog and eight lights; the map uses three keys (morning, day, night) of the fog and of
+ * stories of 0x1D0 bytes, each a fog and eight lights. The map uses three keys (morning, day, night) of the fog and of
  * the first three lights (ambient, directional, point). Every key carries `time` = {hour it becomes current, hours its
  * blend into the next key takes, hour of the next key}.
  */
@@ -298,7 +298,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  */
 typedef struct MapUnit {
     /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target
-                                    * (moving; `MAPUNIT_TARGET`), bit 4: defeated, bit 10 (0x400): cursor highlight; the
+                                    * (moving; `MAPUNIT_TARGET`), bit 4: defeated, bit 10 (0x400): cursor highlight. The
                                     * MAPUNIT_* bit numbers in map.h */
     /* 0x004 */ u32 flags2;
     /* 0x008 */ u32 respawn_timer;          /* 0x2328 is stored when the unit is eliminated */
@@ -345,8 +345,8 @@ typedef struct MapUnit {
     /* 0x060 */ f32 vel_y;
     /* 0x064 */ f32 vel_z;
     /* 0x068 */ HudXform ring_xf;  /* transform of the ground ring: pos = the unit's position with y = 0 (bases: every
-                                    * frame too); its matrix is the view hud_draw_line_strip draws the ring with
-                                    * (unit_rings_draw in map_draw_3d); reset and built by map_draw_3d, scale and rot
+                                    * frame too). Its matrix is the view hud_draw_line_strip draws the ring with
+                                    * (unit_rings_draw in map_draw_3d). Reset and built by map_draw_3d, scale and rot
                                     * stay at the reset values */
     /* 0x0BC */ u32 ring_flags;     /* +0xBC..+0x24C is the HudLineStrip of the ground ring (hud_draw_line_strip;
                                        ring_color, ring follow) */
@@ -361,16 +361,16 @@ typedef struct MapUnit {
     /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
     /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
     /* 0x250 */ f32 ring_pulse;   /* 0.5 at init */
-    /* 0x254 */ HudXform spark_xf; /* transform of the spark emitter (units only): pos = the unit's position (y kept);
-                                    * its matrix is the view passed to hud_draw_sparks (map_fx_update); scale and rot
+    /* 0x254 */ HudXform spark_xf; /* transform of the spark emitter (units only): pos = the unit's position (y kept).
+                                    * Its matrix is the view passed to hud_draw_sparks (map_fx_update). Scale and rot
                                     * stay at the reset values */
     /* 0x2A8 */ u8 pad2A8[3];      /* never accessed */
     /* 0x2AB */ u8 spark_alpha;    /* alpha of the spark emitter of this unit, stepped toward 0x20/0x80
                                       (map_fx_update) */
     /* 0x2AC */ HudXform dust_xf;  /* transform of the dust billboards (units only): scale grows toward 3.0 in steps of
                                     * 0.2 after the unit stops (flag bit 1 clear; held at 0.2 while it has a target,
-                                    * map_fx_update); rot stays 0; pos is the model centre (model_get_center), the point
-                                    * the HUD markers and the camera cycle use (map_draw_marker, cam_track); its matrix
+                                    * map_fx_update). Rot stays 0; pos is the model centre (model_get_center), the point
+                                    * the HUD markers and the camera cycle use (map_draw_marker, cam_track). Its matrix
                                     * is the view of hud_draw_billboards */
     /* 0x300 */ u8 pad300[3];      /* never accessed */
     /* 0x303 */ u8 dust_alpha;     /* held at 0x30 while the unit has a target; after it stops the dust puff is drawn
@@ -530,7 +530,7 @@ typedef struct MapScene {
     /* 0x004 */ u32 draw_count;     /* counted up at the end of every map draw; the HUD blinks with it (draw_count % 30
                                        < 15) */
     /* 0x008 */ u32 input_guard;    /* number of HUD animations running (cursor frames moving, windows sliding): a menu
-                                       step raises it, the animation lowers it when done; the map input handlers do
+                                       step raises it, the animation lowers it when done. The map input handlers do
                                        nothing while it is not 0 */
     /* 0x00C */ u32 player_node_mask; /* bit n set when base n is owned by the player (map_build_bases) */
     /* 0x010 */ s32 gold;          /* mirrors GameData.gold */
@@ -848,7 +848,7 @@ typedef struct ScriptPlacement {
 
 /* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the
    script mode; map_script_fetch returns SCRIPT_FETCH_MARKER), 0xFF = skip record that ends a section
-   (SCRIPT_FETCH_SKIP); any other kind acts as opcode 0. */
+   (SCRIPT_FETCH_SKIP). Any other kind acts as opcode 0. */
 typedef struct ScriptCmd {
     /* 0x00 */ u8 kind;
     /* 0x01 */ u8 op;               /* opcode of a kind-0 command: 0-65 in map_script_step (every one in handbook 3.3),

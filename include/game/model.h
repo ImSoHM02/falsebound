@@ -305,7 +305,7 @@ GAME_STATIC_ASSERT(assert_sizeof_CamSlot, sizeof(CamSlot) == 0x6C);
 /*
  * Model slot API (src/game/model.c, the whole unit, 0x80094F68-0x8009C110). Every function
  * takes the slot index first and returns 0 (or -1 / NULL for getters) when the
- * slot is out of range or empty; the setters also fail while the model is not
+ * slot is out of range or empty. The setters also fail while the model is not
  * loaded yet (state < 0).
  */
 

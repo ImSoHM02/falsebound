@@ -377,8 +377,8 @@ void model_scene_load_done(DvdRequest* req, int ok)
 
 /*
  * Loads model `model_id` into the slot (< 0: reload the slot's current id). Category 0 slots read "m%03d.dat" (or
- * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat";
- * ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
+ * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat".
+ * Ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
  */
 s32 model_load(s32 slot, s32 model_id)
 {
@@ -598,7 +598,7 @@ s32 model_parse_archive(ModelSlot* m, u32* file, u32 size)
 
 /*
  * Placeholder for dropped code: unreferenced, removed by the linker. The original had code here (probably the
- * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor; its assert strings "lobj.h" and "lobj"
+ * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor. Its assert strings "lobj.h" and "lobj"
  * sit in the pool between the class names and "scene_data".
  * Matching shape: docs/hard-functions.md, model_dead_lobj.
  */
@@ -1262,7 +1262,7 @@ void model_draw_queued_cb(uintptr_t arg)
 }
 
 /*
- * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects; when
+ * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects. When
  * either is active the model is drawn into the capture pass (model_pass_begin) and composited back by
  * model_pass_composite. anim and xform (NULL = the slot's own) override the pose, mask the culling flags of the pobjs,
  * cb runs after the capture copy, cb2 before the composite. center != 0 sizes the composite quad to the model's sphere,

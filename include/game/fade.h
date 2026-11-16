@@ -26,7 +26,7 @@
  *   mode == 0:  color.a * (max - cur) / max   (fade in: the cover clears)
  *   mode != 0:  color.a * cur / max           (fade out: the screen is covered)
  * Slot 0 is the scene switcher's fade out (mode 1), slot 1 its fade in
- * (mode 0); both start black and last 60 (or at start-up 90) retrace units.
+ * (mode 0). Both start black and last 60 (or at start-up 90) retrace units.
  */
 typedef struct FadeSlot {
     /* 0x00 */ GXColor color;    /* overlay colour; a is the peak alpha */
@@ -74,7 +74,7 @@ void fade_draw(void);
 int fade_clear(int slot);
 
 /*
- * 0x80094EB4: starts a fade on an idle slot (returns 0 if the slot is not idle, else 1); the slot is left running,
+ * 0x80094EB4: starts a fade on an idle slot (returns 0 if the slot is not idle, else 1). The slot is left running,
  * not paused and not set to go idle. color == NULL is opaque black.
  */
 int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color);

@@ -389,7 +389,7 @@ static void light_shadow_set_intensity(HSD_Shadow* shadow, u8 intensity)
 }
 
 /* Creates a shadow map; its camera is a perspective frustum when frustum is non-zero (the point and spot lights) and
-   orthographic otherwise (the infinite light); its intensity is 255 times one minus the brightness of rgb (0 without
+   orthographic otherwise (the infinite light). Its intensity is 255 times one minus the brightness of rgb (0 without
    rgb). */
 HSD_Shadow* light_shadow_create(int active, int frustum, u8* rgb, u16 width, u16 height)
 {

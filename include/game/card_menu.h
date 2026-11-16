@@ -143,7 +143,7 @@ extern CardMenu g_cmenu;
 
 /*
  * The monster grid's list: how many entries it has, and the last first-visible row (3 columns, 4 rows visible). On the
- * console the list is every roster id (0xB1: 59 rows, the last first row is 0x37); the PC list holds the roster ids
+ * console the list is every roster id (0xB1: 59 rows, the last first row is 0x37). The PC list holds the roster ids
  * that exist, so a mod's new monsters make it longer.
  */
 #ifndef TARGET_PC

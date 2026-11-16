@@ -101,7 +101,7 @@ static inline int mon_flag(int id, int flag)
 
 /*
  * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below
- * is the original type or expression, so the objects are byte-identical; the PC build can widen them:
+ * is the original type or expression, so the objects are byte-identical. The PC build can widen them:
  *
  *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list,
  *                         id locals)
@@ -153,7 +153,7 @@ typedef struct MonsterDef {
     /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
     /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set
-                                     3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of
+                                     3), else model_resolve_set falls back to 0 / 1. Bit 2: owned at the start of
                                      challenge mode (challenge_roster_init) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
@@ -186,7 +186,7 @@ typedef struct MonsterDef {
         } b;
     } fxm;                        /* two views of one halfword; the table is written through w, the first member. On the
                                      console (bit-fields from the top of a big-endian halfword) b.fx_arg is the low
-                                     nibble of the second byte = unkC_lo; with bit-fields allocated from the bottom
+                                     nibble of the second byte = unkC_lo. With bit-fields allocated from the bottom
                                      (clang, gcc, MSVC) it lands on the same bits, so both views read the same values on
                                      either platform. unkD_hi is the low nibble of fx_module on the console and bits
                                      8..11 of it on a little-endian host: nothing reads it. */
