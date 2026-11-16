@@ -1,6 +1,6 @@
 /*
  * Places the single streak of a streak effect: the start is the effect position, the end the start plus the
- * vector from point a (0x60) to point b (0x6C) scaled by k94 (times k9c on odd frames).
+ * vector from point a (0x60) to point b (0x6C) scaled by reach_scale (times reach_mul on odd frames).
  */
 typedef struct FxStreak1Work {
     /* 0x00 */ u8 pad0[0x14];
@@ -10,9 +10,9 @@ typedef struct FxStreak1Work {
     /* 0x60 */ Vec a;
     /* 0x6C */ Vec b;
     /* 0x78 */ u8 pad78[0x94 - 0x78];
-    /* 0x94 */ f32 k94;
+    /* 0x94 */ f32 reach_scale;
     /* 0x98 */ u8 pad98[4];
-    /* 0x9C */ f32 k9c;
+    /* 0x9C */ f32 reach_mul;
 } FxStreak1Work;
 
 typedef struct FxStreak1Scratch {
@@ -25,10 +25,10 @@ static void fx_streak1_place(void* unused, FxStreak1Work* w, FxStreak1Scratch* s
     f32 reach;
     Vec span;
 
-    reach = w->k94;
+    reach = w->reach_scale;
     PSVECSubtract(&w->b, &w->a, &span);
     if (w->frame % 2 != 0) {
-        reach = w->k94 * w->k9c;
+        reach = w->reach_scale * w->reach_mul;
     }
     s->p = w->pos;
     s->v.x = span.x * reach;

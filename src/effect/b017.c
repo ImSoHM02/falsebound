@@ -81,7 +81,7 @@ typedef struct B017Sc {
     /* 0x000 */ Vec src;
     /* 0x00C */ Vec dst;            /* the target, its height at most 16 */
     /* 0x018 */ Vec dir;
-    /* 0x024 */ f32 k24;
+    /* 0x024 */ f32 len;            /* |dir| */
     /* 0x028 */ u8 pad28[0x34 - 0x28];
     /* 0x034 */ Vec line[17];       /* guide line (fx_b017_line_place), moved to view space by fx_b017_line_draw */
     /* 0x100 */ s32 live_l[17];
@@ -236,7 +236,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     }
     PSVECSubtract(&sc_ptr->dst, &sc_ptr->src, &sc_ptr->dir);
     w->center = sc_ptr->src;
-    sc_ptr->k24 = PSVECMag(&sc_ptr->dir);
+    sc_ptr->len = PSVECMag(&sc_ptr->dir);
     beam_a = sc_ptr->src;
     beam_b = sc_ptr->dst;
     PSVECSubtract(&beam_b, &beam_a, &beam_dir);

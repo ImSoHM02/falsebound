@@ -52,8 +52,8 @@ typedef struct FxZ042Work {
     /* 0x105 */ u8 cb[5];              /* then the colours the first row blends to across the slope */
     /* 0x10A */ u8 ca1[5];
     /* 0x10F */ u8 cb1[5];
-    /* 0x114 */ s16 h114;
-    /* 0x116 */ s16 h116;
+    /* 0x114 */ s16 tex_w;
+    /* 0x116 */ s16 tex_h;
     /* 0x118 */ f32 u0;                /* the sheet texture's scroll: origin, size and speed per frame */
     /* 0x11C */ f32 v0;
     /* 0x120 */ f32 du;
@@ -226,14 +226,14 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     w->cb1[2] = 0x80;
     w->cb1[3] = 0x20;
     w->cb1[4] = 0;
-    w->h114 = 0x80;
-    w->h116 = 0x80;
+    w->tex_w = 0x80;
+    w->tex_h = 0x80;
     w->u0 = 0.0f;
     w->v0 = 0.0f;
     w->du = 1.0f;
     w->dv = 1.0f;
-    w->su = 1.0f / (f32)w->h114;
-    w->sv = 20.0f / (f32)w->h116;
+    w->su = 1.0f / (f32)w->tex_w;
+    w->sv = 20.0f / (f32)w->tex_h;
     w->k130 = 40.0f;
     for (i = 0; i < 16; i++) {
         w->rprog[i] = (i * -0x4000) / 16;

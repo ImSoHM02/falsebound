@@ -89,19 +89,19 @@ typedef struct Z171Work {
     /* 0x01E8 */ u8 dca[4][2];     /* disc colours (centre, rim) per elf */
     /* 0x01F0 */ u8 dcb[4][2];
     /* 0x01F8 */ u8 pad1f8[0x2A8 - 0x1F8];
-    /* 0x02A8 */ s32 lap2a8[2][32];
-    /* 0x03A8 */ s32 p3a8[2][32];
-    /* 0x04A8 */ s32 rate4a8;
-    /* 0x04AC */ s32 span4ac;
-    /* 0x04B0 */ f32 f4b0;
-    /* 0x04B4 */ f32 f4b4;
-    /* 0x04B8 */ u8 c4b8[4];
+    /* 0x02A8 */ s32 lapb[2][32];
+    /* 0x03A8 */ s32 pb[2][32];
+    /* 0x04A8 */ s32 rate_b;
+    /* 0x04AC */ s32 span_b;
+    /* 0x04B0 */ f32 strand_radius;
+    /* 0x04B4 */ f32 strand_width;
+    /* 0x04B8 */ u8 cs[4];
     /* 0x04BC */ s32 k4bc;
     /* 0x04C0 */ Mtx mtx;
     /* 0x04F0 */ s32 mprog[2];     /* how far each elf's trail head has run along the beam */
     /* 0x04F8 */ s32 mrate[2];
-    /* 0x0500 */ s32 a500;
-    /* 0x0504 */ s32 r504;
+    /* 0x0500 */ s32 shell_lv;
+    /* 0x0504 */ s32 shell_rate;
     /* 0x0508 */ f32 g[4][16][33]; /* grid tables (fx_mb_place_z171, fx_scrgrid_draw_r3) */
     /* 0x2608 */ s32 spin;
     /* 0x260C */ f32 gra;
@@ -115,9 +115,9 @@ typedef struct Z171Work {
     /* 0x273C */ s32 lapo[2][32];
     /* 0x283C */ s32 rate_o;
     /* 0x2840 */ s32 span_o;
-    /* 0x2844 */ f32 k2454;
-    /* 0x2848 */ f32 k2458;
-    /* 0x284C */ u8 c245c[4];
+    /* 0x2844 */ f32 orbit_radius;
+    /* 0x2848 */ f32 orbit_width;
+    /* 0x284C */ u8 orbit_col[4];
     /* 0x2850 */ s32 flag;
     /* 0x2854 */ Mtx mtx8[8];      /* the model shells (fx_model8_mtx_r7) */
     /* 0x29D4 */ Vec posd[8];
@@ -132,12 +132,12 @@ typedef struct Z171Work {
     /* 0x2F1A */ u8 pad2f1a[2];
     /* 0x2F1C */ s32 sph_left;
     /* 0x2F20 */ s32 seed;
-    /* 0x2F24 */ f32 f2f24;
-    /* 0x2F28 */ f32 f2f28;
-    /* 0x2F2C */ f32 f2f2c;
-    /* 0x2F30 */ f32 f2f30;
+    /* 0x2F24 */ f32 sph_rad_start;
+    /* 0x2F28 */ f32 sph_size_a;
+    /* 0x2F2C */ f32 sph_size_b;
+    /* 0x2F30 */ f32 sph_rad;
     /* 0x2F34 */ s16 h2f34[6];
-    /* 0x2F40 */ u8 c2f40[8];
+    /* 0x2F40 */ u8 ray_col[8];
     /* 0x2F48 */ Vec trail[2][80]; /* sparks rising round each elf (fx_sparks80_place_z171, fx_sparks80_draw_z171) */
     /* 0x36C8 */ s32 ptr[2][80];
     /* 0x3948 */ s16 laptr[2][80];
@@ -333,20 +333,20 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->fade_a = 0x80;
     w->fade_lv = 0;
     w->kb8 = 0;
-    w->span4ac = 0x380;
+    w->span_b = 0x380;
     for (t = 0; t < 2; t++) {
         for (u = 0; u < 32; u++) {
-            w->p3a8[t][u] = ((s32)(u * -((w->span4ac << 5) + 0x4000))) / 32;
-            w->lap2a8[t][u] = 0;
+            w->pb[t][u] = ((s32)(u * -((w->span_b << 5) + 0x4000))) / 32;
+            w->lapb[t][u] = 0;
         }
     }
-    w->rate4a8 = 0x480;
-    w->f4b0 = 10.0f;
-    w->f4b4 = 3.5f;
-    w->c4b8[0] = 0x80;
-    w->c4b8[1] = 0x80;
-    w->c4b8[2] = 0x80;
-    w->c4b8[3] = 0x60;
+    w->rate_b = 0x480;
+    w->strand_radius = 10.0f;
+    w->strand_width = 3.5f;
+    w->cs[0] = 0x80;
+    w->cs[1] = 0x80;
+    w->cs[2] = 0x80;
+    w->cs[3] = 0x60;
     w->rprog[0] = 0;
     w->rprog[1] = 0;
     w->rrate = 0x200;
@@ -375,8 +375,8 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
     w->mprog[1] = 0;
     w->mrate[0] = 0x400;
     w->mrate[1] = 0x400;
-    w->a500 = 0;
-    w->r504 = 0x200;
+    w->shell_lv = 0;
+    w->shell_rate = 0x200;
     w->spin = 0x400;
     w->gra = 3.5f;
     w->grb = 3.5f;
@@ -397,21 +397,21 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
             w->alpha[i] = a - (s32)(a * (i - 8)) / 8;
         }
     }
-    w->f2f24 = 80.0f;
-    w->f2f28 = 2.0f;
-    w->f2f2c = 8.0f;
+    w->sph_rad_start = 80.0f;
+    w->sph_size_a = 2.0f;
+    w->sph_size_b = 8.0f;
     w->sph_prog = 0;
     w->sph_done = 0;
     w->sph_left = 0;
-    w->f2f30 = w->f2f24;
-    w->c2f40[0] = 0x40;
-    w->c2f40[1] = 0x40;
-    w->c2f40[2] = 0xFF;
-    w->c2f40[3] = 0;
-    w->c2f40[4] = 0;
-    w->c2f40[5] = 0xFF;
-    w->c2f40[7] = 0x80;
-    w->c2f40[6] = w->c2f40[7];
+    w->sph_rad = w->sph_rad_start;
+    w->ray_col[0] = 0x40;
+    w->ray_col[1] = 0x40;
+    w->ray_col[2] = 0xFF;
+    w->ray_col[3] = 0;
+    w->ray_col[4] = 0;
+    w->ray_col[5] = 0xFF;
+    w->ray_col[7] = 0x80;
+    w->ray_col[6] = w->ray_col[7];
     w->sph_rate = 0x800;
     w->seed = 0x285;
     w->h2f34[0] = 0x80;
@@ -428,13 +428,13 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
         }
     }
     w->rate_o = 0x600;
-    w->k2454 = 40.0f;
+    w->orbit_radius = 40.0f;
     zero = 0.0f;
-    w->k2458 = 0.3f;
-    w->c245c[0] = 0x40;
-    w->c245c[1] = 0x60;
-    w->c245c[2] = 0xFF;
-    w->c245c[3] = 0x60;
+    w->orbit_width = 0.3f;
+    w->orbit_col[0] = 0x40;
+    w->orbit_col[1] = 0x60;
+    w->orbit_col[2] = 0xFF;
+    w->orbit_col[3] = 0x60;
     for (i = 0; i < 2; i++) {
         ring_r = 64.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
@@ -886,14 +886,14 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
     for (k = 0; k < 2; k++) {
         if (w->tstage[k] >= 1) {
             if (w->tstage[k] < 0xFFFE) {
-                w->a500 += w->r504;
-                if (w->a500 >= 0x4000) {
-                    w->a500 = 0x4000;
+                w->shell_lv += w->shell_rate;
+                if (w->shell_lv >= 0x4000) {
+                    w->shell_lv = 0x4000;
                 }
             } else {
-                w->a500 -= 0x600;
-                if (w->a500 < 0) {
-                    w->a500 = 0;
+                w->shell_lv -= 0x600;
+                if (w->shell_lv < 0) {
+                    w->shell_lv = 0;
                 }
             }
             tex_stage = w->tstage[k];
@@ -971,7 +971,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
 /*
  * Fills the grid tables (fx_mb_place_r2's pattern) for the current elf: 16 layers of two circles of 33 points, the
  * radii gra / grb times grow[cur] / 16384 (1.05 times that on odd frames) times (j + 1) / 16, the second circle
- * wobbling with the layer; the 17 alphas from the grid alpha scaled by a500. Clears the grid point of the scratch.
+ * wobbling with the layer; the 17 alphas from the grid alpha scaled by shell_lv. Clears the grid point of the scratch.
  */
 static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
@@ -997,10 +997,10 @@ static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     }
     for (k = 0; k < 17; k++) {
         if (k < 8) {
-            w->alpha[k] = (w->rgb[3] * w->a500) / 16384;
+            w->alpha[k] = (w->rgb[3] * w->shell_lv) / 16384;
         } else {
             shell_alpha = w->rgb[3];
-            w->alpha[k] = (w->a500 * (shell_alpha - (shell_alpha * (k - 8)) / 8)) / 16384;
+            w->alpha[k] = (w->shell_lv * (shell_alpha - (shell_alpha * (k - 8)) / 8)) / 16384;
         }
     }
     for (j = 0; j < 16; j++) {
@@ -1028,12 +1028,12 @@ static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 /* @text 0x3F7C */
 /*
  * The current elf's 32 orbit streams of 9 points (fx_orbit64_place_r1 at these offsets): the shell scale is
- * k2454 * grow[cur] / 16384, centred on the trail head; the alpha fades over the last 4096 of progress.
+ * orbit_radius * grow[cur] / 16384, centred on the trail head; the alpha fades over the last 4096 of progress.
  */
 static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     s32 cur = w->cur;
-    f32 k2cc = (w->k2454 * (f32)w->grow[cur]) / 16384.0f;
+    f32 k2cc = (w->orbit_radius * (f32)w->grow[cur]) / 16384.0f;
     s32 turn_phase;
     s32 turn_alt;
     s32 i;
@@ -1103,9 +1103,9 @@ static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
             progress -= w->span_o;
         }
         if (w->po[cur][i] < 0x3000) {
-            s->oalpha[i] = w->c245c[3];
+            s->oalpha[i] = w->orbit_col[3];
         } else {
-            s->oalpha[i] = (w->c245c[3] * (0x4000 - w->po[cur][i])) / 4096;
+            s->oalpha[i] = (w->orbit_col[3] * (0x4000 - w->po[cur][i])) / 4096;
         }
     }
 }
@@ -1136,7 +1136,7 @@ static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->k2458;
+    width = w->orbit_width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -1163,12 +1163,12 @@ static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->tick % 2 != 0) {
-        width = 0.3f * w->k2458;
+        width = 0.3f * w->orbit_width;
     }
     for (i = 0; i < 32; i++) {
-        cr = w->c245c[0];
-        cg = w->c245c[1];
-        cb = w->c245c[2];
+        cr = w->orbit_col[0];
+        cg = w->orbit_col[1];
+        cb = w->orbit_col[2];
         ca = s->oalpha[i];
         q.color.r = cr;
         q.color.g = cg;
@@ -1901,7 +1901,7 @@ static void fx_dst_sparks_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 #include "effect/lib/ring/fx_sphere32_place_r3.inc" /* @text 0x60A0 */
 
 /* @text 0x6294 */
-/* fx_ch125_rays_draw at these offsets: the 32 rays of the sphere burst from its projected origin, colour c2f40. */
+/* fx_ch125_rays_draw at these offsets: the 32 rays of the sphere burst from its projected origin, colour ray_col. */
 static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuadT q;
@@ -1963,9 +1963,9 @@ static void fx_ch125_rays_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
         math_world_to_view(&s->sph_org, ctl->view, &dead.pos, &seg_depth[0]);
         seg_view[0] = dead.pos;
         for (k = 0; k < 32; k++) {
-            cr = w->c2f40[0];
-            cg = w->c2f40[1];
-            cb = w->c2f40[2];
+            cr = w->ray_col[0];
+            cg = w->ray_col[1];
+            cb = w->ray_col[2];
             ca = s->sph_alpha;
             q.q.v[0].color.r = cr;
             q.q.v[0].color.g = cg;

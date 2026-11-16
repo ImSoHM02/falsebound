@@ -3618,7 +3618,7 @@ header (both keep their bodies local in `src/effect/<m>.c`, like b085, b152, b02
   is 0x5D00: the int-to-float temporaries of the step start right after it (r1+0x5D38), which fixed the frame (with 0x5D24 it was 32 bytes
   bigger and `equiv_check` warned about the psq save offsets 0x5D78/0x5D88).
 * Bodies by origin: `fx_b179_sparks_place`/`fx_b179_sparks_draw` are `fx_b178_sparks_place/_draw` for this layout (the draw takes the spark colour as is, no
-  alpha scaling); `fx_b179_shell_place` is the `fx_ch125_mb_place` shape with a wobble scaled by `1 - cos(k144)` and a flat ramp; `fx_b179_shell_draw` the
+  alpha scaling); `fx_b179_shell_place` is the `fx_ch125_mb_place` shape with a wobble scaled by `1 - cos(hold)` and a flat ramp; `fx_b179_shell_draw` the
   `fx_mb_draw_r1` shape with the colour scaled by `shell_lv` (exact); `fx_b179_rays_draw` `fx_ch125_rays_draw` without the `fn_8009FB34` call;
   `fx_b179_glow_draw` the `fx_flare_draw` shape (8 quads, screen copy via `fn_8009F260`, corners rebuilt at twice the depth); `fx_b179_glow_place` exact.
 * The step draws a black full-screen layer each frame (`{GfxPrim; GXColor; Vec v[2]}`, tag 0x30, flags 7, count 1, vertex program 0x99B)
@@ -3660,7 +3660,7 @@ only stack offsets, base-register differences (`lis`/`addi` constants such as 0x
 * Controller FxSlfCtl. Four retargets/copies into the library: `scr80/fx_scr80_orbit_draw_z020.inc`, `ch125/fx_ch125_rays_draw_z020.inc`
   (retarget.py with `--at=tex:0x48`; the scratch offsets of the sphere had to be fixed by hand, 0x1B44/0x1B50: `gate.py` caught it as
   constant WARNs), `scr80/fx_scr80_swarm_place_z020a.inc` (exact; a second point per spark), `orb/fx_model8_draw_z020.inc` (exact; one
-  texture call, the nearest depth kept in `k14c`). Every other body is local in `src/effect/z020.c` under its dtk name (types at the top
+  texture call, the nearest depth kept in `near_depth`). Every other body is local in `src/effect/z020.c` under its dtk name (types at the top
   of the file, no new header): the start `fn_10_10F8` (needs only the work area; the effect function calls it before the controller
   start), the controller start `fn_10_48` (in place of `fx_collect_targets`), the picture `fn_10_1D5C` (the `fx_hrp_portrait_draw`
   pattern with function-scope static cameras), the update `fn_10_2058` (two beams; the beam matrix written out as in `fx_z110_update`),
