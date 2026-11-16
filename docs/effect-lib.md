@@ -59,6 +59,15 @@ Other commands: `module_bodies.py` (summary), `--classes [--min N] [--limit N]`,
 `--module <name>`, `--status`, `--tsv FILE`. `status` per instance is `match`
 (objdiff 100 percent), `C` (a source defines it) or `-`.
 
+Names inside a body. Locals say what they hold (`turn_seed`, `progress`, `seg_depth`,
+`scroll_u`); a copy of a body ("Same code as X") uses the same names as X. A few short
+names are kept everywhere by convention: `q`/`q2`.. for the prim being filled, `ot` for
+its ordering-table slot, `sc`/`sp` for the scratch and work pointers, `cr`/`cg`/`cb`/`ca`
+and `r0`/`g0`/`b0`.. for colour bytes, `u0`/`u1`/`v0`/`v1` for texture bounds, and
+`i`/`j`/`k`/`n` for loop counters. A temp with several jobs gets a neutral name. Per-body
+types are `Fx<Body><Role>` (`FxOrbit64cPlaceR2Work`). Locals that a module's own macros
+use keep the name the macros expect.
+
 ## Workflow for a body
 
 1. Pick a class (`--classes`), find a module with it, `python tools/module_bodies.py --module <m>`.
