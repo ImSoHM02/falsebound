@@ -1,7 +1,7 @@
 /*
  * Draws the 128 glow sprites of a spark swarm while their progress is inside (0, 0x4000): every spark is a square of
  * its stored glow size turned by an angle that depends on its number (modulo 3), its index and the spin * frame
- * base, in the work colour with the spark's alpha, and sorted by its depth minus the glow size.
+ * phase, in the work colour with the spark's alpha, and sorted by its depth minus the glow size.
  */
 typedef struct FxSparks128Work {
     /* 0x0000 */ u8 pad0[0x14];

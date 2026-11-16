@@ -1,6 +1,6 @@
 /*
- * Draws the four pulses of the surge effects (advanced by fx_pulses4_step) while they travel: pulse i at progress p
- * (limit lim = plap + 0x4000) is a two-piece strip along its segment from the point at p / lim back to the points
+ * Draws the four pulses of the surge effects (advanced by fx_pulses4_step) while they travel: pulse i at progress head
+ * (limit = plap + 0x4000) is a two-piece strip along its segment from the point at head / limit back to the points
  * plap / 8 and plap behind it: the head piece widens from 0 to pw0 and fades from (0x20, 0x40, 0xFF) to (0, 0x20,
  * 0xFF), the tail piece narrows from pw0 to pw1 and fades out to blue; both are sorted by the head's depth.
  */

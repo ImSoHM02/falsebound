@@ -1,9 +1,9 @@
 /*
  * Places the 17 points of each of the 16 rings of the wave field in their scratch records: ring e starts at
  * the progress life16[e] (clamped at 0) and every point takes the progress `step` less than the one before,
- * clamped to 0..0x4000. A point lies on a circle of radius amp_r * sin(2 t) round the vertical axis (angle
- * 0x9235 * e), at a height that depends on the mode (0: k * t, 1: that times -sin(3 t), 2: mode 1 on even
- * rings and mode 3 on odd ones, 3: k * (1 - cos t)), and is moved by a small offset of radius rr * t that
+ * clamped to 0..0x4000. A point lies on a circle of radius amp_r * sin(2 life) round the vertical axis (angle
+ * 0x9235 * e), at a height that depends on the mode (0: k * life, 1: that times -sin(3 life), 2: mode 1 on even
+ * rings and mode 3 on odd ones, 3: k * (1 - cos life)), and is moved by a off_r offset of radius rr * life that
  * turns with the ring and the point.
  * The ring angle is e * 0x9235, set before the point loop; the point is
  * computed into x/z locals and stored x, y, z.

@@ -4,7 +4,7 @@
  * and the alpha and size factors are copied from the work area.
  * The original is a library body written for N helices with N = 1: `org[N]`, `pts[N][64]`, a loop over the
  * helices (`sel`; helix 0 starts at the effect position, the others at the scratch end point) and a running
- * point counter `n` from 7 that drives both angle seeds (0x2B8A3 = 7 * 0x6385, 0x407BC = 7 * 0x9364). The radius `f` is computed inside the point loop,
+ * point counter `n` from 7 that drives both angle seeds (0x2B8A3 = 7 * 0x6385, 0x407BC = 7 * 0x9364). The radius `radius` is computed inside the point loop,
  * as in fx_funnel_helix2.
  */
 typedef struct FxHelix64bWork {

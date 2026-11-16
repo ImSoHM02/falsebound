@@ -1,7 +1,7 @@
 /* Same code as fx_disc_tables_place, with other field offsets and constants. */
 /*
  * Fills the four 16 x 33 tables of the layered discs in the work area: layer j (j = 0..15) has two circles
- * of 33 points, of the radii ra * progress * (j + 1) / 16 and rb * progress * (j + 1) / 16 (1.05 times that
+ * of 33 points, of the radii rad_a * progress * (j + 1) / 16 and rad_b * progress * (j + 1) / 16 (1.05 times that
  * on odd frames from stage 5), the second wobbling with the layer number (the angle moves by
  * 16384 * sin(spin angle)). Also fills the 17 alphas of the layers (full for the first 8, then fading
  * out) and the three scratch values.

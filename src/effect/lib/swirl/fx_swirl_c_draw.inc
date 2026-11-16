@@ -65,7 +65,7 @@ static void fx_swirl_c_draw(FxWaveHost* host, FxSwirlWork* w, FxSwirlScratch* s)
             for (k = 0, point_seed = 7; k < 16; k++, point_seed++) {
                 spin = (k % 3) * 0x850 + (ring_seed + point_seed) * 0x4850;
                 cell_x = (((ring_seed + point_seed) % 3) << 5) + 0x20;
-                /* the cell's two edges as r + 0x00 and r + 0x20 */
+                /* the cell's two edges as cell_x + 0x00 and cell_x + 0x20 */
                 u_left =(f32)(cell_x + 0x00) / 128.0f;
                 u_right = (f32)(cell_x + 0x20) / 128.0f;
                 q.v[0].uv.v = 0.0f;

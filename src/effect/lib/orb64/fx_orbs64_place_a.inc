@@ -1,7 +1,7 @@
 /*
  * Positions of the 64 orbs of ring 1 of the double orb ring (FxOrb64Work / FxOrb64Scratch). An orb with progress 0
  * (not started) is born at the origin of the scratch; progress is clamped to 0..0x4000. The orb is on a
- * flattened spiral: radius from a wobble of angle a, height from the progress, scale from the wobble of angle c
+ * flattened spiral: radius from a wobble of angle shape_seed, height from the progress, scale from the wobble of angle size_seed
  * and the progress; the trail point is 1.2 times further out, shifted by a fixed angle. The alpha is the ring's
  * alpha up to half progress and then fades; with `flick1` set the odd frames enlarge and dim the orbs.
  */

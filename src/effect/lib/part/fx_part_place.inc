@@ -1,7 +1,7 @@
 /*
  * Places the 256 particles of the swarm. A particle whose progress is in (0, 0x4000] is on the way out: its
  * position slides to the last position it had (out) scaled by the progress; otherwise (finished, or not
- * started) it is put on its circle: radius `radius * sin(0x4000 - t)`, turned by an angle that grows with the
+ * started) it is put on its circle: radius `radius * sin(0x4000 - progress)`, turned by an angle that grows with the
  * tick and the particle number, lifted by a wave, and moved to `center`. The alpha ramps up over the first
  * half of the progress; the size depends on the progress and the tick. In the stop mode (0xFFFF) a particle
  * that passed 0x4000 stays there and is counted; when all 256 stopped the mode becomes 0x10000.

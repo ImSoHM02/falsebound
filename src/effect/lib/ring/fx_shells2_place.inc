@@ -1,8 +1,8 @@
 /*
  * Places up to 2 shells of 64 points (like fx_sphere64_place): shell g has the progress prog[g] (negative counts as
- * 0), the radius kr[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha
+ * 0), the radius radius_k[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha
  * is amax * left[g] / 16384. The second shell is skipped when the shell count (k60 + 1 against k64) says so; the angle
- * seeds carry over from the first shell to the second (one running point counter m over both shells, as in
+ * seeds carry over from the first shell to the second (one running point counter seed_idx over both shells, as in
  * fx_funnel_helix2; the radius is assigned inside the point loop).
  */
 typedef struct FxShells2Work {

@@ -2,8 +2,8 @@
  * Positions of the 128 orbs of the funnel effect (the state at +0xC6C of the
  * work area; the same spiral as fx_orbs_place_a/b). The progress prog[e] is
  * clamped to 0x4000; at or below 0 the orb's origin is set to the scratch's
- * origin. In modes 0 and 1 the orb runs backwards (r = 0x4000 - t). The radius
- * is kr0 + kr1 * sin(r), the height kh0 + sin(r) * (kh1 + kh2 * sin(c)), and
+ * origin. In modes 0 and 1 the orb runs backwards (phase = 0x4000 - progress). The radius
+ * is kr0 + kr1 * sin(phase), the height kh0 + sin(phase) * (kh1 + kh2 * sin(size_ang)), and
  * the alpha ramps up over the first half. With `flicker` set, odd frames
  * enlarge the scale by 1.2 and dim the alpha to 0.7.
  */

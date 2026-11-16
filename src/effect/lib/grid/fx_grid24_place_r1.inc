@@ -1,7 +1,7 @@
 /* Same code as fx_grid24_place, with other field offsets and constants. */
 /*
  * Places the points of the 24 x 16 grid effect. Each of the 24 rows has a
- * ring position (an ellipse of semi-axes `k` and `m`, scaled by the sine of the
+ * ring position (an ellipse of semi-axes `half_k` and `rise_k`, scaled by the sine of the
  * row's progress) and each of its 16 points a position on a sphere shell round
  * the centre, scaled by the point's progress. Progress counters that are
  * negative restart from the row's counter. The sine table is math_sin (the

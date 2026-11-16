@@ -1,6 +1,6 @@
 /*
  * Positions of the 80 streams S of a stream burst (7 points each): like fx_orbit64_place, with the ring's own
- * constants: the shell grows as the progress falls (k_s * (0x4000 - q) / 16384), the points are first set to the
+ * constants: the shell grows as the progress falls (k_s * (0x4000 - progress) / 16384), the points are first set to the
  * beam direction scaled by the same factor and then replaced by the origin plus the shell offset, the glow size
  * (here: the lag) is 4 for every point, and the stream alpha fades in over the first 0x800, holds, and fades out
  * over the last 0x1000 of the progress.

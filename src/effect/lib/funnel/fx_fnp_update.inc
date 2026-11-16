@@ -1,6 +1,6 @@
 /*
  * One frame of the path funnel effect (z064, z154, z068): the funnel of fx_fn_update whose far end moves along a path
- * of up to six points (`seg` is the leg, `t` the progress on it, 0x4000 = the next point; `moving` starts the
+ * of up to six points (`seg` is the leg, `seg_prog` the progress on it, 0x4000 = the next point; `moving` starts the
  * walk). The near end follows the source point until the effect closes (stage 0xFFFF). The transform, the placing and
  * drawing of the parts, the light and the stage machine are those of fx_fn_update at other offsets.
  */

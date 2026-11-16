@@ -3,10 +3,8 @@
  * has the radius amp[j] * n[j] / 16384 (n clamped at 0, amp scaled by 1.05 on
  * odd frames), starts at the position pos[j] and winds on with fixed angle
  * steps per point (continuing from the previous helix); its alpha is alpha *
- * fade[j] / 16384. The angles come from one running point counter m over both
- * helices (`a + m * step`: the original's form, which gives its registers; a
- * copy stepped per helix or `t + k * step` colour differently), and the radius
- * is assigned inside the point loop.
+ * fade[j] / 16384. The angles come from one running point counter `step` over both
+ * helices, and the radius is assigned inside the point loop.
  */
 static void fx_funnel_helix2(void* unused, FxFnHelixWork* w, FxFnHelixScratch* s)
 {

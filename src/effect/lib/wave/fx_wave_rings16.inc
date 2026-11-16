@@ -1,7 +1,7 @@
 /*
  * The 16 rings of the wave field: ring e copies a position from its scratch
- * record, derives its two radii from its progress prog16[e] (k0 + k2 * t /
- * 16384 and k1 + k3 * t / 16384) and fills a sine and a cosine table of 17
+ * record, derives its two radii from its progress prog16[e] (k0 + k2 * prog /
+ * 16384 and k1 + k3 * prog / 16384) and fills a sine and a cosine table of 17
  * points per radius (angle step 0x1000, shifted by ph and scaled by phamp on
  * odd frames). The two alpha values fade out once t reaches 0x3000.
  */

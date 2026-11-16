@@ -1,7 +1,7 @@
 /*
- * Places the 48 sparkles of the healing aura (z273, fn_46_1F28). Sparkle i rises with its progress p (clamped to
- * 0..0x4000) to `mheight * p / 0x4000`, at the radius `mrad + |mrad2 * sin(..)|`, turning round the target at
- * `mspin * frame` plus a wobble of `frame * |mwob * sin(..)|`; size `msize + sin(p) * (mgrow + |mwsize * sin(..)|)`,
+ * Places the 48 sparkles of the healing aura (z273, fn_46_1F28). Sparkle i rises with its progress progress (clamped to
+ * 0..0x4000) to `mheight * progress / 0x4000`, at the radius `mrad + |mrad2 * sin(..)|`, turning round the target at
+ * `mspin * frame` plus a wobble of `frame * |mwob * sin(..)|`; size `msize + sin(progress) * (mgrow + |mwsize * sin(..)|)`,
  * alpha the sparkle colour's alpha fading over the second half; on odd frames 1.5 times larger at half the alpha.
  */
 static void fx_heal_motes_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)

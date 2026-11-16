@@ -1,10 +1,10 @@
 /* Same code as fx_wave_ring, with other field offsets and constants. */
 /*
  * The 64 points of the wave ring's helix: the point k lies on a circle of
- * radius amp * n / 16384 at angles that advance by fixed steps per point
+ * radius amp * prog / 16384 at angles that advance by fixed steps per point
  * (starting from frame-dependent offsets), and is moved to the ring's
  * origin (the outer work area's, or the scratch's own). amp is scaled by
- * 1.05 on even frames. live is 0 while n is negative.
+ * 1.05 on even frames. live is 0 while prog is negative.
  * Same library body for N = 1 as fx_wave_ring (the sel loop, the point
  * counter from 7).
  */
