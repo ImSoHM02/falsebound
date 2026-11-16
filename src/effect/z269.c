@@ -51,23 +51,23 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxOsb17Work* ow;
-    FxFlareWorkC* fl;
+    FxOsb17Work* osb;
+    FxFlareWorkC* flare;
     FxFlareScratch sc;
     Vec dir;
     s32 tgt_model;
     s32 i;
     s32 ret;
 
-    ow = (FxOsb17Work*)(ctl + 1);
-    fl = (FxFlareWorkC*)((u8*)ow + 0x614);
+    osb = (FxOsb17Work*)(ctl + 1);
+    flare = (FxFlareWorkC*)((u8*)osb + 0x614);
     if (cmd >= 0) {
         ret = fx_collect_targets(arg);
         if (ret == 0) {
-            ret = fx_ten_init(arg, cmd, (FxTenWork*)fl);
+            ret = fx_ten_init(arg, cmd, (FxTenWork*)flare);
         }
         if (ret == 0) {
-            ret = fx_osb17_init(arg, cmd, ow);
+            ret = fx_osb17_init(arg, cmd, osb);
         }
         return ret;
     }
@@ -90,25 +90,25 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && ow->stage < 0x10000) {
-        fx_osb17_update(arg, cmd, ow);
+    if (ctl->frame >= 0 && osb->stage < 0x10000) {
+        fx_osb17_update(arg, cmd, osb);
     }
-    if (ctl->frame >= 0x19 && fl->stage < 0x10000) {
-        fx_flare_step_n1(arg, fl, &sc, tgt_model);
+    if (ctl->frame >= 0x19 && flare->stage < 0x10000) {
+        fx_flare_step_n1(arg, flare, &sc, tgt_model);
     }
-    if (ctl->frame >= 0x64 && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= 0x64 && flare->stage < 0xFFFF) {
+        flare->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x46 && ow->stage < 1) {
-        ow->stage = 1;
+    if (ctl->frame >= 0x46 && osb->stage < 1) {
+        osb->stage = 1;
     }
-    if (ctl->frame >= 0x8C && ow->stage < 0xFFFE) {
-        ow->stage = 0xFFFE;
+    if (ctl->frame >= 0x8C && osb->stage < 0xFFFE) {
+        osb->stage = 0xFFFE;
     }
-    if (ctl->frame >= 0x96 && ow->stage < 0xFFFF) {
-        ow->stage = 0xFFFF;
+    if (ctl->frame >= 0x96 && osb->stage < 0xFFFF) {
+        osb->stage = 0xFFFF;
     }
-    if (ow->stage == 0x10000 && fl->stage == 0x10000) {
+    if (osb->stage == 0x10000 && flare->stage == 0x10000) {
         ctl->done = 0x10000;
         ctl->running = 0;
     }

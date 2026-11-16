@@ -73,17 +73,17 @@ s32 _unresolved(B018Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
-    Vec p0;
-    Vec p1;
-    FxWaveWork* wv = &w->wave;
-    FxTrailWork* tr = (FxTrailWork*)(wv + 1);
+    Vec joint_a;
+    Vec joint_b;
+    FxWaveWork* wave_work = &w->wave;
+    FxTrailWork* trails = (FxTrailWork*)(wave_work + 1);
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_wave_init(&w->ctl, cmd, wv);
-        fx_trail_init_b018(w, cmd, tr);
+        fx_wave_init(&w->ctl, cmd, wave_work);
+        fx_trail_init_b018(w, cmd, trails);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -101,10 +101,10 @@ s32 _unresolved(B018Work* w, s32 cmd)
     cam_get_billboard_mtx(w->ctl.base);
     tgt_model = effect_get_arg_c();
     src_model = effect_get_arg_b();
-    battle_model_attach_pos(tgt_model, 0, &p0);
-    battle_model_attach_pos(tgt_model, 1, &p1);
+    battle_model_attach_pos(tgt_model, 0, &joint_a);
+    battle_model_attach_pos(tgt_model, 1, &joint_b);
     if (w->ctl.frame < 0x3C) {
-        PSVECAdd(&p0, &p1, &w->ctl.src);
+        PSVECAdd(&joint_a, &joint_b, &w->ctl.src);
         w->ctl.src.x = w->ctl.src.x / 2.0f;
         w->ctl.src.y = w->ctl.src.y / 2.0f;
         w->ctl.src.z = w->ctl.src.z / 2.0f;
@@ -120,38 +120,38 @@ s32 _unresolved(B018Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0xA && tr->mode < 0x10000) {
-        fx_trails_step((FxTrailHost*)w, cmd, tr);
+    if (w->ctl.frame >= 0xA && trails->mode < 0x10000) {
+        fx_trails_step((FxTrailHost*)w, cmd, trails);
     }
-    if (w->ctl.frame >= 0xF && wv->stage < 0x10000) {
-        fx_wave_update(&w->ctl, cmd, wv);
+    if (w->ctl.frame >= 0xF && wave_work->stage < 0x10000) {
+        fx_wave_update(&w->ctl, cmd, wave_work);
     }
-    if (w->ctl.frame >= 0x28 && tr->mode < 0xFFFF) {
-        tr->mode = 0xFFFF;
+    if (w->ctl.frame >= 0x28 && trails->mode < 0xFFFF) {
+        trails->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x32 && wv->stage < 1) {
-        wv->stage = 1;
+    if (w->ctl.frame >= 0x32 && wave_work->stage < 1) {
+        wave_work->stage = 1;
     }
-    if (w->ctl.frame >= 0x3A && wv->stage < 2) {
-        wv->stage = 2;
+    if (w->ctl.frame >= 0x3A && wave_work->stage < 2) {
+        wave_work->stage = 2;
     }
-    if (w->ctl.frame >= 0x3E && wv->stage < 3) {
-        wv->stage = 4;
+    if (w->ctl.frame >= 0x3E && wave_work->stage < 3) {
+        wave_work->stage = 4;
     }
-    if (w->ctl.frame >= 0x7A && wv->stage < 0xFFFF) {
-        wv->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x7A && wave_work->stage < 0xFFFF) {
+        wave_work->stage = 0xFFFF;
     }
-    if (wv->stage == 0xFFFF) {
-        if (wv->fade < 0x4000) {
-            wv->fade += 0x600;
+    if (wave_work->stage == 0xFFFF) {
+        if (wave_work->fade < 0x4000) {
+            wave_work->fade += 0x600;
         } else {
-            wv->fade += 0x300;
+            wave_work->fade += 0x300;
         }
-        if (0x8000 <= wv->fade) {
-            wv->fade = 0x8000;
+        if (0x8000 <= wave_work->fade) {
+            wave_work->fade = 0x8000;
         }
     }
-    if (wv->stage == 0x10000) {
+    if (wave_work->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;
