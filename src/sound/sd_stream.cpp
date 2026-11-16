@@ -80,7 +80,7 @@ void sd_stream_requests_run(void)
             if (g_sd->stream[i].flags == 0) {
                 SndStream* s = &g_sd->stream[i];
                 u32 m;
-                sd_event_post(i, rq->path, 0xA, rq->flags);
+                sd_event_post(i, rq->path, SND_LOAD_START, rq->flags);
                 s->flags = rq->flags;
                 m = 1 << i;
                 s->state = rq->pending | 0x40;

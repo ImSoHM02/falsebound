@@ -47,6 +47,14 @@ extern "C" {
 /* Stream flag bits (SndStream.flags, copied to its voices): the header's flags word or-ed with the request's volume class. */
 #define SND_SF_STEREO 0x20000000 /* two voices: both sounds of the stream bank play */
 
+/*
+ * Steps of the stream loader (the stream record's step field, sd_stream_loader_step). An event's code
+ * (SndEvent.code) is the step the loader takes up when it handles the event.
+ */
+#define SND_LOAD_START 0xA     /* read the str.pac header of the stream's sound */
+#define SND_LOAD_NEXT 0x64     /* read the next piece of sample data into the ARAM ring */
+#define SND_LOAD_END 0x270F    /* finish the event (also the code of a cancelled one) */
+
 /* One fade/volume ramp (0x1C bytes). cur is the integer volume (0 to 0x7F), fixed the same in 16.16. */
 typedef struct SndFade {
     /* 0x00 */ u32 cmd;    /* pending command bits (0x1000, 0x2000, 0x4000, 0x8000) */
@@ -125,7 +133,7 @@ typedef struct SndStream {
     /* 0x04 */ u32 state;      /* 0x10 / 0x200 paused, 0x20, 0x80, 0x7F0, 0x80000000 / 0x40000000 */
     /* 0x08 */ s32 mask;  /* streams started together (bit n = stream n), handed to sd_streams_stop */
     /* 0x0C */ s32 timer;
-    /* 0x10 */ s32 f10;        /* step of the stream loader (sd_stream_loader_step: 0xA read the header, ... 0x270F done) */
+    /* 0x10 */ s32 f10;        /* step of the stream loader (SND_LOAD_*; other values are its inner steps) */
     /* 0x14 */ u16 sound_id;   /* id of the request that started the stream (SndStreamReq.id) */
     /* 0x16 */ u16 pad16;
     /* 0x18 */ s32 id;
@@ -200,7 +208,7 @@ typedef struct SndGroupReq {
 typedef struct SndEvent {
     /* 0x00 */ s32 stream;
     /* 0x04 */ s32 id;
-    /* 0x08 */ s32 code;       /* 0xA started, 0x64 progress, 0x270F cancelled */
+    /* 0x08 */ s32 code;       /* SND_LOAD_START started, SND_LOAD_NEXT progress, SND_LOAD_END cancelled */
     /* 0x0C */ u32 flags;
     /* 0x10 */ s32 serial;
 } SndEvent;                    /* size 0x14 */

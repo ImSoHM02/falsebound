@@ -134,7 +134,7 @@ void sd_stream_loader_step(void)
     st = &g_sd->stream[idx];
     ev = &g_sd->event[g_sd->ev_head];
     switch (st->f10) {
-    case 0xA:
+    case SND_LOAD_START:
         g_sd->busy_flags |= 2;
         DVDFastOpen(st->id, &g_sd->stream_file);
         DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, 0xE0, st->file_offset, sd_stream_dvd_cb, 1);
@@ -184,13 +184,13 @@ void sd_stream_loader_step(void)
         st->pos = st->aram_addr * 2 + 2;
         st->f10 = 0xC8;
     }
-    case 0x64: {
+    case SND_LOAD_NEXT: {
         int len;
         int fcc;
         fcc = st->fCC;
         len = (fcc + 0x3F) & ~0x3F;
         if ((u32)st->fB4 >= (u32)len / 2 && (st->loops == 0 || st->mono == 0)) {
-            st->f10 = 0x270F;
+            st->f10 = SND_LOAD_END;
             break;
         }
         if ((u32)ev->serial == 0 && len / 2 - st->fB4 < st->aram_size && st->loops == 0 && st->mono != 0) {
@@ -252,8 +252,8 @@ void sd_stream_loader_step(void)
             st->adpcm_loop.loop_yn1 = tail[0x1F];
             st->adpcm_loop.loop_pred_scale = tail[0x20];
         }
-        st->f10 = 0x270F;
-    case 0x270F:
+        st->f10 = SND_LOAD_END;
+    case SND_LOAD_END:
         g_sd->ev_head = (g_sd->ev_head + 1) & 0x1F;
         g_sd->ev_stream = -1;
         st->f10 = 0;

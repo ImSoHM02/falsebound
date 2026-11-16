@@ -13,7 +13,7 @@ int sd_stream_reset(int stream)
 
     for (i = 0; i < 32; i++) {
         if (g_sd->event[i].stream == stream) {
-            g_sd->event[i].code = 0x270F;
+            g_sd->event[i].code = SND_LOAD_END;
         }
     }
     s = &g_sd->stream[stream];
@@ -21,7 +21,7 @@ int sd_stream_reset(int stream)
     s->state = 0;
     s->mask = 0;
     s->timer = 0;
-    s->f10 = 0x270F;
+    s->f10 = SND_LOAD_END;
     s->sound_id = 0;
     s->id = -1;
     s->key = -1;
@@ -57,7 +57,7 @@ static inline void snd_cancel_class(u32 mask)
 
     for (i = 0; i < 32; i++) {
         if (g_sd->event[i].flags & mask) {
-            g_sd->event[i].code = 0x270F;
+            g_sd->event[i].code = SND_LOAD_END;
         }
     }
     for (i = 0; i < 6; i++) {
@@ -372,7 +372,7 @@ static inline void snd_stream_pos(void)
                 }
                 s->play_chunk = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->chunk_size);
                 if (s->play_chunk != s->f3C && s->reading != 0) {
-                    sd_event_post(i, s->id, 0x64, s->flags);
+                    sd_event_post(i, s->id, SND_LOAD_NEXT, s->flags);
                 }
             }
         }
