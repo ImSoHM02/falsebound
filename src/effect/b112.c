@@ -75,7 +75,7 @@ s32 _unresolved(B112Work* w, s32 cmd)
     f32 len;
     GfxOT* ot;
     s32 slot;
-    u8* np;
+    u8* noise_p;
     s32 tick;
     s32 k;
     s32 j;
@@ -95,10 +95,10 @@ s32 _unresolved(B112Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);

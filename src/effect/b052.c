@@ -63,7 +63,7 @@ s32 _unresolved(B052Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -79,10 +79,10 @@ s32 _unresolved(B052Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (cmd = 0; cmd < 256; cmd++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -110,12 +110,12 @@ s32 _unresolved(B052Work* w, s32 cmd)
             slot = fx_find_free_mote(w->motes, 40);
             if (slot >= 0) {
                 s32 dly;
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1A;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1A;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex3;

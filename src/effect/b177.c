@@ -60,7 +60,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 b;
     u8 life;
     u8 delay;
-    u8* np;
+    u8* noise_p;
 #ifdef TARGET_PC
     s32 i = 0; /* frames 0x104..0x149 read it uninitialised on the console (a leftover register value of the caller): see the tumble delay below */
 #else
@@ -74,10 +74,10 @@ s32 _unresolved(void* arg, s32 cmd)
     if (cmd >= 0) {
         memset(arg, 0, sizeof(B177Work));
         w->slot = effect_get_arg_b();
-        np = w->noise;
+        noise_p = w->noise;
         for (j = 0; j < 256; j++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2F);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x26);

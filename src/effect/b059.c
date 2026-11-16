@@ -205,12 +205,12 @@ s32 _unresolved(u8* np, s32 cmd)
             slot = fx_find_free_debris(w->debris, 100);
             if (slot >= 0) {
                 u8 ddly;
-                s32 lf;
+                s32 lifetime;
 
                 ddly = (rand() >> 4) & 0xF;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->debris[slot].life_max = lf;
-                w->debris[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->debris[slot].life_max = lifetime;
+                w->debris[slot].life = lifetime;
                 w->debris[slot].delay = ddly;
                 w->debris[slot].flags = 8;
                 w->debris[slot].tex = w->tex3;

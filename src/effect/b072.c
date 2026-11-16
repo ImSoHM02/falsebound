@@ -63,7 +63,7 @@ s32 _unresolved(B072Work* w, s32 cmd)
     s32 dly;
     s32 g;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -79,10 +79,10 @@ s32 _unresolved(B072Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (g = 0; g < 256; g++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x25);
@@ -125,11 +125,11 @@ s32 _unresolved(B072Work* w, s32 cmd)
             s32 tslot = fx_find_free_tail(w->tails, 8);
 
             if (tslot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
-                lf = ((rand() >> 4) & 7) + 0x12;
-                w->tails[tslot].life_max = lf;
-                w->tails[tslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x12;
+                w->tails[tslot].life_max = lifetime;
+                w->tails[tslot].life = lifetime;
                 w->tails[tslot].delay = 0;
                 w->tails[tslot].flags = 2;
                 w->tails[tslot].tex = w->tex[1];
@@ -151,12 +151,12 @@ s32 _unresolved(B072Work* w, s32 cmd)
         for (g = 0; g < 0x1E; g++) {
             slot = fx_find_free_mote(w->motes, 0x1E);
             if (slot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1A;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1A;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex[3];
@@ -175,12 +175,12 @@ s32 _unresolved(B072Work* w, s32 cmd)
             s32 fslot = fx_find_free_flip(w->flips, 0x50);
 
             if (fslot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x14;
-                w->flips[fslot].life_max = lf;
-                w->flips[fslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x14;
+                w->flips[fslot].life_max = lifetime;
+                w->flips[fslot].life = lifetime;
                 w->flips[fslot].delay = dly;
                 w->flips[fslot].flags = 9;
                 w->flips[fslot].color = c_flip;

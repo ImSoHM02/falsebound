@@ -63,8 +63,8 @@ s32 _unresolved(B176Work* w, s32 cmd)
     s32 fired;
     s32 slot;
     u8 ddly;
-    s32 lf;
-    u8* np;
+    s32 lifetime;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -80,10 +80,10 @@ s32 _unresolved(B176Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -190,9 +190,9 @@ s32 _unresolved(B176Work* w, s32 cmd)
             slot = fx_find_free_debris(w->debris, 120);
             if (slot >= 0) {
                 ddly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->debris[slot].life_max = lf;
-                w->debris[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->debris[slot].life_max = lifetime;
+                w->debris[slot].life = lifetime;
                 w->debris[slot].delay = ddly;
                 w->debris[slot].flags = 1;
                 w->debris[slot].tex = w->tex1;

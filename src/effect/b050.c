@@ -86,7 +86,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 tick;
     s32 slot;
     s32 idx;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -103,10 +103,10 @@ s32 _unresolved(void* arg, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x3B);
         w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x3A);

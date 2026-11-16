@@ -121,12 +121,12 @@ s32 _unresolved(void* arg, s32 cmd)
             slot = fx_find_free_mote(w->motes, 140);
             if (slot >= 0) {
                 u8 dly;
-                s8 lf;
+                s8 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x10;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x10;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex3;

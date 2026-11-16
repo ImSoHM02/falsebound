@@ -245,11 +245,11 @@ s32 _unresolved(void* arg, s32 cmd)
             for (i = 0; i < 4; i++) {
                 slot = fx_find_free_tail(w->tails, 8);
                 if (slot >= 0) {
-                    s8 lf;
+                    s8 lifetime;
 
-                    lf = ((rand() >> 4) & 7) + 0x10;
-                    w->tails[slot].life_max = lf;
-                    w->tails[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 7) + 0x10;
+                    w->tails[slot].life_max = lifetime;
+                    w->tails[slot].life = lifetime;
                     w->tails[slot].delay = 0;
                     w->tails[slot].flags = 2;
                     w->tails[slot].tex = w->tex2;

@@ -76,7 +76,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 h;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -92,10 +92,10 @@ s32 _unresolved(void* arg, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (j = 0; j < 256; j++) {
-            *np = (u32)rand() >> 4;
-            np++;
+            *noise_p = (u32)rand() >> 4;
+            noise_p++;
         }
         mask = w->target;
         while (battle_mask_pop(&mask, &side, &mon) != 0) {

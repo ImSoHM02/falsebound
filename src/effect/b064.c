@@ -65,7 +65,7 @@ s32 _unresolved(B064Work* w, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
     s32 dly;
 
     ot = gfx_get_ot();
@@ -82,10 +82,10 @@ s32 _unresolved(B064Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (cmd = 0; cmd < 256; cmd++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 7);
@@ -124,11 +124,11 @@ s32 _unresolved(B064Work* w, s32 cmd)
             s32 tslot = fx_find_free_tail(w->tails, 8);
             
             if (tslot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
-                lf = ((rand() >> 4) & 7) + 0x12;
-                w->tails[tslot].life_max = lf;
-                w->tails[tslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x12;
+                w->tails[tslot].life_max = lifetime;
+                w->tails[tslot].life = lifetime;
                 w->tails[tslot].delay = 0;
                 w->tails[tslot].flags = 2;
                 w->tails[tslot].tex = w->tex1;
@@ -150,12 +150,12 @@ s32 _unresolved(B064Work* w, s32 cmd)
         for (k = 0; k < 30; k++) {
             slot = fx_find_free_mote(w->motes, 30);
             if (slot >= 0) {
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->motes[slot].life_max = lf;
-                w->motes[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->motes[slot].life_max = lifetime;
+                w->motes[slot].life = lifetime;
                 w->motes[slot].delay = dly;
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex3;
@@ -177,12 +177,12 @@ s32 _unresolved(B064Work* w, s32 cmd)
             slot = fx_find_free_debris(w->debris, 120);
             if (slot >= 0) {
                 s32 dly;
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 0xF;
-                lf = ((rand() >> 4) & 0xF) + 0x1C;
-                w->debris[slot].life_max = lf;
-                w->debris[slot].life = lf;
+                lifetime = ((rand() >> 4) & 0xF) + 0x1C;
+                w->debris[slot].life_max = lifetime;
+                w->debris[slot].life = lifetime;
                 w->debris[slot].delay = dly;
                 w->debris[slot].flags = 0x41;
                 w->debris[slot].tex = w->tex4;

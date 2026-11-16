@@ -80,7 +80,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 ang;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
     B165Work* w;
     GfxOT* ot;
 
@@ -99,10 +99,10 @@ s32 _unresolved(void* arg, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -184,12 +184,12 @@ s32 _unresolved(void* arg, s32 cmd)
             slot = fx_find_free_debris(w->debris, 100);
             if (slot >= 0) {
                 u8 dly;
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->debris[slot].life_max = lf;
-                w->debris[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->debris[slot].life_max = lifetime;
+                w->debris[slot].life = lifetime;
                 w->debris[slot].delay = dly;
                 w->debris[slot].flags = 0x41;
                 w->debris[slot].tex = w->tex1;
@@ -291,14 +291,14 @@ s32 _unresolved(void* arg, s32 cmd)
             for (j = 0; j < 3; j++) {
                 slot = fx_find_free_sprite(w->sprites, 60);
                 if (slot >= 0) {
-                    s8 lf;
+                    s8 lifetime;
                     s8 fl;
 
                     w->sprites[slot].type = w->mode;
                     w->sprites[slot].pos = v;
-                    lf = ((rand() >> 4) & 7) + 0x1A;
-                    w->sprites[slot].life_max = lf;
-                    w->sprites[slot].life = lf;
+                    lifetime = ((rand() >> 4) & 7) + 0x1A;
+                    w->sprites[slot].life_max = lifetime;
+                    w->sprites[slot].life = lifetime;
                     w->sprites[slot].delay = 0;
                     fl = rand() & 0x30;
                     w->sprites[slot].flags = fl;

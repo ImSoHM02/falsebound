@@ -82,7 +82,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
     s32 tick;
     s32 slot;
     s32 sel;
-    u8* np;
+    u8* noise_p;
 
     ot = gfx_get_ot();
     if (cmd == -2 || cmd == -3) {
@@ -98,10 +98,10 @@ s32 _unresolved(B044Work* w, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (i = 0; i < 256; i++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0x26);
@@ -201,11 +201,11 @@ s32 _unresolved(B044Work* w, s32 cmd)
         for (k = 0; k < 4; k++) {
             slot = fx_find_free_tail(w->tails, 8);
             if (slot >= 0) {
-                s8 lf;
+                s8 lifetime;
 
-                lf = ((rand() >> 4) & 7) + 0x10;
-                w->tails[slot].life_max = lf;
-                w->tails[slot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x10;
+                w->tails[slot].life_max = lifetime;
+                w->tails[slot].life = lifetime;
                 w->tails[slot].delay = 0;
                 w->tails[slot].flags = 2;
                 w->tails[slot].tex = w->tex2;

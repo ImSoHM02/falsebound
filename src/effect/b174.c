@@ -73,7 +73,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 k;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -90,10 +90,10 @@ s32 _unresolved(void* arg, s32 cmd)
         } else {
             w->scale = 1.0f;
         }
-        np = w->noise;
+        noise_p = w->noise;
         for (cmd = 0; cmd < 256; cmd++) {
-            *np = (rand() >> 4) & 0xFF;
-            np++;
+            *noise_p = (rand() >> 4) & 0xFF;
+            noise_p++;
         }
         w->tex0 = (GameTexBuf*)asset_get_image(4, 0, 0x2B);
         w->tex1 = (GameTexBuf*)asset_get_image(4, 0, 0);
@@ -179,12 +179,12 @@ s32 _unresolved(void* arg, s32 cmd)
 
             if (dslot >= 0) {
                 s32 dly;
-                s32 lf;
+                s32 lifetime;
 
                 dly = (rand() >> 4) & 7;
-                lf = ((rand() >> 4) & 7) + 0x1C;
-                w->debris[dslot].life_max = lf;
-                w->debris[dslot].life = lf;
+                lifetime = ((rand() >> 4) & 7) + 0x1C;
+                w->debris[dslot].life_max = lifetime;
+                w->debris[dslot].life = lifetime;
                 w->debris[dslot].delay = dly;
                 w->debris[dslot].flags = 0x41;
                 w->debris[dslot].tex = w->tex2;
