@@ -82,9 +82,9 @@ typedef struct B104Counts {
 
 static inline void fx_b104_arch(B104Arch* hx)
 {
-    Vec d;
-    Vec lp;
-    Vec* pp;
+    Vec span;
+    Vec local_pt;
+    Vec* out_pt;
     Mtx m;
     f32 mag;
     f32 ang;
@@ -92,28 +92,28 @@ static inline void fx_b104_arch(B104Arch* hx)
     f32 stepdeg;
     s32 k;
 
-    pp = hx->pp;
-    *pp = hx->a;
-    pp++;
-    d.x = hx->b.x - hx->a.x;
-    d.y = hx->b.y - hx->a.y;
-    d.z = hx->b.z - hx->a.z;
-    mag = PSVECMag(&d);
+    out_pt = hx->pp;
+    *out_pt = hx->a;
+    out_pt++;
+    span.x = hx->b.x - hx->a.x;
+    span.y = hx->b.y - hx->a.y;
+    span.z = hx->b.z - hx->a.z;
+    mag = PSVECMag(&span);
     dy = mag / (f32)hx->n;
     stepdeg = 180.0f / (f32)hx->n;
-    fx_aim_mtx(m, &d);
+    fx_aim_mtx(m, &span);
     for (k = 1; k < hx->n + 1; k++) {
         /* mag now holds the point's distance from the line */
         mag = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
         ang = 3.14159274f * (hx->a0 + (f32)k * hx->da) / 180.0f;
-        lp.x = mag * (f32)cos(ang);
-        lp.z = mag * (f32)sin(ang);
-        lp.y = dy * (f32)k;
-        PSMTXMultVec(m, &lp, pp);
-        pp->x += hx->a.x;
-        pp->y += hx->a.y;
-        pp->z += hx->a.z;
-        pp++;
+        local_pt.x = mag * (f32)cos(ang);
+        local_pt.z = mag * (f32)sin(ang);
+        local_pt.y = dy * (f32)k;
+        PSMTXMultVec(m, &local_pt, out_pt);
+        out_pt->x += hx->a.x;
+        out_pt->y += hx->a.y;
+        out_pt->z += hx->a.z;
+        out_pt++;
     }
 }
 
@@ -145,10 +145,10 @@ s32 _unresolved(void* arg, s32 cmd)
     B104Work* w;
     B104Counts counts;
     GfxOT* ot;
-    B104Arch hx;
+    B104Arch arch;
     Vec tgt_centre;
     Vec p;
-    Vec d;   /* twist direction to the next arch point */
+    Vec twist_dir;   /* twist direction to the next arch point */
     Vec deg; /* strip rotation in degrees (fields promoted to registers) */
     GXColor col;
     s32 ret;
@@ -158,7 +158,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 idx;
     s32 tick;
     s32 slot;
-    u8* np;
+    u8* noise_p;
 
     w = arg;
     ot = gfx_get_ot();
@@ -236,14 +236,14 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x46:
         for (j = 0; j < 7; j++) {
-            hx.n = counts.n[j] - 1;
-            hx.amp = 35.0f;
-            hx.a0 = 150.0f + 40.0f * (f32)j;
-            hx.da = 0.0f;
-            hx.pp = w->path[j];
-            battle_model_center(w->target, &hx.a);
-            battle_model_center(w->source, &hx.b);
-            fx_b104_arch(&hx);
+            arch.n = counts.n[j] - 1;
+            arch.amp = 35.0f;
+            arch.a0 = 150.0f + 40.0f * (f32)j;
+            arch.da = 0.0f;
+            arch.pp = w->path[j];
+            battle_model_center(w->target, &arch.a);
+            battle_model_center(w->source, &arch.b);
+            fx_b104_arch(&arch);
         }
         slot = fx_find_free_tail(w->tails, 8);
         if (slot >= 0) {
@@ -307,10 +307,10 @@ s32 _unresolved(void* arg, s32 cmd)
                     }
                     w->twists[slot].len = 2.0f;
                     w->twists[slot].pos = w->path[i][k];
-                    d.x = w->path[i][k + 1].x - w->path[i][k].x;
-                    d.y = w->path[i][k + 1].y - w->path[i][k].y;
-                    d.z = w->path[i][k + 1].z - w->path[i][k].z;
-                    fx_aim_rot(&w->twists[slot].rot, &d);
+                    twist_dir.x = w->path[i][k + 1].x - w->path[i][k].x;
+                    twist_dir.y = w->path[i][k + 1].y - w->path[i][k].y;
+                    twist_dir.z = w->path[i][k + 1].z - w->path[i][k].z;
+                    fx_aim_rot(&w->twists[slot].rot, &twist_dir);
                 }
             }
         }

@@ -54,8 +54,8 @@ typedef struct B049Work {
 s32 _unresolved(void* arg, s32 cmd)
 {
     static const HSD_LightPointDesc desc_tpl = { 0.0f, 0.0f, 2 };
-    Vec b;
-    Vec a;
+    Vec joint_b;
+    Vec joint_a;
     Vec tgt_centre;
     Vec src_front;
     GXColor col;
@@ -215,24 +215,24 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame < 0x3C) {
-        f32 sx;
-        f32 sy;
-        f32 sz;
+        f32 step_x;
+        f32 step_y;
+        f32 step_z;
 
-        battle_model_attach_pos(w->target, 0, &a);
-        battle_model_attach_pos(w->target, 1, &b);
-        sx = (b.x - a.x) / 9.0f;
-        sy = (b.y - a.y) / 9.0f;
-        sz = (b.z - a.z) / 9.0f;
+        battle_model_attach_pos(w->target, 0, &joint_a);
+        battle_model_attach_pos(w->target, 1, &joint_b);
+        step_x = (joint_b.x - joint_a.x) / 9.0f;
+        step_y = (joint_b.y - joint_a.y) / 9.0f;
+        step_z = (joint_b.z - joint_a.z) / 9.0f;
         for (g = 0; g < 8; g++) {
             slot = fx_find_free_spinquad(&w->quads[g * 8], 8);
             if (slot >= 0) {
-                s32 dl;
+                s32 start_delay;
 
                 k = slot + g * 8;
-                dl = (rand() >> 4) & 3;
+                start_delay = (rand() >> 4) & 3;
                 w->quads[k].life = w->quads[k].life_max = 0x10;
-                w->quads[k].delay = dl;
+                w->quads[k].delay = start_delay;
                 w->quads[k].flags = rand() & 0x30;
                 w->quads[k].tex = w->tex[5];
                 w->quads[k].color.r = 0x40;
@@ -249,9 +249,9 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         for (i = 0; i < 64; i++) {
             k = i / 8 + 1;
-            w->quads[i].pos.x = w->jitter[i].x + (a.x + sx * (f32)k);
-            w->quads[i].pos.y = w->jitter[i].y + (a.y + sy * (f32)k);
-            w->quads[i].pos.z = w->jitter[i].z + (a.z + sz * (f32)k);
+            w->quads[i].pos.x = w->jitter[i].x + (joint_a.x + step_x * (f32)k);
+            w->quads[i].pos.y = w->jitter[i].y + (joint_a.y + step_y * (f32)k);
+            w->quads[i].pos.z = w->jitter[i].z + (joint_a.z + step_z * (f32)k);
         }
     }
     if (w->frame >= 0x20 && w->frame < 0x3A) {

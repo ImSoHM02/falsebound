@@ -53,14 +53,14 @@ s32 _unresolved(B120Work* w, s32 cmd)
     GXColor col;
     GfxOT* ot;
     Mtx m;
-    Vec ab[2];
+    Vec joints[2];
     Vec pts[2];
     Vec tgt_centre;
-    Vec d;
+    Vec axis;
     Vec rot;
     Vec* p;
-    f32 h;
-    f32 f;
+    f32 horiz_len;
+    f32 tmp_f;
     f32 amp;
     s32 i;
     s32 j;
@@ -68,7 +68,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     s32 side;
     s32 tick;
     s32 slot;
-    s32 fr;
+    s32 frame_no;
     u8* noise_p;
 
     ot = gfx_get_ot();
@@ -111,11 +111,11 @@ s32 _unresolved(B120Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x16:
-        battle_model_attach_pos(w->target, 0, &ab[0]);
-        battle_model_attach_pos(w->target, 1, &ab[1]);
-        d.x = ab[0].x - ab[1].x;
-        d.y = ab[0].y - ab[1].y;
-        d.z = ab[0].z - ab[1].z;
+        battle_model_attach_pos(w->target, 0, &joints[0]);
+        battle_model_attach_pos(w->target, 1, &joints[1]);
+        axis.x = joints[0].x - joints[1].x;
+        axis.y = joints[0].y - joints[1].y;
+        axis.z = joints[0].z - joints[1].z;
         for (j = 0; j < 2; j++) {
             for (i = 0; i < 4; i++) {
                 slot = fx_find_free_rkt_tube(w->tubes, 8);
@@ -155,7 +155,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
                     w->tubes[slot].color_a.a = 0;
                     w->tubes[slot].color_b.r = w->tubes[slot].color_b.g = w->tubes[slot].color_b.b = 0x80;
                     w->tubes[slot].color_b.a = 0x80;
-                    w->tubes[slot].dir = d;
+                    w->tubes[slot].dir = axis;
                 }
             }
         }
@@ -263,25 +263,25 @@ s32 _unresolved(B120Work* w, s32 cmd)
         battle_model_attach_pos(w->target, side + 3, &pts[1]);
         pts[1].y = 0.0f;
         pts[0].y = 0.0f;
-        battle_model_attach_pos(w->target, 0, &ab[0]);
-        battle_model_attach_pos(w->target, 1, &ab[1]);
-        d.x = ab[1].x - ab[0].x;
-        d.z = ab[1].z - ab[0].z;
-        d.y = 0.0f;
-        h = fx_sqrtf(d.x * d.x + d.z * d.z);
-        rot.x = fx_atan2(h, d.y);
-        rot.y = fx_atan2(d.x, d.z);
+        battle_model_attach_pos(w->target, 0, &joints[0]);
+        battle_model_attach_pos(w->target, 1, &joints[1]);
+        axis.x = joints[1].x - joints[0].x;
+        axis.z = joints[1].z - joints[0].z;
+        axis.y = 0.0f;
+        horiz_len = fx_sqrtf(axis.x * axis.x + axis.z * axis.z);
+        rot.x = fx_atan2(horiz_len, axis.y);
+        rot.y = fx_atan2(axis.x, axis.z);
         rot.z = 0.0f;
         math_mtx_euler(m, &rot);
         for (k = 0; k < 2; k++) {
             p = &pts[k];
             if (w->mode == 2) {
                 if (side == 1) {
-                    f = 1.5f + (f32)((rand() >> 4) % 300 - 0x96) / 100.0f;
+                    tmp_f = 1.5f + (f32)((rand() >> 4) % 300 - 0x96) / 100.0f;
                 } else {
-                    f = 0.5f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
+                    tmp_f = 0.5f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
                 }
-                f = f * w->scale;
+                tmp_f = tmp_f * w->scale;
                 for (j = 0; j < 3; j++) {
                     slot = fx_find_free_sprite(w->sprites, 100);
                     if (slot >= 0) {
@@ -302,14 +302,14 @@ s32 _unresolved(B120Work* w, s32 cmd)
                         w->sprites[slot].pos = *p;
                         w->sprites[slot].pos.y = 0.100000001f;
                         w->sprites[slot].vel.x = (f32)((rand() >> 4) % 150 - 0x4B) / 100.0f;
-                        w->sprites[slot].vel.y = f;
+                        w->sprites[slot].vel.y = tmp_f;
                         w->sprites[slot].vel.z = 0.0f;
                         PSMTXMultVec(m, &w->sprites[slot].vel, &w->sprites[slot].vel);
                         w->sprites[slot].vel.y = 1.0f + (f32)((rand() >> 4) % 150 - 0x4B) / 100.0f;
                     }
                 }
-                fr = w->frame;
-                if ((fr > 0x1C && fr < 0x23) || (fr > 0x5F && (fr & 1))) {
+                frame_no = w->frame;
+                if ((frame_no > 0x1C && frame_no < 0x23) || (frame_no > 0x5F && (frame_no & 1))) {
                     slot = fx_find_free_ring(w->rings, 12);
                     if (slot >= 0) {
                         w->rings[slot].life = w->rings[slot].pad2 = 0x12;
@@ -330,11 +330,11 @@ s32 _unresolved(B120Work* w, s32 cmd)
                 }
             } else {
                 if (side == 1) {
-                    f = 3.70000005f;
+                    tmp_f = 3.70000005f;
                 } else {
-                    f = 0.699999988f;
+                    tmp_f = 0.699999988f;
                 }
-                f = f * w->scale;
+                tmp_f = tmp_f * w->scale;
                 for (j = 0; j < 2; j++) {
                     slot = fx_find_free_sprite(w->sprites, 100);
                     if (slot >= 0) {
@@ -353,7 +353,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
                         w->sprites[slot].size = 3.0f;
                         w->sprites[slot].size_rate = 0.699999988f;
                         w->sprites[slot].vel.x = (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
-                        w->sprites[slot].vel.y = f + (f32)((rand() >> 4) % 210 - 0x69) / 100.0f;
+                        w->sprites[slot].vel.y = tmp_f + (f32)((rand() >> 4) % 210 - 0x69) / 100.0f;
                         w->sprites[slot].vel.z = (f32)((rand() >> 4) % 100 - 0x32) / 100.0f;
                         PSMTXMultVec(m, &w->sprites[slot].vel, &w->sprites[slot].vel);
                     }

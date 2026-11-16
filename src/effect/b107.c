@@ -52,7 +52,7 @@ s32 _unresolved(B107Work* w, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
     Vec j[3]; /* j[2] unused: the retail frame has the third element (conversion slots from 0x38) */
-    FxVgWork107* v = &w->v;
+    FxVgWork107* vgrid = &w->v;
     s32 tgt_model;
     s32 src_model;
     u32 u;
@@ -60,7 +60,7 @@ s32 _unresolved(B107Work* w, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        fx_vgrid_init_b107(&w->ctl, cmd, v);
+        fx_vgrid_init_b107(&w->ctl, cmd, vgrid);
         w->ctl.done = 0;
         w->ctl.running = 0;
         w->ctl.frame = 0;
@@ -97,44 +97,44 @@ s32 _unresolved(B107Work* w, s32 cmd)
     w->ctl.src.x = w->ctl.src.x / 2.0f;
     w->ctl.src.y = w->ctl.src.y / 2.0f;
     w->ctl.src.z = w->ctl.src.z / 2.0f;
-    if (w->ctl.frame == 0 && v->sp_mode == 0) {
-        v->sp_mode = 1;
-        v->sp_frame = 0;
+    if (w->ctl.frame == 0 && vgrid->sp_mode == 0) {
+        vgrid->sp_mode = 1;
+        vgrid->sp_frame = 0;
         for (u = 0; u < 128; u++) {
-            v->sp_prog[u] = ((s32)(u * -0x4000)) / 128;
-            v->sp_lap[u] = 0;
+            vgrid->sp_prog[u] = ((s32)(u * -0x4000)) / 128;
+            vgrid->sp_lap[u] = 0;
         }
     }
-    if (w->ctl.frame == 0xF && v->sp_mode == 1) {
-        v->sp_mode = 2;
+    if (w->ctl.frame == 0xF && vgrid->sp_mode == 1) {
+        vgrid->sp_mode = 2;
     }
     if (w->ctl.frame == 0x28) {
-        v->sp_mode = 1;
-        v->sp_frame = 0;
+        vgrid->sp_mode = 1;
+        vgrid->sp_frame = 0;
         for (i = 0; i < 128; i++) {
-            v->sp_prog[i] = ((s32)(i * -0x4000)) / 128;
-            v->sp_lap[i] = 0;
+            vgrid->sp_prog[i] = ((s32)(i * -0x4000)) / 128;
+            vgrid->sp_lap[i] = 0;
         }
     }
-    if (w->ctl.frame == 0x34 && v->sp_mode == 1) {
-        v->sp_mode = 2;
+    if (w->ctl.frame == 0x34 && vgrid->sp_mode == 1) {
+        vgrid->sp_mode = 2;
     }
-    if (w->ctl.frame >= 0x24 && v->go[0] == 0) {
-        v->go[0] = 1;
+    if (w->ctl.frame >= 0x24 && vgrid->go[0] == 0) {
+        vgrid->go[0] = 1;
     }
-    if (w->ctl.frame >= 0x43 && v->go[1] == 0) {
-        v->go[1] = 1;
+    if (w->ctl.frame >= 0x43 && vgrid->go[1] == 0) {
+        vgrid->go[1] = 1;
     }
-    if (w->ctl.frame >= 0 && v->stage < 0x10000) {
-        fx_vgrid_step_b107(&w->ctl, cmd, v);
+    if (w->ctl.frame >= 0 && vgrid->stage < 0x10000) {
+        fx_vgrid_step_b107(&w->ctl, cmd, vgrid);
     }
-    if (w->ctl.frame >= 0x38 && v->stage < 1) {
-        v->stage = 1;
+    if (w->ctl.frame >= 0x38 && vgrid->stage < 1) {
+        vgrid->stage = 1;
     }
-    if (w->ctl.frame >= 0x87 && v->stage < 0xFFFF) {
-        v->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x87 && vgrid->stage < 0xFFFF) {
+        vgrid->stage = 0xFFFF;
     }
-    if (v->stage == 0x10000) {
+    if (vgrid->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;

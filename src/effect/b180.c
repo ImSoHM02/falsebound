@@ -50,14 +50,14 @@ s32 _unresolved(B180Work* w, s32 cmd)
     static GXColor c_tumble = { 0x10, 0x10, 0x10, 0x80 };
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
-    Vec sv;
-    f32 d;
+    Vec pos_tmp;
+    Vec shake_v;
+    f32 shake_dy;
     s32 j;
     s32 tick;
     s32 slot;
-    s32 dl;
-    s32 lm;
+    s32 start_delay;
+    s32 life_frames;
     s32 i;
     u8* noise_p;
 
@@ -92,7 +92,7 @@ s32 _unresolved(B180Work* w, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x28:
-        battle_model_center(w->target, &v);
+        battle_model_center(w->target, &pos_tmp);
         w->blur[1].life_max = 0x4C;
         w->blur[1].life = 0x4C;
         w->blur[1].delay = 0;
@@ -102,12 +102,12 @@ s32 _unresolved(B180Work* w, s32 cmd)
         w->blur[1].count = 0;
         w->blur[1].blend = 1;
         w->blur[1].handle = w->target;
-        w->blur[1].pos = v;
+        w->blur[1].pos = pos_tmp;
         break;
     case 0x64:
-        battle_model_attach_pos(w->target, 0, &v);
-        v.x = 0.0f;
-        v.z = 120.0f * w->scale;
+        battle_model_attach_pos(w->target, 0, &pos_tmp);
+        pos_tmp.x = 0.0f;
+        pos_tmp.z = 120.0f * w->scale;
         w->glow.life_max = 0x24;
         w->glow.life = 0x24;
         w->glow.delay = 0;
@@ -116,7 +116,7 @@ s32 _unresolved(B180Work* w, s32 cmd)
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.01f;
         w->glow.blend = 1;
-        w->glow.pos = v;
+        w->glow.pos = pos_tmp;
         w->blur[0].life_max = 0x24;
         w->blur[0].life = 0x24;
         w->blur[0].delay = 0;
@@ -135,7 +135,7 @@ s32 _unresolved(B180Work* w, s32 cmd)
         w->blur[1].count = 4;
         w->blur[1].blend = 1;
         w->blur[1].handle = w->source;
-        w->blur[1].pos = v;
+        w->blur[1].pos = pos_tmp;
         w->beam.life_max = 0x20;
         w->beam.life = 0x20;
         w->beam.delay = 0;
@@ -147,21 +147,21 @@ s32 _unresolved(B180Work* w, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 70.0f;
         w->beam.half = 3.0f;
-        w->beam.pos = v;
+        w->beam.pos = pos_tmp;
         for (j = 0; j < 200; j++) {
             slot = fx_find_free_tumble(w->tumble, 200);
             if (slot >= 0) {
-                dl = (rand() >> 4) & 3; /* drawn first, stored after the life */
-                lm = ((rand() >> 4) & 7) + 0x12;
-                w->tumble[slot].life = w->tumble[slot].life_max = lm;
-                w->tumble[slot].delay = dl;
+                start_delay = (rand() >> 4) & 3; /* drawn first, stored after the life */
+                life_frames = ((rand() >> 4) & 7) + 0x12;
+                w->tumble[slot].life = w->tumble[slot].life_max = life_frames;
+                w->tumble[slot].delay = start_delay;
                 w->tumble[slot].flags = 0xC3;
                 w->tumble[slot].flags |= rand() & 0x30;
                 w->tumble[slot].color = c_tumble;
                 w->tumble[slot].color.g += (rand() >> 4) & 0x1F;
                 w->tumble[slot].size = 8.0f + (f32)((rand() >> 4) % 6 * 100 - 300) / 100.0f;
                 w->tumble[slot].dsize = -(w->tumble[slot].size / (f32)w->tumble[slot].life_max);
-                w->tumble[slot].pos = v;
+                w->tumble[slot].pos = pos_tmp;
                 w->tumble[slot].pos.x += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
                 w->tumble[slot].pos.y += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
                 w->tumble[slot].pos.z += (f32)((rand() >> 4) % 30 * 200 - 3000) / 100.0f;
@@ -200,16 +200,16 @@ s32 _unresolved(B180Work* w, s32 cmd)
                 if (w->shake.factor != 0.0f) {
                     w->shake.amp = w->shake.amp * w->shake.factor;
                 }
-                d = -w->shake.amp;
+                shake_dy = -w->shake.amp;
             } else {
-                d = w->shake.amp;
+                shake_dy = w->shake.amp;
             }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            shake_v = w->shake.eye;
+            shake_v.y += shake_dy;
+            cam_set_eye(-1, &shake_v);
+            shake_v = w->shake.interest;
+            shake_v.y += shake_dy;
+            cam_set_interest(-1, &shake_v);
         }
     }
     fx_tumble_step(w->tumble, ot, 200);

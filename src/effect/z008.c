@@ -65,29 +65,29 @@ s32 _unresolved(void* arg, s32 cmd)
 {
     Z008Work* w = arg;
     GfxOT* ot;
-    Vec ln[4];
+    Vec seg[4];
     Mtx m;
-    Vec v;
+    Vec pos_tmp;
     Vec p;
     s32 seen[3];
     Vec ang;
     s32 side;
     s32 mon;
     s32 mask;
-    f32 h;
+    f32 horiz_len;
     f32 dx;
     f32 hdz;
     f32 gdx;
     f32 hdx;
     f32 dz;
-    f32 x0;
-    f32 an;
-    f32 x1;
-    f32 x2;
+    f32 crack_x0;
+    f32 angle;
+    f32 crack_x1;
+    f32 crack_x2;
     f32 gdz;
     f32 len;
-    f32 cs;
-    f32 sn;
+    f32 cos_a;
+    f32 sin_a;
     s32 nb;
     s32 kh;
     s32 n;
@@ -102,10 +102,10 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 i;
     s32 ib;
     s32 slot;
-    s32 id;
+    s32 model_id;
     u8* noise_p;
     s32 ia;
-    FxQuadC fq;
+    FxQuadC quad;
     GXColor col;
 
     ot = gfx_get_ot();
@@ -116,8 +116,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(Z008Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &v);
-        if (v.z >= 0.0f) {
+        battle_model_center(w->target, &pos_tmp);
+        if (pos_tmp.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -138,9 +138,9 @@ s32 _unresolved(void* arg, s32 cmd)
         seen[0] = 0;
         while (battle_mask_pop(&mask, &side, &mon) != 0) {
             slot = battle_mon_model_slot(side, mon);
-            id = model_get_id(slot);
+            model_id = model_get_id(slot);
             seen[mon] = 1;
-            switch (id) {
+            switch (model_id) {
             case 0x229:
                 w->slot[0] = slot;
                 model_get_pos(slot, &w->mpos[0]);
@@ -173,19 +173,19 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 9:
         for (i = 0; i < 3; i++) {
-            v = w->mpos[i];
+            pos_tmp = w->mpos[i];
             switch (i) {
             case 0:
-                v.x = 10.0f * w->scale;
+                pos_tmp.x = 10.0f * w->scale;
                 break;
             case 1:
-                v.x = -10.0f * w->scale;
+                pos_tmp.x = -10.0f * w->scale;
                 break;
             case 2:
-                v.y = 800.0f;
+                pos_tmp.y = 800.0f;
                 break;
             }
-            model_set_pos(w->slot[i], &v);
+            model_set_pos(w->slot[i], &pos_tmp);
             if (i < 2) {
                 model_play_set(w->slot[i], 3);
             }
@@ -258,24 +258,24 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].pos.y = 0.05f;
         }
         for (ia = 0; ia < 9; ia++) {
-            ln[0] = w->center;
-            ln[1] = w->center;
+            seg[0] = w->center;
+            seg[1] = w->center;
             len = 70.0f * -w->scale + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-            an = 3.1415927f * (180.0f + 20.0f * (f32)ia) / 180.0f;
-            cs = cos(an);
-            ln[1].x = ln[1].x + len * cs;
-            sn = sin(an);
-            x0 = ln[0].x;
-            ln[1].z = ln[1].z + len * sn;
-            dx = (ln[1].x - x0) / 11.0f;
-            dz = (ln[1].z - ln[0].z) / 11.0f;
-            w->cx[ia][0] = x0;
-            w->cz[ia][0] = ln[0].z;
-            w->cx[ia][11] = ln[1].x;
-            w->cz[ia][11] = ln[1].z;
+            angle = 3.1415927f * (180.0f + 20.0f * (f32)ia) / 180.0f;
+            cos_a = cos(angle);
+            seg[1].x = seg[1].x + len * cos_a;
+            sin_a = sin(angle);
+            crack_x0 = seg[0].x;
+            seg[1].z = seg[1].z + len * sin_a;
+            dx = (seg[1].x - crack_x0) / 11.0f;
+            dz = (seg[1].z - seg[0].z) / 11.0f;
+            w->cx[ia][0] = crack_x0;
+            w->cz[ia][0] = seg[0].z;
+            w->cx[ia][11] = seg[1].x;
+            w->cz[ia][11] = seg[1].z;
             for (k = 1; k < 11; k++) {
-                w->cx[ia][k] = x0 + dx * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
-                w->cz[ia][k] = ln[0].z + dz * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cx[ia][k] = crack_x0 + dx * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
+                w->cz[ia][k] = seg[0].z + dz * (f32)k + (f32)((rand() >> 4) % 5 * 200 - 500) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -290,16 +290,16 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->cracks[slot].zs = w->cz[ia];
             }
         }
-        ln[0].y = 0.0f;
-        ln[0].x = 0.0f;
-        ln[0].z = -38.0f * w->scale;
-        ln[1].y = 0.0f;
-        ln[1].x = 0.0f;
-        ln[1].z = ln[1].x + w->scale;
-        dx = ln[1].x - ln[0].x;
-        dz = ln[1].z - ln[0].z;
-        h = fx_sqrtf(dx * dx + dz * dz);
-        ang.x = fx_atan2(h, 0.0f);
+        seg[0].y = 0.0f;
+        seg[0].x = 0.0f;
+        seg[0].z = -38.0f * w->scale;
+        seg[1].y = 0.0f;
+        seg[1].x = 0.0f;
+        seg[1].z = seg[1].x + w->scale;
+        dx = seg[1].x - seg[0].x;
+        dz = seg[1].z - seg[0].z;
+        horiz_len = fx_sqrtf(dx * dx + dz * dz);
+        ang.x = fx_atan2(horiz_len, 0.0f);
         ang.y = fx_atan2(dx, dz);
         ang.z = 0.0f;
         math_mtx_euler(m, &ang);
@@ -309,11 +309,11 @@ s32 _unresolved(void* arg, s32 cmd)
         PSMTXMultVec(m, &p, &p);
         for (kb = 0; kb < 16; kb++) {
             if (kb == 0) {
-                w->lx[kb] = ln[0].x;
-                w->lz[kb] = ln[0].z;
+                w->lx[kb] = seg[0].x;
+                w->lz[kb] = seg[0].z;
             } else {
-                w->lx[kb] = ln[0].x + (p.x * (f32)kb + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
-                w->lz[kb] = ln[0].z + p.z * (f32)kb;
+                w->lx[kb] = seg[0].x + (p.x * (f32)kb + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f);
+                w->lz[kb] = seg[0].z + p.z * (f32)kb;
             }
         }
         slot = fx_find_free_bgd_crack(w->cracks, 30);
@@ -330,23 +330,23 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cracks[slot].zs = w->lz;
         }
         for (ig = 0; ig < 4; ig++) {
-            ln[0] = w->center2;
-            ln[1] = w->center2;
-            an = 3.1415927f * (45.0f + 90.0f * (f32)ig) / 180.0f;
-            cs = cos(an);
-            ln[1].x = ln[1].x + 70.0f * cs;
-            sn = sin(an);
-            x1 = ln[0].x;
-            ln[1].z = ln[1].z + 70.0f * sn;
-            gdx = (ln[1].x - x1) / 7.0f;
-            gdz = (ln[1].z - ln[0].z) / 7.0f;
-            w->gx[ig][0] = x1;
-            w->gz[ig][0] = ln[0].z;
-            w->gx[ig][7] = ln[1].x;
-            w->gz[ig][7] = ln[1].z;
+            seg[0] = w->center2;
+            seg[1] = w->center2;
+            angle = 3.1415927f * (45.0f + 90.0f * (f32)ig) / 180.0f;
+            cos_a = cos(angle);
+            seg[1].x = seg[1].x + 70.0f * cos_a;
+            sin_a = sin(angle);
+            crack_x1 = seg[0].x;
+            seg[1].z = seg[1].z + 70.0f * sin_a;
+            gdx = (seg[1].x - crack_x1) / 7.0f;
+            gdz = (seg[1].z - seg[0].z) / 7.0f;
+            w->gx[ig][0] = crack_x1;
+            w->gz[ig][0] = seg[0].z;
+            w->gx[ig][7] = seg[1].x;
+            w->gz[ig][7] = seg[1].z;
             for (kg = 1; kg < 7; kg++) {
-                w->gx[ig][kg] = x1 + gdx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
-                w->gz[ig][kg] = ln[0].z + gdz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gx[ig][kg] = crack_x1 + gdx * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
+                w->gz[ig][kg] = seg[0].z + gdz * (f32)kg + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -363,23 +363,23 @@ s32 _unresolved(void* arg, s32 cmd)
             }
         }
         for (ih = 4; ih < 6; ih++) {
-            ln[0] = w->center2;
-            ln[1] = w->center2;
-            an = 3.1415927f * (180.0f * (f32)ih) / 180.0f;
-            cs = cos(an);
-            ln[1].x = ln[1].x + 80.0f * cs;
-            sn = sin(an);
-            x2 = ln[0].x;
-            ln[1].z = ln[1].z + 80.0f * sn;
-            hdx = (ln[1].x - x2) / 7.0f;
-            hdz = (ln[1].z - ln[0].z) / 7.0f;
-            w->gx[ih][0] = x2;
-            w->gz[ih][0] = ln[0].z;
-            w->gx[ih][7] = ln[1].x;
-            w->gz[ih][7] = ln[1].z;
+            seg[0] = w->center2;
+            seg[1] = w->center2;
+            angle = 3.1415927f * (180.0f * (f32)ih) / 180.0f;
+            cos_a = cos(angle);
+            seg[1].x = seg[1].x + 80.0f * cos_a;
+            sin_a = sin(angle);
+            crack_x2 = seg[0].x;
+            seg[1].z = seg[1].z + 80.0f * sin_a;
+            hdx = (seg[1].x - crack_x2) / 7.0f;
+            hdz = (seg[1].z - seg[0].z) / 7.0f;
+            w->gx[ih][0] = crack_x2;
+            w->gz[ih][0] = seg[0].z;
+            w->gx[ih][7] = seg[1].x;
+            w->gz[ih][7] = seg[1].z;
             for (kh = 1; kh < 7; kh++) {
-                w->gx[ih][kh] = x2 + hdx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
-                w->gz[ih][kh] = ln[0].z + hdz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gx[ih][kh] = crack_x2 + hdx * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
+                w->gz[ih][kh] = seg[0].z + hdz * (f32)kh + (f32)((rand() >> 4) % 6 * 200 - 600) / 100.0f;
             }
             slot = fx_find_free_bgd_crack(w->cracks, 40);
             if (slot >= 0) {
@@ -441,8 +441,8 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x8B && w->frame < 0xAA) {
         for (n = 0; n < 9; n++) {
-            s32 r0 = (rand() >> 4) % 6;
-            s32 r1 = (rand() >> 4) % 6 + 1;
+            s32 crack_i = (rand() >> 4) % 6;
+            s32 crack_pt = (rand() >> 4) % 6 + 1;
 
             slot = fx_find_free_bgd_chip(w->chips, 120);
             if (slot >= 0) {
@@ -455,8 +455,8 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->chips[slot].shape = (rand() >> 4) & 7;
                 w->chips[slot].size = 3.0f + (f32)((rand() >> 4) % 250 - 0x7D) / 100.0f;
                 w->chips[slot].vy = 5.5f + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
-                w->chips[slot].pos.x = w->gx[r0][r1];
-                w->chips[slot].pos.z = w->gz[r0][r1];
+                w->chips[slot].pos.x = w->gx[crack_i][crack_pt];
+                w->chips[slot].pos.z = w->gz[crack_i][crack_pt];
                 w->chips[slot].pos.y = 0.0f;
             }
         }
@@ -492,24 +492,24 @@ s32 _unresolved(void* arg, s32 cmd)
             tick = 1;
         }
         if (tick != 0) {
-            fq.hdr.flags = 6;
-            fq.hdr.tag = 0x48;
-            fq.hdr.count_m1 = 3;
-            fq.hdr.tex_layers = 0;
-            fq.hdr.vtx_prog = 0x9999Bull;
-            fq.hdr.next = NULL;
-            prim_set_blend_mode(&fq.hdr, 1);
-            prim_set_mtx(&fq.hdr, 2);
-            fq.hdr.flags |= 0x40000;
-            fq.pos[0].x = fq.pos[3].x = -320.0f;
-            fq.pos[1].x = fq.pos[2].x = 320.0f;
-            fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
-            fq.pos[0].y = fq.pos[1].y = -240.0f;
-            fq.pos[2].y = fq.pos[3].y = 240.0f;
+            quad.hdr.flags = 6;
+            quad.hdr.tag = 0x48;
+            quad.hdr.count_m1 = 3;
+            quad.hdr.tex_layers = 0;
+            quad.hdr.vtx_prog = 0x9999Bull;
+            quad.hdr.next = NULL;
+            prim_set_blend_mode(&quad.hdr, 1);
+            prim_set_mtx(&quad.hdr, 2);
+            quad.hdr.flags |= 0x40000;
+            quad.pos[0].x = quad.pos[3].x = -320.0f;
+            quad.pos[1].x = quad.pos[2].x = 320.0f;
+            quad.pos[0].z = quad.pos[1].z = quad.pos[2].z = quad.pos[3].z = 633.0f;
+            quad.pos[0].y = quad.pos[1].y = -240.0f;
+            quad.pos[2].y = quad.pos[3].y = 240.0f;
             col = c_fade;
             col.a = FX_DIV(0x80, w->fade.life_max) * w->fade.life;
-            fq.color = col;
-            gfx_submit(&fq.hdr, ot, 0);
+            quad.color = col;
+            gfx_submit(&quad.hdr, ot, 0);
         }
     fx_flash_step(&w->flash, ot, 1);
     fx_bgd_cracks_step(w->cracks, ot, 0x28);

@@ -64,8 +64,8 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0xFF, 0x80, 0x60, 0xFF };
     static GXColor c_ring_a = { 0x60, 0x60, 0x60, 0x40 };
     static GXColor c_ring_b = { 0x20, 0x20, 0x20, 0x00 };
-    Vec vb;
-    Vec va;
+    Vec tgt_pos;
+    Vec src_pt;
     Vec tgt_centre;
     Vec p;
     Vec tmp_vec;
@@ -141,10 +141,10 @@ s32 _unresolved(void* arg, s32 cmd)
     case 0x3D:
     case 0x41:
     case 0x45:
-        battle_model_center(w->source, &va);
-        battle_model_center(w->target, &vb);
-        dx = vb.x - va.x;
-        dz = vb.z - va.z;
+        battle_model_center(w->source, &src_pt);
+        battle_model_center(w->target, &tgt_pos);
+        dx = tgt_pos.x - src_pt.x;
+        dz = tgt_pos.z - src_pt.z;
         len = fx_sqrtf(dx * dx + dz * dz);
         tmp_vec.x = fx_atan2(len, 0.0f);
         tmp_vec.y = fx_atan2(dx, dz);
@@ -160,10 +160,10 @@ s32 _unresolved(void* arg, s32 cmd)
             p.x -= 7.0f;
         }
         PSMTXMultVec(m, &p, &p);
-        battle_model_front_point(w->source, &va);
-        p.x += va.x;
+        battle_model_front_point(w->source, &src_pt);
+        p.x += src_pt.x;
         p.y = 14.0f;
-        p.z += va.z;
+        p.z += src_pt.z;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 0xC;
@@ -292,7 +292,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 slot = fx_find_free_sprite(w->sprites, 60);
                 if (slot >= 0) {
                     s8 lifetime;
-                    s8 fl;
+                    s8 sprite_flags;
 
                     w->sprites[slot].type = w->mode;
                     w->sprites[slot].pos = p;
@@ -300,8 +300,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->sprites[slot].life_max = lifetime;
                     w->sprites[slot].life = lifetime;
                     w->sprites[slot].delay = 0;
-                    fl = rand() & 0x30;
-                    w->sprites[slot].flags = fl;
+                    sprite_flags = rand() & 0x30;
+                    w->sprites[slot].flags = sprite_flags;
                     w->sprites[slot].spin = 0;
                     w->sprites[slot].size = 2.0f;
                     w->sprites[slot].size_rate = 0.219999999f;

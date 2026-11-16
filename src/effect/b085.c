@@ -372,60 +372,60 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
  */
 static void fx_tr48_trail_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
-    Vec o;
-    Vec l;
-    Vec d;
+    Vec offset;
+    Vec along;
+    Vec to_end;
     int i;
-    int q;
-    int p;
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
-    f32 r;
-    f32 y;
-    f32 x;
+    int travel;
+    int progress;
+    int tilt = 0x5863;
+    int turn = 0x2356;
+    int wob_angle = 0x5423;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
 
     for (i = 0; i < 64; i++) {
-        p = fx->prog_a[i];
-        q = fx->prog_b[i];
-        if (p <= 0) {
-            p = 0x4000;
+        progress = fx->prog_a[i];
+        travel = fx->prog_b[i];
+        if (progress <= 0) {
+            progress = 0x4000;
             fx->start[i] = fx->src;
-        } else if (p > 0x4000) {
-            p = 0x4000;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        if (q <= 0) {
-            q = 0;
-        } else if (q > 0x4000) {
-            q = 0x4000;
+        if (travel <= 0) {
+            travel = 0;
+        } else if (travel > 0x4000) {
+            travel = 0x4000;
         }
-        PSVECSubtract(&w->b0, &fx->start[i], &d);
-        l.x = (d.x * (f32)q) / 16384.0f;
-        l.y = (d.y * (f32)q) / 16384.0f;
-        l.z = (d.z * (f32)q) / 16384.0f;
-        if (p < 0x4000) {
-            r = math_sin(p) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(c))) + math_sin(q) * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(c)));
+        PSVECSubtract(&w->b0, &fx->start[i], &to_end);
+        along.x = (to_end.x * (f32)travel) / 16384.0f;
+        along.y = (to_end.y * (f32)travel) / 16384.0f;
+        along.z = (to_end.z * (f32)travel) / 16384.0f;
+        if (progress < 0x4000) {
+            radius = math_sin(progress) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(wob_angle))) + math_sin(travel) * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(wob_angle)));
         } else {
-            r = ((f32)(0x4000 - q) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(c)))) / 16384.0f
-                + ((f32)q * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(c)))) / 16384.0f;
+            radius = ((f32)(0x4000 - travel) * (fx->r_a + (f32)fx_fabs(fx->w_a * math_sin(wob_angle)))) / 16384.0f
+                + ((f32)travel * (fx->r_b + (f32)fx_fabs(fx->w_b * math_sin(wob_angle)))) / 16384.0f;
         }
-        y = r * math_sin(a + 0x4000);
-        x = r * math_sin(a);
-        o.x = x * math_sin(b);
-        o.y = y;
-        o.z = x * math_sin(b + 0x4000);
-        PSVECAdd(&l, &o, &s->pos[i]);
+        pt_y = radius * math_sin(tilt + 0x4000);
+        pt_xz = radius * math_sin(tilt);
+        offset.x = pt_xz * math_sin(turn);
+        offset.y = pt_y;
+        offset.z = pt_xz * math_sin(turn + 0x4000);
+        PSVECAdd(&along, &offset, &s->pos[i]);
         PSVECAdd(&fx->start[i], &s->pos[i], &s->pos[i]);
-        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * math_sin(c));
-        if (q < 0x2000) {
+        s->size[i] = fx->size + (f32)fx_fabs(fx->size_w * math_sin(wob_angle));
+        if (travel < 0x2000) {
             s->alpha[i] = fx->col[3];
         } else {
-            s->alpha[i] = (fx->col[3] * (0x4000 - q)) / 8192;
+            s->alpha[i] = (fx->col[3] * (0x4000 - travel)) / 8192;
         }
         s->alpha[i] = fx->col[3];
-        c += 0x5853;
-        a += 0x2358;
-        b += 0x5358;
+        wob_angle += 0x5853;
+        tilt += 0x2358;
+        turn += 0x5358;
     }
 }
 
@@ -438,7 +438,7 @@ static void fx_tr48_trail_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     GfxOT* ot = gfx_get_ot();
     B085Quad q;
     FxPrim1 pt;
-    Vec v;
+    Vec center;
     f32 depth;
     int i;
     int spin = fx->spin * fx->frame;
@@ -471,9 +471,9 @@ static void fx_tr48_trail_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     for (i = 0; i < 64; i++) {
         if (fx->prog_a[i] > 0 && fx->prog_b[i] < 0x4000) {
             int ang;
-            f32 sc;
-            f32 d;
-            f32 c;
+            f32 pt_size;
+            f32 corner_dy;
+            f32 corner_dx;
             u8 cr;
             u8 cg;
             u8 cb;
@@ -512,22 +512,22 @@ static void fx_tr48_trail_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
             q.color.b = cb;
             q.color.a = ca;
             math_world_to_view(&s->pos[i], w->view, &pt.pos, &depth);
-            v = pt.pos;
-            sc = s->size[i];
-            c = sc * math_sin(ang - 0x2000);
-            d = sc * math_sin(ang + 0x2000);
-            q.p0 = v;
-            q.p1 = v;
-            q.p2 = v;
-            q.p3 = v;
-            q.p0.x += c;
-            q.p0.y += d;
-            q.p1.x -= d;
-            q.p1.y += c;
-            q.p2.x -= c;
-            q.p2.y -= d;
-            q.p3.x += d;
-            q.p3.y -= c;
+            center = pt.pos;
+            pt_size = s->size[i];
+            corner_dx = pt_size * math_sin(ang - 0x2000);
+            corner_dy = pt_size * math_sin(ang + 0x2000);
+            q.p0 = center;
+            q.p1 = center;
+            q.p2 = center;
+            q.p3 = center;
+            q.p0.x += corner_dx;
+            q.p0.y += corner_dy;
+            q.p1.x -= corner_dy;
+            q.p1.y += corner_dx;
+            q.p2.x -= corner_dx;
+            q.p2.y -= corner_dy;
+            q.p3.x += corner_dy;
+            q.p3.y -= corner_dx;
             gfx_submit(&q.hdr, ot, 4.0f * depth);
         }
     }
@@ -538,38 +538,38 @@ static void fx_tr48_rings_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
 {
     int i;
     int j;
-    int a = 0x5863;
-    int b = 0x2356;
-    int c = 0x5423;
+    int tilt = 0x5863;
+    int turn = 0x2356;
+    int wob_angle = 0x5423;
 
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
-            int p = fx->aprog[i][j];
-            f32 r;
-            f32 y;
-            f32 x;
+            int progress = fx->aprog[i][j];
+            f32 radius;
+            f32 pt_y;
+            f32 pt_xz;
 
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
             }
-            r = fx->ar0 * math_sin(p);
-            y = r * math_sin(a + 0x4000);
-            x = r * math_sin(a);
-            s->asize[i][j] = math_sin(p) * (fx->ar2 + (fx->ar1 + fx->ar3 * math_sin(c)));
-            s->apos[i][j].x = x * math_sin(b);
-            s->apos[i][j].y = y;
-            s->apos[i][j].z = x * math_sin(b + 0x4000);
+            radius = fx->ar0 * math_sin(progress);
+            pt_y = radius * math_sin(tilt + 0x4000);
+            pt_xz = radius * math_sin(tilt);
+            s->asize[i][j] = math_sin(progress) * (fx->ar2 + (fx->ar1 + fx->ar3 * math_sin(wob_angle)));
+            s->apos[i][j].x = pt_xz * math_sin(turn);
+            s->apos[i][j].y = pt_y;
+            s->apos[i][j].z = pt_xz * math_sin(turn + 0x4000);
             PSVECAdd(&fx->aorg[i], &s->apos[i][j], &s->apos[i][j]);
-            if (p < 0x2000) {
+            if (progress < 0x2000) {
                 s->aalpha[i][j] = fx->acol[3];
             } else {
-                s->aalpha[i][j] = fx->acol[3] * (0x4000 - p) / 0x2000;
+                s->aalpha[i][j] = fx->acol[3] * (0x4000 - progress) / 0x2000;
             }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
+            wob_angle += 0x5853;
+            tilt += 0x2358;
+            turn += 0x5358;
         }
     }
 }
@@ -580,7 +580,7 @@ static void fx_tr48_rings_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     GfxOT* ot = gfx_get_ot();
     B085Quad q;
     FxPrim1 pt;
-    Vec v;
+    Vec center;
     f32 depth;
     int i;
     int j;
@@ -615,9 +615,9 @@ static void fx_tr48_rings_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
         for (j = 0; j < 10; j++) {
             if (fx->aprog[i][j] > 0 && fx->aprog[i][j] < 0x4000) {
                 int ang;
-                f32 sc;
-                f32 d;
-                f32 c;
+                f32 size;
+                f32 corner_dy;
+                f32 corner_dx;
                 u8 cr;
                 u8 cg;
                 u8 cb;
@@ -633,22 +633,22 @@ static void fx_tr48_rings_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.color.b = cb;
                 q.color.a = ca;
                 math_world_to_view(&s->apos[i][j], w->view, &pt.pos, &depth);
-                v = pt.pos;
-                sc = s->asize[i][j];
-                c = sc * math_sin(ang - 0x2000);
-                d = sc * math_sin(ang + 0x2000);
-                q.p0 = v;
-                q.p1 = v;
-                q.p2 = v;
-                q.p3 = v;
-                q.p0.x += c;
-                q.p0.y += d;
-                q.p1.x -= d;
-                q.p1.y += c;
-                q.p2.x -= c;
-                q.p2.y -= d;
-                q.p3.x += d;
-                q.p3.y -= c;
+                center = pt.pos;
+                size = s->asize[i][j];
+                corner_dx = size * math_sin(ang - 0x2000);
+                corner_dy = size * math_sin(ang + 0x2000);
+                q.p0 = center;
+                q.p1 = center;
+                q.p2 = center;
+                q.p3 = center;
+                q.p0.x += corner_dx;
+                q.p0.y += corner_dy;
+                q.p1.x -= corner_dy;
+                q.p1.y += corner_dx;
+                q.p2.x -= corner_dx;
+                q.p2.y -= corner_dy;
+                q.p3.x += corner_dy;
+                q.p3.y -= corner_dx;
                 gfx_submit(&q.hdr, ot, 4.0f * depth);
             }
         }
@@ -665,44 +665,44 @@ static void fx_tr48_sparks_place_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     int i;
     int j;
     int k;
-    int p;
-    int q;
-    s32 a = 0x5863;
-    s32 b = 0x2356;
-    s32 c = 0x5423;
+    int progress;
+    int lag_prog;
+    s32 tilt = 0x5863;
+    s32 turn = 0x2356;
+    s32 wob_angle = 0x5423;
 
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
-            p = fx->bprog[i][j];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p <= 0) {
-                p = 0;
+            progress = fx->bprog[i][j];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress <= 0) {
+                progress = 0;
             }
-            q = p;
+            lag_prog = progress;
             for (k = 0; k < 2; k++) {
-                f32 r;
-                f32 y;
-                f32 x;
+                f32 radius;
+                f32 pt_y;
+                f32 pt_xz;
 
-                r = fx->br0 * math_sin(q);
-                y = r * math_sin(a + 0x4000);
-                x = r * math_sin(a);
-                s->bsize[i][j] = math_sin(q) * (fx->br3 + (fx->br2 + fx->br4 * math_sin(c)));
-                s->bpos[i][j][k].x = x * math_sin(b);
-                s->bpos[i][j][k].y = y + fx->br1 * math_sin((s32)(1.5f * (f32)q));
-                s->bpos[i][j][k].z = x * math_sin(b + 0x4000);
+                radius = fx->br0 * math_sin(lag_prog);
+                pt_y = radius * math_sin(tilt + 0x4000);
+                pt_xz = radius * math_sin(tilt);
+                s->bsize[i][j] = math_sin(lag_prog) * (fx->br3 + (fx->br2 + fx->br4 * math_sin(wob_angle)));
+                s->bpos[i][j][k].x = pt_xz * math_sin(turn);
+                s->bpos[i][j][k].y = pt_y + fx->br1 * math_sin((s32)(1.5f * (f32)lag_prog));
+                s->bpos[i][j][k].z = pt_xz * math_sin(turn + 0x4000);
                 PSVECAdd(&fx->borg[i], &s->bpos[i][j][k], &s->bpos[i][j][k]);
-                if (p < 0x3000) {
+                if (progress < 0x3000) {
                     s->balpha[i][j] = fx->bcol[3];
                 } else {
-                    s->balpha[i][j] = fx->bcol[3] * (0x4000 - p) / 0x1000;
+                    s->balpha[i][j] = fx->bcol[3] * (0x4000 - progress) / 0x1000;
                 }
-                q -= fx->bstep;
+                lag_prog -= fx->bstep;
             }
-            c += 0x5853;
-            a += 0x2358;
-            b += 0x5358;
+            wob_angle += 0x5853;
+            tilt += 0x2358;
+            turn += 0x5358;
         }
     }
 }
@@ -716,8 +716,8 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     GfxOT* ot = gfx_get_ot();
     FxPrim1 pt;
     B085Quad q;
-    B085Line ln;
-    Vec v;
+    B085Line line;
+    Vec center;
     f32 depth;
     int i;
     int j;
@@ -737,13 +737,13 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.hdr.vtx_prog = 0x9D9D9D9DBULL;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
-    ln.hdr.flags = 0x82;
-    ln.hdr.tag = 0x38;
-    ln.hdr.count_m1 = 1;
-    ln.hdr.tex_layers = 0;
-    ln.hdr.vtx_prog = 0x9B9B;
-    ln.hdr.next = NULL;
-    prim_set_mtx(&ln.hdr, 1);
+    line.hdr.flags = 0x82;
+    line.hdr.tag = 0x38;
+    line.hdr.count_m1 = 1;
+    line.hdr.tex_layers = 0;
+    line.hdr.vtx_prog = 0x9B9B;
+    line.hdr.next = NULL;
+    prim_set_mtx(&line.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, fx->tex[0], 0);
     q.uv0.u = 0.0f;
     q.uv0.v = 0.0f;
@@ -754,9 +754,9 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
     q.uv3.u = 0.0f;
     q.uv3.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 0);
-    prim_set_blend_mode(&ln.hdr, 0);
+    prim_set_blend_mode(&line.hdr, 0);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    prim_set_blend_mode(&ln.hdr, 0);
+    prim_set_blend_mode(&line.hdr, 0);
     for (i = 0; i < 64; i++) {
         for (j = 0; j < 10; j++) {
             if (j % 2 != 0) {
@@ -784,9 +784,9 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
             }
             if (fx->bprog[i][j] > 0 && fx->bprog[i][j] < 0x4000) {
                 int ang;
-                f32 sc;
-                f32 d;
-                f32 c;
+                f32 size;
+                f32 corner_dy;
+                f32 corner_dx;
                 u8 cr;
                 u8 cg;
                 u8 cb;
@@ -802,22 +802,22 @@ static void fx_tr48_sparks_draw_b085(B085Work* w, B085Fx* fx, B085Scratch* s)
                 q.color.b = cb;
                 q.color.a = ca;
                 math_world_to_view(&s->bpos[i][j][0], w->view, &pt.pos, &depth);
-                v = pt.pos;
-                sc = s->bsize[i][j];
-                c = sc * math_sin(ang - 0x2000);
-                d = sc * math_sin(ang + 0x2000);
-                q.p0 = v;
-                q.p1 = v;
-                q.p2 = v;
-                q.p3 = v;
-                q.p0.x += c;
-                q.p0.y += d;
-                q.p1.x -= d;
-                q.p1.y += c;
-                q.p2.x -= c;
-                q.p2.y -= d;
-                q.p3.x += d;
-                q.p3.y -= c;
+                center = pt.pos;
+                size = s->bsize[i][j];
+                corner_dx = size * math_sin(ang - 0x2000);
+                corner_dy = size * math_sin(ang + 0x2000);
+                q.p0 = center;
+                q.p1 = center;
+                q.p2 = center;
+                q.p3 = center;
+                q.p0.x += corner_dx;
+                q.p0.y += corner_dy;
+                q.p1.x -= corner_dy;
+                q.p1.y += corner_dx;
+                q.p2.x -= corner_dx;
+                q.p2.y -= corner_dy;
+                q.p3.x += corner_dy;
+                q.p3.y -= corner_dx;
                 gfx_submit(&q.hdr, ot, 4.0f * depth);
             }
         }
@@ -841,15 +841,15 @@ int _unresolved(B085Work* w, int cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B085Fx* fx = &w->fx;
+    B085Fx* part = &w->fx;
     s32 tgt_model;
     s32 src_model;
     int i;
     int ret;
-    Vec t;
+    Vec dir;
 
     if (cmd >= 0) {
-        fx_tr48_init_b085(w, cmd, fx);
+        fx_tr48_init_b085(w, cmd, part);
         w->finished = 0;
         w->running = 0;
         w->frame = 0;
@@ -876,24 +876,24 @@ int _unresolved(B085Work* w, int cmd)
         w->b0 = w->b;
         w->d0 = w->d;
     }
-    t = w->d;
-    w->e.x = t.x * w->spread / 65536.0f;
-    w->e.y = t.y * w->spread / 65536.0f;
-    w->e.z = t.z * w->spread / 65536.0f;
-    if (w->frame >= 0x2A && fx->stage < 0x10000) {
-        fx_tr48_step_b085(w, cmd, fx);
+    dir = w->d;
+    w->e.x = dir.x * w->spread / 65536.0f;
+    w->e.y = dir.y * w->spread / 65536.0f;
+    w->e.z = dir.z * w->spread / 65536.0f;
+    if (w->frame >= 0x2A && part->stage < 0x10000) {
+        fx_tr48_step_b085(w, cmd, part);
     }
     if (w->frame >= 0x64) {
         for (i = 0; i < 64; i++) {
-            if (fx->state[i] == 1) {
-                fx->state[i] = 2;
+            if (part->state[i] == 1) {
+                part->state[i] = 2;
             }
         }
     }
-    if (w->frame >= 0xA5 && fx->stage < 0xFFFF) {
-        fx->stage = 0xFFFF;
+    if (w->frame >= 0xA5 && part->stage < 0xFFFF) {
+        part->stage = 0xFFFF;
     }
-    if (fx->stage == 0x10000) {
+    if (part->stage == 0x10000) {
         w->finished = 0x10000;
     }
     w->frame = w->frame + 1;

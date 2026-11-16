@@ -48,18 +48,18 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxMzWork* w;
-    FxFlareWork* fl;
+    FxFlareWork* flare;
     Vec dir;
     s32 tgt_model;
     s32 i;
     s32 ret;
 
     w = (FxMzWork*)(ctl + 1);
-    fl = (FxFlareWork*)(w + 1);
+    flare = (FxFlareWork*)(w + 1);
     if (cmd >= 0) {
         ret = fx_collect_targets((FxTargets*)ctl);
         if (ret == 0) {
-            ret = fx_flare_init_p7((FxWaveCtl*)ctl, cmd, fl);
+            ret = fx_flare_init_p7((FxWaveCtl*)ctl, cmd, flare);
         }
         if (ret == 0) {
             ret = fx_mz_init(ctl, cmd, w);
@@ -86,8 +86,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && fl->stage < 0x10000) {
-        fl->mask = tgt_model;
+    if (ctl->frame >= 0 && flare->stage < 0x10000) {
+        flare->mask = tgt_model;
     }
     if (ctl->frame >= 10 && w->stage < 0x10000) {
         fx_mz_update((FxWaveCtl*)ctl, cmd, w);
@@ -110,8 +110,8 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x78 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x7D && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= 0x7D && flare->stage < 0xFFFF) {
+        flare->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;

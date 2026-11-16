@@ -53,7 +53,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxSurge16Work* w;
     Vec dir;
     s32 i;
-    s32 f;
+    s32 frame_no;
     s32 ret;
 
     w = (FxSurge16Work*)(ctl + 1);
@@ -102,12 +102,12 @@ s32 _unresolved(void* arg, s32 cmd)
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;
     } else {
-        f = ctl->frame;
-        if (f >= 0x4E && f < 0x81) {
+        frame_no = ctl->frame;
+        if (frame_no >= 0x4E && frame_no < 0x81) {
             f32 amp;
             f32 zero;
 
-            math_sin(f << 13);
+            math_sin(frame_no << 13);
             zero = 0.0f;
             amp = 3.0f * math_sin((ctl->frame << 14) + 0x4000);
             math_sin(ctl->frame * 0x3000 + 0x4000);

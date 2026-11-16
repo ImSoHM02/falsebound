@@ -47,13 +47,13 @@ s32 _unresolved(B102Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
-    FxVgWork102* v = &w->v;
+    FxVgWork102* vgrid = &w->v;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_vgrid_init_b102(&w->ctl, cmd, v);
+        fx_vgrid_init_b102(&w->ctl, cmd, vgrid);
         w->ctl.done = 0;
         w->ctl.running = 0;
         w->ctl.frame = 0;
@@ -84,19 +84,19 @@ s32 _unresolved(B102Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0x3C && v->go[0] == 0) {
-        v->go[0] = 1;
+    if (w->ctl.frame >= 0x3C && vgrid->go[0] == 0) {
+        vgrid->go[0] = 1;
     }
-    if (w->ctl.frame >= 0x32 && v->stage < 0x10000) {
-        fx_vgrid_step_b102(&w->ctl, cmd, v);
+    if (w->ctl.frame >= 0x32 && vgrid->stage < 0x10000) {
+        fx_vgrid_step_b102(&w->ctl, cmd, vgrid);
     }
-    if (w->ctl.frame >= 0x7B && v->stage < 1) {
-        v->stage = 1;
+    if (w->ctl.frame >= 0x7B && vgrid->stage < 1) {
+        vgrid->stage = 1;
     }
-    if (w->ctl.frame >= 0xA5 && v->stage < 0xFFFF) {
-        v->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xA5 && vgrid->stage < 0xFFFF) {
+        vgrid->stage = 0xFFFF;
     }
-    if (v->stage == 0x10000) {
+    if (vgrid->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;

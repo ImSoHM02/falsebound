@@ -207,9 +207,9 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         for (j = 0; j < 3; j++) {
             for (i = 0; i < 3; i++) {
-                f32 rx = (f32)((rand() >> 4) % 90);
-                f32 ry = (f32)((rand() >> 4) % 90);
-                f32 rz = (f32)((rand() >> 4) % 90);
+                f32 deg_x = (f32)((rand() >> 4) % 90);
+                f32 deg_y = (f32)((rand() >> 4) % 90);
+                f32 deg_z = (f32)((rand() >> 4) % 90);
 
                 slot = fx_find_free_strip(w->strips, 9);
                 if (slot >= 0) {
@@ -226,19 +226,19 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->strips[slot].pos = src_front;
                     switch (i) {
                     case 0:
-                        w->strips[slot].rot.x = 3.1415927f * rx / 180.0f;
-                        w->strips[slot].rot.y = 3.1415927f * ry / 180.0f;
-                        w->strips[slot].rot.z = 3.1415927f * rz / 180.0f;
+                        w->strips[slot].rot.x = 3.1415927f * deg_x / 180.0f;
+                        w->strips[slot].rot.y = 3.1415927f * deg_y / 180.0f;
+                        w->strips[slot].rot.z = 3.1415927f * deg_z / 180.0f;
                         break;
                     case 1:
-                        w->strips[slot].rot.x = 3.1415927f * rx / 180.0f;
-                        w->strips[slot].rot.y = 3.1415927f * ry / 180.0f;
-                        w->strips[slot].rot.z = 3.1415927f * (90.0f + rz) / 180.0f;
+                        w->strips[slot].rot.x = 3.1415927f * deg_x / 180.0f;
+                        w->strips[slot].rot.y = 3.1415927f * deg_y / 180.0f;
+                        w->strips[slot].rot.z = 3.1415927f * (90.0f + deg_z) / 180.0f;
                         break;
                     case 2:
-                        w->strips[slot].rot.x = 3.1415927f * (90.0f + rx) / 180.0f;
-                        w->strips[slot].rot.y = 3.1415927f * ry / 180.0f;
-                        w->strips[slot].rot.z = 3.1415927f * rz / 180.0f;
+                        w->strips[slot].rot.x = 3.1415927f * (90.0f + deg_x) / 180.0f;
+                        w->strips[slot].rot.y = 3.1415927f * deg_y / 180.0f;
+                        w->strips[slot].rot.z = 3.1415927f * deg_z / 180.0f;
                         break;
                     }
                     if ((j * 3 + i) & 1) {

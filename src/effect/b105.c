@@ -41,7 +41,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     B105Work* w = (B105Work*)(ctl + 1);
-    FxB7PartInitWork* c = (FxB7PartInitWork*)((u8*)w + 0xC9C);
+    FxB7PartInitWork* part = (FxB7PartInitWork*)((u8*)w + 0xC9C);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
@@ -49,7 +49,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 
     if (cmd >= 0) {
         fx_b105_init(ctl, cmd, w);
-        fx_b7_part_init_b105(ctl, cmd, c);
+        fx_b7_part_init_b105(ctl, cmd, part);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;
@@ -79,19 +79,19 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    c->center = ctl->src;
-    battle_model_attach_pos(tgt_model, 0, &c->pb);
-    battle_model_attach_pos(tgt_model, 1, &c->pa);
+    part->center = ctl->src;
+    battle_model_attach_pos(tgt_model, 0, &part->pb);
+    battle_model_attach_pos(tgt_model, 1, &part->pa);
     if (ctl->done == 0) {
-        fx_part_step((FxWaveHost230*)ctl, cmd, (FxPartWork*)c);
+        fx_part_step((FxWaveHost230*)ctl, cmd, (FxPartWork*)part);
     }
     if (ctl->done >= 1) {
         fx_b105_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x23 && c->mode < 0xFFFF) {
-        c->mode = 0xFFFF;
+    if (ctl->frame >= 0x23 && part->mode < 0xFFFF) {
+        part->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x37 && c->mode == 0x10000 && ctl->done == 0) {
+    if (ctl->frame >= 0x37 && part->mode == 0x10000 && ctl->done == 0) {
         ctl->done = 1;
     }
     if (ctl->frame >= 0x78 && w->stage < 1) {

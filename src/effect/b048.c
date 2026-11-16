@@ -54,7 +54,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxStreamsWork* w = (FxStreamsWork*)(ctl + 1);
-    FxFlareWork* fl = (FxFlareWork*)((u8*)w + 0xA20);
+    FxFlareWork* flare = (FxFlareWork*)((u8*)w + 0xA20);
     FxFlareScratch sc;
     Vec dir;
     Vec pt[3]; /* the midpoint pair; the third Vec is unused (the frame has room for it, as in b028/b032/b092) */
@@ -63,7 +63,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fx_flare_init(ctl, cmd, fl);
+        ret = fx_flare_init(ctl, cmd, flare);
         if (ret == 0) {
             ret = fx_streams_init_p2(ctl, cmd, w);
         }
@@ -101,8 +101,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(tgt_model, 0, &ctl->src);
-    if (ctl->frame >= 10 && fl->stage < 0x10000) {
-        fx_flare_step(ctl, fl, &sc, tgt_model);
+    if (ctl->frame >= 10 && flare->stage < 0x10000) {
+        fx_flare_step(ctl, flare, &sc, tgt_model);
     }
     battle_model_attach_pos(tgt_model, 1, &pt[0]);
     battle_model_attach_pos(tgt_model, 2, &pt[1]);
@@ -114,8 +114,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 20 && w->stage < 0x10000) {
         fx_streams_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x82 && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= 0x82 && flare->stage < 0xFFFF) {
+        flare->stage = 0xFFFF;
     }
     if (ctl->frame >= 0 && w->stage < 1) {
         w->stage = 1;

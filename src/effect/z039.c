@@ -48,16 +48,16 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
     FxGrid2Work* w;
-    FxMotes256bWork* o;
+    FxMotes256bWork* motes;
     Vec dir;
     s32 i;
     s32 ret;
 
     w = (FxGrid2Work*)(ctl + 1);
-    o = (FxMotes256bWork*)(w + 1);
+    motes = (FxMotes256bWork*)(w + 1);
     if (cmd >= 0) {
         fx_grid2_init(ctl, cmd, w);
-        fx_motes256_init_p2((FxWaveCtl*)ctl, cmd, (void*)o);
+        fx_motes256_init_p2((FxWaveCtl*)ctl, cmd, (void*)motes);
         return fx_collect_targets_2_p1((FxTargets*)ctl, cmd);
     }
     ctl->running = 0;
@@ -92,9 +92,9 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     model_get_attach_pos(ctl->a[0], 2, (Vec*)&ctl->pad8c[0]);
     model_get_attach_pos(ctl->a[0], 3, (Vec*)&ctl->pad8c[0xC0]);
-    if (ctl->frame >= 0x12 && o->mode < 0x10000) {
+    if (ctl->frame >= 0x12 && motes->mode < 0x10000) {
         model_get_attach_pos(ctl->a[0], 3, &ctl->src);
-        fx_motes256_step((FxWaveCtl*)ctl, cmd, o);
+        fx_motes256_step((FxWaveCtl*)ctl, cmd, motes);
     }
     model_get_attach_pos(ctl->a[0], 2, &w->far_pos);
     model_get_attach_pos(ctl->a[0], 0, &w->bpos[0]);
@@ -102,8 +102,8 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x5A) {
         fx_grid2_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x32 && o->mode < 0xFFFF) {
-        o->mode = 0xFFFF;
+    if (ctl->frame >= 0x32 && motes->mode < 0xFFFF) {
+        motes->mode = 0xFFFF;
     }
     if (ctl->frame >= 0x7A && w->sub == 0) {
         w->sub = 1;

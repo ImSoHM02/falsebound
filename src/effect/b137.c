@@ -80,16 +80,16 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxSlfCtl* ctl = (FxSlfCtl*)arg;
-    FxWaveB137Work* wv = (FxWaveB137Work*)(ctl + 1);
-    FxArcWork* ar = (FxArcWork*)(wv + 1);
+    FxWaveB137Work* wave_work = (FxWaveB137Work*)(ctl + 1);
+    FxArcWork* arc = (FxArcWork*)(wave_work + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_wave_init_b137(arg, cmd, wv);
-        fx_arc_init_b137(arg, cmd, ar);
+        fx_wave_init_b137(arg, cmd, wave_work);
+        fx_arc_init_b137(arg, cmd, arc);
         ctl->done = 0;
         ctl->frame = 0;
         ctl->t = 0;
@@ -119,38 +119,38 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && ar->stage < 0x10000) {
-        fx_arc_step(arg, cmd, ar);
+    if (ctl->frame >= 0 && arc->stage < 0x10000) {
+        fx_arc_step(arg, cmd, arc);
     }
-    if (ctl->frame >= 25 && wv->stage < 0x10000) {
-        fx_wave_update_b137(arg, cmd, wv);
+    if (ctl->frame >= 25 && wave_work->stage < 0x10000) {
+        fx_wave_update_b137(arg, cmd, wave_work);
     }
-    if (ctl->frame >= 120 && ar->stage < 0xFFFF) {
-        ar->stage = 0xFFFF;
+    if (ctl->frame >= 120 && arc->stage < 0xFFFF) {
+        arc->stage = 0xFFFF;
     }
-    if (ctl->frame >= 54 && wv->stage < 1) {
-        wv->stage = 1;
+    if (ctl->frame >= 54 && wave_work->stage < 1) {
+        wave_work->stage = 1;
     }
-    if (ctl->frame >= 55 && wv->stage < 2) {
-        wv->stage = 2;
+    if (ctl->frame >= 55 && wave_work->stage < 2) {
+        wave_work->stage = 2;
     }
-    if (ctl->frame >= 56 && wv->stage < 4) {
-        wv->stage = 4;
+    if (ctl->frame >= 56 && wave_work->stage < 4) {
+        wave_work->stage = 4;
     }
-    if (ctl->frame >= 120 && wv->stage < 0xFFFF) {
-        wv->stage = 0xFFFF;
+    if (ctl->frame >= 120 && wave_work->stage < 0xFFFF) {
+        wave_work->stage = 0xFFFF;
     }
-    if (wv->stage == 0xFFFF) {
-        if (wv->fade < 0x4000) {
-            wv->fade += 0x800;
+    if (wave_work->stage == 0xFFFF) {
+        if (wave_work->fade < 0x4000) {
+            wave_work->fade += 0x800;
         } else {
-            wv->fade += 0x800;
+            wave_work->fade += 0x800;
         }
-        if (0x8000 <= wv->fade) {
-            wv->fade = 0x8000;
+        if (0x8000 <= wave_work->fade) {
+            wave_work->fade = 0x8000;
         }
     }
-    if (wv->stage == 0x10000) {
+    if (wave_work->stage == 0x10000) {
         ctl->done = 0x10000;
     }
     ctl->frame++;

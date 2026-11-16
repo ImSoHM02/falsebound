@@ -45,7 +45,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
 {
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
+    Vec pos_tmp;
     s32 i;
     s32 g;
     s32 slot;
@@ -97,8 +97,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->light.handle = w->target;
         break;
     case 0x2A:
-        battle_model_front_point(w->source, &v);
-        v.y = 10.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 10.0f;
         slot = fx_find_free_disc(w->discs, 0x19);
         w->discs[slot].life_max = 0x19;
         w->discs[slot].life = 0x19;
@@ -110,7 +110,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->discs[slot].radius = 25.0f;
         w->discs[slot].width = 0.0f;
         w->discs[slot].dradius = 0.0f;
-        w->discs[slot].pos = v;
+        w->discs[slot].pos = pos_tmp;
         for (g = 0; g < 0x50; g++) {
             slot = fx_find_free_debris(w->debris, 0x50);
             if (slot >= 0) {
@@ -130,7 +130,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->debris[slot].size = 1.5f;
                 w->debris[slot].dsize = -0.03f;
                 w->debris[slot].accel = 0.0f;
-                w->debris[slot].pos = v;
+                w->debris[slot].pos = pos_tmp;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
                 w->debris[slot].vel.y = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 320 - 160) / 100.0f;
@@ -141,7 +141,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->frame >= 0xC && w->frame < 0x58) {
-        battle_model_attach_pos(w->target, 0, &v);
+        battle_model_attach_pos(w->target, 0, &pos_tmp);
         for (g = 0; g < 7; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
@@ -154,7 +154,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 100 - 50) / 100.0f;
                 w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
                 w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
-                w->bolts[slot].end = v;
+                w->bolts[slot].end = pos_tmp;
                 w->bolts[slot].start = w->bolts[slot].end;
                 w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
                 w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 9 * 200 - 900) / 100.0f;
@@ -171,7 +171,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
         w->discs[slot].c2 = (GXColor){ 0x70, 0x70, 0xFF, 0xA0 };
         w->discs[slot].width = 0.0f;
         w->discs[slot].dradius = 0.0f;
-        w->discs[slot].pos = v;
+        w->discs[slot].pos = pos_tmp;
         if (w->frame & 1) {
             w->discs[slot].radius = 6.0f;
         } else {
@@ -179,8 +179,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
     }
     if (w->frame >= 0x2A && w->frame < 0x42) {
-        battle_model_front_point(w->source, &v);
-        v.y = 10.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 10.0f;
         for (g = 0; g < 6; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
@@ -193,7 +193,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].width = 1.5f + (f32)((rand() >> 4) % 190 - 95) / 100.0f;
                 w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
                 w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
-                w->bolts[slot].end = v;
+                w->bolts[slot].end = pos_tmp;
                 w->bolts[slot].start = w->bolts[slot].end;
                 w->bolts[slot].end.x = w->bolts[slot].end.x + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
                 w->bolts[slot].end.y = w->bolts[slot].end.y + (f32)((rand() >> 4) % 40 * 200 - 4000) / 100.0f;
@@ -202,8 +202,8 @@ s32 _unresolved(B155Work* w, s32 cmd)
         }
     }
     if (w->frame == 0x42) {
-        battle_model_front_point(w->source, &v);
-        v.y = 10.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 10.0f;
         for (g = 0; g < 8; g++) {
             slot = fx_find_free_bolt(w->bolts, 0x3C);
             if (slot >= 0) {
@@ -221,7 +221,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
                 w->bolts[slot].width = 0.7f + (f32)((rand() >> 4) % 120 - 60) / 100.0f;
                 w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
                 w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
-                w->bolts[slot].start = v;
+                w->bolts[slot].start = pos_tmp;
                 w->bolts[slot].start.x = w->bolts[slot].start.x + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
                 w->bolts[slot].start.y = w->bolts[slot].start.y + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;
                 w->bolts[slot].start.z = w->bolts[slot].start.z + (f32)((rand() >> 4) % 8 * 200 - 800) / 100.0f;

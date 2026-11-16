@@ -50,7 +50,7 @@ typedef struct B176Work {
 s32 _unresolved(B176Work* w, s32 cmd)
 {
     GfxOT* ot;
-    Vec pv[2];
+    Vec centres[2];
     Vec tgt_centre;
     Vec src_front;
     GXColor col;
@@ -130,10 +130,10 @@ s32 _unresolved(B176Work* w, s32 cmd)
                 w->tails[slot].color_a = (GXColor){ 0xC0, 0x08, 0x18, 0x80 };
                 w->tails[slot].color_b = (GXColor){ 0xC0, 0x08, 0x18, 0x40 };
                 w->tails[slot].pos = src_front;
-                battle_model_center(w->target, &pv[0]);
-                battle_model_center(w->source, &pv[1]);
-                dx = pv[0].x - pv[1].x;
-                dz = pv[0].z - pv[1].z;
+                battle_model_center(w->target, &centres[0]);
+                battle_model_center(w->source, &centres[1]);
+                dx = centres[0].x - centres[1].x;
+                dz = centres[0].z - centres[1].z;
                 len = fx_sqrtf(dx * dx + dz * dz);
                 w->tails[slot].rot.x = fx_atan2(len, 0.0f);
                 w->tails[slot].rot.y = fx_atan2(dx, dz);

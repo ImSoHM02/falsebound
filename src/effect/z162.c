@@ -65,9 +65,9 @@ s32 _unresolved(Z162Work* w, s32 cmd)
     static GXColor c_beam1 = { 0x00, 0x00, 0x00, 0x00 };
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
-    Vec sv;
-    f32 d;
+    Vec pos_tmp;
+    Vec shake_v;
+    f32 shake_dy;
     s32 i;
     s32 tick;
     s32 slot;
@@ -114,9 +114,9 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->blur.handle = w->target;
         break;
     case 0x62:
-        v.y = 10.0f;
-        v.x = 0.0f;
-        v.z = 40.0f * w->scale;
+        pos_tmp.y = 10.0f;
+        pos_tmp.x = 0.0f;
+        pos_tmp.z = 40.0f * w->scale;
         w->glow.life_max = 0x38;
         w->glow.life = 0x38;
         w->glow.delay = 0;
@@ -125,7 +125,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.01f;
         w->glow.blend = 1;
-        w->glow.pos = v;
+        w->glow.pos = pos_tmp;
         model_play_set(0x16, 1);
         for (i = 0; i < 200; i++) {
             slot = fx_find_free_shard(w->shards, 200);
@@ -156,7 +156,7 @@ s32 _unresolved(Z162Work* w, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 50.0f;
         w->beam.half = 1.0f;
-        w->beam.pos = v;
+        w->beam.pos = pos_tmp;
         w->shake.life_max = 0x10;
         w->shake.life = 0x10;
         w->shake.delay = 0;
@@ -190,16 +190,16 @@ s32 _unresolved(Z162Work* w, s32 cmd)
                 if (w->shake.factor != 0.0f) {
                     w->shake.amp = w->shake.amp * w->shake.factor;
                 }
-                d = -w->shake.amp;
+                shake_dy = -w->shake.amp;
             } else {
-                d = w->shake.amp;
+                shake_dy = w->shake.amp;
             }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            shake_v = w->shake.eye;
+            shake_v.y += shake_dy;
+            cam_set_eye(-1, &shake_v);
+            shake_v = w->shake.interest;
+            shake_v.y += shake_dy;
+            cam_set_interest(-1, &shake_v);
         }
     }
     fx_beams2_step(&w->beam, ot, 1);

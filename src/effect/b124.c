@@ -56,17 +56,17 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxDuetWork* d = &w->d;
+    FxDuetWork* duet = &w->d;
     Vec dir;
-    s32 f;
+    s32 frame_no;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        cam_get_eye(0, &d->cam[0]);
-        cam_get_interest(0, &d->cam[1]);
-        fx_duet_init(&w->ctl, cmd, d);
+        cam_get_eye(0, &duet->cam[0]);
+        cam_get_interest(0, &duet->cam[1]);
+        fx_duet_init(&w->ctl, cmd, duet);
         w->ctl.done = 0;
         w->ctl.running = 0;
         w->ctl.frame = 0;
@@ -97,57 +97,57 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    battle_model_attach_pos(tgt_model, 0, &d->b[0]);
-    battle_model_attach_pos(tgt_model, 1, &d->a[0]);
-    battle_model_attach_pos(tgt_model, 2, &d->b[1]);
-    battle_model_attach_pos(tgt_model, 3, &d->a[1]);
-    battle_model_attach_pos(tgt_model, 0, &d->pos[0]);
-    battle_model_attach_pos(tgt_model, 2, &d->pos[1]);
-    if (w->ctl.frame >= 0x3E && d->on[1] < 13) {
-        d->on[1]++;
+    battle_model_attach_pos(tgt_model, 0, &duet->b[0]);
+    battle_model_attach_pos(tgt_model, 1, &duet->a[0]);
+    battle_model_attach_pos(tgt_model, 2, &duet->b[1]);
+    battle_model_attach_pos(tgt_model, 3, &duet->a[1]);
+    battle_model_attach_pos(tgt_model, 0, &duet->pos[0]);
+    battle_model_attach_pos(tgt_model, 2, &duet->pos[1]);
+    if (w->ctl.frame >= 0x3E && duet->on[1] < 13) {
+        duet->on[1]++;
     }
-    if (w->ctl.frame >= 0x43 && d->on[0] < 13) {
-        d->on[0]++;
+    if (w->ctl.frame >= 0x43 && duet->on[0] < 13) {
+        duet->on[0]++;
     }
-    if (w->ctl.frame >= 50 && d->stage < 0x10000) {
-        fx_duet_step(&w->ctl, cmd, d);
+    if (w->ctl.frame >= 50 && duet->stage < 0x10000) {
+        fx_duet_step(&w->ctl, cmd, duet);
     }
-    if (w->ctl.frame >= 0x47 && d->stage < 5) {
-        d->stage = 5;
+    if (w->ctl.frame >= 0x47 && duet->stage < 5) {
+        duet->stage = 5;
     }
-    if (w->ctl.frame >= 0x5F && d->stage < 0xFFFE) {
-        d->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x5F && duet->stage < 0xFFFE) {
+        duet->stage = 0xFFFE;
     }
-    if (w->ctl.frame >= 0x64 && d->stage < 0xFFFF) {
-        d->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x64 && duet->stage < 0xFFFF) {
+        duet->stage = 0xFFFF;
     }
-    if (d->stage == 0x10000) {
+    if (duet->stage == 0x10000) {
         w->ctl.done = 0x10000;
     } else {
-        f = w->ctl.frame;
-        if (f >= 0x46 && f < 0x78) {
+        frame_no = w->ctl.frame;
+        if (frame_no >= 0x46 && frame_no < 0x78) {
             f32 amp;
-            f32 t;
+            f32 decay;
             f32 dz;
             f32 dx;
 
-            dx = 0.0f * math_sin(f << 13);
-            t = 8.0f * (f32)(f - 0x46);
-            amp = (8.0f - t / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
+            dx = 0.0f * math_sin(frame_no << 13);
+            decay = 8.0f * (f32)(frame_no - 0x46);
+            amp = (8.0f - decay / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
             dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
-            d->cam[2] = d->cam[0];
-            d->cam[3] = d->cam[1];
-            d->cam[2].y = d->cam[2].y + amp;
-            d->cam[3].y = d->cam[3].y + amp;
-            d->cam[2].x = d->cam[2].x + dx;
-            d->cam[3].x = d->cam[3].x + dx;
-            d->cam[2].z = d->cam[2].z + dz;
-            d->cam[3].z = d->cam[3].z + dz;
-            cam_set_eye(0, &d->cam[2]);
-            cam_set_interest(0, &d->cam[3]);
+            duet->cam[2] = duet->cam[0];
+            duet->cam[3] = duet->cam[1];
+            duet->cam[2].y = duet->cam[2].y + amp;
+            duet->cam[3].y = duet->cam[3].y + amp;
+            duet->cam[2].x = duet->cam[2].x + dx;
+            duet->cam[3].x = duet->cam[3].x + dx;
+            duet->cam[2].z = duet->cam[2].z + dz;
+            duet->cam[3].z = duet->cam[3].z + dz;
+            cam_set_eye(0, &duet->cam[2]);
+            cam_set_interest(0, &duet->cam[3]);
         } else {
-            cam_set_eye(0, &d->cam[0]);
-            cam_set_interest(0, &d->cam[1]);
+            cam_set_eye(0, &duet->cam[0]);
+            cam_set_interest(0, &duet->cam[1]);
         }
     }
     w->ctl.frame++;

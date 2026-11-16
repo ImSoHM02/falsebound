@@ -61,11 +61,11 @@ s32 _unresolved(B138Work* w, s32 cmd)
     static GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
     GfxOT* ot;
     Mtx m;
-    Vec vp;
-    Vec tp;
-    Vec tv;
-    Vec v;
-    Vec dv;
+    Vec tgt_view;
+    Vec tgt_centre;
+    Vec vec_tmp;
+    Vec src_centre;
+    Vec delta;
     Vec tmp_vec;
     f32 depth;
     GXColor col;
@@ -85,8 +85,8 @@ s32 _unresolved(B138Work* w, s32 cmd)
         memset(w, 0, sizeof(B138Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &vec_tmp);
+        if (vec_tmp.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -116,31 +116,31 @@ s32 _unresolved(B138Work* w, s32 cmd)
         w->prisms[0].half = 0.0f;
         break;
     case 0x18:
-        battle_model_center(w->source, &v);
-        dv.x = v.x - w->pb.x;
-        dv.y = v.y - w->pb.y;
-        dv.z = v.z - w->pb.z;
-        w->dp.x = dv.x / 12.0f;
-        w->dp.y = dv.y / 12.0f;
-        w->dp.z = dv.z / 12.0f;
-        len = fx_sqrtf(dv.x * dv.x + dv.z * dv.z);
-        tmp_vec.x = fx_atan2(len, dv.y);
-        tmp_vec.y = fx_atan2(dv.x, dv.z);
+        battle_model_center(w->source, &src_centre);
+        delta.x = src_centre.x - w->pb.x;
+        delta.y = src_centre.y - w->pb.y;
+        delta.z = src_centre.z - w->pb.z;
+        w->dp.x = delta.x / 12.0f;
+        w->dp.y = delta.y / 12.0f;
+        w->dp.z = delta.z / 12.0f;
+        len = fx_sqrtf(delta.x * delta.x + delta.z * delta.z);
+        tmp_vec.x = fx_atan2(len, delta.y);
+        tmp_vec.y = fx_atan2(delta.x, delta.z);
         tmp_vec.z = 0.0f;
         math_mtx_euler(m, &tmp_vec);
-        dv.x = w->pa.x - w->pb.x;
-        dv.y = w->pa.y - w->pb.y;
-        dv.z = w->pa.z - w->pb.z;
-        tv.y = PSVECMag(&dv);
-        tv.z = 0.0f;
-        tv.x = 0.0f;
-        PSMTXMultVec(m, &tv, &tv);
-        w->pa.x = tv.x + w->pb.x;
-        w->pa.y = tv.y + w->pb.y;
-        w->pa.z = tv.z + w->pb.z;
+        delta.x = w->pa.x - w->pb.x;
+        delta.y = w->pa.y - w->pb.y;
+        delta.z = w->pa.z - w->pb.z;
+        vec_tmp.y = PSVECMag(&delta);
+        vec_tmp.z = 0.0f;
+        vec_tmp.x = 0.0f;
+        PSMTXMultVec(m, &vec_tmp, &vec_tmp);
+        w->pa.x = vec_tmp.x + w->pb.x;
+        w->pa.y = vec_tmp.y + w->pb.y;
+        w->pa.z = vec_tmp.z + w->pb.z;
         break;
     case 0x22:
-        battle_model_center(w->source, &v);
+        battle_model_center(w->source, &src_centre);
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;
         w->beam.delay = 0;
@@ -152,7 +152,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 2.79999995f;
         w->beam.half = 1.0f;
-        w->beam.pos = v;
+        w->beam.pos = src_centre;
         w->beam.drot.y = 0.0349065848f;
         w->discs[0].life_max = 0x1A;
         w->discs[0].life = 0x1A;
@@ -164,7 +164,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.20000005f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_centre;
         for (j = 0; j < 4; j++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
@@ -183,7 +183,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
                 w->tails[slot].fade = 0xC;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[slot].pos = src_centre;
             }
         }
         for (k = 0; k < 100; k++) {
@@ -203,7 +203,7 @@ s32 _unresolved(B138Work* w, s32 cmd)
                 w->debris[slot].size = 1.5f;
                 w->debris[slot].dsize = -0.0299999993f;
                 w->debris[slot].accel = -0.0299999993f;
-                w->debris[slot].pos = v;
+                w->debris[slot].pos = src_centre;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[slot].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -217,21 +217,21 @@ s32 _unresolved(B138Work* w, s32 cmd)
         w->prisms[0].half += 0.200000003f;
     }
     cam_copy_view_mtx(m);
-    battle_model_center(w->target, &tp);
-    math_world_to_view(&tp, m, &vp, &depth);
+    battle_model_center(w->target, &tgt_centre);
+    math_world_to_view(&tgt_centre, m, &tgt_view, &depth);
     w->prisms[0].prio = (u32)(4.0f * depth) - 1;
     if (w->frame < 0x18) {
         battle_model_attach_pos(w->target, 0, &w->pa);
         battle_model_attach_pos(w->target, 1, &w->pb);
-        dv.x = (w->pa.x - w->pb.x) / 6.0f;
-        dv.y = (w->pa.y - w->pb.y) / 6.0f;
-        dv.z = (w->pa.z - w->pb.z) / 6.0f;
-        w->pa.x = w->pa.x + dv.x;
-        w->pa.y = w->pa.y + dv.y;
-        w->pa.z = w->pa.z + dv.z;
-        w->pb.x = w->pb.x - dv.x;
-        w->pb.y = w->pb.y - dv.y;
-        w->pb.z = w->pb.z - dv.z;
+        delta.x = (w->pa.x - w->pb.x) / 6.0f;
+        delta.y = (w->pa.y - w->pb.y) / 6.0f;
+        delta.z = (w->pa.z - w->pb.z) / 6.0f;
+        w->pa.x = w->pa.x + delta.x;
+        w->pa.y = w->pa.y + delta.y;
+        w->pa.z = w->pa.z + delta.z;
+        w->pb.x = w->pb.x - delta.x;
+        w->pb.y = w->pb.y - delta.y;
+        w->pb.z = w->pb.z - delta.z;
     } else {
         w->pa.x = w->pa.x + w->dp.x;
         w->pa.y = w->pa.y + w->dp.y;
@@ -243,13 +243,13 @@ s32 _unresolved(B138Work* w, s32 cmd)
     w->prisms[0].start = w->pa;
     w->prisms[0].end = w->pb;
     if (w->prisms[0].life != 0) {
-        dv.x = (w->pa.x - w->pb.x) / 15.0f;
-        dv.y = (w->pa.y - w->pb.y) / 15.0f;
-        dv.z = (w->pa.z - w->pb.z) / 15.0f;
+        delta.x = (w->pa.x - w->pb.x) / 15.0f;
+        delta.y = (w->pa.y - w->pb.y) / 15.0f;
+        delta.z = (w->pa.z - w->pb.z) / 15.0f;
         for (j = 0; j < 4; j++) {
             slot = fx_find_free_debris(w->debris, 150);
             if (slot >= 0) {
-                s32 r;
+                s32 step_i;
 
                 w->debris[slot].life_max = 0x10;
                 w->debris[slot].life = 0x10;
@@ -262,10 +262,10 @@ s32 _unresolved(B138Work* w, s32 cmd)
                 w->debris[slot].size = 1.29999995f;
                 w->debris[slot].dsize = -0.0500000007f;
                 w->debris[slot].accel = 0.0f;
-                r = (rand() >> 4) & 0xF;
-                w->debris[slot].pos.x = w->pb.x + dv.x * (f32)r;
-                w->debris[slot].pos.y = w->pb.y + dv.y * (f32)r;
-                w->debris[slot].pos.z = w->pb.z + dv.z * (f32)r;
+                step_i = (rand() >> 4) & 0xF;
+                w->debris[slot].pos.x = w->pb.x + delta.x * (f32)step_i;
+                w->debris[slot].pos.y = w->pb.y + delta.y * (f32)step_i;
+                w->debris[slot].pos.z = w->pb.z + delta.z * (f32)step_i;
                 w->debris[slot].vel.x = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
                 w->debris[slot].vel.y = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
                 w->debris[slot].vel.z = (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;

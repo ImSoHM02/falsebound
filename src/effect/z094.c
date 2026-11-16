@@ -47,7 +47,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec dir;
     s32 i;
     s32 j;
-    s32 f;
+    s32 frame_no;
     f32 k;
     f32 amp;
     f32 zero;
@@ -107,14 +107,14 @@ s32 _unresolved(void* arg, s32 cmd)
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;
     } else {
-        f = ctl->frame;
-        if (f >= 0x5A && f < 0xB4) {
-            if (f >= 0x96) {
-                k = (3.0f * (f32)(0xB4 - f)) / 30.0f;
+        frame_no = ctl->frame;
+        if (frame_no >= 0x5A && frame_no < 0xB4) {
+            if (frame_no >= 0x96) {
+                k = (3.0f * (f32)(0xB4 - frame_no)) / 30.0f;
             } else {
                 k = 3.0f;
             }
-            math_sin(f << 13);
+            math_sin(frame_no << 13);
             amp = k * math_sin((ctl->frame << 14) + 0x4000);
             math_sin(ctl->frame * 0x3000 + 0x4000);
             zero = 0.0f;

@@ -54,21 +54,21 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxOsbWork* ow;
+    FxOsbWork* osb;
     FxMzWork* w;
     Vec dir;
     s32 i;
     s32 ret;
 
-    ow = (FxOsbWork*)(ctl + 1);
-    w = (FxMzWork*)((u8*)ow + 0x25C);
+    osb = (FxOsbWork*)(ctl + 1);
+    w = (FxMzWork*)((u8*)osb + 0x25C);
     if (cmd >= 0) {
         ret = fx_collect_targets((FxTargets*)ctl);
         if (ret == 0) {
             ret = fx_mz_init(ctl, cmd, w);
         }
         if (ret == 0) {
-            ret = fx_osb_init(ctl, cmd, ow);
+            ret = fx_osb_init(ctl, cmd, osb);
         }
         return ret;
     }
@@ -95,8 +95,8 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 10 && w->stage < 0x10000) {
         fx_mz_update((FxWaveCtl*)ctl, cmd, w);
     }
-    if (ctl->frame >= 0 && ow->stage < 0x10000) {
-        fx_osb_update(ctl, cmd, ow);
+    if (ctl->frame >= 0 && osb->stage < 0x10000) {
+        fx_osb_update(ctl, cmd, osb);
     }
     if (ctl->frame >= 0x14 && w->stage < 1) {
         w->stage = 1;
@@ -116,14 +116,14 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x78 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x19 && ow->stage < 1) {
-        ow->stage = 1;
+    if (ctl->frame >= 0x19 && osb->stage < 1) {
+        osb->stage = 1;
     }
-    if (ctl->frame >= 0x50 && ow->stage < 0xFFFE) {
-        ow->stage = 0xFFFE;
+    if (ctl->frame >= 0x50 && osb->stage < 0xFFFE) {
+        osb->stage = 0xFFFE;
     }
-    if (ctl->frame >= 0x64 && ow->stage < 0xFFFF) {
-        ow->stage = 0xFFFF;
+    if (ctl->frame >= 0x64 && osb->stage < 0xFFFF) {
+        osb->stage = 0xFFFF;
     }
     if (w->stage == 0x10000) {
         ctl->done = 0x10000;

@@ -62,13 +62,13 @@ s32 _unresolved(u8* np, s32 cmd)
     static GXColor c_disc2a = { 0x00, 0x00, 0x80, 0x00 };
     static GXColor c_disc2b = { 0x90, 0x90, 0x90, 0x50 };
     Vec tgt_centre;
-    Vec v;
-    FxLoop* lp;
-    FxCone* cn;
+    Vec pos_tmp;
+    FxLoop* loop;
+    FxCone* cone;
     s32 i;
     s32 j;
     s32 slot;
-    s32 fr;
+    s32 frame_no;
     B143Work* w;
     GfxOT* ot;
 
@@ -103,8 +103,8 @@ s32 _unresolved(u8* np, s32 cmd)
         return 0;
     }
     w->frame++;
-    fr = w->frame;
-    switch (fr) {
+    frame_no = w->frame;
+    switch (frame_no) {
     case 1:
         w->blur[0].life_max = 0x65;
         w->blur[0].life = 0x65;
@@ -117,10 +117,10 @@ s32 _unresolved(u8* np, s32 cmd)
         break;
     case 0x17:
     case 0x29:
-        if (fr == 0x17) {
-            battle_model_attach_pos(w->target, 0, &v);
+        if (frame_no == 0x17) {
+            battle_model_attach_pos(w->target, 0, &pos_tmp);
         } else {
-            battle_model_attach_pos(w->target, 1, &v);
+            battle_model_attach_pos(w->target, 1, &pos_tmp);
         }
         slot = fx_find_free_beam(w->beams, 0x22);
         if (slot >= 0) {
@@ -135,7 +135,7 @@ s32 _unresolved(u8* np, s32 cmd)
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 8.0f;
             w->beams[slot].half = 1.0f;
-            w->beams[slot].pos = v;
+            w->beams[slot].pos = pos_tmp;
             w->beams[slot].drot.y = 0.017453292f;
         }
         slot = fx_find_free_disc(w->discs, 0x22);
@@ -150,52 +150,52 @@ s32 _unresolved(u8* np, s32 cmd)
             w->discs[slot].radius = 2.0f;
             w->discs[slot].width = 1.5f;
             w->discs[slot].dradius = 1.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = pos_tmp;
         }
         break;
     case 0x2A:
-        battle_model_front_point(w->source, &v);
-        v.y = 0.5f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 0.5f;
         for (i = 0; i < 0x20; i++) {
-            cn = &w->cones[i];
-            cn->life_max = 0x48;
-            cn->life = 0x48;
-            cn->delay = i;
+            cone = &w->cones[i];
+            cone->life_max = 0x48;
+            cone->life = 0x48;
+            cone->delay = i;
             if (i & 1) {
-                cn->flags = 2;
+                cone->flags = 2;
             } else {
-                cn->flags = 1;
+                cone->flags = 1;
             }
-            cn->color = c_cone;
-            cn->dur = 0x20;
-            cn->amp = 0.2f;
-            cn->freq = 20.0f;
-            cn->r = 3.5f;
-            cn->dr = 0.06f + (f32)((rand() >> 4) % 20 - 10) / 100.0f;
-            cn->pos = v;
-            cn->pos.x = cn->pos.x + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
-            cn->pos.y = -3.5f;
-            cn->pos.z = cn->pos.z + (7.0f * w->side + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f);
-            cn->vel.y = 1.9f + (f32)((rand() >> 4) % 210 - 105) / 100.0f;
-            lp = &w->loops[i];
-            lp->life_max = 0x18;
-            lp->life = 0x18;
-            lp->delay = i;
-            lp->flags = 0;
-            lp->color_a = c_loopa;
-            lp->color_b = c_loopb;
-            lp->nseg = 9;
-            lp->rx = 1.4f;
-            lp->ry = 1.0f;
-            lp->drx = 0.6f;
-            lp->dry = 0.5f;
-            lp->pos = cn->pos;
-            lp->pos.y = 0.1f;
+            cone->color = c_cone;
+            cone->dur = 0x20;
+            cone->amp = 0.2f;
+            cone->freq = 20.0f;
+            cone->r = 3.5f;
+            cone->dr = 0.06f + (f32)((rand() >> 4) % 20 - 10) / 100.0f;
+            cone->pos = pos_tmp;
+            cone->pos.x = cone->pos.x + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f;
+            cone->pos.y = -3.5f;
+            cone->pos.z = cone->pos.z + (7.0f * w->side + (f32)((rand() >> 4) % 14 * 200 - 1400) / 100.0f);
+            cone->vel.y = 1.9f + (f32)((rand() >> 4) % 210 - 105) / 100.0f;
+            loop = &w->loops[i];
+            loop->life_max = 0x18;
+            loop->life = 0x18;
+            loop->delay = i;
+            loop->flags = 0;
+            loop->color_a = c_loopa;
+            loop->color_b = c_loopb;
+            loop->nseg = 9;
+            loop->rx = 1.4f;
+            loop->ry = 1.0f;
+            loop->drx = 0.6f;
+            loop->dry = 0.5f;
+            loop->pos = cone->pos;
+            loop->pos.y = 0.1f;
         }
         break;
     case 0x6E:
-        battle_model_front_point(w->source, &v);
-        v.y = 20.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 20.0f;
         w->light.life_max = 0x2A;
         w->light.life = 0x2A;
         w->light.delay = 0;
@@ -203,7 +203,7 @@ s32 _unresolved(u8* np, s32 cmd)
         w->light.ref_br = 0.99f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = pos_tmp;
         break;
     case 0xA0:
         return EFFECT_RESULT_DONE;
@@ -215,8 +215,8 @@ s32 _unresolved(u8* np, s32 cmd)
         w->blur[0].count--;
     }
     for (j = 0; j < 0x20; j++) {
-        cn = &w->cones[j];
-        if (cn->life == 8) {
+        cone = &w->cones[j];
+        if (cone->life == 8) {
             for (i = 0; i < 2; i++) {
                 slot = fx_find_free_debris(w->debris, 0x50);
                 if (slot >= 0) {
@@ -230,7 +230,7 @@ s32 _unresolved(u8* np, s32 cmd)
                     w->debris[slot].size = 3.5f;
                     w->debris[slot].dsize = 0.7f;
                     w->debris[slot].accel = 0.0f;
-                    w->debris[slot].pos = cn->pos;
+                    w->debris[slot].pos = cone->pos;
                     w->debris[i].vel.x = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
                     w->debris[i].vel.y = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
                     w->debris[i].vel.z = (f32)((rand() >> 4) % 80 - 40) / 100.0f;
@@ -249,7 +249,7 @@ s32 _unresolved(u8* np, s32 cmd)
                 w->beams[slot].table = w->noise;
                 w->beams[slot].scale = 3.0f + (f32)((rand() >> 4) % 150 - 75) / 100.0f;
                 w->beams[slot].half = 1.5f;
-                w->beams[slot].pos = cn->pos;
+                w->beams[slot].pos = cone->pos;
             }
             slot = fx_find_free_disc(w->discs, 0x22);
             if (slot >= 0) {
@@ -263,7 +263,7 @@ s32 _unresolved(u8* np, s32 cmd)
                 w->discs[slot].radius = 1.0f;
                 w->discs[slot].width = 0.0f;
                 w->discs[slot].dradius = 1.0f;
-                w->discs[slot].pos = cn->pos;
+                w->discs[slot].pos = cone->pos;
             }
         }
     }

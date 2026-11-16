@@ -149,9 +149,9 @@ static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s);
 static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
 {
     B022Scratch sc;
-    B022Scratch* sp = &sc;
-    Vec b;
-    Vec a;
+    B022Scratch* sc_ptr = &sc;
+    Vec beam_b;
+    Vec beam_a;
     s32 done;
     s32 i;
     s32 j;
@@ -162,13 +162,13 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
         w->src = ctl->src;
         ctl->pos = ctl->src;
     }
-    sp->src = ctl->pos;
-    sp->dst = ctl->dst;
-    PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
-    sp->len = PSVECMag(&sp->dir);
-    a = sp->src;
-    b = sp->dst;
-    fx_beam_aim(ctl, &a, &b);
+    sc_ptr->src = ctl->pos;
+    sc_ptr->dst = ctl->dst;
+    PSVECSubtract(&sc_ptr->dst, &sc_ptr->src, &sc_ptr->dir);
+    sc_ptr->len = PSVECMag(&sc_ptr->dir);
+    beam_a = sc_ptr->src;
+    beam_b = sc_ptr->dst;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     fx_beam_mtx(ctl);
     fx_b022_u_place(ctl, w, &sc);
     fx_b022_column_place(ctl, w, &sc);
@@ -201,10 +201,10 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
             }
             for (i = 0; i < 6; i++) {
                 /* the row's four radii as one run (the target's loop steps by 2 and unrolls by 2) */
-                f32* r = sp->rad_d[i][0];
+                f32* row_rad = sc_ptr->rad_d[i][0];
                 for (j = 0; j < 4; j += 2) {
-                    r[j] = w->ra_d;
-                    r[j + 1] = w->rb_d;
+                    row_rad[j] = w->ra_d;
+                    row_rad[j + 1] = w->rb_d;
                 }
             }
         }
@@ -294,32 +294,32 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
  */
 static void fx_b022_u_place(void* unused, B022Fx* w, B022Scratch* s)
 {
-    s32 t;
+    s32 progress;
     s32 j;
     s32 k;
-    s32 a;
-    f32 y;
-    f32 r;
-    f32 h;
-    f32 h0;
+    s32 angle;
+    f32 ring_y;
+    f32 radius;
+    f32 height;
+    f32 base_y;
 
-    h0 = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
-    t = w->prog_u;
-    if (t > 0x4000) {
-        t = 0x4000;
+    base_y = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
+    progress = w->prog_u;
+    if (progress > 0x4000) {
+        progress = 0x4000;
     }
-    if (t < 0) {
-        t = 0;
+    if (progress < 0) {
+        progress = 0;
     }
-    r = w->rmax_u;
-    h = ((f32)t * (s->len - h0)) / 16384.0f;
+    radius = w->rmax_u;
+    height = ((f32)progress * (s->len - base_y)) / 16384.0f;
     for (j = 0; j <= 8; j++) {
-        y = h0 + h * (f32)j / 8.0f;
+        ring_y = base_y + height * (f32)j / 8.0f;
         for (k = 0; k <= 16; k++) {
-            a = (k * 0x10000) / 16;
-            s->ring_u[j][k].x = r * math_sin(a);
-            s->ring_u[j][k].y = y;
-            s->ring_u[j][k].z = r * math_sin(a + 0x4000);
+            angle = (k * 0x10000) / 16;
+            s->ring_u[j][k].x = radius * math_sin(angle);
+            s->ring_u[j][k].y = ring_y;
+            s->ring_u[j][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }
@@ -336,48 +336,48 @@ static void fx_b022_column_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 k;
-    s32 t;
-    s32 d;
-    s32 a0;
-    s32 a;
+    s32 progress;
+    s32 retract;
+    s32 start_angle;
+    s32 angle;
     s32 step;
     s32 base;
-    f32 h0;
-    f32 h;
-    f32 y;
+    f32 base_y;
+    f32 height;
+    f32 pt_y;
 
     base = (s32)(w->spin_c * (f32)w->frame);
-    h0 = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
+    base_y = (s->len * (f32)(0x4000 - w->fade_b)) / 16384.0f;
     for (i = 0; i < 6; i++) {
-        t = w->prog_c[i];
-        d = t - (0x4000 - w->fade_b);
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        progress = w->prog_c[i];
+        retract = progress - (0x4000 - w->fade_b);
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        h = ((f32)t * (s->len - h0)) / 16384.0f;
+        height = ((f32)progress * (s->len - base_y)) / 16384.0f;
         if (i != 0) {
-            a0 = base + ((i - 1) << 16) / 5;
+            start_angle = base + ((i - 1) << 16) / 5;
         } else {
-            a0 = 0;
+            start_angle = 0;
         }
         if (i % 2 != 0) {
-            step = (d * 0x14000) / 16384;
+            step = (retract * 0x14000) / 16384;
         } else {
-            step = (d * -0x14000) / 16384;
+            step = (retract * -0x14000) / 16384;
         }
         for (k = 0; k <= 32; k++) {
-            a = a0 + k * step / 32;
-            y = h * (f32)k / 32.0f;
+            angle = start_angle + k * step / 32;
+            pt_y = height * (f32)k / 32.0f;
             if (i == 0) {
                 s->col[i][k].x = 0.0f;
-                s->col[i][k].y = h0 + y;
+                s->col[i][k].y = base_y + pt_y;
                 s->col[i][k].z = 0.0f;
             } else {
-                s->col[i][k].x = w->rad_c * math_sin(a);
-                s->col[i][k].y = h0 + y;
-                s->col[i][k].z = w->rad_c * math_sin(a + 0x4000);
+                s->col[i][k].x = w->rad_c * math_sin(angle);
+                s->col[i][k].y = base_y + pt_y;
+                s->col[i][k].z = w->rad_c * math_sin(angle + 0x4000);
             }
         }
     }
@@ -396,7 +396,7 @@ static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     FxLineOut cur;
     FxLineOut prev;
     GfxPrim dead;
-    f32 dp[2];
+    f32 seg_depth[2];
     FxProjSlot tmpx;
     FxQuadCP q;
     s32 i;
@@ -561,9 +561,9 @@ static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                         break;
                     }
                 }
-                dp[0] = depth[k];
-                dp[1] = depth[k + 1];
-                fx_line_quads(cur.v, s->col[i][k], s->col[i][k + 1], dp, w->wl, w->wl, w->kl);
+                seg_depth[0] = depth[k];
+                seg_depth[1] = depth[k + 1];
+                fx_line_quads(cur.v, s->col[i][k], s->col[i][k + 1], seg_depth, w->wl, w->wl, w->kl);
                 if (k == 0) {
                     q.v[0].pos = cur.v[m * 4];
                     q.v[1].pos = cur.v[m * 4 + 1];
@@ -576,7 +576,7 @@ static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
                     q.v[3].pos = cur.v[m * 4 + 3];
                 }
                 prev = cur;
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }
@@ -590,30 +590,30 @@ static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
  */
 static void fx_b022_disc_place(void* unused, B022Fx* w, B022Scratch* s)
 {
-    s32 fr;
-    s32 t;
+    s32 frame_no;
+    s32 progress;
     s32 i;
     s32 j;
     s32 m;
     s32 k;
-    s32 a;
+    s32 angle;
     s32 off;
     f32 amp;
-    f32 r;
+    f32 radius;
 
-    fr = w->frame;
+    frame_no = w->frame;
     off = 0;
     amp = 1.0f;
-    t = (w->prog_d * w->fade_c) / 16384;
-    if (fr % 2 != 0) {
+    progress = (w->prog_d * w->fade_c) / 16384;
+    if (frame_no % 2 != 0) {
         off = w->ph_d;
         amp = w->amp_d;
     }
     for (i = 0; i < 6; i++) {
-        s->rad_d[i][0][0] = (w->ra_d * (f32)t) / 16384.0f;
-        s->rad_d[i][0][1] = (w->rb_d * (f32)t) / 16384.0f;
-        s->rad_d[i][1][0] = ((f32)t * (w->ra_d * w->kd[i])) / 16384.0f;
-        s->rad_d[i][1][1] = ((f32)t * (w->rb_d * w->kd[i])) / 16384.0f;
+        s->rad_d[i][0][0] = (w->ra_d * (f32)progress) / 16384.0f;
+        s->rad_d[i][0][1] = (w->rb_d * (f32)progress) / 16384.0f;
+        s->rad_d[i][1][0] = ((f32)progress * (w->ra_d * w->kd[i])) / 16384.0f;
+        s->rad_d[i][1][1] = ((f32)progress * (w->rb_d * w->kd[i])) / 16384.0f;
     }
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
@@ -623,11 +623,11 @@ static void fx_b022_disc_place(void* unused, B022Fx* w, B022Scratch* s)
                 s->ends[i][j] = s->col[i][32];
             }
             for (m = 0; m < 2; m++) {
-                r = s->rad_d[i][j][m] * amp;
+                radius = s->rad_d[i][j][m] * amp;
                 for (k = 0; k <= 24; k++) {
-                    a = off + (k * 0x10000) / 24;
-                    s->sin_d[i][j][m][k] = r * math_sin(a);
-                    s->cos_d[i][j][m][k] = r * math_sin(a + 0x4000);
+                    angle = off + (k * 0x10000) / 24;
+                    s->sin_d[i][j][m][k] = radius * math_sin(angle);
+                    s->cos_d[i][j][m][k] = radius * math_sin(angle + 0x4000);
                 }
             }
         }
@@ -753,39 +753,39 @@ static void fx_b022_ring_place(void* unused, B022Fx* w, B022Scratch* s)
 {
     s32 i;
     s32 k;
-    s32 a0;
-    s32 a;
-    s32 t;
-    f32 r;
-    f32 rr;
-    f32 h;
-    f32 lo;
+    s32 start_angle;
+    s32 angle;
+    s32 progress;
+    f32 radius;
+    f32 pt_r;
+    f32 height;
+    f32 low_y;
     f32 rise;
 
-    lo = 0.3f * -w->r1_r;
+    low_y = 0.3f * -w->r1_r;
     rise = 2.0f * w->r1_r;
-    a0 = 0;
-    for (i = 0; i < 6; i++, a0 += 0x863) {
-        t = w->prog_r[i];
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x6000) {
-            t = 0x6000;
+    start_angle = 0;
+    for (i = 0; i < 6; i++, start_angle += 0x863) {
+        progress = w->prog_r[i];
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x6000) {
+            progress = 0x6000;
         }
-        h = lo + (rise * (f32)t) / 16384.0f;
-        r = w->r0_r + w->r1_r * math_sin(t);
+        height = low_y + (rise * (f32)progress) / 16384.0f;
+        radius = w->r0_r + w->r1_r * math_sin(progress);
         for (k = 0; k < 24; k++) {
-            rr = r + 0.3f * w->r1_r * math_sin(k * 0x6356);
-            a = a0 + (k * 0x10000) / 24;
-            s->ring_r[i][k].x = rr * math_sin(a);
-            s->ring_r[i][k].y = s->len + h;
-            s->ring_r[i][k].z = rr * math_sin(a + 0x4000);
+            pt_r = radius + 0.3f * w->r1_r * math_sin(k * 0x6356);
+            angle = start_angle + (k * 0x10000) / 24;
+            s->ring_r[i][k].x = pt_r * math_sin(angle);
+            s->ring_r[i][k].y = s->len + height;
+            s->ring_r[i][k].z = pt_r * math_sin(angle + 0x4000);
         }
-        s->w_r[i] = w->w0_r + (w->w1_r * (f32)t) / 24576.0f;
-        if (t < 0x4000) {
+        s->w_r[i] = w->w0_r + (w->w1_r * (f32)progress) / 24576.0f;
+        if (progress < 0x4000) {
             s->alpha_r[i] = w->ar;
         } else {
-            s->alpha_r[i] = (w->ar * (0x6000 - t)) / 8192;
+            s->alpha_r[i] = (w->ar * (0x6000 - progress)) / 8192;
         }
     }
 }
@@ -800,15 +800,15 @@ static void fx_b022_ring_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuad1C q;
     FxPrim1 dead; /* the projected point goes into its vertex */
-    f32 zr[2]; /* the pairs of the strip draws (fx_b022_helix_draw); only [0] is used here */
-    Vec pv[2];
+    f32 depth[2]; /* the pairs of the strip draws (fx_b022_helix_draw); only [0] is used here */
+    Vec view_pos[2];
     s32 i;
     s32 k;
-    s32 c;
-    s32 a;
-    f32 sz;
-    f32 sx;
-    f32 sy;
+    s32 col_idx;
+    s32 angle;
+    f32 size;
+    f32 corner_dx;
+    f32 corner_dy;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -840,30 +840,30 @@ static void fx_b022_ring_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     for (i = 0; i < 6; i++) {
         if (w->prog_r[i] > 0 && w->prog_r[i] < 0x6000) {
             for (k = 0; k < 24; k++) {
-                c = (i * 5 + k * 7) % 6;
-                a = i * 0x4327 + k * 0x3563;
-                q.color.r = w->cr[0][c];
-                q.color.g = w->cr[1][c];
-                q.color.b = w->cr[2][c];
+                col_idx = (i * 5 + k * 7) % 6;
+                angle = i * 0x4327 + k * 0x3563;
+                q.color.r = w->cr[0][col_idx];
+                q.color.g = w->cr[1][col_idx];
+                q.color.b = w->cr[2][col_idx];
                 q.color.a = s->alpha_r[i];
-                math_world_to_view(&s->ring_r[i][k], ctl->full, &dead.pos, &zr[0]);
-                pv[0] = dead.pos;
-                sz = s->w_r[i];
-                sx = sz * math_sin(a - 0x2000);
-                sy = sz * math_sin(a + 0x2000);
-                q.v[0].pos = pv[0];
-                q.v[1].pos = pv[0];
-                q.v[2].pos = pv[0];
-                q.v[3].pos = pv[0];
-                q.v[0].pos.x += sx;
-                q.v[0].pos.y += sy;
-                q.v[1].pos.x -= sy;
-                q.v[1].pos.y += sx;
-                q.v[2].pos.x -= sx;
-                q.v[2].pos.y -= sy;
-                q.v[3].pos.x += sy;
-                q.v[3].pos.y -= sx;
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * zr[0]));
+                math_world_to_view(&s->ring_r[i][k], ctl->full, &dead.pos, &depth[0]);
+                view_pos[0] = dead.pos;
+                size = s->w_r[i];
+                corner_dx = size * math_sin(angle - 0x2000);
+                corner_dy = size * math_sin(angle + 0x2000);
+                q.v[0].pos = view_pos[0];
+                q.v[1].pos = view_pos[0];
+                q.v[2].pos = view_pos[0];
+                q.v[3].pos = view_pos[0];
+                q.v[0].pos.x += corner_dx;
+                q.v[0].pos.y += corner_dy;
+                q.v[1].pos.x -= corner_dy;
+                q.v[1].pos.y += corner_dx;
+                q.v[2].pos.x -= corner_dx;
+                q.v[2].pos.y -= corner_dy;
+                q.v[3].pos.x += corner_dy;
+                q.v[3].pos.y -= corner_dx;
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
     }
@@ -882,31 +882,31 @@ static void fx_b022_helix_place(void* unused, B022Fx* w, B022Scratch* s)
     s32 i;
     s32 base;
     s32 k;
-    s32 t;
-    f32 rh;
-    f32 y;
-    f32 c;
-    f32 r;
+    s32 progress;
+    f32 helix_rad;
+    f32 pt_z;
+    f32 pt_xy;
+    f32 radius;
 
     base = w->spin_h * w->frame;
-    rh = w->rad_h;
+    helix_rad = w->rad_h;
     for (i = 0; i < 6; i++) {
 #ifdef TARGET_PC
         s->live_h[i] = 1;
 #endif
-        t = w->prog_h[i];
-        if (t < 0) {
-            t = 0;
+        progress = w->prog_h[i];
+        if (progress < 0) {
+            progress = 0;
             s->live_h[i] = 0;
         }
         s->org_h[i] = s->ends[i][0];
         for (k = 0; k < 64; k++) {
-            r = (rh * (f32)t) / 16384.0f;
-            y = r * math_sin(base + k * 0x6385);
-            c = r * math_sin(base + k * 0x6385 + 0x4000);
-            s->helix[i][k].x = c * math_sin(base + k * 0x9364);
-            s->helix[i][k].y = c * math_sin(base + k * 0x9364 + 0x4000);
-            s->helix[i][k].z = y;
+            radius = (helix_rad * (f32)progress) / 16384.0f;
+            pt_z = radius * math_sin(base + k * 0x6385);
+            pt_xy = radius * math_sin(base + k * 0x6385 + 0x4000);
+            s->helix[i][k].x = pt_xy * math_sin(base + k * 0x9364);
+            s->helix[i][k].y = pt_xy * math_sin(base + k * 0x9364 + 0x4000);
+            s->helix[i][k].z = pt_z;
             PSVECAdd(&s->org_h[i], &s->helix[i][k], &s->helix[i][k]);
         }
         s->alpha_h[i] = w->ah;
@@ -922,26 +922,26 @@ static void fx_b022_helix_place(void* unused, B022Fx* w, B022Scratch* s)
 static void fx_b022_helix_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pv[2];
+    f32 seg_depth[2];
+    Vec seg_view[2];
     Vec out[4];
     FxPrim1 dead; /* the projected points go into its vertex */
-    f32 wa;
-    f32 wb;
-    u8 c0;
-    u8 c1;
-    u8 c2;
-    u8 al;
-    u8 c3;
-    u8 c4;
-    u8 c5;
+    f32 width_a;
+    f32 width_b;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
+    u8 tail_r;
+    u8 tail_g;
+    u8 tail_b;
     GfxOT* ot;
     s32 k;
     s32 i;
 
     ot = gfx_get_ot();
-    wa = (w->wa_h * (f32)w->fade_a) / 16384.0f;
-    wb = (w->wb_h * (f32)w->fade_a) / 16384.0f;
+    width_a = (w->wa_h * (f32)w->fade_a) / 16384.0f;
+    width_b = (w->wb_h * (f32)w->fade_a) / 16384.0f;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -969,40 +969,40 @@ static void fx_b022_helix_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (i = 0; i < 6; i++) {
         if (s->live_h[i] != 0) {
-            math_world_to_view(&s->org_h[i], ctl->full, &dead.pos, &zr[0]);
-            pv[0] = dead.pos;
+            math_world_to_view(&s->org_h[i], ctl->full, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
             for (k = 0; k < 64; k++) {
-                c0 = w->ch[0][i];
-                c1 = w->ch[1][i];
-                c2 = w->ch[2][i];
-                al = s->alpha_h[i];
-                c3 = w->ch2[0][i];
-                c4 = w->ch2[1][i];
-                c5 = w->ch2[2][i];
-                q.q.v[0].color.r = c0;
-                q.q.v[0].color.g = c1;
-                q.q.v[0].color.b = c2;
-                q.q.v[0].color.a = al;
-                q.q.v[1].color.r = c0;
-                q.q.v[1].color.g = c1;
-                q.q.v[1].color.b = c2;
-                q.q.v[1].color.a = al;
-                q.q.v[2].color.r = c3;
-                q.q.v[2].color.g = c4;
-                q.q.v[2].color.b = c5;
+                cr = w->ch[0][i];
+                cg = w->ch[1][i];
+                cb = w->ch[2][i];
+                ca = s->alpha_h[i];
+                tail_r = w->ch2[0][i];
+                tail_g = w->ch2[1][i];
+                tail_b = w->ch2[2][i];
+                q.q.v[0].color.r = cr;
+                q.q.v[0].color.g = cg;
+                q.q.v[0].color.b = cb;
+                q.q.v[0].color.a = ca;
+                q.q.v[1].color.r = cr;
+                q.q.v[1].color.g = cg;
+                q.q.v[1].color.b = cb;
+                q.q.v[1].color.a = ca;
+                q.q.v[2].color.r = tail_r;
+                q.q.v[2].color.g = tail_g;
+                q.q.v[2].color.b = tail_b;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = c3;
-                q.q.v[3].color.g = c4;
-                q.q.v[3].color.b = c5;
+                q.q.v[3].color.r = tail_r;
+                q.q.v[3].color.g = tail_g;
+                q.q.v[3].color.b = tail_b;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->helix[i][k], ctl->full, &dead.pos, &zr[1]);
-                pv[1] = dead.pos;
-                fx_strip_quad(out, pv[0], pv[1], zr, wa, wb);
+                math_world_to_view(&s->helix[i][k], ctl->full, &dead.pos, &seg_depth[1]);
+                seg_view[1] = dead.pos;
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, width_a, width_b);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }
@@ -1020,16 +1020,16 @@ static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s)
     s32 base;
     s32 i;
     s32 r;
-    s32 a;
-    s32 t;
-    f32 sn;
-    f32 cs;
-    f32 rb;
-    f32 ra;
+    s32 angle;
+    s32 progress;
+    f32 sin_a;
+    f32 cos_a;
+    f32 band_r;
+    f32 base_r;
     f32 r_out;
     f32 r_in;
-    f32 fz = 0.0f;
-    f32 fo = 1.0f;
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
 
     if (w->frame % 2 != 0) {
         base = w->ph_l;
@@ -1037,30 +1037,30 @@ static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s)
         base = 0;
     }
     for (i = 0; i < 6; i++) {
-        a = (i * 0x10000) / 6;
-        s->org_l[i].x = w->rad_c * math_sin(a);
+        angle = (i * 0x10000) / 6;
+        s->org_l[i].x = w->rad_c * math_sin(angle);
         s->org_l[i].y = 0.0f;
-        s->org_l[i].z = w->rad_c * math_sin(a + 0x4000);
+        s->org_l[i].z = w->rad_c * math_sin(angle + 0x4000);
     }
     for (c = 0; c <= 24; c++) {
-        a = base + (c << 16) / 24;
-        sn = math_sin(a);
-        cs = math_sin(a + 0x4000);
+        angle = base + (c << 16) / 24;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
         for (r = 0; r < 6; r++) {
-            t = w->prog_l[r];
-            rb = w->k1_l * (f32)t / 16384.0f;
-            ra = w->k0_l * (f32)t / 16384.0f;
-            if (t < 0x2000) {
+            progress = w->prog_l[r];
+            band_r = w->k1_l * (f32)progress / 16384.0f;
+            base_r = w->k0_l * (f32)progress / 16384.0f;
+            if (progress < 0x2000) {
                 s->alpha_l[r] = w->cl[6][r];
             } else {
-                s->alpha_l[r] = w->cl[6][r] * (0x2000 - (t - 0x2000)) / 8192;
+                s->alpha_l[r] = w->cl[6][r] * (0x2000 - (progress - 0x2000)) / 8192;
             }
-            r_out = ra + fz * rb;
-            r_in = ra + fo * rb;
-            s->sin_l[r][0][c] = sn * r_out;
-            s->cos_l[r][0][c] = cs * r_out;
-            s->sin_l[r][1][c] = sn * r_in;
-            s->cos_l[r][1][c] = cs * r_in;
+            r_out = base_r + zero * band_r;
+            r_in = base_r + one * band_r;
+            s->sin_l[r][0][c] = sin_a * r_out;
+            s->cos_l[r][0][c] = cos_a * r_out;
+            s->sin_l[r][1][c] = sin_a * r_in;
+            s->cos_l[r][1][c] = cos_a * r_in;
         }
     }
 }
@@ -1097,16 +1097,16 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B022Fx* rt = &w->fx;
-    FxTrailWork* tr = (FxTrailWork*)(rt + 1);
+    B022Fx* part = &w->fx;
+    FxTrailWork* trails = (FxTrailWork*)(part + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_b022_init(&w->ctl, cmd, rt);
-        fx_trail_init_b022(w, cmd, tr);
+        fx_b022_init(&w->ctl, cmd, part);
+        fx_trail_init_b022(w, cmd, trails);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1136,25 +1136,25 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (tr->mode < 0x10000) {
-        fx_trails_step((FxTrailHost*)w, cmd, tr);
+    if (trails->mode < 0x10000) {
+        fx_trails_step((FxTrailHost*)w, cmd, trails);
     }
     if (w->ctl.done >= 0) {
-        fx_b022_update(&w->ctl, cmd, rt);
+        fx_b022_update(&w->ctl, cmd, part);
     }
-    if (w->ctl.frame >= 0x1E && tr->mode < 0xFFFF) {
-        tr->mode = 0xFFFF;
+    if (w->ctl.frame >= 0x1E && trails->mode < 0xFFFF) {
+        trails->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x28 && rt->stage < 1) {
-        rt->stage = 1;
+    if (w->ctl.frame >= 0x28 && part->stage < 1) {
+        part->stage = 1;
     }
-    if (w->ctl.frame >= 0x28 && rt->stage < 4) {
-        rt->stage = 4;
+    if (w->ctl.frame >= 0x28 && part->stage < 4) {
+        part->stage = 4;
     }
-    if (w->ctl.frame >= 0x46 && rt->stage < 0xFFFD) {
-        rt->stage = 0xFFFD;
+    if (w->ctl.frame >= 0x46 && part->stage < 0xFFFD) {
+        part->stage = 0xFFFD;
     }
-    if (rt->stage == 0x10000) {
+    if (part->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;

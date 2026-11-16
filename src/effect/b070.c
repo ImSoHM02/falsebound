@@ -68,7 +68,7 @@ s32 _unresolved(void* arg, s32 cmd)
     B070Work* w;
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
+    Vec pos_tmp;
     f32 ang;
     f32 rad;
     s32 i;
@@ -122,8 +122,8 @@ s32 _unresolved(void* arg, s32 cmd)
     w->frame++;
     switch (w->frame) {
     case 0x27:
-        battle_model_attach_pos(w->target, 0, &v);
-        v.y = 0.0f;
+        battle_model_attach_pos(w->target, 0, &pos_tmp);
+        pos_tmp.y = 0.0f;
         for (j = 0; j < 6; j++) {
             slot = fx_find_free_beam(w->beams, 12);
             if (slot >= 0) {
@@ -139,7 +139,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->beams[slot].half = 1.79999995f;
                 w->beams[slot].zscale = 0.600000024f;
                 w->beams[slot].drot.y = 3.14159274f * (1.0f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f) / 180.0f;
-                w->beams[slot].pos = v;
+                w->beams[slot].pos = pos_tmp;
             }
         }
         w->discs[0].life_max = 0x21;
@@ -152,7 +152,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 10.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.800000012f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = pos_tmp;
         w->discs[0].pos.y += 2.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -166,7 +166,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 50.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = pos_tmp;
         }
         for (i = 0; i < 3; i++) {
             slot = fx_find_free_ring(w->rings, 3);
@@ -195,7 +195,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->rings[slot].d_outer = 1.5f;
                     w->rings[slot].du = 2.0f;
                 }
-                w->rings[slot].pos = v;
+                w->rings[slot].pos = pos_tmp;
                 w->rings[slot].pos.y = 0.5f;
                 w->rings[slot].rot.y = 0.129999995f * (f32)i;
             }
@@ -204,7 +204,7 @@ s32 _unresolved(void* arg, s32 cmd)
             slot = fx_find_free_sprite(w->sprites, 90);
             if (slot >= 0) {
                 w->sprites[slot].type = w->burst.mode;
-                w->sprites[slot].pos = v;
+                w->sprites[slot].pos = pos_tmp;
                 if (w->burst.mode == 2) {
                     {
                         u8 dly;
@@ -225,11 +225,11 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->sprites[slot].vel.z = rad * (f32)cos(ang);
                 } else {
                     {
-                        u8 d2;
+                        u8 sprite_delay;
 
-                        d2 = (rand() >> 4) & 7;
+                        sprite_delay = (rand() >> 4) & 7;
                         w->sprites[slot].life = w->sprites[slot].life_max = ((rand() >> 4) & 7) + 0x1C;
-                        w->sprites[slot].delay = d2;
+                        w->sprites[slot].delay = sprite_delay;
                     }
                     w->sprites[slot].flags = rand() & 0x30;
                     w->sprites[slot].spin = 0;
@@ -246,11 +246,11 @@ s32 _unresolved(void* arg, s32 cmd)
             slot = fx_find_free_mote(w->motes, 80);
             if (slot >= 0) {
                 {
-                    u8 d3;
+                    u8 mote_delay;
 
-                    d3 = ((rand() >> 4) & 0xF) + 0xC;
+                    mote_delay = ((rand() >> 4) & 0xF) + 0xC;
                     w->motes[slot].life = w->motes[slot].life_max = 0x24;
-                    w->motes[slot].delay = d3;
+                    w->motes[slot].delay = mote_delay;
                 }
                 w->motes[slot].flags = rand() & 0x30;
                 w->motes[slot].tex = w->tex[1];
@@ -259,7 +259,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->motes[slot].color = c_mote;
                 w->motes[slot].size = 2.20000005f;
                 w->motes[slot].dsize = -0.0599999987f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = pos_tmp;
                 w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 1400 - 0x2BC) / 100.0f;
                 w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 1400 - 0x2BC) / 100.0f;
                 w->motes[slot].vel.y = 2.29999995f + (f32)((rand() >> 4) % 420 - 0xD2) / 100.0f;
@@ -278,7 +278,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->rcoils[i].len = 5.0f;
             w->rcoils[i].color_a = c_coil_a;
             w->rcoils[i].color_b = c_coil_b;
-            w->rcoils[i].pos = v;
+            w->rcoils[i].pos = pos_tmp;
             w->rcoils[i].rot.y = 3.14159274f * (f32)((rand() >> 4) % 90) / 180.0f;
         }
         w->light.life_max = 0x24;
@@ -288,7 +288,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = pos_tmp;
         w->light.pos.y = 16.0f;
         w->shake.life_max = 0xE;
         w->shake.life = 0xE;

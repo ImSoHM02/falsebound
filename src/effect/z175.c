@@ -89,11 +89,11 @@ s32 _unresolved(void* arg, s32 cmd)
     Z175Work* w = arg;
     Vec p1;
     Vec p0;
-    Vec tv;
-    Vec sv0;
-    Vec sv;
+    Vec tmp_vec;
+    Vec src_front;
+    Vec shake_v;
     Vec d;
-    f32 h;
+    f32 horiz_len;
     f32 amp;
     f32 ang;
     s32 i;
@@ -112,8 +112,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(Z175Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tmp_vec);
+        if (tmp_vec.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -137,15 +137,15 @@ s32 _unresolved(void* arg, s32 cmd)
         w->burst.side = w->scale;
         w->burst.trigger[0] = 0xD;
         w->burst.kind[0] = 2;
-        battle_model_get_rot(w->target, &tv);
-        w->ang0 = tv.y;
+        battle_model_get_rot(w->target, &tmp_vec);
+        w->ang0 = tmp_vec.y;
         battle_model_center(w->target, &p0);
         battle_model_front_point(w->source, &p1);
         d.x = p1.x - p0.x;
         d.z = p1.z - p0.z;
         d.y = 0.0f;
-        h = fx_sqrtf(d.x * d.x + d.z * d.z);
-        p0.x = fx_atan2(h, d.y);
+        horiz_len = fx_sqrtf(d.x * d.x + d.z * d.z);
+        p0.x = fx_atan2(horiz_len, d.y);
         p0.y = fx_atan2(d.x, d.z);
         p0.z = 0.0f;
         w->ang1 = p0.y;
@@ -277,15 +277,15 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[slot].drx = 2.5f;
             w->loops[slot].dry = 1.5f;
             w->loops[slot].pos = p0;
-            h = fx_sqrtf(d.x * d.x + d.z * d.z);
-            w->loops[slot].rot.x = fx_atan2(h, d.y);
+            horiz_len = fx_sqrtf(d.x * d.x + d.z * d.z);
+            w->loops[slot].rot.x = fx_atan2(horiz_len, d.y);
             w->loops[slot].rot.y = fx_atan2(d.x, d.z);
             w->loops[slot].rot.z = 0.0f;
         }
         break;
     case 0x69:
-        battle_model_front_point(w->source, &sv0);
-        sv0.y = 13.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 13.0f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 2;
@@ -298,12 +298,12 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 70.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = sv0;
+            w->discs[slot].pos = src_front;
         }
         break;
     case 0x6A:
-        battle_model_front_point(w->source, &sv0);
-        sv0.y = 13.0f;
+        battle_model_front_point(w->source, &src_front);
+        src_front.y = 13.0f;
         for (i = 0; i < 8; i++) {
             s32 d;
 
@@ -319,7 +319,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->debris[i].size = 2.0f;
             w->debris[i].dsize = 0.699999988f;
             w->debris[i].accel = -0.00999999978f;
-            w->debris[i].pos = sv0;
+            w->debris[i].pos = src_front;
             switch (i) {
             case 0:
                 w->debris[i].dsize = 1.0f;
@@ -355,7 +355,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->cvel[i].x = 4.0f * (f32)cos(ang);
             w->cvel[i].z = 4.0f * (f32)sin(ang);
             w->cvel[i].y = 4.0f + (f32)((rand() >> 4) % 250 - 0x7D) / 100.0f;
-            w->cpos[i] = sv0;
+            w->cpos[i] = src_front;
         }
         for (i = 0; i < 40; i++) {
             slot = fx_find_free_rkt_flake(w->flakes, 40);
@@ -371,7 +371,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->flakes[slot].size = 3.4000001f;
                 w->flakes[slot].shape = (rand() >> 4) & 3;
                 w->flakes[slot].accel = -0.0599999987f;
-                w->flakes[slot].pos = sv0;
+                w->flakes[slot].pos = src_front;
                 w->flakes[slot].vel.x = (f32)((rand() >> 4) % 260 - 0x82) / 100.0f;
                 w->flakes[slot].vel.y = 1.39999998f + (f32)((rand() >> 4) % 180 - 0x5A) / 100.0f;
                 w->flakes[slot].vel.z = (f32)((rand() >> 4) % 260 - 0x82) / 100.0f;
@@ -388,7 +388,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->beams[0].table = w->noise;
         w->beams[0].scale = 2.5f;
         w->beams[0].half = 1.0f;
-        w->beams[0].pos = sv0;
+        w->beams[0].pos = src_front;
         w->beams[0].drot.y = 0.0174532924f;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
@@ -402,7 +402,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 5.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.5f;
-            w->discs[slot].pos = sv0;
+            w->discs[slot].pos = src_front;
         }
         w->shake.life_max = 0x18;
         w->shake.life = 0x18;
@@ -509,12 +509,12 @@ s32 _unresolved(void* arg, s32 cmd)
             } else {
                 amp = w->shake.amp;
             }
-            sv = w->shake.eye;
-            sv.y += amp;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += amp;
-            cam_set_interest(-1, &sv);
+            shake_v = w->shake.eye;
+            shake_v.y += amp;
+            cam_set_eye(-1, &shake_v);
+            shake_v = w->shake.interest;
+            shake_v.y += amp;
+            cam_set_interest(-1, &shake_v);
         }
     }
     fx_discs_step(w->discs, ot, 3);

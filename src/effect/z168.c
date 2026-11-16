@@ -62,9 +62,9 @@ s32 _unresolved(void* arg, s32 cmd)
 {
     Z168Work* w = arg;
     GfxOT* ot;
-    FxQuadC fq;
+    FxQuadC quad;
     Vec pt[3];
-    Vec v;
+    Vec pos_tmp;
     s32 side;
     s32 mon;
     s32 mask;
@@ -73,7 +73,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 j;
     s32 n;
     s32 k;
-    s32 h;
+    s32 tmp_n;
     s32 tick;
     s32 slot;
     u8* noise_p;
@@ -86,8 +86,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(Z168Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &v);
-        if (v.z >= 0.0f) {
+        battle_model_center(w->target, &pos_tmp);
+        if (pos_tmp.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -121,21 +121,21 @@ s32 _unresolved(void* arg, s32 cmd)
         break;
     case 0x1C:
         for (i = 0; i < 3; i++) {
-            v = w->mpos[i];
+            pos_tmp = w->mpos[i];
             switch (i) {
             case 0:
-                v.x = 0.0f;
+                pos_tmp.x = 0.0f;
                 break;
             case 1:
-                v.x = -32.0f * w->scale;
+                pos_tmp.x = -32.0f * w->scale;
                 break;
             case 2:
-                v.x = 32.0f * w->scale;
+                pos_tmp.x = 32.0f * w->scale;
                 break;
             }
-            v.y = 0.0f;
-            v.z = -50.0f * w->scale;
-            model_set_pos(w->slot[i], &v);
+            pos_tmp.y = 0.0f;
+            pos_tmp.z = -50.0f * w->scale;
+            model_set_pos(w->slot[i], &pos_tmp);
             model_play_set(w->slot[i], 3);
         }
         mask = w->target >> 16;
@@ -370,8 +370,8 @@ s32 _unresolved(void* arg, s32 cmd)
         for (i = 0; i < 6; i++) {
             slot = fx_find_free_hrp_prism(w->hprisms, 40);
             if (slot >= 0) {
-                h = ((rand() >> 4) & 3) + 8;
-                w->hprisms[slot].life = w->hprisms[slot].life_max = h;
+                tmp_n = ((rand() >> 4) & 3) + 8;
+                w->hprisms[slot].life = w->hprisms[slot].life_max = tmp_n;
                 w->hprisms[slot].delay = 0;
                 w->hprisms[slot].flags = 0x43;
                 w->hprisms[slot].half = 0.5f + (f32)((rand() >> 4) % 50 - 0x19) / 100.0f;
@@ -413,10 +413,10 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0xD2 && w->frame < 0x172) {
         k = w->frame % 3;
-        v.x = (f32)((rand() >> 4) % 60 * 200 - 6000) / 100.0f;
-        h = (s32)w->center2.y;
-        v.y = (f32)(FX_MOD(rand() >> 4, h) * 200 - ((h * 200) >> 1)) / 100.0f;
-        v.z = (f32)((rand() >> 4) % 15 * 200 - 1500) / 100.0f;
+        pos_tmp.x = (f32)((rand() >> 4) % 60 * 200 - 6000) / 100.0f;
+        tmp_n = (s32)w->center2.y;
+        pos_tmp.y = (f32)(FX_MOD(rand() >> 4, tmp_n) * 200 - ((tmp_n * 200) >> 1)) / 100.0f;
+        pos_tmp.z = (f32)((rand() >> 4) % 15 * 200 - 1500) / 100.0f;
         slot = fx_find_free_disc(w->discs, 40);
         if (slot >= 0) {
             w->discs[slot].life = w->discs[slot].life_max = 0x10;
@@ -439,9 +439,9 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].width = 3.0f;
             w->discs[slot].dradius = 1.2f;
             w->discs[slot].pos = w->center2;
-            w->discs[slot].pos.x = w->discs[slot].pos.x + v.x;
-            w->discs[slot].pos.y = w->discs[slot].pos.y + v.y;
-            w->discs[slot].pos.z = w->discs[slot].pos.z + v.z;
+            w->discs[slot].pos.x = w->discs[slot].pos.x + pos_tmp.x;
+            w->discs[slot].pos.y = w->discs[slot].pos.y + pos_tmp.y;
+            w->discs[slot].pos.z = w->discs[slot].pos.z + pos_tmp.z;
         }
         slot = fx_find_free_kite(w->kites, 40);
         if (slot >= 0) {
@@ -467,9 +467,9 @@ s32 _unresolved(void* arg, s32 cmd)
             w->kites[slot].dsize_a = 4.0f;
             w->kites[slot].dang = 0.0f;
             w->kites[slot].pos = w->center2;
-            w->kites[slot].pos.x = w->kites[slot].pos.x + v.x;
-            w->kites[slot].pos.y = w->kites[slot].pos.y + v.y;
-            w->kites[slot].pos.z = w->kites[slot].pos.z + v.z;
+            w->kites[slot].pos.x = w->kites[slot].pos.x + pos_tmp.x;
+            w->kites[slot].pos.y = w->kites[slot].pos.y + pos_tmp.y;
+            w->kites[slot].pos.z = w->kites[slot].pos.z + pos_tmp.z;
         }
         slot = fx_find_free_bolt(w->bolts, 24);
         if (slot >= 0) {
@@ -498,9 +498,9 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             w->bolts[slot].start = w->center;
             w->bolts[slot].end = w->center2;
-            w->bolts[slot].end.x = w->bolts[slot].end.x + v.x;
-            w->bolts[slot].end.y = w->bolts[slot].end.y + v.y;
-            w->bolts[slot].end.z = w->bolts[slot].end.z + v.z;
+            w->bolts[slot].end.x = w->bolts[slot].end.x + pos_tmp.x;
+            w->bolts[slot].end.y = w->bolts[slot].end.y + pos_tmp.y;
+            w->bolts[slot].end.z = w->bolts[slot].end.z + pos_tmp.z;
         }
         slot = fx_find_free_beam(w->beams, 16);
         if (slot >= 0) {
@@ -528,24 +528,24 @@ s32 _unresolved(void* arg, s32 cmd)
         tick = 1;
     }
     if (tick != 0) {
-        fq.hdr.flags = 6;
-        fq.hdr.tag = 0x48;
-        fq.hdr.count_m1 = 3;
-        fq.hdr.tex_layers = 0;
-        fq.hdr.vtx_prog = 0x9999Bull;
-        fq.hdr.next = NULL;
-        prim_set_blend_mode(&fq.hdr, 1);
-        prim_set_mtx(&fq.hdr, 2);
-        fq.hdr.flags |= 0x40000;
-        fq.pos[0].x = fq.pos[3].x = -320.0f;
-        fq.pos[1].x = fq.pos[2].x = 320.0f;
-        fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
-        fq.pos[0].y = fq.pos[1].y = -240.0f;
-        fq.pos[2].y = fq.pos[3].y = 240.0f;
+        quad.hdr.flags = 6;
+        quad.hdr.tag = 0x48;
+        quad.hdr.count_m1 = 3;
+        quad.hdr.tex_layers = 0;
+        quad.hdr.vtx_prog = 0x9999Bull;
+        quad.hdr.next = NULL;
+        prim_set_blend_mode(&quad.hdr, 1);
+        prim_set_mtx(&quad.hdr, 2);
+        quad.hdr.flags |= 0x40000;
+        quad.pos[0].x = quad.pos[3].x = -320.0f;
+        quad.pos[1].x = quad.pos[2].x = 320.0f;
+        quad.pos[0].z = quad.pos[1].z = quad.pos[2].z = quad.pos[3].z = 633.0f;
+        quad.pos[0].y = quad.pos[1].y = -240.0f;
+        quad.pos[2].y = quad.pos[3].y = 240.0f;
         col = c_fade;
         col.a = FX_DIV(0x80, w->fade_max) * w->fade_life;
-        fq.color = col;
-        gfx_submit(&fq.hdr, ot, 0);
+        quad.color = col;
+        gfx_submit(&quad.hdr, ot, 0);
     }
     fx_screenglow_step(&w->sglow, ot, 1);
     fx_hrp_split_draw(ot, w->frame - 1);

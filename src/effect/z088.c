@@ -69,8 +69,8 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     static Vec zero = { 0.0f, 0.0f, 0.0f };
     FxOrb64Ctl* ctl = (FxOrb64Ctl*)arg;
-    FxFnPWork_z088* fw = (FxFnPWork_z088*)(ctl + 1);
-    FxFnUpd2bWork* bw = (FxFnUpd2bWork*)((u8*)fw + 0x254);
+    FxFnPWork_z088* fnp = (FxFnPWork_z088*)(ctl + 1);
+    FxFnUpd2bWork* upd = (FxFnUpd2bWork*)((u8*)fnp + 0x254);
     Vec dir;
     s32 i;
     s32 ret;
@@ -78,10 +78,10 @@ s32 _unresolved(void* arg, s32 cmd)
     if (cmd >= 0) {
         ret = fx_collect_targets_z088(arg, cmd);
         if (ret == 0) {
-            ret = fx_fnp_init_z088(ctl, cmd, fw);
+            ret = fx_fnp_init_z088(ctl, cmd, fnp);
         }
         if (ret == 0) {
-            ret = fx_fn_init2_z088(ctl, cmd, (struct FxFnInit2Work_z088*)bw, 0);
+            ret = fx_fn_init2_z088(ctl, cmd, (struct FxFnInit2Work_z088*)upd, 0);
         }
         return ret;
     }
@@ -93,8 +93,8 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame == 0) {
         ctl->p2 = zero;
         for (i = 0; i < ctl->nb; i++) {
-            model_get_attach_pos(ctl->b[i], 0, &fw->path[i]);
-            PSVECAdd(&fw->path[i], &ctl->p2, &ctl->p2);
+            model_get_attach_pos(ctl->b[i], 0, &fnp->path[i]);
+            PSVECAdd(&fnp->path[i], &ctl->p2, &ctl->p2);
         }
         ctl->p2.x = ctl->p2.x / (f32)ctl->nb;
         ctl->p2.y = ctl->p2.y / (f32)ctl->nb;
@@ -110,55 +110,55 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && fw->stage < 0x10000) {
-        if (fw->stage < 0xFFFE) {
-            model_get_attach_pos(ctl->a[0], 0, &fw->att[0]);
-            model_get_attach_pos(ctl->a[0], 1, &fw->att[1]);
-            model_get_attach_pos(ctl->a[0], 2, &fw->att[2]);
+    if (ctl->frame >= 0 && fnp->stage < 0x10000) {
+        if (fnp->stage < 0xFFFE) {
+            model_get_attach_pos(ctl->a[0], 0, &fnp->att[0]);
+            model_get_attach_pos(ctl->a[0], 1, &fnp->att[1]);
+            model_get_attach_pos(ctl->a[0], 2, &fnp->att[2]);
         }
-        fx_fnp_update_z088(ctl, cmd, fw);
+        fx_fnp_update_z088(ctl, cmd, fnp);
     }
-    ctl->p20 = fw->b;
-    if (ctl->frame >= 0 && bw->stage < 0x10000) {
-        if (fw->stage < 0xFFFE) {
-            model_get_attach_pos(ctl->a[0], 0, &bw->pt[0]);
-            model_get_attach_pos(ctl->a[0], 1, &bw->pt[1]);
-            model_get_attach_pos(ctl->a[0], 2, &bw->pt[2]);
+    ctl->p20 = fnp->b;
+    if (ctl->frame >= 0 && upd->stage < 0x10000) {
+        if (fnp->stage < 0xFFFE) {
+            model_get_attach_pos(ctl->a[0], 0, &upd->pt[0]);
+            model_get_attach_pos(ctl->a[0], 1, &upd->pt[1]);
+            model_get_attach_pos(ctl->a[0], 2, &upd->pt[2]);
         }
-        fx_fn_update2_r1((FxWaveCtl*)ctl, cmd, bw);
+        fx_fn_update2_r1((FxWaveCtl*)ctl, cmd, upd);
     }
-    if (ctl->frame >= 0x14 && bw->stage < 1) {
-        bw->stage = 1;
+    if (ctl->frame >= 0x14 && upd->stage < 1) {
+        upd->stage = 1;
     }
-    if (ctl->frame >= 0x1E && fw->stage < 2) {
-        fw->stage = 2;
+    if (ctl->frame >= 0x1E && fnp->stage < 2) {
+        fnp->stage = 2;
     }
-    if (ctl->frame >= 0x31 && fw->stage < 4) {
-        fw->stage = 4;
+    if (ctl->frame >= 0x31 && fnp->stage < 4) {
+        fnp->stage = 4;
     }
-    if (ctl->frame >= 0x37 && bw->stage < 2) {
-        fx_fn_init2_z088(ctl, cmd, (struct FxFnInit2Work_z088*)bw, 1);
-        bw->stage = 2;
+    if (ctl->frame >= 0x37 && upd->stage < 2) {
+        fx_fn_init2_z088(ctl, cmd, (struct FxFnInit2Work_z088*)upd, 1);
+        upd->stage = 2;
     }
-    if (ctl->frame >= 0x3C && fw->moving == 0) {
-        fw->moving = 1;
+    if (ctl->frame >= 0x3C && fnp->moving == 0) {
+        fnp->moving = 1;
     }
-    if (ctl->frame >= 0x8C && fw->stage < 0xFFFD) {
-        fw->stage = 0xFFFD;
+    if (ctl->frame >= 0x8C && fnp->stage < 0xFFFD) {
+        fnp->stage = 0xFFFD;
     }
-    if (ctl->frame >= 0x96 && fw->stage < 0xFFFE) {
-        fw->stage = 0xFFFE;
+    if (ctl->frame >= 0x96 && fnp->stage < 0xFFFE) {
+        fnp->stage = 0xFFFE;
     }
-    if (ctl->frame >= 0xA0 && fw->stage < 0xFFFF) {
-        fw->stage = 0xFFFF;
+    if (ctl->frame >= 0xA0 && fnp->stage < 0xFFFF) {
+        fnp->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0xAA && bw->stage < 0xFFFF) {
-        bw->stage = 0xFFFF;
+    if (ctl->frame >= 0xAA && upd->stage < 0xFFFF) {
+        upd->stage = 0xFFFF;
     }
     if (ctl->frame >= 0xAF) {
         ctl->running = 0;
     }
-    if (fw->stage == 0x10000) {
+    if (fnp->stage == 0x10000) {
         ctl->done = 0x10000;
     }
     ctl->frame++;

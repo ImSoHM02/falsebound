@@ -81,10 +81,10 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxSurgeWork* s = &w->s;
-    FxVolleyWork* v = (FxVolleyWork*)(s + 1);
-    FxB123Cam* c = (FxB123Cam*)s;
+    FxVolleyWork* volley = (FxVolleyWork*)(s + 1);
+    FxB123Cam* cam_copy = (FxB123Cam*)s;
     Vec dir;
-    s32 f;
+    s32 frame_no;
     s32 i;
     s32 tgt_model;
     s32 src_model;
@@ -94,7 +94,7 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
         cam_get_eye(0, &s->cam_eye);
         cam_get_interest(0, &s->cam_at);
         fx_surge_init_p2(&w->ctl, cmd, s);
-        fx_volley_init_p1(&w->ctl, cmd, v);
+        fx_volley_init_p1(&w->ctl, cmd, volley);
         w->ctl.done = 0;
         w->ctl.running = 0;
         w->ctl.frame = 0;
@@ -130,13 +130,13 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     if (w->ctl.frame >= 0x1E && s->stage < 0x10000) {
         fx_surge_step(&w->ctl, cmd, s);
     }
-    for (i = 0; i < v->count; i++) {
-        if (v->hit[i] <= 0) {
-            battle_model_attach_pos(tgt_model, i + 2, &v->pos[i]);
+    for (i = 0; i < volley->count; i++) {
+        if (volley->hit[i] <= 0) {
+            battle_model_attach_pos(tgt_model, i + 2, &volley->pos[i]);
         }
     }
-    if (w->ctl.frame >= 0x49 && v->stage < 0x10000) {
-        fx_volley_step_r1(&w->ctl, cmd, v);
+    if (w->ctl.frame >= 0x49 && volley->stage < 0x10000) {
+        fx_volley_step_r1(&w->ctl, cmd, volley);
     }
     if (w->ctl.frame >= 0x3C && s->stage < 0xFFFE) {
         s->stage = 0xFFFE;
@@ -144,43 +144,43 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     if (w->ctl.frame >= 0x5A && s->stage < 0xFFFF) {
         s->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x7C && v->stage < 5) {
-        v->stage = 5;
+    if (w->ctl.frame >= 0x7C && volley->stage < 5) {
+        volley->stage = 5;
     }
-    if (w->ctl.frame >= 0xA0 && v->stage < 0xFFFF) {
-        v->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xA0 && volley->stage < 0xFFFF) {
+        volley->stage = 0xFFFF;
     }
-    if (v->stage == 0x10000) {
+    if (volley->stage == 0x10000) {
         w->ctl.done = 0x10000;
     } else {
-        f = w->ctl.frame;
-        if (f >= 0x7D && f < 0xAF) {
+        frame_no = w->ctl.frame;
+        if (frame_no >= 0x7D && frame_no < 0xAF) {
             f32 amp;
-            f32 t;
+            f32 decay;
             f32 dz;
             f32 dx;
 
             /* The first test is never true inside this window (a leftover of another timing). */
-            if (f >= 0x1F && f < 0x48) {
-                dx = 0.0f * math_sin(f << 13);
+            if (frame_no >= 0x1F && frame_no < 0x48) {
+                dx = 0.0f * math_sin(frame_no << 13);
                 amp = 3.0f * math_sin((w->ctl.frame << 14) + 0x4000);
                 dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
             } else {
-                dx = 0.0f * math_sin(f << 13);
-                t = 8.0f * (f32)(f - 0x7D);
-                amp = (8.0f - t / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
+                dx = 0.0f * math_sin(frame_no << 13);
+                decay = 8.0f * (f32)(frame_no - 0x7D);
+                amp = (8.0f - decay / 50.0f) * math_sin((w->ctl.frame << 14) + 0x4000);
                 dz = 0.0f * math_sin(w->ctl.frame * 0x3000 + 0x4000);
             }
-            c->cam[2] = c->cam[0];
-            c->cam[3] = c->cam[1];
-            c->cam[2].y = c->cam[2].y + amp;
-            c->cam[3].y = c->cam[3].y + amp;
-            c->cam[2].x = c->cam[2].x + dx;
-            c->cam[3].x = c->cam[3].x + dx;
-            c->cam[2].z = c->cam[2].z + dz;
-            c->cam[3].z = c->cam[3].z + dz;
-            cam_set_eye(0, &c->cam[2]);
-            cam_set_interest(0, &c->cam[3]);
+            cam_copy->cam[2] = cam_copy->cam[0];
+            cam_copy->cam[3] = cam_copy->cam[1];
+            cam_copy->cam[2].y = cam_copy->cam[2].y + amp;
+            cam_copy->cam[3].y = cam_copy->cam[3].y + amp;
+            cam_copy->cam[2].x = cam_copy->cam[2].x + dx;
+            cam_copy->cam[3].x = cam_copy->cam[3].x + dx;
+            cam_copy->cam[2].z = cam_copy->cam[2].z + dz;
+            cam_copy->cam[3].z = cam_copy->cam[3].z + dz;
+            cam_set_eye(0, &cam_copy->cam[2]);
+            cam_set_interest(0, &cam_copy->cam[3]);
         } else {
             cam_set_eye(0, &s->cam_eye);
             cam_set_interest(0, &s->cam_at);

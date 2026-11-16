@@ -48,8 +48,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxFlareWork* fl = (FxFlareWork*)(ctl + 1);
-    FxVortexWork* w = (FxVortexWork*)((u8*)fl + 0xB4);
+    FxFlareWork* flare = (FxFlareWork*)(ctl + 1);
+    FxVortexWork* w = (FxVortexWork*)((u8*)flare + 0xB4);
     s32 src_model;
     Vec dir;
     s32 tgt_model;
@@ -57,7 +57,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxFlareScratch sc;
 
     if (cmd >= 0) {
-        if (fx_flare_init_p8(ctl, cmd, fl) == 0) {
+        if (fx_flare_init_p8(ctl, cmd, flare) == 0) {
             fx_vortex_init_p2(ctl, cmd, w);
         }
         ctl->done = 0;
@@ -90,8 +90,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0x1E && fl->stage < 0x10000) {
-        fx_flare_step(ctl, fl, &sc, tgt_model);
+    if (ctl->frame >= 0x1E && flare->stage < 0x10000) {
+        fx_flare_step(ctl, flare, &sc, tgt_model);
     }
     if (ctl->frame >= 0x23 && w->stage < 0x10000) {
         fx_vortex_update(ctl, cmd, w);
@@ -105,8 +105,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0x82 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
-    if (ctl->frame >= 0x82 && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= 0x82 && flare->stage < 0xFFFF) {
+        flare->stage = 0xFFFF;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
