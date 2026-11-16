@@ -1279,7 +1279,7 @@ void map_update(void)
         return;
     }
     if (TestBit(g->flags, MAPBIT_ACTIVE)) {
-        if (game_pad_query(0, 1, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
             g->popup[1].flags |= 0x8000;
         }
     } else {

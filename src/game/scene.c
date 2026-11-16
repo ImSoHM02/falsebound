@@ -303,9 +303,9 @@ void scene_neg_update(void)
     int wrap;
 
     id = debug_menu[s->debug_row + s->debug_page * 0x14].id;
-    held = game_pad_query_ports(5, 0, -1);
-    pressed = game_pad_query_ports(5, 1, -1);
-    repeat = game_pad_query_ports(5, 2, -1);
+    held = game_pad_query_ports(5, PAD_Q_HELD, -1);
+    pressed = game_pad_query_ports(5, PAD_Q_TRIGGER, -1);
+    repeat = game_pad_query_ports(5, PAD_Q_REPEAT, -1);
     /* The memory card screen takes the input while it runs. */
     if (card_screen_step() >= 1) {
         return;

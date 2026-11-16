@@ -159,9 +159,9 @@ void title_update(void)
     u32 trig;
     u32 rep;
 
-    game_pad_query(0, 0, -1);
-    trig = game_pad_query(0, 1, -1);
-    rep = game_pad_query(0, 2, -1);
+    game_pad_query(0, PAD_Q_HELD, -1);
+    trig = game_pad_query(0, PAD_Q_TRIGGER, -1);
+    rep = game_pad_query(0, PAD_Q_REPEAT, -1);
     /* The attract movie: fade it out when it is being stopped; START after frame 0xF0 stops it. */
     if (title_movie_ready != 0 && (s->movie_fullscreen || s->movie_playing)) {
         movie_update();

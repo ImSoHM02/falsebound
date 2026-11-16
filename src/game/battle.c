@@ -1609,8 +1609,8 @@ void battle_turn_step(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = battle_side_is_cpu(side);
-    u32 pressed = game_pad_query(BATTLE_PAD(side), 1, -1);
-    u32 rep = game_pad_query(BATTLE_PAD(side), 2, -1);
+    u32 pressed = game_pad_query(BATTLE_PAD(side), PAD_Q_TRIGGER, -1);
+    u32 rep = game_pad_query(BATTLE_PAD(side), PAD_Q_REPEAT, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;

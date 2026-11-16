@@ -111,13 +111,13 @@ u32 game_pad_query(s32 port, s32 kind, u32 bits)
         return 0;
     }
     switch (kind) {
-    case 0:
+    case PAD_Q_HELD:
         return bits & game_pad_held(port);
-    case 1:
+    case PAD_Q_TRIGGER:
         return bits & game_pad_trigger(port);
-    case 2:
+    case PAD_Q_REPEAT:
         return bits & game_pad_repeat(port);
-    case 3:
+    case PAD_Q_RELEASE:
         return bits & game_pad_released(port);
     default:
         return 0;
