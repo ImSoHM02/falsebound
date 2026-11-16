@@ -1,6 +1,6 @@
 /*
  * Draws the 32 strands of the b008 family's closing effect: every strand is 9 points (eight textured strips), the
- * strip widths taper to zero at both ends (width wd in between), the strand colour is the work colour with the
+ * strip widths taper to zero at both ends (width `width` in between), the strand colour is the work colour with the
  * strand's own alpha, the texture runs 32 texels down each strip. The middle strips start at the previous strip's
  * far corners (prev[3], prev[2]) so the strand has no seams; the last strip does not (the original reads its own
  * out[0], out[1] there).
@@ -11,7 +11,7 @@ typedef struct FxStrands32DrawWork {
     /* 0x00C */ u8 padc[0x644 - 0xC];
     /* 0x644 */ Mtx view;
     /* 0x674 */ u8 pad674[0x79C - 0x674];
-    /* 0x79C */ f32 wd;
+    /* 0x79C */ f32 width;
     /* 0x7A0 */ u8 col[3];
 } FxStrands32DrawWork;
 
@@ -86,19 +86,19 @@ static void fx_strands32_draw(void* unused, FxStrands32DrawWork* w, FxStrands32S
             math_world_to_view(&s->pts[i][k + 1], w->view, &dead.pos, &seg_depth[1]);
             seg_view[1] = dead.pos;
             if (k == 0) {
-                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 0.0f, w->wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, 0.0f, w->width);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else if (k + 1 == 8) {
-                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->wd, 0.0f);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width, 0.0f);
                 q.v[0].pos = out[0];
                 q.v[1].pos = out[1];
                 q.v[2].pos = out[2];
                 q.v[3].pos = out[3];
             } else {
-                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->wd, w->wd);
+                fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width, w->width);
                 q.v[0].pos = prev[3];
                 q.v[1].pos = prev[2];
                 q.v[2].pos = out[2];

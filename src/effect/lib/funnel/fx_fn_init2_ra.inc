@@ -20,18 +20,18 @@ typedef struct FxFnInit2Work_ra {
     /* 0x0048 */ s32 frame;
     /* 0x004C */ s32 stage;
     /* 0x0050 */ u8 pad50[0x68 - 0x50];
-    /* 0x0068 */ s32 t68;
-    /* 0x006C */ s32 t6c;
-    /* 0x0070 */ s16 f70;
+    /* 0x0068 */ s32 fade_prog;
+    /* 0x006C */ s32 grow_prog;
+    /* 0x0070 */ s16 grown;
     /* 0x0072 */ u8 pad72[2];
-    /* 0x0074 */ s32 t74;
+    /* 0x0074 */ s32 close_prog;
     /* 0x0078 */ f32 k78;
     /* 0x007C */ u8 c7c[8];
     /* 0x0084 */ s32 prog64[64];
     /* 0x0184 */ s32 lap64[64];
     /* 0x0284 */ u8 pad284[0x468 - 0x284];
-    /* 0x0468 */ Vec tb1[2][25];
-    /* 0x06C0 */ Vec tb2[2][25];
+    /* 0x0468 */ Vec screen_inner[2][25];
+    /* 0x06C0 */ Vec screen_outer[2][25];
     /* 0x0918 */ s32 prog8[8];
     /* 0x0938 */ u8 pad938[0xB18 - 0x938];
     /* 0x0B18 */ s32 prog40[40];
@@ -41,9 +41,9 @@ typedef struct FxFnInit2Work_ra {
     /* 0x13BC */ u8 pad13bc[0x14BC - 0x13BC];
     /* 0x14BC */ s32 k14bc;
     /* 0x14C0 */ s32 k14c0;
-    /* 0x14C4 */ s32 k14c4;
-    /* 0x14C8 */ s32 k14c8;
-    /* 0x14CC */ u8 c14cc[3];
+    /* 0x14C4 */ s32 light_slot;
+    /* 0x14C8 */ s32 light_flags;
+    /* 0x14CC */ u8 light_color[3];
 } FxFnInit2Work_ra;
 #endif
 
@@ -70,10 +70,10 @@ static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
     w->k44 = 0;
     w->frame = 0;
     w->stage = 0;
-    w->t68 = 0;
-    w->t6c = 0;
-    w->f70 = 0;
-    w->t74 = 0;
+    w->fade_prog = 0;
+    w->grow_prog = 0;
+    w->grown = 0;
+    w->close_prog = 0;
     w->k78 = RA_FI_K78;
     w->c7c[0] = 0x80;
     w->c7c[1] = 0x70;
@@ -92,17 +92,17 @@ static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
         radius = RA_FI_R0 + RA_FI_RD * (f32)ring;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->tb1[ring][j].x = radius * math_sin(ang);
-            w->tb1[ring][j].y = zero;
-            w->tb1[ring][j].z = radius * math_sin(ang + 0x4000);
+            w->screen_inner[ring][j].x = radius * math_sin(ang);
+            w->screen_inner[ring][j].y = zero;
+            w->screen_inner[ring][j].z = radius * math_sin(ang + 0x4000);
             if (ring == 0) {
-                w->tb2[ring][j].x = 1.3f * (radius * math_sin(ang));
-                w->tb2[ring][j].y = 0.0f;
-                w->tb2[ring][j].z = 1.3f * (radius * math_sin(ang + 0x4000));
+                w->screen_outer[ring][j].x = 1.3f * (radius * math_sin(ang));
+                w->screen_outer[ring][j].y = 0.0f;
+                w->screen_outer[ring][j].z = 1.3f * (radius * math_sin(ang + 0x4000));
             } else {
-                w->tb2[ring][j].x = 0.7f * (radius * math_sin(ang));
-                w->tb2[ring][j].y = 0.0f;
-                w->tb2[ring][j].z = 0.7f * (radius * math_sin(ang + 0x4000));
+                w->screen_outer[ring][j].x = 0.7f * (radius * math_sin(ang));
+                w->screen_outer[ring][j].y = 0.0f;
+                w->screen_outer[ring][j].z = 0.7f * (radius * math_sin(ang + 0x4000));
             }
         }
     }
@@ -123,10 +123,10 @@ static s32 fx_fn_init2_ra(void* unused0, s32 unused1, FxFnInit2Work_ra* w)
     }
     w->k14bc = 0;
     w->k14c0 = 0;
-    w->k14c4 = 3;
-    w->k14c8 = 4;
-    w->c14cc[0] = 0xFF;
-    w->c14cc[1] = 0xD0;
-    w->c14cc[2] = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
+    w->light_color[0] = 0xFF;
+    w->light_color[1] = 0xD0;
+    w->light_color[2] = 0;
     return ret;
 }
