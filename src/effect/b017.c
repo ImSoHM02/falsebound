@@ -203,76 +203,76 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     B017Sc sc;
     Vec delta;
     HSD_LightPointDesc desc;
-    Vec b;
-    Vec a;
-    Vec d;
+    Vec beam_b;
+    Vec beam_a;
+    Vec beam_dir;
     Vec rot;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     GXColor col;
-    B017Sc* sp = &sc;
-    s32 t;
-    s32 t2;
+    B017Sc* sc_ptr = &sc;
+    s32 fade_c;
+    s32 fade_t;
     s32 i;
     f32 len;
 
-    sp->src = ctl->src;
+    sc_ptr->src = ctl->src;
     ctl->pos = ctl->src;
-    sp->dst = ctl->dst;
-    if (16.0f < sp->dst.y) {
-        sp->dst.y = 16.0f;
+    sc_ptr->dst = ctl->dst;
+    if (16.0f < sc_ptr->dst.y) {
+        sc_ptr->dst.y = 16.0f;
     }
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
     if (0xFFFF <= w->stage) {
-        t = w->fade;
-        if (t > 0x4000) {
-            t = 0x4000;
+        fade_c = w->fade;
+        if (fade_c > 0x4000) {
+            fade_c = 0x4000;
         }
-        ctl->pos.x = ctl->src.x + (delta.x * (f32)t) / 16384.0f;
-        ctl->pos.y = ctl->src.y + (delta.y * (f32)t) / 16384.0f;
-        ctl->pos.z = ctl->src.z + (delta.z * (f32)t) / 16384.0f;
+        ctl->pos.x = ctl->src.x + (delta.x * (f32)fade_c) / 16384.0f;
+        ctl->pos.y = ctl->src.y + (delta.y * (f32)fade_c) / 16384.0f;
+        ctl->pos.z = ctl->src.z + (delta.z * (f32)fade_c) / 16384.0f;
     }
-    PSVECSubtract(&sp->dst, &sp->src, &sp->dir);
-    w->center = sp->src;
-    sp->k24 = PSVECMag(&sp->dir);
-    a = sp->src;
-    b = sp->dst;
-    PSVECSubtract(&b, &a, &d);
-    len = fx_sqrtf(d.x * d.x + d.z * d.z);
-    ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-    ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+    PSVECSubtract(&sc_ptr->dst, &sc_ptr->src, &sc_ptr->dir);
+    w->center = sc_ptr->src;
+    sc_ptr->k24 = PSVECMag(&sc_ptr->dir);
+    beam_a = sc_ptr->src;
+    beam_b = sc_ptr->dst;
+    PSVECSubtract(&beam_b, &beam_a, &beam_dir);
+    len = fx_sqrtf(beam_dir.x * beam_dir.x + beam_dir.z * beam_dir.z);
+    ctl->rx = (s32)(32768.0f * fx_atan2(len, beam_dir.y) / 3.1415927f);
+    ctl->ry = (s32)(32768.0f * fx_atan2(beam_dir.x, beam_dir.z) / 3.1415927f);
     ctl->rz = 0;
     if (ctl->flags & 1) {
-        PSMTXCopy(ctl->base, m1);
+        PSMTXCopy(ctl->base, local_mtx);
         if (ctl->flags & 2) {
-            math_mtx_scale_apply(m1, &ctl->scale);
+            math_mtx_scale_apply(local_mtx, &ctl->scale);
         }
-        math_mtx_translate_apply(m1, &ctl->pos);
-        PSMTXConcat(ctl->view, m1, ctl->full);
+        math_mtx_translate_apply(local_mtx, &ctl->pos);
+        PSMTXConcat(ctl->view, local_mtx, ctl->full);
         if (ctl->flags & 4) {
-            MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-            PSMTXConcat(ctl->full, m2, ctl->full);
+            MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+            PSMTXConcat(ctl->full, rot_mtx, ctl->full);
         }
     } else {
-        PSMTXCopy(ctl->view, m3);
+        PSMTXCopy(ctl->view, view_mtx);
         rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
         rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
         rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-        math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-        PSMTXConcat(m3, m4, ctl->full);
+        math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+        PSMTXConcat(view_mtx, srt_mtx, ctl->full);
     }
     ctl->flags = 0;
-    fx_b017_line_place(ctl, (struct B017LPlaceWork*)w, (struct B017LPlaceScratch*)sp);
-    fx_b017_band_place(ctl, (struct B017BPlaceWork*)w, (struct B017BPlaceScratch*)sp);
-    fx_b017_helix_place(ctl, (struct B017WPlaceWork*)w, (struct B017WPlaceScratch*)sp);
-    fx_halo33_place_r1(ctl, (struct FxHalo33PlaceR1Work*)w, (struct FxHalo33PlaceR1Scratch*)sp);
-    fx_b017_line_draw((FxWaveHost230*)ctl, w, sp);
-    fx_rite_b_draw_r1((FxWaveHost230*)ctl, (struct FxRiteBDrawR1Work*)w, (struct FxRiteBDrawR1Scratch*)sp);
-    fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWDrawR1Work*)w, (struct FxRiteWDrawR1Scratch*)sp);
+    fx_b017_line_place(ctl, (struct B017LPlaceWork*)w, (struct B017LPlaceScratch*)sc_ptr);
+    fx_b017_band_place(ctl, (struct B017BPlaceWork*)w, (struct B017BPlaceScratch*)sc_ptr);
+    fx_b017_helix_place(ctl, (struct B017WPlaceWork*)w, (struct B017WPlaceScratch*)sc_ptr);
+    fx_halo33_place_r1(ctl, (struct FxHalo33PlaceR1Work*)w, (struct FxHalo33PlaceR1Scratch*)sc_ptr);
+    fx_b017_line_draw((FxWaveHost230*)ctl, w, sc_ptr);
+    fx_rite_b_draw_r1((FxWaveHost230*)ctl, (struct FxRiteBDrawR1Work*)w, (struct FxRiteBDrawR1Scratch*)sc_ptr);
+    fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWDrawR1Work*)w, (struct FxRiteWDrawR1Scratch*)sc_ptr);
     fx_halo33_draw_n4((FxWaveHost230*)ctl, (struct FxHalo33DrawN4Work*)w,
-                      (struct FxHalo33DrawN4Scratch*)sp);
+                      (struct FxHalo33DrawN4Scratch*)sc_ptr);
     if (w->stage < 0x10000) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
@@ -360,31 +360,31 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         }
     }
     if (0xFFFF <= w->stage) {
-        t = w->fade;
-        t2 = t;
-        if (t >= 0x4000) {
-            t2 = 0x4000;
+        fade_c = w->fade;
+        fade_t = fade_c;
+        if (fade_c >= 0x4000) {
+            fade_t = 0x4000;
         }
-        w->prog_l += t;
+        w->prog_l += fade_c;
         if (0x8000 < w->prog_l) {
             w->prog_l = 0x8000;
         }
-        i = 0x4000 - t2;
+        i = 0x4000 - fade_t;
         w->ra[0] = (w->ra_max * (f32)i) / 16384.0f;
         w->rb[0] = (w->rb_max * (f32)i) / 16384.0f;
-        w->ra[1] = w->size * ((w->ra_max * (f32)(t2 + 0x4000)) / 16384.0f);
-        w->rb[1] = w->size * ((w->rb_max * (f32)(t2 + 0x4000)) / 16384.0f);
+        w->ra[1] = w->size * ((w->ra_max * (f32)(fade_t + 0x4000)) / 16384.0f);
+        w->rb[1] = w->size * ((w->rb_max * (f32)(fade_t + 0x4000)) / 16384.0f);
         w->wa_w[0] = (w->wamax_w * (f32)i) / 16384.0f;
         w->wb_w[0] = (w->wbmax_w * (f32)i) / 16384.0f;
-        w->rad_w[1] = w->size * ((w->rmax_w * (f32)(t2 + 0x4000)) / 16384.0f);
-        w->wa_w[1] = w->size * ((w->wamax_w * (f32)(t2 + 0x4000)) / 16384.0f);
-        w->wb_w[1] = w->size * ((w->wbmax_w * (f32)(t2 + 0x4000)) / 16384.0f);
+        w->rad_w[1] = w->size * ((w->rmax_w * (f32)(fade_t + 0x4000)) / 16384.0f);
+        w->wa_w[1] = w->size * ((w->wamax_w * (f32)(fade_t + 0x4000)) / 16384.0f);
+        w->wb_w[1] = w->size * ((w->wbmax_w * (f32)(fade_t + 0x4000)) / 16384.0f);
         w->wl = (w->wlmax * (f32)i) / 16384.0f;
         if (w->fade >= 0x4000) {
-            t = 0x4000 - (w->fade - 0x4000);
-            w->amax_w = (w->amax_w_max * t) / 16384;
-            w->cb1[3] = (w->cb1_max * t) / 16384;
-            w->cb2[3] = (w->cb2_max * t) / 16384;
+            fade_c = 0x4000 - (w->fade - 0x4000);
+            w->amax_w = (w->amax_w_max * fade_c) / 16384;
+            w->cb1[3] = (w->cb1_max * fade_c) / 16384;
+            w->cb2[3] = (w->cb2_max * fade_c) / 16384;
         }
     }
     if (w->stage >= 5 && w->stage <= 0xFFFF) {
@@ -441,23 +441,23 @@ typedef struct B017LPlaceScratch {
 static void fx_b017_line_place(void* unused, B017LPlaceWork* w, B017LPlaceScratch* s)
 {
     s32 j;
-    s32 t0;
-    s32 t;
-    f32 h;
+    s32 lag_prog;
+    s32 progress;
+    f32 sag_off;
 
-    t0 = w->prog_l;
-    for (j = 0; j <= 16; j++, t0 -= 0x400) {
-        t = t0;
-        if (t0 > 0x4000) {
-            t = 0x4000;
-        } else if (t0 < 0) {
-            t = 0;
+    lag_prog = w->prog_l;
+    for (j = 0; j <= 16; j++, lag_prog -= 0x400) {
+        progress = lag_prog;
+        if (lag_prog > 0x4000) {
+            progress = 0x4000;
+        } else if (lag_prog < 0) {
+            progress = 0;
             s->live_l[j] = 0;
         }
-        h = w->sag * math_sin(t * 2);
-        s->line[j].x = (s->dir.x * (f32)t) / 16384.0f;
-        s->line[j].y = (s->dir.y * (f32)t) / 16384.0f - h;
-        s->line[j].z = (s->dir.z * (f32)t) / 16384.0f;
+        sag_off = w->sag * math_sin(progress * 2);
+        s->line[j].x = (s->dir.x * (f32)progress) / 16384.0f;
+        s->line[j].y = (s->dir.y * (f32)progress) / 16384.0f - sag_off;
+        s->line[j].z = (s->dir.z * (f32)progress) / 16384.0f;
         PSVECAdd(&w->center, &s->line[j], &s->line[j]);
     }
 }
@@ -477,14 +477,14 @@ static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
     FxQuadCP q;
     FxProjSlot tmpx;
     GfxPrim dead;
-    f32 dp[2];
+    f32 seg_depth[2];
     s32 k;
     s32 m;
     GfxOT* ot;
-    u8 a1s;
-    u8 a1e;
-    u8 a2s;
-    u8 a2e;
+    u8 alpha1_start;
+    u8 alpha1_end;
+    u8 alpha2_start;
+    u8 alpha2_end;
 
     ot = gfx_get_ot();
     dead.flags = 0;
@@ -508,20 +508,20 @@ static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
         s->line[k] = tmpx.pos;
     }
     for (k = 0; k < 16; k++) {
-        a1s = w->cl1[3];
-        a1e = w->cl1[3];
-        a2s = w->cl2[3];
-        a2e = w->cl2[3];
+        alpha1_start = w->cl1[3];
+        alpha1_end = w->cl1[3];
+        alpha2_start = w->cl2[3];
+        alpha2_end = w->cl2[3];
         if (k == 0) {
-            a1s = 0;
-            a2s = 0;
+            alpha1_start = 0;
+            alpha2_start = 0;
         } else if (k + 1 == 16) {
-            a1e = 0;
-            a2e = 0;
+            alpha1_end = 0;
+            alpha2_end = 0;
         }
-        dp[0] = depth[k];
-        dp[1] = depth[k + 1];
-        fx_line_quads(cur.v, s->line[k], s->line[k + 1], dp, w->wl, w->wl, w->kl);
+        seg_depth[0] = depth[k];
+        seg_depth[1] = depth[k + 1];
+        fx_line_quads(cur.v, s->line[k], s->line[k + 1], seg_depth, w->wl, w->wl, w->kl);
         for (m = 0; m < 4; m++) {
             switch (m) {
             case 0:
@@ -529,19 +529,19 @@ static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[0].color.r = w->cl2[0];
                 q.v[0].color.g = w->cl2[1];
                 q.v[0].color.b = w->cl2[2];
-                q.v[0].color.a = a2s;
+                q.v[0].color.a = alpha2_start;
                 q.v[1].color.r = w->cl1[0];
                 q.v[1].color.g = w->cl1[1];
                 q.v[1].color.b = w->cl1[2];
-                q.v[1].color.a = a1s;
+                q.v[1].color.a = alpha1_start;
                 q.v[2].color.r = w->cl1[0];
                 q.v[2].color.g = w->cl1[1];
                 q.v[2].color.b = w->cl1[2];
-                q.v[2].color.a = a1e;
+                q.v[2].color.a = alpha1_end;
                 q.v[3].color.r = w->cl2[0];
                 q.v[3].color.g = w->cl2[1];
                 q.v[3].color.b = w->cl2[2];
-                q.v[3].color.a = a2e;
+                q.v[3].color.a = alpha2_end;
                 break;
             case 2:
             case 3:
@@ -552,11 +552,11 @@ static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[1].color.r = w->cl2[0];
                 q.v[1].color.g = w->cl2[1];
                 q.v[1].color.b = w->cl2[2];
-                q.v[1].color.a = a2s;
+                q.v[1].color.a = alpha2_start;
                 q.v[2].color.r = w->cl2[0];
                 q.v[2].color.g = w->cl2[1];
                 q.v[2].color.b = w->cl2[2];
-                q.v[2].color.a = a2e;
+                q.v[2].color.a = alpha2_end;
                 q.v[3].color.r = 0;
                 q.v[3].color.g = 0;
                 q.v[3].color.b = 0;
@@ -574,7 +574,7 @@ static void fx_b017_line_draw(FxWaveHost230* host, B017Fx* w, B017Sc* s)
                 q.v[2].pos = cur.v[m * 4 + 2];
                 q.v[3].pos = cur.v[m * 4 + 3];
             }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * dp[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * seg_depth[0]));
         }
         prev = cur;
     }
@@ -610,8 +610,8 @@ static void fx_b017_band_place(void* unused, B017BPlaceWork* w, B017BPlaceScratc
     s32 off;
     s32 j;
     s32 k;
-    s32 a;
-    f32 r;
+    s32 angle;
+    f32 radius;
     f32 amp;
 
     amp = 1.0f;
@@ -628,14 +628,14 @@ static void fx_b017_band_place(void* unused, B017BPlaceWork* w, B017BPlaceScratc
         }
         for (j = 0; j < 2; j++) {
             if (j == 0) {
-                r = w->ra[i] * amp;
+                radius = w->ra[i] * amp;
             } else {
-                r = w->rb[i] * amp;
+                radius = w->rb[i] * amp;
             }
             for (k = 0; k <= 24; k++) {
-                a = off + (k * 0x10000) / 24;
-                s->sin_b[i][j][k] = r * math_sin(a);
-                s->cos_b[i][j][k] = r * math_sin(a + 0x4000);
+                angle = off + (k * 0x10000) / 24;
+                s->sin_b[i][j][k] = radius * math_sin(angle);
+                s->cos_b[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }
@@ -672,34 +672,34 @@ typedef struct B017WPlaceScratch {
 /*
  * Places the two helices of b017: 48 points each, round the far end of the line
  * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
- * The fx_helix64_place form: running point counter `n` from 7 over both helices, radius computed inside the
+ * The fx_helix64_place form: running point counter `pt_seed` from 7 over both helices, radius computed inside the
  * point loop.
  */
 static void fx_b017_helix_place(void* unused, B017WPlaceWork* w, B017WPlaceScratch* s)
 {
-    s32 a1;
-    s32 a2;
+    s32 turn_a;
+    s32 turn_b;
     s32 i;
     s32 k;
-    s32 p;
-    s32 n;
-    f32 rr;
-    f32 y;
-    f32 x;
-    f32 f;
+    s32 progress;
+    s32 pt_seed;
+    f32 radius_w;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 radius;
 
-    a2 = w->spin_w / 4 * w->frame;
-    a1 = w->spin_w * w->frame;
-    n = 7;
+    turn_b = w->spin_w / 4 * w->frame;
+    turn_a = w->spin_w * w->frame;
+    pt_seed = 7;
     for (i = 0; i < 2; i++) {
         if (w->frame % 2 != 0) {
-            rr = w->rad_w[i];
+            radius_w = w->rad_w[i];
         } else {
-            rr = 1.05f * w->rad_w[i];
+            radius_w = 1.05f * w->rad_w[i];
         }
-        p = w->prog_w[i];
-        if (p < 0) {
-            p = 0;
+        progress = w->prog_w[i];
+        if (progress < 0) {
+            progress = 0;
             s->live_w[i] = 0;
         } else {
             s->live_w[i] = 1;
@@ -710,14 +710,14 @@ static void fx_b017_helix_place(void* unused, B017WPlaceWork* w, B017WPlaceScrat
             s->org_w[i] = s->line0;
         }
         for (k = 0; k < 48; k++) {
-            f = (rr * (f32)p) / 16384.0f;
-            y = f * math_sin(a1 + n * 0x6385);
-            x = f * math_sin(a1 + n * 0x6385 + 0x4000);
-            s->helix_w[i][k].x = x * math_sin(a2 + n * 0x9364);
-            s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = x * math_sin(a2 + n * 0x9364 + 0x4000);
+            radius = (radius_w * (f32)progress) / 16384.0f;
+            pt_y = radius * math_sin(turn_a + pt_seed * 0x6385);
+            pt_xz = radius * math_sin(turn_a + pt_seed * 0x6385 + 0x4000);
+            s->helix_w[i][k].x = pt_xz * math_sin(turn_b + pt_seed * 0x9364);
+            s->helix_w[i][k].y = pt_y;
+            s->helix_w[i][k].z = pt_xz * math_sin(turn_b + pt_seed * 0x9364 + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            n++;
+            pt_seed++;
         }
         s->alpha_w[i] = w->amax_w;
     }
@@ -748,26 +748,26 @@ static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch
 static void fx_trails2p_step(FxTrailHost* host, s32 unused, FxTrailWork* w)
 {
     B017TrailScratch sc;
-    s32 end;
+    s32 lap_end;
     s32 done;
     s32 i;
-    s32 t;
+    s32 progress;
 
     done = 0;
-    end = w->step + 0x4000;
+    lap_end = w->step + 0x4000;
     w->center = host->pos;
     fx_trails_place_r1(host, w, (struct FxTrailsPlaceR1Scratch*)&sc);
     fx_trails2p_draw(host, w, &sc);
     for (i = 0; i < 128; i++) {
         w->prog[i] += w->tick * w->speed + w->base;
-        t = w->prog[i];
-        if (end < t) {
+        progress = w->prog[i];
+        if (lap_end < progress) {
             if (w->mode == 0xFFFF) {
-                w->prog[i] = end;
+                w->prog[i] = lap_end;
                 done++;
                 w->laps[i]++;
             } else {
-                w->prog[i] = t - end;
+                w->prog[i] = progress - lap_end;
                 w->laps[i]++;
             }
         }
@@ -792,36 +792,36 @@ static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch
         FxVtx v[4];
         u8 pad[8];
     } q;
-    FxVec4 c;
-    FxVec4 prev;
-    FxPrim1 p0;
-    Vec cp[2];
-    Vec pa;
-    Vec pb;
-    Vec ab;
-    Vec v2;
-    Vec v1;
-    Vec s2;
-    Vec s1;
-    Vec db;
-    Vec da;
+    FxVec4 corners;
+    FxVec4 prev_corners;
+    FxPrim1 dead;
+    Vec ends[2];
+    Vec end_a;
+    Vec end_b;
+    Vec seg;
+    Vec side_b;
+    Vec side_a;
+    Vec dir_b;
+    Vec dir_a;
+    Vec eye_b;
+    Vec eye_a;
     Vec eye;
-    f32 zd[2];
+    f32 depth[2];
     s32 e;
     s32 k;
-    f32 ta;
+    f32 u_a;
     f32 width;
     f32 step = 1.0f;
     u8 r0, g0, b0, a0, r1, g1, b1, a1;
 
     ot = gfx_get_ot();
-    p0.hdr.flags = 0;
-    p0.hdr.tag = 0x28;
-    p0.hdr.count_m1 = 0;
-    p0.hdr.tex_layers = 0;
-    p0.hdr.vtx_prog = 0x9B;
-    p0.hdr.next = NULL;
-    prim_set_mtx(&p0.hdr, 1);
+    dead.hdr.flags = 0;
+    dead.hdr.tag = 0x28;
+    dead.hdr.count_m1 = 0;
+    dead.hdr.tex_layers = 0;
+    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.next = NULL;
+    prim_set_mtx(&dead.hdr, 1);
     q.hdr.flags = 0x886;
     q.hdr.tag = 0x78;
     q.hdr.count_m1 = 3;
@@ -844,15 +844,15 @@ static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch
             if (sc->live[e][k + 1] == 0) {
                 continue;
             }
-            ta = step * (f32)k;
+            u_a = step * (f32)k;
             q.v[0].uv.u = 0.0f;
-            q.v[0].uv.v = ta;
+            q.v[0].uv.v = u_a;
             q.v[1].uv.u = 1.0f;
-            q.v[1].uv.v = ta;
+            q.v[1].uv.v = u_a;
             q.v[2].uv.u = 1.0f;
-            q.v[2].uv.v = ta + step;
+            q.v[2].uv.v = u_a + step;
             q.v[3].uv.u = 0.0f;
-            q.v[3].uv.v = ta + step;
+            q.v[3].uv.v = u_a + step;
             r0 = w->col_a[0];
             g0 = w->col_a[1];
             b0 = w->col_a[2];
@@ -877,48 +877,48 @@ static void fx_trails2p_draw(FxTrailHost* host, FxTrailWork* w, B017TrailScratch
             q.v[3].color.g = g1;
             q.v[3].color.b = b1;
             q.v[3].color.a = a1;
-            math_world_to_view(&sc->pos[e][k], host->view, &p0.pos, &zd[0]);
-            cp[0] = sc->pos[e][k];
-            math_world_to_view(&sc->pos[e][k + 1], host->view, &p0.pos, &zd[1]);
-            cp[1] = sc->pos[e][k + 1];
+            math_world_to_view(&sc->pos[e][k], host->view, &dead.pos, &depth[0]);
+            ends[0] = sc->pos[e][k];
+            math_world_to_view(&sc->pos[e][k + 1], host->view, &dead.pos, &depth[1]);
+            ends[1] = sc->pos[e][k + 1];
             width = w->width;
-            prev = c;
-            pb = cp[1];
-            pa = cp[0];
+            prev_corners = corners;
+            end_b = ends[1];
+            end_a = ends[0];
             cam_get_eye(-1, &eye);
-            PSVECSubtract(&pa, &eye, &da);
-            PSVECSubtract(&pb, &eye, &db);
-            PSVECSubtract(&pa, &pb, &ab);
-            PSVECCrossProduct(&da, &ab, &s1);
-            PSVECNormalize(&s1, &s1);
-            PSVECCrossProduct(&db, &ab, &s2);
-            PSVECNormalize(&s2, &s2);
-            PSVECScale(&s1, &v1, width);
-            PSVECScale(&s2, &v2, width);
-            PSVECAdd(&pa, &v1, &c.v[0]);
-            PSVECSubtract(&pa, &v1, &c.v[1]);
-            PSVECSubtract(&pb, &v2, &c.v[2]);
-            PSVECAdd(&pb, &v2, &c.v[3]);
-            if (zd[1] > zd[0]) {
-                zd[0] = zd[1];
+            PSVECSubtract(&end_a, &eye, &eye_a);
+            PSVECSubtract(&end_b, &eye, &eye_b);
+            PSVECSubtract(&end_a, &end_b, &seg);
+            PSVECCrossProduct(&eye_a, &seg, &dir_a);
+            PSVECNormalize(&dir_a, &dir_a);
+            PSVECCrossProduct(&eye_b, &seg, &dir_b);
+            PSVECNormalize(&dir_b, &dir_b);
+            PSVECScale(&dir_a, &side_a, width);
+            PSVECScale(&dir_b, &side_b, width);
+            PSVECAdd(&end_a, &side_a, &corners.v[0]);
+            PSVECSubtract(&end_a, &side_a, &corners.v[1]);
+            PSVECSubtract(&end_b, &side_b, &corners.v[2]);
+            PSVECAdd(&end_b, &side_b, &corners.v[3]);
+            if (depth[1] > depth[0]) {
+                depth[0] = depth[1];
             }
             if (k == 0) {
-                q.v[0].pos = c.v[0];
-                q.v[1].pos = c.v[1];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = corners.v[0];
+                q.v[1].pos = corners.v[1];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             } else if (sc->live[e][k - 1] == 0) {
-                q.v[0].pos = c.v[0];
-                q.v[1].pos = c.v[1];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = corners.v[0];
+                q.v[1].pos = corners.v[1];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             } else {
-                q.v[0].pos = prev.v[3];
-                q.v[1].pos = prev.v[2];
-                q.v[2].pos = c.v[2];
-                q.v[3].pos = c.v[3];
+                q.v[0].pos = prev_corners.v[3];
+                q.v[1].pos = prev_corners.v[2];
+                q.v[2].pos = corners.v[2];
+                q.v[3].pos = corners.v[3];
             }
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * zd[0]));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
 }
@@ -934,12 +934,12 @@ static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     s32 done;
     s32 n;
     s32 i;
-    s32 a;
-    s32 b;
-    s32 nf;
+    s32 alpha_1;
+    s32 alpha_2;
+    s32 faded;
 
     done = 0;
-    nf = 0;
+    faded = 0;
     w->center = ctl->dst;
     w->center.y = 0.0f;
     fx_b017_dome_place(ctl, w, &sc);
@@ -966,21 +966,21 @@ static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
             }
         }
     } else {
-        a = w->c1[3];
-        b = w->c2[3];
-        a -= 4;
-        if (a <= 0) {
-            a = 0;
-            nf = 1;
+        alpha_1 = w->c1[3];
+        alpha_2 = w->c2[3];
+        alpha_1 -= 4;
+        if (alpha_1 <= 0) {
+            alpha_1 = 0;
+            faded = 1;
         }
-        b -= 4;
-        if (b <= 0) {
-            b = 0;
-            nf++;
+        alpha_2 -= 4;
+        if (alpha_2 <= 0) {
+            alpha_2 = 0;
+            faded++;
         }
-        w->c1[3] = a;
-        w->c2[3] = b;
-        if (nf == 2) {
+        w->c1[3] = alpha_1;
+        w->c2[3] = alpha_2;
+        if (faded == 2) {
             done = 1;
         }
         n = 0;
@@ -1018,37 +1018,37 @@ static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
  */
 static void fx_b017_dome_place(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
 {
-    s32 t;
+    s32 progress;
     s32 j;
     s32 k;
-    s32 a;
-    s32 b;
-    f32 cy;
-    f32 sy;
-    f32 r;
-    f32 h;
+    s32 lat_angle;
+    s32 lon_angle;
+    f32 ring_y;
+    f32 ring_r;
+    f32 radius;
+    f32 height;
 
-    t = w->prog;
-    if (t > 0x4000) {
-        t = 0x4000;
+    progress = w->prog;
+    if (progress > 0x4000) {
+        progress = 0x4000;
     }
-    if (t < 0) {
-        t = 0;
+    if (progress < 0) {
+        progress = 0;
     }
-    r = (w->rmax * (f32)t) / 16384.0f;
+    radius = (w->rmax * (f32)progress) / 16384.0f;
     if (w->frame % 2 != 0) {
-        r *= 1.01f;
+        radius *= 1.01f;
     }
-    h = (w->hmax * (f32)t) / 16384.0f;
+    height = (w->hmax * (f32)progress) / 16384.0f;
     for (j = 0; j <= 16; j++) {
-        a = (j * 0x8000) / 16;
-        cy = r * math_sin(a + 0x4000);
-        sy = r * math_sin(a);
+        lat_angle = (j * 0x8000) / 16;
+        ring_y = radius * math_sin(lat_angle + 0x4000);
+        ring_r = radius * math_sin(lat_angle);
         for (k = 0; k <= 16; k++) {
-            b = (k * 0x10000) / 16;
-            s->dome[j][k].x = sy * math_sin(b);
-            s->dome[j][k].y = cy + h;
-            s->dome[j][k].z = sy * math_sin(b + 0x4000);
+            lon_angle = (k * 0x10000) / 16;
+            s->dome[j][k].x = ring_r * math_sin(lon_angle);
+            s->dome[j][k].y = ring_y + height;
+            s->dome[j][k].z = ring_r * math_sin(lon_angle + 0x4000);
             PSVECAdd(&w->center, &s->dome[j][k], &s->dome[j][k]);
         }
     }
@@ -1068,26 +1068,26 @@ static void fx_b017_dome_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s16 du;
-    s16 dv;
-    s16 ou;
-    s16 ov;
-    s16 a;
-    s32 b;
-    s32 d;
-    s32 e;
-    s32 g;
-    s16 c;
-    s32 x;
-    s32 y;
+    s16 cell_u;
+    s16 cell_v;
+    s16 mirror_u;
+    s16 mirror_v;
+    s16 u_pos;
+    s32 u_end;
+    s32 v_end;
+    s32 v_pos2;
+    s32 v_end2;
+    s16 v_pos;
+    s32 u_pos2;
+    s32 u_end2;
 
     ot = gfx_get_ot();
     tsu = w->bd.su * w->frame;
     tsv = w->bd.sv * w->frame;
-    du = w->bd.du;
-    dv = w->bd.dv;
-    ou = w->ou;
-    ov = w->ov;
+    cell_u = w->bd.du;
+    cell_v = w->bd.dv;
+    mirror_u = w->ou;
+    mirror_v = w->ov;
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;
@@ -1122,39 +1122,39 @@ static void fx_b017_dome_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     q.q.v[3].color.b = w->c2[2];
     q.q.v[3].color.a = w->c2[3];
     for (j = 0; j < 16; j++) {
-        c = j * w->bd.dv - tsv;
-        e = (s16)((j + 1) * w->bd.dv - tsv);
-        e += ov;
-        g = dv + e;
-        d = c + dv;
+        v_pos = j * w->bd.dv - tsv;
+        v_pos2 = (s16)((j + 1) * w->bd.dv - tsv);
+        v_pos2 += mirror_v;
+        v_end2 = cell_v + v_pos2;
+        v_end = v_pos + cell_v;
         for (k = 0; k < 16; k++) {
-            a = tsu + k * w->bd.du;
-            b = a + du;
-            q.q.v[0].uv.u = (f32)a / (f32)w->bd.tw;
-            q.q.v[0].uv.v = (f32)c / (f32)w->bd.th;
-            q.q.v[1].uv.u = (f32)b / (f32)w->bd.tw;
-            q.q.v[1].uv.v = (f32)c / (f32)w->bd.th;
-            q.q.v[2].uv.u = (f32)b / (f32)w->bd.tw;
-            q.q.v[2].uv.v = (f32)d / (f32)w->bd.th;
-            q.q.v[3].uv.u = (f32)a / (f32)w->bd.tw;
-            q.q.v[3].uv.v = (f32)d / (f32)w->bd.th;
+            u_pos = tsu + k * w->bd.du;
+            u_end = u_pos + cell_u;
+            q.q.v[0].uv.u = (f32)u_pos / (f32)w->bd.tw;
+            q.q.v[0].uv.v = (f32)v_pos / (f32)w->bd.th;
+            q.q.v[1].uv.u = (f32)u_end / (f32)w->bd.tw;
+            q.q.v[1].uv.v = (f32)v_pos / (f32)w->bd.th;
+            q.q.v[2].uv.u = (f32)u_end / (f32)w->bd.tw;
+            q.q.v[2].uv.v = (f32)v_end / (f32)w->bd.th;
+            q.q.v[3].uv.u = (f32)u_pos / (f32)w->bd.tw;
+            q.q.v[3].uv.v = (f32)v_end / (f32)w->bd.th;
             pts[0] = s->dome[j][k];
             pts[1] = s->dome[j][k + 1];
             pts[2] = s->dome[j + 1][k + 1];
             pts[3] = s->dome[j + 1][k];
             math_prim_to_view(pts, host->view, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
-            x = (s16)(k * w->bd.du - tsu);
-            x += ou;
-            y = du + x;
-            q.q.v[0].uv.u = (f32)x / (f32)w->bd.tw;
-            q.q.v[0].uv.v = (f32)e / (f32)w->bd.th;
-            q.q.v[1].uv.u = (f32)y / (f32)w->bd.tw;
-            q.q.v[1].uv.v = (f32)e / (f32)w->bd.th;
-            q.q.v[2].uv.u = (f32)y / (f32)w->bd.tw;
-            q.q.v[2].uv.v = (f32)g / (f32)w->bd.th;
-            q.q.v[3].uv.u = (f32)x / (f32)w->bd.tw;
-            q.q.v[3].uv.v = (f32)g / (f32)w->bd.th;
+            u_pos2 = (s16)(k * w->bd.du - tsu);
+            u_pos2 += mirror_u;
+            u_end2 = cell_u + u_pos2;
+            q.q.v[0].uv.u = (f32)u_pos2 / (f32)w->bd.tw;
+            q.q.v[0].uv.v = (f32)v_pos2 / (f32)w->bd.th;
+            q.q.v[1].uv.u = (f32)u_end2 / (f32)w->bd.tw;
+            q.q.v[1].uv.v = (f32)v_pos2 / (f32)w->bd.th;
+            q.q.v[2].uv.u = (f32)u_end2 / (f32)w->bd.tw;
+            q.q.v[2].uv.v = (f32)v_end2 / (f32)w->bd.th;
+            q.q.v[3].uv.u = (f32)u_pos2 / (f32)w->bd.tw;
+            q.q.v[3].uv.v = (f32)v_end2 / (f32)w->bd.th;
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
@@ -1190,49 +1190,49 @@ static void fx_b017_rings_a_place(void* unused, B017R1Work* w, B017R1Scratch* s)
     s32 j;
     s32 i;
     s32 k;
-    s32 a;
-    s32 d;
-    s32 t;
-    f32 r1;
-    f32 r;
-    f32 y;
-    f32 r0;
-    f32 h;
+    s32 angle;
+    s32 fade_left;
+    s32 progress;
+    f32 radius_1;
+    f32 radius;
+    f32 ring_y;
+    f32 radius_0;
+    f32 height;
 
     for (i = 0; i < 5; i++) {
-        t = w->prog[i];
-        if (t > 0x4000) {
-            t = 0x4000;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        if (t < 0) {
-            t = 0;
+        if (progress < 0) {
+            progress = 0;
         }
-        r0 = (w->kr * (f32)t) / 16384.0f;
-        r1 = 1.2f * r0;
-        h = (w->kh * (f32)t) / 16384.0f;
+        radius_0 = (w->kr * (f32)progress) / 16384.0f;
+        radius_1 = 1.2f * radius_0;
+        height = (w->kh * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j == 0) {
-                r = r0;
-                y = 0.0f;
+                radius = radius_0;
+                ring_y = 0.0f;
             } else {
-                y = h;
-                r = r1;
+                ring_y = height;
+                radius = radius_1;
             }
             for (k = 0; k <= 8; k++) {
-                a = (k * 0x8000) / 8;
-                s->ring[i][j][k].x = r * math_sin(a);
-                s->ring[i][j][k].y = y;
-                s->ring[i][j][k].z = r * math_sin(a + 0x4000);
+                angle = (k * 0x8000) / 8;
+                s->ring[i][j][k].x = radius * math_sin(angle);
+                s->ring[i][j][k].y = ring_y;
+                s->ring[i][j][k].z = radius * math_sin(angle + 0x4000);
                 PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
             }
         }
-        if (t < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i][0] = w->a0;
             s->alpha[i][1] = w->a1;
         } else {
-            d = 0x4000 - t;
-            s->alpha[i][0] = (w->a0 * d) / 8192;
-            s->alpha[i][1] = (w->a1 * d) / 8192;
+            fade_left = 0x4000 - progress;
+            s->alpha[i][0] = (w->a0 * fade_left) / 8192;
+            s->alpha[i][1] = (w->a1 * fade_left) / 8192;
         }
     }
 }
@@ -1248,20 +1248,20 @@ static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     FxQuadT q;
     Vec pts[4];
     f32 depth[2];
-    s32 kk;
+    s32 cell;
     s32 i;
     s32 k;
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s16 du;
-    s16 dv;
-    s16 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 e;
-    s32 g;
+    s16 cell_u;
+    s16 cell_v;
+    s16 u_pos;
+    s32 u_end;
+    s32 v_pos;
+    s32 v_end;
+    s32 v_pos2;
+    s32 v_end2;
     u8 cg;
     u8 cr;
     u8 ca;
@@ -1269,8 +1269,8 @@ static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     ot = gfx_get_ot();
     tsu = w->ba.su * w->frame;
     tsv = w->ba.sv * w->frame;
-    du = w->ba.du;
-    dv = w->ba.dv;
+    cell_u = w->ba.du;
+    cell_v = w->ba.dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.tag = 0x78;
     q.q.hdr.count_m1 = 3;
@@ -1290,8 +1290,8 @@ static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     prim_set_blend_mode(&q.q.hdr, 1);
     for (i = 0; i < 5; i++) {
         if (w->prog_a[i] > 0 && w->prog_a[i] < 0x4000) {
-            c = i * w->ba.dv - tsv;
-            e = (i + 1) * w->ba.dv - tsv;
+            v_pos = i * w->ba.dv - tsv;
+            v_pos2 = (i + 1) * w->ba.dv - tsv;
             q.q.v[0].color.r = cr = w->c1_a[0];
             q.q.v[0].color.g = cg = w->c1_a[1];
             q.q.v[0].color.b = w->c1_a[2];
@@ -1308,36 +1308,36 @@ static void fx_b017_rings_a_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
             q.q.v[3].color.g = w->c2_a[1];
             q.q.v[3].color.b = w->c2_a[2];
             q.q.v[3].color.a = s->alpha_a[i][1];
-            d = (s16)c + dv;
-            g = dv + (s16)e;
+            v_end = (s16)v_pos + cell_v;
+            v_end2 = cell_v + (s16)v_pos2;
             for (k = 0; k < 8; k++) {
-                kk = k + i + 1;
-                a = tsu + w->ba.du * kk;
-                b = a + du;
-                q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[0].uv.v = (f32)(s16)c / (f32)w->ba.th;
-                q.q.v[1].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[1].uv.v = (f32)(s16)c / (f32)w->ba.th;
-                q.q.v[2].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[2].uv.v = (f32)d / (f32)w->ba.th;
-                q.q.v[3].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[3].uv.v = (f32)d / (f32)w->ba.th;
+                cell = k + i + 1;
+                u_pos = tsu + w->ba.du * cell;
+                u_end = u_pos + cell_u;
+                q.q.v[0].uv.u = (f32)u_pos / (f32)w->ba.tw;
+                q.q.v[0].uv.v = (f32)(s16)v_pos / (f32)w->ba.th;
+                q.q.v[1].uv.u = (f32)u_end / (f32)w->ba.tw;
+                q.q.v[1].uv.v = (f32)(s16)v_pos / (f32)w->ba.th;
+                q.q.v[2].uv.u = (f32)u_end / (f32)w->ba.tw;
+                q.q.v[2].uv.v = (f32)v_end / (f32)w->ba.th;
+                q.q.v[3].uv.u = (f32)u_pos / (f32)w->ba.tw;
+                q.q.v[3].uv.v = (f32)v_end / (f32)w->ba.th;
                 pts[0] = s->ring_a[i][0][k];
                 pts[1] = s->ring_a[i][0][k + 1];
                 pts[2] = s->ring_a[i][1][k + 1];
                 pts[3] = s->ring_a[i][1][k];
                 math_prim_to_view(pts, host->view, &q.q.hdr, depth);
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
-                a = w->ba.du * kk - tsu;
-                b = du + a;
-                q.q.v[0].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[0].uv.v = (f32)(s16)e / (f32)w->ba.th;
-                q.q.v[1].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[1].uv.v = (f32)(s16)e / (f32)w->ba.th;
-                q.q.v[2].uv.u = (f32)b / (f32)w->ba.tw;
-                q.q.v[2].uv.v = (f32)g / (f32)w->ba.th;
-                q.q.v[3].uv.u = (f32)a / (f32)w->ba.tw;
-                q.q.v[3].uv.v = (f32)g / (f32)w->ba.th;
+                u_pos = w->ba.du * cell - tsu;
+                u_end = cell_u + u_pos;
+                q.q.v[0].uv.u = (f32)u_pos / (f32)w->ba.tw;
+                q.q.v[0].uv.v = (f32)(s16)v_pos2 / (f32)w->ba.th;
+                q.q.v[1].uv.u = (f32)u_end / (f32)w->ba.tw;
+                q.q.v[1].uv.v = (f32)(s16)v_pos2 / (f32)w->ba.th;
+                q.q.v[2].uv.u = (f32)u_end / (f32)w->ba.tw;
+                q.q.v[2].uv.v = (f32)v_end2 / (f32)w->ba.th;
+                q.q.v[3].uv.u = (f32)u_pos / (f32)w->ba.tw;
+                q.q.v[3].uv.v = (f32)v_end2 / (f32)w->ba.th;
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
@@ -1372,52 +1372,52 @@ static void fx_b017_rings_b_place(void* unused, B017R2Work* w, B017R2Scratch* s)
     s32 i;
     s32 j;
     s32 k;
-    s32 a;
-    s32 t;
-    s32 d;
-    f32 r0;
-    f32 r2;
-    f32 rr;
-    f32 y;
-    f32 r;
+    s32 angle;
+    s32 progress;
+    s32 fade_left;
+    f32 radius_in;
+    f32 radius_out;
+    f32 radius;
+    f32 ring_y;
+    f32 radius_mid;
 
     for (i = 0; i < 5; i++) {
-        t = w->prog[i];
-        if (t > 0x4000) {
-            t = 0x4000;
+        progress = w->prog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        if (t < 0) {
-            t = 0;
+        if (progress < 0) {
+            progress = 0;
         }
-        r = (w->kr * (f32)t) / 16384.0f;
-        r0 = 0.6f * r;
-        r2 = 1.4f * r;
+        radius_mid = (w->kr * (f32)progress) / 16384.0f;
+        radius_in = 0.6f * radius_mid;
+        radius_out = 1.4f * radius_mid;
         for (j = 0; j <= 2; j++) {
             if (j == 0) {
-                rr = r0;
-                y = 0.0f;
+                radius = radius_in;
+                ring_y = 0.0f;
             } else if (j == 1) {
-                rr = r;
-                y = 0.0f;
+                radius = radius_mid;
+                ring_y = 0.0f;
             } else {
-                y = 0.0f;
-                rr = r2;
+                ring_y = 0.0f;
+                radius = radius_out;
             }
             for (k = 0; k <= 16; k++) {
-                a = (k * 0x10000) / 16;
-                s->ring[i][j][k].x = rr * math_sin(a);
-                s->ring[i][j][k].y = y;
-                s->ring[i][j][k].z = rr * math_sin(a + 0x4000);
+                angle = (k * 0x10000) / 16;
+                s->ring[i][j][k].x = radius * math_sin(angle);
+                s->ring[i][j][k].y = ring_y;
+                s->ring[i][j][k].z = radius * math_sin(angle + 0x4000);
                 PSVECAdd(&w->center, &s->ring[i][j][k], &s->ring[i][j][k]);
             }
         }
-        if (t < 0x2000) {
+        if (progress < 0x2000) {
             s->alpha[i][0] = w->a0;
             s->alpha[i][1] = w->a1;
         } else {
-            d = 0x4000 - t;
-            s->alpha[i][0] = (w->a0 * d) / 8192;
-            s->alpha[i][1] = (w->a1 * d) / 8192;
+            fade_left = 0x4000 - progress;
+            s->alpha[i][0] = (w->a0 * fade_left) / 8192;
+            s->alpha[i][1] = (w->a1 * fade_left) / 8192;
         }
     }
 }
@@ -1438,18 +1438,18 @@ static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s16 du;
-    s16 dv;
-    s16 a;
-    s32 b;
-    s16 c;
-    s32 d;
+    s16 cell_u;
+    s16 cell_v;
+    s16 u_pos;
+    s32 u_end;
+    s16 v_pos;
+    s32 v_end;
 
     ot = gfx_get_ot();
     tsu = w->bb.su * w->frame;
     tsv = w->bb.sv * w->frame;
-    du = w->bb.du;
-    dv = w->bb.dv;
+    cell_u = w->bb.du;
+    cell_v = w->bb.dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -1471,7 +1471,7 @@ static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
     for (i = 0; i < 5; i++) {
         if (w->prog_b[i] > 0 && w->prog_b[i] < 0x4000) {
             for (j = 0; j < 2; j++) {
-                c = w->bb.dv * (j + i) - tsv;
+                v_pos = w->bb.dv * (j + i) - tsv;
                 if (j == 0) {
                     q.q.v[0].color.r = w->c2_b[0];
                     q.q.v[0].color.g = w->c2_b[1];
@@ -1507,18 +1507,18 @@ static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
                     q.q.v[3].color.b = w->c2_b[2];
                     q.q.v[3].color.a = s->alpha_b[i][1];
                 }
-                d = c + dv;
+                v_end = v_pos + cell_v;
                 for (k = 0; k < 16; k++) {
-                    a = tsu + w->bb.du * (k + i + 1);
-                    b = a + du;
-                    q.q.v[0].uv.u = (f32)a / (f32)w->bb.tw;
-                    q.q.v[0].uv.v = (f32)c / (f32)w->bb.th;
-                    q.q.v[1].uv.u = (f32)b / (f32)w->bb.tw;
-                    q.q.v[1].uv.v = (f32)c / (f32)w->bb.th;
-                    q.q.v[2].uv.u = (f32)b / (f32)w->bb.tw;
-                    q.q.v[2].uv.v = (f32)d / (f32)w->bb.th;
-                    q.q.v[3].uv.u = (f32)a / (f32)w->bb.tw;
-                    q.q.v[3].uv.v = (f32)d / (f32)w->bb.th;
+                    u_pos = tsu + w->bb.du * (k + i + 1);
+                    u_end = u_pos + cell_u;
+                    q.q.v[0].uv.u = (f32)u_pos / (f32)w->bb.tw;
+                    q.q.v[0].uv.v = (f32)v_pos / (f32)w->bb.th;
+                    q.q.v[1].uv.u = (f32)u_end / (f32)w->bb.tw;
+                    q.q.v[1].uv.v = (f32)v_pos / (f32)w->bb.th;
+                    q.q.v[2].uv.u = (f32)u_end / (f32)w->bb.tw;
+                    q.q.v[2].uv.v = (f32)v_end / (f32)w->bb.th;
+                    q.q.v[3].uv.u = (f32)u_pos / (f32)w->bb.tw;
+                    q.q.v[3].uv.v = (f32)v_end / (f32)w->bb.th;
                     pts[0] = s->ring_b[i][j][k];
                     pts[1] = s->ring_b[i][j][k + 1];
                     pts[2] = s->ring_b[i][j + 1][k + 1];
@@ -1547,18 +1547,18 @@ s32 _unresolved(B017Host* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B017Fx* fx = &w->fx;
-    B017Fx2* f2 = (B017Fx2*)(fx + 1);
-    FxTrailWork* tr = (FxTrailWork*)(f2 + 1);
+    B017Fx* part_a = &w->fx;
+    B017Fx2* part_b = (B017Fx2*)(part_a + 1);
+    FxTrailWork* trails = (FxTrailWork*)(part_b + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_trail_init_b017(w, cmd, tr);
-        fx_b017_init_a(&w->ctl, cmd, fx);
-        fx_b017_init_b(&w->ctl, cmd, f2);
+        fx_trail_init_b017(w, cmd, trails);
+        fx_b017_init_a(&w->ctl, cmd, part_a);
+        fx_b017_init_b(&w->ctl, cmd, part_b);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1588,42 +1588,42 @@ s32 _unresolved(B017Host* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (tr->mode < 0x10000) {
-        fx_trails2p_step((FxTrailHost*)w, cmd, tr);
+    if (trails->mode < 0x10000) {
+        fx_trails2p_step((FxTrailHost*)w, cmd, trails);
     }
     if (w->ctl.done >= 0) {
-        fx_b017_update_a(&w->ctl, cmd, fx);
+        fx_b017_update_a(&w->ctl, cmd, part_a);
     }
-    if (fx->stage >= 5) {
-        fx_b017_update_b(&w->ctl, cmd, f2);
+    if (part_a->stage >= 5) {
+        fx_b017_update_b(&w->ctl, cmd, part_b);
     }
-    if (w->ctl.frame >= 0x1E && tr->mode < 0xFFFF) {
-        tr->mode = 0xFFFF;
+    if (w->ctl.frame >= 0x1E && trails->mode < 0xFFFF) {
+        trails->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x20 && fx->stage < 1) {
-        fx->stage = 1;
+    if (w->ctl.frame >= 0x20 && part_a->stage < 1) {
+        part_a->stage = 1;
     }
-    if (w->ctl.frame >= 0x21 && fx->stage < 2) {
-        fx->stage = 2;
+    if (w->ctl.frame >= 0x21 && part_a->stage < 2) {
+        part_a->stage = 2;
     }
-    if (w->ctl.frame >= 0x44 && fx->stage < 4) {
-        fx->stage = 4;
+    if (w->ctl.frame >= 0x44 && part_a->stage < 4) {
+        part_a->stage = 4;
     }
-    if (w->ctl.frame >= 0xC8 && fx->stage < 0xFFFF) {
-        fx->stage = 0xFFFF;
-        f2->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xC8 && part_a->stage < 0xFFFF) {
+        part_a->stage = 0xFFFF;
+        part_b->stage = 0xFFFF;
     }
-    if (0xFFFF <= fx->stage) {
-        if (fx->fade < 0x4000) {
-            fx->fade += 0x400;
+    if (0xFFFF <= part_a->stage) {
+        if (part_a->fade < 0x4000) {
+            part_a->fade += 0x400;
         } else {
-            fx->fade += 0x300;
+            part_a->fade += 0x300;
         }
-        if (0x8000 <= fx->fade) {
-            fx->fade = 0x8000;
+        if (0x8000 <= part_a->fade) {
+            part_a->fade = 0x8000;
         }
     }
-    if (fx->stage == 0x10000 && f2->stage == 0x10000) {
+    if (part_a->stage == 0x10000 && part_b->stage == 0x10000) {
         w->ctl.done = 0x10000;
         w->ctl.running = 0;
     }
