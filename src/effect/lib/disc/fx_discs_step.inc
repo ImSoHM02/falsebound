@@ -12,10 +12,10 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
 {
     FxTri qa;
     FxQuadCP qb;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx cam;
-    Vec c[5];
+    Vec corner[5];
     Vec wpos;
     f32 depth[4];
     s32 n;
@@ -25,8 +25,8 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
     s32 tick;
     s32 age;
     u32 prio;
-    f32 p0x, p0y, p1x, p1y, p2x, p2y;
-    f32 q0x, q0y, q1x, q1y, q2x, q2y;
+    f32 out_x, out_y, mid_x, mid_y, in_x, in_y;
+    f32 prev_out_x, prev_out_y, prev_mid_x, prev_mid_y, prev_in_x, prev_in_y;
     f32 ang;
     f32 rate;
 
@@ -61,7 +61,7 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         rate = 90.0f / n;
         cam_get_billboard_mtx(cam);
         math_mtx_translate_apply(cam, &wpos);
-        PSMTXConcat(view, cam, mm);
+        PSMTXConcat(view, cam, model_view);
         qa.hdr.flags = 0x83;
         qa.hdr.tag = 0x48;
         qa.hdr.count_m1 = 2;
@@ -128,64 +128,64 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
             qb.v[2].color.a = qb.v[2].color.a >> 1;
             qb.v[3].color.a = qb.v[3].color.a >> 1;
         }
-        p0x = disc->radius * (f32)cos(0.0);
-        p0y = disc->radius * (f32)sin(0.0);
-        p1x = (disc->radius - disc->width / 2.0f) * (f32)cos(0.0);
-        p1y = (disc->radius - disc->width / 2.0f) * (f32)sin(0.0);
-        p2x = (disc->radius - disc->width) * (f32)cos(0.0);
-        p2y = (disc->radius - disc->width) * (f32)sin(0.0);
-        c[3].z = 0.0f;
-        c[2].z = 0.0f;
-        c[1].z = 0.0f;
-        c[0].z = 0.0f;
+        out_x = disc->radius * (f32)cos(0.0);
+        out_y = disc->radius * (f32)sin(0.0);
+        mid_x = (disc->radius - disc->width / 2.0f) * (f32)cos(0.0);
+        mid_y = (disc->radius - disc->width / 2.0f) * (f32)sin(0.0);
+        in_x = (disc->radius - disc->width) * (f32)cos(0.0);
+        in_y = (disc->radius - disc->width) * (f32)sin(0.0);
+        corner[3].z = 0.0f;
+        corner[2].z = 0.0f;
+        corner[1].z = 0.0f;
+        corner[0].z = 0.0f;
         segs = n * 4 + 1;
         for (j = 1; j < segs; j++) {
-            q0x = p0x;
-            q0y = p0y;
+            prev_out_x = out_x;
+            prev_out_y = out_y;
             ang = 3.1415927f * (rate * j) / 180.0f;
-            p0x = disc->radius * (f32)cos(ang);
-            p0y = disc->radius * (f32)sin(ang);
-            q1x = p1x;
-            q1y = p1y;
-            p1x = (disc->radius - disc->width / 2.0f) * (f32)cos(ang);
-            p1y = (disc->radius - disc->width / 2.0f) * (f32)sin(ang);
-            q2x = p2x;
-            q2y = p2y;
-            p2x = (disc->radius - disc->width) * (f32)cos(ang);
-            p2y = (disc->radius - disc->width) * (f32)sin(ang);
-            c[0].x = q0x;
-            c[0].y = q0y;
-            c[1].x = p0x;
-            c[1].y = p0y;
-            c[2].x = p1x;
-            c[2].y = p1y;
-            c[3].x = q1x;
-            c[3].y = q1y;
-            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
+            out_x = disc->radius * (f32)cos(ang);
+            out_y = disc->radius * (f32)sin(ang);
+            prev_mid_x = mid_x;
+            prev_mid_y = mid_y;
+            mid_x = (disc->radius - disc->width / 2.0f) * (f32)cos(ang);
+            mid_y = (disc->radius - disc->width / 2.0f) * (f32)sin(ang);
+            prev_in_x = in_x;
+            prev_in_y = in_y;
+            in_x = (disc->radius - disc->width) * (f32)cos(ang);
+            in_y = (disc->radius - disc->width) * (f32)sin(ang);
+            corner[0].x = prev_out_x;
+            corner[0].y = prev_out_y;
+            corner[1].x = out_x;
+            corner[1].y = out_y;
+            corner[2].x = mid_x;
+            corner[2].y = mid_y;
+            corner[3].x = prev_mid_x;
+            corner[3].y = prev_mid_y;
+            if (math_prim_to_view(corner, model_view, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     gfx_submit(&qb.hdr, ot, 1);
                 } else {
                     gfx_submit(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
-            c[0].x = q2x;
-            c[0].y = q2y;
-            c[1].x = p2x;
-            c[1].y = p2y;
-            if (math_prim_to_view(c, mm, &qb.hdr, depth) != 0) {
+            corner[0].x = prev_in_x;
+            corner[0].y = prev_in_y;
+            corner[1].x = in_x;
+            corner[1].y = in_y;
+            if (math_prim_to_view(corner, model_view, &qb.hdr, depth) != 0) {
                 if (disc->flags & 0x80) {
                     gfx_submit(&qb.hdr, ot, 1);
                 } else {
                     gfx_submit(&qb.hdr, ot, (u32)(4.0f * depth[0]));
                 }
             }
-            c[0].y = 0.0f;
-            c[0].x = 0.0f;
-            c[1].x = q2x;
-            c[1].y = q2y;
-            c[2].x = p2x;
-            c[2].y = p2y;
-            if (math_prim_to_view(c, mm, &qa.hdr, depth) != 0) {
+            corner[0].y = 0.0f;
+            corner[0].x = 0.0f;
+            corner[1].x = prev_in_x;
+            corner[1].y = prev_in_y;
+            corner[2].x = in_x;
+            corner[2].y = in_y;
+            if (math_prim_to_view(corner, model_view, &qa.hdr, depth) != 0) {
                 prio = (u32)(4.0f * depth[0]);
                 if (disc->flags & 0x80) {
                     prio = 1;
