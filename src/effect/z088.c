@@ -46,12 +46,12 @@
 /*
  * The effect function of z088 (Blue-Eyes Ultimate Dragon's special attack): the path funnel (FxFnPWork_z088, +0x30C)
  * runs three funnels, one from each of the first target's attachment points 0-2 (the three heads), to a walker on the
- * path through the second mask's points; the funnel's second part (+0x560, fx_fn_update2_r1) is centred on the same
+ * path through the second mask's points. The funnel's second part (+0x560, fx_fn_update2_r1) is centred on the same
  * three points. The start collects the targets and starts both parts (the second in mode 0); on the first frame the
  * mean of the second mask's points becomes p2. Each frame the heads' points are re-read while the funnel's stage is
  * below 0xFFFE, the walker point becomes p20, and the stages follow the frame number: second part 1 at 0x14, funnel
  * 2 at 0x1E, 4 at 0x31, the second part restarted in mode 1 at 0x37, the walker moves from 0x3C, funnel 0xFFFD,
- * 0xFFFE, 0xFFFF at 0x8C, 0x96, 0xA0, second part 0xFFFF at 0xAA; the effect closes at 0xAF and ends after 0xC8
+ * 0xFFFE, 0xFFFF at 0x8C, 0x96, 0xA0, second part 0xFFFF at 0xAA. The effect closes at 0xAF and ends after 0xC8
  * frames (or when the funnel's stage reaches 0x10000).
  */
 /* @text 0x17C _unresolved (size 0x554) */

@@ -5,7 +5,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* The library start state of the grid (the same body as this module's own fx_grid_init_p6 below): not called, the
- * linker strips it; its literals stay at this place in the pool (b043 includes it the same way). */
+ * linker strips it. Its literals stay at this place in the pool (b043 includes it the same way). */
 #define fx_grid_init_p6 fx_grid_init_lib
 #include "effect/lib/init/fx_grid_init_p6.inc"
 #undef fx_grid_init_p6

@@ -479,7 +479,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 /*
  * The picture taken on the first frame: Dark Magician Girl and the first partner are each drawn once with their own
  * camera into one half of the screen (Dark Magician Girl the left, a partner the right), lit by a white point light at
- * the eye and posed at a fixed frame of animation set 0; then the screen is copied into texture slot 3 and cleared. A
+ * the eye and posed at a fixed frame of animation set 0. Then the screen is copied into texture slot 3 and cleared. A
  * model id other than the three cases keeps the previous camera (on the first model: undefined values, as in the
  * original).
  */
@@ -933,7 +933,7 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 /*
  * The shell tables of z020 (fx_mb_place_r2 for this work area): 16 rings of 33 points, radii mb_r0/mb_r1 scaled by the
  * beam's grow level (1.05 times on odd frames), the outer ring's angle wobbling by a phase that advances 0x2453 per
- * ring; the alpha ramp falls from the shell fade. The shell's origin in the scratch is set to 0.
+ * ring. The alpha ramp falls from the shell fade. The shell's origin in the scratch is set to 0.
  */
 static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
@@ -1122,7 +1122,7 @@ static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 /* @text 0x3F38 */
 /*
  * The orbiting streams of the beam (fx_orbit64_place_r1 for this work area): 32 streams of 9 points with the beam's
- * progress and lap counts, the shell scaled by orbit_radius times the beam's grow level, around the trail head; glow
+ * progress and lap counts, the shell scaled by orbit_radius times the beam's grow level, around the trail head. Glow
  * size 4, the stream alpha full until 0x3000, then fading.
  */
 static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
@@ -1403,7 +1403,7 @@ static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
 /*
  * Draws the hand sparks of the beam (two passes over the 80 sparks of fx_hand_sparks_place_z020): tex[5] squares in the
  * beam's colour (beam 0 0x80, 0x60, 0x60; beam 1 0x80, 0x20, 0x80) with the spark's size and alpha, then tex[0] atlas
- * squares (one of six cells by the spark index) in grey, size 2 on odd frames and 1 on even ones; both turned by
+ * squares (one of six cells by the spark index) in grey, size 2 on odd frames and 1 on even ones. Both turned by
  * spina * frame.
  */
 static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
@@ -1828,7 +1828,7 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
 /*
  * Draws the sparks at the target (the 96 of fx_scr80_swarm_place_z020a): a tex[1] square at the first point in the
  * colour colb with the spark's alpha (blend 1), then one at the second point in a dark teal (0x0E, 0x12, 0x12) with
- * the alpha scaled to 0x80 (blend 2); both turned by spinb * frame and sorted by 4 * (depth - size).
+ * the alpha scaled to 0x80 (blend 2). Both turned by spinb * frame and sorted by 4 * (depth - size).
  */
 static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
@@ -1953,10 +1953,10 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
 /*
  * The start of z020's controller (in place of fx_collect_targets): resets the frame, the transform and the done flag,
  * then walks the first target mask: Dark Magician Girl (model 0x306) becomes h[0] (its side is kept), the first model
- * with id 0x22, 0x2D1 or 0x371 becomes h[1] and a second one h[2]; every monster index of the mask that did not come up
+ * with id 0x22, 0x2D1 or 0x371 becomes h[1] and a second one h[2]. Every monster index of the mask that did not come up
  * is then taken from the last side as h[2] (so h[2] is the last such monster). The second mask gives the target slots.
- * Attachment points: Dark Magician Girl 0 -> joint 1, 1 -> 0x64; the first partner 0 -> 1, 1 -> 0x59, 2 -> 0x22, 3 ->
- * 0x59; every target 0 -> 1.
+ * Attachment points: Dark Magician Girl 0 -> joint 1, 1 -> 0x64. The first partner 0 -> 1, 1 -> 0x59, 2 -> 0x22, 3 ->
+ * 0x59. Every target 0 -> 1.
  */
 static s32 fx_z020_init_models(void* arg, s32 cmd)
 {
@@ -2036,13 +2036,13 @@ static s32 fx_z020_init_models(void* arg, s32 cmd)
 
 /*
  * The effect function of z020. The start runs the start state, then the controller start (fx_z020_init_models). Each
- * frame: Dark Magician Girl's attachment point 0 is the source; on the first frame the second mask's points are taken,
+ * frame: Dark Magician Girl's attachment point 0 is the source. On the first frame the second mask's points are taken,
  * their mean is the second point, and the picture is taken (fx_hrp_portrait_draw_z020). At frame 30 the three models
  * are moved to the stage (Dark Magician Girl 20 units to the side away from her own side's x sign, the first partner to
  * x 0, the second up to y 800 out of sight), the first two start animation set 3, and the first monster of the second
  * mask's group (mask >> 16) starts its camera. From frame 1 while the work area runs it takes the hand points
  * (attachment points 0 and 1 of Dark Magician Girl, 0 and 1/2/3 of the partner by its model id), and until frame 0xB9
- * the beam start `mid` between them, then runs the update. Stages: both beams 1 at frame 0xB9 and 4 at 0x136; the work
+ * the beam start `mid` between them, then runs the update. Stages: both beams 1 at frame 0xB9 and 4 at 0x136. The work
  * area 5 at 0x145, 0xFFFE at 0x18A, 0xFFFF at 0x19A (the models go back to their places and the model camera stops);
  * the effect is done at 0x1AC and gives up after 0x1C2 frames. The screen copy (dbg_overlay_set) is on from frame 0x23
  * to 0x144.

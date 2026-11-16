@@ -939,8 +939,8 @@ static void fx_b179_rays_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 /* @text 0x2CF0 */
 /*
  * Places b179's 192 sparks (fx_b179_sparks_place; fx_b178_sparks_place for this layout): a spark whose
- * progress is 0 restarts at the centre; it rises on a spiral round its origin whose radius shrinks with the progress
- * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
+ * progress is 0 restarts at the centre. It rises on a spiral round its origin whose radius shrinks with the progress
+ * and turns by `sturn` per frame. Its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
 /* Written this way to match the original build; see docs/hard-functions.md, fn_162_orbit_dead_a. */
@@ -1092,7 +1092,7 @@ static void fx_b179_sparks_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x3200 */
 /*
- * Sets b179's glow alphas (fx_b179_glow_place): the glow alpha is gamax times the glow level; each of
+ * Sets b179's glow alphas (fx_b179_glow_place): the glow alpha is gamax times the glow level. Each of
  * the eight quads has it until its progress reaches 0x3000 and fades out over the last 0x1000.
  */
 static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
@@ -1126,7 +1126,7 @@ static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 /*
  * Draws b179's glow (fx_b179_glow_draw; the fx_flare_draw shape): the screen is copied (the target's
  * model texture slot is released first if it has one) and eight quads of the copy are drawn round the projected
- * start point, each grown by its progress, pushed away from the screen centre and wobbled; the texture coordinates
+ * start point, each grown by its progress, pushed away from the screen centre and wobbled. The texture coordinates
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */

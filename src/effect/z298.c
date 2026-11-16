@@ -32,7 +32,7 @@
 /*
  * The effect function of z298 (Polymerization): the start collects the targets and runs the init. Each frame it takes
  * the first attachment point of the first target and the mean of the second targets' attachment points (taken on the
- * first frame), turns them into the direction scaled by t / 65536 and runs the step; the stage goes to 4 at frame 0xA,
+ * first frame), turns them into the direction scaled by t / 65536 and runs the step. The stage goes to 4 at frame 0xA,
  * and at frame 0x32 the effect closes (the parts stop and the fade runs out). A call with cmd -2 does not advance the
  * frame; the effect ends after 0x12C frames, or when the stage reaches 0x10000.
  */

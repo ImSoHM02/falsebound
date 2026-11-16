@@ -38,8 +38,8 @@ static s32 fx_flare_init_p8(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
  * controller with the two end points, the flare work area at +0x30C (FxFlareWork) and the vortex behind it (+0x3C0).
  * The start runs the flare init, then (when it succeeds) the vortex init, and always reports success. Each frame it
  * updates the end points, runs the flares from frame 0x1E (their alphas: the fade times the quad's alpha, dimmed over
- * the last quarter of its progress) and the vortex from frame 0x23; the vortex travels and starts its rings at frame
- * 0x46, both fade out from frame 0x82; the effect ends after 0xB4 frames.
+ * the last quarter of its progress) and the vortex from frame 0x23. The vortex travels and starts its rings at frame
+ * 0x46, both fade out from frame 0x82. The effect ends after 0xB4 frames.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

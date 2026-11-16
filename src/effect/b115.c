@@ -49,7 +49,7 @@ static inline void fx_b115_attach_points(void)
  * follow the lines 0x2F-0x30, 0x17-0x18 and 0x1E-0x20) at attachment point 1 of the second. The start saves the
  * camera's eye and interest. The start call returns 0 at once (no frame runs on it). All three streaks grow from frame
  * 0x55 (the first one's test reads the second's stage, a slip of the original that changes nothing since both count
- * together); the duet runs from frame 0x32, its impact from 0x63, the streaks end and the fade-out starts at 0x78.
+ * together). The duet runs from frame 0x32, its impact from 0x63, the streaks end and the fade-out starts at 0x78.
  * From frame 0x64 to 0x86 the camera bobs by (8 - 8 (f - 0x64) / 35) sin(f * 0x4000); the effect ends at frame 0x12C.
  */
 s32 _unresolved(FxDuetTop* w, s32 cmd)

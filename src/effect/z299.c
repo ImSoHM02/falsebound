@@ -44,7 +44,7 @@
  * the motes burst init and the orbit-and-sphere init. Each frame takes the first target attachment point, the
  * attachment points of the second mask and the first of them as the second point, scales their difference by
  * t / 65536, runs the motes burst from frame 10 and the orbit-and-sphere burst from the start, and pushes the stages of
- * both at fixed frames; it finishes when the motes stage reaches 0x10000 and gives up after 180 frames.
+ * both at fixed frames. It finishes when the motes stage reaches 0x10000 and gives up after 180 frames.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

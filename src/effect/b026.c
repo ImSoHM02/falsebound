@@ -4,7 +4,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* The spire start as an uncalled library copy (b040's start): its literals open the pool; the module's own start
+/* The spire start as an uncalled library copy (b040's start): its literals open the pool. The module's own start
  * (compiled into .init after _unresolved) reuses them and adds its own at the pool's end. */
 #define fx_spire_init_p2 fx_spire_init_lib
 #include "effect/lib/spire/fx_spire_init_p2.inc"

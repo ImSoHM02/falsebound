@@ -45,9 +45,9 @@ static inline void fx_b124_attach_points(void)
  * The effect function of b124: two shots from attachment points 0x1B and 0x16 of the first target (the streaks follow
  * the lines 0x1A-0x1B and 0x15-0x16) at attachment point 1 of the second. The start saves the camera's eye and
  * interest. The start call returns 0 at once (no frame runs on it). The second streak starts growing at frame 0x3E,
- * the first at 0x43; the duet runs from frame 0x32, its impact from 0x47, the streaks end at 0x5F and the fade-out
+ * the first at 0x43. The duet runs from frame 0x32, its impact from 0x47, the streaks end at 0x5F and the fade-out
  * starts at 0x64. From frame 0x46 to 0x77 the camera bobs by (8 - 8 (f - 0x46) / 50) sin(f * 0x4000) and is put back
- * otherwise until the effect is over; it ends at frame 0x12C.
+ * otherwise until the effect is over. It ends at frame 0x12C.
  */
 s32 _unresolved(FxDuetTop* w, s32 cmd)
 {

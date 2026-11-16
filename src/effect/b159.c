@@ -37,7 +37,7 @@ static inline void fx_b159_dir(Vec* r, f32 d, f32 dx, f32 dz)
 /*
  * The effect function of b159: the start clears the work area, takes both targets, picks the side, fills the noise
  * table, loads six textures, sets two attachment points of the first target, sets the burst up and saves the camera.
- * At frame 0x1C a spline starts at the first target; at frame 0x26 (the hit: the result is 1 on that frame) a line of
+ * At frame 0x1C a spline starts at the first target. At frame 0x26 (the hit: the result is 1 on that frame) a line of
  * 20 points is laid from the second target towards the first, with a loop at its start, three rings, 19 bridges and
  * loops along it, 20 strips, six beams, two discs, a camera shake and a light. From frame 0x2B to 0x3D ten debris rise
  * from every other point of the line each frame. Frame 0x5F ends the effect.

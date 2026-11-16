@@ -29,8 +29,8 @@ static s32 fx_gr45_init(FxWaveCtl* ctl, s32 unused, FxGr45Work* w);
  * The effect function of b045: the controller, the spark grid (FxGr45Work, +0x30C) and a 256-mote group behind it
  * (+0x3A48; started and pushed to its fade-out at frame 0x23, never run). The start runs both inits (their results
  * are ignored), resets the controller and sets three attachment points of the first target (0xE, 0x11, 0x14) and one of
- * the second. Each frame takes the end points, then the first target's three points 1.5 lower as the sparks' path; the
- * grid runs from frame 0x32 while its stage is below 0x10000 and fades out from frame 0x6E; the effect closes after
+ * the second. Each frame takes the end points, then the first target's three points 1.5 lower as the sparks' path. The
+ * grid runs from frame 0x32 while its stage is below 0x10000 and fades out from frame 0x6E. The effect closes after
  * 0xAF frames.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)

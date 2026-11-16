@@ -29,7 +29,7 @@
  * targets and runs the flames' start. Each frame takes the attachment point 0 of the attacker's first model as the
  * source, its attachment points 0 and 1 for the flames, the attachment points of the second target mask (first frame
  * only) and their mean as the second point, runs the flames while they are not done and pushes their stage at frames
- * 0x1B, 0x1F, 0x36 and 0x5A; it finishes when the flames are done and gives up after 200 frames.
+ * 0x1B, 0x1F, 0x36 and 0x5A. It finishes when the flames are done and gives up after 200 frames.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

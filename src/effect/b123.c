@@ -71,7 +71,7 @@ static inline void fx_b123_attach_points(void)
  * of the first target and 1 of the second. Each frame the surge runs from frame 0x1E (closing at 0x3C, fading at 0x5A);
  * shots that have not started take their start point (attachment point i + 2) and the volley runs from frame 0x49, its
  * impact from 0x7C, fading from 0xA0. From frame 0x7D to 0xAE the camera bobs by (8 - 8 (f - 0x7D) / 50) sin(f *
- * 0x4000) and is put back otherwise until the volley is over; the effect ends at frame 0x12C.
+ * 0x4000) and is put back otherwise until the volley is over. The effect ends at frame 0x12C.
  */
 s32 _unresolved(FxB123Top* w, s32 cmd)
 {

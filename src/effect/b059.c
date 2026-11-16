@@ -50,7 +50,7 @@ typedef struct B059Work {
 /*
  * The work area comes in as a byte pointer that the function reuses as the cursor of the noise
  * table (the original keeps the parameter and its B059Work view in two registers, memset gets the
- * parameter); the colour tables are writable statics (include/effect/effect.h).
+ * parameter). The colour tables are writable statics (include/effect/effect.h).
  */
 s32 _unresolved(u8* np, s32 cmd)
 {

@@ -40,7 +40,7 @@ static s32 fx_vgrid_init_b107(FxWaveCtl* ctl, s32 cmd, FxVgWork107* w);
  * b107: two shots from the attachment points of the first target to the second target, each with two trails, and a
  * burst of 128 sparks round the midpoint of the first target's attachment points 0x2F and 0x30 (the controller's source
  * is moved there every frame after the direction is taken). The sparks start at frame 0 and end from frame 0xF, start
- * again at 0x28 and end from 0x34; the shots leave at 0x24 and 0x43, the grid round the target starts at 0x38, the
+ * again at 0x28 and end from 0x34. The shots leave at 0x24 and 0x43, the grid round the target starts at 0x38, the
  * fade-out at 0x87.
  */
 s32 _unresolved(B107Work* w, s32 cmd)

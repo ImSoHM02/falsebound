@@ -4,7 +4,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* The two start bodies at their pool places: not called (stripped), their literals stay; the called copies follow
+/* The two start bodies at their pool places: not called (stripped), their literals stay. The called copies follow
  * _unresolved in .init, which puts them in front of the library bodies as in the retail .text. */
 #define fx_z30_init_a fx_z30_init_a_lib
 #include "effect/lib/z30/fx_z30_init_a.inc"

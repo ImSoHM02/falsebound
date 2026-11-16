@@ -46,7 +46,7 @@ static s32 fx_dual128_init_p2(FxWaveCtl* ctl, s32 unused, FxDual128Work* w);
  * The effect function of b031: the start sets attachment points 0x33 and 0x7B of the first target and 1 of the second,
  * then runs the stream's init and, when it works, the orb rings' init. Each frame it takes both targets' first
  * attachment points, turns them into the direction scaled by t / 65536, runs the orb rings from frame 10 (from the
- * first target's point 0) and the stream from frame 0x3C (from its point 1); the stages are pushed on at fixed frames
+ * first target's point 0) and the stream from frame 0x3C (from its point 1). The stages are pushed on at fixed frames
  * and the effect finishes at frame 0x12C or when the stream's stage reaches 0x10000.
  */
 s32 _unresolved(FxB031Work* w, s32 cmd)

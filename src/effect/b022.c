@@ -328,7 +328,7 @@ static void fx_b022_u_place(void* unused, B022Fx* w, B022Scratch* s)
 /* @text 0x24A4 */
 /*
  * Places the six columns: 33 points each from the retract point up to the
- * column's progress; column 0 runs straight along the line, the others on a circle of radius rad_c, starting at
+ * column's progress. Column 0 runs straight along the line, the others on a circle of radius rad_c, starting at
  * one fifth of a turn apart (turning with spin_c per frame) and twisting by +-1.25 turns over their length
  * (alternating) as they retract.
  */
@@ -387,7 +387,7 @@ static void fx_b022_column_place(void* unused, B022Fx* w, B022Scratch* s)
 /*
  * Draws the six columns: the 33 points of each column are moved to view space
  * and every segment is drawn as four bands (fx_line_quads): the inner two from colour B to colour A, the outer two
- * from colour B to nothing; the first and the last segment fade out at their open end. Each band quad joins the end
+ * from colour B to nothing. The first and the last segment fade out at their open end. Each band quad joins the end
  * of the previous segment to the end of this one.
  */
 static void fx_b022_column_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
@@ -636,7 +636,7 @@ static void fx_b022_disc_place(void* unused, B022Fx* w, B022Scratch* s)
 
 /* @text 0x2F18 */
 /*
- * Draws the discs: each disc centre is moved to view space; the inner circle is
+ * Draws the discs: each disc centre is moved to view space. The inner circle is
  * drawn as twelve fan quads (colour A at the centre, colour B at the rim), the ring between the circles as 24
  * quads (colour B inside, nothing outside). The discs at the far end are biased by 1 in depth.
  */
@@ -746,7 +746,7 @@ static void fx_b022_disc_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 /* @text 0x3374 */
 /*
  * Places the six sparkle rings: ring i at the target end, 24 points on a
- * wobbling circle whose radius and height follow the ring's progress (0..0x6000); the sparkle size grows and the
+ * wobbling circle whose radius and height follow the ring's progress (0..0x6000). The sparkle size grows and the
  * alpha fades over the last third.
  */
 static void fx_b022_ring_place(void* unused, B022Fx* w, B022Scratch* s)
@@ -872,9 +872,9 @@ static void fx_b022_ring_draw(FxWaveCtl* ctl, B022Fx* w, B022Scratch* s)
 /* @text 0x3908 */
 /*
  * Places the six helices: helix i (64 points) round the base of column i, its
- * radius rad_h times the helix progress, both angles turning with spin_h per frame; the first angle's sine goes to
+ * radius rad_h times the helix progress, both angles turning with spin_h per frame. The first angle's sine goes to
  * z and the circle of the second lies in x/y. A helix whose progress is below
- * 0 is marked not to be drawn; the original never sets the mark otherwise, so the draw reads whatever the stack
+ * 0 is marked not to be drawn. The original never sets the mark otherwise, so the draw reads whatever the stack
  * held there (on PC the mark is set to 1 first).
  */
 static void fx_b022_helix_place(void* unused, B022Fx* w, B022Scratch* s)

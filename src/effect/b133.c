@@ -5,7 +5,7 @@
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC70 */
-/* The beam start as an uncalled library copy (b008/b134): its literals sit here in the pool; the module's own start
+/* The beam start as an uncalled library copy (b008/b134): its literals sit here in the pool. The module's own start
  * (fx_beam_init_p1, compiled into .init after _unresolved) reuses them and adds its own at the pool's end. */
 #define fx_beam_init fx_beam_init_lib
 #include "effect/lib/funnel/fx_beam_init.inc"

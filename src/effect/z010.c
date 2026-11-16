@@ -41,7 +41,7 @@
  * works, the collect (whose result is the result). Each frame it takes the first target's attachment point 0 as the
  * source and, on the first frame, the mean of the second mask's points as the second point, attachment point 1 of the
  * first target as the streams' start, runs the step from frame 10, stops the streams at frame 0x8C and pushes the stage
- * on at fixed frames; the effect ends at frame 0x190, or when the stage reaches 0x10000.
+ * on at fixed frames. The effect ends at frame 0x190, or when the stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

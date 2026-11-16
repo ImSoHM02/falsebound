@@ -22,7 +22,7 @@
 #include "effect/lib/ring/fx_lattice5_place.inc" /* @text 0x3EB8 */
 #include "effect/lib/ring/fx_bands5_draw.inc" /* @text 0x40D8 */
 /* The second part's library start, uncalled (stripped) in front of its update: its literals 180, 1.3, 0.7 sit here in
- * the pool; the module's own start (fx_fn_init2_ra, compiled into .init after _unresolved) reuses them. */
+ * the pool. The module's own start (fx_fn_init2_ra, compiled into .init after _unresolved) reuses them. */
 #define fx_fn_init2_ra fx_fn_init2_ra_lib
 #include "effect/lib/funnel/fx_fn_init2_ra.inc"
 #undef fx_fn_init2_ra

@@ -446,7 +446,7 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
 /*
  * One frame of the beam: fx_scr80_step with other parts. The source follows the host's while the stage is below 4,
  * the beam is aimed from it to the destination and drawn (orbit shell, disc tables, band, model shells, disc, orbit
- * streams, screen copy, mesh band); then, between the same two gfx_queue_tex_capture calls, two strand lines from the
+ * streams, screen copy, mesh band). Then, between the same two gfx_queue_tex_capture calls, two strand lines from the
  * destination are aimed at attachment points of the b slots (b1 and b2 with three or more targets, b0 and b1 with
  * two, b0 moved 32 units either way along x with one) and their strands placed and drawn. The point light sits at the
  * destination; its phase is pushed from stage 5. Then the progress of every part advances as in fx_scr80_step.
@@ -809,7 +809,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
 /*
  * The 32 strands of the current strand line (fx_strands32_place_z110's strands with 9 points): stripe frequencies 8
  * and 23 (amplitudes 2816 and 768), the radius strand_radius * sin(the strand's phase + 1.8 * progress), the height 2
- * times the line's length scaled by the progress, the size 4; the alpha full up to 0x3000 of progress, then fading.
+ * times the line's length scaled by the progress, the size 4. The alpha full up to 0x3000 of progress, then fading.
  */
 static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
 {
@@ -1479,8 +1479,8 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 /*
  * The effect function: the start runs the column's start and, when it succeeds, the beam's, then collects the
  * targets. Each frame takes attachment point 0 of a[0] as the source and, on the first frame, the mean of the
- * attachment points of the b slots (kept in the beam) as the second point; runs the column from frame 0 (between
- * attachment points 1 and 0 of a[0]) and the beam from frame 0x1E; ends the column on frame 0x6E, pushes the beam's
+ * attachment points of the b slots (kept in the beam) as the second point. Runs the column from frame 0 (between
+ * attachment points 1 and 0 of a[0]) and the beam from frame 0x1E. Ends the column on frame 0x6E, pushes the beam's
  * stage to 1, 4, 5 and 0xFFFF on frames 0x28, 0x3F, 0x55 and 0x96, and is done on frame 0xC8.
  */
 s32 _unresolved(void* arg, s32 cmd)

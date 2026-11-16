@@ -77,7 +77,7 @@ static s32 FXTI_NAME(void* unused0, s32 unused1, FxTrailWork* w);
 /*
  * The effect function of z061: the start collects the targets (fx_collect_targets_n_z061), then runs the wave start
  * (fx_wave_init_z061) and the trail start (fx_trail_init_z061) while each works. On the first frame it takes the first
- * target's attachment point 0 as the source and the second mask's points as the wave targets; each frame it runs the
+ * target's attachment point 0 as the source and the second mask's points as the wave targets. Each frame it runs the
  * trails from frame 10 and the wave from frame 15, closes the trails at frame 40, pushes the wave's stage on (1 at 50,
  * 2 at 58, 4 at 62, 0xFFFF at 122) and grows its closing fade (0x600 per frame up to 0x4000, then 0x300, to 0x8000).
  */

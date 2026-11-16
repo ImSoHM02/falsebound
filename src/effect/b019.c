@@ -39,7 +39,7 @@
  * controller and sets attachment points 0 and 1 of the first target to 0x15 and 1 and point 0 of the second to 1.
  * Each frame it updates the end points and their difference, takes attachment point 1 of the first target as the
  * streams' start, runs the step from frame 10, stops the streams at frame 0x8C and pushes the stage on at fixed
- * frames; the effect ends at frame 0x190, or when the stage reaches 0x10000.
+ * frames. The effect ends at frame 0x190, or when the stage reaches 0x10000.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

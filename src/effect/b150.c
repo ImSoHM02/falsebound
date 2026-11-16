@@ -30,7 +30,7 @@ static s32 fx_dp1b_init_p1(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w);
 /*
  * The effect function of b150: the controller with the two end points, b150's grid effect (FxGB150Work, 0x1420 bytes at
  * +0x30C) and b141's second state with its two clouds (FxDP1bWork). The clouds run from the start, the grid joins at
- * frame 0x30 (the clouds are told to stop at 0x32); the grid gets mode 1 at 0x5D and is told to stop at 0x73. The
+ * frame 0x30 (the clouds are told to stop at 0x32). The grid gets mode 1 at 0x5D and is told to stop at 0x73. The
  * effect is over when the grid is.
  */
 typedef struct FxB150Work {

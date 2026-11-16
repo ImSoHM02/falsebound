@@ -498,7 +498,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 /* @text 0x1BCC fx_rite_u_place_b152 (size 0x154) */
 /*
  * Places the nine stacked rings (fx_rite_u_place_b152): ring j has nine points (a full turn in 8
- * steps) of radius `radius_u` at the height len * t / 16384, t = prog_u - j * 0x800 clamped; the rings turn
+ * steps) of radius `radius_u` at the height len * t / 16384, t = prog_u - j * 0x800 clamped. The rings turn
  * against the frame counter, each one 0x2883 further than the one below.
  */
 static void fx_rite_u_place_b152(void* unused, B152Fx* w, B152Scratch* s)
@@ -532,7 +532,7 @@ static void fx_rite_u_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 /* @text 0x1D20 fx_rite_u_draw_b152 (size 0x5C8) */
 /*
  * Draws the rings (fx_rite_u_draw_b152): 8 x 8 textured quads between neighbouring rings, scrolled with
- * the frame counter, quad k coloured from hue k (left edge) to hue k + 1 (right edge); every quad is drawn twice,
+ * the frame counter, quad k coloured from hue k (left edge) to hue k + 1 (right edge). Every quad is drawn twice,
  * the second time with the texture mirrored.
  */
 static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
@@ -710,7 +710,7 @@ static void fx_rite_b_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 }
 /* @text 0x2618 fx_rite_b_draw_b152 (size 0x50C) */
 /*
- * Draws the two bands (fx_rite_b_draw_b152): each band origin is moved to view space; the first circle
+ * Draws the two bands (fx_rite_b_draw_b152): each band origin is moved to view space. The first circle
  * is drawn as eight fan quads (the origin in the white colour 1, the rim in hues i, i + 1, i + 2), the ring between
  * the two circles as sixteen quads (hues inside, nothing outside). The depth of the second band is biased by its
  * second radius.
@@ -830,7 +830,7 @@ static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 /* @text 0x2CFC fx_rite_v_draw_b152 (size 0x3B0) */
 /*
  * Draws the sixteen columns (fx_rite_v_draw_b152) whose progress is in (0, 0x4000): column e takes hue
- * e % 8; between neighbouring rings 16 quads, the two outer ring pairs fading towards nothing, the inner ones
+ * e % 8. Between neighbouring rings 16 quads, the two outer ring pairs fading towards nothing, the inner ones
  * colour 1 / colour 2 mixes. The depth is biased by 1.
  */
 static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
@@ -950,7 +950,7 @@ static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 /* @text 0x30AC fx_rite_w_place_b152 (size 0x1D8) */
 /*
  * Places the two helices (fx_rite_w_place_b152): helix i (64 points) round the source (i = 0) or the
- * target (i = 1), its radius rad_w[i] (x 1.05 on even frames) times its progress; the two angles run on from one
+ * target (i = 1), its radius rad_w[i] (x 1.05 on even frames) times its progress. The two angles run on from one
  * helix to the next and turn with spin_w per frame.
  */
 static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s)
@@ -1218,7 +1218,7 @@ typedef struct B152Ctl {
 /*
  * The effect function: starts the rite and the trails, then every frame finds the two end points, steps the
  * trails, steps the rite from frame 0x19, stops the trails at 0x23, spins the columns at 0x2C and closes the rite
- * in three steps (0xFFFD at 0x64, 0xFFFE at 0x6E, 0xFFFF at 0x78); while closing the fade runs at 0x300 a frame.
+ * in three steps (0xFFFD at 0x64, 0xFFFE at 0x6E, 0xFFFF at 0x78). While closing the fade runs at 0x300 a frame.
  */
 s32 _unresolved(B152Ctl* w, s32 cmd)
 {
