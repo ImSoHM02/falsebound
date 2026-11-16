@@ -71,7 +71,7 @@
 /// e.g. @c DAT_COUNT(length).
 ///
 /// Also valid on a pointer member (port generator, see below): the pointee is
-/// a blob of that many elements; the elements are not byte-swapped (a
+/// a blob of that many elements. The elements are not byte-swapped (a
 /// palette of @c u16 entries the GPU reads in the console's byte order).
 #define DAT_BLOB DAT_TAG("blob")
 

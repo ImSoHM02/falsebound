@@ -1,6 +1,6 @@
 // Adapted from doldecomp/melee src/sysdolphin/baselib/psstructs.h @ 3a2a8c0
 // Types only: the function prototypes of Melee's full particle system (psdisp
-// and friends) are not part of this game's reduced HSD revision; the ones
+// and friends) are not part of this game's reduced HSD revision. The ones
 // that exist are declared in particle.h, generator.h and psappsrt.h.
 #ifndef SYSDOLPHIN_BASELIB_PSSTRUCTS_H
 #define SYSDOLPHIN_BASELIB_PSSTRUCTS_H
