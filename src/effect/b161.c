@@ -130,12 +130,12 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec p2;
     Vec p0;
     Vec p1;
-    Vec tv;
-    Vec gp;
+    Vec tmp_vec;
+    Vec src_centre;
     Vec aim;
-    Vec sv;
-    Vec d;
-    f32 h;
+    Vec shake_v;
+    Vec aim_dir;
+    f32 horiz_len;
     f32 amp;
     int i;
     s32 k;
@@ -151,8 +151,8 @@ s32 _unresolved(void* arg, s32 cmd)
         memset(arg, 0, sizeof(B161Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &tv);
-        if (tv.z >= 0.0f) {
+        battle_model_center(w->target, &tmp_vec);
+        if (tmp_vec.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -170,16 +170,16 @@ s32 _unresolved(void* arg, s32 cmd)
         battle_model_set_attach_joint(w->target, 2, 0x52);
         cam_get_eye(-1, &w->shake.eye);
         cam_get_interest(-1, &w->shake.interest);
-        battle_model_get_rot(w->target, &tv);
-        w->ang0 = tv.y;
+        battle_model_get_rot(w->target, &tmp_vec);
+        w->ang0 = tmp_vec.y;
         battle_model_center(w->target, &p1);
         battle_model_front_point(w->source, &p0);
-        d.x = p0.x - p1.x;
-        d.z = p0.z - p1.z;
-        d.y = 0.0f;
-        h = fx_sqrtf(d.x * d.x + d.z * d.z);
-        p1.x = fx_atan2(h, d.y);
-        p1.y = fx_atan2(d.x, d.z);
+        aim_dir.x = p0.x - p1.x;
+        aim_dir.z = p0.z - p1.z;
+        aim_dir.y = 0.0f;
+        horiz_len = fx_sqrtf(aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z);
+        p1.x = fx_atan2(horiz_len, aim_dir.y);
+        p1.y = fx_atan2(aim_dir.x, aim_dir.z);
         p1.z = 0.0f;
         w->ang1 = p1.y;
         if (w->ang1 < -1.57079637f) {
@@ -193,12 +193,12 @@ s32 _unresolved(void* arg, s32 cmd)
     battle_model_attach_pos(w->target, 0, &p0);
     battle_model_attach_pos(w->target, 1, &p1);
     battle_model_attach_pos(w->target, 2, &p2);
-    d.x = p0.x - (p2.x + 0.5f * (p1.x - p2.x));
-    d.y = p0.y - (p2.y + 0.5f * (p1.y - p2.y));
-    d.z = p0.z - (p2.z + 0.5f * (p1.z - p2.z));
-    h = fx_sqrtf(d.x * d.x + d.z * d.z);
-    aim.x = fx_atan2(h, d.y);
-    aim.y = fx_atan2(d.x, d.z);
+    aim_dir.x = p0.x - (p2.x + 0.5f * (p1.x - p2.x));
+    aim_dir.y = p0.y - (p2.y + 0.5f * (p1.y - p2.y));
+    aim_dir.z = p0.z - (p2.z + 0.5f * (p1.z - p2.z));
+    horiz_len = fx_sqrtf(aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z);
+    aim.x = fx_atan2(horiz_len, aim_dir.y);
+    aim.y = fx_atan2(aim_dir.x, aim_dir.z);
     aim.z = 0.0f;
     switch (w->frame) {
     case 1:
@@ -266,7 +266,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->loops[0].pos = p0;
         break;
     case 0x68:
-        battle_model_center(w->source, &gp);
+        battle_model_center(w->source, &src_centre);
         w->glow.life_max = 0x3C;
         w->glow.life = 0x3C;
         w->glow.delay = 0;
@@ -275,7 +275,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->glow.color2 = c_glow2;
         w->glow.inset = 0.00999999978f;
         w->glow.blend = 1;
-        w->glow.pos = gp;
+        w->glow.pos = src_centre;
         w->blur.life_max = 0x40;
         w->blur.life = 0x40;
         w->blur.delay = 0;
@@ -314,9 +314,9 @@ s32 _unresolved(void* arg, s32 cmd)
         for (k = 0; k < 10; k++) {
             slot = fx_find_free_rkt_prism(w->prisms, 100);
             if (slot >= 0) {
-                s32 lf = ((rand() >> 4) & 3) + 5;
+                s32 life_frames = ((rand() >> 4) & 3) + 5;
 
-                w->prisms[slot].life = w->prisms[slot].life_max = lf;
+                w->prisms[slot].life = w->prisms[slot].life_max = life_frames;
                 w->prisms[slot].delay = 0;
                 w->prisms[slot].flags = 0x41;
                 w->prisms[slot].target = w->target;
@@ -425,12 +425,12 @@ s32 _unresolved(void* arg, s32 cmd)
             } else {
                 amp = w->shake.amp;
             }
-            sv = w->shake.eye;
-            sv.y += amp;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += amp;
-            cam_set_interest(-1, &sv);
+            shake_v = w->shake.eye;
+            shake_v.y += amp;
+            cam_set_eye(-1, &shake_v);
+            shake_v = w->shake.interest;
+            shake_v.y += amp;
+            cam_set_interest(-1, &shake_v);
         }
     }
     fx_discs_step(w->discs, ot, 3);

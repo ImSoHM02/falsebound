@@ -49,14 +49,14 @@ s32 _unresolved(void* arg, s32 cmd)
     GfxOT* ot;
     Mtx m;
     Vec tgt_centre;
-    Vec a;
-    Vec b;
-    Vec v;
+    Vec src_front;
+    Vec src_centre;
+    Vec pos_tmp;
     Vec tmp_vec;
     Vec rot;
     GXColor col;
-    Vec sv;
-    Vec dv;
+    Vec shake_v;
+    Vec aim_dir;
     s32 i;
     s32 k;
     s32 t;
@@ -127,21 +127,21 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x26:
-        battle_model_front_point(w->source, &a);
-        battle_model_center(w->source, &b);
-        dv.x = b.x - a.x;
-        a.y = 0.1f;
-        dv.z = b.z - a.z;
-        fx_b159_dir(&tmp_vec, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
+        battle_model_front_point(w->source, &src_front);
+        battle_model_center(w->source, &src_centre);
+        aim_dir.x = src_centre.x - src_front.x;
+        src_front.y = 0.1f;
+        aim_dir.z = src_centre.z - src_front.z;
+        fx_b159_dir(&tmp_vec, aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z, aim_dir.x, aim_dir.z);
         math_mtx_euler(m, &tmp_vec);
-        v.y = 7.0f;
-        v.x = v.z = 0.0f;
-        PSMTXMultVec(m, &v, &v);
+        pos_tmp.y = 7.0f;
+        pos_tmp.x = pos_tmp.z = 0.0f;
+        PSMTXMultVec(m, &pos_tmp, &pos_tmp);
         for (i = 0; i < 20; i++) {
-            w->pts[i] = a;
+            w->pts[i] = src_front;
             w->pts[i].y = 0.05f;
-            w->pts[i].x = w->pts[i].x + (v.x * (f32)i + (f32)((rand() >> 4) % 6 * 200 - 0x258) / 100.0f);
-            w->pts[i].z = w->pts[i].z + v.z * (f32)i;
+            w->pts[i].x = w->pts[i].x + (pos_tmp.x * (f32)i + (f32)((rand() >> 4) % 6 * 200 - 0x258) / 100.0f);
+            w->pts[i].z = w->pts[i].z + pos_tmp.z * (f32)i;
         }
         slot = fx_find_free_loop(w->loops, 23);
         if (slot >= 0) {
@@ -185,7 +185,7 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->rings[slot].d_outer = 1.5f;
                     w->rings[slot].du = 2.0f;
                 }
-                w->rings[slot].pos = a;
+                w->rings[slot].pos = src_front;
                 w->rings[slot].pos.y = 0.5f;
                 w->rings[slot].rot.y = 0.13f * (f32)i;
             }
@@ -236,10 +236,10 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->strips[slot].scale_a = 12.0f;
                 w->strips[slot].pos = w->pts[i];
                 w->strips[slot].rot.x = 0.575958669f;
-                v.x = fx_atan2(fx_sqrtf(dv.x * dv.x + dv.z * dv.z), 0.0f);
-                v.y = fx_atan2(dv.x, dv.z);
-                v.z = 0.0f;
-                w->strips[slot].rot.y = v.y;
+                pos_tmp.x = fx_atan2(fx_sqrtf(aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z), 0.0f);
+                pos_tmp.y = fx_atan2(aim_dir.x, aim_dir.z);
+                pos_tmp.z = 0.0f;
+                w->strips[slot].rot.y = pos_tmp.y;
             }
         }
         for (i = 0; i < 6; i++) {
@@ -257,7 +257,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->beams[slot].half = 1.5f;
                 w->beams[slot].zscale = 0.5f;
                 w->beams[slot].drot.y = (3.1415927f * (1.0f + (f32)((rand() >> 4) % 100 - 0x32) / 100.0f)) / 180.0f;
-                w->beams[slot].pos = a;
+                w->beams[slot].pos = src_front;
             }
         }
         w->discs[0].life_max = 0x1A;
@@ -270,7 +270,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 0.8f;
-        w->discs[0].pos = a;
+        w->discs[0].pos = src_front;
         slot = fx_find_free_disc(w->discs, 3);
         if (slot >= 0) {
             w->discs[slot].life_max = 8;
@@ -283,7 +283,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 50.0f;
             w->discs[slot].width = 0.0f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = a;
+            w->discs[slot].pos = src_front;
         }
         w->shake.life_max = 0xC;
         w->shake.life = 0xC;
@@ -297,23 +297,23 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = (GXColor){ 0xFF, 0xC0, 0x70, 0xFF };
-        w->light.pos = a;
+        w->light.pos = src_front;
         w->light.pos.y = 15.0f;
         break;
     case 0x5F:
         return EFFECT_RESULT_DONE;
     }
     if (w->frame > 0x2A && w->frame < 0x3E) {
-        battle_model_front_point(w->source, &a);
-        battle_model_center(w->source, &b);
-        dv.x = b.x - a.x;
-        dv.z = b.z - a.z;
-        a.y = 0.1f;
-        fx_b159_dir(&rot, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
+        battle_model_front_point(w->source, &src_front);
+        battle_model_center(w->source, &src_centre);
+        aim_dir.x = src_centre.x - src_front.x;
+        aim_dir.z = src_centre.z - src_front.z;
+        src_front.y = 0.1f;
+        fx_b159_dir(&rot, aim_dir.x * aim_dir.x + aim_dir.z * aim_dir.z, aim_dir.x, aim_dir.z);
         math_mtx_euler(m, &rot);
-        v.y = 1.0f;
-        v.x = v.z = 0.0f;
-        PSMTXMultVec(m, &v, &v);
+        pos_tmp.y = 1.0f;
+        pos_tmp.x = pos_tmp.z = 0.0f;
+        PSMTXMultVec(m, &pos_tmp, &pos_tmp);
         for (i = 0; i < 20; i += 2) {
             slot = fx_find_free_debris(w->debris, 100);
             if (slot >= 0) {
@@ -332,7 +332,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->debris[slot].pos = w->pts[i];
                 w->debris[slot].pos.x = w->debris[slot].pos.x + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
                 w->debris[slot].pos.z = w->debris[slot].pos.z + (f32)((rand() >> 4) % 2 * 200 - 200) / 100.0f;
-                w->debris[slot].vel = v;
+                w->debris[slot].vel = pos_tmp;
                 w->debris[slot].vel.x = w->debris[slot].vel.x + (f32)((rand() >> 4) % 90 - 0x2D) / 100.0f;
                 w->debris[slot].vel.z = w->debris[slot].vel.z + (f32)((rand() >> 4) % 90 - 0x2D) / 100.0f;
                 w->debris[slot].vel.y = 1.0f + (f32)((rand() >> 4) % 120 - 0x3C) / 100.0f;
