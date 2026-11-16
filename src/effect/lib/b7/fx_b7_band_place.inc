@@ -34,16 +34,16 @@ static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s)
                 radius = base_r;
                 break;
             case 1:
-                radius = base_r - w->off3a;
+                radius = base_r - w->row_off1;
                 break;
             case 2:
-                radius = base_r + w->off3a;
+                radius = base_r + w->row_off1;
                 break;
             case 3:
-                radius = base_r - w->off3b;
+                radius = base_r - w->row_off2;
                 break;
             default:
-                radius = base_r + w->off3b;
+                radius = base_r + w->row_off2;
                 break;
             }
             for (k = 0; k <= 32; k++) {

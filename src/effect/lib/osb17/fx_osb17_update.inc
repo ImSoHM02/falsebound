@@ -18,7 +18,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     ot = gfx_get_ot();
     done = 0;
     w->src = ctl->src;
-    w->p20 = ctl->p20;
+    w->point2 = ctl->p20;
     if (w->stage < 0xFFFF) {
         w->center = ctl->src;
         w->base = ctl->src;
@@ -39,7 +39,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
-        w->light_pos = w->p20;
+        w->light_pos = w->point2;
         if (w->light_mode == 1) {
             if (w->light_lv <= 0x4000) {
                 w->light_lv += w->sph_rate;

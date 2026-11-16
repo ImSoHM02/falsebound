@@ -30,8 +30,8 @@ static void fx_vk_motes_place(FxSlfCtl* unused, FxVkWork* w, FxVkScratch* s)
         radius = w->r3 * math_sin(progress);
         pt_y = radius * math_sin(elev_seed + 0x4000);
         pt_xz = radius * math_sin(elev_seed);
-        grow = w->k2210 * math_sin(size_seed);
-        grow = w->k220c + grow;
+        grow = w->size_jitter3 * math_sin(size_seed);
+        grow = w->size_grow3 + grow;
         radius = math_sin(progress);
         radius = radius * grow;
         s->mote_size[i] = w->size3 + radius;

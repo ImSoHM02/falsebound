@@ -29,8 +29,8 @@ static void fx_kuri_motes_place(FxSlfCtl* unused, FxKuriWork* w, FxKuriScratch* 
         tmp = w->r3 * math_sin(progress);
         lift = tmp * math_sin(tilt + 0x4000);
         flat = tmp * math_sin(tilt);
-        glow_span = w->k1db0 * math_sin(wob_angle);
-        glow_span = w->k1dac + glow_span;
+        glow_span = w->size_jitter3 * math_sin(wob_angle);
+        glow_span = w->size_grow3 + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
         s->mote_size[i] = w->size3 + tmp;

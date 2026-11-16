@@ -113,7 +113,7 @@ typedef struct FxSupWork {
     /* 0x22E */ s16 txh;
     /* a part that only counts (nothing draws it) */
     /* 0x230 */ s32 kc[2];
-    /* 0x238 */ s32 k238;
+    /* 0x238 */ s32 kc_rate;
     /* 0x23C */ s32 k23C;
     /* 0x240 */ f32 k240;
     /* 0x244 */ f32 k244;

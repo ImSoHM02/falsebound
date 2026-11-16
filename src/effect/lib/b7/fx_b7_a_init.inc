@@ -91,8 +91,8 @@ static s32 fx_b7_a_init(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     }
     w->rate3 = 0x300;
     w->rad3 = 32.0f;
-    w->off3a = 0.2f;
-    w->off3b = 2.0f;
+    w->row_off1 = 0.2f;
+    w->row_off2 = 2.0f;
     w->bc0.c[0] = 0xFF;
     w->bc0.c[1] = 0x80;
     w->bc0.c[2] = 0x80;

@@ -34,11 +34,11 @@ static s32 fx_b7_b_init(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
     w->rate_a = 0x280;
     w->spin_a = 0x50;
     w->spin_b = 0x80;
-    w->k7c = 20.0f;
-    w->k80 = 4.0f;
-    w->k84 = 0.8f;
-    w->k88 = 16.0f;
-    w->k8c = 4.0f;
+    w->sphere_amp = 20.0f;
+    w->sphere_r = 4.0f;
+    w->cluster_ratio = 0.8f;
+    w->size_grow = 16.0f;
+    w->size_base = 4.0f;
     w->col_a[0] = 0x80;
     w->col_a[1] = 0x40;
     w->col_a[2] = 0x20;
@@ -68,11 +68,11 @@ static s32 fx_b7_b_init(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
         w->done_c[i] = 0;
     }
     w->rate_c = 0x380;
-    w->k19c = 32.0f;
-    w->k198 = 32.0f;
+    w->arc_r = 32.0f;
+    w->arc_amp = 32.0f;
     w->width_c = 2.0f;
     w->lag_c = 2560.0f;
-    w->k1a8 = 8.0f;
+    w->lift_c = 8.0f;
     w->col_c1[0] = 0xFF;
     w->col_c1[1] = 0x40;
     w->col_c1[2] = 0;

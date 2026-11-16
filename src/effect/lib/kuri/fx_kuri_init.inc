@@ -141,8 +141,8 @@ static s32 fx_kuri_init(FxSlfCtl* ctl, s32 cmd, FxKuriWork* w)
     w->g1afc = 0x200;
     w->r2 = 48.0f;
     w->size2 = 0.8f;
-    w->k1b08 = 1.0f;
-    w->k1b0c = 0.2f;
+    w->size_grow2 = 1.0f;
+    w->size_jitter2 = 0.2f;
     w->tw2 = 128.0f;
     w->th2 = 64.0f;
     w->cx2 = 0x10;
@@ -167,8 +167,8 @@ static s32 fx_kuri_init(FxSlfCtl* ctl, s32 cmd, FxKuriWork* w)
     w->spin3 = 0;
     w->r3 = 32.0f;
     w->size3 = 8.0f;
-    w->k1dac = 12.0f;
-    w->k1db0 = 4.0f;
+    w->size_grow3 = 12.0f;
+    w->size_jitter3 = 4.0f;
     w->light_ph = 0;
     w->light_lv = 0;
     w->light_slot = 3;
