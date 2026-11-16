@@ -1,6 +1,6 @@
 /*
  * Places the 384 sparks of b045's spark grid (fn_92_EB8; fx_gi24_place with straight flights): a spark at progress 0
- * restarts at the next path point and flies to the controller's second point; the glow size is kC + kB * profile
+ * restarts at the next path point and flies to the controller's second point. The glow size is kC + kB * profile
  * plus |0.4 * kB * wobble|, the point's offset a ring wobble of radius kA * f(progress), and the alpha is the
  * spark's colour set's alpha, fading out over the last quarter.
  */

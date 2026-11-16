@@ -3,7 +3,7 @@
  * +0x330 of the work area). Each orb has a progress value (0..0x4000, clamped)
  * that moves it from the centre outwards on a spiral: the angles advance by
  * fixed steps per orb, the radius follows the sine of the remaining progress
- * and wobbles; the position is stored relative to the centre. Its scale is
+ * and wobbles. The position is stored relative to the centre. Its scale is
  * sin(remaining) times the wobbling height, and its alpha ramps up over the
  * first half of the progress.
  */

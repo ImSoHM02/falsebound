@@ -1,7 +1,7 @@
 /*
- * Draws the disc of the healing aura (z273, fn_46_15E8): the four bands between the five rings of fx_heal_disc_place, 32
- * quads each, in the disc's two colours (unscaled) with the scratch alpha values: colour 2 fading to nothing at the outer
- * edge, colour 2 to colour 1, colour 1 to colour 2, colour 2 fading to nothing at the inner edge.
+ * Draws the disc of the healing aura (z273, fn_46_15E8): the four bands between the five rings of fx_heal_disc_place,
+ * 32 quads each, in the disc's two colours (unscaled) with the scratch alpha values: colour 2 fading to nothing at the
+ * outer edge, colour 2 to colour 1, colour 1 to colour 2, colour 2 fading to nothing at the inner edge.
  */
 static void fx_heal_disc_draw(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {

@@ -1,7 +1,7 @@
 /*
  * Places the two circles of a ring effect: both are 17 points on a circle (a full turn in 16 steps, turned by
- * `phase` on odd frames) of the radii `radius` * `grow` / 16384 and that times `outer_scale`, both scaled by `amp` on odd
- * frames, as sine and cosine tables. The effect position is copied from the scratch.
+ * `phase` on odd frames) of the radii `radius` * `grow` / 16384 and that times `outer_scale`, both scaled by `amp` on
+ * odd frames, as sine and cosine tables. The effect position is copied from the scratch.
  */
 typedef struct FxBand2bWork {
     /* 0x00 */ u8 pad0[0x3C];

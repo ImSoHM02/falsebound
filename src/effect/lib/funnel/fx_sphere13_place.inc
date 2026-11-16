@@ -1,7 +1,8 @@
 /*
  * The 13 x 13 point sphere of z299 and z257 (fn_50_2E64): rings at 13 polar angles (half a turn in 12 steps), 13 points
- * a ring (a full turn in 12 steps), radius and height scaled by a progress sine (every other frame by a third factor), each
- * point shifted by the work area's centre. Also fills the two colour scales of the sphere's draw (alpha times the fade).
+ * a ring (a full turn in 12 steps), radius and height scaled by a progress sine (every other frame by a third factor),
+ * each point shifted by the work area's centre. Also fills the two colour scales of the sphere's draw (alpha times the
+ * fade).
  */
 typedef struct FxSphere13Work {
     /* 0x000 */ u8 pad0[0x14];

@@ -1,9 +1,9 @@
 /*
- * The frame of z298: the screen centre (0, 0, -633) is the origin of every part; until the effect closes the swirl,
+ * The frame of z298: the screen centre (0, 0, -633) is the origin of every part. Until the effect closes the swirl,
  * disc, sparks and ball are placed, the fade quad is drawn, and the sparks, disc, ball and swirl drawn after it. From
- * stage 2 the disc progress is set to 0x4000 (the original adds the rate first and then overwrites the sum) and the ball
- * grows; once the stage is 0xFFFF the disc shrinks and the ball strips narrow. A spark that wraps restarts at the
- * centre. The twist grows by 0x1000 per frame to 0x20000; past 0x14000 the fade runs in (the effect reports itself
+ * stage 2 the disc progress is set to 0x4000 (the original adds the rate first and then overwrites the sum) and the
+ * ball grows. Once the stage is 0xFFFF the disc shrinks and the ball strips narrow. A spark that wraps restarts at the
+ * centre. The twist grows by 0x1000 per frame to 0x20000. Past 0x14000 the fade runs in (the effect reports itself
  * running when it is full) and when closing it runs out, then the stage becomes 0x10000.
  */
 static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)

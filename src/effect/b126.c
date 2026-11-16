@@ -1,4 +1,4 @@
-/* Effect module b126: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b126 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxduet.h>
@@ -47,8 +47,8 @@ static inline void fx_b126_attach_points(void)
  * The effect function of b126: three shots from attachment points 0x28, 0x2D and 0x22 of the first target (the streaks
  * follow the lines 0x29-0x28, 0x2E-0x2D and 0x23-0x22) at attachment point 1 of the second, without a camera shake.
  * The start call returns 0 at once (no frame runs on it). The third streak grows from frame 0x4D, the first from 0x55,
- * the second from 0x68; the duet runs from frame 0x32, its impact from 0x52, the streaks end and the fade-out starts
- * at 0x78; the effect ends at frame 0x12C.
+ * the second from 0x68. The duet runs from frame 0x32, its impact from 0x52, the streaks end and the fade-out starts
+ * at 0x78. The effect ends at frame 0x12C.
  */
 s32 _unresolved(FxDuetTop* w, s32 cmd)
 {

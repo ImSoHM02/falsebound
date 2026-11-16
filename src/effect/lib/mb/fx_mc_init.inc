@@ -1,7 +1,7 @@
 /*
  * Start state of the third part of the motes burst modules (FxMcWork): loads two effect textures (the result is 5 when
- * one of the three texture slots is empty; the third is never loaded), sets the scale of the controller, clears the stage
- * and fills the 256 motes (progress of mote i is -i * 0x4000 / 256) and their sprite cells.
+ * one of the three texture slots is empty; the third is never loaded), sets the scale of the controller, clears the
+ * stage and fills the 256 motes (progress of mote i is -i * 0x4000 / 256) and their sprite cells.
  */
 static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w)
 {

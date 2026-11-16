@@ -1,4 +1,4 @@
-/* Effect module z151: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z151 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
@@ -38,7 +38,7 @@ static s32 fx_surge16_init(FxWaveCtl* ctl, s32 unused, FxSurge16Work* w);
  * The effect function of z151: the surge of fxsurge16.h aimed along the second mask. The start saves the camera's eye
  * and interest, runs the surge init and then lists the targets. Each frame takes attachment point 0 of the first
  * target as the source, attachment point 0 of every model of the second mask as the path, and points 0 and 1 of the
- * first target as the streak ends; the surge runs from frame 0x48, its target starts walking at 0x50, it stops
+ * first target as the streak ends. The surge runs from frame 0x48, its target starts walking at 0x50, it stops
  * restarting at 0x73 and fades at 0x91. From frame 0x4E to 0x80 the camera bobs by 3 sin(f * 0x4000) and is put back
  * otherwise until the surge is over; the effect ends at frame 0x12C.
  */

@@ -1,16 +1,17 @@
-/* fx_burst_step for z175: the same code on FxBurst2 (2 bursts, 60 sprites, 3 rings). The free-slot searches still scan 100 sprites and 9 rings as in b039 (an original slip: past the end of z175's pools). */
+/* fx_burst_step for z175: the same code on FxBurst2 (2 bursts, 60 sprites, 3 rings). The free-slot searches still scan
+ * 100 sprites and 9 rings as in b039 (an original slip: past the end of z175's pools). */
 /*
  * Spawns and runs the bursts of an explosion effect (FxBurst). Up to 8
  * bursts fire when the frame counter reaches their trigger frame: each
  * takes the position of its target model (offset by off_x/off_z, on the
  * ground) and, in the ring variant (mode 2), starts three expanding rings
- * and 30 or 60 sparks; in the other variant only sparks of another kind.
+ * and 30 or 60 sparks. In the other variant only sparks of another kind.
  * The sparks leave in a fan from -90 degrees in 6 degree steps with random
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.
  *
  * The ring delay and the spark angle are products of the loop counter
- * (j * 3, j * 6 - 90); one scratch int `k` holds the spark slot of the ring
+ * (j * 3, j * 6 - 90). One scratch int `k` holds the spark slot of the ring
  * variant and the spark delay of the other variant. Some modules still
  * define FX_BURST_COLOR_QUAL (no longer used).
  */

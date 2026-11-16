@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of bridges (FxB159Bridge, 0x2C bytes): a square of half size `size` facing the camera is
- * projected at each end (a and b); the bridge is drawn as four quads from the middle of the first square to the
+ * projected at each end (a and b). The bridge is drawn as four quads from the middle of the first square to the
  * middle of the second, each to one edge middle of the two squares (colour_a at the middles, colour_b at the edges).
  * The colours fade in over the first 8 frames and out over the last 8 unless flag 0x40 is set; flag 0x80 sorts at
  * priority 1. The original tests `(flags | 1) != 0` for the screen-copy flag, so it is always set.

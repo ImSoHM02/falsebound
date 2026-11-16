@@ -2,7 +2,7 @@
  * The effect function of Kuriboh's special attack (z034): the controller (FxSlfCtl) is followed by the chain part
  * (FxKuriWork, 0x1DDC bytes) and the screen fade (FxFadeWork). The start sets up the chain part, then the fade, then
  * collects the targets (each only while the previous ones succeeded). Each frame the source is the midpoint of the
- * first target's attachment points 0 and 1, the second mask's points are taken on the first frame; the fade runs
+ * first target's attachment points 0 and 1, the second mask's points are taken on the first frame. The fade runs
  * from frame 0 (stage 1 at once, 0xFFFF at frame 0xAA), the chains from frame 0x4A (stage 5 at 0x5A, 0xFFFE at
  * 0x6E, 0xFFFF at 0x96). The effect is done when both parts are over and stops after 0x12C frames.
  */

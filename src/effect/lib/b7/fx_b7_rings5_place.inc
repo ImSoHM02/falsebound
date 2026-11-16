@@ -1,8 +1,8 @@
 /*
- * Places the rings of part B of the b007 family: ring m of group i is three circles of 13 points on the XZ plane (radius
- * rad_b progress / 16384 moved in and out by wid_b progress / 16384), turned by two angles that run with the ring and
- * group numbers (stored for the draw's matrix); on odd frames the circles are turned by 0xAAA. The alpha fades out over
- * the second half of the progress.
+ * Places the rings of part B of the b007 family: ring m of group i is three circles of 13 points on the XZ plane
+ * (radius rad_b progress / 16384 moved in and out by wid_b progress / 16384), turned by two angles that run with the
+ * ring and group numbers (stored for the draw's matrix). On odd frames the circles are turned by 0xAAA. The alpha fades
+ * out over the second half of the progress.
  */
 static void fx_b7_rings5_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 {

@@ -1,4 +1,4 @@
-/* Effect module z110: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z110 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxslf.h>
@@ -35,9 +35,9 @@
 /*
  * The effect function of z110: the start collects the targets and, when that works, runs the start state
  * (fx_z110_init). Each frame it takes the first target's attachment point 0 as the source, on the first frame the
- * second mask's attachment points as the target points, and every frame their mean as the second point; it runs the
+ * second mask's attachment points as the target points, and every frame their mean as the second point. It runs the
  * update from the first frame and pushes the stage on at fixed frames (1 at 10, 2 at 20, 3 at 54, 4 at 60, 5 at 72,
- * 0xFFFF at 150); the effect ends at frame 250, or when the stage reaches 0x10000.
+ * 0xFFFF at 150). The effect ends at frame 250, or when the stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

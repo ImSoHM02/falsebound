@@ -133,7 +133,8 @@ typedef struct FxFnFlRingsScratch {
     /* 0xF68 */ u8 alpha[2][2];
 } FxFnFlRingsScratch;
 
-/* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list would be local to it). */
+/* File-scope tags, so the prototypes below name the same types as the definitions (a tag first seen in a parameter list
+ * would be local to it). */
 struct FxFnbandDrawN1Work;
 struct FxFnhelixDrawN3N4Work;
 struct FxFnhelixDrawN4Scratch;

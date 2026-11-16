@@ -1,4 +1,4 @@
-/* Effect module b027: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b027 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxscr80.h>
@@ -41,8 +41,8 @@
 /*
  * The effect function of b027: the scr80 beam (b028's effect with other constants) plus a column of sprites that rises
  * from attachment point 0x34 to 0x36 of the first target (FxS80BWork). The beam's source follows point 0x36 until frame
- * 0x40. Both parts run from frame 0; the column's ring B starts at frame 0x1B and ends at 0x1F, stage 3 at 0x36, its
- * fade-out at 0x5A; the beam reaches stage 2 at 0x38, 4 at 0x3C, its trail points stop restarting at 0x41, it fades
+ * 0x40. Both parts run from frame 0. The column's ring B starts at frame 0x1B and ends at 0x1F, stage 3 at 0x36, its
+ * fade-out at 0x5A. The beam reaches stage 2 at 0x38, 4 at 0x3C, its trail points stop restarting at 0x41, it fades
  * from 0x78 and is over at 0xA0. Each frame also sets debug variable 11 to 2 (dbg_overlay_set(2)).
  */
 /* The module's own start (at 0x4E4) is compiled after _unresolved: its literals end the pool. */

@@ -1,7 +1,7 @@
 /*
  * One frame of z061's wave effect (fn_18_15BC): fx_wave_update with one beam per target: for each target the
  * direction and length from the source to the target's point go to the scratch and the effect transform aimed along
- * it (written out as in fx_beam_aim and fx_beam_mtx) to w->mtx[i]; the ring draws use the matrix of each ring's
+ * it (written out as in fx_beam_aim and fx_beam_mtx) to w->mtx[i]. The ring draws use the matrix of each ring's
  * target. The rest (light, ring life, helices, closing fade, automatic stages) is fx_wave_update's.
  */
 static void fx_wave_update_z061(FxWaveCtl* ctl, s32 unused, FxWaveZ061Work* w)

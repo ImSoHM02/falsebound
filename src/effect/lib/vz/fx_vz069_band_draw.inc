@@ -1,7 +1,7 @@
 /*
  * Draws z069's band (fx_vz069_band_place): for each of the 16 rings, 12 quads between the lower edge (band_c1 and
  * the ring's lower alpha) and the upper edge (band_c2 and the upper alpha), the texture scrolled by sa * frame and
- * sb * frame (u steps du, v steps dv; blend mode +0x70 unless it is -1); then again as a screen-copy quad
+ * sb * frame (u steps du, v steps dv; blend mode +0x70 unless it is -1). Then again as a screen-copy quad
  * (fx_quad_texture mode 2): its texture coordinates come from the wobbled points band2 (fx_quad_screen_uv2), its
  * positions are the band quad's, tinted 80 A0 B0 with 0x70 / band_c2[3] of the ring's alphas, sorted 2 units behind.
  */

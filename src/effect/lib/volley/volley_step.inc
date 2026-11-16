@@ -3,7 +3,7 @@
  * the module's copy of the spark-pair draw). Every shot is aimed at the target: its distance goes to the scratch and
  * its matrix is built as the controller builds its own (start point, the two angles of the line to the target, unit
  * scale). Then the shots and their trails are placed and drawn, and once the shots have hit (stage 5) the impact
- * sparks and orbs too; the point light at the target rises while the impact runs and fades when it ends. A shot's
+ * sparks and orbs too. The point light at the target rises while the impact runs and fades when it ends. A shot's
  * progress runs at rate_fly up to 0x4000 (the flight) and at rate_hit up to 0x8000 (the impact); a trail sprite that
  * arrives at 0x4000 restarts at the shot's disc unless the shot is over. The impact's sparks and orbs restart at the
  * target until the stage reaches 0xFFFF and are counted afterwards; when both groups are over the stage becomes

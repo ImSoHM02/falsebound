@@ -5,7 +5,8 @@
  * BM_POS (the statements that find the source point once the destination is known; the beam starts at the middle
  * of two attachment points of the first target and keeps a third one in the work area) and BM_STAGES (the
  * statements that advance the stage with the frame), optionally BM_START (the first frame of the step, 0), BM_SRCSUB
- * (the statements that find both end points and their difference) and BM_INIT_LAST (the start runs the init last). Each module's constants differ, the code is the same.
+ * (the statements that find both end points and their difference) and BM_INIT_LAST (the start runs the init last). Each
+ * module's constants differ, the code is the same.
  */
 #ifndef BM_JOINTS
 #define BM_JOINTS fx_set_target_joints(BM_TEX, 1);

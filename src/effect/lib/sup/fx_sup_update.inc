@@ -5,7 +5,7 @@
  * the sparkles and draws the four parts. Then the counters: the disc grows in stage 0 (stage 1 when full), the rings
  * run from stage 1 (the first ring's wrap sets stage 2; from stage 3 they stop at the top), the dome grows from stage 2
  * (stage 3 when full), the sparkles run from stage 1 (from 0xFFFE they stop), two counters that nothing draws run from
- * stage 2, and from stage 0xFFFF the alpha level falls; at 0 the stage becomes 0x10000 (over).
+ * stage 2, and from stage 0xFFFF the alpha level falls. At 0 the stage becomes 0x10000 (over).
  */
 static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
 {

@@ -1,4 +1,4 @@
-/* Effect module b166: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b166 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #ifdef __MWERKS__
@@ -213,8 +213,7 @@ s32 _unresolved(void* arg, s32 cmd)
             }
             for (k = 0; k < 5; k++) {
                 slot = fx_find_free_debris(w->debris, 80);
-                /* The original tests the loop index, not the slot (an original bug: with all 80 debris busy it writes
-                 * debris[-1], inside the work area). The PC build tests the slot. */
+                /* PC: tests the slot; the original tests the loop index and writes debris[-1] when all 80 are busy. */
 #ifndef TARGET_PC
                 if (i >= 0) {
 #else

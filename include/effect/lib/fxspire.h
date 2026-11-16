@@ -21,7 +21,7 @@ typedef struct FxSpire {
     /* 0x010 */ u8 pad10[4];
     /* 0x014 */ Vec center;
     /* 0x020 */ s32 frame;
-    /* 0x024 */ s32 stage;           /* 1..5 while the parts start one after the other, 0xFFFF fades out, 0x10000 means over */
+    /* 0x024 */ s32 stage;           /* 1..5 as the parts start in turn, 0xFFFF fades out, 0x10000 means over */
     /* 0x028 */ s32 k28;
     /* 0x02C */ f32 k2C;
     /* 0x030 */ s32 k30;

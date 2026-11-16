@@ -71,7 +71,7 @@
 /// e.g. @c DAT_COUNT(length).
 ///
 /// Also valid on a pointer member (port generator, see below): the pointee is
-/// a blob of that many elements; the elements are not byte-swapped (a
+/// a blob of that many elements. The elements are not byte-swapped (a
 /// palette of @c u16 entries the GPU reads in the console's byte order).
 #define DAT_BLOB DAT_TAG("blob")
 
@@ -153,11 +153,7 @@
 
 #if defined(__clang__) && defined(DAT_ANNOTATIONS) && !defined(TARGET_PC)
 /** @name Aurora console GX
- * The DWARF build compiles aurora's headers in their console layout, like
- * the game's. Their console branch of GXVert.h lacks most of the vertex
- * functions its TARGET_PC branch declares; these fill them in.
- *
- * @todo Upstream to aurora's GXVert.h and remove.
+ * Vertex functions missing from the console branch of Aurora's GXVert.h (DWARF build).
  * @{
  */
 #include <dolphin/gx/GXVert.h>

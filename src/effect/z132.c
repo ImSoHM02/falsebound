@@ -1,5 +1,5 @@
 /*
- * Effect module z132: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset.
+ * Effect module z132 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset.
  *
  * Skull Knight's special attack. Two parts after the controller: the beam (Z132Beam, a relative of the scr80
  * family's screen effect with 32 bands and two strand lines per target set instead of the swarms) and a short
@@ -155,8 +155,8 @@ typedef struct Z132BeamScratch {
 
 /*
  * The column at the attacker (right after Z132Beam): 16 orbiting streams (fx_orbit64c_place_r3, drawn by
- * fx_orbit64b_draw_z132b) and the strand line pair between attachment points 1 and 0 of the first target (only line 0 is
- * placed and drawn). Its stage goes to 0xFFFF on frame 0x6E; then it fades for 16 frames and ends.
+ * fx_orbit64b_draw_z132b) and the strand line pair between attachment points 1 and 0 of the first target (only line 0
+ * is placed and drawn). Its stage goes to 0xFFFF on frame 0x6E; then it fades for 16 frames and ends.
  */
 typedef struct Z132Col {
     /* 0x000 */ GameTexBuf* tex[4];
@@ -446,7 +446,7 @@ static s32 fx_z132_beam_init(Z132Ctl* ctl, s32 cmd, Z132Beam* w)
 /*
  * One frame of the beam: fx_scr80_step with other parts. The source follows the host's while the stage is below 4,
  * the beam is aimed from it to the destination and drawn (orbit shell, disc tables, band, model shells, disc, orbit
- * streams, screen copy, mesh band); then, between the same two gfx_queue_tex_capture calls, two strand lines from the
+ * streams, screen copy, mesh band). Then, between the same two gfx_queue_tex_capture calls, two strand lines from the
  * destination are aimed at attachment points of the b slots (b1 and b2 with three or more targets, b0 and b1 with
  * two, b0 moved 32 units either way along x with one) and their strands placed and drawn. The point light sits at the
  * destination; its phase is pushed from stage 5. Then the progress of every part advances as in fx_scr80_step.
@@ -706,7 +706,8 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x3564 */
 
 /* @text 0x39B8 */
-/* fx_scr80_orbit_draw at the beam's offsets: 32 streams of 8 segments (fx_orbit64b_place_r4), every strip sorted with key 0. */
+/* fx_scr80_orbit_draw at the beam's offsets: 32 streams of 8 segments (fx_orbit64b_place_r4), every strip sorted with
+ * key 0. */
 static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv)
 {
     FxOrbit64bPlaceR4Scratch* s = (FxOrbit64bPlaceR4Scratch*)sv;
@@ -807,8 +808,8 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
 /* @text 0x4228 */
 /*
  * The 32 strands of the current strand line (fx_strands32_place_z110's strands with 9 points): stripe frequencies 8
- * and 23 (amplitudes 2816 and 768), the radius strand_radius * sin(the strand's phase + 1.8 * progress), the height 2 times
- * the line's length scaled by the progress, the size 4; the alpha full up to 0x3000 of progress, then fading.
+ * and 23 (amplitudes 2816 and 768), the radius strand_radius * sin(the strand's phase + 1.8 * progress), the height 2
+ * times the line's length scaled by the progress, the size 4. The alpha full up to 0x3000 of progress, then fading.
  */
 static void fx_strands32_place_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s)
 {
@@ -1168,7 +1169,8 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
 #include "effect/lib/funnel/fx_orbit64c_place_r3.inc" /* @text 0x5914 */
 
 /* @text 0x5D08 */
-/* The column's 16 orbit streams (fx_orbit64c_place_r3) as ribbons of 8 strips; width and alpha halved on odd frames, sort depth 4 times the first point's. */
+/* The column's 16 orbit streams (fx_orbit64c_place_r3) as ribbons of 8 strips; width and alpha halved on odd frames,
+ * sort depth 4 times the first point's. */
 static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 {
     FxQuad1C q;
@@ -1477,8 +1479,8 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
 /*
  * The effect function: the start runs the column's start and, when it succeeds, the beam's, then collects the
  * targets. Each frame takes attachment point 0 of a[0] as the source and, on the first frame, the mean of the
- * attachment points of the b slots (kept in the beam) as the second point; runs the column from frame 0 (between
- * attachment points 1 and 0 of a[0]) and the beam from frame 0x1E; ends the column on frame 0x6E, pushes the beam's
+ * attachment points of the b slots (kept in the beam) as the second point. Runs the column from frame 0 (between
+ * attachment points 1 and 0 of a[0]) and the beam from frame 0x1E. Ends the column on frame 0x6E, pushes the beam's
  * stage to 1, 4, 5 and 0xFFFF on frames 0x28, 0x3F, 0x55 and 0x96, and is done on frame 0xC8.
  */
 s32 _unresolved(void* arg, s32 cmd)

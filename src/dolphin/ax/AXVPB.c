@@ -8,7 +8,7 @@ static unsigned long __AXSrcCycles[5] = { 0x00000DF8, 0x00000F78, 0x000014B8,
                                           0x000019F8, 0x000019F8 };
 
 // DSP cycles of the mixer, selected by mixerCtrl. Bits 0..3 (L, R, S, delta)
-// index entries 0..15; the Aux A field (bits 4..8) and the Aux B field
+// index entries 0..15. The Aux A field (bits 4..8) and the Aux B field
 // (bits 9..13) each index entries 16..47 (L, R, delta, S, delta S).
 static unsigned long __AXMixCycles[48] = {
     0x00000000, 0x000002F8, 0x000002F8, 0x000005BE, 0x000002F8, 0x000005F0,

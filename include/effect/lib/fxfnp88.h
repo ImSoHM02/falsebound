@@ -4,8 +4,8 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * z088's path funnel (the first part of its work area, +0x30C of the controller, 0x254 bytes; src/effect/lib/funnel/
- * fx_fnp_init_z088.inc): the z068 family's funnel (FxFnPInitWork in fx_fnp_init_p1.inc) with another head: the frame and
- * stage counters sit at +0x44, the second mask's attachment points at +0x54, three of the first target's attachment
+ * fx_fnp_init_z088.inc): the z068 family's funnel (FxFnPInitWork in fx_fnp_init_p1.inc) with another head: the frame
+ * and stage counters sit at +0x44, the second mask's attachment points at +0x54, three of the first target's attachment
  * points at +0xEC, and everything from the band settings on is 0x2C further on. Fields named from the start and the
  * update (fx_fnp_update_z088).
  */

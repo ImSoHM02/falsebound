@@ -1,10 +1,10 @@
 /*
- * Draws the flares of the z257 family (FxFlareWorkC: the count and the blend mode are work fields, eight more bytes before the
- * phase rate) as fx_flare_draw does the ten of FxFlareWork: textured screen-space quads round the projected position of `s->pos` (the
- * screen copy of the first target's model is the texture). Quad i is the rectangle of half size
- * (grow_x, grow_y) * progress / 0x4000 round the point, shifted against the point's offset from the screen
- * centre and wobbled by two sines of the phase (which advances by 0x3583 and 0x5583 per quad), then clamped to the
- * screen. Two more prims are set up and never drawn.
+ * Draws the flares of the z257 family (FxFlareWorkC: the count and the blend mode are work fields, eight more bytes
+ * before the phase rate) as fx_flare_draw does the ten of FxFlareWork: textured screen-space quads round the projected
+ * position of `s->pos` (the screen copy of the first target's model is the texture). Quad i is the rectangle of half
+ * size (grow_x, grow_y) * progress / 0x4000 round the point, shifted against the point's offset from the screen centre
+ * and wobbled by two sines of the phase (which advances by 0x3583 and 0x5583 per quad), then clamped to the screen. Two
+ * more prims are set up and never drawn.
  */
 static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s)
 {

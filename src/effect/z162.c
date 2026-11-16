@@ -1,15 +1,16 @@
-/* Effect module z162: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z162 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
-/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). */
+/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
 #endif
 
 #include "effect/lib/pool_head_a.inc"
 
-/* fx_flash_step is not called in z162; the original module carried the library body (its uv templates and 240.0 sit
+/* fx_flash_step is not called in z162. The original module carried the library body (its uv templates and 240.0 sit
  * in the pool after the common prefix, before fx_shards_step's literals) and the linker stripped it. */
 #include "effect/lib/prim/fx_flash_step.inc"
 #include "effect/lib/debris/fx_shards_step.inc" /* @text 0x7E0 */

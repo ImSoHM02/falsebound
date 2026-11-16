@@ -70,7 +70,8 @@ typedef struct FxGridScratch {
     /* 0x1E18 */ u8 alpha[24][16];
 } FxGridScratch;
 
-/* b012 family: the motes' and sprites' views of the grid effect's work area (see fx_motes64_place, fx_sprites64_draw). */
+/* b012 family: the motes' and sprites' views of the grid effect's work area (see fx_motes64_place,
+ * fx_sprites64_draw). */
 typedef struct FxMotes64Host {
     /* 0x00 */ u8 pad0[0x38];
     /* 0x38 */ Vec src;

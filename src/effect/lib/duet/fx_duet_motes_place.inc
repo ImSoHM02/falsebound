@@ -1,8 +1,8 @@
 /*
  * Places the 64 motes of every shot of the duet family: mote j of shot i drifts out of the point where it (re)started
  * (the shot's start point) on a sphere whose radius follows sin(progress); kind-1 motes also rise by mb_rise over their
- * progress. Their size follows sin(progress) and a wobble, their alpha fades over the second half. The angle seeds run on
- * through all the motes of all the shots.
+ * progress. Their size follows sin(progress) and a wobble, their alpha fades over the second half. The angle seeds run
+ * on through all the motes of all the shots.
  */
 static void fx_duet_motes_place(FxWaveCtl* ctl, FxDuetWork* w, FxDuetScratch* sc)
 {

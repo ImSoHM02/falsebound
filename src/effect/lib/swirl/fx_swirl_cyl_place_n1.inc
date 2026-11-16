@@ -1,6 +1,6 @@
 /*
  * Places the two cylinders of b117's swirl (FxSwirl4Work): 17 rings of 13 points each (a full turn in 12 steps), the
- * ring j at the height base + span * j / 16; the radii are the family's (cr + wob * sin(angle) for the outer cylinder,
+ * ring j at the height base + span * j / 16. The radii are the family's (cr + wob * sin(angle) for the outer cylinder,
  * cr + 0.7 * wob * cos(angle) for the inner one) plus kx * (1 - cos(j * phase / 16)), a flare towards the far end.
  */
 static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch* s)

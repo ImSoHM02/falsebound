@@ -2,10 +2,10 @@
  * One frame of the surge effects (b132; FxSurgeWork): takes the end points, places and draws the streak (until stage
  * 0xFFFE), the sparks, the pulses and the bursts on a scratch area on the stack, lights the scene from the source and
  * the target on alternate frames (the light rises while bursts restart and falls once they stop) and advances the
- * state. A spark moves by `rate` (plus rate_f times the frame for the first kind); one that runs past the end restarts
+ * state. A spark moves by `rate` (plus rate_f times the frame for the first kind). One that runs past the end restarts
  * at the source (as the second kind from stage 0xFFFE) or, from stage 0xFFFF, stops. Once the pulses have arrived the
  * bursts run: each one's ring and strips advance and, while the stage is below 0xFFFE, restart at the target with a new
- * seed when the last ring sprite is through; afterwards they stop at the end. The part is over (stage 0x10000) when the
+ * seed when the last ring sprite is through. Afterwards they stop at the end. The part is over (stage 0x10000) when the
  * sparks and all 0x540 burst elements have stopped.
  */
 struct FxStreak1Work;

@@ -5,8 +5,8 @@
  *
  * The "burst" effects of the b091 family (b091, b093, b110, b147; src/effect/lib/burst): three parts that run side by
  * side. Part P (FxBurstP, at +0x30C of the controller) flies 192 glow motes from up to four start points to the
- * target in as many lines; part Q (FxBurstQ, at +0x21C4) is the b004 family's part B again at other sizes (expanding
- * rings, 192 spark pairs and a group of 32 progress counters that nothing draws); part R is the 256 + 256 mote
+ * target in as many lines. Part Q (FxBurstQ, at +0x21C4) is the b004 family's part B again at other sizes (expanding
+ * rings, 192 spark pairs and a group of 32 progress counters that nothing draws). Part R is the 256 + 256 mote
  * cloud of fxdual256.h (at +0x29BC). Each part keeps a stage counter (0xFFFF starts the fade-out, 0x10000 means
  * over), a frame counter and a light that fades in and out.
  */
@@ -118,8 +118,8 @@ typedef struct FxBurstQScratch {
 
 /*
  * Part P of b110 (FxBurstP2, at +0x30C; part Q follows at +0x1954): part P of the b091 family cut to 128 motes on two
- * fixed lines, plus 64 small spray motes (two lines as well, two kinds: kind 1 is set when a mote restarts after stage 2)
- * that rise and fall on a sine round their start point, with their own rate, sizes, colours and light.
+ * fixed lines, plus 64 small spray motes (two lines as well, two kinds: kind 1 is set when a mote restarts after stage
+ * 2) that rise and fall on a sine round their start point, with their own rate, sizes, colours and light.
  */
 typedef struct FxBurstP2 {
     /* 0x000 */ GameTexBuf* tex[3];  /* big glow, small glow, spray glow */

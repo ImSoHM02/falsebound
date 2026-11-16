@@ -30,7 +30,7 @@
  * funnel part (fx_fnfl_update, work area at +0x30C) and the flare part behind it (+0x1114, FxFlareWork). The start
  * runs the flare init, then the funnel init. Each frame updates the end points, runs the flares from frame 10 (their
  * alphas: the fade times the quad's alpha, dimmed over the last quarter of its progress), the funnel from frame 10 (its
- * path point is the first target's slot 1, a second one slot 2), and pushes the funnel's stage with the frame; the
+ * path point is the first target's slot 1, a second one slot 2), and pushes the funnel's stage with the frame. The
  * flares' fade-out starts at frame 0x8C.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)

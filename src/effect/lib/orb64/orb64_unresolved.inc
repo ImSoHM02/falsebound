@@ -2,7 +2,7 @@
  * The effect function of the double orb ring modules z276 and z278. The start loads the textures (the halo state
  * first, then the rings). Each frame it takes the first attachment point of the first target mask and the mean of
  * the attachment points of the second one (taken on the first frame), turns them into the direction scaled by
- * t / 65536, and runs the update; from frame 0x1E the effect is allowed to end (the rings stop restarting) and it
+ * t / 65536, and runs the update. From frame 0x1E the effect is allowed to end (the rings stop restarting) and it
  * finishes after 0x38 frames, or when the stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)

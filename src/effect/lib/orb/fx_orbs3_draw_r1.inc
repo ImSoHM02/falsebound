@@ -1,7 +1,7 @@
 /* Same code as fx_orbs3_draw, with other field offsets and constants. */
 /*
  * Draws the 128 orbs of the two-layer orb effect (FxOrbs3Work / FxOrbs3Scratch) while their progress is inside
- * (0, 0x4000). Every live orb is moved to view space; the first layer (alpha1) is a square of the orb's size in
+ * (0, 0x4000). Every live orb is moved to view space. The first layer (alpha1) is a square of the orb's size in
  * the work colour, drawn with one of two prims (even and odd orbs), the second layer (alpha2, odd orbs only) is a
  * square of 1.5 times the size in the second colour scaled by its alpha. Each square is turned by an angle that
  * depends on the orb number and the frame, and sorted by depth minus the size. `view3d` supplies the view

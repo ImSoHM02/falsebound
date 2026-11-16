@@ -138,8 +138,8 @@ typedef struct FxMcWork {
 /* fx_mc_init (lib/mb/fx_mc_init.inc) has no prototype here: the modules declare it after their .init pragma, since it
  * is compiled after _unresolved in .init (CodeWarrior binds a function's section at its first declaration). */
 
-/* The per-frame scratch of the update: the beam length, the position of the first band, the origin of the shell (+0x124),
- * then whatever the swarm and band bodies put in it (the callees see it through their own types). */
+/* The per-frame scratch of the update: the beam length, the position of the first band, the origin of the shell
+ * (+0x124), then whatever the swarm and band bodies put in it (the callees see it through their own types). */
 typedef struct FxMbScratch {
     /* 0x000 */ f32 len;
     /* 0x004 */ Vec pos;

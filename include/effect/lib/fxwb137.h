@@ -178,7 +178,7 @@ typedef struct FxWaveB137Scratch {
             /* 0x24 */ f32 k24;
         } r0;
 #ifdef TARGET_PC
-        u8 all[0x5DB8]; /* PC: fx_wave_twist12_b137 and fx_arc_draw_b137 take the b018 FxWaveScratch view (0x5DB8 bytes) */
+        u8 all[0x5DB8]; /* PC: room for b018's FxWaveScratch view (fx_wave_twist12_b137, fx_arc_draw_b137) */
 #else
         u8 all[0x47D0];
 #endif

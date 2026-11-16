@@ -1,6 +1,6 @@
 /*
  * Draws z121's first ring set (fx_vz121_rings_place; fx_orbs100_draw for 16 rings of 8 orbs): ring i is drawn while
- * its progress is inside (0, 0x4000), with the ring's alpha and col16; every orb is moved to view space and drawn as
+ * its progress is inside (0, 0x4000), with the ring's alpha and col16. Every orb is moved to view space and drawn as
  * a square of its stored size turned by 0x1850 per orb number (rows continue by 3, 0x850 per number modulo 3),
  * sorted by depth. The blend mode is the work's +0x70 unless it is -1. The original adds an angle base that nothing
  * sets (as in fx_orbs100_draw); this C uses 0.

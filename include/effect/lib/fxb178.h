@@ -52,7 +52,7 @@ typedef struct B178Work {
     /* 0x0108 */ u8 k108[4];
     /* 0x010C */ u8 k10c;
     /* 0x010D */ u8 pad10D[3];
-    /* 0x0110 */ s32 level;                /* 0..0x4000 from stage 10; back to 0 at stage 0xFFFF, then the stage is 0x10000 */
+    /* 0x0110 */ s32 level;                /* 0..0x4000 from stage 10; back to 0 at stage 0xFFFF, then stage 0x10000 */
     /* 0x0114 */ Vec field[30][30];       /* field sprite positions (relative to the target) */
     /* 0x2B44 */ f32 fsize[30][30];
     /* 0x3954 */ s32 fphase[30][30];

@@ -1,6 +1,6 @@
 /*
  * Draws the eight model shells of a funnel (fx_funnel_orbs placed the sparks, fx_model matrices built by the
- * builder): like fx_model8_draw with the grids at +0x4BC / +0x714 and the matrices at +0x2DC; every quad is
+ * builder): like fx_model8_draw with the grids at +0x4BC / +0x714 and the matrices at +0x2DC. Every quad is
  * drawn at depth 0.
  */
 static void fx_fnscreen_draw(void* unused, FxFnScreenDrawWork* w, FxFnScreenScratch* s)

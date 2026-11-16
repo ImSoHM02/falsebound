@@ -1,16 +1,16 @@
 /*
- * Parameters of the burst modules (b091 family): BST_INIT_P, BST_INIT_Q and BST_INIT_R (the module's three init bodies),
- * BST_UPD_P and BST_UPD_Q (the update bodies of parts P and Q), BST_ATT_A (attachment id of the first target mask),
- * BST_ATT3 (defined: the effect uses three attachment points, ids BST_ATT_A, BST_ATT_B, BST_ATT_C, and hands points 1 and
- * 2 to parts R and P), BST_T_R, BST_T_P1, BST_T_P2 and BST_T_Q (the frames at which part R's stage is pushed to 0xFFFF,
- * part P's to 2 and 0xFFFF, and part Q's to 0xFFFF), BST_DONE_P (defined: the effect is over when part P is, else when
- * part Q is).
+ * Parameters of the burst modules (b091 family): BST_INIT_P, BST_INIT_Q and BST_INIT_R (the module's three init
+ * bodies), BST_UPD_P and BST_UPD_Q (the update bodies of parts P and Q), BST_ATT_A (attachment id of the first target
+ * mask), BST_ATT3 (defined: the effect uses three attachment points, ids BST_ATT_A, BST_ATT_B, BST_ATT_C, and hands
+ * points 1 and 2 to parts R and P), BST_T_R, BST_T_P1, BST_T_P2 and BST_T_Q (the frames at which part R's stage is
+ * pushed to 0xFFFF, part P's to 2 and 0xFFFF, and part Q's to 0xFFFF), BST_DONE_P (defined: the effect is over when
+ * part P is, else when part Q is).
  */
 /*
  * The effect function of the burst modules: the controller with the two end points and the three parts: P (FxBurstP,
  * +0x30C), Q (FxBurstQ, after P) and R (FxDual256Work, after Q). The start runs the three inits (their results are
  * ignored). Each frame updates the end points, runs part R and part P from the start, part Q once part P has reached
- * stage 4, and pushes the stages on at fixed frames; it ends when the last part is over, or after frame 250.
+ * stage 4, and pushes the stages on at fixed frames. It ends when the last part is over, or after frame 250.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

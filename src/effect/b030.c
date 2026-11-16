@@ -1,4 +1,4 @@
-/* Effect module b030: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b030 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -36,8 +36,8 @@
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /* @text 0x30 _unresolved (size 0x434) */
 
-/* The module's own starts (fx_wave_init_b_p4 at @text 0x464, fx_trail_init_b030 at @text 0xBE0) are compiled after _unresolved:
- * their new literals end the pool. */
+/* The module's own starts (fx_wave_init_b_p4 at @text 0x464, fx_trail_init_b030 at @text 0xBE0) are compiled after
+ * _unresolved: their new literals end the pool. */
 #define FXTI_NAME fx_trail_init_b030
 #define FXTI_SPREAD 0x5000
 #define FXTI_BASE 0x400

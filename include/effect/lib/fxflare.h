@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The "flare" part of the stream burst modules b048 and its family (src/effect/lib/flare): ten flat quads that
- * follow the screen position of the first target. Each quad is a rectangle round the projected point; its size grows
+ * follow the screen position of the first target. Each quad is a rectangle round the projected point. Its size grows
  * with its progress (0..0x4000), its corners wobble on two sines and it is shifted by a fraction of the point's
  * distance from the screen centre (a parallax). FxFlareWork is the part's work area (at +0xD2C of the burst's
  * controller, behind the stream work area at +0x30C), FxFlareScratch the per-frame scratch (the position and the ten
@@ -45,7 +45,8 @@ typedef struct FxFlareWork {
     /* 0xB0 */ s32 fade;
 } FxFlareWork; /* size 0xB4 */
 
-/* The flare work area of z257 and z269: a count and a blend mode before the phase rate (everything from there on sits 8 bytes later). */
+/* The flare work area of z257 and z269: a count and a blend mode before the phase rate (everything from there on sits 8
+ * bytes later). */
 typedef struct FxFlareWorkC {
     /* 0x00 */ GameTexBuf* tex;
     /* 0x04 */ u8 pad4[8];
@@ -90,11 +91,12 @@ typedef struct FxProjSlot24 {
 typedef struct FxFlareScratch {
     /* 0x00 */ Vec pos;       /* world position of the flares */
     /* 0x0C */ u8 alpha[10];
-    /* 0x16 */ u8 pad16[0x90 - 0x16]; /* the effect function's local is 0x90 bytes (its frame says so); only the first 0x16 are used */
+    /* 0x16 */ u8 pad16[0x90 - 0x16]; /* the effect function's local is 0x90 bytes; only the first 0x16 are used */
 } FxFlareScratch;
 
-/* fx_flare_init (b048), fx_flare_init_p1 (b096), fx_flare_init_p2 (b151) and fx_flare_init_p7 (z270) are declared by their modules after the
- * .init pragma: CodeWarrior binds a function's section at its first declaration, and they follow _unresolved in .init. */
+/* fx_flare_init (b048), fx_flare_init_p1 (b096), fx_flare_init_p2 (b151) and fx_flare_init_p7 (z270) are declared by
+ * their modules after the .init pragma: CodeWarrior binds a function's section at its first declaration, and they
+ * follow _unresolved in .init. */
 static void fx_flare_draw(FxWaveHost230* host, FxFlareWork* w, FxFlareScratch* s);
 static void fx_flare_draw_n1(FxWaveHost230* host, FxFlareWorkC* w, FxFlareScratch* s);
 

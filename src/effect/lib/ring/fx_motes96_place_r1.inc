@@ -1,9 +1,9 @@
 /* Same code as fx_motes96_place, with other field offsets and constants. */
 /*
  * Places the 96 motes of the b115 family's burst: like fx_motes128b_place (point on a sphere round the start
- * point, radius `radius` * sin(progress), glow size size_base + sin(progress) * (size_swing + size_wobble * sin(seed)), two alphas
- * that rise and fall over the progress), but a mote at progress 0 restarts at the work area's source point and the
- * first alpha fades out at 0x3200 (down to 0 over 3584 steps).
+ * point, radius `radius` * sin(progress), glow size size_base + sin(progress) * (size_swing + size_wobble * sin(seed)),
+ * two alphas that rise and fall over the progress), but a mote at progress 0 restarts at the work area's source point
+ * and the first alpha fades out at 0x3200 (down to 0 over 3584 steps).
  */
 typedef struct FxMotes96PlaceR1Work {
     /* 0x000 */ u8 pad0[0xD4];

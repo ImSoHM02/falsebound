@@ -1,7 +1,8 @@
-/* Effect module b059: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b059 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). */
+/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
 #endif
@@ -49,7 +50,7 @@ typedef struct B059Work {
 /*
  * The work area comes in as a byte pointer that the function reuses as the cursor of the noise
  * table (the original keeps the parameter and its B059Work view in two registers, memset gets the
- * parameter); the colour tables are writable statics (include/effect/effect.h).
+ * parameter). The colour tables are writable statics (include/effect/effect.h).
  */
 s32 _unresolved(u8* np, s32 cmd)
 {

@@ -2,7 +2,7 @@
  * The per-frame camera shake of an effect (a `static inline` helper of the original, inlined into _unresolved):
  * every other frame it moves the saved camera eye and interest point up or down by `amp` (shrunk by `factor`
  * every second frame), and puts the saved pose back on the last frame. Modules whose _unresolved has the shake
- * written out (b111) keep the shifted point in a function-scope local; in the modules that include this file the
+ * written out (b111) keep the shifted point in a function-scope local. In the modules that include this file the
  * point is the helper's local, allocated when the helper is inlined (below the light helper's locals in the frame).
  */
 static inline void fx_cam_shake_step(FxCamShake* s)

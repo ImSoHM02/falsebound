@@ -1,4 +1,4 @@
-/* Effect module z094: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z094 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
@@ -31,9 +31,9 @@ static s32 fx_collect_targets_2_z094(void* arg, s32 cmd);
 
 /*
  * z094: twelve shots from the first target's attachment points 0..11 (joint sets 0x39..0x47) fly to the targets in turn
- * (shot i to target i % the target count, staggered per round of targets), from frame 0x28; the impact (stage 5) from
- * frame 0x58 draws the spark pairs and motes at every target, the fade-out starts at 0xAA. The camera shakes up and down
- * from frame 0x5A to 0xB4 (amplitude 3, falling to 0 over the last 30 frames) round the pose saved at the start.
+ * (shot i to target i % the target count, staggered per round of targets), from frame 0x28. The impact (stage 5) from
+ * frame 0x58 draws the spark pairs and motes at every target, the fade-out starts at 0xAA. The camera shakes up and
+ * down from frame 0x5A to 0xB4 (amplitude 3, falling to 0 over the last 30 frames) round the pose saved at the start.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

@@ -1,7 +1,7 @@
 /*
  * Places the 256 sparks of a swarm: spark i lies on a sphere-like shell of radius radius_grow * sin(progress), at
  * angles that advance by fixed steps per spark, lifted by a wobble of the progress, and is moved to its own
- * origin (reset to the effect position while the progress is 0 or less); its glow size and its alpha follow
+ * origin (reset to the effect position while the progress is 0 or less). Its glow size and its alpha follow
  * the progress.
  */
 typedef struct FxSwarm256Work {

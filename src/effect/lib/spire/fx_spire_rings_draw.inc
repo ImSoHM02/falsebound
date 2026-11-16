@@ -1,6 +1,6 @@
 /*
- * Draws the two flat rings of the spire effects (placed by fx_rings2x2_place: two circles of 17 points each) round their
- * centres, which are moved to view space: the inner disc as a fan of eight double triangles from the centre (the
+ * Draws the two flat rings of the spire effects (placed by fx_rings2x2_place: two circles of 17 points each) round
+ * their centres, which are moved to view space: the inner disc as a fan of eight double triangles from the centre (the
  * first colour in the middle, the second at the rim) and the band between the two circles as sixteen quads that fade
  * out towards the outer circle. Each quad is drawn 2 * radius units nearer.
  */

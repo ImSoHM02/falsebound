@@ -1,7 +1,7 @@
 /*
  * The 9 points of the funnel's axis: start = a + dir * sweep_start / 16384
  * (sweep_start clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
- * (sweep_end - sweep_start, clamped the same way) / 16384; point k is start + step * k / 8.
+ * (sweep_end - sweep_start, clamped the same way) / 16384. Point k is start + step * k / 8.
  */
 static void fx_funnel_line(void* unused, FxFnLineWork* w, FxFnLineScratch* s)
 {

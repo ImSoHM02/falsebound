@@ -2,7 +2,7 @@
  * One frame of the two orb rings of an effect (128 orbs each, see the place and draw functions): copies the
  * gathering point into the ring state, places and draws both rings, then advances every orb's progress by
  * `base + rate * frame`. While the effect runs in wrap mode (mode below 0xFFFF) an orb that passes the end
- * (0x4000) starts over and counts a lap; in the other mode the orbs stop at the end, and when all 128 of a
+ * (0x4000) starts over and counts a lap. In the other mode the orbs stop at the end, and when all 128 of a
  * ring have stopped the ring is done. When both are done the mode becomes 0x10000.
  */
 static void fx_orbs_step(FxOrbView* view3d, s32 unused, FxOrbSet* w)

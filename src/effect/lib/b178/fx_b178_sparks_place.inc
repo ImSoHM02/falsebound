@@ -1,5 +1,5 @@
 /*
- * Places b178's 192 sparks: a spark whose progress is 0 restarts at the source; it rises on a spiral round its origin
+ * Places b178's 192 sparks: a spark whose progress is 0 restarts at the source. It rises on a spiral round its origin
  * whose radius shrinks with the progress (srad0 + srad1 sin(remaining), times srad3 for flagged sparks) and turns by
  * `sturn` per frame. Its size follows the remaining progress; its alpha (plus the fading boost sfade) holds until the
  * last 0x2000 and fades out then.

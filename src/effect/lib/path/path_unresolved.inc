@@ -1,14 +1,14 @@
 /*
- * Parameters of the path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body), PTH_UPDATE
- * (its path update body), PTH_T_PATH the first frame of the path update, PTH_T_ORBEND the frame at which the orbs are told
- * to stop, PTH_T_MOVE the frame at which the path starts to move.
+ * Parameters of the path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
+ * PTH_UPDATE (its path update body), PTH_T_PATH the first frame of the path update, PTH_T_ORBEND the frame at which the
+ * orbs are told to stop, PTH_T_MOVE the frame at which the path starts to move.
  */
 /*
  * The effect function of the path stream modules z097 and z149: the controller, the path stream's work area (+0x30C)
  * and the dual orb ring's (+0x46E8, two 128-orb rings, run by fx_orbs_step). The start runs the collect, the path
  * init and, when they work, the orb ring init. Each frame it takes the first attachment point of the first target
  * mask and the second mask's points, turns the first two into the direction scaled by t / 65536, and runs the orb
- * rings from frame 0 and the path from PTH_T_PATH; the stages are pushed on at fixed frames and the effect finishes
+ * rings from frame 0 and the path from PTH_T_PATH. The stages are pushed on at fixed frames and the effect finishes
  * at frame 0x12C or when the path stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)

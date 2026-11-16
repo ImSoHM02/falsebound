@@ -2,11 +2,11 @@
  * One frame of b023's effect (fn_73_14A4; fx_scrmesh_step with b023's parts): follows the source until the effect
  * closes, builds the effect's transform from source and target, takes the nearer end's depth as the sort priority,
  * places and draws the streams, sparks, disc tables, motes, discs and rings, then advances: the 128 motes restart at
- * attachment point i % 2 until the module sets flag_m; the 96 sparks run while the stage is below 4 (wrapping until
+ * attachment point i % 2 until the module sets flag_m. The 96 sparks run while the stage is below 4 (wrapping until
  * stage 1, later only finishing), restart with the second size set while the stage is 4 and run again from stage 5
- * (wrapping until 0xFFFF); the disc progress rises at three rates by stage; from stage 4 the sparks' centre moves
- * along the line (stage 5 when it arrives); the streams wrap until 0xFFFF; from stage 5 the eight discs restart at
- * the second point (ending when all eight are done at 0xFFFF); the rings fade in and out. The spark loop also counts
+ * (wrapping until 0xFFFF). The disc progress rises at three rates by stage. From stage 4 the sparks' centre moves
+ * along the line (stage 5 when it arrives). The streams wrap until 0xFFFF. From stage 5 the eight discs restart at
+ * the second point (ending when all eight are done at 0xFFFF). The rings fade in and out. The spark loop also counts
  * its finished sparks in fin, which nothing tests (fin is reset for the discs).
  */
 static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)

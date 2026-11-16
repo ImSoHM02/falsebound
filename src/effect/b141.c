@@ -1,4 +1,4 @@
-/* Effect module b141: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b141 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -31,7 +31,7 @@ static s32 fx_dp1b_init(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w);
 /*
  * The effect function of b141: the controller with the two end points, the single-stream double path's work area
  * (FxDP1Work, 0x2BDC bytes at +0x30C) and the second state with its two 128-mote clouds (FxDP1bWork). The second
- * state runs from the start, the double path joins at frame 0x6E; the second state is told to stop then, the double
+ * state runs from the start, the double path joins at frame 0x6E. The second state is told to stop then, the double
  * path at frame 0x94 (stage 1) and 0x98 (stage 0xFFFF). The effect is over when the double path is.
  */
 typedef struct FxB141Work {

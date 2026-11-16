@@ -1,7 +1,7 @@
 /*
- * Draws the glow at the tip of the spire (the point and size that fx_motes128c_place stored after its 128 sprites) while
- * its alpha is not zero: a larger rectangle in the second colour with the second blend mode from stage 3 on, and the
- * rectangle itself in the first colour. Both use the fourth texture.
+ * Draws the glow at the tip of the spire (the point and size that fx_motes128c_place stored after its 128 sprites)
+ * while its alpha is not zero: a larger rectangle in the second colour with the second blend mode from stage 3 on, and
+ * the rectangle itself in the first colour. Both use the fourth texture.
  */
 static void fx_spire_tip_draw(FxWaveHost230* host, FxSpire* w, FxSpireScratch* s)
 {

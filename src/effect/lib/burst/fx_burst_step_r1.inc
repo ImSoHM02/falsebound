@@ -4,7 +4,7 @@
  * bursts fire when the frame counter reaches their trigger frame: each
  * takes the position of its target model (offset by off_x/off_z, on the
  * ground) and, in the ring variant (mode 2), starts three expanding rings
- * and 30 or 60 sparks; in the other variant only sparks of another kind.
+ * and 30 or 60 sparks. In the other variant only sparks of another kind.
  * The sparks leave in a fan from -90 degrees in 6 degree steps with random
  * speeds. Afterwards both pools (100 sprites, 9 rings) are stepped and
  * drawn. Returns 0 for hidden sprite types, else 1.

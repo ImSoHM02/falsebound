@@ -1,7 +1,7 @@
 /*
  * Draws z121's 16 cylinders (fx_cyls16_place_r2; fx_cyls16_draw without the prim_set_flag_bits call): each of the 8
  * sides is a textured quad between two columns, the texture spread once round the cylinder, all four vertices in
- * cyl_col with the cylinder's alpha; each quad is submitted twice, the second time at sort key 0.
+ * cyl_col with the cylinder's alpha. Each quad is submitted twice, the second time at sort key 0.
  */
 static void fx_vz121_cyls_draw(FxOrbView* view3d, FxVz121Work* w, FxVz121Scratch* s)
 {

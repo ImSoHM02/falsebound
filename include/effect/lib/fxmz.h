@@ -106,7 +106,7 @@ typedef struct FxMzWork {
 } FxMzWork; /* size 0xD00 */
 
 /* The per-frame scratch of the update: the origin of the shell at +0xE4, whatever the place and draw bodies put in it
- * (the callees see it through their own types); the stream tables end at 0x15D4. */
+ * (the callees see it through their own types). The stream tables end at 0x15D4. */
 typedef struct FxMzScratch {
     /* 0x000 */ u8 pad0[4];
     /* 0x004 */ Vec pos;

@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of falling sparks (FxRktSpark, 0x20 bytes): each frame vel.y drops by grav / 100 and the
- * spark moves by vel; unless flag 0x02 is set it stops at the ground (y = 0) and with flag 0x01 bounces back with
+ * spark moves by vel. Unless flag 0x02 is set it stops at the ground (y = 0) and with flag 0x01 bounces back with
  * 0.7 of its speed. Each spark is drawn as a textured line strip through its next, current and previous position,
  * yellow at the head fading to dark red at the tail. The line width is the first entry's `width`; the strips are
  * submitted between two cursor marks of the prim buffer. The two colours are assigned from compound literals.

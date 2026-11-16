@@ -2,7 +2,7 @@
  * Moves and draws a pool of flat rings (FxRing, 0x58 bytes each). Each ring
  * grows (inner/outer radius by their rates), moves and turns (pos/rot by their
  * rates), then is drawn as 4 * segs textured quads, each a ring segment on
- * the XZ plane between the inner and outer radius; the texture runs once
+ * the XZ plane between the inner and outer radius. The texture runs once
  * round the ring in steps of du. It fades out over its last 8 frames unless
  * flag 0x40 is set; flag 0x01 turns the prim's screen-copy flag (0x40000) on.
  */

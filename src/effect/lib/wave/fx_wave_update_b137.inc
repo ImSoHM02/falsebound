@@ -2,7 +2,8 @@
  * One frame of b137's wave part (fn_138_1530): fx_wave_update for twelve rings with b137's parts (the sprite place
  * fn_138_2160 and the arc draw fn_138_2584 instead of the ring points and the ring draw). The rings' life wraps
  * (life - step) instead of restarting at 0; a ring turns its field on when its life first passes 0x4000, and its helix
- * on the next time; at the end only the rings and the fields are counted (finished == 2), the helices stop by themselves.
+ * on the next time. At the end only the rings and the fields are counted (finished == 2), the helices stop by
+ * themselves.
  */
 static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
 {

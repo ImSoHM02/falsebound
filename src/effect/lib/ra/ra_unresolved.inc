@@ -5,7 +5,7 @@
  * start collects the targets and starts the three parts (each only while the previous ones succeeded). Each frame
  * takes the first target's attachment points (0 as the source, 1 for the second part's second origin, 1..5 for the
  * sparks) and the second mask's points as the funnel's path, runs the funnel, the sparks and the second part, and
- * pushes the stages with the frame number (the second part restarts at frame 0x94); it stops after 0x118 frames or
+ * pushes the stages with the frame number (the second part restarts at frame 0x94). It stops after 0x118 frames or
  * when the funnel is over.
  */
 /* The starts follow _unresolved in .init: no prototype above the module's .init pragma (it would put them in .text). */

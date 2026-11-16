@@ -1,6 +1,6 @@
 /*
  * Draws the five glowing helices of the rite (fx_rite_h_place) whose progress is above 0: the helix centre is
- * moved to view space; two bands of 24 quads between the three radii, the first from nothing outside to
+ * moved to view space. Two bands of 24 quads between the three radii, the first from nothing outside to
  * colour A (with the helix alpha) inside, the second from colour A to nothing. The depth is biased by 1.
  */
 static void fx_rite_h_draw(FxWaveHost230* host, FxRiteWork* w, FxRiteScratch* s)

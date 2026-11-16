@@ -1,6 +1,6 @@
 /*
  * Start state of z121's vortex (fx_vortex_init with six textures and the chain counters): loads the textures (5 when
- * one is missing, else 0), resets the effect scale and sets the constants of the parts; the progress counters of
+ * one is missing, else 0), resets the effect scale and sets the constants of the parts. The progress counters of
  * every ring set start spread over one cycle behind 0 (-i * 0x4000 / count).
  */
 static s32 fx_vz121_init(FxWaveCtl* ctl, s32 unused, FxVz121Work* w)

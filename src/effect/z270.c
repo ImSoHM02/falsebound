@@ -1,4 +1,4 @@
-/* Effect module z270: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z270 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -33,7 +33,7 @@
  * initialised and then only gets the target mask (its draw is not in the module). The start collects the targets,
  * runs the flare init and the burst init. Each frame it takes the first target's attachment point, the attachment
  * points of the second mask's models and the first of them as the second point, turns the two into the direction
- * scaled by t / 65536, runs the burst from frame 10 and pushes its stages on at fixed frames; the effect finishes
+ * scaled by t / 65536, runs the burst from frame 10 and pushes its stages on at fixed frames. The effect finishes
  * when the burst stage reaches 0x10000 and gives up after 180 frames.
  */
 /* After the .init pragma: the flare start follows _unresolved in .init (fxflare.h). */

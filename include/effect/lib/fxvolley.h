@@ -6,7 +6,7 @@
  * The volley family (b128, b123; src/effect/lib/volley): up to 12 shots that fly from attachment points of the first
  * target to the second target, one after the other. Each shot has its own aim matrix (the controller's matrix built
  * from the shot's start point and the angles of the line to the target), a glowing two-ring disc that rises on an arc
- * and widens when it lands, and a trail of 32 sprites drawn in the shot's own frame; the impact adds a burst of 128
+ * and widens when it lands, and a trail of 32 sprites drawn in the shot's own frame. The impact adds a burst of 128
  * spark pairs, 96 two-layer orbs (the shared fx_pairs128_draw, fx_motes96_place and fx_orbs3_draw bodies) and a
  * point light. FxVolleyWork is the effect's work area (+0x30C of the controller), FxVolleyScratch the per-frame
  * scratch of fx_volley_step.

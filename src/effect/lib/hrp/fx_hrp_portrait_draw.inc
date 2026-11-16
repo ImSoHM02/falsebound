@@ -2,7 +2,7 @@
  * The picture of effect z168 (z008's fx_bgd_portrait_draw with row 0 of the id table): each of the three Harpie
  * Ladies of the first target mask (model ids 0x367, 0x368, 0x369) is drawn once with its own camera into a third of
  * the screen (0x368 the left, 0x367 the middle, 0x369 the right third), lit by a white point light at the eye, posed at
- * frame 22 (0x368: 22.2) of animation set 0; then the screen is copied into texture slot 3 and cleared.
+ * frame 22 (0x368: 22.2) of animation set 0. Then the screen is copied into texture slot 3 and cleared.
  */
 static void fx_hrp_portrait_draw(void)
 {

@@ -2,7 +2,7 @@
  * Places the two bands of a two-band effect: band j has its origin at the effect centre (the second one at
  * the end point), and two circles of 17 points whose radii come from the band radius and progress (the second
  * circle scaled by `outer_scale`, both by `amp`; the circle sizes are turned by `ph` on odd frames), as sine and
- * cosine tables; the second circle's radius is also kept for the depth bias.
+ * cosine tables. The second circle's radius is also kept for the depth bias.
  */
 typedef struct FxBand2Work {
     /* 0x000 */ u8 pad0[0x20];

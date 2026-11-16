@@ -1,7 +1,7 @@
 /*
  * Draws the three burst rings of part A of the b007 family (fx_rings3_draw for ten beams of 24 points): a textured
  * square per point whose progress is inside (0, 0x4000), turned by an angle of the point's running number (rings 0 and
- * 1 add their own spin); the third ring skips points with alpha 0 and scales its colour by the alpha over its maximum.
+ * 1 add their own spin). The third ring skips points with alpha 0 and scales its colour by the alpha over its maximum.
  */
 
 /*

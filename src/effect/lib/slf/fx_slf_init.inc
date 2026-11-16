@@ -2,7 +2,7 @@
  * Start state of the Slifer effects (z163, z181; fn_35_708 / fn_38_708): loads four textures (the result is 5 when
  * one is missing, else 0), sets the scale of the controller and fills the sets: the progress of item i of a set of
  * n is i * -(lag * 0x4000 / n + 0x4000) / n for the orbiting sprites, streams and strands (each set starts spread
- * over more than one turn) and -i * 0x4000 / 10 for the discs; the lap counters are 0, and the rest are the effect's
+ * over more than one turn) and -i * 0x4000 / 10 for the discs. The lap counters are 0, and the rest are the effect's
  * own constants (rates, sizes, colours, texture windows) and the light (off, slot 3, type 4). z181 differs only in
  * the sizes below.
  */

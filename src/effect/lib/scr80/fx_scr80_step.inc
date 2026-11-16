@@ -3,10 +3,10 @@
  * points are moved to the host's (the source only while the effect is open), the transform is aimed along the line
  * and kept in the work area, the parts are placed and drawn on the stack scratch (orbit shell, disc tables, wave pair,
  * helix, the two swarms and the model shells; then the disc, helix, orbit, swarm, sparks, screen copy and the mesh
- * band, all between two gfx_queue_tex_capture calls of slot 3), and the point light at the trail head is lit. The light's phase
- * becomes 1 from stage 4 and at once 2 while the stage is below 0xFFFF (an original slip: the light only ever fades,
- * from level 0, so it stays dark). Then the progress of every part advances as in fx_scrmesh_step (80 bands instead
- * of 64). (The final test `done == 2` can never be true, as in the b032 family.)
+ * band, all between two gfx_queue_tex_capture calls of slot 3), and the point light at the trail head is lit. The
+ * light's phase becomes 1 from stage 4 and at once 2 while the stage is below 0xFFFF (an original slip: the light only
+ * ever fades, from level 0, so it stays dark). Then the progress of every part advances as in fx_scrmesh_step (80 bands
+ * instead of 64). (The final test `done == 2` can never be true, as in the b032 family.)
  */
 struct FxOrbit64bPlaceR2Work;
 struct FxOrbit64bPlaceR2Scratch;

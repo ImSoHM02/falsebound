@@ -4,7 +4,7 @@
  * Cross-section of the wave ring: 33 points round a circle (angle step
  * 0x800, shifted by phase2 on odd frames). With the progress t (0..0x4000)
  * the outer radius is ka * t / 16384 and the inner one that plus kb * t /
- * 16384; the tables hold radius * sin / radius * cos of each angle. The
+ * 16384. The tables hold radius * sin / radius * cos of each angle. The
  * alpha follows t: ramps up over the first half, down over the second.
  */
 typedef struct FxWaveShapeN1R1Work {

@@ -1,7 +1,7 @@
 /*
- * The 13-point variant of fx_band2b_place_r2 at other offsets (z299, z257): both circles have 13 points (a full turn in 12 steps).
- * A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10 form).
- * The position is copied from the work area's +0x14 (fx_band2b_place_r2 copies the scratch's).
+ * The 13-point variant of fx_band2b_place_r2 at other offsets (z299, z257): both circles have 13 points (a full turn in
+ * 12 steps). A library body for N items instantiated with N = 1 (the [1] arrays; the slf discs bodies are the N = 10
+ * form). The position is copied from the work area's +0x14 (fx_band2b_place_r2 copies the scratch's).
  */
 typedef struct FxBand2bPlaceR2R3Work {
     /* 0x000 */ u8 pad0[0x14];

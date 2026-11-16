@@ -1,4 +1,4 @@
-/* Effect module z042: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z042 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxslf.h>
@@ -7,7 +7,7 @@
  * Effect module z042 (the special attack of Aqua Madoor, Kairyu-Shin and Octoberser): the camera is moved to a fixed
  * place beside the field (mirrored when the source stands on the negative z side), a water surface and a sloping sheet
  * of water rise, sprays of drops circle on the sheet, and at stage 5 a screen-space wall of water with rising drops
- * flashes over the screen; the camera goes back when the effect ends.
+ * flashes over the screen. The camera goes back when the effect ends.
  *
  * The work area (FxZ042Work, +0x30C of the controller FxSlfCtl) and the update's scratch (FxZ042Scratch) are built at
  * run time (not file images). Only the fields the module's own bodies use are named; the shared body
@@ -285,11 +285,11 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 }
 /* @text 0x1434 */
 /*
- * One frame of z042: the nearest depth is reset and the sort slot 3 marked; in stage 5..6 the wall and the drops fade in
- * (stage 6 at half, 7 at full; the effect counts as running), at 0xFFFF out again as the closing level grows; the sheet's
- * alphas fade in with rise (and out again with the wall), the drop rings' alpha in after rise 0x1000, the water's
- * levels follow wfade; then the place and draw calls, and the progress of the sheet, the rings and the drops. The
- * closing ends the effect (stage 0x10000) when its level reaches 0x8000.
+ * One frame of z042: the nearest depth is reset and the sort slot 3 marked. In stage 5..6 the wall and the drops fade
+ * in (stage 6 at half, 7 at full; the effect counts as running), at 0xFFFF out again as the closing level grows. The
+ * sheet's alphas fade in with rise (and out again with the wall), the drop rings' alpha in after rise 0x1000, the
+ * water's levels follow wfade. Then the place and draw calls, and the progress of the sheet, the rings and the drops.
+ * The closing ends the effect (stage 0x10000) when its level reaches 0x8000.
  */
 static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
@@ -444,7 +444,7 @@ static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 /*
  * Places the sloping sheet: 17 rows (x from -500 to 500) of 17 points (z from 600 - 1200 * drop / 16384 on): flat
  * at base_y up to column col0, then rising by lift * sin and bending by bend * sin over the slope up to col1 (its level
- * runs from curl - 0x4000 to curl along the slope), then curling back over the last columns; the second layer is the
+ * runs from curl - 0x4000 to curl along the slope), then curling back over the last columns. The second layer is the
  * same moved by a wave of seeds (frame * seed_rate, plus seed_pt per point and seed_row per row). Both are mirrored
  * in z when the source stands on the negative z side. The colours per column (flat colours, blended across the slope
  * in the first row) and the alphas per point (slv sums, falling across the slope) go into the scratch.
@@ -582,7 +582,7 @@ static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  * Draws the sheet: 16 x 16 quads, each first textured (tex[0], blend 1, the per-column colours and per-point alphas;
  * the first column takes the water colour wcol and the water's first alpha, as in the original), the texture scrolled
  * by su/sv per frame, then as a screen-copy quad (fx_quad_texture mode 2, colours from the B layer, the first column
- * wcol2 with the water's first second-layer alpha) whose texture coordinates come from the second layer; the nearest
+ * wcol2 with the water's first second-layer alpha) whose texture coordinates come from the second layer. The nearest
  * depth is kept in w->depth.
  */
 static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
@@ -788,7 +788,7 @@ static void fx_z042_drop_rings_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch
 /*
  * Draws the drop rings: for every drop whose progress is in (0, 0x4000), a tex[1] square from one of three atlas
  * columns at the first point (colour rcol, alpha ralpha), and at the second point a tex[4] square (odd drops,
- * 0x20, 0x60, 0x80) or a tex[5] square (even drops, 0x20, 0x60, 0xFF); all blend 1, priority 0.
+ * 0x20, 0x60, 0x80) or a tex[5] square (even drops, 0x20, 0x60, 0xFF). All blend 1, priority 0.
  */
 static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
@@ -1013,7 +1013,7 @@ static void fx_z042_wall_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 /*
  * Draws the wall (fx_scr9_draw_z267 for this layout): 16 x 16 screen-copy quads (tex[1], mode 2) whose texture
  * coordinates come from the wobbled grid and positions from the plain one, twice: colour gcol_b with blend 1, then
- * gcol_a with blend 0, both with the alpha galpha; priority 0, then the sort slot 3 is closed.
+ * gcol_a with blend 0, both with the alpha galpha. Priority 0, then the sort slot 3 is closed.
  */
 static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
@@ -1149,7 +1149,7 @@ static void fx_z042_rise_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 /* @text 0x38F8 */
 /*
  * Draws the rising drops (already on the screen plane, not projected): tex[1] squares from one of three atlas columns,
- * colour mcol with the alpha malpha, turned by a fixed angle per drop; blend 1, priority 0.
+ * colour mcol with the alpha malpha, turned by a fixed angle per drop. Blend 1, priority 0.
  */
 static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
@@ -1239,7 +1239,7 @@ static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 /*
  * Places the water surface (fx_vz069_water_place for z042): a 17 x 17 grid 1000 wide (x) and 1200 deep (z), raised by
  * 10 + |10 sin| per row and per column, in two layers moved by waves of the running seed (frame * 1024, plus wseed_x
- * and j * 0x3453 per point, wseed_z per row); the alphas lv[0] + lv[1] sin(t) and lv[2] + lv[3] sin(-t), clamped to
+ * and j * 0x3453 per point, wseed_z per row). The alphas lv[0] + lv[1] sin(t) and lv[2] + lv[3] sin(-t), clamped to
  * 0..255.
  */
 static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
@@ -1305,9 +1305,9 @@ static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratc
 /*
  * The effect function of z042. The start collects the targets and runs the start state, then keeps the camera's eye
  * and interest and moves the camera to the effect's place. Each frame: the camera is placed beside the field at
- * (60, 50, 147.4) looking at (-9.7, 30, 4.2), mirrored in z when the source point lies on the negative z side; the
+ * (60, 50, 147.4) looking at (-9.7, 30, 4.2), mirrored in z when the source point lies on the negative z side. The
  * first target's attachment point 0 is the source, the second mask's points (first frame) and their mean the second
- * point. The update runs while the work area runs; stages 1 at frame 0x1E, 5 at 0x91, 0xFFFF at 0xB4; when the work
+ * point. The update runs while the work area runs. Stages 1 at frame 0x1E, 5 at 0x91, 0xFFFF at 0xB4. When the work
  * area is over the effect is done and the camera goes back. It gives up after 0x12C frames.
  */
 s32 _unresolved(void* arg, s32 cmd)

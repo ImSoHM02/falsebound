@@ -2,7 +2,8 @@
 /*
  * The 128-spark swarm of fx_swarm128_place with the sparks' origins reset to a point of the work area (+0x138, the
  * attachment point FxB19Work.tip; the library body takes the scratch's +4)
- * and a per-spark flag that widens the shell radius (radius_base + radius_grow * flag_scale * sin instead of radius_base + radius_grow * sin).
+ * and a per-spark flag that widens the shell radius (radius_base + radius_grow * flag_scale * sin instead of
+ * radius_base + radius_grow * sin).
  */
 typedef struct FxB19SwarmPlaceWork {
     /* 0x000 */ u8 pad0[0x24];

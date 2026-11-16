@@ -1,4 +1,4 @@
-/* Effect module b137: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b137 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb7.h>
@@ -68,9 +68,9 @@ static s32 fx_wave_init_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w);
 /*
  * The effect function of b137: the start runs the wave start (fx_wave_init_b137) and the arc start
  * (fx_arc_init_b137), resets the controller and selects joint set 1 on both masks. Each frame the source is the first
- * mask's attachment point 0 and the second point the second mask's; the arc part steps from the first frame and is
+ * mask's attachment point 0 and the second point the second mask's. The arc part steps from the first frame and is
  * closed at frame 120, the wave part runs from frame 25 (stage 1 at 54, 2 at 55, 4 at 56, 0xFFFF at 120, then its fade
- * grows by 0x800 a frame up to 0x8000); the effect ends after frame 300.
+ * grows by 0x800 a frame up to 0x8000). The effect ends after frame 300.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

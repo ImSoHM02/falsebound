@@ -1,9 +1,9 @@
 /*
- * Start state of the scr80 family (fx_scrmesh_init at the FxScr80Top offsets, 80 bands): loads six textures (the result is 5 when one is
- * missing, else 0), sets the stage and the constants of the ribbon, the grid and the swarms (sizes, colours,
- * rates), the alpha ramp of the grid rows (flat for the first eight, then falling to zero), the progress tables of
- * the bands, the 128 + 128 trail points (point k of a group of n starts at -k * 0x4000 / n), the two rings of 25
- * points (radius 64 and 84, the second pair of tables 1.3 and 0.7 times larger) and the finale's timers.
+ * Start state of the scr80 family (fx_scrmesh_init at the FxScr80Top offsets, 80 bands): loads six textures (the result
+ * is 5 when one is missing, else 0), sets the stage and the constants of the ribbon, the grid and the swarms (sizes,
+ * colours, rates), the alpha ramp of the grid rows (flat for the first eight, then falling to zero), the progress
+ * tables of the bands, the 128 + 128 trail points (point k of a group of n starts at -k * 0x4000 / n), the two rings of
+ * 25 points (radius 64 and 84, the second pair of tables 1.3 and 0.7 times larger) and the finale's timers.
  */
 static s32 FX_SCR80_INIT(void* unused0, s32 unused1, FxScr80Top* w)
 {

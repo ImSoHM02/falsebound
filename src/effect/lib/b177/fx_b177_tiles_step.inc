@@ -1,7 +1,7 @@
 /*
  * Moves and draws a pool of turning tiles (FxB177Tile, 0x34 bytes; b177): during the first `move` frames a tile moves
  * by vel * (1 + cos(180 * age / move)) / 2 per frame (easing to a stop), it grows by `dsize` and turns by `dang`
- * degrees per frame; it is drawn as a camera-facing square at `pos` with corners at 2 * size and angles ang, ang + 90,
+ * degrees per frame. It is drawn as a camera-facing square at `pos` with corners at 2 * size and angles ang, ang + 90,
  * ang + 180, ang + 270. Flag 0x01 selects texture 0 with blend mode 1 (else texture 0x3A, mode 0), 0x02 sets the
  * screen-copy flag, 0x40 keeps the alpha (else it fades over the last 16 frames), 0x80 sorts at priority 1.
  */

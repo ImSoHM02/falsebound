@@ -1,8 +1,9 @@
 /*
  * Places the 128 motes of the b004 family's spray: mote i has the progress prog[i] (a mote at 0 restarts at the
  * host source and destination), flies from its start towards its end (the segment scaled by progress / 12288,
- * lifted by a sine of twice the progress), with a wobble around that line (radius `wobble_radius` + `wobble_grow` * progress /
- * 16384 on two fixed angle steps), a glow size `size_base` + progress * (`size_swing` + wobble) / 16384 and two alphas.
+ * lifted by a sine of twice the progress), with a wobble around that line (radius `wobble_radius` + `wobble_grow` *
+ * progress / 16384 on two fixed angle steps), a glow size `size_base` + progress * (`size_swing` + wobble) / 16384 and
+ * two alphas.
  */
 typedef struct FxMotes128Host {
     /* 0x00 */ u8 pad0[0x38];

@@ -2,7 +2,7 @@
  * Draws z009's set C (fx_fs9_c_place): every flame whose progress is inside (0, 0x4000) as a square of its size
  * (turned by 1/8 of a turn) with a cell of the animated texture atlas (atlas[]: the cell column runs with the frame
  * and one cell width per row; tex[1], blend mode +0x2460 unless it is -1, colour c_col), then the second layer as
- * squares of tex[2] (blend mode 1, colour c2_col) turned by row * 0x6580 + (row % 5) * 0x6983; both sorted by the
+ * squares of tex[2] (blend mode 1, colour c2_col) turned by row * 0x6580 + (row % 5) * 0x6983. Both sorted by the
  * depth less the square's size.
  */
 static void fx_fs9_c_draw(FxOrb64Ctl* ctl, FxFs9Work* w, FxFs9Scratch* s)

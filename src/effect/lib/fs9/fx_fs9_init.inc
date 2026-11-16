@@ -1,7 +1,7 @@
 /*
  * Start state of z009's flames: loads four textures (5 when one is missing, else 0) and sets the four particle
  * sets: the flames of set A get a direction a_ang0 + (a_ang / 20) * row / 12 + a_ang * n / 20 and progress
- * counters that start a row step of -0x1800 / 12 and a flame step of a_rate * a_mul / 20 behind 0; the other sets
+ * counters that start a row step of -0x1800 / 12 and a flame step of a_rate * a_mul / 20 behind 0. The other sets
  * start spread over one cycle behind 0 (-n * 0x4000 / count).
  */
 static s32 fx_fs9_init(void* unused0, s32 unused1, FxFs9Work* w)

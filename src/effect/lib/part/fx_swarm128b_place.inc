@@ -1,6 +1,7 @@
 /*
  * The 128-spark swarm of fx_swarm128_place with the sparks' origins reset to a point in the scratch (offset 4)
- * and a per-spark flag that widens the shell radius (radius_base + radius_grow * flag_scale * sin instead of radius_base + radius_grow * sin).
+ * and a per-spark flag that widens the shell radius (radius_base + radius_grow * flag_scale * sin instead of
+ * radius_base + radius_grow * sin).
  */
 typedef struct FxSwarm128bWork {
     /* 0x0000 */ u8 pad0[0x40];

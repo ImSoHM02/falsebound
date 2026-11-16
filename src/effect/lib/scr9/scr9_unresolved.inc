@@ -1,8 +1,9 @@
 /*
- * Parameters of the screen-ribbon modules (b009, b079): SC9_INIT (the init body), SC9_INIT_CHECK (defined: the start fails
- * when the init does, else its result is ignored), SC9_JOINT (the id of the first attachment point of the first target),
- * SC9_CLOSE_STOPS (defined: the end of the effect also stops it), SC9_T_STEP (the frame at which the step starts), SC9_T1 ..
- * SC9_T4 (the frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count at which the effect ends).
+ * Parameters of the screen-ribbon modules (b009, b079): SC9_INIT (the init body), SC9_INIT_CHECK (defined: the start
+ * fails when the init does, else its result is ignored), SC9_JOINT (the id of the first attachment point of the first
+ * target), SC9_CLOSE_STOPS (defined: the end of the effect also stops it), SC9_T_STEP (the frame at which the step
+ * starts), SC9_T1 .. SC9_T4 (the frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count
+ * at which the effect ends).
  */
 #ifndef SC9_T_STEP
 #define SC9_INIT fx_scr9_init
@@ -22,7 +23,7 @@
  * fx_scr9_step at +0x30C. The start runs the init and, when it succeeds, sets the controller up and asks the first
  * target for two attachment points (both id 1) and the second for one. Each frame takes both end points, aims the
  * controller's line, runs the step from frame SC9_T_STEP on while the effect is not over, pushes the stage on at
- * fixed frames and closes the effect when the step has finished; it ends at frame SC9_END.
+ * fixed frames and closes the effect when the step has finished. It ends at frame SC9_END.
  */
 typedef struct FxScr9Main {
     /* 0x000 */ FxWaveCtl ctl;

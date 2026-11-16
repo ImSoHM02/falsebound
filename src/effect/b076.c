@@ -1,7 +1,8 @@
-/* Effect module b076: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b076 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). */
+/* The writable colour tables of _unresolved live in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
 #endif
@@ -14,7 +15,8 @@
 #include "effect/lib/burst/fx_burst_step.inc" /* @text 0x1664 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x1CC8 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x24F4 */
-/* fx_tails_step is not called here and the linker strips it, but the original compiled it: its uv tables sit in the pool */
+/* fx_tails_step is not called here and the linker strips it, but the original compiled it: its uv tables sit in the
+ * pool */
 #include "effect/lib/tail/fx_tails_step.inc"
 #include "effect/lib/debris/fx_debris_step.inc" /* @text 0x2A6C */
 #include "effect/lib/tail/fx_tails2_step.inc" /* @text 0x3088 */

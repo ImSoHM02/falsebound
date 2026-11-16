@@ -1,8 +1,8 @@
 /* Same code as fx_surge_streak_draw, with other field offsets and constants. */
 /*
- * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width glow_width at the start point,
- * turned by streak_spin per frame, and a strip from the start to the end point of width `width` (both times flicker_scale on odd frames),
- * in the colour streak_color, texture 0.
+ * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width glow_width at the start
+ * point, turned by streak_spin per frame, and a strip from the start to the end point of width `width` (both times
+ * flicker_scale on odd frames), in the colour streak_color, texture 0.
  */
 typedef struct FxSurgeStreakDrawR1Work {
     /* 0x000 */ GameTexBuf* tex[3];

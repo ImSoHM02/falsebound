@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The b007 family (b007, b010, b011; src/effect/lib/b7): three effects in one work area (+0x30C of the controller):
- *  - part A (FxB7AWork, 0x15D8 bytes): ten beams that run from the source to the target; each carries a two-ring disc,
+ *  - part A (FxB7AWork, 0x15D8 bytes): ten beams that run from the source to the target. Each carries a two-ring disc,
  *    and once it arrives a burst of three rings of 24 points (fx_b7_rings_place/_draw) and a five-row band
  *    (fx_b7_band_place/_draw) grow round the point where it arrived, lit by a point light;
  *  - part B (FxB7BWork, 0x1D4 bytes at +0x15D8);
@@ -109,7 +109,8 @@ static void fx_b7_rings_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_place(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 static void fx_b7_band_draw(FxWaveCtl* ctl, FxB7AWork* w, FxB7AScratch* s);
 
-/* Part B: five groups of a spray (ten sprite clusters of five), five expanding three-row rings and forty strip pairs each. */
+/* Part B: five groups of a spray (ten sprite clusters of five), five expanding three-row rings and forty strip pairs
+ * each. */
 typedef struct FxB7BWork {
     /* 0x000 */ GameTexBuf* tex[3];  /* sprite, ring, strip */
     /* 0x00C */ u8 pad0C[8];
@@ -185,7 +186,8 @@ static void fx_b7_sprites_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_rings5_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 static void fx_b7_pairs_draw(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s);
 
-/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not read. */
+/* Part C as its start and the module see it: FxPartWork (src/effect/lib/part) with the words the swarm bodies do not
+ * read. */
 typedef struct FxB7PartInitWork {
     /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ Vec center;        /* the source */

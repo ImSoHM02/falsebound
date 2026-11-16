@@ -1,12 +1,13 @@
 /* Copied from fx_scr80_swarm_place (z020: 96 sparks with a second point each). */
 /*
  * z020: the sparks' origins are reset to the work area's beam end point (dst), and every spark gets a second point
- * (pts2) at the angle turn_seed + 0x3587; but it is overwritten by origin + the first point (after that point already got the
- * origin added), as in the original, so the second point is the first one moved by the origin again.
+ * (pts2) at the angle turn_seed + 0x3587. But it is overwritten by origin + the first point (after that point already
+ * got the origin added), as in the original, so the second point is the first one moved by the origin again.
  *
  * fx_swarm128b_place for the scr80 family (fields 0x80 further on): the 128-spark swarm with the sparks' origins reset
- * to a point in the scratch (offset 4); a per-spark flag widens the shell radius (radius_base + radius_grow * flag_scale * sin instead
- * of radius_base + radius_grow * sin) and doubles the base of the size wobble (2 size_grow instead of size_grow).
+ * to a point in the scratch (offset 4). A per-spark flag widens the shell radius (radius_base + radius_grow *
+ * flag_scale * sin instead of radius_base + radius_grow * sin) and doubles the base of the size wobble (2 size_grow
+ * instead of size_grow).
  */
 typedef struct FxScr80SwarmPlaceZ020aWork {
     /* 0x000 */ u8 pad0[0xC4];

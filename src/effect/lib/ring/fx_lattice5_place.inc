@@ -1,6 +1,6 @@
 /*
  * The lattice placement of fx_funnel_lattice at the offsets of the z064 family: the five centres sit at the
- * effect position; the 25 angles of a turn give, for every helix, two radii (k0 and k0 + k1, scaled by the
+ * effect position. The 25 angles of a turn give, for every helix, two radii (k0 and k0 + k1, scaled by the
  * helix progress) as x and y offsets. The alpha of a helix is full until its progress reaches 0x2000, then
  * fades.
  */

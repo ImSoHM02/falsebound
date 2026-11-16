@@ -1,8 +1,8 @@
 /*
- * Draws the 128 glow sprites of fx_motes128n_place (b136: colour scaled by the alpha over its maximum) while their progress is inside (0, 0x4000): the point is moved
- * to view space and the quad is a square of the stored glow size turned by an angle that depends on the mote
- * number and the mote's running seed (0x6580 per mote, 0x6983 per number modulo 5). The second textured prim
- * (texture at +8) is set up but never drawn.
+ * Draws the 128 glow sprites of fx_motes128n_place (b136: colour scaled by the alpha over its maximum) while their
+ * progress is inside (0, 0x4000): the point is moved to view space and the quad is a square of the stored glow size
+ * turned by an angle that depends on the mote number and the mote's running seed (0x6580 per mote, 0x6983 per number
+ * modulo 5). The second textured prim (texture at +8) is set up but never drawn.
  */
 static void fx_sprites128_draw(FxWaveHost230* host, FxGrid128Work* w, FxGrid128Scratch* s)
 {

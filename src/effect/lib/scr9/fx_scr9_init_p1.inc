@@ -1,11 +1,11 @@
 #include <effect/lib/fxscr9.h>
 
 /*
- * Start state of b079's screen-ribbon effect (fx_scr9_init with other start values: the shell radii 30 and 20, the model shells
- * move at 0x200): loads five textures (the result is 5 when one is missing, else 0),
- * sets the sizes, rates and colours of the shell, the eight model shells, the ribbon and the 128 trail motes, fills the
- * shell's alpha ramp, the two rings of 25 points (radius 128 and 160) of the model shells and the progress tables (eight
- * shells staggered by 0x800, 128 motes by 128 each), and starts the light (slot 3, flags 4).
+ * Start state of b079's screen-ribbon effect (fx_scr9_init with other start values: the shell radii 30 and 20, the
+ * model shells move at 0x200): loads five textures (the result is 5 when one is missing, else 0), sets the sizes, rates
+ * and colours of the shell, the eight model shells, the ribbon and the 128 trail motes, fills the shell's alpha ramp,
+ * the two rings of 25 points (radius 128 and 160) of the model shells and the progress tables (eight shells staggered
+ * by 0x800, 128 motes by 128 each), and starts the light (slot 3, flags 4).
  */
 static s32 fx_scr9_init_p1(void* unused0, s32 unused1, FxScr9Work* w)
 {

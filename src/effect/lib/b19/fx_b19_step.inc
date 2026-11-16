@@ -6,7 +6,7 @@
  * the streams restart at the first target's attachment point until `stop` is set (their rate grows by `sacc` per
  * frame); from stage 1 the clock fades in (the grid's wave runs while it does) and, once broken up (mode 2), fades
  * out again while its parts drift; from stage 2 the time runs and the grid fades in, the flat rings grow (stage 2)
- * and shrink (stage 3 on); from stage 5 the orbit shell runs and the effect reports itself running; the halo grows
+ * and shrink (stage 3 on); from stage 5 the orbit shell runs and the effect reports itself running. The halo grows
  * from stage 2 and the swarm fades in.
  */
 struct FxB19GridWork;

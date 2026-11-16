@@ -3,8 +3,8 @@
  * vertical textured wall of 4 * nseg (clamped to 9) quads standing on a circle
  * round `pos` (turned by `rot`). The upper rim rises by `vy` per frame. Until
  * age `flat` the radius is `radius`; after that it shrinks linearly to zero
- * with the remaining life. The texture u runs `len` over the circumference. The wall fades out over its last 8 frames unless
- * flag 0x40 is set. The sort depth is the mean of the four vertex depths.
+ * with the remaining life. The texture u runs `len` over the circumference. The wall fades out over its last 8 frames
+ * unless flag 0x40 is set. The sort depth is the mean of the four vertex depths.
  */
 static s32 fx_rcoils_step(FxRCoil* c, GfxOT* ot, s32 count)
 {

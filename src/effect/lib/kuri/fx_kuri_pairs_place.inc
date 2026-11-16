@@ -1,6 +1,6 @@
 /*
  * Places Kuriboh's 80 spark pairs (z034, fn_12_2B04): fx_pairs128_place for FxKuriWork. A spark at progress 0 or
- * less restarts at target point i mod nb; the two points are kept relative to the spark's start (the draws use the
+ * less restarts at target point i mod nb. The two points are kept relative to the spark's start (the draws use the
  * target's own matrix), the glow size and the alpha fade (halved on odd frames while flick2 is set) as in
  * fx_pairs128_place.
  */

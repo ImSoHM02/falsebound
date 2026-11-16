@@ -1,5 +1,5 @@
 /*
- * Places the dome of the support aura (z261, fn_41_1F64): 9 rows of 11 points; the dome's height is `dome_h` times the
+ * Places the dome of the support aura (z261, fn_41_1F64): 9 rows of 11 points. The dome's height is `dome_h` times the
  * sine of the dome counter (clamped to 0..0x4000), row i sits at the angle `dome - i * 0x800` (clamped) of that
  * quarter circle with the radius `dome_r` times its cosine. Then the two alpha values of the dome's colours.
  */

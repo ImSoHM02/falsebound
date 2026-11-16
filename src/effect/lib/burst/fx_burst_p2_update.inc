@@ -1,7 +1,7 @@
 /*
  * One frame of part P of b110 (FxBurstP2): places and draws the 128 motes and the 64 spray motes on both lines on a
  * scratch area on the stack, lights the scene like part P of the b091 family and advances the state. The spray motes
- * move by their own rate; one that runs past the end restarts at the line start points (and turns into the second
+ * move by their own rate. One that runs past the end restarts at the line start points (and turns into the second
  * kind from stage 2 on, as does one still waiting to start) or, from stage 0xFFFF, stops at the end. The 128 motes
  * move like part P's. The part is over (stage 0x10000) once both groups have all stopped.
  */

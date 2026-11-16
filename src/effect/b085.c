@@ -1,6 +1,6 @@
 /*
  * Effect module b085 (slot 85 of B_MODULE.MRG, REL header id 100): a relative of b084/b119 that keeps its bodies local.
- * 64 glowing particles fly from the source model's attachment point towards the target on wobbling spheres; when a
+ * 64 glowing particles fly from the source model's attachment point towards the target on wobbling spheres. When a
  * particle has arrived (state 1) and the effect lets it go on (state 2, from frame 0x64) it fades out on its second
  * counter and restarts at the source, and the first time it does so it sheds two bursts at its position: 10 rings
  * (burst A) and 10 two-point sparks that rise on a sine (burst B). Protocol and naming: effect/effect.h.

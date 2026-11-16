@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of screen squares (FxB177Square, 0x30 bytes; b177): each square moves by `vel`, grows by
- * `dsize` and turns by `dang` degrees per frame; it is drawn in screen space at the camera's focal distance as one
+ * `dsize` and turns by `dang` degrees per frame. It is drawn in screen space at the camera's focal distance as one
  * quad whose corners lie at 2 * size from `pos` at ang, ang + 90, ang + 180 and ang + 270 degrees. Flag 0x01 selects
  * texture 0 with blend mode 1, else texture 0x3A with mode 0. The alpha fades in over the first 8 frames and out over
  * the last 16 unless flag 0x40 is set. The body also fetches the view matrix, which it does not use.

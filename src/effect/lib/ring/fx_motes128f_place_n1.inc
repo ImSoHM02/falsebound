@@ -1,4 +1,5 @@
-/* Copied from fx_motes128f_place: the same code with the host points at other offsets (src 0x78, dst 0x54); typed with the path stream's work area (FxPathWork, FxPathScratch). */
+/* Copied from fx_motes128f_place: the same code with the host points at other offsets (src 0x78, dst 0x54); typed with
+ * the path stream's work area (FxPathWork, FxPathScratch). */
 /*
  * Places the 128 motes of the b031 family's spray: mote i flies from a start point to an end point (both are
  * the host's two points plus a random-looking offset on a sphere, chosen when the mote is (re)started: its

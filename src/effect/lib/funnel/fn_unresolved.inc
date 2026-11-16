@@ -1,6 +1,7 @@
 /*
- * Parameters (all optional, the defaults are b000's): FNU_SND the sound/effect id of the first end point, FNU_T1..FNU_T9 the
- * frames of the stage steps, FNU_END the last frame, FNU_INIT1/FNU_INIT2/FNU_INIT2B the init bodies of the module.
+ * Parameters (all optional, the defaults are b000's): FNU_SND the sound/effect id of the first end point,
+ * FNU_T1..FNU_T9 the frames of the stage steps, FNU_END the last frame, FNU_INIT1/FNU_INIT2/FNU_INIT2B the init bodies
+ * of the module.
  */
 #ifndef FNU_SND
 #define FNU_SND 0x56
@@ -28,7 +29,7 @@
  * first part of the effect (fx_fn_update, work area at +0x30C) and the second part (fx_fn_update2, +0x4C8). The
  * start runs the first init and, when it succeeds, the second one. Each frame takes both end points, advances the
  * two parts and their stages with the frame (the second part restarts at frame 0x37) and closes the effect at
- * frame 0x91; it ends after 0xB4 frames.
+ * frame 0x91. It ends after 0xB4 frames.
  */
 typedef struct FxFnMainWork {
     /* 0x000 */ FxWaveCtl ctl;

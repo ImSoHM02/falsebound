@@ -1,7 +1,7 @@
 /*
  * The frame of b105's main part: the foot point under the target, the streams and sparks placed and drawn, the
- * stream progress advanced (capped at 0x18000); from stage 1 the spark progress runs (wrapping at 0x4000 until stage 3,
- * then held at 0x4000); from stage 2 the stream alpha fades by 4 per frame. While the stage is 1..3 the effect reports
+ * stream progress advanced (capped at 0x18000). From stage 1 the spark progress runs (wrapping at 0x4000 until stage 3,
+ * then held at 0x4000). From stage 2 the stream alpha fades by 4 per frame. While the stage is 1..3 the effect reports
  * itself as running.
  */
 static void fx_b105_step(FxWaveCtl* ctl, s32 cmd, B105Work* w)

@@ -3,7 +3,7 @@
  * VG_TRAIL2_PLACE, VG_GRID_PLACE, VG_TRAIL1_DRAW, VG_TRAIL2_DRAW, VG_GRID_DRAW, and for b107 VG_SPARKS with
  * VG_SPARKS_PLACE and VG_SPARKS_DRAW). Every shot is aimed at the target like the volley's (a shot that has not left
  * yet starts again from the controller's source), then the parts are placed and drawn. A moving shot's progress runs at
- * rate_fly up to 0x4000 and at rate_hit up to 0x8000; a trail sprite that arrives at 0x4000 restarts (trail 2 at the
+ * rate_fly up to 0x4000 and at rate_hit up to 0x8000. A trail sprite that arrives at 0x4000 restarts (trail 2 at the
  * shot's disc point) unless the shot is over. From stage 1 the grid rows and points run; they stop at 0x4000 once the
  * stage reaches 0xFFFF (the points once every row has stopped). When both trails, the rows and the points are over,
  * the stage becomes 0x10000.

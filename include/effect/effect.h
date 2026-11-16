@@ -20,12 +20,12 @@
  *
  * Protocol of the entry function (docs/rel-modules.md, "Runtime behaviour"):
  *   cmd >= 0                 create: the effect starts, `cmd` is the argument given to
- *                            effect_start; the work area is not initialised
+ *                            effect_start. The work area is not initialised
  *   EFFECT_CMD_TICK (-1)     one frame
- *   EFFECT_CMD_PAUSE (-2)    pause request; returning EFFECT_RESULT_DONE parks the slot
+ *   EFFECT_CMD_PAUSE (-2)    pause request. Returning EFFECT_RESULT_DONE parks the slot
  *   EFFECT_CMD_STOP (-3)     stop request
  * The return value is EFFECT_RESULT_DONE (5) when the effect is finished
- * (the slot is freed at once); other values are only remembered (effect_slot_result).
+ * (the slot is freed at once). Other values are only remembered (effect_slot_result).
  * The loader reads the arguments the caller published with effect_get_arg_c and
  * effect_get_arg_b (EffectSlot.arg_c, arg_b): modules call these to get them.
  *
@@ -35,11 +35,9 @@
  * is). The modules draw, move the camera and animate models through the
  * imports from main.dol; they do not change game state directly.
  *
- * Port note: in the retail build every module has the same three symbol
- * names, since each is linked into its own REL. The static PC build must
- * give them unique names; it does that on the compile command line
- * (-D_prolog=..., -D_epilog=..., -D_unresolved=...), the sources keep the
- * retail names.
+ * Every module has the same three symbol names (_prolog, _epilog,
+ * _unresolved), since each is linked into its own REL.
+ * PC: the static build renames them on the compile command line.
  */
 #ifndef EFFECT_EFFECT_H
 #define EFFECT_EFFECT_H
@@ -50,8 +48,8 @@
 #define EFFECT_WORK_SIZE 0x8000 /* bytes of the per-slot work area */
 
 /*
- * Stage numbers of the effect controllers. The entry function pushes the stage up at fixed frames (1, 2, 3 ...); the parts keep
- * looping while the stage is below their closing stage and wind down after it. The last stages are fixed:
+ * Stage numbers of the effect controllers. The entry function pushes the stage up at fixed frames (1, 2, 3 ...). The
+ * parts keep looping while the stage is below their closing stage and wind down after it. The last stages are fixed:
  */
 #define FX_STAGE_CLOSE_EARLY 0xFFFD /* an earlier closing stage (the rite template's first) */
 #define FX_STAGE_CLOSE 0xFFFE       /* closing: looping parts finish their lap and stop */

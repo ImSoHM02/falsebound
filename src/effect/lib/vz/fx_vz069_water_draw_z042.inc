@@ -3,7 +3,7 @@
  * Draws z069's water surface (fx_vz069_water_place): 16 x 16 quads, each first as a textured quad (tex[3], blend
  * mode 1, colour wcol with the corner alphas, the texture tiled twice and scrolled by 0.01 per frame), then as a
  * screen-copy quad (fx_quad_texture mode 2, colour wcol2 with the second alphas) whose texture coordinates come from
- * the second layer's points (fx_quad_screen_uv2) and whose positions are the surface quad's; both sorted by the
+ * the second layer's points (fx_quad_screen_uv2) and whose positions are the surface quad's. Both sorted by the
  * surface quad's depth.
  */
 typedef struct FxVz069WaterDrawZ042Work {

@@ -1,9 +1,9 @@
 /*
  * One frame of b031's stream (fx_path3_update without the path): the host's two points are copied into the work area,
- * the rings are placed into the scratch (ring A: fx_motes128f_place, rings B, C and D: fx_pb31_place_bc) and drawn, then
- * every sprite's progress advances by its ring's rate. While the effect runs (stage below 0xFFFE/0xFFFF) a sprite that
- * arrives at 0x4000 starts again; afterwards it stays at the end and is counted, and the counts decide when ring A (128
- * motes), ring B (20 sprites) and ring C (160 sprites) are over (sub 2, 3 and stage 0x10000).
+ * the rings are placed into the scratch (ring A: fx_motes128f_place, rings B, C and D: fx_pb31_place_bc) and drawn,
+ * then every sprite's progress advances by its ring's rate. While the effect runs (stage below 0xFFFE/0xFFFF) a sprite
+ * that arrives at 0x4000 starts again. Afterwards it stays at the end and is counted, and the counts decide when ring A
+ * (128 motes), ring B (20 sprites) and ring C (160 sprites) are over (sub 2, 3 and stage 0x10000).
  */
 static void fx_pb31_update(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w)
 {

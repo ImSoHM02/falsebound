@@ -1,7 +1,7 @@
 /*
  * Places z094's 128 spark pairs (fx_volley_sparks_place without the start points: the pairs are placed round the origin
  * and moved to each target by the per-target matrix of the draw): pair i sits on a sphere whose radius grows with its
- * progress, its second point 0xD00 behind; the size follows the sine of the progress plus a wobble, the alpha fades
+ * progress, its second point 0xD00 behind. The size follows the sine of the progress plus a wobble, the alpha fades
  * over the second half.
  */
 static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)

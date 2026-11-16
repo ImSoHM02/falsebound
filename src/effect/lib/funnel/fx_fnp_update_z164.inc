@@ -6,7 +6,8 @@
 typedef struct FxFnPScratch_z164 {
     /* 0x000 */ Vec dir;
     /* 0x00C */ f32 unit;
-    /* 0x010 */ u8 pad10[0x14B0]; /* 0x14C0 in all: the original frame's size, and what the callee views need (FxLattice5Scratch and FxBands5Scratch write up to 0x14BD) */
+    /* 0x14C0 in all: the original frame's size; FxLattice5Scratch and FxBands5Scratch write up to 0x14BD. */
+    /* 0x010 */ u8 pad10[0x14B0];
 } FxFnPScratch_z164;
 
 static void fx_fnp_update_z164(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z164* w)

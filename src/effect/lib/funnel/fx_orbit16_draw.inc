@@ -1,6 +1,6 @@
 /*
  * Draws the 16 streams of fx_orbit16_place (z299 and z257; fn_50_2654) as continuous ribbons: every stream with a live
- * progress is walked point by point (10 segments); each segment projects both ends, builds the strip quad of its width
+ * progress is walked point by point (10 segments). Each segment projects both ends, builds the strip quad of its width
  * twice (the widened one gives the screen-copy lookup of the vertex colours, the plain one is drawn) and draws the
  * two halves of the strip (outer edge to centre line and back). From the second segment on the strip starts at the
  * previous segment end corners, so the ribbon has no gaps. Colour 0x80 on the centre line, the work colour (scaled

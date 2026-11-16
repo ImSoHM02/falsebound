@@ -1,17 +1,18 @@
 /*
- * Parameters of the motes burst modules: MB_FLARE_INIT (the module's flare init body) and the frames MB_T_FLRUN and MB_T_RUN (first frame of the flares' and the burst's update), MB_T_MC, MB_T_FL (the
- * third part's and the flares' fade-out), MB_T1, MB_T2, MB_T3, MB_T5, MB_T6, MB_TB (stage pushes 1, 2, 3, 5, 6 and 0xFFFF) and MB_TEND.
+ * Parameters of the motes burst modules: MB_FLARE_INIT (the module's flare init body) and the frames MB_T_FLRUN and
+ * MB_T_RUN (first frame of the flares' and the burst's update), MB_T_MC, MB_T_FL (the third part's and the flares'
+ * fade-out), MB_T1, MB_T2, MB_T3, MB_T5, MB_T6, MB_TB (stage pushes 1, 2, 3, 5, 6 and 0xFFFF) and MB_TEND.
  */
 #include "effect/lib/flare/fx_flare_step.inc"
 
 /*
- * The effect function of the motes burst modules (b096, b151; a motes burst with ten flares, see fxmb.h and fxflare.h): the controller with the two end
- * points, the burst work area at +0x30C (FxMbWork), the flare work area behind it (+0x27AC) and the third part (+0x2860).
- * The start runs the three inits and always reports success (an original quirk: a missing texture is ignored). Each
- * frame it updates the end points, takes the first target's second and third attachment points for the third part,
- * runs the flares from frame 0, moves the controller's source to the middle of those two points (raised by 5) and
- * runs the burst, and pushes the stages at 0x14, 0x2D, 0x32, 0x50, 0x7D (which also starts the flares' fade-out)
- * and 0xA0 (which ends the effect).
+ * The effect function of the motes burst modules (b096, b151; a motes burst with ten flares, see fxmb.h and fxflare.h):
+ * the controller with the two end points, the burst work area at +0x30C (FxMbWork), the flare work area behind it
+ * (+0x27AC) and the third part (+0x2860). The start runs the three inits and always reports success (an original quirk:
+ * a missing texture is ignored). Each frame it updates the end points, takes the first target's second and third
+ * attachment points for the third part, runs the flares from frame 0, moves the controller's source to the middle of
+ * those two points (raised by 5) and runs the burst, and pushes the stages at 0x14, 0x2D, 0x32, 0x50, 0x7D (which also
+ * starts the flares' fade-out) and 0xA0 (which ends the effect).
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

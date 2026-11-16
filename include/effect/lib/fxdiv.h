@@ -3,8 +3,8 @@
  *
  * Original work for this project.
  *
- * FX_DIV / FX_MOD: integer division with a divisor that can be zero (see docs/effect-lib.md, "Findings of the twelfth C run").
- * Included by effect/lib/fxlib.h and by the module sources that do not include it.
+ * FX_DIV / FX_MOD: integer division with a divisor that can be zero (see docs/effect-lib.md, "Findings of the twelfth C
+ * run"). Included by effect/lib/fxlib.h and by the module sources that do not include it.
  */
 #ifndef EFFECT_LIB_FXDIV_H
 #define EFFECT_LIB_FXDIV_H

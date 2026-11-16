@@ -1,7 +1,7 @@
 /*
  * Draws the hundred sprites of part B of the spray effects (placed by fx_spray_b_place10) while their group's
  * progress is inside (0, 0x4000): a square of the stored glow size turned by an angle that runs with the frame, the
- * group number and the sprite number, in the first colour with the group's first alpha; every third sprite whose
+ * group number and the sprite number, in the first colour with the group's first alpha. Every third sprite whose
  * second alpha is not zero also gets a larger square (1.5 times the size) in the second colour, scaled by that
  * alpha, drawn with the second blend mode. A sprite nearer than 20 units is not drawn.
  * The angle seeds are products of counters from 7 (the group counter n and the sprite counter pt_seed = n + j), as in

@@ -1,7 +1,7 @@
 /*
  * Strip between two camera-space points, see fxlib.h. The points are
  * projected on the 640 x 480 screen (focal length 633) to find the direction
- * of the strip on screen; the corners are then offset perpendicular to it by
+ * of the strip on screen. The corners are then offset perpendicular to it by
  * half the width, at the depth of the point.
  */
 static f32 fx_strip_quad(Vec* out, Vec a, Vec b, f32* zrange, f32 wa, f32 wb)

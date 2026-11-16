@@ -2,7 +2,7 @@
  * One frame of part B of the b007 family (fxb7.h): takes the controller's target as the centre, places and draws the
  * sprite clusters, the rings and the strip pairs, then advances the groups: an idle group starts (at most one per
  * frame) once part A reported a hit (controller `running`); a running group advances its sprites, its five rings and
- * its strips, each until it passes 0x4000; when all three are done the group is idle again and the light fades out.
+ * its strips, each until it passes 0x4000. When all three are done the group is idle again and the light fades out.
  */
 static void fx_b7_b_step(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
 {

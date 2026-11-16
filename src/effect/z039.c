@@ -1,4 +1,4 @@
-/* Effect module z039: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z039 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -36,7 +36,7 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Init
  * (fx_motes256_step) behind it. The start runs the grid init, the whirl init and the collect (whose result is the
  * result). Each frame it takes the first target's attachment point and the second mask's positions (on the first
  * frame), their mean as the second point, turns the two into the direction scaled by t / 65536, runs the whirl from
- * frame 0x12 and the grid from frame 0x5A; the stages are pushed on at fixed frames and the effect finishes when the
+ * frame 0x12 and the grid from frame 0x5A. The stages are pushed on at fixed frames and the effect finishes when the
  * grid stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)

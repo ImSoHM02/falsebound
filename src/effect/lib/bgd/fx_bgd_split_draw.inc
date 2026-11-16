@@ -2,9 +2,9 @@
  * The opening of effect z008, drawn in screen space for its first 0x24 frames (`frame` counts from 0): the screen
  * picture of texture slot 3 is cut into an upper and a lower half that slide apart sideways (the upper half to the
  * right, the lower to the left, by 640 * (1 + cos(90 + 5.625 k)) with k running 0..16, held for four frames, then
- * back) and come together again; behind them a black screen fades out over frames 16..31, and two shaded bands of
- * texture 0x3E are laid over the halves (blue towards the middle of the upper half, red towards the bottom of the lower). The halves and bands fade in
- * over the first 8 frames and out over the last 8.
+ * back) and come together again. Behind them a black screen fades out over frames 16..31, and two shaded bands of
+ * texture 0x3E are laid over the halves (blue towards the middle of the upper half, red towards the bottom of the
+ * lower). The halves and bands fade in over the first 8 frames and out over the last 8.
  */
 static void fx_bgd_split_draw(GfxOT* ot, s32 frame)
 {

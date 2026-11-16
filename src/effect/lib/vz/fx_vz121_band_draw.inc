@@ -2,7 +2,7 @@
  * Draws z121's band (fx_vz121_band_place): for each of the 16 rings, 12 quads between the lower edge (band_c1 and
  * the ring's lower alpha) and the upper edge (band_c2 and the upper alpha), each drawn twice with the texture
  * scrolled by sa * frame (forwards, then backwards) and sb * frame (u steps tw / 12, v steps th / 16; blend mode
- * +0x70 unless it is -1); then a third time as a screen-copy quad (fx_quad_texture mode 2): its texture coordinates
+ * +0x70 unless it is -1). Then a third time as a screen-copy quad (fx_quad_texture mode 2): its texture coordinates
  * come from the wobbled points band2 (fx_quad_screen_uv2), its positions are the band quad's, tinted 80 70 60 with
  * 0x50 / band_c2[3] of the ring's alphas, sorted 2 units behind.
  */

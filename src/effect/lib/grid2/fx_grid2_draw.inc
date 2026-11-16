@@ -1,7 +1,7 @@
 /*
  * Draws the 24 ring sprites and the 24 x 16 grid sprites of the mote grid (z039) round the model w->cur (placed by
- * fx_grid2_place): rotated squares with the whole texture, the angle from the sprite's number and its row. A ring sprite
- * is drawn while its row counter is positive, a grid sprite while its counter is strictly between 0 and 0x4000.
+ * fx_grid2_place): rotated squares with the whole texture, the angle from the sprite's number and its row. A ring
+ * sprite is drawn while its row counter is positive, a grid sprite while its counter is strictly between 0 and 0x4000.
  */
 static void fx_grid2_draw(FxOrb64Ctl* ctl, FxGrid2Work* w, FxGrid2Scratch* s)
 {

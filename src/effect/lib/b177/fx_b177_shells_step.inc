@@ -1,10 +1,10 @@
 /*
  * Moves and draws a pool of shell pieces (FxB177Shell, 0x44 bytes; b177): `nband` bands of a quarter cylinder of
  * radius `radius` and half height `half` (the quarter split into min(nseg, 9) steps of 90 / steps degrees), turned by
- * `spin` degrees about y and placed by `rot` and `pos`; each band is drawn as two textured quads (lower and upper half).
- * The texture's v (or u with flag 0x02) runs from `v` by v_span / (2 * steps) per band and `v` scrolls by `dv` per
- * frame. Flag 0x01 sets the screen-copy flag; 0x04 fades in over 32 frames; the last 8 frames fade out unless flag 0x40
- * is set (the original swaps the two colours' alphas there); 0x08 grades the alpha down the bands.
+ * `spin` degrees about y and placed by `rot` and `pos`. Each band is drawn as two textured quads (lower and upper
+ * half). The texture's v (or u with flag 0x02) runs from `v` by v_span / (2 * steps) per band and `v` scrolls by `dv`
+ * per frame. Flag 0x01 sets the screen-copy flag; 0x04 fades in over 32 frames. The last 8 frames fade out unless flag
+ * 0x40 is set (the original swaps the two colours' alphas there); 0x08 grades the alpha down the bands.
  */
 static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
 {

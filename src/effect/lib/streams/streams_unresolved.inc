@@ -20,7 +20,7 @@
  * start runs the init and, when it works, clears the controller and asks the first target's model for its effect
  * (STR_TEX) and the second for effect 1. Each frame it updates the end points and their difference, takes the
  * third attachment point of the first target for the streams S, runs the update from frame 10 and pushes the stage on
- * at fixed frames; the effect ends at frame 0x12C, or when the stage reaches 0x10000.
+ * at fixed frames. The effect ends at frame 0x12C, or when the stage reaches 0x10000.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

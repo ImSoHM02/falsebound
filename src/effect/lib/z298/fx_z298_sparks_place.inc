@@ -1,6 +1,6 @@
 /*
  * Places z298's 128 sparks (the b178 spark spiral without the turn): a spark whose progress is 0 restarts at the screen
- * centre and spirals out on a radius srad0 + srad1 sin(remaining); its size follows the remaining progress, its alpha
+ * centre and spirals out on a radius srad0 + srad1 sin(remaining). Its size follows the remaining progress, its alpha
  * holds until the last 0x2000. With sflicker set, on odd frames every spark is 1.2 x larger and 0.7 x as bright.
  */
 static void fx_z298_sparks_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)

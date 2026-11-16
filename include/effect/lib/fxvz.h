@@ -5,7 +5,7 @@
  *
  * The travelling vortex of z121 (Hane-Hane's special attack) and z069 (Enchanting Mermaid's): the vortex family
  * of b078 (fxvortex.h) with the centre walking along the chain of target points instead of the line between two
- * end points. The work area sits at +0x30C of the controller (FxOrb64Ctl, nb = number of targets); it starts
+ * end points. The work area sits at +0x30C of the controller (FxOrb64Ctl, nb = number of targets). It starts
  * with the textures and the vortex state as FxVortexWork does, then holds the targets' attachment points (copied
  * on the first frame), the current point on the chain and its two progress counters, and the parts (band, two
  * ring sets of orbs, cylinders, spark pairs) with their own counts. A second part (fx_ten_init's FxTenWork) is

@@ -1,15 +1,16 @@
-/* Effect module b179: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b179 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 /*
  * b179's work area (0x438C bytes at +0x30C of the controller; the fade work of fx_fade_init follows). It is the b178 /
  * b125 family (src/effect/lib/b178, src/effect/lib/ch125) laid out again: 192 sparks that rise from the source on a
- * spiral (fx_b179_sparks_place / fx_b179_sparks_draw), a screen-copy shell of 16 x 33 points round the source (fx_b179_shell_place /
- * fx_b179_shell_draw), eight screen-copy glow quads (fx_b179_glow_place / fx_b179_glow_draw), a sphere of 32 rays from stage 5
- * (fx_sphere32_place_r1 / fx_b179_rays_draw) and a dark full-screen layer drawn every frame. The orbit streams (+0x229C),
- * the second spark pool (+0x3910), the two point rings (+0x3E78, +0x40D0) and the light are set by the start but no
- * function of the module reads them (the bodies that did were not linked into the module). Not a file image.
+ * spiral (fx_b179_sparks_place / fx_b179_sparks_draw), a screen-copy shell of 16 x 33 points round the source
+ * (fx_b179_shell_place / fx_b179_shell_draw), eight screen-copy glow quads (fx_b179_glow_place / fx_b179_glow_draw), a
+ * sphere of 32 rays from stage 5 (fx_sphere32_place_r1 / fx_b179_rays_draw) and a dark full-screen layer drawn every
+ * frame. The orbit streams (+0x229C), the second spark pool (+0x3910), the two point rings (+0x3E78, +0x40D0) and the
+ * light are set by the start but no function of the module reads them (the bodies that did were not linked into the
+ * module). Not a file image.
  */
 typedef struct B179Fx {
     /* 0x0000 */ GameTexBuf* tex[5];          /* bank 4: 0x25 (rays), 0x12 (shell), 0x3A (sparks), 0x2D, 0x24 */
@@ -938,8 +939,8 @@ static void fx_b179_rays_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 /* @text 0x2CF0 */
 /*
  * Places b179's 192 sparks (fx_b179_sparks_place; fx_b178_sparks_place for this layout): a spark whose
- * progress is 0 restarts at the centre; it rises on a spiral round its origin whose radius shrinks with the progress
- * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
+ * progress is 0 restarts at the centre. It rises on a spiral round its origin whose radius shrinks with the progress
+ * and turns by `sturn` per frame. Its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
 /* Written this way to match the original build; see docs/hard-functions.md, fn_162_orbit_dead_a. */
@@ -954,7 +955,8 @@ static void fn_162_orbit_dead_b(f32* k)
     k[1] = 0.03125f;
 }
 
-/* The orbit streams' place and draw (library bodies nothing in b179 calls; the linker strips them, their literals stay). */
+/* The orbit streams' place and draw (library bodies nothing in b179 calls; the linker strips them, their literals
+ * stay). */
 #include "effect/lib/funnel/fx_orbit64_place.inc"
 #include "effect/lib/funnel/fx_orbit64_draw.inc"
 static void fx_b179_sparks_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
@@ -1090,7 +1092,7 @@ static void fx_b179_sparks_draw(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 }
 /* @text 0x3200 */
 /*
- * Sets b179's glow alphas (fx_b179_glow_place): the glow alpha is gamax times the glow level; each of
+ * Sets b179's glow alphas (fx_b179_glow_place): the glow alpha is gamax times the glow level. Each of
  * the eight quads has it until its progress reaches 0x3000 and fades out over the last 0x1000.
  */
 static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
@@ -1124,7 +1126,7 @@ static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
 /*
  * Draws b179's glow (fx_b179_glow_draw; the fx_flare_draw shape): the screen is copied (the target's
  * model texture slot is released first if it has one) and eight quads of the copy are drawn round the projected
- * start point, each grown by its progress, pushed away from the screen centre and wobbled; the texture coordinates
+ * start point, each grown by its progress, pushed away from the screen centre and wobbled. The texture coordinates
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */
@@ -1349,7 +1351,8 @@ static void fx_b179_glow_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 #endif
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg.inc" /* @text 0x4 */
-/* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */
+/* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are
+ * temporaries). */
 static inline void fx_b179_attach_points(void)
 {
     s32 tgt_model;

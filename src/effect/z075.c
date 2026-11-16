@@ -1,10 +1,10 @@
-/* Effect module z075: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z075 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-/* The two start bodies at their pool places: not called (stripped), their literals stay; the called copies follow
+/* The two start bodies at their pool places: not called (stripped), their literals stay. The called copies follow
  * _unresolved in .init, which puts them in front of the library bodies as in the retail .text. */
 #define fx_z30_init_a fx_z30_init_a_lib
 #include "effect/lib/z30/fx_z30_init_a.inc"

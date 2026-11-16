@@ -1,8 +1,8 @@
 /* Same code as fx_halo33_place, with other field offsets and constants. */
 /*
  * Places a glowing halo: the centre sits at the effect centre; 33 angles of a turn give two radii
- * (`radius` + 0 * `width` and `radius` + 1 * `width`, scaled by the progress) as x / y offsets of the inner and the outer circle.
- * The alpha is full until the progress reaches 0x2000, then fades.
+ * (`radius` + 0 * `width` and `radius` + 1 * `width`, scaled by the progress) as x / y offsets of the inner and the
+ * outer circle. The alpha is full until the progress reaches 0x2000, then fades.
  */
 typedef struct FxHalo33PlaceR3Work {
     /* 0x000 */ u8 pad0[0x14];

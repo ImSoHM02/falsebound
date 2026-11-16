@@ -2,7 +2,7 @@
 /*
  * Draws the nine stacked rings of the rite (fx_rite_u_place): 8 x 16 textured quads between neighbouring
  * rings, scrolled with the frame counter, coloured from colour 1 on the lower ring to colour 2 on the upper
- * ring; every quad is drawn twice, the second time with the texture mirrored.
+ * ring. Every quad is drawn twice, the second time with the texture mirrored.
  */
 typedef struct FxRiteUDrawR1Work {
     /* 0x000 */ GameTexBuf* tex0;

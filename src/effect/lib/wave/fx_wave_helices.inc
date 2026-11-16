@@ -1,11 +1,12 @@
 /*
  * Sixteen copies of the wave ring's helix (see fx_wave_ring) of 32 points
  * each: first the position of every live source (active[e] == 1) is copied
- * from its scratch record; then helix e is built from its progress n16[e]
+ * from its scratch record. Then helix e is built from its progress n16[e]
  * (clamped at 0) and amp16[e] (scaled by 1.05 on even frames), and moved
  * to its source's position. The angles come from one point counter pt_seed that
  * starts at 7 and runs on across the helices (helix e starts at point
- * 7 + 32 e), so the seeds are frame bases plus pt_seed times the steps. The alpha (alpha31) fades out from prog = 0x3000.
+ * 7 + 32 e), so the seeds are frame bases plus pt_seed times the steps. The alpha (alpha31) fades out from prog =
+ * 0x3000.
  */
 static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {

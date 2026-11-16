@@ -30,13 +30,8 @@ typedef union {
     f32 f;
 } ByteCodeVal;
 
-/*
- * The stack slot (HSD_SList.data) is a void* that carries a 32-bit int or
- * float bit pattern. On the GameCube (32-bit pointers) plain casts do that.
- * On x64 the slot is 8 bytes: PC builds keep the value in the low 4 bytes
- * (which is what the ByteCodeVal .i/.f reads see on little endian) with an
- * explicit conversion, and never read 8 bytes out of a 4-byte float.
- */
+/* The stack slot (HSD_SList.data) is a void* holding a 32-bit int or float bit pattern (plain casts on the console). */
+/* PC: the 8-byte slot keeps the value in its low 4 bytes, converted explicitly. */
 #ifdef TARGET_PC
 #include <stdint.h>
 #include <string.h>

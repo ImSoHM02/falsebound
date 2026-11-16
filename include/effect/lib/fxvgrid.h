@@ -5,13 +5,13 @@
  *
  * The vgrid family (b102, b107; src/effect/lib/vgrid): a relative of the volley family (fxvolley.h) without the disc
  * draw and the impact. One (b102, room for four) or two (b107) shots fly from the attachment points of the first target
- * to the second target, each with its own aim matrix; the shot's disc point (disc, in the shot's frame) rises on an arc along
- * the line. Two trails follow it: 32 sprites placed round the disc point (trail 1) and 64 sprites that drift out of
- * the point where the disc was when they (re)started (trail 2, the shared fx_volley_trail_place_r2/_r3). Once the
- * stage reaches 1 the shared 24 x 16 grid (fx_grid24_place_n1/_n2) runs round the target. b107 adds 128 sparks
- * round the controller's source point (fx_sparks128_draw_r3). Both modules use the same member names, so one set of
- * templates serves both; the arrays have the module's shot count. FxVgWork* is the effect's work area (+0x30C of the
- * controller), FxVgScratch* the per-frame scratch of the step.
+ * to the second target, each with its own aim matrix. The shot's disc point (disc, in the shot's frame) rises on an arc
+ * along the line. Two trails follow it: 32 sprites placed round the disc point (trail 1) and 64 sprites that drift out
+ * of the point where the disc was when they (re)started (trail 2, the shared fx_volley_trail_place_r2/_r3). Once the
+ * stage reaches 1 the shared 24 x 16 grid (fx_grid24_place_n1/_n2) runs round the target. b107 adds 128 sparks round
+ * the controller's source point (fx_sparks128_draw_r3). Both modules use the same member names, so one set of templates
+ * serves both; the arrays have the module's shot count. FxVgWork* is the effect's work area (+0x30C of the controller),
+ * FxVgScratch* the per-frame scratch of the step.
  */
 #ifndef EFFECT_LIB_FXVGRID_H
 #define EFFECT_LIB_FXVGRID_H

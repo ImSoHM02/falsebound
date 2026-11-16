@@ -1,10 +1,10 @@
 /*
  * One frame of Kuriboh's chain effect (z034, fn_12_1708): fx_chain8_step for FxKuriWork. The end point is the
- * first-frame target point; the chains run from the source to the target points in turn (fx_kuri_chain_place); from
+ * first-frame target point. The chains run from the source to the target points in turn (fx_kuri_chain_place); from
  * stage 5 the spark pairs and motes are placed once and drawn once per target, each target with the effect's
  * matrix moved onto its point (scale 1, no turn) and kept in the work area for the draws. Then the light, the chain
  * growth, the mote grid, the chains (a chain that finishes restarts at the source until stage 0xFFFE) and the
- * finale's two groups of 80; with both groups done the stage is 0x10000.
+ * finale's two groups of 80. With both groups done the stage is 0x10000.
  */
 static void fx_kuri_step(FxWaveCtl* ctl, s32 unused, FxKuriWork* w)
 {

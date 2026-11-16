@@ -1,6 +1,6 @@
 /*
  * Draws the two fans of a funnel's rings (fx_funnel_rings2 placed the tables) with the view matrix kept in the
- * work area (+0x14): each fan centre is moved to view space; the first circle is drawn as eight quads (the
+ * work area (+0x14): each fan centre is moved to view space. The first circle is drawn as eight quads (the
  * centre in colour A, the rim in colour B), the band between the two circles as sixteen quads (colour B inside,
  * nothing outside). The depth of the second fan is reduced by 3 * its second radius.
  */

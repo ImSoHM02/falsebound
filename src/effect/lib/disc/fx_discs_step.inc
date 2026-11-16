@@ -4,7 +4,7 @@
  * as 4 * nseg segments (nseg clamped to 9) of two quads (an outer and an
  * inner band) plus a triangle fan to the centre, always facing the camera.
  * The alpha ramps in over the first 8 frames and out over the last 8 (32
- * with flag 0x01); flag 0x40 keeps it constant, 0x08 flickers it (random
+ * with flag 0x01). Flag 0x40 keeps it constant, 0x08 flickers it (random
  * half alpha), 0x80 sorts the quads to the front (priority 1), 0x10 pulls
  * the triangle fan forward by 10 priority steps.
  */

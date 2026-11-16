@@ -1,4 +1,4 @@
-/* Effect module b105: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b105 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb7.h>
@@ -29,7 +29,7 @@
  * The effect function of b105: the controller with the two end points, the main part at +0x30C and the particle swarm
  * after it. The start runs both inits (their results are ignored), clears the controller and sets attachment points
  * 0 and 1 of the first target to 0x20 and 0x1F and point 0 of the second to 1. Each frame the swarm circles round the
- * source (towards attachment points 0 and 1 of the first target) while the main part waits; from frame 0x23 the swarm
+ * source (towards attachment points 0 and 1 of the first target) while the main part waits. From frame 0x23 the swarm
  * stops, and once all its particles stopped (from frame 0x37) the main part starts. The stage of the main part goes to
  * 1..4 at frames 0x78, 0xA0, 0xA5, 0xAA; the effect reports itself done at frame 0xE6.
  */

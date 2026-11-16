@@ -1,7 +1,8 @@
 /*
  * z061's copy of fx_wave_rings16_pts: the work offsets of z061, the ring points at +0x78 of each 0xCC-byte scratch
- * record, and the height scale taken from the beam length of the ring's target (s->u.hdr.mag[target], the target index read first
- * in each ring) instead of the first record's k24. Otherwise fx_wave_rings16_pts' body (ring_ang = e * 0x9235, prog3 = prog * 3).
+ * record, and the height scale taken from the beam length of the ring's target (s->u.hdr.mag[target], the target index
+ * read first in each ring) instead of the first record's k24. Otherwise fx_wave_rings16_pts' body (ring_ang = e *
+ * 0x9235, prog3 = prog * 3).
  */
 typedef struct FxWaveRings16PtsZ061Work {
     /* 0x000 */ u8 pad0[0x198];

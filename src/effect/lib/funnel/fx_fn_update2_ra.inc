@@ -1,7 +1,7 @@
 /*
  * Second part of the Ra effects (z164, z182): fx_fn_update2 with fixed rates and a second source point. The work
  * area keeps the source (+0x14), a point the entry function takes from the first target's second attachment point
- * (+0x20) and the target (+0x2C); before stage 2 the sparks start at the source and the second set at that point,
+ * (+0x20) and the target (+0x2C). Before stage 2 the sparks start at the source and the second set at that point,
  * afterwards both at the target. Places and draws the parts, then advances them as fx_fn_update2 does (sparks
  * 0x480, orbs 0x487, streams 0x480, shells 0x300 per frame; the helix fades by 0x400, the screen pass rises by
  * 0x1000). The "all shells finished" test counts 8 but is compared with 2, as in fx_fn_update2.

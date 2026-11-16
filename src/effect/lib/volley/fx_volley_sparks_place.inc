@@ -1,7 +1,7 @@
 /*
  * Places the 128 impact sparks of the volley family as pairs of points (the head and a tail 0xD00 of progress
  * behind it) on a sphere round the spark's start point (reset to the target while the progress is 0 or less) whose
- * radius grows with the progress; the glow size is a base plus sin(progress) times a wobbling rate, the alpha fades
+ * radius grows with the progress. The glow size is a base plus sin(progress) times a wobbling rate, the alpha fades
  * over the second half.
  */
 static void fx_volley_sparks_place(FxWaveCtl* ctl, FxVolleyWork* w, FxVolleyScratch* sc)

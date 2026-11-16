@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of model zoom blurs (FxB177Zoom, 0x14 bytes; b177): the model of `target` (a model slot with
- * flag 0x01, else the first monster of the handle mask) is drawn alone and copied into texture slot 3; the copy is laid
+ * flag 0x01, else the first monster of the handle mask) is drawn alone and copied into texture slot 3. The copy is laid
  * over the whole screen `count` times, the k-th time with its texture window shrunk by step * k from every side (so
  * the picture is zoomed in). Flag 0x02 sets the screen-copy flag, flag 0x04 doubles the quad and sorts at priority
  * 0x14 (else 1); `blend` is the blend mode.

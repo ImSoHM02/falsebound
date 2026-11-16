@@ -1,7 +1,7 @@
 /*
  * Draws the sprites of part B of the b007 family (fx_spray_b_draw10 for five groups of ten clusters of five) while
  * their group's progress is inside (0, 0x4000): a square of the stored glow size turned by an angle that runs with the
- * frame, the cluster and the sprite, in colour A with the group's first alpha; every third sprite of a cluster whose
+ * frame, the cluster and the sprite, in colour A with the group's first alpha. Every third sprite of a cluster whose
  * second alpha is not zero also gets a larger square (1.2 times the size) in colour B scaled by that alpha, drawn with
  * the second blend mode.
  */

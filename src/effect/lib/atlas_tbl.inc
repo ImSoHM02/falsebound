@@ -1,6 +1,7 @@
 /*
- * The texture atlas table of the sprites, strips and motes (FxAtlas, fxlib.h). A file-scope static const is emitted into .rodata
- * whether or not anything reads it, so only the bodies that copy it include this file (guarded: once per module).
+ * The texture atlas table of the sprites, strips and motes (FxAtlas, fxlib.h). A file-scope static const is emitted
+ * into .rodata whether or not anything reads it, so only the bodies that copy it include this file (guarded: once per
+ * module).
  */
 #ifndef FXLIB_ATLAS_TBL
 #define FXLIB_ATLAS_TBL
@@ -24,7 +25,7 @@ static const FxAtlas fx_atlas_tbl = { {
 
 /*
  * The texture coordinates of a quad's four corners from an atlas cell c = {u0, u1, v0, v1}: (u0, v0), (u1, v0),
- * (u1, v1), (u0, v1). Inlined into the steps that draw atlas sprites; the zero initialisers of the four corner
+ * (u1, v1), (u0, v1). Inlined into the steps that draw atlas sprites. The zero initialisers of the four corner
  * locals are templates, created where the helper is parsed, so they follow the atlas at the head of .rodata
  * (the 78-byte quad's at 0xF0, the one-colour quad's at 0x110).
  */

@@ -1,11 +1,11 @@
-/* Effect module b017: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b017 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 /*
  * b017's two work areas (after the controller at +0x30C): B017Fx (0x13C) drives the guide line, the two bands, the
- * two helices and the halo of the first part (fx_b017_init_a / fx_b017_update_a); B017Fx2 (0xC0, at +0x448) the dome and the
- * two ring sets of the second part (fx_b017_init_b / fx_b017_update_b). The trail work area follows at +0x508.
+ * two helices and the halo of the first part (fx_b017_init_a / fx_b017_update_a); B017Fx2 (0xC0, at +0x448) the dome
+ * and the two ring sets of the second part (fx_b017_init_b / fx_b017_update_b). The trail work area follows at +0x508.
  */
 typedef struct B017Fx {
     /* 0x000 */ GameTexBuf* tex0;
@@ -195,7 +195,7 @@ static void fx_b017_rings_b_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s);
  * One frame of b017's first part: the rite update with the guide line, the two bands,
  * the two helices and the halo. The parts are centred on the source point (the target's height clamped to 16); the
  * effect centre still slides to the target while closing. Stage 0 grows the first band, 1 the first helix, 2 the
- * halo, 4 the line and both bands, 5 the second helix; with `autop` negative the stage follows the frame counter.
+ * halo, 4 the line and both bands, 5 the second helix. With `autop` negative the stage follows the frame counter.
  */
 static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
 {
@@ -671,7 +671,7 @@ typedef struct B017WPlaceScratch {
 
 /*
  * Places the two helices of b017: 48 points each, round the far end of the line
- * (helix 0) or its start (helix 1); the second angle turns at a quarter of the spin.
+ * (helix 0) or its start (helix 1). The second angle turns at a quarter of the spin.
  * The fx_helix64_place form: running point counter `pt_seed` from 7 over both helices, radius computed inside the
  * point loop.
  */
@@ -1056,7 +1056,7 @@ static void fx_b017_dome_place(FxWaveCtl* ctl, B017Fx2* w, B017Sc2* s)
 /* @text 0x4174 */
 /*
  * Draws b017's dome: 16 x 16 textured quads, colour 1 on the lower edge and colour 2
- * on the upper; each quad is drawn twice, the second time with the texture mirrored and shifted by (ou, ov).
+ * on the upper. Each quad is drawn twice, the second time with the texture mirrored and shifted by (ou, ov).
  */
 static void fx_b017_dome_draw(FxWaveHost230* host, B017Fx2* w, B017Sc2* s)
 {
@@ -1182,7 +1182,7 @@ typedef struct B017R1Scratch {
 
 /*
  * Places five ring pairs round the centre: ring i has a flat circle of
- * radius kr * t and a raised one of 1.2 times that radius at the height kh * t (t its progress); each circle is a
+ * radius kr * t and a raised one of 1.2 times that radius at the height kh * t (t its progress). Each circle is a
  * half turn of 9 points. The two alphas fade over the second half of the progress.
  */
 static void fx_b017_rings_a_place(void* unused, B017R1Work* w, B017R1Scratch* s)
@@ -1365,7 +1365,7 @@ typedef struct B017R2Scratch {
 
 /*
  * Places five flat ring triples round the centre: circles of 0.6, 1 and 1.4
- * times kr * t (17 points each, t the ring's progress); the two alphas fade over the second half of the progress.
+ * times kr * t (17 points each, t the ring's progress). The two alphas fade over the second half of the progress.
  */
 static void fx_b017_rings_b_place(void* unused, B017R2Work* w, B017R2Scratch* s)
 {

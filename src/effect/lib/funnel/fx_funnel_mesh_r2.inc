@@ -2,7 +2,7 @@
 /*
  * The 9 x 9 grid of the funnel mesh: row m lies at the height start_y + m * span_y / 8
  * where start_y = origin.z * sweep_start / 16384 (sweep_start clamped to 0..0x4000) and span_y = origin.z *
- * (sweep_end - sweep_start) / 16384 (clamped the same way); the points of a row are
+ * (sweep_end - sweep_start) / 16384 (clamped the same way). The points of a row are
  * on a circle of radius radius, 8 steps of 45 degrees (the last repeats the first).
  */
 typedef struct FxFunnelMeshR2Work {

@@ -1,7 +1,7 @@
 /*
- * b137's ring points (fx_wave_twist12_b137, fn_138_2160): fx_wave_rings16_pts for twelve rings at b137's offsets, each point twisted by two
- * more circles that grow with the point's progress (radius 6 at frequency e % 3 + 5 / e % 2 + 4, radius 3 at
- * 0x1F8 / 0x1B0), turning one way on odd rings and the other on even ones.
+ * b137's ring points (fx_wave_twist12_b137, fn_138_2160): fx_wave_rings16_pts for twelve rings at b137's offsets, each
+ * point twisted by two more circles that grow with the point's progress (radius 6 at frequency e % 3 + 5 / e % 2 + 4,
+ * radius 3 at 0x1F8 / 0x1B0), turning one way on odd rings and the other on even ones.
  */
 static void fx_wave_twist12_b137(void* unused, FxWaveB137Work* w, FxWaveScratch* s)
 {

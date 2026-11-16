@@ -1,9 +1,9 @@
 /*
- * Start state of the surge effects (b129; FxSurgeWork; fx_surge_init with smaller sparks and longer strips): loads three textures (the result is 5 when one is missing, else
- * 0), sets the controller's scale to 1, starts the four pulses a quarter of their cycle apart, the 128 sparks behind
- * each other (progress -i * 0x4000 / 128, all of the first kind), the 12 bursts a twelfth of a cycle apart (the 16 ring
- * sprites of a burst a sixteenth of a quarter cycle apart, its 96 strips together), with the constants of each part,
- * of the streak and of the light.
+ * Start state of the surge effects (b129; FxSurgeWork; fx_surge_init with smaller sparks and longer strips): loads
+ * three textures (the result is 5 when one is missing, else 0), sets the controller's scale to 1, starts the four
+ * pulses a quarter of their cycle apart, the 128 sparks behind each other (progress -i * 0x4000 / 128, all of the first
+ * kind), the 12 bursts a twelfth of a cycle apart (the 16 ring sprites of a burst a sixteenth of a quarter cycle apart,
+ * its 96 strips together), with the constants of each part, of the streak and of the light.
  */
 static s32 fx_surge_init_p1(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
 {

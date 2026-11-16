@@ -1,8 +1,8 @@
 /* fx_orbit64c_place_r2 at the b019 family's offsets (b019, z010): 96 streams, no camera fetch. */
 /*
- * The 96 orbiting streams of the b019 family (fx_orbit64_place's code): the shell scale is shell_radius, the centre and the
- * direction vector sit at the start of the scratch (the points are first set to the direction scaled by the progress,
- * then overwritten by centre plus offset), the stream alpha fades over 4096.
+ * The 96 orbiting streams of the b019 family (fx_orbit64_place's code): the shell scale is shell_radius, the centre and
+ * the direction vector sit at the start of the scratch (the points are first set to the direction scaled by the
+ * progress, then overwritten by centre plus offset), the stream alpha fades over 4096.
  */
 typedef struct FxB19OrbitWork {
     /* 0x000 */ u8 pad0[0xAA4];

@@ -1,6 +1,6 @@
 /*
  * Start state of the vortex effect (b078; fx_vortex_update runs it): loads five textures (the result is 5 when one
- * is missing, else 0), resets the effect scale and sets the constants of the parts; the progress counters of every
+ * is missing, else 0), resets the effect scale and sets the constants of the parts. The progress counters of every
  * ring set start spread over one cycle behind 0 (-i * 0x4000 / count), so the rings appear one after another.
  */
 static s32 fx_vortex_init(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)

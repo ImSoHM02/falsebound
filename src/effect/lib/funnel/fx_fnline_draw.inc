@@ -1,13 +1,13 @@
 /*
  * Draws the guide line of a funnel (fx_funnel_line placed the nine points): the points are moved to view space,
  * and every segment is drawn as four bands (fx_ribbon_quads; width kE0, 1.05-fold factor k5C on odd frames,
- * outer band factor kE4) in two colours; the depth of a segment is the larger of its two end depths.
+ * outer band factor kE4) in two colours. The depth of a segment is the larger of its two end depths.
  */
 static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScratch* s)
 {
     FxQuadCP q;
     FxLineOut out;
-    f32 depth[9]; /* the projection loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
+    f32 depth[9]; /* the loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 seg_depth[2];
     Vec end_a;

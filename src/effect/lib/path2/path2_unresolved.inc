@@ -1,16 +1,18 @@
 /*
- * Parameters of the second kind of path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
- * PTH_DUAL (its orb ring init), PTH_ORBS (its orb ring step body), PTH_SRC_MEAN (defined: the first target's start point is the mean of its attachment points 0 and 1), PTH_UPDATE (its path update body), PTH_T_ORB the first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND
- * the frame at which the orbs are told to stop, PTH_T_MOVE and PTH_T_MOVE2 the frames at which the end of the path and then
- * its tail start to move, PTH_T_S1 and PTH_T_S2 the frames at which the stage is pushed on to 0xFFFE and 0xFFFF.
+ * Parameters of the second kind of path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path
+ * init body), PTH_DUAL (its orb ring init), PTH_ORBS (its orb ring step body), PTH_SRC_MEAN (defined: the first
+ * target's start point is the mean of its attachment points 0 and 1), PTH_UPDATE (its path update body), PTH_T_ORB the
+ * first frame of the orb rings, PTH_T_PATH the first frame of the path update, PTH_T_ORBEND the frame at which the orbs
+ * are told to stop, PTH_T_MOVE and PTH_T_MOVE2 the frames at which the end of the path and then its tail start to move,
+ * PTH_T_S1 and PTH_T_S2 the frames at which the stage is pushed on to 0xFFFE and 0xFFFF.
  */
 /*
- * The effect function of the second kind of path stream modules (z037): the controller, the path stream's work area (+0x30C)
- * and the dual orb ring's (+0x46E8, two 128-orb rings, run by fx_orbs_step). The start runs the collect, the path
- * init and, when they work, the orb ring init. Each frame it takes the first attachment point of the first target
- * mask and the second mask's points, turns the first two into the direction scaled by t / 65536, and runs the orb
- * rings from frame 0 and the path from PTH_T_PATH; the stages are pushed on at fixed frames and the effect finishes
- * at frame 0x12C or when the path stage reaches 0x10000.
+ * The effect function of the second kind of path stream modules (z037): the controller, the path stream's work area
+ * (+0x30C) and the dual orb ring's (+0x46E8, two 128-orb rings, run by fx_orbs_step). The start runs the collect, the
+ * path init and, when they work, the orb ring init. Each frame it takes the first attachment point of the first target
+ * mask and the second mask's points, turns the first two into the direction scaled by t / 65536, and runs the orb rings
+ * from frame 0 and the path from PTH_T_PATH. The stages are pushed on at fixed frames and the effect finishes at frame
+ * 0x12C or when the path stage reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

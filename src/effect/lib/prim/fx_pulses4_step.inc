@@ -1,5 +1,5 @@
 /*
- * Advances the 4 travelling pulses of the b123 family: pulse i has a 16-bit progress that grows by `rate` per frame; a
+ * Advances the 4 travelling pulses of the b123 family: pulse i has a 16-bit progress that grows by `rate` per frame. A
  * pulse at or below 0 (or past its limit, lap + 0x4000) restarts: its start and end points are the work area's two
  * ends, the end moved by a wobble offset (radius k on two fixed angle steps per pulse). A pulse beyond 0x3000 sets the
  * flag. Past the limit the pulse wraps (or, once the effect time passes 0xFFFD, stays at the limit).

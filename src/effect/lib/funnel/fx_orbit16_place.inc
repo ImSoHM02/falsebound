@@ -1,8 +1,8 @@
 /*
- * The 16 orbiting streams of z299 and z257 (fn_50_2260, the fx_orbit64b_place_r5 skeleton again): the points of a stream
- * run from the end of its progress back (progress = 0x4000 - prog, growing by the rate), the second sine pair is driven by the
- * frame and a counter that runs on over all streams, the glow size is the progress times a work factor and the
- * alpha ramps down with the progress (0 at both ends of a stream).
+ * The 16 orbiting streams of z299 and z257 (fn_50_2260, the fx_orbit64b_place_r5 skeleton again): the points of a
+ * stream run from the end of its progress back (progress = 0x4000 - prog, growing by the rate), the second sine pair is
+ * driven by the frame and a counter that runs on over all streams, the glow size is the progress times a work factor
+ * and the alpha ramps down with the progress (0 at both ends of a stream).
  */
 typedef struct FxOrbit16Work {
     /* 0x000 */ u8 pad0[0x14];

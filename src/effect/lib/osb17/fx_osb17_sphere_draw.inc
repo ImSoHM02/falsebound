@@ -1,6 +1,6 @@
 /*
  * Draws the sphere of fx_osb17_sphere_place (z269, fn_43_2CB4): 16 x 16 textured quads, each drawn twice with the two
- * colour sets. Each quad shows one cell of an nu x nv grid over the texture window; the first pass scrolls the cell
+ * colour sets. Each quad shows one cell of an nu x nv grid over the texture window. The first pass scrolls the cell
  * by 4 texels a frame forward in u and v, the second backward (wrapping at the window size).
  */
 static void fx_osb17_sphere_draw(FxWaveHost230* host, FxOsb17Work* w, FxOsb17Scratch* s)

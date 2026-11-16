@@ -1,11 +1,11 @@
-/* Effect module b156: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b156 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xB74 */
-/* The beam start as an uncalled library copy (b008/b134): its literals sit here in the pool; the module's own start
+/* The beam start as an uncalled library copy (b008/b134): its literals sit here in the pool. The module's own start
  * (fx_beam_init_p2, compiled into .init after _unresolved) reuses them and adds its own at the pool's end. */
 #define fx_beam_init fx_beam_init_lib
 #include "effect/lib/funnel/fx_beam_init.inc"

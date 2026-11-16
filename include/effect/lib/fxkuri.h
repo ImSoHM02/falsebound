@@ -104,7 +104,8 @@ typedef struct FxKuriWork {
     /* 0x1DD0 */ Vec light_pos;
 } FxKuriWork; /* size 0x1DDC */
 
-/* The step's scratch on the stack (0x2954 bytes; the views of fx_chain_draw_r2 and fx_grid4x96_*_r2 are parts of it). */
+/* The step's scratch on the stack (0x2954 bytes; the views of fx_chain_draw_r2 and fx_grid4x96_*_r2 are parts of
+ * it). */
 typedef struct FxKuriScratch {
     /* 0x0000 */ u8 pad0[0x20];
     /* 0x0020 */ Vec pts[8][8];       /* chain points */

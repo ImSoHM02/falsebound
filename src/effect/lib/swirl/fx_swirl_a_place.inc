@@ -1,8 +1,8 @@
 /*
- * Places the two rings of 48 points of the swirl (ring A): ring 1 lies higher by span * phase / 16384; the
+ * Places the two rings of 48 points of the swirl (ring A): ring 1 lies higher by span * phase / 16384. The
  * point k of a ring is at the radius sin(progress[k]) * (ka1 + |ka0 * sin(wobble_ang)|) round the axis, with
- * its glow size ka3 + |ka2 * sin(angle)|; the angles advance by fixed steps per point (wobble_ang keeps counting over the
- * second ring).
+ * its glow size ka3 + |ka2 * sin(angle)|. The angles advance by fixed steps per point (wobble_ang keeps counting over
+ * the second ring).
  */
 static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
 {

@@ -2,7 +2,7 @@
  * Draws the clock of the b019 family (b019, z010): each of the plate and the hands whose alpha is not 0 is a textured
  * rectangle round its centre (moved to view space), turned by its angle: it reaches `len` from the centre one way and
  * `width` to each side. The plate (only when `plate` is set) shows the digit count % 10 from the digit texture
- * (texel window dig_u + n * dig_w, dig_v, dig_w x dig_h); the hands use the whole hand texture. The second hand is
+ * (texel window dig_u + n * dig_w, dig_v, dig_w x dig_h). The hands use the whole hand texture. The second hand is
  * left out when `sec_hand` is 0.
  */
 static void fx_b19_hands_draw(FxWaveHost230* host, FxB19Work* w, FxB19Scratch* s)

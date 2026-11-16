@@ -1,4 +1,4 @@
-/* Effect module b015: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b015 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -36,7 +36,7 @@ static s32 fx_motes256_init_p2(FxWaveCtl* ctl, s32 unused, struct FxMotes256Init
  * results are ignored: a missing texture only hides that part). Each frame updates the end points, runs the whirl
  * from frame 18 (its origin is the middle of the first target's slots 1 and 3), takes the first target's three
  * attachment points as the sparks' path and runs the sparks from frame 90; stage pushes: whirl fade-out at 50, grid at
- * 122, sparks' fade-out at 155; it ends on frame 194.
+ * 122, sparks' fade-out at 155. It ends on frame 194.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 {

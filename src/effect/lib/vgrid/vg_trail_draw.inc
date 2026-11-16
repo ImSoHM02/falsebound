@@ -1,10 +1,10 @@
 /*
  * Draws one trail of the vgrid family (template; the wrapper defines VG_TD, VG_WORK, VG_SCRATCH and the trail's members
  * VG_TD_PROG, VG_TD_N, VG_TD_POS, VG_TD_SIZE, VG_TD_ALPHA, VG_TD_COL, VG_TD_SPIN) as turned squares of tex[3], each
- * projected with its shot's aim matrix; the shots that have not started are skipped. A shot's sprites share a base angle
- * (i * 0x1850 + (i % 3) * 0x850) that turns by the trail's spin per frame. A sprite is drawn only while its progress is
- * strictly between 0 and 0x4000, sorted by depth minus its size. The projection goes through the vertex of a one-vertex
- * prim that is set up and never drawn (fx_volley_trail_draw with the dead prim set up first).
+ * projected with its shot's aim matrix. The shots that have not started are skipped. A shot's sprites share a base
+ * angle (i * 0x1850 + (i % 3) * 0x850) that turns by the trail's spin per frame. A sprite is drawn only while its
+ * progress is strictly between 0 and 0x4000, sorted by depth minus its size. The projection goes through the vertex of
+ * a one-vertex prim that is set up and never drawn (fx_volley_trail_draw with the dead prim set up first).
  */
 static void VG_TD(FxWaveCtl* ctl, VG_WORK* w, VG_SCRATCH* sc)
 {

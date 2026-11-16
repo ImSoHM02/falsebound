@@ -2,7 +2,7 @@
  * Draws the 32 strands of the b008 family's closing effect: every strand is 9 points (eight textured strips), the
  * strip widths taper to zero at both ends (width `width` in between), the strand colour is the work colour with the
  * strand's own alpha, the texture runs 32 texels down each strip. The middle strips start at the previous strip's
- * far corners (prev[3], prev[2]) so the strand has no seams; the last strip does not (the original reads its own
+ * far corners (prev[3], prev[2]) so the strand has no seams. The last strip does not (the original reads its own
  * out[0], out[1] there).
  */
 typedef struct FxStrands32DrawWork {

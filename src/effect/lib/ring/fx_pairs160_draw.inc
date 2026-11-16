@@ -1,7 +1,7 @@
 /*
  * Draws the 160 spark pairs of fx_pairs160_place: spark i is drawn while its progress is inside (0, 0x4000), its
  * first point as a rotated textured square of its glow size (texture +0x8, colour 1, blend mode from +0x6C), and
- * on odd sparks the second point as a square 1.5 times as big (texture +0x10, colour 2, blend mode 1); the angle is
+ * on odd sparks the second point as a square 1.5 times as big (texture +0x10, colour 2, blend mode 1). The angle is
  * 0x48F0 per spark plus 0x850 per spark modulo 3. The original adds an angle base that nothing sets (an
  * uninitialised register); this C uses 0.
  */

@@ -1,4 +1,4 @@
-/* Effect module b128: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b128 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
@@ -59,7 +59,7 @@ static inline void fx_b128_attach_points(void)
  * The effect function of b128: the start saves the camera's eye and interest, runs the volley init and sets
  * attachment points 0..11 of the first target (the start points of the 12 shots) and 1 of the second. Each frame the
  * shots that have not started yet take their start point again, the volley runs from frame 0x28, its impact starts at
- * frame 0x58 (stage 5) and it fades from frame 0xAA; from frame 0x5A to 0xB3 the camera bobs up and down by
+ * frame 0x58 (stage 5) and it fades from frame 0xAA. From frame 0x5A to 0xB3 the camera bobs up and down by
  * 3 sin(frame * 0x4000) (eye and interest together) and is put back afterwards. The effect ends after frame 0xFA or
  * when the volley is over.
  */

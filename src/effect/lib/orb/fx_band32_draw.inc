@@ -1,8 +1,9 @@
 /*
  * Draws the band of fx_band32_place: for each of the 32 rings, 16 quads between the lower edge (colour 1 and the
  * ring's lower alpha) and the upper edge (colour 2 and the upper alpha), each drawn twice with the texture scrolled
- * by two pairs of rates times the frame (scroll_u_a/scroll_v_a for the first pass, scroll_u_b/scroll_v_b for the second, which takes the
- * next row of the texture). The blend mode comes from the work's +0x6C (0: prim_set_blend_mode mode 0, else 1).
+ * by two pairs of rates times the frame (scroll_u_a/scroll_v_a for the first pass, scroll_u_b/scroll_v_b for the
+ * second, which takes the next row of the texture). The blend mode comes from the work's +0x6C (0: prim_set_blend_mode
+ * mode 0, else 1).
  */
 typedef struct FxBand32DrawWork {
     /* 0x000 */ GameTexBuf* tex;

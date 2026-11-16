@@ -1,4 +1,4 @@
-/* Effect module z299: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z299 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -29,7 +29,7 @@
 #include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x5794 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
-#include "effect/lib/flare/fx_flare_draw.inc" /* dead in this module (z270's flares): only its literals are in the pool */
+#include "effect/lib/flare/fx_flare_draw.inc" /* dead here (z270's flares): only its literals are in the pool */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -44,7 +44,7 @@
  * the motes burst init and the orbit-and-sphere init. Each frame takes the first target attachment point, the
  * attachment points of the second mask and the first of them as the second point, scales their difference by
  * t / 65536, runs the motes burst from frame 10 and the orbit-and-sphere burst from the start, and pushes the stages of
- * both at fixed frames; it finishes when the motes stage reaches 0x10000 and gives up after 180 frames.
+ * both at fixed frames. It finishes when the motes stage reaches 0x10000 and gives up after 180 frames.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

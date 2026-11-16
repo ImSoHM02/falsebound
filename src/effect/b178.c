@@ -1,4 +1,4 @@
-/* Effect module b178: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b178 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb178.h>
@@ -40,7 +40,7 @@ static inline void fx_b178_attach_points(void)
  * The effect function of b178: the start sets debug level 4, clears the controller, sets attachment point 0 of both
  * targets to joint 1 and returns the result of the init. Each frame it updates the end points (the attachment points
  * directly, not through the import wrappers), runs the step, drops the field to y = -1200 at frame 0x1D and pushes the
- * stage to 10 at frame 0x3F; the effect reports itself done when the step sets the stage to 0x10000 and ends after
+ * stage to 10 at frame 0x3F. The effect reports itself done when the step sets the stage to 0x10000 and ends after
  * frame 0x7D0.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)

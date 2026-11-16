@@ -1,4 +1,4 @@
-/* Effect module z111: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z111 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -34,11 +34,12 @@
 static s32 fx_dual256_init(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w);
 
 /*
- * The effect function of z111 (the double path): the controller, the double path's work area (+0x30C) and the double 256
- * cloud's (fx_dual256_step) behind it. The start runs the path init, the cloud init and the collect (whose result is the
- * result). Each frame it takes the first target's two attachment points (their mean is the start point) and the second
- * mask's positions, turns start and end into the direction scaled by t / 65536, runs the cloud from frame 0 and the path
- * from frame 0x23; the stages are pushed on at fixed frames and the effect finishes when the path stage reaches 0x10000.
+ * The effect function of z111 (the double path): the controller, the double path's work area (+0x30C) and the double
+ * 256 cloud's (fx_dual256_step) behind it. The start runs the path init, the cloud init and the collect (whose result
+ * is the result). Each frame it takes the first target's two attachment points (their mean is the start point) and the
+ * second mask's positions, turns start and end into the direction scaled by t / 65536, runs the cloud from frame 0 and
+ * the path from frame 0x23. The stages are pushed on at fixed frames and the effect finishes when the path stage
+ * reaches 0x10000.
  */
 s32 _unresolved(void* arg, s32 cmd)
 {

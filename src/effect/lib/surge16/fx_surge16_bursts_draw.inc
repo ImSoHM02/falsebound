@@ -1,5 +1,5 @@
 /*
- * z151's copy of fx_surge_bursts_draw (fn_33_2A1C) for its 16 bursts; the second square of a ring sprite is drawn on
+ * z151's copy of fx_surge_bursts_draw (fn_33_2A1C) for its 16 bursts. The second square of a ring sprite is drawn on
  * odd sprites (b123's on sprites whose number is not a multiple of 3).
  */
 static void fx_surge16_bursts_draw(FxWaveHost230* host, FxSurge16Work* w, FxSurge16Scratch* s)

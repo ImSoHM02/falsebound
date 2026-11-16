@@ -1,4 +1,5 @@
-/* The start of the 48-particle trail: the module #defines the trail, ring and spark colours (TR48_TRAIL_*, TR48_RING_*, TR48_SPARK_*) and the texture cell (TR48_TEX_U0/V0). */
+/* The start of the 48-particle trail: the module #defines the trail, ring and spark colours (TR48_TRAIL_*, TR48_RING_*,
+ * TR48_SPARK_*) and the texture cell (TR48_TEX_U0/V0). */
 static int fx_tr48_init(FxTr48Work* w, int cmd, FxTr48Fx* fx)
 {
     int i;

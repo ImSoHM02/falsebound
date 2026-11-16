@@ -5,7 +5,7 @@
  *
  * Module b105 (src/effect/b105.c, src/effect/lib/b105/): two parts in one work area at +0x30C of the controller:
  *  - the main part (B105Work, 0xC9C bytes): 64 streams of 49 points that run from the source to the target, wobbling
- *    on the way, and coil into a ball round the target once they arrive (fx_b105_streams_place / _draw); then 12 x 16
+ *    on the way, and coil into a ball round the target once they arrive (fx_b105_streams_place / _draw). Then 12 x 16
  *    sparks rise in a cone over the target's foot point (fx_b105_sparks_place / _draw);
  *  - the particle swarm of src/effect/lib/part (FxPartWork / FxB7PartInitWork at +0xC9C, started by
  *    fx_b7_part_init_b105), which runs until the stage leaves 0.

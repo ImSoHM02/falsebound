@@ -215,8 +215,8 @@ typedef struct FxWaveScratch {
 /*
  * The effect's controller as the wave update (fx_wave_update) sees it: the host work area with the two end
  * points, the transform of the effect and the view matrices the draws use (+0x230 and +0x290). The users of this view
- * leave +0x2D0..+0x30C alone; the effect's own work area starts right after the controller, at +0x30C (`ctl + 1`, or the
- * member after `ctl` in a module's controller struct).
+ * leave +0x2D0..+0x30C alone. The effect's own work area starts right after the controller, at +0x30C (`ctl + 1`, or
+ * the member after `ctl` in a module's controller struct).
  */
 typedef struct FxWaveCtl {
     /* 0x000 */ s32 frame;

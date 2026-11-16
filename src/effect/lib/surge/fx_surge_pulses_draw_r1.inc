@@ -3,7 +3,7 @@
  * Draws the four pulses of the surge effects (advanced by fx_pulses4_step) while they travel: pulse i at progress head
  * (limit = plap + 0x4000) is a two-piece strip along its segment from the point at head / limit back to the points
  * plap / 8 and plap behind it: the head piece widens from 0 to pw0 and goes from (0, 0xFF, 0) to (0x20, 0xFF,
- * 0x40), the tail piece narrows from pw0 to pw1 and fades out to green; both are sorted by the head's depth
+ * 0x40), the tail piece narrows from pw0 to pw1 and fades out to green. Both are sorted by the head's depth
  * (z151's colours; the b123 family's are blue).
  */
 typedef struct FxSurgePulsesDrawR1Work {

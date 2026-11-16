@@ -1,6 +1,6 @@
 /*
  * One frame of the double path (z111). The two stream ends move along the corners of the path (bpos) by their
- * t / 0x4000 of the current segment (once `moving` is set; nseg counts the segments the stream covers); ring A (256
+ * t / 0x4000 of the current segment (once `moving` is set; nseg counts the segments the stream covers). Ring A (256
  * motes along the first stream), ring B (128 motes) and ring C (256 sparks) are placed into the scratch and drawn, then
  * every counter advances by its ring's rate. While the effect runs (stage below 0xFFFF) a counter that arrives at
  * 0x4000 starts again (a ring A mote at the controller's start point, ring B and C at the second stream's end);

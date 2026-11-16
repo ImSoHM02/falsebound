@@ -2,7 +2,7 @@
  * Draws the rays of b125's second part (fn_127_5AD4; fx_helix64b_draw_r4 on the sphere scratch of fx_sphere32_place):
  * while the sphere runs (sphere_prog > 0), one textured strip from the projected sphere origin to each of its 32
  * points, widths size_a/size_b (1.2 times on odd frames), in the colour ray_col with the sphere's alpha at the origin
- * and 0 at the point; the texture's middle row (v = 0.5) is used. A plain quad prim is set up but never drawn.
+ * and 0 at the point. The texture's middle row (v = 0.5) is used. A plain quad prim is set up but never drawn.
  */
 static void fx_ch125_rays_draw(FxWaveCtl* host, FxCh125Work* w, FxCh125Scratch* s)
 {

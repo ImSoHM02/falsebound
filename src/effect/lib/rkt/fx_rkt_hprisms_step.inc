@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of homing prisms (FxRktPrism, 0x24 bytes): every frame the head moves 1 / life of the way
- * from its last place to attachment point `joint` of `target` (so it arrives when the life runs out); the prism runs
+ * from its last place to attachment point `joint` of `target` (so it arrives when the life runs out). The prism runs
  * from the last place (with flag 0x02 from twice the step behind it) to the new head. Drawn like fx_prisms_step: a
  * cross of half-width `half` turned to the direction, four quads from the axis to the corners, faded over the last
  * 4 frames unless flag 0x40 is set.

@@ -1,7 +1,7 @@
 /*
  * Start state of b031's stream: loads four textures (the result is 5 when one is missing, else 0) and fills the rings
  * like fx_path3_init without the path: the 128 motes of ring A start at the host's two points with the progress
- * -i * 0x4400 / 128, sprite i of ring B at -i * 0x4000 / 20 and sprite k of ring C at -k * 0x4000 / 8; the rest are
+ * -i * 0x4400 / 128, sprite i of ring B at -i * 0x4000 / 20 and sprite k of ring C at -k * 0x4000 / 8. The rest are
  * the effect's own constants (rates, radii, sprite sizes, texture windows, colours).
  */
 static s32 fx_pb31_init(FxOrb64Ctl* ctl, s32 cmd, FxPb31Work* w)

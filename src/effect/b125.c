@@ -1,4 +1,4 @@
-/* Effect module b125: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b125 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxch125.h>
@@ -65,9 +65,9 @@ static inline void fx_b125_attach_points(void)
  * The effect function of b125: the controller, the chain part (FxChainTop, +0x30C) and the second part (FxCh125Work,
  * +0x2D5C; its start only runs when the chain's start worked). The start resets the controller and sets one
  * attachment point of the first target (0x66) and one of the second. Each frame: the end points, the second part from
- * frame 0xF and the chain from frame 0x50 (each while its stage is below 0x10000); the second part's stage 1 at 0x32,
+ * frame 0xF and the chain from frame 0x50 (each while its stage is below 0x10000). The second part's stage 1 at 0x32,
  * and at 0x44 stage 2 with every spark restarted (progress -i * 0x4000 / 100, flags cleared) and new spark settings
- * (orange, falling slower and smaller), then stage 3; the chain grows from 0x5D, both parts reach stage 5 at 0x74 and
+ * (orange, falling slower and smaller), then stage 3. The chain grows from 0x5D, both parts reach stage 5 at 0x74 and
  * the fade-out at 0x8C. The effect ends after 0x12C frames, or when the chain is over.
  */
 s32 _unresolved(FxWaveCtl* ctl, s32 cmd)

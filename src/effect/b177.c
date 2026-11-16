@@ -1,4 +1,4 @@
-/* Effect module b177: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b177 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxb177.h>
@@ -27,12 +27,13 @@
 /*
  * The state of effect b177, in the slot's work area. It is an image of nothing on disc: the module lays it out
  * itself (0x3810 bytes, cleared when the effect starts). The source model's attachment points 0..9 are set to the
- * joints the effect follows (model_set_attach_joint); its bounds centre (model_get_center) is the centre of the discs and shells.
+ * joints the effect follows (model_set_attach_joint); its bounds centre (model_get_center) is the centre of the discs
+ * and shells.
  */
 typedef struct B177Work {
     /* 0x0000 */ s32 frame;
     /* 0x0004 */ s32 slot;              /* second target mask (effect_get_arg_b), used as the model slot */
-    /* 0x0008 */ GameTexBuf* tex[4];    /* textures 0x2F, 0x26, 0x2D, 0x36 of kind 4 (only tex[0] is used, by the shells) */
+    /* 0x0008 */ GameTexBuf* tex[4];    /* textures 0x2F, 0x26, 0x2D, 0x36 of kind 4 (only tex[0] is used: the shells) */
     /* 0x0018 */ FxDisc discs[3];
     /* 0x00D8 */ FxKite kites[8];
     /* 0x0258 */ FxB177Tile tiles[30];
@@ -62,7 +63,7 @@ s32 _unresolved(void* arg, s32 cmd)
     u8 delay;
     u8* noise_p;
 #ifdef TARGET_PC
-    s32 i = 0; /* frames 0x104..0x149 read it uninitialised on the console (a leftover register value of the caller): see the tumble delay below */
+    s32 i = 0; /* PC: frames 0x104..0x149 read it uninitialised on the console (see the tumble delay below). */
 #else
     s32 i;
 #endif

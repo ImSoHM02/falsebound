@@ -1,8 +1,7 @@
 /*
  * Places the streaks of a streak effect: for each of the n streaks the start point is copied from the
- * work area and the end point is the start plus the streak vector (b - a) scaled by reach_scale (times reach_mul once the
- * stage of the streak is 2 or more); the alpha stays full for the first 3 stages and then fades over 7
- * stages.
+ * work area and the end point is the start plus the streak vector (b - a) scaled by reach_scale (times reach_mul once
+ * the stage of the streak is 2 or more). The alpha stays full for the first 3 stages and then fades over 7 stages.
  */
 typedef struct FxStreaksWork {
     /* 0x000 */ u8 pad0[0x44];

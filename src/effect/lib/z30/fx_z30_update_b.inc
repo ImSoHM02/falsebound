@@ -11,7 +11,7 @@ typedef struct FxZ30UpdBScratch {
     /* 0x01C */ u8 pad1C[0x28 - 0x1C];
     /* 0x028 */ Vec pos0;
 #ifdef TARGET_PC
-    /* 0x034 */ u8 pad34[0x1138 - 0x34]; /* PC: the callees' views reach 0x1118; the console frame has that room as padding */
+    /* 0x034 */ u8 pad34[0x1138 - 0x34]; /* PC: room for the callees' views (up to 0x1118). */
 #else
     /* 0x034 */ u8 pad34[0x110C - 0x34];
 #endif

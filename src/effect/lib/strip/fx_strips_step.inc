@@ -2,7 +2,7 @@
  * Moves and draws a pool of cross-shaped strips (FxStrip, 0x38 bytes). Each
  * strip is a list of `nseg` segments whose offsets come from a byte table
  * (6 bytes per segment: three differences of byte pairs, scaled to the
- * segment's length and width); every segment is drawn as two perpendicular
+ * segment's length and width). Every segment is drawn as two perpendicular
  * quads. Strips with variant 0 use the whole texture, the others one cell of
  * a 4 x 4 atlas (the table below). The strip fades out over its last 16
  * frames unless flag 0x40 is set; flag 0x01 keeps the screen-copy flag off.

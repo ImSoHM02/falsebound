@@ -4,7 +4,7 @@
  * with a radius that follows a half sine of the progress, in the second half (frame 1) it hangs on the second end
  * with the full radius; `seg_i` tells the draw which frame to use. The points are shell offsets (three sines of
  * the lap-seeded angles, negated on odd streams) with the height rising along the beam's length by 1.2 times
- * the progress; the glow size is 4 for every point and the stream alpha fades out over the last 0x1000.
+ * the progress. The glow size is 4 for every point and the stream alpha fades out over the last 0x1000.
  */
 static void fx_streams32_place(void* unused, FxStreamsWork* w, FxStreamsScratch* s)
 {

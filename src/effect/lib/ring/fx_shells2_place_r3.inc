@@ -1,9 +1,9 @@
 /* Same code as fx_shells2_place, with other field offsets and constants. */
 /*
  * Places up to 2 shells of 64 points (like fx_sphere64_place): shell g has the progress prog[g] (negative counts as
- * 0), the radius radius_k[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha
- * is amax * left[g] / 16384. The second shell is skipped when the shell count (live + 1 against total) says so; the angle
- * seeds carry over from the first shell to the second.
+ * 0), the radius radius_k[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its
+ * alpha is amax * left[g] / 16384. The second shell is skipped when the shell count (live + 1 against total) says so;
+ * the angle seeds carry over from the first shell to the second.
  */
 typedef struct FxShells2PlaceR3Work {
     /* 0x000 */ u8 pad0[0x44];

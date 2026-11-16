@@ -5,10 +5,10 @@
  * the last pair; a second counter counts the targets reached; both run while `moving` is set, and with a single
  * target cur is that target), moves the centre of the parts from `a` towards `cur` by 16384 * (1 - cos(phase)) /
  * 32768 of the way with a sideways wobble of wobble * sin(2 * phase), sets the draw mode of slot 3, places and draws
- * the parts (water surface, band, two ring sets, cylinders, spark pairs) and advances the counters: the phase runs from stage 1 of
- * the first part and ends the run at 0x8000, the ring progress counters wrap at 0x4000 from stage 2 (the cylinders
- * and sparks from stage 1), the water fades in by 0x400 a frame (out by half the level rate from stage 0xFFFF),
- * stage 0xFFFF fades the level out (the test that would set the stage to 0x10000 can never pass: z069's vortex
+ * the parts (water surface, band, two ring sets, cylinders, spark pairs) and advances the counters: the phase runs from
+ * stage 1 of the first part and ends the run at 0x8000, the ring progress counters wrap at 0x4000 from stage 2 (the
+ * cylinders and sparks from stage 1), the water fades in by 0x400 a frame (out by half the level rate from stage
+ * 0xFFFF), stage 0xFFFF fades the level out (the test that would set the stage to 0x10000 can never pass: z069's vortex
  * never reports done).
  */
 static void fx_vz069_water_place(void* unused, FxVz069Work* w, FxVz069Scratch* s);

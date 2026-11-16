@@ -1,7 +1,7 @@
 /*
- * Places the disc of the healing aura (z273, fn_46_1468): five rings of 33 points on the ground round the target, radius
- * `radius + (j - 2) * step` scaled by the sine of the grow counter (clamped to 0..0x4000), and the alpha values of the
- * disc's two colours at the current alpha level (as fx_sup_disc_place with twice the points).
+ * Places the disc of the healing aura (z273, fn_46_1468): five rings of 33 points on the ground round the target,
+ * radius `radius + (j - 2) * step` scaled by the sine of the grow counter (clamped to 0..0x4000), and the alpha values
+ * of the disc's two colours at the current alpha level (as fx_sup_disc_place with twice the points).
  */
 static void fx_heal_disc_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {

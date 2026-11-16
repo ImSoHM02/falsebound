@@ -4,7 +4,7 @@
  * Moves and draws a pool of vertical lightning bursts (FxVBolt, 0x2C bytes): every frame `count` jagged bolts from
  * `pos` up by `height`, `npts` points with a random offset each (amplitude `amp` times the segment length),
  * optionally smoothed by a spline, drawn as a ribbon between the projected square sections of consecutive points
- * (half width `width`, growing by `dwidth` every frame); flag 0x02 fades the two ends. Same drawing as
+ * (half width `width`, growing by `dwidth` every frame). Flag 0x02 fades the two ends. Same drawing as
  * fx_cbolts_step.
  */
 static s32 fx_vbolts_step(FxVBolt* b, GfxOT* ot, s32 count)

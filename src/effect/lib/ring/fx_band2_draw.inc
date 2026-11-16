@@ -1,5 +1,5 @@
 /*
- * Draws the two bands of fx_band2_place: each band origin is moved to view space; the first circle is drawn as
+ * Draws the two bands of fx_band2_place: each band origin is moved to view space. The first circle is drawn as
  * eight quads (the origin in colour A, the rim in colour B), the ring between the two circles as sixteen quads
  * (colour B inside, nothing outside). The depth is reduced by twice the second circle's radius.
  */

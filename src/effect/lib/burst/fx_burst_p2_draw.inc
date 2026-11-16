@@ -1,9 +1,9 @@
 /*
- * Draws the 128 motes of part P of b110 (placed by fx_burst_p2_place) on both lines, as fx_burst_p_draw: while their progress is
- * inside (0, 0x4000): the point is moved to view space and the quad is a square of the stored glow size turned by an
- * angle that depends on the mote number (0x6580 per mote, 0x6983 per number modulo 5). The texture window of mote i
- * is a cell of an atlas that slides with the frame (cell width times the frame, wrapped at the atlas width, plus
- * the mote number times the cell width). The second quad prim (texture 2) is set up but never drawn.
+ * Draws the 128 motes of part P of b110 (placed by fx_burst_p2_place) on both lines, as fx_burst_p_draw: while their
+ * progress is inside (0, 0x4000): the point is moved to view space and the quad is a square of the stored glow size
+ * turned by an angle that depends on the mote number (0x6580 per mote, 0x6983 per number modulo 5). The texture window
+ * of mote i is a cell of an atlas that slides with the frame (cell width times the frame, wrapped at the atlas width,
+ * plus the mote number times the cell width). The second quad prim (texture 2) is set up but never drawn.
  */
 static void fx_burst_p2_draw(FxWaveHost230* host, FxBurstP2* w, FxBurstP2Scratch* s)
 {

@@ -1,6 +1,6 @@
 /*
  * Draws z298's ball as 48 strips of tex[1] from the centre to each ball point (fx_strip_quad, widths bw1 at the
- * centre and bw2 at the point), bcol0 with the ball alpha at the centre and bcol1 with alpha 0 at the point; nothing
+ * centre and bw2 at the point), bcol0 with the ball alpha at the centre and bcol1 with alpha 0 at the point. Nothing
  * while the ball has not started growing. A one-vertex prim is set up and never drawn. A shell library body
  * instantiated for one shell (the j loop over the [1] arrays, as in fx_z298_ball_place).
  */

@@ -1,9 +1,9 @@
 /*
  * Places 16 groups of 2 concentric circles of 17 points (the circle points as x and z, the height comes from the
- * draw), like fx_rings2x2_place: the group's origin (in the work area) is the scratch's end point moved by a wobble of radius 24 on two
- * angle seeds that advance per group and by the group's lap count, the radius is `radius[i]` * progress / 16384, the
- * second circle is outer_scale times larger (its radius is stored) and all circles are scaled by the odd-frame factor; the
- * alphas are constant until the progress reaches 0x3000, then fade over the rest.
+ * draw), like fx_rings2x2_place: the group's origin (in the work area) is the scratch's end point moved by a wobble of
+ * radius 24 on two angle seeds that advance per group and by the group's lap count, the radius is `radius[i]` *
+ * progress / 16384, the second circle is outer_scale times larger (its radius is stored) and all circles are scaled by
+ * the odd-frame factor. The alphas are constant until the progress reaches 0x3000, then fade over the rest.
  */
 typedef struct FxRings16x2Work {
     /* 0x000 */ u8 pad0[0x20];

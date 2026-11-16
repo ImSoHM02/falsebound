@@ -1,11 +1,11 @@
 /*
- * Effect module z171: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset.
+ * Effect module z171 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset.
  *
  * Gemini Elf's attack (monsters 170, 171). The two elves (models 0x36A and 0x36B, the third party member is moved
- * out of the way) are drawn into the two halves of the screen on the first frame (fx_bgd_portrait_draw_z171), the halves slide
- * apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the middle of its two attachment
- * points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf), ending in a sphere burst and the
- * eight falling model shells of the scr80 family.
+ * out of the way) are drawn into the two halves of the screen on the first frame (fx_bgd_portrait_draw_z171), the
+ * halves slide apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the
+ * middle of its two attachment points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf),
+ * ending in a sphere burst and the eight falling model shells of the scr80 family.
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
@@ -565,7 +565,7 @@ static s32 fx_scr80_init_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 /*
  * The two pictures (fx_bgd_portrait_draw's pattern): each elf is drawn once with its own camera into a scissored
  * half of the screen (0x36A the left half, 0x36B the right), lit by a white point light at the eye, posed at frame 0
- * of animation set 3 (0x36A) or 4 (0x36B); then the screen is copied into texture slot 3 (kept in `cap`) and
+ * of animation set 3 (0x36A) or 4 (0x36B). Then the screen is copied into texture slot 3 (kept in `cap`) and
  * cleared.
  */
 static void fx_bgd_portrait_draw_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
@@ -647,13 +647,13 @@ static void fx_bgd_portrait_draw_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 /* @text 0x2068 */
 /*
  * One frame of the beams. The sort depth is the nearer of the source's and the destination's; from stage 4 the parts
- * are drawn between two gfx_queue_tex_capture calls of slot 3. For each elf (cur = 0, 1) the beam from the middle of its two
- * attachment points to the destination is aimed with its head at mprog / 16384 of the way, and the parts are placed
- * and drawn (the picture halves, grid, model shells, sphere and target sparks only for the first elf; nothing is
+ * are drawn between two gfx_queue_tex_capture calls of slot 3. For each elf (cur = 0, 1) the beam from the middle of
+ * its two attachment points to the destination is aimed with its head at mprog / 16384 of the way, and the parts are
+ * placed and drawn (the picture halves, grid, model shells, sphere and target sparks only for the first elf; nothing is
  * drawn from stage 0xFFFF on). The light sits at the destination. Then: while the stage is 0 both halves slide in
- * (stage 1 when the second is in); stages 1-3 raise and lower the grey fade and hide the pictures; the sparks, sphere,
- * discs, grid growth, orbit streams, trail heads and the finale advance as in fx_scr80_step. (The final test
- * `done == 2` can never be true, as in the scr80 family.)
+ * (stage 1 when the second is in). Stages 1-3 raise and lower the grey fade and hide the pictures. The sparks, sphere,
+ * discs, grid growth, orbit streams, trail heads and the finale advance as in fx_scr80_step. (The final test `done ==
+ * 2` can never be true, as in the scr80 family.)
  */
 static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
 {
@@ -971,7 +971,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
 /*
  * Fills the grid tables (fx_mb_place_r2's pattern) for the current elf: 16 layers of two circles of 33 points, the
  * radii gra / grb times grow[cur] / 16384 (1.05 times that on odd frames) times (j + 1) / 16, the second circle
- * wobbling with the layer; the 17 alphas from the grid alpha scaled by shell_lv. Clears the grid point of the scratch.
+ * wobbling with the layer. The 17 alphas from the grid alpha scaled by shell_lv. Clears the grid point of the scratch.
  */
 static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
@@ -1028,7 +1028,7 @@ static void fx_mb_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 /* @text 0x3F7C */
 /*
  * The current elf's 32 orbit streams of 9 points (fx_orbit64_place_r1 at these offsets): the shell scale is
- * orbit_radius * grow[cur] / 16384, centred on the trail head; the alpha fades over the last 4096 of progress.
+ * orbit_radius * grow[cur] / 16384, centred on the trail head. The alpha fades over the last 4096 of progress.
  */
 static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
@@ -1111,7 +1111,8 @@ static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 }
 
 /* @text 0x4348 */
-/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fx_scr80_orbit_place_z171), every strip sorted with key 0. */
+/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fx_scr80_orbit_place_z171), every strip sorted with
+ * key 0. */
 static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuad1C q;
@@ -1381,7 +1382,7 @@ static void fx_sparks80_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 /* @text 0x4E9C */
 /*
  * Draws the current elf's 80 rising sparks (fx_sparks64_draw_z267's pattern) in the view: turning squares, white on
- * odd sparks, yellow (first elf) or cyan (second elf) on even ones; sort depth 4 * (depth - size).
+ * odd sparks, yellow (first elf) or cyan (second elf) on even ones. Sort depth 4 * (depth - size).
  */
 static void fx_sparks80_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
@@ -1706,7 +1707,7 @@ static void fx_picture_halves_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* 
 /* @text 0x5944 */
 /*
  * The 100 sparks round the destination (fx_scr80_swarm_place's pattern): a spark whose progress is used up restarts
- * at the destination; each spark has a second point turned by 0x3587 (not moved to its origin). Odd frames: 1.2
+ * at the destination. Each spark has a second point turned by 0x3587 (not moved to its origin). Odd frames: 1.2
  * times the size and 0.7 times the alpha while flag_e is set.
  */
 static void fx_dst_sparks_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
@@ -1782,7 +1783,7 @@ static void fx_dst_sparks_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 
 /* @text 0x5C20 */
 /*
- * Draws the 100 destination sparks as turning squares in colour ce (blend 1); every odd spark also draws its second
+ * Draws the 100 destination sparks as turning squares in colour ce (blend 1). Every odd spark also draws its second
  * point with blend 2 in a colour taken from its alpha (alpha * 18, 14, 10 / the spark alpha maximum).
  */
 static void fx_dst_sparks_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
@@ -2078,11 +2079,11 @@ static s32 fx_z171_init_models(void* arg, s32 cmd)
 /* @text 0x290 _unresolved (size 0x660) */
 /*
  * The effect function. The start runs the start state and, when it succeeds, the setup. Each frame takes attachment
- * point 0 of a[0] as the source and on the first frame the mean of the b slots as the second point; on frame 0 the
- * pictures are taken; on frame 0x1E the elves are put 8 units either side of their places (mirrored by side), the
- * third member 800 units up, the elves start animation set 3 and the attacker's model camera starts; from frame 1
+ * point 0 of a[0] as the source and on the first frame the mean of the b slots as the second point. On frame 0 the
+ * pictures are taken. On frame 0x1E the elves are put 8 units either side of their places (mirrored by side), the
+ * third member 800 units up, the elves start animation set 3 and the attacker's model camera starts. From frame 1
  * the beams run from the middle of each elf's attachment points 0 and 1. The elves' beam stages go to 1 on frame
- * 0x4B and to 4 on frames 0xAD / 0xC9; debug level 1 from frame 0x23 to 0xB6; the stage goes to 5, 0xFFFE and 0xFFFF
+ * 0x4B and to 4 on frames 0xAD / 0xC9. Debug level 1 from frame 0x23 to 0xB6. The stage goes to 5, 0xFFFE and 0xFFFF
  * (the models go home and the model camera stops) on frames 0xB7, 0xDE and 0xEF; done on frame 0x103.
  */
 s32 _unresolved(void* arg, s32 cmd)

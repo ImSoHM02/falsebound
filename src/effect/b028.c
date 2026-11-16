@@ -1,4 +1,4 @@
-/* Effect module b028: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b028 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxscr80.h>
@@ -33,10 +33,10 @@
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_light3.inc" /* @text 0x4 */
 /*
- * The effect function of b028: the beam template (funnel/beam_unresolved.inc) with the scr80 work area. The source is the
- * middle of attachment points 0x50 and 0x32 of the first target, 12 units higher, until frame 0x38; the step runs from
- * frame 0xA, stage 1 from 0x28, 2 from 0x29, 4 from 0x40, the trail points stop restarting at 0x41, the fade-out starts
- * at 0xB4 and the effect is over at 0xDC.
+ * The effect function of b028: the beam template (funnel/beam_unresolved.inc) with the scr80 work area. The source is
+ * the middle of attachment points 0x50 and 0x32 of the first target, 12 units higher, until frame 0x38. The step runs
+ * from frame 0xA, stage 1 from 0x28, 2 from 0x29, 4 from 0x40, the trail points stop restarting at 0x41, the fade-out
+ * starts at 0xB4 and the effect is over at 0xDC.
  */
 #define BM_TOP FxScr80Top
 #define BM_INIT fx_scr80_init

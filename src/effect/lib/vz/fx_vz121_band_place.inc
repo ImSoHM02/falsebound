@@ -1,12 +1,12 @@
 /*
  * Places z121's band (fx_band32_place with 16 rings of 13 points): ring i has the progress band[i] (clamped to
- * 0..0x4000), the radius band_r0 + band_r_grow * progress / 16384, the height rise * progress / 16384 and the centre offset of
- * the ring sets; the upper edge is the next ring's lower edge at the next ring's height (the last ring wraps to the
- * first), or the ring's own points when the next ring has not started. Every point is also copied into band2 with
- * x and z scaled by 0.9 + 0.1 * sin(seed), where the seed starts at frame * 1024 (lower edges) or one ring step
- * later (upper edges) and advances by 0x1557 per ring: band2 is where the screen copy is looked up. The alpha of
- * both edges is band_c2[3] * level / 16384, fading over the last quarter; the first ring is invisible while band_wrapped
- * is 0.
+ * 0..0x4000), the radius band_r0 + band_r_grow * progress / 16384, the height rise * progress / 16384 and the centre
+ * offset of the ring sets. The upper edge is the next ring's lower edge at the next ring's height (the last ring wraps
+ * to the first), or the ring's own points when the next ring has not started. Every point is also copied into band2
+ * with x and z scaled by 0.9 + 0.1 * sin(seed), where the seed starts at frame * 1024 (lower edges) or one ring step
+ * later (upper edges) and advances by 0x1557 per ring: band2 is where the screen copy is looked up. The alpha of both
+ * edges is band_c2[3] * level / 16384, fading over the last quarter; the first ring is invisible while band_wrapped is
+ * 0.
  */
 static void fx_vz121_band_place(void* unused, FxVz121Work* w, FxVz121Scratch* s)
 {

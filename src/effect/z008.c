@@ -1,4 +1,4 @@
-/* Effect module z008: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z008 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxbgd.h>
@@ -50,7 +50,7 @@ typedef struct Z008Work {
     /* 0x2AE8 */ FxDisc discs[2];
     /* 0x2B68 */ f32 cx[9][12];         /* the nine cracks from the impact (12 points each) */
     /* 0x2D18 */ f32 cz[9][12];
-    /* 0x2EC8 */ f32 gx[6][8];          /* six cracks round the second point (8 points each); the chips rise from them */
+    /* 0x2EC8 */ f32 gx[6][8];          /* six cracks of 8 points round the second point; the chips rise from them */
     /* 0x2F88 */ f32 gz[6][8];
     /* 0x3048 */ f32 lx[16];            /* one long crack towards the Battleguards */
     /* 0x3088 */ f32 lz[16];

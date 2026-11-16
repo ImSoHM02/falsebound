@@ -1,7 +1,7 @@
 /*
  * Places the 128 motes of the b009 family's cloud: like fx_motes256_place, but a mote that restarts takes the one
- * source point of the work area, the glow size has a base (size_base + sin(progress) * (size_swing + size_wobble * sin(seed))) and
- * the angle seeds advance by one step per mote.
+ * source point of the work area, the glow size has a base (size_base + sin(progress) * (size_swing + size_wobble *
+ * sin(seed))) and the angle seeds advance by one step per mote.
  */
 typedef struct FxMotes128dWork {
     /* 0x0000 */ u8 pad0[0x20];
