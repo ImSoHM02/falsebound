@@ -57,11 +57,30 @@
 #define MAP_UPDATES_PER_GAME_HOUR 1800
 #define MAP_UPDATES_PER_GAME_DAY 43200
 
-/* Bits of MapScene.flags tested with fn_8002D658(flags, bit). */
-#define MAPFLAG_ACTIVE 0x00000001   /* bit 0: an engagement/event is in progress, the game clock stops (map_clock_tick) */
+/* Bits of MapScene.flags (masks; MAPBIT_* are the bit numbers TestBit takes). Every bit: handbook, "MapScene.flags". */
+#define MAPFLAG_ACTIVE 0x00000001   /* bit 0: an event popup or a cannon shot holds the map, the game clock stops (map_clock_tick) */
+#define MAPFLAG_START_TOGGLE 0x00000002 /* bit 1: toggled by START on controller 1; never read */
 #define MAPFLAG_BATTLE_NEXT 0x00000400 /* bit 10: next update pushes SCENE_BATTLE (map_update) */
+#define MAPFLAG_ENGAGE_BLOCK 0x00000800 /* bit 11: a script block runs for the current engagement */
 #define MAPFLAG_END_MISSION 0x00001000 /* bit 12: mission over, map_update pops back to the hub */
+#define MAPFLAG_CANNON_LABEL 0x00002000 /* bit 13: a cannon's target label is shown */
+#define MAPFLAG_NIGHT 0x00100000    /* bit 20: it is night (the dawn and dusk cues play once each) */
+#define MAPFLAG_CAMERA_MOVE 0x01000000 /* bit 24: a script camera move runs */
 #define MAPFLAG_CLEARED 0x20000000  /* bit 29: with END_MISSION, the mission was cleared: map_update advances GameData.mission */
+#define MAPFLAG_CLOCK_RESYNC 0x40000000 /* bit 30: the next map_draw_3d sets the sky model's frame from the clock */
+#define MAPFLAG_UNIT_ANIMS 0x80000000 /* bit 31: the next map_units_move refreshes every unit's animation set */
+
+#define MAPBIT_ACTIVE 0
+#define MAPBIT_START_TOGGLE 1
+#define MAPBIT_BATTLE_NEXT 10
+#define MAPBIT_ENGAGE_BLOCK 11
+#define MAPBIT_END_MISSION 12
+#define MAPBIT_CANNON_LABEL 13
+#define MAPBIT_NIGHT 20
+#define MAPBIT_CAMERA_MOVE 24
+#define MAPBIT_CLEARED 29
+#define MAPBIT_CLOCK_RESYNC 30
+#define MAPBIT_UNIT_ANIMS 31
 
 /*
  * Map mode (MapScene.mode, +0x14). 0 is normal play; 3 is set when the map is

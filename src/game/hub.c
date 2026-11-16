@@ -90,8 +90,8 @@ void hub_enter(s32 arg)
     hud_panel_init(&hub_panel[0], 0x1AA, 0xE4, 0x80);
     hud_panel_init(&hub_panel[1], 0x1AA, 0xE4, 0);
     hub_panel[0].flags |= 1;
-    if (!(game_get_flags() & 2)) {
-        h->fade.flags = 1;
+    if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
+        h->fade.flags = FADE_ACTIVE;
         h->fade.unk4 = 0;
         h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
         h->fade.alpha = 0x80;
@@ -183,7 +183,7 @@ void hub_draw_hud(void)
                 hub_panel[1].flags |= 0x800000;
             }
         } else if (h->mode != 1 && h->mode != 4) {
-            if (game_get_flags() & 2) {
+            if (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) {
                 hud_panel_set_row(&hub_panel[1 - hub_panel_cur], 0, 0, 0xAB);
                 if (hub_panel[0].len[0] == hub_panel[1].len[0] && hub_panel[0].icon[0] == hub_panel[1].icon[0]
                     && hub_panel[0].msg[0] == hub_panel[1].msg[0]) {
@@ -393,7 +393,7 @@ void hub_update(void)
             h->mode = 0;
         }
     } else if (h->mode == 9) {
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             switch (h->story) {
             case 0:
                 evt_start_id(0x04C63AA0);
@@ -405,25 +405,25 @@ void hub_update(void)
                 evt_start_id(0x04C63AB4);
                 break;
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
         if (evt_is_running() == 0) {
             h->flags |= HUBFLAG_TO_TITLE;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         }
     } else if (h->mode == 4) {
     } else if (h->mode == 7) {
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             evt_start_id(0x04A19BA0);
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
         if (evt_is_running() == 0) {
             h->flags |= HUBFLAG_TO_TITLE;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         }
     } else {
-        game_set_flags(game_get_flags() & ~0x400);
-        while (!(game_get_flags() & 0x400)) {
+        game_set_flags(game_get_flags() & ~GAME_FLAG_YIELD);
+        while (!(game_get_flags() & GAME_FLAG_YIELD)) {
             hub_script_step();
         }
         hub_update_menu();
@@ -452,12 +452,12 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
     if (ok == 1) {
         g_hub_script.entry_a = map_script_offset_to_index(*(u16*)&script->pad128[0]);
         g_hub_script.entry_b = map_script_offset_to_index(*(u16*)&script->pad128[2]);
-        if (!(game_get_flags() & 2)) {
+        if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
             g_hub_script.pc = 0;
             g_hub_script.mode = SCRIPT_MODE_START;
             g_hub_script.sp = 0;
             g_hub_script.cmd = (HubCmd*) map_script_cmd(0);
-            game_set_flags(game_get_flags() | 1);
+            game_set_flags(game_get_flags() | GAME_FLAG_SCRIPT_STARTED);
         } else {
             g_hub_script.mode = SCRIPT_MODE_HUB;
             g_hub_script.pc = g_hub_script.entry_a;
@@ -490,73 +490,73 @@ void hub_script_step(void)
         break;
     case SCRIPT_OP_CUTSCENE: { /* run event script w[0] * 10000 + w[1] (category, number) and wait for it to end */
         HubCmd* c = g_hub_script.cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             evt_start_id(c->arg.w[1] + c->arg.w[0] * 0x2710);
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
         if (evt_is_running() == 0) {
             g_hub_script.pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         } else {
-            game_set_flags(game_get_flags() | 0x400);
+            game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         }
         break;
     }
     case SCRIPT_OP_FADE_BLACK: { /* b[0] 0: fade to black, 1: fade back in; b[1] frames (step 0x80 / b[1]) */
         HubCmd* c = g_hub_script.cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0;
             h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
             if (c->arg.b[0] == 0) {
-                h->fade.flags |= 1;
-                h->fade.flags |= 0x8000;
+                h->fade.flags |= FADE_ACTIVE;
+                h->fade.flags |= FADE_OUT;
             } else {
-                h->fade.flags |= 0x4000;
+                h->fade.flags |= FADE_IN;
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             g_hub_script.pc++;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         break;
     }
     case SCRIPT_OP_FADE_WHITE: { /* the same fade to white */
         HubCmd* c = g_hub_script.cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             h->fade.rgb[0] = h->fade.rgb[1] = h->fade.rgb[2] = 0x80;
             h->fade.step = GAME_DIV(0x80, c->arg.b[1]);
             if (c->arg.b[0] == 0) {
-                h->fade.flags |= 1;
-                h->fade.flags |= 0x8000;
+                h->fade.flags |= FADE_ACTIVE;
+                h->fade.flags |= FADE_OUT;
             } else {
-                h->fade.flags |= 0x4000;
+                h->fade.flags |= FADE_IN;
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         } else if ((c->arg.b[0] == 0 && h->fade.alpha == 0x80) || (c->arg.b[0] == 1 && h->fade.alpha == 0)) {
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             g_hub_script.pc++;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         break;
     }
     case SCRIPT_OP_DIALOGUE: { /* dialogue: window b[2], message w[0] (0xFFFF none), portrait group b[3] (0 marshal, 1 monster), portrait w[2]; waits */
         HubCmd* c = g_hub_script.cmd;
         int v;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             if (c->arg.b[3] == 0) {
                 v = 5;
             } else if (c->arg.b[3] == 1) {
                 v = 1;
             }
             evt_talk(c->arg.b[2], c->arg.w[0], v, c->arg.w[2], 1);
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
         if ((c->arg.w[0] == 0xFFFF && evt_window_busy(-1) == 0) || (c->arg.w[0] != 0xFFFF && evt_portrait_selected() == 0)) {
             g_hub_script.pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
         } else {
-            game_set_flags(game_get_flags() | 0x400);
+            game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         }
         break;
     }
@@ -567,18 +567,18 @@ void hub_script_step(void)
                 g_hub_script.pc++;
             }
         } else {
-            if (!(game_get_flags() & 0x80)) {
-                game_set_flags(game_get_flags() | 0x80);
+            if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+                game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
                 g_hub_script.wait = c->arg.w[0];
             }
             if (g_hub_script.wait != 0) {
                 g_hub_script.wait--;
             } else {
-                game_set_flags(game_get_flags() & ~0x80);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 g_hub_script.pc++;
             }
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         break;
     }
     case SCRIPT_OP_GOTO: /* jump to the command at offset w[0] */
@@ -676,35 +676,35 @@ void hub_script_step(void)
                 game_set_story_clear((1 << story) | game_get_story_clear());
                 h->flags |= HUBFLAG_SAVE_B;
                 h->flags |= HUBFLAG_ENDING;
-                game_set_flags(game_get_flags() | 0x400);
+                game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
                 return;
             }
             g_hub_script.pc++;
         } else if (g_hub_script.mode == SCRIPT_MODE_HUB) {
-            if (!(game_get_flags() & 8)) {
-                game_set_flags(game_get_flags() | 8);
+            if (!(game_get_flags() & GAME_FLAG_CARDS_OPENED)) {
+                game_set_flags(game_get_flags() | GAME_FLAG_CARDS_OPENED);
                 h->flags |= HUBFLAG_OPEN_CARDS;
             }
-            if (!(game_get_flags() & 2)) {
-                game_set_flags(game_get_flags() | 2);
-                game_set_flags(game_get_flags() | 0x80);
+            if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
+                game_set_flags(game_get_flags() | GAME_FLAG_HUB_INTRO_DONE);
+                game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
                 g_hub_script.wait = 10;
             }
-            if (game_get_flags() & 0x80) {
+            if (game_get_flags() & GAME_FLAG_WAITING) {
                 if (g_hub_script.wait != 0) {
                     g_hub_script.wait--;
                 } else {
-                    game_set_flags(game_get_flags() & ~0x80);
+                    game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 }
             }
         } else {
             g_hub_script.pc++;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         break;
     case SCRIPT_OP_SET_FACILITIES: /* map-only opcodes and unknown ones only yield */
     default:
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         break;
     }
 }
@@ -736,7 +736,7 @@ void hub_update_menu(void)
 {
     HubScene* h = &g_hub;
 
-    if (h->mode == 0 && (game_get_flags() & 2) && !(game_get_flags() & 0x80)) {
+    if (h->mode == 0 && (game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && !(game_get_flags() & GAME_FLAG_WAITING)) {
         if (game_pad_query(0, 1, PAD_BUTTON_A)) {
             if (TestBit(h->info_flags, 0)) {
                 snd_play(SE_PAGE);
@@ -1032,7 +1032,7 @@ void hub_draw_intro_text(void)
     } else if (h->timer >= 0x3C) {
         step_down_u8(&h->text_alpha, 0, 8);
     }
-    if (!(game_get_flags() & 2)) {
+    if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         if (h->timer == 0x78) {
             h->mode = 0;
             hub_panel[1 - hub_panel_cur].flags |= 0x80000000;
@@ -1055,7 +1055,7 @@ void hub_draw_intro_text(void)
     } else {
         size = 0x24;
     }
-    if (!(game_get_flags() & 2)) {
+    if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
         y = 0xDE;
         x = (0x280 - n * (size / 2)) / 2;
     } else {

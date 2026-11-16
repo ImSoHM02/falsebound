@@ -71,6 +71,15 @@ typedef struct OpponentData {
 #define STORY_CLEAR_SETO 0x02
 #define STORY_CLEAR_JOEY 0x04
 
+/* Bits of GameData.flags (+0x254), read and written through game_get_flags / game_set_flags. */
+#define GAME_FLAG_SCRIPT_STARTED 0x001 /* a mission script start ran; map_enter fades in from black only when set */
+#define GAME_FLAG_HUB_INTRO_DONE 0x002 /* the hub intro of this mission has been played (story mode proper) */
+#define GAME_FLAG_SETUP_GOTO     0x004 /* map opcode 27 ran in the set-up section; never read */
+#define GAME_FLAG_CARDS_OPENED   0x008 /* the hub has opened the card menu once for this mission */
+#define GAME_FLAG_WAITING        0x080 /* a waiting script command is in progress (first-frame latch) */
+#define GAME_FLAG_CAN_CLOSE      0x100 /* the briefing or results window may be closed with A */
+#define GAME_FLAG_YIELD          0x400 /* the script interpreter yields for this frame */
+
 /*
  * Global progress / save state, one instance at 0x801BCA80 (.bss, 0x27A0).
  * Persistent part: bytes [0, GAMEDATA_SAVE_SIZE). Initialised by game_data_init.
@@ -80,7 +89,7 @@ typedef struct GameData {
     /* 0x000 */ RankEntry ranking[RANK_ENTRIES];
     /* 0x050 */ u8 skill_cards[SKILL_CARD_SLOTS]; /* SkillDef ids, 0xFF = empty; sorted by skill_cards_sort */
     /* 0x250 */ u32 gold;            /* money; the map scene mirrors it in MapScene.gold */
-    /* 0x254 */ u32 flags;           /* runtime flags: 0x2 hub intro played, 0x80 a waiting command is running, 0x400 script yielded this frame (every bit: handbook 3.10) */
+    /* 0x254 */ u32 flags;           /* runtime flags, GAME_FLAG_* (every bit: handbook 3.10) */
     /* 0x258 */ u8 unk258;
     /* 0x259 */ u8 sound_a;          /* stored from sound driver getters sd_get_volume_a/sd_get_volume_b at init */
     /* 0x25A */ u8 sound_b;

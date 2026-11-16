@@ -1039,15 +1039,15 @@ void hud_draw_fade(HubFade* fade)
     DrawRect r;
 
     gfx_get_ot();
-    if (fade->flags & 0x4000) {
+    if (fade->flags & FADE_IN) {
         if (!step_down_u8(&fade->alpha, 0, fade->step)) {
-            fade->flags &= ~0x4000;
-            fade->flags &= ~1;
+            fade->flags &= ~FADE_IN;
+            fade->flags &= ~FADE_ACTIVE;
         }
     }
-    if (fade->flags & 0x8000) {
+    if (fade->flags & FADE_OUT) {
         if (!step_up_u8(&fade->alpha, 0x80, fade->step)) {
-            fade->flags &= ~0x8000;
+            fade->flags &= ~FADE_OUT;
         }
     }
     r.flags = 7;
