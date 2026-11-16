@@ -30,8 +30,8 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     fin = 0;
     done = 0;
     glow = 0;
-    if (w->stage <= 2 && w->lift < 0.0f) {
-        w->lift = ctl->src.y;
+    if (w->stage <= 2 && w->k48 < 0.0f) {
+        w->k48 = ctl->src.y;
         if (w->stage == 2) {
             w->stage = 3;
         }

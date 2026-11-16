@@ -80,9 +80,9 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             }
         }
     }
-    for (w->edge_scale = 0; w->edge_scale < w->total; w->edge_scale++) {
+    for (w->ke4 = 0; w->ke4 < w->ke8; w->ke4++) {
         if (w->stage < 0x10000) {
-            w->a = w->att[w->edge_scale];
+            w->a = w->att[w->ke4];
         }
         PSVECSubtract(&w->b, &w->a, &sp->dir);
         sp->unit = PSVECMag(&sp->dir);
