@@ -50,9 +50,9 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxFlareWork* fl = (FxFlareWork*)(ctl + 1);
     FxVortexWork* w = (FxVortexWork*)((u8*)fl + 0xB4);
-    s32 b;
+    s32 src_model;
     Vec dir;
-    s32 a;
+    s32 tgt_model;
     s32 ret;
     FxFlareScratch sc;
 
@@ -76,10 +76,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
-    b = effect_get_arg_b();
-    battle_model_attach_pos(a, 0, &ctl->src);
-    battle_model_attach_pos(b, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &ctl->src);
+    battle_model_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -91,7 +91,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0x1E && fl->stage < 0x10000) {
-        fx_flare_step(ctl, fl, &sc, a);
+        fx_flare_step(ctl, fl, &sc, tgt_model);
     }
     if (ctl->frame >= 0x23 && w->stage < 0x10000) {
         fx_vortex_update(ctl, cmd, w);

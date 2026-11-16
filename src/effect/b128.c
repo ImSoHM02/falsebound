@@ -35,24 +35,24 @@ typedef struct FxVolleyTop {
  */
 static inline void fx_b128_attach_points(void)
 {
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
 
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_set_attach_joint(t0, 0, 0x3B);
-    battle_model_set_attach_joint(t0, 1, 0x44);
-    battle_model_set_attach_joint(t0, 2, 0x3C);
-    battle_model_set_attach_joint(t0, 3, 0x45);
-    battle_model_set_attach_joint(t0, 4, 0x3D);
-    battle_model_set_attach_joint(t0, 5, 0x46);
-    battle_model_set_attach_joint(t0, 6, 0x3F);
-    battle_model_set_attach_joint(t0, 7, 0x47);
-    battle_model_set_attach_joint(t0, 8, 0x40);
-    battle_model_set_attach_joint(t0, 9, 0x39);
-    battle_model_set_attach_joint(t0, 10, 0x41);
-    battle_model_set_attach_joint(t0, 11, 0x3A);
-    battle_model_set_attach_joint(t1, 0, 1);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_set_attach_joint(tgt_model, 0, 0x3B);
+    battle_model_set_attach_joint(tgt_model, 1, 0x44);
+    battle_model_set_attach_joint(tgt_model, 2, 0x3C);
+    battle_model_set_attach_joint(tgt_model, 3, 0x45);
+    battle_model_set_attach_joint(tgt_model, 4, 0x3D);
+    battle_model_set_attach_joint(tgt_model, 5, 0x46);
+    battle_model_set_attach_joint(tgt_model, 6, 0x3F);
+    battle_model_set_attach_joint(tgt_model, 7, 0x47);
+    battle_model_set_attach_joint(tgt_model, 8, 0x40);
+    battle_model_set_attach_joint(tgt_model, 9, 0x39);
+    battle_model_set_attach_joint(tgt_model, 10, 0x41);
+    battle_model_set_attach_joint(tgt_model, 11, 0x3A);
+    battle_model_set_attach_joint(src_model, 0, 1);
 }
 
 /*
@@ -74,8 +74,8 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     Vec dir;
     s32 f;
     s32 i;
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -97,10 +97,10 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     w->ctl.running = 0;
     cam_copy_view_mtx(w->ctl.view);
     cam_get_billboard_mtx(w->ctl.base);
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    battle_model_attach_pos(t0, 0, &w->ctl.src);
-    battle_model_attach_pos(t1, 0, &w->ctl.p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
+    battle_model_attach_pos(src_model, 0, &w->ctl.p2);
     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
     if (w->ctl.frame == 0) {
         w->ctl.mid0 = w->ctl.src;
@@ -113,7 +113,7 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     for (i = 0; i < v->count; i++) {
         if (v->hit[i] <= 0) {
-            battle_model_attach_pos(t0, i, &v->pos[i]);
+            battle_model_attach_pos(tgt_model, i, &v->pos[i]);
         }
     }
     if (w->ctl.frame >= 0x28 && v->stage < 0x10000) {

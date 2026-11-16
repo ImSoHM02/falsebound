@@ -1352,13 +1352,13 @@ static void fx_b179_glow_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
 /* The start's attachment points (an inline helper in the original, as in b115/b123/b178: its values are temporaries). */
 static inline void fx_b179_attach_points(void)
 {
-    s32 t0;
-    s32 t1;
+    s32 tgt_model;
+    s32 src_model;
 
-    t0 = effect_get_arg_c();
-    t1 = effect_get_arg_b();
-    model_set_attach_joint(t0, 0, 1);
-    model_set_attach_joint(t1, 0, 1);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    model_set_attach_joint(tgt_model, 0, 1);
+    model_set_attach_joint(src_model, 0, 1);
 }
 
 /* @text 0x28 _unresolved (size 0x388) */
@@ -1379,8 +1379,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     B179Fx* w = (B179Fx*)(ctl + 1);
     FxFadeWork* fd = (FxFadeWork*)(w + 1);
     Vec dir;
-    s32 ha;
-    s32 hb;
+    s32 tgt_model;
+    s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
@@ -1404,10 +1404,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    ha = effect_get_arg_c();
-    hb = effect_get_arg_b();
-    model_get_attach_pos(ha, 0, &ctl->src);
-    model_get_attach_pos(hb, 0, &ctl->p2);
+    tgt_model = effect_get_arg_c();
+    src_model = effect_get_arg_b();
+    model_get_attach_pos(tgt_model, 0, &ctl->src);
+    model_get_attach_pos(src_model, 0, &ctl->p2);
     PSVECSubtract(&ctl->p2, &ctl->src, &ctl->dir);
     if (ctl->frame == 0) {
         ctl->mid0 = ctl->src;
@@ -1419,7 +1419,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     if (ctl->frame >= 0) {
-        w->target = hb;
+        w->target = src_model;
         fx_b179_step(ctl, cmd, w);
     }
     if (ctl->frame >= 0x1E && w->stage < 2) {

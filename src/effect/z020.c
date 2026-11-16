@@ -2058,7 +2058,7 @@ s32 _unresolved(void* arg, s32 cmd)
     s32 side;
     s32 mon;
     s32 mask;
-    s32 a;
+    s32 tgt_model;
     s32 i;
     s32 ret;
 
@@ -2072,7 +2072,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
+    tgt_model = effect_get_arg_c();
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
@@ -2148,7 +2148,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_scr80_step_z020(arg, cmd, w);
     }
     if (ctl->frame >= 30 && ctl->frame <= 30 && ctl->frame == 30) {
-        mask = a >> 16;
+        mask = tgt_model >> 16;
         if (battle_mask_pop(&mask, &side, &mon) != 0) {
             cam_start_model_cam(battle_mon_model_slot(side, mon), 3, 0.0f, 1.0f);
         }

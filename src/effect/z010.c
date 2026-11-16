@@ -54,7 +54,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxB19Work* w = (FxB19Work*)(ctl + 1);
     Vec dir;
     Vec pts[6];
-    s32 a;
+    s32 tgt_model;
     s32 i;
     s32 ret;
 
@@ -68,7 +68,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->running = 0;
     cam_copy_view_mtx(ctl->view);
     cam_get_billboard_mtx(ctl->base);
-    a = effect_get_arg_c();
+    tgt_model = effect_get_arg_c();
     effect_get_arg_b();
     model_get_attach_pos(ctl->a[0], 0, &ctl->src);
     if (ctl->frame == 0) {
@@ -97,7 +97,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    battle_model_attach_pos(a, 1, &w->tip);
+    battle_model_attach_pos(tgt_model, 1, &w->tip);
     if (ctl->frame >= 10 && w->stage < 0x10000) {
         fx_b19_step((FxWaveCtl*)ctl, cmd, w);
     }
