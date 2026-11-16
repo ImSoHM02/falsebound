@@ -168,7 +168,7 @@ u32 sd_grp_header[0xC0] __attribute__((aligned(32)));        /* grp.pac header (
 
 extern "C" {
 
-// 0x800E2790: initialise the driver: set up the buffers, AR/ARQ/AI/AX, the ARAM layout (6 streams of 0x80000 bytes, then 8
+// Initialise the driver: set up the buffers, AR/ARQ/AI/AX, the ARAM layout (6 streams of 0x80000 bytes, then 8
 // groups), the per-stream and per-group defaults, master volumes, the reverb and the AX frame callback
 int sd_init(void)
 {
@@ -242,7 +242,7 @@ int sd_init(void)
     return 1;
 }
 
-// 0x800E2758: have both pack headers (grp.pac, str.pac) been read?
+// Have both pack headers (grp.pac, str.pac) been read?
 int sd_headers_ready(void)
 {
     if (g_sd->grp_header_ready == 0) {
@@ -251,7 +251,7 @@ int sd_headers_ready(void)
     return g_sd->str_header_ready != 0;
 }
 
-// 0x800E25F4: the command dispatcher: the high nibble of the command picks the kind (0x1nnn / 0x2nnn: sound-effect scripts,
+// The command dispatcher: the high nibble of the command picks the kind (0x1nnn / 0x2nnn: sound-effect scripts,
 // 0x8nbb / 0x9nbb: one-shot sound bb of group n, 0xFnnn: timed sequence nnn), run with interrupts off
 int sd_command(int cmd)
 {

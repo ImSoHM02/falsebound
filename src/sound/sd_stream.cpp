@@ -7,7 +7,7 @@
 
 extern "C" {
 
-// 0x800DFEC8: queue a stream start request, or retarget the stream when it already plays the same sound
+// Queue a stream start request, or retarget the stream when it already plays the same sound
 void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 mask, u32 flags, u32 fade, int delay, int fade_in_time, int fade_in_volume,
                  int vol1, int vol2, u32 kind)
 {
@@ -31,10 +31,10 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
                     sd_streams_stop(mask);
                 }
             }
-            st->f14 = id;
+            st->sound_id = id;
             return;
         }
-        if (st->f14 == id) {
+        if (st->sound_id == id) {
             return;
         }
     }
@@ -45,7 +45,7 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
             } else {
                 st->timer = delay;
             }
-            st->f14 = id;
+            st->sound_id = id;
             return;
         }
     }
@@ -58,7 +58,7 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
     rq->id = id;
     rq->path = path;
     rq->key = key;
-    rq->f0C = offset;
+    rq->file_offset = offset;
     rq->flags = flags;
     rq->stop_delay = delay;
     rq->fade_in_time = fade_in_time;
@@ -69,7 +69,7 @@ void sd_stream_request(u16 id, int path, int key, int offset, int stream, u32 ma
     rq->pending = kind;
 }
 
-// 0x800DFD28: start the streams whose requests are pending and whose stream is free
+// Start the streams whose requests are pending and whose stream is free
 void sd_stream_requests_run(void)
 {
     int i;
@@ -88,8 +88,8 @@ void sd_stream_requests_run(void)
                 s->timer = rq->stop_delay;
                 s->id = rq->path;
                 s->key = rq->key;
-                s->f14 = rq->id;
-                s->fB8 = rq->f0C;
+                s->sound_id = rq->id;
+                s->file_offset = rq->file_offset;
                 s->fade[0].cur = 0x7F;
                 s->fade[1].cur = 0x7F;
                 s->fade[2].cur = 0x7F;
@@ -103,7 +103,7 @@ void sd_stream_requests_run(void)
     }
 }
 
-// 0x800DFC90: queue an event for the host; returns 0 when the queue is full
+// Queue an event for the host; returns 0 when the queue is full
 int sd_event_post(int stream, int id, int code, u32 flags)
 {
     u32 tail = g_sd->ev_tail;
@@ -183,7 +183,7 @@ static inline void snd_stream_mark(u32 mask)
     OSRestoreInterrupts(en);
 }
 
-// 0x800DF6F8: start the stream voice for sound `sound` of stream bank `bank`
+// Start the stream voice for sound `sound` of stream bank `bank`
 int sd_stream_start(int bank, int sound)
 {
     AXVPB* vp;
@@ -220,8 +220,8 @@ int sd_stream_start(int bank, int sound)
     v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
     v->vol = 0x7F;
     v->vol_delta = 0;
-    v->f38 = 0;
-    v->f3C = 0;
+    v->sound_id = 0;
+    v->seq_key = 0;
     vp = v->vpb;
     ad = &vp->pb.adpcm;
     vp->pb.addr.loopFlag = (s->mono != 0) ? (u16)1 : snd->loop_flag;
@@ -293,7 +293,7 @@ int sd_stream_start(int bank, int sound)
     return ok;
 }
 
-// 0x800DF684: start the sound of stream bank `bank` unless its format cannot be streamed
+// Start the sound of stream bank `bank` unless its format cannot be streamed
 int sd_stream_start_checked(int bank, int sound)
 {
     u16 format = g_sd->stream_bank[bank].sound[sound].format;
@@ -343,7 +343,7 @@ static inline void snd_streams_restart(u32 m)
     }
 }
 
-// 0x800DEC70: run one sound script (a -1 terminated list of commands) for event `id`
+// Run one sound script (a -1 terminated list of commands) for event `id`
 static inline void fadePitch(u32 mask, s32 time, s32 pitch, u32 bits)
 {
     int i;
@@ -646,13 +646,13 @@ int sd_script_run(u16 arg, int id)
     return ok;
 }
 
-// 0x800DEC44: run a sound script and report whether it ran
+// Run a sound script and report whether it ran
 int sd_script_run_ok(u16 arg, int id)
 {
     return sd_script_run(arg, id) != 0;
 }
 
-// 0x800DEBDC: place stream `stream` in ARAM at `offset` (relative to the AR base address)
+// Place stream `stream` in ARAM at `offset` (relative to the AR base address)
 int sd_stream_place(int stream, int offset, int size)
 {
     SndStream* s = &g_sd->stream[stream];
@@ -662,7 +662,7 @@ int sd_stream_place(int stream, int offset, int size)
     return s->aram_addr;
 }
 
-// 0x800DE948: set the volume of fade `slot` of the selected streams and push it to their voices
+// Set the volume of fade `slot` of the selected streams and push it to their voices
 int sd_streams_set_volume(u32 mask, int slot, int volume)
 {
     SndStream* s;
@@ -725,7 +725,7 @@ int sd_streams_set_volume(u32 mask, int slot, int volume)
     return ok;
 }
 
-// 0x800DE6C8: start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
+// Start a fade of slot `slot` of the selected streams to `volume` over `time`; mode 1 linear, 2 timed
 int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
 {
     int ok;
@@ -790,7 +790,7 @@ int sd_streams_fade(u32 mask, int slot, int time, int volume, u32 cmd, int mode)
     return ok;
 }
 
-// 0x800DE348: stop the selected streams (fade out is the caller's business)
+// Stop the selected streams (fade out is the caller's business)
 int sd_streams_stop(u32 mask)
 {
     int ok = 1;
@@ -837,7 +837,7 @@ int sd_streams_stop(u32 mask)
     return ok;
 }
 
-// 0x800DE190: pause the selected streams (flag 0x200, the driver's own pause)
+// Pause the selected streams (flag 0x200, the driver's own pause)
 int sd_streams_pause(u32 mask)
 {
     int ok = 1;
@@ -878,7 +878,7 @@ int sd_streams_pause(u32 mask)
     return ok;
 }
 
-// 0x800DDEF0: resume the streams paused by sd_streams_pause
+// Resume the streams paused by sd_streams_pause
 int sd_streams_resume(u32 mask)
 {
     int ok = 1;
@@ -914,14 +914,14 @@ int sd_streams_resume(u32 mask)
     return ok;
 }
 
-// 0x800DDD20: is sound `id` loaded far enough to play (all its streams buffered)?
+// Is sound `id` loaded far enough to play (all its streams buffered)?
 int sd_sound_ready(u16 id)
 {
     int i;
     u32 m;
 
     for (i = 0; i < 6; i++) {
-        if (g_sd->stream[i].f14 == id) {
+        if (g_sd->stream[i].sound_id == id) {
             break;
         }
     }
@@ -950,7 +950,7 @@ int sd_sound_ready(u16 id)
     return 1;
 }
 
-// 0x800DDB3C: pause the selected streams (flag 0x10, a pause the script can undo)
+// Pause the selected streams (flag 0x10, a pause the script can undo)
 int sd_streams_pause_script(u32 mask)
 {
     int ok = 1;

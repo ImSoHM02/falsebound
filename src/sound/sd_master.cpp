@@ -5,7 +5,7 @@
 
 extern "C" {
 
-// 0x800DD9F4: reset a stream record and cancel its queued events
+// Reset a stream record and cancel its queued events
 int sd_stream_reset(int stream)
 {
     int i;
@@ -22,7 +22,7 @@ int sd_stream_reset(int stream)
     s->mask = 0;
     s->timer = 0;
     s->f10 = 0x270F;
-    s->f14 = 0;
+    s->sound_id = 0;
     s->id = -1;
     s->key = -1;
     s->f3C = 0;
@@ -43,8 +43,8 @@ int sd_stream_reset(int stream)
     s->fade[2].mode = 0;
     s->pitch_flags = 0;
     s->pitch_delta = 0;
-    s->fA8 = 0;
-    s->fAC = 0;
+    s->pitch_timer = 0;
+    s->pitch_mode = 0;
     s->voice[0] = -1;
     s->voice[1] = -1;
     return 1;
@@ -73,7 +73,7 @@ static inline void snd_cancel_class(u32 mask)
     }
 }
 
-// 0x800DD3A0: shut the driver down: cancel everything of the three volume classes, wait for the voices, AXQuit
+// Shut the driver down: cancel everything of the three volume classes, wait for the voices, AXQuit
 void sd_shutdown(void)
 {
     int i;
@@ -88,8 +88,8 @@ void sd_shutdown(void)
     snd_cancel_class(SND_VF_VOL_A);
     for (i = 0; i < 4; i++) {
         SndSlot08* p = &g_sd->f32A08[i];
-        p->a = 0;
-        p->b = 0;
+        p->id = 0;
+        p->key = 0;
     }
     OSRestoreInterrupts(en);
 
@@ -108,7 +108,7 @@ void sd_shutdown(void)
     AXQuit();
 }
 
-// 0x800DD1F0: ramp the sample rate of the streams (pitch fades)
+// Ramp the sample rate of the streams (pitch fades)
 void sd_update_pitch(void)
 {
     SndStream* s;
@@ -147,7 +147,7 @@ void sd_update_pitch(void)
     }
 }
 
-// 0x800DC5FC: per-frame voice update: step the group, stream and voice fades, then push the volumes to the AX voices
+// Per-frame voice update: step the group, stream and voice fades, then push the volumes to the AX voices
 void sd_update_voices(void)
 {
     u32 vmask[2];
@@ -370,8 +370,8 @@ static inline void snd_stream_pos(void)
                         AXSetVoiceEndAddr(vp, s->end_off + s->aram_addr * 2);
                     }
                 }
-                s->f38 = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->f34);
-                if (s->f38 != s->f3C && s->fC0 != 0) {
+                s->play_chunk = GAME_DIVU(((s->pos >> 1) - s->aram_addr), s->chunk_size);
+                if (s->play_chunk != s->f3C && s->reading != 0) {
                     sd_event_post(i, s->id, 0x64, s->flags);
                 }
             }
@@ -379,7 +379,7 @@ static inline void snd_stream_pos(void)
     }
 }
 
-// 0x800DC1E8: AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
+// AX frame callback: age the voices, run the stream timers and loops, then the per-frame updates
 void sd_ax_callback(void)
 {
     snd_age_voices();
@@ -399,26 +399,26 @@ void sd_ax_callback(void)
     sd_poll();
 }
 
-// 0x800DC1D0: srand
+// Srand
 void sd_srand(int seed)
 {
     g_sd->seed = seed;
 }
 
-// 0x800DC190: rand (LCG 214013, 2531011)
+// Rand (LCG 214013, 2531011)
 int sd_rand(void)
 {
     g_sd->seed = g_sd->seed * 0x343FD + 0x269EC3;
     return (g_sd->seed >> 16) & 0x7FFF;
 }
 
-// 0x800DC138: random number in [lo, hi]
+// Random number in [lo, hi]
 int sd_rand_range(int lo, int hi)
 {
     return lo + GAME_MOD(sd_rand(), ((hi - lo) + 1));
 }
 
-// 0x800DC094: A
+// A
 int sd_aram_used(void)
 {
     int base = ARGetBaseAddress();
@@ -440,7 +440,7 @@ int sd_aram_used(void)
     return total + base;
 }
 
-// 0x800DC054: DVD entry number of dir + name
+// DVD entry number of dir + name
 int sd_path_entry(char* dir, char* name)
 {
     char path[0x40];
@@ -449,7 +449,7 @@ int sd_path_entry(char* dir, char* name)
     return DVDConvertPathToEntrynum(path);
 }
 
-// 0x800DBE44: take an AX voice and a free slot of the voice table; -1 when the table is full
+// Take an AX voice and a free slot of the voice table; -1 when the table is full
 int sd_voice_alloc(u32 priority)
 {
     AXVPB* vpb = AXAcquireVoice(priority, 0, 0);
@@ -482,7 +482,7 @@ int sd_voice_alloc(u32 priority)
     return i;
 }
 
-// 0x800DBDB0: free a voice
+// Free a voice
 int sd_voice_free(SndVoice* v)
 {
     if (v->vpb != 0) {
@@ -493,20 +493,20 @@ int sd_voice_free(SndVoice* v)
         v->state = 0;
         v->vol = 0x7F;
         v->vol_delta = 0;
-        v->f38 = 0;
-        v->f3C = 0;
+        v->sound_id = 0;
+        v->seq_key = 0;
     } else {
         v->flags = 0;
         v->state = 0;
         v->vol = 0x7F;
         v->vol_delta = 0;
-        v->f38 = 0;
-        v->f3C = 0;
+        v->sound_id = 0;
+        v->seq_key = 0;
     }
     return 1;
 }
 
-// 0x800DBBA4: stop a voice: free it at once when it is quiet, else fade it out
+// Stop a voice: free it at once when it is quiet, else fade it out
 int sd_voice_stop(SndVoice* v)
 {
     int en = OSDisableInterrupts();
@@ -543,7 +543,7 @@ int sd_voice_stop(SndVoice* v)
     return 1;
 }
 
-// 0x800DB9B4: set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
+// Set the output mode: 0 stereo, 1 mono-ish (surround), and refresh every voice's mix
 int sd_set_output_mode(int stereo)
 {
     int i;
@@ -598,20 +598,20 @@ int sd_set_output_mode(int stereo)
     return 1;
 }
 
-// 0x800DB99C: output mode (0 stereo/mono, 1 surround)
+// Output mode (0 stereo/mono, 1 surround)
 int sd_get_output_mode(void)
 {
     return g_sd->stereo;
 }
 
-// 0x800DB978: store two driver settings
+// Store two driver settings
 void sd_set_voice_limits(int a, int b)
 {
     g_sd->f325AC = a;
     g_sd->f325B0 = b;
 }
 
-// 0x800DB8A0: the volume a voice owner (group or stream) contributes: the product of its three fades
+// The volume a voice owner (group or stream) contributes: the product of its three fades
 u32 sd_owner_volume(u32 flags, int owner)
 {
     if (flags & SND_VF_GROUP_MASK) {
@@ -630,7 +630,7 @@ u32 sd_owner_volume(u32 flags, int owner)
     return 0;
 }
 
-// 0x800DB604: finish a fade command (cmd = 0x1000 .. 0x8000 fades, 0x10000 .. 0x80000 pitch/volume class changes)
+// Finish a fade command (cmd = 0x1000 .. 0x8000 fades, 0x10000 .. 0x80000 pitch/volume class changes)
 int sd_fade_finish(u32 kind, int index, int slot, int cmd)
 {
     SndStream* s;
@@ -663,7 +663,7 @@ int sd_fade_finish(u32 kind, int index, int slot, int cmd)
         case 0x10000:
             s->pitch_flags &= ~0x10000;
             s->pitch_delta = 0;
-            s->fA8 = 0;
+            s->pitch_timer = 0;
             break;
         case 0x20000:
         case 0x80000:
@@ -677,7 +677,7 @@ int sd_fade_finish(u32 kind, int index, int slot, int cmd)
             sd_streams_pause_script(1 << index);
             s->pitch_flags &= ~0x40000;
             s->pitch_delta = 0;
-            s->fA8 = 0;
+            s->pitch_timer = 0;
             break;
         default:
             return 0;
@@ -710,7 +710,7 @@ int sd_fade_finish(u32 kind, int index, int slot, int cmd)
     return 1;
 }
 
-// 0x800DB420: set master volume B (0x325B4) and rescale its voices
+// Set master volume B and rescale its voices
 int sd_set_volume_b(int volume)
 {
     SndVoice* v;
@@ -738,7 +738,7 @@ int sd_set_volume_b(int volume)
     return ok;
 }
 
-// 0x800DB23C: set master volume A (0x325B8) and rescale its voices
+// Set master volume A and rescale its voices
 int sd_set_volume_a(int volume)
 {
     SndVoice* v;
@@ -766,7 +766,7 @@ int sd_set_volume_a(int volume)
     return ok;
 }
 
-// 0x800DB058: set master volume C (0x325BC) and rescale its voices
+// Set master volume C and rescale its voices
 int sd_set_volume_c(int volume)
 {
     SndVoice* v;
@@ -794,19 +794,19 @@ int sd_set_volume_c(int volume)
     return ok;
 }
 
-// 0x800DB040: master volume B
+// Master volume B
 int sd_get_volume_b(void)
 {
     return g_sd->volume_b;
 }
 
-// 0x800DB028: master volume A
+// Master volume A
 int sd_get_volume_a(void)
 {
     return g_sd->volume_a;
 }
 
-// 0x800DAFB0: pause every stream and group, then unregister the AX frame callback
+// Pause every stream and group, then unregister the AX frame callback
 int sd_pause_all(void)
 {
     int ok = 1;
@@ -823,7 +823,7 @@ int sd_pause_all(void)
     return ok;
 }
 
-// 0x800DAF34: register the AX frame callback and resume every stream and group
+// Register the AX frame callback and resume every stream and group
 int sd_resume_all(void)
 {
     int ok = 1;

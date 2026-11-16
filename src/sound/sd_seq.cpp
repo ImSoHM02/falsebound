@@ -4,7 +4,7 @@
 // order).
 #include <sound/driver_internal.h>
 
-/* One reverb preset (0x18 bytes): the fields go to the AXFX reverb at +0x327B0 of the driver state. */
+/* One reverb preset (0x18 bytes): the fields go to the AXFX reverb g_sd->reverb. */
 typedef struct SndReverbPreset {
     u32 disable;     /* tempDisableFX */
     f32 time;
@@ -40,7 +40,7 @@ static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u1
     /* the group's volume: the master volume through fade curve 0, then through fade curve 1 */
     v = sd_volume_curve(g_sd->group[group].fade[1].cur) *
         ((g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(g_sd->group[group].fade[0].cur) / 1024) / 1024;
-    return sd_play_check(group, slot, 0x10220000, key, id, v, vol, pan);
+    return sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, key, id, v, vol, pan);
 }
 
 /*
@@ -112,23 +112,23 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
         hit = 0;
         for (i = 0; i < 4; i++) {
             SndSlotRow* t = SND_ROW(SndSlotRow, i, 8);
-            if (t->s.b == key) {
-                t->s.a = 0;
-                t->s.b = 0;
+            if (t->s.key == key) {
+                t->s.id = 0;
+                t->s.key = 0;
                 hit = 1;
             }
         }
         if (hit != 0) {
             for (i = 0; i < 64; i++) {
-                if (g_sd->voice[i].f3C == key) {
+                if (g_sd->voice[i].seq_key == key) {
                     sd_group_sound_fade(g_sd->voice[i].owner, g_sd->voice[i].slot, time, 0, 0x8000);
                 }
             }
         }
         OSRestoreInterrupts(en);
     }
-    slot->a = cmd;
-    slot->b = key;
+    slot->id = cmd;
+    slot->key = key;
     p += 2;
     prob = *p;
     p += 1;
@@ -158,7 +158,7 @@ static inline int snd_seq_begin(SndSlot08* slot, int cmd)
     return 1;
 }
 
-// 0x800E2F58: start timed sequence `cmd` (0xFnnn) in a free slot
+// Start timed sequence `cmd` (0xFnnn) in a free slot
 int sd_seq_start(int cmd)
 {
     int i;
@@ -169,7 +169,7 @@ int sd_seq_start(int cmd)
     en = OSDisableInterrupts();
     if ((u16)cmd <= 0xF000) {
         for (i = 0; i < 4; i++) {
-            if (g_sd->f32A08[i].a == 0) {
+            if (g_sd->f32A08[i].id == 0) {
                 slot = &g_sd->f32A08[i];
                 break;
             }
@@ -186,27 +186,27 @@ int sd_seq_start(int cmd)
     return ok;
 }
 
-// 0x800E2DA4: every 16th frame step the running sequences: start the entries whose probability hits
+// Every 16th frame step the running sequences: start the entries whose probability hits
 int sd_seq_step(void)
 {
     int i;
     u16* p;
 
-    if ((++g_sd->f32A04 & 0xF) != 0) {
+    if ((++g_sd->seq_frame & 0xF) != 0) {
         return 1;
     }
     for (i = 0; i < 4; i++) {
-        /* the slot's first halfword (its sequence id) read through the slot address: the original forms
-           (g_sd + i * 8) + 0x32A08 here, where `.a` gives g_sd + (i * 8 + 0x32A08) */
+        /* the slot's sequence id, read through the slot address.
+           Written this way to match the original build; see docs/hard-functions.md, sd_seq_step. */
         if (*(u16*)&g_sd->f32A08[i] != 0) {
-            p = sd_seq_by_id[g_sd->f32A08[i].a & 0xFFF];
+            p = sd_seq_by_id[g_sd->f32A08[i].id & 0xFFF];
             snd_seq_run(p + 1, p[0]);
         }
     }
     return 1;
 }
 
-// 0x800E2CC0: set up the reverb (command 0x2nnn selects preset nnn) and register it as the AUX A callback
+// Set up the reverb (command 0x2nnn selects preset nnn) and register it as the AUX A callback
 int sd_reverb_setup(int cmd)
 {
     SndReverbPreset* r;

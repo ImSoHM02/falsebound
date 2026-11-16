@@ -32,9 +32,9 @@ extern "C" {
 #endif
 
 /* Voice flag bits (SndVoice.flags): which master volume applies, and what the voice belongs to. */
-#define SND_VF_VOL_B 0x10000   /* master volume at +0x325B4 */
-#define SND_VF_VOL_A 0x20000   /* master volume at +0x325B8 */
-#define SND_VF_VOL_C 0x40000   /* master volume at +0x325BC */
+#define SND_VF_VOL_B 0x10000   /* master volume B (volume_b) */
+#define SND_VF_VOL_A 0x20000   /* master volume A (volume_a) */
+#define SND_VF_VOL_C 0x40000   /* master volume C (volume_c) */
 #define SND_VF_VOL_MASK 0x70000
 #define SND_VF_STREAM_MASK 0x180000 /* voice of a streamed (str.pac) sound */
 #define SND_VF_STREAM 0x80000
@@ -42,6 +42,7 @@ extern "C" {
 #define SND_VF_GROUP_MASK 0x600000  /* voice of a one-shot (grp.pac) sound */
 #define SND_VF_GROUP 0x200000
 #define SND_VF_GROUP_B 0x400000
+#define SND_VF_GROUP_PLAY 0x10000000 /* set on every voice the one-shot players start (sd_play_a/_b, the sequences); never tested */
 
 /* One fade/volume ramp (0x1C bytes). cur is the integer volume (0 to 0x7F), fixed the same in 16.16. */
 typedef struct SndFade {
@@ -74,7 +75,7 @@ typedef struct SndSound {
     /* 0x44 */ u16 loop_pred_scale;
     /* 0x46 */ u16 loop_yn1;
     /* 0x48 */ u16 loop_yn2;
-    /* 0x4A */ u16 f4A;
+    /* 0x4A */ u16 f4A;         /* sound class: a sound of the same class still playing in the group is stopped first (0 none) */
     /* 0x4C */ u16 priority;
     /* 0x4E */ u16 volume;
     /* 0x50 */ u16 pan;         /* 0 left to 0x80 right */
@@ -102,7 +103,7 @@ typedef struct SndVoice {
     /* 0x0C */ u32 age;      /* frames since start (stops counting at -1) */
     /* 0x10 */ s32 owner;    /* group or stream index */
     /* 0x14 */ s32 slot;     /* sound slot / channel inside the owner */
-    /* 0x18 */ s32 f18;
+    /* 0x18 */ s32 f18;      /* class of the sound (SndSound.f4A) */
     /* 0x1C */ s32 mix_vol;  /* base mixer volume of the sound */
     /* 0x20 */ s32 pan;
     /* 0x24 */ s32 span;
@@ -110,9 +111,9 @@ typedef struct SndVoice {
     /* 0x2C */ s32 vol_target;
     /* 0x30 */ s32 vol_fixed;
     /* 0x34 */ s32 vol_delta;
-    /* 0x38 */ u16 f38;
+    /* 0x38 */ u16 sound_id; /* sound id (0x9nbb) of a sequence entry, 0 otherwise */
     /* 0x3A */ u16 pad3A;
-    /* 0x3C */ s32 f3C;
+    /* 0x3C */ s32 seq_key;  /* key of the sequence that started the voice, 0 none */
 } SndVoice;                  /* size 0x40 */
 
 /* A streamed sound (0xEC bytes). */
@@ -121,34 +122,34 @@ typedef struct SndStream {
     /* 0x04 */ u32 state;      /* 0x10 / 0x200 paused, 0x20, 0x80, 0x7F0, 0x80000000 / 0x40000000 */
     /* 0x08 */ s32 mask;  /* streams started together (bit n = stream n), handed to sd_streams_stop */
     /* 0x0C */ s32 timer;
-    /* 0x10 */ s32 f10;
-    /* 0x14 */ u16 f14;
+    /* 0x10 */ s32 f10;        /* step of the stream loader (sd_stream_loader_step: 0xA read the header, ... 0x270F done) */
+    /* 0x14 */ u16 sound_id;   /* id of the request that started the stream (SndStreamReq.id) */
     /* 0x16 */ u16 pad16;
     /* 0x18 */ s32 id;
     /* 0x1C */ s32 key;
     /* 0x20 */ s32 voice[2];   /* indices into the voice table, -1 none */
     /* 0x28 */ s32 aram_addr;
     /* 0x2C */ s32 aram_size;
-    /* 0x30 */ u32 f30;
-    /* 0x34 */ s32 f34;
-    /* 0x38 */ s32 f38;
-    /* 0x3C */ u32 f3C;
+    /* 0x30 */ u32 f30;        /* number of pieces of the ARAM ring (aram_size / 0x40000) */
+    /* 0x34 */ s32 chunk_size; /* bytes of one piece of the ARAM ring: aram_size divided by the number of pieces */
+    /* 0x38 */ s32 play_chunk; /* the piece the voice plays now */
+    /* 0x3C */ u32 f3C;        /* the piece filled next; the serial of the next event (wraps at the number of pieces) */
     /* 0x40 */ SndFade fade[3];
     /* 0x94 */ u32 pitch_flags;
     /* 0x98 */ s32 pitch;     /* sample rate */
     /* 0x9C */ s32 pitch_target;
     /* 0xA0 */ s32 pitch_fixed;
     /* 0xA4 */ s32 pitch_delta;
-    /* 0xA8 */ s32 fA8;
-    /* 0xAC */ s32 fAC;
+    /* 0xA8 */ s32 pitch_timer; /* the pitch ramp's timer and mode, laid out as SndFade.timer / .mode */
+    /* 0xAC */ s32 pitch_mode;
     /* 0xB0 */ s32 fB0;
-    /* 0xB4 */ s32 fB4;
-    /* 0xB8 */ s32 fB8;
+    /* 0xB4 */ s32 fB4;        /* bytes of sample data read so far (read offset past the 0xE0 header) */
+    /* 0xB8 */ s32 file_offset; /* where the stream's entry starts in str.pac (SndStreamReq.file_offset) */
     /* 0xBC */ s32 mono;
-    /* 0xC0 */ s32 fC0;
-    /* 0xC4 */ s32 fC4;
-    /* 0xC8 */ s32 fC8;
-    /* 0xCC */ s32 fCC;
+    /* 0xC0 */ s32 reading;     /* 1 while data is still read into the ring (progress events are posted), 0 at the end */
+    /* 0xC4 */ s32 loops;       /* loop_flag of the stream's sound */
+    /* 0xC8 */ s32 loop_addr;   /* loop_addr of the stream's sound */
+    /* 0xCC */ s32 fCC;        /* end address of the sample data (nibbles) */
     /* 0xD0 */ u32 loop_hi;
     /* 0xD4 */ u32 loop_end;
     /* 0xD8 */ u32 pos;
@@ -174,7 +175,7 @@ typedef struct SndStreamReq {
     /* 0x02 */ u16 pad02;
     /* 0x04 */ s32 path;
     /* 0x08 */ s32 key;
-    /* 0x0C */ s32 f0C;
+    /* 0x0C */ s32 file_offset;  /* copied to SndStream.file_offset */
     /* 0x10 */ u32 flags;
     /* 0x14 */ s32 stop_delay;     /* time until the stream stops (0 = plays on; the driver tick takes 5 off), copied to SndStream.timer */
     /* 0x18 */ s32 fade_in_time;   /* fade slot 0 runs from 0 to fade_in_volume over this time when the stream starts */
@@ -201,11 +202,11 @@ typedef struct SndEvent {
     /* 0x10 */ s32 serial;
 } SndEvent;                    /* size 0x14 */
 
-/* A running timed sound sequence (sd_seq_start starts it, sd_seq_step steps it every 16 frames). */
+/* A running timed sound sequence (sd_seq_start starts it, sd_seq_step steps it every 16 frames); f32A08 holds 4. */
 typedef struct SndSlot08 {
-    /* 0x0 */ u16 a;   /* id of the sequence (0 = slot free) */
+    /* 0x0 */ u16 id;    /* id of the sequence (0 = slot free) */
     /* 0x2 */ u16 pad;
-    /* 0x4 */ s32 b;   /* its key: sequences with the same key replace each other */
+    /* 0x4 */ s32 key;   /* its key: sequences with the same key replace each other */
 } SndSlot08;
 
 typedef struct SndState {
@@ -229,17 +230,17 @@ typedef struct SndState {
     /* 0x32064 */ SndStreamReq req[6];
     /* 0x32184 */ SndEvent event[32];
     /* 0x32404 */ DVDFileInfo stream_file;   /* the file of the stream read in progress (str.pac entry) */
-    /* 0x32440 */ u32 f32440;
-    /* 0x32444 */ u32 f32444;
-    /* 0x32448 */ u32 f32448;
+    /* 0x32440 */ u32 f32440;   /* bank load queue: next request to run */
+    /* 0x32444 */ u32 f32444;   /* next free entry (16 entries) */
+    /* 0x32448 */ u32 f32448;   /* step of the bank loader (sd_bank_loader_step), 0 idle */
     /* 0x3244C */ SndGroupReq greq[16];  /* pending bank loads (head f32440, tail f32444, busy f32448) */
     /* 0x3250C */ DVDFileInfo group_file;     /* grp.pac, bank loads of sd_bank_loader_step */
     /* 0x32548 */ u8 pad32548[0x20];
     /* 0x32568 */ ARQRequest arq_stream;       /* stream data to ARAM */
     /* 0x32588 */ ARQRequest arq_group;        /* bank data to ARAM */
     /* 0x325A8 */ u32 aram_chunk;
-    /* 0x325AC */ s32 f325AC;
-    /* 0x325B0 */ s32 f325B0;
+    /* 0x325AC */ s32 f325AC;   /* first value of sd_set_voice_limits; not read */
+    /* 0x325B0 */ s32 f325B0;   /* most one-shot voices at once (sd_set_voice_limits; sd_make_room frees one above it) */
     /* 0x325B4 */ s32 volume_b;
     /* 0x325B8 */ s32 volume_a;
     /* 0x325BC */ s32 volume_c;
@@ -250,8 +251,8 @@ typedef struct SndState {
     /* 0x327B0 */ struct AXFX_REVERBSTD reverb; /* AXFXReverbStd state, set up by sd_reverb_setup */
     /* 0x32904 */ u8 pad32904[0xFC];
     /* 0x32A00 */ u32 seed;
-    /* 0x32A04 */ u32 f32A04;   /* frame counter of sd_seq_step */
-    /* 0x32A08 */ SndSlot08 f32A08[4];
+    /* 0x32A04 */ u32 seq_frame;   /* frame counter of sd_seq_step */
+    /* 0x32A08 */ SndSlot08 f32A08[4]; /* the running sequences */
 } SndState;                    /* size 0x32A28 */
 
 
