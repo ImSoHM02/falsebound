@@ -1,6 +1,6 @@
 /* Same code as fx_wave_fields_draw, with other field offsets and constants. */
 /*
- * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress prog58c is in
+ * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress field_prog is in
  * (0, 0x4000): the ring's position is moved to view space and the band between the two radii is drawn as 32
  * quads, fading from nothing at the outer rim to the ring's alpha at the inner one. The depth is biased by 1.
  */
@@ -15,7 +15,7 @@ typedef struct FxWaveFieldsDrawR1Work {
     /* 0x430 */ u8 colb_g[12];
     /* 0x43C */ u8 colb_b[12];
     /* 0x448 */ u8 pad448[0x10];
-    /* 0x458 */ s32 prog58c[12];
+    /* 0x458 */ s32 field_prog[12];
 } FxWaveFieldsDrawR1Work;
 
 typedef struct FxWaveFieldsDrawR1Scratch {
@@ -54,7 +54,7 @@ static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveFieldsDrawR1Work* w, 
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 12; e++) {
-        if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
+        if (w->field_prog[e] > 0 && w->field_prog[e] < 0x4000) {
             math_world_to_view(&w->field_pos[e], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {

@@ -4,7 +4,7 @@
  * then for each ring e derives the two radii from its progress (kx * prog /
  * 16384 as the phase, plus ky * prog / 16384 for the inner one) and fills the
  * sine / cosine tables of 33 points for both radii (angle step 0x800,
- * shifted by phase588 on odd frames). The alpha ramps down once t reaches
+ * shifted by field_phase on odd frames). The alpha ramps down once t reaches
  * 0x2000.
  * The two radii come from a two-pass loop (radius + i * width, i = 0, 1) inside the
  * point loop.
@@ -24,7 +24,7 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
     f32 ring_r;
 
     if (w->frame % 2 != 0) {
-        phase = w->phase588;
+        phase = w->field_phase;
     } else {
         phase = 0;
     }
@@ -35,7 +35,7 @@ static void fx_wave_fields(void* unused, FxWaveWork* w, FxWaveScratch* s)
         }
     }
     for (e = 0; e < 16; e++) {
-        prog = w->prog58c[e];
+        prog = w->field_prog[e];
         width = w->ky * (f32)prog / 16384.0f;
         radius = w->kx * (f32)prog / 16384.0f;
         if (prog < 0x2000) {

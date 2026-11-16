@@ -63,7 +63,7 @@ typedef struct FxB19Work {
     /* 0x0E8 */ Vec cell;             /* cell size of the grid */
     /* 0x0F4 */ s32 prog;
     /* 0x0F8 */ s32 prog_rate;
-    /* 0x0FC */ s32 k_fc;
+    /* 0x0FC */ s32 shake_angle;
     /* 0x100 */ s32 fade_rate;
     /* 0x104 */ f32 amp;
     /* 0x108 */ s32 spin2;            /* seed step of the grid cells' wobble */

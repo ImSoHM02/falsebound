@@ -1,7 +1,7 @@
 /*
  * The 13 x 13 point grid of the b019 family (b019, z010): a flat rectangle of half sizes hx, hy round the origin
  * (copied with the sizes into the scratch, with the alpha amax * prog / 16384). From mode 2 every point is pushed by a
- * sphere offset of radius amp * sin(k_fc) along two running seeds; while `wave` is set the points also bob up and down by
+ * sphere offset of radius amp * sin(shake_angle) along two running seeds; while `wave` is set the points also bob up and down by
  * amp2 * sin(prog + 0x4000) * sin(seed). The cell size of the grid is kept in the work area.
  */
 typedef struct FxB19GridWork {
@@ -10,7 +10,7 @@ typedef struct FxB19GridWork {
     /* 0x0E8 */ Vec cell;
     /* 0x0F4 */ s32 prog;
     /* 0x0F8 */ u8 padF8[4];
-    /* 0x0FC */ s32 k_fc;
+    /* 0x0FC */ s32 shake_angle;
     /* 0x100 */ u8 pad100[4];
     /* 0x104 */ f32 amp;
     /* 0x108 */ u8 pad108[0x110 - 0x108];
@@ -42,7 +42,7 @@ static void fx_b19_grid_place(void* unused, FxB19GridWork* w, FxB19GridScratch* 
     f32 x0 = -hx;
     f32 sx = 2.0f * hx;
     f32 sy = 2.0f * hy;
-    f32 shake_r = w->amp * math_sin(w->k_fc);
+    f32 shake_r = w->amp * math_sin(w->shake_angle);
     s32 i;
     s32 tilt = 0x5863;
     s32 turn = 0x2356;

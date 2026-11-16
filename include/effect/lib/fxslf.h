@@ -101,7 +101,7 @@ typedef struct FxSlfOrbitWork {
     /* 0x3C4 */ s32 laps[64];
     /* 0x4C4 */ s32 speed;
     /* 0x4C8 */ s32 rate;
-    /* 0x4CC */ f32 ksc;
+    /* 0x4CC */ f32 radius_max;
     /* 0x4D0 */ f32 width;
     /* 0x4D4 */ u8 col[4];
 } FxSlfOrbitWork;

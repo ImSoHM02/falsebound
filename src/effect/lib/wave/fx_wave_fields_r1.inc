@@ -5,7 +5,7 @@
  * then for each ring e derives the two radii from its progress (kx * prog /
  * 16384 as the phase, plus ky * prog / 16384 for the inner one) and fills the
  * sine / cosine tables of 33 points for both radii (angle step 0x800,
- * shifted by phase588 on odd frames). The alpha ramps down once t reaches
+ * shifted by field_phase on odd frames). The alpha ramps down once t reaches
  * 0x2000.
  */
 typedef struct FxWaveFieldsR1Work {
@@ -20,8 +20,8 @@ typedef struct FxWaveFieldsR1Work {
     /* 0x684 */ s32 valid[16];
     /* 0x6C4 */ u8 pad6C4[0x60];
     /* 0x724 */ u8 field_alpha[16];
-    /* 0x734 */ s32 phase588;
-    /* 0x738 */ s32 prog58c[16];
+    /* 0x734 */ s32 field_phase;
+    /* 0x738 */ s32 field_prog[16];
 } FxWaveFieldsR1Work;
 
 typedef struct FxWaveFieldsR1Scratch {
@@ -56,7 +56,7 @@ static void fx_wave_fields_r1(void* unused, FxWaveFieldsR1Work* w, FxWaveFieldsR
     f32 ring_r;
 
     if (w->frame % 2 != 0) {
-        phase = w->phase588;
+        phase = w->field_phase;
     } else {
         phase = 0;
     }
@@ -67,7 +67,7 @@ static void fx_wave_fields_r1(void* unused, FxWaveFieldsR1Work* w, FxWaveFieldsR
         }
     }
     for (e = 0; e < 16; e++) {
-        prog = w->prog58c[e];
+        prog = w->field_prog[e];
         width = w->ky * (f32)prog / 16384.0f;
         radius = w->kx * (f32)prog / 16384.0f;
         if (prog < 0x2000) {

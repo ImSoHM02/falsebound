@@ -159,7 +159,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 if (w->active[e] <= 1) {
                     if (w->active[e] == 1) {
                         w->n16[e] = 0;
-                        w->prog58c[e] = 0;
+                        w->field_prog[e] = 0;
                     }
                     w->active[e]++;
                 }
@@ -192,9 +192,9 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
         done_cnt = 0;
         for (e = 0; e < 16; e++) {
             if (w->valid[e] == 1) {
-                w->prog58c[e] += w->rate_val;
-                if (w->prog58c[e] >= 0x4000) {
-                    w->prog58c[e] = 0;
+                w->field_prog[e] += w->rate_val;
+                if (w->field_prog[e] >= 0x4000) {
+                    w->field_prog[e] = 0;
                     if (0xFFFF <= w->stage) {
                         w->valid[e] = 2;
                     } else {

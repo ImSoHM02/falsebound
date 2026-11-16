@@ -37,7 +37,7 @@ static void fx_orbit64e_place_slf(void* unused, FxSlfOrbitWork* w, FxSlfOrbitScr
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            radius = (w->ksc * (f32)progress) / 16384.0f;
+            radius = (w->radius_max * (f32)progress) / 16384.0f;
             wobble_a = wobble_seed + progress * 6;
             turn_wob_a = (s32)(1792.0f * math_sin(wobble_a));
             wobble_b = wobble_seed + (progress << 5);

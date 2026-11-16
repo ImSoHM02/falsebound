@@ -80,7 +80,7 @@ static s32 fx_b19_init(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
     w->seed = 0;
     w->seed_rate = 0x1835;
     w->wave = 0;
-    w->k_fc = 0;
+    w->shake_angle = 0;
     w->fade_rate = 0x200;
     w->amp = 64.0f;
     w->spin2 = 0;

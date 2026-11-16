@@ -28,7 +28,7 @@ typedef struct FxSlf271OrbitWork {
     /* 0x344 */ s32 laps[32];
     /* 0x3C4 */ s32 speed;
     /* 0x3C8 */ s32 rate;
-    /* 0x3CC */ f32 ksc;
+    /* 0x3CC */ f32 radius_max;
     /* 0x3D0 */ f32 width;
     /* 0x3D4 */ u8 col[4];
 } FxSlf271OrbitWork;
