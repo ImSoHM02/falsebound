@@ -235,7 +235,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     s32 i;
     s32 j;
     s32 ret;
-    f32 r;
+    f32 ring_r;
     s32 ang;
     int k;
 
@@ -362,8 +362,8 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         if (i < 8) {
             w->ramp[i] = w->shell_col[3];
         } else {
-            u8 c = w->shell_col[3];
-            w->ramp[i] = c - (c * (i - 8)) / 8;
+            u8 shell_alpha = w->shell_col[3];
+            w->ramp[i] = shell_alpha - (shell_alpha * (i - 8)) / 8;
         }
     }
     w->lag2 = 0x300;
@@ -381,20 +381,20 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     w->col2[2] = 0xFF;
     w->col2[3] = 0x80;
     for (i = 0; i < 2; i++) {
-        r = 96.0f + 20.0f * (f32)i;
+        ring_r = 96.0f + 20.0f * (f32)i;
         for (j = 0; j <= 24; j++) {
             ang = (j << 16) / 24;
-            w->inner[i][j].x = r * math_sin(ang);
+            w->inner[i][j].x = ring_r * math_sin(ang);
             w->inner[i][j].y = 0.0f;
-            w->inner[i][j].z = r * math_sin(ang + 0x4000);
+            w->inner[i][j].z = ring_r * math_sin(ang + 0x4000);
             if (i == 0) {
-                w->outer[i][j].x = 1.2f * (r * math_sin(ang));
+                w->outer[i][j].x = 1.2f * (ring_r * math_sin(ang));
                 w->outer[i][j].y = 0.0f;
-                w->outer[i][j].z = 1.2f * (r * math_sin(ang + 0x4000));
+                w->outer[i][j].z = 1.2f * (ring_r * math_sin(ang + 0x4000));
             } else {
-                w->outer[i][j].x = 0.8f * (r * math_sin(ang));
+                w->outer[i][j].x = 0.8f * (ring_r * math_sin(ang));
                 w->outer[i][j].y = 0.0f;
-                w->outer[i][j].z = 0.8f * (r * math_sin(ang + 0x4000));
+                w->outer[i][j].z = 0.8f * (ring_r * math_sin(ang + 0x4000));
             }
         }
     }
@@ -482,7 +482,7 @@ static s32 fx_scr80_init_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
  */
 static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 {
-    ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
+    ModelXform xform = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
     static const Vec eye_a = { 0.5f, 19.4f, 4.5f };
     static const Vec int_a = { 1.7f, 20.3f, -8.8f };
     static const Scissor sc_a = { 0, 0x140, 0, 0x1E0 };
@@ -501,8 +501,8 @@ static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     Vec interest;
     Vec eye;
     HSD_LightPointDesc desc;
-    Scissor sc;
-    HSD_RectS16 vp;
+    Scissor scissor;
+    HSD_RectS16 viewport;
     GXColor col;
     f32 frame;
     s32 i;
@@ -512,8 +512,8 @@ static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     /* The original leaves these undefined for a model id outside the three cases. */
     eye = eye_a;
     interest = int_a;
-    sc = sc_a;
-    vp = vp_a;
+    scissor = sc_a;
+    viewport = vp_a;
     set = 0;
     frame = 21.0f;
 #endif
@@ -523,24 +523,24 @@ static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
             eye = eye_a;
             frame = 21.0f;
             interest = int_a;
-            sc = sc_a;
-            vp = vp_a;
+            scissor = sc_a;
+            viewport = vp_a;
         } else if (w->id[i] == 0x22 || w->id[i] == 0x371) {
             set = 0;
             eye = eye_b;
             frame = 28.0f;
             interest = int_b;
-            sc = sc_b;
-            vp = vp_b;
+            scissor = sc_b;
+            viewport = vp_b;
         } else if (w->id[i] == 0x2D1) {
             set = 0;
             eye = eye_c;
             frame = 76.0f;
             interest = int_c;
-            sc = sc_c;
-            vp = vp_c;
+            scissor = sc_c;
+            viewport = vp_c;
         }
-        if (cam_push(&eye, &interest, &sc, &vp) != 0) {
+        if (cam_push(&eye, &interest, &scissor, &viewport) != 0) {
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
@@ -552,11 +552,11 @@ static void fx_hrp_portrait_draw_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 #ifdef TARGET_PC
             /* The original keeps the model's draw result (a pointer, only tested for NULL) in the picture's texture slot,
              * which the screen copy below overwrites; on PC that slot is a 32-bit texture handle. */
-            if (model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+            if (model_capture(w->h[i], &anim, &xform, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
                 model_capture_end();
             }
 #else
-            w->tex[6] = (GameTexBuf*)model_capture(w->h[i], &anim, &xf, 4, NULL, NULL, NULL, NULL, 0);
+            w->tex[6] = (GameTexBuf*)model_capture(w->h[i], &anim, &xform, 4, NULL, NULL, NULL, NULL, 0);
             if (w->tex[6] != NULL) {
                 model_capture_end();
             }
@@ -589,14 +589,14 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
     static const HSD_LightPointDesc desc_tpl = { 0.99f, 3.5f, 2 };
     FxZ020Scratch sc;
     FxPrim1 dead;
-    Mtx m4;
-    Mtx m3;
-    Mtx m1;
-    Mtx m2;
+    Mtx srt_mtx;
+    Mtx view_mtx;
+    Mtx local_mtx;
+    Mtx rot_mtx;
     HSD_LightPointDesc desc;
-    Vec b2;
-    Vec a2;
-    Vec d;
+    Vec beam_b;
+    Vec beam_a;
+    Vec beam_dir;
     Vec rot;
     f32 depth[2];
     GfxOT* ot;
@@ -633,12 +633,12 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         w->bsrc = w->mid;
         PSVECSubtract(&w->bdst, &w->bsrc, &w->bdir);
         sc.len = PSVECMag(&w->bdir);
-        a2 = w->bsrc;
-        b2 = w->bdst;
-        PSVECSubtract(&b2, &a2, &d);
-        len = fx_sqrtf(d.x * d.x + d.z * d.z);
-        ctl->rx = (s32)(32768.0f * fx_atan2(len, d.y) / 3.1415927f);
-        ctl->ry = (s32)(32768.0f * fx_atan2(d.x, d.z) / 3.1415927f);
+        beam_a = w->bsrc;
+        beam_b = w->bdst;
+        PSVECSubtract(&beam_b, &beam_a, &beam_dir);
+        len = fx_sqrtf(beam_dir.x * beam_dir.x + beam_dir.z * beam_dir.z);
+        ctl->rx = (s32)(32768.0f * fx_atan2(len, beam_dir.y) / 3.1415927f);
+        ctl->ry = (s32)(32768.0f * fx_atan2(beam_dir.x, beam_dir.z) / 3.1415927f);
         ctl->rz = 0;
         sc.head.x = w->bsrc.x + (w->bdir.x * (f32)w->head[b]) / 16384.0f;
         sc.head.y = w->bsrc.y + (w->bdir.y * (f32)w->head[b]) / 16384.0f;
@@ -648,23 +648,23 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
         ctl->scale.y = 1.0f;
         ctl->scale.z = 1.0f;
         if (ctl->flags & 1) {
-            PSMTXCopy(ctl->base, m1);
+            PSMTXCopy(ctl->base, local_mtx);
             if (ctl->flags & 2) {
-                math_mtx_scale_apply(m1, &ctl->scale);
+                math_mtx_scale_apply(local_mtx, &ctl->scale);
             }
-            math_mtx_translate_apply(m1, &ctl->pos);
-            PSMTXConcat(ctl->view, m1, ctl->full);
+            math_mtx_translate_apply(local_mtx, &ctl->pos);
+            PSMTXConcat(ctl->view, local_mtx, ctl->full);
             if (ctl->flags & 4) {
-                MTXRotRad(m2, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
-                PSMTXConcat(ctl->full, m2, ctl->full);
+                MTXRotRad(rot_mtx, 'z', 3.1415927f * (f32)ctl->rz / 32768.0f);
+                PSMTXConcat(ctl->full, rot_mtx, ctl->full);
             }
         } else {
-            PSMTXCopy(ctl->view, m3);
+            PSMTXCopy(ctl->view, view_mtx);
             rot.x = 3.1415927f * (f32)ctl->rx / 32768.0f;
             rot.y = 3.1415927f * (f32)ctl->ry / 32768.0f;
             rot.z = 3.1415927f * (f32)ctl->rz / 32768.0f;
-            math_build_srt(m4, &ctl->scale, &rot, &ctl->pos);
-            PSMTXConcat(m3, m4, ctl->full);
+            math_build_srt(srt_mtx, &ctl->scale, &rot, &ctl->pos);
+            PSMTXConcat(view_mtx, srt_mtx, ctl->full);
         }
         ctl->flags = 0;
         PSMTXCopy(ctl->full, w->mtx);
@@ -935,47 +935,47 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
  */
 static void fx_mb_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
-    f32 r0;
-    f32 r1;
-    f32 ra;
-    f32 rb;
+    f32 poly_max;
+    f32 tex_max;
+    f32 poly_r;
+    f32 tex_r;
     s32 k;
-    u32 ph;
+    u32 phase;
     s32 ang;
     s32 j;
     s32 i;
-    s32 ang2;
-    u8 c;
-    s32 tmpph;
+    s32 tex_angle;
+    u8 shell_alpha;
+    s32 spin_phase;
 
-    tmpph = w->mb_spin * w->frame;
-    r0 = (w->mb_r0 * (f32)w->grow[w->beam]) / 16384.0f;
-    r1 = (w->mb_r1 * (f32)w->grow[w->beam]) / 16384.0f;
+    spin_phase = w->mb_spin * w->frame;
+    poly_max = (w->mb_r0 * (f32)w->grow[w->beam]) / 16384.0f;
+    tex_max = (w->mb_r1 * (f32)w->grow[w->beam]) / 16384.0f;
     if (w->frame % 2 != 0) {
-        r0 *= 1.05f;
-        r1 *= 1.05f;
+        poly_max *= 1.05f;
+        tex_max *= 1.05f;
     }
     for (k = 0; k < 17; k++) {
         if (k < 8) {
             w->ramp[k] = (w->shell_col[3] * w->mb_fade) / 16384;
         } else {
-            c = w->shell_col[3];
-            w->ramp[k] = (w->mb_fade * (c - (c * (k - 8)) / 8)) / 16384;
+            shell_alpha = w->shell_col[3];
+            w->ramp[k] = (w->mb_fade * (shell_alpha - (shell_alpha * (k - 8)) / 8)) / 16384;
         }
     }
-    ph = tmpph;
+    phase = spin_phase;
     for (j = 0; j < 16; j++) {
-        ra = r0 * (f32)(j + 1) / 16.0f;
-        rb = r1 * (f32)(j + 1) / 16.0f;
+        poly_r = poly_max * (f32)(j + 1) / 16.0f;
+        tex_r = tex_max * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             ang = (i << 16) / 32;
-            ang2 = (s32)((f32)ang + 16384.0f * math_sin(ph));
-            w->ta[j][i] = ra * math_sin(ang + 0x4000);
-            w->tb[j][i] = ra * math_sin(ang);
-            w->tc[j][i] = rb * math_sin(ang2 + 0x4000);
-            w->td[j][i] = rb * math_sin(ang2);
+            tex_angle = (s32)((f32)ang + 16384.0f * math_sin(phase));
+            w->ta[j][i] = poly_r * math_sin(ang + 0x4000);
+            w->tb[j][i] = poly_r * math_sin(ang);
+            w->tc[j][i] = tex_r * math_sin(tex_angle + 0x4000);
+            w->td[j][i] = tex_r * math_sin(tex_angle);
         }
-        ph += 0x2453;
+        phase += 0x2453;
     }
     s->mb_org.x = 0.0f;
     s->mb_org.y = 0.0f;
@@ -1127,73 +1127,73 @@ static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
 {
     s32 cur = w->beam;
     f32 k2cc = (w->k2880 * (f32)w->grow[cur]) / 16384.0f;
-    s32 t28;
-    s32 t27;
+    s32 turn_phase;
+    s32 turn_alt;
     s32 i;
     s32 k;
-    s32 t24;
-    s32 t23;
-    s32 t22;
-    s32 v1;
-    s32 v2;
-    s32 v3;
-    s32 b1;
-    s32 b2;
-    s32 v4;
-    s32 q;
-    s32 n;
-    s32 ang;
-    s32 a;
+    s32 turn_seed;
+    s32 tilt_seed;
+    s32 wave_seed;
+    s32 wave_a;
+    s32 wave_b;
+    s32 wave_c;
+    s32 wave_ang1;
+    s32 wave_ang2;
+    s32 wave_d;
+    s32 progress;
+    s32 lap;
+    s32 turn_base;
+    s32 angle;
     Vec pt;
     Vec cam;
-    f32 f;
-    f32 g;
+    f32 tmp;
+    f32 lift;
 
     cam_get_eye_angles(&cam);
     for (i = 0; i < 32; i++) {
-        n = w->laps2[cur][i];
-        q = w->prog2[cur][i];
-        t24 = i * 0x5863 + n * 0x7863;
-        t23 = i * 0x2356 + n * 0x7956;
-        t22 = i * 0x5423 + n * 0x7623;
-        t28 = t24 % 0x10000;
-        t27 = t24 + t23 % 0x3000;
+        lap = w->laps2[cur][i];
+        progress = w->prog2[cur][i];
+        turn_seed = i * 0x5863 + lap * 0x7863;
+        tilt_seed = i * 0x2356 + lap * 0x7956;
+        wave_seed = i * 0x5423 + lap * 0x7623;
+        turn_phase = turn_seed % 0x10000;
+        turn_alt = turn_seed + tilt_seed % 0x3000;
         for (k = 0; k <= 8; k++) {
-            if (q <= 0) {
-                q = 0;
-            } else if (q > 0x4000) {
-                q = 0x4000;
+            if (progress <= 0) {
+                progress = 0;
+            } else if (progress > 0x4000) {
+                progress = 0x4000;
             }
-            f = (k2cc * (f32)q) / 16384.0f;
-            b1 = t22 + q * 6;
-            v1 = (s32)(1792.0f * math_sin(b1));
-            b2 = t22 + (q << 5);
-            v2 = (s32)(336.0f * math_sin(b2));
-            v3 = (s32)(1536.0f * math_sin(b1 + 0x4000));
-            v4 = (s32)(336.0f * math_sin(b2 + 0x4000));
+            tmp = (k2cc * (f32)progress) / 16384.0f;
+            wave_ang1 = wave_seed + progress * 6;
+            wave_a = (s32)(1792.0f * math_sin(wave_ang1));
+            wave_ang2 = wave_seed + (progress << 5);
+            wave_b = (s32)(336.0f * math_sin(wave_ang2));
+            wave_c = (s32)(1536.0f * math_sin(wave_ang1 + 0x4000));
+            wave_d = (s32)(336.0f * math_sin(wave_ang2 + 0x4000));
             if (i % 2 != 0) {
-                v1 = -v1;
-                v2 = -v2;
-                v3 = -v3;
-                v4 = -v4;
+                wave_a = -wave_a;
+                wave_b = -wave_b;
+                wave_c = -wave_c;
+                wave_d = -wave_d;
             }
-            if (t28 <= 0x1000) {
-                ang = t27;
-            } else if (t28 > 0x7000 && t28 < 0x9000) {
-                ang = t27;
+            if (turn_phase <= 0x1000) {
+                turn_base = turn_alt;
+            } else if (turn_phase > 0x7000 && turn_phase < 0x9000) {
+                turn_base = turn_alt;
             } else {
-                ang = t24;
+                turn_base = turn_seed;
             }
-            a = ang + v1 + v2;
-            g = f * math_sin(a + 0x4000);
-            f = f * math_sin(a);
-            a = t23 + v3 + v4;
-            pt.x = f * math_sin(a);
-            pt.y = g;
-            pt.z = f * math_sin(a + 0x4000);
+            angle = turn_base + wave_a + wave_b;
+            lift = tmp * math_sin(angle + 0x4000);
+            tmp = tmp * math_sin(angle);
+            angle = tilt_seed + wave_c + wave_d;
+            pt.x = tmp * math_sin(angle);
+            pt.y = lift;
+            pt.z = tmp * math_sin(angle + 0x4000);
             PSVECAdd(&s->head, &pt, &s->pts2[i][k]);
             s->size2[i][k] = 4.0f;
-            q -= w->lag2;
+            progress -= w->lag2;
         }
         if (w->prog2[cur][i] < 0x3000) {
             s->alpha2[i] = w->col2[3];
@@ -1216,19 +1216,19 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     FxQuadCP q;
     FxPrim1 dead;
     f32 depth;
-    f32 zb;
-    s32 b;
+    f32 sort_depth;
+    s32 cur_beam;
     s32 pass;
     s32 k;
     GfxOT* ot;
-    u8 ar;
-    u8 ag;
-    u8 ab;
-    u8 br;
-    u8 bg;
-    u8 bb;
+    u8 col_a_r;
+    u8 col_a_g;
+    u8 col_a_b;
+    u8 col_b_r;
+    u8 col_b_g;
+    u8 col_b_b;
 
-    b = w->beam;
+    cur_beam = w->beam;
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
@@ -1247,31 +1247,31 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     prim_set_blend_mode(&q.hdr, 2);
     prim_set_flag_bits(&q.hdr, 0x40000);
     math_world_to_view(&w->ring_org, ctl->view, &dead.pos, &depth);
-    zb = 2.0f * s->ring_zr;
+    sort_depth = 2.0f * s->ring_zr;
     for (pass = 0; pass < 2; pass++) {
-        ar = (w->ring_ca[0][b] * w->ring_ca[3][b]) / 128;
-        ag = (w->ring_ca[1][b] * w->ring_ca[3][b]) / 128;
-        ab = (w->ring_ca[2][b] * w->ring_ca[3][b]) / 128;
-        br = (w->ring_cb[0][b] * w->ring_cb[3][b]) / 128;
-        bg = (w->ring_cb[1][b] * w->ring_cb[3][b]) / 128;
-        bb = (w->ring_cb[2][b] * w->ring_cb[3][b]) / 128;
+        col_a_r = (w->ring_ca[0][cur_beam] * w->ring_ca[3][cur_beam]) / 128;
+        col_a_g = (w->ring_ca[1][cur_beam] * w->ring_ca[3][cur_beam]) / 128;
+        col_a_b = (w->ring_ca[2][cur_beam] * w->ring_ca[3][cur_beam]) / 128;
+        col_b_r = (w->ring_cb[0][cur_beam] * w->ring_cb[3][cur_beam]) / 128;
+        col_b_g = (w->ring_cb[1][cur_beam] * w->ring_cb[3][cur_beam]) / 128;
+        col_b_b = (w->ring_cb[2][cur_beam] * w->ring_cb[3][cur_beam]) / 128;
         if (pass == 0) {
-            q.v[0].color.r = ar;
-            q.v[0].color.g = ag;
-            q.v[0].color.b = ab;
-            q.v[0].color.a = w->ring_ca[3][b];
-            q.v[1].color.r = br;
-            q.v[1].color.g = bg;
-            q.v[1].color.b = bb;
-            q.v[1].color.a = w->ring_cb[3][b];
-            q.v[2].color.r = br;
-            q.v[2].color.g = bg;
-            q.v[2].color.b = bb;
-            q.v[2].color.a = w->ring_cb[3][b];
-            q.v[3].color.r = br;
-            q.v[3].color.g = bg;
-            q.v[3].color.b = bb;
-            q.v[3].color.a = w->ring_cb[3][b];
+            q.v[0].color.r = col_a_r;
+            q.v[0].color.g = col_a_g;
+            q.v[0].color.b = col_a_b;
+            q.v[0].color.a = w->ring_ca[3][cur_beam];
+            q.v[1].color.r = col_b_r;
+            q.v[1].color.g = col_b_g;
+            q.v[1].color.b = col_b_b;
+            q.v[1].color.a = w->ring_cb[3][cur_beam];
+            q.v[2].color.r = col_b_r;
+            q.v[2].color.g = col_b_g;
+            q.v[2].color.b = col_b_b;
+            q.v[2].color.a = w->ring_cb[3][cur_beam];
+            q.v[3].color.r = col_b_r;
+            q.v[3].color.g = col_b_g;
+            q.v[3].color.b = col_b_b;
+            q.v[3].color.a = w->ring_cb[3][cur_beam];
             for (k = 0; k < 16; k += 2) {
                 q.v[0].pos = dead.pos;
                 q.v[1].pos = dead.pos;
@@ -1283,17 +1283,17 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q.v[2].pos.y += s->ring_y[k + 1];
                 q.v[3].pos.x += s->ring_x[k + 2];
                 q.v[3].pos.y += s->ring_y[k + 2];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - sort_depth)));
             }
         } else {
-            q.v[0].color.r = br;
-            q.v[0].color.g = bg;
-            q.v[0].color.b = bb;
-            q.v[0].color.a = w->ring_cb[3][b];
-            q.v[1].color.r = br;
-            q.v[1].color.g = bg;
-            q.v[1].color.b = bb;
-            q.v[1].color.a = w->ring_cb[3][b];
+            q.v[0].color.r = col_b_r;
+            q.v[0].color.g = col_b_g;
+            q.v[0].color.b = col_b_b;
+            q.v[0].color.a = w->ring_cb[3][cur_beam];
+            q.v[1].color.r = col_b_r;
+            q.v[1].color.g = col_b_g;
+            q.v[1].color.b = col_b_b;
+            q.v[1].color.a = w->ring_cb[3][cur_beam];
             q.v[2].color.r = 0;
             q.v[2].color.g = 0;
             q.v[2].color.b = 0;
@@ -1315,7 +1315,7 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
                 q.v[2].pos.y += s->ring_y[k + 18];
                 q.v[3].pos.x += s->ring_x[k + 17];
                 q.v[3].pos.y += s->ring_y[k + 17];
-                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - zb)));
+                gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - sort_depth)));
             }
         }
     }
@@ -1330,61 +1330,61 @@ static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
 {
     f32 zero = 0.0f;
     Vec* start;
-    s32 b;
+    s32 cur_beam;
     s32 i;
-    s32 p;
-    s32 a1;
-    s32 a2;
-    s32 a3;
-    f32 r;
-    f32 y;
-    f32 x;
-    f32 f1;
-    f32 f2;
+    s32 progress;
+    s32 elev_angle;
+    s32 turn_angle;
+    s32 size_angle;
+    f32 radius;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 tmp_a;
+    f32 tmp_b;
 
-    b = w->beam;
-    start = &w->hand[b][0];
-    a1 = 0x5863;
-    a2 = 0x2356;
-    a3 = 0x5423;
+    cur_beam = w->beam;
+    start = &w->hand[cur_beam][0];
+    elev_angle = 0x5863;
+    turn_angle = 0x2356;
+    size_angle = 0x5423;
     for (i = 0; i < 80; i++) {
-        p = w->proga[b][i];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p <= 0) {
-            p = 0;
-            w->orga[b][i] = *start;
+        progress = w->proga[cur_beam][i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress <= 0) {
+            progress = 0;
+            w->orga[cur_beam][i] = *start;
         }
-        if (w->flaga[b][i] != 0) {
-            f1 = w->ka[1] * w->ka[2] * math_sin(p);
-            r = w->ka[0] + f1;
+        if (w->flaga[cur_beam][i] != 0) {
+            tmp_a = w->ka[1] * w->ka[2] * math_sin(progress);
+            radius = w->ka[0] + tmp_a;
         } else {
-            f1 = w->ka[1] * math_sin(p);
-            r = w->ka[0] + f1;
+            tmp_a = w->ka[1] * math_sin(progress);
+            radius = w->ka[0] + tmp_a;
         }
-        y = r * math_sin(a1 + 0x4000);
-        x = r * math_sin(a1);
-        if (w->flaga[b][i] != 0) {
-            f2 = w->ka[5] * math_sin(a3);
-            f2 = 2.0f * w->ka[4] + f2;
-            f1 = math_sin(p);
-            f1 = f1 * f2;
-            s->sizea[i] = w->ka[3] + f1;
+        pt_y = radius * math_sin(elev_angle + 0x4000);
+        pt_xz = radius * math_sin(elev_angle);
+        if (w->flaga[cur_beam][i] != 0) {
+            tmp_b = w->ka[5] * math_sin(size_angle);
+            tmp_b = 2.0f * w->ka[4] + tmp_b;
+            tmp_a = math_sin(progress);
+            tmp_a = tmp_a * tmp_b;
+            s->sizea[i] = w->ka[3] + tmp_a;
         } else {
-            f2 = w->ka[5] * math_sin(a3);
-            f2 = w->ka[4] + f2;
-            f1 = math_sin(p);
-            f1 = f1 * f2;
-            s->sizea[i] = w->ka[3] + f1;
+            tmp_b = w->ka[5] * math_sin(size_angle);
+            tmp_b = w->ka[4] + tmp_b;
+            tmp_a = math_sin(progress);
+            tmp_a = tmp_a * tmp_b;
+            s->sizea[i] = w->ka[3] + tmp_a;
         }
-        s->ptsa[i].x = x * math_sin(a2);
-        s->ptsa[i].y = y;
-        s->ptsa[i].z = x * math_sin(a2 + 0x4000);
-        PSVECAdd(&w->orga[b][i], &s->ptsa[i], &s->ptsa[i]);
-        if (p < 0x2000) {
+        s->ptsa[i].x = pt_xz * math_sin(turn_angle);
+        s->ptsa[i].y = pt_y;
+        s->ptsa[i].z = pt_xz * math_sin(turn_angle + 0x4000);
+        PSVECAdd(&w->orga[cur_beam][i], &s->ptsa[i], &s->ptsa[i]);
+        if (progress < 0x2000) {
             s->alphaa[i] = w->cola[3];
         } else {
-            s->alphaa[i] = (w->cola[3] * (0x4000 - p)) / 8192;
+            s->alphaa[i] = (w->cola[3] * (0x4000 - progress)) / 8192;
         }
         if (w->k3a8c != zero) {
             if (w->frame % 2 != 0) {
@@ -1392,9 +1392,9 @@ static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
                 s->alphaa[i] *= 0.5f;
             }
         }
-        a3 += 0x5853;
-        a1 += 0x2358;
-        a2 += 0x5358;
+        size_angle += 0x5853;
+        elev_angle += 0x2358;
+        turn_angle += 0x5358;
     }
 }
 /* @text 0x4F08 */
@@ -1405,28 +1405,28 @@ static void fx_hand_sparks_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
  */
 static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
-    FxQuad1C q1;
-    FxQuad1C q2;
+    FxQuad1C spark_quad;
+    FxQuad1C atlas_quad;
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    Vec c1;
-    Vec c2;
+    Vec spark_pos;
+    Vec atlas_pos;
     f32 depth;
-    f32 sz;
+    f32 size;
     f32 dx;
     f32 dy;
-    s32 b;
+    s32 cur_beam;
     s32 i;
-    s32 a;
-    s32 tk;
+    s32 angle;
+    s32 spin_base;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
 
     ot = gfx_get_ot();
-    b = w->beam;
-    tk = w->spina * w->frame;
+    cur_beam = w->beam;
+    spin_base = w->spina * w->frame;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -1434,45 +1434,45 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q1.hdr.flags = 0x806;
-    q1.hdr.count_m1 = 3;
-    q1.hdr.tag = 0x70;
-    q1.hdr.tex_layers = 0;
-    q1.hdr.vtx_prog = 0x9D9D9D9DBull;
-    q1.hdr.next = NULL;
-    prim_set_mtx(&q1.hdr, 1);
-    q2.hdr.flags = 0x806;
-    q2.hdr.count_m1 = 3;
-    q2.hdr.tag = 0x70;
-    q2.hdr.tex_layers = 0;
-    q2.hdr.vtx_prog = 0x9D9D9D9DBull;
-    q2.hdr.next = NULL;
-    prim_set_mtx(&q2.hdr, 1);
-    prim_set_tex_keep_mode(&q1.hdr, w->tex[5], 0);
-    q1.v[0].uv.u = 0.0f;
-    q1.v[0].uv.v = 0.0f;
-    q1.v[1].uv.u = 1.0f;
-    q1.v[1].uv.v = 0.0f;
-    q1.v[2].uv.u = 1.0f;
-    q1.v[2].uv.v = 1.0f;
-    q1.v[3].uv.u = 0.0f;
-    q1.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q1.hdr, 1);
-    prim_set_tex_keep_mode(&q2.hdr, w->tex[0], 0);
-    q2.v[0].uv.u = 0.0f;
-    q2.v[0].uv.v = 0.0f;
-    q2.v[1].uv.u = 1.0f;
-    q2.v[1].uv.v = 0.0f;
-    q2.v[2].uv.u = 1.0f;
-    q2.v[2].uv.v = 1.0f;
-    q2.v[3].uv.u = 0.0f;
-    q2.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&q2.hdr, 1);
-    prim_set_flag_bits(&q1.hdr, 0x40000);
+    spark_quad.hdr.flags = 0x806;
+    spark_quad.hdr.count_m1 = 3;
+    spark_quad.hdr.tag = 0x70;
+    spark_quad.hdr.tex_layers = 0;
+    spark_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    spark_quad.hdr.next = NULL;
+    prim_set_mtx(&spark_quad.hdr, 1);
+    atlas_quad.hdr.flags = 0x806;
+    atlas_quad.hdr.count_m1 = 3;
+    atlas_quad.hdr.tag = 0x70;
+    atlas_quad.hdr.tex_layers = 0;
+    atlas_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    atlas_quad.hdr.next = NULL;
+    prim_set_mtx(&atlas_quad.hdr, 1);
+    prim_set_tex_keep_mode(&spark_quad.hdr, w->tex[5], 0);
+    spark_quad.v[0].uv.u = 0.0f;
+    spark_quad.v[0].uv.v = 0.0f;
+    spark_quad.v[1].uv.u = 1.0f;
+    spark_quad.v[1].uv.v = 0.0f;
+    spark_quad.v[2].uv.u = 1.0f;
+    spark_quad.v[2].uv.v = 1.0f;
+    spark_quad.v[3].uv.u = 0.0f;
+    spark_quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&spark_quad.hdr, 1);
+    prim_set_tex_keep_mode(&atlas_quad.hdr, w->tex[0], 0);
+    atlas_quad.v[0].uv.u = 0.0f;
+    atlas_quad.v[0].uv.v = 0.0f;
+    atlas_quad.v[1].uv.u = 1.0f;
+    atlas_quad.v[1].uv.v = 0.0f;
+    atlas_quad.v[2].uv.u = 1.0f;
+    atlas_quad.v[2].uv.v = 1.0f;
+    atlas_quad.v[3].uv.u = 0.0f;
+    atlas_quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&atlas_quad.hdr, 1);
+    prim_set_flag_bits(&spark_quad.hdr, 0x40000);
     for (i = 0; i < 80; i++) {
-        if (w->proga[b][i] > 0 && w->proga[b][i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
-            if (b == 0) {
+        if (w->proga[cur_beam][i] > 0 && w->proga[cur_beam][i] < 0x4000) {
+            angle = (i * 0x1850 + (i % 3) * 0x850) + spin_base;
+            if (cur_beam == 0) {
                 cr = 0x80;
                 cg = 0x60;
                 cb = 0x60;
@@ -1482,118 +1482,118 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
                 cb = 0x80;
             }
             ca = s->alphaa[i];
-            q1.color.r = cr;
-            q1.color.g = cg;
-            q1.color.b = cb;
-            q1.color.a = ca;
+            spark_quad.color.r = cr;
+            spark_quad.color.g = cg;
+            spark_quad.color.b = cb;
+            spark_quad.color.a = ca;
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
-            c1 = dead.pos;
-            sz = s->sizea[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q1.v[0].pos = c1;
-            q1.v[1].pos = c1;
-            q1.v[2].pos = c1;
-            q1.v[3].pos = c1;
-            q1.v[0].pos.x += dx;
-            q1.v[0].pos.y += dy;
-            q1.v[1].pos.x -= dy;
-            q1.v[1].pos.y += dx;
-            q1.v[2].pos.x -= dx;
-            q1.v[2].pos.y -= dy;
-            q1.v[3].pos.x += dy;
-            q1.v[3].pos.y -= dx;
-            gfx_submit(&q1.hdr, ot, (u32)(4.0f * (depth - s->sizea[i])));
+            spark_pos = dead.pos;
+            size = s->sizea[i];
+            dx = size * math_sin(angle - 0x2000);
+            dy = size * math_sin(angle + 0x2000);
+            spark_quad.v[0].pos = spark_pos;
+            spark_quad.v[1].pos = spark_pos;
+            spark_quad.v[2].pos = spark_pos;
+            spark_quad.v[3].pos = spark_pos;
+            spark_quad.v[0].pos.x += dx;
+            spark_quad.v[0].pos.y += dy;
+            spark_quad.v[1].pos.x -= dy;
+            spark_quad.v[1].pos.y += dx;
+            spark_quad.v[2].pos.x -= dx;
+            spark_quad.v[2].pos.y -= dy;
+            spark_quad.v[3].pos.x += dy;
+            spark_quad.v[3].pos.y -= dx;
+            gfx_submit(&spark_quad.hdr, ot, (u32)(4.0f * (depth - s->sizea[i])));
         }
     }
     if (w->frame % 2 != 0) {
-        sz = 2.0f;
+        size = 2.0f;
     } else {
-        sz = 1.0f;
+        size = 1.0f;
     }
     for (i = 0; i < 80; i++) {
-        if (w->proga[b][i] > 0 && w->proga[b][i] < 0x4000) {
-            a = (i * 0x1850 + (i % 3) * 0x850) + tk;
+        if (w->proga[cur_beam][i] > 0 && w->proga[cur_beam][i] < 0x4000) {
+            angle = (i * 0x1850 + (i % 3) * 0x850) + spin_base;
             if (i % 6 == 0) {
-                q2.v[0].uv.u = 0.0f;
-                q2.v[0].uv.v = 0.5f;
-                q2.v[1].uv.u = 0.25f;
-                q2.v[1].uv.v = 0.5f;
-                q2.v[2].uv.u = 0.25f;
-                q2.v[2].uv.v = 1.0f;
-                q2.v[3].uv.u = 0.0f;
-                q2.v[3].uv.v = 1.0f;
+                atlas_quad.v[0].uv.u = 0.0f;
+                atlas_quad.v[0].uv.v = 0.5f;
+                atlas_quad.v[1].uv.u = 0.25f;
+                atlas_quad.v[1].uv.v = 0.5f;
+                atlas_quad.v[2].uv.u = 0.25f;
+                atlas_quad.v[2].uv.v = 1.0f;
+                atlas_quad.v[3].uv.u = 0.0f;
+                atlas_quad.v[3].uv.v = 1.0f;
             } else if (i % 6 == 1) {
-                q2.v[0].uv.u = 0.25f;
-                q2.v[0].uv.v = 0.5f;
-                q2.v[1].uv.u = 0.5f;
-                q2.v[1].uv.v = 0.5f;
-                q2.v[2].uv.u = 0.5f;
-                q2.v[2].uv.v = 1.0f;
-                q2.v[3].uv.u = 0.25f;
-                q2.v[3].uv.v = 1.0f;
+                atlas_quad.v[0].uv.u = 0.25f;
+                atlas_quad.v[0].uv.v = 0.5f;
+                atlas_quad.v[1].uv.u = 0.5f;
+                atlas_quad.v[1].uv.v = 0.5f;
+                atlas_quad.v[2].uv.u = 0.5f;
+                atlas_quad.v[2].uv.v = 1.0f;
+                atlas_quad.v[3].uv.u = 0.25f;
+                atlas_quad.v[3].uv.v = 1.0f;
             } else if (i % 6 == 2) {
-                q2.v[0].uv.u = 0.5f;
-                q2.v[0].uv.v = 0.5f;
-                q2.v[1].uv.u = 0.75f;
-                q2.v[1].uv.v = 0.5f;
-                q2.v[2].uv.u = 0.75f;
-                q2.v[2].uv.v = 1.0f;
-                q2.v[3].uv.u = 0.5f;
-                q2.v[3].uv.v = 1.0f;
+                atlas_quad.v[0].uv.u = 0.5f;
+                atlas_quad.v[0].uv.v = 0.5f;
+                atlas_quad.v[1].uv.u = 0.75f;
+                atlas_quad.v[1].uv.v = 0.5f;
+                atlas_quad.v[2].uv.u = 0.75f;
+                atlas_quad.v[2].uv.v = 1.0f;
+                atlas_quad.v[3].uv.u = 0.5f;
+                atlas_quad.v[3].uv.v = 1.0f;
             } else if (i % 6 == 3) {
-                q2.v[0].uv.u = 0.75f;
-                q2.v[0].uv.v = 0.5f;
-                q2.v[1].uv.u = 1.0f;
-                q2.v[1].uv.v = 0.5f;
-                q2.v[2].uv.u = 1.0f;
-                q2.v[2].uv.v = 1.0f;
-                q2.v[3].uv.u = 0.75f;
-                q2.v[3].uv.v = 1.0f;
+                atlas_quad.v[0].uv.u = 0.75f;
+                atlas_quad.v[0].uv.v = 0.5f;
+                atlas_quad.v[1].uv.u = 1.0f;
+                atlas_quad.v[1].uv.v = 0.5f;
+                atlas_quad.v[2].uv.u = 1.0f;
+                atlas_quad.v[2].uv.v = 1.0f;
+                atlas_quad.v[3].uv.u = 0.75f;
+                atlas_quad.v[3].uv.v = 1.0f;
             } else if (i % 6 == 4) {
-                q2.v[0].uv.u = 0.5f;
-                q2.v[0].uv.v = 0.0f;
-                q2.v[1].uv.u = 0.75f;
-                q2.v[1].uv.v = 0.0f;
-                q2.v[2].uv.u = 0.75f;
-                q2.v[2].uv.v = 0.5f;
-                q2.v[3].uv.u = 0.5f;
-                q2.v[3].uv.v = 0.5f;
+                atlas_quad.v[0].uv.u = 0.5f;
+                atlas_quad.v[0].uv.v = 0.0f;
+                atlas_quad.v[1].uv.u = 0.75f;
+                atlas_quad.v[1].uv.v = 0.0f;
+                atlas_quad.v[2].uv.u = 0.75f;
+                atlas_quad.v[2].uv.v = 0.5f;
+                atlas_quad.v[3].uv.u = 0.5f;
+                atlas_quad.v[3].uv.v = 0.5f;
             } else if (i % 6 == 5) {
-                q2.v[0].uv.u = 0.75f;
-                q2.v[0].uv.v = 0.0f;
-                q2.v[1].uv.u = 1.0f;
-                q2.v[1].uv.v = 0.0f;
-                q2.v[2].uv.u = 1.0f;
-                q2.v[2].uv.v = 0.5f;
-                q2.v[3].uv.u = 0.75f;
-                q2.v[3].uv.v = 0.5f;
+                atlas_quad.v[0].uv.u = 0.75f;
+                atlas_quad.v[0].uv.v = 0.0f;
+                atlas_quad.v[1].uv.u = 1.0f;
+                atlas_quad.v[1].uv.v = 0.0f;
+                atlas_quad.v[2].uv.u = 1.0f;
+                atlas_quad.v[2].uv.v = 0.5f;
+                atlas_quad.v[3].uv.u = 0.75f;
+                atlas_quad.v[3].uv.v = 0.5f;
             }
             cr = 0x80;
             cg = 0x80;
             cb = 0x80;
             ca = s->alphaa[i];
-            q2.color.r = cr;
-            q2.color.g = cg;
-            q2.color.b = cb;
-            q2.color.a = ca;
+            atlas_quad.color.r = cr;
+            atlas_quad.color.g = cg;
+            atlas_quad.color.b = cb;
+            atlas_quad.color.a = ca;
             math_world_to_view(&s->ptsa[i], ctl->view, &dead.pos, &depth);
-            c2 = dead.pos;
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q2.v[0].pos = c2;
-            q2.v[1].pos = c2;
-            q2.v[2].pos = c2;
-            q2.v[3].pos = c2;
-            q2.v[0].pos.x += dx;
-            q2.v[0].pos.y += dy;
-            q2.v[1].pos.x -= dy;
-            q2.v[1].pos.y += dx;
-            q2.v[2].pos.x -= dx;
-            q2.v[2].pos.y -= dy;
-            q2.v[3].pos.x += dy;
-            q2.v[3].pos.y -= dx;
-            gfx_submit(&q2.hdr, ot, (u32)(4.0f * (depth - s->sizea[i])));
+            atlas_pos = dead.pos;
+            dx = size * math_sin(angle - 0x2000);
+            dy = size * math_sin(angle + 0x2000);
+            atlas_quad.v[0].pos = atlas_pos;
+            atlas_quad.v[1].pos = atlas_pos;
+            atlas_quad.v[2].pos = atlas_pos;
+            atlas_quad.v[3].pos = atlas_pos;
+            atlas_quad.v[0].pos.x += dx;
+            atlas_quad.v[0].pos.y += dy;
+            atlas_quad.v[1].pos.x -= dy;
+            atlas_quad.v[1].pos.y += dx;
+            atlas_quad.v[2].pos.x -= dx;
+            atlas_quad.v[2].pos.y -= dy;
+            atlas_quad.v[3].pos.x += dy;
+            atlas_quad.v[3].pos.y -= dx;
+            gfx_submit(&atlas_quad.hdr, ot, (u32)(4.0f * (depth - s->sizea[i])));
         }
     }
 }
@@ -1609,28 +1609,28 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
  */
 static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 {
-    Vec c[4];
+    Vec corners[4];
     FxPrim1 dead;
-    FxQuadT q1;
-    FxQuadT q2;
-    FxQuadCP q3;
+    FxQuadT pic_quad;
+    FxQuadT tint_quad;
+    FxQuadCP fade_quad;
     f32 depth[2];
-    u8 a;
-    f32 hw;
-    f32 x0;
+    u8 alpha;
+    f32 half_w;
+    f32 half_x;
     f32 dy;
     s32 h;
     f32 top;
-    f32 xl;
-    f32 bot;
+    f32 left;
+    f32 bottom;
     u8 ra;
     u8 ga;
     u8 ba;
     u8 rb;
     u8 gb;
     u8 bb;
-    f32 foc = cam_get_focal_length(-1);
-    f32 hh = 240.0f;
+    f32 focal = cam_get_focal_length(-1);
+    f32 half_h = 240.0f;
     GfxOT* ot = gfx_get_ot();
     Vec org = { 0.0f, 0.0f, 0.0f };
 
@@ -1641,134 +1641,134 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q1.q.hdr.flags = 0x886;
-    q1.q.hdr.count_m1 = 3;
-    q1.q.hdr.tag = 0x78;
-    q1.q.hdr.tex_layers = 0;
-    q1.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    q1.q.hdr.next = NULL;
-    prim_set_mtx(&q1.q.hdr, 1);
-    q2.q.hdr.flags = 0x886;
-    q2.q.hdr.count_m1 = 3;
-    q2.q.hdr.tag = 0x78;
-    q2.q.hdr.tex_layers = 0;
-    q2.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    q2.q.hdr.next = NULL;
-    prim_set_mtx(&q2.q.hdr, 1);
-    q3.hdr.flags = 0x86;
-    q3.hdr.tag = 0x58;
-    q3.hdr.count_m1 = 3;
-    q3.hdr.tex_layers = 0;
-    q3.hdr.vtx_prog = 0x9B9B9B9Bull;
-    q3.hdr.next = NULL;
-    prim_set_mtx(&q3.hdr, 1);
-    fx_quad_texture(&q1.q, w->tex[1], 8, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fx_quad_texture(&q2.q, w->tex[7], 0, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    prim_set_flag_bits(&q1.q.hdr, 0x40000);
-    prim_set_flag_bits(&q2.q.hdr, 0x40000);
-    prim_set_flag_bits(&q3.hdr, 0x40000);
-    prim_set_blend_mode(&q3.hdr, 1);
+    pic_quad.q.hdr.flags = 0x886;
+    pic_quad.q.hdr.count_m1 = 3;
+    pic_quad.q.hdr.tag = 0x78;
+    pic_quad.q.hdr.tex_layers = 0;
+    pic_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    pic_quad.q.hdr.next = NULL;
+    prim_set_mtx(&pic_quad.q.hdr, 1);
+    tint_quad.q.hdr.flags = 0x886;
+    tint_quad.q.hdr.count_m1 = 3;
+    tint_quad.q.hdr.tag = 0x78;
+    tint_quad.q.hdr.tex_layers = 0;
+    tint_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    tint_quad.q.hdr.next = NULL;
+    prim_set_mtx(&tint_quad.q.hdr, 1);
+    fade_quad.hdr.flags = 0x86;
+    fade_quad.hdr.tag = 0x58;
+    fade_quad.hdr.count_m1 = 3;
+    fade_quad.hdr.tex_layers = 0;
+    fade_quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    fade_quad.hdr.next = NULL;
+    prim_set_mtx(&fade_quad.hdr, 1);
+    fx_quad_texture(&pic_quad.q, w->tex[1], 8, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&tint_quad.q, w->tex[7], 0, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    prim_set_flag_bits(&pic_quad.q.hdr, 0x40000);
+    prim_set_flag_bits(&tint_quad.q.hdr, 0x40000);
+    prim_set_flag_bits(&fade_quad.hdr, 0x40000);
+    prim_set_blend_mode(&fade_quad.hdr, 1);
     math_world_to_view(&org, ctl->view, &dead.pos, &depth[0]);
     if (w->flash_level != 0) {
-        a = (w->flash_alpha * w->flash_level) / 16384;
-        q3.v[0].color.r = 0x80;
-        q3.v[0].color.g = 0x80;
-        q3.v[0].color.b = 0x80;
-        q3.v[0].color.a = a;
-        q3.v[1].color.r = 0x80;
-        q3.v[1].color.g = 0x80;
-        q3.v[1].color.b = 0x80;
-        q3.v[1].color.a = a;
-        q3.v[2].color.r = 0x80;
-        q3.v[2].color.g = 0x80;
-        q3.v[2].color.b = 0x80;
-        q3.v[2].color.a = a;
-        q3.v[3].color.r = 0x80;
-        q3.v[3].color.g = 0x80;
-        q3.v[3].color.b = 0x80;
-        q3.v[3].color.a = a;
-        hw = 240.0f * cam_get_aspect(-1);
-        c[0].x = -hw;
-        c[0].y = hh;
-        c[0].z = -foc;
-        c[1].x = hw;
-        c[1].y = hh;
-        c[1].z = -foc;
-        c[2].x = hw;
-        c[2].y = -hh;
-        c[2].z = -foc;
-        c[3].x = -hw;
-        c[3].y = -hh;
-        c[3].z = -foc;
-        q3.v[0].pos = c[0];
-        q3.v[1].pos = c[1];
-        q3.v[2].pos = c[2];
-        q3.v[3].pos = c[3];
-        gfx_submit(&q3.hdr, ot, 0);
+        alpha = (w->flash_alpha * w->flash_level) / 16384;
+        fade_quad.v[0].color.r = 0x80;
+        fade_quad.v[0].color.g = 0x80;
+        fade_quad.v[0].color.b = 0x80;
+        fade_quad.v[0].color.a = alpha;
+        fade_quad.v[1].color.r = 0x80;
+        fade_quad.v[1].color.g = 0x80;
+        fade_quad.v[1].color.b = 0x80;
+        fade_quad.v[1].color.a = alpha;
+        fade_quad.v[2].color.r = 0x80;
+        fade_quad.v[2].color.g = 0x80;
+        fade_quad.v[2].color.b = 0x80;
+        fade_quad.v[2].color.a = alpha;
+        fade_quad.v[3].color.r = 0x80;
+        fade_quad.v[3].color.g = 0x80;
+        fade_quad.v[3].color.b = 0x80;
+        fade_quad.v[3].color.a = alpha;
+        half_w = 240.0f * cam_get_aspect(-1);
+        corners[0].x = -half_w;
+        corners[0].y = half_h;
+        corners[0].z = -focal;
+        corners[1].x = half_w;
+        corners[1].y = half_h;
+        corners[1].z = -focal;
+        corners[2].x = half_w;
+        corners[2].y = -half_h;
+        corners[2].z = -focal;
+        corners[3].x = -half_w;
+        corners[3].y = -half_h;
+        corners[3].z = -focal;
+        fade_quad.v[0].pos = corners[0];
+        fade_quad.v[1].pos = corners[1];
+        fade_quad.v[2].pos = corners[2];
+        fade_quad.v[3].pos = corners[3];
+        gfx_submit(&fade_quad.hdr, ot, 0);
     }
     if (w->pic_level != 0) {
-        a = (w->pic_alpha * w->pic_level) / 16384;
+        alpha = (w->pic_alpha * w->pic_level) / 16384;
         for (h = 0; h < 2; h++) {
-            q1.q.v[0].color.r = 0x80;
-            q1.q.v[0].color.g = 0x80;
-            q1.q.v[0].color.b = 0x80;
-            q1.q.v[0].color.a = a;
-            q1.q.v[1].color.r = 0x80;
-            q1.q.v[1].color.g = 0x80;
-            q1.q.v[1].color.b = 0x80;
-            q1.q.v[1].color.a = a;
-            q1.q.v[2].color.r = 0x80;
-            q1.q.v[2].color.g = 0x80;
-            q1.q.v[2].color.b = 0x80;
-            q1.q.v[2].color.a = a;
-            q1.q.v[3].color.r = 0x80;
-            q1.q.v[3].color.g = 0x80;
-            q1.q.v[3].color.b = 0x80;
-            q1.q.v[3].color.a = a;
-            hw = 240.0f * cam_get_aspect(-1);
+            pic_quad.q.v[0].color.r = 0x80;
+            pic_quad.q.v[0].color.g = 0x80;
+            pic_quad.q.v[0].color.b = 0x80;
+            pic_quad.q.v[0].color.a = alpha;
+            pic_quad.q.v[1].color.r = 0x80;
+            pic_quad.q.v[1].color.g = 0x80;
+            pic_quad.q.v[1].color.b = 0x80;
+            pic_quad.q.v[1].color.a = alpha;
+            pic_quad.q.v[2].color.r = 0x80;
+            pic_quad.q.v[2].color.g = 0x80;
+            pic_quad.q.v[2].color.b = 0x80;
+            pic_quad.q.v[2].color.a = alpha;
+            pic_quad.q.v[3].color.r = 0x80;
+            pic_quad.q.v[3].color.g = 0x80;
+            pic_quad.q.v[3].color.b = 0x80;
+            pic_quad.q.v[3].color.a = alpha;
+            half_w = 240.0f * cam_get_aspect(-1);
             if (h == 0) {
-                q1.q.v[0].uv.u = 0.0f;
-                x0 = 0.0f;
-                q1.q.v[0].uv.v = 0.0f;
-                q1.q.v[1].uv.u = 0.5f;
-                q1.q.v[1].uv.v = 0.0f;
-                q1.q.v[2].uv.u = 0.5f;
-                q1.q.v[2].uv.v = 1.0f;
-                q1.q.v[3].uv.u = 0.0f;
-                q1.q.v[3].uv.v = 1.0f;
+                pic_quad.q.v[0].uv.u = 0.0f;
+                half_x = 0.0f;
+                pic_quad.q.v[0].uv.v = 0.0f;
+                pic_quad.q.v[1].uv.u = 0.5f;
+                pic_quad.q.v[1].uv.v = 0.0f;
+                pic_quad.q.v[2].uv.u = 0.5f;
+                pic_quad.q.v[2].uv.v = 1.0f;
+                pic_quad.q.v[3].uv.u = 0.0f;
+                pic_quad.q.v[3].uv.v = 1.0f;
                 dy = (480.0f * (f32)w->slide[h]) / 16384.0f;
             } else {
-                q1.q.v[0].uv.u = 0.5f;
-                q1.q.v[0].uv.v = 0.0f;
-                q1.q.v[1].uv.u = 1.0f;
-                q1.q.v[1].uv.v = 0.0f;
-                q1.q.v[2].uv.u = 1.0f;
-                q1.q.v[2].uv.v = 1.0f;
-                q1.q.v[3].uv.u = 0.5f;
-                q1.q.v[3].uv.v = 1.0f;
-                x0 = 240.0f * cam_get_aspect(-1);
+                pic_quad.q.v[0].uv.u = 0.5f;
+                pic_quad.q.v[0].uv.v = 0.0f;
+                pic_quad.q.v[1].uv.u = 1.0f;
+                pic_quad.q.v[1].uv.v = 0.0f;
+                pic_quad.q.v[2].uv.u = 1.0f;
+                pic_quad.q.v[2].uv.v = 1.0f;
+                pic_quad.q.v[3].uv.u = 0.5f;
+                pic_quad.q.v[3].uv.v = 1.0f;
+                half_x = 240.0f * cam_get_aspect(-1);
                 dy = (-480.0f * (f32)w->slide[h]) / 16384.0f;
             }
-            xl = -hw + x0;
-            top = hh + dy;
-            w->corner[h][0].x = xl;
+            left = -half_w + half_x;
+            top = half_h + dy;
+            w->corner[h][0].x = left;
             w->corner[h][0].y = top;
-            w->corner[h][0].z = -foc;
-            w->corner[h][1].x = x0;
+            w->corner[h][0].z = -focal;
+            w->corner[h][1].x = half_x;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = -foc;
-            bot = -hh + dy;
-            w->corner[h][2].x = x0;
-            w->corner[h][2].y = bot;
-            w->corner[h][2].z = -foc;
-            w->corner[h][3].x = xl;
-            w->corner[h][3].y = bot;
-            w->corner[h][3].z = -foc;
-            q1.q.v[0].pos = w->corner[h][0];
-            q1.q.v[1].pos = w->corner[h][1];
-            q1.q.v[2].pos = w->corner[h][2];
-            q1.q.v[3].pos = w->corner[h][3];
-            gfx_submit(&q1.q.hdr, ot, 0);
+            w->corner[h][1].z = -focal;
+            bottom = -half_h + dy;
+            w->corner[h][2].x = half_x;
+            w->corner[h][2].y = bottom;
+            w->corner[h][2].z = -focal;
+            w->corner[h][3].x = left;
+            w->corner[h][3].y = bottom;
+            w->corner[h][3].z = -focal;
+            pic_quad.q.v[0].pos = w->corner[h][0];
+            pic_quad.q.v[1].pos = w->corner[h][1];
+            pic_quad.q.v[2].pos = w->corner[h][2];
+            pic_quad.q.v[3].pos = w->corner[h][3];
+            gfx_submit(&pic_quad.q.hdr, ot, 0);
             if (h == 0) {
                 ra = 0x60;
                 ga = 0;
@@ -1784,39 +1784,39 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
                 gb = 0;
                 bb = 0x80;
             }
-            q2.q.v[0].color.r = rb;
-            q2.q.v[0].color.g = gb;
-            q2.q.v[0].color.b = bb;
-            q2.q.v[0].color.a = a;
-            q2.q.v[1].color.r = ra;
-            q2.q.v[1].color.g = ga;
-            q2.q.v[1].color.b = ba;
-            q2.q.v[1].color.a = a;
-            q2.q.v[2].color.r = ra;
-            q2.q.v[2].color.g = ga;
-            q2.q.v[2].color.b = ba;
-            q2.q.v[2].color.a = a;
-            q2.q.v[3].color.r = rb;
-            q2.q.v[3].color.g = gb;
-            q2.q.v[3].color.b = bb;
-            q2.q.v[3].color.a = a;
-            w->corner[h][1].x = xl;
+            tint_quad.q.v[0].color.r = rb;
+            tint_quad.q.v[0].color.g = gb;
+            tint_quad.q.v[0].color.b = bb;
+            tint_quad.q.v[0].color.a = alpha;
+            tint_quad.q.v[1].color.r = ra;
+            tint_quad.q.v[1].color.g = ga;
+            tint_quad.q.v[1].color.b = ba;
+            tint_quad.q.v[1].color.a = alpha;
+            tint_quad.q.v[2].color.r = ra;
+            tint_quad.q.v[2].color.g = ga;
+            tint_quad.q.v[2].color.b = ba;
+            tint_quad.q.v[2].color.a = alpha;
+            tint_quad.q.v[3].color.r = rb;
+            tint_quad.q.v[3].color.g = gb;
+            tint_quad.q.v[3].color.b = bb;
+            tint_quad.q.v[3].color.a = alpha;
+            w->corner[h][1].x = left;
             w->corner[h][1].y = top;
-            w->corner[h][1].z = -foc;
-            w->corner[h][2].x = x0;
+            w->corner[h][1].z = -focal;
+            w->corner[h][2].x = half_x;
             w->corner[h][2].y = top;
-            w->corner[h][2].z = -foc;
-            w->corner[h][3].x = x0;
-            w->corner[h][3].y = bot;
-            w->corner[h][3].z = -foc;
-            w->corner[h][0].x = xl;
-            w->corner[h][0].y = bot;
-            w->corner[h][0].z = -foc;
-            q2.q.v[0].pos = w->corner[h][0];
-            q2.q.v[1].pos = w->corner[h][1];
-            q2.q.v[2].pos = w->corner[h][2];
-            q2.q.v[3].pos = w->corner[h][3];
-            gfx_submit(&q2.q.hdr, ot, 0);
+            w->corner[h][2].z = -focal;
+            w->corner[h][3].x = half_x;
+            w->corner[h][3].y = bottom;
+            w->corner[h][3].z = -focal;
+            w->corner[h][0].x = left;
+            w->corner[h][0].y = bottom;
+            w->corner[h][0].z = -focal;
+            tint_quad.q.v[0].pos = w->corner[h][0];
+            tint_quad.q.v[1].pos = w->corner[h][1];
+            tint_quad.q.v[2].pos = w->corner[h][2];
+            tint_quad.q.v[3].pos = w->corner[h][3];
+            gfx_submit(&tint_quad.q.hdr, ot, 0);
         }
     }
 }
@@ -1832,22 +1832,22 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
     GfxOT* ot;
     FxQuad1C q;
     FxPrim1 dead; /* the projected points go into its vertex */
-    Vec c;
-    f32 zr;
+    Vec center;
+    f32 depth;
     s32 i;
-    s32 t;
+    s32 angle;
     s32 base;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    f32 sn;
-    f32 cs;
-    f32 sz;
-    f32 sz0;
-    f32 sn2;
-    f32 cs2;
-    f32 sz2;
+    f32 corner_dx;
+    f32 corner_dy;
+    f32 size;
+    f32 sort_size;
+    f32 corner_dx2;
+    f32 corner_dy2;
+    f32 size2;
 
     ot = gfx_get_ot();
     base = w->spinb * w->frame;
@@ -1878,7 +1878,7 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 96; i++) {
         if (w->progb[i] > 0 && w->progb[i] < 0x4000) {
-            t = (i * 0x1850 + (i % 3) * 0x850) + base;
+            angle = (i * 0x1850 + (i % 3) * 0x850) + base;
             prim_set_blend_mode(&q.hdr, 1);
             cr = w->colb[0];
             cg = w->colb[1];
@@ -1888,42 +1888,42 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &zr);
-            c = dead.pos;
-            sz = s->sizeb[i];
-            sn = sz * math_sin(t - 0x2000);
-            cs = sz * math_sin(t + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
-            q.v[0].pos.x += sn;
-            q.v[0].pos.y += cs;
-            q.v[1].pos.x -= cs;
-            q.v[1].pos.y += sn;
-            q.v[2].pos.x -= sn;
-            q.v[2].pos.y -= cs;
-            q.v[3].pos.x += cs;
-            q.v[3].pos.y -= sn;
-            sz0 = s->sizeb[i];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
-            math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &zr);
-            c = dead.pos;
-            sz2 = s->sizeb[i];
-            sn2 = sz2 * math_sin(t - 0x2000);
-            cs2 = sz2 * math_sin(t + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
-            q.v[0].pos.x += sn2;
-            q.v[0].pos.y += cs2;
-            q.v[1].pos.x -= cs2;
-            q.v[1].pos.y += sn2;
-            q.v[2].pos.x -= sn2;
-            q.v[2].pos.y -= cs2;
-            q.v[3].pos.x += cs2;
-            q.v[3].pos.y -= sn2;
+            math_world_to_view(&s->ptsb[i], ctl->view, &dead.pos, &depth);
+            center = dead.pos;
+            size = s->sizeb[i];
+            corner_dx = size * math_sin(angle - 0x2000);
+            corner_dy = size * math_sin(angle + 0x2000);
+            q.v[0].pos = center;
+            q.v[1].pos = center;
+            q.v[2].pos = center;
+            q.v[3].pos = center;
+            q.v[0].pos.x += corner_dx;
+            q.v[0].pos.y += corner_dy;
+            q.v[1].pos.x -= corner_dy;
+            q.v[1].pos.y += corner_dx;
+            q.v[2].pos.x -= corner_dx;
+            q.v[2].pos.y -= corner_dy;
+            q.v[3].pos.x += corner_dy;
+            q.v[3].pos.y -= corner_dx;
+            sort_size = s->sizeb[i];
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - sort_size)));
+            math_world_to_view(&s->ptsb2[i], ctl->view, &dead.pos, &depth);
+            center = dead.pos;
+            size2 = s->sizeb[i];
+            corner_dx2 = size2 * math_sin(angle - 0x2000);
+            corner_dy2 = size2 * math_sin(angle + 0x2000);
+            q.v[0].pos = center;
+            q.v[1].pos = center;
+            q.v[2].pos = center;
+            q.v[3].pos = center;
+            q.v[0].pos.x += corner_dx2;
+            q.v[0].pos.y += corner_dy2;
+            q.v[1].pos.x -= corner_dy2;
+            q.v[1].pos.y += corner_dx2;
+            q.v[2].pos.x -= corner_dx2;
+            q.v[2].pos.y -= corner_dy2;
+            q.v[3].pos.x += corner_dy2;
+            q.v[3].pos.y -= corner_dx2;
             prim_set_blend_mode(&q.hdr, 2);
             cr = 0x0E;
             cg = 0x12;
@@ -1933,7 +1933,7 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
             q.color.g = cg;
             q.color.b = cb;
             q.color.a = ca;
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * (zr - sz0)));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - sort_size)));
 
         }
     }
@@ -2054,7 +2054,7 @@ s32 _unresolved(void* arg, s32 cmd)
     FxZ020Work* w = (FxZ020Work*)(ctl + 1);
     Vec p[4];
     Vec dir;
-    Vec v;
+    Vec model_pos;
     s32 side;
     s32 mon;
     s32 mask;
@@ -2103,23 +2103,23 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (ctl->frame >= 30 && ctl->frame <= 30) {
         for (i = 0; i < 3; i++) {
-            v = w->pos[i];
+            model_pos = w->pos[i];
             switch (i) {
             case 0:
                 if (w->side != 0) {
-                    v.x = -20.0f;
+                    model_pos.x = -20.0f;
                 } else {
-                    v.x = 20.0f;
+                    model_pos.x = 20.0f;
                 }
                 break;
             case 1:
-                v.x = 0.0f;
+                model_pos.x = 0.0f;
                 break;
             default:
-                v.y = 800.0f;
+                model_pos.y = 800.0f;
                 break;
             }
-            model_set_pos(w->h[i], &v);
+            model_set_pos(w->h[i], &model_pos);
             if (i < 2) {
                 model_play_set(w->h[i], 3);
             }
