@@ -17,7 +17,7 @@
 
 /*
  * Pool entry of the ground cracks (0x20 bytes), see src/effect/lib/bgd/fx_bgd_cracks_step.inc: a path through the
- * points (xs[k], 0.1, zs[k]); each segment is drawn as three textured quads between camera-facing diamonds of half
+ * points (xs[k], 0.1, zs[k]). Each segment is drawn as three textured quads between camera-facing diamonds of half
  * size `size` at its two ends.
  */
 typedef struct FxBgdCrack {

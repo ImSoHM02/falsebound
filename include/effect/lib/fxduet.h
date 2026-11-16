@@ -6,7 +6,7 @@
  * The duet family (b124, b115, b126; src/effect/lib/duet): a relative of the volley family (fxvolley.h) with two or
  * three shots that fly from the attachment points of the first target to the second target. Each shot carries a
  * two-ring disc (fx_volley_disc_draw_r2), a trail of 64 motes and two rings that follow its disc; a glowing streak runs
- * along each of the shots' first lines; the impact adds the shared 128 spark pairs, 96 two-layer orbs and a point
+ * along each of the shots' first lines. The impact adds the shared 128 spark pairs, 96 two-layer orbs and a point
  * light. FxDuetWork is the effect's work area (+0x30C of the controller), FxDuetScratch the per-frame scratch of the
  * step. The shared single parts (fx_streaks_place, fx_pairs128_*, fx_motes96_place, fx_orbs3_draw_r2,
  * fx_volley_disc_draw_r2) see the same areas through their own views.

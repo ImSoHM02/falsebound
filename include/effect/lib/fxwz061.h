@@ -5,7 +5,7 @@
  *
  * The wave effect of z061: FxWaveWork (fxwave.h) with a per-target block inserted at +0x2C (the target count, the
  * targets' points, one beam matrix per target and the target of each ring), so every later field sits 0x1AC
- * bytes further on; the scratch has the source, the beam directions and lengths in front, so the b018 scratch
+ * bytes further on. The scratch has the source, the beam directions and lengths in front, so the b018 scratch
  * follows 0x44 bytes later. Field names follow FxWaveWork (names with offsets in them keep b018's numbers).
  */
 #ifndef EFFECT_LIB_FXWZ061_H

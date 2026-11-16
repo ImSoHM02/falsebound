@@ -19,7 +19,7 @@
 /*
  * The first argument of every wrapper is a battle target handle (the two an
  * effect was started with are returned by effect_get_arg_c and effect_get_arg_b,
- * game/effect_module.h); each resolves the handle to a model slot with
+ * game/effect_module.h). Each resolves the handle to a model slot with
  * battle_mask_pop / battle_mon_model_slot, and returns 0 when there is none.
  */
 /* 0x800ACE40: position of attachment point `index` of the handle's model (model_get_attach_pos). */

@@ -4,7 +4,7 @@
  * Original work for this project: types recovered from the game's own code.
  *
  * The "flare" part of the stream burst modules b048 and its family (src/effect/lib/flare): ten flat quads that
- * follow the screen position of the first target. Each quad is a rectangle round the projected point; its size grows
+ * follow the screen position of the first target. Each quad is a rectangle round the projected point. Its size grows
  * with its progress (0..0x4000), its corners wobble on two sines and it is shifted by a fraction of the point's
  * distance from the screen centre (a parallax). FxFlareWork is the part's work area (at +0xD2C of the burst's
  * controller, behind the stream work area at +0x30C), FxFlareScratch the per-frame scratch (the position and the ten

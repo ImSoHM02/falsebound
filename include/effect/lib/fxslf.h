@@ -192,7 +192,7 @@ typedef struct FxSlfCtl {
 /*
  * The main part of the Slifer effects (+0x30C of the controller, 0xA2C bytes; the screen halo FxSlfHalo follows it).
  * The placing and drawing bodies see parts of it through their own views (FxSlfStreamsWork ... FxSlfRingsWork and
- * the views of the shared bodies); these are the fields the start (fx_slf_init) and the update (fx_slf_update) use.
+ * the views of the shared bodies). These are the fields the start (fx_slf_init) and the update (fx_slf_update) use.
  * Sets: O = 64 orbiting sprites, S = 48 streams, R = two pairs of rings, D = 10 discs, I = 40 strands, then the
  * helix/wave block and the light.
  */

@@ -5,7 +5,7 @@
  *
  * The 128-mote variant of the b012 family's grid effect (b136; src/effect/lib/grid128): 128 glow motes fly from the
  * source to the target (their size grows with the progress), then the 24 x 16 grid runs as in fx_grid_step. The
- * work area (at +0x30C of the controller) is the b012 one with 64 more motes; the scratch the update builds on its
+ * work area (at +0x30C of the controller) is the b012 one with 64 more motes. The scratch the update builds on its
  * stack is the b012 one with the mote tables twice as long. FxGrid128Work / FxGrid128Scratch name every field the
  * bodies use, the grid's own place body (fx_grid24_place_r2) sees the same areas through its own views.
  */
@@ -135,7 +135,7 @@ typedef struct FxGB150Work {
     /* 0x141C */ u8 g_color[4];
 } FxGB150Work;
 
-/* The scratch of b150's grid update (0x1FB4 bytes on its stack): the aim and the mote tables; the grid's own place and
+/* The scratch of b150's grid update (0x1FB4 bytes on its stack): the aim and the mote tables. The grid's own place and
  * draw bodies see the part from 0x49C on through their own views. */
 typedef struct FxGB150Scratch {
     /* 0x000 */ Vec d;

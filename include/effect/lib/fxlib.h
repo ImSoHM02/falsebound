@@ -9,7 +9,7 @@
  * Each body is written once in src/effect/lib/<group>/<name>.inc and every
  * module that has it includes the file at the position where the module's
  * .text has it (the module's .rodata pool order follows the include order),
- * see docs/effect-lib.md. The bodies are `static` in each module; this header
+ * see docs/effect-lib.md. The bodies are `static` in each module. This header
  * declares all of them so that a module source needs no prototypes of its own
  * (a static function that is declared and not defined in a module is harmless).
  */
@@ -1053,7 +1053,7 @@ typedef struct FxMote {
 /*
  * A camera shake (0x24 bytes): for `life` frames after `delay` frames the eye and the interest point of the
  * camera are moved up and down by `amp` (the sign alternates every frame, the amplitude is scaled by `factor`
- * on every other frame); when it ends the saved eye and interest are put back.
+ * on every other frame). When it ends the saved eye and interest are put back.
  */
 typedef struct FxCamShake {
     /* 0x00 */ u8 life;
@@ -1068,7 +1068,7 @@ typedef struct FxCamShake {
 
 /*
  * Pool entry of the elliptic loop effects (0x50 bytes), see src/effect/lib/ring/fx_loops_step.inc: an ellipse
- * of radii rx, ry in the XZ plane of a frame at `pos` turned by `rot`; radii, position and rotation change by
+ * of radii rx, ry in the XZ plane of a frame at `pos` turned by `rot`. Radii, position and rotation change by
  * their rates every frame.
  */
 typedef struct FxLoop {

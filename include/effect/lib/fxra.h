@@ -46,7 +46,7 @@ static void fx_bands5_draw(FxWaveHost230* host, struct FxBands5Work* w, struct F
 /*
  * Views of the second part's work area (fx_fn_update2_ra, at +0x534 of the controller in z164/z182) and of its
  * scratch, as the placing and drawing bodies use them. The scratch keeps the source at +4 and a second origin at
- * +0x10 (the orbiting streams are centred on it); everything after sits 0xC later than in the funnel of b000.
+ * +0x10 (the orbiting streams are centred on it). Everything after sits 0xC later than in the funnel of b000.
  */
 typedef struct FxFn40Work_ra {
     /* 0x000 */ u8 pad0[0x48];

@@ -5,7 +5,7 @@
  *
  * The "spray" effects of the b004 family (b004, b005, b016, b088, b122; src/effect/lib/spray): a glowing spray in
  * two parts that run side by side. Part A (FxSprayA, at +0x30C of the controller) flies 128 big motes and 48 small
- * ones from the source to the target; part B (FxSprayB, at +0x152C) puts 6 expanding rings, 96 trailing sparks and
+ * ones from the source to the target. Part B (FxSprayB, at +0x152C) puts 6 expanding rings, 96 trailing sparks and
  * 100 sprites round the target. Each part keeps one stage counter (0xFFFF starts the fade-out, 0x10000 means over),
  * a frame counter and a light that fades in and out. The place functions of the motes, rings and sparks
  * (fx_motes128_place, fx_motes48_place, fx_rings6_place, fx_swarm96_place, fx_strips96_draw) see the same areas
