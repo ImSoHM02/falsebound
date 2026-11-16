@@ -10,7 +10,7 @@ typedef struct FxWaveFieldsDrawZ061Work {
     /* 0x078 */ Mtx mtx[6];
     /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
     /* 0x1D8 */ u8 pad1D8[0x5C4 - 0x1D8];
-    /* 0x5C4 */ Vec pos5c4[16];
+    /* 0x5C4 */ Vec field_pos[16];
     /* 0x684 */ u8 pad684[0x6C4 - 0x684];
     /* 0x6C4 */ u8 cola_r[16];
     /* 0x6D4 */ u8 cola_g[16];
@@ -61,7 +61,7 @@ static void fx_wave_fields_draw_z061(FxWaveHost* host, FxWaveFieldsDrawZ061Work*
     for (e = 0; e < 16; e++) {
         target = w->tgt16[e];
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            math_world_to_view(&w->pos5c4[e], w->mtx[target], &vpx.pos, &depth);
+            math_world_to_view(&w->field_pos[e], w->mtx[target], &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->colb_r[e];

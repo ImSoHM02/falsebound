@@ -4193,7 +4193,7 @@ The 81 soft hits that `tools/behav_check.py` reported after lane Q4 were triaged
 |---|---|---|---|
 | `fx_chain_draw`, `_r1`, `_r2` (b001 b003 b006 b013 b125 b127 z034) | layer 1 used colours 0 and 1 (the run-of-2026-10-17 "fix" misread the asm) | layer k reads `w->rgb[c][k]` and `[k + 1]` (the original indexes `w + k`); written with `k` now, 92.4 -> 95.4% | ACC soft (orig indexes the base) |
 | `fx_chain_draw_r1` (b006 b013), `_r2` (z034) | points read at the scratch's +0x10 | +0x20, where `fx_chain_place_r4` / `fx_kuri_chain_place` write them | ARG soft (indexed) |
-| `fx_rite_w_draw_b137` (b137) | helix origins from the scratch's +0x48C | the work area's +0x48C (`pos5d0`, written by `fx_wave_helices_b137`); 94.0 -> 95.0% | ARG soft, now hard (same path on another parameter) |
+| `fx_rite_w_draw_b137` (b137) | helix origins from the scratch's +0x48C | the work area's +0x48C (`helix_pos`, written by `fx_wave_helices_b137`); 94.0 -> 95.0% | ARG soft, now hard (same path on another parameter) |
 | z042 `fn_15_2258` | screen sheet, first column: vertex 2 took column j + 1's colour | column j's (r0/g0/b0) | STK soft (after the join fix) |
 | z175 `fx_rkt_flakes_step` | colour template grey (0x80808080) | black at half alpha (pool word 0x00000080) | STK soft, now hard (per width) and POOL |
 | z020 `fn_10_3374` | one colour block before the `r == 0` branch: the centre fan's vertex 1 had the centre alpha | a colour block per branch, the fan's vertices 1-3 take `ramp[r + 1]`; 88.9 -> 95.8% | STK soft |

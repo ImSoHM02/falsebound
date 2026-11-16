@@ -6,7 +6,7 @@
  */
 typedef struct FxWaveFieldsDrawR1Work {
     /* 0x000 */ u8 pad0[0x340];
-    /* 0x340 */ Vec pos418[12];
+    /* 0x340 */ Vec field_pos[12];
     /* 0x3D0 */ u8 pad3D0[0x30];
     /* 0x400 */ u8 cola_r[12];
     /* 0x40C */ u8 cola_g[12];
@@ -55,7 +55,7 @@ static void fx_wave_fields_draw_r1(FxWaveHost* host, FxWaveFieldsDrawR1Work* w, 
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 12; e++) {
         if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
-            math_world_to_view(&w->pos418[e], host->view, &vpx.pos, &depth);
+            math_world_to_view(&w->field_pos[e], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
                     q.v[0].color.r = w->colb_r[e];

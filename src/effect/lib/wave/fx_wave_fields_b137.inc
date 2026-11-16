@@ -10,10 +10,10 @@ typedef struct FxWaveFieldsB137Work {
     /* 0x068 */ u8 pad68[0x338 - 0x68];
     /* 0x338 */ f32 kx;
     /* 0x33C */ f32 ky;
-    /* 0x340 */ Vec pos418[12];
+    /* 0x340 */ Vec field_pos[12];
     /* 0x3D0 */ s32 valid[12];
     /* 0x400 */ u8 pad400[0x448 - 0x400];
-    /* 0x448 */ u8 al578[12];
+    /* 0x448 */ u8 field_alpha[12];
     /* 0x454 */ s32 phase588;
     /* 0x458 */ s32 prog58c[12];
 } FxWaveFieldsB137Work;
@@ -51,7 +51,7 @@ static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFie
     }
     for (e = 0; e < 12; e++) {
         if (w->active[e] == 1 && w->valid[e] == 0) {
-            w->pos418[e] = s->rec[e].v34;
+            w->field_pos[e] = s->rec[e].v34;
             w->valid[e] = 1;
         }
     }
@@ -60,9 +60,9 @@ static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFie
         width = w->ky * (f32)prog / 16384.0f;
         radius = w->kx * (f32)prog / 16384.0f;
         if (prog < 0x2000) {
-            s->shape_alpha16[e] = w->al578[e];
+            s->shape_alpha16[e] = w->field_alpha[e];
         } else {
-            s->shape_alpha16[e] = w->al578[e] * (0x2000 - (prog - 0x2000)) / 8192;
+            s->shape_alpha16[e] = w->field_alpha[e] * (0x2000 - (prog - 0x2000)) / 8192;
         }
         for (k = 0; k <= 32; k++) {
             angle = phase + (k << 16) / 32;

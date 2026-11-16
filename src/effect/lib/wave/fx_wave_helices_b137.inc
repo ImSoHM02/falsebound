@@ -9,7 +9,7 @@ typedef struct FxWaveHelicesB137Work {
     /* 0x024 */ u8 pad24[0x38 - 0x24];
     /* 0x038 */ s32 active[12];
     /* 0x068 */ u8 pad68[0x48C - 0x68];
-    /* 0x48C */ Vec pos5d0[12];
+    /* 0x48C */ Vec helix_pos[12];
     /* 0x51C */ s32 n16[12];
     /* 0x54C */ u8 pad54C[0x550 - 0x54C];
     /* 0x550 */ s16 mark[12];
@@ -53,7 +53,7 @@ static void fx_wave_helices_b137(void* unused, FxWaveHelicesB137Work* w, FxWaveH
     turn_a = spin * w->frame;
     for (e = 0; e < 12; e++) {
         if (w->active[e] == 1 && w->mark[e] == 0) {
-            w->pos5d0[e] = s->rec[e].v34;
+            w->helix_pos[e] = s->rec[e].v34;
             w->mark[e] = 1;
         }
     }
@@ -80,7 +80,7 @@ static void fx_wave_helices_b137(void* unused, FxWaveHelicesB137Work* w, FxWaveH
             s->helix[e][k].x = pt_xz * math_sin(ang_b);
             s->helix[e][k].y = pt_y;
             s->helix[e][k].z = pt_xz * math_sin(ang_b + 0x4000);
-            PSVECAdd(&w->pos5d0[e], &s->helix[e][k], &s->helix[e][k]);
+            PSVECAdd(&w->helix_pos[e], &s->helix[e][k], &s->helix[e][k]);
             pt_seed++;
         }
         if (prog < 0x3000) {
