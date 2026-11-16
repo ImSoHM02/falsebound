@@ -66,7 +66,7 @@ s32 _unresolved(void* arg, s32 cmd)
     B166Work* w = arg;
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
+    Vec pos_tmp;
     s32 i;
     s32 j;
     s32 k;
@@ -120,9 +120,9 @@ s32 _unresolved(void* arg, s32 cmd)
     case 0x22:
     case 0x13:
         if (tick == 0x13) {
-            battle_model_attach_pos(w->target, 0, &v);
+            battle_model_attach_pos(w->target, 0, &pos_tmp);
         } else {
-            battle_model_attach_pos(w->target, 1, &v);
+            battle_model_attach_pos(w->target, 1, &pos_tmp);
         }
         slot = fx_find_free_beam(w->beams, 2);
         if (slot >= 0) {
@@ -137,7 +137,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->beams[slot].table = w->noise;
             w->beams[slot].scale = 8.0f;
             w->beams[slot].half = 1.0f;
-            w->beams[slot].pos = v;
+            w->beams[slot].pos = pos_tmp;
             w->beams[slot].drot.y = 0.0174532924f;
         }
         slot = fx_find_free_disc(w->discs, 4);
@@ -152,12 +152,12 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 2.0f;
             w->discs[slot].width = 1.5f;
             w->discs[slot].dradius = 1.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = pos_tmp;
         }
         break;
     case 0x1E:
-        battle_model_front_point(w->source, &v);
-        v.y = 0.5f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 0.5f;
         for (i = 0; i < 10; i++) {
             w->loops[i].life_max = 0x36;
             w->loops[i].life = 0x36;
@@ -170,7 +170,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->loops[i].ry = 0.0f;
             w->loops[i].dry = 0.0f;
             w->loops[i].drx = 0.0f;
-            w->loops[i].pos = v;
+            w->loops[i].pos = pos_tmp;
             w->loops[i].pos.x = w->loops[i].pos.x + (f32)((rand() >> 4) % 18 * 200 - 0x708) / 100.0f;
             w->loops[i].pos.z = w->loops[i].pos.z + (5.0f * w->scale + (f32)((rand() >> 4) % 10 * 200 - 0x3E8) / 100.0f);
             w->rings[i].pad2 = 0x36;
@@ -246,8 +246,8 @@ s32 _unresolved(void* arg, s32 cmd)
         w->shake.delay = 0;
         w->shake.amp = 0.800000012f;
         w->shake.factor = 0.0f;
-        battle_model_front_point(w->source, &v);
-        v.y = 20.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 20.0f;
         w->light.life_max = 0x40;
         w->light.life = 0x40;
         w->light.delay = 0;
@@ -255,7 +255,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = pos_tmp;
         break;
     case 0x82:
         return EFFECT_RESULT_DONE;

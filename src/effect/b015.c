@@ -48,7 +48,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     FxGi24Work* w = (FxGi24Work*)(ctl + 1);
     FxMotes256bWork* m = (FxMotes256bWork*)((u8*)w + 0x2214);
     Vec dir;
-    Vec v[3];
+    Vec joints[3];
     s32 tgt_model;
     s32 src_model;
     s32 ret;
@@ -89,9 +89,9 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     battle_model_attach_pos(tgt_model, 2, &ctl->v8c);
     battle_model_attach_pos(tgt_model, 3, &ctl->v14c);
     if (ctl->frame >= 18 && m->mode < 0x10000) {
-        battle_model_attach_pos(tgt_model, 3, &v[0]);
-        battle_model_attach_pos(tgt_model, 1, &v[1]);
-        PSVECAdd(&v[0], &v[1], &ctl->src);
+        battle_model_attach_pos(tgt_model, 3, &joints[0]);
+        battle_model_attach_pos(tgt_model, 1, &joints[1]);
+        PSVECAdd(&joints[0], &joints[1], &ctl->src);
         ctl->src.x = ctl->src.x / 2.0f;
         ctl->src.y = ctl->src.y / 2.0f;
         ctl->src.z = ctl->src.z / 2.0f;

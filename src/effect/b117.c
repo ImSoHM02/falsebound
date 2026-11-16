@@ -59,15 +59,15 @@ s32 _unresolved(B117Work* w, s32 cmd)
     Vec pt[3];
     Vec dir;
     Vec sum;
-    FxSwirl4Work* sv = &w->sw;
-    FxSwirl2Work* sv2 = (FxSwirl2Work*)(sv + 1);
+    FxSwirl4Work* swirl = &w->sw;
+    FxSwirl2Work* swirl2 = (FxSwirl2Work*)(swirl + 1);
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_swirl_init_p4(&w->ctl, cmd, sv);
-        fx_swirl2_init_p1(&w->ctl, cmd, sv2);
+        fx_swirl_init_p4(&w->ctl, cmd, swirl);
+        fx_swirl2_init_p1(&w->ctl, cmd, swirl2);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -107,26 +107,26 @@ s32 _unresolved(B117Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0x49 && sv->stage < 0x10000) {
-        fx_swirl_update_n1(&w->ctl, cmd, sv);
+    if (w->ctl.frame >= 0x49 && swirl->stage < 0x10000) {
+        fx_swirl_update_n1(&w->ctl, cmd, swirl);
     }
-    fx_swirl2_update_r1(&w->ctl, cmd, sv2);
-    if (w->ctl.frame >= 0x46 && sv->stage < 4) {
-        sv->stage = 4;
+    fx_swirl2_update_r1(&w->ctl, cmd, swirl2);
+    if (w->ctl.frame >= 0x46 && swirl->stage < 4) {
+        swirl->stage = 4;
     }
-    if (w->ctl.frame >= 0x82 && sv->stage < 0xFFFF) {
-        sv->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x82 && swirl->stage < 0xFFFF) {
+        swirl->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x82 && sv2->stage < 0xFFFF) {
-        sv2->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x82 && swirl2->stage < 0xFFFF) {
+        swirl2->stage = 0xFFFF;
     }
-    if (sv->stage == 0xFFFF) {
-        sv->fade += 0x800;
-        if (sv->fade >= 0x4000) {
-            sv->fade = 0x4000;
+    if (swirl->stage == 0xFFFF) {
+        swirl->fade += 0x800;
+        if (swirl->fade >= 0x4000) {
+            swirl->fade = 0x4000;
         }
     }
-    if (sv->stage == 0x10000 && sv2->stage == 0x10000) {
+    if (swirl->stage == 0x10000 && swirl2->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;

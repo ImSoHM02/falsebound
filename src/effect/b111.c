@@ -70,8 +70,8 @@ s32 _unresolved(B111Work* w, s32 cmd)
     GfxOT* ot;
     Vec tgt_centre;
     Vec src_front;
-    Vec sv;
-    f32 d;
+    Vec shake_v;
+    f32 shake_dy;
     s32 i;
     s32 k;
     s32 tick;
@@ -279,16 +279,16 @@ s32 _unresolved(B111Work* w, s32 cmd)
                 if (w->shake.factor != 0.0f) {
                     w->shake.amp = w->shake.amp * w->shake.factor;
                 }
-                d = -w->shake.amp;
+                shake_dy = -w->shake.amp;
             } else {
-                d = w->shake.amp;
+                shake_dy = w->shake.amp;
             }
-            sv = w->shake.eye;
-            sv.y += d;
-            cam_set_eye(-1, &sv);
-            sv = w->shake.interest;
-            sv.y += d;
-            cam_set_interest(-1, &sv);
+            shake_v = w->shake.eye;
+            shake_v.y += shake_dy;
+            cam_set_eye(-1, &shake_v);
+            shake_v = w->shake.interest;
+            shake_v.y += shake_dy;
+            cam_set_interest(-1, &shake_v);
         }
     }
     fx_light_step(&w->light);

@@ -54,7 +54,7 @@ s32 _unresolved(void* arg, s32 cmd)
     B160Work* w = arg;
     GfxOT* ot;
     Vec tgt_centre;
-    Vec v;
+    Vec pos_tmp;
     f32 hgt;
     f32 hgt2;
     s32 i;
@@ -135,8 +135,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
         break;
     case 0x5E:
-        battle_model_front_point(w->source, &v);
-        v.y = 0.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 0.0f;
         w->discs[0].life_max = 0x2C;
         w->discs[0].life = 0x2C;
         w->discs[0].delay = 0;
@@ -147,7 +147,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->discs[0].radius = 45.0f;
         w->discs[0].width = 0.0f;
         w->discs[0].dradius = 0.0f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = pos_tmp;
         w->discs[0].pos.y += 6.0f;
         slot = fx_find_free_disc(w->discs, 4);
         if (slot >= 0) {
@@ -161,7 +161,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->discs[slot].radius = 100.0f;
             w->discs[slot].width = 2.5f;
             w->discs[slot].dradius = 0.0f;
-            w->discs[slot].pos = v;
+            w->discs[slot].pos = pos_tmp;
             w->discs[slot].pos.y += 15.0f;
         }
         for (j = 0; j < 120; j++) {
@@ -177,7 +177,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->motes[slot].color = (GXColor){ 0x60, 0x80, 0xFF, 0xC0 };
                 w->motes[slot].size = 2.20000005f;
                 w->motes[slot].dsize = -0.0599999987f;
-                w->motes[slot].pos = v;
+                w->motes[slot].pos = pos_tmp;
                 w->motes[slot].pos.x = w->motes[slot].pos.x + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
                 w->motes[slot].pos.z = w->motes[slot].pos.z + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
                 w->motes[slot].vel.y = 4.0f + (f32)((rand() >> 4) % 600 - 0x12C) / 100.0f;
@@ -196,7 +196,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->rcoils[j].len = 2.0f;
             w->rcoils[j].color_a = (GXColor){ 0x00, 0x00, 0x00, 0x00 };
             w->rcoils[j].color_b = (GXColor){ 0x80, 0x80, 0xA0, 0x60 };
-            w->rcoils[j].pos = v;
+            w->rcoils[j].pos = pos_tmp;
             w->rcoils[j].rot.y = 3.14159274f * (f32)((rand() >> 4) % 90) / 180.0f;
         }
         for (j = 0; j < 2; j++) {
@@ -215,7 +215,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->rings[slot].d_inner = 0.300000012f;
                 w->rings[slot].d_outer = 0.100000001f;
                 w->rings[slot].du = 0.125f;
-                w->rings[slot].pos = v;
+                w->rings[slot].pos = pos_tmp;
                 w->rings[slot].pos.y = 0.5f;
                 w->rings[slot].rot.y = 0.5f * (f32)j;
                 if (j != 0) {
@@ -236,10 +236,10 @@ s32 _unresolved(void* arg, s32 cmd)
     }
     if (w->frame >= 0x5E && w->frame < 0x88) {
         hgt = 120.0f + (f32)((rand() >> 4) % 40 * 200 - 0xFA0) / 100.0f;
-        battle_model_front_point(w->source, &v);
-        v.y = 0.0f;
-        v.x = v.x + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
-        v.z = v.z + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 0.0f;
+        pos_tmp.x = pos_tmp.x + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
+        pos_tmp.z = pos_tmp.z + (f32)((rand() >> 4) % 15 * 200 - 0x5DC) / 100.0f;
         hgt2 = 240.0f - hgt;
         for (j = 0; j < 2; j++) {
             slot = fx_find_free_vbolt(w->vbolts, 20);
@@ -256,7 +256,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->vbolts[slot].amp = 0.400000006f;
                 w->vbolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
                 w->vbolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
-                w->vbolts[slot].pos = v;
+                w->vbolts[slot].pos = pos_tmp;
                 if (j == 0) {
                     w->vbolts[slot].height = hgt;
                 } else {
@@ -267,8 +267,8 @@ s32 _unresolved(void* arg, s32 cmd)
         }
     }
     if (w->frame == 0x88) {
-        battle_model_front_point(w->source, &v);
-        v.y = 15.0f;
+        battle_model_front_point(w->source, &pos_tmp);
+        pos_tmp.y = 15.0f;
         for (j = 0; j < 10; j++) {
             slot = fx_find_free_bolt(w->bolts, 10);
             if (slot >= 0) {
@@ -283,7 +283,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 w->bolts[slot].width = 0.699999988f + (f32)((rand() >> 4) % 120 - 0x3C) / 100.0f;
                 w->bolts[slot].color_b = (GXColor){ 0x40, 0x40, 0x90, 0x38 };
                 w->bolts[slot].color_a = (GXColor){ 0x00, 0x00, 0x80, 0x00 };
-                w->bolts[slot].start = v;
+                w->bolts[slot].start = pos_tmp;
                 w->bolts[slot].start.x = w->bolts[slot].start.x + (f32)((rand() >> 4) % 8 * 200 - 0x320) / 100.0f;
                 w->bolts[slot].start.y = w->bolts[slot].start.y + (f32)((rand() >> 4) % 5 * 200 - 0x1F4) / 100.0f;
                 w->bolts[slot].start.z = w->bolts[slot].start.z + (f32)((rand() >> 4) % 8 * 200 - 0x320) / 100.0f;

@@ -70,18 +70,18 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxVolleyWork* v = &w->v;
+    FxVolleyWork* volley = &w->v;
     Vec dir;
-    s32 f;
+    s32 frame_no;
     s32 i;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        cam_get_eye(0, &v->cam[0]);
-        cam_get_interest(0, &v->cam[1]);
-        fx_volley_init(&w->ctl, cmd, v);
+        cam_get_eye(0, &volley->cam[0]);
+        cam_get_interest(0, &volley->cam[1]);
+        fx_volley_init(&w->ctl, cmd, volley);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -111,44 +111,44 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    for (i = 0; i < v->count; i++) {
-        if (v->hit[i] <= 0) {
-            battle_model_attach_pos(tgt_model, i, &v->pos[i]);
+    for (i = 0; i < volley->count; i++) {
+        if (volley->hit[i] <= 0) {
+            battle_model_attach_pos(tgt_model, i, &volley->pos[i]);
         }
     }
-    if (w->ctl.frame >= 0x28 && v->stage < 0x10000) {
-        fx_volley_step(&w->ctl, cmd, v);
+    if (w->ctl.frame >= 0x28 && volley->stage < 0x10000) {
+        fx_volley_step(&w->ctl, cmd, volley);
     }
-    if (w->ctl.frame >= 0x58 && v->stage < 5) {
-        v->stage = 5;
+    if (w->ctl.frame >= 0x58 && volley->stage < 5) {
+        volley->stage = 5;
     }
-    if (w->ctl.frame >= 0xAA && v->stage < 0xFFFF) {
-        v->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xAA && volley->stage < 0xFFFF) {
+        volley->stage = 0xFFFF;
     }
-    if (v->stage == 0x10000) {
+    if (volley->stage == 0x10000) {
         w->ctl.done = 0x10000;
     } else {
         f32 amp;
         f32 zero = 0.0f;
 
-        f = w->ctl.frame;
-        if (f >= 0x5A && f < 0xB4) {
-            math_sin(f << 13);
+        frame_no = w->ctl.frame;
+        if (frame_no >= 0x5A && frame_no < 0xB4) {
+            math_sin(frame_no << 13);
             amp = 3.0f * math_sin((w->ctl.frame << 14) + 0x4000);
             math_sin(w->ctl.frame * 0x3000 + 0x4000);
-            v->cam[2] = v->cam[0];
-            v->cam[3] = v->cam[1];
-            v->cam[2].y = v->cam[2].y + amp;
-            v->cam[3].y = v->cam[3].y + amp;
-            v->cam[2].x = v->cam[2].x + zero;
-            v->cam[3].x = v->cam[3].x + zero;
-            v->cam[2].z = v->cam[2].z + zero;
-            v->cam[3].z = v->cam[3].z + zero;
-            cam_set_eye(0, &v->cam[2]);
-            cam_set_interest(0, &v->cam[3]);
+            volley->cam[2] = volley->cam[0];
+            volley->cam[3] = volley->cam[1];
+            volley->cam[2].y = volley->cam[2].y + amp;
+            volley->cam[3].y = volley->cam[3].y + amp;
+            volley->cam[2].x = volley->cam[2].x + zero;
+            volley->cam[3].x = volley->cam[3].x + zero;
+            volley->cam[2].z = volley->cam[2].z + zero;
+            volley->cam[3].z = volley->cam[3].z + zero;
+            cam_set_eye(0, &volley->cam[2]);
+            cam_set_interest(0, &volley->cam[3]);
         } else {
-            cam_set_eye(0, &v->cam[0]);
-            cam_set_interest(0, &v->cam[1]);
+            cam_set_eye(0, &volley->cam[0]);
+            cam_set_interest(0, &volley->cam[1]);
         }
     }
     w->ctl.frame++;

@@ -45,13 +45,13 @@ s32 _unresolved(B037Work* w, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     Vec dir;
-    FxSwirlWork* sv = &w->sw;
+    FxSwirlWork* swirl = &w->sw;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_swirl_init(&w->ctl, cmd, sv);
+        fx_swirl_init(&w->ctl, cmd, swirl);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -83,22 +83,22 @@ s32 _unresolved(B037Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0x1E && sv->stage < 0x10000) {
-        fx_swirl_update(&w->ctl, cmd, sv);
+    if (w->ctl.frame >= 0x1E && swirl->stage < 0x10000) {
+        fx_swirl_update(&w->ctl, cmd, swirl);
     }
-    if (w->ctl.frame >= 0x46 && sv->stage < 4) {
-        sv->stage = 4;
+    if (w->ctl.frame >= 0x46 && swirl->stage < 4) {
+        swirl->stage = 4;
     }
-    if (w->ctl.frame >= 0x6E && sv->stage < 0xFFFF) {
-        sv->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x6E && swirl->stage < 0xFFFF) {
+        swirl->stage = 0xFFFF;
     }
-    if (sv->stage == 0xFFFF) {
-        sv->fade += 0x500;
-        if (sv->fade >= 0x4000) {
-            sv->fade = 0x4000;
+    if (swirl->stage == 0xFFFF) {
+        swirl->fade += 0x500;
+        if (swirl->fade >= 0x4000) {
+            swirl->fade = 0x4000;
         }
     }
-    if (sv->stage == 0x10000) {
+    if (swirl->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;
