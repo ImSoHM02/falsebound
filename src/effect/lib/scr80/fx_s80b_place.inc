@@ -1,7 +1,7 @@
 /*
  * Places b027's rising column: ring i sits at p2C + (p38 - p2C) * clamp(rise - i * 0x4000 / 16) / 16384; a sprite that
  * (re)starts takes the ring's centre as its origin and drifts out of it on a sphere whose radius grows with its
- * progress (c0 + c1 p), rising by 4 sin(p); its glint is 8 sin(p) higher still. Sizes grow with the progress, the
+ * progress (c0 + c1 rise_prog), rising by 4 sin(rise_prog); its glint is 8 sin(rise_prog) higher still. Sizes grow with the progress, the
  * alphas fade over the second half. The angle seeds run on through all the sprites.
  */
 static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)

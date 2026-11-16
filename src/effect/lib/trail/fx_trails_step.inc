@@ -2,7 +2,7 @@
  * One frame of the trail effects: copies the followed point from the host work
  * area, places and draws the trails (fx_trails_place, fx_trails_draw), then
  * advances the progress of all 128 trails by base + tick * speed. A trail that
- * passes the end of its path (0x4000 plus four lag steps) either stops there
+ * passes the lap_end of its path (0x4000 plus four lag steps) either stops there
  * (mode 0xFFFF) or wraps; its lap counter goes up either way. When every trail
  * has stopped, mode becomes 0x10000.
  */

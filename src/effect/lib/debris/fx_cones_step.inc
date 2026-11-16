@@ -1,7 +1,7 @@
 /*
  * Moves and draws a pool of swelling ellipses (FxCone, 0x34 bytes): a camera-facing quad of half-width ry and
  * half-height rx round the entry's position, and, while the position's height is below rx, a flat quad on the
- * ground of half-size h = sqrt(ry^2 - ry^2 * y^2 / rx^2) (the ellipse's cut at that height) at the position's
+ * ground of half-size half = sqrt(ry^2 - ry^2 * y^2 / rx^2) (the ellipse's cut at that height) at the position's
  * ground point. The position drifts along `vel` by a half cosine easing over the first `dur` frames, the radius
  * grows by `dr` per frame; flags 0x01 and 0x02 make rx and ry pulse (amplitude `amp`, rate `freq`), 0x04 turns
  * the camera-facing quad's screen-copy flag on, 0x40 keeps the alpha constant (otherwise it ramps down over the

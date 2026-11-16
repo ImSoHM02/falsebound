@@ -4,7 +4,7 @@
  * group number and the sprite number, in the first colour with the group's first alpha; every third sprite whose
  * second alpha is not zero also gets a larger square (1.5 times the size) in the second colour, scaled by that
  * alpha, drawn with the second blend mode. A sprite nearer than 20 units is not drawn.
- * The angle seeds are products of counters from 7 (the group counter n and the sprite counter t = n + j), as in
+ * The angle seeds are products of counters from 7 (the group counter n and the sprite counter pt_seed = n + j), as in
  * fx_b7_sprites_draw.
  */
 static void fx_spray_b_draw10(FxWaveHost230* host, FxSprayB* w, FxSprayScratchB* s)

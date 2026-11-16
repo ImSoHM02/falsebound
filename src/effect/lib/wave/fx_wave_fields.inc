@@ -1,8 +1,8 @@
 /*
  * The 16 shape rings of the wave field: first copies the position of every
  * live source (active[e] == 1) from its scratch record and marks it valid;
- * then for each ring e derives the two radii from its progress (kx * t /
- * 16384 as the base, plus ky * t / 16384 for the inner one) and fills the
+ * then for each ring e derives the two radii from its progress (kx * prog /
+ * 16384 as the phase, plus ky * prog / 16384 for the inner one) and fills the
  * sine / cosine tables of 33 points for both radii (angle step 0x800,
  * shifted by phase588 on odd frames). The alpha ramps down once t reaches
  * 0x2000.

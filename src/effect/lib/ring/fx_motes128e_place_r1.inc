@@ -1,8 +1,8 @@
 /* Same code as fx_motes128e_place, with other field offsets and constants. */
 /*
- * Places the 128 motes of the b035 family's fountain: mote i has the time left r = 0x4000 - progress (progress
- * clamped to 0..0x4000); the radius is k2738 * (1 - cos(r)), the point is on the sphere round the scratch's origin
- * (+4) with two angle seeds that advance by fixed steps per mote, the glow size is k2740 + sin(r) * (k2744 + k2748 *
+ * Places the 128 motes of the b035 family's fountain: mote i has the time left remain = 0x4000 - progress (progress
+ * clamped to 0..0x4000); the radius is k2738 * (1 - cos(remain)), the point is on the sphere round the scratch's origin
+ * (+4) with two angle seeds that advance by fixed steps per mote, the glow size is k2740 + sin(remain) * (k2744 + k2748 *
  * sin(seed) + k2754 * sin(seed + k274C)) and the alpha fades over the second half of r. While k2720 is set, odd
  * frames make the glow 1.2 times larger and the alpha 0.7 times.
  */

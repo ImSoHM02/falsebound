@@ -1,5 +1,5 @@
 /*
- * One frame of a path stream of the second kind (z037). The end of the path moves along the corners of the path (bpos) by `t` / 0x4000 of
+ * One frame of a path stream of the second kind (z037). The end of the path moves along the corners of the path (bpos) by `seg_t` / 0x4000 of
  * the current segment (once `moving` is set; nseg counts the segments that rings B and C already cover); the three
  * rings are placed into the scratch (ring A: fx_path2_place_a, rings B and C: fx_path2_place_bc) and drawn, then
  * every sprite's progress advances by its ring's rate. While the effect runs (stage below 0xFFFE/0xFFFF) a sprite

@@ -1,5 +1,5 @@
 /*
- * fx_swarm40_draw of the Ra effects (z164, z182; sparks at +0xB18, scratch with a second origin): spin 0x50 per
+ * fx_swarm40_draw of the Ra effects (z164, z182; sparks at +0xB18, scratch with a second origin): spin_step 0x50 per
  * tick, colour A 80 60 30 and a fixed colour 08 10 10 for the second square (not scaled by the alpha).
  */
 static void fx_swarm40_draw_ra(FxWaveHost230* host, FxSwarm40DrawWork_ra* w, FxFn40Scratch_ra* s)

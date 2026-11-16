@@ -1,7 +1,7 @@
 /*
  * Places the 33 points of the inner and outer rim of a disc (as x and z pairs, the height comes from the draw):
  * the radius is kA * progress / 16384 at the inner rim and plus kB * progress / 16384 at the outer one; the point
- * angle is the point index in 32nds of a turn, advanced by a base angle on odd frames. The centre is the work
+ * angle is the point index in 32nds of a turn, advanced by a phase angle on odd frames. The centre is the work
  * area's start point; the alpha is constant until the progress reaches 0x2000, then fades over 0x2000.
  */
 typedef struct FxDisc33Work {

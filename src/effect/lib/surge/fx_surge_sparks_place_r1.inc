@@ -1,8 +1,8 @@
 /* Same code as fx_surge_sparks_place, with other field offsets and constants. */
 /*
- * Places the 128 sparks of the surge effects: spark i at progress q (clamped to 0..0x4000; at 0 it waits at the
- * source) circles its start point on a radius that swells with sin(q) (rad1, or rad2 for the second kind, which also
- * rises by rise2 * q / 16384), on three running angles; its glow size is size0 + sin(q) * (size + wob * sin(angle)) and
+ * Places the 128 sparks of the surge effects: spark i at progress progress (clamped to 0..0x4000; at 0 it waits at the
+ * source) circles its start point on a radius that swells with sin(progress) (rad1, or rad2 for the second kind, which also
+ * rises by rise2 * progress / 16384), on three running angles; its glow size is size0 + sin(progress) * (size + wob * sin(angle)) and
  * its alpha fades over the second half of the flight.
  */
 typedef struct FxSurgeSparksPlaceR1Work {

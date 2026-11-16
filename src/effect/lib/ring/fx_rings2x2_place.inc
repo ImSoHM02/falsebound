@@ -2,7 +2,7 @@
  * Places 2 groups of 2 concentric circles of 17 points (the circle points as x and z, the height comes from the
  * draw): the group's origin is the work area's start point, the radius is kA * kB / 16384, the second circle is
  * k3F4 times larger (its radius is stored for the draw) and all circles are scaled by the odd-frame factor; the
- * point angle is the point index in sixteenths of a turn, advanced by a base angle on odd frames.
+ * point angle is the point index in sixteenths of a turn, advanced by a phase angle on odd frames.
  */
 typedef struct FxRings2x2Work {
     /* 0x000 */ u8 pad0[0x20];

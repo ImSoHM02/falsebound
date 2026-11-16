@@ -2,7 +2,7 @@
 /*
  * The stream drawing of fx_orbit64_draw at the offsets of the b032 family (width k2458, odd frames 0.3 times
  * that, colour at +0x245C, alpha at +0x3160); the depth of every strip is the work area's k14.
- * Written like fx_orbit64c_draw: FxPrim1 projection slot, `/ 128.0f`, `vp`/`zp` set at the top of the segment loop.
+ * Written like fx_orbit64c_draw: FxPrim1 projection slot, `/ 128.0f`, `view_out`/`depth_out` set at the top of the segment loop.
  */
 typedef struct FxOrbit64bDrawR1Work {
     /* 0x000 */ u8 pad0[0x10];

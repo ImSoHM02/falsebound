@@ -2,7 +2,7 @@
  * Places z298's ball: 48 points on a sphere round the screen centre whose radius grows with bprog (1.05 x brad on even
  * frames), turning by bspin per frame; the strip widths shrink as bfade grows. A shell library body (like
  * fx_shells2_place) instantiated for one shell: the `[1]` arrays are indexed by the shell counter j and the angles
- * run on one point counter m from the two seeds. As in fx_helix64b_place, bprog is read into p in the shell body and
+ * run on one point counter `point` from the two seeds. As in fx_helix64b_place, bprog is read into `progress` in the shell body and
  * the radius is computed inside the point loop.
  */
 static void fx_z298_ball_place(FxWaveCtl* ctl, FxZ298Work* w, FxZ298Scratch* s)

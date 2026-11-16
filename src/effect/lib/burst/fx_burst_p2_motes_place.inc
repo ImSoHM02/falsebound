@@ -1,7 +1,7 @@
 /*
  * Places the 64 spray motes of part P of b110 on both lines: a mote at progress 0 or less waits at the line's start
  * point, one past 0x4000 wraps round and restarts there; the mote bobs by `bob` times the sine of its progress above
- * its start point, has the glow size k161C + progress * (k + |0.2 k sin(angle)|) / 16384 (k = k1614 for the first
+ * its start point, has the glow size k161C + progress * (size_grow + |0.2 size_grow sin(angle)|) / 16384 (size_grow = k1614 for the first
  * kind, k1618 for the second) and an alpha that fades over the second half of its flight.
  */
 static void fx_burst_p2_motes_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)

@@ -1,7 +1,7 @@
 /* Same code as fx_cyls16_place, with other field offsets and constants (10 cylinders, columns over 0x8000). */
 /*
  * Places 16 cylinders of 9 x 2 points (a ring of 9 columns, each with a bottom and a top point): cylinder i has the
- * time left r = 0x4000 - progress[i]; the bottom ring has the radius k278 * r / 16384, the top ring r * (k278 + 0.3 *
+ * time left remain = 0x4000 - progress[i]; the bottom ring has the radius k278 * remain / 16384, the top ring remain * (k278 + 0.3 *
  * k278) / 16384, the height of the point is its row times k27C, the column angle is the column in 8ths of 0x8000
  * (z269; 0x4000 elsewhere) plus a seed that advances per cylinder. The alpha rises over the first 0x1000 of the time left and fades over the
  * last 0x1000.

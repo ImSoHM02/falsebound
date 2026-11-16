@@ -1,6 +1,6 @@
 /*
  * Places the strip pairs of part B of the b007 family: the forty strips of group i run from a point on an arc round the
- * centre (radius k19c + |k198 sin(a)| scaled by sin(progress), lifted by a bump of the progress) to the same arc
+ * centre (radius k19c + |k198 sin(turn)| scaled by sin(progress), lifted by a bump of the progress) to the same arc
  * lag_c behind in progress. The alpha fades out over the last quarter.
  */
 static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)

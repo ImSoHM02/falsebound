@@ -1,8 +1,8 @@
 /* Same code as fx_swirl_c_place, with other field offsets and constants. */
 /*
  * Places the 16 rings of 16 points of the swirl (ring C): point k of ring j lies on a circle round the axis at
- * the radius sin(p) * (kc1 + |kc0 * sin(a2)|), at a height that adds a wave of the progress p, and is
- * pushed in z by kc5 * sin(1.7 p); the glow size is kc3 + |kc2 * sin(a)|. The ring's alpha is full until
+ * the radius sin(progress) * (kc1 + |kc0 * sin(wobble_ang)|), at a height that adds a wave of the progress progress, and is
+ * pushed in z by kc5 * sin(1.7 progress); the glow size is kc3 + |kc2 * sin(angle)|. The ring's alpha is full until
  * p reaches 0x3000, then fades out.
  */
 typedef struct FxSwirlCPlaceR1Work {

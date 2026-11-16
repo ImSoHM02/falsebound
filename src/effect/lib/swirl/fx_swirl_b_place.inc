@@ -1,6 +1,6 @@
 /*
  * Places the 32 rings of 16 points of the swirl (ring B): ring j at the height base + span * progress[j] /
- * 16384, point k at the radius kb1 + |kb0 * sin(a2)| round the axis at the angle k / 16 of a turn (turned
+ * 16384, point k at the radius kb1 + |kb0 * sin(wobble_ang)| round the axis at the angle k / 16 of a turn (turned
  * by 0x7538 per ring), with the glow size kb3 + |kb2 * sin(angle)|.
  */
 static void fx_swirl_b_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)

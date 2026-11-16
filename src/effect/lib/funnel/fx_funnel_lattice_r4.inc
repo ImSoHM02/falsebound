@@ -1,8 +1,8 @@
 /* Same code as fx_funnel_lattice, with other field offsets and constants. */
 /*
  * Lattice of the funnel's shell: 5 rows of 25 points. Row r has the progress
- * prog[r], from which two radii are derived (k0 * t / 16384 and the same plus
- * k1 * t / 16384, t as stored) and a fading alpha; the tables hold radius *
+ * prog[r], from which two radii are derived (k0 * progress / 16384 and the same plus
+ * k1 * progress / 16384, progress as stored) and a fading alpha; the tables hold radius *
  * sin and radius * cos of the angle (c << 16) / 24 (shifted by phase on odd
  * frames) for the outer and the inner radius. The five row origins are
  * set to the work area's position first.

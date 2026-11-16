@@ -1,9 +1,9 @@
 /* Same code as fx_pairs160_place, with other field offsets and constants. */
 /*
- * Places the 160 spark pairs of the b078 family: spark i has the time left r = 0x4000 - progress (progress
+ * Places the 160 spark pairs of the b078 family: spark i has the time left remain = 0x4000 - progress (progress
  * clamped to 0..0x4000); its two points are on the XZ plane round the work-area position, the radius being
- * k50C + k510 * sin(r) and the angle a seed that accelerates from spark to spark (the second point 0x4358 and
- * 0x8358 further round), the glow size is k518 + k51C * sin(r) and the alpha is constant until r reaches 0x2000,
+ * k50C + k510 * sin(remain) and the angle a seed that accelerates from spark to spark (the second point 0x4358 and
+ * 0x8358 further round), the glow size is k518 + k51C * sin(remain) and the alpha is constant until r reaches 0x2000,
  * then fades.
  */
 typedef struct FxPairs160PlaceR3Work {

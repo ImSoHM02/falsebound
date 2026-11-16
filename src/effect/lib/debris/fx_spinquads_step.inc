@@ -1,6 +1,6 @@
 /*
  * Moves and draws a pool of growing, turning squares (FxSpinQuad, 0x24 bytes): a camera-facing quad whose
- * corners sit on a circle of radius `r` at the angles a, a + 90, a + 180 and a + 270 degrees, where a is
+ * corners sit on a circle of radius `r` at the angles angle, angle + 90, angle + 180 and angle + 270 degrees, where angle is
  * the age times `dang`; `r` grows by `dr` every frame. Flag 0x01 repeats the texture twice each way (wrap
  * mode 2). The colour is the entry's own, its alpha fading in and out over 8 frames unless flag 0x40 is
  * set; flag bits 4..5 rotate the corners.
