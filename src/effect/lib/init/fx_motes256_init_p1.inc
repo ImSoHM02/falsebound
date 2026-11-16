@@ -15,12 +15,12 @@ static s32 fx_motes256_init_p1(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
-    w->w1210 = 0;
-    w->w1214 = 0;
-    w->w1218 = 0;
+    w->mode = 0;
+    w->flag = 0;
+    w->tick = 0;
     w->w121c = 0x100;
-    w->w1220 = 0x400;
-    w->w1224 = 0x20;
+    w->rate = 0x400;
+    w->tick_step = 0x20;
     for (i = 0; i < 256; i++) {
         w->prog[i] = ((s32)(i * -0x4000)) / 256;
         w->laps[i] = 0;
@@ -30,12 +30,12 @@ static s32 fx_motes256_init_p1(FxWaveCtl* ctl, s32 unused, FxMotes256Work* w)
     w->col[1] = 0x80;
     w->col[2] = 0xA0;
     w->col[3] = 0x80;
-    w->f1230 = 24.0f;
-    w->f1234 = 2.0f;
-    w->f1238 = 10.0f;
-    w->f123c = 0.0f;
-    w->f1240 = 30.0f;
-    w->w122c = 0x258;
-    w->w1228 = 0x653;
+    w->spiral_r = 24.0f;
+    w->glow_size = 2.0f;
+    w->glow_amp = 10.0f;
+    w->rise_amp = 0.0f;
+    w->bob_amp = 30.0f;
+    w->spin_rate = 0x258;
+    w->spin = 0x653;
     return fx_tex_status(w->tex);
 }

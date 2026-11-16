@@ -9,7 +9,7 @@ typedef struct FxTrailDrawWork {
     /* 0x558 */ Vec h[33];
     /* 0x6E4 */ s32 ok[32];
     /* 0x764 */ u8 pad764[0x76C - 0x764];
-    /* 0x76C */ f32 kr;
+    /* 0x76C */ f32 width_scale;
     /* 0x770 */ u8 col[4][2]; /* colour A bytes at even offsets, colour B at odd */
 } FxTrailDrawWork;
 
@@ -43,7 +43,7 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
     for (i = 0; i < 32; i++) {
         end_b = w->h[i + 1];
         end_a = w->h[i];
-        w->ok[i] = fx_ribbon_quads_n1(out, &end_a, &end_b, s->width[i], s->width[i + 1], w->kr);
+        w->ok[i] = fx_ribbon_quads_n1(out, &end_a, &end_b, s->width[i], s->width[i + 1], w->width_scale);
         for (j = 0; j < 4; j++) {
             if (j < 2) {
                 quad.v[0].color.r = w->col[0][1];

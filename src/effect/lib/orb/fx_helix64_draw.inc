@@ -1,19 +1,19 @@
 /*
- * Draws the helix of fx_helix64_place while its progress (k90) is above 0: the helix origin is moved to view
+ * Draws the helix of fx_helix64_place while its progress (prog) is above 0: the helix origin is moved to view
  * space and every one of the 64 points becomes a textured strip from the origin to the point (fx_strip_quad,
  * widths ka / kb of the scratch), the colour running from colour A (with the helix alpha) at the origin to
- * colour B (alpha 0) at the point. The depth of every quad is the work area's k14.
+ * colour B (alpha 0) at the point. The depth of every quad is the work area's depth.
  */
 typedef struct FxHelix64DrawWork {
     /* 0x00 */ u8 pad0[4];
     /* 0x04 */ GameTexBuf* tex;
     /* 0x08 */ u8 pad8[0xC];
-    /* 0x14 */ f32 k14;
+    /* 0x14 */ f32 depth;
     /* 0x18 */ u8 pad18[0x90 - 0x18];
-    /* 0x90 */ s32 k90;
+    /* 0x90 */ s32 prog;
     /* 0x94 */ u8 pad94[0xC0 - 0x94];
-    /* 0xC0 */ u8 ca[3];
-    /* 0xC3 */ u8 cb[3];
+    /* 0xC0 */ u8 col_a[3];
+    /* 0xC3 */ u8 col_b[3];
 } FxHelix64DrawWork;
 
 static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64Scratch* s)
@@ -68,19 +68,19 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
     prim_set_flag_bits(&quad.q.hdr, 0x40000);
     vp = &dead.pos;
     zp = &depth[1];
-    if (w->k90 > 0) {
-        width_a = s->ka;
-        width_b = s->kb;
+    if (w->prog > 0) {
+        width_a = s->width_a;
+        width_b = s->width_b;
         math_world_to_view(&s->org[0], host->view, vp, &depth[0]);
         pe[0] = dead.pos;
         for (k = 0; k < 64; k++) {
-            cr = w->ca[0];
-            cg = w->ca[1];
-            cb = w->ca[2];
+            cr = w->col_a[0];
+            cg = w->col_a[1];
+            cb = w->col_a[2];
             ca = s->alpha;
-            cr2 = w->cb[0];
-            cg2 = w->cb[1];
-            cb2 = w->cb[2];
+            cr2 = w->col_b[0];
+            cg2 = w->col_b[1];
+            cb2 = w->col_b[2];
             ca2 = 0;
             quad.q.v[0].color.r = cr;
             quad.q.v[0].color.g = cg;
@@ -107,7 +107,7 @@ static void fx_helix64_draw(FxWaveHost230* host, FxHelix64DrawWork* w, FxHelix64
             quad.q.v[1].pos = out[1];
             quad.q.v[2].pos = out[2];
             quad.q.v[3].pos = out[3];
-            gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * w->k14));
+            gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * w->depth));
         }
     }
 }

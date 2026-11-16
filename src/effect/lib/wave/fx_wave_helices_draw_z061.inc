@@ -13,7 +13,7 @@ typedef struct FxWaveHelicesDrawZ061Work {
     /* 0x078 */ Mtx mtx[6];
     /* 0x198 */ s32 tgt16[16]; /* the target of each ring */
     /* 0x1D8 */ u8 pad1D8[0x77C - 0x1D8];
-    /* 0x77C */ Vec pos77c[16];
+    /* 0x77C */ Vec helix_pos[16];
     /* 0x83C */ s32 n16[16];
     /* 0x87C */ u8 pad87C[0x74];
     /* 0x8F0 */ f32 wa16[16];
@@ -93,7 +93,7 @@ static void fx_wave_helices_draw_z061(FxWaveHost* host, FxWaveHelicesDrawZ061Wor
             view_mtx = w->mtx[target];
             width_a = w->wa16[e];
             width_b = w->wb16[e];
-            math_world_to_view(&w->pos77c[e], view_mtx, vp, &seg_depth[0]);
+            math_world_to_view(&w->helix_pos[e], view_mtx, vp, &seg_depth[0]);
             seg_view[0] = *vp;
             for (k = 0; k < 32; k++) {
                 vp = &dead.pos;

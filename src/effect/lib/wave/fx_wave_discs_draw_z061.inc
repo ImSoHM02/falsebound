@@ -14,7 +14,7 @@ typedef struct FxWaveDiscsDrawZ061Work {
     /* 0x1D8 */ u8 pad1D8[0x3A4 - 0x1D8];
     /* 0x3A4 */ s32 life16[16];
     /* 0x3E4 */ u8 pad3E4[0x414 - 0x3E4];
-    /* 0x414 */ Vec v414[16];
+    /* 0x414 */ Vec disc_pos[16];
     /* 0x4D4 */ u8 pad4D4[0x514 - 0x4D4];
     /* 0x514 */ f32 rb16[16];
     /* 0x554 */ u8 pad554[0x10];
@@ -69,7 +69,7 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveDiscsDrawZ061Work* w
     for (e = 0; e < 16; e++) {
         target = w->tgt16[e];
         if (w->life16[e] > 0 && w->prog16[e] < 0x4000) {
-            math_world_to_view(&w->v414[e], w->mtx[target], &vpx.pos, &depth);
+            math_world_to_view(&w->disc_pos[e], w->mtx[target], &vpx.pos, &depth);
             if (e == 0) {
                 bias = 0;
             } else {

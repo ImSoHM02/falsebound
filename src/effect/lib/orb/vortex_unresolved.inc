@@ -18,8 +18,8 @@
  */
 typedef struct FxVortexMainWork {
     /* 0x000 */ FxWaveCtl ctl;
-    /* 0x30C */ FxVortexWork top1;
-    /* 0x870 */ FxFnInit2Work top2;
+    /* 0x30C */ FxVortexWork vortex;
+    /* 0x870 */ FxFnInit2Work funnel;
 } FxVortexMainWork;
 
 s32 _unresolved(FxVortexMainWork* w, s32 cmd)
@@ -29,7 +29,7 @@ s32 _unresolved(FxVortexMainWork* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxVortexWork* t1 = &w->top1;
+    FxVortexWork* t1 = &w->vortex;
     FxFnInit2Work* t2 = (FxFnInit2Work*)(t1 + 1);
     Vec dir;
     s32 a;

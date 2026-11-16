@@ -8,22 +8,22 @@
  */
 typedef struct FxDiscTablesPlaceR2Work {
     /* 0x000 */ u8 pad0[0x2E0];
-    /* 0x2E0 */ s32 kfc;
+    /* 0x2E0 */ s32 along;
     /* 0x2E4 */ u8 pad2E4[0x4];
-    /* 0x2E8 */ s32 k104;
+    /* 0x2E8 */ s32 fade;
     /* 0x2EC */ u8 pad2EC[0x4];
-    /* 0x2F0 */ f32 ta[16][33];
-    /* 0xB30 */ f32 tb[16][33];
-    /* 0x1370 */ f32 tc[16][33];
-    /* 0x1BB0 */ f32 td[16][33];
+    /* 0x2F0 */ f32 ring_a_x[16][33];
+    /* 0xB30 */ f32 ring_a_z[16][33];
+    /* 0x1370 */ f32 ring_b_x[16][33];
+    /* 0x1BB0 */ f32 ring_b_z[16][33];
 } FxDiscTablesPlaceR2Work;
 
 typedef struct FxDiscTablesPlaceR2Scratch {
-    /* 0x000 */ f32 k0;
+    /* 0x000 */ f32 len;
     /* 0x004 */ u8 pad4[0x1340];
-    /* 0x1344 */ f32 k440;
-    /* 0x1348 */ f32 k444;
-    /* 0x134C */ f32 k448;
+    /* 0x1344 */ f32 disc_x;
+    /* 0x1348 */ f32 disc_y;
+    /* 0x134C */ f32 disc_z;
 } FxDiscTablesPlaceR2Scratch;
 
 typedef struct FxDiscTablesPlaceR2TabView {
@@ -32,8 +32,8 @@ typedef struct FxDiscTablesPlaceR2TabView {
     /* 0x09C */ s32 stage;
     /* 0x0A0 */ u8 padA0[0x2350];
     /* 0x23F0 */ s32 spin;
-    /* 0x23F4 */ f32 ra;
-    /* 0x23F8 */ f32 rb;
+    /* 0x23F4 */ f32 rad_a;
+    /* 0x23F8 */ f32 rad_b;
     /* 0x23FC */ s32 prog;
     /* 0x2400 */ u8 pad2400[0x1B];
     /* 0x241B */ u8 amax;
@@ -58,8 +58,8 @@ static void fx_disc_tables_place_r2(void* unused, FxDiscTablesPlaceR2Work* w, Fx
     s32 spin_base;
 
     progress = v->prog;
-    rad_a = (v->ra * (f32)progress) / 16384.0f;
-    rad_b = (v->rb * (f32)progress) / 16384.0f;
+    rad_a = (v->rad_a * (f32)progress) / 16384.0f;
+    rad_b = (v->rad_b * (f32)progress) / 16384.0f;
     spin_base = v->spin * v->frame;
     if (v->stage >= 5) {
         if (v->frame % 2 != 0) {
@@ -69,9 +69,9 @@ static void fx_disc_tables_place_r2(void* unused, FxDiscTablesPlaceR2Work* w, Fx
     }
     for (i = 0; i < 17; i++) {
         if (i < 8) {
-            v->alpha[i] = (v->amax * w->k104) / 16384;
+            v->alpha[i] = (v->amax * w->fade) / 16384;
         } else {
-            v->alpha[i] = (w->k104 * (v->amax - (v->amax * (i - 8)) / 8)) / 16384;
+            v->alpha[i] = (w->fade * (v->amax - (v->amax * (i - 8)) / 8)) / 16384;
         }
     }
     for (j = 0; j < 16; j++) {
@@ -82,13 +82,13 @@ static void fx_disc_tables_place_r2(void* unused, FxDiscTablesPlaceR2Work* w, Fx
             angle = (k * 0x10000) / 32;
             warp = 16384.0f * math_sin(warp_seed);
             warped_angle = (s32)((f32)angle + warp);
-            w->ta[j][k] = ring_a * math_sin(angle + 0x4000);
-            w->tb[j][k] = ring_a * math_sin(angle);
-            w->tc[j][k] = ring_b * math_sin(warped_angle + 0x4000);
-            w->td[j][k] = ring_b * math_sin(warped_angle);
+            w->ring_a_x[j][k] = ring_a * math_sin(angle + 0x4000);
+            w->ring_a_z[j][k] = ring_a * math_sin(angle);
+            w->ring_b_x[j][k] = ring_b * math_sin(warped_angle + 0x4000);
+            w->ring_b_z[j][k] = ring_b * math_sin(warped_angle);
         }
     }
-    s->k440 = 0.0f;
-    s->k444 = (s->k0 * (f32)w->kfc) / 16384.0f;
-    s->k448 = 0.0f;
+    s->disc_x = 0.0f;
+    s->disc_y = (s->len * (f32)w->along) / 16384.0f;
+    s->disc_z = 0.0f;
 }

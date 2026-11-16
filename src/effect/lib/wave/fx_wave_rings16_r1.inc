@@ -11,7 +11,7 @@ typedef struct FxWaveRings16R1Work {
     /* 0x000 */ u8 pad0[0x20];
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x3F0];
-    /* 0x414 */ Vec v268[16];
+    /* 0x414 */ Vec disc_pos[16];
     /* 0x4D4 */ f32 ra16[16];
     /* 0x514 */ f32 rb16[16];
     /* 0x554 */ f32 k0;
@@ -62,7 +62,7 @@ static void fx_wave_rings16_r1(void* unused, FxWaveRings16R1Work* w, FxWaveRings
         amp = w->phamp;
     }
     for (e = 0; e < 16; e++) {
-        w->v268[e] = s->rec[e].v34;
+        w->disc_pos[e] = s->rec[e].v34;
         w->ra16[e] = w->k0 + w->k2 * (f32)w->prog16[e] / 16384.0f;
         w->rb16[e] = w->k1 + w->k3 * (f32)w->prog16[e] / 16384.0f;
         for (m = 0; m < 2; m++) {

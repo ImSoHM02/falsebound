@@ -89,8 +89,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0x32 && w->stage < 0x10000) {
         fx_gr45_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x23 && m->w1210 < 0xFFFF) {
-        m->w1210 = 0xFFFF;
+    if (ctl->frame >= 0x23 && m->mode < 0xFFFF) {
+        m->mode = 0xFFFF;
     }
     if (ctl->frame >= 0x6E && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;

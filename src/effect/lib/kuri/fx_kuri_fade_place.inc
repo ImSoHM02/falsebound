@@ -1,7 +1,7 @@
 /*
  * Places Kuriboh's screen fade (z034, fn_12_4280): one ring of fx_slf_halo_place: the screen rectangle (320 x 240 at
- * the screen plane, z = -633) and the rectangle grown by f20 * w24 / 16384; the alpha is the colour alpha scaled by
- * the two levels w30 and w38.
+ * the screen plane, z = -633) and the rectangle grown by grow * grow_prog / 16384; the alpha is the colour alpha scaled by
+ * the two levels level_a and level_b.
  */
 static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratch* s)
 {
@@ -17,8 +17,8 @@ static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratc
     half_w = 320.0f;
     half_h = 240.0f;
     for (i = 0; i < 1; i++) {
-        base_alpha = (w->col[3] * w->w30) / 16384;
-        grow_prog = w->w24;
+        base_alpha = (w->col[3] * w->level_a) / 16384;
+        grow_prog = w->grow_prog;
         if (grow_prog < 0) {
             grow_prog = 0;
         }
@@ -36,7 +36,7 @@ static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratc
         s->screen[3].x = -half_w;
         s->screen[3].y = -half_h;
         s->screen[3].z = -633.0f;
-        grow = (w->f20 * (f32)grow_prog) / 16384.0f;
+        grow = (w->grow * (f32)grow_prog) / 16384.0f;
         y += grow;
         x += grow;
         s->grown[0].x = -x;
@@ -51,6 +51,6 @@ static void fx_kuri_fade_place(FxSlfCtl* unused, FxFadeWork* w, FxKuriFadeScratc
         s->grown[3].x = -x;
         s->grown[3].y = -y;
         s->grown[3].z = -633.0f;
-        s->alpha = base_alpha * w->w38 / 16384;
+        s->alpha = base_alpha * w->level_b / 16384;
     }
 }

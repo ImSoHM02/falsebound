@@ -14,7 +14,7 @@ typedef struct FxWaveHelicesR1Work {
     /* 0x024 */ u8 pad24[0x1C0];
     /* 0x1E4 */ s32 active[16];
     /* 0x224 */ u8 pad224[0x558];
-    /* 0x77C */ Vec pos5d0[16];
+    /* 0x77C */ Vec helix_pos[16];
     /* 0x83C */ s32 n16[16];
     /* 0x87C */ u8 pad87C[0x4];
     /* 0x880 */ s16 mark[16];
@@ -63,7 +63,7 @@ static void fx_wave_helices_r1(void* unused, FxWaveHelicesR1Work* w, FxWaveHelic
     turn_a = spin * w->frame;
     for (e = 0; e < 16; e++) {
         if (w->active[e] == 1) {
-            w->pos5d0[e] = s->rec[e].v34;
+            w->helix_pos[e] = s->rec[e].v34;
             w->mark[e] = 1;
         }
     }
@@ -87,7 +87,7 @@ static void fx_wave_helices_r1(void* unused, FxWaveHelicesR1Work* w, FxWaveHelic
             s->helix[e][k].x = pt_xz * math_sin(ang_b);
             s->helix[e][k].y = pt_y;
             s->helix[e][k].z = pt_xz * math_sin(ang_b + 0x4000);
-            PSVECAdd(&w->pos5d0[e], &s->helix[e][k], &s->helix[e][k]);
+            PSVECAdd(&w->helix_pos[e], &s->helix[e][k], &s->helix[e][k]);
             pt_seed++;
         }
         if (prog < 0x3000) {

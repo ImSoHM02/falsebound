@@ -3,16 +3,16 @@
  * Draws the eight model shells of a model-chain effect (fx_model8_mtx built the matrices): for every model
  * whose progress is in (0, 0x4000) 24 quads, each taking its texture coordinates from the screen copy at the
  * outer grid (fx_quad_screen_uv) and its geometry from the inner grid, in the model's matrix, tinted with
- * the two shell colours. The depth of every quad is the work area's k14. z171's copy binds its own texture
+ * the two shell colours. The depth of every quad is the work area's depth. z171's copy binds its own texture
  * (fx_quad_texture mode 8, w->tex) where the library body takes the screen copy (mode 2).
  */
 typedef struct FxModel8DrawR3Work {
     /* 0x000 */ u8 pad0[0x40];
     /* 0x040 */ GameTexBuf* tex;
     /* 0x044 */ u8 pad44[0x18];
-    /* 0x05C */ f32 k14;
+    /* 0x05C */ f32 depth;
     /* 0x060 */ u8 pad60[0x27F0];
-    /* 0x2850 */ s32 k2460;
+    /* 0x2850 */ s32 tex_mode;
     /* 0x2854 */ Mtx mtx[8];
     /* 0x29D4 */ u8 pad29D4[0x60];
     /* 0x2A34 */ Vec inner[2][25];
@@ -45,7 +45,7 @@ static void fx_model8_draw_r3(void* unused, FxModel8DrawR3Work* w, FxModel8DrawR
     quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     quad.q.hdr.next = NULL;
     prim_set_mtx(&quad.q.hdr, 1);
-    if (w->k2460 == 0) {
+    if (w->tex_mode == 0) {
         fx_quad_texture(&quad.q, w->tex, 8, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     } else {
         fx_quad_texture(&quad.q, w->tex, 8, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
@@ -85,7 +85,7 @@ static void fx_model8_draw_r3(void* unused, FxModel8DrawR3Work* w, FxModel8DrawR
                 pts[2] = w->inner[1][k + 1];
                 pts[3] = w->inner[1][k];
                 math_prim_to_view(pts, w->mtx[i], &quad.q.hdr, depth);
-                gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * w->k14));
+                gfx_submit(&quad.q.hdr, ot, (u32)(4.0f * w->depth));
             }
         }
     }
