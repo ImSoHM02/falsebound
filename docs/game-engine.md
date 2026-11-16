@@ -1613,7 +1613,7 @@ from the two end points as in the funnel, and a centre (+0x44) travels along the
 `16384 * (1 - cos(phase)) / 32768` of its length (phase 0..0x8000, so it eases in and out) with a sideways wobble of `k5C * sin(2 * phase)`;
 the effect stops running when the phase reaches 0x8000. Round the centre: a band of 32 rings that rise and widen with their progress (each
 ring's top edge is the next ring's bottom edge, drawn twice with two texture scrolls), 16 rings of 16 orbs and 10 rings of 10 orbs (centres
-pushed out by `kB4 * kB8 / 16384` in a direction that turns with the progress), 16 cylinders and 160 spark pairs (every odd spark draws its
+pushed out by `shift_dist * shift_scale / 16384` in a direction that turns with the progress), 16 cylinders and 160 spark pairs (every odd spark draws its
 second point 1.5 times as big with another texture). Every ring set starts with its progress counters spread one cycle behind zero
 (`-i * 0x4000 / count`), so the rings appear one after another and then loop. b078 and b106 also start the funnel's second part
 (`fx_fn_init2`/`fx_fn_init2b` at +0x870, restarted at frame 0x37) but never update or draw it: dead work in the original. The modules

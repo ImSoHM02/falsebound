@@ -84,14 +84,14 @@ s32 _unresolved(FxG128Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0 && m->w1210 < 0x10000) {
+    if (w->ctl.frame >= 0 && m->mode < 0x10000) {
         fx_motes256_step(&w->ctl, cmd, (FxMotes256bWork*)m);
     }
     if (w->ctl.frame >= 0x41 && g->mode < 0x10000) {
         fx_grid_step_n1((FxGridTop*)w, cmd, g);
     }
-    if (w->ctl.frame >= 0x19 && m->w1210 < 0xFFFF) {
-        m->w1210 = 0xFFFF;
+    if (w->ctl.frame >= 0x19 && m->mode < 0xFFFF) {
+        m->mode = 0xFFFF;
     }
     if (w->ctl.frame >= 0x6E && g->mode < 0xFFFF) {
         g->mode = 0xFFFF;

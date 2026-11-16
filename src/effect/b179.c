@@ -1438,8 +1438,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         w->k32d8 = 20.0f;
         w->k32dc = 40.0f;
         w->scol[3] = 0x10;
-        if (ctl->frame >= 0 && fade->w1c < 1) {
-            fade->w1c = 1;
+        if (ctl->frame >= 0 && fade->stage < 1) {
+            fade->stage = 1;
         }
     }
     if (w->stage == 0x10000) {

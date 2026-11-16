@@ -57,17 +57,17 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && fade->w1c < 0x10000) {
+    if (ctl->frame >= 0 && fade->stage < 0x10000) {
         fx_kuri_fade_update(ctl, cmd, fade);
     }
     if (ctl->frame >= 0x4A && w->stage < 0x10000) {
         fx_kuri_step(arg, cmd, w);
     }
-    if (ctl->frame >= 0 && fade->w1c < 1) {
-        fade->w1c = 1;
+    if (ctl->frame >= 0 && fade->stage < 1) {
+        fade->stage = 1;
     }
-    if (ctl->frame >= 0xAA && fade->w1c < 0xFFFF) {
-        fade->w1c = 0xFFFF;
+    if (ctl->frame >= 0xAA && fade->stage < 0xFFFF) {
+        fade->stage = 0xFFFF;
     }
     if (ctl->frame >= 0x5A && w->stage < 5) {
         w->stage = 5;
@@ -78,7 +78,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x96 && w->stage < 0xFFFF) {
         w->stage = 0xFFFF;
     }
-    if (w->stage == 0x10000 && fade->w1c == 0x10000) {
+    if (w->stage == 0x10000 && fade->stage == 0x10000) {
         ctl->done = 0x10000;
     }
     ctl->frame++;
