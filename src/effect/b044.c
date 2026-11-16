@@ -73,7 +73,7 @@ s32 _unresolved(B044Work* w, s32 cmd)
     static GXColor c_light = { 0xFF, 0x60, 0x80, 0xFF };
     GfxOT* ot;
     s32 frame;
-    Vec rv;
+    Vec tmp_vec;
     Vec src_front;
     Mtx m;
     GXColor col;
@@ -92,8 +92,8 @@ s32 _unresolved(B044Work* w, s32 cmd)
         memset(w, 0, sizeof(B044Work));
         w->target = effect_get_arg_c();
         w->source = effect_get_arg_b();
-        battle_model_center(w->target, &rv);
-        if (rv.z >= 0.0f) {
+        battle_model_center(w->target, &tmp_vec);
+        if (tmp_vec.z >= 0.0f) {
             w->scale = -1.0f;
         } else {
             w->scale = 1.0f;
@@ -222,14 +222,14 @@ s32 _unresolved(B044Work* w, s32 cmd)
                 w->tails[slot].pos = src_front;
             }
         }
-        rv.y = 0.0f;
-        rv.x = 0.0f;
+        tmp_vec.y = 0.0f;
+        tmp_vec.x = 0.0f;
         if (w->frame == 0x1E) {
-            rv.z = 0.785398185f * w->scale;
+            tmp_vec.z = 0.785398185f * w->scale;
         } else {
-            rv.z = -0.785398185f * w->scale;
+            tmp_vec.z = -0.785398185f * w->scale;
         }
-        math_mtx_euler(m, &rv);
+        math_mtx_euler(m, &tmp_vec);
         for (k = 0; k < 80; k++) {
             slot = fx_find_free_mote(w->motes, 160);
             if (slot >= 0) {

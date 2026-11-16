@@ -52,7 +52,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec a;
     Vec b;
     Vec v;
-    Vec rv;
+    Vec tmp_vec;
     Vec rot;
     GXColor col;
     Vec sv;
@@ -132,8 +132,8 @@ s32 _unresolved(void* arg, s32 cmd)
         dv.x = b.x - a.x;
         a.y = 0.1f;
         dv.z = b.z - a.z;
-        fx_b159_dir(&rv, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
-        math_mtx_euler(m, &rv);
+        fx_b159_dir(&tmp_vec, dv.x * dv.x + dv.z * dv.z, dv.x, dv.z);
+        math_mtx_euler(m, &tmp_vec);
         v.y = 7.0f;
         v.x = v.z = 0.0f;
         PSMTXMultVec(m, &v, &v);

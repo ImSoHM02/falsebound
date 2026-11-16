@@ -55,14 +55,14 @@ typedef struct B041Work {
 /* The rotation that turns the Y axis onto the direction d (about X by its elevation, about Y by its heading). */
 static inline void fx_aim_mtx(Mtx m, Vec* d)
 {
-    Vec rv;
+    Vec tmp_vec;
     f32 len;
 
     len = fx_sqrtf(d->x * d->x + d->z * d->z);
-    rv.x = fx_atan2(len, d->y);
-    rv.y = fx_atan2(d->x, d->z);
-    rv.z = 0.0f;
-    math_mtx_euler(m, &rv);
+    tmp_vec.x = fx_atan2(len, d->y);
+    tmp_vec.y = fx_atan2(d->x, d->z);
+    tmp_vec.z = 0.0f;
+    math_mtx_euler(m, &tmp_vec);
 }
 
 /*

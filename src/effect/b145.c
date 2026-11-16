@@ -68,7 +68,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec va;
     Vec tgt_centre;
     Vec p;
-    Vec rv;
+    Vec tmp_vec;
     Mtx m;
     GXColor col;
     f32 dx;
@@ -146,10 +146,10 @@ s32 _unresolved(void* arg, s32 cmd)
         dx = vb.x - va.x;
         dz = vb.z - va.z;
         len = fx_sqrtf(dx * dx + dz * dz);
-        rv.x = fx_atan2(len, 0.0f);
-        rv.y = fx_atan2(dx, dz);
-        rv.z = 0.0f;
-        math_mtx_euler(m, &rv);
+        tmp_vec.x = fx_atan2(len, 0.0f);
+        tmp_vec.y = fx_atan2(dx, dz);
+        tmp_vec.z = 0.0f;
+        math_mtx_euler(m, &tmp_vec);
         p.z = 0.0f;
         p.y = 0.0f;
         p.x = 0.0f;
