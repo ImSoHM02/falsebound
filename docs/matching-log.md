@@ -1865,3 +1865,23 @@ Process notes taken out of source comments by the readability pass (RD1); the fa
 - done_n of the wave headers (fxwave.h, fxwb137.h, fxwz061.h) and PopupEntry.model_slot (battle_types.h): typed from the access width (`sth` in the init and the update; a plain `lbz`) (RD11).
 - GameState flags at 0xC5 (game.h), the gfx_draw_prim header word (gxstate.h), Model 0x210 (model.h), the scene_def u16 view: evidence is the access instructions (`extrwi`/`rlwimi` per flag, one `rlwimi`/`stb` per member, `lbz`/`stb` inside a byte and `lhz`/`sth` for the straddling field, one `lhz` across both fog bytes) (RD11).
 - Effect module _prolog/_epilog and scene.c's dbg_nop hooks: each a bare `blr` in the retail build (RD11).
+
+## Moved from the handbook (RD32, 2026-11-16)
+
+Process notes taken out of `docs/game-engine.md` when the handbook was cleared of lane ids and dates. The game facts stay there; what is
+below is how they were found.
+
+- `battle_turn_step` phase `0x6D` (after a skill card's effect module) calls `battle_run_summon(side, mon, 0)`. Until 2026-10-21 the C
+  passed the two arguments of the animation-cue and summon steps the other way round; `tools/behav_check.py` found it.
+- `battle_flee_roll`: the C compared the flee roll the other way, which inverted the chance, until 2026-10-25. The branch-free compare
+  has the same instructions in both directions and differs only in which of r0/r4 holds which value; lane G9 found it (see its entry
+  above and `tools/defuse_check.py`).
+- `map_units_move`: the `break` out of the unit loop after `map_unit_arrive`/`map_unit_check_contact` was found on 2026-10-23 when the
+  function matched (lane CU8); the earlier C kept going (hard-functions row of lane CU8).
+- `MapScene.battle_arena` was named `battle_terrain` and `map_base_arena` was named `map_terrain_spark_kind` until lane SL296
+  (`docs/renamed-symbols.md`).
+- The handbook's per-module effect differences came from `tools/behav_check.py` (the copies of one library body, lane B2's soft-hit
+  triage) and from link lanes 7, 11 and 15; the inline-budget measurement for `map_draw_base_list` (N = 6963 once its two
+  `map_heal_affordable` calls are written out) is lane SL190's; the section 8.2 compiler facts carried the ids of the lanes that
+  found them (SL163-SL304, SL175 for the scheduler, SL233/SL237 for argument conversions, SL248/SL251 for the z008 copies, SL268 and
+  SL256 for the coalesce examples); `grep` this log for the lane id to find the full entry.

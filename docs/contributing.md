@@ -21,7 +21,7 @@ to it.
   decomp does. This also covers `asm {}` blocks inside a C function for instructions C cannot produce, such as paired-single math in game
   code; the port needs a C fallback for each. Real `#pragma`s the original source used (for example `#pragma scheduling off` in SDK files)
   are allowed when the code evidence supports them.
-- Original-code stand-ins (2026-10-29): a function whose accepted C forms are exhausted (a retired or parked row in
+- Original-code stand-ins: a function whose accepted C forms are exhausted (a retired or parked row in
   `docs/hard-functions.md`) may be linked in the console build from the original game's own code for that one function, taken from the
   user's disc at build time. Nothing from the disc is committed. The function's C stays in the source as the PC port's only version,
   stays functionally equivalent and checked by the gates, and keeps being measured: progress counts it as not matched. Every stand-in
@@ -43,6 +43,9 @@ to it.
   fakematch or an odd but accepted form may carry one line, `/* Written this way to match the original build; see
   docs/hard-functions.md, <name>. */`, when it has a row there. The decomp names no port files; a `TARGET_PC` block may say
   "PC build: ..." without paths. `tools/readability_check.py` is a gate (0 HIT; known exceptions in `config/readability_known.txt`).
+  The same holds for the reader-facing docs (the handbook `docs/game-engine.md`, `README.md`, this file, `docs/recon.md`,
+  `CREDITS.md`): they describe the game and the project, not the history of the work; the check's default run scans them too
+  (`--docs` for the docs alone, `--no-docs` to skip them). The process record stays in the matching docs.
 - Names proposed while matching go into `docs/proposed-names.md` for a batch rename.
 
 ## PC port rules
@@ -77,7 +80,7 @@ unchanged and the match is checked. Plain `sizeof` replacements that keep the ma
 - The decompilation and the PC port are separate repositories. Nothing here (`src/`, `include/`, `config/`, `configure.py`, `tools/`,
   `docs/`) depends on the port; the port consumes these sources through a submodule pinned to a commit, not the other way round.
   Paths written as `port/...` in older docs and source comments name files of the port repository, whose root was this repository's
-  `port/` folder before the split (2026-11-02).
+  `port/` folder before the split.
 - Prefer hooks and wrappers on the port side over edits to decomp sources. A port-only change that has to live in a decomp source must be
   small, guarded (`#ifdef TARGET_PC`), and keep the decomp build matching.
 - The port's own design decisions (64-bit layout, load-time data conversion, saves, mods) are in the port repository's `CONTRIBUTING.md`.

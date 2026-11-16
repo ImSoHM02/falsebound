@@ -12,12 +12,20 @@ docs/hard-functions.md:
 
     /* Written this way to match the original build; see docs/hard-functions.md, <name>. */
 
+The reader-facing docs (DOC_FILES: the handbook docs/game-engine.md, README.md
+outside its generated progress section, docs/contributing.md, docs/recon.md,
+CREDITS.md) are scanned too, every line, with DOC_PATTERNS: lane ids, dates,
+tool findings ("found by tools/x.py", "our C") and the matching tools'
+vocabulary. Compiler facts (registers, mnemonics, passes) are not flagged
+there: the handbook explains the compiler on purpose. The process-history docs
+(matching-log, hard-functions, effect-notes...) are not scanned.
+
 Known exceptions: config/readability_known.txt, one per line,
     path-glob:pattern-id:reason
 (path relative to the repository root, '/' separators; '#' starts a comment).
 
 Usage:
-    python tools/readability_check.py [--detail] [--skip-effect] [paths...]
+    python tools/readability_check.py [--detail] [--skip-effect] [--docs | --no-docs] [paths...]
     python tools/readability_check.py --selftest
 Exit status 1 when any HIT remains.
 """
@@ -89,6 +97,36 @@ PATTERNS = [
 ]
 COMPILED = [(pid, re.compile(rx, re.I)) for pid, rx in PATTERNS]
 
+# Reader-facing docs: (path, skip-from marker, skip-to marker).
+DOC_FILES = [
+    ("docs/game-engine.md", None, None),
+    ("README.md", "<!-- progress:start -->", "<!-- progress:end -->"),
+    ("docs/contributing.md", None, None),
+    ("docs/recon.md", None, None),
+    ("CREDITS.md", None, None),
+]
+
+# Process talk in prose. "lane" alone is a game word (roads), so only a lane
+# with an id or a kind ("lane SL296", "lane NEWARENA", "link lane 7") counts.
+DOC_PATTERNS = [
+    ("lane-id", r"(?-i:\bSL\d+[a-z]?\b)"),
+    ("lane", r"(?-i:\b[Ll]anes? [A-Z0-9][A-Za-z0-9-]*\b)|"
+     r"\b(?:link|linking|matching|short|polishing|naming) lanes?\b"),
+    ("date", r"\b20\d\d-\d\d-\d\d\b"),
+    ("confidence", r"\bconfidence:"),
+    ("tool-finding",
+     r"\b(?:found|flagged|caught|reported|shown|triage) (?:by|of) (?:the )?`?tools/\w+\.py|"
+     r"\bour (?:C|code|source|version|build)\b"),
+    ("objdiff", r"\bobjdiff\b"),
+    ("fuzzy", r"\bfuzzy\b"),
+    ("permuter", r"\bpermut(?:er|ed|ing)\b"),
+    ("ncperm", r"\bncperm\b"),
+    ("m2c", r"\bm2c\b"),
+    ("stand-in", r"\bstand-?ins?\b"),
+    ("fakematch", r"\bfake-?match\w*"),
+]
+DOC_COMPILED = [(pid, re.compile(rx, re.I)) for pid, rx in DOC_PATTERNS]
+
 ACCEPTED_LINE = re.compile(
     r"^\s*Written this way to match the original build; see\s+"
     r"docs/hard-functions\.md,\s+[A-Za-z_][A-Za-z0-9_]*\.\s*$")
@@ -147,6 +185,26 @@ def scan_text(text):
         for pid, rx in COMPILED:
             if rx.search(part):
                 hits.append((ln, pid, stripped))
+    return hits
+
+
+def scan_doc(text, skip_from=None, skip_to=None):
+    """Return (line, pattern_id, line text) hits for a Markdown doc.
+
+    Lines from skip_from to skip_to (markers included) are not scanned.
+    """
+    hits = []
+    skipping = False
+    for ln, line in enumerate(text.split("\n"), 1):
+        if skip_from and skip_from in line:
+            skipping = True
+        if skipping:
+            if skip_to and skip_to in line:
+                skipping = False
+            continue
+        for pid, rx in DOC_COMPILED:
+            if rx.search(line):
+                hits.append((ln, pid, line.strip()))
     return hits
 
 
@@ -219,7 +277,34 @@ def selftest():
         ("/* found by tools/behav_check.py: our C had them swapped */", {"tool-finding"}),
         ("/* D797C copies them; 0x800D797C and fn_800D797C are fine */", {"bare-address"}),
     ]
+    doc_cases = [
+        ("No map battle selects arena 19 (lane SL296).", {"lane-id", "lane"}),
+        ("**Every place** (lane NEWARENA): all of battle.c.", {"lane"}),
+        ("Effect quirks found by link lane 7.", {"lane"}),
+        ("both sides of lanes about 40 units wide; each lane", set()),
+        ("No lane ids, tools or register talk in comments.", set()),
+        ("The HUD draw keeps logic state too (2026-11-02).", {"date"}),
+        ("(found by `tools/behav_check.py`; our C had them swapped)", {"tool-finding"}),
+        ("predictor `tools/rng_predict.py` decodes them", set()),
+        ("objdiff fuzzy 99.5 after a permuter run", {"objdiff", "fuzzy", "permuter"}),
+        ("listed as a stand-in and a fakematch", {"stand-in", "fakematch"}),
+        ("`divw` does not trap; r3 holds the result", set()),
+        ("COMING IN WINTER 2003", set()),
+    ]
     ok = 0
+    for src, want in doc_cases:
+        got = {pid for _, pid, _ in scan_doc(src)}
+        if got == want:
+            ok += 1
+        else:
+            print(f"FAIL doc: {src!r}: want {sorted(want)}, got {sorted(got)}")
+    # The README's generated progress section is skipped.
+    skipped = scan_doc("a\n<!-- progress:start -->\nobjdiff 2026-11-02\n<!-- progress:end -->\nSL5\n",
+                       "<!-- progress:start -->", "<!-- progress:end -->")
+    if [(ln, pid) for ln, pid, _ in skipped] == [(5, "lane-id")]:
+        ok += 1
+    else:
+        print(f"FAIL doc: progress section skip {skipped}")
     for src, want in cases:
         got = {pid for _, pid, _ in scan_text(src)}
         if got == want:
@@ -232,16 +317,18 @@ def selftest():
         ok += 1
     else:
         print(f"FAIL: line numbers {lines}, want [4]")
-    total = len(cases) + 1
+    total = len(cases) + 1 + len(doc_cases) + 1
     print(f"selftest {ok}/{total}")
     return 0 if ok == total else 1
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("paths", nargs="*", default=["src", "include"])
+    ap.add_argument("paths", nargs="*", help="source paths (default: src include, plus the docs)")
     ap.add_argument("--detail", action="store_true", help="list file:line, pattern and text")
     ap.add_argument("--skip-effect", action="store_true", help="skip src/effect/")
+    ap.add_argument("--docs", action="store_true", help="scan only the reader-facing docs")
+    ap.add_argument("--no-docs", action="store_true", help="do not scan the reader-facing docs")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
     if args.selftest:
@@ -249,7 +336,28 @@ def main():
 
     known = load_known(KNOWN_FILE)
     total = known_n = 0
-    for full in iter_files(args.paths, args.skip_effect):
+    src_paths = args.paths or ([] if args.docs else ["src", "include"])
+    scan_docs = args.docs or (not args.paths and not args.no_docs)
+    if scan_docs:
+        for rel, skip_from, skip_to in DOC_FILES:
+            full = os.path.join(ROOT, rel)
+            if not os.path.exists(full):
+                continue
+            with open(full, encoding="utf-8", errors="replace") as f:
+                text = f.read()
+            hits = []
+            for ln, pid, s in scan_doc(text, skip_from, skip_to):
+                if is_known(known, rel, pid):
+                    known_n += 1
+                else:
+                    hits.append((ln, pid, s))
+            if hits:
+                print(f"{rel}: {len(hits)} HIT")
+                if args.detail:
+                    for ln, pid, s in hits:
+                        print(f"  {rel}:{ln}: [{pid}] {s[:120]}")
+            total += len(hits)
+    for full in iter_files(src_paths, args.skip_effect):
         rel = os.path.relpath(full, ROOT).replace("\\", "/")
         with open(full, encoding="utf-8", errors="replace") as f:
             text = f.read()
