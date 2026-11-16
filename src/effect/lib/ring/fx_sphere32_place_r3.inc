@@ -1,6 +1,6 @@
 /* Same code as fx_sphere32_place, with other field offsets and constants. */
 /*
- * Places the 32 points of a shell round the start point (like fx_sphere64_place): radius kBAC * progress / 16384
+ * Places the 32 points of a shell round the start point (like fx_sphere64_place): radius `radius` * progress / 16384
  * (1.2 times larger on even frames), two angle seeds that advance by fixed steps per point; while w->mode is
  * negative the points lie on one circle instead (the second seed 0, the first the index in 32nds of a turn).
  * The shell's alpha and its two sizes (scaled by the time left) are copied for the draw.
@@ -17,9 +17,9 @@ typedef struct FxSphere32PlaceR3Work {
     /* 0x2F1C */ s32 left;
     /* 0x2F20 */ s32 seed;
     /* 0x2F24 */ u8 pad2F24[0x4];
-    /* 0x2F28 */ f32 k2BA4;
-    /* 0x2F2C */ f32 k2BA8;
-    /* 0x2F30 */ f32 k2BAC;
+    /* 0x2F28 */ f32 size_a;
+    /* 0x2F2C */ f32 size_b;
+    /* 0x2F30 */ f32 radius;
     /* 0x2F34 */ u8 pad2F34[0x12];
     /* 0x2F46 */ u8 alpha;
 } FxSphere32PlaceR3Work;
@@ -52,9 +52,9 @@ static void fx_sphere32_place_r3(void* unused, FxSphere32PlaceR3Work* w, FxSpher
     tilt_seed = w->seed * tilt_seed;
     turn_seed = tilt_seed;
     if (w->frame % 2 != 0) {
-        radius_k = w->k2BAC;
+        radius_k = w->radius;
     } else {
-        radius_k = 1.2f * w->k2BAC;
+        radius_k = 1.2f * w->radius;
     }
     radius = (radius_k * (f32)w->prog) / 16384.0f;
     s->org = w->start;
@@ -74,6 +74,6 @@ static void fx_sphere32_place_r3(void* unused, FxSphere32PlaceR3Work* w, FxSpher
         PSVECAdd(&s->org, &s->pts[i], &s->pts[i]);
     }
     s->alpha = w->alpha;
-    s->size_a = (w->k2BA4 * (f32)w->left) / 16384.0f;
-    s->size_b = (w->k2BA8 * (f32)w->left) / 16384.0f;
+    s->size_a = (w->size_a * (f32)w->left) / 16384.0f;
+    s->size_b = (w->size_b * (f32)w->left) / 16384.0f;
 }

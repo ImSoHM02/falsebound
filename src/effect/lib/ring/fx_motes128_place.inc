@@ -1,8 +1,8 @@
 /*
  * Places the 128 motes of the b004 family's spray: mote i has the progress prog[i] (a mote at 0 restarts at the
  * host source and destination), flies from its start towards its end (the segment scaled by progress / 12288,
- * lifted by a sine of twice the progress), with a wobble around that line (radius kE5C + kE58 * progress /
- * 16384 on two fixed angle steps), a glow size kE64 + progress * (kE60 + wobble) / 16384 and two alphas.
+ * lifted by a sine of twice the progress), with a wobble around that line (radius `wobble_radius` + `wobble_grow` * progress /
+ * 16384 on two fixed angle steps), a glow size `size_base` + progress * (`size_swing` + wobble) / 16384 and two alphas.
  */
 typedef struct FxMotes128Host {
     /* 0x00 */ u8 pad0[0x38];
@@ -13,16 +13,16 @@ typedef struct FxMotes128Host {
 
 typedef struct FxMotes128Work {
     /* 0x000 */ u8 pad0[0x48];
-    /* 0x048 */ f32 k48;
+    /* 0x048 */ f32 lift;
     /* 0x04C */ u8 pad4c[4];
     /* 0x050 */ Vec start[128];
     /* 0x650 */ Vec end[128];
     /* 0xC50 */ s32 prog[128];
     /* 0xE50 */ u8 pade50[8];
-    /* 0xE58 */ f32 kE58;
-    /* 0xE5C */ f32 kE5C;
-    /* 0xE60 */ f32 kE60;
-    /* 0xE64 */ f32 kE64;
+    /* 0xE58 */ f32 wobble_grow;
+    /* 0xE5C */ f32 wobble_radius;
+    /* 0xE60 */ f32 size_swing;
+    /* 0xE64 */ f32 size_base;
     /* 0xE68 */ u8 pade68[0xE77 - 0xE68];
     /* 0xE77 */ u8 amax1;
     /* 0xE78 */ u8 pade78[3];
@@ -38,11 +38,11 @@ typedef struct FxMotes128Scratch {
 
 static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes128Scratch* s)
 {
-    f32 kE64 = w->kE64;
-    f32 kE60 = w->kE60;
-    f32 half = 0.5f * kE64;
-    f32 kE5C = w->kE5C;
-    f32 kE58 = w->kE58;
+    f32 size_base = w->size_base;
+    f32 size_swing = w->size_swing;
+    f32 half = 0.5f * size_base;
+    f32 wobble_radius = w->wobble_radius;
+    f32 wobble_grow = w->wobble_grow;
     s32 i;
     s32 progress;
     f32 radius;
@@ -60,8 +60,8 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
         } else if (progress > 0x4000) {
             progress = 0x4000;
         }
-        radius = kE5C + (kE58 * (f32)progress) / 16384.0f;
-        sag = w->k48 * math_sin(progress * 2);
+        radius = wobble_radius + (wobble_grow * (f32)progress) / 16384.0f;
+        sag = w->lift * math_sin(progress * 2);
         offset.x = radius * math_sin(i * 0x2387);
         offset_y = radius * math_sin(i * 0x6893 + 0x4000);
         offset.z = 0.0f;
@@ -70,7 +70,7 @@ static void fx_motes128_place(FxMotes128Host* host, FxMotes128Work* w, FxMotes12
         s->pts[i].x = (path.x * (f32)progress) / 12288.0f;
         s->pts[i].y = (path.y * (f32)progress) / 12288.0f - sag;
         s->pts[i].z = (path.z * (f32)progress) / 12288.0f;
-        s->size[i] = kE64 + ((f32)progress * (kE60 + (f32)fx_fabs(half * math_sin(i * 0x3268)))) / 16384.0f;
+        s->size[i] = size_base + ((f32)progress * (size_swing + (f32)fx_fabs(half * math_sin(i * 0x3268)))) / 16384.0f;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         PSVECAdd(&offset, &s->pts[i], &s->pts[i]);
         if (progress < 0x3000) {

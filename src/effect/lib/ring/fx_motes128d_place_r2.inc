@@ -1,7 +1,7 @@
 /* Same code as fx_motes128d_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b009 family's cloud: like fx_motes256_place, but a mote that restarts takes the one
- * source point of the work area, the glow size has a base (k2F2C + sin(progress) * (k2F30 + k2F34 * sin(seed))) and
+ * source point of the work area, the glow size has a base (size_base + sin(progress) * (size_swing + size_wobble * sin(seed))) and
  * the angle seeds advance by one step per mote.
  */
 typedef struct FxMotes128dPlaceR2Work {
@@ -13,12 +13,12 @@ typedef struct FxMotes128dPlaceR2Work {
     /* 0x1080 */ Vec start[128];
     /* 0x1680 */ s32 prog[128];
     /* 0x1880 */ u8 pad1880[0x100];
-    /* 0x1980 */ f32 k2F14;
+    /* 0x1980 */ f32 flicker;
     /* 0x1984 */ u8 pad1984[0x10];
-    /* 0x1994 */ f32 k2F28;
-    /* 0x1998 */ f32 k2F2C;
-    /* 0x199C */ f32 k2F30;
-    /* 0x19A0 */ f32 k2F34;
+    /* 0x1994 */ f32 radius;
+    /* 0x1998 */ f32 size_base;
+    /* 0x199C */ f32 size_swing;
+    /* 0x19A0 */ f32 size_wobble;
     /* 0x19A4 */ u8 pad19A4[0x3];
     /* 0x19A7 */ u8 amax;
 } FxMotes128dPlaceR2Work;
@@ -52,14 +52,14 @@ static void fx_motes128d_place_r2(void* unused, FxMotes128dPlaceR2Work* w, FxMot
             progress = 0;
             w->start[i] = w->src;
         }
-        tmp = w->k2F28 * math_sin(progress);
+        tmp = w->radius * math_sin(progress);
         lift = tmp * math_sin(tilt_seed + 0x4000);
         flat = tmp * math_sin(tilt_seed);
-        glow_span = w->k2F34 * math_sin(size_seed);
-        glow_span = w->k2F30 + glow_span;
+        glow_span = w->size_wobble * math_sin(size_seed);
+        glow_span = w->size_swing + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
-        s->size[i] = w->k2F2C + tmp;
+        s->size[i] = w->size_base + tmp;
         s->pts[i].x = flat * math_sin(turn_seed);
         s->pts[i].y = lift;
         s->pts[i].z = flat * math_sin(turn_seed + 0x4000);
@@ -69,7 +69,7 @@ static void fx_motes128d_place_r2(void* unused, FxMotes128dPlaceR2Work* w, FxMot
         } else {
             s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
-        if (w->k2F14 != zero) {
+        if (w->flicker != zero) {
             if (w->frame % 2 != 0) {
                 s->size[i] *= 1.4f;
             }

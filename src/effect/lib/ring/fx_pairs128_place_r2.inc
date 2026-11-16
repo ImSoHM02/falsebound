@@ -1,10 +1,10 @@
 /* Same code as fx_pairs128_place, with other field offsets and constants. */
 /*
  * Places the 128 spark pairs of the b001 family's burst: spark i has the progress prog[i] (a spark at 0 restarts
- * at the work area's source point); its two points are on a sphere round the start (radius k26E4 * progress /
+ * at the work area's source point); its two points are on a sphere round the start (radius `radius` * progress /
  * 16384, the second point 0xD00 of progress behind the first) on two angle seeds that advance by fixed steps per
- * spark, the glow size is k26E8 + sin(progress) * (k26EC + k26F0 * sin(seed)) and the alpha fades over the second
- * half (halved on odd frames while k26D0 is set).
+ * spark, the glow size is size_base + sin(progress) * (size_swing + size_wobble * sin(seed)) and the alpha fades over the second
+ * half (halved on odd frames while flicker is set).
  */
 typedef struct FxPairs128PlaceR2Work {
     /* 0x000 */ u8 pad0[0x74];
@@ -15,12 +15,12 @@ typedef struct FxPairs128PlaceR2Work {
     /* 0x1550 */ Vec start[128];
     /* 0x1B50 */ s32 prog[128];
     /* 0x1D50 */ u8 pad1D50[0x100];
-    /* 0x1E50 */ f32 k26D0;
+    /* 0x1E50 */ f32 flicker;
     /* 0x1E54 */ u8 pad1E54[0x10];
-    /* 0x1E64 */ f32 k26E4;
-    /* 0x1E68 */ f32 k26E8;
-    /* 0x1E6C */ f32 k26EC;
-    /* 0x1E70 */ f32 k26F0;
+    /* 0x1E64 */ f32 radius;
+    /* 0x1E68 */ f32 size_base;
+    /* 0x1E6C */ f32 size_swing;
+    /* 0x1E70 */ f32 size_wobble;
     /* 0x1E74 */ u8 pad1E74[0x3];
     /* 0x1E77 */ u8 amax;
 } FxPairs128PlaceR2Work;
@@ -55,14 +55,14 @@ static void fx_pairs128_place_r2(void* unused, FxPairs128PlaceR2Work* w, FxPairs
             progress = 0;
             w->start[i] = w->src;
         }
-        glow_span = w->k26F0 * math_sin(size_seed);
-        glow_span = w->k26EC + glow_span;
+        glow_span = w->size_wobble * math_sin(size_seed);
+        glow_span = w->size_swing + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
         trail_prog = progress;
-        s->size[i] = w->k26E8 + tmp;
+        s->size[i] = w->size_base + tmp;
         for (k = 0; k < 2; k++, trail_prog -= 0xD00) {
-            tmp = (w->k26E4 * (f32)trail_prog) / 16384.0f;
+            tmp = (w->radius * (f32)trail_prog) / 16384.0f;
             if (trail_prog < 0) {
                 trail_prog = 0;
             } else if (trail_prog > 0x4000) {
@@ -80,7 +80,7 @@ static void fx_pairs128_place_r2(void* unused, FxPairs128PlaceR2Work* w, FxPairs
         } else {
             s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
-        if (w->k26D0 != zero) {
+        if (w->flicker != zero) {
             if (w->frame % 2 != 0) {
                 s->alpha[i] *= 0.5f;
             }

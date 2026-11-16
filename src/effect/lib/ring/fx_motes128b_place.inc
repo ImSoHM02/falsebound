@@ -1,7 +1,7 @@
 /*
  * Places the 128 motes of the b001 family's burst: mote i has the progress prog[i] (clamped to 0..0x4000); the
- * point is on a sphere around the work-area origin (radius k2A18 * sin(progress), two angle seeds advancing by
- * fixed steps per mote), the glow size is k2A1C + (k2A20 + k2A24 * sin(seed)) * sin(progress), and the two alphas
+ * point is on a sphere around the work-area origin (radius `radius` * sin(progress), two angle seeds advancing by
+ * fixed steps per mote), the glow size is size_base + (size_swing + size_wobble * sin(seed)) * sin(progress), and the two alphas
  * fade in and out over the progress.
  */
 typedef struct FxMotes128bWork {
@@ -10,10 +10,10 @@ typedef struct FxMotes128bWork {
     /* 0x0094 */ u8 pad94[0x2708 - 0x94];
     /* 0x2708 */ s32 prog[128];
     /* 0x2908 */ u8 pad2908[0x2A18 - 0x2908];
-    /* 0x2A18 */ f32 k2A18;
-    /* 0x2A1C */ f32 k2A1C;
-    /* 0x2A20 */ f32 k2A20;
-    /* 0x2A24 */ f32 k2A24;
+    /* 0x2A18 */ f32 radius;
+    /* 0x2A1C */ f32 size_base;
+    /* 0x2A20 */ f32 size_swing;
+    /* 0x2A24 */ f32 size_wobble;
     /* 0x2A28 */ u8 pad2a28[3];
     /* 0x2A2B */ u8 amax1;
     /* 0x2A2C */ u8 pad2a2c[3];
@@ -48,14 +48,14 @@ static void fx_motes128b_place(void* unused, FxMotes128bWork* w, FxMotes128bScra
         } else if (progress <= 0) {
             progress = 0;
         }
-        tmp = w->k2A18 * math_sin(progress);
+        tmp = w->radius * math_sin(progress);
         lift = tmp * math_sin(tilt_seed + 0x4000);
         flat = tmp * math_sin(tilt_seed);
-        glow_span = w->k2A24 * math_sin(size_seed);
-        glow_span = w->k2A20 + glow_span;
+        glow_span = w->size_wobble * math_sin(size_seed);
+        glow_span = w->size_swing + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
-        s->size[i] = w->k2A1C + tmp;
+        s->size[i] = w->size_base + tmp;
         s->pts[i].x = flat * math_sin(turn_seed);
         s->pts[i].y = lift;
         s->pts[i].z = flat * math_sin(turn_seed + 0x4000);

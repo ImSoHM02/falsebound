@@ -8,11 +8,11 @@ typedef struct FxRings2x2bPlaceN2Work {
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x428];
     /* 0x44C */ Vec org[2];
-    /* 0x464 */ f32 ka[2];
-    /* 0x46C */ f32 k3F4;
+    /* 0x464 */ f32 radius[2];
+    /* 0x46C */ f32 outer_scale;
     /* 0x470 */ s32 odd_base;
     /* 0x474 */ f32 odd_mul;
-    /* 0x478 */ s32 kb[2];
+    /* 0x478 */ s32 grow[2];
 } FxRings2x2bPlaceN2Work;
 
 typedef struct FxRings2x2bPlaceN2Scratch {
@@ -44,10 +44,10 @@ static void fx_rings2x2b_place_n2(void* unused, FxRings2x2bPlaceN2Work* w, FxRin
         } else {
             w->org[i] = s->p1;
         }
-        radius = (w->ka[i] * (f32)w->kb[i]) / 16384.0f;
+        radius = (w->radius[i] * (f32)w->grow[i]) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius = radius * w->k3F4;
+                radius = radius * w->outer_scale;
                 s->rad[i] = radius;
             }
             radius = radius * mul;
