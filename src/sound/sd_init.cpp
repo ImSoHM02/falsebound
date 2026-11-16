@@ -4,12 +4,10 @@
 // order (-inline deferred,auto emits functions in reverse source order).
 #include <sound/driver_internal.h>
 
-/*
- * Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, each list ends with -1.
- * sd_script_run walks them (11 commands; its jump table has 35 entries because it spans the values -1 to 33, see
- * sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
- * low bits of an event id to its list.
- */
+// Sound-effect scripts (.data 0x8018D168-0x8018E230): one list of s32 command words per sound id, each list ends with -1.
+// sd_script_run walks them (11 commands; its jump table has 35 entries because it spans the values -1 to 33, see
+// sd_stream.cpp); sd_evt_empty is the empty list. sd_event_scripts maps the
+// low bits of an event id to its list.
 s32 sd_evt_empty[1] = { -1 };
 s32 sd_evt_1000[7] = { 16, 63, 0, 500, 0, 3, -1 };
 s32 sd_evt_1036[7] = { 16, 48, 0, 2000, 0, 3, -1 };
@@ -134,7 +132,7 @@ s32 sd_evt_1031[17] = { 1, 48, 2, 76, 4, 1000, 0, 0, 127, 2, 77, 5, 1000, 0, 0, 
 s32 sd_evt_1032[17] = { 1, 48, 2, 78, 4, 1000, 0, 0, 127, 2, 79, 5, 1000, 0, 0, 127, -1 };
 s32 sd_evt_1033[17] = { 1, 48, 2, 80, 4, 1000, 0, 0, 127, 2, 81, 5, 1000, 0, 0, 127, -1 };
 s32 sd_evt_103F[17] = { 1, 48, 2, 82, 4, 1000, 0, 0, 127, 2, 83, 5, 1000, 0, 0, 127, -1 };
-/* The sound-effect script table: one list per sound id (low bits of the event id), 0 ends the table. */
+// The sound-effect script table: one list per sound id (low bits of the event id), 0 ends the table.
 s32* sd_event_scripts[70] = {
     sd_evt_1000, sd_evt_1001, sd_evt_1002, sd_evt_1003,
     sd_evt_1004, sd_evt_1005, sd_evt_1006, sd_evt_1007,
@@ -156,9 +154,9 @@ s32* sd_event_scripts[70] = {
     sd_evt_1044, 0,
 };
 
-/* .bss in address order (this unit defines them, every other unit reaches them through the names): the str.pac header, the
-   pointers to the DVD read buffer and to the driver state (g_sd), the DVD read buffer (32 byte aligned for DVD reads), the
-   0x32A28 byte driver state SndState and the grp.pac header. */
+// .bss in address order (this unit defines them, every other unit reaches them through the names): the str.pac header, the
+// pointers to the DVD read buffer and to the driver state (g_sd), the DVD read buffer (32 byte aligned for DVD reads), the
+// 0x32A28 byte driver state SndState and the grp.pac header.
 u8 sd_str_header[0x160] __attribute__((aligned(32)));        /* str.pac header */
 u8* g_sd_stream_buf;
 SndState* g_sd;
@@ -221,8 +219,8 @@ int sd_init(void)
         g_sd->req[i].key = -1;
     }
     g_sd->aram_chunk = ARGetBaseAddress();
-    /* PC: ARStartDMA takes the main-memory address as u32 (SDK and Aurora), so a host pointer truncates here;
-       the audio backend replaces this call or widens the parameter. */
+    // PC: ARStartDMA takes the main-memory address as u32 (SDK and Aurora), so a host pointer truncates here;
+    // the audio backend replaces this call or widens the parameter.
     ARStartDMA(0, (uintptr_t)(g_sd_stream_buf + 0x40040), g_sd->aram_chunk, 0x640);
     if (OSGetSoundMode() == 1) {
         g_sd->stereo = 1;

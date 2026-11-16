@@ -8,7 +8,7 @@ extern u8* g_sd_stream_buf;   /* the 0x80040 byte DVD read buffer (data starts a
 extern u8 sd_str_header[];  /* the str.pac header (0x160 bytes), defined by the init unit */
 extern u32 sd_grp_header[]; /* the grp.pac header (0x300 bytes), defined by the init unit */
 
-/* Volume curve: 128 entries, 0 to 0x400 (about 0.5 dB steps near the top). */
+// Volume curve: 128 entries, 0 to 0x400 (about 0.5 dB steps near the top).
 u16 sd_volume_table[128] = {
     0x0000, 0x0001, 0x0001, 0x0001, 0x0002, 0x0002, 0x0003, 0x0004,
     0x0005, 0x0006, 0x0008, 0x0009, 0x000B, 0x000C, 0x000E, 0x0010,
@@ -28,7 +28,7 @@ u16 sd_volume_table[128] = {
     0x0393, 0x03A2, 0x03B2, 0x03C1, 0x03D1, 0x03E0, 0x03F0, 0x0400,
 };
 
-/* State of the bank load machine (sd_bank_loader_step), 0x50 bytes of .bss (only this unit touches it). */
+// State of the bank load machine (sd_bank_loader_step), 0x50 bytes of .bss (only this unit touches it).
 typedef struct SndLoadState {
     u8 pad00[0x2C];
     s32 chunk;          /* 0x2C: bytes of the read in flight */
@@ -48,7 +48,7 @@ extern "C" {
 void sd_memset(u8* p, int v, int n);
 void sd_memcpy(u8* d, u8* s, int n);
 
-/* The DVD states that stop the state machines (fatal error, no disc, cover open, wrong disc, retry). */
+// The DVD states that stop the state machines (fatal error, no disc, cover open, wrong disc, retry).
 static int snd_dvd_ready(DVDCommandBlock* cb)
 {
     switch (DVDGetCommandBlockStatus(cb)) {

@@ -4,7 +4,7 @@
 // order).
 #include <sound/driver_internal.h>
 
-/* One reverb preset (0x18 bytes): the fields go to the AXFX reverb g_sd->reverb. */
+// One reverb preset (0x18 bytes): the fields go to the AXFX reverb g_sd->reverb.
 typedef struct SndReverbPreset {
     u32 disable;     /* tempDisableFX */
     f32 time;
@@ -19,12 +19,10 @@ SndReverbPreset sd_reverb_presets[2] = {
     { 0, 3.0f, 0.1f, 0.5f, 0.5f, 0.5f },
 };
 
-/*
- * Sequence data: u16 header (key), u16 probability of the first entry, then per entry five u16 (sound id 0x9nbb,
- * volume min, volume max, pan min, pan max) followed by the probability of the next entry; 0xFFFF ends the list.
- * sd_seq_by_cmd is indexed by the low 12 bits of the command for sd_seq_start and sd_seq_by_id by the sequence id
- * stored in the slot (each table has a single entry in this game).
- */
+// Sequence data: u16 header (key), u16 probability of the first entry, then per entry five u16 (sound id 0x9nbb,
+// volume min, volume max, pan min, pan max) followed by the probability of the next entry; 0xFFFF ends the list.
+// sd_seq_by_cmd is indexed by the low 12 bits of the command for sd_seq_start and sd_seq_by_id by the sequence id
+// stored in the slot (each table has a single entry in this game).
 u16 sd_seq_0[4] = { 0x0000, 0x0064, 0xFFFF, 0x0000 };
 u16 sd_seq_empty[2] = { 0x0000, 0xFFFF };
 u16* sd_seq_by_cmd[1] = { sd_seq_0 };
@@ -32,21 +30,19 @@ u16* sd_seq_by_id[1] = { sd_seq_empty };
 
 extern "C" {
 
-/* Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like sd_play_a). */
+// Play sound `slot` of group `group` as a one-shot of a sequence (volume class A, like sd_play_a).
 static inline int snd_seq_play(int group, int slot, int key, u16 id, u16 vol, u16 pan)
 {
     int v;
 
-    /* the group's volume: the master volume through fade curve 0, then through fade curve 1 */
+    // the group's volume: the master volume through fade curve 0, then through fade curve 1
     v = sd_volume_curve(g_sd->group[group].fade[1].cur) *
         ((g_sd->volume_a * 0x3FFF) / 127 * sd_volume_curve(g_sd->group[group].fade[0].cur) / 1024) / 1024;
     return sd_play_check(group, slot, SND_VF_GROUP_PLAY | SND_VF_GROUP | SND_VF_VOL_A, key, id, v, vol, pan);
 }
 
-/*
- * Run the entries of a sequence: `p` points at the probability of the first entry. Each entry whose probability hits
- * plays at once; returns 0 when an entry is not a 0x9nbb sound or fails to play, 1 at the 0xFFFF end.
- */
+// Run the entries of a sequence: `p` points at the probability of the first entry. Each entry whose probability hits
+// plays at once; returns 0 when an entry is not a 0x9nbb sound or fails to play, 1 at the 0xFFFF end.
 static inline int snd_seq_run(u16* p, int key)
 {
     u16 prob;
@@ -84,11 +80,9 @@ static inline int snd_seq_run(u16* p, int key)
     return 1;
 }
 
-/*
- * Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
- * the entries whose probability hits.
- * Written this way to match the original build; see docs/hard-functions.md, snd_seq_begin.
- */
+// Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
+// the entries whose probability hits.
+// Written this way to match the original build; see docs/hard-functions.md, snd_seq_begin.
 static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 {
     s32 time;
@@ -196,8 +190,8 @@ int sd_seq_step(void)
         return 1;
     }
     for (i = 0; i < 4; i++) {
-        /* the slot's sequence id, read through the slot address.
-           Written this way to match the original build; see docs/hard-functions.md, sd_seq_step. */
+        // the slot's sequence id, read through the slot address.
+        // Written this way to match the original build; see docs/hard-functions.md, sd_seq_step.
         if (*(u16*)&g_sd->f32A08[i] != 0) {
             p = sd_seq_by_id[g_sd->f32A08[i].id & 0xFFF];
             snd_seq_run(p + 1, p[0]);
