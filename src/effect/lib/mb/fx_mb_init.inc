@@ -29,8 +29,8 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     w->n54 = 0x800;
     w->f58 = 24.0f;
     w->f5c = 16.0f;
-    w->t7c = 0;
-    w->r80 = 0x400;
+    w->beam_prog = 0;
+    w->beam_rate = 0x400;
     w->f6c = 2.0f;
     w->f70 = 2.0f;
     w->f70 = 2.0f;
@@ -45,18 +45,18 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     w->n74 = 0x800;
     w->f78 = 1.05f;
     w->mode = 0;
-    w->tc0 = 0x4000;
-    w->rc4 = 0x200;
-    w->tc8 = 0;
-    w->rcc = 0x200;
-    w->s21d0 = 0;
-    w->m21d4 = 0x6000;
-    w->r21d8 = 0x150;
-    w->f21dc = 24.0f;
-    w->f21e0 = 22.0f;
-    w->s21e4 = 0x4000;
-    w->m21e8 = 0x4000;
-    w->r21ec = 0x400;
+    w->band_prog = 0x4000;
+    w->band_rate = 0x200;
+    w->shell_fade = 0;
+    w->shell_fade_rate = 0x200;
+    w->shell_wobble = 0;
+    w->shell_wobble_max = 0x6000;
+    w->shell_wobble_rate = 0x150;
+    w->shell_r = 24.0f;
+    w->shell_tex_r = 22.0f;
+    w->shell_grow = 0x4000;
+    w->shell_grow_max = 0x4000;
+    w->shell_grow_rate = 0x400;
     w->shell_col[0] = 0xFF;
     w->shell_col[1] = 0x80;
     w->shell_col[2] = 0xFF;
@@ -69,12 +69,12 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
             w->ramp[k] = shell_a - (shell_a * (k - 8)) / 8;
         }
     }
-    w->n240c = 0x300;
+    w->stream_step = 0x300;
     for (i = 0; i < 64; i++) {
         w->p64[i] = ((s32)(i * -16384)) / 64;
         w->l64[i] = 0;
     }
-    w->r2408 = 0x480;
+    w->stream_rate = 0x480;
     w->f2410 = 60.0f;
     w->f2414 = 0.5f;
     w->c2418[0] = 0x80;
@@ -87,15 +87,15 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     }
     w->w241c = 1;
     w->f2720 = 0.0f;
-    w->s2724 = 0;
+    w->swarm_flag = 0;
     w->b2758 = 0x50;
     w->b2759 = 0;
     w->b275a = 0x50;
     w->light_max = 0xA;
     w->light = 0xA;
     w->light_rate = 1;
-    w->r2728 = 0x200;
-    w->r272c = 0;
+    w->swarm_rate = 0x200;
+    w->swarm_step = 0;
     w->n2730 = 0x152;
     w->n2734 = 0;
     w->f2738 = 40.0f;
@@ -103,7 +103,7 @@ static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     w->f2744 = 6.0f;
     w->f2748 = 2.0f;
     w->f2754 = 1.0f;
-    w->f273c = 4.0f;
+    w->band_bob = 4.0f;
     w->s274c = 0;
     w->r2750 = 0x680;
     w->f2764 = 64.0f;

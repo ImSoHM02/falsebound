@@ -28,8 +28,8 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     w->nD0 = 0x800;
     w->fD4 = 24.0f;
     w->fD8 = 16.0f;
-    w->tF8 = 0;
-    w->rFC = 0x200;
+    w->beam_prog = 0;
+    w->beam_rate = 0x200;
     w->fE8 = 2.0f;
     w->fEC = 2.0f;
     w->fEC = 2.0f;
@@ -44,18 +44,18 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     w->nF0 = 0xAAA;
     w->fF4 = 1.05f;
     w->mode = 0;
-    w->tc0 = 0x500;
-    w->rc4 = 0x200;
-    w->tc8 = 0;
-    w->rcc = 0x200;
-    w->s21d0 = 0;
-    w->m21d4 = 0x6000;
-    w->r21d8 = 0x180;
-    w->f21dc = 30.0f;
-    w->f21e0 = 30.0f;
-    w->s21e4 = 0x4000;
-    w->m21e8 = 0x4000;
-    w->r21ec = 0x400;
+    w->band_prog = 0x500;
+    w->band_rate = 0x200;
+    w->shell_fade = 0;
+    w->shell_fade_rate = 0x200;
+    w->shell_wobble = 0;
+    w->shell_wobble_max = 0x6000;
+    w->shell_wobble_rate = 0x180;
+    w->shell_r = 30.0f;
+    w->shell_tex_r = 30.0f;
+    w->shell_grow = 0x4000;
+    w->shell_grow_max = 0x4000;
+    w->shell_grow_rate = 0x400;
     w->shell_col[0] = 0xA0;
     w->shell_col[1] = 0x80;
     w->shell_col[2] = 0xFF;
@@ -68,12 +68,12 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
             w->ramp[k] = shell_a - (shell_a * k) / 8;
         }
     }
-    w->n240c = 0x300;
+    w->stream_step = 0x300;
     for (i = 0; i < 40; i++) {
         w->p40[i] = ((s32)(i * -16384)) / 40;
         w->l40[i] = 0;
     }
-    w->r2408 = 0x480;
+    w->stream_rate = 0x480;
     w->f2410 = 60.0f;
     w->f2414 = 0.5f;
     w->c2418[0] = 0x80;
@@ -86,15 +86,15 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     }
     w->w241c = 1;
     w->f2720 = 0.0f;
-    w->s2724 = 0;
+    w->swarm_flag = 0;
     w->b2758 = 0x60;
     w->b2759 = 0x20;
     w->b275a = 0x80;
     w->light_max = 0x20;
     w->light = 0x20;
     w->light_rate = 1;
-    w->r2728 = 0x100;
-    w->r272c = 0;
+    w->swarm_rate = 0x100;
+    w->swarm_step = 0;
     w->n2730 = 0x152;
     w->n2734 = 0;
     w->f2738 = 32.0f;
@@ -102,7 +102,7 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     w->f2744 = 12.0f;
     w->f2748 = 4.0f;
     w->f2754 = 1.0f;
-    w->f273c = 4.0f;
+    w->band_bob = 4.0f;
     w->s274c = 0;
     w->r2750 = 0x680;
     w->f2764 = 64.0f;

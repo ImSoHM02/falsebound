@@ -33,10 +33,10 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->view);
-    step_x = (w->dir.x * (f32)w->tc0) / 16384.0f;
+    step_x = (w->dir.x * (f32)w->band_prog) / 16384.0f;
     scratch.pos.x = w->a.x + step_x;
-    scratch.pos.y = w->a.y + ((w->dir.y * (f32)w->tc0) / 16384.0f) + w->f273c * math_sin(w->tc0 * 4);
-    scratch.pos.z = w->a.z + ((w->dir.z * (f32)w->tc0) / 16384.0f);
+    scratch.pos.y = w->a.y + ((w->dir.y * (f32)w->band_prog) / 16384.0f) + w->band_bob * math_sin(w->band_prog * 4);
+    scratch.pos.z = w->a.z + ((w->dir.z * (f32)w->band_prog) / 16384.0f);
     fx_band2b_place(ctl, (struct FxBand2bWork*)w, (struct FxBand2bScratch*)&scratch);
     fx_orbit64b_place_r3(ctl, (struct FxOrbit64bPlaceR3Work*)w, (struct FxOrbit64bPlaceR3Scratch*)&scratch);
     fx_mb_place(ctl, w, &scratch);
@@ -68,16 +68,16 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
             w->s274c += w->r2750;
         }
         if (w->stage >= 3) {
-            w->tc0 += w->rc4;
-            if (w->tc0 >= 0x4000) {
-                w->tc0 = 0x4000;
+            w->band_prog += w->band_rate;
+            if (w->band_prog >= 0x4000) {
+                w->band_prog = 0x4000;
             }
         }
         for (i = 0; i < 128; i++) {
-            if (w->s2724 != 0 && w->p128[i] < 0) {
+            if (w->swarm_flag != 0 && w->p128[i] < 0) {
                 w->p128[i] = 0x4000;
             } else if (w->stage < 2) {
-                w->p128[i] = w->r2728 + w->r272c * w->frame + w->p128[i];
+                w->p128[i] = w->swarm_rate + w->swarm_step * w->frame + w->p128[i];
             }
             if (w->stage < 1) {
                 if (w->p128[i] >= 0x4000) {
@@ -94,47 +94,47 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
         /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
-                w->t7c += w->r80;
-                if (w->t7c >= 0x4000) {
-                    w->t7c = 0x4000;
+                w->beam_prog += w->beam_rate;
+                if (w->beam_prog >= 0x4000) {
+                    w->beam_prog = 0x4000;
                 }
                 if (w->stage >= 5) {
-                    w->t7c = 0x8000;
+                    w->beam_prog = 0x8000;
                 }
             } else {
-                w->t7c -= w->r80 * 2;
-                if (w->t7c < 0) {
-                    w->t7c = i;
+                w->beam_prog -= w->beam_rate * 2;
+                if (w->beam_prog < 0) {
+                    w->beam_prog = i;
                 }
             }
         }
     }
     if (w->stage >= 5) {
         if (w->stage >= 6) {
-            w->s21d0 += w->r21d8;
-            if (w->m21d4 <= w->s21d0) {
-                w->s21d0 = w->m21d4;
+            w->shell_wobble += w->shell_wobble_rate;
+            if (w->shell_wobble_max <= w->shell_wobble) {
+                w->shell_wobble = w->shell_wobble_max;
             }
         }
-        w->s21e4 += w->r21ec;
-        if (w->m21e8 <= w->s21e4) {
-            w->s21e4 = w->m21e8;
+        w->shell_grow += w->shell_grow_rate;
+        if (w->shell_grow_max <= w->shell_grow) {
+            w->shell_grow = w->shell_grow_max;
         }
         if (w->stage < 0xFFFF) {
-            w->tc8 += w->rcc * 2;
-            if (w->tc8 >= 0x4000) {
-                w->tc8 = 0x4000;
+            w->shell_fade += w->shell_fade_rate * 2;
+            if (w->shell_fade >= 0x4000) {
+                w->shell_fade = 0x4000;
             }
         } else {
-            w->tc8 -= w->rcc;
-            if (w->tc8 <= 0) {
-                w->tc8 = 0;
+            w->shell_fade -= w->shell_fade_rate;
+            if (w->shell_fade <= 0) {
+                w->shell_fade = 0;
             }
         }
     }
     if (w->stage >= 5) {
         for (i = 0; i < 64; i++) {
-            w->p64[i] += w->r2408;
+            w->p64[i] += w->stream_rate;
             if (w->p64[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
                     w->p64[i] -= 0x4000;

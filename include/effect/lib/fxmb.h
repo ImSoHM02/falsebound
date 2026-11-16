@@ -32,35 +32,35 @@ typedef struct FxMbWork {
     /* 0x0070 */ f32 f70;
     /* 0x0074 */ s32 n74;
     /* 0x0078 */ f32 f78;
-    /* 0x007C */ s32 t7c;          /* end progress of the beam */
-    /* 0x0080 */ s32 r80;          /* its rate */
+    /* 0x007C */ s32 beam_prog;          /* end progress of the beam */
+    /* 0x0080 */ s32 beam_rate;          /* its rate */
     /* 0x0084 */ u8 col84[4];
     /* 0x0088 */ u8 col88[4];
     /* 0x008C */ s32 mode;        /* non-zero: the shell uses the additive blend */
     /* 0x0090 */ Mtx view;         /* the controller's full matrix of this frame */
-    /* 0x00C0 */ s32 tc0;          /* progress of the first band */
-    /* 0x00C4 */ s32 rc4;
-    /* 0x00C8 */ s32 tc8;          /* fade of the shell */
-    /* 0x00CC */ s32 rcc;
+    /* 0x00C0 */ s32 band_prog;          /* progress of the first band */
+    /* 0x00C4 */ s32 band_rate;
+    /* 0x00C8 */ s32 shell_fade;          /* fade of the shell */
+    /* 0x00CC */ s32 shell_fade_rate;
     /* 0x00D0 */ f32 ta[16][33];   /* the shell's ring points: x of the outer edge, y, x of the inner edge, y */
     /* 0x0910 */ f32 tb[16][33];
     /* 0x1150 */ f32 tc[16][33];
     /* 0x1990 */ f32 td[16][33];
-    /* 0x21D0 */ s32 s21d0;        /* wobble phase of the shell */
-    /* 0x21D4 */ s32 m21d4;
-    /* 0x21D8 */ s32 r21d8;
-    /* 0x21DC */ f32 f21dc;        /* radius of the shell at progress 1 */
-    /* 0x21E0 */ f32 f21e0;
-    /* 0x21E4 */ s32 s21e4;        /* growth of the shell */
-    /* 0x21E8 */ s32 m21e8;
-    /* 0x21EC */ s32 r21ec;
+    /* 0x21D0 */ s32 shell_wobble;        /* wobble phase of the shell */
+    /* 0x21D4 */ s32 shell_wobble_max;
+    /* 0x21D8 */ s32 shell_wobble_rate;
+    /* 0x21DC */ f32 shell_r;        /* radius of the shell at progress 1 */
+    /* 0x21E0 */ f32 shell_tex_r;
+    /* 0x21E4 */ s32 shell_grow;        /* growth of the shell */
+    /* 0x21E8 */ s32 shell_grow_max;
+    /* 0x21EC */ s32 shell_grow_rate;
     /* 0x21F0 */ u8 shell_col[4];  /* the fourth byte is the largest alpha */
     /* 0x21F4 */ u8 ramp[17];      /* alpha of the 16 rings (and the one that closes them) */
     /* 0x2205 */ u8 pad2205[3];
     /* 0x2208 */ s32 p64[64];
     /* 0x2308 */ s32 l64[64];
-    /* 0x2408 */ s32 r2408;
-    /* 0x240C */ s32 n240c;
+    /* 0x2408 */ s32 stream_rate;
+    /* 0x240C */ s32 stream_step;
     /* 0x2410 */ f32 f2410;
     /* 0x2414 */ f32 f2414;
     /* 0x2418 */ u8 c2418[4];
@@ -68,13 +68,13 @@ typedef struct FxMbWork {
     /* 0x2420 */ s32 p128[128];
     /* 0x2620 */ s16 l128[128];
     /* 0x2720 */ f32 f2720;
-    /* 0x2724 */ s32 s2724;
-    /* 0x2728 */ s32 r2728;
-    /* 0x272C */ s32 r272c;
+    /* 0x2724 */ s32 swarm_flag;
+    /* 0x2728 */ s32 swarm_rate;
+    /* 0x272C */ s32 swarm_step;
     /* 0x2730 */ s32 n2730;
     /* 0x2734 */ s32 n2734;
     /* 0x2738 */ f32 f2738;
-    /* 0x273C */ f32 f273c;
+    /* 0x273C */ f32 band_bob;
     /* 0x2740 */ f32 f2740;
     /* 0x2744 */ f32 f2744;
     /* 0x2748 */ f32 f2748;
