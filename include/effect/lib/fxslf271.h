@@ -179,8 +179,8 @@ typedef struct FxSlf271Work {
     /* 0x968 */ u8 w968[4];
     /* 0x96C */ u8 w96c[4];
     /* 0x970 */ s32 w970;
-    /* 0x974 */ s32 w974;
-    /* 0x978 */ s32 w978;
+    /* 0x974 */ s32 stage3_prog;
+    /* 0x978 */ s32 stage3_rate;
     /* the light */
     /* 0x97C */ s32 light_level;
     /* 0x980 */ s32 light_t;

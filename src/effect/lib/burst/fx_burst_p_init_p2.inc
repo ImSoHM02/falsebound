@@ -29,11 +29,11 @@ static s32 fx_burst_p_init_p2(FxWaveCtl* ctl, s32 unused, FxBurstP* w)
     }
     w->rate = 0x200;
     w->rate_sin = 0;
-    w->k1E74 = 0.2f;
-    w->k1E70 = 10.0f;
-    w->k1E7C = 3.0f;
-    w->k1E78 = 4.0f;
-    w->k1E80 = 2.0f;
+    w->wobble_radius = 0.2f;
+    w->wobble_grow = 10.0f;
+    w->size_base = 3.0f;
+    w->size_grow = 4.0f;
+    w->size_wobble = 2.0f;
     w->atlas[0] = 0x80;
     w->atlas[1] = 0x40;
     w->atlas[2] = 0;

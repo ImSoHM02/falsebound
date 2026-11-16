@@ -234,9 +234,9 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         }
     }
     if (w->stage >= 3) {
-        w->w974 += w->w978;
-        if (w->w974 > 0x4000) {
-            w->w974 = 0x4000;
+        w->stage3_prog += w->stage3_rate;
+        if (w->stage3_prog > 0x4000) {
+            w->stage3_prog = 0x4000;
         }
     }
     if (0xFFFF <= w->stage) {

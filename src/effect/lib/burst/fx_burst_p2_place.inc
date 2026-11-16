@@ -1,7 +1,7 @@
 /*
  * Places the 128 motes of part P of b110 on both lines: as fx_burst_p_place (flight towards the target scaled by
- * progress / 12288, lifted by a sine of twice the progress, a ring wobble of radius kE64 + kE60 * progress / 16384),
- * with the wobble angles restarting on each line and a glow size of kE6C + progress * (kE68 + |0.2 kE68 sin(angle)|)
+ * progress / 12288, lifted by a sine of twice the progress, a ring wobble of radius wobble_radius + wobble_grow * progress / 16384),
+ * with the wobble angles restarting on each line and a glow size of size_base + progress * (size_grow + |0.2 size_grow sin(angle)|)
  * / 16384.
  */
 static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
@@ -12,11 +12,11 @@ static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
     s32 off_ang_a;
     s32 off_ang_b;
     s32 a3;
-    f32 kE68;
-    f32 kE6C;
+    f32 size_grow;
+    f32 size_base;
     f32 wobble_amp;
-    f32 kE64;
-    f32 kE60;
+    f32 wobble_radius;
+    f32 wobble_grow;
     f32 reach;
     f32 lift_h;
     f32 c16384;
@@ -25,11 +25,11 @@ static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
     Vec to_dst;
     Vec off;
 
-    kE68 = w->kE68;
-    kE6C = w->kE6C;
-    wobble_amp = 0.2f * kE68;
-    kE64 = w->kE64;
-    kE60 = w->kE60;
+    size_grow = w->size_grow;
+    size_base = w->size_base;
+    wobble_amp = 0.2f * size_grow;
+    wobble_radius = w->wobble_radius;
+    wobble_grow = w->wobble_grow;
     c16384 = 16384.0f;
     c0 = 0.0f;
     c12288 = 12288.0f;
@@ -43,7 +43,7 @@ static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
                 progress = 0x4000;
             }
             PSVECSubtract(&ctl->dst, &w->start[l][i], &to_dst);
-            reach = kE64 + (kE60 * (f32)progress) / c16384;
+            reach = wobble_radius + (wobble_grow * (f32)progress) / c16384;
             lift_h = w->lift * math_sin(progress * 2);
             off.x = reach * math_sin(i * 0x9265);
             off.y = reach * math_sin(i * 0x7863 + 0x4000);
@@ -52,7 +52,7 @@ static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
             s->pts[l][i].y = (to_dst.y * (f32)progress) / c12288 - lift_h;
             s->pts[l][i].z = (to_dst.z * (f32)progress) / c12288;
             lift_h = (f32)fx_fabs(wobble_amp * math_sin(i * 0x3268));
-            s->size[i] = kE6C + ((f32)progress * (kE68 + lift_h)) / c16384;
+            s->size[i] = size_base + ((f32)progress * (size_grow + lift_h)) / c16384;
             PSVECAdd(&w->start[l][i], &s->pts[l][i], &s->pts[l][i]);
             PSVECAdd(&off, &s->pts[l][i], &s->pts[l][i]);
             if (progress < 0x3000) {

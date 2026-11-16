@@ -137,7 +137,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->w94c[3] = 0;
     w->w94c[4] = 0x20;
     w->w94c[5] = 0x20;
-    w->w974 = 0;
+    w->stage3_prog = 0;
     w->w968[0] = 0x60;
     w->w968[1] = 0x70;
     w->w968[2] = 0x80;
@@ -148,7 +148,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->w960 = 800.0f;
     w->w964 = 80.0f;
     w->w970 = 0x400;
-    w->w978 = 0x200;
+    w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;
     w->light_slot = 3;
