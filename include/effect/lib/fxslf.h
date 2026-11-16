@@ -101,7 +101,7 @@ typedef struct FxSlfOrbitWork {
     /* 0x3C4 */ s32 laps[64];
     /* 0x4C4 */ s32 speed;
     /* 0x4C8 */ s32 rate;
-    /* 0x4CC */ f32 ksc;
+    /* 0x4CC */ f32 radius_max;
     /* 0x4D0 */ f32 width;
     /* 0x4D4 */ u8 col[4];
 } FxSlfOrbitWork;
@@ -227,11 +227,11 @@ typedef struct FxSlfWork {
     /* 0x668 */ u8 col_s[4];
     /* set R */
     /* 0x66C */ Vec ctr[2];
-    /* 0x684 */ f32 w684;
+    /* 0x684 */ f32 radius;
     /* 0x688 */ f32 w688;
-    /* 0x68C */ f32 w68c;
-    /* 0x690 */ s32 w690;
-    /* 0x694 */ f32 w694;
+    /* 0x68C */ f32 outer_scale;
+    /* 0x690 */ s32 odd_base;
+    /* 0x694 */ f32 odd_mul;
     /* 0x698 */ s32 grow_r1;
     /* 0x69C */ s32 grow_r2;
     /* 0x6A0 */ s32 rate_r;
@@ -268,17 +268,17 @@ typedef struct FxSlfWork {
     /* 0x9C4 */ s32 burst_fade;
     /* 0x9C8 */ s32 helix_spin;
     /* 0x9CC */ f32 burst_base_size;
-    /* 0x9D0 */ f32 w9d0;
-    /* 0x9D4 */ f32 w9d4;
+    /* 0x9D0 */ f32 width_a;
+    /* 0x9D4 */ f32 width_b;
     /* 0x9D8 */ f32 burst_size;
     /* 0x9DC */ s16 w9dc[6];
-    /* 0x9E8 */ u8 w9e8[4];
+    /* 0x9E8 */ u8 col_a[4];
     /* 0x9EC */ u8 w9ec[4];
     /* 0x9F0 */ f32 w9f0;
     /* 0x9F4 */ f32 w9f4;
     /* 0x9F8 */ u8 w9f8[4];
     /* 0x9FC */ u8 w9fc[4];
-    /* 0xA00 */ s32 wa00;
+    /* 0xA00 */ s32 phase2;
     /* 0xA04 */ s32 stage3_prog;
     /* 0xA08 */ s32 stage3_rate;
     /* the light */

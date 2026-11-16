@@ -69,7 +69,7 @@ static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
         w->prog_b[i] = ((s32)(i * -16384)) / 128;
         w->live_b[i] = 0;
     }
-    w->f2604 = 0.0f;
+    w->flicker = 0.0f;
     w->col_b[0] = 0x80;
     w->col_b[1] = 0x80;
     w->col_b[2] = 0x80;
@@ -77,13 +77,13 @@ static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     w->rate_b = 0x313;
     w->step_b = 0;
     w->w2610 = 0x152;
-    w->w2614 = 0x200;
-    w->f2618 = 32.0f;
-    w->f261c = 4.0f;
-    w->f2620 = 8.0f;
-    w->f2624 = 2.0f;
-    w->f262c = 128.0f;
-    w->f2630 = 32.0f;
+    w->orbs256_spin = 0x200;
+    w->radius = 32.0f;
+    w->size_base = 4.0f;
+    w->size_swing = 8.0f;
+    w->size_wobble = 2.0f;
+    w->orbs256_tex_w = 128.0f;
+    w->orbs256_tex_h = 32.0f;
     w->atlas_b[0] = 0x40;
     w->atlas_b[1] = 0;
     w->atlas_b[2] = 0x20;
@@ -99,7 +99,7 @@ static s32 fx_dpath_init(FxOrb64Ctl* ctl, s32 cmd, FxDPathWork* w)
     w->rate_c = 0x283;
     w->step_c = 0;
     w->w3844 = 0x152;
-    w->w3848 = 0;
+    w->orbs_spin = 0;
     w->c0 = 32.0f;
     w->c1 = 2.0f;
     w->c2 = 2.0f;

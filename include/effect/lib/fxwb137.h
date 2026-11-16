@@ -81,9 +81,9 @@ typedef struct FxWaveB137Work {
     /* 0x430 */ u8 colb_g[12];
     /* 0x43C */ u8 colb_b[12];
     /* 0x448 */ u8 field_alpha[12];
-    /* 0x454 */ s32 phase588;     /* angle offset used on odd frames */
-    /* 0x458 */ s32 prog58c[12];
-    /* 0x488 */ s32 rate_val;    /* progress per frame of prog58c */
+    /* 0x454 */ s32 field_phase;     /* angle offset used on odd frames */
+    /* 0x458 */ s32 field_prog[12];
+    /* 0x488 */ s32 rate_val;    /* progress per frame of field_prog */
     /* 0x48C */ Vec helix_pos[12];   /* positions copied from the live scratch records (fx_wave_helices) */
     /* 0x51C */ s32 n16[12];      /* progress of each helix */
     /* 0x54C */ s32 rate_n16;    /* progress per frame of n16 */

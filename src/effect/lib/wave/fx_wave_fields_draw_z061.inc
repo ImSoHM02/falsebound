@@ -1,7 +1,7 @@
 /* z061's copy of fx_wave_fields_draw: the work offsets of z061, and the fields drawn through the work area's matrix
  * w->mtx[w->tgt16[e]] instead of the host's view (the host is unused). */
 /*
- * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress prog58c is in
+ * Draws the 16 shape rings of the wave field (fx_wave_fields filled the tables) whose progress field_prog is in
  * (0, 0x4000): the ring's position is moved to view space and the band between the two radii is drawn as 32
  * quads, fading from nothing at the outer rim to the ring's alpha at the inner one. The depth is biased by 1.
  */
@@ -19,7 +19,7 @@ typedef struct FxWaveFieldsDrawZ061Work {
     /* 0x704 */ u8 colb_g[16];
     /* 0x714 */ u8 colb_b[16];
     /* 0x724 */ u8 pad724[0x14];
-    /* 0x738 */ s32 prog58c[16];
+    /* 0x738 */ s32 field_prog[16];
 } FxWaveFieldsDrawZ061Work;
 
 typedef struct FxWaveFieldsDrawZ061Scratch {
@@ -60,7 +60,7 @@ static void fx_wave_fields_draw_z061(FxWaveHost* host, FxWaveFieldsDrawZ061Work*
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
         target = w->tgt16[e];
-        if (w->prog58c[e] > 0 && w->prog58c[e] < 0x4000) {
+        if (w->field_prog[e] > 0 && w->field_prog[e] < 0x4000) {
             math_world_to_view(&w->field_pos[e], w->mtx[target], &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {

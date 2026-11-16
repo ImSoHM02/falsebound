@@ -39,7 +39,7 @@
     w->ctl.src.x = w->ctl.src.x / 2.0f; \
     w->ctl.src.y = w->ctl.src.y / 2.0f; \
     w->ctl.src.z = w->ctl.src.z / 2.0f; \
-    battle_model_attach_pos(t0, 2, &b->p24c);
+    battle_model_attach_pos(t0, 2, &b->orbit64d_center);
 #define BM_STAGES \
     if (w->ctl.frame >= 0 && b->stage < 1) { b->stage = 1; } \
     if (w->ctl.frame >= 0x41 && b->stage < 3) { b->stage = 3; } \

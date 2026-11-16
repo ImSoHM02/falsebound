@@ -34,8 +34,8 @@ typedef struct FxSurgeWork {
     /* 0x0094 */ f32 k94;             /* streak length factor */
     /* 0x0098 */ f32 glow_width;             /* streak strip width */
     /* 0x009C */ f32 flicker_scale;             /* factor on odd frames */
-    /* 0x00A0 */ s32 spinA0;
-    /* 0x00A4 */ u8 colA4[4];
+    /* 0x00A0 */ s32 streak_spin;
+    /* 0x00A4 */ u8 streak_color[4];
     /* 0x00A8 */ Vec start[128];
     /* 0x06A8 */ s32 prog[128];
     /* 0x08A8 */ s16 kind[128];

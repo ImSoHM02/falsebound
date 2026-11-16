@@ -76,18 +76,18 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
             }
         }
         for (i = 0; i < 48; i++) {
-            if (w->swarm_flag != 0 && w->p48[i] < 0) {
-                w->p48[i] = 0x4000;
+            if (w->swarm_flag != 0 && w->motes128e_prog48[i] < 0) {
+                w->motes128e_prog48[i] = 0x4000;
             } else if (w->stage < 2) {
-                w->p48[i] = w->swarm_rate + w->swarm_step * w->frame + w->p48[i];
+                w->motes128e_prog48[i] = w->swarm_rate + w->swarm_step * w->frame + w->motes128e_prog48[i];
             }
             if (w->stage < 1) {
-                if (w->p48[i] >= 0x4000) {
-                    w->p48[i] -= 0x4000;
+                if (w->motes128e_prog48[i] >= 0x4000) {
+                    w->motes128e_prog48[i] -= 0x4000;
                     w->l48[i] = 1;
                 }
-            } else if (w->stage < 2 && w->p48[i] >= 0x2000) {
-                w->p48[i] = 0x2000;
+            } else if (w->stage < 2 && w->motes128e_prog48[i] >= 0x2000) {
+                w->motes128e_prog48[i] = 0x2000;
                 w->l48[i] = 2;
             }
         }
@@ -136,13 +136,13 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     }
     if (w->stage >= 5) {
         for (i = 0; i < 40; i++) {
-            w->p40[i] += w->stream_rate;
-            if (w->p40[i] >= 0x4000) {
+            w->prog40[i] += w->stream_rate;
+            if (w->prog40[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
-                    w->p40[i] -= 0x4000;
-                    w->l40[i]++;
+                    w->prog40[i] -= 0x4000;
+                    w->laps40[i]++;
                 } else {
-                    w->p40[i] = 0x4000;
+                    w->prog40[i] = 0x4000;
                 }
             }
         }

@@ -31,12 +31,12 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->seed = 0x100;
     w->prog_a = 0;
     w->rate_a = 0x300;
-    w->k78 = 20.0f;
-    w->k7C = 16.0f;
-    w->k80 = 16.0f;
-    w->k84 = 4.0f;
-    w->k88 = 5.0f;
-    w->k8C = 3.0f;
+    w->motes128c_radius = 20.0f;
+    w->motes128c_wobble_radius = 16.0f;
+    w->motes128c_size1_base = 16.0f;
+    w->motes128c_size1_wobble = 4.0f;
+    w->motes128c_size2_base = 5.0f;
+    w->motes128c_size2_wobble = 3.0f;
     w->col_a[0] = 0x14;
     w->col_a[1] = 0x10;
     w->col_a[2] = 0x18;
@@ -55,14 +55,14 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->col_b2[1] = 0x80;
     w->col_b2[2] = 0x80;
     w->amax_b2 = w->amax_b1;
-    w->k3C4 = 0x300;
+    w->rate = 0x300;
     for (u = 0; u < 96; u++) {
         w->prog96[u] = ((s32)(u * -0x4000)) / 96;
         w->lap96[u] = 0;
     }
     w->rate96 = 0x480;
-    w->k3C8 = 48.0f;
-    w->k3CC = 1.0f;
+    w->shell_radius = 48.0f;
+    w->width = 1.0f;
     w->col96[0] = 0x80;
     w->col96[1] = 0x80;
     w->col96[2] = 0x30;
@@ -72,7 +72,7 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->rate_cd = 0x1000;
     w->ka[0] = 6.0f;
     w->ka[1] = 10.0f;
-    w->k3F4 = 2.0f;
+    w->outer_scale = 2.0f;
     w->col_ca[0] = 0xFF;
     w->col_ca[1] = 0xEF;
     w->col_ca[2] = 0xDF;
@@ -96,8 +96,8 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->col32[2] = 0x30;
     w->amax32 = 0x60;
     w->k588 = 40.0f;
-    w->k58C = 1.0f;
-    w->k590 = 1.0f;
+    w->width_a = 1.0f;
+    w->width_b = 1.0f;
     w->prog_e = 0;
     w->flag_e = 0;
     w->prog_f = 0;
@@ -131,8 +131,8 @@ static s32 fx_spire_init(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     w->c2[1] = 0x60;
     w->c2[2] = 0x20;
     w->amax_g = 0x80;
-    w->k5AC = 60.0f;
-    w->k5B0 = 8.0f;
+    w->disc33_radius = 60.0f;
+    w->disc33_rim_width = 8.0f;
     w->odd_base_g = 0x400;
     w->rate_g = 0x200;
     w->light_lv = 0;

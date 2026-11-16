@@ -72,9 +72,9 @@ typedef struct FxScr23Top {
     /* 0x247C */ s32 pb[48];         /* orbiting streams (fx_orbit64b_*_r1) */
     /* 0x253C */ s32 lapb[48];
     /* 0x25FC */ s32 rate_b;
-    /* 0x2600 */ s32 k2600;
-    /* 0x2604 */ f32 k2604;
-    /* 0x2608 */ f32 k2608;
+    /* 0x2600 */ s32 rate;
+    /* 0x2604 */ f32 shell_radius;
+    /* 0x2608 */ f32 width;
     /* 0x260C */ u8 col_b[4];
     /* 0x2610 */ s32 flag;
     /* 0x2614 */ Mtx disc_mtx[8];    /* fx_model8_*: eight discs */
@@ -84,8 +84,8 @@ typedef struct FxScr23Top {
     /* 0x2CA4 */ s32 pd[8];
     /* 0x2CC4 */ s32 rate_d;
     /* 0x2CC8 */ u8 cd[8];
-    /* 0x2CD0 */ s32 k2cd0;          /* fx_scr9_place_r1: spins and fade */
-    /* 0x2CD4 */ s32 k2cd4;
+    /* 0x2CD0 */ s32 spin1;          /* fx_scr9_place_r1: spins and fade */
+    /* 0x2CD4 */ s32 spin2;
     /* 0x2CD8 */ s32 fade_e;
     /* 0x2CDC */ s32 rfade_e;
     /* 0x2CE0 */ u8 ce[8];

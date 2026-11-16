@@ -75,7 +75,7 @@ static s32 fx_wave_init_p7(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     w->phamp = 1.1f;
     w->rate_prog = 0x400;
     for (e = 0; e != 16; e++) {
-        w->prog58c[e] = 0;
+        w->field_prog[e] = 0;
         w->valid[e] = 0;
         w->cola_r[e] = 0x20;
         w->cola_g[e] = 0x40;
@@ -87,7 +87,7 @@ static s32 fx_wave_init_p7(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     }
     w->kx = 80.0f;
     w->ky = 16.0f;
-    w->phase588 = 0x400;
+    w->field_phase = 0x400;
     w->rate_val = 0x200;
     w->ab0 = 40.0f;
     w->ab1 = 0.0f;

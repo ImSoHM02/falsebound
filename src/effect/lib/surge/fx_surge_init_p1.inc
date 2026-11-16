@@ -101,11 +101,11 @@ static s32 fx_surge_init_p1(FxWaveCtl* ctl, s32 unused, FxSurgeWork* w)
     w->k94 = 2.0f;
     w->glow_width = 6.0f;
     w->flicker_scale = 1.5f;
-    w->spinA0 = 0x7387;
-    w->colA4[0] = 0x20;
-    w->colA4[1] = 0x40;
-    w->colA4[2] = 0xFF;
-    w->colA4[3] = 0xFF;
+    w->streak_spin = 0x7387;
+    w->streak_color[0] = 0x20;
+    w->streak_color[1] = 0x40;
+    w->streak_color[2] = 0xFF;
+    w->streak_color[3] = 0xFF;
     w->light_state = 0;
     w->light_lv = 0;
     w->light_slot = 4;

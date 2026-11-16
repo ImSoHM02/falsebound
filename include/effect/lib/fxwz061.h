@@ -85,9 +85,9 @@ typedef struct FxWaveZ061Work {
     /* 0x704 */ u8 colb_g[16];
     /* 0x714 */ u8 colb_b[16];
     /* 0x724 */ u8 field_alpha[16];
-    /* 0x734 */ s32 phase588;     /* angle offset used on odd frames */
-    /* 0x738 */ s32 prog58c[16];
-    /* 0x778 */ s32 rate_val;    /* progress per frame of prog58c */
+    /* 0x734 */ s32 field_phase;     /* angle offset used on odd frames */
+    /* 0x738 */ s32 field_prog[16];
+    /* 0x778 */ s32 rate_val;    /* progress per frame of field_prog */
     /* 0x77C */ Vec helix_pos[16];   /* positions copied from the live scratch records (fx_wave_helices) */
     /* 0x83C */ s32 n16[16];      /* progress of each helix */
     /* 0x87C */ s32 rate_n16;    /* progress per frame of n16 */

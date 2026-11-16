@@ -30,9 +30,9 @@ typedef struct FxScr9Work {
     /* 0x0064 */ s32 rate_c;
     /* 0x0068 */ u8 pad68[0x2168 - 0x68];
     /* 0x2168 */ s32 spin_m;
-    /* 0x216C */ f32 k216c;
-    /* 0x2170 */ f32 k2170;
-    /* 0x2174 */ f32 k2174;
+    /* 0x216C */ f32 shell_ra;
+    /* 0x2170 */ f32 shell_rb;
+    /* 0x2174 */ f32 radius_grow;
     /* 0x2178 */ s32 grow;           /* growth of the shell */
     /* 0x217C */ s32 rate_g;
     /* 0x2180 */ u8 shell_col[4];   /* the fourth byte is the largest alpha */
@@ -52,19 +52,19 @@ typedef struct FxScr9Work {
     /* 0x260F */ u8 amax_a;
     /* 0x2610 */ u8 col_b[3];        /* colour of the second layer */
     /* 0x2613 */ u8 amax_b;
-    /* 0x2614 */ Vec pos128[128];    /* 128 sparks: origin, progress, laps */
+    /* 0x2614 */ Vec start128[128];    /* 128 sparks: origin, progress, laps */
     /* 0x2C14 */ s32 prog128[128];
     /* 0x2E14 */ s16 lap128[128];
-    /* 0x2F14 */ f32 f2f14;
+    /* 0x2F14 */ f32 flicker;
     /* 0x2F18 */ s32 rate_a;
     /* 0x2F1C */ s32 rate_b;
     /* 0x2F20 */ s32 n2f20;
-    /* 0x2F24 */ s32 n2f24;
-    /* 0x2F28 */ f32 f2f28;
-    /* 0x2F2C */ f32 f2f2c;
-    /* 0x2F30 */ f32 f2f30;
-    /* 0x2F34 */ f32 f2f34;
-    /* 0x2F38 */ u8 c2f38[4];
+    /* 0x2F24 */ s32 spin;
+    /* 0x2F28 */ f32 radius;
+    /* 0x2F2C */ f32 size_base;
+    /* 0x2F30 */ f32 size_swing;
+    /* 0x2F34 */ f32 size_wobble;
+    /* 0x2F38 */ u8 col[4];
     /* 0x2F3C */ f32 f2f3c;
     /* 0x2F40 */ f32 f2f40;
     /* 0x2F44 */ s16 h2f44[4];

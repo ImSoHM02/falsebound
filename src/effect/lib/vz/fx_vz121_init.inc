@@ -98,9 +98,9 @@ static s32 fx_vz121_init(FxWaveCtl* ctl, s32 unused, FxVz121Work* w)
     }
     w->rings10_rate = w->band_rate;
     w->spin10 = 0xD80;
-    w->r10[0] = 20.0f;
-    w->r10[1] = 8.0f;
-    w->r10[2] = 1.0f;
+    w->radius_base10[0] = 20.0f;
+    w->radius_base10[1] = 8.0f;
+    w->radius_base10[2] = 1.0f;
     w->s10k[0] = 16.0f;
     w->s10k[1] = 4.0f;
     w->s10k[2] = 4.0f;
@@ -124,11 +124,11 @@ static s32 fx_vz121_init(FxWaveCtl* ctl, s32 unused, FxVz121Work* w)
     }
     w->sparks_rate = 0x300;
     w->spark_spin = 0x200;
-    w->k53C = 1.0f;
-    w->k540 = 64.0f;
+    w->radius_base = 1.0f;
+    w->radius_swing = 64.0f;
     w->k544 = 4.0f;
-    w->k548 = 10.0f;
-    w->k54C = 8.0f;
+    w->size_base = 10.0f;
+    w->size_swing = 8.0f;
     w->k550 = 0.0f;
     w->spark_c1[0] = 0x80;
     w->spark_c1[1] = 0x70;

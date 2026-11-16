@@ -33,7 +33,7 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->sweep_end_rate = 0x800;
     w->sweep_start = 0;
     w->sweep_start_rate = 0x800;
-    w->k5c = 1.1f;
+    w->fnline_flicker_scale = 1.1f;
     w->ring_grow0 = 0;
     w->k[0][0] = 5.0f;
     w->k[0][1] = 10.0f;
@@ -70,22 +70,22 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->cf4[6] = 0x10;
     w->cf4[7] = 0x80;
     w->kfc = 2.0f;
-    w->k100 = w->kfc;
-    w->k104 = 3.0f;
+    w->fnline_width = w->kfc;
+    w->fnline_edge_scale = 3.0f;
     w->h108[0] = 1;
     w->h108[1] = 0x10;
     w->h108[2] = 0x80;
     w->h108[3] = 0x80;
     w->h108[4] = 0;
     w->h108[5] = 0;
-    w->c114[0] = 0x80;
-    w->c114[1] = 0x60;
-    w->c114[2] = 0x40;
-    w->c114[3] = 0x80;
-    w->c114[4] = 0x80;
-    w->c114[5] = 0x10;
-    w->c114[6] = 0;
-    w->c114[7] = 0x80;
+    w->fnline_core_color[0] = 0x80;
+    w->fnline_core_color[1] = 0x60;
+    w->fnline_core_color[2] = 0x40;
+    w->fnline_core_color[3] = 0x80;
+    w->fnline_core_color[4] = 0x80;
+    w->fnline_core_color[5] = 0x10;
+    w->fnline_core_color[6] = 0;
+    w->fnline_core_color[7] = 0x80;
     w->k138 = 40.0f;
     w->k13c = 1.0f;
     w->k140 = 2.0f;
@@ -109,10 +109,10 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
         w->cw[5][part] = 0;
     }
     w->k169 = 0x80;
-    w->k168 = w->k169;
+    w->amax = w->k169;
     w->helix_grow_rate = 0x1000;
     w->helix_fade_rate = 0x400;
-    w->k134 = 0x200;
+    w->seed = 0x200;
     w->h16a[0] = 0x80;
     w->h16a[1] = 0x80;
     w->h16a[2] = 0;
@@ -129,9 +129,9 @@ static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
         w->cs[5][k] = 0;
         w->cs[6][k] = 0x80;
     }
-    w->k178 = 64.0f;
-    w->k17c = 10.0f;
-    w->k1a4 = 0x555;
+    w->funnellatticer2_radius = 64.0f;
+    w->funnellatticer2_width = 10.0f;
+    w->funnellatticer2_phase = 0x555;
     w->lattice_rate = 0x300;
     for (part = 0; part < 40; part++) {
         w->prog40[part] = ((s32)(part * -0x4000)) / 40;

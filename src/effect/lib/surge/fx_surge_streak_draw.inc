@@ -1,7 +1,7 @@
 /*
  * Draws the streak of the surge effects (placed by fx_streak1_place): a glow square of width glow_width at the start point,
- * turned by spinA0 per frame, and a strip from the start to the end point of width `width` (both times flicker_scale on odd frames),
- * in the colour colA4, texture 0.
+ * turned by streak_spin per frame, and a strip from the start to the end point of width `width` (both times flicker_scale on odd frames),
+ * in the colour streak_color, texture 0.
  */
 static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScratch* s)
 {
@@ -20,7 +20,7 @@ static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     ot = gfx_get_ot();
     width = w->width;
     glow_w = w->glow_width;
-    angle = w->spinA0 * w->frame;
+    angle = w->streak_spin * w->frame;
     if (w->frame % 2 != 0) {
         width = w->width * w->flicker_scale;
         glow_w = w->glow_width * w->flicker_scale;
@@ -54,10 +54,10 @@ static void fx_surge_streak_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
     ends[0] = dead.pos;
     math_world_to_view(&s->sv, host->view, &dead.pos, &z[1]);
     ends[1] = dead.pos;
-    quad.color.r = w->colA4[0];
-    quad.color.g = w->colA4[1];
-    quad.color.b = w->colA4[2];
-    quad.color.a = w->colA4[3];
+    quad.color.r = w->streak_color[0];
+    quad.color.g = w->streak_color[1];
+    quad.color.b = w->streak_color[2];
+    quad.color.a = w->streak_color[3];
     sin_a = glow_w * math_sin(angle - 0x2000);
     cos_a = glow_w * math_sin(angle + 0x2000);
     quad.v[0].pos = ends[0];

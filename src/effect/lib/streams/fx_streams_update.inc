@@ -133,15 +133,15 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFE) {
-                w->w63c += w->rate_w;
-                if (0x4000 <= w->w63c) {
-                    w->w63c = 0x4000;
+                w->band2c_prog += w->rate_w;
+                if (0x4000 <= w->band2c_prog) {
+                    w->band2c_prog = 0x4000;
                     break;
                 }
             } else {
-                w->w63c -= w->rate_end;
-                if (w->w63c < 0) {
-                    w->w63c = 0;
+                w->band2c_prog -= w->rate_end;
+                if (w->band2c_prog < 0) {
+                    w->band2c_prog = 0;
                 }
             }
         }

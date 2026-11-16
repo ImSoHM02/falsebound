@@ -57,18 +57,18 @@ typedef struct FxDPathWork {
     /* 0x1D04 */ Vec org_b[128];
     /* 0x2304 */ s32 prog_b[128];
     /* 0x2504 */ s16 live_b[128];
-    /* 0x2604 */ f32 f2604;
+    /* 0x2604 */ f32 flicker;
     /* 0x2608 */ s32 rate_b;
     /* 0x260C */ s32 step_b;
     /* 0x2610 */ s32 w2610;
-    /* 0x2614 */ s32 w2614;
-    /* 0x2618 */ f32 f2618;
-    /* 0x261C */ f32 f261c;
-    /* 0x2620 */ f32 f2620;
-    /* 0x2624 */ f32 f2624;
+    /* 0x2614 */ s32 orbs256_spin;
+    /* 0x2618 */ f32 radius;
+    /* 0x261C */ f32 size_base;
+    /* 0x2620 */ f32 size_swing;
+    /* 0x2624 */ f32 size_wobble;
     /* 0x2628 */ u8 col_b[4];
-    /* 0x262C */ f32 f262c;
-    /* 0x2630 */ f32 f2630;
+    /* 0x262C */ f32 orbs256_tex_w;
+    /* 0x2630 */ f32 orbs256_tex_h;
     /* 0x2634 */ s16 atlas_b[4];
     /* ring C: 256 sparks */
     /* 0x263C */ Vec org_c[256];
@@ -77,7 +77,7 @@ typedef struct FxDPathWork {
     /* 0x383C */ s32 rate_c;
     /* 0x3840 */ s32 step_c;
     /* 0x3844 */ s32 w3844;
-    /* 0x3848 */ s32 w3848;
+    /* 0x3848 */ s32 orbs_spin;
     /* 0x384C */ f32 c0;
     /* 0x3850 */ f32 c1;
     /* 0x3854 */ f32 c2;

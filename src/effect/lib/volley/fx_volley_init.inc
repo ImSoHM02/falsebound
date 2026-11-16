@@ -106,10 +106,10 @@ static s32 fx_volley_init(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
     w->acc_o = 0;
     w->o2c4c = 0x152;
     w->spin_o = 0;
-    w->o2c54 = 32.0f;
-    w->o2c58 = 6.0f;
-    w->o2c5c = 20.0f;
-    w->o2c60 = 2.0f;
+    w->radius = 32.0f;
+    w->size_base = 6.0f;
+    w->size_swing = 20.0f;
+    w->size_wobble = 2.0f;
     w->light_ph = 0;
     w->light_lv = 0;
     w->light_slot = 3;

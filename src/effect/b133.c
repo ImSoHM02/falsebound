@@ -39,7 +39,7 @@
 #define BM_LOCALS Vec q[4];
 #define BM_JOINTS fx_set_target_joints4(0x2B, 0x27, 0x2D, 0x2A, 1);
 #define BM_SRCSUB     battle_model_attach_pos(t0, 0, &w->ctl.src);     battle_model_attach_pos(t1, 0, &w->ctl.p2);     battle_model_attach_pos(t0, 0, &q[0]);     battle_model_attach_pos(t0, 1, &q[1]);     battle_model_attach_pos(t0, 2, &q[2]);     battle_model_attach_pos(t0, 3, &q[3]);     PSVECAdd(&q[0], &q[1], &q[1]);     PSVECAdd(&q[2], &q[3], &q[3]);     PSVECAdd(&q[1], &q[3], &q[0]);     q[0].x *= 0.25f;     q[0].y *= 0.25f;     q[0].z *= 0.25f;     w->ctl.src = q[0];     PSVECSubtract(&w->ctl.p2, &w->ctl.src, &w->ctl.dir);
-#define BM_POS b->p24c = w->ctl.src;
+#define BM_POS b->orbit64d_center = w->ctl.src;
 #define BM_STAGES \
     if (w->ctl.frame >= 0xA && b->stage < 1) { b->stage = 1; } \
     if (w->ctl.frame >= 0xF && b->stage < 2) { b->stage = 2; } \

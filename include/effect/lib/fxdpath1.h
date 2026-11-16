@@ -43,18 +43,18 @@ typedef struct FxDP1Work {
     /* 0x1080 */ Vec org_b[128];
     /* 0x1680 */ s32 prog_b[128];
     /* 0x1880 */ s16 live_b[128];
-    /* 0x1980 */ f32 f1980;
+    /* 0x1980 */ f32 flicker;
     /* 0x1984 */ s32 rate_b;
     /* 0x1988 */ s32 step_b;
     /* 0x198C */ s32 w198c;
-    /* 0x1990 */ s32 w1990;
-    /* 0x1994 */ f32 f1994;
-    /* 0x1998 */ f32 f1998;
-    /* 0x199C */ f32 f199c;
-    /* 0x19A0 */ f32 f19a0;
+    /* 0x1990 */ s32 orbs256_spin;
+    /* 0x1994 */ f32 radius;
+    /* 0x1998 */ f32 size_base;
+    /* 0x199C */ f32 size_swing;
+    /* 0x19A0 */ f32 size_wobble;
     /* 0x19A4 */ u8 col_b[4];
-    /* 0x19A8 */ f32 f19a8;
-    /* 0x19AC */ f32 f19ac;
+    /* 0x19A8 */ f32 orbs256_tex_w;
+    /* 0x19AC */ f32 orbs256_tex_h;
     /* 0x19B0 */ s16 atlas_b[4];
     /* ring C: 256 sparks */
     /* 0x19B8 */ Vec org_c[256];
@@ -63,7 +63,7 @@ typedef struct FxDP1Work {
     /* 0x2BB8 */ s32 rate_c;
     /* 0x2BBC */ s32 step_c;
     /* 0x2BC0 */ s32 w2bc0;
-    /* 0x2BC4 */ s32 w2bc4;
+    /* 0x2BC4 */ s32 orbs_spin;
     /* 0x2BC8 */ f32 c0;
     /* 0x2BCC */ f32 c1;
     /* 0x2BD0 */ f32 c2;
@@ -91,13 +91,13 @@ typedef struct FxDP1bWork {
     /* 0x928 */ s32 rate;
     /* 0x92C */ s32 step;
     /* 0x930 */ s32 w930;
-    /* 0x934 */ s32 w934;
+    /* 0x934 */ s32 orbs256_spin;
     /* 0x938 */ f32 kA;
     /* 0x93C */ f32 kB;
     /* 0x940 */ f32 kC;
     /* 0x944 */ u8 col[4];
-    /* 0x948 */ f32 f948;
-    /* 0x94C */ f32 f94c;
+    /* 0x948 */ f32 orbs256_tex_w;
+    /* 0x94C */ f32 orbs256_tex_h;
     /* 0x950 */ s16 atlas[4];
     /* cloud E */
     /* 0x958 */ Vec org_e[128];
@@ -106,10 +106,10 @@ typedef struct FxDP1bWork {
     /* 0x1258 */ s32 rate_e;
     /* 0x125C */ s32 step_e;
     /* 0x1260 */ s32 w1260;
-    /* 0x1264 */ s32 w1264;
-    /* 0x1268 */ f32 f1268;
-    /* 0x126C */ f32 f126c;
-    /* 0x1270 */ f32 f1270;
+    /* 0x1264 */ s32 orbs_spin;
+    /* 0x1268 */ f32 radius_grow;
+    /* 0x126C */ f32 size_wobble;
+    /* 0x1270 */ f32 size_grow;
     /* 0x1274 */ u8 col_e[4];
 } FxDP1bWork; /* size 0x1278 */
 

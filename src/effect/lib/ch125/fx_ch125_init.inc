@@ -87,12 +87,12 @@ static s32 fx_ch125_init(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         }
     }
     w->k2ba0 = 80.0f;
-    w->k2ba4 = 2.0f;
-    w->k2ba8 = 8.0f;
+    w->size_a = 2.0f;
+    w->size_b = 8.0f;
     w->sphere_prog = 0;
     w->sphere_done = 0;
     w->left = 0;
-    w->k2bac = w->k2ba0;
+    w->radius = w->k2ba0;
     w->ray_col[0] = 0x80;
     w->ray_col[1] = 0x60;
     w->ray_col[2] = 0x40;
@@ -136,7 +136,7 @@ static s32 fx_ch125_init(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     w->mprog[6] = -0x3000;
     w->mprog[7] = -0x3800;
     w->mrate = 0x280;
-    w->k2bf0 = 0;
+    w->tex_mode = 0;
     w->mcol[0] = 0xD0;
     w->mcol[2] = 0x80;
     w->mcol[4] = 0x80;

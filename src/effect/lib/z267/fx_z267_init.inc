@@ -76,9 +76,9 @@ static s32 fx_z267_init(void* unused0, s32 unused1, FxZ267Work* w)
     w->hx_cell[4] = 0x20;
     w->hx_cell[5] = 0x20;
     w->spin_m = 0x200;
-    w->k223c = 10.0f;
-    w->k2240 = 10.0f;
-    w->k2244 = 2.0f;
+    w->shell_ra = 10.0f;
+    w->shell_rb = 10.0f;
+    w->radius_grow = 2.0f;
     w->grow = 0;
     w->rate_g = 0x200;
     w->shell_col[0] = 0x80;

@@ -4,7 +4,7 @@
  * 5-minute steps when the minute hand jumps by 5; 0 once the end time is reached, which also moves the clock to mode 1)
  * and turns each hand: step 5 = twelve jumps per turn, n = 60 / n jumps, 0 = smooth. The plate (hand 0) does not turn.
  * Once the clock breaks up (mode 2) every hand also spins by `spin` and drifts from the centre on a sphere of radius
- * 0.8 * amp * sin(k_fc); the alpha of all four is amax * alpha_prog / 16384.
+ * 0.8 * amp * sin(shake_angle); the alpha of all four is amax * alpha_prog / 16384.
  */
 static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
 {
@@ -17,7 +17,7 @@ static void fx_b19_clock_place(void* unused, FxB19Work* w, FxB19Scratch* s)
     Vec offset;
     s32 day_sec;
 
-    radius = 0.8f * (w->amp * math_sin(w->k_fc));
+    radius = 0.8f * (w->amp * math_sin(w->shake_angle));
     tilt = 0x5863;
     turn = 0x2356;
     day_sec = w->time % 86400;

@@ -49,7 +49,7 @@ typedef struct FxKuriWork {
     /* 0x14F8 */ s32 rate_g;
     /* 0x14FC */ s32 g14fc;
     /* 0x1500 */ s32 spin;
-    /* 0x1504 */ f32 k1504[6];
+    /* 0x1504 */ f32 radius_base[6];
     /* 0x151C */ u8 col_g[4];
     /* 0x1520 */ s32 cells;
     /* 0x1524 */ f32 tex_w;

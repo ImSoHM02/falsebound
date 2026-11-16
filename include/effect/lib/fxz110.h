@@ -79,11 +79,11 @@ typedef struct FxZ110Work {
     /* 0x448 */ u8 col_s[4];
     /* set R */
     /* 0x44C */ Vec ctr[2];
-    /* 0x464 */ f32 w464;
+    /* 0x464 */ f32 radius;
     /* 0x468 */ f32 w468;
-    /* 0x46C */ f32 w46c;
-    /* 0x470 */ s32 w470;
-    /* 0x474 */ f32 w474;
+    /* 0x46C */ f32 outer_scale;
+    /* 0x470 */ s32 odd_base;
+    /* 0x474 */ f32 odd_mul;
     /* 0x478 */ s32 grow_r1;
     /* 0x47C */ s32 grow_r2;
     /* 0x480 */ s32 rate_r;
@@ -117,17 +117,17 @@ typedef struct FxZ110Work {
     /* 0x764 */ s32 burst_fade;
     /* 0x768 */ s32 helix_spin;
     /* 0x76C */ f32 burst_base_size;
-    /* 0x770 */ f32 w770;
-    /* 0x774 */ f32 w774;
+    /* 0x770 */ f32 width_a;
+    /* 0x774 */ f32 width_b;
     /* 0x778 */ f32 burst_size;
     /* 0x77C */ s16 w77c[6];
-    /* 0x788 */ u8 w788[4];
+    /* 0x788 */ u8 col_a[4];
     /* 0x78C */ u8 w78c[4];
     /* 0x790 */ f32 w790;
     /* 0x794 */ f32 w794;
     /* 0x798 */ u8 w798[4];
     /* 0x79C */ u8 w79c[4];
-    /* 0x7A0 */ s32 w7a0;
+    /* 0x7A0 */ s32 phase2;
     /* 0x7A4 */ s32 stage3_prog;
     /* 0x7A8 */ s32 stage3_rate;
     /* the light */

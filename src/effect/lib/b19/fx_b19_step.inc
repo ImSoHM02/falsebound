@@ -138,9 +138,9 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
             if (w->prog < 0) {
                 w->prog = 0;
             }
-            w->k_fc += w->fade_rate;
-            if (w->k_fc >= 0x4000) {
-                w->k_fc = 0x4000;
+            w->shake_angle += w->fade_rate;
+            if (w->shake_angle >= 0x4000) {
+                w->shake_angle = 0x4000;
             }
             w->spin2 += w->spin2_rate;
         }

@@ -158,7 +158,7 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
                 if (w->active[e] == 0) {
                     w->active[e] = 1;
                     w->valid[e] = 0;
-                    w->prog58c[e] = 0;
+                    w->field_prog[e] = 0;
                 } else if (w->active[e] == 1) {
                     w->active[e] = 2;
                 }
@@ -188,9 +188,9 @@ static void fx_wave_update_b137(FxWaveCtl* ctl, s32 unused, FxWaveB137Work* w)
         done_cnt = 0;
         for (e = 0; e < 12; e++) {
             if (w->valid[e] == 1) {
-                w->prog58c[e] += w->rate_val;
-                if (w->prog58c[e] >= 0x4000) {
-                    w->prog58c[e] = 0;
+                w->field_prog[e] += w->rate_val;
+                if (w->field_prog[e] >= 0x4000) {
+                    w->field_prog[e] = 0;
                     w->valid[e] = 2;
                 }
             }

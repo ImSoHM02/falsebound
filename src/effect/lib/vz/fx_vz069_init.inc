@@ -138,11 +138,11 @@ static s32 fx_vz069_init(FxWaveCtl* ctl, s32 unused, FxVz069Work* w)
     }
     w->sparks_rate = 0x300;
     w->spark_spin = 0x200;
-    w->k4D0 = 1.0f;
-    w->k4D4 = 64.0f;
+    w->radius_base = 1.0f;
+    w->radius_swing = 64.0f;
     w->k4D8 = 4.0f;
-    w->k4DC = 10.0f;
-    w->k4E0 = 8.0f;
+    w->size_base = 10.0f;
+    w->size_swing = 8.0f;
     w->k4E4 = 0.0f;
     w->spark_c1[0] = 0x50;
     w->spark_c1[1] = 0x60;

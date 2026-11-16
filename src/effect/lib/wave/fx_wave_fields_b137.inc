@@ -14,8 +14,8 @@ typedef struct FxWaveFieldsB137Work {
     /* 0x3D0 */ s32 valid[12];
     /* 0x400 */ u8 pad400[0x448 - 0x400];
     /* 0x448 */ u8 field_alpha[12];
-    /* 0x454 */ s32 phase588;
-    /* 0x458 */ s32 prog58c[12];
+    /* 0x454 */ s32 field_phase;
+    /* 0x458 */ s32 field_prog[12];
 } FxWaveFieldsB137Work;
 
 typedef struct FxWaveFieldsB137Scratch {
@@ -45,7 +45,7 @@ static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFie
     f32 ring_r;
 
     if (w->frame % 2 != 0) {
-        phase = w->phase588;
+        phase = w->field_phase;
     } else {
         phase = 0;
     }
@@ -56,7 +56,7 @@ static void fx_wave_fields_b137(void* unused, FxWaveFieldsB137Work* w, FxWaveFie
         }
     }
     for (e = 0; e < 12; e++) {
-        prog = w->prog58c[e];
+        prog = w->field_prog[e];
         width = w->ky * (f32)prog / 16384.0f;
         radius = w->kx * (f32)prog / 16384.0f;
         if (prog < 0x2000) {

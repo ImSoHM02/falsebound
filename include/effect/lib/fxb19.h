@@ -63,7 +63,7 @@ typedef struct FxB19Work {
     /* 0x0E8 */ Vec cell;             /* cell size of the grid */
     /* 0x0F4 */ s32 prog;
     /* 0x0F8 */ s32 prog_rate;
-    /* 0x0FC */ s32 k_fc;
+    /* 0x0FC */ s32 shake_angle;
     /* 0x100 */ s32 fade_rate;
     /* 0x104 */ f32 amp;
     /* 0x108 */ s32 spin2;            /* seed step of the grid cells' wobble */
@@ -82,18 +82,18 @@ typedef struct FxB19Work {
     /* 0x144 */ Vec sorg[128];        /* start of each stream */
     /* 0x744 */ s32 sprog[128];
     /* 0x944 */ s16 slap[128];
-    /* 0xA44 */ f32 ka44;
+    /* 0xA44 */ f32 swarm128_flick;
     /* 0xA48 */ s32 stop;             /* streams stop restarting */
     /* 0xA4C */ s32 srate;
     /* 0xA50 */ s32 sacc;             /* rate increase per frame */
     /* 0xA54 */ s32 ka54;
-    /* 0xA58 */ s32 ka58;
-    /* 0xA5C */ f32 ka5c[3];
-    /* 0xA68 */ f32 ka68[3];
+    /* 0xA58 */ s32 swarm128_spin;
+    /* 0xA5C */ f32 swarm128_radius_base[3];
+    /* 0xA68 */ f32 swarm128_size_base[3];
     /* 0xA74 */ u8 scol[4];
-    /* 0xA78 */ s32 ka78;
-    /* 0xA7C */ f32 ka7c;
-    /* 0xA80 */ f32 ka80;
+    /* 0xA78 */ s32 swarm128_ncell;
+    /* 0xA7C */ f32 swarm128_tw;
+    /* 0xA80 */ f32 swarm128_th;
     /* 0xA84 */ s16 cells[4][4];      /* u, v, du, dv texel windows of the stream sprites */
     /* 0xAA4 */ s32 oprog[96];        /* the orbit shell */
     /* 0xC24 */ s32 olap[96];
@@ -127,16 +127,16 @@ typedef struct FxB19Work {
     /* 0xE68 */ s16 hdone;
     /* 0xE6A */ u8 padE6A[2];
     /* 0xE6C */ s32 hprog2;
-    /* 0xE70 */ s32 ke70;
+    /* 0xE70 */ s32 helix64b_spin;
     /* 0xE74 */ f32 hrad_max;
-    /* 0xE78 */ f32 ke78;
-    /* 0xE7C */ f32 ke7c;
+    /* 0xE78 */ f32 helix64b_width_a;
+    /* 0xE7C */ f32 helix64b_width_b;
     /* 0xE80 */ f32 hrad[1];
     /* 0xE84 */ s16 hcell[6];
     /* 0xE90 */ u8 hcol_a[4];
     /* 0xE94 */ u8 hcol_b[4];
-    /* 0xE98 */ f32 ke98;             /* the swarm */
-    /* 0xE9C */ f32 ke9c;
+    /* 0xE98 */ f32 halo33_radius;             /* the swarm */
+    /* 0xE9C */ f32 halo33_width;
     /* 0xEA0 */ u8 wcol_a[4];
     /* 0xEA4 */ u8 wcol_b[4];
     /* 0xEA8 */ s32 kea8;

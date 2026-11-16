@@ -32,7 +32,7 @@ typedef struct FxStreamsWork {
     /* 0x35C */ s32 rate_g;
     /* 0x360 */ s32 lag_g;
     /* 0x364 */ f32 k_g;
-    /* 0x368 */ f32 w368;
+    /* 0x368 */ f32 orbit64c_width;
     /* 0x36C */ u8 col_g[4];
     /* 0x370 */ Vec org_s;     /* origin of the streams S */
     /* stream set S: 80 streams of 7 points */
@@ -46,22 +46,22 @@ typedef struct FxStreamsWork {
     /* 0x610 */ u8 pad610[0x628 - 0x610];
     /* 0x628 */ f32 w628;
     /* 0x62C */ f32 w62c;
-    /* 0x630 */ f32 w630;
-    /* 0x634 */ s32 w634;
-    /* 0x638 */ f32 w638;
-    /* 0x63C */ s32 w63c;
+    /* 0x630 */ f32 band2c_outer_scale;
+    /* 0x634 */ s32 band2c_ph;
+    /* 0x638 */ f32 band2c_amp;
+    /* 0x63C */ s32 band2c_prog;
     /* 0x640 */ s32 w640;
     /* 0x644 */ s32 rate_w;
-    /* 0x648 */ u8 w648[8];
+    /* 0x648 */ u8 band2_centre_color[8];
     /* 0x650 */ u8 pad650[0x710 - 0x650];
-    /* 0x710 */ f32 w710[16];
-    /* 0x750 */ f32 w750;
-    /* 0x754 */ s32 w754;
-    /* 0x758 */ f32 w758;
+    /* 0x710 */ f32 rings16x2_radius[16];
+    /* 0x750 */ f32 rings16x2_outer_scale;
+    /* 0x754 */ s32 rings16x2_odd_base;
+    /* 0x758 */ f32 rings16x2_odd_mul;
     /* 0x75C */ s32 prog_h[16];
     /* 0x79C */ s32 rate_h;
     /* 0x7A0 */ s32 laps_h[16];
-    /* 0x7E0 */ u8 w7e0[8];
+    /* 0x7E0 */ u8 discs16_centre_color[8];
     /* 0x7E8 */ Mtx mat[2];    /* the beam's two end frames */
     /* 0x848 */ Vec a[2];      /* start of the two segments */
     /* 0x860 */ Vec b[2];      /* end of the two segments */
@@ -82,17 +82,17 @@ typedef struct FxStreamsWork {
     /* 0x9B8 */ s32 burst_fade;
     /* 0x9BC */ s32 helix_spin;
     /* 0x9C0 */ f32 burst_base_size;
-    /* 0x9C4 */ f32 w9c4;
-    /* 0x9C8 */ f32 w9c8;
+    /* 0x9C4 */ f32 size_a;
+    /* 0x9C8 */ f32 size_b;
     /* 0x9CC */ f32 burst_size;
     /* 0x9D0 */ s16 w9d0[6];
-    /* 0x9DC */ u8 w9dc[4];
+    /* 0x9DC */ u8 col_a[4];
     /* 0x9E0 */ u8 w9e0[4];
-    /* 0x9E4 */ f32 w9e4;
-    /* 0x9E8 */ f32 w9e8;
+    /* 0x9E4 */ f32 halo33b_radius;
+    /* 0x9E8 */ f32 halo33b_width;
     /* 0x9EC */ u8 w9ec[4];
     /* 0x9F0 */ u8 w9f0[4];
-    /* 0x9F4 */ s32 w9f4;
+    /* 0x9F4 */ s32 halo33b_ph;
     /* 0x9F8 */ s32 stage3_prog;
     /* 0x9FC */ s32 stage3_rate;
     /* the light */

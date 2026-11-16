@@ -196,7 +196,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
             if (w->prog128[i] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
                     w->prog128[i] -= 0x4000;
-                    w->pos128[i] = w->b;
+                    w->start128[i] = w->b;
                     w->lap128[i] += 1;
                 } else {
                     cnt++;
