@@ -93,8 +93,8 @@ static s32 fx_vk_init(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
     w->g1fbc = 0x200;
     w->r2 = 48.0f;
     w->size2 = 0.5f;
-    w->size_grow2 = 1.5f;
-    w->size_jitter2 = 0.2f;
+    w->size_swing2 = 1.5f;
+    w->size_wobble2 = 0.2f;
     w->tw2 = 128.0f;
     w->th2 = 64.0f;
     w->cx2 = 0x10;
@@ -119,8 +119,8 @@ static s32 fx_vk_init(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
     w->spin3 = 0;
     w->r3 = 32.0f;
     w->size3 = 6.0f;
-    w->size_grow3 = 10.0f;
-    w->size_jitter3 = 4.0f;
+    w->size_swing3 = 10.0f;
+    w->size_wobble3 = 4.0f;
     w->light_ph = 0;
     w->light_lv = 0;
     w->light_slot = 3;

@@ -69,8 +69,8 @@ typedef struct FxVkWork {
     /* 0x1FBC */ s32 g1fbc;
     /* 0x1FC0 */ f32 r2;              /* sphere radius */
     /* 0x1FC4 */ f32 size2;
-    /* 0x1FC8 */ f32 size_grow2;
-    /* 0x1FCC */ f32 size_jitter2;
+    /* 0x1FC8 */ f32 size_swing2;
+    /* 0x1FCC */ f32 size_wobble2;
     /* 0x1FD0 */ u8 col2[4];          /* the fourth byte is the largest alpha */
     /* 0x1FD4 */ f32 tw2;
     /* 0x1FD8 */ f32 th2;
@@ -88,8 +88,8 @@ typedef struct FxVkWork {
     /* 0x2200 */ s32 spin3;
     /* 0x2204 */ f32 r3;
     /* 0x2208 */ f32 size3;
-    /* 0x220C */ f32 size_grow3;
-    /* 0x2210 */ f32 size_jitter3;
+    /* 0x220C */ f32 size_swing3;
+    /* 0x2210 */ f32 size_wobble3;
     /* 0x2214 */ u8 col3[8];          /* layer 1 colour and alpha, layer 2 colour and largest alpha */
     /* the light */
     /* 0x221C */ s32 light_ph;        /* 0 off, 1 rising, 2 falling */

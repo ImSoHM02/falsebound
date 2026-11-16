@@ -24,7 +24,7 @@ static void fx_vk_pairs_place(FxSlfCtl* ctl, FxVkWork* w, FxVkScratch* sc)
         } else if (p <= 0) {
             p = 0;
         }
-        grow = w->size_grow2 + w->size_jitter2 * math_sin(size_seed);
+        grow = w->size_swing2 + w->size_wobble2 * math_sin(size_seed);
         radius = math_sin(p);
         radius = radius * grow;
         sc->pair_size[i] = w->size2 + radius;

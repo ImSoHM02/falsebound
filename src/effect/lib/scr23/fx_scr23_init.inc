@@ -43,7 +43,7 @@ static s32 fx_scr23_init(void* unused0, s32 unused1, FxScr23Top* w)
     w->k21a8 = 0x400;
     w->k21ac = 18.0f;
     w->k21b0 = 16.0f;
-    w->a21b4 = 0;
+    w->disc_prog = 0;
     w->lim1 = 0x2000;
     w->r1 = 0x80;
     w->lim2 = 0x4000;

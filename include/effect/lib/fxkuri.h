@@ -69,8 +69,8 @@ typedef struct FxKuriWork {
     /* 0x1AFC */ s32 g1afc;
     /* 0x1B00 */ f32 r2;       /* sphere radius */
     /* 0x1B04 */ f32 size2;
-    /* 0x1B08 */ f32 size_grow2;
-    /* 0x1B0C */ f32 size_jitter2;
+    /* 0x1B08 */ f32 size_swing2;
+    /* 0x1B0C */ f32 size_wobble2;
     /* 0x1B10 */ u8 col2[4];   /* the fourth byte is the largest alpha */
     /* 0x1B14 */ f32 tw2;
     /* 0x1B18 */ f32 th2;
@@ -89,8 +89,8 @@ typedef struct FxKuriWork {
     /* 0x1DA0 */ s32 spin3;
     /* 0x1DA4 */ f32 r3;
     /* 0x1DA8 */ f32 size3;
-    /* 0x1DAC */ f32 size_grow3;
-    /* 0x1DB0 */ f32 size_jitter3;
+    /* 0x1DAC */ f32 size_swing3;
+    /* 0x1DB0 */ f32 size_wobble3;
     /* 0x1DB4 */ u8 col3[8];   /* layer 1 colour and alpha, layer 2 colour and largest alpha */
     /* the light */
     /* 0x1DBC */ s32 light_ph;

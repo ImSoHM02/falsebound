@@ -38,7 +38,7 @@ typedef struct FxScr23Top {
     /* 0x21A8 */ s32 k21a8;
     /* 0x21AC */ f32 k21ac;
     /* 0x21B0 */ f32 k21b0;
-    /* 0x21B4 */ s32 a21b4;          /* disc progress: rises by r1/r2/r3 up to lim1/lim2/lim3 by stage */
+    /* 0x21B4 */ s32 disc_prog;          /* disc progress: rises by r1/r2/r3 up to lim1/lim2/lim3 by stage */
     /* 0x21B8 */ s32 lim1;
     /* 0x21BC */ s32 lim2;
     /* 0x21C0 */ s32 lim3;
