@@ -377,7 +377,7 @@ static inline f32 fx_sqrtf(f32 x)
 }
 
 /* fabs through an inline wrapper, returning a double (fx_orbs64_place_a's ring height).
- * Written this way to match the original build; see docs/hard-functions.md, fx_fabs. */
+ * Matching shape: docs/hard-functions.md, fx_fabs. */
 static inline f64 fx_fabs(f64 x)
 {
     return __fabs(x);

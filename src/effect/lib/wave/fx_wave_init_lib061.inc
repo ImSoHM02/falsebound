@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_wave_init_lib061. */
+/* Matching shape: docs/hard-functions.md, fx_wave_init_lib061. */
 static s32 fx_wave_init_lib061(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
 {
     s32 ret;

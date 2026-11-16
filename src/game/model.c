@@ -596,7 +596,7 @@ s32 model_parse_archive(ModelSlot* m, u32* file, u32 size)
  * Placeholder for dropped code: unreferenced, removed by the linker. The original had code here (probably the
  * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor; its assert strings "lobj.h" and "lobj"
  * sit in the pool between the class names and "scene_data".
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_lobj.
+ * Matching shape: docs/hard-functions.md, model_dead_lobj.
  */
 u8 model_dead_lobj(HSD_LObj* lobj)
 {
@@ -1476,7 +1476,7 @@ void model_pass_capture(void (*cb)(void), s32 keep)
 /*
  * Placeholder for dropped code: unreferenced, removed by the linker. Its templates (a zero colour and a quad
  * texture/UV pair with colour 0x80808000) sit in .rodata between those of model_pass_composite and model_reset_state.
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_quad.
+ * Matching shape: docs/hard-functions.md, model_dead_quad.
  */
 void model_dead_quad(DrawQuad* q, GXColor* c)
 {
@@ -3030,7 +3030,7 @@ f32 model_get_radius(s32 slot)
  * Placeholder for dropped code: unreferenced in the retail build, so the linker removes it. The original had a function here that set a ModelXform to its defaults (four Vec templates in .rodata: zero
  * position, rotation and unkC0, scale one) and used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in
  * the pool before the first float literal of the unit.
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_xform_default.
+ * Matching shape: docs/hard-functions.md, model_dead_xform_default.
  */
 f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)
 {

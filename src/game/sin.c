@@ -49,7 +49,7 @@ f32 math_sin(s32 angle)
  * double 0.0 that ends the unit's .rodata pool (0x80179278), 8 bytes that
  * nothing in main.dol loads. Without it the table would not land at
  * 0x80179280.
- * Written this way to match the original build; see docs/hard-functions.md, sin16_dead.
+ * Matching shape: docs/hard-functions.md, sin16_dead.
  */
 s32 sin16_dead(f32 a)
 {

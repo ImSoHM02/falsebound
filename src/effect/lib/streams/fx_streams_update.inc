@@ -130,7 +130,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 2) {
-        /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
+        /* Matching shape: docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < FX_STAGE_CLOSE) {
                 w->band2c_prog += w->rate_w;

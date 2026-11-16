@@ -912,7 +912,7 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 /* Draws the current frame over the whole screen and copies the EFB into texture slot `slot`. Returns 0 when there is nothing to draw. */
 int movie_draw(s32 slot)
 {
-    /* Written this way to match the original build; see docs/hard-functions.md, movie_draw. */
+    /* Matching shape: docs/hard-functions.md, movie_draw. */
     int v[2];
     if (!movie_draw_frame(-320.0f, -240.0f, 633.0f, 640.0f, 480.0f)) {
         return 0;

@@ -10,7 +10,9 @@ docs/matching-log.md, not in the source.
 One comment form is accepted on purpose, for functions with a row in
 docs/hard-functions.md:
 
-    /* Written this way to match the original build; see docs/hard-functions.md, <name>. */
+    /* Matching shape: docs/hard-functions.md, <name>. */
+
+(or the same after `//` in files that use line comments).
 
 The reader-facing docs (DOC_FILES: the handbook docs/game-engine.md, README.md
 outside its generated progress section, docs/contributing.md, docs/recon.md,
@@ -128,7 +130,7 @@ DOC_PATTERNS = [
 DOC_COMPILED = [(pid, re.compile(rx, re.I)) for pid, rx in DOC_PATTERNS]
 
 ACCEPTED_LINE = re.compile(
-    r"^\s*Written this way to match the original build; see\s+"
+    r"^\s*Matching shape:\s+"
     r"docs/hard-functions\.md,\s+[A-Za-z_][A-Za-z0-9_]*\.\s*$")
 
 
@@ -268,8 +270,11 @@ def selftest():
         ("/* written so to match */", {"to-match"}),
         ("/* the unit's attack target */", set()),
         ("/* 0x10 */", set()),
-        ("/* Written this way to match the original build; see docs/hard-functions.md, map_draw_base_list. */", set()),
-        ("/* Written this way to match the original build; see docs/hard-functions.md,\n   map_draw_base_list. */", set()),
+        ("/* Matching shape: docs/hard-functions.md, map_draw_base_list. */", set()),
+        ("/* Matching shape: docs/hard-functions.md,\n   map_draw_base_list. */", set()),
+        ("// Matching shape: docs/hard-functions.md, map_draw_base_list.", set()),
+        ("/* Written this way to match the original build; see docs/hard-functions.md, map_draw_base_list. */",
+         {"to-match", "matches-target"}),
         ('const char* s = "/* SL1 */"; /* fine */', set()),
         ("/* line one\n * stand-in body\n */", {"stand-in"}),
         ("x = 1; /* r = radius, f = frame */", set()),

@@ -101,7 +101,7 @@ static const u8 kana_sjis[] =
  * float 2.0 that ends the unit's .rodata pool (0x8017A6BC): nothing in
  * main.dol loads it, so the original file held code around the visible
  * functions that the linker stripped.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_two.
+ * Matching shape: docs/hard-functions.md, hud_dead_two.
  */
 f32 hud_dead_two(f32 v)
 {

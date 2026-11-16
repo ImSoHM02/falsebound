@@ -82,7 +82,7 @@ static inline int snd_seq_run(u16* p, int key)
 
 // Start sequence `cmd` in the free slot `slot`: stop the running one with the same key (fading its sounds out), then play
 // the entries whose probability hits.
-// Written this way to match the original build; see docs/hard-functions.md, snd_seq_begin.
+// Matching shape: docs/hard-functions.md, snd_seq_begin.
 static inline int snd_seq_begin(SndSlot08* slot, int cmd)
 {
     s32 time;
@@ -191,7 +191,7 @@ int sd_seq_step(void)
     }
     for (i = 0; i < 4; i++) {
         // the slot's sequence id, read through the slot address.
-        // Written this way to match the original build; see docs/hard-functions.md, sd_seq_step.
+        // Matching shape: docs/hard-functions.md, sd_seq_step.
         if (*(u16*)&g_sd->f32A08[i] != 0) {
             p = sd_seq_by_id[g_sd->f32A08[i].id & 0xFFF];
             snd_seq_run(p + 1, p[0]);

@@ -58,7 +58,7 @@ u32 hud_marshal_blink_timer;
 /*
  * Placeholder: the unit's .rodata ends with +-pi/2, literals of a function that the linker stripped. Nothing calls
  * this; the linker drops it.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_halfpi.
+ * Matching shape: docs/hard-functions.md, hud_dead_halfpi.
  */
 f32 hud_dead_halfpi(f32 v)
 {
@@ -527,7 +527,7 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
 /*
  * Placeholder: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of hud_draw_msg_wrapped/hud_draw_msg2_wrapped/hud_draw_msg_fit/hud_draw_msg_centered/
  * hud_draw_msg_value whose code the linker stripped; only its template is in the original .rodata.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_shadow.
+ * Matching shape: docs/hard-functions.md, hud_dead_shadow.
  */
 int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
 {
@@ -692,7 +692,7 @@ void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg)
 /*
  * Placeholder: literals 426, 466 and 442 of a stripped function; they sit in the original .rodata after the -32.0 of
  * hud_panel_draw.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_span.
+ * Matching shape: docs/hard-functions.md, hud_dead_span.
  */
 f32 hud_dead_span(f32 v)
 {
@@ -1719,7 +1719,7 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
 /*
  * Placeholder: four UV rectangles (0x80 bytes of float templates) that no surviving function loads; they sit in the
  * original .rodata between the white template of hud_panel_draw and the templates of hud_draw_unit_marshal.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_uv.
+ * Matching shape: docs/hard-functions.md, hud_dead_uv.
  */
 void hud_dead_uv(f32* out)
 {
@@ -1734,7 +1734,7 @@ void hud_dead_uv(f32* out)
     memcpy(out + 24, d, sizeof(d));
 }
 
-/* Written this way to match the original build; see docs/hard-functions.md, hud_dead_wws. */
+/* Matching shape: docs/hard-functions.md, hud_dead_wws. */
 int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
     GXColor icon = { 0x80, 0x80, 0x80, 0 };
@@ -1840,7 +1840,7 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 /*
  * Placeholder: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a stripped status-window
  * sibling; they sit in the original .rodata between the templates of hud_draw_unit_marshal and hud_draw_unit_monster.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_sw.
+ * Matching shape: docs/hard-functions.md, hud_dead_sw.
  */
 int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
@@ -1970,7 +1970,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
 /*
  * Placeholder: the shadow template ({0, 0, 0x30, 0}) of one more stripped status-window sibling, right after the white
  * template of hud_draw_unit_monster in the original .rodata.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_shadow_c.
+ * Matching shape: docs/hard-functions.md, hud_dead_shadow_c.
  */
 int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
 {

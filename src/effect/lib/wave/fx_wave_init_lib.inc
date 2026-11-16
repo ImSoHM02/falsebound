@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_wave_init_lib. */
+/* Matching shape: docs/hard-functions.md, fx_wave_init_lib. */
 /*
  * Start state of the wave effect (b018 and its nine siblings): loads the three textures (the result is 5
  * when one is missing, else 0), resets the scale of the controller and fills the work area with the start

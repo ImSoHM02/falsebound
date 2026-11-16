@@ -44,7 +44,7 @@ extern inline float sqrtf(float x)
  * functions below loads a literal, so the original file had unreferenced code in front of
  * them. These placeholders only recreate those literals in that order (the conversion constants
  * of a function come after its other literals, hence two functions).
- * Written this way to match the original build; see docs/hard-functions.md, math_dead_a.
+ * Matching shape: docs/hard-functions.md, math_dead_a.
  */
 f32 math_dead_a(int n, Mtx out)
 {
@@ -55,7 +55,7 @@ f32 math_dead_a(int n, Mtx out)
     return (f32) n;
 }
 
-/* Written this way to match the original build; see docs/hard-functions.md, math_dead_a. */
+/* Matching shape: docs/hard-functions.md, math_dead_a. */
 f32 math_dead_b(u32 u, f32 depth)
 {
     depth = depth * 320.0f;

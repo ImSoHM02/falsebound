@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_fnp_dead_a. */
+/* Matching shape: docs/hard-functions.md, fx_fnp_dead_a. */
 static void fx_fnp_dead_b(f32* k)
 {
     k[0] = 16.0f;

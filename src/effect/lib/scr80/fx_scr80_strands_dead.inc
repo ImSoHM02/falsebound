@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_scr80_strands_dead. */
+/* Matching shape: docs/hard-functions.md, fx_scr80_strands_dead. */
 static void fx_scr80_strands_dead(f32* k)
 {
     k[0] = 1.8f;

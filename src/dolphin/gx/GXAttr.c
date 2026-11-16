@@ -190,7 +190,7 @@ void __GXCalculateVLim(void)
         vl = gx->vcdLo;
         vh = gx->vcdHi;
         /* The normal-count test is evaluated here as well as below; this first b is overwritten before use. */
-        /* Written this way to match the original build; see docs/hard-functions.md, __GXCalculateVLim. */
+        /* Matching shape: docs/hard-functions.md, __GXCalculateVLim. */
         b = (GET_REG_FIELD(gx->vatA[0], 1, 9) == 1) ? 3 : 1;
         vlm = GET_REG_FIELD(vl, 1, 0);
         vlm += (u8) GET_REG_FIELD(vl, 1, 1);

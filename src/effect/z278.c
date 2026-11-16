@@ -10,7 +10,7 @@
 #include "effect/lib/orb64/fx_orbs64_draw_a.inc" /* @text 0x11E8 */
 #include "effect/lib/orb64/fx_orbs64_place_b.inc" /* @text 0x1720 */
 #include "effect/lib/orb64/fx_orbs64_draw_b.inc" /* @text 0x19AC */
-#include "effect/lib/orb64/fx_orb64_dead.inc" /* Written this way to match the original build; see docs/hard-functions.md, fx_orb64_dead. */
+#include "effect/lib/orb64/fx_orb64_dead.inc" /* Matching shape: docs/hard-functions.md, fx_orb64_dead. */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

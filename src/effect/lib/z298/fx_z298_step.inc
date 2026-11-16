@@ -31,7 +31,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 2) {
-        /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
+        /* Matching shape: docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < FX_STAGE_END) {
                 w->dprog += w->drate;

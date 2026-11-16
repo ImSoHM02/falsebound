@@ -9294,7 +9294,7 @@ s32 battle_mon_edge_point(s32 side, s32 mon, Vec* rot, Vec* out)
 
 /* The original's constant pool has -1.0f between pi (battle_model_front_point) and 0.5f (battle_mon_edge_point), from code
  * the linker dropped. Unreferenced here; the linker drops it as well.
- * Written this way to match the original build; see docs/hard-functions.md, effect_dead_neg_one. */
+ * Matching shape: docs/hard-functions.md, effect_dead_neg_one. */
 f32 effect_dead_neg_one(f32 x);
 f32 effect_dead_neg_one(f32 x)
 {

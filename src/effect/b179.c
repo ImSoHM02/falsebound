@@ -942,7 +942,7 @@ static void fx_b179_rays_draw(FxWaveCtl* host, B179Fx* w, B179Sc* s)
  * and turns by `sturn` per frame; its size follows the remaining progress, its alpha (plus the boost) holds until the
  * last 0x2000 and fades out then.
  */
-/* Written this way to match the original build; see docs/hard-functions.md, fn_162_orbit_dead_a. */
+/* Matching shape: docs/hard-functions.md, fn_162_orbit_dead_a. */
 static void fn_162_orbit_dead_a(f32* k, u32 u)
 {
     k[0] = (f32)u;
@@ -1128,7 +1128,7 @@ static void fx_b179_glow_place(FxWaveCtl* ctl, B179Fx* w, B179Sc* s)
  * come from a rectangle of gw x gh round the point, the corners from one of 2 gw x 2 gh at twice the point's depth.
  * The original clamps the corners of the texture rectangle to the screen and then overwrites them.
  */
-/* Written this way to match the original build; see docs/hard-functions.md, fn_162_glow_dead. */
+/* Matching shape: docs/hard-functions.md, fn_162_glow_dead. */
 static void fn_162_glow_dead(Vec* out)
 {
     Vec zero = { 0.0f, 0.0f, 0.0f };

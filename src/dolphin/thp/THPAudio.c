@@ -148,7 +148,7 @@ static s32 __THPAudioGetNewSample(THPAudioDecodeInfo* info)
     if (info->offsetNibbles & 1) {
         sample = (s32) ((*info->ptr << 28) >> 28);
         info->ptr++;
-        // Written this way to match the original build; see docs/hard-functions.md, __THPAudioGetNewSample.
+        // Matching shape: docs/hard-functions.md, __THPAudioGetNewSample.
         (void) *info->ptr;
     } else {
         sample = (s32) (((*info->ptr & 0xF0) << 24) >> 28);

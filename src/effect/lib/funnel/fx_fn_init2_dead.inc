@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_fn_init2_dead. */
+/* Matching shape: docs/hard-functions.md, fx_fn_init2_dead. */
 static void fx_fn_init2_dead(f32* k)
 {
     k[0] = 24.0f;

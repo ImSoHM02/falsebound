@@ -91,7 +91,7 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
         }
     }
     if (w->stage >= 1) {
-        /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
+        /* Matching shape: docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < FX_STAGE_END) {
                 w->beam_prog += w->beam_rate;

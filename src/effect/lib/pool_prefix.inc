@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, pool_prefix. */
+/* Matching shape: docs/hard-functions.md, pool_prefix. */
 static void fxlib_pool_dead_a(f32* out, s32 n)
 {
     out[0] = 3.1415927f;

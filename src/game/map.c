@@ -829,7 +829,7 @@ void map_enter(int resume)
 }
 
 /* Drops each visible unit's range ring onto the terrain and draws it (inlined into map_draw_3d).
- * Written this way to match the original build; see docs/hard-functions.md, unit_rings_draw. */
+ * Matching shape: docs/hard-functions.md, unit_rings_draw. */
 static void unit_rings_draw(void)
 {
     int side;
@@ -857,7 +857,7 @@ static void unit_rings_draw(void)
 
 /* Builds the pointer's ground ring (32 points on the terrain) and draws it with the pointer arrow; inlined into
  * map_draw_3d with its own scene pointer.
- * Written this way to match the original build; see docs/hard-functions.md, pointer_ring_draw. */
+ * Matching shape: docs/hard-functions.md, pointer_ring_draw. */
 static void pointer_ring_draw(void)
 {
     MapScene* q;
@@ -10458,7 +10458,7 @@ void map_fx_update(void)
 /* Placeholder: the original had a stripped function here whose literals -1440.0, 32.0 and the
  * signed int-to-float constant sit between map_push_units_apart's and map_fx_update's in .rodata. The map grid is 90 cells of 32 units from
  * -1440 (map_terrain_at is the inverse). Nothing calls it; the linker drops it.
- * Written this way to match the original build; see docs/hard-functions.md, map_dead_cell_pos. */
+ * Matching shape: docs/hard-functions.md, map_dead_cell_pos. */
 void map_dead_cell_pos(Vec* out, int gx, int gz)
 {
     out->x = -1440.0f + 32.0f * (f32) gx;

@@ -458,7 +458,7 @@ int effect_module_load(int kind, int id, int priority, int force)
  * Placeholder for a function the linker stripped: the original unit's .rodata has the string "%sduel2.str" between the strings of effect_module_load and effect_module_set_dir.
  * Nothing in main.dol uses it and the file is not on the disc (a development-time loose file name
  * built like the loose-file path above), so the string needs a first user here to be placed.
- * Written this way to match the original build; see docs/hard-functions.md, effect_module_dead_str.
+ * Matching shape: docs/hard-functions.md, effect_module_dead_str.
  */
 int effect_module_dead_str(char* buf)
 {

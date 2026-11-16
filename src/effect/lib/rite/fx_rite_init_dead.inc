@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_rite_init_dead. */
+/* Matching shape: docs/hard-functions.md, fx_rite_init_dead. */
 static void fx_rite_init_dead(f32* k)
 {
     k[0] = 2.5f;

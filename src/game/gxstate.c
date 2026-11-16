@@ -13,7 +13,7 @@
  * `if` behind (the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
  * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main). Reconstructed: the original's macro name, message and
  * exact condition are unknown.
- * Written this way to match the original build; see docs/hard-functions.md, prim_set_blend. */
+ * Matching shape: docs/hard-functions.md, prim_set_blend. */
 #define GX_DPRINT(args)
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
