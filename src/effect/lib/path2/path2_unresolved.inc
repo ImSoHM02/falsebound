@@ -72,7 +72,7 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= PTH_T_ORB && o->mode < 0x10000) {
         PTH_ORBS((FxOrbView*)ctl, cmd, o);
     }
-    if (ctl->frame >= PTH_T_PATH && w->stage < 0x10000) {
+    if (ctl->frame >= PTH_T_PATH && w->stage < FX_STAGE_DONE) {
         PTH_UPDATE(ctl, cmd, w);
     }
     if (ctl->frame >= PTH_T_ORBEND && o->mode < 0xFFFF) {
@@ -84,14 +84,14 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= PTH_T_MOVE2 && w->moving < 2) {
         w->moving = 2;
     }
-    if (ctl->frame >= PTH_T_S1 && w->stage < 0xFFFE) {
-        w->stage = 0xFFFE;
+    if (ctl->frame >= PTH_T_S1 && w->stage < FX_STAGE_CLOSE) {
+        w->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= PTH_T_S2 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= PTH_T_S2 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -102,7 +102,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

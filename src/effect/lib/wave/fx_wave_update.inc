@@ -83,7 +83,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     fx_wave_table_draw((FxWaveHost230*)ctl, w, &sc);
     fx_wave_ring_draw((FxWaveHost230*)ctl, w, &sc);
     fx_wave_shape_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         GXColor col;
 
         desc = fx_wave_light_desc;
@@ -103,7 +103,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (cur_stage < 0xFFFF) {
+        } else if (cur_stage < FX_STAGE_END) {
             w->light_pos = *(Vec*)&w->radius0;
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
@@ -150,7 +150,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
     if (w->stage >= 4) {
         done_cnt = 0;
         for (e = 0; e < 16; e++) {
-            if (0xFFFF <= w->stage && w->life16[e] < 0) {
+            if (FX_STAGE_END <= w->stage && w->life16[e] < 0) {
                 w->life16[e] = life_reset;
             } else {
                 w->life16[e] += w->rate_life;
@@ -172,7 +172,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 }
             }
             if (life_reset <= w->life16[e] && w->prog16[e] >= 0x4000) {
-                if (0xFFFF <= w->stage) {
+                if (FX_STAGE_END <= w->stage) {
                     w->life16[e] = life_reset;
                     w->prog16[e] = 0x4000;
                     w->active[e] = 0xA;
@@ -195,7 +195,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 w->field_prog[e] += w->rate_val;
                 if (w->field_prog[e] >= 0x4000) {
                     w->field_prog[e] = 0;
-                    if (0xFFFF <= w->stage) {
+                    if (FX_STAGE_END <= w->stage) {
                         w->valid[e] = 2;
                     } else {
                         w->valid[e] = 0;
@@ -215,14 +215,14 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
                 w->n16[e] += w->rate_n16;
                 if (w->n16[e] >= 0x4000) {
                     w->n16[e] = 0;
-                    if (0xFFFF <= w->stage) {
+                    if (FX_STAGE_END <= w->stage) {
                         w->mark[e] = 2;
                     } else {
                         w->mark[e] = 0;
                     }
                 }
             }
-            if (0xFFFF <= w->stage && w->mark[e] == 0) {
+            if (FX_STAGE_END <= w->stage && w->mark[e] == 0) {
                 w->mark[e] = 2;
             }
             if (w->mark[e] == 2) {
@@ -233,7 +233,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             finished++;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         fade_c = w->fade;
         if (fade_c >= 0x4000) {
             fade_c = 0x4000;
@@ -250,7 +250,7 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
             w->d1a = (w->d1a_max * alpha_left) / 16384;
         }
     }
-    if (w->stage >= 5 && w->stage < 0xFFFF) {
+    if (w->stage >= 5 && w->stage < FX_STAGE_END) {
         ctl->running = 1;
     }
     if (w->autop < 0) {
@@ -263,16 +263,16 @@ static void fx_wave_update(FxWaveCtl* ctl, s32 unused, FxWaveWork* w)
         if (ctl->frame >= 0xA2 && w->stage < 3) {
             w->stage = 4;
         }
-        if (ctl->frame >= 0xDE && w->stage < 0xFFFF) {
-            w->stage = 0xFFFF;
+        if (ctl->frame >= 0xDE && w->stage < FX_STAGE_END) {
+            w->stage = FX_STAGE_END;
         }
-        if (w->stage == 0xFFFF) {
+        if (w->stage == FX_STAGE_END) {
             w->fade += 0x400;
         }
     }
     if (0x8000 <= w->fade && finished == 3) {
         w->fade = 0x8000;
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
     w->frame++;

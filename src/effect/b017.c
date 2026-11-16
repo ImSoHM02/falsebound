@@ -225,7 +225,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         sc_ptr->dst.y = 16.0f;
     }
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         fade_c = w->fade;
         if (fade_c > 0x4000) {
             fade_c = 0x4000;
@@ -273,7 +273,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
     fx_rite_w_draw_r1((FxWaveHost230*)ctl, (struct FxRiteWDrawR1Work*)w, (struct FxRiteWDrawR1Scratch*)sc_ptr);
     fx_halo33_draw_n4((FxWaveHost230*)ctl, (struct FxHalo33DrawN4Work*)w,
                       (struct FxHalo33DrawN4Scratch*)sc_ptr);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
@@ -290,7 +290,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             w->light_pos = w->org[1];
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
@@ -359,7 +359,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         fade_c = w->fade;
         fade_t = fade_c;
         if (fade_c >= 0x4000) {
@@ -387,7 +387,7 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
             w->cb2[3] = (w->cb2_max * fade_c) / 16384;
         }
     }
-    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+    if (w->stage >= 5 && w->stage <= FX_STAGE_END) {
         ctl->running = 1;
     }
     if (w->autop < 0) {
@@ -400,17 +400,17 @@ static void fx_b017_update_a(FxWaveCtl* ctl, s32 unused, B017Fx* w)
         if (w->frame >= 0x78 && w->stage < 4) {
             w->stage = 4;
         }
-        if (w->frame >= 0xC8 && w->stage < 0xFFFF) {
+        if (w->frame >= 0xC8 && w->stage < FX_STAGE_END) {
             w->fade += 0x80;
-            w->stage = 0xFFFF;
+            w->stage = FX_STAGE_END;
         }
-        if (w->stage == 0xFFFF) {
+        if (w->stage == FX_STAGE_END) {
             w->fade += 0x10;
         }
     }
     if (0x8000 <= w->fade) {
         w->fade = 0x8000;
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
     w->frame++;
@@ -948,7 +948,7 @@ static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
     fx_b017_dome_draw((FxWaveHost230*)ctl, w, &sc);
     fx_b017_rings_a_draw((FxWaveHost230*)ctl, w, &sc);
     fx_b017_rings_b_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->prog += w->rate;
         if (w->prog > 0x4000) {
             w->prog = 0x4000;
@@ -1007,7 +1007,7 @@ static void fx_b017_update_b(FxWaveCtl* ctl, s32 unused, B017Fx2* w)
         }
     }
     if (done == 3) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
     w->frame++;
 }
@@ -1609,11 +1609,11 @@ s32 _unresolved(B017Host* w, s32 cmd)
     if (w->ctl.frame >= 0x44 && part_a->stage < 4) {
         part_a->stage = 4;
     }
-    if (w->ctl.frame >= 0xC8 && part_a->stage < 0xFFFF) {
-        part_a->stage = 0xFFFF;
-        part_b->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xC8 && part_a->stage < FX_STAGE_END) {
+        part_a->stage = FX_STAGE_END;
+        part_b->stage = FX_STAGE_END;
     }
-    if (0xFFFF <= part_a->stage) {
+    if (FX_STAGE_END <= part_a->stage) {
         if (part_a->fade < 0x4000) {
             part_a->fade += 0x400;
         } else {
@@ -1623,12 +1623,12 @@ s32 _unresolved(B017Host* w, s32 cmd)
             part_a->fade = 0x8000;
         }
     }
-    if (part_a->stage == 0x10000 && part_b->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (part_a->stage == FX_STAGE_DONE && part_b->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
         w->ctl.running = 0;
     }
     if (w->ctl.frame > 0x1F4) {
-        w->ctl.done = 0x10000;
+        w->ctl.done = FX_STAGE_DONE;
         w->ctl.running = 0;
     }
     w->ctl.frame++;
@@ -1637,7 +1637,7 @@ s32 _unresolved(B017Host* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

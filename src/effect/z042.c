@@ -429,12 +429,12 @@ static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
             }
         }
     }
-    if (w->stage == 0xFFFF) {
+    if (w->stage == FX_STAGE_END) {
         if (w->fade < 0x8000) {
             w->fade += 0x200;
             if (0x8000 <= w->fade) {
                 w->fade = 0x8000;
-                w->stage = 0x10000;
+                w->stage = FX_STAGE_DONE;
             }
         }
     }
@@ -1381,7 +1381,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && w->stage < 0x10000) {
+    if (ctl->frame >= 0 && w->stage < FX_STAGE_DONE) {
         fx_z042_step(arg, cmd, w);
     }
     if (ctl->frame >= 30 && w->stage < 1) {
@@ -1390,11 +1390,11 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x91 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0xB4 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0xB4 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
         cam_set_eye(0, &w->eye0);
         cam_set_interest(0, &w->int0);
     }
@@ -1407,7 +1407,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

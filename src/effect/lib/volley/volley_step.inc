@@ -62,7 +62,7 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
         VLY_PAIRS_DRAW((FxWaveHost230*)ctl, (void*)w, (void*)&sc);
         fx_orbs3_draw_r3((FxOrbView*)ctl, (struct FxOrbs3DrawR3Work*)w, (struct FxOrbs3DrawR3Scratch*)&sc);
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -117,22 +117,22 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
     }
     if (w->stage >= 5) {
         ctl->running = 1;
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             ctl->running = 0;
         }
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             w->light_ph = 2;
         } else if (w->light_ph == 0) {
             w->light_ph = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog_m[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog_m[i] < 0) {
                 w->prog_m[i] = 0x4000;
             } else {
                 w->prog_m[i] += w->acc_m * w->frame + w->rate_m;
             }
             if (w->prog_m[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_m[i] -= 0x4000;
                     w->start_m[i] = w->dst;
                     w->lap_m[i]++;
@@ -147,13 +147,13 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
         }
         n = 0;
         for (i = 0; i < 96; i++) {
-            if (0xFFFF <= w->stage && w->prog_o[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog_o[i] < 0) {
                 w->prog_o[i] = 0x4000;
             } else {
                 w->prog_o[i] += w->acc_o * w->frame + w->rate_o;
             }
             if (w->prog_o[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_o[i] -= 0x4000;
                     w->start_o[i] = w->dst;
                     w->lap_o[i]++;
@@ -169,7 +169,7 @@ static void VLY_STEP(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

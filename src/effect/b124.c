@@ -109,20 +109,20 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
     if (w->ctl.frame >= 0x43 && duet->on[0] < 13) {
         duet->on[0]++;
     }
-    if (w->ctl.frame >= 50 && duet->stage < 0x10000) {
+    if (w->ctl.frame >= 50 && duet->stage < FX_STAGE_DONE) {
         fx_duet_step(&w->ctl, cmd, duet);
     }
     if (w->ctl.frame >= 0x47 && duet->stage < 5) {
         duet->stage = 5;
     }
-    if (w->ctl.frame >= 0x5F && duet->stage < 0xFFFE) {
-        duet->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x5F && duet->stage < FX_STAGE_CLOSE) {
+        duet->stage = FX_STAGE_CLOSE;
     }
-    if (w->ctl.frame >= 0x64 && duet->stage < 0xFFFF) {
-        duet->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x64 && duet->stage < FX_STAGE_END) {
+        duet->stage = FX_STAGE_END;
     }
-    if (duet->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (duet->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     } else {
         frame_no = w->ctl.frame;
         if (frame_no >= 0x46 && frame_no < 0x78) {
@@ -159,7 +159,7 @@ s32 _unresolved(FxDuetTop* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

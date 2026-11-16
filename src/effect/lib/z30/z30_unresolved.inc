@@ -101,23 +101,23 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= Z30_F_ORBS && dw->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)ctl, cmd, dw);
     }
-    if (ctl->frame >= Z30_F_UA && fw->stage < 0x10000) {
+    if (ctl->frame >= Z30_F_UA && fw->stage < FX_STAGE_DONE) {
         fx_z30_update_a((FxWaveCtl*)ctl, cmd, fw);
     }
-    if (ctl->frame >= Z30_F_UB && w2->stage < 0x10000) {
+    if (ctl->frame >= Z30_F_UB && w2->stage < FX_STAGE_DONE) {
         fx_z30_update_b(ctl, cmd, w2);
     }
     if (ctl->frame >= Z30_F_DUAL && dw->mode < 0xFFFF) {
         dw->mode = 0xFFFF;
     }
     if (ctl->frame >= Z30_F_A4 && fw->stage < 4) {
-        fw->stage = 0xFFFE;
+        fw->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= Z30_F_B && w2->stage < 0xFFFE) {
-        w2->stage = 0xFFFE;
+    if (ctl->frame >= Z30_F_B && w2->stage < FX_STAGE_CLOSE) {
+        w2->stage = FX_STAGE_CLOSE;
     }
     if (ctl->frame == Z30_F_END) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -129,7 +129,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

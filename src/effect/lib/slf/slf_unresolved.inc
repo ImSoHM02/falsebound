@@ -92,7 +92,7 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     dbg_overlay_set(4);
-    if (ctl->frame >= 0 && halo->stage < 0x10000) {
+    if (ctl->frame >= 0 && halo->stage < FX_STAGE_DONE) {
         halo->mask = a;
         gfx_get_ot();
         hs.src = ctl->src;
@@ -100,7 +100,7 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_slf_halo_draw((FxWaveHost230*)ctl, halo, &hs);
         fx_slf_halo_step(halo);
     }
-    if (ctl->frame >= 0 && w->stage < 0x10000) {
+    if (ctl->frame >= 0 && w->stage < FX_STAGE_DONE) {
         fx_slf_update(ctl, cmd, w);
     }
     if (ctl->frame >= 0 && halo->stage < 1) {
@@ -124,11 +124,11 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0xA5 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0xC8 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0xC8 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -139,7 +139,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

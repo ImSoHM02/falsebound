@@ -120,13 +120,13 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
     done = 0;
     if (w->stage >= 1) {
         ctl->running = 1;
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             ctl->running = 0;
         }
         for (i = 0; i < 24; i++) {
             w->row_prog[i] += w->row_rate;
             if (w->row_prog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->row_prog[i] -= 0x4000;
                 } else {
                     w->row_prog[i] = 0x4000;
@@ -187,7 +187,7 @@ static void VG_STEP(FxWaveCtl* ctl, s32 cmd, VG_WORK* w)
     w->sp_frame++;
 #endif
     if (fin == 4) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

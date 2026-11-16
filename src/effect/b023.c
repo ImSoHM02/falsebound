@@ -98,7 +98,7 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
         battle_model_attach_pos(tgt_model, 2, &w->ctl.src);
         w->ctl.src.y += 20.0f;
     }
-    if (w->ctl.frame >= 0 && scr->stage < 0x10000) {
+    if (w->ctl.frame >= 0 && scr->stage < FX_STAGE_DONE) {
         fx_scr23_step(&w->ctl, cmd, scr);
     }
     if (w->ctl.frame >= 0x4C && scr->stage < 1) {
@@ -113,15 +113,15 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     if (w->ctl.frame >= 0x7F && scr->flag_m == 0) {
         scr->flag_m = 1;
     }
-    if (w->ctl.frame >= 0xD2 && scr->stage < 0xFFFF) {
-        scr->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xD2 && scr->stage < FX_STAGE_END) {
+        scr->stage = FX_STAGE_END;
     }
-    if (w->ctl.frame >= 0xFB && scr->stage < 0x10000) {
-        scr->stage = 0x10000;
+    if (w->ctl.frame >= 0xFB && scr->stage < FX_STAGE_DONE) {
+        scr->stage = FX_STAGE_DONE;
         w->ctl.running = 0;
     }
-    if (scr->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (scr->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -132,7 +132,7 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

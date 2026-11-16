@@ -158,7 +158,7 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
     s32 n;
 
     done = 0;
-    if (w->stage < 0xFFFE) {
+    if (w->stage < FX_STAGE_CLOSE) {
         w->src = ctl->src;
         ctl->pos = ctl->src;
     }
@@ -249,7 +249,7 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
         for (i = 0; i < 6; i++) {
             w->prog_r[i] += w->rate_r;
             if (w->prog_r[i] >= 0x6000) {
-                if (0xFFFF <= w->stage) {
+                if (FX_STAGE_END <= w->stage) {
                     w->prog_r[i] = 0x6000;
                     n++;
                 } else {
@@ -261,25 +261,25 @@ static void fx_b022_update(FxWaveCtl* ctl, s32 unused, B022Fx* w)
             done = 1;
         }
     }
-    if (w->stage == 0xFFFD) {
+    if (w->stage == FX_STAGE_CLOSE_EARLY) {
         w->fade_a -= w->rate_a;
         if (w->fade_a <= 0) {
             w->fade_a = 0;
             w->stage++;
         }
-    } else if (w->stage == 0xFFFE) {
+    } else if (w->stage == FX_STAGE_CLOSE) {
         w->fade_b -= w->rate_b;
         if (w->fade_b <= 0) {
             w->fade_b = 0;
             w->stage++;
         }
-    } else if (0xFFFF <= w->stage) {
+    } else if (FX_STAGE_END <= w->stage) {
         w->fade_c -= w->rate_c;
         if (w->fade_c <= 0) {
             w->fade_c = 0;
             ctl->running = 0;
             if (done != 0) {
-                w->stage = 0x10000;
+                w->stage = FX_STAGE_DONE;
             }
         }
     }
@@ -1151,11 +1151,11 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
     if (w->ctl.frame >= 0x28 && part->stage < 4) {
         part->stage = 4;
     }
-    if (w->ctl.frame >= 0x46 && part->stage < 0xFFFD) {
-        part->stage = 0xFFFD;
+    if (w->ctl.frame >= 0x46 && part->stage < FX_STAGE_CLOSE_EARLY) {
+        part->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (part->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (part->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -1166,7 +1166,7 @@ s32 _unresolved(B022Ctl* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

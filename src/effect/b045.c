@@ -86,29 +86,29 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     w->path[0].y -= 1.5f;
     w->path[1].y -= 1.5f;
     w->path[2].y -= 1.5f;
-    if (ctl->frame >= 0x32 && w->stage < 0x10000) {
+    if (ctl->frame >= 0x32 && w->stage < FX_STAGE_DONE) {
         fx_gr45_update(ctl, cmd, w);
     }
     if (ctl->frame >= 0x23 && m->mode < 0xFFFF) {
         m->mode = 0xFFFF;
     }
-    if (ctl->frame >= 0x6E && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0x6E && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
     if (ctl->frame >= 0xAF) {
         ctl->running = 0;
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
     }
     if (ctl->running != 0) {
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

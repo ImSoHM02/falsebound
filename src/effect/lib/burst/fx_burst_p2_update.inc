@@ -29,7 +29,7 @@ static void fx_burst_p2_update(FxWaveCtl* ctl, s32 unused, FxBurstP2* w)
     fx_burst_p2_motes_place(ctl, w, &sc);
     fx_burst_p2_draw((FxWaveHost230*)ctl, w, &sc);
     fx_burst_p2_spray_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -41,7 +41,7 @@ static void fx_burst_p2_update(FxWaveCtl* ctl, s32 unused, FxBurstP2* w)
                     w->light_lv = 0x1000;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             if (w->light_lv < 0x4000) {
                 w->light_lv += 0x200;
                 if (w->light_lv > 0x4000) {
@@ -69,7 +69,7 @@ static void fx_burst_p2_update(FxWaveCtl* ctl, s32 unused, FxBurstP2* w)
         }
         w->prog64[i] += w->rate64;
         if (w->prog64[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog64[i] -= 0x4000;
                 for (k = 0; k < 2; k++) {
                     w->start64[k][i] = w->path[k];
@@ -102,7 +102,7 @@ static void fx_burst_p2_update(FxWaveCtl* ctl, s32 unused, FxBurstP2* w)
                 w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * math_sin(i * 0x3565));
             }
             if (w->prog[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog[i] -= 0x4000;
                     for (k = 0; k < 2; k++) {
                         w->start[k][i] = w->path[k];
@@ -122,7 +122,7 @@ static void fx_burst_p2_update(FxWaveCtl* ctl, s32 unused, FxBurstP2* w)
         ctl->running = 1;
     }
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

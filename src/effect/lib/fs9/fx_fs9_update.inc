@@ -46,7 +46,7 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
                 for (j = 0; j < 10; j++) {
                     w->c_prog[i][j] += w->c_rate;
                     if (w->c_prog[i][j] >= 0x4000) {
-                        if (w->stage < 0xFFFF) {
+                        if (w->stage < FX_STAGE_END) {
                             w->c_prog[i][j] -= 0x4000;
                             w->c_live[i][j] = 0;
                         } else {
@@ -83,18 +83,18 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     }
     n = 0;
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (k = 0; k < ctl->nb; k++) {
             for (j = 0; j < 80; j++) {
-                if (0xFFFF <= w->stage && w->b_prog[k][j] < 0) {
+                if (FX_STAGE_END <= w->stage && w->b_prog[k][j] < 0) {
                     w->b_prog[k][j] = 0x4000;
                 } else {
                     w->b_prog[k][j] += w->b_accel * w->frame + w->b_rate;
                 }
                 if (w->b_prog[k][j] >= 0x4000) {
-                    if (w->stage < 0xFFFF) {
+                    if (w->stage < FX_STAGE_END) {
                         w->b_prog[k][j] -= 0x4000;
                     } else {
                         n++;
@@ -111,13 +111,13 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     if (w->stage >= 3) {
         for (k = 0; k < ctl->nb; k++) {
             for (j = 0; j < 80; j++) {
-                if (0xFFFF <= w->stage && w->d_prog[k][j] < 0) {
+                if (FX_STAGE_END <= w->stage && w->d_prog[k][j] < 0) {
                     w->d_prog[k][j] = 0x4000;
                 } else {
                     w->d_prog[k][j] += w->d_accel * w->frame + w->d_rate;
                 }
                 if (w->d_prog[k][j] > 0x4000) {
-                    if (w->stage < 0xFFFF) {
+                    if (w->stage < FX_STAGE_END) {
                         w->d_prog[k][j] -= 0x4000;
                     } else {
                         n++;
@@ -132,7 +132,7 @@ static void fx_fs9_update(FxOrb64Ctl* ctl, s32 unused, FxFs9Work* w)
     }
     w->frame++;
     if (over == 4) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

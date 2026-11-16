@@ -127,7 +127,7 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     battle_model_attach_pos(tgt_model, 0, &s->sb);
     battle_model_attach_pos(tgt_model, 1, &s->sa);
-    if (w->ctl.frame >= 0x1E && s->stage < 0x10000) {
+    if (w->ctl.frame >= 0x1E && s->stage < FX_STAGE_DONE) {
         fx_surge_step(&w->ctl, cmd, s);
     }
     for (i = 0; i < volley->count; i++) {
@@ -135,23 +135,23 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
             battle_model_attach_pos(tgt_model, i + 2, &volley->pos[i]);
         }
     }
-    if (w->ctl.frame >= 0x49 && volley->stage < 0x10000) {
+    if (w->ctl.frame >= 0x49 && volley->stage < FX_STAGE_DONE) {
         fx_volley_step_r1(&w->ctl, cmd, volley);
     }
-    if (w->ctl.frame >= 0x3C && s->stage < 0xFFFE) {
-        s->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x3C && s->stage < FX_STAGE_CLOSE) {
+        s->stage = FX_STAGE_CLOSE;
     }
-    if (w->ctl.frame >= 0x5A && s->stage < 0xFFFF) {
-        s->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x5A && s->stage < FX_STAGE_END) {
+        s->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= 0x7C && volley->stage < 5) {
         volley->stage = 5;
     }
-    if (w->ctl.frame >= 0xA0 && volley->stage < 0xFFFF) {
-        volley->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xA0 && volley->stage < FX_STAGE_END) {
+        volley->stage = FX_STAGE_END;
     }
-    if (volley->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (volley->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     } else {
         frame_no = w->ctl.frame;
         if (frame_no >= 0x7D && frame_no < 0xAF) {
@@ -195,7 +195,7 @@ s32 _unresolved(FxB123Top* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

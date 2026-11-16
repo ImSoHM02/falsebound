@@ -24,7 +24,7 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
 
     s = &sc;
     ot = gfx_get_ot();
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->center = ctl->src;
     }
     s->src = w->center;
@@ -36,7 +36,7 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     fx_beam_aim(ctl, &beam_a, &beam_b);
     ctl->pos = w->center;
     fx_beam_mtx(ctl);
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         tmp_val = w->fade;
         if (tmp_val >= 0x4000) {
             tmp_val = 0x4000;
@@ -67,7 +67,7 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     }
     fx_swirl_c_draw((FxWaveHost*)ctl, w, &sc);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * (w->zmax - w->zoff)));
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->center;
         if (w->stage < 1) {
@@ -133,30 +133,30 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
             w->progA[i] -= 0x4000;
         }
     }
-    if (0x10000 <= w->stage) {
+    if (FX_STAGE_DONE <= w->stage) {
         w->fade += 0x500;
         if (w->fade > 0x4000) {
             w->fade = 0x4000;
         }
     }
-    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+    if (w->stage >= 5 && w->stage <= FX_STAGE_END) {
         ctl->running = 1;
     }
     if (w->autop < 0) {
         if (w->frame >= 0x50 && w->stage < 4) {
             w->stage = 4;
         }
-        if (w->frame >= 0xC8 && w->stage < 0xFFFF) {
+        if (w->frame >= 0xC8 && w->stage < FX_STAGE_END) {
             w->fade += 0x100;
-            w->stage = 0xFFFF;
+            w->stage = FX_STAGE_END;
         }
-        if (w->stage == 0xFFFF) {
+        if (w->stage == FX_STAGE_END) {
             w->fade += 0x10;
         }
     }
     if (fin != 0) {
         w->fade = 0x4000;
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
     w->frame++;

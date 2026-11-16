@@ -256,7 +256,7 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
     fx_tr48_sparks_draw_b085(w, fx, &s);
     for (i = 0; i < 64; i++) {
         if (fx->state[i] == 0) {
-            if (0xFFFF <= fx->stage && fx->prog_a[i] < 0) {
+            if (FX_STAGE_END <= fx->stage && fx->prog_a[i] < 0) {
                 fx->prog_a[i] = 0x4000;
             } else {
                 fx->prog_a[i] += fx->rate_a;
@@ -266,13 +266,13 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
                 fx->prog_a[i] = 0x4000;
             }
         } else if (fx->state[i] == 2) {
-            if (0xFFFF <= fx->stage && fx->prog_b[i] < 0) {
+            if (FX_STAGE_END <= fx->stage && fx->prog_b[i] < 0) {
                 fx->prog_b[i] = 0x4000;
             } else {
                 fx->prog_b[i] += fx->rate_b;
             }
             if (fx->prog_b[i] >= 0x4000) {
-                if (fx->stage < 0xFFFF) {
+                if (fx->stage < FX_STAGE_END) {
                     fx->prog_b[i] -= 0x4000;
                     fx->prog_a[i] -= 0x4000;
                     fx->state[i] = 0;
@@ -299,7 +299,7 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
         if (fx->astate[k] == 1) {
             w->running = 1;
             for (j = 0; j < 10; j++) {
-                if (0xFFFF <= fx->stage && fx->aprog[k][j] < 0) {
+                if (FX_STAGE_END <= fx->stage && fx->aprog[k][j] < 0) {
                     fx->aprog[k][j] = 0x4000;
                 } else {
                     fx->aprog[k][j] += fx->arate;
@@ -330,7 +330,7 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
     for (j = 0; j < 64; j++) {
         if (fx->bstate[j] == 1) {
             for (k = 0; k < 10; k++) {
-                if (0xFFFF <= fx->stage && fx->bprog[j][k] < 0) {
+                if (FX_STAGE_END <= fx->stage && fx->bprog[j][k] < 0) {
                     fx->bprog[j][k] = 0x4000;
                 } else {
                     fx->bprog[j][k] += fx->brate;
@@ -359,7 +359,7 @@ static void fx_tr48_step_b085(B085Work* w, int cmd, B085Fx* fx)
     }
     fx->frame++;
     if (fin == 2) {
-        fx->stage = 0x10000;
+        fx->stage = FX_STAGE_DONE;
         w->running = 0;
     }
 }
@@ -880,7 +880,7 @@ int _unresolved(B085Work* w, int cmd)
     w->e.x = dir.x * w->spread / 65536.0f;
     w->e.y = dir.y * w->spread / 65536.0f;
     w->e.z = dir.z * w->spread / 65536.0f;
-    if (w->frame >= 0x2A && part->stage < 0x10000) {
+    if (w->frame >= 0x2A && part->stage < FX_STAGE_DONE) {
         fx_tr48_step_b085(w, cmd, part);
     }
     if (w->frame >= 0x64) {
@@ -890,10 +890,10 @@ int _unresolved(B085Work* w, int cmd)
             }
         }
     }
-    if (w->frame >= 0xA5 && part->stage < 0xFFFF) {
-        part->stage = 0xFFFF;
+    if (w->frame >= 0xA5 && part->stage < FX_STAGE_END) {
+        part->stage = FX_STAGE_END;
     }
-    if (part->stage == 0x10000) {
+    if (part->stage == FX_STAGE_DONE) {
         w->finished = 0x10000;
     }
     w->frame = w->frame + 1;

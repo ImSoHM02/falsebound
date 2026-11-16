@@ -91,7 +91,7 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
             }
         }
     }
-    if (w->stage >= 2 && w->stage < 0xFFFF) {
+    if (w->stage >= 2 && w->stage < FX_STAGE_END) {
         w->dome += w->dome_rate;
         if (w->dome >= 0x4000) {
             w->dome = 0x4000;
@@ -104,7 +104,7 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
         for (j = 0; j < 60; j++) {
             w->mprog[j] += w->mrate;
             if (w->mprog[j] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->mprog[j] -= 0x4000;
                 } else {
                     w->mprog[j] = 0x4000;
@@ -116,7 +116,7 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
         for (j = 0; j < 2; j++) {
             w->kc[j] += w->kc_rate;
             if (w->kc[j] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->kc[j] -= 0x4000;
                 } else {
                     w->kc[j] = 0x4000;
@@ -124,11 +124,11 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->level -= w->fade;
         if (w->level < 0) {
             w->level = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
         }
     }
     w->frame++;

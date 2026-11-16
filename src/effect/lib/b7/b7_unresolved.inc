@@ -62,7 +62,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     B7U_CPOINTS;
-    if (a->stage < 0x10000) {
+    if (a->stage < FX_STAGE_DONE) {
         fx_b7_a_update(ctl, cmd, a);
         fx_b7_b_step(ctl, cmd, b);
         if (ctl->frame >= B7U_CRUN && c->mode < 0x10000) {
@@ -77,7 +77,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     }
     B7U_BEAMS;
     if (ctl->frame == B7U_DONE) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -89,7 +89,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return 1;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

@@ -55,7 +55,7 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
         fx_pairs128_draw_r1((FxWaveHost230*)ctl, (struct FxPairs128DrawR1Work*)w, (struct FxPairs128DrawR1Scratch*)scratch);
         fx_orbs3_draw((FxOrbView*)ctl, (FxOrbs3Work*)w, (FxOrbs3Scratch*)scratch);
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -122,22 +122,22 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
     }
     if (w->stage >= 5) {
         ctl->running = 1;
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             ctl->running = 0;
         }
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             w->light_ph = 2;
         } else if (w->light_ph == 0) {
             w->light_ph = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog2[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog2[i] < 0) {
                 w->prog2[i] = 0x4000;
             } else {
                 w->prog2[i] += w->step2 * w->tick + w->rate2;
             }
             if (w->prog2[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog2[i] -= 0x4000;
                     w->start2[i] = w->dst;
                     w->lap2[i] += 1;
@@ -152,13 +152,13 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
         }
         fin3 = 0;
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog3[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog3[i] < 0) {
                 w->prog3[i] = 0x4000;
             } else {
                 w->prog3[i] += w->step3 * w->tick + w->rate3;
             }
             if (w->prog3[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog3[i] -= 0x4000;
                     w->lap3[i] += 1;
                 } else {
@@ -173,7 +173,7 @@ static void fx_chain_step_p1(FxWaveCtl* ctl, s32 unused, FxChainTop* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

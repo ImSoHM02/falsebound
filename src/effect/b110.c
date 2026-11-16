@@ -82,26 +82,26 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     p->path[0].y += 2.0f;
     battle_model_attach_pos(tgt_model, 1, &p->path[1]);
     p->path[1].y += 2.0f;
-    if (ctl->frame >= 0 && p->stage < 0x10000) {
+    if (ctl->frame >= 0 && p->stage < FX_STAGE_DONE) {
         fx_burst_p2_update(ctl, cmd, p);
     }
-    if (p->stage >= 4 && q->stage < 0x10000) {
+    if (p->stage >= 4 && q->stage < FX_STAGE_DONE) {
         fx_burst_q_update(ctl, cmd, q);
     }
     if (ctl->frame >= 0x32 && p->stage < 2) {
         p->stage = 2;
     }
-    if (ctl->frame >= 0x9B && p->stage < 0xFFFF) {
-        p->stage = 0xFFFF;
+    if (ctl->frame >= 0x9B && p->stage < FX_STAGE_END) {
+        p->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= 0xAA && q->stage < 0xFFFF) {
-        q->stage = 0xFFFF;
+    if (ctl->frame >= 0xAA && q->stage < FX_STAGE_END) {
+        q->stage = FX_STAGE_END;
     }
-    if (p->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (p->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     if (ctl->frame > 0xFA) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -110,7 +110,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

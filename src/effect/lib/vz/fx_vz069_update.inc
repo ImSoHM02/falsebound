@@ -49,7 +49,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
     ot = gfx_get_ot();
     seg = w->seg;
     progress = w->prog;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
     }
     w->a = ctl->src;
@@ -117,7 +117,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
     fx_orbs100_draw_r1((FxOrbView*)ctl, (struct FxOrbs100DrawR1Work*)w, (struct FxOrbs100DrawR1Scratch*)sp);
     fx_vz069_cyls_draw((FxOrbView*)ctl, w, sp);
     fx_vz069_pairs_draw((FxOrbView*)ctl, w, sp);
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->wfade += 0x400;
         if (w->wfade >= 0x4000) {
             w->wfade = 0x4000;
@@ -199,7 +199,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->level -= w->level_rate;
         if (w->level < 0) {
             w->level = 0;
@@ -208,7 +208,7 @@ static void fx_vz069_update(FxOrb64Ctl* ctl, s32 unused, FxVz069Work* w)
         /* Never true (the level was just clamped): the vortex never reports done, the effect ends at its time
          * limit. */
         if (w->level < 0 && w->wfade <= 0) {
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
             ctl->running = 0;
         }
     }

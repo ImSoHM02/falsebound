@@ -88,14 +88,14 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     battle_model_attach_pos(tgt_model, 1, &g->bpos[0]);
     battle_model_attach_pos(tgt_model, 2, &g->bpos[1]);
-    if (w->ctl.frame >= 0 && m->stage < 0x10000) {
+    if (w->ctl.frame >= 0 && m->stage < FX_STAGE_DONE) {
         fx_dp1b_step((FxGridTop*)w, cmd, m);
     }
     if (w->ctl.frame >= 0x30 && g->mode < 0x10000) {
         fx_grid150_step((FxGridTop*)w, cmd, g);
     }
-    if (w->ctl.frame >= 0x32 && m->stage < 0xFFFF) {
-        m->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x32 && m->stage < FX_STAGE_END) {
+        m->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= 0x5D && g->mode < 1) {
         g->mode = 1;
@@ -104,7 +104,7 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
         g->mode = 0xFFFF;
     }
     if (g->mode == 0x10000) {
-        w->ctl.done = 0x10000;
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -115,7 +115,7 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

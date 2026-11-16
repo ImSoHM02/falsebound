@@ -79,8 +79,8 @@ s32 _unresolved(FxVortexMainWork* w, s32 cmd)
     if (w->ctl.frame >= VXU_T2 && t1->stage < 1) {
         t1->stage = 1;
     }
-    if (w->ctl.frame >= VXU_T3 && t1->stage < 0xFFFF) {
-        t1->stage = 0xFFFF;
+    if (w->ctl.frame >= VXU_T3 && t1->stage < FX_STAGE_END) {
+        t1->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= 0x14 && t2->stage < 1) {
         t2->stage = 1;
@@ -89,11 +89,11 @@ s32 _unresolved(FxVortexMainWork* w, s32 cmd)
         fx_fn_init2b(&w->ctl, cmd, t2);
         t2->stage = 2;
     }
-    if (w->ctl.frame >= 0x8C && t2->stage < 0xFFFF) {
-        t2->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x8C && t2->stage < FX_STAGE_END) {
+        t2->stage = FX_STAGE_END;
     }
-    if (t1->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (t1->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -104,7 +104,7 @@ s32 _unresolved(FxVortexMainWork* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

@@ -45,7 +45,7 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
     ot = gfx_get_ot();
     seg = w->seg;
     progress = w->prog;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
     }
     w->a = ctl->src;
@@ -178,11 +178,11 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->level -= w->level_rate;
         if (w->level < 0) {
             w->level = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
             ctl->running = 0;
         }
     }

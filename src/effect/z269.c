@@ -90,26 +90,26 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && osb->stage < 0x10000) {
+    if (ctl->frame >= 0 && osb->stage < FX_STAGE_DONE) {
         fx_osb17_update(arg, cmd, osb);
     }
-    if (ctl->frame >= 0x19 && flare->stage < 0x10000) {
+    if (ctl->frame >= 0x19 && flare->stage < FX_STAGE_DONE) {
         fx_flare_step_n1(arg, flare, &sc, tgt_model);
     }
-    if (ctl->frame >= 0x64 && flare->stage < 0xFFFF) {
-        flare->stage = 0xFFFF;
+    if (ctl->frame >= 0x64 && flare->stage < FX_STAGE_END) {
+        flare->stage = FX_STAGE_END;
     }
     if (ctl->frame >= 0x46 && osb->stage < 1) {
         osb->stage = 1;
     }
-    if (ctl->frame >= 0x8C && osb->stage < 0xFFFE) {
-        osb->stage = 0xFFFE;
+    if (ctl->frame >= 0x8C && osb->stage < FX_STAGE_CLOSE) {
+        osb->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= 0x96 && osb->stage < 0xFFFF) {
-        osb->stage = 0xFFFF;
+    if (ctl->frame >= 0x96 && osb->stage < FX_STAGE_END) {
+        osb->stage = FX_STAGE_END;
     }
-    if (osb->stage == 0x10000 && flare->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (osb->stage == FX_STAGE_DONE && flare->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -121,7 +121,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

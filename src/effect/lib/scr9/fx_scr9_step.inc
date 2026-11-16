@@ -51,7 +51,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     done = 0;
     w->src = ctl->src;
     w->b = ctl->dst;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
     }
     PSVECSubtract(&w->b, &w->a, &w->dir);
@@ -97,7 +97,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     fx_model8_draw_r4(ctl, (struct FxModel8DrawR4Work*)w, (struct FxModel8MtxR8Scratch*)&sc);
     fx_scr9_draw(ctl, w, &sc);
     gfx_queue_tex_capture(3, ot, 0);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->b;
         if (w->light_mode == 1) {
@@ -130,7 +130,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
                 w->fade_c = 0x4000;
             }
         }
-    } else if (w->stage == 0xFFFF) {
+    } else if (w->stage == FX_STAGE_END) {
         if (w->fade_c > 0) {
             w->fade_c -= w->rate_c;
             if (w->fade_c <= 0) {
@@ -139,7 +139,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->grow += w->rate_g;
             if (w->grow >= 0x4000) {
                 w->grow = 0x4000;
@@ -170,7 +170,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->fade += w->rate_f;
             if (w->fade >= 0x4000) {
                 w->fade = 0x4000;
@@ -188,13 +188,13 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
             ctl->running = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog128[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog128[i] < 0) {
                 w->prog128[i] = 0x4000;
             } else {
                 w->prog128[i] += w->rate_b * w->frame + w->rate_a;
             }
             if (w->prog128[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog128[i] -= 0x4000;
                     w->start128[i] = w->b;
                     w->lap128[i] += 1;
@@ -210,7 +210,7 @@ static void fx_scr9_step(FxWaveCtl* ctl, s32 unused, FxScr9Work* w)
     }
     w->frame++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

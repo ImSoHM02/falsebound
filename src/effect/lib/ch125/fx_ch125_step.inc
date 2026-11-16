@@ -76,13 +76,13 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->grow += w->grow_rate;
             if (w->grow_max <= w->grow) {
                 w->grow = w->grow_max;
             }
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->fade = 0x4000;
         } else {
             w->fade -= w->fade_rate;
@@ -92,7 +92,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->left += 0x1000;
             if (w->left >= 0x4000) {
                 w->left = 0x4000;
@@ -115,7 +115,7 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
         for (i = 0; i < 8; i++) {
             w->mprog[i] += w->mrate;
             if (w->mprog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->mprog[i] -= 0x4000;
                     w->morg[i] = ctl->dst;
                 } else {
@@ -130,6 +130,6 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
 }

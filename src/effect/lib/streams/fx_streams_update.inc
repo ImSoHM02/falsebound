@@ -70,7 +70,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     fx_band2_draw_r1((FxWaveHost230*)ctl, (struct FxBand2DrawR1Work*)w, (struct FxBand2DrawR1Scratch*)&sc);
     fx_discs16_draw_r1((FxWaveHost230*)ctl, (struct FxDiscs16DrawR1Work*)w, (struct FxDiscs16DrawR1Scratch*)&sc);
     fx_helix64b_draw_r3((FxWaveHost230*)ctl, (struct FxHelix64bDrawR3Work*)w, (struct FxHelix64bDrawR3Scratch*)&sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = sp->src;
         cur_stage = w->stage;
@@ -97,7 +97,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
             w->light_pos.y = sp->src.y + (d2.y * (f32)t) / 32768.0f;
             w->light_pos.z = sp->src.z + (d2.z * (f32)t) / 32768.0f;
             w->light_level = 0x4000;
-        } else if (cur_stage < 0xFFFF) {
+        } else if (cur_stage < FX_STAGE_END) {
             w->light_pos = sp->dst;
             w->light_level = 0x4000;
         } else {
@@ -120,7 +120,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         for (i = 0; i < 80; i++) {
             w->prog_s[i] += w->rate_s;
             if (w->prog_s[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog_s[i] -= 0x4000;
                     w->laps_s[i] += 1;
                 } else {
@@ -132,7 +132,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     if (w->stage >= 2) {
         /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->band2c_prog += w->rate_w;
                 if (0x4000 <= w->band2c_prog) {
                     w->band2c_prog = 0x4000;
@@ -150,7 +150,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         for (i = 0; i < 32; i++) {
             w->prog_i[i] += w->rate_i;
             if (0x8000 <= w->prog_i[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog_i[i] -= 0x8000;
                     w->laps_i[i] += 1;
                 } else {
@@ -160,13 +160,13 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 100; i++) {
             w->prog_g[i] += w->rate_g;
             if (w->prog_g[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_g[i] -= 0x4000;
                     w->laps_g[i] += 1;
                 } else {
@@ -176,7 +176,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->w640 += w->rate_w;
             if (0x4000 <= w->w640) {
                 w->w640 = 0x4000;
@@ -191,7 +191,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     if (w->stage >= 5) {
         for (i = 0; i < 16; i++) {
             w->prog_h[i] += w->rate_h;
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 if (w->prog_h[i] >= 0x4000) {
                     w->prog_h[i] -= 0x4000;
                     w->laps_h[i] += 1;
@@ -202,7 +202,7 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->burst_prog += w->burst_rate;
             if (w->burst_prog > 0x4000) {
                 w->burst_prog = 0x4000;
@@ -222,11 +222,11 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
             w->stage3_prog = 0x4000;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade += w->rate_end;
         if (0x4000 <= w->fade) {
             w->fade = 0x4000;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
             ctl->running = 0;
         }
     }

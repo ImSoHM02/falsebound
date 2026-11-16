@@ -123,7 +123,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
     if (w->ctl.frame >= 0xA && trails->mode < 0x10000) {
         fx_trails_step((FxTrailHost*)w, cmd, trails);
     }
-    if (w->ctl.frame >= 0xF && wave_work->stage < 0x10000) {
+    if (w->ctl.frame >= 0xF && wave_work->stage < FX_STAGE_DONE) {
         fx_wave_update(&w->ctl, cmd, wave_work);
     }
     if (w->ctl.frame >= 0x28 && trails->mode < 0xFFFF) {
@@ -138,10 +138,10 @@ s32 _unresolved(B018Work* w, s32 cmd)
     if (w->ctl.frame >= 0x3E && wave_work->stage < 3) {
         wave_work->stage = 4;
     }
-    if (w->ctl.frame >= 0x7A && wave_work->stage < 0xFFFF) {
-        wave_work->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x7A && wave_work->stage < FX_STAGE_END) {
+        wave_work->stage = FX_STAGE_END;
     }
-    if (wave_work->stage == 0xFFFF) {
+    if (wave_work->stage == FX_STAGE_END) {
         if (wave_work->fade < 0x4000) {
             wave_work->fade += 0x600;
         } else {
@@ -151,8 +151,8 @@ s32 _unresolved(B018Work* w, s32 cmd)
             wave_work->fade = 0x8000;
         }
     }
-    if (wave_work->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (wave_work->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -160,7 +160,7 @@ s32 _unresolved(B018Work* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

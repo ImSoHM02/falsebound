@@ -104,12 +104,12 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     if (w->ctl.frame < 0x40) {
         battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
     }
-    if (w->ctl.frame >= 0 && top->stage < 0x10000) {
+    if (w->ctl.frame >= 0 && top->stage < FX_STAGE_DONE) {
         fx_scr80_step(&w->ctl, cmd, top);
     }
     battle_model_attach_pos(tgt_model, 0, &s80b->col_end);
     battle_model_attach_pos(tgt_model, 1, &s80b->col_start);
-    if (w->ctl.frame >= 0 && s80b->stage < 0x10000) {
+    if (w->ctl.frame >= 0 && s80b->stage < FX_STAGE_DONE) {
         fx_s80b_step(&w->ctl, cmd, s80b);
     }
     if (w->ctl.frame >= 0x1B && s80b->stage < 1) {
@@ -121,8 +121,8 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     if (w->ctl.frame >= 0x36 && s80b->stage < 3) {
         s80b->stage = 3;
     }
-    if (w->ctl.frame >= 0x5A && s80b->stage < 0xFFFF) {
-        s80b->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x5A && s80b->stage < FX_STAGE_END) {
+        s80b->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= 0x38 && top->stage < 1) {
         top->stage = 1;
@@ -136,15 +136,15 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     if (w->ctl.frame >= 0x41 && top->flag_a == 0) {
         top->flag_a = 1;
     }
-    if (w->ctl.frame >= 0x78 && top->stage < 0xFFFF) {
-        top->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x78 && top->stage < FX_STAGE_END) {
+        top->stage = FX_STAGE_END;
     }
-    if (w->ctl.frame >= 0xA0 && top->stage < 0x10000) {
-        top->stage = 0x10000;
+    if (w->ctl.frame >= 0xA0 && top->stage < FX_STAGE_DONE) {
+        top->stage = FX_STAGE_DONE;
         w->ctl.running = 0;
     }
-    if (top->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (top->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -155,7 +155,7 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

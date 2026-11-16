@@ -64,7 +64,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && r->stage < 0x10000) {
+    if (ctl->frame >= 0 && r->stage < FX_STAGE_DONE) {
         battle_model_attach_pos(ha, 0, &r->src[0]);
 #ifdef BST_ATT3
         battle_model_attach_pos(ha, 1, &r->src[1]);
@@ -72,7 +72,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 #endif
         fx_dual256_step((FxOrb64Ctl*)ctl, cmd, r);
     }
-    if (ctl->frame >= 0 && p->stage < 0x10000) {
+    if (ctl->frame >= 0 && p->stage < FX_STAGE_DONE) {
         battle_model_attach_pos(ha, 0, &p->path[0]);
 #ifdef BST_ATT3
         battle_model_attach_pos(ha, 1, &p->path[1]);
@@ -80,32 +80,32 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 #endif
         BST_UPD_P(ctl, cmd, p);
     }
-    if (p->stage >= 4 && q->stage < 0x10000) {
+    if (p->stage >= 4 && q->stage < FX_STAGE_DONE) {
         BST_UPD_Q(ctl, cmd, q);
     }
-    if (ctl->frame >= BST_T_R && r->stage < 0xFFFF) {
-        r->stage = 0xFFFF;
+    if (ctl->frame >= BST_T_R && r->stage < FX_STAGE_END) {
+        r->stage = FX_STAGE_END;
     }
     if (ctl->frame >= BST_T_P1 && p->stage < 2) {
         p->stage = 2;
     }
-    if (ctl->frame >= BST_T_P2 && p->stage < 0xFFFF) {
-        p->stage = 0xFFFF;
+    if (ctl->frame >= BST_T_P2 && p->stage < FX_STAGE_END) {
+        p->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= BST_T_Q && q->stage < 0xFFFF) {
-        q->stage = 0xFFFF;
+    if (ctl->frame >= BST_T_Q && q->stage < FX_STAGE_END) {
+        q->stage = FX_STAGE_END;
     }
 #ifdef BST_DONE_P
-    if (p->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (p->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
 #else
-    if (q->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (q->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
 #endif
     if (ctl->frame > 0xFA) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -114,7 +114,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

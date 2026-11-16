@@ -85,7 +85,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     fx_streams64_draw_slf271((FxOrb64Ctl*)ctl, (FxSlf271StrandsWork*)w, (FxSlf271StrandsScratch*)&sc);
     fx_discs12_draw_slf271((FxOrb64Ctl*)ctl, (FxSlf271DiscsWork*)w, (FxSlf271DiscsScratch*)&sc);
     fx_orbit32_draw_slf271((FxOrb64Ctl*)ctl, (FxSlf271OrbitWork*)w, (FxSlf271OrbitScratch*)&sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = sc.src;
         cur_stage = w->stage;
@@ -112,7 +112,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
             w->light_pos.y = sc.src.y + (light_line.y * (f32)light_prog) / 32768.0f;
             w->light_pos.z = sc.src.z + (light_line.z * (f32)light_prog) / 32768.0f;
             w->light_level = 0x4000;
-        } else if (cur_stage < 0xFFFF) {
+        } else if (cur_stage < FX_STAGE_END) {
             w->light_pos = sc.dst;
             w->light_level = 0x4000;
         } else {
@@ -136,7 +136,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         for (i = 0; i < 32; i++) {
             w->prog_s[i] += w->rate_s;
             if (lim <= w->prog_s[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog_s[i] -= lim;
                     w->laps_s[i] += 1;
                 } else {
@@ -146,7 +146,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->grow_r1 += w->rate_r;
             if (0x4000 <= w->grow_r1) {
                 w->grow_r1 = 0x4000;
@@ -161,13 +161,13 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     if (w->stage >= 4) {
         lim = w->lag_i * 64 + 0x4000;
         for (i = 0; i < 64; i++) {
-            if (0xFFFE <= w->stage && w->prog_i[i] < 0) {
+            if (FX_STAGE_CLOSE <= w->stage && w->prog_i[i] < 0) {
                 w->prog_i[i] = lim;
             } else {
                 w->prog_i[i] += w->rate_i;
             }
             if (lim <= w->prog_i[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog_i[i] -= lim;
                     w->laps_i[i] = 1;
                 } else {
@@ -177,13 +177,13 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 32; i++) {
             w->prog_o[i] += w->rate_o;
             if (w->prog_o[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_o[i] -= 0x4000;
                     w->laps_o[i] += 1;
                 } else {
@@ -193,7 +193,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->grow_r2 += w->rate_r;
             if (0x4000 <= w->grow_r2) {
                 w->grow_r2 = 0x4000;
@@ -208,7 +208,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     if (w->stage >= 5) {
         for (i = 0; i < 12; i++) {
             w->prog_d[i] += w->rate_d;
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 if (w->prog_d[i] >= 0x4000) {
                     w->prog_d[i] -= 0x4000;
                     w->laps_d[i] += 1;
@@ -219,7 +219,7 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
         }
     }
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->burst_prog += w->burst_rate;
             if (w->burst_prog > 0x4000) {
                 w->burst_prog = 0x4000;
@@ -239,11 +239,11 @@ static void fx_slf271_update(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
             w->stage3_prog = 0x4000;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade += w->rate_end;
         if (0x4000 <= w->fade) {
             w->fade = 0x4000;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
             ctl->running = 0;
         }
     }

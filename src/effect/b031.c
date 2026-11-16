@@ -102,21 +102,21 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
         battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
         fx_orbs_step((FxOrbView*)w, cmd, orbs);
     }
-    if (w->ctl.frame >= 0x3C && s->stage < 0x10000) {
+    if (w->ctl.frame >= 0x3C && s->stage < FX_STAGE_DONE) {
         battle_model_attach_pos(tgt_model, 1, &w->ctl.src);
         fx_pb31_update((FxOrb64Ctl*)w, cmd, s);
     }
     if (w->ctl.frame >= 0x6E && orbs->mode < 0xFFFF) {
         orbs->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x6E && s->stage < 0xFFFE) {
-        s->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x6E && s->stage < FX_STAGE_CLOSE) {
+        s->stage = FX_STAGE_CLOSE;
     }
-    if (w->ctl.frame >= 0x82 && s->stage < 0xFFFF) {
-        s->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x82 && s->stage < FX_STAGE_END) {
+        s->stage = FX_STAGE_END;
     }
-    if (s->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (s->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -127,7 +127,7 @@ s32 _unresolved(FxB031Work* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

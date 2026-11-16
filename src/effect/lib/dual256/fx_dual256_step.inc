@@ -20,13 +20,13 @@ static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     fx_orbs256_draw((FxOrbView*)ctl, (struct FxOrbs256Work*)w, (struct FxOrbs256Scratch*)sc);
     fx_orbs_draw_a_r1((FxOrbView*)ctl, (struct FxOrbsDrawAR1Work*)w, (struct FxOrbsDrawAR1Scratch*)sc);
     for (i = 0; i < 256; i++) {
-        if (0xFFFF <= w->stage && w->prog_a[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog_a[i] < 0) {
             w->prog_a[i] = 0x4000;
         } else {
             w->prog_a[i] += w->rate1 + w->step1 * w->frame;
         }
         if (w->prog_a[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog_a[i] -= 0x4000;
                 w->start[i] = w->src[FX_MOD(i, w->nbpos)];
                 w->live_a[i] = w->live_a[i] + 1;
@@ -41,13 +41,13 @@ static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     }
     done = 0;
     for (i = 0; i < 256; i++) {
-        if (0xFFFF <= w->stage && w->prog_b[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog_b[i] < 0) {
             w->prog_b[i] = 0x4000;
         } else {
             w->prog_b[i] += w->rate2 + w->step2 * w->frame;
         }
         if (w->prog_b[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog_b[i] -= 0x4000;
                 w->org[i] = w->pos;
                 w->live_b[i] = w->live_b[i] + 1;
@@ -62,6 +62,6 @@ static void fx_dual256_step(FxOrb64Ctl* ctl, s32 cmd, FxDual256Work* w)
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
 }

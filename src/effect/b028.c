@@ -63,6 +63,6 @@
     if (w->ctl.frame >= 0x29 && b->stage < 2) { b->stage = 2; } \
     if (w->ctl.frame >= 0x40 && b->stage < 4) { b->stage = 4; } \
     if (w->ctl.frame >= 0x41 && b->flag_a == 0) { b->flag_a = 1; } \
-    if (w->ctl.frame >= 0xB4 && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
-    if (w->ctl.frame >= 0xDC && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+    if (w->ctl.frame >= 0xB4 && b->stage < FX_STAGE_END) { b->stage = FX_STAGE_END; } \
+    if (w->ctl.frame >= 0xDC && b->stage < FX_STAGE_DONE) { b->stage = FX_STAGE_DONE; w->ctl.running = 0; }
 #include "effect/lib/funnel/beam_unresolved.inc"

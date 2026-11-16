@@ -70,7 +70,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->src = ctl->src;
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
@@ -104,7 +104,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     fx_fnscreen_draw_r2(ctl, (struct FxFnscreenDrawR2Work*)w, (struct FxFnscreenDrawR2Scratch*)&sc);
     fx_mb_draw_r2(ctl, (struct FxMbDrawR2Work*)w, (struct FxMbDrawR2Scratch*)&sc);
     gfx_queue_tex_capture(3, ot, 0);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         GXColor col;
 
         desc = desc_tpl;
@@ -135,7 +135,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     if (w->stage >= 4 && w->light_ph == 0) {
         w->light_ph = 1;
     }
-    if (w->stage < 0xFFFF && w->light_ph == 1) {
+    if (w->stage < FX_STAGE_END && w->light_ph == 1) {
         w->light_ph = 2;
     }
     if (w->stage >= 0) {
@@ -157,7 +157,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->ramp += w->ramp_rate;
             if (w->ramp >= 0x4000) {
                 w->ramp = 0x4000;
@@ -193,7 +193,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
                 }
             }
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->fade = 0x4000;
         } else {
             w->fade -= w->fade_rate;
@@ -206,7 +206,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         for (i = 0; i < 80; i++) {
             w->pb[i] += w->rate_b;
             if (w->pb[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pb[i] -= 0x4000;
                     w->lapb[i] += 1;
                 } else {
@@ -223,7 +223,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
                 w->pc[i] += w->step_c * w->tick + w->rate_c;
             }
             if (w->pc[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pc[i] -= 0x4000;
                     w->posc[i] = sc.head;
                     if (w->stage >= 5) {
@@ -236,7 +236,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->burst_prog += w->burst_rate;
             if (w->burst_prog > 0x4000) {
                 w->burst_prog = 0x4000;
@@ -252,13 +252,13 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     }
     fin = 0;
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 8; i++) {
             w->pd[i] += w->rate_d;
             if (w->pd[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pd[i] -= 0x4000;
                     w->posd[i] = ctl->p2;
                 } else {
@@ -273,7 +273,7 @@ static void fx_scr80_step(FxWaveCtl* ctl, s32 unused, FxScr80Top* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

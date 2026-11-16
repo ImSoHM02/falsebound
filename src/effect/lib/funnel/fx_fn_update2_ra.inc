@@ -53,7 +53,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         if (w->prog40[i] >= 0x4000) {
             if (w->stage == 1) {
                 w->prog40[i] = 0x4000;
-            } else if (w->stage < 0xFFFF) {
+            } else if (w->stage < FX_STAGE_END) {
                 w->prog40[i] -= 0x4000;
                 w->pos40[i] = sp->origin;
             } else {
@@ -66,7 +66,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         if (w->prog128[i] >= 0x4000) {
             if (w->stage == 1) {
                 w->prog128[i] = 0x4000;
-            } else if (w->stage < 0xFFFF) {
+            } else if (w->stage < FX_STAGE_END) {
                 w->prog128[i] -= 0x4000;
                 w->pos128[i] = sp->origin;
             } else {
@@ -77,7 +77,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
     if (w->stage >= 2) {
         /* a one-pass loop, as in fx_fn_update2 */
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->t68 = 0x4000;
             } else {
                 w->t68 -= 0x400;
@@ -91,7 +91,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         for (i = 0; i < 64; i++) {
             w->prog64[i] += 0x480;
             if (w->prog64[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog64[i] -= 0x4000;
                     w->laps[i]++;
                 } else {
@@ -101,7 +101,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->t6c += 0x1000;
             if (w->t6c > 0x4000) {
                 w->t6c = 0x4000;
@@ -120,7 +120,7 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
         for (i = 0; i < 8; i++) {
             w->prog8[i] += 0x300;
             if (w->prog8[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog8[i] -= 0x4000;
                     w->org8[i] = w->dst;
                 } else {
@@ -133,12 +133,12 @@ static void fx_fn_update2_ra(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work_ra* w)
     if (done == 8) {
         fin = 1;
     }
-    if (w->stage >= 2 && w->stage < 0xFFFF) {
+    if (w->stage >= 2 && w->stage < FX_STAGE_END) {
         ctl->running = 1;
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

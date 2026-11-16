@@ -32,13 +32,13 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     fx_grid24_draw_r1((FxOrbView*)ctl, (struct FxGrid24DrawR1Work*)w, (struct FxGrid24DrawR1Scratch*)&sc);
     done = 0;
     for (n = 0; n < 192; n++) {
-        if (0xFFFF <= w->stage && w->prog[n] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog[n] < 0) {
             w->prog[n] = 0x4000;
         } else {
             w->prog[n] += w->rate;
         }
         if (w->prog[n] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog[n] -= 0x4000;
             } else {
                 done++;
@@ -65,7 +65,7 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
         for (i = 0; i < 24; i++) {
             w->row_prog[i] += w->row_rate;
             if (w->row_prog[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->row_prog[i] -= 0x4000;
                 } else {
                     w->row_prog[i] = 0x4000;
@@ -100,10 +100,10 @@ static void fx_gi24_update(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
         ctl->running = 1;
     }
     if (w->frame >= 200) {
-        w->stage = 0xFFFF;
+        w->stage = FX_STAGE_END;
     }
     if (fin == 3) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

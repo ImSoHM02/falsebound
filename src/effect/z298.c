@@ -87,18 +87,18 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     dbg_overlay_set(1);
-    if (ctl->frame >= 0 && w->stage < 0x10000) {
+    if (ctl->frame >= 0 && w->stage < FX_STAGE_DONE) {
         fx_z298_step((FxWaveCtl*)ctl, cmd, w);
     }
     if (ctl->frame >= 0xA && w->stage < 4) {
         w->stage = 4;
     }
-    if (ctl->frame >= 0x32 && w->stage < 0xFFFF) {
+    if (ctl->frame >= 0x32 && w->stage < FX_STAGE_END) {
         w->closing = 1;
-        w->stage = 0xFFFF;
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     if (cmd != -2) {
         ctl->frame++;
@@ -111,7 +111,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return 1;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

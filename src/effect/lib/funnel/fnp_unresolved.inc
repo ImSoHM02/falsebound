@@ -134,23 +134,23 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= FNP_F_MOVE && fw->moving == 0) {
         fw->moving = 1;
     }
-    if (ctl->frame >= FNP_F_FD && fw->stage < 0xFFFD) {
-        fw->stage = 0xFFFD;
+    if (ctl->frame >= FNP_F_FD && fw->stage < FX_STAGE_CLOSE_EARLY) {
+        fw->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (ctl->frame >= FNP_F_FE && fw->stage < 0xFFFE) {
-        fw->stage = 0xFFFE;
+    if (ctl->frame >= FNP_F_FE && fw->stage < FX_STAGE_CLOSE) {
+        fw->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= FNP_F_FF && fw->stage < 0xFFFF) {
-        fw->stage = 0xFFFF;
+    if (ctl->frame >= FNP_F_FF && fw->stage < FX_STAGE_END) {
+        fw->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= FNP_F_ORBSTOP && ow->stage < 0xFFFF) {
-        ow->stage = 0xFFFF;
+    if (ctl->frame >= FNP_F_ORBSTOP && ow->stage < FX_STAGE_END) {
+        ow->stage = FX_STAGE_END;
     }
     if (ctl->frame >= FNP_F_RUN) {
         ctl->running = 0;
     }
-    if (fw->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (fw->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -161,7 +161,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

@@ -62,7 +62,7 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
     for (i = 0; i < 32; i++) {
         w->prog1[i] += w->rate1;
         if (w->prog1[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog1[i] -= 0x4000;
                 w->org1[i] = scratch.org;
             } else {
@@ -73,7 +73,7 @@ static void fx_orbs64_update_p1(FxOrb64Ctl* ctl, s32 cmd, FxOrbs64UpdWork* w)
     for (i = 0; i < 32; i++) {
         w->prog2[i] += w->rate2;
         if (w->prog2[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog2[i] -= 0x4000;
                 w->org2[i] = scratch.org;
             } else {

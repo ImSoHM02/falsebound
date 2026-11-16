@@ -61,19 +61,19 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
             }
         }
     }
-    if (w->stage < 0xFFFE) {
+    if (w->stage < FX_STAGE_CLOSE) {
         fx_streak1_place_r1(ctl, (struct FxStreak1PlaceR1Work*)w, (struct FxStreak1PlaceR1Scratch*)&sc);
     }
     fx_pulses4_step_r1(ctl, (struct FxPulses4StepR1Work*)w, &sc);
     fx_surge_sparks_place_r1((FxWaveCtl*)ctl, (struct FxSurgeSparksPlaceR1Work*)w, (FxSurgeScratch*)&sc);
     fx_surge16_bursts_place((FxWaveCtl*)ctl, w, &sc);
-    if (w->stage < 0xFFFE) {
+    if (w->stage < FX_STAGE_CLOSE) {
         fx_surge_streak_draw_r1((FxWaveHost230*)ctl, (struct FxSurgeStreakDrawR1Work*)w, (FxSurgeScratch*)&sc);
     }
     fx_surge_pulses_draw_r1((FxWaveHost230*)ctl, (struct FxSurgePulsesDrawR1Work*)w, (FxSurgeScratch*)&sc);
     fx_surge16_sparks_draw((FxWaveHost230*)ctl, w, &sc);
     fx_surge16_bursts_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -106,7 +106,7 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
         light_begin(w->light_slot);
     }
     for (i = 0; i < 128; i++) {
-        if (0xFFFF <= w->stage && w->prog[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else if (w->kind[i] == 0) {
             w->prog[i] += w->rate_f * w->frame + w->rate;
@@ -114,10 +114,10 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
             w->prog[i] += w->rate;
         }
         if (w->prog[i] >= 0x4000) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->prog[i] -= 0x4000;
                 w->start[i] = w->src;
-            } else if (w->stage < 0xFFFF) {
+            } else if (w->stage < FX_STAGE_END) {
                 w->prog[i] -= 0x4000;
                 w->start[i] = w->src;
                 w->kind[i] = 1;
@@ -140,7 +140,7 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
             for (j = 0; j < 96; j++) {
                 w->gprog[k][j] += w->grate;
             }
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->light_state = 1;
                 if (w->rprog[k][15] >= 0x4000) {
                     for (j = 0; j < 16; j++) {
@@ -175,6 +175,6 @@ static void fx_surge16_step(FxOrb64Ctl* ctl, s32 unused, FxSurge16Work* w)
     }
     w->frame++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
 }

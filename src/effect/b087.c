@@ -49,7 +49,7 @@ static s32 fx_trail_init_b087(void* unused0, s32 unused1, FxTrailWork* w);
     w->ctl.src.z = w->ctl.src.z / 2.0f;
 #define RU_TR_GATE w->ctl.frame >= 0xA &&
 #define RU_TR_LT 0xFFFF
-#define RU_RT_COND w->ctl.frame >= 0x19 && rt->stage < 0x10000
+#define RU_RT_COND w->ctl.frame >= 0x19 && rt->stage < FX_STAGE_DONE
 #define RU_TR_END 0x37
 #define RU_S4 0x4B
 #define RU_S5 0x73

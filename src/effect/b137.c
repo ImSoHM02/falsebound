@@ -119,14 +119,14 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && arc->stage < 0x10000) {
+    if (ctl->frame >= 0 && arc->stage < FX_STAGE_DONE) {
         fx_arc_step(arg, cmd, arc);
     }
-    if (ctl->frame >= 25 && wave_work->stage < 0x10000) {
+    if (ctl->frame >= 25 && wave_work->stage < FX_STAGE_DONE) {
         fx_wave_update_b137(arg, cmd, wave_work);
     }
-    if (ctl->frame >= 120 && arc->stage < 0xFFFF) {
-        arc->stage = 0xFFFF;
+    if (ctl->frame >= 120 && arc->stage < FX_STAGE_END) {
+        arc->stage = FX_STAGE_END;
     }
     if (ctl->frame >= 54 && wave_work->stage < 1) {
         wave_work->stage = 1;
@@ -137,10 +137,10 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 56 && wave_work->stage < 4) {
         wave_work->stage = 4;
     }
-    if (ctl->frame >= 120 && wave_work->stage < 0xFFFF) {
-        wave_work->stage = 0xFFFF;
+    if (ctl->frame >= 120 && wave_work->stage < FX_STAGE_END) {
+        wave_work->stage = FX_STAGE_END;
     }
-    if (wave_work->stage == 0xFFFF) {
+    if (wave_work->stage == FX_STAGE_END) {
         if (wave_work->fade < 0x4000) {
             wave_work->fade += 0x800;
         } else {
@@ -150,8 +150,8 @@ s32 _unresolved(void* arg, s32 cmd)
             wave_work->fade = 0x8000;
         }
     }
-    if (wave_work->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (wave_work->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -162,7 +162,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

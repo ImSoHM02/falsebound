@@ -63,7 +63,7 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
     s32 travel;
     s32 i;
 
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
         w->b = ctl->dst;
     }
@@ -187,11 +187,11 @@ static void fx_vortex_update(FxWaveCtl* ctl, s32 unused, FxVortexWork* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->level -= w->level_rate;
         if (w->level < 0) {
             w->level = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
             ctl->running = 0;
         }
     }

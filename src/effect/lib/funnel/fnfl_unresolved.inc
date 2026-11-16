@@ -87,7 +87,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(src_model, 0, &ctl->src);
-    if (ctl->frame >= 10 && fl->stage < 0x10000) {
+    if (ctl->frame >= 10 && fl->stage < FX_STAGE_DONE) {
         fx_flare_step(ctl, fl, &sc, src_model);
     }
     if (ctl->frame >= 10) {
@@ -97,8 +97,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 #endif
         fx_fnfl_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x8C && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= 0x8C && fl->stage < FX_STAGE_END) {
+        fl->stage = FX_STAGE_END;
     }
     if (ctl->frame >= FNFL_S1 && w->stage < 1) {
         w->stage = 1;
@@ -109,20 +109,20 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= FNFL_S3 && w->stage < 4) {
         w->stage = 4;
     }
-    if (ctl->frame >= FNFL_S4 && w->stage < 0xFFFD) {
-        w->stage = 0xFFFD;
+    if (ctl->frame >= FNFL_S4 && w->stage < FX_STAGE_CLOSE_EARLY) {
+        w->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (ctl->frame >= FNFL_S5 && w->stage < 0xFFFE) {
-        w->stage = 0xFFFE;
+    if (ctl->frame >= FNFL_S5 && w->stage < FX_STAGE_CLOSE) {
+        w->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= FNFL_S6 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= FNFL_S6 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
     if (ctl->frame >= FNFL_RUN) {
         ctl->running = 0;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -133,7 +133,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

@@ -70,13 +70,13 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     fx_path_draw_bc(ctl, w, &sc);
     done = 0;
     for (i = 0; i < 128; i++) {
-        if (0xFFFE <= w->stage && w->prog_a[i] < 0) {
+        if (FX_STAGE_CLOSE <= w->stage && w->prog_a[i] < 0) {
             w->prog_a[i] = 0x4000;
         } else {
             w->prog_a[i] += w->rate_a;
         }
         if (w->prog_a[i] >= 0x4000) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->prog_a[i] -= 0x4000;
                 w->live_a[i] = 0;
             } else {
@@ -98,7 +98,7 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
             for (k = 0; k < 24; k++) {
                 w->prog_b[j][k] += w->rate_b;
                 if (w->prog_b[j][k] >= 0x4000) {
-                    if (w->stage < 0xFFFF) {
+                    if (w->stage < FX_STAGE_END) {
                         w->prog_b[j][k] -= 0x4000;
                     } else {
                         w->prog_b[j][k] = 0x4000;
@@ -137,7 +137,7 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     }
     w->frame++;
     if (fin == 3) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

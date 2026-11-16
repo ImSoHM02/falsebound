@@ -28,7 +28,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     done = 0;
     w->ctr = ctl->src;
     w->dst = ctl->dst;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->src = ctl->src;
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
@@ -161,7 +161,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
             }
         }
     }
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->fade = 0x4000;
     } else {
         w->fade -= w->rfade;
@@ -173,7 +173,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
         for (i = 0; i < 48; i++) {
             w->pb[i] += w->rate_b;
             if (w->pb[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pb[i] -= 0x4000;
                     w->lapb[i] += 1;
                 } else {
@@ -184,13 +184,13 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     }
     fin = 0;
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 8; i++) {
             w->pd[i] += w->rate_d;
             if (w->pd[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pd[i] -= 0x4000;
                     w->disc_org[i] = ctl->p2;
                 } else {
@@ -204,7 +204,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->fade_e += w->rfade_e;
             if (w->fade_e >= 0x4000) {
                 w->fade_e = 0x4000;
@@ -218,7 +218,7 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

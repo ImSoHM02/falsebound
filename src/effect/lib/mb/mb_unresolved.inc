@@ -70,14 +70,14 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 10 && mc->stage < 0x10000) {
+    if (ctl->frame >= 10 && mc->stage < FX_STAGE_DONE) {
         battle_model_attach_pos(a, 1, &mc->p1);
         battle_model_attach_pos(a, 2, &mc->p2);
     }
-    if (ctl->frame >= MB_T_FLRUN && fl->stage < 0x10000) {
+    if (ctl->frame >= MB_T_FLRUN && fl->stage < FX_STAGE_DONE) {
         fx_flare_step(ctl, fl, &sc, a);
     }
-    if (ctl->frame >= MB_T_RUN && w->stage < 0x10000) {
+    if (ctl->frame >= MB_T_RUN && w->stage < FX_STAGE_DONE) {
         battle_model_attach_pos(a, 1, &pt[0]);
         battle_model_attach_pos(a, 2, &pt[1]);
         PSVECAdd(&pt[0], &pt[1], &ctl->src);
@@ -87,11 +87,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->src.y += 5.0f;
         fx_mb_update(ctl, cmd, w);
     }
-    if (ctl->frame >= MB_T_MC && mc->stage < 0xFFFF) {
-        mc->stage = 0xFFFF;
+    if (ctl->frame >= MB_T_MC && mc->stage < FX_STAGE_END) {
+        mc->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= MB_T_FL && fl->stage < 0xFFFF) {
-        fl->stage = 0xFFFF;
+    if (ctl->frame >= MB_T_FL && fl->stage < FX_STAGE_END) {
+        fl->stage = FX_STAGE_END;
     }
     if (ctl->frame >= MB_T1 && w->stage < 1) {
         w->stage = 1;
@@ -108,11 +108,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= MB_T6 && w->stage < 6) {
         w->stage = 6;
     }
-    if (ctl->frame >= MB_TB && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= MB_TB && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
     if (ctl->frame >= MB_TEND) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -124,7 +124,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

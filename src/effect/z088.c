@@ -110,8 +110,8 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && fnp->stage < 0x10000) {
-        if (fnp->stage < 0xFFFE) {
+    if (ctl->frame >= 0 && fnp->stage < FX_STAGE_DONE) {
+        if (fnp->stage < FX_STAGE_CLOSE) {
             model_get_attach_pos(ctl->a[0], 0, &fnp->att[0]);
             model_get_attach_pos(ctl->a[0], 1, &fnp->att[1]);
             model_get_attach_pos(ctl->a[0], 2, &fnp->att[2]);
@@ -119,8 +119,8 @@ s32 _unresolved(void* arg, s32 cmd)
         fx_fnp_update_z088(ctl, cmd, fnp);
     }
     ctl->p20 = fnp->b;
-    if (ctl->frame >= 0 && upd->stage < 0x10000) {
-        if (fnp->stage < 0xFFFE) {
+    if (ctl->frame >= 0 && upd->stage < FX_STAGE_DONE) {
+        if (fnp->stage < FX_STAGE_CLOSE) {
             model_get_attach_pos(ctl->a[0], 0, &upd->pt[0]);
             model_get_attach_pos(ctl->a[0], 1, &upd->pt[1]);
             model_get_attach_pos(ctl->a[0], 2, &upd->pt[2]);
@@ -143,23 +143,23 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x3C && fnp->moving == 0) {
         fnp->moving = 1;
     }
-    if (ctl->frame >= 0x8C && fnp->stage < 0xFFFD) {
-        fnp->stage = 0xFFFD;
+    if (ctl->frame >= 0x8C && fnp->stage < FX_STAGE_CLOSE_EARLY) {
+        fnp->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (ctl->frame >= 0x96 && fnp->stage < 0xFFFE) {
-        fnp->stage = 0xFFFE;
+    if (ctl->frame >= 0x96 && fnp->stage < FX_STAGE_CLOSE) {
+        fnp->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= 0xA0 && fnp->stage < 0xFFFF) {
-        fnp->stage = 0xFFFF;
+    if (ctl->frame >= 0xA0 && fnp->stage < FX_STAGE_END) {
+        fnp->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= 0xAA && upd->stage < 0xFFFF) {
-        upd->stage = 0xFFFF;
+    if (ctl->frame >= 0xAA && upd->stage < FX_STAGE_END) {
+        upd->stage = FX_STAGE_END;
     }
     if (ctl->frame >= 0xAF) {
         ctl->running = 0;
     }
-    if (fnp->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (fnp->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -170,7 +170,7 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

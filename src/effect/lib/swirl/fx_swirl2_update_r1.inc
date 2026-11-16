@@ -30,7 +30,7 @@ static void fx_swirl2_update_r1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
         }
         w->prog[i] += w->rate;
         if (w->prog[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog[i] -= 0x4000;
                 w->pos[i] = ctl->src;
                 if (w->stage >= 2) {
@@ -47,7 +47,7 @@ static void fx_swirl2_update_r1(FxWaveCtl* ctl, s32 unused, FxSwirl2Work* w)
     }
     w->frame++;
     if (fin == 1) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

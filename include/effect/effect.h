@@ -49,6 +49,15 @@
 
 #define EFFECT_WORK_SIZE 0x8000 /* bytes of the per-slot work area */
 
+/*
+ * Stage numbers of the effect controllers. The entry function pushes the stage up at fixed frames (1, 2, 3 ...); the parts keep
+ * looping while the stage is below their closing stage and wind down after it. The last stages are fixed:
+ */
+#define FX_STAGE_CLOSE_EARLY 0xFFFD /* an earlier closing stage (the rite template's first) */
+#define FX_STAGE_CLOSE 0xFFFE       /* closing: looping parts finish their lap and stop */
+#define FX_STAGE_END 0xFFFF         /* the end starts: lights and alphas fade out */
+#define FX_STAGE_DONE 0x10000       /* everything has stopped; copied into the controller's done flag */
+
 /* The effect entry function (_unresolved of the module). */
 typedef int (*EffectEntry)(void* work, int cmd);
 

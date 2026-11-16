@@ -53,7 +53,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->mtx[i]);
     }
-    if (w->stage < 0xFFFE) {
+    if (w->stage < FX_STAGE_CLOSE) {
         fx_streaks_place(ctl, (struct FxStreaksWork*)w, (struct FxStreaksScratch*)&sc);
     }
     fx_duet_motes_place(ctl, w, &sc);
@@ -63,7 +63,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         fx_pairs128_place_r2(ctl, (struct FxPairs128PlaceR2Work*)w, (struct FxPairs128PlaceR2Scratch*)&sc);
         fx_motes96_place(ctl, (struct FxMotes96Work*)w, (struct FxMotes96Scratch*)&sc);
     }
-    if (w->stage < 0xFFFE) {
+    if (w->stage < FX_STAGE_CLOSE) {
         fx_duet_streaks_draw(ctl, w, &sc);
     }
     fx_duet_motes_draw(ctl, w, &sc);
@@ -72,7 +72,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         DUET_PAIRS_DRAW((FxWaveHost230*)ctl, (void*)w, (void*)&sc);
         fx_orbs3_draw_r2((FxOrbView*)ctl, (struct FxOrbs3DrawR2Work*)w, (struct FxOrbs3DrawR2Scratch*)&sc);
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -103,7 +103,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     for (i = 0; i < w->count; i++) {
         if (w->on[i] != 0) {
             for (j = 0; j < 64; j++) {
-                if (0xFFFF <= w->stage && w->prog_m[i][j] < 0) {
+                if (FX_STAGE_END <= w->stage && w->prog_m[i][j] < 0) {
                     w->prog_m[i][j] = 0x4000;
                 } else if (w->kind_m[i][j] == 0) {
                     w->prog_m[i][j] += w->acc_m * w->frame + w->rate_m;
@@ -114,7 +114,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
                     if (w->on[i] < 10) {
                         w->prog_m[i][j] -= 0x4000;
                         w->org_m[i][j] = w->pos[i];
-                    } else if (w->stage < 0xFFFF) {
+                    } else if (w->stage < FX_STAGE_END) {
                         w->prog_m[i][j] -= 0x4000;
                         w->org_m[i][j] = w->pos[i];
                         w->kind_m[i][j] = 1;
@@ -159,22 +159,22 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     }
     if (w->stage >= 5) {
         ctl->running = 1;
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             ctl->running = 0;
         }
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             w->light_ph = 2;
         } else if (w->light_ph == 0) {
             w->light_ph = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog_p[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog_p[i] < 0) {
                 w->prog_p[i] = 0x4000;
             } else {
                 w->prog_p[i] += w->acc_p * w->frame + w->rate_p;
             }
             if (w->prog_p[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_p[i] -= 0x4000;
                     w->start_p[i] = w->dst;
                     w->lap_p[i]++;
@@ -189,13 +189,13 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
         }
         done = 0;
         for (i = 0; i < 96; i++) {
-            if (0xFFFF <= w->stage && w->prog_o[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog_o[i] < 0) {
                 w->prog_o[i] = 0x4000;
             } else {
                 w->prog_o[i] += w->acc_o * w->frame + w->rate_o;
             }
             if (w->prog_o[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_o[i] -= 0x4000;
                     w->start_o[i] = w->dst;
                     w->lap_o[i]++;
@@ -211,7 +211,7 @@ static void DUET_STEP(FxWaveCtl* ctl, s32 cmd, FxDuetWork* w)
     }
     w->frame++;
     if (finished == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

@@ -107,7 +107,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         w->stage = 4;
     }
     if (ctl->frame >= 0xE6) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -115,7 +115,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

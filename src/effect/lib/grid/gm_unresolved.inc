@@ -78,7 +78,7 @@ s32 _unresolved(FxGmWork* w, s32 cmd)
         g->mode = 0xFFFF;
     }
     if (g->mode == 0x10000) {
-        w->ctl.done = 0x10000;
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -86,7 +86,7 @@ s32 _unresolved(FxGmWork* w, s32 cmd)
         return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;
