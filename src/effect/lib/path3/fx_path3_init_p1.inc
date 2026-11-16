@@ -46,12 +46,12 @@ static s32 fx_path3_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     }
     w->wb0 = 0;
     w->rate_a = 0x283;
-    w->r0 = 0.5f;
-    w->r1 = 4.0f;
-    w->r2 = 2.0f;
-    w->s0 = 2.0f;
-    w->s1 = 16.0f;
-    w->s2 = 4.0f;
+    w->a_radius = 0.5f;
+    w->a_grow = 4.0f;
+    w->a_wobble = 2.0f;
+    w->a_size = 2.0f;
+    w->a_size_grow = 16.0f;
+    w->a_size_wobble = 4.0f;
     w->fd8 = 16.0f;
     w->atlas_a[0] = 0x80;
     w->atlas_a[1] = 0x40;
@@ -74,19 +74,19 @@ static s32 fx_path3_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     }
     w->blend_b = 1;
     w->rate_b = 0x200;
-    w->b0 = 32.0f;
-    w->b1 = 32.0f;
-    w->b2 = 2.0f;
-    w->b3 = 8.0f;
+    w->b_radius = 32.0f;
+    w->b_lift = 32.0f;
+    w->b_size = 2.0f;
+    w->b_size_grow = 8.0f;
     w->col_b[0] = 0xFF;
     w->col_b[1] = 0x40;
     w->col_b[2] = 0x20;
     w->col_b[3] = 0xFF;
     w->rate_c = 0x380;
-    w->c0 = 1.0f;
-    w->c1 = 2.5f;
-    w->c2 = 0.0f;
-    w->c3 = 20.0f;
+    w->c_radius = 1.0f;
+    w->c_radius_grow = 2.5f;
+    w->c_size = 0.0f;
+    w->c_size_grow = 20.0f;
     w->col_c[0] = 0x80;
     w->col_c[1] = 0x50;
     w->col_c[2] = 0x80;
@@ -97,8 +97,8 @@ static s32 fx_path3_init_p1(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     w->atlas_c[3] = 0;
     w->atlas_c[4] = 0x20;
     w->atlas_c[5] = 0x40;
-    w->d0 = 0.0f;
-    w->d1 = 20.0f;
+    w->glint_size = 0.0f;
+    w->glint_size_grow = 20.0f;
     w->col_d[0] = 0xFF;
     w->col_d[1] = 0x40;
     w->col_d[2] = 0x20;

@@ -1,6 +1,6 @@
 /*
  * Places the 128 motes of ring A of a path stream of the second kind: the same as fx_motes128f_place_n1, but the
- * start sphere is an ellipsoid (radii r0 high, r1 wide) and the end shell is that ellipsoid grown by r2 plus a wobble.
+ * start sphere is an ellipsoid (radii a_lift high, a_flat wide) and the end shell is that ellipsoid grown by a_grow plus a wobble.
  */
 static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
 {
@@ -31,19 +31,19 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
         }
         if (w->live_a[i] == 0) {
             progress = 0;
-            w->start[i] = w->v7c;
+            w->start[i] = w->path_start;
             w->end[i] = w->cur;
-            wob = __fabs(w->r3 * math_sin(-wob_angle));
-            lift_r = w->r0;
-            flat_r = w->r1;
+            wob = __fabs(w->a_wobble * math_sin(-wob_angle));
+            lift_r = w->a_lift;
+            flat_r = w->a_flat;
             lift = lift_r * math_sin(tilt + 0x4000);
             flat = flat_r * math_sin(tilt);
             offset.x = flat * math_sin(turn);
             offset.y = lift;
             offset.z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&offset, &w->start[i], &w->start[i]);
-            lift = w->r0 + (w->r2 + (f32)wob);
-            flat = w->r1 + (w->r2 + (f32)wob);
+            lift = w->a_lift + (w->a_grow + (f32)wob);
+            flat = w->a_flat + (w->a_grow + (f32)wob);
             lift = lift * math_sin(tilt + 0x4000);
             flat = flat * math_sin(tilt);
             offset.x = flat * math_sin(turn);
@@ -57,8 +57,8 @@ static void fx_path2_place_a(void* unused, FxPath2Work* w, FxPath2Scratch* s)
         s->pts_a[i].y = (path.y * (f32)progress) / k_pts;
         s->pts_a[i].z = (path.z * (f32)progress) / k_pts;
         PSVECAdd(&w->start[i], &s->pts_a[i], &s->pts_a[i]);
-        wob = __fabs(w->s2 * math_sin(wob_angle));
-        s->size_a[i] = w->s0 + (((f32)progress * (w->s1 + (f32)wob)) / k_size);
+        wob = __fabs(w->a_size_wobble * math_sin(wob_angle));
+        s->size_a[i] = w->a_size + (((f32)progress * (w->a_size_grow + (f32)wob)) / k_size);
         if (progress < 0x3000) {
             s->alpha_a[i] = w->col_a[3];
         } else {
