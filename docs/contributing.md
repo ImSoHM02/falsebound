@@ -21,7 +21,7 @@ to it.
   decomp does. This also covers `asm {}` blocks inside a C function for instructions C cannot produce, such as paired-single math in game
   code; the port needs a C fallback for each. Real `#pragma`s the original source used (for example `#pragma scheduling off` in SDK files)
   are allowed when the code evidence supports them.
-- Original-code stand-ins (2026-10-29): a function whose accepted C forms are exhausted (a retired or parked row in
+- Original-code stand-ins: a function whose accepted C forms are exhausted (a retired or parked row in
   `docs/hard-functions.md`) may be linked in the console build from the original game's own code for that one function, taken from the
   user's disc at build time. Nothing from the disc is committed. The function's C stays in the source as the PC port's only version,
   stays functionally equivalent and checked by the gates, and keeps being measured: progress counts it as not matched. Every stand-in
@@ -77,7 +77,7 @@ unchanged and the match is checked. Plain `sizeof` replacements that keep the ma
 - The decompilation and the PC port are separate repositories. Nothing here (`src/`, `include/`, `config/`, `configure.py`, `tools/`,
   `docs/`) depends on the port; the port consumes these sources through a submodule pinned to a commit, not the other way round.
   Paths written as `port/...` in older docs and source comments name files of the port repository, whose root was this repository's
-  `port/` folder before the split (2026-11-02).
+  `port/` folder before the split.
 - Prefer hooks and wrappers on the port side over edits to decomp sources. A port-only change that has to live in a decomp source must be
   small, guarded (`#ifdef TARGET_PC`), and keep the decomp build matching.
 - The port's own design decisions (64-bit layout, load-time data conversion, saves, mods) are in the port repository's `CONTRIBUTING.md`.
