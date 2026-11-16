@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_b7_a_dead. */
+/* Matching shape: docs/hard-functions.md, fx_b7_a_dead. */
 static void fx_b7_a_dead(f32* out)
 {
     out[0] = 2.0f;

@@ -6,11 +6,10 @@
 #include <string.h>
 #include <game/pad.h>
 /*
- * text_draw_codes (text.c) takes the colour, the code count and the codes first, but the original's calls evaluate every
- * float argument before the count and the codes (as in ui.c's ui_text_block_draw), so the console build sees it
- * with the floats first (the same argument registers either way) and the calls are written TEXT_CODES(color,
- * x, y, sx, sy, spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the
- * definition's order.
+ * text_draw_codes (text.c) takes the colour, the code count and the codes first. The original's calls evaluate every
+ * float argument before the count and the codes (as in ui.c's ui_text_block_draw). So the console build sees it with
+ * the floats first (the same argument registers either way), and the calls are written TEXT_CODES(color, x, y, sx, sy,
+ * spacing, count, codes). The PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
  */
 #ifndef TARGET_PC
 #define text_draw_codes text_draw_codes_hdr
@@ -30,15 +29,13 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #endif
 
 /*
- * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only so).
- * The alpha of ui_num_printf_alpha is an int in its definition; it is declared u8 here because the original call sites pass the
- * byte without re-extending it (an int prototype adds a narrowing per call).
- * ui_num_printf_alpha takes the alpha second in its definition (ui), but the original's calls evaluate the float
- * arguments before alpha and the format (the float literals enter the pool before the string), so the console build
- * declares it with the floats first (the same argument registers either way) and the calls are
- * written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt, ...). On PC the int prototypes are used: x64 doesn't extend
- * a u8 argument, so the callee would read undefined upper bits of the register; HUD_TEXT then puts the arguments back
- * in the definition's order (ui.h's prototype).
+ * The alpha of ui_draw_frame_alpha / ui_draw_icon_alpha is a u8 in their definitions too (ui.h; both bodies match only
+ * so). The alpha of ui_num_printf_alpha is an int in its definition. It is declared u8 here because the original call
+ * sites pass the byte without re-extending it (an int prototype adds a narrowing per call). ui_num_printf_alpha takes
+ * the alpha second in its definition (ui). The original's calls evaluate the float arguments before alpha and the
+ * format (the float literals enter the pool before the string). So the console build declares it with the floats first
+ * (the same argument registers either way), and the calls are written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt,
+ * ...). On PC the int prototypes are used and HUD_TEXT puts the arguments back in the definition's order.
  */
 #ifdef TARGET_PC
 #define HUD_TEXT(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
@@ -58,7 +55,7 @@ u32 hud_marshal_blink_timer;
 /*
  * Placeholder: the unit's .rodata ends with +-pi/2, literals of a function that the linker stripped. Nothing calls
  * this; the linker drops it.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_halfpi.
+ * Matching shape: docs/hard-functions.md, hud_dead_halfpi.
  */
 f32 hud_dead_halfpi(f32 v)
 {
@@ -77,7 +74,8 @@ int TestBit(u32 flags, int bit)
     return (flags & (1 << bit)) != 0;
 }
 
-/* Debug helper: writes `flags` as four groups of eight O/X characters into a local buffer that nothing reads. `a` and `b` are not read. */
+/* Debug helper: writes `flags` as four groups of eight O/X characters into a local buffer that nothing reads. `a` and
+   `b` are not read. */
 void dbg_format_flags(int a, int b, u32 flags)
 {
     char bits[32];
@@ -313,7 +311,8 @@ int vec_step_toward(Vec* a, Vec* b, s32* n)
     return 0;
 }
 
-/* Raises *p by step without passing limit. Returns 0 once it stops at the limit. The five siblings below do the same for other types or downwards. */
+/* Raises *p by step without passing limit. Returns 0 once it stops at the limit. The five siblings below do the same
+   for other types or downwards. */
 int step_up_u8(u8* p, u8 limit, u8 step)
 {
     if (*p <= limit - step) {
@@ -425,7 +424,8 @@ f32 hud_draw_msg_centered(int x, int y, int max_chars, int size, GXColor* color,
     return off;
 }
 
-/* Draws a message word-wrapped at w characters, with a shadow. When it needs more than maxlines lines, the line height shrinks to fit. */
+/* Draws a message word-wrapped at w characters, with a shadow. When it needs more than maxlines lines, the line height
+   shrinks to fit. */
 void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* color, int msg)
 {
     u16 buf[0x100];
@@ -525,9 +525,10 @@ void hud_draw_msg_wrapped(int x, int y, int maxlines, int w, int h, GXColor* col
 }
 
 /*
- * Placeholder: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of hud_draw_msg_wrapped/hud_draw_msg2_wrapped/hud_draw_msg_fit/hud_draw_msg_centered/
- * hud_draw_msg_value whose code the linker stripped; only its template is in the original .rodata.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_shadow.
+ * Placeholder: a sixth shadow-text sibling ({0, 0, 0x30, 0} template) of
+ * hud_draw_msg_wrapped/hud_draw_msg2_wrapped/hud_draw_msg_fit/hud_draw_msg_centered/ hud_draw_msg_value whose code the
+ * linker stripped; only its template is in the original .rodata. Matching shape: docs/hard-functions.md,
+ * hud_dead_shadow.
  */
 int hud_dead_shadow(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
 {
@@ -692,7 +693,7 @@ void hud_panel_set_row(HudPanel* panel, int row, int icon, u16 msg)
 /*
  * Placeholder: literals 426, 466 and 442 of a stripped function; they sit in the original .rodata after the -32.0 of
  * hud_panel_draw.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_span.
+ * Matching shape: docs/hard-functions.md, hud_dead_span.
  */
 f32 hud_dead_span(f32 v)
 {
@@ -767,17 +768,18 @@ u16 map_script_index_to_offset(int index)
 
 int map_script_offset_to_index(u16 offset)
 {
-    return (offset - 0x130) / 16; /* x64-safe: MissionScript is a pointer-free file image (0x130 = cmd, 16 = sizeof(ScriptCmd)) */
+    return (offset - 0x130) / 16; /* x64-safe: MissionScript is a pointer-free file image (0x130 = cmd, 16 =
+                                     sizeof(ScriptCmd)) */
 }
 
-/* Loads the command at the script context's pc. Returns its opcode, SCRIPT_FETCH_MARKER for a block marker, SCRIPT_FETCH_SKIP for a skip record and 0 for any other kind. */
+/* Loads the command at the script context's pc. Returns its opcode, SCRIPT_FETCH_MARKER for a block marker,
+   SCRIPT_FETCH_SKIP for a skip record and 0 for any other kind. */
 int map_script_fetch(MapScriptCtx* s)
 {
     u8 kind;
 
 #ifdef TARGET_PC
-    /* PC: pc is a u32 that can be "negative" (a map started without a script, e.g. the debug menu's LOCAL-MAP when dbg.lsc is
-     * missing: entry (0 - 0x130) / 16 - 3); the console's 32-bit address arithmetic wraps, so the offset is signed here. */
+    /* PC: the offset is signed, as pc can be "negative" for a map without a script (32-bit arithmetic wraps). */
     s->cmd = (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + (intptr_t) (s32) (s->pc * (u32) sizeof(ScriptCmd)));
 #else
     s->cmd = (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + s->pc * sizeof(ScriptCmd));
@@ -852,7 +854,8 @@ void hud_draw_line_strip(HudLineStrip* ls, MtxPtr view)
     gfx_group_end((GfxPrim*) cursor, ot, -1);
 }
 
-/* Draws a four-colour quad: in screen space with an optional mirrored copy below it (flag 0x100000), or in 3D through the view matrix. */
+/* Draws a four-colour quad: in screen space with an optional mirrored copy below it (flag 0x100000), or in 3D through
+   the view matrix. */
 void hud_draw_bar(HubBar* bar, MtxPtr view)
 {
     HudQuadC q;
@@ -911,7 +914,8 @@ void hud_draw_bar(HubBar* bar, MtxPtr view)
     bar->draw_count++;
 }
 
-/* Draws a 2D sprite, its image or the slot texture when it has none. Flag 0x80000 draws it at once instead of queueing it. */
+/* Draws a 2D sprite, its image or the slot texture when it has none. Flag 0x80000 draws it at once instead of queueing
+   it. */
 void hud_draw_sprite(Sprite2D* s)
 {
     HudQuad2 q;
@@ -1498,7 +1502,8 @@ void hud_frame_draw(HudFrame* f)
     hud_draw_trail(&f->trail);
 }
 
-/* Draws the unit status window: the marshal portrait, separator lines, the page of monster `mon` (3: the marshal), the three monster pictures and their HP bars and levels. Page 3 leaves out the pictures. Always returns 0. */
+/* Draws the unit status window: the marshal portrait, separator lines, the page of monster `mon` (3: the marshal), the
+   three monster pictures and their HP bars and levels. Page 3 leaves out the pictures. Always returns 0. */
 int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
 {
     HubBar bar;
@@ -1717,9 +1722,9 @@ int hud_draw_unit_panel(ArmySlot* a, int x, int y, int mon, int page, u8 alpha)
 }
 
 /*
- * Placeholder: four UV rectangles (0x80 bytes of float templates) that no surviving function loads; they sit in the
+ * Placeholder: four UV rectangles (0x80 bytes of float templates) that no surviving function loads. They sit in the
  * original .rodata between the white template of hud_panel_draw and the templates of hud_draw_unit_marshal.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_uv.
+ * Matching shape: docs/hard-functions.md, hud_dead_uv.
  */
 void hud_dead_uv(f32* out)
 {
@@ -1734,7 +1739,7 @@ void hud_dead_uv(f32* out)
     memcpy(out + 24, d, sizeof(d));
 }
 
-/* Written this way to match the original build; see docs/hard-functions.md, hud_dead_wws. */
+/* Matching shape: docs/hard-functions.md, hud_dead_wws. */
 int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
     GXColor icon = { 0x80, 0x80, 0x80, 0 };
@@ -1749,7 +1754,8 @@ int hud_dead_wws(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alph
     return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
-/* Draws the marshal part of the status window: name, level, experience, the three ratings out of ten, the blinking affinity mark and the ability once the marshal's level reaches it. */
+/* Draws the marshal part of the status window: name, level, experience, the three ratings out of ten, the blinking
+   affinity mark and the ability once the marshal's level reaches it. */
 int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 {
     GXColor cell = { 0x80, 0x80, 0x80, 0 };
@@ -1838,9 +1844,9 @@ int hud_draw_unit_marshal(ArmySlot* a, int x, int y, u8 alpha, Sprite2D* spr)
 }
 
 /*
- * Placeholder: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a stripped status-window
- * sibling; they sit in the original .rodata between the templates of hud_draw_unit_marshal and hud_draw_unit_monster.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_sw.
+ * Placeholder: the shadow and white colour templates ({0, 0, 0x30, 0}, {0x80, 0x80, 0x80, 0}) of a stripped
+ * status-window sibling. They sit in the original .rodata between the templates of hud_draw_unit_marshal and
+ * hud_draw_unit_monster. Matching shape: docs/hard-functions.md, hud_dead_sw.
  */
 int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha)
 {
@@ -1853,7 +1859,8 @@ int hud_dead_sw(int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing, u8 alpha
     return TEXT_CODES(&white, x, y, size, size, spacing, len, buf);
 }
 
-/* Draws a monster's part of the status window: name, stats, class and the blinking affinity mark, then page 0 its traits, page 1 its battle abilities, page 2 its skills. */
+/* Draws a monster's part of the status window: name, stats, class and the blinking affinity mark, then page 0 its
+   traits, page 1 its battle abilities, page 2 its skills. */
 int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha, Sprite2D* spr)
 {
     GXColor white = { 0x80, 0x80, 0x80, 0 };
@@ -1970,7 +1977,7 @@ int hud_draw_unit_monster(ArmySlot* a, int x, int y, int mon, int page, u8 alpha
 /*
  * Placeholder: the shadow template ({0, 0, 0x30, 0}) of one more stripped status-window sibling, right after the white
  * template of hud_draw_unit_monster in the original .rodata.
- * Written this way to match the original build; see docs/hard-functions.md, hud_dead_shadow_c.
+ * Matching shape: docs/hard-functions.md, hud_dead_shadow_c.
  */
 int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size, f32 spacing)
 {
@@ -1980,7 +1987,8 @@ int hud_dead_shadow_c(GXColor* color, int len, u16* buf, f32 x, f32 y, f32 size,
     return TEXT_CODES(&shadow, x, y, size, size, spacing, len, buf);
 }
 
-/* Draws a pulsing pair of arrows from the system texture: above and below the rectangle (mode 0) or left and right of it (mode 1). */
+/* Draws a pulsing pair of arrows from the system texture: above and below the rectangle (mode 0) or left and right of
+   it (mode 1). */
 void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
 {
     HudQuad4 q;
@@ -2102,7 +2110,8 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     }
 }
 
-/* Draws a monster (group 1) or marshal (group 5) picture inside a frame of style `frame`. Empty ids draw only the frame. */
+/* Draws a monster (group 1) or marshal (group 5) picture inside a frame of style `frame`. Empty ids draw only the
+   frame. */
 void hud_draw_picture_framed(int frame, u8 group, AssetSub index, int x, int y, int w, int h, GXColor* color)
 {
     Sprite2D s;
@@ -2168,7 +2177,8 @@ void hud_draw_msg_window(HudMsgRef* w)
     hud_draw_msg_wrapped(0x50, 0xCA, 3, 0x14, 0x18, &color, w->msg);
 }
 
-/* One step of the button code (Up Up Down Down Left Right Left Right B A) on controller 1, kept in *state. Returns 1 once it is complete. */
+/* One step of the button code (Up Up Down Down Left Right Left Right B A) on controller 1, kept in *state. Returns 1
+   once it is complete. */
 int hud_konami_step(u8* state)
 {
     u32 held;

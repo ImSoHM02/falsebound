@@ -33,7 +33,8 @@ static const Vec cam_up_c = { 0.0f, 1.0f, 0.0f };
 #define MAXD(a, b) ((a) > (b) ? (a) : (b))
 #define MIND(a, b) ((a) < (b) ? (a) : (b))
 
-/* z for a layer: near (0.1) + 16383.899 * priority / 0xFFFFFFFF, so the farthest layer stays just inside far (16384). */
+/* z for a layer: near (0.1) + 16383.899 * priority / 0xFFFFFFFF, so the farthest layer stays just inside far
+   (16384). */
 f32 cam_hud_depth(u32 priority)
 {
     f64 t = (f64) priority / 4294967295.0;
@@ -51,9 +52,9 @@ f32 cam_dead_depth_unit(f32 z)
 }
 
 /*
- * Only the effect modules (REL files, loaded with OSLink) call cam_get_billboard_mtx, cam_get_eye_angles, cam_get_aspect and
- * cam_get_focal_length, so nothing in main.dol references them. They are kept alive by the force_active list in
- * config/GYFEA4/config.yml (the original link kept them for the RELs' imports).
+ * Only the effect modules (REL files, loaded with OSLink) call cam_get_billboard_mtx, cam_get_eye_angles,
+ * cam_get_aspect and cam_get_focal_length, so nothing in main.dol references them. They are kept alive by the
+ * force_active list in config/GYFEA4/config.yml (the original link kept them for the RELs' imports).
  */
 int cam_get_billboard_mtx(Mtx out)
 {
@@ -244,7 +245,8 @@ static inline void cobj_set_viewing_mtx(HSD_CObj* cobj, Mtx mtx)
     PSMTXCopy(mtx, cobj->view_mtx);
 }
 
-/* Per-frame update of the model camera: steps its animation, follows the model's transform and makes the camera current. */
+/* Per-frame update of the model camera: steps its animation, follows the model's transform and makes the camera
+   current. */
 int cam_update_model_cam(void)
 {
     HSD_CObj* cobj;
@@ -423,7 +425,8 @@ CamEffect* cam_fx_find_free(void)
     return NULL;
 }
 
-/* Starts a timed move of the eye, the interest or their offset towards target over `frames` retraces. The start value is always read from camera slot 0. Returns 0 when no move is free. */
+/* Starts a timed move of the eye, the interest or their offset towards target over `frames` retraces. The start value
+   is always read from camera slot 0. Returns 0 when no move is free. */
 int cam_fx_start(s32 slot, s8 tag, s32 mode, u16 frames, Vec* target)
 {
     CamEffect* e = cam_fx_find_free();

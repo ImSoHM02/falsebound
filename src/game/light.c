@@ -76,7 +76,8 @@ static GameLight g_lights[LIGHT_SLOT_COUNT];
 static s32 light_shadow_blur_passes = 2;
 static f32 light_shadow_blur = 0.5f;
 
-/* Clears the light slots and sets the default lights: a white ambient light in slot 0 and a grey infinite light in slot 1. Returns 1. */
+/* Clears the light slots and sets the default lights: a white ambient light in slot 0 and a grey infinite light in slot
+   1. Returns 1. */
 int light_init(void)
 {
 
@@ -387,7 +388,9 @@ static void light_shadow_set_intensity(HSD_Shadow* shadow, u8 intensity)
     shadow->intensity = intensity;
 }
 
-/* Creates a shadow map; its camera is a perspective frustum when frustum is non-zero (the point and spot lights) and orthographic otherwise (the infinite light); its intensity is 255 times one minus the brightness of rgb (0 without rgb). */
+/* Creates a shadow map; its camera is a perspective frustum when frustum is non-zero (the point and spot lights) and
+   orthographic otherwise (the infinite light). Its intensity is 255 times one minus the brightness of rgb (0 without
+   rgb). */
 HSD_Shadow* light_shadow_create(int active, int frustum, u8* rgb, u16 width, u16 height)
 {
     HSD_Shadow* shadow;
@@ -724,7 +727,8 @@ void light_set_shadow_blur(f32 strength)
     light_shadow_blur = MIN(MAX(strength, 0.0f), 10.0f);
 }
 
-/* Render-to-texture pre-pass: renders the shadow map of every light that has one, from the models flagged as shadow casters (model_set_user_flag). Returns 1 when a map was rendered. */
+/* Render-to-texture pre-pass: renders the shadow map of every light that has one, from the models flagged as shadow
+   casters (model_set_user_flag). Returns 1 when a map was rendered. */
 int light_shadow_prepass(void)
 {
     Vec3 pos[40];
@@ -780,7 +784,8 @@ int light_shadow_prepass(void)
     }
     HSD_CObjGetEyePosition(camera, &eye);
     light = g_lights;
-    /* For each light: aim its shadow camera at the casters' centre, fit the casters into its view, render and blur the map. */
+    /* For each light: aim its shadow camera at the casters' centre, fit the casters into its view, render and blur the
+       map. */
     for (k = 0; k < LIGHT_SLOT_COUNT; k++, light++) {
         if (light->lobj == NULL || light->shadow == NULL) {
             continue;

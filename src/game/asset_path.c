@@ -15,16 +15,7 @@
 #include <string.h>
 #include <game/card_data.h>
 
-/*
- * Status: 17 of 18 functions match. asset_load matches too (verified by a full link, `main.dol: OK`) once the
- * six objects below are NOT addressed through the .data pool: the compiler's `pool_data` pass puts a function
- * that references three or more objects already defined in this unit behind one `...data.0` base register, and
- * the original addresses every table by its own symbol (asset_system_offsets and the others). Putting the
- * definitions after the functions gives the symbol form (but moves the table strings and the .data objects
- * behind the code's .rodata and jump tables, which does not match the unit's layout), and so does marking the
- * six definitions `__declspec(weak)` (layout stays right, full link matches; rejected as a hack). What makes
- * the original compile leave them out of the pool is unknown (docs/matching-notes.md, "asset_path.c").
- */
+/* Matching shape: docs/hard-functions.md, asset_load. */
 AssetLoadMode asset_load_mode = { 2, 0 };
 
 /* printf formats of the loose files, by kind. */
@@ -72,7 +63,8 @@ u32 asset_effect_offsets[2] = {
 
 AssetState asset_state;
 
-/* Binds an image on a texture map (a free one when map < 0) with its palette and LOD settings; mode overrides its wrap and filter modes. Returns the map used, or -1 without an image. */
+/* Binds an image on a texture map (a free one when map < 0) with its palette and LOD settings; mode overrides its wrap
+   and filter modes. Returns the map used, or -1 without an image. */
 s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode)
 {
     GXTexObj tex_ci;
@@ -247,7 +239,8 @@ void asset_on_loaded(DvdRequest* req, int ok)
     }
 }
 
-/* Queues loading a TPL file, or a byte range of an archive, as asset (kind, sub); a NULL dest lets the loader allocate. Returns 0 when the asset exists already or the request failed. */
+/* Queues loading a TPL file, or a byte range of an archive, as asset (kind, sub); a NULL dest lets the loader allocate.
+   Returns 0 when the asset exists already or the request failed. */
 int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32 offset)
 {
     BOOL enabled;
@@ -287,7 +280,8 @@ int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32
     return 1;
 }
 
-/* Loads asset (kind, sub): from the kind's .MRG archive member in archive mode (asset_load_mode.mode), else from the loose file. `id` picks the file or member. Returns 0 for an unknown kind, sub or id. */
+/* Loads asset (kind, sub): from the kind's .MRG archive member in archive mode (asset_load_mode.mode), else from the
+   loose file. `id` picks the file or member. Returns 0 for an unknown kind, sub or id. */
 s32 asset_load(u8 kind, AssetSub sub, int id)
 {
     s32 size = -1;
@@ -374,8 +368,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
             int index = monster_from_card_number(id);
 
 #ifdef TARGET_PC
-            /* PC: the record of the picture archive: MONSTER_NONE is the blank picture 0xBB, and a new monster borrows its
-             * donor's record (card.h) */
+            /* PC: MONSTER_NONE is the blank picture 0xBB; a new monster borrows its donor's record (card.h). */
             index = port_mon_picture(sub, index);
             if (index < 0) {
                 return 0;
@@ -681,7 +674,8 @@ AssetEntry* asset_find(u8 kind, AssetSub sub)
     return NULL;
 }
 
-/* Registers a TPL already in memory as asset (kind, sub); name is only a label. Returns 0 when the asset exists or the arguments are bad. */
+/* Registers a TPL already in memory as asset (kind, sub); name is only a label. Returns 0 when the asset exists or the
+   arguments are bad. */
 int asset_register(u8 kind, AssetSub sub, char* name, TplPalette* table)
 {
     BOOL enabled;

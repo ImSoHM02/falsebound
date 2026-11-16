@@ -6,7 +6,7 @@
  *
  * Build note: this unit only matches when the compiler inlines the two
  * `static inline` helpers below (-inline auto, or any mode that honours
- * `inline`); the rest of the game code is built with -inline off
+ * `inline`). The rest of the game code is built with -inline off
  * (docs/matching-notes.md). The seven volatile locals of main() stay in memory
  * in the original (they are reloaded after every call).
  */
@@ -62,7 +62,8 @@ static inline void draw_snapshot_quad(void) {
     gfx_draw_prim((GfxPrim*)&q);
 }
 
-/* Entry point: game start-up, then the frame loop (soft reset, disc error and pause screens, one logic tick and the 3D and HUD passes, frame wait). Never returns. */
+/* Entry point: game start-up, then the frame loop (soft reset, disc error and pause screens, one logic tick and the 3D
+   and HUD passes, frame wait). Never returns. */
 void main(void) {
     volatile int snapshot_valid = 0; /* the previous frame was captured into the snapshot texture */
     volatile int disc_error = 0;     /* the disc error screen is up (sound paused) */

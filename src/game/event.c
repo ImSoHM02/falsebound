@@ -12,11 +12,11 @@
 
 /*
  * Console-only views of four callees. The original calls pass `kind - 1` to asset_release / asset_load without
- * narrowing it themselves and use the returns of text_newline_code / text_space_code unextended, so this unit saw an int first
- * parameter and int returns (the definitions take a u8 and return a u16; both narrow or zero-extend inside the callee:
- * asset_path.c narrows its kind on entry, text.c returns a zero-extended halfword). The values are the same: the kinds passed are
- * 0..5 and the text codes are zero-extended halfwords. The header declarations are renamed while they are read so
- * the int views can be declared below; the PC build uses the headers' own prototypes.
+ * narrowing it themselves, and use the returns of text_newline_code / text_space_code unextended. So this unit saw an
+ * int first parameter and int returns. The definitions take a u8 and return a u16, and both narrow or zero-extend
+ * inside the callee: asset_path.c narrows its kind on entry, text.c returns a zero-extended halfword. The values are
+ * the same: the kinds passed are 0..5 and the text codes are zero-extended halfwords. The header declarations are
+ * renamed while they are read so the int views can be declared below; the PC build uses the headers' own prototypes.
  */
 #ifndef TARGET_PC
 #define asset_release asset_release_hdr
@@ -105,9 +105,7 @@ static const u32 evt_ids[EVT_SCRIPT_COUNT] = {
 };
 
 #ifdef TARGET_PC
-/* PC: the ids and the script count are read from the disc image at start (a modified image may have more scripts than these 51), so this
- * table is not used there. The 3D pass picks the god scenes' lights from the first 51 ids by script number; past them the console reads
- * whatever .rodata follows the table (no god id there in the retail game), so the PC answers 0 instead of reading past the array. */
+/* PC: ids and script count come from the disc at start; a light id past script 51 is 0 (the console reads on). */
 extern const u32* port_evt_ids;
 extern int port_evt_count;
 extern const u32* port_evt_light_ids;
@@ -266,7 +264,8 @@ int evt_run(void)
     }
 }
 
-/* Command 0, load: a model slot, a member of Model/SCENE.MRG into the scene arena, an image group or an effect module. */
+/* Command 0, load: a model slot, a member of Model/SCENE.MRG into the scene arena, an image group or an effect
+   module. */
 u8* evt_cmd_load(u8* pc, int* wait)
 {
     EvtState* g = &evt_state;
@@ -426,7 +425,8 @@ u8* evt_cmd_unload(u8* pc, int* wait)
     return next;
 }
 
-/* Command 2, wait: one frame, loads, curtain, picture, window, button A, model animation, n frames or the portrait window closing. */
+/* Command 2, wait: one frame, loads, curtain, picture, window, button A, model animation, n frames or the portrait
+   window closing. */
 u8* evt_cmd_wait(u8* pc, int* wait)
 {
     int i;
@@ -997,7 +997,8 @@ u8* evt_cmd_no_shadow(u8* pc, int* wait)
     return next;
 }
 
-/* Per-frame update: fades the curtains, pictures and window faces and texts, steps the models and runs the sound cues. Always returns 0. */
+/* Per-frame update: fades the curtains, pictures and window faces and texts, steps the models and runs the sound cues.
+   Always returns 0. */
 int evt_update(void)
 {
     EvtState* g = &evt_state;
@@ -1581,7 +1582,8 @@ int evt_no_shadow(void)
     return evt_state.no_shadow != 0;
 }
 
-/* Shows message text with a portrait face in window slot 0..2; another slot clears all windows. Returns 0 when no script runs. */
+/* Shows message text with a portrait face in window slot 0..2; another slot clears all windows. Returns 0 when no
+   script runs. */
 int evt_talk(int slot, int text, int kind, int face, int wide)
 {
     EvtState* g = &evt_state;

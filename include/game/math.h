@@ -28,13 +28,15 @@ typedef struct GamePlane {
     /* 0x10 */ f32 len; /* |normal| */
 } GamePlane;            /* size 0x14 */
 
-/* Intersection of the line a -> b with the plane (does not clamp to the segment); 0 when it is parallel to the plane. */
+/* Intersection of the line a -> b with the plane (does not clamp to the segment); 0 when it is parallel to the
+   plane. */
 s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out);
 /* Signed distance of p from the plane; 0.0 when the plane is degenerate (len < 1e-6). */
 f32 math_plane_distance(GamePlane* plane, Vec* p);
 /* Plane through three points. */
 void math_plane_from_points(Vec* a, Vec* b, Vec* c, GamePlane* out);
-/* 2D intersection of the segments p0 -> p1 and q0 -> q1 (x and y only); 0 when parallel or when the point lies outside either segment. */
+/* 2D intersection of the segments p0 -> p1 and q0 -> q1 (x and y only); 0 when parallel or when the point lies outside
+   either segment. */
 s32 math_segment_intersect_2d(Vec2* p0, Vec2* p1, Vec2* q0, Vec2* q1, Vec2* out);
 /* Centroid of count points (out is zeroed first); 0 when count is 0. */
 s32 math_centroid(s32 count, Vec* points, Vec* out);
@@ -42,7 +44,8 @@ s32 math_centroid(s32 count, Vec* points, Vec* out);
 f32 math_view_depth(MtxPtr view, Vec* v);
 /* out = the camera-space point (x, y, z) in world space (current camera's inverse view matrix); 0 when out is NULL. */
 s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z);
-/* The same for a point (x, y) on the image plane, z = -633 (the focal length of a 640 x 480 screen, see cam_get_focal_length). */
+/* The same for a point (x, y) on the image plane, z = -633 (the focal length of a 640 x 480 screen, see
+   cam_get_focal_length). */
 s32 math_image_plane_to_world(Vec* out, f32 x, f32 y);
 /*
  * Takes count_m1 + 1 vertices from src through view, writes them over the

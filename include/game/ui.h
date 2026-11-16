@@ -25,8 +25,8 @@
 
 /*
  * One animated selection rectangle. The animator keeps 32 of them
- * (SelRectState). frames counts down from 5 (a new entry) to 0 (free);
- * every draw interpolates from `from` to `to` by frames / 5 and, for a moving
+ * (SelRectState). frames counts down from 5 (a new entry) to 0 (free).
+ * Every draw interpolates from `from` to `to` by frames / 5 and, for a moving
  * rectangle, leaves a static copy behind that fades out the same way.
  */
 typedef struct SelRect {
@@ -72,10 +72,12 @@ typedef struct TextLine {
     /* 0x200 */ int count;
     /* 0x204 */ int width; /* pixels, 12 per glyph, at most 0xC0 */
     /* 0x208 */ f32 scale; /* horizontal glyph scale, shrinks long lines to fit */
-    /* 0x20C */ GXColor tint[2]; /* [0]: grey level, alpha = slot color (shadow / fading text); [1]: grey level, alpha 0x80 */
+    /* 0x20C */ GXColor tint[2]; /* [0]: grey level, alpha = slot color (shadow / fading text); [1]: grey level, alpha
+                                    0x80 */
 } TextLine; /* size 0x214 */
 
-/* A textured rectangle prim (two corners): header, one colour, then (uv, position) per corner; tag 0x48 (same layout as DrawQuad). */
+/* A textured rectangle prim (two corners): header, one colour, then (uv, position) per corner; tag 0x48 (same layout as
+   DrawQuad). */
 typedef struct HudQuad2Prim {
     GfxPrim hdr;
     GXColor color;
@@ -111,7 +113,8 @@ void ui_draw_dashed_rect(int x, int y, int w, int h, u32 color);
 int ui_box_moving(int group);
 /* 0x800AA010: draws and ages every entry (oldest first) of the group (< 0: any); returns 1 when something was drawn. */
 int ui_boxes_draw(int group);
-/* 0x800AA320: queues a rectangle move (now == 0 and from == to draws at once). Returns 0 when all 32 entries are in use. */
+/* 0x800AA320: queues a rectangle move (now == 0 and from == to draws at once). Returns 0 when all 32 entries are in
+   use. */
 int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color);
 /* 0x800AA404: ui_box_queue with now == 0. */
 void ui_box_queue_now(int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color);
@@ -129,25 +132,29 @@ void ui_text_block_set_text(TextBlock* block, int page, int slot_len, void* text
 /* 0x800AAED8: marks all 32 slots of a block as unused. */
 void ui_text_block_clear(TextBlock* block);
 
-/* 0x800AB06C: analog clock showing secs (mod 12 h) with the hour and minute hands, centred at (x, y); returns 0 when an image is missing. */
+/* 0x800AB06C: analog clock showing secs (mod 12 h) with the hour and minute hands, centred at (x, y); returns 0 when an
+   image is missing. */
 int ui_draw_clock(u32 secs, int x, int y, GXColor* color);
 /* 0x800AB618: ui_draw_clock with the neutral colour and an alpha. */
 void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha);
 
-/* 0x800AB654: draws icon `icon` (0..0x4C) of the icon atlas centred at (x, y), scaled sx / sy (< 0: natural size), rotated by rot radians. */
+/* 0x800AB654: draws icon `icon` (0..0x4C) of the icon atlas centred at (x, y), scaled sx / sy (< 0: natural size),
+   rotated by rot radians. */
 int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot);
 void ui_draw_icon_layer(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 void ui_draw_icon(int icon, GXColor* color, f32 x, f32 y, f32 sx, f32 sy);
 /* 0x800ABB84: icon with a neutral colour of the given alpha (alpha is last in the prototype). */
 void ui_draw_icon_alpha(int icon, f32 x, f32 y, f32 sx, f32 sy, u8 alpha);
 
-/* 0x800ABBC4: formats (fmt, ...) and converts the text to cells of the icon font; returns the cell count (bit 0x8000 of flags selects the second digit row). */
+/* 0x800ABBC4: formats (fmt, ...) and converts the text to cells of the icon font; returns the cell count (bit 0x8000 of
+   flags selects the second digit row). */
 int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...);
 /* 0x800ABF40: draws count font cells, right to left. */
 int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void ui_cells_draw(int flags, GXColor* color, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
 void ui_cells_draw_alpha(int flags, u8 alpha, int count, u8* cells, f32 x, f32 y, f32 w, f32 h, f32 spacing);
-/* A unit that calls these through a float-first console prototype (battle.c) defines UI_TEXT_FLOAT_FIRST and declares them itself. */
+/* A unit that calls these through a float-first console prototype (battle.c) defines UI_TEXT_FLOAT_FIRST and declares
+   them itself. */
 #ifndef UI_TEXT_FLOAT_FIRST
 int ui_num_printf(int flags, GXColor* color, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);
 int ui_num_printf_alpha(int flags, int alpha, const char* fmt, f32 x, f32 y, f32 w, f32 h, f32 spacing, ...);

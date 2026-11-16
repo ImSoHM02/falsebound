@@ -34,7 +34,9 @@
 #define HUBFLAG_TO_TITLE 0x00000800      /* bit 11: replace with the title scene (scene 8) */
 #define HUBFLAG_SAVE_A 0x00040000        /* bit 18: start the memory card save screen, mode 0 */
 #define HUBFLAG_SAVE_B 0x00080000        /* bit 19: start the memory card save screen, mode 1 */
-#define HUBFLAG_ENDING 0x80000000        /* bit 31: set with HUBFLAG_SAVE_B after the last mission: when the save screen is done, play the ending movie (mode 9) */
+/* bit 31: set with HUBFLAG_SAVE_B after the last mission: when the save screen is done, play the ending movie (mode
+   9) */
+#define HUBFLAG_ENDING 0x80000000
 
 /* Window flag bits (HubScene.info_flags and HubScene.opt_flags): active, fade in, fade out. */
 #define HUBWIN_ACTIVE 0x00000001
@@ -100,7 +102,8 @@ typedef struct HubCmd {
     } arg;
 } HubCmd; /* size 0x10 */
 
-/* Script mode (HubScript.mode): set by the block markers while it is below 4 in the map (handbook 3.3 "How a script runs"). */
+/* Script mode (HubScript.mode): set by the block markers while it is below 4 in the map (handbook 3.3 "How a script
+   runs"). */
 #define SCRIPT_MODE_START 0     /* the hub's first entry for a mission, from command 0 */
 #define SCRIPT_MODE_HUB 2       /* the hub intro; later hub entries resume here */
 #define SCRIPT_MODE_SETUP 3     /* the map set-up part */
@@ -185,9 +188,11 @@ GAME_STATIC_ASSERT(assert_HubScript_flag, GAME_OFFSETOF(HubScript, flag) == 0x1C
 typedef struct HubScene {
     /* 0x000 */ u32 flags;      /* HUBFLAG_* */
     /* 0x004 */ u32 unk4;
-    /* 0x008 */ u32 timer;      /* 30 Hz frames since the scene started: the intro text fades in for 60, out until 90 (replay) or 120 */
+    /* 0x008 */ u32 timer;      /* 30 Hz frames since the scene started: the intro text fades in for 60, out until 90
+                                   (replay) or 120 */
     /* 0x00C */ u32 unkC;
-    /* 0x010 */ s32 mode;       /* 0 menu / story script, 1 memory card save screen, 2 options window, 4 mission intro text, 7 and 9 movie (7 has no setter in this unit, 9 is the ending) */
+    /* 0x010 */ s32 mode;       /* 0 menu / story script, 1 memory card save screen, 2 options window, 4 mission intro
+                                   text, 7 and 9 movie (7 has no setter in this unit, 9 is the ending) */
     /* 0x014 */ s32 unk14;
     /* 0x018 */ s32 story;      /* GameData.story 0..2 */
     /* 0x01C */ s32 mission;    /* GameData.mission */

@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, pool_head_a. */
+/* Matching shape: docs/hard-functions.md, pool_head_a. */
 #include "effect/lib/atlas_tbl.inc"
 static void fxlib_pool_head_a(f32* out, s32 n, f32 x)
 {

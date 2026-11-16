@@ -45,7 +45,8 @@ void dvd_memmove(u8* dst, u8* src, u32 n)
     }
 }
 
-/* First completion group in use whose id matches key (negative: any), compared on the category when by_category is set. */
+/* First completion group in use whose id matches key (negative: any), compared on the category when by_category is
+   set. */
 DvdGroup* dvd_group_find(s32 key, int by_category)
 {
     BOOL level;
@@ -85,7 +86,8 @@ void dvd_read_callback(s32 result, DVDFileInfo* info)
     dvd_loader_wake();
 }
 
-/* Finishes a request: runs its callback, closes the file, frees a loader-allocated buffer on failure, fires the group callback and unlinks it. */
+/* Finishes a request: runs its callback, closes the file, frees a loader-allocated buffer on failure, fires the group
+   callback and unlinks it. */
 void dvd_request_finish(DvdRequest* req, int ok)
 {
     DvdLoader* g = &game_dvd;
@@ -202,7 +204,8 @@ int dvd_request_start(int busy, DvdRequest* req)
     return 1;
 }
 
-/* One step of the loader thread: picks the next request unless a read is in flight and starts it. Returns 1 when the thread should sleep. */
+/* One step of the loader thread: picks the next request unless a read is in flight and starts it. Returns 1 when the
+   thread should sleep. */
 int dvd_loader_step(void)
 {
     DvdLoader* g = &game_dvd;
@@ -289,7 +292,8 @@ int dvd_loader_pause(int pause)
     return prev;
 }
 
-/* First request whose DVD entry is still valid and whose id, or category when by_category, matches key (negative: any). */
+/* First request whose DVD entry is still valid and whose id, or category when by_category, matches key (negative:
+   any). */
 DvdRequest* dvd_request_find(s32 key, int by_category)
 {
     DvdLoader* g = &game_dvd;
@@ -379,7 +383,8 @@ DvdRequest* dvd_request_alloc(void)
     return req;
 }
 
-/* Normalises the slashes of a path: backslashes become '/', or the other way round when the path starts with a doubled separator. */
+/* Normalises the slashes of a path: backslashes become '/', or the other way round when the path starts with a doubled
+   separator. */
 void dvd_path_normalize(char* path)
 {
     int doubled = 0;

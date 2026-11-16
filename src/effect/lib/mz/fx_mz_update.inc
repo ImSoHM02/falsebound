@@ -93,7 +93,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         }
     }
     if (w->stage >= 1) {
-        /* Written this way to match the original build; see docs/hard-functions.md, fx_mz_update. */
+        /* Matching shape: docs/hard-functions.md, fx_mz_update. */
         for (i = 0; i < 1; i++) {
             if (w->stage < FX_STAGE_END) {
                 w->beam_prog += w->beam_rate;

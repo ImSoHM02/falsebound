@@ -17,7 +17,7 @@ double __frsqrte(double x);
  * The original unit had an `extern inline float sqrtf` in scope (plain C, so
  * the symbol is not mangled). With -inline off every call stays a bl and the
  * compiler emits the body as a weak function right after the first caller
- * (math_plane_from_points); the linker keeps MSL's strong sqrtf and drops this copy. Its
+ * (math_plane_from_points). The linker keeps MSL's strong sqrtf and drops this copy. Its
  * only trace in the retail binary is the pair of double literals 0.5 and 3.0
  * in this unit's .rodata, which this definition reproduces.
  */
@@ -44,7 +44,7 @@ extern inline float sqrtf(float x)
  * functions below loads a literal, so the original file had unreferenced code in front of
  * them. These placeholders only recreate those literals in that order (the conversion constants
  * of a function come after its other literals, hence two functions).
- * Written this way to match the original build; see docs/hard-functions.md, math_dead_a.
+ * Matching shape: docs/hard-functions.md, math_dead_a.
  */
 f32 math_dead_a(int n, Mtx out)
 {
@@ -55,7 +55,7 @@ f32 math_dead_a(int n, Mtx out)
     return (f32) n;
 }
 
-/* Written this way to match the original build; see docs/hard-functions.md, math_dead_a. */
+/* Matching shape: docs/hard-functions.md, math_dead_a. */
 f32 math_dead_b(u32 u, f32 depth)
 {
     depth = depth * 320.0f;
@@ -68,7 +68,8 @@ f32 math_dead_b(u32 u, f32 depth)
     return depth + (f32) u;
 }
 
-/* Intersection of the line a to b with the plane, not clamped to the segment. Returns 0 when the line is parallel to it. */
+/* Intersection of the line a to b with the plane, not clamped to the segment. Returns 0 when the line is parallel to
+   it. */
 s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
 {
     f32 num = -plane->d - (plane->normal.x * a->x + plane->normal.y * a->y + plane->normal.z * a->z);
@@ -168,7 +169,8 @@ f32 math_view_depth(MtxPtr view, Vec* v)
     return -p.z;
 }
 
-/* Turns a camera-space point into world space with the current camera's inverse view matrix. Returns 0 when out is NULL. */
+/* Turns a camera-space point into world space with the current camera's inverse view matrix. Returns 0 when out is
+   NULL. */
 s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z)
 {
     Mtx m;
@@ -190,7 +192,8 @@ s32 math_image_plane_to_world(Vec* out, f32 x, f32 y)
     return math_cam_to_world(out, x, y, -633.0f);
 }
 
-/* Transforms count_m1 + 1 vertices of src through view into the position slots of prim. Returns whether their average depth is at least 0.1, which goes to *depth when given. */
+/* Transforms count_m1 + 1 vertices of src through view into the position slots of prim. Returns whether their average
+   depth is at least 0.1, which goes to *depth when given. */
 s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* depth)
 {
     register f32* out = (f32*) GFX_PRIM_DATA(prim);

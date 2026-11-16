@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_orb64_dead. */
+/* Matching shape: docs/hard-functions.md, fx_orb64_dead. */
 static void fx_orb64_dead(f32* k)
 {
     k[0] = 2.0f;

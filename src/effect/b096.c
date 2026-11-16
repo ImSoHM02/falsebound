@@ -4,7 +4,7 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-/* Written this way to match the original build; see docs/hard-functions.md, fx_mb_init_p1. */
+/* Matching shape: docs/hard-functions.md, fx_mb_init_p1. */
 #include "effect/lib/mb/fx_mb_init_p1.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1048 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11E4 */

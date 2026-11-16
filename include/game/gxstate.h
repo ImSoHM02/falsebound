@@ -56,7 +56,8 @@ typedef struct GameTexImage {
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format; /* GXTexFmt */
     /* 0x08 */ void* pixels;
-    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the layout is TplImage's (asset_path.h): asset_bind_texture binds a GameTexBuf as a TplDescriptor */
+    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the layout is TplImage's (asset_path.h): asset_bind_texture binds a
+                                  GameTexBuf as a TplDescriptor */
     /* 0x10 */ u32 wrap_t;
     /* 0x14 */ u32 min_filter; /* GXTexFilter */
     /* 0x18 */ u32 mag_filter;
@@ -73,14 +74,7 @@ typedef struct GameTexBuf {
 } GameTexBuf; /* size 0x40 + pixel data */
 
 #ifdef TARGET_PC
-/*
- * PC build: 32-bit handle. The prim buffer is a byte stream with hand-computed
- * offsets, so its records keep the GameCube layout on the host: every pointer slot in the stream is a
- * 32-bit handle. A link between prims is a byte offset from game_arena_base plus GFX_LINK_BIAS (0 is
- * GFX_LINK_NULL, the end of a walk is GFX_LINK_END, the (GfxPrim*)-1 of the console). The one record with
- * host pointers is GfxCmd (type 8 and 9 prims, a function and an argument that may be a pointer): it is 0x20
- * bytes here, not 0x18, and gfx_submit_at copies sizeof(GfxCmd) for it and fixes up the tag of the copy.
- */
+/* PC: pointer slots in the prim stream are 32-bit handles; links are offsets from game_arena_base (GFX_LINK_*). */
 typedef u32 GfxLink;
 #define GFX_LINK_NULL 0u
 #define GFX_LINK_END 0xFFFFFFFFu
@@ -205,7 +199,7 @@ typedef struct GfxRectLayer {
 /*
  * Ordering table the HUD submits prims to: 1 << shift buckets of 8 bytes.
  * Every bucket starts like an empty prim (header word with type 0xF, then
- * the next pointer); the buckets are chained from the highest index down to
+ * the next pointer). The buckets are chained from the highest index down to
  * index 0 and a sentinel (next = -1) sits in front of bucket 0, so a walk
  * from the last bucket visits the prims of the highest bucket first.
  */
@@ -287,7 +281,8 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 void gfx_group_end(GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* gfx_group_begin_at(u8* cursor);
 u8* gfx_group_begin(void);
-u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio); /* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+/* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio);            /* the usual submit call */
 void gfx_draw_prim(GfxPrim* prim);                                  /* draw one prim */
 void gfx_replay_node(GfxPrim* node);                                  /* replay one list node */
@@ -297,10 +292,12 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift);
 void gfx_end_frame(s32 flush);
 void gfx_invalidate_hsd_state(void);                                           /* HSD_StateInvalidate(-1) */
 void gfx_set_2d_state(void);                                           /* put the 2D GX state in place */
-void gfx_begin_frame(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
+/* frame begin; init != 0 also (re)creates the buffer and ordering table */
+void gfx_begin_frame(s32 init);
 s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
 s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
-u8* mem_copy_words(u8* dst, u8* src, u32 words);                     /* copies `words` 32-bit words, returns the end of dst */
+/* copies `words` 32-bit words, returns the end of dst */
+u8* mem_copy_words(u8* dst, u8* src, u32 words);
 
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b);
 GameBlend game_blend_get(s32 mode);
@@ -351,8 +348,8 @@ typedef struct DrawQuadUV {
 /*
  * Textured screen-space rectangle that the 2D layer draws (gfx_draw_prim), built
  * on the caller's stack. The layout is only fixed for the textured variant
- * with flags bit 11 set (the one used by every caller found so far);
- * gfx_draw_prim reads other layouts from the same bytes when other flag bits are
+ * with flags bit 11 set (the one used by every caller found so far).
+ * Gfx_draw_prim reads other layouts from the same bytes when other flag bits are
  * set (the first word selects the vertex layout, so the struct is really a
  * variable-length record). The first word is a bit field set by assignment
  * (the compiler writes each member separately), most significant member

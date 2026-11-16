@@ -57,7 +57,8 @@ int snd_get_vol_a(void)
     return -1;
 }
 
-/* Sets volume A, clamped to 0..0x7F, and keeps it in GameData.sound_a for the save. Returns 0 when the driver is down. */
+/* Sets volume A, clamped to 0..0x7F, and keeps it in GameData.sound_a for the save. Returns 0 when the driver is
+   down. */
 int snd_set_vol_a(int volume)
 {
     SndIfState* s = &snd_if;
@@ -304,7 +305,8 @@ void snd_shutdown(void)
     }
 }
 
-/* Per-frame poll: once the driver has read its headers it queues the first bank and the cue files. Returns 1 when everything is ready. */
+/* Per-frame poll: once the driver has read its headers it queues the first bank and the cue files. Returns 1 when
+   everything is ready. */
 int snd_poll(void)
 {
     SndIfState* s = &snd_if;

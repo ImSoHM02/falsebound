@@ -12,7 +12,7 @@
  * Glyph codes: a text is an array of u16 glyph codes. The low 13 bits select
  * a 24x24 cell in the font textures (page = code / 100, column = code % 10,
  * row = code / 10 % 10, 10 x 10 cells per page, fetched with asset_get_image(8, 0,
- * page)); bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
+ * page)). Bit 0x2000 marks a half-width glyph (12 px instead of 24 px). The
  * code recorded by text_init as TextState.newline_code ends a line.
  *
  * Messages: text_msg_index is a table of u32 indices (in u16 units) into the
@@ -21,8 +21,8 @@
  *   bit 15 (0x8000)  last node of the message / of the sub-run
  *   bit 14 (0x4000)  reference node: bits 0..5 = number of u16 to expand,
  *                    bits 6..12 = start offset (in u16) inside the target,
- *                    next u16 (bits 0..13) = index of the target message;
- *                    the target is expanded recursively (text_expand_node)
+ *                    next u16 (bits 0..13) = index of the target message.
+ *                    The target is expanded recursively (text_expand_node)
  *   otherwise        glyph node, bits 0..13 = the glyph code
  * Messages 0 to 3 are special: the first glyph of 0 and 1 are the codes kept
  * in TextState, the first glyph of 2 and 3 are the base glyph codes for
@@ -81,7 +81,8 @@ typedef struct TextState {
 
 extern TextState text_state;
 
-/* 0x80090BC4: draws a filled rectangle at (x, y) of size (w, h) in screen pixels; a NULL colour uses the default dark colour. Returns 1. */
+/* 0x80090BC4: draws a filled rectangle at (x, y) of size (w, h) in screen pixels; a NULL colour uses the default dark
+   colour. Returns 1. */
 int text_draw_box(int x, int y, int w, int h, GXColor* color);
 
 /*
@@ -94,25 +95,33 @@ int text_draw_box(int x, int y, int w, int h, GXColor* color);
  */
 int text_format_codes(int max, u16* out, int style, const char* fmt, ...);
 
-/* 0x80090FE8: formats (fmt, ...), converts it with text_format_codes(0x100, ..., style, ...) and draws it with text_draw_codes_alpha_at at (x, y) with alpha. Returns 0 for a NULL format. */
+/* 0x80090FE8: formats (fmt, ...), converts it with text_format_codes(0x100, ..., style, ...) and draws it with
+   text_draw_codes_alpha_at at (x, y) with alpha. Returns 0 for a NULL format. */
 int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...);
 
-/* 0x800910E0: expands one node of a message into glyph codes (see the format above); returns the number of u16 the node occupies. */
+/* 0x800910E0: expands one node of a message into glyph codes (see the format above); returns the number of u16 the node
+   occupies. */
 int text_expand_node(u16* node, int max, int* count, u16* out);
 
 /* 0x800911B8: expands message index into at most max glyph codes; returns the number written. */
 int text_get_message(int max, u16* out, int index);
 
-/* 0x80091250: measures count glyphs. sx / sy are the glyph size scale (negative: natural size, 24 px high); spacing is subtracted from every advance. Returns 0 if nothing to measure, else 1 and the extent in *w / *h. */
+/* 0x80091250: measures count glyphs. sx / sy are the glyph size scale (negative: natural size, 24 px high); spacing is
+   subtracted from every advance. Returns 0 if nothing to measure, else 1 and the extent in *w / *h. */
 int text_measure(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing);
 
-/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to prim_set_blend_mode. Returns 0 if color, count or codes is empty, else 1. */
+/* 0x800913E0: draws count glyph codes at (x, y) (screen pixels, origin top-left); layer is passed on to
+   prim_set_blend_mode. Returns 0 if color, count or codes is empty, else 1. */
 int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
 
-int text_draw_codes(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing); /* text_draw_codes_layer on layer 0 */
-int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);        /* same with a white colour of the given alpha */
-int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y);                              /* natural glyph size, no spacing */
-int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y);                                    /* white, natural glyph size, no spacing */
+/* text_draw_codes_layer on layer 0 */
+int text_draw_codes(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
+/* same with a white colour of the given alpha */
+int text_draw_codes_alpha(u8 alpha, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
+/* natural glyph size, no spacing */
+int text_draw_codes_at(GXColor* color, int count, u16* codes, f32 x, f32 y);
+/* white, natural glyph size, no spacing */
+int text_draw_codes_alpha_at(u8 alpha, int count, u16* codes, f32 x, f32 y);
 
 /* 0x80091938: draws message msg (decoded with text_get_message). */
 int text_draw_msg_layer(int layer, GXColor* color, int msg, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);
@@ -135,7 +144,8 @@ void text_register_font(void);
 u16 text_space_code(void); /* TextState.space_code */
 u16 text_newline_code(void); /* TextState.newline_code */
 
-/* 0x80091B80: text layer init (returns 0): depth of camera 0, screen 640 x 480, the two special glyph codes from messages 0 and 1. */
+/* 0x80091B80: text layer init (returns 0): depth of camera 0, screen 640 x 480, the two special glyph codes from
+   messages 0 and 1. */
 int text_init(void);
 
 #endif /* GAME_TEXT_H */

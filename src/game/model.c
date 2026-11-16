@@ -41,12 +41,14 @@
 #include <game/sin.h>
 #include <game/scene.h>
 
-/* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse address order, see the top. */
+/* Methods of the game's MObj classes (model_mobj1_init / model_mobj0_init install them); the source is in reverse
+   address order, see the top. */
 HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list);
 int model_mobj0_load(HSD_MObj* mobj, HSD_MObjDesc* desc);
 
 extern ModelSlot* g_model_building;
-extern u32* g_arena_scene_offsets[20]; /* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
+/* offsets of the 20 scenery models inside Model/BATTLE%02d.MRG, per arena (21 words each) */
+extern u32* g_arena_scene_offsets[20];
 extern u32* g_stage_scene_offsets[30]; /* the same for Model/LOCAL%02d.MRG, per stage */
 extern s32 g_model_pass_active;
 extern Vec g_model_bounds_box[2];
@@ -69,8 +71,8 @@ extern HSD_PEDesc g_pe_default_table[16];
 /*
  * The game's two HSD MObj subclasses ("custom_hsd_mobj0", "custom_hsd_mobj1", registered in the
  * "custom_class_library"): an HSD_MObj with the owning ModelSlot stored behind it. mobj0 records the slot that
- * model_parse_archive is building (g_model_building) when the MObj is loaded, mobj1 additionally builds the colour/blend effect
- * of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
+ * model_parse_archive is building (g_model_building) when the MObj is loaded, mobj1 additionally builds the
+ * colour/blend effect of the slot (blend_b_cur, color_b_cur) into the MObj's TEV expression.
  */
 typedef struct ModelMObj {
     /* 0x00 */ HSD_MObj parent;
@@ -97,7 +99,8 @@ s32 model_init_all(void)
     return 1;
 }
 
-/* Creates the model slot with the given index (0..0x27): allocates and clears it, picks its category, sets the defaults. 1 = created. */
+/* Creates the model slot with the given index (0..0x27): allocates and clears it, picks its category, sets the
+   defaults. 1 = created. */
 s32 model_create(s32 slot)
 {
     ModelSlot* m;
@@ -313,8 +316,8 @@ s32 model_load_scene(s32 category, s32 index, s32 force)
 
 /*
  * Completion callback of the scene archive read (req->user = category << 16 | scene index): cuts the archive into the
- * 20 scenery models (offsets from the table of the scene) and parses each into slots 0x14..0x27. After a failed read the
- * slots are just marked as not loading.
+ * 20 scenery models (offsets from the table of the scene) and parses each into slots 0x14..0x27. After a failed read
+ * the slots are just marked as not loading.
  */
 void model_scene_load_done(DvdRequest* req, int ok)
 {
@@ -374,8 +377,8 @@ void model_scene_load_done(DvdRequest* req, int ok)
 
 /*
  * Loads model `model_id` into the slot (< 0: reload the slot's current id). Category 0 slots read "m%03d.dat" (or
- * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat";
- * ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
+ * their 512 KB part of Model/MONSTER.MRG in the bundled load modes 1 and 2), category 1 slots "stage%04d.dat".
+ * Ids from 0x270F on (and unusable combinations) just release the slot. 1 = load started.
  */
 s32 model_load(s32 slot, s32 model_id)
 {
@@ -491,7 +494,8 @@ s32 model_request_load(s32 slot, char* path, void* dest, s32 size, s32 offset)
     return 1;
 }
 
-/* Completion callback of the archive read (req->user is the slot index): parses the archive and marks the slot loaded. */
+/* Completion callback of the archive read (req->user is the slot index): parses the archive and marks the slot
+   loaded. */
 void model_load_done(DvdRequest* req, int ok)
 {
     s32 slot = (s32) (uintptr_t) req->user;
@@ -594,9 +598,9 @@ s32 model_parse_archive(ModelSlot* m, u32* file, u32 size)
 
 /*
  * Placeholder for dropped code: unreferenced, removed by the linker. The original had code here (probably the
- * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor; its assert strings "lobj.h" and "lobj"
+ * loader of the archive's lights, ModelSlot.lobj) that used an lobj.h accessor. Its assert strings "lobj.h" and "lobj"
  * sit in the pool between the class names and "scene_data".
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_lobj.
+ * Matching shape: docs/hard-functions.md, model_dead_lobj.
  */
 u8 model_dead_lobj(HSD_LObj* lobj)
 {
@@ -666,7 +670,8 @@ void model_mobj1_init(void)
     g_mobj1_info.make_texp = model_mobj1_make_texp;
 }
 
-/* make_texp of "custom_hsd_mobj1": the parent's expression combined with the slot's colour (blend_b_cur: 0 modulate, 1 add, 2 subtract, 3 reverse subtract, 4 none). */
+/* make_texp of "custom_hsd_mobj1": the parent's expression combined with the slot's colour (blend_b_cur: 0 modulate, 1
+   add, 2 subtract, 3 reverse subtract, 4 none). */
 HSD_TExp* model_mobj1_make_texp(HSD_MObj* mobj, HSD_TObj* tobj_top, HSD_TExp** list)
 {
     HSD_TExp* orig;
@@ -740,7 +745,8 @@ void model_retev_tree(HSD_JObj* jobj, HSD_TObjDesc* desc)
     }
 }
 
-/* Gives every material of the joint description tree a pixel engine descriptor: the file's own one is made opaque-safe, a missing one is taken from g_pe_default_table. */
+/* Gives every material of the joint description tree a pixel engine descriptor: the file's own one is made opaque-safe,
+   a missing one is taken from g_pe_default_table. */
 void model_joint_pe_defaults(HSD_Joint* joint)
 {
     HSD_MObjDesc* mobj;
@@ -805,7 +811,8 @@ void model_anim_length(HSD_AnimJoint* joint, f32* max)
     }
 }
 
-/* Raises *max to the longest end frame of the material animations under joint (only the first kind present per material is read). */
+/* Raises *max to the longest end frame of the material animations under joint (only the first kind present per material
+   is read). */
 void model_matanim_length(HSD_MatAnimJoint* joint, f32* max)
 {
     HSD_MatAnim* mat;
@@ -872,8 +879,8 @@ void model_shapeanim_length(HSD_ShapeAnimJoint* joint, f32* max)
 }
 
 /*
- * Walks the joint tree in traversal order (the count is kept in *counter). index >= 0 returns the joint with that number
- * (calling cb(index, jobj) on it); index == -1 calls cb for every joint and returns NULL.
+ * Walks the joint tree in traversal order (the count is kept in *counter). index >= 0 returns the joint with that
+ * number (calling cb(index, jobj) on it); index == -1 calls cb for every joint and returns NULL.
  */
 HSD_JObj* model_find_joint(HSD_JObj* jobj, s32 index, s32* counter, void (*cb)(s32, HSD_JObj*))
 {
@@ -1170,8 +1177,8 @@ s32 model_draw_request(s32 slot, ModelAnim* anim, ModelXform* xform, s32 blend_a
 }
 
 /*
- * Queues a copy of req as a deferred call of model_draw_queued_cb in the ordering table. With `sorted` the priority is the
- * depth of pos (the bounds centre moved along with the model when pos is NULL) times 4, else the command is flagged
+ * Queues a copy of req as a deferred call of model_draw_queued_cb in the ordering table. With `sorted` the priority is
+ * the depth of pos (the bounds centre moved along with the model when pos is NULL) times 4, else the command is flagged
  * (0x20000) and goes to the last bucket.
  */
 s32 model_draw_queue(ModelDrawReq* req, s32 sorted, Vec* pos)
@@ -1255,10 +1262,11 @@ void model_draw_queued_cb(uintptr_t arg)
 }
 
 /*
- * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects; when either
- * is active the model is drawn into the capture pass (model_pass_begin) and composited back by model_pass_composite. anim and xform
- * (NULL = the slot's own) override the pose, mask the culling flags of the pobjs, cb runs after the capture copy, cb2
- * before the composite. center != 0 sizes the composite quad to the model's sphere, keep is passed on to model_pass_capture.
+ * Draws one model now. blend_a/color_a and blend_b/color_b (NULL/-1 = the slot's own) are the two colour effects. When
+ * either is active the model is drawn into the capture pass (model_pass_begin) and composited back by
+ * model_pass_composite. anim and xform (NULL = the slot's own) override the pose, mask the culling flags of the pobjs,
+ * cb runs after the capture copy, cb2 before the composite. center != 0 sizes the composite quad to the model's sphere,
+ * keep is passed on to model_pass_capture.
  */
 s32 model_draw(ModelSlot* m, ModelAnim* anim, ModelXform* xform, s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b,
                 u8* mask, void (*cb)(void), void (*cb2)(void), s32 center, s32 keep)
@@ -1409,7 +1417,8 @@ void model_set_shadow_flag(HSD_JObj* jobj, s32 on)
     }
 }
 
-/* Grows the bounds box g_model_bounds_box by the world position of a joint (depth >= 1, not a spline/particle joint, not hidden). */
+/* Grows the bounds box g_model_bounds_box by the world position of a joint (depth >= 1, not a spline/particle joint,
+   not hidden). */
 void model_bounds_joint_cb(s32 depth, HSD_JObj* jobj)
 {
     Vec pos;
@@ -1476,7 +1485,7 @@ void model_pass_capture(void (*cb)(void), s32 keep)
 /*
  * Placeholder for dropped code: unreferenced, removed by the linker. Its templates (a zero colour and a quad
  * texture/UV pair with colour 0x80808000) sit in .rodata between those of model_pass_composite and model_reset_state.
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_quad.
+ * Matching shape: docs/hard-functions.md, model_dead_quad.
  */
 void model_dead_quad(DrawQuad* q, GXColor* c)
 {
@@ -1489,7 +1498,8 @@ void model_dead_quad(DrawQuad* q, GXColor* c)
     q->uv1 = uv;
 }
 
-/* Composites the captured pass over the frame: a full-screen quad (or one the size of the model's sphere when `center` is given). */
+/* Composites the captured pass over the frame: a full-screen quad (or one the size of the model's sphere when `center`
+   is given). */
 void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* color_b, void (*cb2)(void), Vec* center)
 {
     DrawQuad q;
@@ -1849,7 +1859,8 @@ void model_anim_set_rate(HSD_Type type, void* obj, f32 rate)
     HSD_ForeachAnim(obj, type, ALL_TYPE_MASK, HSD_AObjSetRate, AOBJ_ARG_AF, rate);
 }
 
-/* Per-AObj callback of model_anim_set_frames: args holds rewind, end, current frame and rate; negative values are left alone. */
+/* Per-AObj callback of model_anim_set_frames: args holds rewind, end, current frame and rate; negative values are left
+   alone. */
 void model_aobj_set_frames_cb(HSD_AObj* aobj, f32* args)
 {
     f32 value;
@@ -1972,7 +1983,8 @@ s32 model_resolve_set(ModelSlot* m, s32 set)
     return set;
 }
 
-/* Ground blob shadow: a 32 step triangle fan in the XZ plane under the model's bounds, black in the middle, transparent at the rim. */
+/* Ground blob shadow: a 32 step triangle fan in the XZ plane under the model's bounds, black in the middle, transparent
+   at the rim. */
 s32 model_blob_shadow(s32 slot)
 {
     struct {
@@ -3027,10 +3039,10 @@ f32 model_get_radius(s32 slot)
 }
 
 /*
- * Placeholder for dropped code: unreferenced in the retail build, so the linker removes it. The original had a function here that set a ModelXform to its defaults (four Vec templates in .rodata: zero
- * position, rotation and unkC0, scale one) and used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in
- * the pool before the first float literal of the unit.
- * Written this way to match the original build; see docs/hard-functions.md, model_dead_xform_default.
+ * Placeholder for dropped code: unreferenced in the retail build, so the linker removes it. The original had a function
+ * here that set a ModelXform to its defaults (four Vec templates in .rodata: zero position, rotation and unkC0, scale
+ * one) and used a jobj.h accessor, whose assert strings "jobj.h" and "jobj" sit in the pool before the first float
+ * literal of the unit. Matching shape: docs/hard-functions.md, model_dead_xform_default.
  */
 f32 model_dead_xform_default(HSD_JObj* jobj, ModelXform* x)
 {
@@ -3597,7 +3609,8 @@ HSD_MObjInfo g_mobj1_info = { { { model_mobj1_init } } };
 /* First slot index of each category (see model_create). */
 u8 g_model_category_starts[4] = { 0, 0x14, 0x28, 0 };
 
-/* Pixel engine descriptors for materials without one, indexed by vertex colour | XLU << 1 | z always << 2 | no z update << 3 (model_joint_pe_defaults). */
+/* Pixel engine descriptors for materials without one, indexed by vertex colour | XLU << 1 | z always << 2 | no z update
+   << 3 (model_joint_pe_defaults). */
 HSD_PEDesc g_pe_default_table[16] = {
     { 0x7F, 0x00, 0x00, 0xFF, 0x00, 0x04, 0x05, 0x0F, 0x03, 0x07, 0x00, 0x07 },
     { 0x7B, 0x00, 0x00, 0xFF, 0x00, 0x04, 0x05, 0x0F, 0x03, 0x07, 0x00, 0x07 },

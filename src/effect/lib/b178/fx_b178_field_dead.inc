@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_b178_field_dead. */
+/* Matching shape: docs/hard-functions.md, fx_b178_field_dead. */
 static void fx_b178_field_dead_a(f32* k)
 {
     k[0] = 1.2f;

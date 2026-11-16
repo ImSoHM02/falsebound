@@ -546,7 +546,7 @@ const MissionDef mission_defs_joey[10] = {
     } },
 };
 
-/* PC: the debug duels and the start units are writable (the PC build loads a changed disc's values into them at start) */
+/* PC: the debug duels and the start units are writable, loaded from the disc at start. */
 #ifdef TARGET_PC
 #define CARD_DATA_RW
 #else

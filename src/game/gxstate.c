@@ -13,7 +13,7 @@
  * `if` behind (the retail binary keeps such remains elsewhere: map_draw_sel_panel's empty loop, the unread
  * dbg_format_flags buffer, the empty dbg_nop1-3 calls in main). Reconstructed: the original's macro name, message and
  * exact condition are unknown.
- * Written this way to match the original build; see docs/hard-functions.md, prim_set_blend. */
+ * Matching shape: docs/hard-functions.md, prim_set_blend. */
 #define GX_DPRINT(args)
 
 /* Constant tables, in the order of the unit's .rodata (0x800EC928..). */
@@ -122,7 +122,7 @@ void gxstate_bss_order(void)
     g_gfx_state.pos_mode = 0;
 }
 
-/* TEV stage inputs of preset `mode` (0..4, anything else 4). `a` and `b` replace the colour input 10 and the alpha input 5 by 0. */
+/* TEV stage inputs of preset `mode` (0..4, else 4); `a` and `b` replace colour input 10 and alpha input 5 by 0. */
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b)
 {
     GameTevIn t;
@@ -171,7 +171,7 @@ GameBlend game_blend_get(s32 mode)
     return s_blend_modes[mode];
 }
 
-/* Copies the EFB into a texture buffer of its size and format, optionally clearing the EFB; `sync` waits for the copy and invalidates the texture cache. */
+/* EFB copy into a texture buffer of its size and format, optional EFB clear; `sync` waits and flushes the tex cache. */
 void efb_tex_capture(GameTexBuf* buf, u8 clear, u8 sync)
 {
     u8* pix = (u8*)buf + 0x40;
@@ -207,7 +207,7 @@ void tex_buf_free(GameTexBuf* buf)
 /* Allocates a texture buffer: a 0x40-byte header, then the pixels. a..d are the wrap modes and filters. */
 GameTexBuf* tex_buf_alloc(u32 format, u16 width, u16 height, u32 a, u32 b, u32 c, u32 d)
 {
-    /* x64-safe: the header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels */
+    /* The header (sizeof(GameTexBuf) is 0x38 with 64-bit pointers) still fits in the 0x40 before the pixels. */
     GameTexBuf* buf = game_alloc(GXGetTexBufferSize(width, height, format, 0, 0) + 0x40);
 
     if (buf != NULL) {
@@ -286,7 +286,7 @@ void tex_slots_free_scratch(void)
     }
 }
 
-/* Allocates the three scratch screen copies (slots 1..3), all or none. Returns 0 when they exist already or memory runs out. */
+/* Allocates the three scratch screen copies (slots 1..3), all or none; 0 when they exist already or memory runs out. */
 s32 tex_slots_init_scratch(void)
 {
     s32 ok = 0;
@@ -363,7 +363,7 @@ s32 prim_set_layers(GfxPrim* prim, s32 n)
     return 1;
 }
 
-/* Textures a prim, setting the texture mode and the wrap and filter nibbles a..d. Returns 0 for an empty or untextured prim or a NULL texture. */
+/* Textures a prim (texture mode, wrap and filter nibbles a..d); 0 for an empty or untextured prim or a NULL texture. */
 s32 prim_set_tex(GfxPrim* prim, GameTexBuf* tex, u32 mode, u32 a, u32 b, u32 c, u32 d)
 {
     u32 tm;
@@ -470,7 +470,7 @@ s32 prim_set_blend_mode(GfxPrim* prim, s32 mode)
     }
 }
 
-/* Selects position matrix 0..7 for a prim (gfx_begin_frame loads 0 the camera view, 1 the identity for points already in view space, 2 the screen flip). */
+/* Position matrix 0..7 of a prim (gfx_begin_frame loads 0 camera view, 1 identity for view space, 2 screen flip). */
 s32 prim_set_mtx(GfxPrim* prim, s32 mtx)
 {
     u32 flags = prim->flags;
@@ -545,8 +545,8 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
 s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
 {
 #ifdef TARGET_PC
-    /* PC: the textured quad is 0x44 bytes (the texture reference of prim_set_tex_keep_mode sits at 0x40); the console's local
-     * is 0x40 and the store lands in the frame padding there. Room for the whole prim, as in gfx_draw_screen_copy. */
+    /* PC: the textured quad is 0x44 bytes (texture reference at 0x40); the console's 0x40-byte local puts that store
+     * in the frame padding. Room for the whole prim, as in gfx_draw_screen_copy. */
     struct {
         GfxQuadPrim q;
         u8 tail[0x10];
@@ -630,7 +630,7 @@ void gfx_set_z_mode(s32 mode)
     gxcache_z_mode(mode);
 }
 
-/* Depth mode, cached: bit 0 update, bit 1 no test; negative resets it. The other gxcache_* functions below also skip the GX call when the value is unchanged. */
+/* Cached depth mode: bit 0 update, bit 1 no test, negative resets. gxcache_* below also skip unchanged values. */
 void gxcache_z_mode(s32 mode)
 {
     if (g_gxcache_z_mode != mode) {
@@ -723,7 +723,7 @@ void gfx_cmd_line_width(uintptr_t packed)
     gxcache_line_width((s16)(packed & 0xFFFF), (s16)(packed >> 16));
 }
 
-/* Records a line width command in the command buffer and links it into the ordering table. The record functions below do the same for their state. */
+/* Records a line width command in the command buffer and the ordering table; the record functions below do likewise. */
 u8* gfx_cmd_line_width_record(u8* cursor, s16 width, s16 offs, GfxOT* ot, u32 prio)
 {
     GfxCmd cmd;
@@ -1724,7 +1724,7 @@ void gfx_begin_frame(s32 init)
  *
  * The records of the prim buffer keep the GameCube layout (the callers hard-code tags and offsets), so a
  * pointer slot in them is 32 bits wide. Links between prims are byte offsets from game_arena_base (every
- * linked prim lies in the 0xC0000-byte buffer or is an ordering table bucket after it); texture slots are
+ * linked prim lies in the 0xC0000-byte buffer or is an ordering table bucket after it). Texture slots are
  * indices into a small table that is emptied whenever the buffer is rewound.
  */
 #define GFX_TEX_TABLE_SIZE 256

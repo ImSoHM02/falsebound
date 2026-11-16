@@ -1,4 +1,4 @@
-/* Written this way to match the original build; see docs/hard-functions.md, fx_z042_quad_dead. */
+/* Matching shape: docs/hard-functions.md, fx_z042_quad_dead. */
 static void fx_z042_quad_dead(f32* k)
 {
     k[0] = 320.0f;

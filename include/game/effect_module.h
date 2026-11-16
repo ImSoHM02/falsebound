@@ -48,7 +48,8 @@ enum {
 enum {
     EFFECT_SLOT_FREE = 0,
     EFFECT_SLOT_RUNNING = 1,
-    EFFECT_SLOT_WAITING = 2 /* answered a pause request (cmd -2) with EFFECT_RESULT_DONE; effect_slot_set_pause(slot, 0) wakes it */
+    EFFECT_SLOT_WAITING = 2 /* answered a pause request (cmd -2) with EFFECT_RESULT_DONE; effect_slot_set_pause(slot, 0)
+                               wakes it */
 };
 
 /*
@@ -65,8 +66,8 @@ enum {
 /* The entry function returns this when the effect is finished. */
 #define EFFECT_RESULT_DONE 5
 
-/* Other results are kept in EffectSlot.result; battle code reads them as the targets' hit reaction (battle_mon_anim): 1-3 start the
-   hit animation, and 3 while it plays holds it near frames 11-16 (the effect is still striking). */
+/* Other results are kept in EffectSlot.result. Battle code reads them as the targets' hit reaction (battle_mon_anim):
+   1-3 start the hit animation, and 3 while it plays holds it near frames 11-16 (the effect is still striking). */
 #define EFFECT_RESULT_HIT_HOLD 3
 
 /* One module entry, 12 bytes, 16 of them at the start of the state. */
@@ -102,14 +103,16 @@ typedef struct EffectSlot {
 typedef struct EffectModuleState {
     /* 0x000 */ EffectModule modules[EFFECT_MODULE_COUNT];
     /* 0x0C0 */ EffectSlot slots[EFFECT_SLOT_COUNT];
-    /* 0x140 */ char dir[0x80]; /* loose-file directory with a trailing '/', "effect/org/" from effect_module_init; used by the non-retail load modes only */
+    /* 0x140 */ char dir[0x80]; /* loose-file directory with a trailing '/', "effect/org/" from effect_module_init; used
+                                   by the non-retail load modes only */
     /* 0x1C0 */ s32 cur_arg_b;  /* EffectSlot.arg_b of the effect being called */
     /* 0x1C4 */ s32 cur_arg_c;  /* EffectSlot.arg_c of the effect being called */
 } EffectModuleState;            /* size 0x1C8 */
 
 extern EffectModuleState g_effect_modules;
 
-/* 0x800A8684: the module-side getter of EffectModuleState.cur_arg_c. No caller in main.dol (called from the modules). */
+/* 0x800A8684: the module-side getter of EffectModuleState.cur_arg_c. No caller in main.dol (called from the
+   modules). */
 s32 effect_get_arg_c(void);
 /* 0x800A8694: sets cur_arg_c. */
 void effect_set_arg_c(s32 value);
@@ -123,7 +126,8 @@ int effect_set_delay(int slot, int delay);
 int effect_slot_age(int slot);
 /* 0x800A879C: the last entry result of a slot, -1 when the slot is invalid or free. */
 int effect_slot_result(int slot);
-/* 0x800A87E4: summary of the slots matching (kind, id) (a negative value is a wildcard): bit 0 any running, bit 1 any waiting, bit 2 any pause request, bit 3 any stop request. 0 when none matches. */
+/* 0x800A87E4: summary of the slots matching (kind, id) (a negative value is a wildcard): bit 0 any running, bit 1 any
+   waiting, bit 2 any pause request, bit 3 any stop request. 0 when none matches. */
 int effect_slots_status(int kind, int id);
 /* 0x800A88F0: the same summary for one slot (0 for an invalid or free slot). */
 int effect_slot_status(int slot);
@@ -131,9 +135,11 @@ int effect_slot_status(int slot);
 int effect_slot_set_pause(int slot, int pause);
 /* 0x800A89F4: free every slot matching (kind, id); returns the OR of their effect_slot_free results. */
 int effect_free_slots(int kind, int id);
-/* 0x800A8A7C: free one slot (runs on_end, runs the module's epilog and marks it idle when it was the last user); 1 when it was in use. */
+/* 0x800A8A7C: free one slot (runs on_end, runs the module's epilog and marks it idle when it was the last user); 1 when
+   it was in use. */
 int effect_slot_free(int slot);
-/* 0x800A8BA8: start an effect from a loaded module in the last free slot; returns the slot number, or -1 (no module, no free slot, or the entry function finished at once). */
+/* 0x800A8BA8: start an effect from a loaded module in the last free slot. Returns the slot number, or -1 (no module, no
+   free slot, or the entry function finished at once). */
 int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user);
 /* 0x800A8D74: effect_start without a callback. */
 int effect_start_simple(int kind, int id, int arg, s32 arg_b, s32 arg_c);
@@ -141,7 +147,8 @@ int effect_start_simple(int kind, int id, int arg, s32 arg_b, s32 arg_c);
 void effect_update(int kind, int id);
 /* 0x800A8F48: DVD request callback; OSLinks the module that was read. */
 void effect_module_read_done(DvdRequest* req, int ok);
-/* 0x800A90AC: load a module (kind, id) with the given priority (negative or above 255 keeps the old one); force reloads it. Returns 1 when it is loaded or queued. */
+/* 0x800A90AC: load a module (kind, id) with the given priority (negative or above 255 keeps the old one); force reloads
+   it. Returns 1 when it is loaded or queued. */
 int effect_module_load(int kind, int id, int priority, int force);
 /* 0x800A93E0: mark linked modules matching (kind, id) that no slot uses as idle; returns how many. */
 int effect_module_mark_idle(int kind, int id);
@@ -151,7 +158,8 @@ int effect_module_revive(int kind, int id);
 EffectModule* effect_module_find(int kind, int id);
 /* 0x800A95EC: free the slots and unlink and free every linked or idle module matching (kind, id); 1 when any was. */
 int effect_module_unload(int kind, int id);
-/* 0x800A9700: the module entry matching kind, id and state (a negative value is a wildcard) with the lowest priority, NULL when none. */
+/* 0x800A9700: the module entry matching kind, id and state (a negative value is a wildcard) with the lowest priority,
+   NULL when none. */
 EffectModule* effect_module_search(int kind, int id, int state);
 /* 0x800A9830: set the loose-file directory (a trailing '/' is added), NULL for none. */
 void effect_module_set_dir(const char* dir);

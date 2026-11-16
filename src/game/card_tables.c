@@ -1638,9 +1638,9 @@ const ArenaDef arena_defs[ARENA_DEF_COUNT] = {
 };
 
 /*
- * The stage table (StageTable, 0xE3D0 bytes, read by stage_def_get): the 27 stages (StageDef, 0x7A0 bytes each; ids 0 to 26,
- * model ids 5000 + 100 * id + n) with the scenery placements and the fog and lights of the three times of day, then
- * three empty records (BlankStageDef) up to the monster table.
+ * The stage table (StageTable, 0xE3D0 bytes, read by stage_def_get): the 27 stages (StageDef, 0x7A0 bytes each; ids 0
+ * to 26, model ids 5000 + 100 * id + n) with the scenery placements and the fog and lights of the three times of day,
+ * then three empty records (BlankStageDef) up to the monster table.
  */
 #define SCENE_BLANK_PLACEMENT { MODEL_ID_NONE, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, 7, -1, -1 }
 const StageTable stage_table = {
