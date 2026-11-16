@@ -37,22 +37,22 @@ typedef struct B178Work {
     /* 0x007C */ u8 pad7C[0xC];
     /* 0x0088 */ s32 target;              /* the second target (effect_get_arg_b), written every frame */
     /* 0x008C */ u8 pad8C[0xC];
-    /* 0x0098 */ s32 k98;                 /* added to k104 every frame from stage 10 */
+    /* 0x0098 */ s32 turn_rate;                 /* added to turn_angle every frame from stage 10 */
     /* 0x009C */ u8 pad9C[0xC];
     /* 0x00A8 */ f32 kA8[8];
     /* 0x00C8 */ f32 kC8;
     /* 0x00CC */ f32 kCC;
-    /* 0x00D0 */ s32 kD0;                 /* rate of k110 */
+    /* 0x00D0 */ s32 level_rate;                 /* rate of level */
     /* 0x00D4 */ f32 kD4;
     /* 0x00D8 */ f32 kD8;
     /* 0x00DC */ s32 kDC[8];
     /* 0x00FC */ f32 kFC;
     /* 0x0100 */ f32 k100;
-    /* 0x0104 */ s32 k104;
+    /* 0x0104 */ s32 turn_angle;
     /* 0x0108 */ u8 k108[4];
     /* 0x010C */ u8 k10c;
     /* 0x010D */ u8 pad10D[3];
-    /* 0x0110 */ s32 k110;                /* 0..0x4000 from stage 10; back to 0 at stage 0xFFFF, then the stage is 0x10000 */
+    /* 0x0110 */ s32 level;                /* 0..0x4000 from stage 10; back to 0 at stage 0xFFFF, then the stage is 0x10000 */
     /* 0x0114 */ Vec field[30][30];       /* field sprite positions (relative to the target) */
     /* 0x2B44 */ f32 fsize[30][30];
     /* 0x3954 */ s32 fphase[30][30];
@@ -62,12 +62,12 @@ typedef struct B178Work {
     /* 0x476F */ s8 famax;                /* read signed by the step */
     /* 0x4770 */ s32 k4770;
     /* 0x4774 */ u8 pad4774[0x47A4 - 0x4774];
-    /* 0x47A4 */ s32 k47a4;
-    /* 0x47A8 */ s32 k47a8;
-    /* 0x47AC */ s32 k47ac;
-    /* 0x47B0 */ s32 k47b0;
-    /* 0x47B4 */ s32 k47b4;
-    /* 0x47B8 */ s32 k47b8;
+    /* 0x47A4 */ s32 fhold;
+    /* 0x47A8 */ s32 fhold_rate;
+    /* 0x47AC */ s32 ffade;
+    /* 0x47B0 */ s32 ffade_rate;
+    /* 0x47B4 */ s32 fgrow;
+    /* 0x47B8 */ s32 fgrow_rate;
     /* 0x47BC */ u8 pad47BC[0x68BC - 0x47BC];
     /* 0x68BC */ s32 k68bc;
     /* 0x68C0 */ f32 k68c0;
@@ -111,9 +111,9 @@ typedef struct B178Work {
     /* 0x7810 */ f32 k7810;
     /* 0x7814 */ f32 k7814;
     /* 0x7818 */ s16 k7818[4][4];
-    /* 0x7838 */ s32 k7838;
-    /* 0x783C */ s32 k783c;
-    /* 0x7840 */ s16 k7840;
+    /* 0x7838 */ s32 burst_prog;
+    /* 0x783C */ s32 burst_rate;
+    /* 0x7840 */ s16 burst_full;
     /* 0x7842 */ u8 pad7842[2];
     /* 0x7844 */ s32 k7844;
     /* 0x7848 */ s32 k7848;
