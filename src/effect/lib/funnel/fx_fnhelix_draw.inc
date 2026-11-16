@@ -52,8 +52,8 @@ static void fx_fnhelix_draw(FxWaveHost230* host, FxFnHelixDrawWork* w, FxFnHelix
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
-            width_a = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
-            width_b = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
+            width_a = (w->width_a[j] * (f32)w->n[j]) / 16384.0f;
+            width_b = (w->width_b[j] * (f32)w->n[j]) / 16384.0f;
             math_world_to_view(&s->org[j], host->view, &dead.pos, &seg_depth[0]);
             seg_view[0] = dead.pos;
             for (k = 0; k < 64; k++) {

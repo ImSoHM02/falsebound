@@ -18,9 +18,9 @@ typedef struct FxFnWork {
     /* 0x03C */ s32 frame;
     /* 0x040 */ s32 mode;     /* 0, 1: progress counts down, 2 and up: up */
     /* 0x044 */ u8 pad44[0x7C - 0x44];
-    /* 0x07C */ s32 t7c;      /* end progress of the sweep */
+    /* 0x07C */ s32 sweep_end;      /* end progress of the sweep */
     /* 0x080 */ u8 pad80[4];
-    /* 0x084 */ s32 t84;      /* start progress of the sweep */
+    /* 0x084 */ s32 sweep_start;      /* start progress of the sweep */
     /* 0x088 */ u8 pad88[0xC4 - 0x88];
     /* 0x0C4 */ f32 rc4;      /* radius of the mesh */
     /* 0x0C8 */ u8 padc8[0xC6C - 0xC8];
@@ -58,9 +58,9 @@ typedef struct FxFnRingsWork {
     /* 0x54 */ u8 pad54[0x5C - 0x54];
     /* 0x5C */ f32 kodd;
     /* 0x60 */ u8 pad60[0x7C - 0x60];
-    /* 0x7C */ s32 t7c;
+    /* 0x7C */ s32 sweep_end;
     /* 0x80 */ u8 pad80[4];
-    /* 0x84 */ s32 t84;
+    /* 0x84 */ s32 sweep_start;
     /* 0x88 */ u8 pad88[4];
     /* 0x8C */ s32 m[2];
     /* 0x94 */ u8 pad94[4];
@@ -87,11 +87,11 @@ typedef struct FxFnRingsScratch {
 
 typedef struct FxFnLineWork {
     /* 0x00 */ u8 pad0[0x60];
-    /* 0x60 */ Vec p60;
+    /* 0x60 */ Vec a;
     /* 0x6C */ u8 pad6c[0x7C - 0x6C];
-    /* 0x7C */ s32 t7c;
+    /* 0x7C */ s32 sweep_end;
     /* 0x80 */ u8 pad80[4];
-    /* 0x84 */ s32 t84;
+    /* 0x84 */ s32 sweep_start;
 } FxFnLineWork;
 
 typedef struct FxFnLineScratch {
@@ -189,7 +189,7 @@ typedef struct FxFnLineDrawWork {
     /* 0x000 */ u8 pad0[0x50];
     /* 0x050 */ s32 frame;
     /* 0x054 */ u8 pad54[0x5C - 0x54];
-    /* 0x05C */ f32 k5c;
+    /* 0x05C */ f32 width_scale;
     /* 0x060 */ u8 pad60[0xE0 - 0x60];
     /* 0x0E0 */ f32 ke0;
     /* 0x0E4 */ f32 ke4;
@@ -223,8 +223,8 @@ typedef struct FxFnHelixDrawWork {
     /* 0x104 */ u8 pad104[4];
     /* 0x108 */ s32 fade[2];
     /* 0x110 */ u8 pad110[0x12C - 0x110];
-    /* 0x12C */ f32 k12c[2];
-    /* 0x134 */ f32 k134[2];
+    /* 0x12C */ f32 width_a[2];
+    /* 0x134 */ f32 width_b[2];
     /* 0x13C */ u8 cw[6][2];
 } FxFnHelixDrawWork;
 
@@ -246,7 +246,7 @@ typedef struct FxOrbit64Work {
     /* 0x1C4 */ s32 laps[64];
     /* 0x2C4 */ u8 pad2c4[4];
     /* 0x2C8 */ s32 rate;
-    /* 0x2CC */ f32 k2cc;
+    /* 0x2CC */ f32 orbit_r;
     /* 0x2D0 */ u8 pad2d0[0x2D7 - 0x2D0];
     /* 0x2D7 */ u8 amax;
 } FxOrbit64Work;
@@ -271,8 +271,8 @@ typedef struct FxFnModel8Work {
     /* 0x4BC */ u8 pad4bc[0x96C - 0x4BC];
     /* 0x96C */ s32 prog[8];
     /* 0x98C */ u8 pad98c[0x996 - 0x98C];
-    /* 0x996 */ u8 c996;
-    /* 0x997 */ u8 c997;
+    /* 0x996 */ u8 amax0;
+    /* 0x997 */ u8 amax1;
 } FxFnModel8Work;
 
 typedef struct FxFnModel8Scratch {

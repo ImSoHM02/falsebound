@@ -6,13 +6,13 @@ static inline void fx_streams_burst_reset_p2(FxStreamsWork* w)
 {
     s32 zero = 0;
 
-    w->w9ac = zero;
-    w->w9b4 = zero;
-    w->w9b8 = zero;
+    w->burst_prog = zero;
+    w->burst_full = zero;
+    w->burst_fade = zero;
     if (zero == 0) {
-        w->w9cc = w->w9c0;
+        w->burst_size = w->burst_base_size;
     } else {
-        w->w9cc = w->w9c0 * w->w2c;
+        w->burst_size = w->burst_base_size * w->size;
     }
 }
 
@@ -45,7 +45,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->stage = 0;
     w->w28 = -1;
     w->w38 = 0;
-    w->w2c = 2.5f;
+    w->size = 2.5f;
     w->fade = 0;
     w->rate_end = 0x400;
     w->lag_g = 0x300;
@@ -117,7 +117,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->col_i[1] = 0x80;
     w->col_i[2] = 0x80;
     w->col_i[3] = 0x60;
-    w->w9c0 = 48.0f;
+    w->burst_base_size = 48.0f;
     w->w9c4 = 1.0f;
     w->w9c8 = 4.0f;
     fx_streams_burst_reset_p2(w);
@@ -129,8 +129,8 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w9e0[1] = 0xFF;
     w->w9e0[3] = 0xFF;
     w->w9e0[2] = w->w9e0[3];
-    w->w9b0 = 0x1000;
-    w->w9bc = 0x200;
+    w->burst_rate = 0x1000;
+    w->helix_spin = 0x200;
     w->w9d0[0] = 0x80;
     w->w9d0[1] = 0x80;
     w->w9d0[2] = 0;

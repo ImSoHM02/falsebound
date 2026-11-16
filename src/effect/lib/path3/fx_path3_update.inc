@@ -23,7 +23,7 @@ static void fx_path3_update(FxOrb64Ctl* ctl, s32 cmd, FxPath3Work* w)
     seg_t = w->t;
     fin = 0;
     seg = w->seg;
-    w->v7c = ctl->src;
+    w->path_start = ctl->src;
     if (seg_t < 0) {
         seg_t = 0;
     } else if (seg_t > 0x4000) {

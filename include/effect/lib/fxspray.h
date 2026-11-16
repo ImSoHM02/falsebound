@@ -93,11 +93,11 @@ typedef struct FxSprayB {
     /* 0x08B */ u8 amax10a;
     /* 0x08C */ u8 col10b[3];
     /* 0x08F */ u8 amax10b;
-    /* 0x090 */ f32 k90;
-    /* 0x094 */ f32 k94;
-    /* 0x098 */ f32 k98;
-    /* 0x09C */ f32 k9C;
-    /* 0x0A0 */ f32 kA0;
+    /* 0x090 */ f32 cen_amp;
+    /* 0x094 */ f32 base_r;
+    /* 0x098 */ f32 off_amp_scale;
+    /* 0x09C */ f32 size_grow;
+    /* 0x0A0 */ f32 size_base;
     /* 0x0A4 */ s32 prog6[6];
     /* 0x0BC */ s32 lap6[6];
     /* 0x0D4 */ s32 rate6;

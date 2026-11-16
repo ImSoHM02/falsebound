@@ -28,19 +28,19 @@ typedef struct FxFnFlWork {
     /* 0x0068 */ Vec path[2];
     /* 0x0080 */ Vec a;        /* start of the funnel (a path point until the fade-out) */
     /* 0x008C */ Vec b;        /* end of the funnel (the second end point) */
-    /* 0x0098 */ f32 k98;
-    /* 0x009C */ s32 t9c;
-    /* 0x00A0 */ s32 ra0;
-    /* 0x00A4 */ s32 ta4;
-    /* 0x00A8 */ s32 ra8;
-    /* 0x00AC */ s32 tac;
-    /* 0x00B0 */ s32 tb0;
-    /* 0x00B4 */ s32 rb4;
+    /* 0x0098 */ f32 outer_scale;
+    /* 0x009C */ s32 sweep_end;
+    /* 0x00A0 */ s32 sweep_end_rate;
+    /* 0x00A4 */ s32 sweep_start;
+    /* 0x00A8 */ s32 sweep_start_rate;
+    /* 0x00AC */ s32 ring_grow0;
+    /* 0x00B0 */ s32 ring_grow1;
+    /* 0x00B4 */ s32 ring_grow_rate;
     /* 0x00B8 */ f32 k[2][2];
     /* 0x00C8 */ u8 ca[4];
     /* 0x00CC */ u8 cb[4];
-    /* 0x00D0 */ s32 td0;
-    /* 0x00D4 */ s32 rd4;
+    /* 0x00D0 */ s32 ring_fade;
+    /* 0x00D4 */ s32 ring_fade_rate;
     /* 0x00D8 */ s32 kd8;
     /* 0x00DC */ f32 kdc;
     /* 0x00E0 */ f32 ke0;
@@ -53,9 +53,9 @@ typedef struct FxFnFlWork {
     /* 0x0108 */ s16 h108[6];
     /* 0x0114 */ u8 c114[8];
     /* 0x011C */ s32 n[2];    /* progress of the two helices */
-    /* 0x0124 */ s32 k124;
+    /* 0x0124 */ s32 helix_grow_rate;
     /* 0x0128 */ s32 fade[2];
-    /* 0x0130 */ s32 k130;
+    /* 0x0130 */ s32 helix_fade_rate;
     /* 0x0134 */ s32 k134;
     /* 0x0138 */ f32 k138;
     /* 0x013C */ f32 k13c;
@@ -73,8 +73,8 @@ typedef struct FxFnFlWork {
     /* 0x0180 */ u8 cs[7][5];
     /* 0x01A3 */ u8 pad1a3[0x1];
     /* 0x01A4 */ s32 k1a4;
-    /* 0x01A8 */ s32 t1a8[5];
-    /* 0x01BC */ s32 k1bc;
+    /* 0x01A8 */ s32 lattice_prog[5];
+    /* 0x01BC */ s32 lattice_rate;
     /* 0x01C0 */ Vec org40[40];
     /* 0x03A0 */ s32 prog40[40];
     /* 0x0440 */ f32 k440;

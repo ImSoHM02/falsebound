@@ -59,7 +59,7 @@ static void fx_wave_helices_draw(FxWaveHost* host, FxWaveWork* w, FxWaveScratch*
         if (w->n16[e] > 0 && w->n16[e] < 0x4000) {
             width_a = w->wa16[e];
             width_b = w->wb16[e];
-            math_world_to_view(&w->pos5d0[e], host->view, vp, &seg_depth[0]);
+            math_world_to_view(&w->helix_pos[e], host->view, vp, &seg_depth[0]);
             seg_view[0] = *vp;
             for (k = 0; k < 32; k++) {
                 vp = &dead.pos;

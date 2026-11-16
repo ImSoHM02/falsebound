@@ -46,22 +46,22 @@ typedef struct FxVz121Work {
     /* 0x104 */ s32 k104;
     /* 0x108 */ s32 level;
     /* 0x10C */ s32 level_rate;
-    /* 0x110 */ s32 kA0;
-    /* 0x114 */ s32 rA4;
-    /* 0x118 */ s32 maxA8;
-    /* 0x11C */ s32 kAC;
-    /* 0x120 */ s32 rB0;
-    /* 0x124 */ f32 kB4;
-    /* 0x128 */ s32 kB8;
-    /* 0x12C */ s32 rBC;
+    /* 0x110 */ s32 twist;
+    /* 0x114 */ s32 twist_rate;
+    /* 0x118 */ s32 twist_max;
+    /* 0x11C */ s32 drift_ang;
+    /* 0x120 */ s32 drift_spin;
+    /* 0x124 */ f32 drift_r;
+    /* 0x128 */ s32 drift_prog;
+    /* 0x12C */ s32 drift_rate;
     /* 0x130 */ s32 kC0;
     /* 0x134 */ s32 rC4;
-    /* 0x138 */ f32 kC8;
-    /* 0x13C */ f32 kCC;
+    /* 0x138 */ f32 band_r0;
+    /* 0x13C */ f32 band_r_grow;
     /* 0x140 */ s32 band[16];
     /* 0x180 */ s32 band_rate;
     /* 0x184 */ f32 rise;
-    /* 0x188 */ s32 k188;
+    /* 0x188 */ s32 band_wrapped;
     /* 0x18C */ f32 sa;
     /* 0x190 */ f32 sd;
     /* 0x194 */ f32 sb;
@@ -173,14 +173,14 @@ typedef struct FxVz069Work {
     /* 0x104 */ s32 k104;
     /* 0x108 */ s32 level;
     /* 0x10C */ s32 level_rate;
-    /* 0x110 */ s32 kA0;
-    /* 0x114 */ s32 rA4;
-    /* 0x118 */ s32 maxA8;
-    /* 0x11C */ s32 kAC;
-    /* 0x120 */ s32 rB0;
-    /* 0x124 */ f32 kB4;
-    /* 0x128 */ s32 kB8;
-    /* 0x12C */ s32 rBC;
+    /* 0x110 */ s32 twist;
+    /* 0x114 */ s32 twist_rate;
+    /* 0x118 */ s32 twist_max;
+    /* 0x11C */ s32 drift_ang;
+    /* 0x120 */ s32 drift_spin;
+    /* 0x124 */ f32 drift_r;
+    /* 0x128 */ s32 drift_prog;
+    /* 0x12C */ s32 drift_rate;
     /* 0x130 */ s32 wseed_x;          /* water: wave seed step per point */
     /* 0x134 */ s32 wseed_z;          /* water: wave seed step per row */
     /* 0x138 */ u8 wcol[4];           /* surface colour; [3] the alpha base */
@@ -193,12 +193,12 @@ typedef struct FxVz069Work {
     /* 0x148 */ s32 wfade;            /* fades the water in (0..0x4000) */
     /* 0x14C */ s32 kC0;
     /* 0x150 */ s32 rC4;
-    /* 0x154 */ f32 kC8;
-    /* 0x158 */ f32 kCC;
+    /* 0x154 */ f32 band_r0;
+    /* 0x158 */ f32 band_r_grow;
     /* 0x15C */ s32 band[16];
     /* 0x19C */ s32 band_rate;
     /* 0x1A0 */ f32 rise;
-    /* 0x1A4 */ s32 k1A4;
+    /* 0x1A4 */ s32 band_wrapped;
     /* 0x1A8 */ f32 sa;
     /* 0x1AC */ f32 sd;
     /* 0x1B0 */ f32 sb;

@@ -1,11 +1,11 @@
 /*
  * Places z069's band (fx_band32_place with 16 rings of 13 points): ring i has the progress band[i] (clamped to
- * 0..0x4000), the radius kC8 + kCC * progress / 16384, the height rise * progress / 16384 and the centre offset of
+ * 0..0x4000), the radius band_r0 + band_r_grow * progress / 16384, the height rise * progress / 16384 and the centre offset of
  * the ring sets; the upper edge is the next ring's lower edge at the next ring's height (the last ring wraps to the
  * first), or the ring's own points when the next ring has not started. Every point is also copied into band2 with
  * x and z scaled by 1 - |0.2 * sin(seed)|, where the seed starts at frame * 1024 (lower edges) or one ring step
  * later (upper edges) and advances by 0x1557 per ring: band2 is where the screen copy is looked up. The alpha of
- * both edges is band_c2[3] * level / 16384, fading over the last quarter; the first ring is invisible while k1A4
+ * both edges is band_c2[3] * level / 16384, fading over the last quarter; the first ring is invisible while band_wrapped
  * is 0.
  */
 static void fx_vz069_band_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
@@ -22,7 +22,7 @@ static void fx_vz069_band_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
     s32 alpha_max = (w->band_c2[3] * w->level) / 16384;
     f32 radius;
     f32 ring_y;
-    f32 drift = (w->kB4 * (f32)w->kB8) / 16384.0f;
+    f32 drift = (w->drift_r * (f32)w->drift_prog) / 16384.0f;
     f32 squeeze;
 
     for (i = 0; i < 16; i++) {
@@ -32,8 +32,8 @@ static void fx_vz069_band_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
         } else if (progress > 0x4000) {
             progress = 0x4000;
         }
-        radius = w->kC8 + (w->kCC * (f32)progress) / 16384.0f;
-        tmp_val = w->kAC + (w->kA0 * progress) / 16384;
+        radius = w->band_r0 + (w->band_r_grow * (f32)progress) / 16384.0f;
+        tmp_val = w->drift_ang + (w->twist * progress) / 16384;
         ring_y = (w->rise * (f32)progress) / 16384.0f;
         off.x = drift * math_sin(tmp_val);
         off.y = 0.0f;
@@ -50,7 +50,7 @@ static void fx_vz069_band_place(void* unused, FxVz069Work* w, FxVz069Scratch* s)
             s->band2[i][j][0].x = s->band[i][j][0].x * squeeze;
             s->band2[i][j][0].z = s->band[i][j][0].z * squeeze;
         }
-        if (w->k1A4 == 0 && i == 0) {
+        if (w->band_wrapped == 0 && i == 0) {
             s->band_alpha[i][0] = 0;
         } else if (progress < 0x3000) {
             s->band_alpha[i][0] = alpha_max;

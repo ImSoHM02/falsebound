@@ -115,15 +115,15 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
         }
     }
     if (w->stage >= 2) {
-        w->kA0 += w->rA4;
-        if (w->maxA8 <= w->kA0) {
-            w->kA0 = w->maxA8;
+        w->twist += w->twist_rate;
+        if (w->twist_max <= w->twist) {
+            w->twist = w->twist_max;
         }
     }
     if (w->stage >= 2) {
-        w->kB8 += w->rBC;
-        if (w->kB8 >= 0x4000) {
-            w->kB8 = 0x4000;
+        w->drift_prog += w->drift_rate;
+        if (w->drift_prog >= 0x4000) {
+            w->drift_prog = 0x4000;
         }
     }
     if (w->stage >= 2) {
@@ -131,8 +131,8 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
             w->band[i] += w->band_rate;
             if (w->band[i] > 0x4000) {
                 w->band[i] -= 0x4000;
-                if (w->k188 == 0) {
-                    w->k188 = 1;
+                if (w->band_wrapped == 0) {
+                    w->band_wrapped = 1;
                 }
             }
         }
@@ -144,7 +144,7 @@ static void fx_vz121_update(FxOrb64Ctl* ctl, s32 unused, FxVz121Work* w)
         }
     }
     if (w->stage >= 2) {
-        w->kAC += w->rB0;
+        w->drift_ang += w->drift_spin;
     }
     if (w->stage >= 2) {
         for (i = 0; i < 16; i++) {

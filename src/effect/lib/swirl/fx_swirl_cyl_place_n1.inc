@@ -19,7 +19,7 @@ static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch
     f32 ring_y;
 
     phase_c = w->phase;
-    scroll = -(w->k58 * w->k20);
+    scroll = -(w->scroll_rate * w->frame);
     if (phase_c > 0x4000) {
         phase_c = 0x4000;
     }

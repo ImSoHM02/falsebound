@@ -76,7 +76,7 @@ typedef struct FxSlfStrandsWork {
     /* 0x904 */ s32 laps_i[40];
     /* 0x9A4 */ s32 speed_i;
     /* 0x9A8 */ s32 rate_i;
-    /* 0x9AC */ f32 k9ac;
+    /* 0x9AC */ f32 strand_r;
     /* 0x9B0 */ f32 width_i;
     /* 0x9B4 */ u8 col_i[4];
 } FxSlfStrandsWork;
@@ -121,7 +121,7 @@ typedef struct FxSlfDiscsWork {
     /* 0x084 */ u8 pad84[0x6AC - 0x84];
     /* 0x6AC */ Vec org[10];
     /* 0x724 */ f32 r[10];
-    /* 0x74C */ f32 k5ac;
+    /* 0x74C */ f32 disc_scale;
     /* 0x750 */ s32 ph;
     /* 0x754 */ f32 amp;
     /* 0x758 */ s32 prog[10];
@@ -203,7 +203,7 @@ typedef struct FxSlfWork {
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;   /* 1..5 while the effect runs, 0xFFFE/0xFFFF while it ends, 0x10000 when it is over */
     /* 0x028 */ s32 w28;
-    /* 0x02C */ f32 w2c;
+    /* 0x02C */ f32 size;
     /* 0x030 */ s32 fade;    /* grows to 0x4000 at the end, which finishes the effect */
     /* 0x034 */ s32 rate_end;
     /* 0x038 */ s32 w38;
@@ -261,16 +261,16 @@ typedef struct FxSlfWork {
     /* 0x9B0 */ f32 width_i;
     /* 0x9B4 */ u8 col_i[4];
     /* the helix and wave block */
-    /* 0x9B8 */ s32 w9b8;
-    /* 0x9BC */ s32 w9bc;
-    /* 0x9C0 */ s16 w9c0;
+    /* 0x9B8 */ s32 burst_prog;
+    /* 0x9BC */ s32 burst_rate;
+    /* 0x9C0 */ s16 burst_full;
     /* 0x9C2 */ u8 pad9c2[2];
-    /* 0x9C4 */ s32 w9c4;
-    /* 0x9C8 */ s32 w9c8;
-    /* 0x9CC */ f32 w9cc;
+    /* 0x9C4 */ s32 burst_fade;
+    /* 0x9C8 */ s32 helix_spin;
+    /* 0x9CC */ f32 burst_base_size;
     /* 0x9D0 */ f32 w9d0;
     /* 0x9D4 */ f32 w9d4;
-    /* 0x9D8 */ f32 w9d8;
+    /* 0x9D8 */ f32 burst_size;
     /* 0x9DC */ s16 w9dc[6];
     /* 0x9E8 */ u8 w9e8[4];
     /* 0x9EC */ u8 w9ec[4];

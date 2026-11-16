@@ -1634,7 +1634,7 @@ On 2026-10-30 `docs/matching-notes.md` was cut back to a digest (177 KB to about
   induction variable started from it, where a named counter gets two `li`. Declaration order plays no part.
   `fx_chain_init` and `fx_chain8_init` (C1's open question) are exact this way.
 - **Lane X3 (2026-10-26):** a value the dump wants numbered "as a temp above a split-web counter" can be the later web of a
-  variable used once before the loops (`ang = w->s21e4;` for the radii, then `ang` is the point angle: `fx_mz_place`);
+  variable used once before the loops (`ang = w->shell_grow;` for the radii, then `ang` is the point angle: `fx_mz_place`);
   "a named local instead of the split web" means the later loop gets its own counter (`fx_mz_init`). A float argument the
   target loads before the integer arguments of a call is a value assigned to a variable first (`wd = s->size[i][k];`).
 - **`int`, not `s32`, for some loop counters (lane K1, 2026-10-26).** `s32` is `long`; a counter loop whose body

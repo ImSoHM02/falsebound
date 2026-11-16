@@ -143,10 +143,10 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
         ctl->running = 1;
     }
     if (w->autop < 0) {
-        if (w->k20 >= 0x50 && w->stage < 4) {
+        if (w->frame >= 0x50 && w->stage < 4) {
             w->stage = 4;
         }
-        if (w->k20 >= 0xC8 && w->stage < 0xFFFF) {
+        if (w->frame >= 0xC8 && w->stage < 0xFFFF) {
             w->fade += 0x100;
             w->stage = 0xFFFF;
         }
@@ -159,5 +159,5 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
         w->stage = 0x10000;
         ctl->running = 0;
     }
-    w->k20++;
+    w->frame++;
 }

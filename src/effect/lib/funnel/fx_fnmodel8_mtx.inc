@@ -58,18 +58,18 @@ static void fx_fnmodel8_mtx(FxWaveCtl* ctl, FxFnModel8Work* w, FxFnModel8Scratch
         PSMTXCopy(ctl->full, w->mtx[i]);
         remaining = 0x4000 - progress;
         if (progress < 0x1000) {
-            s->alpha[i][0] = (w->c996 * progress) / 4096;
+            s->alpha[i][0] = (w->amax0 * progress) / 4096;
         } else if (progress < 0x3000) {
-            s->alpha[i][0] = w->c996;
+            s->alpha[i][0] = w->amax0;
         } else {
-            s->alpha[i][0] = (w->c996 * remaining) / 4096;
+            s->alpha[i][0] = (w->amax0 * remaining) / 4096;
         }
         if (progress < 0x1000) {
-            s->alpha[i][1] = (w->c997 * progress) / 4096;
+            s->alpha[i][1] = (w->amax1 * progress) / 4096;
         } else if (progress < 0x3000) {
-            s->alpha[i][1] = w->c997;
+            s->alpha[i][1] = w->amax1;
         } else {
-            s->alpha[i][1] = (w->c997 * remaining) / 4096;
+            s->alpha[i][1] = (w->amax1 * remaining) / 4096;
         }
         rot_x += 0x2358;
         rot_y += 0x5358;

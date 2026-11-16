@@ -24,9 +24,9 @@ static void fx_funnel_rings2(void* unused, FxFnRingsWork* w, FxFnRingsScratch* s
     }
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            rise = w->t84;
+            rise = w->sweep_start;
         } else {
-            rise = w->t7c;
+            rise = w->sweep_end;
         }
         if (rise < 0) {
             rise = 0;

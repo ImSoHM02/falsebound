@@ -16,14 +16,14 @@ static void fx_funnel_mesh(void* unused, FxFnWork* w, FxFnScratch* s)
     f32 span_y;
     f32 start_y;
 
-    start_prog = w->t84;
+    start_prog = w->sweep_start;
     if (start_prog < 0) {
         start_prog = 0;
     } else if (start_prog > 0x4000) {
         start_prog = 0x4000;
     }
     start_y = s->origin.z * (f32)start_prog / 16384.0f;
-    span_prog = w->t7c - w->t84;
+    span_prog = w->sweep_end - w->sweep_start;
     if (span_prog < 0) {
         span_prog = 0;
     } else if (span_prog > 0x4000) {

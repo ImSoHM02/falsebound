@@ -31,15 +31,15 @@ static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* s
             } else if (p > 0x4000) {
                 p = 0x4000;
             }
-            height = w->b1 * (f32)p / 16384.0f;
-            radius = w->b0 * (f32)p / 16384.0f;
+            height = w->b_lift * (f32)p / 16384.0f;
+            radius = w->b_radius * (f32)p / 16384.0f;
             lift = __fabs(height * math_sin(elev_seed + 0x4000));
             pt_xz = radius * math_sin(elev_seed);
             pt.x = pt_xz * math_sin(turn_seed);
             pt.y = (f32)lift;
             pt.z = pt_xz * math_sin(turn_seed + 0x4000);
             PSVECAdd(&pt, &w->bpos[j], &sc->pos_b[j][k]);
-            sc->size_b[j][k] = w->b2 + (w->b3 * (f32)p) / 16384.0f;
+            sc->size_b[j][k] = w->b_size + (w->b_size_grow * (f32)p) / 16384.0f;
             if (p < 0x2000) {
                 sc->alpha_b[j][k] = w->col_b[3];
             } else {
@@ -64,14 +64,14 @@ static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* s
                     w->org_c[j][k][i] = sc->pos_b[j][k];
                     w->live_c[j][k][i] = 1;
                 }
-                c_rad = w->c0 + (w->c1 * (f32)cprog) / 16384.0f;
+                c_rad = w->c_radius + (w->c_radius_grow * (f32)cprog) / 16384.0f;
                 pt_y = c_rad * math_sin(elev_seed + 0x4000);
                 c_rad = c_rad * math_sin(elev_seed);
                 pt.x = c_rad * math_sin(turn_seed);
                 pt.y = pt_y;
                 pt.z = c_rad * math_sin(turn_seed + 0x4000);
                 PSVECAdd(&pt, &w->org_c[j][k][i], &sc->pos_c[j][k][i]);
-                sc->size_c[j][k][i] = w->c2 + (w->c3 * (f32)cprog) / 16384.0f;
+                sc->size_c[j][k][i] = w->c_size + (w->c_size_grow * (f32)cprog) / 16384.0f;
                 if (cprog < 0x2000) {
                     sc->alpha_c[j][k][i] = c_alpha;
                 } else {
@@ -81,7 +81,7 @@ static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* s
                 turn_seed += 0x5358;
                 sc->pos_d[j][k][i] = sc->pos_c[j][k][i];
                 sc->pos_d[j][k][i].y = sc->pos_d[j][k][i].y + 15.0f * math_sin(cprog);
-                sc->size_d[j][k][i] = w->d0 + (w->d1 * (f32)cprog) / 16384.0f;
+                sc->size_d[j][k][i] = w->glint_size + (w->glint_size_grow * (f32)cprog) / 16384.0f;
                 if (cprog < 0x2000) {
                     sc->alpha_d[j][k][i] = w->col_d[3];
                 } else {

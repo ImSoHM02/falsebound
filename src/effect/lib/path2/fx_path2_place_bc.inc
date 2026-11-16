@@ -31,15 +31,15 @@ static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* s
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            lift_r = w->b1 * (f32)progress / 16384.0f;
-            radius = w->b0 * (f32)progress / 16384.0f;
+            lift_r = w->b_lift * (f32)progress / 16384.0f;
+            radius = w->b_radius * (f32)progress / 16384.0f;
             lift_abs = __fabs(lift_r * math_sin(tilt + 0x4000));
             flat = radius * math_sin(tilt);
             pt.x = flat * math_sin(turn);
             pt.y = (f32)lift_abs;
             pt.z = flat * math_sin(turn + 0x4000);
             PSVECAdd(&pt, &w->bpos[j], &sc->pos_b[j][k]);
-            sc->size_b[j][k] = w->b2 + (w->b3 * (f32)progress) / 16384.0f;
+            sc->size_b[j][k] = w->b_size + (w->b_size_grow * (f32)progress) / 16384.0f;
             if (progress < 0x2000) {
                 sc->alpha_b[j][k] = w->col_b[3];
             } else {
@@ -64,14 +64,14 @@ static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* s
                     w->org_c[j][k][i] = sc->pos_b[j][k];
                     w->live_c[j][k][i] = 1;
                 }
-                ring_r = w->c0 + (w->c1 * (f32)progress_c) / 16384.0f;
+                ring_r = w->c_radius + (w->c_radius_grow * (f32)progress_c) / 16384.0f;
                 lift = ring_r * math_sin(tilt + 0x4000);
                 ring_r = ring_r * math_sin(tilt);
                 pt.x = ring_r * math_sin(turn);
                 pt.y = lift;
                 pt.z = ring_r * math_sin(turn + 0x4000);
                 PSVECAdd(&pt, &w->org_c[j][k][i], &sc->pos_c[j][k][i]);
-                sc->size_c[j][k][i] = w->c2 + (w->c3 * (f32)progress_c) / 16384.0f;
+                sc->size_c[j][k][i] = w->c_size + (w->c_size_grow * (f32)progress_c) / 16384.0f;
                 if (progress_c < 0x2000) {
                     sc->alpha_c[j][k][i] = base_alpha;
                 } else {
@@ -81,7 +81,7 @@ static void fx_path2_place_bc(FxOrb64Ctl* ctl, FxPath2Work* w, FxPath2Scratch* s
                 turn += 0x5358;
                 sc->pos_d[j][k][i] = sc->pos_c[j][k][i];
                 sc->pos_d[j][k][i].y = sc->pos_d[j][k][i].y + 15.0f * math_sin(progress_c);
-                sc->size_d[j][k][i] = w->d0 + (w->d1 * (f32)progress_c) / 16384.0f;
+                sc->size_d[j][k][i] = w->glint_size + (w->glint_size_grow * (f32)progress_c) / 16384.0f;
                 if (progress_c < 0x2000) {
                     sc->alpha_d[j][k][i] = w->col_d[3];
                 } else {

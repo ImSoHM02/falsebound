@@ -4,7 +4,7 @@
  * beam's aim and matrix helpers) and keeps the matrix in the work area, places and draws the parts (orbit shell,
  * disc tables, wave pair, helix, the two swarms and the model shells, then the screen-space ribbon and the grid) on
  * a scratch area on the stack whose first words are the length of the line and a point along it (the trail head,
- * `fc` of the way), and advances the progress of every part: the 128 + 128 trail points (a point that passes
+ * `head_prog` of the way), and advances the progress of every part: the 128 + 128 trail points (a point that passes
  * 0x4000 starts over and takes the head position or one of two end points), the ramps of the colours and the
  * 32 x 2 bands, the eight timed points of the finale. At stage 0xFFFF the effect closes. (The final test
  * `done == 2` can never be true, `done` is only ever 0 or 1: the original has it, and it is kept.)
@@ -85,9 +85,9 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     ctl->scale.z = 1.0f;
     fx_beam_mtx(ctl);
     PSMTXCopy(ctl->full, w->mtx);
-    scratch.head.x = w->src.x + w->dir.x * (f32)w->fc / 16384.0f;
-    scratch.head.y = w->src.y + w->dir.y * (f32)w->fc / 16384.0f;
-    scratch.head.z = w->src.z + w->dir.z * (f32)w->fc / 16384.0f;
+    scratch.head.x = w->src.x + w->dir.x * (f32)w->head_prog / 16384.0f;
+    scratch.head.y = w->src.y + w->dir.y * (f32)w->head_prog / 16384.0f;
+    scratch.head.z = w->src.z + w->dir.z * (f32)w->head_prog / 16384.0f;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -139,47 +139,47 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     }
     if (w->stage >= 1) {
         if (w->stage < 0xFFFF) {
-            w->a80 += w->r84;
-            if (w->a80 >= 0x4000) {
-                w->a80 = 0x4000;
+            w->ramp += w->ramp_rate;
+            if (w->ramp >= 0x4000) {
+                w->ramp = 0x4000;
             }
             if (w->stage >= 5) {
-                w->a80 = 0x8000;
+                w->ramp = 0x8000;
             }
         } else {
-            w->a80 -= w->r84;
-            if (w->a80 < 0) {
-                w->a80 = 0;
+            w->ramp -= w->ramp_rate;
+            if (w->ramp < 0) {
+                w->ramp = 0;
             }
         }
     }
     if (w->stage >= 1) {
         if (w->stage < 5) {
-            w->a2218 += w->r2228;
-            if (w->lim221c <= w->a2218) {
-                w->a2218 = w->lim221c;
+            w->grow += w->grow_rate;
+            if (w->grow_max <= w->grow) {
+                w->grow = w->grow_max;
             }
         } else {
-            w->a2218 += w->r222c;
-            if (w->lim2220 <= w->a2218) {
-                w->a2218 = w->lim2220;
+            w->grow += w->grow_rate2;
+            if (w->grow_max2 <= w->grow) {
+                w->grow = w->grow_max2;
             }
         }
         if (w->stage >= 4) {
-            w->fc += w->rfc;
-            if (w->fc >= 0x4000) {
-                w->fc = 0x4000;
+            w->head_prog += w->head_rate;
+            if (w->head_prog >= 0x4000) {
+                w->head_prog = 0x4000;
                 if (w->stage < 5) {
                     w->stage = 5;
                 }
             }
         }
         if (w->stage < 0xFFFF) {
-            w->a104 = 0x4000;
+            w->fade = 0x4000;
         } else {
-            w->a104 -= w->r108;
-            if (w->a104 <= 0) {
-                w->a104 = 0;
+            w->fade -= w->fade_rate;
+            if (w->fade <= 0) {
+                w->fade = 0;
             }
         }
     }
@@ -218,16 +218,16 @@ static void fx_scrmesh_step(FxWaveCtl* ctl, s32 unused, FxScrMeshTop* w)
     }
     if (w->stage >= 5) {
         if (w->stage < 0xFFFF) {
-            w->a90 += w->r94;
-            if (w->a90 > 0x4000) {
-                w->a90 = 0x4000;
-                w->f98 = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->a90 = 0x4000;
-            w->a9c += w->r94 / 4;
-            if (w->a9c >= 0x4000) {
-                w->a9c = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate / 4;
+            if (w->burst_fade >= 0x4000) {
+                w->burst_fade = 0x4000;
             }
         }
     }

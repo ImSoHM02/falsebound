@@ -30,14 +30,14 @@ static s32 fx_rib_init(void* unused0, s32 unused1, FxRibTop* w)
         w->prog[i] = ((s32)(i * -0x8000)) / 32;
     }
     w->rate = 0x259;
-    w->kd8 = 16.0f;
-    w->kdc = 4.0f;
-    w->ke0 = 2.0f;
-    w->ke4 = 1.4f * w->ke0;
-    w->ke8 = 8.0f;
-    w->kec = 1.4f * w->ke8;
-    w->kf0 = 3.0f;
-    w->kf4 = 64.0f;
+    w->arc_bow = 16.0f;
+    w->rad_wobble = 4.0f;
+    w->inner_r = 2.0f;
+    w->outer_r = 1.4f * w->inner_r;
+    w->inner_grow = 8.0f;
+    w->outer_grow = 1.4f * w->inner_grow;
+    w->spread_grow = 3.0f;
+    w->spread_r = 64.0f;
     w->col[0] = 0x80;
     w->col[1] = 0x80;
     w->col[2] = 0x80;

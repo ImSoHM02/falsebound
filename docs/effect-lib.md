@@ -463,7 +463,7 @@ shell count, an extra call).
   `0x4000 <= v` (fx_chain_step); `stage < 0xFFFF` stays as written. Sum order decides which operand is loaded first
   (`(prog + step * tick) + rate`). `x + 0.0f` is folded unless the zero is a local (`f32 zero = 0.0f;`, b127). A light description
   `HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };` declared in the block is a pool copy (three `lwz`), assigned field by field it is three `lfs`.
-- **The unfolded compare puzzle again.** `fx_beam_init` (`sel = 0; if (sel == 0) f7c4 = f7b8 else f7c4 = f7b8 * size`) has the dead branch in the
+- **The unfolded compare puzzle again.** `fx_beam_init` (`sel = 0; if (sel == 0) burst_size = burst_base_size else burst_size = burst_base_size * size`) has the dead branch in the
   original: ten words short, same as the sphere-shell bodies; not reproduced.
 - **Loop counters.** A loop that CW unrolls by 8 without an entry guard needs `u32` and `((s32)(u * -0x4000)) / n`; a `float` conversion in the
   same loop is `(f32)(s32)u`; an `s32` counter adds the guard. A byte array written through a pointer the original forms as `w + (i + 0x1248)`

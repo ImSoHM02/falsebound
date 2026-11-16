@@ -53,7 +53,7 @@ typedef struct FxWaveZ061Work {
     /* 0x40A */ s16 h25e;
     /* 0x40C */ GXColor col0;    /* colour of the first end of the band, a = alpha */
     /* 0x410 */ GXColor col1;
-    /* 0x414 */ Vec v268[16];     /* copied from the scratch records by fx_wave_rings16 */
+    /* 0x414 */ Vec disc_pos[16];     /* copied from the scratch records by fx_wave_rings16 */
     /* 0x4D4 */ f32 ra16[16];
     /* 0x514 */ f32 rb16[16];
     /* 0x554 */ f32 k0;
@@ -76,7 +76,7 @@ typedef struct FxWaveZ061Work {
     /* 0x5B8 */ s32 rate_prog;   /* progress per frame of prog16 */
     /* 0x5BC */ f32 kx;
     /* 0x5C0 */ f32 ky;
-    /* 0x5C4 */ Vec pos418[16];   /* positions copied from the live scratch records */
+    /* 0x5C4 */ Vec field_pos[16];   /* positions copied from the live scratch records */
     /* 0x684 */ s32 valid[16];
     /* 0x6C4 */ u8 cola_r[16];   /* per-ring colours of the shape draw: A inner, B outer */
     /* 0x6D4 */ u8 cola_g[16];
@@ -84,11 +84,11 @@ typedef struct FxWaveZ061Work {
     /* 0x6F4 */ u8 colb_r[16];
     /* 0x704 */ u8 colb_g[16];
     /* 0x714 */ u8 colb_b[16];
-    /* 0x724 */ u8 al578[16];
+    /* 0x724 */ u8 field_alpha[16];
     /* 0x734 */ s32 phase588;     /* angle offset used on odd frames */
     /* 0x738 */ s32 prog58c[16];
     /* 0x778 */ s32 rate_val;    /* progress per frame of prog58c */
-    /* 0x77C */ Vec pos5d0[16];   /* positions copied from the live scratch records (fx_wave_helices) */
+    /* 0x77C */ Vec helix_pos[16];   /* positions copied from the live scratch records (fx_wave_helices) */
     /* 0x83C */ s32 n16[16];      /* progress of each helix */
     /* 0x87C */ s32 rate_n16;    /* progress per frame of n16 */
     /* 0x880 */ s16 mark[16];

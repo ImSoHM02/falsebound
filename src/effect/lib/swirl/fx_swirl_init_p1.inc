@@ -22,7 +22,7 @@ static s32 fx_swirl_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     ctl->scale.x = 1.0f;
     ctl->scale.y = 1.0f;
     ctl->scale.z = 1.0f;
-    w->k20 = 0;
+    w->frame = 0;
     w->stage = 0;
     w->autop = -1;
     w->zmin = 30.0f;
@@ -35,7 +35,7 @@ static s32 fx_swirl_init_p1(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     w->cr = w->k48;
     w->wob = 0.5f;
     w->k54 = w->k48;
-    w->k58 = 0x1068;
+    w->scroll_rate = 0x1068;
     w->su = 1;
     w->sv = 0x10;
     w->tw = 0x80;

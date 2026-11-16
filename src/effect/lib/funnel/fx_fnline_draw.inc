@@ -42,7 +42,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     for (i = 0; i < 8; i++) {
         width = w->ke0;
         if (w->frame % 2 != 0) {
-            width *= w->k5c;
+            width *= w->width_scale;
         }
         seg_depth[0] = depth[i];
         seg_depth[1] = depth[i + 1];

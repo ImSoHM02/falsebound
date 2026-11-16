@@ -42,7 +42,7 @@ static void fx_discs10_place_slf(void* unused, FxSlfDiscsWork* w, FxSlfDiscsScra
         radius = (w->r[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius *= w->k5ac;
+                radius *= w->disc_scale;
                 s->zr[i] = radius;
             }
             radius *= amp;

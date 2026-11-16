@@ -52,7 +52,7 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
         if (0xFFFF <= w->mode && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
-            w->prog[i] += w->k1218 * w->k1224 + w->k1220;
+            w->prog[i] += w->tick * w->tick_step + w->rate;
         }
         if (w->prog[i] > 0x4000) {
             w->start[i] = ctl->src;
@@ -68,5 +68,5 @@ static void fx_motes256_step(FxWaveCtl* ctl, s32 unused, FxMotes256bWork* w)
     if (finished == 256) {
         w->mode = 0x10000;
     }
-    w->k1218++;
+    w->tick++;
 }

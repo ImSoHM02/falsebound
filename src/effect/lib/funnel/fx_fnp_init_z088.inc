@@ -33,21 +33,21 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->seg = 0;
     w->ke4 = 0;
     w->ke8 = 3;
-    w->fE4 = 1.5f;
-    w->nE8 = 0;
-    w->nEC = 0x800;
-    w->nF0 = 0;
-    w->nF4 = 0x800;
+    w->outer_scale = 1.5f;
+    w->sweep_end = 0;
+    w->sweep_end_rate = 0x800;
+    w->sweep_start = 0;
+    w->sweep_start_rate = 0x800;
     w->k50 = 1.10000002f;
-    w->nF8 = 0;
+    w->ring_grow0 = 0;
     w->f104 = 5.0f;
     w->f108 = 10.0f;
-    w->nFC = 0;
+    w->ring_grow1 = 0;
     w->f10C = 10.0f;
     w->f110 = 20.0f;
-    w->n100 = 0x300;
-    w->n11C = 0x4000;
-    w->n120 = 0x400;
+    w->ring_grow_rate = 0x300;
+    w->ring_fade = 0x4000;
+    w->ring_fade_rate = 0x400;
     w->c114[0] = 0xA0;
     w->c114[1] = 0xC0;
     w->c114[2] = 0xFF;
@@ -95,16 +95,16 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->f188 = 1.0f;
     w->f18C = 2.0f;
     for (i = 0; i < 2; i++) {
-        w->n174[i] = 0x4000;
-        w->n168[i] = 0;
+        w->helix_fade[i] = 0x4000;
+        w->helix_grow[i] = 0;
         if (i == 0) {
             w->f190[i] = w->f184;
             w->f198[i] = w->f188;
             w->f1A0[i] = w->f18C;
         } else {
-            w->f190[i] = w->f184 * w->fE4;
-            w->f198[i] = w->f188 * w->fE4;
-            w->f1A0[i] = w->f18C * w->fE4;
+            w->f190[i] = w->f184 * w->outer_scale;
+            w->f198[i] = w->f188 * w->outer_scale;
+            w->f1A0[i] = w->f18C * w->outer_scale;
         }
         w->cc[0][i] = 0x70;
         w->cc[1][i] = 0x70;
@@ -115,8 +115,8 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     }
     w->b1B5 = 0x80;
     w->b1B4 = w->b1B5;
-    w->n170 = 0x1000;
-    w->n17C = 0x400;
+    w->helix_grow_rate = 0x1000;
+    w->helix_fade_rate = 0x400;
     w->n180 = 0x200;
     w->h1B6[0] = 0x80;
     w->h1B6[1] = 0x80;
@@ -124,7 +124,7 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->h1B6[3] = 0;
     w->h1B6[4] = 0x20;
     w->h1B6[5] = 0x20;
-    w->n1F4[0] = 0;
+    w->lattice_prog[0] = 0;
     w->c1CC[0][0] = 0x40;
     w->c1CC[1][0] = 0x60;
     w->c1CC[2][0] = 0x80;
@@ -132,7 +132,7 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->c1CC[4][0] = 0x10;
     w->c1CC[5][0] = 0xFF;
     w->c1CC[6][0] = 0x80;
-    w->n1F4[1] = 0;
+    w->lattice_prog[1] = 0;
     w->c1CC[0][1] = 0x40;
     w->c1CC[1][1] = 0x60;
     w->c1CC[2][1] = 0x80;
@@ -140,7 +140,7 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->c1CC[4][1] = 0x10;
     w->c1CC[5][1] = 0xFF;
     w->c1CC[6][1] = 0x80;
-    w->n1F4[2] = 0;
+    w->lattice_prog[2] = 0;
     w->c1CC[0][2] = 0x40;
     w->c1CC[1][2] = 0x60;
     w->c1CC[2][2] = 0x80;
@@ -148,7 +148,7 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->c1CC[4][2] = 0x10;
     w->c1CC[5][2] = 0xFF;
     w->c1CC[6][2] = 0x80;
-    w->n1F4[3] = 0;
+    w->lattice_prog[3] = 0;
     w->c1CC[0][3] = 0x40;
     w->c1CC[1][3] = 0x60;
     w->c1CC[2][3] = 0x80;
@@ -156,7 +156,7 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->c1CC[4][3] = 0x10;
     w->c1CC[5][3] = 0xFF;
     w->c1CC[6][3] = 0x80;
-    w->n1F4[4] = 0;
+    w->lattice_prog[4] = 0;
     w->c1CC[0][4] = 0x40;
     w->c1CC[1][4] = 0x60;
     w->c1CC[2][4] = 0x80;
@@ -167,10 +167,10 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->f1C4 = 64.0f;
     w->f1C8 = 10.0f;
     w->n1F0 = 0x555;
-    w->n208 = 0x300;
-    w->n20C = 0;
-    w->n210 = 3;
-    w->n214 = 4;
+    w->lattice_rate = 0x300;
+    w->light_lv = 0;
+    w->light_slot = 3;
+    w->light_flags = 4;
     w->lcol[0] = 0;
     w->lcol[1] = 0x40;
     w->lcol[2] = 0xFF;

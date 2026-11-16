@@ -16,14 +16,14 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
     s32 tex_angle;
     s32 k; /* the ramp counter, then the point's angle */
 
-    poly_max = (w->f21dc * (f32)w->s21e4) / 16384.0f;
-    tex_max = (w->f21e0 * (f32)w->s21e4) / 16384.0f;
+    poly_max = (w->shell_r * (f32)w->shell_grow) / 16384.0f;
+    tex_max = (w->shell_tex_r * (f32)w->shell_grow) / 16384.0f;
     for (k = 0; k < 17; k++) {
         if (k < 8) {
-            w->ramp[k] = (w->shell_col[3] * w->tc8) / 16384;
+            w->ramp[k] = (w->shell_col[3] * w->shell_fade) / 16384;
         } else {
             j = w->shell_col[3];
-            w->ramp[k] = (w->tc8 * (j - (j * (k - 8)) / 8)) / 16384;
+            w->ramp[k] = (w->shell_fade * (j - (j * (k - 8)) / 8)) / 16384;
         }
     }
     for (j = 0; j < 16; j++) {
@@ -32,7 +32,7 @@ static void fx_mb_place(FxWaveCtl* ctl, FxMbWork* w, FxMbScratch* s)
         tex_r = tex_max * (f32)(j + 1) / 16.0f;
         for (i = 0; i <= 32; i++) {
             k = (i << 16) / 32;
-            tex_angle = (s32)((f32)k + (f32)w->s21d0 * math_sin(phase));
+            tex_angle = (s32)((f32)k + (f32)w->shell_wobble * math_sin(phase));
             w->ta[j][i] = poly_r * math_sin(k + 0x4000);
             w->tb[j][i] = poly_r * math_sin(k);
             w->tc[j][i] = tex_r * math_sin(tex_angle + 0x4000);
