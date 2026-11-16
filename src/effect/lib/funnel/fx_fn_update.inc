@@ -74,7 +74,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     f32 len;
     f32 limit;
 
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
         w->b = ctl->dst;
     }
@@ -122,7 +122,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
     fx_fnband_draw(ctl, (FxFnBandDrawWork*)w, (FxFnScratch*)sp);
     fx_fnhelix_draw((FxWaveHost230*)ctl, (FxFnHelixDrawWork*)w, (FxFnHelixScratch*)sp);
     fx_lattice5_draw((FxWaveHost230*)ctl, (FxLat5DrawWork*)w, (FxFnLatticeScratch*)sp);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
@@ -139,7 +139,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
             } else {
@@ -167,7 +167,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             }
         }
     }
-    if (0xFFFE <= w->stage) {
+    if (FX_STAGE_CLOSE <= w->stage) {
         w->sweep_start += w->sweep_start_rate;
         if (0x4000 <= w->sweep_start) {
             w->sweep_start = 0x4000;
@@ -186,7 +186,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->ring_grow1 = (s32)(16384.0f * w->outer_scale);
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->ring_grow0 -= w->ring_grow_rate;
         if (w->ring_grow0 < 0) {
             w->ring_grow0 = 0;
@@ -207,7 +207,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->helix_grow0 = 0x4000;
         }
     }
-    if (0xFFFD <= w->stage) {
+    if (FX_STAGE_CLOSE_EARLY <= w->stage) {
         w->helix_fade0 -= w->helix_fade_rate;
         if (w->helix_fade0 < 0) {
             w->helix_fade0 = 0;
@@ -219,7 +219,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->helix_grow1 = 0x4000;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->helix_grow1 += w->helix_fade_rate;
         if (0x8000 <= w->helix_grow1) {
             w->helix_grow1 = 0x8000;
@@ -235,7 +235,7 @@ static void fx_fn_update(FxWaveCtl* ctl, s32 unused, FxFnUpdWork* w)
             w->lattice_prog0 = 0x4000;
         }
     }
-    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+    if (w->stage >= 5 && w->stage <= FX_STAGE_END) {
         ctl->running = 1;
     }
     w->frame++;

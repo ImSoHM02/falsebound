@@ -56,8 +56,8 @@
     if (w->ctl.frame >= 0x41 && b->stage < 2) { b->stage = 2; } \
     if (w->ctl.frame >= 0x55 && b->stage < 4) { b->stage = 4; } \
     if (w->ctl.frame >= 0x96 && b->flag_a == 0) { b->flag_a = 1; } \
-    if (w->ctl.frame >= 0x96 && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
-    if (w->ctl.frame >= 0xBE && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+    if (w->ctl.frame >= 0x96 && b->stage < FX_STAGE_END) { b->stage = FX_STAGE_END; } \
+    if (w->ctl.frame >= 0xBE && b->stage < FX_STAGE_DONE) { b->stage = FX_STAGE_DONE; w->ctl.running = 0; }
 /* The module's own start (at 0x43C) is compiled after _unresolved: its literals end the pool. */
 static s32 fx_scrmesh_init(void* unused0, s32 unused1, FxScrMeshTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"

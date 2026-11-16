@@ -89,10 +89,10 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
     if (w->ctl.frame >= RU_S4 && rt->stage < 4) {
         rt->stage = 4;
     }
-    if (w->ctl.frame >= RU_S5 && rt->stage < 0xFFFF) {
-        rt->stage = 0xFFFF;
+    if (w->ctl.frame >= RU_S5 && rt->stage < FX_STAGE_END) {
+        rt->stage = FX_STAGE_END;
     }
-    if (rt->stage == 0xFFFF) {
+    if (rt->stage == FX_STAGE_END) {
         if (rt->fade < 0x4000) {
             rt->fade += 0x600;
         } else {
@@ -102,16 +102,16 @@ s32 _unresolved(FxRuWork* w, s32 cmd)
             rt->fade = 0x8000;
         }
     }
-    if (rt->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (rt->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

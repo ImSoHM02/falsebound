@@ -116,17 +116,17 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
             battle_model_attach_pos(tgt_model, i, &volley->pos[i]);
         }
     }
-    if (w->ctl.frame >= 0x28 && volley->stage < 0x10000) {
+    if (w->ctl.frame >= 0x28 && volley->stage < FX_STAGE_DONE) {
         fx_volley_step(&w->ctl, cmd, volley);
     }
     if (w->ctl.frame >= 0x58 && volley->stage < 5) {
         volley->stage = 5;
     }
-    if (w->ctl.frame >= 0xAA && volley->stage < 0xFFFF) {
-        volley->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xAA && volley->stage < FX_STAGE_END) {
+        volley->stage = FX_STAGE_END;
     }
-    if (volley->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (volley->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     } else {
         f32 amp;
         f32 zero = 0.0f;
@@ -157,10 +157,10 @@ s32 _unresolved(FxVolleyTop* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

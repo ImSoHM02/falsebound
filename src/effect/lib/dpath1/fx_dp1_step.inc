@@ -40,13 +40,13 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
     fx_orbs_draw_a_r4((struct FxOrbView*)top, (struct FxOrbsDrawAR4Work*)w, (struct FxOrbsDrawAR4Scratch*)&sc);
     done = 0;
     for (i = 0; i < 256; i++) {
-        if (0xFFFF <= w->stage && w->prog[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
             w->prog[i] = w->prog[i] + w->rate;
         }
         if (w->prog[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog[i] -= 0x4000;
             } else {
                 done++;
@@ -108,10 +108,10 @@ static void fx_dp1_step(FxGridTop* top, s32 unused, FxDP1Work* w)
         top->running = 1;
     }
     if (w->frame >= 0xC8) {
-        w->stage = 0xFFFF;
+        w->stage = FX_STAGE_END;
     }
     if (phase == 3) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         top->running = 0;
     }
 }

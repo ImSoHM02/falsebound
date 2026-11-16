@@ -46,9 +46,9 @@
     if (w->ctl.frame >= 0x32 && b->stage < 3) { b->stage = 3; } \
     if (w->ctl.frame >= 0x37 && b->stage < 4) { b->stage = 4; } \
     if (w->ctl.frame >= 0x44 && b->stage < 5) { b->stage = 5; } \
-    if (w->ctl.frame >= 0x52 && b->stage < 0xFFFE) { b->stage = 0xFFFE; } \
-    if (w->ctl.frame >= 0x5A && b->stage < 0xFFFF) { b->stage = 0xFFFF; } \
-    if (w->ctl.frame >= 0x6E && b->stage < 0x10000) { b->stage = 0x10000; w->ctl.running = 0; }
+    if (w->ctl.frame >= 0x52 && b->stage < FX_STAGE_CLOSE) { b->stage = FX_STAGE_CLOSE; } \
+    if (w->ctl.frame >= 0x5A && b->stage < FX_STAGE_END) { b->stage = FX_STAGE_END; } \
+    if (w->ctl.frame >= 0x6E && b->stage < FX_STAGE_DONE) { b->stage = FX_STAGE_DONE; w->ctl.running = 0; }
 /* The module's own start (at 0x4F8, in .init) is compiled after _unresolved: its literals end the pool. */
 static s32 fx_beam_init_p1(FxWaveCtl* ctl, s32 unused, FxBeamTop* w);
 #include "effect/lib/funnel/beam_unresolved.inc"

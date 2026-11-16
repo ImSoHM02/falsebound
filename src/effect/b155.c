@@ -239,7 +239,7 @@ s32 _unresolved(B155Work* w, s32 cmd)
     fx_debris_step(w->debris, ot, 0x50);
     fx_bolts_step(w->bolts, ot, 0x3C);
     if (w->frame >= 0x2A && w->frame < 0x42) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

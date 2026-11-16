@@ -90,14 +90,14 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && dual->stage < 0x10000) {
+    if (ctl->frame >= 0 && dual->stage < FX_STAGE_DONE) {
         fx_dual256_step(ctl, cmd, dual);
     }
-    if (ctl->frame >= 0x23 && w->stage < 0x10000) {
+    if (ctl->frame >= 0x23 && w->stage < FX_STAGE_DONE) {
         fx_dpath_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x5A && dual->stage < 0xFFFF) {
-        dual->stage = 0xFFFF;
+    if (ctl->frame >= 0x5A && dual->stage < FX_STAGE_END) {
+        dual->stage = FX_STAGE_END;
     }
     if (ctl->frame >= 0x2D && w->moving_a == 0) {
         w->moving_a = 1;
@@ -108,11 +108,11 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x50 && w->moving_b == 0) {
         w->moving_b = 1;
     }
-    if (ctl->frame >= 0x5A && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0x5A && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -120,10 +120,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

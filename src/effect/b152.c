@@ -364,7 +364,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     if (fade_c > 0x4000) {
         fade_c = 0x4000;
     }
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->src = ctl->src;
         w->dst = ctl->dst;
     }
@@ -391,7 +391,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     fx_rite_w_draw_b152(ctl, w, &sc);
     fx_rite_h_draw_b152(ctl, w, &sc);
     if (w->stage >= 0) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->ra[0] = (w->ra_max * (f32)w->prog_b) / 16384.0f;
             w->rb[0] = (w->rb_max * (f32)w->prog_b) / 16384.0f;
             w->prog_b += w->rate_b;
@@ -404,7 +404,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFD) {
+        if (w->stage < FX_STAGE_CLOSE_EARLY) {
             w->prog_w[0] += w->rate_w;
             if (w->prog_w[0] > 0x4000) {
                 w->prog_w[0] = 0x4000;
@@ -428,7 +428,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         }
     }
     if (w->stage >= 4) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->prog_u += w->rate_u;
             if (w->prog_u >= 0x4000) {
                 w->prog_u = 0x4000;
@@ -447,7 +447,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         for (i = 0; i < 16; i++) {
             w->prog_v[i] += w->rate_v;
             if (0x8000 <= w->prog_v[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog_v[i] -= 0x8000;
                 } else {
                     w->prog_v[i] = 0x8000;
@@ -456,7 +456,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_w[1] += w->rate_w;
             if (w->prog_w[1] > 0x4000) {
                 w->prog_w[1] = 0x4000;
@@ -477,7 +477,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         w->rb[0] = w->rb_max;
         w->ra[1] = w->ra_max;
         w->rb[1] = w->rb_max;
-    } else if (w->stage < 0xFFFF) {
+    } else if (w->stage < FX_STAGE_END) {
         ctl->running = 1;
         w->ra[1] = w->ra_max * w->size;
         w->rb[1] = w->rb_max * w->size;
@@ -490,7 +490,7 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
     }
     if (w->fade >= 0x4000) {
         w->fade = 0x4000;
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
     w->frame++;
@@ -1269,7 +1269,7 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     if (w->ctl.frame >= 0 && trails->mode < 0x10000) {
         fx_trails_step((FxTrailHost*)w, cmd, trails);
     }
-    if (w->ctl.frame >= 0x19 && part->stage < 0x10000) {
+    if (w->ctl.frame >= 0x19 && part->stage < FX_STAGE_DONE) {
         fx_rite_update_b152(&w->ctl, cmd, part);
     }
     if (w->ctl.frame >= 0x23 && trails->mode < 0xFFFF) {
@@ -1278,31 +1278,31 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     if (w->ctl.frame >= 0x2C && part->stage < 4) {
         part->stage = 4;
     }
-    if (w->ctl.frame >= 0x64 && part->stage < 0xFFFD) {
-        part->stage = 0xFFFD;
+    if (w->ctl.frame >= 0x64 && part->stage < FX_STAGE_CLOSE_EARLY) {
+        part->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (w->ctl.frame >= 0x6E && part->stage < 0xFFFE) {
-        part->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x6E && part->stage < FX_STAGE_CLOSE) {
+        part->stage = FX_STAGE_CLOSE;
     }
-    if (w->ctl.frame >= 0x78 && part->stage < 0xFFFF) {
-        part->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x78 && part->stage < FX_STAGE_END) {
+        part->stage = FX_STAGE_END;
     }
-    if (part->stage == 0xFFFF) {
+    if (part->stage == FX_STAGE_END) {
         part->fade += 0x300;
         if (part->fade >= 0x4000) {
             part->fade = 0x4000;
         }
     }
-    if (part->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (part->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

@@ -26,12 +26,12 @@ static void fx_burst_q_update(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     fx_pairs192_place(ctl, (struct FxPairs192Work*)w, (struct FxPairs192Scratch*)&sc);
     fx_burst_q_rings_draw(ctl, w, &sc);
     fx_burst_q_pairs_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
         w->light_pos = w->center;
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             if (w->light_lv < 0x4000) {
                 w->light_lv += 0x800;
                 if (w->light_lv > 0x4000) {
@@ -56,7 +56,7 @@ static void fx_burst_q_update(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     for (i = 0; i < 32; i++) {
         w->prog32[i] += w->rate32;
         if (w->prog32[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog32[i] -= 0x4000;
                 w->lap32[i]++;
             } else {
@@ -68,7 +68,7 @@ static void fx_burst_q_update(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     for (i = 0; i < 12; i++) {
         w->prog12[i] += w->rate12;
         if (w->prog12[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog12[i] -= 0x4000;
                 w->lap12[i]++;
             } else {
@@ -80,7 +80,7 @@ static void fx_burst_q_update(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
     for (i = 0; i < 192; i++) {
         w->prog192[i] += w->rate192;
         if (w->prog192[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog192[i] -= 0x4000;
                 w->lap192[i]++;
             } else {
@@ -90,7 +90,7 @@ static void fx_burst_q_update(FxWaveCtl* ctl, s32 unused, FxBurstQ* w)
         }
     }
     if (fin == 0xEC) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
     w->frame++;
 }

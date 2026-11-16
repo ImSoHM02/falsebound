@@ -81,7 +81,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
         }
     }
     for (w->pass = 0; w->pass < w->pass_count; w->pass++) {
-        if (w->stage < 0x10000) {
+        if (w->stage < FX_STAGE_DONE) {
             w->a = w->att[w->pass];
         }
         PSVECSubtract(&w->b, &w->a, &sp->dir);
@@ -129,7 +129,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
         fx_fnhelix_draw_n3((FxWaveHost230*)ctl, (struct FxFnhelixDrawN3Work*)w, (struct FxFnHelixScratch*)sp);
         fx_lattice5_draw_r4((FxWaveHost230*)ctl, (struct FxLattice5DrawR4Work*)w, (struct FxFnLatticeScratch*)sp);
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
@@ -146,7 +146,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
             } else {
@@ -174,7 +174,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             }
         }
     }
-    if (0xFFFE <= w->stage) {
+    if (FX_STAGE_CLOSE <= w->stage) {
         w->sweep_start += w->sweep_start_rate;
         if (w->sweep_start >= 0x4000) {
             w->sweep_start = 0x4000;
@@ -193,7 +193,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             w->ring_grow1 = (s32)(16384.0f * w->outer_scale);
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->ring_grow0 -= w->ring_grow_rate;
         if (w->ring_grow0 < 0) {
             w->ring_grow0 = 0;
@@ -214,7 +214,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             w->helix_grow[0] = 0x4000;
         }
     }
-    if (0xFFFD <= w->stage) {
+    if (FX_STAGE_CLOSE_EARLY <= w->stage) {
         w->helix_fade[0] -= w->helix_fade_rate;
         if (w->helix_fade[0] < 0) {
             w->helix_fade[0] = 0;
@@ -226,7 +226,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             w->helix_grow[1] = 0x4000;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->helix_grow[1] += w->helix_fade_rate;
         if (0x8000 <= w->helix_grow[1]) {
             w->helix_grow[1] = 0x8000;
@@ -242,7 +242,7 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             w->lattice_prog[0] = 0x4000;
         }
     }
-    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+    if (w->stage >= 5 && w->stage <= FX_STAGE_END) {
         wc->running = 1;
     }
     w->frame++;

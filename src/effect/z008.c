@@ -520,7 +520,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fx_beams_step(w->beams, ot, 0xC);
     fx_discs_step(w->discs, ot, 2);
     if (w->frame >= 0x87 && w->frame <= 0xB2) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

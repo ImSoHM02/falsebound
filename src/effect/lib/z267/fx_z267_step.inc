@@ -64,7 +64,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     done = 0;
     w->src = ctl->src;
     w->b = ctl->p20;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->a = ctl->src;
     }
     PSVECSubtract(&w->b, &w->a, &w->dir);
@@ -160,7 +160,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     fx_scr9_draw_z267(ctl, w, &sc);
     fx_model12_draw_z267(ctl, w, &sc);
     gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->ribbon_k));
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->b;
         if (w->light_mode == 1) {
@@ -189,11 +189,11 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     if (w->stage >= 2 && w->light_mode == 0) {
         w->light_mode = 1;
     }
-    if (0xFFFF <= w->stage && w->light_mode == 1) {
+    if (FX_STAGE_END <= w->stage && w->light_mode == 1) {
         w->light_mode = 2;
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->kb[0] += w->rate_k;
             if (w->kb[0] >= 0x4000) {
                 w->kb[0] = 0x4000;
@@ -206,7 +206,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->hx_prog += w->hx_rate;
             if (w->hx_prog > 0x4000) {
                 w->hx_prog = 0x4000;
@@ -227,7 +227,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
                 w->fade_c = 0x4000;
             }
         }
-    } else if (w->stage == 0xFFFF) {
+    } else if (w->stage == FX_STAGE_END) {
         if (w->fade_c > 0) {
             w->fade_c -= w->rate_c;
             if (w->fade_c <= 0) {
@@ -236,7 +236,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->grow += w->rate_g;
             if (w->grow >= 0x4000) {
                 w->grow = 0x4000;
@@ -253,7 +253,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         for (i = 0; i < 12; i++) {
             w->prog12[i] += w->rate12;
             if (w->prog12[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog12[i] -= 0x4000;
                     w->org12[i] = ctl->src;
                 } else {
@@ -267,7 +267,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->fade += w->rate_f;
             if (w->fade >= 0x4000) {
                 w->fade = 0x4000;
@@ -285,13 +285,13 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
             ctl->running = 1;
         }
         for (i = 0; i < 64; i++) {
-            if (0xFFFF <= w->stage && w->prog64[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog64[i] < 0) {
                 w->prog64[i] = 0x4000;
             } else {
                 w->prog64[i] += w->rate_b * w->frame + w->rate_a;
             }
             if (w->prog64[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog64[i] -= 0x4000;
                     w->pos64[i] = w->b;
                     w->lap64[i] += 1;
@@ -307,7 +307,7 @@ static void fx_z267_step(FxZ267Ctl* ctl, s32 unused, FxZ267Work* w)
     }
     w->frame++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

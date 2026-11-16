@@ -30,7 +30,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     ctl->pos = ctl->src;
     sc.dst = ctl->dst;
     PSVECSubtract(&ctl->dst, &ctl->src, &delta);
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         fade_c = w->fade;
         if (fade_c > 0x4000) {
             fade_c = 0x4000;
@@ -85,7 +85,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     }
     fx_rite_w_draw((FxWaveHost230*)ctl, w, &sc);
     fx_rite_h_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
@@ -102,7 +102,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
                     w->light_lv = 0x1800;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             w->light_pos = w->org[1];
             if (w->stage < 5) {
                 w->light_lv = 0x2000;
@@ -187,7 +187,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
             w->stage++;
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         fade_c = w->fade;
         fade_t = w->fade;
         if (0x4000 <= fade_c) {
@@ -219,24 +219,24 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
             w->cv2[3] = (w->cv2[4] * fade_c) / 16384;
         }
     }
-    if (w->stage >= 5 && w->stage <= 0xFFFF) {
+    if (w->stage >= 5 && w->stage <= FX_STAGE_END) {
         ctl->running = 1;
     }
     if (w->autop < 0) {
         if (w->frame >= 0x50 && w->stage < 4) {
             w->stage = 4;
         }
-        if (w->frame >= 0xC8 && w->stage < 0xFFFF) {
+        if (w->frame >= 0xC8 && w->stage < FX_STAGE_END) {
             w->fade += 0x100;
-            w->stage = 0xFFFF;
+            w->stage = FX_STAGE_END;
         }
-        if (w->stage == 0xFFFF) {
+        if (w->stage == FX_STAGE_END) {
             w->fade += 0x10;
         }
     }
     if (0x8000 <= w->fade) {
         w->fade = 0x8000;
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
     w->frame++;

@@ -305,7 +305,7 @@ s32 _unresolved(B053Work* w, s32 cmd)
     fx_tails2_step(w->tails, ot, 10);
     fx_coils_step(w->coils, ot, 50);
     if (w->frame == 0x28 || w->frame == 0x3C) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

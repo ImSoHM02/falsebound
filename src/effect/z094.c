@@ -95,17 +95,17 @@ s32 _unresolved(void* arg, s32 cmd)
             model_get_attach_pos(ctl->a[0], i, &w->pos[i]);
         }
     }
-    if (ctl->frame >= 0x28 && w->stage < 0x10000) {
+    if (ctl->frame >= 0x28 && w->stage < FX_STAGE_DONE) {
         fx_vk_step(arg, cmd, w);
     }
     if (ctl->frame >= 0x58 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0xAA && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0xAA && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     } else {
         frame_no = ctl->frame;
         if (frame_no >= 0x5A && frame_no < 0xB4) {
@@ -139,10 +139,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

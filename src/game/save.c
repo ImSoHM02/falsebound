@@ -229,7 +229,7 @@ int save_checksum(SaveCtx* ctx)
 /* Builds the file image (comments, the story's banner and icons, header, payload) and writes it with its card status. Steps once per frame: 0 pending, 1 saved, 2 failed. */
 int save_write(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     u8* image;
     u8* comment2;
     u8* banner;
@@ -248,49 +248,49 @@ int save_write(SaveCtx* ctx)
     header = (u8*)ROUND_UP32(area);
     data = area + SAVEFILE_HEADER_AREA_SIZE;
     ctx->message = SAVE_MSG_SAVING;
-    if (ctx->step == 0 && ctx->substep == 0) {
+    if (ctx->step == SAVE_WRITE_LOAD_ICONS && ctx->substep == SAVE_SUB_ISSUE) {
         prev = dvd_loader_pause(1);
         story = game_get_story();
         if (story == 0) {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_y.bin", banner, -1, save_on_icon_loaded, NULL);
+            req = dvd_request_queue_simple(DVD_ID_FILE, "icon/card_y.bin", banner, -1, save_on_icon_loaded, NULL);
         } else if (story == 1) {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_s.bin", banner, -1, save_on_icon_loaded, NULL);
+            req = dvd_request_queue_simple(DVD_ID_FILE, "icon/card_s.bin", banner, -1, save_on_icon_loaded, NULL);
         } else {
-            req = dvd_request_queue_simple(0x40000000, "icon/card_j.bin", banner, -1, save_on_icon_loaded, NULL);
+            req = dvd_request_queue_simple(DVD_ID_FILE, "icon/card_j.bin", banner, -1, save_on_icon_loaded, NULL);
         }
         if (req != NULL) {
-            ctx->substep = 1;
+            ctx->substep = SAVE_SUB_WAIT;
         }
         dvd_loader_pause(prev);
     }
-    if (ctx->step == 1) {
+    if (ctx->step == SAVE_WRITE_GET_STATUS) {
         ctx->card_result = CARDGetStatus(ctx->chan, ctx->file.fileNo, &ctx->stat);
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOFILE:
             ctx->message = SAVE_MSG_NO_DATA;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOPERM:
             ctx->message = SAVE_MSG_SAVE_FAILED;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_READY:
-            ctx->step = 2;
-            ctx->substep = 0;
+            ctx->step = SAVE_WRITE_SET_ICONS;
+            ctx->substep = SAVE_SUB_ISSUE;
             break;
         case CARD_RESULT_BUSY:
             break;
         }
     }
-    if (ctx->step == 2) {
+    if (ctx->step == SAVE_WRITE_SET_ICONS) {
         CARDSetCommentAddr(&ctx->stat, 0);
         CARDSetIconAddr(&ctx->stat, SAVEFILE_ICON_OFFSET);
         CARDSetBannerFormat(&ctx->stat, CARD_STAT_BANNER_RGB5A3);
@@ -307,28 +307,28 @@ int save_write(SaveCtx* ctx)
         CARDSetIconSpeed(&ctx->stat, 4, CARD_STAT_SPEED_SLOW);
         CARDSetIconSpeed(&ctx->stat, 5, CARD_STAT_SPEED_END);
         CARDSetIconAnim(&ctx->stat, CARD_STAT_ANIM_LOOP);
-        ctx->step = 3;
+        ctx->step = SAVE_WRITE_SECTOR;
     }
-    if (ctx->step == 3) {
+    if (ctx->step == SAVE_WRITE_SECTOR) {
         ctx->card_result = CARDGetSectorSize(ctx->chan, &ctx->sector_size);
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_WRONGDEVICE:
             break;
         case CARD_RESULT_READY:
-            ctx->step = 4;
+            ctx->step = SAVE_WRITE_DATA;
             break;
         }
     }
-    if (ctx->step == 4) {
-        if (ctx->substep == 0) {
+    if (ctx->step == SAVE_WRITE_DATA) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             strcpy((char*)image, ctx->comment1);
             strcpy((char*)comment2, ctx->comment2);
             memcpy(data, ctx->data, ctx->data_size);
@@ -342,92 +342,92 @@ int save_write(SaveCtx* ctx)
             ctx->callback_fired = 0;
             ctx->async_result = CARDWriteAsync(&ctx->file, image, size, 0, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOFILE:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOPERM:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_IOERROR:
                 ctx->message = SAVE_MSG_DAMAGED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_LIMIT:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_CANCELED:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
-                ctx->step = 5;
-                ctx->substep = 0;
+                ctx->step = SAVE_WRITE_STATUS;
+                ctx->substep = SAVE_SUB_ISSUE;
                 break;
             case CARD_RESULT_BUSY:
                 break;
             }
         }
     }
-    if (ctx->step == 5) {
-        if (ctx->substep == 0) {
+    if (ctx->step == SAVE_WRITE_STATUS) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDSetStatusAsync(ctx->chan, ctx->file.fileNo, &ctx->stat, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOFILE:
                 ctx->message = SAVE_MSG_NO_DATA;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOPERM:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_IOERROR:
                 ctx->message = SAVE_MSG_DAMAGED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
                 ctx->message = SAVE_MSG_SAVED;
-                ret = 1;
-                ctx->step = 0;
-                ctx->substep = 0;
+                ret = SAVE_DONE;
+                ctx->step = SAVE_WRITE_LOAD_ICONS;
+                ctx->substep = SAVE_SUB_ISSUE;
                 break;
             case CARD_RESULT_BUSY:
                 break;
@@ -442,29 +442,29 @@ void save_on_icon_loaded(DvdRequest* req, int ok)
 {
     SaveCtx* ctx = save_get_ctx();
     if (ok) {
-        ctx->step = 1;
-        ctx->substep = 0;
+        ctx->step = SAVE_WRITE_GET_STATUS;
+        ctx->substep = SAVE_SUB_ISSUE;
     } else {
-        ctx->step = 0;
-        ctx->substep = 0;
+        ctx->step = SAVE_WRITE_LOAD_ICONS;
+        ctx->substep = SAVE_SUB_ISSUE;
     }
 }
 
 /* Closes the open file and unmounts the card. A missing card counts as done. */
 int save_card_close(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     if (ctx->step == 0) {
         if (ctx->file_open != 0) {
             ctx->card_result = CARDClose(&ctx->file);
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_WRONGDEVICE:
                 break;
@@ -481,17 +481,17 @@ int save_card_close(SaveCtx* ctx)
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->step = 0;
-            ret = 1;
+            ret = SAVE_DONE;
             break;
         case CARD_RESULT_WRONGDEVICE:
             break;
         case CARD_RESULT_READY:
             ctx->step = 0;
-            ret = 1;
+            ret = SAVE_DONE;
             break;
         }
     }
@@ -501,39 +501,39 @@ int save_card_close(SaveCtx* ctx)
 /* Deletes the save file. */
 int save_card_delete(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     ctx->message = SAVE_MSG_DELETING;
-    if (ctx->substep == 0) {
+    if (ctx->substep == SAVE_SUB_ISSUE) {
         ctx->detach_fired = 0;
         ctx->callback_fired = 0;
         ctx->async_result = CARDDeleteAsync(ctx->chan, ctx->file_name, save_card_cb);
         if (ctx->async_result == 0) {
-            ctx->substep = 1;
+            ctx->substep = SAVE_SUB_WAIT;
         } else if (ctx->async_result != CARD_RESULT_BUSY) {
-            ctx->substep = 1;
+            ctx->substep = SAVE_SUB_WAIT;
             ctx->card_result = ctx->async_result;
             ctx->callback_fired = 1;
         }
     }
-    if (ctx->substep == 1 && ctx->callback_fired != 0) {
+    if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_IOERROR:
             ctx->message = SAVE_MSG_DAMAGED;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_READY:
             ctx->message = SAVE_MSG_DELETED;
-            ret = 1;
+            ret = SAVE_DONE;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             break;
         case CARD_RESULT_WRONGDEVICE:
             break;
@@ -545,7 +545,7 @@ int save_card_delete(SaveCtx* ctx)
 /* Creates the save file at the file size rounded up to the card's sector size. */
 int save_card_create(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     u32 size;
     ctx->message = SAVE_MSG_SAVING;
     if (ctx->step == 0) {
@@ -553,11 +553,11 @@ int save_card_create(SaveCtx* ctx)
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_WRONGDEVICE:
             break;
@@ -567,53 +567,53 @@ int save_card_create(SaveCtx* ctx)
         }
     }
     if (ctx->step == 1) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             size = (ctx->file_size + (ctx->sector_size - 1)) & ~(ctx->sector_size - 1);
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDCreateAsync(ctx->chan, ctx->file_name, size, &ctx->file, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_EXIST:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOENT:
                 ctx->message = SAVE_MSG_NO_SPACE;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_INSSPACE:
                 ctx->message = SAVE_MSG_NO_SPACE;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NAMETOOLONG:
                 ctx->message = SAVE_MSG_SAVE_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_IOERROR:
                 ctx->message = SAVE_MSG_DAMAGED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
-                ret = 1;
+                ret = SAVE_DONE;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 break;
             case CARD_RESULT_BROKEN:
             case CARD_RESULT_NOFILE:
@@ -628,39 +628,39 @@ int save_card_create(SaveCtx* ctx)
 /* Formats the card. */
 int save_card_format(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     ctx->message = SAVE_MSG_FORMATTING;
-    if (ctx->substep == 0) {
+    if (ctx->substep == SAVE_SUB_ISSUE) {
         ctx->detach_fired = 0;
         ctx->callback_fired = 0;
         ctx->async_result = CARDFormatAsync(ctx->chan, save_card_cb);
         if (ctx->async_result == 0) {
-            ctx->substep = 1;
+            ctx->substep = SAVE_SUB_WAIT;
         } else if (ctx->async_result != CARD_RESULT_BUSY) {
-            ctx->substep = 1;
+            ctx->substep = SAVE_SUB_WAIT;
             ctx->card_result = ctx->async_result;
             ctx->callback_fired = 1;
         }
     }
-    if (ctx->substep == 1 && ctx->callback_fired != 0) {
+    if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_IOERROR:
             ctx->message = SAVE_MSG_DAMAGED;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_READY:
             ctx->message = SAVE_MSG_FORMATTED;
-            ret = 1;
+            ret = SAVE_DONE;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             break;
         case CARD_RESULT_WRONGDEVICE:
             break;
@@ -672,17 +672,17 @@ int save_card_format(SaveCtx* ctx)
 /* Checks the card has room for a new file: three blocks and one free file entry. */
 int save_card_check_space(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     ctx->message = SAVE_MSG_CHECKING;
     ctx->card_result = CARDFreeBlocks(ctx->chan, &ctx->free_bytes, &ctx->free_files);
     switch (ctx->card_result) {
     case CARD_RESULT_FATAL_ERROR:
         ctx->message = SAVE_MSG_FATAL;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_NOCARD:
         ctx->message = SAVE_MSG_NO_CARD;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_READY:
 #ifdef TARGET_PC
@@ -691,15 +691,15 @@ int save_card_check_space(SaveCtx* ctx)
 #else
         if (ctx->free_bytes >= 0x6000 && ctx->free_files >= 1) {
 #endif
-            ret = 1;
+            ret = SAVE_DONE;
         } else {
             ctx->message = SAVE_MSG_NO_SPACE;
-            ret = 2;
+            ret = SAVE_FAILED;
         }
         break;
     case CARD_RESULT_BROKEN:
         ctx->message = SAVE_MSG_NEEDS_FORMAT;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_WRONGDEVICE:
         break;
@@ -710,7 +710,7 @@ int save_card_check_space(SaveCtx* ctx)
 /* Reads the header and payload, checks the checksum and version and copies a good payload into GameData. */
 int save_read(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     u8* image;
     u8* area;
     u8* header;
@@ -722,49 +722,49 @@ int save_read(SaveCtx* ctx)
     data = area + SAVEFILE_HEADER_AREA_SIZE;
     ctx->message = SAVE_MSG_LOADING;
     if (ctx->step == 0) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDReadAsync(&ctx->file, header, ctx->data_size_aligned + SAVEFILE_HEADER_AREA_SIZE,
                                               ctx->icon_area_size, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOFILE:
                 ctx->message = SAVE_MSG_NO_DATA;
                 break;
             case CARD_RESULT_NOPERM:
                 ctx->message = SAVE_MSG_LOAD_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_LIMIT:
                 ctx->message = SAVE_MSG_LOAD_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_CANCELED:
                 ctx->message = SAVE_MSG_LOAD_FAILED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
                 ctx->message = SAVE_MSG_LOADED;
-                ret = 1;
+                ret = SAVE_DONE;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
 #ifdef TARGET_PC
                 if (port_save_image_in(ctx, header, data)) {
 #else
@@ -774,11 +774,11 @@ int save_read(SaveCtx* ctx)
                         memcpy(ctx->data, data, ctx->data_size);
                     } else {
                         ctx->message = SAVE_MSG_DATA_CORRUPT;
-                        ret = 2;
+                        ret = SAVE_FAILED;
                     }
                 } else {
                     ctx->message = SAVE_MSG_DATA_CORRUPT;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                 }
                 break;
             case CARD_RESULT_WRONGDEVICE:
@@ -792,32 +792,32 @@ int save_read(SaveCtx* ctx)
 /* Opens the save file; on success the file stays open until save_card_close. */
 int save_card_open(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     ctx->message = SAVE_MSG_CHECKING;
     ctx->card_result = CARDOpen(ctx->chan, ctx->file_name, &ctx->file);
     switch (ctx->card_result) {
     case CARD_RESULT_FATAL_ERROR:
         ctx->message = SAVE_MSG_FATAL;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_NOCARD:
         ctx->message = SAVE_MSG_NO_CARD;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_NOFILE:
         ctx->message = SAVE_MSG_NO_DATA;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_NOPERM:
         ctx->message = SAVE_MSG_LOAD_FAILED;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_BROKEN:
         ctx->message = SAVE_MSG_NEEDS_FORMAT;
-        ret = 2;
+        ret = SAVE_FAILED;
         break;
     case CARD_RESULT_READY:
-        ret = 1;
+        ret = SAVE_DONE;
         ctx->file_open = 1;
         break;
     case CARD_RESULT_IOERROR:
@@ -830,92 +830,92 @@ int save_card_open(SaveCtx* ctx)
 /* Probes, mounts and checks the card again while a dialog shows. Sets retry to 1 when the card is gone and to 2 once one is back, which sends the flow back to its first mount. */
 int save_card_mount(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     if (ctx->step == 0) {
         ctx->card_result = CARDProbeEx(ctx->chan, &ctx->mem_size, (s32*)&ctx->sector_size);
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             ctx->retry = 1;
             break;
         case CARD_RESULT_WRONGDEVICE:
             ctx->message = SAVE_MSG_WRONG_DEVICE;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_READY:
             if (ctx->sector_size == 0x2000) {
                 if (ctx->retry == 1) {
                     ctx->retry = 2;
-                    ret = 1;
+                    ret = SAVE_DONE;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                 } else {
                     ctx->step = 1;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                 }
             } else {
                 ctx->message = SAVE_MSG_BAD_SECTOR;
-                ret = 2;
+                ret = SAVE_FAILED;
             }
             break;
         }
     }
     if (ctx->step == 1) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->detach_result = 0;
             ctx->async_result = CARDMountAsync(ctx->chan, ctx, save_card_detach_cb, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1) {
+        if (ctx->substep == SAVE_SUB_WAIT) {
             if (ctx->detach_fired != 0 && ctx->detach_result == CARD_RESULT_NOCARD) {
                 ctx->retry = 1;
                 ctx->card_result = ctx->detach_result;
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
             } else if (ctx->callback_fired != 0) {
                 switch (ctx->card_result) {
                 case CARD_RESULT_FATAL_ERROR:
                     ctx->message = SAVE_MSG_FATAL;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_WRONGDEVICE:
                     ctx->message = SAVE_MSG_WRONG_DEVICE;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_NOCARD:
                     ctx->message = SAVE_MSG_NO_CARD;
                     ctx->retry = 1;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_IOERROR:
                     ctx->message = SAVE_MSG_DAMAGED;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_BROKEN:
                     ctx->step = 2;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     break;
                 case CARD_RESULT_ENCODING:
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_READY:
                     ctx->step = 2;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     break;
                 case CARD_RESULT_BUSY:
                     break;
@@ -924,46 +924,46 @@ int save_card_mount(SaveCtx* ctx)
         }
     }
     if (ctx->step == 2) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDCheckAsync(ctx->chan, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
                 ctx->retry = 1;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_BROKEN:
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_ENCODING:
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_IOERROR:
                 ctx->message = SAVE_MSG_DAMAGED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
                 if (ctx->retry == 1) {
                     ctx->retry = 2;
                 }
                 ctx->step = 0;
-                ret = 1;
-                ctx->substep = 0;
+                ret = SAVE_DONE;
+                ctx->substep = SAVE_SUB_ISSUE;
                 break;
             case CARD_RESULT_BUSY:
                 break;
@@ -976,84 +976,84 @@ int save_card_mount(SaveCtx* ctx)
 /* First mount of a flow: probes the card, mounts it and checks its file system. */
 int save_card_mount_first(SaveCtx* ctx)
 {
-    int ret = 0;
+    int ret = SAVE_PENDING;
     ctx->message = SAVE_MSG_CHECKING;
     if (ctx->step == 0) {
         ctx->card_result = CARDProbeEx(ctx->chan, &ctx->mem_size, (s32*)&ctx->sector_size);
         switch (ctx->card_result) {
         case CARD_RESULT_FATAL_ERROR:
             ctx->message = SAVE_MSG_FATAL;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_NOCARD:
             ctx->message = SAVE_MSG_NO_CARD;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_WRONGDEVICE:
             ctx->message = SAVE_MSG_WRONG_DEVICE;
-            ret = 2;
+            ret = SAVE_FAILED;
             break;
         case CARD_RESULT_READY:
             if (ctx->sector_size == 0x2000) {
                 ctx->step = 1;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
             } else {
                 ctx->message = SAVE_MSG_BAD_SECTOR;
-                ret = 2;
+                ret = SAVE_FAILED;
             }
             break;
         }
     }
     if (ctx->step == 1) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->detach_result = 0;
             ctx->async_result = CARDMountAsync(ctx->chan, ctx, save_card_detach_cb, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1) {
+        if (ctx->substep == SAVE_SUB_WAIT) {
             if (ctx->detach_fired != 0 && ctx->detach_result == CARD_RESULT_NOCARD) {
                 ctx->card_result = ctx->detach_result;
                 ctx->message = SAVE_MSG_NO_CARD;
                 ctx->step = 0;
-                ctx->substep = 0;
-                ret = 2;
+                ctx->substep = SAVE_SUB_ISSUE;
+                ret = SAVE_FAILED;
             } else if (ctx->callback_fired != 0) {
                 switch (ctx->card_result) {
                 case CARD_RESULT_FATAL_ERROR:
                     ctx->message = SAVE_MSG_FATAL;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_WRONGDEVICE:
                     ctx->message = SAVE_MSG_WRONG_DEVICE;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_NOCARD:
                     ctx->message = SAVE_MSG_NO_CARD;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_IOERROR:
                     ctx->message = SAVE_MSG_DAMAGED;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_BROKEN:
                     ctx->step = 2;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     break;
                 case CARD_RESULT_ENCODING:
                     ctx->message = SAVE_MSG_NEEDS_FORMAT;
-                    ret = 2;
+                    ret = SAVE_FAILED;
                     break;
                 case CARD_RESULT_READY:
                     ctx->step = 2;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     break;
                 case CARD_RESULT_BUSY:
                     break;
@@ -1062,44 +1062,44 @@ int save_card_mount_first(SaveCtx* ctx)
         }
     }
     if (ctx->step == 2) {
-        if (ctx->substep == 0) {
+        if (ctx->substep == SAVE_SUB_ISSUE) {
             ctx->detach_fired = 0;
             ctx->callback_fired = 0;
             ctx->async_result = CARDCheckAsync(ctx->chan, save_card_cb);
             if (ctx->async_result == 0) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
             } else if (ctx->async_result != CARD_RESULT_BUSY) {
-                ctx->substep = 1;
+                ctx->substep = SAVE_SUB_WAIT;
                 ctx->card_result = ctx->async_result;
                 ctx->callback_fired = 1;
             }
         }
-        if (ctx->substep == 1 && ctx->callback_fired != 0) {
+        if (ctx->substep == SAVE_SUB_WAIT && ctx->callback_fired != 0) {
             switch (ctx->card_result) {
             case CARD_RESULT_FATAL_ERROR:
                 ctx->message = SAVE_MSG_FATAL;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_NOCARD:
                 ctx->message = SAVE_MSG_NO_CARD;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_BROKEN:
                 ctx->message = SAVE_MSG_NEEDS_FORMAT;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_ENCODING:
                 ctx->message = SAVE_MSG_NEEDS_FORMAT;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_IOERROR:
                 ctx->message = SAVE_MSG_DAMAGED;
-                ret = 2;
+                ret = SAVE_FAILED;
                 break;
             case CARD_RESULT_READY:
                 ctx->step = 0;
-                ret = 1;
-                ctx->substep = 0;
+                ret = SAVE_DONE;
+                ctx->substep = SAVE_SUB_ISSUE;
                 break;
             case CARD_RESULT_BUSY:
                 break;
@@ -1128,11 +1128,11 @@ int save_flow_save(int mode)
         /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 2;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
             case CARD_RESULT_ENCODING:
@@ -1143,18 +1143,18 @@ int save_flow_save(int mode)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
         /* Open the file: an existing one asks to overwrite, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x15;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOFILE:
                 ctx->state = 4;
@@ -1171,17 +1171,17 @@ int save_flow_save(int mode)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     } else if (ctx->state == 4) {
         /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 6;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
                 ctx->state = 0x14;
@@ -1194,7 +1194,7 @@ int save_flow_save(int mode)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 6) {
@@ -1202,42 +1202,42 @@ int save_flow_save(int mode)
         if (ctx->sub == 0) {
             msg = SAVE_MSG_SAVE_ASK;
             r = save_card_mount(ctx);
-            if (r == 1) {
+            if (r == SAVE_DONE) {
                 ctx->step = 0;
-                ctx->substep = 0;
-            } else if (r == 2) {
+                ctx->substep = SAVE_SUB_ISSUE;
+            } else if (r == SAVE_FAILED) {
                 msg = ctx->message;
                 ctx->state = 0x17;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
             }
             if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->sub = 1;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_CANCEL);
             }
         } else {
             ctx->writing = 1;
             r = save_card_create(ctx);
             msg = ctx->message;
-            if (r == 1) {
+            if (r == SAVE_DONE) {
                 ctx->state = 8;
                 ctx->sub = 1;
                 ctx->step = 0;
-                ctx->substep = 0;
-            } else if (r == 2) {
+                ctx->substep = SAVE_SUB_ISSUE;
+            } else if (r == SAVE_FAILED) {
                 ctx->state = 0x17;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
             }
         }
@@ -1246,17 +1246,17 @@ int save_flow_save(int mode)
         ctx->writing = 1;
         r = save_write(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x19;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 5) {
@@ -1264,14 +1264,14 @@ int save_flow_save(int mode)
         if (ctx->sub == 0) {
             r = save_card_format(ctx);
             msg = ctx->message;
-            if (r == 1) {
+            if (r == SAVE_DONE) {
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 1;
-            } else if (r == 2) {
+            } else if (r == SAVE_FAILED) {
                 ctx->state = 0x17;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 0;
                 snd_play(SE_ERROR);
             }
@@ -1280,18 +1280,18 @@ int save_flow_save(int mode)
             if (TRIGGER(PAD_BUTTON_A)) {
                 ctx->state = 6;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->sub = 0;
                 snd_play(SE_DECIDE);
             }
-            if (r == 1) {
+            if (r == SAVE_DONE) {
                 ctx->step = 0;
-                ctx->substep = 0;
-            } else if (r == 2) {
+                ctx->substep = SAVE_SUB_ISSUE;
+            } else if (r == SAVE_FAILED) {
                 msg = ctx->message;
                 ctx->state = 0x17;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
             }
         }
@@ -1319,7 +1319,7 @@ int save_flow_save(int mode)
                     ctx->state = 0xB;
                     ctx->sub = 0;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     snd_play(SE_CANCEL);
                 }
                 ctx->choice = 0;
@@ -1328,7 +1328,7 @@ int save_flow_save(int mode)
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
@@ -1338,27 +1338,27 @@ int save_flow_save(int mode)
                 ctx->state = 5;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_CANCEL);
             }
         }
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
                 ctx->state = 0x17;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
@@ -1368,7 +1368,7 @@ int save_flow_save(int mode)
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
@@ -1381,7 +1381,7 @@ int save_flow_save(int mode)
             ctx->choice = -1;
             ctx->sub = 1;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         } else {
             if (TRIGGER(PAD_BUTTON_LEFT) || TRIGGER(PAD_STICK_LEFT)) {
                 ctx->choice = 1;
@@ -1400,50 +1400,50 @@ int save_flow_save(int mode)
                 }
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
         }
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             msg = ctx->message;
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->choice = 0;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
         /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
                 ctx->state = 1;
             }
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             msg = ctx->message;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xB;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
@@ -1451,7 +1451,7 @@ int save_flow_save(int mode)
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x16) {
@@ -1473,7 +1473,7 @@ int save_flow_save(int mode)
                     ctx->sub = 0;
                     ret = SAVE_FLOW_DONE;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     ctx->choice = 0;
                     ctx->state = 0;
                     snd_play(SE_DECIDE);
@@ -1481,7 +1481,7 @@ int save_flow_save(int mode)
                     ctx->state = 1;
                     ctx->sub = 0;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     ctx->choice = 0;
                     snd_play(SE_CANCEL);
                 }
@@ -1490,7 +1490,7 @@ int save_flow_save(int mode)
                 ctx->state = 1;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
@@ -1499,38 +1499,38 @@ int save_flow_save(int mode)
     /* Close the card and finish, or ask the leave question first in modes 1 and 2. */
     if (ctx->state == 0xA || ctx->state == 0xB) {
         r = save_card_close(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             if (ctx->state == 0xA) {
                 ctx->sub = 0;
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->state = 0;
             } else if (mode == 0) {
                 ctx->sub = 0;
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->state = 0;
             } else {
                 ctx->sub = 0;
                 ret = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->state = 0x16;
             }
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             if (mode == 0) {
                 ctx->sub = 0;
                 ret = SAVE_FLOW_DONE;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->state = 0;
             } else {
                 ctx->sub = 0;
                 ret = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->state = 0x16;
             }
         }
@@ -1557,46 +1557,46 @@ int save_flow_load(int unused)
         /* Mount the card. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 2;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             ctx->state = 0x17;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 2) {
         /* Open the save file. */
         r = save_card_open(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 3;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             ctx->state = 0x17;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 3) {
         /* Read and check the file. */
         r = save_read(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x19;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             if (ctx->message == SAVE_MSG_DATA_CORRUPT) {
                 ctx->state = 0x28;
             } else {
                 ctx->state = 0x17;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
         msg = ctx->message;
@@ -1624,7 +1624,7 @@ int save_flow_load(int unused)
                     ctx->state = 0xC;
                     ctx->sub = 0;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     snd_play(SE_DECIDE);
                 }
                 ctx->choice = 0;
@@ -1633,7 +1633,7 @@ int save_flow_load(int unused)
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
@@ -1643,27 +1643,27 @@ int save_flow_load(int unused)
                 ctx->state = 0x29;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_CANCEL);
             }
         }
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
                 ctx->state = 0x17;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
@@ -1673,7 +1673,7 @@ int save_flow_load(int unused)
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
@@ -1682,39 +1682,39 @@ int save_flow_load(int unused)
         /* Delete the file. */
         r = save_card_delete(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             ctx->state = 0x17;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x17) {
         /* An error message: A leaves; a swapped card starts over. */
         r = save_card_mount(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
                 ctx->state = 1;
             }
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             msg = ctx->message;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xB;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x19) {
@@ -1722,14 +1722,14 @@ int save_flow_load(int unused)
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     }
     /* Close the card and report done, cancelled or erased. */
     if (ctx->state == 0xA || ctx->state == 0xB || ctx->state == 0xC) {
         r = save_card_close(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             if (ctx->state == 0xA) {
                 ret = SAVE_FLOW_DONE;
             } else if (ctx->state == 0xC) {
@@ -1739,9 +1739,9 @@ int save_flow_load(int unused)
             }
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->state = 0;
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             if (ctx->state == 0xA) {
                 ret = SAVE_FLOW_DONE;
             } else if (ctx->state == 0xC) {
@@ -1751,7 +1751,7 @@ int save_flow_load(int unused)
             }
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     }
     if (msg == SAVE_MSG_NEEDS_FORMAT) {
@@ -1779,11 +1779,11 @@ int save_flow_check(int unused)
         /* Mount the card; a broken card asks to format. */
         r = save_card_mount_first(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 2;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
             case CARD_RESULT_ENCODING:
@@ -1795,18 +1795,18 @@ int save_flow_check(int unused)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     } else if (ctx->state == 2) {
         /* Open the file: an existing one shows the overwrite warning, a missing one goes to the space check. */
         r = save_card_open(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x18;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOFILE:
                 ctx->state = 4;
@@ -1822,17 +1822,17 @@ int save_flow_check(int unused)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     } else if (ctx->state == 4) {
         /* Check the free space for a new file. */
         r = save_card_check_space(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0xA;
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_BROKEN:
                 ctx->state = 0x14;
@@ -1848,21 +1848,21 @@ int save_flow_check(int unused)
                 break;
             }
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     } else if (ctx->state == 5) {
         /* Format the card. */
         r = save_card_format(ctx);
         msg = ctx->message;
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->state = 0x19;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DONE);
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             ctx->state = 0x17;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
     } else if (ctx->state == 0x14) {
@@ -1889,7 +1889,7 @@ int save_flow_check(int unused)
                     ctx->state = 0x16;
                     ctx->sub = 0;
                     ctx->step = 0;
-                    ctx->substep = 0;
+                    ctx->substep = SAVE_SUB_ISSUE;
                     snd_play(SE_CANCEL);
                 }
                 ctx->choice = 0;
@@ -1898,7 +1898,7 @@ int save_flow_check(int unused)
                 ctx->state = 0x16;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
@@ -1908,27 +1908,27 @@ int save_flow_check(int unused)
                 ctx->state = 5;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_DECIDE);
             } else if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0x16;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_CANCEL);
             }
         }
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             switch (ctx->card_result) {
             case CARD_RESULT_NOCARD:
                 ctx->state = 0x17;
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
                 break;
@@ -1938,7 +1938,7 @@ int save_flow_check(int unused)
                 msg = ctx->message;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 snd_play(SE_ERROR);
                 ctx->choice = 0;
             }
@@ -1946,37 +1946,37 @@ int save_flow_check(int unused)
     } else if (ctx->state == 0x17) {
         /* An error message: A goes on to the start-anyway question. */
         r = save_card_mount(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->sub = 0;
             if (ctx->retry == 2) {
                 ctx->retry = 0;
                 ctx->state = 1;
             }
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             msg = ctx->message;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0x16;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     } else if (ctx->state == 0x18) {
         /* Save data exists already: A starts the game, B cancels. */
         msg = SAVE_MSG_DATA_EXISTS;
         r = save_card_mount(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ctx->step = 0;
-            ctx->substep = 0;
-        } else if (r == 2) {
+            ctx->substep = SAVE_SUB_ISSUE;
+        } else if (r == SAVE_FAILED) {
             msg = ctx->message;
             ctx->state = 0x17;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_ERROR);
         }
         if (TRIGGER(PAD_BUTTON_A)) {
@@ -2010,14 +2010,14 @@ int save_flow_check(int unused)
                 }
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
             }
             if (TRIGGER(PAD_BUTTON_B)) {
                 ctx->state = 0xB;
                 ctx->sub = 0;
                 ctx->step = 0;
-                ctx->substep = 0;
+                ctx->substep = SAVE_SUB_ISSUE;
                 ctx->choice = 0;
                 snd_play(SE_CANCEL);
             }
@@ -2027,24 +2027,24 @@ int save_flow_check(int unused)
         if (TRIGGER(PAD_BUTTON_A)) {
             ctx->state = 0xA;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             snd_play(SE_DECIDE);
         }
     }
     /* Close the card and report done or cancelled. */
     if (ctx->state == 0xA || ctx->state == 0xB) {
         r = save_card_close(ctx);
-        if (r == 1) {
+        if (r == SAVE_DONE) {
             ret = ctx->state == 0xA ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
             ctx->state = 0;
-        } else if (r == 2) {
+        } else if (r == SAVE_FAILED) {
             ret = ctx->state == 0xA ? SAVE_FLOW_DONE : SAVE_FLOW_CANCELLED;
             ctx->sub = 0;
             ctx->step = 0;
-            ctx->substep = 0;
+            ctx->substep = SAVE_SUB_ISSUE;
         }
     }
     ctx->shown_message = msg;
@@ -2073,7 +2073,7 @@ int save_ctx_init(void)
     ctx->state = 0;
     ctx->sub = 0;
     ctx->step = 0;
-    ctx->substep = 0;
+    ctx->substep = SAVE_SUB_ISSUE;
     ctx->file_open = 0;
     ctx->message = SAVE_MSG_CHECKING;
     ctx->shown_message = ctx->message;

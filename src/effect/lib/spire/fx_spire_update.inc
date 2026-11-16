@@ -102,7 +102,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
     fx_helix64b_draw_r2((FxWaveHost230*)ctl, (struct FxHelix64bDrawR2Work*)w, (struct FxHelix64bDrawR2Scratch*)&sc);
     fx_spire_tip_draw((FxWaveHost230*)ctl, w, &sc);
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_a += w->rate_a;
             if (w->prog_a >= 0x4000) {
                 w->prog_a = 0x4000;
@@ -115,7 +115,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_b += w->rate_b;
             if (w->prog_b >= 0x4000) {
                 w->prog_b = 0x4000;
@@ -128,7 +128,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         }
     }
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_c += w->rate_cd;
             if (w->prog_c >= 0x4000) {
                 w->prog_c = 0x4000;
@@ -144,7 +144,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         for (i = 0; i < 32; i++) {
             w->prog32[i] += w->rate32;
             if (w->prog32[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog32[i] -= 0x4000;
                     w->lap32[i]++;
                 } else {
@@ -158,7 +158,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         for (i = 0; i < 96; i++) {
             w->prog96[i] += w->rate96;
             if (w->prog96[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog96[i] -= 0x4000;
                     w->lap96[i]++;
                 } else {
@@ -166,7 +166,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
                 }
             }
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_d += w->rate_cd;
             if (w->prog_d >= 0x4000) {
                 w->prog_d = 0x4000;
@@ -179,7 +179,7 @@ static void fx_spire_update(FxWaveCtl* ctl, s32 unused, FxSpire* w)
         }
     }
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->prog_e += w->rate_e;
             if (w->prog_e > 0x4000) {
                 w->prog_e = 0x4000;

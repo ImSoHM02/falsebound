@@ -32,12 +32,12 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     fx_spray_b_draw10((FxWaveHost230*)ctl, w, &sc);
     fx_spray_b_draw6(ctl, w, &sc);
     fx_strips96_draw((FxWaveHost230*)ctl, (struct FxStrips96Work*)w, (struct FxStrips96Scratch*)&sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
         w->light_pos = w->center;
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             if (w->light_lv < 0x4000) {
                 w->light_lv += 0x800;
                 if (w->light_lv > 0x4000) {
@@ -62,7 +62,7 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     for (i = 0; i < 10; i++) {
         w->prog10[i] += w->rate10;
         if (w->prog10[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog10[i] -= 0x4000;
                 w->lap10[i]++;
             } else {
@@ -74,7 +74,7 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     for (i = 0; i < 6; i++) {
         w->prog6[i] += w->rate6;
         if (w->prog6[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog6[i] -= 0x4000;
                 w->lap6[i]++;
             } else {
@@ -86,7 +86,7 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
     for (i = 0; i < 96; i++) {
         w->prog96[i] += w->rate96;
         if (w->prog96[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog96[i] -= 0x4000;
                 w->lap96[i]++;
             } else {
@@ -96,7 +96,7 @@ static void fx_spray_b_update(FxWaveCtl* ctl, s32 unused, FxSprayB* w)
         }
     }
     if (fin == 0x70) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
     w->frame++;
 }

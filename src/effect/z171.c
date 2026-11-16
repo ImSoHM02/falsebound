@@ -732,7 +732,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
             fx_sphere32_place_r3(ctl, (struct FxSphere32PlaceR3Work*)w, (struct FxSphere32PlaceR3Scratch*)&sc);
             fx_model8_mtx_r7((FxWaveCtl*)ctl, (struct FxModel8MtxR7Work*)w, (struct FxModel8MtxR7Scratch*)&sc);
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             if (k == 0) {
                 fx_dst_sparks_draw_z171(ctl, w, &sc);
                 fx_model8_draw_r3(ctl, (struct FxModel8DrawR3Work*)w, (struct FxModel8DrawR3Scratch*)&sc);
@@ -747,7 +747,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
     if (w->stage >= 4) {
         gfx_queue_tex_capture(3, ot, (u32)(4.0f * w->depth));
     }
-    if (w->stage > 0 && w->stage < 0x10000) {
+    if (w->stage > 0 && w->stage < FX_STAGE_DONE) {
         GXColor col;
 
         desc = desc_tpl;
@@ -804,12 +804,12 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
             w->pic_lv = 0;
             w->stage++;
         }
-    } else if (w->stage == 0xFFFE) {
+    } else if (w->stage == FX_STAGE_CLOSE) {
         w->fade_lv += 0x400;
         if (w->fade_lv >= 0x4000) {
             w->fade_lv = 0x4000;
         }
-    } else if (0xFFFF <= w->stage) {
+    } else if (FX_STAGE_END <= w->stage) {
         w->fade_lv -= 0x400;
         if (w->fade_lv < 0) {
             w->fade_lv = 0;
@@ -831,7 +831,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->sph_left += 0x1000;
             if (w->sph_left >= 0x4000) {
                 w->sph_left = 0x4000;
@@ -853,7 +853,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
         for (i = 0; i < 100; i++) {
             w->pe[i] += w->rate_e;
             if (w->pe[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->pe[i] -= 0x4000;
                     w->pose[i] = w->ldst;
                 } else {
@@ -870,12 +870,12 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
                 if (w->rprog[k] >= 0x4000) {
                     w->rprog[k] = 0x4000;
                 }
-            } else if (tex_stage < 0xFFFE) {
+            } else if (tex_stage < FX_STAGE_CLOSE) {
                 w->rprog[k] += w->rrate;
                 if (0x8000 <= w->rprog[k]) {
                     w->rprog[k] = 0x8000;
                 }
-            } else if (0xFFFE <= tex_stage) {
+            } else if (FX_STAGE_CLOSE <= tex_stage) {
                 w->rprog[k] -= 0x600;
                 if (w->rprog[k] < 0) {
                     w->rprog[k] = 0;
@@ -902,12 +902,12 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
                 if (w->grow[k] >= 0x4000) {
                     w->grow[k] = 0x4000;
                 }
-            } else if (tex_stage < 0xFFFE) {
+            } else if (tex_stage < FX_STAGE_CLOSE) {
                 w->grow[k] += w->grate[k];
                 if (w->grow[k] >= 0x4000) {
                     w->grow[k] = 0x4000;
                 }
-            } else if (0xFFFE <= tex_stage) {
+            } else if (FX_STAGE_CLOSE <= tex_stage) {
                 w->grow[k] -= 0x600;
                 if (w->grow[k] < 0) {
                     w->grow[k] = 0;
@@ -941,13 +941,13 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     fin = 0;
     if (w->stage >= 5) {
-        if (w->stage <= 0xFFFE) {
+        if (w->stage <= FX_STAGE_CLOSE) {
             ctl->running = 1;
         }
         for (i = 0; i < 8; i++) {
             w->pd[i] += w->rate_d;
             if (w->pd[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->pd[i] -= 0x4000;
                     w->posd[i] = ctl->p2;
                 } else {
@@ -962,7 +962,7 @@ static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }
@@ -2177,7 +2177,7 @@ s32 _unresolved(void* arg, s32 cmd)
             }
         }
     }
-    if (ctl->frame >= 1 && w->stage < 0x10000) {
+    if (ctl->frame >= 1 && w->stage < FX_STAGE_DONE) {
         model_get_attach_pos(w->slot[0], 0, &p[0]);
         model_get_attach_pos(w->slot[0], 1, &p[1]);
         PSVECAdd(&p[0], &p[1], &w->mid[0]);
@@ -2212,18 +2212,18 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0xB7 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0xDE && w->stage < 0xFFFE) {
-        w->stage = 0xFFFE;
+    if (ctl->frame >= 0xDE && w->stage < FX_STAGE_CLOSE) {
+        w->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= 0xEF && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0xEF && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
         for (i = 0; i < 3; i++) {
             model_set_pos(w->slot[i], &w->home[i]);
         }
         cam_stop_model_cam();
     }
     if (ctl->frame == 0x103) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -2232,10 +2232,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

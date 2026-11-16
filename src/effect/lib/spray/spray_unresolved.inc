@@ -92,10 +92,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         ctl->src.y = ctl->src.y / 3.0f;
         ctl->src.z = ctl->src.z / 3.0f;
 #endif
-        if (ctl->frame >= SPR_T_A && a->stage < 0x10000) {
+        if (ctl->frame >= SPR_T_A && a->stage < FX_STAGE_DONE) {
             fx_spray_a_update(ctl, cmd, a);
         }
-        if (ctl->frame >= SPR_T_B && b->stage < 0x10000) {
+        if (ctl->frame >= SPR_T_B && b->stage < FX_STAGE_DONE) {
             SPR_UPD_B(ctl, cmd, b);
         }
 #ifdef SPR_DBG
@@ -107,17 +107,17 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         if (ctl->frame >= SPR_T_S1 && a->stage < 2) {
             a->stage = 2;
         }
-        if (ctl->frame >= SPR_T_S2 && a->stage < 0xFFFE) {
-            a->stage = 0xFFFE;
+        if (ctl->frame >= SPR_T_S2 && a->stage < FX_STAGE_CLOSE) {
+            a->stage = FX_STAGE_CLOSE;
         }
-        if (ctl->frame >= SPR_T_S3 && a->stage < 0xFFFF) {
-            a->stage = 0xFFFF;
+        if (ctl->frame >= SPR_T_S3 && a->stage < FX_STAGE_END) {
+            a->stage = FX_STAGE_END;
         }
-        if (ctl->frame >= SPR_T_BEND && b->stage < 0xFFFF) {
-            b->stage = 0xFFFF;
+        if (ctl->frame >= SPR_T_BEND && b->stage < FX_STAGE_END) {
+            b->stage = FX_STAGE_END;
         }
-        if (a->stage == 0x10000 && b->stage == 0x10000) {
-            ctl->done = 0x10000;
+        if (a->stage == FX_STAGE_DONE && b->stage == FX_STAGE_DONE) {
+            ctl->done = FX_STAGE_DONE;
         }
         ctl->frame++;
         ctl->frame = ctl->frame % 0x1000000;
@@ -125,10 +125,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
             return EFFECT_RESULT_DONE;
         }
         if (ctl->running != 0) {
-            return 3;
+            return EFFECT_RESULT_HIT_HOLD;
         }
         ret = EFFECT_RESULT_DONE;
-        if (ctl->done != 0x10000) {
+        if (ctl->done != FX_STAGE_DONE) {
             ret = 0;
         }
     }

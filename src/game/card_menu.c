@@ -2468,7 +2468,7 @@ void cmenu_draw_monster_grid(u8 alpha)
     rec = marshal_rec_get(m->side, m->cur);
     col_sel = color;
     col_dim = a | 0x20202000;
-    held = game_pad_query(0, 0, PAD_BUTTON_X) != 0;
+    held = game_pad_query(0, PAD_Q_HELD, PAD_BUTTON_X) != 0;
     if (rec != NULL) {
         col_sel = a | ((rec->aff[0] << 24) | (rec->aff[1] << 16) | (rec->aff[2] << 8));
         col_dim = a | (((u32) rec->aff[0] >> 2 << 24) | ((u32) rec->aff[1] >> 2 << 16) | ((u32) rec->aff[2] >> 2 << 8));
@@ -2984,7 +2984,7 @@ void cmenu_draw_monster_detail(int id, u8 alpha)
 int cmenu_draw_monster_card_known(int id, int x, int y, u32 color)
 {
     CardMenu* m = &g_cmenu;
-    int held = game_pad_query(0, 0, PAD_BUTTON_X) ? 1 : 0;
+    int held = game_pad_query(0, PAD_Q_HELD, PAD_BUTTON_X) ? 1 : 0;
 
     if (monster_is_owned(m->side, id) == 0 && monster_is_seen(m->side, id) == 0) {
         return 0;

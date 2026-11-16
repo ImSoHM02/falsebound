@@ -83,7 +83,7 @@ static void fx_vk_step(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
             fx_vk_orbs_draw((FxSlfCtl*)ctl, w, &sc);
         }
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -138,22 +138,22 @@ static void fx_vk_step(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
     }
     if (w->stage >= 5) {
         ctl->running = 1;
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             ctl->running = 0;
         }
-        if (0xFFFF <= w->stage) {
+        if (FX_STAGE_END <= w->stage) {
             w->light_ph = 2;
         } else if (w->light_ph == 0) {
             w->light_ph = 1;
         }
         for (i = 0; i < 128; i++) {
-            if (0xFFFF <= w->stage && w->prog2[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog2[i] < 0) {
                 w->prog2[i] = 0x4000;
             } else {
                 w->prog2[i] += w->step2 * w->frame + w->rate2;
             }
             if (w->prog2[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog2[i] -= 0x4000;
                     w->lap2[i]++;
                 } else {
@@ -167,13 +167,13 @@ static void fx_vk_step(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
         }
         n = 0;
         for (i = 0; i < 64; i++) {
-            if (0xFFFF <= w->stage && w->prog3[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog3[i] < 0) {
                 w->prog3[i] = 0x4000;
             } else {
                 w->prog3[i] += w->step3 * w->frame + w->rate3;
             }
             if (w->prog3[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog3[i] -= 0x4000;
                     w->lap3[i]++;
                 } else {
@@ -188,7 +188,7 @@ static void fx_vk_step(FxWaveCtl* ctl, s32 cmd, FxVkWork* w)
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

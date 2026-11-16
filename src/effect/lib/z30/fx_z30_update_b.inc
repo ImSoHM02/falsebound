@@ -67,7 +67,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
                              (struct FxSwarm128fDrawR3Scratch*)sp);
     }
     gfx_queue_tex_capture(3, ot, 0);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->dst;
         if (w->light_mode == 1) {
@@ -94,20 +94,20 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
         light_begin(w->light_slot);
     }
     ctl->running = 1;
-    if (w->stage < 0xFFFF && w->light_mode == 0) {
+    if (w->stage < FX_STAGE_END && w->light_mode == 0) {
         w->light_mode = 1;
     }
-    if (0xFFFF <= w->stage && w->light_mode == 1) {
+    if (FX_STAGE_END <= w->stage && w->light_mode == 1) {
         w->light_mode = 2;
     }
     for (i = 0; i < 48; i++) {
         w->prog1[i] = w->prog1[i] + w->rate1;
         if (w->prog1[i] >= 0x4000) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->prog1[i] = w->prog1[i] - 0x4000;
                 w->org1[i] = w->dst;
             } else {
-                w->stage = 0xFFFF;
+                w->stage = FX_STAGE_END;
                 ctl->running = 0;
                 w->prog1[i] = 0x4000;
             }
@@ -116,7 +116,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
     for (i = 0; i < 64; i++) {
         w->prog2[i] = w->prog2[i] + w->rate2;
         if (w->prog2[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog2[i] = w->prog2[i] - 0x4000;
                 w->org2[0][i] = sp->org[0];
                 w->org2[1][i] = sp->org[1];
@@ -128,7 +128,7 @@ static void fx_z30_update_b(FxOrb64Ctl* ctl, s32 cmd, FxZ30UpdBWork* w)
     for (i = 0; i < 64; i++) {
         w->prog3[i] = w->prog3[i] + w->rate3;
         if (w->prog3[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog3[i] = w->prog3[i] - 0x4000;
                 w->org3[0][i] = sp->org[0];
                 w->org3[1][i] = sp->org[1];

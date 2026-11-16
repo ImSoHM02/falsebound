@@ -378,9 +378,6 @@ static void spark_b_update(void);
 static void spark_c_update(void);
 static void dust_update(void);
 void map_dead_cell_pos(Vec* out, int gx, int gz);
-/* @@NEXT_BATCH_ABOVE@@ */
-
-/* @@BLOCK_80024008@@ map_clock_tick..map_enter and their file-scope helpers go below this line, highest address first. */
 
 #include <game/scene.h>
 #include <game/fog.h>
@@ -544,22 +541,22 @@ void map_enter(int resume)
     asset_release(2, 0);
     asset_load(2, 0, g->stage);
     /* A map started without the hub (GameData.flags bit 1 clear, the debug menu): load the stage files and dbg.lsc. */
-    if (!(game_get_flags() & 2) && g->mode != MAPMODE_ENGAGE) {
+    if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && g->mode != MAPMODE_ENGAGE) {
         g->mode = MAPMODE_INTRO;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_terrain_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_terrain_file(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_world_file(), -1, NULL, 0);
-        dvd_request_queue_simple(0x40000000, "dbg.lsc", map_get_script(), -1, (DvdRequestCallback) map_on_script_loaded, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_world_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, "dbg.lsc", map_get_script(), -1, (DvdRequestCallback) map_on_script_loaded, 0);
     }
     /* Back from a battle (mode 9): load the stage files and the script again. */
     if (g->mode == MAPMODE_ENGAGE) {
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_terrain_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_terrain_file(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_world_file(), -1, NULL, 0);
-        if (!(game_get_flags() & 2)) {
-            dvd_request_queue_simple(0x40000000, "dbg.lsc", map_get_script(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_world_file(), -1, NULL, 0);
+        if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
+            dvd_request_queue_simple(DVD_ID_FILE, "dbg.lsc", map_get_script(), -1, NULL, 0);
         } else {
             if (g->story == 0) {
                 sprintf(buf, "y%02d.lsc", g->mission + 1);
@@ -568,7 +565,7 @@ void map_enter(int resume)
             } else if (g->story == 2) {
                 sprintf(buf, "j%02d.lsc", g->mission + 1);
             }
-            dvd_request_queue_simple(0x40000000, buf, map_get_script(), -1, NULL, 0);
+            dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_script(), -1, NULL, 0);
         }
     }
     /* Fresh entry: the clock, gold and prices (fixed values without the hub, else from the script header), the bases and units,
@@ -585,7 +582,7 @@ void map_enter(int resume)
         g->prev_count = 0;
         g->prev_unit = 0;
         g->prev_side = MAP_SIDE_PLAYER;
-        if (!(game_get_flags() & 2)) {
+        if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
             t = dbg_var_get(7);
             if (t == 3) {
                 g->flags2 |= 1;
@@ -619,12 +616,12 @@ void map_enter(int resume)
             g->end_day = script->header.end_day;
             g->end_hour = script->header.end_hour;
             g->end_minute = script->header.end_minute;
-            end_total = g->end_day * 0xA8C0 + g->end_hour * 0x708 + g->end_minute * 0x1E;
+            end_total = g->end_day * MAP_UPDATES_PER_GAME_DAY + g->end_hour * MAP_UPDATES_PER_GAME_HOUR + g->end_minute * MAP_UPDATES_PER_GAME_MINUTE;
             g->time_left = end_total;
-            start_total = g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E;
+            start_total = g->day * MAP_UPDATES_PER_GAME_DAY + g->hour * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE;
             g->time_total = g->time_left = end_total - start_total;
-            if ((g->hour == 0x12 && g->minute >= 0x2D) || g->hour > 0x12 || (g->hour == 6 && g->minute <= 0xF) || g->hour < 6) {
-                g->flags |= 0x100000;
+            if ((g->hour == 18 && g->minute >= 45) || g->hour > 18 || (g->hour == 6 && g->minute <= 15) || g->hour < 6) {
+                g->flags |= MAPFLAG_NIGHT;
             }
             g->gold = game_get_gold();
             g->facility_price[0] = script->header.value10[0] * 10;
@@ -639,14 +636,14 @@ void map_enter(int resume)
             place_models();
         }
         map_env_unpack();
-        g->fade_flags = 1;
+        g->fade_flags = FADE_ACTIVE;
         *(u32*) g->unk2A0 = 0;
         g->fade_b = 0;
         g->fade_g = 0;
         g->fade_r = 0;
         g->fade_a = 0x80;
         g->fade_step = 0x10;
-        if (!(game_get_flags() & 1)) {
+        if (!(game_get_flags() & GAME_FLAG_SCRIPT_STARTED)) {
             g->fade_a = 0;
         }
         /* Debug mode: only player unit 0 stays, every other model is hidden. */
@@ -706,7 +703,7 @@ void map_enter(int resume)
     }
     /* Resume after a battle: the loser's unit (both after a draw) loses its target. */
     if (resume != 0) {
-        g->flags &= ~0x400;
+        g->flags &= ~MAPFLAG_BATTLE_NEXT;
         g->radar_flags |= 1;
         g->battle_winner = battle_get_winner();
         if (g->battle_winner == 0) {
@@ -720,8 +717,8 @@ void map_enter(int resume)
     }
     /* Both: resync the sky and the animation sets, place the models, the lights and fog (set from the clock unless back from a
      * battle), the camera, the pointer and the remaining HUD sprites. */
-    g->flags |= 0x40000000;
-    g->flags |= 0x80000000;
+    g->flags |= MAPFLAG_CLOCK_RESYNC;
+    g->flags |= MAPFLAG_UNIT_ANIMS;
     place_models();
     for (idx = 0x14; idx < 0x27; idx++) {
         model_set_scale(idx, &scale_a);
@@ -937,9 +934,9 @@ void map_draw_3d(void)
     } else {
         model_set_dir(0x1D, 0);
     }
-    if (TestBit(g->flags, 0x1E)) {
-        model_set_frame0(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * 0x708 + g->minute * 0x1E));
-        g->flags &= ~0x40000000;
+    if (TestBit(g->flags, MAPBIT_CLOCK_RESYNC)) {
+        model_set_frame0(0x1D, (f32) (int) ((u32) g->second >> 1) + (f32) ((g->hour - 5) * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE));
+        g->flags &= ~MAPFLAG_CLOCK_RESYNC;
     }
     unit_rings_draw();
 
@@ -971,7 +968,7 @@ void map_draw_hud(void)
     int n;
 
     /* Markers: the cannon's target label, then the seconds left over each pushed-back unit. */
-    if (TestBit(g->flags, 0xD)) {
+    if (TestBit(g->flags, MAPBIT_CANNON_LABEL)) {
         switch (g->engage_state) {
         case 0:
             map_draw_marker(0, g->engage_side, g->engage_target, "\x83\x8d\x83\x62\x83\x4e\x83\x49\x83\x93\x81\x49");
@@ -1025,7 +1022,7 @@ void map_draw_hud(void)
     /* The button plates: refill the hidden panel for the mode, phase and hovered thing, then swap the two. */
     if (TestBit(map_menu_panels[1 - map_menu_panel_cur].flags, 0x1F)) {
         map_menu_panel_clear();
-        if (!TestBit(g->flags, 0)) {
+        if (!TestBit(g->flags, MAPBIT_ACTIVE)) {
             if (g->mode == MAPMODE_PLAY) {
                 if (g->phase == MAP_PHASE_TOP) {
                     if (g->hover_count == 1) {
@@ -1244,50 +1241,50 @@ void map_update(void)
 
     ctx = hub_get_script();
     if (map_get_script()->header.day_cues != 0) {
-        if (g->hour == 6 && g->minute == 0xF && TestBit(g->flags, 0x14)) {
+        if (g->hour == 6 && g->minute == 15 && TestBit(g->flags, MAPBIT_NIGHT)) {
             snd_play(0x100C);
-            g->flags &= ~0x100000;
+            g->flags &= ~MAPFLAG_NIGHT;
         }
-        if (g->hour == 0x12 && g->minute == 0x2D && !TestBit(g->flags, 0x14)) {
+        if (g->hour == 18 && g->minute == 45 && !TestBit(g->flags, MAPBIT_NIGHT)) {
             snd_play(0x100D);
-            g->flags |= 0x100000;
+            g->flags |= MAPFLAG_NIGHT;
         }
     }
     if (TestBit(g->flags2, 0) == 0) {
         map_engage_step();
-        if (TestBit(g->flags, 0xA)) {
+        if (TestBit(g->flags, MAPBIT_BATTLE_NEXT)) {
             dbg_var_set(3, g->battle_arena);
             dbg_var_set(7, g_map_lights[0].key);
             scene_request_push(3, 0);
             return;
         }
     }
-    if (TestBit(g->flags, 0xC)) {
-        if (TestBit(g->flags, 0x1D)) {
+    if (TestBit(g->flags, MAPBIT_END_MISSION)) {
+        if (TestBit(g->flags, MAPBIT_CLEARED)) {
             for (i = 0; i < g->player_units; i++) {
                 map_affinity_drift(0, i, 2);
             }
             game_set_flags(0);
             ctx->pc = 0;
             game_set_mission(game_get_mission() + 1);
-            g->flags &= ~0x20000000;
+            g->flags &= ~MAPFLAG_CLEARED;
         }
         game_set_gold(g->gold);
         for (i = 0; i < 16; i++) {
             ctx->flag[i] = 0;
         }
-        g->flags &= ~0x1000;
+        g->flags &= ~MAPFLAG_END_MISSION;
         snd_play(0x1037);
         scene_request_pop();
         return;
     }
-    if (TestBit(g->flags, 0)) {
-        if (game_pad_query(0, 1, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
+    if (TestBit(g->flags, MAPBIT_ACTIVE)) {
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0 && TestBit(g->popup[1].flags, 0) && !TestBit(g->popup[1].flags, 0xE)) {
             g->popup[1].flags |= 0x8000;
         }
     } else {
-        game_set_flags(game_get_flags() & 0xFFFFFBFF);
-        while (!(game_get_flags() & 0x400)) {
+        game_set_flags(game_get_flags() & ~GAME_FLAG_YIELD);
+        while (!(game_get_flags() & GAME_FLAG_YIELD)) {
             map_script_step();
         }
         map_input();
@@ -1330,15 +1327,15 @@ void map_clock_tick(void)
     MapScene* g = &g_map;
     int i;
 
-    if (TestBit(g->flags, 0) == 0) {
-        g->second += 2;
-        if (g->second >= 0x3C) {
+    if (TestBit(g->flags, MAPBIT_ACTIVE) == 0) {
+        g->second += MAP_CLOCK_SECONDS_PER_UPDATE;
+        if (g->second >= 60) {
             g->second = 0;
             g->minute += 1;
-            if (g->minute >= 0x3C) {
+            if (g->minute >= 60) {
                 g->minute = 0;
                 g->hour += 1;
-                if (g->hour >= 0x18) {
+                if (g->hour >= 24) {
                     g->hour = 0;
                     g->day += 1;
                     for (i = 0; i < g->player_units; i++) {
@@ -1353,21 +1350,19 @@ void map_clock_tick(void)
     }
 }
 
-/* @@BLOCK_8002066C@@ map_script_step and its file-scope helpers go below this line. */
-
 void map_script_call(u16 target);
 int map_base_arena(u8 type);
 
 /* The mission script interpreter: arguments of the current command (HubCmd.arg) as a byte or a halfword at the command offset o. */
-#define CB_066c(o) (cmd->arg.b[(o) - 2])
-#define CW_066c(o) (cmd->arg.w[((o) - 2) / 2])
-#define CS_066c(o) (((s16*) cmd->arg.w)[((o) - 2) / 2])
-#define CU_066c (g_map_units[CB_066c(2)][CB_066c(3)])
-#define CSLOT_066c ((ArmySlot*) CU_066c.data)
-#define NODE_066c(i) ((MapNode*) g_map_units[MAP_SIDE_BASES][(i)].data)
+#define ARG_B(o) (cmd->arg.b[(o) - 2])
+#define ARG_W(o) (cmd->arg.w[((o) - 2) / 2])
+#define ARG_S(o) (((s16*) cmd->arg.w)[((o) - 2) / 2])
+#define ARG_UNIT (g_map_units[ARG_B(2)][ARG_B(3)])
+#define ARG_SLOT ((ArmySlot*) ARG_UNIT.data)
+#define ARG_NODE(i) ((MapNode*) g_map_units[MAP_SIDE_BASES][(i)].data)
 
 /* The scene state of the battle trigger: the player unit P and the enemy unit E start an engagement at base N (0xFF = in the field). */
-#define ENGAGE_066c(P, E, N)                                  \
+#define ARG_ENGAGE(P, E, N)                                  \
     g->sel_player = (P);                                      \
     g->sel_enemy = (E);                                       \
     g->sel_node = (N);                                        \
@@ -1421,12 +1416,12 @@ void map_script_step(void)
             Vec scale_b = { 5.0f, 5.0f, 5.0f };
             s32 i;
 
-            if (!(game_get_flags() & 0x80)) {
-                evt_start_id(CW_066c(4) + CW_066c(2) * 10000);
-                game_set_flags(game_get_flags() | 0x80);
+            if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+                evt_start_id(ARG_W(4) + ARG_W(2) * 10000);
+                game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             }
             if (evt_is_running() == 0) {
-                g->flags |= 0x40000000;
+                g->flags |= MAPFLAG_CLOCK_RESYNC;
                 for (i = 0; i < 8; i++) {
                     if (TestBit(g_map_units[MAP_SIDE_BASES][i].flags, MAPUNIT_ACTIVE)) {
                         model_set_pos(i + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][i].x);
@@ -1436,53 +1431,53 @@ void map_script_step(void)
                 }
                 model_set_scale(0x27, &scale_b);
                 ctx->pc++;
-                game_set_flags(game_get_flags() & ~0x80);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 return;
             }
-            game_set_flags(game_get_flags() | 0x400);
+            game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
             return;
         }
     case SCRIPT_OP_FADE_BLACK:
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             g->fade_r = g->fade_g = g->fade_b = 0;
-            g->fade_step = GAME_DIV(0x80, (int) CB_066c(3));
-            if (CB_066c(2) == 0) {
-                g->fade_flags |= 1;
-                g->fade_flags |= 0x8000;
+            g->fade_step = GAME_DIV(0x80, (int) ARG_B(3));
+            if (ARG_B(2) == 0) {
+                g->fade_flags |= FADE_ACTIVE;
+                g->fade_flags |= FADE_OUT;
             } else {
-                g->fade_flags |= 0x4000;
+                g->fade_flags |= FADE_IN;
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         } else {
-            u8 t = CB_066c(2);
+            u8 t = ARG_B(2);
             if ((t == 0 && g->fade_a == 0x80) || (t == 1 && g->fade_a == 0)) {
-                game_set_flags(game_get_flags() & ~0x80);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 ctx->pc++;
             }
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     case SCRIPT_OP_FADE_WHITE:
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             g->fade_r = g->fade_g = g->fade_b = 0x80;
-            g->fade_step = GAME_DIV(0x80, (int) CB_066c(3));
-            if (CB_066c(2) == 0) {
-                g->fade_flags |= 1;
-                g->fade_flags |= 0x8000;
+            g->fade_step = GAME_DIV(0x80, (int) ARG_B(3));
+            if (ARG_B(2) == 0) {
+                g->fade_flags |= FADE_ACTIVE;
+                g->fade_flags |= FADE_OUT;
             } else {
-                g->fade_flags |= 0x4000;
+                g->fade_flags |= FADE_IN;
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         } else {
-            u8 t = CB_066c(2);
+            u8 t = ARG_B(2);
             if ((t == 0 && g->fade_a == 0x80) || (t == 1 && g->fade_a == 0)) {
-                game_set_flags(game_get_flags() & ~0x80);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 ctx->pc++;
             }
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     /* Opcodes 15-17 do nothing. */
     case SCRIPT_OP_NOP_15:
@@ -1496,7 +1491,7 @@ void map_script_step(void)
         return;
     case SCRIPT_OP_FLAG_RANDOM:
         cmd = ctx->cmd;
-        ctx->flag[CB_066c(2)] = HSD_Rand() % (CB_066c(3) + 1);
+        ctx->flag[ARG_B(2)] = HSD_Rand() % (ARG_B(3) + 1);
         ctx->pc++;
         return;
     case SCRIPT_OP_CLOCK_BACK: {
@@ -1505,15 +1500,15 @@ void map_script_step(void)
         int left;
 
         cmd = ctx->cmd;
-        now = g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E;
-        sub = CB_066c(2) * 0xA8C0 + CB_066c(3) * 0x708 + CB_066c(4) * 0x1E;
+        now = g->day * MAP_UPDATES_PER_GAME_DAY + g->hour * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE;
+        sub = ARG_B(2) * MAP_UPDATES_PER_GAME_DAY + ARG_B(3) * MAP_UPDATES_PER_GAME_HOUR + ARG_B(4) * MAP_UPDATES_PER_GAME_MINUTE;
         now -= sub;
-        g->day = now / 43200;
+        g->day = now / MAP_UPDATES_PER_GAME_DAY;
         g->second = 0;
-        g->hour = (now % 43200) / 1800;
-        g->minute = (now % 1800) / 30;
-        g->time_left = g->end_day * 0xA8C0 + g->end_hour * 0x708 + g->end_minute * 0x1E;
-        left = g->time_left - (g->day * 0xA8C0 + g->hour * 0x708 + g->minute * 0x1E);
+        g->hour = (now % MAP_UPDATES_PER_GAME_DAY) / MAP_UPDATES_PER_GAME_HOUR;
+        g->minute = (now % MAP_UPDATES_PER_GAME_HOUR) / MAP_UPDATES_PER_GAME_MINUTE;
+        g->time_left = g->end_day * MAP_UPDATES_PER_GAME_DAY + g->end_hour * MAP_UPDATES_PER_GAME_HOUR + g->end_minute * MAP_UPDATES_PER_GAME_MINUTE;
+        left = g->time_left - (g->day * MAP_UPDATES_PER_GAME_DAY + g->hour * MAP_UPDATES_PER_GAME_HOUR + g->minute * MAP_UPDATES_PER_GAME_MINUTE);
         g->time_left = left;
         g->time_total = left;
         ctx->pc++;
@@ -1524,8 +1519,8 @@ void map_script_step(void)
         f32 frac;
 
         cmd = ctx->cmd;
-        slot = army_slot_get(CB_066c(2), CB_066c(3));
-        frac = (f32) CB_066c(4) / 100.0f;
+        slot = army_slot_get(ARG_B(2), ARG_B(3));
+        frac = (f32) ARG_B(4) / 100.0f;
         if (slot != NULL) {
             for (i = 0; i < 3; i++) {
                 if (slot->monster[i].id != MONSTER_NONE) {
@@ -1550,8 +1545,8 @@ void map_script_step(void)
 
         cmd = ctx->cmd;
         i = 0;
-        node = (MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data;
-        frac = (f32) CB_066c(3) / 100.0f;
+        node = (MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data;
+        frac = (f32) ARG_B(3) / 100.0f;
         while (i < node->garrison_count) {
             slot = army_slot_get(node->owner, node->garrison[i]);
             if (slot != NULL) {
@@ -1579,141 +1574,141 @@ void map_script_step(void)
          * marshals; 1 -> group 1, monsters; any other value leaves kind uninitialised, no script has one), portrait w6 (0xFF none).
          * Bytes 8-15 are not read. */
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
-            if (CB_066c(5) == 0) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+            if (ARG_B(5) == 0) {
                 kind = 5;
-            } else if (CB_066c(5) == 1) {
+            } else if (ARG_B(5) == 1) {
                 kind = 1;
             }
-            evt_talk(CB_066c(4), CW_066c(2), kind, CW_066c(6), 1);
-            game_set_flags(game_get_flags() | 0x80);
+            evt_talk(ARG_B(4), ARG_W(2), kind, ARG_W(6), 1);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
         }
-        if ((CW_066c(2) == 0xFFFF && evt_window_busy(-1) == 0) || (CW_066c(2) != 0xFFFF && evt_portrait_selected() == 0)) {
+        if ((ARG_W(2) == 0xFFFF && evt_window_busy(-1) == 0) || (ARG_W(2) != 0xFFFF && evt_portrait_selected() == 0)) {
             ctx->pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_CAMERA_BASE:
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
-            game_set_flags(game_get_flags() | 0x80);
-            g_map_camera.timer = CB_066c(9);
-            g->flags |= 0x01000000;
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
+            g_map_camera.timer = ARG_B(9);
+            g->flags |= MAPFLAG_CAMERA_MOVE;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
         } else {
-            vec_step_toward((Vec*) g_map_camera.focus, (Vec*) &g_map_units[MAP_SIDE_BASES][CB_066c(8)].x, (s32*) &g_map_camera.timer);
+            vec_step_toward((Vec*) g_map_camera.focus, (Vec*) &g_map_units[MAP_SIDE_BASES][ARG_B(8)].x, (s32*) &g_map_camera.timer);
         }
         if (g_map_camera.timer == 0) {
-            game_set_flags(game_get_flags() & ~0x80);
-            g->flags &= ~0x01000000;
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
+            g->flags &= ~MAPFLAG_CAMERA_MOVE;
             ctx->pc++;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     case SCRIPT_OP_CAMERA_POINT: {
         Vec target;
 
         /* Camera focus to the point (s16 w2, w4, w6) in b14 frames. Bytes 8-13 and 15 are not read (case 23: bytes 2-7 and 10-15). */
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
-            game_set_flags(game_get_flags() | 0x80);
-            g_map_camera.timer = CB_066c(0xE);
-            g->flags |= 0x01000000;
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
+            g_map_camera.timer = ARG_B(0xE);
+            g->flags |= MAPFLAG_CAMERA_MOVE;
             g->pointer.flags &= ~0x400;
             g_map_camera.cycle_index = 0;
         } else {
-            target.x = (f32) CS_066c(2);
-            target.y = (f32) CS_066c(4);
-            target.z = (f32) CS_066c(6);
+            target.x = (f32) ARG_S(2);
+            target.y = (f32) ARG_S(4);
+            target.z = (f32) ARG_S(6);
             vec_step_toward((Vec*) g_map_camera.focus, &target, (s32*) &g_map_camera.timer);
         }
         if (g_map_camera.timer == 0) {
-            game_set_flags(game_get_flags() & ~0x80);
-            g->flags &= ~0x01000000;
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
+            g->flags &= ~MAPFLAG_CAMERA_MOVE;
             ctx->pc++;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_WAIT:
         cmd = ctx->cmd;
-        if (CW_066c(2) == 0) {
-            if (dvd_request_find(3, 1) == 0) {
+        if (ARG_W(2) == 0) {
+            if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
                 ctx->pc++;
             }
         } else {
-            if (!(game_get_flags() & 0x80)) {
-                game_set_flags(game_get_flags() | 0x80);
-                ctx->wait = CW_066c(2);
+            if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+                game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
+                ctx->wait = ARG_W(2);
             }
             if (ctx->wait != 0) {
                 ctx->wait--;
             } else {
-                game_set_flags(game_get_flags() & ~0x80);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
                 ctx->pc++;
             }
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     case SCRIPT_OP_BRIEFING:
         cmd = ctx->cmd;
         if (TestBit(g->popup[0].flags, 0) == 0) {
             g->popup[0].flags |= 1;
             g->popup[0].flags |= 0x4000;
-            g->popup[0].mode = CW_066c(2);
-            game_set_flags(game_get_flags() | 0x80);
+            g->popup[0].mode = ARG_W(2);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             ctx->wait = 10;
         }
         if (ctx->wait != 0) {
             ctx->wait--;
         } else {
-            game_set_flags(game_get_flags() & ~0x80);
-            game_set_flags(game_get_flags() | 0x100);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
+            game_set_flags(game_get_flags() | GAME_FLAG_CAN_CLOSE);
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     case SCRIPT_OP_GOTO:
         cmd = ctx->cmd;
         if (ctx->mode == SCRIPT_MODE_SETUP) {
-            game_set_flags(game_get_flags() | 4);
+            game_set_flags(game_get_flags() | GAME_FLAG_SETUP_GOTO);
             map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         }
-        ctx->pc = map_script_offset_to_index(CW_066c(2));
+        ctx->pc = map_script_offset_to_index(ARG_W(2));
         return;
     case SCRIPT_OP_SET_FLAG:
         cmd = ctx->cmd;
-        ctx->flag[CB_066c(2)] = CB_066c(3);
+        ctx->flag[ARG_B(2)] = ARG_B(3);
         ctx->pc++;
         return;
     case SCRIPT_OP_SET_FACILITIES: {
 
         cmd = ctx->cmd;
-        if (CB_066c(3) > 6) {
-            ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->facility[0] = 0;
+        if (ARG_B(3) > 6) {
+            ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->facility[0] = 0;
         } else {
-            ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->facility[0] = CB_066c(3) + 1;
+            ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->facility[0] = ARG_B(3) + 1;
         }
-        if (CB_066c(4) > 6) {
-            ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->facility[1] = 0;
+        if (ARG_B(4) > 6) {
+            ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->facility[1] = 0;
         } else {
-            ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->facility[1] = CB_066c(4) + 1;
+            ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->facility[1] = ARG_B(4) + 1;
         }
         for (op = 0; op < 2; op++) {
-            MapNode* n = NODE_066c(CB_066c(2));
+            MapNode* n = ARG_NODE(ARG_B(2));
             u8 k = n->facility[op];
             if (k == 1 || k == 2) {
-                ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->timer[op] = HSD_Rand() % 3600;
+                ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->timer[op] = HSD_Rand() % 3600;
             }
         }
         ctx->pc++;
         return;
     }
     case SCRIPT_OP_RETURN:
-        g->flags &= ~0x800;
+        g->flags &= ~MAPFLAG_ENGAGE_BLOCK;
         if (g->mode == MAPMODE_ENGAGE) {
             if (g->engage_frame < 0x5A) {
                 if (ctx->sp != 0) {
@@ -1722,7 +1717,7 @@ void map_script_step(void)
                 ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
                 return;
             }
-            game_set_flags(game_get_flags() | 0x400);
+            game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
             return;
         }
         if (ctx->sp != 0) {
@@ -1731,14 +1726,14 @@ void map_script_step(void)
         ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
         return;
     case SCRIPT_OP_RETURN_ALL:
-        g->flags &= ~0x800;
+        g->flags &= ~MAPFLAG_ENGAGE_BLOCK;
         if (g->mode == MAPMODE_ENGAGE) {
             if (g->engage_frame < 0x5A) {
                 ctx->sp = 0;
                 ctx->pc = map_script_offset_to_index(ctx->stack[ctx->sp]);
                 return;
             }
-            game_set_flags(game_get_flags() | 0x400);
+            game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
             return;
         }
         ctx->sp = 0;
@@ -1756,18 +1751,18 @@ void map_script_step(void)
 
                 id = ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->id;
                 f = formation_get(id >> 4, id & 0xF);
-                if (f != NULL && TestBit(g_map_units[MAP_SIDE_PLAYER][op].flags, MAPUNIT_ACTIVE) && f->marshal == CB_066c(3)) {
+                if (f != NULL && TestBit(g_map_units[MAP_SIDE_PLAYER][op].flags, MAPUNIT_ACTIVE) && f->marshal == ARG_B(3)) {
                     g->mode = MAPMODE_ENGAGE;
                     g->input_guard = 0;
                     g->phase = MAP_PHASE_TOP;
-                    ENGAGE_066c(op, CB_066c(5), 0xFF)
-                    g_map_units[MAP_SIDE_ENEMY][CB_066c(5)].x = script->placement[8 + CB_066c(5)].x;
-                    g_map_units[MAP_SIDE_ENEMY][CB_066c(5)].z = script->placement[8 + CB_066c(5)].z;
-                    map_terrain_at((Vec*) &g_map_units[MAP_SIDE_ENEMY][CB_066c(5)].x);
+                    ARG_ENGAGE(op, ARG_B(5), 0xFF)
+                    g_map_units[MAP_SIDE_ENEMY][ARG_B(5)].x = script->placement[8 + ARG_B(5)].x;
+                    g_map_units[MAP_SIDE_ENEMY][ARG_B(5)].z = script->placement[8 + ARG_B(5)].z;
+                    map_terrain_at((Vec*) &g_map_units[MAP_SIDE_ENEMY][ARG_B(5)].x);
                     g->battle_pos[0] = g_map_units[MAP_SIDE_PLAYER][op].x;
                     g->battle_pos[2] = g_map_units[MAP_SIDE_PLAYER][op].z;
                     g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
-                    game_set_flags(game_get_flags() | 0x400);
+                    game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
                     return;
                 }
             }
@@ -1776,50 +1771,50 @@ void map_script_step(void)
         }
         if (g->engage_frame == 0x64) {
             if (battle_get_winner() == 0) {
-                if (CW_066c(6) != 0) {
-                    g->flags |= 0x800;
-                    map_script_call(CW_066c(6));
+                if (ARG_W(6) != 0) {
+                    g->flags |= MAPFLAG_ENGAGE_BLOCK;
+                    map_script_call(ARG_W(6));
                     return;
                 }
                 ctx->pc++;
                 return;
             }
-            if (CW_066c(8) != 0) {
-                map_script_call(CW_066c(8));
+            if (ARG_W(8) != 0) {
+                map_script_call(ARG_W(8));
                 return;
             }
             ctx->pc++;
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_ENGAGE_POINT: {
         Vec p;
 
         cmd = ctx->cmd;
-        p.x = (f32) CS_066c(2);
-        p.z = (f32) CS_066c(4);
+        p.x = (f32) ARG_S(2);
+        p.z = (f32) ARG_S(4);
         map_terrain_at(&p);
         if (g->mode != MAPMODE_ENGAGE) {
             for (op = 0; op < g->player_units; op++) {
                 f32 reach;
 
                 if (TestBit(g_map_units[MAP_SIDE_PLAYER][op].flags, MAPUNIT_ACTIVE)) {
-                    reach = (f32) CW_066c(6) + g_map_units[MAP_SIDE_PLAYER][op].radius;
+                    reach = (f32) ARG_W(6) + g_map_units[MAP_SIDE_PLAYER][op].radius;
                     if (vec_distance((Vec*) &g_map_units[MAP_SIDE_PLAYER][op].x, &p) <= reach) {
                         g->mode = MAPMODE_ENGAGE;
                         g->input_guard = 0;
                         g->phase = MAP_PHASE_TOP;
-                        ENGAGE_066c(op, CB_066c(0xA), 0xFF)
-                        g_map_units[MAP_SIDE_ENEMY][CB_066c(0xA)].pos = p;
+                        ARG_ENGAGE(op, ARG_B(0xA), 0xFF)
+                        g_map_units[MAP_SIDE_ENEMY][ARG_B(0xA)].pos = p;
                         g->battle_pos[0] = g_map_units[MAP_SIDE_PLAYER][op].x;
                         g->battle_pos[2] = g_map_units[MAP_SIDE_PLAYER][op].z;
                         g->battle_arena = map_terrain_at((Vec*) g->battle_pos);
-                        if (CB_066c(0xB) != 0xFF) {
-                            g->battle_arena = CB_066c(0xB);
+                        if (ARG_B(0xB) != 0xFF) {
+                            g->battle_arena = ARG_B(0xB);
                         }
-                        game_set_flags(game_get_flags() | 0x400);
+                        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
                         return;
                     }
                 }
@@ -1829,39 +1824,39 @@ void map_script_step(void)
         }
         if (g->engage_frame == 0x64) {
             if (battle_get_winner() == 0) {
-                if (CW_066c(0xC) != 0) {
-                    g->flags |= 0x800;
-                    map_script_call(CW_066c(0xC));
+                if (ARG_W(0xC) != 0) {
+                    g->flags |= MAPFLAG_ENGAGE_BLOCK;
+                    map_script_call(ARG_W(0xC));
                     return;
                 }
                 ctx->pc++;
                 return;
             }
-            if (CW_066c(0xE) != 0) {
-                map_script_call(CW_066c(0xE));
+            if (ARG_W(0xE) != 0) {
+                map_script_call(ARG_W(0xE));
                 return;
             }
             ctx->pc++;
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_ENGAGE_BASE:
         cmd = ctx->cmd;
         if (g->mode != MAPMODE_ENGAGE) {
-            u8 first = ((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->garrison[0];
+            u8 first = ((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->garrison[0];
 
             if (first != 0xFF) {
                 g->input_guard = 0;
                 g->mode = MAPMODE_ENGAGE;
                 g->phase = MAP_PHASE_TOP;
-                ENGAGE_066c(first, CB_066c(4), CB_066c(2))
-                g->battle_pos[0] = g_map_units[MAP_SIDE_BASES][CB_066c(2)].x;
-                g->battle_pos[2] = g_map_units[MAP_SIDE_BASES][CB_066c(2)].z;
+                ARG_ENGAGE(first, ARG_B(4), ARG_B(2))
+                g->battle_pos[0] = g_map_units[MAP_SIDE_BASES][ARG_B(2)].x;
+                g->battle_pos[2] = g_map_units[MAP_SIDE_BASES][ARG_B(2)].z;
                 map_terrain_at((Vec*) g->battle_pos);
-                g->battle_arena = map_base_arena(((MapNode*) g_map_units[MAP_SIDE_BASES][CB_066c(2)].data)->type);
-                game_set_flags(game_get_flags() | 0x400);
+                g->battle_arena = map_base_arena(((MapNode*) g_map_units[MAP_SIDE_BASES][ARG_B(2)].data)->type);
+                game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
                 return;
             }
             ctx->pc++;
@@ -1869,75 +1864,75 @@ void map_script_step(void)
         }
         if (g->engage_frame == 0x64) {
             if (battle_get_winner() == 0) {
-                if (CW_066c(6) != 0) {
-                    g->flags |= 0x800;
-                    map_script_call(CW_066c(6));
+                if (ARG_W(6) != 0) {
+                    g->flags |= MAPFLAG_ENGAGE_BLOCK;
+                    map_script_call(ARG_W(6));
                     return;
                 }
                 ctx->pc++;
                 return;
             }
-            if (CW_066c(8) != 0) {
-                map_script_call(CW_066c(8));
+            if (ARG_W(8) != 0) {
+                map_script_call(ARG_W(8));
                 return;
             }
             ctx->pc++;
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     /* Army changes (give, remove), the end of the mission and the switch of the map mode (opcode 40). */
     case SCRIPT_OP_GIVE:
         cmd = ctx->cmd;
-        if (CB_066c(4) == 0) {
-            roster_init_from_def(CB_066c(5), monster_def_get(CW_066c(2)), roster_get(0, CW_066c(2)));
-            monster_set_owned(0, CW_066c(2), 1);
-            if (CB_066c(6) != 0) {
-                g->flags |= 1;
+        if (ARG_B(4) == 0) {
+            roster_init_from_def(ARG_B(5), monster_def_get(ARG_W(2)), roster_get(0, ARG_W(2)));
+            monster_set_owned(0, ARG_W(2), 1);
+            if (ARG_B(6) != 0) {
+                g->flags |= MAPFLAG_ACTIVE;
                 map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
                 g->popup[1].flags |= 1;
                 g->popup[1].flags |= 0x4000;
                 g->popup[1].mode = 0;
-                g->popup[1].value = CW_066c(2);
-                game_set_flags(game_get_flags() | 0x400);
+                g->popup[1].value = ARG_W(2);
+                game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
             }
-        } else if (CB_066c(4) == 1) {
-            skill_card_add(CW_066c(2));
+        } else if (ARG_B(4) == 1) {
+            skill_card_add(ARG_W(2));
         } else {
-            start_unit_give(CW_066c(2));
+            start_unit_give(ARG_W(2));
         }
         ctx->pc++;
         return;
     case SCRIPT_OP_REMOVE:
         cmd = ctx->cmd;
-        if (CB_066c(2) == 0) {
-            marshal_set_army_slot(0, CB_066c(3), 8);
-            marshal_set_unlocked(0, CB_066c(3), 0);
+        if (ARG_B(2) == 0) {
+            marshal_set_army_slot(0, ARG_B(3), 8);
+            marshal_set_unlocked(0, ARG_B(3), 0);
         } else {
             op = 0;
             do {
                 Formation* f = formation_get(0, op);
-                if (f->monster[0] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
+                if (f->monster[0] == MON_SCRIPT_ID(cmd, 3, ARG_B(3))) {
                     f->monster[0] = MONSTER_NONE;
                 }
-                if (f->monster[1] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
+                if (f->monster[1] == MON_SCRIPT_ID(cmd, 3, ARG_B(3))) {
                     f->monster[1] = MONSTER_NONE;
                 }
-                if (f->monster[2] == MON_SCRIPT_ID(cmd, 3, CB_066c(3))) {
+                if (f->monster[2] == MON_SCRIPT_ID(cmd, 3, ARG_B(3))) {
                     f->monster[2] = MONSTER_NONE;
                 }
                 op++;
             } while (op < 0xA);
-            roster_set_formation(0, MON_SCRIPT_ID(cmd, 3, CB_066c(3)), 0xA);
-            monster_set_owned(0, MON_SCRIPT_ID(cmd, 3, CB_066c(3)), 0);
+            roster_set_formation(0, MON_SCRIPT_ID(cmd, 3, ARG_B(3)), 0xA);
+            monster_set_owned(0, MON_SCRIPT_ID(cmd, 3, ARG_B(3)), 0);
         }
         ctx->pc++;
         return;
     case SCRIPT_OP_END_MISSION:
         cmd = ctx->cmd;
         g->mode = MAPMODE_END;
-        if (CB_066c(2) == 0) {
-            g->flags |= 0x1000;
+        if (ARG_B(2) == 0) {
+            g->flags |= MAPFLAG_END_MISSION;
         } else {
             if (TestBit(g->popup[0].flags, 0) == 0) {
                 int i;
@@ -1950,7 +1945,7 @@ void map_script_step(void)
                     snd_play(0x8704);
                     snd_play(0x8705);
                 }
-                g->flags |= 0x20000000;
+                g->flags |= MAPFLAG_CLEARED;
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
                 g->popup[0].flags |= 0x4000;
@@ -1968,21 +1963,21 @@ void map_script_step(void)
                         skill_card_add(g->popup[0].id[i]);
                     }
                 }
-                game_set_flags(game_get_flags() | 0x80);
+                game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
                 ctx->wait = 10;
             }
             if (ctx->wait != 0) {
                 ctx->wait--;
             } else {
-                game_set_flags(game_get_flags() & ~0x80);
-                game_set_flags(game_get_flags() | 0x100);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
+                game_set_flags(game_get_flags() | GAME_FLAG_CAN_CLOSE);
             }
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     case SCRIPT_OP_SCENE:
         cmd = ctx->cmd;
-        if (CB_066c(2) != 0) {
+        if (ARG_B(2) != 0) {
             g->input_guard = 0;
             g->phase = MAP_PHASE_TOP;
             map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
@@ -1998,7 +1993,7 @@ void map_script_step(void)
             g->info_state &= ~1;
             map_base_menu_init();
             g->menu_state &= ~1;
-            if (TestBit(g->flags, 0xB) == 0) {
+            if (TestBit(g->flags, MAPBIT_ENGAGE_BLOCK) == 0) {
                 g->mode = MAPMODE_INTRO;
             }
             evt_start(-1);
@@ -2006,7 +2001,7 @@ void map_script_step(void)
             map_radar_init();
             g->radar_alpha = 0;
             g->radar_flags |= 1;
-            if (TestBit(g->flags, 0xB) == 0) {
+            if (TestBit(g->flags, MAPBIT_ENGAGE_BLOCK) == 0) {
                 g->mode = MAPMODE_PLAY;
                 map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
             }
@@ -2018,83 +2013,83 @@ void map_script_step(void)
     case SCRIPT_OP_ENEMY_SQUAD: {
 
         cmd = ctx->cmd;
-        if (!(game_get_flags() & 0x80)) {
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
             Formation* f;
             ArmySlot* slot;
 
-            f = formation_set(1, CB_066c(3), CB_066c(5), MON_SCRIPT_ID(cmd, 7, CB_066c(7)), MON_SCRIPT_ID(cmd, 0xC, CB_066c(0xC)), MON_SCRIPT_ID(cmd, 0x11, CB_066c(0x11)));
-            slot = army_slot_refresh(1, CB_066c(3), CB_066c(3), 1);
+            f = formation_set(1, ARG_B(3), ARG_B(5), MON_SCRIPT_ID(cmd, 7, ARG_B(7)), MON_SCRIPT_ID(cmd, 0xC, ARG_B(0xC)), MON_SCRIPT_ID(cmd, 0x11, ARG_B(0x11)));
+            slot = army_slot_refresh(1, ARG_B(3), ARG_B(3), 1);
             if (f != NULL && slot != NULL) {
-                g_map_units[MAP_SIDE_ENEMY][CB_066c(3)].flags = 0;
-                g_map_units[MAP_SIDE_ENEMY][CB_066c(3)].data = slot;
-                g_map_units[MAP_SIDE_ENEMY][CB_066c(3)].id = f->marshal;
+                g_map_units[MAP_SIDE_ENEMY][ARG_B(3)].flags = 0;
+                g_map_units[MAP_SIDE_ENEMY][ARG_B(3)].data = slot;
+                g_map_units[MAP_SIDE_ENEMY][ARG_B(3)].id = f->marshal;
                 asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
                     asset_load(1, slot->monster[i].id, monster_card_number(slot->monster[i].id));
                 }
-                model_load(CB_066c(3) + 8, monster_card_number(slot->monster[0].id));
-                marshal_init_level(CB_066c(4), slot->marshal_def, slot->marshal_rec);
-                if (CB_066c(7) == 0xFF) {
-                    CB_066c(7) = MON_SCRIPT_NONE;
+                model_load(ARG_B(3) + 8, monster_card_number(slot->monster[0].id));
+                marshal_init_level(ARG_B(4), slot->marshal_def, slot->marshal_rec);
+                if (ARG_B(7) == 0xFF) {
+                    ARG_B(7) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 
-                    roster_init_from_def(CB_066c(6), slot->monster[0].def, slot->monster[0].roster);
-                    slot->monster[0].roster->skill[0].id = CB_066c(8);
-                    sk = skill_def_get(CB_066c(8));
+                    roster_init_from_def(ARG_B(6), slot->monster[0].def, slot->monster[0].roster);
+                    slot->monster[0].roster->skill[0].id = ARG_B(8);
+                    sk = skill_def_get(ARG_B(8));
                     slot->monster[0].roster->skill[0].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[0].roster->skill[1].id = CB_066c(9);
-                    sk = skill_def_get(CB_066c(9));
+                    slot->monster[0].roster->skill[1].id = ARG_B(9);
+                    sk = skill_def_get(ARG_B(9));
                     slot->monster[0].roster->skill[1].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[0].roster->skill[2].id = CB_066c(0xA);
-                    sk = skill_def_get(CB_066c(0xA));
+                    slot->monster[0].roster->skill[2].id = ARG_B(0xA);
+                    sk = skill_def_get(ARG_B(0xA));
                     slot->monster[0].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
-                if (CB_066c(0xC) == 0xFF) {
-                    CB_066c(0xC) = MON_SCRIPT_NONE;
+                if (ARG_B(0xC) == 0xFF) {
+                    ARG_B(0xC) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 
-                    roster_init_from_def(CB_066c(0xB), slot->monster[1].def, slot->monster[1].roster);
-                    slot->monster[1].roster->skill[0].id = CB_066c(0xD);
-                    sk = skill_def_get(CB_066c(0xD));
+                    roster_init_from_def(ARG_B(0xB), slot->monster[1].def, slot->monster[1].roster);
+                    slot->monster[1].roster->skill[0].id = ARG_B(0xD);
+                    sk = skill_def_get(ARG_B(0xD));
                     slot->monster[1].roster->skill[0].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[1].roster->skill[1].id = CB_066c(0xE);
-                    sk = skill_def_get(CB_066c(0xE));
+                    slot->monster[1].roster->skill[1].id = ARG_B(0xE);
+                    sk = skill_def_get(ARG_B(0xE));
                     slot->monster[1].roster->skill[1].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[1].roster->skill[2].id = CB_066c(0xF);
-                    sk = skill_def_get(CB_066c(0xF));
+                    slot->monster[1].roster->skill[2].id = ARG_B(0xF);
+                    sk = skill_def_get(ARG_B(0xF));
                     slot->monster[1].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
-                if (CB_066c(0x11) == 0xFF) {
-                    CB_066c(0x11) = MON_SCRIPT_NONE;
+                if (ARG_B(0x11) == 0xFF) {
+                    ARG_B(0x11) = MON_SCRIPT_NONE;
                 } else {
                     const SkillDef* sk;
 
-                    roster_init_from_def(CB_066c(0x10), slot->monster[2].def, slot->monster[2].roster);
-                    slot->monster[2].stats.level = CB_066c(0x10);
-                    slot->monster[2].roster->skill[0].id = CB_066c(0x12);
-                    sk = skill_def_get(CB_066c(0x12));
+                    roster_init_from_def(ARG_B(0x10), slot->monster[2].def, slot->monster[2].roster);
+                    slot->monster[2].stats.level = ARG_B(0x10);
+                    slot->monster[2].roster->skill[0].id = ARG_B(0x12);
+                    sk = skill_def_get(ARG_B(0x12));
                     slot->monster[2].roster->skill[0].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[2].roster->skill[1].id = CB_066c(0x13);
-                    sk = skill_def_get(CB_066c(0x13));
+                    slot->monster[2].roster->skill[1].id = ARG_B(0x13);
+                    sk = skill_def_get(ARG_B(0x13));
                     slot->monster[2].roster->skill[1].uses = sk != NULL ? sk->max_uses : 0;
-                    slot->monster[2].roster->skill[2].id = CB_066c(0x14);
-                    sk = skill_def_get(CB_066c(0x14));
+                    slot->monster[2].roster->skill[2].id = ARG_B(0x14);
+                    sk = skill_def_get(ARG_B(0x14));
                     slot->monster[2].roster->skill[2].uses = sk != NULL ? sk->max_uses : 0;
                 }
             }
-            army_slot_refresh(1, CB_066c(3), CB_066c(3), 1);
-            game_set_flags(game_get_flags() | 0x80);
+            army_slot_refresh(1, ARG_B(3), ARG_B(3), 1);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             return;
         }
-        if (dvd_request_find(3, 1) == 0) {
+        if (dvd_request_find(DVD_CAT_ASSET, 1) == 0) {
             ctx->pc++;
             ctx->pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_PLAYER_UNIT: {
@@ -2102,48 +2097,48 @@ void map_script_step(void)
         ArmySlot* slot;
 
         cmd = ctx->cmd;
-        f = formation_get(CB_066c(2), CB_066c(4));
-        if (!(game_get_flags() & 0x80)) {
-            start_unit_give(CB_066c(4));
-            slot = army_slot_refresh(CB_066c(2), CB_066c(3), CB_066c(4), 1);
+        f = formation_get(ARG_B(2), ARG_B(4));
+        if (!(game_get_flags() & GAME_FLAG_WAITING)) {
+            start_unit_give(ARG_B(4));
+            slot = army_slot_refresh(ARG_B(2), ARG_B(3), ARG_B(4), 1);
             if (f != NULL && slot != NULL) {
-                g_map_units[MAP_SIDE_PLAYER][CB_066c(3)].data = slot;
+                g_map_units[MAP_SIDE_PLAYER][ARG_B(3)].data = slot;
                 asset_load(5, f->marshal, f->marshal);
                 for (i = 0; i < 3; i++) {
                     asset_load(1, slot->monster[i].id, monster_card_number(slot->monster[i].id));
                 }
                 for (i = 0; i < 3; i++) {
                     if (slot->monster[i].id != MONSTER_NONE) {
-                        model_load(CB_066c(3), monster_card_number(slot->monster[i].id));
+                        model_load(ARG_B(3), monster_card_number(slot->monster[i].id));
                         break;
                     }
                 }
             }
-            game_set_flags(game_get_flags() | 0x80);
+            game_set_flags(game_get_flags() | GAME_FLAG_WAITING);
             return;
         }
-        if (dvd_request_find(3, 1) == 0 && dvd_request_find(0, 1) == 0) {
+        if (dvd_request_find(DVD_CAT_ASSET, 1) == 0 && dvd_request_find(DVD_CAT_MODEL, 1) == 0) {
             ctx->pc++;
-            game_set_flags(game_get_flags() & ~0x80);
+            game_set_flags(game_get_flags() & ~GAME_FLAG_WAITING);
             return;
         }
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
     case SCRIPT_OP_LOAD_PICTURE:
         cmd = ctx->cmd;
-        if (CB_066c(4) == 0) {
-            u16 id = CW_066c(2);
+        if (ARG_B(4) == 0) {
+            u16 id = ARG_W(2);
             asset_load(5, id, id);
         } else {
-            asset_load(1, CW_066c(2), monster_card_number(CW_066c(2)));
+            asset_load(1, ARG_W(2), monster_card_number(ARG_W(2)));
         }
         ctx->pc++;
         return;
     case SCRIPT_OP_UNIT_ON:
         cmd = ctx->cmd;
-        g_map_units[CB_066c(2)][CB_066c(3)].flags |= 1 << MAPUNIT_ACTIVE;
-        if (CB_066c(2) == 0) {
+        g_map_units[ARG_B(2)][ARG_B(3)].flags |= 1 << MAPUNIT_ACTIVE;
+        if (ARG_B(2) == 0) {
             g->player_units++;
         } else {
             g->enemy_units++;
@@ -2161,34 +2156,34 @@ void map_script_step(void)
         cmd = ctx->cmd;
         found_idx = 0;
         found = 0;
-        id = CSLOT_066c->id;
+        id = ARG_SLOT->id;
         f = formation_get(id >> 4, id & 0xF);
         if (f != NULL) {
-            CU_066c.id = f->marshal;
+            ARG_UNIT.id = f->marshal;
         }
-        if (CB_066c(4) == 0) {
-            if (TestBit(CU_066c.flags, 0)) {
-                CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
-                CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
-                CU_066c.base = CB_066c(5);
-                map_unit_enter_base(CB_066c(2), CB_066c(3));
-                CU_066c.flags &= ~2;
+        if (ARG_B(4) == 0) {
+            if (TestBit(ARG_UNIT.flags, 0)) {
+                ARG_UNIT.move_kind = ARG_SLOT->monster[0].stats.move_kind;
+                ARG_UNIT.speed_class = ARG_SLOT->monster[0].stats.speed;
+                ARG_UNIT.radius = 10.0f * (f32) (u32) ((ARG_SLOT->monster[0].def->size_class >> 4) & 0xF);
+                ARG_UNIT.base = ARG_B(5);
+                map_unit_enter_base(ARG_B(2), ARG_B(3));
+                ARG_UNIT.flags &= ~2;
             } else {
-                CU_066c.flags &= ~1;
-                CU_066c.flags &= ~2;
-                model_set_visible(CB_066c(3) + CB_066c(2) * 8, 0);
-                CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
-                CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
-                CU_066c.x = g_map_units[MAP_SIDE_BASES][CB_066c(5)].x;
-                CU_066c.y = g_map_units[MAP_SIDE_BASES][CB_066c(5)].y;
-                CU_066c.z = g_map_units[MAP_SIDE_BASES][CB_066c(5)].z;
-                if (CU_066c.base != 0xFF) {
-                    for (i = 0; i < NODE_066c(CU_066c.base)->garrison_count; i++) {
-                        MapNode* q = NODE_066c(CU_066c.base);
+                ARG_UNIT.flags &= ~1;
+                ARG_UNIT.flags &= ~2;
+                model_set_visible(ARG_B(3) + ARG_B(2) * 8, 0);
+                ARG_UNIT.move_kind = ARG_SLOT->monster[0].stats.move_kind;
+                ARG_UNIT.speed_class = ARG_SLOT->monster[0].stats.speed;
+                ARG_UNIT.radius = 10.0f * (f32) (u32) ((ARG_SLOT->monster[0].def->size_class >> 4) & 0xF);
+                ARG_UNIT.x = g_map_units[MAP_SIDE_BASES][ARG_B(5)].x;
+                ARG_UNIT.y = g_map_units[MAP_SIDE_BASES][ARG_B(5)].y;
+                ARG_UNIT.z = g_map_units[MAP_SIDE_BASES][ARG_B(5)].z;
+                if (ARG_UNIT.base != 0xFF) {
+                    for (i = 0; i < ARG_NODE(ARG_UNIT.base)->garrison_count; i++) {
+                        MapNode* q = ARG_NODE(ARG_UNIT.base);
 
-                        if (q->garrison[i] == CB_066c(3)) {
+                        if (q->garrison[i] == ARG_B(3)) {
                             found_idx = i;
                             found = 1;
                         }
@@ -2196,41 +2191,41 @@ void map_script_step(void)
                             q->garrison[i] = q->garrison[i + 1];
                         }
                         if (i == 7) {
-                            MapNode* m = NODE_066c(CU_066c.base);
+                            MapNode* m = ARG_NODE(ARG_UNIT.base);
                             m->garrison[i] = 0xFF;
                         }
                     }
-                    NODE_066c(CU_066c.base)->garrison_count--;
+                    ARG_NODE(ARG_UNIT.base)->garrison_count--;
                 }
-                CU_066c.base = CB_066c(5);
-                n = NODE_066c(CU_066c.base);
-                n->garrison[NODE_066c(CU_066c.base)->garrison_count] = CB_066c(3);
-                NODE_066c(CU_066c.base)->garrison_count++;
+                ARG_UNIT.base = ARG_B(5);
+                n = ARG_NODE(ARG_UNIT.base);
+                n->garrison[ARG_NODE(ARG_UNIT.base)->garrison_count] = ARG_B(3);
+                ARG_NODE(ARG_UNIT.base)->garrison_count++;
             }
         } else {
-            if (TestBit(CU_066c.flags, 0) == 0) {
-                CU_066c.flags |= 1;
-                CU_066c.flags &= ~2;
-                model_play_set(CB_066c(3) + CB_066c(2) * 8, 0);
-                model_set_default_set(CB_066c(3) + CB_066c(2) * 8, 0);
-                CU_066c.x = (f32) CS_066c(6);
-                CU_066c.z = (f32) CS_066c(8);
-                CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
-                CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
-                CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
-                CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
-                CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
-                CU_066c.flags |= 1 << MAPUNIT_REAIM;
-                CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
-                CU_066c.y = CU_066c.y + CU_066c.y_offset;
-                model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
-                model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
-                if (CU_066c.base != 0xFF) {
-                    for (i = 0; i < NODE_066c(CU_066c.base)->garrison_count; i++) {
-                        MapNode* q = NODE_066c(CU_066c.base);
+            if (TestBit(ARG_UNIT.flags, 0) == 0) {
+                ARG_UNIT.flags |= 1;
+                ARG_UNIT.flags &= ~2;
+                model_play_set(ARG_B(3) + ARG_B(2) * 8, 0);
+                model_set_default_set(ARG_B(3) + ARG_B(2) * 8, 0);
+                ARG_UNIT.x = (f32) ARG_S(6);
+                ARG_UNIT.z = (f32) ARG_S(8);
+                ARG_UNIT.move_kind = ARG_SLOT->monster[0].stats.move_kind;
+                ARG_UNIT.speed_class = ARG_SLOT->monster[0].stats.speed;
+                ARG_UNIT.radius = 10.0f * (f32) (u32) ((ARG_SLOT->monster[0].def->size_class >> 4) & 0xF);
+                ARG_UNIT.target_x = g_map_units[ARG_B(0xA)][ARG_B(0xB)].x;
+                ARG_UNIT.target_y = g_map_units[ARG_B(0xA)][ARG_B(0xB)].y;
+                ARG_UNIT.target_z = g_map_units[ARG_B(0xA)][ARG_B(0xB)].z;
+                ARG_UNIT.flags |= 1 << MAPUNIT_REAIM;
+                ARG_UNIT.terrain = map_terrain_at((Vec*) &ARG_UNIT.x);
+                ARG_UNIT.y = ARG_UNIT.y + ARG_UNIT.y_offset;
+                model_set_pos(ARG_B(3) + ARG_B(2) * 8, (Vec*) &ARG_UNIT.x);
+                model_set_visible(ARG_B(3) + ARG_B(2) * 8, 1);
+                if (ARG_UNIT.base != 0xFF) {
+                    for (i = 0; i < ARG_NODE(ARG_UNIT.base)->garrison_count; i++) {
+                        MapNode* q = ARG_NODE(ARG_UNIT.base);
 
-                        if (q->garrison[i] == CB_066c(3)) {
+                        if (q->garrison[i] == ARG_B(3)) {
                             found_idx = i;
                             found = 1;
                         }
@@ -2238,59 +2233,59 @@ void map_script_step(void)
                             q->garrison[i] = q->garrison[i + 1];
                         }
                         if (i == 7) {
-                            MapNode* m = NODE_066c(CU_066c.base);
+                            MapNode* m = ARG_NODE(ARG_UNIT.base);
                             m->garrison[i] = 0xFF;
                         }
                     }
-                    NODE_066c(CU_066c.base)->garrison_count--;
+                    ARG_NODE(ARG_UNIT.base)->garrison_count--;
                 }
-                CU_066c.base = 0xFF;
+                ARG_UNIT.base = 0xFF;
             } else {
-                CU_066c.flags = CU_066c.flags | 1;
-                CU_066c.x = (f32) CS_066c(6);
-                CU_066c.z = (f32) CS_066c(8);
-                CU_066c.move_kind = CSLOT_066c->monster[0].stats.move_kind;
-                CU_066c.speed_class = CSLOT_066c->monster[0].stats.speed;
-                CU_066c.radius = 10.0f * (f32) (u32) ((CSLOT_066c->monster[0].def->size_class >> 4) & 0xF);
-                CU_066c.target_x = g_map_units[CB_066c(0xA)][CB_066c(0xB)].x;
-                CU_066c.target_y = g_map_units[CB_066c(0xA)][CB_066c(0xB)].y;
-                CU_066c.target_z = g_map_units[CB_066c(0xA)][CB_066c(0xB)].z;
-                CU_066c.flags |= 1 << MAPUNIT_REAIM;
-                CU_066c.terrain = map_terrain_at((Vec*) &CU_066c.x);
-                CU_066c.y = CU_066c.y + CU_066c.y_offset;
-                model_set_pos(CB_066c(3) + CB_066c(2) * 8, (Vec*) &CU_066c.x);
-                model_set_visible(CB_066c(3) + CB_066c(2) * 8, 1);
+                ARG_UNIT.flags = ARG_UNIT.flags | 1;
+                ARG_UNIT.x = (f32) ARG_S(6);
+                ARG_UNIT.z = (f32) ARG_S(8);
+                ARG_UNIT.move_kind = ARG_SLOT->monster[0].stats.move_kind;
+                ARG_UNIT.speed_class = ARG_SLOT->monster[0].stats.speed;
+                ARG_UNIT.radius = 10.0f * (f32) (u32) ((ARG_SLOT->monster[0].def->size_class >> 4) & 0xF);
+                ARG_UNIT.target_x = g_map_units[ARG_B(0xA)][ARG_B(0xB)].x;
+                ARG_UNIT.target_y = g_map_units[ARG_B(0xA)][ARG_B(0xB)].y;
+                ARG_UNIT.target_z = g_map_units[ARG_B(0xA)][ARG_B(0xB)].z;
+                ARG_UNIT.flags |= 1 << MAPUNIT_REAIM;
+                ARG_UNIT.terrain = map_terrain_at((Vec*) &ARG_UNIT.x);
+                ARG_UNIT.y = ARG_UNIT.y + ARG_UNIT.y_offset;
+                model_set_pos(ARG_B(3) + ARG_B(2) * 8, (Vec*) &ARG_UNIT.x);
+                model_set_visible(ARG_B(3) + ARG_B(2) * 8, 1);
             }
         }
-        CU_066c.ring_flags = 0;
-        CU_066c.ring_draw_count = 0;
-        CU_066c.ring_width = 0x24;
-        CU_066c.ring_blend = 0;
-        CU_066c.ring_color = col[CB_066c(2)];
-        CU_066c.ring_radius = CU_066c.radius;
+        ARG_UNIT.ring_flags = 0;
+        ARG_UNIT.ring_draw_count = 0;
+        ARG_UNIT.ring_width = 0x24;
+        ARG_UNIT.ring_blend = 0;
+        ARG_UNIT.ring_color = col[ARG_B(2)];
+        ARG_UNIT.ring_radius = ARG_UNIT.radius;
         /* The ring loop counts with op (dead after the dispatch), and the angle is written at both uses as in range_ring_init. */
         for (op = 0; op < 0x20; op++) {
-            CU_066c.ring[op].x = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f));
-            CU_066c.ring[op].z = CU_066c.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f) + 0x4000);
-            CU_066c.ring[op].y = 0.0f;
+            ARG_UNIT.ring[op].x = ARG_UNIT.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f));
+            ARG_UNIT.ring[op].z = ARG_UNIT.ring_radius * math_sin((s32) (32768.0f * (0.2026834f * (f32) op) / 3.1415927f) + 0x4000);
+            ARG_UNIT.ring[op].y = 0.0f;
         }
-        CU_066c.ring_pulse = 0.5f;
+        ARG_UNIT.ring_pulse = 0.5f;
         ctx->pc++;
         return;
     }
     case SCRIPT_OP_UNIT_REMOVE:
         cmd = ctx->cmd;
-        CU_066c.flags = 0;
-        CU_066c.data = NULL;
-        CU_066c.id = 0;
-        CU_066c.x = 0.0f;
-        CU_066c.y = 0.0f;
-        CU_066c.z = 0.0f;
-        CU_066c.target_x = 0.0f;
-        CU_066c.target_y = 0.0f;
-        CU_066c.target_z = 0.0f;
-        model_set_visible(CB_066c(3) + CB_066c(2) * 8, 0);
-        if (CB_066c(2) == 0) {
+        ARG_UNIT.flags = 0;
+        ARG_UNIT.data = NULL;
+        ARG_UNIT.id = 0;
+        ARG_UNIT.x = 0.0f;
+        ARG_UNIT.y = 0.0f;
+        ARG_UNIT.z = 0.0f;
+        ARG_UNIT.target_x = 0.0f;
+        ARG_UNIT.target_y = 0.0f;
+        ARG_UNIT.target_z = 0.0f;
+        model_set_visible(ARG_B(3) + ARG_B(2) * 8, 0);
+        if (ARG_B(2) == 0) {
             g->player_units--;
         } else {
             g->enemy_units--;
@@ -2299,24 +2294,24 @@ void map_script_step(void)
         return;
     case SCRIPT_OP_ENEMY_AI:
         cmd = ctx->cmd;
-        g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_kind = CB_066c(3);
-        g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_state = CB_066c(4);
-        g_map_units[MAP_SIDE_ENEMY][CB_066c(2)].ai_target = CB_066c(5);
+        g_map_units[MAP_SIDE_ENEMY][ARG_B(2)].ai_kind = ARG_B(3);
+        g_map_units[MAP_SIDE_ENEMY][ARG_B(2)].ai_state = ARG_B(4);
+        g_map_units[MAP_SIDE_ENEMY][ARG_B(2)].ai_target = ARG_B(5);
         ctx->pc++;
         return;
     /* Conditions: most call target w2 when true and w4 when false; 0 steps on, 0xFFFF returns. */
     case SCRIPT_COND_MIDNIGHT:
         cmd = ctx->cmd;
         if (g->hour == 0 && g->minute == 0 && g->second == 0) {
-            if (CW_066c(2) != 0) {
-                map_script_call(CW_066c(2));
+            if (ARG_W(2) != 0) {
+                map_script_call(ARG_W(2));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(4) != 0) {
-            map_script_call(CW_066c(4));
+        if (ARG_W(4) != 0) {
+            map_script_call(ARG_W(4));
             return;
         }
         ctx->pc++;
@@ -2324,64 +2319,64 @@ void map_script_step(void)
     case SCRIPT_COND_TIME_UP:
         cmd = ctx->cmd;
         if (g->day == g->end_day && g->hour == g->end_hour && g->minute == g->end_minute) {
-            if (CW_066c(2) != 0) {
-                map_script_call(CW_066c(2));
+            if (ARG_W(2) != 0) {
+                map_script_call(ARG_W(2));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(4) != 0) {
-            map_script_call(CW_066c(4));
+        if (ARG_W(4) != 0) {
+            map_script_call(ARG_W(4));
             return;
         }
         ctx->pc++;
         return;
     case SCRIPT_COND_BASE_OWNER:
         cmd = ctx->cmd;
-        if (NODE_066c(CB_066c(2))->owner == CB_066c(3)) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (ARG_NODE(ARG_B(2))->owner == ARG_B(3)) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
         return;
     case SCRIPT_COND_ENGAGE_AT_BASE:
         cmd = ctx->cmd;
-        if (g->mode == MAPMODE_ENGAGE && g->sel_node == CB_066c(6)) {
-            if (CW_066c(2) != 0) {
-                g->flags |= 0x800;
-                map_script_call(CW_066c(2));
+        if (g->mode == MAPMODE_ENGAGE && g->sel_node == ARG_B(6)) {
+            if (ARG_W(2) != 0) {
+                g->flags |= MAPFLAG_ENGAGE_BLOCK;
+                map_script_call(ARG_W(2));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(4) != 0) {
-            map_script_call(CW_066c(4));
+        if (ARG_W(4) != 0) {
+            map_script_call(ARG_W(4));
             return;
         }
         ctx->pc++;
         return;
     case SCRIPT_COND_FLAG_EQ:
         cmd = ctx->cmd;
-        if (ctx->flag[CB_066c(2)] == CB_066c(3)) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (ctx->flag[ARG_B(2)] == ARG_B(3)) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
@@ -2394,18 +2389,18 @@ void map_script_step(void)
 
             id = ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][g->sel_player].data)->id;
             f = formation_get(id >> 4, id & 0xF);
-            if (f != NULL && (f->marshal == CB_066c(3) || CB_066c(3) == 0xFF) && (g->sel_enemy == CB_066c(5) || CB_066c(5) == 0xFF)) {
-                if (CW_066c(6) != 0) {
-                    g->flags |= 0x800;
-                    map_script_call(CW_066c(6));
+            if (f != NULL && (f->marshal == ARG_B(3) || ARG_B(3) == 0xFF) && (g->sel_enemy == ARG_B(5) || ARG_B(5) == 0xFF)) {
+                if (ARG_W(6) != 0) {
+                    g->flags |= MAPFLAG_ENGAGE_BLOCK;
+                    map_script_call(ARG_W(6));
                     return;
                 }
                 ctx->pc++;
                 return;
             }
         }
-        if (CW_066c(8) != 0) {
-            map_script_call(CW_066c(8));
+        if (ARG_W(8) != 0) {
+            map_script_call(ARG_W(8));
             return;
         }
         ctx->pc++;
@@ -2416,8 +2411,8 @@ void map_script_step(void)
         int j;
 
         cmd = ctx->cmd;
-        p.x = (f32) CS_066c(2);
-        p.z = (f32) CS_066c(4);
+        p.x = (f32) ARG_S(2);
+        p.z = (f32) ARG_S(4);
         map_terrain_at(&p);
         for (s = 0; s < 2; s++) {
             for (j = 0; j < 8; j++) {
@@ -2427,11 +2422,11 @@ void map_script_step(void)
 
                     id = ((ArmySlot*) g_map_units[s][j].data)->id;
                     f = formation_get(id >> 4, id & 0xF);
-                    if (f != NULL && s == CB_066c(8) && (CB_066c(9) == 0xFF || CB_066c(9) == f->marshal)) {
-                        f32 reach = (f32) CW_066c(6) + g_map_units[s][j].radius;
+                    if (f != NULL && s == ARG_B(8) && (ARG_B(9) == 0xFF || ARG_B(9) == f->marshal)) {
+                        f32 reach = (f32) ARG_W(6) + g_map_units[s][j].radius;
                         if (vec_distance((Vec*) &g_map_units[s][j].x, &p) <= reach) {
-                            if (CW_066c(0xA) != 0) {
-                                map_script_call(CW_066c(0xA));
+                            if (ARG_W(0xA) != 0) {
+                                map_script_call(ARG_W(0xA));
                                 return;
                             }
                             ctx->pc++;
@@ -2440,8 +2435,8 @@ void map_script_step(void)
                 }
             }
         }
-        if (CW_066c(0xC) != 0) {
-            map_script_call(CW_066c(0xC));
+        if (ARG_W(0xC) != 0) {
+            map_script_call(ARG_W(0xC));
             return;
         }
         ctx->pc++;
@@ -2451,19 +2446,19 @@ void map_script_step(void)
         MapNode* n;
 
         cmd = ctx->cmd;
-        n = NODE_066c(CB_066c(4));
-        if (n->owner == CB_066c(2)
-            && (n->garrison[0] == CB_066c(3) || n->garrison[1] == CB_066c(3) || n->garrison[2] == CB_066c(3) || n->garrison[3] == CB_066c(3)
-                || n->garrison[4] == CB_066c(3) || n->garrison[5] == CB_066c(3) || n->garrison[6] == CB_066c(3) || n->garrison[7] == CB_066c(3))) {
-            if (CW_066c(6) != 0) {
-                map_script_call(CW_066c(6));
+        n = ARG_NODE(ARG_B(4));
+        if (n->owner == ARG_B(2)
+            && (n->garrison[0] == ARG_B(3) || n->garrison[1] == ARG_B(3) || n->garrison[2] == ARG_B(3) || n->garrison[3] == ARG_B(3)
+                || n->garrison[4] == ARG_B(3) || n->garrison[5] == ARG_B(3) || n->garrison[6] == ARG_B(3) || n->garrison[7] == ARG_B(3))) {
+            if (ARG_W(6) != 0) {
+                map_script_call(ARG_W(6));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(8) != 0) {
-            map_script_call(CW_066c(8));
+        if (ARG_W(8) != 0) {
+            map_script_call(ARG_W(8));
             return;
         }
         ctx->pc++;
@@ -2474,24 +2469,24 @@ void map_script_step(void)
 
         cmd = ctx->cmd;
         for (i = 0; i < g->node_count; i++) {
-            if (NODE_066c(i)->owner == MAP_OWNER_PLAYER) {
+            if (ARG_NODE(i)->owner == MAP_OWNER_PLAYER) {
                 counts[0]++;
-            } else if (NODE_066c(i)->owner == MAP_OWNER_ENEMY) {
+            } else if (ARG_NODE(i)->owner == MAP_OWNER_ENEMY) {
                 counts[1]++;
-            } else if (NODE_066c(i)->owner == MAP_OWNER_NEUTRAL) {
+            } else if (ARG_NODE(i)->owner == MAP_OWNER_NEUTRAL) {
                 counts[2]++;
             }
         }
-        if (CB_066c(3) == counts[CB_066c(2)]) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (ARG_B(3) == counts[ARG_B(2)]) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
@@ -2499,48 +2494,48 @@ void map_script_step(void)
     }
     case SCRIPT_COND_CLOCK:
         cmd = ctx->cmd;
-        if ((CB_066c(2) == 0xF || CB_066c(2) == g->day) && CB_066c(3) == g->hour && CB_066c(4) == g->minute) {
-            if (CW_066c(6) != 0) {
-                map_script_call(CW_066c(6));
+        if ((ARG_B(2) == 0xF || ARG_B(2) == g->day) && ARG_B(3) == g->hour && ARG_B(4) == g->minute) {
+            if (ARG_W(6) != 0) {
+                map_script_call(ARG_W(6));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(8) != 0) {
-            map_script_call(CW_066c(8));
+        if (ARG_W(8) != 0) {
+            map_script_call(ARG_W(8));
             return;
         }
         ctx->pc++;
         return;
     case SCRIPT_COND_MARSHAL_UNLOCKED:
         cmd = ctx->cmd;
-        if (marshal_is_unlocked(0, CB_066c(2)) != 0) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (marshal_is_unlocked(0, ARG_B(2)) != 0) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
         return;
     case SCRIPT_COND_MONSTER_OWNED:
         cmd = ctx->cmd;
-        if (monster_is_owned(0, CW_066c(2)) != 0) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (monster_is_owned(0, ARG_W(2)) != 0) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
@@ -2548,39 +2543,39 @@ void map_script_step(void)
     case SCRIPT_COND_UNIT_DEFEATED: {
 
         cmd = ctx->cmd;
-        if (CB_066c(2) == 0) {
+        if (ARG_B(2) == 0) {
             for (i = 0; i < g->player_units; i++) {
                 Formation* f;
                 u8 id;
 
                 id = ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][i].data)->id;
                 f = formation_get(id >> 4, id & 0xF);
-                if (f != NULL && CB_066c(3) == f->marshal && TestBit(g_map_units[CB_066c(2)][i].flags, MAPUNIT_DEFEATED) != 0) {
-                    if (CW_066c(4) != 0) {
-                        map_script_call(CW_066c(4));
+                if (f != NULL && ARG_B(3) == f->marshal && TestBit(g_map_units[ARG_B(2)][i].flags, MAPUNIT_DEFEATED) != 0) {
+                    if (ARG_W(4) != 0) {
+                        map_script_call(ARG_W(4));
                         return;
                     }
                     ctx->pc++;
                     return;
                 }
             }
-            if (CW_066c(6) != 0) {
-                map_script_call(CW_066c(6));
+            if (ARG_W(6) != 0) {
+                map_script_call(ARG_W(6));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (TestBit(g_map_units[CB_066c(2)][CB_066c(3)].flags, MAPUNIT_DEFEATED) != 0) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+        if (TestBit(g_map_units[ARG_B(2)][ARG_B(3)].flags, MAPUNIT_DEFEATED) != 0) {
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(6) != 0) {
-            map_script_call(CW_066c(6));
+        if (ARG_W(6) != 0) {
+            map_script_call(ARG_W(6));
             return;
         }
         ctx->pc++;
@@ -2595,16 +2590,16 @@ void map_script_step(void)
 
             id = ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->id;
             f = formation_get(id >> 4, id & 0xF);
-            if (f != NULL && CW_066c(2) == f->marshal
-                && (CW_066c(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[0].id || CW_066c(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[1].id
-                    || CW_066c(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[2].id)
-                && CW_066c(6) != 0) {
-                map_script_call(CW_066c(6));
+            if (f != NULL && ARG_W(2) == f->marshal
+                && (ARG_W(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[0].id || ARG_W(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[1].id
+                    || ARG_W(4) == ((ArmySlot*) g_map_units[MAP_SIDE_PLAYER][op].data)->monster[2].id)
+                && ARG_W(6) != 0) {
+                map_script_call(ARG_W(6));
                 break;
             }
         }
-        if (CW_066c(8) != 0) {
-            map_script_call(CW_066c(8));
+        if (ARG_W(8) != 0) {
+            map_script_call(ARG_W(8));
             return;
         }
         ctx->pc++;
@@ -2615,15 +2610,15 @@ void map_script_step(void)
         cmd = ctx->cmd;
         if (TestBit(g->cannon_flags, 0xB) != 0) {
             g->cannon_flags &= ~0x800;
-            if (CW_066c(2) != 0) {
-                map_script_call(CW_066c(2));
+            if (ARG_W(2) != 0) {
+                map_script_call(ARG_W(2));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(4) != 0) {
-            map_script_call(CW_066c(4));
+        if (ARG_W(4) != 0) {
+            map_script_call(ARG_W(4));
             return;
         }
         ctx->pc++;
@@ -2631,15 +2626,15 @@ void map_script_step(void)
     case SCRIPT_COND_STORY_CLEARED:
         cmd = ctx->cmd;
         if ((u8) game_get_story_clear() != 0) {
-            if (CW_066c(4) != 0) {
-                map_script_call(CW_066c(4));
+            if (ARG_W(4) != 0) {
+                map_script_call(ARG_W(4));
                 return;
             }
             ctx->pc++;
             return;
         }
-        if (CW_066c(2) != 0) {
-            map_script_call(CW_066c(2));
+        if (ARG_W(2) != 0) {
+            map_script_call(ARG_W(2));
             return;
         }
         ctx->pc++;
@@ -2651,14 +2646,14 @@ void map_script_step(void)
     case SCRIPT_OP_COPY_HP: {
 
         cmd = ctx->cmd;
-        if (g_map_units[CB_066c(2)][CB_066c(3)].data != NULL && g_map_units[CB_066c(4)][CB_066c(5)].data != NULL) {
+        if (g_map_units[ARG_B(2)][ARG_B(3)].data != NULL && g_map_units[ARG_B(4)][ARG_B(5)].data != NULL) {
             for (i = 0; i < 3; i++) {
-                ((ArmySlot*) g_map_units[CB_066c(4)][CB_066c(5)].data)->monster[i].stats.hp =
-                    ((ArmySlot*) g_map_units[CB_066c(2)][CB_066c(3)].data)->monster[i].stats.hp;
-                if (((ArmySlot*) g_map_units[CB_066c(4)][CB_066c(5)].data)->monster[i].stats.hp
-                    > ((ArmySlot*) g_map_units[CB_066c(4)][CB_066c(5)].data)->monster[i].stats.hp_max) {
-                    ((ArmySlot*) g_map_units[CB_066c(4)][CB_066c(5)].data)->monster[i].stats.hp =
-                        ((ArmySlot*) g_map_units[CB_066c(4)][CB_066c(5)].data)->monster[i].stats.hp_max;
+                ((ArmySlot*) g_map_units[ARG_B(4)][ARG_B(5)].data)->monster[i].stats.hp =
+                    ((ArmySlot*) g_map_units[ARG_B(2)][ARG_B(3)].data)->monster[i].stats.hp;
+                if (((ArmySlot*) g_map_units[ARG_B(4)][ARG_B(5)].data)->monster[i].stats.hp
+                    > ((ArmySlot*) g_map_units[ARG_B(4)][ARG_B(5)].data)->monster[i].stats.hp_max) {
+                    ((ArmySlot*) g_map_units[ARG_B(4)][ARG_B(5)].data)->monster[i].stats.hp =
+                        ((ArmySlot*) g_map_units[ARG_B(4)][ARG_B(5)].data)->monster[i].stats.hp_max;
                 }
             }
         }
@@ -2672,17 +2667,15 @@ void map_script_step(void)
         } else {
             ctx->pc++;
         }
-        g->flags &= ~0x800;
-        game_set_flags(game_get_flags() | 0x400);
+        g->flags &= ~MAPFLAG_ENGAGE_BLOCK;
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     /* Unhandled opcodes yield without stepping on. */
     default:
-        game_set_flags(game_get_flags() | 0x400);
+        game_set_flags(game_get_flags() | GAME_FLAG_YIELD);
         return;
     }
 }
-
-/* @@BLOCK_8001CFEC@@ map_script_call and map_input (and their file-scope helpers) go below this line, highest address first. */
 
 /* Script call/return of the map scene's command interpreter (map_script_step): 0xFFFF pops the return stack and resumes there, any other
  * offset pushes the command after the current one and jumps to `target`. */
@@ -3758,15 +3751,15 @@ void map_input(void)
         /* Mode 3: A closes the briefing once the script waits for it (GameData.flags 0x100). */
         case MAPMODE_INTRO:
             PAD_CLEAR_cfec();
-            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, 0)) {
+            if ((game_get_flags() & GAME_FLAG_CAN_CLOSE) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0 && TestBit(g->popup[0].flags, 0)) {
                 g->popup[0].flags |= 0x8000;
-                game_set_flags(game_get_flags() & ~0x100);
+                game_set_flags(game_get_flags() & ~GAME_FLAG_CAN_CLOSE);
                 ctx->pc++;
             }
             goto done_cfec;
         /* Mode 4: A after the results window's frame 80 leaves the map (bit 12); earlier it skips the timer to 80. */
         case MAPMODE_END:
-            if ((game_get_flags() & 0x100) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0) {
+            if ((game_get_flags() & GAME_FLAG_CAN_CLOSE) != 0 && PAD_cfec(1, PAD_BUTTON_A) != 0) {
                 if ((u32) g->popup[0].timer > 0x50) {
                     if (!((g->story == 0 && (g->mission == 6 || g->mission == 9 || g->mission == 0x15))
                           || (g->story == 1 && (g->mission == 2 || (u32) (g->mission - 8) <= 1 || g->mission == 0xF || g->mission == 0x14))
@@ -3774,7 +3767,7 @@ void map_input(void)
                         snd_fade(0x8704, 0x12C, 0, 0x8000);
                         snd_fade(0x8705, 0x12C, 0, 0x8000);
                     }
-                    g->flags |= 0x1000;
+                    g->flags |= MAPFLAG_END_MISSION;
                 } else {
                     g->popup[0].timer = 0x50;
                 }
@@ -3827,10 +3820,10 @@ done_cfec:
         hub_get_script();
         if (PAD_cfec(1, PAD_BUTTON_START) != 0) {
             /* START toggles MapScene.flags bit 1, which no code reads. */
-            if (TestBit(g->flags, 1)) {
-                g->flags &= ~2;
+            if (TestBit(g->flags, MAPBIT_START_TOGGLE)) {
+                g->flags &= ~MAPFLAG_START_TOGGLE;
             } else {
-                g->flags |= 2;
+                g->flags |= MAPFLAG_START_TOGGLE;
             }
         }
         if (PAD_cfec(1, PAD_TRIGGER_Z) != 0) {
@@ -3885,8 +3878,6 @@ done_cfec:
         g_map_pad.analog_r = game_pad_get_analog(0, 3);
     }
 }
-
-/* @@BLOCK_8001B0B4@@ map_draw_menu_panels..map_cam_cycle and their file-scope helpers go below this line, highest address first. */
 
 #include <game/fog.h>
 double fmod(double x, double y);
@@ -4136,21 +4127,21 @@ void map_lights_update(void)
         }
         if (g->hour == g_map_lights[j].time[2] - g_map_lights[j].time[1] && g->minute == 0) {
             g_map_lights[j].rgb_step[0] = ((f32) g_map_light_keys[next][j].rgb[0] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[0])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].rgb_step[1] = ((f32) g_map_light_keys[next][j].rgb[1] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[1])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].rgb_step[2] = ((f32) g_map_light_keys[next][j].rgb[2] - (f32) g_map_light_keys[g_map_lights[j].key][j].rgb[2])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].pos_step[0] = (g_map_light_keys[next][j].pos[0] - g_map_light_keys[g_map_lights[j].key][j].pos[0])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].pos_step[1] = (g_map_light_keys[next][j].pos[1] - g_map_light_keys[g_map_lights[j].key][j].pos[1])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].pos_step[2] = (g_map_light_keys[next][j].pos[2] - g_map_light_keys[g_map_lights[j].key][j].pos[2])
-                                          / (f32) (g_map_lights[j].time[1] * 0x708);
+                                          / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].desc_step[0] = (g_map_light_descs[next].ref_br - g_map_light_descs[g_map_lights[j].key].ref_br)
-                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+                                           / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
             g_map_lights[j].desc_step[1] = (g_map_light_descs[next].ref_dist - g_map_light_descs[g_map_lights[j].key].ref_dist)
-                                           / (f32) (g_map_lights[j].time[1] * 0x708);
+                                           / (f32) (g_map_lights[j].time[1] * MAP_UPDATES_PER_GAME_HOUR);
         }
         g_map_lights[j].rgbf[0] = g_map_lights[j].rgbf[0] + g_map_lights[j].rgb_step[0];
         g_map_lights[j].rgbf[1] = g_map_lights[j].rgbf[1] + g_map_lights[j].rgb_step[1];
@@ -4200,12 +4191,12 @@ void map_fog_update(void)
     }
     if (g->hour == g_map_fog.time[2] - g_map_fog.time[1] && g->minute == 0) {
         g_map_fog.rgb_step[0] = ((f32) g_map_fog_keys[next].rgb[0] - (f32) g_map_fog_keys[g_map_fog.key].rgb[0])
-                                / (f32) (g_map_fog.time[1] * 0x708);
+                                / (f32) (g_map_fog.time[1] * MAP_UPDATES_PER_GAME_HOUR);
         g_map_fog.rgb_step[1] = ((f32) g_map_fog_keys[next].rgb[1] - (f32) g_map_fog_keys[g_map_fog.key].rgb[1])
-                                / (f32) (g_map_fog.time[1] * 0x708);
+                                / (f32) (g_map_fog.time[1] * MAP_UPDATES_PER_GAME_HOUR);
         g_map_fog.rgb_step[2] = ((f32) g_map_fog_keys[next].rgb[2] - (f32) g_map_fog_keys[g_map_fog.key].rgb[2])
-                                / (f32) (g_map_fog.time[1] * 0x708);
-        g_map_fog.end_step = (g_map_fog_keys[next].end - g_map_fog_keys[g_map_fog.key].end) / (f32) (g_map_fog.time[1] * 0x708);
+                                / (f32) (g_map_fog.time[1] * MAP_UPDATES_PER_GAME_HOUR);
+        g_map_fog.end_step = (g_map_fog_keys[next].end - g_map_fog_keys[g_map_fog.key].end) / (f32) (g_map_fog.time[1] * MAP_UPDATES_PER_GAME_HOUR);
     }
     g_map_fog.rgbf[0] = g_map_fog.rgbf[0] + g_map_fog.rgb_step[0];
     g_map_fog.rgbf[1] = g_map_fog.rgbf[1] + g_map_fog.rgb_step[1];
@@ -4445,7 +4436,7 @@ void map_on_script_loaded(void)
     ctx->sp = 0;
     ctx->pc = ctx->entry_b - 3;
     ctx->cmd = (HubCmd*) map_script_cmd(ctx->pc);
-    game_set_flags(game_get_flags() | 1);
+    game_set_flags(game_get_flags() | GAME_FLAG_SCRIPT_STARTED);
     for (k = 0; k < 16; k++) {
         ctx->flag[k] = 0;
     }
@@ -5132,7 +5123,7 @@ void map_units_move(void)
     s32 i;
     int k;
 
-    if (TestBit(g->flags, 0x1F)) {
+    if (TestBit(g->flags, MAPBIT_UNIT_ANIMS)) {
         for (s = 0; s < 2; s++) {
             for (i = 0; i < 8; i++) {
                 if (TestBit(g_map_units[s][i].flags, MAPUNIT_ACTIVE)) {
@@ -5146,7 +5137,7 @@ void map_units_move(void)
                 }
             }
         }
-        g->flags &= 0x7FFFFFFF;
+        g->flags &= ~MAPFLAG_UNIT_ANIMS;
     }
     for (s = 0; s < 3; s++) {
         for (i = 0; i < 8; i++) {
@@ -5463,7 +5454,7 @@ int map_base_event(int kind, int base)
 
     if (kind == 1) {
         snd_play(SE_UI_08);
-        g->flags |= 1;
+        g->flags |= MAPFLAG_ACTIVE;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
@@ -5471,7 +5462,7 @@ int map_base_event(int kind, int base)
         g->popup[1].id[2] = base;
     } else if (!TestBit(g->player_node_mask, base)) {
         snd_play(SE_REWARD);
-        g->flags |= 1;
+        g->flags |= MAPFLAG_ACTIVE;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
@@ -5487,7 +5478,7 @@ int map_base_event(int kind, int base)
         return 1;
     } else {
         snd_play(SE_REWARD);
-        g->flags |= 1;
+        g->flags |= MAPFLAG_ACTIVE;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
         g->popup[1].flags |= 1;
         g->popup[1].flags |= 0x4000;
@@ -5663,7 +5654,7 @@ void map_cannon_update(void)
     f32 range;
     MapNode* nn;
 
-    if (!TestBit(g->flags, 0)) {
+    if (!TestBit(g->flags, MAPBIT_ACTIVE)) {
         for (b = 0; b < g->node_count; b++) {
             for (k = 0; k < 2; k++) {
                 if (node_of(&g_map_units[MAP_SIDE_BASES][b])->facility[k] == 1 || node_of(&g_map_units[MAP_SIDE_BASES][b])->facility[k] == 2) {
@@ -5696,7 +5687,7 @@ void map_cannon_update(void)
                                     g->engage_event = nn->facility[k] - 1;
                                     g->engage_side = 1 - owner;
                                     g->engage_target = i;
-                                    g->flags |= 1;
+                                    g->flags |= MAPFLAG_ACTIVE;
                                     if (owner == MAP_OWNER_ENEMY) {
                                         g->cannon_flags |= 0x800;
                                     }
@@ -5710,7 +5701,7 @@ void map_cannon_update(void)
         }
     }
 done:
-    if (!TestBit(g->popup[1].flags, 0) && TestBit(g->flags, 0)) {
+    if (!TestBit(g->popup[1].flags, 0) && TestBit(g->flags, MAPBIT_ACTIVE)) {
         for (b = 0; b < 8; b++) {
             if (TestBit(g_map_units[MAP_SIDE_BASES][b].flags, MAPUNIT_ACTIVE)) {
                 if (map_sphere_visible((Vec*) &g_map_units[MAP_SIDE_BASES][b].x, g_map_units[MAP_SIDE_BASES][b].radius) != 0) {
@@ -5730,7 +5721,7 @@ done:
             nn = (MapNode*) g_map_units[MAP_SIDE_BASES][g->engage_unit].data;
             nn->timer[g->engage_slot] = 0xE10;
             evt_start(g->engage_event);
-            g->flags |= 0x2000;
+            g->flags |= MAPFLAG_CANNON_LABEL;
             g->engage_state++;
             return;
         case 1: {
@@ -5738,7 +5729,7 @@ done:
             Vec big = { 5.0f, 5.0f, 5.0f };
             if (evt_is_running() == 0) {
                 evt_stop();
-                g->flags |= 0x40000000;
+                g->flags |= MAPFLAG_CLOCK_RESYNC;
                 for (b = 0; b < 8; b++) {
                     if (TestBit(g_map_units[MAP_SIDE_BASES][b].flags, MAPUNIT_ACTIVE)) {
                         model_set_pos(b + 0x1E, (Vec*) &g_map_units[MAP_SIDE_BASES][b].x);
@@ -5788,9 +5779,9 @@ done:
                 map_cam_update();
                 return;
             }
-            g->flags &= ~0x2000;
+            g->flags &= ~MAPFLAG_CANNON_LABEL;
             g->engage_state++;
-            g->flags &= ~1;
+            g->flags &= ~MAPFLAG_ACTIVE;
             break;
         }
     }
@@ -6086,7 +6077,7 @@ void map_pointer_update(void)
     p.z = g->pointer.pos.z;
     g->pointer.terrain = map_terrain_at(&p);
     g->pointer.height = p.y;
-    if (moved != 0 || TestBit(g->flags, 0x18)) {
+    if (moved != 0 || TestBit(g->flags, MAPBIT_CAMERA_MOVE)) {
         map_world_to_screen(&g->pointer.pos, (Vec*) &g->pointer.screen_x);
         if (g->pointer.screen_x > MAP_PTR_X_MAX) {
             g->pointer.screen_x = MAP_PTR_X_MAX;
@@ -6308,7 +6299,7 @@ void map_draw_event_popup(void)
     if (TestBit(g->popup[1].flags, 15) && step_down_u8(&g->popup[1].alpha, 0, 0x10) == 0) {
         g->popup[1].flags &= ~0x8000;
         g->popup[1].flags &= ~1;
-        g->flags &= ~1;
+        g->flags &= ~MAPFLAG_ACTIVE;
         map_menu_panels[1 - map_menu_panel_cur].flags |= 0x80000000;
     }
     if (g->popup[1].mode < 2) {
@@ -9829,7 +9820,7 @@ int map_engage_step(void)
         }
         vec_step_toward((Vec*) &g_map_camera.focus[0], (Vec*) &g->battle_pos[0], (s32*) &g_map_camera.timer);
         if (g->engage_frame == 0x5A) {
-            g->flags |= 0x400;
+            g->flags |= MAPFLAG_BATTLE_NEXT;
         }
         /* Frame 110, back from the battle: a unit whose three monsters are beaten leaves its base (an emptied base changes owner) and
          * waits to respawn. */
@@ -10005,7 +9996,7 @@ int map_engage_step(void)
             g->engage_frame = 0;
             return 1;
         }
-        if (TestBit(g->flags, 11) == 0) {
+        if (TestBit(g->flags, MAPBIT_ENGAGE_BLOCK) == 0) {
             g->engage_frame++;
         }
     }

@@ -89,7 +89,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
             }
         }
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = lpos_tpl;
         if (w->light_mode == 1) {
@@ -117,7 +117,7 @@ static void fx_b7_a_update(FxWaveCtl* ctl, s32 cmd, FxB7AWork* w)
     }
     w->frame++;
     if (fin == 1) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

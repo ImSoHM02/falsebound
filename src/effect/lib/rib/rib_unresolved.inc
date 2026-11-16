@@ -61,7 +61,7 @@ s32 _unresolved(FxRibMainWork* w, s32 cmd)
     if (w->ctl.frame >= RIB_ORB_START && o->mode < 0x10000) {
         fx_orbs_step((FxOrbView*)&w->ctl, cmd, o);
     }
-    if (w->ctl.frame >= RIB_START && r->stage < 0x10000) {
+    if (w->ctl.frame >= RIB_START && r->stage < FX_STAGE_DONE) {
         RIB_STEP(&w->ctl, cmd, r);
     }
     if (w->ctl.frame >= RIB_ORB_END && o->mode < 0xFFFF) {
@@ -70,11 +70,11 @@ s32 _unresolved(FxRibMainWork* w, s32 cmd)
     if (w->ctl.frame >= RIB_S5 && r->stage < 5) {
         r->stage = 5;
     }
-    if (w->ctl.frame >= RIB_END && r->stage < 0xFFFF) {
-        r->stage = 0xFFFF;
+    if (w->ctl.frame >= RIB_END && r->stage < FX_STAGE_END) {
+        r->stage = FX_STAGE_END;
     }
-    if (r->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (r->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -82,10 +82,10 @@ s32 _unresolved(FxRibMainWork* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

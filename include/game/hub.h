@@ -43,9 +43,14 @@
 #define HUBWIN_OPEN_SOUND 0x00000002 /* bit 1: options window opened, snapshot the settings */
 #define HUBWIN_CANCEL_SOUND 0x00000004 /* bit 2: options window cancelled, restore the settings */
 
+/* Bits of HubFade.flags (also MapScene.fade_flags). */
+#define FADE_ACTIVE 0x00000001 /* bit 0: the overlay is drawn */
+#define FADE_IN     0x00004000 /* bit 14: alpha counts down to 0, then bits 14 and 0 clear */
+#define FADE_OUT    0x00008000 /* bit 15: alpha counts up to 0x80, then bit 15 clears */
+
 /* Full-screen fade overlay drawn by hud_draw_fade. */
 typedef struct HubFade {
-    /* 0x00 */ u32 flags; /* bit 0 active, bit 14 fading in (alpha counts down), bit 15 fading out (counts up) */
+    /* 0x00 */ u32 flags; /* FADE_* */
     /* 0x04 */ u32 unk4;
     /* 0x08 */ u8 rgb[3]; /* colour */
     /* 0x0B */ u8 alpha;  /* current alpha 0..0x80 */

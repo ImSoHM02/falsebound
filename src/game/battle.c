@@ -992,7 +992,7 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                 if (def->trait[i].req_level != 0 && def->trait[i].req_level <= st->level) {
                     switch (def->trait[i].kind) {
                     case 1:
-                        battle_apply_status(bm, 0, def->trait[i].value);
+                        battle_apply_status(bm, BATTLE_STATUS_REGEN, def->trait[i].value);
                         break;
                     case 2:
                         bm->f2C.immune = 1;
@@ -1314,7 +1314,7 @@ void battle_update(void)
     /* The intro waits for the loads, every living monster's sound group and the models' fade-in. */
     if (b->fl.wait_load) {
         if (!b->fl.go_pending) {
-            if (dvd_request_find(0, 1) != NULL) {
+            if (dvd_request_find(DVD_CAT_MODEL, 1) != NULL) {
                 return;
             }
             b->fl.go_pending = 1;
@@ -1609,8 +1609,8 @@ void battle_turn_step(s32 side, s32 mon)
     BattleSide* bs = &b->side[side];
     BattleMonster* bm = &bs->monster[mon];
     s32 ai = battle_side_is_cpu(side);
-    u32 pressed = game_pad_query(BATTLE_PAD(side), 1, -1);
-    u32 rep = game_pad_query(BATTLE_PAD(side), 2, -1);
+    u32 pressed = game_pad_query(BATTLE_PAD(side), PAD_Q_TRIGGER, -1);
+    u32 rep = game_pad_query(BATTLE_PAD(side), PAD_Q_REPEAT, -1);
     const MonsterDef* def;
     MonsterStats* st;
     BattleMenuEntry* e;
@@ -3253,7 +3253,7 @@ void battle_ai_choose(s32 side, s32 mon)
 {
     BattleState* b = &g_battle;
 
-    if (battle_mon_status_mask(side, mon) & 0x40) {
+    if (battle_mon_status_mask(side, mon) & (1 << BATTLE_STATUS_CONFUSION)) {
         if (battle_ai_attack(side, mon) == 0) {
             goto set_phase;
         }
@@ -3729,7 +3729,7 @@ s32 battle_mask_filter_stat(s32 mask, s32 mode, s32 op, s32 ref)
         while (battle_mask_pop(&m, &side, &mon) != 0) {
             if (battle_mon_is_alive(side, mon) != 0) {
                 st = battle_mon_status_mask(side, mon);
-                for (i = 0; i < 8; i++) {
+                for (i = 0; i < BATTLE_STATUS_COUNT; i++) {
                     if ((st & (1 << i)) && battle_compare(op, i, ref) != 0) {
                         result |= (1 << mon) << (side * 8);
                     }
@@ -4775,7 +4775,7 @@ loop:
                 b->order[b->order_pos] |= 0x80;
                 battle_statuses_tick(side, mon);
                 battle_mon_clear_guard(side, mon);
-                if (battle_mon_can_act(side, mon) != 0 && !(battle_mon_status_mask(side, mon) & 0x20)) {
+                if (battle_mon_can_act(side, mon) != 0 && !(battle_mon_status_mask(side, mon) & (1 << BATTLE_STATUS_PARALYZE))) {
                     return (1 << mon) << (side * 8);
                 }
             } else {
@@ -4851,28 +4851,28 @@ void battle_statuses_tick(s32 side, s32 mon)
     slot = battle_mon_model_slot(side, mon);
     if (g_battle.phase < BATTLE_PHASE_RESULT && am->slot != NULL) {
         if (am->sa.timer0 != 0) {
-            battle_status_tick(slot, am, 0);
+            battle_status_tick(slot, am, BATTLE_STATUS_REGEN);
         }
         if (am->sa.s1) {
-            battle_status_tick(slot, am, 1);
+            battle_status_tick(slot, am, BATTLE_STATUS_WEAKEN);
         }
         if (am->sa.s2) {
-            battle_status_tick(slot, am, 2);
+            battle_status_tick(slot, am, BATTLE_STATUS_COUNTER);
         }
         if (am->sa.s3) {
-            battle_status_tick(slot, am, 3);
+            battle_status_tick(slot, am, BATTLE_STATUS_HALF_DAMAGE);
         }
         if (am->sb.timer4 != 0) {
-            battle_status_tick(slot, am, 4);
+            battle_status_tick(slot, am, BATTLE_STATUS_POISON);
         }
         if (am->sb.s5) {
-            battle_status_tick(slot, am, 5);
+            battle_status_tick(slot, am, BATTLE_STATUS_PARALYZE);
         }
         if (am->sb.s6) {
-            battle_status_tick(slot, am, 6);
+            battle_status_tick(slot, am, BATTLE_STATUS_CONFUSION);
         }
         if (am->sb.s7) {
-            battle_status_tick(slot, am, 7);
+            battle_status_tick(slot, am, BATTLE_STATUS_BLIND);
         }
     }
 }
@@ -4883,13 +4883,13 @@ void battle_statuses_tick(s32 side, s32 mon)
 s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
 {
     /* Per status 0..7: base recovery chance term (statuses 0..3 add it directly, 4..7 scale it by MonsterStats.luck). */
-    static const u8 chance_tbl[8] = { 0, 0, 0, 0, 10, 20, 5, 20 };
+    static const u8 chance_tbl[BATTLE_STATUS_COUNT] = { 0, 0, 0, 0, 10, 20, 5, 20 };
     MonsterStats* as = &m->slot->stats;
     s32 recovered = 0;
     s32 chance;
 
     chance = m->status_word[which] * 0x28;
-    if (which < 4) {
+    if (which < BATTLE_STATUS_POISON) {
         chance += chance_tbl[which];
     } else {
         chance += chance_tbl[which] * as->luck;
@@ -4901,7 +4901,7 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
         m->status_word[which] = m->status_word[which] + 1;
     }
     switch (which) {
-    case 0:
+    case BATTLE_STATUS_REGEN:
         if (recovered != 0) {
             m->sa.timer0 = 0;
         } else {
@@ -4916,22 +4916,22 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
             as->hp = EFFECT_MIN(as->hp + dmg, (s32) as->hp_max);
         }
         break;
-    case 1:
+    case BATTLE_STATUS_WEAKEN:
         if (recovered != 0) {
             m->sa.s1 = 0;
         }
         break;
-    case 2:
+    case BATTLE_STATUS_COUNTER:
         if (recovered != 0) {
             m->sa.s2 = 0;
         }
         break;
-    case 3:
+    case BATTLE_STATUS_HALF_DAMAGE:
         if (recovered != 0) {
             m->sa.s3 = 0;
         }
         break;
-    case 4:
+    case BATTLE_STATUS_POISON:
         if (recovered != 0) {
             m->sb.timer4 = 0;
         } else {
@@ -4948,17 +4948,17 @@ s32 battle_status_tick(s32 slot, BattleMonster* m, s32 which)
             as->hp = EFFECT_MAX0(base);
         }
         break;
-    case 5:
+    case BATTLE_STATUS_PARALYZE:
         if (recovered != 0) {
             m->sb.s5 = 0;
         }
         break;
-    case 6:
+    case BATTLE_STATUS_CONFUSION:
         if (recovered != 0) {
             m->sb.s6 = 0;
         }
         break;
-    case 7:
+    case BATTLE_STATUS_BLIND:
         if (recovered != 0) {
             m->sb.s7 = 0;
         }
@@ -4977,48 +4977,48 @@ s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
     if (m == NULL || m->slot == NULL) {
         return 0;
     }
-    if (which < 0 || which >= 8) {
-        for (i = 0; i < 8; i++) {
+    if (which < 0 || which >= BATTLE_STATUS_COUNT) {
+        for (i = 0; i < BATTLE_STATUS_COUNT; i++) {
             r += battle_apply_status(m, i, value);
         }
         return r;
     }
     switch (which) {
-    case 0:
+    case BATTLE_STATUS_REGEN:
         m->sa.timer0 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
         r = 1;
         break;
-    case 1:
+    case BATTLE_STATUS_WEAKEN:
         r = 1;
         m->sa.s1 = value != 0;
         break;
-    case 2:
+    case BATTLE_STATUS_COUNTER:
         r = 1;
         m->sa.s2 = value != 0;
         break;
-    case 3:
+    case BATTLE_STATUS_HALF_DAMAGE:
         r = 1;
         m->sa.s3 = value != 0;
         break;
-    case 4:
+    case BATTLE_STATUS_POISON:
         if (!m->f2C.immune) {
             m->sb.timer4 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
             r = 1;
         }
         break;
-    case 5:
+    case BATTLE_STATUS_PARALYZE:
         if (!m->f2C.immune) {
             r = 1;
             m->sb.s5 = value != 0;
         }
         break;
-    case 6:
+    case BATTLE_STATUS_CONFUSION:
         if (!m->f2C.immune) {
             r = 1;
             m->sb.s6 = value != 0;
         }
         break;
-    case 7:
+    case BATTLE_STATUS_BLIND:
         if (!m->f2C.immune) {
             r = 1;
             m->sb.s7 = value != 0;
@@ -5043,28 +5043,28 @@ s32 battle_mon_status_mask(s32 side, s32 mon)
         return 0;
     }
     if (am->sa.timer0) {
-        r |= 1;
+        r |= 1 << BATTLE_STATUS_REGEN;
     }
     if (am->sa.s1) {
-        r |= 2;
+        r |= 1 << BATTLE_STATUS_WEAKEN;
     }
     if (am->sa.s2) {
-        r |= 4;
+        r |= 1 << BATTLE_STATUS_COUNTER;
     }
     if (am->sa.s3) {
-        r |= 8;
+        r |= 1 << BATTLE_STATUS_HALF_DAMAGE;
     }
     if (am->sb.timer4) {
-        r |= 0x10;
+        r |= 1 << BATTLE_STATUS_POISON;
     }
     if (am->sb.s5) {
-        r |= 0x20;
+        r |= 1 << BATTLE_STATUS_PARALYZE;
     }
     if (am->sb.s6) {
-        r |= 0x40;
+        r |= 1 << BATTLE_STATUS_CONFUSION;
     }
     if (am->sb.s7) {
-        r |= 0x80;
+        r |= 1 << BATTLE_STATUS_BLIND;
     }
     return r;
 }
@@ -6296,7 +6296,7 @@ void battle_fx_revive_plain(s32 side, s32 mon, int tside, s32 tmon)
     roster = o->roster;
     heal = (u32) st->hp_max >> 1;
     if (st->hp == 0) {
-        battle_apply_status(tm, 8, 0);
+        battle_apply_status(tm, BATTLE_STATUS_ALL, 0);
         battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
         stats_compute(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
         st->hp = EFFECT_MIN((s32) heal, st->hp_max);
@@ -6467,7 +6467,7 @@ void battle_fx_heal(s32 side, s32 mon, s32 tside, s32 tmon)
     battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
     o->hp = EFFECT_MIN(o->hp + heal, o->hp_max);
     if (sk->sub_effect != 0) {
-        battle_apply_status(tm, 8, 0);
+        battle_apply_status(tm, BATTLE_STATUS_ALL, 0);
     }
 }
 
@@ -6523,7 +6523,7 @@ void battle_fx_revive(s32 side, s32 mon, s32 tside, s32 tmon)
         if (sk->category >= 5 && sk->category <= 9) {
             heal += am->power;
         }
-        battle_apply_status(tm, 8, 0);
+        battle_apply_status(tm, BATTLE_STATUS_ALL, 0);
         battle_popup_spawn(6, battle_mon_model_slot(tside, tmon), heal, 0x14, 0xA, 0xA, 0xA);
         stats_compute(0, tside, as->marshal_def, as->marshal_rec, (u8*) &as->marshal, def, roster, st);
         st->hp = EFFECT_MIN((s32) heal, st->hp_max);
@@ -7395,7 +7395,7 @@ void battle_menu_row_build(TextBlock* block, s32 side, s32 mon, s32 group, int p
             s32 fl = battle_mon_status_mask(side, mon);
 
             mask |= 1;
-            if (!(fl & 0x40)) {
+            if (!(fl & (1 << BATTLE_STATUS_CONFUSION))) {
                 s32 a = battle_special_ready(side, mon, NULL);
                 s32 c = battle_usable_skills(side, mon, NULL);
 
@@ -7548,7 +7548,7 @@ void battle_draw_status_plate(s32 x, s32 y, s32 side, s32 mon, u8 alpha)
         count = 0;
         y2 = y + (BATTLE_VIEW_SIDE(side) == 0 ? -0x1C : 0x50); /* the icons above a bottom plate, below a top one */
         a2 = alpha;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < BATTLE_STATUS_COUNT; i++) {
             if (mask & (1 << i)) {
                 count++;
             }
@@ -8578,7 +8578,7 @@ s32 battle_intro_update(void)
 {
     BattleState* b = &g_battle;
 
-    if (dvd_request_find(3, 1) != NULL) {
+    if (dvd_request_find(DVD_CAT_ASSET, 1) != NULL) {
         return 1;
     }
     if (b->intro_frame < 0x32) {

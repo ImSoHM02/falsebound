@@ -52,7 +52,19 @@ u8 game_pad_substick_x(u8 port);            /* subStickX (+0x1A) */
 u8 game_pad_stick_y(u8 port);            /* stickY (+0x19) */
 u8 game_pad_stick_x(u8 port);            /* stickX (+0x18) */
 
-/* Digital queries, kind is a PadQueryKind (game.h). */
+/*
+ * Pad query used throughout the game (game_pad_query). kind selects which
+ * HSD_PadStatus word is tested against mask (HSD_PAD_* bits, plus the
+ * game's analog-stick-as-digital bits above 0x10000, see docs).
+ */
+typedef enum PadQueryKind {
+    PAD_Q_HELD = 0,    /* HSD_PadStatus.button  (+0x00) */
+    PAD_Q_TRIGGER = 1, /* HSD_PadStatus.trigger (+0x08) */
+    PAD_Q_REPEAT = 2,  /* HSD_PadStatus.repeat  (+0x0C) */
+    PAD_Q_RELEASE = 3  /* HSD_PadStatus.release (+0x10) */
+} PadQueryKind;
+
+/* Digital queries, kind is a PadQueryKind. */
 u32 game_pad_query_ports(u32 port_mask, s32 kind, u32 bits); /* OR of game_pad_query over the ports set in port_mask */
 u32 game_pad_query(s32 port, s32 kind, u32 bits);
 u32 game_pad_released(u8 port); /* release */

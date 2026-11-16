@@ -52,7 +52,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
         }
     }
     fx_arc_draw((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->stage < 1) {
@@ -75,7 +75,7 @@ static void fx_arc_step(FxWaveCtl* ctl, s32 unused, FxArcWork* w)
         light_set_point(w->light_slot, w->light_flags, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade += 0x600;
         if (w->fade > 0x4000) {
             w->fade = 0x4000;

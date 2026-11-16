@@ -88,7 +88,7 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= SC9_T_STEP && t->stage < 0x10000) {
+    if (w->ctl.frame >= SC9_T_STEP && t->stage < FX_STAGE_DONE) {
         fx_scr9_step(&w->ctl, cmd, t);
     }
     if (w->ctl.frame >= SC9_T1 && t->stage < 1) {
@@ -100,11 +100,11 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
     if (w->ctl.frame >= SC9_T3 && t->stage < 3) {
         t->stage = 3;
     }
-    if (w->ctl.frame >= SC9_T4 && t->stage < 0xFFFF) {
-        t->stage = 0xFFFF;
+    if (w->ctl.frame >= SC9_T4 && t->stage < FX_STAGE_END) {
+        t->stage = FX_STAGE_END;
     }
-    if (t->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (t->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
 #ifdef SC9_CLOSE_STOPS
         w->ctl.running = 0;
 #endif
@@ -115,10 +115,10 @@ s32 _unresolved(FxScr9Main* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

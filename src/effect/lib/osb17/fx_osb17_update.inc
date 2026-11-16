@@ -19,7 +19,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     done = 0;
     w->src = ctl->src;
     w->point2 = ctl->p20;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->center = ctl->src;
         w->base = ctl->src;
         w->base.y = 0.0f;
@@ -35,7 +35,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     fx_cyls16_draw_r1((FxOrbView*)ctl, (struct FxCyls16DrawR1Work*)w, (struct FxCyls16DrawR1Scratch*)sp);
     fx_osb17_pairs_draw((FxOrbView*)ctl, w, sp);
     gfx_queue_tex_capture(3, ot, 0);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -66,7 +66,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     if (w->stage >= 1) {
         w->light_mode = 1;
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->light_mode = 2;
     }
     if (w->stage >= 0) {
@@ -74,7 +74,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
         for (i = 0; i < 32; i++) {
             w->prog32[i] = w->prog32[i] + w->rate1;
             if (lim <= w->prog32[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog32[i] = w->prog32[i] - lim;
                     w->laps32[i] = w->laps32[i] + 1;
                 } else {
@@ -93,7 +93,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
         for (i = 0; i < 64; i++) {
             w->prog64[i] = w->prog64[i] + w->rate64;
             if (w->prog64[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog64[i] = w->prog64[i] - 0x4000;
                     w->laps64[i] = w->laps64[i] + 1;
                 } else {
@@ -103,7 +103,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->band_prog = w->band_prog + w->band_rate;
             if (w->band_prog >= 0x4000) {
                 w->band_prog = 0x4000;
@@ -131,7 +131,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade = w->fade - w->fade_rate;
         if (w->fade <= 0) {
             done = 10;
@@ -140,7 +140,7 @@ static void fx_osb17_update(FxOrb64Ctl* ctl, s32 cmd, FxOsb17Work* w)
     }
     w->frame = w->frame + 1;
     if (done == 10) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

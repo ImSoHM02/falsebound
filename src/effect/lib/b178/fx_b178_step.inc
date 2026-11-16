@@ -34,7 +34,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
         for (i = 0; i < 192; i++) {
             w->sprog[i] += w->srate;
             if (w->sprog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->sprog[i] -= 0x4000;
                     w->spos[i] = w->src;
                 } else {
@@ -68,7 +68,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
         if (w->k7844 >= 0x4000) {
             w->k7844 = 0x4000;
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->burst_prog += w->burst_rate;
             if (w->burst_prog > 0x4000) {
                 w->burst_prog = 0x4000;
@@ -82,7 +82,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
         for (i = 0; i < 40; i++) {
             w->oprog[i] += w->orate;
             if (w->oprog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->oprog[i] -= 0x4000;
                     w->olaps[i]++;
                 } else {
@@ -93,7 +93,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
     }
     if (w->stage >= 10) {
         w->turn_angle += w->turn_rate;
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->level += w->level_rate;
             if (w->level >= 0x4000) {
                 w->level = 0x4000;
@@ -102,7 +102,7 @@ static void fx_b178_step(FxWaveCtl* ctl, s32 cmd, B178Work* w)
             w->level -= w->level_rate;
             if (w->level <= 0) {
                 w->level = 0;
-                w->stage = 0x10000;
+                w->stage = FX_STAGE_DONE;
             }
         }
     }

@@ -62,17 +62,17 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
     battle_model_attach_pos(ha, 0, &w->sb);
     battle_model_attach_pos(ha, 1, &w->sa);
-    if (ctl->frame >= SRG_T_RUN && w->stage < 0x10000) {
+    if (ctl->frame >= SRG_T_RUN && w->stage < FX_STAGE_DONE) {
         fx_surge_step(ctl, cmd, w);
     }
     if (ctl->frame >= SRG_T_CLOSE && w->stage < SRG_CLOSE_LT) {
-        w->stage = 0xFFFE;
+        w->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= SRG_T_FADE && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= SRG_T_FADE && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (w->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (w->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     } else {
         cam_set_eye(0, &w->cam_eye);
         cam_set_interest(0, &w->cam_at);
@@ -83,10 +83,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

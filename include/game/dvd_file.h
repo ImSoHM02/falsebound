@@ -25,7 +25,8 @@
  * 5; category 5 is the movie stream and gets DVD priority 0 instead of 2), the
  * rest identifies the user. Seen in callers: 0 model.c (the id is the model
  * slot index, 0 to 0x27), 1 effect REL modules (effect_module.c), 2 sound
- * files (sound_if.c), 3 asset_path.c, 4 save.c, 5 THP (thp.c). A negative key
+ * files (sound_if.c), 3 asset_path.c, 4 whole files (the hub's and map's stage
+ * files and scripts, save.c's icons), 5 THP (thp.c). A negative key
  * is a wildcard in dvd_group_find and dvd_request_find.
  *
  * model.c also drains the queue synchronously: with the loader paused
@@ -35,6 +36,18 @@
  */
 #define DVD_ID_CATEGORY(id) ((s32)(id) >> 28)
 #define DVD_ID_CATEGORY_STREAM 5
+
+/* Categories (dvd_request_find / dvd_group_find with by_category set). */
+#define DVD_CAT_MODEL 0
+#define DVD_CAT_ASSET 3
+#define DVD_CAT_MOVIE DVD_ID_CATEGORY_STREAM
+
+/* Request id bases of the categories above. */
+#define DVD_ID_EFFECT 0x10000000
+#define DVD_ID_SOUND  0x20000000
+#define DVD_ID_ASSET  0x30000000
+#define DVD_ID_FILE   0x40000000
+#define DVD_ID_MOVIE  0x50000000
 
 /* Number of completion groups the loader can track. */
 #define DVD_GROUP_COUNT 32

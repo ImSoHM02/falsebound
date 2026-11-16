@@ -90,10 +90,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0x1E && flare->stage < 0x10000) {
+    if (ctl->frame >= 0x1E && flare->stage < FX_STAGE_DONE) {
         fx_flare_step(ctl, flare, &sc, tgt_model);
     }
-    if (ctl->frame >= 0x23 && w->stage < 0x10000) {
+    if (ctl->frame >= 0x23 && w->stage < FX_STAGE_DONE) {
         fx_vortex_update(ctl, cmd, w);
     }
     if (ctl->frame >= 0x46 && w->stage1 < 1) {
@@ -102,11 +102,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0x46 && w->stage < 1) {
         w->stage = 1;
     }
-    if (ctl->frame >= 0x82 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0x82 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
-    if (ctl->frame >= 0x82 && flare->stage < 0xFFFF) {
-        flare->stage = 0xFFFF;
+    if (ctl->frame >= 0x82 && flare->stage < FX_STAGE_END) {
+        flare->stage = FX_STAGE_END;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -114,10 +114,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

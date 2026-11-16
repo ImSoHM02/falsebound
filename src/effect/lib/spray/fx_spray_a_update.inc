@@ -41,7 +41,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     fx_motes48_place((struct FxMotes48Host*)ctl, (struct FxMotes48Work*)w, (struct FxMotes48Scratch*)&sc);
     fx_spray_a_draw((FxWaveHost230*)ctl, w, &sc);
     fx_spray_a_draw48((FxWaveHost230*)ctl, w, &sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         HSD_LightPointDesc desc = { 0.99f, 3.5f, 2 };
         GXColor col;
 
@@ -53,7 +53,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
                     w->light_lv = 0x1000;
                 }
             }
-        } else if (w->stage < 0xFFFF) {
+        } else if (w->stage < FX_STAGE_END) {
             if (w->light_lv < 0x4000) {
                 w->light_lv += 0x200;
                 if (w->light_lv > 0x4000) {
@@ -79,12 +79,12 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         if (w->stage >= 2 && w->prog48[i] < 0) {
             w->kind[i] = 1;
         }
-        if (0xFFFE < w->stage && w->prog48[i] < 0) {
+        if (FX_STAGE_CLOSE < w->stage && w->prog48[i] < 0) {
             w->prog48[i] = 0x4000;
         }
         w->prog48[i] += w->rate48;
         if (w->prog48[i] >= 0x4000) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->prog48[i] -= 0x4000;
                 w->start48[i] = ctl->src;
                 if (w->stage >= 2) {
@@ -109,13 +109,13 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
                     w->stage = 4;
                 }
             }
-            if (0xFFFF <= w->stage && w->prog[i] < 0) {
+            if (FX_STAGE_END <= w->stage && w->prog[i] < 0) {
                 w->prog[i] = 0x4000;
             } else {
                 w->prog[i] = (f32)w->prog[i] + ((f32)w->rate + (f32)w->rate_sin * math_sin(i * 0x3565));
             }
             if (w->prog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog[i] -= 0x4000;
                     w->start[i] = ctl->src;
                     w->end[i] = ctl->dst;
@@ -134,7 +134,7 @@ static void fx_spray_a_update(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
         ctl->running = 1;
     }
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

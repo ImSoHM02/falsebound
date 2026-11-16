@@ -472,7 +472,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         w->src0 = ctl->src;
     }
     w->dst = ctl->dst;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->src = w->src0;
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
@@ -543,7 +543,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         fx_streams32_draw_z132((Z132Ctl*)ctl, w, &sc);
     }
     gfx_queue_tex_capture(3, ot, 0);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         GXColor col;
 
         desc = desc_tpl;
@@ -573,7 +573,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     }
     if (w->stage >= 5) {
         span = (w->span_b << 5) + 0x4000;
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             if (w->light_ph == 0) {
                 w->light_ph = 1;
             }
@@ -583,7 +583,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         for (i = 0; i < 32; i++) {
             w->pb[i] += w->rate_b;
             if (span <= w->pb[i]) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pb[i] -= span;
                     w->lapb[i] += 1;
                 } else {
@@ -593,7 +593,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->band_grow += w->band_rate;
             if (w->band_grow >= 0x4000) {
                 w->band_grow = 0x4000;
@@ -629,7 +629,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
                 }
             }
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->disc_fade = 0x4000;
         } else {
             w->disc_fade -= w->disc_fade_rate;
@@ -642,7 +642,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
         for (i = 0; i < 32; i++) {
             w->po[i] += w->rate_o;
             if (w->po[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->po[i] -= 0x4000;
                     w->lapo[i] += 1;
                 } else {
@@ -659,7 +659,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
                 w->pc[i] += w->step_c * w->tick + w->rate_c;
             }
             if (w->pc[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pc[i] -= 0x4000;
                     w->posc[i] = sc.head;
                     if (w->stage >= 5) {
@@ -673,13 +673,13 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     }
     fin = 0;
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 8; i++) {
             w->pd[i] += w->rate_d;
             if (w->pd[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pd[i] -= 0x4000;
                     w->posd[i] = ctl->p2;
                 } else {
@@ -694,7 +694,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }
@@ -1132,7 +1132,7 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
         for (i = 0; i < 16; i++) {
             w->pa[i] += w->rate_a;
             if (w->pa[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pa[i] -= 0x4000;
                     w->lapa[i] += 1;
                 } else {
@@ -1146,7 +1146,7 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
         for (i = 0; i < 32; i++) {
             w->pb[i] += w->rate_b;
             if (span <= w->pb[i]) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->pb[i] -= span;
                     w->lapb[i] += 1;
                 } else {
@@ -1155,11 +1155,11 @@ static void fx_z132_col_step(FxWaveCtl* ctl, s32 unused, Z132Col* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade += w->fade_rate;
         if (w->fade >= 0x4000) {
             w->fade = 0x4000;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
         }
     }
     w->frame++;
@@ -1531,17 +1531,17 @@ s32 _unresolved(void* arg, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0 && col_work->stage < 0x10000) {
+    if (ctl->frame >= 0 && col_work->stage < FX_STAGE_DONE) {
         model_get_attach_pos(ctl->a[0], 1, &col_work->attach1);
         model_get_attach_pos(ctl->a[0], 0, &col_work->attach0);
         fx_z132_col_step((FxWaveCtl*)ctl, cmd, col_work);
     }
-    if (ctl->frame >= 0x1E && w->stage < 0x10000) {
+    if (ctl->frame >= 0x1E && w->stage < FX_STAGE_DONE) {
         model_get_attach_pos(ctl->a[0], 0, &ctl->src);
         fx_z132_beam_step((FxWaveCtl*)ctl, cmd, w);
     }
-    if (ctl->frame >= 0x6E && col_work->stage < 0xFFFF) {
-        col_work->stage = 0xFFFF;
+    if (ctl->frame >= 0x6E && col_work->stage < FX_STAGE_END) {
+        col_work->stage = FX_STAGE_END;
     }
     if (ctl->frame >= 0x28 && w->stage < 1) {
         w->stage = 1;
@@ -1552,11 +1552,11 @@ s32 _unresolved(void* arg, s32 cmd)
     if (ctl->frame >= 0x55 && w->stage < 5) {
         w->stage = 5;
     }
-    if (ctl->frame >= 0x96 && w->stage < 0xFFFF) {
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0x96 && w->stage < FX_STAGE_END) {
+        w->stage = FX_STAGE_END;
     }
     if (ctl->frame == 0xC8) {
-        ctl->done = 0x10000;
+        ctl->done = FX_STAGE_DONE;
         ctl->running = 0;
     }
     ctl->frame++;
@@ -1565,10 +1565,10 @@ s32 _unresolved(void* arg, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

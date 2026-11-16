@@ -176,13 +176,13 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 96; i++) {
             w->oprog[i] += w->orate;
             if (w->oprog[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->oprog[i] -= 0x4000;
                     w->olap[i] += 1;
                 } else {
@@ -190,7 +190,7 @@ static void fx_b19_step(FxWaveCtl* ctl, s32 unused, FxB19Work* w)
                 }
             }
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->rprog2 += w->rrate;
             if (w->rprog2 >= 0x4000) {
                 w->rprog2 = 0x4000;

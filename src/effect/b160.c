@@ -305,7 +305,7 @@ s32 _unresolved(void* arg, s32 cmd)
     fx_motes_step(w->motes, ot, 120);
     fx_rcoils_step(w->rcoils, ot, 4);
     if (w->frame >= 0x5E && w->frame < 0x86) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

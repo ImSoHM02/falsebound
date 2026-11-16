@@ -36,7 +36,7 @@ static inline void fx_flare_step(FxWaveCtl* ctl, FxFlareWork* fl, FxFlareScratch
     }
     fx_flare_draw((FxWaveHost230*)ctl, fl, sc);
     fl->phase = fl->phase + fl->phase_rate;
-    if (fl->stage < 0xFFFF) {
+    if (fl->stage < FX_STAGE_END) {
         fl->fade = fl->fade + fl->fade_rate;
         if (fl->fade >= 0x4000) {
             fl->fade = 0x4000;
@@ -45,7 +45,7 @@ static inline void fx_flare_step(FxWaveCtl* ctl, FxFlareWork* fl, FxFlareScratch
         fl->fade = fl->fade - fl->fade_rate;
         if (fl->fade <= 0) {
             fl->fade = 0;
-            fl->stage = 0x10000;
+            fl->stage = FX_STAGE_DONE;
         }
     }
     fl->frame = fl->frame + 1;

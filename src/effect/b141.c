@@ -87,23 +87,23 @@ s32 _unresolved(FxB141Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0 && m->stage < 0x10000) {
+    if (w->ctl.frame >= 0 && m->stage < FX_STAGE_DONE) {
         fx_dp1b_step((FxGridTop*)w, cmd, m);
     }
-    if (w->ctl.frame >= 0x6E && g->stage < 0x10000) {
+    if (w->ctl.frame >= 0x6E && g->stage < FX_STAGE_DONE) {
         fx_dp1_step((FxGridTop*)w, cmd, g);
     }
-    if (w->ctl.frame >= 0x6E && m->stage < 0xFFFF) {
-        m->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x6E && m->stage < FX_STAGE_END) {
+        m->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= 0x94 && g->stage < 1) {
         g->stage = 1;
     }
-    if (w->ctl.frame >= 0x98 && g->stage < 0xFFFF) {
-        g->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x98 && g->stage < FX_STAGE_END) {
+        g->stage = FX_STAGE_END;
     }
-    if (g->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (g->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -111,10 +111,10 @@ s32 _unresolved(FxB141Work* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

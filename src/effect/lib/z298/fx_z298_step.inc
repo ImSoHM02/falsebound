@@ -33,7 +33,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     if (w->stage >= 2) {
         /* Written this way to match the original build; see docs/hard-functions.md, fx_mb_update. */
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->dprog += w->drate;
                 w->dprog = 0x4000;
             } else {
@@ -47,7 +47,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
     for (i = 0; i < 128; i++) {
         w->sprog[i] += w->srate;
         if (w->sprog[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->sprog[i] -= 0x4000;
                 w->spos[i] = sp->org;
             } else {
@@ -56,7 +56,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
         }
     }
     if (w->stage >= 2) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->bprog += w->brate;
             if (w->bprog > 0x4000) {
                 w->bprog = 0x4000;
@@ -88,7 +88,7 @@ static void fx_z298_step(FxWaveCtl* ctl, s32 cmd, FxZ298Work* w)
         w->fade -= 0x200;
         if (w->fade < 0) {
             w->fade = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
         }
     }
     w->frame++;

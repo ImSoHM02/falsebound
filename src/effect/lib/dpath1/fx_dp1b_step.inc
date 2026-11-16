@@ -31,13 +31,13 @@ static void fx_dp1b_step(FxGridTop* top, s32 unused, FxDP1bWork* w)
     fx_orbs256_draw_r1((struct FxOrbView*)top, (struct FxOrbs256DrawR1Work*)w, (struct FxOrbs256DrawR1Scratch*)&sc);
     fx_orbs_draw_a_r3((struct FxOrbView*)top, (struct FxOrbsDrawAR3Work*)w, (struct FxOrbsDrawAR3Scratch*)&sc);
     for (i = 0; i < 128; i++) {
-        if (0xFFFF <= w->stage && w->prog[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog[i] < 0) {
             w->prog[i] = 0x4000;
         } else {
             w->prog[i] += w->step * w->frame + w->rate;
         }
         if (w->prog[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog[i] -= 0x4000;
                 w->org[i] = w->src;
                 w->laps[i]++;
@@ -52,13 +52,13 @@ static void fx_dp1b_step(FxGridTop* top, s32 unused, FxDP1bWork* w)
     }
     done = 0;
     for (i = 0; i < 128; i++) {
-        if (0xFFFF <= w->stage && w->prog_e[i] < 0) {
+        if (FX_STAGE_END <= w->stage && w->prog_e[i] < 0) {
             w->prog_e[i] = 0x4000;
         } else {
             w->prog_e[i] += w->step_e * w->frame + w->rate_e;
         }
         if (w->prog_e[i] > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog_e[i] -= 0x4000;
                 w->org_e[i] = w->src;
                 w->laps_e[i]++;
@@ -73,6 +73,6 @@ static void fx_dp1b_step(FxGridTop* top, s32 unused, FxDP1bWork* w)
     }
     w->frame++;
     if (phase == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
     }
 }

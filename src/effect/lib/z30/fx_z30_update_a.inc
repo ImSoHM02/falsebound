@@ -46,14 +46,14 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
             w->mode = 2;
         }
         if (w->prog_b > 0x4000) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->prog_b = 0;
                 w->org_a = w->src;
                 w->mode = 0;
                 w->org_b = w->src;
             } else {
                 w->light_mode = 2;
-                w->stage = 0xFFFF;
+                w->stage = FX_STAGE_END;
                 w->prog_b = 0x4000;
                 w->org_a = w->src;
                 w->mode = 0;
@@ -65,7 +65,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
         for (i = 0; i < 16; i++) {
             w->prog_r[i] = w->prog_r[i] + w->rate_r;
             if (w->prog_r[i] > 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_r[i] = w->prog_r[i] - 0x4000;
                 } else {
                     w->prog_r[i] = 0x4000;
@@ -79,7 +79,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
         for (i = 0; i < 16; i++) {
             w->prog_o[i] = w->prog_o[i] + w->rate_o;
             if (w->prog_o[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog_o[i] = w->prog_o[i] - 0x4000;
                     w->org_o[i] = sb.org;
                 } else {
@@ -91,7 +91,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
     if (w->stage >= 4) {
         w->prog_c = w->prog_c + w->rate_c;
         if (w->prog_c > 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog_c = 0;
                 w->mode = 3;
             } else {
@@ -100,7 +100,7 @@ static void fx_z30_update_a(FxWaveCtl* ctl, s32 cmd, FxZ30UpdWork* w)
             }
         }
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = ctl->src;
         if (w->light_mode == 1) {

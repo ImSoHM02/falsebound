@@ -371,7 +371,7 @@ s32 _unresolved(B120Work* w, s32 cmd)
     fx_rkt_tubes_step(w->tubes, ot, 8);
     fx_cam_shake_step(&w->shake);
     if (w->frame > 0x23 && w->frame < 0x4A) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     return 0;
 }

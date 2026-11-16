@@ -102,23 +102,23 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
         FNU_INIT2B(&w->ctl, cmd, (struct FxFnInit2Work*)t2);
         t2->stage = 2;
     }
-    if (w->ctl.frame >= FNU_T5 && t1->stage < 0xFFFD) {
-        t1->stage = 0xFFFD;
+    if (w->ctl.frame >= FNU_T5 && t1->stage < FX_STAGE_CLOSE_EARLY) {
+        t1->stage = FX_STAGE_CLOSE_EARLY;
     }
-    if (w->ctl.frame >= FNU_T6 && t1->stage < 0xFFFE) {
-        t1->stage = 0xFFFE;
+    if (w->ctl.frame >= FNU_T6 && t1->stage < FX_STAGE_CLOSE) {
+        t1->stage = FX_STAGE_CLOSE;
     }
-    if (w->ctl.frame >= FNU_T7 && t1->stage < 0xFFFF) {
-        t1->stage = 0xFFFF;
+    if (w->ctl.frame >= FNU_T7 && t1->stage < FX_STAGE_END) {
+        t1->stage = FX_STAGE_END;
     }
-    if (w->ctl.frame >= FNU_T8 && t2->stage < 0xFFFF) {
-        t2->stage = 0xFFFF;
+    if (w->ctl.frame >= FNU_T8 && t2->stage < FX_STAGE_END) {
+        t2->stage = FX_STAGE_END;
     }
     if (w->ctl.frame >= FNU_T9) {
         w->ctl.running = 0;
     }
-    if (t1->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (t1->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -126,10 +126,10 @@ s32 _unresolved(FxFnMainWork* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

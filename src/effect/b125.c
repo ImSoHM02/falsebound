@@ -119,10 +119,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     ctl->dirs.x = dir.x * (f32)ctl->t / 65536.0f;
     ctl->dirs.y = dir.y * (f32)ctl->t / 65536.0f;
     ctl->dirs.z = dir.z * (f32)ctl->t / 65536.0f;
-    if (ctl->frame >= 0xF && w->stage < 0x10000) {
+    if (ctl->frame >= 0xF && w->stage < FX_STAGE_DONE) {
         fx_ch125_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x50 && chain->stage < 0x10000) {
+    if (ctl->frame >= 0x50 && chain->stage < FX_STAGE_DONE) {
         fx_chain_step_b125(ctl, cmd, chain);
     }
     if (ctl->frame >= 0x32 && w->stage < 1) {
@@ -161,15 +161,15 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         chain->stage = 5;
         w->stage = 5;
     }
-    if (ctl->frame >= 0x8C && chain->stage < 0xFFFE) {
-        chain->stage = 0xFFFE;
+    if (ctl->frame >= 0x8C && chain->stage < FX_STAGE_CLOSE) {
+        chain->stage = FX_STAGE_CLOSE;
     }
-    if (ctl->frame >= 0x8C && chain->stage < 0xFFFF) {
-        chain->stage = 0xFFFF;
-        w->stage = 0xFFFF;
+    if (ctl->frame >= 0x8C && chain->stage < FX_STAGE_END) {
+        chain->stage = FX_STAGE_END;
+        w->stage = FX_STAGE_END;
     }
-    if (chain->stage == 0x10000) {
-        ctl->done = 0x10000;
+    if (chain->stage == FX_STAGE_DONE) {
+        ctl->done = FX_STAGE_DONE;
     }
     ctl->frame++;
     ctl->frame = ctl->frame % 0x1000000;
@@ -177,10 +177,10 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (ctl->running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (ctl->done != 0x10000) {
+    if (ctl->done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

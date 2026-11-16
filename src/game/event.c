@@ -448,7 +448,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
             if (sel < 0 || sel == i) {
                 switch (i) {
                 case 0:
-                    if (dvd_request_find(0, 1) != NULL) {
+                    if (dvd_request_find(DVD_CAT_MODEL, 1) != NULL) {
                         busy = 1;
                     }
                     break;
@@ -458,7 +458,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
                 case 4:
                 case 5:
                 case 6:
-                    if (dvd_request_find(3, 1) != NULL) {
+                    if (dvd_request_find(DVD_CAT_ASSET, 1) != NULL) {
                         busy = 1;
                     }
                     break;
@@ -527,7 +527,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         }
         break;
     case 5:
-        if (game_pad_query(0, 1, PAD_BUTTON_A) != 0) {
+        if (game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0) {
             g->sel = 0xFF;
             *wait = 1;
             snd_play(SE_PAGE);
@@ -566,7 +566,7 @@ u8* evt_cmd_wait(u8* pc, int* wait)
         break;
     case 8:
         *wait = 2;
-        if (g->sel < 3 && evt_window_busy(g->sel) == 0 && game_pad_query(0, 1, PAD_BUTTON_A) != 0) {
+        if (g->sel < 3 && evt_window_busy(g->sel) == 0 && game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A) != 0) {
             EvtWindow* w = &g->win[g->sel];
 
             evt_talk(g->sel, 0xFFFF, w->kind, w->face, w->wide);

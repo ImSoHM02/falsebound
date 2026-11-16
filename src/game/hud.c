@@ -1039,15 +1039,15 @@ void hud_draw_fade(HubFade* fade)
     DrawRect r;
 
     gfx_get_ot();
-    if (fade->flags & 0x4000) {
+    if (fade->flags & FADE_IN) {
         if (!step_down_u8(&fade->alpha, 0, fade->step)) {
-            fade->flags &= ~0x4000;
-            fade->flags &= ~1;
+            fade->flags &= ~FADE_IN;
+            fade->flags &= ~FADE_ACTIVE;
         }
     }
-    if (fade->flags & 0x8000) {
+    if (fade->flags & FADE_OUT) {
         if (!step_up_u8(&fade->alpha, 0x80, fade->step)) {
-            fade->flags &= ~0x8000;
+            fade->flags &= ~FADE_OUT;
         }
     }
     r.flags = 7;
@@ -2173,18 +2173,18 @@ int hud_konami_step(u8* state)
 {
     u32 held;
 
-    held = game_pad_query(0, 1, PAD_BUTTON_UP);
-    held |= game_pad_query(0, 1, PAD_BUTTON_DOWN);
-    held |= game_pad_query(0, 1, PAD_BUTTON_LEFT);
-    held |= game_pad_query(0, 1, PAD_BUTTON_RIGHT);
-    held |= game_pad_query(0, 1, PAD_BUTTON_A);
-    held |= game_pad_query(0, 1, PAD_BUTTON_B);
-    held |= game_pad_query(0, 1, PAD_BUTTON_X);
-    held |= game_pad_query(0, 1, PAD_BUTTON_Y);
-    held |= game_pad_query(0, 1, PAD_TRIGGER_Z);
-    held |= game_pad_query(0, 1, PAD_TRIGGER_L);
-    held |= game_pad_query(0, 1, PAD_TRIGGER_R);
-    held |= game_pad_query(0, 1, PAD_BUTTON_START);
+    held = game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_UP);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_DOWN);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_LEFT);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_RIGHT);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_A);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_B);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_X);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_Y);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_Z);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_L);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_TRIGGER_R);
+    held |= game_pad_query(0, PAD_Q_TRIGGER, PAD_BUTTON_START);
     if (held != 0) {
         switch (*state) {
         case 0:

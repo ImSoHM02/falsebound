@@ -63,7 +63,7 @@ static void fx_b7_b_step(FxWaveCtl* ctl, s32 cmd, FxB7BWork* w)
             w->light_mode = 2;
         }
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->center;
         if (w->light_mode == 1) {

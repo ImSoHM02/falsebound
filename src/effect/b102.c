@@ -87,17 +87,17 @@ s32 _unresolved(B102Work* w, s32 cmd)
     if (w->ctl.frame >= 0x3C && vgrid->go[0] == 0) {
         vgrid->go[0] = 1;
     }
-    if (w->ctl.frame >= 0x32 && vgrid->stage < 0x10000) {
+    if (w->ctl.frame >= 0x32 && vgrid->stage < FX_STAGE_DONE) {
         fx_vgrid_step_b102(&w->ctl, cmd, vgrid);
     }
     if (w->ctl.frame >= 0x7B && vgrid->stage < 1) {
         vgrid->stage = 1;
     }
-    if (w->ctl.frame >= 0xA5 && vgrid->stage < 0xFFFF) {
-        vgrid->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xA5 && vgrid->stage < FX_STAGE_END) {
+        vgrid->stage = FX_STAGE_END;
     }
-    if (vgrid->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (vgrid->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -105,10 +105,10 @@ s32 _unresolved(B102Work* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

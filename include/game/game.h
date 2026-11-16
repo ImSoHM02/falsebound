@@ -119,16 +119,4 @@ GAME_STATIC_ASSERT(assert_GameSysState_fade_level, GAME_OFFSETOF(GameSysState, f
  */
 extern GameSysState g_sys;
 
-/*
- * Pad query used throughout the game (game_pad_query). kind selects which
- * HSD_PadStatus word is tested against mask (HSD_PAD_* bits, plus the
- * game's analog-stick-as-digital bits above 0x10000, see docs).
- */
-typedef enum PadQueryKind {
-    PAD_Q_HELD = 0,    /* HSD_PadStatus.button  (+0x00) */
-    PAD_Q_TRIGGER = 1, /* HSD_PadStatus.trigger (+0x08) */
-    PAD_Q_REPEAT = 2,  /* HSD_PadStatus.repeat  (+0x0C) */
-    PAD_Q_RELEASE = 3  /* HSD_PadStatus.release (+0x10) */
-} PadQueryKind;
-
 #endif /* GAME_GAME_H */

@@ -70,7 +70,7 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
             w->grow = 0x4000;
         }
     }
-    if (w->stage >= 1 && w->stage < 0xFFFF) {
+    if (w->stage >= 1 && w->stage < FX_STAGE_END) {
         w->wall += w->wall_rate;
         if (w->wall >= 0x4000) {
             w->wall = 0x4000;
@@ -80,7 +80,7 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
         for (j = 0; j < 48; j++) {
             w->mprog[j] += w->mrate;
             if (w->mprog[j] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->mprog[j] -= 0x4000;
                 } else {
                     w->mprog[j] = 0x4000;
@@ -92,7 +92,7 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
         for (j = 0; j < 32; j++) {
             w->sprog[j] += w->srate;
             if (w->sprog[j] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->sprog[j] -= 0x4000;
                 } else {
                     w->sprog[j] = 0x4000;
@@ -100,11 +100,11 @@ static void fx_heal_update(void* arg, s32 cmd, FxHealWork* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->level -= w->fade;
         if (w->level < 0) {
             w->level = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
         }
     }
     w->frame++;

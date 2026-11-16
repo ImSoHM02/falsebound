@@ -21,7 +21,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     done = 0;
     w->src = ctl->src;
     w->point2 = ctl->p20;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->center = ctl->src;
     }
     fx_orbit16_place(ctl, (struct FxOrbit16Work*)w, (struct FxOrbit16Scratch*)&sc);
@@ -38,7 +38,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
         for (i = 0; i < 16; i++) {
             w->prog16[i] = w->prog16[i] + w->rate1;
             if (lim <= w->prog16[i]) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog16[i] = w->prog16[i] - lim;
                     w->laps16[i] = w->laps16[i] + 1;
                 } else {
@@ -57,7 +57,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
         for (i = 0; i < 24; i++) {
             w->prog24[i] = w->prog24[i] + w->rate24;
             if (w->prog24[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog24[i] = w->prog24[i] - 0x4000;
                     w->laps24[i] = w->laps24[i] + 1;
                 } else {
@@ -67,7 +67,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
         }
     }
     if (w->stage >= 1) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->band_prog = w->band_prog + w->band_rate;
             if (w->band_prog >= 0x4000) {
                 w->band_prog = 0x4000;
@@ -79,7 +79,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
             }
         }
     }
-    if (0xFFFF <= w->stage) {
+    if (FX_STAGE_END <= w->stage) {
         w->fade = w->fade - w->fade_rate;
         if (w->fade <= 0) {
             done = 10;
@@ -88,7 +88,7 @@ static void fx_osb_update(FxOrb64Ctl* ctl, s32 cmd, FxOsbWork* w)
     }
     w->frame = w->frame + 1;
     if (done == 10) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

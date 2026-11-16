@@ -28,7 +28,7 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
                 for (j = 0; j < 10; j++) {
                     w->prog_c[i][j] += w->rate_c;
                     if (w->prog_c[i][j] >= 0x4000) {
-                        if (w->stage < 0xFFFF) {
+                        if (w->stage < FX_STAGE_END) {
                             w->prog_c[i][j] -= 0x4000;
                             w->live_c[i][j] = 0;
                         } else {
@@ -65,7 +65,7 @@ static void fx_s80b_step(FxWaveCtl* ctl, s32 cmd, FxS80BWork* w)
     }
     w->frame++;
     if (fin == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

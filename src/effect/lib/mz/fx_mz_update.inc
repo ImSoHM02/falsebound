@@ -58,7 +58,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
             if (w->light_max <= light_lv) {
                 light_lv = w->light_max;
             }
-        } else if (0xFFFF <= w->stage) {
+        } else if (FX_STAGE_END <= w->stage) {
             light_lv -= w->light_rate;
             if (light_lv <= 0) {
                 light_lv = 0;
@@ -95,7 +95,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     if (w->stage >= 1) {
         /* Written this way to match the original build; see docs/hard-functions.md, fx_mz_update. */
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->beam_prog += w->beam_rate;
                 if (w->beam_prog >= 0x4000) {
                     w->beam_prog = 0x4000;
@@ -122,7 +122,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         if (w->shell_grow_max <= w->shell_grow) {
             w->shell_grow = w->shell_grow_max;
         }
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             w->shell_fade += w->shell_fade_rate * 2;
             if (w->shell_fade >= 0x4000) {
                 w->shell_fade = 0x4000;
@@ -138,7 +138,7 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
         for (i = 0; i < 40; i++) {
             w->prog40[i] += w->stream_rate;
             if (w->prog40[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog40[i] -= 0x4000;
                     w->laps40[i]++;
                 } else {

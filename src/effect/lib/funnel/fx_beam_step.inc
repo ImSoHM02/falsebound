@@ -100,7 +100,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     fx_band2_draw((FxWaveHost230*)ctl, (struct FxBand2DrawWork*)w, (struct FxBand2Scratch*)&sc);
     fx_discs16_draw((FxWaveHost230*)ctl, (struct FxDiscs16DrawWork*)w, (struct FxDiscs16Scratch*)&sc);
     fx_helix64b_draw((FxWaveHost230*)ctl, (struct FxHelix64bDrawWork*)w, (struct FxHelix64bScratch*)&sc);
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = sc.src;
         cur_stage = w->stage;
@@ -126,7 +126,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
             w->light_pos.y = sc.src.y + w->beam_dir.y * (f32)light_prog / 16384.0f;
             w->light_pos.z = sc.src.z + w->beam_dir.z * (f32)light_prog / 16384.0f;
             w->light_lv = 0x4000;
-        } else if (cur_stage < 0xFFFF) {
+        } else if (cur_stage < FX_STAGE_END) {
             w->light_pos = sc.dst;
             w->light_lv = 0x4000;
         } else {
@@ -149,7 +149,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         for (i = 0; i < 64; i++) {
             w->prog1[i] += w->rate1;
             if (w->prog1[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog1[i] -= 0x4000;
                     w->lap1[i] += 1;
                 } else {
@@ -160,7 +160,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     }
     if (w->stage >= 2) {
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFE) {
+            if (w->stage < FX_STAGE_CLOSE) {
                 w->band1_prog += w->band_rate;
                 if (w->band1_prog >= 0x4000) {
                     w->band1_prog = 0x4000;
@@ -177,7 +177,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         for (i = 0; i < 32; i++) {
             w->prog2[i] += w->rate2;
             if (w->prog2[i] >= 0x4000) {
-                if (w->stage < 0xFFFE) {
+                if (w->stage < FX_STAGE_CLOSE) {
                     w->prog2[i] -= 0x4000;
                     w->lap2[i] += 1;
                 } else {
@@ -187,13 +187,13 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         }
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF) {
+        if (w->stage < FX_STAGE_END) {
             ctl->running = 1;
         }
         for (i = 0; i < 64; i++) {
             w->prog3[i] += w->rate3;
             if (w->prog3[i] >= 0x4000) {
-                if (w->stage < 0xFFFF) {
+                if (w->stage < FX_STAGE_END) {
                     w->prog3[i] -= 0x4000;
                     w->lap3[i] += 1;
                 } else {
@@ -204,7 +204,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     }
     if (w->stage >= 5) {
         for (i = 0; i < 1; i++) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->band2_prog += w->band_rate;
                 if (w->band2_prog >= 0x4000) {
                     w->band2_prog = 0x4000;
@@ -220,7 +220,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
     if (w->stage >= 5) {
         for (i = 0; i < 16; i++) {
             w->prog4[i] += w->rate4;
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 if (w->prog4[i] >= 0x4000) {
                     w->prog4[i] -= 0x4000;
                     w->lap4[i] += 1;
@@ -231,7 +231,7 @@ static void fx_beam_step(FxWaveCtl* ctl, s32 unused, FxBeamTop* w)
         }
     }
     if (w->stage >= 3) {
-        if (w->stage < 0xFFFE) {
+        if (w->stage < FX_STAGE_CLOSE) {
             w->burst_prog += w->burst_rate;
             if (w->burst_prog > 0x4000) {
                 w->burst_prog = 0x4000;

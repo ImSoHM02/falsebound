@@ -21,11 +21,11 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
         if (w->level_a > 0x4000) {
             w->level_a = 0x4000;
         }
-    } else if (0xFFFF <= w->stage) {
+    } else if (FX_STAGE_END <= w->stage) {
         w->level_a -= w->rate;
         if (w->level_a < 0) {
             w->level_a = 0;
-            w->stage = 0x10000;
+            w->stage = FX_STAGE_DONE;
         }
     }
     if (w->stage == 1) {
@@ -33,7 +33,7 @@ static void fx_kuri_fade_update(FxSlfCtl* ctl, s32 cmd, FxFadeWork* w)
         if (w->level_b > 0x4000) {
             w->level_b = 0x4000;
         }
-    } else if (0xFFFF <= w->stage) {
+    } else if (FX_STAGE_END <= w->stage) {
         w->level_b -= w->rate_b;
         if (w->level_b < 0) {
             w->level_b = 0;

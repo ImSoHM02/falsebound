@@ -40,7 +40,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     done = 0;
     flag = 0;
     w->dst = ctl->dst;
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         w->src = ctl->src;
     }
     PSVECSubtract(&w->dst, &w->src, &w->dir);
@@ -69,14 +69,14 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     for (i = 0; i < 32; i++) {
         w->prog[i] += w->rate;
         if (0x8000 <= w->prog[i]) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog[i] -= 0x8000;
             } else {
                 fin++;
                 w->prog[i] = 0x8000;
             }
         }
-        if (0xFFFF <= w->stage && w->prog[i] >= 0x5000) {
+        if (FX_STAGE_END <= w->stage && w->prog[i] >= 0x5000) {
             fin2++;
         }
     }
@@ -88,7 +88,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
         flag = 1;
     }
     if (w->stage >= 5) {
-        if (w->stage < 0xFFFF && flag == 0) {
+        if (w->stage < FX_STAGE_END && flag == 0) {
             ctl->running = 1;
         }
         if (flag != 0) {
@@ -119,7 +119,7 @@ static void fx_rib_step(FxWaveCtl* ctl, s32 unused, FxRibTop* w)
     }
     w->tick++;
     if (done == 2) {
-        w->stage = 0x10000;
+        w->stage = FX_STAGE_DONE;
         ctl->running = 0;
     }
 }

@@ -90,23 +90,23 @@ s32 _unresolved(B116Work* w, s32 cmd)
     w->ctl.src.x = w->ctl.src.x / 3.0f;
     w->ctl.src.y = w->ctl.src.y / 3.0f;
     w->ctl.src.z = w->ctl.src.z / 3.0f;
-    if (w->ctl.frame >= 0xA && swirl->stage < 0x10000) {
+    if (w->ctl.frame >= 0xA && swirl->stage < FX_STAGE_DONE) {
         fx_swirl_update(&w->ctl, cmd, swirl);
     }
     if (w->ctl.frame >= 0x57 && swirl->stage < 4) {
         swirl->stage = 4;
     }
-    if (w->ctl.frame >= 0xB9 && swirl->stage < 0xFFFF) {
-        swirl->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xB9 && swirl->stage < FX_STAGE_END) {
+        swirl->stage = FX_STAGE_END;
     }
-    if (swirl->stage == 0xFFFF) {
+    if (swirl->stage == FX_STAGE_END) {
         swirl->fade += 0x500;
         if (swirl->fade >= 0x4000) {
             swirl->fade = 0x4000;
         }
     }
-    if (swirl->stage == 0x10000) {
-        w->ctl.done = 0x10000;
+    if (swirl->stage == FX_STAGE_DONE) {
+        w->ctl.done = FX_STAGE_DONE;
     }
     w->ctl.frame++;
     w->ctl.frame = w->ctl.frame % 0x1000000;
@@ -114,10 +114,10 @@ s32 _unresolved(B116Work* w, s32 cmd)
         return EFFECT_RESULT_DONE;
     }
     if (w->ctl.running != 0) {
-        return 3;
+        return EFFECT_RESULT_HIT_HOLD;
     }
     ret = EFFECT_RESULT_DONE;
-    if (w->ctl.done != 0x10000) {
+    if (w->ctl.done != FX_STAGE_DONE) {
         ret = 0;
     }
     return ret;

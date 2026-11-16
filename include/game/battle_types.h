@@ -30,6 +30,17 @@
 #define BATTLE_ENERGY_MAX 12  /* BattleMonster.energy cap (skill effect 6, battle_fx_buff) */
 #define BATTLE_STATUS_COUNT 8 /* status effects handled by battle_statuses_tick */
 
+/* Status effect ids (battle_apply_status, battle_status_tick; bit n of battle_mon_status_mask). 4-7 are refused on an immune monster. */
+#define BATTLE_STATUS_REGEN 0        /* regeneration of strength 0..15: each turn heals 10 * strength HP +- strength */
+#define BATTLE_STATUS_WEAKEN 1       /* an attacker loses 100 ATK per hit */
+#define BATTLE_STATUS_COUNTER 2      /* counter-attack */
+#define BATTLE_STATUS_HALF_DAMAGE 3  /* damage taken halved */
+#define BATTLE_STATUS_POISON 4       /* poison of strength 0..15: each turn takes 10 * strength HP +- strength */
+#define BATTLE_STATUS_PARALYZE 5     /* the monster's turn is skipped */
+#define BATTLE_STATUS_CONFUSION 6    /* no special attack */
+#define BATTLE_STATUS_BLIND 7        /* attacks and statuses miss 750 times in 1,000 more */
+#define BATTLE_STATUS_ALL 8          /* battle_apply_status: any id outside 0-7 applies the value to all eight */
+
 /*
  * One monster in a battle, 0x30 bytes, BattleSide.monster[3]. Initialised by
  * battle_mon_init / battle_mon_reset from an ArmySlotMonster.

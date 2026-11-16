@@ -35,7 +35,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         fx_orbs64_draw_a(ctl, w, scratch_p);
         fx_orbs64_draw_b(ctl, w, scratch_p);
     }
-    if (w->stage < 0x10000) {
+    if (w->stage < FX_STAGE_DONE) {
         desc = desc_tpl;
         w->light_pos = w->c2c;
         if (w->light_state == 1) {
@@ -61,7 +61,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
         light_set_point(w->light_slot, w->light_type, &col, &w->light_pos, &desc);
         light_begin(w->light_slot);
     }
-    if (w->stage < 0xFFFF) {
+    if (w->stage < FX_STAGE_END) {
         ctl->running = 1;
         if (w->light_state == 0) {
             w->light_state = 1;
@@ -72,7 +72,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
     for (i = 0; i < 64; i++) {
         w->prog1[i] += w->rate1;
         if (w->prog1[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog1[i] -= 0x4000;
                 w->org1[i] = scratch.org;
             } else {
@@ -83,7 +83,7 @@ static void fx_orbs64_update(FxOrb64Ctl* ctl, s32 cmd, FxOrb64Work* w)
     for (i = 0; i < 64; i++) {
         w->prog2[i] += w->rate2;
         if (w->prog2[i] >= 0x4000) {
-            if (w->stage < 0xFFFF) {
+            if (w->stage < FX_STAGE_END) {
                 w->prog2[i] -= 0x4000;
                 w->org2[i] = scratch.org;
             } else {
