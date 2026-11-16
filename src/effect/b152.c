@@ -353,28 +353,28 @@ static s32 fx_rite_init_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
 {
     B152Scratch sc;
-    B152Scratch* sp = &sc;
-    Vec b;
-    Vec a;
-    s32 t;
-    s32 t2;
+    B152Scratch* sc_ptr = &sc;
+    Vec beam_b;
+    Vec beam_a;
+    s32 fade_c;
+    s32 fade_t;
     s32 i;
 
-    t = w->fade;
-    if (t > 0x4000) {
-        t = 0x4000;
+    fade_c = w->fade;
+    if (fade_c > 0x4000) {
+        fade_c = 0x4000;
     }
     if (w->stage < 0xFFFF) {
         w->src = ctl->src;
         w->dst = ctl->dst;
     }
     ctl->pos = w->src;
-    a = w->src;
-    b = w->dst;
-    fx_beam_aim(ctl, &a, &b);
+    beam_a = w->src;
+    beam_b = w->dst;
+    fx_beam_aim(ctl, &beam_a, &beam_b);
     fx_beam_mtx(ctl);
-    PSVECSubtract(&w->dst, &w->src, &sp->dir);
-    sp->len = PSVECMag(&sp->dir);
+    PSVECSubtract(&w->dst, &w->src, &sc_ptr->dir);
+    sc_ptr->len = PSVECMag(&sc_ptr->dir);
     fx_rite_u_place_b152(ctl, w, &sc);
     fx_rite_l_place_b152(ctl, w, &sc);
     fx_rite_b_place_b152(ctl, w, &sc);
@@ -409,16 +409,16 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
             if (w->prog_w[0] > 0x4000) {
                 w->prog_w[0] = 0x4000;
             }
-            sp->alpha_w[0] = w->amax_w;
+            sc_ptr->alpha_w[0] = w->amax_w;
         } else {
             w->close_w[0] += w->rate_close_w;
             if (w->close_w[0] >= 0x4000) {
                 w->close_w[0] = 0x4000;
             }
-            t2 = 0x4000 - w->close_w[0];
-            w->wa_w[0] = (w->wamax_w * (f32)t2) / 16384.0f;
-            w->wb_w[0] = (w->wbmax_w * (f32)t2) / 16384.0f;
-            sp->alpha_w[0] = (w->amax_w * t2) / 16384;
+            fade_t = 0x4000 - w->close_w[0];
+            w->wa_w[0] = (w->wamax_w * (f32)fade_t) / 16384.0f;
+            w->wb_w[0] = (w->wbmax_w * (f32)fade_t) / 16384.0f;
+            sc_ptr->alpha_w[0] = (w->amax_w * fade_t) / 16384;
         }
     }
     if (w->stage >= 1) {
@@ -461,12 +461,12 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
             if (w->prog_w[1] > 0x4000) {
                 w->prog_w[1] = 0x4000;
             }
-            sp->alpha_w[1] = w->amax_w;
+            sc_ptr->alpha_w[1] = w->amax_w;
         } else {
-            w->rad_w[1] = w->size * (w->rmax_w + (w->rmax_w * (f32)t) / 16384.0f);
-            w->wa_w[1] = w->size * (w->wamax_w + (w->wamax_w * (f32)t) / 16384.0f);
-            w->wb_w[1] = w->size * (w->wbmax_w + (w->wbmax_w * (f32)t) / 16384.0f);
-            sp->alpha_w[1] = (w->amax_w * (0x4000 - t)) / 16384;
+            w->rad_w[1] = w->size * (w->rmax_w + (w->rmax_w * (f32)fade_c) / 16384.0f);
+            w->wa_w[1] = w->size * (w->wamax_w + (w->wamax_w * (f32)fade_c) / 16384.0f);
+            w->wb_w[1] = w->size * (w->wbmax_w + (w->wbmax_w * (f32)fade_c) / 16384.0f);
+            sc_ptr->alpha_w[1] = (w->amax_w * (0x4000 - fade_c)) / 16384;
         }
     }
     if (w->stage < 4) {
@@ -482,11 +482,11 @@ static void fx_rite_update_b152(FxWaveCtl* ctl, s32 unused, B152Fx* w)
         w->ra[1] = w->ra_max * w->size;
         w->rb[1] = w->rb_max * w->size;
     } else {
-        t2 = 0x4000 - t;
-        w->ra[1] = w->size * (w->ra_max + (w->ra_max * (f32)t) / 16384.0f);
-        w->rb[1] = w->size * (w->rb_max + (w->rb_max * (f32)t) / 16384.0f);
-        w->cb1a = (w->cb1_max * t2) / 16384;
-        w->cb2a = (w->cb2_max * t2) / 16384;
+        fade_t = 0x4000 - fade_c;
+        w->ra[1] = w->size * (w->ra_max + (w->ra_max * (f32)fade_c) / 16384.0f);
+        w->rb[1] = w->size * (w->rb_max + (w->rb_max * (f32)fade_c) / 16384.0f);
+        w->cb1a = (w->cb1_max * fade_t) / 16384;
+        w->cb2a = (w->cb2_max * fade_t) / 16384;
     }
     if (w->fade >= 0x4000) {
         w->fade = 0x4000;
@@ -505,27 +505,27 @@ static void fx_rite_u_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 j;
     s32 k;
-    s32 t;
-    s32 a;
+    s32 progress;
+    s32 angle;
     s32 base;
-    f32 r;
-    f32 h;
+    f32 radius;
+    f32 ring_y;
 
-    r = w->radius_u;
+    radius = w->radius_u;
     base = -w->frame * 0x992;
     for (j = 0; j <= 8; j++, base += 0x2883) {
-        t = w->prog_u - (j * 0x4000) / 8;
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        progress = w->prog_u - (j * 0x4000) / 8;
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        h = (s->len * (f32)t) / 16384.0f;
+        ring_y = (s->len * (f32)progress) / 16384.0f;
         for (k = 0; k <= 8; k++) {
-            a = base + (k * 0x10000) / 8;
-            s->ring_u[j][k].x = r * math_sin(a);
-            s->ring_u[j][k].y = h;
-            s->ring_u[j][k].z = r * math_sin(a + 0x4000);
+            angle = base + (k * 0x10000) / 8;
+            s->ring_u[j][k].x = radius * math_sin(angle);
+            s->ring_u[j][k].y = ring_y;
+            s->ring_u[j][k].z = radius * math_sin(angle + 0x4000);
         }
     }
 }
@@ -545,22 +545,22 @@ static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     GfxOT* ot;
     s16 tsu;
     s16 tsv;
-    s16 dv;
-    s16 a;
-    s32 b;
-    s32 d;
-    s16 c;
-    s32 g;
-    s16 e;
-    s16 du;
-    s32 k0;
-    s32 k1;
+    s16 cell_v;
+    s16 u_pos;
+    s32 u_end;
+    s32 v_end;
+    s16 v_pos;
+    s32 v_end2;
+    s16 v_pos2;
+    s16 cell_u;
+    s32 pt_a;
+    s32 pt_b;
 
     ot = gfx_get_ot();
     tsu = w->su * w->frame;
     tsv = w->sv * w->frame;
-    du = w->du;
-    dv = w->dv;
+    cell_u = w->du;
+    cell_v = w->dv;
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tag = 0x78;
@@ -580,21 +580,21 @@ static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (j = 0; j < 8; j++) {
-        c = j * w->dv - tsv;
-        d = c + dv;
-        e = (j + 1) * w->dv - tsv;
-        g = e + dv;
+        v_pos = j * w->dv - tsv;
+        v_end = v_pos + cell_v;
+        v_pos2 = (j + 1) * w->dv - tsv;
+        v_end2 = v_pos2 + cell_v;
         for (k = 0; k < 8; k++) {
-            k0 = k % 8;
-            k1 = (k + 1) % 8;
-            q.q.v[0].color.r = w->cu[0][k0];
-            q.q.v[0].color.g = w->cu[1][k0];
-            q.q.v[0].color.b = w->cu[2][k0];
-            q.q.v[0].color.a = w->cu[3][k0];
-            q.q.v[1].color.r = w->cu[0][k1];
-            q.q.v[1].color.g = w->cu[1][k1];
-            q.q.v[1].color.b = w->cu[2][k1];
-            q.q.v[1].color.a = w->cu[3][k1];
+            pt_a = k % 8;
+            pt_b = (k + 1) % 8;
+            q.q.v[0].color.r = w->cu[0][pt_a];
+            q.q.v[0].color.g = w->cu[1][pt_a];
+            q.q.v[0].color.b = w->cu[2][pt_a];
+            q.q.v[0].color.a = w->cu[3][pt_a];
+            q.q.v[1].color.r = w->cu[0][pt_b];
+            q.q.v[1].color.g = w->cu[1][pt_b];
+            q.q.v[1].color.b = w->cu[2][pt_b];
+            q.q.v[1].color.a = w->cu[3][pt_b];
             q.q.v[2].color.r = q.q.v[1].color.r;
             q.q.v[2].color.g = q.q.v[1].color.g;
             q.q.v[2].color.b = q.q.v[1].color.b;
@@ -603,32 +603,32 @@ static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
             q.q.v[3].color.g = q.q.v[0].color.g;
             q.q.v[3].color.b = q.q.v[0].color.b;
             q.q.v[3].color.a = q.q.v[0].color.a;
-            a = tsu + k * w->du;
-            b = a + du;
-            q.q.v[0].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[0].uv.v = (f32)c / (f32)w->th;
-            q.q.v[1].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[1].uv.v = (f32)c / (f32)w->th;
-            q.q.v[2].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[2].uv.v = (f32)d / (f32)w->th;
-            q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[3].uv.v = (f32)d / (f32)w->th;
+            u_pos = tsu + k * w->du;
+            u_end = u_pos + cell_u;
+            q.q.v[0].uv.u = (f32)u_pos / (f32)w->tw;
+            q.q.v[0].uv.v = (f32)v_pos / (f32)w->th;
+            q.q.v[1].uv.u = (f32)u_end / (f32)w->tw;
+            q.q.v[1].uv.v = (f32)v_pos / (f32)w->th;
+            q.q.v[2].uv.u = (f32)u_end / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)v_end / (f32)w->th;
+            q.q.v[3].uv.u = (f32)u_pos / (f32)w->tw;
+            q.q.v[3].uv.v = (f32)v_end / (f32)w->th;
             pts[0] = s->ring_u[j][k];
             pts[1] = s->ring_u[j][k + 1];
             pts[2] = s->ring_u[j + 1][k + 1];
             pts[3] = s->ring_u[j + 1][k];
             math_prim_to_view(pts, ctl->full, &q.q.hdr, depth);
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
-            a = k * w->du - tsu;
-            b = a + du;
-            q.q.v[0].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[0].uv.v = (f32)e / (f32)w->th;
-            q.q.v[1].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[1].uv.v = (f32)e / (f32)w->th;
-            q.q.v[2].uv.u = (f32)b / (f32)w->tw;
-            q.q.v[2].uv.v = (f32)g / (f32)w->th;
-            q.q.v[3].uv.u = (f32)a / (f32)w->tw;
-            q.q.v[3].uv.v = (f32)g / (f32)w->th;
+            u_pos = k * w->du - tsu;
+            u_end = u_pos + cell_u;
+            q.q.v[0].uv.u = (f32)u_pos / (f32)w->tw;
+            q.q.v[0].uv.v = (f32)v_pos2 / (f32)w->th;
+            q.q.v[1].uv.u = (f32)u_end / (f32)w->tw;
+            q.q.v[1].uv.v = (f32)v_pos2 / (f32)w->th;
+            q.q.v[2].uv.u = (f32)u_end / (f32)w->tw;
+            q.q.v[2].uv.v = (f32)v_end2 / (f32)w->th;
+            q.q.v[3].uv.u = (f32)u_pos / (f32)w->tw;
+            q.q.v[3].uv.v = (f32)v_end2 / (f32)w->th;
             gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
         }
     }
@@ -638,18 +638,18 @@ static void fx_rite_u_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 static void fx_rite_l_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 j;
-    s32 t;
+    s32 progress;
 
     for (j = 0; j <= 8; j++) {
-        t = w->prog_u - (j * 0x4000) / 8;
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        progress = w->prog_u - (j * 0x4000) / 8;
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        s->line_l[j].x = (s->dir.x * (f32)t) / 16384.0f;
-        s->line_l[j].y = (s->dir.y * (f32)t) / 16384.0f;
-        s->line_l[j].z = (s->dir.z * (f32)t) / 16384.0f;
+        s->line_l[j].x = (s->dir.x * (f32)progress) / 16384.0f;
+        s->line_l[j].y = (s->dir.y * (f32)progress) / 16384.0f;
+        s->line_l[j].z = (s->dir.z * (f32)progress) / 16384.0f;
         PSVECAdd(&w->src, &s->line_l[j], &s->line_l[j]);
     }
 }
@@ -661,49 +661,49 @@ static void fx_rite_l_place_b152(void* unused, B152Fx* w, B152Scratch* s)
  */
 static void fx_rite_b_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
-    s32 fr;
+    s32 frame_no;
     s32 off;
     s32 i;
     s32 j;
     s32 k;
-    s32 t;
-    s32 a;
+    s32 progress;
+    s32 angle;
     f32 amp;
-    f32 r;
+    f32 radius;
 
-    fr = w->frame;
+    frame_no = w->frame;
     amp = 1.0f;
     off = 0;
-    if (fr % 2 != 0) {
+    if (frame_no % 2 != 0) {
         off = w->ph;
         amp = w->amp;
     }
-    off += fr * 0x1537;
+    off += frame_no * 0x1537;
     for (i = 0; i < 2; i++) {
         if (i == 0) {
-            t = w->prog_u - 0x4000;
+            progress = w->prog_u - 0x4000;
         } else {
-            t = w->prog_u;
+            progress = w->prog_u;
         }
-        if (t < 0) {
-            t = 0;
-        } else if (t > 0x4000) {
-            t = 0x4000;
+        if (progress < 0) {
+            progress = 0;
+        } else if (progress > 0x4000) {
+            progress = 0x4000;
         }
-        w->org[i].x = (s->dir.x * (f32)t) / 16384.0f;
-        w->org[i].y = (s->dir.y * (f32)t) / 16384.0f;
-        w->org[i].z = (s->dir.z * (f32)t) / 16384.0f;
+        w->org[i].x = (s->dir.x * (f32)progress) / 16384.0f;
+        w->org[i].y = (s->dir.y * (f32)progress) / 16384.0f;
+        w->org[i].z = (s->dir.z * (f32)progress) / 16384.0f;
         PSVECAdd(&w->src, &w->org[i], &w->org[i]);
         for (j = 0; j < 2; j++) {
             if (j == 0) {
-                r = w->ra[i] * amp;
+                radius = w->ra[i] * amp;
             } else {
-                r = w->rb[i] * amp;
+                radius = w->rb[i] * amp;
             }
             for (k = 0; k <= 16; k++) {
-                a = off + (k * 0x10000) / 16;
-                s->sin_b[i][j][k] = r * math_sin(a);
-                s->cos_b[i][j][k] = r * math_sin(a + 0x4000);
+                angle = off + (k * 0x10000) / 16;
+                s->sin_b[i][j][k] = radius * math_sin(angle);
+                s->cos_b[i][j][k] = radius * math_sin(angle + 0x4000);
             }
         }
     }
@@ -724,9 +724,9 @@ static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     s32 j;
     s32 m;
     s32 i;
-    s32 i0;
-    s32 i1;
-    s32 i2;
+    s32 hue_a;
+    s32 hue_b;
+    s32 hue_c;
     GfxOT* ot;
     s32 bias;
 
@@ -757,24 +757,24 @@ static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
         for (m = 0; m < 2; m++) {
             if (m == 0) {
                 for (i = 0; i < 16; i += 2) {
-                    i0 = i % 8;
-                    i1 = (i + 1) % 8;
-                    i2 = (i + 2) % 8;
-                    q.v[0].color.r = w->cb1[0][i0];
-                    q.v[0].color.g = w->cb1[1][i0];
-                    q.v[0].color.b = w->cb1[2][i0];
+                    hue_a = i % 8;
+                    hue_b = (i + 1) % 8;
+                    hue_c = (i + 2) % 8;
+                    q.v[0].color.r = w->cb1[0][hue_a];
+                    q.v[0].color.g = w->cb1[1][hue_a];
+                    q.v[0].color.b = w->cb1[2][hue_a];
                     q.v[0].color.a = w->cb1a;
-                    q.v[1].color.r = w->cb2[0][i0];
-                    q.v[1].color.g = w->cb2[1][i0];
-                    q.v[1].color.b = w->cb2[2][i0];
+                    q.v[1].color.r = w->cb2[0][hue_a];
+                    q.v[1].color.g = w->cb2[1][hue_a];
+                    q.v[1].color.b = w->cb2[2][hue_a];
                     q.v[1].color.a = w->cb2a;
-                    q.v[2].color.r = w->cb2[0][i1];
-                    q.v[2].color.g = w->cb2[1][i1];
-                    q.v[2].color.b = w->cb2[2][i1];
+                    q.v[2].color.r = w->cb2[0][hue_b];
+                    q.v[2].color.g = w->cb2[1][hue_b];
+                    q.v[2].color.b = w->cb2[2][hue_b];
                     q.v[2].color.a = w->cb2a;
-                    q.v[3].color.r = w->cb2[0][i2];
-                    q.v[3].color.g = w->cb2[1][i2];
-                    q.v[3].color.b = w->cb2[2][i2];
+                    q.v[3].color.r = w->cb2[0][hue_c];
+                    q.v[3].color.g = w->cb2[1][hue_c];
+                    q.v[3].color.b = w->cb2[2][hue_c];
                     q.v[3].color.a = w->cb2a;
                     q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
@@ -790,23 +790,23 @@ static void fx_rite_b_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                 }
             } else {
                 for (i = 0; i < 16; i++) {
-                    i0 = i % 8;
-                    i1 = (i + 1) % 8;
-                    q.v[0].color.r = w->cb2[0][i0];
-                    q.v[0].color.g = w->cb2[1][i0];
-                    q.v[0].color.b = w->cb2[2][i0];
+                    hue_a = i % 8;
+                    hue_b = (i + 1) % 8;
+                    q.v[0].color.r = w->cb2[0][hue_a];
+                    q.v[0].color.g = w->cb2[1][hue_a];
+                    q.v[0].color.b = w->cb2[2][hue_a];
                     q.v[0].color.a = w->cb2a;
-                    q.v[1].color.r = w->cb2[0][i1];
-                    q.v[1].color.g = w->cb2[1][i1];
-                    q.v[1].color.b = w->cb2[2][i1];
+                    q.v[1].color.r = w->cb2[0][hue_b];
+                    q.v[1].color.g = w->cb2[1][hue_b];
+                    q.v[1].color.b = w->cb2[2][hue_b];
                     q.v[1].color.a = w->cb2a;
-                    q.v[2].color.r = w->cb2[0][i1];
-                    q.v[2].color.g = w->cb2[1][i1];
-                    q.v[2].color.b = w->cb2[2][i1];
+                    q.v[2].color.r = w->cb2[0][hue_b];
+                    q.v[2].color.g = w->cb2[1][hue_b];
+                    q.v[2].color.b = w->cb2[2][hue_b];
                     q.v[2].color.a = 0;
-                    q.v[3].color.r = w->cb2[0][i0];
-                    q.v[3].color.g = w->cb2[1][i0];
-                    q.v[3].color.b = w->cb2[2][i0];
+                    q.v[3].color.r = w->cb2[0][hue_a];
+                    q.v[3].color.g = w->cb2[1][hue_a];
+                    q.v[3].color.b = w->cb2[2][hue_a];
                     q.v[3].color.a = 0;
                     q.v[0].pos = vpx.pos;
                     q.v[1].pos = vpx.pos;
@@ -842,7 +842,7 @@ static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     s32 e;
     s32 r;
     s32 k;
-    s32 h;
+    s32 hue;
     GfxOT* ot;
 
     ot = gfx_get_ot();
@@ -863,7 +863,7 @@ static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     for (e = 0; e < 16; e++) {
-        h = e % 8;
+        hue = e % 8;
         for (r = 0; r < 5; r++) {
             if (w->prog_v[e] > 0 && w->prog_v[e] < 0x4000) {
                 if (r == 0) {
@@ -875,56 +875,56 @@ static void fx_rite_v_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                     q.v[1].color.g = 0;
                     q.v[1].color.b = 0;
                     q.v[1].color.a = 0;
-                    q.v[2].color.r = w->cv2[0][h];
-                    q.v[2].color.g = w->cv2[1][h];
-                    q.v[2].color.b = w->cv2[2][h];
+                    q.v[2].color.r = w->cv2[0][hue];
+                    q.v[2].color.g = w->cv2[1][hue];
+                    q.v[2].color.b = w->cv2[2][hue];
                     q.v[2].color.a = w->cv2a;
-                    q.v[3].color.r = w->cv2[0][h];
-                    q.v[3].color.g = w->cv2[1][h];
-                    q.v[3].color.b = w->cv2[2][h];
+                    q.v[3].color.r = w->cv2[0][hue];
+                    q.v[3].color.g = w->cv2[1][hue];
+                    q.v[3].color.b = w->cv2[2][hue];
                     q.v[3].color.a = w->cv2a;
                 } else if (r == 1) {
-                    q.v[0].color.r = w->cv2[0][h];
-                    q.v[0].color.g = w->cv2[1][h];
-                    q.v[0].color.b = w->cv2[2][h];
+                    q.v[0].color.r = w->cv2[0][hue];
+                    q.v[0].color.g = w->cv2[1][hue];
+                    q.v[0].color.b = w->cv2[2][hue];
                     q.v[0].color.a = w->cv2a;
-                    q.v[1].color.r = w->cv2[0][h];
-                    q.v[1].color.g = w->cv2[1][h];
-                    q.v[1].color.b = w->cv2[2][h];
+                    q.v[1].color.r = w->cv2[0][hue];
+                    q.v[1].color.g = w->cv2[1][hue];
+                    q.v[1].color.b = w->cv2[2][hue];
                     q.v[1].color.a = w->cv2a;
-                    q.v[2].color.r = w->cv1[0][h];
-                    q.v[2].color.g = w->cv1[1][h];
-                    q.v[2].color.b = w->cv1[2][h];
+                    q.v[2].color.r = w->cv1[0][hue];
+                    q.v[2].color.g = w->cv1[1][hue];
+                    q.v[2].color.b = w->cv1[2][hue];
                     q.v[2].color.a = w->cv1a;
-                    q.v[3].color.r = w->cv1[0][h];
-                    q.v[3].color.g = w->cv1[1][h];
-                    q.v[3].color.b = w->cv1[2][h];
+                    q.v[3].color.r = w->cv1[0][hue];
+                    q.v[3].color.g = w->cv1[1][hue];
+                    q.v[3].color.b = w->cv1[2][hue];
                     q.v[3].color.a = w->cv1a;
                 } else if (r == 2) {
-                    q.v[0].color.r = w->cv1[0][h];
-                    q.v[0].color.g = w->cv1[1][h];
-                    q.v[0].color.b = w->cv1[2][h];
+                    q.v[0].color.r = w->cv1[0][hue];
+                    q.v[0].color.g = w->cv1[1][hue];
+                    q.v[0].color.b = w->cv1[2][hue];
                     q.v[0].color.a = w->cv1a;
-                    q.v[1].color.r = w->cv1[0][h];
-                    q.v[1].color.g = w->cv1[1][h];
-                    q.v[1].color.b = w->cv1[2][h];
+                    q.v[1].color.r = w->cv1[0][hue];
+                    q.v[1].color.g = w->cv1[1][hue];
+                    q.v[1].color.b = w->cv1[2][hue];
                     q.v[1].color.a = w->cv1a;
-                    q.v[2].color.r = w->cv2[0][h];
-                    q.v[2].color.g = w->cv2[1][h];
-                    q.v[2].color.b = w->cv2[2][h];
+                    q.v[2].color.r = w->cv2[0][hue];
+                    q.v[2].color.g = w->cv2[1][hue];
+                    q.v[2].color.b = w->cv2[2][hue];
                     q.v[2].color.a = w->cv2a;
-                    q.v[3].color.r = w->cv2[0][h];
-                    q.v[3].color.g = w->cv2[1][h];
-                    q.v[3].color.b = w->cv2[2][h];
+                    q.v[3].color.r = w->cv2[0][hue];
+                    q.v[3].color.g = w->cv2[1][hue];
+                    q.v[3].color.b = w->cv2[2][hue];
                     q.v[3].color.a = w->cv2a;
                 } else {
-                    q.v[0].color.r = w->cv2[0][h];
-                    q.v[0].color.g = w->cv2[1][h];
-                    q.v[0].color.b = w->cv2[2][h];
+                    q.v[0].color.r = w->cv2[0][hue];
+                    q.v[0].color.g = w->cv2[1][hue];
+                    q.v[0].color.b = w->cv2[2][hue];
                     q.v[0].color.a = w->cv2a;
-                    q.v[1].color.r = w->cv2[0][h];
-                    q.v[1].color.g = w->cv2[1][h];
-                    q.v[1].color.b = w->cv2[2][h];
+                    q.v[1].color.r = w->cv2[0][hue];
+                    q.v[1].color.g = w->cv2[1][hue];
+                    q.v[1].color.b = w->cv2[2][hue];
                     q.v[1].color.a = w->cv2a;
                     q.v[2].color.r = 0;
                     q.v[2].color.g = 0;
@@ -957,17 +957,17 @@ static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 {
     s32 i;
     s32 k;
-    s32 t;
-    s32 a1;
-    s32 a2;
-    f32 r;
-    f32 y;
-    f32 c;
-    f32 f;
+    s32 tmp;
+    s32 turn_a;
+    s32 turn_b;
+    f32 radius_w;
+    f32 pt_y;
+    f32 pt_xz;
+    f32 radius;
 
-    t = w->spin_w * w->frame;
-    a1 = t + 0x5863;
-    a2 = t + 0x2356;
+    tmp = w->spin_w * w->frame;
+    turn_a = tmp + 0x5863;
+    turn_b = tmp + 0x2356;
     for (i = 0; i < 2; i++) {
         if (i == 0) {
             s->org_w[i] = w->src;
@@ -975,24 +975,24 @@ static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s)
             s->org_w[i] = w->dst;
         }
         if (w->frame % 2 != 0) {
-            r = w->rad_w[i];
+            radius_w = w->rad_w[i];
         } else {
-            r = 1.05f * w->rad_w[i];
+            radius_w = 1.05f * w->rad_w[i];
         }
-        t = w->prog_w[i];
-        if (t < 0) {
-            t = 0;
+        tmp = w->prog_w[i];
+        if (tmp < 0) {
+            tmp = 0;
         }
         for (k = 0; k < 64; k++) {
-            f = (r * (f32)t) / 16384.0f;
-            y = f * math_sin(a1);
-            c = f * math_sin(a1 + 0x4000);
-            s->helix_w[i][k].x = c * math_sin(a2);
-            s->helix_w[i][k].y = y;
-            s->helix_w[i][k].z = c * math_sin(a2 + 0x4000);
+            radius = (radius_w * (f32)tmp) / 16384.0f;
+            pt_y = radius * math_sin(turn_a);
+            pt_xz = radius * math_sin(turn_a + 0x4000);
+            s->helix_w[i][k].x = pt_xz * math_sin(turn_b);
+            s->helix_w[i][k].y = pt_y;
+            s->helix_w[i][k].z = pt_xz * math_sin(turn_b + 0x4000);
             PSVECAdd(&s->org_w[i], &s->helix_w[i][k], &s->helix_w[i][k]);
-            a1 += 0x2358;
-            a2 += 0x5358;
+            turn_a += 0x2358;
+            turn_b += 0x5358;
         }
     }
 }
@@ -1005,25 +1005,25 @@ static void fx_rite_w_place_b152(void* unused, B152Fx* w, B152Scratch* s)
 static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
 {
     FxQuadT q;
-    f32 zr[2];
-    Vec pp[2];
-    Vec a;
-    Vec b;
+    f32 seg_depth[2];
+    Vec seg_view[2];
+    Vec end_a;
+    Vec end_b;
     Vec out[4];
     FxPrim1 dead;
-    f32 wa;
-    f32 wb;
+    f32 width_a;
+    f32 width_b;
     GfxOT* ot;
     s32 k;
     s32 e;
-    s32 h;
+    s32 hue;
     u8 cr;
     u8 cg;
     u8 cb;
     u8 ca;
-    u8 cr2;
-    u8 cg2;
-    u8 cb2;
+    u8 tail_r;
+    u8 tail_g;
+    u8 tail_b;
 
     ot = gfx_get_ot();
     dead.hdr.flags = 0;
@@ -1053,19 +1053,19 @@ static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (e = 0; e < 2; e++) {
         if (s->alpha_w[e] != 0 && w->prog_w[e] > 0) {
-            wa = w->wa_w[e];
-            wb = w->wb_w[e];
-            math_world_to_view(&s->org_w[e], ctl->view, &dead.pos, &zr[0]);
-            pp[0] = dead.pos;
+            width_a = w->wa_w[e];
+            width_b = w->wb_w[e];
+            math_world_to_view(&s->org_w[e], ctl->view, &dead.pos, &seg_depth[0]);
+            seg_view[0] = dead.pos;
             ca = s->alpha_w[e];
             for (k = 0; k < 64; k++) {
-                h = k % 8;
-                cr = w->cw[0][h];
-                cg = w->cw[1][h];
-                cb = w->cw[2][h];
-                cr2 = w->cw[3][h];
-                cg2 = w->cw[4][h];
-                cb2 = w->cw[5][h];
+                hue = k % 8;
+                cr = w->cw[0][hue];
+                cg = w->cw[1][hue];
+                cb = w->cw[2][hue];
+                tail_r = w->cw[3][hue];
+                tail_g = w->cw[4][hue];
+                tail_b = w->cw[5][hue];
                 q.q.v[0].color.r = cr;
                 q.q.v[0].color.g = cg;
                 q.q.v[0].color.b = cb;
@@ -1074,24 +1074,24 @@ static void fx_rite_w_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
                 q.q.v[1].color.g = cg;
                 q.q.v[1].color.b = cb;
                 q.q.v[1].color.a = ca;
-                q.q.v[2].color.r = cr2;
-                q.q.v[2].color.g = cg2;
-                q.q.v[2].color.b = cb2;
+                q.q.v[2].color.r = tail_r;
+                q.q.v[2].color.g = tail_g;
+                q.q.v[2].color.b = tail_b;
                 q.q.v[2].color.a = 0;
-                q.q.v[3].color.r = cr2;
-                q.q.v[3].color.g = cg2;
-                q.q.v[3].color.b = cb2;
+                q.q.v[3].color.r = tail_r;
+                q.q.v[3].color.g = tail_g;
+                q.q.v[3].color.b = tail_b;
                 q.q.v[3].color.a = 0;
-                math_world_to_view(&s->helix_w[e][k], ctl->view, &dead.pos, &zr[1]);
-                pp[1] = dead.pos;
-                b = dead.pos;
-                a = pp[0];
-                fx_strip_quad(out, a, b, zr, wa, wb);
+                math_world_to_view(&s->helix_w[e][k], ctl->view, &dead.pos, &seg_depth[1]);
+                seg_view[1] = dead.pos;
+                end_b = dead.pos;
+                end_a = seg_view[0];
+                fx_strip_quad(out, end_a, end_b, seg_depth, width_a, width_b);
                 q.q.v[0].pos = out[0];
                 q.q.v[1].pos = out[1];
                 q.q.v[2].pos = out[2];
                 q.q.v[3].pos = out[3];
-                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * zr[0]));
+                gfx_submit(&q.q.hdr, ot, (u32)(4.0f * seg_depth[0]));
             }
         }
     }
@@ -1111,13 +1111,13 @@ static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
     FxProjSlot vpx;
     FxQuadCP q;
     GfxPrim dead;
-    s32 h;
+    s32 hue;
     s32 e;
     s32 k;
     s32 m;
     GfxOT* ot;
 
-    h = w->frame % 8;
+    hue = w->frame % 8;
     ot = gfx_get_ot();
     dead.flags = 0;
     dead.tag = 0x28;
@@ -1140,38 +1140,38 @@ static void fx_rite_h_draw_b152(FxWaveCtl* ctl, B152Fx* w, B152Scratch* s)
             math_world_to_view(&s->org_h[e], ctl->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
-                    q.v[0].color.r = w->ch[3][h];
-                    q.v[0].color.g = w->ch[4][h];
+                    q.v[0].color.r = w->ch[3][hue];
+                    q.v[0].color.g = w->ch[4][hue];
                     q.v[0].color.b = w->ch[5][e];
                     q.v[0].color.a = 0;
-                    q.v[1].color.r = w->ch[3][h];
-                    q.v[1].color.g = w->ch[4][h];
+                    q.v[1].color.r = w->ch[3][hue];
+                    q.v[1].color.g = w->ch[4][hue];
                     q.v[1].color.b = w->ch[5][e];
                     q.v[1].color.a = 0;
-                    q.v[2].color.r = w->ch[0][h];
-                    q.v[2].color.g = w->ch[1][h];
+                    q.v[2].color.r = w->ch[0][hue];
+                    q.v[2].color.g = w->ch[1][hue];
                     q.v[2].color.b = w->ch[2][e];
                     q.v[2].color.a = s->alpha_h[e];
-                    q.v[3].color.r = w->ch[0][h];
-                    q.v[3].color.g = w->ch[1][h];
+                    q.v[3].color.r = w->ch[0][hue];
+                    q.v[3].color.g = w->ch[1][hue];
                     q.v[3].color.b = w->ch[2][e];
                     q.v[3].color.a = s->alpha_h[e];
                 } else {
-                    q.v[0].color.r = w->ch[0][h];
-                    q.v[0].color.g = w->ch[1][h];
-                    q.v[0].color.b = w->ch[2][h];
+                    q.v[0].color.r = w->ch[0][hue];
+                    q.v[0].color.g = w->ch[1][hue];
+                    q.v[0].color.b = w->ch[2][hue];
                     q.v[0].color.a = s->alpha_h[e];
-                    q.v[1].color.r = w->ch[0][h];
-                    q.v[1].color.g = w->ch[1][h];
-                    q.v[1].color.b = w->ch[2][h];
+                    q.v[1].color.r = w->ch[0][hue];
+                    q.v[1].color.g = w->ch[1][hue];
+                    q.v[1].color.b = w->ch[2][hue];
                     q.v[1].color.a = s->alpha_h[e];
-                    q.v[2].color.r = w->ch[3][h];
-                    q.v[2].color.g = w->ch[4][h];
-                    q.v[2].color.b = w->ch[5][h];
+                    q.v[2].color.r = w->ch[3][hue];
+                    q.v[2].color.g = w->ch[4][hue];
+                    q.v[2].color.b = w->ch[5][hue];
                     q.v[2].color.a = 0;
-                    q.v[3].color.r = w->ch[3][h];
-                    q.v[3].color.g = w->ch[4][h];
-                    q.v[3].color.b = w->ch[5][h];
+                    q.v[3].color.r = w->ch[3][hue];
+                    q.v[3].color.g = w->ch[4][hue];
+                    q.v[3].color.b = w->ch[5][hue];
                     q.v[3].color.a = 0;
                 }
                 for (k = 0; k < 24; k++) {
@@ -1227,16 +1227,16 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    B152Fx* rt = &w->fx;
-    FxTrailWork* tr = (FxTrailWork*)(rt + 1);
+    B152Fx* part = &w->fx;
+    FxTrailWork* trails = (FxTrailWork*)(part + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        fx_rite_init_b152(&w->ctl, cmd, rt);
-        fx_trail_init_b152(w, cmd, tr);
+        fx_rite_init_b152(&w->ctl, cmd, part);
+        fx_trail_init_b152(w, cmd, trails);
         w->ctl.done = 0;
         w->ctl.frame = 0;
         w->ctl.t = 0;
@@ -1266,34 +1266,34 @@ s32 _unresolved(B152Ctl* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    if (w->ctl.frame >= 0 && tr->mode < 0x10000) {
-        fx_trails_step((FxTrailHost*)w, cmd, tr);
+    if (w->ctl.frame >= 0 && trails->mode < 0x10000) {
+        fx_trails_step((FxTrailHost*)w, cmd, trails);
     }
-    if (w->ctl.frame >= 0x19 && rt->stage < 0x10000) {
-        fx_rite_update_b152(&w->ctl, cmd, rt);
+    if (w->ctl.frame >= 0x19 && part->stage < 0x10000) {
+        fx_rite_update_b152(&w->ctl, cmd, part);
     }
-    if (w->ctl.frame >= 0x23 && tr->mode < 0xFFFF) {
-        tr->mode = 0xFFFF;
+    if (w->ctl.frame >= 0x23 && trails->mode < 0xFFFF) {
+        trails->mode = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x2C && rt->stage < 4) {
-        rt->stage = 4;
+    if (w->ctl.frame >= 0x2C && part->stage < 4) {
+        part->stage = 4;
     }
-    if (w->ctl.frame >= 0x64 && rt->stage < 0xFFFD) {
-        rt->stage = 0xFFFD;
+    if (w->ctl.frame >= 0x64 && part->stage < 0xFFFD) {
+        part->stage = 0xFFFD;
     }
-    if (w->ctl.frame >= 0x6E && rt->stage < 0xFFFE) {
-        rt->stage = 0xFFFE;
+    if (w->ctl.frame >= 0x6E && part->stage < 0xFFFE) {
+        part->stage = 0xFFFE;
     }
-    if (w->ctl.frame >= 0x78 && rt->stage < 0xFFFF) {
-        rt->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x78 && part->stage < 0xFFFF) {
+        part->stage = 0xFFFF;
     }
-    if (rt->stage == 0xFFFF) {
-        rt->fade += 0x300;
-        if (rt->fade >= 0x4000) {
-            rt->fade = 0x4000;
+    if (part->stage == 0xFFFF) {
+        part->fade += 0x300;
+        if (part->fade >= 0x4000) {
+            part->fade = 0x4000;
         }
     }
-    if (rt->stage == 0x10000) {
+    if (part->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;
