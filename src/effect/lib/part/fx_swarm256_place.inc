@@ -1,5 +1,5 @@
 /*
- * Places the 256 sparks of a swarm: spark i lies on a sphere-like shell of radius k24cc * sin(progress), at
+ * Places the 256 sparks of a swarm: spark i lies on a sphere-like shell of radius radius_grow * sin(progress), at
  * angles that advance by fixed steps per spark, lifted by a wobble of the progress, and is moved to its own
  * origin (reset to the effect position while the progress is 0 or less); its glow size and its alpha follow
  * the progress.
@@ -11,9 +11,9 @@ typedef struct FxSwarm256Work {
     /* 0x12BC */ Vec out[256];
     /* 0x1EBC */ s32 prog[256];
     /* 0x22BC */ u8 pad22bc[0x24CC - 0x22BC];
-    /* 0x24CC */ f32 k24cc;
-    /* 0x24D0 */ f32 k24d0;
-    /* 0x24D4 */ f32 k24d4;
+    /* 0x24CC */ f32 radius_grow;
+    /* 0x24D0 */ f32 size_wobble;
+    /* 0x24D4 */ f32 size_grow;
     /* 0x24D8 */ u8 pad24d8[3];
     /* 0x24DB */ u8 amax;
 } FxSwarm256Work;
@@ -50,11 +50,11 @@ static void fx_swarm256_place(void* unused, FxSwarm256Work* w, FxSwarm256Scratch
             progress = 0;
             w->out[i] = w->pos;
         }
-        radius = w->k24cc * math_sin(progress);
+        radius = w->radius_grow * math_sin(progress);
         y = radius * math_sin(tilt + 0x4000);
         x = radius * math_sin(tilt);
-        glow_size = w->k24d0 * math_sin(wob_angle);
-        glow_size = w->k24d4 + glow_size;
+        glow_size = w->size_wobble * math_sin(wob_angle);
+        glow_size = w->size_grow + glow_size;
         swell = math_sin(progress);
         s->size[i] = swell * glow_size;
         s->pts[i].x = x * math_sin(turn);

@@ -1,9 +1,9 @@
 /* Same code as fx_swarm128_place, with other field offsets and constants. */
 /*
  * Places the 128 sparks of a swarm (the b032 family; like fx_swarm256_place): spark i lies on a shell of
- * radius k3468 * sin(progress) at angles that advance by fixed steps per spark, lifted by a wobble, and is
+ * radius radius_grow * sin(progress) at angles that advance by fixed steps per spark, lifted by a wobble, and is
  * moved to its own origin (reset to one of two start points, by parity of i, while the progress is 0 or less).
- * Glow size and alpha follow the progress; when k3450 is set, odd frames enlarge the glow by 1.2 and dim the
+ * Glow size and alpha follow the progress; when flick is set, odd frames enlarge the glow by 1.2 and dim the
  * alpha by 0.7.
  */
 typedef struct FxSwarm128PlaceR1Work {
@@ -14,12 +14,12 @@ typedef struct FxSwarm128PlaceR1Work {
     /* 0x2BD0 */ Vec org[128];
     /* 0x31D0 */ s32 prog[128];
     /* 0x33D0 */ u8 pad33D0[0x100];
-    /* 0x34D0 */ f32 k3450;
+    /* 0x34D0 */ f32 flick;
     /* 0x34D4 */ u8 pad34D4[0x14];
-    /* 0x34E8 */ f32 k3468;
-    /* 0x34EC */ f32 k346c;
-    /* 0x34F0 */ f32 k3470;
-    /* 0x34F4 */ f32 k3474;
+    /* 0x34E8 */ f32 radius_grow;
+    /* 0x34EC */ f32 size_base;
+    /* 0x34F0 */ f32 size_grow;
+    /* 0x34F4 */ f32 size_wobble;
     /* 0x34F8 */ u8 pad34F8[0x3];
     /* 0x34FB */ u8 amax;
 } FxSwarm128PlaceR1Work;
@@ -56,14 +56,14 @@ static void fx_swarm128_place_r1(void* unused, FxSwarm128PlaceR1Work* w, FxSwarm
             progress = 0;
             w->org[i] = w->start[i % 2];
         }
-        radius = w->k3468 * math_sin(progress);
+        radius = w->radius_grow * math_sin(progress);
         y = radius * math_sin(tilt + 0x4000);
         x = radius * math_sin(tilt);
-        glow_size = w->k3474 * math_sin(wob_angle);
-        glow_size = w->k3470 + glow_size;
+        glow_size = w->size_wobble * math_sin(wob_angle);
+        glow_size = w->size_grow + glow_size;
         swell = math_sin(progress);
         swell = swell * glow_size;
-        s->size[i] = w->k346c + swell;
+        s->size[i] = w->size_base + swell;
         s->pts[i].x = x * math_sin(turn);
         s->pts[i].y = y;
         s->pts[i].z = x * math_sin(turn + 0x4000);
@@ -73,7 +73,7 @@ static void fx_swarm128_place_r1(void* unused, FxSwarm128PlaceR1Work* w, FxSwarm
         } else {
             s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
-        if (w->k3450 != zero) {
+        if (w->flick != zero) {
             if (w->frame % 2 != 0) {
                 s->size[i] *= 1.2f;
                 s->alpha[i] *= 0.7f;
