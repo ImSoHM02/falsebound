@@ -63,7 +63,7 @@ typedef struct FxZ267Work {
     /* 0x00B4 */ s32 nB4;
     /* 0x00B8 */ Vec org[2];         /* origins of the two ring groups (a and b) */
     /* 0x00D0 */ f32 ka[2];          /* ring radii */
-    /* 0x00D8 */ f32 k3F4;           /* the second ring of a group is this much larger */
+    /* 0x00D8 */ f32 ring2_scale;           /* the second ring of a group is this much larger */
     /* 0x00DC */ s32 odd_base;       /* odd frames: phase offset and radius factor */
     /* 0x00E0 */ f32 odd_mul;
     /* 0x00E4 */ s32 kb[2];          /* ring growth 0..0x4000 */
@@ -117,16 +117,16 @@ typedef struct FxZ267Work {
     /* 0x2904 */ Vec pos64[64];      /* 64 sparks: origin, progress, laps */
     /* 0x2C04 */ s32 prog64[64];
     /* 0x2D04 */ s16 lap64[64];
-    /* 0x2D84 */ f32 f2d84;
+    /* 0x2D84 */ f32 flicker;
     /* 0x2D88 */ s32 rate_a;
     /* 0x2D8C */ s32 rate_b;
     /* 0x2D90 */ s32 n2d90;
-    /* 0x2D94 */ s32 n2d94;
-    /* 0x2D98 */ f32 f2d98;
-    /* 0x2D9C */ f32 f2d9c;
-    /* 0x2DA0 */ f32 f2da0;
-    /* 0x2DA4 */ f32 f2da4;
-    /* 0x2DA8 */ u8 c2da8[4];
+    /* 0x2D94 */ s32 spin;
+    /* 0x2D98 */ f32 radius;
+    /* 0x2D9C */ f32 size_base;
+    /* 0x2DA0 */ f32 size_swing;
+    /* 0x2DA4 */ f32 size_wobble;
+    /* 0x2DA8 */ u8 col64[4];
     /* 0x2DAC */ f32 f2dac;
     /* 0x2DB0 */ f32 f2db0;
     /* 0x2DB4 */ s16 h2db4[4];

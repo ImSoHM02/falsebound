@@ -40,7 +40,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
     depth[8] = depth[7]; /* PC: the console reads stack garbage here (only a sort key of the last segment) */
 #endif
     for (i = 0; i < 8; i++) {
-        width = w->ke0;
+        width = w->width;
         if (w->frame % 2 != 0) {
             width *= w->width_scale;
         }
@@ -48,7 +48,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
         seg_depth[1] = depth[i + 1];
         end_b = s->pt[i + 1];
         end_a = s->pt[i];
-        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->ke4);
+        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->edge_scale);
         for (m = 0; m < 4; m++) {
             switch (m) {
             case 0:

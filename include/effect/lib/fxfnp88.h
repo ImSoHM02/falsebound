@@ -34,8 +34,8 @@ typedef struct FxFnPWork_z088 {
     /* 0x0C0 */ Vec a;            /* source of the funnel this pass (one of att[]) */
     /* 0x0CC */ Vec dir;
     /* 0x0D8 */ Vec src;
-    /* 0x0E4 */ s32 ke4;
-    /* 0x0E8 */ s32 ke8;
+    /* 0x0E4 */ s32 pass;
+    /* 0x0E8 */ s32 pass_count;
     /* 0x0EC */ Vec att[3];
     /* 0x110 */ f32 outer_scale;
     /* 0x114 */ s32 sweep_end;

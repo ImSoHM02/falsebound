@@ -1666,8 +1666,8 @@ typedef struct FxPartWork {
     /* 0x1248 */ f32 radius;
     /* 0x124C */ f32 hgt;
     /* 0x1250 */ f32 scale;
-    /* 0x1254 */ f32 k1254;
-    /* 0x1258 */ f32 k1258;
+    /* 0x1254 */ f32 depth_amp;
+    /* 0x1258 */ f32 lift_amp;
     /* 0x125C */ u8 col[3];
     /* 0x125F */ u8 amax;
     /* 0x1260 */ u8 alpha[256];

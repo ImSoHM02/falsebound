@@ -31,8 +31,8 @@ static s32 fx_fnp_init_z088(FxOrb64Ctl* ctl, s32 cmd, FxFnPWork_z088* w)
     w->moving = 0;
     w->rate = 0x200;
     w->seg = 0;
-    w->ke4 = 0;
-    w->ke8 = 3;
+    w->pass = 0;
+    w->pass_count = 3;
     w->outer_scale = 1.5f;
     w->sweep_end = 0;
     w->sweep_end_rate = 0x800;

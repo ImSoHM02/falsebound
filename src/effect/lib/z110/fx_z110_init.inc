@@ -6,13 +6,13 @@ static inline void fx_z110_burst_reset(FxZ110Work* w)
 {
     s32 zero = 0;
 
-    w->w758 = zero;
-    w->w760 = zero;
-    w->w764 = zero;
+    w->burst_prog = zero;
+    w->burst_full = zero;
+    w->burst_fade = zero;
     if (zero == 0) {
-        w->w778 = w->w76c;
+        w->burst_size = w->burst_base_size;
     } else {
-        w->w778 = w->w76c * w->w2c;
+        w->burst_size = w->burst_base_size * w->size;
     }
 }
 
@@ -44,7 +44,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->stage = 0;
     w->w28 = -1;
     w->w38 = 0;
-    w->w2c = 2.5f;
+    w->size = 2.5f;
     w->fade = 0;
     w->rate_end = 0x300;
     w->lag_o = 0x300;
@@ -116,7 +116,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->col_i[1] = 0x80;
     w->col_i[2] = 0x80;
     w->col_i[3] = 0x60;
-    w->w76c = 30.0f;
+    w->burst_base_size = 30.0f;
     w->w770 = 0.5f;
     w->w774 = 1.0f;
     fx_z110_burst_reset(w);
@@ -128,15 +128,15 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->w78c[1] = 0xFF;
     w->w78c[3] = 0xFF;
     w->w78c[2] = w->w78c[3];
-    w->w75c = 0x1000;
-    w->w768 = 0x200;
+    w->burst_rate = 0x1000;
+    w->helix_spin = 0x200;
     w->w77c[0] = 0x80;
     w->w77c[1] = 0x80;
     w->w77c[2] = 0;
     w->w77c[3] = 0;
     w->w77c[4] = 0x20;
     w->w77c[5] = 0x20;
-    w->w7a4 = 0;
+    w->stage3_prog = 0;
     w->w798[0] = 0x60;
     w->w798[1] = 0x70;
     w->w798[2] = 0x80;
@@ -147,7 +147,7 @@ static s32 fx_z110_init(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     w->w790 = 80.0f;
     w->w794 = 8.0f;
     w->w7a0 = 0x800;
-    w->w7a8 = 0x200;
+    w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;
     w->light_slot = 3;

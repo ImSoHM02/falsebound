@@ -67,8 +67,8 @@ typedef struct FxB7AWork {
     /* 0x156C */ s32 prog3[10];
     /* 0x1594 */ s32 rate3;
     /* 0x1598 */ f32 rad3;
-    /* 0x159C */ f32 off3a;
-    /* 0x15A0 */ f32 off3b;
+    /* 0x159C */ f32 row_off1;
+    /* 0x15A0 */ f32 row_off2;
     /* 0x15A4 */ FxB7Col5 bc0;
     /* 0x15A9 */ FxB7Col5 bc1;
     /* 0x15AE */ u8 pad15AE[2];
@@ -125,11 +125,11 @@ typedef struct FxB7BWork {
     /* 0x070 */ s32 spin_b;
     /* 0x074 */ u8 col_a[4];         /* [3]: maximum alpha of the sprites */
     /* 0x078 */ u8 col_b[4];         /* [3]: maximum alpha of the glows */
-    /* 0x07C */ f32 k7c;
-    /* 0x080 */ f32 k80;
-    /* 0x084 */ f32 k84;
-    /* 0x088 */ f32 k88;
-    /* 0x08C */ f32 k8c;
+    /* 0x07C */ f32 sphere_amp;
+    /* 0x080 */ f32 sphere_r;
+    /* 0x084 */ f32 cluster_ratio;
+    /* 0x088 */ f32 size_grow;
+    /* 0x08C */ f32 size_base;
     /* 0x090 */ s32 prog_b[5][5];    /* the rings */
     /* 0x0F4 */ s32 done_b[5][5];
     /* 0x158 */ s32 rate_b;
@@ -142,11 +142,11 @@ typedef struct FxB7BWork {
     /* 0x16C */ s32 prog_c[5];       /* the strip pairs */
     /* 0x180 */ s32 done_c[5];
     /* 0x194 */ s32 rate_c;
-    /* 0x198 */ f32 k198;
-    /* 0x19C */ f32 k19c;
+    /* 0x198 */ f32 arc_amp;
+    /* 0x19C */ f32 arc_r;
     /* 0x1A0 */ f32 width_c;
     /* 0x1A4 */ f32 lag_c;
-    /* 0x1A8 */ f32 k1a8;
+    /* 0x1A8 */ f32 lift_c;
     /* 0x1AC */ u8 col_c1[3];
     /* 0x1AF */ u8 col_c2[3];
     /* 0x1B2 */ u8 amax_c;

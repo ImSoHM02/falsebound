@@ -21,7 +21,7 @@ static s32 fx_gi24_init(FxWaveCtl* ctl, s32 unused, FxGi24Work* w)
     }
     w->flags |= 0x10;
     w->stage = 0;
-    w->k54 = 0;
+    w->grid_on = 0;
     w->frame = 0;
     w->center = ctl->src;
     w->dirv = ctl->dir;

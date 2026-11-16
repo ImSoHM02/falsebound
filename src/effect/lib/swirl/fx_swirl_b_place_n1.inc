@@ -21,7 +21,7 @@ static void fx_swirl_b_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch* 
         } else if (progress < 0) {
             progress = 0;
         }
-        ring_y = s->k24 + (s->k28 * (f32)progress) / 16384.0f;
+        ring_y = s->base_y + (s->span_y * (f32)progress) / 16384.0f;
         flare_ang = (progress << 14) / 16384;
         for (k = 0; k < 16; k++) {
             angle = (k * 0x10000) / 16 + j * 0x7538;

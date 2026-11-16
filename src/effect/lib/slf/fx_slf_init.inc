@@ -157,7 +157,7 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->w9dc[3] = 0;
     w->w9dc[4] = 0x20;
     w->w9dc[5] = 0x20;
-    w->wa04 = 0;
+    w->stage3_prog = 0;
     w->w9f8[0] = 0x80;
     w->w9f8[1] = 0x70;
     w->w9f8[2] = 0x60;
@@ -168,7 +168,7 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w)
     w->w9f0 = 800.0f;
     w->w9f4 = 80.0f;
     w->wa00 = 0x400;
-    w->wa08 = 0x200;
+    w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;
     w->light_slot = 3;

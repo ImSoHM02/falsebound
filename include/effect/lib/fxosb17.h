@@ -17,7 +17,7 @@ typedef struct FxOsb17Work {
     /* 0x000 */ GameTexBuf* tex[6];
     /* 0x018 */ Vec center;     /* source point until the effect closes */
     /* 0x024 */ Vec base;       /* the same at height 0 */
-    /* 0x030 */ Vec p20;        /* second point of the first frame */
+    /* 0x030 */ Vec point2;        /* second point of the first frame */
     /* 0x03C */ u8 pad3C[0x48 - 0x3C];
     /* 0x048 */ s32 w48;
     /* 0x04C */ s32 frame;

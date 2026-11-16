@@ -30,11 +30,11 @@ typedef struct FxBurstP {
     /* 0x1B68 */ s32 prog[192];
     /* 0x1E68 */ s32 rate;
     /* 0x1E6C */ s32 rate_sin;
-    /* 0x1E70 */ f32 k1E70;
-    /* 0x1E74 */ f32 k1E74;
-    /* 0x1E78 */ f32 k1E78;
-    /* 0x1E7C */ f32 k1E7C;
-    /* 0x1E80 */ f32 k1E80;
+    /* 0x1E70 */ f32 wobble_grow;
+    /* 0x1E74 */ f32 wobble_radius;
+    /* 0x1E78 */ f32 size_grow;
+    /* 0x1E7C */ f32 size_base;
+    /* 0x1E80 */ f32 size_wobble;
     /* 0x1E84 */ s16 atlas[6];       /* width, height, first cell u, v, cell width, height (texels) */
     /* 0x1E90 */ u8 col[3];
     /* 0x1E93 */ u8 amax1;
@@ -134,10 +134,10 @@ typedef struct FxBurstP2 {
     /* 0xC58 */ s32 prog[128];
     /* 0xE58 */ s32 rate;
     /* 0xE5C */ s32 rate_sin;
-    /* 0xE60 */ f32 kE60;
-    /* 0xE64 */ f32 kE64;
-    /* 0xE68 */ f32 kE68;
-    /* 0xE6C */ f32 kE6C;
+    /* 0xE60 */ f32 wobble_grow;
+    /* 0xE64 */ f32 wobble_radius;
+    /* 0xE68 */ f32 size_grow;
+    /* 0xE6C */ f32 size_base;
     /* 0xE70 */ s16 atlas[6];        /* width, height, first cell u, v, cell width, height (texels) */
     /* 0xE7C */ u8 col[3];
     /* 0xE7F */ u8 amax1;
@@ -150,9 +150,9 @@ typedef struct FxBurstP2 {
     /* 0x158C */ s16 kind[64];
     /* 0x160C */ f32 k160C;
     /* 0x1610 */ f32 k1610;
-    /* 0x1614 */ f32 k1614;
-    /* 0x1618 */ f32 k1618;
-    /* 0x161C */ f32 k161C;
+    /* 0x1614 */ f32 size_grow64a;
+    /* 0x1618 */ f32 size_grow64b;
+    /* 0x161C */ f32 size_base64;
     /* 0x1620 */ u8 col64a[3];
     /* 0x1623 */ u8 amax64;
     /* 0x1624 */ u8 col64b[3];

@@ -4,7 +4,7 @@
 /*
  * Places z267's 64 sparks: like fx_motes128d_place, but a spark that restarts takes the target end b as its origin and
  * the points stay relative to it (the draw moves them with each target's matrix). The glow size has a base
- * (f2d9c + sin(progress) * (f2da0 + f2da4 * sin(seed))); odd frames enlarge the sparks while f2d84 is set.
+ * (size_base + sin(progress) * (size_swing + size_wobble * sin(seed))); odd frames enlarge the sparks while flicker is set.
  */
 static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {
@@ -27,23 +27,23 @@ static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
             progress = 0;
             w->pos64[i] = w->b;
         }
-        tmp = w->f2d98 * math_sin(progress);
+        tmp = w->radius * math_sin(progress);
         lift = tmp * math_sin(tilt_seed + 0x4000);
         flat = tmp * math_sin(tilt_seed);
-        m = w->f2da4 * math_sin(size_seed);
-        m = w->f2da0 + m;
+        m = w->size_wobble * math_sin(size_seed);
+        m = w->size_swing + m;
         tmp = math_sin(progress);
         tmp = tmp * m;
-        s->size64[i] = w->f2d9c + tmp;
+        s->size64[i] = w->size_base + tmp;
         s->pts64[i].x = flat * math_sin(turn_seed);
         s->pts64[i].y = lift;
         s->pts64[i].z = flat * math_sin(turn_seed + 0x4000);
         if (progress < 0x2000) {
-            s->alpha64[i] = w->c2da8[3];
+            s->alpha64[i] = w->col64[3];
         } else {
-            s->alpha64[i] = (w->c2da8[3] * (0x4000 - progress)) / 8192;
+            s->alpha64[i] = (w->col64[3] * (0x4000 - progress)) / 8192;
         }
-        if (w->f2d84 != zero) {
+        if (w->flicker != zero) {
             if (w->frame % 2 != 0) {
                 s->size64[i] *= 1.4f;
             }

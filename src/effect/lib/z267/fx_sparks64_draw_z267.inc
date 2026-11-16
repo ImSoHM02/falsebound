@@ -27,7 +27,7 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 
     ot = gfx_get_ot();
     cur = w->cur;
-    base = w->n2d94 * w->frame;
+    base = w->spin * w->frame;
     quad.hdr.flags = 0x806;
     quad.hdr.tag = 0x70;
     quad.hdr.count_m1 = 3;
@@ -56,9 +56,9 @@ static void fx_sparks64_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
     for (i = 0; i < 64; i++) {
         if (w->prog64[i] > 0 && w->prog64[i] < 0x4000) {
             angle = (i * 0x1850 + (i % 3) * 0x850) + base;
-            cr = w->c2da8[0];
-            cg = w->c2da8[1];
-            cb = w->c2da8[2];
+            cr = w->col64[0];
+            cg = w->col64[1];
+            cb = w->col64[2];
             ca = s->alpha64[i];
             quad.color.r = cr;
             quad.color.g = cg;

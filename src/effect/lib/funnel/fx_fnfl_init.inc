@@ -144,7 +144,7 @@ static s32 fx_fnfl_init(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->c460[5] = 0x18;
     w->c460[6] = 0x20;
     w->c460[7] = 0x80;
-    w->k444 = 0x280;
+    w->rate40 = 0x280;
     w->k448 = 0x152;
     w->k44c = 0x50;
     w->k450 = 32.0f;
@@ -178,7 +178,7 @@ static s32 fx_fnfl_init(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)
     w->cdbc[1] = 0x80;
     w->cdbc[2] = 0x80;
     w->cdbc[3] = 0x80;
-    w->kd98 = 0x487;
+    w->rate128 = 0x487;
     w->kd9c = 0x152;
     w->kda0 = 0x100;
     w->kda4 = 8.0f;

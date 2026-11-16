@@ -1,8 +1,8 @@
 /*
  * One frame of z088's path funnel (fn_24_21A8; Blue-Eyes Ultimate Dragon's special attack): fx_fnp_update_z164 on the
  * z088 layout, but the funnel transform and its ten place/draw calls run once for each of three source points
- * (w->att[], the first target's attachment points, copied into w->a while the stage is below 0x10000; w->ke4 is the
- * pass counter, w->ke8 = 3 the count): three funnels from the three heads to the walker point w->b.
+ * (w->att[], the first target's attachment points, copied into w->a while the stage is below 0x10000; w->pass is the
+ * pass counter, w->pass_count = 3 the count): three funnels from the three heads to the walker point w->b.
  */
 typedef struct FxFnPScratch_z088 {
     /* 0x000 */ Vec dir;
@@ -80,9 +80,9 @@ static void fx_fnp_update_z088(FxOrb64Ctl* ctl, s32 unused, FxFnPWork_z088* w)
             }
         }
     }
-    for (w->ke4 = 0; w->ke4 < w->ke8; w->ke4++) {
+    for (w->pass = 0; w->pass < w->pass_count; w->pass++) {
         if (w->stage < 0x10000) {
-            w->a = w->att[w->ke4];
+            w->a = w->att[w->pass];
         }
         PSVECSubtract(&w->b, &w->a, &sp->dir);
         sp->unit = PSVECMag(&sp->dir);

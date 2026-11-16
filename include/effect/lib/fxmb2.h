@@ -27,9 +27,9 @@ typedef struct FxMbR1Work {
     /* 0x10E8 */ f32 tc[16][33];
     /* 0x1928 */ f32 td[16][33];
     /* 0x2168 */ s32 spin;
-    /* 0x216C */ f32 k216c;
-    /* 0x2170 */ f32 k2170;
-    /* 0x2174 */ f32 k2174;
+    /* 0x216C */ f32 shell_ra;
+    /* 0x2170 */ f32 shell_rb;
+    /* 0x2174 */ f32 radius_grow;
     /* 0x2178 */ s32 grow;
     /* 0x217C */ u8 pad217c[4];
     /* 0x2180 */ u8 shell_col[4];

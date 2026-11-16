@@ -93,8 +93,8 @@ typedef struct FxStreamsWork {
     /* 0x9EC */ u8 w9ec[4];
     /* 0x9F0 */ u8 w9f0[4];
     /* 0x9F4 */ s32 w9f4;
-    /* 0x9F8 */ s32 w9f8;
-    /* 0x9FC */ s32 w9fc;
+    /* 0x9F8 */ s32 stage3_prog;
+    /* 0x9FC */ s32 stage3_rate;
     /* the light */
     /* 0xA00 */ s32 light_level;
     /* 0xA04 */ s32 wa04;

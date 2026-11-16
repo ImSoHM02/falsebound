@@ -1,6 +1,6 @@
 /*
  * Draws the 64 orbiting streams of a funnel (fx_orbit64_place): every stream is six textured strips between
- * its seven points (fx_strip_quad, one width kd0, 0.3 times that on odd frames), the texture scrolling along
+ * its seven points (fx_strip_quad, one width `width`, 0.3 times that on odd frames), the texture scrolling along
  * the stream by a quarter per segment, in the stream colour with the stream's alpha.
  */
 static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64Scratch* s)
@@ -22,7 +22,7 @@ static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->kd0;
+    width = w->width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -49,7 +49,7 @@ static void fx_orbit64_draw(FxWaveHost230* host, FxOrbit64DrawWork* w, FxOrbit64
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
-        width = 0.3f * w->kd0;
+        width = 0.3f * w->width;
     }
     for (i = 0; i < 64; i++) {
         cr = w->col[0];

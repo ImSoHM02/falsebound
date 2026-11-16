@@ -63,8 +63,8 @@ static void fx_part_place(void* unused, FxPartWork* w, FxPartScratch* s)
             ring_r = radius * math_sin(remain);
             y = ring_r * math_sin(tilt + 0x4000);
             x = ring_r * math_sin(tilt);
-            z = w->k1254 * math_sin(remain + 0x4000);
-            lift = w->k1258 * math_sin(arc_angle);
+            z = w->depth_amp * math_sin(remain + 0x4000);
+            lift = w->lift_amp * math_sin(arc_angle);
             s->size[i] = hgt + scale * math_sin(remain) + k * math_sin(turn);
             w->out[i].x = x * math_sin(turn);
             w->out[i].y = y + lift;

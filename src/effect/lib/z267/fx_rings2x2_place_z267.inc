@@ -3,7 +3,7 @@
 
 /*
  * Two groups of 2 concentric circles of 17 points (see fx_rings2x2b_place) at z267's two line ends: the first group at
- * the source end a, the second at the target end b. The second ring of a group is k3F4 times larger; odd frames
+ * the source end a, the second at the target end b. The second ring of a group is ring2_scale times larger; odd frames
  * shift the phase by odd_base and scale the radius by odd_mul.
  */
 static void fx_rings2x2_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
@@ -29,7 +29,7 @@ static void fx_rings2x2_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s
         radius = (w->ka[i] * (f32)w->kb[i]) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius = radius * w->k3F4;
+                radius = radius * w->ring2_scale;
                 s->rad[i] = radius;
             }
             radius = radius * mul;

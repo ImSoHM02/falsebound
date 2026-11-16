@@ -25,7 +25,7 @@ typedef struct FxZ110StrandsWork {
     /* 0x6C4 */ s32 laps_i[32];
     /* 0x744 */ s32 speed_i;
     /* 0x748 */ s32 rate_i;
-    /* 0x74C */ f32 k74c;
+    /* 0x74C */ f32 strand_r;
     /* 0x750 */ f32 width_i;
     /* 0x754 */ u8 col_i[4];
 } FxZ110StrandsWork;
@@ -55,7 +55,7 @@ typedef struct FxZ110Work {
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;   /* 1..5 while the effect runs, 0xFFFE/0xFFFF while it ends, 0x10000 when it is over */
     /* 0x028 */ s32 w28;
-    /* 0x02C */ f32 w2c;
+    /* 0x02C */ f32 size;
     /* 0x030 */ s32 fade;    /* grows to 0x4000 at the end, which finishes the effect */
     /* 0x034 */ s32 rate_end;
     /* 0x038 */ s32 w38;
@@ -110,16 +110,16 @@ typedef struct FxZ110Work {
     /* 0x750 */ f32 width_i;
     /* 0x754 */ u8 col_i[4];
     /* the helix and wave block */
-    /* 0x758 */ s32 w758;
-    /* 0x75C */ s32 w75c;
-    /* 0x760 */ s16 w760;
+    /* 0x758 */ s32 burst_prog;
+    /* 0x75C */ s32 burst_rate;
+    /* 0x760 */ s16 burst_full;
     /* 0x762 */ u8 pad762[2];
-    /* 0x764 */ s32 w764;
-    /* 0x768 */ s32 w768;
-    /* 0x76C */ f32 w76c;
+    /* 0x764 */ s32 burst_fade;
+    /* 0x768 */ s32 helix_spin;
+    /* 0x76C */ f32 burst_base_size;
     /* 0x770 */ f32 w770;
     /* 0x774 */ f32 w774;
-    /* 0x778 */ f32 w778;
+    /* 0x778 */ f32 burst_size;
     /* 0x77C */ s16 w77c[6];
     /* 0x788 */ u8 w788[4];
     /* 0x78C */ u8 w78c[4];
@@ -128,8 +128,8 @@ typedef struct FxZ110Work {
     /* 0x798 */ u8 w798[4];
     /* 0x79C */ u8 w79c[4];
     /* 0x7A0 */ s32 w7a0;
-    /* 0x7A4 */ s32 w7a4;
-    /* 0x7A8 */ s32 w7a8;
+    /* 0x7A4 */ s32 stage3_prog;
+    /* 0x7A8 */ s32 stage3_rate;
     /* the light */
     /* 0x7AC */ s32 light_level;
     /* 0x7B0 */ s32 light_t;

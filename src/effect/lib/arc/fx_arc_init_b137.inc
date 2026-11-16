@@ -35,8 +35,8 @@ static s32 fx_arc_init_b137(FxWaveCtl* ctl, s32 cmd, FxArcWork* w)
         w->lap[i] = 0;
     }
     w->rate = 0x400;
-    w->w1fc = 0.2f;
-    w->width = w->w1fc;
+    w->width_max = 0.2f;
+    w->width = w->width_max;
     w->w208 = 24.0f;
     w->w20c = 40.0f;
     w->w210 = 128.0f;

@@ -81,10 +81,10 @@ static s32 fx_volley_init_p1(FxWaveCtl* ctl, s32 cmd, FxVolleyWork* w)
     w->acc_m = 0;
     w->m2558 = 0x152;
     w->m255c = 0x200;
-    w->m2560 = 48.0f;
-    w->m2564 = 0.5f;
-    w->m2568 = 1.5f;
-    w->m256c = 0.2f;
+    w->radius_m = 48.0f;
+    w->size_base_m = 0.5f;
+    w->size_swing_m = 1.5f;
+    w->size_wobble_m = 0.2f;
     w->tex_w = 128.0f;
     w->tex_h = 64.0f;
     w->cell[0] = 0x10;

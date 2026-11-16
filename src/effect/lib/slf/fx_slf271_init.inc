@@ -6,13 +6,13 @@ static inline void fx_slf271_burst_reset(FxSlf271Work* w)
 {
     s32 zero = 0;
 
-    w->w928 = zero;
-    w->w930 = zero;
-    w->w934 = zero;
+    w->burst_prog = zero;
+    w->burst_full = zero;
+    w->burst_fade = zero;
     if (zero == 0) {
-        w->w948 = w->w93c;
+        w->burst_size = w->burst_base_size;
     } else {
-        w->w948 = w->w93c * w->w2c;
+        w->burst_size = w->burst_base_size * w->size;
     }
 }
 
@@ -45,7 +45,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->stage = 0;
     w->w28 = -1;
     w->w38 = 0;
-    w->w2c = 2.5f;
+    w->size = 2.5f;
     w->fade = 0;
     w->rate_end = 0x300;
     w->lag_o = 0x487;
@@ -117,7 +117,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->col_i[1] = 0x80;
     w->col_i[2] = 0xFF;
     w->col_i[3] = 0xFF;
-    w->w93c = 400.0f;
+    w->burst_base_size = 400.0f;
     w->w940 = 10.0f;
     w->w944 = 20.0f;
     fx_slf271_burst_reset(w);
@@ -129,15 +129,15 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->w95c[1] = 0xFF;
     w->w95c[3] = 0xFF;
     w->w95c[2] = w->w95c[3];
-    w->w92c = 0x1000;
-    w->w938 = 0x200;
+    w->burst_rate = 0x1000;
+    w->helix_spin = 0x200;
     w->w94c[0] = 0x80;
     w->w94c[1] = 0x80;
     w->w94c[2] = 0;
     w->w94c[3] = 0;
     w->w94c[4] = 0x20;
     w->w94c[5] = 0x20;
-    w->w974 = 0;
+    w->stage3_prog = 0;
     w->w968[0] = 0x60;
     w->w968[1] = 0x70;
     w->w968[2] = 0x80;
@@ -148,7 +148,7 @@ static s32 fx_slf271_init(FxSlfCtl* ctl, s32 cmd, FxSlf271Work* w)
     w->w960 = 800.0f;
     w->w964 = 80.0f;
     w->w970 = 0x400;
-    w->w978 = 0x200;
+    w->stage3_rate = 0x200;
     w->light_level = 0;
     w->light_t = 0;
     w->light_slot = 3;

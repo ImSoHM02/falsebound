@@ -279,8 +279,8 @@ typedef struct FxSlfWork {
     /* 0x9F8 */ u8 w9f8[4];
     /* 0x9FC */ u8 w9fc[4];
     /* 0xA00 */ s32 wa00;
-    /* 0xA04 */ s32 wa04;
-    /* 0xA08 */ s32 wa08;
+    /* 0xA04 */ s32 stage3_prog;
+    /* 0xA08 */ s32 stage3_rate;
     /* the light */
     /* 0xA0C */ s32 light_level;
     /* 0xA10 */ s32 light_t;

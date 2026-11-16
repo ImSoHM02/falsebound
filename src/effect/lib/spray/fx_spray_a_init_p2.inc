@@ -23,7 +23,7 @@ static s32 fx_spray_a_init_p2(FxWaveCtl* ctl, s32 unused, FxSprayA* w)
     w->frame = 0;
     w->center = ctl->src;
     w->dirv = ctl->dir;
-    w->k48 = 10.0f;
+    w->lift = 10.0f;
     for (part = 0; part < 128; part++) {
         w->prog[part] = ((s32)(part * -0x4000)) / 128;
         w->start[part] = ctl->src;

@@ -18,9 +18,9 @@ static void fx_swirl_a_place(void* unused, FxSwirlWork* w, FxSwirlScratch* s)
     wobble_ang = 0x423;
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            ring_y = s->k24;
+            ring_y = s->base_y;
         } else {
-            ring_y = s->k24 + (s->k28 * (f32)w->phase) / 16384.0f;
+            ring_y = s->base_y + (s->span_y * (f32)w->phase) / 16384.0f;
         }
         for (k = 0; k < 48; k++, wobble_ang += 0x1853) {
             progress = w->progA[k];

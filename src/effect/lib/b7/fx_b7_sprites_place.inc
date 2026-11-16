@@ -1,8 +1,8 @@
 /*
  * Places the sprite clusters of part B of the b007 family (fx_spray_b_place10 for five groups of ten clusters of five
- * sprites): cluster j of group i sits on a sphere round the centre (radius k80 + |cen_amp sin(progress)|, angles the
+ * sprites): cluster j of group i sits on a sphere round the centre (radius sphere_r + |cen_amp sin(progress)|, angles the
  * running cluster counter n (from 7) times two constants), its five sprites on a second sphere round it (radius
- * k80 + |cen_amp k84 sin(progress)|, angles n times the running sprite counter m (from 7) times two more constants, plus
+ * sphere_r + |cen_amp cluster_ratio sin(progress)|, angles n times the running sprite counter m (from 7) times two more constants, plus
  * the frame's spin). The glow size is size_base + size_grow progress / 16384 +
  * |0.3 size_grow sin(angle)|; the first alpha fades over the second half, the second fades in from 0x1000 and out again.
  */
@@ -36,11 +36,11 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
 
     gfx_get_ot();
     spin = w->frame * w->spin_a;
-    cen_amp = w->k7c;
-    off_amp = cen_amp * w->k84;
-    size_grow = w->k88;
+    cen_amp = w->sphere_amp;
+    off_amp = cen_amp * w->cluster_ratio;
+    size_grow = w->size_grow;
     size_wob = 0.3f * size_grow;
-    size_base = w->k8c;
+    size_base = w->size_base;
     n = 7;
     m = 7;
     for (i = 0; i < 5; i++) {
@@ -53,14 +53,14 @@ static void fx_b7_sprites_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
         for (j = 0; j < 10; j++, n++) {
             cen_turn = n * 0x4953;
             cen_tilt = n * 0x9932;
-            cen_r = w->k80 + (f32)fx_fabs(cen_amp * math_sin(progress));
+            cen_r = w->sphere_r + (f32)fx_fabs(cen_amp * math_sin(progress));
             cen_up = cen_r * math_sin(cen_turn);
             cen_out = cen_r * math_sin(cen_turn + 0x4000);
             cen.x = cen_out * math_sin(cen_tilt);
             cen.y = cen_up;
             cen.z = cen_out * math_sin(cen_tilt + 0x4000);
             PSVECAdd(&w->center, &cen, &cen);
-            off_r = w->k80 + (f32)fx_fabs(off_amp * math_sin(progress));
+            off_r = w->sphere_r + (f32)fx_fabs(off_amp * math_sin(progress));
             pt_size = size_base + (size_grow * (f32)progress) / 16384.0f;
             for (k = 0; k < 5; k++, m++) {
                 off_turn = spin + n * (m * 0x9253);

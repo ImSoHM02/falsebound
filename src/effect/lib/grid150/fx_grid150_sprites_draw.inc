@@ -2,7 +2,7 @@
  * Draws the 64 glow sprites of fx_grid150_motes_place while their progress is inside (0, 0x4000): the point is moved to
  * view space and the quad is a square of the stored glow size turned by an angle that depends on the mote number and
  * the mote's running seed (0x6580 per mote, 0x6983 per number modulo 5). A second quad with the second texture and
- * colour is drawn at the same place when the effect's `w64` is set.
+ * colour is drawn at the same place when the effect's `second_glow` is set.
  */
 static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150Scratch* s)
 {
@@ -73,10 +73,10 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             seed = i * 0x6580;
             spin_angle = seed + (i % 5) * 0x6983;
-            cg = w->c771;
-            cb = w->c772;
+            cg = w->col_g;
+            cb = w->col_b;
             ca = s->alpha1[i];
-            cr = w->c770;
+            cr = w->col_r;
             q.color.r = cr;
             q.color.g = cg;
             q.color.b = cb;
@@ -99,11 +99,11 @@ static void fx_grid150_sprites_draw(FxWaveHost230* host, FxGB150Work* w, FxGB150
             q.v[3].pos.x += off_b;
             q.v[3].pos.y -= off_a;
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth));
-            if (w->w64 != 0) {
-                cg = w->c775;
-                cb = w->c776;
+            if (w->second_glow != 0) {
+                cg = w->col2_g;
+                cb = w->col2_b;
                 ca = s->alpha2[i];
-                cr = w->c774;
+                cr = w->col2_r;
                 q2.color.r = cr;
                 q2.color.g = cg;
                 q2.color.b = cb;

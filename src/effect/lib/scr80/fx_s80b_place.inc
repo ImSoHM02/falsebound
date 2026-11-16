@@ -1,5 +1,5 @@
 /*
- * Places b027's rising column: ring i sits at p2C + (p38 - p2C) * clamp(rise - i * 0x4000 / 16) / 16384; a sprite that
+ * Places b027's rising column: ring i sits at col_start + (col_end - col_start) * clamp(rise - i * 0x4000 / 16) / 16384; a sprite that
  * (re)starts takes the ring's centre as its origin and drifts out of it on a sphere whose radius grows with its
  * progress (c0 + c1 rise_prog), rising by 4 sin(rise_prog); its glint is 8 sin(rise_prog) higher still. Sizes grow with the progress, the
  * alphas fade over the second half. The angle seeds run on through all the sprites.
@@ -18,7 +18,7 @@ static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
     f32 radius;
     f32 pt_y;
 
-    PSVECSubtract(&w->p38, &w->p2C, &line);
+    PSVECSubtract(&w->col_end, &w->col_start, &line);
     for (i = 0; i < 16; i++) {
         rise_prog = w->rise - (i * 0x4000) / 16;
         if (rise_prog < 0) {
@@ -29,7 +29,7 @@ static void fx_s80b_place(FxWaveCtl* ctl, FxS80BWork* w, FxS80BScratch* sc)
         step.x = (line.x * (f32)rise_prog) / 16384.0f;
         step.y = (line.y * (f32)rise_prog) / 16384.0f;
         step.z = (line.z * (f32)rise_prog) / 16384.0f;
-        PSVECAdd(&step, &w->p2C, &row_pt);
+        PSVECAdd(&step, &w->col_start, &row_pt);
         for (j = 0; j < 10; j++) {
             progress = w->prog_c[i][j];
             if (progress <= 0) {

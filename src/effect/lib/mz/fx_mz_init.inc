@@ -103,8 +103,8 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     w->f2748 = 4.0f;
     w->f2754 = 1.0f;
     w->band_bob = 4.0f;
-    w->s274c = 0;
-    w->r2750 = 0x680;
+    w->wobble_phase = 0;
+    w->wobble_rate = 0x680;
     w->f2764 = 64.0f;
     w->f2768 = 64.0f;
     w->n2760 = 1;

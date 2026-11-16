@@ -27,8 +27,8 @@ static void fx_kuri_pairs_place(FxSlfCtl* ctl, FxKuriWork* w, FxKuriScratch* s)
             progress = 0;
             w->start2[i] = w->bpos[FX_MOD(i, ctl->nb)];
         }
-        glow_span = w->k1b0c * math_sin(wob_angle);
-        glow_span = w->k1b08 + glow_span;
+        glow_span = w->size_wobble2 * math_sin(wob_angle);
+        glow_span = w->size_swing2 + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
         lag_prog = progress;
