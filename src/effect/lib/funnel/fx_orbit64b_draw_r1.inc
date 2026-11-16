@@ -1,17 +1,17 @@
 /* Same code as fx_orbit64b_draw, with other field offsets and constants. */
 /*
- * The stream drawing of fx_orbit64_draw at the offsets of the b032 family (width k2458, odd frames 0.3 times
- * that, colour at +0x245C, alpha at +0x3160); the depth of every strip is the work area's k14.
+ * The stream drawing of fx_orbit64_draw at the offsets of the b032 family (width width, odd frames 0.3 times
+ * that, colour at +0x245C, alpha at +0x3160); the depth of every strip is the work area's depth.
  * Written like fx_orbit64c_draw: FxPrim1 projection slot, `/ 128.0f`, `view_out`/`depth_out` set at the top of the segment loop.
  */
 typedef struct FxOrbit64bDrawR1Work {
     /* 0x000 */ u8 pad0[0x10];
     /* 0x010 */ GameTexBuf* tex;
-    /* 0x014 */ f32 k14;
+    /* 0x014 */ f32 depth;
     /* 0x018 */ u8 pad18[0x28];
     /* 0x040 */ s32 frame;
     /* 0x044 */ u8 pad44[0x25C4];
-    /* 0x2608 */ f32 k2458;
+    /* 0x2608 */ f32 width;
     /* 0x260C */ u8 col[3];
 } FxOrbit64bDrawR1Work;
 
@@ -46,7 +46,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->k2458;
+    width = w->width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -73,7 +73,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
-        width = 0.3f * w->k2458;
+        width = 0.3f * w->width;
     }
     for (i = 0; i < 48; i++) {
         cr = w->col[0];
@@ -109,7 +109,7 @@ static void fx_orbit64b_draw_r1(FxWaveHost230* host, FxOrbit64bDrawR1Work* w, Fx
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];
             q.v[3].pos = out[3];
-            gfx_submit(&q.hdr, ot, (u32)(4.0f * w->k14));
+            gfx_submit(&q.hdr, ot, (u32)(4.0f * w->depth));
         }
     }
 }

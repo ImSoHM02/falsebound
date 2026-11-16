@@ -5,7 +5,7 @@
  * the texture mirrored. The view matrix is the one kept in the work area (+0x14); the depth[0] is pushed back by 10.
  */
 typedef struct FxFnbandDrawN3Work {
-    /* 0x000 */ GameTexBuf* tex0;
+    /* 0x000 */ GameTexBuf* tex;
     /* 0x004 */ u8 pad4[0x10];
     /* 0x014 */ Mtx view;
     /* 0x044 */ u8 pad44[0xC];
@@ -17,8 +17,8 @@ typedef struct FxFnbandDrawN3Work {
     /* 0x0FA */ s16 th;
     /* 0x0FC */ s16 du;
     /* 0x0FE */ s16 dv;
-    /* 0x100 */ u8 c1[4];
-    /* 0x104 */ u8 c2[4];
+    /* 0x100 */ u8 top_color[4];
+    /* 0x104 */ u8 bottom_color[4];
 } FxFnbandDrawN3Work;
 
 static void fx_fnband_draw_n3(void* unused, FxFnbandDrawN3Work* w, FxFnScratch* s)
@@ -49,7 +49,7 @@ static void fx_fnband_draw_n3(void* unused, FxFnbandDrawN3Work* w, FxFnScratch* 
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    prim_set_tex_keep_mode(&q.q.hdr, w->tex0, 0);
+    prim_set_tex_keep_mode(&q.q.hdr, w->tex, 0);
     q.q.v[0].uv.u = 0.0f;
     q.q.v[0].uv.v = 0.0f;
     q.q.v[1].uv.u = 1.0f;
@@ -60,22 +60,22 @@ static void fx_fnband_draw_n3(void* unused, FxFnbandDrawN3Work* w, FxFnScratch* 
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    q.q.v[0].color.r = w->c1[0];
-    q.q.v[0].color.g = w->c1[1];
-    q.q.v[0].color.b = w->c1[2];
-    q.q.v[0].color.a = w->c1[3];
-    q.q.v[1].color.r = w->c1[0];
-    q.q.v[1].color.g = w->c1[1];
-    q.q.v[1].color.b = w->c1[2];
-    q.q.v[1].color.a = w->c1[3];
-    q.q.v[2].color.r = w->c2[0];
-    q.q.v[2].color.g = w->c2[1];
-    q.q.v[2].color.b = w->c2[2];
-    q.q.v[2].color.a = w->c2[3];
-    q.q.v[3].color.r = w->c2[0];
-    q.q.v[3].color.g = w->c2[1];
-    q.q.v[3].color.b = w->c2[2];
-    q.q.v[3].color.a = w->c2[3];
+    q.q.v[0].color.r = w->top_color[0];
+    q.q.v[0].color.g = w->top_color[1];
+    q.q.v[0].color.b = w->top_color[2];
+    q.q.v[0].color.a = w->top_color[3];
+    q.q.v[1].color.r = w->top_color[0];
+    q.q.v[1].color.g = w->top_color[1];
+    q.q.v[1].color.b = w->top_color[2];
+    q.q.v[1].color.a = w->top_color[3];
+    q.q.v[2].color.r = w->bottom_color[0];
+    q.q.v[2].color.g = w->bottom_color[1];
+    q.q.v[2].color.b = w->bottom_color[2];
+    q.q.v[2].color.a = w->bottom_color[3];
+    q.q.v[3].color.r = w->bottom_color[0];
+    q.q.v[3].color.g = w->bottom_color[1];
+    q.q.v[3].color.b = w->bottom_color[2];
+    q.q.v[3].color.a = w->bottom_color[3];
     for (j = 0; j < 8; j++) {
         v_pos = j * w->dv - scroll_v;
         v_pos2 = (j + 1) * w->dv - scroll_v;

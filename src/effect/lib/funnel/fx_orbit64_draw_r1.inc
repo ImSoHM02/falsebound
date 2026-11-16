@@ -1,7 +1,7 @@
 /* Same code as fx_orbit64_draw, with other field offsets and constants. */
 /*
  * Draws the 64 orbiting streams of a funnel (fx_orbit64_place): every stream is six textured strips between
- * its seven points (fx_strip_quad, one width kd0, 0.3 times that on odd frames), the texture scrolling along
+ * its seven points (fx_strip_quad, one width width, 0.3 times that on odd frames), the texture scrolling along
  * the stream by a quarter per segment, in the stream colour with the stream's alpha.
  */
 typedef struct FxOrbit64DrawR1Work {
@@ -10,7 +10,7 @@ typedef struct FxOrbit64DrawR1Work {
     /* 0x014 */ u8 pad14[0x50];
     /* 0x064 */ s32 frame;
     /* 0x068 */ u8 pad68[0x290];
-    /* 0x2F8 */ f32 kd0;
+    /* 0x2F8 */ f32 width;
     /* 0x2FC */ u8 col[3];
 } FxOrbit64DrawR1Work;
 
@@ -33,7 +33,7 @@ static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawR1Work* w, FxOr
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->kd0;
+    width = w->width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -60,7 +60,7 @@ static void fx_orbit64_draw_r1(FxWaveHost230* host, FxOrbit64DrawR1Work* w, FxOr
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
-        width = 0.3f * w->kd0;
+        width = 0.3f * w->width;
     }
     for (i = 0; i < 64; i++) {
         cr = w->col[0];

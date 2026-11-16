@@ -3,7 +3,7 @@
  * Places the 64 orbiting streams of a funnel (7 points each): stream i has the lap count laps[i] and the
  * progress prog[i] (the points lag the progress by `rate` each); the point is on a shell whose radius and
  * height come from sines of angles built from the lap count and the progress (two stripe frequencies,
- * negated on odd streams), scaled by k2cc * progress / 16384, and is moved to the effect centre. The glow size is
+ * negated on odd streams), scaled by shell_radius * progress / 16384, and is moved to the effect centre. The glow size is
  * 4 for every point; the stream alpha is full until the progress reaches 0x3000, then fades.
  */
 typedef struct FxOrbit64PlaceR1Work {
@@ -12,14 +12,14 @@ typedef struct FxOrbit64PlaceR1Work {
     /* 0x1EC */ s32 laps[64];
     /* 0x2EC */ u8 pad2EC[0x4];
     /* 0x2F0 */ s32 rate;
-    /* 0x2F4 */ f32 k2cc;
+    /* 0x2F4 */ f32 shell_radius;
     /* 0x2F8 */ u8 pad2F8[0x7];
     /* 0x2FF */ u8 amax;
 } FxOrbit64PlaceR1Work;
 
 static void fx_orbit64_place_r1(void* unused, FxOrbit64PlaceR1Work* w, FxOrbit64Scratch* s)
 {
-    f32 k2cc = w->k2cc;
+    f32 k2cc = w->shell_radius;
     s32 turn_phase;
     s32 turn_alt;
     s32 i;

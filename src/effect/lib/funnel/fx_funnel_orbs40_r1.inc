@@ -16,10 +16,10 @@ typedef struct FxFunnelOrbs40R1Work {
     /* 0xBA0 */ s32 prog[40];
     /* 0xC40 */ f32 flicker;
     /* 0xC44 */ u8 padC44[0xC];
-    /* 0xC50 */ f32 kr;
-    /* 0xC54 */ f32 kh0;
-    /* 0xC58 */ f32 kh1;
-    /* 0xC5C */ f32 kw;
+    /* 0xC50 */ f32 radius;
+    /* 0xC54 */ f32 scale_base;
+    /* 0xC58 */ f32 scale_swing;
+    /* 0xC5C */ f32 scale_wobble;
     /* 0xC60 */ u8 padC60[0x3];
     /* 0xC63 */ u8 alpha;
 } FxFunnelOrbs40R1Work;
@@ -51,10 +51,10 @@ static void fx_funnel_orbs40_r1(void* unused, FxFunnelOrbs40R1Work* w, FxFn40Scr
         } else {
             phase = progress;
         }
-        radius = w->kr * math_sin(phase);
+        radius = w->radius * math_sin(phase);
         height = radius * math_sin(turn + 0x4000);
         ring_r = radius * math_sin(turn);
-        s->scale[orb] = w->kh0 + math_sin(phase) * (w->kh1 + (f32)fx_fabs(w->kw * math_sin(size_ang)));
+        s->scale[orb] = w->scale_base + math_sin(phase) * (w->scale_swing + (f32)fx_fabs(w->scale_wobble * math_sin(size_ang)));
         s->pos2[orb].x = ring_r * math_sin(tilt);
         s->pos2[orb].y = height;
         s->pos2[orb].z = ring_r * math_sin(tilt + 0x4000);

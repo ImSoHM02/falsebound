@@ -16,9 +16,9 @@ typedef struct FxSwarm40DrawR1Work {
     /* 0xC40 */ u8 padC40[0xC];
     /* 0xC4C */ s32 spin;
     /* 0xC50 */ u8 padC50[0x10];
-    /* 0xC60 */ u8 ca[3];
+    /* 0xC60 */ u8 color_a[3];
     /* 0xC63 */ u8 amax;
-    /* 0xC64 */ u8 cb[3];
+    /* 0xC64 */ u8 color_b[3];
 } FxSwarm40DrawR1Work;
 
 static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawR1Work* w, FxFn40Scratch* s)
@@ -89,9 +89,9 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawR1Work* w, FxFn
     for (i = 0; i < 40; i++) {
         if (w->prog[i] > 0 && w->prog[i] < 0x4000) {
             spin_ang = (i * 0x1850 + (i % 3) * 0x850) + spin_step;
-            cr = w->ca[0];
-            cg = w->ca[1];
-            cb = w->ca[2];
+            cr = w->color_a[0];
+            cg = w->color_a[1];
+            cb = w->color_a[2];
             ca = s->alpha[i];
             q1.color.r = cr;
             q1.color.g = cg;
@@ -116,9 +116,9 @@ static void fx_swarm40_draw_r1(FxWaveHost230* host, FxSwarm40DrawR1Work* w, FxFn
             q1.v[3].pos.y -= dx;
             gfx_submit(&q1.hdr, ot, (u32)(4.0f * (depth - s->scale[i])));
             if (i % 2 != 0) {
-                cr = FX_DIV(w->cb[0] * s->alpha[i], w->amax);
-                cg = FX_DIV(w->cb[1] * s->alpha[i], w->amax);
-                cb = FX_DIV(w->cb[2] * s->alpha[i], w->amax);
+                cr = FX_DIV(w->color_b[0] * s->alpha[i], w->amax);
+                cg = FX_DIV(w->color_b[1] * s->alpha[i], w->amax);
+                cb = FX_DIV(w->color_b[2] * s->alpha[i], w->amax);
                 ca = s->alpha[i];
                 q2.color.r = cr;
                 q2.color.g = cg;

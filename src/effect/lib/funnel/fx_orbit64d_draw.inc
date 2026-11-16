@@ -1,12 +1,12 @@
 /*
- * The stream drawing of fx_orbit64_draw at the offsets of the b008 family (one width k464, colour at +0x468,
+ * The stream drawing of fx_orbit64_draw at the offsets of the b008 family (one width width, colour at +0x468,
  * texture at +8).
  */
 typedef struct FxOrbit64dDrawWork {
     /* 0x000 */ u8 pad0[8];
     /* 0x008 */ GameTexBuf* tex;
     /* 0x00C */ u8 padc[0x464 - 0xC];
-    /* 0x464 */ f32 k464;
+    /* 0x464 */ f32 width;
     /* 0x468 */ u8 col[3];
 } FxOrbit64dDrawWork;
 
@@ -79,7 +79,7 @@ static void fx_orbit64d_draw(FxWaveHost230* host, FxOrbit64dDrawWork* w, FxOrbit
             seg_view[0] = dead.pos;
             math_world_to_view(&s->pts[i][k + 1], host->view, &dead.pos, &seg_depth[1]);
             seg_view[1] = dead.pos;
-            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->k464, w->k464);
+            fx_strip_quad(out, seg_view[0], seg_view[1], seg_depth, w->width, w->width);
             q.v[0].pos = out[0];
             q.v[1].pos = out[1];
             q.v[2].pos = out[2];

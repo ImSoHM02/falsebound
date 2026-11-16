@@ -13,8 +13,8 @@ typedef struct FxFunnelLatticeR2Work {
     /* 0x054 */ u8 pad54[0x2C];
     /* 0x080 */ Vec pos;
     /* 0x08C */ u8 pad8C[0xEC];
-    /* 0x178 */ f32 k0;
-    /* 0x17C */ f32 k1;
+    /* 0x178 */ f32 radius;
+    /* 0x17C */ f32 width;
     /* 0x180 */ u8 pad180[0x1E];
     /* 0x19E */ u8 al[5];
     /* 0x1A3 */ u8 pad1A3;
@@ -64,8 +64,8 @@ static void fx_funnel_lattice_r2(void* unused, FxFunnelLatticeR2Work* w, FxFunne
         cos_a = math_sin(angle + 0x4000);
         for (ring = 0; ring < 5; ring++) {
             progress = w->prog[ring];
-            width = w->k1 * (f32)progress / 16384.0f;
-            radius = w->k0 * (f32)progress / 16384.0f;
+            width = w->width * (f32)progress / 16384.0f;
+            radius = w->radius * (f32)progress / 16384.0f;
             if (progress < 0x2000) {
                 s->alpha[ring] = w->al[ring];
             } else {

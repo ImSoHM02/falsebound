@@ -1,6 +1,6 @@
 /* Same code as fx_orbit64c_place, with other field offsets and constants. */
 /*
- * The 64 orbiting streams of fx_orbit64_place at the offsets of the b008 family: the shell scale is k240, the
+ * The 64 orbiting streams of fx_orbit64_place at the offsets of the b008 family: the shell scale is shell_radius, the
  * centre and the direction vector sit at the start of the scratch (the points are first set to the direction
  * scaled by the progress, then overwritten by centre plus offset), the stream alpha fades over 4096.
  */
@@ -10,7 +10,7 @@ typedef struct FxOrbit64cPlaceR2Work {
     /* 0x1CC */ s32 laps[100];
     /* 0x35C */ u8 pad35C[0x4];
     /* 0x360 */ s32 rate;
-    /* 0x364 */ f32 k240;
+    /* 0x364 */ f32 shell_radius;
     /* 0x368 */ u8 pad368[0x7];
     /* 0x36F */ u8 amax;
 } FxOrbit64cPlaceR2Work;
@@ -64,7 +64,7 @@ static void fx_orbit64c_place_r2(void* unused, FxOrbit64cPlaceR2Work* w, FxOrbit
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            radius = (w->k240 * (f32)progress) / 16384.0f;
+            radius = (w->shell_radius * (f32)progress) / 16384.0f;
             wobble_a = wobble_seed + progress * 6;
             turn_wob_a = (s32)(1792.0f * math_sin(wobble_a));
             wobble_b = wobble_seed + (progress << 5);

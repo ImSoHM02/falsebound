@@ -1,16 +1,16 @@
 /* Same code as fx_funnel_line, with other field offsets and constants. */
 /*
- * The 9 points of the funnel's axis: start = p60 + dir * t84 / 16384
- * (t84 clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
- * (t7c - t84, clamped the same way) / 16384; point k is start + step * k / 8.
+ * The 9 points of the funnel's axis: start = origin + dir * sweep_start / 16384
+ * (sweep_start clamped to 0..0x4000, dir the scratch's first Vec), step = dir *
+ * (sweep_end - sweep_start, clamped the same way) / 16384; point k is start + step * k / 8.
  */
 typedef struct FxFunnelLineR3Work {
     /* 0x000 */ u8 pad0[0xC0];
-    /* 0x0C0 */ Vec p60;
+    /* 0x0C0 */ Vec origin;
     /* 0x0CC */ u8 padCC[0x48];
-    /* 0x114 */ s32 t7c;
+    /* 0x114 */ s32 sweep_end;
     /* 0x118 */ u8 pad118[0x4];
-    /* 0x11C */ s32 t84;
+    /* 0x11C */ s32 sweep_start;
 } FxFunnelLineR3Work;
 
 static void fx_funnel_line_r3(void* unused, FxFunnelLineR3Work* w, FxFnLineScratch* s)
@@ -23,7 +23,7 @@ static void fx_funnel_line_r3(void* unused, FxFunnelLineR3Work* w, FxFnLineScrat
     f32 dy;
     f32 dz;
 
-    start_prog = w->t84;
+    start_prog = w->sweep_start;
     if (start_prog < 0) {
         start_prog = 0;
     } else if (start_prog > 0x4000) {
@@ -32,8 +32,8 @@ static void fx_funnel_line_r3(void* unused, FxFunnelLineR3Work* w, FxFnLineScrat
     start.x = s->dir.x * (f32)start_prog / 16384.0f;
     start.y = s->dir.y * (f32)start_prog / 16384.0f;
     start.z = s->dir.z * (f32)start_prog / 16384.0f;
-    PSVECAdd(&w->p60, &start, &start);
-    span_prog = w->t7c - w->t84;
+    PSVECAdd(&w->origin, &start, &start);
+    span_prog = w->sweep_end - w->sweep_start;
     if (span_prog < 0) {
         span_prog = 0;
     } else if (span_prog > 0x4000) {
