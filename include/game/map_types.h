@@ -760,7 +760,8 @@ typedef struct ScriptNode {
     /* 0x06 */ u8 reward_card;      /* MapNode.reward_card */
     /* 0x07 */ u8 chance;           /* percent, MapNode.chance */
     /* 0x08 */ u8 shop[3];          /* SkillDef ids for sale */
-    /* 0x0B */ u8 unkB[6];
+    /* 0x0B */ u8 unused[5];         /* read by nothing, zero in every script on the disc */
+    /* 0x10 */ u8 clear_gold10;     /* node 7 only: the gold for winning the mission / 10 (opcode 39) */
 } ScriptNode;                       /* size 0x11 */
 
 typedef struct ScriptPlacement {
@@ -793,7 +794,7 @@ typedef struct MissionScript {
     /* 0x09C */ u16 win_msg[3];       /* message ids of the victory conditions, 0xFFFF = unused (map_draw_briefing) */
     /* 0x0A2 */ u16 lose_msg[3];      /* the defeat conditions */
     /* 0x0A8 */ ScriptPlacement placement[MAP_SIDES * MAP_UNITS_PER_SIDE];
-    /* 0x128 */ u8 pad128[2];
+    /* 0x128 */ u16 resume_cmd;       /* byte offset of the hub's resume command (HubScript.entry_a) */
     /* 0x12A */ u16 start_cmd;        /* byte offset of the first command that runs (map_script_offset_to_index converts it to a command index) */
     /* 0x12C */ u8 pad12C[4];
     /* 0x130 */ ScriptCmd cmd[0x400];

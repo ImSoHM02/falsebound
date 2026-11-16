@@ -450,8 +450,8 @@ void hub_on_script_loaded(DvdRequest* req, int ok)
 
     script = map_get_script();
     if (ok == 1) {
-        g_hub_script.entry_a = map_script_offset_to_index(*(u16*)&script->pad128[0]);
-        g_hub_script.entry_b = map_script_offset_to_index(*(u16*)&script->pad128[2]);
+        g_hub_script.entry_a = map_script_offset_to_index(script->resume_cmd);
+        g_hub_script.entry_b = map_script_offset_to_index(script->start_cmd);
         if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
             g_hub_script.pc = 0;
             g_hub_script.mode = SCRIPT_MODE_START;
