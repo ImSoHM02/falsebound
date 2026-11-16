@@ -1,5 +1,5 @@
 /*
- * Places the 96 trailing sparks of a swarm: spark i has two points on a sphere of radius k3ec * sin(lag_prog) round
+ * Places the 96 trailing sparks of a swarm: spark i has two points on a sphere of radius radius_grow * sin(lag_prog) round
  * the effect centre (lag_prog is the spark progress, 0xA00 less for the second point; the angles come from fixed
  * offsets per spark), a glow size of 1 and an alpha that is full until the progress reaches 0x2000.
  */
@@ -9,7 +9,7 @@ typedef struct FxSwarm96Work {
     /* 0x020 */ u8 pad20[0xE8 - 0x20];
     /* 0x0E8 */ s32 prog[96];
     /* 0x268 */ u8 pad268[0x3EC - 0x268];
-    /* 0x3EC */ f32 k3ec;
+    /* 0x3EC */ f32 radius_grow;
     /* 0x3F0 */ u8 pad3f0[0x3FA - 0x3F0];
     /* 0x3FA */ u8 amax;
 } FxSwarm96Work;
@@ -52,7 +52,7 @@ static void fx_swarm96_place(void* unused, FxSwarm96Work* w, FxSwarm96Scratch* s
             if (lag_prog > 0x4000) {
                 lag_prog = 0x4000;
             }
-            radius = w->k3ec * math_sin(lag_prog);
+            radius = w->radius_grow * math_sin(lag_prog);
             y = radius * math_sin(tilt);
             x = radius * math_sin(tilt + 0x4000);
             s->pts[i][j].x = x * math_sin(turn);

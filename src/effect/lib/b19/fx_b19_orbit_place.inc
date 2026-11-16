@@ -1,6 +1,6 @@
 /* fx_orbit64c_place_r2 at the b019 family's offsets (b019, z010): 96 streams, no camera fetch. */
 /*
- * The 96 orbiting streams of the b019 family (fx_orbit64_place's code): the shell scale is k240, the centre and the
+ * The 96 orbiting streams of the b019 family (fx_orbit64_place's code): the shell scale is shell_radius, the centre and the
  * direction vector sit at the start of the scratch (the points are first set to the direction scaled by the progress,
  * then overwritten by centre plus offset), the stream alpha fades over 4096.
  */
@@ -10,7 +10,7 @@ typedef struct FxB19OrbitWork {
     /* 0xC24 */ s32 laps[96];
     /* 0xDA4 */ u8 padDA4[0x4];
     /* 0xDA8 */ s32 rate;
-    /* 0xDAC */ f32 k240;
+    /* 0xDAC */ f32 shell_radius;
     /* 0xDB0 */ u8 padDB0[0x7];
     /* 0xDB7 */ u8 amax;
 } FxB19OrbitWork;
@@ -62,7 +62,7 @@ static void fx_b19_orbit_place(void* unused, FxB19OrbitWork* w, FxB19OrbitScratc
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            tmp = (w->k240 * (f32)progress) / 16384.0f;
+            tmp = (w->shell_radius * (f32)progress) / 16384.0f;
             wave_ang1 = wave_seed + progress * 6;
             wave_a = (s32)(1792.0f * math_sin(wave_ang1));
             wave_ang2 = wave_seed + (progress << 5);
