@@ -217,9 +217,9 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
         }
     }
     if (w->stage >= 3) {
-        w->w9f8 += w->w9fc;
-        if (w->w9f8 > 0x4000) {
-            w->w9f8 = 0x4000;
+        w->stage3_prog += w->stage3_rate;
+        if (w->stage3_prog > 0x4000) {
+            w->stage3_prog = 0x4000;
         }
     }
     if (0xFFFF <= w->stage) {

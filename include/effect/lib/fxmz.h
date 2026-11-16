@@ -82,8 +82,8 @@ typedef struct FxMzWork {
     /* 0xC94 */ f32 f2740;
     /* 0xC98 */ f32 f2744;
     /* 0xC9C */ f32 f2748;
-    /* 0xCA0 */ s32 s274c;
-    /* 0xCA4 */ s32 r2750;
+    /* 0xCA0 */ s32 wobble_phase;
+    /* 0xCA4 */ s32 wobble_rate;
     /* 0xCA8 */ f32 f2754;
     /* 0xCAC */ u8 b2758;
     /* 0xCAD */ u8 b2759;

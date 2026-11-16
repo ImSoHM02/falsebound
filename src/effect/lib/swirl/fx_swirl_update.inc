@@ -30,7 +30,7 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
     s->src = w->center;
     s->dst = ctl->dst;
     PSVECSubtract(&s->dst, &s->src, &s->dir);
-    s->k28 = PSVECMag(&s->dir);
+    s->span_y = PSVECMag(&s->dir);
     beam_a = s->src;
     beam_b = s->dst;
     fx_beam_aim(ctl, &beam_a, &beam_b);
@@ -49,11 +49,11 @@ static void fx_swirl_update(FxWaveCtl* ctl, s32 unused, FxSwirlWork* w)
         s->src.y = w->center.y + delta.y * (f32)tmp_val / 16384.0f;
         s->src.z = w->center.z + (delta.z * (f32)tmp_val / 16384.0f);
         PSVECSubtract(&s->src, &w->center, &delta);
-        s->k24 = PSVECMag(&delta);
+        s->base_y = PSVECMag(&delta);
         PSVECSubtract(&s->dst, &s->src, &delta);
-        s->k28 = PSVECMag(&delta);
+        s->span_y = PSVECMag(&delta);
     } else {
-        s->k24 = 0.0f;
+        s->base_y = 0.0f;
     }
     w->zmax = 0.0f;
     fx_swirl_cyl_place(ctl, w, &sc);

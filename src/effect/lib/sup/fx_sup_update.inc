@@ -114,7 +114,7 @@ static void fx_sup_update(void* arg, s32 cmd, FxSupWork* w)
     }
     if (w->stage >= 2) {
         for (j = 0; j < 2; j++) {
-            w->kc[j] += w->k238;
+            w->kc[j] += w->kc_rate;
             if (w->kc[j] >= 0x4000) {
                 if (w->stage < 0xFFFF) {
                     w->kc[j] -= 0x4000;

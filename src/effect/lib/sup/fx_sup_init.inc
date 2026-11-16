@@ -213,7 +213,7 @@ static s32 fx_sup_init(FxSupCtl* ctl, s32 cmd, FxSupWork* w)
     w->txh = 0x20;
     w->kc[0] = 0;
     w->kc[1] = -0x2000;
-    w->k238 = 0x400;
+    w->kc_rate = 0x400;
     w->k23C = 0x1000;
     w->k248 = w->dome_h;
     w->k24C = w->radius - 2.0f;

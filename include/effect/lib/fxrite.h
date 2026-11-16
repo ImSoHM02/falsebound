@@ -76,8 +76,8 @@ typedef struct FxRiteWork {
     /* 0x13C */ s32 w13c;
     /* 0x140 */ s32 prog_w[2];
     /* 0x148 */ s32 rate_w;
-    /* 0x14C */ s16 f14c;
-    /* 0x14E */ s16 f14e;
+    /* 0x14C */ s16 wave0_full;
+    /* 0x14E */ s16 wave1_full;
     /* 0x150 */ s32 spin_w;
     /* 0x154 */ f32 rmax_w;
     /* 0x158 */ f32 wamax_w;
@@ -117,7 +117,7 @@ typedef struct FxRiteScratch {
     /* 0x0000 */ Vec src;
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
-    /* 0x0024 */ f32 k24;
+    /* 0x0024 */ f32 height;
     /* 0x0028 */ f32 k28;
     /* 0x002C */ u8 pad2c[0x34 - 0x2C];
     /* 0x0034 */ Vec ring_u[9][17];

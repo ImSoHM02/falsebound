@@ -1,6 +1,6 @@
 /*
  * Places the strip pairs of part B of the b007 family: the forty strips of group i run from a point on an arc round the
- * centre (radius k19c + |k198 sin(turn)| scaled by sin(progress), lifted by a bump of the progress) to the same arc
+ * centre (radius arc_r + |arc_amp sin(turn)| scaled by sin(progress), lifted by a bump of the progress) to the same arc
  * lag_c behind in progress. The alpha fades out over the last quarter.
  */
 static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
@@ -38,11 +38,11 @@ static void fx_b7_pairs_place(FxWaveCtl* ctl, FxB7BWork* w, FxB7BScratch* s)
                     point_prog = 0x4000;
                 }
                 radius = math_sin(turn);
-                radius = w->k19c + (f32)__fabs(w->k198 * radius);
+                radius = w->arc_r + (f32)__fabs(w->arc_amp * radius);
                 reach = radius * math_sin(point_prog);
                 pt_y = 0.8f * (reach * math_sin(turn));
                 reach = reach * math_sin(turn + 0x4000);
-                lift = ((w->k1a8 * radius) / (w->k19c + w->k198)) * math_sin(point_prog * 2);
+                lift = ((w->lift_c * radius) / (w->arc_r + w->arc_amp)) * math_sin(point_prog * 2);
                 s->pairs[i][j][k].x = reach * math_sin(tilt);
                 s->pairs[i][j][k].y = pt_y + lift;
                 s->pairs[i][j][k].z = reach * math_sin(tilt + 0x4000);

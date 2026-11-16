@@ -65,7 +65,7 @@ static void fx_mb_update(FxWaveCtl* ctl, s32 unused, FxMbWork* w)
         }
         w->light = light_lv;
         if (w->stage >= 2) {
-            w->s274c += w->r2750;
+            w->wobble_phase += w->wobble_rate;
         }
         if (w->stage >= 3) {
             w->band_prog += w->band_rate;

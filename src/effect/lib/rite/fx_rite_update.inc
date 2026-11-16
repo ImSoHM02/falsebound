@@ -41,7 +41,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     }
     PSVECSubtract(&ctl->dst, &ctl->pos, &sc.dir);
     w->center = ctl->pos;
-    sc.k24 = PSVECMag(&sc.src + 2);
+    sc.height = PSVECMag(&sc.src + 2);
     beam_a = sc.src;
     beam_b = sc.dst;
     PSVECSubtract(&beam_b, &beam_a, &beam_dir);
@@ -140,7 +140,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         w->prog_w[0] += w->rate_w;
         if (w->prog_w[0] > 0x4000) {
             w->prog_w[0] = 0x4000;
-            w->f14c = 1;
+            w->wave0_full = 1;
             if (w->stage <= 1) {
                 w->stage++;
             }
@@ -183,7 +183,7 @@ static void fx_rite_update(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
         w->prog_w[1] += w->rate_w;
         if (w->prog_w[1] > 0x4000) {
             w->prog_w[1] = 0x4000;
-            w->f14e = 1;
+            w->wave1_full = 1;
             w->stage++;
         }
     }

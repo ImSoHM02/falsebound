@@ -218,23 +218,23 @@ static void fx_z110_update(FxSlfCtl* ctl, s32 cmd, FxZ110Work* w)
     }
     if (w->stage >= 3) {
         if (w->stage < 0xFFFE) {
-            w->w758 += w->w75c;
-            if (w->w758 > 0x4000) {
-                w->w758 = 0x4000;
-                w->w760 = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->w758 = 0x4000;
-            w->w764 += w->w75c / 4;
-            if (0x4000 <= w->w764) {
-                w->w764 = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate / 4;
+            if (0x4000 <= w->burst_fade) {
+                w->burst_fade = 0x4000;
             }
         }
     }
     if (w->stage >= 3) {
-        w->w7a4 += w->w7a8;
-        if (w->w7a4 > 0x4000) {
-            w->w7a4 = 0x4000;
+        w->stage3_prog += w->stage3_rate;
+        if (w->stage3_prog > 0x4000) {
+            w->stage3_prog = 0x4000;
         }
     }
     if (0xFFFF <= w->stage) {

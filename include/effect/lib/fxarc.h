@@ -33,7 +33,7 @@ typedef struct FxArcWork {
     /* 0x1DC */ s32 prog[6];
     /* 0x1F4 */ s32 rate;
     /* 0x1F8 */ s32 n1f8;
-    /* 0x1FC */ f32 w1fc;
+    /* 0x1FC */ f32 width_max;
     /* 0x200 */ f32 width;           /* half width of the ribbon bands; shrinks at the end */
     /* 0x204 */ f32 outer_k;         /* outer band factor of fx_line_quads3 */
     /* 0x208 */ f32 w208;

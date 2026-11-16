@@ -30,10 +30,10 @@ typedef struct FxSurgeWork {
     /* 0x0060 */ Vec sa;              /* streak end points (attachment points 1 and 0 of the first target) */
     /* 0x006C */ Vec sb;
     /* 0x0078 */ u8 pad78[0x90 - 0x78];
-    /* 0x0090 */ f32 k90;             /* streak sprite size */
+    /* 0x0090 */ f32 width;             /* streak sprite size */
     /* 0x0094 */ f32 k94;             /* streak length factor */
-    /* 0x0098 */ f32 k98;             /* streak strip width */
-    /* 0x009C */ f32 k9C;             /* factor on odd frames */
+    /* 0x0098 */ f32 glow_width;             /* streak strip width */
+    /* 0x009C */ f32 flicker_scale;             /* factor on odd frames */
     /* 0x00A0 */ s32 spinA0;
     /* 0x00A4 */ u8 colA4[4];
     /* 0x00A8 */ Vec start[128];

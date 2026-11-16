@@ -27,9 +27,9 @@ static void fx_swirl_cyl_place_n1(void* unused, FxSwirl4Work* w, FxSwirl4Scratch
         phase_c = 0;
     }
     flare_step = (phase_c << 14) / 16384;
-    span = (s->k28 * (f32)phase_c) / 16384.0f;
+    span = (s->span_y * (f32)phase_c) / 16384.0f;
     for (j = 0; j <= 16; j++) {
-        ring_y = s->k24 + span * (f32)j / 16.0f;
+        ring_y = s->base_y + span * (f32)j / 16.0f;
         flare_ang = (j * flare_step) / 16;
         ring_ang = j * 0x18000;
         outer_r = w->cr + w->wob * math_sin(ring_ang / 16 + scroll) + w->kx * (1.0f - math_sin(flare_ang + 0x4000));

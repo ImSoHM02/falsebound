@@ -107,8 +107,8 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     if (w->ctl.frame >= 0 && top->stage < 0x10000) {
         fx_scr80_step(&w->ctl, cmd, top);
     }
-    battle_model_attach_pos(tgt_model, 0, &s80b->p38);
-    battle_model_attach_pos(tgt_model, 1, &s80b->p2C);
+    battle_model_attach_pos(tgt_model, 0, &s80b->col_end);
+    battle_model_attach_pos(tgt_model, 1, &s80b->col_start);
     if (w->ctl.frame >= 0 && s80b->stage < 0x10000) {
         fx_s80b_step(&w->ctl, cmd, s80b);
     }

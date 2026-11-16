@@ -125,7 +125,7 @@ static s32 fx_rite_init_p2(FxWaveCtl* ctl, s32 unused, FxRiteWork* w)
     w->wbmax_w = 2.0f;
     for (i = 0; i < 2; i++) {
         w->prog_w[i] = 0;
-        (&w->f14c)[i] = 0;
+        (&w->wave0_full)[i] = 0;
         if (i == 0) {
             w->rad_w[i] = w->rmax_w;
             w->wa_w[i] = w->wamax_w;

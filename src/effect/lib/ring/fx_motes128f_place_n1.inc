@@ -34,7 +34,7 @@ static void fx_motes128f_place_n1(void* unused, FxPathWork* w, FxPathScratch* s)
         }
         if (w->live_a[i] == 0) {
             progress = 0;
-            w->start[i] = w->v78;
+            w->start[i] = w->origin;
             w->end[i] = w->cur;
             wobble = __fabs(w->r2 * math_sin(-size_seed));
             radius = w->r0;

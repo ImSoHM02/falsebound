@@ -137,7 +137,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w9d0[3] = 0;
     w->w9d0[4] = 0x20;
     w->w9d0[5] = 0x20;
-    w->w9f8 = 0;
+    w->stage3_prog = 0;
     w->w9ec[0] = 0x60;
     w->w9ec[1] = 0x70;
     w->w9ec[2] = 0x80;
@@ -148,7 +148,7 @@ static s32 fx_streams_init_p2(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     w->w9e4 = 80.0f;
     w->w9e8 = 8.0f;
     w->w9f4 = 0x400;
-    w->w9fc = 0x200;
+    w->stage3_rate = 0x200;
     w->light_level = 0;
     w->wa04 = 0;
     w->light_slot = 3;

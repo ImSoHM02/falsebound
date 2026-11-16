@@ -27,7 +27,7 @@ typedef struct FxPathWork {
     /* 0x006C */ s32 moving;       /* the end of the path moves once this is set */
     /* 0x0070 */ s32 seg;          /* current segment */
     /* 0x0074 */ s32 rate;
-    /* 0x0078 */ Vec v78;          /* start of the path (the first target's attachment point) */
+    /* 0x0078 */ Vec origin;          /* start of the path (the first target's attachment point) */
     /* 0x0084 */ Vec v84;
     /* 0x0090 */ Vec v90;
     /* 0x009C */ s32 w9c;

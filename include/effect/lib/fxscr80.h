@@ -146,7 +146,7 @@ typedef struct FxScr80Scratch {
 
 /*
  * b027's second part (right after FxScr80Top, at +0x30C + 0x3EA8 of the controller): a column of 16 rings of ten
- * sprites (ring C, each with a glint, ring D) that rises from the first attachment point (p2C) towards the second (p38)
+ * sprites (ring C, each with a glint, ring D) that rises from the first attachment point (col_start) towards the second (col_end)
  * as `rise` grows, ring i starting once rise passes i/16 of the way; plus 12 x 20 timers of a third ring (ring B) that
  * the step advances but nothing places or draws. The sprite atlas (atlas_c) scrolls by one cell width per frame.
  */
@@ -157,8 +157,8 @@ typedef struct FxS80BWork {
     /* 0x0018 */ s32 stage;           /* 1: ring B runs, 2: ring B ends, 3, 0xFFFF fade-out, 0x10000 over */
     /* 0x001C */ s32 sub;             /* ring C runs while >= 0 */
     /* 0x0020 */ Vec dst;             /* the host's destination (copied every frame) */
-    /* 0x002C */ Vec p2C;             /* attachment point 1 of the first target: the column's start */
-    /* 0x0038 */ Vec p38;             /* attachment point 0: the column's end */
+    /* 0x002C */ Vec col_start;       /* attachment point 1 of the first target: the column's start */
+    /* 0x0038 */ Vec col_end;         /* attachment point 0: the column's end */
     /* 0x0044 */ u8 pad44[0x50 - 0x44];
     /* ring B: 12 x 20 timers */
     /* 0x0050 */ s32 n_b;

@@ -24,7 +24,7 @@ static void fx_path_update(FxOrb64Ctl* ctl, s32 cmd, FxPathWork* w)
     seg_t = w->t;
     fin = 0;
     seg = w->seg;
-    w->v78 = ctl->src;
+    w->origin = ctl->src;
     if (seg_t < 0) {
         seg_t = 0;
     } else if (seg_t > 0x4000) {

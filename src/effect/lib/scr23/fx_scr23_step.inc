@@ -136,19 +136,19 @@ static void fx_scr23_step(FxWaveCtl* ctl, s32 unused, FxScr23Top* w)
     }
     if (w->stage >= 0) {
         if (w->stage < 2) {
-            w->a21b4 += w->r1;
-            if (w->lim1 <= w->a21b4) {
-                w->a21b4 = w->lim1;
+            w->disc_prog += w->r1;
+            if (w->lim1 <= w->disc_prog) {
+                w->disc_prog = w->lim1;
             }
         } else if (w->stage < 5) {
-            w->a21b4 += w->r2;
-            if (w->lim2 <= w->a21b4) {
-                w->a21b4 = w->lim2;
+            w->disc_prog += w->r2;
+            if (w->lim2 <= w->disc_prog) {
+                w->disc_prog = w->lim2;
             }
         } else {
-            w->a21b4 += w->r3;
-            if (w->lim3 <= w->a21b4) {
-                w->a21b4 = w->lim3;
+            w->disc_prog += w->r3;
+            if (w->lim3 <= w->disc_prog) {
+                w->disc_prog = w->lim3;
             }
         }
         if (w->stage >= 4) {
