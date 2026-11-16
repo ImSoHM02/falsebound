@@ -1020,8 +1020,8 @@ static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s)
     s32 base;
     s32 i;
     s32 r;
-    s32 a;
-    s32 t;
+    s32 angle;
+    s32 progress;
     f32 sin_a;
     f32 cos_a;
     f32 band_r;
@@ -1037,23 +1037,23 @@ static void fx_b022_lattice_place(void* unused, B022Fx* w, B022Scratch* s)
         base = 0;
     }
     for (i = 0; i < 6; i++) {
-        a = (i * 0x10000) / 6;
-        s->org_l[i].x = w->rad_c * math_sin(a);
+        angle = (i * 0x10000) / 6;
+        s->org_l[i].x = w->rad_c * math_sin(angle);
         s->org_l[i].y = 0.0f;
-        s->org_l[i].z = w->rad_c * math_sin(a + 0x4000);
+        s->org_l[i].z = w->rad_c * math_sin(angle + 0x4000);
     }
     for (c = 0; c <= 24; c++) {
-        a = base + (c << 16) / 24;
-        sin_a = math_sin(a);
-        cos_a = math_sin(a + 0x4000);
+        angle = base + (c << 16) / 24;
+        sin_a = math_sin(angle);
+        cos_a = math_sin(angle + 0x4000);
         for (r = 0; r < 6; r++) {
-            t = w->prog_l[r];
-            band_r = w->k1_l * (f32)t / 16384.0f;
-            base_r = w->k0_l * (f32)t / 16384.0f;
-            if (t < 0x2000) {
+            progress = w->prog_l[r];
+            band_r = w->k1_l * (f32)progress / 16384.0f;
+            base_r = w->k0_l * (f32)progress / 16384.0f;
+            if (progress < 0x2000) {
                 s->alpha_l[r] = w->cl[6][r];
             } else {
-                s->alpha_l[r] = w->cl[6][r] * (0x2000 - (t - 0x2000)) / 8192;
+                s->alpha_l[r] = w->cl[6][r] * (0x2000 - (progress - 0x2000)) / 8192;
             }
             r_out = base_r + zero * band_r;
             r_in = base_r + one * band_r;

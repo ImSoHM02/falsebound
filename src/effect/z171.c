@@ -2020,7 +2020,7 @@ static s32 fx_z171_init_models(void* arg, s32 cmd)
     s32 mon;
     s32 i;
     s32 j;
-    s32 id;
+    s32 model_id;
 
     ctl->done = 0;
     ctl->frame = 0;
@@ -2037,15 +2037,15 @@ static s32 fx_z171_init_models(void* arg, s32 cmd)
     while (battle_mask_pop(&mask_a, &side, &mon) != 0) {
         used[mon] = 1;
         ctl->a[i] = battle_mon_model_slot(side, mon);
-        id = model_get_id(ctl->a[i]);
-        if (id == 0x36A) {
+        model_id = model_get_id(ctl->a[i]);
+        if (model_id == 0x36A) {
             w->side = side;
             w->slot[0] = ctl->a[i];
-            w->id[0] = id;
+            w->id[0] = model_id;
             model_get_pos(w->slot[0], &w->home[0]);
-        } else if (id == 0x36B) {
+        } else if (model_id == 0x36B) {
             w->slot[1] = ctl->a[i];
-            w->id[1] = id;
+            w->id[1] = model_id;
             model_get_pos(w->slot[1], &w->home[1]);
         }
         i++;
@@ -2053,9 +2053,9 @@ static s32 fx_z171_init_models(void* arg, s32 cmd)
     for (j = 0; j < 3; j++) {
         if (used[j] == 0) {
             ctl->a[j] = battle_mon_model_slot(side, j);
-            id = model_get_id(ctl->a[j]);
+            model_id = model_get_id(ctl->a[j]);
             w->slot[2] = ctl->a[j];
-            w->id[2] = id;
+            w->id[2] = model_id;
             model_get_pos(w->slot[2], &w->home[2]);
         }
     }
