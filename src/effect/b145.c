@@ -292,7 +292,7 @@ s32 _unresolved(void* arg, s32 cmd)
                 slot = fx_find_free_sprite(w->sprites, 60);
                 if (slot >= 0) {
                     s8 lifetime;
-                    s8 fl;
+                    s8 sprite_flags;
 
                     w->sprites[slot].type = w->mode;
                     w->sprites[slot].pos = p;
@@ -300,8 +300,8 @@ s32 _unresolved(void* arg, s32 cmd)
                     w->sprites[slot].life_max = lifetime;
                     w->sprites[slot].life = lifetime;
                     w->sprites[slot].delay = 0;
-                    fl = rand() & 0x30;
-                    w->sprites[slot].flags = fl;
+                    sprite_flags = rand() & 0x30;
+                    w->sprites[slot].flags = sprite_flags;
                     w->sprites[slot].spin = 0;
                     w->sprites[slot].size = 2.0f;
                     w->sprites[slot].size_rate = 0.219999999f;
