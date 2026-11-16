@@ -41,160 +41,160 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     static const GfxUV q3uv3 = { 1.0f, 0.5f };
     static const GXColor c_q3_in = { 0x80, 0x80, 0x80, 0x80 };
     static const GXColor c_q3_out = { 0x80, 0x20, 0x20, 0x80 };
-    FxRect1C r;
-    FxQuadC fq;
+    FxRect1C strip;
+    FxQuadC screen_q;
     FxQuadT q;
     GameTexBuf* tex;
-    f32 t;
-    f32 x;
+    f32 ease;
+    f32 edge;
     s32 k;
-    u8 a;
+    u8 alpha;
 
-    fq.hdr.flags = 6;
-    fq.hdr.tag = 0x48;
-    fq.hdr.count_m1 = 3;
-    fq.hdr.tex_layers = 0;
-    fq.hdr.vtx_prog = 0x9999Bull;
-    fq.hdr.next = NULL;
-    prim_set_blend_mode(&fq.hdr, 1);
-    prim_set_mtx(&fq.hdr, 2);
-    fq.hdr.flags |= 0x40000;
-    fq.pos[0].x = fq.pos[3].x = -320.0f;
-    fq.pos[1].x = fq.pos[2].x = 320.0f;
-    fq.pos[0].z = fq.pos[1].z = fq.pos[2].z = fq.pos[3].z = 633.0f;
-    fq.pos[0].y = fq.pos[1].y = -240.0f;
-    fq.pos[2].y = fq.pos[3].y = 240.0f;
+    screen_q.hdr.flags = 6;
+    screen_q.hdr.tag = 0x48;
+    screen_q.hdr.count_m1 = 3;
+    screen_q.hdr.tex_layers = 0;
+    screen_q.hdr.vtx_prog = 0x9999Bull;
+    screen_q.hdr.next = NULL;
+    prim_set_blend_mode(&screen_q.hdr, 1);
+    prim_set_mtx(&screen_q.hdr, 2);
+    screen_q.hdr.flags |= 0x40000;
+    screen_q.pos[0].x = screen_q.pos[3].x = -320.0f;
+    screen_q.pos[1].x = screen_q.pos[2].x = 320.0f;
+    screen_q.pos[0].z = screen_q.pos[1].z = screen_q.pos[2].z = screen_q.pos[3].z = 633.0f;
+    screen_q.pos[0].y = screen_q.pos[1].y = -240.0f;
+    screen_q.pos[2].y = screen_q.pos[3].y = 240.0f;
     tex = (GameTexBuf*)fx_tex_slot_get(3);
-    r.hdr.flags = 0x807;
-    r.hdr.tag = 0x48;
-    r.hdr.count_m1 = 1;
-    r.hdr.tex_layers = 0;
-    r.hdr.vtx_prog = 0x9D9DBull;
-    r.hdr.next = NULL;
-    r.hdr.flags |= 0x40000;
-    prim_set_tex_keep_mode(&r.hdr, tex, 0);
-    prim_set_blend_mode(&r.hdr, 0);
-    prim_set_mtx(&r.hdr, 2);
-    r.v[1].pos.z = 633.0f;
-    r.color = c_strip;
-    r.v[0].pos.z = 633.0f;
+    strip.hdr.flags = 0x807;
+    strip.hdr.tag = 0x48;
+    strip.hdr.count_m1 = 1;
+    strip.hdr.tex_layers = 0;
+    strip.hdr.vtx_prog = 0x9D9DBull;
+    strip.hdr.next = NULL;
+    strip.hdr.flags |= 0x40000;
+    prim_set_tex_keep_mode(&strip.hdr, tex, 0);
+    prim_set_blend_mode(&strip.hdr, 0);
+    prim_set_mtx(&strip.hdr, 2);
+    strip.v[1].pos.z = 633.0f;
+    strip.color = c_strip;
+    strip.v[0].pos.z = 633.0f;
     if (frame > 0x30) {
         return;
     }
     if (frame >= 0x1C && frame < 0x2C) {
-        GXColor c0 = c_black;
+        GXColor fade_col = c_black;
 
-        c0.a = (0x2C - frame) * 8;
-        fq.color = c0;
-        gfx_submit(&fq.hdr, ot, 0);
+        fade_col.a = (0x2C - frame) * 8;
+        screen_q.color = fade_col;
+        gfx_submit(&screen_q.hdr, ot, 0);
     }
     if (frame >= 4) {
-        r.v[0].uv = uv_a0;
-        r.v[1].uv = uv_a1;
-        r.v[0].pos.x = -320.0f;
-        r.v[1].pos.x = -107.0f;
-        r.v[0].pos.y = -240.0f;
-        r.v[1].pos.y = 240.0f;
-        r.color = c_a;
+        strip.v[0].uv = uv_a0;
+        strip.v[1].uv = uv_a1;
+        strip.v[0].pos.x = -320.0f;
+        strip.v[1].pos.x = -107.0f;
+        strip.v[0].pos.y = -240.0f;
+        strip.v[1].pos.y = 240.0f;
+        strip.color = c_a;
         if (frame < 0xC) {
-            GXColor c1;
+            GXColor a_in_col;
 
             k = frame - 4;
-            t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
-            c1 = c_a_in;
-            c1.a = k * 16;
-            r.color = c1;
-            x = -(213.0f * t) - 320.0f;
-            r.v[0].pos.x = x;
-            r.v[1].pos.x = 213.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            a_in_col = c_a_in;
+            a_in_col.a = k * 16;
+            strip.color = a_in_col;
+            edge = -(213.0f * ease) - 320.0f;
+            strip.v[0].pos.x = edge;
+            strip.v[1].pos.x = 213.0f + edge;
         }
         if (frame >= 0x20) {
-            GXColor c2;
+            GXColor a_out_col;
 
             k = frame - 0x20;
-            t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
-            c2 = c_a_out;
-            c2.a = (0x10 - k) * 8;
-            r.color = c2;
-            x = -(480.0f * t) - 240.0f;
-            r.v[0].pos.y = x;
-            r.v[1].pos.y = 480.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            a_out_col = c_a_out;
+            a_out_col.a = (0x10 - k) * 8;
+            strip.color = a_out_col;
+            edge = -(480.0f * ease) - 240.0f;
+            strip.v[0].pos.y = edge;
+            strip.v[1].pos.y = 480.0f + edge;
         }
-        gfx_submit(&r.hdr, ot, 0);
+        gfx_submit(&strip.hdr, ot, 0);
     }
     if (frame >= 0xC) {
-        r.v[0].uv = uv_b0;
-        r.v[1].uv = uv_b1;
-        r.v[0].pos.x = -106.5f;
-        r.v[1].pos.x = 106.5f;
-        r.v[0].pos.y = -240.0f;
-        r.v[1].pos.y = 240.0f;
-        r.color = c_b;
+        strip.v[0].uv = uv_b0;
+        strip.v[1].uv = uv_b1;
+        strip.v[0].pos.x = -106.5f;
+        strip.v[1].pos.x = 106.5f;
+        strip.v[0].pos.y = -240.0f;
+        strip.v[1].pos.y = 240.0f;
+        strip.color = c_b;
         if (frame < 0x14) {
-            GXColor c3;
+            GXColor b_in_col;
 
             k = frame - 0xC;
-            t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
-            c3 = c_b_in;
-            c3.a = k * 16;
-            r.color = c3;
-            x = (213.0f - 213.0f * t) - 320.0f;
-            r.v[0].pos.x = x;
-            r.v[1].pos.x = 213.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            b_in_col = c_b_in;
+            b_in_col.a = k * 16;
+            strip.color = b_in_col;
+            edge = (213.0f - 213.0f * ease) - 320.0f;
+            strip.v[0].pos.x = edge;
+            strip.v[1].pos.x = 213.0f + edge;
         }
         if (frame >= 0x20) {
-            GXColor c4;
+            GXColor b_out_col;
 
             k = frame - 0x20;
-            t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
-            c4 = c_b_out;
-            c4.a = (0x10 - k) * 8;
-            x = 480.0f * t - 240.0f;
-            r.color = c4;
-            r.v[0].pos.y = x;
-            r.v[1].pos.y = 480.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            b_out_col = c_b_out;
+            b_out_col.a = (0x10 - k) * 8;
+            edge = 480.0f * ease - 240.0f;
+            strip.color = b_out_col;
+            strip.v[0].pos.y = edge;
+            strip.v[1].pos.y = 480.0f + edge;
         }
-        gfx_submit(&r.hdr, ot, 2);
+        gfx_submit(&strip.hdr, ot, 2);
     }
     if (frame >= 0x14) {
-        r.v[0].uv = uv_c0;
-        r.v[1].uv = uv_c1;
-        r.v[1].pos.x = 320.0f;
-        r.v[0].pos.x = 106.0f;
-        r.v[0].pos.y = -240.0f;
-        r.v[1].pos.y = 240.0f;
+        strip.v[0].uv = uv_c0;
+        strip.v[1].uv = uv_c1;
+        strip.v[1].pos.x = 320.0f;
+        strip.v[0].pos.x = 106.0f;
+        strip.v[0].pos.y = -240.0f;
+        strip.v[1].pos.y = 240.0f;
         if (frame < 0x1C) {
-            GXColor c5;
+            GXColor c_in_col;
 
             k = frame - 0x14;
-            t = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
-            c5 = c_c_in;
-            c5.a = k * 16;
-            r.color = c5;
-            x = (416.0f - 213.0f * t) - 320.0f;
-            r.v[0].pos.x = x;
-            r.v[1].pos.x = 213.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (90.0f + 11.25f * (f32)k) / 180.0f);
+            c_in_col = c_c_in;
+            c_in_col.a = k * 16;
+            strip.color = c_in_col;
+            edge = (416.0f - 213.0f * ease) - 320.0f;
+            strip.v[0].pos.x = edge;
+            strip.v[1].pos.x = 213.0f + edge;
         }
         if (frame >= 0x20) {
-            GXColor c6;
+            GXColor c_out_col;
 
             k = frame - 0x20;
-            t = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
-            c6 = c_c_out;
-            c6.a = (0x10 - k) * 8;
-            r.color = c6;
-            x = -(480.0f * t) - 240.0f;
-            r.v[0].pos.y = x;
-            r.v[1].pos.y = 480.0f + x;
+            ease = 1.0f + (f32)cos(3.1415927f * (180.0f + 5.625f * (f32)k) / 180.0f);
+            c_out_col = c_c_out;
+            c_out_col.a = (0x10 - k) * 8;
+            strip.color = c_out_col;
+            edge = -(480.0f * ease) - 240.0f;
+            strip.v[0].pos.y = edge;
+            strip.v[1].pos.y = 480.0f + edge;
         }
-        gfx_submit(&r.hdr, ot, 4);
+        gfx_submit(&strip.hdr, ot, 4);
     }
-    a = 0x80;
+    alpha = 0x80;
     if (frame < 4) {
-        a = frame << 5;
+        alpha = frame << 5;
     }
     if (frame >= 0x20) {
-        a = (0x30 - frame) * 8;
+        alpha = (0x30 - frame) * 8;
     }
     tex = (GameTexBuf*)asset_get_image(4, 0, 0x3E);
     q.q.hdr.flags = 0x886;
@@ -218,7 +218,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     q.q.v[3].uv = q1uv3;
     q.q.v[0].pos.x = q.q.v[3].pos.x = -320.0f;
     q.q.v[1].pos.x = q.q.v[2].pos.x = -107.0f;
-    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = a;
+    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = alpha;
     gfx_submit(&q.q.hdr, ot, 1);
     q.q.v[1].color = q.q.v[2].color = c_q2_in;
     q.q.v[0].color = q.q.v[3].color = c_q2_out;
@@ -228,7 +228,7 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     q.q.v[3].uv = q2uv3;
     q.q.v[0].pos.x = q.q.v[3].pos.x = -107.0f;
     q.q.v[1].pos.x = q.q.v[2].pos.x = 106.0f;
-    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = a;
+    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = alpha;
     gfx_submit(&q.q.hdr, ot, 3);
     q.q.v[1].color = q.q.v[2].color = c_q3_in;
     q.q.v[0].color = q.q.v[3].color = c_q3_out;
@@ -238,6 +238,6 @@ static void fx_hrp_split_draw(GfxOT* ot, s32 frame)
     q.q.v[3].uv = q3uv3;
     q.q.v[0].pos.x = q.q.v[3].pos.x = 106.0f;
     q.q.v[1].pos.x = q.q.v[2].pos.x = 320.0f;
-    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = a;
+    q.q.v[0].color.a = q.q.v[1].color.a = q.q.v[2].color.a = q.q.v[3].color.a = alpha;
     gfx_submit(&q.q.hdr, ot, 5);
 }

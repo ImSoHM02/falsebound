@@ -19,9 +19,9 @@ static inline void fx_bolt_path(FxBoltPath* hx)
     Vec step;
     s32 n;
     s32 half;
-    Vec* pp;
+    Vec* cur_pt;
     s32 k;
-    Vec* a;
+    Vec* from;
 
     n = hx->n - 1;
     step.x = (hx->b.x - hx->a.x) / (f32)n;
@@ -29,17 +29,17 @@ static inline void fx_bolt_path(FxBoltPath* hx)
     step.z = (hx->b.z - hx->a.z) / (f32)n;
     n = (s32)(200.0f * (hx->amp * PSVECMag(&step)));
     half = n >> 1;
-    a = &hx->a;
-    pp = hx->pp;
-    *pp = hx->a;
-    pp++;
+    from = &hx->a;
+    cur_pt = hx->pp;
+    *cur_pt = hx->a;
+    cur_pt++;
     for (k = 1; k < hx->n - 1; k++) {
-        pp->x = a->x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->y = a->y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp->z = a->z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
-        pp++;
+        cur_pt->x = from->x + step.x * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        cur_pt->y = from->y + step.y * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        cur_pt->z = from->z + step.z * (f32)k + (f32)(FX_MOD((rand() >> 4), n) - half) / 100.0f;
+        cur_pt++;
     }
-    *pp = hx->b;
+    *cur_pt = hx->b;
 }
 
 static inline void fx_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)

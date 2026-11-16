@@ -7,7 +7,7 @@
  */
 static void fx_bgd_portrait_draw(void)
 {
-    ModelXform xf = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
+    ModelXform xform = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f } };
     s32 ids[5][3] = {
         { 0x367, 0x368, 0x369 },
         { 0x229, 0xB, -1 },
@@ -29,14 +29,14 @@ static void fx_bgd_portrait_draw(void)
     Vec eye;
     Vec interest;
     HSD_LightPointDesc desc;
-    Scissor sc;
-    HSD_RectS16 vp;
+    Scissor scissor;
+    HSD_RectS16 viewport;
     s32 side;
     s32 mon;
     s32 mask;
     GXColor col;
     s32 slot;
-    s32 id;
+    s32 model_id;
     s32 hit;
     f32 frame;
     s32 set;
@@ -45,37 +45,37 @@ static void fx_bgd_portrait_draw(void)
     mask = effect_get_arg_c();
     while (battle_mask_pop(&mask, &side, &mon) != 0) {
         slot = battle_mon_model_slot(side, mon);
-        id = model_get_id(slot);
+        model_id = model_get_id(slot);
         hit = 0;
         for (k = 0; k < 3; k++) {
-            if (id == ids[1][k]) {
+            if (model_id == ids[1][k]) {
                 hit = 1;
             }
         }
         if (hit == 0) {
             continue;
         }
-        switch (id) {
+        switch (model_id) {
         case 0x229:
             eye = eye_a;
             interest = int_a;
-            sc = sc_a;
-            vp = vp_a;
+            scissor = sc_a;
+            viewport = vp_a;
             set = 3;
             frame = 109.0f;
             break;
         case 0xB:
             eye = eye_b;
             interest = int_b;
-            sc = sc_b;
-            vp = vp_b;
+            scissor = sc_b;
+            viewport = vp_b;
             set = 3;
             frame = 66.0f;
             break;
         default:
             continue;
         }
-        if (cam_push(&eye, &interest, &sc, &vp) != 0) {
+        if (cam_push(&eye, &interest, &scissor, &viewport) != 0) {
             light_end(-1);
             col = c_white;
             desc = desc_tpl;
@@ -84,7 +84,7 @@ static void fx_bgd_portrait_draw(void)
             model_anim_init(&anim);
             anim.set[0] = set;
             anim.chan[0].frame = frame;
-            if (model_capture(slot, &anim, &xf, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
+            if (model_capture(slot, &anim, &xform, 4, NULL, NULL, NULL, NULL, 0) != NULL) {
                 model_capture_end();
             }
             cam_pop();

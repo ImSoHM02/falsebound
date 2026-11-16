@@ -15,10 +15,10 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
     static const GfxUV uw3 = { 0.0f, 0.5f };
     FxQuadT qa;
     FxQuad78 qb;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
+    Vec corner[4];
     f32 depth2[4];
     f32 depth;
     s32 i;
@@ -97,9 +97,9 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
         }
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &st->pos);
-        PSMTXConcat(view, m, mm);
-        c[0].x = c[0].y = c[0].z = 0.0f;
-        if (math_world_to_view(&c[0], mm, &qa.q.v[2].pos, &depth) != 0) {
+        PSMTXConcat(view, m, model_view);
+        corner[0].x = corner[0].y = corner[0].z = 0.0f;
+        if (math_world_to_view(&corner[0], model_view, &qa.q.v[2].pos, &depth) != 0) {
             qa.q.v[3].pos = qa.q.v[2].pos;
             for (k = 0; k < st->nseg; k++) {
                 scale = st->scale;
@@ -107,18 +107,18 @@ static s32 fx_streaks_step(FxStreak* st, GfxOT* ot, s32 count)
                 dy = scale * (f32)(st->table[idx + 2] - st->table[idx + 3]) / 255.0f;
                 dz = scale * (f32)(st->table[idx + 4] - st->table[idx + 5]) / 255.0f;
                 idx += 6;
-                c[0].x = st->pos.x + dx * (f32)age;
-                c[0].y = st->pos.y + dy * (f32)age;
-                c[0].z = st->pos.z + dz * (f32)age;
+                corner[0].x = st->pos.x + dx * (f32)age;
+                corner[0].y = st->pos.y + dy * (f32)age;
+                corner[0].z = st->pos.z + dz * (f32)age;
                 cam_get_billboard_mtx(m);
-                math_mtx_translate_apply(m, &c[0]);
-                PSMTXConcat(view, m, mm);
-                c[1].x = c[2].x = st->half;
-                c[0].x = c[3].x = -st->half;
-                c[0].y = c[1].y = st->half;
-                c[2].y = c[3].y = -st->half;
-                c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
-                if (math_prim_to_view(c, mm, &qb.hdr, depth2) != 0) {
+                math_mtx_translate_apply(m, &corner[0]);
+                PSMTXConcat(view, m, model_view);
+                corner[1].x = corner[2].x = st->half;
+                corner[0].x = corner[3].x = -st->half;
+                corner[0].y = corner[1].y = st->half;
+                corner[2].y = corner[3].y = -st->half;
+                corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
+                if (math_prim_to_view(corner, model_view, &qb.hdr, depth2) != 0) {
                     qa.q.v[0].pos = qb.v[0].pos;
                     qa.q.v[1].pos = qb.v[2].pos;
                     gfx_submit(&qa.q.hdr, ot, (u32)(4.0f * depth));
