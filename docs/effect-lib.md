@@ -765,8 +765,8 @@ rose, none dropped (`run8/fuzzcmp.py`); `equiv_check` WARN total 144 -> 141 (the
 | `fx_quad_screen_uv2` | 10 | 98.8 -> 100.0 | yes | 3 / about 3 min | `/ 4.0f` for the centroid, and the last clamp written `} else if (1.0f < v)` like the other seven (it was a separate `if`, which kept a reload and a `blr` in the wrong place) |
 | `fx_grid9_place` | 5 | 99.6, unchanged | no | 3 / about 2 min | same shape as `fx_rite_u_place` but the allocation (f26-f29) stays off with division, temp or `*=` |
 | `fx_pairs128_place`, `fx_motes128_place`, `fx_bounce_step`, `fx_sprites_step`, `fx_trails_draw` | 4 to 53 | unchanged | no | 1 each | division form changes at most 4 words; the differences are scheduling, register allocation or frame layout |
-| `fx_discs_step` (2026-10-13) | 72 | 96.0 -> 99.6 | no | about 10 / 60 min | 270 -> 8 differing words plus the frame (0x2C0 against 0x2E0): `width / 2.0f`; the previous-point copies interleaved (`q0 = p0` before the angle, `q1 = p1` after `p0`, `q2 = p2` after `p1`; the scheduler cannot move them over the `cos`/`sin` calls); the float locals declared `p0x..p2y, q0x..q2y, ang, rate` (FPR order follows the declaration order: the original has `rate` in f14 and `ang` in f15); header `tag` before `count_m1`; the `qb` alpha chain written `v[2] = v[3] = ...` (rightmost stored first); the triangle clears only `c[0]` (no dead `c[1].y = 0`). **Behaviour fix:** the flicker test is `((rand() >> 4) & 0xFF) > 0xD0` (ours had `>> 12`; `equiv_check` did not flag the shift). Left: two 12-byte stack holes (see "Stack holes" below) and `n` in r31 instead of r27 (declaration orders, `int`, ternary and reuse of `tick`/`age` did not move it) |
-| `fx_beams_step` (2026-10-13) | 60 | 92.0 -> 92.1 | no | about 6 / 25 min | declaration order `q, mt, view, turn, mv, c, depth, dir, rot` gives the original's object order (the frame was already 0x1D0); header `tag` before `count_m1`. Left: an 8-byte hole between `c` and `depth`, the `u8 idx` updates (the original adds 4 at once, `addi r28,r28,4` before the loads, then 1 or 2; ours folds them into +5/+6), register numbers (`len` r31, `idx` r28, `m` r27 in the original) and the int-to-float temp order |
+| `fx_discs_step` (2026-10-13) | 72 | 96.0 -> 99.6 | no | about 10 / 60 min | 270 -> 8 differing words plus the frame (0x2C0 against 0x2E0): `width / 2.0f`; the previous-point copies interleaved (`q0 = p0` before the angle, `q1 = p1` after `p0`, `q2 = p2` after `p1`; the scheduler cannot move them over the `cos`/`sin` calls); the float locals declared `out_x..in_y, prev_out_x..prev_in_y, ang, rate` (FPR order follows the declaration order: the original has `rate` in f14 and `ang` in f15); header `tag` before `count_m1`; the `qb` alpha chain written `v[2] = v[3] = ...` (rightmost stored first); the triangle clears only `corner[0]` (no dead `corner[1].y = 0`). **Behaviour fix:** the flicker test is `((rand() >> 4) & 0xFF) > 0xD0` (ours had `>> 12`; `equiv_check` did not flag the shift). Left: two 12-byte stack holes (see "Stack holes" below) and `n` in r31 instead of r27 (declaration orders, `int`, ternary and reuse of `tick`/`age` did not move it) |
+| `fx_beams_step` (2026-10-13) | 60 | 92.0 -> 92.1 | no | about 6 / 25 min | declaration order `q, seg_mtx, view, turn, model_view, corner, depth, dir, rot` gives the original's object order (the frame was already 0x1D0); header `tag` before `count_m1`. Left: an 8-byte hole between `corner` and `depth`, the `u8 idx` updates (the original adds 4 at once, `addi r28,r28,4` before the loads, then 1 or 2; ours folds them into +5/+6), register numbers (`len` r31, `idx` r28, `m` r27 in the original) and the int-to-float temp order |
 | `fx_debris_step` (2026-10-13) | 50 | 88.1 -> 92.4 | no | 3 / 15 min | `FxAtlas atlas;` declared first (it is the top object of the original frame) and assigned after `fn_8009F7DC` (the original calls first, then copies the atlas); `vel.y + accel` and `pos.x + vel.x` operand order. Left: the original saves r26-r31 (ours r24-r31: ours hoists `&fx_debris_uv2[1]`/`&fx_debris_uv1[1]` into r30/r29, the original addresses every uv word from the pool anchor), the atlas row through a pointer (`add r10; lfs 0(r10)` against our `lfsx`), the switch temps' slots (case 1's temp above `depth`, cases 2/3 below, 12-byte hole) |
 | `fx_tails2_step` (2026-10-13) | 16 | 84.9 -> 85.0 | no | 1 / 2 min | header `tag` before `count_m1` only; frame 0x380 against the original's 0x370, not analysed further |
 | `fx_motes64_place` (grid family, 2026-10-13) | 7 | 95.2 -> 99.99 | masked exact (2 pool-displacement words) | 3 variant sweeps / about 25 min | the five angle counters (`c1`, `c3`, `c4`, `c5`) are products of the loop index (`fn_800A99F4(i * 0x3358)`, `i * 0x865`, `i * 0x865 + 0x4000`, `i * 0x7500`), `ra` is inline (`radius = f(c) * (kA * (1 - f(progress)))`), `Vec path` declared before `Vec offset`, `grow` before `half` |
@@ -790,7 +790,7 @@ What hid this is the slot order, which is not plain reverse declaration:
   (60) share the 64 class, `FxTri` (72) and `FxQuadCP` (88) the 128 class. GC/1.1 to 1.2.5n do not sort (pure reverse declaration); the code
   itself is 1.3.2's, so the compiler was right and the declarations were wrong.
 * **Read the original's sizes from its order.** An object that sits in another class than its declared size allows, or a gap after an
-  object, gives the original's size. Example `fx_beams_step`: the original has `depth` at sp+0x24, *between* the `Vec`s and `c` instead of at
+  object, gives the original's size. Example `fx_beams_step`: the original has `depth` at sp+0x24, *between* the `Vec`s and `corner` instead of at
   sp+8 with the 4-byte objects, so it is in the 16 class, and the next object starts 12 bytes later: `f32 depth[3]`.
 
 **Hole kinds found so far and their constructs:**
@@ -799,7 +799,7 @@ What hid this is the slot order, which is not plain reverse declaration:
 |---|---|---|---|
 | A: depth array | The `f32*` passed as the 4th argument of `fn_800A2598` (prim projection) sits in the 16 class (among the `Vec`s, not at sp+8) and is followed by 4-12 unused bytes; only `depth[0]` is read | `f32 depth[N];`, pass `depth`, read `depth[0]`; N = 3 for a triangle (`FxTri`), 4 for a quad | `fx_beams_step` [3], `fx_discs_step` [4], `fx_debris_step` [4], `fx_tails2_step` [4] |
 | B: projected-point record | The `Vec*` out of `fn_800A2768` (point projection) has 4 unused bytes before and 4-8 after it (32 class, above a 16-byte prim), and the original keeps `&point` in a callee-saved register | `FxProjSlot cen_view;` (`fxlib.h`), pass `&cen_view.pos` (grid-family lane, 2026-10-13) | `fx_sprites64_draw`, `fx_grid24_draw`, trial `fx_orbs_draw_a`; checked here on `fx_halo33_draw` (160 -> 36 words, while `depth[4]` gives 49: B, not A, is the real one there) |
-| C: longer corner array | A 12-byte gap right above the corner array `c` (between `c` and the next `Mtx`, all in the 64 class) | `Vec c[5];` with four used | `fx_discs_step` |
+| C: longer corner array | A 12-byte gap right above the corner array `corner` (between `corner` and the next `Mtx`, all in the 64 class) | `Vec corner[5];` with four used | `fx_discs_step` |
 | D: separate small objects | The original keeps the four atlas UVs lowest of all (8 class) where ours puts `GfxUV uv[4]` in the 32 class above the `Vec`s | four `GfxUV` locals (declared `uv3`, `uv2`, `uv1`, `uv0` scored best) | `fx_tails2_step`, `fx_debris_step` |
 | E: function-scope temp | One `switch` case's swap temp sits above `depth` (function scope), the other cases' temps below it (blocks) | declare that temp at function scope (`Vec t;` after `corners`) | `fx_debris_step` case 1 |
 
@@ -848,7 +848,7 @@ variants on a copy of the `.inc` and module without touching either, `-s` prints
 * **`fx_sprites_step` (analysis)**: the frame has the original's size, but the original has five `Vec` temps for the switch (three below `depth`, two between `corner`
   and `depth`) and ours four, so `depth`, `corner`, `rot`... sit 0xC-0x24 bytes off and every stack displacement differs; the instruction multiset is identical
   (0 words after masking registers and displacements). Which switch temps are function scope and which block scope is the lead.
-* **`fx_quad_screen_uv` is exact now (2026-10-12, 43 instances, about 10 minutes by hand after the permuter run, `docs/permuter.md`)**: the centroid is written `(sum) / 4.0f`, not `(sum) * 0.25f`. MWCC turns the division by a power of two into a multiply by the reciprocal with the operands in (x, k) order (the same order as `x *= k`), and the f6/f7 swap in the other 220 words follows from that one order. **`fx_strip_quad` is exact too (2026-10-12, 105 instances, 0 differing words):** the lead was right, all eight `x * 0.5f` are `x / 2.0f` (`s * wa / 2.0f`); the pool still holds 0.5, the operand order becomes (x, k) and the f4/f5 swap goes with it. No module flipped (the other bodies are still short). **`fx_rings_step`**: the original keeps `n` in
+* **`fx_quad_screen_uv` is exact now (2026-10-12, 43 instances, about 10 minutes by hand after the permuter run, `docs/permuter.md`)**: the centroid is written `(sum) / 4.0f`, not `(sum) * 0.25f`. MWCC turns the division by a power of two into a multiply by the reciprocal with the operands in (x, k) order (the same order as `x *= k`), and the f6/f7 swap in the other 220 words follows from that one order. **`fx_strip_quad` is exact too (2026-10-12, 105 instances, 0 differing words):** the lead was right, all eight `x * 0.5f` are `x / 2.0f` (`sin_t * wa / 2.0f`); the pool still holds 0.5, the operand order becomes (x, k) and the f4/f5 swap goes with it. No module flipped (the other bodies are still short). **`fx_rings_step`**: the original keeps `n` in
   r31, above the pool anchor (r30), so `n` is allocated before the anchor; permuting `i`, `j`, `n` does not move it.
 
 ### Cost estimate and recommendation
@@ -1349,7 +1349,7 @@ x phase, an original quirk), `fx_arc_draw` (`fn_98_5ED4`: projects the points, 2
 tests an always-zero variable `m` (`m == 0`, `0 <= m < 3`) that the compiler folded in the data but not in the branches, kept as `m = 0`; a second,
 untextured prim is set up and never drawn), `fx_arc_step` (`fn_98_5650`, the swirl-update skeleton: `fx_beam_aim`/`fx_beam_mtx`, ids re-asked from the model
 in a frame-shifted shuffled order, light fade, width shrink from stage 0xFFFF) and `_unresolved` (in `b082.c`, 2 masked words). `fx_line_quads3` (`fn_98_12FC`) is `fx_line_quads` with three quads.
-* **Lesson (`fx_line_quads`, `fx_line_quads3`): four products into temps first.** The original computes `a->x * ka / 640`, `a->y * ka / 480`, `b->x * kb / 640`,
+* **Lesson (`fx_line_quads`, `fx_line_quads3`): four products into temps first.** The original computes `a->x * scale_a / 640`, `a->y * scale_a / 480`, `b->x * scale_b / 640`,
   `b->y * kb / 480` into four `f32` temps and only then stores `pa.z = a->z; pb.z = b->z; pa.x = t0; ...` (the z stores after the temps); that gave masked 0 for
   both bodies (the old `fx_line_quads` had 44 masked words in b018 and its siblings).
 * The init's `(j + 7) * 13 % w->nids` and the step's `(w->frame + (j + 7) * 0x11) % w->nids` use `FX_MOD` (the count is a work-area field).
@@ -1528,7 +1528,7 @@ The b000 funnel moved along a list of path points, with the flare part of b048 (
 
 ### The 192-spark grid (b015; `include/effect/lib/fxgi24.h`, `src/effect/lib/gi24/`)
 
-b015 (z039 has the same family: `fn_14_5AC`/`D1C`/`11D8` are `fx_gi24_init`/`update`/`place` with other offsets, and `fn_14_B00` is `fx_motes256_init_p2`) is the b036 grid (`fx_grid24_place_r1`/`_draw_r1`) with 192 glow sprites in front of it (`fx_sprites64_draw_r1`) and the 256-mote whirl behind (`fx_motes256_step`). `fx_gi24_place` is `fx_motes64_place` for 192 sparks (start at the next path point, the end point is `start + (path point - path[2]) * |target - path point| / |path point - path[2]|`, size `kC + rb + 0.4 kB (1 + sin)`, no absolute value); `fx_gi24_update` advances the sparks, the 24 row counters and the 384 grid counters and ends the effect when all three are done (`fin == 3`); `fx_gi24_init` fills the three tables. The update's scratch (`FxGi24Scratch`) is the same 0x2898 bytes the grid draws view. Source order: the four bodies sit before the library bodies (`.text` 0x450-0x1060), the effect function at the end.
+b015 (z039 has the same family: `fn_14_5AC`/`D1C`/`11D8` are `fx_gi24_init`/`update`/`place` with other offsets, and `fn_14_B00` is `fx_motes256_init_p2`) is the b036 grid (`fx_grid24_place_r1`/`_draw_r1`) with 192 glow sprites in front of it (`fx_sprites64_draw_r1`) and the 256-mote whirl behind (`fx_motes256_step`). `fx_gi24_place` is `fx_motes64_place` for 192 sparks (start at the next path point, the end point is `start + (path point - path[2]) * |target - path point| / |path point - path[2]|`, size `kC + grow + 0.4 kB (1 + sin)`, no absolute value); `fx_gi24_update` advances the sparks, the 24 row counters and the 384 grid counters and ends the effect when all three are done (`fin == 3`); `fx_gi24_init` fills the three tables. The update's scratch (`FxGi24Scratch`) is the same 0x2898 bytes the grid draws view. Source order: the four bodies sit before the library bodies (`.text` 0x450-0x1060), the effect function at the end.
 Masked-word scores: init 7, update 1, place 1, `_unresolved` 9, `fx_motes256_init_p2` 74 (the pre-existing `fx_motes256_init` family loop schedule, 75 words in b036/b038 too).
 
 ### Tools of this run (`build/em/` in the worktree: copies of `effect_modules/` with the path fixed, plus `build/tryv.py`, `mk_flare_init.py`, `fixinit.py`)
@@ -1586,7 +1586,7 @@ levers on the bodies it touched. Start: 1,258 exact effect instances (HEAD `7bb5
 `dtry.py`, `depth2.py`, `v_*.py` (variant files for `vr.py`).
 
 Exact (instances; words before -> after, `fsc.py` aligned): `fx_bands5_draw` (5; 30 -> 0: the `for (m = 0; m < 1; m++)` wrapper around the colour block and the k
-loop, `sel` removed), `fx_path_draw_a` (2; 38 -> 0: angle first, `u8` locals, then `su`/`sz` declaration order by `dh.py`), `fx_orbs64_draw_a` (2; 27 -> 0:
+loop, `sel` removed), `fx_path_draw_a` (2; 38 -> 0: angle first, `u8` locals, then `off_a`/`size` declaration order by `dh.py`), `fx_orbs64_draw_a` (2; 27 -> 0:
 `u8` locals, the `tq` block's three `FX_DIV` results first into locals and `tq.color.a = alpha` after them, the angle written `(i * 0x1850 + (i % 3) * 0x850) + base`),
 `fx_fnscreen_draw` + `_r1`-`_r3` (12; 49 -> 0) and `fx_model8_draw` + `_r1`-`_r3` (50 -> 1 pool displacement; exact in b092 and b125): the frame was 4 bytes short and
 the register numbers of `ot`/`i`/`k` swapped, both from `f32 depth;` -> **`f32 depth[2];`** passed as `depth` (the original's out-depth slot is 8 bytes; "Stack holes" rule,
@@ -2083,7 +2083,7 @@ inits declared after it and defined after `_unresolved`, `effect_matching`, `lds
   `i * 0x5853 + 0x5423` as a user counter `k` stepped in the loop header. `fx_dp1_draw_a`: u8 colour locals after the angle, `GfxOT* ot`
   after `i`. `fx_dp1_swarm_place`: the radius in one expression (`w->c2 + w->c3 * fn(wob_angle)`), `swell = fn(progress); swell = swell * tmp;` (call first),
   the angle updates in the order `a3, a1, a2`.
-* **b150** (grid150): `fx_grid150_sprites_draw`: `FxPrim1 dead` set up first (tag before count). `fx_grid150_motes_place`: one `Vec d`
+* **b150** (grid150): `fx_grid150_sprites_draw`: `FxPrim1 dead` set up first (tag before count). `fx_grid150_motes_place`: one `Vec span`
   for both differences (the original reuses it; the frame was 0x10 too big) and `q = 0x4000 - q;` before the fades. `fx_grid150_step`:
   `u32 u` for the start loop (drops the entry guard, as in `fx_grid_step`), then declaration order. `fx_grid24_draw_r2` is the exact
   library `fx_grid24_draw` body.
@@ -3239,7 +3239,7 @@ Not checked (no module of this lane is close to linking; z008's `.rodata` has a 
   original's per-block temps sit at sp+0x8..0x20 (4-byte class).
 * z008/z168 `_unresolved`: `void* arg` copied into the typed local (the target's `mr r23,r3; mr r30,r23`); the case-9/0x1C loops address
   `slot[i]` through the copy and `mpos[i]` through the work pointer (two induction pointers): try indexing one of them through `arg`.
-* `fx_b177_squares_step` (89.5%): the eight cos/sin products; try the call-first product lever (`c = cos(a); x = c * k`).
+* `fx_b177_squares_step` (89.5%): the eight cos/sin products; try the call-first product lever (`c = cos(rad); x = c * k`).
 
 ### Left
 * b177 `_unresolved` (0x22F8, the largest of the lane; m2c draft in `build/run35/m2c/b177__unresolved.c` via `m2cpj.py`, it has a jump table).
@@ -3783,7 +3783,7 @@ Made exact:
   `t0 = v0; v0 = v2; v2 = t0; t1 = v1; v1 = v3; v3 = t1;`, corners as chained stores (`c[1].x = c[2].x = sz; c[0].x = c[3].x = -sz;
   c[0].y = c[1].y = sz; c[2].y = c[3].y = -sz; c[0].z = ... = 0.0f;`), the first texture through a `GameTexBuf* tex` local (the
   `mr r0,r3; mr r4,r0` pair), `f = cos(...); f = 0.5f * (1.0f + f);`. `fx_beams2_step` (also b161, z180; z162 pool-only): the segment
-  code of the exact `fx_beams_step` (`sc = beam->scale;`, indexed table reads, `dir.y` before `dir.z`, the second triangle's `c[2].x`
+  code of the exact `fx_beams_step` (`seg_scale = beam->scale;`, indexed table reads, `dir.y` before `dir.z`, the second triangle's `corner[2].x`
   early and `far_uv[2].y` last). `fx_blur_step_n1` (also z180): `Vec pv[2]` with only `pv[1]` used, as in `fx_blur_step` (the element
   address is held in a register across the loop; a plain `Vec` is rematerialised), `u1`/`v1` between the z chain and the colour
   chain. `_unresolved`: writable colour statics (the accepted `data_type` pragma), the tumble spawn draws the delay first and stores it
@@ -4231,7 +4231,7 @@ body, `pcchk.py` clean (b049 b053 b069 b103 b104 b155 b160 z168).
 * **`fx_rkt_sparks_step`**: the three dead copies at sp+8/12/16 behave like the by-value parameter copies of an inline helper (see
   `hard-functions.md`); not solved.
 
-Not reached or not solved: b120's `fx_rkt_tubes_step` (14 words, bound/0x4330 and rx/`1+vs` swaps; ten bound forms tried),
+Not reached or not solved: b120's `fx_rkt_tubes_step` (14 words, bound/0x4330 and rx/`1+v_scroll` swaps; ten bound forms tried),
 b053 `_unresolved`, b061/b057's afterimage block (the target keeps `&w->ai` in r9 for every field, including non-zero offsets, so it is a
 real pointer, not the partial CSE of the bolt quads). Permuter candidates: `fx_tubes_step` (structure now exact, register rotation
 only), `fx_bolts_step` (8 words), b104 `_unresolved` (14 words, writable form `build/e8/b104_best_writable.c`).
@@ -4391,7 +4391,7 @@ What it took:
   quad's header stores flags, tag, count_m1), b015 `_unresolved` (`Vec v[3]`, `/ 2.0f`).
 * **Behaviour fixes** (code that matched in shape but read the wrong value): `fx_rib_draw` built the outer ring with the
   inner radius (it reads `s->rad[m][k]`, the scratch member is now `f32 rad[32][2]`, was a `{u, v}` pair read as `.u`
-  twice); `fx_gi24_update` and `fx_gi24_place` set a restarted spark's end height to the target's (`end.y = e.y`, was
+  twice); `fx_gi24_update` and `fx_gi24_place` set a restarted spark's end height to the target's (`end.y = tmp_span.y`, was
   `d.y * t`; `equiv_check` and `behav_check` did not flag either).
 * Closer, not exact: z261/z273 `fx_sup_update`/`fx_heal_update` 123/103 -> 2 words (controller as `void* arg` copied into
   a typed local), `fx_sup_dome_place` and `fx_heal_streaks_draw` exact, `fx_sup_dome_draw` 109/49 -> 61/13, `fx_heal_wall_draw`
@@ -4422,7 +4422,7 @@ lane's start 31 rose (all to 100%), 0 dropped.
   needed its own start's prototype after the `.init` pragma (it was declared before it and stayed in `.text`).
 * **z039 (the mote grid, b015's z-twin)**: its work area has the model positions in front (`Vec mpos[6]`, `cur`), so every
   field after them sits 0x4C later than in `FxGi24Work`, and the step draws the grid once per target model; otherwise the
-  bodies are b015's. Written statement for statement like b015's exact bodies: `fx_grid2_init` (`u32 u; s32 i; u32 v;`,
+  bodies are b015's. Written statement for statement like b015's exact bodies: `fx_grid2_init` (`u32 cell; s32 i; u32 mote;`,
   `|=`, `0x4000`/`u << 14`), `fx_grid2_motes_place` (the wobble inline in the size sum), `fx_grid2_step` (the restart
   written out like `fx_gi24_update`, constant-first stage test, then a counter-role search: the model loop on `n`, rows and
   grid on `i`/`j` counting with `done`; the now unused `fx_grid2_restart` helper left `fxgrid2.h`), `fx_grid2_draw`
@@ -4524,7 +4524,7 @@ Linked **z064 and z068** (97 of 233). Fuzzy against the lane's start: 145 rose (
   `w->prog[i] += w->tick * w->speed + w->base;`), `fx_volley_trail_place` with `_r1`-`_r3` and `fx_duet_rings_place`
   (lock-step update order `c, a, b`), `fx_duet_motes_place` (`h = r * sin(a)` in its own variable), `fx_halo33_place`
   with `_r1`-`_r4` and `fx_halo33b_place` (`off` by if/else with `else off = 0`, `k` declared first). Closer:
-  `fx_line_quads` (29 -> 22 register words: `w1`/`wk1` swapped), `fx_scrmesh_step`/`fx_scr80_step`/`fx_scr23_step` (the
+  `fx_line_quads` (29 -> 22 register words: `w1`/`outer_w1` swapped), `fx_scrmesh_step`/`fx_scr80_step`/`fx_scr23_step` (the
   `+=` form), `fx_scr80_swarm_place` (13 -> 4), `fx_b7_part_init*` (tex status), `fx_ch125_sparks_place`,
   `fx_motes128e_place`/`_r1`, `fx_motes128f_place`, `fx_orbit16_place` (update order).
 * **Not solved**: z154 `_unresolved` (4 words: the pool anchor `lis` is scheduled before the `cmd` copy in the target;
@@ -4579,7 +4579,7 @@ pool-only), `fx_rkt_tubes_step` (b120, z175).
   rand() before it stores life_max and life); `fx_find_free_shard` steps `p` before `i` (`fxlib.h`, only z162 uses it).
 * **`fx_rkt_tubes_step`**: see `hard-functions.md` (clamp ternary on the field, bound written out, angle after the copies,
   `vt = 1.0f + vs` declared after `rx, rz`).
-* **`fx_bolts_step`** 50 -> 8 words (helper reads `a` through `Vec* a = &hx->a`, lerp via `Vec d`, `tag` before `count_m1`);
+* **`fx_bolts_step`** 50 -> 8 words (helper reads the start point through `Vec* from = &hx->a`, lerp via `Vec span`, `tag` before `count_m1`);
   the last 8 are the draw loop's `k` against the frontend's induction pointer (row in `hard-functions.md`). b155 links as
   soon as they go (its `_unresolved` is exact in the writable form).
 * Not reached: b161 (`_unresolved` 637 raw words, size 0x3 words off; `fx_rkt_rings_step` 105 raw), b049/b160/z168/b159
@@ -4656,7 +4656,7 @@ module still has several far functions; the rite family is the nearest group, se
   `fx_b7_a_init` (b007 b011) and `_p1` (b010: outer loop reuses `i`, `e` dropped); `fx_scr80_init` (b028, exact) and
   `_p1` (b027: the ring-set loop reuses `i`, `g` dropped); `fx_vz069_band_place`, `fx_vz121_band_place` (z069 z121: a
   second-loop variable `nq` and `y` declared before `d`); `fx_b105_init` (`i * -0x280` induction product, `i`/`j`
-  counters); `fx_vk_init` (z094, exact: `if (w->count)`); `fx_path3_place_a` (z047 z071, exact: `ra` reused for the outer
+  counters); `fx_vk_init` (z094, exact: `if (w->count)`); `fx_path3_place_a` (z047 z071, exact: `radius` reused for the outer
   radius, seeds incremented `wob_angle, tilt, turn`), `fx_path2_place_a` (z048 z037, exact: sums written at each use, `wob` before
   `rb`, same seed order); `fx_rite_v_draw` (b087 b046 b089 b121 b175, exact: if/else chain on `band`, `FxPrim1 dead`
   declared after `pts`, `ot` last) and `fx_rite_h_place` (same five, pool-only: off by if/else, declarations
@@ -4688,7 +4688,7 @@ pool-only). Closer: `fx_rkt_sparks_step` (b120, z175) 93.6 -> 99.94%; exact: z18
 
 * **A depth "scalar" can be an array.** `fx_streaks_step` passed `&depth2` to `math_prim_to_view` (one float written); the
   original's object is `f32 depth2[4]` (only `[0]` used, as `f32 depth[4]` in the draws), which explained the frame (0x250
-  against 0x260, a 12-byte hole before `Vec c[4]`). Same in z180's `fx_streaks_step_n1`.
+  against 0x260, a 12-byte hole before `Vec corner[4]`). Same in z180's `fx_streaks_step_n1`.
 * **Bytes read as `table[idx]`, not through a pointer.** An `lbzx` for the first byte next to `add rE, table, idx` for the
   others is `st->table[idx]`, `st->table[idx + 1]`, ... with `idx += 6` after the reads (no `u8* e = table + idx`).
 * **Array element stores survive, plain struct copies do not.** `fx_rkt_sparks_step`'s three never-read stack copies (head,
@@ -4778,7 +4778,7 @@ non-const, data pragma). The pool also needed `funnel/fx_fn_init2_z088_dead.inc`
 
 Exact or pool-only (lever in brackets):
 * z020 `fx_rings2_pair_place` + z171 `_r1` (`s32 idx = w->idx;` first, `radius` declared before the loop counters, `mul` last).
-* z168 `fx_hrp_glows_step` (corners as chained pair stores `c[0].x = c[3].x = -r;` order XB, XA, YA, YB, Z; `i, age, tick` before `tex`;
+* z168 `fx_hrp_glows_step` (corners as chained pair stores `corner[0].x = corner[3].x = -half;` order XB, XA, YA, YB, Z; `i, age, tick` before `tex`;
   `q.hdr.flags |= 0x40000` before `q.color = col`); z168 `fx_hrp_split_draw` (each fade block's `GXColor cN;` copied from its template
   after the cos term: `k = ...; t = ...; cN = c_x_in;`).
 * z009 `fx_fs9_update` (constant-first `0xFFFF <= w->stage`, `prog += accel * frame + rate`, `over = 0` after `fn_800A1998()`, the two
@@ -4877,11 +4877,11 @@ from exact (`build/cw/worker_tools/l3/b159_best_writable.c`, row in `docs/hard-f
   `w->ang1 += 6.28318548f` (operand order). The data pragma follows the `.bss` pointer `fx_b161_last` (the pragma would move it to
   `.rodata`).
 * **`fx_rkt_rings_step`**: the `fx_rkt_tubes_step` levers (per-corner uv blocks, clamp ternary) plus declaration order.
-* **`fx_strips_step_b159`**: rewritten on the exact `fx_strips_step`'s shape: `fx_cell_uv1c`, the `t0..t3` block, `f32 depth[4]`,
+* **`fx_strips_step_b159`**: rewritten on the exact `fx_strips_step`'s shape: `fx_cell_uv1c`, the `uv0..uv3` block, `f32 depth[4]`,
   `table[idx]` indexed inside each x branch, the second quad's per-vertex `z, y, x` store order, declarations `i, age, m, grow, idx`,
   `tag` before `count_m1`. z008's `fx_strips_step_z008.inc` is the same body (not touched: z008 is not this lane's; copying the new
   body there should make it exact too).
-* **`fx_b159_bridges_step`**: `FxQuadPos qp[2]` (the end squares) with an inline header setter like `fx_bolts_step`, the corners as
+* **`fx_b159_bridges_step`**: `FxQuadPos end_q[2]` (the end squares) with an inline header setter like `fx_bolts_step`, the corners as
   chained stores (`c[1].x = c[2].x = s; c[0].x = c[3].x = -s; c[0].y = c[1].y = -s; c[2].y = c[3].y = s; c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;`),
   `pq[1].z` instead of `qp[1].pos[0].z` in the cases.
 * **b159 `_unresolved`** (writable form): see the hard-functions row (inline direction helper, light written out, `Vec rot`, named
@@ -4968,7 +4968,7 @@ all five (`hard-functions.md`, path row). Fuzzy: 25 functions rose (20 to 100%),
   colour through `u8 cg, cb, ca` (the original loads g, b, a, then r, and stores r first), the window as `fu0, fv0, fu1, fv1`
   (the order of the conversion slots), declarations `u8 cg, cb, ca; s16 tw; s32 cw; s32 i, blend; s16 rem, th, v0; GfxOT* ot;
   s16 ch, cell; f32 su, sz, sv` (`s32 cw` right after `tw` is the only slot that works: as `s16` its int conversion is a temp).
-* `fx_path2_place_bc`, `fx_path3_place_bc`, `fx_pb31_place_bc`: ring C's progress is its own `q` (with `progress` the store reused `progress`'s
+* `fx_path2_place_bc`, `fx_path3_place_bc`, `fx_pb31_place_bc`: ring C's progress is its own `cprog` (with `progress` the store reused `progress`'s
   zero); ring B's `r * sin(a)` goes to `x`; ring C has its own `cr` (radius, then `cr * sin(a)`) and `cy` (lift) declared after
   `r` (sharing `r`/`x` made them later webs, i.e. frontend temps that colour before ring B's named `hy`/`r`; the dump showed `hy`
   had to colour before them); `i` declared before `a`/`b`; ring C counted `k` then `i`. Found by a 310-variant role search
@@ -5199,10 +5199,10 @@ rises), the `v_*.py` variant files.
   address (`cur * 48 + 0x1FE4`) was computed in the prologue; the target loads `cur` early and computes the address in the loop
   preheader. The glow layer: colours into `cr, cg, cb`, then `q3.color.a`, the r/g/b stores, `vc`, the size
   (`build/z1/v_orbs1.py`, 3 of 33 orders exact; the alpha store comes before r/g/b here, unlike orbs3).
-* **`fx_vk_pairs_draw`** (98.28 -> 100): `fx_pairs128_draw`'s text (`FxPrim1 dead` projected into, `Vec pp[2]`, `corners` before `dead`,
+* **`fx_vk_pairs_draw`** (98.28 -> 100): `fx_pairs128_draw`'s text (`FxPrim1 dead` projected into, `Vec seg_view[2]`, `corners` before `dead`,
   uv floats declared `v1, u1, v0, u0`) with `s32 tc = w->cur;` declared first and `w->mtx[tc]` at the calls.
-* **`fx_vk_motes_place`** (98.47 -> 100): `h2 = k2 * h;` right after the size store (the target computes it before the mote's x call).
-* **`fx_vk_pairs_place`** (99.64 -> 100): `fx_volley_sparks_place`'s `r = fn_800A99F4(p); r = r * f;` (call-first product) and the seed
+* **`fx_vk_motes_place`** (98.47 -> 100): `pt_xz2 = out_k * pt_xz;` right after the size store (the target computes it before the mote's x call).
+* **`fx_vk_pairs_place`** (99.64 -> 100): `fx_volley_sparks_place`'s `radius = fn_800A99F4(p); radius = radius * grow;` (call-first product) and the seed
   steps `c, a, b`.
 * **`fx_vk_step`** (97.67 -> 100; GC/2.6 differs here, no dump): `volley_step`'s levers (`FxVkScratch* sp = &sc;` for `sp->len[i]` and
   `sp->pos[i]` only, one count `n` for the pairs and the motes, `w->prog2[i] += w->step2 * w->frame + w->rate2;`, aim `Vec`s `d, a,

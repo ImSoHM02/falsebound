@@ -1,6 +1,6 @@
 /*
  * Places the points of the 24 x 16 grid of the mote grid (z039): fx_grid24_place without the host's centre (the rows and
- * points stay around the origin). Each of the 24 rows has a ring position (an ellipse of semi-axes `kx` and `my`, scaled
+ * points stay around the origin). Each of the 24 rows has a ring position (an ellipse of semi-axes `row_reach` and `row_rise`, scaled
  * by the sine of the row's progress) and each of its 16 points a position on a sphere shell round it, scaled by the
  * point's progress. Progress counters that are negative restart from the row's counter.
  */

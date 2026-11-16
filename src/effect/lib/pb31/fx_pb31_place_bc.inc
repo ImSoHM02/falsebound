@@ -3,7 +3,7 @@
  * sprites round the host's second point (dst), each on a flattened shell whose radius grows with its progress; ring C
  * is eight sprites per ring B sprite that stay behind where the ring B sprite was when the sprite (re)started (org_c)
  * and drift out of it by their own progress; ring D is a glint on every ring C sprite, lifted by 15 sin(progress). The
- * angle seeds a and b run on through rings B and C. Sprite size and alpha follow the progress.
+ * angle seeds elev_seed and turn_seed run on through rings B and C. Sprite size and alpha follow the progress.
  */
 static void fx_pb31_place_bc(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
 {

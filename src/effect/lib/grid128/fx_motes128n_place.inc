@@ -1,7 +1,7 @@
 /*
  * Places the 128 motes of the b136 grid effect: like fx_motes64_place (the flight is a start point moved to the end
  * point plus a wobble offset: a ring of radius kA * f(progress) on two fixed angle steps, the profile depends on the
- * pmode), but the glow size is kC plus the progress share of (rb + |0.4 * kB * sin|): it grows with the progress. A
+ * pmode), but the glow size is kC plus the progress share of (grow + |0.4 * kB * sin|): it grows with the progress. A
  * mote at progress 0 restarts at the host points.
  */
 static void fx_motes128n_place(FxGridTop* host, FxGrid128Work* w, FxGrid128Scratch* s)

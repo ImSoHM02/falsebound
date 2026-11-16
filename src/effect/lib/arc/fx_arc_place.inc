@@ -1,7 +1,7 @@
 /*
  * Places the six ribbons (FxArcWork): ribbon j runs from a[j] to b[j] in 25 points (24 steps of the straight line),
- * each moved by two sine wobbles of the points' index: v1 (amplitude 1.5, phases 0x1C86, 0x2186, 0x1D87 per point)
- * and v2 (amplitude 0.6, phases 0x6850, 0x5730, 0x7820 per point), with the phases negated on odd ribbons. The
+ * each moved by two sine wobbles of the points' index: wob1 (amplitude 1.5, phases 0x1C86, 0x2186, 0x1D87 per point)
+ * and wob2 (amplitude 0.6, phases 0x6850, 0x5730, 0x7820 per point), with the phases negated on odd ribbons. The
  * start phase is j * 0x9235 + frame * 0x3553. Original quirk: on even ribbons the second wobble's y uses the
  * x phase (the fifth phase is only used on odd ribbons).
  */

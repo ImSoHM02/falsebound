@@ -1,7 +1,7 @@
 /*
  * Places the 64 motes of b150's grid effect (FxGB150Work): like fx_motes128n_place (b136), but a mote that restarts
  * (progress 0 or less) is sent from the controller's start point along the aimed yaw `s->rot[1]` for the length of its
- * own flight, the glow size is kC + rb + half * (1 + sin) (no absolute value, no growth with the progress) and both
+ * own flight, the glow size is kC + grow + half * (1 + sin) (no absolute value, no growth with the progress) and both
  * alphas follow the progress in two steps (full until 0x3000, then falling).
  */
 static void fx_grid150_motes_place(FxGridTop* host, FxGB150Work* w, FxGB150Scratch* s)
