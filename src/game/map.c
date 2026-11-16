@@ -1961,7 +1961,7 @@ void map_script_step(void)
                 g->popup[0].flags |= 1;
                 g->popup[0].mode = 1;
                 g->popup[0].flags |= 0x4000;
-                g->popup[0].value = script->node[7].unkB[5] * 10;
+                g->popup[0].value = script->node[7].clear_gold10 * 10;
                 spent = map_army_rating();
                 if (g->popup[0].value > spent) {
                     g->popup[0].value = g->popup[0].value - spent;

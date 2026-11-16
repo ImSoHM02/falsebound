@@ -59,7 +59,7 @@ typedef struct BattleMonster {
     /* 0x26 */ u16 hp_shown;          /* copy of slot->stats.hp taken at battle start */
     /* 0x28 */ u8 energy;             /* 0..12, starts at stats.energy_max; skills spend or restore it */
     /* 0x29 */ union {
-        u8 flags29;                /* bits 7,6,4,5 set at init; bit 3 = damage is halved (battle_fx_damage) */
+        u8 stance;                 /* links and guard (stance_bits): bits 7,6,4,5 set at init; bit 3 = damage is halved (battle_fx_damage) */
         struct {
 #ifndef TARGET_PC
             u8 link_a : 2;         /* bits 7,6: index of an allied monster whose attack is added to this one's special
@@ -74,7 +74,7 @@ typedef struct BattleMonster {
             u8 link_b : 2;
             u8 link_a : 2;
 #endif
-        } f29;
+        } stance_bits;
     };
     /* 0x2A */ union {
         u8 status_a;               /* high nibble: status 0 timer; bits 3,2,1: statuses 1..3 (battle_statuses_tick) */
@@ -86,7 +86,7 @@ typedef struct BattleMonster {
             u8 s3 : 1;
             u8 unused : 1;
 #else
-            /* PC: reversed, as f29 (the status tint of battle_mon_fade reads status_a as a number) */
+            /* PC: reversed, as stance_bits (the status tint of battle_mon_fade reads status_a as a number) */
             u8 unused : 1;
             u8 s3 : 1;
             u8 s2 : 1;
@@ -106,7 +106,7 @@ typedef struct BattleMonster {
             u8 s7 : 1;
             u8 active : 1;
 #else
-            /* PC: reversed, as f29. */
+            /* PC: reversed, as stance_bits. */
             u8 active : 1;
             u8 s7 : 1;
             u8 s6 : 1;
@@ -116,19 +116,19 @@ typedef struct BattleMonster {
         } sb;
     };
     /* 0x2C */ union {
-        u8 flags2C;                /* bits 7 and 6 cleared at init */
+        u8 protect;                /* statuses blocked, damage reduced (protect_bits); bits 7 and 6 cleared at init */
         struct {
 #ifndef TARGET_PC
             u8 immune : 1;         /* bit 7: statuses 4..7 cannot be applied (battle_apply_status) */
             u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (battle_fx_special_attack_weaken) */
             u8 unused : 6;
 #else
-            /* PC: reversed, as f29. */
+            /* PC: reversed, as stance_bits. */
             u8 unused : 6;
             u8 reduced : 1;
             u8 immune : 1;
 #endif
-        } f2C;
+        } protect_bits;
     };
     /* 0x2D */ u8 unk2D[3];
 } BattleMonster;                      /* size 0x30 */

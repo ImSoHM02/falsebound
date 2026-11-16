@@ -1983,3 +1983,39 @@ never read apart from the whole-block `model_get_xform` copy). Port-referenced, 
 (`port/src/port_mission_select.c:762`; proposed split `u8 unkB[5]; u8 reward_gold;`, the gold reward / 10 of node 7).
 
 At the merge (orchestrator, 2026-10-29): `BattleState.unk404[3]` -> `next_phase` (0x404), `after_phase` (0x405), `hud_hold` (0x406), one job per byte, every use constant-indexed (34 uses in battle.c); byte-identical.
+
+## Port-referenced names, second pass (lane PORTNAMES, 2026-11-16)
+
+Names kept as placeholders because the PC port used them, renamed on both sides (the port side reviewed by the owner).
+Names only, no type or layout change; every object byte-identical except `gxstate.o`, whose symbol table carries the
+new data name (sections and symbol values unchanged).
+
+| Old | New | Struct / unit | Evidence (short) |
+|---|---|---|---|
+| `SndSlot08` | `SndSeqSlot` | `driver_state.h` | one running timed sequence: id and key (`sd_seq_start`, `sd_seq_step`) |
+| `SndState.f32A08[4]` | `seq_slot[4]` | `driver_state.h` | the four running sequences |
+| `SndState.f32440` / `f32444` | `greq_head` / `greq_tail` | `driver_state.h` | head and tail of the bank load queue `greq[16]` (`& 0xF` wrap) |
+| `SndState.f32448` | `bank_load_step` | `driver_state.h` | the step of `sd_bank_loader_step`, 0 idle; the callbacks advance it |
+| `SndState.f325AC` | `unused_limit` | `driver_state.h` | first value of `sd_set_voice_limits` (its parameter's name); never read |
+| `SndState.f325B0` | `one_shot_max` | `driver_state.h` | most one-shot voices at once; `sd_make_room` frees one above it |
+| `SndStream.f10` | `load_step` | `driver_state.h` | the step of `sd_stream_loader_step` (`SND_LOAD_*` and inner steps) |
+| `SndStream.f30` | `chunk_count` | `driver_state.h` | `aram_size / 0x40000`, the pieces of the ARAM ring |
+| `SndStream.f3C` | `fill_chunk` | `driver_state.h` | the piece filled next, also the next event's serial |
+| `SndStream.fB4` | `read_offset` | `driver_state.h` | bytes of sample data read so far |
+| `SndStream.fCC` | `end_addr` | `driver_state.h` | end address of the sample data (from the sound's `end_addr`) |
+| `SndVoice.f18`, `SndSound.f4A` | `excl_class` | `driver_state.h` | a sound of the same class still playing in the group is stopped first |
+| `SndGroupBank.f00` | `sample_size` | `driver_state.h` | bytes of sample data behind the bank header (`sd_bank_loader_step` reads it as the load size) |
+| `SndVoiceRow`, `SndStreamRow`, `SndReqRow`, `SndEventRow`, `SndBankRow`, `SndSlotRow` | `SndVoiceView`, `SndStreamView`, `SndReqView`, `SndEventView`, `SndBankView`, `SndSeqView` | `driver_state.h` | stride views from `g_sd`; members `v s r e b s` -> `voice stream req event bank seq` |
+| `SndVoiceTail`, `SndSlotTail`, `SndStreamTail`, `SndGroupTail`, `SndGreqTail` | `SndVoiceHiView`, `SndSeqHiView`, `SndStreamHiView`, `SndGroupHiView`, `SndGreqHiView` | `driver_state.h` | the same views from `g_sd + 0x30000`; members `v s s g r` -> `voice seq stream group greq` |
+| `SND_ROW` / `SND_TAIL` | `SND_VIEW` / `SND_HI_VIEW` | `driver_state.h` | the macros that form those addresses |
+| `MissionScript.pad128[2]` | `u16 resume_cmd` | `map_types.h` | the hub's resume entry (`HubScript.entry_a`); the hub read it and `start_cmd` through `*(u16*)&pad128[0]` / `[2]` |
+| `ScriptNode.unkB[6]` | `unused[5]`, `clear_gold10` | `map_types.h` | +0xB..+0xF read by nothing, zero on the disc; +0x10 of node 7 is the mission's clear gold / 10 (opcode 39) |
+| `lbl_800EC948` | `s_tex_layer_strides` | `gxstate.c` | bytes of one extra texture layer by vertex count (8..0x28); a C object inside dtk's `s_tev_stage_inputs` range, so no `symbols.txt` entry |
+| `BattleMonster.flags29` / view `f29` | `stance` / `stance_bits` | `battle_types.h` | `link_a`, `link_b`, `guard` |
+| `BattleMonster.flags2C` / view `f2C` | `protect` / `protect_bits` | `battle_types.h` | `immune` (statuses 4..7 blocked), `reduced` (damage at 80%) |
+
+Left, with the reason: `MonsterDef.unk9`, `MarshalDef.unk5` / `unk8[2]`, `GrowthRec.unk3` (table bytes no game code
+reads; the port's mod files keep these keys); `BattleMonster.unk2D[3]`, `BattleSide.unkD7` / `unk111[3]`,
+`BattleState.unk3B2[2]` (padding, never touched); `BattleSide.unk10C` (only stored 0); `RankEntry.unkC` (only stored
+0); `GameData.unk258` / `unk25F` (never read); `SndStream.fB0` (never read); `ArenaDef.pad98A` and the environment
+records' `pad5` (padding).

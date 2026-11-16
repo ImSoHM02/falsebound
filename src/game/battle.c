@@ -910,8 +910,8 @@ void battle_mon_init(BattleMonster* m, ArmySlotMonster* from)
             m->hp_shown = from->stats.hp;
             m->energy = from->stats.energy_max;
         }
-        m->f29.link_a = 3;
-        m->f29.link_b = 3;
+        m->stance_bits.link_a = 3;
+        m->stance_bits.link_b = 3;
     }
 }
 
@@ -929,9 +929,9 @@ void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
             }
         }
         m->power = 0;
-        m->f29.link_a = 3;
-        m->f29.link_b = 3;
-        m->f29.guard = 0;
+        m->stance_bits.link_a = 3;
+        m->stance_bits.link_b = 3;
+        m->stance_bits.guard = 0;
         m->sa.timer0 = 0;
         m->sa.s1 = 0;
         m->sa.s2 = 0;
@@ -941,8 +941,8 @@ void battle_mon_reset(BattleMonster* m, ArmySlotMonster* from)
         m->sb.s6 = 0;
         m->sb.s7 = 0;
         m->sb.active = 0;
-        m->f2C.immune = 0;
-        m->f2C.reduced = 0;
+        m->protect_bits.immune = 0;
+        m->protect_bits.reduced = 0;
     }
 }
 
@@ -1002,13 +1002,13 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                         battle_apply_status(bm, BATTLE_STATUS_REGEN, def->trait[i].value);
                         break;
                     case 2:
-                        bm->f2C.immune = 1;
+                        bm->protect_bits.immune = 1;
                         break;
                     case 3:
                         bm->power += def->trait[i].value;
                         break;
                     case 0x15:
-                        bm->f2C.reduced = 1;
+                        bm->protect_bits.reduced = 1;
                         break;
                     }
                 }
@@ -1027,14 +1027,14 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                     lo = v & 0xFF;
                     if (m1 != NULL && m2 != NULL) {
                         if (m1->id == hi && m2->id == lo) {
-                            bm->f29.link_a = n1;
-                            bm->f29.link_b = n2;
+                            bm->stance_bits.link_a = n1;
+                            bm->stance_bits.link_b = n2;
                             bm->sb.active = 1;
                             return;
                         }
                         if (m1->id == lo && m2->id == hi) {
-                            bm->f29.link_b = n1;
-                            bm->f29.link_a = n2;
+                            bm->stance_bits.link_b = n1;
+                            bm->stance_bits.link_a = n2;
                             bm->sb.active = 1;
                             return;
                         }
@@ -1042,12 +1042,12 @@ void battle_apply_traits(s32 flags, s32 side, s32 mon)
                 } else {
                     lo = def->fx.eff_val2;
                     if (m1 != NULL && m1->id == lo) {
-                        bm->f29.link_a = n1;
+                        bm->stance_bits.link_a = n1;
                         bm->sb.active = 1;
                         return;
                     }
                     if (m2 != NULL && m2->id == lo) {
-                        bm->f29.link_a = n2;
+                        bm->stance_bits.link_a = n2;
                         bm->sb.active = 1;
                         return;
                     }
@@ -2079,27 +2079,27 @@ void battle_turn_step(s32 side, s32 mon)
             if (def->fx.target_mode == 4) {
                 battle_add_score(side, 0x64);
             }
-            ally = bm->f29.link_a;
+            ally = bm->stance_bits.link_a;
             if (ally < 3) {
                 v = bs->monster[ally].energy - 2;
                 bs->monster[ally].energy = EFFECT_MAX0(v);
-                battle_add_exp(side, bm->f29.link_a, 6);
+                battle_add_exp(side, bm->stance_bits.link_a, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
                     battle_add_score(side, 0x64);
                 }
-                battle_queue_remove(side, bm->f29.link_a);
+                battle_queue_remove(side, bm->stance_bits.link_a);
             }
-            ally = bm->f29.link_b;
+            ally = bm->stance_bits.link_b;
             if (ally < 3) {
                 v = bs->monster[ally].energy - 2;
                 bs->monster[ally].energy = EFFECT_MAX0(v);
-                battle_add_exp(side, bm->f29.link_b, 6);
+                battle_add_exp(side, bm->stance_bits.link_b, 6);
                 battle_add_score(side, 0x1F4);
                 if (def->fx.target_mode == 4) {
                     battle_add_score(side, 0x64);
                 }
-                battle_queue_remove(side, bm->f29.link_b);
+                battle_queue_remove(side, bm->stance_bits.link_b);
             }
             effect_module_load(1, def->fxm.w.fx_module, 1, 0);
             b->phase = BATTLE_PHASE_SP_COMBO_LOAD;
@@ -2112,12 +2112,12 @@ void battle_turn_step(s32 side, s32 mon)
                 b->phase = BATTLE_PHASE_SP_COMBO_FX;
         case BATTLE_PHASE_SP_COMBO_FX:
                 battle_mon_model_slot(side, mon);
-                ally = bm->f29.link_a;
+                ally = bm->stance_bits.link_a;
                 mask = b->acting_latch | (b->acting_latch << 16);
                 if (ally < 3) {
                     mask |= (1 << ally) << (side * 8);
                 }
-                ally = bm->f29.link_b;
+                ally = bm->stance_bits.link_b;
                 if (ally < 3) {
                     mask |= (1 << ally) << (side * 8);
                 }
@@ -3234,7 +3234,7 @@ void battle_turn_step(s32 side, s32 mon)
         case BATTLE_PHASE_GUARD_3:
             b->phase = BATTLE_PHASE_GUARD_END;
         case BATTLE_PHASE_GUARD_END:
-            bm->f29.guard = 1;
+            bm->stance_bits.guard = 1;
             battle_popup_spawn(1, battle_mon_model_slot(side, mon), 0, 0, 10, 10, 10);
             battle_queue_advance();
             b->phase = BATTLE_PHASE_TURN;
@@ -4855,7 +4855,7 @@ void battle_mon_clear_guard(s32 side, s32 mon)
     BattleMonster* am = &g_battle.side[side].monster[mon];
 
     if (am->slot != NULL) {
-        am->f29.guard = 0;
+        am->stance_bits.guard = 0;
     }
 }
 
@@ -5021,25 +5021,25 @@ s32 battle_apply_status(BattleMonster* m, s32 which, s32 value)
         m->sa.s3 = value != 0;
         break;
     case BATTLE_STATUS_POISON:
-        if (!m->f2C.immune) {
+        if (!m->protect_bits.immune) {
             m->sb.timer4 = EFFECT_MAX0(value) < 0xF ? EFFECT_MAX0(value) : 0xF;
             r = 1;
         }
         break;
     case BATTLE_STATUS_PARALYZE:
-        if (!m->f2C.immune) {
+        if (!m->protect_bits.immune) {
             r = 1;
             m->sb.s5 = value != 0;
         }
         break;
     case BATTLE_STATUS_CONFUSION:
-        if (!m->f2C.immune) {
+        if (!m->protect_bits.immune) {
             r = 1;
             m->sb.s6 = value != 0;
         }
         break;
     case BATTLE_STATUS_BLIND:
-        if (!m->f2C.immune) {
+        if (!m->protect_bits.immune) {
             r = 1;
             m->sb.s7 = value != 0;
         }
@@ -5127,11 +5127,11 @@ s32 battle_special_ready(s32 side, s32 mon, s32* out)
     if ((am->status_b >> 2) & 1) {
         return 0;
     }
-    if (am->f29.link_a < 3) {
-        if (battle_mon_is_alive(side, am->f29.link_a) == 0) {
+    if (am->stance_bits.link_a < 3) {
+        if (battle_mon_is_alive(side, am->stance_bits.link_a) == 0) {
             return 0;
         }
-        ally = &bs->monster[am->f29.link_a];
+        ally = &bs->monster[am->stance_bits.link_a];
         if (ally->energy < 2) {
             return 0;
         }
@@ -5139,11 +5139,11 @@ s32 battle_special_ready(s32 side, s32 mon, s32* out)
             return 0;
         }
     }
-    if (am->f29.link_b < 3) {
-        if (battle_mon_is_alive(side, am->f29.link_b) == 0) {
+    if (am->stance_bits.link_b < 3) {
+        if (battle_mon_is_alive(side, am->stance_bits.link_b) == 0) {
             return 0;
         }
-        ally = &bs->monster[am->f29.link_b];
+        ally = &bs->monster[am->stance_bits.link_b];
         if (ally->energy < 2) {
             return 0;
         }
@@ -5461,7 +5461,7 @@ s32 battle_target_dodges(s32 side, s32 mon, s32 tside, s32 tmon)
     def = as->def;
     st = &as->stats;
 
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         chance = ts->luck * 0x14;
     } else {
         chance = (ts->luck * 10) / 2;
@@ -5646,7 +5646,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         battle_note_event(tside, tmon, 3);
     }
     /* Damage: (power - DEF) / 10 +- 1 percent of the power; DEF counts only while the target guards. */
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         helper = ts->stats.def;
     } else {
         helper = 0;
@@ -5698,7 +5698,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         tm->energy = EFFECT_MAX0(r);
     }
     /* The target's guard, statuses 1-3 and reduced-damage trait. */
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         dmg = dmg / 2;
     }
     if (tm->sa.s1) {
@@ -5711,10 +5711,10 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
     if (tm->sa.s3) {
         dmg = dmg / 2;
     }
-    if (tm->f2C.reduced) {
+    if (tm->protect_bits.reduced) {
         dmg = (dmg * 80) / 100;
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         battle_add_exp(tside, tmon, 2);
         if (dmg <= 0) {
             battle_add_exp(tside, tmon, 2);
@@ -5756,7 +5756,7 @@ void battle_fx_attack_basic(s32 side, s32 mon, s32 tside, s32 tmon)
         battle_note_event(tside, tmon, 2);
     }
     if (dmg > 0) {
-        tm->f29.guard = 0;
+        tm->stance_bits.guard = 0;
     }
     /* Show the names of the bad statuses the hit set. */
     for (i = 4; i < 8; i++) {
@@ -5792,7 +5792,7 @@ void battle_fx_counter(s32 side, s32 mon, s32 tside, s32 tmon)
     if (dmg < 0) {
         dmg = 0;
     }
-    if (tm->f2C.reduced) {
+    if (tm->protect_bits.reduced) {
         dmg = (dmg * 80) / 100;
     }
     battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);
@@ -5839,7 +5839,7 @@ s32 battle_special_attack_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
-    if ((tm->flags29 >> 3) & 1) {
+    if ((tm->stance >> 3) & 1) {
         chance = ts->luck * 0x14;
     } else {
         chance = (ts->luck * 10) / 2;
@@ -5939,7 +5939,7 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
         kind = 5;
         battle_note_event(tside, tmon, 3);
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         helper = ts->def;
     } else {
         helper = 0;
@@ -5953,7 +5953,7 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
         helper = ts->atk - fx->eff_val2;
         ts->atk = EFFECT_MAX0(helper);
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         d = d / 2;
     }
     if (tm->sa.s1) {
@@ -5966,10 +5966,10 @@ void battle_fx_special_attack_weaken(s32 side, s32 mon, s32 tside, s32 tmon)
     if (tm->sa.s3) {
         d = d / 2;
     }
-    if (tm->f2C.reduced) {
+    if (tm->protect_bits.reduced) {
         d = (d * 80) / 100;
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         battle_add_exp(tside, tmon, 2);
         if (d <= 0) {
             battle_add_exp(tside, tmon, 2);
@@ -6072,11 +6072,11 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     ts = &tm->slot->stats;
     kind = 4;
     power = as->stats.atk + as->def->fx.eff_val;
-    if (am->f29.link_a < 3) {
-        power += bs->monster[am->f29.link_a].slot->stats.atk;
+    if (am->stance_bits.link_a < 3) {
+        power += bs->monster[am->stance_bits.link_a].slot->stats.atk;
     }
-    if (am->f29.link_b < 3) {
-        power += bs->monster[am->f29.link_b].slot->stats.atk;
+    if (am->stance_bits.link_b < 3) {
+        power += bs->monster[am->stance_bits.link_b].slot->stats.atk;
     }
     if (EFFECT_MAX0(power) < 0x2EE0) {
         dmg = EFFECT_MAX0(power);
@@ -6090,7 +6090,7 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
         kind = 5;
         battle_note_event(tside, tmon, 3);
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         helper = ts->def;
     } else {
         helper = 0;
@@ -6100,10 +6100,10 @@ void battle_fx_special_attack(s32 side, s32 mon, s32 tside, s32 tmon)
     if (share < 0) {
         share = 0;
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         share = share / 2;
     }
-    if (tm->f29.guard) {
+    if (tm->stance_bits.guard) {
         battle_add_exp(tside, tmon, 2);
         if (share <= 0) {
             battle_add_exp(tside, tmon, 2);
@@ -6195,7 +6195,7 @@ s32 battle_special_lands(s32 side, s32 mon, s32 tside, s32 tmon)
     MonsterStats* ts = &tm->slot->stats;
     s32 chance;
 
-    if ((tm->flags29 >> 3) & 1) {
+    if ((tm->stance >> 3) & 1) {
         chance = ts->luck * 0x14;
     } else {
         chance = (ts->luck * 10) / 2;
@@ -6642,7 +6642,7 @@ void battle_fx_damage(s32 side, s32 mon, s32 tside, s32 tmon)
         tm->energy = EFFECT_MAX0(v);
         break;
     }
-    if ((tm->flags29 >> 3) & 1) {
+    if ((tm->stance >> 3) & 1) {
         dmg = dmg / 2;
     }
     battle_popup_spawn(4, battle_mon_model_slot(tside, tmon), dmg, 0x14, 0xA, 0xA, 0xA);

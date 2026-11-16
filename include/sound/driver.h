@@ -61,7 +61,7 @@ int sd_sound_fade(u16 id, s32 time, int volume, int flags);
  * sound plays. This is the one-shot (0x9nbb ids) path; sd_play_b is its twin for the 0x8nbb ids (master volume B).
  */
 #ifdef __cplusplus
-int sd_play_a(int group, u8 index); /* defined with a u8 parameter; the game's C caller passes an int (matched that way) */
+int sd_play_a(int group, u8 index); /* defined with a u8 parameter; the game's C caller passes an int */
 #else
 int sd_play_a(int group, int index);
 #endif

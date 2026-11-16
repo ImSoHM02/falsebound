@@ -120,8 +120,8 @@ int sd_event_post(int stream, int id, int code, u32 flags)
     e->id = id;
     e->code = code;
     e->flags = flags;
-    e->serial = s->f3C;
-    s->f3C = GAME_MODU((s->f3C + 1), s->f30);
+    e->serial = s->fill_chunk;
+    s->fill_chunk = GAME_MODU((s->fill_chunk + 1), s->chunk_count);
     g_sd->ev_tail = next;
     return 1;
 }
@@ -214,7 +214,7 @@ int sd_stream_start(int bank, int sound)
     v->age = 0;
     v->owner = bank;
     v->slot = sound;
-    v->f18 = snd->f4A;
+    v->excl_class = snd->excl_class;
     v->mix_vol = snd->volume;
     v->pan = g_sd->stereo == 0 ? 0x40 : snd->pan;
     v->span = g_sd->stereo == 0 ? 0x7F : snd->span;
@@ -417,10 +417,10 @@ extern u32 sd_str_header[];
 extern u32* sd_event_scripts[];
 
 // The script commands (word, then operands; times in ms, 5 ms per step; masks select streams 0-5):
-//   1 mask            the stream mask of the following starts (starts at 0: the first start sets it to 1 << its stream, later starts keep it)
-//   2 / 6 key stream fade delay in_time in_vol   start str.pac header entry `key` on `stream` (request kind 0x40000000 /
-//                     0x80000000); fade != -1 first fades the stream's current sound out over `fade` and stops it; delay != 0
-//                     stops the stream after `delay`; fade slot 0 rises from 0 to in_vol over in_time; slots 1 and 2 start
+//   1 mask            the stream mask of the following starts (0 at first: the first start sets 1 << its stream)
+//   2 / 6 key stream fade delay in_time in_vol   start str.pac entry `key` on `stream` (request kind 0x40000000 /
+//                     0x80000000); fade != -1 first fades the stream's sound out over `fade` and stops it; delay != 0
+//                     stops the stream after `delay`; fade slot 0 rises to in_vol over in_time; slots 1 and 2 start
 //                     at the levels command 32 set
 //   4 16 mask slot time vol / 4 17 mask time pitch       volume / pitch ramp, then pause the streams
 //   5 (same operands)  resume the mask's script-paused streams (-1: all), then the same ramps without the pause
@@ -932,11 +932,11 @@ int sd_sound_ready(u16 id)
                 return 0;
             }
             if (s->mono != 0) {
-                if (s->fB4 < s->aram_size) {
+                if (s->read_offset < s->aram_size) {
                     return 0;
                 }
             } else {
-                if (s->fB4 < ((s->fCC + 0x3F) & ~0x3F) / 2) {
+                if (s->read_offset < ((s->end_addr + 0x3F) & ~0x3F) / 2) {
                     return 0;
                 }
             }

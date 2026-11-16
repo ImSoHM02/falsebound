@@ -26,7 +26,7 @@ const GameTevIn s_tev_stage_inputs[5] = {
     { 0, 15, 15, 15, 10, 0, 7, 7, 7, 5 },
 };
 
-const u8 lbl_800EC948[5] = { 0x08, 0x10, 0x18, 0x20, 0x28 };
+const u8 s_tex_layer_strides[5] = { 0x08, 0x10, 0x18, 0x20, 0x28 }; /* bytes of one extra texture layer, by vertex count */
 const u32 s_gx_prim_types[7] = { 0xB8, 0xA8, 0xB0, 0x90, 0x98, 0xA0, 0x80 };
 const u32 s_gx_pos_mtx_ids[8] = { 0, 3, 6, 9, 12, 15, 18, 21 };
 const u32 s_gx_tex_mtx_ids[8] = { 30, 33, 36, 39, 42, 45, 48, 51 };
@@ -1155,7 +1155,7 @@ void gfx_draw_prim(GfxPrim* prim)
                 layers = prim->tex_layers;
                 if (layers > 0) {
                     extra = p + 4;
-                    stride = lbl_800EC948[count];
+                    stride = s_tex_layer_strides[count];
                     ntex = layers + 1;
                 }
             }
