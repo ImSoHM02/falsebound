@@ -1,9 +1,9 @@
 /*
  * Draws the 32 rings of the b073 family's ribbon effect (fx_rib_place put the centres, radii and alphas on the
  * scratch area): for each live ring (0 < prog < 0x8000) two rings of 33 points round its centre are built (radius
- * s->rad[m][0] for the inner ring, s->rad[m][1] for the outer one; each ring's partner scaled by 0.7 and 1.3), then 32 textured quads span the two rings (the scaled
- * ones give the screen-copy lookup), and 11 flat quads (every third segment of the second ring) close it.
- * Every other frame the ring points are turned by 0x400.
+ * s->rad[m][0] for the inner ring, s->rad[m][1] for the outer one; each ring's partner scaled by 0.7 and 1.3), then 32
+ * textured quads span the two rings (the scaled ones give the screen-copy lookup), and 11 flat quads (every third
+ * segment of the second ring) close it. Every other frame the ring points are turned by 0x400.
  */
 static void fx_rib_draw(FxWaveCtl* ctl, FxRibTop* w, FxRibScratch* s)
 {

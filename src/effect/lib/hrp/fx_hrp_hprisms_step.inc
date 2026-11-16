@@ -1,9 +1,9 @@
 /*
  * Variant of fx_rkt_hprisms_step for z168 (FxHrpPrism, 0x1C bytes, no target): every frame the head moves 1 / life of
- * the way from its last place to the point `dst` the caller passes (so it arrives when the life runs out); the prism runs
- * from the last place (with flag 0x02 from twice the step behind it) to the new head. Drawn like fx_prisms_step: a
- * cross of half-width `half` turned to the direction, four quads from the axis to the corners, faded over the last
- * 4 frames unless flag 0x40 is set.
+ * the way from its last place to the point `dst` the caller passes (so it arrives when the life runs out); the prism
+ * runs from the last place (with flag 0x02 from twice the step behind it) to the new head. Drawn like fx_prisms_step: a
+ * cross of half-width `half` turned to the direction, four quads from the axis to the corners, faded over the last 4
+ * frames unless flag 0x40 is set.
  */
 static s32 fx_hrp_hprisms_step(FxHrpPrism* e, GfxOT* ot, s32 count, Vec* dst)
 {

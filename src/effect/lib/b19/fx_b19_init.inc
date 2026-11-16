@@ -1,8 +1,8 @@
 /*
  * Start state of the b019 family's clock effect (b019): loads five effect textures and the digit texture of bank 0
  * (the result is 5 when one is missing, else 0), resets the controller's scale and fills the work area: the clock
- * starts at 23:45:00, runs 20 seconds per frame towards 24:00:00 with all three hands jumping in twelve steps, shows the
- * plate with the minutes left and no second hand; the 128 streams, the 96 orbit points and the other parts follow
+ * starts at 23:45:00, runs 20 seconds per frame towards 24:00:00 with all three hands jumping in twelve steps, shows
+ * the plate with the minutes left and no second hand; the 128 streams, the 96 orbit points and the other parts follow
  * each other (part k of n starts at -k * 0x4000 / n) with the effect's own rates, sizes and colours.
  */
 static s32 fx_b19_init(FxWaveCtl* ctl, s32 unused, FxB19Work* w)

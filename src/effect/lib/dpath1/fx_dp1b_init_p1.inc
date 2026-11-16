@@ -1,8 +1,8 @@
 /*
- * b150's variant of fx_dp1b_init (other start values). Start state of b141's second state (FxDP1bWork, two clouds of 128 motes): loads two textures (the result is 5 when
- * one is missing or when the third slot, which nothing ever fills, is empty), resets the scale of the controller and
- * fills both clouds: the progress of mote i is -i * 0x4000 / 128, the lap counters are 0, the constants (rates,
- * sizes, colours) are the effect's own.
+ * b150's variant of fx_dp1b_init (other start values). Start state of b141's second state (FxDP1bWork, two clouds of
+ * 128 motes): loads two textures (the result is 5 when one is missing or when the third slot, which nothing ever fills,
+ * is empty), resets the scale of the controller and fills both clouds: the progress of mote i is -i * 0x4000 / 128, the
+ * lap counters are 0, the constants (rates, sizes, colours) are the effect's own.
  */
 static s32 fx_dp1b_init_p1(FxWaveCtl* ctl, s32 unused, FxDP1bWork* w)
 {

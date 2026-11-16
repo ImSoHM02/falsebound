@@ -1,8 +1,8 @@
 /*
  * The 13 x 13 point grid of the b019 family (b019, z010): a flat rectangle of half sizes hx, hy round the origin
  * (copied with the sizes into the scratch, with the alpha amax * prog / 16384). From mode 2 every point is pushed by a
- * sphere offset of radius amp * sin(shake_angle) along two running seeds; while `wave` is set the points also bob up and down by
- * amp2 * sin(prog + 0x4000) * sin(seed). The cell size of the grid is kept in the work area.
+ * sphere offset of radius amp * sin(shake_angle) along two running seeds; while `wave` is set the points also bob up
+ * and down by amp2 * sin(prog + 0x4000) * sin(seed). The cell size of the grid is kept in the work area.
  */
 typedef struct FxB19GridWork {
     /* 0x000 */ u8 pad0[0xDC];

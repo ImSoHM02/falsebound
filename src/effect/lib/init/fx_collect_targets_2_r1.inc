@@ -1,10 +1,9 @@
 /* Same code as fx_collect_targets_2, with other field offsets and constants. */
 /*
- * (Variant with two start calls for the first model.) Create-time setup of the effects that animate battle models: clears the
- * frame counter and the effect's scalars (three scales of 1.0), then lists
- * the model slots of the two target masks the effect was started with (the
- * arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of them
- * to use the joint set 0 (model_set_attach_joint with value 1). Returns 0.
+ * (Variant with two start calls for the first model.) Create-time setup of the effects that animate battle models:
+ * clears the frame counter and the effect's scalars (three scales of 1.0), then lists the model slots of the two target
+ * masks the effect was started with (the arguments published by effect_get_arg_c / effect_get_arg_b) and tells each of
+ * them to use the joint set 0 (model_set_attach_joint with value 1). Returns 0.
  */
 static s32 fx_collect_targets_2_r1(void* arg, s32 unused)
 {

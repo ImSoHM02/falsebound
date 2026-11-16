@@ -1,4 +1,5 @@
-/* fx_burst_step for z175: the same code on FxBurst2 (2 bursts, 60 sprites, 3 rings). The free-slot searches still scan 100 sprites and 9 rings as in b039 (an original slip: past the end of z175's pools). */
+/* fx_burst_step for z175: the same code on FxBurst2 (2 bursts, 60 sprites, 3 rings). The free-slot searches still scan
+ * 100 sprites and 9 rings as in b039 (an original slip: past the end of z175's pools). */
 /*
  * Spawns and runs the bursts of an explosion effect (FxBurst). Up to 8
  * bursts fire when the frame counter reaches their trigger frame: each

@@ -5,7 +5,8 @@
  * (clamped at 0) and amp16[e] (scaled by 1.05 on even frames), and moved
  * to its source's position. The angles come from one point counter pt_seed that
  * starts at 7 and runs on across the helices (helix e starts at point
- * 7 + 32 e), so the seeds are frame bases plus pt_seed times the steps. The alpha (alpha31) fades out from prog = 0x3000.
+ * 7 + 32 e), so the seeds are frame bases plus pt_seed times the steps. The alpha (alpha31) fades out from prog =
+ * 0x3000.
  */
 static void fx_wave_helices(void* unused, FxWaveWork* w, FxWaveScratch* s)
 {

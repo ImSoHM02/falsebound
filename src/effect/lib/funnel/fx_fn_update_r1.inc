@@ -74,7 +74,7 @@ typedef struct FxFnUpdbScratch {
     /* 0x000 */ Vec dir;
     /* 0x00C */ f32 unit;
 #ifdef TARGET_PC
-    /* 0x010 */ u8 pad10[0x14D4]; /* PC: the callees' views (FxFnLatticeScratch is 0x14C0 bytes) reach that far; the console frame has the room as padding */
+    /* 0x010 */ u8 pad10[0x14D4]; /* PC: room for the callees' views (FxFnLatticeScratch is 0x14C0 bytes). */
 #else
     /* 0x010 */ u8 pad10[0x14B4];
 #endif

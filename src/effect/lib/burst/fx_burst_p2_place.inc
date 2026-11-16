@@ -1,8 +1,8 @@
 /*
  * Places the 128 motes of part P of b110 on both lines: as fx_burst_p_place (flight towards the target scaled by
- * progress / 12288, lifted by a sine of twice the progress, a ring wobble of radius wobble_radius + wobble_grow * progress / 16384),
- * with the wobble angles restarting on each line and a glow size of size_base + progress * (size_grow + |0.2 size_grow sin(angle)|)
- * / 16384.
+ * progress / 12288, lifted by a sine of twice the progress, a ring wobble of radius wobble_radius + wobble_grow *
+ * progress / 16384), with the wobble angles restarting on each line and a glow size of size_base + progress *
+ * (size_grow + |0.2 size_grow sin(angle)|) / 16384.
  */
 static void fx_burst_p2_place(FxWaveCtl* ctl, FxBurstP2* w, FxBurstP2Scratch* s)
 {

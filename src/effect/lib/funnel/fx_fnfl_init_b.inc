@@ -2,8 +2,8 @@
 /*
  * Start state of the funnel-and-flare effect (b149, b157, b130): loads three textures (the result is 5 when one is
  * missing, else 0), sets the scale of the controller, the stage of the two helices (the n/fade/colour columns
- * [0] and [1], the second one scaled by outer_scale), the 5 x 7 colour table of the sparks and the progress tables of the
- * 40 streams and the 128 motes (point u starts at -u * 0x4000 / n). The flare part's own start (fx_flare_init_p*)
+ * [0] and [1], the second one scaled by outer_scale), the 5 x 7 colour table of the sparks and the progress tables of
+ * the 40 streams and the 128 motes (point u starts at -u * 0x4000 / n). The flare part's own start (fx_flare_init_p*)
  * is a separate function.
  */
 static s32 fx_fnfl_init_b(FxWaveCtl* ctl, s32 unused1, FxFnFlWork* w)

@@ -1,7 +1,7 @@
 /*
- * Draws the 256 sprites of ring A of the single-stream double path (b141, placed by fx_dp1_place_a) as rotated squares with the
- * whole texture. A sprite is drawn only while its progress is strictly between 0 and 0x4000. A second quad prim
- * for tex2 is set up like the first but never drawn.
+ * Draws the 256 sprites of ring A of the single-stream double path (b141, placed by fx_dp1_place_a) as rotated squares
+ * with the whole texture. A sprite is drawn only while its progress is strictly between 0 and 0x4000. A second quad
+ * prim for tex2 is set up like the first but never drawn.
  */
 static void fx_dp1_draw_a(FxOrb64Ctl* ctl, FxDP1Work* w, FxDPathScratch* sc)
 {

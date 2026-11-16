@@ -1,7 +1,7 @@
 /*
  * The 64 orbiting streams of fx_orbit64_place at the offsets of the b032 family: the shell scale is
- * shell_radius * scale_num / scale_den, every point is also moved by the vector drift_x / drift_y / drift_z scaled by kfc / 16384, the
- * effect centre is at +0x18 and the stream alpha fades over 4096 like the other.
+ * shell_radius * scale_num / scale_den, every point is also moved by the vector drift_x / drift_y / drift_z scaled by
+ * kfc / 16384, the effect centre is at +0x18 and the stream alpha fades over 4096 like the other.
  */
 typedef struct FxOrbit64bWork {
     /* 0x0000 */ u8 pad0[0x18];

@@ -1,7 +1,8 @@
 /*
- * Places the 128 motes of the b025 family's ribbon: mote i is a point of a vertical spiral (radius `radius` * sin(seed),
- * height `height` * i / 128) plus a wobble that always faces the camera (radius wobble_radius * sin(own seed), turned by the
- * camera angle), with two glow sizes size1_base + |size1_wobble * sin| and size2_base + |size2_wobble * sin| and the same alpha for all motes.
+ * Places the 128 motes of the b025 family's ribbon: mote i is a point of a vertical spiral (radius `radius` *
+ * sin(seed), height `height` * i / 128) plus a wobble that always faces the camera (radius wobble_radius * sin(own
+ * seed), turned by the camera angle), with two glow sizes size1_base + |size1_wobble * sin| and size2_base +
+ * |size2_wobble * sin| and the same alpha for all motes.
  */
 typedef struct FxMotes128cWork {
     /* 0x00 */ u8 pad0[0x20];

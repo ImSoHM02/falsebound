@@ -1,8 +1,8 @@
 /*
  * The 40 orbiting streams of b178 (fx_orbit64_place with moving centres): each stream circles its own centre, which
  * lies on a circle round the target of radius 1000 + 5000 sin(c4) at the angle of the stream's lap; the shell grows to
- * `orad` over the progress. A stream turns its plane by turn_seed + tilt_seed % 0x3000 except when turn_seed is a multiple of 0x8000.
- * The alpha fades over the last 0x1000.
+ * `orad` over the progress. A stream turns its plane by turn_seed + tilt_seed % 0x3000 except when turn_seed is a
+ * multiple of 0x8000. The alpha fades over the last 0x1000.
  */
 static void fx_b178_orbit_place(FxWaveCtl* ctl, B178Work* w, B178Scratch* s)
 {

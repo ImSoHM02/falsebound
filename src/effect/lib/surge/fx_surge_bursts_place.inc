@@ -1,10 +1,11 @@
 /*
  * Places the 12 bursts of the surge effects round their centres (a burst whose first element waits takes the target
  * as its new centre): each burst is moved off its centre by rrad on two angles that depend on its seed; its 16 ring
- * sprites circle on a radius of rrad2 * sin(progress) with a glow size of sin(progress) * (rsize + rwob * sin(angle)) and two alphas
- * (the second only in the second half of the flight); each of its 96 strips runs between two points that fly out to
- * grad * progress / 16384 on a running angle, the second point glag behind the first, with the size sin(progress) * (gsize + gwob *
- * sin(angle)) and an alpha that fades over the last quarter. The element angles run on over all bursts.
+ * sprites circle on a radius of rrad2 * sin(progress) with a glow size of sin(progress) * (rsize + rwob * sin(angle))
+ * and two alphas (the second only in the second half of the flight); each of its 96 strips runs between two points that
+ * fly out to grad * progress / 16384 on a running angle, the second point glag behind the first, with the size
+ * sin(progress) * (gsize + gwob * sin(angle)) and an alpha that fades over the last quarter. The element angles run on
+ * over all bursts.
  */
 static void fx_surge_bursts_place(FxWaveCtl* ctl, FxSurgeWork* w, FxSurgeScratch* s)
 {

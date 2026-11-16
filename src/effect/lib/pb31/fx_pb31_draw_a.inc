@@ -1,8 +1,8 @@
 /*
  * Draws the 128 sprites of ring A of b031's stream (placed by fx_motes128f_place): fx_path3_draw_a on FxPb31Work (the
  * same code; the members from the frame on sit lower). Squares of a fixed turn whose texture window is a cell of the
- * atlas that slides with the frame; a sprite is drawn only while its progress is strictly between 0 and 0x4000. A second
- * quad prim for tex[2] is set up like the first but never drawn.
+ * atlas that slides with the frame; a sprite is drawn only while its progress is strictly between 0 and 0x4000. A
+ * second quad prim for tex[2] is set up like the first but never drawn.
  */
 static void fx_pb31_draw_a(FxOrb64Ctl* ctl, FxPb31Work* w, FxPb31Scratch* sc)
 {

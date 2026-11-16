@@ -1,6 +1,7 @@
 /*
  * Untextured variant of fx_prisms_step for z168 (FxHrpBar, 0x2C bytes): the same four-sided beam from `start` to `end`
- * drawn as four colour-only quads (tag 0x58), always sorted by depth and never faded (the float at +4 and flag 0x40 unused).
+ * drawn as four colour-only quads (tag 0x58), always sorted by depth and never faded (the float at +4 and flag 0x40
+ * unused).
  */
 static s32 fx_hrp_prisms_step(FxHrpBar* e, GfxOT* ot, s32 count)
 {

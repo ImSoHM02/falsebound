@@ -4,9 +4,9 @@
  * work area; the same spiral as fx_orbs_place_a/b). The progress prog[e] is
  * clamped to 0x4000; at or below 0 the orb's origin is set to the scratch's
  * origin. In modes 0 and 1 the orb runs backwards (phase = 0x4000 - progress). The radius
- * is radius_base + radius_swing * sin(phase), the height scale_base + sin(phase) * (scale_swing + scale_wobble * sin(size_ang)), and
- * the alpha ramps up over the first half. With `flicker` set, odd frames
- * enlarge the scale by 1.2 and dim the alpha to 0.7.
+ * is radius_base + radius_swing * sin(phase), the height scale_base + sin(phase) * (scale_swing + scale_wobble *
+ * sin(size_ang)), and the alpha ramps up over the first half. With `flicker` set, odd frames enlarge the scale by 1.2
+ * and dim the alpha to 0.7.
  */
 typedef struct FxFunnelOrbsR1Work {
     /* 0x000 */ u8 pad0[0x64];

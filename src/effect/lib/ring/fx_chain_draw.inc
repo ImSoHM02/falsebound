@@ -97,7 +97,8 @@ static void fx_chain_draw(FxOrbView* view3d, FxChainWork* w, FxChainScratch* s)
                         }
                     } else {
                         depth_scale = 4.0f;
-                        /* layer k reads colours and alphas k and k + 1: the ring uses the middle colour inside and the rim colour outside */
+                        /* layer k reads colours and alphas k and k + 1: the ring uses the middle colour inside and the
+                         * rim colour outside */
                         quad.v[0].color.r = w->rgb[0][k];
                         quad.v[0].color.g = w->rgb[1][k];
                         quad.v[0].color.b = w->rgb[2][k];

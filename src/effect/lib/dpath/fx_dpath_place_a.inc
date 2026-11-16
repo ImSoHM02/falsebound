@@ -1,8 +1,8 @@
 /*
- * Places the 256 motes of ring A of the double path (z111): like fx_motes64_place, but the flight is from the controller's
- * start point to the first stream's end (restarted at both while the progress is 0 or less); the radius profile follows
- * `mode` (0: 1 - cos, 1: sin, otherwise linear for the size term) and the size term carries a wobble of kU * sin(angle).
- * The four angles are products of the mote index, as in fx_motes64_place.
+ * Places the 256 motes of ring A of the double path (z111): like fx_motes64_place, but the flight is from the
+ * controller's start point to the first stream's end (restarted at both while the progress is 0 or less); the radius
+ * profile follows `mode` (0: 1 - cos, 1: sin, otherwise linear for the size term) and the size term carries a wobble of
+ * kU * sin(angle). The four angles are products of the mote index, as in fx_motes64_place.
  */
 static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s)
 {

@@ -4,7 +4,8 @@
 /*
  * Places z267's 64 sparks: like fx_motes128d_place, but a spark that restarts takes the target end b as its origin and
  * the points stay relative to it (the draw moves them with each target's matrix). The glow size has a base
- * (size_base + sin(progress) * (size_swing + size_wobble * sin(seed))); odd frames enlarge the sparks while flicker is set.
+ * (size_base + sin(progress) * (size_swing + size_wobble * sin(seed))); odd frames enlarge the sparks while flicker is
+ * set.
  */
 static void fx_motes64_place_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {

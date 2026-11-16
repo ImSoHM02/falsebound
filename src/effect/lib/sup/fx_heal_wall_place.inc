@@ -1,7 +1,7 @@
 /*
- * Places the wall of the healing aura (z273, fn_46_18FC): a ring of 17 points of radius `wall_r` on the ground, the alpha
- * values of the wall's two colours at the current alpha level, and the three heights of the wall's two rows (0, a half
- * and the whole of `wall_h` times the sine of the wall counter, clamped to 0..0x4000).
+ * Places the wall of the healing aura (z273, fn_46_18FC): a ring of 17 points of radius `wall_r` on the ground, the
+ * alpha values of the wall's two colours at the current alpha level, and the three heights of the wall's two rows (0, a
+ * half and the whole of `wall_h` times the sine of the wall counter, clamped to 0..0x4000).
  */
 static void fx_heal_wall_place(FxSupCtl* ctl, FxHealWork* w, FxHealScratch* s)
 {

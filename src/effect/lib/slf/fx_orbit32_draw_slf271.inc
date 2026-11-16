@@ -1,6 +1,6 @@
 /*
- * Draws the 32 streams of effect z271 (fx_orbit32_place_slf271) once around every target point (the stream points are relative):
- * four strips per stream and target, width and colour from the work area.
+ * Draws the 32 streams of effect z271 (fx_orbit32_place_slf271) once around every target point (the stream points are
+ * relative): four strips per stream and target, width and colour from the work area.
  */
 static void fx_orbit32_draw_slf271(FxOrb64Ctl* host, FxSlf271OrbitWork* w, FxSlf271OrbitScratch* s)
 {

@@ -1,8 +1,8 @@
 /*
- * Start state of the motes burst of b035 (fx_mb_init with other start values): loads five effect textures (the result is 5 when one is
- * missing, else 0) and sets the beam, the 16 rings of the shell (alpha ramp and wobble), the 64 and 128 motes of the
- * two swarms (progress of mote i is -i * 0x4000 / n, so they follow each other), the texture cells of the sprites,
- * colours and rates.
+ * Start state of the motes burst of b035 (fx_mb_init with other start values): loads five effect textures (the result
+ * is 5 when one is missing, else 0) and sets the beam, the 16 rings of the shell (alpha ramp and wobble), the 64 and
+ * 128 motes of the two swarms (progress of mote i is -i * 0x4000 / n, so they follow each other), the texture cells of
+ * the sprites, colours and rates.
  */
 static s32 fx_mb_init_p1(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
 {

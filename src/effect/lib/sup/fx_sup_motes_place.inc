@@ -1,11 +1,11 @@
 /*
  * Places the 60 sparkles of the support aura (z261, fn_41_25E4). Sparkle i rises with its progress (clamped to
- * 0..0x4000, remaining = 0x4000 - progress): its radius is `(10 + mrad * sin(remaining)) * cos(..) + mrad2`, its height the
- * absolute value of that radius times a sine, and it turns round the target at `mspin * frame` plus a wobble of
- * `frame * |mwob * sin(..)|`. Size `msize + sin(remaining) * (mgrow + |mwsize * sin(..)|)` times the model size; alpha the
- * sparkle colour's alpha, fading out over the second half. On odd frames every sparkle is 1.5 times larger at
- * half the alpha (the twinkle). The three angle sequences per sparkle are counters whose steps grow every
- * sparkle (seeded by the current target's number).
+ * 0..0x4000, remaining = 0x4000 - progress): its radius is `(10 + mrad * sin(remaining)) * cos(..) + mrad2`, its height
+ * the absolute value of that radius times a sine, and it turns round the target at `mspin * frame` plus a wobble of
+ * `frame * |mwob * sin(..)|`. Size `msize + sin(remaining) * (mgrow + |mwsize * sin(..)|)` times the model size; alpha
+ * the sparkle colour's alpha, fading out over the second half. On odd frames every sparkle is 1.5 times larger at half
+ * the alpha (the twinkle). The three angle sequences per sparkle are counters whose steps grow every sparkle (seeded by
+ * the current target's number).
  */
 static void fx_sup_motes_place(FxSupCtl* ctl, FxSupWork* w, FxSupScratch* s)
 {

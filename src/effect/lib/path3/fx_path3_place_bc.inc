@@ -2,8 +2,8 @@
  * Positions of the sprites of rings B, C and D of a path stream of the second kind. Ring B: 18 sprites round every
  * corner of the path (bpos[j]), each on a flattened shell whose radius grows with its progress; ring C: six sprites per
  * ring B sprite that stay behind where the ring B sprite was when the sprite (re)started (org_c) and drift out of it
- * by their own progress; ring D: a glint on every ring C sprite, lifted by 15 sin(progress). The angle seeds elev_seed and
- * turn_seed run on through rings B and C. Sprite size and alpha follow the progress.
+ * by their own progress; ring D: a glint on every ring C sprite, lifted by 15 sin(progress). The angle seeds elev_seed
+ * and turn_seed run on through rings B and C. Sprite size and alpha follow the progress.
  */
 static void fx_path3_place_bc(FxOrb64Ctl* ctl, FxPath3Work* w, FxPath2Scratch* sc)
 {

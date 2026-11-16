@@ -1,7 +1,7 @@
 /*
  * b137's copy of fx_wave_helices: twelve helices at b137's offsets; a source position is copied only once (while its
- * mark is still 0), and each helix records in the scratch whether it is live (progress not negative). One point counter from 7 runs
- * on across the helices, as in fx_wave_helices.
+ * mark is still 0), and each helix records in the scratch whether it is live (progress not negative). One point counter
+ * from 7 runs on across the helices, as in fx_wave_helices.
  */
 typedef struct FxWaveHelicesB137Work {
     /* 0x000 */ u8 pad0[0x20];

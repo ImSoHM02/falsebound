@@ -1,9 +1,9 @@
 /*
- * One frame of b141's second state (FxDP1bWork): copies the controller's start point, places the first cloud (fx_dp1b_place)
- * and the 256 sparks (fx_swarm256_place_r1), draws them (b009's fx_orbs256_draw / fx_orbs_draw_a family) and advances
- * the progress of both clouds by rate + step * frame. A mote that passes the end (0x4000) restarts at the start point
- * and counts a lap while the effect runs (stage below 0xFFFF) and otherwise stops there and counts as done; with all
- * motes of a cloud done the cloud is over, and with both over the effect is (stage 0x10000).
+ * One frame of b141's second state (FxDP1bWork): copies the controller's start point, places the first cloud
+ * (fx_dp1b_place) and the 256 sparks (fx_swarm256_place_r1), draws them (b009's fx_orbs256_draw / fx_orbs_draw_a
+ * family) and advances the progress of both clouds by rate + step * frame. A mote that passes the end (0x4000) restarts
+ * at the start point and counts a lap while the effect runs (stage below 0xFFFF) and otherwise stops there and counts
+ * as done; with all motes of a cloud done the cloud is over, and with both over the effect is (stage 0x10000).
  */
 struct FxSwarm256PlaceR1Work;
 struct FxSwarm256PlaceR1Scratch;

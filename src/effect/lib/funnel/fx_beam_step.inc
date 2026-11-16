@@ -13,7 +13,8 @@ typedef struct FxBeamScratch {
     /* 0x000C */ Vec dst;
     /* 0x0018 */ Vec dir;
     /* 0x0024 */ f32 len;
-    /* 0x0028 */ u8 rest[0x6398 - 0x28]; /* the original frame has 0x6398 bytes from the scratch (at +0x200 of the stack frame) to the conversion temps (0x6598), the size of the halo view */
+    /* 0x6398 bytes from the scratch (+0x200 in the original frame) to the conversion temps: the halo view's size. */
+    /* 0x0028 */ u8 rest[0x6398 - 0x28];
 } FxBeamScratch;
 
 struct FxOrbit64cWork;

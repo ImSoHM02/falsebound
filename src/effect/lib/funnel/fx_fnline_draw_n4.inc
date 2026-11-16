@@ -1,8 +1,8 @@
 /* Same code as fx_fnline_draw, with other field offsets and constants. */
 /*
  * Draws the guide line of a funnel (fx_funnel_line placed the nine points): the points are moved to view space,
- * and every segment is drawn as four bands (fx_ribbon_quads; width `width`, 1.05-fold factor flicker_scale on odd frames,
- * outer band factor edge_scale) in two colours; the depth of a segment is the larger of its two end depths.
+ * and every segment is drawn as four bands (fx_ribbon_quads; width `width`, 1.05-fold factor flicker_scale on odd
+ * frames, outer band factor edge_scale) in two colours; the depth of a segment is the larger of its two end depths.
  */
 typedef struct FxFnlineDrawN4Work {
     /* 0x000 */ u8 pad0[0x50];
@@ -21,7 +21,7 @@ static void fx_fnline_draw_n4(FxWaveHost230* host, FxFnlineDrawN4Work* w, FxFnLi
 {
     FxQuadCP q;
     FxLineOut out;
-    f32 depth[9]; /* the projection loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
+    f32 depth[9]; /* the loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 seg_depth[2];
     Vec end_a;

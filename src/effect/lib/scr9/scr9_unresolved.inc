@@ -1,8 +1,9 @@
 /*
- * Parameters of the screen-ribbon modules (b009, b079): SC9_INIT (the init body), SC9_INIT_CHECK (defined: the start fails
- * when the init does, else its result is ignored), SC9_JOINT (the id of the first attachment point of the first target),
- * SC9_CLOSE_STOPS (defined: the end of the effect also stops it), SC9_T_STEP (the frame at which the step starts), SC9_T1 ..
- * SC9_T4 (the frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count at which the effect ends).
+ * Parameters of the screen-ribbon modules (b009, b079): SC9_INIT (the init body), SC9_INIT_CHECK (defined: the start
+ * fails when the init does, else its result is ignored), SC9_JOINT (the id of the first attachment point of the first
+ * target), SC9_CLOSE_STOPS (defined: the end of the effect also stops it), SC9_T_STEP (the frame at which the step
+ * starts), SC9_T1 .. SC9_T4 (the frames at which the stage is pushed to 1, 2, 3 and 0xFFFF), SC9_END (the frame count
+ * at which the effect ends).
  */
 #ifndef SC9_T_STEP
 #define SC9_INIT fx_scr9_init

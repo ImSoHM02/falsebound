@@ -1,9 +1,9 @@
 /*
  * Places the 32 wavy bolts of the spire effects (b025 family), eleven points each: bolt i has the progress prog32[i]
- * (clamped to 0..0x4000 and stepped back by step32 for each further point), three angle seeds (i times 0x5863, 0x2356, 0x5423) that its lap
- * count turns, and a swing of two sine pairs (1792 and 336, 1536 and 336 units) that odd bolts mirror; the point is
- * (swing x, 1.3 * length * progress / 16384, swing z) with a glow size of 4, and the bolt's alpha is full until
- * the progress reaches 0x3000, then fades.
+ * (clamped to 0..0x4000 and stepped back by step32 for each further point), three angle seeds (i times 0x5863, 0x2356,
+ * 0x5423) that its lap count turns, and a swing of two sine pairs (1792 and 336, 1536 and 336 units) that odd bolts
+ * mirror; the point is (swing x, 1.3 * length * progress / 16384, swing z) with a glow size of 4, and the bolt's alpha
+ * is full until the progress reaches 0x3000, then fades.
  */
 static void fx_spire_bolts_place(void* unused, FxSpire* w, FxSpireScratch* s)
 {

@@ -1,7 +1,7 @@
 /*
- * The 9 x 9 grid of a funnel mesh (the variant with the sweep progress in sweep_start / sweep_end): row j lies at the height
- * scale * sweep_start / 16384 + j * (scale * (sweep_end - sweep_start) / 16384) / 8, the points of a row are on a circle of radius
- * radius, 8 steps of 45 degrees (the last repeats the first).
+ * The 9 x 9 grid of a funnel mesh (the variant with the sweep progress in sweep_start / sweep_end): row j lies at the
+ * height scale * sweep_start / 16384 + j * (scale * (sweep_end - sweep_start) / 16384) / 8, the points of a row are on
+ * a circle of radius radius, 8 steps of 45 degrees (the last repeats the first).
  */
 typedef struct FxGrid9Work {
     /* 0x000 */ u8 pad0[0xE8];

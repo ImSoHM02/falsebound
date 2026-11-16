@@ -1,7 +1,8 @@
 /*
  * Start state of the healing aura (z273, fn_46_838): loads four textures (the result is 5 when one is missing, else 0)
- * and sets every part's start values. The start argument `cmd` (the module's fx_arg, 0-2) picks the second colour of the
- * disc and the colours of the wall (0 blue, 1 yellow, 2 red, anything else violet) and the sparkle's cell in the atlas.
+ * and sets every part's start values. The start argument `cmd` (the module's fx_arg, 0-2) picks the second colour of
+ * the disc and the colours of the wall (0 blue, 1 yellow, 2 red, anything else violet) and the sparkle's cell in the
+ * atlas.
  */
 static s32 fx_heal_init(FxSupCtl* ctl, s32 cmd, FxHealWork* w)
 {

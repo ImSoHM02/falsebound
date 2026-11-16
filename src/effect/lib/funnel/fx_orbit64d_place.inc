@@ -1,8 +1,8 @@
 /*
  * Places the 64 orbiting streams of the b008 family's closing shell (7 points each): like fx_orbit64_place, but
- * the shell radius shrinks with the progress (shell_radius * (0x4000 - progress) / 16384), the two stripe frequencies are
- * 7 and 29 per step with amplitudes 1024 and 336, the points are first set to the scratch direction scaled by
- * the same factor and then to the work-area centre plus the offset, and the alpha fades over 4096.
+ * the shell radius shrinks with the progress (shell_radius * (0x4000 - progress) / 16384), the two stripe frequencies
+ * are 7 and 29 per step with amplitudes 1024 and 336, the points are first set to the scratch direction scaled by the
+ * same factor and then to the work-area centre plus the offset, and the alpha fades over 4096.
  */
 typedef struct FxOrbit64dWork {
     /* 0x000 */ u8 pad0[0x24C];

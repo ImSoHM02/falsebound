@@ -1,4 +1,5 @@
-/* Variant of fx_wave_init (wave/fx_wave_init.inc): the ring spread uses rate_life * 21 and other start values (wave-ring modules b020 ...). */
+/* Variant of fx_wave_init (wave/fx_wave_init.inc): the ring spread uses rate_life * 21 and other start values
+ * (wave-ring modules b020 ...). */
 /*
  * Start state of the wave effect (b018 and its nine siblings): loads the three textures (the result is 5
  * when one is missing, else 0), resets the scale of the controller and fills the work area with the start

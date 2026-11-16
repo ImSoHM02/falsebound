@@ -2,9 +2,9 @@
  * Screen-space ribbon of the b032 family (fn_82_44FC, 5 modules): the effect's anchor point (w->pt) is projected
  * with the view matrix and two sets of 16 quads are drawn round it, with corner offsets taken from the scratch
  * tables x[2][17] / y[2][17] (two rings of 17): pass 0 draws 8 quads that share the first corner at the anchor
- * (v0 stays on it, v1..v3 are offset by the next three table entries, two entries per quad), pass 1 draws 16 quads whose
- * corners come from the two rings (x[m][k], x[m][k + 1], x[m + 1][k + 1], x[m + 1][k]; a one-pass m loop) and whose last two corners fade to alpha 0.
- * Colours: w->ca for the first corner of pass 0, w->cb for the rest.
+ * (v0 stays on it, v1..v3 are offset by the next three table entries, two entries per quad), pass 1 draws 16 quads
+ * whose corners come from the two rings (x[m][k], x[m][k + 1], x[m + 1][k + 1], x[m + 1][k]; a one-pass m loop) and
+ * whose last two corners fade to alpha 0. Colours: w->ca for the first corner of pass 0, w->cb for the rest.
  */
 typedef struct FxScrBandWork {
     /* 0x00 */ u8 pad0[0x14];

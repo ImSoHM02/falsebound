@@ -2,8 +2,8 @@
 
 /*
  * Places the shell of b009's motes burst (see fx_mb_place): the radii are the two shell radii times
- * (1 + radius_grow * grow / 16384), the wobble is a fixed 16384 times the sine of a phase that starts at spin * frame and
- * advances 0x2453 per ring, and the alpha ramp falls from the fade (+0x60). The origin sits in the work area.
+ * (1 + radius_grow * grow / 16384), the wobble is a fixed 16384 times the sine of a phase that starts at spin * frame
+ * and advances 0x2453 per ring, and the alpha ramp falls from the fade (+0x60). The origin sits in the work area.
  */
 static void fx_mb_place_r1(void* unused, FxMbR1Work* w, void* s)
 {

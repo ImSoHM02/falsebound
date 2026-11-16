@@ -1,10 +1,10 @@
 /*
  * One frame of b125's second part (fn_127_4494): follows the controller's dst point, sorts the whole part at the
- * source point's depth when that is nearer than dst (else at 0) between two gfx_queue_tex_capture(3, ...) brackets, places and
- * draws the sparks and, from stage 5 on, the sphere, rays, shell and model shells, then advances: the sparks' boost
- * falls; a spark that passes the end stays there in stage 1, restarts at the source in stages 0 and 2, and stays
- * from stage 3 on; from stage 5 the shell grows, its fade holds (falls from 0xFFFF), the sphere spreads (and pulls
- * back from 0xFFFF), and the model shells restart at dst until 0xFFFF. Its own end counter only reaches 1, so the
+ * source point's depth when that is nearer than dst (else at 0) between two gfx_queue_tex_capture(3, ...) brackets,
+ * places and draws the sparks and, from stage 5 on, the sphere, rays, shell and model shells, then advances: the
+ * sparks' boost falls; a spark that passes the end stays there in stage 1, restarts at the source in stages 0 and 2,
+ * and stays from stage 3 on; from stage 5 the shell grows, its fade holds (falls from 0xFFFF), the sphere spreads (and
+ * pulls back from 0xFFFF), and the model shells restart at dst until 0xFFFF. Its own end counter only reaches 1, so the
  * part never sets stage 0x10000 itself: the effect ends through the chain part.
  */
 static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)

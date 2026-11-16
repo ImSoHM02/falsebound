@@ -1,7 +1,7 @@
 /*
- * Places the 9 x 9 points of a cylinder lattice: row r is at the height bottom + height * r / 8 where bottom and height scale the
- * scratch's size (+0x18) by the progress and by the time left (both clamped to 0..0x4000, / 16384); the points of a
- * row are on a circle of radius `radius` at the point index in eighths of a turn.
+ * Places the 9 x 9 points of a cylinder lattice: row r is at the height bottom + height * r / 8 where bottom and height
+ * scale the scratch's size (+0x18) by the progress and by the time left (both clamped to 0..0x4000, / 16384); the
+ * points of a row are on a circle of radius `radius` at the point index in eighths of a turn.
  */
 typedef struct FxLattice9Work {
     /* 0x000 */ u8 pad0[0x9C];

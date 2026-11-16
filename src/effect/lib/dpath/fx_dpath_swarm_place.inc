@@ -1,6 +1,6 @@
 /*
- * Places the 256 sparks of ring C of the double path (z111): like fx_swarm256_place, but the spark trails off the second
- * stream's end (reset to it while the progress is 0 or less) and the size has a base term c1.
+ * Places the 256 sparks of ring C of the double path (z111): like fx_swarm256_place, but the spark trails off the
+ * second stream's end (reset to it while the progress is 0 or less) and the size has a base term c1.
  */
 static void fx_dpath_swarm_place(void* unused, FxDPathWork* w, FxDPathScratch* s)
 {

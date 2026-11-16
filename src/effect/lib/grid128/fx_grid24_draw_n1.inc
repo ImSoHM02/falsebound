@@ -1,10 +1,9 @@
 /*
  * Draws the 24 x 16 grid effect (placed by fx_grid24_place) as rotated
- * textured squares (b136: the colours scaled by the alpha over its maximum): first the 24 ring points of the rows that are running, then
- * the grid points whose second progress counter is inside (0, 0x4000). Every
- * point is transformed into view space and drawn at its scale, turned by an
- * angle that depends on its row, sorted by depth. `view3d` supplies the view
- * matrix (+0x230) of the effect's work area.
+ * textured squares (b136: the colours scaled by the alpha over its maximum): first the 24 ring points of the rows that
+ * are running, then the grid points whose second progress counter is inside (0, 0x4000). Every point is transformed
+ * into view space and drawn at its scale, turned by an angle that depends on its row, sorted by depth. `view3d`
+ * supplies the view matrix (+0x230) of the effect's work area.
  */
 static void fx_grid24_draw_n1(struct FxOrbView* view3d, FxGrid128Work* w, FxGrid128Scratch* s)
 {

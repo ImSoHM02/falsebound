@@ -1,6 +1,7 @@
 /*
- * The texture atlas table of the sprites, strips and motes (FxAtlas, fxlib.h). A file-scope static const is emitted into .rodata
- * whether or not anything reads it, so only the bodies that copy it include this file (guarded: once per module).
+ * The texture atlas table of the sprites, strips and motes (FxAtlas, fxlib.h). A file-scope static const is emitted
+ * into .rodata whether or not anything reads it, so only the bodies that copy it include this file (guarded: once per
+ * module).
  */
 #ifndef FXLIB_ATLAS_TBL
 #define FXLIB_ATLAS_TBL

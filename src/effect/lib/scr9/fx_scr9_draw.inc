@@ -1,10 +1,10 @@
 #include <effect/lib/fxscr9.h>
 
 /*
- * Draws the screen ribbon placed by fx_scr9_place: two columns of 32 quads, each cell once with the ribbon's first layer
- * (the quad that is drawn) and set up a second time for the second layer (colour B, additive blend), which is filled in
- * and never drawn. The texture window of both comes from the jittered copies p1 and p2 through fx_quad_screen_uv, the
- * vertex positions are the base points p0. The depth key is 0.
+ * Draws the screen ribbon placed by fx_scr9_place: two columns of 32 quads, each cell once with the ribbon's first
+ * layer (the quad that is drawn) and set up a second time for the second layer (colour B, additive blend), which is
+ * filled in and never drawn. The texture window of both comes from the jittered copies p1 and p2 through
+ * fx_quad_screen_uv, the vertex positions are the base points p0. The depth key is 0.
  */
 static void fx_scr9_draw(void* unused, FxScr9Work* w, FxScr9Scratch* s)
 {

@@ -3,9 +3,9 @@
 
 /*
  * Places the screen ribbon of b009's effect: 3 columns x 33 rows of points in 640 x 480 screen units (x = -320, 0, 320;
- * y falls from 240 by 480 / 32 per row; z = -633), and for each point two jittered copies (p1, p2) that the draw uses as
- * texture look-up points: the outer columns wobble in y, the first and last rows in x, the inner points in both, by 10
- * units times a sine of a phase that runs along the rows and with the frame (the second copy is a quarter turn
+ * y falls from 240 by 480 / 32 per row; z = -633), and for each point two jittered copies (p1, p2) that the draw uses
+ * as texture look-up points: the outer columns wobble in y, the first and last rows in x, the inner points in both, by
+ * 10 units times a sine of a phase that runs along the rows and with the frame (the second copy is a quarter turn
  * ahead). The two layer alphas follow the fade.
  */
 typedef struct FxScr9PlaceR2Work {

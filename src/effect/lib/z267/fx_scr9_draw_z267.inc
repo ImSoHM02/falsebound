@@ -3,8 +3,8 @@
 
 /*
  * Draws z267's screen ribbon placed by fx_scr9_place_r2: two columns of 32 quads, each cell twice, the first layer
- * (colour A, blend layer 1) and the second (colour B, blend layer 0). The texture window of both comes from the jittered
- * copies p1 and p2 through fx_quad_screen_uv, the vertex positions are the base points p0. The depth key is 0.
+ * (colour A, blend layer 1) and the second (colour B, blend layer 0). The texture window of both comes from the
+ * jittered copies p1 and p2 through fx_quad_screen_uv, the vertex positions are the base points p0. The depth key is 0.
  */
 static void fx_scr9_draw_z267(void* unused, FxZ267Work* w, FxZ267Scratch* s)
 {

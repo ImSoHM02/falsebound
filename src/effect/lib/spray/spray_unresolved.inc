@@ -1,11 +1,11 @@
 /*
  * Parameters of the spray modules (b004 family): SPR_ATT3 (defined: the source point is the mean of three attachment
  * points, ids SPR_ATT_A to SPR_ATT_A + 2), SPR_CHAIN (defined: a failed init ends the start with its result),
- * SPR_SRC_UP (defined: the source point is lifted by 4 units every frame), SPR_INIT_A and SPR_INIT_B (the module's two init bodies), SPR_UPD_B
- * (part B's update body), SPR_ATT_A (attachment id of the first target mask), SPR_DBG (defined: the effect sets the
- * debug level to 1 every frame), SPR_T_A and SPR_T_B (first frames of the two parts), SPR_T_S0, SPR_T_S1, SPR_T_S2 and
- * SPR_T_S3 (the frames at which part A's stage is pushed to 1, 2, 0xFFFE and 0xFFFF), SPR_T_BEND (the frame at which
- * part B's stage is pushed to 0xFFFF) and SPR_T_END (the last frame).
+ * SPR_SRC_UP (defined: the source point is lifted by 4 units every frame), SPR_INIT_A and SPR_INIT_B (the module's two
+ * init bodies), SPR_UPD_B (part B's update body), SPR_ATT_A (attachment id of the first target mask), SPR_DBG (defined:
+ * the effect sets the debug level to 1 every frame), SPR_T_A and SPR_T_B (first frames of the two parts), SPR_T_S0,
+ * SPR_T_S1, SPR_T_S2 and SPR_T_S3 (the frames at which part A's stage is pushed to 1, 2, 0xFFFE and 0xFFFF), SPR_T_BEND
+ * (the frame at which part B's stage is pushed to 0xFFFF) and SPR_T_END (the last frame).
  */
 /*
  * The effect function of the spray modules: the controller with the two end points, part A (FxSprayA, +0x30C) and part

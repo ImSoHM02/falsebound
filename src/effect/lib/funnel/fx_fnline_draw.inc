@@ -7,7 +7,7 @@ static void fx_fnline_draw(FxWaveHost230* host, FxFnLineDrawWork* w, FxFnLineScr
 {
     FxQuadCP q;
     FxLineOut out;
-    f32 depth[9]; /* the projection loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
+    f32 depth[9]; /* the loop fills 8; depth[8] is read uninitialised for the last segment (as in the original) */
     FxPrim1 dead; /* the projected points go into its vertex */
     f32 seg_depth[2];
     Vec end_a;

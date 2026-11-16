@@ -1,7 +1,7 @@
 /*
- * Start state of the z030 family's effect (the 16-point three-ring part and the 16-orb ring, with the single band): loads four
- * textures (the result is 5 when one is missing, else 0), copies the controller's source point and direction and fills
- * the tables (the point progress runs from 0 down to a full turn in sixteenths, the phases start at 0).
+ * Start state of the z030 family's effect (the 16-point three-ring part and the 16-orb ring, with the single band):
+ * loads four textures (the result is 5 when one is missing, else 0), copies the controller's source point and direction
+ * and fills the tables (the point progress runs from 0 down to a full turn in sixteenths, the phases start at 0).
  */
 #ifndef FX_Z30_INIT_A_WORK_DEFINED
 #define FX_Z30_INIT_A_WORK_DEFINED

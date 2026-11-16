@@ -1,8 +1,8 @@
 /*
- * Draws the two double rings of the Slifer effects (z163, z181; fx_rings2x2b_place_n1 placed the tables): ring 0 once at
- * its own centre, ring 1 once at every target point (its centre is set to the point first). Each ring is the inner
- * circle as eight quads (centre in colour A, rim in colour B) and the band to the outer circle as sixteen quads
- * (colour B inside, transparent outside); the depth is reduced by twice the ring's outer radius.
+ * Draws the two double rings of the Slifer effects (z163, z181; fx_rings2x2b_place_n1 placed the tables): ring 0 once
+ * at its own centre, ring 1 once at every target point (its centre is set to the point first). Each ring is the inner
+ * circle as eight quads (centre in colour A, rim in colour B) and the band to the outer circle as sixteen quads (colour
+ * B inside, transparent outside); the depth is reduced by twice the ring's outer radius.
  */
 static void fx_rings2x2_draw_slf(FxOrb64Ctl* host, FxSlfRingsWork* w, FxSlfRingsScratch* s)
 {

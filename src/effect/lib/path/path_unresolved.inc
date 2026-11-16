@@ -1,7 +1,7 @@
 /*
- * Parameters of the path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body), PTH_UPDATE
- * (its path update body), PTH_T_PATH the first frame of the path update, PTH_T_ORBEND the frame at which the orbs are told
- * to stop, PTH_T_MOVE the frame at which the path starts to move.
+ * Parameters of the path stream modules: PTH_COLLECT (the module's collect body), PTH_INIT (its path init body),
+ * PTH_UPDATE (its path update body), PTH_T_PATH the first frame of the path update, PTH_T_ORBEND the frame at which the
+ * orbs are told to stop, PTH_T_MOVE the frame at which the path starts to move.
  */
 /*
  * The effect function of the path stream modules z097 and z149: the controller, the path stream's work area (+0x30C)

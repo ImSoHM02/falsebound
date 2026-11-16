@@ -1,6 +1,7 @@
 /*
- * Parameters (z064's are the defaults; FNP_MEAN: the source point is the mean of slots 0 and 1 of the first target, z154): FNP_INIT / FNP_ORB_INIT the funnel and double-ring start bodies, FNP_UPD the
- * double-ring update body of the module; FNP_COLLECT_CMD: the target collector also takes `cmd` (z154).
+ * Parameters (z064's are the defaults; FNP_MEAN: the source point is the mean of slots 0 and 1 of the first target,
+ * z154): FNP_INIT / FNP_ORB_INIT the funnel and double-ring start bodies, FNP_UPD the double-ring update body of the
+ * module; FNP_COLLECT_CMD: the target collector also takes `cmd` (z154).
  */
 #ifndef FNP_INIT
 #define FNP_INIT fx_fnp_init
@@ -16,7 +17,8 @@
 #endif
 #ifndef FNP_F_ORB
 /* frames: the double ring starts updating (ORB), the 0x10000 gate of the 128-orb rings (DUAL), the funnel stages
- * (S2, S4, then moving at MOVE, then 0xFFFD, 0xFFFE, 0xFFFF), the 32-orb ring's stage (ORBSTOP), the end of running (RUN) */
+ * (S2, S4, then moving at MOVE, then 0xFFFD, 0xFFFE, 0xFFFF), the 32-orb ring's stage (ORBSTOP), the end of running
+ * (RUN) */
 #define FNP_F_ORB 0x38
 #define FNP_F_DUAL 0x23
 #define FNP_F_S2 0x2B

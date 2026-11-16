@@ -1,6 +1,7 @@
 /*
- * Parameters (all optional, the defaults are b000's): FNU_SND the sound/effect id of the first end point, FNU_T1..FNU_T9 the
- * frames of the stage steps, FNU_END the last frame, FNU_INIT1/FNU_INIT2/FNU_INIT2B the init bodies of the module.
+ * Parameters (all optional, the defaults are b000's): FNU_SND the sound/effect id of the first end point,
+ * FNU_T1..FNU_T9 the frames of the stage steps, FNU_END the last frame, FNU_INIT1/FNU_INIT2/FNU_INIT2B the init bodies
+ * of the module.
  */
 #ifndef FNU_SND
 #define FNU_SND 0x56

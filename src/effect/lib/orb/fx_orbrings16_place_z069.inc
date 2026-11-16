@@ -1,11 +1,12 @@
 /* Same code as fx_orbrings16_place, with other field offsets and constants. */
 /*
  * Places the 16 rings of 16 orbs of the b078 family (b078, b106, b164): ring i has the progress prog[i]
- * (clamped to 0..0x4000); its centre is moved off the effect position by shift_dist * shift_scale / 16384 in the direction
- * shift_angle + shift_turn * progress / 16384, it rises by rise * progress / 16384, its radius is radius_base plus the progress times
- * (radius_swing + |radius_wobble * sine of a running seed|) / 16384; orb j sits at the ring angle spin * frame + j / 16 of a turn
- * and has the size size_base + progress * (size_swing + |size_wobble * sine of the seed|) / 16384 (the seed advances by 0x5853 per
- * orb). The ring alpha is amax * fade / 16384 until the progress reaches 0x3000, then it fades.
+ * (clamped to 0..0x4000); its centre is moved off the effect position by shift_dist * shift_scale / 16384 in the
+ * direction shift_angle + shift_turn * progress / 16384, it rises by rise * progress / 16384, its radius is radius_base
+ * plus the progress times (radius_swing + |radius_wobble * sine of a running seed|) / 16384; orb j sits at the ring
+ * angle spin * frame + j / 16 of a turn and has the size size_base + progress * (size_swing + |size_wobble * sine of
+ * the seed|) / 16384 (the seed advances by 0x5853 per orb). The ring alpha is amax * fade / 16384 until the progress
+ * reaches 0x3000, then it fades.
  */
 typedef struct FxOrbrings16PlaceZ069Work {
     /* 0x000 */ u8 pad0[0x48];

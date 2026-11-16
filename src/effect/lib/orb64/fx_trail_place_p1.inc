@@ -1,7 +1,7 @@
 /*
  * The trail of the orb ring of the z064 family: 33 widths that taper to zero over the length (width i is
- * head_width * (1 - i / 32)), and a history of 33 points that shifts by one every frame (the newest point is the scratch's
- * origin); on the first frame the whole history is that point.
+ * head_width * (1 - i / 32)), and a history of 33 points that shifts by one every frame (the newest point is the
+ * scratch's origin); on the first frame the whole history is that point.
  */
 typedef struct FxTrailPlaceWork {
     /* 0x000 */ u8 pad0[0x48];

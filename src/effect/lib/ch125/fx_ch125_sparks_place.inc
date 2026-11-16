@@ -1,10 +1,10 @@
 /*
  * Places the 100 sparks of b125's second part (fn_127_5E68; like fx_funnel_orbs40): a spark at progress 0 (and every
  * spark while the stage is below 2) starts at the controller's source point. Below stage 2 the sparks fall inwards
- * (ramp = 0x4000 - progress) on a sphere of radius k3c + k40 * sin(ramp) (times k44 for flagged sparks), from stage 2 on they
- * rise outwards with a height of 10 * sin(progress). The angle turns with spin * frame; odd sparks get a second point 1.5
- * times farther out at another angle. The size is k48 + sin(ramp) * (k4c + k50 * sin(size_seed)); the alpha is the colour's
- * alpha plus the extra boost * (0x80 - alpha) / 16384, fading over the second half.
+ * (ramp = 0x4000 - progress) on a sphere of radius k3c + k40 * sin(ramp) (times k44 for flagged sparks), from stage 2
+ * on they rise outwards with a height of 10 * sin(progress). The angle turns with spin * frame; odd sparks get a second
+ * point 1.5 times farther out at another angle. The size is k48 + sin(ramp) * (k4c + k50 * sin(size_seed)); the alpha
+ * is the colour's alpha plus the extra boost * (0x80 - alpha) / 16384, fading over the second half.
  */
 static void fx_ch125_sparks_place(FxWaveCtl* ctl, FxCh125Work* w, FxCh125Scratch* s)
 {

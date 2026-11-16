@@ -3,8 +3,8 @@
  * 2 (the yaw is what the motes use), starts every mote at the controller's two points on the first frame, places and
  * draws the 64 motes and the 24 x 16 grid, advances every progress counter by its rate and sends a restarting mote
  * from its start point along the aimed direction for the length of its own flight. A counter that passes the end
- * (0x4000) starts over while the effect runs (mode below 0xFFFF; the grid counters while fewer than two phases are done)
- * and otherwise stops there and counts as done. The effect is over when the three phases (motes, rows, grid) are:
+ * (0x4000) starts over while the effect runs (mode below 0xFFFF; the grid counters while fewer than two phases are
+ * done) and otherwise stops there and counts as done. The effect is over when the three phases (motes, rows, grid) are:
  * mode 0x10000, `running` 0. The rows and the grid run from mode 1 on (the controller sets it).
  */
 struct FxGrid24PlaceR3Work;

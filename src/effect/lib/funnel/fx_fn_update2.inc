@@ -48,7 +48,7 @@ typedef struct FxFnOrbScratch {
     /* 0x0000 */ u8 pad0[4];
     /* 0x0004 */ Vec origin;
 #ifdef TARGET_PC
-    /* 0x0010 */ u8 pad10[0x2CF8 - 0x10]; /* PC: the callees' views reach 0x2CF8; the console frame has that room as padding */
+    /* 0x0010 */ u8 pad10[0x2CF8 - 0x10]; /* PC: room for the callees' views (up to 0x2CF8). */
 #else
     /* 0x0010 */ u8 pad10[0x2CE0 - 0x10];
 #endif
