@@ -56,7 +56,8 @@ typedef struct GameTexImage {
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format; /* GXTexFmt */
     /* 0x08 */ void* pixels;
-    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the layout is TplImage's (asset_path.h): asset_bind_texture binds a GameTexBuf as a TplDescriptor */
+    /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode; the layout is TplImage's (asset_path.h): asset_bind_texture binds a
+                                  GameTexBuf as a TplDescriptor */
     /* 0x10 */ u32 wrap_t;
     /* 0x14 */ u32 min_filter; /* GXTexFilter */
     /* 0x18 */ u32 mag_filter;
@@ -287,7 +288,8 @@ u8* gfx_group_end_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 void gfx_group_end(GfxPrim* prim, GfxOT* ot, u32 prio);
 u8* gfx_group_begin_at(u8* cursor);
 u8* gfx_group_begin(void);
-u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio); /* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+/* copy a prim into the buffer at cursor and link it into ot; returns the new cursor */
+u8* gfx_submit_at(u8* cursor, GfxPrim* prim, GfxOT* ot, u32 prio);
 void gfx_submit(GfxPrim* prim, GfxOT* ot, u32 prio);            /* the usual submit call */
 void gfx_draw_prim(GfxPrim* prim);                                  /* draw one prim */
 void gfx_replay_node(GfxPrim* node);                                  /* replay one list node */
@@ -297,10 +299,12 @@ void gfx_ot_init(GfxOT* ot, GfxBucket* table, s32 shift);
 void gfx_end_frame(s32 flush);
 void gfx_invalidate_hsd_state(void);                                           /* HSD_StateInvalidate(-1) */
 void gfx_set_2d_state(void);                                           /* put the 2D GX state in place */
-void gfx_begin_frame(s32 init);                                       /* frame begin; init != 0 also (re)creates the buffer and ordering table */
+/* frame begin; init != 0 also (re)creates the buffer and ordering table */
+void gfx_begin_frame(s32 init);
 s32 gfx_load_tex_mtx(s32 i, Mtx m, s32 load);                          /* shadow texture matrix i */
 s32 gfx_load_pos_mtx(s32 i, Mtx m, s32 load);                          /* shadow position matrix i */
-u8* mem_copy_words(u8* dst, u8* src, u32 words);                     /* copies `words` 32-bit words, returns the end of dst */
+/* copies `words` 32-bit words, returns the end of dst */
+u8* mem_copy_words(u8* dst, u8* src, u32 words);
 
 GameTevIn game_tev_get_stage(s32 mode, s32 a, s32 b);
 GameBlend game_blend_get(s32 mode);

@@ -19,7 +19,8 @@
 #include <game/gxstate.h>
 #include <game/hud_types.h>
 
-/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own Euler angles (hud_draw_billboards). */
+/* A batch of count textured quads that share a colour, texture rectangle and corner offsets, each rotated by its own
+   Euler angles (hud_draw_billboards). */
 typedef struct HudBillboards {
     /* 0x00 */ u32 flags;
     /* 0x04 */ u32 draw_count;
@@ -70,7 +71,8 @@ typedef struct HudSparks {
     /* 0x40 */ HudParticle* parts;
 } HudSparks;
 
-/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size (hud_draw_rot_sprite). */
+/* A Sprite2D that is drawn rotated by angle (radians) around its (x, y), w and h being the full size
+   (hud_draw_rot_sprite). */
 typedef struct HudRotSprite {
     /* 0x00 */ Sprite2D s;
     /* 0x3C */ f32 angle;
@@ -145,8 +147,8 @@ typedef struct HudFrame {
 GAME_STATIC_ASSERT(assert_HudFrame_trail, GAME_OFFSETOF(HudFrame, trail) == 0x38);
 GAME_STATIC_ASSERT(assert_HudFrame_pts, GAME_OFFSETOF(HudFrame, pts) == 0x70);
 
-/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from (hud_xform_build /
- * hud_xform_reset). Here rather than in hud.h because MapUnit (map_types.h) embeds three of them. */
+/* A transform record: a matrix followed by the scale, rotation and translation vectors it is built from
+ * (hud_xform_build / hud_xform_reset). Here rather than in hud.h because MapUnit (map_types.h) embeds three of them. */
 typedef struct HudXform {
     /* 0x00 */ Mtx m;
     /* 0x30 */ Vec scale;

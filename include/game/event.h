@@ -106,20 +106,23 @@ typedef struct EvtState {
     /* 0x1C4 */ s32 no_shadow;                  /* script flag: the shadow pre-pass is skipped while set */
     /* 0x1C8 */ u8* pc;                         /* next command, NULL = no script running */
     /* 0x1CC */ u8* mark;                       /* last position set by the "mark" command, never read */
-    /* 0x1D0 */ uintptr_t arena;                /* downward cursor in the arena for archive members read by the load command */
+    /* 0x1D0 */ uintptr_t arena;                /* downward cursor in the arena for archive members read by the load
+                                                   command */
     /* 0x1D4 */ u8 pad1D4[4];
 } EvtState;                                     /* size 0x1D8 */
 
 extern EvtState evt_state;
 
-/* A script command: reads its arguments at pc, stores the wait kind (0 go on, 1 stop after this, 2 stop and stay, 3 end) in *wait and returns the next pc. */
+/* A script command: reads its arguments at pc, stores the wait kind (0 go on, 1 stop after this, 2 stop and stay, 3
+   end) in *wait and returns the next pc. */
 typedef u8* (*EvtCmdFn)(u8* pc, int* wait);
 
 /* 0x800CFFBC: 1 when a script runs and the selected window is one of the three portrait windows. */
 int evt_portrait_selected(void);
 /* 0x800CFFE8: 1 when a script runs and window sel (>= 16: all) is still showing or fading something. */
 int evt_window_busy(int sel);
-/* 0x800D00D8: shows message text in window slot (0..2) with portrait face of group kind; a slot outside 0..2 clears all windows. Returns 0 when no script runs. */
+/* 0x800D00D8: shows message text in window slot (0..2) with portrait face of group kind; a slot outside 0..2 clears all
+   windows. Returns 0 when no script runs. */
 int evt_talk(int slot, int text, int kind, int face, int wide);
 /* 0x800D02CC: 1 when a script runs and its no_shadow flag is set. */
 int evt_no_shadow(void);
@@ -127,7 +130,8 @@ int evt_no_shadow(void);
 int evt_is_running(void);
 /* 0x800D0318: fills the whole 640 x 480 screen with colour (RGBA, one word). */
 void evt_fill_screen(u32 color, f32 x, f32 y, f32 w, f32 h);
-/* 0x800D0464: draws an image of an asset (kind, sub, index) centred at (x, y) with size w x h and the source rectangle (sx0, sy0)-(sx1, sy1) (negative = the whole image). */
+/* 0x800D0464: draws an image of an asset (kind, sub, index) centred at (x, y) with size w x h and the source rectangle
+   (sx0, sy0)-(sx1, sy1) (negative = the whole image). */
 int evt_draw_image(u8 kind, AssetSub sub, int index, int x, int y, int w, int h, int sx0, int sy0, int sx1, int sy1, u32 color);
 /* 0x800D0784: draws count glyphs centred at x with a dark shadow; returns 0 when there is nothing to draw. */
 int evt_draw_codes_centred(int count, u16* codes, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing);

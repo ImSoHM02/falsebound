@@ -36,7 +36,8 @@
 typedef struct MarshalRec {
     /* 0x00 */ u8 unlocked : 1;
     /* 0x00 */ u8 seen : 1;       /* set together with unlocked */
-    /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none (marshal_set_army_slot) */
+    /* 0x00 */ u8 army_slot : 6;  /* ArmySlot index 0..7 this marshal is deployed in, MARSHAL_UNDEPLOYED = none
+                                     (marshal_set_army_slot) */
     /* 0x01 */ u8 unk1_hi : 4;    /* never written */
     /* 0x01 */ u8 stat_a : 4;     /* 0..10, grows with level (marshal_grow) */
     /* 0x02 */ u8 stat_b : 4;     /* 0..10 */

@@ -25,13 +25,13 @@
 
 /* Number of monsters in the static table (ids 0..0xBA); MONSTER_NONE marks an empty slot. */
 #define MONSTER_COUNT 0xBB
-/* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. ROSTER_COUNT is also the asset
- * registry's sub of the blank card picture (card_menu.c, asset_path.c). */
+/* The per-player roster only covers ids 0..0xB0. Ids 0xB4..0xB6 are aliases of 0xA1..0xA3. ROSTER_COUNT is also the
+ * asset registry's sub of the blank card picture (card_menu.c, asset_path.c). */
 #define ROSTER_COUNT 0xB1
 
 /*
- * Monster ids as the game code tests and uses them (docs/new-monsters.md). On the GameCube build every macro below is the
- * original constant or expression, so the objects are byte-identical:
+ * Monster ids as the game code tests and uses them (docs/new-monsters.md). On the GameCube build every macro below is
+ * the original constant or expression, so the objects are byte-identical:
  *
  *   MONSTER_NONE        the empty slot (formations, army slots)
  *   MONSTER_CAP         entries of the tables indexed by monster id (definitions; the card numbers have one more)
@@ -44,10 +44,11 @@
  *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the console
  *   MON_FOR_ROSTER(i)   the loop over every roster id
  *
- * The PC build (PC-native saves) stores ids in 16 bits (MonId below) and moves
- * MONSTER_NONE to 0xFFFF, so ids 0xBB..MONSTER_CAP - 1 can hold new monsters that the port defines at start-up from mod data. The tests
- * then ask the port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console, and 0xFF, 0x1B7, 0x212 and 0x213
- * are never defined (the byte-wide "none" of scripts, rankings, unit tables and the asset wildcard; three ids whose text formulas collide).
+ * The PC build (PC-native saves) stores ids in 16 bits (MonId below) and moves MONSTER_NONE to 0xFFFF, so ids
+ * 0xBB..MONSTER_CAP - 1 can hold new monsters that the port defines at start-up from mod data. The tests then ask the
+ * port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console, and 0xFF, 0x1B7, 0x212 and
+ * 0x213 are never defined (the byte-wide "none" of scripts, rankings, unit tables and the asset wildcard; three ids
+ * whose text formulas collide).
  */
 #ifndef TARGET_PC
 #define MONSTER_NONE 0xBB
@@ -63,7 +64,8 @@
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_COUNT; (i)++)
 #else
 #define MONSTER_NONE 0xFFFF /* larger than every id: the game tests "id < MONSTER_NONE" for a filled slot */
-#define MONSTER_CAP 10000   /* ids below it; raising it is this constant plus the save size (a new file size is converted at start) */
+/* ids below it; raising it is this constant plus the save size (a new file size is converted at start) */
+#define MONSTER_CAP 10000
 #define ROSTER_CAP MONSTER_CAP
 #define MON_FLAG_ROSTER 1 /* a roster monster: 0..0xB0, or a defined new id */
 #define MON_FLAG_DEF 2    /* has a definition: 0..0xBA, or a defined new id */
@@ -73,13 +75,15 @@ extern u8 port_mon_flags[0x10000]; /* every 16-bit value, MONSTER_NONE included:
 int port_mon_msg(int id, int msg);
 /* The id whose sound bank and cue slot a monster uses (retail ids: the id itself; new monsters: their donor). */
 int port_mon_art(int id);
-/* The basic-attack effect module of monster `id` (retail ids: the id itself unless a mod chose another; new monsters: their donor's). */
+/* The basic-attack effect module of monster `id` (retail ids: the id itself unless a mod chose another; new monsters:
+   their donor's). */
 int port_mon_fx_b(int id);
-/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number gave the table
- * index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB, a new monster with a picture of its own its
- * record after the blank one; -1 for none. */
+/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number
+ * gave the table index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB,
+ * a new monster with a picture of its own its record after the blank one; -1 for none. */
 int port_mon_picture(int sub, int index);
-/* A new monster `index` with a model of its own: writes the path of its model file into `name` and returns 1; 0 for every other id. */
+/* A new monster `index` with a model of its own: writes the path of its model file into `name` and returns 1; 0 for
+   every other id. */
 int port_mon_model_file(int index, char* name, int size);
 /* The save menu's SaveCtx, with room for the save image after it (save_get_ctx). */
 void* port_save_ctx(void);
@@ -93,14 +97,14 @@ static inline int mon_flag(int id, int flag)
 #define MON_MSG(id, msg) port_mon_msg((id), (msg))
 #define MON_ART(id) port_mon_art(id)
 #define MON_FX_B(id) port_mon_fx_b(id)
-/* every id up to ROSTER_CAP, skipping the ones that are not roster monsters (the model-only ids 0xB1..0xBA, whose aliases
- * 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
+/* every id up to ROSTER_CAP, skipping the ones that are not roster monsters (the model-only ids 0xB1..0xBA, whose
+ * aliases 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
 #endif
 
 /*
- * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below is the
- * original type or expression, so the objects are byte-identical; the PC build can widen them:
+ * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below
+ * is the original type or expression, so the objects are byte-identical; the PC build can widen them:
  *
  *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list, id locals)
  *   AssetSub              the sub of an asset registry entry (a picture's monster id) and every `sub` parameter of the asset and
@@ -119,8 +123,9 @@ typedef u8 AssetSub;
 #else
 typedef u16 MonId;
 typedef u16 AssetSub;
-/* The operand byte, or for the escape value 0xBA (a model-only id no script uses) the big-endian halfword the command keeps in bytes it
- * does not read (opcode 36: bytes 4..5; opcode 41: bytes 22..23, 24..25, 26..27 for the operands at 7, 12, 17). */
+/* The operand byte, or for the escape value 0xBA (a model-only id no script uses) the big-endian halfword the command
+ * keeps in bytes it does not read (opcode 36: bytes 4..5; opcode 41: bytes 22..23, 24..25, 26..27 for the operands at
+ * 7, 12, 17). */
 int port_script_mon(const void* cmd, int off, int byte);
 #define MON_SCRIPT_ID(cmd, off, byte) port_script_mon((cmd), (off), (byte))
 #define MON_SCRIPT_NONE 0xFF /* the script file's own "none" byte */
@@ -149,25 +154,31 @@ int port_script_mon(const void* cmd, int off, int byte);
 typedef struct MonsterDef {
     /* 0x00 */ u8 class_id : 4;    /* icon index - 0xB, drawn in the status window (hud.c) */
     /* 0x00 */ u8 growth_class : 4; /* row of the level-up table at 0x801782A0 (roster_grow) */
-    /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set 3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of challenge mode (challenge_roster_init) */
+    /* 0x01 */ u8 slot_mask : 4;  /* bit 0: model has a walk animation (set 4), bit 1: a special-attack animation (set
+                                     3), else model_resolve_set falls back to 0 / 1; bit 2: owned at the start of
+                                     challenge mode (challenge_roster_init) */
     /* 0x01 */ u8 energy : 4;     /* initial MonsterRoster.energy */
     /* 0x02 */ u8 move_kind : 4;  /* movement kind (MonsterStats.move_kind) */
     /* 0x02 */ u8 speed : 4;      /* map speed class 0..4 (MonsterStats.speed) */
     /* 0x03 */ u8 size_class;     /* high nibble * unit scale = map unit radius (map_spawn_units) */
     /* 0x04 */ u8 luck;           /* -> MonsterStats.luck (clamped 0..99) */
     /* 0x05 */ u8 initiative;           /* -> MonsterRoster.initiative */
-    /* 0x06 */ u8 aff[3];         /* initial MonsterRoster.aff[] (three u8 affinity values, compared with the marshal's) */
+    /* 0x06 */ u8 aff[3];         /* initial MonsterRoster.aff[] (three u8 affinity values, compared with the
+                                     marshal's) */
     /* 0x09 */ u8 unk9;
 #ifdef TARGET_PC
-    u16 book_order;                      /* PC: 0..9999, so a grid of thousands of monsters can number them (4-digit cells) */
+    u16 book_order;                      /* PC: 0..9999, so a grid of thousands of monsters can number them (4-digit
+                                            cells) */
     u16 alpha_order;
 #else
-    /* 0x0A */ u8 book_order;           /* used by the card UI: the number in the monster's grid cell, the default sort key */
+    /* 0x0A */ u8 book_order;           /* used by the card UI: the number in the monster's grid cell, the default sort
+                                           key */
     /* 0x0B */ u8 alpha_order;           /* used by the card UI */
 #endif
     /* 0x0C */ union {
         struct {
-            u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF = none (battle_load_mon_assets) */
+            u16 fx_module : 12;   /* effect module id of the monster's special attack (effect_module_load kind 1), 0xFFF
+                                     = none (battle_load_mon_assets) */
             u16 unkC_lo : 4;      /* = b.fx_arg */
         } w;
         struct {
@@ -175,35 +186,46 @@ typedef struct MonsterDef {
             u8 unkD_hi : 4;
             u8 fx_arg : 4;        /* low nibble of byte 0x0D: the argument of the effect module (effect_start_simple) */
         } b;
-    } fxm;                        /* two views of one halfword; the table is written through w, the first member. On the console
-                                     (bit-fields from the top of a big-endian halfword) b.fx_arg is the low nibble of the second
-                                     byte = unkC_lo; with bit-fields allocated from the bottom (clang, gcc, MSVC) it lands on the
-                                     same bits, so both views read the same values on either platform. unkD_hi is the low nibble
-                                     of fx_module on the console and bits 8..11 of it on a little-endian host: nothing reads it. */
+    } fxm;                        /* two views of one halfword; the table is written through w, the first member. On the
+                                     console (bit-fields from the top of a big-endian halfword) b.fx_arg is the low
+                                     nibble of the second byte = unkC_lo; with bit-fields allocated from the bottom
+                                     (clang, gcc, MSVC) it lands on the same bits, so both views read the same values on
+                                     either platform. unkD_hi is the low nibble of fx_module on the console and bits
+                                     8..11 of it on a little-endian host: nothing reads it. */
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
     /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (monster_get_size divides by 10): width */
     /* 0x16 */ u16 size_y;        /* height */
     /* 0x18 */ u16 size_z;        /* depth */
-    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the position of the model's current frame in a window into how far the monster has moved, the second window counts back) */
+    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the
+                                      position of the model's current frame in a window into how far the monster has
+                                      moved, the second window counts back) */
     /* 0x22 */ struct MonsterDefPas { /* tagged: battle.c reads it through a `const struct MonsterDefPas*` */
-        u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none (battle_fx_attack_basic) */
-        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class kind - 1, 8 = raises the target's MonsterStats.initiative, 9 = may drain energy */
+        u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none
+                                     (battle_fx_attack_basic) */
+        u8 kind;                  /* 0x23: 0 = status effect on hit, 1..7 = attack bonus against a monster icon class
+                                     kind - 1, 8 = raises the target's MonsterStats.initiative, 9 = may drain energy */
         u16 value;                /* 0x24 */
     } pas;
     /* 0x26 */ struct MonsterDefFx { /* tagged: battle.c reads it through a `const struct MonsterDefFx*` */
-        u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 = none (battle_apply_traits) */
-        u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (battle_special_targets), 8 reads as 0 */
-        u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as SkillDef.target_mode (battle_special_targets) */
-        u8 eff_up;                /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 = subtracts (battle_fx_energy, battle_fx_initiative, battle_fx_attack) */
+        u8 req_level;             /* 0x26: the special attack is usable once the monster has reached this level, 0 =
+                                     none (battle_apply_traits) */
+        u8 target_kind;           /* 0x27: 4 = the special attack uses the second filter (battle_special_targets), 8
+                                     reads as 0 */
+        u8 target_mode;           /* 0x28: which monsters the special attack targets, the same codes as
+                                     SkillDef.target_mode (battle_special_targets) */
+        u8 eff_up;                /* 0x29: nonzero = the monster's special effect adds eff_val to the target's stat, 0 =
+                                     subtracts (battle_fx_energy, battle_fx_initiative, battle_fx_attack) */
         u16 eff_val;              /* 0x2A */
-        u16 eff_val2;             /* 0x2C (battle_fx_special_status: with eff_val the two arguments of battle_apply_status) */
+        u16 eff_val2;             /* 0x2C (battle_fx_special_status: with eff_val the two arguments of
+                                     battle_apply_status) */
     } fx;
     /* 0x2E */ struct {
         u8 req_level;             /* trait is active once the monster has reached this level, 0 = none */
         u8 kind;                  /* trait kind 0..21 (the table uses 0-4 and 7-21), see stats_compute */
-        u16 value;                /* argument of the trait: battle_apply_traits adds it to the attack (kind 3), or passes it to battle_apply_status (kind 1) */
+        u16 value;                /* argument of the trait: battle_apply_traits adds it to the attack (kind 3), or
+                                     passes it to battle_apply_status (kind 1) */
     } trait[3];                   /* 0x2E, 0x32, 0x36 */
 } MonsterDef;                     /* size 0x3A */
 #ifndef TARGET_PC /* the PC layout widens monster ids and grid numbers to 16 bits */
@@ -235,7 +257,8 @@ typedef struct MarshalDef {
     /* 0x01 */ u8 stat_c : 4;       /* low nibble: initial stat c */
     /* 0x02 */ u8 aff[3];           /* three u8 affinity values compared with the monsters' */
     /* 0x05 */ u8 unk5;
-    /* 0x06 */ u8 ability_level;    /* level at which the marshal ability becomes active (0 = none), stats_compute/battle_marshal_ability */
+    /* 0x06 */ u8 ability_level;    /* level at which the marshal ability becomes active (0 = none),
+                                       stats_compute/battle_marshal_ability */
     /* 0x07 */ u8 ability;          /* ability kind (4 = special case in battle_marshal_ability) */
     /* 0x08 */ u8 unk8[2];
 } MarshalDef;                       /* size 0xA */
@@ -251,15 +274,18 @@ GAME_STATIC_ASSERT(assert_sizeof_MarshalDef, sizeof(MarshalDef) == 0xA);
  */
 typedef struct SkillDef {
     /* 0x00 */ u8 req_level;       /* level a monster needs to carry the card, 0 = never (cmenu_list_usable_skills) */
-    /* 0x01 */ u8 category : 4;    /* high nibble: 0 = permanent stat card (adds to the monster), non-zero = usable item/spell */
+    /* 0x01 */ u8 category : 4;    /* high nibble: 0 = permanent stat card (adds to the monster), non-zero = usable
+                                      item/spell */
     /* 0x01 */ u8 target_mode : 4; /* low nibble: 0 = one monster, 1 = all three, 2 = (revive) */
     /* 0x02 */ u8 effect;          /* 0 heal %, 1 revive, 8..10 other; see map_item_apply */
     /* 0x03 */ u8 sub_effect;      /* 4 = grants +1 energy and +10 luck (unk3) in stats_compute */
     /* 0x04 */ u16 value;          /* percentage / stat amount */
     /* 0x06 */ u16 value2;
-    /* 0x08 */ u16 start_stock : 1; /* bit 15: set for the cards of the new-game stock (challenge_roster_init adds three of each to the skill_cards array) */
+    /* 0x08 */ u16 start_stock : 1; /* bit 15: set for the cards of the new-game stock (challenge_roster_init adds three
+                                       of each to the skill_cards array) */
     /* 0x08 */ u16 price : 15;     /* shop price (base nodes copy it, map_build_bases) */
-    /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge (map_refill_affordable) */
+    /* 0x0A */ u16 refill_price : 13; /* high 13 bits of the halfword at +0x0A: price per use to recharge
+                                         (map_refill_affordable) */
     /* 0x0A */ u16 max_uses : 3;   /* low 3 bits: charges, also the count stored in MonsterRoster.skill[].uses */
     /* 0x0C */ union {            /* same two views as MonsterDef.fxm; the table is written through w */
         struct {
@@ -283,7 +309,8 @@ GAME_STATIC_ASSERT(assert_sizeof_SkillDef, sizeof(SkillDef) == 0xE);
 typedef struct MonsterRoster {
     /* 0x00 */ u8 owned : 1;
     /* 0x00 */ u8 seen : 1;       /* "seen/owned" flag read by monster_is_seen, set by monster_set_owned */
-    /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by roster_set_formation */
+    /* 0x00 */ u8 formation : 6;   /* formation (0..9) the monster is assigned to, ROSTER_UNASSIGNED = none; set by
+                                      roster_set_formation */
     /* 0x01 */ u8 unk1_hi : 4;     /* never written */
     /* 0x01 */ u8 energy : 4;      /* 0..12, +table value every 5th level; MonsterStats.energy_max */
     /* 0x02 */ u8 initiative;

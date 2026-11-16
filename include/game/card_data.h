@@ -50,10 +50,12 @@ GAME_STATIC_ASSERT(assert_sizeof_BattleSetup, sizeof(BattleSetup) == 0x13);
  * their own symbols.
  */
 extern const ArenaDef arena_defs[ARENA_DEF_COUNT];         /* 0x990 bytes each (arena_def_get) */
-extern const StageTable stage_table;                       /* 27 stages of 0x7A0 bytes (stage_def_get) and three empty records */
+/* 27 stages of 0x7A0 bytes (stage_def_get) and three empty records */
+extern const StageTable stage_table;
 #ifdef TARGET_PC
-/* PC: the port defines the tables the game reads as writable copies with room for new monsters (MONSTER_CAP definitions,
- * MONSTER_CAP + 1 card numbers, the last one the blank card); card_tables.c's originals keep their own sizes. */
+/* PC: the port defines the tables the game reads as writable copies with room for new monsters (MONSTER_CAP
+ * definitions, MONSTER_CAP + 1 card numbers, the last one the blank card); card_tables.c's originals keep their own
+ * sizes. */
 extern const MonsterDef monster_defs[];
 #else
 extern const MonsterDef monster_defs[MONSTER_COUNT];
@@ -67,7 +69,8 @@ extern const u8 affinity_thresholds[5];                  /* affinity difference 
 extern const SkillDef skill_defs[SKILL_COUNT];
 extern const char* const skill_dev_names[SKILL_COUNT]; /* names of the skill cards */
 #ifdef TARGET_PC
-extern const u16 monster_card_numbers[];                  /* monster id -> card number (MONSTER_CAP + 1 entries on PC) */
+/* monster id -> card number (MONSTER_CAP + 1 entries on PC) */
+extern const u16 monster_card_numbers[];
 #else
 extern const u16 monster_card_numbers[0xBC];              /* monster id -> card number */
 #endif
@@ -78,14 +81,18 @@ RankEntry* rank_get(int rank);
 int rank_insert(RankEntry* entry);
 /* 0x800A517C: marks every ranking entry empty (monster and marshal ids 0xFF). */
 void rank_clear(void);
-/* 0x800A51DC: the skill card array of GameData; *size = bytes from there to the end of the saved part, rounded up to 32. */
+/* 0x800A51DC: the skill card array of GameData; *size = bytes from there to the end of the saved part, rounded up to
+   32. */
 u8* game_get_backup_block(u32* size);
 /* 0x800A520C: GameData for the save file; *size = the saved size (GAMEDATA_SAVE_SIZE rounded up to 32). */
 GameData* game_get_save_payload(u32* size);
 
-/* 0x800A523C..0x800A53D0: fields of the current mission's MissionDef (story game_get_story, mission game_get_mission); 0 or 0xFFFF out of range. */
-int mission_get_stage(void);  /* MissionDef.stage (0..255; declared int, not u8: the original callers do not re-extend the result) */
-u16 mission_get_deploy_max(void); /* MissionDef.deploy_max (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
+/* 0x800A523C..0x800A53D0: fields of the current mission's MissionDef (story game_get_story, mission game_get_mission);
+   0 or 0xFFFF out of range. */
+/* MissionDef.stage (0..255; declared int, not u8: the original callers do not re-extend the result) */
+int mission_get_stage(void);
+/* MissionDef.deploy_max (u8 in the table; declared u16 because the callers zero-extend the result as a halfword) */
+u16 mission_get_deploy_max(void);
 u16 mission_get_required_mask(void); /* MissionDef.required */
 u16 mission_get_allowed_mask(void); /* MissionDef.allowed, 0xFFFF out of range */
 

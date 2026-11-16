@@ -35,9 +35,11 @@
  * Field meanings are inferred from the single consumer.
  */
 typedef struct Sprite2D {
-    /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit 0 on widgets: active */
+    /* 0x00 */ u32 flags;          /* 0x80000: drawn through gfx_draw_prim; bit 15: second argument of prim_set_tex; bit
+                                      0 on widgets: active */
     /* 0x04 */ u32 draw_count;     /* incremented every time the sprite is drawn */
-    /* 0x08 */ void* image;        /* image descriptor from asset_get_image(group, index, ...), width/height u16 at +0/+2 of the pointee */
+    /* 0x08 */ void* image;        /* image descriptor from asset_get_image(group, index, ...), width/height u16 at
+                                      +0/+2 of the pointee */
     /* 0x0C */ u8 unkC;
     /* 0x0D */ u8 blend;           /* blend mode id for prim_set_blend_mode */
     /* 0x0E */ u8 group;          /* image lookup arguments of asset_get_image(group, index, sub) */

@@ -27,8 +27,9 @@
 
 /*
  * Console builds see the flag bytes of ModelPlacement and SceneLight also as bit-fields (unions over the same bytes),
- * because battle_build_arena reads them as bit-fields. Big-endian MSB-first bit order only: everything else (the PC build,
- * other compilers, tools) sees the plain byte members, and code that must build both ways uses the accessor macros.
+ * because battle_build_arena reads them as bit-fields. Big-endian MSB-first bit order only: everything else (the PC
+ * build, other compilers, tools) sees the plain byte members, and code that must build both ways uses the accessor
+ * macros.
  */
 #if defined(__MWERKS__) && !defined(TARGET_PC)
 #define SCENE_DEF_BITFIELD_VIEW 1
@@ -45,10 +46,10 @@ typedef struct ModelPlacement {
     /* 0x08 */ s16 rot_deg[3];     /* degrees, radians = deg * PI / 180 (model_set_rot) */
 #ifdef SCENE_DEF_BITFIELD_VIEW
     /*
-     * Console-only view of the two flag bytes as one big-endian u16 with bit-fields (MSB first). battle_build_arena reads the
-     * fog bits with one halfword load across both bytes, which only a u16 bit-field gives. Same bytes as flags_e/flags_f: the
-     * card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two byte members (bit-field
-     * order differs on x64; the port and its data readers use the byte names).
+     * Console-only view of the two flag bytes as one big-endian u16 with bit-fields (MSB first). battle_build_arena
+     * reads the fog bits with one halfword load across both bytes, which only a u16 bit-field gives. Same bytes as
+     * flags_e/flags_f: the card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two byte
+     * members (bit-field order differs on x64; the port and its data readers use the byte names).
      */
     union {
         /* 0x0E */ u16 flags_ef; /* both bytes, flags_e high (initialisers) */
@@ -65,7 +66,8 @@ typedef struct ModelPlacement {
     };
 #else
     /* 0x0E */ u8 flags_e;         /* bits 1..7: two visibility bits per story; bit 0: fog bit of story 2 */
-    /* 0x0F */ u8 flags_f;         /* bits 6..7: fog bits of stories 0..1 (model_set_fog); bits 3..5: shadow bits (model_set_shadow_pass) */
+    /* 0x0F */ u8 flags_f;         /* bits 6..7: fog bits of stories 0..1 (model_set_fog); bits 3..5: shadow bits
+                                      (model_set_shadow_pass) */
 #endif
     /* 0x10 */ u32 joint_mask[3];  /* one per story of the environment: bit per joint, handed to model_set_pobj_mask */
 } ModelPlacement;                  /* size 0x1C */
@@ -88,7 +90,8 @@ GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C)
  */
 typedef struct SceneLight {
 #ifdef SCENE_DEF_BITFIELD_VIEW
-    /* Console-only bit-field view of the flag byte (see SCENE_DEF_BITFIELD_VIEW): battle_build_arena reads the type through it. */
+    /* Console-only bit-field view of the flag byte (see SCENE_DEF_BITFIELD_VIEW): battle_build_arena reads the type
+       through it. */
     union {
         /* 0x00 */ u8 flags;
         struct {
@@ -103,7 +106,9 @@ typedef struct SceneLight {
     /* 0x05 */ u8 pad5[3];
     /* 0x08 */ Vec pos;
     /* 0x14 */ Vec interest;
-    /* 0x20 */ u32 desc[6];  /* by type: 3 HSD_LightPointDesc, 4 and 6 HSD_LightAttn (six f32), 5 HSD_LightSpotDesc; the readers cast the address. f32 members are written as their bit patterns in card_tables.c */
+    /* 0x20 */ u32 desc[6];  /* by type: 3 HSD_LightPointDesc, 4 and 6 HSD_LightAttn (six f32), 5 HSD_LightSpotDesc; the
+                                readers cast the address. f32 members are written as their bit patterns in
+                                card_tables.c */
 } SceneLight;                /* size 0x38 */
 GAME_STATIC_ASSERT(assert_sizeof_SceneLight, sizeof(SceneLight) == 0x38);
 GAME_STATIC_ASSERT(assert_SceneLight_desc, GAME_OFFSETOF(SceneLight, desc) == 0x20);
@@ -115,7 +120,8 @@ GAME_STATIC_ASSERT(assert_SceneLight_desc, GAME_OFFSETOF(SceneLight, desc) == 0x
 #define SCENE_LIGHT_TYPE(l) (((l)->flags >> 4) & 0xF)
 #endif
 
-/* The environment of one story (time of day or phase), 0x1D0 bytes: a fog and eight lights. Three of them in a stage or arena. */
+/* The environment of one story (time of day or phase), 0x1D0 bytes: a fog and eight lights. Three of them in a stage or
+   arena. */
 typedef struct SceneEnv {
     /* 0x00 */ u8 fog_type;           /* GXFogType (fog_set_simple / fog_set), 0 = none */
     /* 0x01 */ GXColor fog_color;
@@ -131,18 +137,20 @@ GAME_STATIC_ASSERT(assert_SceneEnv_light, GAME_OFFSETOF(SceneEnv, light) == 0x10
 
 /* Static table of stages, 27 entries at 0x80167170 (.rodata, 0x7A0 bytes each); stage_def_get(stage). */
 typedef struct StageDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG (model_load_scene) */
-    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* time-of-day presets (day, evening, night) read by map_env_unpack */
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the stage index also selects Model/LOCAL%02d.MRG
+                                                           (model_load_scene) */
+    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* time-of-day presets (day, evening, night) read by
+                                                           map_env_unpack */
 } StageDef;                                             /* size 0x7A0 */
 GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
 #define STAGE_DEF_COUNT 27
 
 /*
- * Behind the 27 stage records the table holds three more records of 0x750 bytes (0x15F0 bytes, up to the monster table at
- * 0x80175540) with the same shape but 24 byte placements: every placement is the unused default (MODEL_ID_NONE, flags 7,
- * -1, -1) and every environment is empty. stage_def_get accepts ids up to 29, so ids 27 to 29 land inside this block with
- * the StageDef stride (27 at the start of blank[0], 28 at blank[1] + 0x50, 29 at blank[2] + 0xA0) and are read with the
- * StageDef layout; nothing reads the block by its own layout (handbook 4.6, "The empty ids").
+ * Behind the 27 stage records the table holds three more records of 0x750 bytes (0x15F0 bytes, up to the monster table
+ * at 0x80175540) with the same shape but 24 byte placements: every placement is the unused default (MODEL_ID_NONE,
+ * flags 7, -1, -1) and every environment is empty. stage_def_get accepts ids up to 29, so ids 27 to 29 land inside this
+ * block with the StageDef stride (27 at the start of blank[0], 28 at blank[1] + 0x50, 29 at blank[2] + 0xA0) and are
+ * read with the StageDef layout; nothing reads the block by its own layout (handbook 4.6, "The empty ids").
  */
 typedef struct BlankPlacement {
     /* 0x00 */ u16 model_id;
@@ -169,12 +177,16 @@ GAME_STATIC_ASSERT(assert_sizeof_StageTable, sizeof(StageTable) == 0xE3D0);
 
 /* Static table of battle arenas, 20 entries at 0x8015B230 (.rodata, 0x990 bytes each); arena_def_get(arena). */
 typedef struct ArenaDef {
-    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG (model_load_scene) */
-    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* lights (light_set_spot_attn..light_remove) and fog (fog_set) of the three stories */
-    /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2), battle_cam_place */
+    /* 0x000 */ ModelPlacement place[MODEL_PLACEMENTS]; /* the arena index also selects Model/BATTLE%02d.MRG
+                                                           (model_load_scene) */
+    /* 0x230 */ SceneEnv env[SCENE_STORIES];            /* lights (light_set_spot_attn..light_remove) and fog (fog_set)
+                                                           of the three stories */
+    /* 0x7A0 */ Vec cam_pos_a[10][3];   /* battle camera eye positions per cursor 0 position (0..9) and row (0..2),
+                                           battle_cam_place */
     /* 0x908 */ Vec cam_pos_b[5];       /* eye positions of cursor 1 */
     /* 0x944 */ Vec cam_pos_c[5];       /* eye positions of cursor 2 */
-    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row (battle_cam_cursor_step, row 0..2 of BattleState.cam_pos_idx[]) */
+    /* 0x980 */ u16 cursor_mask[3];     /* battle camera: bit n set = position n (0..9) is allowed for the cursor row
+                                           (battle_cam_cursor_step, row 0..2 of BattleState.cam_pos_idx[]) */
     /* 0x986 */ u16 cursor_mask_b;      /* allowed positions 0..4 of the second cursor */
     /* 0x988 */ u16 cursor_mask_c;      /* allowed positions 0..4 of the third cursor */
     /* 0x98A */ u16 pad98A;

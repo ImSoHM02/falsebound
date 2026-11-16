@@ -34,7 +34,8 @@ int movie_decode_video(void* data);
 uintptr_t port_AIGetDMAStartPtr(void); /* PC build: host pointer of the audio DMA buffer */
 #endif
 
-/* [0]: the player is up (movie_init set it, movie_shutdown clears it). The object is eight bytes: the next unit's .bss starts 8-aligned. */
+/* [0]: the player is up (movie_init set it, movie_shutdown clears it). The object is eight bytes: the next unit's .bss
+   starts 8-aligned. */
 s32 movie_active[2];
 
 extern u16 movie_volume_table[128];
@@ -64,7 +65,8 @@ void movie_fill_s16(s16* dst, s16 value, u32 count)
     }
 }
 
-/* Brings the movie player up: THPInit, the AI DMA hook and the player thread. Mode 0 drives its own audio DMA, 1 and 2 mix with the sound driver. Returns 0 on failure. */
+/* Brings the movie player up: THPInit, the AI DMA hook and the player thread. Mode 0 drives its own audio DMA, 1 and 2
+   mix with the sound driver. Returns 0 on failure. */
 int movie_init(int mode)
 {
     MoviePlayer* p = MOVIE();
@@ -104,7 +106,8 @@ int movie_init(int mode)
     return 1;
 }
 
-/* AI DMA callback: queues the next audio buffer and mixes the movie's audio into it (in modes 1 and 2 over the sound driver's output). */
+/* AI DMA callback: queues the next audio buffer and mixes the movie's audio into it (in modes 1 and 2 over the sound
+   driver's output). */
 void movie_ai_dma_cb(void)
 {
     MoviePlayer* p = MOVIE();
@@ -237,7 +240,8 @@ void movie_mix_audio(s16* dst, s16* src, u32 n)
     }
 }
 
-/* Shuts the player down: restores the driver's DMA callback, cancels the thread and disables the locked cache. Returns 0 when it was not up. */
+/* Shuts the player down: restores the driver's DMA callback, cancels the thread and disables the locked cache. Returns
+   0 when it was not up. */
 int movie_shutdown(void)
 {
     MoviePlayer* p = MOVIE();
@@ -266,7 +270,8 @@ int movie_open(int index, int loop)
     return movie_open_path(movie_names[index], loop);
 }
 
-/* Opens a THP file by DVD path. Returns 0 when the path does not resolve; the player thread then runs through the open stages. */
+/* Opens a THP file by DVD path. Returns 0 when the path does not resolve; the player thread then runs through the open
+   stages. */
 int movie_open_path(char* path, int loop)
 {
     MoviePlayer* p = MOVIE();
@@ -325,7 +330,8 @@ int movie_wake_thread(void)
     return 1;
 }
 
-/* One step of the opening state machine: wait for the disc, read and check the header, set up the buffers, then prefetch the first frames. Returns 0 when it should step again. */
+/* One step of the opening state machine: wait for the disc, read and check the header, set up the buffers, then
+   prefetch the first frames. Returns 0 when it should step again. */
 int movie_player_step(void)
 {
     MoviePlayer* p = MOVIE();
@@ -658,7 +664,8 @@ int movie_set_volume(int fade, f32 volume)
     return 1;
 }
 
-/* Per logic tick: decodes the next frame of the ring (video, and audio when its ring has room) and queues the next read. Returns 1 when a frame was consumed. */
+/* Per logic tick: decodes the next frame of the ring (video, and audio when its ring has room) and queues the next
+   read. Returns 1 when a frame was consumed. */
 int movie_update(void)
 {
     MovieState* s = &MOVIE()->st;
@@ -779,7 +786,8 @@ int movie_get_frame_count(void)
     return p->st.hdr.num_frames;
 }
 
-/* Draws the current frame as a quad at (x, y, z) of size w by h with the YUV to RGB TEV. Returns 0 unless a frame was decoded. */
+/* Draws the current frame as a quad at (x, y, z) of size w by h with the YUV to RGB TEV. Returns 0 unless a frame was
+   decoded. */
 int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
 {
     MovieState* s = &MOVIE()->st;
@@ -909,7 +917,8 @@ int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h)
     return 1;
 }
 
-/* Draws the current frame over the whole screen and copies the EFB into texture slot `slot`. Returns 0 when there is nothing to draw. */
+/* Draws the current frame over the whole screen and copies the EFB into texture slot `slot`. Returns 0 when there is
+   nothing to draw. */
 int movie_draw(s32 slot)
 {
     /* Matching shape: docs/hard-functions.md, movie_draw. */

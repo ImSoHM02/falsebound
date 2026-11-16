@@ -139,7 +139,8 @@ void* game_alloc(s32 size)
     return ptr;
 }
 
-/* Reserves the game's fixed 0xD38000-byte region at the start of the arena (game_arena_base) and moves the arena past it. */
+/* Reserves the game's fixed 0xD38000-byte region at the start of the arena (game_arena_base) and moves the arena past
+   it. */
 void game_arena_reserve(void)
 {
     u8* base = (u8*) OSRoundUp32B(OSGetArenaLo());

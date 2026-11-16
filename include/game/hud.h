@@ -72,7 +72,8 @@ typedef struct HudQuad4 {
 } ATTRIBUTE_ALIGN(8) HudQuad4; /* size 0x70 */
 GAME_STATIC_ASSERT(assert_sizeof_HudQuad4, sizeof(HudQuad4) == 0x70);
 
-/* Textured quad of two vertices (flags low nibble 7, vtx_prog 0x9D9DB), the sprite prim of hud_draw_sprite; size 0x48 like DrawQuad. */
+/* Textured quad of two vertices (flags low nibble 7, vtx_prog 0x9D9DB), the sprite prim of hud_draw_sprite; size 0x48
+   like DrawQuad. */
 typedef struct HudQuad2 {
     /* 0x00 */ u32 tag : 8;     /* 0x48 */
     /* 0x00 */ u32 layers : 2;  /* 1 */
@@ -183,9 +184,9 @@ typedef struct HudQuadCT {
 GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
 
 /*
- * An ArmySlot seen from the start of monster i (ArmySlot + i * sizeof(ArmySlotMonster)): the status pages index the three
- * monsters this way. ArmySlot and ArmySlotMonster hold pointers, so on x64 the stride is 0x2C and m sits at 0x18, never at a
- * literal 0x24 / 0x10 (the GameCube values, which is what the sizes below give there).
+ * An ArmySlot seen from the start of monster i (ArmySlot + i * sizeof(ArmySlotMonster)): the status pages index the
+ * three monsters this way. ArmySlot and ArmySlotMonster hold pointers, so on x64 the stride is 0x2C and m sits at 0x18,
+ * never at a literal 0x24 / 0x10 (the GameCube values, which is what the sizes below give there).
  */
 typedef struct HudMonView {
     /* 0x00 */ u8 pad0[GAME_OFFSETOF(ArmySlot, monster)];

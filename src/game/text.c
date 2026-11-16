@@ -31,7 +31,8 @@ static const u8 sjis_ascii[] =
 static const GXColor col_c0 = { 0x80, 0x80, 0x80, 0x80 };
 static const u8 zeros_c4[0x80] = { 0 };
 
-/* Sets up the text layer: depth of camera 0, a 640 by 480 screen and the newline and space codes from messages 0 and 1. Returns 0. */
+/* Sets up the text layer: depth of camera 0, a 640 by 480 screen and the newline and space codes from messages 0 and 1.
+   Returns 0. */
 int text_init(void)
 {
     text_set_depth(0);
@@ -162,7 +163,8 @@ int text_draw_codes(GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx,
     return text_draw_codes_layer(0, color, count, codes, x, y, sx, sy, spacing);
 }
 
-/* Draws count glyph codes at (x, y) in screen pixels; negative sx and sy take the natural size, and spacing is taken off every advance. Returns 0 when there is nothing to draw. */
+/* Draws count glyph codes at (x, y) in screen pixels; negative sx and sy take the natural size, and spacing is taken
+   off every advance. Returns 0 when there is nothing to draw. */
 int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 x, f32 y, f32 sx, f32 sy, f32 spacing)
 {
     TextState* ts = &text_state;
@@ -250,7 +252,8 @@ int text_draw_codes_layer(int layer, GXColor* color, int count, u16* codes, f32 
     return 1;
 }
 
-/* Measures count glyph codes into *w and *h with the same size rules as the draw. Returns 0 when there is nothing to measure. */
+/* Measures count glyph codes into *w and *h with the same size rules as the draw. Returns 0 when there is nothing to
+   measure. */
 int text_measure(int count, u16* codes, f32* w, f32* h, f32 sx, f32 sy, f32 spacing)
 {
     int gw;
@@ -367,7 +370,8 @@ int text_expand_node(u16* node, int max, int* count, u16* out)
     return used;
 }
 
-/* printf to the screen: formats into glyph codes and draws them in white with the given alpha. Returns 0 for a NULL format. */
+/* printf to the screen: formats into glyph codes and draws them in white with the given alpha. Returns 0 for a NULL
+   format. */
 int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
 {
     char buf[0x100];
@@ -382,7 +386,8 @@ int text_printf(u8 alpha, int style, const char* fmt, f32 x, f32 y, ...)
     return text_draw_codes_alpha_at(alpha, text_format_codes(0x100, codes, style, buf), codes, x, y);
 }
 
-/* printf into glyph codes. ASCII and Shift-JIS convert to the font's glyphs; style 0 uses the half-width glyphs. Returns the number of codes. */
+/* printf into glyph codes. ASCII and Shift-JIS convert to the font's glyphs; style 0 uses the half-width glyphs.
+   Returns the number of codes. */
 int text_format_codes(int max, u16* out, int style, const char* fmt, ...)
 {
     int base_a = (text_bank[text_msg_index[2]] & 0x1FFF) | 0x2000;

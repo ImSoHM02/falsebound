@@ -47,11 +47,13 @@
  */
 #define MOVIE_STAGE_IDLE 0     /* nothing open, or stopped for good (movie_stop on a stopped movie) */
 #define MOVIE_STAGE_STOPPED 1  /* open but stopped (movie_stop while playing); the title polls it */
-#define MOVIE_STAGE_OPEN 2     /* just opened: wait until no stream request is pending, then read the 0x30 byte header */
+/* just opened: wait until no stream request is pending, then read the 0x30 byte header */
+#define MOVIE_STAGE_OPEN 2
 #define MOVIE_STAGE_HEADER 3   /* header read queued */
 #define MOVIE_STAGE_COMP 5     /* header in: check "THP" and version 1.0, queue the component table */
 #define MOVIE_STAGE_INFO 7     /* queue one read per component (video 8 bytes, audio 12 bytes) */
-#define MOVIE_STAGE_REWIND 9   /* movie_restart from a playing or stopped movie: wait for the stream requests, then rebuild the ring */
+/* movie_restart from a playing or stopped movie: wait for the stream requests, then rebuild the ring */
+#define MOVIE_STAGE_REWIND 9
 #define MOVIE_STAGE_BUFFER 10  /* carve the frame/audio buffers out of the arena and queue the first 20 frame reads */
 #define MOVIE_STAGE_PRELOAD 11 /* prefetch of the first 20 frames in flight */
 #define MOVIE_STAGE_PLAYING 12 /* movie_update decodes one frame per call */
@@ -72,7 +74,8 @@ typedef struct MovieHeader {
     /* 0x2C */ u32 last_frame_offset;
 } MovieHeader;
 
-/* Component table at THP header.component_offset: how many components a frame holds and what each is (0 video, 1 audio). */
+/* Component table at THP header.component_offset: how many components a frame holds and what each is (0 video, 1
+   audio). */
 typedef struct MovieCompInfo {
     /* 0x00 */ u32 num_components;
     /* 0x04 */ u8 frame_comp[16];
@@ -145,7 +148,8 @@ typedef struct MovieState {
 } MovieState; /* size 0x24C */
 
 typedef struct MoviePlayer {
-    /* 0x0000 */ u8 scratch[0x40];   /* DMA aligned landing area of the header reads (copied to the state by movie_on_header_read) */
+    /* 0x0000 */ u8 scratch[0x40];   /* DMA aligned landing area of the header reads (copied to the state by
+                                        movie_on_header_read) */
     /* 0x0040 */ s16 dma[2][0x140];  /* the two AI DMA buffers, 160 stereo samples each */
     /* 0x0540 */ MovieState st;
     /* 0x078C */ u8 pad_78C[4];
@@ -159,35 +163,44 @@ typedef struct MoviePlayer {
     /* 0x2AAE */ u8 pad_2AAE[2];
 } MoviePlayer; /* size 0x2AB0 */
 
-/* 0x800CAF74: draws the current frame over the whole 640x480 screen (movie_draw_frame at (-320, -240, 633)) and copies the EFB into texture slot `slot`; 0 when there is nothing to draw. */
+/* 0x800CAF74: draws the current frame over the whole 640x480 screen (movie_draw_frame at (-320, -240, 633)) and copies
+   the EFB into texture slot `slot`; 0 when there is nothing to draw. */
 int movie_draw(s32 slot);
-/* 0x800CB014: draws the current frame as a quad at (x, y, z) of size w x h (2D layer coordinates, y down) with the 4 stage YUV to RGB TEV; 0 unless the movie is playing and a frame was decoded. */
+/* 0x800CB014: draws the current frame as a quad at (x, y, z) of size w x h (2D layer coordinates, y down) with the 4
+   stage YUV to RGB TEV; 0 unless the movie is playing and a frame was decoded. */
 int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h);
 /* 0x800CB6F4: number of frames of the open movie, -1 until the header is read. */
 int movie_get_frame_count(void);
 /* 0x800CB738: number of the frame in the planes (the one that is drawn), -1 unless playing. */
 int movie_get_cur_frame(void);
-/* 0x800CB8A4: per logic tick: decodes the next frame of the ring (video, and the audio into the audio ring when it has room) and queues the next read; 1 when a frame was consumed. While the movie is still opening it wakes the player thread instead and returns 0. */
+/* 0x800CB8A4: per logic tick: decodes the next frame of the ring (video, and the audio into the audio ring when it has
+   room) and queues the next read; 1 when a frame was consumed. While the movie is still opening it wakes the player
+   thread instead and returns 0. */
 int movie_update(void);
-/* 0x800CBA78: sets the volume (0..127) with a linear fade over `fade` milliseconds (fade * 32 samples at 32 kHz; 0 = at once); 0 if there is no audio. */
+/* 0x800CBA78: sets the volume (0..127) with a linear fade over `fade` milliseconds (fade * 32 samples at 32 kHz; 0 = at
+   once); 0 if there is no audio. */
 int movie_set_volume(int fade, f32 volume);
 /* 0x800CBBD8: turns the movie audio output on or off (it is off after open); only while playing. */
 int movie_set_audio_on(int on);
 /* 0x800CBC88: pauses (1) or resumes (0) decode and audio. */
 int movie_set_paused(int pause);
-/* 0x800CBD28: restarts the movie: from playing or stopped it rebuilds the ring and prefetches from frame 0, from any other state it goes back to re-reading the header. */
+/* 0x800CBD28: restarts the movie: from playing or stopped it rebuilds the ring and prefetches from frame 0, from any
+   other state it goes back to re-reading the header. */
 int movie_restart(void);
 /* 0x800CBD9C: stops: playing becomes stopped (stage 1), an opening movie goes idle. */
 int movie_stop(void);
 /* 0x800CC590: wakes the player thread (no-op from the thread itself, when the player is down or in error). */
 int movie_wake_thread(void);
-/* 0x800CC64C: opens a THP file by DVD path; 0 if the path does not resolve. The movie then runs through its open states on the player thread. */
+/* 0x800CC64C: opens a THP file by DVD path; 0 if the path does not resolve. The movie then runs through its open states
+   on the player thread. */
 int movie_open_path(char* path, int loop);
 /* 0x800CC74C: opens movie `index` of the table of file names (only 0, "Movie/fka_opmv.thp"). */
 int movie_open(int index, int loop);
-/* 0x800CC794: shuts the player down (restores the sound driver's DMA callback, cancels the thread, disables the locked cache); 0 if it was not up. */
+/* 0x800CC794: shuts the player down (restores the sound driver's DMA callback, cancels the thread, disables the locked
+   cache); 0 if it was not up. */
 int movie_shutdown(void);
-/* 0x800CCD4C: brings the player up (THPInit, AI DMA hook, thread); mode 0 own DMA, 1 and 2 mix with the sound driver; 0 on failure. */
+/* 0x800CCD4C: brings the player up (THPInit, AI DMA hook, thread); mode 0 own DMA, 1 and 2 mix with the sound driver; 0
+   on failure. */
 int movie_init(int mode);
 
 #endif /* GAME_THP_H */

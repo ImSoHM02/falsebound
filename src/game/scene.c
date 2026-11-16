@@ -274,7 +274,8 @@ void dbg_format_value(int index, int size, char* buf)
     }
 }
 
-/* Update of scenes -1 and -2: the debug menu's input, and the hand-over to the requested scene once the fade is done. */
+/* Update of scenes -1 and -2: the debug menu's input, and the hand-over to the requested scene once the fade is
+   done. */
 void scene_neg_update(void)
 {
     GameSysState* s = &g_sys;
@@ -699,7 +700,8 @@ void frame_end_xfb(void)
     HSD_VIFinishXFBCopy();
 }
 
-/* Waits until at least min_retraces retraces passed since `start` (with SYSFLAG_LOCKSTEP, a multiple of it). Returns how many passed. */
+/* Waits until at least min_retraces retraces passed since `start` (with SYSFLAG_LOCKSTEP, a multiple of it). Returns
+   how many passed. */
 u32 vi_wait_frame(u32 start)
 {
     u32 elapsed;
@@ -1050,7 +1052,8 @@ void scene_request_pop(void)
     }
 }
 
-/* Switches scenes; op is the change of stack depth (1 push, 0 replace, -1 pop). Runs the old scene's exit, the common reset and the new scene's enter; the stored level arguments skip the exit or the enter in some push and pop cases. */
+/* Switches scenes; op is the change of stack depth (1 push, 0 replace, -1 pop). Runs the old scene's exit, the common
+   reset and the new scene's enter; the stored level arguments skip the exit or the enter in some push and pop cases. */
 void scene_switch(int scene, int op)
 {
     GameSysState* s = &g_sys;
@@ -1202,7 +1205,8 @@ void scene_enter(int scene)
     }
 }
 
-/* Loads a scene's asset groups; only the map (scene 6) has any: its picture groups and the portraits and pictures of both sides' armies. */
+/* Loads a scene's asset groups; only the map (scene 6) has any: its picture groups and the portraits and pictures of
+   both sides' armies. */
 void scene_register_assets(int scene)
 {
     int i;

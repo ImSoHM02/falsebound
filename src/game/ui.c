@@ -14,11 +14,11 @@
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
 /*
- * text_draw_codes (text.c) takes the colour, the code count and the codes first, but ui_text_block_draw's calls evaluate every float
- * argument before the count (the count is loaded right before the call), so the console build sees it with the floats
- * first (the same argument registers either way) and the calls are written TEXT_CODES(color, x, y, sx, sy,
- * spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's order.
- * ui_text_block_draw is the only caller in this unit.
+ * text_draw_codes (text.c) takes the colour, the code count and the codes first, but ui_text_block_draw's calls
+ * evaluate every float argument before the count (the count is loaded right before the call), so the console build sees
+ * it with the floats first (the same argument registers either way) and the calls are written TEXT_CODES(color, x, y,
+ * sx, sy, spacing, count, codes); the PC build uses text.h and TEXT_CODES puts the arguments back in the definition's
+ * order. ui_text_block_draw is the only caller in this unit.
  */
 #ifdef TARGET_PC
 #include <game/text.h>
@@ -32,10 +32,10 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
 #endif
 #include <game/math.h>
 /*
- * ui_draw_frame (defined below) takes the style and the colour first, but ui_text_block_draw's calls evaluate every float
- * argument before the colour pointer, so the console build defines and calls it with the colour last (the same
- * argument registers either way, so other units' int-first declaration still fits the calling convention). The calls are written
- * FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
+ * ui_draw_frame (defined below) takes the style and the colour first, but ui_text_block_draw's calls evaluate every
+ * float argument before the colour pointer, so the console build defines and calls it with the colour last (the same
+ * argument registers either way, so other units' int-first declaration still fits the calling convention). The calls
+ * are written FRAME_BOX(style, color, x, y, w, h); the PC build keeps the header's order.
  */
 #ifdef TARGET_PC
 #include <game/ui.h>
@@ -49,9 +49,10 @@ void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
 #endif
 
 /*
- * Palette entries (RGB5A3 halfwords) inside a TPL's palette data. On the console a halfword store is the data's own byte order;
- * the PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these four functions
- * store and read the entries as big-endian halfwords there (the console expansion is the plain store and load).
+ * Palette entries (RGB5A3 halfwords) inside a TPL's palette data. On the console a halfword store is the data's own
+ * byte order; the PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these
+ * four functions store and read the entries as big-endian halfwords there (the console expansion is the plain store and
+ * load).
  */
 #ifdef TARGET_PC
 #define PAL_ENTRY(v) ((u16) (((u16) (v) >> 8) | ((u16) (v) << 8)))
@@ -487,7 +488,8 @@ int ui_cells_draw_layer(int flags, int layer, GXColor* color, int count, u8* cel
     return 1;
 }
 
-/* Formats (fmt, ...) into cells of the icon font. Bit 0x8000 of flags selects the second digit row. Returns the cell count. */
+/* Formats (fmt, ...) into cells of the icon font. Bit 0x8000 of flags selects the second digit row. Returns the cell
+   count. */
 int ui_cells_format(int flags, int max, u8* out, const char* fmt, ...)
 {
     int base = 210;
@@ -597,7 +599,8 @@ void ui_draw_icon_layer(int icon, int layer, GXColor* color, f32 x, f32 y, f32 s
     ui_draw_icon_rot(icon, layer, color, x, y, sx, sy, 0.0f);
 }
 
-/* Draws icon 0..0x4C of the icon atlas centred at (x, y), scaled by sx and sy (negative: natural size) and turned by rot radians. */
+/* Draws icon 0..0x4C of the icon atlas centred at (x, y), scaled by sx and sy (negative: natural size) and turned by
+   rot radians. */
 int ui_draw_icon_rot(int icon, int layer, GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 rot)
 {
     static const u8 icon_cells[0x4D][4] = {
@@ -747,7 +750,8 @@ void ui_draw_clock_alpha(u32 secs, int x, int y, int alpha)
     ui_draw_clock(secs, x, y, &color);
 }
 
-/* Draws an analog clock of secs (modulo 12 hours) with hour and minute hands, centred at (x, y). Returns 0 when an image is missing. */
+/* Draws an analog clock of secs (modulo 12 hours) with hour and minute hands, centred at (x, y). Returns 0 when an
+   image is missing. */
 int ui_draw_clock(u32 secs, int x, int y, GXColor* color)
 {
     HudQuad4Prim p;
@@ -935,7 +939,8 @@ void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int st
 }
 
 #ifdef TARGET_PC
-/* PC build: prompt rows of the text block, for the mouse: row `slot` of page k (0 = page_a) was laid out with its frame at (x, y), width w (pixels), icon style, lit and alpha. */
+/* PC build: prompt rows of the text block, for the mouse: row `slot` of page k (0 = page_a) was laid out with its frame
+   at (x, y), width w (pixels), icon style, lit and alpha. */
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
 
 #endif
@@ -1111,7 +1116,8 @@ void ui_box_queue_now(int group, int x0, int y0, int w0, int h0, int x1, int y1,
     ui_box_queue(0, group, x0, y0, w0, h0, x1, y1, w1, h1, color);
 }
 
-/* Queues a box that moves from one rectangle to another; with now 0 and equal rectangles it is drawn at once. Returns 0 when all 32 entries are in use. */
+/* Queues a box that moves from one rectangle to another; with now 0 and equal rectangles it is drawn at once. Returns 0
+   when all 32 entries are in use. */
 int ui_box_queue(int now, int group, int x0, int y0, int w0, int h0, int x1, int y1, int w1, int h1, u32 color)
 {
     SelRect* r;

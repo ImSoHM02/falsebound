@@ -14,7 +14,8 @@ int fog_disable(void)
     return 1;
 }
 
-/* Applies the current fog to the current camera, refreshing its screen-space adjustment from the GX projection. Returns 0 when there is no fog. */
+/* Applies the current fog to the current camera, refreshing its screen-space adjustment from the GX projection. Returns
+   0 when there is no fog. */
 int fog_apply(void)
 {
     if (game_fog.fog == NULL) {
@@ -27,7 +28,9 @@ int fog_apply(void)
     return 1;
 }
 
-/* Replaces the current fog: type 0 off, 1..5 the GX fog types; start and end are the range in view space. A centre or width of 0 or more also captures the projection for a screen-space adjustment. Returns 0 for a bad type or a NULL colour. */
+/* Replaces the current fog: type 0 off, 1..5 the GX fog types; start and end are the range in view space. A centre or
+   width of 0 or more also captures the projection for a screen-space adjustment. Returns 0 for a bad type or a NULL
+   colour. */
 int fog_set(int type, GXColor* color, int center, int width, f32 start, f32 end)
 {
     GameFogState* f = &game_fog;

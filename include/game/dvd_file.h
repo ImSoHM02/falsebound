@@ -117,7 +117,8 @@ extern DvdLoader game_dvd;
 int dvd_file_exists(const char* path);
 /* 0x80091CA4: overlap-safe byte copy. */
 void dvd_memmove(u8* dst, u8* src, u32 n);
-/* 0x80091DAC: first group slot in use whose id matches key (key < 0 matches any), compared on the category when by_category. */
+/* 0x80091DAC: first group slot in use whose id matches key (key < 0 matches any), compared on the category when
+   by_category. */
 DvdGroup* dvd_group_find(s32 key, int by_category);
 DvdGroup* dvd_group_find_id(s32 id);
 /* 0x80091EF8: DVDReadAsyncPrio callback. */
@@ -134,7 +135,8 @@ int dvd_loader_step(void);
 void* dvd_loader_thread(void* arg);
 /* 0x8009233C: wake the loader if it is idle, running and not paused. */
 int dvd_loader_wake(void);
-/* 0x800923C0: kicks the loader thread once per frame (OSResumeThread on the thread at 0x801B7540); returns whether it was runnable. */
+/* 0x800923C0: kicks the loader thread once per frame (OSResumeThread on the thread at 0x801B7540); returns whether it
+   was runnable. */
 int dvd_loader_tick(void);
 /* 0x80092404: pause (1) or resume (0) the loader; returns the previous state. */
 int dvd_loader_pause(int pause);
@@ -147,7 +149,8 @@ int dvd_any_pending(void);
 int dvd_request_free(DvdRequest* req);
 /* 0x8009262C: allocate a zeroed request at the tail of the list. */
 DvdRequest* dvd_request_alloc(void);
-/* 0x800926BC: normalise slashes (backslashes become '/', or the reverse when the path starts with a doubled separator). */
+/* 0x800926BC: normalise slashes (backslashes become '/', or the reverse when the path starts with a doubled
+   separator). */
 void dvd_path_normalize(char* path);
 /* 0x80092740: queue a request; returns it, or NULL when the loader is down or the arguments are bad. */
 DvdRequest* dvd_request_queue(s32 id, s32 priority, const char* path, void* dest, s32 size, s32 offset,

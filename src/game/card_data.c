@@ -14,8 +14,8 @@
 #include <game/scene.h>
 #include <sound/driver.h>
 
-/* HSD_Rand (sysdolphin/baselib/random.c): random.h is not included because it brings Runtime/platform.h, whose MIN, MAX and
-   ABS clash with this file's (its ABS tests x < 0 first). */
+/* HSD_Rand (sysdolphin/baselib/random.c): random.h is not included because it brings Runtime/platform.h, whose MIN, MAX
+   and ABS clash with this file's (its ABS tests x < 0 first). */
 s32 HSD_Rand(void);
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -875,7 +875,8 @@ int game_set_story_clear(u8 v)
     return 1;
 }
 
-/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in this file narrow it as the original does. */
+/* Declared int in the header (the callers in other units do not re-extend the byte); the (u8) casts at the two uses in
+   this file narrow it as the original does. */
 int game_get_story_clear(void)
 {
     return g_game.story_clear;

@@ -97,8 +97,8 @@ GAME_STATIC_ASSERT(assert_TitleState_state, GAME_OFFSETOF(TitleState, state) == 
 
 /*
  * The unit's other state is three words in .bss (statics in the unit): title_game_backup is the copy of the saved skill
- * cards made when a sub menu is opened (u8*, NULL = none), title_movie_ready is non-zero when the movie player is set up
- * (the opening movie exists) and title_demo_running is set once the demo battle was started from the attract mode.
+ * cards made when a sub menu is opened (u8*, NULL = none), title_movie_ready is non-zero when the movie player is set
+ * up (the opening movie exists) and title_demo_running is set once the demo battle was started from the attract mode.
  * title_state is the TitleState.
  */
 
@@ -136,16 +136,16 @@ typedef struct DrawQuadLayered {
 } ATTRIBUTE_ALIGN(8) DrawQuadLayered; /* size 0x90 */
 
 /*
- * Struct parameters are passed by value (the EABI passes them by reference to a caller-made copy, which is why every call
- * site has its own stack slot for them).
- * 0x800CCF1C: draws image `base` of the title asset (kind 0, sub 5) as a rectangle and blends image `top` over it
- * with the TEV inputs `tev`; the second image's texture coordinates follow the screen position and are shifted
- * by (ox, oy). Position and size are screen pixels; a negative w / h / sx0 / sy0 / sx1 / sy1 selects the natural
- * values (the image size). Does nothing when an image is missing.
+ * Struct parameters are passed by value (the EABI passes them by reference to a caller-made copy, which is why every
+ * call site has its own stack slot for them). 0x800CCF1C: draws image `base` of the title asset (kind 0, sub 5) as a
+ * rectangle and blends image `top` over it with the TEV inputs `tev`; the second image's texture coordinates follow the
+ * screen position and are shifted by (ox, oy). Position and size are screen pixels; a negative w / h / sx0 / sy0 / sx1
+ * / sy1 selects the natural values (the image size). Does nothing when an image is missing.
  */
 void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1,
                  f32 sy1, f32 ox, f32 oy);
-/* 0x800CD2D4: draws image `index` (kind 0, sub 5) at (x, y), size (w, h) from the source rectangle (sx0, sy0)-(sx1, sy1); returns 0 when the image is missing. */
+/* 0x800CD2D4: draws image `index` (kind 0, sub 5) at (x, y), size (w, h) from the source rectangle (sx0, sy0)-(sx1,
+   sy1); returns 0 when the image is missing. */
 int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1, f32 sy1);
 /* 0x800CD5C8: fills the rectangle (x, y, w, h) with an RGBA colour. Returns 1. */
 int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h);

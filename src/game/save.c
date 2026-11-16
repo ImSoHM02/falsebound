@@ -21,8 +21,9 @@
 
 void save_on_icon_loaded(DvdRequest* req, int ok);
 #ifdef TARGET_PC
-/* PC build, PC-native saves: the key table of new monsters goes into the image before the checksum; a load checks
- * the image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what save_checksum would. */
+/* PC build, PC-native saves: the key table of new monsters goes into the image before the checksum; a load checks the
+ * image, converts a version 1 file of earlier PC builds and finds the new monsters again by key. Returns what
+ * save_checksum would. */
 void port_save_image_out(u8* data, u32 size);
 int port_save_image_in(SaveCtx* ctx, u8* header, u8* data);
 #endif
@@ -48,7 +49,8 @@ int save_is_busy(void)
     return ctx->writing;
 }
 
-/* Draws the message window of the running card screen: the text, the two choice buttons or the single OK button, the dashed cursor and the blinking arrow. */
+/* Draws the message window of the running card screen: the text, the two choice buttons or the single OK button, the
+   dashed cursor and the blinking arrow. */
 void save_msg_draw(void)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -226,7 +228,8 @@ int save_checksum(SaveCtx* ctx)
     return (u16)(sum ^ SAVEFILE_CHECKSUM_KEY) == old;
 }
 
-/* Builds the file image (comments, the story's banner and icons, header, payload) and writes it with its card status. Steps once per frame: 0 pending, 1 saved, 2 failed. */
+/* Builds the file image (comments, the story's banner and icons, header, payload) and writes it with its card status.
+   Steps once per frame: 0 pending, 1 saved, 2 failed. */
 int save_write(SaveCtx* ctx)
 {
     int ret = SAVE_PENDING;
@@ -437,7 +440,8 @@ int save_write(SaveCtx* ctx)
     return ret;
 }
 
-/* DVD callback of the banner and icon file: moves save_write on to its card step, or back to the request on a failed load. */
+/* DVD callback of the banner and icon file: moves save_write on to its card step, or back to the request on a failed
+   load. */
 void save_on_icon_loaded(DvdRequest* req, int ok)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -827,7 +831,8 @@ int save_card_open(SaveCtx* ctx)
     return ret;
 }
 
-/* Probes, mounts and checks the card again while a dialog shows. Sets retry to 1 when the card is gone and to 2 once one is back, which sends the flow back to its first mount. */
+/* Probes, mounts and checks the card again while a dialog shows. Sets retry to 1 when the card is gone and to 2 once
+   one is back, which sends the flow back to its first mount. */
 int save_card_mount(SaveCtx* ctx)
 {
     int ret = SAVE_PENDING;
@@ -1109,7 +1114,8 @@ int save_card_mount_first(SaveCtx* ctx)
     return ret;
 }
 
-/* Save screen. mode 0 leaves after an error or a cancel; modes 1 and 2 ask first whether to go on without saving (texts 0x650 and 0x649). */
+/* Save screen. mode 0 leaves after an error or a cancel; modes 1 and 2 ask first whether to go on without saving (texts
+   0x650 and 0x649). */
 int save_flow_save(int mode)
 {
     SaveCtx* ctx = save_get_ctx();
@@ -1761,7 +1767,8 @@ int save_flow_load(int unused)
     return ret;
 }
 
-/* Card check of NEW GAME: warns when a save file exists already, or asks whether to start anyway when the game cannot be saved. */
+/* Card check of NEW GAME: warns when a save file exists already, or asks whether to start anyway when the game cannot
+   be saved. */
 int save_flow_check(int unused)
 {
     SaveCtx* ctx = save_get_ctx();

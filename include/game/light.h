@@ -61,7 +61,8 @@ typedef struct GameLight {
     /* 0x64 */ HSD_LObj* lobj;
 } GameLight; /* size 0x68 */
 
-int light_shadow_drawn(void);              /* 1 when the last light_shadow_prepass pass rendered at least one shadow map */
+/* 1 when the last light_shadow_prepass pass rendered at least one shadow map */
+int light_shadow_drawn(void);
 int light_shadow_prepass(void);              /* render-to-texture pre-pass: shadow maps of all active lights */
 void light_set_shadow_blur(f32 strength);     /* shadow blur strength, clamped to [0, 10] */
 void light_set_shadow_blur_passes(int passes);       /* shadow blur passes, clamped to [0, 10] */
@@ -77,17 +78,26 @@ int light_set_interest(int slot, Vec3* interest);             /* slot types 5 an
 int light_set_position(int slot, Vec3* position);             /* slot types 2 and up */
 int light_set_color(int slot, GXColor* color);             /* any used slot */
 int light_set_flags(int slot, int flags);                  /* diffuse/specular/alpha flags */
-int light_restore(int slot, GameLight* src);             /* set a slot from a description, rebuilding it when the type changes */
+/* set a slot from a description, rebuilding it when the type changes */
+int light_restore(int slot, GameLight* src);
 GameLight* light_get(int slot);                      /* the slot when it is in use, else NULL */
 HSD_Shadow* light_shadow_create(int active, int frustum, u8* rgb, u16 width, u16 height); /* allocate a shadow map */
 HSD_Shadow* light_shadow_create_default(int active, int frustum, u8* rgb);                        /* same, 512 x 512 */
-int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn); /* type 6 */
-int light_set_spot(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot); /* type 5 */
-int light_set_point_attn(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn);                 /* type 4 */
-int light_set_point(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPointDesc* point);           /* type 3 */
-int light_set_infinite(int slot, int flags, GXColor* color, Vec3* position);                                      /* type 2 */
-int light_set_ambient(int slot, int flags, GXColor* color);                                                      /* type 1 */
-int light_remove(int slot);                                                                                 /* type 0: remove */
-int light_init(void);                                                                                     /* init the slots */
+/* type 6 */
+int light_set_spot_attn(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightAttn* attn);
+/* type 5 */
+int light_set_spot(int slot, int flags, GXColor* color, Vec3* position, Vec3* interest, HSD_LightSpotDesc* spot);
+/* type 4 */
+int light_set_point_attn(int slot, int flags, GXColor* color, Vec3* position, HSD_LightAttn* attn);
+/* type 3 */
+int light_set_point(int slot, int flags, GXColor* color, Vec3* position, HSD_LightPointDesc* point);
+/* type 2 */
+int light_set_infinite(int slot, int flags, GXColor* color, Vec3* position);
+/* type 1 */
+int light_set_ambient(int slot, int flags, GXColor* color);
+/* type 0: remove */
+int light_remove(int slot);
+/* init the slots */
+int light_init(void);
 
 #endif /* GAME_LIGHT_H */

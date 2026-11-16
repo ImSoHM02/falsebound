@@ -93,7 +93,8 @@ int effect_slot_result(int slot)
     return s->result;
 }
 
-/* Summary of the slots of (kind, id), negative matching any: bit 0 running, 1 waiting, 2 pause requested, 3 stop requested. */
+/* Summary of the slots of (kind, id), negative matching any: bit 0 running, 1 waiting, 2 pause requested, 3 stop
+   requested. */
 int effect_slots_status(int kind, int id)
 {
     EffectSlot* s = g_effect_modules.slots;
@@ -196,7 +197,8 @@ int effect_free_slots(int kind, int id)
     return freed;
 }
 
-/* Frees one slot: runs its end callback, and the module's epilog when it was the last user. Returns 1 when it was in use. */
+/* Frees one slot: runs its end callback, and the module's epilog when it was the last user. Returns 1 when it was in
+   use. */
 int effect_slot_free(int slot)
 {
     BOOL level;
@@ -229,7 +231,8 @@ int effect_slot_free(int slot)
     return 1;
 }
 
-/* Starts an effect of a loaded module in the last free slot. Returns the slot, or -1 when there is no module or free slot or the entry function finished at once. */
+/* Starts an effect of a loaded module in the last free slot. Returns the slot, or -1 when there is no module or free
+   slot or the entry function finished at once. */
 int effect_start(int kind, int id, int arg, s32 arg_b, s32 arg_c, EffectCallback on_end, void* user)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -368,7 +371,8 @@ void effect_module_read_done(DvdRequest* req, int ok)
     }
 }
 
-/* Loads module (kind, id) at a priority (negative or above 255 keeps the old one); force reloads it. Returns 1 when it is loaded or queued. */
+/* Loads module (kind, id) at a priority (negative or above 255 keeps the old one); force reloads it. Returns 1 when it
+   is loaded or queued. */
 int effect_module_load(int kind, int id, int priority, int force)
 {
     EffectModuleState* g = &g_effect_modules;
@@ -455,10 +459,10 @@ int effect_module_load(int kind, int id, int priority, int force)
 }
 
 /*
- * Placeholder for a function the linker stripped: the original unit's .rodata has the string "%sduel2.str" between the strings of effect_module_load and effect_module_set_dir.
- * Nothing in main.dol uses it and the file is not on the disc (a development-time loose file name
- * built like the loose-file path above), so the string needs a first user here to be placed.
- * Matching shape: docs/hard-functions.md, effect_module_dead_str.
+ * Placeholder for a function the linker stripped: the original unit's .rodata has the string "%sduel2.str" between the
+ * strings of effect_module_load and effect_module_set_dir. Nothing in main.dol uses it and the file is not on the disc
+ * (a development-time loose file name built like the loose-file path above), so the string needs a first user here to
+ * be placed. Matching shape: docs/hard-functions.md, effect_module_dead_str.
  */
 int effect_module_dead_str(char* buf)
 {

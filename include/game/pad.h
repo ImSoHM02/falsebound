@@ -13,7 +13,8 @@
 #define GAME_PAD_H
 
 #include <dolphin/types.h>
-#include <dolphin/pad.h> /* PAD_BUTTON_*, PAD_TRIGGER_*, PAD_STICK_*: the bits of the button words game_pad_query returns */
+/* PAD_BUTTON_*, PAD_TRIGGER_*, PAD_STICK_*: the bits of the button words game_pad_query returns */
+#include <dolphin/pad.h>
 #include <sysdolphin/baselib/controller.h>
 
 /* Number of controller ports the game reads. */
@@ -35,7 +36,8 @@
  */
 typedef struct GamePadState {
     /* 0x000 */ HSD_PadData queue[5];
-    /* 0x104 */ s32 stick_mode; /* 0 = untouched, 1 = widen the dead zone (see game_pad_adjust_sticks); set by game_pad_set_stick_mode */
+    /* 0x104 */ s32 stick_mode; /* 0 = untouched, 1 = widen the dead zone (see game_pad_adjust_sticks); set by
+                                   game_pad_set_stick_mode */
 } GamePadState;                 /* size 0x108 */
 
 extern GamePadState game_pad;
@@ -72,9 +74,11 @@ u32 game_pad_repeat(u8 port); /* repeat */
 u32 game_pad_trigger(u8 port); /* trigger */
 u32 game_pad_held(u8 port); /* button */
 
-int game_pad_set_stick_mode(s32 mode);                 /* set game_pad.stick_mode (0..2), returns 1, or 0 when out of range */
+/* set game_pad.stick_mode (0..2), returns 1, or 0 when out of range */
+int game_pad_set_stick_mode(s32 mode);
 void game_pad_adjust_sticks(void);                    /* clamp and adjust the sticks of all four ports */
-s32 game_pad_update(void);                     /* per-frame pad update: HSD_PadRenewStatus, game_pad_adjust_sticks, returns HSD_PadGetResetSwitch */
+/* per-frame pad update: HSD_PadRenewStatus, game_pad_adjust_sticks, returns HSD_PadGetResetSwitch */
+s32 game_pad_update(void);
 void game_pad_set_repeat(s32 start, s32 interval); /* set the repeat timing */
 void game_pad_set_repeat_raw(s32 start, s32 interval);
 void game_pad_init(void);                    /* pad init */

@@ -54,7 +54,8 @@ typedef struct TplImage {
     /* 0x00 */ u16 height;
     /* 0x02 */ u16 width;
     /* 0x04 */ u32 format;     /* GXTexFmt */
-    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(GXGetTexBufferSize(width, height, format, min_lod != max_lod, max_lod + 1)); /* pixel data, relocated by tpl_unpack */
+    /* pixel data, relocated by tpl_unpack */
+    /* 0x08 */ void* data DAT_BLOB DAT_COUNT(GXGetTexBufferSize(width, height, format, min_lod != max_lod, max_lod + 1));
     /* 0x0C */ u32 wrap_s;     /* GXTexWrapMode */
     /* 0x10 */ u32 wrap_t;
     /* 0x14 */ u32 min_filter; /* GXTexFilter */
@@ -111,7 +112,8 @@ typedef struct AssetEntry {
 
 /* The registry, one instance at 0x801B7478 (.bss, 0x28 bytes). */
 typedef struct AssetState {
-    /* 0x00 */ TplDescriptor* texmap[ASSET_TEXMAP_COUNT]; /* descriptor currently bound to each texture map, NULL = free */
+    /* 0x00 */ TplDescriptor* texmap[ASSET_TEXMAP_COUNT]; /* descriptor currently bound to each texture map, NULL =
+                                                             free */
     /* 0x20 */ AssetEntry* head;                           /* first registered asset */
     /* 0x24 */ u8 next_victim;                             /* round-robin replacement cursor of texmap */
 } AssetState;                                              /* size 0x28 */
@@ -133,7 +135,8 @@ typedef struct AssetLoadMode {
 
 extern AssetLoadMode asset_load_mode;
 
-/* Wrap and filter modes of a texture packed as four nibbles (two bytes), the optional override of asset_bind_texture. */
+/* Wrap and filter modes of a texture packed as four nibbles (two bytes), the optional override of
+   asset_bind_texture. */
 typedef struct AssetTexMode {
     /* 0x0 */ u8 wrap_s : 4;     /* GXTexWrapMode */
     /* 0x0 */ u8 wrap_t : 4;
@@ -176,7 +179,8 @@ int asset_release(u8 kind, AssetSub sub);
 /* 0x8008FDBC: relocates a freshly loaded TPL (offsets become pointers). Returns 0 when the magic is wrong. */
 int tpl_unpack(TplPalette* tpl);
 
-/* 0x8008FE98: load callback (DvdRequestCallback): binds the loaded TPL to the entry in req->user, drops the entry on failure. */
+/* 0x8008FE98: load callback (DvdRequestCallback): binds the loaded TPL to the entry in req->user, drops the entry on
+   failure. */
 void asset_on_loaded(DvdRequest* req, int ok);
 
 /*
@@ -198,7 +202,8 @@ int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32
  */
 s32 asset_load(u8 kind, AssetSub sub, int id);
 
-/* 0x80090654: load callback of the PICTURE archive (asset_load_picture_archive): registers its 178 images as ASSET_PICTURE subs 0..177. */
+/* 0x80090654: load callback of the PICTURE archive (asset_load_picture_archive): registers its 178 images as
+   ASSET_PICTURE subs 0..177. */
 void asset_on_picture_archive_loaded(DvdRequest* req, int ok);
 
 /*

@@ -89,14 +89,16 @@ typedef struct GameSysState {
     /* 0xC0 */ u8 frame_retraces;  /* retraces taken by the previous frame, >= min_retraces */
     /* 0xC1 */ u8 fade_state;      /* 0 idle, 2 fading out for a switch, 1 fading in */
     /* 0xC2 */ u8 debug_page;      /* debug menu page (selects 16 rows out of a 0x14 stride table) */
-    /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (save_msg_draw) is active; blocks soft reset */
+    /* 0xC3 */ u8 save_busy;       /* non-zero while the memory card screen (save_msg_draw) is active; blocks soft
+                                      reset */
     /* 0xC4 */ u8 fade_level;      /* 0..0x80, stepped by 8 per frame */
     /*
      * 0xC5: one byte of flags (SYSFLAG_* are the masks). Accessed as bit fields,
      * most significant bit first, so each flag is a separate
      * read-modify-write in the compiled code.
      */
-    /* 0xC5 */ u8 flag_unk80 : 1;       /* SYSFLAG_UNK80 0x80: set at boot, copied into flag_lockstep at the end of every frame (main) */
+    /* 0xC5 */ u8 flag_unk80 : 1;       /* SYSFLAG_UNK80 0x80: set at boot, copied into flag_lockstep at the end of
+                                           every frame (main) */
                u8 flag_lockstep : 1;    /* SYSFLAG_LOCKSTEP 0x40 */
                u8 flag_step : 1;        /* SYSFLAG_STEP 0x20 */
                u8 flag_disc_error : 1;  /* SYSFLAG_DISC_ERROR 0x10 */
@@ -104,7 +106,8 @@ typedef struct GameSysState {
                u8 flag_fatal_error : 1; /* SYSFLAG_FATAL_ERROR 0x04 */
                u8 flag_fade_enabled : 1;/* SYSFLAG_FADE_ENABLED 0x02 */
                u8 flag_fade_color : 1;  /* SYSFLAG_FADE_COLOR_BIT0 0x01 */
-    /* 0xC6 */ u8 started : 1;     /* the first scene has started; until then the first fade waits for frame_count >= 0x3C */
+    /* 0xC6 */ u8 started : 1;     /* the first scene has started; until then the first fade waits for frame_count >=
+                                      0x3C */
                u8 unk_C6 : 7;
     /* 0xC7 */ u8 unk_C7;
 } GameSysState;                    /* size 0xC8 */

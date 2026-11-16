@@ -68,7 +68,8 @@ f32 math_dead_b(u32 u, f32 depth)
     return depth + (f32) u;
 }
 
-/* Intersection of the line a to b with the plane, not clamped to the segment. Returns 0 when the line is parallel to it. */
+/* Intersection of the line a to b with the plane, not clamped to the segment. Returns 0 when the line is parallel to
+   it. */
 s32 math_plane_intersect_line(GamePlane* plane, Vec* a, Vec* b, Vec* out)
 {
     f32 num = -plane->d - (plane->normal.x * a->x + plane->normal.y * a->y + plane->normal.z * a->z);
@@ -168,7 +169,8 @@ f32 math_view_depth(MtxPtr view, Vec* v)
     return -p.z;
 }
 
-/* Turns a camera-space point into world space with the current camera's inverse view matrix. Returns 0 when out is NULL. */
+/* Turns a camera-space point into world space with the current camera's inverse view matrix. Returns 0 when out is
+   NULL. */
 s32 math_cam_to_world(Vec* out, f32 x, f32 y, f32 z)
 {
     Mtx m;
@@ -190,7 +192,8 @@ s32 math_image_plane_to_world(Vec* out, f32 x, f32 y)
     return math_cam_to_world(out, x, y, -633.0f);
 }
 
-/* Transforms count_m1 + 1 vertices of src through view into the position slots of prim. Returns whether their average depth is at least 0.1, which goes to *depth when given. */
+/* Transforms count_m1 + 1 vertices of src through view into the position slots of prim. Returns whether their average
+   depth is at least 0.1, which goes to *depth when given. */
 s32 math_prim_to_view(register Vec* src, register MtxPtr view, GfxPrim* prim, f32* depth)
 {
     register f32* out = (f32*) GFX_PRIM_DATA(prim);

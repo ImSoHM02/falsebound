@@ -80,7 +80,8 @@ int fade_set_auto_idle(int slot)
 /* Draws one full-screen rectangle in a colour and blend mode at the HUD depth of layer `priority`. */
 void fade_draw_rect(int blend, GXColor* color, u32 priority)
 {
-    const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the original does */
+    const f32* rect = (const f32*) fade_rect; /* the cast keeps the address in a register across the calls, as the
+                                                 original does */
     DrawRect r;
     f32 depth = cam_hud_depth(priority);
 
@@ -162,7 +163,8 @@ int fade_clear(int slot)
     return 1;
 }
 
-/* Starts a fade on an idle slot: mode 0 fades the alpha down, else up; speed 0 steps by the frame's retraces. A NULL colour is opaque black. Returns 0 when the slot is busy. */
+/* Starts a fade on an idle slot: mode 0 fades the alpha down, else up; speed 0 steps by the frame's retraces. A NULL
+   colour is opaque black. Returns 0 when the slot is busy. */
 int fade_start(int slot, int mode, int speed, int cur, int max, GXColor* color)
 {
     FadeSlot* f = &g_fade[slot];

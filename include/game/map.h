@@ -28,16 +28,18 @@
  */
 extern MapScene g_map;
 extern MapUnit g_map_units[3][MAP_UNITS_PER_SIDE]; /* [0] player units, [1] enemy units, [2] bases */
-/* Rows of the stage geometry table: the console's table has 25 (stages 0-24), and map_build_bases indexes it by the stage without a
- * bound (a stage above 24 reads past it). The PC build gives it a row for every stage id the rest of the code accepts (stage_def_get
- * 0-29); the extra rows start empty and the PC layer fills them. */
+/* Rows of the stage geometry table: the console's table has 25 (stages 0-24), and map_build_bases indexes it by the
+ * stage without a bound (a stage above 24 reads past it). The PC build gives it a row for every stage id the rest of
+ * the code accepts (stage_def_get 0-29); the extra rows start empty and the PC layer fills them. */
 #ifdef TARGET_PC
 #define MAP_STAGE_NODE_ROWS 30
 #else
 #define MAP_STAGE_NODE_ROWS 25
 #endif
-extern MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8]; /* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
-extern u8 map_radar_blink; /* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
+/* .data, 0x80181540: static stage geometry, 25 stages x 8 bases (0xC80 bytes) */
+extern MapStageNode map_stage_nodes[MAP_STAGE_NODE_ROWS][8];
+/* .data, 0x801821C0: blink alpha of the radar pointer (starts at 0x80, faded between 0x20 and 0x80) */
+extern u8 map_radar_blink;
 extern MapNodes g_map_nodes;
 extern MapFogState g_map_fog;         /* time-of-day environment, MapScene + 0x77C8 .. 0x7AAC (see map_types.h) */
 extern MapFogKey g_map_fog_keys[3];
@@ -50,17 +52,23 @@ extern MapPadSnap g_map_pad;
 /* Bits of MapUnit.flags. */
 #define MAPUNIT_ACTIVE 0       /* bit 0: out on the map */
 #define MAPUNIT_TARGET 1       /* bit 1: has a target (moving), player and enemy units alike */
-#define MAPUNIT_REAIM 2        /* bit 2 (0x4): turn toward the target again; set by every order and step, cleared by map_units_move */
-#define MAPUNIT_AT_BASE 3      /* bit 3 (0x8): reached a base (enter_node), waits for map_unit_arrive; such a unit can't be picked */
-#define MAPUNIT_DEFEATED 4     /* bit 4 (0x10): defeated (script condition 60); set when all three of its monsters are at 0 HP */
-#define MAPUNIT_PARKED 5       /* bit 5 (0x20): sent while garrisoned; queued_group/queued_index wait for map_unit_leave_base */
+/* bit 2 (0x4): turn toward the target again; set by every order and step, cleared by map_units_move */
+#define MAPUNIT_REAIM 2
+/* bit 3 (0x8): reached a base (enter_node), waits for map_unit_arrive; such a unit can't be picked */
+#define MAPUNIT_AT_BASE 3
+/* bit 4 (0x10): defeated (script condition 60); set when all three of its monsters are at 0 HP */
+#define MAPUNIT_DEFEATED 4
+/* bit 5 (0x20): sent while garrisoned; queued_group/queued_index wait for map_unit_leave_base */
+#define MAPUNIT_PARKED 5
 #define MAPUNIT_IN_QUEUE 9     /* bit 9 (0x200): in the selection panel's send queue (MapScene.sel_queue) */
 #define MAPUNIT_CURSOR 10      /* bit 10 (0x400): highlighted by the camera's unit cycle */
 #define MAPUNIT_HOVER 11       /* bit 11 (0x800): under the pointer (map_hover_update counts these) */
-#define MAPUNIT_HILITE_UP 12   /* bit 12 (0x1000): the hover highlight pulse is brightening (cleared at the top, set at the bottom) */
+/* bit 12 (0x1000): the hover highlight pulse is brightening (cleared at the top, set at the bottom) */
+#define MAPUNIT_HILITE_UP 12
 #define MAPUNIT_PUSHED 18      /* bit 18 (0x40000): the unit has a push-out target this frame */
 
-/* One entry of the work stack of the collision push-out (map_push_units_apart): which unit (side, index) is being pushed. 0xFF = empty. */
+/* One entry of the work stack of the collision push-out (map_push_units_apart): which unit (side, index) is being
+   pushed. 0xFF = empty. */
 typedef struct PushEntry {
     u8 side;
     u8 idx;
@@ -142,7 +150,9 @@ void map_draw_range_ring(void);
 int evt_is_running(void);
 int evt_stop(void);
 int evt_start(int index);
-u8 map_terrain_at(Vec* pos);    /* terrain id at the position, 0x63 = a wall cell (the grid clamps positions past its edge); stores the height in pos->y */
+/* terrain id at the position, 0x63 = a wall cell (the grid clamps positions past its edge); stores the height in
+   pos->y */
+u8 map_terrain_at(Vec* pos);
 s32 battle_side_set_army_slot(s32 side, s32 slot); /* defined in battle.c: 1 if set, 0 if out of range */
 s32 battle_intro_reset(s32 load);
 s32 battle_intro_update(void);

@@ -36,7 +36,8 @@ typedef struct GameCmdBuf {
 
 extern GameCmdBuf game_cmdbuf;
 
-void game_shutdown(void);              /* quiesce audio/video: stream volume 0, GXDrawDone, VISetBlack(1), wait a retrace */
+/* quiesce audio/video: stream volume 0, GXDrawDone, VISetBlack(1), wait a retrace */
+void game_shutdown(void);
 void game_init(void);                /* fn_8008F5FC: one-time game and HSD init, builds the first scene */
 void game_set_clear_color(GXColor* color);    /* set HSD_VIData.current.vi.clear_clr */
 void game_cmdbuf_set_cursor(u8* cursor);        /* game_cmdbuf.cursor = cursor (interrupts off) */

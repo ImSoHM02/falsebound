@@ -35,7 +35,8 @@ static s32 title_demo_running;
 static s32 title_movie_ready;
 static u8* title_game_backup;
 
-/* Enter handler of the title scene. arg < 0 comes back from a sub menu and restores the saved skill cards; an odd arg skips the jingle. */
+/* Enter handler of the title scene. arg < 0 comes back from a sub menu and restores the saved skill cards; an odd arg
+   skips the jingle. */
 void title_enter(int arg)
 {
     static const u16 title_models[3] = { 0x37B, 0x37A, 0x37C };
@@ -129,7 +130,8 @@ void title_setup_lights(void)
     }
 }
 
-/* Exit handler: frees the skill card backup unless the challenge menu (scene 2) comes next, stops the movie and empties the three title models. */
+/* Exit handler: frees the skill card backup unless the challenge menu (scene 2) comes next, stops the movie and empties
+   the three title models. */
 void title_exit(void)
 {
     int scene;
@@ -152,7 +154,8 @@ void title_exit(void)
     cam_stop_model_cam();
 }
 
-/* Update pass of the title scene: the attract movie, START skipping the logo, and the menu state machine (TitleStep). */
+/* Update pass of the title scene: the attract movie, START skipping the logo, and the menu state machine
+   (TitleStep). */
 void title_update(void)
 {
     TitleState* s = &title_state;
@@ -880,7 +883,8 @@ void title_draw_3d(void)
 {
 }
 
-/* HUD pass of the title scene: the movie, the logo layers, the menus and the fades, each drawn while its alpha level is non-zero. */
+/* HUD pass of the title scene: the movie, the logo layers, the menus and the fades, each drawn while its alpha level is
+   non-zero. */
 void title_draw_hud(void)
 {
     TitleState* s;

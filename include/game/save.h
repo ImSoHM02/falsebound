@@ -51,8 +51,9 @@ typedef struct PlayerData {
     /* 0xDD4 */ MarshalRec marshals[STORY_COUNT][MARSHAL_SLOTS];
     /* 0xEC4 */ Formation formation[MARSHAL_SLOTS];
 #ifdef TARGET_PC
-    /* PC save v2 and v3 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT, so a load can
-     * find each monster again when the mods change. Part of the saved payload, which ends at `slot`. */
+    /* PC save v2 and v3 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from
+     * MONSTER_COUNT, so a load can find each monster again when the mods change. Part of the saved payload, which ends
+     * at `slot`. */
     u8 mon_key[ROSTER_CAP - MONSTER_COUNT][8];
 #endif
     /* 0xEEC */ ArmySlot slot[ARMY_SLOTS];
@@ -101,7 +102,8 @@ typedef struct GameData {
     /* 0x260 */ PlayerData player;
     /* 0x154C */ OpponentData opponent;
     /* 0x2798 */ u8 terrain;         /* 0..7, set by the battle enter from the arena (game_set_terrain) */
-    /* 0x2799 */ u8 terrain_bonus;   /* bit 4 side, low nibble tier, bit 5 extra (game_set_terrain_bonus), read by stats_compute */
+    /* 0x2799 */ u8 terrain_bonus;   /* bit 4 side, low nibble tier, bit 5 extra (game_set_terrain_bonus), read by
+                                        stats_compute */
     /* 0x279A */ u8 unk279A[6];
 } GameData;                          /* size 0x27A0 */
 GAME_STATIC_ASSERT(assert_PlayerData_marshals, GAME_OFFSETOF(PlayerData, marshals) == 0xDD4);
@@ -155,7 +157,9 @@ typedef struct SaveFileHeader {
 #define SAVEFILE_DATA_OFFSET 0x4400
 #define SAVEFILE_CHECKSUM_KEY 0x4C6B
 #ifdef TARGET_PC
-#define SAVEFILE_VERSION 3 /* PC-native layout (roster of ROSTER_CAP, 16-bit ids in formations and rankings, key table); older files are converted */
+/* PC-native layout (roster of ROSTER_CAP, 16-bit ids in formations and rankings, key table); older files are
+   converted */
+#define SAVEFILE_VERSION 3
 #else
 #define SAVEFILE_VERSION 1
 #endif
@@ -166,10 +170,12 @@ typedef struct SaveFileHeader {
 #define SAVE_FLOW_CANCELLED 0x200 /* left with "Continue without saving" or No */
 #define SAVE_FLOW_ERASED 0x300    /* load flow: the corrupt file was deleted */
 
-/* Text ids of the memory card messages (SaveCtx.message, shown_message; docs/game-engine.md, "The card flows and their messages"). */
+/* Text ids of the memory card messages (SaveCtx.message, shown_message; docs/game-engine.md, "The card flows and their
+   messages"). */
 #define SAVE_MSG_FATAL             0x5EF /* CARD_RESULT_FATAL_ERROR */
 #define SAVE_MSG_NO_CARD           0x639 /* "NO MEMORY CARD IN SLOT A." */
-#define SAVE_MSG_START_ANYWAY      0x63A /* "GAME PROGRESS CANNOT BE SAVED. START GAME ANYWAY?" (NEW GAME check, Yes / No) */
+/* "GAME PROGRESS CANNOT BE SAVED. START GAME ANYWAY?" (NEW GAME check, Yes / No) */
+#define SAVE_MSG_START_ANYWAY      0x63A
 #define SAVE_MSG_NEEDS_FORMAT      0x63B /* "... IS CORRUPTED AND NEEDS TO BE FORMATTED." (Format / Continue) */
 #define SAVE_MSG_DAMAGED           0x63C /* "... IS DAMAGED AND CANNOT BE USED." (IOERROR) */
 #define SAVE_MSG_FORMAT_ASK        0x63D /* A to begin formatting */
@@ -237,11 +243,13 @@ typedef struct SaveCtx {
     /* 0xA0F0 */ s32 data_size_aligned;     /* data_size rounded up to 0x200 (0x1200) */
     /* 0xA0F4 */ u32 data_size;             /* 0x1160 (game_get_save_payload) */
     /* 0xA0F8 */ s32 icon_area_size;        /* banner and icon area, 0x4040 rounded up to 0x200 = 0x4200 */
-    /* 0xA0FC */ s32 file_size;             /* icon_area_size + 0x200 + data_size_aligned = 0x5600, rounded up to sector_size at create time */
+    /* 0xA0FC */ s32 file_size;             /* icon_area_size + 0x200 + data_size_aligned = 0x5600, rounded up to
+                                               sector_size at create time */
     /* 0xA100 */ s32 free_bytes;            /* CARDFreeBlocks */
     /* 0xA104 */ s32 free_files;
     /* 0xA108 */ s32 async_result;          /* return value of the last async call */
-    /* 0xA10C */ s32 detach_result;         /* result delivered to save_card_detach_cb (the detach callback of CARDMountAsync) */
+    /* 0xA10C */ s32 detach_result;         /* result delivered to save_card_detach_cb (the detach callback of
+                                               CARDMountAsync) */
     /* 0xA110 */ s32 card_result;           /* last CARD_RESULT_* */
     /* 0xA114 */ s32 state;                 /* menu state (SaveState) */
     /* 0xA118 */ s32 sub;                   /* sub state inside a dialog state */
@@ -288,16 +296,18 @@ GAME_STATIC_ASSERT(assert_sizeof_SaveCtx, sizeof(SaveCtx) == 0xA148);
  */
 int save_is_busy(void);
 
-/* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a save, load or card check. Always returns 0. */
+/* 0x800D797C: resets the save context (card channel, buffer sizes, file name and comments, state machine) before a
+   save, load or card check. Always returns 0. */
 int save_ctx_init(void);
 
-/* 0x800D3834: draws the memory card message window and prompts of the screen that is running (GameSysState.save_busy != 0). */
+/* 0x800D3834: draws the memory card message window and prompts of the screen that is running (GameSysState.save_busy !=
+   0). */
 void save_msg_draw(void);
 
 /*
- * The three memory card state machines that card_screen_step steps once per frame while GameSysState.save_busy is set (1 card check, 2 load,
- * 3..5 save with mode = save_busy - 3). The result is 0x100 when the screen finished, 0x200 when it was cancelled or failed and
- * (load only) 0x300; any other value means it is still running. `unused` is not read.
+ * The three memory card state machines that card_screen_step steps once per frame while GameSysState.save_busy is set
+ * (1 card check, 2 load, 3..5 save with mode = save_busy - 3). The result is 0x100 when the screen finished, 0x200 when
+ * it was cancelled or failed and (load only) 0x300; any other value means it is still running. `unused` is not read.
  */
 int save_flow_save(int mode);
 int save_flow_load(int unused);
