@@ -44,7 +44,7 @@ typedef struct FxWaveWork {
     /* 0x25E */ s16 h25e;
     /* 0x260 */ GXColor col0;    /* colour of the first end of the band, a = alpha */
     /* 0x264 */ GXColor col1;
-    /* 0x268 */ Vec v268[16];     /* copied from the scratch records by fx_wave_rings16 */
+    /* 0x268 */ Vec disc_pos[16];     /* copied from the scratch records by fx_wave_rings16 */
     /* 0x328 */ f32 ra16[16];
     /* 0x368 */ f32 rb16[16];
     /* 0x3A8 */ f32 k0;
@@ -67,7 +67,7 @@ typedef struct FxWaveWork {
     /* 0x40C */ s32 rate_prog;   /* progress per frame of prog16 */
     /* 0x410 */ f32 kx;
     /* 0x414 */ f32 ky;
-    /* 0x418 */ Vec pos418[16];   /* positions copied from the live scratch records */
+    /* 0x418 */ Vec field_pos[16];   /* positions copied from the live scratch records */
     /* 0x4D8 */ s32 valid[16];
     /* 0x518 */ u8 cola_r[16];   /* per-ring colours of the shape draw: A inner, B outer */
     /* 0x528 */ u8 cola_g[16];
@@ -75,11 +75,11 @@ typedef struct FxWaveWork {
     /* 0x548 */ u8 colb_r[16];
     /* 0x558 */ u8 colb_g[16];
     /* 0x568 */ u8 colb_b[16];
-    /* 0x578 */ u8 al578[16];
+    /* 0x578 */ u8 field_alpha[16];
     /* 0x588 */ s32 phase588;     /* angle offset used on odd frames */
     /* 0x58C */ s32 prog58c[16];
     /* 0x5CC */ s32 rate_val;    /* progress per frame of prog58c */
-    /* 0x5D0 */ Vec pos5d0[16];   /* positions copied from the live scratch records (fx_wave_helices) */
+    /* 0x5D0 */ Vec helix_pos[16];   /* positions copied from the live scratch records (fx_wave_helices) */
     /* 0x690 */ s32 n16[16];      /* progress of each helix */
     /* 0x6D0 */ s32 rate_n16;    /* progress per frame of n16 */
     /* 0x6D4 */ s16 mark[16];

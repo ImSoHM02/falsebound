@@ -23,7 +23,7 @@ static void fx_wave_rings16(void* unused, FxWaveWork* w, FxWaveScratch* s)
         amp = w->phamp;
     }
     for (e = 0; e < 16; e++) {
-        w->v268[e] = s->rec[e].v34;
+        w->disc_pos[e] = s->rec[e].v34;
         w->ra16[e] = w->k0 + w->k2 * (f32)w->prog16[e] / 16384.0f;
         w->rb16[e] = w->k1 + w->k3 * (f32)w->prog16[e] / 16384.0f;
         for (m = 0; m < 2; m++) {
