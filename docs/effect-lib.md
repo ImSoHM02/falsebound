@@ -623,8 +623,8 @@ register and passes later (that is an ordinary variable in C).
   init with `bag.py` before trusting it.
 * **Funnel family, b162/b163/b181/b182.** The inits are patches of the b000 ones (`fx_fn_init1_p3..p6` and `fx_fn_init2_p3/p4`
   exact or one word off), the restart init (`init2b`) needs hand work: the m2c draft shows when a constant is shared with a store
-  (`base = 128.0f; w->k2cc = base; r = base + 40.0f * g`, b162's `fx_fn_init2c`, 128.0f loaded once) and when it is not (b163's
-  `fx_fn_init2d`, `w->k2cc = 80.0f` and `r = 128.0f + 40.0f * g`), and the textured init of b181/b182 uses 400/500/200
+  (`base = 128.0f; w->stream_radius = base; r = base + 40.0f * g`, b162's `fx_fn_init2c`, 128.0f loaded once) and when it is not (b163's
+  `fx_fn_init2d`, `w->stream_radius = 80.0f` and `r = 128.0f + 40.0f * g`), and the textured init of b181/b182 uses 400/500/200
   (`fx_fn_init2e`, `fx_fn_init2e_p1` with the shared base again). Everything is exact in instructions except the stale return
   value of `init2b` (`mr r3, r30`, a register the function does not set; the result is not used; one word).
   `funnel/fn_unresolved.inc` takes `FNU_SND`, `FNU_T1..T9`, `FNU_END` and the three init names; the defaults are b000's, so
