@@ -5,8 +5,8 @@
  * origin added), as in the original, so the second point is the first one moved by the origin again.
  *
  * fx_swarm128b_place for the scr80 family (fields 0x80 further on): the 128-spark swarm with the sparks' origins reset
- * to a point in the scratch (offset 4); a per-spark flag widens the shell radius (k3dc0 + k3dc4 * k3dc8 * sin instead
- * of k3dc0 + k3dc4 * sin) and doubles the base of the size wobble (2 k3dd0 instead of k3dd0).
+ * to a point in the scratch (offset 4); a per-spark flag widens the shell radius (radius_base + radius_grow * flag_scale * sin instead
+ * of radius_base + radius_grow * sin) and doubles the base of the size wobble (2 size_grow instead of size_grow).
  */
 typedef struct FxScr80SwarmPlaceZ020aWork {
     /* 0x000 */ u8 pad0[0xC4];
@@ -17,14 +17,14 @@ typedef struct FxScr80SwarmPlaceZ020aWork {
     /* 0x3B24 */ Vec org[96];
     /* 0x3FA4 */ s32 prog[96];
     /* 0x4124 */ s16 flag[96];
-    /* 0x41E4 */ f32 k3da8;
+    /* 0x41E4 */ f32 flick;
     /* 0x41E8 */ u8 pad41E8[0x14];
-    /* 0x41FC */ f32 k3dc0;
-    /* 0x4200 */ f32 k3dc4;
-    /* 0x4204 */ f32 k3dc8;
-    /* 0x4208 */ f32 k3dcc;
-    /* 0x420C */ f32 k3dd0;
-    /* 0x4210 */ f32 k3dd4;
+    /* 0x41FC */ f32 radius_base;
+    /* 0x4200 */ f32 radius_grow;
+    /* 0x4204 */ f32 flag_scale;
+    /* 0x4208 */ f32 size_base;
+    /* 0x420C */ f32 size_grow;
+    /* 0x4210 */ f32 size_wobble;
     /* 0x4214 */ u8 pad4214[0x3];
     /* 0x4217 */ u8 amax;
 } FxScr80SwarmPlaceZ020aWork;
@@ -65,26 +65,26 @@ static void fx_scr80_swarm_place_z020a(void* unused, FxScr80SwarmPlaceZ020aWork*
             w->org[i] = w->dst;
         }
         if (w->flag[i] != 0) {
-            tmp_f = w->k3dc4 * w->k3dc8 * math_sin(progress);
-            radius = w->k3dc0 + tmp_f;
+            tmp_f = w->radius_grow * w->flag_scale * math_sin(progress);
+            radius = w->radius_base + tmp_f;
         } else {
-            tmp_f = w->k3dc4 * math_sin(progress);
-            radius = w->k3dc0 + tmp_f;
+            tmp_f = w->radius_grow * math_sin(progress);
+            radius = w->radius_base + tmp_f;
         }
         pt_y = radius * math_sin(elev_seed + 0x4000);
         pt_xz = radius * math_sin(elev_seed);
         if (w->flag[i] != 0) {
-            size_rate = w->k3dd4 * math_sin(wob_seed);
-            size_rate = 2.0f * w->k3dd0 + size_rate;
+            size_rate = w->size_wobble * math_sin(wob_seed);
+            size_rate = 2.0f * w->size_grow + size_rate;
             tmp_f = math_sin(progress);
             tmp_f = tmp_f * size_rate;
-            s->size[i] = w->k3dcc + tmp_f;
+            s->size[i] = w->size_base + tmp_f;
         } else {
-            size_rate = w->k3dd4 * math_sin(wob_seed);
-            size_rate = w->k3dd0 + size_rate;
+            size_rate = w->size_wobble * math_sin(wob_seed);
+            size_rate = w->size_grow + size_rate;
             tmp_f = math_sin(progress);
             tmp_f = tmp_f * size_rate;
-            s->size[i] = w->k3dcc + tmp_f;
+            s->size[i] = w->size_base + tmp_f;
         }
         s->pts[i].x = pt_xz * math_sin(turn_seed);
         s->pts[i].y = pt_y;
@@ -99,7 +99,7 @@ static void fx_scr80_swarm_place_z020a(void* unused, FxScr80SwarmPlaceZ020aWork*
         } else {
             s->alpha[i] = (w->amax * (0x4000 - progress)) / 8192;
         }
-        if (w->k3da8 != zero) {
+        if (w->flick != zero) {
             if (w->frame % 2 != 0) {
                 s->size[i] *= 1.2f;
                 s->alpha[i] *= 0.7f;

@@ -8,7 +8,7 @@
 typedef struct FxSwirlCylDrawR1Work {
     /* 0x000 */ GameTexBuf* tex0;
     /* 0x004 */ u8 pad4[0x1C];
-    /* 0x020 */ s32 k20;
+    /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x14];
     /* 0x038 */ f32 zmax;
     /* 0x03C */ f32 zoff;
@@ -49,8 +49,8 @@ static void fx_swirl_cyl_draw_r1(FxWaveHost* host, FxSwirlCylDrawR1Work* w, FxSw
     s16 cell_v;
 
     ot = gfx_get_ot();
-    tsu = (s16)(w->su * w->k20);
-    tsv = (s16)(w->sv * w->k20);
+    tsu = (s16)(w->su * w->frame);
+    tsv = (s16)(w->sv * w->frame);
     cell_u = w->du;
     cell_v = w->dv;
     qa.q.hdr.flags = 0x886;

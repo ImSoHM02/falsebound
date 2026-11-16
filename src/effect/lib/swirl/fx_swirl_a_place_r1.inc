@@ -16,8 +16,8 @@ typedef struct FxSwirlAPlaceR1Work {
 
 typedef struct FxSwirlAPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0x24];
-    /* 0x024 */ f32 k24;
-    /* 0x028 */ f32 k28;
+    /* 0x024 */ f32 base_y;
+    /* 0x028 */ f32 span_y;
     /* 0x02C */ u8 pad2C[0x44D4];
     /* 0x4500 */ Vec ringA[2][48];
     /* 0x4980 */ f32 sizeA[2][48];
@@ -37,9 +37,9 @@ static void fx_swirl_a_place_r1(void* unused, FxSwirlAPlaceR1Work* w, FxSwirlAPl
     wobble_ang = 0x423;
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            ring_y = s->k24;
+            ring_y = s->base_y;
         } else {
-            ring_y = s->k24 + (s->k28 * (f32)w->phase) / 16384.0f;
+            ring_y = s->base_y + (s->span_y * (f32)w->phase) / 16384.0f;
         }
         for (k = 0; k < 48; k++, wobble_ang += 0x1853) {
             progress = w->progA[k];

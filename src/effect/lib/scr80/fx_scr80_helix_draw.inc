@@ -1,5 +1,5 @@
 /*
- * Draws the helix of fx_helix64_place while its progress (k90) is above 0: the helix origin is moved to view
+ * Draws the helix of fx_helix64_place while its progress (prog) is above 0: the helix origin is moved to view
  * space and every one of the 64 points becomes a textured strip from the origin to the point (fx_strip_quad,
  * widths ka / kb of the scratch), the colour running from colour A (with the helix alpha) at the origin to
  * colour B (alpha 0) at the point. (The scr80 family's copy: every quad is
@@ -12,7 +12,7 @@ typedef struct FxScr80HelixDrawWork {
     /* 0x08 */ u8 pad8[0xC];
     /* 0x14 */ u8 pad14[4];
     /* 0x18 */ u8 pad18[0x90 - 0x18];
-    /* 0x90 */ s32 k90;
+    /* 0x90 */ s32 prog;
     /* 0x94 */ u8 pad94[0xC0 - 0x94];
     /* 0xC0 */ u8 ca[3];
     /* 0xC3 */ u8 cb[3];
@@ -70,7 +70,7 @@ static void fx_scr80_helix_draw(FxWaveHost230* host, FxScr80HelixDrawWork* w, Fx
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     view_out = &dead.pos;
     depth_out = &seg_depth[1];
-    if (w->k90 > 0) {
+    if (w->prog > 0) {
         width_a = s->width_a;
         width_b = s->width_b;
         math_world_to_view(&s->org[0], host->view, view_out, &seg_depth[0]);
