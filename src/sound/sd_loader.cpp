@@ -8,7 +8,7 @@ extern u8* g_sd_stream_buf;   /* the 0x80040 byte DVD read buffer (data starts a
 extern u8 sd_str_header[];  /* the str.pac header (0x160 bytes), defined by the init unit */
 extern u32 sd_grp_header[]; /* the grp.pac header (0x300 bytes), defined by the init unit */
 
-/* Volume curve: 128 entries, 0 to 0x400 (about 0.5 dB steps near the top). */
+// Volume curve: 128 entries, 0 to 0x400 (about 0.5 dB steps near the top).
 u16 sd_volume_table[128] = {
     0x0000, 0x0001, 0x0001, 0x0001, 0x0002, 0x0002, 0x0003, 0x0004,
     0x0005, 0x0006, 0x0008, 0x0009, 0x000B, 0x000C, 0x000E, 0x0010,
@@ -28,7 +28,7 @@ u16 sd_volume_table[128] = {
     0x0393, 0x03A2, 0x03B2, 0x03C1, 0x03D1, 0x03E0, 0x03F0, 0x0400,
 };
 
-/* State of the bank load machine (sd_bank_loader_step), 0x50 bytes of .bss (only this unit touches it). */
+// State of the bank load machine (sd_bank_loader_step), 0x50 bytes of .bss (only this unit touches it).
 typedef struct SndLoadState {
     u8 pad00[0x2C];
     s32 chunk;          /* 0x2C: bytes of the read in flight */
@@ -48,7 +48,7 @@ extern "C" {
 void sd_memset(u8* p, int v, int n);
 void sd_memcpy(u8* d, u8* s, int n);
 
-/* The DVD states that stop the state machines (fatal error, no disc, cover open, wrong disc, retry). */
+// The DVD states that stop the state machines (fatal error, no disc, cover open, wrong disc, retry).
 static int snd_dvd_ready(DVDCommandBlock* cb)
 {
     switch (DVDGetCommandBlockStatus(cb)) {
@@ -63,19 +63,19 @@ static int snd_dvd_ready(DVDCommandBlock* cb)
     }
 }
 
-// 0x800E2478: DVD callback, the grp.pac header has been read
+// DVD callback, the grp.pac header has been read
 void sd_grp_header_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->grp_header_ready = 1;
 }
 
-// 0x800E245C: DVD callback, the str.pac header has been read
+// DVD callback, the str.pac header has been read
 void sd_str_header_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->str_header_ready = 1;
 }
 
-// 0x800E2380: read the headers of grp.pac (0x300 bytes) and str.pac (0x160 bytes)
+// Read the headers of grp.pac (0x300 bytes) and str.pac (0x160 bytes)
 void sd_read_pack_headers(void)
 {
     DVDFastOpen(sd_path_entry("/sd_intr/", "grp.pac"), &g_sd->grp_pack_file);
@@ -84,7 +84,7 @@ void sd_read_pack_headers(void)
     DVDReadAsyncPrio(&g_sd->str_pack_file, sd_str_header, 0x160, 0, sd_str_header_cb, 0);
 }
 
-// 0x800E22EC: DVD callback of the stream reads: the read is done, advance the phase of the current stream
+// DVD callback of the stream reads: the read is done, advance the phase of the current stream
 void sd_stream_dvd_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->busy_flags &= ~2;
@@ -104,7 +104,7 @@ void sd_stream_dvd_cb(s32 result, DVDFileInfo* fi)
     }
 }
 
-// 0x800E22B8: ARQ callback of the stream data: the transfer to ARAM is done
+// ARQ callback of the stream data: the transfer to ARAM is done
 void sd_stream_arq_cb(ARQRequest* req)
 {
     if (g_sd->stream[g_sd->ev_stream].f10 == 0x136) {
@@ -112,7 +112,7 @@ void sd_stream_arq_cb(ARQRequest* req)
     }
 }
 
-// 0x800E1B44: the stream machine: advance the phase of the stream of the current event (open str.pac, read the
+// The stream machine: advance the phase of the stream of the current event (open str.pac, read the
 // 0xE0 byte header, work out the ARAM layout, read the data in pieces and send it to ARAM with ARQ)
 void sd_stream_loader_step(void)
 {
@@ -134,10 +134,10 @@ void sd_stream_loader_step(void)
     st = &g_sd->stream[idx];
     ev = &g_sd->event[g_sd->ev_head];
     switch (st->f10) {
-    case 0xA:
+    case SND_LOAD_START:
         g_sd->busy_flags |= 2;
         DVDFastOpen(st->id, &g_sd->stream_file);
-        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, 0xE0, st->fB8, sd_stream_dvd_cb, 1);
+        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, 0xE0, st->file_offset, sd_stream_dvd_cb, 1);
         st->f10 = 0x14;
         break;
     case 0x14:
@@ -150,16 +150,16 @@ void sd_stream_loader_step(void)
         SndStreamBank* bank = &g_sd->stream_bank[idx];
         sd_memcpy((u8*)bank, g_sd_stream_buf + 0x20, 0xE0);
         st->flags = *(u32*)&bank->header[8] | st->flags;
-        st->f38 = 0;
+        st->play_chunk = 0;
         st->f3C = 1;
         st->fB4 = 0;
-        st->fC0 = 1;
-        st->fC4 = bank->sound[0].loop_flag;
+        st->reading = 1;
+        st->loops = bank->sound[0].loop_flag;
         st->f30 = st->aram_size / 0x40000;
-        st->f34 = GAME_DIV(st->aram_size, (s32)st->f30);
-        st->fC8 = bank->sound[0].loop_addr;
+        st->chunk_size = GAME_DIV(st->aram_size, (s32)st->f30);
+        st->loop_addr = bank->sound[0].loop_addr;
         st->fCC = bank->sound[0].end_addr;
-        if (st->fC4 == 0) {
+        if (st->loops == 0) {
             if (GAME_MODU((u32)st->fCC, (u32)(st->aram_size * 2)) < 0x200) {
                 st->fCC = bank->sound[0].end_addr - 0x200;
             } else {
@@ -172,8 +172,8 @@ void sd_stream_loader_step(void)
             st->mono = 1;
         } else {
             u32 hi;
-            if (st->fC4 != 0) {
-                hi = st->fC8 + st->aram_addr * 2;
+            if (st->loops != 0) {
+                hi = st->loop_addr + st->aram_addr * 2;
             } else {
                 hi = g_sd->aram_chunk * 2 + 2;
             }
@@ -184,16 +184,16 @@ void sd_stream_loader_step(void)
         st->pos = st->aram_addr * 2 + 2;
         st->f10 = 0xC8;
     }
-    case 0x64: {
+    case SND_LOAD_NEXT: {
         int len;
         int fcc;
         fcc = st->fCC;
         len = (fcc + 0x3F) & ~0x3F;
-        if ((u32)st->fB4 >= (u32)len / 2 && (st->fC4 == 0 || st->mono == 0)) {
-            st->f10 = 0x270F;
+        if ((u32)st->fB4 >= (u32)len / 2 && (st->loops == 0 || st->mono == 0)) {
+            st->f10 = SND_LOAD_END;
             break;
         }
-        if ((u32)ev->serial == 0 && len / 2 - st->fB4 < st->aram_size && st->fC4 == 0 && st->mono != 0) {
+        if ((u32)ev->serial == 0 && len / 2 - st->fB4 < st->aram_size && st->loops == 0 && st->mono != 0) {
             st->end_off = fcc - st->fB4 * 2;
             if ((u32)st->end_off < 0x200) {
                 st->end_off = 0x202;
@@ -207,38 +207,38 @@ void sd_stream_loader_step(void)
         g_sd->busy_flags |= 2;
         DVDFastOpen(st->id, &g_sd->stream_file);
         t = ((st->fCC + 0x3F) & ~0x3F) / 2 - st->fB4;
-        if (t < st->f34) {
+        if (t < st->chunk_size) {
             g_sd->xfer = t;
-            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer, st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
+            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer, st->fB4 + 0xE0 + st->file_offset, sd_stream_dvd_cb, 1);
             st->f10 = 0xD2;
         } else {
-            g_sd->xfer = st->f34;
-            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer + 0x20, st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
+            g_sd->xfer = st->chunk_size;
+            DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + 0x20, g_sd->xfer + 0x20, st->fB4 + 0xE0 + st->file_offset, sd_stream_dvd_cb, 1);
             st->f10 = 0x104;
         }
         break;
     }
     case 0xDC:
-        if (st->fC4 == 0 || st->mono == 0) {
+        if (st->loops == 0 || st->mono == 0) {
             st->f10 = 0x118;
             break;
         }
         g_sd->busy_flags |= 2;
-        st->fB4 = (u32)(st->fC8 - 2) >> 1;
-        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + g_sd->xfer + 0x20, st->f34 - g_sd->xfer + 0x20,
-                         st->fB4 + 0xE0 + st->fB8, sd_stream_dvd_cb, 1);
+        st->fB4 = (u32)(st->loop_addr - 2) >> 1;
+        DVDReadAsyncPrio(&g_sd->stream_file, g_sd_stream_buf + g_sd->xfer + 0x20, st->chunk_size - g_sd->xfer + 0x20,
+                         st->fB4 + 0xE0 + st->file_offset, sd_stream_dvd_cb, 1);
         st->fB4 -= g_sd->xfer;
-        g_sd->xfer = st->f34;
+        g_sd->xfer = st->chunk_size;
         st->f10 = 0xE6;
         break;
     case 0x118:
-        st->fC0 = 0;
-        sd_memset(g_sd_stream_buf + g_sd->xfer + 0x20, 0, st->f34 - g_sd->xfer);
-        g_sd->xfer = st->f34;
+        st->reading = 0;
+        sd_memset(g_sd_stream_buf + g_sd->xfer + 0x20, 0, st->chunk_size - g_sd->xfer);
+        g_sd->xfer = st->chunk_size;
         st->f10 = 0x12C;
     case 0x12C:
         ARQPostRequest(&g_sd->arq_stream, 0x3100002, ARQ_TYPE_MRAM_TO_ARAM, ARQ_PRIORITY_HIGH, (uintptr_t)(g_sd_stream_buf + 0x20),
-                       st->aram_addr + st->f34 * ev->serial, g_sd->xfer, sd_stream_arq_cb);
+                       st->aram_addr + st->chunk_size * ev->serial, g_sd->xfer, sd_stream_arq_cb);
         st->f10 = 0x136;
         break;
     case 0x190:
@@ -252,8 +252,8 @@ void sd_stream_loader_step(void)
             st->adpcm_loop.loop_yn1 = tail[0x1F];
             st->adpcm_loop.loop_pred_scale = tail[0x20];
         }
-        st->f10 = 0x270F;
-    case 0x270F:
+        st->f10 = SND_LOAD_END;
+    case SND_LOAD_END:
         g_sd->ev_head = (g_sd->ev_head + 1) & 0x1F;
         g_sd->ev_stream = -1;
         st->f10 = 0;
@@ -261,20 +261,20 @@ void sd_stream_loader_step(void)
     }
 }
 
-// 0x800E1B10: DVD callback of the bank reads
+// DVD callback of the bank reads
 void sd_bank_dvd_cb(s32 result, DVDFileInfo* fi)
 {
     g_sd->busy_flags &= ~4;
     g_sd->f32448++;
 }
 
-// 0x800E1AF0: ARQ callback of the bank transfer
+// ARQ callback of the bank transfer
 void sd_bank_arq_cb(ARQRequest* req)
 {
     g_sd->f32448++;
 }
 
-// 0x800E1714: the bank load machine (state at +0x32448): open grp.pac, read the 0x6020 byte bank header, then the
+// The bank load machine (its step in g_sd->f32448): open grp.pac, read the 0x6020 byte bank header, then the
 // samples in pieces of at most 0x40000 bytes, each sent to the group's ARAM region with ARQ
 void sd_bank_loader_step(void)
 {
@@ -342,14 +342,14 @@ void sd_bank_loader_step(void)
     }
 }
 
-// 0x800E16F0: run both state machines
+// Run both state machines
 void sd_poll(void)
 {
     sd_stream_loader_step();
     sd_bank_loader_step();
 }
 
-// 0x800E16C0: volume curve (0 to 0x7F -> 0 to 0x400)
+// Volume curve (0 to 0x7F -> 0 to 0x400)
 int sd_volume_curve(int volume)
 {
     if (volume < 0) {

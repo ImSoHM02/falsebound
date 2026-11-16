@@ -30,10 +30,10 @@ int sprintf(char* s, const char* fmt, ...);
 #include <sound/driver_state.h>
 
 /* sd_stream.cpp */
-int sd_set_volume_c(int volume);                    /* master volume C (0x325BC) */
+int sd_set_volume_c(int volume);                    /* master volume C (g_sd->volume_c) */
 int sd_fade_finish(u32 kind, int index, int slot, int cmd);
 u32 sd_owner_volume(u32 flags, int owner);          /* effective volume of a voice owner */
-void sd_set_voice_limits(int a, int b);
+void sd_set_voice_limits(int unused_limit, int one_shot_max);
 int sd_voice_stop(SndVoice* voice);               /* stop a voice (fade out if it is playing) */
 int sd_voice_free(SndVoice* voice);               /* free a voice */
 int sd_voice_alloc(u32 priority);                  /* acquire an AX voice and a table slot, -1 if none */
@@ -79,8 +79,8 @@ int sd_groups_pause(u32 mask);
 int sd_groups_pause_script(u32 mask);
 void sd_group_stop_voices(int group);
 int sd_voice_fade_finish(SndVoice* v, int cmd);
-int sd_play_check(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
-int sd_play_voice(int group, int slot, u32 flags, int f3C, u16 f38, u16 ve_vol, u16 vol, u16 pan);
+int sd_play_check(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16 ve_vol, u16 vol, u16 pan);
+int sd_play_voice(int group, int slot, u32 flags, int seq_key, u16 sound_id, u16 ve_vol, u16 vol, u16 pan);
 /* int slot: the callee takes the low byte itself (sd_seq.cpp passes a voice's s32 slot without truncating) */
 int sd_group_sound_fade(int group, int slot, s32 time, int volume, int cmd);
 int sd_play_b(int group, u8 slot);
