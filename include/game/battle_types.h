@@ -68,10 +68,7 @@ typedef struct BattleMonster {
             u8 guard : 1;          /* bit 3: guarding, damage halved; cleared after a hit (battle_fx_attack_basic) */
             u8 unused : 3;
 #else
-            /* PC: the same bits in the same places of the byte. The code reads these bytes both through the bit-fields
-               and as numbers ((flags29 >> 3) & 1 = guard, status_b & 1 = active, ...); CodeWarrior gives the first
-               bit-field the top bit, clang the bottom one, so the members are declared in reverse (checked by a PC self
-               test). */
+            /* PC: declared in reverse, so each bit keeps its console place (the byte is also read as a number). */
             u8 unused : 3;
             u8 guard : 1;
             u8 link_b : 2;
@@ -109,9 +106,7 @@ typedef struct BattleMonster {
             u8 s7 : 1;
             u8 active : 1;
 #else
-            /* PC: reversed, as f29 (battle_special_ready tests status_b & 1 for `active` and (status_b >> 2) & 1 for
-               s6, the hit chance of battle_special_lands (status_b >> 1) & 1 for s7, the status tint of battle_mon_fade
-               the whole byte) */
+            /* PC: reversed, as f29. */
             u8 active : 1;
             u8 s7 : 1;
             u8 s6 : 1;
@@ -128,8 +123,7 @@ typedef struct BattleMonster {
             u8 reduced : 1;        /* bit 6: damage taken is scaled to 80% (battle_fx_special_attack_weaken) */
             u8 unused : 6;
 #else
-            /* PC: reversed, as f29 (read only through the bit-fields today; kept in the console's places like the
-               others) */
+            /* PC: reversed, as f29. */
             u8 unused : 6;
             u8 reduced : 1;
             u8 immune : 1;

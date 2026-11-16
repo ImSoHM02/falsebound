@@ -36,8 +36,7 @@ int text_draw_codes(GXColor* color, f32 x, f32 y, f32 sx, f32 sy, f32 spacing, i
  * the alpha second in its definition (ui), but the original's calls evaluate the float arguments before alpha and the
  * format (the float literals enter the pool before the string), so the console build declares it with the floats first
  * (the same argument registers either way) and the calls are written HUD_TEXT(flags, x, y, w, h, spacing, alpha, fmt,
- * ...). On PC the int prototypes are used: x64 doesn't extend a u8 argument, so the callee would read undefined upper
- * bits of the register; HUD_TEXT then puts the arguments back in the definition's order (ui.h's prototype).
+ * ...). On PC the int prototypes are used and HUD_TEXT puts the arguments back in the definition's order.
  */
 #ifdef TARGET_PC
 #define HUD_TEXT(flags, x, y, w, h, sp, alpha, fmt, ...) ui_num_printf_alpha(flags, alpha, fmt, x, y, w, h, sp, ##__VA_ARGS__)
@@ -781,9 +780,7 @@ int map_script_fetch(MapScriptCtx* s)
     u8 kind;
 
 #ifdef TARGET_PC
-    /* PC: pc is a u32 that can be "negative" (a map started without a script, e.g. the debug menu's LOCAL-MAP when
-     * dbg.lsc is missing: entry (0 - 0x130) / 16 - 3); the console's 32-bit address arithmetic wraps, so the offset is
-     * signed here. */
+    /* PC: the offset is signed, as pc can be "negative" for a map without a script (32-bit arithmetic wraps). */
     s->cmd = (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + (intptr_t) (s32) (s->pc * (u32) sizeof(ScriptCmd)));
 #else
     s->cmd = (ScriptCmd*) ((uintptr_t) map_get_script() + GAME_OFFSETOF(MissionScript, cmd) + s->pc * sizeof(ScriptCmd));

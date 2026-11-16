@@ -60,15 +60,7 @@ GAME_STATIC_ASSERT(assert_CamEffect_start, GAME_OFFSETOF(CamEffect, start) == 0x
 
 /* Saved copy of one light (light_get returns the live one, 0x68 bytes; only the first 0x60 are kept). */
 #ifdef TARGET_PC
-/*
- * PC: cam_push copies a GameLight (game/light.h) into this record and cam_pop hands the record
- * back to light_restore as a GameLight*, so it must have GameLight's host layout up to `type`. GameLight
- * holds pointers (HSD_LightDesc, HSD_WObjDesc) and is 0xA0 bytes on 64-bit, `type` at 0x88: a 0x5C byte
- * blob read back through GameLight's offsets took `type` from the next record (the low byte of a pointer
- * into the light table, so its value depended on the link layout) and dropped or rebuilt the map's lights.
- * The record keeps the same fields as on the console (everything before `shadow`); a PC self test
- * checks the offsets against GameLight and runs a push and pop.
- */
+/* PC: GameLight's host layout up to `type`, as cam_pop hands the record to light_restore as a GameLight*. */
 #include <sysdolphin/baselib/lobj.h>
 #include <sysdolphin/baselib/wobj.h>
 typedef struct CamLightSave {

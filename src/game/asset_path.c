@@ -377,8 +377,7 @@ s32 asset_load(u8 kind, AssetSub sub, int id)
             int index = monster_from_card_number(id);
 
 #ifdef TARGET_PC
-            /* PC: the record of the picture archive: MONSTER_NONE is the blank picture 0xBB, and a new monster borrows
-             * its donor's record (card.h) */
+            /* PC: MONSTER_NONE is the blank picture 0xBB; a new monster borrows its donor's record (card.h). */
             index = port_mon_picture(sub, index);
             if (index < 0) {
                 return 0;

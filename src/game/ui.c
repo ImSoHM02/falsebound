@@ -939,8 +939,7 @@ void ui_text_block_set_msg(TextBlock* block, int page, int slot, u16 msg, int st
 }
 
 #ifdef TARGET_PC
-/* PC build: prompt rows of the text block, for the mouse: row `slot` of page k (0 = page_a) was laid out with its frame
-   at (x, y), width w (pixels), icon style, lit and alpha. */
+/* PC: records each prompt row's frame (x, y, width w), icon style, lit and alpha for the mouse. */
 void port_text_prompt_note(const TextBlock* block, int page_k, int slot, int x, int y, int w, int style, int lit, int alpha);
 
 #endif

@@ -51,9 +51,7 @@ typedef struct PlayerData {
     /* 0xDD4 */ MarshalRec marshals[STORY_COUNT][MARSHAL_SLOTS];
     /* 0xEC4 */ Formation formation[MARSHAL_SLOTS];
 #ifdef TARGET_PC
-    /* PC save v2 and v3 (PC-native saves): the key hash (8 bytes, 0 = none) of the new monster held by each id from
-     * MONSTER_COUNT, so a load can find each monster again when the mods change. Part of the saved payload, which ends
-     * at `slot`. */
+    /* PC: the key hash (8 bytes, 0 = none) of the new monster held by each id from MONSTER_COUNT; saved. */
     u8 mon_key[ROSTER_CAP - MONSTER_COUNT][8];
 #endif
     /* 0xEEC */ ArmySlot slot[ARMY_SLOTS];

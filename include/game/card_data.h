@@ -53,9 +53,7 @@ extern const ArenaDef arena_defs[ARENA_DEF_COUNT];         /* 0x990 bytes each (
 /* 27 stages of 0x7A0 bytes (stage_def_get) and three empty records */
 extern const StageTable stage_table;
 #ifdef TARGET_PC
-/* PC: the port defines the tables the game reads as writable copies with room for new monsters (MONSTER_CAP
- * definitions, MONSTER_CAP + 1 card numbers, the last one the blank card); card_tables.c's originals keep their own
- * sizes. */
+/* PC: writable copies of the tables with room for new monsters; card_tables.c's originals keep their sizes. */
 extern const MonsterDef monster_defs[];
 #else
 extern const MonsterDef monster_defs[MONSTER_COUNT];

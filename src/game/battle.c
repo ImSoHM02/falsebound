@@ -58,8 +58,7 @@ int ui_num_printf_alpha(int flags, f32 x, f32 y, f32 w, f32 h, f32 spacing, u8 a
 int cam_fx_start(s32 slot, s8 tag, s32 mode, s32 frames, Vec* target);
 /* Console view of game_pad_get_stick (pad.c) returning int: the battle code reads the stick as a plain int and
    sign-extends it at the use, without the sign extension right after the call that pad.h's s8 prototype implies. The
-   value is the same: pad.c returns the s8 already sign-extended. The PC build uses pad.h's prototype (x64 does not
-   extend a returned s8). */
+   value is the same: pad.c returns the s8 already sign-extended. The PC build uses pad.h's prototype. */
 #undef game_pad_get_stick
 int game_pad_get_stick(s32 port, s32 kind);
 #endif
@@ -1643,10 +1642,7 @@ void battle_turn_step(s32 side, s32 mon)
     s32 target_bit;
 
 #ifdef TARGET_PC
-    /* A side handed to the computer while inside a command sub-menu (8 cards, 0x13-0x16 targets, 0x7D/0x7E info) would
-       wait there on a pad nobody presses: the hook makes the frame read as B, which each sub-menu's own handler takes
-       back towards phase 5, where the computer branch takes over. A computer side never reads the pad in phase 5 or in
-       its own phases (0x10-0x12). */
+    /* PC: a computer side left in a sub-menu reads B, so it backs out to phase 5 and the computer takes over. */
     if (ai != 0 && battle_cpu_menu_back_hook != NULL && battle_cpu_menu_back_hook(side, b->phase) != 0) {
         pressed = PAD_BUTTON_B;
         rep = 0;

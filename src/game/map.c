@@ -6004,8 +6004,7 @@ void map_rings_init(void)
 }
 
 #ifdef TARGET_PC
-/* The pointer's box on screen: in the PC build it is a variable set before each call: wider on a
- * widescreen display, and the whole screen while the mouse moves the pointer. */
+/* The pointer's box on screen. PC: a variable, wider on widescreen and the whole screen while the mouse moves it. */
 extern f32 g_port_map_x_max, g_port_map_x_min, g_port_map_y_max, g_port_map_y_min;
 void port_map_pointer_begin(void);
 int port_map_mouse_pointer(f32* screen_x, f32* screen_y, f32* prev_x, f32* prev_y);
@@ -6050,8 +6049,7 @@ void map_pointer_update(void)
         g->pointer.prev_y = g->pointer.screen_y;
     }
 #ifdef TARGET_PC
-    /* The mouse places the pointer (the stick's movement above is the same thing with a pad); it unlocks the pointer
-       from a unit exactly as the stick does. */
+    /* PC: the mouse places the pointer and unlocks it from a unit, as the stick does. */
     if (port_map_mouse_pointer(&g->pointer.screen_x, &g->pointer.screen_y, &g->pointer.prev_x, &g->pointer.prev_y)) {
         g->pointer.flags &= ~0x400;
         if (g_map_camera.cycle_index > 0) {

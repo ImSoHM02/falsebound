@@ -22,8 +22,7 @@
  *
  * GAME_DIV / GAME_MOD are for the signed divw sites, GAME_DIVU / GAME_MODU for the unsigned divwu sites (both
  * operands unsigned in the C source). On CodeWarrior the operand types decide as always; under TARGET_PC the macro
- * decides, so pick the one that matches the compiled instruction (build/cw/worker_tools/effect_modules/run12/divscan.py
- * lists them).
+ * decides, so pick the one that matches the compiled instruction.
  */
 #ifdef TARGET_PC
 static inline s32 game_div_pc(s32 a, s32 n)

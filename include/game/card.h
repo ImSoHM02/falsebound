@@ -41,14 +41,11 @@
  *   MON_NOT_DEF(id)     "id >= MONSTER_COUNT": the id has no definition (callers test id < 0 first)
  *   MON_MSG(id, msg)    a text message of monster `id` computed by the game's formula `msg` (name id + 0xB7, ...)
  *   MON_ART(id)         the id whose sound bank and cue slot the monster uses
- *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the console
+ *   MON_FX_B(id)        the basic-attack effect module (B_MODULE.MRG slot) of monster `id`: the id itself on the
+ *                       console
  *   MON_FOR_ROSTER(i)   the loop over every roster id
  *
- * The PC build (PC-native saves) stores ids in 16 bits (MonId below) and moves MONSTER_NONE to 0xFFFF, so ids
- * 0xBB..MONSTER_CAP - 1 can hold new monsters that the port defines at start-up from mod data. The tests then ask the
- * port's table of defined ids; ids 0xB1..0xBA stay model-only entries as on the console, and 0xFF, 0x1B7, 0x212 and
- * 0x213 are never defined (the byte-wide "none" of scripts, rankings, unit tables and the asset wildcard; three ids
- * whose text formulas collide).
+ * PC: 16-bit ids (MonId below), MONSTER_NONE 0xFFFF, and the tests ask the port's table of defined ids.
  */
 #ifndef TARGET_PC
 #define MONSTER_NONE 0xBB
@@ -106,11 +103,12 @@ static inline int mon_flag(int id, int flag)
  * Monster ids as they are stored and passed (docs/new-monsters.md section 12). On the GameCube build every name below
  * is the original type or expression, so the objects are byte-identical; the PC build can widen them:
  *
- *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list, id locals)
- *   AssetSub              the sub of an asset registry entry (a picture's monster id) and every `sub` parameter of the asset and
- *                         picture-drawing functions; 0xFF stays the wildcard of asset_release
- *   MON_SCRIPT_ID(cmd, off, byte)  the monster operand of script opcodes 36 and 41: `byte`, the operand at offset `off` of the
- *                         command `cmd`
+ *   MonId                 a stored monster id (formations, army slots, unit tables, rankings, the card menu's list,
+ *                         id locals)
+ *   AssetSub              the sub of an asset registry entry (a picture's monster id) and every `sub` parameter of the
+ *                         asset and picture-drawing functions; 0xFF stays the wildcard of asset_release
+ *   MON_SCRIPT_ID(cmd, off, byte)  the monster operand of script opcodes 36 and 41: `byte`, the operand at offset
+ *                         `off` of the command `cmd`
  *   MON_SCRIPT_NONE       the "none" opcode 41 writes back into the loaded script
  *   ASSET_SUB_BAD(sub)    the asset registry's bound on a sub
  *   CARD_LIST_ELEM(p)     an element of the card menu's monster list, read through a qsort comparator's pointer

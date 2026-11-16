@@ -74,14 +74,7 @@ typedef struct GameTexBuf {
 } GameTexBuf; /* size 0x40 + pixel data */
 
 #ifdef TARGET_PC
-/*
- * PC build: 32-bit handle. The prim buffer is a byte stream with hand-computed
- * offsets, so its records keep the GameCube layout on the host: every pointer slot in the stream is a
- * 32-bit handle. A link between prims is a byte offset from game_arena_base plus GFX_LINK_BIAS (0 is
- * GFX_LINK_NULL, the end of a walk is GFX_LINK_END, the (GfxPrim*)-1 of the console). The one record with
- * host pointers is GfxCmd (type 8 and 9 prims, a function and an argument that may be a pointer): it is 0x20
- * bytes here, not 0x18, and gfx_submit_at copies sizeof(GfxCmd) for it and fixes up the tag of the copy.
- */
+/* PC: pointer slots in the prim stream are 32-bit handles; links are offsets from game_arena_base (GFX_LINK_*). */
 typedef u32 GfxLink;
 #define GFX_LINK_NULL 0u
 #define GFX_LINK_END 0xFFFFFFFFu

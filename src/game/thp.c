@@ -129,12 +129,10 @@ void movie_ai_dma_cb(void)
                 p->old_cb();
             }
 #ifdef TARGET_PC
-            /* AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive the round trip.
-               The PC build's audio layer hands out the pointer of the buffer that was programmed last. */
+            /* PC: the audio layer returns the host pointer of the buffer that was programmed last. */
             p->prev_buf = port_AIGetDMAStartPtr();
 #else
-            /* PC: AIGetDMAStartAddr() is a 32-bit physical address; a host buffer pointer does not survive
-               the round trip (audio backend task: return the host pointer or keep the buffer address here). */
+            /* AIGetDMAStartAddr() is a physical address; the buffer's cached address is that plus 0x80000000. */
             p->prev_buf = AIGetDMAStartAddr() + 0x80000000;
 #endif
         } else {
