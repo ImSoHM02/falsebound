@@ -294,89 +294,89 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {
     FxZ042Scratch sc;
-    FxZ042Scratch* sp;
+    FxZ042Scratch* sc_ptr;
     GfxOT* ot;
-    s32 v;
-    s32 rl;
-    s32 v4;
-    s32 d;
+    s32 level;
+    s32 rise_lv;
+    s32 level_full;
+    s32 tmp;
     s32 i;
 
-    sp = &sc;
+    sc_ptr = &sc;
     ot = gfx_get_ot();
     w->depth = 0.0f;
     gfx_queue_tex_capture(3, ot, -1);
-    d = w->stage;
-    if (d >= 5 && d <= 6) {
-        v = w->fade;
+    tmp = w->stage;
+    if (tmp >= 5 && tmp <= 6) {
+        level = w->fade;
         ctl->running = 1;
-        v4 = v;
-        if (v > 0x4000) {
-            v4 = 0x4000;
+        level_full = level;
+        if (level > 0x4000) {
+            level_full = 0x4000;
         }
-        if (v >= 0x2000) {
-            v = 0x2000;
+        if (level >= 0x2000) {
+            level = 0x2000;
             w->stage = 6;
         }
-        w->galpha = (w->gamax * v) / 8192;
-        w->malpha = (w->mamax * v4) / 16384;
+        w->galpha = (w->gamax * level) / 8192;
+        w->malpha = (w->mamax * level_full) / 16384;
         w->fade += 0x400;
         if (w->fade >= 0x4000) {
             w->fade = 0x4000;
             w->stage = 7;
         }
-    } else if (0xFFFF <= d) {
-        v = 0x4000 - (w->fade - 0x4000);
-        w->galpha = (w->gamax * v) / 16384;
-        w->malpha = (w->mamax * v) / 16384;
+    } else if (0xFFFF <= tmp) {
+        level = 0x4000 - (w->fade - 0x4000);
+        w->galpha = (w->gamax * level) / 16384;
+        w->malpha = (w->mamax * level) / 16384;
     }
     if (w->rise < 0x1000) {
-        rl = w->rise;
-        if (rl > 0x1000) {
-            rl = 0x1000;
+        rise_lv = w->rise;
+        if (rise_lv > 0x1000) {
+            rise_lv = 0x1000;
         }
-        sp->slv[0] = (w->ca[3] * rl) / 4096;
-        sp->slv[1] = (w->ca[4] * rl) / 4096;
-        sp->slv[2] = (w->cb[3] * rl) / 4096;
-        sp->slv[3] = (w->cb[4] * rl) / 4096;
+        sc_ptr->slv[0] = (w->ca[3] * rise_lv) / 4096;
+        sc_ptr->slv[1] = (w->ca[4] * rise_lv) / 4096;
+        sc_ptr->slv[2] = (w->cb[3] * rise_lv) / 4096;
+        sc_ptr->slv[3] = (w->cb[4] * rise_lv) / 4096;
     } else if (w->stage >= 5 && w->stage < 6) {
-        v = 0x2000 - w->fade;
-        if (v > 0x2000) {
-            v = 0x2000;
-        } else if (v < 0) {
-            v = 0;
+        level = 0x2000 - w->fade;
+        if (level > 0x2000) {
+            level = 0x2000;
+        } else if (level < 0) {
+            level = 0;
         }
-        sp->slv[0] = (w->ca[3] * v) / 8192;
-        sp->slv[1] = (w->ca[4] * v) / 8192;
-        sp->slv[2] = (w->cb[3] * v) / 8192;
-        sp->slv[3] = (w->cb[4] * v) / 8192;
+        sc_ptr->slv[0] = (w->ca[3] * level) / 8192;
+        sc_ptr->slv[1] = (w->ca[4] * level) / 8192;
+        sc_ptr->slv[2] = (w->cb[3] * level) / 8192;
+        sc_ptr->slv[3] = (w->cb[4] * level) / 8192;
     } else {
-        sp->slv[0] = w->ca[3];
-        sp->slv[1] = w->ca[4];
-        sp->slv[2] = w->cb[3];
-        sp->slv[3] = w->cb[4];
+        sc_ptr->slv[0] = w->ca[3];
+        sc_ptr->slv[1] = w->ca[4];
+        sc_ptr->slv[2] = w->cb[3];
+        sc_ptr->slv[3] = w->cb[4];
     }
     if (w->rise < 0x1000) {
-        sp->ralpha = 0;
+        sc_ptr->ralpha = 0;
     } else if (w->rise < 0x2000) {
-        v = w->rise - 0x1000;
-        if (v > 0x1000) {
-            v = 0x1000;
+        level = w->rise - 0x1000;
+        if (level > 0x1000) {
+            level = 0x1000;
         }
-        sp->ralpha = (w->ramax * v) / 4096;
+        sc_ptr->ralpha = (w->ramax * level) / 4096;
     } else {
-        sp->ralpha = w->ramax;
+        sc_ptr->ralpha = w->ramax;
     }
-    sp->lv[0] = (w->wlv[0] * (d = w->wfade)) / 16384;
-    sp->lv[1] = (w->wlv[1] * d) / 16384;
-    sp->lv[2] = (w->wlv2[0] * d) / 16384;
-    sp->lv[3] = (w->wlv2[1] * d) / 16384;
+    sc_ptr->lv[0] = (w->wlv[0] * (tmp = w->wfade)) / 16384;
+    sc_ptr->lv[1] = (w->wlv[1] * tmp) / 16384;
+    sc_ptr->lv[2] = (w->wlv2[0] * tmp) / 16384;
+    sc_ptr->lv[3] = (w->wlv2[1] * tmp) / 16384;
     if (w->stage >= 5) {
         fx_z042_rise_place(ctl, w, &sc);
         fx_z042_wall_place(ctl, w, &sc);
     }
     fx_z042_sheet_place(ctl, w, &sc);
-    fx_vz069_water_place_z042(ctl, w, sp);
+    fx_vz069_water_place_z042(ctl, w, sc_ptr);
     fx_z042_drop_rings_place(ctl, w, &sc);
     if (w->stage >= 5) {
         fx_z042_rise_draw(ctl, w, &sc);
@@ -384,7 +384,7 @@ static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     }
     if (w->stage < 6) {
         fx_vz069_water_draw_z042((FxOrbView*)ctl, (struct FxVz069WaterDrawZ042Work*)w,
-                                 (struct FxVz069WaterDrawZ042Scratch*)sp);
+                                 (struct FxVz069WaterDrawZ042Scratch*)sc_ptr);
         fx_z042_drop_rings_draw(ctl, w, &sc);
         fx_z042_sheet_draw(ctl, w, &sc);
     }
@@ -403,18 +403,18 @@ static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
     if (w->stage >= 1) {
         w->rise += 0x100;
         if (w->rise > 0x1000) {
-            v = w->rise - 0x1000;
-            if (v > 0x4000) {
-                v = 0x4000;
+            level = w->rise - 0x1000;
+            if (level > 0x4000) {
+                level = 0x4000;
             }
-            w->curl = (s32)(16384.0f * math_sin(v));
+            w->curl = (s32)(16384.0f * math_sin(level));
         }
         if (w->rise > 0x4000) {
-            v = w->rise - 0x4000;
-            if (v > 0x4000) {
-                v = 0x4000;
+            level = w->rise - 0x4000;
+            if (level > 0x4000) {
+                level = 0x4000;
             }
-            w->drop = (s32)(16384.0f * (1.0f - math_sin(v + 0x4000)));
+            w->drop = (s32)(16384.0f * (1.0f - math_sin(level + 0x4000)));
         }
         for (i = 0; i < 16; i++) {
             w->rprog[i] += w->rrate;
@@ -453,49 +453,49 @@ static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     Vec p;
     Vec off;
-    s32 n1;
-    s32 n2;
+    s32 slope_n;
+    s32 curl_n;
     s32 i;
     s32 j;
     s32 m;
-    s32 m2;
+    s32 curl_i;
     s32 seed;
-    s32 lv;
-    s32 v;
-    s32 a;
-    s32 b;
+    s32 curl_lv;
+    s32 level;
+    s32 alpha_a;
+    s32 alpha_b;
     s32 k;
-    f32 x;
-    f32 a24;
-    f32 ly;
-    f32 lz;
-    f32 zb;
-    f32 a20;
-    f32 a19;
-    f32 a18;
-    f32 f0;
-    f32 f4;
-    f32 f1;
+    f32 row_x;
+    f32 slope_len;
+    f32 curl_y;
+    f32 curl_dz;
+    f32 base_z;
+    f32 flat_len;
+    f32 slope_span;
+    f32 curl_span;
+    f32 slope_z;
+    f32 curl_z;
+    f32 slope_y;
 
-    n1 = w->col1 - w->col0;
-    n2 = 16 - w->col1;
-    lv = w->curl;
-    a20 = 500.0f * (f32)w->col0 / 16.0f;
-    a19 = 500.0f * (f32)n1 / 16.0f;
-    a18 = 500.0f * (f32)n2 / 16.0f;
+    slope_n = w->col1 - w->col0;
+    curl_n = 16 - w->col1;
+    curl_lv = w->curl;
+    flat_len = 500.0f * (f32)w->col0 / 16.0f;
+    slope_span = 500.0f * (f32)slope_n / 16.0f;
+    curl_span = 500.0f * (f32)curl_n / 16.0f;
     seed = w->frame * w->seed_rate;
-    zb = 600.0f - (1200.0f * (f32)w->drop) / 16384.0f;
-    a24 = a19 * (f32)(0x4000 - lv);
+    base_z = 600.0f - (1200.0f * (f32)w->drop) / 16384.0f;
+    slope_len = slope_span * (f32)(0x4000 - curl_lv);
     for (i = 0; i <= 16; i++) {
-        x = 1000.0f * (f32)i;
-        for (j = 0, m = 0, m2 = 0; j <= 16; j++) {
+        row_x = 1000.0f * (f32)i;
+        for (j = 0, m = 0, curl_i = 0; j <= 16; j++) {
             k = (w->seed_rate * 0x358) % 0x1536;
             if (j < w->col0) {
-                a = s->slv[0] + s->slv[1];
-                b = s->slv[2] + s->slv[3];
-                p.x = -500.0f + x / 16.0f;
+                alpha_a = s->slv[0] + s->slv[1];
+                alpha_b = s->slv[2] + s->slv[3];
+                p.x = -500.0f + row_x / 16.0f;
                 p.y = w->base_y;
-                p.z = zb + 500.0f * (f32)j / 16.0f;
+                p.z = base_z + 500.0f * (f32)j / 16.0f;
                 s->scol_a[0][j] = w->ca[0];
                 s->scol_a[1][j] = w->ca[1];
                 s->scol_a[2][j] = w->ca[2];
@@ -503,50 +503,50 @@ static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
                 s->scol_b[1][j] = w->cb[1];
                 s->scol_b[2][j] = w->cb[2];
             } else if (j <= w->col1) {
-                a = (s->slv[0] + s->slv[1]) - FX_DIV(s->slv[1] * m, n1);
-                b = (s->slv[2] + s->slv[3]) - FX_DIV(s->slv[3] * m, n1);
+                alpha_a = (s->slv[0] + s->slv[1]) - FX_DIV(s->slv[1] * m, slope_n);
+                alpha_b = (s->slv[2] + s->slv[3]) - FX_DIV(s->slv[3] * m, slope_n);
                 if (i == 0) {
-                    s->scol_a[0][j] = FX_DIV(w->ca[0] * (n1 - m), n1) + FX_DIV(w->ca1[0] * m, n1);
-                    s->scol_a[1][j] = FX_DIV(w->ca[1] * (n1 - m), n1) + FX_DIV(w->ca1[1] * m, n1);
-                    s->scol_a[2][j] = FX_DIV(w->ca[2] * (n1 - m), n1) + FX_DIV(w->ca1[2] * m, n1);
-                    s->scol_b[0][j] = FX_DIV(w->cb[0] * (n1 - m), n1) + FX_DIV(w->cb1[0] * m, n1);
-                    s->scol_b[1][j] = FX_DIV(w->cb[1] * (n1 - m), n1) + FX_DIV(w->cb1[1] * m, n1);
-                    s->scol_b[2][j] = FX_DIV(w->cb[2] * (n1 - m), n1) + FX_DIV(w->cb1[2] * m, n1);
+                    s->scol_a[0][j] = FX_DIV(w->ca[0] * (slope_n - m), slope_n) + FX_DIV(w->ca1[0] * m, slope_n);
+                    s->scol_a[1][j] = FX_DIV(w->ca[1] * (slope_n - m), slope_n) + FX_DIV(w->ca1[1] * m, slope_n);
+                    s->scol_a[2][j] = FX_DIV(w->ca[2] * (slope_n - m), slope_n) + FX_DIV(w->ca1[2] * m, slope_n);
+                    s->scol_b[0][j] = FX_DIV(w->cb[0] * (slope_n - m), slope_n) + FX_DIV(w->cb1[0] * m, slope_n);
+                    s->scol_b[1][j] = FX_DIV(w->cb[1] * (slope_n - m), slope_n) + FX_DIV(w->cb1[1] * m, slope_n);
+                    s->scol_b[2][j] = FX_DIV(w->cb[2] * (slope_n - m), slope_n) + FX_DIV(w->cb1[2] * m, slope_n);
                 }
-                v = lv - FX_DIV((n1 - m) << 14, n1);
-                if (v < 0) {
-                    v = 0;
-                } else if (v > 0x4000) {
-                    v = 0x4000;
+                level = curl_lv - FX_DIV((slope_n - m) << 14, slope_n);
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0x4000) {
+                    level = 0x4000;
                 }
-                f1 = w->lift * math_sin(v);
-                f0 = w->bend * math_sin(v * 2);
-                p.x = -500.0f + x / 16.0f;
-                p.y = f1 + w->base_y;
-                p.z = a20 + ((f32)m * (a24 / 16384.0f)) / (f32)n1 + (zb + f0);
+                slope_y = w->lift * math_sin(level);
+                slope_z = w->bend * math_sin(level * 2);
+                p.x = -500.0f + row_x / 16.0f;
+                p.y = slope_y + w->base_y;
+                p.z = flat_len + ((f32)m * (slope_len / 16384.0f)) / (f32)slope_n + (base_z + slope_z);
                 m++;
             } else {
-                m2++;
-                a = s->slv[0] + s->slv[1];
-                b = s->slv[2] + s->slv[3];
+                curl_i++;
+                alpha_a = s->slv[0] + s->slv[1];
+                alpha_b = s->slv[2] + s->slv[3];
                 s->scol_a[0][j] = w->ca[0];
                 s->scol_a[1][j] = w->ca[1];
                 s->scol_a[2][j] = w->ca[2];
                 s->scol_b[0][j] = w->cb[0];
                 s->scol_b[1][j] = w->cb[1];
                 s->scol_b[2][j] = w->cb[2];
-                v = lv - FX_DIV(m2 * 0x4000, n2);
-                if (v < 0) {
-                    v = 0;
-                } else if (v > 0x4000) {
-                    v = 0x4000;
+                level = curl_lv - FX_DIV(curl_i * 0x4000, curl_n);
+                if (level < 0) {
+                    level = 0;
+                } else if (level > 0x4000) {
+                    level = 0x4000;
                 }
-                ly = w->lift * math_sin(v);
-                lz = w->bend * math_sin(v);
-                f4 = (a20 + a19 * math_sin(0x4000 - v)) + (f32)m2 * (a18 + a19 * math_sin(v)) / (f32)n2;
-                p.x = -500.0f + x / 16.0f;
-                p.y = ly + w->base_y;
-                p.z = f4 + (zb + lz);
+                curl_y = w->lift * math_sin(level);
+                curl_dz = w->bend * math_sin(level);
+                curl_z = (flat_len + slope_span * math_sin(0x4000 - level)) + (f32)curl_i * (curl_span + slope_span * math_sin(level)) / (f32)curl_n;
+                p.x = -500.0f + row_x / 16.0f;
+                p.y = curl_y + w->base_y;
+                p.z = curl_z + (base_z + curl_dz);
             }
             s->sheet[i][j] = p;
             if (ctl->src.z < 0.0f) {
@@ -560,18 +560,18 @@ static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             if (ctl->src.z < 0.0f) {
                 s->sheet2[i][j].z *= -1.0f;
             }
-            if (a > 0x80) {
-                a = 0x80;
-            } else if (a < 0) {
-                a = 0;
+            if (alpha_a > 0x80) {
+                alpha_a = 0x80;
+            } else if (alpha_a < 0) {
+                alpha_a = 0;
             }
-            s->sa[i][j] = a;
-            if (b > 0x80) {
-                b = 0x80;
-            } else if (b < 0) {
-                b = 0;
+            s->sa[i][j] = alpha_a;
+            if (alpha_b > 0x80) {
+                alpha_b = 0x80;
+            } else if (alpha_b < 0) {
+                alpha_b = 0;
             }
-            s->sb[i][j] = b;
+            s->sb[i][j] = alpha_b;
             seed += w->seed_pt;
         }
         seed += w->seed_row;
@@ -588,17 +588,17 @@ static void fx_z042_sheet_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuadT q;
-    FxQuadT qs;
+    FxQuadT copy_quad;
     Vec pts[4];
-    f32 dq;
-    f32 ds;
+    f32 tex_depth;
+    f32 copy_depth;
     s32 i;
     f32 u0;
     f32 u1;
     f32 v0;
     f32 v1;
-    f32 su;
-    f32 sv;
+    f32 scroll_u;
+    f32 scroll_v;
     s32 j;
     GfxOT* ot;
     u8 r0;
@@ -612,8 +612,8 @@ static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     u1 = u0 + w->du;
     v0 = w->v0;
     v1 = v0 + w->dv;
-    su = w->su * (f32)w->frame;
-    sv = w->sv * (f32)w->frame;
+    scroll_u = w->su * (f32)w->frame;
+    scroll_v = w->sv * (f32)w->frame;
     ot = gfx_get_ot();
     q.q.hdr.flags = 0x886;
     q.q.hdr.count_m1 = 3;
@@ -622,15 +622,15 @@ static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
-    qs.q.hdr.flags = 0x886;
-    qs.q.hdr.count_m1 = 3;
-    qs.q.hdr.tag = 0x78;
-    qs.q.hdr.tex_layers = 0;
-    qs.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    qs.q.hdr.next = NULL;
-    prim_set_mtx(&qs.q.hdr, 1);
+    copy_quad.q.hdr.flags = 0x886;
+    copy_quad.q.hdr.count_m1 = 3;
+    copy_quad.q.hdr.tag = 0x78;
+    copy_quad.q.hdr.tex_layers = 0;
+    copy_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    copy_quad.q.hdr.next = NULL;
+    prim_set_mtx(&copy_quad.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[0], 0, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fx_quad_texture(&qs.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&copy_quad.q, w->tex[0], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
             r0 = s->scol_a[0][j];
@@ -678,19 +678,19 @@ static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             pts[1] = s->sheet[i + 1][j];
             pts[2] = s->sheet[i + 1][j + 1];
             pts[3] = s->sheet[i][j + 1];
-            math_prim_to_view(pts, ctl->view, &q.q.hdr, &dq);
-            if (dq < w->depth) {
-                w->depth = dq;
+            math_prim_to_view(pts, ctl->view, &q.q.hdr, &tex_depth);
+            if (tex_depth < w->depth) {
+                w->depth = tex_depth;
             }
-            q.q.v[0].uv.u = u0 + su;
-            q.q.v[0].uv.v = v1 + sv;
-            q.q.v[1].uv.u = u1 + su;
-            q.q.v[1].uv.v = v1 + sv;
-            q.q.v[2].uv.u = u1 + su;
-            q.q.v[2].uv.v = v0 + sv;
-            q.q.v[3].uv.u = u0 + su;
-            q.q.v[3].uv.v = v0 + sv;
-            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (dq - 2.0f)));
+            q.q.v[0].uv.u = u0 + scroll_u;
+            q.q.v[0].uv.v = v1 + scroll_v;
+            q.q.v[1].uv.u = u1 + scroll_u;
+            q.q.v[1].uv.v = v1 + scroll_v;
+            q.q.v[2].uv.u = u1 + scroll_u;
+            q.q.v[2].uv.v = v0 + scroll_v;
+            q.q.v[3].uv.u = u0 + scroll_u;
+            q.q.v[3].uv.v = v0 + scroll_v;
+            gfx_submit(&q.q.hdr, ot, (u32)(4.0f * (tex_depth - 2.0f)));
             r0 = s->scol_b[0][j];
             g0 = s->scol_b[1][j];
             b0 = s->scol_b[2][j];
@@ -698,51 +698,51 @@ static void fx_z042_sheet_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             g1 = s->scol_b[1][j + 1];
             b1 = s->scol_b[2][j + 1];
             if (j <= 0) {
-                qs.q.v[0].color.r = w->wcol2[0];
-                qs.q.v[0].color.g = w->wcol2[1];
-                qs.q.v[0].color.b = w->wcol2[2];
-                qs.q.v[0].color.a = s->galpha2[0][0];
-                qs.q.v[1].color.r = w->wcol2[0];
-                qs.q.v[1].color.g = w->wcol2[1];
-                qs.q.v[1].color.b = w->wcol2[2];
-                qs.q.v[1].color.a = s->galpha2[0][0];
-                qs.q.v[2].color.r = r0;
-                qs.q.v[2].color.g = g0;
-                qs.q.v[2].color.b = b0;
-                qs.q.v[2].color.a = s->sb[i + 1][j + 1];
-                qs.q.v[3].color.r = r1;
-                qs.q.v[3].color.g = g1;
-                qs.q.v[3].color.b = b1;
-                qs.q.v[3].color.a = s->sb[i][j + 1];
+                copy_quad.q.v[0].color.r = w->wcol2[0];
+                copy_quad.q.v[0].color.g = w->wcol2[1];
+                copy_quad.q.v[0].color.b = w->wcol2[2];
+                copy_quad.q.v[0].color.a = s->galpha2[0][0];
+                copy_quad.q.v[1].color.r = w->wcol2[0];
+                copy_quad.q.v[1].color.g = w->wcol2[1];
+                copy_quad.q.v[1].color.b = w->wcol2[2];
+                copy_quad.q.v[1].color.a = s->galpha2[0][0];
+                copy_quad.q.v[2].color.r = r0;
+                copy_quad.q.v[2].color.g = g0;
+                copy_quad.q.v[2].color.b = b0;
+                copy_quad.q.v[2].color.a = s->sb[i + 1][j + 1];
+                copy_quad.q.v[3].color.r = r1;
+                copy_quad.q.v[3].color.g = g1;
+                copy_quad.q.v[3].color.b = b1;
+                copy_quad.q.v[3].color.a = s->sb[i][j + 1];
             } else {
-                qs.q.v[0].color.r = r0;
-                qs.q.v[0].color.g = g0;
-                qs.q.v[0].color.b = b0;
-                qs.q.v[0].color.a = s->sb[i][j];
-                qs.q.v[1].color.r = r0;
-                qs.q.v[1].color.g = g0;
-                qs.q.v[1].color.b = b0;
-                qs.q.v[1].color.a = s->sb[i + 1][j];
-                qs.q.v[2].color.r = r1;
-                qs.q.v[2].color.g = g1;
-                qs.q.v[2].color.b = b1;
-                qs.q.v[2].color.a = s->sb[i + 1][j + 1];
-                qs.q.v[3].color.r = r1;
-                qs.q.v[3].color.g = g1;
-                qs.q.v[3].color.b = b1;
-                qs.q.v[3].color.a = s->sb[i][j + 1];
+                copy_quad.q.v[0].color.r = r0;
+                copy_quad.q.v[0].color.g = g0;
+                copy_quad.q.v[0].color.b = b0;
+                copy_quad.q.v[0].color.a = s->sb[i][j];
+                copy_quad.q.v[1].color.r = r0;
+                copy_quad.q.v[1].color.g = g0;
+                copy_quad.q.v[1].color.b = b0;
+                copy_quad.q.v[1].color.a = s->sb[i + 1][j];
+                copy_quad.q.v[2].color.r = r1;
+                copy_quad.q.v[2].color.g = g1;
+                copy_quad.q.v[2].color.b = b1;
+                copy_quad.q.v[2].color.a = s->sb[i + 1][j + 1];
+                copy_quad.q.v[3].color.r = r1;
+                copy_quad.q.v[3].color.g = g1;
+                copy_quad.q.v[3].color.b = b1;
+                copy_quad.q.v[3].color.a = s->sb[i][j + 1];
             }
             pts[0] = s->sheet2[i][j];
             pts[1] = s->sheet2[i + 1][j];
             pts[2] = s->sheet2[i + 1][j + 1];
             pts[3] = s->sheet2[i][j + 1];
-            math_prim_to_view(pts, ctl->view, &qs.q.hdr, &ds);
-            fx_quad_screen_uv2(&qs.q, 0, 0.0f);
-            qs.q.v[0].pos = q.q.v[0].pos;
-            qs.q.v[1].pos = q.q.v[1].pos;
-            qs.q.v[2].pos = q.q.v[2].pos;
-            qs.q.v[3].pos = q.q.v[3].pos;
-            gfx_submit(&qs.q.hdr, ot, (u32)(4.0f * dq));
+            math_prim_to_view(pts, ctl->view, &copy_quad.q.hdr, &copy_depth);
+            fx_quad_screen_uv2(&copy_quad.q, 0, 0.0f);
+            copy_quad.q.v[0].pos = q.q.v[0].pos;
+            copy_quad.q.v[1].pos = q.q.v[1].pos;
+            copy_quad.q.v[2].pos = q.q.v[2].pos;
+            copy_quad.q.v[3].pos = q.q.v[3].pos;
+            gfx_submit(&copy_quad.q.hdr, ot, (u32)(4.0f * tex_depth));
         }
     }
 }
@@ -756,28 +756,28 @@ static void fx_z042_drop_rings_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch
 {
     s32 r;
     s32 k;
-    s32 p;
-    s32 a;
-    s32 b;
+    s32 progress;
+    s32 angle;
+    s32 rad_seed;
     f32 rad;
 
-    b = 0x423;
+    rad_seed = 0x423;
     for (r = 0; r <= 16; r++) {
-        for (k = 0; k < 16; k++, b += 0x7853) {
-            p = w->rprog[k];
-            if (p > 0x4000) {
-                p = 0x4000;
-            } else if (p < 0) {
-                p = 0;
+        for (k = 0; k < 16; k++, rad_seed += 0x7853) {
+            progress = w->rprog[k];
+            if (progress > 0x4000) {
+                progress = 0x4000;
+            } else if (progress < 0) {
+                progress = 0;
             }
-            a = r * 0x7538 + k * 0x6983;
-            s->rsize[r][k] = w->rs_base + (f32)fx_fabs(w->rs_amp * math_sin(a));
-            rad = math_sin(p) * (w->rr_base + (f32)fx_fabs(w->rr_amp * math_sin(b)));
-            s->rpts[r][k].x = rad * math_sin(a);
-            s->rpts[r][k].y = rad * math_sin(a + 0x4000) / 4.0f;
+            angle = r * 0x7538 + k * 0x6983;
+            s->rsize[r][k] = w->rs_base + (f32)fx_fabs(w->rs_amp * math_sin(angle));
+            rad = math_sin(progress) * (w->rr_base + (f32)fx_fabs(w->rr_amp * math_sin(rad_seed)));
+            s->rpts[r][k].x = rad * math_sin(angle);
+            s->rpts[r][k].y = rad * math_sin(angle + 0x4000) / 4.0f;
             s->rpts[r][k].z = 0.0f;
-            s->rpts2[r][k].x = rad * math_sin(a + 0x5584);
-            s->rpts2[r][k].y = rad * math_sin(a + 0x9582) / 4.0f;
+            s->rpts2[r][k].x = rad * math_sin(angle + 0x5584);
+            s->rpts2[r][k].y = rad * math_sin(angle + 0x9582) / 4.0f;
             s->rpts2[r][k].z = 0.0f;
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts[r][k], &s->rpts[r][k]);
             PSVECAdd(&s->sheet[r][w->col1], &s->rpts2[r][k], &s->rpts2[r][k]);
@@ -792,24 +792,24 @@ static void fx_z042_drop_rings_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch
  */
 static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
-    FxQuad1C qa;
-    FxQuad1C qb;
-    FxQuad1C qc;
+    FxQuad1C atlas_quad;
+    FxQuad1C odd_quad;
+    FxQuad1C even_quad;
     FxPrim1 dead; /* the projected points go into its vertex */
     GfxOT* ot;
-    Vec c;
-    Vec c2;
-    Vec c3;
+    Vec atlas_pos;
+    Vec odd_pos;
+    Vec even_pos;
     f32 depth;
-    f32 sz;
+    f32 size;
     f32 dx;
     f32 dy;
     s32 r;
     s32 k;
-    s32 a;
-    s16 t;
-    s32 nr;
-    s32 nk;
+    s32 angle;
+    s16 cell_u;
+    s32 row_seed;
+    s32 col_seed;
     u8 cr;
     u8 cg;
     u8 cb;
@@ -823,141 +823,141 @@ static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch*
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    qa.hdr.flags = 0x806;
-    qa.hdr.count_m1 = 3;
-    qa.hdr.tag = 0x70;
-    qa.hdr.tex_layers = 0;
-    qa.hdr.vtx_prog = 0x9D9D9D9DBull;
-    qa.hdr.next = NULL;
-    prim_set_mtx(&qa.hdr, 1);
-    qb.hdr.flags = 0x806;
-    qb.hdr.count_m1 = 3;
-    qb.hdr.tag = 0x70;
-    qb.hdr.tex_layers = 0;
-    qb.hdr.vtx_prog = 0x9D9D9D9DBull;
-    qb.hdr.next = NULL;
-    prim_set_mtx(&qb.hdr, 1);
-    qc.hdr.flags = 0x806;
-    qc.hdr.count_m1 = 3;
-    qc.hdr.tag = 0x70;
-    qc.hdr.tex_layers = 0;
-    qc.hdr.vtx_prog = 0x9D9D9D9DBull;
-    qc.hdr.next = NULL;
-    prim_set_mtx(&qc.hdr, 1);
-    prim_set_tex_keep_mode(&qa.hdr, w->tex[1], 0);
-    qa.v[0].uv.u = 0.75f;
-    qa.v[0].uv.v = 0.0f;
-    qa.v[1].uv.u = 1.0f;
-    qa.v[1].uv.v = 0.0f;
-    qa.v[2].uv.u = 1.0f;
-    qa.v[2].uv.v = 1.0f;
-    qa.v[3].uv.u = 0.75f;
-    qa.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&qa.hdr, 1);
-    prim_set_tex_keep_mode(&qb.hdr, w->tex[4], 0);
-    qb.v[0].uv.u = 0.0f;
-    qb.v[0].uv.v = 0.0f;
-    qb.v[1].uv.u = 1.0f;
-    qb.v[1].uv.v = 0.0f;
-    qb.v[2].uv.u = 1.0f;
-    qb.v[2].uv.v = 1.0f;
-    qb.v[3].uv.u = 0.0f;
-    qb.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&qb.hdr, 1);
-    prim_set_tex_keep_mode(&qc.hdr, w->tex[5], 0);
-    qc.v[0].uv.u = 0.0f;
-    qc.v[0].uv.v = 0.0f;
-    qc.v[1].uv.u = 1.0f;
-    qc.v[1].uv.v = 0.0f;
-    qc.v[2].uv.u = 1.0f;
-    qc.v[2].uv.v = 1.0f;
-    qc.v[3].uv.u = 0.0f;
-    qc.v[3].uv.v = 1.0f;
-    prim_set_blend_mode(&qc.hdr, 1);
+    atlas_quad.hdr.flags = 0x806;
+    atlas_quad.hdr.count_m1 = 3;
+    atlas_quad.hdr.tag = 0x70;
+    atlas_quad.hdr.tex_layers = 0;
+    atlas_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    atlas_quad.hdr.next = NULL;
+    prim_set_mtx(&atlas_quad.hdr, 1);
+    odd_quad.hdr.flags = 0x806;
+    odd_quad.hdr.count_m1 = 3;
+    odd_quad.hdr.tag = 0x70;
+    odd_quad.hdr.tex_layers = 0;
+    odd_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    odd_quad.hdr.next = NULL;
+    prim_set_mtx(&odd_quad.hdr, 1);
+    even_quad.hdr.flags = 0x806;
+    even_quad.hdr.count_m1 = 3;
+    even_quad.hdr.tag = 0x70;
+    even_quad.hdr.tex_layers = 0;
+    even_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    even_quad.hdr.next = NULL;
+    prim_set_mtx(&even_quad.hdr, 1);
+    prim_set_tex_keep_mode(&atlas_quad.hdr, w->tex[1], 0);
+    atlas_quad.v[0].uv.u = 0.75f;
+    atlas_quad.v[0].uv.v = 0.0f;
+    atlas_quad.v[1].uv.u = 1.0f;
+    atlas_quad.v[1].uv.v = 0.0f;
+    atlas_quad.v[2].uv.u = 1.0f;
+    atlas_quad.v[2].uv.v = 1.0f;
+    atlas_quad.v[3].uv.u = 0.75f;
+    atlas_quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&atlas_quad.hdr, 1);
+    prim_set_tex_keep_mode(&odd_quad.hdr, w->tex[4], 0);
+    odd_quad.v[0].uv.u = 0.0f;
+    odd_quad.v[0].uv.v = 0.0f;
+    odd_quad.v[1].uv.u = 1.0f;
+    odd_quad.v[1].uv.v = 0.0f;
+    odd_quad.v[2].uv.u = 1.0f;
+    odd_quad.v[2].uv.v = 1.0f;
+    odd_quad.v[3].uv.u = 0.0f;
+    odd_quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&odd_quad.hdr, 1);
+    prim_set_tex_keep_mode(&even_quad.hdr, w->tex[5], 0);
+    even_quad.v[0].uv.u = 0.0f;
+    even_quad.v[0].uv.v = 0.0f;
+    even_quad.v[1].uv.u = 1.0f;
+    even_quad.v[1].uv.v = 0.0f;
+    even_quad.v[2].uv.u = 1.0f;
+    even_quad.v[2].uv.v = 1.0f;
+    even_quad.v[3].uv.u = 0.0f;
+    even_quad.v[3].uv.v = 1.0f;
+    prim_set_blend_mode(&even_quad.hdr, 1);
     cr = w->rcol[0];
     cg = w->rcol[1];
     cb = w->rcol[2];
     ca = s->ralpha;
-    qa.color.r = cr;
-    qa.color.g = cg;
-    qa.color.b = cb;
-    qa.color.a = ca;
-    qb.color.r = 0x20;
-    qb.color.g = 0x60;
-    qb.color.b = 0x80;
-    qb.color.a = s->ralpha;
-    qc.color.r = 0x20;
-    qc.color.g = 0x60;
-    qc.color.b = 0xFF;
-    qc.color.a = s->ralpha;
-    for (r = 0, nr = 7; r <= 16; r++, nr++) {
-        for (k = 0, nk = 7; k < 16; k++, nk++) {
+    atlas_quad.color.r = cr;
+    atlas_quad.color.g = cg;
+    atlas_quad.color.b = cb;
+    atlas_quad.color.a = ca;
+    odd_quad.color.r = 0x20;
+    odd_quad.color.g = 0x60;
+    odd_quad.color.b = 0x80;
+    odd_quad.color.a = s->ralpha;
+    even_quad.color.r = 0x20;
+    even_quad.color.g = 0x60;
+    even_quad.color.b = 0xFF;
+    even_quad.color.a = s->ralpha;
+    for (r = 0, row_seed = 7; r <= 16; r++, row_seed++) {
+        for (k = 0, col_seed = 7; k < 16; k++, col_seed++) {
             if (w->rprog[k] > 0 && w->rprog[k] < 0x4000) {
-                a = (k % 3) * 0x850 + (nr + nk) * 0x4850;
-                t = (((nr + nk) % 3) << 5) + 0x20;
-                qa.v[0].uv.v = 0.0f;
-                qa.v[1].uv.v = 0.0f;
-                qa.v[2].uv.v = 1.0f;
-                qa.v[3].uv.v = 1.0f;
-                qa.v[0].uv.u = (f32)t / 128.0f;
-                qa.v[1].uv.u = (f32)(t + 0x20) / 128.0f;
-                qa.v[2].uv.u = qa.v[1].uv.u;
-                qa.v[3].uv.u = qa.v[0].uv.u;
+                angle = (k % 3) * 0x850 + (row_seed + col_seed) * 0x4850;
+                cell_u = (((row_seed + col_seed) % 3) << 5) + 0x20;
+                atlas_quad.v[0].uv.v = 0.0f;
+                atlas_quad.v[1].uv.v = 0.0f;
+                atlas_quad.v[2].uv.v = 1.0f;
+                atlas_quad.v[3].uv.v = 1.0f;
+                atlas_quad.v[0].uv.u = (f32)cell_u / 128.0f;
+                atlas_quad.v[1].uv.u = (f32)(cell_u + 0x20) / 128.0f;
+                atlas_quad.v[2].uv.u = atlas_quad.v[1].uv.u;
+                atlas_quad.v[3].uv.u = atlas_quad.v[0].uv.u;
                 math_world_to_view(&s->rpts[r][k], ctl->view, &dead.pos, &depth);
-                c = dead.pos;
-                sz = s->rsize[r][k];
-                dx = sz * math_sin(a - 0x2000);
-                dy = sz * math_sin(a + 0x2000);
-                qa.v[0].pos = c;
-                qa.v[1].pos = c;
-                qa.v[2].pos = c;
-                qa.v[3].pos = c;
-                qa.v[0].pos.x += dx;
-                qa.v[0].pos.y += dy;
-                qa.v[1].pos.x -= dy;
-                qa.v[1].pos.y += dx;
-                qa.v[2].pos.x -= dx;
-                qa.v[2].pos.y -= dy;
-                qa.v[3].pos.x += dy;
-                qa.v[3].pos.y -= dx;
-                gfx_submit(&qa.hdr, ot, 0);
+                atlas_pos = dead.pos;
+                size = s->rsize[r][k];
+                dx = size * math_sin(angle - 0x2000);
+                dy = size * math_sin(angle + 0x2000);
+                atlas_quad.v[0].pos = atlas_pos;
+                atlas_quad.v[1].pos = atlas_pos;
+                atlas_quad.v[2].pos = atlas_pos;
+                atlas_quad.v[3].pos = atlas_pos;
+                atlas_quad.v[0].pos.x += dx;
+                atlas_quad.v[0].pos.y += dy;
+                atlas_quad.v[1].pos.x -= dy;
+                atlas_quad.v[1].pos.y += dx;
+                atlas_quad.v[2].pos.x -= dx;
+                atlas_quad.v[2].pos.y -= dy;
+                atlas_quad.v[3].pos.x += dy;
+                atlas_quad.v[3].pos.y -= dx;
+                gfx_submit(&atlas_quad.hdr, ot, 0);
                 math_world_to_view(&s->rpts2[r][k], ctl->view, &dead.pos, &depth);
                 if (k % 2 != 0) {
-                    c2 = dead.pos;
-                    sz = s->rsize[r][k];
-                    dx = sz * math_sin(a - 0x2000);
-                    dy = sz * math_sin(a + 0x2000);
-                    qb.v[0].pos = c2;
-                    qb.v[1].pos = c2;
-                    qb.v[2].pos = c2;
-                    qb.v[3].pos = c2;
-                    qb.v[0].pos.x += dx;
-                    qb.v[0].pos.y += dy;
-                    qb.v[1].pos.x -= dy;
-                    qb.v[1].pos.y += dx;
-                    qb.v[2].pos.x -= dx;
-                    qb.v[2].pos.y -= dy;
-                    qb.v[3].pos.x += dy;
-                    qb.v[3].pos.y -= dx;
-                    gfx_submit(&qb.hdr, ot, 0);
+                    odd_pos = dead.pos;
+                    size = s->rsize[r][k];
+                    dx = size * math_sin(angle - 0x2000);
+                    dy = size * math_sin(angle + 0x2000);
+                    odd_quad.v[0].pos = odd_pos;
+                    odd_quad.v[1].pos = odd_pos;
+                    odd_quad.v[2].pos = odd_pos;
+                    odd_quad.v[3].pos = odd_pos;
+                    odd_quad.v[0].pos.x += dx;
+                    odd_quad.v[0].pos.y += dy;
+                    odd_quad.v[1].pos.x -= dy;
+                    odd_quad.v[1].pos.y += dx;
+                    odd_quad.v[2].pos.x -= dx;
+                    odd_quad.v[2].pos.y -= dy;
+                    odd_quad.v[3].pos.x += dy;
+                    odd_quad.v[3].pos.y -= dx;
+                    gfx_submit(&odd_quad.hdr, ot, 0);
                 } else {
-                    c3 = dead.pos;
-                    sz = s->rsize[r][k];
-                    dx = sz * math_sin(a - 0x2000);
-                    dy = sz * math_sin(a + 0x2000);
-                    qc.v[0].pos = c3;
-                    qc.v[1].pos = c3;
-                    qc.v[2].pos = c3;
-                    qc.v[3].pos = c3;
-                    qc.v[0].pos.x += dx;
-                    qc.v[0].pos.y += dy;
-                    qc.v[1].pos.x -= dy;
-                    qc.v[1].pos.y += dx;
-                    qc.v[2].pos.x -= dx;
-                    qc.v[2].pos.y -= dy;
-                    qc.v[3].pos.x += dy;
-                    qc.v[3].pos.y -= dx;
-                    gfx_submit(&qc.hdr, ot, 0);
+                    even_pos = dead.pos;
+                    size = s->rsize[r][k];
+                    dx = size * math_sin(angle - 0x2000);
+                    dy = size * math_sin(angle + 0x2000);
+                    even_quad.v[0].pos = even_pos;
+                    even_quad.v[1].pos = even_pos;
+                    even_quad.v[2].pos = even_pos;
+                    even_quad.v[3].pos = even_pos;
+                    even_quad.v[0].pos.x += dx;
+                    even_quad.v[0].pos.y += dy;
+                    even_quad.v[1].pos.x -= dy;
+                    even_quad.v[1].pos.y += dx;
+                    even_quad.v[2].pos.x -= dx;
+                    even_quad.v[2].pos.y -= dy;
+                    even_quad.v[3].pos.x += dy;
+                    even_quad.v[3].pos.y -= dx;
+                    gfx_submit(&even_quad.hdr, ot, 0);
                 }
             }
         }
@@ -973,40 +973,40 @@ static void fx_z042_drop_rings_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch*
  */
 static void fx_z042_wall_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
-    Vec d;
+    Vec wobble;
     s32 j;
     s32 i;
-    s32 sx;
-    s32 sy;
-    s32 ax;
-    s32 ay;
+    s32 phase_x;
+    s32 phase_y;
+    s32 seed_x;
+    s32 seed_y;
 
-    sx = w->gseed_x * w->frame;
-    ax = 0x3583;
-    sy = w->gseed_y * w->frame;
-    ay = 0x7886;
+    phase_x = w->gseed_x * w->frame;
+    seed_x = 0x3583;
+    phase_y = w->gseed_y * w->frame;
+    seed_y = 0x7886;
     for (i = 0; i <= 16; i++) {
         for (j = 0; j <= 16; j++) {
             if (j == 0 || j == 16) {
-                d.x = 0.0f;
-                d.y = 10.0f * math_sin(sy + ay);
-                d.z = 0.0f;
+                wobble.x = 0.0f;
+                wobble.y = 10.0f * math_sin(phase_y + seed_y);
+                wobble.z = 0.0f;
             } else if (i == 0 || i == 16) {
-                d.x = 8.0f * math_sin(sx + ax);
-                d.y = 0.0f;
-                d.z = 0.0f;
+                wobble.x = 8.0f * math_sin(phase_x + seed_x);
+                wobble.y = 0.0f;
+                wobble.z = 0.0f;
             } else {
-                d.x = 8.0f * math_sin(sx + ax);
-                d.y = 10.0f * math_sin(sy + ay);
-                d.z = 0.0f;
+                wobble.x = 8.0f * math_sin(phase_x + seed_x);
+                wobble.y = 10.0f * math_sin(phase_y + seed_y);
+                wobble.z = 0.0f;
             }
             s->wall[j][i].x = -320.0f + 640.0f * (f32)j / 16.0f;
             s->wall[j][i].y = 240.0f - 480.0f * (f32)i / 16.0f;
             s->wall[j][i].z = -633.0f;
-            PSVECAdd(&d, &s->wall[j][i], &s->wall2[j][i]);
-            ax += 0x453;
+            PSVECAdd(&wobble, &s->wall[j][i], &s->wall2[j][i]);
+            seed_x += 0x453;
         }
-        ay += 0x3254;
+        seed_y += 0x3254;
     }
 }
 /* @text 0x3370 */
@@ -1017,8 +1017,8 @@ static void fx_z042_wall_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  */
 static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
-    FxQuadT qa;
-    FxQuadT qb;
+    FxQuadT pass1_quad;
+    FxQuadT pass2_quad;
     Vec p[4];
     FxPrim1 dead; /* set up and never drawn */
     GfxOT* ot;
@@ -1037,81 +1037,81 @@ static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
     dead.hdr.vtx_prog = 0x9B;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    qa.q.hdr.flags = 0x886;
-    qa.q.hdr.count_m1 = 3;
-    qa.q.hdr.tag = 0x78;
-    qa.q.hdr.tex_layers = 0;
-    qa.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    qa.q.hdr.next = NULL;
-    prim_set_mtx(&qa.q.hdr, 1);
-    qb.q.hdr.flags = 0x886;
-    qb.q.hdr.count_m1 = 3;
-    qb.q.hdr.tag = 0x78;
-    qb.q.hdr.tex_layers = 0;
-    qb.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
-    qb.q.hdr.next = NULL;
-    prim_set_mtx(&qb.q.hdr, 1);
-    fx_quad_texture(&qa.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    fx_quad_texture(&qb.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
-    prim_set_flag_bits(&qa.q.hdr, 0x40000);
-    prim_set_flag_bits(&qb.q.hdr, 0x40000);
+    pass1_quad.q.hdr.flags = 0x886;
+    pass1_quad.q.hdr.count_m1 = 3;
+    pass1_quad.q.hdr.tag = 0x78;
+    pass1_quad.q.hdr.tex_layers = 0;
+    pass1_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    pass1_quad.q.hdr.next = NULL;
+    prim_set_mtx(&pass1_quad.q.hdr, 1);
+    pass2_quad.q.hdr.flags = 0x886;
+    pass2_quad.q.hdr.count_m1 = 3;
+    pass2_quad.q.hdr.tag = 0x78;
+    pass2_quad.q.hdr.tex_layers = 0;
+    pass2_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    pass2_quad.q.hdr.next = NULL;
+    prim_set_mtx(&pass2_quad.q.hdr, 1);
+    fx_quad_texture(&pass1_quad.q, w->tex[1], 2, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    fx_quad_texture(&pass2_quad.q, w->tex[1], 2, 0, 1, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
+    prim_set_flag_bits(&pass1_quad.q.hdr, 0x40000);
+    prim_set_flag_bits(&pass2_quad.q.hdr, 0x40000);
     for (j = 0; j < 16; j++) {
         for (i = 0; i < 16; i++) {
             cr = w->gcol_a[0];
             cg = w->gcol_a[1];
             cb = w->gcol_a[2];
             ca = w->galpha;
-            qa.q.v[0].color.r = cr;
-            qa.q.v[0].color.g = cg;
-            qa.q.v[0].color.b = cb;
-            qa.q.v[0].color.a = ca;
-            qa.q.v[1].color.r = cr;
-            qa.q.v[1].color.g = cg;
-            qa.q.v[1].color.b = cb;
-            qa.q.v[1].color.a = ca;
-            qa.q.v[2].color.r = cr;
-            qa.q.v[2].color.g = cg;
-            qa.q.v[2].color.b = cb;
-            qa.q.v[2].color.a = ca;
-            qa.q.v[3].color.r = cr;
-            qa.q.v[3].color.g = cg;
-            qa.q.v[3].color.b = cb;
-            qa.q.v[3].color.a = ca;
+            pass1_quad.q.v[0].color.r = cr;
+            pass1_quad.q.v[0].color.g = cg;
+            pass1_quad.q.v[0].color.b = cb;
+            pass1_quad.q.v[0].color.a = ca;
+            pass1_quad.q.v[1].color.r = cr;
+            pass1_quad.q.v[1].color.g = cg;
+            pass1_quad.q.v[1].color.b = cb;
+            pass1_quad.q.v[1].color.a = ca;
+            pass1_quad.q.v[2].color.r = cr;
+            pass1_quad.q.v[2].color.g = cg;
+            pass1_quad.q.v[2].color.b = cb;
+            pass1_quad.q.v[2].color.a = ca;
+            pass1_quad.q.v[3].color.r = cr;
+            pass1_quad.q.v[3].color.g = cg;
+            pass1_quad.q.v[3].color.b = cb;
+            pass1_quad.q.v[3].color.a = ca;
             cr = w->gcol_b[0];
             cg = w->gcol_b[1];
             cb = w->gcol_b[2];
-            qb.q.v[0].color.r = cr;
-            qb.q.v[0].color.g = cg;
-            qb.q.v[0].color.b = cb;
-            qb.q.v[0].color.a = ca;
-            qb.q.v[1].color.r = cr;
-            qb.q.v[1].color.g = cg;
-            qb.q.v[1].color.b = cb;
-            qb.q.v[1].color.a = ca;
-            qb.q.v[2].color.r = cr;
-            qb.q.v[2].color.g = cg;
-            qb.q.v[2].color.b = cb;
-            qb.q.v[2].color.a = ca;
-            qb.q.v[3].color.r = cr;
-            qb.q.v[3].color.g = cg;
-            qb.q.v[3].color.b = cb;
-            qb.q.v[3].color.a = ca;
+            pass2_quad.q.v[0].color.r = cr;
+            pass2_quad.q.v[0].color.g = cg;
+            pass2_quad.q.v[0].color.b = cb;
+            pass2_quad.q.v[0].color.a = ca;
+            pass2_quad.q.v[1].color.r = cr;
+            pass2_quad.q.v[1].color.g = cg;
+            pass2_quad.q.v[1].color.b = cb;
+            pass2_quad.q.v[1].color.a = ca;
+            pass2_quad.q.v[2].color.r = cr;
+            pass2_quad.q.v[2].color.g = cg;
+            pass2_quad.q.v[2].color.b = cb;
+            pass2_quad.q.v[2].color.a = ca;
+            pass2_quad.q.v[3].color.r = cr;
+            pass2_quad.q.v[3].color.g = cg;
+            pass2_quad.q.v[3].color.b = cb;
+            pass2_quad.q.v[3].color.a = ca;
             p[0] = s->wall2[j][i];
             p[1] = s->wall2[j + 1][i];
             p[2] = s->wall2[j + 1][i + 1];
             p[3] = s->wall2[j][i + 1];
-            fx_quad_screen_uv(&qa.q, p, 1.0f);
-            fx_quad_screen_uv(&qb.q, p, 1.0f);
-            qa.q.v[0].pos = s->wall[j][i];
-            qa.q.v[1].pos = s->wall[j + 1][i];
-            qa.q.v[2].pos = s->wall[j + 1][i + 1];
-            qa.q.v[3].pos = s->wall[j][i + 1];
-            qb.q.v[0].pos = s->wall[j][i];
-            qb.q.v[1].pos = s->wall[j + 1][i];
-            qb.q.v[2].pos = s->wall[j + 1][i + 1];
-            qb.q.v[3].pos = s->wall[j][i + 1];
-            gfx_submit(&qb.q.hdr, ot, 0);
-            gfx_submit(&qa.q.hdr, ot, 0);
+            fx_quad_screen_uv(&pass1_quad.q, p, 1.0f);
+            fx_quad_screen_uv(&pass2_quad.q, p, 1.0f);
+            pass1_quad.q.v[0].pos = s->wall[j][i];
+            pass1_quad.q.v[1].pos = s->wall[j + 1][i];
+            pass1_quad.q.v[2].pos = s->wall[j + 1][i + 1];
+            pass1_quad.q.v[3].pos = s->wall[j][i + 1];
+            pass2_quad.q.v[0].pos = s->wall[j][i];
+            pass2_quad.q.v[1].pos = s->wall[j + 1][i];
+            pass2_quad.q.v[2].pos = s->wall[j + 1][i + 1];
+            pass2_quad.q.v[3].pos = s->wall[j][i + 1];
+            gfx_submit(&pass2_quad.q.hdr, ot, 0);
+            gfx_submit(&pass1_quad.q.hdr, ot, 0);
         }
     }
     gfx_queue_tex_capture(3, ot, 0);
@@ -1123,27 +1123,27 @@ static void fx_z042_wall_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  */
 static void fx_z042_rise_place(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
-    s32 a;
+    s32 angle;
     s32 i;
-    s32 p;
-    s32 b;
-    f32 r;
+    s32 progress;
+    s32 rad_seed;
+    f32 radius;
 
-    b = 0x423;
+    rad_seed = 0x423;
     for (i = 0; i < 80; i++) {
-        p = w->mprog[i];
-        if (p > 0x4000) {
-            p = 0x4000;
-        } else if (p < 0) {
-            p = 0;
+        progress = w->mprog[i];
+        if (progress > 0x4000) {
+            progress = 0x4000;
+        } else if (progress < 0) {
+            progress = 0;
         }
-        a = i * 0x9737;
-        s->msize[i] = w->ms_base + (f32)fx_fabs(w->ms_amp * math_sin(a));
-        r = math_sin(p) * (w->mr_base + (f32)fx_fabs(w->mr_amp * math_sin(b)));
-        s->mpts[i].x = r * math_sin(a);
-        s->mpts[i].y = r * math_sin(a + 0x4000);
-        s->mpts[i].z = -633.0f + (633.0f * (f32)p) / 16384.0f;
-        b += 0x1853;
+        angle = i * 0x9737;
+        s->msize[i] = w->ms_base + (f32)fx_fabs(w->ms_amp * math_sin(angle));
+        radius = math_sin(progress) * (w->mr_base + (f32)fx_fabs(w->mr_amp * math_sin(rad_seed)));
+        s->mpts[i].x = radius * math_sin(angle);
+        s->mpts[i].y = radius * math_sin(angle + 0x4000);
+        s->mpts[i].z = -633.0f + (633.0f * (f32)progress) / 16384.0f;
+        rad_seed += 0x1853;
     }
 }
 /* @text 0x38F8 */
@@ -1155,14 +1155,14 @@ static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
     FxQuad1C q;
     FxPrim1 dead;
-    Vec c;
-    s32 a;
+    Vec center;
+    s32 angle;
     GfxOT* ot;
     s32 i;
     s32 n;
-    s16 t;
+    s16 cell_u;
     f32 dx;
-    f32 sz;
+    f32 size;
     f32 dy;
     u8 cr;
     u8 cg;
@@ -1209,20 +1209,20 @@ static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
             q.v[1].uv.v = 0.0f;
             q.v[2].uv.v = 1.0f;
             q.v[3].uv.v = 1.0f;
-            t = ((n % 3) << 5) + 0x20;
-            q.v[0].uv.u = (f32)t / 128.0f;
-            q.v[1].uv.u = (f32)(t + 0x20) / 128.0f;
+            cell_u = ((n % 3) << 5) + 0x20;
+            q.v[0].uv.u = (f32)cell_u / 128.0f;
+            q.v[1].uv.u = (f32)(cell_u + 0x20) / 128.0f;
             q.v[2].uv.u = q.v[1].uv.u;
-            a = n * 0x4850 + (i % 3) * 0x850;
+            angle = n * 0x4850 + (i % 3) * 0x850;
             q.v[3].uv.u = q.v[0].uv.u;
-            sz = s->msize[i];
-            c = s->mpts[i];
-            dx = sz * math_sin(a - 0x2000);
-            dy = sz * math_sin(a + 0x2000);
-            q.v[0].pos = c;
-            q.v[1].pos = c;
-            q.v[2].pos = c;
-            q.v[3].pos = c;
+            size = s->msize[i];
+            center = s->mpts[i];
+            dx = size * math_sin(angle - 0x2000);
+            dy = size * math_sin(angle + 0x2000);
+            q.v[0].pos = center;
+            q.v[1].pos = center;
+            q.v[2].pos = center;
+            q.v[3].pos = center;
             q.v[0].pos.x += dx;
             q.v[0].pos.y += dy;
             q.v[1].pos.x -= dy;
@@ -1244,50 +1244,50 @@ static void fx_z042_rise_draw(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
  */
 static void fx_vz069_water_place_z042(FxSlfCtl* ctl, FxZ042Work* w, FxZ042Scratch* s)
 {
-    Vec p;
+    Vec pt;
     Vec off;
-    s32 nt;
+    s32 wave_b;
     s32 j;
-    s32 v;
+    s32 level;
     s32 i;
     s32 seed;
     s32 k;
-    f32 hi;
-    f32 hj;
+    f32 lift_i;
+    f32 lift_j;
 
     seed = w->frame << 10;
     for (i = 0; i <= 16; i++) {
-        hi = (f32)fx_fabs(10.0f * math_sin((i * 0x8000) / 16 + 0x4000));
+        lift_i = (f32)fx_fabs(10.0f * math_sin((i * 0x8000) / 16 + 0x4000));
         for (j = 0; j <= 16; j++) {
-            hj = (f32)fx_fabs(10.0f * math_sin((j * 0x8000) / 16 + 0x4000));
+            lift_j = (f32)fx_fabs(10.0f * math_sin((j * 0x8000) / 16 + 0x4000));
             k = ((j + i) * 0x3563) % 17240;
-            p.x = -500.0f + (1000.0f * (f32)j) / 16.0f;
-            p.y = 0.0f;
-            p.z = -600.0f + (1200.0f * (f32)i) / 16.0f;
-            s->grid[j][i] = p;
-            s->grid2[j][i] = p;
+            pt.x = -500.0f + (1000.0f * (f32)j) / 16.0f;
+            pt.y = 0.0f;
+            pt.z = -600.0f + (1200.0f * (f32)i) / 16.0f;
+            s->grid[j][i] = pt;
+            s->grid2[j][i] = pt;
             off.x = 2.0f * math_sin((seed + 0x10000 + k) - 0x4ADD);
-            off.y = hi + (hj + (10.0f + 3.0f * math_sin(seed + k)));
+            off.y = lift_i + (lift_j + (10.0f + 3.0f * math_sin(seed + k)));
             off.z = 2.0f * math_sin((seed + 0x9533) - k);
             PSVECAdd(&off, &s->grid[j][i], &s->grid[j][i]);
             off.x = 3.0f * math_sin((0x7523 - seed) + k);
-            off.y = hi + (hj + (10.0f + 3.0f * math_sin(nt = -(seed + k))));
+            off.y = lift_i + (lift_j + (10.0f + 3.0f * math_sin(wave_b = -(seed + k))));
             off.z = 3.0f * math_sin((0xD533 - seed) - k);
             PSVECAdd(&off, &s->grid2[j][i], &s->grid2[j][i]);
-            v = (f32)s->lv[0] + (f32)s->lv[1] * math_sin(seed + k);
-            if (v > 0xFF) {
-                v = 0xFF;
-            } else if (v < 0) {
-                v = 0;
+            level = (f32)s->lv[0] + (f32)s->lv[1] * math_sin(seed + k);
+            if (level > 0xFF) {
+                level = 0xFF;
+            } else if (level < 0) {
+                level = 0;
             }
-            s->galpha[j][i] = v;
-            v = (f32)s->lv[2] + (f32)s->lv[3] * math_sin(nt);
-            if (v > 0xFF) {
-                v = 0xFF;
-            } else if (v < 0) {
-                v = 0;
+            s->galpha[j][i] = level;
+            level = (f32)s->lv[2] + (f32)s->lv[3] * math_sin(wave_b);
+            if (level > 0xFF) {
+                level = 0xFF;
+            } else if (level < 0) {
+                level = 0;
             }
-            s->galpha2[j][i] = v;
+            s->galpha2[j][i] = level;
             seed = w->wseed_x + (j * 0x3453 + seed);
         }
         seed += w->wseed_z;
