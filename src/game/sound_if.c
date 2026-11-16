@@ -253,7 +253,7 @@ int snd_load_cues(int kind, int index, int unused)
         snprintf(path, DVD_PATH_MAX, "%sSECTL.MRG", "sd_intr/");
         break;
     }
-    return dvd_request_queue(0x20000000, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
+    return dvd_request_queue(DVD_ID_SOUND, 0, path, s->cues[slot], size, offset, NULL, NULL) != NULL;
 }
 
 /* Starts loading sound bank `bank` into a group. */

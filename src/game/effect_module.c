@@ -440,7 +440,7 @@ int effect_module_load(int kind, int id, int priority, int force)
         break;
     }
     paused = dvd_loader_pause(1);
-    if (dvd_request_queue(0x10000000, 0, path, dest, size, offset, effect_module_read_done, m) == NULL) {
+    if (dvd_request_queue(DVD_ID_EFFECT, 0, path, dest, size, offset, effect_module_read_done, m) == NULL) {
         dvd_loader_pause(paused);
         OSRestoreInterrupts(level);
         return 0;

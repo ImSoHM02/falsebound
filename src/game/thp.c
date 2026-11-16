@@ -351,7 +351,7 @@ int movie_player_step(void)
         s->stage++;
     case 3:
         s->pending = 1;
-        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x30, 0, movie_on_header_read, s) == NULL) {
+        if (dvd_request_queue(DVD_ID_MOVIE, 0, s->path, p->scratch, 0x30, 0, movie_on_header_read, s) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -368,7 +368,7 @@ int movie_player_step(void)
             return 0;
         }
         s->pending = 1;
-        if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0x14, comp_off, movie_on_header_read, &s->comp) == NULL) {
+        if (dvd_request_queue(DVD_ID_MOVIE, 0, s->path, p->scratch, 0x14, comp_off, movie_on_header_read, &s->comp) == NULL) {
             s->error = 1;
             return 0;
         }
@@ -383,14 +383,14 @@ int movie_player_step(void)
         for (i = 0; i < comp->num_components; i++) {
             switch (comp->frame_comp[i]) {
             case 0:
-                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 8, off, movie_on_header_read, video) == NULL) {
+                if (dvd_request_queue(DVD_ID_MOVIE, 0, s->path, p->scratch, 8, off, movie_on_header_read, video) == NULL) {
                     s->error = 1;
                     return 0;
                 }
                 off += 8;
                 break;
             case 1:
-                if (dvd_request_queue(0x50000000, 0, s->path, p->scratch, 0xC, off, movie_on_header_read, audio) == NULL) {
+                if (dvd_request_queue(DVD_ID_MOVIE, 0, s->path, p->scratch, 0xC, off, movie_on_header_read, audio) == NULL) {
                     s->error = 1;
                     return 0;
                 }
@@ -501,7 +501,7 @@ int movie_queue_reads(int n)
         n = s->hdr.num_frames;
     }
     if (rb->filled == 0) {
-        id = s->read_frame | 0x50000000;
+        id = s->read_frame | DVD_ID_MOVIE;
         if (dvd_request_find_id(id) == NULL) {
             if (dvd_request_queue(id, 0, s->path, rb->data, s->next_size, s->next_off, movie_on_frame_read, (void*) (uintptr_t) n) == NULL) {
                 OSRestoreInterrupts(intr);

@@ -544,19 +544,19 @@ void map_enter(int resume)
     if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE) && g->mode != MAPMODE_ENGAGE) {
         g->mode = MAPMODE_INTRO;
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_terrain_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_terrain_file(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_world_file(), -1, NULL, 0);
-        dvd_request_queue_simple(0x40000000, "dbg.lsc", map_get_script(), -1, (DvdRequestCallback) map_on_script_loaded, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_world_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, "dbg.lsc", map_get_script(), -1, (DvdRequestCallback) map_on_script_loaded, 0);
     }
     /* Back from a battle (mode 9): load the stage files and the script again. */
     if (g->mode == MAPMODE_ENGAGE) {
         sprintf(buf, "map%003d_map_%003d.dat", g->stage, g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_terrain_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_terrain_file(), -1, NULL, 0);
         sprintf(buf, "map%003dW.dat", g->stage);
-        dvd_request_queue_simple(0x40000000, buf, map_get_world_file(), -1, NULL, 0);
+        dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_world_file(), -1, NULL, 0);
         if (!(game_get_flags() & GAME_FLAG_HUB_INTRO_DONE)) {
-            dvd_request_queue_simple(0x40000000, "dbg.lsc", map_get_script(), -1, NULL, 0);
+            dvd_request_queue_simple(DVD_ID_FILE, "dbg.lsc", map_get_script(), -1, NULL, 0);
         } else {
             if (g->story == 0) {
                 sprintf(buf, "y%02d.lsc", g->mission + 1);
@@ -565,7 +565,7 @@ void map_enter(int resume)
             } else if (g->story == 2) {
                 sprintf(buf, "j%02d.lsc", g->mission + 1);
             }
-            dvd_request_queue_simple(0x40000000, buf, map_get_script(), -1, NULL, 0);
+            dvd_request_queue_simple(DVD_ID_FILE, buf, map_get_script(), -1, NULL, 0);
         }
     }
     /* Fresh entry: the clock, gold and prices (fixed values without the hub, else from the script header), the bases and units,

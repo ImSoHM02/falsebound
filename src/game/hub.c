@@ -75,9 +75,9 @@ void hub_enter(s32 arg)
     asset_release(0, 2);
     asset_load(0, 2, 0);
     sprintf(name, "map%003d_map_%003d.dat", h->stage, h->stage);
-    dvd_request_queue_simple(0x40000000, name, map_get_terrain_file(), -1, NULL, NULL);
+    dvd_request_queue_simple(DVD_ID_FILE, name, map_get_terrain_file(), -1, NULL, NULL);
     sprintf(name, "map%003dW.dat", h->stage);
-    dvd_request_queue_simple(0x40000000, name, map_get_world_file(), -1, NULL, NULL);
+    dvd_request_queue_simple(DVD_ID_FILE, name, map_get_world_file(), -1, NULL, NULL);
     if (h->story == 0) {
         sprintf(name, "y%02d.lsc", h->mission + 1);
     } else if (h->story == 1) {
@@ -85,7 +85,7 @@ void hub_enter(s32 arg)
     } else if (h->story == 2) {
         sprintf(name, "j%02d.lsc", h->mission + 1);
     }
-    dvd_request_queue_simple(0x40000000, name, map_get_script(), -1, hub_on_script_loaded, NULL);
+    dvd_request_queue_simple(DVD_ID_FILE, name, map_get_script(), -1, hub_on_script_loaded, NULL);
     hub_panel_cur = 0;
     hud_panel_init(&hub_panel[0], 0x1AA, 0xE4, 0x80);
     hud_panel_init(&hub_panel[1], 0x1AA, 0xE4, 0);

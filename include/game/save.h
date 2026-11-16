@@ -206,6 +206,23 @@ typedef struct SaveFileHeader {
  * while pending, 1 when done and 2 on an error, with the error's text id in
  * message.
  */
+
+/* Results of the card helpers (save_write, save_read, save_card_*). */
+#define SAVE_PENDING 0
+#define SAVE_DONE    1
+#define SAVE_FAILED  2
+
+/* SaveCtx.substep of an async CARD call. */
+#define SAVE_SUB_ISSUE 0 /* the call is not yet issued */
+#define SAVE_SUB_WAIT  1 /* issued, waiting for the callback */
+
+/* SaveCtx.step of save_write. */
+#define SAVE_WRITE_LOAD_ICONS 0 /* queue the story's banner and icon file (save_on_icon_loaded moves on) */
+#define SAVE_WRITE_GET_STATUS 1 /* CARDGetStatus */
+#define SAVE_WRITE_SET_ICONS  2 /* fill in the banner and icon fields of the status */
+#define SAVE_WRITE_SECTOR     3 /* CARDGetSectorSize */
+#define SAVE_WRITE_DATA       4 /* build the image and CARDWriteAsync it */
+#define SAVE_WRITE_STATUS     5 /* CARDSetStatusAsync */
 typedef struct SaveCtx {
     /* 0x0000 */ u8 card_work_area[CARD_WORKAREA_SIZE]; /* CARDMountAsync work area */
     /* 0xA000 */ CARDFileInfo file;

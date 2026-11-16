@@ -271,7 +271,7 @@ int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32
         return 0;
     }
     paused = dvd_loader_pause(1);
-    if (dvd_request_queue(kind | 0x30000000, 0, path, dest, size, offset, asset_on_loaded, entry) == NULL) {
+    if (dvd_request_queue(kind | DVD_ID_ASSET, 0, path, dest, size, offset, asset_on_loaded, entry) == NULL) {
         asset_free(entry);
         dvd_loader_pause(paused);
         OSRestoreInterrupts(enabled);
@@ -563,7 +563,7 @@ int asset_load_picture_archive(u8 kind, void* dest)
 {
     switch (kind) {
     case 0:
-        if (dvd_request_queue(kind | 0x30000000 | 0x8000, 0, (char*)asset_archive_names[1], dest, -1, 0, asset_on_picture_archive_loaded,
+        if (dvd_request_queue(kind | DVD_ID_ASSET | 0x8000, 0, (char*)asset_archive_names[1], dest, -1, 0, asset_on_picture_archive_loaded,
                         (void*)(uintptr_t)kind) != NULL) {
             return 1;
         }
