@@ -22,7 +22,7 @@ typedef struct FxStreamsWork {
     /* 0x020 */ s32 frame;
     /* 0x024 */ s32 stage;     /* 1.. while the effect runs, 0xFFFE/0xFFFF while it ends, 0x10000 when it is over */
     /* 0x028 */ s32 w28;
-    /* 0x02C */ f32 w2c;
+    /* 0x02C */ f32 size;
     /* 0x030 */ s32 fade;      /* grows to 0x4000 at the end, which finishes the effect */
     /* 0x034 */ s32 rate_end;
     /* 0x038 */ s32 w38;
@@ -75,16 +75,16 @@ typedef struct FxStreamsWork {
     /* 0x9A0 */ f32 k_i;
     /* 0x9A4 */ f32 width_i;
     /* 0x9A8 */ u8 col_i[4];   /* colour of set I; the fourth byte is its largest alpha */
-    /* 0x9AC */ s32 w9ac;
-    /* 0x9B0 */ s32 w9b0;
-    /* 0x9B4 */ s16 w9b4;
+    /* 0x9AC */ s32 burst_prog;
+    /* 0x9B0 */ s32 burst_rate;
+    /* 0x9B4 */ s16 burst_full;
     /* 0x9B6 */ s16 w9b6;
-    /* 0x9B8 */ s32 w9b8;
-    /* 0x9BC */ s32 w9bc;
-    /* 0x9C0 */ f32 w9c0;
+    /* 0x9B8 */ s32 burst_fade;
+    /* 0x9BC */ s32 helix_spin;
+    /* 0x9C0 */ f32 burst_base_size;
     /* 0x9C4 */ f32 w9c4;
     /* 0x9C8 */ f32 w9c8;
-    /* 0x9CC */ f32 w9cc;
+    /* 0x9CC */ f32 burst_size;
     /* 0x9D0 */ s16 w9d0[6];
     /* 0x9DC */ u8 w9dc[4];
     /* 0x9E0 */ u8 w9e0[4];

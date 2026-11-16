@@ -203,16 +203,16 @@ static void fx_streams_update(FxWaveCtl* ctl, s32 cmd, FxStreamsWork* w)
     }
     if (w->stage >= 3) {
         if (w->stage < 0xFFFE) {
-            w->w9ac += w->w9b0;
-            if (w->w9ac > 0x4000) {
-                w->w9ac = 0x4000;
-                w->w9b4 = 1;
+            w->burst_prog += w->burst_rate;
+            if (w->burst_prog > 0x4000) {
+                w->burst_prog = 0x4000;
+                w->burst_full = 1;
             }
         } else {
-            w->w9ac = 0x4000;
-            w->w9b8 += w->w9b0 / 4;
-            if (0x4000 <= w->w9b8) {
-                w->w9b8 = 0x4000;
+            w->burst_prog = 0x4000;
+            w->burst_fade += w->burst_rate / 4;
+            if (0x4000 <= w->burst_fade) {
+                w->burst_fade = 0x4000;
             }
         }
     }

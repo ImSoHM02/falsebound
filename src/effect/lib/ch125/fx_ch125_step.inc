@@ -21,8 +21,8 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     fin = 0;
     w->center = ctl->dst;
     w->start = ctl->dst;
-    w->p24 = ctl->dst;
-    w->p58 = ctl->dst;
+    w->spark_org = ctl->dst;
+    w->dst = ctl->dst;
     dead.hdr.flags = 0;
     dead.hdr.tag = 0x28;
     dead.hdr.count_m1 = 0;
@@ -37,9 +37,9 @@ static void fx_ch125_step(FxWaveCtl* ctl, s32 unused, FxCh125Work* w)
     } else {
         w->depth = 0.0f;
     }
-    sc.origin.x = w->p24.x;
-    sc.origin.y = w->p24.y;
-    sc.origin.z = w->p24.z;
+    sc.origin.x = w->spark_org.x;
+    sc.origin.y = w->spark_org.y;
+    sc.origin.z = w->spark_org.z;
     gfx_queue_tex_capture(3, ot, -1);
     fx_ch125_sparks_place(ctl, w, &sc);
     if (w->stage >= 5) {
