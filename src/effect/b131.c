@@ -77,38 +77,38 @@ typedef struct B131Arch {
 
 static inline void fx_b131_arch(B131Arch* hx)
 {
-    Vec d;
-    Vec lp;
-    Vec* pp;
+    Vec span;
+    Vec local_pt;
+    Vec* out_pt;
     Mtx m;
     f32 mag;
     f32 dy;
     f32 stepdeg;
     f32 ang;
-    f32 r;
+    f32 radius;
     s32 k;
 
-    pp = hx->pp;
-    *pp = hx->a;
-    pp++;
-    d.x = hx->b.x - hx->a.x;
-    d.y = hx->b.y - hx->a.y;
-    d.z = hx->b.z - hx->a.z;
-    mag = PSVECMag(&d);
+    out_pt = hx->pp;
+    *out_pt = hx->a;
+    out_pt++;
+    span.x = hx->b.x - hx->a.x;
+    span.y = hx->b.y - hx->a.y;
+    span.z = hx->b.z - hx->a.z;
+    mag = PSVECMag(&span);
     dy = mag / (f32)hx->n;
     stepdeg = 180.0f / (f32)hx->n;
-    fx_aim_mtx(m, &d);
+    fx_aim_mtx(m, &span);
     for (k = 1; k < hx->n + 1; k++) {
-        r = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
+        radius = hx->amp * (f32)sin(3.14159274f * (stepdeg * (f32)k) / 180.0f);
         ang = 3.14159274f * (hx->a0 + (f32)k * hx->da) / 180.0f;
-        lp.x = r * (f32)cos(ang);
-        lp.z = r * (f32)sin(ang);
-        lp.y = dy * (f32)k;
-        PSMTXMultVec(m, &lp, pp);
-        pp->x += hx->a.x;
-        pp->y += hx->a.y;
-        pp->z += hx->a.z;
-        pp++;
+        local_pt.x = radius * (f32)cos(ang);
+        local_pt.z = radius * (f32)sin(ang);
+        local_pt.y = dy * (f32)k;
+        PSMTXMultVec(m, &local_pt, out_pt);
+        out_pt->x += hx->a.x;
+        out_pt->y += hx->a.y;
+        out_pt->z += hx->a.z;
+        out_pt++;
     }
 }
 
@@ -152,8 +152,8 @@ s32 _unresolved(B131Work* w, s32 cmd)
     static GXColor c_tw_a = { 0x80, 0x20, 0xC0, 0x00 };
     s32 idx;
     Vec tgt_centre;
-    Vec v;
-    B131Arch hx;
+    Vec src_centre;
+    B131Arch arch;
     GXColor col;
     f32 len;
     f32 dy;
@@ -193,22 +193,22 @@ s32 _unresolved(B131Work* w, s32 cmd)
         break;
     case 0x18:
     case 0x28:
-        hx.n = 0xF;
-        hx.amp = 30.0f;
-        hx.a0 = 180.0f;
-        hx.da = 0.0f;
-        hx.pp = w->path;
+        arch.n = 0xF;
+        arch.amp = 30.0f;
+        arch.a0 = 180.0f;
+        arch.da = 0.0f;
+        arch.pp = w->path;
         if (w->frame == 0x18) {
-            battle_model_attach_pos(w->target, 0, &hx.a);
-            battle_model_center(w->source, &hx.b);
+            battle_model_attach_pos(w->target, 0, &arch.a);
+            battle_model_center(w->source, &arch.b);
         } else {
-            battle_model_center(w->source, &hx.a);
-            hx.b = w->saved;
+            battle_model_center(w->source, &arch.a);
+            arch.b = w->saved;
         }
-        fx_b131_arch(&hx);
+        fx_b131_arch(&arch);
         break;
     case 0x26:
-        battle_model_center(w->source, &v);
+        battle_model_center(w->source, &src_centre);
         w->beam.life_max = 0x18;
         w->beam.life = 0x18;
         w->beam.delay = 0;
@@ -220,7 +220,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->beam.table = w->noise;
         w->beam.scale = 2.79999995f;
         w->beam.half = 1.0f;
-        w->beam.pos = v;
+        w->beam.pos = src_centre;
         w->beam.drot.y = 0.0349065848f;
         w->discs[0].life_max = 0x1A;
         w->discs[0].life = 0x1A;
@@ -232,7 +232,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->discs[0].radius = 2.0f;
         w->discs[0].width = 2.0f;
         w->discs[0].dradius = 1.20000005f;
-        w->discs[0].pos = v;
+        w->discs[0].pos = src_centre;
         for (idx = 0; idx < 4; idx++) {
             slot = fx_find_free_tail(w->tails, 4);
             if (slot >= 0) {
@@ -251,7 +251,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
                 w->tails[slot].fade = 0xC;
                 w->tails[slot].color_a = c_tail_a;
                 w->tails[slot].color_b = c_tail_b;
-                w->tails[slot].pos = v;
+                w->tails[slot].pos = src_centre;
             }
         }
         for (k = 0; k < 100; k++) {
@@ -271,7 +271,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
                 w->debris[tick].size = 1.5f;
                 w->debris[tick].dsize = -0.0299999993f;
                 w->debris[tick].accel = -0.0299999993f;
-                w->debris[tick].pos = v;
+                w->debris[tick].pos = src_centre;
                 w->debris[tick].vel.x = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
                 w->debris[tick].vel.y = 0.300000012f + (f32)((rand() >> 4) % 220 - 0x6E) / 100.0f;
                 w->debris[tick].vel.z = (f32)((rand() >> 4) % 190 - 0x5F) / 100.0f;
@@ -284,7 +284,7 @@ s32 _unresolved(B131Work* w, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = v;
+        w->light.pos = src_centre;
         break;
     case 0x5A:
         return EFFECT_RESULT_DONE;
