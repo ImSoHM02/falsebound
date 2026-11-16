@@ -14,8 +14,14 @@ Status: every function in `main.dol` has C source (matching or functionally equi
 `main.dol` that is byte-identical to the original. The percentages of functions, code and data that match exactly or
 are linked from C are in the progress section below. A native PC port built on these sources lives in its own
 repository, [Yu-Gi-Oh---The-Falsebound-Kingdom-PC](https://github.com/ImSoHM02/Yu-Gi-Oh---The-Falsebound-Kingdom-PC) (placeholder
-name), which carries this repository as a git submodule. Paths written as `port/...` in older docs and source comments name files of
-that repository (its root was this repository's `port/` folder until 2026-11-02).
+name), which carries this repository as a git submodule. Paths written as `port/...` in older docs name files of that
+repository (its root was this repository's `port/` folder until 2026-11-02).
+
+This project is AI-assisted. Most of the C, the tools and the docs were written by Claude (Anthropic) working as coding
+agents under the maintainer's direction. Nothing is taken on trust: a function counts as matched only when objdiff shows it
+exact with the right relocations and the build itself confirms a byte-identical `main.dol` and modules, and the code that
+does not match exactly is checked for equivalence by `tools/equiv_check.py`, `behav_check.py` and `defuse_check.py`.
+Imported code and community research are credited in [CREDITS.md](CREDITS.md).
 
 <!-- progress:start -->
 ![matched code](docs/progress/badge-code.svg) ![functions](docs/progress/badge-functions.svg) ![linked code](docs/progress/badge-linked.svg) ![matched data](docs/progress/badge-data.svg) ![effect modules](docs/progress/badge-effect.svg)
