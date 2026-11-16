@@ -8,8 +8,8 @@ typedef struct FxBand2DrawR2Work {
     /* 0x000 */ u8 pad0[0xB8];
     /* 0x0B8 */ Vec org[2];
     /* 0x0D0 */ u8 padD0[0x20];
-    /* 0x0F0 */ u8 ca[4];
-    /* 0x0F4 */ u8 cb[4];
+    /* 0x0F0 */ u8 centre_color[4];
+    /* 0x0F4 */ u8 rim_color[4];
 } FxBand2DrawR2Work;
 
 typedef struct FxBand2DrawR2Scratch {
@@ -53,22 +53,22 @@ static void fx_band2_draw_r2(FxWaveHost230* host, FxBand2DrawR2Work* w, FxBand2D
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                quad.v[0].color.r = w->ca[0];
-                quad.v[0].color.g = w->ca[1];
-                quad.v[0].color.b = w->ca[2];
-                quad.v[0].color.a = w->ca[3];
-                quad.v[1].color.r = w->cb[0];
-                quad.v[1].color.g = w->cb[1];
-                quad.v[1].color.b = w->cb[2];
-                quad.v[1].color.a = w->cb[3];
-                quad.v[2].color.r = w->cb[0];
-                quad.v[2].color.g = w->cb[1];
-                quad.v[2].color.b = w->cb[2];
-                quad.v[2].color.a = w->cb[3];
-                quad.v[3].color.r = w->cb[0];
-                quad.v[3].color.g = w->cb[1];
-                quad.v[3].color.b = w->cb[2];
-                quad.v[3].color.a = w->cb[3];
+                quad.v[0].color.r = w->centre_color[0];
+                quad.v[0].color.g = w->centre_color[1];
+                quad.v[0].color.b = w->centre_color[2];
+                quad.v[0].color.a = w->centre_color[3];
+                quad.v[1].color.r = w->rim_color[0];
+                quad.v[1].color.g = w->rim_color[1];
+                quad.v[1].color.b = w->rim_color[2];
+                quad.v[1].color.a = w->rim_color[3];
+                quad.v[2].color.r = w->rim_color[0];
+                quad.v[2].color.g = w->rim_color[1];
+                quad.v[2].color.b = w->rim_color[2];
+                quad.v[2].color.a = w->rim_color[3];
+                quad.v[3].color.r = w->rim_color[0];
+                quad.v[3].color.g = w->rim_color[1];
+                quad.v[3].color.b = w->rim_color[2];
+                quad.v[3].color.a = w->rim_color[3];
                 for (i = 0; i < 16; i += 2) {
                     quad.v[0].pos = org_proj.pos;
                     quad.v[1].pos = org_proj.pos;
@@ -83,21 +83,21 @@ static void fx_band2_draw_r2(FxWaveHost230* host, FxBand2DrawR2Work* w, FxBand2D
                     gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - bias)));
                 }
             } else {
-                quad.v[0].color.r = w->cb[0];
-                quad.v[0].color.g = w->cb[1];
-                quad.v[0].color.b = w->cb[2];
-                quad.v[0].color.a = w->cb[3];
-                quad.v[1].color.r = w->cb[0];
-                quad.v[1].color.g = w->cb[1];
-                quad.v[1].color.b = w->cb[2];
-                quad.v[1].color.a = w->cb[3];
-                quad.v[2].color.r = w->cb[0];
-                quad.v[2].color.g = w->cb[1];
-                quad.v[2].color.b = w->cb[2];
+                quad.v[0].color.r = w->rim_color[0];
+                quad.v[0].color.g = w->rim_color[1];
+                quad.v[0].color.b = w->rim_color[2];
+                quad.v[0].color.a = w->rim_color[3];
+                quad.v[1].color.r = w->rim_color[0];
+                quad.v[1].color.g = w->rim_color[1];
+                quad.v[1].color.b = w->rim_color[2];
+                quad.v[1].color.a = w->rim_color[3];
+                quad.v[2].color.r = w->rim_color[0];
+                quad.v[2].color.g = w->rim_color[1];
+                quad.v[2].color.b = w->rim_color[2];
                 quad.v[2].color.a = 0;
-                quad.v[3].color.r = w->cb[0];
-                quad.v[3].color.g = w->cb[1];
-                quad.v[3].color.b = w->cb[2];
+                quad.v[3].color.r = w->rim_color[0];
+                quad.v[3].color.g = w->rim_color[1];
+                quad.v[3].color.b = w->rim_color[2];
                 quad.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
                     quad.v[0].pos = org_proj.pos;

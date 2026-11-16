@@ -13,16 +13,16 @@ typedef struct FxFnUpd2Work {
     /* 0x002C */ u8 pad2c[0x3C - 0x2C];
     /* 0x003C */ s32 frame;
     /* 0x0040 */ s32 stage;
-    /* 0x0044 */ Vec p44;
+    /* 0x0044 */ Vec src;
     /* 0x0050 */ u8 pad50[0x7C - 0x50];
-    /* 0x007C */ s32 t7c;
-    /* 0x0080 */ s32 r80;
+    /* 0x007C */ s32 fade_prog;
+    /* 0x0080 */ s32 fade_rate;
     /* 0x0084 */ u8 pad84[0x8C - 0x84];
-    /* 0x008C */ s32 t8c;
-    /* 0x0090 */ s32 r90;
-    /* 0x0094 */ s16 f94;
+    /* 0x008C */ s32 grow_prog;
+    /* 0x0090 */ s32 grow_rate;
+    /* 0x0094 */ s16 grown;
     /* 0x0096 */ u8 pad96[2];
-    /* 0x0098 */ s32 t98;
+    /* 0x0098 */ s32 close_prog;
     /* 0x009C */ u8 pad9c[0xC4 - 0x9C];
     /* 0x00C4 */ s32 prog64[64];
     /* 0x01C4 */ s32 laps[64];
@@ -65,7 +65,7 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
 
     ot = gfx_get_ot();
     fin = 0;
-    w->p44 = ctl->src;
+    w->src = ctl->src;
     w->center = ctl->src;
     w->dst = ctl->dst;
     if (w->stage < 2) {
@@ -113,11 +113,11 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
         /* a one-pass loop (probably a loop over a part count that is 1 in this library) */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
-                w->t7c = 0x4000;
+                w->fade_prog = 0x4000;
             } else {
-                w->t7c -= w->r80;
-                if (w->t7c < 0) {
-                    w->t7c = 0;
+                w->fade_prog -= w->fade_rate;
+                if (w->fade_prog < 0) {
+                    w->fade_prog = 0;
                 }
             }
         }
@@ -137,16 +137,16 @@ static void fx_fn_update2(FxWaveCtl* ctl, s32 unused, FxFnUpd2Work* w)
     }
     if (w->stage >= 2) {
         if (w->stage < 0xFFFF) {
-            w->t8c += w->r90;
-            if (w->t8c > 0x4000) {
-                w->t8c = 0x4000;
-                w->f94 = 1;
+            w->grow_prog += w->grow_rate;
+            if (w->grow_prog > 0x4000) {
+                w->grow_prog = 0x4000;
+                w->grown = 1;
             }
         } else {
-            w->t8c = 0x4000;
-            w->t98 += w->r90 / 4;
-            if (w->t98 >= 0x4000) {
-                w->t98 = 0x4000;
+            w->grow_prog = 0x4000;
+            w->close_prog += w->grow_rate / 4;
+            if (w->close_prog >= 0x4000) {
+                w->close_prog = 0x4000;
             }
         }
     }

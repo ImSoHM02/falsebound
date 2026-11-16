@@ -1,6 +1,6 @@
 /*
  * Places the 32 strands of the b008 family's closing effect (9 points each): like fx_orbit64d_place, but the
- * point is a radius wobble around the strand axis (k798 * sin(1.8 * progress) around two stripe frequencies 8
+ * point is a radius wobble around the strand axis (wobble_radius * sin(1.8 * progress) around two stripe frequencies 8
  * and 23 with amplitudes 2816 and 768), its height is k68C * 1.2 * progress / 16384, and the glow size is 4.
  * The strand alpha is full until the progress reaches 0x3000, then fades over 4096.
  */
@@ -11,7 +11,7 @@ typedef struct FxStrands32Work {
     /* 0x710 */ s32 laps[32];
     /* 0x790 */ u8 pad790[4];
     /* 0x794 */ s32 rate;
-    /* 0x798 */ f32 k798;
+    /* 0x798 */ f32 wobble_radius;
     /* 0x79C */ u8 pad79c[0x7A3 - 0x79C];
     /* 0x7A3 */ u8 amax;
 } FxStrands32Work;
@@ -61,7 +61,7 @@ static void fx_strands32_place(void* unused, FxStrands32Work* w, FxStrands32Scra
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            radius = w->k798 * math_sin((s32)(1.8f * (f32)progress));
+            radius = w->wobble_radius * math_sin((s32)(1.8f * (f32)progress));
             wobble_a = progress * 8;
             turn_wob_a = (s32)(2816.0f * math_sin(wobble_seed + wobble_a));
             wobble_b = progress * 0x17;

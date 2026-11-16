@@ -5,14 +5,14 @@
  */
 typedef struct FxOrbit64bPlaceR5Work {
     /* 0x000 */ u8 pad0[0x9E0];
-    /* 0x9E0 */ s32 k2218;
-    /* 0x9E4 */ s32 k2224;
+    /* 0x9E0 */ s32 scale_num;
+    /* 0x9E4 */ s32 scale_den;
     /* 0x9E8 */ u8 pad9E8[0x14];
     /* 0x9FC */ s32 prog[40];
     /* 0xA9C */ s32 laps[40];
     /* 0xB3C */ u8 padB3C[4];
     /* 0xB40 */ s32 rate;
-    /* 0xB44 */ f32 k2454;
+    /* 0xB44 */ f32 shell_radius;
     /* 0xB48 */ u8 padB48[7];
     /* 0xB4F */ u8 amax;
 } FxOrbit64bPlaceR5Work;
@@ -26,7 +26,7 @@ typedef struct FxOrbit64bPlaceR5Scratch {
 
 static void fx_orbit64b_place_r5(void* unused, FxOrbit64bPlaceR5Work* w, FxOrbit64bPlaceR5Scratch* s)
 {
-    f32 scale = (w->k2454 * (f32)w->k2218) / (f32)w->k2224;
+    f32 scale = (w->shell_radius * (f32)w->scale_num) / (f32)w->scale_den;
     s32 i;
     s32 k;
     s32 turn_seed;

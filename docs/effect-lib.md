@@ -623,8 +623,8 @@ register and passes later (that is an ordinary variable in C).
   init with `bag.py` before trusting it.
 * **Funnel family, b162/b163/b181/b182.** The inits are patches of the b000 ones (`fx_fn_init1_p3..p6` and `fx_fn_init2_p3/p4`
   exact or one word off), the restart init (`init2b`) needs hand work: the m2c draft shows when a constant is shared with a store
-  (`base = 128.0f; w->k2cc = base; r = base + 40.0f * g`, b162's `fx_fn_init2c`, 128.0f loaded once) and when it is not (b163's
-  `fx_fn_init2d`, `w->k2cc = 80.0f` and `r = 128.0f + 40.0f * g`), and the textured init of b181/b182 uses 400/500/200
+  (`base = 128.0f; w->stream_radius = base; r = base + 40.0f * g`, b162's `fx_fn_init2c`, 128.0f loaded once) and when it is not (b163's
+  `fx_fn_init2d`, `w->stream_radius = 80.0f` and `r = 128.0f + 40.0f * g`), and the textured init of b181/b182 uses 400/500/200
   (`fx_fn_init2e`, `fx_fn_init2e_p1` with the shared base again). Everything is exact in instructions except the stale return
   value of `init2b` (`mr r3, r30`, a register the function does not set; the result is not used; one word).
   `funnel/fn_unresolved.inc` takes `FNU_SND`, `FNU_T1..T9`, `FNU_END` and the three init names; the defaults are b000's, so
@@ -1460,7 +1460,7 @@ and `/ 2.0f` for their two-joint average (17 words left: an 0x10-byte larger fra
 The sound driver's lesson holds for the effect bodies: a product of a call result and a variable puts the call result first only
 when the call result was stored in a variable before the multiply. Found with `fmscan.py`/`fmscan2.py` (target and ours aligned, a
 commutative pair with swapped operands), then fixed by hand. Exact now in every module that has them: `fx_motes128b_place`
-(`f = fn(q); f = f * k; size = k2A1C + f;`), `fx_motes96_place`, `fx_motes256_place`, `fx_motes128d_place` and its `_n1/_r1/_r2`
+(`f = fn(q); f = f * k; size = size_base + f;`), `fx_motes96_place`, `fx_motes256_place`, `fx_motes128d_place` and its `_n1/_r1/_r2`
 copies, `fx_swarm128_place`, `fx_swarm128b_place`, `fx_swarm256_place`, `fx_grid4x96_place`, `fx_orbs64_place_b`,
 `fx_lattice9_place`, `fx_grid9_place` (the swarm/pairs bodies in b032/b034/b170/b171/b027/b028 and the pairs in all its modules are
 pool displacements of their modules only); `fx_orbs64_place_a` closer (25 -> 9 words: the FPR choice of `flat` and the f64 `wobble`, and an
@@ -5110,8 +5110,8 @@ final one, T1's b084/b119 changes left out).
   z299): they are at the same 6 register words and take the `void*` copy too, which needs their prototypes changed in
   `scr80/fx_scr80_step.inc`, `z132.c` and `fxmz.h` (not done: outside this lane).
 * **`fx_motes128e_place`** (b035, b096, b151) and `_r1` (z270, z299, rebuilt from the base): the frame was 16 bytes too large
-  because of one more saved FPR (`f26`), not a stack object. The glow factor is one sum `m = w->k2744 + w->k2748 * fn(c3) +
-  w->k2754 * fn(w->k274C + c3);` (no `n` local: MWCC evaluates the right call first, as the target does), `sin(r)` through the dead
+  because of one more saved FPR (`f26`), not a stack object. The glow factor is one sum `m = w->size_swing + w->size_wobble * fn(c3) +
+  w->size_wobble2 * fn(w->wobble_phase + c3);` (no `n` local: MWCC evaluates the right call first, as the target does), `sin(r)` through the dead
   `f` (`f = fn_800A99F4(r); f = f * m;`, call-first `fmuls`), and the odd-frame scaling as `s->size[i] *= 1.2f;` and
   `s->alpha[i] *= 0.7f;` (variable-first operand order).
 * **`fx_orbit64b_place` family**: rebuilt on `fx_orbit64_place`'s exact form (the angle seeds as induction products

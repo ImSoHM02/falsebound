@@ -1,6 +1,6 @@
 /*
  * Places the 64 orbiting streams of the b008 family's closing shell (7 points each): like fx_orbit64_place, but
- * the shell radius shrinks with the progress (k460 * (0x4000 - progress) / 16384), the two stripe frequencies are
+ * the shell radius shrinks with the progress (shell_radius * (0x4000 - progress) / 16384), the two stripe frequencies are
  * 7 and 29 per step with amplitudes 1024 and 336, the points are first set to the scratch direction scaled by
  * the same factor and then to the work-area centre plus the offset, and the alpha fades over 4096.
  */
@@ -11,7 +11,7 @@ typedef struct FxOrbit64dWork {
     /* 0x358 */ s32 laps[64];
     /* 0x458 */ u8 pad458[4];
     /* 0x45C */ s32 rate;
-    /* 0x460 */ f32 k460;
+    /* 0x460 */ f32 shell_radius;
     /* 0x464 */ u8 pad464[0x46B - 0x464];
     /* 0x46B */ u8 amax;
 } FxOrbit64dWork;
@@ -65,7 +65,7 @@ static void fx_orbit64d_place(void* unused, FxOrbit64dWork* w, FxOrbit64dScratch
                 progress = 0x4000;
             }
             remaining = 0x4000 - progress;
-            radius = (w->k460 * (f32)remaining) / 16384.0f;
+            radius = (w->shell_radius * (f32)remaining) / 16384.0f;
             wobble_a = wobble_seed + progress * 7;
             turn_wob_a = (s32)(1024.0f * math_sin(wobble_a));
             wobble_b = wobble_seed + progress * 0x1D;

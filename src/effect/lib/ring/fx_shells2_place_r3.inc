@@ -2,7 +2,7 @@
 /*
  * Places up to 2 shells of 64 points (like fx_sphere64_place): shell g has the progress prog[g] (negative counts as
  * 0), the radius radius_k[g] * progress / 16384 (1.05 times larger on odd frames) round its own start point, and its alpha
- * is amax * left[g] / 16384. The second shell is skipped when the shell count (k60 + 1 against k64) says so; the angle
+ * is amax * left[g] / 16384. The second shell is skipped when the shell count (live + 1 against total) says so; the angle
  * seeds carry over from the first shell to the second.
  */
 typedef struct FxShells2PlaceR3Work {
@@ -13,8 +13,8 @@ typedef struct FxShells2PlaceR3Work {
     /* 0x0A8 */ u8 padA8[0x18];
     /* 0x0C0 */ Vec start0;
     /* 0x0CC */ u8 padCC[0x18];
-    /* 0x0E4 */ s32 k60;
-    /* 0x0E8 */ s32 k64;
+    /* 0x0E4 */ s32 live;
+    /* 0x0E8 */ s32 total;
     /* 0x0EC */ u8 padEC[0xA8];
     /* 0x194 */ s32 prog[2];
     /* 0x19C */ u8 pad19C[0x4];
@@ -49,7 +49,7 @@ static void fx_shells2_place_r3(void* unused, FxShells2PlaceR3Work* w, FxShells2
     f32 flat;
     f32 radius;
 
-    if (w->k60 + 1 < w->k64) {
+    if (w->live + 1 < w->total) {
         n = 1;
     }
     tilt_seed = seed_base + 0x2B8A3;

@@ -1,24 +1,24 @@
 /* Same code as fx_fnhelix_draw, with other field offsets and constants. */
 /*
- * z088 variant: the second helix is left out while ke4 + 1 < ke8 (the original's loop count).
+ * z088 variant: the second helix is left out while live + 1 < total (the original's loop count).
  * Draws the two helices of a funnel (fx_funnel_helix2 placed the 64 points each) while the first one is live:
  * the helix origin is moved to view space and every point becomes a textured strip from the origin to the point
- * (fx_strip_quad; widths k12c[j] / k134[j] times the helix progress), the colour running from colour A (with the
+ * (fx_strip_quad; widths width_a[j] / width_b[j] times the helix progress), the colour running from colour A (with the
  * helix alpha) at the origin to colour B (alpha 0) at the point.
  */
 typedef struct FxFnhelixDrawN3Work {
     /* 0x000 */ u8 pad0[0x4];
     /* 0x004 */ GameTexBuf* tex;
     /* 0x008 */ u8 pad8[0xDC];
-    /* 0x0E4 */ s32 ke4;        /* the second helix is drawn only while ke4 + 1 >= ke8 */
-    /* 0x0E8 */ s32 ke8;
+    /* 0x0E4 */ s32 live;        /* the second helix is drawn only while live + 1 >= total */
+    /* 0x0E8 */ s32 total;
     /* 0x0EC */ u8 padEC[0xA8];
     /* 0x194 */ s32 n[2];
     /* 0x19C */ u8 pad19C[0x4];
     /* 0x1A0 */ s32 fade[2];
     /* 0x1A8 */ u8 pad1A8[0x1C];
-    /* 0x1C4 */ f32 k12c[2];
-    /* 0x1CC */ f32 k134[2];
+    /* 0x1C4 */ f32 width_a[2];
+    /* 0x1CC */ f32 width_b[2];
     /* 0x1D4 */ u8 cw[6][2];
 } FxFnhelixDrawN3Work;
 
@@ -70,13 +70,13 @@ static void fx_fnhelix_draw_n3(FxWaveHost230* host, FxFnhelixDrawN3Work* w, FxFn
     q.q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.q.hdr, 1);
     prim_set_flag_bits(&q.q.hdr, 0x40000);
-    if (w->ke4 + 1 < w->ke8) {
+    if (w->live + 1 < w->total) {
         cnt = 1;
     }
     for (j = 0; j < cnt; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
-            width_a = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
-            width_b = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
+            width_a = (w->width_a[j] * (f32)w->n[j]) / 16384.0f;
+            width_b = (w->width_b[j] * (f32)w->n[j]) / 16384.0f;
             math_world_to_view(&s->org[j], host->view, &dead.pos, &seg_depth[0]);
             seg_view[0] = dead.pos;
             for (k = 0; k < 64; k++) {

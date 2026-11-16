@@ -4,7 +4,7 @@
  * work area; the same spiral as fx_orbs_place_a/b). The progress prog[e] is
  * clamped to 0x4000; at or below 0 the orb's origin is set to the scratch's
  * origin. In modes 0 and 1 the orb runs backwards (phase = 0x4000 - progress). The radius
- * is kr0 + kr1 * sin(phase), the height kh0 + sin(phase) * (kh1 + kh2 * sin(size_ang)), and
+ * is radius_base + radius_swing * sin(phase), the height scale_base + sin(phase) * (scale_swing + scale_wobble * sin(size_ang)), and
  * the alpha ramps up over the first half. With `flicker` set, odd frames
  * enlarge the scale by 1.2 and dim the alpha to 0.7.
  */
@@ -18,12 +18,12 @@ typedef struct FxFunnelOrbsR1Work {
     /* 0x1494 */ u8 pad1494[0x100];
     /* 0x1594 */ f32 flicker;
     /* 0x1598 */ u8 pad1598[0xC];
-    /* 0x15A4 */ f32 kr0;
-    /* 0x15A8 */ f32 kr1;
+    /* 0x15A4 */ f32 radius_base;
+    /* 0x15A8 */ f32 radius_swing;
     /* 0x15AC */ u8 pad15AC[0x4];
-    /* 0x15B0 */ f32 kh0;
-    /* 0x15B4 */ f32 kh1;
-    /* 0x15B8 */ f32 kh2;
+    /* 0x15B0 */ f32 scale_base;
+    /* 0x15B4 */ f32 scale_swing;
+    /* 0x15B8 */ f32 scale_wobble;
     /* 0x15BC */ u8 pad15BC[0x3];
     /* 0x15BF */ u8 alpha;
 } FxFunnelOrbsR1Work;
@@ -54,10 +54,10 @@ static void fx_funnel_orbs_r1(void* unused, FxFunnelOrbsR1Work* w, FxFnScratch* 
         } else {
             phase = progress;
         }
-        radius = w->kr0 + w->kr1 * math_sin(phase);
+        radius = w->radius_base + w->radius_swing * math_sin(phase);
         height = radius * math_sin(turn + 0x4000);
         ring_r = radius * math_sin(turn);
-        s->scale[orb] = w->kh0 + math_sin(phase) * (w->kh1 + w->kh2 * math_sin(size_ang));
+        s->scale[orb] = w->scale_base + math_sin(phase) * (w->scale_swing + w->scale_wobble * math_sin(size_ang));
         s->pos2[orb].x = ring_r * math_sin(tilt);
         s->pos2[orb].y = height;
         s->pos2[orb].z = ring_r * math_sin(tilt + 0x4000);

@@ -13,10 +13,10 @@ typedef struct FxSphere13Work {
     /* 0x064 */ u8 pad64[0x104 - 0x64];
     /* 0x104 */ s32 prog;
     /* 0x108 */ u8 pad108[0x110 - 0x108];
-    /* 0x110 */ f32 kr;
-    /* 0x114 */ f32 kh;
+    /* 0x110 */ f32 radius;
+    /* 0x114 */ f32 height;
     /* 0x118 */ u8 pad118[0x120 - 0x118];
-    /* 0x120 */ f32 kf;
+    /* 0x120 */ f32 flicker_scale;
     /* 0x124 */ u8 pad124[0x12A - 0x124];
     /* 0x12A */ u8 ca;
     /* 0x12B */ u8 cb;
@@ -50,12 +50,12 @@ static void fx_sphere13_place(void* unused, FxSphere13Work* w, FxSphere13Scratch
         progress = 0x4000;
     }
     if (w->frame % 2 != 0) {
-        radius_odd = w->kr * math_sin(progress);
-        radius_full = w->kf * radius_odd;
-        height_full = w->kf * (w->kh * math_sin(progress));
+        radius_odd = w->radius * math_sin(progress);
+        radius_full = w->flicker_scale * radius_odd;
+        height_full = w->flicker_scale * (w->height * math_sin(progress));
     } else {
-        radius_full = w->kr * math_sin(progress);
-        height_full = w->kh * math_sin(progress);
+        radius_full = w->radius * math_sin(progress);
+        height_full = w->height * math_sin(progress);
     }
     for (i = 0; i <= 12; i++) {
         lat = (i * 0x8000) / 12;

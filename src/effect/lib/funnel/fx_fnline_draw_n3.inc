@@ -1,20 +1,20 @@
 /* Same code as fx_fnline_draw, with other field offsets and constants. */
 /*
  * Draws the guide line of a funnel (fx_funnel_line placed the nine points): the points are moved to view space,
- * and every segment is drawn as four bands (fx_ribbon_quads; width kE0, 1.05-fold factor k5C on odd frames,
- * outer band factor kE4) in two colours; the depth of a segment is the larger of its two end depths.
+ * and every segment is drawn as four bands (fx_ribbon_quads; width `width`, 1.05-fold factor flicker_scale on odd frames,
+ * outer band factor edge_scale) in two colours; the depth of a segment is the larger of its two end depths.
  */
 typedef struct FxFnlineDrawN3Work {
     /* 0x000 */ u8 pad0[0xD4];
     /* 0x0D4 */ s32 frame;
     /* 0x0D8 */ u8 padD8[0x8];
-    /* 0x0E0 */ f32 k5c;
+    /* 0x0E0 */ f32 flicker_scale;
     /* 0x0E4 */ u8 padE4[0x68];
-    /* 0x14C */ f32 ke0;
-    /* 0x150 */ f32 ke4;
+    /* 0x14C */ f32 width;
+    /* 0x150 */ f32 edge_scale;
     /* 0x154 */ u8 pad154[0xC];
-    /* 0x160 */ u8 cl1[4];
-    /* 0x164 */ u8 cl2[4];
+    /* 0x160 */ u8 core_color[4];
+    /* 0x164 */ u8 edge_color[4];
 } FxFnlineDrawN3Work;
 
 static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnlineDrawN3Work* w, FxFnLineScratch* s)
@@ -54,35 +54,35 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnlineDrawN3Work* w, FxFnLi
     depth[8] = depth[7]; /* PC: the console reads stack garbage here (only a sort key of the last segment) */
 #endif
     for (i = 0; i < 8; i++) {
-        width = w->ke0;
+        width = w->width;
         if (w->frame % 2 != 0) {
-            width *= w->k5c;
+            width *= w->flicker_scale;
         }
         seg_depth[0] = depth[i];
         seg_depth[1] = depth[i + 1];
         end_b = s->pt[i + 1];
         end_a = s->pt[i];
-        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->ke4);
+        fx_ribbon_quads(out.v, &end_a, &end_b, seg_depth, width, width, w->edge_scale);
         for (m = 0; m < 4; m++) {
             switch (m) {
             case 0:
             case 1:
-                q.v[0].color.r = w->cl2[0];
-                q.v[0].color.g = w->cl2[1];
-                q.v[0].color.b = w->cl2[2];
-                q.v[0].color.a = w->cl2[3];
-                q.v[1].color.r = w->cl1[0];
-                q.v[1].color.g = w->cl1[1];
-                q.v[1].color.b = w->cl1[2];
-                q.v[1].color.a = w->cl1[3];
-                q.v[2].color.r = w->cl1[0];
-                q.v[2].color.g = w->cl1[1];
-                q.v[2].color.b = w->cl1[2];
-                q.v[2].color.a = w->cl1[3];
-                q.v[3].color.r = w->cl2[0];
-                q.v[3].color.g = w->cl2[1];
-                q.v[3].color.b = w->cl2[2];
-                q.v[3].color.a = w->cl2[3];
+                q.v[0].color.r = w->edge_color[0];
+                q.v[0].color.g = w->edge_color[1];
+                q.v[0].color.b = w->edge_color[2];
+                q.v[0].color.a = w->edge_color[3];
+                q.v[1].color.r = w->core_color[0];
+                q.v[1].color.g = w->core_color[1];
+                q.v[1].color.b = w->core_color[2];
+                q.v[1].color.a = w->core_color[3];
+                q.v[2].color.r = w->core_color[0];
+                q.v[2].color.g = w->core_color[1];
+                q.v[2].color.b = w->core_color[2];
+                q.v[2].color.a = w->core_color[3];
+                q.v[3].color.r = w->edge_color[0];
+                q.v[3].color.g = w->edge_color[1];
+                q.v[3].color.b = w->edge_color[2];
+                q.v[3].color.a = w->edge_color[3];
                 break;
             case 2:
             case 3:
@@ -90,14 +90,14 @@ static void fx_fnline_draw_n3(FxWaveHost230* host, FxFnlineDrawN3Work* w, FxFnLi
                 q.v[0].color.g = 0;
                 q.v[0].color.b = 0;
                 q.v[0].color.a = 0;
-                q.v[1].color.r = w->cl2[0];
-                q.v[1].color.g = w->cl2[1];
-                q.v[1].color.b = w->cl2[2];
-                q.v[1].color.a = w->cl2[3];
-                q.v[2].color.r = w->cl2[0];
-                q.v[2].color.g = w->cl2[1];
-                q.v[2].color.b = w->cl2[2];
-                q.v[2].color.a = w->cl2[3];
+                q.v[1].color.r = w->edge_color[0];
+                q.v[1].color.g = w->edge_color[1];
+                q.v[1].color.b = w->edge_color[2];
+                q.v[1].color.a = w->edge_color[3];
+                q.v[2].color.r = w->edge_color[0];
+                q.v[2].color.g = w->edge_color[1];
+                q.v[2].color.b = w->edge_color[2];
+                q.v[2].color.a = w->edge_color[3];
                 q.v[3].color.r = 0;
                 q.v[3].color.g = 0;
                 q.v[3].color.b = 0;

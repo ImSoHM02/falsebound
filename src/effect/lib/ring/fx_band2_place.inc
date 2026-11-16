@@ -1,7 +1,7 @@
 /*
  * Places the two bands of a two-band effect: band j has its origin at the effect centre (the second one at
  * the end point), and two circles of 17 points whose radii come from the band radius and progress (the second
- * circle scaled by k48c, both by `amp`; the circle sizes are turned by `ph` on odd frames), as sine and
+ * circle scaled by `outer_scale`, both by `amp`; the circle sizes are turned by `ph` on odd frames), as sine and
  * cosine tables; the second circle's radius is also kept for the depth bias.
  */
 typedef struct FxBand2Work {
@@ -10,7 +10,7 @@ typedef struct FxBand2Work {
     /* 0x024 */ u8 pad24[0x46C - 0x24];
     /* 0x46C */ Vec org[2];
     /* 0x484 */ f32 r[2];
-    /* 0x48C */ f32 k48c;
+    /* 0x48C */ f32 outer_scale;
     /* 0x490 */ s32 ph;
     /* 0x494 */ f32 amp;
     /* 0x498 */ s32 prog[2];
@@ -50,7 +50,7 @@ static void fx_band2_place(void* unused, FxBand2Work* w, FxBand2Scratch* s)
         radius = (w->r[j] * (f32)w->prog[j]) / 16384.0f;
         for (circle = 0; circle < 2; circle++) {
             if (circle != 0) {
-                radius *= w->k48c;
+                radius *= w->outer_scale;
                 s->zr[j] = radius;
             }
             radius *= amp;

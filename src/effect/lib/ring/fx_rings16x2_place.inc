@@ -1,8 +1,8 @@
 /*
  * Places 16 groups of 2 concentric circles of 17 points (the circle points as x and z, the height comes from the
  * draw), like fx_rings2x2_place: the group's origin (in the work area) is the scratch's end point moved by a wobble of radius 24 on two
- * angle seeds that advance per group and by the group's lap count, the radius is kA[i] * progress / 16384, the
- * second circle is k750 times larger (its radius is stored) and all circles are scaled by the odd-frame factor; the
+ * angle seeds that advance per group and by the group's lap count, the radius is `radius[i]` * progress / 16384, the
+ * second circle is outer_scale times larger (its radius is stored) and all circles are scaled by the odd-frame factor; the
  * alphas are constant until the progress reaches 0x3000, then fade over the rest.
  */
 typedef struct FxRings16x2Work {
@@ -10,8 +10,8 @@ typedef struct FxRings16x2Work {
     /* 0x020 */ s32 frame;
     /* 0x024 */ u8 pad24[0x650 - 0x24];
     /* 0x650 */ Vec org[16];      /* group origins (read by the draw, fx_discs16_draw_r1) */
-    /* 0x710 */ f32 ka[16];
-    /* 0x750 */ f32 k750;
+    /* 0x710 */ f32 radius[16];
+    /* 0x750 */ f32 outer_scale;
     /* 0x754 */ s32 odd_base;
     /* 0x758 */ f32 odd_mul;
     /* 0x75C */ s32 prog[16];
@@ -68,10 +68,10 @@ static void fx_rings16x2_place(void* unused, FxRings16x2Work* w, FxRings16x2Scra
         w->org[i].x = w->org[i].x + flat * math_sin(turn);
         w->org[i].y = w->org[i].y + lift;
         w->org[i].z = w->org[i].z + flat * math_sin(turn + 0x4000);
-        radius = (w->ka[i] * (f32)progress) / 16384.0f;
+        radius = (w->radius[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius *= w->k750;
+                radius *= w->outer_scale;
                 s->rad[i] = radius;
             }
             radius *= mul;

@@ -1,6 +1,6 @@
 /*
  * Places the 6 expanding rings of fx_rings6 (each three concentric circles of 13 points): ring i has the
- * progress prog[i]; the circles have the radius kD8 * progress / 16384 minus, equal to and plus kDC * progress /
+ * progress prog[i]; the circles have the radius `radius` * progress / 16384 minus, equal to and plus `half_width` * progress /
  * 16384; the point angle is the point index in twelfths of a turn, advanced by 0xAAA on odd frames. Two running
  * seeds per ring are stored for the draw, the ring alpha is full until the progress reaches 0x3000, then fades.
  */
@@ -10,8 +10,8 @@ typedef struct FxRings6Work {
     /* 0x024 */ u8 pad24[0xA4 - 0x24];
     /* 0x0A4 */ s32 prog[6];
     /* 0x0BC */ u8 padbc[0xD8 - 0xBC];
-    /* 0x0D8 */ f32 kD8;
-    /* 0x0DC */ f32 kDC;
+    /* 0x0D8 */ f32 radius;
+    /* 0x0DC */ f32 half_width;
     /* 0x0E0 */ u8 pade0[6];
     /* 0x0E6 */ u8 amax;
 } FxRings6Work;
@@ -53,8 +53,8 @@ static void fx_rings6_place(void* unused, FxRings6Work* w, FxRings6Scratch* s)
         }
         s->seed1[i] = i * 0x5620;
         s->seed2[i] = i * 0x4B20;
-        half_width = (w->kDC * (f32)progress) / 16384.0f;
-        r_mid = (w->kD8 * (f32)progress) / 16384.0f;
+        half_width = (w->half_width * (f32)progress) / 16384.0f;
+        r_mid = (w->radius * (f32)progress) / 16384.0f;
         r_in = r_mid - half_width;
         r_out = r_mid + half_width;
         for (j = 0; j <= 2; j++) {

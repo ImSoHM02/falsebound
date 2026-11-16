@@ -1,7 +1,7 @@
 /* Same code as fx_motes96_place, with other field offsets and constants. */
 /*
  * Places the 96 motes of the b115 family's burst: like fx_motes128b_place (point on a sphere round the start
- * point, radius k2558 * sin(progress), glow size k255C + sin(progress) * (k2560 + k2564 * sin(seed)), two alphas
+ * point, radius `radius` * sin(progress), glow size size_base + sin(progress) * (size_swing + size_wobble * sin(seed)), two alphas
  * that rise and fall over the progress), but a mote at progress 0 restarts at the work area's source point and the
  * first alpha fades out at 0x3200 (down to 0 over 3584 steps).
  */
@@ -12,10 +12,10 @@ typedef struct FxMotes96PlaceR1Work {
     /* 0x2584 */ Vec start[96];
     /* 0x2A04 */ s32 prog[96];
     /* 0x2B84 */ u8 pad2B84[0xD0];
-    /* 0x2C54 */ f32 k2558;
-    /* 0x2C58 */ f32 k255C;
-    /* 0x2C5C */ f32 k2560;
-    /* 0x2C60 */ f32 k2564;
+    /* 0x2C54 */ f32 radius;
+    /* 0x2C58 */ f32 size_base;
+    /* 0x2C5C */ f32 size_swing;
+    /* 0x2C60 */ f32 size_wobble;
     /* 0x2C64 */ u8 pad2C64[0x3];
     /* 0x2C67 */ u8 amax1;
     /* 0x2C68 */ u8 pad2C68[0x3];
@@ -51,14 +51,14 @@ static void fx_motes96_place_r1(void* unused, FxMotes96PlaceR1Work* w, FxMotes96
             progress = 0;
             w->start[i] = w->src;
         }
-        tmp = w->k2558 * math_sin(progress);
+        tmp = w->radius * math_sin(progress);
         lift = tmp * math_sin(tilt_seed + 0x4000);
         flat = tmp * math_sin(tilt_seed);
-        glow_span = w->k2564 * math_sin(size_seed);
-        glow_span = w->k2560 + glow_span;
+        glow_span = w->size_wobble * math_sin(size_seed);
+        glow_span = w->size_swing + glow_span;
         tmp = math_sin(progress);
         tmp = tmp * glow_span;
-        s->size[i] = w->k255C + tmp;
+        s->size[i] = w->size_base + tmp;
         s->pts[i].x = flat * math_sin(turn_seed);
         s->pts[i].y = lift;
         s->pts[i].z = flat * math_sin(turn_seed + 0x4000);

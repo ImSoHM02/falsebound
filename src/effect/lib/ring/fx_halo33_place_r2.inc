@@ -1,7 +1,7 @@
 /* Same code as fx_halo33_place, with other field offsets and constants. */
 /*
  * Places a glowing halo: the centre sits at the effect centre; 33 angles of a turn give two radii
- * (kA + 0 * kB and kA + 1 * kB, scaled by the progress) as x / y offsets of the inner and the outer circle.
+ * (`radius` + 0 * `width` and `radius` + 1 * `width`, scaled by the progress) as x / y offsets of the inner and the outer circle.
  * The alpha is full until the progress reaches 0x2000, then fades.
  */
 typedef struct FxHalo33PlaceR2Work {
@@ -10,8 +10,8 @@ typedef struct FxHalo33PlaceR2Work {
     /* 0x028 */ u8 pad28[0xE00];
     /* 0xE28 */ Vec center;
     /* 0xE34 */ u8 padE34[0x64];
-    /* 0xE98 */ f32 ka;
-    /* 0xE9C */ f32 kb;
+    /* 0xE98 */ f32 radius;
+    /* 0xE9C */ f32 width;
     /* 0xEA0 */ u8 padEA0[0x6];
     /* 0xEA6 */ u8 amax;
     /* 0xEA7 */ u8 padEA7;
@@ -54,8 +54,8 @@ static void fx_halo33_place_r2(void* unused, FxHalo33PlaceR2Work* w, FxHalo33Pla
         sin_a = math_sin(angle);
         cos_a = math_sin(angle + 0x4000);
         progress = w->prog;
-        width = (w->kb * (f32)progress) / 16384.0f;
-        radius = (w->ka * (f32)progress) / 16384.0f;
+        width = (w->width * (f32)progress) / 16384.0f;
+        radius = (w->radius * (f32)progress) / 16384.0f;
         if (progress < 0x2000) {
             s->alpha = w->amax;
         } else {

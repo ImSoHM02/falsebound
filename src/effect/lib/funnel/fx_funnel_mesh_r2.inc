@@ -1,17 +1,17 @@
 /* Same code as fx_funnel_mesh, with other field offsets and constants. */
 /*
  * The 9 x 9 grid of the funnel mesh: row m lies at the height start_y + m * span_y / 8
- * where start_y = origin.z * t84 / 16384 (t84 clamped to 0..0x4000) and span_y = origin.z *
- * (t7c - t84) / 16384 (clamped the same way); the points of a row are
- * on a circle of radius rc4, 8 steps of 45 degrees (the last repeats the first).
+ * where start_y = origin.z * sweep_start / 16384 (sweep_start clamped to 0..0x4000) and span_y = origin.z *
+ * (sweep_end - sweep_start) / 16384 (clamped the same way); the points of a row are
+ * on a circle of radius radius, 8 steps of 45 degrees (the last repeats the first).
  */
 typedef struct FxFunnelMeshR2Work {
     /* 0x000 */ u8 pad0[0x114];
-    /* 0x114 */ s32 t7c;
+    /* 0x114 */ s32 sweep_end;
     /* 0x118 */ u8 pad118[0x4];
-    /* 0x11C */ s32 t84;
+    /* 0x11C */ s32 sweep_start;
     /* 0x120 */ u8 pad120[0x3C];
-    /* 0x15C */ f32 rc4;
+    /* 0x15C */ f32 radius;
 } FxFunnelMeshR2Work;
 
 static void fx_funnel_mesh_r2(void* unused, FxFunnelMeshR2Work* w, FxFnScratch* s)
@@ -26,21 +26,21 @@ static void fx_funnel_mesh_r2(void* unused, FxFunnelMeshR2Work* w, FxFnScratch* 
     f32 span_y;
     f32 start_y;
 
-    start_prog = w->t84;
+    start_prog = w->sweep_start;
     if (start_prog < 0) {
         start_prog = 0;
     } else if (start_prog > 0x4000) {
         start_prog = 0x4000;
     }
     start_y = s->origin.z * (f32)start_prog / 16384.0f;
-    span_prog = w->t7c - w->t84;
+    span_prog = w->sweep_end - w->sweep_start;
     if (span_prog < 0) {
         span_prog = 0;
     } else if (span_prog > 0x4000) {
         span_prog = 0x4000;
     }
     span_y = s->origin.z * (f32)span_prog / 16384.0f;
-    radius = w->rc4;
+    radius = w->radius;
     for (row = 0; row <= 8; row++) {
         row_y = start_y + span_y * (f32)row / 8.0f;
         for (k = 0; k <= 8; k++) {

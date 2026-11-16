@@ -2,8 +2,8 @@
 /*
  * Places the 160 spark pairs of the b078 family: spark i has the time left remain = 0x4000 - progress (progress
  * clamped to 0..0x4000); its two points are on the XZ plane round the work-area position, the radius being
- * k50C + k510 * sin(remain) and the angle a seed that accelerates from spark to spark (the second point 0x4358 and
- * 0x8358 further round), the glow size is k518 + k51C * sin(remain) and the alpha is constant until r reaches 0x2000,
+ * radius_base + radius_swing * sin(remain) and the angle a seed that accelerates from spark to spark (the second point 0x4358 and
+ * 0x8358 further round), the glow size is size_base + size_swing * sin(remain) and the alpha is constant until r reaches 0x2000,
  * then fades.
  */
 typedef struct FxPairs160PlaceR3Work {
@@ -12,16 +12,16 @@ typedef struct FxPairs160PlaceR3Work {
     /* 0x054 */ u8 pad54[0x10];
     /* 0x064 */ s32 k60;
     /* 0x068 */ u8 pad68[0xA0];
-    /* 0x108 */ s32 k98;
+    /* 0x108 */ s32 fade;
     /* 0x10C */ u8 pad10C[0x1A8];
     /* 0x2B4 */ s32 prog[160];
     /* 0x534 */ u8 pad534[0x4];
-    /* 0x538 */ s32 k508;
-    /* 0x53C */ f32 k50C;
-    /* 0x540 */ f32 k510;
+    /* 0x538 */ s32 turn_rate;
+    /* 0x53C */ f32 radius_base;
+    /* 0x540 */ f32 radius_swing;
     /* 0x544 */ u8 pad544[0x4];
-    /* 0x548 */ f32 k518;
-    /* 0x54C */ f32 k51C;
+    /* 0x548 */ f32 size_base;
+    /* 0x54C */ f32 size_swing;
     /* 0x550 */ u8 pad550[0x7];
     /* 0x557 */ u8 amax;
 } FxPairs160PlaceR3Work;
@@ -41,9 +41,9 @@ static void fx_pairs160_place_r3(void* unused, FxPairs160PlaceR3Work* w, FxPairs
     s32 i;
     s32 remain;
     s32 turn_seed = 0x8352;
-    s32 turn_base = w->k508 * w->k60;
+    s32 turn_base = w->turn_rate * w->k60;
     s32 progress;
-    s32 alpha_full = (w->amax * w->k98) / 16384;
+    s32 alpha_full = (w->amax * w->fade) / 16384;
     f32 grow;
     f32 radius;
 
@@ -55,9 +55,9 @@ static void fx_pairs160_place_r3(void* unused, FxPairs160PlaceR3Work* w, FxPairs
             progress = 0x4000;
         }
         remain = 0x4000 - progress;
-        grow = w->k510 * math_sin(remain);
+        grow = w->radius_swing * math_sin(remain);
         angle = turn_seed + turn_base;
-        radius = w->k50C + grow;
+        radius = w->radius_base + grow;
         s->pts1[i].x = radius * math_sin(angle);
         s->pts1[i].y = 4.0f;
         s->pts1[i].z = radius * math_sin(angle + 0x4000);
@@ -66,7 +66,7 @@ static void fx_pairs160_place_r3(void* unused, FxPairs160PlaceR3Work* w, FxPairs
         s->pts2[i].y = 4.0f;
         s->pts2[i].z = radius * math_sin(angle + 0x8358);
         PSVECAdd(&w->pos, &s->pts2[i], &s->pts2[i]);
-        s->size[i] = w->k518 + w->k51C * math_sin(remain);
+        s->size[i] = w->size_base + w->size_swing * math_sin(remain);
         if (remain < 0x2000) {
             s->alpha[i] = alpha_full;
         } else {

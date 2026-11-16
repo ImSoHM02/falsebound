@@ -1,27 +1,27 @@
 /*
  * The 64 orbiting streams of fx_orbit64_place at the offsets of the b032 family: the shell scale is
- * k2454 * k2218 / k2224, every point is also moved by the vector k30 / k34 / k38 scaled by kfc / 16384, the
+ * shell_radius * scale_num / scale_den, every point is also moved by the vector drift_x / drift_y / drift_z scaled by kfc / 16384, the
  * effect centre is at +0x18 and the stream alpha fades over 4096 like the other.
  */
 typedef struct FxOrbit64bWork {
     /* 0x0000 */ u8 pad0[0x18];
     /* 0x0018 */ Vec center;
     /* 0x0024 */ u8 pad24[0x30 - 0x24];
-    /* 0x0030 */ f32 k30;
-    /* 0x0034 */ f32 k34;
-    /* 0x0038 */ f32 k38;
+    /* 0x0030 */ f32 drift_x;
+    /* 0x0034 */ f32 drift_y;
+    /* 0x0038 */ f32 drift_z;
     /* 0x003C */ u8 pad3c[0xFC - 0x3C];
-    /* 0x00FC */ s32 kfc;
+    /* 0x00FC */ s32 drift_prog;
     /* 0x0100 */ u8 pad100[0x2218 - 0x100];
-    /* 0x2218 */ s32 k2218;
+    /* 0x2218 */ s32 scale_num;
     /* 0x221C */ u8 pad221c[8];
-    /* 0x2224 */ s32 k2224;
+    /* 0x2224 */ s32 scale_den;
     /* 0x2228 */ u8 pad2228[0x224C - 0x2228];
     /* 0x224C */ s32 prog[64];
     /* 0x234C */ s32 laps[64];
     /* 0x244C */ u8 pad244c[4];
     /* 0x2450 */ s32 rate;
-    /* 0x2454 */ f32 k2454;
+    /* 0x2454 */ f32 shell_radius;
     /* 0x2458 */ u8 pad2458[0x245F - 0x2458];
     /* 0x245F */ u8 amax;
 } FxOrbit64bWork;
@@ -35,7 +35,7 @@ typedef struct FxOrbit64bScratch {
 
 static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch* s)
 {
-    f32 scale = (w->k2454 * (f32)w->k2218) / (f32)w->k2224;
+    f32 scale = (w->shell_radius * (f32)w->scale_num) / (f32)w->scale_den;
     s32 i;
     s32 k;
     s32 turn_seed;
@@ -58,9 +58,9 @@ static void fx_orbit64b_place(void* unused, FxOrbit64bWork* w, FxOrbit64bScratch
     f32 height;
 
     cam_get_eye_angles(&cam);
-    off.x = (w->k30 * (f32)w->kfc) / 16384.0f;
-    off.y = (w->k34 * (f32)w->kfc) / 16384.0f;
-    off.z = (w->k38 * (f32)w->kfc) / 16384.0f;
+    off.x = (w->drift_x * (f32)w->drift_prog) / 16384.0f;
+    off.y = (w->drift_y * (f32)w->drift_prog) / 16384.0f;
+    off.z = (w->drift_z * (f32)w->drift_prog) / 16384.0f;
     for (i = 0; i < 64; i++) {
         lap = w->laps[i];
         progress = w->prog[i];

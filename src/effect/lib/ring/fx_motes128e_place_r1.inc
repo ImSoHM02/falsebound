@@ -1,9 +1,9 @@
 /* Same code as fx_motes128e_place, with other field offsets and constants. */
 /*
  * Places the 128 motes of the b035 family's fountain: mote i has the time left remain = 0x4000 - progress (progress
- * clamped to 0..0x4000); the radius is k2738 * (1 - cos(remain)), the point is on the sphere round the scratch's origin
- * (+4) with two angle seeds that advance by fixed steps per mote, the glow size is k2740 + sin(remain) * (k2744 + k2748 *
- * sin(seed) + k2754 * sin(seed + k274C)) and the alpha fades over the second half of r. While k2720 is set, odd
+ * clamped to 0..0x4000); the radius is `radius` * (1 - cos(remain)), the point is on the sphere round the scratch's origin
+ * (+4) with two angle seeds that advance by fixed steps per mote, the glow size is size_base + sin(remain) * (size_swing + size_wobble *
+ * sin(seed) + size_wobble2 * sin(seed + wobble_phase)) and the alpha fades over the second half of r. While flicker is set, odd
  * frames make the glow 1.2 times larger and the alpha 0.7 times.
  */
 typedef struct FxMotes128ePlaceR1Work {
@@ -12,16 +12,16 @@ typedef struct FxMotes128ePlaceR1Work {
     /* 0x040 */ u8 pad40[0xB14];
     /* 0xB54 */ s32 prog[48];
     /* 0xC14 */ u8 padC14[0x60];
-    /* 0xC74 */ f32 k2720;
+    /* 0xC74 */ f32 flicker;
     /* 0xC78 */ u8 padC78[0x14];
-    /* 0xC8C */ f32 k2738;
+    /* 0xC8C */ f32 radius;
     /* 0xC90 */ u8 padC90[0x4];
-    /* 0xC94 */ f32 k2740;
-    /* 0xC98 */ f32 k2744;
-    /* 0xC9C */ f32 k2748;
-    /* 0xCA0 */ s32 k274C;
+    /* 0xC94 */ f32 size_base;
+    /* 0xC98 */ f32 size_swing;
+    /* 0xC9C */ f32 size_wobble;
+    /* 0xCA0 */ s32 wobble_phase;
     /* 0xCA4 */ u8 padCA4[0x4];
-    /* 0xCA8 */ f32 k2754;
+    /* 0xCA8 */ f32 size_wobble2;
     /* 0xCAC */ u8 padCAC[0x3];
     /* 0xCAF */ u8 amax;
 } FxMotes128ePlaceR1Work;
@@ -59,13 +59,13 @@ static void fx_motes128e_place_r1(void* unused, FxMotes128ePlaceR1Work* w, FxMot
         }
         remain = 0x4000 - progress;
         tmp = one - math_sin(remain + 0x4000);
-        tmp = w->k2738 * tmp;
+        tmp = w->radius * tmp;
         lift = tmp * math_sin(tilt_seed + 0x4000);
         flat = tmp * math_sin(tilt_seed);
-        glow_span = w->k2744 + w->k2748 * math_sin(size_seed) + w->k2754 * math_sin(w->k274C + size_seed);
+        glow_span = w->size_swing + w->size_wobble * math_sin(size_seed) + w->size_wobble2 * math_sin(w->wobble_phase + size_seed);
         tmp = math_sin(remain);
         tmp = tmp * glow_span;
-        s->size[i] = w->k2740 + tmp;
+        s->size[i] = w->size_base + tmp;
         s->pts[i].x = flat * math_sin(turn_seed);
         s->pts[i].y = lift;
         s->pts[i].z = flat * math_sin(turn_seed + 0x4000);
@@ -75,7 +75,7 @@ static void fx_motes128e_place_r1(void* unused, FxMotes128ePlaceR1Work* w, FxMot
         } else {
             s->alpha[i] = (w->amax * (0x4000 - remain)) / 8192;
         }
-        if (w->k2720 != zero) {
+        if (w->flicker != zero) {
             if (w->frame % 2 != 0) {
                 s->size[i] *= 1.2f;
                 s->alpha[i] *= 0.7f;

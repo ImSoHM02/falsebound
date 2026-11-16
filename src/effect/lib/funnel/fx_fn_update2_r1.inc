@@ -32,16 +32,16 @@ typedef struct FxFnUpd2bWork {
     /* 0x0054 */ u8 pad2c[0x64 - 0x54];
     /* 0x0064 */ s32 frame;
     /* 0x0068 */ s32 stage;
-    /* 0x006C */ Vec p44;
+    /* 0x006C */ Vec src;
     /* 0x0078 */ u8 pad50[0xA4 - 0x78];
-    /* 0x00A4 */ s32 t7c;
-    /* 0x00A8 */ s32 r80;
+    /* 0x00A4 */ s32 fade_prog;
+    /* 0x00A8 */ s32 fade_rate;
     /* 0x00AC */ u8 pad84[0xB4 - 0xAC];
-    /* 0x00B4 */ s32 t8c;
-    /* 0x00B8 */ s32 r90;
-    /* 0x00BC */ s16 f94;
+    /* 0x00B4 */ s32 grow_prog;
+    /* 0x00B8 */ s32 grow_rate;
+    /* 0x00BC */ s16 grown;
     /* 0x00BE */ u8 pad96[2];
-    /* 0x00C0 */ s32 t98;
+    /* 0x00C0 */ s32 close_prog;
     /* 0x00C4 */ u8 pad9c[0xEC - 0xC4];
     /* 0x00EC */ s32 prog64[64];
     /* 0x01EC */ s32 laps[64];
@@ -86,7 +86,7 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
     fin = 0;
     if (w->stage < 2) {
         for (w->j = 0; w->j < 3; w->j++) {
-            w->p44 = ctl->src;
+            w->src = ctl->src;
             w->center = ctl->src;
             w->dst = ctl->dst;
             sp->origin = w->pt[w->j];
@@ -97,7 +97,7 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
             fx_swarm128f_draw_r1((FxWaveHost230*)ctl, (struct FxSwarm128fDrawR1Work*)w, (FxSwarm128fScratch*)sp);
         }
     } else {
-        w->p44 = ctl->src;
+        w->src = ctl->src;
         w->center = ctl->src;
         w->dst = ctl->dst;
         sp->origin = w->dst;
@@ -142,11 +142,11 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
         /* a one-pass loop, as in fx_fn_update2 */
         for (i = 0; i < 1; i++) {
             if (w->stage < 0xFFFF) {
-                w->t7c = 0x4000;
+                w->fade_prog = 0x4000;
             } else {
-                w->t7c -= w->r80;
-                if (w->t7c < 0) {
-                    w->t7c = 0;
+                w->fade_prog -= w->fade_rate;
+                if (w->fade_prog < 0) {
+                    w->fade_prog = 0;
                 }
             }
         }
@@ -166,16 +166,16 @@ static void fx_fn_update2_r1(FxWaveCtl* ctl, s32 unused, FxFnUpd2bWork* w)
     }
     if (w->stage >= 2) {
         if (w->stage < 0xFFFF) {
-            w->t8c += w->r90;
-            if (w->t8c > 0x4000) {
-                w->t8c = 0x4000;
-                w->f94 = 1;
+            w->grow_prog += w->grow_rate;
+            if (w->grow_prog > 0x4000) {
+                w->grow_prog = 0x4000;
+                w->grown = 1;
             }
         } else {
-            w->t8c = 0x4000;
-            w->t98 += w->r90 / 4;
-            if (w->t98 >= 0x4000) {
-                w->t98 = 0x4000;
+            w->grow_prog = 0x4000;
+            w->close_prog += w->grow_rate / 4;
+            if (w->close_prog >= 0x4000) {
+                w->close_prog = 0x4000;
             }
         }
     }

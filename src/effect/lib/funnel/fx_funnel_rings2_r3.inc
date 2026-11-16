@@ -1,7 +1,7 @@
 /* Same code as fx_funnel_rings2, with other field offsets and constants. */
 /*
  * Two pairs of 17-point circles of the funnel effect: for each of the two
- * stages j, the base height is s->unit * rise / 16384 (rise = t84 for stage 0 and t7c
+ * stages j, the base height is s->unit * rise / 16384 (rise = sweep_start for stage 0 and sweep_end
  * for stage 1, clamped to 0..0x4000), and the two circles of the stage get
  * radii k[j][i] * grow[j] / 16384 (grow clamped at 0; scaled by kodd on odd
  * frames); the tables hold radius * sin / cos for angle steps of 0x1000
@@ -12,11 +12,11 @@ typedef struct FxFunnelRings2R3Work {
     /* 0x000 */ u8 pad0[0x44];
     /* 0x044 */ s32 frame;
     /* 0x048 */ u8 pad48[0x8];
-    /* 0x050 */ f32 kodd;
+    /* 0x050 */ f32 flicker_scale;
     /* 0x054 */ u8 pad54[0xC0];
-    /* 0x114 */ s32 t7c;
+    /* 0x114 */ s32 sweep_end;
     /* 0x118 */ u8 pad118[0x4];
-    /* 0x11C */ s32 t84;
+    /* 0x11C */ s32 sweep_start;
     /* 0x120 */ u8 pad120[0x4];
     /* 0x124 */ s32 m[2];
     /* 0x12C */ u8 pad12C[0x4];
@@ -47,9 +47,9 @@ static void fx_funnel_rings2_r3(void* unused, FxFunnelRings2R3Work* w, FxFnRings
     }
     for (j = 0; j < 2; j++) {
         if (j == 0) {
-            rise = w->t84;
+            rise = w->sweep_start;
         } else {
-            rise = w->t7c;
+            rise = w->sweep_end;
         }
         if (rise < 0) {
             rise = 0;
@@ -66,7 +66,7 @@ static void fx_funnel_rings2_r3(void* unused, FxFunnelRings2R3Work* w, FxFnRings
         for (i = 0; i < 2; i++) {
             radius = w->k[j][i] * (f32)grow / 16384.0f;
             if (w->frame % 2 != 0) {
-                radius = radius * w->kodd;
+                radius = radius * w->flicker_scale;
             }
             for (k = 0; k <= 16; k++) {
                 angle = base + (k << 16) / 16;

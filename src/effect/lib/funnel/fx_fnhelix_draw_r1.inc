@@ -2,7 +2,7 @@
 /*
  * Draws the two helices of a funnel (fx_funnel_helix2 placed the 64 points each) while the first one is live:
  * the helix origin is moved to view space and every point becomes a textured strip from the origin to the point
- * (fx_strip_quad; widths k12c[j] / k134[j] times the helix progress), the colour running from colour A (with the
+ * (fx_strip_quad; widths width_a[j] / width_b[j] times the helix progress), the colour running from colour A (with the
  * helix alpha) at the origin to colour B (alpha 0) at the point.
  */
 typedef struct FxFnhelixDrawR1Work {
@@ -13,8 +13,8 @@ typedef struct FxFnhelixDrawR1Work {
     /* 0x170 */ u8 pad170[0x4];
     /* 0x174 */ s32 fade[2];
     /* 0x17C */ u8 pad17C[0x1C];
-    /* 0x198 */ f32 k12c[2];
-    /* 0x1A0 */ f32 k134[2];
+    /* 0x198 */ f32 width_a[2];
+    /* 0x1A0 */ f32 width_b[2];
     /* 0x1A8 */ u8 cw[6][2];
 } FxFnhelixDrawR1Work;
 
@@ -66,8 +66,8 @@ static void fx_fnhelix_draw_r1(FxWaveHost230* host, FxFnhelixDrawR1Work* w, FxFn
     prim_set_flag_bits(&q.q.hdr, 0x40000);
     for (j = 0; j < 2; j++) {
         if (w->n[0] > 0 && w->fade[0] > 0) {
-            width_a = (w->k12c[j] * (f32)w->n[j]) / 16384.0f;
-            width_b = (w->k134[j] * (f32)w->n[j]) / 16384.0f;
+            width_a = (w->width_a[j] * (f32)w->n[j]) / 16384.0f;
+            width_b = (w->width_b[j] * (f32)w->n[j]) / 16384.0f;
             math_world_to_view(&s->org[j], host->view, &dead.pos, &seg_depth[0]);
             seg_view[0] = dead.pos;
             for (k = 0; k < 64; k++) {

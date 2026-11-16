@@ -1,7 +1,7 @@
 /*
  * Places 16 cylinders of 9 x 2 points (a ring of 9 columns, each with a bottom and a top point): cylinder i has the
- * time left remain = 0x4000 - progress[i]; the bottom ring has the radius k278 * remain / 16384, the top ring remain * (k278 + 0.3 *
- * k278) / 16384, the height of the point is its row times k27C, the column angle is the column in 8ths of 0x4000
+ * time left remain = 0x4000 - progress[i]; the bottom ring has the radius `radius` * remain / 16384, the top ring remain * (`radius` + 0.3 *
+ * `radius`) / 16384, the height of the point is its row times `height`, the column angle is the column in 8ths of 0x4000
  * plus a seed that advances per cylinder. The alpha rises over the first 0x1000 of the time left and fades over the
  * last 0x1000.
  */
@@ -11,13 +11,13 @@ typedef struct FxCyls16Work {
     /* 0x050 */ u8 pad50[0x60 - 0x50];
     /* 0x060 */ s32 k60;
     /* 0x064 */ u8 pad64[0x98 - 0x64];
-    /* 0x098 */ s32 k98;
+    /* 0x098 */ s32 fade;
     /* 0x09C */ u8 pad9c[0x22C - 0x9C];
     /* 0x22C */ s32 prog[16];
     /* 0x26C */ u8 pad26c[8];
-    /* 0x274 */ s32 k274;
-    /* 0x278 */ f32 k278;
-    /* 0x27C */ f32 k27C;
+    /* 0x274 */ s32 turn_rate;
+    /* 0x278 */ f32 radius;
+    /* 0x27C */ f32 height;
     /* 0x280 */ u8 pad280[3];
     /* 0x283 */ u8 amax;
 } FxCyls16Work;
@@ -38,10 +38,10 @@ static void fx_cyls16_place(void* unused, FxCyls16Work* w, FxCyls16Scratch* s)
     s32 angle;
     s32 progress;
     s32 turn_seed = 0x8533;
-    s32 turn_base = w->k274 * w->k60;
+    s32 turn_base = w->turn_rate * w->k60;
     f32 radius_hi;
-    f32 top = 0.3f * w->k278;
-    s32 alpha_full = (w->amax * w->k98) / 16384;
+    f32 top = 0.3f * w->radius;
+    s32 alpha_full = (w->amax * w->fade) / 16384;
 
     for (i = 0; i < 16; i++) {
         progress = w->prog[i];
@@ -51,18 +51,18 @@ static void fx_cyls16_place(void* unused, FxCyls16Work* w, FxCyls16Scratch* s)
             progress = 0x4000;
         }
         remain = 0x4000 - progress;
-        radius_lo = (w->k278 * (f32)remain) / 16384.0f;
-        radius_hi = ((f32)remain * (w->k278 + top)) / 16384.0f;
+        radius_lo = (w->radius * (f32)remain) / 16384.0f;
+        radius_hi = ((f32)remain * (w->radius + top)) / 16384.0f;
         for (j = 0; j <= 8; j++) {
             angle = turn_seed + ((j * 0x4000) / 8) + turn_base;
             for (m = 0; m < 2; m++) {
                 if (m == 0) {
                     s->pts[i][j][m].x = radius_lo * math_sin(angle);
-                    s->pts[i][j][m].y = (f32)m * w->k27C;
+                    s->pts[i][j][m].y = (f32)m * w->height;
                     s->pts[i][j][m].z = radius_lo * math_sin(angle + 0x4000);
                 } else {
                     s->pts[i][j][m].x = radius_hi * math_sin(angle);
-                    s->pts[i][j][m].y = (f32)m * w->k27C;
+                    s->pts[i][j][m].y = (f32)m * w->height;
                     s->pts[i][j][m].z = radius_hi * math_sin(angle + 0x4000);
                 }
                 PSVECAdd(&w->pos, &s->pts[i][j][m], &s->pts[i][j][m]);

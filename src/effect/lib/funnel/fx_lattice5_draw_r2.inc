@@ -11,12 +11,12 @@ typedef struct FxLattice5DrawR2Host {
 
 typedef struct FxLattice5DrawR2Work {
     /* 0x000 */ u8 pad0[0x134];
-    /* 0x134 */ u8 c1[6];
-    /* 0x13A */ u8 c2[6];
-    /* 0x140 */ u8 c3[6];
-    /* 0x146 */ u8 c4[6];
-    /* 0x14C */ u8 c5[6];
-    /* 0x152 */ u8 c6[6];
+    /* 0x134 */ u8 inner_r[6];
+    /* 0x13A */ u8 inner_g[6];
+    /* 0x140 */ u8 inner_b[6];
+    /* 0x146 */ u8 outer_r[6];
+    /* 0x14C */ u8 outer_g[6];
+    /* 0x152 */ u8 outer_b[6];
     /* 0x158 */ u8 pad158[0xC];
     /* 0x164 */ s32 prog[6];
 } FxLattice5DrawR2Work;
@@ -62,38 +62,38 @@ static void fx_lattice5_draw_r2(FxLattice5DrawR2Host* host, FxLattice5DrawR2Work
             math_world_to_view(&s->org[i], host->view, &vpx.pos, &depth);
             for (m = 0; m < 1; m++) {
                 if (m == 0) {
-                    q.v[0].color.r = w->c4[i];
-                    q.v[0].color.g = w->c5[i];
-                    q.v[0].color.b = w->c6[i];
+                    q.v[0].color.r = w->outer_r[i];
+                    q.v[0].color.g = w->outer_g[i];
+                    q.v[0].color.b = w->outer_b[i];
                     q.v[0].color.a = 0;
-                    q.v[1].color.r = w->c4[i];
-                    q.v[1].color.g = w->c5[i];
-                    q.v[1].color.b = w->c6[i];
+                    q.v[1].color.r = w->outer_r[i];
+                    q.v[1].color.g = w->outer_g[i];
+                    q.v[1].color.b = w->outer_b[i];
                     q.v[1].color.a = 0;
-                    q.v[2].color.r = w->c1[i];
-                    q.v[2].color.g = w->c2[i];
-                    q.v[2].color.b = w->c3[i];
+                    q.v[2].color.r = w->inner_r[i];
+                    q.v[2].color.g = w->inner_g[i];
+                    q.v[2].color.b = w->inner_b[i];
                     q.v[2].color.a = s->alpha[i];
-                    q.v[3].color.r = w->c1[i];
-                    q.v[3].color.g = w->c2[i];
-                    q.v[3].color.b = w->c3[i];
+                    q.v[3].color.r = w->inner_r[i];
+                    q.v[3].color.g = w->inner_g[i];
+                    q.v[3].color.b = w->inner_b[i];
                     q.v[3].color.a = s->alpha[i];
                 } else {
-                    q.v[0].color.r = w->c1[i];
-                    q.v[0].color.g = w->c2[i];
-                    q.v[0].color.b = w->c3[i];
+                    q.v[0].color.r = w->inner_r[i];
+                    q.v[0].color.g = w->inner_g[i];
+                    q.v[0].color.b = w->inner_b[i];
                     q.v[0].color.a = s->alpha[i];
-                    q.v[1].color.r = w->c1[i];
-                    q.v[1].color.g = w->c2[i];
-                    q.v[1].color.b = w->c3[i];
+                    q.v[1].color.r = w->inner_r[i];
+                    q.v[1].color.g = w->inner_g[i];
+                    q.v[1].color.b = w->inner_b[i];
                     q.v[1].color.a = s->alpha[i];
-                    q.v[2].color.r = w->c4[i];
-                    q.v[2].color.g = w->c5[i];
-                    q.v[2].color.b = w->c6[i];
+                    q.v[2].color.r = w->outer_r[i];
+                    q.v[2].color.g = w->outer_g[i];
+                    q.v[2].color.b = w->outer_b[i];
                     q.v[2].color.a = 0;
-                    q.v[3].color.r = w->c4[i];
-                    q.v[3].color.g = w->c5[i];
-                    q.v[3].color.b = w->c6[i];
+                    q.v[3].color.r = w->outer_r[i];
+                    q.v[3].color.g = w->outer_g[i];
+                    q.v[3].color.b = w->outer_b[i];
                     q.v[3].color.a = 0;
                 }
                 for (k = 0; k < 24; k++) {

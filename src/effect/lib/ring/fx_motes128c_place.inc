@@ -1,22 +1,22 @@
 /*
- * Places the 128 motes of the b025 family's ribbon: mote i is a point of a vertical spiral (radius k78 * sin(seed),
- * height k68 * i / 128) plus a wobble that always faces the camera (radius k7C * sin(own seed), turned by the
- * camera angle), with two glow sizes k80 + |k84 * sin| and k88 + |k8C * sin| and the same alpha for all motes.
+ * Places the 128 motes of the b025 family's ribbon: mote i is a point of a vertical spiral (radius `radius` * sin(seed),
+ * height `height` * i / 128) plus a wobble that always faces the camera (radius wobble_radius * sin(own seed), turned by the
+ * camera angle), with two glow sizes size1_base + |size1_wobble * sin| and size2_base + |size2_wobble * sin| and the same alpha for all motes.
  */
 typedef struct FxMotes128cWork {
     /* 0x00 */ u8 pad0[0x20];
     /* 0x20 */ s32 frame;
     /* 0x24 */ u8 pad24[0x68 - 0x24];
-    /* 0x68 */ f32 k68;
+    /* 0x68 */ f32 height;
     /* 0x6C */ s32 seed;
-    /* 0x70 */ s32 k70;
+    /* 0x70 */ s32 fade;
     /* 0x74 */ u8 pad74[4];
-    /* 0x78 */ f32 k78;
-    /* 0x7C */ f32 k7C;
-    /* 0x80 */ f32 k80;
-    /* 0x84 */ f32 k84;
-    /* 0x88 */ f32 k88;
-    /* 0x8C */ f32 k8C;
+    /* 0x78 */ f32 radius;
+    /* 0x7C */ f32 wobble_radius;
+    /* 0x80 */ f32 size1_base;
+    /* 0x84 */ f32 size1_wobble;
+    /* 0x88 */ f32 size2_base;
+    /* 0x8C */ f32 size2_wobble;
     /* 0x90 */ u8 pad90[3];
     /* 0x93 */ u8 amax;
 } FxMotes128cWork;
@@ -46,22 +46,22 @@ static void fx_motes128c_place(void* unused, FxMotes128cWork* w, FxMotes128cScra
     cam_get_eye_angles(&eye_angles);
     face_angle = -(s32)((32768.0f * eye_angles.y) / 3.1415927f);
     for (i = 0; i < 128; i++) {
-        radius = w->k78;
+        radius = w->radius;
         math_sin(tilt_seed + 0x4000);
         radius = radius * math_sin(tilt_seed);
         ring_pt.x = radius * math_sin(turn_seed);
-        ring_pt.y = w->k68 * (f32)i / 128.0f;
+        ring_pt.y = w->height * (f32)i / 128.0f;
         ring_pt.z = radius * math_sin(turn_seed + 0x4000);
-        tmp = w->k7C * math_sin(wobble_seed);
+        tmp = w->wobble_radius * math_sin(wobble_seed);
         wobble.x = tmp * math_sin(face_angle + 0x4000);
         wobble.y = tmp * math_sin(face_angle);
         wobble.z = 0.0f;
         PSVECAdd(&ring_pt, &wobble, &s->pts[i]);
-        tmp = w->k84 * math_sin(tilt_seed);
-        s->size1[i] = w->k80 + (f32)__fabs(tmp);
-        tmp = w->k8C * math_sin(turn_seed);
-        s->size2[i] = w->k88 + (f32)__fabs(tmp);
-        s->alpha[i] = (w->amax * w->k70) / 16384;
+        tmp = w->size1_wobble * math_sin(tilt_seed);
+        s->size1[i] = w->size1_base + (f32)__fabs(tmp);
+        tmp = w->size2_wobble * math_sin(turn_seed);
+        s->size2[i] = w->size2_base + (f32)__fabs(tmp);
+        s->alpha[i] = (w->amax * w->fade) / 16384;
         seed_step += 0x5853;
         wobble_seed -= seed_step;
         tilt_seed += 0x2358;

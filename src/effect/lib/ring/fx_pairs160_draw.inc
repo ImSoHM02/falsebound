@@ -7,16 +7,16 @@
  */
 typedef struct FxPairs160DrawWork {
     /* 0x000 */ u8 pad0[0x8];
-    /* 0x008 */ GameTexBuf* tex1;
+    /* 0x008 */ GameTexBuf* spark_tex;
     /* 0x00C */ u8 padc[0x10 - 0xC];
-    /* 0x010 */ GameTexBuf* tex2;
+    /* 0x010 */ GameTexBuf* halo_tex;
     /* 0x014 */ u8 pad14[0x6C - 0x14];
     /* 0x06C */ s32 blend;
     /* 0x070 */ u8 pad70[0x284 - 0x70];
     /* 0x284 */ s32 prog[160];
     /* 0x504 */ u8 pad504[0x524 - 0x504];
-    /* 0x524 */ u8 c1[4];
-    /* 0x528 */ u8 c2[4];
+    /* 0x524 */ u8 spark_color[4];
+    /* 0x528 */ u8 halo_color[4];
 } FxPairs160DrawWork;
 
 static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs160Scratch* s)
@@ -61,7 +61,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
     halo_quad.hdr.next = NULL;
     prim_set_mtx(&halo_quad.hdr, 1);
     if (w->blend == 0) {
-        prim_set_tex_keep_mode(&quad.hdr, w->tex1, 0);
+        prim_set_tex_keep_mode(&quad.hdr, w->spark_tex, 0);
         quad.v[0].uv.u = 0.0f;
         quad.v[0].uv.v = 0.0f;
         quad.v[1].uv.u = 1.0f;
@@ -72,7 +72,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
         quad.v[3].uv.v = 1.0f;
         prim_set_blend_mode(&quad.hdr, 0);
     } else {
-        prim_set_tex_keep_mode(&quad.hdr, w->tex1, 0);
+        prim_set_tex_keep_mode(&quad.hdr, w->spark_tex, 0);
         quad.v[0].uv.u = 0.0f;
         quad.v[0].uv.v = 0.0f;
         quad.v[1].uv.u = 1.0f;
@@ -83,7 +83,7 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
         quad.v[3].uv.v = 1.0f;
         prim_set_blend_mode(&quad.hdr, 1);
     }
-    prim_set_tex_keep_mode(&halo_quad.hdr, w->tex2, 0);
+    prim_set_tex_keep_mode(&halo_quad.hdr, w->halo_tex, 0);
     halo_quad.v[0].uv.u = 0.0f;
     halo_quad.v[0].uv.v = 0.0f;
     halo_quad.v[1].uv.u = 1.0f;
@@ -101,9 +101,9 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
 #ifdef TARGET_PC
             base = 0;
 #endif
-            cr = w->c1[0];
-            cg = w->c1[1];
-            cb = w->c1[2];
+            cr = w->spark_color[0];
+            cg = w->spark_color[1];
+            cb = w->spark_color[2];
             ca = s->alpha[i];
             quad.color.r = cr;
             quad.color.g = cg;
@@ -129,9 +129,9 @@ static void fx_pairs160_draw(FxOrbView* view3d, FxPairs160DrawWork* w, FxPairs16
             quad.v[3].pos.y -= su;
             gfx_submit(&quad.hdr, ot, (u32)(4.0f * depth));
             if (i % 2 != 0) {
-                cr = w->c2[0];
-                cg = w->c2[1];
-                cb = w->c2[2];
+                cr = w->halo_color[0];
+                cg = w->halo_color[1];
+                cb = w->halo_color[2];
                 ca = s->alpha[i];
                 halo_quad.color.r = cr;
                 halo_quad.color.g = cg;

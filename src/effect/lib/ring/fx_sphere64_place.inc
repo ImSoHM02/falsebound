@@ -1,5 +1,5 @@
 /*
- * Places the 64 points of a shell round the start point (radius k9CC * progress / 16384, 1.05 times larger on
+ * Places the 64 points of a shell round the start point (radius `radius` * progress / 16384, 1.05 times larger on
  * even frames) on two angle seeds that advance by fixed steps per point, and copies the shell's alpha and its two
  * sizes (scaled by the time left) for the draw. The flag says whether the progress is still running.
  * Same library body as fx_helix64b_place at other offsets: written for N shells with N = 1 (shell 0 starts at
@@ -16,9 +16,9 @@ typedef struct FxSphere64Work {
     /* 0x9B8 */ s32 left;
     /* 0x9BC */ s32 seed;
     /* 0x9C0 */ u8 pad9c0[4];
-    /* 0x9C4 */ f32 k9C4;
-    /* 0x9C8 */ f32 k9C8;
-    /* 0x9CC */ f32 k9CC;
+    /* 0x9C4 */ f32 size_a;
+    /* 0x9C8 */ f32 size_b;
+    /* 0x9CC */ f32 radius;
     /* 0x9D0 */ u8 pad9d0[0x9E2 - 0x9D0];
     /* 0x9E2 */ u8 alpha;
 } FxSphere64Work;
@@ -56,9 +56,9 @@ static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch
     n = 7;
     for (sel = 0; sel < 1; sel++) {
         if (w->frame % 2 != 0) {
-            radius_k = w->k9CC;
+            radius_k = w->radius;
         } else {
-            radius_k = 1.05f * w->k9CC;
+            radius_k = 1.05f * w->radius;
         }
         progress = w->prog;
         if (progress < 0) {
@@ -85,7 +85,7 @@ static void fx_sphere64_place(void* unused, FxSphere64Work* w, FxSphere64Scratch
             n++;
         }
         s->alpha = w->alpha;
-        s->size_a = (w->k9C4 * (f32)(0x4000 - w->left)) / 16384.0f;
-        s->size_b = (w->k9C8 * (f32)(0x4000 - w->left)) / 16384.0f;
+        s->size_a = (w->size_a * (f32)(0x4000 - w->left)) / 16384.0f;
+        s->size_b = (w->size_b * (f32)(0x4000 - w->left)) / 16384.0f;
     }
 }

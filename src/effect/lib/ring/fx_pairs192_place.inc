@@ -1,6 +1,6 @@
 /*
  * Places the 192 spark pairs of the b091 family: spark i has the progress prog[i] (clamped to 0..0x4000); its
- * two points are on a sphere around the work-area position (radius k7CC * sin(progress), angles n * 0x2953 and
+ * two points are on a sphere around the work-area position (radius `radius` * sin(progress), angles n * 0x2953 and
  * n * 0x6232 plus (n % 3) * 0x2556 and (n % 5) * 0x1235 with n = i + 7, the second point 0x1000 of progress behind
  * the first), the glow size is 1 and the alpha is full until the progress reaches 0x2000, then fades over the rest.
  */
@@ -10,7 +10,7 @@ typedef struct FxPairs192Work {
     /* 0x020 */ u8 pad20[0x1C8 - 0x20];
     /* 0x1C8 */ s32 prog[192];
     /* 0x4C8 */ u8 pad4c8[0x7CC - 0x4C8];
-    /* 0x7CC */ f32 k7CC;
+    /* 0x7CC */ f32 radius;
     /* 0x7D0 */ u8 pad7d0[0x7DA - 0x7D0];
     /* 0x7DA */ u8 amax;
 } FxPairs192Work;
@@ -53,7 +53,7 @@ static void fx_pairs192_place(void* unused, FxPairs192Work* w, FxPairs192Scratch
             if (trail_prog > 0x4000) {
                 trail_prog = 0x4000;
             }
-            radius = w->k7CC * math_sin(trail_prog);
+            radius = w->radius * math_sin(trail_prog);
             lift = radius * math_sin(tilt);
             flat = radius * math_sin(tilt + 0x4000);
             s->pts[i][k].x = flat * math_sin(turn);

@@ -8,9 +8,9 @@ typedef struct FxDiscs16DrawWork {
     /* 0x000 */ u8 pad0[0x4AC];
     /* 0x4AC */ Vec org[16];
     /* 0x56C */ u8 pad56c[0x63C - 0x56C];
-    /* 0x63C */ u8 ca[3];
+    /* 0x63C */ u8 centre_color[3];
     /* 0x63F */ u8 pad63f;
-    /* 0x640 */ u8 cb[3];
+    /* 0x640 */ u8 rim_color[3];
 } FxDiscs16DrawWork;
 
 static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16Scratch* s)
@@ -47,21 +47,21 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
         bias = 2.0f * s->zr[j];
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                quad.v[0].color.r = w->ca[0];
-                quad.v[0].color.g = w->ca[1];
-                quad.v[0].color.b = w->ca[2];
+                quad.v[0].color.r = w->centre_color[0];
+                quad.v[0].color.g = w->centre_color[1];
+                quad.v[0].color.b = w->centre_color[2];
                 quad.v[0].color.a = s->alpha_a[j];
-                quad.v[1].color.r = w->cb[0];
-                quad.v[1].color.g = w->cb[1];
-                quad.v[1].color.b = w->cb[2];
+                quad.v[1].color.r = w->rim_color[0];
+                quad.v[1].color.g = w->rim_color[1];
+                quad.v[1].color.b = w->rim_color[2];
                 quad.v[1].color.a = s->alpha_b[j];
-                quad.v[2].color.r = w->cb[0];
-                quad.v[2].color.g = w->cb[1];
-                quad.v[2].color.b = w->cb[2];
+                quad.v[2].color.r = w->rim_color[0];
+                quad.v[2].color.g = w->rim_color[1];
+                quad.v[2].color.b = w->rim_color[2];
                 quad.v[2].color.a = s->alpha_b[j];
-                quad.v[3].color.r = w->cb[0];
-                quad.v[3].color.g = w->cb[1];
-                quad.v[3].color.b = w->cb[2];
+                quad.v[3].color.r = w->rim_color[0];
+                quad.v[3].color.g = w->rim_color[1];
+                quad.v[3].color.b = w->rim_color[2];
                 quad.v[3].color.a = s->alpha_b[j];
                 for (i = 0; i < 16; i += 2) {
                     quad.v[0].pos = org_proj.pos;
@@ -77,21 +77,21 @@ static void fx_discs16_draw(FxWaveHost230* host, FxDiscs16DrawWork* w, FxDiscs16
                     gfx_submit(&quad.hdr, ot, (u32)(4.0f * (depth - bias)));
                 }
             } else {
-                quad.v[0].color.r = w->cb[0];
-                quad.v[0].color.g = w->cb[1];
-                quad.v[0].color.b = w->cb[2];
+                quad.v[0].color.r = w->rim_color[0];
+                quad.v[0].color.g = w->rim_color[1];
+                quad.v[0].color.b = w->rim_color[2];
                 quad.v[0].color.a = s->alpha_b[j];
-                quad.v[1].color.r = w->cb[0];
-                quad.v[1].color.g = w->cb[1];
-                quad.v[1].color.b = w->cb[2];
+                quad.v[1].color.r = w->rim_color[0];
+                quad.v[1].color.g = w->rim_color[1];
+                quad.v[1].color.b = w->rim_color[2];
                 quad.v[1].color.a = s->alpha_b[j];
-                quad.v[2].color.r = w->cb[0];
-                quad.v[2].color.g = w->cb[1];
-                quad.v[2].color.b = w->cb[2];
+                quad.v[2].color.r = w->rim_color[0];
+                quad.v[2].color.g = w->rim_color[1];
+                quad.v[2].color.b = w->rim_color[2];
                 quad.v[2].color.a = 0;
-                quad.v[3].color.r = w->cb[0];
-                quad.v[3].color.g = w->cb[1];
-                quad.v[3].color.b = w->cb[2];
+                quad.v[3].color.r = w->rim_color[0];
+                quad.v[3].color.g = w->rim_color[1];
+                quad.v[3].color.b = w->rim_color[2];
                 quad.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
                     quad.v[0].pos = org_proj.pos;

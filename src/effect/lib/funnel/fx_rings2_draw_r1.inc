@@ -7,8 +7,8 @@ typedef struct FxRings2DrawWorkR1 {
     /* 0x0A4 */ Mtx view;
     /* 0x0D4 */ u8 padD4[0x104 - 0xD4];
     /* 0x104 */ f32 k[2][2];
-    /* 0x114 */ u8 ca[4];
-    /* 0x118 */ u8 cb[4];
+    /* 0x114 */ u8 centre_color[4];
+    /* 0x118 */ u8 rim_color[4];
 } FxRings2DrawWorkR1;
 
 typedef struct FxRings2ScratchR1 {
@@ -57,21 +57,21 @@ static void fx_rings2_draw_r1(void* unused, FxRings2DrawWorkR1* w, FxRings2Scrat
         }
         for (m = 0; m < 2; m++) {
             if (m == 0) {
-                q.v[0].color.r = w->ca[0];
-                q.v[0].color.g = w->ca[1];
-                q.v[0].color.b = w->ca[2];
+                q.v[0].color.r = w->centre_color[0];
+                q.v[0].color.g = w->centre_color[1];
+                q.v[0].color.b = w->centre_color[2];
                 q.v[0].color.a = s->alpha[0][j];
-                q.v[1].color.r = w->cb[0];
-                q.v[1].color.g = w->cb[1];
-                q.v[1].color.b = w->cb[2];
+                q.v[1].color.r = w->rim_color[0];
+                q.v[1].color.g = w->rim_color[1];
+                q.v[1].color.b = w->rim_color[2];
                 q.v[1].color.a = s->alpha[1][j];
-                q.v[2].color.r = w->cb[0];
-                q.v[2].color.g = w->cb[1];
-                q.v[2].color.b = w->cb[2];
+                q.v[2].color.r = w->rim_color[0];
+                q.v[2].color.g = w->rim_color[1];
+                q.v[2].color.b = w->rim_color[2];
                 q.v[2].color.a = s->alpha[1][j];
-                q.v[3].color.r = w->cb[0];
-                q.v[3].color.g = w->cb[1];
-                q.v[3].color.b = w->cb[2];
+                q.v[3].color.r = w->rim_color[0];
+                q.v[3].color.g = w->rim_color[1];
+                q.v[3].color.b = w->rim_color[2];
                 q.v[3].color.a = s->alpha[1][j];
                 for (i = 0; i < 16; i += 2) {
                     q.v[0].pos = vpx.pos;
@@ -87,21 +87,21 @@ static void fx_rings2_draw_r1(void* unused, FxRings2DrawWorkR1* w, FxRings2Scrat
                     gfx_submit(&q.hdr, ot, (u32)(4.0f * (depth - (f32)bias)));
                 }
             } else {
-                q.v[0].color.r = w->cb[0];
-                q.v[0].color.g = w->cb[1];
-                q.v[0].color.b = w->cb[2];
+                q.v[0].color.r = w->rim_color[0];
+                q.v[0].color.g = w->rim_color[1];
+                q.v[0].color.b = w->rim_color[2];
                 q.v[0].color.a = s->alpha[1][j];
-                q.v[1].color.r = w->cb[0];
-                q.v[1].color.g = w->cb[1];
-                q.v[1].color.b = w->cb[2];
+                q.v[1].color.r = w->rim_color[0];
+                q.v[1].color.g = w->rim_color[1];
+                q.v[1].color.b = w->rim_color[2];
                 q.v[1].color.a = s->alpha[1][j];
-                q.v[2].color.r = w->cb[0];
-                q.v[2].color.g = w->cb[1];
-                q.v[2].color.b = w->cb[2];
+                q.v[2].color.r = w->rim_color[0];
+                q.v[2].color.g = w->rim_color[1];
+                q.v[2].color.b = w->rim_color[2];
                 q.v[2].color.a = 0;
-                q.v[3].color.r = w->cb[0];
-                q.v[3].color.g = w->cb[1];
-                q.v[3].color.b = w->cb[2];
+                q.v[3].color.r = w->rim_color[0];
+                q.v[3].color.g = w->rim_color[1];
+                q.v[3].color.b = w->rim_color[2];
                 q.v[3].color.a = 0;
                 for (i = 0; i < 16; i++) {
                     q.v[0].pos = vpx.pos;
