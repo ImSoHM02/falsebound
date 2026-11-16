@@ -78,8 +78,8 @@ typedef struct FxMbWork {
     /* 0x2740 */ f32 f2740;
     /* 0x2744 */ f32 f2744;
     /* 0x2748 */ f32 f2748;
-    /* 0x274C */ s32 s274c;
-    /* 0x2750 */ s32 r2750;
+    /* 0x274C */ s32 wobble_phase;
+    /* 0x2750 */ s32 wobble_rate;
     /* 0x2754 */ f32 f2754;
     /* 0x2758 */ u8 b2758;
     /* 0x2759 */ u8 b2759;

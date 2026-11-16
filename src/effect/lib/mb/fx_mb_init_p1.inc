@@ -104,8 +104,8 @@ static s32 fx_mb_init_p1(FxWaveCtl* ctl, s32 cmd, FxMbWork* w)
     w->f2748 = 2.0f;
     w->f2754 = 1.0f;
     w->band_bob = 4.0f;
-    w->s274c = 0;
-    w->r2750 = 0x680;
+    w->wobble_phase = 0;
+    w->wobble_rate = 0x680;
     w->f2764 = 64.0f;
     w->f2768 = 64.0f;
     w->n2760 = 1;
