@@ -10,11 +10,11 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
 {
     FxWaveCtl* ctl = arg;
     FxMzScratch sc;
-    Vec sz;
+    Vec mon_size;
     GfxOT* ot;
     s32 i;
-    s32 l;
-    f32 f;
+    s32 light_lv;
+    f32 fit;
 
     ot = gfx_get_ot();
     sc.pos.x = 0.0f;
@@ -27,19 +27,19 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     for (i = 0; i < ((FxTargets*)arg)->nb; i++) {
         w->idx = i;
         w->cur = w->tgt[i];
-        monster_get_size(model_get_index(((FxTargets*)arg)->b[i]), (f32*)&sz);
-        if (sz.x < sz.z) {
-            f = sz.z / 40.0f;
+        monster_get_size(model_get_index(((FxTargets*)arg)->b[i]), (f32*)&mon_size);
+        if (mon_size.x < mon_size.z) {
+            fit = mon_size.z / 40.0f;
         } else {
-            f = sz.x / 40.0f;
+            fit = mon_size.x / 40.0f;
         }
         ctl->pos = w->cur;
         ctl->rx = 0;
         ctl->ry = 0;
         ctl->rz = 0;
-        ctl->scale.x = f;
-        ctl->scale.y = f;
-        ctl->scale.z = f;
+        ctl->scale.x = fit;
+        ctl->scale.y = fit;
+        ctl->scale.z = fit;
         fx_beam_mtx(ctl);
         PSMTXCopy(ctl->full, w->view);
         fx_disc_draw_n1(ctl, (struct FxDiscDrawR1N1Work*)w, (struct FxDiscDrawR1N1Scratch*)&sc);
@@ -49,23 +49,23 @@ static void fx_mz_update(void* arg, s32 unused, FxMzWork* w)
     }
     gfx_queue_tex_capture(3, ot, 0);
     if (w->stage >= 0) {
-        l = w->light;
+        light_lv = w->light;
         if (w->stage >= 5) {
             ctl->running = 1;
         }
         if (w->stage < 5) {
-            l += w->light_rate;
-            if (w->light_max <= l) {
-                l = w->light_max;
+            light_lv += w->light_rate;
+            if (w->light_max <= light_lv) {
+                light_lv = w->light_max;
             }
         } else if (0xFFFF <= w->stage) {
-            l -= w->light_rate;
-            if (l <= 0) {
-                l = 0;
+            light_lv -= w->light_rate;
+            if (light_lv <= 0) {
+                light_lv = 0;
                 ctl->running = 0;
             }
         }
-        w->light = l;
+        w->light = light_lv;
         if (w->stage >= 2) {
             w->s274c += w->r2750;
         }

@@ -6,50 +6,50 @@
  */
 static void fx_dpath_place_a(FxOrb64Ctl* host, FxDPathWork* w, FxDPathScratch* s)
 {
-    s32 q;
+    s32 progress;
     s32 i;
-    s32 a3;
-    f32 rb;
+    s32 size_seed;
+    f32 grow;
     f32 rad;
-    f32 g;
-    f32 ku;
-    Vec d;
+    f32 grow_k;
+    f32 wob_k;
+    Vec span;
     Vec off;
 
-    ku = w->kU;
-    a3 = 0x5423;
+    wob_k = w->kU;
+    size_seed = 0x5423;
     for (i = 0; i < 256; i++) {
-        q = w->prog[i];
+        progress = w->prog[i];
         if (w->mode == 0) {
-            g = w->kT + ku * math_sin(a3);
-            rb = math_sin(q + 0x4000);
-            rb = (1.0f - rb) * g;
-            rad = math_sin(i * 0x3358) * (w->kR * (1.0f - math_sin(q + 0x4000)));
+            grow_k = w->kT + wob_k * math_sin(size_seed);
+            grow = math_sin(progress + 0x4000);
+            grow = (1.0f - grow) * grow_k;
+            rad = math_sin(i * 0x3358) * (w->kR * (1.0f - math_sin(progress + 0x4000)));
         } else if (w->mode == 1) {
-            g = w->kT + ku * math_sin(a3);
-            rb = math_sin(q);
-            rb = rb * g;
-            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
+            grow_k = w->kT + wob_k * math_sin(size_seed);
+            grow = math_sin(progress);
+            grow = grow * grow_k;
+            rad = math_sin(i * 0x3358) * (w->kR * math_sin(progress));
         } else {
-            g = w->kT + ku * math_sin(a3);
-            rb = ((f32)q * g) / 16384.0f;
-            rad = math_sin(i * 0x3358) * (w->kR * math_sin(q));
+            grow_k = w->kT + wob_k * math_sin(size_seed);
+            grow = ((f32)progress * grow_k) / 16384.0f;
+            rad = math_sin(i * 0x3358) * (w->kR * math_sin(progress));
         }
         off.x = rad * math_sin(i * 0x865);
         off.y = rad * math_sin(i * 0x865 + 0x4000);
         off.z = 0.0f;
-        if (q <= 0) {
+        if (progress <= 0) {
             w->start[i] = host->src;
             w->end[i] = w->cur_a;
         }
         PSVECAdd(&w->end[i], &off, &off);
-        PSVECSubtract(&off, &w->start[i], &d);
-        s->pts[i].x = (d.x * (f32)q) / 16384.0f;
-        s->pts[i].y = (d.y * (f32)q) / 16384.0f;
-        s->pts[i].z = (d.z * (f32)q) / 16384.0f;
-        s->size[i] = w->kS + rb;
+        PSVECSubtract(&off, &w->start[i], &span);
+        s->pts[i].x = (span.x * (f32)progress) / 16384.0f;
+        s->pts[i].y = (span.y * (f32)progress) / 16384.0f;
+        s->pts[i].z = (span.z * (f32)progress) / 16384.0f;
+        s->size[i] = w->kS + grow;
         PSVECAdd(&w->start[i], &s->pts[i], &s->pts[i]);
         s->alpha[i] = w->col[3];
-        a3 += 0x5853;
+        size_seed += 0x5853;
     }
 }

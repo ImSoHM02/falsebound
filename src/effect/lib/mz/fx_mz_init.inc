@@ -9,7 +9,7 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
     u32 i;
     u32 j;
     s32 k;
-    u8 c;
+    u8 shell_a;
 
     w->tex[0] = (GameTexBuf*)asset_get_image(4, 0, 0x2D);
     w->tex[1] = (GameTexBuf*)asset_get_image(4, 0, 0x28);
@@ -64,8 +64,8 @@ static s32 fx_mz_init(FxOrb64Ctl* ctl, s32 cmd, FxMzWork* w)
         if (k < 0) {
             w->ramp[k] = w->shell_col[3];
         } else {
-            c = w->shell_col[3];
-            w->ramp[k] = c - (c * k) / 8;
+            shell_a = w->shell_col[3];
+            w->ramp[k] = shell_a - (shell_a * k) / 8;
         }
     }
     w->n240c = 0x300;

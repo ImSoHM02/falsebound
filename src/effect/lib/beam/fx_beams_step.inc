@@ -11,11 +11,11 @@
 static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
 {
     FxTri q;
-    Mtx mt;
+    Mtx seg_mtx;
     Mtx view;
     Mtx turn;
-    Mtx mv;
-    Vec c[3];
+    Mtx model_view;
+    Vec corner[3];
     f32 depth[3];
     Vec dir;
     Vec rot;
@@ -24,9 +24,9 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
     s32 len;
     u8 idx;
     s32 m;
-    f32 x, y, z;
+    f32 ofs_x, ofs_z, ofs_y;
     f32 mag;
-    f32 sc;
+    f32 seg_scale;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -77,56 +77,56 @@ static s32 fx_beams_step(FxBeam* beam, GfxOT* ot, s32 count)
             q.v[1].color.a = 0;
             q.v[2].color.a = beam->c1.a;
         }
-        math_mtx_euler(mv, &beam->rot);
-        math_mtx_translate_apply(mv, &beam->pos);
-        PSMTXConcat(view, mv, mv);
+        math_mtx_euler(model_view, &beam->rot);
+        math_mtx_translate_apply(model_view, &beam->pos);
+        PSMTXConcat(view, model_view, model_view);
         for (m = 0; m < beam->nseg; m++) {
-            sc = beam->scale;
-            x = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
-            y = sc * (f32)(beam->table[idx + 2] - beam->table[idx + 3]) / 255.0f;
+            seg_scale = beam->scale;
+            ofs_x = seg_scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+            ofs_z = seg_scale * (f32)(beam->table[idx + 2] - beam->table[idx + 3]) / 255.0f;
             idx += 4;
             if (beam->flags & 1) {
-                z = sc * (f32)beam->table[idx++] / 255.0f;
+                ofs_y = seg_scale * (f32)beam->table[idx++] / 255.0f;
             } else {
-                z = sc * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
+                ofs_y = seg_scale * (f32)(beam->table[idx] - beam->table[idx + 1]) / 255.0f;
                 idx += 2;
             }
             if (beam->zscale != 0.0f) {
-                z = z * beam->zscale;
+                ofs_y = ofs_y * beam->zscale;
             }
-            dir.x = x * (f32)len;
-            dir.y = z * (f32)len;
-            dir.z = y * (f32)len;
+            dir.x = ofs_x * (f32)len;
+            dir.y = ofs_y * (f32)len;
+            dir.z = ofs_z * (f32)len;
             mag = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
             rot.x = fx_atan2(mag, dir.y);
             rot.y = fx_atan2(dir.x, dir.z);
             rot.z = 0.0f;
             math_mtx_euler(turn, &rot);
-            PSMTXConcat(mv, turn, mt);
-            c[2].x = 0.0f;
-            c[1].x = 0.0f;
-            c[0].x = 0.0f;
-            c[0].z = beam->half;
-            c[2].z = 0.0f;
-            c[1].z = -beam->half;
+            PSMTXConcat(model_view, turn, seg_mtx);
+            corner[2].x = 0.0f;
+            corner[1].x = 0.0f;
+            corner[0].x = 0.0f;
+            corner[0].z = beam->half;
+            corner[2].z = 0.0f;
+            corner[1].z = -beam->half;
             mag = PSVECMag(&dir);
-            c[1].y = mag;
-            c[0].y = mag;
-            c[2].y = 0.0f;
-            if (math_prim_to_view(c, mt, &q.hdr, depth) != 0) {
+            corner[1].y = mag;
+            corner[0].y = mag;
+            corner[2].y = 0.0f;
+            if (math_prim_to_view(corner, seg_mtx, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            c[2].z = 0.0f;
-            c[1].z = 0.0f;
-            c[0].z = 0.0f;
-            c[0].x = beam->half;
-            c[2].x = 0.0f;
-            c[1].x = -beam->half;
+            corner[2].z = 0.0f;
+            corner[1].z = 0.0f;
+            corner[0].z = 0.0f;
+            corner[0].x = beam->half;
+            corner[2].x = 0.0f;
+            corner[1].x = -beam->half;
             mag = PSVECMag(&dir);
-            c[1].y = mag;
-            c[0].y = mag;
-            c[2].y = 0.0f;
-            if (math_prim_to_view(c, mt, &q.hdr, depth) != 0) {
+            corner[1].y = mag;
+            corner[0].y = mag;
+            corner[2].y = 0.0f;
+            if (math_prim_to_view(corner, seg_mtx, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }
