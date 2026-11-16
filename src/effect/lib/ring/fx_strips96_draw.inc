@@ -1,6 +1,6 @@
 /*
  * Draws the 96 textured strips of the b004 family's spray while their progress is inside (0, 0x4000): every
- * strip runs between two stored view points (fx_strip_quad, one width k3F0), the colour is colour B (alpha 0) at
+ * strip runs between two stored view points (fx_strip_quad, one width `width`), the colour is colour B (alpha 0) at
  * the first end and colour A with the strip's own alpha at the second. A strip nearer than 20 units is skipped.
  */
 typedef struct FxStrips96Work {
@@ -9,7 +9,7 @@ typedef struct FxStrips96Work {
     /* 0x00C */ u8 padc[0xE8 - 0xC];
     /* 0x0E8 */ s32 prog[96];
     /* 0x268 */ u8 pad268[0x3F0 - 0x268];
-    /* 0x3F0 */ f32 wd;
+    /* 0x3F0 */ f32 width;
     /* 0x3F4 */ u8 ca[3];
     /* 0x3F7 */ u8 cb[3];
 } FxStrips96Work;
@@ -93,7 +93,7 @@ static void fx_strips96_draw(FxWaveHost230* host, FxStrips96Work* w, FxStrips96S
             ends[0] = dead.pos;
             math_world_to_view(&s->seg[i][1], host->view, &dead.pos, &depth[1]);
             ends[1] = dead.pos;
-            fx_strip_quad(corners, ends[0], ends[1], depth, w->wd, w->wd);
+            fx_strip_quad(corners, ends[0], ends[1], depth, w->width, w->width);
             quad.q.v[0].pos = corners[0];
             quad.q.v[1].pos = corners[1];
             quad.q.v[2].pos = corners[2];
