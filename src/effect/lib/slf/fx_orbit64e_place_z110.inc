@@ -9,7 +9,7 @@ typedef struct FxOrbit64ePlaceZ110Work {
     /* 0x224 */ s32 laps[32];
     /* 0x2A4 */ u8 pad2A4[0x4];
     /* 0x2A8 */ s32 rate;
-    /* 0x2AC */ f32 ksc;
+    /* 0x2AC */ f32 radius_max;
     /* 0x2B0 */ u8 pad2B0[0x4];
     /* 0x2B4 */ u8 col[4];
 } FxOrbit64ePlaceZ110Work;
@@ -56,7 +56,7 @@ static void fx_orbit64e_place_z110(void* unused, FxOrbit64ePlaceZ110Work* w, FxO
             } else if (progress > 0x4000) {
                 progress = 0x4000;
             }
-            radius = (w->ksc * (f32)progress) / 16384.0f;
+            radius = (w->radius_max * (f32)progress) / 16384.0f;
             wobble_a = wobble_seed + progress * 6;
             turn_wob_a = (s32)(1792.0f * math_sin(wobble_a));
             wobble_b = wobble_seed + (progress << 5);

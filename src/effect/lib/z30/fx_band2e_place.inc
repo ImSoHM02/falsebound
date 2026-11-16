@@ -11,9 +11,9 @@ typedef struct FxBand2eWork {
     /* 0x3A0 */ Vec org2;
     /* 0x3AC */ s32 prog;
     /* 0x3B0 */ u8 pad3B0[4];
-    /* 0x3B4 */ f32 k3b4;
-    /* 0x3B8 */ f32 k3b8;
-    /* 0x3BC */ f32 k3bc;
+    /* 0x3B4 */ f32 radius;
+    /* 0x3B8 */ f32 gap;
+    /* 0x3BC */ f32 gap2;
     /* 0x3C0 */ u8 pad3C0[4];
     /* 0x3C4 */ u8 ca;
     /* 0x3C5 */ u8 pad3C5[4];
@@ -51,23 +51,23 @@ static void fx_band2e_place(void* unused, FxBand2eWork* w, FxBand2eScratch* s)
     } else if (progress > 0x4000) {
         w->org2 = w->org;
     }
-    base_r = (w->k3b4 * (f32)progress) / 16384.0f;
+    base_r = (w->radius * (f32)progress) / 16384.0f;
     for (j = 0; j <= 1; j++) {
         switch (j) {
         case 0:
             radius = base_r;
             break;
         case 1:
-            radius = base_r - w->k3b8;
+            radius = base_r - w->gap;
             break;
         case 2:
-            radius = base_r + w->k3b8;
+            radius = base_r + w->gap;
             break;
         case 3:
-            radius = base_r - w->k3bc;
+            radius = base_r - w->gap2;
             break;
         default:
-            radius = base_r + w->k3bc;
+            radius = base_r + w->gap2;
             break;
         }
         for (k = 0; k <= 16; k++) {

@@ -20,7 +20,7 @@ typedef struct FxRiteVPlaceR1Work {
 
 typedef struct FxRiteVPlaceR1Scratch {
     /* 0x000 */ u8 pad0[0xC];
-    /* 0x00C */ f32 k24;
+    /* 0x00C */ f32 height;
     /* 0x010 */ u8 pad10[0xC80];
     /* 0xC90 */ Vec ring_v[16][6][17];
 } FxRiteVPlaceR1Scratch;
@@ -47,7 +47,7 @@ static void fx_rite_v_place_r1(void* unused, FxRiteVPlaceR1Work* w, FxRiteVPlace
         if (progress > 0x4000) {
             progress = 0x4000;
         }
-        height = (s->k24 * (f32)progress) / 16384.0f;
+        height = (s->height * (f32)progress) / 16384.0f;
         for (band = 0; band <= 5; band++) {
             if (band == 0) {
                 radius = w->rad_v[ring] - w->dv1;

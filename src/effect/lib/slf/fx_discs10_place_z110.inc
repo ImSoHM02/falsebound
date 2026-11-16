@@ -13,7 +13,7 @@ typedef struct FxDiscs10PlaceZ110Work {
     /* 0x024 */ u8 pad24[0x468];
     /* 0x48C */ Vec org[10];
     /* 0x504 */ f32 r[10];
-    /* 0x52C */ f32 k5ac;
+    /* 0x52C */ f32 disc_scale;
     /* 0x530 */ s32 ph;
     /* 0x534 */ f32 amp;
     /* 0x538 */ s32 prog[10];
@@ -68,7 +68,7 @@ static void fx_discs10_place_z110(void* unused, FxDiscs10PlaceZ110Work* w, FxDis
         radius = (w->r[i] * (f32)progress) / 16384.0f;
         for (j = 0; j < 2; j++) {
             if (j != 0) {
-                radius *= w->k5ac;
+                radius *= w->disc_scale;
                 s->zr[i] = radius;
             }
             radius *= amp;

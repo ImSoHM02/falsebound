@@ -10,7 +10,7 @@ typedef struct FxScr80OrbitDrawWork {
     /* 0x014 */ u8 pad14[0x40 - 0x14];
     /* 0x040 */ s32 frame;
     /* 0x044 */ u8 pad44[0x24D8 - 0x44];
-    /* 0x24D8 */ f32 k2458;
+    /* 0x24D8 */ f32 width;
     /* 0x24DC */ u8 col[3];
 } FxScr80OrbitDrawWork;
 
@@ -38,7 +38,7 @@ static void fx_scr80_orbit_draw(FxWaveHost230* host, FxScr80OrbitDrawWork* w, Fx
     u8 ca;
 
     ot = gfx_get_ot();
-    width = w->k2458;
+    width = w->width;
     dead.hdr.flags = 0;
     dead.hdr.count_m1 = 0;
     dead.hdr.tag = 0x28;
@@ -65,7 +65,7 @@ static void fx_scr80_orbit_draw(FxWaveHost230* host, FxScr80OrbitDrawWork* w, Fx
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
     if (w->frame % 2 != 0) {
-        width = 0.3f * w->k2458;
+        width = 0.3f * w->width;
     }
     for (i = 0; i < 80; i++) {
         cr = w->col[0];
