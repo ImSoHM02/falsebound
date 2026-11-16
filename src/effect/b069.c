@@ -1,4 +1,4 @@
-/* Effect module b069: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b069 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #ifdef __MWERKS__

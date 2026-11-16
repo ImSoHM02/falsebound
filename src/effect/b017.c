@@ -1,11 +1,11 @@
-/* Effect module b017: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b017 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 /*
  * b017's two work areas (after the controller at +0x30C): B017Fx (0x13C) drives the guide line, the two bands, the
- * two helices and the halo of the first part (fx_b017_init_a / fx_b017_update_a); B017Fx2 (0xC0, at +0x448) the dome and the
- * two ring sets of the second part (fx_b017_init_b / fx_b017_update_b). The trail work area follows at +0x508.
+ * two helices and the halo of the first part (fx_b017_init_a / fx_b017_update_a); B017Fx2 (0xC0, at +0x448) the dome
+ * and the two ring sets of the second part (fx_b017_init_b / fx_b017_update_b). The trail work area follows at +0x508.
  */
 typedef struct B017Fx {
     /* 0x000 */ GameTexBuf* tex0;

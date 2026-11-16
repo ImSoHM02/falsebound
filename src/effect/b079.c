@@ -1,10 +1,10 @@
-/* Effect module b079: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b079 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr9/fx_scr9_init.inc" /* not called: the library start state (stripped by the linker); its literals stay in the pool */
+#include "effect/lib/scr9/fx_scr9_init.inc" /* not called (stripped by the linker); its literals stay in the pool */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x89C */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xA38 */
 #include "effect/lib/scr9/fx_scr9_step.inc" /* @text 0xDB4 */

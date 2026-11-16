@@ -1,8 +1,9 @@
-/* Effect module z088: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z088 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxfnp88.h>
-/* _unresolved's writable zero template lives in .rodata with the literal pool (docs/effect-lib.md, "Writable colour statics"). */
+/* _unresolved's writable zero template lives in .rodata with the literal pool (docs/effect-lib.md, "Writable colour
+ * statics"). */
 #ifdef __MWERKS__
 #pragma section data_type ".rodata" ".rodata"
 #endif

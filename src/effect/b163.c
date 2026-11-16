@@ -1,10 +1,10 @@
-/* Effect module b163: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module b163 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/funnel/fx_fn_init1.inc" /* the library's default start state: not called (its literals start the pool) */
+#include "effect/lib/funnel/fx_fn_init1.inc" /* not called (its literals start the pool) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x1970 */
 #include "effect/lib/billboard/fx_ribbon_quads.inc" /* @text 0x1B0C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x1DA0 */

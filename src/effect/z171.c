@@ -1,11 +1,11 @@
 /*
- * Effect module z171: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset.
+ * Effect module z171 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset.
  *
  * Gemini Elf's attack (monsters 170, 171). The two elves (models 0x36A and 0x36B, the third party member is moved
- * out of the way) are drawn into the two halves of the screen on the first frame (fx_bgd_portrait_draw_z171), the halves slide
- * apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the middle of its two attachment
- * points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf), ending in a sphere burst and the
- * eight falling model shells of the scr80 family.
+ * out of the way) are drawn into the two halves of the screen on the first frame (fx_bgd_portrait_draw_z171), the
+ * halves slide apart over a grey fade (fx_picture_halves_draw_z171), then each elf fires a scr80-like beam from the
+ * middle of its two attachment points at the mean of the targets (fx_scr80_step_z171 runs the beam parts once per elf),
+ * ending in a sphere burst and the eight falling model shells of the scr80 family.
  */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
@@ -647,13 +647,13 @@ static void fx_bgd_portrait_draw_z171(Z171Ctl* ctl, s32 cmd, Z171Work* w)
 /* @text 0x2068 */
 /*
  * One frame of the beams. The sort depth is the nearer of the source's and the destination's; from stage 4 the parts
- * are drawn between two gfx_queue_tex_capture calls of slot 3. For each elf (cur = 0, 1) the beam from the middle of its two
- * attachment points to the destination is aimed with its head at mprog / 16384 of the way, and the parts are placed
- * and drawn (the picture halves, grid, model shells, sphere and target sparks only for the first elf; nothing is
+ * are drawn between two gfx_queue_tex_capture calls of slot 3. For each elf (cur = 0, 1) the beam from the middle of
+ * its two attachment points to the destination is aimed with its head at mprog / 16384 of the way, and the parts are
+ * placed and drawn (the picture halves, grid, model shells, sphere and target sparks only for the first elf; nothing is
  * drawn from stage 0xFFFF on). The light sits at the destination. Then: while the stage is 0 both halves slide in
  * (stage 1 when the second is in); stages 1-3 raise and lower the grey fade and hide the pictures; the sparks, sphere,
- * discs, grid growth, orbit streams, trail heads and the finale advance as in fx_scr80_step. (The final test
- * `done == 2` can never be true, as in the scr80 family.)
+ * discs, grid growth, orbit streams, trail heads and the finale advance as in fx_scr80_step. (The final test `done ==
+ * 2` can never be true, as in the scr80 family.)
  */
 static void fx_scr80_step_z171(Z171Ctl* ctl, s32 unused, Z171Work* w)
 {
@@ -1111,7 +1111,8 @@ static void fx_scr80_orbit_place_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 }
 
 /* @text 0x4348 */
-/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fx_scr80_orbit_place_z171), every strip sorted with key 0. */
+/* fx_scr80_orbit_draw at these offsets: 32 streams of 8 segments (fx_scr80_orbit_place_z171), every strip sorted with
+ * key 0. */
 static void fx_scr80_orbit_draw_z171(Z171Ctl* ctl, Z171Work* w, Z171Scratch* s)
 {
     FxQuad1C q;

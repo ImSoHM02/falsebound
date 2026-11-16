@@ -1,4 +1,4 @@
-/* Effect module z042: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z042 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxslf.h>
@@ -285,11 +285,11 @@ static s32 fx_z042_init(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 }
 /* @text 0x1434 */
 /*
- * One frame of z042: the nearest depth is reset and the sort slot 3 marked; in stage 5..6 the wall and the drops fade in
- * (stage 6 at half, 7 at full; the effect counts as running), at 0xFFFF out again as the closing level grows; the sheet's
- * alphas fade in with rise (and out again with the wall), the drop rings' alpha in after rise 0x1000, the water's
- * levels follow wfade; then the place and draw calls, and the progress of the sheet, the rings and the drops. The
- * closing ends the effect (stage 0x10000) when its level reaches 0x8000.
+ * One frame of z042: the nearest depth is reset and the sort slot 3 marked; in stage 5..6 the wall and the drops fade
+ * in (stage 6 at half, 7 at full; the effect counts as running), at 0xFFFF out again as the closing level grows; the
+ * sheet's alphas fade in with rise (and out again with the wall), the drop rings' alpha in after rise 0x1000, the
+ * water's levels follow wfade; then the place and draw calls, and the progress of the sheet, the rings and the drops.
+ * The closing ends the effect (stage 0x10000) when its level reaches 0x8000.
  */
 static void fx_z042_step(FxSlfCtl* ctl, s32 cmd, FxZ042Work* w)
 {

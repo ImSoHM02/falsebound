@@ -1,4 +1,4 @@
-/* Effect module z299: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z299 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -29,7 +29,7 @@
 #include "effect/lib/ring/fx_band2b_place_r2.inc" /* @text 0x5794 */
 #include "effect/lib/ring/fx_disc_draw_n1.inc" /* @text 0x58F8 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
-#include "effect/lib/flare/fx_flare_draw.inc" /* dead in this module (z270's flares): only its literals are in the pool */
+#include "effect/lib/flare/fx_flare_draw.inc" /* dead here (z270's flares): only its literals are in the pool */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

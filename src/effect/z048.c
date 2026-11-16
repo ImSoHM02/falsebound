@@ -1,4 +1,4 @@
-/* Effect module z048: see effect/effect.h and docs/effect-lib.md. Each @text line is the function at that .text offset. */
+/* Effect module z048 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 
@@ -11,8 +11,8 @@
 #include "effect/lib/path2/fx_path2_draw_a.inc" /* @text 0x17C0 */
 #include "effect/lib/path2/fx_path2_place_bc.inc" /* @text 0x1C74 */
 #include "effect/lib/path2/fx_path2_draw_bc.inc" /* @text 0x21B0 */
-/* The library copy of the orb ring start (z071's values) at its pool place (nothing calls it; the linker strips it); the module's own
- * copy is defined after _unresolved. */
+/* The library copy of the orb ring start (z071's values) at its pool place (nothing calls it; the linker strips it);
+ * the module's own copy is defined after _unresolved. */
 #define fx_dual128_init_p1 fx_dual128_init_p1_lib
 #include "effect/lib/init/fx_dual128_init_p1.inc"
 #undef fx_dual128_init_p1
