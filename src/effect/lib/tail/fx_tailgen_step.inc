@@ -27,7 +27,7 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
     s32 i;
     FxHist* hist;
     FxTail2* tails;
-    FxTail2* t;
+    FxTail2* tail;
     s32 j;
     s32 k;
     s32 tick;
@@ -37,7 +37,7 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
     f32 dz;
     f32 len;
     f32 dy;
-    FxHist* h;
+    FxHist* entry;
 
     hist = g->hist;
     tails = g->tails;
@@ -75,10 +75,10 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         slot = fx_find_free_hist(hist, g->hist_count);
         if (slot >= 0) {
             g->ring[0] = slot;
-            h = &hist[g->ring[0]];
-            h->life = h->life2 = g->life;
-            h->zero = 0;
-            h->pos = p;
+            entry = &hist[g->ring[0]];
+            entry->life = entry->life2 = g->life;
+            entry->zero = 0;
+            entry->pos = p;
         } else {
             g->ring[0] = -1;
         }
@@ -86,10 +86,10 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         sp.n = 0;
         for (k = 0; k < g->n; k++) {
             if (g->ring[k] >= 0) {
-                h = &hist[g->ring[k]];
-                sp.x[sp.n] = h->pos.x;
-                sp.y[sp.n] = h->pos.y;
-                sp.z[sp.n] = h->pos.z;
+                entry = &hist[g->ring[k]];
+                sp.x[sp.n] = entry->pos.x;
+                sp.y[sp.n] = entry->pos.y;
+                sp.z[sp.n] = entry->pos.z;
                 sp.n++;
             }
         }
@@ -99,17 +99,17 @@ static s32 fx_tailgen_step(FxTailGen* g, s32 count)
         for (j = 0; j < g->m; j++) {
             slot = fx_find_free_tail2_ix(tails, g->tail_count);
             if (slot >= 0) {
-                t = &tails[slot];
-                *t = g->proto;
-                t->pos = sp.out[j];
+                tail = &tails[slot];
+                *tail = g->proto;
+                tail->pos = sp.out[j];
                 dx = sp.out[j + 1].x - sp.out[j].x;
                 dy = sp.out[j + 1].y - sp.out[j].y;
                 dz = sp.out[j + 1].z - sp.out[j].z;
                 len = fx_sqrtf(dx * dx + dz * dz);
-                t->rot.x = fx_atan2(len, dy);
-                t->rot.y = fx_atan2(dx, dz);
-                t->rot.z = 0.0f;
-                t->seed = (rand() >> 4) & 0xFF;
+                tail->rot.x = fx_atan2(len, dy);
+                tail->rot.y = fx_atan2(dx, dz);
+                tail->rot.z = 0.0f;
+                tail->seed = (rand() >> 4) & 0xFF;
             }
         }
     }

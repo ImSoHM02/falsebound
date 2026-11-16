@@ -14,13 +14,13 @@
 static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
 {
     FxQuad78 q;
-    Mtx m3;
+    Mtx seg_mtx;
     Mtx view;
-    Mtx m2;
+    Mtx turn_mtx;
     Mtx m;
-    Vec c[4];
+    Vec corner[4];
     f32 depth[4];
-    Vec d;
+    Vec dir;
     Vec rot;
     s32 i;
     s32 tick;
@@ -34,7 +34,7 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
     f32 len;
     f32 mag1;
     f32 mag2;
-    f32 sc;
+    f32 seg_scale;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -104,59 +104,59 @@ static s32 fx_tails_step(FxTail* t, GfxOT* ot, s32 count)
             q.v[0].color.a = q.v[1].color.a = q.v[2].color.a = (t->color_a.a >> 4) * t->life;
             q.v[3].color.a = (t->color_b.a >> 4) * t->life;
         }
-        c[0].z = 0.0f;
-        c[0].y = 0.0f;
-        c[0].x = 0.0f;
-        math_mtx_euler(m, c);
+        corner[0].z = 0.0f;
+        corner[0].y = 0.0f;
+        corner[0].x = 0.0f;
+        math_mtx_euler(m, corner);
         math_mtx_translate_apply(m, &t->pos);
         PSMTXConcat(view, m, m);
         for (j = 0; j < t->nseg; j++) {
-            sc = t->scale;
-            dx = sc * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
-            dy = sc * (f32)(t->table[idx + 2] - t->table[idx + 3]) / 255.0f;
+            seg_scale = t->scale;
+            dx = seg_scale * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
+            dy = seg_scale * (f32)(t->table[idx + 2] - t->table[idx + 3]) / 255.0f;
             idx += 4;
             if (t->flags & 1) {
-                dz = sc * (f32)t->table[idx++] / 255.0f;
+                dz = seg_scale * (f32)t->table[idx++] / 255.0f;
             } else {
-                dz = sc * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
+                dz = seg_scale * (f32)(t->table[idx] - t->table[idx + 1]) / 255.0f;
                 idx += 2;
             }
             if (t->zfactor != 0.0f) {
                 dz = dz * t->zfactor;
             }
-            d.x = dx * (f32)age;
-            d.y = dz * (f32)age;
-            d.z = dy * (f32)age;
-            len = fx_sqrtf(d.x * d.x + d.z * d.z);
-            rot.x = fx_atan2(len, d.y);
-            rot.y = fx_atan2(d.x, d.z);
+            dir.x = dx * (f32)age;
+            dir.y = dz * (f32)age;
+            dir.z = dy * (f32)age;
+            len = fx_sqrtf(dir.x * dir.x + dir.z * dir.z);
+            rot.x = fx_atan2(len, dir.y);
+            rot.y = fx_atan2(dir.x, dir.z);
             rot.z = 0.0f;
-            math_mtx_euler(m2, &rot);
-            PSMTXConcat(m, m2, m3);
-            mag1 = PSVECMag(&d);
-            d.x = d.x - dx * lim;
-            d.y = d.y - dz * lim;
-            d.z = d.z - dy * lim;
-            mag2 = PSVECMag(&d);
-            c[0].x = c[1].x = c[2].x = c[3].x = 0.0f;
+            math_mtx_euler(turn_mtx, &rot);
+            PSMTXConcat(m, turn_mtx, seg_mtx);
+            mag1 = PSVECMag(&dir);
+            dir.x = dir.x - dx * lim;
+            dir.y = dir.y - dz * lim;
+            dir.z = dir.z - dy * lim;
+            mag2 = PSVECMag(&dir);
+            corner[0].x = corner[1].x = corner[2].x = corner[3].x = 0.0f;
             len = t->length;
-            c[1].z = 0.0f;
-            c[2].z = len;
-            c[0].z = -len;
-            c[3].z = 0.0f;
-            c[0].y = c[2].y = mag1;
-            c[1].y = mag1 + len;
-            c[3].y = mag2;
-            if (math_prim_to_view(c, m3, &q.hdr, depth) != 0) {
+            corner[1].z = 0.0f;
+            corner[2].z = len;
+            corner[0].z = -len;
+            corner[3].z = 0.0f;
+            corner[0].y = corner[2].y = mag1;
+            corner[1].y = mag1 + len;
+            corner[3].y = mag2;
+            if (math_prim_to_view(corner, seg_mtx, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
-            c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+            corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
             len = t->length;
-            c[1].x = 0.0f;
-            c[2].x = len;
-            c[0].x = -len;
-            c[3].x = 0.0f;
-            if (math_prim_to_view(c, m3, &q.hdr, depth) != 0) {
+            corner[1].x = 0.0f;
+            corner[2].x = len;
+            corner[0].x = -len;
+            corner[3].x = 0.0f;
+            if (math_prim_to_view(corner, seg_mtx, &q.hdr, depth) != 0) {
                 gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

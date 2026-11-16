@@ -18,11 +18,11 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
     s32 mask;
     s32 tick;
     s32 slot;
-    f32 hw;
-    f32 hh;
-    f32 z;
-    f32 u;
-    f32 t;
+    f32 half_w;
+    f32 half_h;
+    f32 focal;
+    f32 uv_far;
+    f32 uv_near;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -73,53 +73,53 @@ static s32 fx_b177_zoom_step(FxB177Zoom* e, GfxOT* ot, s32 count)
         prim_set_blend_mode(&q.q.hdr, e->blend);
         prim_set_tex(&q.q.hdr, tex, 0, 0, 0, 1, 1);
         q.q.v[0].color = q.q.v[1].color = q.q.v[2].color = q.q.v[3].color = e->color;
-        hw = 240.0f * cam_get_aspect(-1);
-        hh = 240.0f;
-        z = cam_get_focal_length(-1);
+        half_w = 240.0f * cam_get_aspect(-1);
+        half_h = 240.0f;
+        focal = cam_get_focal_length(-1);
         if (e->flags & 4) {
-            hw *= 2.0f;
-            hh *= 2.0f;
-            z *= 2.0f;
+            half_w *= 2.0f;
+            half_h *= 2.0f;
+            focal *= 2.0f;
         }
-        q.q.v[1].pos.x = q.q.v[2].pos.x = hw;
-        q.q.v[0].pos.x = q.q.v[3].pos.x = -hw;
-        q.q.v[0].pos.y = q.q.v[1].pos.y = -hh;
-        q.q.v[3].pos.y = hh;
-        q.q.v[2].pos.y = hh;
-        q.q.v[3].pos.z = z;
-        q.q.v[2].pos.z = z;
-        q.q.v[1].pos.z = z;
-        q.q.v[0].pos.z = z;
+        q.q.v[1].pos.x = q.q.v[2].pos.x = half_w;
+        q.q.v[0].pos.x = q.q.v[3].pos.x = -half_w;
+        q.q.v[0].pos.y = q.q.v[1].pos.y = -half_h;
+        q.q.v[3].pos.y = half_h;
+        q.q.v[2].pos.y = half_h;
+        q.q.v[3].pos.z = focal;
+        q.q.v[2].pos.z = focal;
+        q.q.v[1].pos.z = focal;
+        q.q.v[0].pos.z = focal;
         for (k = 0; k < e->count; k++) {
-            t = e->step * (f32)k;
-            u = 1.0f - t;
+            uv_near = e->step * (f32)k;
+            uv_far = 1.0f - uv_near;
             {
-                GfxUV t3 = { 0.0f, 0.0f };
+                GfxUV uv0 = { 0.0f, 0.0f };
 
-                t3.u = t;
-                t3.v = t;
-                q.q.v[0].uv = t3;
+                uv0.u = uv_near;
+                uv0.v = uv_near;
+                q.q.v[0].uv = uv0;
             }
             {
-                GfxUV t2 = { 0.0f, 0.0f };
+                GfxUV uv1 = { 0.0f, 0.0f };
 
-                t2.u = u;
-                t2.v = t;
-                q.q.v[1].uv = t2;
+                uv1.u = uv_far;
+                uv1.v = uv_near;
+                q.q.v[1].uv = uv1;
             }
             {
-                GfxUV t1 = { 0.0f, 0.0f };
+                GfxUV uv2 = { 0.0f, 0.0f };
 
-                t1.u = u;
-                t1.v = u;
-                q.q.v[2].uv = t1;
+                uv2.u = uv_far;
+                uv2.v = uv_far;
+                q.q.v[2].uv = uv2;
             }
             {
-                GfxUV t0 = { 0.0f, 0.0f };
+                GfxUV uv3 = { 0.0f, 0.0f };
 
-                t0.u = t;
-                t0.v = u;
-                q.q.v[3].uv = t0;
+                uv3.u = uv_near;
+                uv3.v = uv_far;
+                q.q.v[3].uv = uv3;
             }
             gfx_submit(&q.q.hdr, ot, prio);
         }

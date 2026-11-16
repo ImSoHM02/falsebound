@@ -4,21 +4,21 @@
  */
 static s32 fx_hrp_prisms_step(FxHrpBar* e, GfxOT* ot, s32 count)
 {
-    Vec* pp;
+    Vec* side_pt;
     s32 k;
-    Vec* pq;
+    Vec* cur_pt;
     FxHrpPrismPts pts;
     FxQuadCP q;
-    Mtx rm;
+    Mtx turn_mtx;
     Mtx view;
-    Vec c[4];
-    Vec d;
+    Vec corner[4];
+    Vec span;
     f32 depth[4];
     Vec rot;
     s32 i;
     s32 j;
     s32 tick;
-    f32 w;
+    f32 half_w;
     f32 len;
     f32 lxz;
 
@@ -54,54 +54,54 @@ static s32 fx_hrp_prisms_step(FxHrpBar* e, GfxOT* ot, s32 count)
         q.v[0].color = e->c1;
         q.v[3].color = e->c2;
         q.v[2].color = e->c2;
-        d.x = e->end.x - e->start.x;
-        d.y = e->end.y - e->start.y;
-        d.z = e->end.z - e->start.z;
-        w = e->half;
-        pts.lo.v[0].x = -w;
+        span.x = e->end.x - e->start.x;
+        span.y = e->end.y - e->start.y;
+        span.z = e->end.z - e->start.z;
+        half_w = e->half;
+        pts.lo.v[0].x = -half_w;
         pts.lo.v[0].y = 0.0f;
         pts.lo.v[0].z = 0.0f;
         pts.lo.v[1].x = 0.0f;
         pts.lo.v[1].y = 0.0f;
-        pts.lo.v[1].z = -w;
-        pts.lo.v[2].x = w;
+        pts.lo.v[1].z = -half_w;
+        pts.lo.v[2].x = half_w;
         pts.lo.v[2].y = 0.0f;
         pts.lo.v[2].z = 0.0f;
         pts.lo.v[3].x = 0.0f;
         pts.lo.v[3].y = 0.0f;
-        pts.lo.v[3].z = w;
+        pts.lo.v[3].z = half_w;
         pts.lo.v[4].x = 0.0f;
         pts.lo.v[4].y = 0.0f;
         pts.lo.v[4].z = 0.0f;
         pts.hi = pts.lo;
-        len = PSVECMag(&d);
+        len = PSVECMag(&span);
         pts.hi.v[4].y = len;
         pts.hi.v[3].y = len;
         pts.hi.v[2].y = len;
         pts.hi.v[1].y = len;
         pts.hi.v[0].y = len;
-        lxz = fx_sqrtf(d.x * d.x + d.z * d.z);
-        rot.x = fx_atan2(lxz, d.y);
-        rot.y = fx_atan2(d.x, d.z);
+        lxz = fx_sqrtf(span.x * span.x + span.z * span.z);
+        rot.x = fx_atan2(lxz, span.y);
+        rot.y = fx_atan2(span.x, span.z);
         rot.z = 0.0f;
-        math_mtx_euler(rm, &rot);
-        pp = (Vec*)&pts;
-        pq = pp;
+        math_mtx_euler(turn_mtx, &rot);
+        side_pt = (Vec*)&pts;
+        cur_pt = side_pt;
         for (j = 0; j < 10; j++) {
-            PSMTXMultVec(rm, pq, pq);
-            pq->x += e->start.x;
-            pq->y = pq->y + e->start.y;
-            pq->z = pq->z + e->start.z;
-            pq++;
+            PSMTXMultVec(turn_mtx, cur_pt, cur_pt);
+            cur_pt->x += e->start.x;
+            cur_pt->y = cur_pt->y + e->start.y;
+            cur_pt->z = cur_pt->z + e->start.z;
+            cur_pt++;
         }
-        c[0] = pts.lo.v[4];
-        c[1] = pts.hi.v[4];
+        corner[0] = pts.lo.v[4];
+        corner[1] = pts.hi.v[4];
         for (k = 0; k < 4; k++) {
-            c[2] = pp[5];
-            c[3] = pp[0];
-            math_prim_to_view(c, view, &q.hdr, depth);
+            corner[2] = side_pt[5];
+            corner[3] = side_pt[0];
+            math_prim_to_view(corner, view, &q.hdr, depth);
             gfx_submit(&q.hdr, ot, (u32)(4.0f * depth[0]));
-            pp++;
+            side_pt++;
         }
     }
     return 1;

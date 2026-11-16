@@ -9,10 +9,10 @@
 static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
 {
     FxQuadT q;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Mtx rm;
+    Mtx spin_mtx;
     Vec p[4];
     f32 depth[4];
     s32 steps;
@@ -20,19 +20,19 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
     s32 j;
     s32 tick;
     s32 age;
-    u8 a0;
-    u8 a1;
-    s32 d0;
-    s32 d1;
-    f32 an;
-    f32 y0;
-    f32 x0;
-    f32 y1;
-    f32 x1;
+    u8 alpha_b;
+    u8 alpha_a;
+    s32 band_da;
+    s32 band_db;
+    f32 rad;
+    f32 arc_y0;
+    f32 arc_x0;
+    f32 arc_y1;
+    f32 arc_x1;
     f32 ang;
     f32 step;
     f32 vstep;
-    f32 v;
+    f32 v_pos;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -59,7 +59,7 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         step = 90.0f / (f32)steps;
         math_mtx_euler(m, &e->rot);
         math_mtx_translate_apply(m, &e->pos);
-        PSMTXConcat(view, m, mm);
+        PSMTXConcat(view, m, model_view);
         q.q.hdr.flags = 0x886;
         q.q.hdr.tag = 0x78;
         q.q.hdr.count_m1 = 3;
@@ -75,151 +75,151 @@ static s32 fx_b177_shells_step(FxB177Shell* e, GfxOT* ot, s32 count)
         p[0].z = 0.0f;
         p[0].x = 0.0f;
         p[0].y = 3.1415927f * e->spin / 180.0f;
-        math_mtx_euler(rm, &p[0]);
+        math_mtx_euler(spin_mtx, &p[0]);
         e->v = e->v + e->dv;
         vstep = e->v_span / (f32)(steps * 2);
         q.q.v[0].color = q.q.v[3].color = e->color_a;
         q.q.v[1].color = q.q.v[2].color = e->color_b;
         for (j = 0; j < e->nband; j++) {
-            a0 = e->color_b.a;
-            a1 = e->color_a.a;
+            alpha_b = e->color_b.a;
+            alpha_a = e->color_a.a;
             if (age < 0x20 && (e->flags & 4)) {
-                a0 = (e->color_b.a >> 5) * age;
-                a1 = (e->color_a.a >> 5) * age;
+                alpha_b = (e->color_b.a >> 5) * age;
+                alpha_a = (e->color_a.a >> 5) * age;
             }
             if (e->life < 8 && !(e->flags & 0x40)) {
-                a0 = (e->color_a.a >> 3) * e->life;
-                a1 = (e->color_b.a >> 3) * e->life;
+                alpha_b = (e->color_a.a >> 3) * e->life;
+                alpha_a = (e->color_b.a >> 3) * e->life;
             }
             if (e->flags & 8) {
-                d0 = FX_DIV(a0, e->nband);
-                d1 = FX_DIV(a1, e->nband);
-                q.q.v[0].color.a = (u8)d0 * (e->nband - j);
-                q.q.v[3].color.a = (u8)d0 * (e->nband - j - 1);
-                q.q.v[1].color.a = (u8)d1 * (e->nband - j);
-                q.q.v[2].color.a = (u8)d1 * (e->nband - j - 1);
+                band_da = FX_DIV(alpha_b, e->nband);
+                band_db = FX_DIV(alpha_a, e->nband);
+                q.q.v[0].color.a = (u8)band_da * (e->nband - j);
+                q.q.v[3].color.a = (u8)band_da * (e->nband - j - 1);
+                q.q.v[1].color.a = (u8)band_db * (e->nband - j);
+                q.q.v[2].color.a = (u8)band_db * (e->nband - j - 1);
             } else {
-                q.q.v[0].color.a = q.q.v[3].color.a = a0;
-                q.q.v[1].color.a = q.q.v[2].color.a = a1;
+                q.q.v[0].color.a = q.q.v[3].color.a = alpha_b;
+                q.q.v[1].color.a = q.q.v[2].color.a = alpha_a;
             }
             ang = step * (f32)j;
-            an = 3.1415927f * ang / 180.0f;
-            y0 = e->radius * (f32)cos(an);
-            x0 = e->radius * (f32)sin(an);
-            an = 3.1415927f * (ang + step) / 180.0f;
-            y1 = e->radius * (f32)cos(an);
-            x1 = e->radius * (f32)sin(an);
-            v = e->v + vstep * (f32)j;
+            rad = 3.1415927f * ang / 180.0f;
+            arc_y0 = e->radius * (f32)cos(rad);
+            arc_x0 = e->radius * (f32)sin(rad);
+            rad = 3.1415927f * (ang + step) / 180.0f;
+            arc_y1 = e->radius * (f32)cos(rad);
+            arc_x1 = e->radius * (f32)sin(rad);
+            v_pos = e->v + vstep * (f32)j;
             if (e->flags & 2) {
                 {
-                    GfxUV t0 = { 0.0f, 1.0f };
-                    t0.u = v;
-                    q.q.v[0].uv = t0;
+                    GfxUV uv0 = { 0.0f, 1.0f };
+                    uv0.u = v_pos;
+                    q.q.v[0].uv = uv0;
                 }
                 {
-                    GfxUV t1 = { 0.0f, 0.5f };
-                    t1.u = v;
-                    q.q.v[1].uv = t1;
+                    GfxUV uv1 = { 0.0f, 0.5f };
+                    uv1.u = v_pos;
+                    q.q.v[1].uv = uv1;
                 }
                 {
-                    GfxUV t2 = { 0.0f, 0.5f };
-                    t2.u = v + vstep;
-                    q.q.v[2].uv = t2;
+                    GfxUV uv2 = { 0.0f, 0.5f };
+                    uv2.u = v_pos + vstep;
+                    q.q.v[2].uv = uv2;
                 }
                 {
-                    GfxUV t3 = { 0.0f, 1.0f };
-                    t3.u = v + vstep;
-                    q.q.v[3].uv = t3;
+                    GfxUV uv3 = { 0.0f, 1.0f };
+                    uv3.u = v_pos + vstep;
+                    q.q.v[3].uv = uv3;
                 }
             } else {
                 {
-                    GfxUV t0 = { 0.0f, 0.0f };
-                    t0.v = v;
-                    q.q.v[0].uv = t0;
+                    GfxUV uv0 = { 0.0f, 0.0f };
+                    uv0.v = v_pos;
+                    q.q.v[0].uv = uv0;
                 }
                 {
-                    GfxUV t1 = { 0.5f, 0.0f };
-                    t1.v = v;
-                    q.q.v[1].uv = t1;
+                    GfxUV uv1 = { 0.5f, 0.0f };
+                    uv1.v = v_pos;
+                    q.q.v[1].uv = uv1;
                 }
                 {
-                    GfxUV t2 = { 0.5f, 0.0f };
-                    t2.v = v + vstep;
-                    q.q.v[2].uv = t2;
+                    GfxUV uv2 = { 0.5f, 0.0f };
+                    uv2.v = v_pos + vstep;
+                    q.q.v[2].uv = uv2;
                 }
                 {
-                    GfxUV t3 = { 0.0f, 0.0f };
-                    t3.v = v + vstep;
-                    q.q.v[3].uv = t3;
+                    GfxUV uv3 = { 0.0f, 0.0f };
+                    uv3.v = v_pos + vstep;
+                    q.q.v[3].uv = uv3;
                 }
             }
-            p[0].x = p[1].x = x0;
-            p[2].x = p[3].x = x1;
-            p[0].y = p[1].y = y0;
-            p[2].y = p[3].y = y1;
+            p[0].x = p[1].x = arc_x0;
+            p[2].x = p[3].x = arc_x1;
+            p[0].y = p[1].y = arc_y0;
+            p[2].y = p[3].y = arc_y1;
             p[0].z = p[3].z = -e->half;
             p[1].z = p[2].z = 0.0f;
-            PSMTXMultVec(rm, &p[0], &p[0]);
-            PSMTXMultVec(rm, &p[1], &p[1]);
-            PSMTXMultVec(rm, &p[2], &p[2]);
-            PSMTXMultVec(rm, &p[3], &p[3]);
-            if (math_prim_to_view(p, mm, &q.q.hdr, depth) != 0) {
+            PSMTXMultVec(spin_mtx, &p[0], &p[0]);
+            PSMTXMultVec(spin_mtx, &p[1], &p[1]);
+            PSMTXMultVec(spin_mtx, &p[2], &p[2]);
+            PSMTXMultVec(spin_mtx, &p[3], &p[3]);
+            if (math_prim_to_view(p, model_view, &q.q.hdr, depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
             if (e->flags & 2) {
                 {
-                    GfxUV t0 = { 0.0f, 0.0f };
-                    t0.u = v;
-                    q.q.v[0].uv = t0;
+                    GfxUV uv0 = { 0.0f, 0.0f };
+                    uv0.u = v_pos;
+                    q.q.v[0].uv = uv0;
                 }
                 {
-                    GfxUV t1 = { 0.0f, 0.5f };
-                    t1.u = v;
-                    q.q.v[1].uv = t1;
+                    GfxUV uv1 = { 0.0f, 0.5f };
+                    uv1.u = v_pos;
+                    q.q.v[1].uv = uv1;
                 }
                 {
-                    GfxUV t2 = { 0.0f, 0.5f };
-                    t2.u = v + vstep;
-                    q.q.v[2].uv = t2;
+                    GfxUV uv2 = { 0.0f, 0.5f };
+                    uv2.u = v_pos + vstep;
+                    q.q.v[2].uv = uv2;
                 }
                 {
-                    GfxUV t3 = { 0.0f, 0.0f };
-                    t3.u = v + vstep;
-                    q.q.v[3].uv = t3;
+                    GfxUV uv3 = { 0.0f, 0.0f };
+                    uv3.u = v_pos + vstep;
+                    q.q.v[3].uv = uv3;
                 }
             } else {
                 {
-                    GfxUV t0 = { 1.0f, 0.0f };
-                    t0.v = v;
-                    q.q.v[0].uv = t0;
+                    GfxUV uv0 = { 1.0f, 0.0f };
+                    uv0.v = v_pos;
+                    q.q.v[0].uv = uv0;
                 }
                 {
-                    GfxUV t1 = { 0.5f, 0.0f };
-                    t1.v = v;
-                    q.q.v[1].uv = t1;
+                    GfxUV uv1 = { 0.5f, 0.0f };
+                    uv1.v = v_pos;
+                    q.q.v[1].uv = uv1;
                 }
                 {
-                    GfxUV t2 = { 0.5f, 0.0f };
-                    t2.v = v + vstep;
-                    q.q.v[2].uv = t2;
+                    GfxUV uv2 = { 0.5f, 0.0f };
+                    uv2.v = v_pos + vstep;
+                    q.q.v[2].uv = uv2;
                 }
                 {
-                    GfxUV t3 = { 1.0f, 0.0f };
-                    t3.v = v + vstep;
-                    q.q.v[3].uv = t3;
+                    GfxUV uv3 = { 1.0f, 0.0f };
+                    uv3.v = v_pos + vstep;
+                    q.q.v[3].uv = uv3;
                 }
             }
-            p[0].x = p[1].x = x0;
-            p[2].x = p[3].x = x1;
-            p[0].y = p[1].y = y0;
-            p[2].y = p[3].y = y1;
+            p[0].x = p[1].x = arc_x0;
+            p[2].x = p[3].x = arc_x1;
+            p[0].y = p[1].y = arc_y0;
+            p[2].y = p[3].y = arc_y1;
             p[0].z = p[3].z = e->half;
             p[1].z = p[2].z = 0.0f;
-            PSMTXMultVec(rm, &p[0], &p[0]);
-            PSMTXMultVec(rm, &p[1], &p[1]);
-            PSMTXMultVec(rm, &p[2], &p[2]);
-            PSMTXMultVec(rm, &p[3], &p[3]);
-            if (math_prim_to_view(p, mm, &q.q.hdr, depth) != 0) {
+            PSMTXMultVec(spin_mtx, &p[0], &p[0]);
+            PSMTXMultVec(spin_mtx, &p[1], &p[1]);
+            PSMTXMultVec(spin_mtx, &p[2], &p[2]);
+            PSMTXMultVec(spin_mtx, &p[3], &p[3]);
+            if (math_prim_to_view(p, model_view, &q.q.hdr, depth) != 0) {
                 gfx_submit(&q.q.hdr, ot, (u32)(4.0f * depth[0]));
             }
         }

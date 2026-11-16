@@ -18,19 +18,19 @@ static inline void fx_b159_prim_hdr(GfxPrim* p, u32 flags, u32 tag, u64 prog)
 
 static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
 {
-    FxQuadPos qp[2];
+    FxQuadPos end_q[2];
     FxQuadCP q;
-    Mtx mm;
+    Mtx model_view;
     Mtx view;
     Mtx m;
-    Vec c[4];
-    Vec pq[2];
+    Vec corner[4];
+    Vec ends[2];
     f32 depth[4];
     s32 i;
     s32 k;
     s32 tick;
     s32 age;
-    f32 s;
+    f32 half;
 
     cam_copy_view_mtx(view);
     for (i = 0; i < count; i++) {
@@ -50,76 +50,76 @@ static s32 fx_b159_bridges_step(FxB159Bridge* e, GfxOT* ot, s32 count)
             continue;
         }
         fx_b159_prim_hdr(&q.hdr, 0x86, 0x58, 0x9B9B9B9Bull);
-        fx_b159_prim_hdr(&qp[0].hdr, 6, 0x48, 0x9999Bull);
-        fx_b159_prim_hdr(&qp[1].hdr, 6, 0x48, 0x9999Bull);
+        fx_b159_prim_hdr(&end_q[0].hdr, 6, 0x48, 0x9999Bull);
+        fx_b159_prim_hdr(&end_q[1].hdr, 6, 0x48, 0x9999Bull);
         prim_set_mtx(&q.hdr, 1);
-        prim_set_mtx(&qp[0].hdr, 1);
-        prim_set_mtx(&qp[1].hdr, 1);
+        prim_set_mtx(&end_q[0].hdr, 1);
+        prim_set_mtx(&end_q[1].hdr, 1);
         if ((e->flags | 1) != 0) {
             q.hdr.flags |= 0x40000;
-            qp[0].hdr.flags |= 0x40000;
-            qp[1].hdr.flags |= 0x40000;
+            end_q[0].hdr.flags |= 0x40000;
+            end_q[1].hdr.flags |= 0x40000;
         }
         prim_set_blend_mode(&q.hdr, 1);
         q.v[1].color = e->color_a;
         q.v[0].color = e->color_a;
         q.v[3].color = e->color_b;
         q.v[2].color = e->color_b;
-        s = e->size;
-        c[1].x = c[2].x = s;
-        c[0].x = c[3].x = -s;
-        c[0].y = c[1].y = -s;
-        c[2].y = c[3].y = s;
-        c[0].z = c[1].z = c[2].z = c[3].z = 0.0f;
+        half = e->size;
+        corner[1].x = corner[2].x = half;
+        corner[0].x = corner[3].x = -half;
+        corner[0].y = corner[1].y = -half;
+        corner[2].y = corner[3].y = half;
+        corner[0].z = corner[1].z = corner[2].z = corner[3].z = 0.0f;
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &e->a);
-        PSMTXConcat(view, m, mm);
-        math_prim_to_view(c, mm, &qp[0].hdr, depth);
-        pq[0].x = qp[0].pos[0].x + 0.5f * (qp[0].pos[1].x - qp[0].pos[0].x);
-        pq[0].y = qp[0].pos[2].y + 0.5f * (qp[0].pos[1].y - qp[0].pos[2].y);
-        pq[0].z = qp[0].pos[0].z;
+        PSMTXConcat(view, m, model_view);
+        math_prim_to_view(corner, model_view, &end_q[0].hdr, depth);
+        ends[0].x = end_q[0].pos[0].x + 0.5f * (end_q[0].pos[1].x - end_q[0].pos[0].x);
+        ends[0].y = end_q[0].pos[2].y + 0.5f * (end_q[0].pos[1].y - end_q[0].pos[2].y);
+        ends[0].z = end_q[0].pos[0].z;
         cam_get_billboard_mtx(m);
         math_mtx_translate_apply(m, &e->b);
-        PSMTXConcat(view, m, mm);
-        math_prim_to_view(c, mm, &qp[1].hdr, depth);
-        pq[1].x = qp[1].pos[0].x + 0.5f * (qp[1].pos[1].x - qp[1].pos[0].x);
-        pq[1].y = qp[1].pos[2].y + 0.5f * (qp[1].pos[1].y - qp[1].pos[2].y);
-        pq[1].z = qp[1].pos[0].z;
-        q.v[0].pos = pq[0];
-        q.v[1].pos = pq[1];
+        PSMTXConcat(view, m, model_view);
+        math_prim_to_view(corner, model_view, &end_q[1].hdr, depth);
+        ends[1].x = end_q[1].pos[0].x + 0.5f * (end_q[1].pos[1].x - end_q[1].pos[0].x);
+        ends[1].y = end_q[1].pos[2].y + 0.5f * (end_q[1].pos[1].y - end_q[1].pos[2].y);
+        ends[1].z = end_q[1].pos[0].z;
+        q.v[0].pos = ends[0];
+        q.v[1].pos = ends[1];
         for (k = 0; k < 4; k++) {
             switch (k) {
             case 0:
-                q.v[2].pos.x = qp[1].pos[0].x;
-                q.v[2].pos.y = pq[1].y;
-                q.v[2].pos.z = pq[1].z;
-                q.v[3].pos.x = qp[0].pos[0].x;
-                q.v[3].pos.y = pq[0].y;
-                q.v[3].pos.z = pq[0].z;
+                q.v[2].pos.x = end_q[1].pos[0].x;
+                q.v[2].pos.y = ends[1].y;
+                q.v[2].pos.z = ends[1].z;
+                q.v[3].pos.x = end_q[0].pos[0].x;
+                q.v[3].pos.y = ends[0].y;
+                q.v[3].pos.z = ends[0].z;
                 break;
             case 1:
-                q.v[2].pos.x = qp[1].pos[1].x;
-                q.v[2].pos.y = pq[1].y;
-                q.v[2].pos.z = pq[1].z;
-                q.v[3].pos.x = qp[0].pos[1].x;
-                q.v[3].pos.y = pq[0].y;
-                q.v[3].pos.z = pq[0].z;
+                q.v[2].pos.x = end_q[1].pos[1].x;
+                q.v[2].pos.y = ends[1].y;
+                q.v[2].pos.z = ends[1].z;
+                q.v[3].pos.x = end_q[0].pos[1].x;
+                q.v[3].pos.y = ends[0].y;
+                q.v[3].pos.z = ends[0].z;
                 break;
             case 2:
-                q.v[2].pos.x = pq[1].x;
-                q.v[2].pos.y = qp[1].pos[2].y;
-                q.v[2].pos.z = pq[1].z;
-                q.v[3].pos.x = pq[0].x;
-                q.v[3].pos.y = qp[0].pos[2].y;
-                q.v[3].pos.z = pq[0].z;
+                q.v[2].pos.x = ends[1].x;
+                q.v[2].pos.y = end_q[1].pos[2].y;
+                q.v[2].pos.z = ends[1].z;
+                q.v[3].pos.x = ends[0].x;
+                q.v[3].pos.y = end_q[0].pos[2].y;
+                q.v[3].pos.z = ends[0].z;
                 break;
             case 3:
-                q.v[2].pos.x = pq[1].x;
-                q.v[2].pos.y = qp[1].pos[3].y;
-                q.v[2].pos.z = pq[1].z;
-                q.v[3].pos.x = pq[0].x;
-                q.v[3].pos.y = qp[0].pos[3].y;
-                q.v[3].pos.z = pq[0].z;
+                q.v[2].pos.x = ends[1].x;
+                q.v[2].pos.y = end_q[1].pos[3].y;
+                q.v[2].pos.z = ends[1].z;
+                q.v[3].pos.x = ends[0].x;
+                q.v[3].pos.y = end_q[0].pos[3].y;
+                q.v[3].pos.z = ends[0].z;
                 break;
             }
             q.v[1].color = e->color_a;
