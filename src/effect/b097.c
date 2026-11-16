@@ -77,12 +77,12 @@ s32 _unresolved(void* arg, s32 cmd)
     static GXColor c_light = { 0x6F, 0x80, 0xFF, 0xFF };
     B097Work* w;
     GfxOT* ot;
-    Vec b;
-    Vec a;
+    Vec joint_b;
+    Vec joint_a;
     Vec tgt_centre;
     Vec src_front;
     GXColor col;
-    Vec dv;
+    Vec span;
     s32 i;
     s32 j;
     s32 k;
@@ -288,17 +288,17 @@ s32 _unresolved(void* arg, s32 cmd)
     if (w->frame >= 0x96 && w->frame < 0x9F) {
         w->ribbon[0].width = w->ribbon[0].width - 0.100000001f;
     }
-    battle_model_attach_pos(w->target, 0, &a);
-    battle_model_attach_pos(w->target, 1, &b);
-    dv.x = b.x - a.x;
-    dv.y = b.y - a.y;
-    dv.z = b.z - a.z;
-    w->pb.x = a.x + dv.x * w->ribbon[0].width;
-    w->pb.y = a.y + dv.y * w->ribbon[0].width;
-    w->pb.z = a.z + dv.z * w->ribbon[0].width;
-    w->pa.x = a.x + 0.600000024f * dv.x;
-    w->pa.y = a.y + 0.600000024f * dv.y;
-    w->pa.z = a.z + 0.600000024f * dv.z;
+    battle_model_attach_pos(w->target, 0, &joint_a);
+    battle_model_attach_pos(w->target, 1, &joint_b);
+    span.x = joint_b.x - joint_a.x;
+    span.y = joint_b.y - joint_a.y;
+    span.z = joint_b.z - joint_a.z;
+    w->pb.x = joint_a.x + span.x * w->ribbon[0].width;
+    w->pb.y = joint_a.y + span.y * w->ribbon[0].width;
+    w->pb.z = joint_a.z + span.z * w->ribbon[0].width;
+    w->pa.x = joint_a.x + 0.600000024f * span.x;
+    w->pa.y = joint_a.y + 0.600000024f * span.y;
+    w->pa.z = joint_a.z + 0.600000024f * span.z;
     w->prisms[0].half = 1.5f;
     if (w->frame < 0x9F) {
         w->light.life_max = 8;
@@ -308,7 +308,7 @@ s32 _unresolved(void* arg, s32 cmd)
         w->light.ref_br = 0.99000001f;
         w->light.ref_dist = 3.5f;
         w->light.color = c_light;
-        w->light.pos = b;
+        w->light.pos = joint_b;
     }
     w->prisms[0].start = w->pa;
     w->prisms[0].end = w->pb;

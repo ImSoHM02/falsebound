@@ -75,7 +75,7 @@ s32 _unresolved(void* arg, s32 cmd)
     Vec pt[3];
     s32 a0;
     s32 a1;
-    s32 a2;
+    s32 attach_c;
     s32 idx;
     s32 i;
     s32 j;
@@ -138,11 +138,11 @@ s32 _unresolved(void* arg, s32 cmd)
         for (k = 0; k < 2; k++) {
             a0 = k * 3;
             a1 = k * 3 + 1;
-            a2 = k * 3 + 2;
+            attach_c = k * 3 + 2;
             idx = k * 2;
             battle_model_attach_pos(w->target, a0, &pt[0]);
             battle_model_attach_pos(w->target, a1, &pt[1]);
-            battle_model_attach_pos(w->target, a2, &pt[2]);
+            battle_model_attach_pos(w->target, attach_c, &pt[2]);
             w->ribbon[idx].life = w->ribbon[idx].life_max = 0x28;
             w->ribbon[idx].delay = 0;
             w->ribbon[idx].flags = 0;
@@ -168,7 +168,7 @@ s32 _unresolved(void* arg, s32 cmd)
             w->ribbon[j].hist = w->hist;
             w->ribbon[j].hist_count = 0x40;
             w->ribbon[j].n = 8;
-            w->ribbon[j].attach[0] = a2;
+            w->ribbon[j].attach[0] = attach_c;
             w->ribbon[j].attach[1] = a1;
             w->ribbon[j].handle = w->target;
             w->ribbon[j].width = 1.0f;

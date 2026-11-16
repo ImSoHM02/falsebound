@@ -54,17 +54,17 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxScr80Top* b = &w->beam;
-    FxS80BWork* c = (FxS80BWork*)(b + 1);
+    FxScr80Top* top = &w->beam;
+    FxS80BWork* s80b = (FxS80BWork*)(top + 1);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fx_scr80_init_p1(&w->ctl, cmd, b);
+        ret = fx_scr80_init_p1(&w->ctl, cmd, top);
         if (ret == 0) {
-            ret = fx_s80b_init(&w->ctl, cmd, c);
+            ret = fx_s80b_init(&w->ctl, cmd, s80b);
         }
         if (ret == 0) {
             w->ctl.done = 0;
@@ -99,51 +99,51 @@ s32 _unresolved(FxB027Top* w, s32 cmd)
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
     dbg_overlay_set(2);
-    battle_model_attach_pos(tgt_model, 0, &b->sel[0]);
-    battle_model_attach_pos(tgt_model, 1, &b->sel[1]);
+    battle_model_attach_pos(tgt_model, 0, &top->sel[0]);
+    battle_model_attach_pos(tgt_model, 1, &top->sel[1]);
     if (w->ctl.frame < 0x40) {
         battle_model_attach_pos(tgt_model, 0, &w->ctl.src);
     }
-    if (w->ctl.frame >= 0 && b->stage < 0x10000) {
-        fx_scr80_step(&w->ctl, cmd, b);
+    if (w->ctl.frame >= 0 && top->stage < 0x10000) {
+        fx_scr80_step(&w->ctl, cmd, top);
     }
-    battle_model_attach_pos(tgt_model, 0, &c->p38);
-    battle_model_attach_pos(tgt_model, 1, &c->p2C);
-    if (w->ctl.frame >= 0 && c->stage < 0x10000) {
-        fx_s80b_step(&w->ctl, cmd, c);
+    battle_model_attach_pos(tgt_model, 0, &s80b->p38);
+    battle_model_attach_pos(tgt_model, 1, &s80b->p2C);
+    if (w->ctl.frame >= 0 && s80b->stage < 0x10000) {
+        fx_s80b_step(&w->ctl, cmd, s80b);
     }
-    if (w->ctl.frame >= 0x1B && c->stage < 1) {
-        c->stage = 1;
+    if (w->ctl.frame >= 0x1B && s80b->stage < 1) {
+        s80b->stage = 1;
     }
-    if (w->ctl.frame >= 0x1F && c->stage < 2) {
-        c->stage = 2;
+    if (w->ctl.frame >= 0x1F && s80b->stage < 2) {
+        s80b->stage = 2;
     }
-    if (w->ctl.frame >= 0x36 && c->stage < 3) {
-        c->stage = 3;
+    if (w->ctl.frame >= 0x36 && s80b->stage < 3) {
+        s80b->stage = 3;
     }
-    if (w->ctl.frame >= 0x5A && c->stage < 0xFFFF) {
-        c->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x5A && s80b->stage < 0xFFFF) {
+        s80b->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0x38 && b->stage < 1) {
-        b->stage = 1;
+    if (w->ctl.frame >= 0x38 && top->stage < 1) {
+        top->stage = 1;
     }
-    if (w->ctl.frame >= 0x38 && b->stage < 2) {
-        b->stage = 2;
+    if (w->ctl.frame >= 0x38 && top->stage < 2) {
+        top->stage = 2;
     }
-    if (w->ctl.frame >= 0x3C && b->stage < 4) {
-        b->stage = 4;
+    if (w->ctl.frame >= 0x3C && top->stage < 4) {
+        top->stage = 4;
     }
-    if (w->ctl.frame >= 0x41 && b->flag_a == 0) {
-        b->flag_a = 1;
+    if (w->ctl.frame >= 0x41 && top->flag_a == 0) {
+        top->flag_a = 1;
     }
-    if (w->ctl.frame >= 0x78 && b->stage < 0xFFFF) {
-        b->stage = 0xFFFF;
+    if (w->ctl.frame >= 0x78 && top->stage < 0xFFFF) {
+        top->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0xA0 && b->stage < 0x10000) {
-        b->stage = 0x10000;
+    if (w->ctl.frame >= 0xA0 && top->stage < 0x10000) {
+        top->stage = 0x10000;
         w->ctl.running = 0;
     }
-    if (b->stage == 0x10000) {
+    if (top->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;

@@ -56,7 +56,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
     FxStreamsWork* w = (FxStreamsWork*)(ctl + 1);
-    FxArcWork* ar = (FxArcWork*)((u8*)w + 0xA20);
+    FxArcWork* arc = (FxArcWork*)((u8*)w + 0xA20);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
@@ -65,7 +65,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (cmd >= 0) {
         ret = fx_streams_init(ctl, cmd, w);
         if (ret == 0) {
-            ret = fx_arc_init(ctl, cmd, ar);
+            ret = fx_arc_init(ctl, cmd, arc);
         }
         if (ret == 0) {
             ctl->done = 0;
@@ -104,11 +104,11 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0 && w->stage < 0x10000) {
         fx_streams_update(ctl, cmd, w);
     }
-    if (ctl->frame >= 0 && ar->stage < 0x10000) {
-        fx_arc_step(ctl, cmd, ar);
+    if (ctl->frame >= 0 && arc->stage < 0x10000) {
+        fx_arc_step(ctl, cmd, arc);
     }
-    if (ctl->frame >= 0x64 && ar->stage < 0xFFFF) {
-        ar->stage = 0xFFFF;
+    if (ctl->frame >= 0x64 && arc->stage < 0xFFFF) {
+        arc->stage = 0xFFFF;
     }
     if (ctl->frame >= 0 && w->stage < 1) {
         w->stage = 1;

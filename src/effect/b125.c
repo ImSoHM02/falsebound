@@ -77,8 +77,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxChainTop* c = (FxChainTop*)(ctl + 1);
-    FxCh125Work* w = (FxCh125Work*)((u8*)c + 0x2A50);
+    FxChainTop* chain = (FxChainTop*)(ctl + 1);
+    FxCh125Work* w = (FxCh125Work*)((u8*)chain + 0x2A50);
     Vec dir;
     s32 tgt_model;
     s32 src_model;
@@ -86,7 +86,7 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     s32 ret;
 
     if (cmd >= 0) {
-        if (fx_chain_init(ctl, cmd, c) == 0) {
+        if (fx_chain_init(ctl, cmd, chain) == 0) {
             fx_ch125_init(ctl, cmd, w);
         }
         ctl->done = 0;
@@ -122,8 +122,8 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0xF && w->stage < 0x10000) {
         fx_ch125_step(ctl, cmd, w);
     }
-    if (ctl->frame >= 0x50 && c->stage < 0x10000) {
-        fx_chain_step_b125(ctl, cmd, c);
+    if (ctl->frame >= 0x50 && chain->stage < 0x10000) {
+        fx_chain_step_b125(ctl, cmd, chain);
     }
     if (ctl->frame >= 0x32 && w->stage < 1) {
         w->stage = 1;
@@ -154,21 +154,21 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
     if (ctl->frame >= 0x44 && w->stage < 3) {
         w->stage = 3;
     }
-    if (ctl->frame >= 0x5D && c->on[0] == 0) {
-        c->on[0] = 1;
+    if (ctl->frame >= 0x5D && chain->on[0] == 0) {
+        chain->on[0] = 1;
     }
-    if (ctl->frame >= 0x74 && c->stage < 5) {
-        c->stage = 5;
+    if (ctl->frame >= 0x74 && chain->stage < 5) {
+        chain->stage = 5;
         w->stage = 5;
     }
-    if (ctl->frame >= 0x8C && c->stage < 0xFFFE) {
-        c->stage = 0xFFFE;
+    if (ctl->frame >= 0x8C && chain->stage < 0xFFFE) {
+        chain->stage = 0xFFFE;
     }
-    if (ctl->frame >= 0x8C && c->stage < 0xFFFF) {
-        c->stage = 0xFFFF;
+    if (ctl->frame >= 0x8C && chain->stage < 0xFFFF) {
+        chain->stage = 0xFFFF;
         w->stage = 0xFFFF;
     }
-    if (c->stage == 0x10000) {
+    if (chain->stage == 0x10000) {
         ctl->done = 0x10000;
     }
     ctl->frame++;

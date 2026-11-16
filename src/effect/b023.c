@@ -52,14 +52,14 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     GXColor col = { 0x00, 0xFF, 0x00, 0xFF };
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 0.1f, 0.0f };
-    FxScr23Top* b = &w->b;
+    FxScr23Top* scr = &w->b;
     Vec dir;
     s32 tgt_model;
     s32 src_model;
     s32 ret;
 
     if (cmd >= 0) {
-        ret = fx_scr23_init(&w->ctl, cmd, b);
+        ret = fx_scr23_init(&w->ctl, cmd, scr);
         if (ret == 0) {
             w->ctl.done = 0;
             w->ctl.running = 0;
@@ -92,35 +92,35 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     w->ctl.dirs.x = dir.x * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.y = dir.y * (f32)w->ctl.t / 65536.0f;
     w->ctl.dirs.z = dir.z * (f32)w->ctl.t / 65536.0f;
-    battle_model_attach_pos(tgt_model, 0, &b->sel[0]);
-    battle_model_attach_pos(tgt_model, 1, &b->sel[1]);
-    if (b->stage < 2) {
+    battle_model_attach_pos(tgt_model, 0, &scr->sel[0]);
+    battle_model_attach_pos(tgt_model, 1, &scr->sel[1]);
+    if (scr->stage < 2) {
         battle_model_attach_pos(tgt_model, 2, &w->ctl.src);
         w->ctl.src.y += 20.0f;
     }
-    if (w->ctl.frame >= 0 && b->stage < 0x10000) {
-        fx_scr23_step(&w->ctl, cmd, b);
+    if (w->ctl.frame >= 0 && scr->stage < 0x10000) {
+        fx_scr23_step(&w->ctl, cmd, scr);
     }
-    if (w->ctl.frame >= 0x4C && b->stage < 1) {
-        b->stage = 1;
+    if (w->ctl.frame >= 0x4C && scr->stage < 1) {
+        scr->stage = 1;
     }
-    if (w->ctl.frame >= 0x4E && b->stage < 2) {
-        b->stage = 2;
+    if (w->ctl.frame >= 0x4E && scr->stage < 2) {
+        scr->stage = 2;
     }
-    if (w->ctl.frame >= 0x7F && b->stage < 4) {
-        b->stage = 4;
+    if (w->ctl.frame >= 0x7F && scr->stage < 4) {
+        scr->stage = 4;
     }
-    if (w->ctl.frame >= 0x7F && b->flag_m == 0) {
-        b->flag_m = 1;
+    if (w->ctl.frame >= 0x7F && scr->flag_m == 0) {
+        scr->flag_m = 1;
     }
-    if (w->ctl.frame >= 0xD2 && b->stage < 0xFFFF) {
-        b->stage = 0xFFFF;
+    if (w->ctl.frame >= 0xD2 && scr->stage < 0xFFFF) {
+        scr->stage = 0xFFFF;
     }
-    if (w->ctl.frame >= 0xFB && b->stage < 0x10000) {
-        b->stage = 0x10000;
+    if (w->ctl.frame >= 0xFB && scr->stage < 0x10000) {
+        scr->stage = 0x10000;
         w->ctl.running = 0;
     }
-    if (b->stage == 0x10000) {
+    if (scr->stage == 0x10000) {
         w->ctl.done = 0x10000;
     }
     w->ctl.frame++;
