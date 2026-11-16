@@ -64,3 +64,12 @@ src/sysdolphin/baselib/cobj.c:mnemonic:upstream instruction comments
 include/game/gdiv.h:mnemonic:console divide semantics the macros model
 include/effect/lib/fxdiv.h:mnemonic:console divide semantics the macros model
 include/sound/driver_internal.h:mnemonic:console divide semantics the macros model
+# Reader-facing docs (--docs). Their subject needs these words.
+README.md:objdiff:the matching tool the build and setup instructions name
+docs/contributing.md:objdiff:the contributor rules define a match by the tool's score
+docs/contributing.md:stand-in:the contributor rules describe the original-code stand-in rule
+docs/contributing.md:permuter:the contributor rules say what happens to unmatched functions
+docs/contributing.md:fakematch:the contributor rules describe the accepted comment form for fakematches
+CREDITS.md:objdiff:a credited tool
+CREDITS.md:m2c:a credited tool
+CREDITS.md:date:when the community research sheets were cross-checked (part of the attribution)

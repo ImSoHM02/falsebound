@@ -43,6 +43,9 @@ to it.
   fakematch or an odd but accepted form may carry one line, `/* Written this way to match the original build; see
   docs/hard-functions.md, <name>. */`, when it has a row there. The decomp names no port files; a `TARGET_PC` block may say
   "PC build: ..." without paths. `tools/readability_check.py` is a gate (0 HIT; known exceptions in `config/readability_known.txt`).
+  The same holds for the reader-facing docs (the handbook `docs/game-engine.md`, `README.md`, this file, `docs/recon.md`,
+  `CREDITS.md`): they describe the game and the project, not the history of the work; the check's default run scans them too
+  (`--docs` for the docs alone, `--no-docs` to skip them). The process record stays in the matching docs.
 - Names proposed while matching go into `docs/proposed-names.md` for a batch rename.
 
 ## PC port rules
