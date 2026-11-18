@@ -6,24 +6,25 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * The movie (THP) player, src/game/thp.c, 0x800CAF74-0x800CCF1C. It is the
- * Dolphin SDK "THPSimple" demo player folded into one structure that lives in
- * the game arena (game_arena_base + 0xC8000, 0x2AB0 bytes), driven by a
- * detached thread (priority 9) that runs a small state machine, by DVD read
- * callbacks (the THP file is read one frame at a time through the game's file
- * loader, request ids 0x5000xxxx) and by the AI DMA callback that mixes the
- * movie's audio into the sound driver's output buffer. Video frames are
- * decoded with the SDK's THPVideoDecode (src/dolphin/thp/THPDec.c) into three
- * planes (Y, U, V) that movie_draw_frame draws as a 640x480 quad with a 4 stage TEV
- * that does the YUV to RGB conversion. Audio is decoded with THPAudioDecode
- * into a ring of six buffers.
+ * Dolphin SDK "THPSimple" demo player folded into one structure. The structure
+ * lives in the game arena (game_arena_base + 0xC8000, 0x2AB0 bytes). It is driven by:
+ *   - a detached thread (priority 9) that runs a small state machine;
+ *   - DVD read callbacks (the THP file is read one frame at a time through the
+ *     game's file loader, request ids 0x5000xxxx);
+ *   - the AI DMA callback that mixes the movie's audio into the sound driver's
+ *     output buffer.
+ * Video frames are decoded with the SDK's THPVideoDecode (src/dolphin/thp/THPDec.c)
+ * into three planes (Y, U, V). movie_draw_frame draws them as a 640x480 quad with
+ * a 4 stage TEV that does the YUV to RGB conversion. Audio is decoded with
+ * THPAudioDecode into a ring of six buffers.
  *
  * Users: the title scene (8) opens "Movie/fka_opmv.thp" once its jingle has
- * played (movie_open(0, 0)), calls movie_update every logic tick, draws with
+ * played (movie_open(0, 0)). It calls movie_update every logic tick, draws with
  * movie_draw_frame and shuts down with movie_shutdown. Scene 10 (SCENE_MOVIE, a debug
  * viewer pushed from the debug menu) does the same with movie_draw in its HUD
- * pass and loops the movie. movie_init(mode) must run first: mode 0 starts the
- * movie's own AI DMA, 1 and 2 chain to the sound driver's DMA callback and mix
- * the movie audio into its output (the callers pass snd_is_active() != 0).
+ * pass and loops the movie. movie_init(mode) must run first. Mode 0 starts the
+ * movie's own AI DMA. Modes 1 and 2 chain to the sound driver's DMA callback and
+ * mix the movie audio into its output (the callers pass snd_is_active() != 0).
  */
 #ifndef GAME_THP_H
 #define GAME_THP_H
@@ -167,13 +168,13 @@ typedef struct MoviePlayer {
    the EFB into texture slot `slot`; 0 when there is nothing to draw. */
 int movie_draw(s32 slot);
 /* 0x800CB014: draws the current frame as a quad at (x, y, z) of size w x h (2D layer coordinates, y down) with the 4
-   stage YUV to RGB TEV; 0 unless the movie is playing and a frame was decoded. */
+   stage YUV to RGB TEV. 0 unless the movie is playing and a frame was decoded. */
 int movie_draw_frame(f32 x, f32 y, f32 z, f32 w, f32 h);
 /* 0x800CB6F4: number of frames of the open movie, -1 until the header is read. */
 int movie_get_frame_count(void);
 /* 0x800CB738: number of the frame in the planes (the one that is drawn), -1 unless playing. */
 int movie_get_cur_frame(void);
-/* 0x800CB8A4: per logic tick: decodes the next frame of the ring (video, and the audio into the audio ring when it has
+/* 0x800CB8A4: per logic tick. Decodes the next frame of the ring (video, and the audio into the audio ring when it has
    room) and queues the next read; 1 when a frame was consumed. While the movie is still opening it wakes the player
    thread instead and returns 0. */
 int movie_update(void);

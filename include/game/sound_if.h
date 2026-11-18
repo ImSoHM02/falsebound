@@ -6,10 +6,10 @@
  * The game's interface to the Konami sound driver (src/game/sound_if.c,
  * 0x800CA3C4-0x800CAF74). Every function is a thin wrapper that checks the
  * state flags below, clamps its arguments and forwards to a driver entry point
- * (include/sound/driver.h). The unit also owns the "animation cue" tables: one
- * 0x100 byte slot per monster, item or misc object that says which sound to
- * play at which animation (loaded from sd_intr/m%03d.bin and friends, or from
- * the archive sd_intr/SECTL.MRG when the loader mode is nonzero).
+ * (include/sound/driver.h). The unit also owns the "animation cue" tables. Each
+ * is one 0x100 byte slot per monster, item or misc object that says which sound
+ * to play at which animation. They are loaded from sd_intr/m%03d.bin and friends,
+ * or from the archive sd_intr/SECTL.MRG when the loader mode is nonzero.
  */
 #ifndef GAME_SOUND_IF_H
 #define GAME_SOUND_IF_H
@@ -61,9 +61,9 @@
 /*
  * One cue, 4 bytes. A slot is read until the first cue whose type is 0xF (the
  * value snd_reset_state fills every cue with; the files overwrite it). The battle
- * and map code (battle_skill_cues, battle_mon_cues, evt_run_cues) walk a slot and, for each
- * cue whose animation matches the one that just started, call snd_play_in_group with
- * the cue's sound (its low byte indexes the monster's bank).
+ * and map code (battle_skill_cues, battle_mon_cues, evt_run_cues) walk a slot.
+ * For each cue whose animation matches the one that just started, they call
+ * snd_play_in_group with the cue's sound (its low byte indexes the monster's bank).
  */
 typedef struct SndCue {
     /* 0x0 */ u16 type : 4;  /* trigger the cue belongs to (matched against battle_mon_cues's first argument; monster

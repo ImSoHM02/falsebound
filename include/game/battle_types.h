@@ -8,8 +8,8 @@
  * The real-time arena battle (scenes SCENE_BATTLE = 3 and SCENE_BATTLE_DEBUG = 0,
  * code in region D, 0x800ACDB8..0x800C1D08). Two sides of up to three monsters
  * fight in a 3D arena (Model/BATTLE%02d.MRG). State lives in one object at
- * 0x801BF7E0 (BattleState, 0x420 bytes). It is set up by battle_enter from the
- * ArmySlots of GameData (army_slot_refresh returns the slot of a side), and the
+ * 0x801BF7E0 (BattleState, 0x420 bytes). battle_enter sets it up from the
+ * ArmySlots of GameData (army_slot_refresh returns the slot of a side). The
  * monsters are referenced, not copied: BattleMonster.slot points into
  * GameData, so damage and healing persist after the battle.
  *
@@ -177,8 +177,8 @@ GAME_STATIC_ASSERT(assert_BattleSide_unk111, GAME_OFFSETOF(BattleSide, unk111) =
 
 /*
  * Floating number popup (damage / healing counting up above a model), 0xE bytes,
- * BattleState.popup[18]. battle_popup_spawn allocates one (kind < 0xE), battle_popups_update
- * advances all of them every frame; kind 0xE marks a free entry.
+ * BattleState.popup[18]. battle_popup_spawn allocates one (kind < 0xE). battle_popups_update
+ * advances all of them every frame. Kind 0xE marks a free entry.
  */
 typedef struct BattlePopup {
     /* 0x00 */ s16 shown;           /* value displayed so far, counts up to target */
@@ -206,8 +206,8 @@ GAME_STATIC_ASSERT(assert_sizeof_BattlePopup, sizeof(BattlePopup) == 0xE);
 
 /*
  * Values of BattleState.phase (+0x403), the state machine of battle_update and battle_turn_step.
- * An action runs its start phase, LOAD (waits for its effect module), FX (starts the effect, rolls
- * the targets), RUN (until its run function returns 1) and END, then goes back to TURN.
+ * An action runs its start phase, then LOAD (waits for its effect module), FX (starts the effect, rolls
+ * the targets), RUN (until its run function returns 1) and END. Then it goes back to TURN.
  */
 #define BATTLE_PHASE_INIT 0x00
 #define BATTLE_PHASE_ENTER 0x01             /* waits for the HUD fade, then MENU_ENTER */
@@ -380,10 +380,10 @@ typedef struct BattleState {
                                          attack), battle_special_attack_lands / battle_special_lands (specials) */
     /* 0x3F0 */ s32 fx_slot;          /* effect slot of the running action effect (effect_start_simple result;
                                          effect_slot_status / _result poll it); -1 at init */
-    /* 0x3F4 */ s32 phase_scratch;     /* per-phase scratch: a monster bit mask (8 bits per side) in the target and
-                                          action phases, the side whose information window is open (INFO), the flee
-                                          chance in percent (battle_flee_roll), the God id of a summon (SK_SUMMON),
-                                          battle_result's *out from RESULT on (1 both sides stand, -1 neither, 0 one) */
+    /* 0x3F4 */ s32 phase_scratch;     /* per-phase scratch. Target and action phases: a monster bit mask (8 bits
+                                          per side). INFO: the side whose information window is open. battle_flee_roll:
+                                          the flee chance in percent. SK_SUMMON: the God id of a summon. From RESULT
+                                          on: battle_result's *out (1 both sides stand, -1 neither, 0 one) */
     /* 0x3F8 */ s32 phase_arg;         /* per-phase argument: the information window's monster 0..2, the Polymerization
                                           result (battle_side_combo / battle_pair_combo), the God summon's index god -
                                           0xA1 + side * 3 */

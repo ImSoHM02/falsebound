@@ -269,8 +269,8 @@ typedef struct SndState {
 
 /*
  * Stride views. The original code reaches the per-voice, per-stream, per-request and per-event records by stepping
- * a pointer through the state object in record-sized strides and using big member offsets (g_sd + i * stride, then
- * the member offset). These types reproduce that addressing: SND_VIEW(SndVoiceView, i, 0x40)->voice.
+ * a pointer through the state object in record-sized strides. It uses big member offsets: g_sd + i * stride, then
+ * the member offset. These types reproduce that addressing: SND_VIEW(SndVoiceView, i, 0x40)->voice.
  */
 typedef struct SndVoiceView { u8 pad[0x30640]; SndVoice voice; } SndVoiceView;
 typedef struct SndStreamView { u8 pad[0x31680]; SndStream stream; } SndStreamView;

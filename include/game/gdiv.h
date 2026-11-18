@@ -13,9 +13,9 @@
 #include <dolphin/types.h>
 
 /*
- * On the console `a / n` and `a % n` compile to divw / divwu (plus mullw and subf for the remainder), and the Gekko
- * does not trap: for n == 0 (and, signed, for INT_MIN / -1) divw gives -1 when the dividend is negative and 0
- * otherwise (Dolphin's Interpreter::divwx), divwu gives 0, so the remainder (a - (a / n) * n) is the dividend for a
+ * On the console `a / n` and `a % n` compile to divw / divwu (plus mullw and subf for the remainder). The Gekko does
+ * not trap. For n == 0 (and, signed, for INT_MIN / -1) divw gives -1 when the dividend is negative and 0 otherwise
+ * (Dolphin's Interpreter::divwx), and divwu gives 0. So the remainder (a - (a / n) * n) is the dividend for a
  * non-negative one. x64 idiv / div trap. Use these macros for every divisor that is not a non-zero constant and not
  * provably non-zero (a constant divisor compiles to multiplications). On CodeWarrior they are the plain operators, so
  * the generated code is unchanged; under TARGET_PC they return the console's results. Each argument is evaluated once.

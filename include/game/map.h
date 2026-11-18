@@ -6,7 +6,7 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * Map scene (SCENE_MAP = 6), the large first unit of region A
- * (src/game/map.c, 0x800060C8-0x80026718): unit movement and
+ * (src/game/map.c, 0x800060C8-0x80026718). It covers unit movement and
  * collision, mission script commands, battle triggers, HUD and the five
  * scene hooks (leave, update, draw, second draw, enter).
  */

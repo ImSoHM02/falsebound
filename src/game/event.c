@@ -5,8 +5,8 @@
  * is the single EvtState at 0x801D10B8.
  *
  * Built with -inline off,deferred and the functions in descending address
- * order: the rodata templates of the locals are created at parse time, i.e. in
- * reverse function order, and the float and string pool follows in code order.
+ * order. The rodata templates of the locals are created at parse time, i.e. in
+ * reverse function order. The float and string pool follows in code order.
  */
 #include <game/event.h>
 

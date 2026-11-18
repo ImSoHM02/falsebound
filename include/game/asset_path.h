@@ -7,9 +7,9 @@
  *
  * The texture asset registry (src/game/asset_path.c, 0x8008F8D4-0x80090BC4).
  * Every 2D image the game draws is a TPL image (the standard Nintendo texture
- * palette container, magic 0x0020AF30) that lives in one of nine "kinds"
- * (system, picture, minimap, event, effect, general, base, and two kinds that
- * are only ever registered from memory). A kind and a sub-index name a
+ * palette container, magic 0x0020AF30). Each one lives in one of nine "kinds":
+ * system, picture, minimap, event, effect, general, base, and two kinds that
+ * are only ever registered from memory. A kind and a sub-index name a
  * registered asset; the asset is either a TPL loaded from the disc or a
  * table that code registered from memory. Callers fetch an image descriptor
  * with asset_get_image(kind, sub, index) and bind it with asset_bind_texture.
@@ -121,12 +121,12 @@ typedef struct AssetState {
 extern AssetState asset_state;
 
 /*
- * The loader mode at 0x8018AD90 (.data, 8 bytes, initial value {2, 0}). mode nonzero:
- * the assets are read out of the big archive files (Texture/*.MRG, Model/MONSTER.MRG) at
- * fixed offsets, which is how the retail disc is laid out. mode zero: every asset is a
- * loose file (Texture/<dir>/<name>.tpl, m%03d.dat), which is how the original
- * development build worked. model.c and the effect code read it too (as a plain int at
- * this address). Nothing reads the second word; it only keeps the next table 8-aligned.
+ * The loader mode at 0x8018AD90 (.data, 8 bytes, initial value {2, 0}).
+ * mode nonzero: the assets are read out of the big archive files (Texture/*.MRG, Model/MONSTER.MRG) at fixed offsets.
+ * This is how the retail disc is laid out.
+ * mode zero: every asset is a loose file (Texture/<dir>/<name>.tpl, m%03d.dat), as in the original development build.
+ * model.c and the effect code read it too (as a plain int at this address). Nothing reads the second word; it only
+ * keeps the next table 8-aligned.
  */
 typedef struct AssetLoadMode {
     /* 0x0 */ int mode;
@@ -145,10 +145,9 @@ typedef struct AssetTexMode {
 } AssetTexMode;                  /* size 2 */
 
 /*
- * 0x8008F8D4: binds an image on a texture map: GXInitTexObj (or the CI variant
- * plus GXLoadTlut when the descriptor has a palette), GXInitTexObjLOD from the
- * image's LOD fields, then GXLoadTexObj. map < 0 picks a free map with
- * asset_alloc_tex_map. mode overrides the image's own wrap and filter modes; NULL
+ * 0x8008F8D4: binds an image on a texture map. It calls GXInitTexObj (or the CI variant plus GXLoadTlut when the
+ * descriptor has a palette), GXInitTexObjLOD from the image's LOD fields, then GXLoadTexObj.
+ * map < 0 picks a free map with asset_alloc_tex_map. mode overrides the image's own wrap and filter modes; NULL
  * uses the image's. Returns the map used, or -1 when desc or its image is NULL.
  */
 s32 asset_bind_texture(TplDescriptor* desc, s32 map, AssetTexMode* mode);
@@ -164,9 +163,8 @@ s32 asset_alloc_tex_map(TplDescriptor* desc);
 void asset_reset_tex_maps(void);
 
 /*
- * 0x8008FC84: the descriptor of image `index` in the loaded asset (kind, sub),
- * or NULL when kind >= 9, sub == 0xFF, the asset is not loaded (or still
- * loading) or the index is out of range.
+ * 0x8008FC84: the descriptor of image `index` in the loaded asset (kind, sub). NULL when kind >= 9, sub == 0xFF,
+ * the asset is not loaded (or still loading) or the index is out of range.
  */
 TplDescriptor* asset_get_image(u8 kind, AssetSub sub, int index);
 
@@ -184,21 +182,19 @@ int tpl_unpack(TplPalette* tpl);
 void asset_on_loaded(DvdRequest* req, int ok);
 
 /*
- * 0x8008FF08: starts loading the TPL file `path` as asset (kind, sub). dest is
- * the buffer to read into (NULL lets the loader allocate and the entry owns
- * it), size and offset select a byte range of the file (an archive member in
- * MRG mode). Returns 1 when queued, 0 when the asset exists already or the
- * request failed.
+ * 0x8008FF08: starts loading the TPL file `path` as asset (kind, sub). dest is the buffer to read into; NULL lets
+ * the loader allocate, and the entry owns the buffer. size and offset select a byte range of the file (an archive
+ * member in MRG mode). Returns 1 when queued, 0 when the asset exists already or the request failed.
  */
 int asset_load_file(u8 kind, AssetSub sub, char* path, void* dest, s32 size, u32 offset);
 
 /*
- * 0x8009005C: resolves the file name or the archive range of asset (kind, sub) (see AssetKind
- * for what sub and id mean per kind) and calls asset_load_file with dest = NULL. With
- * asset_load_mode.mode set the file is the kind's .MRG archive and the range is the member's offset
- * and size (system, event and effect members come from the offset tables, the numbered kinds
- * from id * 0x1240 / 0x1840, picture ids go through monster_from_card_number). With mode clear it is a loose
- * file built with snprintf. Returns 0 for an unknown kind, sub or id, else asset_load_file's result.
+ * 0x8009005C: resolves the file name or the archive range of asset (kind, sub) (see AssetKind for what sub and id
+ * mean per kind) and calls asset_load_file with dest = NULL.
+ * With asset_load_mode.mode set, the file is the kind's .MRG archive and the range is the member's offset and size.
+ * System, event and effect members come from the offset tables, the numbered kinds from id * 0x1240 / 0x1840.
+ * Picture ids go through monster_from_card_number. With mode clear it is a loose file built with snprintf.
+ * Returns 0 for an unknown kind, sub or id, else asset_load_file's result.
  */
 s32 asset_load(u8 kind, AssetSub sub, int id);
 

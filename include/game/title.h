@@ -5,18 +5,18 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Title menu (scene 8, src/game/title.c, 0x800CCF1C-0x800CFFBC): the
+ * Title menu (scene 8, src/game/title.c, 0x800CCF1C-0x800CFFBC). It has the
  * opening screen with the game logo, the three 3D title models (model slots
- * 0x11..0x13), the "press start" intro, the main menu (new game / continue),
- * the sub menus and the attract mode that plays the opening movie when the
- * title is left alone. The scene dispatch calls title_enter as the enter
+ * 0x11..0x13), the "press start" intro, the main menu (new game / continue)
+ * and the sub menus. It also has the attract mode that plays the opening movie
+ * when the title is left alone. The scene dispatch calls title_enter as the enter
  * handler, title_update as the update, title_draw_hud as the HUD pass, title_draw_3d
  * as the (empty) 3D pass and title_exit as the exit handler.
  *
  * The unit owns three words of state and the TitleState record behind them
- * (0x801D1080). Everything is drawn from fade levels: every image of the
- * screen has an alpha byte in TitleState.alpha[] that the update function
- * moves towards 0 or 0x80 by 8 or 16 per frame (30 Hz), and the draw pass
+ * (0x801D1080). Everything is drawn from fade levels. Every image of the
+ * screen has an alpha byte in TitleState.alpha[]. The update function moves it
+ * towards 0 or 0x80 by 8 or 16 per frame (30 Hz), and the draw pass
  * shows the image while its alpha is nonzero.
  */
 #ifndef GAME_TITLE_H
@@ -68,10 +68,11 @@ typedef struct TitleKey {
 
 /*
  * The state of the title menu, 0x2C bytes (0x801D108C). alpha[] is the fade level
- * of the screen's images: [0] black fade-in, [1] backdrop, [2]..[4], [6]..[9] logo parts
- * and menu frames, [5] the logo zoom, [0xA] caption, [0xB] first menu, [0xC] second
- * menu, [0xD] / [0xE] the other menus, [0xF] black overlay (the movie / scene fade) and
- * [0x10] white overlay.
+ * of the screen's images:
+ *   [0] black fade-in, [1] backdrop, [2]..[4] and [6]..[9] logo parts and menu frames,
+ *   [5] the logo zoom, [0xA] caption, [0xB] first menu, [0xC] second menu,
+ *   [0xD] / [0xE] the other menus, [0xF] black overlay (the movie / scene fade),
+ *   [0x10] white overlay.
  */
 typedef struct TitleState {
     /* 0x00 */ u8 alpha[TITLE_ALPHA_COUNT];
@@ -96,16 +97,18 @@ GAME_STATIC_ASSERT(assert_sizeof_TitleState, sizeof(TitleState) == 0x2C);
 GAME_STATIC_ASSERT(assert_TitleState_state, GAME_OFFSETOF(TitleState, state) == 0x25);
 
 /*
- * The unit's other state is three words in .bss (statics in the unit): title_game_backup is the copy of the saved skill
- * cards made when a sub menu is opened (u8*, NULL = none), title_movie_ready is non-zero when the movie player is set
- * up (the opening movie exists) and title_demo_running is set once the demo battle was started from the attract mode.
+ * The unit's other state is three words in .bss (statics in the unit):
+ *   - title_game_backup is the copy of the saved skill cards made when a sub menu is opened (u8*, NULL = none);
+ *   - title_movie_ready is non-zero when the movie player is set up (the opening movie exists);
+ *   - title_demo_running is set once the demo battle was started from the attract mode.
  * title_state is the TitleState.
  */
 
 /*
  * A textured rectangle prim with a second texture layer (GfxRectLayer after the
- * first texture block), as title_draw_blend_image builds it: same record as DrawQuad up to
- * +0x3C, then the blend / texture block and the layer. The record is 0x90 bytes (tag 0x90) of which 0x5C are used.
+ * first texture block), as title_draw_blend_image builds it. It is the same record as
+ * DrawQuad up to +0x3C, then the blend / texture block and the layer. The record is
+ * 0x90 bytes (tag 0x90) of which 0x5C are used.
  */
 typedef struct DrawQuadLayered {
     /* 0x00 */ u32 tag : 8;
@@ -136,10 +139,10 @@ typedef struct DrawQuadLayered {
 } ATTRIBUTE_ALIGN(8) DrawQuadLayered; /* size 0x90 */
 
 /*
- * Struct parameters are passed by value (the EABI passes them by reference to a caller-made copy, which is why every
- * call site has its own stack slot for them). 0x800CCF1C: draws image `base` of the title asset (kind 0, sub 5) as a
+ * Struct parameters are passed by value. The EABI passes them by reference to a caller-made copy, which is why every
+ * call site has its own stack slot for them. 0x800CCF1C: draws image `base` of the title asset (kind 0, sub 5) as a
  * rectangle and blends image `top` over it with the TEV inputs `tev`. The second image's texture coordinates follow the
- * screen position and are shifted by (ox, oy). Position and size are screen pixels; a negative w / h / sx0 / sy0 / sx1
+ * screen position and are shifted by (ox, oy). Position and size are screen pixels. A negative w / h / sx0 / sy0 / sx1
  * / sy1 selects the natural values (the image size). Does nothing when an image is missing.
  */
 void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u32 color, f32 x, f32 y, f32 w, f32 h, f32 sx0, f32 sy0, f32 sx1,

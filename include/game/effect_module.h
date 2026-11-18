@@ -9,8 +9,8 @@
  * The effect code is not in main.dol: it lives in relocatable modules (OSModule
  * format) that are packed into effect/B_MODULE.MRG and effect/Z_MODULE.MRG, one
  * 0x8000-byte slot per module id. This unit loads a module into one of 16 module
- * entries with the DVD loader (dvd_file.h, request category 1), links it with
- * OSLink once the read finished, and runs effects out of it.
+ * entries with the DVD loader (dvd_file.h, request category 1). It links the module
+ * with OSLink once the read finished, and runs effects out of it.
  *
  * Layout of the game arena (sys_init.h, game_arena_base A) as used here:
  *   module n (entry index)     A + 0xC8000 + n * 0x8000   (the REL image, read straight into place)
@@ -126,7 +126,7 @@ int effect_set_delay(int slot, int delay);
 int effect_slot_age(int slot);
 /* 0x800A879C: the last entry result of a slot, -1 when the slot is invalid or free. */
 int effect_slot_result(int slot);
-/* 0x800A87E4: summary of the slots matching (kind, id) (a negative value is a wildcard): bit 0 any running, bit 1 any
+/* 0x800A87E4: summary of the slots matching (kind, id); a negative value is a wildcard. Bit 0 any running, bit 1 any
    waiting, bit 2 any pause request, bit 3 any stop request. 0 when none matches. */
 int effect_slots_status(int kind, int id);
 /* 0x800A88F0: the same summary for one slot (0 for an invalid or free slot). */

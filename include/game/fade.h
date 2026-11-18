@@ -3,9 +3,9 @@
  *
  * Original work for this project (docs/game-structs.md).
  *
- * Screen fade overlay (src/game/fade.c, 0x80094AD8-0x80094F68): two
+ * Screen fade overlay (src/game/fade.c, 0x80094AD8-0x80094F68). It has two
  * independent fade layers (slot 0 and slot 1) that tint the whole HUD screen
- * with a colour whose alpha ramps up or down over a number of frames. The
+ * with a colour. The colour's alpha ramps up or down over a number of frames. The
  * 2D pass draws them last (fade_draw, from main()); the scene switcher
  * arms them (fade_start) and polls them (fade_is_active, fade_frames_left).
  */
@@ -20,9 +20,9 @@
 
 /*
  * One fade layer, 0xC bytes, two of them at 0x801BA990 (g_fade). The overlay
- * colour is `color` with its alpha scaled by the progress: `cur` counts from 0
+ * colour is `color` with its alpha scaled by the progress. `cur` counts from 0
  * up to `max`, advancing by `speed` per tick (0 = the retrace count of the
- * previous frame, sys_frame_retraces_get), and the alpha that is drawn is
+ * previous frame, sys_frame_retraces_get). The alpha that is drawn is
  *   mode == 0:  color.a * (max - cur) / max   (fade in: the cover clears)
  *   mode != 0:  color.a * cur / max           (fade out: the screen is covered)
  * Slot 0 is the scene switcher's fade out (mode 1), slot 1 its fade in

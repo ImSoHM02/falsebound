@@ -5,9 +5,10 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * The static stage and arena tables (.rodata, src/game/card_tables.c): which
- * models make up the scenery of a stage or a battle arena, the light and fog
- * presets of its three stories, and for arenas the battle camera paths.
+ * The static stage and arena tables (.rodata, src/game/card_tables.c). They say
+ * which models make up the scenery of a stage or a battle arena, and give the
+ * light and fog presets of its three stories, and for arenas the battle camera
+ * paths.
  *
  * These records are pointer-free, read-only data that is linked into the game
  * (not a file or memory card image): the typed definitions in card_tables.c
@@ -48,8 +49,8 @@ typedef struct ModelPlacement {
     /*
      * Console-only view of the two flag bytes as one big-endian u16 with bit-fields (MSB first). battle_build_arena
      * reads the fog bits with one halfword load across both bytes, which only a u16 bit-field gives. Same bytes as
-     * flags_e/flags_f: the card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two byte
-     * members (bit-field order differs on x64; the port and its data readers use the byte names).
+     * flags_e/flags_f: the card_tables.c initialisers give the u16 through PLACE_FLAGS. The PC build keeps the two
+     * byte members. Bit-field order differs on x64; the port and its data readers use the byte names.
      */
     union {
         /* 0x0E */ u16 flags_ef; /* both bytes, flags_e high (initialisers) */
@@ -84,9 +85,9 @@ GAME_STATIC_ASSERT(assert_sizeof_ModelPlacement, sizeof(ModelPlacement) == 0x1C)
 #endif
 
 /*
- * One light of a story, 0x38 bytes: the high nibble of flags is the light type of light_remove..light_set_spot_attn
- * (0 none, 1 ambient, 2 infinite, 3 point, 4 point with attenuation, 5 spot, 6 spot with attenuation; light.h),
- * bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10, bit 3 -> 0x8000 of the creator's flags.
+ * One light of a story, 0x38 bytes. The high nibble of flags is the light type of light_remove..light_set_spot_attn:
+ * 0 none, 1 ambient, 2 infinite, 3 point, 4 point with attenuation, 5 spot, 6 spot with attenuation (light.h).
+ * The low bits map to the creator's flags: bit 0 -> 4, bit 1 -> 8, bit 2 -> 0x10, bit 3 -> 0x8000.
  */
 typedef struct SceneLight {
 #ifdef SCENE_DEF_BITFIELD_VIEW
@@ -147,10 +148,11 @@ GAME_STATIC_ASSERT(assert_sizeof_StageDef, sizeof(StageDef) == 0x7A0);
 
 /*
  * Behind the 27 stage records the table holds three more records of 0x750 bytes (0x15F0 bytes, up to the monster table
- * at 0x80175540) with the same shape but 24 byte placements: every placement is the unused default (MODEL_ID_NONE,
- * flags 7, -1, -1) and every environment is empty. stage_def_get accepts ids up to 29, so ids 27 to 29 land inside this
- * block with the StageDef stride (27 at the start of blank[0], 28 at blank[1] + 0x50, 29 at blank[2] + 0xA0) and are
- * read with the StageDef layout. Nothing reads the block by its own layout (handbook 4.6, "The empty ids").
+ * at 0x80175540). They have the same shape but 24 byte placements. Every placement is the unused default
+ * (MODEL_ID_NONE, flags 7, -1, -1) and every environment is empty. stage_def_get accepts ids up to 29. So ids 27 to 29
+ * land inside this block with the StageDef stride (27 at the start of blank[0], 28 at blank[1] + 0x50, 29 at blank[2]
+ * + 0xA0), and are read with the StageDef layout. Nothing reads the block by its own layout (handbook 4.6, "The empty
+ * ids").
  */
 typedef struct BlankPlacement {
     /* 0x00 */ u16 model_id;

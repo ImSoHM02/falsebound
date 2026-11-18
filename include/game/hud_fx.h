@@ -50,7 +50,7 @@ typedef struct HudParticle {
 
 /*
  * A particle emitter: count sprites of one texture rectangle, drawn as screen-facing quads of size
- * (sx, sy) * 0.1 that grow with age when bit 27 of flags is set (hud_draw_sparks).
+ * (sx, sy) * 0.1. They grow with age when bit 27 of flags is set (hud_draw_sparks).
  */
 typedef struct HudSparks {
     /* 0x00 */ u32 flags;          /* bit 28: rotate the particles once by rot, bit 29: frozen, bit 27: grow */
@@ -128,9 +128,9 @@ typedef struct HudLineStrip {
 } HudLineStrip; /* size 0x190 */
 
 /*
- * A rectangle outline made of a HudTrail through five corner points
- * (hud_frame_init builds it, hud_frame_draw moves it and draws the trail). x, y, w, h are the pixel
- * position (centre-origin x, y) as floats, and the original integers are kept twice.
+ * A rectangle outline made of a HudTrail through five corner points. hud_frame_init builds it, hud_frame_draw moves
+ * it and draws the trail. x, y, w, h are the pixel position (centre-origin x, y) as floats. The original integers
+ * are kept twice.
  */
 typedef struct HudFrame {
     /* 0x00 */ u32 flags;

@@ -1,9 +1,9 @@
 /*
- * Card, monster, item and spell data: the range-checked accessors of the static
- * tables (monsters, marshals, skill/item cards, experience, growth, missions)
- * and of the GameData progress state (ranking, skill cards, rosters, marshal
- * records, formations, army slots) plus the routines that set up the player's
- * and the opponents' armies. Types are in game/card_data.h.
+ * Card, monster, item and spell data. The unit has the range-checked accessors
+ * of the static tables (monsters, marshals, skill/item cards, experience,
+ * growth, missions) and of the GameData progress state (ranking, skill cards,
+ * rosters, marshal records, formations, army slots). It also has the routines
+ * that set up the player's and the opponents' armies. Types are in game/card_data.h.
  */
 #include <game/card_data.h>
 #include <stdlib.h>

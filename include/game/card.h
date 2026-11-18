@@ -75,9 +75,9 @@ int port_mon_art(int id);
 /* The basic-attack effect module of monster `id` (retail ids: the id itself unless a mod chose another; new monsters:
    their donor's). */
 int port_mon_fx_b(int id);
-/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under) whose card number
- * gave the table index `index` of monster_from_card_number: retail ids the index, MONSTER_NONE the blank picture 0xBB,
- * a new monster with a picture of its own its record after the blank one; -1 for none. */
+/* The record of Texture/PICTURE.MRG for picture `sub` (the monster id the asset is registered under). `index` is the
+ * table index of monster_from_card_number that its card number gave. Retail ids give the index, MONSTER_NONE the
+ * blank picture 0xBB, and a new monster with a picture of its own its record after the blank one; -1 for none. */
 int port_mon_picture(int sub, int index);
 /* A new monster `index` with a model of its own: writes the path of its model file into `name` and returns 1; 0 for
    every other id. */
@@ -94,8 +94,8 @@ static inline int mon_flag(int id, int flag)
 #define MON_MSG(id, msg) port_mon_msg((id), (msg))
 #define MON_ART(id) port_mon_art(id)
 #define MON_FX_B(id) port_mon_fx_b(id)
-/* every id up to ROSTER_CAP, skipping the ones that are not roster monsters (the model-only ids 0xB1..0xBA, whose
- * aliases 0xB4..0xB6 would reach the roster records of 0xA1..0xA3, and the new ids no mod defines) */
+/* every id up to ROSTER_CAP, skipping the ones that are not roster monsters. Those are the model-only ids 0xB1..0xBA
+ * (whose aliases 0xB4..0xB6 would reach the roster records of 0xA1..0xA3) and the new ids no mod defines */
 #define MON_FOR_ROSTER(i) for ((i) = 0; (i) < ROSTER_CAP; (i)++) if (!MON_IS_ROSTER(i)) {} else
 #endif
 
@@ -121,9 +121,9 @@ typedef u8 AssetSub;
 #else
 typedef u16 MonId;
 typedef u16 AssetSub;
-/* The operand byte, or for the escape value 0xBA (a model-only id no script uses) the big-endian halfword the command
- * keeps in bytes it does not read (opcode 36: bytes 4..5; opcode 41: bytes 22..23, 24..25, 26..27 for the operands at
- * 7, 12, 17). */
+/* The operand byte. For the escape value 0xBA (a model-only id no script uses) it is the big-endian halfword the
+ * command keeps in bytes it does not read: opcode 36 bytes 4..5; opcode 41 bytes 22..23, 24..25, 26..27 for the
+ * operands at 7, 12, 17. */
 int port_script_mon(const void* cmd, int off, int byte);
 #define MON_SCRIPT_ID(cmd, off, byte) port_script_mon((cmd), (off), (byte))
 #define MON_SCRIPT_NONE 0xFF /* the script file's own "none" byte */
@@ -187,18 +187,18 @@ typedef struct MonsterDef {
     } fxm;                        /* two views of one halfword; the table is written through w, the first member. On the
                                      console (bit-fields from the top of a big-endian halfword) b.fx_arg is the low
                                      nibble of the second byte = unkC_lo. With bit-fields allocated from the bottom
-                                     (clang, gcc, MSVC) it lands on the same bits, so both views read the same values on
-                                     either platform. unkD_hi is the low nibble of fx_module on the console and bits
-                                     8..11 of it on a little-endian host: nothing reads it. */
+                                     (clang, gcc, MSVC) it lands on the same bits. So both views read the same values
+                                     on either platform. unkD_hi is the low nibble of fx_module on the console and
+                                     bits 8..11 of it on a little-endian host: nothing reads it. */
     /* 0x0E */ u16 base_hp;       /* initial MonsterRoster.hp */
     /* 0x10 */ u16 base_atk;      /* initial MonsterRoster.atk */
     /* 0x12 */ u16 base_def;      /* initial MonsterRoster.def */
     /* 0x14 */ u16 size_x;        /* model size in tenths of a unit (monster_get_size divides by 10): width */
     /* 0x16 */ u16 size_y;        /* height */
     /* 0x18 */ u16 size_z;        /* depth */
-    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames (battle_mon_lunge turns the
-                                      position of the model's current frame in a window into how far the monster has
-                                      moved, the second window counts back) */
+    /* 0x1A */ u16 anim_win[2][2]; /* battle: two windows {first, last} of animation frames. battle_mon_lunge turns
+                                      the position of the model's current frame in a window into how far the monster
+                                      has moved; the second window counts back */
     /* 0x22 */ struct MonsterDefPas { /* tagged: battle.c reads it through a `const struct MonsterDefPas*` */
         u8 req_level;             /* 0x22: passive ability is active once the monster has reached this level, 0 = none
                                      (battle_fx_attack_basic) */
@@ -233,8 +233,8 @@ GAME_STATIC_ASSERT(assert_MonsterDef_trait, GAME_OFFSETOF(MonsterDef, trait) == 
 
 /*
  * One entry of the monster level-up table (12 growth classes x 20 level groups of 5 levels, 0x801782A0, 0x4B0
- * bytes): per level reached in the group, atk and def grow by a random value in [min, max], hp by hp + a random
- * value in [min, max], and every 5th level energy by energy (roster_grow).
+ * bytes). Per level reached in the group, atk and def grow by a random value in [min, max]. hp grows by hp + a
+ * random value in [min, max], and every 5th level energy grows by energy (roster_grow).
  */
 typedef struct GrowthRec {
     /* 0x00 */ u8 min;

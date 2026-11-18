@@ -85,10 +85,10 @@
 #define MAPBIT_UNIT_ANIMS 31
 
 /*
- * Map mode (MapScene.mode, +0x14). 0 is normal play; 3 is set when the map is
- * entered (map_enter) and again after some script commands, 4 by script
- * opcode 39 (end of mission), 9 while an engagement is staged before the
- * battle (map_unit_arrive, map_engage_step), 0x3E7 for the debug start. In 3, 4, 9 and
+ * Map mode (MapScene.mode, +0x14). 0 is normal play. 3 is set when the map is
+ * entered (map_enter) and again after some script commands. 4 is set by script
+ * opcode 39 (end of mission). 9 is set while an engagement is staged before the
+ * battle (map_unit_arrive, map_engage_step). 0x3E7 is the debug start. In 3, 4, 9 and
  * 0x3E7 the interactive AI/camera/HUD updates of map_update are skipped.
  * Modes 1 and 2 are set by map_input: Z opens the unit list, A or Y on a base
  * opens the base menu.
@@ -164,9 +164,9 @@ GAME_STATIC_ASSERT(assert_sizeof_MapStageNode, sizeof(MapStageNode) == 0x10);
 
 /*
  * A base ("node": town, fort or camp), the 0x34 byte record built by
- * map_build_bases for each of the 8 bases of the mission: geometry comes from the
- * static stage table at 0x80181540 (25 stages x 8 x 0x10 bytes in .data), the
- * rest from the mission script (.lsc) node records (0x11 bytes each, starting
+ * map_build_bases for each of the 8 bases of the mission. Geometry comes from the
+ * static stage table at 0x80181540 (25 stages x 8 x 0x10 bytes in .data). The
+ * rest comes from the mission script (.lsc) node records (0x11 bytes each, starting
  * at script offset 0x11). MapUnit.data points here for the bases of group 2.
  */
 typedef struct MapNode {
@@ -214,8 +214,8 @@ GAME_STATIC_ASSERT(assert_MapNode_value, GAME_OFFSETOF(MapNode, value) == 0x22);
 GAME_STATIC_ASSERT(assert_MapNode_shop, GAME_OFFSETOF(MapNode, shop) == 0x26);
 
 /* The base records (the object at 0x801958A8, 0x1A0 bytes; MapScene + 0x7628). The 0x2E4 bytes behind it up to the
- * camera are the time-of-day environment below (five objects; the compiled code reaches them as g_map + offset, so the
- * original had them as separate objects of the unit). */
+ * camera are the time-of-day environment below (five objects). The compiled code reaches them as g_map + offset, so the
+ * original had them as separate objects of the unit. */
 typedef struct MapNodes {
     MapNode node[MAP_NODE_COUNT];
 } MapNodes;
@@ -293,8 +293,8 @@ GAME_STATIC_ASSERT(assert_sizeof_MapLightState, sizeof(MapLightState) == 0x58);
  * 24 of them at 0x80190DA8 (3 groups of 8, MAP_GROUP_STRIDE apart).
  * The position block (+0x24..+0x64) is shared by both kinds. +0x68..+0x30F is
  * drawing state: three HudXform records (ground ring, spark emitter, dust and
- * marker point), the ring's HudLineStrip and the projected screen point
- * (every byte is mapped in docs/game-structs.md).
+ * marker point), the ring's HudLineStrip and the projected screen point.
+ * Every byte is mapped in docs/game-structs.md.
  */
 typedef struct MapUnit {
     /* 0x000 */ u32 flags;         /* bit 0: out on the map (clear while garrisoned in a base), bit 1: has a target
@@ -354,9 +354,9 @@ typedef struct MapUnit {
     /* 0x0C4 */ u8 ring_blend;
     /* 0x0C5 */ u8 ring_width;     /* 0x24 at init */
     /* 0x0C6 */ u8 ring_pad[2];    /* HudLineStrip.padA, never accessed */
-    /* 0x0C8 */ GXColor ring_color;   /* colour of the ground ring (RGBA 10 80 10 20, 80 10 10 20, 80 60 10 20) by side
-                                         (bases: by owner), map_rings_init; a GXColor like MapPointer.ring_color: the
-                                         stores are struct copies, address before value (map_engage_step,
+    /* 0x0C8 */ GXColor ring_color;   /* colour of the ground ring by side (bases: by owner), map_rings_init: RGBA
+                                         10 80 10 20, 80 10 10 20, 80 60 10 20. A GXColor like MapPointer.ring_color:
+                                         the stores are struct copies, address before value (map_engage_step,
                                          map_unit_arrive) */
     /* 0x0CC */ Vec ring[32];     /* the ring of 32 points around the unit, radius ring_radius */
     /* 0x24C */ f32 ring_radius;  /* MapUnit.radius at init */
@@ -367,11 +367,11 @@ typedef struct MapUnit {
     /* 0x2A8 */ u8 pad2A8[3];      /* never accessed */
     /* 0x2AB */ u8 spark_alpha;    /* alpha of the spark emitter of this unit, stepped toward 0x20/0x80
                                       (map_fx_update) */
-    /* 0x2AC */ HudXform dust_xf;  /* transform of the dust billboards (units only): scale grows toward 3.0 in steps of
-                                    * 0.2 after the unit stops (flag bit 1 clear; held at 0.2 while it has a target,
-                                    * map_fx_update). Rot stays 0; pos is the model centre (model_get_center), the point
-                                    * the HUD markers and the camera cycle use (map_draw_marker, cam_track). Its matrix
-                                    * is the view of hud_draw_billboards */
+    /* 0x2AC */ HudXform dust_xf;  /* transform of the dust billboards (units only). After the unit stops (flag bit 1
+                                    * clear), scale grows toward 3.0 in steps of 0.2; it is held at 0.2 while the unit
+                                    * has a target (map_fx_update). Rot stays 0; pos is the model centre
+                                    * (model_get_center), the point the HUD markers and the camera cycle use
+                                    * (map_draw_marker, cam_track). Its matrix is the view of hud_draw_billboards */
     /* 0x300 */ u8 pad300[3];      /* never accessed */
     /* 0x303 */ u8 dust_alpha;     /* held at 0x30 while the unit has a target; after it stops the dust puff is drawn
                                       and fades by 2 a frame */
@@ -424,7 +424,7 @@ GAME_STATIC_ASSERT(assert_sizeof_MapCamera, sizeof(MapCamera) == 0x84);
 
 /*
  * Input snapshot of pad 0 taken by the map input code (map_input), a separate 0x10 byte object right behind the
- * camera (0x80195DB0): the compiled code reaches it as its own object (g_map + 0x7B30), not as a camera field.
+ * camera (0x80195DB0). The compiled code reaches it as its own object (g_map + 0x7B30), not as a camera field.
  */
 typedef struct MapPadSnap {
     /* 0x00 */ u8 unk0[8];
@@ -439,7 +439,7 @@ typedef struct MapPadSnap {
 GAME_STATIC_ASSERT(assert_sizeof_MapPadSnap, sizeof(MapPadSnap) == 0x10);
 
 /*
- * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74): three spark
+ * The effect emitters at the end of the map state (MapScene.fx, 0x1248..0x2A74). There are three spark
  * emitters (one per terrain kind, each followed by its particles) and the dust billboards of the
  * units. Initialised by map_spark_a_init, map_spark_b_init, map_spark_c_init and map_dust_init, advanced and drawn
  * by map_fx_update. The emitter structures are the HUD ones of hud_fx.h.
@@ -459,8 +459,8 @@ GAME_STATIC_ASSERT(assert_MapEffects_dust, GAME_OFFSETOF(MapEffects, dust) == 0x
 GAME_STATIC_ASSERT(assert_MapEffects_dust_rots, GAME_OFFSETOF(MapEffects, dust_rots) == 0x2774 - 0x1248);
 
 /*
- * The pointer of the map screen, 0x2B0 bytes at MapScene + 0x300: a point on the ground moved with the stick,
- * its ring effect and the target a unit is sent to. Only the fields with evidence are named; the offsets in the
+ * The pointer of the map screen, 0x2B0 bytes at MapScene + 0x300. It is a point on the ground moved with the stick,
+ * with its ring effect and the target a unit is sent to. Only the fields with evidence are named; the offsets in the
  * comments are MapScene offsets.
  */
 typedef struct MapCursor {
@@ -847,8 +847,8 @@ typedef struct ScriptPlacement {
 #define SCRIPT_FETCH_MARKER 0x4C6B  /* a block marker (kind 0x4C) */
 #define SCRIPT_FETCH_SKIP (-1)      /* a skip record (kind 0xFF) */
 
-/* One script command, 0x10 bytes: kind 0 = command with opcode in `op`, 0x4C = block marker (the u16 at +2 is the
-   script mode; map_script_fetch returns SCRIPT_FETCH_MARKER), 0xFF = skip record that ends a section
+/* One script command, 0x10 bytes. kind 0 = command with opcode in `op`. 0x4C = block marker: the u16 at +2 is the
+   script mode, and map_script_fetch returns SCRIPT_FETCH_MARKER. 0xFF = skip record that ends a section
    (SCRIPT_FETCH_SKIP). Any other kind acts as opcode 0. */
 typedef struct ScriptCmd {
     /* 0x00 */ u8 kind;
@@ -877,8 +877,8 @@ GAME_STATIC_ASSERT(assert_MissionScript_cmd, GAME_OFFSETOF(MissionScript, cmd) =
 GAME_STATIC_ASSERT(assert_sizeof_MissionScript, sizeof(MissionScript) == 0x4130);
 
 /*
- * Script execution context, at 0x80195F7C while the map scene runs (it
- * overlays the lower part of the hub scene state, hub_get_script returns it).
+ * Script execution context, at 0x80195F7C while the map scene runs. It
+ * overlays the lower part of the hub scene state; hub_get_script returns it.
  * map_script_fetch fetches the opcode of the command at `pc`.
  */
 typedef struct MapScriptCtx {

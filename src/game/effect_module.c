@@ -1,6 +1,6 @@
 /*
  * Loader and slot manager for the effect modules (types and the API are in
- * game/effect_module.h): reads a relocatable module out of effect/*_MODULE.MRG
+ * game/effect_module.h). It reads a relocatable module out of effect/*_MODULE.MRG
  * with the DVD loader, OSLinks it, and runs effects out of it.
  */
 #include <dolphin/os.h>
@@ -459,9 +459,9 @@ int effect_module_load(int kind, int id, int priority, int force)
 }
 
 /*
- * Placeholder for a function the linker stripped: the original unit's .rodata has the string "%sduel2.str" between the
+ * Placeholder for a function the linker stripped. The original unit's .rodata has the string "%sduel2.str" between the
  * strings of effect_module_load and effect_module_set_dir. Nothing in main.dol uses it and the file is not on the disc
- * (a development-time loose file name built like the loose-file path above), so the string needs a first user here to
+ * (a development-time loose file name built like the loose-file path above). So the string needs a first user here to
  * be placed. Matching shape: docs/hard-functions.md, effect_module_dead_str.
  */
 int effect_module_dead_str(char* buf)

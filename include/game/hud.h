@@ -6,10 +6,10 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * HUD helper library of region A (src/game/hud.c,
- * 0x80026718-0x8002D674): sprite, window and text-box drawing, the status
- * windows of the map scene (monster and marshal pages), line/trail widgets,
- * step-toward-limit counters, small vector helpers, the script arena
- * accessors and TestBit. Most of it is called from the map scene
+ * 0x80026718-0x8002D674). It has sprite, window and text-box drawing, the
+ * status windows of the map scene (monster and marshal pages) and line/trail
+ * widgets. It also has step-toward-limit counters, small vector helpers, the
+ * script arena accessors and TestBit. Most of it is called from the map scene
  * (map.c), the hub (hub.c) and region D (save.c).
  *
  * All coordinates are the virtual 640 x 480 screen of the HUD camera
@@ -49,8 +49,8 @@ typedef struct HudVtx {
 
 /*
  * Textured quad of four vertices as the HUD builds it on the stack (flags low
- * nibble 6, vtx_prog 0xD9D9D9DB): header, one colour, four (uv, position)
- * vertices, then the 0xC byte texture block that prim_set_tex fills in.
+ * nibble 6, vtx_prog 0xD9D9D9DB). It holds the header, one colour, four (uv,
+ * position) vertices, then the 0xC byte texture block that prim_set_tex fills in.
  */
 typedef struct HudQuad4 {
     /* 0x00 */ u32 tag : 8;     /* 0x70 */
@@ -185,8 +185,8 @@ GAME_STATIC_ASSERT(assert_sizeof_HudQuadCT, sizeof(HudQuadCT) == 0x78);
 
 /*
  * An ArmySlot seen from the start of monster i (ArmySlot + i * sizeof(ArmySlotMonster)): the status pages index the
- * three monsters this way. ArmySlot and ArmySlotMonster hold pointers, so on x64 the stride is 0x2C and m sits at 0x18,
- * never at a literal 0x24 / 0x10 (the GameCube values, which is what the sizes below give there).
+ * three monsters this way. ArmySlot and ArmySlotMonster hold pointers, so on x64 the stride is 0x2C and m sits at 0x18.
+ * It is never at a literal 0x24 / 0x10 (the GameCube values, which is what the sizes below give there).
  */
 typedef struct HudMonView {
     /* 0x00 */ u8 pad0[GAME_OFFSETOF(ArmySlot, monster)];

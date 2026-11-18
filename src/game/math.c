@@ -5,8 +5,8 @@
 
 /*
  * The game calls these libm functions through plain externs. <math.h> would
- * pull in an inline sqrtf (math_ppc.h) that is C++-mangled, which the original
- * does not have, so they are declared here.
+ * pull in an inline sqrtf (math_ppc.h) that is C++-mangled. The original
+ * does not have it, so they are declared here.
  */
 float sinf(float x);
 float cosf(float x);
@@ -40,10 +40,10 @@ extern inline float sqrtf(float x)
 /*
  * Not referenced by the retail binary (the linker dropped them). The unit's .rodata starts
  * with a zeroed 0x30-byte aggregate and the literals 0.0, the signed int-to-float constant,
- * 320, 10, 633, 0.1, 16383.999 and the unsigned int-to-float constant before any of the
- * functions below loads a literal, so the original file had unreferenced code in front of
- * them. These placeholders only recreate those literals in that order (the conversion constants
- * of a function come after its other literals, hence two functions).
+ * 320, 10, 633, 0.1, 16383.999 and the unsigned int-to-float constant. They come before any of
+ * the functions below loads a literal, so the original file had unreferenced code in front of
+ * them. These placeholders only recreate those literals in that order. There are two functions
+ * because the conversion constants of a function come after its other literals.
  * Matching shape: docs/hard-functions.md, math_dead_a.
  */
 f32 math_dead_a(int n, Mtx out)

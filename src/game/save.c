@@ -1,8 +1,9 @@
 /*
- * Memory card save and load: the message window (save_msg_draw), the file image
- * (checksum, write, read), one helper per CARD API call that the three menu
- * flows (save save_flow_save, load save_flow_load, card check save_flow_check) drive, and
- * the work context set-up. Types and the file layout are in game/save.h.
+ * Memory card save and load: the message window (save_msg_draw) and the file
+ * image (checksum, write, read). There is one helper per CARD API call. The three
+ * menu flows drive them: save save_flow_save, load save_flow_load, card check
+ * save_flow_check. The unit also sets up the work context. Types and the file
+ * layout are in game/save.h.
  */
 #include <dolphin/card.h>
 #include <dolphin/gx/GXStruct.h>

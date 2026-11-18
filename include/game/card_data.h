@@ -6,11 +6,11 @@
  * is reproduced here, only layouts, offsets and field meanings.
  *
  * Card, monster, item and spell data accessors (src/game/card_data.c,
- * 0x800A4F74-0x800A8684): the static tables in .rodata (monsters, marshals,
- * skill/item cards, experience and growth tables, missions, stages, arenas),
- * the GameData progress state in .bss (0x801BCA80) and the functions that read
- * and write it. Every accessor is range-checked and returns NULL, 0 or -1 for
- * an index that is out of range.
+ * 0x800A4F74-0x800A8684). The unit holds the static tables in .rodata (monsters,
+ * marshals, skill/item cards, experience and growth tables, missions, stages,
+ * arenas), the GameData progress state in .bss (0x801BCA80) and the functions
+ * that read and write it. Every accessor is range-checked and returns NULL, 0
+ * or -1 for an index that is out of range.
  */
 #ifndef GAME_CARD_DATA_H
 #define GAME_CARD_DATA_H

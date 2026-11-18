@@ -60,7 +60,7 @@ typedef struct SceneCamera {
 
 /*
  * One light set of the archive: the light descriptions (a chain) and an animation list. Archive-resident (DAT_*
- * annotations); nothing in the game reads it, the PC build's archive loader converts it for completeness. 83 of the
+ * annotations). Nothing in the game reads it; the PC build's archive loader converts it for completeness. 83 of the
  * 1,277 light sets on the disc have an animation list, whose type has not been worked out. No code reads the light sets
  * at all (every light is built in RAM; handbook 2.5).
  */
@@ -166,9 +166,9 @@ typedef struct ModelSlot {
     /*
      * Flag bits 0x210..0x213 (roles recovered from the functions that set and test them; names of bits never used keep
      * their byte and mask). The first declared member takes the most significant bits (CodeWarrior). The halfword at
-     * 0x210 is one u16 bit field group: CodeWarrior narrows the access of a field that sits inside one byte to a byte
-     * access (blend_a, loading, ...) and uses a halfword access only for blend_b_cur, which straddles the two bytes. u8
-     * fields after a u16 field would start a new storage unit at 0x212, which is what the byte group below relies on.
+     * 0x210 is one u16 bit field group. CodeWarrior narrows the access of a field that sits inside one byte to a byte
+     * access (blend_a, loading, ...). It uses a halfword access only for blend_b_cur, which straddles the two bytes. u8
+     * fields after a u16 field would start a new storage unit at 0x212; the byte group below relies on that.
      */
     /* 0x210 */ u16 blend_a : 3;        /* mode set by model_set_color_a (0..3) */
                 u16 blend_b : 3;        /* mode set by model_set_color_b (0..4) */
@@ -246,9 +246,9 @@ GAME_STATIC_ASSERT(assert_ModelAux_center, GAME_OFFSETOF(ModelAux, center) == 0x
 GAME_STATIC_ASSERT(assert_ModelAux_slot, GAME_OFFSETOF(ModelAux, slot) == 0x88);
 
 /*
- * A queued draw request (model_draw_request builds one on its stack, model_draw_queue copies
- * it into a game_alloc block and queues it as a type-8 GfxCmd, model_draw_queued_cb
- * replays it through model_draw and frees it). It holds everything
+ * A queued draw request. model_draw_request builds one on its stack. model_draw_queue copies
+ * it into a game_alloc block and queues it as a type-8 GfxCmd. model_draw_queued_cb
+ * replays it through model_draw and frees it. It holds everything
  * model_draw takes; the has_* bits say which optional argument was given.
  */
 typedef struct ModelDrawReq {
@@ -287,9 +287,9 @@ extern ModelSlot* g_model_slots[MODEL_SLOT_COUNT];
 /*
  * Camera slot, 0x6C bytes, two of them at 0x801BA8B4: [0] the 3D scene camera
  * (frustum projection), [1] the orthographic HUD camera. The first 0x40 bytes
- * are a private copy of an HSD_CObjDesc (built from a const template in
- * .rodata by cam_init_3d_slot for [0] and cam_init_hud_slot for [1]), followed by the eye
- * and interest WObj descriptors that the copy points to (+0x18 and +0x1C).
+ * are a private copy of an HSD_CObjDesc. It is built from a const template in
+ * .rodata by cam_init_3d_slot for [0] and cam_init_hud_slot for [1]. The eye
+ * and interest WObj descriptors that the copy points to follow it (+0x18 and +0x1C).
  * cam_select(n) selects slot n and makes its camera current (returns 0 if none).
  */
 typedef struct CamSlot {

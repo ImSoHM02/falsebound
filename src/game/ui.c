@@ -3,7 +3,7 @@
  * icon sprites and icon-font text, window frames, palette helpers), see
  * ui.h.
  *
- * The functions are written in descending address order: the unit is built
+ * The functions are written in descending address order. The unit is built
  * with -inline off,deferred, which emits functions in reverse source order and
  * creates the local aggregate templates in source order (docs/matching-notes.md).
  */
@@ -50,9 +50,9 @@ void ui_draw_frame(int style, f32 x, f32 y, f32 w, f32 h, GXColor* color);
 
 /*
  * Palette entries (RGB5A3 halfwords) inside a TPL's palette data. On the console a halfword store is the data's own
- * byte order. The PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer, so these
- * four functions store and read the entries as big-endian halfwords there (the console expansion is the plain store and
- * load).
+ * byte order. The PC build keeps texel and palette data in the disc's big-endian byte order for its GX layer. So
+ * there these four functions store and read the entries as big-endian halfwords (the console expansion is the plain
+ * store and load).
  */
 #ifdef TARGET_PC
 #define PAL_ENTRY(v) ((u16) (((u16) (v) >> 8) | ((u16) (v) << 8)))

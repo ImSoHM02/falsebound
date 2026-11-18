@@ -9,7 +9,7 @@
  *
  *  - The assert line numbers of this game's HSD revision are two lower than
  *    Melee's for the accessors below (HSD_ASSERT stores the line explicitly
- *    under MUST_MATCH), so the three used so far are redefined here.
+ *    under MUST_MATCH). So the three used so far are redefined here.
  *  - HSD_JObjSetupMatrix and HSD_JObjMtxIsDirty are ordinary functions of the HSD
  *    library; jobj.h only defines inline copies of them for the HSD units, which
  *    would be emitted into the game unit. They are renamed and declared extern.

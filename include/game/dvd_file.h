@@ -7,8 +7,8 @@
  *
  * The asynchronous file loader (src/game/dvd_file.c, 0x80091BF4-0x80092A08).
  * Callers queue a read request (dvd_request_queue / dvd_request_queue_simple). A detached loader
- * thread (priority 8) picks the request with the highest priority value,
- * opens the file with DVDFastOpen, allocates a destination buffer when the
+ * thread (priority 8) picks the request with the highest priority value and
+ * opens the file with DVDFastOpen. It allocates a destination buffer when the
  * caller gave none and reads it with DVDReadAsyncPrio. The request's callback
  * runs from the DVD read callback (the thread's own context is not used for
  * the completion). Main resumes the thread once per frame (dvd_loader_tick).
@@ -21,17 +21,20 @@
 #include <dolphin/types.h>
 
 /*
- * Request ids: the top nibble is a category (dvd_any_pending polls categories 0 to
- * 5; category 5 is the movie stream and gets DVD priority 0 instead of 2), the
- * rest identifies the user. Seen in callers: 0 model.c (the id is the model
- * slot index, 0 to 0x27), 1 effect REL modules (effect_module.c), 2 sound
- * files (sound_if.c), 3 asset_path.c, 4 whole files (the hub's and map's stage
- * files and scripts, save.c's icons), 5 THP (thp.c). A negative key
- * is a wildcard in dvd_group_find and dvd_request_find.
+ * Request ids: the top nibble is a category, the rest identifies the user.
+ * dvd_any_pending polls categories 0 to 5. Category 5 is the movie stream and
+ * gets DVD priority 0 instead of 2. Seen in callers:
+ *   0 model.c (the id is the model slot index, 0 to 0x27)
+ *   1 effect REL modules (effect_module.c)
+ *   2 sound files (sound_if.c)
+ *   3 asset_path.c
+ *   4 whole files (the hub's and map's stage files and scripts, save.c's icons)
+ *   5 THP (thp.c)
+ * A negative key is a wildcard in dvd_group_find and dvd_request_find.
  *
- * model.c also drains the queue synchronously: with the loader paused
- * (dvd_loader_pause(1)) and interrupts enabled it calls dvd_loader_step in a loop until
- * the model's loading flag clears, relying on the DVD read callback
+ * model.c also drains the queue synchronously. With the loader paused
+ * (dvd_loader_pause(1)) and interrupts enabled, it calls dvd_loader_step in a
+ * loop until the model's loading flag clears. It relies on the DVD read callback
  * (dvd_read_callback) to run from the DVD interrupt in the meantime.
  */
 #define DVD_ID_CATEGORY(id) ((s32)(id) >> 28)

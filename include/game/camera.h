@@ -5,13 +5,13 @@
  * (docs/game-structs.md lists the evidence for every structure). No game data
  * is reproduced here, only layouts, offsets and field meanings.
  *
- * Camera layer (src/game/camera.c): two camera slots wrapping HSD CObjs (slot 0
- * the 3D scene camera, slot 1 the orthographic HUD camera), a stack that saves
- * and restores the current camera and lights, timed camera moves ("effects")
- * and the model-archive camera animation. Slot arguments are 0 or 1; a
- * negative slot means "the camera in use": the HSD current camera while a
- * camera was pushed, else the model camera while one plays, else the slot
- * chosen by cam_select.
+ * Camera layer (src/game/camera.c). It has two camera slots wrapping HSD CObjs
+ * (slot 0 the 3D scene camera, slot 1 the orthographic HUD camera). It also has
+ * a stack that saves and restores the current camera and lights, timed camera
+ * moves ("effects") and the model-archive camera animation. Slot arguments are
+ * 0 or 1. A negative slot means "the camera in use": the HSD current camera
+ * while a camera was pushed, else the model camera while one plays, else the
+ * slot chosen by cam_select.
  */
 #ifndef GAME_CAMERA_H
 #define GAME_CAMERA_H
@@ -38,10 +38,10 @@ typedef enum CamEffectMode {
 
 /*
  * One timed camera move, 0x20 bytes, eight of them at 0x801B9AF4
- * (g_cam_effects). cam_fx_start starts one, cam_fx_update advances all of them
+ * (g_cam_effects). cam_fx_start starts one. cam_fx_update advances all of them
  * once per frame by the number of retraces the previous frame took
- * (sys_frame_retraces_get), eased with the sine table of math_sin (sine ease-out from
- * start to end).
+ * (sys_frame_retraces_get). The move is eased with the sine table of math_sin
+ * (sine ease-out from start to end).
  */
 typedef struct CamEffect {
     /* 0x00 */ u8 active : 1;

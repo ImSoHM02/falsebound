@@ -3,18 +3,21 @@
  *
  * Original work for this project (docs/game-structs.md).
  *
- * Functions of game/scene.c (0x8009C110-0x8009F10C): the scene
+ * Functions of game/scene.c (0x8009C110-0x8009F10C). They are the scene
  * switcher and its per-scene dispatchers, the system flag accessors, the debug
  * menu, the pause and disc error screens and the frame present/wait functions
  * that main() calls every frame. GameSysState (the state these functions read
  * and write, at 0x801BBC70, g_sys) is in game.h.
  *
  * Timing summary (see docs/game-structs.md section 2): one pass of main()'s
- * loop is one frame. scene_update is the logic tick, scene_draw_3d / scene_draw_3d_hudcam
- * draw the 3D layers, scene_draw_hud draws the HUD layer (and, through the map
- * scene's HUD handler, advances the map clock), vi_wait_frame waits for
- * GameSysState.min_retraces vertical retraces and sys_frame_retraces_set records how many
- * actually passed (GameSysState.frame_retraces).
+ * loop is one frame.
+ *   - scene_update is the logic tick.
+ *   - scene_draw_3d / scene_draw_3d_hudcam draw the 3D layers.
+ *   - scene_draw_hud draws the HUD layer (and, through the map scene's HUD
+ *     handler, advances the map clock).
+ *   - vi_wait_frame waits for GameSysState.min_retraces vertical retraces.
+ *   - sys_frame_retraces_set records how many actually passed
+ *     (GameSysState.frame_retraces).
  */
 #ifndef GAME_SCENE_H
 #define GAME_SCENE_H
@@ -22,8 +25,8 @@
 #include <dolphin/types.h>
 
 /*
- * Scene on the stack: which > 0 the scene shown (scene_stack[stack_depth]),
- * which < 0 the scene that the last switch left (prev_scene), 0 the scene being
+ * Scene on the stack. which > 0: the scene shown (scene_stack[stack_depth]).
+ * which < 0: the scene that the last switch left (prev_scene). 0: the scene being
  * updated (cur_scene, SCENE_TRANSITION (-2) while a switch is pending). The
  * result is a sign-extended scene id (declared int: callers do not extend it).
  */
@@ -89,7 +92,7 @@ void pause_overlay_draw(void);
 void disc_error_draw(int disc_status);
 
 /*
- * 0x8009E018: maps the DVD drive state (dvd_drive_status) to a small code:
+ * 0x8009E018: maps the DVD drive state (dvd_drive_status) to a small code.
  * -1 = fine, 0 = fatal, 1 = busy, 2..6 = the different disc error screens
  * (4 = no disk ... see disc_error_draw).
  */
