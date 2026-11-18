@@ -47,9 +47,9 @@ void title_enter(int arg)
         game_memset(s, 0, sizeof(TitleState));
         s->pad14 = 0;
         if (arg % 2 != 0) {
-            s->state = 0;
+            s->state = TITLE_START;
         } else {
-            s->state = 2;
+            s->state = TITLE_FADE_IN;
             snd_play(0x1001);
         }
         s->scroll_a = -1.0f;
@@ -192,8 +192,8 @@ void title_update(void)
             if (movie_get_cur_frame() >= 0xF0 && (trig & PAD_BUTTON_START)) {
                 snd_play(0x1001);
                 s->timer = 0xE6;
-                if (s->state < 3) {
-                    s->state = 3;
+                if (s->state < TITLE_LOGO) {
+                    s->state = TITLE_LOGO;
                 }
                 s->movie_stopping = 1;
             }
@@ -201,32 +201,32 @@ void title_update(void)
         }
     }
     /* START during the logo jumps to the end of the logo animation. */
-    if (s->state >= 2 && s->state <= 3 && (trig & PAD_BUTTON_START) && s->timer < 0xE6) {
+    if (s->state >= TITLE_FADE_IN && s->state <= TITLE_LOGO && (trig & PAD_BUTTON_START) && s->timer < 0xE6) {
         snd_play(0x1001);
         s->timer = 0xE6;
-        s->state = 3;
+        s->state = TITLE_LOGO;
     }
-    if (s->state >= 2) {
+    if (s->state >= TITLE_FADE_IN) {
         title_show_models(1);
     }
     switch (s->state) {
-    case 0:
+    case TITLE_START:
         /* Start the jingle and wait for it. */
         snd_play(0x103D);
-        s->state = 1;
+        s->state = TITLE_WAIT_JINGLE;
         /* fallthrough */
-    case 1:
+    case TITLE_WAIT_JINGLE:
         if (snd_is_done(0x103D) != 0) {
             if (title_movie_ready != 0 && movie_open(0, 0) != 0) {
                 title_demo_running = 0;
                 s->movie_fullscreen = 1;
                 s->movie_playing = 1;
             }
-            s->state = 2;
+            s->state = TITLE_FADE_IN;
             return;
         }
         break;
-    case 2: {
+    case TITLE_FADE_IN: {
         /* Fade the models in. */
         u8 v = s->alpha[0xF];
         int done = 1;
@@ -240,10 +240,10 @@ void title_update(void)
         if (!done) {
             break;
         }
-        s->state = 3;
+        s->state = TITLE_LOGO;
     }
         /* fallthrough */
-    case 3: {
+    case TITLE_LOGO: {
         /* The logo animation. */
         static const TitleKey keys[15] = {
             { 0x00, 0x1E, 0x00, 0x80, 2 }, { 0x1E, 0x64, 0x80, 0x00, 2 }, { 0x14, 0x3C, 0x00, 0x80, 0 }, { 0x64, 0x82, 0x00, 0x80, 3 },
@@ -285,18 +285,18 @@ void title_update(void)
             s->loops = s->loops + 1;
             if (s->loops >= 0xF) {
                 snd_play(0x103E);
-                s->state = 0x15;
+                s->state = TITLE_DEMO;
                 break;
             }
             s->timer = 0x122;
         }
         if (s->timer >= 0x104 && (trig & PAD_BUTTON_START)) {
-            s->state = 4;
+            s->state = TITLE_MENU;
             snd_play(SE_SET);
         }
         break;
     }
-    case 4: {
+    case TITLE_MENU: {
         /* Main menu: NEW GAME or CONTINUE. */
         int i;
         int done;
@@ -342,10 +342,10 @@ void title_update(void)
                     if (s->sel[2] >= 2) {
                         s->sel[2] = 0;
                     }
-                    s->state = 5;
+                    s->state = TITLE_MENU_NEW;
                     break;
                 case 1:
-                    s->state = 6;
+                    s->state = TITLE_CARD_LOAD;
                     break;
                 }
                 snd_play(SE_DECIDE);
@@ -363,7 +363,7 @@ void title_update(void)
         }
         break;
     }
-    case 5: {
+    case TITLE_MENU_NEW: {
         /* Second level of NEW GAME. */
         int done = 1;
 
@@ -393,13 +393,13 @@ void title_update(void)
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
-                s->state = 4;
+                s->state = TITLE_MENU;
                 snd_play(SE_CANCEL);
             } else if (trig & PAD_BUTTON_A) {
                 if (s->sel[1] == 0) {
-                    s->state = 9;
+                    s->state = TITLE_CARD_A;
                 } else {
-                    s->state = 0xD;
+                    s->state = TITLE_STORY_PICK;
                 }
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
@@ -416,18 +416,18 @@ void title_update(void)
         }
         break;
     }
-    case 6:
+    case TITLE_CARD_LOAD:
         /* Open the memory card load screen and wait for its result. */
         card_screen_start(2);
-        s->state = 7;
+        s->state = TITLE_CARD_LOAD_WAIT;
         /* fallthrough */
-    case 7:
+    case TITLE_CARD_LOAD_WAIT:
         switch (card_screen_step()) {
         case 2:
             if (game_get_story_clear() & 4) {
-                s->state = 8;
+                s->state = TITLE_MENU_CONT;
             } else {
-                s->state = 0x13;
+                s->state = TITLE_NO_SAVE;
             }
             break;
         case 4:
@@ -435,14 +435,14 @@ void title_update(void)
             if (s->sel[2] >= 2) {
                 s->sel[2] = 0;
             }
-            s->state = 5;
+            s->state = TITLE_MENU_NEW;
             break;
         case 3:
-            s->state = 4;
+            s->state = TITLE_MENU;
             break;
         }
         break;
-    case 8: {
+    case TITLE_MENU_CONT: {
         /* Second level of CONTINUE. */
         int done = 1;
 
@@ -472,13 +472,13 @@ void title_update(void)
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
-                s->state = 4;
+                s->state = TITLE_MENU;
                 snd_play(SE_CANCEL);
             } else if (trig & PAD_BUTTON_A) {
                 if (s->sel[1] == 0) {
-                    s->state = 0x13;
+                    s->state = TITLE_NO_SAVE;
                 } else {
-                    s->state = 0xE;
+                    s->state = TITLE_PICK;
                 }
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
@@ -495,37 +495,37 @@ void title_update(void)
         }
         break;
     }
-    case 9:
+    case TITLE_CARD_A:
         /* Card check (the NEW GAME check), then wait for its result. */
         card_screen_start(1);
-        s->state = 0xA;
+        s->state = TITLE_CARD_A_WAIT;
         /* fallthrough */
-    case 10:
+    case TITLE_CARD_A_WAIT:
         switch (card_screen_step()) {
         case 2:
-            s->state = 0xE;
+            s->state = TITLE_PICK;
             break;
         case 3:
-            s->state = 5;
+            s->state = TITLE_MENU_NEW;
             break;
         }
         break;
-    case 11:
+    case TITLE_CARD_B:
         /* Save screen in mode 5, then wait for its result. */
         card_screen_start(5);
-        s->state = 0xC;
+        s->state = TITLE_CARD_B_WAIT;
         /* fallthrough */
-    case 12:
+    case TITLE_CARD_B_WAIT:
         switch (card_screen_step()) {
         case 2:
-            s->state = 8;
+            s->state = TITLE_MENU_CONT;
             break;
         case 3:
-            s->state = 0xE;
+            s->state = TITLE_PICK;
             break;
         }
         break;
-    case 13: {
+    case TITLE_STORY_PICK: {
         /* Story and difficulty list. */
         int done = 1;
 
@@ -549,10 +549,10 @@ void title_update(void)
         }
         if (done) {
             if (trig & PAD_BUTTON_B) {
-                s->state = 5;
+                s->state = TITLE_MENU_NEW;
                 snd_play(SE_CANCEL);
             } else if (trig & PAD_BUTTON_A) {
-                s->state = 0xE;
+                s->state = TITLE_PICK;
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_UP_DOWN) {
                 int d = 1;
@@ -567,7 +567,7 @@ void title_update(void)
         }
         break;
     }
-    case 14: {
+    case TITLE_PICK: {
         /* Selection screen of the three title models. */
         int t;
         int done = 1;
@@ -601,15 +601,15 @@ void title_update(void)
             if (trig & PAD_BUTTON_B) {
                 if (s->sel[0] == 0) {
                     if (s->sel[1] == 0) {
-                        s->state = 5;
+                        s->state = TITLE_MENU_NEW;
                     } else {
-                        s->state = 0xD;
+                        s->state = TITLE_STORY_PICK;
                     }
                 } else if (s->sel[1] == 0) {
                     if (game_get_story_clear() & 4) {
-                        s->state = 8;
+                        s->state = TITLE_MENU_CONT;
                     } else {
-                        s->state = 4;
+                        s->state = TITLE_MENU;
                     }
                 } else {
                     if (title_game_backup != NULL) {
@@ -618,18 +618,18 @@ void title_update(void)
                     }
                     if (game_get_story_clear() & 4) {
                         if (title_has_ranking() != 0) {
-                            s->state = 0xB;
+                            s->state = TITLE_CARD_B;
                         } else {
-                            s->state = 8;
+                            s->state = TITLE_MENU_CONT;
                         }
                     } else {
-                        s->state = 4;
+                        s->state = TITLE_MENU;
                     }
                 }
                 snd_play(SE_CANCEL);
             } else if (trig & PAD_BUTTON_A) {
                 s->camera_on = 0;
-                s->state = 0xF;
+                s->state = TITLE_GO;
                 snd_play(SE_DECIDE);
             } else if (rep & PAD_DIR_LEFT_RIGHT) {
                 int d = 1;
@@ -648,7 +648,7 @@ void title_update(void)
         }
         break;
     }
-    case 15: {
+    case TITLE_GO: {
         /* Picked: fade out the screen and the models not picked. */
         int done = 1;
 
@@ -712,10 +712,10 @@ void title_update(void)
             snd_play(SE_UI_0F);
             break;
         }
-        s->state = 0x10;
+        s->state = TITLE_GO_ANIM;
     }
         /* fallthrough */
-    case 16: {
+    case TITLE_GO_ANIM: {
         /* Wait for the picked model's animation, then fade out. */
         int slot = s->sel[2] + 0x11;
         int cur = (int) model_get_frame0(slot);
@@ -724,10 +724,10 @@ void title_update(void)
         if (total > 0 && cur < total) {
             break;
         }
-        s->state = 0x11;
+        s->state = TITLE_GO_FADE;
     }
         /* fallthrough */
-    case 17: {
+    case TITLE_GO_FADE: {
         int done = 1;
 
         if (s->alpha[0x10] < 0xFF) {
@@ -738,14 +738,14 @@ void title_update(void)
         }
         if (done) {
             if (s->sel[1] == 0) {
-                s->state = 0x12;
+                s->state = TITLE_START_GAME;
             } else {
-                s->state = 0x14;
+                s->state = TITLE_START_CARD;
             }
         }
         break;
     }
-    case 18:
+    case TITLE_START_GAME:
         /* New game or next hero: set up the story and go to the hub. */
         dbg_overlay_set(0);
         if (s->sel[0] == 0) {
@@ -759,7 +759,7 @@ void title_update(void)
         scene_request_replace(5, 0);
         snd_play(0x1036);
         break;
-    case 19:
+    case TITLE_NO_SAVE:
         /* Continue a loaded game at the hub, or go back to the pick when it cannot be set up. */
         if (mission_setup_player() != 0) {
             scene_request_replace(5, 0);
@@ -767,10 +767,10 @@ void title_update(void)
         } else {
             s->sel[1] = 0;
             s->sel[2] = game_get_story();
-            s->state = 0xE;
+            s->state = TITLE_PICK;
         }
         break;
-    case 20:
+    case TITLE_START_CARD:
         /* Open the challenge menu (scene 2) at the picked level. */
         dbg_overlay_set(0);
         if (s->sel[0] == 1) {
@@ -790,9 +790,9 @@ void title_update(void)
             dbg_var_set(2, 5);
         }
         scene_request_push(2, 0);
-        s->state = 0xE;
+        s->state = TITLE_PICK;
         break;
-    case 21: {
+    case TITLE_DEMO: {
         /* Attract mode: fade out, then start a random CPU against CPU demo battle, or come back from it. */
         int done = 1;
 
@@ -830,7 +830,7 @@ void title_update(void)
         break;
     }
     }
-    if (s->state >= 2) {
+    if (s->state >= TITLE_FADE_IN) {
         title_start_model_cam();
     }
 }
@@ -1169,7 +1169,7 @@ void title_draw_hud(void)
         }
     }
     /* The memory card screen while one runs. */
-    if (s->state == 7 || s->state == 10 || s->state == 12) {
+    if (s->state == TITLE_CARD_LOAD_WAIT || s->state == TITLE_CARD_A_WAIT || s->state == TITLE_CARD_B_WAIT) {
         card_screen_draw();
     }
 }
