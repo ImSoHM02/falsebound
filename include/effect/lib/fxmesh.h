@@ -305,7 +305,7 @@ typedef struct FxBeamTop {
 } FxBeamTop;
 
 /*
- * Work area of the b032 family's effect (b032, b034, b092, b170, b171; src/effect/lib/scr): built by the init,
+ * Work area of the b032 family's effect (b032, b034, b092, b170, b171; src/effect/lib/screen_mesh): built by the init,
  * advanced by fx_scrmesh_step and read by the parts it draws (they see it through their own types).
  */
 typedef struct FxScrMeshTop {
@@ -430,7 +430,7 @@ typedef struct FxScrMeshTop {
 } FxScrMeshTop;
 
 /*
- * Work area of the b073 family's ribbon-ring effect (b073, b146; src/effect/lib/rib): built by the init, advanced
+ * Work area of the b073 family's ribbon-ring effect (b073, b146; src/effect/lib/ribbon_rings): built by the init, advanced
  * by fx_rib_step and read by the parts it places and draws (they see it through their own types).
  */
 typedef struct FxRibTop {

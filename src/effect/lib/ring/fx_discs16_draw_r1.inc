@@ -36,18 +36,18 @@ static void fx_discs16_draw_r1(FxWaveHost230* host, FxDiscs16DrawR1Work* w, FxDi
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
+    dead.flags = GFX_PRIM_POINTS;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    quad.hdr.flags = 0x86;
-    quad.hdr.tag = 0x58;
+    quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_blend_mode(&quad.hdr, 1);

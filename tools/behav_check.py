@@ -1881,7 +1881,7 @@ FIXTURES = [
                               "u8 pad28[0x34 - 0x28];\n        Vec v34;\n        u8 pad40[0xCC - 0x40];")]),
     # bugs this tool found on its first run (2026-10-21), fixed in the same commit series
     dict(name="clock swarm restarts at the scratch's +4 instead of the work's +0x138 (b019/z010)",
-         unit="b019/effect/b019", file="src/effect/lib/b19/fx_b19_swarm_place.inc", function="fx_b19_swarm_place",
+         unit="b019/effect/b019", file="src/effect/lib/clock/fx_b19_swarm_place.inc", function="fx_b19_swarm_place",
          cat=("VAL", "ACC"), repl=[("            w->org[i] = w->start;\n",
                                     "            w->org[i] = *(Vec*)((u8*)s + 4);\n")]),
     dict(name="rings16x2 origins written to the scratch, the draw reads the work area (b048 b082 b099 b100)",
@@ -1903,7 +1903,7 @@ FIXTURES = [
                               "    /* 0x000 */ u8 pad0[0x48C];\n    Vec org_w[12];\n    u8 pad51C[0x2A34];\n"),
                              ("math_world_to_view(&w->org_w[i], host->view", "math_world_to_view(&s->org_w[i], host->view")]),
     dict(name="z175 flakes: colour template grey 0x80808080 where the original's is black at half alpha (lane B2)",
-         unit="z175/effect/z175", file="src/effect/lib/rkt/fx_rkt_flakes_step.inc", function="fx_rkt_flakes_step",
+         unit="z175/effect/z175", file="src/effect/lib/rocket/fx_rkt_flakes_step.inc", function="fx_rkt_flakes_step",
          cat=("STK",), repl=[("GXColor black = { 0, 0, 0, 0x80 };", "GXColor black = { 0x80, 0x80, 0x80, 0x80 };")]),
     # indexed accesses: these classes show as soft hits only (a loop's pointer and index split differently would
     # give the same keys), so a new soft hit of a merge is worth reading

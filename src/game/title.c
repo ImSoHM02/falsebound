@@ -1222,14 +1222,14 @@ int title_fill_rect(GameBlend blend, u32 color, f32 x, f32 y, f32 w, f32 h)
 
     x -= 320.0f;
     y -= 240.0f;
-    r.flags = 7;
-    r.tag = 0x30;
+    r.flags = GFX_PRIM_RECT;
+    r.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     r.layers = 1;
     r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     r.vtx_prog_hi = 0;
     r.next = 0;
-    r.flags |= 0x40000;
+    r.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &r, &b);
     prim_set_mtx((GfxPrim*) &r, 2);
@@ -1279,14 +1279,14 @@ int title_draw_image(int index, GameBlend blend, u32 color, f32 x, f32 y, f32 w,
     }
     x -= 320.0f;
     y -= 240.0f;
-    q.flags = 0x807;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);
@@ -1346,10 +1346,10 @@ void title_draw_blend_image(int base, int top, GameBlend blend, GameTevIn tev, u
     q.tag = 0x90;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     b = blend;
     prim_set_blend((GfxPrim*) &q, &b);
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) tex, 0, 0, 0, 0, 0);

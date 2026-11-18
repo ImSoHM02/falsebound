@@ -50,18 +50,18 @@ static void fx_wave_discs_draw_z061(FxWaveHost* host, FxWaveDiscsDrawZ061Work* w
     s32 target;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
+    dead.flags = GFX_PRIM_POINTS;
     dead.count_m1 = 0;
-    dead.tag = 0x28;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
+    q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 1);

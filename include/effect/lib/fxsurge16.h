@@ -125,7 +125,7 @@ typedef struct FxSurge16Scratch {
     /* 0xC498 */ u8 galpha[16][96];
 } FxSurge16Scratch; /* size 0xCA98 */
 
-/* Bodies the step calls that sit after it in the module (file-scope tags: see fxosb.h). */
+/* Bodies the step calls that sit after it in the module (file-scope tags: see fxorbit_sphere.h). */
 struct FxSurgeSparksPlaceR1Work;
 struct FxStreak1PlaceR1Work;
 struct FxStreak1PlaceR1Scratch;

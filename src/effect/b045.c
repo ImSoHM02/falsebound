@@ -1,17 +1,17 @@
 /* Effect module b045 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxgr45.h>
+#include <effect/lib/fxspark_grid384.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/gr45/fx_gr45_init_dead.inc"
-#include "effect/lib/gr45/fx_gr45_update.inc" /* @text 0xAB8 */
-#include "effect/lib/gr45/fx_gr45_place.inc" /* @text 0xEB8 */
-#include "effect/lib/gr45/fx_gr45_sprites_draw.inc" /* @text 0x1244 */
-#include "effect/lib/gr45/fx_gr45_grid_place.inc" /* @text 0x1614 */
-#include "effect/lib/gr45/fx_gr45_grid_draw.inc" /* @text 0x1B18 */
-#include "effect/lib/gr45/fx_gr45_motes_dead.inc"
+#include "effect/lib/spark_grid384/fx_gr45_init_dead.inc"
+#include "effect/lib/spark_grid384/fx_gr45_update.inc" /* @text 0xAB8 */
+#include "effect/lib/spark_grid384/fx_gr45_place.inc" /* @text 0xEB8 */
+#include "effect/lib/spark_grid384/fx_gr45_sprites_draw.inc" /* @text 0x1244 */
+#include "effect/lib/spark_grid384/fx_gr45_grid_place.inc" /* @text 0x1614 */
+#include "effect/lib/spark_grid384/fx_gr45_grid_draw.inc" /* @text 0x1B18 */
+#include "effect/lib/spark_grid384/fx_gr45_motes_dead.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -115,4 +115,4 @@ s32 _unresolved(FxWaveCtl* ctl, s32 cmd)
 }
 
 #include "effect/lib/init/fx_motes256_init_p4.inc" /* @text 0x3B8 */
-#include "effect/lib/gr45/fx_gr45_init.inc" /* @text 0x5D8 */
+#include "effect/lib/spark_grid384/fx_gr45_init.inc" /* @text 0x5D8 */

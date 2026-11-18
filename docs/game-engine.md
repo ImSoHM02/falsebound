@@ -389,7 +389,7 @@ program (nibbles: `0xB` colour, `0xD` texture coordinate, `0x9` position, `0` en
 `gfx_submit_at` copies it into the 0xC0000-byte command buffer and links it into an ordering table of 4,096 buckets, and
 `gfx_replay_ot` replays the table from the highest bucket down. Prim types are `0xF` empty, `0xA` nested list, 8 = call `fn(arg)`
 after invalidating HSD state, 9 = call `fn(arg)` under the 2D state, and anything else is drawn by `gfx_draw_prim`. About 150 places
-build prims with hard-coded sizes and offsets. The HUD pass draws its prims at once; the 3D pass queues them and flushes at its
+build prims with hard-coded sizes and offsets. The common shapes have names in [gxstate.h](../include/game/gxstate.h): primitive types and flag bits `GFX_PRIM_*` (bit 7 one colour per vertex, bit 11 textured), vertex programs `GFX_VTX_PROG_*` and record sizes `GFX_PRIM_SIZE_*`; the size is the record's own `sizeof` (header, data, the 8-byte texture block when textured, rounded up to 8), so the one-colour textured quad is 0x70 bytes and the per-vertex-colour one 0x78. The HUD pass draws its prims at once; the 3D pass queues them and flushes at its
 end.
 
 The unit also shadows GX state (Z mode, blend, alpha compare, TEV, matrices, channel colours) to skip redundant calls, and it keeps
@@ -1642,7 +1642,7 @@ between the host's two points, ring B 20 sprites round the target point, ring C 
 on each; the dual orb rings (`fx_dual128_init_p2`, `fx_orbs_step`) run from frame 10 from the first target's attachment point 0 (joint 0x33),
 the stream from frame 0x3C from its point 1 (joint 0x7B).
 
-**Beams (b007, b010, b011; `include/effect/lib/fxb7.h`).** Three parts in one work area. Part A (`FxB7AWork`, 0x15D8 bytes at
+**Beams (b007, b010, b011; `include/effect/lib/fxbeam_rings.h`).** Three parts in one work area. Part A (`FxB7AWork`, 0x15D8 bytes at
 +0x30C) has room for ten beams that fly from the source (the first target's attachment point, lifted by 4) to the target, each a
 two-ring disc (8 + 16 quads, radii 2 and 6, four times as large on its first frame; on odd frames the rims turn by 0x800 and grow by 1.2);
 when a beam's progress passes 0x4000 it tells the controller that it hit (`running = 1`) and restarts at the source, and from then on a burst
@@ -1653,12 +1653,12 @@ after frame 0x12C). Part A's light (slot 3) rises by 0x1000 a frame while any be
 in the loop decides the mode. Part B (`FxB7BWork`, 0x1D4 bytes) runs five groups at the target, each started (at most one per frame) when part
 A reports a hit: 10 clusters of 5 sprites with glows, 5 expanding three-circle rings tilted by two running angles (drawn through the
 controller's matrix) and 40 strips from arcs round the target; a group is free again once its sprites, its last ring and its strips are done
-(light slot 4, rising by 0x2000). Part C is the particle swarm of `src/effect/lib/part` (256 particles) round the source (b010: round the
+(light slot 4, rising by 0x2000). Part C is the particle swarm of `src/effect/lib/particle_swarm` (256 particles) round the source (b010: round the
 first target's attachment point 1, which it copies twice), started at frames 0x13 / 8 / 0x19 and told to stop at 0x1E / 0x28 / 0x2D. b007
 also sets debug level 1 every frame and clears it in its `_epilog`. b010 and b011 start all their part B groups at progress 0 (b007 spreads
 them), b010 uses light slot 3 for part B and its swarm has no wave height.
 
-**The clock (b019 Time Wizard's attack, z010 its special attack; `include/effect/lib/fxb19.h`).** One work area (`FxB19Work`, 0xEC4 bytes
+**The clock (b019 Time Wizard's attack, z010 its special attack; `include/effect/lib/fxclock.h`).** One work area (`FxB19Work`, 0xEC4 bytes
 at +0x30C) runs a real clock: a time of day in seconds that advances by `time_rate` per frame from stage 2 until it reaches an end time
 (24:00:00 in both). b019 starts at 23:45:00, 20 seconds a frame, all hands jumping in twelve steps (step 5), and shows a centre plate with the
 last digit of the count of 5-minute steps left (digit texture 6 of bank 0, cells 24 x 24 texels from v 0x1F8); z010 starts at 18:00:00,
@@ -1690,7 +1690,7 @@ groups are over. The start call only sets up (camera copies, start state, attach
 frame runs on the next call. Original slip: b115's first streak tests the second streak's stage before counting (`on[1] < 13` then `on[0]++`); both start on
 the same frame, so nothing changes.
 
-**The scr80 beam (b028, b027; `include/effect/lib/fxscr80.h`).** The b032 family's screen-space beam (`FxScrMeshTop`) with 80 bands instead of
+**The scr80 beam (b028, b027; `include/effect/lib/fxscreen_mesh80.h`).** The b032 family's screen-space beam (`FxScrMeshTop`) with 80 bands instead of
 64, a sixth texture where b032 keeps its sort depth (every part draws with sort key 0 between two `gfx_queue_tex_capture(3, ...)` calls instead), a mesh
 band (`fx_mb_draw_r2`), the screen copy and sparks in place of the grid and the second swarm, and a point light at the trail head. Original
 slip: the step sets the light's phase to 1 once the stage reaches 4 and at once to 2 while the stage is below 0xFFFF (meant: from 0xFFFF on),
@@ -1699,7 +1699,7 @@ rings of ten atlas sprites with glints that rises from attachment point 0x34 to 
 i/16 of the way), plus 12 x 20 timers of a ring that nothing places or draws; b027 also sets debug variable 11 to 2 every frame
 (`dbg_overlay_set(2)`).
 
-**The vgrid shots (b102, b107; `include/effect/lib/fxvgrid.h`, run 33).** The volley's aimed shots without its disc draw and impact: each
+**The vgrid shots (b102, b107; `include/effect/lib/fxvolley_grid.h`, run 33).** The volley's aimed shots without its disc draw and impact: each
 shot's point moves along its line and dips by `arc_h sin(2p)`; 32 sprites hang round the point (trail 1) and 64 drift out of where the point was
 when they restarted (trail 2); from stage 1 the shared 24 x 16 grid runs round the target. b102 has one shot (room for four in its work area;
 from attachment point 0x26, step from frame 0x32, the shot leaves at 0x3C, grid at 0x7B, fade-out at 0xA5). b107 has two shots (they leave at
@@ -1707,7 +1707,7 @@ frames 0x24 and 0x43) and 128 sparks round the midpoint of the first target's at
 there every frame after the direction is taken); the sparks burst at frame 0 and again at 0x28 and end from 0xF and 0x34. Neither step sets
 the light the start state configures. A shot only moves while its `go` flag is set; trail sprites of a shot that has not started stay unset.
 
-**z094 (volley at several targets, run 33; `include/effect/lib/fxvk.h`).** Twelve volley shots from the first target's attachment points 0..11
+**z094 (volley at several targets, run 33; `include/effect/lib/fxvolley_kuriboh.h`).** Twelve volley shots from the first target's attachment points 0..11
 (joint sets 0x3B, 0x44, 0x3C, 0x45, 0x3D, 0x46, 0x3F, 0x47, 0x40, 0x39, 0x41, 0x3A) fly to the targets in turn: shot i aims at target
 `i % n` (n = number of targets) and the shots are staggered per round of targets (`((i / n) * -0x6000) / (12 / n)`). The impact is the
 Kuriboh finale's: 128 spark pairs and 64 two-layer motes placed round the origin and drawn once per target with a matrix at that target
@@ -1775,7 +1775,7 @@ Rocket Warrior's special attack (z175, sharing its pool steps with b120 and b161
 (ticks 0x28, 0x2E, 0x38, 0x42), lights four exhaust tubes from attachment point 1 towards point 0 (tick 0x37), pulls homing prisms into point 0
 (ticks 0x46 to 0x5B), then explodes at the target at tick 0x6A (the hit tick: `_unresolved` returns 1 there): eight debris, forty tumbling
 flakes, six rising columns of diamonds, a turning beam, discs, an elliptic loop and a camera shake, ending at tick 0x99. The shared steps
-(`src/effect/lib/rkt/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
+(`src/effect/lib/rocket/`): elliptic tubes standing on an attachment point (`fx_rkt_tubes_step`), falling sparks drawn as textured line strips
 with their own line width (`fx_rkt_sparks_step`, between two prim-buffer cursor marks, `gfx_group_begin`/`gfx_group_end`), homing prisms whose head
 covers 1/life of the remaining way each tick (`fx_rkt_hprisms_step`), still beams (`fx_rkt_beams_step`), camera-facing rings that may ride on an
 attachment point (`fx_rkt_rings_step`) and tumbling flakes of four shapes (`fx_rkt_flakes_step`). b120 is the rocket launch (exhaust tubes from
@@ -2694,7 +2694,7 @@ identical lines and draws the first), ended at frame 0x6E with a 16-frame fade. 
 0xFFFF at frames 0x28, 0x3F, 0x55 and 0x96; done at frame 0xC8. Unlike the scr80 family's slip (3.7) the light here brightens from stage 5
 and fades from 0xFFFF; the final `done == 2` test can never be true, as in that family. A stripped body left 176.0 and 0.0 in the pool.
 
-Hane-Hane's special (`z121`, monster 75) and Enchanting Mermaid's (`z069`, monster 114; run 36, `include/effect/lib/fxvz.h`) are the
+Hane-Hane's special (`z121`, monster 75) and Enchanting Mermaid's (`z069`, monster 114; run 36, `include/effect/lib/fxtravel_vortex.h`) are the
 vortex of `b078` (above, 3.7) made to travel: on the first frame the entry function stores the attachment points of every model of the
 second target mask, and the vortex's centre walks along that chain of points (from target *k* to *k* + 1 by 0x200 per frame once frame
 0x96 has passed, a second counter counting the targets reached), moved from the source towards the current point by the same
@@ -2706,7 +2706,7 @@ pairs and adds a water surface: a 17 x 17 grid 768 units wide round the effect o
 from the screen copy), faded in by 0x400 a frame. Original quirk: `z069`'s vortex never reports done (its fade sets the level to 0 and only
 then tests whether the level is below 0), so the effect always runs to its 300-frame limit. Both updates copy the source point into the
 work area twice, once only while the stage is below 0xFFFF and then always. Flame Swordsman's special (`z009`, monster 50;
-`include/effect/lib/fxfs9.h`) has four particle sets: 12 x 20 flames thrown from points along the line between the attacker's attachment
+`include/effect/lib/fxflame_swordsman.h`) has four particle sets: 12 x 20 flames thrown from points along the line between the attacker's attachment
 points 0 and 1, each flying off at 1.5 times its distance to the targets' centre in its own direction; 16 x 10 flames growing row by row
 out of that line in two layers; 80 sparks per target on a sphere round each target point, in two sets (the second fades over the last
 quarter of its life instead of the second half). Stages at frames 0x1B, 0x1F, 0x36 and 0x5A; it ends when all four sets are over or at

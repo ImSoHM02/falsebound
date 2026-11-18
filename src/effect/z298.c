@@ -2,24 +2,24 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxorb64.h>
-#include <effect/lib/fxz298.h>
+#include <effect/lib/fxpolymerization.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x504 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6A0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x900 */
-#include "effect/lib/z298/fx_z298_init.inc" /* @text 0xC7C */
-#include "effect/lib/z298/fx_z298_step.inc" /* @text 0xFD8 */
-#include "effect/lib/z298/fx_z298_swirl_place.inc" /* @text 0x1390 */
-#include "effect/lib/z298/fx_z298_swirl_draw.inc" /* @text 0x1544 */
-#include "effect/lib/z298/fx_z298_ball_place.inc" /* @text 0x1974 */
-#include "effect/lib/z298/fx_z298_ball_draw.inc" /* @text 0x1BA0 */
-#include "effect/lib/z298/fx_z298_disc_place.inc" /* @text 0x1E78 */
-#include "effect/lib/z298/fx_z298_disc_draw.inc" /* @text 0x1FD0 */
-#include "effect/lib/z298/fx_z298_sparks_place.inc" /* @text 0x2348 */
-#include "effect/lib/z298/fx_z298_sparks_draw.inc" /* @text 0x25A0 */
-#include "effect/lib/z298/fx_z298_fade_draw.inc" /* @text 0x29AC */
+#include "effect/lib/polymerization/fx_z298_init.inc" /* @text 0xC7C */
+#include "effect/lib/polymerization/fx_z298_step.inc" /* @text 0xFD8 */
+#include "effect/lib/polymerization/fx_z298_swirl_place.inc" /* @text 0x1390 */
+#include "effect/lib/polymerization/fx_z298_swirl_draw.inc" /* @text 0x1544 */
+#include "effect/lib/polymerization/fx_z298_ball_place.inc" /* @text 0x1974 */
+#include "effect/lib/polymerization/fx_z298_ball_draw.inc" /* @text 0x1BA0 */
+#include "effect/lib/polymerization/fx_z298_disc_place.inc" /* @text 0x1E78 */
+#include "effect/lib/polymerization/fx_z298_disc_draw.inc" /* @text 0x1FD0 */
+#include "effect/lib/polymerization/fx_z298_sparks_place.inc" /* @text 0x2348 */
+#include "effect/lib/polymerization/fx_z298_sparks_draw.inc" /* @text 0x25A0 */
+#include "effect/lib/polymerization/fx_z298_fade_draw.inc" /* @text 0x29AC */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

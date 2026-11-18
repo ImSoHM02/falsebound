@@ -2,31 +2,31 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxorb64.h>
-#include <effect/lib/fxb19.h>
+#include <effect/lib/fxclock.h>
 #include <effect/lib/fxspire.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x170 _unresolved */
-#include "effect/lib/b19/fx_b19_init_p1.inc" /* @text 0x5BC */
+#include "effect/lib/clock/fx_b19_init_p1.inc" /* @text 0x5BC */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xD60 */
-#include "effect/lib/b19/fx_b19_step.inc" /* @text 0xFC0 */
-#include "effect/lib/b19/fx_b19_clock_place.inc" /* @text 0x1C24 */
-#include "effect/lib/b19/fx_b19_hands_draw.inc" /* @text 0x20DC */
-#include "effect/lib/b19/fx_b19_grid_place.inc" /* @text 0x27F4 */
-#include "effect/lib/b19/fx_b19_grid_draw.inc" /* @text 0x2AC8 */
-#include "effect/lib/b19/fx_b19_orbit_place.inc" /* @text 0x3234 */
+#include "effect/lib/clock/fx_b19_step.inc" /* @text 0xFC0 */
+#include "effect/lib/clock/fx_b19_clock_place.inc" /* @text 0x1C24 */
+#include "effect/lib/clock/fx_b19_hands_draw.inc" /* @text 0x20DC */
+#include "effect/lib/clock/fx_b19_grid_place.inc" /* @text 0x27F4 */
+#include "effect/lib/clock/fx_b19_grid_draw.inc" /* @text 0x2AC8 */
+#include "effect/lib/clock/fx_b19_orbit_place.inc" /* @text 0x3234 */
 #include "effect/lib/funnel/fx_orbit64c_draw_r1.inc" /* @text 0x3620 */
 #include "effect/lib/ring/fx_rings2x2b_place.inc" /* @text 0x39A4 */
-#include "effect/lib/b19/fx_b19_rings_draw.inc" /* @text 0x3B64 */
+#include "effect/lib/clock/fx_b19_rings_draw.inc" /* @text 0x3B64 */
 #include "effect/lib/orb/fx_helix64b_place_r1.inc" /* @text 0x3FD0 */
 #include "effect/lib/orb/fx_helix64b_draw_r1.inc" /* @text 0x4224 */
 #include "effect/lib/ring/fx_halo33_place_r2.inc" /* @text 0x4538 */
 #include "effect/lib/ring/fx_halo33_draw_r1.inc" /* @text 0x46FC */
 /* Uncalled library body: only its pool literals (1.5f, 1.3f) remain, before the swarm place's. */
 #include "effect/lib/spire/fx_spire_bolts_place.inc"
-#include "effect/lib/b19/fx_b19_swarm_place.inc" /* @text 0x4A08 */
-#include "effect/lib/part/fx_swarm128_draw_r1.inc" /* @text 0x4C74 */
+#include "effect/lib/clock/fx_b19_swarm_place.inc" /* @text 0x4A08 */
+#include "effect/lib/particle_swarm/fx_swarm128_draw_r1.inc" /* @text 0x4C74 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

@@ -66,16 +66,16 @@ static s32 fx_coils_step(FxCoil* c, GfxOT* ot, s32 count)
         math_mtx_euler(model_mtx, &c->rot);
         math_mtx_translate_apply(model_mtx, &pt[0]);
         PSMTXConcat(view, model_mtx, model_view);
-        quad.hdr.flags = 0x886;
+        quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
         quad.hdr.count_m1 = 3;
-        quad.hdr.tag = 0x78;
+        quad.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         quad.hdr.next = NULL;
         prim_set_mtx(&quad.hdr, 1);
         prim_set_blend_mode(&quad.hdr, 1);
         if (c->flags & 1) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.v[1].color = c->color_b;
         quad.v[0].color = c->color_b;

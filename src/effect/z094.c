@@ -2,22 +2,22 @@
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
 #include <effect/lib/fxvolley.h>
-#include <effect/lib/fxslf.h>
-#include <effect/lib/fxvk.h>
+#include <effect/lib/fxslifer.h>
+#include <effect/lib/fxvolley_kuriboh.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6E0 */
-#include "effect/lib/vk/fx_vk_init.inc" /* @text 0x940 */
-#include "effect/lib/vk/fx_vk_step.inc" /* @text 0xF9C */
+#include "effect/lib/volley_kuriboh/fx_vk_init.inc" /* @text 0x940 */
+#include "effect/lib/volley_kuriboh/fx_vk_step.inc" /* @text 0xF9C */
 #include "effect/lib/volley/fx_volley_place_r1.inc" /* @text 0x1AA8 */
 #include "effect/lib/volley/fx_volley_disc_draw_r1.inc" /* @text 0x1D78 */
 #include "effect/lib/volley/fx_volley_trail_place_r1.inc" /* @text 0x22CC */
 #include "effect/lib/volley/fx_volley_trail_draw_r1.inc" /* @text 0x252C */
-#include "effect/lib/vk/fx_vk_pairs_place.inc" /* @text 0x2890 */
-#include "effect/lib/vk/fx_vk_pairs_draw.inc" /* @text 0x2A74 */
-#include "effect/lib/vk/fx_vk_motes_place.inc" /* @text 0x2E48 */
-#include "effect/lib/vk/fx_vk_orbs_draw.inc" /* @text 0x3054 */
+#include "effect/lib/volley_kuriboh/fx_vk_pairs_place.inc" /* @text 0x2890 */
+#include "effect/lib/volley_kuriboh/fx_vk_pairs_draw.inc" /* @text 0x2A74 */
+#include "effect/lib/volley_kuriboh/fx_vk_motes_place.inc" /* @text 0x2E48 */
+#include "effect/lib/volley_kuriboh/fx_vk_orbs_draw.inc" /* @text 0x3054 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

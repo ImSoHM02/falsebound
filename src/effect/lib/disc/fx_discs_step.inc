@@ -62,15 +62,15 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(cam);
         math_mtx_translate_apply(cam, &wpos);
         PSMTXConcat(view, cam, model_view);
-        qa.hdr.flags = 0x83;
-        qa.hdr.tag = 0x48;
+        qa.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
+        qa.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
         qa.hdr.count_m1 = 2;
         qa.hdr.tex_layers = 0;
-        qa.hdr.vtx_prog = 0x9B9B9B;
+        qa.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X3;
         qa.hdr.next = NULL;
         prim_set_blend_mode(&qa.hdr, 1);
         prim_set_mtx(&qa.hdr, 1);
-        qa.hdr.flags |= 0x40000;
+        qa.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         qa.v[0].color = disc->c2;
         if (disc->flags & 4) {
             qa.v[2].color = disc->c1;
@@ -96,15 +96,15 @@ static s32 fx_discs_step(FxDisc* disc, GfxOT* ot, s32 count)
         if ((disc->flags & 2) && (disc->life & 1)) {
             qa.v[0].color.a = qa.v[0].color.a >> 1;
         }
-        qb.hdr.flags = 0x86;
-        qb.hdr.tag = 0x58;
+        qb.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+        qb.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
         qb.hdr.count_m1 = 3;
         qb.hdr.tex_layers = 0;
-        qb.hdr.vtx_prog = 0x9B9B9B9Bull;
+        qb.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
         qb.hdr.next = NULL;
         prim_set_blend_mode(&qb.hdr, 1);
         prim_set_mtx(&qb.hdr, 1);
-        qb.hdr.flags |= 0x40000;
+        qb.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         {
             GXColor black = { 0, 0, 0, 0 };
 

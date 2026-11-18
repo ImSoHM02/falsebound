@@ -499,7 +499,7 @@ constant stores (`stconst.py`), an argument left in r3 (`scan_r3.py`), wrong scr
   Intrinsics too (`extern f64 __frsqrte(f64)` is in `fxlib.h`; without it every `fx_sqrtf` was infinite on PC and every aim
   went vertical). Game functions through their headers (`game/card_data.h` for `monster_get_size`).
 - **Struct tags:** a prototype whose parameter names a `struct Tag` not yet declared makes the tag local to that prototype in
-  C (clang rejects the later call). Put `struct Tag;` at file scope first (`fxfnfl.h`, `fxlib.h`, `fxz30.h` do).
+  C (clang rejects the later call). Put `struct Tag;` at file scope first (`fxfnfl.h`, `fxlib.h`, `fxorb_rings.h` do).
 - **Original uninitialised reads/returns and out-of-bounds writes** stay under `#ifndef TARGET_PC`, with a defined value or a
   bigger array on PC (`base = 0`, `ret = 0`, `Vec c[4]`).
 - A struct that copies part of a pointer-bearing struct must be typed with its members under `TARGET_PC`, not a byte block

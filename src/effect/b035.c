@@ -7,10 +7,10 @@
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xAA4 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xC40 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xEA0 */
-#include "effect/lib/mb/fx_mb_init_p1.inc" /* @text 0x121C */
-#include "effect/lib/mb/fx_mb_update.inc" /* @text 0x1770 */
-#include "effect/lib/mb/fx_mb_place.inc" /* @text 0x1FFC */
-#include "effect/lib/mb/fx_mb_draw.inc" /* @text 0x2274 */
+#include "effect/lib/motes_burst/fx_mb_init_p1.inc" /* @text 0x121C */
+#include "effect/lib/motes_burst/fx_mb_update.inc" /* @text 0x1770 */
+#include "effect/lib/motes_burst/fx_mb_place.inc" /* @text 0x1FFC */
+#include "effect/lib/motes_burst/fx_mb_draw.inc" /* @text 0x2274 */
 #include "effect/lib/ring/fx_motes128e_place.inc" /* @text 0x280C */
 #include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2A4C */
 #include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2E78 */
@@ -19,7 +19,7 @@
 #include "effect/lib/ring/fx_disc_draw_r1.inc" /* @text 0x37D8 */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x3B5C */
-#include "effect/lib/mb/fx_mb_dead.inc"
+#include "effect/lib/motes_burst/fx_mb_dead.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -80,5 +80,5 @@ static inline s32 fx_flare_init_p3(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w)
 #define MB_TEND 0x12C
 /* The mote start (at 0x834, in .init) is compiled after _unresolved; its literals all occur earlier in the pool. */
 static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w);
-#include "effect/lib/mb/mb_unresolved.inc"
-#include "effect/lib/mb/fx_mc_init.inc" /* @text 0x834 */
+#include "effect/lib/motes_burst/mb_unresolved.inc"
+#include "effect/lib/motes_burst/fx_mc_init.inc" /* @text 0x834 */

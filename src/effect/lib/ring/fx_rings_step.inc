@@ -66,16 +66,16 @@ static s32 fx_rings_step(FxRing* ring, GfxOT* ot, s32 count)
         math_mtx_euler(model_mtx, &ring->rot);
         math_mtx_translate_apply(model_mtx, &ring->pos);
         PSMTXConcat(view, model_mtx, model_view);
-        quad.q.hdr.flags = 0x886;
+        quad.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
         quad.q.hdr.count_m1 = 3;
-        quad.q.hdr.tag = 0x78;
+        quad.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
         quad.q.hdr.tex_layers = 0;
-        quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+        quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
         quad.q.hdr.next = NULL;
         prim_set_blend_mode(&quad.q.hdr, 1);
         prim_set_mtx(&quad.q.hdr, 1);
         if (ring->flags & 1) {
-            quad.q.hdr.flags |= 0x40000;
+            quad.q.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.q.v[0].color = quad.q.v[1].color = ring->color_a;
         quad.q.v[2].color = quad.q.v[3].color = ring->color_b;

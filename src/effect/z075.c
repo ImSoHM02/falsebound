@@ -7,26 +7,26 @@
 /* The two start bodies at their pool places: not called (stripped), their literals stay. The called copies follow
  * _unresolved in .init, which puts them in front of the library bodies as in the retail .text. */
 #define fx_z30_init_a fx_z30_init_a_lib
-#include "effect/lib/z30/fx_z30_init_a.inc"
+#include "effect/lib/orb_rings/fx_z30_init_a.inc"
 #undef fx_z30_init_a
-#include "effect/lib/z30/fx_z30_update_a.inc" /* @text 0x14E8 */
-#include "effect/lib/z30/fx_band2d_place.inc" /* @text 0x1A80 */
-#include "effect/lib/z30/fx_band2f_draw.inc" /* @text 0x1CE0 */
-#include "effect/lib/z30/fx_rings3_place.inc" /* @text 0x2118 */
-#include "effect/lib/z30/fx_rings3_draw.inc" /* @text 0x258C */
-#include "effect/lib/z30/fx_band2e_place.inc" /* @text 0x2CB8 */
-#include "effect/lib/z30/fx_band3_draw.inc" /* @text 0x2EBC */
-#include "effect/lib/z30/fx_orbs16_place.inc" /* @text 0x32C4 */
+#include "effect/lib/orb_rings/fx_z30_update_a.inc" /* @text 0x14E8 */
+#include "effect/lib/orb_rings/fx_band2d_place.inc" /* @text 0x1A80 */
+#include "effect/lib/orb_rings/fx_band2f_draw.inc" /* @text 0x1CE0 */
+#include "effect/lib/orb_rings/fx_rings3_place.inc" /* @text 0x2118 */
+#include "effect/lib/orb_rings/fx_rings3_draw.inc" /* @text 0x258C */
+#include "effect/lib/orb_rings/fx_band2e_place.inc" /* @text 0x2CB8 */
+#include "effect/lib/orb_rings/fx_band3_draw.inc" /* @text 0x2EBC */
+#include "effect/lib/orb_rings/fx_orbs16_place.inc" /* @text 0x32C4 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r2.inc" /* @text 0x3508 */
 #define fx_z30_init_b fx_z30_init_b_lib
-#include "effect/lib/z30/fx_z30_init_b.inc"
+#include "effect/lib/orb_rings/fx_z30_init_b.inc"
 #undef fx_z30_init_b
-#include "effect/lib/z30/fx_z30_update_b.inc" /* @text 0x3934 */
-#include "effect/lib/z30/fx_orbs48_place.inc" /* @text 0x3FBC */
+#include "effect/lib/orb_rings/fx_z30_update_b.inc" /* @text 0x3934 */
+#include "effect/lib/orb_rings/fx_orbs48_place.inc" /* @text 0x3FBC */
 #include "effect/lib/funnel/fx_swarm40_draw_r4.inc" /* @text 0x4318 */
-#include "effect/lib/z30/fx_orbs64_place_c.inc" /* @text 0x482C */
+#include "effect/lib/orb_rings/fx_orbs64_place_c.inc" /* @text 0x482C */
 #include "effect/lib/funnel/fx_swarm40_draw_r3.inc" /* @text 0x4AEC */
-#include "effect/lib/z30/fx_orbs64_place_d.inc" /* @text 0x5000 */
+#include "effect/lib/orb_rings/fx_orbs64_place_d.inc" /* @text 0x5000 */
 #include "effect/lib/funnel/fx_swarm128f_draw_r3.inc" /* @text 0x5274 */
 #include "effect/lib/funnel/fx_fnp_dead_c.inc"
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x56A0 */
@@ -54,7 +54,7 @@
 #define Z30_F_END 0x96
 static s32 fx_z30_init_a(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitAWork* w);
 static s32 fx_z30_init_b(FxWaveCtl* ctl, s32 cmd, struct FxZ30InitBWork* w);
-#include "effect/lib/z30/z30_unresolved.inc"
+#include "effect/lib/orb_rings/z30_unresolved.inc"
 #include "effect/lib/init/fx_dual128_init.inc" /* @text 0x58C */
-#include "effect/lib/z30/fx_z30_init_a.inc" /* @text 0x904 */
-#include "effect/lib/z30/fx_z30_init_b.inc" /* @text 0xE64 */
+#include "effect/lib/orb_rings/fx_z30_init_a.inc" /* @text 0x904 */
+#include "effect/lib/orb_rings/fx_z30_init_b.inc" /* @text 0xE64 */

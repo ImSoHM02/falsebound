@@ -26,11 +26,11 @@ static void fx_grid4x96_draw(FxOrbView* view3d, FxGrid4Work* w, FxGrid4Scratch* 
 
     ot = gfx_get_ot();
     spin_base = w->spin * w->step;
-    quad.hdr.flags = 0x806;
-    quad.hdr.tag = 0x70;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_tex_keep_mode(&quad.hdr, w->tex, 0);
@@ -44,11 +44,11 @@ static void fx_grid4x96_draw(FxOrbView* view3d, FxGrid4Work* w, FxGrid4Scratch* 
     quad.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&quad.hdr, 1);
     prim_set_flag_bits(&quad.hdr, 0x40000);
-    proj.hdr.flags = 0;
+    proj.hdr.flags = GFX_PRIM_POINTS;
     proj.hdr.count_m1 = 0;
-    proj.hdr.tag = 0x28;
+    proj.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     proj.hdr.tex_layers = 0;
-    proj.hdr.vtx_prog = 0x9B;
+    proj.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     proj.hdr.next = NULL;
     prim_set_mtx(&proj.hdr, 1);
     for (group = 0; group < 4; group++) {

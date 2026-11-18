@@ -1,26 +1,26 @@
 /* Effect module z267 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxz267.h>
+#include <effect/lib/fxscreen_ribbon_multi.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x548 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x6E4 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x944 */
-#include "effect/lib/z267/fx_z267_init.inc" /* @text 0xCC0 */
-#include "effect/lib/z267/fx_z267_step.inc" /* @text 0x134C */
-#include "effect/lib/mb/fx_mb_place_r2.inc" /* @text 0x2004 */
-#include "effect/lib/z267/fx_mb_draw_z267.inc" /* @text 0x2268 */
+#include "effect/lib/screen_ribbon_multi/fx_z267_init.inc" /* @text 0xCC0 */
+#include "effect/lib/screen_ribbon_multi/fx_z267_step.inc" /* @text 0x134C */
+#include "effect/lib/motes_burst/fx_mb_place_r2.inc" /* @text 0x2004 */
+#include "effect/lib/screen_ribbon_multi/fx_mb_draw_z267.inc" /* @text 0x2268 */
 #include "effect/lib/orb/fx_model8_mtx_r9.inc" /* @text 0x27D4 */
-#include "effect/lib/z267/fx_model12_draw_z267.inc" /* @text 0x2AB0 */
-#include "effect/lib/z267/fx_motes64_place_z267.inc" /* @text 0x2DC4 */
-#include "effect/lib/z267/fx_sparks64_draw_z267.inc" /* @text 0x2FA8 */
-#include "effect/lib/scr9/fx_scr9_place_r2.inc" /* @text 0x32C0 */
-#include "effect/lib/z267/fx_scr9_draw_z267.inc" /* @text 0x35E4 */
-#include "effect/lib/z267/fx_helix32_place_z267.inc" /* @text 0x3A44 */
+#include "effect/lib/screen_ribbon_multi/fx_model12_draw_z267.inc" /* @text 0x2AB0 */
+#include "effect/lib/screen_ribbon_multi/fx_motes64_place_z267.inc" /* @text 0x2DC4 */
+#include "effect/lib/screen_ribbon_multi/fx_sparks64_draw_z267.inc" /* @text 0x2FA8 */
+#include "effect/lib/screen_ribbon/fx_scr9_place_r2.inc" /* @text 0x32C0 */
+#include "effect/lib/screen_ribbon_multi/fx_scr9_draw_z267.inc" /* @text 0x35E4 */
+#include "effect/lib/screen_ribbon_multi/fx_helix32_place_z267.inc" /* @text 0x3A44 */
 #include "effect/lib/orb/fx_helix64b_draw_n1.inc" /* @text 0x3C4C */
-#include "effect/lib/z267/fx_rings2x2_place_z267.inc" /* @text 0x3F60 */
+#include "effect/lib/screen_ribbon_multi/fx_rings2x2_place_z267.inc" /* @text 0x3F60 */
 #include "effect/lib/ring/fx_band2_draw_r2.inc" /* @text 0x411C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__

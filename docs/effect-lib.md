@@ -34,7 +34,7 @@ decisions all follow source order. With one file per body the module source is a
 plain list of includes plus its own code; a group file would need a guard macro
 per body and an include/`#undef` pair at every interleaving point. The group is
 the directory (`billboard`, `prim`, `sprite`, `ring`, `strip`, `beam`, `disc`,
-`burst`, `orb`, `trail`, `wave`, `init`, `common`). Class pairs that occur in
+`burst`, `orb`, `trail`, `wave`, `init`, `common`, and one folder per effect family such as `clock` or `motes_burst`). Class pairs that occur in
 both orders in different modules: 9 of 2,914, so the order is almost always
 consistent.
 
@@ -67,6 +67,52 @@ and `r0`/`g0`/`b0`.. for colour bytes, `u0`/`u1`/`v0`/`v1` for texture bounds, a
 `i`/`j`/`k`/`n` for loop counters. A temp with several jobs gets a neutral name. Per-body
 types are `Fx<Body><Role>` (`FxOrbit64cPlaceR2Work`). Locals that a module's own macros
 use keep the name the macros expect.
+
+Folder names. The library folders say what their bodies draw; the function names inside keep their old prefixes (`fx_gr45_*` in `spark_grid384/`), so a folder's old name is the prefix of its bodies. The family headers in `include/effect/lib/` follow their folder (`fxgr45.h` became `fxspark_grid384.h`, `fxmb.h` `fxmotes_burst.h`); `scr`, `part` and `grid150` have no header of their own, and `fxra.h` keeps its name (Ra is the monster). Prim headers in the bodies use the `GFX_PRIM_*`, `GFX_VTX_PROG_*` and `GFX_PRIM_SIZE_*` constants of `include/game/gxstate.h` (handbook 2.4). Old and new folder names:
+
+| Old | New |
+|---|---|
+| `b105` | `wire_ball` |
+| `b177` | `obelisk_summon` |
+| `b178` | `slifer_summon` |
+| `b19` | `clock` |
+| `b7` | `beam_rings` |
+| `bgd` | `battleguard` |
+| `ch125` | `chain_burst` |
+| `dpath` | `double_path` |
+| `dpath1` | `double_path_single` |
+| `dual256` | `twin_clouds` |
+| `fs9` | `flame_swordsman` |
+| `gi24` | `spark_grid` |
+| `gr45` | `spark_grid384` |
+| `grid128` | `mote_grid128` |
+| `grid150` | `mote_grid64` |
+| `grid2` | `mote_grid192` |
+| `hrp` | `harpie` |
+| `kuri` | `kuriboh` |
+| `mb` | `motes_burst` |
+| `mz` | `motes_burst_multi` |
+| `osb` | `orbit_sphere` |
+| `osb17` | `orbit_sphere17` |
+| `part` | `particle_swarm` |
+| `pb31` | `point_stream` |
+| `ra` | `ra_sparks` |
+| `rib` | `ribbon_rings` |
+| `rkt` | `rocket` |
+| `scr` | `screen_mesh` |
+| `scr23` | `screen_mesh_sparks` |
+| `scr80` | `screen_mesh80` |
+| `scr9` | `screen_ribbon` |
+| `slf` | `slifer` |
+| `sup` | `support_aura` |
+| `tr48` | `particle_trail` |
+| `vgrid` | `volley_grid` |
+| `vk` | `volley_kuriboh` |
+| `vz` | `travel_vortex` |
+| `z110` | `slifer_beams` |
+| `z267` | `screen_ribbon_multi` |
+| `z298` | `polymerization` |
+| `z30` | `orb_rings` |
 
 ## Workflow for a body
 
@@ -1372,7 +1418,7 @@ and branch offsets and **pool-anchor displacements masked**: the right score for
 `vrun.py MOD FUNC FILE VDEF.py [--apply NAME] [-v NAME]` (text variants of a body scored with `mscore`), `dh2.py MOD FUNC FILE [--metric=m|dw]` (random
 hill climb of the declaration block). Scoring a module function needs `build/blockers/{fsc,reg,textorder}.py` (copy `rollout/` and `run11/`).
 
-### b096, b151, b035: the motes burst (`include/effect/lib/fxmb.h`, `src/effect/lib/mb/`)
+### b096, b151, b035: the motes burst (`include/effect/lib/fxmotes_burst.h`, `src/effect/lib/motes_burst/`)
 
 Three modules share a "motes burst": a beam between the targets with a shell of 16 rings x 33 points, a 64-mote orbit, a 128-mote swarm, a disc and bands (the
 older bodies `fx_band2b_place`, `fx_orbit64b_place_r3`, `fx_motes128e_place`, `fx_disc_draw_r1`, `fx_orbit64_draw_r2`, `fx_swarm128g_draw`), the ten flares of
@@ -1381,7 +1427,7 @@ the same body with three start values), `fx_mc_init` (`fn_107_6A8`, the third pa
 `fx_beam_aim`, the effect sits at the end point, `PSMTXCopy(full, w->view)`, then place/draw calls and the state machine; 13 masked words left, the 64-mote loop wants a
 counter next to its pointers), `fx_mb_place` (`fn_107_204C`, 5 masked words: the four 16 x 33 tables of the shell), `fx_mb_draw` (`fn_107_22C4`, **masked 0**: the
 projected origin is copied as a `Vec` (`pts[k] = tmp.pos`), not stored by component, and the view matrix is the work area's own `w->view`) and the
-`_unresolved` template `lib/mb/mb_unresolved.inc` (parameters `MB_INIT`, `MB_FLARE_INIT`, `MB_T_FLRUN`, `MB_T_RUN`, `MB_T1`, `MB_T_MC`, `MB_T_FL`, `MB_T2`, `MB_T3`, `MB_T5`,
+`_unresolved` template `lib/motes_burst/mb_unresolved.inc` (parameters `MB_INIT`, `MB_FLARE_INIT`, `MB_T_FLRUN`, `MB_T_RUN`, `MB_T1`, `MB_T_MC`, `MB_T_FL`, `MB_T2`, `MB_T3`, `MB_T5`,
 `MB_T6`, `MB_TB`, `MB_TEND`; 10 masked words, the same two as b048: `Vec vb[2]` and the 0x90-byte flare scratch). The start always reports success (the init results are
 ignored by the original after the third init). b035's flare init is expanded inside its `_unresolved` (a `static inline fx_flare_init_p3`). Pools: the literals of
 `fx_mb_init` come first (the third part's init after it), the flare family's stripped default start state (`fx_flare_init_dead.inc`, now `14, 10, -10, 5`) before the flare draw,
@@ -1535,7 +1581,7 @@ The b000 funnel moved along a list of path points, with the flare part of b048 (
 * **Two lessons.** (1) A write-only `Vec` copy survives in the original (`cur = tmpx.pos` into the slot next to `vp`) where a plain local is dead-code-eliminated; two elements of a `Vec pv[2]` keep both stores (and the layout is two 12-byte neighbours of the 32 class). (2) The target keeps `&sc` (the big scratch) in a callee-saved register across ten calls only when it is a pointer variable: `FxFnFlScratch* sp = &sc;` and every access through `sp->` (also `sp->org` assigned in a branch: through `sc.org` the compiler staged the copy through an extra temporary and the frame grew by 0x50). This is the long-known "target keeps `&sc` in r29/r31" difference of `fx_fn_update2`, `fx_swirl_*` and others; try it there.
 * Stage clamps: `0xFFFE <= w->stage` (constant first, `cmpw rK, rX; bgt`) for the large stage constants and `0x8000 <= n`, but `w->t >= 0x4000` for the progress clamps (the opposite of what the older funnel bodies use).
 
-### The 192-spark grid (b015; `include/effect/lib/fxgi24.h`, `src/effect/lib/gi24/`)
+### The 192-spark grid (b015; `include/effect/lib/fxspark_grid.h`, `src/effect/lib/spark_grid/`)
 
 b015 (z039 has the same family: `fn_14_5AC`/`D1C`/`11D8` are `fx_gi24_init`/`update`/`place` with other offsets, and `fn_14_B00` is `fx_motes256_init_p2`) is the b036 grid (`fx_grid24_place_r1`/`_draw_r1`) with 192 glow sprites in front of it (`fx_sprites64_draw_r1`) and the 256-mote whirl behind (`fx_motes256_step`). `fx_gi24_place` is `fx_motes64_place` for 192 sparks (start at the next path point, the end point is `start + (path point - path[2]) * |target - path point| / |path point - path[2]|`, size `kC + grow + 0.4 kB (1 + sin)`, no absolute value); `fx_gi24_update` advances the sparks, the 24 row counters and the 384 grid counters and ends the effect when all three are done (`fin == 3`); `fx_gi24_init` fills the three tables. The update's scratch (`FxGi24Scratch`) is the same 0x2898 bytes the grid draws view. Source order: the four bodies sit before the library bodies (`.text` 0x450-0x1060), the effect function at the end.
 Masked-word scores: init 7, update 1, place 1, `_unresolved` 9, `fx_motes256_init_p2` 74 (the pre-existing `fx_motes256_init` family loop schedule, 75 words in b036/b038 too).
@@ -1569,13 +1615,13 @@ classes differ only in callee identity), `fx_path2_place_a`, `fx_path2_draw_a`, 
 point is the mean of attachment points 0 and 1, written `x / 2.0f`). Words differing after the pool: init 14, update 7, place_a 13, place_bc 17, draw_a 52, draw_bc 137 (registers).
 `fx_path2_draw_a` and z047's `_unresolved` keep a 16-byte smaller frame than the target (it saves one more callee-saved register); `scan_frames.py` lists them.
 
-### The mote grid (`fxgrid2.h`, `src/effect/lib/grid2/`, z039)
+### The mote grid (`fxmote_grid192.h`, `src/effect/lib/mote_grid192/`, z039)
 24 x 16 grid (b012 family) plus 192 motes that start at the attachment points: `fx_grid2_init`, `fx_grid2_step`, `fx_grid2_motes_place`, `fx_grid2_place` (**1 word** from the target),
 `fx_grid2_draw`, `fx_motes256_init_p2` (a patch of `_p1`), `fx_collect_targets_2_p1` (four joint-set calls; takes the unused `cmd` the `_unresolved` passes) and its own `_unresolved` in `z039.c`
-(exact). Original quirk: the restart end point has the unscaled y of the vector to the centre (`game-engine.md` 7.1). `fx_grid2_restart` is a `static inline` in `fxgrid2.h` used by the step
+(exact). Original quirk: the restart end point has the unscaled y of the vector to the centre (`game-engine.md` 7.1). `fx_grid2_restart` is a `static inline` in `fxmote_grid192.h` used by the step
 (the motes placer repeats the code by hand because the inlined copy added a second set of `Vec` locals to its frame).
 
-### The double path (`fxdpath.h`, `fxdual256.h`, `src/effect/lib/dpath/`, `dual256/`, z111)
+### The double path (`fxdouble_path.h`, `fxtwin_clouds.h`, `src/effect/lib/double_path/`, `dual256/`, z111)
 Two stream ends on the corners of the path (`fx_dpath_step`), 256 motes along the first (`fx_dpath_place_a`, `fx_dpath_draw_a`), 128 and 256 sparks along the second (existing
 `fx_motes128d_place_r1`, `fx_dpath_swarm_place`), and a double 256 cloud (`fx_dual256_init`, `fx_dual256_step`, shared with b091/b093/b147). The stage field is one counter (0, 1, 0xFFFF,
 0x10000). The callees that sit later in the module than the step are declared in `fxlib.h` through struct tags (as before).
@@ -1678,7 +1724,7 @@ known oversize views): its scratch scan misses this caller; check every new scra
 z-modules only (run 17 did the b-modules). Completed **z064, z068, z154 (path funnel)** and **z299, z257 (orbit-and-sphere burst)** in C: 159 of 233 modules
 have C for every function (+5; the totals include the lanes that merged meanwhile). Fuzzy: 0 dropped against the start build, 18 more functions exact
 (3,807 -> 3,826), `equiv_check` WARNs unchanged at 111, `233 files OK`, `main.dol: OK`; all new bodies use `FX_DIV`/`FX_MOD` where the divisor is a work
-field (`fx_orbit16_draw`, `fx_sphere13_draw`), declare every callee through headers (`fxosb.h`) and use no pointer members except texture pointers.
+field (`fx_orbit16_draw`, `fx_sphere13_draw`), declare every callee through headers (`fxorbit_sphere.h`) and use no pointer members except texture pointers.
 
 ### Path funnel (z064, z068, z154; `fxfnp.h`, `src/effect/lib/funnel/fnp_unresolved.inc`)
 * The run took over run 16's uncommitted z064 work (`fx_fnp_init`) and finished it: **`_unresolved` is exact in z064 and z068** and 4 words off in z154 (anchor register only).
@@ -1696,7 +1742,7 @@ field (`fx_orbit16_draw`, `fx_sphere13_draw`), declare every callee through head
   and drops the include: the convention is `/* @text 0x15C _unresolved (size 0x454) */` followed by a plain `#include` line without the marker (as in b149), or the code inline. It also
   rewrites `b117.c`: `git checkout src/effect/b117.c` after every tool run.
 
-### Orbit-and-sphere burst (z299, z257; `fxosb.h`, `src/effect/lib/osb/`)
+### Orbit-and-sphere burst (z299, z257; `fxorbit_sphere.h`, `src/effect/lib/orbit_sphere/`)
 * The two modules share nine bodies (identical code: only the names differ, so z257 includes the same files): `fx_osb_init` (`fn_50_CD8`, work area `FxOsbWork` with every
   field of the family), `fx_osb_update` (`fn_50_11C0`, 16 words off), `fx_orbit16_place` / `fx_orbit16_draw` (16 streams of 11 points, ribbons drawn as two strip quads per segment
   with the previous segment end corners reused; **both branches of `k == 0` / else must be written out in full**: one shared tail was 0x15C bytes too small, the duplicated form is
@@ -1707,7 +1753,7 @@ field (`fx_orbit16_draw`, `fx_sphere13_draw`), declare every callee through head
   the b048 family behind it (`FxFlareWorkC`, `fx_flare_draw_n1`: count and blend mode are work fields, everything after +0x1C sits 8 bytes later; `fx_ten_init_p1` is its init). The target
   keeps an empty loop over the target count (`for (i = 0; i < ctl->nb; i++) {}`, unrolled by 8): the remains of a removed statement, kept because the compiled shape has it.
 * Lessons: an `i * -0x4000 / 24` progress table gives the original constants (`-(i << 14)` produced a different set and an `equiv_check` WARN); `FxOsbWork` copies are views per body
-  (pad arrays), the update calls its siblings through struct-tag prototypes (`fxosb.h`).
+  (pad arrays), the update calls its siblings through struct-tag prototypes (`fxorbit_sphere.h`).
 
 ### Left for the next run
 Remaining z modules by hard bytes (`build/zplan.py`, `run13/plan.py` with a fresh `allnear.py z` / `unrnear.py z`): z061 (the wave family: seven near siblings of 0.85-0.97, but `fn_18_15BC` 0xC64 at 0.53,
@@ -1724,7 +1770,7 @@ The run completed **b136, b180, b117, b141 and b150** in C (the duet family of r
 b117 two (6.0, 24.0), b141 one block (24.0, 0.8, 128.0) and b150 three (the literals of library start functions that no body of the module uses;
 stand-ins of the family's default start states would be needed before any of them can link).
 
-* **b136** (`include/effect/lib/fxgrid128.h`, `src/effect/lib/grid128/`): the b012 grid family with 128 motes (`FxGrid128Work`, `FxGrid128Scratch`):
+* **b136** (`include/effect/lib/fxmote_grid128.h`, `src/effect/lib/mote_grid128/`): the b012 grid family with 128 motes (`FxGrid128Work`, `FxGrid128Scratch`):
   `fx_grid_init_p7`, `fx_grid_step_n1` (a text copy of `fx_grid_step` with 128 motes), `fx_motes128n_place` (13 words: the glow size grows with the
   progress, `half = 0.4f * kB` is the first statement of the loop), `fx_sprites128_draw` and `fx_grid24_draw_n1` (colour `col * alpha / amax` through
   `FX_DIV`), own `_unresolved` in `b136.c`; `fx_motes256_init_p3` is a patch of the b036 start. Init and step are exact.
@@ -1735,10 +1781,10 @@ stand-ins of the family's default start states would be needed before any of the
   plus `kx * (1 - cos(j * phase / 16))`, `flare_ang = (j * ((t << 14) / 16384)) / 16`), `fx_swirl_b_place_n1` (`fn_800A99F4((p << 14) / 16384 + 0x4000)`), `fx_swirl_a_draw_n1`
   (`1.5f * zmin < depth`), `fx_swirl2_update_r1`, own `_unresolved` (masked 0). `retarget.py` fails on this family ("overlap in FxSwirlWork"): a struct with one
   inserted field is faster by hand (a new typedef with shifted offsets, then the family's bodies copied with the type names swapped).
-* **b141, b150** (`fxdpath1.h`, `src/effect/lib/dpath1/`): b141 is the double-path effect with one stream (`fx_dp1_init`, `_step`, `_place_a`, `_draw_a`,
+* **b141, b150** (`fxdouble_path_single.h`, `src/effect/lib/double_path_single/`): b141 is the double-path effect with one stream (`fx_dp1_init`, `_step`, `_place_a`, `_draw_a`,
   `_swarm_place`: copies of z111's bodies without the `end[]` array, the stream end in `w->end`) plus a second state of two 128-mote clouds (`FxDP1bWork`:
   `fx_dp1b_init`, `_step`, `_place`; `_place` exact, `_unresolved` exact). b150 reuses the second state (`fx_dp1b_init_p1` has other values; `fx_dp1b_step` and
-  `_place` come from b141 through the class registry) behind its own grid (`FxGB150Work` in `fxgrid128.h`: the b012 `FxGridInitWork` behind a header 0x18/0x1C bytes
+  `_place` come from b141 through the class registry) behind its own grid (`FxGB150Work` in `fxmote_grid128.h`: the b012 `FxGridInitWork` behind a header 0x18/0x1C bytes
   longer, 64 motes; `fx_grid_init_p8` (1 word), `fx_grid150_step`, `fx_grid150_motes_place`, `fx_grid150_sprites_draw` (host view at +0x230, `FxWaveHost230`)).
 * **Scratch sizes** (coordinator's rule from run 18): a step body that hands a stack scratch to callees has a scratch at least as big as the largest view of any
   callee: `FxDP1bScratch` 0x1500, `FxGB150Scratch` 0x1FB4 (the grid views' 0x1E34 + 0x180; 0x1FC0 made the frame 0x10 too big), `FxGrid128Scratch` 0x2418,
@@ -1883,11 +1929,11 @@ modules have C for every function (+3). All three modules' `.rodata` is identica
 4.0 shows only in `equiv_check`), `233 files OK`, `main.dol: OK`. A native x64 `clang -fsyntax-only` of the three wrappers (TARGET_PC, effect prelude,
 `-Werror=implicit-function-declaration`) is clean (`build/pcchk.py` of the worktree).
 
-### The three-effect family (z030, z075, z150; `include/effect/lib/fxz30.h`, `src/effect/lib/z30/`)
+### The three-effect family (z030, z075, z150; `include/effect/lib/fxorb_rings.h`, `src/effect/lib/orb_rings/`)
 * 14 bodies shared by the three modules (identical code): `fx_z30_init_a`/`_init_b` (start states), `fx_z30_update_a`/`_update_b` (the two effects' frame bodies), `fx_band2d_place`,
   `fx_band2e_place` (**`fx_band2c_place` is an existing different body of b048, hence `e`**), `fx_band2f_draw`, `fx_band3_draw` (the ring between the two circles),
   `fx_rings3_place`/`_draw` (three rings of 16 points), `fx_orbs16_place`, `fx_orbs48_place`, `fx_orbs64_place_c`, `fx_orbs64_place_d`, and the entry function template
-  `z30_unresolved.inc` (parameters `Z30_NOMEAN`, `Z30_COLLECT` and the seven frame constants `Z30_F_*`; z030 uses the defaults). `fxz30.h` holds the work-area types of the two
+  `z30_unresolved.inc` (parameters `Z30_NOMEAN`, `Z30_COLLECT` and the seven frame constants `Z30_F_*`; z030 uses the defaults). `fxorb_rings.h` holds the work-area types of the two
   update bodies (`_unresolved` reads their stages) and the prototypes, with file-scope struct tags, so any include order compiles on clang.
 * **Exact** (masked): `fx_z30_update_a`, `fx_z30_update_b`, `fx_z30_init_a`, `fx_z30_init_b`, `fx_band2d_place`, `fx_band2e_place`, `fx_band2f_draw`, `fx_orbs16_place`, `fx_orbs48_place`,
   `fx_orbs64_place_c`, `fx_orbs64_place_d`, `_unresolved` of all three modules. **Not exact**: `fx_rings3_place` (257 words: callee-saved register numbering, one word shorter;
@@ -1952,7 +1998,7 @@ the masked comparison (pool displacements only).
 * The shared `fx_swarm40_draw_r1`, `fx_orbit64_place_r1`, `fx_orbit64_draw_r1`, `fx_swarm128f_draw_r1` of b002 are size-wrong (0x4E4 against 0x514, 0x398/0x390, 0x3B0/0x3BC, 0x404/0x42C); they
   have C and no equivalence WARN, but are not the original's shape (leftover of an earlier near-sibling run).
 
-### b009 and b079: the screen ribbon (`src/effect/lib/scr9`, `mb/*_r1`, `fxscr9.h`, `fxmb2.h`)
+### b009 and b079: the screen ribbon (`src/effect/lib/screen_ribbon`, `mb/*_r1`, `fxscreen_ribbon.h`, `fxmb2.h`)
 b079 uses the same bodies at other offsets (the class registry hands them out), plus `fx_scr9_init_p1`. b009 has 15 functions, b079 15, all with C.
 * **`fx_scr9_init` (exact)**, **`_unresolved` (exact, template `scr9_unresolved.inc`, parameters `SC9_INIT`, `SC9_INIT_CHECK`, `SC9_JOINT`, `SC9_CLOSE_STOPS`, `SC9_T_*`, `SC9_END`)**,
   `fx_mb_draw_r1` (exact), `fx_model8_mtx_r8` and `fx_model8_draw_r4` (exact), `fx_mb_place_r1` (20 register words), `fx_scr9_step` (75), `fx_scr9_place` (49), `fx_scr9_draw` (130).
@@ -2300,7 +2346,7 @@ colour FF 40 10 80; texture cell u 0x60, v 0), plus `pool_prefix.inc` and the un
 registers in a different order); `stconst.py` caught it: always run it on a copied init. A later polishing lane could move the b119/b084
 bodies into a shared family (`.rodata` of both: the literals 12.0 and 3.0 at 0x54/0x5C belong to a stripped body).
 
-### b031: the path stream without the path (`include/effect/lib/fxpb31.h`, `src/effect/lib/pb31/`)
+### b031: the path stream without the path (`include/effect/lib/fxpoint_stream.h`, `src/effect/lib/point_stream/`)
 `FxPb31Work` (0x1B50 bytes) is `FxPath3Work` without the corners and segment counters; its head is `FxMotes128fWork`'s (two points at
 +0x20/+0x2C), so ring A is the existing `fx_motes128f_place`. Bodies: `fx_pb31_init` (**masked exact**), `fx_pb31_update` (10 words: one
 `li 0` CSE), `fx_pb31_draw_a` (= `fx_path3_draw_a` on the new struct; 134, the same as the z047 original's own score), `fx_pb31_place_bc`
@@ -2424,8 +2470,8 @@ in `fx_heal_wall_draw`: "s constant missing in ours 255", no 255 in the target's
 `stconst.py` finds no differing constant store in the two inits. No stand-ins; no existing shared `.inc` changed. Neither module can
 link yet: both `.rodata` are short (z261 0x8C against 0xB0, z273 0x80 against 0xA8), the usual stripped library start states.
 
-### The aura family (`include/effect/lib/fxsup.h`, `fxheal.h`, `src/effect/lib/sup/`, `dual256/fx_dual256_init_z261.inc`)
-* New files: `fxsup.h` (`FxSupCtl` = the controller with both target masks and the transform, 0x30C; `FxSupWork` 0x280,
+### The aura family (`include/effect/lib/fxsupport_aura.h`, `fxheal.h`, `src/effect/lib/support_aura/`, `dual256/fx_dual256_init_z261.inc`)
+* New files: `fxsupport_aura.h` (`FxSupCtl` = the controller with both target masks and the transform, 0x30C; `FxSupWork` 0x280,
   `FxSupScratch` 0x2028), `fxheal.h` (`FxHealWork` 0x288, `FxHealScratch` 0xF70), both included only by their module's `.c`;
   `sup/fx_sup_{init,update,disc_place,disc_draw,rings_place,rings_draw,dome_place,dome_draw,motes_place,motes_draw}.inc`,
   `sup/fx_heal_{init,update,disc_place,disc_draw,wall_place,wall_draw,motes_place,motes_draw,streaks_place,streaks_draw}.inc`,
@@ -2486,7 +2532,7 @@ bodies. `233 files OK`, `main.dol: OK`; `equiv_check` WARNs unchanged at 109 (th
 6 MISSING each); fuzzy 0 dropped against the start build (the new bodies carry new names, so the tool counts only the unchanged functions); `pcchk.py` clean for all five. No stand-ins; no existing
 shared `.inc` changed.
 
-### The b007 family (`include/effect/lib/fxb7.h`, `src/effect/lib/b7/`)
+### The b007 family (`include/effect/lib/fxbeam_rings.h`, `src/effect/lib/beam_rings/`)
 Three parts in one work area (handbook 3.7, "Beams"): part A `FxB7AWork` (0x15D8 bytes at +0x30C; scratch `FxB7AScratch` 0x7E7C bytes,
 the update's frame 0x7EB0 as in the original), part B `FxB7BWork` (0x1D4 bytes; scratch `FxB7BScratch` 0x5120, frame 0x5140), part C the
 library particle swarm (`FxPartWork`, seen by its start as `FxB7PartInitWork` with the words the swarm bodies leave unnamed).
@@ -2515,7 +2561,7 @@ library particle swarm (`FxPartWork`, seen by its start as `FxB7PartInitWork` wi
 * Original quirks (handbook 3.7): part A has room for ten beams but the modules start four, one and three, so its own end test never passes;
   b010 copies attachment point 1 twice into the swarm and gives part B the light slot of part A (3).
 
-### b019 and z010 (`src/effect/lib/b19/`)
+### b019 and z010 (`src/effect/lib/clock/`)
 `fx_b19_swarm_place` (retarget of `fx_swarm128b_place` by `try_pairs.py`, 99.9%), `fx_b19_rings_draw` (`fx_spire_rings_draw` with the work
 and scratch at other offsets, written by `build/run25/mk_rings19.py`; 81.6%, the donor's own score in b025), `fx_b19_orbit_place`
 (`fx_orbit64c_place_r2` for 96 streams without the camera fetch, `mk_orbit19.py`; 88.6%, the donor's own level), `fx_b19_grid_place`
@@ -2553,7 +2599,7 @@ differing constant store into a work area (only frame-slot positions). Fuzzy: no
 `.inc` changed, the automatic retargets (`run6/try_pairs.py`) all failed (overlaps in the work-type solver, size or WARN gate): every body was
 written by hand as a copy of its nearest sibling with the offsets and constants of the m2c diff (`build/run26/dd.py`).
 
-### Ra (z164, z182; `include/effect/lib/fxra.h`, `src/effect/lib/funnel/*_ra.inc`, `*_z164.inc`, `src/effect/lib/ra/`)
+### Ra (z164, z182; `include/effect/lib/fxra.h`, `src/effect/lib/funnel/*_ra.inc`, `*_z164.inc`, `src/effect/lib/ra_sparks/`)
 * Layout: controller (`FxOrb64Ctl`) + path funnel (`FxFnPWork_z164`, 0x228) + second part (`FxFnUpd2Work_ra`, 0x14DC) + 256 sparks
   (`FxRaSparkWork`). Entry function template `ra/ra_unresolved.inc` (identical in both modules).
 * Path funnel: `fx_fnp_update_z164` is `fx_fnp_update` with another callee set and order (helix instead of shells; helix, band, line, rings draw);
@@ -2569,7 +2615,7 @@ written by hand as a copy of its nearest sibling with the offsets and constants 
 * Lever: the alphas of `fx_fnmodel8_mtx_ra` test a variable that holds a constant flag (`li r0,0; cmpwi r0,0`): written as
   `on = 0; c = 0; if (on != 0) c = 0x80;` and `if (on == 0) a = 0; else a = 0x80;` (a ternary of constants compiles branchless).
 
-### Slifer (z163, z181) and z034 (`include/effect/lib/fxslf.h`, `src/effect/lib/slf/`, `prim/fx_quad_screen_uvc.inc`)
+### Slifer (z163, z181) and z034 (`include/effect/lib/fxslifer.h`, `src/effect/lib/slifer/`, `prim/fx_quad_screen_uvc.inc`)
 * `fx_quad_screen_uvc` (z034, z163, z181; exact): `fx_quad_screen_uv` with a fifth point whose screen coordinates are returned and which is replaced
   by its projection on the screen plane.
 * Screen halo (`fx_slf_halo_place`, `fx_slf_halo_draw`, state `FxSlfHalo` = the `fx_init_tex23` part): four rectangles on the screen plane
@@ -2610,7 +2656,7 @@ unchanged at 109 (both modules 0 WARN, 0 MISSING); fuzzy 0 dropped against the s
 `_unresolved`, step, clock and hands (the grid draw's two lines are its spilled `% 7` magic constant and a leftover r5 at a two-argument call).
 
 ### New files (all hand-written from m2c drafts and the asm)
-* `include/effect/lib/fxb19.h`: `FxB19Work` (0xEC4 bytes at +0x30C, the fields the step, clock, hands, grid draw and starts use; the older
+* `include/effect/lib/fxclock.h`: `FxB19Work` (0xEC4 bytes at +0x30C, the fields the step, clock, hands, grid draw and starts use; the older
   place/draw bodies keep their own views in their `.inc` files) and `FxB19Scratch` (0x43C8 bytes: the original frame from r1 + 0x1F0 to the
   int-to-float temporaries at 0x45B8, which is also the "frame - saved registers - 0x18" rule; the largest callee view, `fx_b19_rings_draw`,
   ends at 0x3D74).
@@ -2667,7 +2713,7 @@ the pool's 1.0f in r27 across the projection call and so saves r27..r31 through 
 otherwise equivalent, see Leads). No stand-ins; no existing shared `.inc` changed except a code-neutral extra parameter of
 `fx_collect_targets_2_r1` (only z034 includes it; still exact).
 
-### Slifer (z163, z181; `src/effect/lib/slf/`, `fxslf.h`)
+### Slifer (z163, z181; `src/effect/lib/slifer/`, `fxslifer.h`)
 * `slf/slf_unresolved.inc` (z276's shape: the pool-prefix unused locals, collect / `fx_init_tex23` / start, then the halo block that sets the
   halo's target mask, places and draws the halo on a scratch whose first Vec is the source, and ramps its four levels), `slf/fx_slf_init.inc`
   (0x924 start: textures 1, 0x25, 0x41, 0x17; progress `(s32)(i * -(lag * K + 0x4000)) / n` with a `u32` counter for the orbit, stream and
@@ -2679,7 +2725,7 @@ otherwise equivalent, see Leads). No stand-ins; no existing shared `.inc` change
   serves both modules (registered under the same names).
 * Fuzzy: `_unresolved` 99.69, `fx_slf_init` 96.4 (registers and one extra saved register), `fx_slf_update` 99.61.
 
-### Kuriboh (z034; `src/effect/lib/kuri/`, `fxkuri.h`)
+### Kuriboh (z034; `src/effect/lib/kuriboh/`, `fxkuriboh.h`)
 * A variant of the eight-chain effect (`fx_chain8_init_p1`/`fx_chain8_step`, b006/b013) at other offsets (`FxKuriWork`, 0x1DDC) with 80
   instead of 128 finale items, chains aimed at target `i mod nb`, per-target draws through a matrix kept in the work area (`mtx[3]`), and a
   screen fade (`FxFadeWork` of `fx_fade_init_p1`) drawn like one ring of `fx_slf_halo_draw`. Bodies: `kuri_unresolved.inc`, `fx_kuri_init`,
@@ -2854,7 +2900,7 @@ hand from the m2c drafts and the nearest sibling (`build/run26/dd.py` diffs); no
   `fx_duet_motes_draw` (84.4%), `fx_duet_streaks_draw` (92.0%, the surge streak draw per shot). The three `_unresolved` bodies are in their
   modules (97.6-97.7%); all three keep going after the start (no `return` in the `cmd >= 0` branch), b126 has no camera code.
 
-### scr80 (b028, b027; `include/effect/lib/fxscr80.h`, `src/effect/lib/scr80/`)
+### scr80 (b028, b027; `include/effect/lib/fxscreen_mesh80.h`, `src/effect/lib/screen_mesh80/`)
 * `FxScr80Top` (0x3EA8) is `FxScrMeshTop` with `pb[80]`/`lapb[80]`, everything after them 0x80 further on, `tex[6]` (no sort depth) and the
   light position at the end; generated from fxmesh.h by `build/run29/mk_scr80.py` (member names keep the b032 family's numbers).
 * `fx_scr80_step` (97.8%): `fx_scrmesh_step` without the depth projection, other callees, the volley light (at the trail head) and the
@@ -2895,10 +2941,10 @@ modules (6 `fx_wave_init_b*` instances dropped by up to 1% through the audit mer
 b105; **one WARN in b159 `fx_b159_bridges_step`** (total 114, see below).
 
 ### New files (all hand-written from m2c drafts and the asm; no retargets)
-* `include/effect/lib/fxrkt.h`: `FxTri60` (three colour/uv/pos vertices, tag 0x60), `FxQuadC` (one colour, four positions, tag 0x48),
+* `include/effect/lib/fxrocket.h`: `FxTri60` (three colour/uv/pos vertices, tag 0x60), `FxQuadC` (one colour, four positions, tag 0x48),
   pool entries `FxRktTube` (0x34), `FxRktSpark` (0x20), `FxRktPrism` (0x24), `FxRktBeam` (0x3C), `FxRktRing` (0x3C), `FxRktFlake` (0x34),
   `FxRktPrismPts`, the free-slot searches `fx_find_free_rkt_tube`/`_spark`.
-* `src/effect/lib/rkt/`: `fx_rkt_tubes_step` (b120, z175; 36 masked words), `fx_rkt_sparks_step` (b120, z175; colours through an inline
+* `src/effect/lib/rocket/`: `fx_rkt_tubes_step` (b120, z175; 36 masked words), `fx_rkt_sparks_step` (b120, z175; colours through an inline
   `fx_rkt_mix` helper with by-value colour parameters, which gives the original's extra colour slots), `fx_rkt_hprisms_step` (b161, z175;
   **exact**, `fx_prisms_step` with a homing head; the target point is read into `corner[0]`, which the original reuses), `fx_rkt_beams_step`
   (b161; **exact**, `fx_beams_step` without `drot` and with a sideways scale), `fx_rkt_rings_step` (b161; two quads per segment meeting at the
@@ -2953,8 +2999,8 @@ from main, commit `25172fb1`, not from this lane); `pcchk.py` clean for the thre
 (`divscan.py`); `stconst.py` clean on the inits and `_unresolved`s; `fcheck2.py` hits only unrolling/base-register pairs (read by hand).
 No stand-ins; no existing shared `.inc` changed except b137's own `fx_wave_ring_r1` (dead branch, see below).
 
-### z110 (Spike Seadra; `include/effect/lib/fxz110.h`, `src/effect/lib/z110/`, `src/effect/lib/slf/*_z110.inc`)
-* Slifer's skeleton (`fxslf.h`) with one beam per target and no halo: `FxZ110Work` (0x7CC; FxSlfWork with the sets O = 32, S = 48,
+### z110 (Spike Seadra; `include/effect/lib/fxslifer_beams.h`, `src/effect/lib/slifer_beams/`, `src/effect/lib/slifer/*_z110.inc`)
+* Slifer's skeleton (`fxslifer.h`) with one beam per target and no halo: `FxZ110Work` (0x7CC; FxSlfWork with the sets O = 32, S = 48,
   I = 32 and the helix block 0x260 earlier), `FxZ110Scratch` (0x47F0, the original frame), strands views `FxZ110StrandsWork/Scratch`.
 * Retargets (`retarget.py` + `sweep/offmap.py` pins): `fx_orbit64e_place_z110`, `fx_rings2x2_draw_z110`, `fx_streams48_place_z110`,
   `fx_discs10_place_z110`, `fx_discs10_draw_z110`. Hand copies: `fx_orbit64e_draw_z110` (32 x 7 points), `fx_strands32_place_z110`,
@@ -3028,7 +3074,7 @@ Completed **z267** (Solar Shine; Giltia the D. Knight, Dunames Dark Witch) and *
 changed; no stand-ins, no pragmas. Every body hand-written from the nearest sibling and the m2c draft (no retarget: `retarget.py` refused
 most z267 pairs with "overlap", the work fields move into the gaps of the donors' views).
 
-### z267 (`include/effect/lib/fxz267.h`, `src/effect/lib/z267/`)
+### z267 (`include/effect/lib/fxscreen_ribbon_multi.h`, `src/effect/lib/screen_ribbon_multi/`)
 * The scr9 family (b009/b079 screen ribbon) with up to six targets: `FxZ267Ctl` (the `FxOrb64Ctl` controller with the transform part of
   `FxWaveCtl` named), `FxZ267Work` (0x2DDC at +0x30C: the scr9 work with the six target points at +0x40, the rings2x2/helix block at +0xB8,
   twelve model shells, six target matrices `tmtx` at +0x27E4 and 64 sparks) and `FxZ267Scratch` (0x1624, padded to 0x2000 under
@@ -3079,7 +3125,7 @@ four; the twelve original `divw`s of z094 are all `FX_DIV`/`FX_MOD` (b102, b107,
 `.inc` of another lane changed. Every body was written by hand (templates or copies of the nearest sibling with replacements); no retarget.
 b125 was not started (see "Left for the next run").
 
-### vgrid (b102, b107; `include/effect/lib/fxvgrid.h`, `src/effect/lib/vgrid/`)
+### vgrid (b102, b107; `include/effect/lib/fxvolley_grid.h`, `src/effect/lib/volley_grid/`)
 * `FxVgWork102`/`FxVgWork107` (and the scratches) use the same member names with the module's shot dimension (4 and 2), so one set of
   templates serves both: `vg_init.inc` (99.97%), `vg_step.inc` (99.1%), `vg_place.inc` (shots + trail 1, 99.8%), `vg_trail_draw.inc` (used
   twice per module, 93.7%), `vg_grid_draw.inc` (`fx_grid24_draw` with two quads, 99.7%), wrappers `fx_vgrid_*_b102/_b107.inc` written by
@@ -3095,7 +3141,7 @@ b125 was not started (see "Left for the next run").
   neither. Lead for the audit tools: compare the origin (parameter number) of every load/store base register.
 * b102 has **one** shot (`count = 1`), not four (the arrays have room for four); `stconst.py` caught the first draft's 4.
 
-### Volley-kuri (z094; `include/effect/lib/fxvk.h`, `src/effect/lib/vk/`)
+### Volley-kuri (z094; `include/effect/lib/fxvolley_kuriboh.h`, `src/effect/lib/volley_kuriboh/`)
 * `FxVkWork` = the volley work moved by 0x60 (target points `bpos[6]` at +0x320, `cur` at +0x374) with the Kuriboh finale's spark pairs and
   motes in place of the volley impact (no start arrays; per-target matrices `mtx[3]` at +0x1FE4; the shot matrices are `smtx[12]`); member
   names follow `FxVolleyWork` and `FxKuriWork` so the copies read like their sources. `FxVkScratch` (0x3550) is larger than `FxVolleyScratch`
@@ -3150,7 +3196,7 @@ original `divw` of the new bodies is an `FX_DIV`/`FX_MOD`. Scratch sizes checked
 No stand-ins, no new pragmas, no shared `.inc` changed.
 
 ### New files
-* **z269 (`include/effect/lib/fxosb17.h`, `src/effect/lib/osb17/`)**: `FxOsb17Work` (0x614 at +0x30C, the flares of `fx_flare_draw_n1`
+* **z269 (`include/effect/lib/fxorbit_sphere17.h`, `src/effect/lib/orbit_sphere17/`)**: `FxOsb17Work` (0x614 at +0x30C, the flares of `fx_flare_draw_n1`
   behind it) and `FxOsb17Scratch` (0x62C0). `fx_osb17_init` (hand-written from the draft, 94%), `fx_osb17_update` (masked exact after
   `0xFFFF <= w->stage`, `r, g, b, a` colour order and a scratch pointer `sp` for the cylinder and spark-pair calls only),
   `fx_osb17_sphere_place` (copy of `fx_sphere13_place` with 16 steps, 99.3%), `fx_osb17_sphere_draw` (hand-written, 78%),
@@ -3162,7 +3208,7 @@ No stand-ins, no new pragmas, no shared `.inc` changed.
   0x5863/0x2356, steps 0x5853/0x2358/0x5358/0x2358/0x5358), `fx_surge16_bursts_draw` (99.98%; second square on odd sprites),
   `fx_surge16_sparks_draw` (99.99%, `fx_sparks128_draw_r1` with the dead prim first), `fx_surge16_init` (99.95%), `fx_surge16_step` (99.67%),
   `_unresolved` in `z151.c` (98.8%). Generators `build/run32/mk_surge16.py`, `mk_surge16b.py`.
-* **b023 (`include/effect/lib/fxscr23.h`, `src/effect/lib/scr23/`)**: `FxScr23Top` (0x3650, a b032-family layout with the matrix at +0x68 and
+* **b023 (`include/effect/lib/fxscreen_mesh_sparks.h`, `src/effect/lib/screen_mesh_sparks/`)**: `FxScr23Top` (0x3650, a b032-family layout with the matrix at +0x68 and
   the disc tables at +0xA8) and `FxScr23Scratch`. `fx_scr23_motes_place` and `fx_scr23_sparks_place` exact, `fx_scr23_sparks_draw` 98.8%
   (`fx_orbs256_draw_n4` with the dead prim first), `fx_scr23_init` 94.2% (from `fx_scrmesh_init`), `fx_scr23_step` 97.9% (from
   `fx_scrmesh_step`), `_unresolved` in `b023.c` 99.95% (the beam template expanded: its frame limit 0xFB has no parameter in
@@ -3214,17 +3260,17 @@ derived from `fx_prisms_step` / `fx_rkt_hprisms_step` by `build/run35/mk_hrp.py`
 `pairs_now.tsv`): `fx_strips_step_b159` (run 30) is the same code as z008's strip step.
 
 ### New files
-* `include/effect/lib/fxbgd.h`: `FxBgdCrack` (0x20, a point path `xs`/`zs` drawn as quads between camera-facing diamonds), `FxBgdChip`
-  (0x28, rising textured chips), free-slot searches. `src/effect/lib/bgd/`: `fx_bgd_portrait_draw` (96%), `fx_bgd_split_draw` (99.96%),
+* `include/effect/lib/fxbattleguard.h`: `FxBgdCrack` (0x20, a point path `xs`/`zs` drawn as quads between camera-facing diamonds), `FxBgdChip`
+  (0x28, rising textured chips), free-slot searches. `src/effect/lib/battleguard/`: `fx_bgd_portrait_draw` (96%), `fx_bgd_split_draw` (99.96%),
   `fx_bgd_cracks_step` (93%, WARN), `fx_bgd_chips_step` (98%); `strip/fx_strips_step_z008.inc` (a renamed copy of `fx_strips_step_b159`,
   82.6% like its source). z008 `_unresolved` (`Z008Work`, 0x3210) in the module source (92.7%).
-* `include/effect/lib/fxhrp.h`: `FxHrpPrism` (0x1C, `FxRktPrism` without the target: the head flies to a point passed as a fourth
+* `include/effect/lib/fxharpie.h`: `FxHrpPrism` (0x1C, `FxRktPrism` without the target: the head flies to a point passed as a fourth
   argument), `FxHrpBar` (0x2C, `FxPrism` with an unread float at +4 where the start writes 1.0), `FxHrpGlow` (0x14), searches.
-  `src/effect/lib/hrp/`: `fx_hrp_prisms_step` (**100%**, untextured `fx_prisms_step`), `fx_hrp_hprisms_step` (**100%**),
+  `src/effect/lib/harpie/`: `fx_hrp_prisms_step` (**100%**, untextured `fx_prisms_step`), `fx_hrp_hprisms_step` (**100%**),
   `fx_hrp_glows_step` (99.4%), `fx_hrp_portrait_draw` (95.4%, z008's portrait with row 0 of the id table and three cases),
   `fx_hrp_split_draw` (92.3%). z168 `_unresolved` (`Z168Work`, 0x25D4) in the module source (94.3%).
-* `include/effect/lib/fxb177.h`: `FxB177Square` (0x30, screen-space turning squares), `FxB177Zoom` (0x14, model zoom blur from texture slot
-  3), `FxB177Tile` (0x34, eased camera-facing tiles), `FxB177Shell` (0x44, quarter-cylinder bands). `src/effect/lib/b177/`: the four steps
+* `include/effect/lib/fxobelisk_summon.h`: `FxB177Square` (0x30, screen-space turning squares), `FxB177Zoom` (0x14, model zoom blur from texture slot
+  3), `FxB177Tile` (0x34, eased camera-facing tiles), `FxB177Shell` (0x44, quarter-cylinder bands). `src/effect/lib/obelisk_summon/`: the four steps
   (`fx_b177_squares_step` 89.5%, `fx_b177_zoom_step` 94.3%, `fx_b177_tiles_step` 99.9%, `fx_b177_shells_step` 95.0%).
 
 ### The WARN in z008 `fx_bgd_cracks_step`
@@ -3252,7 +3298,7 @@ Not checked (no module of this lane is close to linking; z008's `.rodata` has a 
 
 ### Left
 * b177 `_unresolved` (0x22F8, the largest of the lane; m2c draft in `build/run35/m2c/b177__unresolved.c` via `m2cpj.py`, it has a jump table).
-* z271 (Raimei/Raigeki): nine functions, all of the Slifer family (`fxslf.h`): four steps are the z163 bodies with other counts and work
+* z271 (Raimei/Raigeki): nine functions, all of the Slifer family (`fxslifer.h`): four steps are the z163 bodies with other counts and work
   offsets (opcode ratio 1.000: `fx_streams40_draw_slf` 15 -> 10 segments, `fx_strands40_place_slf`, `fx_orbit64e_draw/_place_slf` 64 x 4 ->
   32 x 6), `fx_discs10_draw/_place_slf` 0.97/0.90, `fx_slf_update` 0.94 (0xD2C), `fx_slf_init` 0.89, `_unresolved` 0.95 to z276's. A z271
   variant of `FxSlfWork` and its scratch structs comes first (size every scratch against each callee's view type: run 31 lesson).
@@ -3273,7 +3319,7 @@ new bodies is an `FX_MOD`/`FX_DIV` (`divscan.py`); `fcheck2.py` 0 H on every new
 struct: every field from +0x1CC8 on was 0x20 late; fixed); `constchk.py`/`stconst.py` show only base-register and stack-slot noise.
 No stand-ins written, no pragmas, no existing shared `.inc` changed except the two z121-only retargets below.
 
-### z121 and z069: the travelling vortex (`include/effect/lib/fxvz.h`, `src/effect/lib/vz/`)
+### z121 and z069: the travelling vortex (`include/effect/lib/fxtravel_vortex.h`, `src/effect/lib/travel_vortex/`)
 * `FxVz121Work` (0x594) / `FxVz069Work` (0x528) at +0x30C of an `FxOrb64Ctl`: `FxVortexWork`'s head with six textures, then the
   targets' points `tgt[6]` (+0x78), the current chain point and its counters (+0xC0..+0xE0), and the parts with the modules' own counts
   (z121: band 16 x 13, rings 16 x 8 (rows of 12) and 10 x 8, 160 pairs; z069: band 16 x 13, rings 16 x 12 and 8 x 8, 128 pairs and the
@@ -3294,7 +3340,7 @@ No stand-ins written, no pragmas, no existing shared `.inc` changed except the t
   pairs draws 24-28, inits 33-48, band draws 38-60, `fx_vz069_water_place` 42, `_water_draw` 22, the rings draws 133 (the orbs100 base
   fold, below).
 
-### z009: the flames (`include/effect/lib/fxfs9.h`, `src/effect/lib/fs9/`)
+### z009: the flames (`include/effect/lib/fxflame_swordsman.h`, `src/effect/lib/flame_swordsman/`)
 * `FxFs9Work` (0x37C0) at +0x30C of an `FxOrb64Ctl` and `FxFs9Scratch` (0x4510; the update's frame 0x4530 comes out only up to that size,
   and it is also where the last view, `d_alpha`, ends). Four sets (handbook 4.4): A 12 x 20 thrown flames, C 16 x 10 growing flames in two
   layers, B and D 80 sparks per target; set A and C quads take a cell of an animated atlas (`atlas[6]` at +0x2FD4), B too (its prim starts
@@ -3349,7 +3395,7 @@ lane changed. Every body was written by hand (copies of the nearest sibling with
   (`mr r28, r6`): `_unresolved` passes 0 at the start and 1 at the frame-0x37 restart. Now `(void*, s32, FxFnInit2Work_z088*, s32 mode)`;
   its fuzzy rose (99.96%).
 
-### b045 (`include/effect/lib/fxgr45.h`, `src/effect/lib/gr45/`)
+### b045 (`include/effect/lib/fxspark_grid384.h`, `src/effect/lib/spark_grid384/`)
 * `FxGr45Work` (0x373C at +0x30C; b015's `FxGi24Work` with 384 sparks, the head moved by 0x10, two depth limits `near_s` +0x64 and `near_g`
   +0x2AA0, and three colour sets per part: `cr/cg/cb/ca[3]`, `row_r/g/b/a[3]`, `g_cr/cg/cb/ca[3]`, set i % 3) and `FxGr45Scratch` (0x3618, the
   exact console scratch; every callee takes this type). The 256-mote group of `fx_motes256_init_p4` follows at +0x3A48.
@@ -3361,7 +3407,7 @@ lane changed. Every body was written by hand (copies of the nearest sibling with
   template with joints 0xE, 0x11, 0x14 of the first target (the three path points, 1.5 lower), grid from frame 0x32, motes told to fade at
   0x23 (never run), fade-out at 0x6E, close at 0xAF.
 
-### b125 (`include/effect/lib/fxch125.h`, `src/effect/lib/ch125/`)
+### b125 (`include/effect/lib/fxchain_burst.h`, `src/effect/lib/chain_burst/`)
 * `FxCh125Work` (0x32C4 at +0x2D5C, after the chain's 0x2A50 bytes) names every field the init, step, entry and the new bodies use; the older
   views (`fx_model8_mtx_r4`, `fx_model8_draw_r2`, `fx_sphere32_place`) agree with it. `FxCh125Scratch` 0x2A90 (r1 + 0x38; the largest callee
   view ends at 0x2A84). The step's dead prim is an `FxPrim1` whose `pos` takes both projections (stack 0x10..0x38).
@@ -3408,7 +3454,7 @@ through the work base (`0xFC..0x104`, `0xE4`) against ours through the kite poin
 ### b177 `_unresolved` (hand-written from run 35's m2c draft and the asm)
 * `B177Work` (0x3810, in `b177.c`): frame, the second target mask used directly as a model slot, four textures, `FxDisc discs[3]`, `FxKite
   kites[8]`, `FxB177Tile tiles[30]`, `FxB177Shell shells[36]`, one `FxB177Zoom`, one `FxFlash`, `FxTumble tumbles[200]`, `FxB177Square
-  squares[30]`, the centre and 256 noise bytes. Free-slot searches `fx_find_free_b177_tile`/`_square` added to `fxb177.h` (the s16 helpers'
+  squares[30]`, the centre and 256 noise bytes. Free-slot searches `fx_find_free_b177_tile`/`_square` added to `fxobelisk_summon.h` (the s16 helpers'
   shape; kites and tumbles use the existing ones). 24 function-scope `static const GXColor` in pool order (0x384..0x3E0); the jump table of
   the kite sizes is the `switch (i)` over 0..7.
 * The switch cases are 2, 0xE, 0x34, 0x36, 0x68, 0xD4, **0xD6** (m2c printed it as `default`), 0xD7, 0xD8, 0x120, 0x123, 0x124 and 0x14A
@@ -3419,7 +3465,7 @@ through the work base (`0xFC..0x104`, `0xE4`) against ours through the kite poin
 * `data_check` caught a wrong colour that `equiv_check`/`constchk` cannot see (pool colours): `c_kite2_a` is C0 20 20 **60**; m2c printed it
   as the float -2.50197601. Read pool colours as bytes (`objdump -s -j .rodata` of the target object) when an m2c draft shows them as floats.
 
-### z271 (`include/effect/lib/fxslf271.h`, `src/effect/lib/slf/*slf271*.inc`)
+### z271 (`include/effect/lib/fxslf271.h`, `src/effect/lib/slifer/*slf271*.inc`)
 * `FxSlf271Work` (0x99C; the `fx_init_tex23_p1` state follows it) is FxSlfWork with the sets O = 32 x 7, S = 32 (stepped, never drawn),
   the ring block (filled, never drawn), D = 12 discs and I = 64 strands of 11 points; the beam pair at +0x6C4/+0x6DC; the helix block and light
   0x90 earlier than in Slifer. Views `FxSlf271OrbitWork/Scratch`, `FxSlf271StrandsWork/Scratch`, `FxSlf271DiscsWork/Scratch`; update
@@ -3463,19 +3509,19 @@ z298 (`fx_z298_ball_place` / `_draw`: the same displacement 0xCC88 used through 
 branch). Original `divw`: only b178's and z298's spark draws (both through `FX_DIV`/`FX_MOD`) and the existing `fx_part_draw`.
 
 ### New files
-* `include/effect/lib/fxb105.h`, `src/effect/lib/b105/`: `B105Work` (0xC9C at +0x30C; the swarm of `fx_b7_part_init_b105` follows at
+* `include/effect/lib/fxwire_ball.h`, `src/effect/lib/wire_ball/`: `B105Work` (0xC9C at +0x30C; the swarm of `fx_b7_part_init_b105` follows at
   +0xC9C), `B105Scratch` (0xAD00, the step's frame 0xAD20 as in the original). Bodies `fx_b105_init`, `fx_b105_step` (**exact**),
   `fx_b105_streams_place` (64 streams x 49 points: flight with a sideways wobble, then a coil round the target), `fx_b105_streams_draw`
   (16 quads per stream over every third point, `FxQuadCP`), `fx_b105_sparks_place` / `_draw` (12 x 16 sparks in a cone over the target's
   foot point; the draw is `fx_volley_trail_draw`'s turned square with the source position copied into its own Vec first);
   `_unresolved` **exact** (the b7 part swarm runs while the main part waits; the main part starts once all particles stopped).
-* `include/effect/lib/fxb178.h`, `src/effect/lib/b178/`: `B178Work` (0x7883 at +0x30C; many words set and stepped but read by nothing),
+* `include/effect/lib/fxslifer_summon.h`, `src/effect/lib/slifer_summon/`: `B178Work` (0x7883 at +0x30C; many words set and stepped but read by nothing),
   `B178Scratch` (0x2048; larger than `fx_orbit64_draw_n1`'s view, 0x2040). Bodies `fx_b178_init`, `fx_b178_step` (**exact**),
   `fx_b178_orbit_place` (`fx_orbit64_place` with centres circling the target, 40 streams), `fx_b178_sparks_place` / `_draw` (192 sparks,
   priority 0, colour scaled by alpha / colour alpha), `fx_b178_field_step` (**exact**) / `_draw` (30 x 30 sprites, priority -1),
-  `_unresolved` 98.9%. The step calls `fx_orbit64_draw_n1` before its include: its prototype in `fxb178.h` names the `.inc`'s struct tags
+  `_unresolved` 98.9%. The step calls `fx_orbit64_draw_n1` before its include: its prototype in `fxslifer_summon.h` names the `.inc`'s struct tags
   (file-scope `struct X;` first).
-* `include/effect/lib/fxz298.h`, `src/effect/lib/z298/`: `FxZ298Work` (0xA44 at +0x30C), `FxZ298Scratch` (0xD514 at sp + 0xC of a
+* `include/effect/lib/fxpolymerization.h`, `src/effect/lib/polymerization/`: `FxZ298Work` (0xA44 at +0x30C), `FxZ298Scratch` (0xD514 at sp + 0xC of a
   0xD538-byte frame). Bodies `fx_z298_init`, `fx_z298_step`, `fx_z298_swirl_place` / `_draw` (screen texture twisted round the centre;
   the draw rebuilds the controller's transform first), `fx_z298_disc_place` / `_draw`, `fx_z298_ball_place` / `_draw` (48 `fx_strip_quad`
   strips), `fx_z298_sparks_place` / `_draw` (cell table with `FX_MOD(i, ncells)`), `fx_z298_fade_draw`; `_unresolved` **exact** (the
@@ -3718,7 +3764,7 @@ known `fx_sphere32_place_r3` class); `fcheck2` 0 H hits on all 26 new bodies; `s
 clean; `effect_views.py` (wrappers generated into a scratch build dir) 30 views, 0 disagree, 0 oversize.
 
 ### z132 (Skull Knight)
-* A scr80 relative (`fxscr80.h`): the beam step `fn_30_1650` is `fx_scr80_step` with other parts, a two-line strand loop after the draws
+* A scr80 relative (`fxscreen_mesh80.h`): the beam step `fn_30_1650` is `fx_scr80_step` with other parts, a two-line strand loop after the draws
   and the light at the destination; its start `fn_30_D4C` is `scr80_init.inc` at these offsets (32 bands whose progress wraps at
   `span * 32 + 0x4000`, 32 orbit streams, the 128-point trail, no "a" group). The column (`fn_30_4C04` start, `fn_30_5000` step) shares the
   beam's 0xE8..0x2AC layout (strand lines, strand progress) and adds 16 orbit streams.
@@ -4434,7 +4480,7 @@ lane's start 31 rose (all to 100%), 0 dropped.
   bodies are b015's. Written statement for statement like b015's exact bodies: `fx_grid2_init` (`u32 cell; s32 i; u32 mote;`,
   `|=`, `0x4000`/`u << 14`), `fx_grid2_motes_place` (the wobble inline in the size sum), `fx_grid2_step` (the restart
   written out like `fx_gi24_update`, constant-first stage test, then a counter-role search: the model loop on `n`, rows and
-  grid on `i`/`j` counting with `done`; the now unused `fx_grid2_restart` helper left `fxgrid2.h`), `fx_grid2_draw`
+  grid on `i`/`j` counting with `done`; the now unused `fx_grid2_restart` helper left `fxmote_grid192.h`), `fx_grid2_draw`
   (`fx_grid24_draw_r1`'s locals, header order and u8 colour locals, the model offset `PSVECAdd` first in each test block).
   `.rodata`: the grid's library start included uncalled as `fx_grid2_init_lib`, `fx_motes256_init_dead.inc` before
   `fx_motes256_step`, both own starts after `_unresolved` (prototypes after the `.init` pragma; the `fx_grid2_init`
@@ -4523,7 +4569,7 @@ Linked **z064 and z068** (97 of 233). Fuzzy against the lane's start: 145 rose (
   `fx_rings2_place` (also z154, z164, z182): `phase` declared after `k`. Linking: `fx_dual128_init` sits mid-pool but in
   `.init`, so the module includes an uncalled library copy at the pool place (`#define fx_dual128_init
   fx_dual128_init_lib`, as z097) and the called one after `_unresolved`, declared after the `.init` pragma; its prototype
-  moved from `fxz30.h` into `z30_unresolved.inc` (a static function stays in the section of its first declaration;
+  moved from `fxorb_rings.h` into `z30_unresolved.inc` (a static function stays in the section of its first declaration;
   z030/z075/z150 need the same split when they link).
 * **Library bodies made exact** (all includers): the eight `fx_flare_init*`, `fx_fade_init`/`_p1`, `fx_ten_init`/`_p1`
   (`return fx_tex_status(w->tex);`: the target returns the zero register of the stores, `mr r3,rX`), `fx_band2b_place`
@@ -5071,7 +5117,7 @@ The last path body went exact and all five modules link (130 of 233 linked toget
 * **`fx_pb31_draw_bc`**: the same three plus `s32 k;` declared before the colour locals (the batch's one-change edit: `k` numbered
   above `ca`).
 * **Linking:** z048, z071 and z047 linked with `linkmod.py` as they were. z037 and b031 also needed their module start out of the
-  shared headers: `fx_path2_init` (fxlib.h) and `fx_pb31_init` (fxpb31.h) were declared there, before the `.init` pragma, so the
+  shared headers: `fx_path2_init` (fxlib.h) and `fx_pb31_init` (fxpoint_stream.h) were declared there, before the `.init` pragma, so the
   starts stayed in `.text` (a `static` function keeps the section of its first declaration); both prototypes are now only in the
   module files (comment lines left in the headers).
 * **Other atlas draws (optional part)**, same levers: `scroll + i * cell_w` took `fx_fs9_a_draw`, `fx_fs9_c_draw`, `fx_s80b_draw`,
@@ -5089,9 +5135,9 @@ The last path body went exact and all five modules link (130 of 233 linked toget
 
 Both modules exact and linked (132 of 233 linked with lane P2's five). Fuzzy: 14 functions rose (all to 100%), 0 dropped; WARN 60, behav_check 0 HIT / 39 SOFT, defuse_check 0 HIT.
 
-* **One family.** The bodies are in `src/effect/lib/tr48/tr48_bodies.inc` (step, trail/ring/spark place and draw), `tr48_unresolved.inc` (`TR48_JOINT0..7`, `TR48_FRAME_RUN/END`) and `tr48_init.inc` (colours and texture cell); types `FxTr48Fx`/`FxTr48Work`/`FxTr48Scratch`/`FxTr48Line`/`FxTr48Quad` in `include/effect/lib/fxtr48.h`. Each module `#define`s the readable names (`fx_tr48_step`, ...) to its dtk names (`fx_tr48_step`, `fx_tr48_step_b119`, ...) before including the header, so `symbols.txt` is untouched. b084's orange trail colour (FF 60 20, the 2026-10-17 audit) is `TR48_TRAIL_*` in `b084.c`.
+* **One family.** The bodies are in `src/effect/lib/particle_trail/tr48_bodies.inc` (step, trail/ring/spark place and draw), `tr48_unresolved.inc` (`TR48_JOINT0..7`, `TR48_FRAME_RUN/END`) and `tr48_init.inc` (colours and texture cell); types `FxTr48Fx`/`FxTr48Work`/`FxTr48Scratch`/`FxTr48Line`/`FxTr48Quad` in `include/effect/lib/fxparticle_trail.h`. Each module `#define`s the readable names (`fx_tr48_step`, ...) to its dtk names (`fx_tr48_step`, `fx_tr48_step_b119`, ...) before including the header, so `symbols.txt` is untouched. b084's orange trail colour (FF 60 20, the 2026-10-17 audit) is `TR48_TRAIL_*` in `b084.c`.
 * **`.rodata` (identical in both):** pool prefix; `tr48/fx_tr48_init_dead.inc` (stand-in: 16, 12, 8, 3, 24, 128, 64, a start with ring radius 12 and wobble 3 that neither module uses; row in `hard-functions.md`); the bodies (16384, 4); the entry points in `.init` with the three unused template locals of `_unresolved` (00FF00FF block, 65536); the start after `_unresolved` (10, 2). The start (`fx_tr48_init`/`fx_tr48_init_b119`) went exact by layout alone. `FxTr48Line` is 56 bytes (its prim tag 0x38; the draft had 64).
-* **Levers per body:** `_unresolved`: `fx_tr48_set_joints(8 joints, 1)` inline helper in `fxtr48.h` (the getter results in fresh registers, as `fx_set_target_joints4`), the `ret = 5; if (finished != 0x10000) ret = 0;` tail (b085's), `int i` before `s32 h1`. Trail place: angle seeds `s32` (with `int` the `(long)(a + 0x4000)` call argument is hoisted out of the two-point loop; the target recomputes it), all locals at function scope (`p, i, a, b, q, k, v, d`). Ring draw: `FxPrim1 pt` as the dead point prim and projection slot, the angle `j * 0x1850 + (j % 3) * 0x850 + spin` before the colour, `u8` colour locals, `spin` declared last, `sc, d, c`. Spark place: `s32` seeds again, function-scope `i, j, k, p, q, a, b, c`, latch order `c, a, b`, the size as `fn(q) * (r2 + r1 * fn(c))` (no `t`). Spark draw: as the ring draw, plus `tex_v0 + tex_v1 - 1` (no parentheses: the target subtracts first), uv locals declared `v1, u1, v0, u0`, and the spark size kept in `u0` (a dead uv variable reused: its second web is a temp numbered above the named locals, which `rasim.py --what renum` showed was needed). Step: `fx->state[i]++` (keeps the target's reload after the `== 1 || == 0xA` test), `prog += accel * time + speed`, one variable `done` for all three counts (the ring and spark counts are then temps: `li; mr` zero copies), `result = 0;` after the `end` copy, declarations `i, done, j, result`.
+* **Levers per body:** `_unresolved`: `fx_tr48_set_joints(8 joints, 1)` inline helper in `fxparticle_trail.h` (the getter results in fresh registers, as `fx_set_target_joints4`), the `ret = 5; if (finished != 0x10000) ret = 0;` tail (b085's), `int i` before `s32 h1`. Trail place: angle seeds `s32` (with `int` the `(long)(a + 0x4000)` call argument is hoisted out of the two-point loop; the target recomputes it), all locals at function scope (`p, i, a, b, q, k, v, d`). Ring draw: `FxPrim1 pt` as the dead point prim and projection slot, the angle `j * 0x1850 + (j % 3) * 0x850 + spin` before the colour, `u8` colour locals, `spin` declared last, `sc, d, c`. Spark place: `s32` seeds again, function-scope `i, j, k, p, q, a, b, c`, latch order `c, a, b`, the size as `fn(q) * (r2 + r1 * fn(c))` (no `t`). Spark draw: as the ring draw, plus `tex_v0 + tex_v1 - 1` (no parentheses: the target subtracts first), uv locals declared `v1, u1, v0, u0`, and the spark size kept in `u0` (a dead uv variable reused: its second web is a temp numbered above the named locals, which `rasim.py --what renum` showed was needed). Step: `fx->state[i]++` (keeps the target's reload after the `== 1 || == 0xA` test), `prog += accel * time + speed`, one variable `done` for all three counts (the ring and spark counts are then temps: `li; mr` zero copies), `result = 0;` after the `end` copy, declarations `i, done, j, result`.
 * **For b085** (not touched, not owned): its bodies are relatives (fx_tr48_trail_place_b085 96.5%, fx_tr48_rings_draw_b085 92.8%, fx_tr48_sparks_place_b085 84.2%, fx_tr48_sparks_draw_b085 93.5%); the same levers (`s32` seeds, `FxPrim1`, `u8` colours, reused count) probably apply.
 * Tools (`build/t1/`): `vt.py VARFILE` (apply a dict of text variants to a file, score each with `link1/fsc.py`, restore), `decl.py FILE MOD FN 'l1|l2|..'` (all permutations of contiguous lines), `sbs.py MOD FN` (side-by-side listing), `renum174.py` (rasim renumbering search for one dump), `fz.py` (fuzzy lookup in a report).
 
@@ -5106,9 +5152,9 @@ final one, T1's b084/b119 changes left out).
   projected centre; stack offsets right); then the scratch parameter as `void* sv` copied into a typed local declared first
   (`FxDiscDrawR1Scratch* s = sv;`) and `GfxOT* ot` declared last. The dump showed `ot` coloured before the parameter
   `s` (both in the top sweep, `ot` numbered higher); as the first-declared local the copy is numbered above `ot`. Prototype in
-  `fxmb.h` changed to `void* sv`. The FxPrim1 step was also applied to `fx_disc_draw` (b027, b028), `_r2` (z132) and `_n1` (z270,
+  `fxmotes_burst.h` changed to `void* sv`. The FxPrim1 step was also applied to `fx_disc_draw` (b027, b028), `_r2` (z132) and `_n1` (z270,
   z299): they are at the same 6 register words and take the `void*` copy too, which needs their prototypes changed in
-  `scr80/fx_scr80_step.inc`, `z132.c` and `fxmz.h` (not done: outside this lane).
+  `scr80/fx_scr80_step.inc`, `z132.c` and `fxmotes_burst_multi.h` (not done: outside this lane).
 * **`fx_motes128e_place`** (b035, b096, b151) and `_r1` (z270, z299, rebuilt from the base): the frame was 16 bytes too large
   because of one more saved FPR (`f26`), not a stack object. The glow factor is one sum `m = w->size_swing + w->size_wobble * fn(c3) +
   w->size_wobble2 * fn(w->wobble_phase + c3);` (no `n` local: MWCC evaluates the right call first, as the target does), `sin(r)` through the dead
@@ -5144,7 +5190,7 @@ Tools (`build/cw/worker_tools/m2/` if the copy worked, else the worktree's `buil
   counter, ramp colour and angle variables).
 * **`fx_disc_draw`** (b027, b028), **`_r2`** (z132), **`_n1`** (z270, z299): M2's `fx_disc_draw_r1` lever (scratch parameter as
   `void* sv` copied into a typed local declared first, `GfxOT* ot` declared last); prototypes changed in `scr80/fx_scr80_step.inc`,
-  `z132.c` and `fxmz.h`. 5 minutes.
+  `z132.c` and `fxmotes_burst_multi.h`. 5 minutes.
 
 **Not closed:** `fx_mb_draw` (15 register words) and `fx_mb_update` (2 structural words); what the dump and the probes showed is in their
 `hard-functions.md` rows. In short: `fx_mb_draw` needs the three colour values to be frontend CSE temps created at the top of the ring
@@ -5296,7 +5342,7 @@ left with `fx_burst_p_update`, `fx_burst_p_place`, `fx_burst_p_draw` and `fx_dua
 `fx_grid4x96_draw`, and `fx_orbit64_place` + `fx_orbit64_draw` after `fx_ch125_init`). 18 functions exact (log:
 `matching-log.md` "Lane K1"); each module one function short: `fx_sphere32_place` (3 scheduling words) and
 `fx_kuri_fade_place` (4 structural words, the shared `fx_slf_halo_place` shape). Prototype change: `fx_kuri_step` takes
-`struct FxWaveCtl*` (`fxkuri.h`). New inline helper `fx_b125_attach_points` (b125.c, as b128's).
+`struct FxWaveCtl*` (`fxkuriboh.h`). New inline helper `fx_b125_attach_points` (b125.c, as b128's).
 
 ## Lane G1x (2026-10-26): the God-summon effects b177-b179
 
@@ -5305,7 +5351,7 @@ functions and two much closer; b177 was not touched. Details and levers: `matchi
 `hard-functions.md` (b179 `fx_b179_shell_place`, `fx_sphere32_place_r1`, `fx_b179_rays_draw`/`fx_b179_glow_draw` with the b179 `.rodata` plan, b177,
 and the two new b178 stand-ins).
 
-* New files: `src/effect/lib/b178/fx_b178_orbit_dead.inc`, `fx_b178_field_dead.inc` (stand-ins, fakematch class).
+* New files: `src/effect/lib/slifer_summon/fx_b178_orbit_dead.inc`, `fx_b178_field_dead.inc` (stand-ins, fakematch class).
 * `fx_b178_attach_points` / `fx_b179_attach_points`: inline helpers for the start's attachment points (V2 precedent).
 * Shared files changed: `ring/fx_sphere32_place_r1.inc` and `funnel/fx_orbit64_draw_n1.inc` (only includer b179 / b178; the
   latter unchanged, exact by layout).
@@ -5328,14 +5374,14 @@ All three fully exact and linked (149 of 233 linked). Shapes: `fx_sphere32_place
 `ca + i * 0x7682` (`ca` loaded with the frame first, so the product is a second web); `fx_kuri_fade_place` and
 `fx_slf_halo_place` with `grown_x = half_w; grown_y = half_h;` after the clamp and `grown_y += grow_by; grown_x += grow_by;` (z163/z181 halo now pool-only); b179's rays
 draw = b125's `fx_ch125_rays_draw` body; b179's glow draw on `fx_flare_draw`'s levers plus corners copied from the stack copy `cen_view`.
-Header change: `fx_kuri_init`'s prototype left `fxkuri.h` (declared in z034.c after the `.init` pragma). Log: `matching-log.md`
+Header change: `fx_kuri_init`'s prototype left `fxkuriboh.h` (declared in z034.c after the `.init` pragma). Log: `matching-log.md`
 "Lane X1".
 
 ## Lane X3 (2026-10-26): mz family and orbit-and-sphere bodies
 
 Seven bodies exact (`fx_mz_place`, `fx_mz_init`, `fx_osb_update`, `fx_osb_init`, `fx_orbit24_place`, `fx_orbit16_place`,
 `fx_orbit16_draw`), no module linked (details and levers in `docs/matching-log.md`, "Lane X3"). Prototype changes in
-`include/effect/lib/fxmz.h`: `fx_mz_update(void* arg, s32 unused, FxMzWork* w)`. z270 `.rodata` stays identical; z257's
+`include/effect/lib/fxmotes_burst_multi.h`: `fx_mz_update(void* arg, s32 unused, FxMzWork* w)`. z270 `.rodata` stays identical; z257's
 copies of the osb/orbit bodies differ only in pool displacements (its `.rodata` is 89%). Leads: `fx_orbit24_place_r1`
 (z269) should take `fx_orbit24_place`'s form; `fx_osb17_init` (z269) probably wants `int i` like `fx_osb_init`.
 

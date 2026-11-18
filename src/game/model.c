@@ -1513,14 +1513,14 @@ void model_pass_composite(s32 blend_a, GXColor* color_a, s32 blend_b, GXColor* c
             cb2();
         }
         tex_slot_capture(3, 0, 1);
-        q.flags = 0x807;
-        q.tag = 0x48;
+        q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+        q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
         q.layers = 1;
         q.extra = 0;
-        q.vtx_prog_lo = 0x9D9DB;
+        q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
         q.vtx_prog_hi = 0;
         q.next = 0;
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
         prim_set_mtx((GfxPrim*) &q, 2);
         {
@@ -1581,11 +1581,11 @@ void model_pass_clear_quad(s32 restore)
         if (restore != 0) {
             gfx_set_2d_state();
         }
-        q.flags = 0x807;
-        q.tag = 0x48;
+        q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+        q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
         q.layers = 1;
         q.extra = 0;
-        q.vtx_prog_lo = 0x9D9DB;
+        q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
         q.vtx_prog_hi = 0;
         q.next = 0;
         q.flags |= 0x50000;
@@ -2016,17 +2016,17 @@ s32 model_blob_shadow(s32 slot)
         ot = gfx_get_ot();
         rx = (bounds[1].x - bounds[0].x) / 2.0f;
         rz = (bounds[1].z - bounds[0].z) / 2.0f;
-        p.hdr.flags = 0x83;
-        p.hdr.tag = 0x48;
+        p.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
+        p.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
         p.hdr.count_m1 = 2;
         p.hdr.tex_layers = 0;
-        p.hdr.vtx_prog = 0x9B9B9B;
+        p.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X3;
 #ifdef TARGET_PC
         p.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
         p.hdr.next = NULL;
 #endif
-        p.hdr.flags |= 0x40000;
+        p.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_blend_mode(&p.hdr, 0);
         {
             GXColor c = { 0, 0, 0, 0x80 };

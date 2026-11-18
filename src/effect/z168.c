@@ -1,17 +1,17 @@
 /* Effect module z168 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxhrp.h>
+#include <effect/lib/fxharpie.h>
 
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/spline/fx_spline3.inc" /* @text 0x1920 */
-#include "effect/lib/hrp/fx_hrp_portrait_draw.inc" /* @text 0x2B30 */
-#include "effect/lib/hrp/fx_hrp_split_draw.inc" /* @text 0x2EEC */
+#include "effect/lib/harpie/fx_hrp_portrait_draw.inc" /* @text 0x2B30 */
+#include "effect/lib/harpie/fx_hrp_split_draw.inc" /* @text 0x2EEC */
 #include "effect/lib/bolt/fx_bolts_step.inc" /* @text 0x3804 */
-#include "effect/lib/hrp/fx_hrp_glows_step.inc" /* @text 0x423C */
-#include "effect/lib/hrp/fx_hrp_prisms_step.inc" /* @text 0x4540 */
-#include "effect/lib/hrp/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
+#include "effect/lib/harpie/fx_hrp_glows_step.inc" /* @text 0x423C */
+#include "effect/lib/harpie/fx_hrp_prisms_step.inc" /* @text 0x4540 */
+#include "effect/lib/harpie/fx_hrp_hprisms_step.inc" /* @text 0x49B4 */
 #include "effect/lib/beam/fx_beams_step.inc" /* @text 0x5064 */
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x55DC */
 /* The fade quad's colour (_unresolved): the original pool has it between fx_discs_step's and fx_screenglow_step's
@@ -528,15 +528,15 @@ s32 _unresolved(void* arg, s32 cmd)
         tick = 1;
     }
     if (tick != 0) {
-        quad.hdr.flags = 6;
-        quad.hdr.tag = 0x48;
+        quad.hdr.flags = GFX_PRIM_QUADS;
+        quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X4;
         quad.hdr.count_m1 = 3;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9999Bull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
         quad.hdr.next = NULL;
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 2);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         quad.pos[0].x = quad.pos[3].x = -320.0f;
         quad.pos[1].x = quad.pos[2].x = 320.0f;
         quad.pos[0].z = quad.pos[1].z = quad.pos[2].z = quad.pos[3].z = 633.0f;

@@ -511,17 +511,17 @@ s32 gfx_draw_screen_copy(GXColor* color, f32 x, f32 y)
     if (color == NULL) {
         color = (GXColor*)&s_screen_copy_color;
     }
-    w.q.hdr.flags = 0x807;
-    w.q.hdr.tag = 0x48;
+    w.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    w.q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     w.q.hdr.count_m1 = 1;
     w.q.hdr.tex_layers = 0;
-    w.q.hdr.vtx_prog = 0x9D9DB;
+    w.q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
 #ifdef TARGET_PC
     w.q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
     w.q.hdr.next = NULL;
 #endif
-    w.q.hdr.flags |= 0x4000;
+    w.q.hdr.flags |= GFX_PRIM_EFB_COPY;
     prim_set_blend_mode(&w.q.hdr, 0);
     prim_set_slot_tex_keep_mode(&w.q.hdr, 3, 0);
     prim_set_mtx(&w.q.hdr, 2);
@@ -562,11 +562,11 @@ s32 gfx_draw_main_tex_fullscreen(s32 blend, GXColor* color)
     if (color == NULL) {
         color = (GXColor*)&s_fullscreen_tex_color;
     }
-    q.hdr.flags = 0x807;
-    q.hdr.tag = 0x48;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9DB;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
 #ifdef TARGET_PC
     q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */
 #else
@@ -602,11 +602,11 @@ void gfx_fill_backdrop(void)
     f32 h = 6211.943f;
     f32 z = 16383.999f;
 
-    q.hdr.flags = 7;
-    q.hdr.tag = 0x30;
+    q.hdr.flags = GFX_PRIM_RECT;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     q.hdr.count_m1 = 1;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x99B;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     q.hdr.flags |= 0x50000;
 #ifdef TARGET_PC
     q.hdr.next = GFX_LINK_NULL; /* PC build: 32-bit handle */

@@ -1,24 +1,24 @@
 /* Effect module b023 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxscr23.h>
+#include <effect/lib/fxscreen_mesh_sparks.h>
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/scr23/fx_scr23_init_dead.inc"
+#include "effect/lib/screen_mesh_sparks/fx_scr23_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xD2C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0xEC8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1128 */
-#include "effect/lib/scr23/fx_scr23_step.inc" /* @text 0x14A4 */
+#include "effect/lib/screen_mesh_sparks/fx_scr23_step.inc" /* @text 0x14A4 */
 #include "effect/lib/orb/fx_disc_tables_place_r1.inc" /* @text 0x2190 */
-#include "effect/lib/scr/fx_scrgrid_draw_r1.inc" /* @text 0x246C */
+#include "effect/lib/screen_mesh/fx_scrgrid_draw_r1.inc" /* @text 0x246C */
 #include "effect/lib/orb/fx_model8_mtx_r2.inc" /* @text 0x2A14 */
 #include "effect/lib/orb/fx_model8_draw_r1.inc" /* @text 0x2D3C */
-#include "effect/lib/scr23/fx_scr23_motes_place.inc" /* @text 0x30AC */
+#include "effect/lib/screen_mesh_sparks/fx_scr23_motes_place.inc" /* @text 0x30AC */
 #include "effect/lib/orb/fx_orbs256_draw_n2.inc" /* @text 0x32BC */
-#include "effect/lib/scr9/fx_scr9_place_r1.inc" /* @text 0x366C */
-#include "effect/lib/scr23/fx_scr23_sparks_place.inc" /* @text 0x3990 */
-#include "effect/lib/scr23/fx_scr23_sparks_draw.inc" /* @text 0x3BD0 */
+#include "effect/lib/screen_ribbon/fx_scr9_place_r1.inc" /* @text 0x366C */
+#include "effect/lib/screen_mesh_sparks/fx_scr23_sparks_place.inc" /* @text 0x3990 */
+#include "effect/lib/screen_mesh_sparks/fx_scr23_sparks_draw.inc" /* @text 0x3BD0 */
 #include "effect/lib/funnel/fx_orbit64b_place_r1.inc" /* @text 0x3F78 */
 #include "effect/lib/funnel/fx_orbit64b_draw_r1.inc" /* @text 0x43CC */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
@@ -138,4 +138,4 @@ s32 _unresolved(FxB023Work* w, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/scr23/fx_scr23_init.inc" /* @text 0x400 */
+#include "effect/lib/screen_mesh_sparks/fx_scr23_init.inc" /* @text 0x400 */

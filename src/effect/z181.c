@@ -1,7 +1,7 @@
 /* Effect module z181 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /* z181's constants of the Slifer bodies (z163's are the defaults) */
 #define SLF_DISC_R 240.0f
@@ -18,29 +18,29 @@
 
 /* @text 0x168 _unresolved (size 0x5A0): after fx_collect_targets_v below */
 /* @text 0x708 fn_38_708: fx_slf_init, after _unresolved below */
-#include "effect/lib/slf/fx_slf_init_dead.inc"
+#include "effect/lib/slifer/fx_slf_init_dead.inc"
 #include "effect/lib/misc/fx_init_tex23.inc" /* @text 0x1028 */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x10E0 */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x127C */
 #include "effect/lib/prim/fx_quad_screen_uvc.inc" /* @text 0x14DC */
-#include "effect/lib/slf/fx_slf_update.inc" /* @text 0x18B0 */
-#include "effect/lib/slf/fx_orbit64e_place_slf.inc" /* @text 0x2610 */
-#include "effect/lib/slf/fx_orbit64e_draw_slf.inc" /* @text 0x29A4 */
+#include "effect/lib/slifer/fx_slf_update.inc" /* @text 0x18B0 */
+#include "effect/lib/slifer/fx_orbit64e_place_slf.inc" /* @text 0x2610 */
+#include "effect/lib/slifer/fx_orbit64e_draw_slf.inc" /* @text 0x29A4 */
 #include "effect/lib/ring/fx_rings2x2b_place_n1.inc" /* @text 0x2D70 */
-#include "effect/lib/slf/fx_rings2x2_draw_slf.inc" /* @text 0x2F30 */
-#include "effect/lib/slf/fx_strands40_place_slf.inc" /* @text 0x3408 */
-#include "effect/lib/slf/fx_streams40_draw_slf.inc" /* @text 0x3830 */
+#include "effect/lib/slifer/fx_rings2x2_draw_slf.inc" /* @text 0x2F30 */
+#include "effect/lib/slifer/fx_strands40_place_slf.inc" /* @text 0x3408 */
+#include "effect/lib/slifer/fx_streams40_draw_slf.inc" /* @text 0x3830 */
 #include "effect/lib/orb/fx_helix64b_place_n1.inc" /* @text 0x3DC4 */
 #include "effect/lib/orb/fx_helix64b_draw_r5.inc" /* @text 0x4018 */
 #include "effect/lib/wave/fx_wave_shape_n1.inc" /* @text 0x432C */
 #include "effect/lib/ring/fx_halo33_draw_r7.inc" /* @text 0x44F0 */
-#include "effect/lib/slf/fx_streams48_place_slf.inc" /* @text 0x47FC */
+#include "effect/lib/slifer/fx_streams48_place_slf.inc" /* @text 0x47FC */
 #include "effect/lib/trail/fx_streams80_draw_r2.inc" /* @text 0x4C60 */
-#include "effect/lib/slf/fx_discs10_place_slf.inc" /* @text 0x5000 */
-#include "effect/lib/slf/fx_discs10_draw_slf.inc" /* @text 0x5280 */
-#include "effect/lib/slf/fx_slf_disc_dead.inc"
-#include "effect/lib/slf/fx_slf_halo_place.inc" /* @text 0x5738 */
-#include "effect/lib/slf/fx_slf_halo_draw.inc" /* @text 0x5854 */
+#include "effect/lib/slifer/fx_discs10_place_slf.inc" /* @text 0x5000 */
+#include "effect/lib/slifer/fx_discs10_draw_slf.inc" /* @text 0x5280 */
+#include "effect/lib/slifer/fx_slf_disc_dead.inc"
+#include "effect/lib/slifer/fx_slf_halo_place.inc" /* @text 0x5738 */
+#include "effect/lib/slifer/fx_slf_halo_draw.inc" /* @text 0x5854 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -52,5 +52,5 @@ static s32 fx_slf_init(FxSlfCtl* ctl, s32 cmd, FxSlfWork* w);
 #include "effect/lib/common/prolog_empty.inc" /* @text 0x0 */
 #include "effect/lib/common/epilog_dbg_light3.inc" /* @text 0x4 */
 #include "effect/lib/init/fx_collect_targets_v.inc" /* @text 0x38 */
-#include "effect/lib/slf/slf_unresolved.inc" /* @text 0x168 */
-#include "effect/lib/slf/fx_slf_init.inc" /* @text 0x708 */
+#include "effect/lib/slifer/slf_unresolved.inc" /* @text 0x168 */
+#include "effect/lib/slifer/fx_slf_init.inc" /* @text 0x708 */

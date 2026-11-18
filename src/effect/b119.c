@@ -16,7 +16,7 @@
 #include <dolphin/mtx.h>
 #include <effect/lib/fxlib.h>
 
-/* The trail's bodies under this module's own names (src/effect/lib/tr48). */
+/* The trail's bodies under this module's own names (src/effect/lib/particle_trail). */
 #define fx_tr48_init fx_tr48_init_b119
 #define fx_tr48_step fx_tr48_step_b119
 #define fx_tr48_trail_place fx_tr48_trail_place_b119
@@ -25,11 +25,11 @@
 #define fx_tr48_rings_draw fx_tr48_rings_draw_b119
 #define fx_tr48_sparks_place fx_tr48_sparks_place_b119
 #define fx_tr48_sparks_draw fx_tr48_sparks_draw_b119
-#include <effect/lib/fxtr48.h>
+#include <effect/lib/fxparticle_trail.h>
 
 #include "effect/lib/pool_prefix.inc"
-#include "effect/lib/tr48/fx_tr48_init_dead.inc"
-#include "effect/lib/tr48/tr48_bodies.inc"
+#include "effect/lib/particle_trail/fx_tr48_init_dead.inc"
+#include "effect/lib/particle_trail/tr48_bodies.inc"
 
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
@@ -50,7 +50,7 @@ static int fx_tr48_init(FxTr48Work* w, int cmd, FxTr48Fx* fx);
 #define TR48_JOINT7 0xB
 #define TR48_FRAME_RUN 0x47
 #define TR48_FRAME_END 0x96
-#include "effect/lib/tr48/tr48_unresolved.inc"
+#include "effect/lib/particle_trail/tr48_unresolved.inc"
 
 #define TR48_TRAIL_R 0x40
 #define TR48_TRAIL_G 0x80
@@ -64,4 +64,4 @@ static int fx_tr48_init(FxTr48Work* w, int cmd, FxTr48Fx* fx);
 #define TR48_SPARK_B 0x80
 #define TR48_TEX_U0 0x20
 #define TR48_TEX_V0 0x20
-#include "effect/lib/tr48/tr48_init.inc"
+#include "effect/lib/particle_trail/tr48_init.inc"

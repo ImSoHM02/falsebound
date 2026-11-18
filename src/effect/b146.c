@@ -4,12 +4,12 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/rib/fx_rib_init_dead.inc"
+#include "effect/lib/ribbon_rings/fx_rib_init_dead.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0xCF0 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0xE8C */
-#include "effect/lib/rib/fx_rib_step.inc" /* @text 0x1208 */
-#include "effect/lib/rib/fx_rib_place.inc" /* @text 0x1858 */
-#include "effect/lib/rib/fx_rib_draw.inc" /* @text 0x1BF0 */
+#include "effect/lib/ribbon_rings/fx_rib_step.inc" /* @text 0x1208 */
+#include "effect/lib/ribbon_rings/fx_rib_place.inc" /* @text 0x1858 */
+#include "effect/lib/ribbon_rings/fx_rib_draw.inc" /* @text 0x1BF0 */
 #include "effect/lib/ring/fx_motes128d_place_n1.inc" /* @text 0x2268 */
 #include "effect/lib/orb/fx_orbs256_draw_n1.inc" /* @text 0x2474 */
 #include "effect/lib/orb/fx_orbs_step.inc" /* @text 0x2824 */
@@ -42,7 +42,7 @@ static s32 fx_rib_init_p1(void* unused0, s32 unused1, FxRibTop* w);
 #define RIB_ORB_END 0x1E
 #define RIB_S5 0x48
 #define RIB_END 0x78
-#include "effect/lib/rib/rib_unresolved.inc"
+#include "effect/lib/ribbon_rings/rib_unresolved.inc"
 
 #include "effect/lib/init/fx_dual128_init_p13.inc" /* @text 0x398 */
-#include "effect/lib/rib/fx_rib_init_p1.inc" /* @text 0x708 */
+#include "effect/lib/ribbon_rings/fx_rib_init_p1.inc" /* @text 0x708 */

@@ -1,7 +1,7 @@
 /* Effect module z069 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxvz.h>
+#include <effect/lib/fxtravel_vortex.h>
 
 #include "effect/lib/pool_prefix.inc"
 
@@ -9,20 +9,20 @@
 /* @text 0x4E4 fx_ten_init (below) */
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x6DC */
 #include "effect/lib/prim/fx_quad_screen_uv2.inc" /* @text 0x878 */
-#include "effect/lib/vz/fx_vz069_init.inc" /* @text 0xC00 */
-#include "effect/lib/vz/fx_vz069_update.inc" /* @text 0x1410 */
-#include "effect/lib/vz/fx_vz069_band_place.inc" /* @text 0x1DF4 */
-#include "effect/lib/vz/fx_vz069_band_draw.inc" /* @text 0x2284 */
-#include "effect/lib/vz/fx_vz069_rings_place.inc" /* @text 0x28EC */
-#include "effect/lib/vz/fx_vz069_rings_draw.inc" /* @text 0x2BD4 */
+#include "effect/lib/travel_vortex/fx_vz069_init.inc" /* @text 0xC00 */
+#include "effect/lib/travel_vortex/fx_vz069_update.inc" /* @text 0x1410 */
+#include "effect/lib/travel_vortex/fx_vz069_band_place.inc" /* @text 0x1DF4 */
+#include "effect/lib/travel_vortex/fx_vz069_band_draw.inc" /* @text 0x2284 */
+#include "effect/lib/travel_vortex/fx_vz069_rings_place.inc" /* @text 0x28EC */
+#include "effect/lib/travel_vortex/fx_vz069_rings_draw.inc" /* @text 0x2BD4 */
 #include "effect/lib/ring/fx_cyls16_place_r1.inc" /* @text 0x2F24 */
-#include "effect/lib/vz/fx_vz069_cyls_draw.inc" /* @text 0x31C4 */
+#include "effect/lib/travel_vortex/fx_vz069_cyls_draw.inc" /* @text 0x31C4 */
 #include "effect/lib/ring/fx_pairs160_place_r2.inc" /* @text 0x3448 */
-#include "effect/lib/vz/fx_vz069_pairs_draw.inc" /* @text 0x35F8 */
+#include "effect/lib/travel_vortex/fx_vz069_pairs_draw.inc" /* @text 0x35F8 */
 #include "effect/lib/orb/fx_orbrings16_place_z069.inc" /* @text 0x3AF8 */
 #include "effect/lib/orb/fx_orbs100_draw_r1.inc" /* @text 0x3DC4 */
-#include "effect/lib/vz/fx_vz069_water_place.inc" /* @text 0x410C */
-#include "effect/lib/vz/fx_vz069_water_draw.inc" /* @text 0x4484 */
+#include "effect/lib/travel_vortex/fx_vz069_water_place.inc" /* @text 0x410C */
+#include "effect/lib/travel_vortex/fx_vz069_water_draw.inc" /* @text 0x4484 */
 /* The flare part's start and draw, uncalled (the linker strips them): their literals 14, -10, 5, 320, 240, -320,
  * -240 sit here in the pool. */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
@@ -42,6 +42,6 @@ static s32 fx_ten_init(void* unused0, s32 unused1, FxTenWork* w);
 #define VZU_WORK FxVz069Work
 #define VZU_INIT fx_vz069_init
 #define VZU_UPDATE fx_vz069_update
-#include "effect/lib/vz/vz_unresolved.inc"
+#include "effect/lib/travel_vortex/vz_unresolved.inc"
 
 #include "effect/lib/init/fx_ten_init.inc" /* @text 0x4E4 */

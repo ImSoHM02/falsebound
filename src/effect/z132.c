@@ -700,7 +700,7 @@ static void fx_z132_beam_step(FxWaveCtl* ctl, s32 unused, Z132Beam* w)
 }
 
 #include "effect/lib/orb/fx_disc_tables_place_r2.inc" /* @text 0x2660 */
-#include "effect/lib/mb/fx_mb_draw_r3.inc" /* @text 0x293C */
+#include "effect/lib/motes_burst/fx_mb_draw_r3.inc" /* @text 0x293C */
 #include "effect/lib/orb/fx_model8_mtx_r6.inc" /* @text 0x2ED4 */
 #include "effect/lib/funnel/fx_fnscreen_draw_r3.inc" /* @text 0x31FC */
 #include "effect/lib/funnel/fx_orbit64b_place_r4.inc" /* @text 0x3564 */
@@ -734,18 +734,18 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
 
     ot = gfx_get_ot();
     width = w->orbit_width;
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.hdr.count_m1 = 3;
-    q.hdr.tag = 0x70;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[4], 0);
@@ -801,7 +801,7 @@ static void fx_orbit64b_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* sv
     }
 }
 
-#include "effect/lib/part/fx_swarm128_place_r1.inc"
+#include "effect/lib/particle_swarm/fx_swarm128_place_r1.inc"
 #include "effect/lib/ring/fx_band2b_place_r1.inc" /* @text 0x3D54 */
 #include "effect/lib/ring/fx_disc_draw_r2.inc" /* @text 0x3EA4 */
 
@@ -928,18 +928,18 @@ static void fx_streams32_draw_z132(Z132Ctl* ctl, Z132Beam* w, Z132BeamScratch* s
     u8 ca;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[4], 0);
@@ -1195,18 +1195,18 @@ static void fx_orbit64b_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     u8 ca;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     q.hdr.count_m1 = 3;
-    q.hdr.tag = 0x70;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);
@@ -1379,18 +1379,18 @@ static void fx_streams32_draw_z132b(Z132Ctl* ctl, Z132Col* w, Z132ColScratch* s)
     u8 ca;
 
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[2], 0);

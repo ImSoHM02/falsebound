@@ -4,17 +4,17 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/grid128/fx_grid_init_p7.inc" /* b136's start state, not called (stripped); its literals stay */
-#include "effect/lib/grid150/fx_grid150_step.inc" /* @text 0xD04 */
-#include "effect/lib/grid150/fx_grid150_motes_place.inc" /* @text 0x1450 */
-#include "effect/lib/grid150/fx_grid150_sprites_draw.inc" /* @text 0x17E8 */
+#include "effect/lib/mote_grid128/fx_grid_init_p7.inc" /* b136's start state, not called (stripped); its literals stay */
+#include "effect/lib/mote_grid64/fx_grid150_step.inc" /* @text 0xD04 */
+#include "effect/lib/mote_grid64/fx_grid150_motes_place.inc" /* @text 0x1450 */
+#include "effect/lib/mote_grid64/fx_grid150_sprites_draw.inc" /* @text 0x17E8 */
 #include "effect/lib/grid/fx_grid24_place_r3.inc" /* @text 0x1CA8 */
 #include "effect/lib/grid/fx_grid24_draw_r2.inc" /* @text 0x213C */
-#include "effect/lib/dpath1/fx_dp1b_init_dead.inc"
-#include "effect/lib/dpath1/fx_dp1b_step.inc" /* @text 0x25F4 */
-#include "effect/lib/dpath1/fx_dp1b_place.inc" /* @text 0x2864 */
+#include "effect/lib/double_path_single/fx_dp1b_init_dead.inc"
+#include "effect/lib/double_path_single/fx_dp1b_step.inc" /* @text 0x25F4 */
+#include "effect/lib/double_path_single/fx_dp1b_place.inc" /* @text 0x2864 */
 #include "effect/lib/orb/fx_orbs256_draw_r1.inc" /* @text 0x2A50 */
-#include "effect/lib/part/fx_swarm256_place_r1.inc" /* @text 0x2DF8 */
+#include "effect/lib/particle_swarm/fx_swarm256_place_r1.inc" /* @text 0x2DF8 */
 #include "effect/lib/orb/fx_orbs_draw_a_r3.inc" /* @text 0x2F94 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
@@ -121,6 +121,6 @@ s32 _unresolved(FxB150Work* w, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/grid150/fx_grid_init_p8.inc" /* @text 0x3CC */
+#include "effect/lib/mote_grid64/fx_grid_init_p8.inc" /* @text 0x3CC */
 
-#include "effect/lib/dpath1/fx_dp1b_init_p1.inc" /* @text 0x984 */
+#include "effect/lib/double_path_single/fx_dp1b_init_p1.inc" /* @text 0x984 */

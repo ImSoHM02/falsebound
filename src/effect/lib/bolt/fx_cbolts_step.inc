@@ -84,16 +84,16 @@ static s32 fx_cbolts_step(FxCBolt* b, GfxOT* ot, s32 count)
         if (nout < 2) {
             continue;
         }
-        fx_prim_hdr(&qa.hdr, 0x86, 0x58, 0x9B9B9B9Bull);
-        fx_prim_hdr(&q[0].hdr, 6, 0x48, 0x9999Bull);
-        fx_prim_hdr(&q[1].hdr, 6, 0x48, 0x9999Bull);
+        fx_prim_hdr(&qa.hdr, GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS, GFX_PRIM_SIZE_COLOR_POS_X4, GFX_VTX_PROG_COLOR_POS_X4);
+        fx_prim_hdr(&q[0].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
+        fx_prim_hdr(&q[1].hdr, GFX_PRIM_QUADS, GFX_PRIM_SIZE_ONE_COLOR_POS_X4, GFX_VTX_PROG_ONE_COLOR_POS_X4);
         prim_set_mtx(&qa.hdr, 1);
         prim_set_mtx(&q[0].hdr, 1);
         prim_set_mtx(&q[1].hdr, 1);
         if (b->flags | 1) {
-            qa.hdr.flags |= 0x40000;
-            q[0].hdr.flags |= 0x40000;
-            q[1].hdr.flags |= 0x40000;
+            qa.hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            q[0].hdr.flags |= GFX_PRIM_Z_ALWAYS;
+            q[1].hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         prim_set_blend_mode(&qa.hdr, 1);
         sp.out[nout - 1].x = sp.x[sp.n - 1];

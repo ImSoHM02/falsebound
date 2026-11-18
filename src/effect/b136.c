@@ -4,16 +4,16 @@
 
 #include "effect/lib/pool_prefix.inc"
 
-#include "effect/lib/grid128/fx_grid128_init_dead.inc"
-#include "effect/lib/grid128/fx_grid_step_n1.inc" /* @text 0xB34 */
-#include "effect/lib/grid128/fx_motes128n_place.inc" /* @text 0x10B4 */
-#include "effect/lib/grid128/fx_sprites128_draw.inc" /* @text 0x145C */
+#include "effect/lib/mote_grid128/fx_grid128_init_dead.inc"
+#include "effect/lib/mote_grid128/fx_grid_step_n1.inc" /* @text 0xB34 */
+#include "effect/lib/mote_grid128/fx_motes128n_place.inc" /* @text 0x10B4 */
+#include "effect/lib/mote_grid128/fx_sprites128_draw.inc" /* @text 0x145C */
 #include "effect/lib/grid/fx_grid24_place_r2.inc" /* @text 0x181C */
-#include "effect/lib/grid128/fx_grid24_draw_n1.inc" /* @text 0x1CB0 */
+#include "effect/lib/mote_grid128/fx_grid24_draw_n1.inc" /* @text 0x1CB0 */
 #include "effect/lib/init/fx_motes256_init_dead.inc"
 #include "effect/lib/ring/fx_motes256_step.inc" /* @text 0x21A0 */
 #include "effect/lib/ring/fx_motes256b_place.inc" /* @text 0x2788 */
-#include "effect/lib/part/fx_part_draw_r1.inc" /* @text 0x2A14 */
+#include "effect/lib/particle_swarm/fx_part_draw_r1.inc" /* @text 0x2A14 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -111,5 +111,5 @@ s32 _unresolved(FxG128Work* w, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/grid128/fx_grid_init_p7.inc" /* @text 0x358 */
+#include "effect/lib/mote_grid128/fx_grid_init_p7.inc" /* @text 0x358 */
 #include "effect/lib/init/fx_motes256_init_p3.inc" /* @text 0x914 */

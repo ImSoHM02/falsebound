@@ -74,24 +74,24 @@ static s32 fx_kites_step(FxKite* k, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(bill_mtx);
         math_mtx_translate_apply(bill_mtx, &k->pos);
         PSMTXConcat(view, bill_mtx, model_view);
-        quad.hdr.flags = 6;
-        quad.hdr.tag = 0x48;
+        quad.hdr.flags = GFX_PRIM_QUADS;
+        quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X4;
         quad.hdr.count_m1 = 3;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9999Bull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_POS_X4;
         quad.hdr.next = NULL;
         prim_set_mtx(&quad.hdr, 1);
-        quad.hdr.flags |= 0x40000;
+        quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         if (math_prim_to_view(corners, model_view, &quad.hdr, depth) != 0) {
-            tri.hdr.flags = 0x83;
-            tri.hdr.tag = 0x48;
+            tri.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_TRIANGLES;
+            tri.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X3;
             tri.hdr.count_m1 = 2;
             tri.hdr.tex_layers = 0;
             tri.hdr.vtx_prog = 0x9B9B9Bull;
             tri.hdr.next = NULL;
             prim_set_blend_mode(&tri.hdr, 1);
             prim_set_mtx(&tri.hdr, 1);
-            tri.hdr.flags |= 0x40000;
+            tri.hdr.flags |= GFX_PRIM_Z_ALWAYS;
             tri.v[0].color = k->color_a;
             tri.v[1].color = tri.v[2].color = k->color_b;
             if (!(k->flags & 0x40)) {

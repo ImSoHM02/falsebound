@@ -5,22 +5,22 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x170 _unresolved */
-#include "effect/lib/dpath/fx_dpath_init.inc" /* @text 0x8A0 */
-#include "effect/lib/dpath/fx_dpath_step.inc" /* @text 0xEF8 */
-#include "effect/lib/dpath/fx_dpath_place_a.inc" /* @text 0x15F4 */
-#include "effect/lib/dpath/fx_dpath_draw_a.inc" /* @text 0x1900 */
+#include "effect/lib/double_path/fx_dpath_init.inc" /* @text 0x8A0 */
+#include "effect/lib/double_path/fx_dpath_step.inc" /* @text 0xEF8 */
+#include "effect/lib/double_path/fx_dpath_place_a.inc" /* @text 0x15F4 */
+#include "effect/lib/double_path/fx_dpath_draw_a.inc" /* @text 0x1900 */
 #include "effect/lib/ring/fx_motes128d_place_r1.inc" /* @text 0x1CA4 */
 #include "effect/lib/orb/fx_orbs256_draw_n4.inc" /* @text 0x1E98 */
-#include "effect/lib/dpath/fx_dpath_swarm_place.inc" /* @text 0x2240 */
+#include "effect/lib/double_path/fx_dpath_swarm_place.inc" /* @text 0x2240 */
 #include "effect/lib/orb/fx_orbs_draw_a_r2.inc" /* @text 0x23E4 */
 /* The cloud library's start state: not called (stripped), its literals stay. */
 #define fx_dual256_init_p1 fx_dual256_init_lib
-#include "effect/lib/dual256/fx_dual256_init_p1.inc"
+#include "effect/lib/twin_clouds/fx_dual256_init_p1.inc"
 #undef fx_dual256_init_p1
-#include "effect/lib/dual256/fx_dual256_step.inc" /* @text 0x26E8 */
+#include "effect/lib/twin_clouds/fx_dual256_step.inc" /* @text 0x26E8 */
 #include "effect/lib/ring/fx_motes256_place.inc" /* @text 0x297C */
 #include "effect/lib/orb/fx_orbs256_draw.inc" /* @text 0x2B94 */
-#include "effect/lib/part/fx_swarm256_place.inc" /* @text 0x2F3C */
+#include "effect/lib/particle_swarm/fx_swarm256_place.inc" /* @text 0x2F3C */
 #include "effect/lib/orb/fx_orbs_draw_a_r1.inc" /* @text 0x30D8 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
@@ -130,4 +130,4 @@ s32 _unresolved(void* arg, s32 cmd)
     return ret;
 }
 
-#include "effect/lib/dual256/fx_dual256_init.inc" /* @text 0x528 */
+#include "effect/lib/twin_clouds/fx_dual256_init.inc" /* @text 0x528 */

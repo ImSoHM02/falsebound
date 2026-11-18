@@ -69,11 +69,11 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(bill_mtx);
         math_mtx_translate_apply(bill_mtx, &d->pos);
         PSMTXConcat(view, bill_mtx, model_view);
-        quad.hdr.flags = 0x806;
+        quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
         quad.hdr.count_m1 = 3;
-        quad.hdr.tag = 0x70;
+        quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
         quad.hdr.next = NULL;
         if (d->flags & 1) {
             tex = (GameTexBuf*)asset_get_image(4, 0, 1);
@@ -93,7 +93,7 @@ static s32 fx_tumble_step(FxTumble* d, GfxOT* ot, s32 count)
         }
         prim_set_mtx(&quad.hdr, 1);
         if (d->flags & 8) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.color = d->color;
         if (!(d->flags & 0x40)) {

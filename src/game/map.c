@@ -6158,8 +6158,8 @@ void map_draw_pointer_arrow(HudXform* t)
         t->rot.x = 0.0f;
         t->rot.z = 0.0f;
         t->rot.y += 0.2f;
-        q.flags = 0x82;
-        q.tag = 0x58;
+        q.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_LINE_STRIP;
+        q.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
         q.layers = 3;
         q.extra = 0;
         q.vtx_prog_lo = 0x9B9B9B9B;

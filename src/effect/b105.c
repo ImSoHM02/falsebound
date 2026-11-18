@@ -1,22 +1,22 @@
 /* Effect module b105 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb7.h>
-#include <effect/lib/fxb105.h>
+#include <effect/lib/fxbeam_rings.h>
+#include <effect/lib/fxwire_ball.h>
 
 #include "effect/lib/pool_prefix.inc"
-#include "effect/lib/b105/fx_b105_dead.inc"
+#include "effect/lib/wire_ball/fx_b105_dead.inc"
 
-#include "effect/lib/b105/fx_b105_init.inc" /* @text 0x404 */
-#include "effect/lib/b7/fx_b7_part_init_b105.inc" /* @text 0x728 */
-#include "effect/lib/b105/fx_b105_step.inc" /* @text 0x944 */
-#include "effect/lib/b105/fx_b105_streams_place.inc" /* @text 0xC24 */
-#include "effect/lib/b105/fx_b105_streams_draw.inc" /* @text 0x1130 */
-#include "effect/lib/b105/fx_b105_sparks_place.inc" /* @text 0x12A8 */
-#include "effect/lib/b105/fx_b105_sparks_draw.inc" /* @text 0x1648 */
-#include "effect/lib/part/fx_part_step.inc" /* @text 0x1990 */
-#include "effect/lib/part/fx_part_place.inc" /* @text 0x1A94 */
-#include "effect/lib/part/fx_part_draw.inc" /* @text 0x1E8C */
+#include "effect/lib/wire_ball/fx_b105_init.inc" /* @text 0x404 */
+#include "effect/lib/beam_rings/fx_b7_part_init_b105.inc" /* @text 0x728 */
+#include "effect/lib/wire_ball/fx_b105_step.inc" /* @text 0x944 */
+#include "effect/lib/wire_ball/fx_b105_streams_place.inc" /* @text 0xC24 */
+#include "effect/lib/wire_ball/fx_b105_streams_draw.inc" /* @text 0x1130 */
+#include "effect/lib/wire_ball/fx_b105_sparks_place.inc" /* @text 0x12A8 */
+#include "effect/lib/wire_ball/fx_b105_sparks_draw.inc" /* @text 0x1648 */
+#include "effect/lib/particle_swarm/fx_part_step.inc" /* @text 0x1990 */
+#include "effect/lib/particle_swarm/fx_part_place.inc" /* @text 0x1A94 */
+#include "effect/lib/particle_swarm/fx_part_draw.inc" /* @text 0x1E8C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

@@ -5,13 +5,13 @@
 #include "effect/lib/pool_prefix.inc"
 
 /* Matching shape: docs/hard-functions.md, fx_mb_init_p1. */
-#include "effect/lib/mb/fx_mb_init_p1.inc"
+#include "effect/lib/motes_burst/fx_mb_init_p1.inc"
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x104C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x11E8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x1448 */
-#include "effect/lib/mb/fx_mb_update.inc" /* @text 0x17C4 */
-#include "effect/lib/mb/fx_mb_place.inc" /* @text 0x2050 */
-#include "effect/lib/mb/fx_mb_draw.inc" /* @text 0x22C8 */
+#include "effect/lib/motes_burst/fx_mb_update.inc" /* @text 0x17C4 */
+#include "effect/lib/motes_burst/fx_mb_place.inc" /* @text 0x2050 */
+#include "effect/lib/motes_burst/fx_mb_draw.inc" /* @text 0x22C8 */
 #include "effect/lib/ring/fx_motes128e_place.inc" /* @text 0x2860 */
 #include "effect/lib/funnel/fx_swarm128g_draw.inc" /* @text 0x2AA0 */
 #include "effect/lib/funnel/fx_orbit64b_place_r3.inc" /* @text 0x2ECC */
@@ -20,7 +20,7 @@
 #include "effect/lib/ring/fx_disc_draw_r1.inc" /* @text 0x382C */
 #include "effect/lib/flare/fx_flare_init_dead.inc"
 #include "effect/lib/flare/fx_flare_draw.inc" /* @text 0x3BB0 */
-#include "effect/lib/mb/fx_mb_dead.inc"
+#include "effect/lib/motes_burst/fx_mb_dead.inc"
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"
@@ -45,8 +45,8 @@
 static s32 fx_mc_init(FxWaveCtl* ctl, s32 cmd, FxMcWork* w);
 static s32 fx_mb_init(FxWaveCtl* ctl, s32 cmd, FxMbWork* w);
 static s32 fx_flare_init_p2(FxWaveCtl* ctl, s32 cmd, FxFlareWork* w);
-#include "effect/lib/mb/mb_unresolved.inc"
-#include "effect/lib/mb/fx_mc_init.inc" /* @text 0x6A8 */
-#include "effect/lib/mb/fx_mb_init.inc" /* @text 0x918 */
+#include "effect/lib/motes_burst/mb_unresolved.inc"
+#include "effect/lib/motes_burst/fx_mc_init.inc" /* @text 0x6A8 */
+#include "effect/lib/motes_burst/fx_mb_init.inc" /* @text 0x918 */
 
 #include "effect/lib/flare/fx_flare_init_p2.inc" /* @text 0xE64 */

@@ -1,7 +1,7 @@
 /* Effect module z020 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxslf.h>
+#include <effect/lib/fxslifer.h>
 
 /*
  * Effect module z020 (the special attack of Dark Magician, model 0x22, also used by Magician of Black Chaos and Dark
@@ -612,11 +612,11 @@ static void fx_scr80_step_z020(FxSlfCtl* ctl, s32 cmd, FxZ020Work* w)
 
     ot = gfx_get_ot();
     done = 0;
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     math_world_to_view(&ctl->src, ctl->view, &dead.pos, &depth[0]);
@@ -1003,18 +1003,18 @@ static void fx_mb_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    dead.flags = 0;
-    dead.tag = 0x28;
+    dead.flags = GFX_PRIM_POINTS;
+    dead.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.count_m1 = 0;
     dead.tex_layers = 0;
-    dead.vtx_prog = 0x9B;
+    dead.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.next = NULL;
     prim_set_mtx(&dead, 1);
-    q.q.hdr.flags = 0x886;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     q.q.hdr.count_m1 = 3;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     fx_quad_texture(&q.q, w->tex[1], 8, 0, w->shell_blend, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
@@ -1204,7 +1204,7 @@ static void fx_scr80_orbit_place_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratc
         }
     }
 }
-#include "effect/lib/scr80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
+#include "effect/lib/screen_mesh80/fx_scr80_orbit_draw_z020.inc" /* @text 0x4304 */
 #include "effect/lib/ring/fx_rings2_pair_place.inc" /* @text 0x46A0 */
 /* @text 0x47FC */
 /*
@@ -1232,18 +1232,18 @@ static void fx_rings2_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch* s)
 
     cur_beam = w->beam;
     ot = gfx_get_ot();
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    q.hdr.flags = 0x86;
-    q.hdr.tag = 0x58;
+    q.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9B9B9B9Bull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_blend_mode(&q.hdr, 2);
@@ -1430,25 +1430,25 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
     ot = gfx_get_ot();
     cur_beam = w->beam;
     spin_base = w->spina * w->frame;
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    spark_quad.hdr.flags = 0x806;
+    spark_quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     spark_quad.hdr.count_m1 = 3;
-    spark_quad.hdr.tag = 0x70;
+    spark_quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     spark_quad.hdr.tex_layers = 0;
-    spark_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    spark_quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     spark_quad.hdr.next = NULL;
     prim_set_mtx(&spark_quad.hdr, 1);
-    atlas_quad.hdr.flags = 0x806;
+    atlas_quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     atlas_quad.hdr.count_m1 = 3;
-    atlas_quad.hdr.tag = 0x70;
+    atlas_quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     atlas_quad.hdr.tex_layers = 0;
-    atlas_quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    atlas_quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     atlas_quad.hdr.next = NULL;
     prim_set_mtx(&atlas_quad.hdr, 1);
     prim_set_tex_keep_mode(&spark_quad.hdr, w->tex[5], 0);
@@ -1601,7 +1601,7 @@ static void fx_hand_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch
     }
 }
 
-#include "effect/lib/scr80/fx_scr80_strands_dead.inc"
+#include "effect/lib/screen_mesh80/fx_scr80_strands_dead.inc"
 /* @text 0x55F4 */
 /*
  * The picture and the flash, on the screen plane (z = minus the focal length): while flash_level is non-zero a grey
@@ -1637,32 +1637,32 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
     GfxOT* ot = gfx_get_ot();
     Vec org = { 0.0f, 0.0f, 0.0f };
 
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    pic_quad.q.hdr.flags = 0x886;
+    pic_quad.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     pic_quad.q.hdr.count_m1 = 3;
-    pic_quad.q.hdr.tag = 0x78;
+    pic_quad.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     pic_quad.q.hdr.tex_layers = 0;
-    pic_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    pic_quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     pic_quad.q.hdr.next = NULL;
     prim_set_mtx(&pic_quad.q.hdr, 1);
-    tint_quad.q.hdr.flags = 0x886;
+    tint_quad.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
     tint_quad.q.hdr.count_m1 = 3;
-    tint_quad.q.hdr.tag = 0x78;
+    tint_quad.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     tint_quad.q.hdr.tex_layers = 0;
-    tint_quad.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    tint_quad.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     tint_quad.q.hdr.next = NULL;
     prim_set_mtx(&tint_quad.q.hdr, 1);
-    fade_quad.hdr.flags = 0x86;
-    fade_quad.hdr.tag = 0x58;
+    fade_quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    fade_quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     fade_quad.hdr.count_m1 = 3;
     fade_quad.hdr.tex_layers = 0;
-    fade_quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    fade_quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     fade_quad.hdr.next = NULL;
     prim_set_mtx(&fade_quad.hdr, 1);
     fx_quad_texture(&pic_quad.q, w->tex[1], 8, 0, 0, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
@@ -1823,7 +1823,7 @@ static void fx_picture_halves_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scra
         }
     }
 }
-#include "effect/lib/scr80/fx_scr80_swarm_place_z020a.inc" /* @text 0x5D40 */
+#include "effect/lib/screen_mesh80/fx_scr80_swarm_place_z020a.inc" /* @text 0x5D40 */
 /* @text 0x602C */
 /*
  * Draws the sparks at the target (the 96 of fx_scr80_swarm_place_z020a): a tex[1] square at the first point in the
@@ -1854,11 +1854,11 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
 
     ot = gfx_get_ot();
     base = w->spinb * w->frame;
-    q.hdr.flags = 0x806;
-    q.hdr.tag = 0x70;
+    q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+    q.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     q.hdr.count_m1 = 3;
     q.hdr.tex_layers = 0;
-    q.hdr.vtx_prog = 0x9D9D9D9DBull;
+    q.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     q.hdr.next = NULL;
     prim_set_mtx(&q.hdr, 1);
     prim_set_tex_keep_mode(&q.hdr, w->tex[1], 0);
@@ -1872,11 +1872,11 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
     q.v[3].uv.v = 1.0f;
     prim_set_blend_mode(&q.hdr, 1);
     prim_set_flag_bits(&q.hdr, 0x40000);
-    dead.hdr.flags = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.flags = GFX_PRIM_POINTS;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.count_m1 = 0;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 96; i++) {
@@ -1942,7 +1942,7 @@ static void fx_dst_sparks_draw_z020(FxSlfCtl* ctl, FxZ020Work* w, FxZ020Scratch*
     }
 }
 #include "effect/lib/ring/fx_sphere32_place_r2.inc" /* @text 0x6490 */
-#include "effect/lib/ch125/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
+#include "effect/lib/chain_burst/fx_ch125_rays_draw_z020.inc" /* @text 0x6684 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

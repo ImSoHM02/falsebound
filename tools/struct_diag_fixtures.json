@@ -180,7 +180,7 @@
  {
   "commit": "32d1a004^",
   "unit": "z030/effect/z030",
-  "file": "src/effect/lib/z30/fx_band3_draw.inc",
+  "file": "src/effect/lib/orb_rings/fx_band3_draw.inc",
   "old_file": null,
   "function": "fx_band3_draw",
   "kind": [
@@ -212,7 +212,7 @@
  {
   "commit": "83f1aabb^",
   "unit": "z030/effect/z030",
-  "file": "src/effect/lib/z30/fx_rings3_place.inc",
+  "file": "src/effect/lib/orb_rings/fx_rings3_place.inc",
   "old_file": null,
   "function": "fx_rings3_place",
   "kind": [
@@ -226,7 +226,7 @@
  {
   "commit": "0038ee06^",
   "unit": "z030/effect/z030",
-  "file": "src/effect/lib/z30/fx_rings3_draw.inc",
+  "file": "src/effect/lib/orb_rings/fx_rings3_draw.inc",
   "old_file": null,
   "function": "fx_rings3_draw",
   "kind": [
@@ -415,7 +415,7 @@
  {
   "commit": "9c73d5a0^",
   "unit": "b073/effect/b073",
-  "file": "src/effect/lib/rib/fx_rib_step.inc",
+  "file": "src/effect/lib/ribbon_rings/fx_rib_step.inc",
   "old_file": null,
   "function": "fx_rib_step",
   "kind": [
@@ -448,7 +448,7 @@
  {
   "commit": "411b7e5e^",
   "unit": "b023/effect/b023",
-  "file": "src/effect/lib/scr23/fx_scr23_sparks_draw.inc",
+  "file": "src/effect/lib/screen_mesh_sparks/fx_scr23_sparks_draw.inc",
   "old_file": null,
   "function": "fx_scr23_sparks_draw",
   "kind": [
@@ -465,7 +465,7 @@
  {
   "commit": "85290f3d^",
   "unit": "b015/effect/b015",
-  "file": "src/effect/lib/gi24/fx_gi24_init.inc",
+  "file": "src/effect/lib/spark_grid/fx_gi24_init.inc",
   "function": "fx_gi24_init",
   "kind": [
    "loops/guard",
@@ -478,7 +478,7 @@
  {
   "commit": "bc0fe337^",
   "unit": "b045/effect/b045",
-  "file": "src/effect/lib/gr45/fx_gr45_init.inc",
+  "file": "src/effect/lib/spark_grid384/fx_gr45_init.inc",
   "function": "fx_gr45_init",
   "kind": [
    "loops/guard",
@@ -569,7 +569,7 @@
  {
   "commit": "01aa5a36^",
   "unit": "b073/effect/b073",
-  "file": "src/effect/lib/rib/fx_rib_draw.inc",
+  "file": "src/effect/lib/ribbon_rings/fx_rib_draw.inc",
   "function": "fx_rib_draw",
   "kind": [
    "memory/order",
@@ -595,7 +595,7 @@
  {
   "commit": "e07a339a^",
   "unit": "b073/effect/b073",
-  "file": "src/effect/lib/rib/fx_rib_place.inc",
+  "file": "src/effect/lib/ribbon_rings/fx_rib_place.inc",
   "function": "fx_rib_place",
   "kind": [
    "loops/iv",
@@ -721,7 +721,7 @@
  {
   "commit": "99d4911c^",
   "unit": "b120/effect/b120",
-  "file": "src/effect/lib/rkt/fx_rkt_tubes_step.inc",
+  "file": "src/effect/lib/rocket/fx_rkt_tubes_step.inc",
   "function": "fx_rkt_tubes_step",
   "kind": [
    "control/",
@@ -737,7 +737,7 @@
  {
   "commit": "c6ebbfce^",
   "unit": "b015/effect/b015",
-  "file": "src/effect/lib/gi24/fx_gi24_place.inc",
+  "file": "src/effect/lib/spark_grid/fx_gi24_place.inc",
   "function": "fx_gi24_place",
   "kind": [
    "displacement/stack",

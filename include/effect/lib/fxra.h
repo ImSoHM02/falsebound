@@ -276,7 +276,7 @@ typedef struct FxFnUpd2Work_ra {
     /* 0x11BC */ s32 prog128[128];
 } FxFnUpd2Work_ra;
 
-/* The parts the entry function (src/effect/lib/ra/ra_unresolved.inc) starts and runs. */
+/* The parts the entry function (src/effect/lib/ra_sparks/ra_unresolved.inc) starts and runs. */
 struct FxFnPWork_z164;
 struct FxFnPInitWork_ra;
 struct FxFnUpd2Work_ra;

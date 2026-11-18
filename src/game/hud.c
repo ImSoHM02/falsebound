@@ -831,11 +831,11 @@ void hud_draw_line_strip(HudLineStrip* ls, MtxPtr view)
 
     cursor = gfx_group_begin();
     ot = gfx_get_ot();
-    q.flags = 2;
-    q.tag = 0x30;
+    q.flags = GFX_PRIM_LINE_STRIP;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x99B;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
     gfx_queue_line_width(ls->width, 5, NULL, 0);
@@ -863,8 +863,8 @@ void hud_draw_bar(HubBar* bar, MtxPtr view)
     f32 depth[3];
 
     ot = gfx_get_ot();
-    q.flags = 0x86;
-    q.tag = 0x58;
+    q.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     q.layers = 3;
     q.extra = 0;
     q.vtx_prog_lo = 0x9B9B9B9B;
@@ -922,18 +922,18 @@ void hud_draw_sprite(Sprite2D* s)
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    q.flags = 0x807;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
     if (s->image != NULL) {
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_tex((GfxPrim*) &q, s->image, 0, 0, 0, (s->flags >> 15) & 1, (s->flags >> 15) & 1);
     } else {
-        q.flags |= 0x40000 | 0x4000;
+        q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
         prim_set_slot_tex_keep_mode((GfxPrim*) &q, 1, 0);
     }
     prim_set_blend_mode((GfxPrim*) &q, s->blend);
@@ -980,7 +980,7 @@ void hud_draw_rot_sprite(HudRotSprite* r)
     q.vtx_prog_hi = 9;
     q.next = 0;
     if (r->s.image != NULL) {
-        q.flags |= 0x40000;
+        q.flags |= GFX_PRIM_Z_ALWAYS;
         prim_set_tex((GfxPrim*) &q, r->s.image, 0, 0, 0, (r->s.flags >> 15) & 1, (r->s.flags >> 15) & 1);
         prim_set_blend_mode((GfxPrim*) &q, r->s.blend);
     }
@@ -1054,11 +1054,11 @@ void hud_draw_fade(HubFade* fade)
             fade->flags &= ~FADE_OUT;
         }
     }
-    r.flags = 7;
-    r.tag = 0x30;
+    r.flags = GFX_PRIM_RECT;
+    r.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     r.layers = 1;
     r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     r.vtx_prog_hi = 0;
     r.next = 0;
     prim_set_mtx((GfxPrim*) &r, 2);
@@ -1083,11 +1083,11 @@ void hud_draw_tint(GXColor* color)
     DrawQuad q;
 
     gfx_get_ot();
-    r.flags = 7;
-    r.tag = 0x30;
+    r.flags = GFX_PRIM_RECT;
+    r.tag = GFX_PRIM_SIZE_ONE_COLOR_POS_X2;
     r.layers = 1;
     r.extra = 0;
-    r.vtx_prog_lo = 0x99B;
+    r.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_POS_X2;
     r.vtx_prog_hi = 0;
     r.next = 0;
     prim_set_mtx((GfxPrim*) &r, 2);
@@ -1103,14 +1103,14 @@ void hud_draw_tint(GXColor* color)
     r.z1 = 633.0f;
     prim_set_blend_mode((GfxPrim*) &r, 3);
     gfx_draw_prim((GfxPrim*) &r);
-    q.flags = 0x807;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000 | 0x4000;
+    q.flags |= GFX_PRIM_Z_ALWAYS | GFX_PRIM_EFB_COPY;
     prim_set_slot_tex_keep_mode((GfxPrim*) &q, 3, 0);
     prim_set_mtx((GfxPrim*) &q, 2);
     q.tex0.color.r = 0x80;
@@ -1145,11 +1145,11 @@ void hud_draw_sparks(HudSparks* w, MtxPtr view)
     f32 dy;
 
     ot = gfx_get_ot();
-    q.flags = 0x807;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
     prim_set_mtx((GfxPrim*) &q, 1);
@@ -1216,16 +1216,16 @@ void hud_draw_polyline(HudPolyline* pl)
 
     cursor = gfx_group_begin();
     ot = gfx_get_ot();
-    q.flags = 0x82;
-    q.tag = 0x38;
+    q.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_LINE_STRIP;
+    q.tag = GFX_PRIM_SIZE_COLOR_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9B9B;
+    q.vtx_prog_lo = GFX_VTX_PROG_COLOR_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
     gfx_queue_line_width(pl->width, 5, NULL, 0);
     prim_set_blend_mode((GfxPrim*) &q, pl->blend);
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 2);
     q.v[0].color = pl->c0;
     q.v[1].color = pl->c1;
@@ -1262,14 +1262,14 @@ void hud_draw_trail_3d(HudTrail* t, MtxPtr view)
 
     cursor = gfx_group_begin();
     ot = gfx_get_ot();
-    q.flags = 0x802;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_LINE_STRIP;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 1);
     gfx_queue_line_width(t->width, 5, NULL, 0);
     prim_set_blend_mode((GfxPrim*) &q, t->blend);
@@ -1334,14 +1334,14 @@ void hud_draw_trail(HudTrail* t)
 
     cursor = gfx_group_begin();
     ot = gfx_get_ot();
-    q.flags = 0x802;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_LINE_STRIP;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_mtx((GfxPrim*) &q, 2);
     gfx_set_line_width(t->width, 5);
     prim_set_blend_mode((GfxPrim*) &q, t->blend);
@@ -2028,7 +2028,7 @@ void hud_draw_tile_cursor(int mode, int x, int y, int w, int h, u8 alpha)
     q.vtx_prog_lo = 0xD9D9D9DB;
     q.vtx_prog_hi = 9;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_tex((GfxPrim*) &q, (GameTexBuf*) img, 0, 0, 0, 1, 1);
     prim_set_blend_mode((GfxPrim*) &q, 0);
     prim_set_mtx((GfxPrim*) &q, 2);

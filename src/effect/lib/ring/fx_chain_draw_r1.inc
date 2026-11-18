@@ -49,18 +49,18 @@ static void fx_chain_draw_r1(FxOrbView* view3d, FxChainDrawR1Work* w, FxChainDra
 
     n = w->count;
     ot = gfx_get_ot();
-    link_prim.hdr.flags = 0;
-    link_prim.hdr.tag = 0x28;
+    link_prim.hdr.flags = GFX_PRIM_POINTS;
+    link_prim.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     link_prim.hdr.count_m1 = 0;
     link_prim.hdr.tex_layers = 0;
-    link_prim.hdr.vtx_prog = 0x9B;
+    link_prim.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     link_prim.hdr.next = NULL;
     prim_set_mtx(&link_prim.hdr, 1);
-    quad.hdr.flags = 0x86;
-    quad.hdr.tag = 0x58;
+    quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_blend_mode(&quad.hdr, 1);

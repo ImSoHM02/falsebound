@@ -21,20 +21,20 @@ static void fx_surge_pulses_draw(FxWaveHost230* host, FxSurgeWork* w, FxSurgeScr
 
     ot = gfx_get_ot();
     limit = w->plap + 0x4000;
-    quad.hdr.flags = 0x86;
-    quad.hdr.tag = 0x58;
+    quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_blend_mode(&quad.hdr, 1);
     prim_set_flag_bits(&quad.hdr, 0x40000);
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
     for (i = 0; i < 4; i++) {

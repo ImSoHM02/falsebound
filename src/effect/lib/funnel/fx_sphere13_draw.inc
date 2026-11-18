@@ -51,11 +51,11 @@ static void fx_sphere13_draw(FxWaveHost230* host, FxSphere13DrawWork* w, FxSpher
     s32 u_right;
     s32 v_bot;
 
-    q.q.hdr.flags = 0x886;
-    q.q.hdr.tag = 0x78;
+    q.q.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    q.q.hdr.tag = GFX_PRIM_SIZE_COLOR_UV_POS_X4;
     q.q.hdr.count_m1 = 3;
     q.q.hdr.tex_layers = 0;
-    q.q.hdr.vtx_prog = 0x9DB9DB9DB9DBull;
+    q.q.hdr.vtx_prog = GFX_VTX_PROG_COLOR_UV_POS_X4;
     q.q.hdr.next = NULL;
     prim_set_mtx(&q.q.hdr, 1);
     blend = w->blend;

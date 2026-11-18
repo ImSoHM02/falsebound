@@ -41,14 +41,14 @@ static inline GXColor overlay_color_for(int level) {
 /* Draws the snapshot of the last frame over the whole HUD screen (behind the pause and disc error screens). */
 static inline void draw_snapshot_quad(void) {
     DrawQuad q;
-    q.flags = 0x807;
-    q.tag = 0x48;
+    q.flags = GFX_PRIM_TEXTURED | GFX_PRIM_RECT;
+    q.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X2;
     q.layers = 1;
     q.extra = 0;
-    q.vtx_prog_lo = 0x9D9DB;
+    q.vtx_prog_lo = GFX_VTX_PROG_ONE_COLOR_UV_POS_X2;
     q.vtx_prog_hi = 0;
     q.next = 0;
-    q.flags |= 0x40000;
+    q.flags |= GFX_PRIM_Z_ALWAYS;
     prim_set_main_tex((GfxPrim*)&q, 0);
     prim_set_mtx((GfxPrim*)&q, 2);
     q.tex0 = snapshot_tex0;

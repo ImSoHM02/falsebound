@@ -1,21 +1,21 @@
 /* Effect module z009 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxfs9.h>
+#include <effect/lib/fxflame_swordsman.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 /* @text 0x170 _unresolved (size 0x3E4) */
-#include "effect/lib/fs9/fx_fs9_init.inc" /* @text 0x554 */
-#include "effect/lib/fs9/fx_fs9_update.inc" /* @text 0xCA4 */
-#include "effect/lib/fs9/fx_fs9_c_place.inc" /* @text 0x128C */
-#include "effect/lib/fs9/fx_fs9_c_draw.inc" /* @text 0x1658 */
-#include "effect/lib/fs9/fx_fs9_a_place.inc" /* @text 0x1D38 */
-#include "effect/lib/fs9/fx_fs9_a_draw.inc" /* @text 0x2160 */
-#include "effect/lib/fs9/fx_fs9_b_place.inc" /* @text 0x266C */
-#include "effect/lib/fs9/fx_fs9_b_draw.inc" /* @text 0x287C */
-#include "effect/lib/fs9/fx_fs9_d_place.inc" /* @text 0x2DC0 */
-#include "effect/lib/fs9/fx_fs9_d_draw.inc" /* @text 0x2F90 */
+#include "effect/lib/flame_swordsman/fx_fs9_init.inc" /* @text 0x554 */
+#include "effect/lib/flame_swordsman/fx_fs9_update.inc" /* @text 0xCA4 */
+#include "effect/lib/flame_swordsman/fx_fs9_c_place.inc" /* @text 0x128C */
+#include "effect/lib/flame_swordsman/fx_fs9_c_draw.inc" /* @text 0x1658 */
+#include "effect/lib/flame_swordsman/fx_fs9_a_place.inc" /* @text 0x1D38 */
+#include "effect/lib/flame_swordsman/fx_fs9_a_draw.inc" /* @text 0x2160 */
+#include "effect/lib/flame_swordsman/fx_fs9_b_place.inc" /* @text 0x266C */
+#include "effect/lib/flame_swordsman/fx_fs9_b_draw.inc" /* @text 0x287C */
+#include "effect/lib/flame_swordsman/fx_fs9_d_place.inc" /* @text 0x2DC0 */
+#include "effect/lib/flame_swordsman/fx_fs9_d_draw.inc" /* @text 0x2F90 */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__
 #pragma section code_type ".init"

@@ -1,30 +1,30 @@
 /* Effect module b028 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxscr80.h>
+#include <effect/lib/fxscreen_mesh80.h>
 
 #include "effect/lib/pool_prefix.inc"
 
 #include "effect/lib/prim/fx_quad_texture.inc" /* @text 0x43C */
 #include "effect/lib/billboard/fx_strip_quad.inc" /* @text 0x5D8 */
 #include "effect/lib/prim/fx_quad_screen_uv.inc" /* @text 0x838 */
-#include "effect/lib/scr80/fx_scr80_init.inc" /* @text 0xBB4 */
-#include "effect/lib/scr80/fx_scr80_step.inc" /* @text 0x15DC */
+#include "effect/lib/screen_mesh80/fx_scr80_init.inc" /* @text 0xBB4 */
+#include "effect/lib/screen_mesh80/fx_scr80_step.inc" /* @text 0x15DC */
 #include "effect/lib/orb/fx_disc_tables_place.inc" /* @text 0x2218 */
-#include "effect/lib/mb/fx_mb_draw_r2.inc" /* @text 0x24F4 */
+#include "effect/lib/motes_burst/fx_mb_draw_r2.inc" /* @text 0x24F4 */
 #include "effect/lib/orb/fx_model8_mtx_r3.inc" /* @text 0x2A8C */
 #include "effect/lib/funnel/fx_fnscreen_draw_r2.inc" /* @text 0x2DB4 */
-#include "effect/lib/part/fx_swarm128_place_r1.inc" /* @text 0x311C */
-#include "effect/lib/part/fx_swarm128_draw_r2.inc" /* @text 0x3364 */
+#include "effect/lib/particle_swarm/fx_swarm128_place_r1.inc" /* @text 0x311C */
+#include "effect/lib/particle_swarm/fx_swarm128_draw_r2.inc" /* @text 0x3364 */
 /* b009's screen ribbon place, uncalled (the linker strips it): its 10, -320, 240 and 0.03125 stay in the pool. */
-#include "effect/lib/scr9/fx_scr9_place.inc"
+#include "effect/lib/screen_ribbon/fx_scr9_place.inc"
 #include "effect/lib/funnel/fx_orbit64b_place_r2.inc" /* @text 0x3790 */
-#include "effect/lib/scr80/fx_scr80_orbit_draw.inc" /* @text 0x3BE4 */
+#include "effect/lib/screen_mesh80/fx_scr80_orbit_draw.inc" /* @text 0x3BE4 */
 #include "effect/lib/orb/fx_helix64_place.inc" /* @text 0x3F80 */
-#include "effect/lib/scr80/fx_scr80_helix_draw.inc" /* @text 0x418C */
+#include "effect/lib/screen_mesh80/fx_scr80_helix_draw.inc" /* @text 0x418C */
 #include "effect/lib/wave/fx_wave_pair.inc" /* @text 0x4484 */
 #include "effect/lib/ring/fx_disc_draw.inc" /* @text 0x45D4 */
-#include "effect/lib/scr80/fx_scr80_swarm_place.inc" /* @text 0x4958 */
+#include "effect/lib/screen_mesh80/fx_scr80_swarm_place.inc" /* @text 0x4958 */
 #include "effect/lib/sprite/fx_sparks128_draw.inc" /* @text 0x4C0C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__

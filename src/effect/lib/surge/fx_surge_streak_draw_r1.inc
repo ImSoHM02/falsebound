@@ -39,18 +39,18 @@ static void fx_surge_streak_draw_r1(FxWaveHost230* host, FxSurgeStreakDrawR1Work
         width = w->width * w->flicker_scale;
         glow_w = w->glow_width * w->flicker_scale;
     }
-    dead.hdr.flags = 0;
+    dead.hdr.flags = GFX_PRIM_POINTS;
     dead.hdr.count_m1 = 0;
-    dead.hdr.tag = 0x28;
+    dead.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X1;
     dead.hdr.tex_layers = 0;
-    dead.hdr.vtx_prog = 0x9B;
+    dead.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X1;
     dead.hdr.next = NULL;
     prim_set_mtx(&dead.hdr, 1);
-    quad.hdr.flags = 0x806;
+    quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
     quad.hdr.count_m1 = 3;
-    quad.hdr.tag = 0x70;
+    quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_tex_keep_mode(&quad.hdr, w->tex[0], 0);

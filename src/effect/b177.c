@@ -1,20 +1,20 @@
 /* Effect module b177 (effect/effect.h, docs/effect-lib.md). Each @text line is the function at that .text offset. */
 #include <effect/effect.h>
 #include <effect/lib/fxlib.h>
-#include <effect/lib/fxb177.h>
+#include <effect/lib/fxobelisk_summon.h>
 
 #include "effect/lib/pool_head_a.inc"
 
 #include "effect/lib/disc/fx_discs_step.inc" /* @text 0x232C */
 #include "effect/lib/debris/fx_kites_step.inc" /* @text 0x2B58 */
-#include "effect/lib/b177/fx_b177_tiles_step.inc" /* @text 0x315C */
-#include "effect/lib/b177/fx_b177_zoom_step.inc" /* @text 0x3650 */
+#include "effect/lib/obelisk_summon/fx_b177_tiles_step.inc" /* @text 0x315C */
+#include "effect/lib/obelisk_summon/fx_b177_zoom_step.inc" /* @text 0x3650 */
 /* Uncalled library body (stripped from .text): with it here .rodata is identical (its zero uv templates and the
  * 633, 320, 640, 480, -320, -240 run; fx_b177_squares_step shares the last two). */
 #include "effect/lib/prim/fx_screenglow_step.inc"
-#include "effect/lib/b177/fx_b177_shells_step.inc" /* @text 0x39D8 */
+#include "effect/lib/obelisk_summon/fx_b177_shells_step.inc" /* @text 0x39D8 */
 #include "effect/lib/debris/fx_tumble_step.inc" /* @text 0x4204 */
-#include "effect/lib/b177/fx_b177_squares_step.inc" /* @text 0x47BC */
+#include "effect/lib/obelisk_summon/fx_b177_squares_step.inc" /* @text 0x47BC */
 #include "effect/lib/prim/fx_flash_step.inc" /* @text 0x4C6C */
 /* The entry points are compiled into .init (docs/effect-lib.md, "Entry points in .init"). */
 #ifdef __MWERKS__

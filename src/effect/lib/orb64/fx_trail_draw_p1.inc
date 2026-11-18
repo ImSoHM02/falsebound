@@ -31,11 +31,11 @@ static void fx_trail_draw_p1(FxWaveHost230* host, FxTrailDrawWork* w, FxTrailDra
     GfxOT* ot;
 
     ot = gfx_get_ot();
-    quad.hdr.flags = 0x86;
-    quad.hdr.tag = 0x58;
+    quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+    quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
     quad.hdr.count_m1 = 3;
     quad.hdr.tex_layers = 0;
-    quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+    quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
     quad.hdr.next = NULL;
     prim_set_mtx(&quad.hdr, 1);
     prim_set_blend_mode(&quad.hdr, 1);

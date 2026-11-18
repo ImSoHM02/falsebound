@@ -69,11 +69,11 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             math_mtx_euler(model_view, &corners[0]);
             math_mtx_translate_apply(model_view, &corners[1]);
             PSMTXConcat(view, model_view, model_view);
-            quad.hdr.flags = 0x806;
-            quad.hdr.tag = 0x70;
+            quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+            quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
             quad.hdr.count_m1 = 3;
             quad.hdr.tex_layers = 0;
-            quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+            quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
             quad.hdr.next = NULL;
             prim_set_tex(&quad.hdr, tex, 0, 0, 0, 1, 1);
             {
@@ -89,7 +89,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
             }
             prim_set_blend_mode(&quad.hdr, 1);
             prim_set_mtx(&quad.hdr, 1);
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
             quad.color = e->color;
             if (!(e->flags & 0x40) && e->life < 0x10) {
                 quad.color.a = (e->color.a >> 4) * e->life;
@@ -106,11 +106,11 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         cam_get_billboard_mtx(bill_mtx);
         math_mtx_translate_apply(bill_mtx, &e->pos);
         PSMTXConcat(view, bill_mtx, model_view);
-        quad.hdr.flags = 0x806;
-        quad.hdr.tag = 0x70;
+        quad.hdr.flags = GFX_PRIM_TEXTURED | GFX_PRIM_QUADS;
+        quad.hdr.tag = GFX_PRIM_SIZE_ONE_COLOR_UV_POS_X4;
         quad.hdr.count_m1 = 3;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9D9D9D9DBull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_ONE_COLOR_UV_POS_X4;
         quad.hdr.next = NULL;
         prim_set_tex(&quad.hdr, tex, 0, 0, 0, 1, 1);
         {
@@ -127,7 +127,7 @@ static s32 fx_cones_step(FxCone* e, GfxOT* ot, s32 count)
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 1);
         if (e->flags & 4) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.color = e->color;
         if (!(e->flags & 0x40) && e->life < 0x10) {

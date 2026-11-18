@@ -67,16 +67,16 @@ static s32 fx_loops_step(FxLoop* lp, GfxOT* ot, s32 count)
         math_mtx_euler(cam, &lp->rot);
         math_mtx_translate_apply(cam, &lp->pos);
         PSMTXConcat(view, cam, model_view);
-        quad.hdr.flags = 0x86;
-        quad.hdr.tag = 0x58;
+        quad.hdr.flags = GFX_PRIM_VTX_COLOR | GFX_PRIM_QUADS;
+        quad.hdr.tag = GFX_PRIM_SIZE_COLOR_POS_X4;
         quad.hdr.count_m1 = 3;
         quad.hdr.tex_layers = 0;
-        quad.hdr.vtx_prog = 0x9B9B9B9Bull;
+        quad.hdr.vtx_prog = GFX_VTX_PROG_COLOR_POS_X4;
         quad.hdr.next = NULL;
         prim_set_blend_mode(&quad.hdr, 1);
         prim_set_mtx(&quad.hdr, 1);
         if (lp->flags & 1) {
-            quad.hdr.flags |= 0x40000;
+            quad.hdr.flags |= GFX_PRIM_Z_ALWAYS;
         }
         quad.v[1].color = lp->color_b;
         quad.v[0].color = lp->color_b;
